@@ -86,7 +86,7 @@
     {
       "context": "collision",
       "emotion": "startled",
-      "text": "Oh! Easy, young man. These bones are original."
+      "text": "Oh! Easy, now. These bones are original."
     },
     {
       "context": "collision",
@@ -162,6 +162,180 @@
       "context": "idle",
       "emotion": "low",
       "text": "Somebody's buying hotels. Nobody's buying soap."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Evening. Desk clerk's asleep. Don't tell him I told you."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Hot plate's working again. Smell that? That's soup, I think."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Hall phone rings all night for somebody named Lou. Nobody's named Lou."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Bathroom's free. Bathroom's never free. Go now."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running in this heat? I'll call the ambulance now, save time."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Nothing in this hotel's worth running to."
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "There goes somebody's rent money."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run, run. The landlord's slower than he looks."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Easy on the stairs! The stairs here don't forgive!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running from the desk clerk? Smart. He's got a ledger."
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "My cane! I'm fine. The cane's upset."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Watch it! That's my laundry for the month!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Easy, easy. These knees were around for Coolidge."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "My radio! The ball game's on that thing!"
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Hall light's out again. I count the doors to mine. Eleven."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Radio next door plays the ball game till two. We lose every night."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Fire escape's my bedroom in August. Very exclusive. Pigeons included."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ice from the corner. One block home. Half a block of ice."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "Evening, neighbor. Elevator's out again. Course it is."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "grateful",
+      "text": "You brought my pills up from the drugstore. God bless you.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Lock your door. That one's back. You know which one.",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "grumbling",
+      "text": "Quiet in the hall! Some of us sleep days!"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "bitter",
+      "text": "You brought guns into this building. Where we live. Shame on you.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Please, not the hallway. My door don't even lock right.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "I got nothing. Check. Nothing. Look, it's a hot plate."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Alright. We all got our troubles."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry. Like I ain't heard sorry before."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You. The one who cursed at me in the hall. Hello.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Say it again, louder. The whole floor wants to hear.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "We're neighbors. Neighbors forgive. Mostly.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "Every night in this hallway! I've had it!",
+      "grudge": 3,
+      "recall": "insulted"
     }
-  ]
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

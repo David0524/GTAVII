@@ -198,23 +198,23 @@
       "note": ""
     },
     {
-      "id": "char.ignatz_halloran",
+      "id": "char.ida_lorne",
       "tier": "service",
-      "name": "Ignatz “The Commodore” Halloran",
-      "age": 71,
-      "role": "Rooftop pigeon racer (side arc)",
-      "at": "Roof coop over W 29th St & 7th Ave",
-      "schedule": "06:00–09:00 and 17:00–20:00 on the roof; otherwise in his walk-up below",
+      "name": "Ida Lorne",
+      "age": 66,
+      "role": "Retired switchboard operator; Feeney's Thursday voice (side quest)",
+      "at": "A rooming house on E 41st St (Madison–Park); Thursdays, the far corner of the arches",
+      "schedule": "Home with a broken ankle (offscreen until found); afterwards Thursdays 17:40 at the arches",
       "speech": {
         "samples": [
-          "Pigeons are the only New Yorkers who always come home.",
-          "That's Admiral Nelson. Blue bar, white band. He's smarter than the mayor.",
-          "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."
+          "I never once looked at his face. Eleven years. That was the arrangement.",
+          "Tell him the ankle, not the age. Men worry about the wrong things.",
+          "Good night, Walter. There. Say it back. Louder. The arch is old."
         ]
       },
-      "visual": "Small, wiry, a captain's cap, binoculars, a feed bag, forearms freckled with old scratches",
+      "visual": "Cardigan over a print dress, a cane she resents, a switchboard operator's precise diction.",
       "edges": [],
-      "note": "Pigeons (user: 'Definitely should be some pigeons'). Side arc rank 1."
+      "note": ""
     }
   ]
 }

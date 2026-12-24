@@ -123,6 +123,13 @@ eyeY = job['eyeY']
 nape = eyeY - 0.072 + 0.006 * (fbm(p, 300, 2) - 0.5)
 hairS = ss(nape - 0.004, nape + 0.008, p[:, 1]) * isS
 hairM = np.maximum(hairF, hairS)
+# male-pattern baldness (job pattern 'horseshoe'): no hair over the crown; a fringe stays around the
+# sides and back. The line rises from the temples (just above the eye line) towards the back.
+def crownCut(pp):
+    zf = np.clip((job['eyes']['L'][2] - pp[:, 2]) / 0.12, 0, 1)
+    return eyeY + 0.035 + 0.03 * zf
+if job.get('pattern') == 'horseshoe':
+    hairM = hairM * (1 - ss(crownCut(p) - 0.006, crownCut(p) + 0.01, p[:, 1]))
 
 # --- albedo (linear) -------------------------------------------------------------------------
 base = lin(job['tone'])
@@ -149,6 +156,16 @@ sl = np.where(u < 0.5, tL, tR)
 strand = vnoise(np.stack([sl * 70 + v * 900, (v - np.where(u < 0.5, vbL, vbR)) * 260 + sl * 6, np.zeros_like(u)], 1))
 bd = browM * np.clip(0.45 + 0.75 * strand, 0, 1)
 col = col * (1 - 0.92 * bd[:, None]) + lin(job['brow'])[None] * 0.92 * bd[:, None]
+# stubble (job 'stubble' 0..1): a shadow over the beard area of the face tile (upper lip, chin,
+# jaw, up to the sideburns at the sides; the lips left clear) with a fine stipple of hair tips
+if job.get('stubble'):
+    top = 0.535 + 0.13 * ss(0.17, 0.33, au)
+    bm = isF * ss(top + 0.012, top - 0.02, v) * ss(0.13, 0.2, v) * ss(0.43, 0.36, au) * (1 - lipM) * (1 - earM)
+    bm *= 0.75 + 0.25 * fbm(p + 4.2, 60, 2)
+    tips = np.clip((vnoise(p * 2600) - 0.45) * 2.2, 0, 1)
+    k = float(job['stubble'])
+    col = col * (1 - (0.22 * k * bm)[:, None]) * np.array([1.0, 1.0, 1.04])[None] ** bm[:, None]
+    col = col * (1 - (0.5 * k * bm * tips)[:, None]) + lin(job['brow'])[None] * (0.5 * k * bm * tips)[:, None]
 # close-cropped hair: dark stipple over a shadowed scalp
 stip = vnoise(p * 1800)
 hd = hairM * np.clip(0.55 + 0.6 * (stip - 0.4), 0, 1)
@@ -350,6 +367,8 @@ hwF = ss(hlv - 0.002, hlv + 0.03, vv) * (1 - earV) * vF
 napeY = eyeY - 0.07 - 0.012 * np.exp(-(pos[:, 0] / 0.03) ** 2) + 0.006 * (vnoise(pos * 180) - 0.5)
 hwS = ss(napeY, napeY + 0.03, pos[:, 1]) * vS
 hw = np.maximum(hwF, hwS)
+if job.get('pattern') == 'horseshoe':
+    hw = hw * (1 - ss(crownCut(pos) - 0.012, crownCut(pos) + 0.004, pos[:, 1]))
 # brows (same arcs as the albedo, on vertices): short shells grow there at runtime
 def browV(side):
     cu = 0.3475 if side < 0 else 0.6525

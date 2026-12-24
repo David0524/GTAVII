@@ -13,7 +13,7 @@ export interface Flammable { id: string; x: number; z: number; ignite: number; h
 export interface FireEvents extends Record<string, unknown> {
   ignited: { fire: Fire };
   spread: { from: string; to: string };
-  out: { id: string; by: 'fuel' | 'engine' };
+  out: { id: string; by: 'fuel' | 'engine' | 'extinguisher' };
   reported: { fire: string; at: [number, number] };
   engines: { at: [number, number]; eta: number };
 }
@@ -42,6 +42,8 @@ export class FireSystem extends Emitter<FireEvents> {
     return f;
   }
   /** Is (x,z) inside a burning area? Returns the fire or null. */
+  /** An extinguisher on the base of the flames: knocks `amount` of fuel off; out at zero. Returns whether it's out. */
+  douse(id: string, amount: number) { const f = this.fires.get(id); if (!f) return true; f.fuel -= amount; if (f.fuel > 0) return false; this.fires.delete(id); this.emit('out', { id, by: 'extinguisher' }); return true; }
   at(x: number, z: number) { for (const f of this.fires.values()) if (Math.hypot(f.x - x, f.z - z) < f.radius * Math.min(1, f.fuel / 6 + 0.4)) return f; return null; }
 
   update(dt: number) {

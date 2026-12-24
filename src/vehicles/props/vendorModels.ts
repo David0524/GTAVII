@@ -135,6 +135,147 @@ function heap(b: GeoBuilder, slot: Slot, x: number, y: number, z: number, hx: nu
 /** Build a prop at a detail level. Returns the grouped geometry (car SLOTS order). */
 /** Umbrella stripe slots by colour count: 1 colour + white, 2 colours, or 3 (colour, white, colour). */
 export const stripeSlots = (n: number): Slot[] => (n >= 3 ? ['vinyl', 'white', 'roof'] : n === 2 ? ['vinyl', 'roof'] : ['vinyl', 'white']);
+
+/**
+ * Story dressing for a cart (Narrative's content/foreshadow.json, vehicle-owned entries).
+ *   half:  one cart cut in two ("Whose Corner Is It?"): keep the 'front' half (umbrella, wheel) or
+ *          the 'rear' half (push handle, legs); a bolted plywood plate closes the cut.
+ *   sewn:  the umbrella is two brands' umbrellas sewn together (brothers path): this brand's
+ *          colours on one half, `sewnWith` brand variant's on the other, with a seam rib.
+ *   umbrellaText: lettering on the valance (overrides the brand's).
+ *   apron2: a second apron hanging on the push handle ("Vito Again").
+ *   dented: the old 1950s body: heavy grime and dents.
+ *   bodyVariant: paint variant of the body (two halves of one cart share it).
+ */
+export interface VendorDressing {
+  half?: 'front' | 'rear';
+  sewnWith?: number;
+  umbrellaText?: string;
+  apron2?: boolean;
+  dented?: boolean;
+  bodyVariant?: number;
+}
+export const dressKey = (d?: VendorDressing) => (d ? `${d.half ?? ''}${d.sewnWith !== undefined ? 's' : ''}${d.apron2 ? 'a' : ''}${d.dented ? 'd' : ''}` : '');
+
+/** Umbrella placement (local), or null for props without one. */
+export function umbrellaOf(spec: VendorPropSpec, d?: VendorDressing): { x: number; z: number; top: number; r: number } | null {
+  if (spec.id === 'cart_hot_dog') return { x: -spec.w / 2 + 0.08, z: 0, top: 2.3, r: d?.half ? 0.9 : 1.05 };
+  if (spec.id === 'cart_ices') return { x: -spec.w / 2 + 0.07, z: 0.1, top: 2.1, r: 0.8 };
+  return null;
+}
+
+/** The spec as dressed: a half cart is shorter and lighter, carries only its half's goods. */
+export function dressSpec(spec: VendorPropSpec, d?: VendorDressing): VendorPropSpec {
+  if (!d?.half) return spec;
+  const keep = d.half === 'front' ? (z: number) => z < 0 : (z: number) => z >= 0;
+  const shift = d.half === 'front' ? spec.l / 4 : -spec.l / 4;
+  return {
+    ...spec, l: spec.l / 2 + 0.03, mass: Math.round(spec.mass * 0.55),
+    goods: spec.goods.filter((g) => keep(g.at[2])).map((g) => ({ ...g, at: [g.at[0], g.at[1], g.at[2] + shift] as V3, n: Math.ceil(g.n * 0.7) })),
+    panel: spec.panel ? { ...spec.panel, w: spec.panel.w * 0.45, pos: [spec.panel.pos[0], spec.panel.pos[1], 0] } : undefined,
+  };
+}
+
+/** Concatenate grouped geometries (car SLOTS material indices), keeping each group's slot. */
+function mergeGrouped(gs: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const out = new THREE.BufferGeometry();
+  const names = Object.keys(gs[0].attributes);
+  const bySlot = new Map<number, number[]>();
+  let base = 0;
+  for (const g of gs) {
+    const idx = g.index!;
+    for (const grp of g.groups) {
+      let l = bySlot.get(grp.materialIndex ?? 0); if (!l) bySlot.set(grp.materialIndex ?? 0, (l = []));
+      for (let k = grp.start; k < grp.start + grp.count; k++) l.push(idx.getX(k) + base);
+    }
+    base += g.getAttribute('position').count;
+  }
+  for (const n of names) {
+    const item = gs[0].getAttribute(n).itemSize;
+    const arr = new Float32Array(base * item);
+    let o = 0;
+    for (const g of gs) { const a = g.getAttribute(n).array as Float32Array; arr.set(a, o); o += a.length; }
+    out.setAttribute(n, new THREE.BufferAttribute(arr, item));
+  }
+  const all: number[] = [];
+  for (const slot of [...bySlot.keys()].sort((a, b) => a - b)) { const l = bySlot.get(slot)!; out.addGroup(all.length, l.length, slot); for (const i of l) all.push(i); }
+  out.setIndex(all);
+  out.computeBoundingBox(); out.computeBoundingSphere();
+  return out;
+}
+
+/**
+ * Clip a grouped geometry to one side of the plane z = 0 (keep = -1: z <= 0, +1: z >= 0).
+ * Triangles crossing the plane are cut (attributes interpolated), so panels end cleanly at the cut.
+ */
+function clipZ(g: THREE.BufferGeometry, keep: 1 | -1): THREE.BufferGeometry {
+  const names = Object.keys(g.attributes);
+  const src = names.map((n) => g.getAttribute(n) as THREE.BufferAttribute);
+  const out = names.map(() => [] as number[]);
+  const idx = g.index!;
+  const pz = (i: number) => g.getAttribute('position').getZ(i) * keep;
+  const vert = (i: number) => src.map((a) => { const v: number[] = []; for (let c = 0; c < a.itemSize; c++) v.push(a.array[i * a.itemSize + c] as number); return v; });
+  const lerpV = (a: number[][], b: number[][], t: number) => a.map((x, k) => x.map((v, c) => v + (b[k][c] - v) * t));
+  const groups: { start: number; count: number; slot: number }[] = [];
+  let n = 0;
+  for (const grp of g.groups) {
+    const start = n;
+    for (let k = grp.start; k < grp.start + grp.count; k += 3) {
+      const ids = [idx.getX(k), idx.getX(k + 1), idx.getX(k + 2)];
+      const poly: { v: number[][]; d: number }[] = ids.map((i) => ({ v: vert(i), d: pz(i) }));
+      const res: number[][][] = [];
+      for (let e = 0; e < 3; e++) {
+        const a = poly[e], b = poly[(e + 1) % 3];
+        if (a.d >= 0) res.push(a.v);
+        if ((a.d >= 0) !== (b.d >= 0)) res.push(lerpV(a.v, b.v, a.d / (a.d - b.d)));
+      }
+      for (let t = 1; t + 1 < res.length; t++) for (const v of [res[0], res[t], res[t + 1]]) { v.forEach((arr, ai) => out[ai].push(...arr)); n++; }
+    }
+    if (n > start) groups.push({ start, count: n - start, slot: grp.materialIndex ?? 0 });
+  }
+  const r = new THREE.BufferGeometry();
+  names.forEach((name, ai) => r.setAttribute(name, new THREE.Float32BufferAttribute(out[ai], src[ai].itemSize)));
+  r.setIndex([...Array(n).keys()]);
+  for (const gr of groups) r.addGroup(gr.start, gr.count, gr.slot);
+  return r;
+}
+
+/** Build a prop with story dressing (see VendorDressing). Plain props go straight to buildVendorProp. */
+export function buildDressedProp(spec: VendorPropSpec, lod: 0 | 1, open: boolean, withUmbrella: boolean, stripeCount: number, d?: VendorDressing): THREE.BufferGeometry {
+  if (!d || (!d.half && d.sewnWith === undefined && !d.apron2 && !d.dented)) return buildVendorProp(spec, lod, open, withUmbrella, stripeCount);
+  const u = umbrellaOf(spec, d);
+  let g = buildVendorProp(spec, lod, open, withUmbrella && !u, stripeCount);
+  const x = new GeoBuilder();
+  const { w, l, h } = spec;
+  if (d.half) {
+    const front = d.half === 'front';
+    const half = clipZ(g, front ? -1 : 1);
+    g.dispose();
+    g = half;
+    g.translate(0, 0, front ? l / 4 : -l / 4);
+    // the cut face, now at z = +-l/4: a bolted plywood plate over the stainless, a weld bead
+    const zc = front ? l / 4 + 0.012 : -l / 4 - 0.012;
+    x.box('wood', 0, (0.38 + h - 0.06) / 2, zc, w - 0.02, h - 0.46, 0.02);
+    x.box('chrome', 0, h - 0.06, zc, w + 0.01, 0.025, 0.03);
+    if (lod === 0) for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) x.add('trim', new THREE.CylinderGeometry(0.008, 0.008, 0.01, 6).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(sx * (w / 2 - 0.06), 0.45 + k * 0.13, zc + Math.sign(zc) * 0.012));
+    if (front) for (const sx of [-1, 1]) x.box('trim', sx * (w / 2 - 0.06), 0.19, l / 4 - 0.06, 0.04, 0.38, 0.04); // improvised legs
+    else wheel(x, 0, 0.16, -l / 4 + 0.12, 0.16, 0.04, 6, lod); // a salvaged small wheel
+  }
+  if (u && withUmbrella) {
+    const slots: Slot[] = d.sewnWith !== undefined ? ['vinyl', 'paint2', 'vinyl', 'paint2', 'roof', 'white', 'roof', 'white'] : stripeSlots(stripeCount);
+    umbrella(x, u.x, u.z, h, u.top, u.r, lod, slots);
+    if (d.sewnWith !== undefined) for (const a of [0, Math.PI]) x.tubePath('trim', [[u.x, u.top - 0.01, u.z], [u.x + Math.cos(a) * u.r, u.top - 0.39, u.z + Math.sin(a) * u.r]], 0.01, 4); // the seam
+  }
+  if (d.apron2) {
+    // a second apron (in the umbrella's third colour: green for Mama Lucchese) folded over the push handle bar
+    const zh = (d.half === 'front' ? l / 4 : d.half === 'rear' ? l / 4 : l / 2) + 0.05, xa = 0.12;
+    x.box('roof', xa, 0.95 - 0.27, zh + 0.03, 0.42, 0.5, 0.008, 0, 0.06);
+    x.box('roof', xa, 0.95 + 0.06, zh - 0.01, 0.24, 0.12, 0.008, 0, -0.5);
+    x.box('white', xa, 0.95 - 0.08, zh + 0.04, 0.42, 0.03, 0.01, 0, 0.06); // waist tie band
+    if (lod === 0) for (const sx of [-1, 1]) x.tubePath('white', [[xa + sx * 0.2, 0.87, zh + 0.045], [xa + sx * 0.24, 0.6, zh + 0.07], [xa + sx * 0.22, 0.45, zh + 0.06]], 0.006, 3);
+  }
+  return mergeGrouped([g, x.build()]);
+}
 export function buildVendorProp(spec: VendorPropSpec, lod: 0 | 1, open = true, withUmbrella = true, stripeCount = 1): THREE.BufferGeometry {
   const b = new GeoBuilder();
   const { w, l, h } = spec;

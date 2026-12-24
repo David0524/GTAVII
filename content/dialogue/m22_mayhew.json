@@ -13,7 +13,7 @@
       "id": "l2w",
       "speaker": "char.teddy_arce",
       "emotion": "flat",
-      "text": "You drove me to a meet in seventy-one, Carl. I'm just returning the favour.",
+      "text": "You drove me to a meet in seventy-one, Carl. I'm just returning the favor.",
       "if": "flag.branch_a_wire"
     },
     {
@@ -40,7 +40,7 @@
       "id": "l2",
       "speaker": "char.teddy_arce",
       "emotion": "flat",
-      "text": "Go home, Carl. Sleep. Tomorrow you decide who you are."
+      "text": "Go home, Carl. Park on Thirty-Fifth. See how it feels to wait."
     }
   ]
 }

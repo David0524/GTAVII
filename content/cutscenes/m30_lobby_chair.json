@@ -18,7 +18,17 @@
         "Residents watching from the stairs: the jury"
       ],
       "durationSec": 6,
-      "notes": "audio: the radio, low; a fan; street noise | lighting: hot white daylight from the street"
+      "notes": "audio: the radio, low; a fan; street noise | lighting: hot white daylight from the street",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "a man walking into his own trial",
+          "eyes": "on the empty chair",
+          "body": "good suit, hat in his hand",
+          "lipSync": "none"
+        }
+      ]
     },
     {
       "id": "s2",
@@ -34,6 +44,23 @@
       "dialogue": [
         "dlg.m30_odessa#l1",
         "dlg.m30_odessa#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "humble; sweating and admitting it",
+          "eyes": "out at the street, not at her",
+          "body": "sits, knees together",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.odessa_pruitt",
+          "face": "dry; she has waited eighteen years for this conversation",
+          "eyes": "out at the street",
+          "body": "",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -49,6 +76,16 @@
       "durationSec": 5.8,
       "dialogue": [
         "dlg.m30_odessa#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "honest; three doors and no favourite",
+          "eyes": "on his hands",
+          "body": "",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -64,6 +101,16 @@
       "durationSec": 3,
       "dialogue": [
         "dlg.m30_odessa#l4"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.odessa_pruitt",
+          "face": "steady; the whole building in the question",
+          "eyes": "on Nick, for the first time",
+          "body": "turns her head",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -80,7 +127,17 @@
         "dlg.m30_odessa#c1"
       ],
       "waitFor": "choice",
-      "choices": "dlg.m30_odessa#c1"
+      "choices": "dlg.m30_odessa#c1",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "held",
+          "eyes": "on his knees",
+          "body": "hands flat on his knees",
+          "lipSync": "none"
+        }
+      ]
     },
     {
       "id": "s6a",
@@ -100,7 +157,24 @@
       "showIf": {
         "choice": "dlg.m30_odessa#c1",
         "option": 0
-      }
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "ashamed; can't hold her eye",
+          "eyes": "on the floor",
+          "body": "stands",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.odessa_pruitt",
+          "face": "cold; doesn't move an inch",
+          "eyes": "out at the street",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
     },
     {
       "id": "s6b",
@@ -120,7 +194,24 @@
       "showIf": {
         "choice": "dlg.m30_odessa#c1",
         "option": 1
-      }
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "firm; a decision he can feel in his chest",
+          "eyes": "on Odessa",
+          "body": "loosens his tie and stays seated",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.odessa_pruitt",
+          "face": "dry, not yet won",
+          "eyes": "on the fan above them",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
     },
     {
       "id": "s6c",
@@ -140,7 +231,24 @@
       "showIf": {
         "choice": "dlg.m30_odessa#c1",
         "option": 2
-      }
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "quiet; lighter than he's been all game",
+          "eyes": "on Odessa",
+          "body": "",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.odessa_pruitt",
+          "face": "moved, and fighting it",
+          "eyes": "on Nick",
+          "body": "puts her hand on his arm",
+          "lipSync": "full"
+        }
+      ]
     },
     {
       "id": "s7",
@@ -155,7 +263,63 @@
       "durationSec": 4,
       "dialogue": [
         "dlg.m30_odessa#l_end"
+      ],
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.nick_varelas",
+          "face": "-",
+          "eyes": "-",
+          "body": "still in the chair",
+          "lipSync": "none"
+        }
       ]
     }
-  ]
+  ],
+  "subtitles": {
+    "dlg.m30_odessa#l1": [
+      "Mrs. Pruitt. I came inside.",
+      "It's very hot in here."
+    ],
+    "dlg.m30_odessa#l2": [
+      "It's been hot in here since 1956,",
+      "Mr. Varelas. You're the new thing."
+    ],
+    "dlg.m30_odessa#l3": [
+      "I can sell it on, keep it, or give it",
+      "away to people who'll keep it housing."
+    ],
+    "dlg.m30_odessa#l4": [
+      "And which one are you, Mr. Varelas?"
+    ],
+    "dlg.m30_odessa#l_sell": [
+      "I have to sell. The bank.",
+      "My wife. I'm sorry. October first."
+    ],
+    "dlg.m30_odessa#l_sell2": [
+      "Then I'll be here October first.",
+      "In this chair. Bring movers. Bring many."
+    ],
+    "dlg.m30_odessa#l_keep": [
+      "I keep it. New wiring. Real wiring.",
+      "And a fan for every room on eleven."
+    ],
+    "dlg.m30_odessa#l_keep2": [
+      "Fans. We'll see.",
+      "A landlord who comes inside is a start."
+    ],
+    "dlg.m30_odessa#l_give": [
+      "One dollar. The West Midtown Housing",
+      "Council. It stays housing. Forever."
+    ],
+    "dlg.m30_odessa#l_give2": [
+      "Mr. Varelas. You're shorter than",
+      "the paper. You're taller than I thought."
+    ],
+    "dlg.m30_odessa#l_end": [
+      "Nobody told me there were people in it.",
+      "Now somebody has."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
 }

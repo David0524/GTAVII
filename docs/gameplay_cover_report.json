@@ -1,0 +1,26 @@
+{
+ "snap": {
+  "trials": 3000,
+  "reach": 3.2,
+  "found": 1,
+  "shieldedStickOnly": 0.369,
+  "shieldedThreatAware": 0.741
+ },
+ "slide": {
+  "pointsPerFace": {
+   "1.00,0.00": 5,
+   "-1.00,0.00": 5,
+   "0.00,1.00": 2,
+   "0.00,-1.00": 2
+  },
+  "slideStepsAlongCar": 4,
+  "metres": 3.6,
+  "roundsTheCorner": true
+ },
+ "swap": {
+  "tries": 2483,
+  "targetFound": 0.993,
+  "shieldedWhenFound": 1,
+  "medianDash": 5
+ }
+}

@@ -5,10 +5,12 @@
  * street names on top. Input, picking and taps are FoldingMap's (this replaces only the drawing), so the map
  * screen, the card and the waypoint flow are unchanged.
  */
+import { landmarks } from './landmarkData';
 import { FoldingMap } from './FoldingMap';
 import { LabelPlacer, type Box } from './labels';
 import { CATEGORIES, type Category } from './places';
-import { PLAYABLE } from '../../shared/bounds';
+import { PLAYABLE, inPlayable } from '../../shared/bounds';
+import { playablePath } from './playablePath';
 import { iconSprite, spritePad, LANDMARK_ICON, type IconName } from '../icons';
 import { F_UI, F_COND } from '../fonts';
 
@@ -37,6 +39,11 @@ function loadRegion(baseUrl: string) { regionP ??= fetch(`${baseUrl}map/region.j
 const REGION_VIEW = { minX: -7200, maxX: 6200, minZ: -8600, maxZ: 5200 };
 /** The bake covers the playable sheet plus this margin (tools/ui/mapAerial.ts default); the pyramid is padded past it. */
 const BAKE_PAD = 120;
+/** What the aerial bake covers: the whole playable area, the Grand Central annex included (re-baked 2026-12-09,
+ *  tools/ui/mapAerial.ts --bounds -1412,-1875,590,212). The open zoom and the pan limit use this, so the sheet fills the view. */
+const BAKED = PLAYABLE;
+/** The bake's picture stops at the core's edge (BAKE_PAD is grid padding, not imagery): the sheet view hugs the picture. */
+const SHEET_PAD = 0;
 const WATER = '#0b1013', LAND = '#2b2925', SHORE = 'rgba(242,237,227,.22)';
 
 export class AerialMap extends FoldingMap {
@@ -58,17 +65,19 @@ export class AerialMap extends FoldingMap {
 
   /** Smooth zoom (wheel, triggers, keys): ease to a target around the cursor; pinch stays direct under the fingers. */
   protected override zoomAt(f: number, sx: number, sy: number) { this.zT = Math.min(2.4, Math.max(this.minZoom(), (this.zT ?? this.zoom) * f)); this.anchor = [sx, sy]; }
+  /** The zoom at which the playable sheet fills the view: where the map opens (pull back for the region). */
+  sheetZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (BAKED.maxX - BAKED.minX + 2 * SHEET_PAD), H / (BAKED.maxZ - BAKED.minZ + 2 * SHEET_PAD)); }
   /** The regional view fills the screen at the far end of the zoom. */
   private minZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (REGION_VIEW.maxX - REGION_VIEW.minX), H / (REGION_VIEW.maxZ - REGION_VIEW.minZ)); }
   /** Zoomed in, pan stays on the sheet (as before); pulled back past it, pan ranges over the region. */
   protected override clamp() {
     const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600;
     this.zoom = Math.min(2.4, Math.max(this.minZoom(), this.zoom));
-    const sheetFit = Math.max(W / (PLAYABLE.maxX - PLAYABLE.minX + 400), H / (PLAYABLE.maxZ - PLAYABLE.minZ + 400));
+    const sheetFit = Math.max(W / (BAKED.maxX - BAKED.minX + 2 * SHEET_PAD), H / (BAKED.maxZ - BAKED.minZ + 2 * SHEET_PAD));
     // blend the pan limits from the sheet (at sheet-fit zoom and closer) to the region (fully pulled back)
     const t = this.zoom >= sheetFit ? 0 : Math.min(1, Math.log(sheetFit / this.zoom) / Math.log(sheetFit / this.minZoom()));
     const lerp = (a: number, b: number) => a + (b - a) * t;
-    const lim = { minX: lerp(PLAYABLE.minX - 200, REGION_VIEW.minX), maxX: lerp(PLAYABLE.maxX + 200, REGION_VIEW.maxX), minZ: lerp(PLAYABLE.minZ - 200, REGION_VIEW.minZ), maxZ: lerp(PLAYABLE.maxZ + 200, REGION_VIEW.maxZ) };
+    const lim = { minX: lerp(BAKED.minX - SHEET_PAD, REGION_VIEW.minX), maxX: lerp(BAKED.maxX + SHEET_PAD, REGION_VIEW.maxX), minZ: lerp(BAKED.minZ - SHEET_PAD, REGION_VIEW.minZ), maxZ: lerp(BAKED.maxZ + SHEET_PAD, REGION_VIEW.maxZ) };
     const ax = (lo: number, hi: number, half: number) => (hi - lo > 2 * half ? [lo + half, hi - half] : [(lo + hi) / 2, (lo + hi) / 2]);
     const [x0, x1] = ax(lim.minX, lim.maxX, W / 2 / this.zoom), [z0, z1] = ax(lim.minZ, lim.maxZ, H / 2 / this.zoom);
     this.cx = Math.min(x1, Math.max(x0, this.cx)); this.cz = Math.min(z1, Math.max(z0, this.cz));
@@ -83,6 +92,13 @@ export class AerialMap extends FoldingMap {
     super.update(dt, input);
   }
 
+  /** Warm the coarse levels (the whole sheet in a handful of tiles) so the first open never shows a grey slab while the
+   *  fine tiles stream: draw() lays the next-coarser level under any tile still loading. Cheap; called once after boot. */
+  prefetch() {
+    const go = () => { const lv = this.man?.m.levels; if (!lv) return;
+      for (let L = lv.length - 1; L >= 0 && lv[L].cols * lv[L].rows <= 64; L--) for (let c = 0; c < lv[L].cols; c++) for (let r = 0; r < lv[L].rows; r++) this.tile(L, c, r); };
+    if (this.man) go(); else if (!this.loading) { this.loading = true; void loadManifest(this.baseUrl).then((mf) => { this.man = mf; this.dirtyKey = ''; go(); }); }
+  }
   private tile(L: number, c: number, r: number): HTMLImageElement | null {
     const k = `${L}/${c}_${r}`, t = this.tiles.get(k);
     if (t instanceof HTMLImageElement) return t;
@@ -118,7 +134,7 @@ export class AerialMap extends FoldingMap {
     }
 
     // ---- 1. the aerial: the finest level the screen needs, parents underneath while children stream in
-    const bk = { x0: PLAYABLE.minX - BAKE_PAD, z0: PLAYABLE.minZ - BAKE_PAD, x1: PLAYABLE.maxX + BAKE_PAD, z1: PLAYABLE.maxZ + BAKE_PAD };
+    const bk = { x0: BAKED.minX - BAKE_PAD, z0: BAKED.minZ - BAKE_PAD, x1: BAKED.maxX + BAKE_PAD, z1: BAKED.maxZ + BAKE_PAD };
     const bakeClip = () => { g.beginPath(); g.rect(X(bk.x0), Y(bk.z0), (bk.x1 - bk.x0) * this.zoom, (bk.z1 - bk.z0) * this.zoom); g.clip(); };
     if (this.man) {
       g.save(); bakeClip();
@@ -127,6 +143,8 @@ export class AerialMap extends FoldingMap {
       let L = m.levels.length - 1;
       for (let i = 0; i < m.levels.length; i++) if (m.levels[i].mPerPx <= devMpp * 1.35) L = i; else break;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      // the 2026-12-09 bake grades near-white on the ground: settle it about 10% above the old bake so streets read at a glance
+      g.filter = 'brightness(.9) contrast(1.06)';
       for (const lv of [Math.min(m.levels.length - 1, L + 1), L]) {
         const { mPerPx, cols, rows } = m.levels[lv], tm = m.tile * mPerPx;
         const c0 = Math.max(0, Math.floor((wx0 - m.x0) / tm)), c1 = Math.min(cols - 1, Math.floor((wx1 - m.x0) / tm));
@@ -160,13 +178,13 @@ export class AerialMap extends FoldingMap {
     }
     // out of bounds: shade and hatch the baked buffer ring around the sheet (beyond it the region is already muted)
     const bx0 = bk.x0, bz0 = bk.z0, bx1 = bk.x1, bz1 = bk.z1;
-    g.save(); g.beginPath(); g.rect(X(bx0), Y(bz0), (bx1 - bx0) * this.zoom, (bz1 - bz0) * this.zoom); g.rect(X(PLAYABLE.minX), Y(PLAYABLE.minZ), (PLAYABLE.maxX - PLAYABLE.minX) * this.zoom, (PLAYABLE.maxZ - PLAYABLE.minZ) * this.zoom); g.clip('evenodd');
+    g.save(); g.beginPath(); g.rect(X(bx0), Y(bz0), (bx1 - bx0) * this.zoom, (bz1 - bz0) * this.zoom); playablePath(g, X, Y); g.clip('evenodd');
     g.fillStyle = 'rgba(8,8,7,.72)'; g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(242,237,227,.05)'; g.lineWidth = 1; for (let d = -H; d < W; d += 7) { g.beginPath(); g.moveTo(d, H); g.lineTo(d + H, 0); g.stroke(); }
     g.restore();
     // pulled back: the sheet gets a hairline frame so "where you can go" reads at a glance
     const regional = this.zoom < 0.16;
-    if (regional) { g.strokeStyle = 'rgba(232,163,23,.7)'; g.lineWidth = 1.5; g.strokeRect(X(PLAYABLE.minX), Y(PLAYABLE.minZ), (PLAYABLE.maxX - PLAYABLE.minX) * this.zoom, (PLAYABLE.maxZ - PLAYABLE.minZ) * this.zoom); }
+    if (regional) { g.strokeStyle = 'rgba(232,163,23,.7)'; g.lineWidth = 1.5; g.lineJoin = 'miter'; g.beginPath(); playablePath(g, X, Y); g.stroke(); }
 
     // ---- 3. labels and symbols share one placer (no collisions); chrome rects reserved first
     const Lp = new LabelPlacer(W, H, 2);
@@ -196,7 +214,7 @@ export class AerialMap extends FoldingMap {
       const ic = h.id ? LANDMARK_ICON[h.id] : undefined; if (!ic) continue;
       const [sx, sy] = this.toScreen(h.x, h.z); if (sx < -30 || sy < -30 || sx > W + 30 || sy > H + 30) continue;
       const b: Box = [sx - lmSize / 2, sy - lmSize / 2, sx + lmSize / 2, sy + lmSize / 2];
-      if (!Lp.free(b)) continue; Lp.reserve(b); spr(ic, sx, sy, lmSize); lmDrawn.push([h.name, sx, sy]);
+      if (!Lp.free(b)) continue; Lp.reserve(b); spr(ic, sx, sy, lmSize); const byId = h.id ? landmarks.short(h.id) : h.id; lmDrawn.push([byId && byId !== h.id ? byId : landmarks.short(h.name), sx, sy]); // narrative's names: real places kept, brands parodied
     }
     // places (discovered, filtered), declustered at low zoom; new ones get an amber tick
     const regionalNow = this.zoom < 0.16;
@@ -237,7 +255,7 @@ export class AerialMap extends FoldingMap {
     // ---- 4. the player: an arrow by body heading (cream with a dark keyline), and the reticle
     g.save(); g.translate(px, py); g.rotate(-this.player.yaw);
     g.fillStyle = CREAM; g.strokeStyle = '#0a0a09'; g.lineWidth = 2; g.lineJoin = 'miter';
-    g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.stroke(); g.fill(); g.restore();
+    g.scale(1.35, 1.35); g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.stroke(); g.fill(); g.restore();
     if (this.showReticle) { g.strokeStyle = CREAM; g.lineWidth = 1.5; g.beginPath(); g.moveTo(W / 2 - 12, H / 2); g.lineTo(W / 2 - 4, H / 2); g.moveTo(W / 2 + 4, H / 2); g.lineTo(W / 2 + 12, H / 2); g.moveTo(W / 2, H / 2 - 12); g.lineTo(W / 2, H / 2 - 4); g.moveTo(W / 2, H / 2 + 4); g.lineTo(W / 2, H / 2 + 12); g.stroke(); }
     this.cost.draw = performance.now() - t0;
     void CATEGORIES;
@@ -248,7 +266,7 @@ export class AerialMap extends FoldingMap {
     const g = this.g;
     for (const l of this.region!.labels) {
       const [sx, sy] = this.toScreen(l.x, l.z); if (sx < -80 || sy < -30 || sx > W + 80 || sy > H + 30) continue;
-      if (l.x > PLAYABLE.minX && l.x < PLAYABLE.maxX && l.z > PLAYABLE.minZ && l.z < PLAYABLE.maxZ) continue;
+      if (inPlayable(l.x, l.z)) continue;
       if (l.kind === 'place' && this.zoom < 0.1) continue;
       g.save();
       (g as unknown as { letterSpacing: string }).letterSpacing = l.kind === 'boro' ? '0.32em' : l.kind === 'water' ? '0.12em' : '0.04em';
@@ -271,15 +289,20 @@ export class AerialMap extends FoldingMap {
     for (const s of this.streets) { if (!s.n) continue; const a = byName.get(s.n) ?? []; a.push(s.p); byName.set(s.n, a); }
     const isAve = (n: string) => /Avenue|Broadway/.test(n);
     const short = (n: string) => n.replace(/^West /, 'W ').replace(/^East /, 'E ').replace(/ Street$/, ' St').replace(/ Avenue$/, ' Ave').toUpperCase();
-    const font = `700 ${this.zoom > 0.6 ? 10.5 : 9.5}px ${F_COND}`;
+    const font = `700 ${this.zoom > 0.6 ? 13 : 12}px ${F_COND}`;
+    // East/West by where the label sits, not by the street's data name: one "West 22nd Street" polyline runs on past
+    // Fifth Avenue, and east of Fifth it is East 22nd (Manhattan's divider)
+    const fifth = (byName.get('Fifth Avenue') ?? []).flatMap((p) => { const o: [number, number][] = []; for (let i = 0; i < p.length; i += 2) o.push([p[i], p[i + 1]]); return o; });
+    const fifthX = (z: number) => { let bx = NaN, bd = Infinity; for (const [x, zz] of fifth) { const d = Math.abs(zz - z); if (d < bd) { bd = d; bx = x; } } return bx; };
+    const sideOf = (n: string, wx: number, wz: number) => { if (!/^(West|East) \d/.test(n) || !fifth.length) return n; const f = fifthX(wz); return Number.isNaN(f) ? n : n.replace(/^(West|East) /, wx > f ? 'East ' : 'West '); };
     g.save(); g.font = font; (g as unknown as { letterSpacing: string }).letterSpacing = '0.08em';
     const names = [...byName.keys()].filter((n) => isAve(n) || this.zoom > 0.32).sort((a, b) => (isAve(b) ? 1 : 0) - (isAve(a) ? 1 : 0));
     for (const n of names) {
-      const text = short(n), w = g.measureText(text).width;
+      let text = short(n), w = g.measureText(text).width;
       // the longest on-screen run of this street
       let best: number[] | null = null, bestL = 0;
       for (const p of byName.get(n)!) {
-        const pts: number[] = []; for (let i = 0; i < p.length; i += 2) { const x = p[i], z = p[i + 1]; if (x < PLAYABLE.minX || x > PLAYABLE.maxX || z < PLAYABLE.minZ || z > PLAYABLE.maxZ) continue; pts.push(X(x), Y(z)); }
+        const pts: number[] = []; for (let i = 0; i < p.length; i += 2) { const x = p[i], z = p[i + 1]; if (!inPlayable(x, z)) continue; pts.push(X(x), Y(z)); }
         let len = 0; for (let i = 0; i + 3 < pts.length; i += 2) len += Math.hypot(pts[i + 2] - pts[i], pts[i + 3] - pts[i + 1]);
         if (len > bestL) { bestL = len; best = pts; }
       }
@@ -290,12 +313,13 @@ export class AerialMap extends FoldingMap {
         const ax = best[k], ay = best[k + 1], bx = best[k2], by = best[k2 + 1]; if (bx === undefined || Math.hypot(bx - ax, by - ay) < w + 6) continue;
         let ang = Math.atan2(by - ay, bx - ax); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
         const mx = (ax + bx) / 2, my = (ay + by) / 2; if (mx < 0 || my < 0 || mx > W || my > H) continue;
+        text = short(sideOf(n, this.cx + (mx - W / 2) / this.zoom, this.cz + (my - H / 2) / this.zoom));
         const cs = Math.cos(ang), sn = Math.sin(ang), hh = 5.5;
         const cr = [[-w / 2, -hh], [w / 2, -hh], [-w / 2, hh], [w / 2, hh]].map(([u, v]) => [mx + u * cs - v * sn, my + u * sn + v * cs]);
         const b: Box = [Math.min(...cr.map((q) => q[0])), Math.min(...cr.map((q) => q[1])), Math.max(...cr.map((q) => q[0])), Math.max(...cr.map((q) => q[1]))];
         if (!L.free(b)) continue; L.reserve(b);
         g.save(); g.translate(mx, my); g.rotate(ang); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-        g.lineWidth = 3; g.strokeStyle = halo; g.strokeText(text, 0, 0.5); g.fillStyle = isAve(n) ? CREAM : 'rgba(242,237,227,.82)'; g.fillText(text, 0, 0.5); g.restore();
+        g.lineWidth = 4.5; g.strokeStyle = halo; g.strokeText(text, 0, 0.5); g.fillStyle = isAve(n) ? CREAM : 'rgba(242,237,227,.82)'; g.fillText(text, 0, 0.5); g.restore();
         break;
       }
     }

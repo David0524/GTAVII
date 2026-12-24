@@ -7,12 +7,20 @@
  *  - WeaponSelect: mobile-first selector constrained by concealment (what a witness would see).
  *  - Choices: dialogue choices (≤ 4, ~40 chars, large buttons; untimed, or a visible fuse ≥ 6 s).
  */
+import { hydrateItemArt } from '../itemArt';
 import type { UiHost, ShopView, ItemView, DialogueChoice } from '../host/types';
 import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
+import { PendingAnswer } from '../pendingAnswer';
 import { Modal } from './Modal';
 import { settings } from '../../settings/Settings';
+import { icon, type IconName } from '../icons';
 import { esc, money } from '../util';
+import { itemName } from '../itemName';
+import { weaponGlyph, weaponClass, weaponShort } from '../weaponGlyphs';
+
+/** At a counter the shop's own name counts as a place word too (itemName.ts). */
+export const counterName = (item: string, shop: string) => itemName(item, shop);
 
 export class ShopCounter extends Modal {
   private shop: ShopView | null = null;
@@ -27,14 +35,37 @@ export class ShopCounter extends Modal {
     const CARRY: Record<string, string> = { pocket: 'Pocket', jacket: 'Jacket', longcoat: 'Long coat', bag: 'Bag', visible: 'In hand' };
     // DESIGN_A: the counter (the goods, priced) on the left; the keeper's line and your cash as the scene on the right
     this.root.innerHTML = `<div class="u-head"><h2>${esc(s.name)}</h2><span class="sub">${esc(s.kind === 'fence' ? 'No receipts' : 'Cash only')}</span><span class="close"></span></div>
-      <div class="sh-body sh-a"><div class="sh-goods">${s.buys ? '<div class="sh-modes"></div>' : `<h4 class="t74-group">On the counter · ${s.items.length}</h4>`}<div class="sh-counter"></div></div>
+      <div class="sh-body sh-a sh-gta"><div class="sh-goods">${s.buys ? '<div class="sh-modes"></div>' : `<h4 class="t74-group">On the counter · ${s.items.length}</h4>`}<div class="sh-counter"></div></div>
         <aside class="sh-keeper"><div class="sh-bubble"><b>${esc(s.keeper)}</b><p>${esc(this.msg)}</p></div>
+        <div class="sh-preview"></div>
         <div class="sh-cash"><span class="a-label">In your pocket</span><b class="a-num">${money(inv.cash)}</b></div></aside></div><div class="u-foot">${this.footer()}</div>`;
+    // GTA's shops show the thing itself, big, with its facts and price: the focused row drives this pane
+    const pv = this.root.querySelector<HTMLElement>('.sh-preview')!;
+    const preview = (name: string, note: string | undefined, facts: string[], price: string, kind: string, warn = '', itemId = '') => {
+      const ic = (kind === 'weapon' ? 'weapon' : kind === 'clothing' ? 'clothes' : kind === 'food' ? 'food' : kind === 'valuable' ? 'cash' : 'pockets') as IconName;
+      pv.innerHTML = `<div class="pv-art">${icon(ic, 220)}</div><b class="pv-nm">${esc(name)}</b>${note ? `<p class="pv-note">${esc(note)}</p>` : ''}
+        <ul class="pv-facts">${facts.map((f) => `<li>${f}</li>`).join('')}</ul><div class="pv-price"><b class="a-num">${price}</b>${warn ? `<em>${warn}</em>` : ''}</div>`;
+      // the thing itself, as the street draws it (engine itemThumb); the drawn icon stays if the render fails
+      const art = pv.querySelector<HTMLElement>('.pv-art'); if (art && itemId) hydrateItemArt(this.host, art, itemId);
+    };
     const close = document.createElement('button'); close.className = 'u-btn'; close.textContent = 'Leave'; this.root.querySelector('.close')!.appendChild(close);
     const counter = this.root.querySelector('.sh-counter')!;
     if (s.buys) {
       const m = this.root.querySelector('.sh-modes')!;
       for (const k of ['buy', 'sell'] as const) { const b = document.createElement('button'); b.className = `sh-mode${this.mode === k ? ' on' : ''}`; b.textContent = k === 'buy' ? `He's selling · ${s.items.length}` : 'Sell to him'; m.appendChild(b); items.push({ el: b, activate: () => { this.mode = k; this.render(); } }); }
+    }
+    // a gun dealer (legal guns on the counter): the permit as a strip above them, with the way to get one
+    const legalGuns = s.items.some((it) => it.kind === 'weapon' && !it.illegal);
+    if (this.mode === 'buy' && legalGuns && this.host.permit) {
+      const p = this.host.permit.status();
+      const strip = document.createElement('div'); strip.className = `sh-permit ${p.status}`;
+      const line = p.status === 'held' ? 'Pistol permit · in your wallet' : p.status === 'pending' ? `Pistol permit · applied for${p.day ? `, back ${esc(p.day)}` : ''}` : p.status === 'refused' ? 'Pistol permit · refused' : 'No pistol permit';
+      strip.innerHTML = `<span><i></i>${line}</span>`;
+      if (p.status === 'none' || p.status === 'refused') {
+        const ap = document.createElement('button'); ap.className = 'u-btn'; ap.textContent = 'Apply at Centre Street'; strip.appendChild(ap);
+        items.push({ el: ap, activate: () => { const r = this.host.permit!.apply(); this.msg = r.text ?? (r.ok ? 'Forms, prints, a photograph. They\'ll write.' : 'Not today.'); this.render(); } });
+      }
+      counter.appendChild(strip);
     }
     if (this.mode === 'buy') {
       for (const it of s.items) {
@@ -42,11 +73,14 @@ export class ShopCounter extends Modal {
         const short = inv.cash < it.price;
         const carry = it.kind === 'weapon' || it.kind === 'tool' ? CARRY[it.size] : '';
         b.className = `sh-card${it.illegal ? ' illegal' : ''}${short ? ' short' : ''}`;
-        b.innerHTML = `<span class="nm"><b>${esc(it.name)}</b>${it.note ? `<small>${esc(it.note)}</small>` : ''}</span>
+        const nm = counterName(it.name, s.name);
+        b.innerHTML = `<span class="nm"><b>${esc(nm)}</b>${it.note ? `<small>${esc(it.note)}</small>` : ''}</span>
           <span class="tags">${carry ? `<i>Carry · ${carry}</i>` : ''}${it.stock ? `<i>${it.stock} left</i>` : ''}${it.illegal ? '<i class="il">Illegal</i>' : ''}</span>
           <span class="price a-num">${money(it.price)}${short ? `<em>Short ${money(it.price - inv.cash)}</em>` : ''}</span>`;
         counter.appendChild(b);
-        items.push({ el: b, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : (r.text ?? ''); this.render(); } });
+        const show = () => preview(nm, it.note, [carry ? `Carried in: ${carry.toLowerCase()}` : '', it.stock ? `${it.stock} left` : '', it.illegal ? '<span class="il">Illegal to carry</span>' : ''].filter(Boolean), money(it.price), it.kind, short ? `You're ${money(it.price - inv.cash)} short` : '', it.id);
+        if (!items.some((x) => x.focus)) show();
+        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : r.text === 'no_permit' ? 'Not without a permit, friend. Centre Street, then come back.' : (r.text ?? ''); this.render(); } });
       }
     } else {
       const sellable = inv.items.filter((i) => s.buys?.includes(i.kind));
@@ -54,9 +88,11 @@ export class ShopCounter extends Modal {
       for (const it of sellable) {
         const v = Math.round((it.value ?? 10) * (it.hot ? 0.4 : 0.6));
         const b = document.createElement('button'); b.className = `sh-card${it.hot ? ' illegal' : ''}`;
-        b.innerHTML = `<span class="nm"><b>${esc(it.name)}</b><small>${it.hot ? 'Hot: he pays less for it.' : 'He looks it over.'}</small></span><span class="tags">${it.hot ? '<i class="il">Hot</i>' : ''}</span><span class="price a-num">${money(v, false)}</span>`;
+        b.innerHTML = `<span class="nm"><b>${esc(itemName(it.name, s.name))}</b><small>${it.hot ? 'Hot: he pays less for it.' : 'He looks it over.'}</small></span><span class="tags">${it.hot ? '<i class="il">Hot</i>' : ''}</span><span class="price a-num">${money(v, false)}</span>`;
         counter.appendChild(b);
-        items.push({ el: b, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = r.text ?? ''; this.render(); } });
+        const show = () => preview(itemName(it.name, s.name), it.hot ? 'Hot: he pays less for it.' : 'He looks it over.', [], money(v, false), it.kind, '', it.id);
+        if (!items.some((x) => x.focus)) show();
+        items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = r.text ?? ''; this.render(); } });
       }
     }
     items.push({ el: close, activate: () => this.hide() });
@@ -98,37 +134,106 @@ export class LeadPicker extends Modal {
   }
 }
 
+/**
+ * The weapon wheel (oversight 2026-12-03, GTA VI pass): hold the selector, aim at a slot, let go to draw it. Our own
+ * 1974 object, not Rockstar's: a ring of black enamel segments with a chrome rim, the lit segment in cream enamel, each
+ * gun as the street draws it (engine itemThumb; the drawn icon until then), the name, rounds and what your coat hides in
+ * the centre. Direction picks (mouse, either stick, or the finger still down from the long-press); release equips; a
+ * tap or click on a slot works too. Time slows while it's open when gameplay offers setTimeScale.
+ */
+/** Slots the wheel always shows, filled or not. */
+const MIN_SLOTS = 6;
+
 export class WeaponSelect extends Modal {
+  private opts: (ItemView | null)[] = [];
+  private hold = false; private sel = -1; private r0 = 110;
+  private off: (() => void) | null = null;
   constructor(input: Input, private host: UiHost) { super(input, 'u-weapons'); }
-  openSelect() { this.show(); this.render(); }
+  openSelect() {
+    this.show(); this.render();
+    this.hold = this.input.isHeld('weaponSelect') || document.body.classList.contains('touch');
+    this.host.setTimeScale?.(0.25);
+    const mv = (e: PointerEvent) => this.aim(e.clientX - innerWidth / 2, e.clientY - innerHeight / 2);
+    const up = () => { if (this.hold && document.body.classList.contains('touch') && this.sel >= 0) this.pick(this.sel); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    this.off = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  }
+  hide(replaced?: boolean) { this.off?.(); this.off = null; this.host.setTimeScale?.(1); super.hide(replaced); }   /* also when a screen opens over the wheel */
+  private pick(i: number) { const w = this.opts[i]; this.host.act({ kind: 'equip', item: w ? w.id : null }); this.hide(); }
+  /** A direction from the centre picks the slot under it (inside the hub nothing changes). */
+  private aim(dx: number, dy: number) {
+    if (Math.hypot(dx, dy) < this.r0 * 0.45) return;
+    const N = Math.max(this.opts.length, MIN_SLOTS), a = (Math.atan2(dy, dx) + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
+    const i = Math.floor((a / (Math.PI * 2)) * N + 0.5) % N;
+    if (i < this.opts.length && i !== this.sel) this.nav.focus(i);   /* an empty slot picks nothing */
+  }
+  private focusSlot(i: number) {
+    this.sel = i;
+    this.root.querySelectorAll('.ws-seg').forEach((g, k) => g.classList.toggle('on', k === i));
+    const w = this.opts[i], inv = this.host.inventory();
+    const HIDES: Record<string, string> = { pocket: 'a pocket gun', jacket: 'a jacket gun', longcoat: 'a long gun under the coat', bag: 'what fits in the bag', visible: 'nothing' };
+    const state = w ? ({ hidden: 'Drawn, only who\'s looking sees it', printing: 'Printing even holstered', visible: 'Everyone sees it' } as Record<string, string>)[w.state] : 'Nothing showing';
+    this.root.querySelector('.ws-hub')!.innerHTML = `<b class="ws-nm">${w ? esc(itemName(w.name).replace(/\s*".*?"/, '')) : 'Bare hands'}</b>
+      ${w?.ammo ? `<span class="ws-ct a-num">${w.ammo.loaded}<small> / ${w.ammo.spare}</small></span>` : ''}
+      <span class="ws-st${w?.state === 'visible' ? ' bad' : ''}">${state}</span><span class="ws-coat">${esc(inv.outfit.name)} · hides ${HIDES[inv.outfit.hides]}</span>`;
+  }
+  update(dt: number) {
+    if (!this.open) return;
+    // either stick aims; letting go of the held selector draws the slot under it
+    const p = this.input.pad, st = Math.hypot(p.ls[0], p.ls[1]) > 0.5 ? p.ls : Math.hypot(p.rs[0], p.rs[1]) > 0.5 ? p.rs : null;
+    if (st) this.aim(st[0] * 100, st[1] * 100);   /* pad y is down-positive, as the screen's */
+    if (this.hold && !document.body.classList.contains('touch') && !this.input.isHeld('weaponSelect')) { if (this.sel >= 0) this.pick(this.sel); else this.hide(); return; }
+    if (st) return;   /* the stick aims the wheel; the list nav would fight it */
+    super.update(dt);
+  }
   private render() {
     const inv = this.host.inventory(), items: NavItem[] = [];
     const weapons = inv.items.filter((i) => i.kind === 'weapon');
-    const HIDES: Record<string, string> = { pocket: 'a pocket gun', jacket: 'a jacket gun', longcoat: 'a long gun under the coat', bag: 'what fits in the bag', visible: 'nothing' };
-    const rx = Math.min(300, innerWidth * (innerHeight < 480 ? 0.17 : 0.3)), ry = Math.min(190, innerHeight * (innerHeight < 480 ? 0.25 : 0.3));
-    // DESIGN_A: no boxes. A hairline ring over the live street, a square node per weapon, the label outside it.
-    this.root.innerHTML = `<div class="ws-ring"><svg class="ws-orbit" width="${rx * 2 + 4}" height="${ry * 2 + 4}" style="left:${-rx - 2}px;top:${-ry - 2}px"><ellipse cx="${rx + 2}" cy="${ry + 2}" rx="${rx}" ry="${ry}"/></svg>
-      <div class="ws-centre"><span class="a-label">Wearing</span><b>${esc(inv.outfit.name)}</b><span>Hides ${HIDES[inv.outfit.hides]}</span></div></div>`;
-    const ring = this.root.querySelector('.ws-ring')!;
-    const opts: (ItemView | null)[] = [null, ...weapons];
-    opts.forEach((w, i) => {
-      const a = (i / opts.length) * Math.PI * 2 - Math.PI / 2;
-      const cx = Math.cos(a), cy = Math.sin(a);
-      const side = Math.abs(cx) < 0.3 ? (cy < 0 ? 't' : 'b') : cx > 0 ? 'r' : 'l';
+    this.opts = [null, ...weapons];
+    // the ring always shows its slots (GTA: an empty wheel is still a wheel), so bare hands alone is one lit slot of six
+    const n = Math.max(this.opts.length, MIN_SLOTS), small = Math.min(innerWidth, innerHeight);
+    // never over the caption band (oversight: on a phone the wheel sat on Teddy's line): at most (height - 80) / 2, and on a
+    // short screen it sets from the top (CSS .ws-wheel.short) so it ends above the subtitles
+    const R = Math.round(Math.min(250, small * 0.42, (innerHeight - 80) / 2)), r0 = this.r0 = Math.round(R * 0.54), gap = n > 1 ? 0.035 : 0;
+    const P = (r: number, a: number) => `${(R + Math.sin(a) * r).toFixed(1)} ${(R - Math.cos(a) * r).toFixed(1)}`;
+    const seg = (i: number) => {
+      const a0 = ((i - 0.5) / n) * Math.PI * 2 + gap, a1 = ((i + 0.5) / n) * Math.PI * 2 - gap, big = a1 - a0 > Math.PI ? 1 : 0;
+      /* one slot (bare hands only): the whole ring, two half arcs a side so no arc degenerates */
+      return n === 1 ? `M ${P(R - 2, 0)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, Math.PI)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, 0)} Z M ${P(r0, 0)} A ${r0} ${r0} 0 1 0 ${P(r0, Math.PI)} A ${r0} ${r0} 0 1 0 ${P(r0, 0)} Z`
+        : `M ${P(r0, a0)} L ${P(R - 2, a0)} A ${R - 2} ${R - 2} 0 ${big} 1 ${P(R - 2, a1)} L ${P(r0, a1)} A ${r0} ${r0} 0 ${big} 0 ${P(r0, a0)} Z`;
+    };
+    this.root.innerHTML = `<div class="ws-wheel${innerHeight < 560 ? ' short' : ''}" style="--R:${R}px;--r0:${r0}px">
+      <svg class="ws-svg" width="${R * 2}" height="${R * 2}" viewBox="0 0 ${R * 2} ${R * 2}">
+        <defs><linearGradient id="wsChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ee"/><stop offset=".45" stop-color="#8d8a84"/><stop offset=".55" stop-color="#c9c6c0"/><stop offset="1" stop-color="#5e5b56"/></linearGradient>
+          <radialGradient id="wsEnamel" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1b1714"/><stop offset="1" stop-color="#0d0b0a"/></radialGradient></defs>
+        <circle cx="${R}" cy="${R}" r="${R - 1}" fill="none" stroke="url(#wsChrome)" stroke-width="2"/>
+        ${Array.from({ length: n }, (_, i) => `<path class="ws-seg${i >= this.opts.length ? ' empty' : ''}" d="${seg(i)}"/>`).join('')}
+        <circle cx="${R}" cy="${R}" r="${r0 - 6}" class="ws-disc"/>
+      </svg>
+      <div class="ws-hub"></div></div>`;
+    const wheel = this.root.querySelector('.ws-wheel')!;
+    this.opts.forEach((w, i) => {
+      const a = (i / n) * Math.PI * 2, rm = (R + r0) / 2;
       const b = document.createElement('button');
-      b.className = `ws-opt ws-${side} ${w ? w.state : 'hidden'}${(w ? w.equipped : !weapons.some((x) => x.equipped)) ? ' eq' : ''}`;
-      b.style.setProperty('--x', `${cx * rx}px`); b.style.setProperty('--y', `${cy * ry}px`);
-      b.innerHTML = `<i class="node"></i><span class="lb">${w ? `<b>${esc(w.name.replace(/\s*".*?"/, ''))}${w.ammo ? ` <span class="a-num">${w.ammo.loaded}<small>+${w.ammo.spare}</small></span>` : ''}</b><em>${{ hidden: 'Drawn, only who\'s looking sees', printing: 'Printing even holstered', visible: 'Everyone sees it' }[w.state]}</em>` : '<b>Bare hands</b><em>Nothing showing</em>'}</span>`;
-      ring.appendChild(b);
-      items.push({ el: b, activate: () => { this.host.act({ kind: 'equip', item: w ? w.id : null }); this.hide(); } });
+      b.className = `ws-slot${w && w.equipped || (!w && !weapons.some((x) => x.equipped)) ? ' eq' : ''}`;
+      b.style.setProperty('--x', `${(Math.sin(a) * rm).toFixed(1)}px`); b.style.setProperty('--y', `${(-Math.cos(a) * rm).toFixed(1)}px`);
+      // each class its own printed silhouette and its short name under it (oversight: three slots read as the same pistol)
+      b.innerHTML = `<span class="art">${w ? weaponGlyph(weaponClass(w.id, w.name), 64) : `${icon('fist', 64)}<span class="hands">Hands</span>`}</span>${w ? `<span class="wn">${esc(weaponShort(itemName(w.name), w.id))}</span>` : ''}${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
+      b.setAttribute('aria-label', w ? w.name : 'Bare hands');
+      if (w) hydrateItemArt(this.host, b.querySelector<HTMLElement>('.art')!, w.id);
+      wheel.appendChild(b);
+      items.push({ el: b, focus: () => this.focusSlot(i), activate: () => this.pick(i) });
     });
     this.setNav(items);
-    const cur = opts.findIndex((w) => (w ? w.equipped : false)); if (cur > 0) this.nav.focus(cur);
+    const cur = Math.max(0, this.opts.findIndex((w) => (w ? w.equipped : false)));
+    this.nav.focus(cur); this.focusSlot(cur);
   }
 }
 
 export class Choices extends Modal {
-  private resolve: ((id: string) => void) | null = null;
+  // the caller waiting on this menu: answered once, with the pick, or null when the menu is superseded or hidden
+  private answer = new PendingAnswer<string>();
+  private keys: ((e: KeyboardEvent) => void) | null = null;
   private timer = 0; private total = 0; private defaultId = '';
   private armed = ''; // a weighty choice waiting for its second press
   constructor(input: Input) { super(input, 'u-choices'); }
@@ -140,10 +245,10 @@ export class Choices extends Modal {
   ask(choices: DialogueChoice[], resolve: (id: string) => void, opts: { prompt?: string; speaker?: string; line?: string; seconds?: number; defaultId?: string } = {}) {
     if (choices.length > 4) console.warn('More than four choices (narrative rule): truncating');
     const cs = choices.slice(0, 4);
-    this.resolve = resolve; this.armed = '';
+    // a newer ask replaces an open menu: its caller hears null (engine, gameplay fh24), then this one waits
+    this.show(); this.answer.set(resolve as (id: string | null) => void); this.armed = '';
     this.total = this.timer = opts.seconds && !settings.get('skipTimers') ? Math.max(6, opts.seconds) : 0;
     this.defaultId = opts.defaultId ?? cs[cs.length - 1].id;
-    this.show();
     const said = opts.line ? `<blockquote class="ch-said">${opts.speaker ? `<span class="a-label">${esc(opts.speaker)}</span>` : ''}<p class="a-voice">${esc(opts.line)}</p></blockquote>` : '';
     this.root.innerHTML = `<div class="ch-wrap">${said}${opts.prompt ? `<div class="ch-prompt">${esc(opts.prompt)}</div>` : ''}<div class="ch-list"></div>${this.total ? '<div class="ch-fuse"><i></i></div>' : ''}</div>`;
     const list = this.root.querySelector('.ch-list')!, items: NavItem[] = [];
@@ -166,9 +271,12 @@ export class Choices extends Modal {
     });
     this.setNav(items);
     const keys = (e: KeyboardEvent) => { const n = +e.key; if (n >= 1 && n <= cs.length && this.open) { this.nav.focus(n - 1); choose(cs[n - 1], items[n - 1].el); } };
-    window.addEventListener('keydown', keys); this.onClose = () => window.removeEventListener('keydown', keys);
+    this.dropKeys(); this.keys = keys; window.addEventListener('keydown', keys);
   }
-  private pick(id: string) { const r = this.resolve; this.resolve = null; this.hide(); r?.(id); }
+  private dropKeys() { if (this.keys) { window.removeEventListener('keydown', this.keys); this.keys = null; } }
+  private pick(id: string) { const a = this.answer; this.answer = new PendingAnswer<string>(); this.hide(); a.settle(id); }
+  /** Hidden without a pick (a screen opened over it, or anything else): the caller hears null, never waits forever. */
+  hide(silent = false) { super.hide(silent); this.dropKeys(); this.answer.settle(null); }
   update(dt: number) {
     if (!this.open) return;
     if (this.total) { this.timer -= dt; (this.root.querySelector('.ch-fuse i') as HTMLElement).style.width = `${Math.max(0, this.timer / this.total) * 100}%`; if (this.timer <= 0) { this.pick(this.defaultId); return; } }
@@ -177,3 +285,4 @@ export class Choices extends Modal {
     if (this.nav.index !== before && this.armed) { this.armed = ''; this.root.querySelectorAll('.ch-btn.armed').forEach((x) => x.classList.remove('armed')); }
   }
 }
+

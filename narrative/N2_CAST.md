@@ -42,7 +42,7 @@
 | `char.walter_hollis` | Walter Hollis | 74 | Retired | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 7, 19 |
 | `char.manny_soto` | Manuel “Manny” Soto | 58 | Corwin day clerk (07:00–15:00) | off map | 2, 19, 26 |
 | `char.bernard_ostrow` | Bernard Ostrow | 69 | Retired court stenographer | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 21, 29 |
-| `char.inez_rivera` | Inez Rivera | 31 | Placed at the Corwin by the welfare department with her two children | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 26 |
+| `char.inez_rivera` | Inez Rivera | 31 | Placed at the Corwin by the welfare department with her elderly mother | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 26 |
 | `char.gus_wilkie` | Gus Wilkie | 55 | Corwin superintendent | Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) | 2, 19, 26 |
 | `char.pat_kearney` | Sgt. Patrick Kearney | 57 | Desk sergeant, Midtown Central | off map | 7, 22, 25 |
 | `char.luis_navarro` | Ptl. Luis Navarro | 27 | Patrolman, Midtown Central | off map | 3, 12, 22, 29 |
@@ -57,7 +57,7 @@
 | `char.stavros_kallis` | Stavros Kallis | 60 | Owner of Kallis Fur Salon | off map | 16, 30 |
 | `char.lonnie_gage` | Lonnie Gage | 38 | Pimp controlling women outside Delphine's club | off map | 6, 11, 23, 27 |
 | `char.rita_haines` | Rita Haines | 44 | Bartender at the Arden's lobby bar (Bauer's concession) | Hotel Arden (and its lobby bar), W 39th St & 8th Ave | 6, 8, 13, 23, 31 |
-| `char.claudette_bijou` | Claudette Bijou | 33 | Chambermaid at the Hotel Pennsylvanian | off map | 6, 23, 31 |
+| `char.claudette_bijou` | Claudette Bijou | 33 | Chambermaid at the Hotel Pennsylvania | off map | 6, 23, 31 |
 | `char.marcus_teague` | Marcus Teague | 52 | Night porter at the Hotel Arden | off map | 8, 23, 27 |
 | `char.nora_finch` | Nora Finch | 35 | Reporter at an invented evening tabloid (masthead assigned in N6) | off map | 22, 28, 29 |
 | `char.delroy_tate` | Delroy Tate | 40 | Yellow-cab driver on leased shifts | off map | 3, 21, 32 |
@@ -229,6 +229,23 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 | Ricky Vail | informs for | Lt. Dennis Wurtz | -2 |  |
 | Gordon Whitlock | creditor of | Nikos “Nick” Varelas | +0 |  |
 | Gordon Whitlock | listens to | Stavros Kallis | +1 |  |
+| Albertine Cho | widow of | Harold Cho | +3 |  |
+| Albertine Cho | regular of | Lou Ferraro | +1 |  |
+| Albertine Cho | regular of | Myrna Pelletier | +1 |  |
+| Harold Cho | husband of | Albertine Cho | +3 |  |
+| Det. Lt. Joe Mulvaney (the film's hero) | scene partner | Harold Cho | +1 |  |
+| Lou Ferraro | works for | Myrna Pelletier | +2 |  |
+| Lou Ferraro | knows | Albertine Cho | +1 |  |
+| Myrna Pelletier | employs | Lou Ferraro | +2 |  |
+| Obadiah Vane | knows | Teodoro “Teddy” Arce | +1 |  |
+| Ramón “RIZO 147” Ortiz | knows | Nikos “Nick” Varelas | +1 |  |
+| Marty Glass | buys from | Teodoro “Teddy” Arce | +1 |  |
+| János Tibor | hires | Teodoro “Teddy” Arce | +1 |  |
+| Augustus “Gus” Kitt | hires | Teodoro “Teddy” Arce | +1 |  |
+| Ezekiel “Zeke” Moss | mentors | Tina Mercado | +2 |  |
+| Otto Krause | employs | Teodoro “Teddy” Arce | +1 |  |
+| Ignatz “The Commodore” Hallisey | knows | Nikos “Nick” Varelas | +1 |  |
+| Walter Feeney | knows | Nikos “Nick” Varelas | +1 |  |
 
 ## Leads (playable)
 
@@ -239,7 +256,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Want:** Keep the Corwin open and its 200 residents housed through the summer.
 - **Need:** Stop waiting in the car: act on what he knows, even when it costs him.
 - **Secret:** In autumn 1971 he drove Mayhew to a meet on W 35th St and watched a man in a good suit get into the back seat. He has never said that he recognised the man as an assistant DA, and on 28 June he sees the same face again through a telephoto lens: Howard Lisle.
-- **Speech:** Beat-cop shorthand and grid directions; understatement; Spanish when he's tender or furious; deflects with jokes and stops joking when it matters.
+- **Speech:** Beat-cop shorthand and grid directions; understatement; Spanish when he's tender or furious; deflects with jokes and stops joking when it matters. Verbal tic: 'For the record,' the cop's report voice, used to close a door or land a joke (at most once per scene).
   - “Two blocks up, west side of Seventh. You'll smell the furs before you see the door.”
   - “I didn't take money, Carl. I took coffee. Turns out it's the same cup.”
   - “Mrs. Pruitt, nobody's moving you. Not tonight. Go back to bed, por favor.”
@@ -274,7 +291,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Want:** Take the lease on the closed beauty shop on W 37th St and move the club's money where the tax can't reach it.
 - **Need:** Accept help without turning it into a debt.
 - **Secret:** The club is $1,100 short. She lent it to Tina for her cousin's lawyer and hasn't told the other women. If they ask for a full count, she can't pay it.
-- **Speech:** Carolina vowels sanded down by Harlem; precise and counted; speaks in numbered rules; funny in a low voice; never swears near money.
+- **Speech:** Carolina vowels sanded down by Harlem; precise and counted; speaks in numbered rules; funny in a low voice; never swears near money. Verbal tic: numbered rules ('Rule one...').
   - “Rule one: I don't hold money I can't count. Rule two: I count everything.”
   - “Your badge says Brannock and your ring says married. I read both, honey.”
   - “I pressed dresses six years on Thirty-Eighth. Then the work went south. I didn't.”
@@ -310,12 +327,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Want:** Keep the firm solvent until the fall selling season without losing his buildings.
 - **Need:** Follow his money to where it lands, and own what it does there.
 - **Secret:** The coats in his vault are pledged twice, once to his bank as collateral and once to Lisle's investors. One honest inventory finishes him, which is why the brownout looks like a gift.
-- **Speech:** Formal English learned from contracts and radio; Greek proverbs translated badly on purpose; warm flattery; talks about money as if it were weather.
+- **Speech:** Formal English learned from contracts and radio; Greek proverbs translated badly on purpose; warm flattery; talks about money as if it were weather. Verbal tic: 'In Kastoria we say...', a proverb translated badly on purpose.
   - “In Kastoria we say the beaver doesn't ask who wears the coat. I am a beaver.”
   - “Everybody gets paid. That's not corruption, my friend. That's payroll.”
   - “I bought a building. Nobody told me there were people in it.”
 - **Home:** The Varelas apartment building, Madison Ave & E 37th St
-- **Haunts:** The Iron Gate Chop House, W 36th St & 7th Ave (His corner table at lunch; the waiters know his order); Hotel Pennsylvanian (ballroom, lobby), 7th Ave & W 33rd St (Trade dinners in the ballroom; deals in the lobby); Lacy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (The fur salon, his most important customer); Lisle & Associates, 11th floor, 5th Ave & W 36th St (Where he signs things he doesn't read); Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave (Backgammon with men who knew him as a nailer)
+- **Haunts:** The Iron Gate Chop House, W 36th St & 7th Ave (His corner table at lunch; the waiters know his order); Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St (Trade dinners in the ballroom; deals in the lobby); Mercy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (The fur salon, his most important customer); Lisle & Associates, 11th floor, 5th Ave & W 36th St (Where he signs things he doesn't read); Kafeneio Kastoria (coffeehouse), W 29th St & 8th Ave (Backgammon with men who knew him as a nailer)
 - **Daily schedule (weekday):**
   - 23:00–07:30 · home · The Varelas apartment building, Madison Ave & E 37th St — Madison Ave & E 37th St, doorman Cas Wojcik
   - 07:30–08:30 · commute · Madison Ave & E 34th St — Drives in himself
@@ -388,12 +405,12 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Nobody is being evicted. They're being relocated, with a bonus. Read it.”
   - “I don't break laws. I read them more carefully than the men who wrote them.”
 - **Home:** off map
-- **Haunts:** Lisle & Associates, 11th floor, 5th Ave & W 36th St (Eleventh floor; he can see the Corwin's roof tank from his window); The Fifth Avenue Luncheonette, W 36th St (5th Ave–6th Ave) (12:40 every weekday, same stool, same tuna on rye: a tail-able routine); Hotel Pennsylvanian (ballroom, lobby), 7th Ave & W 33rd St (Afternoon meetings in the lobby, never upstairs)
+- **Haunts:** Lisle & Associates, 11th floor, 5th Ave & W 36th St (Eleventh floor; he can see the Corwin's roof tank from his window); The Fifth Avenue Luncheonette, W 36th St (5th Ave–6th Ave) (12:40 every weekday, same stool, same tuna on rye: a tail-able routine); Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St (Afternoon meetings in the lobby, never upstairs)
 - **Daily schedule (weekday):**
   - 19:00–08:00 · home · off map — Driven up Madison Ave
   - 08:00–12:40 · work · Lisle & Associates, 11th floor, 5th Ave & W 36th St
   - 12:40–13:30 · eat · The Fifth Avenue Luncheonette, W 36th St (5th Ave–6th Ave)
-  - 13:30–15:00 · work · Hotel Pennsylvanian (ballroom, lobby), 7th Ave & W 33rd St — Lobby meetings
+  - 13:30–15:00 · work · Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St — Lobby meetings
   - 15:00–19:00 · work · Lisle & Associates, 11th floor, 5th Ave & W 36th St
 - **Relationships:** Nikos “Nick” Varelas (counsel to, +0); Sgt. Carl Mayhew (owns, -1); Lt. Dennis Wurtz (partner, +1); August “Augie” Lomax (counsel to, +0); Vic Prentiss (employs, +1); Marjorie Kell (employs, +0); Ruth Calloway (former boss, -2)
 - **Arc:**
@@ -456,11 +473,11 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “Everybody in your building is a witness. Most just don't know it yet.”
   - “I have a budget for coffee and a budget for you. Guess which is bigger.”
 - **Home:** off map
-- **Haunts:** Lacy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (Lunch-counter meets; crowds hide conversations); 5th Ave & W 36th St (Parked surveillance across from Lisle's office); Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reads property records in the reading room)
+- **Haunts:** Mercy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway (Lunch-counter meets; crowds hide conversations); 5th Ave & W 36th St (Parked surveillance across from Lisle's office); Public Library, Fifth Ave main branch, 5th Ave & W 41st St (Reads property records in the reading room)
 - **Daily schedule (weekday):**
   - 20:00–08:00 · home · off map
   - 08:00–12:30 · work · off map — Office downtown
-  - 12:30–13:30 · eat · Lacy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway
+  - 12:30–13:30 · eat · Mercy's, Herald Square (department store: lunch counter, fur salon), W 34th St & Broadway
   - 13:30–17:00 · work · Public Library, Fifth Ave main branch, 5th Ave & W 41st St
   - 17:00–20:00 · work · 5th Ave & W 36th St — Watching Lisle's door
 - **Relationships:** Teodoro “Teddy” Arce (recruits, +1); Howard Lisle (hunts, -3); Ray Bauer (runs informant, +0); Ptl. Luis Navarro (ally, +1); Nikos “Nick” Varelas (offers deal, +0); Nora Finch (rival, -1)
@@ -550,7 +567,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 
 - **Age:** 67 (born 1907) · **Origin:** Savannah, Georgia; came to New York in 1929
 - **Occupation:** Retired hotel laundress (thirty years in a big hotel's laundry); Corwin resident in room 1104 since 1956; head of the tenants' committee
-- **Want:** Keep her room and the window that faces the Empire Estate.
+- **Want:** Keep her room and the window that faces the Empire State.
 - **Need:** Let younger people lead, and let herself be helped.
 - **Secret:** She's two months behind on rent because she's been paying for Mr. Hollis's heart medicine. A court notice is hidden in her Bible.
 - **Speech:** Church cadence; formal address ('Mr. Arce'); exact dates; scripture paraphrased into threats.
@@ -770,6 +787,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The lobby's storyteller in Acts 1 and 2. Found dead in the heat after the power cut (M19), off screen. His radio passes to Teddy and keeps playing in the lobby for the rest of the game.
 - **Visual:** palette `#1F3A5F` `#F5F5F5` `#6B6B6B`. *Silhouette:* Thin and bent, quick hands.
   *Wardrobe:* Ribbed undershirt and suspenders, navy watch cap even in July, canvas shoes. *Props:* transistor radio, tin coffee cup, a ship's photo in his wallet.
+- **Appearance:** 170 cm; Thin and slight, bent at the shoulders; a cook's quick hands. *Skin:* Deep brown, weathered by forty years of sea air (`#5A3A28`). *Hair:* Short white hair cropped close under the watch cap; a trim white moustache (`#E6E2DA`). *Face:* Narrow face, deep laugh lines, bright eyes, a gap in his front teeth.
+  *Posture:* Stooped but lively; sits forward with the radio on his knee. *Gait:* A slow shuffle in canvas shoes. *Mannerisms:* taps the radio when the signal fades; salutes with two fingers; calls everyone 'shipmate'.
 - **Missions:** 2, 7, 19
 
 ### Manuel “Manny” Soto  `char.manny_soto`
@@ -794,6 +813,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** Informs on the tenants in Act 1. Confesses to Teddy in Act 2. In Act 3 he helps or hinders the fire watch depending on Teddy's relationship score.
 - **Visual:** palette `#F0E68C` `#2F4F4F` `#8B0000`. *Silhouette:* Small and neat; pencil moustache.
   *Wardrobe:* Pressed guayabera, grey slacks, polished shoes. *Props:* rule book, baseball radio, rubber stamp.
+- **Appearance:** 163 cm; Small, slim and neat. *Skin:* Light olive-brown (`#C29A74`). *Hair:* Black hair slicked back with tonic, grey at the temples; a pencil moustache (`#2A2220`). *Face:* Oval face, heavy-lidded eyes, a precise little mouth.
+  *Posture:* Upright behind the desk, hands folded on the rule book. *Gait:* A brisk, tidy step. *Mannerisms:* stamps forms with a flourish; turns the baseball radio down, never off.
 - **Missions:** 2, 19, 26
 
 ### Bernard Ostrow  `char.bernard_ostrow`
@@ -818,31 +839,35 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** Reads the vacate notices aloud in Act 1. In Act 2 he identifies Lisle's hand in the ledger copy. In Act 3 he's a witness if Branch B goes to the prosecutor.
 - **Visual:** palette `#8B0000` `#FAF0E6` `#556B2F`. *Silhouette:* Round and slow; magnifying glass on a cord.
   *Wardrobe:* Short-sleeve shirt, red bow tie, suspenders. *Props:* steno pad, magnifying glass.
+- **Appearance:** 168 cm; Round, soft and heavy. *Skin:* Fair and pale, liver spots on his hands (`#EBCDB8`). *Hair:* Bald on top with a white fringe; bushy white eyebrows (`#E0DCD4`). *Face:* Round face, jowls, kind eyes magnified when he lifts his glass.
+  *Posture:* Settled in a chair like a sack of flour; leans in to read. *Gait:* A slow amble with a hand on the rail. *Mannerisms:* reads people's lips out of habit; writes everything in shorthand.
 - **Missions:** 2, 21, 29
 
 ### Inez Rivera  `char.inez_rivera`
 
 - **Age:** 31 (born 1943) · **Origin:** Santurce, Puerto Rico; came in 1960
-- **Occupation:** Placed at the Corwin by the welfare department with her two children; does piecework at home
+- **Occupation:** Placed at the Corwin by the welfare department with her elderly mother; does piecework at home
 - **Want:** An apartment with a kitchen.
 - **Need:** Stop being ashamed of wanting out.
 - **Secret:** She has already taken Prentiss's $500 relocation bonus, and she hasn't moved.
 - **Speech:** Practical and sharp; Spanish under her breath; protective.
-  - “Two kids, one hot plate, one window. You call that emergency? I call it July.”
+  - “Two of us, one hot plate, one window. You call that emergency? I call it July.”
   - “Five hundred dollars, Teddy. You got five hundred? Then don't tell me no.”
-  - “My kids go to day camp at eight. Whatever happens here happens after eight.”
+  - “Mama goes to the senior centre at eight. Whatever happens here happens after eight.”
 - **Home:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
 - **Haunts:** Broadway & W 30th St (Laundromat); Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Third floor, door propped for air)
 - **Daily schedule (weekday):**
   - 22:00–06:30 · sleep · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
   - 06:30–08:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
-  - 08:00–09:00 · errand · Broadway & W 30th St — Walks the children to the day-camp bus
+  - 08:00–09:00 · errand · Broadway & W 30th St — Back from walking her mother to the senior centre
   - 09:00–16:00 · work · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) — Piecework
   - 16:00–22:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
 - **Relationships:** Odessa Pruitt (committee, +1); Vic Prentiss (took money from, -1)
-- **Arc:** Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her children are never on screen in any danger. Content rule: they're at camp or with a sister during M26.
+- **Arc:** Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her mother stays with her sister in the Bronx when things get dangerous.
 - **Visual:** palette `#20B2AA` `#FFFFFF` `#8B4513`. *Silhouette:* Young and tired; hair in a scarf.
   *Wardrobe:* Cotton house dress, canvas sneakers. *Props:* laundry bag, hot plate, bundle of piecework collars.
+- **Appearance:** 160 cm; Slim and tired, wiry from work. *Skin:* Warm medium brown (`#B07E5A`). *Hair:* Black hair tied up in a bun under a cotton scarf (`#1E1714`). *Face:* Heart-shaped face, dark circles under large eyes, a quick tight smile.
+  *Posture:* Carries everything on one hip; shoulders forward. *Gait:* Quick, short steps. *Mannerisms:* hums while she counts collars; checks on her mother through the door.
 - **Missions:** 2, 26
 
 ### Gus Wilkie  `char.gus_wilkie`
@@ -867,6 +892,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** An obstacle in Act 1. The guilty man in Act 2. In Act 3 he's the key witness to the arson plan, if Teddy reaches him before Prentiss does.
 - **Visual:** palette `#708090` `#2F4F4F` `#CD853F`. *Silhouette:* Stooped and heavy-handed.
   *Wardrobe:* Grey coveralls, tool belt, rubber boots. *Props:* giant key ring, flashlight, pipe wrench.
+- **Appearance:** 178 cm; Heavy and thick-armed, gone soft in the middle. *Skin:* Fair, reddened, grease in the creases of his knuckles (`#DDB397`). *Hair:* Grey crew cut, thinning at the crown; stubble by noon (`#8E8A84`). *Face:* Broad flat face, a nose broken years ago, small tired eyes.
+  *Posture:* Stooped, as if ducking pipes everywhere. *Gait:* A heavy plod in rubber boots. *Mannerisms:* jingles the giant key ring; wipes his hands on his coveralls before shaking.
 - **Missions:** 2, 19, 26
 
 ### Sgt. Patrick Kearney  `char.pat_kearney`
@@ -891,6 +918,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The front desk in every station-house scene. In Act 3 he hands Teddy the Christmas list, or burns it.
 - **Visual:** palette `#1C2541` `#C0C0C0` `#FFFFFF`. *Silhouette:* Big and grey; immovable.
   *Wardrobe:* Uniform shirt with sergeant's stripes, reading glasses. *Props:* the desk blotter, a chipped mug.
+- **Appearance:** 186 cm; Big and barrel-chested. *Skin:* Fair Irish skin, ruddy, broken veins on the nose (`#E3B49A`). *Hair:* Iron-grey hair combed straight back, receding; heavy grey eyebrows (`#8C8984`). *Face:* Square heavy face, a cleft chin, pale blue eyes over reading glasses.
+  *Posture:* Upright and immovable behind the desk. *Gait:* A slow, heavy walk; he rarely leaves the desk. *Mannerisms:* peers over his reading glasses; taps the blotter with a pencil.
 - **Missions:** 7, 22, 25
 
 ### Ptl. Luis Navarro  `char.luis_navarro`
@@ -914,6 +943,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** A friendly face at Herald Square in Act 1. In Act 2 his cover is at risk. In Act 3 he backs whichever side Teddy chooses in Branch B, at a cost.
 - **Visual:** palette `#1C2541` `#FFFFFF` `#000000`. *Silhouette:* Lean and upright; fresh haircut.
   *Wardrobe:* Patrolman's summer uniform, short sleeves, eight-point cap. *Props:* memo book, whistle.
+- **Appearance:** 177 cm; Lean and athletic. *Skin:* Light tan-brown (`#C08E66`). *Hair:* Black hair, short sides, a regulation side part; clean-shaven (`#1C1614`). *Face:* Young, open face, strong eyebrows, a nervous half-smile.
+  *Posture:* Upright, at attention when Teddy is near. *Gait:* A quick, eager stride. *Mannerisms:* writes in his memo book while you talk; adjusts his cap.
 - **Missions:** 3, 12, 22, 29
 
 ### Det. Jimmy Brannock  `char.jimmy_brannock`
@@ -938,6 +969,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The face of the tax in Acts 1 and 2. Delphine's photographs of him start the evidence file (M8). In Act 3 his skim makes him easy to turn.
 - **Visual:** palette `#3E2723` `#C2B280` `#000000`. *Silhouette:* Big, moustached, aviator sunglasses at night.
   *Wardrobe:* Brown leather car coat even in heat, open-collar shirt, slacks. *Props:* envelope, keys to an unmarked sedan.
+- **Appearance:** 188 cm; Big, broad and strong, a little paunch. *Skin:* Fair, sunburnt across the nose (`#E2B193`). *Hair:* Brown hair over the collar, a thick moustache and sideburns (`#5A3E2B`). *Face:* Heavy jaw, small eyes behind aviator sunglasses, a smirk that stays.
+  *Posture:* Leans on cars and doorframes, filling them. *Gait:* A slow swagger. *Mannerisms:* counts envelopes by feel; pushes the sunglasses up with one finger.
 - **Missions:** 6, 8, 9, 11, 13, 23, 27
 
 ### Marjorie Kell  `char.marjorie_kell`
@@ -962,6 +995,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** A voice on the phone in Act 1. In Act 2 she's the way to the ledger (M21). In Act 3 her copy is the fallback if the original is lost.
 - **Visual:** palette `#9370DB` `#FFF5EE` `#696969`. *Silhouette:* Prim; quick little steps.
   *Wardrobe:* Cardigan over her shoulders, A-line skirt, cat-eye glasses. *Props:* steno pad, ledger key on a chain.
+- **Appearance:** 162 cm; Slim and prim. *Skin:* Pale, powdered (`#EED4C2`). *Hair:* Brown hair in set curls, sprayed in place; a few greys she colours out (`#6B4A33`). *Face:* Narrow face, pursed lips, eyebrows drawn thin, cat-eye glasses.
+  *Posture:* Upright, knees together, steno pad on her lap. *Gait:* Quick little steps. *Mannerisms:* touches the ledger key on its chain; says 'Mr. Lisle is unavailable' before you ask.
 - **Missions:** 5, 20, 21
 
 ### Vic Prentiss  `char.vic_prentiss`
@@ -985,6 +1020,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The smiling face of eviction in Acts 1 and 2. The would-be arsonist in Act 3. Caught, paid off or let go depending on M26.
 - **Visual:** palette `#B22222` `#F5DEB3` `#FFFFFF`. *Silhouette:* Glad-handing; always leaning in.
   *Wardrobe:* Plaid sport coat with wide lapels, white loafers, too much cologne. *Props:* envelope of cash, clipboard of room numbers.
+- **Appearance:** 175 cm; Medium and thick-waisted. *Skin:* Fair, a sunlamp tan (`#D7A98A`). *Hair:* Dark hair in a pompadour, thinning; long sideburns (`#2E2420`). *Face:* Fleshy face, very white teeth, eyes that keep moving.
+  *Posture:* Always leaning in, hand on your shoulder. *Gait:* A bouncy, quick walk. *Mannerisms:* clicks his pen; says your name twice in every sentence.
 - **Missions:** 2, 7, 19, 26
 
 ### Héctor Villalba  `char.hector_villalba`
@@ -1007,6 +1044,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** A voice on the radio in Act 1. A rival for the route sheet in Act 2. Augie's betrayer in Act 3.
 - **Visual:** palette `#2F4F4F` `#F5F5F5` `#DAA520`. *Silhouette:* Compact, still, headset on.
   *Wardrobe:* Short-sleeve white shirt, slicked hair, gold watch. *Props:* dispatch headset, route sheets.
+- **Appearance:** 170 cm; Compact and solid. *Skin:* Medium brown (`#A8754F`). *Hair:* Black hair slicked back, grey streaks; a thin moustache (`#262020`). *Face:* Square face, deep-set eyes, a still expression.
+  *Posture:* Upright and still, headset on, one hand on the route sheets. *Gait:* An even, deliberate step. *Mannerisms:* answers the radio before it finishes crackling; taps his gold watch.
 - **Missions:** 4, 16, 24
 
 ### Dwayne Little  `char.dwayne_little`
@@ -1032,6 +1071,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The Garment District guide in Act 1 (M4). Brings the surcharge totals by eye in Act 2. In Act 3 Feld sees his sketches, or not.
 - **Visual:** palette `#FF4500` `#FFFFFF` `#000080`. *Silhouette:* Lean and fast; cap backwards.
   *Wardrobe:* Canvas apron, T-shirt, jeans, high-top sneakers. *Props:* garment rack, sketchbook in his back pocket.
+- **Appearance:** 180 cm; Lean, wiry and fast (19, adult). *Skin:* Deep brown (`#4F3122`). *Hair:* A rounded Afro, picked out tall, under a backwards cap; a faint moustache (`#16110E`). *Face:* Young angular face, high cheekbones, an easy grin.
+  *Posture:* Loose and upright, sketchbook in his back pocket. *Gait:* A fast, springy walk. *Mannerisms:* sketches hems on the back of tickets; drums on the rack rail.
 - **Missions:** 4, 14, 28
 
 ### Sam Feld  `char.sam_feld`
@@ -1056,6 +1097,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** A surcharge victim in Act 1 (M4). His runaway shop is revealed in Act 2. In Act 3 he pays severance or slips away at night.
 - **Visual:** palette `#8B4513` `#F5F5DC` `#696969`. *Silhouette:* Rumpled and stooped.
   *Wardrobe:* Cardigan over a white shirt, tape measure round his neck. *Props:* tape measure, cold cigar.
+- **Appearance:** 170 cm; Thin and stooped, rumpled. *Skin:* Fair and sallow (`#E2C4AA`). *Hair:* Grey comb-over, carefully arranged across the top (`#9A958E`). *Face:* Lined face, a big nose, sad clever eyes, a cold cigar in the corner of his mouth.
+  *Posture:* Stooped over cutting tables. *Gait:* A slow, flat-footed shuffle. *Mannerisms:* measures things nobody asked him to; chews the cigar instead of lighting it.
 - **Missions:** 4, 19, 28
 
 ### Chow Mei-lin  `char.mei_lin_chow`
@@ -1080,6 +1123,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** Carmen's quiet partner. Leads the severance fight in Act 2. Marches in Act 3.
 - **Visual:** palette `#4682B4` `#FFFFFF` `#2F4F4F`. *Silhouette:* Small and precise.
   *Wardrobe:* Smock with sleeve guards, trousers, cloth shoes. *Props:* bundle of cut pieces, lunch tin.
+- **Appearance:** 152 cm; Small and slight. *Skin:* Light golden (`#E1BF98`). *Hair:* Black hair in a short bob, pinned back from her face at work (`#141010`). *Face:* Round face, fine lines at the eyes, a calm mouth.
+  *Posture:* Upright at the machine, elbows in. *Gait:* Quick, quiet steps. *Mannerisms:* counts bundles under her breath in Taishanese; wraps her lunch tin in a cloth.
 - **Missions:** 19, 28
 
 ### Anna Moretti  `char.anna_moretti`
@@ -1103,6 +1148,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** Refuses Teddy's collection at dawn (M10). In Act 2 the truth about the tyres turns her from enemy to ally. Flowers for the march in Act 3.
 - **Visual:** palette `#228B22` `#FFFFFF` `#DC143C`. *Silhouette:* Solid and fast-moving; wet arms.
   *Wardrobe:* Rubber apron, rolled sleeves, kerchief, rubber boots. *Props:* pruning shears, galvanised pail.
+- **Appearance:** 165 cm; Solid, strong and broad-shouldered. *Skin:* Olive, sun-browned forearms (`#C9A07C`). *Hair:* Black hair going grey, pinned up in a bun under a kerchief (`#2C2622`). *Face:* Strong face, Roman nose, dark eyes, a laugh like a car horn.
+  *Posture:* Upright, sleeves rolled, hands on hips. *Gait:* A fast, purposeful stride in rubber boots. *Mannerisms:* snips stems while she talks; shouts to the truck without turning round.
 - **Missions:** 10, 28
 
 ### Stavros Kallis  `char.stavros_kallis`
@@ -1126,6 +1173,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The vulture in Act 2. In Act 3 he buys Nick's firm or loses the crew to the march.
 - **Visual:** palette `#FFFFF0` `#D2B48C` `#000000`. *Silhouette:* Upright, with a cane.
   *Wardrobe:* White linen suit, panama hat. *Props:* silver cigarette case, cane.
+- **Appearance:** 176 cm; Lean and upright. *Skin:* Olive, lined (`#C49B78`). *Hair:* Silver hair combed straight back; a clipped silver moustache (`#C8C4BC`). *Face:* Hawkish face, heavy eyelids, a thin smile that never reaches his eyes.
+  *Posture:* Upright, both hands on the cane. *Gait:* A slow, measured walk with the cane. *Mannerisms:* taps the silver cigarette case and never opens it; speaks Greek to insult people politely.
 - **Missions:** 16, 30
 
 ### Lonnie Gage  `char.lonnie_gage`
@@ -1149,6 +1198,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** A threat in Act 1. Uses Tina in Act 2. In Act 3 he's exposed in M27, and loses his hold whichever choice the player makes.
 - **Visual:** palette `#F5F5DC` `#8B0000` `#000000`. *Silhouette:* Lounging; too much jewellery on thin hands.
   *Wardrobe:* Cream suit fraying at the cuffs, two-tone shoes, wide-collar shirt. *Props:* toothpick, keys to an aging convertible.
+- **Appearance:** 178 cm; Thin and wiry. *Skin:* Pale, a nightlife pallor (`#E6C9B3`). *Hair:* Dark hair in a greased pompadour gone thin; sideburns (`#2A211C`). *Face:* Narrow face, a toothpick, flat grey eyes, a gold tooth.
+  *Posture:* Lounging against anything, one foot up. *Gait:* A slow, rolling strut. *Mannerisms:* rolls the toothpick; turns his rings when he's lying.
 - **Missions:** 6, 11, 23, 27
 
 ### Rita Haines  `char.rita_haines`
@@ -1172,12 +1223,14 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The hub of Delphine's interior in every act. In Act 3 her knowledge of Bauer becomes a bargaining chip.
 - **Visual:** palette `#B8860B` `#2F2F2F` `#FFFFFF`. *Silhouette:* Solid and planted.
   *Wardrobe:* Wig, apron over a dark dress, reading glasses, gold hoops. *Props:* bar towel, book of tabs.
+- **Appearance:** 168 cm; Solid and full-figured. *Skin:* Warm dark brown (`#5E3B2A`). *Hair:* A shoulder-length bob wig, glossy black; her own grey hair cropped under it (`#120E0C`). *Face:* Round face, wide-set eyes, reading glasses low on her nose, gold hoops.
+  *Posture:* Planted behind the bar, towel over her shoulder. *Gait:* A steady, unhurried walk. *Mannerisms:* polishes the same glass while she listens; writes tabs without looking.
 - **Missions:** 6, 8, 13, 23, 31
 
 ### Claudette Bijou  `char.claudette_bijou`
 
 - **Age:** 33 (born 1941) · **Origin:** Port-au-Prince, Haiti; came in 1964
-- **Occupation:** Chambermaid at the Hotel Pennsylvanian; club member; sends money home
+- **Occupation:** Chambermaid at the Hotel Pennsylvania; club member; sends money home
 - **Want:** Bring her mother to New York.
 - **Need:** Trust the club with more than ten dollars.
 - **Secret:** She keeps half her savings outside the club, sewn into a coat lining.
@@ -1186,17 +1239,19 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - “At home the police also taxed us. Here they tax the maids too.”
   - “Delphine, I trust your head. I don't trust your shoebox.”
 - **Home:** off map
-- **Haunts:** Hotel Pennsylvanian (ballroom, lobby), 7th Ave & W 33rd St (Works the 14th to 18th floors); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Club meetings)
+- **Haunts:** Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St (Works the 14th to 18th floors); Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Club meetings)
 - **Daily schedule (weekday):**
   - 16:30–06:30 · home · off map — Flatbush
   - 06:30–07:00 · commute · 7th Ave & W 33rd St
-  - 07:00–15:00 · work · Hotel Pennsylvanian (ballroom, lobby), 7th Ave & W 33rd St
+  - 07:00–15:00 · work · Hotel Pennsylvania (ballroom, lobby), 7th Ave & W 33rd St
   - 15:00–16:00 · errand · 6th Ave & W 34th St — Money-order office
   - 16:00–16:30 · socialize · Hotel Arden (and its lobby bar), W 39th St & 8th Ave — Club business on Sundays
 - **Relationships:** Delphine Moore (club member, +2); Tina Mercado (club member, +1)
 - **Arc:** The club's sceptic, proof that the club is wider than the strip: maids, waitresses and the women who work the avenue. In Act 3 she demands the count that exposes the shortfall.
 - **Visual:** palette `#1E90FF` `#FFFFFF` `#DAA520`. *Silhouette:* Tall and composed.
   *Wardrobe:* Grey chambermaid's uniform and white apron by day; a blue headwrap and simple dark dress after work. *Props:* money-order envelopes, a ring of floor pass keys.
+- **Appearance:** 178 cm; Tall and slim, composed. *Skin:* Deep brown with cool undertones (`#4A2E22`). *Hair:* Neat cornrows under a blue headwrap after work, a maid's cap at work (`#120E0C`). *Face:* Long elegant neck, high cheekbones, a level gaze.
+  *Posture:* Upright and composed, hands folded. *Gait:* A long, graceful stride. *Mannerisms:* counts money-order stubs; hums a hymn in Kreyòl.
 - **Missions:** 6, 23, 31
 
 ### Marcus Teague  `char.marcus_teague`
@@ -1208,7 +1263,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Secret:** The club's shoebox lives in the Arden's boiler room, not in Delphine's room. Only he and she know.
 - **Speech:** Few words; formal ('Miss Moore'); reports facts, never feelings.
   - “Miss Moore, there's a car outside with its lights off and its motor on.”
-  - “Carried luggage forty years. I know what's heavy and what's money.”
+  - “Carried luggage thirty years. I know what's heavy and what's money.”
   - “Back stairs are open. Back stairs are always open for you.”
 - **Home:** off map
 - **Haunts:** Hotel Arden (and its lobby bar), W 39th St & 8th Ave (Porter's stool by the service door)
@@ -1220,6 +1275,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** Delphine's lookout and escape route in every act (M8's back stairs).
 - **Visual:** palette `#800000` `#FFFFFF` `#000000`. *Silhouette:* Upright, grey moustache, white gloves.
   *Wardrobe:* Maroon porter's jacket, cap, black trousers. *Props:* luggage cart, ring of service keys.
+- **Appearance:** 183 cm; Upright, trim, a soldier's frame. *Skin:* Medium brown (`#7A5038`). *Hair:* Short grey hair, a neat side part; a full grey moustache (`#A6A29C`). *Face:* Dignified face, deep lines, watchful eyes.
+  *Posture:* Upright, military, white-gloved hands behind his back. *Gait:* An even, quiet step. *Mannerisms:* straightens luggage tags; nods instead of speaking.
 - **Missions:** 8, 23, 27
 
 ### Nora Finch  `char.nora_finch`
@@ -1243,6 +1300,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** Sniffing around from Act 2. In Act 3, if Branch B goes to the press, her editor's conflict becomes the last obstacle.
 - **Visual:** palette `#C19A6B` `#FFFFFF` `#333333`. *Silhouette:* Wiry; trench coat; pencil stuck in her hair.
   *Wardrobe:* Trench coat, slacks, a man's wristwatch. *Props:* press card, notebook, pocketful of dimes for payphones.
+- **Appearance:** 170 cm; Wiry and restless. *Skin:* Fair, freckled (`#EDCFB8`). *Hair:* Light auburn hair in a shag, a pencil stuck in it (`#9C5A36`). *Face:* Sharp face, freckles, quick green eyes, chewed lower lip.
+  *Posture:* Leaning forward, notebook up. *Gait:* A quick, impatient walk. *Mannerisms:* checks her pocket for dimes; writes on her palm when the notebook's full.
 - **Missions:** 22, 28, 29
 
 ### Delroy Tate  `char.delroy_tate`
@@ -1265,6 +1324,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The tutor of the cab-fare tutorial in Act 1 (M3). In Act 2 his account of a weekend drive puts Lisle at a meeting. Wheelman in the finale.
 - **Visual:** palette `#FFD700` `#2F4F4F` `#FFFFFF`. *Silhouette:* Big, easy and slow-moving.
   *Wardrobe:* Cabbie cap, short-sleeve plaid shirt, slacks. *Props:* cigar box of change, the cab (vehicle_role.cab).
+- **Appearance:** 185 cm; Big, easy and broad, a driver's gut. *Skin:* Deep warm brown (`#553624`). *Hair:* A short, close-cropped Afro going grey at the temples, under his cabbie cap; a thick moustache (`#1C1612`). *Face:* Broad friendly face, heavy-lidded eyes, a slow wide smile.
+  *Posture:* Relaxed, one arm out the cab window. *Gait:* A slow, easy amble. *Mannerisms:* counts change by feel; talks to the cab like a horse.
 - **Missions:** 3, 21, 32
 
 ### Baek Mi-sook  `char.mi_sook_baek`
@@ -1287,6 +1348,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** In Act 2 she and Delphine compare notes on running a credit club. In Act 3 she finances the Baeks' purchase of the building.
 - **Visual:** palette `#556B2F` `#FFFFFF` `#8B0000`. *Silhouette:* Brisk; pencil in hand.
   *Wardrobe:* Practical skirt, blouse, cardigan, apron. *Props:* account book.
+- **Appearance:** 158 cm; Slim and brisk. *Skin:* Light, warm (`#E4C3A0`). *Hair:* Black hair in a short permanent, neat and practical (`#141010`). *Face:* Oval face, sharp eyes, a mouth set for bargaining.
+  *Posture:* Upright, account book against her chest. *Gait:* A brisk, quick walk. *Mannerisms:* does sums on her fingers faster than the register; taps the pencil on her teeth.
 - **Missions:** 16, 30
 
 ### Earl Poole  `char.earl_poole`
@@ -1309,6 +1372,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The Deuce's elder. In Act 2 he explains the tax as an economist would. In Act 3 his ledger of payoffs to Wurtz corroborates hers.
 - **Visual:** palette `#FFFFFF` `#000000` `#8B4513`. *Silhouette:* Seated, upright, elegant hands.
   *Wardrobe:* White shirt, waistcoat, bow tie, polished shoes of his own. *Props:* shine box, pad of slips.
+- **Appearance:** 175 cm; Slim and elegant. *Skin:* Dark brown (`#4C3022`). *Hair:* White hair cut short and neat, a side part; a thin white moustache (`#E4E0D8`). *Face:* Fine-boned face, high forehead, calm amused eyes.
+  *Posture:* Seated upright on his stand, hands folded. *Gait:* A slow, upright walk. *Mannerisms:* snaps the shine rag; remembers every number anyone ever played.
 - **Missions:** 13, 27
 
 ### Ricky Vail  `char.ricky_vail`
@@ -1331,6 +1396,8 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** A face in the Bryant Park ambient. In Act 2 he leaks the club's location. In Act 3 he's either burned by Wurtz or helped out by Delphine. Shown with dignity; no drug-use gameplay.
 - **Visual:** palette `#556B2F` `#A9A9A9` `#000000`. *Silhouette:* Thin and hunched.
   *Wardrobe:* Army-surplus jacket, jeans, worn sneakers. *Props:* paperback novel.
+- **Appearance:** 175 cm; Thin, gaunt and hunched. *Skin:* Pale and sallow (`#E8CDB8`). *Hair:* Lank dirty-blond hair over his ears; patchy stubble (`#A88E64`). *Face:* Hollow cheeks, darting eyes, chapped lips.
+  *Posture:* Hunched, hands in the jacket pockets. *Gait:* A quick, nervous shuffle. *Mannerisms:* looks over his shoulder; dog-ears the paperback without reading it.
 - **Missions:** 13, 23
 
 ### Gordon Whitlock  `char.gordon_whitlock`
@@ -1355,4 +1422,6 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** The margin call (M16). The squeeze that drives the vault job.
 - **Visual:** palette `#87CEEB` `#FFFFFF` `#000080`. *Silhouette:* Tall and soft; perfectly barbered.
   *Wardrobe:* Seersucker suit, club tie, loafers. *Props:* fountain pen, golf tees in his pocket.
+- **Appearance:** 187 cm; Tall and soft. *Skin:* Fair, a golf tan (`#E3BC9E`). *Hair:* Sandy-grey hair with a neat side part, barbered weekly (`#B0A080`). *Face:* Pleasant bland face, pale eyes, a banker's smile.
+  *Posture:* Upright and easy, hands in his pockets. *Gait:* An unhurried stride. *Mannerisms:* rolls a golf tee in his fingers; uncaps his fountain pen to say no.
 - **Missions:** 16, 30

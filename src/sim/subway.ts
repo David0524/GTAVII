@@ -11,8 +11,9 @@
  *    an ambient rate by time of day) and empty when a train boards them; alighting riders surface from
  *    the station's entrances. Events (only for stations near the focus): trainArriving, trainDeparted.
  */
+import { hyp } from './geom';
 import { SpotKind } from './laneFormat';
-import type { SimCore } from './state';
+import type { SimCore, Ped } from './state';
 import { pedDensity } from './state';
 
 /** Trunk lines by the avenue their stations sit under (editable; narrative verifies 1974 service). */
@@ -42,6 +43,9 @@ export const CANON: Record<string, { st: number; name: string; contentId?: strin
 /** 6th Avenue entrances between these cross streets are the PATH's, not the IND's. */
 const PATH_RANGE: [number, number] = [29, 33];
 const DWELL = 25; // s at each station
+// exit-queue scan state (module scratch + a top-level callback: a closure in step() would allocate a context every call)
+let qPeds: Ped[] = [], qx = 0, qz = 0, qNear = 0;
+function nearCb(i: number) { const q = qPeds[i]; if (q && q.alive && (q.x - qx) ** 2 + (q.z - qz) ** 2 < 9) qNear++; }
 
 export interface Station { id: number; name: string; line: string; lineName: string; x: number; z: number; entrances: { x: number; z: number }[]; order: number; crossStreet: number; complex?: string; /** narrative content id (content/subway.json); shared by a complex's lines */ contentId?: string }
 export interface TrainCall { line: string; dir: 'uptown' | 'downtown'; inSec: number }
@@ -70,7 +74,7 @@ export class Subway {
         const li = LINES.findIndex((L) => L.avenue.test(name));
         if (li < 0) continue;
         const p = g.links[l].pts; let d = Infinity;
-        for (let k = 0; k < p.length; k += 2) d = Math.min(d, Math.hypot(p[k] - x, p[k + 1] - z));
+        for (let k = 0; k < p.length; k += 2) d = Math.min(d, hyp(p[k] - x, p[k + 1] - z));
         if (d < bd) { bd = d; best = li; }
       }
       return best;
@@ -110,7 +114,7 @@ export class Subway {
       const name = net.roadName(net.g.links[l].owner);
       const m = /^(?:East|West) (\d+)(?:st|nd|rd|th) Street$/.exec(name); if (!m) continue;
       const p = net.g.links[l].pts; let d = Infinity;
-      for (let k = 0; k < p.length; k += 2) d = Math.min(d, Math.hypot(p[k] - x, p[k + 1] - z));
+      for (let k = 0; k < p.length; k += 2) d = Math.min(d, hyp(p[k] - x, p[k + 1] - z));
       if (d < bd) { bd = d; best = +m[1]; }
     }
     return best;
@@ -130,7 +134,7 @@ export class Subway {
     const seq = dir === 0 ? sts : [...sts].reverse();
     for (let i = 0; i < seq.length; i++) {
       if (seq[i] === st) break;
-      t += Math.hypot(seq[i + 1].x - seq[i].x, seq[i + 1].z - seq[i].z) / L.speed + DWELL;
+      t += hyp(seq[i + 1].x - seq[i].x, seq[i + 1].z - seq[i].z) / L.speed + DWELL;
     }
     return t + (dir === 1 ? 97 : 0) + st.line.length * 31; // stagger lines and directions
   }
@@ -159,12 +163,66 @@ export class Subway {
     return { dir: dir === 0 ? 'uptown' : 'downtown', sec: this.stopOffset(b, dir) - this.stopOffset(a, dir) - DWELL };
   }
 
+  /** riders aboard per run (train id), set at each station call */
+  private loads = new Map<string, number>();
+  /** crush load of a train: 10 cars x ~180 (PATH: 6 smaller cars) */
+  capacity(line: string) { return line === 'path' ? 6 * 140 : 10 * 180; }
+  // ---------------------------------------------------------------- moving trains (RIZO 147: whole-car art)
+  /** painted cars: train id -> art; a train id is line/dir/cycle and is stable for that run */
+  private art = new Map<string, { car: number; artId: string }>();
+  private seq(line: string, dir: 0 | 1) { const sts = this.stations.filter((s) => s.line === line).sort((a, b) => b.z - a.z); return dir === 0 ? sts : [...sts].reverse(); }
+
+  /**
+   * Trains on the lines now (underground: interiors and the engine show them at platforms and in the tunnel
+   * views). Each: id (line:dir:cycle, stable for the run), position between stations (interpolated along the
+   * straight run, y below the street), heading, `atStation` while dwelling, cars, and a whole-car art slot.
+   */
+  trains(): { id: string; line: string; dir: 'uptown' | 'downtown'; x: number; z: number; y: number; yaw: number; speed: number; atStation: number; cars: number; art: { car: number; artId: string } | null; riders: number; loadFactor: number; carLoads: number[] }[] {
+    const S = this.S, hw = headway(S.minute), out: ReturnType<Subway['trains']> = [];
+    for (const L of LINES) for (const dir of [0, 1] as const) {
+      const seq = this.seq(L.key, dir); if (seq.length < 1) continue;
+      const t0s = seq.map((st) => this.stopOffset(st, dir)), first = t0s[0], last = t0s[t0s.length - 1] + DWELL;
+      // runs that have started at the first station and not yet left the last one
+      for (let n = Math.floor((S.t - last) / hw); n <= Math.floor((S.t - first) / hw); n++) {
+        const tr = S.t - n * hw; // time since cycle n's zero
+        if (tr < first || tr > last) continue;
+        let i = 0; while (i + 1 < seq.length && tr >= t0s[i + 1]) i++;
+        const a = seq[i], b = seq[Math.min(i + 1, seq.length - 1)];
+        const dwellEnd = t0s[i] + DWELL;
+        let x = a.x, z = a.z, sp = 0, at = a.id;
+        if (tr > dwellEnd && b !== a) { const u = Math.min(1, (tr - dwellEnd) / Math.max(1, t0s[i + 1] - dwellEnd)); x = a.x + (b.x - a.x) * u; z = a.z + (b.z - a.z) * u; sp = L.speed; at = -1; }
+        const yaw = b !== a ? Math.atan2(-(b.x - a.x), -(b.z - a.z)) : (dir === 0 ? 0 : Math.PI);
+        const id = `${L.key}:${dir}:${n}`;
+        const cars = L.key === 'path' ? 6 : 10, riders = Math.round(this.loads.get(id) ?? 0), cap = this.capacity(L.key);
+        // the middle cars (by the stairs) fill first
+        const w = Array.from({ length: cars }, (_, k) => 1.25 - 0.5 * Math.abs(k - (cars - 1) / 2) / ((cars - 1) / 2));
+        const ws = w.reduce((a, b) => a + b, 0);
+        out.push({ id, line: L.key, dir: dir === 0 ? 'uptown' : 'downtown', x, z, y: -9, yaw, speed: sp, atStation: at, cars, art: this.art.get(id) ?? null,
+          riders, loadFactor: +(riders / (cap * 0.6)).toFixed(2), carLoads: w.map((x2) => Math.round(riders * x2 / ws)) });
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Put whole-car art on the next train to start a run on `line` going `dir` (RIZO 147). Returns the train's id
+   * and when it reaches each station (sim seconds), so narrative can time it to the player.
+   */
+  paintTrain(line: string, dir: 'uptown' | 'downtown', artId: string, car = 3): { id: string; stops: { station: number; name: string; t: number }[] } | null {
+    const S = this.S, d: 0 | 1 = dir === 'uptown' ? 0 : 1, seq = this.seq(line, d); if (!seq.length) return null;
+    const hw = headway(S.minute), first = this.stopOffset(seq[0], d);
+    const n = Math.ceil((S.t - first) / hw); // the next start at the first station
+    const id = `${line}:${d}:${n}`;
+    this.art.set(id, { car, artId });
+    return { id, stops: seq.map((st) => ({ station: st.id, name: st.name, t: n * hw + this.stopOffset(st, d) })) };
+  }
+
   platformCrowd(stationId: number) { const c = this.crowd[stationId]; return c ? { uptown: Math.round(c[0]), downtown: Math.round(c[1]) } : null; }
 
   /** Nearest station to a point, or -1. */
   stationNear(x: number, z: number, r = 150): number {
     let best = -1, bd = r;
-    for (const s of this.stations) for (const e of s.entrances) { const d = Math.hypot(e.x - x, e.z - z); if (d < bd) { bd = d; best = s.id; } }
+    for (const s of this.stations) for (const e of s.entrances) { const d = hyp(e.x - x, e.z - z); if (d < bd) { bd = d; best = s.id; } }
     return best;
   }
 
@@ -176,23 +234,30 @@ export class Subway {
 
   step(dt: number) {
     const S = this.S, hw = headway(S.minute), dens = pedDensity(S.minute);
-    for (const st of this.stations) {
+    for (let si = 0; si < this.stations.length; si++) {
+      const st = this.stations[si];
       // ambient riders arriving on the platform
-      for (const d of [0, 1]) this.crowd[st.id][d] = Math.min(400, this.crowd[st.id][d] + dt * 0.25 * dens);
-      const near = Math.hypot(st.x - S.focus.x, st.z - S.focus.z) < 450;
-      for (const dir of [0, 1] as const) {
+      for (let d = 0; d < 2; d++) this.crowd[st.id][d] = Math.min(400, this.crowd[st.id][d] + dt * 0.25 * dens);
+      const near = hyp(st.x - S.focus.x, st.z - S.focus.z) < 450;
+      for (let di = 0; di < 2; di++) {
+        const dir = di as 0 | 1;
         const off = this.stopOffset(st, dir);
         const ph = Math.floor((S.t - off) / hw), inCycle = (S.t - off) - ph * hw;
         if (ph !== this.lastPhase[st.id][dir] && inCycle >= 0 && inCycle < DWELL + dt) {
           this.lastPhase[st.id][dir] = ph;
-          // train in: board (car capacity ~ 10 cars) and alight a share that rises at rush hours
-          const board = Math.min(this.crowd[st.id][dir], 1000);
+          // train in: riders aboard (this run's load) get off, the platform gets on up to crush capacity
+          const id = `${st.line}:${dir}:${ph}`, cap = this.capacity(st.line);
+          let load = this.loads.get(id) ?? Math.round(cap * (0.15 + 0.55 * dens) * (0.8 + 0.4 * S.rng.next())); // through riders from beyond the map
+          const alight = Math.min(load, Math.round(load * (0.12 + 0.2 * dens) + (6 + 30 * dens) * (0.6 + 0.8 * S.rng.next())));
+          load -= alight;
+          const board = Math.min(this.crowd[st.id][dir], cap - load), left = Math.max(0, this.crowd[st.id][dir] - board);
+          load += board; this.loads.set(id, load);
           this.crowd[st.id][dir] -= board; this.boarded += board; this.arrivals++;
-          const alight = Math.round((6 + 30 * dens) * (0.6 + 0.8 * S.rng.next()));
           this.alighted += alight;
           if (near) {
-            S.emit('trainArriving', { station: st.id, name: st.name, line: st.line, dir: dir === 0 ? 'uptown' : 'downtown', boarded: Math.round(board), alighting: alight });
-            // a handful surface at the entrances over the next 25 s (the rest go elsewhere underground)
+            S.emit('trainArriving', { station: st.id, name: st.name, line: st.line, x: st.x, z: st.z, dir: dir === 0 ? 'uptown' : 'downtown', train: id, boarded: Math.round(board), alighting: alight, riders: Math.round(load), leftBehind: Math.round(left) });
+            // a handful surface at the entrances 20-40 s after the stop (the platform, the stairs, the turnstiles: audio's
+            // train sound is the cue, then the street fills a beat later; the rest go elsewhere underground)
             this.exits.push({ st: st.id, n: Math.min(8, Math.round(alight / 6)), t: S.t });
           }
         }
@@ -200,13 +265,20 @@ export class Subway {
       }
     }
     // riders coming up the stairs
-    for (const ex of this.exits) {
-      if (ex.n <= 0 || S.t - ex.t < 8) continue;
-      if (S.rng.chance(dt * 0.6) && S.peds.length < S.maxPeds) {
+    for (let xi = 0; xi < this.exits.length; xi++) {
+      const ex = this.exits[xi];
+      if (ex.n <= 0 || S.t - ex.t < 20) continue;
+      if (S.rng.chance(dt * Math.max(0.6, ex.n / Math.max(4, 40 - (S.t - ex.t)))) && S.peds.length < S.maxPeds) {
         const st = this.stations[ex.st], e = st.entrances[S.rng.int(st.entrances.length)];
+        // the top of the stairs is packed: they wait below a moment (no pile-up at the corner)
+        qPeds = S.peds; qx = e.x; qz = e.z; qNear = 0; S.pGrid.query(e.x, e.z, 3, nearCb);
+        if (qNear >= 5) { ex.t = Math.max(ex.t, S.t - 36); continue; } // (keeps the batch alive a few more seconds)
         S.spawnPedAt(e.x, e.z, 'subwayExit'); ex.n--;
       }
     }
-    this.exits = this.exits.filter((e) => e.n > 0 && S.t - e.t < 60);
+    let en = 0;
+    for (let i = 0; i < this.exits.length; i++) { const e = this.exits[i]; if (e.n > 0 && S.t - e.t < 60) this.exits[en++] = e; }
+    this.exits.length = en;
+    if (this.loads.size > 400) { const live = new Set(this.trains().map((t) => t.id)); for (const k of this.loads.keys()) if (!live.has(k)) this.loads.delete(k); }
   }
 }

@@ -23,10 +23,12 @@ export interface DamageInput {
   amount: number; region?: Region | string; source?: string; type: DamageType;
   /** extra bleed rate (hp/s) for blades and broken bottles */
   bleed?: number;
+  /** the incapacitated tier: if this hit would kill (not a lethal head shot), leave them on this many hp, downed */
+  downAt?: number;
   /** penetration power of the round (vest effectiveness halves above 1) */
   power?: number;
 }
-export interface DamageResult { dealt: number; region: Region | null; absorbed: number; lethal: boolean; killed: boolean; newInjury: Region | null }
+export interface DamageResult { dealt: number; region: Region | null; absorbed: number; lethal: boolean; killed: boolean; newInjury: Region | null; downed?: boolean }
 
 export const REGION_MULT: Record<'bullet' | 'melee', Record<Region, number>> = {
   bullet: { head: 3.0, torso: 1, arm_l: 0.55, arm_r: 0.55, leg_l: 0.65, leg_r: 0.65 },
@@ -110,6 +112,9 @@ export class HealthSystem extends Emitter<HealthEvents> {
     if (d.type === 'fire') s.burning = Math.max(s.burning, 4);
     const before = s.hp;
     s.hp = lethal ? 0 : Math.max(0, s.hp - amt);
+    // the incapacitated tier: a would-be-lethal hit that the caller allows to put them down instead (never the head)
+    let downed = false;
+    if (s.hp <= 0 && !lethal && d.downAt !== undefined && before > 0) { s.hp = d.downAt; downed = true; }
     const dealt = before - s.hp;
     s.sinceDamage = 0; s.lastSource = d.source ?? null;
 
@@ -126,7 +131,7 @@ export class HealthSystem extends Emitter<HealthEvents> {
       if (rate > 0) { s.bleeds.push({ rate, age: 0, minor: rate <= MINOR_BLEED }); this.emit('bleeding', { id, rate: this.bleedRate(s) }); }
     }
     const killed = s.hp <= 0;
-    const result: DamageResult = { dealt, region, absorbed, lethal, killed, newInjury };
+    const result: DamageResult = { dealt, region, absorbed, lethal, killed, newInjury, ...(downed ? { downed } : {}) };
     this.emit('damaged', { id, result, input: d, hp: s.hp });
     if (newInjury) this.emit('injured', { id, region: newInjury, wear: s.wear[newInjury] });
     if (killed) this.kill(s, d.type);

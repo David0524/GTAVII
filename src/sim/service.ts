@@ -11,7 +11,7 @@
  *    (`cabReady`); `boardCab` drives the fare to a destination by the legal shortest route, calling out
  *    each turn ahead (`cabTurnAhead`, for "Call Your Turns"); `cabRideArrived` at the kerb; `leaveCab`.
  */
-import { projectOnPoly } from './geom';
+import { projectOnPoly , hyp } from './geom';
 import { LinkFlag, LinkKind, Turn, WalkKind } from './laneFormat';
 import type { SimCore, Vehicle, Hail, CopState } from './state';
 import { makeVehicle } from './traffic';
@@ -106,7 +106,7 @@ export function callCab(S: SimCore, x: number, z: number): number {
   const goalG = net.g.links[goalLane].group;
   let cab: Vehicle | null = null, cd = Infinity;
   for (const v of S.vehicles) {
-    if (!v.alive || v.kind !== 'cab' || v.fare || v.hail || v.ride || v.state !== 'drive' || Math.hypot(v.x - x, v.z - z) > 600) continue;
+    if (!v.alive || v.kind !== 'cab' || v.fare || v.hail || v.ride || v.state !== 'drive' || hyp(v.x - x, v.z - z) > 600) continue;
     const L = net.g.links[v.link];
     const lane = L.kind === LinkKind.Lane ? v.link : L.next[0];
     const d = routeCost(S, net.g.links[lane].group, goalG) - (L.kind === LinkKind.Lane ? v.s : 0);
@@ -143,7 +143,7 @@ export function rideBehaviour(S: SimCore, v: Vehicle) {
   if (r.phase === 'waiting' && S.t - r.t > 90) { S.emit('cabGaveUp', { cabId: v.id }); leaveCab(S, v.id); return; }
   // close to the caller but the one-ways won't bring the cab to their kerb: pull over at the nearest reachable kerb
   // (cabReady reports where; the player walks a few steps, as people did)
-  if (r.phase === 'pickup' && v.hail && v.state === 'drive' && v.stopLink < 0 && L.kind === LinkKind.Lane && Math.hypot(v.x - v.hail.x, v.z - v.hail.z) < 60) {
+  if (r.phase === 'pickup' && v.hail && v.state === 'drive' && v.stopLink < 0 && L.kind === LinkKind.Lane && hyp(v.x - v.hail.x, v.z - v.hail.z) < 60) {
     const lane0 = net.groups.get(L.group)![0], len0 = net.len[lane0];
     const sNow = v.s * (len0 / net.len[v.link]);
     const p = projectOnPoly(net.g.links[lane0].pts, v.hail.x, v.hail.z).s;

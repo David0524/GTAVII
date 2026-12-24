@@ -35,8 +35,8 @@ export interface GreenhouseSpec {
 }
 
 export interface CargoSpec {
-  /** box/packer: bodies. ladder: rails + rungs at y0 (aerial ladder or side ladder). turntable: ladder base. */
-  kind: 'box' | 'packer' | 'ladder' | 'turntable';
+  /** box/packer: bodies. flatbed: plank deck y0..y1 with stake sides (loads ride on it). ladder: rails + rungs at y0 (aerial ladder or side ladder). turntable: ladder base. */
+  kind: 'box' | 'packer' | 'ladder' | 'turntable' | 'flatbed' | 'tank';
   s0: number; s1: number; y0: number; y1: number; hw: number;
   slot: Slot;
   ribs?: number;
@@ -51,7 +51,7 @@ export interface CargoSpec {
 export interface ModelSpec {
   id: string;
   cls: 'sedan' | 'police' | 'coupe' | 'compact' | 'wagon' | 'taxi' | 'bus' | 'boxtruck' | 'stepvan' | 'garbage'
-    | 'ambulance' | 'fire' | 'ladder' | 'mail' | 'icecream';
+    | 'ambulance' | 'fire' | 'ladder' | 'mail' | 'icecream' | 'pickup' | 'van';
   displayName: string;
   /** Loft (body/cab) length and width. */
   L: number; W: number;
@@ -81,6 +81,8 @@ export interface ModelSpec {
   hood: [number, number] | null;
   gh: GreenhouseSpec;
   cargo?: CargoSpec[];
+  /** Pickup bed: the loft is open on top from s0 to s1 (inner walls, a floor at floorY, wheel tubs; the rear end face is the tailgate). */
+  bed?: { s0: number; s1: number; floorY: number };
   frameRails?: { s0: number; s1: number; y: number };
   grille: { kind: 'egg' | 'vert' | 'horiz' | 'bus' | 'truck'; hw: number; y0: number; y1: number; bars: number; prow?: number };
   headlamps: { kind: 'quadRound' | 'dualRound' | 'quadRect' | 'dualRect'; y: number; xOut: number; size: number; housing?: Slot };
@@ -99,10 +101,12 @@ export interface ModelSpec {
   /** Stripe band in paint2 (bus belt stripe). */
   stripe?: [number, number];
   wood?: { s0: number; s1: number; y0: number; y1: number };
-  wheelStyle: 'fullcover' | 'hubcap' | 'dogdish' | 'truck' | 'wire';
+  wheelStyle: 'fullcover' | 'hubcap' | 'dogdish' | 'truck' | 'wire' | 'mag';
   whitewall: boolean;
   extras: ('taxiLight' | 'bubble' | 'roofRack' | 'destSign' | 'mirrorL' | 'mirrorsBoth' | 'spotlight' | 'busDoor' | 'stepDoor' | 'antenna' | 'hoodPrism'
-    | 'lightBar' | 'boxBeacons' | 'coneSign' | 'serviceWindow' | 'bell')[];
+    | 'lightBar' | 'boxBeacons' | 'coneSign' | 'cupSign' | 'serviceWindow' | 'bell')[];
+  /** Side lettering for vendor trucks of the 'icecream' class (default: soft-serve). */
+  livery?: 'icecream' | 'coffee';
   /** Seats relative to the vehicle origin. */
   seats: { driver: [number, number, number]; passenger: [number, number, number] };
   /** Paint palette (sRGB hex) for variants; paint2/roof colours when fixed. */

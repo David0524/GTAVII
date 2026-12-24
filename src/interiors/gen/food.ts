@@ -45,8 +45,8 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   // stools start behind the street door's path when their row stands in it (doorway rule)
   for (let z = inDoorPath(s, stoolX - 0.22, stoolX + 0.22) ? Math.max(zStart + 0.45, doorPath(s).z + 0.22) : zStart + 0.45; z < zEnd - 0.3; z += isBar ? 0.66 : 0.6) {
     const h = isBar ? 0.78 : 0.72, seated = P.stool(k, stoolX, z, o.seat, h);
-    // on the stool, facing the counter: the root is raised so the seated hips land on the seat (as at the Arden bar)
-    if (r.chance(0.35) && seated) k.slot('customer_counter', stoolX, h - 0.47, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2, { pose: 'sit', seat: 0.47 });
+    // on the stool, facing the counter: the root is the floor under him, the seat says how high he sits
+    if (r.chance(0.35) && seated) k.slot('customer_counter', stoolX, 0, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2, { pose: 'sit', seat: h });
   }
   if (isBar) k.box(counterFrontX + sx * 0.18 - 0.025, 0.18, zStart, counterFrontX + sx * 0.18 + 0.025, 0.23, zEnd, tint(M.chrome, '#b08a4a'), { occlude: false });
   // staff slot behind the counter, facing the room
@@ -276,14 +276,18 @@ export function genDeli(c: GenCtx, bodega = false) {
   // deli case + slicer counter down one side (deli), or a short register counter by the door (bodega)
   if (!bodega) {
     const len = Math.min(D - 3, 6);
-    P.displayCase(k, wallFrame(s, side, side === 'x1' ? D - 1.5 - len : 1.5, 1.6), len, { goods: 'deli' });
+    // the counterman's lane runs between the cutting counter on the wall and the back of the case (he stood inside the case)
+    const face = W > 4.4 ? 2.05 : 1.8, man = (0.64 + face - 0.65) / 2;
+    P.displayCase(k, wallFrame(s, side, side === 'x1' ? D - 1.5 - len : 1.5, face), len, { goods: 'deli' });
     P.counter(k, wallFrame(s, side, side === 'x1' ? D - 1.5 - len : 1.5, 0.62), len, { top: M.steel, front: M.steel, h: 0.92, overhang: 0.02 });
-    k.slot('counterman', side === 'x1' ? s.x1 - 1.1 : s.x0 + 1.1, 0, s.z0 + 1.5 + len / 2, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
-    k.marker('shop', side === 'x1' ? s.x1 - 2.4 : s.x0 + 2.4, 0, s.z0 + 1.5 + len / 2, 'deli counter');
+    k.slot('counterman', side === 'x1' ? s.x1 - man : s.x0 + man, 0, s.z0 + 1.5 + len / 2, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
+    k.marker('shop', side === 'x1' ? s.x1 - face - 0.7 : s.x0 + face + 0.7, 0, s.z0 + 1.5 + len / 2, 'deli counter');
     // hanging salamis over the case
-    for (let z = s.z0 + 1.8; z < s.z0 + 1.5 + len; z += 0.25) k.cyl(side === 'x1' ? s.x1 - 0.95 : s.x0 + 0.95, s.H - 1.3 - r.range(0, 0.3), z, 0.04, 0.45, tint(M.paper, '#7a3a2a'), 6);
+    { const hx = side === 'x1' ? s.x1 - face + 0.3 : s.x0 + face - 0.3, ry = s.H - 0.78, z0 = s.z0 + 1.65, z1 = s.z0 + 1.5 + len;
+      k.tube([hx, ry, z0], [hx, ry, z1], 0.012, M.steel, 5); for (const z of [z0 + 0.1, z1 - 0.1]) k.tube([hx, ry, z], [hx, s.H, z], 0.006, M.steel, 4);
+      for (let z = s.z0 + 1.8; z < z1; z += 0.25) { const y = s.H - 1.3 - r.range(0, 0.3); k.cyl(hx, y, z, 0.04, 0.45, tint(M.paper, '#7a3a2a'), 6); if (!k.low) k.tube([hx, y + 0.45, z], [hx, ry, z], 0.003, M.paper, 3); } }
     { const q = backRun(s, side === 'x1' ? 0.2 : W - 2.6, Math.min(2.4, W - 0.6)); if (q) P.cooler(k, wallFrame(s, 'z1', q[0], 0.72), q[1], { goods: 'soda' }); }
-    P.register(k, { x: side === 'x1' ? s.x1 - 1.0 : s.x0 + 1.0, z: s.z0 + 1.2, yaw: side === 'x1' ? Math.PI / 2 : -Math.PI / 2 }, 0.92);
+    P.register(k, { x: side === 'x1' ? s.x1 - 0.32 : s.x0 + 0.32, z: s.z0 + 1.9, yaw: side === 'x1' ? Math.PI / 2 : -Math.PI / 2 }, 0.92);
   } else {
     const cf = wallFrame(s, side, side === 'x1' ? D - 2.6 : 0.4, 0.62 + 0.9);
     P.counter(k, cf, 2.2, { top: M.formicaCream, front: M.panelingLight, h: 0.95 });

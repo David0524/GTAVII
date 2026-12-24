@@ -141,7 +141,7 @@
     {
       "context": "idle",
       "emotion": "proud",
-      "text": "I got a kid in Catholic school. Every dollar, Catholic school."
+      "text": "I got a mother in a nursing home. Every dollar, the home."
     },
     {
       "context": "idle",
@@ -162,6 +162,180 @@
       "context": "greet",
       "emotion": "warm",
       "text": "Morning, Marcus! Yes, I know it's morning. Barely."
+    },
+    {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "If you're not buying, keep walking. If you're a cop, walk faster."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Hey, honey. Nice night for minding your business. Mind yours."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Look who's out. The whole avenue's out. Even the moon's working."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Diner on the corner's got coffee if you're cold. It's terrible. Go."
+    },
+    {
+      "context": "player_running",
+      "emotion": "warm",
+      "text": "Run, sweetheart! Don't look back, it never helps!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Who's chasing you, the vice squad or your conscience?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "On Eighth Avenue only the cops and the guilty run."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Slow down, you'll scare the customers. They scare easy."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run in heels sometime. Then talk to me about fast."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Go on. The avenue's long. Your lungs aren't."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "Watch the wig! Watch the wig! Okay. The wig is fine."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "These stockings cost me an hour's work!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Knock me off these platforms and I'll sue."
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Bump me again and it's ten dollars. Kidding. Twenty."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Four a.m. Nothing good comes up Eighth after four. Nothing good comes up before, either."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Moon's out. So are we. The moon gets paid better."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ninety at midnight. The asphalt's still cooking from noon."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot night. Customers sweat, cops sweat, I just glow."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "dry",
+      "text": "You again, sugar. Looking or just looking?"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "You ran off that creep who hit Tina. Every girl on Eighth knows.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You took from one of us. Eighth Avenue don't forget a face.",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "cold",
+      "text": "Walk on, mister. Nothing here for you tonight."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "bitter",
+      "text": "Guns on our corner. Like we didn't have enough trouble.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Get behind the car! Everybody behind the car!",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "I got eleven dollars and a bus token. Take 'em."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Sure, honey. Walk it off."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Save your sorry for somebody who's buying."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh, look. Mister Manners. Keep walking, sugar.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Run your mouth at me again and see who's laughing.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Okay, sugar. We're even. Don't start again.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "Last time I warn you. Next time I don't talk.",
+      "grudge": 3,
+      "recall": "insulted"
     }
-  ]
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
 }

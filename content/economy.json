@@ -65,7 +65,7 @@
     },
     {
       "id": "econ.otb",
-      "name": "OTB parlour (invented branch: 'Eighth Avenue Teletrack')",
+      "name": "OTB parlor (invented branch: 'Eighth Avenue Teletrack')",
       "where": "8th Ave & W 37th St",
       "pays": "bets on invented race cards",
       "races": [
@@ -84,7 +84,7 @@
     },
     {
       "id": "econ.fight_cards",
-      "where": "Penn Square Garden (invented fighters)",
+      "where": "Madison Square Garden (invented fighters)",
       "pays": "bets; Teddy can work the door",
       "fighters": [
         "'Iron' Eddie Mallory",

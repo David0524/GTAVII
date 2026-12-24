@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_rain_chelsea",
+  "context": "Two old neighbors in a Chelsea doorway, watching the gutter.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "fond",
+      "text": "Look at it come down. The gutter on Twenty-Second is a river.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "wry",
+      "text": "My mother said a wet summer means a cold winter.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "dry",
+      "text": "Was she ever right about anything?",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

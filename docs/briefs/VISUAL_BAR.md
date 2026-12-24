@@ -1,5 +1,14 @@
 # Visual bar (user decision, 2026-11-27)
 
+> **Update 2026-12-02 (user): "Upscale when appropriate, but this should legitimately look like GTAVI quality
+> graphics."** The target is now **GTA VI**, and GTA V is no longer an acceptable resting point. "Upscale" means both:
+> - **Asset resolution:** 2k–4k textures, denser hero meshes and higher-res hair and skin where it shows (desktop
+>   and close-ups), with lower mips and LODs on the phone tier.
+> - **Render upscaling:** render at a lower internal resolution and temporally upscale (TAAU/FSR-style with good
+>   history rejection), so the phone budget can afford GTA VI-class lighting (GI, reflections, volumetrics, dense
+>   crowds) instead of cutting it.
+> Every look milestone is now judged side by side against GTA VI trailer frames.
+
 > Update (user): "I want the look to be GTA6 level. RDR2/GTA5 at worst, but this should be really good." Budget is $0: free assets only (FREE_ASSETS.md).
 
 > User: "I want this to be GTA level graphics. Ideally GTA VI but GTA V level at worst."

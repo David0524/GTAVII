@@ -165,6 +165,7 @@ const DRESS: Record<string, Dress> = {
     k.box(sx - 0.3, b[1], sz - 0.25, sx + 0.3, b[1] + 0.8, sz + 0.25, tint(M.enamelWhite, '#d8d0c0'), { collide: 'cover' });
     k.cyl(sx, b[1] + 0.8, sz, 0.24, 0.12, tint(M.enamelWhite, '#ece8e0'), 14, { r1: 0.2 });
     k.tube([sx, b[1] + 0.92, sz + 0.22], [sx, b[1] + 1.05, sz + 0.12], 0.012, M.chrome, 5);
+    k.slots.splice(0, k.slots.length, ...k.slots.filter((q) => !/^(beautician|customer_chair)$/.test(q.role)));   // closed: nobody works or sits here
     // vacant until Delphine's lease (M31): FOR LEASE on the paper, dust sheets over two chairs and a dryer hood
     k.variant('beauty_vacant', { quest: 'mission.lease', show: 'before' }, () => {
       k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 1.5, b[2] + 0.065, 0.8, 0.5, 0, -1, undefined, undefined, 'int.beauty_for_lease');
@@ -179,7 +180,7 @@ const DRESS: Record<string, Dress> = {
   // Carriers' garage: truck bays and a glass dispatch booth
   'interior.carriers_garage': (k, b) => {
     const x = b[3] - 1.4, z = b[2] + 1.6;
-    k.box(x - 1.0, b[1], z - 1.0, x + 1.0, b[1] + 1.0, z + 1.0, M.paneling, { collide: 'cover' });
+    Hl.boothWalls(k, x - 1.0, z - 1.0, x + 1.0, z + 1.0, M.paneling, b[1]);
     k.box(x - 1.0, b[1] + 1.0, z - 1.0, x + 1.0, b[1] + 2.3, z - 0.98, M.glass, { glass: true, occlude: false });
     k.box(x - 1.02, b[1] + 2.3, z - 1.02, x + 1.02, b[1] + 2.45, z + 1.02, M.woodDark, { collide: true });
     k.slot('dispatcher', x, b[1], z, Math.PI);
@@ -200,7 +201,9 @@ const DRESS: Record<string, Dress> = {
   'interior.hanyang_house': (k, b) => { k.marker('wait', b[3] - 1.2, b[1] + 0.5, b[5] - 0.8, 'back room (kye meetings)'); },
   // Shamrock Rail (8th Ave bar): the bar kind; Royal Cafeteria: the diner kind (self-service line marker)
   'interior.shamrock_rail': (k, b) => { k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.6, b[5] - 0.05, 1.4, 0.35, 0, -1); },
-  'interior.royal_cafeteria': (k, b) => { k.shop = 'shop.royal_cafeteria'; k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)', { yaw: 0, shop: 'shop.royal_cafeteria' }); },
+  'interior.royal_cafeteria': (k, b) => { k.shop = 'shop.royal_cafeteria'; k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)', { yaw: 0, shop: 'shop.royal_cafeteria' });
+    // two window tables kept for scenes: Delphine with coffee and pie (M9), Tina (M11); empty unless a scene fills them
+    k.slot('delphine_moore', b[3] - 0.6, b[1], b[2] + 2.26, 0, { pose: 'sit', seat: 0.5 }); k.slot('tina_mercado', b[3] - 0.6, b[1], b[2] + 4.11, 0, { pose: 'sit', seat: 0.5 }); },
 };
 
 /** id -> base generator, placement width and grade. */

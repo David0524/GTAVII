@@ -46,6 +46,8 @@ export function slatCardTexture(art: string, text: string, aspect: number, image
   if (/\.litsign_poster(_|$)/.test(art)) return posterCardTexture(text, aspect);   // a backlit ad lightbox: the poster on an emitter page
   if (isLitSign(art)) return signCardTexture(art, text, aspect);
   if (isPosterArt(art)) return posterCardTexture(text, aspect, /_faded/.test(art));
+  if (/\.paper_/.test(art)) return sheetTexture(art, text, aspect);
+  if (/\.brass_plate/.test(art)) return plateTexture(text, aspect);
   if (/\.clock(_|$)/.test(art)) return clockCardTexture(text);
   if (isPaperArt(art) && !image) return paperCardTexture(art, text, aspect);
   const key = `slat:${art}:${text}:${aspect.toFixed(2)}:${image ? 1 : 0}:${H}`; const hit = cache.get(key); if (hit) return hit;
@@ -176,8 +178,44 @@ function shopTexture(art: string, text: string, aspect: number, metres: number):
   }
   return tex;
 }
+/** engraved brass: number plates and photo captions */
+function plateTexture(text: string, aspect: number): THREE.Texture {
+  const key = `plate:${text}:${aspect.toFixed(2)}`, hit = cache.get(key); if (hit) return hit; const H = 96, W = Math.round(H * aspect), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, rnd = mkRnd(text);
+  const gr = g.createLinearGradient(0, 0, W * 0.3, H); gr.addColorStop(0, '#a98b52'); gr.addColorStop(0.45, '#c4a468'); gr.addColorStop(1, '#7a6034'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let q = 0; q < 90; q++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '50,36,14' : '240,220,170'},${rnd() * 0.1})`; g.fillRect(rnd() * W, rnd() * H, rnd() * W * 0.4, 1 + rnd() * 2); }
+  g.strokeStyle = 'rgba(40,28,10,0.7)'; g.lineWidth = 3; g.strokeRect(5, 5, W - 10, H - 10); let px = H * 0.62; const F = () => { g.font = `bold ${px}px "T74 Schola", "Times New Roman", Georgia, serif`; }; F(); const w = g.measureText(text).width; if (w > W * 0.86) { px *= W * 0.86 / w; F(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,236,190,0.5)'; g.fillText(text, W / 2 + 1.5, H * 0.53 + 1.5); g.fillStyle = '#1e150a'; g.fillText(text, W / 2, H * 0.53);
+  for (const [x, y] of [[H * 0.14, H / 2], [W - H * 0.14, H / 2]]) { g.fillStyle = '#5a4522'; g.beginPath(); g.arc(x, y, H * 0.045, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache.set(key, t); return t;
+}
+/** the game's own typewriter and handwriting (public/fonts, OFL and GUST licenses); papers wait for them, a failed load falls back */
+let fonts: 'no' | 'loading' | 'ready' = 'no';
+export function paperFontsReady(): boolean {
+  if (fonts === 'no') { if (typeof FontFace === 'undefined') { fonts = 'ready'; return true; } fonts = 'loading';
+    void Promise.allSettled([['T74 Cursor', 'T74Cursor-400'], ['Patrick Hand', 'PatrickHand-400'], ['Caveat', 'Caveat-400-700'], ['T74 Schola', 'T74Schola-700']].map(async ([n, f]) => { document.fonts.add(await new FontFace(n, `url(${COVER_BASE}fonts/${f}.woff2)`, n === 'Caveat' ? { weight: '400 700' } : {}).load()); })).then(() => { fonts = 'ready'; }); }
+  return fonts === 'ready';
+}
+/** A sheet of paper from the room: typewriter ink with uneven strikes, or marker and pen; folds, a coffee ring, tape or a tack */
+function sheetTexture(art: string, text: string, aspect: number): THREE.Texture {
+  const key = `sheet:${art}:${text}:${aspect.toFixed(2)}`, hit = cache.get(key); if (hit) return hit;
+  const H = aspect > 1.2 ? 320 : 512, W = Math.round(H * aspect), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, rnd = mkRnd(text + art), hand = /hand/.test(art), rows = text.split('|');
+  g.fillStyle = /yellow/.test(art) ? '#d8bd52' : hand ? ['#dcd4bd', '#d3c8a6', '#cfd0c4'][Math.floor(rnd() * 3)] : ['#dbd2ba', '#d6ccb0', '#ddd6c4'][Math.floor(rnd() * 3)]; g.fillRect(0, 0, W, H);
+  for (let q = 0; q < 900; q++) { g.fillStyle = `rgba(${rnd() < 0.6 ? '90,70,40' : '255,250,235'},${rnd() * 0.07})`; g.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 5, 1 + rnd() * 1.5); }
+  { const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); v.addColorStop(0, 'rgba(110,80,30,0)'); v.addColorStop(1, 'rgba(110,80,30,0.26)'); g.fillStyle = v; g.fillRect(0, 0, W, H); }
+  for (const y of rnd() < 0.7 ? [H / 3 + rnd() * 8, H * 2 / 3 + rnd() * 8] : [H / 2]) { g.fillStyle = 'rgba(70,55,30,0.16)'; g.fillRect(0, y, W, 1.6); g.fillStyle = 'rgba(255,252,240,0.3)'; g.fillRect(0, y + 1.8, W, 1.6); }   // folds
+  if (rnd() < 0.22) { g.strokeStyle = 'rgba(96,60,24,0.22)'; g.lineWidth = 5; g.beginPath(); g.arc(W * rnd(), H * (0.5 + rnd() * 0.4), Math.min(W, H) * 0.17, rnd() * 6, rnd() * 6 + 4.6); g.stroke(); }
+  // lines: the first one bigger, everything fitted to the width and the height
+  const base = (hand ? 1.18 : 1) * Math.min(H * 0.105, H * 0.8 / (rows.length + 0.6) / 1.35), face = hand ? (rnd() < 0.5 ? '"Caveat", cursive' : '"Patrick Hand", cursive') : '"T74 Cursor", "Courier New", Courier, monospace', ink = hand ? ['#1d2440', '#1a1a1c', '#5a1712'][Math.floor(rnd() * 3)] : '#1b1920';
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; let y = H * 0.09 + base;
+  rows.forEach((r, i) => { let px = i === 0 && rows.length > 2 ? base * 1.35 : base; const F = () => { g.font = `${hand || i === 0 ? 'bold ' : ''}${px}px ${face}`; }; F(); const w = g.measureText(r).width; if (w > W * 0.84) { px *= W * 0.84 / w; F(); }
+    let x = hand ? W * 0.09 + rnd() * W * 0.03 : (W - g.measureText(r).width) / 2; const rise = hand ? (rnd() - 0.4) * 0.03 : 0; for (const ch of r) { const cw = g.measureText(ch).width; g.save(); g.translate(x, y + (x - W / 2) * -rise + (rnd() - 0.5) * px * (hand ? 0.09 : 0.045)); if (hand) g.rotate((rnd() - 0.5) * 0.09); g.globalAlpha = hand ? 0.9 : 0.62 + rnd() * 0.36; g.fillStyle = ink; g.fillText(ch, 0, 0); if (!hand && rnd() < 0.3) g.fillText(ch, 0.6, 0.3); g.restore(); x += cw; }
+    if (i === 0 && !hand && rows.length > 2) { g.globalAlpha = 0.75; g.fillStyle = ink; g.fillRect(W * 0.1, y + px * 0.3, W * 0.8, 1.8); g.globalAlpha = 1; } y += Math.max(px * 1.4, base * 1.3) + (i === 0 ? base * 0.35 : 0); });
+  if (rnd() < 0.6) { g.fillStyle = 'rgba(196,172,104,0.5)'; for (const s of [0, 1]) { g.save(); g.translate(s ? W * 0.93 : W * 0.07, H * 0.035); g.rotate((s ? 0.7 : -0.7) + (rnd() - 0.5) * 0.4); g.fillRect(-W * 0.09, -H * 0.022, W * 0.18, H * 0.044); g.restore(); } } else { g.fillStyle = ['#8a1c14', '#c8a030', '#d8d4c8'][Math.floor(rnd() * 3)]; g.beginPath(); g.arc(W / 2 + rnd() * 8, H * 0.035, 7, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.arc(W / 2 + 2, H * 0.031, 2.4, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache.set(key, t); return t;
+}
 export function acquireCardTexture(a: { id?: string; use?: string; art?: string; text?: string; w: number; h: number }): THREE.Texture | null {
-  const aspect = a.w / Math.max(0.05, a.h);
+  const aspect = a.w / Math.max(0.01, a.h), typed = !a.text && a.art ? ART_TEXT[a.art] : undefined;
+  if (typed && typed.kind !== 'letterboard' && typed.kind !== 'map') a = { ...a, text: [typed.title, ...(typed.lines ?? [])].join('|'), art: 'int.paper_typed' };   // copy that never got a picture: set it in type (they hung blank)
   const t = a.use === 'photo' && !a.art && !a.text ? photoTexture(a.id ?? '', aspect) : a.text && isShopArt(a.art ?? '') ? shopTexture(a.art!, a.text, aspect, Math.max(a.w, a.h)) : a.text && a.art ? slatCardTexture(a.art, a.text, aspect) : isProceduralArt(a.art) ? artCardTexture(a.art!, aspect) : null;
   if (t) refs.set(t, (refs.get(t) ?? 0) + 1);
   return t;

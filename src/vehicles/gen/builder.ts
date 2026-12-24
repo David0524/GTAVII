@@ -7,6 +7,16 @@ import * as THREE from 'three/webgpu';
 export const SLOTS = [
   'paint', 'paint2', 'roof', 'vinyl', 'chrome', 'trim', 'rubber', 'glass', 'glassF', 'glassB', 'glassL', 'glassR', 'under',
   'wood', 'white', 'headlamp', 'taillamp', 'indicator', 'reverse', 'grille', 'interior', 'seat',
+  // door / deck-lid shut faces: the body colour in shadow (the panel edge seen in the gap)
+  'shut',
+  // instrument dial faces and needles (lit with the headlamps), the dome lamp lens (door open)
+  'gauge', 'needle', 'dome',
+  // a cab's fare meter window (segment digits, lit while the engine runs)
+  'meter',
+  // satin (brushed, dull) metal: belt tongue plates, small hardware that shouldn't mirror the sky
+  'satin',
+  // woven belt webbing (lap belts): twill weave in uv, colour from the seat toward a period tan
+  'webbing',
 ] as const;
 export type Slot = (typeof SLOTS)[number];
 
@@ -28,6 +38,12 @@ export class GeoBuilder {
   sub = 0;
   /** Segment count multiplier for round trims (tubes) at hero detail. */
   tubeSegs = 5;
+  /**
+   * Crease angle (degrees) for welding normals across separate grids at build: coincident vertices
+   * of the same slot whose normals differ by less than this share one normal (the shoulder, the end
+   * rolls and the caps read as one panel); sharper joins stay hard. 0 = off.
+   */
+  crease = 0;
 
   get vcount() { return this.pos.length / 3; }
 
@@ -177,9 +193,70 @@ export class GeoBuilder {
     }
     g.setIndex(all);
     angleWeightedNormals(g);
+    if (this.crease > 0) weldNormals(g, this.crease);
     g.computeBoundingBox(); g.computeBoundingSphere();
     return g;
   }
+
+  /**
+   * Box with rolled edges: a rounded-rectangle section (corner radius r) extruded along z, its front
+   * and back edges rolled with the same radius, so every edge catches a highlight instead of a
+   * razor line. Axis-aligned; `rotY` turns it about its centre.
+   */
+  rbox(slot: Slot, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, r: number, rotY = 0) {
+    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    r = Math.max(0.0005, Math.min(r, hx * 0.95, hy * 0.95, hz * 0.95));
+    const cs = 3, roll = 3;
+    const cy0 = Math.cos(rotY), sy0 = Math.sin(rotY);
+    const P = (x: number, y: number, z: number): V3 => [cx + x * cy0 + z * sy0, cy + y, cz - x * sy0 + z * cy0];
+    const ring = (inset: number, z: number): V3[] => {
+      const out: V3[] = [];
+      const rr = Math.max(0.0002, r - inset), ax = hx - r, ay = hy - r;
+      for (const [qx, qy, a0] of [[1, 1, 0], [-1, 1, 0.5], [-1, -1, 1], [1, -1, 1.5]] as const)
+        for (let k = 0; k <= cs; k++) { const t = (a0 + (0.5 * k) / cs) * Math.PI; out.push(P(qx * ax + Math.cos(t) * rr, qy * ay + Math.sin(t) * rr, z)); }
+      return out;
+    };
+    const rows: V3[][] = [];
+    for (let k = roll; k >= 0; k--) { const a = (k / roll) * Math.PI / 2; rows.push(ring(r * (1 - Math.cos(a)), -hz + r * (1 - Math.sin(a)))); }
+    for (let k = 0; k <= roll; k++) { const a = (k / roll) * Math.PI / 2; rows.push(ring(r * (1 - Math.cos(a)), hz - r * (1 - Math.sin(a)))); }
+    this.grid(rows, slot, { closeJ: true, inside: [cx, cy, cz], smooth: false });
+    const f = rows[0], bk = rows[rows.length - 1];
+    this.cap(f, slot, P(0, 0, -1).map((v, i) => v - [cx, cy, cz][i]) as V3);
+    this.cap(bk, slot, P(0, 0, 1).map((v, i) => v - [cx, cy, cz][i]) as V3);
+  }
+}
+
+/**
+ * Weld normals across coincident vertices of the same group (material slot) when they differ by
+ * less than `deg`: separate grids that meet at a shallow angle shade as one surface.
+ */
+export function weldNormals(g: THREE.BufferGeometry, deg: number) {
+  const pos = g.getAttribute('position') as THREE.BufferAttribute, nrm = g.getAttribute('normal') as THREE.BufferAttribute;
+  const P = pos.array as ArrayLike<number>, N = nrm.array as Float32Array;
+  const slotOf = new Int16Array(pos.count).fill(-1);
+  const I = g.index!.array as ArrayLike<number>;
+  for (const grp of g.groups) for (let k = grp.start; k < grp.start + grp.count; k++) slotOf[I[k]] = grp.materialIndex ?? 0;
+  const q = 1e4, buckets = new Map<string, number[]>();
+  for (let i = 0; i < pos.count; i++) {
+    if (slotOf[i] < 0) continue;
+    const key = `${Math.round(P[i * 3] * q)},${Math.round(P[i * 3 + 1] * q)},${Math.round(P[i * 3 + 2] * q)},${slotOf[i]}`;
+    let l = buckets.get(key); if (!l) buckets.set(key, (l = [])); l.push(i);
+  }
+  const cosT = Math.cos((deg * Math.PI) / 180);
+  const src = Float32Array.from(N);
+  for (const l of buckets.values()) {
+    if (l.length < 2) continue;
+    for (const i of l) {
+      let x = 0, y = 0, z = 0;
+      for (const j of l) {
+        const d = src[i * 3] * src[j * 3] + src[i * 3 + 1] * src[j * 3 + 1] + src[i * 3 + 2] * src[j * 3 + 2];
+        if (d >= cosT) { x += src[j * 3]; y += src[j * 3 + 1]; z += src[j * 3 + 2]; }
+      }
+      const len = Math.hypot(x, y, z) || 1;
+      N[i * 3] = x / len; N[i * 3 + 1] = y / len; N[i * 3 + 2] = z / len;
+    }
+  }
+  nrm.needsUpdate = true;
 }
 
 export const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -251,6 +328,9 @@ const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
  * neighbours' widths: alternating normals along the belt line read as vertical shading bands.
  * Angle weighting is independent of spacing and of the quad diagonal.
  */
+/** Corner angle between two edges (module level: a closure per triangle was ~28 MB of churn per street fill). */
+const ang = (dx: number, dy: number, dz: number, ex: number, ey: number, ez: number, la: number, lb: number) =>
+  Math.acos(Math.max(-1, Math.min(1, (dx * ex + dy * ey + dz * ez) / (la * lb || 1))));
 export function angleWeightedNormals(g: THREE.BufferGeometry) {
   const pos = g.getAttribute('position') as THREE.BufferAttribute;
   const idx = g.index;
@@ -266,8 +346,6 @@ export function angleWeightedNormals(g: THREE.BufferGeometry) {
     if (fl < 1e-12) return;
     fx /= fl; fy /= fl; fz /= fl;
     const l0 = Math.hypot(e0x, e0y, e0z), l1 = Math.hypot(e1x, e1y, e1z), l2 = Math.hypot(e2x, e2y, e2z);
-    const ang = (dx: number, dy: number, dz: number, ex: number, ey: number, ez: number, la: number, lb: number) =>
-      Math.acos(Math.max(-1, Math.min(1, (dx * ex + dy * ey + dz * ez) / (la * lb || 1))));
     const wa = ang(e0x, e0y, e0z, e1x, e1y, e1z, l0, l1);
     const wb = ang(-e0x, -e0y, -e0z, e2x, e2y, e2z, l0, l2);
     const wc = Math.PI - wa - wb;
@@ -306,13 +384,13 @@ export function extractRegions(g: THREE.BufferGeometry, tests: ((cx: number, cy:
     }
   }
   const make = (bk: Map<number, number[]>) => {
-    const remap = new Map<number, number>();
+    const remap = new Int32Array(pos.count).fill(-1); // typed remap: a Map here was ~18 MB of churn per street fill
     const order: number[] = [];
     const ix: number[] = [];
     const ng = new THREE.BufferGeometry();
     for (const slot of [...bk.keys()].sort((x, y) => x - y)) {
       const start = ix.length;
-      for (const v of bk.get(slot)!) { let r = remap.get(v); if (r === undefined) { r = order.length; remap.set(v, r); order.push(v); } ix.push(r); }
+      for (const v of bk.get(slot)!) { let r = remap[v]; if (r < 0) { r = order.length; remap[v] = r; order.push(v); } ix.push(r); }
       ng.addGroup(start, ix.length - start, slot);
     }
     for (const [name, attr] of Object.entries(g.attributes)) {
@@ -326,4 +404,178 @@ export function extractRegions(g: THREE.BufferGeometry, tests: ((cx: number, cy:
     return ng;
   };
   return { rest: make(buckets[0]), parts: buckets.slice(1).map(make) };
+}
+
+/** Append the reverse side of every triangle in the given slot (an inner skin, e.g. a lid's underside). */
+export function withInnerSkin(g: THREE.BufferGeometry, slot: Slot, offset = 0.006, dir?: V3, opts: { skip?: Slot[]; rim?: Slot } = {}): THREE.BufferGeometry {
+  const pos = g.getAttribute('position'), nrm = g.getAttribute('normal'), idx = g.index!;
+  const n = pos.count;
+  const P = new Float32Array(n * 6), N = new Float32Array(n * 6);
+  for (let i = 0; i < n; i++) {
+    for (let c = 0; c < 3; c++) { P[i * 3 + c] = (pos.array as ArrayLike<number>)[i * 3 + c]; N[i * 3 + c] = (nrm.array as ArrayLike<number>)[i * 3 + c]; }
+    const nx = nrm.getX(i), ny = nrm.getY(i), nz = nrm.getZ(i);
+    // offset along a fixed direction when given: vertex normals tilt at creases and would push edges out
+    const ox = dir ? -dir[0] : nx, oy = dir ? -dir[1] : ny, oz = dir ? -dir[2] : nz;
+    P[(n + i) * 3] = pos.getX(i) - ox * offset; P[(n + i) * 3 + 1] = pos.getY(i) - oy * offset; P[(n + i) * 3 + 2] = pos.getZ(i) - oz * offset;
+    if (dir) { N[(n + i) * 3] = -nx; N[(n + i) * 3 + 1] = -ny; N[(n + i) * 3 + 2] = -nz; continue; }
+    P[(n + i) * 3] = pos.getX(i) - nx * offset; P[(n + i) * 3 + 1] = pos.getY(i) - ny * offset; P[(n + i) * 3 + 2] = pos.getZ(i) - nz * offset;
+    N[(n + i) * 3] = -nx; N[(n + i) * 3 + 1] = -ny; N[(n + i) * 3 + 2] = -nz;
+  }
+  const ix: number[] = [];
+  const out = new THREE.BufferGeometry();
+  for (const grp of g.groups) { const start = ix.length; for (let k = grp.start; k < grp.start + grp.count; k++) ix.push(idx.getX(k)); out.addGroup(start, ix.length - start, grp.materialIndex); }
+  // inner copy of every skinned triangle (reversed); glass etc. in opts.skip stays single-sided
+  const skip = new Set((opts.skip ?? []).map((x) => SLOTS.indexOf(x)));
+  const tris: number[] = [];
+  for (const grp of g.groups) if (!skip.has(grp.materialIndex ?? 0)) for (let k = grp.start; k < grp.start + grp.count; k++) tris.push(idx.getX(k));
+  const start = ix.length;
+  for (let k = 0; k < tris.length; k += 3) ix.push(n + tris[k], n + tris[k + 2], n + tris[k + 1]);
+  out.addGroup(start, ix.length - start, SLOTS.indexOf(slot));
+  if (opts.rim) {
+    // the panel's thickness: a wall along the boundary edges between the outer and inner skins.
+    // Vertices are welded by position first (grids duplicate seams), so only true edges get a wall.
+    const key = (i: number) => `${pos.getX(i).toFixed(4)},${pos.getY(i).toFixed(4)},${pos.getZ(i).toFixed(4)}`;
+    const weld = new Map<string, number>(), wid = new Int32Array(n);
+    for (let i = 0; i < n; i++) { const kk = key(i); let w = weld.get(kk); if (w === undefined) weld.set(kk, (w = i)); wid[i] = w; }
+    const edges = new Map<string, { a: number; b: number; c: number }>();
+    for (let k = 0; k < tris.length; k += 3) for (let e = 0; e < 3; e++) {
+      const a = tris[k + e], b = tris[k + (e + 1) % 3], wa = wid[a], wb = wid[b];
+      if (wa === wb) continue;
+      const kk = wa < wb ? `${wa}_${wb}` : `${wb}_${wa}`;
+      const ex = edges.get(kk);
+      if (ex) ex.c++; else edges.set(kk, { a, b, c: 1 });
+    }
+    const rs = ix.length;
+    for (const e of edges.values()) if (e.c === 1) ix.push(e.b, e.a, n + e.a, e.b, n + e.a, n + e.b);
+    if (ix.length > rs) out.addGroup(rs, ix.length - rs, SLOTS.indexOf(opts.rim));
+  }
+  out.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  const uv = g.getAttribute('uv');
+  if (uv) { const U = new Float32Array(n * 4); U.set(uv.array as ArrayLike<number>, 0); U.set(uv.array as ArrayLike<number>, n * 2); out.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
+  out.setIndex(ix);
+  out.computeBoundingBox(); out.computeBoundingSphere();
+  return out;
+}
+
+/**
+ * Split every triangle that crosses one of the given axis-aligned planes (axis 0 = x, 1 = y,
+ * 2 = z, at value v), keeping both sides. Triangles that cross nothing keep their shared
+ * vertices; cut pieces get new vertices with interpolated attributes. Used before extractRegions
+ * so that a region boundary (a door seam) never drags a long triangle across it.
+ */
+export function splitAtPlanes(g: THREE.BufferGeometry, planes: { axis: 0 | 1 | 2; v: number }[]): THREE.BufferGeometry {
+  // typed, growable buffers and an allocation-free path for the triangles that cross no plane (nearly all): the old
+  // version copied every attribute into plain arrays and built arrays per triangle (Low heap P0: 87 MB of churn)
+  const names = Object.keys(g.attributes);
+  const attrs = names.map((n) => g.getAttribute(n) as THREE.BufferAttribute);
+  const sizes = attrs.map((a) => a.itemSize);
+  const pk = names.indexOf('position');
+  let count = (g.getAttribute('position') as THREE.BufferAttribute).count;
+  let cap = Math.max(16, Math.ceil(count * 1.2));
+  let data = attrs.map((a, k) => { const d = new Float64Array(cap * sizes[k]); d.set(a.array as ArrayLike<number>); return d; }); // doubles until the end, as before (same output bit for bit)
+  const addLerp = (i: number, j: number, t: number) => {
+    if (count >= cap) { cap *= 2; data = data.map((d, k) => { const n = new Float64Array(cap * sizes[k]); n.set(d); return n; }); }
+    for (let k = 0; k < data.length; k++) {
+      const D = data[k], sz = sizes[k];
+      for (let c = 0; c < sz; c++) { const x = D[i * sz + c]; D[count * sz + c] = x + (D[j * sz + c] - x) * t; }
+    }
+    return count++;
+  };
+  const idx = g.index!;
+  const I = idx.array as ArrayLike<number>;
+  let ix = new Uint32Array(Math.max(16, Math.ceil(idx.count * 1.2))), n = 0;
+  const push = (v: number) => { if (n >= ix.length) { const m = new Uint32Array(ix.length * 2); m.set(ix); ix = m; } ix[n++] = v; };
+  const out = new THREE.BufferGeometry();
+  for (const grp of g.groups) {
+    const start = n;
+    for (let k = grp.start; k < grp.start + grp.count; k += 3) {
+      const i0 = I[k], i1 = I[k + 1], i2 = I[k + 2];
+      let crosses = false;
+      for (const pl of planes) {
+        const P = data[pk], a0 = pl.axis;
+        const d0 = P[i0 * 3 + a0] - pl.v, d1 = P[i1 * 3 + a0] - pl.v, d2 = P[i2 * 3 + a0] - pl.v;
+        if (!((d0 >= -1e-6 && d1 >= -1e-6 && d2 >= -1e-6) || (d0 <= 1e-6 && d1 <= 1e-6 && d2 <= 1e-6))) { crosses = true; break; }
+      }
+      if (!crosses) { push(i0); push(i1); push(i2); continue; }
+      let polys: number[][] = [[i0, i1, i2]];
+      for (const pl of planes) {
+        const next: number[][] = [];
+        for (const poly of polys) {
+          const d = poly.map((i) => data[pk][i * 3 + pl.axis] - pl.v);
+          if (d.every((x) => x >= -1e-6) || d.every((x) => x <= 1e-6)) { next.push(poly); continue; }
+          const a: number[] = [], b: number[] = [];
+          for (let e = 0; e < poly.length; e++) {
+            const i = poly[e], j = poly[(e + 1) % poly.length], di = d[e], dj = d[(e + 1) % poly.length];
+            if (di >= 0) a.push(i); if (di <= 0) b.push(i);
+            if ((di > 0 && dj < 0) || (di < 0 && dj > 0)) { const v = addLerp(i, j, di / (di - dj)); a.push(v); b.push(v); }
+          }
+          if (a.length >= 3) next.push(a); if (b.length >= 3) next.push(b);
+        }
+        polys = next;
+      }
+      for (const p of polys) for (let t = 1; t + 1 < p.length; t++) { push(p[0]); push(p[t]); push(p[t + 1]); }
+    }
+    out.addGroup(start, n - start, grp.materialIndex);
+  }
+  names.forEach((nm, k) => out.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(data[k].subarray(0, count * sizes[k])), sizes[k])));
+  out.setIndex(new THREE.BufferAttribute(count > 65535 ? ix.slice(0, n) : new Uint16Array(ix.subarray(0, n)), 1));
+  out.computeBoundingBox(); out.computeBoundingSphere();
+  return out;
+}
+
+/** Vertex -> incident triangles (CSR), cached per geometry: for local normal updates after a dent. */
+const adjacency = new WeakMap<THREE.BufferGeometry, { start: Uint32Array; tris: Uint32Array }>();
+function vertexTriangles(g: THREE.BufferGeometry) {
+  let a = adjacency.get(g);
+  if (a) return a;
+  const n = g.getAttribute('position').count, I = g.index!.array as ArrayLike<number>, nt = g.index!.count / 3;
+  const count = new Uint32Array(n + 1);
+  for (let k = 0; k < nt * 3; k++) count[I[k] + 1]++;
+  for (let i = 0; i < n; i++) count[i + 1] += count[i];
+  const fill = count.slice(0, n), tris = new Uint32Array(nt * 3);
+  for (let t = 0; t < nt; t++) for (let c = 0; c < 3; c++) { const v = I[t * 3 + c]; tris[fill[v]++] = t; }
+  a = { start: count, tris };
+  adjacency.set(g, a);
+  return a;
+}
+
+/**
+ * Angle-weighted normals recomputed only where a dent moved vertices: the moved vertices and their
+ * one-ring neighbours (whose incident faces changed). Same result as angleWeightedNormals on those
+ * vertices, at a cost proportional to the dent, not the mesh. Indexed geometry only (else full).
+ */
+export function partialNormals(g: THREE.BufferGeometry, moved: ArrayLike<number>) {
+  if (!g.index || moved.length === 0) { if (moved.length) angleWeightedNormals(g); return 0; }
+  const P = g.getAttribute('position').array as ArrayLike<number>, I = g.index.array as ArrayLike<number>;
+  const nAttr = g.getAttribute('normal') as THREE.BufferAttribute, N = nAttr.array as Float32Array;
+  const { start, tris } = vertexTriangles(g);
+  const affected = new Set<number>();
+  for (let m = 0; m < moved.length; m++) {
+    const v = moved[m]; affected.add(v);
+    for (let k = start[v]; k < start[v + 1]; k++) { const t = tris[k]; affected.add(I[t * 3]); affected.add(I[t * 3 + 1]); affected.add(I[t * 3 + 2]); }
+  }
+  const ang = (ax: number, ay: number, az: number, bx: number, by: number, bz: number) => {
+    const la = Math.hypot(ax, ay, az), lb = Math.hypot(bx, by, bz);
+    return Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by + az * bz) / (la * lb || 1))));
+  };
+  for (const v of affected) {
+    let nx = 0, ny = 0, nz = 0;
+    for (let k = start[v]; k < start[v + 1]; k++) {
+      const t = tris[k], ia = I[t * 3], ib = I[t * 3 + 1], ic = I[t * 3 + 2];
+      const e0x = P[ib * 3] - P[ia * 3], e0y = P[ib * 3 + 1] - P[ia * 3 + 1], e0z = P[ib * 3 + 2] - P[ia * 3 + 2];
+      const e1x = P[ic * 3] - P[ia * 3], e1y = P[ic * 3 + 1] - P[ia * 3 + 1], e1z = P[ic * 3 + 2] - P[ia * 3 + 2];
+      let fx = e0y * e1z - e0z * e1y, fy = e0z * e1x - e0x * e1z, fz = e0x * e1y - e0y * e1x;
+      const fl = Math.hypot(fx, fy, fz); if (fl < 1e-12) continue;
+      fx /= fl; fy /= fl; fz /= fl;
+      // the corner angle at v
+      const o = v === ia ? [ib, ic] : v === ib ? [ic, ia] : [ia, ib];
+      const w = ang(P[o[0] * 3] - P[v * 3], P[o[0] * 3 + 1] - P[v * 3 + 1], P[o[0] * 3 + 2] - P[v * 3 + 2], P[o[1] * 3] - P[v * 3], P[o[1] * 3 + 1] - P[v * 3 + 1], P[o[1] * 3 + 2] - P[v * 3 + 2]);
+      nx += fx * w; ny += fy * w; nz += fz * w;
+    }
+    const l = Math.hypot(nx, ny, nz);
+    if (l > 1e-12) { N[v * 3] = nx / l; N[v * 3 + 1] = ny / l; N[v * 3 + 2] = nz / l; }
+  }
+  nAttr.needsUpdate = true;
+  return affected.size;
 }

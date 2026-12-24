@@ -1,0 +1,10 @@
+Madison Square slice A/B (16 s each, A then B, 0.6 s gaps). A = before the slice, B = with it.
+
+  0.0 s  A  Flatiron prow, dusk (Fri 8:25 p.m.) (a BMT Broadway train arrives at 23rd St and stops ~14 s in)
+ 16.6 s  B  Flatiron prow, dusk (Fri 8:25 p.m.) (a BMT Broadway train arrives at 23rd St and stops ~14 s in)
+ 33.2 s  A  Madison Square Park, dusk
+ 49.8 s  B  Madison Square Park, dusk
+ 66.4 s  A  Flatiron prow, 1:40 a.m. (a BMT Broadway train arrives at 23rd St and stops ~14 s in)
+ 83.0 s  B  Flatiron prow, 1:40 a.m. (a BMT Broadway train arrives at 23rd St and stops ~14 s in)
+ 99.6 s  A  Madison Square Park, 1:40 a.m.
+116.2 s  B  Madison Square Park, 1:40 a.m.

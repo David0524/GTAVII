@@ -1,0 +1,72 @@
+{
+  "id": "mission.side_side_of_beef",
+  "kind": "side",
+  "title": "Side of Beef",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The butcher's truck",
+      "script": "dlg.enc_side_of_beef_1"
+    },
+    {
+      "id": "o2",
+      "type": "deliver",
+      "text": "Carry the side of beef to the cooler",
+      "item": "item.side_of_beef",
+      "to": "W 43rd St & 9th Ave",
+      "radius": 6,
+      "softTimerS": 90,
+      "note": "Carry is walk-only, a slow sway. Late: the meter maid tickets the truck and he laughs it off."
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Into the cooler",
+      "script": "dlg.enc_side_of_beef_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$5 and a steak (heals fully)",
+    "money": 5,
+    "payNote": "Small stranger (density pass): $5 and a steak (heals fully)"
+  },
+  "where": "Ninth Ave butchers and grocers, W 43rd St",
+  "systems": [
+    "carrying",
+    "traffic police"
+  ],
+  "mobile": "Soft timer; carrying never drops the load.",
+  "rank": 79,
+  "slice": false,
+  "durationMin": 2,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.butcher"
+  ],
+  "density": {
+    "fills": "9th Ave 41st–44th, the north-west corner",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 43rd St & 9th Ave"
+  }
+}

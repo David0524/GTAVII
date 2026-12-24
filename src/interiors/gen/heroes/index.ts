@@ -18,6 +18,7 @@ import { genGardenLobby } from './garden';
 import { genFeldLoft } from './feldLoft';
 import { genShamrock } from './shamrock';
 import { genTelegraph, genToyCenter, genProwCigar } from './madison';
+import { genSeoulStar, genKafeneio, genLuckyQuarter } from './neighborRooms';
 import { CONTENT_HEROES, genContentHero } from './content';
 
 export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
@@ -28,6 +29,7 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.varelas_apartment': genVarelas,
   'interior.pennington_er': genHospitalER,
   'interior.penn_station_concourse': genPennStation,
+  'interior.garden_lobby': genGardenLobby,
   'interior.pennsylvania_ballroom': genPennsylvanian,
   'interior.fifth_ave_tower': genFifthAveTower,
   'interior.bank_branch': genBank,
@@ -37,12 +39,12 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.varelas_office': genVarelasCo,
   'interior.herald_sq_station': genHeraldSquare,
   'interior.grand_central_concourse': genGrandCentral,
-  'interior.garden_lobby': genGardenLobby,
   'interior.mad_telegraph': genTelegraph,
   'interior.mad_toy_center': genToyCenter,
   'interior.mad_prow_cigar': genProwCigar,
   ...Object.fromEntries(Object.keys(CONTENT_HEROES).map((id) => [id, genContentHero])),
   'interior.feld_loft': genFeldLoft, 'interior.shamrock_rail': genShamrock,   // (placed by CONTENT_HEROES)
+  'interior.seoul_star': genSeoulStar, 'interior.kafeneio': genKafeneio, 'interior.lucky_quarter': genLuckyQuarter,
 };
 /** Hero placement preferences for the address resolver. */
 export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_prewar' | 'lowrise' | 'any'; minFloors?: number; minDepth?: number; minFront?: number; uses?: number[]; /** a pinned building set back from every street: use its longest wall facing this way (outward, world x, z) */ toward?: [number, number]; /** pin to a building id when the footprint does not front both named streets */ building?: number; /** pinned buildings with a curved or broken front: the wall edge nearest this point (world x, z) carries the door */ front?: [number, number]; /** pinned buildings (required): the street the door is on and the two cross streets it stands between, full names; tests/interiorsPins.test.ts checks them */ block?: [string, string, string]; /** e.g. Penn South (1962): skip older buildings */ minYear?: number; /** pinned buildings: the street face the door goes on (a slab's long side) */ face?: string; /** walk-ups: skip taller buildings */ maxFloors?: number }> = {
@@ -65,6 +67,7 @@ export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_pr
   'interior.corner_pocket': { width: 7, prefer: 'any', minFloors: 2, building: 2092, face: 'W 40th St', block: ['West 40th Street', '8th Avenue', '9th Avenue'] },   // up a straight stair: the building must be deep enough for the flight and a room behind it (it stood in one 4.5 m deep; none on W 41st is deep enough)
   'interior.pennington_er': { width: 14, prefer: 'any', minFloors: 3, uses: [4, 5, 6, 8], minFront: 12, minDepth: 15 },       // Pennington General ER (local entry until narrative lists it)
 };
+HERO_COND['interior.seoul_star'] = 2; HERO_COND['interior.kafeneio'] = 2; HERO_COND['interior.lucky_quarter'] = 1;   // (their units: tools/interiors/addRooms.ts)
 // content heroes (side interiors): placement from their widths
 for (const [id, h] of Object.entries(CONTENT_HEROES)) if (!HERO_PLACEMENT[id]) HERO_PLACEMENT[id] = { width: h.width, prefer: 'any', minFloors: h.minFloors ?? 1, minFront: h.width };
 for (const [id, h] of Object.entries(CONTENT_HEROES)) if (HERO_COND[id] === undefined) HERO_COND[id] = h.cond;

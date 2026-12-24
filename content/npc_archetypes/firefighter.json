@@ -25,5 +25,6 @@
   },
   "barks": "barks.emergency",
   "scripted": true,
-  "note": ""
+  "note": "",
+  "pronouns": "he"
 }

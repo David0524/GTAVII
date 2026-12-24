@@ -10,7 +10,7 @@ import type { FaceFrame } from './face';
 import { fabricMat, lin, torsoRadius, type GarmentCtx } from './garments';
 import { KIND, MeshBuilder, type MatData } from './MeshBuilder';
 
-export interface AccCtx extends GarmentCtx { face: FaceFrame; app: Appearance; /** a substituted head's face (Rocketbox/ICT): glasses sit on it */ subHead?: { browZ: number; hx: number; hz: number; cz: number } }
+export interface AccCtx extends GarmentCtx { face: FaceFrame; app: Appearance; /** a substituted head's face (Rocketbox/ICT): glasses sit on it */ subHead?: { browZ: number; hx: number; hz: number; cz: number; eyeL?: [number, number, number]; eyeR?: [number, number, number] } }
 
 type V3 = [number, number, number];
 
@@ -82,40 +82,118 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
   const J = JI.Head;
   const seg = ctx.lod === 0 ? 28 : ctx.lod === 1 ? 18 : 10;
   const tilt = (a: number, _r: number, y: number): V3 => [0, -Math.cos(a) * 0.012 * (y < 0.02 ? 1 : 0.5), 0];
+  // crowns are sized for an average skull: on a tall head (Delroy's, 17 cm from the head joint to the crown) the
+  // skull came through the top of a cap. Stretch a crown profile so its top clears our skull top by 12 mm.
+  let skullTop = -Infinity; for (let k = 0; k < ctx.F.n; k++) if (ctx.F.part[k] === PART.head) skullTop = Math.max(skullTop, ctx.shape.pos[k * 3 + 1]);
+  const fit = (prof: [number, number][]): [number, number][] => {
+    const top = Math.max(...prof.map((q) => q[1]));
+    const k = Number.isFinite(skullTop) ? Math.max(1, (skullTop + 0.012 + volume * 0.5 - c[1]) / top) : 1;
+    return prof.map(([r, y]) => [r, y > 0 ? y * k : y]);
+  };
   switch (h.kind) {
     case 'fedora': case 'straw': {
       const brim = h.kind === 'straw' ? 0.045 : 0.055;
       // brim (snap-brim: down at the front, up at the back)
       lathe(mb, c, rx, rz, [[1 + (brim / rx), -0.004], [1.0, 0.0], [1.0, 0.004], [1 + (brim / rx), 0.002]], seg, m, J, (a, r) => [0, (r > 1.05 ? 1 : 0) * (Math.cos(a) > 0 ? -0.012 : 0.01) * Math.abs(Math.cos(a)), 0]);
       lathe(mb, c, rx, rz, [[1.0, 0.0], [1.0, 0.03]], seg, band, J, tilt);
-      lathe(mb, c, rx, rz, [[1.0, 0.03], [0.97, 0.08], [0.85, 0.11], [0.45, 0.105], [0.0, 0.09]], seg, m, J, (a, r, y) => [0, y > 0.09 ? -Math.max(0, Math.cos(a)) * 0.012 - (r < 0.6 ? 0.012 : 0) : 0, 0]);
+      lathe(mb, c, rx, rz, fit([[1.0, 0.03], [0.97, 0.08], [0.85, 0.11], [0.45, 0.105], [0.0, 0.09]]), seg, m, J, (a, r, y) => [0, y > 0.09 ? -Math.max(0, Math.cos(a)) * 0.012 - (r < 0.6 ? 0.012 : 0) : 0, 0]);
       break;
     }
     case 'flatCap': case 'newsboy': {
       const puff = h.kind === 'newsboy' ? 1.12 : 1.02;
-      lathe(mb, c, rx, rz, [[1.0, -0.005], [1.02 * puff, 0.025], [0.95 * puff, 0.05], [0.5, 0.065], [0, 0.066]], seg, m, J, (a, _r, y) => [0, 0, y > 0.02 ? Math.max(0, Math.cos(a)) * 0.03 : 0]);
+      lathe(mb, c, rx, rz, fit([[1.0, -0.005], [1.02 * puff, 0.025], [0.95 * puff, 0.05], [0.5, 0.065], [0, 0.066]]), seg, m, J, (a, _r, y) => [0, 0, y > 0.02 ? Math.max(0, Math.cos(a)) * 0.03 : 0]);
       // bill
       visor(mb, c, rx, rz, 0.055, -0.002, -0.012, m, J);
       break;
     }
+    // a woman's small felt hat (1960s-70s pillbox): a short round crown perched on top of the set hair, not head-sized
+    // a starched nurse's cap (1970s): a small white folded cap set back on the crown, its brim flared and turned up
+    case 'nurseCap':
+      lathe(mb, [c[0], c[1] + 0.05, c[2] - 0.035], rx * 0.5, rz * 0.42, [[1.0, -0.004], [1.12, 0.012], [1.22, 0.026], [1.18, 0.03], [0.6, 0.032], [0, 0.033]], seg, m, J);
+      break;
+    case 'pillbox':
+      // a small felt pillbox worn toward the back of the crown: ~3.5 cm tall (it read as a tall drum)
+      // felt is blocked round: a soft shoulder and a slightly domed top (the flat drum with a hard rim read as a black box
+      // on Albertine's head, board 110d)
+      // (oversight on board 113: felt breakup, a slight taper, a thin band) blocked felt: a fine mottled nap (tweed at 4 mm
+      // in two close tones), matte with a soft sheen; the crown tapers ~5% to the top; a 6 mm grosgrain band round its base
+      {
+        // set 8 mm into the hair (it perched on it as a black brick at 3/4: oversight on board 116)
+        const pc: V3 = [c[0], c[1] + 0.028, c[2] - 0.028], prx = rx * 0.56, prz = rz * 0.58;
+        const mix2 = (a: string, k: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(a.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+        const felt = fabricMat({ ...h.fabric, pattern: 'tweed', scale: 0.004, color2: mix2(h.fabric.color, 0.86), rough: 0.92, sheen: 0.12 });
+        const gros = fabricMat({ ...h.fabric, pattern: 'rib', scale: 0.0012, color: mix2(h.fabric.color, 0.62), color2: mix2(h.fabric.color, 0.52), rough: 0.55, sheen: 0.45 });
+        // tipped back onto the crown: the back edge sits ~1.2 cm lower (level, a gap showed under it at the back in 3/4)
+        const tipBack = (a: number): V3 => [0, -0.012 * Math.max(0, -Math.cos(a)), 0];
+        lathe(mb, pc, prx, prz, [[1.0, -0.006], [1.02, 0.004], [1.0, 0.013], [0.965, 0.02], [0.91, 0.026], [0.82, 0.031], [0.68, 0.035], [0.5, 0.0375], [0.25, 0.0388], [0, 0.0392]], seg, felt, J, tipBack); // a soft crown bevel: the top rolls over ~12 mm instead of a hard shoulder
+        lathe(mb, pc, prx, prz, [[1.034, -0.0035], [1.036, 0.0025], [1.03, 0.0035]], seg, gros, J, tipBack);
+      }
+      break;
+    case 'bellhopCap': {
+      // a bellhop's cap: a small round box cap (~5.5 cm) set square on top of the head, tipped a little to one side, a
+      // gold band round its base. On the skull top plus the hair's volume: placed like the woman's pillbox (above the
+      // brow, toward the back) it sank into a pool head's taller curls and never showed (board 112)
+      const top = Number.isFinite(skullTop) ? skullTop + volume + 0.004 : c[1] + 0.08;
+      const cc: V3 = [c[0] + 0.012 * s, top - 0.012, e.cz + 0.004];
+      const gold = fabricMat({ ...h.fabric, color: '#c9a23a', color2: '#c9a23a', pattern: 'solid', rough: 0.35, sheen: 0.5 });
+      lathe(mb, cc, rx * 0.5, rz * 0.56, [[1.0, -0.004], [1.0, 0.044], [0.97, 0.052], [0.85, 0.056], [0, 0.058]], seg, m, J);
+      lathe(mb, cc, rx * 0.5, rz * 0.56, [[1.012, 0.0], [1.012, 0.011]], seg, gold, J);
+      break;
+    }
     case 'knit': case 'beret': {
       if (h.kind === 'beret') lathe(mb, [c[0] + 0.01, c[1] + 0.01, c[2]], rx * 1.15, rz * 1.15, [[0.92, -0.01], [1.05, 0.03], [0.6, 0.06], [0, 0.065]], seg, m, J);
-      else lathe(mb, c, rx, rz, [[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]], seg, m, J);
+      else lathe(mb, c, rx, rz, fit([[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]]), seg, m, J);
       break;
     }
     case 'sunHat':
       lathe(mb, c, rx, rz, [[1 + 0.095 / rx, -0.02], [1.0, 0.0], [1.0, 0.004], [1 + 0.095 / rx, -0.016]], seg, m, J);
-      lathe(mb, c, rx, rz, [[1.0, 0.0], [0.95, 0.07], [0.5, 0.09], [0, 0.092]], seg, m, J);
+      lathe(mb, c, rx, rz, fit([[1.0, 0.0], [0.95, 0.07], [0.5, 0.09], [0, 0.092]]), seg, m, J);
       break;
     case 'headscarf':
       lathe(mb, [c[0], c[1] - 0.03, c[2] - 0.005], rx + 0.01, rz + 0.01, [[1.02, -0.02], [1.04, 0.03], [0.95, 0.08], [0.6, 0.12], [0, 0.13]], seg, m, J, (a, _r, y) => [0, Math.cos(a) > 0.6 && y < 0.04 ? 0.04 * (Math.cos(a) - 0.6) : 0, 0]);
       break;
     case 'policeCap': case 'peakedCap': {
-      lathe(mb, c, rx, rz, [[1.0, -0.003], [1.0, 0.04]], seg, band, J, tilt);
-      lathe(mb, c, rx, rz, [[1.0, 0.04], [1.18, 0.075], [1.2, 0.082], [0.6, 0.09], [0, 0.09]], seg, m, J);
-      visor(mb, c, rx, rz, 0.055, -0.003, -0.02, fabricMat({ ...h.fabric, color: '#101010', color2: '#101010', rough: 0.25, sheen: 0.5 }, KIND.leather), J);
-      // plain generic badge plate (no crest)
-      lathe(mb, [c[0], c[1] + 0.045, c[2] + rz * 1.02], 0.012, 0.004, [[1, -0.012], [1, 0.012]], 8, { cA: lin('#a8946a'), cB: lin('#a8946a'), m0: [0, 0, 0.3, 0.8], m1: [KIND.metal, 0, 0, 0] }, J);
+      // 1970s peaked (bell-crown) cap, after oversight on board 125 ("pure black, a mushroom"): a lower crown that flares
+      // only ~10% over the band with a flat top (it flared 20% to a 9 cm dome), a navy wool crown with a little sheen
+      // and a fine twill, a black ribbed mohair band, a patent-leather visor and chin strap with a specular highlight,
+      // and a nickel cap shield above the strap. ?oldcap keeps the old one
+      if (typeof location !== 'undefined' && location.search.includes('oldcap')) {
+        lathe(mb, c, rx, rz, [[1.0, -0.003], [1.0, 0.04]], seg, band, J, tilt);
+        lathe(mb, c, rx, rz, [[1.0, 0.04], [1.18, 0.075], [1.2, 0.082], [0.6, 0.09], [0, 0.09]], seg, m, J);
+        visor(mb, c, rx, rz, 0.055, -0.003, -0.02, fabricMat({ ...h.fabric, color: '#101010', color2: '#101010', rough: 0.25, sheen: 0.5 }, KIND.leather), J);
+        lathe(mb, [c[0], c[1] + 0.045, c[2] + rz * 1.02], 0.012, 0.004, [[1, -0.012], [1, 0.012]], 8, { cA: lin('#a8946a'), cB: lin('#a8946a'), m0: [0, 0, 0.3, 0.8], m1: [KIND.metal, 0, 0, 0] }, J);
+        break;
+      }
+      const lift = (hex: string, k: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+      const wool = fabricMat({ ...h.fabric, color: lift(h.fabric.color, 1.18), color2: lift(h.fabric.color, 1.0), pattern: 'tweed', scale: 0.0025, rough: 0.78, sheen: 0.22 });
+      const mohair = fabricMat({ ...h.fabric, color: '#141519', color2: '#0c0d10', pattern: 'rib', scale: 0.0018, rough: 0.5, sheen: 0.4 });
+      const patent: MatData = { cA: lin('#0b0b0d'), cB: lin('#0b0b0d'), m0: [0, 0, 0.1, 0.2], m1: [KIND.leather, 0, 0, 0] };
+      const nickel: MatData = { cA: lin('#c9c9c2'), cB: lin('#c9c9c2'), m0: [0, 0, 0.3, 0.6], m1: [KIND.leather, 0, 0, 0] };
+      const BAND = 0.044;
+      // worn low: the band just above the brows and the visor over the eyes (2.8 cm up it sat high, and the crown had to
+      // stretch to clear the skull: a tall drum)
+      const cc: V3 = [c[0], c[1] - 0.004 * s, c[2]]; // (1.4 cm lower hid the eyes of a low-browed face under the visor at eye level)
+      lathe(mb, cc, rx, rz, [[1.0, -0.003], [1.0, BAND]], seg, mohair, J, tilt);
+      // the crown: out ~10% over 3 cm, a soft welt, then a flat top (stretched to clear a tall skull by 12 mm)
+      // (stretched above the band only, to clear a tall skull by 12 mm; and tipped with the band: the band's top edge sits
+      // 6 mm lower at the front, and the untipped crown left a gap there that showed its lit inside as a copper arc)
+      // a bell crown: flares into a wide, shallow top disc (not a dome), its front lifted a little over the visor
+      const prof: [number, number][] = [[1.0, 0], [1.1, 0.007], [1.18, 0.014], [1.23, 0.02], [1.22, 0.025], [1.06, 0.029], [0.5, 0.032], [0, 0.033]];
+      const kTop = Number.isFinite(skullTop) ? Math.max(1, (skullTop + 0.012 + volume * 0.5 - cc[1] - BAND) / 0.033) : 1;
+      const crown = prof.map(([r, y]): [number, number] => [r, BAND + y * kTop]);
+      lathe(mb, cc, rx, rz, crown, seg, wool, J, (a, r, y) => [0, -Math.cos(a) * 0.006 + (y > BAND + 0.015 ? Math.max(0, Math.cos(a)) * 0.009 * Math.min(1, r) : 0), 0]);
+      visor(mb, cc, rx, rz, 0.056, -0.003, -0.022, patent, J);
+      // chin strap: a patent band across the front of the cap band, just above the visor, with a button at each end
+      { const b0 = mb.count, i0 = mb.indexCount, n = 10, sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];
+        for (let i = 0; i <= n; i++) { const a = -0.95 + (i / n) * 1.9, x = cc[0] + Math.sin(a) * rx * 1.014, z = cc[2] + Math.cos(a) * rz * 1.014; mb.vertex([x, cc[1] + 0.002, z], null, sj, sw, patent); mb.vertex([x, cc[1] + 0.011, z], null, sj, sw, patent); }
+        for (let i = 0; i < n; i++) { const q = b0 + i * 2; mb.tri(q, q + 2, q + 1); mb.tri(q + 1, q + 2, q + 3); }
+        mb.computeNormals(b0, mb.count, i0); }
+      for (const sd of [-1, 1]) { const a = sd * 0.95; box(mb, [cc[0] + Math.sin(a) * rx * 1.02, cc[1] + 0.0065, cc[2] + Math.cos(a) * rz * 1.02], [Math.cos(a), 0, -Math.sin(a)], [0, 1, 0], [Math.sin(a), 0, Math.cos(a)], 0.004, 0.004, 0.002, nickel, J); }
+      // the cap shield: a ~3 x 3.5 cm plate on the crown front above the band (generic: no crest or lettering)
+      // (on the band's front above the strap: on the crown the flare covered its top)
+      { const sy = cc[1] + 0.012 + 0.0145 - 0.008, sz = cc[2] + rz * 1.0 + 0.0035, n2: MatData = { ...nickel, cA: lin('#a9a8a0'), cB: lin('#a9a8a0') };
+        box(mb, [cc[0], sy, sz], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.012, 0.0145, 0.0015, nickel, J);
+        box(mb, [cc[0], sy + 0.001, sz + 0.0016], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.0065, 0.0075, 0.0012, n2, J); }
       break;
     }
     case 'hardHat':
@@ -127,24 +205,40 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
 const thickDepth = (k: string) => (k === 'horn' || k === 'catEye' ? 0.004 : 0.0022);
 function glasses(ctx: AccCtx, mb: MeshBuilder) {
   const g = ctx.outfit.glasses!;
-  const ff = ctx.face;
+  // on a substituted head, its own eyes (left/right by x, as our face frame orders them)
+  const se = ctx.subHead?.eyeL && ctx.subHead?.eyeR ? [ctx.subHead.eyeL, ctx.subHead.eyeR].sort((a, b) => (Math.sign(ctx.face.eyeL[0]) > 0 ? b[0] - a[0] : a[0] - b[0])) : null;
+  const ff = se ? { ...ctx.face, eyeL: se[0], eyeR: se[1], eyeDist: Math.hypot(se[0][0] - se[1][0], se[0][1] - se[1][1], se[0][2] - se[1][2]) } : ctx.face;
   const s = ff.eyeDist / 0.064;
   const J = JI.Head;
   const frameM: MatData = { cA: lin(g.frame), cB: lin(g.frame), m0: [0, 0, g.kind === 'aviator' || g.frame === '#b08a3a' || g.frame === '#9a9a98' ? 0.3 : 0.35, 0.6], m1: [g.kind === 'aviator' ? KIND.metal : KIND.leather, 0, 0, 0] };
   // drawn lenses are opaque (one material): they must read as dark sunglass lenses, not grey discs
   const lensM: MatData = { cA: lin(g.tint > 0.3 ? '#2a2a22' : '#b8c0c0'), cB: [0, 0, 0], m0: [Math.max(g.tint, 0.85), 0, 0.05, 0], m1: [KIND.lens, 0, 0, 0] };
-  const w = 0.026 * g.scale * s, h = (g.kind === 'aviator' ? 0.024 : g.kind === 'catEye' ? 0.018 : 0.021) * g.scale * s;
+  // the frame fits the face: the hinge at the temple (~2.05 eye half-distances out), never past it (oversight board 111b:
+  // Marjorie's and Odessa's arms stood ~1.3 head widths wide, floating glasses). Lenses shrink to fit when they would.
+  const eh = Math.abs(ff.eyeL[0] - ff.eyeR[0]) / 2, templeX = eh * 2.05;
+  const w = Math.min(0.026 * g.scale * s, templeX - eh - 0.004), h = (g.kind === 'aviator' ? 0.024 : g.kind === 'catEye' ? 0.018 : 0.021) * g.scale * s;
   const thick = g.kind === 'horn' || g.kind === 'catEye' ? 0.0035 : 0.0016;
   const sh = ctx.subHead;
   const e = sh ? { hx: sh.hx, hz: sh.hz, cz: sh.cz } : headExtents(ctx, ff.eyeL[1]);
   // in front of the eyes, and clear of a substituted head's brow (its face can sit further forward
   // than ours: lenses cut into it and showed as grey wedges)
-  const zf = Math.max(Math.max(ff.eyeL[2], ff.eyeR[2]) + 0.016 * s, sh ? sh.browZ + 0.007 : -Infinity);
+  // our own head: the rim's footprint (brow above, cheekbone below) must clear the skin, or only
+  // the lower arcs show and read as marks on the cheeks (board 80: Odessa, Marjorie)
+  let skinZ = -Infinity;
+  if (!sh) {
+    const P = ctx.shape.pos, F = ctx.F;
+    for (let k = 0; k < F.n; k++) {
+      if (F.part[k] !== PART.head) continue;
+      const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
+      for (const eye of [ff.eyeL, ff.eyeR]) if (Math.abs(x - eye[0]) < w + thick && Math.abs(y - eye[1]) < h + thick) skinZ = Math.max(skinZ, z);
+    }
+  }
+  const zf = Math.max(Math.max(ff.eyeL[2], ff.eyeR[2]) + 0.016 * s, sh ? sh.browZ + 0.007 : skinZ + 0.009);
   const depth = thickDepth(g.kind);
-  const seg = ctx.lod === 0 ? 20 : 12;
+  const seg = ctx.lod === 0 ? 40 : ctx.lod === 1 ? 32 : 16; // (12 at LOD 1 read as 12-sided rims: oversight on board 133)
   const sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];
   for (const eye of [ff.eyeL, ff.eyeR]) {
-    const cx = eye[0] + Math.sign(eye[0]) * 0.002, cy = eye[1] - 0.002;
+    const cx = eye[0] + Math.sign(eye[0]) * 0.002, cy = eye[1] + 0.001; // lenses centred a touch above the pupil (they rode low)
     const pt = (a: number, grow: number): V3 => {
       let ry = h;
       if (g.kind === 'aviator') ry = h * (Math.sin(a) < 0 ? 1.15 : 0.8);
@@ -172,11 +266,15 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
     }
     // temple arm back to the ear
     const side = Math.sign(eye[0]);
+    // hinge at the rim's outer edge, then bent back along the side of the head to just above the ear (a straight line from
+    // the rim to the head's widest point stood out from the temple)
+    const mx = ff.headCenter[0] + side * Math.max(Math.abs(cx - ff.headCenter[0]) + w + thick, Math.min(e.hx * 0.96, eh * 2.15));
     const t0: V3 = [cx + side * (w + thick), cy + h * 0.3, zf - 0.006];
-    const t1: V3 = [ff.headCenter[0] + side * (e.hx + 0.004), cy + 0.004, e.cz - e.hz * 0.15];
+    const tm: V3 = [mx, cy + h * 0.25, zf - 0.03];
+    const t1: V3 = [ff.headCenter[0] + side * Math.min(e.hx + 0.003, eh * 2.25), cy + 0.004, e.cz - e.hz * 0.15];
     const tb = mb.count, ti0 = mb.indexCount;
-    for (const p of [t0, t1]) { mb.vertex(p, null, sj, sw, frameM); mb.vertex([p[0], p[1] - 0.004, p[2]], null, sj, sw, frameM); }
-    mb.tri(tb, tb + 2, tb + 1); mb.tri(tb + 1, tb + 2, tb + 3); mb.tri(tb, tb + 1, tb + 2); mb.tri(tb + 1, tb + 3, tb + 2);
+    for (const p of [t0, tm, t1]) { mb.vertex(p, null, sj, sw, frameM); mb.vertex([p[0], p[1] - 0.004, p[2]], null, sj, sw, frameM); }
+    for (const o of [0, 2]) { const a = tb + o; mb.tri(a, a + 2, a + 1); mb.tri(a + 1, a + 2, a + 3); mb.tri(a, a + 1, a + 2); mb.tri(a + 1, a + 3, a + 2); }
     mb.computeNormals(tb, mb.count, ti0);
   }
   // bridge
@@ -188,7 +286,51 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
 }
 
 /** Box helper in a joint's rest frame (axes given), rigidly skinned. */
-function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, hy: number, hz: number, m: MatData, joint: number) {
+/**
+ * A modelled handbag (oversight: the bags read as flat boxes, 'a beige block' at Delphine's hip, a slab off Mrs. Cho's
+ * knee): a body whose cross-section is a rounded rectangle (superellipse), tapering to the top, with a rounded bottom;
+ * a leather flap over the top and down the front; a brass clasp; a handle (an arc of round tube) over the top, or
+ * none (shoulder bags take their strap). ax: across the bag (width), ay: up, az: out of its front face.
+ * Returns the handle's apex (for a grip) when it has one.
+ */
+function bagModel(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, W: number, H: number, D: number, m: MatData, joint: number, o: { handle?: number; flap?: MatData; lod: number }): V3 {
+  const sj = [joint, 0, 0, 0], sw = [1, 0, 0, 0];
+  const P = (x: number, y: number, z: number): V3 => [0, 1, 2].map((i) => c[i] + ax[i] * x + ay[i] * y + az[i] * z) as V3;
+  const NA = o.lod === 0 ? 28 : 14, NY = o.lod === 0 ? 10 : 5;
+  const se = (a: number, n = 4) => { const ca = Math.cos(a), sa = Math.sin(a); return [Math.sign(ca) * Math.abs(ca) ** (2 / n), Math.sign(sa) * Math.abs(sa) ** (2 / n)]; };
+  // profile: t 0 (bottom) .. 1 (top); half-width/half-depth factors; the bottom rounds in over its first 12%
+  const prof = (t: number) => { const round = Math.sqrt(Math.max(0, 1 - ((0.12 - Math.min(t, 0.12)) / 0.12) ** 2)); return { w: (1 - 0.14 * t) * (0.86 + 0.14 * round), d: (1 - 0.35 * t) * (0.55 + 0.45 * round), y: -H + 2 * H * t }; };
+  const base = mb.count, i0 = mb.indexCount;
+  for (let j = 0; j <= NY; j++) { const t = j / NY, pr = prof(t); for (let i = 0; i < NA; i++) { const [u, v] = se((i / NA) * Math.PI * 2); mb.vertex(P(u * W * pr.w, pr.y, v * D * pr.d), null, sj, sw, m); } }
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NA; i++) { const a = base + j * NA + i, b = base + j * NA + (i + 1) % NA, cc = a + NA, d = b + NA; mb.tri(a, b, cc); mb.tri(b, d, cc); }
+  // caps (bottom and a slightly domed top)
+  const cb = mb.vertex(P(0, -H - 0.002, 0), null, sj, sw, m), ct = mb.vertex(P(0, H + 0.004, 0), null, sj, sw, m);
+  for (let i = 0; i < NA; i++) { mb.tri(cb, base + (i + 1) % NA, base + i); mb.tri(ct, base + NY * NA + i, base + NY * NA + (i + 1) % NA); }
+  mb.computeNormals(base, mb.count, i0);
+  // flap: from the back of the top, over it, down 45% of the front; 2 mm proud, double-sided
+  if (o.flap) {
+    const fb = mb.count, fi = mb.indexCount, NX = 8, NS = 9, top = prof(1), stops: [number, number][] = [];
+    for (let k = 0; k <= NS; k++) { const s2 = k / NS; if (s2 < 0.4) { const z = -top.d * D * 0.5 + (s2 / 0.4) * top.d * D * 1.5; stops.push([H + 0.0045, z]); } else { const t = 1 - ((s2 - 0.4) / 0.6) * 0.45; const pr = prof(t); stops.push([pr.y, pr.d * D + 0.002 + (t > 0.97 ? 0.002 : 0)]); } }
+    for (const [y, z] of stops) for (let x = 0; x <= NX; x++) { const xx = (-1 + (2 * x) / NX) * W * prof((y + H) / (2 * H)).w * 0.97; mb.vertex(P(xx, y, z), null, sj, sw, o.flap); }
+    for (let k = 0; k < NS; k++) for (let x = 0; x < NX; x++) { const a = fb + k * (NX + 1) + x, b = a + 1, cc = a + NX + 1, d = cc + 1; mb.tri(a, b, cc); mb.tri(b, d, cc); } // one side, facing out (both windings on shared vertices cancelled the normals: black)
+    mb.computeNormals(fb, mb.count, fi);
+    // clasp at the flap's point
+    const cl = prof(0.55);
+    box(mb, P(0, cl.y, cl.d * D + 0.0045), ax, ay, az, 0.009, 0.006, 0.002, { cA: lin('#b8975a'), cB: lin('#b8975a'), m0: [0, 0, 0.3, 0.8], m1: [KIND.metal, 0, 0, 0] }, joint);
+  }
+  // handle: an arc of round tube over the top, its feet at 60% of the width
+  if (!o.handle) return P(0, H, 0);
+  const hb = mb.count, hi = mb.indexCount, NS2 = 14, NR = 6, r = 0.0045, fx = W * 0.6 * prof(1).w, hgt = o.handle;
+  const path: V3[] = []; for (let k = 0; k <= NS2; k++) { const a = Math.PI * (k / NS2); path.push([-Math.cos(a) * fx, H + Math.sin(a) * hgt, 0]); }
+  for (let k = 0; k <= NS2; k++) {
+    const p = path[k], q = path[Math.min(NS2, k + 1)], pp = path[Math.max(0, k - 1)], tg = [q[0] - pp[0], q[1] - pp[1], 0], tl = Math.hypot(tg[0], tg[1]) || 1, nx = -tg[1] / tl, ny = tg[0] / tl;
+    for (let i = 0; i < NR; i++) { const a = (i / NR) * Math.PI * 2; mb.vertex(P(p[0] + nx * Math.cos(a) * r, p[1] + ny * Math.cos(a) * r, Math.sin(a) * r), null, sj, sw, m); }
+  }
+  for (let k = 0; k < NS2; k++) for (let i = 0; i < NR; i++) { const a = hb + k * NR + i, b = hb + k * NR + (i + 1) % NR, cc = a + NR, d = b + NR; mb.tri(a, cc, b); mb.tri(b, cc, d); }
+  mb.computeNormals(hb, mb.count, hi);
+  return P(0, H + hgt, 0);
+}
+export function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, hy: number, hz: number, m: MatData, joint: number) {
   const sj = [joint, 0, 0, 0], sw = [1, 0, 0, 0];
   const corner = (sx: number, sy: number, sz: number): V3 => [0, 1, 2].map((i) => c[i] + ax[i] * hx * sx + ay[i] * hy * sy + az[i] * hz * sz) as V3;
   const faces: [V3, V3, V3, V3][] = [];
@@ -243,9 +385,10 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
     }
     case 'shoulderBag': { // over the left shoulder: strap down the side of the chest, the bag against the left hip
       const h = jp('thigh_l'), cl = jp('clavicle_l'), ua = jp('upperarm_l');
-      const col = leather(ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494');
+      const col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
       const bag: V3 = [h[0] + 0.115, h[1] + 0.07, h[2] + 0.015];
-      box(mb, bag, [0, 0, 1], [0, 1, 0], [1, 0, 0], 0.11, 0.085, 0.035, col, JI.pelvis);
+      // modelled (a flap bag against the hip, its front facing out to the side); it was a beige box
+      bagModel(mb, bag, [0, 0, 1], [0, 1, 0], [1, 0, 0], 0.1, 0.075, 0.03, col, JI.pelvis, { flap: col, lod: ctx.lod });
       // strap: bag top -> down the side of the chest -> over the top of the shoulder. Every point is
       // seated on the clothed torso (its radius at that height and azimuth + the clothes + a hair of
       // press), so the strap lies on the cloth instead of floating off the chest
@@ -289,17 +432,26 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
     case 'handbag': case 'tote': { // held by its handle in the left hand: handle in the curled fingers, straps down to the bag
       const f = handFrame('l');
       const big = id === 'tote';
-      const hh = big ? 0.14 : 0.09, col = leather(ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494');
+      const col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
       const g: V3 = [f.c[0] - f.along[0] * 0.012 + f.palm[0] * 0.016, f.c[1] - f.along[1] * 0.012 + f.palm[1] * 0.016, f.c[2] - f.along[2] * 0.012 + f.palm[2] * 0.016];
-      box(mb, g, f.across, f.along, f.palm, 0.07, 0.008, 0.008, leather('#2a1e16'), f.joint);
-      // straps and bag along the hand's axes (see briefcase): they hang plumb with the arm
-      for (const s of [-1, 1]) box(mb, at(at(g, f.across, 0.03 * s), f.along, 0.05), f.across, f.along, f.palm, 0.006, 0.05, 0.004, leather('#2a1e16'), f.joint);
-      box(mb, at(g, f.along, 0.1 + hh), f.across, f.along, f.palm, big ? 0.16 : 0.12, hh, 0.045, col, f.joint);
+      // modelled: the handle's apex in the curled fingers, the bag hanging below the hand along the arm (f.along points
+      // down the fingers), its front facing out from the palm; a 1970s frame bag with a flap and clasp (it was a slab)
+      const W = big ? 0.15 : 0.115, Hh = big ? 0.12 : 0.075, hgt = big ? 0.09 : 0.065, D = big ? 0.05 : 0.035;
+      const up: V3 = [-f.along[0], -f.along[1], -f.along[2]], out: V3 = [-f.palm[0], -f.palm[1], -f.palm[2]];
+      // centre so that the handle apex lands on the grip
+      const ctr = at(at(g, f.along, Hh + hgt), out, D * 0.6);
+      bagModel(mb, ctr, f.across, up, out, W, Hh, D, col, f.joint, { handle: hgt, flap: big ? undefined : col, lod: ctx.lod });
       break;
     }
     case 'shoppingBag': case 'paperBag': {
+      // held by its rolled top: the bag hangs below the hand, its body off to the outside of the palm. It was a
+      // 26 x 34 x 14 cm box centred on the hand, half its depth inside the thigh (or the skirt: cast close-ups)
       const f = handFrame('r');
-      box(mb, at(f.c, f.along, 0.16), f.across, f.along, f.palm, 0.13, 0.17, 0.07, { cA: lin('#a8845a'), cB: lin('#a8845a'), m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
+      const store = id === 'shoppingBag', col = lin(store ? '#d9d2c4' : '#a8845a'), lip = lin(store ? '#8a2a24' : '#8f6e48');
+      const out = at(f.c, f.palm, 0.06);
+      box(mb, at(out, f.along, 0.2), f.across, f.along, f.palm, 0.11, 0.15, 0.055, { cA: col, cB: col, m0: [0, 0, 0.95, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
+      // the rolled top (a store bag: its coloured band) where the fingers grip
+      box(mb, at(out, f.along, 0.045), f.across, f.along, f.palm, 0.113, 0.014, 0.058, { cA: lip, cB: lip, m0: [0, 0, 0.9, 0], m1: [KIND.paper, 0.1, 0.3, 0] }, f.joint);
       break;
     }
     case 'umbrella': { // closed, carried

@@ -12,11 +12,11 @@
  *    (`enterDoor(pedId, doorId)`).
  */
 import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
-import { projectOnPoly, sampleAt } from './geom';
+import { projectOnPoly, sampleAt , hyp } from './geom';
 import { WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
-import { pedDensity } from './state';
-import { setPedGoal, spawnPedNear } from './peds';
+import { pedDensity, hiddenSpawn } from './state';
+import { despawnPed, setPedGoal, spawnPedNear } from './peds';
 
 export interface DoorRec { id: string; x: number; z: number; yaw?: number; kind?: string; locked?: boolean; hours?: [string, string] }
 interface Door extends DoorRec { edge: number; s: number; sx: number; sz: number; tx: number; tz: number; from: number; to: number; nextExit: number; rate: DoorRate; burstLeft: number; lastBurst: number }
@@ -49,6 +49,7 @@ export const DOOR_RATES: Record<string, DoorRate> = {
 const DEFAULT_RATE = R(60, 0.03);
 const rush = (m: number) => (m >= 450 && m < 570) || (m >= 1020 && m < 1110);
 
+const tmpD = [0, 0, 0, 0];
 export class Doors {
   private doors = new Map<string, Door>();
   /** Rate table (interiors can replace or extend entries with `setRates`). */
@@ -70,7 +71,7 @@ export class Doors {
       sampleAt(E.pts, net.walkCum[edge], bs, tmp);
       const sx = tmp[0], sz = tmp[1];
       // threshold: stop 0.4 m short of the door point, on the sidewalk side
-      const dl = Math.hypot(d.x - sx, d.z - sz) || 1;
+      const dl = hyp(d.x - sx, d.z - sz) || 1;
       const tx = d.x - ((d.x - sx) / dl) * 0.4, tz = d.z - ((d.z - sz) / dl) * 0.4;
       const from = d.hours ? parseTime(d.hours[0]) : 0, to = d.hours ? parseTime(d.hours[1]) : 1440;
       const rate = this.rates[d.kind ?? ''] ?? DEFAULT_RATE;
@@ -93,10 +94,27 @@ export class Doors {
     const p = spawnPedNear(S, d.sx, d.sz, arch, 3);
     if (!p) return -1;
     // start at the threshold and step out to the walking band
-    p.x = p.px = d.tx; p.z = p.pz = d.tz; p.toEdge = d.edge; p.toS = d.s; p.state = 'free'; p.then = 'attach'; p.tx = d.sx; p.tz = d.sz;
+    // (people leaving one after another spread along the band instead of stacking on one line)
+    const L = S.net.walkLen[d.edge], s1 = Math.max(0.1, Math.min(L - 0.1, d.s + S.rng.range(-1.6, 1.6)));
+    sampleAt(S.net.g.walkEdges[d.edge].pts, S.net.walkCum[d.edge], s1, tmpD);
+    const along = s1 - d.s;
+    p.x = p.px = d.tx; p.z = p.pz = d.tz; p.toEdge = d.edge; p.toS = s1; p.state = 'free'; p.then = 'attach'; p.tx = d.sx + tmpD[2] * along; p.tz = d.sz + tmpD[3] * along;
     this.exited++;
     S.emit('pedExitedDoor', { doorId, pedId: p.id, archetype: arch.def.id, x: d.tx, z: d.tz });
     return p.id;
+  }
+
+  /** The pool is full: someone coming out of a door takes the place of a plain walker out of sight (at peak the pool
+   *  sits at its cap, and doors otherwise never let anyone out) */
+  private makeRoom(): boolean {
+    const S = this.S;
+    for (let k = 0; k < 8; k++) {
+      const p = S.peds[S.rng.int(S.peds.length)];
+      if (!p || !p.alive || p.castId || p.state !== 'walk' || p.goal || p.cop2 || p.vendor || p.carry || p.mate !== undefined || p.mates) continue;
+      if (hyp(p.x - S.focus.x, p.z - S.focus.z) < 40 || !hiddenSpawn(S, p.x, p.z, 20)) continue;
+      despawnPed(S, p); S.stats.despawnedP++; return true;
+    }
+    return false;
   }
 
   /** Send a street ped in through a door (interiors asked for an occupant, or a scripted errand). */
@@ -121,7 +139,7 @@ export class Doors {
     const S = this.S, dens = pedDensity(S.minute);
     if (!this.doors.size) return;
     for (const d of this.doors.values()) {
-      if (Math.hypot(d.x - S.focus.x, d.z - S.focus.z) > S.ringP[1] || !this.open(d)) continue;
+      if (hyp(d.x - S.focus.x, d.z - S.focus.z) > S.ringP[1] || !this.open(d)) continue;
       const r = d.rate;
       // bursts: a screening lets out, a service or a meeting ends
       if (r.burst && S.minute >= r.burst.from) {
@@ -133,7 +151,7 @@ export class Doors {
       if (S.t >= d.nextExit) {
         const mean = (r.rush !== undefined && rush(S.minute)) ? r.rush : (r.evening !== undefined && S.minute >= 1020) ? r.evening : r.exitSec;
         d.nextExit = S.t + mean * S.rng.range(0.5, 1.5) / Math.max(0.3, Math.min(1.5, 0.4 + dens));
-        if (S.peds.length < S.maxPeds) this.exitFromDoor(d.id);
+        if (S.peds.length < S.maxPeds || this.makeRoom()) this.exitFromDoor(d.id);
       }
     }
     // passers-by stepping in: each walker is checked about every 4 s; a ~10 m pass gets ~2 checks

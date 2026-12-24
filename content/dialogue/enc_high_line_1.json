@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_high_line_1",
+  "context": "W 30th St & 10th Ave, under the elevated freight line. A retired conductor with a camera he can't use up there.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.rail_buff",
+      "emotion": "wistful",
+      "text": "Thirty-one years I conducted on that line. One train a week now. Today's the day."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.rail_buff",
+      "emotion": "wistful",
+      "text": "My knees won't do the ladder. Get up there and catch her coming round the bend."
+    }
+  ]
+}

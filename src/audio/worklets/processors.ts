@@ -5,6 +5,7 @@
  * pushes a handful of parameters per frame.
  *
  *   t74-engine   procedural combustion engine (firing pulses -> exhaust waveguides -> muffler)
+ *   t74-grains   recorded engine (CC0) re-timed pulse by pulse to any rpm (pitch-synchronous overlap-add)
  *   t74-traffic  aggregate traffic mass for one sector (engine-grain cloud + road and wet tyre noise)
  *   t74-rain     modal rain: Minnaert bubbles, metal pings, canvas thumps, pavement ticks, drips
  *   t74-walla    crowd babble from N formant talkers (also kids in parks)
@@ -64,10 +65,12 @@ class EngineProcessor extends AudioWorkletProcessor {
     const idleW = clamp(1 - (rpm - p.idle) / 900, 0, 1);
     const lope = 1 + p.lope * idleW * this.lopeT;
     let A = p.level * (0.22 + 0.78 * Math.pow(load, 0.8)) * (0.45 + 0.55 * rpm / p.redline) * lope * (1 + this.rng.bi() * p.rough);
-    let noise = p.pulseNoise;
+    // Under load the cylinder blows down at higher pressure: a shorter, steeper pulse (more harmonics) and a rougher burn.
+    let noise = p.pulseNoise * (0.6 + 0.9 * load);
     if (load < 0.08 && rpm > p.idle * 1.6 && this.rng.next() < p.overrun) { A *= 2.6; noise = 0.9; } // overrun crackle
     const interval = (60 / rpm) * (p.strokes / 2) / p.cylinders * SR;
-    const W = clamp(interval * p.pulseWidth, SR * 0.0006, SR * 0.012);
+    const wl = 1.3 - 0.75 * load, W = clamp(interval * p.pulseWidth * wl, SR * 0.0005, SR * 0.012);
+    A /= Math.sqrt(wl); // same energy per pulse whatever its width
     const pipe = p.bank[k];
     const base = pipe * 12;
     let slot = 0, oldest = -1;
@@ -127,6 +130,58 @@ class EngineProcessor extends AudioWorkletProcessor {
   }
 }
 registerProcessor('t74-engine', EngineProcessor);
+
+// ====================================================================================== recorded engine grains
+/**
+ * A recorded engine played at any rpm without changing its timbre: each firing pulse of the recording (found by
+ * its pitch marks) is one grain, Hann-windowed over two of its own periods, and grains are laid down at the
+ * target firing rate in the recording's own order (so a V8's bank-to-bank burble pattern survives). Lower rpm
+ * spaces the same pulses further apart, as a real engine does; above the source rate the window shrinks to two
+ * target periods so at most two grains overlap. Looping is seamless by construction (grains are independent).
+ */
+class GrainsProcessor extends AudioWorkletProcessor {
+  static parameterDescriptors = [
+    { name: 'rate', defaultValue: 50, minValue: 1, maxValue: 2000, automationRate: 'k-rate' as const },
+    { name: 'gain', defaultValue: 1, minValue: 0, maxValue: 4, automationRate: 'k-rate' as const },
+  ];
+  private data: Float32Array; private marks: Float32Array; private k = 1; private acc = 1; private alive = true;
+  // Fixed slots (no allocation on the audio thread): start, length, position per grain; pos >= len means free.
+  private gs = new Int32Array(6); private gl = new Int32Array(6).fill(1); private gp = new Int32Array(6).fill(1); private ga = new Float32Array(6);
+  private gain = new Smooth(0, 30, SR); private rng = new Rng(7);
+  // Idle lump: slowed below the recording's own rate the grains replay it in order, steadier cycle to cycle than the
+  // synthesis (vehicle-check M, v8_big 620 rpm: 0.44 vs 0.71 dB). Each 8 pulses (a V8's cycle) get a +-25% level, from
+  // their own generator so the timing life above keeps its sequence.
+  private lump = 1; private lumpN = 0; private rngL = new Rng(11);
+  constructor(opts: { processorOptions: { data: Float32Array; marks: Float32Array; seed?: number } }) {
+    super(); this.data = opts.processorOptions.data; this.marks = opts.processorOptions.marks; this.rng = new Rng(opts.processorOptions.seed ?? 7); this.rngL = new Rng((opts.processorOptions.seed ?? 7) ^ 0x5bd1e995);
+    this.k = 1 + ((this.rng.next() * (this.marks.length - 3)) | 0);
+    this.port.onmessage = (e) => { if (e.data === 'stop') this.alive = false; };
+  }
+  process(_in: Float32Array[][], outputs: Float32Array[][], params: Record<string, Float32Array>) {
+    const out = outputs[0][0]; if (!out) return this.alive;
+    const rate = Math.max(1, params.rate[0]), tg = this.alive ? params.gain[0] : 0, M = this.marks, D = this.data;
+    const inc = rate / SR, tgtP = SR / rate;
+    for (let i = 0; i < out.length; i++) {
+      this.acc += inc;
+      if (this.acc >= 1) {
+        this.acc -= 1 + this.rng.bi() * 0.01; // tiny timing life on top of the recording's own
+        const m = M[this.k], P = 0.5 * (M[this.k + 1] - M[this.k - 1]);
+        const half = Math.min(P, tgtP), len = Math.max(8, Math.round(2 * half)), start = Math.round(m - half);
+        // A shortened window keeps the grain's energy (sqrt of the length ratio), so power follows the pulse rate.
+        if (this.lumpN-- <= 0) { this.lumpN = 7; this.lump = tgtP > P * 1.1 ? 1 + 0.25 * this.rngL.bi() : 1; }
+        const amp = Math.min(2.5, Math.sqrt(P / half)) * this.lump;
+        if (start >= 0 && start + len < D.length) for (let j = 0; j < 6; j++) if (this.gp[j] >= this.gl[j]) { this.gs[j] = start; this.gl[j] = len; this.gp[j] = 0; this.ga[j] = amp; break; }
+        this.k++; if (this.k >= M.length - 1) this.k = 1;
+      }
+      let x = 0;
+      for (let j = 0; j < 6; j++) { const p = this.gp[j], l = this.gl[j]; if (p >= l) continue; x += D[this.gs[j] + p] * this.ga[j] * (0.5 - 0.5 * Math.cos(TAU * p / l)); this.gp[j] = p + 1; }
+      out[i] = x * this.gain.step(tg);
+    }
+    for (let c = 1; c < outputs[0].length; c++) outputs[0][c].set(out);
+    return this.alive || this.gain.v > 1e-4;
+  }
+}
+registerProcessor('t74-grains', GrainsProcessor);
 
 // ====================================================================================== traffic mass
 function makeTable(heavy: boolean): Float32Array {
@@ -193,24 +248,28 @@ registerProcessor('t74-traffic', TrafficProcessor);
 
 // ====================================================================================== rain
 class RainProcessor extends AudioWorkletProcessor {
-  static parameterDescriptors = ['intensity', 'puddle', 'metal', 'canvas', 'pavement', 'leaves', 'drips', 'gain'].map((name) => ({ name, defaultValue: name === 'gain' ? 1 : 0, minValue: 0, maxValue: 4, automationRate: 'k-rate' as const }));
-  private rng: Rng; private pink: Pink; private modes: Mode[] = []; private pans = new Float32Array(96);
-  private clickE = new Float32Array(32); private clickPan = new Float32Array(32); private clickHp = new OnePole(2500, SR); private clickDecay = new Float32Array(32);
-  private washL = new Biquad(); private washR = new Biquad(); private washLp = new OnePole(7000, SR); private nextDrop = 0; private nextDrip = 0;
+  static parameterDescriptors = ['intensity', 'puddle', 'metal', 'canvas', 'pavement', 'leaves', 'roof', 'drips', 'gain'].map((name) => ({ name, defaultValue: name === 'gain' ? 1 : 0, minValue: 0, maxValue: 4, automationRate: 'k-rate' as const }));
+  private rng: Rng; private pink: Pink; private modes: Mode[] = []; private pans = new Float32Array(256);
+  private clickE = new Float32Array(64); private clickPan = new Float32Array(64); private clickHp = new OnePole(2500, SR); private clickDecay = new Float32Array(64);
+  private washL = new Biquad(); private washR = new Biquad(); private washF = 0; private over = 0; private overF = 2500; private overBp = new Biquad(); private overT = 0; private overDecay = Math.exp(-1 / (0.15 * SR)); private washLp = new OnePole(7000, SR); private nextDrop = 0; private nextDrip = 0;
   private alive = true; private sm = new Smooth(0, 800, SR);
   constructor(opts: { processorOptions: { seed: number } }) {
     super(); this.rng = new Rng(opts.processorOptions.seed); this.pink = new Pink(this.rng);
-    for (let i = 0; i < 96; i++) this.modes.push(new Mode());
+    for (let i = 0; i < 256; i++) this.modes.push(new Mode());
     this.washL.set('bp', 2600, 0.5, SR); this.washR.set('bp', 3100, 0.5, SR);
     this.port.onmessage = (e) => { if (e.data === 'stop') this.alive = false; };
   }
   private mode(freq: number, decay: number, amp: number, pan: number, chirp = 0) {
-    for (let i = 0; i < this.modes.length; i++) if (!this.modes[i].alive) { this.modes[i].start(freq, decay, amp, SR, chirp); this.pans[i] = pan; return; }
+    // Rings end at -50 dB re their strike: a dense downpour needs the pool for new drops, not inaudible tails.
+    for (let i = 0; i < this.modes.length; i++) if (!this.modes[i].alive) { this.modes[i].start(freq, decay, amp, SR, chirp); this.modes[i].kill = Math.max(1e-6, amp * 0.003); this.pans[i] = pan; return; }
+    // Pool full (a downpour on iron): the ring's energy (amp^2 x decay / 2) goes into a noise band instead, so the
+    // level keeps growing with the drop rate and nothing is lost.
+    this.over += amp * amp * decay * 0.5 / (0.15 * 0.0267) / 25; // calibrated: level continuous where the pool starts overflowing (weather-check B) this.overF += (freq - this.overF) * 0.05;
   }
   private click(amp: number, pan: number, decayMs: number) {
-    for (let i = 0; i < 32; i++) if (this.clickE[i] < 1e-4) { this.clickE[i] = amp; this.clickPan[i] = pan; this.clickDecay[i] = Math.exp(-1 / (decayMs * 0.001 * SR)); return; }
+    for (let i = 0; i < 64; i++) if (this.clickE[i] < 1e-4) { this.clickE[i] = amp; this.clickPan[i] = pan; this.clickDecay[i] = Math.exp(-1 / (decayMs * 0.001 * SR)); return; }
   }
-  private drop(w: { puddle: number; metal: number; canvas: number; pavement: number; leaves: number }, total: number) {
+  private drop(w: { puddle: number; metal: number; canvas: number; pavement: number; leaves: number; roof: number }, total: number) {
     const r = this.rng; const near = Math.pow(r.next(), 2.2); const amp = 0.05 + 0.95 * near; const pan = r.bi();
     let u = r.next() * total;
     if ((u -= w.puddle) < 0) {
@@ -218,22 +277,35 @@ class RainProcessor extends AudioWorkletProcessor {
       this.click(amp * 0.35, pan, 0.4);
       if (r.next() < 0.28) { const rad = r.range(0.9, 3.2); const f = 3260 / rad; const dec = 1 / (0.043 * f + 0.0014 * Math.pow(f, 1.5)) * 1.4; this.mode(f, dec, amp * 0.5 * Math.pow(rad / 3, 0.6), pan, 0.12 / dec); }
     } else if ((u -= w.metal) < 0) {
-      this.click(amp * 0.5, pan, 0.25);
-      const f0 = r.range(700, 2600); this.mode(f0, r.range(0.03, 0.09), amp * 0.22, pan); this.mode(f0 * r.range(1.5, 2.8), r.range(0.02, 0.05), amp * 0.14, pan);
+      // Fire-escape iron and gratings: a hard tick and inharmonic ringing partials that sing on (bars, slats, railings).
+      this.click(amp * 0.4, pan, 0.15);
+      const f0 = r.range(1600, 4200); this.mode(f0, r.range(0.06, 0.16), amp * 0.24, pan); this.mode(f0 * r.range(1.6, 2.9), r.range(0.04, 0.09), amp * 0.16, pan); this.mode(f0 * r.range(0.45, 0.6), r.range(0.05, 0.12), amp * 0.1, pan);
     } else if ((u -= w.canvas) < 0) {
       this.mode(r.range(120, 260), r.range(0.012, 0.025), amp * 0.55, pan); this.click(amp * 0.18, pan, 1.5);
     } else if ((u -= w.pavement) < 0) {
       this.click(amp * 0.45, pan, r.range(0.2, 0.7));
+    } else if ((u -= w.roof) < 0) {
+      // A car's roof and hood heard from inside: a sheet-steel panel drummed from above, its low modes ringing a
+      // little (stiffened panel ~150-350 Hz) under a hard tick; drops on the glass are sharper and thinner.
+      const glass = r.next() < 0.3;
+      if (glass) { this.click(amp * 0.35, pan, 0.15); this.mode(r.range(2200, 3400), 0.004, amp * 0.06, pan); }
+      else { this.click(amp * 0.3, pan, 0.2); this.mode(r.range(150, 350), r.range(0.025, 0.06), amp * 0.5, pan); this.mode(r.range(600, 1100), r.range(0.01, 0.02), amp * 0.12, pan); }
     } else {
-      this.click(amp * 0.25, pan, r.range(1, 3)); this.mode(r.range(1800, 4200), 0.006, amp * 0.1, pan);
+      // Leaves: soft pats (a leaf gives, then flicks back), lower and duller than drops on stone.
+      this.click(amp * 0.18, pan, r.range(2, 5)); this.mode(r.range(500, 1400), r.range(0.006, 0.012), amp * 0.16, pan);
     }
   }
   process(_in: Float32Array[][], outputs: Float32Array[][], params: Record<string, Float32Array>) {
     const L = outputs[0][0], R = outputs[0][1] ?? outputs[0][0]; if (!L) return this.alive;
     const I = clamp(params.intensity[0], 0, 1);
-    const w = { puddle: params.puddle[0], metal: params.metal[0], canvas: params.canvas[0], pavement: params.pavement[0], leaves: params.leaves[0] };
-    const total = w.puddle + w.metal + w.canvas + w.pavement + w.leaves + 1e-6;
+    const w = { puddle: params.puddle[0], metal: params.metal[0], canvas: params.canvas[0], pavement: params.pavement[0], leaves: params.leaves[0], roof: params.roof[0] };
+    const total = w.puddle + w.metal + w.canvas + w.pavement + w.leaves + w.roof + 1e-6;
     const drips = params.drips[0], G = this.alive ? params.gain[0] : 0;
+    // The rain's wash (the dense un-resolved drops) takes the colour of what it lands on: dark over water, bright hiss on
+    // stone, sung on iron, a low drum on canvas and car roofs, a soft mid over leaves.
+    const wf = (w.puddle * 1500 + w.pavement * 4500 + w.metal * 3200 + w.canvas * 800 + w.leaves * 1800 + w.roof * 650) / total;
+    const wa = (w.puddle * 0.7 + w.pavement * 1 + w.metal * 0.8 + w.canvas * 0.35 + w.leaves * 0.6 + w.roof * 0.3) / total;
+    if (Math.abs(wf - this.washF) > 20) { this.washF = wf; this.washL.set('bp', wf, 0.5, SR); this.washR.set('bp', wf * 1.18, 0.5, SR); }
     const rate = I * I * 2600 + I * 200; // drops per second audible
     for (let i = 0; i < L.length; i++) {
       const g = this.sm.step(G);
@@ -249,9 +321,10 @@ class RainProcessor extends AudioWorkletProcessor {
       let l = 0, r = 0;
       for (let k = 0; k < this.modes.length; k++) { const m = this.modes[k]; if (!m.alive) continue; const v = m.run(); const p = this.pans[k]; l += v * (1 - p) * 0.5; r += v * (1 + p) * 0.5; }
       let cl = 0, cr = 0;
-      for (let k = 0; k < 32; k++) { const e = this.clickE[k]; if (e < 1e-4) continue; const n = this.rng.bi() * e; const p = this.clickPan[k]; cl += n * (1 - p) * 0.5; cr += n * (1 + p) * 0.5; this.clickE[k] = e * this.clickDecay[k]; }
+      for (let k = 0; k < 64; k++) { const e = this.clickE[k]; if (e < 1e-4) continue; const n = this.rng.bi() * e; const p = this.clickPan[k]; cl += n * (1 - p) * 0.5; cr += n * (1 + p) * 0.5; this.clickE[k] = e * this.clickDecay[k]; }
+      if (this.over > 1e-9) { if ((this.overT++ & 255) === 0) this.overBp.set('bp', this.overF, 1.5, SR); const o = this.overBp.run(this.rng.bi()) * Math.sqrt(this.over); l += o; r += o; this.over *= this.overDecay; }
       const pn = this.pink.next();
-      const wash = this.washLp.lp(pn) * I * 0.55;
+      const wash = this.washLp.lp(pn) * Math.pow(I, 1.5) * 0.55 * wa; // the roar grows faster than the patter (merging drops)
       l += this.clickHp.hp(cl) * 0.8 + this.washL.run(wash + this.rng.bi() * 0.03 * I);
       r += cr * 0.8 + this.washR.run(wash + this.rng.bi() * 0.03 * I);
       L[i] = flush(l) * g * 0.6; R[i] = flush(r) * g * 0.6;
@@ -269,10 +342,11 @@ class Talker {
   fric = 0; fricBp = new Biquad(); fricF = 4000; scale = 1; breath = 0.08; pan = 0; tilt = new OnePole(2600, SR);
   prev = 0; updateCounter = 0;
   constructor(public rng: Rng) {}
-  voice(child: boolean, female: boolean) {
+  /** Adult voices only (the project's no-child rule): f0 88-140 Hz or 165-245 Hz, formant scale 1 or 1.14. */
+  voice(female: boolean) {
     const r = this.rng;
-    this.base = child ? r.range(240, 360) : female ? r.range(165, 245) : r.range(88, 140);
-    this.scale = child ? 1.28 : female ? 1.14 : 1;
+    this.base = female ? r.range(165, 245) : r.range(88, 140);
+    this.scale = female ? 1.14 : 1;
     this.f0 = this.f0Target = this.base;
   }
   setVowel(v: number, stress: number) {
@@ -308,7 +382,7 @@ class Talker {
 
 /** Crowd walla: talkers alternate between phrases and pauses; density sets how many are active. */
 class WallaProcessor extends AudioWorkletProcessor {
-  static parameterDescriptors = ['density', 'excite', 'child', 'gain'].map((name) => ({ name, defaultValue: name === 'gain' ? 1 : 0, minValue: 0, maxValue: 4, automationRate: 'k-rate' as const }));
+  static parameterDescriptors = ['density', 'excite', 'gain'].map((name) => ({ name, defaultValue: name === 'gain' ? 1 : 0, minValue: 0, maxValue: 4, automationRate: 'k-rate' as const }));
   private rng: Rng; private talkers: Talker[] = []; private state: Float32Array; private lp = [new OnePole(3500, SR), new OnePole(3500, SR)];
   private sm = new Smooth(0, 300, SR); private alive = true; private max: number; private norm = 2.2;
   constructor(opts: { processorOptions: { seed: number; talkers?: number } }) {
@@ -316,12 +390,14 @@ class WallaProcessor extends AudioWorkletProcessor {
     // per talker: active(0/1), timeToNextEvent, syllablesLeft
     this.state = new Float32Array(this.max * 3);
     this.norm = 2.2 * Math.sqrt(10 / this.max); // same crowd level whatever the preset's talker count
-    for (let i = 0; i < this.max; i++) { const t = new Talker(this.rng); t.voice(false, this.rng.next() < 0.5); t.pan = this.rng.bi() * 0.9; this.talkers.push(t); this.state[i * 3 + 1] = this.rng.range(0, 2); }
+    for (let i = 0; i < this.max; i++) { const t = new Talker(this.rng); t.voice(this.rng.next() < 0.5); t.pan = this.rng.bi() * 0.9; this.talkers.push(t); this.state[i * 3 + 1] = this.rng.range(0, 2); }
     this.port.onmessage = (e) => { if (e.data === 'stop') this.alive = false; };
+    // Report every talker's voice (tools/audio/no-child-check.ts asserts they're all adult).
+    this.port.postMessage({ talkers: this.talkers.map((t) => ({ f0: t.base, scale: t.scale })) });
   }
   process(_in: Float32Array[][], outputs: Float32Array[][], params: Record<string, Float32Array>) {
     const L = outputs[0][0], R = outputs[0][1] ?? L; if (!L) return this.alive;
-    const dens = clamp(params.density[0], 0, 1), ex = clamp(params.excite[0], 0, 1), child = params.child[0] > 0.5, G = this.alive ? params.gain[0] : 0;
+    const dens = clamp(params.density[0], 0, 1), ex = clamp(params.excite[0], 0, 1), G = this.alive ? params.gain[0] : 0;
     const want = Math.round(dens * this.max);
     const dt = L.length / SR;
     for (let k = 0; k < this.max; k++) {
@@ -336,8 +412,7 @@ class WallaProcessor extends AudioWorkletProcessor {
         this.state[o + 1] = this.rng.range(0.11, 0.26) / (1 + ex * 0.3);
         if (this.state[o + 2] <= 0) t.envTarget = 0;
       } else if (k < want && this.rng.next() < 0.7) {
-        if (child !== (t.scale > 1.2)) t.voice(child, this.rng.next() < 0.5);
-        t.range = 0.15 + 0.35 * ex + (child ? 0.3 : 0);
+        t.range = 0.15 + 0.35 * ex;
         this.state[o + 2] = Math.round(this.rng.range(3, 14)); this.state[o + 1] = 0.01;
       } else {
         t.envTarget = 0; this.state[o + 1] = this.rng.range(0.4, 2.5);

@@ -50,6 +50,13 @@
       "text": "Dinner at Ma's, Penn South"
     },
     {
+      "id": "o2b",
+      "type": "dialogue",
+      "script": "dlg.m07_dinner_sideways",
+      "text": "Ma's dinner, Penn South. Company.",
+      "note": "Comedy beat: a set-up, a burnt roast, cousins in fur in July. Then the serious talk (o3)."
+    },
+    {
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m07_carmen",
@@ -84,24 +91,6 @@
       "type": "dialogue",
       "script": "dlg.m07_revolver",
       "text": "Mayhew's gift: your old revolver"
-    },
-    {
-      "id": "o9",
-      "type": "combat",
-      "mode": "firefight",
-      "targets": [
-        {
-          "archetype": "npc.stickup_man",
-          "count": 2
-        }
-      ],
-      "nonLethalAllowed": true,
-      "text": "Stick-up at the Rail's back door",
-      "weapons": [
-        "item.revolver_service"
-      ],
-      "tutorial": "shooting: soft lock, cover, reload; non-lethal disarm still possible",
-      "note": "Cops among the targets are ordinary killable police (heat only)."
     }
   ],
   "fail": [
@@ -121,11 +110,10 @@
   "checkpoints": [
     "o2",
     "o4",
-    "o6",
-    "o9"
+    "o6"
   ],
   "rewards": {
-    "money": 200,
+    "money": 500,
     "setFlags": [
       "flag.vacate_notices",
       "flag.teddy_collector"
@@ -141,7 +129,19 @@
     "relationships": {
       "char.teddy_arce/char.carmen_arce": 1,
       "char.teddy_arce/char.pat_kearney": 1
-    }
+    },
+    "moneyByLead": {
+      "char.teddy_arce": 500
+    },
+    "moneyIf": [
+      {
+        "flag": "flag.mayhew_saw_photo",
+        "lead": "char.teddy_arce",
+        "money": 500,
+        "why": "Mayhew pays more to make the photograph go away"
+      }
+    ],
+    "payNote": "Mayhew's first week and the start-up cash for the round. The dialogue's '$200 a week' is the salary; the rest is float to keep."
   },
   "npcs": [
     "char.vic_prentiss",
@@ -165,6 +165,7 @@
   "mobile": "Three walking legs of under two blocks each, with a checkpoint at each. The decisive choice is untimed. If the player has the M5 photo, it adds a fourth option ('Show him the photograph').",
   "design": "Teddy says yes to buy the Corwin time, and Mayhew promises it stays open through Labor Day (a lie). Showing the photo sets flag.mayhew_saw_photo (applied in the dialogue). The $200 advance is the first week's pay, and P1 makes it feel heavy. COMBAT (26 Nov): see COMBAT table in build_act1_missions.py.",
   "timeOfDay": "day",
+  "variety": "Comedy mission (firefight cut, 2 Dec). The revolver gift stays; its first use moves to M8+ free roam.",
   "essential": [],
   "conventions": "FEATURE_AUDIT 'Mission conventions': cop kills feed heat only; 'Lose the police' gates on requireNoHeat objectives; fail only for standard reasons."
 }

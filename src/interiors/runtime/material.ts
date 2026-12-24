@@ -15,7 +15,7 @@ import {
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
   texture, sqrt, pow, exp, positionView, dFdx, dFdy, cos,
   mrt,
-  toneMappingExposure, atan,
+  toneMappingExposure, atan, sign,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
 import { lmTextures } from './lightmaps';
@@ -164,7 +164,7 @@ const film = Fn(([q, t]: [N, N]) => {
   return vec3(lum).mul(vec3(1.0, 0.96, 0.88)).mul(filmUniforms.play).add(float(1).sub(filmUniforms.play).mul(0.035));   // stopped: a dark screen
 });
 
-function albedoNode(ultra = false) {
+function albedoNode(ultra = false, /** High and Ultra: the light's direction along the face (uv), for relief */ along: N = null) {
   const base = attribute('color', 'vec3');
   const uvA = attribute('uv', 'vec2');
   const pat = attribute('pat', 'vec4');
@@ -346,7 +346,7 @@ function albedoNode(ultra = false) {
       const rub = smoothstep(0.55, 0.95, normalWorld.y).mul(fbm(uvv.mul(3.0)).mul(0.5).add(0.5)).mul(0.22);
       const sheen = smoothstep(0.3, 1.0, normalView.y.abs().oneMinus()).mul(0.08);
       // variant 1: plain leather (chesterfields, club chairs: the buttons are geometry), grain + rub wear + sheen only
-      col.assign(select(variant.greaterThan(0.5), c.mul(float(1).add(rub)).add(sheen), c.mul(tuft).mul(float(1).sub(seam)).mul(float(1).add(rub)).add(sheen)));
+      col.assign(select(variant.greaterThan(0.5), c.mul(float(1).add(rub).add(sheen.mul(1.6))), c.mul(tuft).mul(float(1).sub(seam)).mul(float(1).add(rub).add(sheen.mul(1.6)))));
     });
     // 15 formica (variant 0 boomerang-dots, 1 linen, 2 speckle)
     If(id.equal(15), () => {
@@ -505,9 +505,35 @@ function albedoNode(ultra = false) {
       const tz = select(variant.greaterThan(3.5), float(1.05), select(variant.greaterThan(2.5), float(0.62), select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55)))));   // marble variants (Ultra scans) at their own contrast
       const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(tz)), vec3(0.02)), select(id.equal(2), max(c.add(replaced.sub(c).mul(1.9)), vec3(0.02)), replaced));
       col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity).mul(seam));
+      if (along) col.mulAssign(clamp(float(1).add(dot(vec2(nx, ny), along).mul(1.5)), 0.45, 1.7));   // the scan's bumps lit from where the light comes from
       // the lobby terrazzo's brass divider strips on a 1.5 m grid (cast-in-place terrazzo is poured in strip-divided panels)
       If(id.equal(5).and(variant.greaterThan(3.5)), () => { col.assign(mix(vec3(0.34, 0.25, 0.12), col, lines(fract(uvv.div(1.5)), float(0.003)))); });
     });
+      // painted plaster at true scale (High and Ultra): trowel waves and lumps, hairline cracks with a lifted lip, squares cut out and
+      // filled again, and flakes down to the older green coat or the bare white. Lit by the light's own direction
+      if (along) If(id.equal(8).or(id.equal(0).and(variant.greaterThan(0.5))), () => {
+        const pw = mod(positionWorld, float(61)), plane = dot(pw, abs(normalize(normalWorld))), q = uvv.add(vec2(plane.mul(3.71), plane.mul(1.37))).toVar(), px = length(fwidth(uvv)), old = smoothstep(0.15, 0.6, pat.z);
+        // (1) waves: height read at two small steps
+        const hgt = (a: N): N => noise2(a.mul(2.1)).mul(0.05).add(noise2(a.mul(vec2(9, 7))).mul(0.011)).add(noise2(a.mul(46)).mul(0.0018)), h0 = hgt(q), e = float(0.012);
+        const grad = vec2(hgt(q.add(vec2(e, 0))).sub(h0), hgt(q.add(vec2(0, e))).sub(h0)).div(e);
+        const wave = dot(grad, along).mul(-0.9);
+        // (2) cracks: level lines of a slow warped noise, only where a second noise lets them
+        const wq = q.add(vec2(noise2(q.mul(3.1)), noise2(q.mul(3.1).add(17))).mul(0.16)).add(vec2(noise2(q.mul(19)), noise2(q.mul(19).add(9))).mul(0.012));
+        const c0 = noise2(wq.mul(vec2(0.95, 0.6))).sub(0.5), cg = max(length(vec2(dFdx(c0), dFdy(c0))).div(max(px, float(1e-5))), float(0.12)), cd = c0.abs().div(cg);
+        const let0 = smoothstep(0.42, 0.56, noise2(q.mul(0.43).add(5.3))).mul(old), cw = float(0.0016).add(noise2(q.mul(5)).mul(0.0026));
+        const crack = smoothstep(cw.add(px.mul(0.8)), cw.mul(0.35), cd).mul(let0).mul(cw.div(cw.add(px.mul(0.5)))), lip = smoothstep(0.011, 0.003, cd).mul(let0).mul(0.05);
+        // (3) filled squares, a shade off, their edge a soft ridge
+        const pc = q.div(vec2(1.9, 1.5)), pi = floor(pc), pf = fract(pc).sub(0.5), ps = vec2(h21(pi.add(3.1)), h21(pi.add(8.7))).mul(0.17).add(0.07), pd = max(abs(pf.x).sub(ps.x), abs(pf.y).sub(ps.y)).add(noise2(q.mul(11)).sub(0.5).mul(0.03));
+        const has = step(0.66, h21(pi)).mul(old), fill = smoothstep(0.006, -0.006, pd).mul(has), ridge = smoothstep(0.022, 0.0, abs(pd)).mul(has);
+        // (4) flakes
+        const fl = noise2(q.mul(1.25).add(31)).mul(0.55).add(noise2(q.mul(7.3)).mul(0.24)).add(noise2(q.mul(31)).mul(0.14)).add(noise2(q.mul(83)).mul(0.07)), fe = float(0.8).sub(old.mul(0.06)), aa = max(px.mul(5), float(0.004));
+        const gone = smoothstep(fe, fe.add(aa), fl).mul(step(0.3, pat.z)), deep = smoothstep(fe.add(0.025), fe.add(0.025).add(aa), fl).mul(gone), rim = smoothstep(fe.sub(0.02), fe, fl).mul(float(1).sub(gone)).mul(step(0.3, pat.z));
+        const lum = dot(col, vec3(0.3, 0.59, 0.11)), coat = mix(vec3(0.21, 0.26, 0.17), vec3(0.6, 0.57, 0.51), deep).mul(noise2(q.mul(33)).mul(0.2).add(0.9)).mul(clamp(lum.mul(1.7).add(0.25), 0.3, 1.1));
+        col.mulAssign(mix(float(1), noise2(q.mul(0.7).add(2)).mul(0.09).add(0.97), old));   // decades of uneven repainting
+        col.assign(mix(col, col.mul(vec3(1.07, 1.075, 1.08)), fill)); col.mulAssign(float(1).add(ridge.mul(along.y.mul(sign(pf.y)).mul(0.12))));
+        col.assign(mix(col.mul(float(1).add(rim.mul(0.1))), coat, gone));
+        col.mulAssign(clamp(float(1).add(wave.mul(float(1).sub(gone))), 0.55, 1.5)); col.assign(mix(col.mul(float(1).add(lip)), col.mul(0.24), crack.mul(0.85)));
+      });
     if (!LITE) {
       // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
       // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
@@ -555,7 +581,7 @@ function albedoNode(ultra = false) {
   })();
 }
 
-export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean; /** write the 'metalrough' MRT slot (only when the scene pass declares it: engine Ultra SSR) */ ssrMRT?: boolean } = {}): THREE.MeshBasicNodeMaterial {
+export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean; /** High and Ultra: rooms with an atlas (traced light, or Ultra's own bake) read it */ lightmap?: boolean; /** write the 'metalrough' MRT slot (only when the scene pass declares it: engine Ultra SSR) */ ssrMRT?: boolean } = {}): THREE.MeshBasicNodeMaterial {
   if (o.ultra) useUltraSlots();   // Ultra: the photoscanned marble, brass, chrome, wallpaper, enamel, vinyl and quarry-tile layers
   void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/', o.texSize ?? 512);
   const mat = new THREE.MeshBasicNodeMaterial();
@@ -568,16 +594,17 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   // is on a chart (uv2 >= 0), its baked vertex light elsewhere or when the interior got no layer (-1). Every Ultra mesh
   // carries uv2 (-1 when it has none)
   const lightAttr = attribute('light', 'vec4');
-  let light: N = lightAttr;
-  if (o.ultra) {
+  let light: N = lightAttr, along: N = null;
+  if (o.ultra || o.lightmap) {
     const uv2 = attribute('uv2', 'vec2'), lay = uniform(-1).onObjectUpdate(({ object }) => (object?.userData.lmLayer as number | undefined) ?? -1);
     const { lamp: lmLamp, win: lmWin } = lmTextures();
-    const L = texture(lmLamp, uv2).depth(max(lay, float(0))), Wn = texture(lmWin, uv2).depth(max(lay, float(0))).r;
+    const L = texture(lmLamp, uv2).depth(max(lay, float(0))), Wq = texture(lmWin, uv2).depth(max(lay, float(0))), Wn = Wq.r;
     const lm = vec4(L.rgb.mul(L.a).mul(LM_RANGE), Wn.mul(Wn).mul(LM_WIN));
+    along = select(lay.greaterThanEqual(0).and(uv2.x.greaterThanEqual(0)), Wq.gb.mul(2).sub(1), vec2(0));
     light = select(lay.greaterThanEqual(0).and(uv2.x.greaterThanEqual(0)), lm, lightAttr);
   }
   const pat = attribute('pat', 'vec4');
-  const albedo = albedoNode(!!o.ultra);
+  const albedo = albedoNode(!!o.ultra, along);
   // brownout flicker: a cheap per-interior shimmer when power is 'dim'
   const fl = float(1).sub(flick.mul(abs(sin(time.mul(23))).mul(sin(time.mul(3.7)).mul(0.5).add(0.5)).mul(0.5)));
   const lamp = light.xyz.mul(lampTint).mul(lampPower.mul(fl));
@@ -615,7 +642,9 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
     ultraSheen = select(lay.greaterThanEqual(0), lamp.add(win.mul(light.w)).mul(specCol).mul(fresU.mul(gloss).mul(str)).mul(float(1).sub(pat.z.mul(0.6))), vec3(0));
   }
   const lit = lit0.add(lamp.add(win.mul(light.w)).mul(polish).mul(vec3(0.95, 0.92, 0.86))).add(mirrorAdd).add(ultraSheen);
-  const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl));
+  // a lit paper shade (variant 5): hottest round the bulb, falling off to the rims, the weave of the parchment and its seam showing
+  const shadeV = attribute('uv', 'vec2'), glowS = exp(shadeV.y.sub(0.11).div(0.085).pow(2).negate()).mul(0.95).add(0.3).mul((Fn(() => noise2(shadeV.mul(vec2(260, 34))).mul(0.12).add(noise2(shadeV.mul(9)).mul(0.14)).add(0.87)))()).mul(float(1).sub(smoothstep(0.004, 0.0015, abs(shadeV.x.sub(0.31))).mul(0.3)));
+  const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl)).mul(select(floor(pat.y.add(0.0005)).equal(5), glowS, float(1)));
   const haze = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.haze ?? 0);
   // smoke haze: exponential fog by view distance toward a warm, lamp-lit grey (scattering by the room's lamps)
   const hz = float(1).sub(exp(length(positionView).mul(haze).negate()));
@@ -846,7 +875,7 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
 /** Art cards drawn in code (runtime/artCards.ts: printed notices, directories, magazine covers, slats, letter boards): the
  *  canvas texture at a paper-under-room-light level, held against the street's night iris like the room itself. One
  *  program for every card (the map is a uniform), so a room full of paper costs no compile. */
-const NO_WINDOW = new THREE.Color(0, 0, 0);
+const NO_WINDOW = new THREE.Color(0, 0, 0), LAMP_ON_PAPER = new THREE.Color(1.07, 0.98, 0.82), PAPER_LIT = new THREE.Color(), PAPER_PLAIN = new THREE.Color(1, 1, 1);
 export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial();
   const tx = texture(map), ex = min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05))));
@@ -856,7 +885,8 @@ export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshB
   // pawnshop. Daylight through the windows keeps a floor under it. A mesh with no look (warm-up, gallery art) stays at 1
   const lampK = uniform(1).onObjectUpdate(({ object }) => { const k = object?.userData.cardLook as InteriorLook | undefined; return k ? Math.min(1, k.lampPower + 0.25 * (k.day ?? 0)) : 1; });
   const winC = uniform(new THREE.Color(0, 0, 0)).onObjectUpdate(({ object }) => (object?.userData.cardLook as InteriorLook | undefined)?.window ?? NO_WINDOW);
-  m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(attribute('color', 'vec3').x.mul(lampK).add(winC.mul(attribute('color', 'vec3').y))).mul(ex).mul(viewAdapt);   // vertex colour r = the card's lamp shade, g = its daylight (ArtSlotOut.shade, sky): paper picks up the room's light level
+  const lampC = uniform(new THREE.Color(1, 1, 1)).onObjectUpdate(({ object }) => { const k = object?.userData.cardLook as InteriorLook | undefined; return k ? PAPER_LIT.copy(k.lampTint).multiply(LAMP_ON_PAPER) : PAPER_PLAIN; });   // a warm lamp on it, as on the wall beside
+  m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(attribute('color', 'vec3').x.mul(lampK).mul(lampC).add(winC.mul(attribute('color', 'vec3').y))).mul(ex).mul(viewAdapt);   // vertex colour r = the card's lamp shade, g = its daylight (ArtSlotOut.shade, sky): paper picks up the room's light level
   m.opacityNode = tx.a; m.alphaTest = 0.5;   // cut-out cards (the Low showcase impostors); opaque paper is unaffected
   m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
   return m;

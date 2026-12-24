@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_tin_birds_2",
+  "context": "Mrs. Kwon counts birds back into a taped carton.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.importer",
+      "emotion": "relieved",
+      "text": "Five back, one flat. Good enough. Take one home. It sings when it's wound."
+    }
+  ]
+}

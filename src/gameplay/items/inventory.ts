@@ -123,8 +123,11 @@ export class Inventory extends Emitter<InvEvents> {
   deposit(lead: string, cents: number) { if (!this.spend(lead, cents, 'deposit')) return false; this.ensure(lead).savings += cents; return true; }
   withdraw(lead: string, cents: number) { const l = this.ensure(lead); if (!Number.isInteger(cents) || cents < 0 || l.savings < cents) return false; l.savings -= cents; this.addMoney(lead, cents, 'withdraw'); return true; }
   /** Move items between the lead's pockets and the home stash (safe from death and arrest). */
+  /** how many kinds of thing a lead's home stash holds (the home ladder sets it; unset = no limit) */
+  readonly stashCap = new Map<string, number>();
   toStash(lead: string, id: string, qty = 1) {
     const l = this.ensure(lead), w = this.reg.items.get(id)?.weapon, gs = w ? l.guns.get(w) : undefined;
+    if (!l.stash.has(id) && l.stash.size >= (this.stashCap.get(lead) ?? Infinity)) return false;
     if (!this.take(lead, id, qty)) return false;
     l.stash.set(id, (l.stash.get(id) ?? 0) + qty);
     if (gs) l.stashGuns.set(id, gs);

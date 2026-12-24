@@ -64,7 +64,7 @@
 .t74-rows { border-top: 0; }
 .t74-row { min-height: 34px; padding: 7px 14px; border-bottom: 1px solid var(--hair); transition: background .12s; }
 .t74-row .k { font: 400 14px var(--f-ui); } .t74-row .v { font: 700 14px var(--f-ui); }
-body .t74-focusable.is-focus, body .t74-row.is-focus { background: linear-gradient(90deg, rgba(232,163,23,.22), rgba(232,163,23,.05) 65%, transparent); box-shadow: inset 3px 0 0 var(--taxi); color: var(--cream); }
+body .t74-focusable.is-focus, body .t74-row.is-focus { background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.05) 65%, transparent); box-shadow: inset 3px 0 0 var(--taxi); color: var(--cream); }
 
 /* ------------------------------------------------------------------ buttons: square, condensed caps; primary is amber */
 .u-btn { min-height: 38px; padding: 0 18px; border: 0; border-radius: 0; background: rgba(242,237,227,.08); color: var(--cream);
@@ -113,7 +113,7 @@ body.touch .u-btn { min-height: 44px; }
 .u-pockets .pk-item .tags { display: flex; gap: 12px; }
 .u-pockets .pk-item .tags i { font: 700 10.5px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; font-style: normal; }
 .u-pockets .pk-item .tags .eq { color: var(--taxi); } .u-pockets .pk-item .tags .hot { color: #e0634a; }
-.u-pockets .pk-item.sel, .u-pockets .pk-item:hover, body .u-pockets .pk-item.is-focus { background: linear-gradient(90deg, rgba(232,163,23,.22), rgba(232,163,23,.04) 70%, transparent) !important; box-shadow: inset 3px 0 0 var(--taxi); }
+.u-pockets .pk-item.sel, .u-pockets .pk-item:hover, body .u-pockets .pk-item.is-focus { background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 70%, transparent) !important; box-shadow: inset 3px 0 0 var(--taxi); }
 .u-pockets .pk-item.sel .ic, .u-pockets .pk-item.is-focus .ic { color: var(--cream); }
 .u-pockets .empty { font: italic 400 12.5px var(--f-ui); color: var(--faint); padding: 9px 8px; }
 .u-pockets .pk-detail { padding-top: 4px; }
@@ -150,7 +150,7 @@ body.touch .u-btn { min-height: 44px; }
 .u-record .rc-sub b { font-size: 15px; color: var(--cream); margin-right: 4px; }
 .u-record .rc-pages { display: grid; border-top: 1px solid var(--hair); }
 .u-record .rc-pages button { all: unset; cursor: pointer; padding: 11px 12px; border-bottom: 1px solid var(--hair); font: 700 12px var(--f-cond); letter-spacing: .13em; text-transform: uppercase; color: var(--dim); }
-.u-record .rc-pages button.on { color: var(--cream); box-shadow: inset 3px 0 0 var(--taxi); background: linear-gradient(90deg, rgba(232,163,23,.18), transparent 70%); }
+.u-record .rc-pages button.on { color: var(--cream); box-shadow: inset 3px 0 0 var(--taxi); background: linear-gradient(90deg, rgba(255,255,255,.18), transparent 70%); }
 .u-record .rc-data { columns: 2 280px; column-gap: 40px; }
 .u-record .rc-data section { break-inside: avoid; margin-bottom: 8px; }
 .u-record .rc-data .t74-group:first-child { margin-top: 0; }
@@ -192,7 +192,8 @@ body.touch .u-objective .txt { font-size: 18px !important; }
 .t74-reveal.show { clip-path: inset(0 0 0 0); }
 .t74-reveal .name { font: 900 clamp(26px, 3vw, 40px)/1 var(--f-voice) !important; letter-spacing: -.02em !important; }
 .t74-reveal .street { font: 700 11px var(--f-cond) !important; letter-spacing: .14em; text-transform: uppercase; color: var(--dim) !important; margin-top: 7px !important; }
-body.touch .t74-reveal { top: auto !important; left: auto !important; right: calc(96px + var(--safe-r)) !important; bottom: calc(150px + var(--safe-b)) !important; transform: none !important; }
+/* touch: centred in the open sky band, clear of every thumb control and of the objective and its hint (gameplay touch-ergo report 3) */
+body.touch .t74-reveal { top: 34% !important; left: 0 !important; right: 0 !important; bottom: auto !important; margin: 0 auto; width: max-content; max-width: 46vw; transform: none !important; }
 
 /* notes / discoveries: a left-edge stack, slid in on an amber rule */
 .u-notes { left: calc(30px + var(--safe-l)) !important; top: 34% !important; bottom: auto !important; transform: none !important; align-items: flex-start !important; gap: 6px !important; }
@@ -225,7 +226,7 @@ body.touch .t74-minimap { left: calc(16px + var(--safe-l)) !important; top: calc
 .t74-mapside .t74-filter .ic { width: 18px; height: 18px; color: var(--dim); }
 .t74-mapside .t74-filter .l { display: inline !important; } .t74-mapside .t74-filter .n { font: 700 12px var(--f-voice); color: var(--dim); font-variant-numeric: tabular-nums; }
 .t74-mapside .t74-filter.off { opacity: .4; } .t74-mapside .t74-filter.off .l { text-decoration: line-through; text-decoration-color: rgba(242,237,227,.5); }
-.t74-mapside .t74-filter:hover, body .t74-mapside .t74-filter.is-focus { background: linear-gradient(90deg, rgba(232,163,23,.2), transparent 75%) !important; box-shadow: inset 3px 0 0 var(--taxi); }
+.t74-mapside .t74-filter:hover, body .t74-mapside .t74-filter.is-focus { background: linear-gradient(90deg, rgba(255,255,255,.2), transparent 75%) !important; box-shadow: inset 3px 0 0 var(--taxi); }
 .t74-mapside .ms-fog { display: flex; align-items: center; gap: 9px; margin-top: auto; padding: 10px 2px 6px; font: 400 11.5px var(--f-ui); color: var(--dim); }
 .t74-mapside .ms-fog i { width: 18px; height: 11px; background: repeating-linear-gradient(45deg, rgba(242,237,227,.18) 0 2px, transparent 2px 4px), #2c2e32; }
 .t74-mapside .t74-mapbtns { position: static !important; display: flex; gap: 6px; padding: 8px 0; border-top: 1px solid var(--hair); }
@@ -284,3 +285,104 @@ body.touch .t74-clock { right: calc(88px + var(--safe-r)) !important; top: calc(
 body.touch .t74-clock .time { font-size: 24px !important; }
 body.touch .u-cash { right: calc(88px + var(--safe-r)) !important; top: calc(64px + var(--safe-t)) !important; }
 body.u-modal .tc .tc-btn { opacity: .22 !important; }
+/* elevator floor indicator (ElevatorDial): over the engine's black fade, centred a little high */
+.u-elev { position: fixed; inset: 0; z-index: 41; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .25s cubic-bezier(.2,.7,.1,1); }
+.u-elev.on { opacity: 1; }
+.u-elev .dial { display: grid; justify-items: center; gap: 2px; transform: translateY(-4vh); }
+.u-elev svg { width: min(440px, 62vw); height: auto; overflow: visible; }
+.u-elev .arc { fill: none; stroke: rgba(242,237,227,.35); stroke-width: 1.2; }
+.u-elev .ticks line { stroke: rgba(242,237,227,.55); stroke-width: 1.2; }
+.u-elev .ticks text { fill: rgba(242,237,227,.72); font: 700 12px var(--f-cond); letter-spacing: .06em; text-anchor: middle; dominant-baseline: middle; }
+.u-elev .needle line { stroke: var(--taxi); stroke-width: 2.4; stroke-linecap: square; }
+.u-elev .needle rect { fill: var(--taxi); }
+.u-elev .read { display: grid; justify-items: center; gap: 4px; margin-top: -6px; }
+.u-elev .dir { color: var(--taxi); min-height: 1em; }
+.u-elev .big { font: 900 64px/1 var(--f-voice); letter-spacing: -.02em; color: var(--cream); font-variant-numeric: tabular-nums; }
+@media (max-height: 480px) { .u-elev svg { width: min(280px, 40vw); } .u-elev .big { font-size: 44px; } }
+/* combat feedback (CombatFeedback.ts): hairlines at the aim point, the three meaning colours, brief */
+.u-combat { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+.cf-ticks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; --c: var(--cream); --r: 17px; }
+.cf-ticks i { position: absolute; width: 11px; height: 2px; background: var(--c); box-shadow: 0 0 2px rgba(0,0,0,.8); left: -4.5px; top: -.8px; }
+.cf-ticks i:nth-child(1) { transform: rotate(45deg) translateX(var(--r)); } .cf-ticks i:nth-child(2) { transform: rotate(135deg) translateX(var(--r)); }
+.cf-ticks i:nth-child(3) { transform: rotate(225deg) translateX(var(--r)); } .cf-ticks i:nth-child(4) { transform: rotate(315deg) translateX(var(--r)); }
+.cf-ticks.on { opacity: 1; }
+.cf-ticks.head { --r: 19px; } .cf-ticks.head i { width: 13px; }
+.cf-ticks.kill { --c: #e0634a; } .cf-ticks.kill.go { animation: cf-close .42s cubic-bezier(.2,.7,.1,1) forwards; }
+.cf-ticks.downed { --c: var(--taxi); }
+@keyframes cf-close { from { --r: 18px; } to { --r: 8px; opacity: 0; } }
+@property --r { syntax: '<length>'; inherits: true; initial-value: 13px; }
+.cf-arcs { position: absolute; inset: 0; display: grid; place-items: center; }
+.cf-hurt { position: absolute; width: min(78vh, 78vw); height: min(78vh, 78vw); overflow: visible; }
+.cf-hurt path { fill: none; stroke: #c8361f; stroke-width: 3.2; stroke-linecap: butt; filter: drop-shadow(0 0 4px rgba(200,54,31,.6)); }
+.cf-stealth { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; opacity: 0; transition: opacity .25s; display: grid; place-items: end center; }
+.cf-stealth.on { opacity: 1; }
+.cf-stealth svg { position: absolute; inset: 0; overflow: visible; transition: transform .2s; }
+.cf-stealth .track { fill: none; stroke: rgba(242,237,227,.18); stroke-width: 2; }
+.cf-stealth .fill { fill: none; stroke: var(--cream); stroke-width: 2.4; }
+.cf-stealth[data-state="curious"] .fill { stroke: var(--taxi); } .cf-stealth[data-state="searching"] .fill { stroke: #e8862a; } .cf-stealth[data-state="spotted"] .fill { stroke: #e0634a; }
+.cf-stealth .a-label { position: relative; top: 34px; color: var(--cream); text-shadow: 0 1px 3px #000; font-size: 10px; }
+.cf-stealth[data-state="spotted"] .a-label { color: #e0634a; }
+/* the player downed: the frame drains toward warm grey with a dark edge */
+body.u-downed #app canvas, body.u-downed canvas.t74-view { filter: saturate(.25) sepia(.25) brightness(.8); transition: filter .6s; }
+body.u-downed .u-combat::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(20,6,4,.65) 100%); }
+/* minimap street label: the street you're on in caps under the map, the cross street quiet beside it */
+.t74-mm-street { position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; display: flex; align-items: baseline; gap: 8px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; overflow: hidden; }
+.t74-mm-street.on { opacity: 1; }
+.t74-mm-street b { font: 700 11.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+.t74-mm-street span { font: 700 10px var(--f-cond); letter-spacing: .12em; text-transform: uppercase; color: rgba(242,237,227,.62); text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+body.touch .t74-mm-street { margin-top: 4px; } body.touch .t74-mm-street b { font-size: 10px; }
+
+/* ================================================================== TEACHING (gameplay onboarding audit) */
+/* help card: one at a time, low centre-left of the frame clear of both thumb zones; two lines at most */
+.u-teach { position: absolute; left: 50%; bottom: calc(26% + var(--safe-b)); transform: translate(-50%, 8px); max-width: min(420px, 46vw); padding: 9px 16px 11px 14px;
+  background: var(--focus-surf); box-shadow: inset 3px 0 0 var(--taxi); opacity: 0; transition: opacity .25s, transform .3s var(--ease-out); pointer-events: none; }
+.u-teach.on { opacity: 1; transform: translate(-50%, 0); }
+.u-teach.hush { opacity: 0 !important; }
+.u-teach p { margin: 0; font: 600 15px/1.3 var(--f-ui); color: var(--cream); }
+.u-teach p small { display: block; margin-top: 2px; font: 400 13px/1.3 var(--f-body); font-style: italic; color: var(--dim); }
+.u-teach .fuse { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--taxi); transform-origin: left; animation: tch-fuse 12s linear forwards; }
+.u-teach:not(.on) .fuse { animation: none; }
+@keyframes tch-fuse { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+body:not(.touch) .u-teach { bottom: calc(18% + var(--safe-b)); }
+
+/* the objective's period hint, 8 s under the line */
+.u-objective .hint { max-height: 0; overflow: hidden; opacity: 0; font: 400 14px/1.3 var(--f-body); font-style: italic; color: var(--cream); margin-top: 0; transition: max-height .3s, opacity .3s, margin .3s; text-shadow: var(--hud-shade); }
+.u-objective.with-hint .hint { max-height: 3em; opacity: .9; margin-top: 6px; }
+
+/* ghost thumbs: where the stick lives and a swipe across the look side, first 10 s on touch */
+.u-ghost { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.u-ghost.on { opacity: 1; }
+.u-ghost > div { position: absolute; bottom: calc(22% + var(--safe-b)); display: grid; justify-items: center; gap: 8px; transition: opacity .3s; }
+.u-ghost > div.gone { opacity: 0; }
+.u-ghost span { font: 700 10.5px var(--f-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); text-shadow: var(--hud-shade); }
+.u-ghost .gh-move { left: calc(13% + var(--safe-l)); }
+.u-ghost .gh-move i { width: 96px; height: 96px; border-radius: 50%; border: 1.5px solid rgba(242,237,227,.4); position: relative; }
+.u-ghost .gh-move i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: rgba(242,237,227,.55); animation: gh-stick 2.4s ease-in-out infinite; }
+@keyframes gh-stick { 0%, 100% { transform: none; } 25% { transform: translate(0, -26px); } 50% { transform: translate(22px, -10px); } 75% { transform: translate(-20px, -14px); } }
+.u-ghost .gh-look { right: calc(30% + var(--safe-r)); }
+.u-ghost .gh-look i { width: 150px; height: 34px; position: relative; }
+.u-ghost .gh-look i::after { content: ''; position: absolute; top: 0; left: 0; width: 34px; height: 34px; border-radius: 50%; background: rgba(242,237,227,.55); animation: gh-swipe 2.4s ease-in-out infinite; }
+.u-ghost .gh-look i::before { content: ''; position: absolute; top: 16px; left: 17px; right: 17px; height: 1.5px; background: linear-gradient(90deg, rgba(242,237,227,0), rgba(242,237,227,.35)); }
+@keyframes gh-swipe { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateX(116px); opacity: 1; } 100% { transform: translateX(116px); opacity: 0; } }
+:root[data-motion="reduce"] .u-ghost i::after { animation: none; }
+
+/* witness running to report: a thin red tick over his head; the box he's making for, named; "calling" pulses */
+.u-witness { position: absolute; inset: 0; pointer-events: none; }
+.u-witness > div { position: absolute; left: 0; top: 0; }
+.wt-who i { position: absolute; left: -7px; top: -14px; width: 14px; height: 14px; border-left: 2px solid #d24a38; border-bottom: 2px solid #d24a38; transform: rotate(-45deg); filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.wt-box i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 2px solid #d24a38; background: rgba(12,12,11,.6); }
+.wt-box span { position: absolute; left: 12px; top: -8px; white-space: nowrap; font: 700 10.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: #ef7a64; text-shadow: var(--hud-shade); }
+.wt-box.calling i { animation: wt-pulse .8s ease-in-out infinite; }
+@keyframes wt-pulse { 50% { background: #d24a38; } }
+.u-witness .off span { display: none; }
+body.u-modal .u-hud .u-teach, body.u-modal .u-hud .u-ghost { display: none; }
+/* touch: the card sits left, under the route box and above the stick zone, clear of every button */
+body.touch .u-teach { left: calc(18px + var(--safe-l)); bottom: auto; top: 50%; transform: translate(0, 8px); max-width: min(360px, 40vw); }
+body.touch .u-teach.on { transform: none; }
+body.touch .u-teach p { font-size: 14px; }
+/* a gun on the ground: a thin cream diamond over it, its name in caps when you're close */
+.u-pickups { position: absolute; inset: 0; pointer-events: none; }
+.u-pickups .pk { position: absolute; left: 0; top: 0; transition: opacity .2s; }
+.u-pickups .pk i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 1.5px solid rgba(242,237,227,.85); transform: rotate(45deg); filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+.u-pickups .pk span { position: absolute; left: 0; top: 10px; transform: translateX(-50%); white-space: nowrap; font: 700 10.5px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); text-shadow: var(--hud-shade); opacity: 0; transition: opacity .2s; }
+.u-pickups .pk.near span { opacity: 1; }

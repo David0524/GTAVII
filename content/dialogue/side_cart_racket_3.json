@@ -1,0 +1,18 @@
+{
+  "id": "dlg.side_cart_racket_3",
+  "context": "Mama Lucchese's ice cart. She already half knows.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cart_vendor",
+      "emotion": "tired",
+      "text": "It was Vito. I knew it. A mother-in-law knows."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "softer",
+      "text": "Whatever you did, he came home quiet. Quiet is good. Rainbow ice, on the house. Forever."
+    }
+  ]
+}

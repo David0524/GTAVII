@@ -5,33 +5,47 @@
  * `ui.update(dt)` once a frame and reads `ui.state` to know when the world is frozen.
  * The lab (uilab.html) uses `createUi` with MockHost.
  */
+import { Garage } from './screens/Garage';
+import { ClothingStore } from './screens/ClothingStore';
+import { ElevatorDial } from './hud/ElevatorDial';
 import type { UiHost } from './host/types';
 import { MapModel } from './map/MapModel';
 import { GameHud } from './hud/GameHud';
 import { PauseHub, type Tab } from './screens/PauseHub';
 import { MapScreen } from './screens/MapScreen';
 import { applyGlobalUiSettings, uiSettings } from './settings/uiSettings';
-import { el, gameTime, campaignMinutes } from './util';
+import { el, gameTime, campaignMinutes, esc } from './util';
+import { Pocketbook } from './screens/Pocketbook';
 import { Pockets } from './screens/Pockets';
 import { Newspaper } from './screens/Newspaper';
 import { Business } from './screens/Business';
 import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
+import { VendorCart } from './screens/VendorCart';
+import { BoothDial, SlipView } from './screens/Phone';
 import { WaitPrompt, SleepMenu } from './screens/TimeScreens';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
+import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
 import { HomeUpgrades } from './screens/HomeScreens';
 import { Modal } from './screens/Modal';
 import { TouchLayout } from './touch/TouchLayout';
 import { SettingsTab } from './screens/SettingsTab';
 import { SavesTab, CreditsTab } from './screens/FrontTabs';
-import { TitleScreen } from './TitleScreen';
+import { TitleScreen, type TitleChoice } from './TitleScreen';
+import { pictureOut, resumeAfterGraphicsLost } from './screens/PictureOut';
+import { BenchPanel } from './screens/BenchPanel';
+import { cardBar } from './veilCard';
 import { PROMPT_CSS } from './Prompts';
 import { uiSectionProvider } from './save/uiSection';
+import { PlayerNews, type NewsTemplates } from './news/PlayerNews';
+import NEWS_TEMPLATES from './data/news_templates.json'; // bundled: the paper can render the moment it opens
 import { iosEvictionRisk } from '../save/SaveManager';
 import { showInstallCard, installCardSnoozed } from './touch/installCard';
 import './ui.css';
 import './a.css';
 import './a-screens.css';
+import './cine-a.css';
+import './gta.css'; // last: the HUD in GTA's language (playtest 2026-12-03)
 import { CinematicPlayer, type PlayOptions } from '../cinematics/CinematicPlayer';
 import { hasCutscene } from '../cinematics/content';
 
@@ -40,6 +54,8 @@ export interface UiOptions { model: MapModel; heroes?: { name: string; x: number
 
 export interface UiRoot {
   hud: GameHud; hub: PauseHub; model: MapModel; mapScreen: MapScreen; title: TitleScreen | null;
+  /** Elevator floor indicator over the engine's fade: elevator.set({ stops, at, dir }) each frame of a ride, set(null) after. */
+  elevator: ElevatorDial;
   state: UiState;
   /** Open a screen by name: 'hud', 'map', 'pockets', 'paper', 'business', 'record', 'saves', 'settings', 'credits', 'shop', 'leads', 'weapons', 'choices', 'wait', 'sleep', 'carlot' (param lot), 'cars', 'home'. */
   show(name: string, params?: Record<string, string>): void;
@@ -56,7 +72,7 @@ export interface UiRoot {
   /** Touch controls (null on non-touch devices). */
   readonly touch: TouchLayout | null;
   /** Persisted extras for the save section. */
-  readonly extras: { newsRead: Set<string>; achievements: Record<string, string>; cutscenesSeen: Set<string> };
+  readonly extras: { newsRead: Set<string>; achievements: Record<string, string>; cutscenesSeen: Set<string>; news: PlayerNews };
 }
 
 /** Loads the place catalogue, builds the UI and registers the 'ui' save section. */
@@ -79,6 +95,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     return { place: loc?.crossing || loc?.district || 'Manhattan', time: gameTime(campaignMinutes(c.date, c.minutes)), cash: lead ? lead.cash : null };
   };
   const mapScreen = new MapScreen(host, o.model, o.heroes ?? host.heroes);
+  // the map's coarse tiles load a few seconds into the session, so the first pause shows the city, not a grey sheet
+  setTimeout(() => (mapScreen.map as { prefetch?: () => void }).prefetch?.(), 4000);
   const toast = (text: string) => {
     const t = el('div', 'u-toast'); t.textContent = text; document.body.appendChild(t);
     setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 2600);
@@ -90,22 +108,39 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     update: (dt) => mapScreen.update(dt),
     back: () => { if (mapScreen.cardOpen) { mapScreen.closeCard(); return true; } return false; },
   } satisfies Tab);
-  const pockets = new Pockets(host); pockets.onToast = toast; hub.add(pockets);
-  const paper = new Newspaper(host, o.model); paper.onToast = toast; hub.add(paper);
+  const pockets = new Pockets(host); pockets.onToast = toast; (pockets as { group?: string }).group = 'Pockets'; hub.add(pockets);
+  // the Pocketbook beside Pockets (narrative 2eac1cd6): silent, a pencil tick on the tab when a line is written
+  const pocketbook = new Pocketbook(host, o.model); hub.add(pocketbook);
+  let pbT = 0; pocketbook.onUnread = () => document.body.classList.remove('pb-unread');
+  // the news the player made: recorded all game long, written up on the week's front page (Newspaper merges it)
+  const playerNews = new PlayerNews(host, () => NEWS_TEMPLATES as NewsTemplates);
+  const paper = new Newspaper(host, o.model, playerNews); paper.onToast = toast; hub.add(paper);
   const business = new Business(host); business.onToast = toast; hub.add(business);
   const myCars = new MyCarsTab(host); myCars.onToast = toast; hub.add(myCars);
   myCars.onRoute = (x, z) => { const p = host.player(); o.model.setWaypoint({ x, z }, { x: p.x, z: p.z, inVehicle: p.inVehicle }); hub.select('map'); };
   hub.add(new RecordTab(host, o.model));
   const savesTab = new SavesTab(host.saves); savesTab.onToast = toast; hub.add(savesTab);
   const settingsTab = new SettingsTab(input); settingsTab.onToast = toast; hub.add(settingsTab);
+  // Graphics (oversight 9.3): the live header from engine's host.graphics, and the benchmark as a period panel. Without
+  // engine's benchmark hook the button reloads into ?bench=1 (engine's own strip), so it still works for a playtester.
+  const benchPanel = new BenchPanel(host, toast);
+  settingsTab.graphics = () => host.graphics?.() ?? null;
+  settingsTab.onBenchmark = () => { if (benchPanel.start()) { hub.hide(); return; } const u = new URL(location.href); u.searchParams.set('bench', '1'); u.searchParams.set('hud', '1'); location.href = u.toString(); };
   // touch controls (TOUCH_CONTROLS.md): built on touch devices; the settings tab opens the layout editor
   const touch = input.isTouch ? new TouchLayout(host) : null;
   if (touch) touch.onWheel = () => root.show('weapons');
+  addEventListener('t74-wheel', () => { if (root.state === 'play') root.show('weapons'); });
   if (touch) settingsTab.extraButtons.push(['Edit touch layout', () => { hub.hide(); touch.edit(() => hub.show('settings')); }]);
+  const fsAct = touch?.fullscreenAction; if (fsAct) settingsTab.extraButtons.unshift(['Full screen', () => { hub.hide(); fsAct(); }]);
   const creditsTab = new CreditsTab(host.baseUrl); hub.add(creditsTab);
   // fewer top-level tabs for thumbs (oversight review): Saves, Settings and Credits live under one System tab
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
   const shop = new ShopCounter(input, host);
+  const cart = new VendorCart(input, host);
+  const dial = new BoothDial(input, host), slipView = new SlipView(input, host);
+  dial.onSlips = (s) => { dial.hide(true); slipView.openSlips(s); }; // read back on the line: the slips, then the street
+  const clothes = new ClothingStore(input, host);
+  const garage = new Garage(input, host);
   const leads = new LeadPicker(input, host);
   const weapons = new WeaponSelect(input, host);
   const choices = new Choices(input);
@@ -113,20 +148,37 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const sleep = new SleepMenu(input, host); sleep.onToast = toast;
   const carLot = new CarLot(input, host); carLot.onToast = toast;
   const home = new HomeUpgrades(input, host);
-  const modals: Modal[] = [shop, leads, weapons, choices, waitPrompt, sleep, carLot, home];
+  const custody = new CustodyScreen(input, host);
+  const reel = new ReelCard(input, host);
+  new ReceiptSlip(host);
+  const modals: Modal[] = [shop, cart, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
-  const extras = { newsRead: new Set<string>(), achievements: {} as Record<string, string>, cutscenesSeen: new Set<string>() };
+  const extras = { newsRead: new Set<string>(), achievements: {} as Record<string, string>, cutscenesSeen: new Set<string>(), news: playerNews };
 
   const screens = new Map<string, (p: Record<string, string>) => void>([
-    ['shop', (p) => shop.openShop(p.shop ?? 'diner')],
+    // a clothes shop with gameplay's wardrobe behind it opens the clothing store; anything else is the counter
+    ['phone', () => dial.openDial()],
+    ['shop', (p) => { const id = p.shop ?? 'diner'; if (host.clothing && host.shop(id)?.kind === 'clothes') clothes.openStore(id); else shop.openShop(id); }],
+    ['clothes', (p) => clothes.openStore(p.shop ?? 'tailor')],
+    ['garage', (p) => garage.openGarage(p.car)],
     ['leads', (p) => leads.openPicker(p.reason === 'bail' ? 'bail' : 'switch')],
     ['weapons', () => weapons.openSelect()],
     ['wait', () => waitPrompt.ask({ mission: 'm.demo', title: 'Dusk on Broadway: meet Mayhew at the Flatiron', windowStart: '21:00', windowEnd: '03:00' }, () => {})],
     ['sleep', () => sleep.openMenu()],
     ['carlot', (p) => carLot.openLot(p.lot ?? 'sal')],
     ['home', () => home.openHome()],
+    ['custody', () => custody.openCustody()],
+    ['elevator', (p) => {
+      const stops = ['L', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+      const fade = Object.assign(document.createElement('div'), { className: 'u-elev-labfade' }); fade.style.cssText = 'position:fixed;inset:0;background:#000;z-index:40';
+      document.body.appendChild(fade);
+      if (p.at) { elevator.set({ stops, at: Number(p.at), dir: 1 }); return; }
+      let t = 0, last = performance.now();
+      const tick = (now: number) => { t += (now - last) / 1000; last = now; const at = Math.min(8, (t % 5) * 2.2); elevator.set({ stops, at, dir: 1 }); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }],
     ['choices', () => choices.ask([
       { id: 'a', text: 'Tell him about Lisle.' }, { id: 'b', text: 'Say nothing. Pour the coffee.' },
       { id: 'c', text: '"Not tonight, Carl."', confirm: 'He won\'t ask twice.' }, { id: 'd', text: 'Ask what he really wants.', disabled: 'He hasn\'t earned it yet' },
@@ -136,8 +188,9 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   let title: TitleScreen | null = null;
   const cinema = new CinematicPlayer(host);
   cinema.askChoice = (cs, resolve) => choices.ask(cs, resolve);
+  const elevator = new ElevatorDial();
   const root: UiRoot = {
-    hud, hub, model: o.model, mapScreen, title: null, toast, extras, cinema, touch,
+    hud, hub, model: o.model, mapScreen, title: null, toast, extras, cinema, touch, elevator,
     playCutscene(id, opts = {}) {
       return new Promise<boolean>((res) => {
         const prev = root.state === 'cutscene' ? 'play' : root.state;
@@ -165,32 +218,89 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       if (hub.open) hub.update(dt);
       else if (root.state === 'paused') root.state = 'play';
       for (const m of modals) m.update(dt);
-      if (root.state === 'play' && !Modal.current) {
+      // the Pocketbook's pencil tick: a line written since the book was last opened (checked every 2 s; silent otherwise)
+      if ((pbT -= dt) <= 0) { pbT = 2; document.body.classList.toggle('pb-unread', pocketbook.unread() > 0); }
+      if (root.state === 'play' && !Modal.current && !hud.asking) { // a failed job's Retry / Carry on keeps Esc for itself
         if (input.pressed('pause') || input.pressed('map')) root.show('map');
         else if (input.pressed('inventory')) root.show('pockets');
         else if (input.pressed('weaponSelect')) root.show('weapons');
       }
-      const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices;
+      const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices && Modal.current !== cart && Modal.current !== dial;
       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
-      if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && input.activeDevice === 'touch'); touch.update(dt); }
+      if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && Modal.current !== dial && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
       hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
       if (hud.visible) hud.update(dt);
     },
     get paused() { return root.state !== 'play' || !!(Modal.current && Modal.current !== choices); },
   };
   savesTab.onLoaded = () => { hub.hide(); title?.close(); root.state = 'play'; };
+  const veil = (() => {
+    const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
+    return {
+      cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
+      lift: () => { el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
+      /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
+       *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */
+      async hold(card: { day: string; hour: string; place: () => string }) {
+        const ready = () => host.castReady?.() ?? { ready: true };
+        if (ready().ready) return;
+        // the card's fade-in and the rule's creep are CSS (compositor) animations, so they run while the main thread is
+        // busy loading (P0 live 3a883d02: the card froze); the fade starts after .7 s, so a quick load never shows it
+        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place())}</span><i class="vl-rule"><b></b><i></i></i></div>`;
+        el.classList.add('card');
+        const bar = el.querySelector<HTMLElement>('.vl-rule i')!, place = el.querySelector<HTMLElement>('.vl-place')!;
+        // the card holds until the lead is really drawn (oversight 9.1: a 20 s ceiling let the stand-in capsule play the opening
+        // on a slow device); engine's castReady says ready, or ready+failed if the factory or spawn fails. 5 min is a last resort.
+        const t0 = performance.now(), CEIL = 300_000;
+        let r = ready();
+        for (; !r.ready && performance.now() - t0 < CEIL; r = ready()) {
+          if (r.progress !== undefined) bar.style.transform = `scaleX(${cardBar(r.progress, false).toFixed(3)})`; // never parked at the end
+          // the corner from the HUD's own source, re-read as it settles after the spawn (oversight: the two must agree)
+          const p = card.place(); if (place.textContent !== p) place.textContent = p;
+          await new Promise((res) => setTimeout(res, 120));
+        }
+        if (!r.ready) console.warn(`castReady did not resolve in ${CEIL / 1000} s; the opening goes ahead`, r);
+        else if (r.failed) console.warn('castReady: the cast failed to build; the opening goes ahead', r);
+        bar.style.transform = `scaleX(${cardBar(1, true)})`;
+        if (performance.now() - t0 > 700) await new Promise((res) => setTimeout(res, 350)); // the card was up: let the rule finish
+        el.classList.remove('card');
+      },
+    };
+  })();
+  pictureOut(host); // engine calls host.onGraphicsLost; the lab mock exposes a trigger
+  let starting = false;
   if (o.title) {
     savesTab.canSave = false;
-    title = new TitleScreen(input, async (c) => {
+    const start = async (c: TitleChoice) => {
       if (c.kind === 'settings' || c.kind === 'credits' || c.kind === 'load') { hub.show(c.kind === 'load' ? 'saves' : c.kind, ['saves', 'settings', 'credits']); return; }
-      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { toast('Could not load the last save'); return; } }
+      // GTA's hand-off: the title fades to black, the game is set up under the black, and the picture fades up on the
+      // first shot that is really playing (never a bare gameplay frame between the menu and the opening)
+      // one hand-off at a time (oversight 9.2: New game pressed again while the world stalled under the date card)
+      if (starting) return; starting = true;
+      try {
+      await veil.cover();
+      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
       else await host.newGame?.();
+      // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
+      { const c = host.clock(), d = new Date(Date.parse(`${c.date}T00:00:00Z`)), l = host.location();
+        const h = Math.floor(c.minutes / 60) % 24, m = Math.floor(c.minutes % 60);
+        await veil.hold({ day: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: () => { const q = host.location(); return q.crossing || q.district || l.crossing || 'Manhattan'; } }); }
       savesTab.canSave = true;
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
-      if (c.kind === 'new' && hasCutscene('m01_opening')) void root.playCutscene('m01_opening');
-    });
+      if (c.kind === 'new' && hasCutscene('m01_opening')) {
+        void root.playCutscene('m01_opening');
+        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 25000) await new Promise((r) => setTimeout(r, 100));
+      }
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      veil.lift();
+      } finally { starting = false; }
+    };
+    title = new TitleScreen(input, start, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
+    // back from the 'picture went out' card: straight on into the save it wrote (oversight 9.3)
+    if (resumeAfterGraphicsLost()) setTimeout(() => void start({ kind: 'continue' }), 0);
     root.title = title;
   }
   hub.onClose = () => { if (root.state === 'paused') root.state = 'play'; };
@@ -214,6 +324,9 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     root.state = 'cutscene';
     void import('../cinematics/tool/CineTool').then((m) => { tool = new m.CineTool(host); (window as unknown as { __CINE: unknown }).__CINE = tool; });
   }
+  // ?grain=0 hides the cutscene film grain, ?grain=static keeps it but stops its animation (PERF's cutscene baseline).
+  const grainQ = new URLSearchParams(location.search).get('grain');
+  if (grainQ === '0' || grainQ === 'static') document.documentElement.classList.add(grainQ === '0' ? 't74-grain-off' : 't74-grain-static');
   const play = new URLSearchParams(location.search).get('play');
   if (play && !o.title) setTimeout(() => void root.playCutscene(play, { paused: new URLSearchParams(location.search).has('cinepause') }), 0);
   return root;

@@ -11,7 +11,8 @@ import { MIN_ADULT_AGE, DEFAULT_MACRO } from './macro';
 
 export type HairStyle =
   | 'bald' | 'buzz' | 'short' | 'sidePart' | 'slick' | 'combOver' | 'pompadour' | 'shag' | 'earLength' | 'feathered' | 'curlyMid' | 'afro' | 'afroShort'
-  | 'longStraight' | 'bob' | 'ponytail' | 'braid' | 'updo' | 'setCurls' | 'cornrows' | 'flip';
+  | 'longStraight' | 'bob' | 'ponytail' | 'braid' | 'updo' | 'setCurls' | 'cornrows' | 'flip'
+  | 'pageboy' | 'pixie' | 'centerPart' | 'pressedCurl';
 export type FacialHair = 'none' | 'stubble' | 'moustache' | 'horseshoe' | 'sideburns' | 'moustacheSideburns' | 'beard' | 'goatee';
 
 export interface SkinDesc {
@@ -30,6 +31,8 @@ export interface HairDesc {
   /** 0 straight … 1 tightly coiled. */
   texture: number;
   grey: number;
+  /** where the grey sits: all through (default) or at the temples ("greying at the temples": sides, sideburns) */
+  greyAt?: 'temples';
   /** Hairline recession 0..1 (temples), crown thinning 0..1. */
   recession: number; thinning: number;
   /** Volume multiplier for the style. */
@@ -83,16 +86,22 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   const rng = new Rng(seed);
   const r = { body: rng.fork(1), face: rng.fork(2), skin: rng.fork(3), hair: rng.fork(4) };
   const sex = opts.sex ?? (rng.chance(0.6) ? 1 : 0); // weekday avenue mix (doc §5.1)
-  const age = opts.age ?? Math.round(rng.weighted<[number, number]>([[[18, 35], 40], [[36, 59], 40], [[60, 86], 20]]).reduce((a, b) => a + rng.next() * (b - a)));
+  // ages on a 1974 Manhattan street: mostly 20s to 50s (oversight, sim's 20:50 kerb shot: 5 of 7 white-haired). The old mix
+  // (18-35 40%, 36-59 40%, 60-86 20%, uniform) put 35% of people at 50+ and 7 of the first 32 crowd templates at 78-83.
+  // Now 18-29 30%, 30-44 35%, 45-59 25%, 60-78 10%. ?oldages: the old mix
+  const OLD_AGES = typeof location !== 'undefined' && location.search.includes('oldages');
+  const AGE_MIX: [[number, number], number][] = OLD_AGES ? [[[18, 35], 40], [[36, 59], 40], [[60, 86], 20]] : [[[18, 29], 30], [[30, 44], 35], [[45, 59], 25], [[60, 78], 10]];
+  const age = opts.age ?? Math.round(rng.weighted<[number, number]>(AGE_MIX).reduce((a, b) => a + rng.next() * (b - a)));
   // adults only: callers can narrow the range but never go below MIN_ADULT_AGE
-  const clampAge = Math.max(MIN_ADULT_AGE, Math.min(opts.maxAge ?? 90, Math.max(opts.minAge ?? MIN_ADULT_AGE, Number.isFinite(age) ? age : MIN_ADULT_AGE)));
+  const fin = (v: number | undefined, d: number) => (v !== undefined && Number.isFinite(v) ? v : d); // NaN / missing bounds never leak through
+  const clampAge = Math.max(MIN_ADULT_AGE, Math.min(fin(opts.maxAge, 90), Math.max(fin(opts.minAge, MIN_ADULT_AGE), fin(age, MIN_ADULT_AGE))));
   const bg = rng.weighted(BACKGROUNDS.map((b) => [b, b.w] as const));
   const male = sex >= 0.5;
 
   // --- body ---
   const ageW = clampAge > 40 ? (clampAge - 40) / 50 : 0;
   const weight = r.body.normal(0.42 + ageW * 0.18, 0.13, 0.05, 0.95);
-  const muscle = r.body.normal(male ? 0.52 : 0.42, 0.12, 0.1, 0.9) - ageW * 0.1;
+  const muscle = Math.min(typeof location !== 'undefined' && location.search.includes('oldbuild') ? 1 : male ? 0.8 : 0.72, r.body.normal(male ? 0.52 : 0.42, 0.12, 0.1, 0.9) - ageW * 0.1);
   const anc = bg.anc.map((a) => Math.max(0.01, a + r.body.normal(0, 0.12))) as [number, number, number];
   const macro = { ...DEFAULT_MACRO, sex, age: clampAge, weight, muscle, height: r.body.normal(0.5, 0.15, 0.1, 0.9), proportions: r.body.normal(0.55, 0.12, 0.3, 0.85), african: anc[0], asian: anc[1], caucasian: anc[2] };
   const stature = (male ? r.body.normal(1.755, 0.07, 1.55, 1.98) : r.body.normal(1.625, 0.065, 1.45, 1.82)) - ageW * 0.03;
@@ -101,6 +110,15 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   // face (moderate ranges for everyone)
   for (const k of ['nose/nose-scale-horiz-incr', 'nose/nose-scale-vert-incr', 'nose/nose-scale-depth-incr', 'nose/nose-hump-incr', 'nose/nose-point-width-incr', 'nose/nose-nostrils-width-incr', 'nose/nose-volume-incr', 'nose/nose-trans-up', 'nose/nose-curve-convex', 'nose/nose-point-up']) L(k, 0.28);
   for (const k of ['mouth/mouth-scale-horiz-incr', 'mouth/mouth-scale-vert-incr', 'mouth/mouth-lowerlip-volume-incr', 'mouth/mouth-upperlip-volume-incr', 'mouth/mouth-trans-up', 'mouth/mouth-angles-up']) L(k, 0.25);
+  // a neutral rest: the base mesh's mouth sits with its corners turned down, and every face read as the same frown (oversight
+  // on board 133). Corners lifted to level (a little less with age: they do droop), lips a touch fuller (rounded vermilion,
+  // not flat planes). Offsets on the drawn values: the random sequence and so every other feature are unchanged. ?oldmouthrest
+  if (!(typeof location !== 'undefined' && location.search.includes('oldmouthrest'))) {
+    const cl = (v: number) => Math.max(-1, Math.min(1, v));
+    locals['mouth/mouth-angles-up'] = cl(locals['mouth/mouth-angles-up'] + 0.45 - ageW * 0.2);
+    locals['mouth/mouth-upperlip-volume-incr'] = cl(locals['mouth/mouth-upperlip-volume-incr'] + 0.2);
+    locals['mouth/mouth-lowerlip-volume-incr'] = cl(locals['mouth/mouth-lowerlip-volume-incr'] + 0.15);
+  }
   for (const k of ['chin/chin-prominent-incr', 'chin/chin-width-incr', 'chin/chin-height-incr', 'chin/chin-jaw-drop-incr', 'cheek/lr-cheek-bones-incr', 'cheek/lr-cheek-volume-incr', 'forehead/forehead-scale-vert-incr', 'eyebrows/eyebrows-trans-up', 'eyebrows/eyebrows-angle-up']) L(k, 0.28);
   for (const k of ['eyes/lr-eye-scale-incr', 'eyes/lr-eye-trans-up', 'eyes/lr-eye-height2-incr', 'eyes/lr-eye-bag-incr', 'ears/lr-ear-scale-incr', 'ears/lr-ear-flap-incr', 'ears/lr-ear-lobe-incr', 'head/head-scale-horiz-incr', 'head/head-scale-vert-incr', 'head/head-fat-incr']) L(k, 0.25);
   // one dominant head-shape tendency
@@ -109,6 +127,12 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   for (const k of ['asym/asym-eye-1-l', 'asym/asym-nose-1-r', 'asym/asym-mouth-1-l', 'asym/asym-jaw-1-r', 'asym/asym-brown-1-l']) locals[k] = r.face.range(0, 0.35);
   // build details
   for (const k of ['measure/measure-waist-circ-incr', 'measure/measure-hips-circ-incr', 'measure/measure-shoulder-dist-incr', 'measure/measure-neck-circ-incr', 'measure/measure-upperarm-circ-incr', 'measure/measure-thigh-circ-incr', 'measure/measure-calf-circ-incr', 'torso/torso-vshape-incr']) L(k, 0.25, r.body);
+  // shoulders: narrower on average and a tighter spread (oversight on board 125: at 20 m torsos read as padded blocks and
+  // two of six were much wider; bi-deltoid width ran to 0.28 of stature). The same draws, re-centred and scaled (?oldbuild)
+  if (!(typeof location !== 'undefined' && location.search.includes('oldbuild'))) {
+    locals['measure/measure-shoulder-dist-incr'] = Math.max(-1, Math.min(1, locals['measure/measure-shoulder-dist-incr'] * 0.72 - (male ? 0.08 : 0.18)));
+    locals['torso/torso-vshape-incr'] = Math.max(-1, Math.min(1, locals['torso/torso-vshape-incr'] * 0.72 - (male ? 0 : 0.1)));
+  }
   if (!male) { locals['measure/measure-bust-circ-incr'] = r.body.normal(0, 0.25, -0.8, 0.8); }
   // men: flatten the pectoral shelf and nipple points (the base male mesh at average-plus weight
   // shades as a bust under shirts); heavier men keep a little more chest
@@ -136,7 +160,10 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
 
   // --- hair ---
   const texture = r.hair.range(bg.texture[0], bg.texture[1]);
-  const grey = Math.min(1, Math.max(0, (clampAge - 35) / 40 + r.hair.normal(0, 0.15)));
+  // greying: from the mid-30s, about half grey near 60 and white past 70 (was linear from 35, half grey at 55 and white at
+  // 75 with a wide spread: white heads in their 50s), a few years later for African and East Asian ancestry
+  const greyN = r.hair.normal(0, OLD_AGES ? 0.15 : 0.1), greyA = clampAge - (OLD_AGES ? 0 : 5 * ((macro as unknown as { african: number; asian: number }).african + (macro as unknown as { asian: number }).asian));
+  const grey = Math.min(1, Math.max(0, OLD_AGES ? (clampAge - 35) / 40 + greyN : Math.max(0, (greyA - 35) / 38) ** 1.4 + greyN));
   const coily = texture > 0.7;
   let style: HairStyle;
   if (male) {
@@ -147,15 +174,16 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
         : r.hair.weighted<HairStyle>([['sidePart', coily ? 2 : 25], ['short', 25], ['combOver', 15], ['slick', 8], ['bald', 10], ['buzz', 8], ['afroShort', coily ? 20 : 0]]);
   } else {
     style = clampAge < 35
-      ? r.hair.weighted<HairStyle>([['longStraight', coily ? 3 : 40], ['shag', 20], ['bob', 15], ['afro', coily ? 35 : 1], ['ponytail', 6], ['braid', coily ? 8 : 4], ['updo', 5], ['feathered', coily ? 0 : 8], ['flip', 4], ['cornrows', coily ? 4 : 0]])
+      ? r.hair.weighted<HairStyle>([['longStraight', coily ? 3 : 40], ['shag', 20], ['bob', 15], ['afro', coily ? 35 : 1], ['ponytail', 6], ['braid', coily ? 8 : 4], ['updo', 5], ['feathered', coily ? 0 : 8], ['flip', 4], ['cornrows', coily ? 4 : 0], ['centerPart', coily ? 0 : 18], ['pageboy', coily ? 0 : 6], ['pixie', 4], ['pressedCurl', coily ? 8 : 0]])
       : clampAge < 50
-        ? r.hair.weighted<HairStyle>([['bob', 25], ['shag', 15], ['flip', 15], ['setCurls', 15], ['longStraight', coily ? 1 : 10], ['afroShort', coily ? 25 : 0], ['updo', 10]])
-        : r.hair.weighted<HairStyle>([['setCurls', 70], ['bob', 12], ['updo', 10], ['afroShort', coily ? 15 : 0]]);
+        ? r.hair.weighted<HairStyle>([['bob', 25], ['shag', 15], ['flip', 15], ['setCurls', 15], ['longStraight', coily ? 1 : 10], ['afroShort', coily ? 25 : 0], ['updo', 10], ['pageboy', coily ? 0 : 10], ['pixie', 6], ['pressedCurl', coily ? 20 : 0]])
+        : r.hair.weighted<HairStyle>([['setCurls', 70], ['bob', 12], ['updo', 10], ['afroShort', coily ? 15 : 0], ['pressedCurl', coily ? 35 : 0], ['pixie', 4]]);
   }
   const baseHair = r.hair.weighted(bg.hairCols);
   const recession = male ? Math.max(0, (clampAge - 25) / 50 * r.hair.range(0, 1.4)) : 0;
   const hair: HairDesc = {
-    style: male && recession > 0.85 && style !== 'combOver' && r.hair.chance(0.5) ? 'bald' : style,
+    // (?forcehair=<style>: every generated person in that style, for look checks; the rng draws are unchanged)
+    style: (typeof location !== 'undefined' && (new URLSearchParams(location.search).get('forcehair') as HairStyle | null)) || (male && recession > 0.85 && style !== 'combOver' && r.hair.chance(0.5) ? 'bald' : style),
     color: mix(baseHair, clampAge > 60 ? '#d8d4cc' : '#8a8680', grey * 0.85), texture, grey,
     recession: Math.min(1, recession), thinning: male ? Math.min(1, Math.max(0, (clampAge - 35) / 45 * r.hair.range(0, 1.3))) : 0,
     volume: r.hair.range(0.8, 1.2), length: r.hair.range(0.8, 1.2), parting: r.hair.pick([-1, 0, 1] as const),
@@ -177,4 +205,16 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   out.age = Math.max(MIN_ADULT_AGE, out.age);
   out.body = { ...out.body, macro: { ...out.body.macro, age: Math.max(MIN_ADULT_AGE, out.body.macro.age) } };
   return out;
+}
+
+/**
+ * Police and guards: the heaviest tenth of the weight draw trimmed (1974 patrol officers passed a fitness standard;
+ * oversight on board 129: keep the heavy tail, trim its top 10%). Caps the macro weight at the draw's 90th percentile
+ * for that age (mean + 1.28 sd). Same object back when nothing changes. ?oldbuild keeps the full range.
+ */
+export function dutyFit(app: Appearance, uniform: string | null | undefined): Appearance {
+  if ((uniform !== 'police' && uniform !== 'guard') || (typeof location !== 'undefined' && location.search.includes('oldbuild'))) return app;
+  const ageW = app.age > 40 ? (app.age - 40) / 50 : 0, cap = 0.42 + ageW * 0.18 + 1.28 * 0.13;
+  if (app.body.macro.weight <= cap) return app;
+  return { ...app, body: { ...app.body, macro: { ...app.body.macro, weight: cap } } };
 }

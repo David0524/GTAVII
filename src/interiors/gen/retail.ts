@@ -120,7 +120,7 @@ export function genLaundromat(c: GenCtx) {
   for (let q = 0; q < 6; q++) k.box(s.x1 - 2.15 + r.range(0, 1.0), 1.25 + r.range(0, 0.5), s.z1 - 0.045, s.x1 - 2.0 + r.range(0, 1.0), 1.4 + r.range(0, 0.5), s.z1 - 0.04, M.paper, { occlude: false });
   for (let q = 0; q < r.int(1, 3); q++) { const x = (s.x0 + s.x1) / 2 + r.range(-0.8, 0.8), z = s.z0 + 2 + r.range(0, D - 4); if (clearOfDoor(s, x - 0.3, x + 0.3, z - 0.25)) k.box(x - 0.3, 0.2, z - 0.25, x + 0.3, 0.75, z + 0.25, M.chrome, { collide: 'cover', occlude: false }); }
   k.slot('attendant', s.x0 + 1.2, 0, s.z1 - 1.0, Math.PI);
-  for (let q = 0; q < 3; q++) k.slot('customer', (s.x0 + s.x1) / 2, 0, s.z0 + 2 + q * 1.5, Math.PI / 2);
+  for (let q = 0; q < 3; q++) if (2 + q * 1.5 < s.z1 - s.z0 - 0.6) k.slot('customer', (s.x0 + s.x1) / 2, 0, s.z0 + 2 + q * 1.5, Math.PI / 2);
   k.marker('shop', s.x0 + 0.6, 0, s.z1 - 0.9, 'change machine');
   backRoom(c, s, 'storage');
 }

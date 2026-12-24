@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 C = ROOT / "content"
 OBJ_TEXT_MAX, LINE_MAX, CHOICE_MAX, CHOICES_MAX = 40, 90, 40, 4
-OBJ_TYPES = {"goto", "enter_vehicle", "deliver", "follow", "enter_interior", "photo", "wait", "dialogue",
-             "escort", "switch_to", "evade", "combat", "chase"}  # brief contract + accepted engine responses (N4, N5) + request 8
+OBJ_TYPES = {"rhythm", "stunt", "disguise", "sneak", "goto", "enter_vehicle", "deliver", "follow", "enter_interior", "photo", "wait", "dialogue",
+             "escort", "switch_to", "evade", "combat", "chase", "herd"}  # brief contract + accepted engine responses (N4, N5) + request 8
 FAIL_TYPES = {"target_lost", "vehicle_destroyed", "timer", "spotted", "caught", "player_down", "busted", "essential_died"}
 LEADS = {"char.teddy_arce", "char.delphine_moore", "char.nick_varelas"}
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -111,6 +111,20 @@ def main():
             for f in o.get("onComplete", {}).get("setFlags", []): flag_ok(ow + " onComplete", f)
             rel_ok(ow, o.get("onComplete", {}).get("relationships"))
             if o["type"] not in OBJ_TYPES: E(f"{ow}: unknown objective type {o['type']}")
+            if "teach" in o:
+                from onboarding import VERBS as _V
+                for v in o["teach"]:
+                    if v not in _V: E(f"{ow}: teach verb {v} unknown")
+            if o.get("herd"):
+                for kk, (spk, line) in o["herd"].get("lines", {}).items():
+                    if len(line) > 90: E(f"{ow}: herd line {kk} > 90 chars")
+                    if spk.startswith("char.") and spk not in cast: E(f"{ow}: herd speaker {spk} unknown")
+            if o.get("witness"):
+                for kk in ("onStopped", "onCalled"):
+                    for f in o["witness"].get(kk, {}).get("setFlags", []): flag_ok(ow + " witness", f)
+                for kk, (spk, line) in o["witness"].get("lines", {}).items():
+                    if len(line) > 90: E(f"{ow}: witness line {kk} > 90 chars")
+                    if spk.startswith("char.") and spk not in cast: E(f"{ow}: witness speaker {spk} unknown")
             t = o.get("text", "")
             if not t: E(f"{ow}: missing objective text")
             if len(t) > OBJ_TEXT_MAX: E(f"{ow}: objective text {len(t)} chars > {OBJ_TEXT_MAX}: {t}")
@@ -179,6 +193,30 @@ def main():
             if l.get("if") and l["if"].lstrip("!") not in flags: E(f"{lw}: condition flag {l['if']} undocumented")
             req_ok(lw, l.get("requires"))
             for f in l.get("setFlags", []): flag_ok(lw, f)
+        # branch paths: walking from one choice's target (following gotos, else the next line) must not run into a
+        # sibling choice's target (pass13 showed the runtime-side version of this: every branch played in a row)
+        idx = {l["id"]: i for i, l in enumerate(d["lines"])}
+        for l in d["lines"]:
+            tg = [c.get("goto") for c in l.get("choices", []) if c.get("goto")]
+            for t in tg:
+                i, seen = idx[t], set()
+                while i < len(d["lines"]) and i not in seen:
+                    seen.add(i); cur = d["lines"][i]
+                    if i != idx[t] and cur["id"] in tg:
+                        E(f"{did}.{t}: branch falls through into sibling branch {cur['id']} (add a goto)"); break
+                    if "choices" in cur and i != idx[t]: break
+                    i = idx[cur["goto"]] if cur.get("goto") in idx else i + 1
+        # reachability from the first line (choices fan out; gotos jump; `if` lines may be skipped but stay reachable)
+        if d.get("pick") != "one" and d["lines"]:
+            seen, stack = set(), [0]
+            while stack:
+                i = stack.pop()
+                if i in seen or i >= len(d["lines"]): continue
+                seen.add(i); cur = d["lines"][i]
+                nxt = [idx.get(c.get("goto"), i + 1) for c in cur["choices"]] if "choices" in cur else [idx.get(cur.get("goto"), i + 1)]
+                stack += nxt
+            for i, l in enumerate(d["lines"]):
+                if i not in seen: E(f"{did}.{l['id']}: unreachable line (no path from the first line)")
 
     # triggers
     for tid, t in triggers.items():
@@ -282,6 +320,21 @@ def main():
         if f.name == "side_content.json": continue
         sp = jl(f); sw = sp.get("id", f.name)
         if sp.get("kind") != "side": E(f"{sw}: kind must be 'side'")
+        st = sp.get("start")
+        if not st: E(f"{sw}: no start block")
+        elif st.get("type") == "system":
+            if st.get("by") not in {a["id"] for a in jl(C / "activities.json")["activities"]}: E(f"{sw}: start.by {st.get('by')} is not an activity")
+        elif st.get("type") not in ("auto", "talk", "enter_interior"): E(f"{sw}: bad start.type {st.get('type')}")
+        else:
+            loc_ok(f"{sw}.start", st["at"])
+            if st.get("who") and st["who"] not in cast: E(f"{sw}: start.who {st['who']} unknown")
+            # an auto side piece at a main mission's start would begin before that mission can be talked into (bot dr3)
+            if st.get("type") == "auto":
+                done = set(sp.get("requires", {}).get("missionsDone", []))
+                for mm in missions.values():
+                    if mm.get("start", {}).get("at") == st["at"] and mm["id"] not in done:
+                        E(f"{sw}: auto start at {st['at']} pre-empts {mm['id']}'s start there (move it or require it done)")
+            if st["type"] == "enter_interior" and not st["at"].startswith("interior."): E(f"{sw}: enter_interior needs an interior id")
         oids = [o["id"] for o in sp.get("objectives", [])]
         if not oids: E(f"{sw}: no objectives")
         for o in sp.get("objectives", []):
@@ -299,6 +352,17 @@ def main():
             if cp not in oids: E(f"{sw}: checkpoint {cp} not an objective")
         if not sp.get("mobile"): E(f"{sw}: missing mobile note")
 
+    # collectibles (Hollis's postcards, density pass)
+    hp = C / "collectibles" / "hollis_postcards.json"
+    if hp.exists():
+        hpd = jl(hp)
+        ids = {s["id"] for s in hpd["spots"]}
+        for s_ in hpd["spots"]:
+            loc_ok(s_["id"], s_["at"])
+            if len(s_["line"]) > 90: E(f"{s_['id']}: line > 90 chars")
+        for r in hpd.get("readerCardReveals", []):
+            if r not in ids: E(f"collectibles: readerCardReveals {r} unknown")
+
     # flags: documented but never set by written content -> info only
     set_somewhere = set()
     def walk(x):
@@ -311,6 +375,66 @@ def main():
     walk([list(missions.values()), list(dialogue.values())])
     for f in flags:
         if f not in set_somewhere: W(f"{f}: documented but never set by any mission or dialogue")
+
+    # CONTENT RULE (user, 27 Nov 2026): no child characters anywhere: none spawn, none on screen, none are customers.
+    import re as _re
+    CHILD_ID = _re.compile(r"(^|[._])(child|children|kid|kids|boy|girl|teen|teens|baby|babies|toddler|infant|schoolkid|youth)([._]|$)")
+    CHILD_TXT = _re.compile(r"\b(kids|children)\s*\(ambient\)|\bchildren are (ambient|customers)|^kids?,|\bkids are waiting\b|\bchildren appear\b|\bnewborns?\b|\binfants?\b|\bin labou?r\b|\bgiv(e|es|ing) birth\b|\bbirth notices?\b|\bname the baby\b|\bthe baby('s)?\b|\bswaddl|\bkids\b|\bmy kid('s)?\b|\btoddlers?\b|\bstrollers?\b|\bplaygrounds?\b", _re.I)
+    def child_scan(where, x):
+        if isinstance(x, dict):
+            for k2, v in x.items():
+                if k2 in ("archetype", "npc", "character", "who", "target", "spawn", "id") and isinstance(v, str) and v.startswith(("npc.", "archetype.", "char.")) and CHILD_ID.search(v.split(".", 1)[1]):
+                    E(f"{where}: child entity '{v}' (no child characters anywhere)")
+                if k2 in ("ageRange",) and isinstance(v, list) and v and isinstance(v[0], (int, float)) and v[0] < 18:
+                    E(f"{where}: ageRange {v} includes a minor (no child characters anywhere)")
+                if isinstance(v, str) and CHILD_TXT.search(v):
+                    E(f"{where}: text requires a child on screen: {v[:60]!r}")
+                child_scan(where, v)
+        elif isinstance(x, list):
+            for v in x: child_scan(where, v)
+    for name, coll in (("archetype", archs), ("mission", missions), ("dialogue", dialogue), ("bark", pools), ("trigger", triggers), ("spawn", spawns)):
+        for kk, vv in (coll.items() if isinstance(coll, dict) else enumerate(coll)):
+            child_scan(f"{name} {kk}", vv)
+    for sf in sorted((C / "side").glob("*.json")):
+        child_scan(f"side {sf.stem}", json.loads(sf.read_text()))
+    if (C / "activities.json").exists():
+        child_scan("activities", json.loads((C / "activities.json").read_text()))
+
+    # lead verbal tics: caps per scene, per act (mission scripts) and across side/activity scripts (content/cast/leads.json speech.tic)
+    act_of = {m.get("number"): m.get("act") for m in missions.values() if m.get("number")}
+    tics = {cid: c["speech"]["tic"] for cid, c in cast.items() if isinstance(c.get("speech"), dict) and c["speech"].get("tic")}
+    tic_count = {}
+    for did, d in dialogue.items():
+        mm = re.match(r"dlg\.m(\d\d)_", did); bucket = act_of.get(int(mm.group(1))) if mm else "other"
+        per_scene = {}
+        for l in d.get("lines", []):
+            tc = tics.get(l.get("speaker"))
+            if tc and re.search(tc["match"], l.get("text", ""), re.I):
+                per_scene[l["speaker"]] = per_scene.get(l["speaker"], 0) + 1
+                tic_count.setdefault((l["speaker"], bucket), set()).add(l["text"])   # distinct lines: a reused template line is one recording
+        for sp, k in per_scene.items():
+            if k > tics[sp]["perScene"]: E(f"dialogue {did}: {sp} tic '{tics[sp]['phrase']}' used {k}x (cap {tics[sp]['perScene']} per scene)")
+    for (sp, b), texts in sorted(tic_count.items(), key=str):
+        k = len(texts); cap = tics[sp]["perOther"] if b == "other" else tics[sp]["perAct"]
+        if k > cap: E(f"{sp}: tic '{tics[sp]['phrase']}' used {k}x in {'side/activity scripts' if b == 'other' else 'act ' + str(b)} (cap {cap})")
+
+    # script-wide continuity (years vs ages, consistent numbers, known names): narrative/tools/continuity.py
+    import continuity as _cont
+    _ce, _cw, _ = _cont.run()
+    for x in _ce: E("continuity: " + x)
+    for x in _cw: W("continuity: " + x)
+
+    # US spelling in every player-facing string (narrative/tools/usspell.py; radio.json is frozen and only reported)
+    import usspell as _us
+    for _w, _word, _s, _frozen in _us.run(False):
+        (W if _frozen else E)(f"spelling: {_w}: '{_word}' -> '{_us.us(_word)}'")
+
+    # every vehicle role used has a row in content/vehicle_roles.json (engine places and binds them, 35c6b2cd)
+    _vr = jl(C / "vehicle_roles.json")["roles"]
+    for _f in sorted(C.rglob("*.json")):
+        if _f.name == "vehicle_roles.json": continue
+        for _r in sorted(set(re.findall(r"vehicle_role\.[a-z_]+", _f.read_text()))):
+            if _r not in _vr: E(f"{_f.relative_to(C)}: {_r} has no row in vehicle_roles.json")
 
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)

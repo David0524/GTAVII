@@ -6,7 +6,7 @@
  * Design: docs/briefs/CORE_SYSTEMS.md §5–6 and docs/briefs/HOMES_AND_CARS.md §2 (gameplay branch).
  */
 import type { PhysicsSpec, ModelSpec } from './gen/spec';
-import { rng } from './gen/rng';
+import { rng, strHash } from './gen/rng';
 import { Condition as Grade } from '../shared/condition';
 
 // ============================================================================ trim tiers
@@ -31,7 +31,8 @@ export function trimFor(spec: ModelSpec, r: () => number): TrimTier {
     case 'coupe': return 'luxury';
     case 'compact': return 'economy';
     case 'taxi': case 'bus': case 'boxtruck': case 'stepvan': case 'garbage':
-    case 'ambulance': case 'fire': case 'ladder': case 'mail': case 'icecream': return 'commercial';
+    case 'ambulance': case 'fire': case 'ladder': case 'mail': case 'icecream': case 'van': return 'commercial';
+    case 'pickup': return r() < 0.6 ? 'commercial' : 'standard';
     case 'sedan': { const x = r(); return x < 0.25 ? 'economy' : x < 0.8 ? 'standard' : 'luxury'; }
     case 'wagon': return r() < 0.7 ? 'standard' : 'economy';
     default: return 'standard';
@@ -74,16 +75,26 @@ export function conditionGrade(c: Condition, damage = 0): Grade {
 }
 
 // ============================================================================ upgrades (period only)
-export type Upgrade = 'radialTyres' | 'hdSuspension' | 'fourBarrel' | 'policeEngine';
+export type Upgrade = 'radialTyres' | 'hdSuspension' | 'fourBarrel' | 'policeEngine'
+  | 'rebuiltV8' | 'policeBrakes' | 'tintedGlass' | 'hiddenCompartment' | 'cbRadio' | 'vinylRoof' | 'magWheels' | 'whitewallSwap' | 'plateSwap';
 export const UPGRADES: Record<Upgrade, { label: string; note: string }> = {
-  radialTyres: { label: 'Steel-belted radial tyres', note: 'more grip, sharper turn-in, far better in rain' },
+  radialTyres: { label: 'Steel-belted radial tires', note: 'more grip, sharper turn-in, far better in rain' },
   hdSuspension: { label: 'Heavy-duty suspension', note: 'stiffer springs, firmer shocks, thicker sway bar' },
   fourBarrel: { label: 'Four-barrel carburettor', note: 'more power, thirstier' },
   policeEngine: { label: 'Police-package engine', note: 'big power, higher redline, HD cooling (from a fence)' },
+  rebuiltV8: { label: 'Rebuilt V8', note: 'bored .030 over, new cam: more power, fresh internals' },
+  policeBrakes: { label: 'Police-spec brakes', note: 'metallic linings, bigger drums: stronger, less fade' },
+  tintedGlass: { label: 'Tinted glass', note: 'occupants hard to make out' },
+  hiddenCompartment: { label: 'Hidden compartment', note: 'a stash searches miss' },
+  cbRadio: { label: 'CB radio', note: 'police and trucker chatter' },
+  vinylRoof: { label: 'Vinyl roof', note: 'a different look' },
+  magWheels: { label: 'Mag wheels', note: 'lighter, a different look' },
+  whitewallSwap: { label: 'Whitewall swap', note: 'a different look' },
+  plateSwap: { label: 'Plate swap', note: 'new plates' },
 };
 
 /** Effective physics for this instance: base x trim x upgrades x static condition. */
-export function effectivePhysics(base: PhysicsSpec, trim: TrimTier, cond: Condition, upgrades: readonly Upgrade[]): PhysicsSpec {
+export function effectivePhysics(base: PhysicsSpec, trim: TrimTier, cond: Condition, upgrades: readonly Upgrade[], scale: { grip: number; torque: number } = { grip: 1, torque: 1 }): PhysicsSpec {
   const t = TRIM[trim];
   const up = new Set(upgrades);
   const radial = up.has('radialTyres') || cond.tyreType === 'radial';
@@ -91,20 +102,22 @@ export function effectivePhysics(base: PhysicsSpec, trim: TrimTier, cond: Condit
   let redline = base.redline * t.redline;
   if (up.has('fourBarrel')) torque *= 1.12;
   if (up.has('policeEngine')) { torque *= 1.3; redline *= 1.1; }
+  else if (up.has('rebuiltV8')) { torque = base.torque * t.power * 1.18; redline *= 1.05; } // fresh internals: no wear loss
   const tyreGrip = (radial ? 1.1 : 1) * (1 - 0.12 * cond.tyres);
+  torque *= scale.torque;
   return {
     ...base,
     mass: base.mass * t.mass,
     torque, redline,
-    brakeForce: base.brakeForce * t.brake * (1 - 0.1 * cond.brakes),
+    brakeForce: base.brakeForce * t.brake * (1 - 0.1 * cond.brakes) * (up.has('policeBrakes') ? 1.3 : 1) * scale.grip,
     freqF: base.freqF * t.freq * (up.has('hdSuspension') ? 1.2 : 1),
     freqR: base.freqR * t.freq * (up.has('hdSuspension') ? 1.2 : 1),
     zeta: base.zeta * t.zeta * (1 - 0.55 * cond.shocks) * (up.has('hdSuspension') ? 1.4 : 1),
     antiRoll: base.antiRoll * t.antiRoll * (up.has('hdSuspension') ? 1.8 : 1),
-    muPeak: base.muPeak * t.mu * tyreGrip,
-    muSlide: base.muSlide * t.mu * tyreGrip,
-    tyreB: base.tyreB * (radial ? 1.25 : 1),
-    steerRate: base.steerRate * t.steer,
+    muPeak: base.muPeak * t.mu * tyreGrip * scale.grip,
+    muSlide: base.muSlide * t.mu * tyreGrip * scale.grip,
+    steerRate: base.steerRate * t.steer * (up.has('magWheels') ? 1.05 : 1), // lighter wheels: quicker response
+    tyreB: base.tyreB * (radial ? 1.25 : 1) * (up.has('magWheels') ? 1.04 : 1),
   };
 }
 
@@ -135,6 +148,7 @@ export function trunkCapacity(spec: ModelSpec): number {
   switch (spec.cls) {
     case 'wagon': return 20;
     case 'boxtruck': case 'stepvan': return 60;
+    case 'van': return 50; case 'pickup': return 40;
     case 'bus': case 'garbage': return 0;
     case 'mail': return 80; case 'ambulance': return 30; case 'fire': case 'ladder': return 40; case 'icecream': return 20;
     case 'compact': return 8;
@@ -383,7 +397,10 @@ export function initialState(spec: ModelSpec, variant: number) {
   const r = rng(((variant + 1) * 2246822519) ^ 0x9e3779b9);
   const trim = trimFor(spec, r);
   const condition = deriveCondition(spec, r);
-  const plate = plateFor(spec, r);
+  plateFor(spec, r); // the old draw stays in the sequence, so fuel and what follows keep their values
+  // the plate from its own stream with the model in it: same-numbered variants of two models drew the same plate
+  // whenever their trim and condition draws lined up (a patrol car and a cab, both 243-XUD)
+  const plate = plateFor(spec, rng((((variant + 1) * 2246822519) ^ strHash(spec.id)) >>> 0));
   const tank = tankLitres(spec);
   const fuel = Math.round(tank * (0.15 + r() * 0.8) * 10) / 10;
   // 1974: many cars left unlocked; keys left in idling trucks and cabs at a coffee stop

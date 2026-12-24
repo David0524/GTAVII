@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import RAPIER from '../rapier';
 import { mix, color, positionWorld, mx_noise_float, float, smoothstep, fract, step, max } from 'three/tsl';
 import { createRenderer } from '../../engine/renderer';
+import { PostFX } from '../../render/PostFX';
 import { qualityFromUrl } from '../../engine/quality';
 import { Input } from '../../input/Input';
 import { TouchControls } from '../../ui/TouchControls';
@@ -10,16 +11,25 @@ import { renderThumbnailBlob } from '../thumbnail';
 import { createVehicleFactory, setVehicleViewCamera, updateHeroRing, HERO_RING, type Vehicle, type SkidEvent, type ImpactEvent, type DamageEvent } from '../index';
 import { SkidMarks } from '../SkidMarks';
 import { MODELS } from '../models';
-import { variantOf, heroGenTimes } from '../assets';
+import { variantOf, heroGenTimes, setWearEnabled } from '../assets';
 import { BIKES } from '../twowheel/bikes';
 import type { TwoWheeler } from '../twowheel/TwoWheeler';
 import { SubwayTrain } from '../subway/SubwayTrain';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS } from '../assist';
 import { ZONES } from '../gen/morphs';
+import { setVehicleEnvironment, setVehicleEnvironmentIntensity, setCavityDebug } from '../gen/materials';
+import { vehicleEnvironmentTexture } from '../gen/reflectEnv';
 import { VehicleLights, type VehicleClass } from '../../shared/traffic';
-import { CarLightPool, updateCarLights, setGroundLightLevel } from '../lighting';
+import { TrafficHandoff } from '../handoff';
+import { SHADOW_ONLY_LAYER } from '../traffic';
+import { CarLightPool, updateCarLights, setGroundLightLevel , setRoadWetness, setWetMask } from '../lighting';
 import { VENDOR_SPECS, type VendorPropId } from '../props/vendorModels';
 import type { VendorView } from '../props/VendorProps';
+import { Horse, DUCHESS } from '../horse/Horse';
+import { HorseViews } from '../horse/HorseViews';
+import { Carriage } from '../carriage/Carriage';
+import { Runaway } from '../carriage/runaway';
+import type { GaitInput } from '../horse/gait';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
@@ -82,12 +92,15 @@ export async function runTestLot() {
   scene.background = new THREE.Color(0xb8ad9c);
   scene.fog = new THREE.Fog(0xb0a494, 120, 600);
   try { scene.environment = streetEnvironment(renderer); scene.environmentIntensity = 0.9; } catch (e) { console.warn('env map failed', e); }
+  let vehEnvTex: THREE.Texture | null = null;
+  try { vehEnvTex = vehicleEnvironmentTexture(renderer); setVehicleEnvironment(vehEnvTex); } catch (e) { console.warn('vehicle env failed', e); }
   const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 2000);
   setVehicleViewCamera(camera);
   const sun = new THREE.DirectionalLight(0xffe2bc, 2.4);
   sun.position.set(-40, 60, 25);
   sun.castShadow = quality.shadows;
   sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.layers.enable(SHADOW_ONLY_LAYER); // as engine's cascades: shadow-only casters (traffic LOD2)
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 200 });
   sun.shadow.bias = -0.0004;
   const hemi = new THREE.HemisphereLight(0xbcc4d8, 0x4a3e34, 1.1);
@@ -104,7 +117,15 @@ export async function runTestLot() {
     sun.intensity = THREE.MathUtils.lerp(2.4, 0.12, f);
     hemi.intensity = THREE.MathUtils.lerp(1.1, 0.14, f);
     scene.environmentIntensity = THREE.MathUtils.lerp(0.9, 0.1, f);
+    setVehicleEnvironmentIntensity(THREE.MathUtils.lerp(1, 0.12, f));
     setGroundLightLevel(f);
+  };
+
+  // the engine's post (bloom, halation, grade, grain) for night and lamp checks: ?post=1 or api.setPost(true)
+  let postFx: PostFX | null = null, postOn = params.has('post');
+  const draw = () => {
+    if (postOn) { postFx ??= new PostFX(renderer as THREE.WebGPURenderer, scene, camera, { ...quality, bloom: true }); postFx.render(); }
+    else renderer.render(scene, camera);
   };
 
   // ------------------------------------------------------------------ world
@@ -195,6 +216,9 @@ export async function runTestLot() {
     if (a <= 6) return base + 0.15 * (1 - (u / 6) ** 2); // 2.5% crown at the edge
     return base * Math.max(0, 1 - (a - 6) / 6) + 0.0 * a; // embankment down to the lot
   };
+  /** What a horse or a carriage wheel stands on: the road (hill included), or a block's raised sidewalk. */
+  const onSidewalk = (x: number, z: number) => blocks.some((b) => x >= b.x0 && x <= b.x0 + BLOCK && z >= b.z0 && z <= b.z0 + BLOCK);
+  const groundAt = (x: number, z: number) => (onSidewalk(x, z) ? CURB : roadHeight(x, z));
   {
     const xs: number[] = []; for (let u = -12; u <= 12; u += 1) xs.push(HILL_X + u);
     const zs: number[] = []; for (let z = 190; z >= -130; z -= 2) zs.push(z);
@@ -220,7 +244,7 @@ export async function runTestLot() {
 
   // ------------------------------------------------------------------ vehicles
   const qname = quality.name;
-  const factory = createVehicleFactory({ quality: qname });
+  const factory = createVehicleFactory({ quality: qname, renderer });
   await Promise.race([factory.ready, new Promise((r) => setTimeout(r, 1500))]);
   const skids = new SkidMarks();
   scene.add(skids.mesh);
@@ -230,6 +254,7 @@ export async function runTestLot() {
   const log: string[] = [];
   let player: Vehicle;
   const parked: Vehicle[] = [];
+  const parkedPose = new Map<Vehicle, { x: number; y: number; z: number; yaw: number }>();
   const bikes: TwoWheeler[] = [];
   let riding: TwoWheeler | null = null; // when set, input and camera go to the bike
   let bikeIdx = -1;
@@ -275,7 +300,7 @@ export async function runTestLot() {
     for (let i = 0; i < 4; i++) {
       const v = factory.spawn(world, scene, MODELS[(i * 3 + 1) % 6].id, { x: -8.7 + i * 5.8, y: 0.1, z: 52, yaw: Math.PI }, 10 + i);
       v.brakeLight = false; v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
-      parked.push(v);
+      parked.push(v); parkedPose.set(v, { x: -8.7 + i * 5.8, y: 0.1, z: 52, yaw: Math.PI });
       wire(v, `parked${i}`);
     }
     spawnPlayer();
@@ -287,14 +312,15 @@ export async function runTestLot() {
   let heroOn = !params.has('nohero');
   const prerender = () => {
     if (heroOn) updateHeroRing([player, ...parked], camera.position, HERO_RING[qname]);
-    updateCarLights(carLights, [player, ...parked], camera.position, lastTrafficCands);
+    updateCarLights(carLights, [player, ...parked, ...(handoff ? [...handoff.live.values()].map((e) => e.v) : [])], camera.position, lastTrafficCands);
   };
   if (params.has('night')) setNight(Number(params.get('night')) || 1);
 
   // ------------------------------------------------------------------ traffic (visual-only instanced proxies)
   const nTraffic = mode === 'traffic' ? Number(params.get('n') ?? (qname === 'low' ? 40 : 150)) : 0;
   const traffic = nTraffic ? factory.createTrafficRenderer(nTraffic) : null;
-  const tcars: { vclass: VehicleClass; variant: number; x: number; y: number; z: number; yaw: number; lights: number; lane: number; axis: 0 | 1; dir: number; v: number }[] = [];
+  const tcars: { vclass: VehicleClass; variant: number; x: number; y: number; z: number; yaw: number; lights: number; lane: number; axis: 0 | 1; dir: number; v: number; id: number; speed: number; state: string }[] = [];
+  const handoff = traffic ? new TrafficHandoff(world, scene, factory, { renderer: traffic }) : null;
   if (traffic) {
     scene.add(traffic.object);
     const weights: VehicleClass[] = ['taxi', 'taxi', 'taxi', 'sedan', 'sedan', 'hardtop', 'compact', 'wagon', 'box_truck', 'step_van', 'police', 'bus', 'garbage', 'bicycle', 'motorcycle', 'ambulance', 'mail_truck', 'police_motorcycle', 'fire_engine', 'ice_cream', 'ladder_truck', 'bicycle'];
@@ -302,7 +328,7 @@ export async function runTestLot() {
       const axis = (i % 2) as 0 | 1, dir = i % 4 < 2 ? 1 : -1;
       const lane = Math.floor(i / 4) % 5 - 2;
       const road = lane * (BLOCK + ROAD);
-      tcars.push({ vclass: weights[(i * 7) % weights.length], variant: i, x: 0, y: 0, z: 0, yaw: 0, lights: 0, lane: road + dir * 2.6, axis, dir, v: 4 + (i % 5) });
+      tcars.push({ vclass: weights[(i * 7) % weights.length], variant: i, x: 0, y: 0, z: 0, yaw: 0, lights: 0, lane: road + dir * 2.6, axis, dir, v: 4 + (i % 5), id: i, speed: 4 + (i % 5), state: 'drive' });
       const c = tcars[i];
       const along = ((i * 37) % 300) - 150;
       if (axis === 0) { c.x = c.lane; c.z = along - 50; c.yaw = dir > 0 ? Math.PI : 0; } else { c.z = c.lane - 6; c.x = along; c.yaw = dir > 0 ? -Math.PI / 2 : Math.PI / 2; }
@@ -311,19 +337,24 @@ export async function runTestLot() {
   const moveTraffic = (dt: number) => {
     if (!traffic) return;
     for (const c of tcars) {
+      if (handoff?.isPromoted(c.id)) continue;
       const d = c.v * dt * c.dir;
       if (c.axis === 0) { c.z += d; if (c.z > 100) c.z -= 300; if (c.z < -200) c.z += 300; } else { c.x += d; if (c.x > 150) c.x -= 300; if (c.x < -150) c.x += 300; }
       const brake = Math.sin(c.x * 0.1 + c.z * 0.13) > 0.6;
       c.lights = VehicleLights.Head | (brake ? VehicleLights.Brake : 0) | (c.vclass === 'taxi' && c.variant % 3 === 0 ? VehicleLights.RoofLight : 0)
         | (c.vclass === 'police' && c.variant % 2 === 0 ? VehicleLights.Siren : 0) | (c.variant % 17 === 0 ? VehicleLights.Hazard : 0);
     }
-    lastTrafficCands = traffic.lightCandidates(tcars, camera.position);
-    traffic.setInstances(tcars, camera.position, carLights);
+    // demoted cars rejoin where the physics car stopped (a wrecked one would be parked or despawned by the sim)
+    for (const d of handoff!.update(dt, camera)) { const c = tcars[d.simId]; c.x = d.x; c.z = d.z; c.yaw = d.yaw; }
+    const drawn = handoff!.filter(tcars);
+    lastTrafficCands = traffic.lightCandidates(drawn, camera.position);
+    traffic.setInstances(drawn, camera.position, carLights);
   };
 
   // ------------------------------------------------------------------ vendors (mode=vendors): a row of every prop on the sidewalk
   const vendors = mode === 'vendors' || params.has('vendors') ? factory.createVendorProps(world, scene) : null;
   const vendorViews: VendorView[] = [];
+  const street = factory.createStreetProps(world, scene);
   if (vendors) {
     const ids = Object.keys(VENDOR_SPECS) as VendorPropId[];
     // both sidewalks of the street at x = 0 (kerbs at x = ±6, 0.15 m high), 0.8 m in from the kerb, 3.2 m apart;
@@ -460,29 +491,52 @@ export async function runTestLot() {
     player.update(DT);
     for (const b of bikes) b.update(DT);
     for (const v of parked) v.update(DT);
+    if (handoff) for (const e of handoff.live.values()) e.v.update(DT);
     runTrain(DT);
     vendors?.sync(vendorViews);
     world.step();
     vendors?.update(DT);
+    street.update(DT);
     skids.update(DT);
+    for (const e of horses) {
+      // test driving: move along the heading at the commanded speed, turning at `turn` rad/s
+      // a runaway: an impact after the last step spooks the horse; while it bolts, the bolt drives it
+      if (e.runaway?.impact(DT)) e.runaway.spook();
+      const r = e.runaway?.input(e.input, DT, e.h.gait.v), inp = r?.input ?? e.input;
+      const y = e.h.object.rotation.y + ((e.turn ?? 0) + (r?.turn ?? 0)) * DT;
+      e.h.object.rotation.y = y;
+      const v = e.h.gait.v;
+      e.h.object.position.x -= Math.sin(y) * v * DT; e.h.object.position.z -= Math.cos(y) * v * DT;
+      e.h.update(DT, inp);
+      e.carriage?.update(DT);
+      e.runaway?.sync();
+    }
+    horseViews.sync(horseViewList, DT, camera.position);
     physMs = physMs * 0.95 + (performance.now() - t0) * 0.05;
   };
   let acc = 0;
+  const horses: { h: Horse; input: GaitInput; turn?: number; carriage?: Carriage; runaway?: Runaway }[] = [];
+  const horseViews = new HorseViews(scene, { quality: qname as never });
+  const horseViewList: { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number }[] = [];
 
   const api = {
-    backend, quality: qname, world, scene, camera, renderer,
+    backend, quality: qname, world, scene, camera, renderer, Raycaster: THREE.Raycaster,
+    /** Vehicle reflection environment on/off (A/B boards). */
+    vehicleEnv(on: boolean) { setVehicleEnvironment(on ? vehEnvTex : null); },
     get player() { return player; }, parked, factory, frames, log,
     /** Advance the simulation synchronously (no rendering). */
     simulate(seconds: number) { const n = Math.round(seconds / DT); for (let k = 0; k < n; k++) stepOnce(); updateCamera(seconds); },
     /** Scripted input (null = keyboard/touch). */
     setAuto(i: typeof auto) { auto = i; },
+    setCavityDebug,
     setModel(id: string, v = 0, pose = { x: 0, z: 40, yaw: 0 }) { modelIdx = MODELS.findIndex((m) => m.id === id); variant = v; spawnPlayer(pose.x, pose.z, pose.yaw); },
     setCamera(x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 55) { freeCam = { p: new THREE.Vector3(x, y, z), l: new THREE.Vector3(lx, ly, lz), fov }; },
     clearCamera() { freeCam = null; camera.fov = 55; camera.updateProjectionMatrix(); },
     /** Render one frame (info counters reset first: with the loop paused nothing else resets them). */
-    renderOnce() { if (freeCam) applyFree(); moveTraffic(0); prerender(); renderer.info.reset(); renderer.render(scene, camera); },
+    renderOnce() { if (freeCam) applyFree(); moveTraffic(0); prerender(); renderer.info.reset(); draw(); },
+    setPost(on: boolean) { postOn = on; },
     /** Render now and return the canvas as a PNG data URL (read before the frame is composited). */
-    capture() { if (freeCam) applyFree(); moveTraffic(0); prerender(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
+    capture() { if (freeCam) applyFree(); moveTraffic(0); prerender(); draw(); return renderer.domElement.toDataURL('image/png'); },
     /** Stop / restart the interactive loop (the shot rig drives frames itself). */
     pause() { renderer.setAnimationLoop(null); },
     resume() { renderer.setAnimationLoop(loop); },
@@ -518,13 +572,17 @@ export async function runTestLot() {
       return player.applyHit({ point: target, normal: n, type: 'bullet', source: 'tester' });
     },
     /** Variant options (paint, metallic, vinyl...) of a model. */
+    /** Factory-clean vs worn (for before/after shots); applies to cars spawned after the call. */
+    setWear: (on: boolean) => setWearEnabled(on),
     variantOf: (id: string, v: number) => variantOf(MODELS.find((m) => m.id === id)!, v),
     /** Hero mesh ring on/off (off: every car back to the standard LOD0). */
+    /** Put the lot's parked cars back where they started (after a test shoved them around). */
+    resetParked() { for (const [v, p] of parkedPose) v.setPose(p); },
     setHeroRing(on: boolean) { heroOn = on; if (!on) for (const v of [player, ...parked]) v.setHero(false); },
     /** Resolve once every car's hero mesh has been built (worker), then apply the ring. */
     async heroReady() {
       await Promise.all([player, ...parked].map((v) => v.prefetchHero().catch(() => undefined)));
-      for (let k = 0; k < 8; k++) prerender();
+      for (let k = 0; k < 200; k++) prerender(); // each hero swap is staged over ~12 calls, one car at a time
       return heroGenTimes.slice();
     },
     /** UI thumbnail (renderThumbnailBlob) as a data URL, for the shot rig. */
@@ -534,10 +592,80 @@ export async function runTestLot() {
     },
     /** 0 = afternoon, 1 = night. */
     setNight, get night() { return night; }, carLights,
+    /** Wet roads: lamp streaks on the asphalt and wet paint on the player and parked cars. */
+    setWet(w: number) { setRoadWetness(w); for (const v of [player, ...parked]) v.setWetness(w); },
+    /** Stand-in for the engine's puddle mask: wet in irregular patches (for the streak shots). */
+    setPuddles(on: boolean) { setWetMask(on ? (x, z) => (Math.sin(x * 0.55) * Math.cos(z * 0.38) + Math.sin(z * 0.9 + x * 0.2) * 0.6 > -0.75 ? 1 : 0.05) : null); },
     /** Dent the player at a local point (metres of push), for damage close-ups. */
     dentAt(x: number, y: number, z: number, amount = 0.1, radius = 0.6) { player.object.updateMatrixWorld(); return player.dent(player.object.localToWorld(new THREE.Vector3(x, y, z)), amount, radius); },
-    vendors, vendorViews, traffic, tcars, RAPIER,
+    vendors, vendorViews, street, traffic, tcars, handoff, RAPIER,
+    /** Garage visit: serialize the player, rebuild it from the save (so geometry mods show). */
+    rebuildPlayer() {
+      const save = player.serialize();
+      player.dispose();
+      player = factory.restore(world, scene, save);
+      player.security.keysIn = true; player.isPlayer = true;
+      void player.prefetchHero().catch(() => undefined);
+      wire(player, 'player');
+      return player;
+    },
+    /** Test dressing: a street pole (lamp post / sign pole), solid. */
+    addPole(x: number, z: number, h = 3.2) {
+      const y0 = roadHeight(x, z) > 0 ? roadHeight(x, z) : 0;
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, h, 10), new THREE.MeshStandardNodeMaterial({ color: 0x3a4a3a, roughness: 0.6, metalness: 0.4 }));
+      m.position.set(x, y0 + h / 2, z); m.castShadow = true; scene.add(m);
+      world.createCollider(RAPIER.ColliderDesc.cylinder(h / 2, 0.065).setTranslation(x, y0 + h / 2, z));
+      return y0;
+    },
+    /** Test dressing: a 1970s cobra-head street lamp (8.4 m, arm toward +x) with a warm sodium spot, for night boards. */
+    addStreetLamp(x: number, z: number, intensity = 900, hex = 0xffb070) {
+      const y0 = this.addPole(x, z, 8.4);
+      const mat = new THREE.MeshStandardNodeMaterial({ color: 0x3a4a3a, roughness: 0.6, metalness: 0.4 });
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 8), mat);
+      arm.rotation.z = Math.PI / 2; arm.position.set(x + 1.2, y0 + 8.3, z); scene.add(arm);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.16, 0.32), mat); head.position.set(x + 2.45, y0 + 8.3, z); scene.add(head);
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.02, 0.24), new THREE.MeshBasicNodeMaterial({ color: hex }));
+      lens.position.set(x + 2.45, y0 + 8.21, z); scene.add(lens);
+      const sp = new THREE.SpotLight(hex, intensity, 30, 1.05, 0.6, 2);
+      sp.position.set(x + 2.45, y0 + 8.2, z); sp.target.position.set(x + 2.45, y0, z);
+      sp.castShadow = true; sp.shadow.camera.layers.enable(SHADOW_ONLY_LAYER); sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.0005;
+      scene.add(sp, sp.target);
+      return sp;
+    },
+    /** Test dressing: a brick facade (w x h, facing +z) with window openings' sills and a hoist beam out of the top. */
+    addFacade(x: number, z: number, w = 8, h = 12) {
+      const brick = new THREE.MeshStandardNodeMaterial({ color: 0x7a3e2c, roughness: 0.9 });
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.4), brick);
+      wall.position.set(x, h / 2, z - 0.2); wall.receiveShadow = wall.castShadow = true; scene.add(wall);
+      const dark = new THREE.MeshStandardNodeMaterial({ color: 0x1a1814, roughness: 0.4 });
+      for (let fy = 1; fy < h / 3.2 - 0.3; fy++) for (let k = -1; k <= 1; k++) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 0.02), dark); win.position.set(x + k * 2.4, fy * 3.2 + 0.9, z + 0.005); scene.add(win);
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.16), new THREE.MeshStandardNodeMaterial({ color: 0x9a948a })); sill.position.set(x + k * 2.4, fy * 3.2, z + 0.06); scene.add(sill);
+      }
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.25, 1.4), new THREE.MeshStandardNodeMaterial({ color: 0x3a2a1a, roughness: 0.8 }));
+      beam.position.set(x, h - 0.4, z + 0.5); beam.castShadow = true; scene.add(beam);
+      world.createCollider(RAPIER.ColliderDesc.cuboid(w / 2, h / 2, 0.2).setTranslation(x, h / 2, z - 0.2));
+      return { x, y: h - 0.55, z: z + 1.1 };
+    },
+    /** Horses (procedural body and gaits): add one at a pose and drive it with speed/state (and a turn rate). */
+    addHorse(o: ConstructorParameters<typeof Horse>[0], pose: { x: number; z: number; yaw: number }, input: GaitInput = { speed: 0, state: 'stand' }) {
+      const h = new Horse({ quality: qname as never, ...o });
+      h.setPose(pose.x, 0, pose.z, pose.yaw); scene.add(h.object);
+      h.heightAt = groundAt; // the hill's road and the blocks' raised sidewalks (0.15 m kerbs)
+      h.surfaceAt = (x, z) => (onSidewalk(x, z) ? 'concrete' : 'asphalt');
+      const e = { h, input, turn: 0 }; horses.push(e); return e;
+    },
+    clearHorses() { for (const e of horses) { e.runaway?.dispose(); e.carriage?.dispose(); e.h.dispose(); } horses.length = 0; },
+    /** A park carriage hitched to a horse entry (the horse needs tack 'carriage'); it follows the horse each frame. */
+    addCarriage(e: { h: Horse; carriage?: Carriage }, o: ConstructorParameters<typeof Carriage>[0] = {}) {
+      const c = new Carriage(o); scene.add(c.object); c.heightAt = groundAt; c.hitch(e.h); e.carriage = c;
+      // kinematic bodies for the horse and the cab: they shove what they meet, and an impact spooks the horse
+      (e as { runaway?: Runaway }).runaway = new Runaway(world, c, e.h); return c;
+    },
+    Carriage,
+    horses, Horse, DUCHESS, horseViews, horseViewList,
     hill: { x: HILL_X, heightAt: (x: number, z: number) => roadHeight(x, z) },
+    groundAt,
     moveTraffic,
     stats() {
       const g = player.asset.lod0;
@@ -567,7 +695,7 @@ export async function runTestLot() {
     moveTraffic(dt);
     sun.target.position.copy(player.object.position); sun.position.copy(player.object.position).add(new THREE.Vector3(-40, 60, 25));
     prerender();
-    renderer.render(scene, camera);
+    draw();
     const s = frames.summary();
     const ph = player.physics;
     const info = renderer.info.render;
@@ -578,10 +706,10 @@ export async function runTestLot() {
       `${(Math.abs(ph.speed) * 2.237).toFixed(0)} mph  ${ph.reverse ? 'R' : 'D' + ph.gear}  ${ph.rpm.toFixed(0)} rpm  ` +
       `damage ${(player.damage * 100).toFixed(0)}% ${player.stage}  [F ${(player.zones.front * 100).toFixed(0)} R ${(player.zones.rear * 100).toFixed(0)} L ${(player.zones.left * 100).toFixed(0)} R ${(player.zones.right * 100).toFixed(0)}]\n` +
       `${player.trim} · plate ${player.plate} · ${player.mileage.toFixed(0)} mi · ${player.engineRunning ? 'engine on' : 'ENGINE OFF'} ${player.engine.temp.toFixed(0)}°C${player.engine.overheating ? ' OVERHEATING' : ''} · fuel ${player.fuel.toFixed(1)} L · ${player.security.locked ? 'locked' : 'unlocked'}${player.security.keysIn ? ' keys' : ''}${player.security.hotwired ? ' hot-wired' : ''}\n` +
-      `glass F${player.components.glass.front} R${player.components.glass.rear} L${player.components.glass.left} R${player.components.glass.right} · tyres ${player.components.tyresFlat.map((f) => (f ? 'X' : 'o')).join('')} · radiator ${(player.components.radiator * 100).toFixed(0)}% engine ${(player.components.engine * 100).toFixed(0)}% tank ${(player.components.fuelTank * 100).toFixed(0)}%\n` +
+      `glass F${player.components.glass.front} R${player.components.glass.rear} L${player.components.glass.left} R${player.components.glass.right} · tires ${player.components.tyresFlat.map((f) => (f ? 'X' : 'o')).join('')} · radiator ${(player.components.radiator * 100).toFixed(0)}% engine ${(player.components.engine * 100).toFixed(0)}% tank ${(player.components.fuelTank * 100).toFixed(0)}%\n` +
       `physics ${physMs.toFixed(2)} ms/step (all vehicles)  player ${player.stepMs.toFixed(2)} ms` + (traffic ? `  traffic ${nTraffic} inst ${traffic.lastMs.toFixed(2)} ms` : '') + '\n' +
       log.slice(0, 4).join('\n') + '\n' +
-      (input.isTouch ? 'stick drive · BRAKE · HAND · NEXT model · CAM' : 'WASD drive · Space handbrake · F model · V variant · H lights · B beacon · C cam · R reset · 1-4 dent · 5 crash test · I ignition · G shoot · O overheat · K dead battery · U vapour lock · N bikes · J right a bike'),
+      (input.isTouch ? 'stick drive · BRAKE · HAND · NEXT model · CAM' : 'WASD drive · Space handbrake · F model · V variant · H lights · B beacon · C cam · R reset · 1-4 dent · 5 crash test · I ignition · G shoot · O overheat · K dead battery · U vapor lock · N bikes · J right a bike'),
     );
   };
   renderer.setAnimationLoop(loop);

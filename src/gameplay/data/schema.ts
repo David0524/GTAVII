@@ -76,9 +76,11 @@ export interface ShopDef {
   stock: { item: string; qty: number; price?: number }[]; // qty -1 = unlimited
   /** Needs an introduction (flag) before it will deal: fences. */
   requiresFlag?: string;
+  /** A licensed dealer: firearms and ammunition only to a lead holding this permit (flag `${permit}.${lead}` or `${permit}`). */
+  permit?: string;
 }
 
-export interface GarmentDef { id: string; slot: 'top' | 'bottom' | 'full' | 'shoes' | 'hat' | 'outer'; noun: string; style: string }
+export interface GarmentDef { id: string; slot: 'top' | 'bottom' | 'full' | 'shoes' | 'hat' | 'outer' | 'hair' | 'eyes'; noun: string; style: string }
 export interface OutfitDef {
   id: string;                 // outfit.*
   name: string;
@@ -127,6 +129,8 @@ export interface LeadProfile {
   skills?: Partial<Record<'stamina' | 'strength' | 'shooting' | 'driving' | 'stealth' | 'lockwork', number>>;
   /** 0..1: how well crowds hide them once line of sight breaks (Delphine's "Disappear") */
   crowdCover?: number;
+  /** 0..1: noticing people's tells (Read the Room; Delphine's special): what she sees at a glance, others watch for */
+  perception?: number;
   /** lead abilities agreed with narrative (ENGINE_REQUESTS narrative 11) */
   abilities?: ('old_beat' | 'keys' | 'evidence' | 'disappear' | 'payroll' | 'muscle')[];
 }
@@ -139,6 +143,11 @@ export interface GameplayContent {
   garments: GarmentDef[];
   precincts: PrecinctDef[];
   leads: LeadProfile[];
+  /** clothing stores' goods as narrative writes them ("suit $65"): the closet turns them into pieces */
+  clothing?: { shop: string; sells: string[] }[];
+  /** narrative's luxury.json and brands.json, loaded by the facade (Gameplay.loadLuxury / loadBrands) */
+  luxury?: unknown;
+  brands?: unknown;
 }
 
 /** Validate and normalise loose content. Throws with every problem listed (content bugs should fail loudly in tests). */

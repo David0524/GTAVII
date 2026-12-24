@@ -13,7 +13,12 @@ export interface CoverObject { id: string; c: V3; half: [number, number, number]
 export interface CoverPoint { id: string; obj: string; x: number; y: number; z: number; nx: number; nz: number; height: CoverHeight; edge: -1 | 0 | 1; occupant: string | null }
 
 const SPACING = 0.9, OFFSET = 0.5;
+/** snap reach (m), cover-to-cover reach (m) and the cone (cos) around the stick a swap looks in */
+export const SNAP_REACH = 3.2, SWAP_REACH = 10, SWAP_CONE = 0.7, CORNER_REACH = 2.2;
 export const PROTECT_DOT = -0.35;
+
+/** Cover candidates checked for a clear walk, best first (each is one world ray). */
+export const REACH_CHECKS = 6;
 
 export class CoverSystem {
   readonly objects = new Map<string, CoverObject>();
@@ -61,10 +66,10 @@ export class CoverSystem {
   }
 
   /** Best free cover for an agent at (x,z) against threat (tx,tz). `prefer` biases: 'near' | 'toward' (advance) | 'away' (retreat) | flank angle. */
-  best(x: number, z: number, tx: number, tz: number, o: { maxDist?: number; who?: string; prefer?: 'near' | 'toward' | 'away'; flankFrom?: [number, number]; minThreatDist?: number } = {}) {
+  best(x: number, z: number, tx: number, tz: number, o: { maxDist?: number; who?: string; prefer?: 'near' | 'toward' | 'away'; flankFrom?: [number, number]; minThreatDist?: number; reachable?: (ax: number, az: number, bx: number, bz: number) => boolean } = {}) {
     this.rebuild();
     const maxD = o.maxDist ?? 14;
-    let best: CoverPoint | null = null, bs = -Infinity;
+    const scored: { p: CoverPoint; s: number }[] = [];
     const td0 = Math.hypot(tx - x, tz - z);
     for (const p of this.points) {
       if (p.occupant && p.occupant !== o.who) continue;
@@ -85,13 +90,19 @@ export class CoverSystem {
         s += da > 0.9 ? 2.5 + da : -2;
       }
       if (p.edge !== 0) s += 0.3; // edges let you peek
-      if (s > bs) { bs = s; best = p; }
+      scored.push({ p, s });
     }
-    return best;
+    scored.sort((a, b) => b.s - a.s);
+    if (!o.reachable) return scored[0]?.p ?? null;
+    // only cover he can get to: a straight walk not through a wall (a stick-up man in a lobby doesn't pick the
+    // parked car out on the street); the best few are checked, so a blocked room costs at most a handful of rays
+    for (const c of scored.slice(0, REACH_CHECKS)) if (o.reachable(x, z, c.p.x, c.p.z)) return c.p;
+    return null;
   }
 
-  /** Player: nearest point within reach in roughly the direction of movement (or any if dir is 0). */
-  near(x: number, z: number, dir: [number, number] | null, reach = 2.6): CoverPoint | null {
+  /** Player: nearest point within reach in roughly the direction of movement (or any if dir is 0); with a threat,
+   *  the side of the object that shields you from it wins (GTA V's snap reads the threat as well as the stick). */
+  near(x: number, z: number, dir: [number, number] | null, reach = SNAP_REACH, threat: [number, number] | null = null): CoverPoint | null {
     this.rebuild();
     let best: CoverPoint | null = null, bs = Infinity;
     for (const p of this.points) {
@@ -100,8 +111,50 @@ export class CoverSystem {
       if (d > reach) continue;
       let s = d;
       if (dir && (dir[0] || dir[1])) { const c = (dx * dir[0] + dz * dir[1]) / (d || 1); s -= c * 1.2; if (c < -0.3) continue; }
+      if (threat) s -= this.protection(p, threat[0], threat[1]) * 2.5;
       // facing the cover means the normal points back at us
       if (s < bs) { bs = s; best = p; }
+    }
+    return best;
+  }
+  /** Slide along the same face: the next point to the left (-1) or right (+1) as you face the cover; at the end of the face,
+   *  round the corner onto the adjoining face; null when there's nowhere left to go. */
+  slide(p: CoverPoint, side: -1 | 1): CoverPoint | null {
+    this.rebuild();
+    // facing the cover means looking along -normal; right of that is (nz, -nx)
+    const rx = p.nz, rz = -p.nx;
+    let best: CoverPoint | null = null, bd = Infinity;
+    for (const q of this.points) {
+      if (q === p || q.obj !== p.obj || q.occupant || Math.abs(q.nx - p.nx) > 1e-3 || Math.abs(q.nz - p.nz) > 1e-3) continue;
+      const along = (q.x - p.x) * rx + (q.z - p.z) * rz;
+      if (Math.sign(along) !== side) continue;
+      const d = Math.abs(along); if (d < bd && d <= SPACING * 1.6) { bd = d; best = q; }
+    }
+    if (best) return best;
+    // the end of the face: round the corner onto the adjoining face of the same object (its normal is perpendicular)
+    for (const q of this.points) {
+      if (q.obj !== p.obj || q.occupant || Math.abs(q.nx * p.nx + q.nz * p.nz) > 0.1) continue;
+      const along = (q.x - p.x) * rx + (q.z - p.z) * rz;
+      if (Math.sign(along) !== side) continue;
+      const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd && d <= CORNER_REACH) { bd = d; best = q; }
+    }
+    return best;
+  }
+  /** Cover to cover: the best free point on ANOTHER object within reach, roughly where the stick points; shielded from the threat if there is one. */
+  swapTarget(from: CoverPoint, dir: [number, number], reach = SWAP_REACH, threat: [number, number] | null = null): CoverPoint | null {
+    this.rebuild();
+    const L = Math.hypot(dir[0], dir[1]); if (L < 1e-3) return null;
+    const ux = dir[0] / L, uz = dir[1] / L;
+    let best: CoverPoint | null = null, bs = Infinity;
+    for (const q of this.points) {
+      if (q.obj === from.obj || q.occupant || q.height === 'curb') continue;
+      const dx = q.x - from.x, dz = q.z - from.z, d = Math.hypot(dx, dz);
+      if (d > reach || d < 0.5) continue;
+      const c = (dx * ux + dz * uz) / d; if (c < SWAP_CONE) continue;
+      const prot = threat ? this.protection(q, threat[0], threat[1]) : 1;
+      if (threat && prot <= 0) continue; // never run into the open side
+      const s = d * (1.6 - c) - prot * 2;
+      if (s < bs) { bs = s; best = q; }
     }
     return best;
   }

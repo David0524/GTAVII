@@ -23,5 +23,12 @@
   },
   "barks": "barks.street_tough",
   "scripted": true,
-  "note": "M5 escape."
+  "note": "M5 escape.",
+  "combat": {
+    "weapon": "item.lyle_brandt_45_commissioner",
+    "hp": 130,
+    "nerve": 0.8,
+    "surrender": false,
+    "style": "Professional: takes cover, fires in pairs, flanks. Rarely breaks."
+  }
 }

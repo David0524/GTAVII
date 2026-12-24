@@ -10,3 +10,7 @@
 @font-face { font-family: 'T74 Schola'; font-weight: 700; font-style: normal; font-display: swap; src: url('./T74Schola-700.woff2') format('woff2'); }
 @font-face { font-family: 'T74 Cursor'; font-weight: 400; font-style: normal; font-display: swap; src: url('./T74Cursor-400.woff2') format('woff2'); }
 @font-face { font-family: 'Libre Franklin'; font-weight: 500 900; font-style: normal; font-display: swap; src: url('./LibreFranklin-500-900.woff2') format('woff2'); }
+/* the Pocketbook's hands (tools/fonts/build_hands.py; SIL OFL 1.1, no Reserved Font Name) */
+@font-face { font-family: 'Patrick Hand'; font-weight: 400; font-style: normal; font-display: swap; src: url('./PatrickHand-400.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat'; font-weight: 400 700; font-style: normal; font-display: swap; src: url('./Caveat-400-700.woff2') format('woff2'); }
+@font-face { font-family: 'Cedarville Cursive'; font-weight: 400; font-style: normal; font-display: swap; src: url('./CedarvilleCursive-400.woff2') format('woff2'); }

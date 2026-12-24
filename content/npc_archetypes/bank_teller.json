@@ -13,8 +13,9 @@
     {
       "from": "09:00",
       "to": "15:00",
-      "area": "Ashgrove Trust",
-      "activity": "work"
+      "area": "5th Ave & W 34th St",
+      "activity": "work",
+      "where": "Ashgrove Trust"
     }
   ],
   "density": {
@@ -23,5 +24,6 @@
   },
   "barks": "barks.service",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

@@ -1,0 +1,7 @@
+{
+  "name": "t74-kokoro-render",
+  "private": true,
+  "description": "Build-time only: renders game speech with Kokoro-82M (Apache-2.0 weights). Separate from the root install so the game's own npm install never pulls onnxruntime. Install with: cd tools/audio/kokoro && npm install",
+  "type": "module",
+  "dependencies": { "kokoro-js": "1.2.1" }
+}

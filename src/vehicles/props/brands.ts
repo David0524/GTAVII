@@ -45,7 +45,10 @@ function stripes(look: string | null): number[] | null {
   return cols.length ? cols : null;
 }
 
-export interface VendorBrand { name: string; lines: string[]; umbrellaText: string | null; stripes: number[] | null; source: 'narrative' | 'fallback' | 'generic' }
+export interface VendorBrand {
+  /** Short brand id ('big_cyrus') for Narrative's art keys; null for generic stands. */
+  id: string | null;
+  name: string; lines: string[]; umbrellaText: string | null; stripes: number[] | null; source: 'narrative' | 'fallback' | 'generic' }
 
 /** Brand for a prop and sim variant (index into the brands for that vendor type). */
 export function brandFor(prop: VendorPropId, variant: number): VendorBrand {
@@ -53,9 +56,9 @@ export function brandFor(prop: VendorPropId, variant: number): VendorBrand {
   if (!type) {
     const g = GENERIC[prop];
     const l = g ? g[variant % g.length] : ['', ''];
-    return { name: l[0], lines: l, umbrellaText: null, stripes: null, source: 'generic' };
+    return { id: null, name: l[0], lines: l, umbrellaText: null, stripes: null, source: 'generic' };
   }
   const list = (content?.brands ?? FALLBACK).filter((b) => b.type === type);
   const b = list.length ? list[variant % list.length] : FALLBACK.find((x) => x.type === type)!;
-  return { name: b.name, lines: [b.name.toUpperCase(), b.cart.replace(new RegExp('^' + b.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*·?\\s*'), '')], umbrellaText: b.umbrella, stripes: stripes(b.umbrellaLook), source: content ? 'narrative' : 'fallback' };
+  return { id: b.id.replace(/^brand\./, ''), name: b.name, lines: [b.name.toUpperCase(), b.cart.replace(new RegExp('^' + b.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*·?\\s*'), '')], umbrellaText: b.umbrella, stripes: stripes(b.umbrellaLook), source: content ? 'narrative' : 'fallback' };
 }

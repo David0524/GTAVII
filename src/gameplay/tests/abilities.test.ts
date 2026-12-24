@@ -7,6 +7,8 @@ function stopped(lead: string) {
   const r = rig(lead);
   r.g.addProp('box1', 'call_box', 30, 0, -10);
   r.sim.add('w1', 8, 0, { yaw: Math.atan2(8, 0), nerve: 0.95 });
+  // the same small gun for every lead (Nick starts unarmed: he never fights), so the test measures the crowd, not the kit
+  if (!r.g.inv.weapons(lead).some((w) => r.g.reg.weapon(w).class !== 'melee')) r.g.giveItem(lead, 'item.snub', 1);
   r.g.equip(r.g.inv.weapons(lead).find((w) => r.g.reg.weapon(w).class !== 'melee') ?? 'weapon.fists');
   r.g.crime('shots_fired', { noise: 120 });
   r.until(() => r.has('police', 'stop'), 400);
@@ -42,6 +44,7 @@ test('Disappear: a crowd swallows Delphine faster than Nick', () => {
   const lose = (lead: string) => {
     const r = stopped(lead);
     for (let i = 0; i < 6; i++) r.sim.add(`c${i}`, 2 + (i % 3), 2 + Math.floor(i / 3), { nerve: 1 });
+    r.g.holster(); // gun away, into the crowd (a drawn gun cancels crowd cover for anyone)
     const u = r.g.policeSys.units.get(r.g.hud()!.encounter!.unit)!;
     u.state = 'pursuit'; u.x = 200; u.z = 200; u.lastSeen = [210, 210]; // out of sight, chasing the wrong corner
     r.sim.peds.forEach((p) => (p.cmd = { type: 'cower' }));

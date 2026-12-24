@@ -69,7 +69,11 @@
       "type": "follow",
       "text": "Follow her to her car, Fifth Ave",
       "target": "char.ruth_calloway",
-      "keepWithinM": 60
+      "keepWithinM": 60,
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "Fifth Ave & W 35th St"
+      }
     },
     {
       "id": "o5b",
@@ -122,7 +126,16 @@
     "setFlags": [],
     "unlock": [
       "mission.contact_prints"
-    ]
+    ],
+    "moneyIf": [
+      {
+        "flag": "flag.branch_a_wire",
+        "lead": "char.teddy_arce",
+        "money": 1000,
+        "why": "Calloway's witness expenses"
+      }
+    ],
+    "payNote": "No pay unless Teddy wears the wire (Branch A)."
   },
   "npcs": [
     "char.ruth_calloway",

@@ -77,7 +77,7 @@
       "id": "l_money",
       "speaker": "char.teddy_arce",
       "emotion": "flat",
-      "text": "Yes. Two hundred. In advance.",
+      "text": "Yes. Two hundred. In advance, Carl. Cash, not coffee.",
       "goto": "l_end"
     },
     {

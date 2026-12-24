@@ -26,7 +26,7 @@ export class Record implements Tab {
     const PAGES = [['stats', 'The numbers'], ['checklist', 'Checklist'], ['achievements', 'Achievements']] as const;
     const hero = `<aside class="rc-hero">
         <span class="a-label">Of the city, all told</span><b class="a-num rc-pct">${(done * 100).toFixed(1)}<i>%</i></b>
-        <div class="rc-sub"><span><b class="a-num">${Math.round(walked * 100)}%</b> of the streets walked</span><span><b class="a-num">${got}</b> of ${ach.length} achievements</span></div>
+        <div class="rc-sub"><span><b class="a-num">${Math.round(walked * 100)}%</b> of the streets walked</span>${ach.length ? `<span><b class="a-num">${got}</b> of ${ach.length} achievements</span>` : ''}</div>
         <nav class="rc-pages">${PAGES.map(([v, l]) => `<button data-v="${v}" class="${v === this.view ? 'on' : ''}">${l}</button>`).join('')}</nav>
       </aside>`;
     let body = '';

@@ -44,8 +44,22 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'stumble', kind: 'action', action: 'stumble', seconds: 1.1, fps: 15 },
   { name: 'fall', kind: 'action', action: 'fall_down', seconds: 0.9, fps: 15 },
   { name: 'down', kind: 'action', action: 'down', seconds: 3, fps: 6 },
+  // in bed (sim occupancy pose 'lie': ER and ward patients)
+  { name: 'lie_bed', kind: 'action', action: 'lie_bed', seconds: 4, fps: 6 },
   { name: 'get_up', kind: 'action', action: 'get_up', seconds: 2.4, fps: 12 },
+  // sim incidents (fender-bender acts) and ambient scenarios (act:<name>), drunk walkers
+  { name: 'inspect', kind: 'action', action: 'inspect', seconds: 4, fps: 8 },
+  { name: 'shove', kind: 'action', action: 'shove', seconds: 1.8, fps: 15 },
+  { name: 'details', kind: 'action', action: 'exchange_details', seconds: 4.5, fps: 8 },
+  { name: 'cards', kind: 'action', action: 'play_cards', seconds: 6, fps: 8 },
+  { name: 'cooloff', kind: 'action', action: 'cooloff', seconds: 2.4, fps: 15 },
+  { name: 'slumped', kind: 'action', action: 'slumped', seconds: 6, fps: 6 },
+  { name: 'sweep', kind: 'action', action: 'sweep', seconds: 2.2, fps: 12 },
+  { name: 'walk_drunk', kind: 'move', speed: 0.9, fps: 20, overlay: 'drunk_sway' },
+  { name: 'toss', kind: 'action', action: 'toss_wrapper', seconds: 1.3, fps: 15 },
+  { name: 'shine_customer', kind: 'action', action: 'shine_customer', seconds: 6, fps: 6 },
   // street vendors' work (vendor templates only)
+  { name: 'shuffle', kind: 'action', action: 'monte_shuffle', seconds: 1.6, fps: 15, only: ['vendor'] },
   { name: 'serve', kind: 'action', action: 'vendor_serve', seconds: 3, fps: 12, only: ['vendor'] },
   { name: 'call', kind: 'action', action: 'vendor_call', seconds: 2.4, fps: 12, only: ['vendor'] },
   { name: 'shout', kind: 'action', action: 'vendor_shout', seconds: 2, fps: 12, only: ['vendor'] },
@@ -61,7 +75,17 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
  * restJoints: the template's rest joint positions (character space, metres, shoe lift included).
  * Writes NB*3 vec4 per frame: rows of (worldMatrix × inverseBind).
  */
-export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general'): Baked {
+/** Baked for every template: idles, locomotion, talk, cower and the knock-down chain. The other actions are spread over
+ * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
+ * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
+export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up', 'lie_bed']);
+export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }): Baked {
+  const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
+  const keep = (name: string) => {
+    if (!subset || CORE_CLIPS.has(name) || !optional.includes(name)) return true;
+    const j = optional.indexOf(name), n = optional.length;
+    return ((j - subset.index * subset.extra) % n + n) % n < subset.extra;
+  };
   const clips: BakeClip[] = [];
   const frames: Float32Array[] = [];
   const restOff = new Float32Array(NUM_JOINTS * 3);
@@ -69,6 +93,7 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
   const restPelvis: [number, number, number] = [restOff[3], restOff[4], restOff[5]];
   for (const def of CROWD_SET) {
     if (def.only && !def.only.includes(kind)) continue;
+    if (!keep(def.name)) continue;
     const an = new Animator(lib, restPelvis, p);
     an.setRestJoints(restJoints);
     const dt = 1 / 60;

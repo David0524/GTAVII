@@ -61,6 +61,14 @@ function nearestOnOutline(x: number, z: number): [number, number, number, number
 
 /** Signed distance in metres to the playable edge (the union's outline): positive inside, negative outside. */
 export function edgeDistance(x: number, z: number): number {
+  // fast path (called per agent per frame by the sim): inside the core, its west, north and south edges are all on
+  // the outline, and every other outline point is at x >= the core's east edge, so if one of those three is no farther
+  // than the east edge line, it is the exact answer
+  const C = PLAYABLE_CORE;
+  if (x > C.minX && x < C.maxX && z > C.minZ && z < C.maxZ) {
+    const wns = Math.min(x - C.minX, z - C.minZ, C.maxZ - z);
+    if (wns <= C.maxX - x) return wns;
+  }
   const d = nearestOnOutline(x, z)[0];
   return inPlayable(x, z) ? d : -d; // points on the outline give 0 either way; the core/annex seam is inside
 }

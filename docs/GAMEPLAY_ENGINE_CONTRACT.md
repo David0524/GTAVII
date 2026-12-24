@@ -53,6 +53,13 @@ itself and reads the block standing for vendors; nothing for the engine to wire.
 - Talk: `bindTalk({ nearestTalkable(x, z, r), talk(id) })` puts mission givers on the one context button.
 - Combatants for scripted fights: `g.spawnCombatant({ id, faction, squad, pos, weapon, melee?, hp?, ammo? })`.
 
+Races (`chase` with `race`): `g.beginRace({to: [x, z], rival: simVehicleId})`; gameplay sets the rival's pace with
+sim `setVehicleSpeedMul`; on `race {kind: 'raceWon' | 'raceLost'}` set the flag and continue (losing isn't a fail).
+Getaways (`deliver` with `getaway`): `g.startGetaway({heat, cars, brownout})` when the objective starts; `g.endBrownout()`.
+Stealth sections (narrative's `sneak` / `disguise` objectives): `g.beginStealth(stealthFromObjective(obj, watcherByName, zone))`,
+`g.endStealth()`; on `stealth {kind: 'spotted', resolution: 'bluff'}` run the objective's bluff dialogue, then `g.resolveBluff(ok)`;
+`resolution: 'detected'` → the objective's `onSpotted`. UI reads `g.stealthView()`.
+
 ## 3. Combat input (after)
 One context button: `g.contextAction()` → `{kind, label, target, alt?}` (or listen to `context`); `g.doContextAction(moveDir)`.
 Pad and keyboard, matching UI's touch (tap = main, hold 0.45 s = alternate): call `g.useButton(held, dt)` every frame
@@ -64,7 +71,9 @@ Lock-on: `lockOn()`, `cycleLock(±1)` / `swipeLock(±1)`, `lockTarget(id)`, `loc
 Weapons: `equip(id)`, `holster()`, `drawWeapon()`, `swapWeapon(±1)`, `weaponList()`. Cover: `toggleCover(moveDir)`.
 Melee: `meleeAttack('light'|'heavy')`, `block(on)`, `dodge(dir)`, `grappleAction('shove'|'knee'|'throw', dir)`,
 `struggle()`, `takedown()`, `tackle()`. Other: `surrender(on)`, `throwMolotov(target)`.
-Touch helpers: `touchMode()`, `armed()`, `coverLabel()`, `coverOrRoll(moveDir)`, `setAssist(level)`. `moveDir` is
+Touch helpers: `touchMode()`, `armed()`, `coverLabel()`, `coverOrRoll(moveDir)`, `setAssist(level)`.
+Touch head shots: `nudgeLock(dyPx)` while dragging on the look side with a lock, `releaseNudge()` on lift. Hold fill: `useHold()`.
+`reload()` racks a jammed gun clear. `hit` carries `downed`; the context button offers `spare` ('Leave him be') beside a downed man. `moveDir` is
 `{x, z}` or `[x, z]`. The UI's `gameplayTouch(g, project)` (src/ui/touch/adapters.ts) accepts `Gameplay` as is.
 Heat for the UI: `g.policeSys.phase(playerId)` is the phase pursuit and the HUD use.
 

@@ -10,64 +10,211 @@
  *   zoom=1, lod=n, seed=n, dbg=n|nobump
  */
 import * as THREE from 'three/webgpu';
+import { NPC_MH_HAIR, MH_HAIR_IDS, loadMhHair } from '../build/hairMap';
 import { normalGeometry, attribute, vec3, vec2, float, texture, uv } from 'three/tsl';
 import { createRenderer } from '../../engine/renderer';
-import { createCharacterFactory, type CharacterFactory, type Character } from '../index';
+/** the test page's renderer (scene=warmup's compile and shadow pass) */
+let testRenderer: any = null;
+import { applyCover } from '../gameplayHooks';
+import { createCharacterFactory, type CharacterFactory, type Character, type CastEntry } from '../index';
 import { characterMaterial, surfaceNodes, skinMaps } from '../render/materials';
-import type { AgentView } from '../crowd/CrowdRenderer';
+import { propFor, type AgentView } from '../crowd/CrowdRenderer';
 import { hash2 } from '../util/rng';
 import { generateAppearance } from '../body/appearance';
 import { tintFor } from '../heads/rocketbox';
+import type { WeaponKind } from '../build/weapons';
 
 const qp = new URLSearchParams(location.search);
 const num = (k: string, d: number) => (qp.has(k) ? +qp.get(k)! : d);
+// ?t= captures are meant to repeat exactly: seed Math.random (animator idle phases etc.)
+if (qp.has('t')) { let s = 0x9e3779b9 ^ num('rseed', 1); Math.random = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+
+const weaponTest = new Map<Character, { at?: [number, number, number]; crouch?: boolean; fire?: boolean }>();
 
 export async function runCharactersTest() {
   const scene = qp.get('scene') ?? 'lineup';
   const { renderer, backend } = await createRenderer(document.getElementById('app')!, 1);
+  testRenderer = renderer;
   const world = new THREE.Scene();
   world.background = new THREE.Color(0x2a2522);
   world.fog = new THREE.Fog(0x2a2522, 60, 260);
   const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 400);
   // late-afternoon light: warm key, cool sky fill, back rim
+  // &atmo=day|night|lamp: the engine's own atmosphere (sun, sky hemisphere, time of day; shadows on) instead of the studio
+  // set, so seams and skin are judged under in-game light (oversight on board 109); lamp: night plus a warm interior bulb
+  if (qp.has('atmo') && scene !== 'street') {
+    const { Atmosphere } = await import('../../world/Atmosphere');
+    const { setTime } = await import('../../world/Clock');
+    const mode = qp.get('atmo');
+    setTime(mode === 'day' ? '13:30' : '22:30');
+    const atmo = new Atmosphere(world); atmo.envEnabled = false;
+    try { atmo.enableShadows(renderer as unknown as THREE.WebGPURenderer, 2048); } catch { /* WebGL fallback: no shadows */ }
+    atmo.update();
+    if (mode === 'lamp') { const bulb = new THREE.PointLight(0xffc488, 6, 6, 2); bulb.position.set(0.9, 2.0, 1.2); bulb.castShadow = true; bulb.shadow.bias = -0.002; bulb.shadow.normalBias = 0.02; bulb.shadow.mapSize.set(1024, 1024); world.add(bulb); }
+  } else
   if (scene !== 'street') { // the street scene uses the engine's atmosphere
+  if (qp.has('backlit')) {
+    // backlit check (ears, nostrils, the rim of a cheek: where skin transmission and SSS show): a strong warm key from
+    // behind and to the side, a weak cool fill from the front
+    world.add(new THREE.HemisphereLight(0xb0bcd0, 0x30281f, 0.45));
+    const key = new THREE.DirectionalLight(0xffdcb0, 4.0); key.position.set(-3, 2.2, -6); world.add(key);
+    const fill = new THREE.DirectionalLight(0xc8d4ff, 0.35); fill.position.set(3, 2, 6); world.add(fill);
+  } else {
   world.add(new THREE.HemisphereLight(0xc8d2e6, 0x4a3c30, 1.25));
   const sun = new THREE.DirectionalLight(0xffe8cc, 2.6); sun.position.set(4, 7, 6); world.add(sun);
   const rim = new THREE.DirectionalLight(0xc0d0ff, 1.0); rim.position.set(-5, 3, -6); world.add(rim);
   }
+  }
   const quality = (qp.get('quality') ?? 'high') as 'low' | 'high';
-  const factory = await createCharacterFactory({ quality, renderer: qp.has('noktx') ? undefined : renderer });
+  const tF = performance.now();
+  if (qp.has('oldbump')) (globalThis as { __oldBump?: boolean }).__oldBump = true;
+  if (qp.has('nolayer')) (globalThis as { __noLayer?: boolean }).__noLayer = true;
+  // the test scenes spawn leads and cast synchronously: their heads load up front here (?lazyheads: the game's on-demand path)
+  const factory = await createCharacterFactory({ quality, renderer: qp.has('noktx') ? undefined : renderer, eagerHeads: !qp.has('lazyheads') });
+  const factoryMs = performance.now() - tF;
   if (qp.get('dbg') === 'n') { const mm = characterMaterial(); mm.colorNode = normalGeometry.mul(0.5).add(0.5); mm.normalNode = null; }
   if (qp.get('dbg') === 'skin2') { const mm = characterMaterial(); const u = attribute('uv1', 'vec3'); mm.colorNode = texture(skinMaps.strip, vec2(u.x, float(1).sub(u.y).add(5).div(18))).rgb.sub(0.5).mul(6).add(0.5); mm.normalNode = null; }
   if (qp.get('dbg') === 'skin3') { const mm = characterMaterial(); mm.colorNode = texture(skinMaps.strip, uv()).rgb; mm.normalNode = null; }
   if (qp.get('dbg') === 'uv1') { const mm = characterMaterial(); mm.colorNode = attribute('uv1', 'vec3').mul(vec3(1, 1, 1 / 18)); mm.normalNode = null; }
   if (qp.get('dbg') === 'skin') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().skinDet; mm.normalNode = null; }
+  if (qp.get('dbg') === 'm0') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().m0.xyz; mm.normalNode = null; }
+  if (qp.get('dbg') === 'col') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().color; mm.normalNode = null; (mm as any).lightsNode = null; mm.emissiveNode = surfaceNodes().color; }
   if (qp.get('dbg') === 'fabric') { const mm = characterMaterial(); mm.colorNode = surfaceNodes().detail; mm.normalNode = null; }
   if (qp.get('dbg') === 'nobump') characterMaterial().normalNode = null;
+  // dbg=slot: skin grey, top red, bottom blue, outer green, shoes yellow, accessories magenta (which piece is showing where)
+  if (qp.get('dbg') === 'slot') { const mm = characterMaterial(); const sl = attribute('slot', 'float'); mm.colorNode = sl.lessThan(0.5).select(vec3(0.5), sl.lessThan(1.5).select(vec3(0.9, 0.1, 0.1), sl.lessThan(2.5).select(vec3(0.1, 0.2, 0.9), sl.lessThan(3.5).select(vec3(0.1, 0.8, 0.1), sl.lessThan(4.5).select(vec3(0.9, 0.9, 0.1), vec3(0.9, 0.1, 0.9)))))); mm.normalNode = null; }
   factory.setClimate({ heat: 0.7 });
-  const report: any = { backend, scene, note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
+  const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
-  if (scene === 'lineup' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors') tick = await lineup(world, camera, factory, scene, report);
+  if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants' || scene === 'warmup') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
+  else if (scene === 'ride') {
+    // mounted officer on a stand-in horse (vehicles' Horse has the real one: h.anchors() gives these same points). The saddle
+    // trots (2.4 Hz, 3.5 cm) and pitches a little; &gait=walk slows it (1.6 Hz, 1.5 cm)
+    const horse = new THREE.Group(); world.add(horse);
+    const coat = new THREE.MeshStandardNodeMaterial({ color: 0x4a2e1c, roughness: 0.6 });
+    const barrel = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 1.0, 6, 16), coat); barrel.rotation.x = Math.PI / 2; barrel.scale.set(1, 1, 1.18); barrel.position.set(0, 1.24, 0); horse.add(barrel);
+    const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.6, 4, 12), coat); neck.position.set(0, 1.55, 0.78); neck.rotation.x = -0.75; horse.add(neck);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.5), coat); head.position.set(0, 1.78, 1.12); head.rotation.x = 0.5; horse.add(head);
+    for (const [x, z] of [[-0.18, 0.55], [0.18, 0.55], [-0.18, -0.55], [0.18, -0.55]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 1.0, 8), coat); l.position.set(x, 0.55, z); horse.add(l); }
+    const saddleM = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.5), new THREE.MeshStandardNodeMaterial({ color: 0x2a1a10, roughness: 0.5 })); horse.add(saddleM);
+    const walk = qp.get('gait') === 'walk', fq = walk ? 1.6 : 2.4, amp = walk ? 0.015 : 0.035;
+    let t = 0;
+    const anchors = () => {
+      const y = 1.53 + amp * Math.sin(t * fq * Math.PI * 2), pitch = (walk ? 0.01 : 0.025) * Math.sin(t * fq * Math.PI * 2 + 1);
+      const saddle = new THREE.Matrix4().makeRotationX(pitch).setPosition(0, y, -0.05);
+      saddleM.position.set(0, y - 0.02, -0.05); saddleM.rotation.x = pitch;
+      return { saddle, stirrupL: new THREE.Vector3(0.33, y - 0.78, -0.02), stirrupR: new THREE.Vector3(-0.33, y - 0.78, -0.02), bitL: new THREE.Vector3(0.06, 1.7, 1.3), bitR: new THREE.Vector3(-0.06, 1.7, 1.3) };
+    };
+    const rider = factory.spawn(world, { seed: 7, archetype: 'npc.beat_cop' });
+    rider.setRide(anchors);
+    camera.position.set(qp.has('front') ? 0.4 : 3.4, 1.9, qp.has('front') ? 3.6 : 1.8); camera.lookAt(0, 1.4, 0.1);
+    tick = (dt) => { t += dt; rider.update(dt); };
+    report.ride = { gait: walk ? 'walk' : 'trot' };
+  }
   else if (scene === 'street') tick = await (await import('./StreetTest')).street(world, camera, factory, report, qp);
   else if (scene === 'move') tick = (await import('./MoveCourse')).moveCourse(world, camera, factory, report, qp);
   else if (scene === 'ict') tick = await (await import('./IctTest')).ictScene(world, camera, report, qp);
+  // ?sss=1: render through a post pipeline with the separable skin SSS (sss=0: the same pipeline, SSS off, for A/B)
+  let draw = () => renderer.render(world, camera);
+  if (qp.has('sss')) {
+    const { skinSSS, sssUniforms } = await import('../render/skinSSS');
+    const { skinPost, skinMRT } = await import('../render/skinLighting');
+    skinMRT.enabled = true;
+    const { pass, mrt, output, vec4: v4, renderOutput } = await import('three/tsl');
+    const post = new THREE.PostProcessing(renderer as unknown as THREE.WebGPURenderer);
+    const sp = pass(world, camera, { samples: 4 }); sp.setMRT(mrt({ output, sss: v4(0) }));
+    const on = qp.get('sss') !== '0';
+    sssUniforms.strength.value = on ? 1 : 0; skinPost.value = on ? 1 : 0;
+    if (qp.has('sssw')) sssUniforms.width.value = num('sssw', 1);
+    const col = qp.get('sssdbg') ? sp.getTextureNode('sss') : skinSSS(sp.getTextureNode('output'), sp.getTextureNode('sss'), sp.getTextureNode('depth'), camera);
+    post.outputNode = col; void renderOutput;
+    draw = () => post.render();
+  }
   const simT = qp.has('t') ? num('t', 0) : -1;
   const frameMs: number[] = [];
   if (simT >= 0) {
     const steps = Math.round(simT * 60);
     for (let i = 0; i < steps; i++) tick(1 / 60);
     if (report.waitFor) { await report.waitFor(tick); delete report.waitFor; }
-    renderer.render(world, camera); // warm-up (shader compile)
-    for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); renderer.render(world, camera); frameMs.push(performance.now() - t0); }
+    // &seamcheck=1: open neck edges visible from 8 cameras (test/seamCheck.ts; tests/neck-seam.test.ts)
+    if (qp.has('seamcheck')) {
+      const { seamCheck } = await import('./seamCheck');
+      const { JOINT_INDEX } = await import('../rig');
+      report.seam = lineupChars.map((c) => {
+        const bones = (c as any).bones as THREE.Bone[], neck = new THREE.Vector3();
+        c.object.updateMatrixWorld(true);
+        const a = bones[(JOINT_INDEX as any).neck_01].getWorldPosition(new THREE.Vector3()), h = bones[(JOINT_INDEX as any).Head].getWorldPosition(new THREE.Vector3());
+        neck.copy(a).lerp(h, 0.3);
+        const r = seamCheck(c.object, (c as any).meshes, neck, c.object.visible ? camera.position.clone() : undefined);
+        if (r.probes?.length) seamTone.push({ hero: c.desc.hero ?? '', p: r.probes });
+        if (qp.get('seamcheck') === 'show' && r.probes?.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(r.probes.flatMap((q) => q.slice(18, 21)), 3)); const pts = new THREE.Points(g, new THREE.PointsNodeMaterial({ color: 0x00ff40, size: 6, sizeAttenuation: false, depthTest: false })); pts.renderOrder = 1000; c.object.parent!.add(pts); }
+        delete r.probes;
+        // &seamcheck=show: the visible open edges drawn in red over the frame
+        if (qp.get('seamcheck') === 'show') for (const [L, col] of [[r.lines, 0xff0000], [r.linesBody, 0x2080ff]] as const) { if (!L?.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); const ls = new THREE.LineSegments(g, new THREE.LineBasicNodeMaterial({ color: col, depthTest: false })); ls.renderOrder = 999; c.object.parent!.add(ls); }
+        delete r.lines; delete r.linesBody;
+        return { hero: c.desc.hero, ...r };
+      });
+    }
+    draw(); // warm-up (shader compile)
+    for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); draw(); frameMs.push(performance.now() - t0); }
     report.renderMsSoftware = frameMs;
     // static capture: stop rendering so the headless screenshot isn't starved by software frames
-    requestAnimationFrame(() => { renderer.render(world, camera); (window as any).__CHAR = { ready: true, report }; });
+    // ?readback=1: the frame as a PNG in the report, copied off the canvas in the same task as the draw (headless WebGPU
+    // never presents the canvas to a page screenshot): report.readback = { coverage (share of non-background pixels), png }
+    if (qp.has('readback')) {
+      // rendered into a target (same scene and camera) and read back: a WebGPU canvas is cleared once presented
+      const W = 400, H = Math.round(400 * innerHeight / innerWidth), rt = new THREE.RenderTarget(W, H);
+      const r = renderer as unknown as THREE.WebGPURenderer;
+      r.setRenderTarget(rt); r.render(world, camera); r.setRenderTarget(null);
+      const px = await r.readRenderTargetPixelsAsync(rt, 0, 0, W, H) as Uint8Array;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const cx = cv.getContext('2d')!, im = cx.createImageData(W, H);
+      // WebGPU rows run top-down, WebGL bottom-up
+      for (let y = 0; y < H; y++) { const sy = backend === 'webgpu' ? y : H - 1 - y; im.data.set(px.subarray(sy * W * 4, sy * W * 4 + W * 4), y * W * 4); }
+      cx.putImageData(im, 0, 0);
+      const d = im.data, bg = [0x2a, 0x25, 0x22]; let hit = 0;
+      for (let k = 0; k < W * H; k++) if (Math.abs(d[k * 4] - bg[0]) + Math.abs(d[k * 4 + 1] - bg[1]) + Math.abs(d[k * 4 + 2] - bg[2]) > 24) hit++;
+      report.readback = { coverage: +(hit / (W * H)).toFixed(4), png: cv.toDataURL('image/png') };
+    }
+    // &seamcheck=..&tone: the colour across the head's bottom edge where the camera sees it (CIE76 ΔE of 3×3 px means 6 mm
+    // above vs below), against a control pair on the head's own skin 12/24 mm up: a tone break fails even with no open
+    // edge (oversight: Albertine's throat line). Rendered to a 600 px wide target (same scene and camera).
+    if (qp.has('tone') && seamTone.length) {
+      const W = 600, H = Math.round(600 * innerHeight / innerWidth), rt = new THREE.RenderTarget(W, H);
+      const r = renderer as unknown as THREE.WebGPURenderer;
+      r.setRenderTarget(rt); r.render(world, camera); r.setRenderTarget(null);
+      const px = await r.readRenderTargetPixelsAsync(rt, 0, 0, W, H) as Uint8Array;
+      const at = (x: number, y: number, z: number) => {
+        const v = new THREE.Vector3(x, y, z).project(camera); const sx = Math.round((v.x * 0.5 + 0.5) * W), sy0 = Math.round((v.y * 0.5 + 0.5) * H), sy = backend === 'webgpu' ? H - 1 - sy0 : sy0;
+        let rr = 0, gg = 0, bb = 0, n = 0;
+        for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const X = sx + dx, Y = sy + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = (Y * W + X) * 4; rr += px[k]; gg += px[k + 1]; bb += px[k + 2]; n++; }
+        return n ? [rr / n, gg / n, bb / n] : null;
+      };
+      const lab = (c: number[]) => { const l = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); const X = (0.4124 * l[0] + 0.3576 * l[1] + 0.1805 * l[2]) / 0.9505, Y = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2], Z = (0.0193 * l[0] + 0.1192 * l[1] + 0.9505 * l[2]) / 1.089; const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116); return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))]; };
+      const dE = (a: number[] | null, b: number[] | null) => { if (!a || !b) return null; const A = lab(a), B = lab(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
+      const med = (xs: number[]) => { const s2 = [...xs].sort((x, y) => x - y); return s2.length ? s2[Math.floor(s2.length / 2)] : 0; };
+      const p90 = (xs: number[]) => { const s2 = [...xs].sort((x, y) => x - y); return s2.length ? s2[Math.floor(s2.length * 0.9)] : 0; };
+      report.tone = seamTone.map(({ hero, p }) => {
+        // per probe: the step across the seam beyond the larger of the two same-side steps (the skin's own gradient there)
+        const seam: number[] = [], excess: number[] = [];
+        for (const q of p) {
+          const s1 = dE(at(q[0], q[1], q[2]), at(q[3], q[4], q[5])), h1 = dE(at(q[6], q[7], q[8]), at(q[9], q[10], q[11])), b1 = dE(at(q[12], q[13], q[14]), at(q[15], q[16], q[17]));
+          if (s1 === null || h1 === null || b1 === null) continue;
+          // a thin line on the seam (a crease, a lit lip): the seam point against the mean of its ±4 mm neighbours
+          const a0 = at(q[0], q[1], q[2]), a1 = at(q[3], q[4], q[5]), mid = at(q[18], q[19], q[20]);
+          const line = a0 && a1 && mid ? dE(mid, a0.map((x, k) => (x + a1[k]) / 2)) ?? 0 : 0;
+          seam.push(s1); excess.push(Math.max(s1, line) - Math.max(h1, b1));
+        }
+        return { hero, n: seam.length, seamMed: +med(seam).toFixed(2), excessMed: +med(excess).toFixed(2), excessP90: +p90(excess).toFixed(2) };
+      });
+    }
+    requestAnimationFrame(() => { draw(); (globalThis as { gc?: () => void }).gc?.(); const pm = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (pm) report.heapMB = +(pm.usedJSHeapSize / 1048576).toFixed(1); report.texRelease = { ...((globalThis as Record<string, unknown>).__charTexRelease as object ?? {}) }; (window as any).__CHAR = { ready: true, report }; });
   } else {
     const clock = new THREE.Timer();
-    renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); renderer.render(world, camera); });
-    (window as any).__CHAR = { ready: true, report };
+    renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); draw(); });
+    setTimeout(() => { (globalThis as { gc?: () => void }).gc?.(); const pm2 = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (pm2) report.heapMB = +(pm2.usedJSHeapSize / 1048576).toFixed(1); report.texRelease = { ...((globalThis as Record<string, unknown>).__charTexRelease as object ?? {}) }; (window as any).__CHAR = { ready: true, report }; }, 1500);
   }
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
   document.getElementById('loading')?.remove();
@@ -79,9 +226,12 @@ function floor(world: THREE.Scene, size = 60, color = 0x4c4642) {
 }
 
 // ------------------------------------------------------------------------------------------------
+let lineupChars: Character[] = [];
+const seamTone: { hero: string; p: number[][] }[] = [];
 async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: CharacterFactory, scene: string, report: any) {
   floor(world);
-  const chars: Character[] = [];
+  if (qp.get('idle')?.startsWith('rb_') || qp.has('ambient')) report.ambient = await factory.loadAmbientClips();
+  const chars: Character[] = lineupChars = [];
   const zoom = qp.get('zoom');
   if (scene === 'rocketbox') {
     // Faces A/B: each lead with its altered Rocketbox-based head beside the same lead with our
@@ -89,11 +239,15 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const act = num('act', 1);
     if (!qp.has('pool')) for (const hero of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) {
       // Delphine's candidate head isn't preloaded as a lead (no matching base); load it to compare
-      const cand = /delphine/.test(hero) && factory.heads?.lead('lead_delphine') ? { rbHead: await factory.heads.load('lead_delphine'), ourHair: false } : {};
+      // h_<lead>=<head id>: a candidate head for that lead (ICT boards for sign-off); our hair cards
+      // unless the head grows its own
+      const short = hero.split('.')[1].split('_')[0], hid = qp.get(`h_${short}`) ?? (short === 'delphine' ? qp.get('dhead') ?? 'lead_delphine' : null);
+      const he = hid ? factory.heads?.index.find((h) => h.id === hid) : null;
+      const cand = he && factory.heads ? { rbHead: await factory.heads.load(he.id), ourHair: !he.ownHair } : {};
       chars.push(factory.spawn(world, { seed: 1, hero, act, overrides: { hat: null, ...cand, ...(qp.has('rbhair') ? { ourHair: false } : {}), ...JSON.parse(qp.get('ov') ?? '{}') } }));
       chars.push(factory.spawn(world, { seed: 1, hero, act, overrides: { hat: null, rbHead: false } }));
     }
-    if (qp.has('pool')) {
+    if (qp.has('pool') && !qp.has('heads')) {
       chars.length = 0;
       const heads = factory.heads!;
       const used = new Set<string>();
@@ -106,16 +260,43 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
         i++;
       }
     }
-    report.heads = chars.map((c) => ({ hero: c.desc.hero, head: (c.desc.overrides?.rbHead as any)?.id ?? null, tris: c.stats.tris, draws: c.stats.draws }));
+    if (qp.has('heads')) {
+      // given pool heads (heads=ict: every ICT pool head), each on a generated pedestrian that fits
+      // its tag (sex, age band, a hairstyle its scalp shells can show)
+      for (const c of chars) c.object.removeFromParent();
+      chars.length = 0;
+      const heads = factory.heads!;
+      const want = qp.get('heads') === 'ict' ? heads.pool.filter((h) => h.id.startsWith('ict_')).map((h) => h.id) : qp.get('heads')!.split(',');
+      for (const [k, id] of want.entries()) {
+        const e = heads.pool.find((h) => h.id === id); if (!e?.tag) continue;
+        const others = new Set(heads.pool.map((h) => h.id).filter((x) => x !== id));
+        let seed = 0, a = null as ReturnType<typeof generateAppearance> | null;
+        for (let s = 0; s < 4000; s++) {
+          const q = generateAppearance(hash2(7300 + k * 31, s)), cat = /afro/.test(q.hair.style) ? 'curly' : q.hair.style === 'bald' || q.hair.style === 'buzz' ? 'bald' : '';
+          // (bald is rare in generation: any short-haired man of the band stands in, styled bald below)
+          const catOk = cat === e.tag.hair || (e.tag.hair === 'bald' && q.hair.style === 'short');
+          if (!catOk) continue;
+          // the same gate the crowd uses (sex, age, ancestry, tone after tint): only this head may pass
+          const qq = e.tag.hair === 'bald' ? { ...q, hair: { ...q.hair, style: 'bald' as const } } : q;
+          if (heads.pick(qq, others) === id) { seed = hash2(7300 + k * 31, s); a = q; break; }
+        }
+        if (!a) { console.warn('no pedestrian for', id); continue; }
+        const asset = await heads.load(id);
+        const hair = e.tag.hair === 'bald' && !/bald|buzz/.test(a.hair.style) ? { hair: { style: 'bald' } } : {};
+        chars.push(factory.spawn(world, { seed, overrides: { hat: null, glasses: null, rbHead: asset, headTint: tintFor(asset, a.skin.tone), ...hair } }));
+      }
+    }
+
+    report.heads = chars.map((c) => ({ hero: c.desc.hero, head: (c.desc.overrides?.rbHead as any)?.id ?? null, tris: c.stats.tris, draws: c.stats.draws, style: c.appearance.hair.style, meshes: (c as any).meshes?.map((m: any) => m.name || m.geometry?.index?.count / 3) }));
   } else if (scene === 'hair') {
     // every hair style on a head; women's and men's styles on matching seeds; hats off
     const styles = (qp.get('styles') ?? 'short,sidePart,slick,combOver,pompadour,feathered,shag,earLength,bob,flip,longStraight,ponytail,braid,updo,setCurls,afro,afroShort,curlyMid,cornrows,buzz').split(',');
-    const W = ['bob', 'flip', 'longStraight', 'ponytail', 'braid', 'updo', 'setCurls'];
+    const W = ['bob', 'flip', 'longStraight', 'ponytail', 'braid', 'updo', 'setCurls', 'pageboy', 'pixie', 'centerPart', 'pressedCurl'];
     styles.forEach((style, i) => {
       const female = W.includes(style) || (style === 'shag' || style === 'feathered' || style === 'afro') && i % 2 === 1;
-      const old = style === 'combOver' || style === 'setCurls';
+      const old = style === 'combOver' || style === 'setCurls' || style === 'pressedCurl';
       let seed = 900 + i * 53;
-      for (let s = 0; s < 400; s++) { const a = generateAppearance(hash2(seed, s)); if ((a.sex < 0.5) === female && (old ? a.age > 50 : a.age < 45) && (style.startsWith('afro') || style === 'cornrows' || style === 'curlyMid' ? a.hair.texture > 0.7 : a.hair.texture < 0.5)) { seed = hash2(seed, s); break; } }
+      for (let s = 0; s < 400; s++) { const a = generateAppearance(hash2(seed, s)); if ((a.sex < 0.5) === female && (old ? a.age > 50 : a.age < 45) && (style.startsWith('afro') || style === 'cornrows' || style === 'curlyMid' || style === 'pressedCurl' ? a.hair.texture > 0.7 : a.hair.texture < 0.5)) { seed = hash2(seed, s); break; } }
       const hair: Record<string, unknown> = { style };
       if (style === 'combOver') Object.assign(hair, { thinning: 0.8, recession: 0.7 });
       if (style !== 'combOver') Object.assign(hair, { thinning: 0, recession: female ? 0 : 0.2 });
@@ -143,6 +324,44 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       else Object.assign(ov, { outer: null });
       chars.push(factory.spawn(world, { seed, overrides: ov }));
     });
+  } else if (scene === 'seeds') {
+    // plain generated pedestrians by seed (&s=299,366): the crowd's near-ring look for a given seed
+    for (const sd of (qp.get('s') ?? '1').split(',').map(Number)) chars.push(factory.spawn(world, { seed: sd }));
+  } else if (scene === 'cast') {
+    // narrative's supporting cast (fixtures copied from content/cast), in the close-up set: pool heads + garment kits
+    // (&ids=char.x,char.y picks; &plain=1: the old path, our generated head and pieces)
+    const all = [...(await import('./fixtures/cast_principals.json')).default, ...(await import('./fixtures/cast_secondary.json')).default, ...((d: unknown) => (Array.isArray(d) ? d : (d as { characters: unknown[] }).characters))((await import('./fixtures/cast_side.json')).default)] as CastEntry[];
+    await factory.registerCast(all);
+    const ids = qp.get('ids')?.split(',') ?? ['char.carl_mayhew', 'char.odessa_pruitt', 'char.walter_hollis', 'char.vic_prentiss', 'char.delroy_tate', 'char.anna_moretti', 'char.bernard_ostrow', 'char.manny_soto', 'char.mi_sook_baek'];
+    // &cine=1: cutscene detail (factory.preloadCine first)
+    const cine = qp.has('cine');
+    if (cine) { const t = performance.now(); await factory.preloadCine(ids); report.cinePreloadMs = Math.round(performance.now() - t); }
+    // &async=1: factory.spawnAsync (staged build); the report lists each build stage's main-thread ms
+    for (const id of ids) {
+      const d = { seed: 1, hero: id, cine, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} };
+      const c = qp.has('async') ? await factory.spawnAsync(world, d) : factory.spawn(world, d);
+      chars.push(c);
+      if (qp.has('async')) { (report.stages ??= {})[id] = (c.stats as { stagesMs?: number[] }).stagesMs; (report.stageTags ??= {})[id] = (c.stats as { stagesTag?: string[] }).stagesTag; }
+    }
+  } else if (scene === 'warmup') {
+    // the factory's warm-up, as the engine runs it at title: report how long warmup(), and compileAsync take
+    const g = new THREE.Group(); world.add(g);
+    const t0 = performance.now(); const done = await factory.warmup(g); const t1 = performance.now();
+    await testRenderer.compileAsync?.(world, camera); const t2 = performance.now();
+    const t3 = performance.now(); // (shadow variants: the engine's warm pass draws with the real sun and cascades)
+    let meshes = 0; g.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
+    report.warmup = { spawnMs: Math.round(t1 - t0), compileMs: Math.round(t2 - t1), shadowMs: Math.round(t3 - t2), meshes };
+    done();
+  } else if (scene === 'occupants') {
+    // interior occupants (sim occupancy roles, npc.occupant.<role>): one of each work role; &bed=1 adds a ward patient in bed
+    // the authored hairs a near NPC takes (build/hairMap.ts): loaded before the spawns (the engine loads them on first need)
+    if (NPC_MH_HAIR) await Promise.all(MH_HAIR_IDS.map((h) => loadMhHair(h)));
+    const ids = qp.get('roles')?.split(',') ?? ['staff_nurse', 'staff_doctor', 'staff_orderly', 'staff_teller', 'staff_usher', 'staff_desk_clerk', 'staff_bellhop', 'staff_desk_sergeant', 'staff_guard', 'public_patient_bed'];
+    ids.forEach((id, i) => {
+      const c = factory.spawn(world, { seed: num('seed', 7) * 97 + i * 31, archetype: id === 'staff_desk_sergeant' ? 'npc.beat_cop' : `npc.occupant.${id}` });
+      if (id === 'public_patient_bed') void c.animator.play('lie_bed', { loop: true, blendIn: 0.01 }).catch(() => {});
+      chars.push(c);
+    });
   } else if (scene === 'vendors') {
     // street vendors (sim archetypes): one of each, wardrobe presets from src/characters/wardrobe/outfit.ts
     const ids = ['cart_vendor', 'grocer', 'flower_seller', 'news_vendor', 'shoeshine', 'peddler', 'monte_dealer', 'monte_shill', 'monte_lookout'];
@@ -152,14 +371,78 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       const c = factory.spawn(world, { seed: num('seed', 7) * 101 + i * 13, archetype: `npc.${id}` });
       if (id === 'monte_lookout') c.animator.setIdle('idle_pockets');
       if (qp.has('anims') && clips[i]) void c.animator.play(clips[i], { loop: true, blendIn: 0.01 }).catch(() => {});
+      if (qp.has('anims') && clips[i]) c.holdProp(propFor(clips[i], qp.get('carry')));
       chars.push(c);
     });
     if (qp.has('anims')) report.vendorClips = clips;
+  } else if (scene === 'weapons') {
+    // firearms (weaponRig.ts): every weapon holstered, drawn, aimed (level, high, low), crouched,
+    // in high cover and mid-recoil; &t= picks the moment (draws finish by 0.8 s; shots fire at 1.5 s)
+    const S: { kind: WeaponKind; how: 'holster' | 'ready' | 'aim'; at?: [number, number, number]; crouch?: boolean; cover?: 'low' | 'high'; fire?: boolean; peek?: boolean; blind?: boolean }[] = [
+      { kind: 'revolver', how: 'holster' }, { kind: 'revolver', how: 'ready' }, { kind: 'revolver', how: 'aim', at: [0, 1.5, 6] },
+      { kind: 'pistol', how: 'aim', at: [1.5, 3.2, 5] }, { kind: 'snub', how: 'aim', at: [0, 0.3, 4], crouch: true },
+      { kind: 'shotgun', how: 'holster' }, { kind: 'shotgun', how: 'ready' }, { kind: 'shotgun', how: 'aim', at: [0, 1.4, 8], fire: true },
+      { kind: 'sawnoff', how: 'aim', at: [-1, 1.2, 5] }, { kind: 'pistol', how: 'aim', at: [2, 1.5, 6], cover: 'high' },
+      { kind: 'smg', how: 'aim', at: [0, 1.4, 7] },
+      // gameplay coverState: peek and blind fire, low and high (gameplayHooks.applyCover); w=11..14
+      { kind: 'pistol', how: 'ready', cover: 'high', peek: true }, { kind: 'pistol', how: 'aim', at: [0, 1.4, 8], cover: 'high', blind: true },
+      { kind: 'pistol', how: 'ready', cover: 'low', peek: true }, { kind: 'pistol', how: 'aim', at: [0, 1.4, 8], cover: 'low', blind: true },
+    ];
+    const only = qp.get('w')?.split(',').map(Number);
+    S.forEach((w, i) => {
+      if (only && !only.includes(i)) return;
+      const c = factory.spawn(world, { seed: 1, hero: qp.get('hero') ?? 'char.teddy_arce' });
+      c.setWeapon(w.kind);
+      if (w.how !== 'holster') void c.draw();
+      if (w.cover) applyCover(c, { height: w.cover, side: 'left', peek: w.peek, blind: w.blind });
+      weaponTest.set(c, w);
+      chars.push(c);
+    });
+  } else if (scene === 'garments') {
+    // garment pipelines A/B: each lead in our procedural garments, then in a modelled garment base
+    // (Rocketbox clothed body, restyled; g_<lead>=<id> picks another, gs=<json style>)
+    const { loadGarment } = await import('../build/rbGarment');
+    if (qp.has('creasedbg')) (globalThis as { __creaseDebug?: boolean }).__creaseDebug = true;
+    const base = import.meta.env.BASE_URL + 'characters/rbg/';
+    const sets: Record<string, [string, string]> = { 'char.teddy_arce': ['epilogue', 'teddy_suit'], 'char.delphine_moore': ['act2', 'delphine_coat'], 'char.nick_varelas': ['act2', 'nick_suit'] };
+    const only = qp.get('leads')?.split(',');
+    const style = JSON.parse(qp.get('gs') ?? '{"flare":0.03,"waist":1}');
+    for (const [hero, [set, gid]] of Object.entries(sets)) {
+      const short = hero.split('.')[1].split('_')[0];
+      if (only && !only.includes(short)) continue;
+      const a = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, props: [], rbGarment: false } }); a.setWardrobe(set); a.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
+      const ga = await loadGarment(base, qp.get(`g_${short}`) ?? gid);
+      const b = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: ga, garmentStyle: style, props: [] } }); b.setWardrobe(set); b.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
+      const mid = qp.get(`m_${short}`) ?? `mh_${short}_${short === 'delphine' ? 'coat' : 'suit'}`;
+      const gm = await loadGarment(base, mid);
+      const c = factory.spawn(world, { seed: 1, hero, overrides: { hat: null, rbGarment: gm, garmentStyle: short === 'delphine' ? { ...style, legEase: 0.035 } : style, keepSlots: short === 'delphine' ? JSON.parse(qp.get('keep') ?? '[2]') : [], props: [] } }); c.setWardrobe(set); c.animator.setIdle(qp.get('idle') ?? 'idle_relaxed');
+      const cols = (qp.get('cols') ?? 'p,r,m').split(',');
+      for (const [k, ch] of [['p', a], ['r', b], ['m', c]] as const) if (cols.includes(k)) chars.push(ch); else ch.object.removeFromParent();
+    }
+    report.garments = chars.map((c) => {
+      const ms = ((c as any).meshes as THREE.Mesh[]);
+      const tex = new Set<THREE.Texture>();
+      for (const m of ms) for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as any[]) for (const k of ['map', 'normalMap', 'roughnessMap']) if (mat[k]?.image) tex.add(mat[k]);
+      const px = [...tex].reduce((a, x: any) => a + x.image.width * x.image.height, 0);
+      return { hero: c.desc.hero, garment: (c.desc.overrides?.rbGarment as any)?.meta?.id ?? 'procedural', tris: c.stats.tris, draws: c.stats.draws, fit: c.garmentFit,
+        meshes: ms.map((m) => ({ name: m.name || 'main', tris: (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, verts: m.geometry.attributes.position.count })),
+        texMPix: +(px / 1e6).toFixed(2), textures: [...tex].map((x: any) => `${x.image.width}x${x.image.height}`) };
+    });
   } else if (scene === 'leads') {
     const act = num('act', 1);
     // review shots: each lead in their own idle (relaxed weight shift, hands behind, hands in pockets)
     const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_pockets' };
-    for (const hero of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) { const c = factory.spawn(world, { seed: 1, hero, act }); c.animator.setIdle(idles[hero]); chars.push(c); }
+    // wset=a,b,c: a wardrobe set per lead (ours or gameplay's named sets, e.g. teddy.desk,delphine.day,nick.suit)
+    const wsets = qp.get('wset')?.split(',');
+    // &cine=1: cutscene detail (factory.preloadCine, then { cine: true }): on Low the full body, 1024 heads, kits, card hair
+    const leadIds = ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'], cine = qp.has('cine');
+    if (cine) { const t = performance.now(); await factory.preloadCine(leadIds); report.cinePreloadMs = Math.round(performance.now() - t); }
+    for (const [i, hero] of leadIds.entries()) { const c = factory.spawn(world, { seed: 1, hero, act, cine, overrides: JSON.parse(qp.get('ov') ?? '{}') }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
+    // acts=a,b,c: a looping act per lead (gameplay poses: hands_up, flag_down, cower, phone)
+    qp.get('acts')?.split(',').forEach((a, i) => { if (a && chars[i]) chars[i].act(a); });
+    // props=i:id[@bone],...: cutscene props on lead i (Character.attachProp)
+    // present=1: both hands up in front of the chest (how a cutscene shows a prop)
+    qp.get('props')?.split(',').forEach((s) => { const [i, rest] = s.split(':'); const [id, bone] = rest.split('@'); chars[+i]?.attachProp(id as never, bone || undefined); });
   } else {
     const page = num('page', 0), per = num('n', 10), seed0 = num('seed', 1974);
     // what players see on Medium and above: close pedestrians wear matched Rocketbox heads (rb=0: ours)
@@ -172,32 +455,88 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       else chars.push(factory.spawn(world, { seed }));
     }
   }
+  // solo=i: only that one is shown (boards of one lead in a lineup scene)
+  if (qp.has('solo')) chars.forEach((c, i) => { c.object.visible = i === num('solo', 0); });
+  // &clip=Sitting_Idle_Loop: every character plays this full-body clip (UI cinematics' seated actors)
+  if (qp.get('clip')) for (const c of chars) void c.play(qp.get('clip')!, { loop: true, blendIn: 0.01 }).catch(() => {});
+  // &seatrow=1: a theatre seat at each character (cushion 0.45 m, back 0.95 m, 0.25 m behind the seat point)
+  if (qp.has('seatrow')) for (const c of chars) {
+    const mat = new THREE.MeshStandardNodeMaterial({ color: 0x6a2428, roughness: 0.8 });
+    const g = new THREE.Group();
+    const cush = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.45), mat); cush.position.set(0, 0.4, -0.05);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.08), mat); back.position.set(0, 0.75, -0.3);
+    g.add(cush, back); c.object.add(g);
+  }
   const n = chars.length;
   const gap = scene === 'leads' ? 1.1 : scene === 'shoes' ? 0.5 : 0.85;
   if (scene === 'hair') {
     const per = num('cols', n), rowsN = Math.ceil(n / per);
     chars.forEach((c, i) => { const col = i % per, row = Math.floor(i / per); c.object.position.set((col - (per - 1) / 2) * 0.42, -row * 0.42 + (rowsN - 1) * 0.21, -row * 0.001); });
-    if (zoom === 'head') chars.forEach((c, i) => { c.object.position.set(0, 0, 0); c.object.visible = i === num('focus', 0); });
-  } else chars.forEach((c, i) => { c.object.position.set(zoom ? 0 : (i - (n - 1) / 2) * gap, 0, 0); c.object.visible = !zoom || i === num('focus', 0); });
+    if (zoom === 'head' || zoom === 'body' || zoom === 'p85') chars.forEach((c, i) => { c.object.position.set(0, 0, 0); c.object.visible = i === num('focus', 0); });
+  } else chars.forEach((c, i) => { c.object.position.set(zoom ? 0 : (i - (n - 1) / 2) * gap, 0, 0); c.object.visible = (!zoom || i === num('focus', 0)) && (!qp.has('solo') || i === num('solo', 0)); });
   const yaw = THREE.MathUtils.degToRad(num('yaw', 0));
   const spin = qp.has('spin');
   if (zoom === 'hand') { camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(0.6, 0.95, 1.1); camera.lookAt(0.2, 0.8, 0); }
   else if (zoom === 'shoe') { camera.fov = 24; camera.updateProjectionMatrix(); camera.position.set(0.75, 0.22, 0.7); camera.lookAt(0.03, 0.06, 0.04); }
   else if (zoom === 'feet') { camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(0.5, 0.35, 1.3); camera.lookAt(0, 0.08, 0); }
   else if (zoom === 'head') { const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.13; camera.fov = 24; camera.position.set(0, hy + 0.06, 1.0); camera.lookAt(0, hy, 0); camera.updateProjectionMatrix(); }
+  else if (zoom === 'body') { const st = chars[num('focus', 0)]?.appearance.stature ?? 1.7; camera.fov = 30; const a = [0, 0.75, 2.5, Math.PI, Math.PI / 2][num('q', 0)] ?? 0, d = Math.hypot(0.35, 3.6), a0 = Math.atan2(0.35, 3.6) + a; camera.position.set(Math.sin(a0) * d, st * 0.55, Math.cos(a0) * d); camera.lookAt(0, st * 0.5, 0); camera.updateProjectionMatrix(); } // &q: 0 front, 1 3/4, 3 back, 4 profile
+  else if (zoom === 'p85') { // 85 mm portrait (16° vertical on full frame), head and shoulders; &q=1 for a 3/4 view
+    const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.15, a = [0, 0.75, 2.5, Math.PI, Math.PI / 2][num('q', 0)] ?? 0, d = 1.35; camera.fov = 16; camera.position.set(Math.sin(a) * d, hy + 0.04, Math.cos(a) * d); camera.lookAt(0, hy, 0); camera.updateProjectionMatrix(); }
   else if (zoom) { camera.position.set(0, num('cy', 1.5), 1.7); camera.lookAt(0, num('ty', 1.4), 0); }
   else if (scene === 'hair') { camera.fov = 22; camera.position.set(0, 1.56, 0.5 + n * 0.42); camera.lookAt(0, 1.52, 0); camera.updateProjectionMatrix(); }
   else if (scene === 'shoes') { const d = 0.6 + n * 0.32; camera.fov = 22; camera.position.set(0, 0.45, d); camera.lookAt(0, 0.1, 0); camera.updateProjectionMatrix(); }
   else { const w = n * gap; camera.fov = 26; camera.position.set(0, 1.2, Math.max(5.5, w * 1.12 + 1.5)); camera.lookAt(0, 0.92, 0); camera.updateProjectionMatrix(); }
-  report.people = chars.map((c) => ({ seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1) }));
+  // cam=x,y,z,tx,ty,tz[,fov]: explicit framing (boards)
+  if (qp.get('cam')) { const c = qp.get('cam')!.split(',').map(Number); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); if (c[6]) camera.fov = c[6]; camera.updateProjectionMatrix(); }
+  // hair height: the top of the hair draw (bind-pose bounds, idle pose is close) above the head joint (m): the coily crop's measure
+  const hairSub = new Map<Character, number>();
+  const hairTop = (c: Character) => { try {
+    c.object.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    c.object.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as { hairWeightNode?: unknown }).hairWeightNode !== undefined) box.expandByObject(m); });
+    // which part is highest (sub: 0 scalp shell, 1 beard, 2 brows/lashes, 4 cards, 5 face) — the debug for the crop
+    let top = -1e9, sub = -1; c.object.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || (m.material as { hairWeightNode?: unknown }).hairWeightNode === undefined) return;
+      const P = m.geometry.attributes.position, M1 = m.geometry.attributes.m1; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y > top) { top = y; sub = M1 ? M1.getY(i) : -1; } } });
+    hairSub.set(c, sub);
+    return box.isEmpty() ? null : +(box.max.y - c.jointWorld('Head').y).toFixed(3);
+  } catch (e) { return String(e).slice(0, 120); } };
+  report.conform = (globalThis as { __conform?: unknown }).__conform;
+  report.people = chars.map((c) => ({ hairTop: hairTop(c), hairTopSub: hairSub.get(c), seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1), strandTris: (() => { let t = 0; c.object.traverse((o) => { const m = o as THREE.Mesh; if (m.name === 'hairNear' && m.geometry) t += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return t; })(), strandMB: (() => { let b = 0; c.object.traverse((o) => { const m = o as THREE.Mesh; if (m.name === 'hairNear' && m.geometry) { for (const a of Object.values(m.geometry.attributes)) b += (a as THREE.BufferAttribute).array.byteLength; if (m.geometry.index) b += m.geometry.index.array.byteLength; } }); return +(b / 1048576).toFixed(1); })() }));
+  // disarm=<start s> (leads scene): Teddy takes Nick's pistol (Character.disarm / disarmed); Delphine hidden
+  const disarmAt = scene === 'leads' && qp.has('disarm') ? num('disarm', 0.9) : -1;
+  if (disarmAt >= 0 && chars.length >= 3) {
+    const [a, , v] = chars; chars[1].object.visible = false;
+    a.object.position.set(0, 0, 0); v.object.position.set(0, 0, num('gap', 0.9));
+    v.setWeapon('pistol'); void v.draw();
+    // what gameplay does on the 'disarm' event: the gun changes hands
+    a.on('disarm', () => { v.setWeapon(null); a.setWeapon('pistol', { inHand: true }); });
+  }
   let t = 0;
   return (dt: number) => {
     t += dt;
+    if (disarmAt >= 0) {
+      const [a, , v] = chars;
+      if (t - dt < disarmAt && t >= disarmAt) { void a.disarm(v); void v.disarmed(a); }
+      if (t < disarmAt + 0.58) v.setAim(new THREE.Vector3(0, 1.4, 0));
+      v.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: Math.PI, mode: 'walk' }); v.update(dt);
+      a.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }); a.update(dt);
+      return;
+    }
     for (const c of chars) {
-      c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw + (spin ? t * 0.6 : 0), mode: 'walk' });
+      const w = weaponTest.get(c);
+      if (w?.at && t > 0.7) { const cy = Math.cos(yaw), sy = Math.sin(yaw); c.setAim(new THREE.Vector3(c.object.position.x + w.at[0] * cy + w.at[2] * sy, w.at[1], c.object.position.z - w.at[0] * sy + w.at[2] * cy)); }
+      if (w?.fire && t - dt < 1.5 && t >= 1.5) c.fire();
+      // walk=<m/s>: treadmill walk in place (garment deformation checks)
+      const wv = num('walk', 0), hd = yaw + (spin ? t * 0.6 : 0);
+      c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch ? 'crouch' : 'walk' });
+      if (qp.has('present')) { const ch = c.jointWorld('spine_03'); c.setHandTarget('r', ch.clone().add(new THREE.Vector3(-0.12, -0.05, 0.32)), 1); c.setHandTarget('l', ch.clone().add(new THREE.Vector3(0.12, -0.05, 0.32)), 1); }
       c.update(dt);
     }
     report.updateMs = chars.map((c) => +c.lastUpdateMs.toFixed(3));
+    if ((globalThis as any).__conform) report.conform = (globalThis as any).__conform;
+    if (qp.has('armprobe')) report.arm = chars.map((c) => { const o = c.object.position, r = (n: string) => c.jointWorld(n).sub(o).toArray().map((x) => +x.toFixed(3)); return { sh: r(`upperarm_${qp.get('armprobe')}`), el: r(`lowerarm_${qp.get('armprobe')}`), wr: r(`hand_${qp.get('armprobe')}`), head: r('Head') }; });
+    if (weaponTest.size) report.weapons = chars.map((c) => ({ state: c.weaponState, ...c.weaponDebug() }));
     report.toneProbes = toneProbes(chars, camera);
   };
 }
@@ -324,6 +663,7 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
   floor(world, 400, 0x3c3836);
   const n = num('n', 400);
   const cr = factory.createCrowdRenderer(n);
+  { const t0 = performance.now(); void cr.whenReady('street').then(() => { report.crowdStreetReadyMs = Math.round(performance.now() - t0); }); void cr.whenReady('pool').then(() => { report.crowdPoolReadyMs = Math.round(performance.now() - t0); }); }
   world.add(cr.object);
   (cr as any).setCamera(camera);
   // sidewalks: 6 parallel 4 m-wide strips along Z, agents walk both ways; some stand (talk, smoke, wait, hail)
@@ -335,8 +675,14 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
     const state = states[Math.floor(h(2) * states.length)];
     const moving = state === 'walk';
     const dir = h(3) < 0.5 ? 1 : -1;
-    const archetype = h(4) < 0.06 ? 'beat_cop' : h(4) < 0.16 ? 'worker_handcart' : h(4) < 0.2 ? 'vendor' : h(4) < 0.6 ? 'commuter' : 'shopper';
+    const archetype = h(4) < num('cops', 0.06) ? 'beat_cop' : h(4) < 0.16 ? 'worker_handcart' : h(4) < 0.2 ? 'vendor' : h(4) < 0.6 ? 'commuter' : 'shopper';
     agents.push({ id: i + 1, archetype, variant: hash2(i, 99), x: (lane - 2.5) * 9 + (h(5) - 0.5) * 3, y: 0, z: (h(6) - 0.5) * 220, yaw: dir > 0 ? 0 : Math.PI, speed: moving ? 0.8 + h(7) * 1.1 : 0, state });
+  }
+  if (qp.has('occ')) {
+    // &occ=1: interior occupants at mid range (crowd templates per role class; patients in bed: pose 'lie', state 'down')
+    const roles = ['staff_nurse', 'staff_triage_nurse', 'staff_doctor', 'staff_orderly', 'staff_teller', 'staff_cashier', 'staff_usher', 'staff_desk_clerk', 'staff_bellhop', 'staff_guard', 'staff_concession', 'public_patient_bed', 'public_patient_bed', 'public_patient_bed'];
+    roles.forEach((r, k) => Object.assign(agents[k], { archetype: `npc.occupant.${r}`, x: -9 + k * 1.4, z: -2, y: r === 'public_patient_bed' ? 0.55 : 0, yaw: r === 'public_patient_bed' ? Math.PI / 2 : 0, speed: 0, state: r === 'public_patient_bed' ? 'down' : 'idle', pose: r === 'public_patient_bed' ? 'lie' : 'stand' }));
+    report.occAgents = roles.length;
   }
   if (qp.has('vendors')) {
     // &vendors=1: a stall cluster in front of the camera (near ring + baked mid ring): a monte dealer
@@ -364,12 +710,17 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
     cpu.length = 0; frames = 0;
     for (let i = 0; i < 150; i++) tick(1 / 60);
     const measured = { ...report.crowd };
-    for (let i = 0; i < 300; i++) {
+    const tw0 = performance.now();
+    for (let i = 0; i < 1200; i++) {
       tick(1 / 60);
       await new Promise((r) => setTimeout(r, 50));
-      if (i > 20 && (cr as any).pendingBuilds === 0 && (cr as any).stats.near > 0) break;
+      if (i > 20 && (cr as any).pendingBuilds === 0 && (cr as any).stats.near > 0 && !(cr as any).toBuild.length && !(cr as any).tplInFlight) break;
     }
-    report.crowd = { ...measured, nearAtCapture: (cr as any).stats.near, nearBuilds: (cr as any).stats.nearBuilds };
+    // measured again with the template pool full (the numbers above are from the first frames, pool still filling)
+    { const c: number[] = []; for (let i = 0; i < 120; i++) { const t = performance.now(); tick(1 / 60); c.push(performance.now() - t); } c.sort((a, b) => a - b);
+      const tt0 = performance.now(); let nm = 0; const pp = [0, 0, 0]; for (let i = 0; i < 300; i++) { tick(1 / 60); const q = (cr as any).stats; nm += q.nearMs; pp[0] += q.p1Ms; pp[1] += q.p2Ms; pp[2] += q.p3Ms; } const tightMs = +((performance.now() - tt0) / 300).toFixed(3), nearUpdMs = +(nm / 300).toFixed(3);
+      const s = (cr as any).stats; report.crowdFull = { tightMs, nearUpdMs, phasesMs: pp.map((x) => +(x / 300).toFixed(3)), cpuMedMs: +c[60].toFixed(3), cpuP95Ms: +c[114].toFixed(3), draws: s.draws, tris: s.tris, near: s.near, mid: s.mid, far: s.far, culled: s.culled, instDraws: s.instDraws, nearDraws: s.nearDraws, nearTris: s.nearTris, shadowDraws: s.shadowDraws, templatesReady: s.templatesReady, midTris: s.midTris, farTris: s.farTris, simplified: s.simplified, nearHeads: s.nearHeads, nearUpgrades: s.nearUpgrades, nearLod0: s.nearLod0, finishMaxMs: s.finishMaxMs, atlasReleased: s.atlasReleased, dbg: { toBuild: (cr as any).toBuild.length, inFlight: (cr as any).tplInFlight, done: (cr as any).poolDoneAt, drawn: (cr as any).atlasDrawn, ver: (cr as any).atlas.version, len: (cr as any).atlasData.length } }; }
+    report.crowd = { ...measured, nearAtCapture: (cr as any).stats.near, nearBuilds: (cr as any).stats.nearBuilds, templatesReady: (cr as any).stats.templatesReady, templateMs: (cr as any).stats.templateMs, atlasFrames: (cr as any).stats.atlasFrames, templateGeoKB: (cr as any).stats.templateGeoKB, kitTemplates: (cr as any).stats.kitTemplates, poolWallS: +((performance.now() - tw0) / 1000).toFixed(1) };
   };
   return (dt: number) => {
     for (const a of agents) {

@@ -36,7 +36,9 @@ export class Business implements Tab {
     const top = Math.max(1, ...weeks), last = weeks[7] ?? 0, prev = weeks[6] ?? 0, delta = last - prev;
     const trouble = mine.reduce((s, x) => s + x.trouble.length, 0);
     this.el.innerHTML = `<header class="bk-take">
-        <div class="bk-hero"><span class="a-label">This week's take</span><b class="a-num">${money(weekly, false)}</b>
+        ${!all.length ? `<div class="bk-hero bk-none"><span class="a-label">Your businesses</span><b class="a-voice">Nobody pays you yet</b>
+          <small>Places go up for sale in the paper's classifieds, and on doors with a sign in the window. Buy one and its book opens here.</small></div>` : ''}
+        <div class="bk-hero"${!all.length ? ' hidden' : ''}><span class="a-label">This week's take</span><b class="a-num">${money(weekly, false)}</b>
           <small>${mine.length ? `From ${mine.length === 1 ? 'one business' : `${mine.length} businesses`}, after payroll and the pad` : 'You don\'t own anything yet'}${mine.length && prev ? ` · <em class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : '−'}${money(Math.abs(delta), false)} on last week</em>` : ''}</small></div>
         ${mine.length ? `<div class="bk-weeks" aria-hidden="true">${weeks.map((v, i) => `<i class="${i === 7 ? 'now' : ''}" style="height:${Math.max(4, (v / top) * 100).toFixed(1)}%"><span>${i === 7 ? 'This wk' : `${7 - i}w`}</span></i>`).join('')}</div>` : ''}
         ${trouble ? `<div class="bk-alert"><b class="a-num">${trouble}</b><span>open ${trouble === 1 ? 'problem' : 'problems'}<br>need you</span></div>` : ''}

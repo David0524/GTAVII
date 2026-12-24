@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rig } from './harness';
+import { Gameplay } from '../index';
 import { EFFECTS, goodId, loadVendorMenus, Monte, MONTE, parsePrice, TILL } from '../economy/vendors';
 import { Rng } from '../core/rng';
 import { observe } from '../police/description';
@@ -121,4 +122,82 @@ test('the sidewalk wire: a regular hears where the cops are and whether they are
   const quiet = r.g.vendorTip('peppy')!;
   assert.ok(quiet);
   assert.ok(['barks.vendor_tip_warning', 'barks.vendor_tip_cops', 'barks.vendor_tip_quiet'].includes(quiet.bark!.key));
+});
+
+test('carts go over on foot: sprinting through one is reckless; a fleeing suspect knocks one over too; a walk does nothing', () => {
+  const r = vrig();
+  r.g.registerVendor('cart', 'hot_dog', 0.5, 0);
+  r.g.setContext({ speed: 1.4, sprinting: false }); r.g.update(1 / 30);
+  assert.ok(r.g.vendorMenu('cart')!.open, 'walking past');
+  const notes: any[] = []; r.g.on('notice', (e: any) => notes.push(e));
+  r.g.setContext({ speed: 6, sprinting: true }); r.g.update(1 / 30);
+  assert.equal(r.g.vendorMenu('cart')!.open, false);
+  assert.ok(notes.some((n) => n.kind === 'cartOverturned' && n.by === 'player'));
+  assert.equal((r.sim as any).memLog.at(-1).kind, 'reckless');
+  // a runner through another cart, 20 m off
+  r.g.registerVendor('ice', 'italian_ice', 20, 0);
+  r.g.setContext({ speed: 0, sprinting: false });
+  r.g.spawnCombatant({ id: 'runner', faction: 'hood', squad: 'q', pos: [20, 0, 6], weapon: null, hp: 30 });
+  const a = r.g.ai.agents.get('runner')!;
+  for (let i = 0; i < 30 && r.g.vendorMenu('ice')!.open; i++) { a.pos[2] -= 6 / 30; r.g.update(1 / 30); }
+  assert.equal(r.g.vendorMenu('ice')!.open, false, 'knocked over by someone running through it');
+  assert.ok(notes.some((n) => n.kind === 'cartOverturned' && n.by === 'npc'));
+});
+
+test('spilled goods: grab a frank off the pavement; with the vendor standing over it, it is a petty theft', () => {
+  const r = vrig();
+  r.g.registerVendor('cart', 'hot_dog', 3, 0);
+  const notes: any[] = []; r.g.on('notice', (e: any) => notes.push(e));
+  assert.ok(r.g.cartHit('cart', { by: 'car', speed: 9 }));
+  const ov = notes.find((n) => n.kind === 'cartOverturned');
+  assert.ok(ov.spills.length >= 1 && ov.spills.length <= 3);
+  const sp = ov.spills[0];
+  r.pos[0] = sp.x; r.pos[2] = sp.z;
+  const c = r.g.contextAction()!; assert.equal(c.kind, 'grabSpill'); assert.match(c.label, /^Grab /);
+  const n0 = (r.sim as any).memLog.length;
+  r.g.doContextAction();
+  assert.ok(notes.some((n) => n.kind === 'spillGrabbed' && n.theft));
+  assert.equal((r.sim as any).memLog.at(-1).kind, 'theft'); assert.equal((r.sim as any).memLog.length, n0 + 1);
+  // they don't last
+  r.step(Gameplay.SPILL.seconds + 1, 1);
+  assert.equal(r.g.spills.size, 0);
+});
+
+test('monte: the lookout sees a uniform at 40 m: no deal, and a stake on the table goes with the crew', () => {
+  const r = vrig(); r.g.registerVendor('deuce_monte', 'monte', 1, 0); r.g.inv.addMoney(T, 5000);
+  const m0 = r.g.inv.ensure(T).money;
+  const deal = r.g.monteDeal('deuce_monte', 1000)!; assert.ok(deal);
+  const notes: any[] = []; r.g.on('notice', (e: any) => notes.push(e));
+  r.g.registerPolice('foot', 'pct.gramercy', 30, 10, { corrupt: 0 });
+  r.g.update(1 / 30);
+  assert.ok(notes.some((n) => n.kind === 'monteScatter' && n.lost === 1000));
+  assert.equal(r.g.montePick(deal.dealId, 1, deal.tellAt + deal.tellWindow / 2), null, 'the table is gone');
+  assert.equal(r.g.inv.ensure(T).money, m0 - 1000, 'the stake went with them');
+  assert.equal(r.g.monteDeal('deuce_monte', 500), null);
+  assert.notEqual(r.g.contextAction()?.kind, 'monte');
+});
+
+test('vendor perks: the carts on Eighth chip in (free in an area), Vito\'s free ices (only while flag.vito_works), the brothers\' franks; saved', () => {
+  const r = vrig(); r.g.inv.addMoney(T, 30000);
+  r.g.registerVendor('eighth1', 'hot_dog', 100, 0); r.g.registerVendor('eighth2', 'pretzel_knish', 130, 10);
+  r.g.registerVendor('lucchese', 'italian_ice', 300, -5); r.g.registerVendor('herald', 'hot_dog', -400, 0);
+  r.g.addVendorPerk({ id: 'perk.cart_racket', where: { x: 115, z: 0, r: 60 }, free: true });
+  r.g.addVendorPerk({ id: 'perk.vito_ices', vendors: ['lucchese'], kinds: ['italian_ice'], free: true, flag: 'flag.vito_works' });
+  r.g.addVendorPerk({ id: 'perk.brothers', vendors: ['herald'], goods: ['hot_dog.frank'], discount: 1 });
+  const m0 = r.g.inv.ensure(T).money;
+  r.pos[0] = 100; assert.ok(r.g.buyFromVendor('eighth1', 'hot_dog.frank'));
+  assert.equal(r.g.inv.ensure(T).money, m0, 'free on Eighth');
+  assert.equal(r.g.vendorMenu('eighth2')!.goods[0].perk, true);
+  // Vito's ices: only on that path
+  const ice = r.g.vendorMenu('lucchese')!.goods.find((g: any) => g.id === 'italian_ice.small_ice')!;
+  assert.equal(ice.cents, 25, 'not without the flag');
+  r.g.setFlags(['flag.vito_works']);
+  assert.equal(r.g.vendorMenu('lucchese')!.goods.find((g: any) => g.id === 'italian_ice.small_ice')!.cents, 0);
+  assert.equal(r.g.vendorMenu('herald')!.goods.find((g: any) => g.id === 'hot_dog.frank')!.cents, 0, 'the brothers\' franks');
+  // a choice that costs money: Vito's $200
+  assert.ok(!r.g.canAfford(200000)); assert.ok(r.g.canAfford(20000));
+  assert.ok(r.g.pay(20000, 'vito_debt')); assert.equal(r.g.inv.ensure(T).money, m0 - 20000);
+  // saved
+  const save = r.g.serialize(); const r2 = vrig(); r2.g.deserialize(save);
+  assert.equal(r2.g.vendorPerks.size, 3);
 });

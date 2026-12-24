@@ -66,7 +66,7 @@ export const DEFAULTS: SettingsData = {
   padLookSensitivity: 1, padLookCurve: 1.8, padDeadzone: 0.14, padInvertY: false, padVibration: true, padVibrationStrength: 0.8,
   mouseSensitivity: 1, mouseInvertY: false, touchLookSensitivity: 1,
   fov: 60, hud: true, subtitles: true, subtitleScale: 1, buttonPrompts: 'auto',
-  hudMinimap: 'on', hudObjective: 'on', hudCash: 'dynamic', hudWeapon: 'dynamic', hudClock: 'dynamic', hudRadio: 'on',
+  hudMinimap: 'dynamic', hudObjective: 'dynamic', hudCash: 'dynamic', /* GTA VI's default HUD fades when it isn't needed; on = Classic */ hudWeapon: 'dynamic', hudClock: 'dynamic', hudRadio: 'on',
   hudStamina: 'dynamic', hudInjuries: 'dynamic', hudLocation: 'on', hudDiscovery: 'on', hudTurns: 'on', hudPrompts: 'dynamic',
   minimapOrientation: 'heading', minimapSize: 'medium', mapIconSize: 'normal',
   subtitleMode: 'all', subtitleBackground: 'shadow', subtitleSpeakerNames: true, subtitleSpeakerColours: true, captions: false,

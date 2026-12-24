@@ -18,9 +18,14 @@ import type { UiHost } from '../shared/uiHost';
 import { Timeline } from './Timeline';
 import type { Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
+import { ownProps, placeProps, showPropsFor } from './setDressing';
+import { speakerColour } from '../ui/speakerColour';
+import { kindOf } from './grammar';
+import { subtitleCard } from './subtitles';
 import { settings } from '../settings/Settings';
 import { esc } from '../ui/util';
 
+type CardExtra = { label?: string; sub?: string } | undefined;
 export interface PlayOptions { onEnd?: (skipped: boolean) => void; startAt?: number; paused?: boolean }
 /** How the player asks the UI for a choice (the UI's Choices overlay: untimed, ≤ 4, large buttons). */
 export type AskChoice = (choices: { id: string; text: string }[], resolve: (id: string) => void) => void;
@@ -48,6 +53,11 @@ export class CinematicPlayer {
   /** Set by the UI root: shows the dialogue-choice overlay. */
   askChoice: AskChoice | null = null;
   private waiting = false;
+  /** A choice hold is on screen, waiting on the player's pick (capture rigs film the list at this moment). */
+  get awaitingChoice() { return this.waiting; }
+  /** Test and capture hook: pick an option of a choice hold ahead of time, so its branch shots are in the timeline (the
+   *  hold still asks when play reaches it). */
+  pick(ref: string, option: number) { this.picks.set(ref, option); this.tl = this.rebuild(); }
   /** Choice picks so far (choice ref -> option index): branch shots (showIf) follow them. */
   private picks = new Map<string, number>();
   private rebuild: () => Timeline = () => this.tl!;
@@ -57,7 +67,7 @@ export class CinematicPlayer {
   constructor(private host: UiHost) {
     this.actors.name = 'cinematics-actors';
     this.fx.className = 'cine-fx'; this.fx.style.display = 'none';
-    this.fx.innerHTML = `<div class="cine-grain"></div><div class="cine-vig"></div><div class="cine-bar top"></div><div class="cine-bar bot"></div><div class="cine-fade"></div>
+    this.fx.innerHTML = `<div class="cine-grain"></div><div class="cine-vig"></div><div class="cine-bar top"></div><div class="cine-bar bot"></div><div class="cine-film49"><i class="bw"></i><i class="pill l"></i><i class="pill r"></i><i class="flick"></i><i class="scr"></i></div><div class="cine-fade"></div>
       <div class="cine-cards"></div><div class="cine-sub"></div>
       <button class="cine-pause" aria-label="Pause">❚❚</button><button class="cine-skip"><i></i><span>HOLD TO SKIP</span></button><div class="cine-skiphint"></div>
       <div class="cine-menu"><div><b>PAUSED</b><button data-a="resume">Resume</button><button data-a="skip">Skip the scene</button></div></div>`;
@@ -72,13 +82,29 @@ export class CinematicPlayer {
   }
   private touchHold: () => boolean = () => false;
 
+  private setProps: THREE.Group | null = null;
+
   async play(id: string, opts: PlayOptions = {}) {
     const { scene, dialogue, choices, speaker } = await loadCutscene(id);
     this.choicesOf = choices; this.held.clear(); this.waiting = false;
     this.scene = scene; this.opts = opts;
-    this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync);
+    // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
+    this.host.cutsceneFlags?.([`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]);
+    // the cast's cutscene detail (characters preloadCine: High on every tier), at most 15 s, alongside the room below
+    const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))];
+    const castReady = this.host.actors?.preload && castIds.length ? Promise.race([this.host.actors.preload(castIds).catch(() => undefined), new Promise((r) => setTimeout(r, 15000))]) : null;
+    // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
+    if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
+    if (castReady) await castReady;
+    const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
+    if (props?.length) {
+      const { mine, engine } = ownProps(props);
+      if (engine.length) this.host.cutsceneProps?.(engine);
+      if (mine.length && this.host.scene) { this.setProps = placeProps(mine); this.host.scene.add(this.setProps); }
+    }
+    this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em));
     this.tl = this.rebuild();
-    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '';
+    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = ''; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
     this.host.freezePlayer?.(true);
     this.host.playerVisible?.(false);
@@ -151,10 +177,10 @@ export class CinematicPlayer {
   setPaused(p: boolean) { this.paused = p; this.fx.classList.toggle('paused', p); }
   seek(t: number) {
     if (!this.tl) return;
-    this.t = Math.max(0, Math.min(this.tl.duration, t)); this.lastLine = '';
+    this.t = Math.max(0, Math.min(this.tl.duration, t)); this.lastLine = '\u0000'; this.voicedT = this.t;   /* not '' (the no-line key), or a seek onto silence keeps the old line */
     // cards that should be on screen at t (they only start by crossing their time when playing)
     for (const c of this.cardEls) c.remove(); this.cardEls = [];
-    for (const e of this.tl.events) if (e.kind === 'card' && e.t <= this.t && this.t < e.t + (e.seconds ?? 4)) this.card(e.cue, e.style ?? 'title', e.t + (e.seconds ?? 4) - this.t);
+    for (const e of this.tl.events) if (e.kind === 'card' && e.t <= this.t && this.t < e.t + (e.seconds ?? 4)) this.card(e.cue, e.style ?? 'title', e.t + (e.seconds ?? 4) - this.t, e.data as CardExtra);
     this.apply(0);
   }
 
@@ -178,7 +204,8 @@ export class CinematicPlayer {
     for (let i = this.tl.shotIndexAt(t0); i <= si; i++) {
       const sh = this.tl.shots[i];
       if (sh.waitFor === 'choice' && !this.held.has(i) && this.tl.shotStart[i] + sh.durationSec <= this.t + 1e-6) {
-        this.held.add(i); this.t = this.tl.shotStart[i] + sh.durationSec; this.apply(0);
+        // freeze just inside the hold: its end time is the next shot's start, and shotIndexAt gives that shot
+        this.held.add(i); this.t = this.tl.shotStart[i] + Math.max(0, sh.durationSec - 1e-3); this.apply(0);
         const set = this.choicesOf(sh.choices ?? '');
         if (set && this.askChoice) {
           this.waiting = true;
@@ -193,26 +220,124 @@ export class CinematicPlayer {
       }
     }
     for (const e of this.tl.eventsBetween(t0, this.t)) {
-      if (e.kind === 'card') this.card(e.cue, e.style ?? 'title', e.seconds ?? 4);
+      if (e.kind === 'card') this.card(e.cue, e.style ?? 'title', e.seconds ?? 4, e.data as CardExtra);
       else this.host.commit?.(e.kind === 'audio' ? `audio:${e.cue}` : e.cue, e.data);
     }
     this.apply(dt);
     if (this.t >= this.tl.duration) this.stop(false);
   }
 
+  /** Last pull-in (m) applied to keep a wall or pillar out from between the lens and the subject (the tool shows it). */
+  pulledIn = 0;
+  /**
+   * In-engine camera collision, as a set camera crew would cheat it: if a wall, pillar or floor stands between the
+   * subject (the look point) and the lens, the lens moves in front of it along the same line, keeping the framing's
+   * direction. Hits within 0.35 m of the subject are ignored (the look point may sit in a desk or a doorway).
+   */
+  private mono = false;
+  private voicedT = 0;
+  private propShot = '';
+  private projector: boolean | undefined;
+  private house: boolean | undefined;
+  /** The 1949 picture: grayscale and a harder curve on the biggest canvas on the page (the game's). */
+  private setMono(on: boolean) {
+    this.mono = on;
+    const cv = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    if (cv) cv.style.filter = on ? 'grayscale(1) contrast(1.3) brightness(0.95)' : '';
+  }
+  private unblock(cam: THREE.PerspectiveCamera, look: V3) {
+    this.pulledIn = 0;
+    const ray = this.host.cameraRay;
+    const dx = cam.position.x - look[0], dy = cam.position.y - look[1], dz = cam.position.z - look[2], L = Math.hypot(dx, dy, dz);
+    if (L < 0.5) return;
+    const d: V3 = [dx / L, dy / L, dz / L];
+    let keep = L;
+    // the physics ray also meets the cast's own capsules: a hit on one of them is skipped (the cast pass below decides
+    // about bodies), and the ray goes on past it, so only walls and set pieces pull the lens in
+    let from = 0.35;
+    for (let k = 0; ray && k < 4 && from < L; k++) {
+      const hit = ray([look[0] + d[0] * from, look[1] + d[1] * from, look[2] + d[2] * from], d, L - from); if (hit === null) break;
+      const at = from + hit, hx = look[0] + d[0] * at, hy = look[1] + d[1] * at, hz = look[2] + d[2] * at;
+      const body = (this.tl?.actorIds ?? []).some((id) => { const a = this.tl!.actor(id, this.t); return !!a && Math.hypot(hx - a.x, hz - a.z) < 0.45 && hy > (a.y ?? hy - 1) - 0.1 && hy < (a.y ?? hy - 1) + 2.0; });
+      if (!body) { keep = Math.max(0.6, at - 0.25); break; }
+      from = at + 0.6;
+    }
+    // the cast: a body standing between the lens and the subject (or the lens inside one) is cheated out of the way the
+    // same way, the lens moving up the line to just in front of them (people are 0.28 m cylinders from feet to crown)
+    const ots = kindOf(this.tl?.shots[this.tl.shotIndexAt(this.t)]?.type) === 'ots';
+    for (const id of this.tl?.actorIds ?? []) {
+      const a = this.tl!.actor(id, this.t); if (!a) continue;
+      const ax = a.x - look[0], az = a.z - look[2];
+      const along = ax * d[0] + az * d[2], flat = Math.hypot(d[0], d[2]) || 1;
+      const s = along / (flat * flat); // distance along the ray to the point nearest the body's axis (horizontal)
+      if (s < 0.9 || s > keep + 0.3) continue; // the subject, or someone at their side (part of the shot), or behind the lens
+      const px = look[0] + d[0] * s, pz = look[2] + d[2] * s, py = look[1] + d[1] * s, base = a.y ?? py - 1.5;
+      if (Math.hypot(px - a.x, pz - a.z) > 0.3 || py < base || py > base + 1.95) continue;
+      const lensInside = s > keep - 0.35;
+      // an over-the-shoulder keeps its foreground shoulder: only a lens inside that body moves, and it steps back out
+      if (ots) { if (lensInside) keep = s + 0.38 / flat; continue; }
+      keep = Math.max(0.6, s - 0.4 / flat);
+    }
+    if (Math.abs(keep - L) < 1e-6) return;
+    this.pulledIn = L - keep; // negative: stepped back out of a foreground body
+    cam.position.set(look[0] + d[0] * keep, look[1] + d[1] * keep, look[2] + d[2] * keep);
+  }
+
+  /**
+   * Closer shots are blocked at a nominal eye line; bodies differ (cast-sheet heights, seated heads, a talking clip's dropped
+   * chin). For close / MCU / choice / OTS, the camera and its look point ride vertically onto the real head of the actor
+   * nearest the look point (the subject), so the eyes land where the grammar put them. At most 0.6 m either way.
+   */
+  private aimAtHead(pose: { pos: V3; look: V3 }, kind: string | null) {
+    if (!kind || !['close', 'mcu', 'choice', 'ots'].includes(kind)) return;
+    const A = this.host.actors; if (!A?.joint || !this.tl) return;
+    let best: [number, number, number] | null = null, bd = 0.7;
+    for (const id of this.tl.actorIds) {
+      const h = A.joint(id, 'Head'); if (!h) continue;
+      const d = Math.hypot(h[0] - pose.look[0], h[2] - pose.look[2]);
+      if (d < bd) { bd = d; best = h; }
+    }
+    if (!best) return;
+    const delta = best[1] + 0.02 - (pose.look[1] + 0.06); // the grammar aims 6 cm under the eyes; the head joint sits ~2 cm under them
+    if (Math.abs(delta) < 0.02 || Math.abs(delta) > 0.6) return;
+    pose.pos = [pose.pos[0], pose.pos[1] + delta, pose.pos[2]]; pose.look = [pose.look[0], pose.look[1] + delta, pose.look[2]];
+  }
+
   /** Pose the camera, actors and film layer for the current time. */
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
     const pose = tl.camera(this.t, this.gameplayPose()); this.pose = pose;
+    this.aimAtHead(pose, kindOf(shot.type));
     const cam = this.cam;
     if (cam) {
       cam.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
+      this.unblock(cam, pose.look);
+      // clear the street crowd off the set and out of the lens's line to the subject
+      // a populated interior (or a scene with setRadius) clears only round the cast's marks and the corridor, so its seated,
+      // queueing and booth people stay in the frame behind the scene (oversight P1); streets clear 12 m round the anchor
+      if (this.host.cutsceneSet) {
+        const a = this.scene?.anchor ?? { x: pose.look[0], z: pose.look[2] }, r = this.scene?.setRadius;
+        const byMarks = r !== undefined || !!this.scene?.interior;
+        const marks = byMarks && this.tl ? this.tl.actorIds.map((id) => this.tl!.actor(id, this.t)).filter((m): m is NonNullable<typeof m> => !!m).map((m) => ({ x: m.x, z: m.z })) : undefined;
+        this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
+      }
       cam.up.set(0, 1, 0); cam.lookAt(pose.look[0], pose.look[1], pose.look[2]);
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
       cam.fov = pose.fov; cam.updateProjectionMatrix();
     }
-    const film: ShotFilm = shot.film && !Array.isArray(shot.film) ? shot.film : {};
-    this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, grain: film.grain, weave: film.weave, letterbox: film.letterbox });
+    // the film within the film: the 1949 picture's grain and gate weave from the post pipeline, the rest in the overlay
+    const film: ShotFilm = { ...(shot.screen ? { grain: 1.3, weave: 1, vignette: 1.5 } : {}), ...(shot.film && !Array.isArray(shot.film) ? shot.film : {}) };
+    if (this.fx.classList.contains('film49') !== !!shot.screen) this.fx.classList.toggle('film49', !!shot.screen);
+    if (shot.projector !== undefined && this.scene?.interior && this.projector !== shot.projector) { this.projector = shot.projector; this.host.interiorScreen?.(this.scene.interior)?.setPlaying(shot.projector); }
+    if (shot.houseLights !== undefined && this.scene?.interior && this.house !== shot.houseLights) { this.house = shot.houseLights; this.host.interiorScreen?.(this.scene.interior)?.setHouseLights?.(shot.houseLights); }
+    // black and white on the game canvas itself (the overlay's backdrop-filter isn't composited over WebGPU everywhere)
+    if (this.fx.classList.contains('film49') !== this.mono) this.setMono(!!shot.screen);
+    if (this.setProps && this.propShot !== shot.id) { this.propShot = shot.id; showPropsFor(this.setProps, shot.id); }
+    if (shot.screen) this.fx.classList.toggle('no-flash', !!settings.get('reduceFlashing'));
+    // scene defaults (the layout's scene film), the shot's own film over them
+    const sf = (this.scene as { film?: ShotFilm } | null)?.film ?? {};
+    this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, grain: film.grain ?? sf.grain, weave: film.weave ?? sf.weave, letterbox: film.letterbox ?? sf.letterbox,
+      halation: film.halation ?? sf.halation, exposureEV: film.exposureEV ?? sf.exposureEV, bloom: film.bloom ?? sf.bloom, vignette: film.vignette ?? sf.vignette, flare: film.flare ?? sf.flare, grade: film.grade ?? sf.grade });
     // gate weave: sub-pixel frame shift, a touch of vertical float like a projector gate
     if (cam && !this.host.post) {
       const w = (film.weave ?? 0.4) * (settings.get('reduceMotion') ? 0 : 1);
@@ -254,23 +379,43 @@ export class CinematicPlayer {
     const fade = fadeIn && local < fadeIn ? 1 - local / fadeIn : fadeOut && shot.durationSec - local < fadeOut ? 1 - (shot.durationSec - local) / fadeOut : 0;
     (this.fx.querySelector('.cine-fade') as HTMLElement).style.opacity = fade.toFixed(3);
     // subtitles
-    const line = tl.lineAt(this.t);
-    const key = line ? `${line.t0}` : '';
+    // a line carried over a cut stops at a cut into the film within the film (it's the house talking, not the picture)
+    const line0 = tl.lineAt(this.t), cur = tl.shots[tl.shotIndexAt(this.t)];
+    const line = line0 && cur?.screen && line0.shot !== cur.id ? null : line0;
+    // speak each line once as play crosses its start (a seek lands mid-line silently)
+    // speak every line whose start play crossed this frame (two can overlap: a whisper over the film); a seek speaks none
+    if (!this.paused && dt > 0) for (const l of tl.lines) if (l.t0 > this.voicedT && l.t0 <= this.t && l.speakerId) this.host.voiceLine?.(l.speakerId, l.text, l.emotion);
+    this.voicedT = this.t;
+    // a line over 84 chars is pre-broken into two cards (narrative, 2026-12-02): lines 1-2 then 3-4, timed by character share
+    const pre = line ? this.scene?.subtitles?.[line.ref] : undefined;
+    const card = line && pre ? subtitleCard(pre, (this.t - line.t0) / Math.max(0.01, line.t1 - line.t0)) : null;
+    const key = line ? `${line.t0}|${card?.index ?? 0}` : '';
     if (key !== this.lastLine) {
       this.lastLine = key;
       const sub = this.fx.querySelector('.cine-sub') as HTMLElement;
       const on = settings.get('subtitles') && settings.get('subtitleMode') !== 'off';
       if (line && on) {
-        const leadCol = this.host.party().find((l) => l.short.toLowerCase() === line.speaker.toLowerCase())?.colour;
-        const who = settings.get('subtitleSpeakerNames') && line.speaker ? `<span class="who"${settings.get('subtitleSpeakerColours') && leadCol ? ` style="color:${leadCol}"` : ''}>${esc(line.speaker)}</span>` : '';
-        sub.innerHTML = `${who}${esc(line.text)}`; sub.dataset.bg = settings.get('subtitleBackground'); sub.style.opacity = '1';
+        // the speaker's own colour (src/ui/speakerColour.ts), "Name:" before the line, as in play
+        const col = speakerColour(line.speakerId ?? line.speaker);
+        const who = settings.get('subtitleSpeakerNames') && line.speaker ? `<span class="who"${settings.get('subtitleSpeakerColours') ? ` style="color:${col}"` : ''}>${esc(line.speaker)}:</span> ` : '';
+        // narrative's pre-broken lines (cutscene.subtitles, ≤42 chars, natural breaks) win over the browser's wrapping
+        sub.innerHTML = `${who}${card ? card.lines.map(esc).join('<br>') : esc(line.text)}`; sub.dataset.bg = settings.get('subtitleBackground'); sub.style.opacity = '1';
       } else sub.style.opacity = '0';
     }
   }
 
-  private card(text: string, style: string, seconds: number) {
+  /**
+   * Cards (DESIGN_A): `title` with the game's name shows the constructed wordmark; `mission` is the band grammar of the
+   * mission-end card (amber label, the title in Franklin, the date/place as a caps line); `lower` is a place/time stamp
+   * with an amber tick; `chapter` is centred. All enter on a mask wipe.
+   */
+  private card(text: string, style: string, seconds: number, extra?: CardExtra) {
     const c = document.createElement('div'); c.className = `cine-card ${style}`;
-    c.innerHTML = style === 'title' ? `<div class="w">${esc(text.replace(/\s*'74$/, ''))}</div>${/'74$/.test(text) ? `<div class="m">'74</div>` : ''}` : esc(text);
+    if (style === 'title' && /^Tenderloin\s*['’]74$/.test(text.trim())) {
+      c.classList.add('wm'); c.innerHTML = `<img class="wordmark" src="${import.meta.env.BASE_URL}ui/wordmark.svg" alt="${esc(text)}">`;
+    } else if (style === 'mission' || style === 'title') {
+      c.innerHTML = `${extra?.label ? `<span class="lbl">${esc(extra.label)}</span>` : ''}<div class="w">${esc(text)}</div>${extra?.sub ? `<div class="sub">${esc(extra.sub)}</div>` : ''}`;
+    } else c.innerHTML = `<span>${esc(text)}</span>`;
     this.fx.querySelector('.cine-cards')!.appendChild(c); this.cardEls.push(c);
     requestAnimationFrame(() => c.classList.add('show'));
     setTimeout(() => { c.classList.remove('show'); setTimeout(() => c.remove(), 1200); }, seconds * 1000);
@@ -288,8 +433,20 @@ export class CinematicPlayer {
       this.host.camera!.release(skipped || !last.camera?.toGameplay ? 0.9 : 0);
       this.cam = null;
     }
+    this.setMono(false);
+    if (this.projector === false && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setPlaying(true);
+    this.projector = undefined;
+    if (this.house && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setHouseLights?.(false);
+    this.house = undefined;
+    if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
+    this.host.cutsceneSet?.(null);
+    this.host.cutsceneFlags?.(null);
+    this.host.post?.reset?.();
+    this.host.clearCutsceneProps?.();
+    if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; } this.propShot = '';
     this.host.scene?.remove(this.actors);
     this.handOffCast(tl);
+    this.host.actors?.release?.();
     this.host.playerVisible?.(true);
     this.host.freezePlayer?.(false);
     for (const c of this.cardEls) c.remove(); this.cardEls = [];
@@ -302,3 +459,4 @@ export class CinematicPlayer {
 let heightFn: ((x: number, z: number) => number) | null = null;
 import('../shared/terrain').then((m) => { heightFn = (x, z) => m.heightAt(x, z) + m.CURB_HEIGHT; }).catch(() => {});
 function groundY(x: number, z: number) { return heightFn ? heightFn(x, z) : 0; }
+

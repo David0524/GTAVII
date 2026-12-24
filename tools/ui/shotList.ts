@@ -6,6 +6,13 @@ export const SHOTS: Shot[] = [
   // regional zoom-out: pulled all the way back, and halfway (the sheet framed in its city)
   { name: 'map_region', q: 'screen=map&discover=some', wait: 2500, act: async (p) => { await p.evaluate(() => { const m = (window as any).__UI.ui.mapScreen.map; m.centerOn(-300, -700, 0.01); }); } },
   { name: 'map_region_mid', q: 'screen=map&discover=some', wait: 2500, act: async (p) => { await p.evaluate(() => { const m = (window as any).__UI.ui.mapScreen.map; m.centerOn(-500, -800, 0.17); }); } },
+  { name: 'elevator', q: 'screen=elevator&at=5.55' },
+  { name: 'combat_marker', q: 'screen=hud&discover=some&combat=downed', wait: 1000 },
+  { name: 'combat_hurt', q: 'screen=hud&discover=some&combat=hurt', wait: 900 },
+  { name: 'combat_stealth', q: 'screen=hud&discover=some&combat=stealth', wait: 1200 },
+  { name: 'combat_downed', q: 'screen=hud&discover=some&combat=downedSelf', wait: 1500 },
+  { name: 'clothes', q: 'screen=clothes&shop=tailor', act: async (p) => { await p.click('.cs-slots button[data-s="outer"]'); await p.waitForTimeout(150); await p.click('.cs-row[data-id="c.leather"]'); await p.waitForTimeout(200); } },
+  { name: 'garage', q: 'screen=garage' },
   { name: 'hud_flat', q: 'screen=hud&discover=some' },
   { name: 'pockets', q: 'screen=pockets' },
   { name: 'paper', q: 'screen=paper' },
@@ -50,5 +57,6 @@ export const SHOTS: Shot[] = [
   { name: 'credits', q: 'screen=credits' },
   { name: 'title', q: 'screen=title' },
   { name: 'title_loading', q: 'screen=title&load=0.64' },
+  { name: 'title_loading_tip', q: 'screen=title&load=0.31', wait: 7600 },
   { name: 'business_forsale', q: 'screen=business', act: async (p) => { await p.click('.bz-item >> nth=-1'); } },
 ];

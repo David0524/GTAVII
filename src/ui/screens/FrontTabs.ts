@@ -17,6 +17,8 @@ export class SavesTab implements Tab {
   el = document.createElement('div');
   private setNav: (i: NavItem[], keep?: boolean) => void = () => {};
   private confirmDelete = '';
+  /** HUD pass 3: the slot whose actions are open (one big row per slot; its actions open under it). */
+  private openSlot = '';
   onToast?: (t: string) => void;
   onLoaded?: () => void;
   /** Title screen mode: no saving (nothing to save yet). */
@@ -65,9 +67,11 @@ export class SavesTab implements Tab {
     const group = (t: string) => wrap.insertAdjacentHTML('beforeend', `<h4 class="t74-group">${t}</h4>`);
     const slotRow = (slot: string, title: string, canSave: boolean) => {
       const m = metas.get(slot);
-      const el = document.createElement('div'); el.className = `t74-slot${m ? '' : ' empty'}`;
-      el.innerHTML = `<div class="id">${title}</div><div class="lbl">${m ? esc(m.label) : 'Empty'}${m ? `<small>${new Date(m.savedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })} · ${hm(m.playtimeSec)}</small>` : ''}</div><div class="acts"></div>`;
-      const acts = el.querySelector('.acts')!;
+      const el = document.createElement('div'); el.className = `t74-slot sv-row${m ? '' : ' empty'}${this.openSlot === slot ? ' open' : ''}`;
+      el.innerHTML = `<button class="sv-hit"><span class="id">${title}</span><span class="lbl">${m ? esc(m.label) : 'Empty'}${m ? `<small>${new Date(m.savedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })} · ${hm(m.playtimeSec)}</small>` : ''}</span><span class="chev">${this.openSlot === slot ? '−' : '+'}</span></button><div class="acts"></div>`;
+      const hit = el.querySelector<HTMLElement>('.sv-hit')!;
+      items.push({ el: hit, activate: () => { this.openSlot = this.openSlot === slot ? '' : slot; void this.render(true); } });
+      const acts = this.openSlot === slot ? el.querySelector('.acts')! : document.createElement('div');
       if (canSave && this.canSave) btn(acts, 'Save', async () => { await s.save(slot); this.onToast?.('Saved'); void this.render(true); });
       if (m) btn(acts, 'Load', async () => { try { await s.load(slot); this.onToast?.(`Loaded · ${m.label}`); this.onLoaded?.(); } catch (e) { this.onToast?.(String((e as Error).message)); } });
       if (m) btn(acts, 'Export', async () => { const f = await s.exportSlot(slot); if (f) { downloadText(f.name, f.text); this.onToast?.('Exported save file'); } });
@@ -109,7 +113,7 @@ export class CreditsTab implements Tab {
       this.setNav(items); return;
     }
     this.el.innerHTML = `<div class="cr-roll"><img class="cr-mark" src="${this.baseUrl}ui/wordmark.svg" alt="Tenderloin ’74">${CREDITS.map((c) => `<section><h3>${esc(c.title)}</h3>${c.lines.map((l) => `<p>${l.role ? `<b>${esc(l.role)}</b>` : ''}${l.href ? `<a href="${l.href}" target="_blank" rel="noopener">${esc(l.text)}</a>` : esc(l.text)}</p>`).join('')}</section>`).join('')}
-      <section><h3>Licences</h3><div class="cr-libs"></div></section><div class="cr-end">THE END<small>of the credits. The city keeps going.</small></div></div>`;
+      <section><h3>Licenses</h3><div class="cr-libs"></div></section><div class="cr-end">THE END<small>of the credits. The city keeps going.</small></div></div>`;
     const libs = this.el.querySelector('.cr-libs')!;
     this.licences!.forEach((l, i) => {
       const b = document.createElement('button'); b.className = 'u-btn'; b.innerHTML = `Read · ${esc(l.name)} <small style="opacity:.7">${esc(l.licence)}</small>`; libs.appendChild(b);

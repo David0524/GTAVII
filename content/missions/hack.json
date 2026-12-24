@@ -44,7 +44,10 @@
       "id": "o2",
       "type": "enter_vehicle",
       "vehicle": "vehicle_role.cab",
-      "text": "Get in Delroy's cab"
+      "text": "Get in Delroy's cab",
+      "teach": [
+        "enter_car"
+      ]
     },
     {
       "id": "o3",
@@ -52,15 +55,28 @@
       "to": "W 23rd St & 7th Ave",
       "radius": 20,
       "text": "Fare: down Seventh to 23rd St",
-      "hint": "Seventh runs downtown. Straight shot."
+      "hint": "Seventh runs downtown. Straight shot.",
+      "teach": [
+        "drive"
+      ]
     },
     {
       "id": "o4",
-      "type": "goto",
+      "type": "chase",
       "to": "W 34th St & 6th Ave",
       "radius": 20,
-      "text": "Fare: up Sixth to Herald Square",
-      "hint": "Sixth runs uptown. Cut over on 23rd, it's two-way."
+      "text": "Beat a rival cab to Herald Square",
+      "hint": "Sixth runs uptown. Cut over on 23rd, it's two-way.",
+      "target": "npc.cab_driver",
+      "vehicleAllowed": true,
+      "race": {
+        "to": "W 34th St & 6th Ave",
+        "rival": "a Checkmate cab after the same fare",
+        "onLose": {
+          "note": "No fail. The rival takes the fare; Delroy laughs; no tip on this leg."
+        }
+      },
+      "note": "Act 1 variety (audit): the first race, in Delroy's cab. No timer; the rival rubber-bands."
     },
     {
       "id": "o5",
@@ -83,7 +99,13 @@
       "catchDistanceM": 4,
       "vehicleAllowed": true,
       "text": "Catch the fare who took the cash box",
-      "note": "He runs down the 1974 one-ways; the route-knowledge shortcut is 41st St westbound."
+      "note": "He runs down the 1974 one-ways; the route-knowledge shortcut is 41st St westbound.",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "8th Ave & W 38th St"
+      },
+      "loseDistanceM": 120,
+      "loseNote": "He vanishes into the 42nd St crowd. Retry from the mid-checkpoint."
     },
     {
       "id": "o6c",
@@ -107,6 +129,9 @@
   ],
   "fail": [
     {
+      "type": "target_lost"
+    },
+    {
       "type": "vehicle_destroyed"
     },
     {
@@ -129,7 +154,7 @@
     "o7"
   ],
   "rewards": {
-    "money": 14,
+    "money": 380,
     "setFlags": [],
     "unlock": [
       "mission.surcharge",
@@ -138,7 +163,11 @@
     "relationships": {
       "char.teddy_arce/char.delroy_tate": 1,
       "char.teddy_arce/char.luis_navarro": 1
-    }
+    },
+    "moneyByLead": {
+      "char.teddy_arce": 380
+    },
+    "payNote": "Delroy's cab: fares and tips, after Delroy's cut."
   },
   "npcs": [
     "char.delroy_tate",

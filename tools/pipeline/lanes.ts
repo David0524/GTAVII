@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readChunk, PoiKind, GroundKind } from '../../src/shared/chunkFormat.ts';
 import { CHUNK_SIZE } from '../../src/shared/geo.ts';
-import { edgeDistance } from '../../src/shared/bounds.ts';
+import { edgeDistance, PLAYABLE_ANNEX } from '../../src/shared/bounds.ts';
 import { cumLengths, hash2, offsetPoly, polyIntersect, polyLength, pointInPolygon, projectOnPoly, reversePoly, sampleAt, subPoly } from '../../src/sim/geom.ts';
 import {
   writeLaneGraph, JuncFlag, WildKind, type WildSpot, LinkKind, RoadFlag, Turn, LinkFlag, WalkKind, SpotKind,
@@ -499,6 +499,32 @@ log(`lanes ${nLanesTotal}, connectors ${links.length - nLanesTotal} (${badConnec
 // ------------------------------------------------------------------ 7. walk graph
 const walkNodes: WalkNode[] = [];
 const cornerNode: number[][] = corners.map((cs, j) => cs.map(([x, z]) => { walkNodes.push({ x, z, kind: jArms[j].length === 1 ? 1 : 0, junction: j }); return walkNodes.length - 1; }));
+const slidAlong = new Map<number, number>(); // slid corner node -> the arm it slid along (its crosswalk over the other arm would cut across the junction)
+// straight-through corners (the open side of a T, ~180 deg between the arms) that land in a roadway: at the playable
+// edge the cross street's polygon runs on past the cut, so the kerb-line corner sits in it and the whole block of
+// sidewalk was dropped (W 22nd's south side, 6th Ave to 5th Ave, 286 m). Slide the corner out along the nearer arm's
+// kerb line to the first point on sidewalk; the other arm's sidewalk then fails validation as it did before.
+{
+  const okQ = (x: number, z: number) => { const qx = Math.round(x * 10) / 10, qz = Math.round(z * 10) / 10; return !inBuilding.has(qx, qz) && !onRoad.has(qx, qz) && !inBuilding.has(x, z) && !onRoad.has(x, z); };
+  let slid = 0; const CLR = +(process.env.CLR ?? 0.9);
+  const clear = (x: number, z: number) => { if (!okQ(x, z)) return false; for (let a = 0; a < 12; a++) if (!okQ(x + Math.cos(a * Math.PI / 6) * CLR, z + Math.sin(a * Math.PI / 6) * CLR)) return false; return true; }; // (room for a corner crowd to stand)
+  for (let j = 0; j < jArms.length; j++) {
+    const arms = jArms[j], n = arms.length; if (n < 2) continue;
+    for (let k = 0; k < n; k++) {
+      const node = walkNodes[cornerNode[j][k]]; if (okQ(node.x, node.z)) continue;
+      const A = arms[k], B = arms[(k + 1) % n];
+      let delta = B.theta - A.theta; if (delta <= 0) delta += 2 * Math.PI;
+      const deg = delta * 180 / Math.PI; if (deg < 160 || deg > 200) continue;
+      let best: [number, number] | null = null, bt = Infinity, along = -1;
+      for (const [arm, sg, ai] of [[A, -1, k], [B, 1, (k + 1) % n]] as const) { // the corner is on A's right (normal (-dz, dx)) and B's left
+        const off = offOf(arm.road), nx = sg < 0 ? -arm.dz : arm.dz, nz = sg < 0 ? arm.dx : -arm.dx;
+        for (let t = 0.5; t <= 20 && t < bt; t += 0.5) { const x = arm.ox + nx * off + arm.dx * t, z = arm.oz + nz * off + arm.dz * t; if (clear(x, z)) { best = [x, z]; bt = t; along = ai; break; } }
+      }
+      if (best) { node.x = best[0]; node.z = best[1]; slid++; slidAlong.set(cornerNode[j][k], along); }
+    }
+  }
+  log(`straight-through corners slid out of a cross street's roadway: ${slid}`);
+}
 let walkEdges: WalkEdge[] = [];
 const sideEdge: [number, number][] = roads.map(() => [-1, -1]); // [right(+1), left(-1)]
 roads.forEach((rd, r) => {
@@ -524,8 +550,10 @@ for (let j = 0; j < jArms.length; j++) {
     if (roads[jArms[j][k].road].flags & RoadFlag.Link) continue;
     const a = cornerNode[j][cornerLeft(j, k)], b = cornerNode[j][cornerRight(j, k)];
     if (a === b) continue;
+    if ((slidAlong.has(a) && slidAlong.get(a) !== k) || (slidAlong.has(b) && slidAlong.get(b) !== k)) continue;
     const A = walkNodes[a], B = walkNodes[b];
-    walkEdges.push({ a, b, kind: WalkKind.Crosswalk, owner: j, arm: k, opposite: -1, side: 0, half: 1.2, pts: new Float32Array([A.x, A.z, B.x, B.z]) });
+    walkEdges.push({ a, b, kind: WalkKind.Crosswalk, owner: j, arm: k, opposite: -1, side: 0, half: slidAlong.has(a) || slidAlong.has(b) ? 0.6 : 1.2, // (a slid corner has ~0.9 m of sidewalk round it)
+      pts: new Float32Array([A.x, A.z, B.x, B.z]) });
   }
 }
 // quantize to the stored precision (int16 dm) so validation sees what the runtime sees
@@ -553,6 +581,21 @@ walkEdges = walkEdges.map((e) => {
       half = Math.min(half, l - 0.1);
     }
     e.half = Math.max(0.05, half);
+    // the full walkable width, each side of the path on its own: the band above is symmetric about the path, which
+    // sits nearer the kerb, so the building half of a wide sidewalk was never walked on (single-file crowds)
+    const ri = rinfo[e.owner], kerbSign = -e.side;
+    const capK = Math.max(e.half, ri.pathOff - 0.45), capB = Math.max(e.half, ri.sidewalk - ri.pathOff - 0.4);
+    let kW = capK, bW = capB;
+    for (let s = 0.05; s <= L - 0.05 + 1e-6; s += 0.25) {
+      sampleAt(e.pts, cum, Math.min(s, L - 0.05), o);
+      for (const [sg, cap] of [[kerbSign, kW], [-kerbSign, bW]] as const) {
+        let l = e.half;
+        for (; l <= cap + 1e-6; l += 0.1) { const m = (l + 0.3) * sg; if (!okPoint(o[0] - o[3] * m, o[1] + o[2] * m)) break; }
+        const got = Math.max(e.half, l - 0.1);
+        if (sg === kerbSign) kW = Math.min(kW, got); else bW = Math.min(bW, got);
+      }
+    }
+    e.kerbW = Math.round(kW * 100) / 100; e.bldgW = Math.round(bW * 100) / 100;
   }
   return e;
 }).filter((e): e is WalkEdge => e !== null);
@@ -578,12 +621,16 @@ for (const s of sideEdge) { s[0] = -1; s[1] = -1; }
 walkEdges.forEach((e, i) => { if (e.kind === WalkKind.Sidewalk) sideEdge[e.owner][e.side === 1 ? 0 : 1] = i; });
 for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b; walkEdges[b].opposite = a; }
 
+/** how near the playable edge an exit lane may end (the sim removes a car driving on past it) */
+const EDGE_EXIT = 60;
 // ------------------------------------------------------------------ 9. SCC pruning of the traffic graph
 // Pruned at lane-GROUP level (vehicles can change lanes within a group), then every lane in a
 // surviving group gets at least one exit into a surviving group (copied from a sibling lane).
 {
   const G = groupLanes.length;
   const gAlive = new Array(G).fill(true);
+  const exitGroup = new Set<number>();
+  const annex = (x: number, z: number) => x > PLAYABLE_ANNEX.minX && x < PLAYABLE_ANNEX.maxX && z > PLAYABLE_ANNEX.minZ && z < PLAYABLE_ANNEX.maxZ;
   const tgtGroup = (c: number) => links[links[c].next[0]].group;
   let added = 0;
   for (let outer = 0; outer < 10; outer++) {
@@ -616,18 +663,41 @@ for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b
   }
   // entries from the city beyond the edge: a dropped group that starts at the playable edge and leads into the
   // kept network is a source (the sim feeds traffic in there), e.g. 7th Avenue coming down from uptown
-  let entries = 0;
-  for (let g = 0; g < G; g++) {
+  // (the Grand Central annex is a thin appendix whose streets are cut 26-45 m short of its edge: entries there
+  // count from 45 m, and its streets that lead off the edge are kept as exits: the sim drives a car straight on
+  // past the end of an exit lane and removes it at the edge)
+  let entries = 0, exitsN = 0;
+  for (let rep = 0; rep < 3; rep++) for (let g = 0; g < G; g++) {
     if (gAlive[g]) continue;
     const first = links[groupLanes[g][0]].pts;
-    if (edgeDistance(first[0], first[1]) > 25) continue;
+    if (edgeDistance(first[0], first[1]) > (annex(first[0], first[1]) ? 45 : 25)) continue;
     if (!groupLanes[g].some((l) => links[l].next.some((c) => gAlive[tgtGroup(c)]))) continue;
     gAlive[g] = true; entries++;
   }
-  if (outer === 0) log(`edge entries revived: ${entries}`);
+  // exits off the playable edge anywhere (not only the annex): the blocks along the edge would otherwise all be pruned
+  // as a sink (W 22nd St between 6th and 5th Ave, 5th Ave below 23rd, E 22nd: the street in front of the Madison Sq
+  // spawn had no traffic at all); then the groups that feed them, reached from the kept network
+  const reached = (g: number) => links.some((c, ci) => c.kind !== LinkKind.Lane && tgtGroup(ci) === g && gAlive[links[srcOf.get(ci)!].group]);
+  let feeders = 0;
+  for (let rep = 0; rep < 4; rep++) {
+    for (let g = 0; g < G; g++) {
+      if (gAlive[g]) continue;
+      const pts = links[groupLanes[g][0]].pts, ex = pts[pts.length - 2], ez = pts[pts.length - 1];
+      if (edgeDistance(ex, ez) > (annex(ex, ez) ? 45 : EDGE_EXIT)) continue;
+      if (!reached(g)) continue;
+      gAlive[g] = true; exitGroup.add(g); exitsN++;
+    }
+    for (let g = 0; g < G; g++) {
+      if (gAlive[g] || !reached(g)) continue;
+      if (!groupLanes[g].some((l) => links[l].next.some((c) => gAlive[tgtGroup(c)]))) continue;
+      gAlive[g] = true; feeders++;
+    }
+  }
+  if (outer === 0) log(`edge exits feeders revived: ${feeders}`);
+  if (outer === 0) log(`edge entries revived: ${entries}; annex exits: ${exitsN}`);
   // exits for every lane of a surviving group; a group where some lane can't get one is dropped and we re-prune
   let killed = 0;
-  for (let g = 0; g < G; g++) if (gAlive[g]) for (const [i, l] of groupLanes[g].entries()) {
+  for (let g = 0; g < G; g++) if (gAlive[g] && !exitGroup.has(g)) for (const [i, l] of groupLanes[g].entries()) {
     if (links[l].next.some((c) => gAlive[tgtGroup(c)])) continue;
     const sibs = groupLanes[g].flatMap((s2) => links[s2].next).filter((c) => gAlive[tgtGroup(c)])
       .sort((x, y) => links[x].turn - links[y].turn || Math.abs(links[x].laneIndex - i) - Math.abs(links[y].laneIndex - i) || x - y);
@@ -641,6 +711,29 @@ for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b
   if (!killed) break;
   }
   const alive = links.map((l, i) => (l.kind === LinkKind.Lane ? gAlive[l.group] : gAlive[links[srcOf.get(i)!].group] && gAlive[tgtGroup(i)]));
+  // a lane laid over another road's junction path (the unnamed Broadway link at the Flatiron runs inside 5th Avenue's
+  // roadway: its west lane passed 1 m from 5th Ave's through path with no conflict between them, and cars on the two
+  // drove through each other): dropped, with the connectors into and out of it, when its road keeps another lane
+  {
+    const bb = links.map((l) => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let k = 0; k < l.pts.length; k += 2) { x0 = Math.min(x0, l.pts[k]); x1 = Math.max(x1, l.pts[k]); z0 = Math.min(z0, l.pts[k + 1]); z1 = Math.max(z1, l.pts[k + 1]); } return [x0, x1, z0, z1]; });
+    const o = [0, 0, 0, 0]; let dropped = 0;
+    links.forEach((l, i) => {
+      if (l.kind !== LinkKind.Lane || !alive[i] || groupLanes[l.group].filter((x) => alive[x]).length < 2) return;
+      const cum = cumLengths(l.pts), L = cum[cum.length - 1];
+      for (let j = 0; j < links.length; j++) {
+        const c = links[j];
+        if (c.kind === LinkKind.Lane || !alive[j] || srcOf.get(j) === i || l.next.includes(j) || links[c.next[0]] === l) continue;
+        if (bb[j][0] > bb[i][1] + 2 || bb[j][1] < bb[i][0] - 2 || bb[j][2] > bb[i][3] + 2 || bb[j][3] < bb[i][2] - 2) continue;
+        let run = 0;
+        for (let t = 0; t <= L; t += 2) { sampleAt(l.pts, cum, t, o); const pr = projectOnPoly(c.pts, o[0], o[1]); if (pr.d < 1.6) run += 2; }
+        if (run >= 8) { alive[i] = false; dropped++; return; }
+      }
+    });
+    if (dropped) {
+      links.forEach((l, i) => { if (l.kind !== LinkKind.Lane && alive[i] && (!alive[srcOf.get(i)!] || !alive[l.next[0]])) alive[i] = false; });
+      log(`lanes laid over another road's junction path, dropped: ${dropped}`);
+    }
+  }
   if (process.env.LANES_DEBUG) fs.writeFileSync(process.env.LANES_DEBUG, JSON.stringify({
     lanes: links.map((l, i) => ({ k: l.kind, a: alive[i] ? 1 : 0, n: l.kind === 0 ? names[roads[l.owner].name] : '', p: Array.from(l.pts).map((v) => Math.round(v * 10) / 10) })),
     corners: dbgCorners, roads: roads.map((r) => ({ n: names[r.name], o: r.oneway, p: Array.from(r.pts) })), junctions: junctions.map((j) => [j.x, j.z, j.flags, j.arms.length]),
@@ -654,8 +747,10 @@ for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b
   }
   log(`SCC prune: ${links.length} -> ${kept.length} links (${kept.filter((l) => l.kind === LinkKind.Lane).length} lanes; ${added} exits added)`);
   links = kept;
-  const deadEnds = links.filter((l) => l.kind === LinkKind.Lane && !l.next.length).length;
-  if (deadEnds) throw new Error(`${deadEnds} lanes without exits after pruning`);
+  const deadEnds = links.filter((l) => l.kind === LinkKind.Lane && !l.next.length);
+  const bad = deadEnds.filter((l) => { const p = l.pts, x = p[p.length - 2], z = p[p.length - 1]; return edgeDistance(x, z) > (annex(x, z) ? 45 : EDGE_EXIT); });
+  if (bad.length) throw new Error(`${bad.length} lanes without exits after pruning`);
+  if (deadEnds.length) log(`exit lanes (off the annex edge): ${deadEnds.length}`);
 }
 /** Where two paths come closer than thr (vehicle bodies would touch): [start on a, END of the zone on b],
  *  so a vehicle on b only counts as clear once it has left the whole shared zone. */

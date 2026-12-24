@@ -37,6 +37,8 @@ export const BUILTIN_ARCHETYPES: ArchetypeDef[] = [
     density: { day: 0.5, night: 0.02 }, barks: 'barks.worker', params: { walkSpeed: 1.1, jaywalk: 0.55 } },
   { id: 'npc.shopper', behaviour: 'walker', palette: ['#a0522d', '#d2b48c', '#556b2f'], wardrobe: 'Summer dress or slacks, shopping bag', props: ['shopping_bag'],
     schedule: [{ from: '09:30', to: '20:00', activity: 'shop' }], density: { day: 0.8, night: 0.1 }, barks: 'barks.shopper', params: { walkSpeed: 1.25, jaywalk: 0.25, hail: 0.12 } },
+  { id: 'npc.tourist', behaviour: 'walker', palette: ['#ff6347', '#fffacd', '#87ceeb'], wardrobe: 'Sun hat, camera, street map', props: ['camera', 'street_map'],
+    density: { day: 0, night: 0 }, barks: 'barks.shopper', params: { walkSpeed: 1.0, jaywalk: 0.1 } }, // (placed by scenarios: the tourist crowds; narrative: shopper pool's tourist lines for now)
   { id: 'npc.loiterer', behaviour: 'loiterer', palette: ['#2f2f2f', '#6b4f3a'], wardrobe: 'Undershirt or open collar, slacks', props: [],
     density: { day: 0.35, night: 0.5 }, barks: 'barks.loiterer', params: { walkSpeed: 1.0, jaywalk: 0.6 } },
   { id: 'npc.beat_cop', behaviour: 'beat_cop', palette: ['#1f2a44', '#c0c0c0'], wardrobe: 'Generic dark-blue patrol uniform, cap', props: ['nightstick'],
@@ -55,6 +57,8 @@ export const BUILTIN_ARCHETYPES: ArchetypeDef[] = [
   { id: 'npc.monte_lookout', behaviour: 'vendor', palette: ['#2a2a2a', '#7a7a7a'], wardrobe: 'Windbreaker, hands in pockets, watching the corner', density: { day: 0, night: 0 } },
   { id: 'npc.pigeon_feeder', behaviour: 'loiterer', palette: ['#5a5348', '#3c3a36', '#8a8070'], wardrobe: 'Old man, overcoat even in summer, paper bag of bread crumbs', props: ['bread_bag'],
     schedule: [{ from: '08:00', to: '18:00', activity: 'feed pigeons' }], density: { day: 0.03, night: 0 }, barks: 'barks.park', params: { walkSpeed: 0.8, jaywalk: 0.2 } },
+  { id: 'npc.dog_walker', behaviour: 'walker', palette: ['#4a5a6a', '#8a7a5a', '#3a3a3a'], wardrobe: 'Adult in a car coat or cardigan, a leash in one hand', props: ['leash'],
+    density: { day: 0, night: 0 }, barks: 'barks.park', params: { walkSpeed: 1.0, jaywalk: 0.1 } }, // (park.ts spawns them, with a dog on the leash)
   { id: 'npc.mounted_officer', behaviour: 'beat_cop', palette: ['#1f2a44', '#5a3e2b'], wardrobe: 'Generic mounted-patrol uniform and helmet, on a bay horse', props: ['horse'],
     schedule: [{ from: '10:00', to: '22:00', area: 'Times Square' }, { from: '10:00', to: '22:00', area: 'Herald Square' }, { from: '10:00', to: '22:00', area: 'Penn Station' }],
     density: { day: 0.02, night: 0.01 }, barks: 'barks.beat_cop', params: { walkSpeed: 1.25, jaywalk: 0, nerve: 0.95 } },
@@ -76,7 +80,7 @@ export const BUILTIN_ARCHETYPES: ArchetypeDef[] = [
   // Drivers (vehicle archetypes)
   { id: 'npc.driver_private', behaviour: 'driver', vehicle: 'car', density: { day: 1, night: 0.6 }, barks: 'barks.driver', params: { patience: 6, aggression: 0.4 } },
   { id: 'npc.cab_driver', behaviour: 'driver', vehicle: 'cab', props: ['cab'], density: { day: 0.8, night: 1 }, barks: 'barks.cabbie', params: { patience: 3, aggression: 0.8 } },
-  { id: 'npc.delivery_driver', behaviour: 'driver', vehicle: 'truck', props: ['truck'], schedule: [{ from: '05:00', to: '19:00', area: 'Garment District', activity: 'deliver' }],
+  { id: 'npc.delivery_driver', behaviour: 'driver', vehicle: 'truck', props: ['truck'], schedule: [{ from: '05:00', to: '19:00', area: 'Garment District', activity: 'deliver' }, { from: '06:00', to: '18:30', area: 'Madison Square', activity: 'deliver' }, { from: '19:00', to: '21:30', area: 'Madison Square', activity: 'deliver' }], // (evening: beer and linen drops to the bars and restaurants on 23rd; the toy and wholesale blocks round the Flatiron and 200 Fifth: trucks all day)
     density: { day: 0.45, night: 0.08 }, barks: 'barks.trucker', params: { patience: 5, aggression: 0.5 } },
   { id: 'npc.bus_driver', behaviour: 'driver', vehicle: 'bus', props: ['bus'], density: { day: 0.35, night: 0.12 }, barks: 'barks.bus', params: { patience: 8, aggression: 0.2 } },
 ];
@@ -100,7 +104,7 @@ export function inWindow(t: number, from: number, to: number) { return from <= t
 export function validateArchetype(d: any): string[] {
   const e: string[] = [];
   if (typeof d?.id !== 'string' || !/^npc\.[a-z0-9_]+$/.test(d.id)) e.push(`id must be "npc.snake_case" (got ${JSON.stringify(d?.id)})`);
-  if (!BEHAVIOURS.includes(d?.behaviour)) e.push(`${d?.id}: behaviour must be one of ${BEHAVIOURS.join('|')}`);
+  if (!BEHAVIOURS.includes(d?.behaviour)) e.push(`${d?.id}: behavior must be one of ${BEHAVIOURS.join('|')}`);
   for (const w of d?.schedule ?? []) { try { parseTime(w.from); parseTime(w.to); } catch (x) { e.push(`${d?.id}: ${(x as Error).message}`); } }
   for (const k of ['day', 'night'] as const) if (d?.density?.[k] !== undefined && !(d.density[k] >= 0 && d.density[k] <= 1)) e.push(`${d?.id}: density.${k} must be 0..1`);
   return e;
@@ -125,6 +129,9 @@ const DISTRICTS: Record<string, [string, string, number, number]> = {
   'bryant park': ['6th Avenue', '5th Avenue', 40, 42],
   'murray hill': ['Madison Avenue', '3rd Avenue', 34, 42],
   'tenderloin': ['7th Avenue', '5th Avenue', 23, 42],
+  'grand central': ['Vanderbilt Avenue', 'Lexington Avenue', 41, 45],
+  "hell's kitchen": ['11th Avenue', '9th Avenue', 34, 45],
+  'broadway wholesale': ['6th Avenue', '5th Avenue', 26, 31],
 };
 
 export function normalizeStreet(s: string): string {
@@ -163,13 +170,20 @@ export class AreaResolver {
     const near = keys.reduce((b, k) => (Math.abs(k - n) < Math.abs(b - n) ? k : b), keys[0]);
     return this.streetZ.get(near)! - (n - near) * 80;
   }
+  /** A numbered avenue outside the data (9th, 10th, 11th): ~285 m per avenue west of the nearest one we have. */
+  private aveByNumber(name: string): number | undefined {
+    const m = /^(\d+)(?:st|nd|rd|th) Avenue$/.exec(name); if (!m) return undefined;
+    let best: [number, number] | undefined;
+    for (const [k, x] of this.aveX) { const q = /^(\d+)(?:st|nd|rd|th) Avenue$/.exec(k); if (q && (!best || Math.abs(+q[1] - +m[1]) < Math.abs(best[0] - +m[1]))) best = [+q[1], x]; }
+    return best ? best[1] - (+m[1] - best[0]) * 285 : undefined;
+  }
   resolve(area: string | undefined): Area | null {
     if (!area) return null;
     const key = area.trim().toLowerCase();
     const d = DISTRICTS[key];
     if (d) {
       // avenues outside the data (e.g. 9th Ave) fall back to ~270 m beyond the other bound
-      let x0 = this.aveX.get(d[0]), x1 = this.aveX.get(d[1]);
+      let x0 = this.aveX.get(d[0]) ?? this.aveByNumber(d[0]), x1 = this.aveX.get(d[1]) ?? this.aveByNumber(d[1]);
       if (x0 === undefined && x1 !== undefined) x0 = x1 - 400;
       if (x1 === undefined && x0 !== undefined) x1 = x0 + 400;
       const zS = this.stZ(d[2]), zN = this.stZ(d[3]);

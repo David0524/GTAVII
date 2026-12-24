@@ -18,6 +18,18 @@ export const SAVE_VERSION = 4;
 export interface SaveV1 { characters: Record<string, { money: number; inventory: string[]; at?: unknown; wardrobe?: string }>; activeCharacter?: string }
 export interface SaveV2 { v: 2; leads: Record<string, { money: number; items: { id: string; qty: number }[]; outfits: string[]; wearing: string }>; payoffs?: Record<string, number> }
 export interface SaveV3 {
+  /** the 1974 phone: call cooldowns and uses, slips waiting, who's in the cage (optional: older saves have none) */
+  phone?: unknown;
+  /** story missions completed (ends the new-game grace for random encounters) */
+  storyDone?: number;
+  /** first-need teaching (meta/teach.ts); optional: older saves teach from scratch */
+  teach?: { shown: string[]; done: string[] };
+  /** collectibles picked up (meta/collectibles.ts) */
+  collected?: string[];
+  /** random events: last-fired times (meta/randomEvents.ts) */
+  randomEvents?: unknown;
+  /** the pocket notebook: contacts, jobs, addresses (meta/notebook.ts) */
+  notebook?: unknown;
   v: 3 | 4;
   inventory: Record<string, SavedLeadInv>;
   health: Record<string, unknown>;
@@ -36,6 +48,17 @@ export interface SaveV3 {
   vendors?: unknown;
   /** purchases per lead per vendor ('lead|vendorId'), for regulars */
   vendorVisits?: unknown;
+  vendorPerks?: unknown;
+  book?: unknown;
+  questStates?: unknown;
+  deferred?: unknown;
+  /** clothing pieces owned, tailoring orders, and the looks composed from them (outfits) */
+  closet?: unknown;
+  looks?: unknown;
+  /** pistol permit applications pending and refused */
+  permits?: unknown;
+  /** luxury goods owned (non-outfit) and each lead's tenancy on the home ladder */
+  luxury?: unknown;
   /** bodies left lying, carried or in trunks; discoverAt is seconds remaining (-1 = never by passers-by) */
   bodies?: unknown;
   activeLead?: string;

@@ -37,7 +37,12 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Power's off upstairs. Lobby's an oven.",
-      "script": "dlg.m19_heat"
+      "script": "dlg.m19_heat",
+      "onComplete": {
+        "setFlags": [
+          "flag.corwin_power_cut"
+        ]
+      }
     },
     {
       "id": "o2",
@@ -48,24 +53,45 @@
     },
     {
       "id": "o2b",
-      "type": "combat",
-      "mode": "melee",
-      "targets": [
+      "type": "enter_interior",
+      "marker": "interior.corwin_elevator_shaft",
+      "text": "Climb the Corwin's dead elevator shaft",
+      "traversal": [
         {
-          "archetype": "npc.prentiss_mover",
-          "count": 3
+          "move": "ladder",
+          "at": "the shaft's service ladder, basement to 2",
+          "marker": "tv.corwin_shaft_ladder"
+        },
+        {
+          "move": "climb",
+          "at": "onto the stalled car's roof at 3",
+          "marker": "tv.corwin_car_roof"
+        },
+        {
+          "move": "ladder",
+          "at": "up past 4 to the machine-room hatch",
+          "marker": "tv.corwin_shaft_upper"
+        },
+        {
+          "move": "hang_drop",
+          "at": "through the hatch into the machine room",
+          "marker": "tv.corwin_machine_room"
         }
       ],
-      "nonLethalAllowed": true,
-      "text": "Prentiss's men guard the panel",
-      "note": "Teddy forces his way to the switch. Power returns, but too late for Mr. Hollis. Cops among the targets are ordinary killable police (heat only)."
+      "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed grab catches the next rung or landing (never instant death).",
+      "onComplete": {
+        "setFlags": [
+          "flag.corwin_power_restored"
+        ]
+      },
+      "note": "No enemies. Heat, dark and the building's breathing; the grief stays quiet. Power returns, too late for Mr. Hollis.",
+      "requireNoHeat": true
     },
     {
       "id": "o3",
       "type": "dialogue",
       "text": "Who told Gus to throw the switch?",
-      "script": "dlg.m19_gus",
-      "requireNoHeat": true
+      "script": "dlg.m19_gus"
     },
     {
       "id": "o4",
@@ -127,7 +153,8 @@
       "char.teddy_arce/char.gus_wilkie": -2,
       "char.teddy_arce/char.odessa_pruitt": 1,
       "char.teddy_arce/char.vic_prentiss": -2
-    }
+    },
+    "payNote": "Exception: grief. Nothing is paid."
   },
   "npcs": [
     "char.odessa_pruitt",
@@ -149,27 +176,7 @@
   "mobile": "Interior only. The stairs (the elevator is dead) are a short climb with fading audio, not a stamina test. No timers.",
   "design": "Content rule: **the death is off screen.** Teddy opens the door, the camera stays on his face and on Odessa behind him, and Hollis's radio is still playing. Nothing is shown. Afterwards Carmen arrives with the news that Feld has gone south (flag.feld_left), and grief turns into organising. Prentiss appears with condolence flowers, and the room goes silent. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "day",
-  "essential": [
-    {
-      "character": "char.carmen_arce",
-      "reason": "died"
-    },
-    {
-      "character": "char.gus_wilkie",
-      "reason": "died"
-    },
-    {
-      "character": "char.mei_lin_chow",
-      "reason": "died"
-    },
-    {
-      "character": "char.odessa_pruitt",
-      "reason": "died"
-    },
-    {
-      "character": "char.vic_prentiss",
-      "reason": "died"
-    }
-  ],
+  "variety": "Traversal set piece, no combat (grief mission, 2 Dec). The Corwin elevator works all game except during M19: dead from o1 (flag.corwin_power_cut) until o2b (flag.corwin_power_restored).",
+  "essential": [],
   "conventions": "FEATURE_AUDIT 'Mission conventions': cop kills feed heat only; 'Lose the police' gates on requireNoHeat objectives; fail only for standard reasons."
 }

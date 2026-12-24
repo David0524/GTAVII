@@ -5,6 +5,7 @@
  */
 import { CHUNK_SIZE } from '../../shared/geo';
 import { GroundKind, type ChunkData } from '../../shared/chunkFormat';
+import { hyp } from '../core/hyp';
 
 export interface StreetRec { n: string; c: string; w: number; o: number; p: number[] }
 export interface Intersection { x: number; z: number; a: string; b: string; w: number }
@@ -31,8 +32,11 @@ export class AcousticGeometry {
   stats = { buildMs: 0, edges: 0, buildings: 0, intersections: 0 };
 
   build(chunks: ChunkData[], streets: StreetRec[]) {
+    this.bgrid = null;
     const t0 = performance.now();
-    const edges: number[] = [], heights: number[] = [], bidx: number[] = [];
+    // Sized up front (growing number[]s and per-edge closures were ~18 MB of load-time garbage, PERF's sampling).
+    let total = 0; for (const c of chunks) for (const b of c.buildings) for (const ring of b.rings) total += ring.length / 2;
+    const edges = new Float32Array(total * 4), heights = new Float32Array(total), bidx = new Int32Array(total); let ne = 0;
     let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
     for (const c of chunks) {
       const ox = (c.i + 0.5) * CHUNK_SIZE, oz = (c.j + 0.5) * CHUNK_SIZE;
@@ -45,7 +49,7 @@ export class AcousticGeometry {
           for (let k = 0; k < m; k++) {
             const x1 = ring[k * 2] + ox, z1 = ring[k * 2 + 1] + oz;
             const k2 = (k + 1) % m; const x2 = ring[k2 * 2] + ox, z2 = ring[k2 * 2 + 1] + oz;
-            edges.push(x1, z1, x2, z2); heights.push(b.height); bidx.push(bi);
+            edges[ne * 4] = x1; edges[ne * 4 + 1] = z1; edges[ne * 4 + 2] = x2; edges[ne * 4 + 3] = z2; heights[ne] = b.height; bidx[ne] = bi; ne++;
             if (r === 0) { cx += x1; cz += z1; n++; }
             minX = Math.min(minX, x1); maxX = Math.max(maxX, x1); minZ = Math.min(minZ, z1); maxZ = Math.max(maxZ, z1);
           }
@@ -63,22 +67,22 @@ export class AcousticGeometry {
       }
       for (const p of c.pois) this.pois.push({ kind: p.kind, x: p.x + ox, z: p.z + oz });
     }
-    this.ex = new Float32Array(edges); this.eh = new Float32Array(heights); this.eb = new Int32Array(bidx);
-    this.edgeCount = heights.length; this.stamp = new Int32Array(this.edgeCount);
+    this.ex = edges; this.eh = heights; this.eb = bidx;
+    this.edgeCount = ne; this.stamp = new Int32Array(this.edgeCount);
     const pad = 400;
     this.minX = (isFinite(minX) ? minX : -1000) - pad; this.minZ = (isFinite(minZ) ? minZ : -2000) - pad;
     this.nx = Math.ceil(((isFinite(maxX) ? maxX : 1000) + pad - this.minX) / CELL); this.nz = Math.ceil(((isFinite(maxZ) ? maxZ : 1000) + pad - this.minZ) / CELL);
     // Bucket edges into every cell their bounding box touches (edges are short: footprints).
     const counts = new Int32Array(this.nx * this.nz + 1);
-    const each = (k: number, fn: (cell: number) => void) => {
-      const x1 = this.ex[k * 4], z1 = this.ex[k * 4 + 1], x2 = this.ex[k * 4 + 2], z2 = this.ex[k * 4 + 3];
-      const i0 = this.cx(Math.min(x1, x2)), i1 = this.cx(Math.max(x1, x2)), j0 = this.cz(Math.min(z1, z2)), j1 = this.cz(Math.max(z1, z2));
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) fn(j * this.nx + i);
-    };
-    for (let k = 0; k < this.edgeCount; k++) each(k, (c) => counts[c + 1]++);
+    const E = this.ex, cellBox = new Int32Array(this.edgeCount * 4);
+    for (let k = 0; k < this.edgeCount; k++) {
+      const x1 = E[k * 4], z1 = E[k * 4 + 1], x2 = E[k * 4 + 2], z2 = E[k * 4 + 3];
+      const i0 = cellBox[k * 4] = this.cx(x1 < x2 ? x1 : x2), i1 = cellBox[k * 4 + 1] = this.cx(x1 < x2 ? x2 : x1), j0 = cellBox[k * 4 + 2] = this.cz(z1 < z2 ? z1 : z2), j1 = cellBox[k * 4 + 3] = this.cz(z1 < z2 ? z2 : z1);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) counts[j * this.nx + i + 1]++;
+    }
     for (let c = 0; c < this.nx * this.nz; c++) counts[c + 1] += counts[c];
-    this.cellStart = counts; const fill = counts.slice(); this.cellItems = new Int32Array(counts[this.nx * this.nz]);
-    for (let k = 0; k < this.edgeCount; k++) each(k, (c) => { this.cellItems[fill[c]++] = k; });
+    this.cellStart = counts; const fill = counts.slice(); const items = this.cellItems = new Int32Array(counts[this.nx * this.nz]);
+    for (let k = 0; k < this.edgeCount; k++) for (let j = cellBox[k * 4 + 2]; j <= cellBox[k * 4 + 3]; j++) for (let i = cellBox[k * 4]; i <= cellBox[k * 4 + 1]; i++) items[fill[j * this.nx + i]++] = k;
     this.buildStreets(streets);
     this.stats = { buildMs: performance.now() - t0, edges: this.edgeCount, buildings: this.buildings.length, intersections: this.intersections.length };
   }
@@ -94,31 +98,41 @@ export class AcousticGeometry {
     const n = this.nx * this.nz;
     const counts = new Int32Array(n + 1);
     const nseg = owner.length;
-    const each = (k: number, fn: (c: number) => void) => {
-      const x1 = this.segs[k * 4], z1 = this.segs[k * 4 + 1], x2 = this.segs[k * 4 + 2], z2 = this.segs[k * 4 + 3];
-      const i0 = this.cx(Math.min(x1, x2) - 20), i1 = this.cx(Math.max(x1, x2) + 20), j0 = this.cz(Math.min(z1, z2) - 20), j1 = this.cz(Math.max(z1, z2) + 20);
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) fn(j * this.nx + i);
-    };
-    for (let k = 0; k < nseg; k++) each(k, (c) => counts[c + 1]++);
+    const G = this.segs, cb = new Int32Array(nseg * 4);
+    for (let k = 0; k < nseg; k++) {
+      const x1 = G[k * 4], z1 = G[k * 4 + 1], x2 = G[k * 4 + 2], z2 = G[k * 4 + 3];
+      const i0 = cb[k * 4] = this.cx(Math.min(x1, x2) - 20), i1 = cb[k * 4 + 1] = this.cx(Math.max(x1, x2) + 20), j0 = cb[k * 4 + 2] = this.cz(Math.min(z1, z2) - 20), j1 = cb[k * 4 + 3] = this.cz(Math.max(z1, z2) + 20);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) counts[j * this.nx + i + 1]++;
+    }
     for (let c = 0; c < n; c++) counts[c + 1] += counts[c];
-    this.sCellStart = counts; const fill = counts.slice(); this.sCellItems = new Int32Array(counts[n]);
-    for (let k = 0; k < nseg; k++) each(k, (c) => { this.sCellItems[fill[c]++] = k; });
+    this.sCellStart = counts; const fill = counts.slice(); const items = this.sCellItems = new Int32Array(counts[n]);
+    for (let k = 0; k < nseg; k++) for (let j = cb[k * 4 + 2]; j <= cb[k * 4 + 3]; j++) for (let i = cb[k * 4]; i <= cb[k * 4 + 1]; i++) items[fill[j * this.nx + i]++] = k;
     // Intersections: crossings between segments of differently named streets, merged within 12 m.
     const pts: Intersection[] = [];
-    const bb = (k: number) => [Math.min(this.segs[k * 4], this.segs[k * 4 + 2]), Math.max(this.segs[k * 4], this.segs[k * 4 + 2]), Math.min(this.segs[k * 4 + 1], this.segs[k * 4 + 3]), Math.max(this.segs[k * 4 + 1], this.segs[k * 4 + 3])];
-    const boxes = Array.from({ length: nseg }, (_, k) => bb(k));
-    for (let a = 0; a < nseg; a++) {
-      const A = boxes[a];
-      for (let b = a + 1; b < nseg; b++) {
-        const B = boxes[b];
-        if (B[0] > A[1] || B[1] < A[0] || B[2] > A[3] || B[3] < A[2]) continue;
-        const sa = streets[owner[a]], sb = streets[owner[b]]; if (sa.n === sb.n) continue;
-        const hit = segHit(this.segs[a * 4], this.segs[a * 4 + 1], this.segs[a * 4 + 2], this.segs[a * 4 + 3], this.segs[b * 4], this.segs[b * 4 + 1], this.segs[b * 4 + 2], this.segs[b * 4 + 3]);
-        if (!hit) continue;
-        const [x, z] = hit;
-        if (pts.some((p) => Math.abs(p.x - x) < 12 && Math.abs(p.z - z) < 12)) continue;
-        pts.push({ x, z, a: sa.n, b: sb.n, w: Math.max(sa.w, sb.w) });
+    // Sweep over x-sorted bounding boxes instead of all pairs (the all-pairs loop was ~35-65 MB of boxed doubles at load,
+    // PERF's sampling); candidate pairs are then visited in the all-pairs order, so the merge keeps the same points.
+    const S = this.segs, box = new Float64Array(nseg * 4);
+    for (let k = 0; k < nseg; k++) { const x1 = S[k * 4], z1 = S[k * 4 + 1], x2 = S[k * 4 + 2], z2 = S[k * 4 + 3]; box[k * 4] = x1 < x2 ? x1 : x2; box[k * 4 + 1] = x1 < x2 ? x2 : x1; box[k * 4 + 2] = z1 < z2 ? z1 : z2; box[k * 4 + 3] = z1 < z2 ? z2 : z1; }
+    const order = new Int32Array(nseg); for (let k = 0; k < nseg; k++) order[k] = k;
+    order.sort((p, q) => box[p * 4] - box[q * 4] || p - q);
+    const pairs: number[] = [];
+    for (let i = 0; i < nseg; i++) {
+      const a = order[i], aMaxX = box[a * 4 + 1], aMinZ = box[a * 4 + 2], aMaxZ = box[a * 4 + 3];
+      for (let j = i + 1; j < nseg; j++) {
+        const b = order[j]; if (box[b * 4] > aMaxX) break;
+        if (box[b * 4 + 2] > aMaxZ || box[b * 4 + 3] < aMinZ) continue;
+        if (streets[owner[a]].n === streets[owner[b]].n) continue;
+        pairs.push(a < b ? a * nseg + b : b * nseg + a);
       }
+    }
+    pairs.sort((p, q) => p - q);
+    for (const key of pairs) {
+      const a = Math.floor(key / nseg), b = key - a * nseg, sa = streets[owner[a]], sb = streets[owner[b]];
+      const hit = segHit(S[a * 4], S[a * 4 + 1], S[a * 4 + 2], S[a * 4 + 3], S[b * 4], S[b * 4 + 1], S[b * 4 + 2], S[b * 4 + 3]);
+      if (!hit) continue;
+      const x = hit[0], z = hit[1];
+      if (pts.some((p) => Math.abs(p.x - x) < 12 && Math.abs(p.z - z) < 12)) continue;
+      pts.push({ x, z, a: sa.n, b: sb.n, w: Math.max(sa.w, sb.w) });
     }
     this.intersections = pts;
   }
@@ -136,7 +150,7 @@ export class AcousticGeometry {
       if (d2 < bd) { bd = d2; best = k; bpx = px; bpz = pz; }
     }
     if (best < 0) return null;
-    const vx = this.segs[best * 4 + 2] - this.segs[best * 4], vz = this.segs[best * 4 + 3] - this.segs[best * 4 + 1], L = Math.hypot(vx, vz) || 1;
+    const vx = this.segs[best * 4 + 2] - this.segs[best * 4], vz = this.segs[best * 4 + 3] - this.segs[best * 4 + 1], L = hyp(vx, vz) || 1;
     return { street: this.streets[this.segStreet[best]], d: Math.sqrt(bd), dx: vx / L, dz: vz / L, px: bpx, pz: bpz };
   }
 
@@ -184,7 +198,7 @@ export class AcousticGeometry {
 
   /** Number of facade edges crossed by segment a->b, ignoring buildings lower than `minH` m. */
   crossings(ax: number, az: number, bx: number, bz: number, minH = 3.5, stopAt = 2): number {
-    const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.01) return 0;
+    const dx = bx - ax, dz = bz - az, L = hyp(dx, dz); if (L < 0.01) return 0;
     const ux = dx / L, uz = dz / L;
     const q = ++this.query;
     let i = this.cx(ax), j = this.cz(az); const ti = this.cx(bx), tj = this.cz(bz);
@@ -209,7 +223,17 @@ export class AcousticGeometry {
   }
 
   /** Buildings within radius r (centroids), for placing facade emitters. */
-  buildingsNear(x: number, z: number, r: number) { return this.buildings.filter((b) => Math.abs(b.x - x) < r && Math.abs(b.z - z) < r); }
+  buildingsNear(x: number, z: number, r: number) {
+    // 50 m grid of centroids (built on first use): the ambience asks 4x a second, and a scan of every building in the
+    // city was a measurable spike on the frames it ran (tools/audio/render.ts timing parts).
+    if (!this.bgrid) { this.bgrid = new Map(); for (const b of this.buildings) { const k = Math.floor(b.x / 50) * 100003 + Math.floor(b.z / 50); let a = this.bgrid.get(k); if (!a) this.bgrid.set(k, (a = [])); a.push(b); } }
+    const out: AcousticGeometry['buildings'] = [];
+    for (let i = Math.floor((x - r) / 50); i <= Math.floor((x + r) / 50); i++) for (let j = Math.floor((z - r) / 50); j <= Math.floor((z + r) / 50); j++) {
+      const a = this.bgrid.get(i * 100003 + j); if (a) for (const b of a) if (Math.abs(b.x - x) < r && Math.abs(b.z - z) < r) out.push(b);
+    }
+    return out;
+  }
+  private bgrid: Map<number, AcousticGeometry['buildings']> | null = null;
 }
 
 function rayEdge(ox: number, oz: number, dx: number, dz: number, x1: number, z1: number, x2: number, z2: number): number {
@@ -224,7 +248,7 @@ export function segHit(ax: number, az: number, bx: number, bz: number, cx: numbe
 }
 function segDist(px: number, pz: number, x1: number, z1: number, x2: number, z2: number) {
   const vx = x2 - x1, vz = z2 - z1, L2 = vx * vx + vz * vz || 1; const t = Math.max(0, Math.min(1, ((px - x1) * vx + (pz - z1) * vz) / L2));
-  return Math.hypot(px - x1 - vx * t, pz - z1 - vz * t);
+  return hyp(px - x1 - vx * t, pz - z1 - vz * t);
 }
 export function pointInRing(r: Float32Array, x: number, z: number) {
   let inside = false; const n = r.length / 2;

@@ -61,7 +61,7 @@ const LOTS: Record<string, LotView> = {
       { id: 'l.kestrel', name: 'Kestrel Sprint 2-dr hardtop', year: 1969, colour: 'Harvest gold', cls: 'Two-door hardtop', trim: 'Sprint V8', condition: 0.48, mileage: 88200, asking: 1220, notes: 'Pulls left under braking. Fast anyway.' },
       { id: 'l.dunmore', name: 'Dunmore Villager wagon', year: 1968, colour: 'Avocado', cls: 'Station wagon', trim: 'Woodgrain panels', condition: 0.4, mileage: 102300, asking: 770, notes: 'Smells like a dog. A good dog.' },
       { id: 'l.corsair', name: 'Corsair Commuter 2-dr', year: 1972, colour: 'Sky blue', cls: 'Compact', trim: 'Four-cylinder', condition: 0.78, mileage: 38900, asking: 885, notes: 'Gets twenty-two to the gallon. Honest.' },
-      { id: 'l.lancaster', name: 'Lancaster Hauler pickup', year: 1966, colour: 'Primer grey', cls: 'Pickup', trim: 'Stepside', condition: 0.33, mileage: 121000, asking: 975, notes: 'Starts when she feels like it.' },
+      { id: 'l.lancaster', name: 'Lancaster Hauler pickup', year: 1966, colour: 'Primer gray', cls: 'Pickup', trim: 'Stepside', condition: 0.33, mileage: 121000, asking: 975, notes: 'Starts when she feels like it.' },
       { id: 'l.halvorsen', name: 'Halvorsen Royale 4-dr', year: 1973, colour: 'Midnight green', cls: 'Full-size sedan', trim: 'Royale, 455 V8', condition: 0.88, mileage: 21500, asking: 1270, notes: 'Retired lady, Fort Lee. Tires like new.' },
     ] },
   halvorsen: { id: 'halvorsen', name: 'Halvorsen Motors, Eighth Avenue', kind: 'showroom', salesman: 'Mr. Pruitt',
@@ -92,6 +92,33 @@ const HOME_UPGRADES = (owned: string[]): HomeView['upgrades'] => [
 
 export class MockHost implements UiHost {
   readonly saves: SaveManager | null = null;
+  /** Lab ?thumbs=1: a stand-in for engine itemThumb, a 512 px square with a long dark shape low and to the right, as the
+   *  real renders frame a revolver, on a faint plate (what SwiftShader's readback gives), so the wheel is tested at real size. */
+  itemThumb = new URLSearchParams(location.search).get('thumbs') === '1' ? (id: string) => {
+    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!;
+    g.fillStyle = 'rgba(240,236,226,.5)'; g.fillRect(0, 0, 512, 512); g.fillStyle = '#fff'; g.fillRect(0, 0, 6, 512);
+    g.save(); g.translate(300, 330); g.rotate(-0.5); g.fillStyle = '#1c1c1c'; g.fillRect(-170, -16, 220, 32); g.fillStyle = '#6b4a30'; g.fillRect(40, -10, 80, 70); g.restore();
+    g.fillStyle = '#000'; g.font = '20px sans-serif'; g.fillText(id.slice(0, 18), 20, 40);
+    return new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'));
+  } : undefined;
+  /** Lab: the Graphics page's header (?tier=high&autolevel=2 to vary it) and a simulated bench (12 steps, 0.5 s each). */
+  graphics = () => { const q = new URLSearchParams(location.search), pr = Math.min(devicePixelRatio || 1, 2), lv = Number(q.get('autolevel') ?? 0);
+    const scale = Number(q.get('scale') ?? (matchMedia('(pointer: coarse)').matches ? 0.8 : 0.75));
+    return { tier: (q.get('tier') ?? 'high') as 'high', auto: q.get('auto') !== '0', autoStep: { level: lv, of: 9, name: ['the level as chosen', 'effects refresh less often', 'shadow distance 60%', 'shadow distance 40%', 'bloom and halation off', 'resolution 90%'][lv] ?? 'resolution 80%' },
+      width: Math.round(innerWidth * pr * scale), height: Math.round(innerHeight * pr * scale), scale, backend: 'webgl' as const, adapter: q.get('adapter') ?? undefined, applies: ['qualityPreset', 'resolutionScale', 'filmGrain'] }; };
+  private benchT0 = 0;
+  private static BENCH = ['baseline', 'post stack off', 'DOM overlays hidden', 'shadows off', 'crowd hidden', 'street lights off', 'window lights off', 'fog off', 'bloom off', 'resolution 75%', 'traffic hidden', 'sky probe frozen'];
+  benchmark = {
+    start: () => { this.benchT0 = performance.now(); },
+    state: () => {
+      if (!this.benchT0) return null;
+      const n = MockHost.BENCH.length, done = new URLSearchParams(location.search).get('benchdone') === '1', i = done ? n : Math.min(n, Math.floor((performance.now() - this.benchT0) / 500));
+      const rows = MockHost.BENCH.slice(0, i).map((name, k) => ({ name, p50: k === 0 ? 33.4 : +(33.4 - [0, 6.1, 2.2, 4.8, 3.9, 1.2, 0.8, 0.6, 1.9, 7.4, 2.6, 0.4][k]).toFixed(1), p95: k === 0 ? 48.2 : +(48.2 - k * 1.3).toFixed(1) }));
+      return { running: i < n, done: i >= n, i: Math.min(i, n - 1), n, step: MockHost.BENCH[Math.min(i, n - 1)], rows, report: `bench (real frame interval at a fixed view):\n${rows.map((r) => `  ${r.name.padEnd(22)} p50 ${r.p50.toFixed(1)} ms  p95 ${r.p95.toFixed(1)} ms`).join('\n')}` };
+    },
+  };
+  /** Lab: __UI.host.loseGraphics() plays the device-loss card (engine emits graphicsLost). */
+  loseGraphics(reason = 'lab', saved: string | null = 'W 34th St & 8th Ave · Fri 8:15 P.M.') { this.emit('graphicsLost', { reason, saved }); }
   private ev = new Emitter<UiEvents>();
   lead: LeadId = 'char.teddy_arce';
   pos = { x: -2, z: -19, yaw: 0 };
@@ -149,9 +176,22 @@ export class MockHost implements UiHost {
       units: [{ x: x + 70, z: z - 60, kind: 'car', seeing: this.heatPhase === 'pursuit' }, { x: x - 110, z: z + 30, kind: 'foot', seeing: false }],
       searchArea: this.heatPhase === 'searching' || this.heatPhase === 'lost' ? { x: x + 20, z: z - 30, r: 140, age: 30 } : undefined,
       description: 'Male, Hispanic, thirties, tan sport coat, on foot heading uptown on Broadway',
+      // gameplay searchView (fb6acc88) as the engine maps it: tier 0-5 in words, and the report going cold while they search
+      tier: this.heatPhase === 'spotted' ? 1 : 2, tierName: this.heatPhase === 'spotted' ? 'the beat cop' : 'radio cars',
+      coolingS: this.heatPhase === 'searching' || this.heatPhase === 'lost' || this.heatPhase === 'cooling' ? 26 - (performance.now() / 1000) % 20 : null,
     };
   }
   objective() { return this.obj; }
+  /** The Pocketbook in the lab: Teddy's first three story missions done, the fourth open, two side jobs found. */
+  missionState(id: string): 'locked' | 'open' | 'done' {
+    const story = ['mission.dusk_on_broadway', 'mission.night_desk', 'mission.hack', 'mission.surcharge', 'mission.contact_sheet'];
+    /* Delphine's and Nick's first jobs too, so each lead's book has pages in the lab */
+    if (['mission.the_club', 'mission.brownout'].includes(id)) return 'done';
+    if (['mission.back_stairs', 'mission.margin_call'].includes(id)) return 'open';
+    const i = story.indexOf(id); if (i < 0) return 'locked';
+    return i < 3 ? 'done' : i < 4 ? 'open' : 'locked';
+  }
+  sideFound(id: string) { return id === 'mission.side_bench_mirror' || id === 'mission.side_projectionist'; }
   missionMarkers() {
     return [
       { id: 'mission.night_desk', title: 'Night Desk', x: -232, z: -655, window: ['23:00', '05:00'] as [string, string], lead: 'char.teddy_arce', blurb: 'The Corwin\'s night desk. Something is wrong on the ninth floor.' },
@@ -283,6 +323,39 @@ export class MockHost implements UiHost {
     this.minutes += (target - now + 1440) % 1440 || 1440;
   }
 
+  /** The lab's phone: narrative's phone.json shapes (a few of Teddy's contacts, Manny's slips at the desk). */
+  phoneWanted = false; phoneLate = false;
+  private deskSlips: import('../../shared/uiHost').PhoneSlip[] = [
+    { id: 's1', channel: 'desk', from: 'Your mother', time: '2:15 PM', text: 'Your mother called. 2:15. Says you know what about. — M.' },
+    { id: 's2', channel: 'desk', from: 'No name', time: '6:40 PM', text: "Man called, wouldn't leave name. Called again. Said 'the bench.' — M." },
+  ];
+  phone = {
+    view: () => ({ where: 'booth' as const, place: 'W 38th St & 8th Ave', dime: 10, wanted: this.phoneWanted, late: this.phoneLate,
+      channel: { id: 'desk' as const, name: 'Corwin desk', number: 'KLondike 5-0131', waiting: this.deskSlips.length },
+      contacts: [
+        { id: 'ph.carmen_arce', name: 'Ma', number: 'KLondike 5-0114', calls: [{ id: 'c1', label: 'Just checking in, Ma', type: 'chat', cents: 10, ready: true }, { id: 'c2', label: 'Need anything?', type: 'errand', cents: 10, ready: false, note: 'Tomorrow' }] },
+        { id: 'ph.delroy_tate', name: 'Delroy Tate', number: 'KLondike 5-0127', calls: [{ id: 'c1', label: 'Pick me up', type: 'ride', cents: 10, ready: true }, { id: 'c2', label: 'Got a shift for me?', type: 'job', cents: 10, ready: true }] },
+        { id: 'ph.luis_navarro', name: 'Luis Navarro', number: 'KLondike 5-0100', calls: [{ id: 'c1', label: 'Run a plate for me', type: 'favor', cents: 10, ready: true }, { id: 'c2', label: "Who's in the cage tonight?", type: 'favor', cents: 0, ready: false, note: '0 left this act' }] },
+        { id: 'ph.bail_bondsman', name: 'Bail bondsman', number: 'KLondike 5-0176', calls: [{ id: 'c1', label: 'Post bail', type: 'bail', cents: 5010, ready: false, note: "Nobody's in the cage." }] },
+        { id: 'ph.cab_dispatch', name: 'Radio cab', number: 'KLondike 5-0151', calls: [{ id: 'c1', label: 'Send a cab', type: 'ride', cents: 10, ready: true }] },
+      ] }),
+    call: (contact: string) => {
+      // the dime only goes when someone picks up (a ring-out gives it back, 1974)
+      if (contact === 'ph.carmen_arce') { this.cash[this.lead] = +(this.cash[this.lead] - 0.1).toFixed(2); this.emit('money', { lead: this.lead, delta: -0.1, cash: this.cash[this.lead], reason: 'payphone' }); }
+      return contact === 'ph.carmen_arce' ? { answered: true, ok: true, text: 'Ma: "You eat today? Sunday. Don\'t be late."' } : { answered: false, ok: false, text: "It rings out. Nobody's home." };
+    },
+    callIn: () => { const s = this.deskSlips; this.deskSlips = []; return { slips: s }; },
+    slips: () => [],
+  };
+
+  vendorBuy(_vendor: string, good: string) {
+    const c = ({ 'hot_dog.frank': 35, 'hot_dog.knish': 40, 'hot_dog.soda': 25 } as Record<string, number>)[good] ?? 30, lead = this.lead;
+    if (this.cash[lead] * 100 < c) return false;
+    this.cash[lead] = +(this.cash[lead] - c / 100).toFixed(2); this.hp = Math.min(100, this.hp + 6);
+    this.emit('money', { lead, delta: -c / 100, cash: this.cash[lead], reason: 'cart' });
+    return true;
+  }
+
   act(a: UiAction): ActionResult {
     const lead = this.lead;
     if (a.kind === 'buy') {
@@ -377,6 +450,55 @@ export class MockHost implements UiHost {
   // ---------------------------------------------------------------- touch (TOUCH_CONTROLS.md), scripted
   /** Lab only: lockables are given straight in screen px (z = 0) and project() passes them through. */
   touchMode: import('../../shared/uiHost').TouchMode = 'foot';
+  /** lab ?combat=1: a stealth view to show (null = none). */
+  stealthState: import('../../shared/uiHost').StealthView | null = null;
+
+  /** Lab garage: a Tenth Avenue shop's jobs and the body shop's respray. */
+  private fitted = new Set<string>(['m.tuneup']);
+  garage = {
+    mods: () => [{ id: 'm.tuneup', name: 'Tune-up and new plugs', price: 35, installed: this.fitted.has('m.tuneup') }, { id: 'm.shocks', name: 'Heavy-duty shocks', price: 60, installed: this.fitted.has('m.shocks'), note: 'Takes a pothole on Ninth without a bounce' },
+      { id: 'm.radio', name: 'AM/FM radio with a police band', price: 85, installed: this.fitted.has('m.radio'), note: 'Hear the calls before the sirens' }, { id: 'm.trunk', name: 'False floor in the trunk', price: 120, installed: this.fitted.has('m.trunk'), note: 'A cop with a flashlight won\'t find it' }],
+    install: (_c: string, m: string) => { this.fitted.add(m); return { ok: true }; },
+    respray: () => ({ ok: true }),
+    resprayPrice: (t: 'quick' | 'quality') => (t === 'quick' ? 45 : 140),
+  };
+  /** Lab clothing store: a Garment Center tailor with off-the-rail and tailored pieces. */
+  private worn = new Set<string>(['c.sportcoat|tan']);
+  clothing = {
+    view: (shop: string) => ({ id: shop, name: 'Abe Feld · Tailor & Outfitter', keeper: 'Abe Feld', pieces: [
+      { id: 'c.sportcoat', name: 'Single-breasted sport coat', slot: 'outer' as const, tier: 'Good', price: 64, days: 0, colours: ['tan', 'navy', 'brown', 'plaid'].map((c) => ({ colour: c, owned: this.worn.has(`c.sportcoat|${c}`) })) },
+      { id: 'c.trench', name: 'Trench coat, belted', slot: 'outer' as const, tier: 'Good', price: 72, days: 0, colours: ['camel', 'olive', 'black'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.leather', name: 'Leather car coat', slot: 'outer' as const, tier: 'Fine', price: 140, days: 0, colours: ['brown', 'black'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.windbreaker', name: 'Nylon windbreaker', slot: 'outer' as const, tier: 'Plain', price: 14, days: 0, colours: ['navy', 'rust', 'mustard'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.suit3', name: 'Three-piece suit, wide lapel', slot: 'full' as const, tier: 'Fine', price: 185, days: 3, colours: ['charcoal', 'brown', 'navy'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.leisure', name: 'Leisure suit', slot: 'full' as const, tier: 'Good', price: 68, days: 0, colours: ['powder blue', 'tan', 'bottle green'].map((c) => ({ colour: c, owned: false })) },
+      { id: 'c.oxford', name: 'Oxford shirt', slot: 'top' as const, tier: 'Plain', price: 9, days: 0, colours: ['white', 'powder blue'].map((c) => ({ colour: c, owned: true })) },
+      { id: 'c.fedora', name: 'Felt fedora', slot: 'hat' as const, tier: 'Good', price: 22, days: 0, fits: true, colours: ['grey', 'brown', 'black'].map((c) => ({ colour: c, owned: false })) },
+    ], tailoring: [{ name: 'Three-piece suit, charcoal', ready: false, readyLabel: 'Thursday' }] }),
+    preview: (choice: { piece: string; colour: string }[]) => {
+      const p = choice[0]?.piece ?? '';
+      return p === 'c.leather' ? ['money', 'trouble', 'wise guy'] : p === 'c.trench' ? ['cop', 'out of season'] : p === 'c.suit3' ? ['lawyer', 'church on Sunday'] : p === 'c.leisure' ? ['Saturday night', 'loud'] : ['working man', 'nobody'];
+    },
+    buy: (_shop: string, piece: string, colour: string) => { if (piece === 'c.suit3') return 'ordered'; this.worn.add(`${piece}|${colour}`); return 'owned'; },
+    wear: () => {},
+    collect: () => {},
+  };
+  stealth() { return this.stealthState; }
+  /** gameplay outcomes.custodyView() shape; the desk sergeant refuses the first envelope so the lab shows the refusal. */
+  custodyState: import('../../shared/uiHost').CustodyView | null = null;
+  private deskTries = 0;
+  custody = {
+    view: () => this.custodyState,
+    release: (how: import('../../shared/uiHost').CustodyRelease, by?: string) => {
+      const c = this.custodyState; if (!c) return false;
+      const o = c.options.find((x) => x.how === how)!;
+      if (how === 'desk' && this.deskTries++ === 0) { c.options = c.options.filter((x) => x.how !== 'desk'); return false; }
+      this.custodyState = null;
+      setTimeout(() => this.emit('released', { lead: c.lead, precinct: c.precinct, how, by, cents: o.cents, finePaid: c.fine, hoursLost: o.hours, propertyBack: o.propertyBack, at: { id: c.precinct, name: 'Midtown South Precinct, W 35 St' } }), 200);
+      return true;
+    },
+  };
+  retryCheckpoint() { this.emit('notify', { kind: 'toast', text: 'Retry from the checkpoint' }); }
   /** lab ?ctx=greet: the greet/antagonize context (alt verb on hold). */
   greet = false;
   touchLog: string[] = [];
@@ -406,7 +528,19 @@ export class MockHost implements UiHost {
     horn: (on) => this.touchLog.push(`horn:${on}`),
     driveBy: (on) => this.touchLog.push(`driveby:${on}`),
     configure: (c) => this.touchLog.push(`configure:${c.fireMode}/${c.aimAssist}/${c.autoAccelerate}`),
+    photoReady: () => this.photoObjective,
+    takePhoto: () => this.touchLog.push('photo'),
+    stealthy: () => this.stealthCtx,
+    crouch: () => { this.crouching = !this.crouching; this.touchLog.push(`crouch:${this.crouching}`); },
+    crouched: () => this.crouching,
   };
+  photoObjective = false; stealthCtx = false; crouching = false;
+  /** Lab only: witnesses in screen px (project() passes through). */
+  witnessList: ReturnType<NonNullable<import('../../shared/uiHost').UiHost['witnesses']>> = [];
+  witnesses = () => this.witnessList;
+  /** Lab only: guns on the ground in screen px (project() passes through; the player is at the lab origin). */
+  pickupList: { id: string; x: number; y: number; z: number; label: string }[] = [];
+  pickups = () => this.pickupList;
 
   // ---------------------------------------------------------------- traversal hint (MOVEMENT.md), scripted
   /** Lab only: the edge sits at a fixed screen point and project() passes it through. */

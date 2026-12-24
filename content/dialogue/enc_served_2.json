@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_served_2",
+  "context": "The barbershop on E 28th St. Herbert Lasko under a hot towel.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.served_man",
+      "emotion": "muffled",
+      "text": "Me? Herbert Lasko? Never heard of him. Who? Oh, for crying out loud."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.served_man",
+      "emotion": "resigned",
+      "text": "Finish the shave, Gus. If I'm going to court, I'm going smooth."
+    }
+  ]
+}

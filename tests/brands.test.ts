@@ -1,11 +1,12 @@
 /**
- * Build check (user decision 2026-11-26): real brand / trademarked landmark names must never reach a
- * player-visible label. The denylist is generated from content/landmarks.json (`real` + aliases, the
- * names the registry replaces). Player-visible data scanned: world.json (heroes and every string), the
- * street names in streets.json, and the district names. A hit fails the test.
- * Matching is case-insensitive on word boundaries and refuses a longer word after the match, so the
- * sound-alike "Hotel Pennsylvanian" does not trip "Hotel Pennsylvania". Aliases of 3 letters or fewer
- * (MSG, ESB, WTC) are matched only as whole upper-case words.
+ * Build check (user decision 2026-12-02, docs/briefs/NAMING.md; replaces the 2026-11-26 landmark rule): real
+ * BRANDS (company, product and trade names) must never reach a player-visible label. Places keep their real
+ * names (Empire State Building, Grand Central Terminal, Pershing Square...).
+ * Denylist: every brand's real name in content/brands.json (the part before any parenthetical note), plus the
+ * landmarks narrative did not mark `keepReal` (buildings named after a company: Macy's, Chrysler, Pan Am).
+ * Player-visible data scanned: world.json (heroes and every string), street names, district names.
+ * Matching is case-insensitive on word boundaries and refuses a longer word after the match, so the parody
+ * "Pan Amity" does not trip "Pan Am". Names of 3 letters or fewer are matched only as whole upper-case words.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,9 +14,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/landmarks.json'), 'utf8')).landmarks as { real: string; aliases?: string[]; name: string }[];
+const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/landmarks.json'), 'utf8')).landmarks as { real: string; aliases?: string[]; name: string; keepReal?: string }[];
+const brands = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/brands.json'), 'utf8')).brands as { real: string; name: string }[];
+const main = (n: string) => n.split(' (')[0].trim();
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]?");
-const deny = reg.flatMap((l) => [l.real, ...(l.aliases ?? [])]).filter((n) => !/^the\s/i.test(n) || n.split(' ').length > 2);
+const deny = [...brands.map((b) => main(b.real)), ...reg.filter((l) => !l.keepReal).flatMap((l) => [l.real, ...(l.aliases ?? [])])]
+  .filter((n) => n && (!/^the\s/i.test(n) || n.split(' ').length > 2));
 const patterns = deny.map((n) => (n.length <= 3 ? new RegExp(`\\b${esc(n)}\\b`) : new RegExp(`\\b${esc(n)}(?![a-z])`, 'i')));
 
 function strings(v: unknown, out: string[] = []): string[] {
@@ -30,8 +34,10 @@ function hits(label: string, list: string[]) {
   return bad;
 }
 
-test('landmark registry: sound-alikes are not themselves denied', () => {
-  assert.deepEqual(hits('registry name', reg.map((l) => l.name)), []);
+test('registries: parodies and kept place names are not themselves denied', () => {
+  assert.deepEqual(hits('brand parody', brands.map((b) => b.name)), []);
+  assert.deepEqual(hits('landmark name', reg.map((l) => l.name)), []);
+  assert.ok(deny.length >= brands.length, `denylist covers the brand registry (${deny.length})`);
 });
 
 test('no real brand names in player-visible data', () => {

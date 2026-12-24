@@ -74,7 +74,7 @@ def validate(chars, places):
             errs.append(f"tier '{tier}' has {n} characters; brief asks for {lo}-{hi}")
     for c in chars:
         cid = c["id"]
-        if STORY_YEAR - c["born"] not in (c["age"], c["age"] + 1):
+        if c.get("seenIn", STORY_YEAR) - c["born"] not in (c["age"], c["age"] + 1):   # seenIn: on film only (side cast)
             errs.append(f"{cid}: born {c['born']} doesn't fit age {c['age']} in {STORY_YEAR}")
         sp = c["speech"]
         if len(sp.get("samples", [])) != 3:
@@ -117,12 +117,14 @@ def validate(chars, places):
         for m in c["missions"]:
             if m not in MISSIONS:
                 errs.append(f"{cid}: mission {m} outside 1-32")
-        if c["tier"] in ("lead", "principal"):
+        if c["tier"] in ("lead", "principal", "secondary", "side"):
             ap = c.get("appearance")
             if not ap:
-                errs.append(f"{cid}: leads and principals need an 'appearance' sheet")
+                errs.append(f"{cid}: leads, principals and secondary cast need an 'appearance' sheet")
             else:
+                sec = c["tier"] in ("secondary", "side")   # secondary keep visual.wardrobe (one outfit), no per-act wardrobe
                 for k in APPEARANCE:
+                    if sec and k == "wardrobeByAct": continue
                     if k not in ap:
                         errs.append(f"{cid}: appearance missing '{k}'")
                 if not 140 <= ap.get("heightCm", 0) <= 205:
@@ -130,11 +132,11 @@ def validate(chars, places):
                 for k in ("skinHex", "hairHex"):
                     if not HEX_RE.match(ap.get(k, "")):
                         errs.append(f"{cid}: bad {k}")
-                for k in ("act1", "act2", "act3"):
+                for k in ([] if sec else ("act1", "act2", "act3")):
                     if k not in ap.get("wardrobeByAct", {}):
                         errs.append(f"{cid}: wardrobeByAct missing {k}")
-                if len(ap.get("mannerisms", [])) < 3:
-                    errs.append(f"{cid}: needs at least 3 mannerisms")
+                if len(ap.get("mannerisms", [])) < (2 if sec else 3):
+                    errs.append(f"{cid}: needs at least {2 if sec else 3} mannerisms")
         if not c["edges"]:
             warns.append(f"{cid}: no relationship edges")
     # every character should be connected to someone (in- or out-edge)
@@ -232,8 +234,8 @@ def render(chars, places):
                 w(f"- **Appearance:** {ap['heightCm']} cm; {ap['build']}. *Skin:* {ap['skinTone']} (`{ap['skinHex']}`). "
                   f"*Hair:* {ap['hair']} (`{ap['hairHex']}`). *Face:* {ap['face']}.")
                 w(f"  *Posture:* {ap['posture']}. *Gait:* {ap['gait']}. *Mannerisms:* {'; '.join(ap['mannerisms'])}.")
-                w("- **Wardrobe by act:**")
-                for k, v in ap["wardrobeByAct"].items():
+                if ap.get("wardrobeByAct"): w("- **Wardrobe by act:**")
+                for k, v in ap.get("wardrobeByAct", {}).items():
                     w(f"  - *{k}:* {v}")
             w(f"- **Missions:** {', '.join(map(str, c['missions']))}")
     w("")

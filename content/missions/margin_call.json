@@ -62,11 +62,17 @@
       "id": "o4b",
       "type": "chase",
       "target": "npc.kallis_driver",
-      "catchDistanceM": 6,
       "vehicleAllowed": true,
       "invert": true,
       "text": "Kallis's men are tailing you. Lose them.",
-      "note": "Inverted chase: shake the pursuer using the 1974 one-ways (west on 29th, up Eighth)."
+      "note": "Inverted chase: shake the pursuer using the 1974 one-ways (west on 29th, up Eighth).",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "the tail drops back once; restore with them 100 m behind"
+      },
+      "breakDistanceM": 120,
+      "caughtDistanceM": 6,
+      "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if they box you in (6 m, car stopped 3 s)."
     },
     {
       "id": "o5",
@@ -97,6 +103,10 @@
   ],
   "fail": [
     {
+      "type": "caught",
+      "note": "Boxed in by the tail. Retry from the mid-checkpoint."
+    },
+    {
       "type": "player_down",
       "note": "Wasted: retry from checkpoint (hospital flow, Gameplay)."
     },
@@ -117,7 +127,7 @@
     "o7"
   ],
   "rewards": {
-    "money": 0,
+    "money": 4000,
     "setFlags": [],
     "unlock": [
       "mission.the_lease"
@@ -125,7 +135,11 @@
     "relationships": {
       "char.nick_varelas/char.gordon_whitlock": -1,
       "char.nick_varelas/char.stavros_kallis": -1
-    }
+    },
+    "moneyByLead": {
+      "char.nick_varelas": 4000
+    },
+    "payNote": "Kallis's bridge money, with strings that M24 pulls."
   },
   "npcs": [
     "char.gordon_whitlock",

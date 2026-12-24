@@ -79,7 +79,16 @@
       "target": "char.teddy_arce",
       "keepWithinM": 70,
       "avoidSpottedM": 10,
-      "text": "Follow your money down Eighth"
+      "text": "Follow your money down Eighth",
+      "midCheckpoint": {
+        "atProgress": 0.5,
+        "at": "8th Ave & W 38th St"
+      },
+      "onSpotted": {
+        "graceSpots": 1,
+        "first": "Teddy half-turns; Delphine ducks into a doorway (a warning, the meter resets).",
+        "second": "spotted fail: Teddy sees her. Retry from the mid-checkpoint."
+      }
     },
     {
       "id": "o7",
@@ -114,7 +123,11 @@
         "the post office steps"
       ],
       "durationSec": 90,
-      "note": "Delphine fights as a companion NPC with her razor and snub-nose. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Delphine fights as a companion NPC with her razor and snub-nose. Cops among the targets are ordinary killable police (heat only).",
+      "teach": [
+        "lock_on",
+        "cover"
+      ]
     },
     {
       "id": "o9",
@@ -127,7 +140,38 @@
         "interior.penn_station_concourse"
       ],
       "fallback": "goto interior.penn_station_concourse with timeLimitSec 120",
-      "text": "Lose them in Penn Station, Eighth Ave"
+      "text": "Lose them down Eighth, into Penn Station",
+      "traversal": [
+        {
+          "move": "car_hood",
+          "at": "a double-parked Checkmate cab on Eighth Ave at 34th",
+          "marker": "tv.8th_34_cab"
+        },
+        {
+          "move": "vault",
+          "at": "a shuttered newsstand counter at 33rd & Eighth",
+          "marker": "tv.8th_33_newsstand"
+        },
+        {
+          "move": "scaffold",
+          "at": "a sidewalk shed on the Eighth Ave side of the Madison Square Garden block: up and along the plank deck",
+          "marker": "tv.psg_sidewalk_shed"
+        },
+        {
+          "move": "hang_drop",
+          "at": "off the shed's end, into the crowd leaving the fireworks",
+          "marker": "tv.psg_shed_end"
+        },
+        {
+          "move": "subway_stairs",
+          "at": "down the Eighth Ave entrance at 33rd into the concourse",
+          "marker": "tv.penn_8th_stairs",
+          "note": "Run the stairs; the crew loses you in the holiday crowd."
+        }
+      ],
+      "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
+      "barks": "barks.traversal",
+      "checkpointAfterMarker": "tv.8th_33_newsstand"
     },
     {
       "id": "o10",
@@ -138,6 +182,9 @@
     }
   ],
   "fail": [
+    {
+      "type": "spotted"
+    },
     {
       "type": "target_lost",
       "objective": "o6"
@@ -158,12 +205,14 @@
   "checkpoints": [
     "o3",
     "o5",
+    "o6",
     "o8",
     "o8b",
+    "o9",
     "o10"
   ],
   "rewards": {
-    "money": 0,
+    "money": 2600,
     "setFlags": [
       "flag.act2_started"
     ],
@@ -175,7 +224,12 @@
       "char.teddy_arce/char.delphine_moore": 1,
       "char.delphine_moore/char.teddy_arce": 1,
       "char.teddy_arce/char.earl_poole": 1
-    }
+    },
+    "moneyByLead": {
+      "char.teddy_arce": 2000,
+      "char.delphine_moore": 600
+    },
+    "payNote": "Teddy's cut of the holiday envelopes; Delphine keeps what Lonnie's crew dropped."
   },
   "npcs": [
     "char.earl_poole",

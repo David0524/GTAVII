@@ -9,6 +9,7 @@
 import { CURVES, MIX_GAIN, SPEED_OF_SOUND, airCutoff, distanceGain, type AudioQuality, type BusId, type Category, type Vec3 } from '../config';
 import type { Mixer } from './mixer';
 import type { AcousticGeometry } from '../acoustics/geometry';
+import { hyp, hyp3 } from './hyp';
 
 type Bus = Exclude<BusId, 'master'>;
 
@@ -46,6 +47,10 @@ export interface VoiceOptions {
   onEnd?: () => void;
   /** Start this many seconds from now, sample-accurately (sound propagation delay, echoes). */
   delay?: number;
+  /** Part of the room the listener is in (room tone): not muffled as 'outside', and routed past the exterior filter. */
+  room?: boolean;
+  /** Travels with the listener (their own car while they sit in it): never muffled as 'outside'. May change while playing. */
+  own?: boolean;
 }
 
 let nextId = 1;
@@ -53,7 +58,7 @@ let nextId = 1;
 export class Voice {
   readonly id = nextId++;
   src: SourceGraph | null = null;
-  t0: number; gain: number; stopped = false; stopAt = Infinity; audibility = 0; score = 0;
+  t0: number; gain: number; stopped = false; keyOnly = false; stopAt = Infinity; audibility = 0; score = 0;
   dist = 0; occGain = 1; occLp = 20000; occCheckedAt = -1; app: Vec3 = [0, 0, 0]; pathLen = 0; pitch = 1;
   chain: { lp?: BiquadFilterNode; g: GainNode; pan?: PannerNode; send: GainNode; lg: number; ls: number; llp: number; px: number; py: number; pz: number } | null = null;
   constructor(readonly o: VoiceOptions, now: number) { this.t0 = now + Math.max(0, o.delay ?? 0); this.gain = o.gain ?? 1; }
@@ -84,13 +89,17 @@ export async function measureHrtfLatency(sr: number): Promise<number> {
   } catch { return 0; }
 }
 
+
 export class VoiceManager {
+  private sorted: Voice[] = [];
   /** Seconds of extra latency in the HRTF panner (see measureHrtfLatency). */
   hrtfLatency = 0;
   voices: Voice[] = [];
   private graveyard: { at: number; v: { src: SourceGraph; chain: Voice['chain'] } }[] = [];
   private rr = 0;
   listener: Listener = { position: [0, 1.7, 0], forward: [0, 0, -1], up: [0, 1, 0], velocity: [0, 0, 0] };
+  /** Plays per voice name since start (tests: did a room's signature events fire). */
+  plays: Record<string, number> = {};
   stats = { real: 0, virtual: 0, total: 0, peakReal: 0, stolen: 0, promoted: 0, demoted: 0, occlusionChecks: 0, updateMs: 0 };
   /** Extra gain on outdoor positional voices while the listener is inside (walls). */
   insideGain = 1; insideLp = 20000;
@@ -101,7 +110,7 @@ export class VoiceManager {
 
   play(o: VoiceOptions): Voice {
     const v = new Voice(o, this.ctx.currentTime);
-    this.voices.push(v);
+    this.voices.push(v); this.plays[o.name] = (this.plays[o.name] ?? 0) + 1;
     return v;
   }
 
@@ -111,7 +120,7 @@ export class VoiceManager {
     const q = this.lastL; const v = [...l.position, ...l.forward, ...l.up];
     let moved = false; for (let i = 0; i < 9; i++) if (Math.abs(v[i] - q[i]) > 1e-3 || q[i] !== q[i]) { moved = true; q[i] = v[i]; }
     if (!moved) return;
-    const L = this.ctx.listener; const [x, y, z] = l.position, [fx, fy, fz] = l.forward, [ux, uy, uz] = l.up;
+    const L = this.ctx.listener; const __p1 = l.position, x = __p1[0], y = __p1[1], z = __p1[2], F = l.forward, fx = F[0], fy = F[1], fz = F[2], U = l.up, ux = U[0], uy = U[1], uz = U[2];
     if (L.positionX) {
       L.positionX.value = x; L.positionY.value = y; L.positionZ.value = z;
       L.forwardX.value = fx; L.forwardY.value = fy; L.forwardZ.value = fz; L.upX.value = ux; L.upY.value = uy; L.upZ.value = uz;
@@ -123,20 +132,20 @@ export class VoiceManager {
 
   /** Line of sight, else the shortest open path round a street corner, else through the block. */
   private propagate(v: Voice, s: Vec3) {
-    const g = this.geo, [lx, , lz] = this.listener.position;
+    const g = this.geo, LP = this.listener.position, lx = LP[0], lz = LP[2];
     this.stats.occlusionChecks++;
-    v.app = s; v.pathLen = Math.hypot(s[0] - lx, s[2] - lz); v.occGain = 1; v.occLp = 20000;
+    v.app = s; v.pathLen = hyp(s[0] - lx, s[2] - lz); v.occGain = 1; v.occLp = 20000;
     if (!g || !v.o.occlude) return;
     if (g.crossings(lx, lz, s[0], s[2], 3.5, 1) === 0) return;
     let best = Infinity, bc: { x: number; z: number } | null = null;
     for (const c of this.cornerCache) {
-      const p = Math.hypot(c.x - lx, c.z - lz) + Math.hypot(s[0] - c.x, s[2] - c.z);
+      const p = hyp(c.x - lx, c.z - lz) + hyp(s[0] - c.x, s[2] - c.z);
       if (p >= best || p > v.pathLen * 2.5 + 40) continue;
       if (g.crossings(c.x, c.z, s[0], s[2], 3.5, 1) === 0) { best = p; bc = c; }
     }
     if (bc) {
-      const d1x = bc.x - lx, d1z = bc.z - lz, L1 = Math.hypot(d1x, d1z) || 1;
-      const d2x = s[0] - bc.x, d2z = s[2] - bc.z, L2 = Math.hypot(d2x, d2z) || 1;
+      const d1x = bc.x - lx, d1z = bc.z - lz, L1 = hyp(d1x, d1z) || 1;
+      const d2x = s[0] - bc.x, d2z = s[2] - bc.z, L2 = hyp(d2x, d2z) || 1;
       const cos = (d1x * d2x + d1z * d2z) / (L1 * L2); const bend = Math.acos(Math.max(-1, Math.min(1, cos))) / (Math.PI / 2); // 0 straight .. 2 reversed
       v.occGain = Math.pow(10, -(3 + 8 * Math.min(bend, 1.5)) / 20);
       v.occLp = Math.max(900, 6000 - 3600 * Math.min(bend, 1.3));
@@ -152,13 +161,16 @@ export class VoiceManager {
   private cornerT = 0;
   private refreshCorners() {
     const g = this.geo; if (!g) return;
-    const [lx, , lz] = this.listener.position; this.cornerCache.length = 0;
+    const __p2 = this.listener.position, lx = __p2[0], lz = __p2[2]; this.cornerCache.length = 0;
     for (const c of g.intersections) {
-      const d = Math.hypot(c.x - lx, c.z - lz); if (d > 260) continue;
+      const d = hyp(c.x - lx, c.z - lz); if (d > 260) continue;
       if (g.crossings(lx, lz, c.x, c.z, 3.5, 1) === 0) this.cornerCache.push(c);
       if (this.cornerCache.length >= 10) break;
     }
   }
+
+  /** Build every voice that wants to play right now, ignoring the per-frame promotion budget (load-time warm-up). */
+  prewarm(l: Listener) { const k = this.q.promotionsPerFrame; (this.q as { promotionsPerFrame: number }).promotionsPerFrame = 1e6; try { this.update(l, 0); } finally { (this.q as { promotionsPerFrame: number }).promotionsPerFrame = k; } }
 
   update(l: Listener, dt: number) {
     const t0 = performance.now();
@@ -167,7 +179,7 @@ export class VoiceManager {
     // Dispose finished fades.
     for (let i = this.graveyard.length - 1; i >= 0; i--) if (now >= this.graveyard[i].at) { this.kill(this.graveyard[i].v); this.graveyard.splice(i, 1); }
     if ((this.cornerT -= dt) <= 0) { this.cornerT = 0.25; this.refreshCorners(); }
-    const [lx, ly, lz] = l.position;
+    const __p3 = l.position, lx = __p3[0], ly = __p3[1], lz = __p3[2];
     // Expire and score.
     let checks = 0; const nPos = this.voices.length;
     for (let i = this.voices.length - 1; i >= 0; i--) {
@@ -179,20 +191,24 @@ export class VoiceManager {
       let att = 1;
       if (p) {
         const c = CURVES[v.o.category];
-        const rough = Math.hypot(p[0] - lx, p[1] - ly, p[2] - lz);
+        const rough = hyp3(p[0] - lx, p[1] - ly, p[2] - lz);
         if (rough < c.max && (v.occCheckedAt < 0 || (checks < this.q.occlusionPerFrame && ((this.rr + i) % Math.max(1, Math.ceil(nPos / this.q.occlusionPerFrame)) === 0)))) {
           this.propagate(v, p); v.occCheckedAt = now; checks++;
         } else if (v.occCheckedAt < 0 || rough >= c.max) { v.app = p; v.pathLen = rough; }
         else if (v.occGain === 1) { v.app = p; v.pathLen = rough; }
         v.dist = rough;
-        att = distanceGain(v.o.category, Math.max(v.pathLen, rough)) * v.occGain * this.insideGain;
+        att = distanceGain(v.o.category, Math.max(v.pathLen, rough)) * v.occGain * (v.o.room || v.o.own ? 1 : this.insideGain);
       }
       v.audibility = v.gain * MIX_GAIN[v.o.category] * att;
       v.score = v.o.pinned ? 1e9 : v.audibility * (1 + (v.o.priority ?? 5) / 5);
     }
     this.rr++;
     // Choose real voices.
-    const sorted = this.voices.slice().sort((a, b) => b.score - a.score);
+    // Reused array (no per-frame allocation: GC pauses showed up as scattered frame spikes).
+    // Stable insertion sort, same order as sort(byScore): Array.prototype.sort copies into a scratch store on every
+    // call (4.5 MB per 90 s route sampled), this allocates nothing.
+    const sorted = this.sorted, V = this.voices; sorted.length = V.length;
+    for (let i = 0; i < V.length; i++) { const v = V[i], s = v.score; let j = i; while (j > 0 && sorted[j - 1].score < s) { sorted[j] = sorted[j - 1]; j--; } sorted[j] = v; }
     const cap = this.q.voices; let real = 0, hrtfLeft = this.q.hrtf, promos = this.q.promotionsPerFrame;
     for (const v of sorted) {
       const want = real < cap && v.audibility > 0.0004;
@@ -218,7 +234,11 @@ export class VoiceManager {
     const g = ctx.createGain(); g.gain.value = 0;
     const send = ctx.createGain(); send.gain.value = 0;
     let lp: BiquadFilterNode | undefined, pan: PannerNode | undefined;
-    const busIn = v.o.unkeyed ? this.mixer.dialogueUnkeyed : this.mixer.busIn[v.o.bus];
+    // The street (horns, sirens, AI traffic) goes through the street ducker (Mixer.streetIn) under dialogue.
+    const street = v.o.bus === 'sfx' && (v.o.category === 'horn' || v.o.category === 'siren' || v.o.name.startsWith('traffic.'));
+    // Tests (mute): a muted line still keys the duckers, so measuring the street "without the dialogue" stays honest.
+    const keyOnly = !!this.mute && this.mute.test(v.o.name) && (v.o.bus === 'dialogue' || !!v.o.unkeyed); v.keyOnly = keyOnly;
+    const busIn = keyOnly ? this.mixer.keyOnly : v.o.unkeyed ? this.mixer.dialogueUnkeyed : v.o.room ? this.mixer.roomIn : street ? this.mixer.streetIn : this.mixer.busIn[v.o.bus];
     if (v.positional) {
       lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6; lp.frequency.value = 20000;
       pan = ctx.createPanner(); pan.panningModel = hrtf ? 'HRTF' : 'equalpower'; pan.distanceModel = 'linear'; pan.refDistance = 1; pan.maxDistance = 1e5; pan.rolloffFactor = 0;
@@ -229,7 +249,7 @@ export class VoiceManager {
       src.output.connect(g).connect(busIn);
       src.output.connect(send);
     }
-    send.connect(this.mixer.sendIn[v.o.bus]);
+    send.connect(street ? this.mixer.streetSendIn : this.mixer.sendIn[v.o.bus]);
     v.src = src; v.chain = { lp, g, pan, send, lg: -1, ls: -1, llp: -1, px: NaN, py: NaN, pz: NaN };
     // A delayed voice panned with HRTF starts early by the panner's latency so it lines up with equal-power voices.
     const t0 = hrtf && v.t0 > now ? Math.max(now, v.t0 - this.hrtfLatency) : v.t0; // never skip an attack that's already due
@@ -256,11 +276,11 @@ export class VoiceManager {
 
   private applyParams(v: Voice, dt: number) {
     const c = v.chain!; const now = this.ctx.currentTime;
-    let gain = this.mute && this.mute.test(v.o.name) ? 0 : v.gain * MIX_GAIN[v.o.category], wet = CURVES[v.o.category].wet * (v.o.wet ?? 1);
+    let gain = this.mute && this.mute.test(v.o.name) && !v.keyOnly ? 0 : v.gain * MIX_GAIN[v.o.category], wet = CURVES[v.o.category].wet * (v.o.wet ?? 1);
     if (v.positional) {
       const d = Math.max(v.pathLen, v.dist);
-      gain *= distanceGain(v.o.category, d) * v.occGain * this.insideGain;
-      const lpHz = Math.min(airCutoff(d), v.occLp, this.insideLp);
+      gain *= distanceGain(v.o.category, d) * v.occGain * (v.o.room || v.o.own ? 1 : this.insideGain);
+      const lpHz = Math.min(airCutoff(d), v.occLp, v.o.room || v.o.own ? 20000 : this.insideLp);
       if (Math.abs(lpHz - c.llp) > c.llp * 0.02) { c.lp!.frequency.setTargetAtTime(lpHz, now, 0.05); c.llp = lpHz; }
       // Only touch AudioParams when something audible changed (each call crosses into the engine).
       const a = v.app;
@@ -269,7 +289,7 @@ export class VoiceManager {
       const ref = CURVES[v.o.category].ref;
       wet *= Math.min(2.5, 1 + Math.log2(Math.max(1, d / ref)) * 0.18) * (v.occGain < 0.99 ? 1.6 : 1);
       if (v.o.doppler && v.src?.setPitch && v.o.vel) {
-        const p = v.pos()!; const [lx, ly, lz] = this.listener.position; const dd = Math.max(0.5, v.dist);
+        const p = v.pos()!; const __p4 = this.listener.position, lx = __p4[0], ly = __p4[1], lz = __p4[2]; const dd = Math.max(0.5, v.dist);
         const ux = (p[0] - lx) / dd, uy = (p[1] - ly) / dd, uz = (p[2] - lz) / dd;
         const sv = v.o.vel(), lv = this.listener.velocity;
         const vs = sv[0] * ux + sv[1] * uy + sv[2] * uz, vl = lv[0] * ux + lv[1] * uy + lv[2] * uz;
@@ -279,8 +299,11 @@ export class VoiceManager {
       }
     }
     if (Math.abs(gain - c.lg) > Math.max(0.0005, c.lg * 0.01)) { c.g.gain.setTargetAtTime(gain, now, 0.03); c.lg = gain; }
-    const sg = gain * wet; if (Math.abs(sg - c.ls) > Math.max(0.0005, c.ls * 0.02)) { c.send.gain.setTargetAtTime(sg, now, 0.05); c.ls = sg; }
+    const sg = v.keyOnly ? 0 : gain * wet; if (Math.abs(sg - c.ls) > Math.max(0.0005, c.ls * 0.02)) { c.send.gain.setTargetAtTime(sg, now, 0.05); c.ls = sg; }
   }
+
+  /** Is any line playing (dialogue bus, phone, overheard; key-only test voices count)? Drives the street's line duck. */
+  speaking(): boolean { const now = this.ctx.currentTime; return this.voices.some((v) => !v.stopped && (v.o.bus === 'dialogue' || !!v.o.unkeyed) && v.o.name !== 'dispatch' && v.t0 <= now + 0.03 && !!v.src); } // the police scanner talks constantly at high heat: not a line
 
   /** Stop everything immediately and release all nodes (used by unload and tests). */
   disposeAll() {

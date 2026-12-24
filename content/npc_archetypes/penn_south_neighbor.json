@@ -15,8 +15,9 @@
     {
       "from": "09:00",
       "to": "22:00",
-      "area": "Penn South plaza, W 23rd–29th, 8th–9th Aves",
-      "activity": "socialize"
+      "area": "Chelsea",
+      "activity": "socialize",
+      "where": "Penn South plaza, W 23rd–29th, 8th–9th Aves"
     }
   ],
   "density": {
@@ -25,5 +26,6 @@
   },
   "barks": "barks.neighbor",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

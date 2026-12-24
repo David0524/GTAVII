@@ -15,8 +15,9 @@
     {
       "from": "07:00",
       "to": "15:30",
-      "area": "Fur District (W 27th–30th, 6th–8th Aves)",
-      "activity": "work"
+      "area": "Fur District",
+      "activity": "work",
+      "where": "Fur District (W 27th–30th, 6th–8th Aves)"
     }
   ],
   "density": {
@@ -25,5 +26,6 @@
   },
   "barks": "barks.garment",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

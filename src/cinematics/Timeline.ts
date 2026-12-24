@@ -14,7 +14,7 @@ import { lensToFov, normaliseCutscene } from './schema';
 import { Performance, keysOf, type PerfWorld, type ActorFrame } from './performance';
 
 export interface CamPose { pos: V3; look: V3; fov: number; lensMm: number; focusM: number; fStop: number; roll: number }
-export interface ScheduledLine { t0: number; t1: number; ref: string; speaker: string; speakerId?: string; text: string; shot: string }
+export interface ScheduledLine { t0: number; t1: number; ref: string; speaker: string; speakerId?: string; text: string; shot: string; emotion?: string }
 export interface TimedEvent { t: number; kind: 'cue' | 'audio' | 'card'; cue: string; data?: unknown; seconds?: number; style?: string; shot: string }
 
 const EASE = {
@@ -35,33 +35,69 @@ export class Timeline {
   private actorKeys = new Map<string, (ActorKey & { abs: number })[]>();
 
   constructor(readonly scene: Cutscene, dialogue: (ref: string) => DialogueLine | null = () => null, speakerName: (id: string) => string = (s) => s,
-    picks: ReadonlyMap<string, number> | 'all' = new Map(), lipsync: (ref: string) => [number, string, number][] | null = () => null) {
+    picks: ReadonlyMap<string, number> | 'all' = new Map(), lipsync: (ref: string) => [number, string, number][] | null = () => null,
+    flag: (name: string) => unknown = () => undefined, sideComplete: (missionId: string) => boolean = () => false,
+    voiceDur: (speakerId: string, text: string, emotion?: string) => number | undefined = () => undefined) {
     normaliseCutscene(scene);
     // Unresolved branches are left out, so a scene plays straight to its choice hold; the player rebuilds
     // the timeline with the pick, which leaves every shot before the hold where it was.
-    this.shots = scene.shots.filter((s) => !s.showIf || picks === 'all' || picks.get(s.showIf.choice) === s.showIf.option);
-    let t = 0;
-    for (const s of this.shots) { this.shotStart.push(t); t += s.durationSec; }
-    this.duration = t;
-    this.shots.forEach((s, i) => {
-      const st = this.shotStart[i];
+    // flag branches (the finale's ending) are known up front; choice branches follow the picks
+    this.shots = scene.shots.filter((s) => !s.showIf || picks === 'all' || ('choice' in s.showIf ? picks.get(s.showIf.choice) === s.showIf.option : 'sideComplete' in s.showIf ? sideComplete(s.showIf.sideComplete) === s.showIf.value : flag(s.showIf.flag) === s.showIf.value));
+    // shots start where the last one ended; a shot whose voiced lines (audio's rendered speech) run past its end is held
+    // until they finish, so the scene is timed to the voices, not to the script's estimate
+    let T = 0;
+    this.shots.forEach((s) => {
+      let st = T; this.shotStart.push(st);
       let cursor = 0.3;
       for (const d of s.dialogue ?? []) {
         const ref = typeof d === 'string' ? d : d.ref;
+        // the choice a hold asks is listed with its lines (narrative's scripts), but it's the choice list, not a subtitle
+        if (s.waitFor === 'choice' && ref === s.choices) continue;
         const line = dialogue(ref);
         const text = line?.text ?? `[${ref}]`;
-        const dur = (typeof d === 'object' && d.seconds) || readingTime(text);
-        const t0 = typeof d === 'object' && d.t !== undefined ? d.t : cursor;
-        this.lines.push({ t0: st + t0, t1: st + Math.min(s.durationSec + 0.6, t0 + dur), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id });
+        const voiced = line ? voiceDur(line.speaker, text, line.emotion) : undefined;
+        const dur = (typeof d === 'object' && d.seconds) || (voiced ? voiced + 0.25 : readingTime(text));
+        // a line that runs on (a rewrite made it longer, a carry-over from the last shot) pushes the next one back a beat
+        // rather than overlapping it; it still ends where its shot allows
+        const prev = this.lines[this.lines.length - 1];
+        const ov = typeof d === 'object' ? d.overlap : undefined;
+        if (ov !== undefined && prev) {
+          // over the previous line, a beat behind it; when it opens this shot the cut moves to land on it
+          let at = prev.t0 + ov;
+          if (prev.shot !== s.id && s.dialogue![0] === d && at - 0.15 > prev.t0 + 0.2 && at - 0.15 < st) {
+            const pi = this.shots.findIndex((q) => q.id === prev.shot), ps = this.shots[pi];
+            if (pi === this.shotStart.length - 2) { ps.durationSec = Math.round((at - 0.15 - this.shotStart[pi]) * 100) / 100; T = this.shotStart[pi] + ps.durationSec; this.shotStart[this.shotStart.length - 1] = T; st = T; }
+          }
+          at = Math.max(at, st);
+          this.lines.push({ t0: at, t1: at + dur, ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
+          if (voiced && at - st + dur + 0.35 > s.durationSec) s.durationSec = Math.round((at - st + dur + 0.35) * 100) / 100;
+          cursor = at - st + dur + 0.25;
+          continue;
+        }
+        const t0 = Math.max(typeof d === 'object' && d.t !== undefined ? d.t : cursor, prev ? prev.t1 + 0.12 - st : -Infinity);
+        if (voiced && t0 + dur + 0.35 > s.durationSec) s.durationSec = Math.round((t0 + dur + 0.35) * 100) / 100;
+        this.lines.push({ t0: st + t0, t1: st + Math.min(s.durationSec + 0.6, t0 + dur), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
         cursor = t0 + dur + 0.25;
       }
       for (const a of s.audio ?? []) if (typeof a === 'object') this.events.push({ t: st + a.t, kind: 'audio', cue: a.cue, shot: s.id });
       for (const c of s.cues ?? []) this.events.push({ t: st + c.t, kind: 'cue', cue: c.cue, data: c.data, shot: s.id });
-      for (const c of s.cards ?? []) this.events.push({ t: st + c.t, kind: 'card', cue: c.text, seconds: c.seconds ?? 4, style: c.style ?? 'title', shot: s.id });
+      for (const c of s.cards ?? []) this.events.push({ t: st + c.t, kind: 'card', cue: c.text, seconds: c.seconds ?? 4, style: c.style ?? 'title', shot: s.id, data: c.label || c.sub ? { label: c.label, sub: c.sub } : undefined });
       for (const [id, ks] of Object.entries(s.actors ?? {})) {
         const arr = this.actorKeys.get(id) ?? [];
         for (const k of keysOf(ks)) arr.push({ ...k, abs: st + k.t });
         this.actorKeys.set(id, arr);
+      }
+      T += s.durationSec;
+    });
+    this.duration = T;
+    // an actor placed with one key in a shot stays on that mark to the cut (keys run in absolute time, so it would
+    // otherwise slide toward its next shot's mark for the whole shot); an actor with a move keeps its authored timing
+    this.shots.forEach((s, i) => {
+      const end = this.shotStart[i] + s.durationSec - 0.01;
+      for (const [id, ks] of Object.entries(s.actors ?? {})) {
+        const own = keysOf(ks); if (own.length !== 1) continue;
+        const arr = this.actorKeys.get(id)!, last = arr.filter((k) => k.abs <= end && k.abs >= this.shotStart[i]).pop();
+        if (last && last.abs < end) arr.push({ ...last, abs: end });
       }
     });
     this.events.sort((a, b) => a.t - b.t);
@@ -138,7 +174,8 @@ export class Timeline {
     return Math.round(Math.hypot(b.x - a.x, b.z - a.z) / Math.max(1e-3, b.abs - a.abs) * 100) / 100;
   }
 
-  lineAt(t: number) { return this.lines.find((l) => t >= l.t0 && t < l.t1) ?? null; }
+  /** The line on at t; when two overlap (a whisper over the film) the later one, which is the one being said now. */
+  lineAt(t: number) { let on: ScheduledLine | null = null; for (const l of this.lines) if (t >= l.t0 && t < l.t1 && (!on || l.t0 >= on.t0)) on = l; return on; }
   /** Events with t in (t0, t1]. */
   eventsBetween(t0: number, t1: number) { return this.events.filter((e) => e.t > t0 && e.t <= t1); }
 }
@@ -155,8 +192,16 @@ function evalKeys(keys: CamKey[], t: number): CamPose {
   const a = keys[i], b = keys[i + 1];
   const raw = (t - a.t) / Math.max(1e-6, b.t - a.t);
   const u = EASE[b.ease ?? a.ease ?? 'inOut'](raw);
-  const p0 = keys[Math.max(0, i - 1)], p3 = keys[Math.min(keys.length - 1, i + 2)];
-  const cr = (q: (k: CamKey) => V3): V3 => [0, 1, 2].map((c) => catmull(q(p0)[c], q(a)[c], q(b)[c], q(p3)[c], u)) as V3;
+  // Catmull-Rom through the keys, but a neighbour key only steers the tangent when its segment is comparable in
+  // length: a held set-up after a long blend from gameplay (or before a long move) would otherwise bulge tens of
+  // metres off the hold. A segment with identical ends doesn't move at all.
+  const d = (p: V3, q: V3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const tame = (q: (k: CamKey) => V3) => {
+    const seg = d(q(a), q(b)), pp = keys[Math.max(0, i - 1)], nn = keys[Math.min(keys.length - 1, i + 2)];
+    const p0 = seg < 1e-6 || d(q(pp), q(a)) > 3 * seg ? a : pp, p3 = seg < 1e-6 || d(q(b), q(nn)) > 3 * seg ? b : nn;
+    return [0, 1, 2].map((c) => (seg < 1e-6 ? q(a)[c] : catmull(q(p0)[c], q(a)[c], q(b)[c], q(p3)[c], u))) as V3;
+  };
+  const cr = tame;
   const lens = lerp(a.lensMm ?? 35, b.lensMm ?? a.lensMm ?? 35, u);
   return { pos: cr((k) => k.pos), look: cr((k) => k.look), lensMm: lens, fov: lensToFov(lens), focusM: lerp(a.focusM ?? 10, b.focusM ?? a.focusM ?? 10, u), fStop: lerp(a.fStop ?? 4, b.fStop ?? a.fStop ?? 4, u), roll: lerp(a.roll ?? 0, b.roll ?? 0, u) };
 }

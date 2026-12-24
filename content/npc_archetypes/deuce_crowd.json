@@ -16,8 +16,16 @@
     {
       "from": "10:00",
       "to": "04:00",
-      "area": "W 42nd St (7th–8th Aves), Times Square",
-      "activity": "loiter"
+      "area": "42nd Street",
+      "activity": "loiter",
+      "where": "W 42nd St (7th–8th Aves), Times Square"
+    },
+    {
+      "from": "10:00",
+      "to": "04:00",
+      "area": "Times Square",
+      "activity": "loiter",
+      "where": "W 42nd St (7th–8th Aves), Times Square"
     }
   ],
   "density": {
@@ -26,5 +34,6 @@
   },
   "barks": "barks.deuce",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

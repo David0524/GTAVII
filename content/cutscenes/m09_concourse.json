@@ -5,7 +5,7 @@
   "time": "22:40",
   "date": "1974-07-04",
   "skippable": true,
-  "logline": "Under Penn Square Garden, after the fight: two strangers who were on opposite sides of an envelope an hour ago.",
+  "logline": "Under Madison Square Garden, after the fight: two strangers who were on opposite sides of an envelope an hour ago.",
   "shots": [
     {
       "id": "s1",
@@ -18,7 +18,24 @@
         "Fireworks thud far above, through concrete"
       ],
       "durationSec": 5,
-      "notes": "audio: distant fireworks; a train announcement, muffled | lighting: cold fluorescent; one tube flickering | film: grain; slight overexposure on the tubes"
+      "notes": "audio: distant fireworks; a train announcement, muffled | lighting: cold fluorescent; one tube flickering | film: grain; slight overexposure on the tubes",
+      "cutOn": "action",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "spent, alert",
+          "eyes": "back at the doors",
+          "body": "slows from a run to a walk, one hand on his ribs",
+          "lipSync": "none"
+        },
+        {
+          "who": "char.delphine_moore",
+          "face": "flushed, almost laughing",
+          "eyes": "ahead, at the empty concourse",
+          "body": "heels in one hand",
+          "lipSync": "none"
+        }
+      ]
     },
     {
       "id": "s2",
@@ -34,6 +51,23 @@
       "dialogue": [
         "dlg.m09_concourse#l1",
         "dlg.m09_concourse#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "out of breath, half a grin",
+          "eyes": "on his own jacket",
+          "body": "pats the inside pocket, finds the envelopes",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.delphine_moore",
+          "face": "the laugh gone; doing the arithmetic",
+          "eyes": "on Teddy",
+          "body": "back against the tiles",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -46,9 +80,19 @@
       "beats": [
         "l3: she followed him"
       ],
-      "durationSec": 4,
+      "durationSec": 4.6,
       "dialogue": [
         "dlg.m09_concourse#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "dry; pleased with herself and hiding it",
+          "eyes": "past him, at the stairs she came down",
+          "body": "",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -64,29 +108,123 @@
       "durationSec": 4,
       "dialogue": [
         "dlg.m09_concourse#l4"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "a laugh that doesn't make it out",
+          "eyes": "on her",
+          "body": "",
+          "lipSync": "full"
+        }
       ]
     },
     {
       "id": "s5",
       "type": "choice hold",
-      "lensMm": 100,
+      "lensMm": 85,
       "move": "static",
-      "framing": "The envelope with her fifty, in his hand between them",
+      "framing": "Teddy frame-right, the envelope low in frame in his hand; room frame-left for the choice list",
       "blocking": "",
       "beats": [
-        "The choice c1 is untimed; the envelope holds frame"
+        "The choice c1 is untimed"
       ],
       "dialogue": [
         "dlg.m09_concourse#c1"
       ],
       "waitFor": "choice",
-      "choices": "dlg.m09_concourse#c1"
+      "choices": "dlg.m09_concourse#c1",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "held; let the player read him",
+          "eyes": "down at the envelope, then up at her",
+          "body": "",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s5a",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Teddy holds the envelope out; Delphine looks at it before she takes it",
+      "blocking": "She counts it without opening it, by thickness",
+      "beats": [
+        "Branch: give"
+      ],
+      "durationSec": 7.8,
+      "dialogue": [
+        "dlg.m09_concourse#l_give",
+        "dlg.m09_concourse#l_give2"
+      ],
+      "showIf": {
+        "choice": "dlg.m09_concourse#c1",
+        "option": 0
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "quiet, embarrassed by it",
+          "eyes": "on the envelope, not her",
+          "body": "holds it out",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.delphine_moore",
+          "face": "moved, and annoyed to be moved",
+          "eyes": "on Teddy",
+          "body": "weighs it in her hand without opening it",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5b",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Teddy puts the envelope back inside his jacket; Delphine watches it go",
+      "blocking": "",
+      "beats": [
+        "Branch: keep"
+      ],
+      "durationSec": 7.8,
+      "dialogue": [
+        "dlg.m09_concourse#l_keep",
+        "dlg.m09_concourse#l_keep2"
+      ],
+      "showIf": {
+        "choice": "dlg.m09_concourse#c1",
+        "option": 1
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "flat; he believes it",
+          "eyes": "on her",
+          "body": "puts it back inside his jacket",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.delphine_moore",
+          "face": "cool; a door closing politely",
+          "eyes": "on the jacket",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
     },
     {
       "id": "s6",
       "type": "two-shot",
       "lensMm": 40,
-      "move": "slow dolly back",
+      "move": "slow zoom out (1.5x)",
       "framing": "The two of them small in the long concourse",
       "blocking": "They walk toward the Seventh Ave exit together",
       "beats": [
@@ -97,7 +235,67 @@
         "dlg.m09_concourse#l_end",
         "dlg.m09_concourse#l_end2"
       ],
-      "notes": "film: fade to the Act 2 title card: HEAT"
+      "notes": "film: fade to the Act 2 title card: HEAT",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.delphine_moore",
+          "face": "warm, at last",
+          "eyes": "on Teddy",
+          "body": "offers her hand",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.teddy_arce",
+          "face": "warm",
+          "eyes": "on her",
+          "body": "shakes it",
+          "lipSync": "full"
+        }
+      ]
     }
-  ]
+  ],
+  "subtitles": {
+    "dlg.m09_concourse#l1": [
+      "They came for the envelopes.",
+      "Your fifty's in here."
+    ],
+    "dlg.m09_concourse#l2": [
+      "Lonnie wants your job,",
+      "Brannock wants you weak.",
+      "Two men, one of you. Congratulations."
+    ],
+    "dlg.m09_concourse#l3": [
+      "I followed you eleven blocks.",
+      "I wanted to see where my fifty sleeps."
+    ],
+    "dlg.m09_concourse#l4": [
+      "Now you know. Thirty-First and Eighth,",
+      "in a sergeant's glove box."
+    ],
+    "dlg.m09_concourse#l_give": [
+      "Here. Tell Mayhew I lost it running.",
+      "He'll believe it."
+    ],
+    "dlg.m09_concourse#l_give2": [
+      "Rule six: nobody gives money back.",
+      "You're breaking all my rules, Mr. Arce."
+    ],
+    "dlg.m09_concourse#l_keep": [
+      "It's not mine. That's the whole job.",
+      "It's never mine."
+    ],
+    "dlg.m09_concourse#l_keep2": [
+      "Honest. Lord. In a way that doesn't",
+      "help a single soul. Okay, then."
+    ],
+    "dlg.m09_concourse#l_end": [
+      "Delphine. Since we've been shot",
+      "at together. Well, almost."
+    ],
+    "dlg.m09_concourse#l_end2": [
+      "Teddy. Happy Fourth, Delphine."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
 }

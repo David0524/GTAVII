@@ -53,20 +53,20 @@
       "id": "l_bauer",
       "speaker": "char.delphine_moore",
       "emotion": "low",
-      "text": "Ray Bauer. Since seventy-three. Now get out of Rita's bar."
+      "text": "Ray Bauer. Since March of seventy-three, Tuesdays and Fridays. Now get out of Rita's bar."
     },
     {
       "id": "l_bauer2",
       "speaker": "char.rita_haines",
       "emotion": "cold",
-      "text": "Sugar… that man has three kids. You just sold him for a quiet month.",
+      "text": "Sugar… that man has a wife and a mortgage. You just sold him for a quiet month.",
       "goto": "l_end"
     },
     {
       "id": "l_nothing",
       "speaker": "char.delphine_moore",
       "emotion": "cold",
-      "text": "I don't know any names, Lieutenant. I don't even own a radio."
+      "text": "I don't know any names, Lieutenant. I can't even work a toaster."
     },
     {
       "id": "l_nothing2",
@@ -79,7 +79,7 @@
       "id": "l_end",
       "speaker": "char.delphine_moore",
       "emotion": "inner",
-      "text": "His photographs keep him safe. Then I need his photographs."
+      "text": "His photographs keep him safe. So I'll keep his photographs. They're safer with me."
     }
   ]
 }

@@ -4,14 +4,15 @@
  * No modern fixtures (STYLE_GUIDE §10): incandescent and fluorescent light only, rotary
  * phones, mechanical registers, console TVs, chrome-and-vinyl seating.
  */
+import * as S70 from './seventies';
 import { type Kit, type BoxOpts, type V3, F } from './Kit';
 import { M, type Mat, tint, hex } from './materials';
 import { seatWear, antimacassar, tableDressing, mismatch, W as WM } from './wear';
+/** the city's incandescent lamp color (linear), the engine's INCANDESCENT_RGB (render/lampLight.ts at d6e07f26): one tungsten white for hero lamps */
+export const TUNGSTEN: [number, number, number] = [1.0, 0.72, 0.42];
 
 export interface Frame { x: number; z: number; yaw: number }
 /** Box in a prop frame (axis-aligned in the frame). */
-/** the city's incandescent lamp color (linear), the engine's INCANDESCENT_RGB (render/lampLight.ts at d6e07f26): one tungsten white for hero lamps */
-export const TUNGSTEN: [number, number, number] = [1.0, 0.72, 0.42];
 export function pbox(k: Kit, f: Frame, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, mat: Mat, o: BoxOpts = {}) {
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, c = Math.cos(f.yaw), s = Math.sin(f.yaw);
   const wx = f.x + cx * c + cz * s, wz = f.z - cx * s + cz * c;
@@ -102,19 +103,19 @@ export function armchair(k: Kit, f: Frame, mat: Mat = M.fabricBrown) {
   // club/lobby armchair: skirted base, seat cushion with piping, rolled arms, a slightly reclined back, short tapered legs
   const W = (x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
   pbox(k, f, -0.4, 0.12, -0.38, 0.4, 0.36, 0.38, mat, { collide: 'cover' });
-  pbox(k, f, -0.41, 0.115, -0.385, 0.41, 0.125, 0.385, M.woodDark, { occlude: false });
+  if (k.low) pbox(k, f, -0.41, 0.115, -0.385, 0.41, 0.125, 0.385, M.woodDark, { occlude: false }); else { S70.legs(k, f, 0.33, 0.31); S70.nails(k, f, -0.36, 0.36, 0.145, -0.38); }
   // derelict: the seat cushion is gone (springs and hessian showing); worn: sagging and taped
   if (k.wr.chance([0.5, 0.1, 0, 0, 0][k.grade])) pbox(k, f, -0.27, 0.34, -0.34, 0.27, 0.36, 0.2, tint(WM.stuffing, '#8a7a5a'), { occlude: false });
   else {
     const sag = k.grade <= 1 ? 0.035 : 0;
-    pbox(k, f, -0.27, 0.36, -0.36, 0.27, 0.47 - sag, 0.2, mat, { occlude: false });
-    k.tube(W(-0.27, 0.47 - sag, -0.36), W(0.27, 0.47 - sag, -0.36), 0.012, tint(mat, mat.c.map((c) => c * 0.7) as [number, number, number]), 6);
+    if (k.low) pbox(k, f, -0.27, 0.36, -0.36, 0.27, 0.47 - sag, 0.2, mat, { occlude: false }); else { S70.cushion(k, f, -0.272, 0.35, -0.385, 0.272, 0.462 - sag, 0.2, mat, 'y', 0.014); S70.welt(k, f, -0.27, 0.27, 0.452 - sag, -0.378, mat); S70.welt(k, f, -0.27, 0.27, 0.362, -0.378, mat); }
+    if (k.low) k.tube(W(-0.27, 0.47 - sag, -0.36), W(0.27, 0.47 - sag, -0.36), 0.012, tint(mat, mat.c.map((c) => c * 0.7) as [number, number, number]), 6);
     seatWear(k, f, -0.25, -0.34, 0.25, 0.18, 0.47 - sag);
   }
-  pbox(k, f, -0.26, 0.47, 0.18, 0.26, 0.88, 0.3, mat, { occlude: false });                                   // back cushion
+  if (k.low) pbox(k, f, -0.26, 0.47, 0.18, 0.26, 0.88, 0.3, mat, { occlude: false }); else S70.cushion(k, f, -0.268, 0.45, 0.17, 0.268, 0.9, 0.32, mat, 'z', 0.014);                                   // back cushion
   antimacassar(k, f, -0.18, 0.18, 0.95, 0.3, 0.38);
-  pbox(k, f, -0.4, 0.36, 0.3, 0.4, 0.95, 0.38, mat, { occlude: false });
-  for (const sx of [-1, 1]) { pbox(k, f, sx * 0.335 - 0.065, 0.36, -0.36, sx * 0.335 + 0.065, 0.58, 0.36, mat, { occlude: false }); k.tube(W(sx * 0.335, 0.6, -0.38), W(sx * 0.335, 0.6, 0.34), 0.075, mat, 10); }
+  if (k.low) pbox(k, f, -0.4, 0.36, 0.3, 0.4, 0.95, 0.38, mat, { occlude: false }); else S70.cushion(k, f, -0.4, 0.3, 0.28, 0.4, 0.955, 0.385, mat, 'z', 0.004);
+  if (!k.low) { for (const sx of [-1, 1]) S70.rolledArm(k, f, sx * 0.335, -0.39, 0.33, 0.68, 0.135, 0.14, mat); } else for (const sx of [-1, 1]) { pbox(k, f, sx * 0.335 - 0.065, 0.36, -0.36, sx * 0.335 + 0.065, 0.58, 0.36, mat, { occlude: false }); k.tube(W(sx * 0.335, 0.6, -0.38), W(sx * 0.335, 0.6, 0.34), 0.075, mat, 10); }
   for (const [lx, lz] of [[-0.33, -0.3], [0.33, -0.3], [-0.33, 0.3], [0.33, 0.3]]) { const [wx, wz] = toWorld(f, lx, lz); k.cyl(wx, 0, wz, 0.02, 0.12, M.woodDark, 6, { r1: 0.028 }); }
 }
 export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
@@ -123,24 +124,25 @@ export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
   const W = (x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
   const arm = 0.17, inner = len / 2 - arm;
   pbox(k, f, -len / 2 + 0.02, 0.12, -0.4, len / 2 - 0.02, 0.36, 0.4, mat, { collide: 'cover' });             // base / skirt
-  pbox(k, f, -len / 2 + 0.03, 0.115, -0.405, len / 2 - 0.03, 0.125, 0.405, M.woodDark, { occlude: false });  // skirt hem
+  if (k.low) pbox(k, f, -len / 2 + 0.03, 0.115, -0.405, len / 2 - 0.03, 0.125, 0.405, M.woodDark, { occlude: false });  // skirt hem
+  else { S70.legs(k, f, len / 2 - 0.09, 0.33); S70.nails(k, f, -len / 2 + 0.06, len / 2 - 0.06, 0.145, -0.4); S70.welt(k, f, -len / 2 + 0.02, len / 2 - 0.02, 0.35, -0.402, mat); }
   const n = len > 1.6 ? 3 : 2, cw = (2 * inner) / n;
   for (let q = 0; q < n; q++) {
     const x0 = -inner + q * cw + 0.01, x1 = x0 + cw - 0.02;
     if (k.wr.chance([0.45, 0.08, 0, 0, 0][k.grade])) pbox(k, f, x0, 0.34, -0.36, x1, 0.36, 0.2, tint(WM.stuffing, '#8a7a5a'), { occlude: false }); // cushion gone
     else {
       const sag = k.grade <= 1 ? k.wr.range(0.01, 0.045) : 0;
-      pbox(k, f, x0, 0.36, -0.38, x1, 0.47 - sag, 0.2, mat, { occlude: false });                             // seat cushion
-      k.tube(W(x0, 0.47 - sag, -0.38), W(x1, 0.47 - sag, -0.38), 0.012, tint(mat, mat.c.map((c) => c * 0.7) as [number, number, number]), 6); // piping
+      if (k.low) pbox(k, f, x0, 0.36, -0.38, x1, 0.47 - sag, 0.2, mat, { occlude: false }); else { S70.cushion(k, f, x0 - 0.004, 0.35, -0.4, x1 + 0.004, 0.462 - sag, 0.2, mat, 'y', 0.012); S70.welt(k, f, x0, x1, 0.452 - sag, -0.392, mat); S70.welt(k, f, x0, x1, 0.362, -0.392, mat); }   // seat cushion
+      if (k.low) k.tube(W(x0, 0.47 - sag, -0.38), W(x1, 0.47 - sag, -0.38), 0.012, tint(mat, mat.c.map((c) => c * 0.7) as [number, number, number]), 6); // piping
       seatWear(k, f, x0 + 0.04, -0.36, x1 - 0.04, 0.18, 0.47 - sag);
     }
-    pbox(k, f, x0 + 0.02, 0.47, 0.18, x1 - 0.02, 0.86, 0.34, mat, { occlude: false });                       // back cushion
+    if (k.low) pbox(k, f, x0 + 0.02, 0.47, 0.18, x1 - 0.02, 0.86, 0.34, mat, { occlude: false }); else S70.cushion(k, f, x0 + 0.004, 0.45, 0.185, x1 - 0.004, 0.87, 0.35, mat, 'z', 0.012);   // back cushion
     antimacassar(k, f, (x0 + x1) / 2 - 0.15, (x0 + x1) / 2 + 0.15, 0.9, 0.32, 0.42);
   }
-  pbox(k, f, -len / 2 + 0.02, 0.36, 0.32, len / 2 - 0.02, 0.9, 0.42, mat, { occlude: false });                 // frame back
+  if (k.low) pbox(k, f, -len / 2 + 0.02, 0.36, 0.32, len / 2 - 0.02, 0.9, 0.42, mat, { occlude: false }); else S70.cushion(k, f, -len / 2 + 0.02, 0.34, 0.31, len / 2 - 0.02, 0.905, 0.42, mat, 'z', 0.004);   // frame back
   if (k.grade >= 4) for (const sx of [-1, 1]) { const [wx, wz] = toWorld(f, sx * (inner - 0.2), 0.08); k.obox(wx, 0.62, wz, 0.18, 0.15, 0.06, f.yaw + sx * 0.25, k.wr.pick([M.fabricRust, M.fabricCamel, M.fabricOlive]), {}); } // throw cushions
   for (const sx of [-1, 1]) {
-    const ax = sx * (len / 2 - arm / 2);
+    const ax = sx * (len / 2 - arm / 2); if (!k.low) { S70.rolledArm(k, f, ax, -0.41, 0.36, 0.695, arm, 0.14, mat); continue; }
     pbox(k, f, ax - arm / 2, 0.36, -0.38, ax + arm / 2, 0.58, 0.4, mat, { occlude: false });
     k.tube(W(ax, 0.6, -0.4), W(ax, 0.6, 0.38), arm / 2 + 0.01, mat, 12);                                      // rolled arm
   }
@@ -477,7 +479,11 @@ export function mailboxes(k: Kit, f: Frame, cols: number, rows: number) {
     for (let r = 1; r < rows; r++) pbox(k, f, 0.03, 1.165 + (r - 1) * 0.16, -0.007, cols * 0.14 + 0.03, 1.205 + (r - 1) * 0.16, -0.004, tint(M.chrome, '#5a4426'), { occlude: false });
     return;
   }
-  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) pbox(k, f, 0.04 + c * 0.14, 1.04 + r * 0.16, -0.005, 0.15 + c * 0.14, 1.17 + r * 0.16, 0, tint(M.chrome, '#8a6a3a'), { occlude: false });
+  // a door a box: beaded brass edge, a glazed slot with mail behind it, the name card in its holder, a lock
+  const dr = tint(M.chrome, '#8a6a3a'), bead = tint(M.chrome, '#a8854c'), hole = tint(M.black, '#0e0b08');
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) { const x = 0.04 + c * 0.14, y = 1.04 + r * 0.16, h = (c * 7 + r * 13) % 11; pbox(k, f, x, y, -0.005, x + 0.11, y + 0.13, 0, dr, { occlude: false });
+    pbox(k, f, x, y + 0.122, -0.01, x + 0.11, y + 0.13, -0.005, bead, { occlude: false }); pbox(k, f, x, y, -0.01, x + 0.11, y + 0.008, -0.005, bead, { occlude: false }); pbox(k, f, x, y, -0.01, x + 0.008, y + 0.13, -0.005, bead, { occlude: false }); pbox(k, f, x + 0.102, y, -0.01, x + 0.11, y + 0.13, -0.005, bead, { occlude: false });
+    pbox(k, f, x + 0.02, y + 0.074, -0.0062, x + 0.09, y + 0.108, -0.005, h < 5 ? tint(M.paper, h & 1 ? '#cfc6b0' : '#b8b4a4') : hole, { occlude: false }); pbox(k, f, x + 0.03, y + 0.046, -0.0065, x + 0.08, y + 0.062, -0.005, tint(M.paper, '#d8d0b8'), { occlude: false }); pbox(k, f, x + 0.05, y + 0.02, -0.008, x + 0.06, y + 0.032, -0.005, hole, { occlude: false }); }
 }
 export function elevatorDoors(k: Kit, f: Frame, w = 1.1, h = 2.2, mat: Mat = tint(M.chrome, '#8a7a5a'), indicator = true) {
   pbox(k, f, -w / 2 - 0.15, 0, -0.05, w / 2 + 0.15, h + 0.18, 0, M.marble, { occlude: false });

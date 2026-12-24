@@ -13,8 +13,9 @@
     {
       "from": "15:00",
       "to": "04:00",
-      "area": "Bryant Park west terrace",
-      "activity": "loiter"
+      "area": "Bryant Park",
+      "activity": "loiter",
+      "where": "Bryant Park west terrace"
     }
   ],
   "density": {
@@ -23,5 +24,6 @@
   },
   "barks": "barks.park",
   "scripted": false,
-  "note": "No drug detail or use gameplay (content rule 6)."
+  "note": "No drug detail or use gameplay (content rule 6).",
+  "pronouns": "mixed"
 }

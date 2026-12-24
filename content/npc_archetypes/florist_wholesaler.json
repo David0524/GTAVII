@@ -16,8 +16,9 @@
     {
       "from": "04:30",
       "to": "13:00",
-      "area": "W 28th St, 6th–7th Aves",
-      "activity": "work"
+      "area": "Flower District",
+      "activity": "work",
+      "where": "W 28th St, 6th–7th Aves"
     }
   ],
   "density": {
@@ -26,5 +27,6 @@
   },
   "barks": "barks.wholesaler",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

@@ -120,7 +120,7 @@ tier, at a 33 ms frame. Estimates are unmeasured until the bench (`?bench=1`) ru
 | Facade depth: recesses, sills, lintels, cornices, fire escapes, parallax shopfronts, awnings, signage, AC, pipes, scaffolding | **partial**: flat walls + painted windows; real fire escapes, AC units, awnings, doors | geometry pass in the worker: window reveal insets (displaced inner quads per bay, near LOD only), cornice/sill/lintel extrusions per style, parallax interior mapping for shopfronts (interiors Tier C covers upper floors) | +30–60k tris near on Low (detail-radius gated) |
 | Streets: kerb height, paint wear, manholes, patches, cracks, litter, puddles, steam | **partial**: kerbs, worn period paint, asphalt patches | decal instancing (manholes, cracks, litter, puddles), steam particles at vents | <0.5 ms |
 | Street furniture + trees (blocks A and B) | **missing/partial** (see above) | as written above | budget per block A/B |
-| Landmarks hand-detailed hero models | **missing** (hero styles in the shader only) | hero mesh pass: Flatiron, Empire Estate, Metropolitan Lifeline, Lacy's, Penn Sq Garden, Hotel Kelsey: modelled massing + cornice/crown geometry, built from public-domain drawings | +50k tris each, near only |
+| Landmarks hand-detailed hero models | **missing** (hero styles in the shader only) | hero mesh pass: Flatiron, Empire State Building, Megapolitan Life Tower, Mercy's, Madison Square Garden, Hotel Chelsea: modelled massing + cornice/crown geometry, built from public-domain drawings | +50k tris each, near only |
 
 ### Life, characters, vehicles, interiors
 | Item | Status | Plan | Phone cost |
@@ -287,11 +287,13 @@ randomised attempts, plus a frame strip):**
    - **Landmark signage sweep.** Copy is in narrative `content/landmarks.json → signage`.
      - Pan Amity Building: "PAN AMITY" rooftop letters plus a winged meridian-globe emblem.
      - Amalgamated Chemical Tower: crown letters plus a news zipper.
-     - Lacy's: rooftop letters, banner, canopy, rosette.
-     - Penn Square Garden marquee; Hotel Pennsylvanian rooftop neon; Hotel Kelsey vertical neon;
-       entrance letters for Empire Estate, Lifeline and Lifelong.
+     - Mercy's: rooftop letters, banner, canopy, rosette.
+     - Madison Square Garden marquee; Hotel Pennsylvania rooftop neon; Hotel Chelsea vertical neon;
+       entrance letters for Empire State Building, Megapolitan Life and New Yawk Life.
      - Rooftop letters are extruded geometry, emissive at night. Emblems go through sign slots and the
-       prompt queue. Send narrative the sign-slot table.
+       prompt queue. Rooftop and crown letter copy, colours and lighting: docs/narrative/ROOF_LETTERS.md.
+     - Sign-slot table: agreed with narrative 2026-12-09 (ENGINE_RESPONSES.md), crops shipped at native size.
+     - Names: narrative's content/landmarks.json and brands.json are the source of truth; this doc follows them.
    - **Grand Central map extension (user decision), AFTER the sprint:**
      - Push the east bound just enough for Grand Central (about x 292, z -1619; 42nd–44th, Vanderbilt
        to Lexington), the Park Ave viaduct, Pershing Square and the Pan Amity base.

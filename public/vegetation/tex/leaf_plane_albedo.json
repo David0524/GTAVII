@@ -1,0 +1,1 @@
+{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":75031,"1024":181264,"2048":648765},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/vegetation/masters/leaf_plane_albedo.png","size":[2048,2048]}

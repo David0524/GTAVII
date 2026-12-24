@@ -120,7 +120,7 @@ async function main() {
       // side by side with reference photos (public domain, references/catalog.json)
       const refs = ['documerica_549851.jpg', 'documerica_554331.jpg', 'documerica_549921.jpg'].map((f) => fs.readFileSync(path.join(ROOT, 'references/img', f)));
       await sheet(page, [shots[0], refs[0], shots[1], refs[1], shots[2], refs[2]], 2, 640, 420, 'lineup_vs_references.jpg',
-        ['render: Delacorte Tiverton, framed like 549851', 'ref: DOCUMERICA 549851 (public domain)', 'render: Bancroft cab, framed like 554331', 'ref: DOCUMERICA 554331 (taxis, Lexington Ave)', 'render: CT-40 bus, framed like 549921', 'ref: DOCUMERICA 549921 (bus)']);
+        ['render: Valmonde Tiverton, framed like 549851', 'ref: DOCUMERICA 549851 (public domain)', 'render: Bancroft cab, framed like 554331', 'ref: DOCUMERICA 554331 (taxis, Lexington Ave)', 'render: CT-40 bus, framed like 549921', 'ref: DOCUMERICA 549921 (bus)']);
       console.log('lineup');
     }
 
@@ -467,9 +467,829 @@ async function main() {
       await camRel(page, [-4.6, 1.8, -2.5], 42, 0.35); ds.push(await snap(page)); dl.push(`side damage unlatched the left doors: braking swings them open (${(r.ajar * 70).toFixed(0)}°)`);
       const r2 = await page.evaluate(() => { const V = window.__VEH; V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.5); V.player.applyDamage('right', 0.75); V.simulate(2.5); return V.player.detachedParts; });
       await camRel(page, [4.6, 2.0, -3.0], 42, 0.35); ds.push(await snap(page)); dl.push(`hard right-side hit: ${r2.filter((x: string) => x.startsWith('door')).length} door torn off`);
-      report.doors = { ajarAfterBraking: r.ajar, detached: r2 };
-      await sheet(page, ds, 2, 800, 450, 'doors.jpg', dl);
+      // trunk lid for trunk access, and fender-bender scuffs
+      await page.evaluate(() => { const V = window.__VEH; V.setModel('tiverton', 2, { x: 0, z: 30, yaw: 0.4 }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(0.5); V.player.setTrunkLid(1); V.simulate(1.2); });
+      await camRel(page, [-3.0, 2.3, 5.6], 42, 0.4); ds.push(await snap(page)); dl.push('setTrunkLid(1): deck lid open for trunk access');
+      await page.evaluate(() => { const V = window.__VEH; V.player.setTrunkLid(0); V.simulate(2.5); V.player.fenderBender('rear', 'veh-b'); V.player.fenderBender('left', 'veh-c'); V.simulate(0.5); });
+      await camRel(page, [-3.2, 1.3, 4.2], 36, 0.3); ds.push(await snap(page)); dl.push('fenderBender(): shallow dents + scuffs on the rear and left');
+      // truck cab doors: driver door open on the box truck, ambulance cab with the wheel turned
+      await page.evaluate(() => { const V = window.__VEH; V.setModel('b60', 0, { x: 0, z: 30, yaw: 0.4 }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(0.5); V.player.setDoor('driver', 1); V.simulate(1.2); });
+      await camRel(page, [-5.2, 2.4, -6.5], 42, 0.4); ds.push(await snap(page)); dl.push('box truck: driver cab door open (cab interior: bench, dash, wheel)');
+      const tr = await page.evaluate(() => { const V = window.__VEH; V.setModel('medic', 0, { x: 0, z: 30, yaw: 0.4 }); V.setAuto({ throttle: 0, brake: 1, steer: -1, handbrake: true }); V.simulate(1.0); V.player.setDoor('passenger', 1); V.simulate(1.2); const p = V.player.steeringWheelPose(); return { turn: +p.turn.toFixed(2) }; });
+      await camRel(page, [3.8, 2.3, -4.8], 40, 0.55); ds.push(await snap(page)); dl.push(`ambulance: passenger door open, wheel turned ${tr.turn} rad (seen through the glass)`);
+      report.doors = { ajarAfterBraking: r.ajar, detached: r2, truckWheelTurn: tr.turn };
+      await sheet(page, ds, 2, 640, 360, 'doors.jpg', dl);
       console.log('doors', report.doors);
+    }
+
+    // ------------------------------------------------------------------ cabin close-ups (hero mesh): seats, gauges, shifter, door cards, headliner, mirror
+    if (only.has('cabin')) {
+      await open(page, 'mode=turntable&quality=ultra');
+      const cs: Buffer[] = [], cl: string[] = [];
+      await page.evaluate(async () => {
+        const V = window.__VEH; V.setModel('bancroft', 3, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.8);
+        V.setHeroRing(true); await V.heroReady(); V.player.setDoor('driver', 1); V.player.setDoor('rearLeft', 1); V.simulate(1.2);
+      });
+      const view = async (c: number[], t: number[], fov: number, label: string) => {
+        await page.evaluate(([c, t, fov]: [number[], number[], number]) => {
+          const V = window.__VEH, o = V.player.object, s = V.player.asset.spec, d = s.seats.driver; o.updateMatrixWorld();
+          const C = o.localToWorld(new o.position.constructor(d[0] + c[0], d[1] + c[1], d[2] + c[2])), T = o.localToWorld(new o.position.constructor(d[0] + t[0], d[1] + t[1], d[2] + t[2]));
+          V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+        }, [c, t, fov] as [number[], number[], number]);
+        cs.push(await snap(page)); cl.push(label);
+      };
+      await view([0.02, 0.5, 0.1], [0.05, 0.25, -1.0], 62, 'driver eye: three-spoke wheel, dials with needles, shift quadrant, vents, radio');
+      await view([-1.5, 0.45, -0.1], [0.2, 0.0, 0.05], 52, 'through the open door: tuck-and-roll bench, piping, door card with pleats and pocket');
+      await view([0.0, 0.48, 1.25], [0.2, 0.3, -0.6], 64, 'from the back seat: the front bench from behind, headliner seams, dome light');
+      await view([0.78, 0.44, 0.05], [0.1, 0.18, -0.95], 64, 'from the passenger seat: dash with vents, radio, ashtray; column shifter and quadrant');
+      await sheet(page, cs, 2, 760, 430, 'cabin.jpg', cl);
+      // interior colours by seed: the same view of four cars (private cars often match the paint; cabs black or tan; police grey or blue)
+      const ic: Buffer[] = [], il: string[] = [];
+      for (const [id, n] of [['bancroft', 1], ['bancroft', 7], ['tiverton', 2], ['bancroft_cab', 4]] as [string, number][]) {
+        const col = await page.evaluate(async ([id, n]: [string, number]) => {
+          const V = window.__VEH; V.setModel(id, n, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.6);
+          V.setHeroRing(true); await V.heroReady(); V.player.setDoor('driver', 1); V.simulate(1.2);
+          return '#' + V.variantOf(id, n).interior.toString(16).padStart(6, '0');
+        }, [id, n] as [string, number]);
+        await view([-1.5, 0.45, -0.1], [0.2, 0.0, 0.05], 52, `${id} #${n}: interior ${col}`);
+        ic.push(cs.pop()!); il.push(cl.pop()!);
+      }
+      await sheet(page, ic, 2, 760, 430, 'cabin_colours.jpg', il);
+    }
+
+    // ------------------------------------------------------------------ close-up tier: high (512² maps, standard hero) vs ultra (2048² maps, flake map, denser hero)
+    if (only.has('closeup')) {
+      const cs: Buffer[] = [], cl: string[] = [];
+      const views: [string, number[], number[], number][] = [
+        ['front fender and wheel', [1.6, 0.9, -1.0], [0.4, 0.45, -1.9], 30],
+        ['driver seat and dash through the open door', [-2.0, 1.15, -0.2], [-0.2, 0.7, -0.6], 44],
+        ['metallic flake on the hood, grazing light', [0.9, 1.15, -2.6], [0.0, 0.9, -1.4], 26],
+      ];
+      for (const q of ['high', 'ultra']) {
+        await open(page, `mode=turntable&quality=${q}`);
+        const info = await page.evaluate(async () => {
+          const V = window.__VEH; let mv = 6; for (let n = 0; n < 200; n++) { const vv = V.variantOf('tiverton', n); if (vv.metallic && vv.wear.age < 0.3 && !vv.wear.mismatch) { mv = n; break; } } V.setModel('tiverton', mv, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.8);
+          V.setHeroRing(true); await V.heroReady(); V.player.setDoor('driver', 1); V.simulate(1.2);
+          const v = V.player; let tris = 0; v.object.traverse((m: any) => { if (m.isMesh && m.visible && m.geometry.index) tris += m.geometry.index.count / 3; });
+          return { tris: Math.round(tris), hero: v.isHero };
+        });
+        for (const [label, c, t, fov] of views) {
+          await page.evaluate(([c, t, fov]: [number[], number[], number]) => {
+            const V = window.__VEH, o = V.player.object, g = V.player.asset.lod0, zc = (g.minZ + g.maxZ) / 2; o.updateMatrixWorld();
+            const C = o.localToWorld(new o.position.constructor(c[0], c[1], c[2] + zc)), T = o.localToWorld(new o.position.constructor(t[0], t[1], t[2] + zc));
+            V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+          }, [c, t, fov] as [number[], number[], number]);
+          cs.push(await snap(page)); cl.push(`${q}: ${label} (hero ${info.hero ? 'on' : 'off'}, ${(info.tris / 1000).toFixed(0)}k tris visible set)`);
+        }
+      }
+      // order: high | ultra side by side per view
+      await sheet(page, [cs[0], cs[3], cs[1], cs[4], cs[2], cs[5]], 2, 700, 400, 'closeup_tiers.jpg', [cl[0], cl[3], cl[1], cl[4], cl[2], cl[5]]);
+    }
+
+    // ------------------------------------------------------------------ lights that light: beacons sweeping the street, wet-road streaks
+    if (only.has('nightlights')) {
+      await open(page, 'mode=drive&quality=high&night=1');
+      const ns: Buffer[] = [], nl: string[] = [];
+      await page.evaluate(() => { const V = window.__VEH; V.setModel('bancroft_patrol', 1, { x: 0, z: -12, yaw: 0 }); V.player.setLights({ head: true, beacon: true }); V.setAuto({ throttle: 0, brake: 0, steer: 0, handbrake: true }); V.simulate(0.5); });
+      for (const t of [0.0, 0.2]) {
+        await page.evaluate((t) => window.__VEH.simulate(0.12 + t), t);
+        await camRel(page, [-7.5, 2.6, 9], 52, 0.3); ns.push(await snap(page)); nl.push(`patrol beacon: a red beam sweeps the street and the walls (frame ${ns.length})`);
+      }
+      await page.evaluate(() => { const V = window.__VEH; V.setWet(0.9); V.simulate(0.2); });
+      await camRel(page, [0.6, 1.3, -16], 46, 0.25); ns.push(await snap(page)); nl.push('wet road: headlamps streak toward the camera');
+      await page.evaluate(() => { const V = window.__VEH; V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: false }); V.simulate(0.3); });
+      await camRel(page, [0.4, 1.2, 14], 46, 0.25); ns.push(await snap(page)); nl.push('wet road, braking: red streaks from the brake lamps; beacon on the wet asphalt');
+      await page.evaluate(() => { const V = window.__VEH; V.setAuto({ throttle: 0, brake: 0, steer: 0, handbrake: true }); V.setPuddles(true); V.simulate(0.3); });
+      await camRel(page, [0.6, 1.3, -16], 46, 0.25); ns.push(await snap(page)); nl.push('with a puddle mask: the left lamp sits on a dry patch (no streak); the right streak breaks up and shimmers');
+      await page.evaluate(() => window.__VEH.setPuddles(false));
+      await sheet(page, ns, 2, 800, 450, 'night_beacons_wet.jpg', nl);
+    }
+
+    // ------------------------------------------------------------------ static car on a garage lift (interiors: Dukes' garage)
+    if (only.has('lift')) {
+      await open(page, 'mode=drive&quality=high');
+      const ls: Buffer[] = [], ll: string[] = [];
+      await page.evaluate(() => {
+        const V = window.__VEH;
+        V.setModel('bancroft', 0, { x: -60, z: 120, yaw: 0 });
+        const p = { x: 30, y: 1.65, z: -60, yaw: 0.5 };
+        V.liftCar = V.factory.createStaticCar(V.scene, 'tiverton', p, { variant: 4, wheels: 'hanging', hoodOpen: 0.9, dirt: 0.85 });
+        V.liftCar2 = V.factory.createStaticCar(V.scene, 'bancroft', { x: 36, y: 1.65, z: -60, yaw: 0.5 }, { variant: 9, wheels: 'off', hoodOpen: 0 });
+      });
+      await page.evaluate(() => window.__VEH.setCamera(27, 2.2, -54.5, 31.5, 1.7, -60, 46)); ls.push(await snap(page)); ll.push('static Tiverton on a lift: wheels hanging at full droop, hood up, dirty (body underside at 1.65 m)');
+      await page.evaluate(() => window.__VEH.setCamera(36.5, 0.6, -55.5, 36, 1.5, -60, 50)); ls.push(await snap(page)); ll.push('wheels off: bare brake drums, seen from below');
+      await sheet(page, ls, 2, 640, 400, 'static_lift.jpg', ll);
+    }
+
+    // ------------------------------------------------------------------ flat tyres on static cars (UI cutscenes: m10 slashed fronts, m32 sedan on the sidewalk)
+    if (only.has('flats')) {
+      await open(page, 'mode=drive&quality=high');
+      const fs: Buffer[] = [], fl: string[] = [];
+      await page.evaluate(() => {
+        const V = window.__VEH;
+        V.setModel('bancroft', 0, { x: -60, z: 120, yaw: 0 });
+        V.flat1 = V.factory.createStaticCar(V.scene, 'b60', { x: 30, y: 0, z: -60, yaw: Math.PI / 2 }, { variant: 2, onGround: true, flat: [0, 1], dirt: 0.4 });
+        V.flat2 = V.factory.createStaticCar(V.scene, 'bancroft', { x: 30, y: 0, z: -48, yaw: 0.3 }, { variant: 6, onGround: true, flat: [0] });
+        V.flat3 = V.factory.createStaticCar(V.scene, 'bancroft', { x: 36, y: 0, z: -48, yaw: 0.3 }, { variant: 6, onGround: true });
+      });
+      await page.evaluate(() => window.__VEH.setCamera(23.0, 1.5, -61.5, 29, 0.6, -60.5, 46)); fs.push(await snap(page)); fl.push('box truck, both fronts slashed: nose down, rims a sidewall off the road');
+      await page.evaluate(() => window.__VEH.setCamera(25.5, 0.7, -57.5, 28.2, 0.45, -59.2, 40)); fs.push(await snap(page)); fl.push('the slashed front tyre: squashed under the rim, sidewall bulge');
+      await page.evaluate(() => window.__VEH.setCamera(31.0, 1.3, -54.5, 33, 0.6, -48.5, 44)); fs.push(await snap(page)); fl.push('sedan with a flat front-left (left) beside the same sedan on four good tyres');
+      await page.evaluate(() => window.__VEH.setCamera(27.2, 0.6, -50.2, 29.0, 0.4, -49.2, 40)); fs.push(await snap(page)); fl.push('sedan flat, close');
+      await sheet(page, fs, 2, 640, 400, 'static_flats.jpg', fl);
+    }
+
+    // ------------------------------------------------------------------ traffic -> physics hand-off on a damaging hit
+    if (only.has('handoff')) {
+      await open(page, 'mode=traffic&quality=high&n=60');
+      const hs: Buffer[] = [], hl: string[] = [];
+      const run = (sec: number) => page.evaluate((sec) => { const V = window.__VEH; for (let k = 0; k < Math.round(sec * 60); k++) { V.simulate(1 / 60); V.moveTraffic(1 / 60); } }, sec);
+      // the nearest car-class instance ahead of a street-level camera
+      const pick = await page.evaluate(() => {
+        const V = window.__VEH; V.setModel('bancroft', 0, { x: -400, z: 400, yaw: 0 });
+        const ok = new Set(['sedan', 'taxi', 'hardtop', 'wagon', 'compact', 'box_truck']);
+        const c = V.tcars.filter((c: any) => c.axis === 0 && ok.has(c.vclass) && c.z > -120 && c.z < 0).sort((a: any, b: any) => Math.abs(a.z + 60) - Math.abs(b.z + 60))[0];
+        return { id: c.id, vclass: c.vclass, x: c.x, z: c.z, dir: c.dir };
+      });
+      const follow = (dx: number, dy: number, dz: number) => page.evaluate(([id, dx, dy, dz]) => {
+        const V = window.__VEH, v = V.handoff.vehicleOf(id), c = V.tcars[id];
+        const p = v ? v.object.position : { x: c.x, y: 0, z: c.z };
+        V.setCamera(p.x + dx, 1.6 + dy, p.z + dz, p.x, 0.7, p.z, 46);
+      }, [pick.id, dx, dy, dz] as [number, number, number, number]);
+      await follow(-7, 0.6, 5); hs.push(await snap(page)); hl.push(`traffic ${pick.vclass} #${pick.id}: an instanced proxy, no physics body`);
+      const shot = await page.evaluate((id) => { const V = window.__VEH; const r = V.handoff.tyreShot({ vehicleId: 'traffic:' + id, wheel: 1, source: 'player' }, V.tcars); return { component: r?.component, promoted: V.handoff.isPromoted(id), model: r?.vehicle.modelId }; }, pick.id);
+      await run(0.1); await follow(-7, 0.6, 5); hs.push(await snap(page)); hl.push(`tyreShot wheel 1: promoted to a physics ${shot.model} (same paint and wear), component ${shot.component}`);
+      await run(2.5); await follow(6, -0.4, -3); hs.push(await snap(page)); hl.push('2.5 s later: driver braked to a stop on the flat, hazards on');
+      // a hard ram on a second car: impulse over the threshold promotes and dents it
+      const two = await page.evaluate((first) => {
+        const V = window.__VEH;
+        const c = V.tcars.filter((c: any) => c.id !== first && c.axis === 0 && ['sedan', 'taxi', 'hardtop', 'wagon'].includes(c.vclass) && c.z > -140 && c.z < 20)[0];
+        const soft = V.handoff.contact(c.id, 1500, { x: c.x, y: 0.6, z: c.z }, V.tcars, 'player');
+        const hard = V.handoff.contact(c.id, 26000, { x: c.x + 0.9, y: 0.6, z: c.z }, V.tcars, 'player');
+        return { id: c.id, soft: !!soft, hard: !!hard, stage: hard?.vehicle.stage, damage: hard?.vehicle.damage };
+      }, pick.id);
+      await run(0.6);
+      await page.evaluate((id) => { const V = window.__VEH, p = V.handoff.vehicleOf(id).object.position; V.setCamera(p.x + 5.5, 1.5, p.z - 3, p.x, 0.7, p.z, 46); }, two.id);
+      hs.push(await snap(page)); hl.push(`contact: 1500 N·s ignored (${two.soft ? 'promoted!' : 'stays a proxy'}), 26000 N·s promotes and dents it (${two.stage})`);
+      // walk away: both demote once far, unseen and stopped
+      const dem = await page.evaluate(([a, b]) => {
+        const V = window.__VEH; V.setCamera(300, 40, 300, 400, 0, 400, 50); V.renderOnce();
+        let t = 0; while (t < 8 && V.handoff.live.size) { V.simulate(1 / 60); V.moveTraffic(1 / 60); t += 1 / 60; }
+        return { left: V.handoff.live.size, t, a: V.handoff.isPromoted(a), b: V.handoff.isPromoted(b), dbg: [...V.handoff.live.values()].map((e: any) => ({ s: e.v.speed, u: e.unseen, p: e.v.object.position.toArray() })) };
+      }, [pick.id, two.id]);
+      await sheet(page, hs, 2, 640, 400, 'traffic_handoff.jpg', hl);
+      report.handoff = { pick, shot, two, demote: dem };
+      console.log('handoff', report.handoff);
+    }
+
+    // ------------------------------------------------------------------ handling: body roll in a steady turn, by class
+    if (only.has('handling')) {
+      await open(page, 'mode=drive&quality=high');
+      const hs: Buffer[] = [], hl: string[] = [];
+      for (const [id, label] of [['bancroft', 'land yacht'], ['bancroft_patrol', 'police package'], ['b60', 'box truck'], ['bancroft_cab', 'fleet cab']] as const) {
+        const r = await page.evaluate((id) => {
+          const V = window.__VEH;
+          V.setModel(id, 2, { x: 200, z: 260, yaw: 0 }); V.player.setLights({ head: false }); // open asphalt beyond the blocks
+          V.setAuto({ throttle: 0.8, brake: 0, steer: 0, handbrake: false });
+          let t = 0; while (t < 20 && Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z) < 14) { V.simulate(0.1); t += 0.1; }
+          // steer for a 40 m circle (left, into the open lot): about 0.5 g at 14 m/s
+          const spec = V.player.asset.spec, sp0 = Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z);
+          const steer = -Math.atan(spec.wheelbase / 40) / spec.physics.maxSteer * (1 + sp0 / 22);
+          for (let k = 0; k < 30; k++) { const v = Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z); V.setAuto({ throttle: Math.max(0, Math.min(1, (14 - v) * 0.5 + 0.3)), brake: 0, steer, handbrake: false }); V.simulate(0.1); }
+          const q = V.player.body.rotation(), v = V.player.body.linvel(), w = V.player.body.angvel();
+          const roll = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.z * q.z + q.x * q.x)) * 180 / Math.PI;
+          const sp = Math.hypot(v.x, v.z);
+          return { roll: Math.abs(roll), g: Math.abs(w.y) * sp / 9.81, mph: sp * 2.237 };
+        }, id);
+        const len = await page.evaluate(() => { const g = window.__VEH.player.asset.lod0; return g.maxZ - g.minZ; });
+        await camRel(page, [0, 1.4 + len * 0.12, 4 + len * 1.05], 36, 0.45); hs.push(await snap(page));
+        hl.push(`${label} (${id}): ${r.roll.toFixed(1)}° roll at ${r.g.toFixed(2)} g, ${r.mph.toFixed(0)} mph`);
+      }
+      await sheet(page, hs, 2, 640, 360, 'handling_roll.jpg', hl);
+    }
+
+    // ------------------------------------------------------------------ garage mods (mod slots for gameplay)
+    if (only.has('mods')) {
+      await open(page, 'mode=drive&quality=high');
+      const ms: Buffer[] = [], ml: string[] = [];
+      const desc = (d: any) => `${d.colour}${d.vinylRoof ? ', ' + d.vinylRoof + ' vinyl roof' : ''}, ${d.wheels}${d.whitewalls ? ' whitewalls' : ''}${d.tintedGlass ? ', tinted' : ''}${d.cbAntenna ? ', CB whip' : ''}, plate ${d.plate}`;
+      const before = await page.evaluate(() => { const V = window.__VEH; V.setModel('bancroft', 5, { x: 0, z: 30, yaw: 0.4 }); V.player.setLights({ head: false }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0); return V.player.description(); });
+      await camRel(page, [-5.0, 1.8, -3.0], 40, 0.4); ms.push(await snap(page)); ml.push('stock: ' + desc(before));
+      const after = await page.evaluate(() => {
+        const V = window.__VEH;
+        for (const m of ['rebuiltV8', 'fourBarrel', 'hdSuspension', 'policeBrakes', 'radialTyres', 'tintedGlass', 'cbRadio', 'vinylRoof', 'magWheels', 'whitewallSwap', 'plateSwap']) V.player.installMod(m);
+        V.rebuildPlayer(); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0);
+        return V.player.description();
+      });
+      await camRel(page, [-5.0, 1.8, -3.0], 40, 0.4); ms.push(await snap(page)); ml.push('modded: ' + desc(after));
+      await page.evaluate(() => {
+        const V = window.__VEH, o = V.player.object, w = V.player.asset.lod0.wheels.find((x: any) => x.front && x.side < 0);
+        const t = o.localToWorld(new o.position.constructor(w.x, w.y, w.z)), c = o.localToWorld(new o.position.constructor(w.x - 1.3, w.y + 0.3, w.z - 0.9));
+        V.setCamera(c.x, c.y, c.z, t.x, t.y, t.z, 36);
+      });
+      ms.push(await snap(page)); ml.push('slotted mag wheel, whitewall swapped');
+      await camRel(page, [3.2, 2.2, 4.6], 42, 0.5); ms.push(await snap(page)); ml.push('rear: CB whip on the deck, tinted glass, new plate');
+      // performance: 0-60 mph and 60-0 stopping, stock vs modded
+      const perf = await page.evaluate(() => {
+        const V = window.__VEH;
+        const run = () => {
+          V.player.body.setTranslation({ x: 0, y: 0.6, z: 60 }, true); V.player.body.setLinvel({ x: 0, y: 0, z: 0 }, true); V.player.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+          V.setAuto({ throttle: 1, brake: 0, steer: 0, handbrake: false });
+          let t = 0; while (t < 25 && Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z) < 26.82) { V.simulate(0.05); t += 0.05; }
+          V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: false });
+          const p0 = V.player.body.translation(); let s = 0; while (s < 15 && Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z) > 0.3) { V.simulate(0.05); s += 0.05; }
+          const p1 = V.player.body.translation();
+          return { zeroTo60: +t.toFixed(1), stop60: +Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(1) };
+        };
+        const modded = run();
+        V.setModel('bancroft', 5, { x: 0, z: 60, yaw: 0 }); V.simulate(0.5);
+        const stock = run();
+        return { stock, modded };
+      });
+      report.mods = { before, after, perf };
+      console.log('mods', JSON.stringify(report.mods));
+      await sheet(page, ms, 2, 640, 360, 'mods.jpg', ml);
+    }
+
+    // ------------------------------------------------------------------ wear: seeded age, rust, fade, mismatched panels, dings, dirty whitewalls
+    if (only.has('wear')) {
+      await open(page, 'mode=drive&quality=high');
+      const ws: Buffer[] = [], wl: string[] = [];
+      // pick variants that show each kind of wear (deterministic: the same seeds every run)
+      const pick = async (id: string, test: string) => page.evaluate(([id, test]: [string, string]) => {
+        const V = window.__VEH; const f = new Function('w', 'v', 'return ' + test) as (w: any, v: any) => boolean;
+        for (let n = 0; n < 400; n++) { const v = V.variantOf(id, n); if (f(v.wear, v)) return { n, wear: v.wear, dirt: v.dirt }; }
+        return { n: 0, wear: V.variantOf(id, 0).wear, dirt: 0 };
+      }, [id, test] as [string, string]);
+      const show = async (id: string, n: number, rel: [number, number, number], lookY: number, fov: number, label: string) => {
+        await page.evaluate(([id, n]: [string, number]) => { const V = window.__VEH; V.setModel(id, n, { x: 0, z: 30, yaw: 0.4 }); V.player.setLights({ head: false }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0); }, [id, n] as [string, number]);
+        await camRel(page, rel, fov, lookY); ws.push(await snap(page)); wl.push(label);
+      };
+      const cab = await pick('bancroft_cab', 'w.rust > 0.75 && w.age > 0.7');
+      await show('bancroft_cab', cab.n, [-3.2, 0.9, 1.6], 0.25, 36, `cab #${cab.n}: rust ${cab.wear.rust.toFixed(2)} at the arch lips and rockers, age ${cab.wear.age.toFixed(2)}`);
+      const sed = await pick('tiverton', 'w.mismatch && w.mismatch.part === "hood" && w.mismatch.color === 0x6e3a2a && w.dents > 0');
+      await show('tiverton', sed.n, [-4.2, 2.6, -5.0], 0.5, 40, `sedan #${sed.n}: red-oxide primer replacement hood, ${sed.wear.dents} dings`);
+      const old = await pick('homestead', 'w.age > 0.8 && !w.mismatch && v.vinyl === "none"');
+      await show('homestead', old.n, [-3.8, 3.6, -4.6], 0.6, 40, `old wagon #${old.n}: sun-faded, chalky roof and hood (age ${old.wear.age.toFixed(2)})`);
+      const ww = await pick('bancroft', 'v.whitewall && v.dirt > 0.6');
+      await show('bancroft', ww.n, [-4, 1, -2], 0.3, 40, '');
+      ws.pop(); wl.pop();
+      await page.evaluate(() => {
+        const V = window.__VEH, o = V.player.object, w = V.player.asset.lod0.wheels.find((x: any) => x.front && x.side < 0);
+        const t = o.localToWorld(new o.position.constructor(w.x, w.y - 0.05, w.z)), c = o.localToWorld(new o.position.constructor(w.x - 1.5, w.y + 0.25, w.z - 1.1));
+        V.setCamera(c.x, c.y, c.z, t.x, t.y, t.z, 34);
+      });
+      ws.push(await snap(page)); wl.push(`whitewalls with road dirt (dirt ${ww.dirt.toFixed(2)})`);
+      const tr = await pick('b60', 'w.rust > 0.6');
+      await show('b60', tr.n, [-5.6, 1.7, 1.5], 0.3, 44, `box truck #${tr.n}: fleet grime low on the body, rusted arches`);
+      const pol = await pick('bancroft_patrol', 'true');
+      await show('bancroft_patrol', pol.n, [-4.8, 1.4, -2.4], 0.35, 40, `patrol car: kept cleaner (age ${pol.wear.age.toFixed(2)}, rust ${pol.wear.rust.toFixed(2)})`);
+      // cargo boxes: rain streaks, soot along the top edge, dirty corner posts
+      const wk = await pick('walkin', 'w.rust > 0.4');
+      await show('walkin', wk.n, [5.8, 2.4, 3.2], 0.55, 44, `step van #${wk.n}: rain streaks, soot on the top edge, grimy corner posts`);
+      await show('b60', tr.n, [6.4, 2.6, 5.6], 0.6, 44, `box truck #${tr.n}: the box side and rear corner posts`);
+      // collision scuffs accumulate: scrape the right side along the crash wall
+      const sc = await page.evaluate(() => {
+        const V = window.__VEH;
+        let vn = 0; for (let n = 0; n < 60; n++) { const c = V.variantOf('tiverton', n).paint; const l = ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255); if (l > 520 && !V.variantOf('tiverton', n).wear.mismatch) { vn = n; break; } }
+        V.setModel('tiverton', vn, { x: 52.0, z: 50, yaw: -0.12 }); V.player.setLights({ head: false });
+        V.setAuto({ throttle: 0.7, brake: 0, steer: 0.22, handbrake: false }); V.simulate(3.6);
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0);
+        V.player.body.setTranslation({ x: 46, y: 0.6, z: V.player.body.translation().z }, true); V.simulate(0.6);
+        return { scuffs: V.player.scuffs.count };
+      });
+      await page.evaluate(() => { const V = window.__VEH, o = V.player.object, g = V.player.asset.lod0;
+        const t = o.localToWorld(new o.position.constructor(g.halfW, 0.55, g.minZ + 1.2)), c = o.localToWorld(new o.position.constructor(g.halfW + 2.2, 1.0, g.minZ + 2.2));
+        V.setCamera(c.x, c.y, c.z, t.x, t.y, t.z, 40); });
+      ws.push(await snap(page)); wl.push(`scraped along a wall: ${sc.scuffs} scuff/scratch streaks laid along the slide`);
+      report.wear = { cab, sed, old, ww, tr, pol, scrapeScuffs: sc.scuffs };
+      // before / after: the same seeds factory-clean (wear off) and worn
+      const ab: Buffer[] = [], abl: string[] = [];
+      const abCars: [string, number][] = [['bancroft_cab', cab.n], ['tiverton', sed.n], ['homestead', old.n], ['b60', tr.n]];
+      for (const on of [false, true]) for (const [id, n] of abCars) {
+        await page.evaluate(([id, n, on]: [string, number, boolean]) => { const V = window.__VEH; V.setWear(on); V.setModel(id, n, { x: 0, z: 30, yaw: 0.4 }); V.player.setLights({ head: false }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0); }, [id, n, on] as [string, number, boolean]);
+        const d = await page.evaluate(() => { const g = window.__VEH.player.asset.lod0; return Math.max(6, (g.maxZ - g.minZ) * 1.1); });
+        await camRel(page, [-d * 0.62, 1.7, -d * 0.62], 38, 0.4); ab.push(await snap(page)); abl.push(`${on ? 'AFTER' : 'BEFORE'}: ${id} #${n}`);
+      }
+      await page.evaluate(() => window.__VEH.setWear(true));
+      await sheet(page, ab, 4, 400, 260, 'wear_before_after.jpg', abl);
+      await sheet(page, ws, 3, 520, 320, 'wear.jpg', wl);
+      // the same seeds' share of wear across the fleet (100 variants per model)
+      report.wearStats = await page.evaluate(() => {
+        const V = window.__VEH; const out: Record<string, unknown> = {};
+        for (const id of ['bancroft', 'bancroft_cab', 'tiverton', 'b60', 'bancroft_patrol']) {
+          let age = 0, rust = 0, mm = 0, dents = 0;
+          for (let n = 0; n < 100; n++) { const w = V.variantOf(id, n).wear; age += w.age; rust += w.rust; mm += w.mismatch ? 1 : 0; dents += w.dents; }
+          out[id] = { age: +(age / 100).toFixed(2), rust: +(rust / 100).toFixed(2), mismatchPct: mm, dentsAvg: +(dents / 100).toFixed(2) };
+        }
+        return out;
+      });
+      console.log('wear', report.wearStats);
+    }
+
+    // ------------------------------------------------------------------ crash bench: deformation, glass, parts, lamps, pull, fire, repair; per-impact cost by tier
+    if (only.has('crash')) {
+      const results: Record<string, unknown> = {};
+      for (const q of ['low', 'high'] as const) {
+        await open(page, `mode=drive&quality=${q}`);
+        const imgs: Buffer[] = [], labs: string[] = [];
+        const run = (name: string) => page.evaluate((name: string) => {
+          const V = window.__VEH, P = () => V.player;
+          const times: number[] = [];
+          const sim = (sec: number) => { const n = Math.round(sec * 60); for (let k = 0; k < n; k++) { V.simulate(1 / 60); times.push(P().stepMs); } };
+          // remove the extra cars earlier scenarios spawned (a leftover car under a new spawn launches it)
+          for (const o of (V.__benchExtra ?? [])) { o.dispose(); const i = V.parked.indexOf(o); if (i >= 0) V.parked.splice(i, 1); }
+          V.__benchExtra = [];
+          const extra = (o: any) => { V.parked.push(o); V.__benchExtra.push(o); return o; };
+          const fresh = (id: string, pose: any) => { V.setModel(id, 2, pose); P().setLights({ head: true }); V.setAuto({ throttle: 0, brake: 0, steer: 0, handbrake: false }); V.simulate(0.4); times.length = 0; };
+          if (name.startsWith('front')) {
+            const mph = Number(name.slice(5)); fresh('bancroft', { x: 44, z: 30, yaw: -Math.PI / 2 }); // 7 m run-up to the wall face (x 53.8)
+            P().body.setLinvel({ x: mph * 0.447, y: 0, z: 0 }, true); sim(1.8);
+          } else if (name === 'tbone') {
+            fresh('bancroft', { x: 0, z: 70, yaw: 0 });
+            const o = extra(V.factory.spawn(V.world, V.scene, 'tiverton', { x: -14, y: 0.3, z: 70, yaw: -Math.PI / 2 }, 3));
+            o.body.setLinvel({ x: 13.4, y: 0, z: 0 }, true); sim(1.8);
+          } else if (name === 'wheeloff') {
+            // a heavy hit square on the front wheel: it tears off, the corner drops, the hub drags
+            fresh('bancroft', { x: 0, z: 70, yaw: 0 });
+            const fw = P().physics.wheels.find((w: any) => w.front && w.side < 0);
+            const ob: any = P().object; ob.updateMatrixWorld(); const wz = ob.localToWorld(new ob.position.constructor(fw.hp.x, 0, fw.hp.z)).z;
+            const o = extra(V.factory.spawn(V.world, V.scene, 'tiverton', { x: -16, y: 0.3, z: wz, yaw: -Math.PI / 2 }, 1));
+            o.body.setLinvel({ x: 21, y: 0, z: 0 }, true); sim(1.2);
+            // then roll it forward: the bare hub drags and throws sparks, and the car pulls to that side
+            V.setAuto({ throttle: 0.3, brake: 0, steer: 0, handbrake: false }); sim(1.0);
+          } else if (name === 'rear') {
+            fresh('bancroft', { x: 44, z: 20, yaw: Math.PI / 2 });
+            P().body.setLinvel({ x: 9, y: 0, z: 0 }, true); sim(1.8);
+          } else if (name === 'rollover') {
+            fresh('bancroft', { x: -20, z: 90, yaw: 0.3 });
+            const t = P().body.translation(); P().body.setTranslation({ x: t.x, y: 2.6, z: t.z }, true);
+            P().body.setRotation({ x: 0, y: 0, z: 1, w: 0 }, true); P().body.setLinvel({ x: 0, y: -2, z: 0 }, true); sim(2.5);
+          } else if (name === 'pileup') {
+            // five parked cars nose to tail; the player ploughs into the last at 35 mph
+            fresh('bancroft', { x: 16, z: 110, yaw: -Math.PI / 2 });
+            const line: any[] = [];
+            for (let k = 0; k < 5; k++) { const o = extra(V.factory.spawn(V.world, V.scene, k % 2 ? 'tiverton' : 'bancroft', { x: 26 + k * 5.9, y: 0.3, z: 110, yaw: -Math.PI / 2 }, 10 + k)); line.push(o); }
+            V.simulate(0.3); times.length = 0;
+            P().body.setLinvel({ x: 15.6, y: 0, z: 0 }, true);
+            let peakSum = 0, peakDeforming = 0, pend = 0;
+            const all = () => [P(), ...line];
+            for (let k = 0; k < 180; k++) {
+              V.simulate(1 / 60);
+              const sum = all().reduce((a: number, v: any) => a + v.stepMs, 0);
+              peakSum = Math.max(peakSum, sum); times.push(sum);
+              peakDeforming = Math.max(peakDeforming, P().constructor.deformingNow);
+              pend = Math.max(pend, all().reduce((a: number, v: any) => a + v.pendingDents, 0));
+            }
+            (globalThis as any).__pile = { peakFrameMs: +peakSum.toFixed(2), peakDeforming, peakQueued: pend, hitCars: line.filter((o: any) => o.damage > 0.01).length, leftQueued: all().reduce((a: number, v: any) => a + v.pendingDents, 0) };
+          } else if (name === 'fire') {
+            fresh('bancroft', { x: 44, z: 30, yaw: -Math.PI / 2 });
+            P().body.setLinvel({ x: 26.8, y: 0, z: 0 }, true); sim(1.5);
+            for (let k = 0; k < 6 && P().stage !== 'burning' && P().stage !== 'destroyed'; k++) { P().applyDamage('front', 0.2); sim(0.3); }
+            sim(2.0);
+          }
+          const v = P(), c = v.components;
+          const sorted = [...times].sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)] ?? 0;
+          return {
+            zones: Object.fromEntries(Object.entries(v.zones).map(([k, x]: any) => [k, +x.toFixed(2)])), damage: +v.damage.toFixed(2), stage: v.stage,
+            glass: { ...c.glass }, headlampsBroken: c.headlamps, taillampsBroken: c.taillamps, detached: [...(c.detached ?? [])], roofCrush: +v.roofCrushed.toFixed(2),
+            pull: +v.physics.mods.steerBias.toFixed(3), engine: +c.engine.toFixed(2), radiator: +c.radiator.toFixed(2),
+            stepMsMedian: +med.toFixed(3), stepMsMax: +Math.max(...times).toFixed(2),
+            ...(name === 'pileup' ? { pileup: (globalThis as any).__pile } : {}),
+          };
+        }, name);
+        const scen = ['front15', 'front30', 'front45', 'tbone', 'wheeloff', 'rear', 'rollover', 'pileup', 'fire'];
+        const out: Record<string, unknown> = {};
+        for (const sc of scen) {
+          out[sc] = await run(sc);
+          if (q === 'high') {
+            const rel: Record<string, [number, number, number]> = { wheeloff: [-4.5, 1.4, -3.8], pileup: [-6, 3.2, -9], front15: [-4.4, 1.7, -4.2], front30: [-4.4, 1.7, -4.2], front45: [-4.4, 1.7, -4.2], tbone: [-5, 2, 1.5], rear: [-4.2, 1.8, 4.2], rollover: [-5, 2.2, -3], fire: [-5, 2.2, -4.5] };
+            if (sc === 'rollover') await page.evaluate(() => { const V = window.__VEH, t = V.player.body.translation(); V.setCamera(t.x - 5, 2.6, t.z + 4.5, t.x, 0.6, t.z, 46); }); // the car is upside down: a world-space camera
+            else await camRel(page, rel[sc], 46, 0.3);
+            imgs.push(await snap(page));
+            const r: any = out[sc];
+            labs.push(`${sc}: ${r.stage}, dmg ${r.damage}, zones F${r.zones.front} R${r.zones.rear} L${r.zones.left} Rt${r.zones.right}${r.roofCrush ? ', roof ' + r.roofCrush + ' m' : ''}${r.detached.length ? ', off: ' + r.detached.join('/') : ''}${r.headlampsBroken ? ', lamps out' : ''}`);
+          }
+        }
+        // repair restores everything
+        out.repair = await page.evaluate(() => {
+          const V = window.__VEH, v = V.player; v.repair(); V.simulate(0.5);
+          const c = v.components;
+          const hinges = v.asset.lod0.doors.map((d: any) => d.hinge);
+          const doorsHome = v.doors.every((d: any, i: number) => Math.hypot(d.pivot.position.x - hinges[i][0], d.pivot.position.y - hinges[i][1], d.pivot.position.z - hinges[i][2]) < 1e-3);
+          return { stage: v.stage, damage: v.damage, zones: { ...v.zones }, glass: { ...c.glass }, headlampsBroken: c.headlamps, detached: [...(c.detached ?? [])], roofCrush: v.roofCrushed, engine: c.engine, pull: +v.physics.mods.steerBias.toFixed(3), doorsHome };
+        });
+        if (q === 'high') { await camRel(page, [-5, 2.2, -4.5], 46, 0.3); imgs.push(await snap(page)); labs.push('repair(): body, glass, parts, lamps, roof and engine restored'); }
+        results[q] = out;
+        if (q === 'high') await sheet(page, imgs, 4, 440, 280, 'crash_bench.jpg', labs);
+      }
+      report.crash = results;
+      console.log('crash', JSON.stringify(results));
+    }
+
+    // ------------------------------------------------------------------ sim's coffee van view: a parked vending vehicle + hatch anchors
+    if (only.has('vendorvan')) {
+      await open(page, 'mode=vendors&quality=high');
+      const a = await page.evaluate(() => {
+        const V = window.__VEH;
+        V.player.body.setTranslation({ x: -30, y: 0.5, z: 60 }, true);
+        // kerb lane on the east side of the street (kerb at x = 6), hatch (+x) to the kerb
+        V.vendorViews.push({ id: 'van1', prop: 'van_coffee', cartX: 4.7, cartZ: -48, cartYaw: 0, open: true, umbrella: false, variant: 0, state: 'open' });
+        V.simulate(1.0);
+        const an = V.vendors.anchors('van1');
+        return { vendor: [an.vendor.x, an.vendor.y, an.vendor.z].map((n: number) => +n.toFixed(2)), counterY: +an.counterY.toFixed(2), queue0: [an.queue[0].x, an.queue[0].z].map((n: number) => +n.toFixed(2)), parked: !!V.vendors.vehicle('van1') };
+      });
+      console.log('vendorvan', JSON.stringify(a));
+      report.vendorVan = a;
+      await page.evaluate(() => window.__VEH.setCamera(9.5, 2.2, -44.5, 5.2, 1.4, -47.5, 50));
+      await sheet(page, [await snap(page)], 1, 900, 500, 'vendor_van.jpg', [`sim view prop 'van_coffee': a parked van; vendor stands at (${a.vendor.join(', ')}), counter at ${a.counterY} m`]);
+    }
+
+    // ------------------------------------------------------------------ foreshadow.json vehicle-owned props + side-quest physics props
+    if (only.has('foreshadow')) {
+      await open(page, 'mode=vendors&quality=high');
+      const fs: Buffer[] = [], fl: string[] = [];
+      const cam = async (c: number[], t: number[], fov = 40) => { await page.evaluate(([c, t, fov]: [number[], number[], number]) => window.__VEH.setCamera(c[0], c[1], c[2], t[0], t[1], t[2], fov), [c, t, fov] as [number[], number[], number]); };
+      const step = async (sec: number) => page.evaluate((sec) => window.__VEH.simulate(sec), sec);
+      // Whose Corner Is It? before: one dented cart cut in two, two umbrellas (Big Cyrus / Dominick's)
+      await page.evaluate(() => {
+        const V = window.__VEH;
+        V.player.body.setTranslation({ x: -30, y: 0.5, z: 60 }, true);
+        V.vendorViews.push(
+          { id: 'pf_cyrus', prop: 'cart_hot_dog', cartX: 7.25, cartZ: -40, cartYaw: 0, open: true, umbrella: true, variant: 0, state: 'open', dress: { half: 'front', dented: true, bodyVariant: 0 } },
+          { id: 'pf_dom', prop: 'cart_hot_dog', cartX: 7.25, cartZ: -38.2, cartYaw: 0, open: true, umbrella: true, variant: 1, state: 'open', dress: { half: 'rear', dented: true, bodyVariant: 0 } },
+          { id: 'pf_after', prop: 'cart_hot_dog', cartX: 7.25, cartZ: -52, cartYaw: 0, open: true, umbrella: true, variant: 0, state: 'open', dress: { sewnWith: 1, umbrellaText: 'DOMINICK & CYRUS', dented: true } },
+          { id: 'vito', prop: 'cart_ices', cartX: 7.2, cartZ: -60, cartYaw: 0, open: true, umbrella: true, variant: 0, state: 'open', dress: { apron2: true } },
+        );
+        V.simulate(0.6);
+      });
+      await step(0.5);
+      await cam([12.6, 2.6, -35.4], [7.3, 1.2, -39.2], 44); fs.push(await snap(page)); fl.push('Whose Corner (before): one dented cart cut in two, two umbrellas');
+      await cam([10.4, 1.4, -39.0], [7.25, 0.7, -39.0], 40); fs.push(await snap(page)); fl.push('the two cut faces: bolted plywood plates, improvised legs, a salvaged wheel');
+      await cam([10.8, 4.6, -49.6], [7.0, 1.7, -52], 48); fs.push(await snap(page)); fl.push("Whose Corner (after, brothers): sewn umbrella 'DOMINICK & CYRUS'");
+      await cam([8.6, 1.3, -57.9], [7.2, 0.85, -59.6], 42); fs.push(await snap(page)); fl.push('Vito Again: a second apron on the handle');
+      // Four Pianos before: stake bed with a piano under a tarp, a frayed rope coiled on the tailgate
+      const deck = await page.evaluate(() => {
+        const V = window.__VEH;
+        V.setModel('stakebed', 0, { x: -30, z: 20, yaw: 0.5 }); V.player.setLights({ head: false });
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(0.8);
+        const piano = V.street.spawnOnDeck('piano', V.player, { tarp: true }, 0.25);
+        const coil = V.street.spawnOnDeck('rope_coil', V.player, { frayed: true }, 1.0, 0.45);
+        V.simulate(1.0);
+        return { piano, coil };
+      });
+      await camRel(page, [-5.5, 4.2, 7.8], 44, 0.55); fs.push(await snap(page)); fl.push('Four Pianos (before): stake bed, piano under a lashed tarp, frayed rope on the tailgate');
+      // drive off with it: the load rides (friction + stake sides)
+      const ride = await page.evaluate((ids) => {
+        const V = window.__VEH, b = V.street.body(ids.piano), p0 = b.translation(), v0 = V.player.body.translation();
+        const rel0 = { x: p0.x - v0.x, z: p0.z - v0.z };
+        V.setAuto({ throttle: 0.5, brake: 0, steer: 0, handbrake: false }); V.simulate(4);
+        V.setAuto({ throttle: 0, brake: 0.6, steer: 0, handbrake: false }); V.simulate(3);
+        const p1 = b.translation(), v1 = V.player.body.translation();
+        const shift = Math.hypot(p1.x - v1.x - rel0.x, p1.z - v1.z - rel0.z);
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true });
+        return { shiftOnDeck: +shift.toFixed(2), pianoY: +(p1.y - v1.y).toFixed(2) };
+      }, deck);
+      // the hoist: a piano on a block and tackle up a facade; the frayed rope snaps
+      const hz = await page.evaluate(() => {
+        const V = window.__VEH;
+        V.setModel('bancroft', 0, { x: -40, z: 60, yaw: 0 });
+        const top = V.addFacade(30, -70, 9, 12);
+        const id = V.street.spawn('piano', { x: top.x, z: top.z, yaw: 0 });
+        V.street.hoist(id, top, { x: top.x + 1.6, y: 0, z: top.z + 3 }, 9.5);
+        V.simulate(1.0);
+        for (let k = 0; k < 40; k++) { V.street.setHoistLength(id, 9.5 - k * 0.15); V.simulate(0.1); }
+        V.simulate(1.5);
+        return { id, top, y: +V.street.body(id).translation().y.toFixed(2) };
+      });
+      await cam([hz.top.x + 7.5, 3.2, hz.top.z + 9.5], [hz.top.x, hz.y + 0.5, hz.top.z], 46); fs.push(await snap(page)); fl.push(`Four Pianos: hoisted ${hz.y} m up the facade on a block and tackle`);
+      const fall = await page.evaluate((id) => {
+        const V = window.__VEH; const ev: string[] = [];
+        V.street.on('ropeSnapped', (e: any) => ev.push(`snapped at ${e.height.toFixed(1)} m`));
+        V.street.on('smashed', (e: any) => ev.push(`smashed at ${e.speed.toFixed(1)} m/s`));
+        V.street.on('landed', (e: any) => ev.push(`landed ${e.speed.toFixed(1)} m/s`));
+        V.street.snapRope(id); V.simulate(2.5);
+        return ev;
+      }, hz.id);
+      await cam([hz.top.x + 6.5, 2.4, hz.top.z + 7.5], [hz.top.x, 0.5, hz.top.z], 46); fs.push(await snap(page)); fl.push(`the frayed rope snaps: ${fall.join(', ')}`);
+      // Runaway Rack: a garment rack with a broken wheel lock, tied to a pole with string, on the hill
+      const rk = await page.evaluate(() => {
+        const V = window.__VEH, x = V.hill.x + 3.6, z = 24;
+        const y0 = V.addPole(x + 0.95, z, 3.4);
+        const id = V.street.spawn('garment_rack', { x, z, yaw: 0 }, { brokenLock: true, variant: 1 });
+        V.street.setLocked(id, false);
+        V.street.tie(id, { x: x + 0.95, y: y0 + 0.95, z }, 0.35);
+        V.simulate(1.5);
+        const p = V.street.body(id).translation();
+        return { id, x, z, y0, p: { x: p.x, y: p.y, z: p.z } };
+      });
+      await cam([rk.x + 4.5, rk.y0 + 2.2, rk.z - 4.5], [rk.x, rk.y0 + 0.9, rk.z], 42); fs.push(await snap(page)); fl.push('Runaway Rack (before): broken wheel lock, tied to a pole with string, on an 8% grade');
+      const run = await page.evaluate((rk) => {
+        const V = window.__VEH; let loose = 0;
+        V.street.on('loose', () => loose++);
+        V.street.cut(rk.id); V.simulate(4);
+        const p = V.street.body(rk.id).translation(), v = V.street.body(rk.id).linvel();
+        return { loose, dist: +Math.hypot(p.x - rk.p.x, p.z - rk.p.z).toFixed(1), speed: +Math.hypot(v.x, v.z).toFixed(1), p: { x: p.x, y: p.y, z: p.z } };
+      }, rk);
+      await cam([run.p.x + 5, run.p.y + 2.5, run.p.z + 5], [run.p.x, run.p.y + 0.8, run.p.z - 1], 46); fs.push(await snap(page)); fl.push(`string cut: it runs away downhill (${run.dist} m in 4 s, ${run.speed} m/s)`);
+      // Bulldog Scoop: bundles off the back of a moving truck at dawn
+      const bd = await page.evaluate(() => {
+        const V = window.__VEH; const landed: number[] = [];
+        V.street.on('landed', (e: any) => { if (e.kind === 'bundle') landed.push(+e.speed.toFixed(1)); });
+        V.setModel('walkin', 0, { x: 0, z: 60, yaw: Math.PI });
+        V.setAuto({ throttle: 0.6, brake: 0, steer: 0, handbrake: false }); V.simulate(3);
+        const ids = V.street.dropBundles(V.player, 3);
+        V.simulate(0.9);
+        return { ids, landed, v: +Math.hypot(V.player.body.linvel().x, V.player.body.linvel().z).toFixed(1), p: V.street.body(ids[1]).translation() };
+      });
+      await cam([bd.p.x + 4.5, 2.2, bd.p.z + 3.5], [bd.p.x, 0.3, bd.p.z - 2.5], 50); fs.push(await snap(page)); fl.push(`Bulldog Scoop: wire-tied bundles thrown off a truck at ${(bd.v * 2.237).toFixed(0)} mph, landing ${bd.landed.join(', ')} m/s`);
+      report.foreshadow = { ride, hoistY: hz.y, fall, rack: run, bundles: bd.landed };
+      console.log('foreshadow', report.foreshadow);
+      await sheet(page, fs, 3, 520, 300, 'foreshadow.jpg', fl);
+    }
+
+    // ------------------------------------------------------------------ coffee van vs the soft-serve truck (same chassis)
+    if (only.has('coffee')) {
+      await open(page, 'mode=drive&quality=high');
+      const fs: Buffer[] = [], fl: string[] = [];
+      for (const [id, name] of [['van_coffee', 'van_coffee (Sunrise Coffee & Roll)'], ['scoop', 'scoop (soft-serve), for comparison']] as const) {
+        await page.evaluate((id) => { const V = window.__VEH; V.setModel(id, 0, { x: 0, z: 30, yaw: 0.4 }); V.player.setLights({ head: false }); V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); V.simulate(1.0); }, id);
+        await camRel(page, [6.2, 2.4, 1.0], 44, 1.2); fs.push(await snap(page)); fl.push(name + ': kerb side, serving hatch');
+        await camRel(page, [-5.0, 3.2, -6.8], 44, 1.2); fs.push(await snap(page)); fl.push(name + ': front three-quarter, roof sign');
+      }
+      await sheet(page, fs, 2, 640, 360, 'coffee.jpg', fl);
+    }
+
+    // ------------------------------------------------------------------ horse: body, coats, tack, gaits
+    // ------------------------------------------------------------------ park carriage (hansom-style) behind a harnessed horse
+    // ------------------------------------------------------------------ street cars up close (sedans + the yellow cab): seams, chrome, glass, sidewall, dirt; LOD1 parity
+    if (only.has('streetcars')) {
+      await open(page, 'mode=turntable&quality=high');
+      const cs: Buffer[] = [], cl: string[] = [];
+      const place = (model: string, v: number, dirt: number, hero: boolean) => page.evaluate(async ([model, v, dirt, hero]) => {
+        const V = window.__VEH; V.setHeroRing(false); V.setModel(model, v, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: false }); V.simulate(0.5);
+        if (hero) { V.setHeroRing(true); await V.heroReady(); }
+        V.player.mats.u.dirt.value = dirt; V.simulate(0.3);
+      }, [model, v, dirt, hero] as [string, number, number, boolean]);
+      const view = async (c: number[], t: number[], fov: number, lod = -1) => {
+        await page.evaluate(([c, t, fov, lod]: [number[], number[], number, number]) => {
+          const V = window.__VEH, o = V.player.object, g = V.player.asset.lod0, zc = (g.minZ + g.maxZ) / 2; o.updateMatrixWorld();
+          if (lod >= 0) V.player.lod.levels.forEach((l: any, i: number) => { l.distance = i === lod ? 0 : i < lod ? -1 : 1e5; });
+          const C = o.localToWorld(new o.position.constructor(c[0], c[1], c[2] + zc)), T = o.localToWorld(new o.position.constructor(t[0], t[1], t[2] + zc));
+          V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+        }, [c, t, fov, lod] as [number[], number[], number, number]);
+        return snap(page);
+      };
+      await place('bancroft', 3, 0.55, true);
+      cs.push(await view([3.6, 1.6, -3.8], [0, 0.6, 0], 40)); cl.push('sedan (bancroft, old and rusty, dirt 0.55): arch spray, rocker splash, grime in the shut lines');
+      cs.push(await view([1.8, 0.7, 1.9], [0.6, 0.45, 1.2], 40)); cl.push('rear arch: radial mud fan behind the wheel, arched liner, weatherstripped door edge, sidewall lettering');
+      await place('fareway', 3, 0.55, true);
+      cs.push(await view([2.1, 0.5, -1.0], [0.85, 0.35, -1.45], 30)); cl.push('yellow cab tyre: moulded sidewall lettering (generic, no brand), kerb scuffs, road dust');
+      cs.push(await view([0.7, 0.55, -3.6], [0.1, 0.4, -2.5], 38)); cl.push('cab bumper: chrome water spots, road film low down, pitting on old plating');
+      await place('bancroft_cab', 3, 0.55, true);
+      cs.push(await view([0.3, 1.75, -2.6], [0.0, 1.05, -0.9], 40)); cl.push('windscreen: two wiped arcs from the parked wiper pivots, grime crescents, dirty belt edge');
+      cs.push(await view([3.2, 1.0, 0.0], [0, 0.6, 0.0], 50)); cl.push('cab side: livery, shut lines, chrome side moulding, dusty whitewall-free tyres');
+      await place('bancroft_cab', 3, 0.45, false);
+      cs.push(await view([6, 2.2, -6], [0, 0.6, 0], 30, 0)); cl.push('LOD0 (15k tris) at the swap distance');
+      cs.push(await view([6, 2.2, -6], [0, 0.6, 0], 30, 1)); cl.push('LOD1 (1.5k body + wheels): same livery, side moulding, round lamps (was: no decals, square lamps)');
+      await sheet(page, cs, 2, 800, 500, 'streetcars_closeup.jpg', cl);
+    }
+
+    // ------------------------------------------------------------------ street cars 2: clearcoat + reflections (A/B), grille, lamps, wear, brake dust
+    if (only.has('streetcars2')) {
+      await open(page, 'mode=turntable&quality=high');
+      const cs: Buffer[] = [], cl: string[] = [];
+      const place = (model: string, clean: boolean, dirt: number, night = 0) => page.evaluate(async ([model, clean, dirt, night]) => {
+        const V = window.__VEH; V.setHeroRing(false); V.setNight(night);
+        let mv = 3; if (clean) for (let n = 0; n < 400; n++) { const vv = V.variantOf(model, n); if (vv.wear.age < 0.35 && vv.wear.rust < 0.15 && !vv.wear.mismatch) { mv = n; break; } }
+        V.setModel(model, mv, { x: 0, z: 30, yaw: 0.5 }); V.player.setLights({ head: night > 0.3 }); V.simulate(0.5); V.setHeroRing(true); await V.heroReady(); V.player.mats.u.dirt.value = dirt; V.simulate(0.3);
+      }, [model, clean, dirt, night] as [string, boolean, number, number]);
+      const view = async (c: number[], t: number[], fov: number, env = true) => {
+        await page.evaluate(([c, t, fov, env]: [number[], number[], number, boolean]) => {
+          const V = window.__VEH; V.vehicleEnv(env); const o = V.player.object, g = V.player.asset.lod0, zc = (g.minZ + g.maxZ) / 2; o.updateMatrixWorld();
+          const C = o.localToWorld(new o.position.constructor(c[0], c[1], c[2] + zc)), T = o.localToWorld(new o.position.constructor(t[0], t[1], t[2] + zc));
+          V.setCamera(C.x, C.y, C.z, T.x, T.y, T.z, fov);
+        }, [c, t, fov, env] as [number[], number[], number, boolean]);
+        return snap(page);
+      };
+      const EYE: [number[], number[], number] = [[2.9, 1.65, -2.3], [0.5, 0.75, -0.9], 62];
+      const SIDE: [number[], number[], number] = [[3.0, 1.2, 0.3], [0, 0.7, 0], 58];
+      await place('bancroft', true, 0.12);
+      for (const env of [false, true]) { cs.push(await view(...EYE, env)); cl.push(`clean sedan, eye level 2 m, day: vehicle reflection env ${env ? 'ON (clearcoat reflects the street canyon)' : 'off (before)'}`); }
+      await place('bancroft_cab', true, 0.12);
+      for (const env of [false, true]) { cs.push(await view(...SIDE, env)); cl.push(`clean cab, side, day: env ${env ? 'ON: skyline streak along the shoulder, city in the glass' : 'off (before)'}`); }
+      await place('bancroft', true, 0.12, 0.55);
+      for (const env of [false, true]) { cs.push(await view(...EYE, env)); cl.push(`clean sedan, dusk: env ${env ? 'ON (scaled with the time of day)' : 'off (before)'}`); }
+      await place('bancroft_cab', false, 0.5);
+      cs.push(await view([0.9, 0.8, -4.2], [0.25, 0.6, -2.6], 34)); cl.push('cab front: recessed egg-crate grille (blades, back plate, deep chrome surround), sealed-beam lamps');
+      cs.push(await view([0.95, 0.75, -3.4], [0.7, 0.62, -2.7], 30)); cl.push('sealed beams: rolled bezel, parabolic reflector and bulb under a prismatic glass lens');
+      await place('bancroft', false, 0.55);
+      cs.push(await view([2.1, 0.5, -1.0], [0.85, 0.35, -1.45], 30)); cl.push('worn sedan: brake dust on the hubcap toward the rim, kerb-scuffed lettered tyre');
+      cs.push(await view([1.7, 1.0, 0.1], [0.9, 0.85, 0.35], 34)); cl.push('worn sedan: scratches through the clear, fingernail scuffs at the handle, edges rubbed to primer');
+      await sheet(page, cs, 2, 800, 500, 'streetcars_reflections_wear.jpg', cl);
+      await page.evaluate(() => { window.__VEH.setNight(0); window.__VEH.vehicleEnv(true); });
+    }
+
+    if (only.has('hansom')) {
+      await open(page, 'mode=drive&quality=high');
+      const cam = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 34) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, fov]); return snap(page); };
+      const aspect = await page.evaluate(() => window.__VEH.camera.aspect);
+      const camH = (x: number, y: number, z: number, lx: number, ly: number, lz: number, hfov: number) => cam(x, y, z, lx, ly, lz, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / aspect) * 180 / Math.PI);
+      const hs: Buffer[] = [], hl: string[] = [];
+      const setup = (input: { speed: number; state: string }, turn = 0, secs = 0.6, livery = 0) => page.evaluate(([input, turn, secs, livery]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: -80, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        const e = V.addHorse({ seed: 5, lod: 0, tack: 'carriage' }, { x: 0, z: 30, yaw: Math.PI / 2 }, input); e.turn = turn;
+        const c = V.addCarriage(e, { livery }); V.simulate(secs);
+        const p = e.h.object.position, k = c.object.position;
+        return { hx: p.x, hz: p.z, kx: k.x, kz: k.z, yaw: e.h.object.rotation.y };
+      }, [input, turn, secs, livery] as [any, number, number, number]);
+      await setup({ speed: 0, state: 'stand' });
+      hs.push(await camH(1.3, 1.9, 38.2, 1.3, 1.2, 30, 60)); hl.push('standing at the rank: near side (original park carriage, deep green with primrose wheels)');
+      hs.push(await camH(-5.2, 2.1, 35.4, 1.0, 1.25, 30, 56)); hl.push('front three-quarter: driver\'s box, dash, lamps, shafts in the tugs');
+      hs.push(await camH(6.6, 2.4, 34.6, 2.3, 1.15, 30, 52)); hl.push('rear three-quarter: calash hood up, tufted seat for two, step');
+      hs.push(await camH(0.9, 1.75, 32.9, 0.1, 1.15, 30.2, 56)); hl.push('harness: collar and hames, shaft through the tug, trace, terret, reins to the box');
+      hs.push(await camH(1.25, 1.95, 31.8, 2.1, 1.45, 30.4, 50)); hl.push('driver\'s box: cushioned seat, brass rail, leather dash, whip socket, lamp');
+      hs.push(await camH(2.9, 0.85, 32.0, 3.72, 0.55, 30.67, 46)); hl.push('rear wheel: 14 dished spokes, iron tyre, hub bands, elliptic springs');
+      const w = await setup({ speed: 1.5, state: 'walk' }, 0, 3.0);
+      hs.push(await camH(w.hx + 1.6, 1.8, w.hz + 7.6, w.hx + 1.6, 1.15, w.hz, 60)); hl.push('at a walk, 1.5 m/s: wheels roll, traces taut, the body rides its springs');
+      const t = await setup({ speed: 3.2, state: 'trot' }, 0.32, 3.0, 1);
+      { const mx = (t.hx + t.kx) / 2, mz = (t.hz + t.kz) / 2, f = [-Math.sin(t.yaw), -Math.cos(t.yaw)], r = [-f[1], f[0]]; hs.push(await camH(mx + r[0] * 6.5 + f[0] * 3.2, 3.0, mz + r[1] * 6.5 + f[1] * 3.2, mx, 1.0, mz, 58)); } hl.push('trotting through a turn (black and carmine livery): the front axle turns with the shafts');
+      await sheet(page, hs, 2, 640, 400, 'hansom.jpg', hl);
+      // vs RDR2: four of the same frames, described against their carriages (their images aren't ours to use)
+      const rl = [
+        'ours, at the rank (RDR2: the Saint Denis hire carriages and the Valentine buggy at the hitching rail)',
+        'ours, front three-quarter (RDR2: walking up to a parked coach to board it)',
+        'ours, harness close-up (RDR2: the harness is modelled but rarely seen this close)',
+        'ours, at a walk (RDR2: riding alongside a carriage in town)',
+      ];
+      await sheet(page, [hs[0], hs[1], hs[3], hs[6]], 2, 640, 400, 'hansom_vs_rdr2.jpg', rl);
+      // wear, buckles and the runaway: a sedan left across the road; the horse walks into it, spooks and bolts
+      const ws: Buffer[] = [], wl: string[] = [];
+      await setup({ speed: 0, state: 'stand' });
+      ws.push(await camH(2.3, 1.05, 33.0, 3.72, 0.55, 30.67, 52)); wl.push('wear: road mud thick on the felloe and tyre, grime at the hub, dust up the lower panel');
+      ws.push(await camH(2.6, 1.15, 32.1, 3.4, 0.95, 30.5, 44)); wl.push('wear: polish swirls and dirt in the varnish, creased leather fender, tarnished brass');
+      ws.push(await camH(0.45, 1.3, 32.5, 0.15, 1.0, 30.3, 46)); wl.push('buckles: bellyband to the shaft tug, breeching and hip-strap buckles behind');
+      { const tg = await page.evaluate(() => { const V = window.__VEH as any, e = V.horses[0], t = e.h.anchors().tugL; return { x: t.x, y: t.y, z: t.z }; });
+        ws.push(await camH(tg.x + 0.12, tg.y - 0.1, tg.z + 0.62, tg.x, tg.y - 0.17, tg.z, 34)); } wl.push('stitching: two rows of waxed thread along each strap edge (fades out past ~6 m)');
+      const run = (secs: number) => page.evaluate(([secs]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: -9, z: 30, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses(); V.resetParked();
+        V.setAuto({ throttle: 0, brake: 1, steer: 0, handbrake: true }); // parked, handbrake on
+        const e = V.addHorse({ seed: 5, lod: 0, tack: 'carriage' }, { x: 0, z: 30, yaw: Math.PI / 2 }, { speed: 1.5, state: 'walk' });
+        V.addCarriage(e, { livery: 2 }); V.simulate(secs);
+        const p = e.h.object.position; return { hx: p.x, hz: p.z, yaw: e.h.object.rotation.y, bolt: e.runaway.bolting, state: e.h.gait.v, lock: e.carriage.front.rotation.y };
+      }, [secs] as [number]);
+      let r = { hx: 0, hz: 0, yaw: 0, bolt: false, state: 0, lock: 0 }, t0 = 0;
+      for (let t = 3; t <= 8; t += 0.25) { r = await run(t); if (r.bolt) { t0 = t; break; } }
+      if (!t0) throw new Error('hansom runaway: the horse never hit the car');
+      r = await run(t0 + 0.3);
+      ws.push(await camH(r.hx + 1.5, 2.2, r.hz + 7.5, r.hx - 0.8, 1.0, r.hz, 62)); wl.push(`impact at ${t0.toFixed(2)} s: chest, legs and head are colliders, so it stops dead at the sedan and throws its head up`);
+      r = await run(t0 + 1.4);
+      ws.push(await camH(r.hx + 5.5, 2.0, r.hz + 6.5, r.hx, 1.1, r.hz, 62)); wl.push(`runaway: spooked, it bolts at ${r.state.toFixed(1)} m/s, veering, the cab swinging behind`);
+      { const y = r.yaw, fx = -Math.sin(y), fz = -Math.cos(y); ws.push(await camH(r.hx + fx * 7 + fz * 2.5, 1.6, r.hz + fz * 7 - fx * 2.5, r.hx, 1.2, r.hz, 50)); } wl.push('runaway, from ahead: head up, ears pinned, the cab swinging behind');
+      { let mx = r; for (const t of [0.7, 0.9, 1.1]) { const q = await run(t0 + t); if (Math.abs(q.lock) > Math.abs(mx.lock)) mx = q; } r = mx; }
+      ws.push(await camH(r.hx + 0.5, 9.5, r.hz + 0.6, r.hx + 0.4 * Math.sin(r.yaw), 0.8, r.hz + 0.4 * Math.cos(r.yaw), 60)); wl.push(`the swerve from above: fifth wheel at ${(Math.abs(r.lock) * 180 / Math.PI).toFixed(0)} deg (lock 37), the dash clear of the quarters`);
+      await page.evaluate(() => (window.__VEH as any).setAuto(null));
+      await sheet(page, ws, 2, 640, 400, 'hansom_wear_runaway.jpg', wl);
+    }
+
+    // ------------------------------------------------------------------ coat up close: fresh, then hot after a bolt; the gallop's hind extension
+    if (only.has('horsecoat')) {
+      await open(page, 'mode=drive&quality=high');
+      const aspect = await page.evaluate(() => window.__VEH.camera.aspect);
+      const camH = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, hfov: number) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / aspect) * 180 / Math.PI]); return snap(page); };
+      const put = (sweat: number, input: { speed: number; state: string }, secs: number) => page.evaluate(([sweat, input, secs]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: 40, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        const e = V.addHorse({ seed: 5, lod: 0, tack: 'carriage' }, { x: 0, z: 30, yaw: Math.PI / 2 }, input); e.h.sweat = sweat; V.simulate(secs);
+        const p = e.h.object.position; return { x: p.x, z: p.z, sweat: e.h.sweat };
+      }, [sweat, input, secs] as [number, any, number]);
+      const cs: Buffer[] = [], cl: string[] = [];
+      let r = await put(0.2, { speed: 0, state: 'stand' }, 0.6);
+      cs.push(await camH(-0.35, 1.45, 31.35, -0.65, 1.2, 30.2, 44)); cl.push('fresh (sweat 0.2): hair grain at three scales along the lie of the coat, soft sheen');
+      r = await put(1, { speed: 0, state: 'stand' }, 0.6);
+      cs.push(await camH(-0.35, 1.45, 31.35, -0.65, 1.2, 30.2, 44)); cl.push('after a bolt (sweat 1): the neck and shoulder dark and wet, lather where the reins and collar rub');
+      cs.push(await camH(0.65, 1.15, 31.2, 0.6, 0.95, 30.2, 46)); cl.push('after a bolt: lather at the girth and between the hind legs, wet flanks');
+      const runs: { x: number; z: number; sweat: number }[] = [];
+      for (const t of [3.0, 3.12, 3.24]) runs.push(await put(0.4, { speed: 9, state: 'bolt' }, t));
+      for (const [i, q] of runs.entries()) { cs.push(await camH(q.x - 0.3, 1.0, q.z + 6.2, q.x - 0.3, 0.85, q.z, 50)); cl.push(['gallop, 9 m/s: hind leg reaching under at landing', 'gallop: push-off, the hind leg extended behind (hock ~160 deg)', 'gallop: the swing, hock folded ~95 deg'][i]); }
+      r = await put(0.4, { speed: 9, state: 'bolt' }, 3.36);
+      cs.push(await camH(r.x - 0.3, 1.0, r.z + 6.2, r.x - 0.3, 0.85, r.z, 50)); cl.push('gallop: suspension');
+      r = await put(0.4, { speed: 9, state: 'bolt' }, 3.48);
+      cs.push(await camH(r.x - 4.5, 1.3, r.z + 3.5, r.x - 0.3, 0.9, r.z, 48)); cl.push('gallop from ahead: hind legs reaching under, head up');
+      void r;
+      await sheet(page, cs, 2, 640, 400, 'horse_coat_gallop.jpg', cl);
+    }
+
+    // ------------------------------------------------------------------ horse on uneven ground: the hill's 8% road and a 15 cm kerb
+    if (only.has('horseground')) {
+      await open(page, 'mode=drive&quality=high');
+      const aspect = await page.evaluate(() => window.__VEH.camera.aspect);
+      const camH = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, hfov: number) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / aspect) * 180 / Math.PI]); return snap(page); };
+      const put = (x: number, z: number, yaw: number, input: { speed: number; state: string }, secs: number) => page.evaluate(([x, z, yaw, input, secs]) => {
+        const V = window.__VEH as any; V.setModel('bancroft', 0, { x: 40, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses();
+        const e = V.addHorse({ seed: 3, lod: 0, tack: 'halter' }, { x, z, yaw }, input); V.simulate(secs);
+        const p = e.h.object.position; return { x: p.x, y: p.y, z: p.z, slope: e.h.gait.slope };
+      }, [x, z, yaw, input, secs] as [number, number, number, any, number]);
+      const gs: Buffer[] = [], gl: string[] = [];
+      let r = await put(-100, 20, 0, { speed: 0, state: 'stand' }, 1.5);
+      gs.push(await camH(r.x + 7, r.y + 0.55, r.z - 0.3, r.x, r.y + 0.75, r.z - 0.3, 50)); gl.push(`standing on the hill road, facing uphill (8%): trunk pitched ${(r.slope * 180 / Math.PI).toFixed(1)} deg, all four hooves on the slope`);
+      r = await put(-100, 26, 0, { speed: 1.4, state: 'walk' }, 3);
+      gs.push(await camH(r.x + 7, r.y + 0.55, r.z - 0.3, r.x, r.y + 0.75, r.z - 0.3, 50)); gl.push('walking uphill: planted hooves on the road surface, the topline follows the grade');
+      r = await put(6.05, -20, -Math.PI / 2, { speed: 0, state: 'stand' }, 1.5);
+      gs.push(await camH(r.x + 0.2, r.y + 0.45, r.z + 5.6, r.x + 0.2, r.y + 0.7, r.z, 50)); gl.push('standing at the kerb: fore feet up on the 15 cm sidewalk, hind feet in the road');
+      r = await put(2.0, -20, -Math.PI / 2, { speed: 1.4, state: 'walk' }, 3.1);
+      gs.push(await camH(r.x + 0.2, r.y + 0.45, r.z + 5.6, r.x + 0.2, r.y + 0.7, r.z, 50)); gl.push('stepping up the kerb at a walk: each hoof lifts clear of the edge and lands on top');
+      await sheet(page, gs, 2, 640, 400, 'horse_ground.jpg', gl);
+    }
+
+    // ------------------------------------------------------------------ horse anatomy close-ups (fast iteration board)
+    if (only.has('anatomy')) {
+      await open(page, 'mode=drive&quality=high');
+      const as: Buffer[] = [], al: string[] = [];
+      const cam = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 34) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, fov]); return snap(page); };
+      const seed = Number(arg('seed', '3'));
+      await page.evaluate((sd) => { const V = window.__VEH; V.setModel('bancroft', 0, { x: -80, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses(); const e = V.addHorse({ seed: sd[0], lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.5); let i = 0; e.h.object.traverse((c: any) => { if (c.isMesh) { if (i === sd[1]) c.visible = false; i++; } }); }, [seed, Number(arg('hide', '-1'))]);
+      as.push(await cam(0.3, 1.3, 35.2, 0, 1.05, 30)); al.push('side');
+      as.push(await cam(-3.6, 1.6, 33.4, 0, 1.05, 30)); al.push('front three-quarter');
+      as.push(await cam(3.8, 1.7, 33.2, 0, 1.0, 30)); al.push('rear three-quarter');
+      as.push(await cam(-1.45, 1.72, 31.25, -1.45, 1.62, 30, 34)); al.push('head, side');
+      as.push(await cam(-2.55, 1.85, 31.0, -1.35, 1.62, 30, 32)); al.push('head, front three-quarter');
+      as.push(await cam(-2.9, 1.75, 30.05, -1.3, 1.62, 30, 30)); al.push('head, front');
+      as.push(await cam(-0.6, 0.65, 31.7, -0.45, 0.55, 30, 40)); al.push('forelegs: knee, cannon, fetlock');
+      as.push(await cam(1.1, 0.8, 31.8, 0.6, 0.7, 30, 40)); al.push('hind legs: gaskin, hock');
+      as.push(await cam(-1.0, 2.1, 28.4, -0.75, 1.65, 30, 40)); al.push('off side: mane over the crest');
+      as.push(await cam(2.6, 1.3, 30.6, 0.9, 1.0, 30, 38)); al.push('tail from behind');
+      await sheet(page, as, 2, 640, 400, 'horse_anatomy.jpg', al);
+      // RDR2-style close-up framings (their images aren't ours to use: the framing is described in the docs)
+      const rs: Buffer[] = [], rl: string[] = [];
+      await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); V.addHorse({ ...V.DUCHESS, seed: 1974, lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.5); });
+      // the page is portrait and the sheet keeps a centered 640x400 crop: give these cells a true horizontal fov
+      const aspect = await page.evaluate(() => window.__VEH.camera.aspect);
+      const camH = (x: number, y: number, z: number, lx: number, ly: number, lz: number, hfov: number) => cam(x, y, z, lx, ly, lz, 2 * Math.atan(Math.tan(hfov * Math.PI / 360) / aspect) * 180 / Math.PI);
+      rs.push(await camH(-3.0, 1.75, 31.7, -1.4, 1.55, 30, 42)); rl.push('ours (Duchess): head three-quarter at ~2.3 m, eye level (RDR2: the stable/brushing close-up)');
+      rs.push(await camH(-1.35, 1.65, 32.1, -1.35, 1.55, 30, 40)); rl.push('ours: head side at ~2 m (RDR2: the mount/inspect camera)');
+      rs.push(await camH(-2.6, 1.6, 33.6, -0.5, 1.2, 30, 50)); rl.push('ours: leading by the halter, ~4 m off the shoulder (RDR2: leading a horse on foot)');
+      rs.push(await camH(3.4, 1.7, 33.4, 0.2, 1.1, 30, 50)); rl.push('ours: quarters and tail at ~4.5 m (RDR2: walking past a hitched horse)');
+      rs.push(await camH(-0.5, 1.25, 34.2, -0.5, 1.05, 30, 52)); rl.push('ours: Duchess side on at ~4 m (the Standardbred side-view check)');
+      await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); V.addHorse({ seed: 3, lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.5); });
+      rs.push(await camH(-0.5, 1.25, 34.2, -0.5, 1.05, 30, 52)); rl.push('ours: a full-maned working horse, same camera');
+      await sheet(page, rs, 2, 640, 400, 'horse_vs_rdr2.jpg', rl);
+    }
+
+    if (only.has('horse')) {
+      await open(page, 'mode=drive&quality=high');
+      const hs: Buffer[] = [], hl: string[] = [];
+      const cam = async (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 34) => { await page.evaluate(([a, b, c, d, e, f, g]) => window.__VEH.setCamera(a, b, c, d, e, f, g), [x, y, z, lx, ly, lz, fov]); return snap(page); };
+      await page.evaluate(() => { const V = window.__VEH; V.setModel('bancroft', 0, { x: -80, z: 160, yaw: 0 }); V.player.setLights({ head: false }); V.clearHorses(); V.addHorse({ seed: 3, lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.5); });
+      hs.push(await cam(0.3, 1.3, 35.2, 0, 1.05, 30)); hl.push('light build, halter-less, stand (side)');
+      hs.push(await cam(-3.6, 1.6, 33.4, 0, 1.05, 30)); hl.push('front three-quarter');
+      hs.push(await cam(3.8, 1.7, 33.2, 0, 1.0, 30)); hl.push('rear three-quarter');
+      hs.push(await cam(-2.2, 1.85, 30.9, -1.2, 1.6, 30, 30)); hl.push('head close-up');
+      await sheet(page, hs, 2, 640, 400, 'horse_body.jpg', hl);
+      // tack
+      const ts: Buffer[] = [], tl: string[] = [];
+      for (const [tack, seed, label] of [['police', 4, 'police: saddle on a navy pad, breastplate, irons, rolled raincoat, reins to the pommel'], ['carriage', 6, 'carriage (draft build): collar and brass hames, harness saddle, breeching, blinkers, plume, traces, lines'], ['halter', 9, 'loose horse in a headcollar']] as const) {
+        await page.evaluate(([t, sd]) => { const V = window.__VEH; V.clearHorses(); V.addHorse({ seed: sd, tack: t, lod: 0 }, { x: 0, z: 30, yaw: Math.PI / 2 }); V.simulate(0.3); }, [tack, seed] as [string, number]);
+        ts.push(await cam(-3.2, 1.7, 33.6, 0, 1.15, 30)); tl.push(label);
+        if (tack !== 'halter') { ts.push(await cam(2.6, 2.3, 32.6, 0, 1.3, 30)); tl.push(tack + ': from behind the near side'); }
+      }
+      await sheet(page, ts, 2, 640, 400, 'horse_tack.jpg', tl);
+      // gaits and states, side on, mid-stride
+      const gs: Buffer[] = [], gl: string[] = [];
+      for (const [state, speed, label] of [['stand', 0, 'stand: a hind leg cocked'], ['graze', 0, 'graze: neck down, a foreleg forward'], ['walk', 1.4, 'walk 1.4 m/s (4-beat)'], ['trot', 3.2, 'trot 3.2 m/s (diagonal pairs)'], ['bolt', 5.6, 'bolt at 5.6 m/s: canter'], ['bolt', 8, 'bolt at 8 m/s: gallop, head up, ears pinned, tail up'], ['eat', 0, 'eat: sugar from a hand at 1.05 m'], ['led', 1.3, 'led: head low and turned']] as const) {
+        const r = await page.evaluate(([st, sp]) => { const V = window.__VEH; V.clearHorses(); const e = V.addHorse({ seed: 2, lod: 0, tack: 'halter' }, { x: 0, z: 30, yaw: Math.PI / 2 }, { speed: sp, state: st }); V.simulate(st === 'stand' ? 8 : 3.2); const p = e.h.object.position; return { x: p.x, z: p.z }; }, [state, speed] as [string, number]);
+        gs.push(await cam(r.x - 0.6, 1.25, r.z + 5.6, r.x - 0.6, 0.95, r.z, 36)); gl.push(label);
+      }
+      await sheet(page, gs, 2, 640, 400, 'horse_gaits.jpg', gl);
+      // coats
+      const cs: Buffer[] = [], cl: string[] = [];
+      await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); for (let i = 0; i < 6; i++) V.addHorse({ seed: 20 + i * 3, lod: 1 }, { x: -7.5 + i * 3, z: 30, yaw: Math.PI / 2 + 0.25 }); V.simulate(0.3); });
+      cs.push(await cam(0, 2.2, 39, 0, 1.0, 30, 48)); cl.push('coats by seed: ' + (await page.evaluate(() => window.__VEH.horses.map((e: any) => e.h.coat.id + (e.h.coat.face !== 'none' ? ' ' + e.h.coat.face : '')).join(', '))));
+      await sheet(page, cs, 1, 1280, 520, 'horse_coats.jpg', cl);
+      // LOD tiers and cost
+      const lods = await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); const out: any[] = []; for (const l of [0, 1, 2, 3]) { const t0 = performance.now(); const e = V.addHorse({ seed: 100 + l, lod: l, build: 'light' }, { x: -4.5 + l * 3, z: 30, yaw: Math.PI / 2 }); const ms = performance.now() - t0; let tris = 0; e.h.object.traverse((c: any) => { if (c.isMesh && c.visible && c.parent.visible) tris += (c.geometry.index ? c.geometry.index.count : c.geometry.attributes.position.count) / 3; }); out.push({ lod: l, tris: Math.round(tris), buildMs: +ms.toFixed(0) }); } const t0 = performance.now(); for (let i = 0; i < 120; i++) V.simulate(1 / 120); return { lods: out, updateMsPerFrame4: +((performance.now() - t0) / 120).toFixed(3) }; });
+      report.horse = lods;
+      const ls: Buffer[] = [];
+      ls.push(await cam(0, 1.6, 37, 0, 0.95, 30, 44));
+      await sheet(page, ls, 1, 1280, 480, 'horse_lods.jpg', ['LOD 0-3 (left to right): ' + lods.lods.map((x: any) => x.tris + ' tris').join(' / ')]);
+      // Duchess (narrative: side.garden_runaway): show mare, plaits, red show halter, snapped lead
+      const ds: Buffer[] = [], dl: string[] = [];
+      for (const [state, speed, label, extra] of [['stand', 0, 'Duchess: chestnut show mare, blaze, near-hind sock, plaits, red show halter, snapped lead', 0], ['look', 0, 'look: stands and looks back over her shoulder', 1], ['soothe', 0, 'soothed: head low, ears forward', 0], ['eat', 0, 'noses at a planter (muzzle at 0.7 m)', 0.7], ['trot', 3.4, 'trot (herded / bolting)', 0], ['led', 1.3, 'led at a walk on a short lead', 0]] as const) {
+        const r = await page.evaluate(([st, sp, ex]) => { const V = window.__VEH; V.clearHorses(); const e = V.addHorse({ ...V.DUCHESS, seed: 1974, lod: 0 }, { x: 60, z: 20, yaw: Math.PI / 2 }, { speed: sp, state: st, look: st === 'look' ? 1 : 0, handY: st === 'eat' ? ex : undefined }); if (st === 'led') { V.simulate(1.0); const p = e.h.object.position; e.h.leadTo = new p.constructor(p.x - 2.6, 1.0, p.z - 0.35); } V.simulate(st === 'trot' || st === 'led' ? 2.2 : 3); const p = e.h.object.position; if (st === 'led') e.h.leadTo = new p.constructor(p.x - 2.4, 1.0, p.z - 0.35); V.simulate(1 / 60); return { x: p.x, z: p.z }; }, [state, speed, extra] as [string, number, number]);
+        const close = state === 'stand' || state === 'soothe';
+        ds.push(await cam(r.x - (close ? 2.6 : 0.6), close ? 1.75 : 1.4, r.z + (close ? 3.2 : 5.4), r.x - (close ? 0.9 : 0.6), close ? 1.35 : 1.0, r.z, close ? 34 : 36)); dl.push(label);
+      }
+      await sheet(page, ds, 2, 640, 400, 'horse_duchess.jpg', dl);
+      // the sim's views (species 'horse'): HorseViews builds meshes in the worker and shows each horse once ready
+      await page.evaluate(() => { const V = window.__VEH; V.clearHorses(); V.horseViewList.push(
+        { id: 900000, species: 'horse', x: -3, y: 0, z: 26, yaw: 0.6, speed: 0, state: 'graze', variant: 0 },
+        { id: 900001, species: 'horse', x: 2, y: 0, z: 27, yaw: -0.4, speed: 3.2, state: 'trot', variant: 1 },
+        { id: 900002, species: 'pigeon', x: 0, y: 0, z: 25, yaw: 0, speed: 0, state: 'peck', variant: 0 }); V.simulate(0.1); });
+      for (let i = 0; i < 40 && !(await page.evaluate(() => [...window.__VEH.horseViews.horses.values()].every((e: any) => e.h.ready))); i++) { await page.waitForTimeout(250); await page.evaluate(() => window.__VEH.simulate(1 / 60)); }
+      const vs = await page.evaluate(() => { const V = window.__VEH; V.simulate(1.0); return [...V.horseViews.horses.values()].map((e: any) => ({ ready: e.h.ready, lod: e.h.currentLod, coat: e.h.coat.id })); });
+      report.horseViews = vs;
+      const vv: Buffer[] = [await cam(0, 2.4, 36, 0, 0.9, 26, 46)];
+      await page.evaluate(() => { window.__VEH.horseViewList.length = 0; window.__VEH.simulate(1 / 60); });
+      await sheet(page, vv, 1, 1280, 480, 'horse_views.jpg', ['sim views via HorseViews (worker-built meshes): ' + vs.map((x: any) => `${x.coat} LOD${x.lod}`).join(', ')]);
     }
 
     // ------------------------------------------------------------------ systems: bullets, heat, theft, respray, plates + measurements

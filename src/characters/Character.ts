@@ -4,22 +4,52 @@
  * Position is owned by the engine (Rapier controller): set `object.position` each frame and
  * call setLocomotion() with the controller's velocity; the character turns to `heading`.
  */
+import { dutyBelt } from './build/dutyBelt';
+import { shellCardsSteps } from './build/shellCards';
+import { stageTag, tag } from './slice';
 import * as THREE from 'three/webgpu';
 import { criticalSpring } from '../shared/spring';
 import type { BodyModel } from './body/BodyModel';
-import { generateAppearance, type Appearance } from './body/appearance';
+import { generateAppearance, dutyFit, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
+import { SkirtBones } from './anim/SkirtBones';
+import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
+import { outfitSlotColour, outfitSlotPattern, uniformKit } from './wardrobe/kits';
+import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
+import { fitGarmentSteps, garmentMeshSteps, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
-import { scalpHairMesh } from './heads/scalpHair';
-import { neckProfile, headFaceExtents, fitHead, headMesh, headWithHairMesh, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './heads/scalpHair';
+import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
+import { KIND } from './build/MeshBuilder';
+import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
+import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
-import { createSkinnedMeshes } from './render/meshes';
-import { Animator, type LocoInput } from './anim/Animator';
+import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
+import { characterMaterial } from './render/materials';
+import { releaseMesh, releaseObject } from './render/release';
+import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
+import { WeaponRig, handProp, aimBroom, type HandPropKind, type CoverState, type WeaponState } from './weaponRig';
+import type { WeaponKind } from './build/weapons';
 
-export interface CharacterDesc { seed: number; archetype?: string; hero?: string; act?: number; overrides?: Record<string, unknown> }
+/** Gameplay weapon ids to mesh kinds (by name: snub, revolver, shotgun/coach/pump, sawn, smg/tommy, automatic/pistol). */
+export function weaponKindOf(id: string | null): WeaponKind | null {
+  if (!id) return null;
+  const s = id.toLowerCase();
+  if (/fist|unarmed|none|bat|knife|club|pipe/.test(s)) return null;
+  if (/snub|detective|bulldog/.test(s)) return 'snub';
+  if (/sawn|sawed|coach|double/.test(s)) return 'sawnoff';
+  if (/shotgun|pump|riot/.test(s)) return 'shotgun';
+  if (/smg|tommy|submachine|grease|machine/.test(s)) return 'smg';
+  if (/revolver|service|magnum|\.38|357/.test(s)) return 'revolver';
+  return 'pistol';
+}
+
+/** disarm(): the held wrist at the start, the gun grip's offset from it, the disarmer's right */
+interface DisarmPath { wrist: THREE.Vector3; gunOff: THREE.Vector3; right: THREE.Vector3 }
+export interface CharacterDesc { seed: number; archetype?: string; hero?: string; act?: number; overrides?: Record<string, unknown>; /** a cutscene's cast in shot: hero detail on every tier (factory.preloadCine first; on Low the full body, 1024 heads, kits, card hair) */ cine?: boolean }
 export type GroundFn = (x: number, z: number) => { y: number; surface?: string } | null;
 export interface FootstepEvent { type: 'footstep'; foot: 'l' | 'r'; position: THREE.Vector3; surface: string; speed: number; character: Character }
 export interface ContactEvent { type: 'contact'; hand?: string; what?: string; position: THREE.Vector3; character: Character }
@@ -32,6 +62,26 @@ export interface CharacterBuild {
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector3(), _m4 = new THREE.Matrix4();
 
+/** vehicles' Horse.anchors() (world space): what a rider needs of it */
+export interface RideAnchors { saddle: THREE.Matrix4 | null; stirrupL?: THREE.Vector3 | null; stirrupR?: THREE.Vector3 | null; bitL?: THREE.Vector3 | null; bitR?: THREE.Vector3 | null }
+
+/** The rider's (or anyone's) right with +y up: fwd × up = (-fwd.z, 0, fwd.x). (fwd.z, 0, -fwd.x) is the LEFT; with it the
+ * mounted rider's forearms crossed and each hand took the opposite rein (vehicles' Horse test, oversight). */
+export function rightOf(fwd: { x: number; z: number }): THREE.Vector3 { return new THREE.Vector3(-fwd.z, 0, fwd.x).normalize(); }
+
+/** Full-body clips that sit the character down (their hips are kept over the root: see the pose application). */
+export const SIT_CLIP = /^(Sitting_|sit_)/;
+/** seated: the hips this far behind the seat point (m), and the recline per bone (rad; + leans back), the neck and head
+ * turning the other way so the head ends upright (tools/characters/scratch/sitprobe.ts measured the clips) */
+const SIT_BACK = 0.11;
+const SIT_RECLINE: [number, number][] = [[JI.spine_01, -0.2], [JI.spine_02, -0.2], [JI.spine_03, -0.17], [JI.neck_01, 0.26], [JI.Head, 0.2]];
+
+/** Foot IK ignores ground hits more than this above the character's base (m). */
+export const FOOT_IK_MAX_STEP = 0.45;
+
+const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.includes('hairout=') ? +new URLSearchParams(location.search).get('hairout')! : 3) / 1000;
+/** our neck's reach above a baked (ICT) head's seam ring, tucked under its neck (m; ?ictband= mm) */
+const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : 22) / 1000;
 export class Character {
   readonly object = new THREE.Group();
   readonly desc: CharacterDesc;
@@ -43,6 +93,9 @@ export class Character {
   private asm!: Assembled;
   private bones!: THREE.Bone[];
   private skeleton!: THREE.Skeleton;
+  /** loose cloth below the hips on spring bones (dress and coat skirts; anim/SkirtBones.ts) */
+  skirt: SkirtBones | null = null;
+  garmentFit: { ms: number; pushed: number; maxPush: number } | null = null;
   private meshes: THREE.SkinnedMesh[] = [];
   private restPelvis!: [number, number, number];
   animator!: Animator;
@@ -57,6 +110,7 @@ export class Character {
   private ground: GroundFn | null = null;
   private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean }> = { l: { pos: new THREE.Vector3(), w: 0, was: false }, r: { pos: new THREE.Vector3(), w: 0, was: false } };
   private pelvisDrop = 0;
+  private sitBlend = 0;
   /** Step smoothing: autostep moves the capsule instantly; the body absorbs it and springs back. */
   stepSmoothing = true;
   private stepOff = 0; private stepVel = 0; private lastRootY: number | null = null;
@@ -70,11 +124,17 @@ export class Character {
   private prebuiltHead: { joints: Float32Array; neck: NeckData } | null = null;
   readonly stats = { tris: 0, hairTris: 0, draws: 0, buildMs: 0 };
 
-  constructor(model: BodyModel, lib: AnimLibrary, desc: CharacterDesc, opts: { lod: number; build?: CharacterBuild; outfitCtx?: Partial<OutfitContext>; heat?: number; prebuilt?: Assembled; appearance?: Appearance; outfit?: Outfit; prebuiltHead?: { joints: Float32Array; neck: NeckData } }) {
+  constructor(model: BodyModel, lib: AnimLibrary, desc: CharacterDesc, opts: { lod: number; build?: CharacterBuild; outfitCtx?: Partial<OutfitContext>; heat?: number; prebuilt?: Assembled; appearance?: Appearance; outfit?: Outfit; prebuiltHead?: { joints: Float32Array; neck: NeckData }; /** factory.spawnAsync: build later, in stages (buildAsync) */ deferBuild?: boolean }) {
     this.model = model; this.lib = lib; this.desc = desc; this.lod = opts.lod;
     void this.lib;
     this.appearance = (opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance) ?? generateAppearance(desc.seed);
     this.outfit = (opts.build?.outfit ?? (opts as { outfit?: Outfit }).outfit) ?? generateOutfit(desc.seed ^ 0x5bd1e995, { sex: this.appearance.sex, age: this.appearance.age, archetype: desc.archetype, ...opts.outfitCtx });
+    // police and guards: the heaviest tenth trimmed (body/appearance.ts dutyFit); a passed-in appearance is taken as given
+    if (!(opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance)) this.appearance = dutyFit(this.appearance, this.outfit.uniform);
+    if (typeof location !== 'undefined' && location.search.includes('nohat')) this.outfit = { ...this.outfit, hat: null }; // (debug: hair under hats)
+    if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR HAIRDBG', desc.archetype, JSON.stringify(this.appearance.hair));
+    // generated uniforms close up (LOD 0-1) wear their modelled kit where one exists and is loaded (not on Low): wardrobe/kits.ts
+    if (!opts.build?.outfit && this.outfit.uniform && this.outfit.modelled === undefined && this.lod <= 1) { const k = uniformKit(this.outfit, this.appearance.sex); if (k && readyGarment(k.id)) this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } }; }
     // evaluation: a substituted Rocketbox head sets the body's skin tone to match its texture
     const toneOv = desc.overrides?.skinTone as string | undefined;
     if (toneOv) { const t = toneOv; const l = ['1', '3', '5'].map((i) => parseInt(t.slice(+i, +i + 2), 16) / 255); const lum = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; this.appearance = { ...this.appearance, skin: { ...this.appearance.skin, tone: t, melanin: Math.min(1, Math.max(0, 1 - lum * 1.6)) } }; }
@@ -82,28 +142,109 @@ export class Character {
     if (desc.overrides?.hair) this.appearance = { ...this.appearance, hair: { ...this.appearance.hair, ...(desc.overrides.hair as object) } };
     if (desc.overrides?.facialHair) this.appearance = { ...this.appearance, facialHair: desc.overrides.facialHair as Appearance['facialHair'] };
     // desc.overrides: shallow per-slot outfit overrides, e.g. { shoes: { kind: 'pump' } } (tests, cutscenes)
-    if (desc.overrides) for (const [k, v] of Object.entries(desc.overrides)) if (k in this.outfit && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair') {
-      const cur = (this.outfit as unknown as Record<string, unknown>)[k];
-      (this.outfit as unknown as Record<string, unknown>)[k] = v && typeof v === 'object' && cur && typeof cur === 'object' ? { ...cur, ...v } : v;
-    }
+    this.applyOutfitOverrides();
     this.outfitCtx = opts.outfitCtx;
     this.wardrobeSets = opts.build?.wardrobeSets;
     this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`;
     this.prebuiltHead = opts.prebuiltHead ?? null;
+    this.heat0 = opts.heat ?? 0.6;
+    // deferBuild (factory.spawnAsync): the build runs later in stages (buildAsync), each its own task
+    if (opts.deferBuild) { this.deferredPrebuilt = opts.prebuilt; this.deferred = opts.prebuilt ? this.buildSteps(opts.prebuilt) : null; this.deferredPending = true; return; }
     this.build(opts.prebuilt);
+    this.afterBuild();
+  }
+
+  private deferred: Generator<void> | null = null;
+  private deferredPending = false;
+  private deferredPrebuilt: Assembled | undefined;
+  /** What the build worker needs to assemble this body exactly as build() would (final appearance and outfit after the
+   *  overrides, the head's fit metadata, the garment kit's options): plain, cloneable data */
+  /** the strand hair LOD only for heroes and cast (a substituted head): a generic NPC rarely gets the close-up that draws it,
+   *  and undrawn it never freed (perf: 74 MB on the High route) */
+  /** authored MakeHuman hair for a generated head at LOD 0-1 (build/hairMap.ts; oversight on board 132): its id once
+   *  loaded (asking for it starts the load; until then our shells and cards) */
+  private get npcMhHair(): string | null {
+    if (!NPC_MH_HAIR || this.lod > 1 || this.desc.hero || this.desc.overrides?.rbHead || this.desc.overrides?.ourHair) return null;
+    const id = mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5, !!this.outfit.glasses);
+    return id && requestMhHair(id) && readyGarment(id) ? id : null;
+  }
+  private get noStrands() { return !(this.desc.hero || this.desc.overrides?.rbHead || (typeof location !== 'undefined' && location.search.includes('npcstrands'))); }
+  assembleRequest() {
+    const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
+    const gar = this.garmentAsset();
+    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
+    const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
+    return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, ...(!rb && this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands },
+      head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: !!meta.packed } : null };
+  }
+  private heat0 = 0.6;
+  /**
+   * Runs a deferred build in stages with a yield to the event loop between them (assemble; skeleton and body meshes;
+   * the head; its hair; the garment kit), then finishes construction. Resolves false if `signal` aborted first (the
+   * character is then disposed). perf: a cast spawn was one ~190 ms task.
+   */
+  async buildAsync(signal?: AbortSignal, remote?: (req: ReturnType<Character['assembleRequest']>) => Promise<{ asm: Assembled; head: { joints: Float32Array; neck: NeckData | null } | null }>): Promise<boolean> {
+    if (!this.deferredPending) return true;
+    this.deferredPending = false;
+    // the body and garments assembled in the build worker (factory.spawnAsync): the heaviest stage leaves the main thread
+    if (!this.deferred && remote) {
+      // a worker that fails, errors or stalls must not lose the character (P0: Mayhew never appeared): the same build on
+      // the main thread instead, with a loud warning
+      const r = await remote(this.assembleRequest()).catch((e) => { console.warn(`[characters] ${this.object.name}: worker assemble failed (${(e as Error)?.message ?? e}); building on the main thread`); return null; });
+      if (signal?.aborted) { this.dispose(); return false; }
+      if (r) { this.prebuiltHead = r.head ? { joints: r.head.joints, neck: r.head.neck as NeckData } : null; this.deferred = this.buildSteps(r.asm); }
+    }
+    const it = this.deferred ?? this.buildSteps(this.deferredPrebuilt);
+    this.deferred = null;
+    const stages: number[] = [], tags: string[] = [];
+    // the tag is module-wide (several builds interleave): cleared before each slice, this build's last one if unset
+    let last = 'body';
+    const step = () => { tag(''); return it.next(); };
+    // stages share a task up to SLICE_MS and the build always yields between slices: finishing "in one task" past a deadline
+    // blocked the main thread for tens of seconds on SwiftShader with several builds past it at once (engine 4f9f6196: the
+    // castReady poll starved, the card cap missed; 9.4 blocker). The starvation that deadline answered (Mayhew 170 s: one
+    // stage per setTimeout(0), each waiting behind a slow frame) is answered by the yield itself: scheduler.yield() /
+    // a MessageChannel post resumes ahead of timers and doesn't take the 4 ms nested-timer clamp.
+    const SLICE_MS = 6, t0 = performance.now();
+    let slice = t0, warned = false;
+    for (let t = performance.now(), r = step(); !r.done; t = performance.now(), r = step()) {
+      stages.push(+(performance.now() - t).toFixed(1)); last = stageTag || last; tags.push(last);
+      const now = performance.now();
+      if (now - slice < SLICE_MS) continue;
+      if (!warned && now - t0 > BUILD_DEADLINE_MS) { warned = true; console.warn(`[characters] ${this.object.name}: staged build still running after ${BUILD_DEADLINE_MS} ms (sliced, ${stages.length} stages so far)`); }
+      await yieldTask(); slice = performance.now();
+      if (signal?.aborted) { this.dispose(); return false; }
+    }
+    const ta = performance.now(); this.afterBuild(); stages.push(+(performance.now() - ta).toFixed(1));
+    (this.stats as { stagesMs?: number[]; stagesTag?: string[] }).stagesMs = stages;
+    (this.stats as { stagesTag?: string[] }).stagesTag = [...tags, 'afterBuild'];
+    // every staged build's worst single stage (a task it can't split), for load probes (__charBuilds; newgame.ts prints them)
+    { let mi = 0; for (let i = 1; i < stages.length; i++) if (stages[i] > stages[mi]) mi = i;
+      const g = globalThis as { __charBuilds?: unknown[] }; (g.__charBuilds ??= []).push({ name: this.object.name, at: Math.round(performance.now()), stages: stages.length, maxMs: stages[mi], maxTag: [...tags, 'afterBuild'][mi], totalMs: Math.round(performance.now() - t0) }); }
+    return true;
+  }
+
+  private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
-    this.animator = new Animator(lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: this.appearance.gait.swing, bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: opts.heat ?? 0.6, formal, girth: armGirth(this.appearance) });
+    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: this.appearance.gait.swing, bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance) });
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
   }
 
-  private build(prebuilt?: Assembled) {
+  private build(prebuilt?: Assembled) { for (const _ of this.buildSteps(prebuilt)) void _; }
+
+  private *buildSteps(prebuilt?: Assembled): Generator<void> {
     const t0 = performance.now();
     if (prebuilt) {
       this.asm = prebuilt;
       const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
-      if (rb && this.prebuiltHead) { this.rbFit = fitHead(rb, this.prebuiltHead.joints); }
+      if (rb && this.prebuiltHead) {
+        this.rbFit = fitHead(rb, this.prebuiltHead.joints);
+        // ICT heads stitch onto our neck (profile measured in the build worker)
+        this.rbNeck = (rb.meta as { packed?: boolean }).packed ? neckSampler(this.prebuiltHead.neck) : null;
+      }
     }
     else {
       const shape = this.model.evaluate({ ...this.appearance.body, stature: this.appearance.stature });
@@ -113,30 +254,178 @@ export class Character {
       // Pulling our neck in to ICT's thinner neck left a lit ledge above the collar where the skin
       // flared back out to the shoulders. Rocketbox heads keep the body-side conform.
       const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
-      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? {} : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit) } : {});
-      this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08) : null;
+      const gar = this.garmentAsset();
+      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
+      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, ...(this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands });
+      this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
-    for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
+    yield; // (assemble done)
+    for (const m of this.meshes) releaseMesh(m);
     const { bones, skeleton, root } = buildSkeleton(this.asm.joints);
     this.bones = bones; this.skeleton = skeleton;
+    // a rebuild (wardrobe change) replaces the bones: re-equip the weapon on the new ones
+    if (this.wrig) { const k = this.wrig.def?.kind ?? null, st = this.wrig.state, cover = this.wrig.cover; this.wrig.dispose(); this.wrig = null; if (k) { this.rig().setWeapon(k); this.rig().cover = cover; if (st === 'drawn' || st === 'drawing') void this.rig().draw(); } }
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
-    const merge = !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
-    const { main, hair } = createSkinnedMeshes(this.asm.main, merge ? null : this.asm.hair, skeleton, root);
+    // packed (ICT) heads draw on their own; with the sheet's hair (the cast's own identities) our hair is conformed to the
+    // head's scalp and drawn beside it (the merged head+hair draw reads Rocketbox textures only)
+    const packedRB = !!(rb && (rb.meta as { packed?: boolean }).packed);
+    const sepHair = !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
+    const merge = !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
+    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair ? null : this.asm.hair, skeleton, root);
+    let hair = hair0;
+    // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
+    // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's measured neck colour
+    // (with its tint) and shed our redness and sheen.
+    if (rb && this.rbFit) {
+      const g = main.geometry, P = g.attributes.position, A = g.attributes.cA, B = g.attributes.cB, M1 = g.attributes.m1;
+      const tint = (this.desc.overrides?.headTint as [number, number, number] | undefined) ?? [1, 1, 1];
+      const nl = rb.meta.neckRGB.map((c, i) => ((c / 255) <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4) * tint[i]);
+      const y1 = this.rbFit.neckBottom + this.asm.lift, y0 = y1 - 0.12;
+      if (A && B && M1 && nl.every(Number.isFinite)) for (let v = 0; v < P.count; v++) {
+        if (M1.getX(v) !== 0) continue; // skin only
+        const y = P.getY(v); if (y < y0) continue;
+        const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w);
+        A.setXYZ(v, A.getX(v) + (nl[0] - A.getX(v)) * ws, A.getY(v) + (nl[1] - A.getY(v)) * ws, A.getZ(v) + (nl[2] - A.getZ(v)) * ws);
+        B.setX(v, B.getX(v) * (1 - ws)); M1.setW(v, M1.getW(v) * (1 - 0.7 * ws));
+      }
+      if (A) A.needsUpdate = true; if (B) B.needsUpdate = true; if (M1) M1.needsUpdate = true;
+    }
+    if (hair) hair.name = 'hair';
     this.meshes = hair ? [main, hair] : [main];
-    const hopts = { neck: this.rbNeck ?? undefined, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair };
+    yield; // (skeleton and body meshes)
+    // a generated head built without its scalp hair (asm.scalpless): the authored hair, fitted to this body like the garments
+    // (our head is MakeHuman's, so it sits on the scalp without a conform), pressed under a hat, with its root-to-tip depth
+    if (!rb && this.asm.scalpless && this.asm.fitBody) {
+      const hid = mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5, !!this.outfit.glasses), mg3 = hid ? readyGarment(hid) : undefined;
+      if (mg3) {
+        tag('npc hair fit');
+        const fit = yield* fitGarmentSteps(mg3, { ...this.asm.fitBody, skinJ: this.model.skinJ, skinW: this.model.skinW }, {});
+        yield; // (npc hair fit)
+        const lp = Float32Array.from(fit.pos); for (let v = 0; v < lp.length / 3; v++) lp[v * 3 + 1] += this.asm.lift;
+        if (this.outfit.hat) pressUnderHat(lp, this.asm.main, JI.Head, KIND.cloth, main.geometry.attributes.position as unknown as { array: Float32Array; needsUpdate: boolean });
+        // the head's skin, for the depth from the scalp
+        const M = this.asm.main, hv: number[] = [];
+        for (let v = 0; v < M.position.length / 3; v++) if (Math.round(M.m1[v * 4]) === KIND.skin && M.skinIndex[v * 4] === JI.Head && M.skinWeight[v * 4] > 0.6) hv.push(M.position[v * 3], M.position[v * 3 + 1], M.position[v * 3 + 2]);
+        tag('npc hair mesh');
+        const mh = yield* mhHairMeshSteps(mg3, fit, lp, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix, hv.length > 300 ? strandDepth(lp, Float32Array.from(hv)) : undefined, frontFeather(lp, [this.asm.face.headCenter[0], this.asm.face.browY + this.asm.lift, this.asm.face.headCenter[2]]));
+        mh.name = 'hairMH';
+        this.meshes.push(mh);
+        yield; // (npc hair mesh)
+      }
+    }
+    // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
+    tag('neck samplers');
+    const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
+    const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
+    yield; // (neck samplers)
+    const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
-    if (merge) this.meshes.push(headWithHairMesh(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts));
-    else if (rb && this.rbFit) this.meshes.push(headMesh(rb, this.rbFit, skeleton, main.bindMatrix, hopts));
+    if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
+    else if (rb && this.rbFit) {
+      tag('head');
+      const hm = yield* headMeshSteps(rb, this.rbFit, skeleton, main.bindMatrix, hopts);
+      this.meshes.push(hm);
+      yield; // (the head)
+      if (sepHair) {
+        const hp = hm.geometry.attributes.position.array as Float32Array;
+        // authored card hair (MakeHuman CC0, build/mhHair.ts) where the style has one and it is loaded: fitted to our
+        // body, conformed to the head's scalp like ours; it replaces both our card LODs (?ourcards keeps ours), so ours
+        // is only conformed without it (it was built and thrown away: ~70 ms of the hair stage)
+        const mhId = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || ((this.desc.overrides?.mhHair as string | undefined) ?? mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5, !!this.outfit.glasses));
+        const mg2 = mhId && !(typeof location !== 'undefined' && /ourcards|[?&]locks/.test(location.search)) ? readyGarment(mhId) : undefined;
+        if (mg2 && this.asm.fitBody) {
+          tag('hair fit');
+          const fit = yield* fitGarmentSteps(mg2, { ...this.asm.fitBody, skinJ: this.model.skinJ, skinW: this.model.skinW }, {});
+          yield; // (mh hair fit)
+          const lp = Float32Array.from(fit.pos); for (let v = 0; v < lp.length / 3; v++) lp[v * 3 + 1] += this.asm.lift;
+          tag('hair conform');
+          const conf = (yield* conformHairToSteps({ position: lp, vertexCount: lp.length / 3 }, hp, rb, this.rbFit, this.asm.lift, MH_HAIR_OUT)).position; // a few mm proud: the forehead poked through the hairline
+          yield; // (mh hair conform)
+          if (this.outfit.hat && !(typeof location !== 'undefined' && location.search.includes('nohatpress'))) pressUnderHat(conf, this.asm.main, JI.Head, KIND.cloth);
+          tag('hair mesh');
+          hair = yield* mhHairMeshSteps(mg2, fit, conf, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix, strandDepth(conf, hp));
+          // layered strand cards over the shell (build/shellCards.ts; ?shellcards while it's compared)
+          if (typeof location !== 'undefined' && location.search.includes('shellcards')) { tag('shell cards'); const sc = yield* shellCardsSteps(hair.geometry, this.appearance, skeleton, main.bindMatrix, { hat: !!this.outfit.hat }); if (sc) this.meshes.push(sc); }
+          this.asm.hairNear = null;
+          yield; // (mh hair mesh)
+        } else {
+          hair = yield* hairSkinnedMeshSteps(yield* conformHairToSteps(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
+          hair.name = 'hair';
+          yield; // (hair conform)
+        }
+        this.meshes.splice(1, 0, hair);
+        if (this.asm.hairNear) { this.asm.hairNear = yield* conformHairToSteps(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight); yield; } // (near conform)
+        // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)
+        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { tag('cap'); const cm = yield* scalpCapMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } yield; /* (cap) */ tag('wisps'); const wm = yield* hairlineWispsMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
+      }
+    }
+    // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)
+    const far = merge ? this.meshes.find((m) => m.name === 'headHair') ?? this.meshes[this.meshes.length - 1] : hair;
+    if (this.asm.hairNear && far && !(typeof location !== 'undefined' && /nostrandlod|[?&]locks/.test(location.search))) {
+      tag('near hair');
+      const near: THREE.SkinnedMesh = merge ? yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hairNear, skeleton, main.bindMatrix, hopts) : yield* hairSkinnedMeshSteps(this.asm.hairNear, skeleton, main.bindMatrix);
+      near.name = 'hairNear';
+      this.meshes.push(near);
+      near.visible = false;
+      let useNear = false;
+      const wp = new THREE.Vector3();
+      const prevBR = main.onBeforeRender;
+      main.onBeforeRender = (renderer, _scene, camera, ...rest) => {
+        prevBR.call(main, renderer, _scene, camera, ...rest);
+        // metres per pixel at the character: strands (~0.5 mm) hold up while a pixel covers under ~1.1 mm
+        const cam = camera as THREE.PerspectiveCamera;
+        if (!cam.isPerspectiveCamera) return;
+        main.getWorldPosition(wp);
+        const h = (renderer as unknown as { domElement?: HTMLCanvasElement }).domElement?.height || 1080;
+        const mpp = (wp.distanceTo(cam.position) * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / (h * (cam.zoom || 1));
+        useNear = useNear ? mpp < 0.0013 : mpp < 0.0011;
+        near.visible = useNear; far.visible = !useNear;
+      };
+    }
     // heads that carry their own scalp-hair weights (ICT) grow the hair from their own scalp
-    if (rb && this.rbFit && !merge && rb.hair) { const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
-    for (const m of this.meshes) this.object.add(m);
+    if (rb && this.rbFit && !merge && !sepHair && rb.hair) { tag('scalp hair'); const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
+    yield; // (hair)
+    tag('garments');
+    // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
+    const ga = this.garmentAsset();
+    if (ga && this.asm.fitBody) {
+      tag('kit fit');
+      const fb = this.asm.fitBody, fit = yield* fitGarmentSteps(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
+      this.skirt?.skeleton.dispose(); this.skirt = null;
+      if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift); }
+      let uniformTrims: THREE.SkinnedMesh | null = null;
+      // uniform kits (build/dutyBelt.ts): the duty belt (police with holster and cuff case), the tie ended at the belt, its knot and
+      // the collar points; before the kit's mesh, which takes the tucked tie
+      if ((this.outfit.uniform === 'police' || this.outfit.uniform === 'guard') && ga.slot) { tag('duty belt'); const b = dutyBelt(fit.pos, ga.slot, this.asm.lift, this.outfit.uniform === 'police', [fb.joints[JI.pelvis * 3], fb.joints[JI.pelvis * 3 + 2]], { shirt: this.outfit.top.fabric.color, tie: this.outfit.tie?.color ?? null }, fb.joints); if (b) { const bm = new THREE.SkinnedMesh(toGeometry(b), characterMaterial()); bm.bind(skeleton, main.bindMatrix); bm.frustumCulled = false; bm.castShadow = true; bm.name = 'dutyBelt'; uniformTrims = bm; } }
+      tag('kit mesh'); yield;
+      this.meshes.push(yield* garmentMeshSteps(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit)));
+      this.garmentFit = fit.stats;
+      if (uniformTrims) this.meshes.push(uniformTrims);
+      this.asm.stats.tris += ga.idx.length / 3;
+    }
+    // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
+    tag('pack'); yield;
+    for (const m of this.meshes) { yield* packVertexBuffersSteps(m.geometry); this.object.add(m); yield; }
     const p = bones[JI.pelvis].position;
     this.restPelvis = [p.x, p.y, p.z];
     this.stats.tris = this.asm.stats.tris + this.asm.stats.hairTris;
     this.stats.hairTris = this.asm.stats.hairTris;
     this.stats.draws = this.meshes.reduce((n, m) => n + (Array.isArray(m.material) ? m.material.length : 1), 0);
     if (rb) this.stats.tris += rb.idx.length / 3;
+    // cutscene props follow the new bones
+    for (const [b, p] of this.castProps ?? []) { p.obj.removeFromParent(); this.object.updateMatrixWorld(true); p.obj = attachCastProp(p.id, this.bones, b, p.offset, p.rot); }
     this.stats.buildMs = performance.now() - t0;
+    if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR MESHES', this.meshes.map((m) => `${m.name || '?'}:${m.geometry.attributes.position.count}`).join(' '), 'asm.hair', !!this.asm.hair, 'rb', !!this.desc.overrides?.rbHead);
+    // CPU copies (perf: the Low heap budget). Assemble's arrays are duplicates once the meshes are packed (packVertexBuffers
+    // copied them into interleaved buffers); after build only lift, joints and stats are read. The hair draws (the strand
+    // LOD above all: 49-97 MB retained on Low) drop their own arrays after their first draw: the GPU keeps the data, and
+    // nothing reads hair geometry back (no raycasts against hair). ?keepcpu keeps everything.
+    if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) {
+      const a = this.asm as { main: unknown; hair: unknown; hairNear: unknown; fitBody: unknown; neckCut: unknown };
+      a.main = null; a.hair = null; a.hairNear = null; a.fitBody = null; a.neckCut = null;
+      for (const m of this.meshes) if (/^hair/.test(m.name)) releaseAfterFirstDraw(m);
+    }
   }
 
   /** Hands follow the props: handles are gripped, a cigarette is pinched, otherwise relaxed. */
@@ -149,7 +438,164 @@ export class Character {
 
   /** Engine controller input. heading: yaw about +Y (radians); the rest pose faces +Z. */
   setLocomotion(s: LocoInput) { this.loco = s; }
+
+  // --- firearms (weaponRig.ts) ------------------------------------------------------------------
+  private wrig: WeaponRig | null = null;
+  private rig() { return (this.wrig ??= new WeaponRig(this.bones, this.object, this.animator, (t, e) => this.emit(t, e))); }
+  /** Equip a weapon, holstered (right hip / across the back / under the coat), or null to unequip. */
+  /** opts.inHand: equipped straight into the right hand (a taken gun, a pickup), drawn, no holster reach. */
+  setWeapon(kind: WeaponKind | null, opts: { inHand?: boolean } = {}) {
+    this.rig().setWeapon(kind); this.animator.setHands('relaxed', kind && opts.inHand ? 'grip' : 'relaxed');
+    if (kind && opts.inHand) this.rig().inHand();
+  }
+  /** Draw (0.55 s handgun, 0.8 s long gun): resolves when the gun is in hand at low-ready. */
+  draw() { this.animator.setHands('relaxed', 'grip'); return this.rig().draw(); }
+  /** Holster: resolves when it is put away. */
+  holster() { return this.rig().holster().then(() => this.animator.setHands('relaxed', 'relaxed')); }
+  /** Aim at a world point (null lowers to low-ready), or setAim(on, pitch): along the heading at a
+   * camera pitch (radians, + up). Upper body only: walk, crouch and cover keep the legs. */
+  setAim(target: THREE.Vector3 | null | boolean, pitch = 0) { if (typeof target === 'boolean') this.rig().setAimPitch(target, pitch); else this.rig().setAim(target); }
+  /** Engine contract: the gameplay weapon id (weapon.revolver_service, weapon.shotgun_pump, ...; fists or
+   * null = none). Equips the matching mesh and draws it (holsters the old one first). */
+  setHeldWeapon(id: string | null) {
+    const kind = weaponKindOf(id);
+    if (kind === (this.wrig?.def?.kind ?? null)) return;
+    const swap = () => { this.setWeapon(kind); if (kind) void this.draw(); };
+    if (this.wrig && (this.wrig.state === 'drawn' || this.wrig.state === 'drawing')) void this.holster().then(swap); else swap();
+  }
+  /** Melee: a jab (light) or a cross (heavy), upper body. */
+  melee(kind: 'light' | 'heavy' = 'light') { return this.animator.play(kind === 'heavy' ? 'punch_heavy' : 'punch_light'); }
+  /** A shot: recoil, and a 'shot' event { muzzle, dir } (ballistics and FX are the caller's). False if not drawn. */
+  fire() { return this.wrig?.fire() ?? false; }
+  /** Reload clip (upper body). */
+  reload() { return this.animator.play('reload'); }
+  /** Muzzle position and barrel direction in world space, or null when no gun is in hand. */
+  muzzle(pos?: THREE.Vector3, dir?: THREE.Vector3) { return this.wrig?.muzzle(pos, dir) ?? null; }
+  /** In cover (low: crouched until aiming; high: leans out to `side` when aiming), or null. */
+  setCover(c: CoverState | null) { this.rig().cover = c; }
+  get weaponState(): WeaponState { return this.wrig?.state ?? 'none'; }
+
+  // --- hit reactions (gameplay `hit {region}`) ------------------------------------------------------
+  private snap = { a: 0, v: 0, axis: new THREE.Vector3(1, 0, 0) };
+  private hitN = 0;
+  /**
+   * A hit on `region` (head, torso, arm_l/r, leg_l/r). `from`: the shot's direction of travel (world),
+   * for front/back and the head snap; `heavy`: a big calibre or a close shotgun. Variety: torso hits
+   * pick among flinches, knockbacks and (from behind) a forward throw; heavy leg hits drop to that
+   * knee and leave a limp (setLimp). Upper-body reactions keep the legs moving.
+   */
+  hit(region: 'head' | 'torso' | 'arm_l' | 'arm_r' | 'leg_l' | 'leg_r', opts: { from?: THREE.Vector3; heavy?: boolean } = {}) {
+    const n = this.hitN++, fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    const fromBehind = !!opts.from && opts.from.dot(fwd) > 0.3; // travelling the way we face: hit in the back
+    const play = (a: string) => void this.animator.play(a, { blendIn: 0.05 }).catch(() => {});
+    if (region === 'head') {
+      play('hit_head_upper');
+      // the head snaps away from the shot (a damped spring about the axis across the shot)
+      const d = opts.from ? opts.from.clone().setY(0).normalize() : fwd.clone().negate();
+      this.snap.axis.copy(new THREE.Vector3(0, 1, 0).cross(d).normalize()); this.snap.v += opts.heavy ? 14 : 9;
+    } else if (region === 'torso') {
+      if (fromBehind) play('hit_back');
+      else if (opts.heavy) play('hit_knockback');
+      else play(n % 3 === 2 ? 'flinch' : 'hit_chest');
+    } else if (region === 'arm_l' || region === 'arm_r') play(`hit_arm_${region.slice(-1)}`);
+    else {
+      const sd = region.slice(-1) as 'l' | 'r';
+      if (opts.heavy) { play(`knee_drop_${sd}`); this.setLimp(sd, 0.9); }
+      else { play('stumble'); this.setLimp(sd, Math.max(this.animator.limp?.amount ?? 0, 0.45)); }
+    }
+  }
+  /** Limp on a leg (0..1), or null. */
+  setLimp(side: 'l' | 'r' | null, amount = 0.6) { this.animator.limp = side ? { side, amount: Math.max(0, Math.min(1, amount)) } : null; }
+  /** Downed: kneeling and pleading, crawling (the caller moves the root slowly), lying, or null (get up). */
+  setDowned(mode: 'plead' | 'crawl' | 'lie' | null) {
+    this.animator.stop();
+    if (mode) void this.animator.play(mode === 'lie' ? 'down' : mode, { loop: true, blendIn: 0.35 }).catch(() => {});
+    else void this.animator.play('get_up', { blendIn: 0.2 }).catch(() => {});
+  }
+
+  // --- hand props for actions (near characters): a broom (sweep), a hand of cards, a notepad ----
+  private prop: { kind: string; mesh: THREE.Object3D } | null = null;
+  // --- cutscene props (UI's props lane): one per bone; kept across wardrobe rebuilds ------------------------------
+  private castProps = new Map<string, { id: CastPropId; offset?: readonly number[]; rot?: readonly number[]; obj: THREE.Object3D }>();
+  /**
+   * A 1974 prop on a bone (props/castProps.ts): `id` null removes what that bone holds (bone omitted: everything).
+   * bone defaults per prop (hand_r for bills, hand_l for the ledger and the handset, Head for spectacles, spine_03 for
+   * the pocket notice). Hand bones use the grip frame; offset (m) and rot (rad, XYZ) adjust it.
+   */
+  attachProp(id: CastPropId | null, bone?: string, offset?: readonly number[], rot?: readonly number[]) {
+    if (!id) {
+      for (const [b, p] of this.castProps) if (!bone || b === bone) { p.obj.removeFromParent(); this.castProps.delete(b); }
+      return null;
+    }
+    const b = bone ?? PROP_DEFAULT_BONE[id];
+    this.castProps.get(b)?.obj.removeFromParent();
+    this.object.updateMatrixWorld(true);
+    const obj = attachCastProp(id, this.bones, b, offset, rot);
+    this.castProps.set(b, { id, offset, rot, obj });
+    return obj;
+  }
+  holdProp(kind: HandPropKind | null) {
+    if ((this.prop?.kind ?? null) === kind) return;
+    this.prop?.mesh.removeFromParent(); this.prop = null;
+    if (!kind) return;
+    const mesh = handProp(kind, this.bones);
+    if (kind === 'broom') this.object.add(mesh);
+    this.prop = { kind, mesh };
+  }
+  /** Drunk (0..1): heading wobble, a lateral roll and the loose upper body (drunk_sway). */
+  setDrunk(amount: number) {
+    const was = this.animator.drunk > 0;
+    this.animator.drunk = amount;
+    if (amount > 0 && !was) void this.animator.play('drunk_sway', { loop: true, blendIn: 0.4 }).catch(() => {});
+    if (amount <= 0 && was) this.animator.stop('upper');
+  }
+  /** test metrics (scene=weapons) */
+  weaponDebug() { return this.wrig?.debug() ?? null; }
   play(action: string, opts?: { loop?: boolean; blendIn?: number; speed?: number }): Promise<void> { return this.animator.play(action, opts); }
+  /** A looping act (hands_up, flag_down, cower, phone, ...) until stopAct; errors (an unknown act) are logged, not thrown. */
+  act(name: string) { void this.animator.play(name, { loop: true, blendIn: 0.2 }).catch((e) => console.warn(e)); }
+  /** Ends the act if it's still the one playing on its layer. */
+  stopAct(name: string) { const l = ACTIONS[name]?.layer; if (l && this.animator.playing(l) === name) this.animator.stop(l); }
+  // --- paired: disarm (gameplay's disarm verb) ---------------------------------------------------------------------
+  private pair: { kind: 'disarm' | 'disarmed'; other: Character; t: number; dur: number; fired: boolean; path: DisarmPath } | null = null;
+  /**
+   * Take `victim`'s gun: step in, the left hand on its wrist and the right on the gun, wrench it round, pull it back to
+   * the chest. Emits 'disarm' { from: victim } at 0.6 s: swap the weapon then (victim.setWeapon(null); this.setWeapon(kind)).
+   * Call victim.disarmed(this) in the same frame. Resolves at 1.1 s.
+   */
+  disarm(victim: Character) {
+    const wrist = victim.jointWorld('hand_r'), gun = victim.muzzle()?.pos.clone() ?? wrist.clone();
+    const fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    // one shared path for both hands (each side IKs to it), so they meet whichever character updates first
+    const path: DisarmPath = { wrist, gunOff: gun.sub(wrist).multiplyScalar(0.55), right: new THREE.Vector3(-fwd.z, 0, fwd.x) };
+    this.pair = { kind: 'disarm', other: victim, t: 0, dur: 1.1, fired: false, path };
+    return this.animator.play('disarm', { blendIn: 0.08 });
+  }
+  /** The other side of disarm(): the gun hand is held and wrenched along the disarmer's path, then a stumble back, hands up. */
+  disarmed(by: Character) {
+    const path = by.pair?.kind === 'disarm' ? by.pair.path : { wrist: this.jointWorld('hand_r'), gunOff: new THREE.Vector3(), right: new THREE.Vector3(1, 0, 0) };
+    this.pair = { kind: 'disarmed', other: by, t: 0, dur: 1.4, fired: false, path };
+    return this.animator.play('disarmed', { blendIn: 0.08 });
+  }
+  private pairIK(dt: number) {
+    const p = this.pair; if (!p) return;
+    p.t += dt;
+    const bell = (a: number, b: number, c: number, d: number) => (p.t <= a || p.t >= d ? 0 : p.t < b ? (p.t - a) / (b - a) : p.t <= c ? 1 : (d - p.t) / (d - c));
+    // the held wrist: still until the wrench turns it down and across (to the disarmer's right)
+    const tw = bell(0.3, 0.5, 0.6, 0.75), held = p.path.wrist.clone().addScaledVector(p.path.right, 0.1 * tw).add(new THREE.Vector3(0, -0.12 * tw, 0));
+    if (p.kind === 'disarm') {
+      const fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)), right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+      this.setHandTarget('l', held, bell(0.08, 0.22, 0.6, 0.85));
+      // right hand: on the gun, then (once it's ours) back to the chest at low ready
+      const chest = this.jointWorld('spine_03').addScaledVector(fwd, 0.3).addScaledVector(right, 0.12).add(new THREE.Vector3(0, -0.12, 0));
+      const k = Math.min(1, Math.max(0, (p.t - 0.6) / 0.25));
+      this.setHandTarget('r', held.clone().add(p.path.gunOff).lerp(chest, k), bell(0.12, 0.26, 0.9, 1.1));
+      if (!p.fired && p.t >= 0.6) { p.fired = true; this.emit('disarm', { from: p.other, by: this, character: this }); }
+    } else this.setHandTarget('r', held, bell(0.15, 0.22, 0.6, 0.75));
+    if (p.t >= p.dur) { this.pair = null; this.setHandTarget('l', null); this.setHandTarget('r', null); }
+  }
+  /** A melee blow taken on the guard: a short upper-body flinch, no limp, no head snap. */
+  blockImpact() { void this.animator.play('block_impact', { blendIn: 0.04 }).catch(() => {}); }
   stop() { this.animator.stop(); }
   lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; }
   /** Hand IK target in world space; weight blends from the animated hand (0) to the target (1). */
@@ -167,6 +613,60 @@ export class Character {
     if (pose) void this.play(opts.clip ?? 'drive', { loop: true }); else { this.animator.stop('full'); this.setWheel(null); }
   }
   private seatHip = false;
+  /**
+   * Mounted (police horse, vehicles' Horse: h.anchors() each frame, world space). The pelvis sits on the saddle seat and
+   * follows it (the horse's gait is the bounce); the rider faces from the saddle towards the bit rings; legs reach the
+   * stirrups (two-bone IK); both hands hold the reins low over the withers: riderHands() is the point to hand to
+   * horse.reinsTo. null dismounts (stand-up is the engine's: place the character beside the horse).
+   *   ch.setRide(() => horse.anchors()); ...each frame: horse.reinsTo = ch.riderHands();
+   */
+  setRide(src: (() => RideAnchors) | null) {
+    this.ride = src ? { src, lag: 0, lagV: 0, prevY: null, prevV: 0 } : null;
+    if (src) void this.play('ride', { loop: true }); else { this.animator.stop('full'); this.setHandTarget('l', null); this.setHandTarget('r', null); }
+  }
+  /** The hands' rein grip (world), while mounted. */
+  riderHands(out = new THREE.Vector3()): THREE.Vector3 | null { return this.ride ? out.copy(this.rideGrip) : null; }
+  private ride: { src: () => RideAnchors; lag: number; lagV: number; prevY: number | null; prevV: number } | null = null;
+  private rideGrip = new THREE.Vector3();
+  private rideFrame(dt: number) {
+    const r = this.ride!, a = r.src();
+    if (!a.saddle) return;
+    const seat = new THREE.Vector3().setFromMatrixPosition(a.saddle);
+    // forward: from the seat towards the bit rings (the horse's own axes stay its business); else the saddle's z
+    const fwd = new THREE.Vector3();
+    if (a.bitL && a.bitR) fwd.addVectors(a.bitL, a.bitR).multiplyScalar(0.5).sub(seat); else fwd.setFromMatrixColumn(a.saddle, 2);
+    fwd.y = 0; if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, 1); fwd.normalize();
+    this.yaw = Math.atan2(fwd.x, fwd.z);
+    this.object.rotation.set(0, this.yaw, 0);
+    // the body's lag behind the saddle's vertical motion (a damped spring): the rider absorbs the gait, the head steadier
+    if (dt > 0) {
+      const vy = r.prevY === null ? 0 : (seat.y - r.prevY) / dt, ay = (vy - r.prevV) / dt;
+      r.prevY = seat.y; r.prevV = vy;
+      const w = 9; r.lagV += (-w * w * r.lag - 2 * 0.6 * w * r.lagV - Math.max(-30, Math.min(30, ay)) * 0.002) * dt; r.lag += r.lagV * dt;
+    }
+    // pelvis onto the seat: shift the root by the difference (the clip shapes the body, the saddle places it)
+    const k = this.restPelvis[1] / (this.lib.restPelvisHeight || 0.873);
+    this.object.updateMatrixWorld(true);
+    const pel = new THREE.Vector3().setFromMatrixPosition(this.bones[JI.pelvis].matrixWorld);
+    const want = seat.clone().add(new THREE.Vector3(0, 0.09 * k, 0)).addScaledVector(fwd, -0.02 * k);
+    this.object.position.add(want.sub(pel));
+    this.object.updateMatrixWorld(true);
+    // spine absorbs: a little pitch from the lag
+    const sp = this.bones[JI.spine_02]; sp.rotateX(Math.max(-0.12, Math.min(0.12, r.lag * 2.5))); sp.updateMatrixWorld(true);
+    // legs to the stirrups, knees forward
+    for (const [s, st] of [['l', a.stirrupL], ['r', a.stirrupR]] as const) {
+      if (!st) continue;
+      const thigh = this.bones[JI[`thigh_${s}`]], calf = this.bones[JI[`calf_${s}`]], foot = this.bones[JI[`foot_${s}`]];
+      const knee = new THREE.Vector3().setFromMatrixPosition(calf.matrixWorld).addScaledVector(fwd, 0.4);
+      // the ball of the foot in the stirrup: the ankle sits a little above and behind the tread
+      twoBoneIK(thigh, calf, foot, st.clone().add(new THREE.Vector3(0, 0.07 * k, 0)).addScaledVector(fwd, -0.05 * k), knee);
+    }
+    // hands: low over the withers, a fist's width apart
+    const right = rightOf(fwd);
+    this.rideGrip.copy(seat).add(new THREE.Vector3(0, 0.3 * k, 0)).addScaledVector(fwd, 0.34 * k);
+    this.setHandTarget('l', this.rideGrip.clone().addScaledVector(right, -0.06 * k), 1);
+    this.setHandTarget('r', this.rideGrip.clone().addScaledVector(right, 0.06 * k), 1);
+  }
   private wheel: { center: THREE.Vector3; axis: THREE.Vector3; up: THREE.Vector3; radius: number } | null = null;
   private steer = 0;
   /**
@@ -193,19 +693,67 @@ export class Character {
     }
   }
   setGround(fn: GroundFn | null) { this.ground = fn; }
-  setWardrobe(set: string) {
-    const gen = this.wardrobeSets?.[set];
-    this.outfit = gen ? gen(this.desc.seed) : generateOutfit(this.desc.seed ^ (set.length * 0x9e3779b9), { sex: this.appearance.sex, age: this.appearance.age, archetype: this.desc.archetype, ...this.outfitCtx });
+  private lastRootPos: THREE.Vector3 | null = null;
+  /**
+   * Forget planted-foot locks and the foot-IK / step history: call after placing or warping the character (spawn,
+   * cutscene placement, teleport). Also done automatically when the root moves more than 1 m in one update.
+   */
+  resetFootLocks() {
+    for (const side of ['l', 'r'] as const) { const L = this.footLock[side]; L.w = 0; L.was = false; }
+    this.pelvisDrop = 0; this.stepOff = 0; this.stepVel = 0; this.lastRootY = null;
+    this.lastRootPos = null;
+  }
+  /** Move the character to a world position (and heading, radians) as a teleport: foot locks and IK history reset. */
+  teleport(x: number, y: number, z: number, yaw?: number) {
+    this.object.position.set(x, y, z);
+    if (yaw !== undefined) this.yaw = yaw;
+    this.resetFootLocks();
+    this.lastRootPos = new THREE.Vector3(x, y, z);
+  }
+  /** The modelled garment kit this outfit wears (a test override, else the outfit's own, if loaded); rbGarment: false opts out */
+  private garmentAsset(): GarmentAsset | undefined {
+    const o = this.desc.overrides?.rbGarment;
+    if (o === false) return undefined;
+    if (o) return o as GarmentAsset;
+    return this.outfit.modelled ? readyGarment(this.outfit.modelled.id) : undefined;
+  }
+
+  /** desc.overrides: shallow per-slot outfit overrides; they survive wardrobe changes */
+  private applyOutfitOverrides() {
+    if (this.desc.overrides) for (const [k, v] of Object.entries(this.desc.overrides)) if (k in this.outfit && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair' && k !== 'rbGarment') {
+      const cur = (this.outfit as unknown as Record<string, unknown>)[k];
+      (this.outfit as unknown as Record<string, unknown>)[k] = v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' ? { ...cur, ...v } : v;
+    }
+  }
+
+  /** A composed look from gameplay's clothing catalogue (wardrobe/looks.ts): garment ids + witness colour words over the current outfit. */
+  setLook(pieces: LookPiece[]) {
+    const { outfit, wig } = composeLook(this.outfit, pieces, this.appearance.sex, this.desc.seed);
+    this.outfit = outfit;
+    if (wig) this.appearance = { ...this.appearance, hair: { ...this.appearance.hair, color: wig } };
+    this.applyOutfitOverrides();
     this.build();
     this.applyHands();
   }
-  on(type: 'footstep' | 'contact' | 'hail', cb: (e: any) => void) { (this.listeners[type] ??= []).push(cb); }
+
+  setWardrobe(set: string) {
+    // gameplay's named sets (teddy.desk, leisure.tan, ...) compose over the lead's default outfit
+    if (!this.wardrobeSets?.[set] && GAMEPLAY_SETS[set]) { this.outfit = this.wardrobeSets?.default ? this.wardrobeSets.default(this.desc.seed) : this.outfit; this.setLook(GAMEPLAY_SETS[set]); return; }
+    const gen = this.wardrobeSets?.[set];
+    this.outfit = gen ? gen(this.desc.seed) : generateOutfit(this.desc.seed ^ (set.length * 0x9e3779b9), { sex: this.appearance.sex, age: this.appearance.age, archetype: this.desc.archetype, ...this.outfitCtx });
+    this.applyOutfitOverrides();
+    this.build();
+    this.applyHands();
+  }
+  on(type: 'footstep' | 'contact' | 'hail' | 'shot' | 'disarm', cb: (e: any) => void) { (this.listeners[type] ??= []).push(cb); }
   private emit(type: string, e: any) { for (const cb of this.listeners[type] ?? []) cb(e); }
 
   update(dt: number) {
     const t0 = performance.now();
     dt = Math.min(dt, 0.1);
-    if (this.seat) {
+    if (this.ride) {
+      this.animator.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: this.yaw, mode: 'walk' }, dt);
+    } else if (this.seat) {
       this.seat.decompose(this.object.position, this.object.quaternion, _v);
       if (this.seatHip) {
         // root under and in front of the seat point: the drive clip's pelvis offset, scaled to this body
@@ -216,17 +764,24 @@ export class Character {
       this.animator.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: this.yaw, mode: 'walk' }, dt);
     } else {
       // turn towards the requested heading (smoothed; fast when running)
-      let d = this.loco.heading - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      const wob = this.animator.drunk ? this.animator.drunk * (Math.sin(this.clock * 1.3) * 0.28 + Math.sin(this.clock * 0.41) * 0.18) : 0;
+      let d = this.loco.heading + wob - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       this.yaw += d * Math.min(1, dt * 12);
       this.object.rotation.set(0, this.yaw, 0);
-      this.animator.setLocomotion({ ...this.loco, heading: this.yaw }, dt);
+      // low cover: crouched behind it until aiming (then up over it)
+      const mode = this.wrig?.wantsCrouch() ? 'crouch' as const : this.wrig?.cover?.height === 'low' && this.loco.mode === 'crouch' && this.wrig.state === 'drawn' && this.animator.gun.aim ? 'walk' as const : this.loco.mode;
+      this.animator.setLocomotion({ ...this.loco, mode, heading: this.yaw }, dt);
     }
     // steps (kerbs, stoops, stairs): the controller snaps the capsule up or down up to 0.4 m in
     // one frame. Keep the body where it was and let a critically damped spring (about 0.25 s)
     // carry it over, while foot IK plants each foot on the true ground: a dip and recover, no pop.
     this.clock += dt;
+    // a teleport or warp (the root jumped > 1 m in one update, e.g. newGame moving the lead 120 m, a cine cut placing an
+    // actor): drop the foot locks and IK history, or the planted feet reach back to the old spot and fold the legs
+    // (engine: feet 0.61 m up, kneeling at spawn)
+    { const p = this.object.position; if (this.lastRootPos && Math.hypot(p.x - this.lastRootPos.x, p.y - this.lastRootPos.y, p.z - this.lastRootPos.z) > 1) this.resetFootLocks(); (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
     const rootY = this.object.position.y;
-    if (this.lastRootY !== null && this.loco.grounded && !this.seat && this.stepSmoothing) {
+    if (this.lastRootY !== null && this.loco.grounded && !this.seat && !this.ride && this.stepSmoothing) {
       const dy = rootY - this.lastRootY;
       if (Math.abs(dy) > 0.02 && Math.abs(dy) < 0.45) {
         this.stepOff -= dy;
@@ -245,13 +800,41 @@ export class Character {
     // apply pose
     const pose = this.animator.pose;
     for (let j = 0; j < this.bones.length; j++) this.bones[j].quaternion.fromArray(pose.q, j * 4);
-    this.bones[JI.pelvis].position.set(pose.pelvis[0], pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pose.pelvis[2]);
+    // a sitting clip played free-standing (UI cinematics: an actor placed at a theatre seat plays Sitting_Idle_Loop): the
+    // clip puts the pelvis ~0.34 m behind the root, so an actor placed AT the seat sat inside the seat back and read as a
+    // bust on top of it (board_cine_09, P0). Keep the hips over the root while seated: place the root on the seat point.
+    const full = this.seat || this.ride ? null : this.animator.playing('full');
+    this.sitBlend += ((full && SIT_CLIP.test(full) ? 1 : 0) - this.sitBlend) * Math.min(1, dt * 5);
+    // ...and sitting back: moviegoers sit back in the seat, they don't perch on its front edge leaning forward (oversight,
+    // board 96 side view). The hips go SIT_BACK behind the seat point (the seat back is 0.25 m behind it: the cinematics
+    // contract, tests/seated.test.ts), the spine reclines against the back, the neck and head come back to upright
+    const px = pose.pelvis[0] + (this.restPelvis[0] - pose.pelvis[0]) * this.sitBlend, pz = pose.pelvis[2] + (this.restPelvis[2] - SIT_BACK - pose.pelvis[2]) * this.sitBlend;
+    this.bones[JI.pelvis].position.set(px, pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pz);
     this.object.updateMatrixWorld(true);
+    if (this.sitBlend > 0.01) {
+      const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(this.object.getWorldQuaternion(new THREE.Quaternion())), q = new THREE.Quaternion(), pq = new THREE.Quaternion();
+      const tilt = (j: number, ang: number) => { const b = this.bones[j]; b.parent!.getWorldQuaternion(pq); const la = ax.clone().applyQuaternion(pq.invert()); b.quaternion.premultiply(q.setFromAxisAngle(la, ang * this.sitBlend)); b.updateMatrixWorld(true); };
+      for (const [j, k] of SIT_RECLINE) tilt(j, k);
+    }
     // procedural layers
-    if (!this.seat) this.footIK(dt);
+    if (this.ride) this.rideFrame(dt);
+    else if (!this.seat && this.sitBlend < 0.5) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
+    this.wrig?.update(dt);
+    // head snap from a head hit (critically damped spring, ~0.4 s)
+    if (Math.abs(this.snap.a) > 1e-4 || Math.abs(this.snap.v) > 1e-3) {
+      const w = 16; this.snap.v += (-w * w * this.snap.a - 2 * w * this.snap.v) * dt; this.snap.a += this.snap.v * dt;
+      for (const [b, k] of [[JI.neck_01, 0.4], [JI.Head, 0.6]] as const) {
+        const bone = this.bones[b]; const pq = bone.parent!.getWorldQuaternion(new THREE.Quaternion());
+        bone.quaternion.premultiply(pq.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(this.snap.axis, this.snap.a * k)).multiply(pq));
+        bone.updateMatrixWorld(true);
+      }
+    }
+    if (this.prop?.kind === 'broom') aimBroom(this.prop.mesh, this.bones, this.object);
     this.wheelHands();
+    this.pairIK(dt);
     this.handIK();
     this.lookAtLayer(dt);
+    this.skirt?.update(this.bones, dt);
     // events
     for (const e of this.animator.drainEvents()) {
       if (e.type === 'footstep' && e.foot) {
@@ -283,7 +866,11 @@ export class Character {
       const rootY = this.object.position.y;
       // animated height of the ankle above the character's base plane
       const animAbove = fp.y - rootY - restAnkle;
-      const groundY = Math.max(gh.y, gt ? gt.y : gh.y);
+      // a hit far above the character's own base (a rail, a ledge, a car roof beside him) is not ground for a standing foot:
+      // the IK lifted Teddy's foot 0.7 m onto the prow rail in M32. Anything over one high step (0.45 m) falls back to the
+      // base plane; the step-up itself is the controller's job, not the foot IK's.
+      const cap = (y: number) => (y - rootY > FOOT_IK_MAX_STEP ? rootY : y);
+      const groundY = Math.max(cap(gh.y), gt ? cap(gt.y) : cap(gh.y));
       const desired = groundY + restAnkle + Math.max(0, animAbove);
       // slope normal from heel/toe heights
       _n.set(0, 1, 0);
@@ -332,7 +919,9 @@ export class Character {
   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }
 
   dispose() {
-    for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
+    releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
+    this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
+    for (const m of this.meshes) releaseMesh(m);
     this.skeleton.dispose();
     this.object.removeFromParent();
     this.listeners = {};
@@ -340,8 +929,45 @@ export class Character {
   }
 }
 
+/** Gives the main thread back (frames, input, the castReady poll) and resumes promptly: scheduler.yield() where it exists,
+ *  else a MessageChannel message (a task without the nested-timer clamp, ahead of setTimeout's queue). */
+let yieldChannel: MessageChannel | null = null;
+const yieldWaiters: (() => void)[] = [];
+export function yieldTask(): Promise<void> {
+  const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (s?.yield) return s.yield();
+  if (typeof MessageChannel !== 'undefined' && typeof document !== 'undefined') {
+    // created on first use, browsers only (in Node an open port with a handler keeps the process alive)
+    if (!yieldChannel) { yieldChannel = new MessageChannel(); yieldChannel.port1.onmessage = () => yieldWaiters.shift()?.(); }
+    const ch = yieldChannel;
+    return new Promise((r) => { yieldWaiters.push(r); ch.port2.postMessage(0); });
+  }
+  return new Promise((r) => setTimeout(r, 0));
+}
+/** a staged build (buildAsync) still running after this long warns once (?builddeadline= ms); it keeps slicing */
+const BUILD_DEADLINE_MS = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('builddeadline')) : NaN; return Number.isFinite(v) && v > 0 ? v : 6000; })();
+
 /** Arm abduction for wide hips / heavy bodies (radians, +Z lifts the left arm away from the body). */
 export function armGirth(a: Appearance): number {
   const m = a.body.macro;
   return Math.max(0, (m.weight - 0.45) * 0.35 + (1 - m.sex) * 0.05 + (m.muscle - 0.5) * 0.12);
+}
+
+/** Drops a mesh's vertex arrays once it has drawn (uploaded): counts stay (the attribute keeps its count), the index stays
+ *  (draw ranges read it). For meshes nothing reads back: Character's hair draws. */
+function releaseAfterFirstDraw(m: THREE.Mesh) {
+  const prev = m.onAfterRender;
+  m.onAfterRender = function (this: THREE.Mesh, ...args: Parameters<THREE.Mesh['onAfterRender']>) {
+    prev.apply(this, args);
+    m.onAfterRender = prev;
+    // bounds first, and the counts zeroed with the arrays: a count left over the empty array read undefined, and a later
+    // computeBoundingBox/Sphere or raycast (gameplay's bot frame check) got NaN (engine report). Draws read the index.
+    if (!m.geometry.index) return;
+    m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere();
+    for (const k of Object.keys(m.geometry.attributes)) {
+      const at = m.geometry.attributes[k] as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+      if ((at as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) { const d = (at as THREE.InterleavedBufferAttribute).data; if (d.array.length) { (d as { array: ArrayLike<number> }).array = new Float32Array(0); (d as { count: number }).count = 0; } }
+      else if ((at as THREE.BufferAttribute).array.length) { (at as { array: ArrayLike<number> }).array = new ((at as THREE.BufferAttribute).array.constructor as Float32ArrayConstructor)(0); (at as { count: number }).count = 0; }
+    }
+  };
 }

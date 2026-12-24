@@ -40,7 +40,7 @@ import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
-import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign } from '../runtime/artCards';
+import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFontsReady } from '../runtime/artCards';
 import { atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
@@ -105,7 +105,7 @@ export async function runInteriorsTest() {
   if (params.get('projector') === 'off') filmUniforms.play.value = 0;   // the projector's off state (screen, beam and spill)
   if (params.get('house') === 'up') houseLights.level = HOUSE_UP;       // house lights up
   if (galleryKind) {
-    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra' }), glass = createGlassMaterial({ low: quality.name === 'low' });
+    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra', lightmap: quality.name === 'high' || quality.name === 'ultra' }), glass = createGlassMaterial({ low: quality.name === 'low' });
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.84, 0.89, 0.98).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     if (params.has('amb')) look.ambient = +params.get('amb')!;   // debug fill for review shots of torch-lit spaces (the M19 shaft)
@@ -211,7 +211,7 @@ export async function runInteriorsTest() {
       }
       for (const c of built.cells) if (c.sun && !c.variant) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; holder.add(sm); }   // window sun patches (multiplied onto the floor)
       // Ultra: the interior's lightmap atlas through its own material instance (?lm=0 shows the vertex bake for comparison)
-      const ultraG = quality.name === 'ultra', lmLayer = ultraG && built.lightmap && params.get('lm') !== '0' ? allocLightmap('gallery', built.lightmap) : -1, matI = mat, lmMat = ultraG;
+      const ultraG = quality.name === 'ultra' || quality.name === 'high', lmLayer = ultraG && built.lightmap && params.get('lm') !== '0' ? allocLightmap('gallery', built.lightmap) : -1, matI = mat, lmMat = ultraG;
       for (const c of built.cells) for (const [m, mt] of [[c.opaque, matI], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && shown(c.variant?.when)) { const me = new THREE.Mesh(geom(m, lmMat && mt === matI), mt); me.userData.lmLayer = lmLayer; me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay, c) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === matI) cellMeshes.push(me); }
       debug.installMs = +(performance.now() - tI0).toFixed(1);   // perf trace: the synchronous main-thread slice of entering
       if (!params.has('noModels') && built.models.length) {
@@ -276,6 +276,7 @@ export async function runInteriorsTest() {
       debug.gallery = { label, stats: built.stats, ms, slots: built.slots.length, markers: built.markers.length, colliders: built.colliders.length, building: pick.b.id, unit: pick.u.id };
       return debug.gallery;
     };
+    while (!paperFontsReady()) await new Promise((f) => setTimeout(f, 30));
     debug.show = show;
     await show(galleryKind, +(params.get('n') ?? 0), params.has('cam') ? 'cam' : (params.get('view') as 'door' | 'back') ?? 'door');
     // ?bloom=1: the engine's bloom (PostFX: lamps over the 1.2 threshold flare, strength 0.38), so a board shows bulbs as they read in game

@@ -51,7 +51,7 @@ export function genShamrock(c: GenCtx) {
     P.stool(k, sx, z, LEATHER, 0.78); const last = z + 0.68 >= bz1 - 0.3;
     if (h2(q, 3) < 0.55 || last) { k.cyl(barX + 0.02, 1.088, z, 0.05, 0.003, tint(M.paper, '#e4dcc4'), 12); k.cyl(barX + 0.02, 1.091, z, 0.032, 0.15, tint(M.glass, last ? '#a8702c' : '#c09040'), 10, { glass: true, r1: 0.039 }); }
     if (last) { k.cyl(barX - 0.1, 1.088, z + 0.16, 0.026, 0.07, tint(M.glass, '#b07a30'), 8, { glass: true }); D.paperStacks(k, barX - 0.05, 1.088, z - 0.24, 1); }
-    k.slot(last ? 'mayhew_stool' : 'public_bar', sx, 0.78 - 0.47, z, -Math.PI / 2, { pose: 'sit', seat: 0.47, tag: 'drinking', ...(last ? {} : { hours: ['11:00', '04:00'] as [string, string] }) });
+    k.slot(last ? 'carl_mayhew' : 'public_bar', sx, 0, z, -Math.PI / 2, { pose: 'sit', seat: 0.78, tag: 'drinking', ...(last ? {} : { hours: ['11:00', '04:00'] as [string, string] }) });
   }
   // ---------------------------------------------------------------- the back bar: cabinets, three mirrored arches, cornice
   { const z0 = bz0 + 0.1, z1 = bz1 - 0.1, n = 3, w = (z1 - z0) / n; k.box(x0, 0, z0, x0 + 0.46, 0.94, z1, OAK_D, { collide: true }); k.bbox(x0 + 0.24, 0.965, (z0 + z1) / 2, 0.26, 0.025, (z1 - z0) / 2 + 0.03, 0, OAK, 0.012);

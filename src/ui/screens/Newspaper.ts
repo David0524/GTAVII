@@ -7,6 +7,7 @@
  * DESIGN_A: the paper is a diegetic object (straight on, print-correct type); everything you do with it
  * (the page switcher, the runner's slip, what's on your map) lives in the UI rail beside it.
  */
+import type { PlayerNews } from '../news/PlayerNews';
 import type { UiHost, ClassifiedAd } from '../host/types';
 import type { NavItem } from '../MenuNav';
 import type { Tab } from './PauseHub';
@@ -24,7 +25,7 @@ export class Newspaper implements Tab {
   private setNav: (i: NavItem[], keep?: boolean) => void = () => {};
   onToast?: (t: string) => void;
 
-  constructor(private host: UiHost, private model: MapModel) { this.el.className = 'u-scroll u-paperwrap np-a'; }
+  constructor(private host: UiHost, private model: MapModel, private playerNews?: PlayerNews) { this.el.className = 'u-scroll u-paperwrap np-a'; }
   open(setNav: (items: NavItem[], keep?: boolean) => void) { this.setNav = setNav; this.render(); }
 
   private onMap(placeId?: string) { return !!placeId && this.model.discovery.isKnown(placeId); }
@@ -36,7 +37,7 @@ export class Newspaper implements Tab {
   private mark(placeId?: string) { return this.onMap(placeId) ? '<i class="np-onmap">On your map</i>' : ''; }
 
   private render() {
-    const n = this.host.newspaper();
+    const n = this.playerNews ? this.playerNews.merge(this.host.newspaper()) : this.host.newspaper(); // the week's stories, plus the news he made
     const items: NavItem[] = [];
     if (!n) { this.el.innerHTML = '<p class="np-none"><b class="a-voice">No paper today.</b><span>Newsstands open at 5 AM.</span></p>'; this.setNav([]); return; }
     const ads = this.host.classifieds?.() ?? [];

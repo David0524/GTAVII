@@ -28,6 +28,8 @@ async function main() {
   const st = document.createElement('style'); st.textContent = PROMPT_CSS; document.head.appendChild(st);
   const host = new MockHost(input, streets, base, world.heroes);
   const tv = q.get('trav'); if (tv) host.travKind = tv as typeof host.travKind;
+  // ?lead=char.delphine_moore: play as another lead (the Pocketbook board shows all three books)
+  const ld = q.get('lead'); if (ld) (host as unknown as { lead: string }).lead = ld;
   const tm = q.get('touchmode'); if (tm) host.touchMode = tm as typeof host.touchMode;
   if (q.get('ctx') === 'greet') host.greet = true;
   const heat = q.get('heat'); if (heat) host.heatPhase = heat as HeatView['phase'];
@@ -67,6 +69,54 @@ async function main() {
   // ?bg=frame: a clean captured game frame (tools/ui/frameCapture.ts) behind everything, to judge menus over the real world
   if (q.get('bg') === 'frame') { const b = document.getElementById('backdrop'); if (b) b.style.background = `#111 url(/shots/ui/frame_${innerWidth < 1000 ? 'phone' : 'desktop'}.png) center / cover`; }
   const screen = q.get('screen') ?? 'hud';
+  // ?combat=hit|kill|downed|hurt|stealth: one combat feedback state held for the screenshot rig
+  const combat = q.get('combat');
+  if (combat) setTimeout(() => {
+    const me = host.pos;
+    if (combat === 'stealth') host.stealthState = { active: true, meter: 0.62, state: 'curious', from: { id: 'npc.doorman', x: me.x + 20, z: me.z - 8 } };
+    else if (combat === 'hurt') { for (const [dx, dz] of [[12, 3], [-6, 14]]) host.emit('hit', { target: 'player', region: 'torso', damage: 18, byPlayer: false, onPlayer: true, from: { x: me.x + dx, z: me.z + dz } }); }
+    else if (combat === 'downedSelf') host.emit('combatNotice', { kind: 'downed', onPlayer: true });
+    else { const go = () => host.emit('hit', { target: 'npc.a', region: combat === 'head' ? 'head' : 'torso', damage: 40, byPlayer: true, onPlayer: false, killed: combat === 'kill', downed: combat === 'downed' }); go(); setInterval(go, 700); }
+  }, 600);
+  // ?outcome=receipt|custody|hospital|hospitalRetry|released: gameplay's after-the-fact screens
+  const outcome = q.get('outcome');
+  if (outcome) setTimeout(() => {
+    const lead = 'char.teddy_arce';
+    if (outcome === 'receipt') host.emit('receipt', { shop: 'shop.chock_nerves', shopName: 'Chock Full o\' Nerves', lines: [{ name: 'Coffee, regular', qty: 1, cents: 20 }, { name: 'Cruller', qty: 2, cents: 30 }, { name: 'Evening Dispatch', qty: 1, cents: 15 }], total: 65, day: 1, minutes: 8 * 60 + 14 });
+    else if (outcome === 'custody') {
+      host.custodyState = { lead, precinct: 'pct.midtown_south', fine: 5000, priors: 1, options: [
+        { how: 'desk', cents: 7500, hours: 1, propertyBack: true, affordable: q.get('desk') !== '0', chance: 0.55, note: 'An envelope for the desk sergeant. If he won\'t take it, you keep the money.' },
+        { how: 'lawyer', cents: 20000, hours: 4, propertyBack: true, affordable: false, note: 'A lawyer from the payphone: the fee and the fine. Your property comes back with you.' },
+        { how: 'bail', cents: 5000, hours: 3, propertyBack: false, affordable: true, by: ['char.delphine_moore'], note: 'Someone comes down with the bail. The property clerk keeps what he took.' },
+        { how: 'night', cents: 3820, hours: 9, propertyBack: false, affordable: true, note: 'A night in the tank, out at 7 AM. The judge takes the fine from your pockets.' },
+      ] };
+      host.emit('arrested', { lead, precinct: 'pct.midtown_south', station: { id: 'pct.midtown_south', name: 'Midtown South Precinct, W 35 St' }, fine: 5000, cashTaken: 0, confiscated: [{ id: 'w.snub38', qty: 1 }, { id: 'it.lockpicks', qty: 1 }], priors: 1 });
+    } else if (outcome.startsWith('hospital')) host.emit('wasted', { lead, hospital: { id: 'hosp.st_vincents', name: 'St. Vincent\'s Hospital, Seventh Avenue' }, bill: 18450, paid: 6120, debt: 9330, writtenOff: 3000, hoursLost: 6, checkpoint: outcome === 'hospitalRetry' });
+    else if (outcome === 'released') host.emit('released', { lead, precinct: 'pct.midtown_south', how: 'night', cents: 3820, finePaid: 5000, hoursLost: 9, propertyBack: false, at: { id: 'pct.midtown_south', name: 'Midtown South Precinct, W 35 St' } });
+  }, 500);
+  // ?teach=verb (help card), ?hint=1 (objective hint), ?witness=1 (a witness running for the box), ?photo=1 / ?stealth=1 (touch buttons)
+  const teach = q.get('teach'); if (teach) setTimeout(() => host.emit('teach', { verb: teach }), 400);
+  if (q.get('hint') === '1') host.obj = { text: 'Take the fare to Penn Station', target: { x: 18, z: -240, label: '7 Av & W 33 St' }, mission: 'The Rules', hint: 'Seventh runs downtown. Cut over on 23rd, it\'s two-way.' };
+  if (q.get('witness') === '1') host.witnessList = [{ id: 'ped.w1', x: innerWidth * 0.58, y: innerHeight * 0.5, z: 0, state: q.get('calling') ? 'calling' : 'heading', to: { kind: 'callbox', x: innerWidth * 0.78, y: innerHeight * 0.44, z: 0 } }];
+  if (q.get('pickup') === '1') { const me = host.pos; host.pickupList = [{ id: 'g1', x: me.x + 2, y: 0, z: me.z + 1, label: '.22' }]; host.project = ((x: number, _y: number, z: number) => ({ x: innerWidth * 0.5 + (x - me.x) * 60, y: innerHeight * 0.62 + (z - me.z) * 20 })) as never; }
+  if (q.get('photo') === '1') host.photoObjective = true;
+  // ?madenews=1: a week of the player's own news for the front page (a killing on his corner, a chase he got away from)
+  if (q.get('madenews') === '1') { host.emit('heat', { phase: 'pursuit' }); host.emit('heat', { phase: 'none' }); host.emit('hit', { target: 'npc.x', region: 'head', damage: 90, byPlayer: true, onPlayer: false, killed: true }); }
+  if (q.get('stealth') === '1') host.stealthCtx = true;
+  // ?booth=1 (a payphone; =wanted / =late), ?slip=desk|service|office|underDoor (the paper)
+  const booth = q.get('booth');
+  if (booth) { host.phoneWanted = booth === 'wanted'; host.phoneLate = booth === 'late'; setTimeout(() => ui.show('phone'), 400); }
+  const slip = q.get('slip');
+  if (slip) setTimeout(() => host.emit('slips', { how: slip === 'underDoor' ? 'underDoor' : 'callIn', slips: [
+    slip === 'service' ? { id: 'v1', channel: 'service', from: 'Tina', time: '11:40 PM', text: "D. — Tina, 11:40. 'Don't come to the Orbit tonight.' Underlined twice. — R." }
+    : slip === 'office' ? { id: 'o1', channel: 'office', from: 'Mr. Lisle', time: '3:05 PM', text: "Mr. Lisle twice. He says 'today' the way other men say 'or else.' — E." }
+    : slip === 'underDoor' ? { id: 'u1', channel: 'underDoor', text: 'Burn this. Then come.', time: '' }
+    : { id: 'd1', channel: 'desk', from: 'Your mother', time: '2:15 PM', text: 'Your mother called. 2:15. Says you know what about. — M.' },
+    { id: 'd2', channel: 'desk', from: 'No name', time: '6:40 PM', text: "Man called, wouldn't leave name. Called again. Said 'the bench.' — M." }].slice(0, slip === 'desk' ? 2 : 1) as never }), 400);
+  // ?cart=1 (a hot-dog cart; =closed / =refuses / =regular for the other states)
+  const cart = q.get('cart');
+  if (cart) setTimeout(() => host.emit('vendorMenu', { vendor: 'v1', kind: 'hot_dog', open: cart !== 'closed', refuses: cart === 'refuses', regular: cart === 'regular',
+    goods: [{ id: 'hot_dog.frank', name: 'Frank, mustard and onions', cents: 35 }, { id: 'hot_dog.knish', name: 'Potato knish', cents: 40, listCents: 50, perk: cart === 'regular' }, { id: 'hot_dog.soda', name: 'Celery soda', cents: 25 }, { id: 'hot_dog.two', name: 'Two franks and a soda', cents: 9500 /* deliberately unaffordable: the short row */ }] }), 400);
   const mEnd = q.get('mission');
   if (mEnd) setTimeout(() => host.emit('missionEnd', mEnd === 'fail'
     ? { result: 'failed', title: 'Walk with Me', reason: 'Mayhew got into a cab without you.' }

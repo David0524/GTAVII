@@ -5,6 +5,7 @@ import type { WorldQuery } from '../core/world';
 import { radiusOf, type Crime, type CrimeKind } from './crime';
 import { merge, observe, type Appearance, type Description } from './description';
 import type { AgentPort, LightAt, PedSnapshot } from './ports';
+import { TUNE } from '../tuning';
 
 /**
  * Witnesses. A crime only counts if someone sees or hears it.
@@ -27,7 +28,7 @@ export interface WitnessEvents extends Record<string, unknown> {
   heading: { ped: string; to: 'callbox' | 'payphone' | 'unit'; id: string; x: number; z: number };
   calling: { ped: string; via: 'callbox' | 'payphone' | 'unit'; id: string; duration: number };
   filed: FiledReport;
-  silenced: { ped: string; how: 'intimidated' | 'paid' };
+  silenced: { ped: string; how: 'intimidated' | 'paid' | 'caught' };
   panicked: { ped: string };
 }
 
@@ -53,7 +54,7 @@ export class Witnesses extends Emitter<WitnessEvents> {
   /** Perception pass for a new crime. `perpPos` is the perpetrator's chest position. */
   crime(c: Crime, perp: Appearance & { evasion: number; pos: [number, number, number] }): Witness[] {
     const t0 = performanceNow();
-    const R = Math.max(radiusOf(c), SIGHT_DAY);
+    const R = Math.max(radiusOf(c), SIGHT_DAY * TUNE.witnessSight);
     const out: Witness[] = [];
     let reporters = [...this.list.values()].filter((w) => w.crimes.has(c.id) && (w.state === 'toReport' || w.state === 'calling')).length;
     // Candidates nearest first. Only the nearest MAX_CANDIDATES get perception (LOS rays) and memory;
@@ -70,7 +71,7 @@ export class Witnesses extends Emitter<WitnessEvents> {
       const dx = c.at[0] - p.x, dz = c.at[2] - p.z;
       const heard = dist <= radiusOf(c);
       const lit = this.light(p.x, p.z);
-      const sight = SIGHT_NIGHT + (SIGHT_DAY - SIGHT_NIGHT) * lit;
+      const sight = (SIGHT_NIGHT + (SIGHT_DAY - SIGHT_NIGHT) * lit) * TUNE.witnessSight;
       const facing = Math.abs(wrapAngle(Math.atan2(-dx, -dz) - p.yaw)) <= FOV / 2;
       let saw = false;
       if (c.visible && dist <= sight && (facing || heard || p.id === c.victim)) saw = this.los(p, perp.pos);
@@ -193,6 +194,59 @@ export class Witnesses extends Emitter<WitnessEvents> {
     void step;
     this.stats.thinkMs = performanceNow() - t0;
   }
+
+  /**
+   * A mission's scripted witness (M1 o7b, Mr. Lefkowitz): already on his way to report the perp, to a named
+   * point when given (the call box the content names), else the cheapest one. He saw the perp up close.
+   */
+  enlist(ped: string, perp: string, o: { kinds: CrimeKind[]; crimeId?: number; perp: Appearance & { evasion: number; pos: [number, number, number] }; at: [number, number]; to?: string; nerve?: number }): Witness | null {
+    const p = this.port.ped(ped); if (!p) return null;
+    const desc = observe(o.perp, 1, this.rng), id = o.crimeId ?? -1;
+    const w: Witness = { ped, perp, crimes: new Set([id]), kinds: [...o.kinds], kindIds: o.kinds.map(() => id), desc, saw: true, lastSeen: [o.perp.pos[0], o.perp.pos[2]], lastSeenT: this.time, crimeAt: o.at,
+      state: 'shock', t: 0, nerve: o.nerve ?? 0.8, target: null, shockFor: 0, fleeFor: 0, attempts: 0 };
+    this.list.set(ped, w);
+    let pt = o.to ? this.points.get(o.to) : undefined;
+    // no named point: a mission witness goes for a street call box (content: "the red police call box"), the
+    // nearest one whose straight path keeps 6 m clear of the perp, so the chase is a run and not a walk past him
+    if (!pt) {
+      // a box he can walk to in about the content's 25 s (55 m at a fast walk); wider only when there is none
+      // passes: near and clear of the perp, near even if he must pass him (still a chase), then far and clear
+      for (const [maxD, clear] of [[55, true], [55, false], [250, true], [250, false]] as const) {
+        let best: ReportPoint | undefined, bestD = Infinity;
+        for (const r of this.points.values()) {
+          if (r.broken || r.kind !== 'callbox') continue;
+          const dd = Math.hypot(r.x - p.x, r.z - p.z);
+          if (dd < 6 || dd > maxD) continue;
+          if (clear && segPointDist(p.x, p.z, r.x, r.z, o.perp.pos[0], o.perp.pos[2]) < 6) continue;
+          if (dd < bestD) { bestD = dd; best = r; }
+        }
+        if (best) { pt = best; break; }
+      }
+    }
+    if (pt && !pt.broken) {
+      w.target = { kind: pt.kind, id: pt.id, x: pt.x, z: pt.z }; w.state = 'toReport';
+      // slippers: he can't run, but he won't wait for the light either (fh15: stood at the curb 14 m from the box until the timeout)
+      this.port.command(ped, { type: 'goto', x: pt.x, z: pt.z, pace: 'walk', urgent: true });
+      this.emit('heading', { ped, to: pt.kind, id: pt.id, x: pt.x, z: pt.z });
+    } else this.route(w, p);
+    return w;
+  }
+  /** Caught before he reaches the box (within reach and stopped by hand): same as silenced, no report. */
+  caught(ped: string): boolean {
+    const w = this.list.get(ped);
+    if (!w || w.state === 'filed' || w.state === 'silenced' || w.state === 'calling' && w.t > CALL_TIME[w.target?.kind ?? 'callbox'] * 0.8) return false;
+    w.state = 'silenced'; w.t = 0; this.port.command(ped, { type: 'release' }); this.emit('silenced', { ped, how: 'caught' }); return true;
+  }
+  /** Out of time (the content's "reaches the box in about 25 s" ran out): he's at the box, the report goes in next think. */
+  hurry(ped: string): boolean {
+    const w = this.list.get(ped);
+    if (!w || w.state === 'filed' || w.state === 'silenced' || w.state === 'dead') return false;
+    if (!w.target) { const p = this.port.ped(ped); this.route(w, p); if (!w.target) return false; }
+    if (w.state !== 'calling') this.emit('calling', { ped, via: w.target.kind, id: w.target.id, duration: 0 });
+    w.state = 'calling'; w.t = CALL_TIME[w.target.kind]; return true;
+  }
+  /** The state a mission reads (enlisted witnesses stay listed until the mission asks). */
+  stateOf(ped: string): WitnessState | null { return this.list.get(ped)?.state ?? null; }
 
   /** Threaten a witness. Armed and close works better; fails on the brave, who then panic and run harder. */
   intimidate(ped: string, by: { armed: boolean; dist: number }): 'silenced' | 'panicked' | 'none' {

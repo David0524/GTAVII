@@ -1,0 +1,36 @@
+{
+ "begin": {
+  "idx": 3,
+  "text": "Turn her south, back to 33rd"
+ },
+ "samples": [
+  {
+   "horse": null,
+   "herd": null
+  },
+  {
+   "horse": null,
+   "herd": null
+  },
+  {
+   "horse": null,
+   "herd": null
+  },
+  {
+   "horse": null,
+   "herd": null
+  },
+  {
+   "horse": null,
+   "herd": null
+  },
+  {
+   "horse": null,
+   "herd": null
+  }
+ ],
+ "drawn": null,
+ "moved": null,
+ "shot": "horse.jpg",
+ "pageErrors": []
+}

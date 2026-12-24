@@ -24,6 +24,7 @@ import { RapierWorldQuery } from './RapierWorldQuery';
 import { Body, bodyColor, carMesh, CLOTH, Fx, PropMeshes, type Pose } from './Visuals';
 import { Hud, btn, el } from './Hud';
 import { Overlays } from './Overlays';
+import { mountTuningPanel } from './TuningPanel';
 import { plateFor } from '../appearance';
 
 /**
@@ -230,7 +231,7 @@ export async function runGameplayScene() {
     if (k === 'KeyB') intimidate();
     if (k === 'KeyH') g.use(g.reg.items.has('item.bandage') ? 'item.bandage' : 'item.first_aid');
     if (k === 'KeyO') overlays.setEnabled(!overlays.enabled);
-    if (k === 'KeyE') interact();
+    if (k === 'KeyE' || k === 'KeyF') interact(); // F is the engine's 'use' key; E kept for old muscle memory
     if (/^Digit[1-7]$/.test(k)) { const ws = g.inv.weapons(lead); const w = ws[+k.slice(5) - 1]; if (w) g.equip(w); }
     if (k === 'F9') cabinet.start('arcade.night_owl'); if (k === 'F10') cabinet.start('arcade.dead_eye');
     if (k === 'F5') go('lot'); if (k === 'F6') go('yard'); if (k === 'F7') go('block'); if (k === 'F8') go('shop');
@@ -337,13 +338,42 @@ export async function runGameplayScene() {
   tintPlayer();
   g.on('wear', (e) => { toast(`Changed: ${g.wardrobe.look(e.lead).headline}`); tintPlayer(); });
   g.on('wasted', async (e) => {
-    await hud.titleCard(e.hospital.name.toUpperCase(), `Discharged six hours later.\nBill $${(e.bill / 100).toFixed(2)} · paid $${(e.paid / 100).toFixed(2)}${e.debt ? ` · you owe $${(e.debt / 100).toFixed(2)}` : ''}`);
+    await hud.titleCard(e.hospital.name.toUpperCase(), `Discharged six hours later.\nBill $${(e.bill / 100).toFixed(2)} · paid $${(e.paid / 100).toFixed(2)}${e.debtTotal ? ` · you owe $${(e.debtTotal / 100).toFixed(2)} (the collector takes half of what comes in)` : ''}${e.lostCash ? `\nYour wallet is $${(e.lostCash / 100).toFixed(2)} lighter than it should be.` : ''}`);
+    if (e.checkpoint) { showRetry(); return; }
     go(station === 'block' ? 'block' : 'lot');
   });
+  /** Wasted inside a mission: Retry (the checkpoint, nothing lost) or Give up (the consequences stand). */
+  const showRetry = () => {
+    const E = hud.enc; E.innerHTML = ''; E.style.display = 'block';
+    E.append(Object.assign(el('div', 'who'), { textContent: 'THE JOB WENT WRONG' }));
+    const b = el('div', 'btns');
+    b.append(btn('retry', 'y', () => { g.retryCheckpoint(); E.style.display = 'none'; go(station === 'block' ? 'block' : 'lot'); }));
+    b.append(btn('give up', 'r', () => { g.clearCheckpoint(); E.style.display = 'none'; go(station === 'block' ? 'block' : 'lot'); }));
+    E.appendChild(b);
+  };
+  /** Custody: each way out with its price and the hours it costs (g.custodyView). */
+  const showCustody = () => {
+    const v = g.custodyView(); const E = hud.enc; E.innerHTML = '';
+    if (!v) { E.style.display = 'none'; return; }
+    E.style.display = 'block';
+    E.append(Object.assign(el('div', 'who'), { textContent: `HOLDING · ${g.policeSys.pct(v.precinct).name.toUpperCase()}` }), Object.assign(el('div', 'say'), { textContent: `Fine $${(v.fine / 100).toFixed(2)}${v.priors > 0 ? ` (${v.priors} prior${v.priors > 1 ? 's' : ''} in this house)` : ''}.` }));
+    const b = el('div', 'btns');
+    const label: Record<string, string> = { desk: 'envelope', lawyer: 'lawyer', bail: 'bail', night: 'the night' };
+    for (const o of v.options) {
+      const k = btn(`${label[o.how]} $${(o.cents / 100).toFixed(0)} · ${Math.round(o.hours)}h${o.propertyBack ? ' · property back' : ''}${o.chance !== undefined ? ` · ${Math.round(o.chance * 100)}%` : ''}`, o.how === 'night' ? 'r' : 'y', () => {
+        const ok = g.release(o.how, o.how === 'bail' ? o.by?.[0] : undefined);
+        if (!ok) { hud.say('notice', o.how === 'desk' ? 'The sergeant pushes the envelope back. "Not tonight."' : 'Not enough money.', 3); showCustody(); }
+      });
+      k.title = o.note; if (!o.affordable) k.style.opacity = '0.4';
+      b.append(k);
+    }
+    E.appendChild(b);
+  };
+  g.on('released', (e) => { hud.enc.style.display = 'none'; hud.say('notice', `Out after ${Math.round(e.hoursLost)} hours${e.finePaid ? `, $${(e.finePaid / 100).toFixed(2)} lighter` : ''}.`, 4); go('block'); });
   g.on('arrested', async (e) => {
     showEncounter(null);
-    await hud.titleCard(g.policeSys.pct(e.precinct).name.toUpperCase(), `Booked, a night in the tank, released at seven.\nFine $${(e.fine / 100).toFixed(2)}${e.confiscated.length ? `\nHeld in the property room: ${e.confiscated.map((i: any) => g.reg.item(i.id).name).join(', ')}` : ''}`);
-    go('block');
+    await hud.titleCard(g.policeSys.pct(e.precinct).name.toUpperCase(), `Booked.\nFine $${(e.fine / 100).toFixed(2)}${e.confiscated.length ? `\nHeld in the property room: ${e.confiscated.map((i: any) => g.reg.item(i.id).name).join(', ')}` : ''}`);
+    showCustody();
   });
   g.on('geyser', (e) => { if (e.on) geysers.add(e.id); else geysers.delete(e.id); });
   const geysers = new Set<string>();
@@ -359,6 +389,7 @@ export async function runGameplayScene() {
   let lastRecoil = 0;
   document.getElementById('loading')?.remove();
   go((params.get('station') as Station) ?? 'lot');
+  if (params.has('tune')) mountTuningPanel(g, (t) => hud.say('notice', t, 2.5));
 
   renderer.setAnimationLoop((t) => {
     clock.update(t);
@@ -485,7 +516,7 @@ export async function runGameplayScene() {
         const dead = g.healthSys.state(u.id)?.dead;
         b.pose = dead ? 'dead' : u.state === 'encounter' ? 'aim' : u.speed > 3 ? 'run' : u.speed > 0.2 ? 'walk' : 'idle';
         b.update(dt);
-      } else if (u.kind !== 'helicopter') {
+      } else {
         let cm = copCars.get(u.id);
         if (!cm) { cm = (u as any).parked ? cars.get('b_radio')! : carMesh(u.kind === 'plainclothes' ? 0x4a4038 : 0x1f2a44, u.kind !== 'plainclothes'); if (!(u as any).parked) scene.add(cm); copCars.set(u.id, cm); }
         { const y = inBlockArea(u.x, u.z) ? heightAt(u.x, u.z) : lotY; cm.position.set(u.x, y, u.z); cm.rotation.y = u.yaw; }

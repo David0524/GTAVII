@@ -28,13 +28,21 @@ export class Mixer {
   private masterSum: GainNode; private masterVol: GainNode; private trim: GainNode; private comp: DynamicsCompressorNode;
   readonly limiter: AudioWorkletNode;
   private duckRadio: AudioWorkletNode; private duckAmb: AudioWorkletNode;
+  /** The street (horns, sirens, AI traffic): ducked under any line, keyed or overheard, so dialogue stays intelligible
+   *  (user playtest: "car horns are very loud, especially while there is dialogue"). Dry path and reverb send. */
+  /** Tests: a muted dialogue voice still keys the duckers through here (it reaches no output). */
+  readonly keyOnly: GainNode;
+  private streetLine!: GainNode; private streetLineSend!: GainNode; private lineOn = false;
+  readonly streetIn: GainNode; readonly streetSendIn: GainNode; private duckStreet: AudioWorkletNode; private duckStreetSend: AudioWorkletNode;
   private extFilter: BiquadFilterNode; private extGain: GainNode;
   /** HDR window: world bed and radio dip after loud events (gunfire) so they stay loud without raising the integrated level. */
-  private hdrAmb: GainNode; private hdrRadio: GainNode; private hdrUntil = 0; private hdrDepth = 0;
+  private hdrAmb: GainNode; private hdrRadio: GainNode;
+  /** Room tone input: joins the ambience after the exterior filter (the room you're in isn't 'outside'). */
+  readonly roomIn: GainNode; private roomVol: GainNode; private hdrUntil = 0; private hdrDepth = 0;
   private reverbIn: GainNode; private early: AudioWorkletNode; private fdn: AudioWorkletNode; private reverbOut: GainNode;
   readonly output: AudioNode;
   private nodes: AudioNode[] = [];
-  readonly stats = { limiterGrDb: 0, nans: 0, clips: 0, peakIn: 0, duckRadioDb: 0, over1dB: 0, over3dB: 0, maxGrDb: 0, hdrDb: 0, hdrEvents: 0 };
+  readonly stats = { lineDucks: 0, duckStreetDb: 0, limiterGrDb: 0, nans: 0, clips: 0, peakIn: 0, duckRadioDb: 0, over1dB: 0, over3dB: 0, maxGrDb: 0, hdrDb: 0, hdrEvents: 0 };
   meters: Partial<Record<BusId | 'reverb', AnalyserNode>> = {};
 
   constructor(private ctx: Ctx, q: AudioQuality, destination: AudioNode = ctx.destination) {
@@ -54,7 +62,7 @@ export class Mixer {
     this.duckRadio = duck(-11); this.duckAmb = duck(-5);
     this.duckRadio.port.onmessage = (e) => { this.stats.duckRadioDb = e.data; };
     this.extFilter = ctx.createBiquadFilter(); this.extFilter.type = 'lowpass'; this.extFilter.frequency.value = 20000; this.extFilter.Q.value = 0.5; this.nodes.push(this.extFilter);
-    this.extGain = g(); this.hdrAmb = g(); this.hdrRadio = g();
+    this.extGain = g(); this.hdrAmb = g(); this.hdrRadio = g(); this.roomIn = g(); this.roomVol = g();
 
     for (const b of BUSES) {
       this.busIn[b] = g(); this.busVol[b] = g(); this.sendIn[b] = g(); this.sendVol[b] = g();
@@ -64,10 +72,20 @@ export class Mixer {
       else this.busVol[b].connect(this.masterSum);
       this.sendIn[b].connect(this.sendVol[b]);
     }
+    this.roomIn.connect(this.roomVol).connect(this.hdrAmb);
     this.busVol.dialogue.connect(this.duckRadio, 0, 1);
     this.busVol.dialogue.connect(this.duckAmb, 0, 1);
     this.dialogueUnkeyed = g(); this.dialogueUnkeyedVol = g();
     this.dialogueUnkeyed.connect(this.dialogueUnkeyedVol).connect(this.masterSum);
+    // Street ducker: -10 dB, fast attack (20 ms), ~400 ms release, keyed by every line (keyed and overheard).
+    const street = () => { const n = duck(-4); n.parameters.get('attack')!.value = 0.02; n.parameters.get('release')!.value = 0.4; this.busVol.dialogue.connect(n, 0, 1); this.dialogueUnkeyedVol.connect(n, 0, 1); return n; };
+    this.duckStreet = street(); this.duckStreetSend = street(); this.duckStreet.port.onmessage = (e) => { this.stats.duckStreetDb = Math.min(this.stats.duckStreetDb, e.data); };
+    this.keyOnly = g(); for (const d of [this.duckRadio, this.duckAmb, this.duckStreet, this.duckStreetSend]) this.keyOnly.connect(d, 0, 1);
+    this.streetIn = g(); this.streetSendIn = g();
+    // Line duck: while any line plays the street holds 12 dB down (fast attack, ~400 ms release after the line),
+    // through the gaps between words; the signal ducker above adds a little on loud syllables.
+    this.streetLine = g(); this.streetLineSend = g();
+    this.streetIn.connect(this.streetLine).connect(this.duckStreet, 0, 0).connect(this.busIn.sfx); this.streetSendIn.connect(this.streetLineSend).connect(this.duckStreetSend, 0, 0).connect(this.sendIn.sfx);
 
     this.reverbIn = g(); this.reverbOut = g(1);
     for (const b of BUSES) if (b !== 'ui') this.sendVol[b].connect(this.reverbIn);
@@ -101,6 +119,7 @@ export class Mixer {
     const set = (p: AudioParam) => { if (t < 0.05) p.value = gv; else p.setTargetAtTime(gv, t, 0.03); };
     if (bus === 'master') { set(this.masterVol.gain); return; }
     set(this.busVol[bus].gain); set(this.sendVol[bus].gain);
+    if (bus === 'ambience') set(this.roomVol.gain);
     if (bus === 'dialogue') set(this.dialogueUnkeyedVol.gain);
   }
 
@@ -113,11 +132,21 @@ export class Mixer {
     c.attack.setValueAtTime(L.comp.attack, t); c.release.setValueAtTime(L.comp.release, t);
   }
 
+  /** A line is playing (keyed, phone or overheard): hold the street (horns, sirens, AI traffic) 12 dB down. */
+  setLineActive(on: boolean) {
+    if (on === this.lineOn) return; this.lineOn = on; const t = this.ctx.currentTime, g = on ? Math.pow(10, -12 / 20) : 1, tc = on ? 0.02 / 3 : 0.4 / 3; /* -12 dB reached well inside the 150 ms oversight asked for (horn-line-check D: ~55 ms from the voice starting), 400 ms release */
+    for (const n of [this.streetLine, this.streetLineSend]) { n.gain.cancelScheduledValues(t); n.gain.setTargetAtTime(g, t, tc); }
+    if (on) this.stats.lineDucks++;
+  }
+
   /** Inside a building: exterior ambience through walls and glass. amount 0 = street, 1 = deep inside. */
-  setExterior(amount: number) {
-    const t = this.ctx.currentTime, a = Math.max(0, Math.min(1, amount));
-    this.extFilter.frequency.setTargetAtTime(20000 * Math.pow(650 / 20000, a), t, 0.12);
-    this.extGain.gain.setTargetAtTime(1 - 0.68 * a, t, 0.12);
+  /** `deep` (0..1): an interior deep inside its block (Grand Central's concourse): another 14 dB down, the low-pass halved. */
+  /** Tests: the reverb return's gain (1 = normal). */
+  setReverbReturn(g: number) { this.reverbOut.gain.value = g; }
+  setExterior(amount: number, deep = 0) {
+    const t = this.ctx.currentTime, a = Math.max(0, Math.min(1, amount)), d = Math.max(0, Math.min(1, deep)) * a;
+    this.extFilter.frequency.setTargetAtTime(20000 * Math.pow(650 / 20000, a) * (1 - 0.5 * d), t, 0.12);
+    this.extGain.gain.setTargetAtTime((1 - 0.68 * a) * 10 ** (-14 * d / 20), t, 0.12);
   }
 
   setReverb(p: ReverbParams, tc = 0.4) {

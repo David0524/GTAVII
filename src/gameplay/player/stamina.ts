@@ -13,10 +13,11 @@ export function makeStamina(base: number): StaminaState { return { value: base, 
 export function heatMul(tempF: number) { return 1 + Math.max(0, tempF - HEAT_FROM_F) / 30; }
 
 /** Advance one step. `mode` is what the body is doing. Returns whether sprint is allowed this frame. */
-export function stepStamina(s: StaminaState, dt: number, mode: 'sprint' | 'run' | 'walk' | 'idle', tempF = 80, unlimited = false): boolean {
+/** `drainMul` < 1 makes a sprint last longer (custom shoes: 1/1.1 = +10% sprint) */
+export function stepStamina(s: StaminaState, dt: number, mode: 'sprint' | 'run' | 'walk' | 'idle', tempF = 80, unlimited = false, drainMul = 1): boolean {
   if (unlimited) { s.value = s.max; s.exhausted = false; return true; }
   if (mode === 'sprint' && !s.exhausted) {
-    s.value = Math.max(0, s.value - DRAIN * heatMul(tempF) * dt);
+    s.value = Math.max(0, s.value - DRAIN * heatMul(tempF) * drainMul * dt);
     s.sprintSeconds += dt;
     // fitness: +1 max per 20 s of sprinting, up to +40% of base
     s.max = Math.min(s.base * 1.4, s.base + s.sprintSeconds / 20);

@@ -29,6 +29,8 @@ export interface BuildRequest {
   street: string;
   /** tools that only read the plan (reachRooms.ts): no light is baked, which is most of a build */
   noBake?: boolean;
+  /** record every flat face as a lightmap chart (traced room light: roomLight.ts); the charts stay on the meshes */
+  charts?: boolean;
   /** collectibles resolved to this unit (public/data/interiors/collectibles.json, buildIndex): a marker each */
   collectibles?: { id: string; hint: string; near?: string }[];
   /** story-state tells resolved to this unit (foreshadow.ts UNIT_TELLS keys with the quest key), buildIndex */
@@ -64,7 +66,7 @@ function placeCollectibles(k: Kit, list: { id: string; hint: string; near?: stri
 export function buildInterior(req: BuildRequest): BuiltInterior {
   const t0 = performance.now();
   const u = req.unit;
-  const k = new Kit(u.seed, u.id, req.quality);
+  const k = new Kit(u.seed, u.id, req.quality); if (req.charts) k.charts = true;
   // footprint into unit-local coordinates
   let ring: Float64Array | null = null;
   if (req.ring) {
@@ -104,7 +106,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
       return lm ? { lightmap: lm, uv2: prox.map((p) => p.opaque.uv2 ?? null) } : null;
     })();
   }
-  for (const c of cells) if (c.opaque) delete c.opaque.charts;
+  if (!req.charts) for (const c of cells) if (c.opaque) delete c.opaque.charts;
   // door leaves get a flat ambient light (they move, so they can't be baked in place)
   for (const d of k.doors) fillLight(d.mesh, 0.35);
   for (const m of k.movers) fillLight(m.mesh, 0.8);

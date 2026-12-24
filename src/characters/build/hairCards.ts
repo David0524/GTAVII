@@ -20,9 +20,18 @@ import { Rng } from '../util/rng';
 type V3 = [number, number, number];
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+/** strand LOD at lod 0 (?nostrands: textured cards, for comparison) */
+const STRANDS = !(typeof location !== 'undefined' && location.search.includes('nostrands'));
+const SDENS = typeof location !== 'undefined' && location.search.includes('sdens=') ? +new URLSearchParams(location.search).get('sdens')! : 2.5;
+/** ?partcover: lay part-line roots back along the part */
+const PART_COVER = typeof location !== 'undefined' && location.search.includes('partcover'); // off: the cover read as a raised stripe (open item)
+/** ?clumps: layered textured clump cards (hair_clumps.png: solid cores, feathered edges) instead of the lod-0 strand ribbons:
+ *  wider, flatter cards in layers, plus a hairline row of fine wisp cards (oversight board 110: skullcaps, hard hairline) */
+export const CLUMPS = typeof location !== 'undefined' && location.search.includes('clumps');
+const LIGHT_CARDS = !(typeof location !== 'undefined' && location.search.includes('oldcards'));
 
 /** Styles drawn with cards (the rest stay shells: afros, curls, cornrows, buzz, bald). */
-export const CARD_STYLES = new Set<HairStyle>(['short', 'sidePart', 'slick', 'combOver', 'pompadour', 'shag', 'earLength', 'feathered', 'longStraight', 'bob', 'ponytail', 'braid', 'updo', 'flip']);
+export const CARD_STYLES = new Set<HairStyle>(['short', 'sidePart', 'slick', 'combOver', 'pompadour', 'shag', 'earLength', 'feathered', 'longStraight', 'bob', 'ponytail', 'braid', 'updo', 'flip', 'setCurls', 'pageboy', 'pixie', 'centerPart', 'pressedCurl']);
 
 export interface HeadMap {
   c: V3;
@@ -120,6 +129,10 @@ interface CardStyle {
   width: number;
   /** Lateral wave amplitude (m) and wavelength (m) for wavy textures. */
   wave: number;
+  /** combed straight back (part cover: roots on the part line lie along it instead of splitting away from it) */
+  cover?: (p: V3) => V3;
+  /** Wavelength range (m) of the wave; default 3–6 cm. Set curls are tight (1.2–2 cm). */
+  waveL?: [number, number];
   count: number;
 }
 
@@ -160,10 +173,11 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
     const face = sm(0.2 * r, 0.7 * r, p[2]) * sm(-0.1 * r, 0.3 * r, p[1]);
     return geo(d, [[side, spread + face * 1.5], [[sgn(p[0] - part), -0.3, -0.45], face], [DOWN, (1 - spread * 0.5) * (1 - face)], [NAPE, 0.3 * sm(0, -0.6 * r, p[2])]]);
   };
-  const base = { fringe: 0.05, width: 0.016, wave: 0.0015 + app.hair.texture * 0.004, count: 420 };
+  const base = { fringe: 0.05, width: 0.016, wave: 0.0015 + app.hair.texture * 0.004, count: 420, cover: combed };
   const frontTop = (root: V3) => root[2] > 0.45 * r && root[1] > 0.1 * r;
   switch (style) {
-    case 'slick': return { ...base, fringe: 0.06, flow: combed, len: [0.1, 0.17], cut: () => nape, vol: () => 0.004 * V, lift: (t) => Math.sin(Math.PI * Math.min(1, t * 1.4)) * 0.7 + 0.3, count: 340 };
+    // slicked back: combed straight back and lying on the scalp (pomade): short, flat, no lift, cut above the collar
+    case 'slick': return { ...base, fringe: 0.06, flow: combed, len: [0.06, 0.11], cut: () => nape + 0.045, vol: () => 0.001 * V, lift: (t) => 0.05 + 0.06 * Math.sin(Math.PI * t), count: 520, width: 0.03 };
     case 'short': return { ...base, fringe: 0.045, flow: (p) => { const d = unit(p); const c = combed(p); return [c[0] + sgn(p[0] - part) * 0.25 * Math.max(0, d[1]), c[1], c[2]]; }, len: [0.05, 0.09], cut: () => nape + 0.01, vol: () => 0.007 * V, lift: (t) => 0.5 + 0.5 * Math.sin(Math.PI * t), count: 380 };
     case 'sidePart': return {
       ...base, fringe: 0.05,
@@ -215,8 +229,44 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
     case 'bob': return {
       ...base, fringe: app.hair.parting === 0 ? 0.012 : 0.03,
       flow: (p, root) => (app.hair.parting === 0 && frontTop(root) ? geo(unit(p), [[[0, -0.6, 1], 1]]) : falling(p, 0.45)),
-      len: [0.12, 0.28], cut: (az) => (app.hair.parting === 0 && Math.abs(az) < 0.55 ? ff.browY + 0.004 : chinY - 0.005),
+      len: [0.12, 0.28], cut: (az) => (app.hair.parting === 0 && Math.abs(az) < 0.55 ? ff.browY + 0.014 : chinY - 0.005), // bangs end at the brow (+4 mm hung over a substituted head's eyes: Carmen)
       vol: () => 0.014 * V, lift: (t) => (t < 0.8 ? 0.6 + 0.4 * Math.sin(Math.PI * t / 0.8) : 0.6 * (1 - (t - 0.8) / 0.2) + 0.1), count: 460, wave: 0.001,
+    };
+    // 1970s roller set: lifted and combed back off the face over a teased crown, falling into tight curls
+    // around the ears and jaw (was a shell stack: a blotchy matte helmet at 85 mm, board 83 before)
+    case 'setCurls': return {
+      ...base, fringe: 0.035,
+      flow: (p, root) => (root[2] > 0.2 * r && root[1] > 0 ? combed(p) : falling(p, 0.5)),
+      // set and sprayed: short, dense, in neat regular waves, ends turned under at the ear (oversight board 88: 'a short,
+      // set 1970s perm, dense'; it read as frizz with long loose strands)
+      len: [0.065, 0.105 * Math.max(0.8, L)], cut: () => mouthY + 0.022, vol: (root) => (0.012 + 0.012 * sm(-0.2 * r, 0.7 * r, root[1])) * V,
+      lift: (t) => (t < 0.7 ? 0.35 + 0.3 * Math.sin(Math.PI * t / 0.7) : 0.35 * (1 - (t - 0.7) / 0.3)), count: 640, wave: 0.005, waveL: [0.015, 0.016],
+    };
+    // smooth chin-length pageboy: full bangs, the ends turned under (lift drops to the surface at the tip)
+    case 'pageboy': return {
+      ...base, fringe: 0.012,
+      flow: (p, root) => (frontTop(root) ? geo(unit(p), [[[0, -0.6, 1], 1]]) : falling(p, 0.4)),
+      len: [0.12, 0.26], cut: (az) => (Math.abs(az) < 0.55 ? ff.browY + 0.014 : chinY + 0.005),
+      vol: () => 0.012 * V, lift: (t) => (t < 0.75 ? 0.6 + 0.4 * Math.sin(Math.PI * t / 0.75) : 0.6 * (1 - (t - 0.75) / 0.25)), count: 480, wave: 0.0004,
+    };
+    // pixie crop: short all over, wisps brushed forward onto the brow, tapered nape
+    case 'pixie': return {
+      ...base, fringe: 0.022,
+      flow: (p, root) => (frontTop(root) ? geo(unit(p), [[[sgn(-part || 1) * 0.4, -0.5, 1], 1]]) : combed(p)),
+      len: [0.035, 0.07], cut: () => nape + 0.02, vol: () => 0.005 * V, lift: (t) => 0.5 + 0.5 * Math.sin(Math.PI * t), count: 420,
+    };
+    // long and centre-parted (the early-70s straight look): falls from a middle part, no fringe
+    case 'centerPart': return {
+      ...base, fringe: 0.05,
+      flow: (p) => { const d = unit(p), side: V3 = [sgn(p[0]), -0.9, -0.15]; const face = sm(0.2 * r, 0.7 * r, p[2]) * sm(-0.1 * r, 0.3 * r, p[1]); return geo(d, [[side, 0.6 + face * 1.5], [[sgn(p[0]), -0.3, -0.45], face], [DOWN, 0.7 * (1 - face)], [NAPE, 0.3 * sm(0, -0.6 * r, p[2])]]); },
+      len: [0.3 * L, 0.46 * L], cut: () => neckY - 0.26 * L, vol: () => 0.008 * V, lift: (t) => 0.5 + 0.3 * Math.sin(Math.PI * t), count: 420, width: 0.02,
+    };
+    // pressed and curled: smoothed, then set in soft curls around the head at ear length
+    case 'pressedCurl': return {
+      ...base, fringe: 0.04,
+      flow: (p, root) => (root[2] > 0.25 * r && root[1] > 0.1 * r ? combed(p) : falling(p, 0.6)),
+      len: [0.06, 0.1], cut: () => eyeY - 0.035, vol: (root) => (0.014 + 0.01 * sm(-0.2 * r, 0.7 * r, root[1])) * V,
+      lift: (t) => 0.6 + 0.4 * Math.sin(Math.PI * Math.min(1, t * 1.1)), count: 440, wave: 0.0035, waveL: [0.01, 0.016],
     };
     case 'flip': return {
       ...base, fringe: 0.03, flow: (p) => falling(p, 0.45),
@@ -233,13 +283,13 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
     }
     case 'updo': {
       const bun = unit([0, 0.55, -0.75]);
-      return { ...base, fringe: 0.05, flow: (p) => geo(unit(p), [[bun, 1]]), len: [0.04, 0.2], cut: () => nape, vol: () => 0.006 * V, lift: () => 0.6, count: 340, width: 0.014 };
+      return { ...base, fringe: 0.05, flow: (p) => geo(unit(p), [[bun, 1]]), len: [0.04, 0.2], cut: () => nape, vol: () => 0.003 * V, lift: () => 0.35, count: 380, width: 0.014, wave: 0.0006 }; // drawn smooth to the bun: lies against the head
     }
     default: return { ...base, flow: combed, len: [0.06, 0.1], cut: () => nape, vol: () => 0.006, lift: () => 0.6 };
   }
 }
 
-export interface CardCtx extends GarmentCtx { face: FaceFrame; app: Appearance }
+export interface CardCtx extends GarmentCtx { face: FaceFrame; app: Appearance; strands?: boolean }
 
 /** The hairline a card style uses (shared with the scalp shell under the cards). */
 export function cardHairline(ctx: CardCtx): (az: number) => number {
@@ -256,13 +306,19 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
   const st = styleFor(style, ff, app, neckY);
   const hl = hairlineY(ff, app, st.fringe);
   const rng = new Rng((app.seed ^ 0x9e3779b9) >>> 0);
+  const partX = app.hair.parting * 0.028 * (ff.eyeDist / 0.064);
   const c = map.c, r = ff.headRadius;
-  const hatLine = outfit.hat ? ff.browY + 0.03 * (ff.eyeDist / 0.064) : Infinity;
+  // (a peaked cap is worn low, its band from 1.4 cm over the brow: build/accessories.ts; rooted up to 3 cm, cards grew out through it)
+  const hatLine = outfit.hat && outfit.hat.kind !== 'pillbox' && outfit.hat.kind !== 'bellhopCap' ? ff.browY + (outfit.hat.kind === 'policeCap' || outfit.hat.kind === 'peakedCap' ? 0.02 : 0.03) * (ff.eyeDist / 0.064) : Infinity;
   const thinCrown = app.hair.thinning > 0.6 && style !== 'combOver';
   // narrower, more numerous cards (each carries ~35 textured strands): wide cards read as flat
   // ribbons; the same coverage from 0.62x width and 1.6x count breaks the mass into clumps
-  const count = Math.round(st.count * 1.6 * (lod === 0 ? 1 : 0.55) * (style === 'combOver' ? 1 : 1 - app.hair.thinning * 0.35));
-  const width = st.width * 0.62 * (lod === 0 ? 1 : 1.4);
+  // light hair (white, grey, blond) shows its card structure: no dark gaps hide the sheets, and every card edge
+  // catches light. 2.5x the cards at 0.6x the width for the same coverage (Nick, Odessa: "stacked paper")
+  const hc0 = lin(app.hair.color), lum0 = 0.3 * hc0[0] + 0.6 * hc0[1] + 0.1 * hc0[2];
+  const light = LIGHT_CARDS ? sm(0.12, 0.35, lum0 + (0.45 - lum0) * app.hair.grey) : 0;
+  const count = Math.round((CLUMPS ? 0.55 : 1) * st.count * 1.6 * (lod === 0 ? 1 : 0.55) * (style === 'combOver' ? 1 : 1 - app.hair.thinning * 0.35) * (1 + 1.5 * light));
+  const width = (CLUMPS ? 2.3 : 1) * st.width * 0.62 * (lod === 0 ? 1 : 1.4) * (1 - (style === 'slick' ? 0 : 0.4) * light); // slicked hair is broad combed ribbons: narrowing opened gaps
   const segLen = lod === 0 ? 0.015 : 0.026;
   const col = lin(app.hair.color);
   const tip = col.map((x) => Math.min(1, x * 1.2 + 0.015)) as V3;
@@ -276,6 +332,49 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
   const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
   const norm = (v: V3): V3 => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  // ---- strand LOD (lod 0: close-ups): each card's path carries a clump of thin strand ribbons ----
+  // At 85 mm a textured card reads as a flat sheet (its edges, its one plane). Here the card is only
+  // a guide: ~1 strand per 0.6 mm of its width, spread across it and in depth, converging toward the
+  // tip (a clump), each with its own length, frizz and ribbon orientation (random about the strand
+  // axis, so no viewing angle sees the whole clump edge-on). uv.x = strand id + across, m1.w = 3.
+  let strandId = 0;
+  const strands = (path: { p: V3; n: V3; tg: V3; bt: V3; w: number; wv: number; tt: number }[], ci: number) => {
+    if (path.length < 2) return;
+    const w0 = path[0].w;
+    const K = Math.max(4, Math.round((w0 / 0.0006) * (style === 'slick' ? 0.8 : 1) * SDENS));
+    const sw0 = 0.00055 * (1 + 0.6 * light); // white hair: a little wider (alpha carries the softness)
+    // combed-back styles (a bun, slicked hair) lie against the head in smooth clumps; others keep some frizz and depth
+    const sleek = style === 'updo' || style === 'slick' || style === 'ponytail' || style === 'setCurls'; // a roller set is sprayed in place
+    const tight = style === 'slick' ? 0.25 : sleek ? 0.75 : 0.5 + 0.3 * rng.next(); // how much the clump narrows at the tip
+    for (let k = 0; k < K; k++) {
+      const ax = rng.range(-0.5, 0.5), dz = rng.range(-0.5, 0.5) * w0 * (sleek ? 0.15 : 0.45);
+      const lenF = 1 - Math.pow(rng.next(), 2.5) * 0.45, rot = rng.range(0, Math.PI);
+      const fA = rng.range(0, 0.0012) * (sleek ? 0.2 : 1), fPh = rng.range(0, 6.28), fL = rng.range(0.015, 0.035);
+      const cr = Math.cos(rot), sr = Math.sin(rot);
+      const last = Math.max(1, Math.round((path.length - 1) * lenF));
+      const id = strandId++;
+      let prev: number[] | null = null;
+      for (let i = 0; i <= last; i++) {
+        const q = path[i], tt = q.tt;
+        const conv = 1 - tight * sm(0.2, 1, tt);
+        const fr = fA * sm(0, 0.4, tt) * Math.sin(fPh + (tt * 0.1) / fL * 6.28);
+        const across = ax * q.w * conv + q.wv, depth = dz * conv + fr;
+        const c0: V3 = [q.p[0] + q.bt[0] * across + q.n[0] * depth, q.p[1] + q.bt[1] * across + q.n[1] * depth, q.p[2] + q.bt[2] * across + q.n[2] * depth];
+        // ribbon direction: rotated about the strand axis
+        const rd: V3 = norm([q.bt[0] * cr + q.n[0] * sr, q.bt[1] * cr + q.n[1] * sr, q.bt[2] * cr + q.n[2] * sr]);
+        const ws = sw0 * (1 - 0.65 * (i / last));
+        const row: number[] = [];
+        for (const side of [-0.5, 0.5]) {
+          const v: V3 = [c0[0] + rd[0] * ws * side, c0[1] + rd[1] * ws * side, c0[2] + rd[2] * ws * side];
+          skin(v[1], sj, sw);
+          row.push(mb.vertex(v, q.n, sj, sw, { cA: col, cB: tip, m0: [Math.min(1, Math.max(0, 0.5 + dz / (w0 * 0.45))), 1, (i / last) * lenF, app.hair.texture], m1: [KIND.hair, 4, grey, 3] }, [id + side + 0.5, (i / last) * lenF]));
+        }
+        if (prev) { mb.tri(prev[0], row[0], row[1]); mb.tri(prev[0], row[1], prev[1]); }
+        prev = row;
+      }
+    }
+    void ci;
+  };
   // ---- roots: stratified directions over the scalp inside the hairline -----------------------
   const roots: V3[] = [];
   let tries = 0;
@@ -300,7 +399,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
     const vol = st.vol(rootRel);
     const az0 = Math.atan2(d0[0], d0[2]);
     const cutY = st.cut(az0) - rng.range(0, 0.012);
-    const wavePh = rng.range(0, Math.PI * 2), waveL = rng.range(0.03, 0.06);
+    const wavePh = rng.range(0, Math.PI * 2), waveL = rng.range(...(st.waveL ?? [0.03, 0.06]));
     // integrate the flow on the head-map surface
     const pts: { p: V3; n: V3; t: number }[] = [];
     let d = d0, s = 0;
@@ -310,13 +409,22 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       const t = s / len;
       const off = 0.0015 + vol * layer * st.lift(t, rootRel) + layer * 0.0015;
       const p = map.at(d, off);
+      // below the ears the head map's radial projection can land on the neck or shoulders: a strand
+      // that jumps (step far longer than ds) or leaves the skull's radius ends there
+      if (i > 0) {
+        const q = pts[pts.length - 1].p, jump = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+        const R0 = Math.hypot(rootRel[0], rootRel[1], rootRel[2]), Rp = Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]);
+        if (jump > ds * 3 + 0.004 || Rp > R0 * 1.2 + 0.01) break;
+      }
       pts.push({ p, n: d, t });
       if (p[1] < cutY && i > 1) break;
       // never across the eyes or cheeks (fringes stop at the brow)
       const azp = Math.atan2(p[0] - c[0], p[2] - c[2]);
       if (i > 1 && Math.abs(azp) < 0.95 && p[1] < ff.browY - 0.004) break;
       const rel: V3 = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
-      let f = st.flow(rel, rootRel, t);
+      // the part line: both sides fall away from it, leaving a skin-coloured sliver down a centre-parted fringe (oversight,
+      // Carmen). Roots within ~1 cm of the part on the upper head lie back along it instead
+      let f = PART_COVER && st.cover && Math.abs(rootRel[0] - partX) < 0.011 * (ff.eyeDist / 0.064) && rootRel[1] > 0.2 * r && rootRel[2] < 0.55 * r ? st.cover(rel) : st.flow(rel, rootRel, t);
       // project the flow onto the tangent plane of the radial direction
       const dn = f[0] * d[0] + f[1] * d[1] + f[2] * d[2];
       const fp: V3 = [f[0] - d[0] * dn, f[1] - d[1] * dn, f[2] - d[2] * dn];
@@ -334,7 +442,8 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
     const tLen = pts[total].t || 1;
     // each card twisted about its strand axis (±~30°, more toward the tip) and lifted by its raised
     // edge: cards lying tangent to the scalp read as flat layered sheets on the crown
-    const twist = (rng.next() - 0.5) * 1.05;
+    const twist = (rng.next() - 0.5) * (style === 'slick' ? 0.12 : 1.05) * (CLUMPS ? 0 : 1); // slicked hair lies flat
+    const path: { p: V3; n: V3; tg: V3; bt: V3; w: number; wv: number; tt: number }[] = [];
     for (let i = 0; i <= nseg; i++) {
       const f = (i / nseg) * total, i0 = Math.min(total - 1, Math.floor(f)), u = f - i0;
       const p: V3 = [0, 1, 2].map((k) => pts[i0].p[k] + (pts[i0 + 1].p[k] - pts[i0].p[k]) * u) as V3;
@@ -344,12 +453,14 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       const tg = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
       const bn = norm(cross(n, tg));
       const tt = i / nseg;
-      const w = width * (1 - 0.55 * tt) * (0.8 + 0.4 * rng.next());
+      const w = width * (1 - (style === 'slick' ? 0.25 : 0.55) * tt) * (0.8 + 0.4 * rng.next()); // slicked hair: broad overlapping cards (a combed surface)
       const wv = st.wave * Math.sin(wavePh + (tt * len) / waveL * Math.PI * 2) * sm(0, 0.2, tt);
       const row: number[] = [];
       const tw = twist * (0.6 + 0.4 * tt), ct = Math.cos(tw), stw = Math.sin(tw);
       const bt: V3 = [bn[0] * ct + n[0] * stw, bn[1] * ct + n[1] * stw, bn[2] * ct + n[2] * stw];
       const lift = Math.abs(stw) * w * 0.5;
+      path.push({ p: [p[0] + n[0] * lift, p[1] + n[1] * lift, p[2] + n[2] * lift], n, tg, bt, w, wv, tt });
+      if (STRANDS && ctx.strands && !CLUMPS) continue;
       for (const side of [-0.5, 0.5]) {
         const q: V3 = [p[0] + bt[0] * (w * side + wv) + n[0] * lift, p[1] + bt[1] * (w * side + wv) + n[1] * lift, p[2] + bt[2] * (w * side + wv) + n[2] * lift];
         skin(q[1], sj, sw);
@@ -359,6 +470,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
       }
       rows.push(row);
     }
+    if (STRANDS && ctx.strands && !CLUMPS) { strands(path, ci); continue; }
     for (let i = 0; i + 1 < rows.length; i++) { mb.tri(rows[i][0], rows[i + 1][0], rows[i + 1][1]); mb.tri(rows[i][0], rows[i + 1][1], rows[i][1]); }
   }
   // ---- ponytail / braid / bun --------------------------------------------------------------

@@ -1,0 +1,1 @@
+{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":73730,"1024":210918,"2048":767760},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/textures/masters/packed/brownstone/albedo.png","size":[2048,2048]}

@@ -57,9 +57,11 @@
     "o3"
   ],
   "rewards": {
-    "text": "$30 a night; bets"
+    "text": "$30 a night; bets",
+    "money": 900,
+    "payNote": "$30 a night; the bets on the last card."
   },
-  "where": "Penn Square Garden (invented fight cards)",
+  "where": "Madison Square Garden (invented fight cards)",
   "systems": [
     "melee",
     "betting",
@@ -67,5 +69,35 @@
   ],
   "mobile": "Ejections are soft-lock takedowns.",
   "rank": 16,
-  "slice": false
+  "slice": false,
+  "durationMin": 20,
+  "heat": 1,
+  "discoveryNotify": "toast",
+  "markets": [
+    {
+      "id": "mkt.fight_last_card",
+      "kind": "fight",
+      "title": "Madison Square Garden, Friday: the last card",
+      "runners": [
+        {
+          "name": "'Iron' Eddie Mallory",
+          "rating": 82
+        },
+        {
+          "name": "Benny Cruz",
+          "rating": 74
+        }
+      ],
+      "fixed": {
+        "runner": "Benny Cruz",
+        "note": "Augie's people paid Mallory to go down in the 6th. Teddy, working the door, sees the bagman; Nick bets ringside. Tell Nick (he bets Cruz and wins), or don't (he bets Mallory and loses)."
+      }
+    }
+  ],
+  "marketsNote": "Gameplay betting: openFight at the bookie's odds; fixMarket per 'fixed'. Fighter names match street_text's fight card.",
+  "start": {
+    "type": "talk",
+    "at": "interior.garden_lobby",
+    "who": "char.augustus_kitt"
+  }
 }

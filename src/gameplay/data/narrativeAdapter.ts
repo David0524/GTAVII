@@ -9,7 +9,9 @@ import { DEFAULT_CONTENT, WEAPONS } from './defaults';
 import type { GunTier } from '../items/guns';
 
 type Json = Record<string, any>;
-export interface NarrativeFiles { ammo?: Json; consumables?: Json; keys?: Json; evidence?: Json; weapons?: Json; shops?: Json; precincts?: Json }
+export interface NarrativeFiles { ammo?: Json; consumables?: Json; keys?: Json; evidence?: Json; /** content/items/quest.json: quest items (sugar, extinguisher, postcards...) */ quest?: Json; weapons?: Json; shops?: Json; precincts?: Json;
+  /** content/luxury.json and content/brands.json: carried through as they are, the facade loads them */
+  luxury?: unknown; brands?: unknown }
 
 const cents = (d: unknown) => (typeof d === 'number' ? Math.round(d * 100) : 0);
 const base = (id: string) => WEAPONS.find((w) => w.id === id)!;
@@ -64,6 +66,12 @@ const AREAS: Record<string, { area: number[]; station: [number, number] }> = {
 };
 function rect(x0: number, x1: number, z0: number, z1: number) { return [x0, z0, x1, z0, x1, z1, x0, z1]; }
 
+/** the gun permit flag (per lead: `flag.gun_permit.<lead>`); the facade's permit application sets it */
+export const PERMIT_FLAG = 'flag.gun_permit';
+
+/** gameplay's placeholder item ids → narrative's canon ids (loadouts, old saves, debug calls); resolved by giveItem */
+export const LEGACY_ITEM_IDS: Record<string, string> = { 'item.service': 'item.revolver_service', 'item.snub': 'item.mercer_38_pocketbook', 'item.knife': 'item.straight_razor', 'item.bandage': 'item.first_aid' };
+
 export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = () => {}): GameplayContent {
   const items: ItemDef[] = [];
   const weapons: WeaponDef[] = [...DEFAULT_CONTENT.weapons.filter((w) => w.id === 'weapon.fists')];
@@ -72,6 +80,8 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
   for (const c of f.consumables?.items ?? []) add({ id: c.id, name: c.name, kind: 'consumable', price: cents(c.price), stack: 10, sellable: false, ...effect(c.effect) });
   for (const k of f.keys?.items ?? []) add({ id: k.id, name: k.name, kind: 'key', price: 0, stack: 1, sellable: false });
   for (const e of f.evidence?.items ?? []) add({ id: e.id, name: e.name, kind: e.id.startsWith('item.photo') || e.id.startsWith('item.print') ? 'photo' : 'evidence', price: 0, stack: 20, sellable: false });
+  // quest items (narrative content/items/quest.json): carried, not sold; pick-ups and deliveries hand them over
+  for (const q of (f.quest?.items ?? []) as { id: string; name?: string }[]) if (q?.id) add({ id: q.id, name: q.name ?? q.id, kind: 'misc', price: 0, stack: 20, sellable: false } as never);
   for (const w of f.weapons?.weapons ?? []) {
     const arch = ARCHETYPE[w.class];
     if (!arch) { warn(`weapon ${w.id}: unknown class "${w.class}"`); continue; }
@@ -79,7 +89,7 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
     const wid = w.id.replace(/^item\./, 'weapon.');
     const melee = b.class === 'melee';
     const ammo = melee ? undefined : CALIBRE.find(([re]) => re.test(w.id) || re.test(w.name))?.[1];
-    if (!melee && !ammo) { warn(`weapon ${w.id}: no calibre`); continue; }
+    if (!melee && !ammo) { warn(`weapon ${w.id}: no caliber`); continue; }
     if (ammo && !items.some((i) => i.id === ammo)) add({ id: ammo, name: `${ammo.replace('item.ammo_', '')} rounds (box)`, kind: 'ammo', ammo, rounds: ROUNDS[ammo] ?? 50, price: 600, stack: 999, sellable: true, illicit: true });
     weapons.push({ ...b, id: wid, name: w.name, damage: Math.round(b.damage * (arch.dmg ?? 1)), magazine: melee ? undefined : arch.mag ?? b.magazine, ammo, bulk: arch.bulk, ...(melee && w.id.includes('razor') ? { melee: { ...b.melee!, bleed: 2.2 } } : {}) });
     const handgun = !melee && b.class === 'handgun';
@@ -87,9 +97,11 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
   }
   // shops: item ids are stocked; "thing $price" strings become misc items
   const shops: ShopDef[] = [];
+  const clothing: { shop: string; sells: string[] }[] = [];
   for (const s of f.shops?.shops ?? []) {
     const kind = SHOP_KIND[s.type]; if (!kind) { warn(`shop ${s.id}: unknown type ${s.type}`); continue; }
-    if (kind === 'clothing') continue; // outfits come from content/outfits (wardrobe)
+    // clothing stores sell pieces (items/clothing.ts Closet): the strings go to the closet, the store stays a shop for hours and place
+    if (kind === 'clothing') { clothing.push({ shop: s.id, sells: (s.sells ?? []).filter((x: unknown): x is string => typeof x === 'string') }); shops.push({ id: s.id, name: s.name ?? s.id.replace('shop.', '').replace(/_/g, ' '), kind, at: s.biz, markup: 1, buyback: 0, stock: [] }); continue; }
     const econ = SHOP_ECON[kind];
     const stock: ShopDef['stock'] = [];
     for (const x of s.sells ?? []) {
@@ -101,7 +113,8 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
       add({ id, name: m[1][0].toUpperCase() + m[1].slice(1), kind: 'misc', price: m[3] ? Math.round(+m[2]) : cents(+m[2]), stack: 5, sellable: kind === 'pawn' });
       stock.push({ item: id, qty: 8 });
     }
-    shops.push({ id: s.id, name: s.name ?? s.id.replace('shop.', '').replace(/_/g, ' '), kind, at: s.biz, markup: econ.markup, buyback: econ.buyback, buysKinds: econ.buys, stock });
+    // a licensed gun dealer sells firearms and ammunition only to a permit holder (New York's permit law); the fence doesn't ask
+    shops.push({ id: s.id, name: s.name ?? s.id.replace('shop.', '').replace(/_/g, ' '), kind, at: s.biz, markup: econ.markup, buyback: econ.buyback, buysKinds: econ.buys, stock, ...(s.type === 'guns' ? { permit: PERMIT_FLAG } : {}) });
   }
   const precincts: PrecinctDef[] = [];
   for (const p of f.precincts?.precincts ?? []) {
@@ -118,9 +131,11 @@ export function adaptNarrative(f: NarrativeFiles, warn: (m: string) => void = ()
     outfits: DEFAULT_CONTENT.outfits, garments: DEFAULT_CONTENT.garments,
     precincts: precincts.length ? precincts : DEFAULT_CONTENT.precincts,
     leads: DEFAULT_CONTENT.leads,
+    clothing,
+    luxury: f.luxury, brands: f.brands,
   };
   // leads' start items must exist: swap placeholders for narrative equivalents
-  const swap: Record<string, string> = { 'item.service': 'item.revolver_service', 'item.snub': 'item.mercer_38_pocketbook', 'item.knife': 'item.straight_razor', 'item.bandage': 'item.first_aid' };
+  const swap = LEGACY_ITEM_IDS;
   out.leads = out.leads.map((l) => ({ ...l, startItems: l.startItems.map((s) => (out.items.some((i) => i.id === s.id) ? s : swap[s.id] && out.items.some((i) => i.id === swap[s.id]) ? { ...s, id: swap[s.id] } : null)).filter((x): x is { id: string; qty: number } => !!x) }));
   return out;
 }

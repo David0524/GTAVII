@@ -1,0 +1,74 @@
+{
+  "id": "mission.side_lost_shoe",
+  "kind": "side",
+  "title": "Four Minutes to the Showing",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The model with one shoe",
+      "script": "dlg.enc_lost_shoe_1"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "The freight elevator, 37th & 7th",
+      "to": "W 37th St & 7th Ave",
+      "radius": 10,
+      "pickup": "item.showroom_shoe"
+    },
+    {
+      "id": "o3",
+      "type": "deliver",
+      "text": "Shoe to the seventh-floor showroom",
+      "item": "item.showroom_shoe",
+      "to": "W 37th St & 6th Ave",
+      "radius": 8,
+      "softTimerS": 240,
+      "note": "Soft timer: late still pays $5 and a different line is not needed; she just runs in."
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$10 ($5 if late)",
+    "money": 10,
+    "payNote": "Small stranger (density pass): $10 ($5 if late)"
+  },
+  "where": "Garment showrooms, W 37th St, 6th–7th Aves",
+  "systems": [
+    "garment district crowds",
+    "freight elevators"
+  ],
+  "mobile": "Soft timer only changes the pay.",
+  "rank": 77,
+  "slice": false,
+  "durationMin": 4,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.fit_model"
+  ],
+  "density": {
+    "fills": "W 36th–38th St between 6th and 7th",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 37th St & 6th Ave"
+  }
+}

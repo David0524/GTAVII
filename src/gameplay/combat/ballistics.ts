@@ -24,13 +24,21 @@ const FLESH_POWER = 1.0;
 const NEAR_MISS_R = 1.6;
 const MAX_SURFACES = 4;
 
-export function resolveShots(shots: { shooter: string; ray: ShotRay }[], actors: readonly ActorHitbox[], world: WorldQuery, tyres: readonly TyreShape[] = []): ShotResult[] {
+/**
+ * `vehicleOf(shooter)`: the car the shooter is sitting in, whose shell (body, engine block, tyres) his own rounds pass
+ * through. Everyone else's rounds hit it, and its occupants through the glass (engine 2026-12-03: AI rounds can now hit
+ * the car the player drives). Ids match bare, as `veh:<id>`, and with a `:part` suffix.
+ */
+export function resolveShots(shots: { shooter: string; ray: ShotRay }[], actors: readonly ActorHitbox[], world: WorldQuery, tyres: readonly TyreShape[] = [], vehicleOf: (shooter: string) => string | null | undefined = () => null): ShotResult[] {
   const out: ShotResult[] = [];
-  for (const { shooter, ray } of shots) out.push(resolveOne(shooter, ray, actors, world, tyres));
+  for (const { shooter, ray } of shots) out.push(resolveOne(shooter, ray, actors, world, tyres, vehicleOf(shooter) ?? null));
   return out;
 }
 
-function resolveOne(shooter: string, ray: ShotRay, actors: readonly ActorHitbox[], world: WorldQuery, tyres: readonly TyreShape[]): ShotResult {
+/** is this world id part of vehicle `v` (bare, `veh:` prefixed, or a `:part` of it)? */
+export function partOfVehicle(id: string, v: string) { const bare = (x: string) => x.replace(/^veh:/, ''); const b = bare(id), w = bare(v); return b === w || b.startsWith(`${w}:`); }
+
+function resolveOne(shooter: string, ray: ShotRay, actors: readonly ActorHitbox[], world: WorldQuery, tyres: readonly TyreShape[], ownVehicle: string | null = null): ShotResult {
   const o = ray.origin, d = ray.dir;
   // Broadphase: candidate actors whose bounding sphere the ray passes within range.
   const cands: { a: ActorHitbox; t: number }[] = [];
@@ -76,6 +84,7 @@ function resolveOne(shooter: string, ray: ShotRay, actors: readonly ActorHitbox[
     }
     // tyres before this surface (a wheel sits outside the body shell)
     for (const ty of tyres) {
+      if (ownVehicle && partOfVehicle(ty.vehicleId, ownVehicle)) continue;
       if (tyreHits.some((h) => h.vehicleId === ty.vehicleId && h.wheel === ty.wheel)) continue;
       const oc = sub(ty.c, o), tc = dot(oc, d);
       if (tc < t0 || tc > tw) continue;
@@ -83,6 +92,8 @@ function resolveOne(shooter: string, ray: ShotRay, actors: readonly ActorHitbox[
     }
     if (power <= 0) { end = add(o, scale(d, actorHits.length ? actorHits[actorHits.length - 1].dist : tw)); break; }
     if (!hit) { end = add(o, scale(d, ray.range)); break; }
+    // the shooter's own car: the round leaves through it at no cost (out of the window he's shooting from)
+    if (ownVehicle && partOfVehicle(hit.id, ownVehicle)) { t0 = tw + (hit.thickness ?? DEFAULT_THICKNESS[hit.material]) + 0.01; s--; if (t0 >= ray.range) { end = add(o, scale(d, ray.range)); break; } continue; }
     const p = add(o, scale(d, tw));
     const thick = hit.thickness ?? DEFAULT_THICKNESS[hit.material];
     const cost = RESIST[hit.material] * thick;

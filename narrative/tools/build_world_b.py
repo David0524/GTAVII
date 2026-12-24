@@ -48,7 +48,7 @@ radio = {"_note": "Invented stations with no call letters or dial frequencies (r
    "dj": {"name": "Harold Vance (anchor) and a rotating 'Man on the Street'", "voice": "Clipped, worried, municipal"},
    "patter": [
      {"text": "The Hourly. The city's borrowing again. The comptroller says, quote, 'again.'"},
-     {"text": "Hudson Union asks you to set your air-conditioner to seventy-eight. Or off."},
+     {"text": "Confused Edison asks you to set your air-conditioner to seventy-eight. Or off."},
      {"text": "Traffic: Thirty-Seventh is a parking lot. Thirty-Seventh is always a parking lot."},
      {"text": "Signals are dark from Twenty-Sixth to Thirty-Fourth. Treat every crossing as a stop.", "context": "brownout"},
      {"text": "We interrupt: the President will address the nation from the White House at nine.", "date": "1974-08-08"},
@@ -95,12 +95,12 @@ street = {"_note": "Graffiti tags (invented writers; real 1970s writers' tags av
    {"title": "OPEN CALL! KETTLE & CRANE PICTURES SEEKS 'NEW YORK FACES' FOR NIGHT RATE", "acts": [1, 2], "where": "Hell's Kitchen, 8th Ave"},
    {"title": "VELVET MOON: 'FIST OF THE PAPER TIGER' · 'HOUSE OF THE WAX SAINT' · 'THUNDER OF THE SILVER FIST'", "acts": [1, 2, 3], "where": "W 42nd St marquee and one-sheets",
     "note": "Invented grindhouse titles. The engine rotates triple bills weekly."},
-   {"title": "PENN SQUARE GARDEN — FRIDAY: 'IRON' EDDIE MALLORY vs. BENNY 'THE BELL' OKORO — 10 ROUNDS", "acts": [1, 2], "where": "Penn Station, 8th Ave", "note": "Invented boxers."},
+   {"title": "MADISON SQUARE GARDEN — FRIDAY: 'IRON' EDDIE MALLORY vs. BENNY 'THE BELL' OKORO — 10 ROUNDS", "acts": [1, 2], "where": "Penn Station, 8th Ave", "note": "Invented boxers."},
    {"title": "BLOCK PARTY — W 46TH ST — SAT & SUN — BAND, RAFFLE, FAN PRIZE", "acts": [1, 2, 3], "where": "Hell's Kitchen (matches the boundaries blocker)"},
-   {"title": "CONSERVE! TURN IT OFF — HUDSON UNION", "acts": [1, 2], "where": "Subway cars, bus shelters"},
+   {"title": "CONSERVE! TURN IT OFF — CONFUSED EDISON", "acts": [1, 2], "where": "Subway cars, bus shelters"},
    {"title": "LOST: ORANGE CAT 'COMMISSIONER'. ANSWERS TO NOTHING. REWARD.", "acts": [1, 2, 3], "where": "Penn South lampposts"},
    {"title": "ROOF FUND — SACRED HEART AND ALL SAINTS — GIVE WHAT YOU CAN", "acts": [2, 3], "where": "W 31st St church doors"},
-   {"title": "한국어 교실 — KOREAN CLASSES FOR CHILDREN — SATURDAYS — HANYANG HOUSE", "acts": [1, 2, 3], "where": "W 32nd St"},
+   {"title": "한국어 교실 — KOREAN CLASSES — SATURDAYS — HANYANG HOUSE", "acts": [1, 2, 3], "where": "W 32nd St"},
    {"title": "ΧΟΡΟΣ — GREEK DANCE — KASTORIAN SOCIETY — AUGUST 15", "acts": [2], "where": "Fur District"},
    {"title": "ROOMS — WEEKLY — NO QUESTIONS — INQUIRE DESK", "acts": [1, 2, 3], "where": "8th Ave hotel doors"},
    {"title": "MARCH! FRIDAY AUG 23 — CORWIN TO HERALD SQ — WHO OWNS THE TENDERLOIN?", "acts": [3], "where": "Everywhere on Broadway"},
@@ -126,7 +126,7 @@ for key, at, ctx, lines in GRATES:
          "lines": [{"id": f"l{i + 1}", "speaker": s, "emotion": e, "text": t} for i, (s, e, t) in enumerate(lines)]}
     (C / "dialogue" / f"amb_grate_{key}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     t = {"id": f"trigger.grate_{key}", "volume": {"at": at, "radius": 10}, "when": {"flags": [], "time": ["07:00", "02:00"], "weather": ["any"]},
-         "once": False, "cooldownMin": 240,
+         "once": False, "cooldownMin": 720,
          "do": [{"type": "overhear", "script": f"dlg.amb_grate_{key}", "at": at, "radius": 10, "falloff": "soft"}]}
     (C / "triggers" / f"grate_{key}.json").write_text(json.dumps(t, ensure_ascii=False, indent=2) + "\n")
 
@@ -175,7 +175,7 @@ dress = {"_note": "Dressing and ambient text for enterable interiors, per act. '
     "text": ["LISLE & ASSOCIATES", "(If B1) SEALED — BY ORDER OF THE SPECIAL PROSECUTOR"], "people": ["char.howard_lisle", "char.marjorie_kell"],
     "sound": "A ticking clock, the typewriter, then silence"},
    {"interior": "interior.herald_lunch_counter", "props": ["U-shaped counter", "chrome stools", "pie stands", "the fur salon sign upstairs"],
-    "text": ["LACY'S — LUNCH COUNTER", "TODAY: TUNA MELT 95¢"], "people": ["char.ruth_calloway", "npc.lunch_counter_regular", "npc.shopper"],
+    "text": ["MERCY'S — LUNCH COUNTER", "TODAY: TUNA MELT 95¢"], "people": ["char.ruth_calloway", "npc.lunch_counter_regular", "npc.shopper"],
     "sound": "Store announcements, cash registers, a milkshake mixer"}]}}
 (C / "radio.json").write_text(json.dumps(radio, ensure_ascii=False, indent=2) + "\n")
 (C / "street_text.json").write_text(json.dumps(street, ensure_ascii=False, indent=2) + "\n")

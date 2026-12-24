@@ -1,7 +1,7 @@
 /**
  * Repack public/characters/anims.bin for download size (lossless): rotation tracks get a delta
  * filter along time (stride = joints x 4 quaternion components), undone at load.
- *   npx tsx tools/characters/pack-anims.ts [--write]
+ *   npx tsx tools/characters/pack-anims.ts [file.bin] [--write]
  * Verifies the decoded file is bit-identical to the original before writing.
  */
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import zlib from 'node:zlib';
 import { readContainer, formatReady, writeContainer, type BlobFilter } from '../../src/characters/format';
 await formatReady(); // meshopt-coded index blobs
 
-const file = 'public/characters/anims.bin';
+const file = process.argv.find((a) => a.endsWith('.bin')) ?? 'public/characters/anims.bin';
 const src = fs.readFileSync(file);
 const ab = src.buffer.slice(src.byteOffset, src.byteOffset + src.byteLength) as ArrayBuffer;
 const c = readContainer(ab);

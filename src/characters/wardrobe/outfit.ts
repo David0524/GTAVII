@@ -57,6 +57,9 @@ export interface OuterDesc {
   sleeve: number;
   belted: boolean;
   fabric: Fabric;
+  /** uniform trim: brass buttons (a double row: bellhops), gold piping at the hem and a standing collar band, lapels in
+   *  their own colour (an usher's dark satin lapels) */
+  trim?: { color?: string; buttons?: 'double'; piping?: string; lapelColor?: string };
 }
 export type ShoeKind = 'oxford' | 'wingtip' | 'loafer' | 'boot' | 'sneaker' | 'platform' | 'pump' | 'sandal' | 'clog' | 'slipOn' | 'workBoot';
 export interface ShoesDesc {
@@ -66,7 +69,7 @@ export interface ShoesDesc {
   /** Ankle strap (platforms). */
   strap?: boolean;
 }
-export type HatKind = 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
+export type HatKind = 'nurseCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'bellhopCap' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
 export interface HatDesc { kind: HatKind; fabric: Fabric }
 export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn'; frame: string; tint: number; scale: number }
 export interface Outfit {
@@ -75,18 +78,25 @@ export interface Outfit {
   /** Top and skirt cut from one fabric with no waistband. */
   dress: boolean;
   outer: OuterDesc | null;
-  tie: (Fabric & { width: number }) | null;
+  tie: (Fabric & { width: number; /** a bow tie at the collar instead of a long tie (ushers, waiters) */ bow?: boolean }) | null;
   shoes: ShoesDesc;
   socks: string | null;
   /** Sheer hosiery tint strength 0..1 (0 = bare legs). */
   hosiery: number;
   hat: HatDesc | null;
   glasses: GlassesDesc | null;
+  /** dress gloves over the hands (cast sheets: 'white gloves'): the hand skin drawn as cloth in this colour */
+  gloves?: string | null;
+  /** handbag colour from the sheet ('black handbag'); else by seed */
+  bagColor?: string | null;
   /** Carried props (ids from wardrobe/props.ts). */
   props: string[];
   uniform: string | null;
   /** Per-outfit heat response: sweat darkening multiplier. */
   sweat: number;
+  /** A modelled garment kit (public/characters/rbg, build/rbGarment.ts) drawn instead of our pieces;
+   *  keep: our piece slots still drawn (e.g. trousers under a coat); style: 1974 fit edits. */
+  modelled?: { id: string; /** keep the kit's texture colours instead of the outfit's fabrics */ ownColour?: boolean; keep?: number[]; style?: { flare?: number; waist?: number; legEase?: number; torsoEase?: number; lapel?: number; vDepth?: number; collarPoint?: number; skirt?: number } } | null;
 }
 
 export interface OutfitContext {
@@ -159,6 +169,8 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
 
   const preset = uniformPreset(arch, brief);
   const o = preset ? preset(rng, male, age) : male ? menOutfit(rng, age, warm) : womenOutfit(rng, age, warm, !!ctx.modest);
+  // uniform and work trousers are straight-legged (cut by the employer, not the boutique): flares are for a few civilians
+  if (preset && o.uniform && (o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans')) o.bottom.flare = Math.min(o.bottom.flare, 0.003);
   if (ctx.modest && o.top.kind === 'tank') { o.top.kind = 'tee'; o.top.sleeve = 0.32; o.top.collar = 'crew'; }
 
   // weather layers
@@ -167,9 +179,10 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   }
   if (rain && !o.props.includes('umbrella') && rng.chance(0.5)) o.props.push('umbrella');
 
-  // narrative archetype palette drives the main colours (vendor presets keep theirs: the palette's
-  // third colour would turn a white apron slate)
-  if (ctx.palette?.length && !o.uniform?.startsWith('vendor')) {
+  // narrative archetype palette drives the main colours. Uniform presets (police, sanitation, transit, doorman,
+  // construction, vendors) keep theirs: npc.beat_cop's palette [navy, white, black] turned the NYPD trousers white,
+  // and a vendor's third colour turned a white apron slate.
+  if (ctx.palette?.length && !o.uniform) {
     const pal = ctx.palette.filter((c) => /^#[0-9a-f]{6}$/i.test(c));
     if (pal.length) {
       o.top.fabric.color = jitter(rng, pal[0], 0.03);
@@ -307,7 +320,7 @@ function womenOutfit(rng: Rng, age: number, warm: boolean, modest = false): Outf
     const f = kind === 'pantsuit' ? fabric(rng, C(rng.weighted<ClothKey>([['red70', 2], ['rust', 1.5], ['pinkPantsuit', 1.5], ['burgundy', 1], ['cream', 1], ['navy', 1], ['paleBlue', 1]])), { sheen: 0.3 }) : rng.chance(0.35)
       ? fabric(rng, C('denim70'), { pattern: 'denim', scale: 0.0035, rough: 0.9 })
       : fabric(rng, C(rng.weighted<ClothKey>([['cream', 2], ['paleBlue', 1.5], ['navy', 1.5], ['rust', 1], ['khaki', 1.2], ['black', 1], ['red70', 0.8], ['white', 1]])), { sheen: rng.chance(0.4) ? 0.3 : 0 });
-    bottom = { kind: f.pattern === 'denim' ? 'jeans' : 'trousers', rise: rng.range(0, 0.05), flare: rng.range(0.05, 0.08), length: rng.range(2.1, 2.16), fit: 0.006, fabric: f, belt: rng.chance(0.4) ? fabric(rng, rng.pick([LEATHER.brown, LEATHER.tan, LEATHER.white])) : null };
+    bottom = { kind: f.pattern === 'denim' ? 'jeans' : 'trousers', rise: rng.range(0, 0.05), flare: rng.range(0.03, 0.05), length: rng.range(2.1, 2.16), fit: 0.006, fabric: f, belt: rng.chance(0.4) ? fabric(rng, rng.pick([LEATHER.brown, LEATHER.tan, LEATHER.white])) : null };
     if (kind === 'pantsuit') outer = { kind: 'suitJacket', length: rng.range(0.16, 0.26), lapel: rng.range(0.08, 0.11), open: rng.chance(0.5) ? 1 : 0, sleeve: warm ? 1.97 : 1.97, belted: rng.chance(0.3), fabric: f };
   } else if (kind === 'shorts') {
     bottom = { kind: 'shorts', rise: 0.02, flare: 0.02, length: rng.range(0.25, 0.45), fit: 0.008, fabric: fabric(rng, rng.chance(0.5) ? C('denim70') : C(rng.pick(['khaki', 'white', 'red70', 'navy'] as ClothKey[])), {}), belt: null };
@@ -344,6 +357,8 @@ function coatFor(rng: Rng, male: boolean, age: number, warm: boolean, rain: bool
 type Preset = (rng: Rng, male: boolean, age: number) => Outfit;
 function uniformPreset(arch: string, brief: string): Preset | null {
   const has = (...k: string[]) => k.some((w) => arch.includes(w) || brief.includes(w));
+  // interior occupants (sim occupancy: 'npc.occupant.<role>', staff_* / public_*): what each role wore at work in 1974
+  if (arch.includes('occupant.')) { const p = occupantPreset(arch.slice(arch.indexOf('occupant.') + 9)); if (p) return p; }
   if (has('beat_cop', 'police', 'patrolman', 'cop')) return policeUniform;
   if (has('sanitation')) return (r, m, a) => workUniform(r, m, a, UNIFORM.sanitation, 'sanitation');
   if (has('transit', 'conductor', 'bus driver', 'rail')) return (r, m, a) => workUniform(r, m, a, UNIFORM.transitGrey, 'transit');
@@ -395,6 +410,114 @@ const vendor: Preset = (rng, male, age) => {
   base.hat = rng.chance(0.5) ? { kind: 'flatCap', fabric: fabric(rng, CLOTH.white) } : base.hat;
   return base;
 };
+
+// --- interior occupants (sim occupancy roles; generic, no insignia) ----------------------------------
+// 1974 work dress (docs/WARDROBE_1974.md): hospital whites (nurses in a white dress or pantsuit, white hose and shoes,
+// the starched cap still common), doctors' white coats over shirt and tie, orderlies' white tunics; bank tellers and
+// clerks in office dress; cinema ushers in a maroon jacket and bow tie; hotel desk clerks in a vest; bellhops in a
+// short jacket and pillbox cap; ward patients in a hospital gown. Adults only (the sim never fills a child role).
+const officeMan = (rng: Rng, age: number, jacket: string): Outfit => {
+  const o = menOutfit(rng, age, true);
+  o.top = { ...o.top, kind: 'dressShirt', sleeve: 1.97, collar: 'spread', open: 0, tucked: true, fabric: fabric(rng, rng.pick([CLOTH.white, CLOTH.shirtBlue, CLOTH.offWhite])) };
+  o.bottom = plainTrousers(rng, jacket, 0.03); o.dress = false;
+  o.outer = { kind: 'suitJacket', length: 0.3, lapel: 0.085, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, jacket) };
+  o.tie = { ...fabric(rng, rng.pick([CLOTH.tieMaroon, CLOTH.navy, CLOTH.mustard, CLOTH.forest])), width: rng.range(0.1, 0.12) };
+  o.shoes = { kind: 'oxford', color: LEATHER.black, color2: '#1a1614', sole: 0.014, heel: 0.022, wear: 0.15 }; o.hat = null; o.props = []; o.uniform = null;
+  return o;
+};
+const officeWoman = (rng: Rng, age: number, skirt: string): Outfit => {
+  const o = womenOutfit(rng, age, true, true);
+  o.top = { ...o.top, kind: 'blouse', sleeve: rng.chance(0.6) ? 1.97 : 0.95, collar: 'spread', open: 0, tucked: true, fabric: fabric(rng, rng.pick([CLOTH.white, CLOTH.cream, CLOTH.shirtPink, CLOTH.paleBlue])) };
+  o.bottom = { ...o.bottom, kind: 'skirt', length: 0.06, flare: 0.04, fabric: fabric(rng, skirt) }; o.dress = false;
+  o.outer = rng.chance(0.5) ? { kind: 'cardigan', length: 0.25, lapel: 0, open: 1, sleeve: 1.97, belted: false, fabric: fabric(rng, rng.pick([CLOTH.camel, CLOTH.navy, CLOTH.oxblood, CLOTH.cream])) } : null;
+  o.hosiery = 0.5; o.shoes = { kind: 'pump', color: LEATHER.black, color2: '#1a1614', sole: 0.01, heel: 0.05, wear: 0.15 }; o.hat = null; o.props = []; o.uniform = null;
+  return o;
+};
+/** The work-dress class of an occupancy role (null: street clothes). Crowd templates are planned per class. */
+export function occupantClass(role: string): string | null {
+  const r = role.replace(/^.*occupant\./, '');
+  if (/nurse/.test(r)) return 'nurse';
+  if (/doctor|physician|intern|resident_doc/.test(r)) return 'doctor';
+  if (/orderly|porter|attendant/.test(r)) return 'orderly';
+  if (/desk_clerk|concierge|front_desk/.test(r)) return 'hotel';
+  if (/teller|cashier|secretary|clerk|manager|detective|property/.test(r)) return 'office';
+  if (/bellhop|bell_captain/.test(r)) return 'bellhop';
+  if (/usher/.test(r)) return 'usher';
+  if (/guard/.test(r)) return 'guard';
+  if (/concession/.test(r)) return 'concession';
+  if (/patient_bed/.test(r)) return 'patient';
+  return null;
+}
+/** one representative role per class (the crowd's template plan) */
+export const OCCUPANT_CLASS_ROLE: Record<string, string> = { nurse: 'staff_nurse', doctor: 'staff_doctor', orderly: 'staff_orderly', hotel: 'staff_desk_clerk', office: 'staff_teller', bellhop: 'staff_bellhop', usher: 'staff_usher', guard: 'staff_guard', concession: 'staff_concession', patient: 'public_patient_bed' };
+function occupantPreset(role: string): Preset | null {
+  const white = (rng: Rng) => fabric(rng, CLOTH.white, { rough: 0.75, fade: 0 });
+  const whiteShoes = (heel = 0.025): ShoesDesc => ({ kind: 'oxford', color: '#e8e4dc', color2: '#c8c4bc', sole: 0.016, heel, wear: 0.1 });
+  if (/nurse/.test(role)) return (rng, male, age) => {
+    const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
+    o.top = { ...o.top, kind: male ? 'workShirt' : 'blouse', sleeve: 0.45, collar: 'spread', collarPoint: 0.07, open: 0, tucked: !male, fabric: white(rng) };
+    if (male) { o.bottom = plainTrousers(rng, CLOTH.white, 0.02); o.dress = false; o.hat = null; o.hosiery = 0; }
+    else { o.bottom = { ...o.bottom, kind: 'skirt', length: 0.08, flare: 0.03, fabric: o.top.fabric }; o.dress = true; o.hosiery = 0.35; o.hat = { kind: 'nurseCap', fabric: white(rng) }; }
+    o.outer = null; o.tie = null; o.shoes = whiteShoes(); o.socks = '#e8e4dc'; o.glasses = rng.chance(0.2) ? o.glasses : null; o.props = []; o.uniform = 'nurse';
+    return o;
+  };
+  if (/doctor|physician|intern|resident_doc/.test(role)) return (rng, male, age) => {
+    const o = male ? officeMan(rng, age, rng.pick([CLOTH.suitGrey, CLOTH.charcoal, CLOTH.navy])) : officeWoman(rng, age, rng.pick([CLOTH.suitGrey, CLOTH.navy]));
+    // the white coat to the knee, open, over the shirt and tie
+    // buttoned, the lapels' V showing the shirt and tie (open, its two panels hung flat with a gap down the chest: board 112)
+    o.outer = { kind: 'smock', length: 0.6, lapel: 0.06, open: 0, sleeve: 1.97, belted: false, fabric: white(rng) };
+    o.uniform = 'doctor'; return o;
+  };
+  if (/orderly|porter|attendant/.test(role)) return (rng, male, age) => {
+    const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
+    o.top = { ...plainShirt(rng, CLOTH.white, 0.45), kind: 'workShirt' }; o.bottom = plainTrousers(rng, CLOTH.white, 0.015); o.dress = false;
+    o.outer = null; o.tie = null; o.hat = null; o.shoes = whiteShoes(0.02); o.socks = '#e8e4dc'; o.hosiery = 0; o.props = []; o.uniform = 'orderly';
+    return o;
+  };
+  if (/desk_clerk|concierge|front_desk/.test(role)) return (rng, male, age) => {
+    // hotel desk: white shirt, dark tie, a waistcoat (vest)
+    const o = male ? officeMan(rng, age, CLOTH.black) : officeWoman(rng, age, CLOTH.black);
+    o.top = { ...o.top, kind: male ? 'dressShirt' : 'blouse', sleeve: 1.97, fabric: white(rng) };
+    o.outer = { kind: 'vest', length: 0.12, lapel: 0, open: 0, sleeve: 0, belted: false, fabric: fabric(rng, rng.pick([CLOTH.burgundy, CLOTH.black, CLOTH.forest])) };
+    o.tie = { ...fabric(rng, CLOTH.black), width: 0.07 }; o.uniform = 'hotel'; return o;
+  };
+  if (/teller|cashier|secretary|clerk|manager|detective|property/.test(role)) return (rng, male, age) => (male ? officeMan(rng, age, rng.pick([CLOTH.suitGrey, CLOTH.suitBrown, CLOTH.navy, CLOTH.charcoal])) : officeWoman(rng, age, rng.pick([CLOTH.navy, CLOTH.suitGrey, CLOTH.camel, CLOTH.burgundy])));
+  if (/usher|bellhop|bell_captain/.test(role)) return (rng, male, age) => {
+    // a short fitted uniform jacket (cinema maroon / hotel red), black trousers, a bow tie; bellhops a pillbox cap
+    const bell = /bell/.test(role);
+    const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
+    o.top = plainShirt(rng, CLOTH.white, 1.97); o.bottom = plainTrousers(rng, CLOTH.black, 0.02); o.dress = false;
+    // bellhop: a short waist-length jacket, a double row of brass buttons, gold piping, the pillbox; usher: a longer
+    // jacket with dark satin lapels open over the shirt and a visible bow tie (oversight: the two read alike on board 112)
+    o.outer = bell
+      ? { kind: 'uniformJacket', length: 0.03, lapel: 0, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#8a1f24', { rough: 0.7 }), trim: { color: '#d4a94a', buttons: 'double', piping: '#d4a94a' } }
+      : { kind: 'uniformJacket', length: 0.36, lapel: 0.075, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#5e1a26', { rough: 0.7 }), trim: { lapelColor: '#17110f' } };
+    o.tie = { ...fabric(rng, CLOTH.black), width: bell ? 0.09 : 0.115, bow: true };
+    o.hat = bell ? { kind: 'bellhopCap', fabric: fabric(rng, '#8a1f24') } : null;
+    o.shoes = { kind: 'oxford', color: LEATHER.patent, color2: '#1a1614', sole: 0.014, heel: 0.022, wear: 0.1 }; o.socks = CLOTH.black; o.hosiery = 0; o.props = []; o.uniform = bell ? 'bellhop' : 'usher';
+    return o;
+  };
+  if (/guard/.test(role)) return (rng, male, age) => { const o = workUniform(rng, male, age, '#4a4e58', 'guard'); o.hat = { kind: 'peakedCap', fabric: fabric(rng, '#30333a') }; o.tie = { ...fabric(rng, '#30333a'), width: 0.07 }; o.top = { ...o.top, sleeve: 1.97 }; return o; };
+  if (/concession|projectionist/.test(role)) return (rng, male, age) => {
+    const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
+    if (/concession/.test(role)) { o.top = plainShirt(rng, CLOTH.white, 0.45); o.outer = { kind: 'smock', length: 0.3, lapel: 0, open: 0, sleeve: 0.05, belted: false, fabric: fabric(rng, '#a8302e') }; o.dress = false; o.bottom = plainTrousers(rng, CLOTH.black); }
+    else { o.outer = { kind: 'cardigan', length: 0.2, lapel: 0, open: 1, sleeve: 1.97, belted: false, fabric: fabric(rng, CLOTH.brownTan) }; }
+    o.tie = null; o.hat = null; o.props = []; o.uniform = null; return o;
+  };
+  if (/patient_bed/.test(role)) return (rng, male, age) => {
+    // a hospital gown: short sleeves, knee length, pale blue or white cotton, bare legs
+    const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
+    const f = fabric(rng, rng.pick(['#b9c8d4', '#d8dcd8']), { pattern: rng.chance(0.5) ? 'check' : 'solid', scale: 0.01, color2: '#9fb0bf', rough: 0.85 });
+    o.top = { ...o.top, kind: 'blouse', sleeve: 0.35, collar: 'crew', open: 0, tucked: true, fabric: f };
+    // the gown's lower half follows the thighs (a shorts cut to the knee): a skirt hangs in the standing rest pose, so on a
+    // patient lying in bed it stood up off the legs as a flat sheet with a jagged edge (board 112)
+    o.bottom = { ...o.bottom, kind: 'shorts', length: 0.85, flare: 0.012, rise: 0, fit: 0.012, fabric: f, belt: null }; o.dress = false;
+    o.outer = null; o.tie = null; o.hat = null; o.glasses = null; o.hosiery = 0; o.socks = null; o.props = []; o.uniform = 'patient';
+    o.shoes = { kind: 'slipOn', color: '#d8d4cc', color2: '#c8c4bc', sole: 0.008, heel: 0.01, wear: 0.2 };
+    return o;
+  };
+  return null; // public roles (customers, audience, relatives, waiting patients) and residents: street clothes
+}
 
 // --- street vendors -------------------------------------------------------------------------------
 // One preset per sim archetype, from its wardrobe note. Adults only (the sim never spawns minors as

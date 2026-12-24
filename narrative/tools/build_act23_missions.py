@@ -181,7 +181,7 @@ M.append(mission(17, "mission.the_lease", "The Lease", 2, 6, D, "1974-07-24", ("
 M.append(mission(18, "mission.cold_storage", "Cold Storage", 2, 6, N, "1974-07-26", ("22:00", "03:00"), ["overcast"], 20, ["P1", "P5", "P4"],
   "char.eleni_varelas", [
    O("o1", "dialogue", "The plan, in the dark office", script="dlg.m18_plan"),
-   O("o2", "enter_vehicle", "Bring the truck round, W 30th St", vehicle="vehicle_role.box_truck"),
+   O("o2", "enter_vehicle", "Bring the truck around, W 30th St", vehicle="vehicle_role.box_truck"),
    O("o3", "deliver", "Bales to the garage, 39th & Ninth", item="item.fur_bales", to="W 39th St & 9th Ave"),
    O("o4", "switch_to", "(Teddy)", character=T, cut="transition"),
    O("o5", "dialogue", "Collection night. Something's wrong.", script="dlg.m18_teddy"),
@@ -293,7 +293,9 @@ M.append(mission(23, "mission.shoebox", "Shoebox", 3, 8, D, "1974-08-12", ("21:0
   design="Two credit clubs, side by side: the kye's back room takes in the women's money for safekeeping. Tina confesses that Lonnie is her cousin and that the leak and the $1,100 went to him. Choices set flag.delphine_forgave_tina and/or flag.club_count_settled (in dialogue)."))
 M.append(mission(24, "mission.flip", "Flip", 3, 8, N, "1974-08-14", ("11:00", "16:00"), ["any"], 13, ["P4", "P1"],
   "char.ruth_calloway", [
-   O("o1", "enter_interior", "Calloway, Herald Square lunch counter", marker="interior.herald_lunch_counter"),
+   O("o1", "enter_interior", "Calloway, under the Grand Central clock", marker="interior.grand_central_concourse",
+     note="Set piece: noon rush. Calloway won't be seen with Nick, so she walks him down to the whispering arches. They stand in opposite corners, faces to the tile, and the deal crosses the arch in whispers while commuters stream between them."),
+   O("o1b", "enter_interior", "Face the tile, the whispering arches", marker="interior.gc_whispering_gallery"),
    O("o2", "dialogue", "She has an offer. It expires.", script="dlg.m24_calloway"),
    O("o3", "enter_interior", "Augie's garage, 38th & Ninth", marker="interior.carriers_garage"),
    O("o4", "dialogue", "Augie's selling. To whom?", script="dlg.m24_augie"),
@@ -322,7 +324,7 @@ M.append(mission(25, "mission.the_car", "The Car", 3, 8, T, "1974-08-16", ("22:0
   design="Kearney gives Teddy the 1969–71 Christmas list (always, so it's a critical-path corroboration). In the car, Mayhew tells the truth: the 1971 meet was Lisle buying a case, and Teddy was the alibi. The final choice is to let him go or take him to Calloway (flag.teddy_spared_mayhew, in dialogue)."))
 M.append(mission(26, "mission.fire_watch", "Fire Watch", 3, 9, T, "1974-08-20", ("23:00", "05:00"), ["overcast"], 18, ["P5", "P4"],
   "char.odessa_pruitt", [
-   O("o1", "dialogue", "Night desk. A rumour about tonight.", script="dlg.m26_rumour"),
+   O("o1", "dialogue", "Night desk. A rumor about tonight.", script="dlg.m26_rumour"),
    O("o2", "wait", "Watch the lobby until 2 a.m.", until="02:00", at="interior.corwin_lobby"),
    O("o3", "switch_to", "(Delphine)", character=D, cut="transition"),
    O("o4", "goto", "Watch the corner, 31st & Sixth", to="W 31st St & 6th Ave", radius=20),

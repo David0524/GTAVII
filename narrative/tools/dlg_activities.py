@@ -98,7 +98,7 @@ for key, who, open_line in [
     ("waitress", "npc.club_waitress", "Del! Tips were good this week. Here's five. And here's a pie, for the table."),
     ("maid", "npc.club_maid", "Five dollars, Delphine. Convention of shoe salesmen. They tip in shoelaces."),
     ("tina", TIN, "Del! I'm short again. Don't look at me like that. I'm short, not dead."),
-    ("terminal", "npc.strip_worker", "I'm short this week. My kid's sick. Can I pay double next Sunday?"),
+    ("terminal", "npc.strip_worker", "I'm short this week. My mother's sick. Can I pay double next Sunday?"),
     ("hatcheck", "npc.club_hatcheck", "Five dollars and a hat nobody claimed. Want a hat? It's a nice hat.")]:
     target = who if who.startswith("char.") else RIT
     S(f"dlg.act_club_{key}", f"Club rounds, {key}. Untimed choice.",
@@ -181,7 +181,7 @@ S("dlg.act_patronage_kye", "Patronage: Hanyang House back room.",
 
 # ---- Buyers' tour (Nick)
 for key, sight, lines in [
-    ("empire", "the Empire Estate", [("npc.trade_dinner_guest", "awed", "That's the tallest building in the world?"),
+    ("empire", "the Empire State", [("npc.trade_dinner_guest", "awed", "That's the tallest building in the world?"),
                                     (N, "charming", "Was. Downtown they built two taller. New York is never satisfied.")]),
     ("garment", "the Garment District", [("npc.trade_dinner_guest", "alarmed", "Why is everyone pushing racks in the street?"),
                                          (N, "proud", "That's the factory floor. Three miles long, one block wide.")]),

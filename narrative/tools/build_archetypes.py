@@ -42,7 +42,7 @@ a("npc.office_lunch_crowd", "commuter", ["#2F4F4F", "#FFFFFF", "#8B4513", "#B0C4
 a("npc.lunch_counter_regular", "loiterer", ["#FFFFFF", "#000080"], "Office clothes, a hat on the next stool.", ["coffee cup"],
   s(("11:30", "14:30", "Lunch counters (Herald Sq store, Fifth Ave)", "eat")), 0.3, 0.0, "barks.office")
 a("npc.trade_dinner_guest", "loiterer", ["#000000", "#FFFFFF", "#DAA520"], "Dinner jackets and cocktail dresses, period formal.", ["cocktail glass"],
-  s(("19:00", "23:00", "Hotel Pennsylvanian ballroom", "socialize")), 0.0, 0.2, "barks.office", scripted=True)
+  s(("19:00", "23:00", "Hotel Pennsylvania ballroom", "socialize")), 0.0, 0.2, "barks.office", scripted=True)
 a("npc.deuce_crowd", "walker", ["#FF4500", "#2F2F2F", "#FFD700", "#4B0082"], "The whole city in one block: sailors on leave, students, drifters, couples, hustlers (implied), office workers cutting through. Flares, denim, leisure suits.",
   ["hot dog", "movie ticket"], s(("10:00", "04:00", "W 42nd St (7th–8th Aves), Times Square", "loiter")), 0.6, 0.6, "barks.deuce")
 a("npc.arcade_patron", "loiterer", ["#2F2F2F", "#FF8C00"], "Young men in T-shirts and jackets; old men in fedoras.", ["roll of quarters"],
@@ -57,6 +57,14 @@ a("npc.rain_pedestrian", "walker", ["#2F4F4F", "#F0E68C", "#000000"], "Raincoats
   s(("00:00", "24:00", "Anywhere (rain weather only)", "commute")), 0.4, 0.2, "barks.commuter")
 a("npc.penn_porter", "worker", ["#B22222", "#000000"], "Red cap, porter's jacket.", ["luggage cart"],
   s(("06:00", "23:00", "Penn Station concourse", "work")), 0.2, 0.1, "barks.service")
+a("npc.gc_redcap", "worker", ["#B22222", "#1C1C1C"], "Red cap, porter's jacket, a numbered badge (invented line, no railroad name).", ["luggage cart"],
+  s(("06:00", "23:00", "Grand Central, Main Concourse and track gates", "work")), 0.25, 0.1, "barks.grand_central")
+a("npc.gc_commuter", "walker", ["#2F4F4F", "#F5F5DC", "#696969"], "Suits, briefcases, folded evening papers, hats. Adults only.", ["briefcase", "folded newspaper"],
+  s(("07:00", "10:00", "Grand Central, Main Concourse", "commute"), ("16:30", "19:30", "Grand Central, Main Concourse", "commute")), 0.9, 0.2, "barks.grand_central")
+a("npc.cart_vendor", "vendor", ["#FFFFFF", "#8B0000", "#2F4F4F"], "White apron over shirtsleeves, paper cap or flat cap, a money belt, forearms like hams. Adults only.", ["vendor_cart", "tongs", "change dispenser"],
+  s(("09:00", "22:00", "Hotspot corners, park edges, subway mouths (see content/vendors.json)", "work")), 0.5, 0.2, "barks.vendor_calls")
+a("npc.first_ad", "worker", ["#2F4F4F", "#F5DEB3", "#8B0000"], "Kettle & Crane's first assistant director: windbreaker, headset round the neck, bullhorn, a clipboard of shot lists. Adult.", ["bullhorn", "clipboard"],
+  s(("21:00", "05:00", "9th Ave & W 41st St night shoot (side.night_rate_stunts)", "work")), 0.05, 0.6, "barks.stunt_ad")
 a("npc.shopper", "walker", ["#FF6347", "#FFFACD", "#4682B4"], "Summer dresses, shopping bags, sun hats, tourists' cameras.", ["shopping bags"],
   s(("10:00", "19:00", "Herald Square, 34th St", "errand")), 0.7, 0.05, "barks.shopper")
 a("npc.holiday_stroller", "walker", ["#FF0000", "#FFFFFF", "#0000CD"], "Holiday casual: short sleeves, sunglasses.", ["paper flag", "ice-cream cone"],
@@ -82,7 +90,7 @@ a("npc.night_reader", "loiterer", ["#8B4513", "#F5DEB3"], "Cardigan, glasses, a 
 a("npc.penn_south_neighbor", "loiterer", ["#2E5E4E", "#F0E6D2", "#B22222"], "House dresses, guayaberas, undershirts, slippers on the plaza.", ["domino set", "folding chair"],
   s(("09:00", "22:00", "Penn South plaza, W 23rd–29th, 8th–9th Aves", "socialize")), 0.4, 0.2, "barks.neighbor")
 a("npc.hotel_bellhop", "worker", ["#800000", "#DAA520"], "Bellhop jacket with brass buttons, pillbox cap.", ["luggage cart"],
-  s(("07:00", "23:00", "Hotel Pennsylvanian lobby", "work")), 0.2, 0.1, "barks.service")
+  s(("07:00", "23:00", "Hotel Pennsylvania lobby", "work")), 0.2, 0.1, "barks.service")
 a("npc.office_cleaner", "worker", ["#708090", "#FFFFFF"], "Grey work dress or coveralls.", ["mop bucket"],
   s(("19:00", "03:00", "Office buildings, Fifth Ave", "work")), 0.0, 0.1, "barks.service")
 a("npc.night_watchman", "worker", ["#2F4F4F", "#C0C0C0"], "Guard uniform, cap, flashlight, time clock on a strap.", ["flashlight", "watchman's clock"],
@@ -101,7 +109,7 @@ a("npc.lonnie_crew", "loiterer", ["#2F2F2F", "#8B0000"], "Leather jackets, wide 
   note="No combat required (mobile rule). Escapes are solved by routes.")
 a("npc.hired_firebug", "walker", ["#2F2F2F", "#696969"], "Work clothes, cap pulled low.", ["two cans (unlabelled)"], s(("01:00", "04:00", "W 31st St (M26 only)", "loiter")), 0.0, 0.0, None, scripted=True,
   note="M26 only. No method shown (content rule 6).")
-a("npc.editor_brother_in_law", "loiterer", ["#000080", "#FFFFFF"], "An expensive blazer and a club tie.", ["cocktail glass"], s(("20:00", "23:00", "Hotel Pennsylvanian bar (M27 only)", "drink")), 0.0, 0.0, None, scripted=True)
+a("npc.editor_brother_in_law", "loiterer", ["#000080", "#FFFFFF"], "An expensive blazer and a club tie.", ["cocktail glass"], s(("20:00", "23:00", "Hotel Pennsylvania bar (M27 only)", "drink")), 0.0, 0.0, None, scripted=True)
 a("npc.firefighter", "worker", ["#000000", "#FFD700", "#B22222"], "Turnout coat, helmet (generic, no real insignia).", ["axe", "hose"], s(("00:00", "24:00", "Scripted scenes only", "work")), 0.0, 0.0, "barks.emergency", scripted=True)
 for pid, desc, area in [("npc.landlord_absentee", "Leisure suit, a car too nice for the block.", "W 29th St & 8th Ave"),
                         ("npc.claimant", "Neck brace by day, handball shorts by evening.", "W 26th St & 9th Ave"),
@@ -115,7 +123,7 @@ a("npc.cab_fare_night_worker", "commuter", ["#FFFFFF", "#4682B4"], "Nurse's whit
 a("npc.wholesaler_gate", "vendor", ["#8B4513", "#F5DEB3"], "Shirt sleeves and vest.", ["roll-gate hook"], s(("18:00", "20:00", "Broadway wholesale strip", "work")), 0.2, 0.0, "barks.wholesaler",
   note="Variant used by the M1 overheard trigger (closing gates).")
 
-for pid, desc, area, pal in [("npc.club_maid", "Hotel chambermaid's grey uniform and apron; a cardigan after work.", "Hotel Pennsylvanian", ["#808080", "#FFFFFF"]),
+for pid, desc, area, pal in [("npc.club_maid", "Hotel chambermaid's grey uniform and apron; a cardigan after work.", "Hotel Pennsylvania", ["#808080", "#FFFFFF"]),
                              ("npc.club_hatcheck", "Black dress, white collar, a hat-check stub book.", "W 40th St supper clubs", ["#000000", "#FFFFFF"]),
                              ("npc.kafeneio_widow", "Black dress and cardigan, worry beads, a handbag held in both hands.", "Kafeneio Kastoria", ["#000000", "#696969"]),
                              ("npc.parish_priest", "Clerical black, a straw hat, a roof-fund envelope.", "The church on W 31st St", ["#000000", "#FFFFFF"])]:
@@ -136,9 +144,137 @@ a("npc.token_clerk", "worker", ["#1C2541", "#FFFFFF"], "Transit clerk in a booth
 a("npc.rat_swarm", "critter", ["#3B3B3B"], "Rats: a skittering swarm that scatters from light and footsteps. Startle, never damage.", [], s(("00:00", "24:00", "Subway passages, alleys, trash at night", "loiter")), 0.1, 0.4, None, note="User: 'Definitely should be some pigeons and rats.' Non-human ambient.")
 a("npc.pigeon_flock", "critter", ["#8C8C8C", "#4B0082"], "Pigeons: flocks that burst up when you run through them.", [], s(("05:00", "21:00", "Parks, squares, ledges, rooftops", "loiter")), 0.5, 0.0, None, note="User: 'Definitely should be some pigeons and rats.' Non-human ambient.")
 
+a("npc.show_horse", "critter_large", ["#8B4513", "#FFFFFF"], "Duchess: a chestnut show mare, white blaze, braided mane, a red show halter with a broken lead rope.", ["halter", "lead rope (snapped)"], s(("00:00", "24:00", "Scripted: side.garden_runaway only", "scripted")), 0.0, 0.0, None, scripted=True, note="Horse quest. Gameplay drives her with the `herd` block in content/side/garden_runaway.json. Reference: RDR2 horse calming (approach slow, hold to soothe), GTA V stranger missions (one animal, one block, short).")
+a("npc.show_groom", "worker", ["#1C2541", "#F5F5DC"], "Horse-show groom (adult, 50s): tweed cap, rolled sleeves, hoof pick in his back pocket, straw on his trousers.", ["hoof pick", "sugar tin"], s(("06:00", "22:00", "Madison Square Garden stable ramp, W 31st St (show week)", "work")), 0.0, 0.0, None, scripted=True, note="Horse quest giver (Mr. Dunphy).")
+
 a("npc.film_ad", "worker", ["#000000", "#FFD700"], "Film crew first A.D.: headset, bullhorn, clipboard, sunburn.", ["bullhorn", "clipboard"], s(("16:00", "05:00", "NIGHT RATE shoot, W 41st St", "work")), 0.0, 0.1, "barks.film_pa", scripted=True)
 a("npc.ticker_editor", "worker", ["#FFFFFF", "#696969"], "Tabloid night photo editor: rolled sleeves, green eyeshade, a phone in each hand.", ["phone"], s(("20:00", "06:00", "The Daily Ticker bureau, W 26th St", "work")), 0.0, 0.0, None, scripted=True)
 
+# Neighbourhood locals (bark pass, 3 Dec 2026): Hell's Kitchen and Chelsea get their own voices, as the Garment
+# District (barks.garment) and the Deuce (barks.deuce) already have. Adults only. Areas use resolvable keys (see AREA).
+HK = ["hell's kitchen", "9th Ave & W 35th St", "9th Ave & W 37th St", "9th Ave & W 39th St", "9th Ave & W 41st St", "9th Ave & W 43rd St"]
+SUBWAY = ["Herald Square", "Penn Station", "Times Square", "8th Ave & W 34th St", "8th Ave & W 23rd St",
+          "6th Ave & W 23rd St", "7th Ave & W 28th St", "6th Ave & W 28th St", "Grand Central"]
+BWAY = ["broadway wholesale", "6th Ave & W 28th St", "5th Ave & W 26th St"]
+a("npc.hk_tenant", "loiterer", ["#556B2F", "#F5F5DC", "#4682B4"], "Hell's Kitchen tenement adults on stoops and fire escapes: retired longshoremen in caps, Irish widows in housecoats, grown Puerto Rican sons with a radio, a Greek super with a ring of keys.",
+  ["folding chair", "beer in a paper bag", "transistor radio"], [{"from": "08:00", "to": "23:30", "area": k, "activity": "socialize", "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"} for k in HK], 0.6, 0.35, "barks.hells_kitchen")
+a("npc.hk_market", "walker", ["#FFFFFF", "#8B0000", "#DAA520"], "Ninth Avenue market people: butchers in bloody whites, Italian and Greek grocers in aprons, women with string bags and a list, a pushcart man with a scale.",
+  ["string bag", "butcher-paper parcel", "hand scale"], [{"from": "07:00", "to": "19:00", "area": k, "activity": "shop", "where": "9th Ave food shops, W 37th–42nd"} for k in HK], 0.6, 0.05, "barks.hells_kitchen")
+a("npc.chelsea_resident", "walker", ["#8B4513", "#F5F5DC", "#2F4F4F"], "Chelsea adults on the side streets: retired merchant seamen, a schoolteacher with a stack of papers, Puerto Rican families from the Ninth Ave projects, a painter with turpentine on his cuffs.",
+  ["grocery bag", "folded newspaper", "canvas tote"], s(("08:00", "22:30", "Chelsea", "errand")), 0.5, 0.2, "barks.chelsea", note="where: W 22nd–29th, 7th–9th Aves (brownstones, London Terrace, the projects)")
+a("npc.chelsea_stoop", "loiterer", ["#696969", "#FFF8DC", "#800000"], "Chelsea stoop and window regulars: an old woman on a cushion at the sill, two retired printers on a stoop with a checkerboard, a man waxing a '61 sedan at the curb.",
+  ["cushion", "checkerboard", "chamois"], s(("09:00", "21:00", "Chelsea", "socialize")), 0.3, 0.15, "barks.chelsea", note="where: Chelsea side streets west of 8th Ave")
+
+# Small strangers (density pass, 3 Dec 2026): scripted, placed by their encounter triggers.
+import build_strangers as _bs  # noqa: E402
+for _id, _ward in _bs.ARCH:
+    a(_id, "walker", ["#696969", "#F5F5DC"], _ward, [], s(("00:00", "24:00", "Scripted: its stranger encounter only", "scripted")), 0.0, 0.0, None, scripted=True, note="Small stranger (narrative/tools/build_strangers.py).")
+import build_events as _be  # noqa: E402  (repeatable random events)
+for _id, _ward in _be.ARCH:
+    a(_id, "walker", ["#696969", "#F5F5DC"], _ward, [], s(("00:00", "24:00", "Scripted: its random event only", "scripted")), 0.0, 0.0, None, scripted=True, note="Random event (narrative/tools/build_events.py).")
+
+# Combat stats for gameplay's combat-objective driver (onboarding audit, 2 Dec 2026).
+# weapon: the default, from content/items/weapons.json. A combat objective's `enemyWeapons` overrides it for that fight (its `weapons` are the player's).
+# hp: 100 = an average adult man. nerve 0-1: how much punishment before he flees or gives up (low = folds fast).
+# surrender: whether he drops the weapon and gives up when his nerve breaks; Teddy's non-lethal path needs this.
+COMBAT = {
+    "npc.stickup_man":    {"weapon": "item.boone_22_parlor", "hp": 80, "nerve": 0.25, "surrender": True,
+                           "style": "Desperate amateur: waves the gun, shouts, fires wild if rushed. Disarmable after one stagger."},
+    "npc.prentiss_mover": {"weapon": "item.crowbar", "hp": 110, "nerve": 0.45, "surrender": True,
+                           "style": "Hired heavy: slow wide swings, works in pairs, quits when his partner goes down."},
+    "npc.carrier_muscle": {"weapon": "item.tire_iron", "hp": 120, "nerve": 0.55, "surrender": True,
+                           "style": "Truck-dock brawler: grabs and shoves, heavy overhead swing telegraphed. Backs off to the truck."},
+    "npc.lonnie_crew":    {"weapon": "item.straight_razor", "hp": 90, "nerve": 0.5, "surrender": False,
+                           "style": "Fast and dirty: feints, slashes, runs into the crowd when hurt. Pulls an Akers .25 in firefights."},
+    "npc.lisle_driver":   {"weapon": "item.lyle_brandt_45_commissioner", "hp": 130, "nerve": 0.8, "surrender": False,
+                           "style": "Professional: takes cover, fires in pairs, flanks. Rarely breaks."},
+    "npc.plainclothes":   {"weapon": "item.revolver_service", "hp": 110, "nerve": 0.7, "surrender": False,
+                           "style": "Police-trained: cover, calls for help, won't chase alone. Killing one is heat only."},
+    "npc.night_watchman": {"weapon": "item.nightstick", "hp": 90, "nerve": 0.3, "surrender": True,
+                           "style": "Old and underpaid: shouts first, blows a whistle, gives up at the first real hit."},
+    "npc.hired_firebug":  {"weapon": "item.mercer_38_pocketbook", "hp": 90, "nerve": 0.35, "surrender": True,
+                           "style": "Arsonist, not a fighter: fires and runs for the exit."},
+    "npc.brownout_looter": {"weapon": "item.bat", "hp": 90, "nerve": 0.2, "surrender": True,
+                           "style": "Opportunist in the dark: breaks off the moment he's resisted."},
+    "npc.mugger":         {"weapon": "item.straight_razor", "hp": 80, "nerve": 0.2, "surrender": False,
+                           "style": "Street mugger (random event): bluster, one lunge, runs the moment his partner is hit or someone shouts."},
+}
+for x in A:
+    if x["id"] in COMBAT:
+        x["combat"] = COMBAT[x["id"]]
+assert set(COMBAT) <= {x["id"] for x in A}, set(COMBAT) - {x["id"] for x in A}
+# Spawn areas the engine can resolve (bark pass, 3 Dec 2026). src/sim/archetypes.ts AreaResolver only knows named
+# districts and "Ave & St" intersections; a prose area ("Garment District (W 35th–40th, ...)") counts as "anywhere",
+# which spread garment workers, strip workers and SRO residents over the whole map and flattened every neighbourhood.
+# Each prose area maps to one or more resolvable keys (one schedule row each; the engine takes the best row). The
+# prose stays in `where`. "Hell's Kitchen" and "Broadway Wholesale" are new district keys asked of engine on 3 Dec.
+# Sim added both (564812ba, 9 Dec: 'hell\'s kitchen' 11th-9th Ave x 34th-45th, 'broadway wholesale' 6th-5th Ave x 26th-31st).
+# The district key comes first; the intersections stay as rows too, so spawns still resolve on builds without sim's change. Areas left out on purpose ("All avenues", "Subway platforms", rain/holiday walkers) stay anywhere.
+AREA = {
+    GARMENT: ["Garment District"], "Garment District (W 35th–40th, 6th–9th Aves) and avenues": ["Garment District"],
+    "7th Ave lunch counters": ["Garment District"], "Fur District (W 27th–30th, 6th–8th Aves)": ["Fur District"],
+    "W 42nd St (7th–8th Aves), Times Square": ["42nd Street", "Times Square"],
+    "Arcades on 42nd St and 8th Ave": ["42nd Street", "Eighth Avenue Strip"],
+    "8th Ave, W 37th–42nd St": ["Eighth Avenue Strip"], "8th Ave diners": ["Eighth Avenue Strip"],
+    "8th Ave, the Deuce, Bryant Park": ["Eighth Avenue Strip", "42nd Street", "Bryant Park"],
+    "8th Ave & W 40th–42nd St": ["8th Ave & W 41st St"], "8th Ave & W 41st St (bus terminal)": ["8th Ave & W 41st St"],
+    "SRO hotel lobbies and stoops (Broadway & Fifth, 28th–32nd; 8th Ave)": ["Tenderloin", "8th Ave & W 30th St", "8th Ave & W 39th St"],
+    "Hotel bars (the Arden, the Pennsylvania)": ["8th Ave & W 39th St", "7th Ave & W 33rd St"],
+    "Hotel Pennsylvania lobby": ["7th Ave & W 33rd St"], "Hotel Pennsylvania ballroom": ["7th Ave & W 33rd St"],
+    "Penn Station concourse": ["Penn Station"], "Broadway, 7th Ave, Penn Station approaches": ["Penn Station", "Herald Square"],
+    "Fixed posts: Herald Sq, Penn Station, Times Square, Madison Sq": ["Herald Square", "Penn Station", "Times Square", "Madison Square"],
+    "Herald Square, 34th St": ["Herald Square"], "Lunch counters (Herald Sq store, Fifth Ave)": ["Herald Square"],
+    "Fifth Ave, Madison Sq, Herald Sq, Madison Ave": ["Herald Square", "Madison Square", "Murray Hill"],
+    "Office buildings, Fifth Ave": ["5th Ave & W 34th St", "5th Ave & W 40th St", "Murray Hill"],
+    "Ashgrove Trust": ["5th Ave & W 34th St"],
+    "Bryant Park west terrace": ["Bryant Park"], "Bryant Park benches, the Library steps": ["Bryant Park"],
+    "Madison Square Park, Bryant Park": ["Madison Square", "Bryant Park"],
+    "Grand Central, Main Concourse": ["Grand Central"], "Grand Central, Main Concourse and track gates": ["Grand Central"],
+    "W 28th St, 6th–7th Aves": ["Flower District"], "W 28th St and deliveries": ["Flower District"],
+    "Broadway wholesale strip": BWAY, "Broadway wholesale strip (24th–31st St)": BWAY,
+    "Penn South plaza, W 23rd–29th, 8th–9th Aves": ["Chelsea"],
+    "Ice house, W 37th St & 9th Ave": ["9th Ave & W 37th St"],
+    "9th Ave & W 41st St night shoot (side.night_rate_stunts)": ["9th Ave & W 41st St"],
+    "NIGHT RATE shoot, W 41st St": ["9th Ave & W 41st St"],
+    "The Shamrock Rail and nearby bars": ["8th Ave & W 31st St"],
+    # subway riders surface at the station mouths, not on every block
+    "Subway platforms and cars": SUBWAY, "Token booths": SUBWAY, "lunch counters": ["Herald Square", "Madison Square"],
+    # the engine has no weather or holiday gate: rain walkers dash for the station mouths, strollers keep to the squares
+    "Anywhere (rain weather only)": SUBWAY, "Anywhere (holidays: 4 Jul, Labor Day)": ["Herald Square", "Times Square", "Madison Square", "Bryant Park"],
+}
+for x in A:
+    rows = []
+    for r in x["schedule"]:
+        keys = AREA.get(r["area"])
+        rows += [{**r, "area": k, "where": r["area"]} for k in keys] if keys else [r]
+    x["schedule"] = rows
+# Voice pronouns for audio casting (promised to audio, 3 Dec 2026): audio pins a voice from explicit pronouns and
+# never infers from names. "mixed" = a crowd archetype; vary the voice per line.
+PRONOUNS = {
+    "he": ["atlas_thief", "butcher", "cab_mechanic", "cartoonist", "chess_hustler", "doorman", "fare_runner",
+           "fashion_photographer", "laundry_customer", "mug_victim", "parish_priest", "plumber_visitor", "proposer",
+           "rail_buff", "rental_agent", "served_man", "show_groom", "sign_painter", "stickup_man", "stoop_husband",
+           "ticker_editor", "off_duty_cop", "cab_fare_businessman", "firefighter", "penn_porter", "hotel_bellhop", "gc_redcap"],
+    "she": ["chess_shill", "club_hatcheck", "club_maid", "club_newcomer", "club_waitress", "fit_model", "importer",
+            "kafeneio_widow", "laundry_swapper", "librarian", "milliner", "photo_assistant", "process_server", "stoop_wife",
+            "film_ad", "first_ad", "window_neighbor"],
+    "mixed": ["arcade_patron", "bank_teller", "beat_cop", "brownout_crowd", "cab_driver", "cab_fare_night_worker",
+              "cab_fare_tourist", "cart_vendor", "deuce_crowd", "evening_commuter", "garment_cutter", "garment_pushboy",
+              "fur_worker", "holiday_stroller", "hotel_bar_regular", "marcher", "night_reader", "office_cleaner",
+              "office_lunch_crowd", "park_sleeper", "park_dealer", "penn_south_neighbor", "radio_crowd", "sro_resident",
+              "strip_worker", "subway_rider", "token_clerk", "trade_dinner_guest", "truck_driver", "wholesaler",
+              "wholesaler_gate", "florist_wholesaler", "bus_terminal_crowd", "rain_pedestrian", "shopper", "lunch_counter_regular",
+              "hk_tenant", "hk_market", "chelsea_resident", "chelsea_stoop", "gc_commuter"],
+}
+_ids = {x["id"] for x in A}
+for pr, names in PRONOUNS.items():
+    for n in names:
+        assert f"npc.{n}" in _ids, n
+        next(x for x in A if x["id"] == f"npc.{n}")["pronouns"] = pr
+# Window spawn (engine 3258fab0: World.windowsNear(x, z, r) -> [x, y, z, yaw, id, floor], fed to sim.setWindowSource).
+next(x for x in A if x["id"] == "npc.window_neighbor")["placement"] = {
+    "kind": "window", "source": "windowsNear", "floors": [2, 5], "radius": 25, "pick": "nearest facing the event",
+    "pose": "lean on the sill, upper body out", "despawn": "window closes after the last line"}
 for x in A:
     (OUT / f"{x['id'].split('.', 1)[1]}.json").write_text(json.dumps(x, ensure_ascii=False, indent=2) + "\n")
 print(len(A), "archetypes")

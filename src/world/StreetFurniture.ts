@@ -11,9 +11,50 @@
  *    bus-stop poles: simple period forms, vertex-coloured, no brands.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, float, vec3, fract, step, uniform, uv, texture, vec2, select } from 'three/tsl';
+import { attribute, float, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
+import { Kit, frame, type MatKey } from './exteriors/kit';
+import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
+import { instancedBufferAttribute } from 'three/tsl';
+
+/** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
+export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
+/**
+ * Exteriors 7(b): the BMT stair wells are holes in the ground (pipeline cut, chunk data), so the player needs the flight.
+ * Agreed profile (exteriors a419be66, STAIR): rect 1.7 x 4.6 m, top nosing at local z +2.3 / y 0 (the sidewalk top,
+ * heightAt + CURB_HEIGHT at the well centre), 14 risers of 0.19 m, landing at y -2.66 from z -1.34 to the closed end
+ * at z -2.3. Colliders: one ramp plane through (z +2.3, y 0) and (z -1.34, y -2.66) (36 deg, under the player's 50 deg
+ * climb limit), the landing, and the two side walls and the end wall from the landing up to the railing top (+1.0 m),
+ * so the open top end is the only way in. Local z runs along (sin yaw, cos yaw), local x along (cos yaw, -sin yaw).
+ */
+export function subwayStairBoxes(): StaticBox[] {
+  const out: StaticBox[] = [], hw = STAIR.width / 2, hl = STAIR.length / 2, yB = -STAIR.rise * STAIR.risers;
+  const zL = hl - (STAIR.risers - 1) * STAIR.tread, run = hl - zL, len = Math.hypot(run, -yB), pitch = -Math.atan2(-yB, run), T = 0.06;
+  for (const [x, z, yaw] of SLICE_SUBWAYS) {
+    const y0 = heightAt(x, z) + CURB_HEIGHT, c = Math.cos(yaw), s = Math.sin(yaw);
+    const at = (lx: number, ly: number, lz: number, hx: number, hy: number, hz: number, p = 0) => out.push({ x: x + lx * c + lz * s, y: y0 + ly, z: z - lx * s + lz * c, hx, hy, hz, yaw, pitch: p });
+    // ramp: centre at the slope's midpoint, pushed T down its normal (0, cos p, sin p) so the top face is the plane
+    const mz = (hl + zL) / 2, my = yB / 2;
+    at(0, my - T * Math.cos(pitch), mz - T * Math.sin(pitch), hw, T, len / 2, pitch);
+    at(0, yB - 0.1, (zL - hl) / 2, hw, 0.1, (zL + hl) / 2); // landing, z -2.3 .. zL
+    const top = 1.0, wy = (yB + top) / 2, wh = (top - yB) / 2;
+    for (const sx of [-1, 1]) at(sx * (hw + 0.05), wy, 0, 0.05, wh, hl); // side walls + railings
+    at(0, wy, -hl - 0.05, hw + 0.1, wh, 0.05); // closed end
+  }
+  return out;
+}
+
+/** What StreetFurniture needs from ExteriorHeroes to dress exteriors' prop kits (exteriors request 7). */
+export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<THREE.Material>; materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> }
+/** One instanced draw: a kit's material slice for (type, lod, seed). `pts` is the type's item list; an instance draws
+ *  when its seed and its distance band match. */
+interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute }
+/** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3] };
+/** Beyond this the next coarser kit LOD draws (High/Ultra 0 → 1, Medium 1 → 2; Low draws 2 only). */
+const KIT_NEAR = 35;
+const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[((i * 2654435761) >>> 0) % s.length] : 0; };
 
 interface FurnitureData { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] }
 export const furnitureUniforms = { time: uniform(0) };
@@ -55,8 +96,14 @@ function abbreviate(n: string): string {
 export class StreetFurniture {
   readonly root = new THREE.Group();
   private data!: FurnitureData;
-  private meshes = new Map<string, { mesh: THREE.InstancedMesh; pts: [number, number, number][] }>();
+  private meshes = new Map<string, { mesh: THREE.InstancedMesh; pts: [number, number, number, number][] }>();
+  /** items gameplay broke (propBroken: 'furn.<type>.<index in furniture.json items>'), not drawn */
+  private broken = new Set<number>();
   private t = 0;
+  private kitDraws: KitDraw[] = [];
+  private kitTypes = new Set<string>();
+  /** callbox item index → seconds left in the call (the globe flashes) */
+  private calls = new Map<number, number>();
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private p = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1); private up = new THREE.Vector3(0, 1, 0);
 
   constructor(private quality: QualitySettings) { this.root.name = 'streetFurniture'; }
@@ -64,8 +111,8 @@ export class StreetFurniture {
   async load(url: string) {
     this.data = await (await fetch(url)).json();
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
-    const byType = new Map<string, [number, number, number][]>();
-    for (const [type, x, z, yaw] of this.data.items) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw]);
+    const byType = new Map<string, [number, number, number, number][]>();
+    this.data.items.forEach(([type, x, z, yaw], i) => (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]));
     for (const [type, pts] of byType) {
       const make = MODELS[type]; if (!make) continue;
       const mesh = new THREE.InstancedMesh(make(), mat, pts.length); mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = type;
@@ -77,12 +124,76 @@ export class StreetFurniture {
     this.buildSigns();
   }
 
+  /**
+   * Exteriors request 7: replace the primitive merges with exteriors' prop kits, instanced. Each type is built once per
+   * kit LOD (and per seed for the seeded meter), merged per material; every (type, LOD, seed, material) is one
+   * InstancedMesh. Types without a builder keep the primitives. The 23rd St BMT entrances (SLICE_SUBWAYS) join as
+   * 'subway' items. A type switches over once all its materials resolve, so nothing pops in half-dressed.
+   */
+  async useKits(mats: KitMaterials) {
+    if (!this.data) return;
+    const base = mats.lod, lods = base === 2 ? [2] : [base, base + 1] as number[];
+    setSubwayCut(true); // the pipeline cut the wells out of the ground (exteriors 7(b)): no stand-in plate over them
+    SLICE_SUBWAYS.forEach(([x, z, yaw]) => this.data.items.push(['subway', x, z, yaw]));
+    const byType = new Map<string, [number, number, number, number][]>();
+    this.data.items.forEach(([type, x, z, yaw], i) => { if (PROP_BUILDERS[type]) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]); });
+    let tris = 0;
+    for (const [type, pts] of byType) {
+      const draws: KitDraw[] = [];
+      try {
+        for (const lod of lods) for (const seed of SEEDS[type] ?? [0]) {
+          const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1);
+          PROP_BUILDERS[type](k, lod as 0 | 1 | 2, seed);
+          for (const [key, a] of Object.entries(k.finish()) as [MatKey, NonNullable<ReturnType<Kit['finish']>[MatKey]>][]) {
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.BufferAttribute(a.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
+            g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
+            g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere();
+            const n = pts.length;
+            let flash: THREE.InstancedBufferAttribute | undefined, mat: THREE.Material;
+            if (type === 'callbox' && key === 'globe') { flash = new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1); flash.setUsage(THREE.DynamicDrawUsage); mat = await mats.materialWith(key, instancedBufferAttribute(flash)); }
+            else mat = await mats.material(key);
+            const mesh = new THREE.InstancedMesh(g, mat, n); mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
+            mesh.castShadow = !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
+            mesh.name = `${type}.${lod}.${seed}.${key}`;
+            if (lod === base && seed === (SEEDS[type]?.[0] ?? 0)) tris += a.index.length / 3;
+            draws.push({ type, lod, seed, mesh, flash });
+          }
+        }
+      } catch (e) { console.warn(`[furniture] kit ${type}`, e); for (const d of draws) d.mesh.geometry.dispose(); continue; }
+      const old = this.meshes.get(type); if (old) { old.mesh.removeFromParent(); old.mesh.geometry.dispose(); this.meshes.delete(type); }
+      for (const d of draws) this.root.add(d.mesh);
+      this.kitDraws.push(...draws); this.kitTypes.add(type);
+      this.kitPts.set(type, pts);
+    }
+    this.t = 0;
+    return { types: [...this.kitTypes], draws: this.kitDraws.length, tris };
+  }
+  private kitPts = new Map<string, [number, number, number, number][]>();
+  /** Every kit mesh, for the warm pass (one instance each draws its program). */
+  kitMeshes(): THREE.InstancedMesh[] { return this.kitDraws.map((d) => d.mesh); }
+  /** Gameplay witness {kind:'calling', via:'callbox', id:'furn.callbox.<i>', duration}: the box's globe flashes. */
+  callboxCall(id: string, seconds: number) {
+    const m = /^furn\.callbox\.(\d+)$/.exec(id); if (!m) return false;
+    this.calls.set(+m[1], Math.max(0.5, seconds)); return true;
+  }
+
+  /** Gameplay's breakable props: hide (or restore) one item by its gameplay id 'furn.<type>.<index>'. */
+  setBroken(id: string, broken = true) {
+    const m = /^furn\.[a-z_]+\.(\d+)$/.exec(id); if (!m) return false;
+    const i = +m[1]; if (broken) this.broken.add(i); else this.broken.delete(i);
+    this.t = 0; // rebuild the instances next update
+    return true;
+  }
+
   /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own. */
   obstacles(includeSignals = true): { x: number; z: number; r: number }[] {
     const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15 };
     const out: { x: number; z: number; r: number }[] = [];
     for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
+    // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): five circles r 1.0 along each, every corner of the rect inside one (sim saw corner clips with three)
+    for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
     return out;
   }
 
@@ -135,7 +246,7 @@ export class StreetFurniture {
       while (g.measureText(nm).width > cw - 40 && size > 30) { size -= 4; g.font = `700 ${size}px "T74 Heros", Helvetica, Arial, sans-serif`; }
       g.fillText(nm, cx + cw / 2, cy + ch / 2 + 2);
     });
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const tex = new THREE.CanvasTexture(cv); tex.name = 'streetSigns:names'; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const index = new Map(names.map((n, i) => [n, i]));
     // pole
     const poleGeo = merge([[cyl(0.04, 0.05, 3.3, 0, 1.65, 0, 6), POLE_GREEN]]);
@@ -146,7 +257,10 @@ export class StreetFurniture {
     blade.setAttribute('cell', off);
     const bm = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.5 });
     const cell = attribute('cell', 'vec2');
-    bm.colorNode = texture(tex, uv().div(vec2(cols, Math.max(1, rows))).add(cell)).rgb;
+    // the back face of a double-sided quad samples u mirrored: flip it there so a blade reads right from both sides
+    // (oversight, Herald board: "TS ɛ W")
+    const bu = vec2(select(frontFacing, uv().x, float(1).sub(uv().x)), uv().y);
+    bm.colorNode = texture(tex, bu.div(vec2(cols, Math.max(1, rows))).add(cell)).rgb;
     const blades = new THREE.InstancedMesh(blade, bm, n2);
     S.forEach(([x, z, yaw, a, b], i) => {
       const y = heightAt(x, z) + CURB_HEIGHT;
@@ -166,16 +280,49 @@ export class StreetFurniture {
 
   update(dt: number, cam: THREE.Vector3) {
     furnitureUniforms.time.value += dt;
+    this.flashTick(dt);
     if ((this.t -= dt) > 0 || !this.data) return;
     this.t = 0.5;
     const R = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380;
     for (const { mesh, pts } of this.meshes.values()) {
       let n = 0;
-      for (const [x, z, yaw] of pts) {
+      for (const [x, z, yaw, i] of pts) {
+        if (this.broken.has(i)) continue;
         if (Math.abs(x - cam.x) > R || Math.abs(z - cam.z) > R) continue;
         this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, heightAt(x, z) + CURB_HEIGHT, z); this.m.compose(this.p, this.q, this.one); mesh.setMatrixAt(n++, this.m);
       }
       mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
+    }
+    for (const d of this.kitDraws) {
+      const pts = this.kitPts.get(d.type)!, mesh = d.mesh, near = d.lod === this.kitLod0(), only = this.kitLod0() === 2;
+      let n = 0;
+      for (const [x, z, yaw, i] of pts) {
+        if (this.broken.has(i)) continue;
+        const dx = x - cam.x, dz = z - cam.z;
+        if (Math.abs(dx) > R || Math.abs(dz) > R) continue;
+        if (seedOf(d.type, i) !== d.seed) continue;
+        if (!only && (dx * dx + dz * dz < KIT_NEAR * KIT_NEAR) !== near) continue;
+        this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, heightAt(x, z) + CURB_HEIGHT, z); this.m.compose(this.p, this.q, this.one); mesh.setMatrixAt(n, this.m);
+        if (d.flash) d.flash.setX(n, 1);
+        this.kitSlot.set(d, this.kitSlot.get(d) ?? []); (this.kitSlot.get(d)!)[n] = i;
+        n++;
+      }
+      mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.needsUpdate = true;
+      if (d.flash) d.flash.needsUpdate = true;
+    }
+  }
+  private kitSlot = new Map<KitDraw, number[]>();
+  private kitLod0() { return this.kitDraws.reduce((m, d) => Math.min(m, d.lod), 2); }
+  /** Per frame while a call box is in use: its globe blinks (about 1.5 Hz, bright/dim); steady 1 otherwise. */
+  private flashTick(dt: number) {
+    if (!this.calls.size) return;
+    const blink = (furnitureUniforms.time.value * 1.5) % 1 < 0.5 ? 3 : 0.25;
+    for (const [i, left] of this.calls) { if (left - dt <= 0) this.calls.delete(i); else this.calls.set(i, left - dt); } // an ended call writes 1 below
+    for (const d of this.kitDraws) {
+      if (!d.flash) continue;
+      const slots = this.kitSlot.get(d) ?? [];
+      for (let n = 0; n < d.mesh.count; n++) d.flash.setX(n, this.calls.has(slots[n]) ? blink : 1);
+      d.flash.needsUpdate = true;
     }
   }
 }

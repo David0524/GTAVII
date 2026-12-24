@@ -18,6 +18,7 @@ export type LeadId = string; // char.*
 export interface PlayerView {
   /** yaw = the CAMERA's yaw (map orientation); heading = which way the body faces (the arrow). Same convention: 0 faces -Z. */
   x: number; z: number; yaw: number; heading?: number; speed: number; inVehicle: boolean; lead: LeadId; interior?: string;
+  /** feet height (the context prompt keeps off the lead's body) */ y?: number;
   /** Who rides with the player (cast id), or the driver when the player is the passenger: picks the route-call voice. */
   companion?: string;
   /** Active side quest id, for quest-specific voices (route_calls.json voiceByPassenger, e.g. side.baby_cab). */
@@ -41,6 +42,21 @@ export interface ItemView {
   size: Conceal; state: ConcealState; hot?: boolean; condition?: number; // 0..1
   note?: string; value?: number; ammo?: { loaded: number; spare: number }; equipped?: boolean;
 }
+/** The 1974 phone (narrative content/ui/phone.json): a booth or the lead's own phone, the contacts in this lead's book
+ *  with a number, what each call does (gameplay owns the effects), and the slips waiting at the lead's channel. */
+export type SlipChannel = 'desk' | 'underDoor' | 'service' | 'office';
+export interface PhoneSlip { id: string; channel: SlipChannel; from?: string; text: string; /** "2:15 PM" */ time: string; read?: boolean }
+export interface PhoneCall { id: string; label: string; type: string; /** cents, the dime included */ cents: number; ready: boolean; /** why not, when not ready ("Tomorrow", "Only when someone's in the cage") */ note?: string }
+export interface PhoneContact { id: string; name: string; number: string; calls: PhoneCall[] }
+export interface PhoneView {
+  /** a booth (a dime a call) or the lead's own phone (free) */
+  where: 'booth' | 'own'; place?: string; /** cents (10), 0 at the lead's own phone */ dime: number;
+  /** wanted: the booth is a glass box; "Not now." */ wanted: boolean; /** after 01:00: most don't answer */ late: boolean;
+  /** null when the lead has no channel (content not loaded, or none written) */
+  channel: { id: 'desk' | 'service' | 'office'; name: string; number: string; waiting: number } | null;
+  contacts: PhoneContact[];
+}
+export interface PhoneResult { answered: boolean; text: string; ok: boolean }
 export interface OutfitView { name: string; hides: Conceal; heatNote?: string; description: string }
 export interface InventoryView { lead: LeadId; cash: number; savings: number; outfit: OutfitView; items: ItemView[]; carCapacity?: string }
 
@@ -53,9 +69,14 @@ export interface HeatView {
   units: { x: number; z: number; kind: 'foot' | 'car' | 'horse'; seeing: boolean }[];
   searchArea?: { x: number; z: number; r: number; age: number };
   description?: string; // the overheard description
+  /** gameplay searchView (fb6acc88): how hard they're looking, 0-5, in words ('radio cars', 'roadblocks', 'the precinct surge'),
+   *  and seconds until the report goes cold if he stays as he is (null while chased). */
+  tier?: number; tierName?: string; coolingS?: number | null;
 }
 
-export interface ObjectiveView { text: string; target?: { x: number; z: number; label?: string }; mission?: string }
+/** hint: narrative's period-voice hint ("Seventh runs downtown."), shown under the objective for 8 s when it starts;
+ *  teach: verbs this objective introduces (the touch help cards key to the story beat). */
+export interface ObjectiveView { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] }
 
 export interface ShopItem { id: string; name: string; price: number; kind: ItemView['kind']; size: Conceal; note?: string; stock?: number; illegal?: boolean }
 export interface ShopView { id: string; name: string; kind: 'diner' | 'clothes' | 'pawn' | 'fence' | 'hardware' | 'newsstand' | 'liquor' | 'sporting'; keeper: string; greeting: string; items: ShopItem[]; buys?: string[]; open: boolean }
@@ -91,6 +112,20 @@ export interface CarView {
   model?: CarModelRef;
 }
 /** A vehicles-generator model reference: paint is sRGB hex, null = the model's palette colour for `variant`. */
+/** gameplay stealthView(): meter 0..1 of the most suspicious watcher (`from`); thresholds .35 curious, .7 searching, 1 spotted. */
+export interface StealthView { active: boolean; meter: number; state: 'calm' | 'curious' | 'searching' | 'spotted'; from: { id: string; x: number; z: number } | null }
+/** Clothing store (gameplay bc6518e clothingView etc.; the engine maps host.clothing onto gameplay). */
+export type ClothingSlot = 'full' | 'outer' | 'top' | 'bottom' | 'shoes' | 'hat' | 'hair' | 'eyes';
+export interface ClothingPiece { id: string; name: string; slot: ClothingSlot; tier: string; price: number; days: number; fits?: boolean; colours: { colour: string; owned: boolean; /** what the player reads (US spelling, e.g. "pinstripe gray"); colour is the id */ label?: string }[] }
+export interface ClothingView { id: string; name: string; keeper?: string; pieces: ClothingPiece[]; tailoring?: { name: string; ready: boolean; readyLabel: string }[] }
+export interface ClothingHost {
+  view(shop: string): ClothingView;
+  /** Witness words for the look (what people read off you). */
+  preview(choice: { piece: string; colour: string }[]): string[];
+  buy(shop: string, piece: string, colour: string): 'owned' | 'ordered' | string;
+  wear(choice: { piece: string; colour: string }[], o: { inShop?: boolean; atHome?: boolean }): void;
+  collect(shop: string): void;
+}
 export interface CarModelRef { id: string; paint?: number | null; variant?: number }
 /** A used-car lot or a showroom. */
 export interface LotView {
@@ -107,6 +142,13 @@ export interface Achievement { id: string; name: string; text: string; unlocked?
 
 /** confirm: a weighty choice (content's `confirm`, e.g. "This choice can't be undone."); the UI marks it and asks for a second press. */
 export interface DialogueChoice { id: string; text: string; disabled?: string; confirm?: string }
+
+/** Ways out of a precinct cell (gameplay outcomes.ts Release). */
+export type CustodyRelease = 'desk' | 'lawyer' | 'bail' | 'night';
+/** gameplay custodyView() option: cents (envelope, fee + fine, bail, or the fine from your pockets), hours lost,
+ *  whether the property clerk gives your things back, a desk sergeant's odds, who can post bail, gameplay's note. */
+export interface CustodyOption { how: CustodyRelease; cents: number; hours: number; propertyBack: boolean; affordable: boolean; chance?: number; by?: string[]; note: string }
+export interface CustodyView { lead: LeadId; precinct: string; fine: number; priors: number; options: CustodyOption[] }
 
 export interface CameraHost {
   /** Matches src/camera/CameraDirector (shipped): take the real camera; gameplay cameras keep updating a proxy. */
@@ -132,8 +174,23 @@ export interface ActorHost {
   props?(): string[];
   /** World position of a joint, for look and IK targets. */
   joint?(id: string, joint: string): [number, number, number] | null;
+  /** Before the first frame: load the cast's cutscene (hero) detail (characters preloadCine), so the speaking cast draw at
+   *  High on every tier (oversight). */
+  preload?(castIds: string[]): Promise<void>;
+  /** After the scene, once its bodies are gone or handed off: drop that detail again (characters releaseCine). */
+  release?(): void;
 }
-export interface PostHost { set(p: { dofFocusM?: number; fStop?: number; focalMm?: number; grain?: number; weave?: number; letterbox?: number }): void }
+/**
+ * The film pipeline under a cutscene (RENDER_TARGET_GTA6 film row, engine + UI). Cinematics calls set() every frame
+ * while a scene plays and reset() once when it ends (back to the gameplay look). Lens: focal length (mm, 35 mm film)
+ * and f-stop drive a physical circle of confusion around dofFocusM; exposureEV biases the metered exposure; bloom,
+ * vignette and flare scale the time-of-day defaults; grade picks a look; letterbox 0..1 is the 2.39 bars' amount.
+ */
+export interface PostHost {
+  set(p: { dofFocusM?: number; fStop?: number; focalMm?: number; grain?: number; weave?: number; letterbox?: number;
+    halation?: number; exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: import('../cinematics/schema').FilmGrade }): void;
+  reset?(): void;
+}
 
 export type UiAction =
   | { kind: 'buy'; shop: string; item: string; qty?: number }
@@ -162,6 +219,36 @@ export interface UiHost {
    * transparent, ~640×280). Screens show the drawn profile until it resolves, and keep it if this is absent or fails.
    */
   carThumb?(model: CarModelRef, angle: 'side' | 'three-quarter'): Promise<Blob>;
+  /**
+   * Optional: a studio render of an item (the engine's itemModel, the same model the street draws), image/webp,
+   * transparent, 512×512, framed to the item's bounds. `angle` is the turntable yaw in radians (0 = three-quarter).
+   */
+  itemThumb?(itemId: string, angle?: number): Promise<Blob>;
+  /**
+   * Optional (characters + engine): the lead wearing a clothing piece in a colourway, the rest of their current outfit
+   * kept, a studio render like the shop's mirror (image/webp, transparent, about 512×768, full figure, three-quarter).
+   * The tailor's mirror shows it; without it the mirror shows the cloth alone.
+   */
+  outfitPreview?(lead: string, pick: { piece: string; colour: string }, angle?: number): Promise<Blob>;
+  /** Slow the world while the weapon wheel is open (1 = normal): gameplay's, optional. */
+  setTimeScale?(scale: number): void;
+  /** A cutscene line's rendered speech length in seconds (audio's voice manifest), undefined when it has no render yet. */
+  voiceDuration?(speakerId: string, text: string, emotion?: string): number | undefined;
+  /** Speak a cutscene line now, unpositioned (the scene's mix), with its render or the placeholder voice; no subtitle (the cutscene draws its own). */
+  voiceLine?(speakerId: string, text: string, emotion?: string): void;
+  /** Garage (gameplay bc6518e carModsView / installMod / respray): the engine maps it; reasons come back as text. */
+  garage?: {
+    mods(car: string): { id: string; name: string; price: number; installed: boolean; note?: string }[];
+    install(car: string, mod: string): { ok: boolean; text?: string };
+    respray(car: string, colour: string, tier: 'quick' | 'quality'): { ok: boolean; text?: string };
+    resprayPrice?(tier: 'quick' | 'quality'): number;
+  };
+  /** Pistol permit (gameplay bc6518e permitStatus / applyForPermit): a gun dealer won't sell a legal gun without one. */
+  permit?: { status(): { status: 'none' | 'pending' | 'held' | 'refused'; day?: string }; apply(): { ok: boolean; text?: string } };
+  /** Clothing store (gameplay bc6518e); absent = the store opens as a plain shop. */
+  clothing?: ClothingHost;
+  /** gameplay.stealthView() (88cff28), polled per frame: the most suspicious watcher's meter and bearing. */
+  stealth?(): StealthView | null;
   readonly input: Input;
   readonly saves: SaveManager | null;
   readonly streets: StreetRec[];
@@ -176,6 +263,13 @@ export interface UiHost {
   /** Period district and nearest corner ("The Tenderloin", "Broadway & W 26 St"). */
   location(): { district: string; crossing: string };
   shop(id: string): ShopView | null;
+  /** Buy from a street vendor's cart (gameplay buyFromVendor): false when he won't, or you're short. */
+  vendorBuy?(vendor: string, good: string): boolean;
+  /** After New game / Continue: whether the lead and the speaking cast of the opening have their meshes (engine's gate).
+   *  UI holds the black until ready, with a period card if it takes a moment. Absent = ready. */
+  castReady?(): { ready: boolean; progress?: number; /** the factory or the spawn failed: go ahead */ failed?: boolean };
+  /** The phone (gameplay): absent = no booths yet. */
+  phone?: { view(): PhoneView | null; call(contact: string, call: string): PhoneResult; callIn(): { slips: PhoneSlip[]; text?: string }; slips(): PhoneSlip[] };
   newspaper(): NewsIssue | null;
   businesses(): BusinessView[];
   stats(): StatRow[];
@@ -192,6 +286,55 @@ export interface UiHost {
   missionMarkers?(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string; blurb?: string }[];
   on<K extends keyof UiEvents>(k: K, cb: (e: UiEvents[K]) => void): () => void;
   camera?: CameraHost;
+  /** Guns lying on the ground (dropped, disarmed): gameplay's pickup items in world space with their short name (".22"). */
+  pickups?(): { id: string; x: number; y: number; z: number; label: string }[];
+  /** gameplay `witness` (heading / calling / filed) resolved to positions: someone running to report you, and where to.
+   *  Empty once each has filed or been dealt with. */
+  witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
+  /** The set of the cutscene playing now, each frame (engine 506672a1 accepted): ambient pedestrians inside the set's
+   *  radius or the camera-to-subject corridor are hidden (not despawned) so strangers don't stand in a scene; null clears. */
+  cutsceneSet?(set: { center: { x: number; z: number }; radius: number; corridor: [[number, number, number], [number, number, number]];
+    /** crowd 'marks' (a populated interior, oversight P1): people are hidden only within markRadius of the cast's marks
+     *  (where each actor stands this frame) or in the corridor; seated, lying, booth and queue occupants only in the
+     *  corridor or right on a mark. center/radius still hold traffic. Unset: everyone inside radius, as before. */
+    crowd?: 'marks'; marks?: { x: number; z: number }[]; markRadius?: number } | null): void;
+  /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_crullers: the bakery box on
+   *  the Corwin desk ledge); null clears them at the end. Transient: never written to the save. */
+  cutsceneFlags?(flags: string[] | null): void;
+  /** Set dressing for the cutscene playing now (engine 5ce60b10 accepted): placed at play, cleared at the end. */
+  cutsceneProps?(props: import('../cinematics/schema').CutsceneProp[]): void;
+  clearCutsceneProps?(): void;
+  /** A cutscene's interior: build it (resolves when resident) and stream interiors around the cutscene camera until
+   *  called with null. Scenes without one leave interiors streaming around the player. */
+  cutsceneInterior?(id: string | null): Promise<void>;
+  /** The interior's cinema screen (engine 519a3b18 over interiors' screen()): null before interiors load. */
+  /** A cutscene line's rendered speech length in seconds (audio's voice manifest), undefined when it has no render yet. */
+  voiceDuration?(speakerId: string, text: string, emotion?: string): number | undefined;
+  /** Speak a cutscene line now, unpositioned (the scene's mix), with its render or the placeholder voice; no subtitle (the cutscene draws its own). */
+  voiceLine?(speakerId: string, text: string, emotion?: string): void;
+  interiorScreen?(interiorId: string): { setSource(tex: unknown): void; setShot(n: 0 | 1 | 2 | null): void; setPlaying(on: boolean): void; setHouseLights?(up: boolean): void } | null;
+  /** Whether a side quest is complete (a cutscene's showIf {sideComplete}: the screening's full or solo version). */
+  sideComplete?(missionId: string): boolean;
+  /** A mission's state for the Pocketbook (narrative's missions): unlocked lines show from 'open', struck at 'done'. */
+  missionState?(missionId: string): 'locked' | 'open' | 'active' | 'done' | 'failed' | undefined;
+  /** A side job has been found (its giver met or its place found): the Pocketbook's side leads. */
+  sideFound?(missionId: string): boolean;
+  /** gameplay 2cb4c6d3 g.notebook(lead?): narrative's book for the lead, triggers already applied (the Pocketbook's source). */
+  notebook?(lead?: string): {
+    lead: string; hand: { book: string; hand: string; habit: string } | null; empty: string | null;
+    contacts: { id: string; name: string; note?: string; where?: string; character?: string; phone?: string; previous?: string; met: number }[];
+    jobs: { id: string; title: string; status: 'open' | 'done' | 'failed'; giver?: string; note?: string; done?: string; side?: boolean; at?: [number, number]; written: number }[];
+    addresses: { id: string; name: string; x: number; z: number; note?: string; place?: string; written: number }[];
+  } | null;
+  /** A story flag's value (the finale's `ending`, mission outcomes): cutscene branch shots with showIf {flag, value}. */
+  flag?(name: string): string | number | boolean | undefined;
+  /** gameplay custodyView() / release(how, by): false = refused (the desk sergeant kept his hands off the envelope). */
+  custody?: { view(): CustodyView | null; release(how: CustodyRelease, by?: string): boolean };
+  /** gameplay retryCheckpoint(): the hospital card's Retry inside a mission. */
+  retryCheckpoint?(): void;
+  /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
+   *  Cinematics pull the camera in front of whatever stands between it and the subject. */
+  cameraRay?(o: [number, number, number], dir: [number, number, number], max: number): number | null;
   actors?: ActorHost;
   post?: PostHost;
   /** The three.js scene (cinematics add stand-in actors until the characters stream merges). */
@@ -206,6 +349,13 @@ export interface UiHost {
   /** Front-end hooks the engine implements: start a new game / continue the latest save. */
   newGame?(): void | Promise<void>;
   continueGame?(): Promise<boolean>;
+  /** The Graphics page (oversight 9.3, engine's tier ladder): what is running right now. Settings keys the engine reads:
+   *  qualityPreset ('auto' | tier), resolutionScale (0.5-1), motionBlur (bool), filmGrain (0 | 1), fpsCap, brightness. */
+  graphics?(): GraphicsView;
+  /** The on-device bench (engine/debug/Bench.ts) as a run the player starts from Settings; the UI draws the panel. */
+  benchmark?: { start(): void; state(): BenchView | null };
+  /** Engine's device-loss hook (lost WebGL context / WebGPU device): the UI shows the 'picture went out' card, saves, reloads. */
+  onGraphicsLost?(cb: (info: { reason?: string }) => void): void;
   /** Context button prompts for the HUD strip: [action, label]. */
   prompts?(): [import('../input/Input').ButtonAction, string][];
   /** What pressing jump would do right now (engine climb/vault detection; MOVEMENT.md), with the edge's world point.
@@ -215,6 +365,11 @@ export interface UiHost {
   project?(x: number, y: number, z: number): { x: number; y: number } | null;
   /** Touch controls (docs/briefs/TOUCH_CONTROLS.md). Absent: the touch layer runs on foot only (move, look, jump, use). */
   touch?: TouchHost;
+  /** gameplay g.nearestInteractable() (186dba71): the one thing the use key acts on now, with where it is (worldPos null
+   *  for things about the player himself: Get out, Put down). The context prompt reads this first on every device. */
+  /** gameplay g.useHold() (186dba71): the use key held toward the alt verb, 0..1 (0.45 s); the prompt fills its keycap. */
+  useHold?(): { progress: number; main: string; alt: string | null } | null;
+  interactable?(): { id: string; verb: string; label: string; kind: string; keyAction: 'use' | 'vehicle'; key?: string; alt: { verb: string; label: string } | null; worldPos: [number, number, number] | null } | null;
   /** Static map data. */
   readonly heroes: { name: string; x: number; z: number }[];
 }
@@ -231,7 +386,9 @@ export type TraversalKind = 'vault' | 'climb' | 'fence' | 'ladder' | 'drop' | 'g
 /** Verbs shown for each traversal (touch button label, HUD chip). */
 export const TRAVERSAL_VERB: Record<TraversalKind, string> = { vault: 'Vault', climb: 'Climb', fence: 'Over', ladder: 'Up', drop: 'Drop', gap: 'Jump' };
 /** alt: a second verb on the same button (gameplay's greet/antagonize: "Say hello" / alt "Mouth off"); touch = long-press, pad/keys = hold `use`. */
-export interface TouchContext { kind: string; label: string; alt?: { kind: string; label: string } }
+/** at: where the thing is (the car door, the gun, the person, the vendor's counter), so the prompt and its marker sit on
+ *  it in the world (UI ContextPrompt, playtest 2026-12-03). Without it the prompt sits bottom right. */
+export interface TouchContext { kind: string; label: string; alt?: { kind: string; label: string }; at?: { x: number; y: number; z: number } }
 export interface TouchHost {
   /** Which control state to show. Combat = a weapon drawn or under fire. */
   mode(): TouchMode;
@@ -241,6 +398,9 @@ export interface TouchHost {
   context(): TouchContext | null;
   /** gameplay.doContextAction(moveDir?). */
   doContext(moveDir?: { x: number; z: number }): void;
+  /** gameplay.nudgeLock(dyPx) / releaseNudge() (4539391): a vertical look drag while locked moves the lock to head/legs. */
+  nudgeLock?(dyPx: number): void;
+  releaseNudge?(): void;
   /** gameplay.doAltContextAction(): the context's alt verb (shown when context().alt is set). */
   doAltContext?(): void;
   /** gameplay.lockables(): world points the UI projects and hit-tests for tap-to-lock. */
@@ -260,9 +420,36 @@ export interface TouchHost {
   /** On foot: tap draws or holsters (gameplay remembers the last gun); hold opens the UI's weapon selector. */
   drawWeapon?(): void;
   handbrake?(on: boolean): void;
+  /** A `photo` objective is active (M5): the touch layout shows a camera button; takePhoto() frames and shoots. */
+  photoReady?(): boolean;
+  takePhoto?(): void;
+  /** A stealth context (a tail, a sneak): the touch layout shows Crouch; crouch() toggles it, crouched() reads it. */
+  stealthy?(): boolean;
+  crouch?(): void;
+  crouched?(): boolean;
   horn?(on: boolean): void;
   driveBy?(on: boolean): void;
   /** Settings the touch layer forwards: gameplay.setContext/setAssist, vehicles' DriverAssist. */
   configure?(c: { fireMode: 'auto' | 'tap' | 'button'; aimAssist: 'off' | 'low' | 'standard' | 'strong'; gyro: 'off' | 'aim' | 'always';
     steerAssist: boolean; steerAssistStrength: number; autoAccelerate: boolean }): void;
 }
+
+/** What the renderer is doing now, for the Graphics page header. */
+export interface GraphicsView {
+  /** the tier running ('auto' resolved) */
+  tier: 'low' | 'medium' | 'high' | 'ultra';
+  /** the player left it on Automatic; `autoStep` is where AutoQuality's ladder stands (0 = the tier as chosen) */
+  auto: boolean;
+  autoStep?: { level: number; of: number; name: string };
+  /** render resolution: the drawing buffer and its scale against the screen */
+  width: number; height: number; scale: number;
+  backend: 'webgpu' | 'webgl';
+  adapter?: string;
+  /** a change made on this page that only takes hold after a restart (e.g. the tier on WebGPU) */
+  restartToApply?: boolean;
+  /** the settings keys the engine honors today (the rest say "Takes effect in a later update") */
+  applies: string[];
+}
+/** A bench run: `step` "post stack off" etc, i of n; `report` is the text to paste back once done. */
+export interface BenchView { running: boolean; done: boolean; i: number; n: number; step?: string; report?: string;
+  rows?: { name: string; p50: number; p95: number }[] }
