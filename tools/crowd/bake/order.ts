@@ -1,7 +1,7 @@
 /**
  * Puts a pool in the order the game takes it (44 people on High, 53 on Ultra, 30 on Medium, more with ?crowdpeople=), so that any first N
  * look like a 1973 street (docs/refs/crowd.md): half women, hats rare, hardly a skirt below the knee, scanned faces used evenly,
- * ages as in the 1970 census (a few fewer past 65: working streets), one in five with grey hair, no haircut on everyone.
+ * ages near the 1970 census of Manhattan (docs/refs/crowd.md; fewer past 65: working streets), one in five with grey hair, no haircut on everyone.
  *   npx tsx tools/crowd/bake/order.ts <pool dir>      rewrites pool.json; people with a job stay last
  */
 import fs from 'node:fs';

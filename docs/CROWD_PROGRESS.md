@@ -5,7 +5,7 @@ Owner: the street crowd chat (`claude/crowd-74`). Scope: mid ring, far ring, the
 ## 24 Dec: everyone clearly an adult, sitting, old walks
 
 - **Too young.** `src/characters/body/adult.ts`: `readsYoung(appearance)` says why someone could be taken for under 25 (height, build, haircut, a face without lines), `adultSeed(seed)` who takes their place: same sex, nearest in height, build, skin and age. Used for all street and room people (CrowdRenderer, persons.ts). About half of all random seeds are replaced: the generated face has no lines before about 33, so 25 to 32 stays out until the faces are older-looking. Loosen it then.
-- **The set.** 167 on the street (84 women; 45 of the first 90), 25 at work (8 policemen, 5 handcart men). Everyone was photographed as the near body, standing and sitting, at about 3 m and looked at one by one. Ages 25-34, 35-44, 45-54, 55-64, 65+ among the first 90: 22, 24, 23, 18, 12%, after the national census of 1970 as remembered (no source for the borough found yet); clearly grey hair 20%.
+- **The set.** 167 on the street (84 women; 45 of the first 90), 25 at work (8 policemen, 5 handcart men). Everyone was photographed as the near body, standing and sitting, at about 3 m and looked at one by one. Ages 25-34, 35-44, 45-54, 55-64, 65+ among the first 90: 22, 24, 23, 18, 12%, against 25, 19, 18, 17, 21% of the grown-ups living in Manhattan in 1970 (docs/refs/crowd.md; fewer past 65 on purpose: working streets by day); clearly grey hair 20%.
 - **The mix of 3,000 random people**, before and after the rule:
 
 ```

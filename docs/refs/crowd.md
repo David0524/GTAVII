@@ -59,3 +59,17 @@ The six poses were keyed first and held against these photographs afterwards (24
 | [Subway passengers, Lexington Avenue line](https://commons.wikimedia.org/wiki/File:SUBWAY_PASSENGERS_ABOARD_A_NEW_YORK_CITY_TRANSIT_AUTHORITY_CAR_ON_THE_LEXINGTON_AVENUE_LINE_ARE_OBLIVIOUS_TO_THE..._-_NARA_-_556813.jpg) | 1973 | public domain | seated passengers bent over papers and books |
 
 Taken from them: no two people on a bench sit alike; women in skirts cross the legs or the ankles; people who know each other turn their knees and heads to one another; those alone look down or away. **Still missing in the game:** reading a newspaper (two or three of about eleven people on the benches), chin on the hand, couples turned toward each other. No footage of people sitting down or getting up yet.
+
+## Ages: who lived in Manhattan in 1970
+
+1970 Census of Population, vol. 1, part 34 (New York), ch. B, [table 35, p. 34-232](https://www2.census.gov/library/publications/decennial/1970/population-volume-1/1970a_ny1-03.pdf) (public domain), New York County, all races, both sexes. Read by eye from the scan; the printed totals add up.
+
+| age | people | share of those 25 and over | our first 90 |
+|---|---|---|---|
+| 25-34 | 253,931 | 25% | 22% |
+| 35-44 | 198,768 | 19% | 24% |
+| 45-54 | 184,145 | 18% | 23% |
+| 55-64 | 179,316 | 17% | 18% |
+| 65 and over | 214,973 | 21% | 12% |
+
+These are residents, not who is on a street by day: office and shop workers come in from elsewhere, so we show fewer past 65. A judgement, not a count.
