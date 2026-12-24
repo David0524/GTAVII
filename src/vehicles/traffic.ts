@@ -1,7 +1,7 @@
 import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, sharesMaterials, reflective, vehicleSkyNode, type Quality } from './gen/materials';
+import { trafficSlotColor, sharesMaterials, reflective, streetMirror, vehicleSkyNode, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
 import { skinAtlas, skinUV, skinPanel, seeded, skinLay, VAN_LETTER_UV, VAN_U, VAN_UV, BOX_UV } from './gen/boxSkin';
 import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
@@ -15,6 +15,7 @@ import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
 import { uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionViewDirection, pow, reflectVector } from 'three/tsl';
+import { onGround } from './groundQuad';
 import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
 import { CarInstances, VEH_INST, carP, carN, carPosition } from './carInstances';
 import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from './trafficDecals';
@@ -258,7 +259,7 @@ export class TrafficRenderer {
     // the street panorama the physics cars reflect: glass and chrome read as glass and chrome, paint has a sheen
     reflective(this.mats.paint, 0.9); reflective(this.mats.fixed, 1.1);
     lampColours(this.mats.lamp as THREE.MeshBasicNodeMaterial);
-    if (VEH_MERGE) { this.mats.merged = mergedLook(this.quality === 'low', this.movingU); reflective(this.mats.merged, 1); }
+    if (VEH_MERGE) { this.mats.merged = mergedLook(this.quality === 'low', this.movingU, MIRROR && (this.quality === 'high' || this.quality === 'ultra')); reflective(this.mats.merged, 1); }
     if (VEH_DECAL) this.decals = new TrafficDecals(maxInstances + 32, this.object);
   }
 
@@ -741,9 +742,9 @@ let trafficShadow: THREE.MeshBasicNodeMaterial | null = null;
 /** The share tiers' traffic contact shadow: black, alpha from the drawn mesh's own bake, faded per instance. */
 function sharedTrafficShadow() {
   if (!trafficShadow) {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false });
     m.colorNode = vec4(0, 0, 0, (objTextureNode() as { a: unknown }).a as never);
-    fadeMask(m);
+    fadeMask(m); onGround(m);
     m.name = 'veh-shared-traffic-shadow'; m.userData.pinBuilds = true;
     trafficShadow = m;
   }
@@ -754,6 +755,7 @@ function sharedTrafficShadow() {
  * attributes (its unpacked union was 21 and failed to link): 'kps' = (kind, part, seg), 'lvb' = (livUV, vbox), the lamps'
  * lens uv in 'color'.xy, the livery slot in instWear.w, the sign colour in the w of instPaint, instVinyl and instTail.
  */
+let MIRRORED = false; // the glass gets the real reflection, so none is painted into its color
 let PACKED = false;
 /** Batches drawn by CarInstances (carInstances.ts): the merged look with the shared ground quads. */
 const INST = VEH_INST && (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmerge') !== '0'; } catch { return true; } })() && VEH_DECAL;
@@ -781,11 +783,14 @@ function at(name: string, type: 'float' | 'vec2' | 'vec3'): any {
  * LOD0, and the lamps stay only on moving traffic (the static car has none).
  */
 const VEH_MERGE = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmerge') !== '0'; } catch { return true; } })();
-function mergedLook(halfAtlas: boolean, movingU: any): THREE.Material {
+/** High and Ultra: paint and glass of the traffic's near level mirror the street panorama as the close cars do (off until checked: `?vehmirror=1`). */
+const MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmirror') === '1'; } catch { return false; } })();
+function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false): THREE.Material {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   PACKED = true;
   const a = new THREE.MeshStandardNodeMaterial() as any; wearTint(a, halfAtlas);
-  const f = new THREE.MeshStandardNodeMaterial() as any; fixedLook(f, halfAtlas);
+  MIRRORED = mirrored;
+  const f = new THREE.MeshStandardNodeMaterial() as any; fixedLook(f, halfAtlas); MIRRORED = false;
   const l = new THREE.MeshBasicNodeMaterial() as any; lampColours(l);
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.4, metalness: 0.1 });
   const seg: any = at('seg', 'float');
@@ -794,7 +799,17 @@ function mergedLook(halfAtlas: boolean, movingU: any): THREE.Material {
   m.roughnessNode = mix(mix(a.roughnessNode, f.roughnessNode, isF), float(0.2), isL);
   m.metalnessNode = mix(mix(a.metalnessNode, f.metalnessNode, isF), float(0), isL);
   m.aoNode = lod1AO();
-  m.emissiveNode = mix((f.emissiveNode as any).mul(isF), l.colorNode, isL);
+  let glow: any = (f.emissiveNode as any).mul(isF);
+  if (mirrored) {
+    // one read for both: paint under its lacquer (duller with dirt and age; vinyl has none; truck enamel a fifth), glass sharp.
+    // The weights are the close cars' (gen/materials)
+    const w: any = at('instWear', 'vec3'), gl: any = isF.mul((step(float(0.5), at('kind', 'float')) as any).mul(step(at('kind', 'float'), float(1.5))));
+    const pt: any = float(1).sub(isF).mul(float(1).sub(isL)).mul(float(1).sub(at('part', 'float') as any)), up: any = smoothstep(float(0.75), float(0.35), (nrmC().y as any).abs());
+    const dull: any = clamp((w.x as any).mul(0.35).add(w.z.mul(0.35)), 0, 0.7), truck: any = step(float(-0.5), (at('vbox', 'vec2') as any).x);
+    const seen: any = streetMirror(mix(up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).add(gl));
+    if (seen) glow = glow.add(seen);
+  }
+  m.emissiveNode = mix(glow, l.colorNode, isL);
   const fa: any = attribute('instFade', 'float');
   (m as any).maskNode = (interleavedGradientNoise(screenCoordinate.xy) as any).lessThan(mix(fa.max(0), fa.abs(), isL.mul(movingU)));
   if (INST) (m as any).positionNode = carPosition;
@@ -1092,7 +1107,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const ends: any = smoothstep(float(0.17), float(0.14), (p.x as any).abs().sub(0.38).abs()).mul(smoothstep(float(0.44), float(0.4), gy)).max(smoothstep(float(0.16), float(0.12), gy));
   const seats: any = clamp(mix(ends, seatS, paneS), 0, 1);
   const through: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
-  const glassCol: any = mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
+  const glassCol: any = MIRRORED ? through : mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
   // tires and the underside stay near black: a trace of dust, not the doors' sandy film (it read as pale discs at night)

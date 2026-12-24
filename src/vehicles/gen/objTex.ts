@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { texture, uniform, vec4, float, color } from 'three/tsl';
+import { onGround } from '../groundQuad';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -77,10 +78,10 @@ export function sharedHolesMaterial() {
 /** The baked contact shadow: black, alpha from the mesh's own bake times its objOpacity (lift, roll). */
 export function sharedShadowMaterial() {
   return once('shadow', () => {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false });
     m.colorNode = vec4(0, 0, 0, objTexture().a);
     m.opacityNode = float(objNum('objOpacity', 1));
-    return m;
+    return onGround(m);
   });
 }
 /** A police beacon's red dome: glows by the mesh's objEmis (the flash). */

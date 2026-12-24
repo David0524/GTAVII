@@ -601,6 +601,13 @@ function lacquerLobe(weight: N, rough: N, own?: N): N | null {
   const share: N = own ? max(F.mul(weight).div(F.mul(weight).add(1)).sub(F), 0).mul(own) : F.mul(weight);
   return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(share).mul(lacquerK);
 }
+/** The street mirrored in a traffic car's paint and glass: one read of the panorama, `weight` over a 4% Fresnel mirror, never above 1. */
+export function streetMirror(weight: N, rough: N, coat: N): N | null {
+  if (!vehEnv) return null;
+  const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
+  const k: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))).mul(weight);
+  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(k.div(k.add(1)).mul(coat)).mul(lacquerK);
+}
 export function setVehicleEnvironmentIntensity(k: number) {
   // the street lights' panorama once they are mostly on (engine: k = 1 - 0.88 lightsOn), with some hysteresis
   if (k < 0.5) setVehicleEnvironmentNight(true); else if (k > 0.62) setVehicleEnvironmentNight(false);
