@@ -37,6 +37,12 @@
       "speaker": "char.delphine_moore",
       "emotion": "cold",
       "text": "Rule seven: nobody guards my money but me. Excuse me."
+    },
+    {
+      "id": "l7",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Lose him in the crowd at Seventh, then double back. Ray Bauer has an arcade."
     }
   ]
 }

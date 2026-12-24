@@ -2117,7 +2117,8 @@
     "l3": "char.delphine_moore",
     "l4": "char.tina_mercado",
     "l5": "char.delphine_moore",
-    "l6": "char.lonnie_gage"
+    "l6": "char.lonnie_gage",
+    "l7": "self"
    }
   },
   "dlg.m12_calloway": {
@@ -2146,6 +2147,11 @@
     "l4": "char.delphine_moore",
     "l5": "char.ruth_calloway",
     "l6": "char.delphine_moore"
+   }
+  },
+  "dlg.m12_note": {
+   "to": {
+    "l1": "self"
    }
   },
   "dlg.m12_watching": {

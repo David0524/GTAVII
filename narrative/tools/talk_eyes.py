@@ -23,7 +23,7 @@ m08_spotted: delphine jimmy self delphine
 m09_ambush: self self all teddy delphine
 m09_earl: teddy teddy earl teddy teddy teddy
 m10_baek: teddy teddy teddy jung teddy teddy
-m11_tina: delphine tina delphine tina delphine lonnie
+m11_tina: delphine tina delphine tina delphine lonnie self
 m16_baeks: nick nick jung nick jung jung jung nick jung
 m16_lisle: nick nick howard nick nick self
 m18_count: nick nick nick yiannis nick

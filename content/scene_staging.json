@@ -957,6 +957,17 @@
     {
       "mission": "mission.lunch_counter",
       "number": 12,
+      "objective": "o0",
+      "script": "dlg.m12_note",
+      "lead": "char.teddy_arce",
+      "place": "loc.corwin_hotel",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.lunch_counter",
+      "number": 12,
       "objective": "o2",
       "script": "dlg.m12_calloway",
       "lead": "char.teddy_arce",

@@ -61,6 +61,7 @@ ROWS = """
 11 o3 | interior.royal_cafeteria | tina_mercado: slot:tina_mercado, sit; lonnie_gage: at the window, then the table, stand
 11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand
 11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
+12 o0 | loc.corwin_hotel | -
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
 12 o3b | interior.herald_lunch_counter | -
 12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand
