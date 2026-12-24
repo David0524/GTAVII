@@ -26,6 +26,9 @@ try {
   const page = await browser.newPage();
   page.setDefaultTimeout(LIMIT);
   await page.addInitScript('globalThis.__name = (f) => f;');
+  // at each phase: frames so far, and how far the full textures are (steps done, near ones left, frames an upload waited for shader builds)
+  await page.addInitScript(() => { const W = window as any; let n = 0, seen = ''; W.__phases = []; const f = () => { n++; const T = W.__T74, x = T?.fineTextures, s = T?.screen ?? T?.load?.marks?.at?.(-1)?.[0]; const has = (k: string) => T?.load?.marks?.some(([m]: [string]) => m === k);
+    const now = ['title-ready', 'new-game', 'castReady:lead-drawn', 'cutscene', 'playable'].filter(has).at(-1) ?? ''; void s; if (now !== seen) { seen = now; W.__phases.push({ at: now, s: +(performance.now() / 1000).toFixed(1), frames: n, steps: x?.steps?.length, files: x?.done, nearLeft: x?.nearLeft, held: x?.heldFrames, builds: T?.builds?.stats?.builds }); } requestAnimationFrame(f); }; requestAnimationFrame(f); });
   if (BACK === 'webgpu') await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
   page.on('pageerror', (e) => errors.push('page: ' + String(e).slice(0, 300)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
@@ -52,6 +55,7 @@ try {
   fs.writeFileSync(OUT, JSON.stringify({ quality: Q, asked: BACK, backend, mbit: MBIT, nav: nav - origin, marks, rows, errors }));
   const sum: Record<string, number> = {}; for (const r of rows) sum[r.phase] = (sum[r.phase] ?? 0) + r.wire;
   console.log(JSON.stringify({ quality: Q, backend, mbit: MBIT, menuS: +((at('ui:title') - origin) / 1000).toFixed(1), titleS: +((at('title-ready') - origin) / 1000).toFixed(1), clickToPlayS: +((at('playable') - at('new-game')) / 1000).toFixed(1), MB: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / 1e6).toFixed(1)])), waitedMB: +(rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), firstControlMB: +(rows.filter((r) => r.phase !== 'after').reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), requests: rows.length, notFound: rows.filter((r) => r.status === 404).length, errors: errors.length }));
+  console.log('phases', JSON.stringify(await page.evaluate(() => (window as any).__phases)));
   const waited = rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6, max = +arg('max', '0');
   if (max) { const ok = waited <= max; if (!ok) code = 1; console.log(`${ok ? 'PASS' : 'FAIL'} waited for before first control: ${waited.toFixed(1)} MB (limit ${max})`); }
   const then = arg('then', '');
