@@ -71,6 +71,23 @@ try {
   for (const [view, hh] of [['start 14:00', 14], ['start 22:00', 22], ['Herald Sq 14:00', 14]] as [string, number][]) {
     if (view.startsWith('Herald')) { await ev(() => { const T = (window as any).__T74, R = T.RAPIER, x = -430, z = -930, hit = T.physics.world.castRay(new R.Ray({ x, y: 60, z }, { x: 0, y: -1, z: 0 }), 120, true), y = 60 - (hit?.timeOfImpact ?? 60) + 0.1; T.player.teleport(x, y, z, 0); T.orbit?.snap?.({ x, y, z }, 0); }); await page.waitForTimeout(20_000); await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]), undefined, 90); }
     await clock(hh);
+    // --spikes: frames that draw far more than the usual one, and which passes the extra is in (crowd and exteriors 12-24:
+    // one frame in seven or so has about twice the draws). --real keeps the GPU work, so frames take their real, slow time
+    if (process.argv.includes('--spikes')) {
+      const X = await ev(async ({ n, real }: { n: number; real: boolean }) => {
+        const g = window as any, T = g.__T74, R = T.renderer, B = R.backend, raf = () => new Promise((r) => requestAnimationFrame(r)), F: any[] = []; let P: Record<string, number> = {}, key = '';
+        const br = B.beginRender, dr = B.draw; B.beginRender = function (x: any) { const t = x.textures?.[0] ?? x.depthTexture, c = x.camera; key = `${t ? t.name || '(no name)' : 'canvas'} ${x.width}x${x.height}${c?.isOrthographicCamera && /Shadow/.test(t?.name ?? '') ? ` half-width ${Math.round(c.right ?? 0)}` : ''}`; P['# ' + key] = (P['# ' + key] ?? 0) + 1; return br.call(this, x); };
+        B.draw = function (ro: any, i: any) { P[key] = (P[key] ?? 0) + 1; return dr.call(this, ro, i); };
+        g.__nogpu = !real; for (let k = 0; k < 20; k++) await raf(); let last = performance.now();
+        for (let k = 0; k < n; k++) { P = {}; const d0 = T.drawnFrames ?? k; await raf(); const t = performance.now(); if ((T.drawnFrames ?? k + 1) !== d0) F.push([Math.round(t), Math.round(t - last), T.renderer.info.render.drawCalls, T.renderer.info.render.triangles, P]); last = t; }
+        B.beginRender = br; B.draw = dr; g.__nogpu = false; return F;
+      }, { n: +arg('spikeframes', '600'), real: process.argv.includes('--real') }, 1500, 'spikes') as any[];
+      views[view + ' spikes'] = X; const mid = [...X.map((x) => x[2])].sort((a, b) => a - b)[X.length >> 1], hi = X.filter((x) => x[2] > 1.25 * mid), lo = X.filter((x) => x[2] <= 1.25 * mid);
+      const mean = (L: any[]) => { const c: Record<string, number> = {}; for (const x of L) for (const [k, v] of Object.entries(x[4])) c[k] = (c[k] ?? 0) + (v as number) / Math.max(1, L.length); return c; }, a = mean(lo), b = mean(hi);
+      console.log(`\n## ${view} spikes: ${X.length} frames, median draws ${mid}; ${hi.length} frames over 1.25x: draws ${hi.slice(0, 12).map((x) => x[2]).join(' ')}; gaps between them in frames ${hi.slice(1, 14).map((x, i) => X.indexOf(x) - X.indexOf(hi[i])).join(' ')}; triangles M usual ${(lo.reduce((s, x) => s + x[3], 0) / Math.max(1, lo.length) / 1e6).toFixed(2)} spike ${(hi.reduce((s, x) => s + x[3], 0) / Math.max(1, hi.length) / 1e6).toFixed(2)}; frame ms usual ${(lo.reduce((s, x) => s + x[1], 0) / Math.max(1, lo.length)).toFixed(1)} spike ${(hi.reduce((s, x) => s + x[1], 0) / Math.max(1, hi.length)).toFixed(1)}`);
+      for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort((x, y) => Math.abs((b[y] ?? 0) - (a[y] ?? 0)) - Math.abs((b[x] ?? 0) - (a[x] ?? 0))).slice(0, 12)) console.log(`   ${k.padEnd(56)} usual ${(a[k] ?? 0).toFixed(2)}  spike ${(b[k] ?? 0).toFixed(2)}`);
+      if (process.argv.includes('--only-spikes')) continue;
+    }
     // --draws: what one draw costs, step by step in three's _renderObjectDirect, by system; and every car by name
     if (process.argv.includes('--draws')) {
       for (const fixed of process.argv.includes('--parts=fix') ? [false, true] : [false]) {
