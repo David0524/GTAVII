@@ -2,10 +2,13 @@
  *  whole walls painted for one firm over the low roofs. The kit's own alphabet as flat triangles; no texture, no new material. */
 import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
 import type { Kit } from '../kit';
-import { GLYPHS } from '../glyphs';
+import { GLYPHS as CAPITALS } from '../glyphs';
+import { GLYPHS_MORE } from './glyphsMore';
+
+export const GLYPHS: typeof CAPITALS = { ...CAPITALS, ...GLYPHS_MORE };
 
 type P2 = [number, number]; type V3 = [number, number, number];
-const set = (t: string) => t.toUpperCase().replace(/,/g, '').replace(/-/g, ' ').replace(/[^A-Z&'· ]/g, '');
+const set = (t: string) => t.toUpperCase().replace(/,/g, '').replace(/[^A-Z0-9&'·.$¢!\- ]/g, '');
 const width = (t: string) => [...t].reduce((n, c) => n + (c === ' ' ? 330 : GLYPHS[c]?.[0] ?? 0) + 60, -60) / 1000;
 /** one line centred on s, its feet at y, squeezed to fit `max` */
 export function line(k: Kit, text: string, s: number, y: number, d: number, h: number, max: number) {

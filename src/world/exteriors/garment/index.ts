@@ -31,16 +31,22 @@ function dress(spec: BuildingSpec, i: number) {
   spec.tint = { ...spec.tint, brick: brickTint(spec.gameId * 3 + i) };
 }
 /** who rents which floor on the avenue, W 36th to W 38th (narrative's block for each name) */
-const TENANTS: Record<number, string[]> = {
+export const TENANTS: Record<number, string[]> = {
   1896: ['ABELMAR DRESS CO.', 'LUSTGARDEN COATS', 'FISCHBAUM MODES', 'THREE COUSINS SUITS'], 1486: ['MISS PRUDENCE JUNIORS', "MODEL'S OWN SAMPLES", 'CAROUSELLA CASUALS'], 2764: ['REGALETTE GOWNS', 'HAPPILY EVER BRIDAL'], 309: ['WEXELBLUM & WEXELBLUM'],
   1190: ['GOTTESBLUM BLOUSE', 'PLOTNITSKY SUITS', 'TRI-STATE BUYING OFFICE'], 2185: ['PARIS BY TUESDAY', 'ROSALBA KNITWEAR', 'SWEET SPITE DRESSES'], 5012: ['POLYESTER PAVILION', 'MACKINLOW RAINWEAR'],
   2377: ['VALENCIANO LACE'], 2693: ['TRACEWELL PATTERNS'],
 };
 /** walls over the low roofs, seen down the avenue: [building, lot wall that starts near here, from what height, sign] */
-const WALLS: { id: number; near: [number, number]; y: number; w: number; h: number; at: number; lines: string[]; ground: [number, number, number]; ink: [number, number, number]; faded?: boolean }[] = [
+export const WALLS: { id: number; near: [number, number]; y: number; w: number; h: number; at: number; lines: string[]; ground: [number, number, number]; ink: [number, number, number]; faded?: boolean }[] = [
   { id: 2185, near: [-531, -1189], y: 33, w: 25, h: 16, at: 0.8, lines: ['GRAND ILLUSION', 'GIRDLES · FOUNDATIONS', 'ENGINEERS ON STAFF'], ground: [0.42, 0.38, 0.29], ink: [0.05, 0.05, 0.075], faded: true },
   { id: 2112, near: [-622, -1040], y: 31, w: 13.5, h: 13, at: 0.5, lines: ['LUSTGARDEN', 'COATS', 'MADE IN JULY. THINK ABOUT IT'], ground: [0.05, 0.06, 0.12], ink: [0.55, 0.51, 0.41], faded: true },
   { id: 2840, near: [-623, -1347], y: 37, w: 19, h: 14, at: 0.36, lines: ['DUCHESS OF CANARSIE', 'ROBES · HOUSECOATS'], ground: [0.16, 0.04, 0.035], ink: [0.56, 0.52, 0.42], faded: true },
+  // narrative's painted ads, words from content/wall_ads.json (claude/sharp-maxwell-jnb6hr): shuffler_hk, zephyrtone_garment, crunchies_ghost, marlbrawl_herald, pepup_ninth
+  { id: 1918, near: [-1095, -1218.9], y: 37, w: 21, h: 15, at: 0.45, lines: ['SHUFFLER BEER', 'WALK IT OFF'], ground: [0.36, 0.045, 0.035], ink: [0.6, 0.55, 0.42] },
+  { id: 768, near: [-715, -1080.7], y: 37, w: 22, h: 14, at: 0.4, lines: ['ZEPHYRTONE COLOR TV', 'SEE THE NEWS IN FULL RED'], ground: [0.36, 0.33, 0.26], ink: [0.22, 0.05, 0.04], faded: true },
+  { id: 2551, near: [-730, -1297.9], y: 43.5, w: 20, h: 11, at: 0.4, lines: ['CORN CRUNCHIES', 'LOUDER THAN THE SEWING MACHINES'], ground: [0.3, 0.24, 0.15], ink: [0.42, 0.36, 0.25], faded: true },
+  { id: 1146, near: [-756, -1032.3], y: 38.5, w: 21, h: 11, at: 0.38, lines: ['MARLBRAWL', 'SMOKE FIRST. SWING LATER'], ground: [0.55, 0.52, 0.45], ink: [0.4, 0.04, 0.035] },
+  { id: 2251, near: [-974, -1346.5], y: 10, w: 19, h: 11, at: 0.62, lines: ['PEP-UP COLA 5¢', 'SLEEP IS FOR TUESDAYS'], ground: [0.09, 0.11, 0.19], ink: [0.38, 0.34, 0.28], faded: true },
 ];
 /** street doors of the story rooms, where interiors built them (1f8221b0): building -> [x, z, width]. They win over the index's shop doors in their way */
 export const STORY_DOORS: Record<number, [number, number, number][]> = { 294: [[-760.58, -1140.92, 1.6]], 2842: [[-708.9, -1159.29, 1.6], [-714.1, -1159.29, 0.95]], 1896: [[-671.9, -1080.74, 1.6]],
@@ -82,13 +88,13 @@ function clearDoors(id: number, parts: BuildingSpec[]) {
 }
 /** no cloth in these windows: hotels, the savings and postwar houses, the beauty shop's rooming house */
 const NO_TRADE = new Set([2730, 522, 2842, 4617, 4620, 2264]);
-const FIRMS = ['HALPERN PLEATING', 'RIVKIN BUTTONS', 'DORFMAN DYE WORKS', 'KAPLOWITZ HANGERS', 'VALENCIANO LACE', 'SPOOLMAN THREAD', 'ZUCKERBRAUN ZIPPERS', 'BELKOWITZ BELTS', 'SILVER LINING', 'BAAKER WOOLENS', 'LABELLE LABELS', 'DAZZELMAN SEQUINS', 'TRACEWELL PATTERNS', 'NEXT DOOR BUTTONS'];
+export const FIRMS = ['HALPERN PLEATING', 'RIVKIN BUTTONS', 'DORFMAN DYE WORKS', 'KAPLOWITZ HANGERS', 'VALENCIANO LACE', 'SPOOLMAN THREAD', 'ZUCKERBRAUN ZIPPERS', 'BELKOWITZ BELTS', 'SILVER LINING', 'BAAKER WOOLENS', 'LABELLE LABELS', 'DAZZELMAN SEQUINS', 'TRACEWELL PATTERNS', 'NEXT DOOR BUTTONS'];
 function inWindows(id: number, parts: BuildingSpec[]): BuildingSpec[] {
   if (NO_TRADE.has(id)) return []; const own = TENANTS[id] ?? [];
   return parts.filter((p) => !p.lift && p.floors.length > 5 && p.floors[0].kind === 'shop' && p.faces.some((f) => f.kind === 'street' && (f.minLod ?? 0) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 5)).map((p) => tradeWindows(`gw_${p.id}`, p, [...own, ...FIRMS.slice(id % 9, (id % 9) + 4)]));
 }
 /** narrative's shops at the sidewalk: [building, the way the front looks, name, look] (content/signs_garment.json, content/businesses.json) */
-const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
+export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
   [2377, 's', "MENDELBLOOM'S DELI · PASTRAMI", 2], [3163, 's', 'RIVKIN BUTTONS', 3], [3163, 's', 'VALENCIANO LACE', 1], [1406, 's', 'KAPLOWITZ HANGERS', 0], [2221, 's', 'HALPERN PLEATING', 5], [1190, 's', 'SPOOLMAN THREAD', 4], [1190, 's', 'BELKOWITZ BELTS', 0], [1190, 's', 'THE HOT IRON · LUNCHEONETTE', 2],
   [1896, 'n', 'ZUCKERBRAUN ZIPPERS', 3], [1896, 'n', "MODEL'S OWN SAMPLES", 5], [1489, 'n', 'DORFMAN DYE WORKS', 1], [294, 'n', 'LABELLE LABELS · WOVEN', 0], [2693, 'n', 'NEXT DOOR BUTTONS', 4],
   [1896, 'e', 'POLYESTER PAVILION', 2], [1190, 'e', 'SILVER LINING CO.', 1], [2764, 'w', "CUTTERS' COUNTER", 3], [2185, 'w', 'HAPPILY EVER BRIDAL', 5], [2264, 'w', 'DAZZELMAN SEQUINS', 0], [2264, 'w', 'BAAKER WOOLENS', 1], [2264, 'n', 'BLINTZ BROTHERS · DAIRY', 4], [2359, 'w', 'REMNANT RABINOFF · FABRIC', 3], [309, 'w', 'BUTTONHOLE BENNY', 2],
@@ -111,7 +117,7 @@ function freightWords(parts: BuildingSpec[]): FloorSign[] {
   return parts.flatMap((p) => (p.lift || p.floors[0].kind !== 'shop' ? [] : p.faces.flatMap((f) => (f.freight ?? []).map((i): FloorSign => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), e = shopEdges(f, L); return { a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: p.floors[0].h - 0.78, w: 1.7, h: 0.46, text: i % 3 === 1 ? 'DELIVERIES' : 'FREIGHT', look: 3 }; }))));
 }
 /** the story houses' own names: a board over the door interiors built, and for the hotel a blade on the avenue corner */
-const NAMES: Record<number, { door: [number, number]; text: string; look: number; blade?: { text: string; h: number; y: number }; /** a second board outside the floor the firm rents (1 = the first over the shops) */ upper?: { text: string; floor: number } }> = {
+export const NAMES: Record<number, { door: [number, number]; text: string; look: number; blade?: { text: string; h: number; y: number }; /** a second board outside the floor the firm rents (1 = the first over the shops) */ upper?: { text: string; floor: number } }> = {
   1896: { door: [-671.9, -1080.74], text: 'THE IRON GATE CHOP HOUSE', look: 0 },
   294: { door: [-760.58, -1140.92], text: 'FELD FROCKS · NINTH FLOOR', look: 1, upper: { text: 'FELD FROCKS', floor: 8 } }, // (the ninth floor is the eighth over the shops)
   2730: { door: [-912.04, -1297.78], text: 'HOTEL ARDEN', look: 2, blade: { text: 'HOTEL ARDEN', h: 11, y: 7.2 } },
@@ -141,7 +147,7 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
   return boards.length + walls.length + blades.length ? signs(`gs${id}`, ground ?? parts[0], boards, walls, blades) : null;
 }
 /** built so far (streets in ./rows.ts); the rest stays engine's shell until its board is judged */
-const READY = /^g_(sev|ei|nin|w3\d[ns]_(78|89))/;
+const READY = /^g_(sev|ei|nin|w(3\d|40)[ns]_(78|89))/;
 /** single houses out of runs not built yet: the low roof of the chase behind the Arden */
 const ALSO = new Set([1296]);
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = {}, AREA_GROUPS: Record<string, string[]> = {};
@@ -180,7 +186,8 @@ export const SLITS: { a: [number, number]; b: [number, number]; top: number; ids
     const t = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]), u = [(q.b[0] - q.a[0]) / t, (q.b[1] - q.a[1]) / t], back = [u[1] * 0.06, -u[0] * 0.06], a: [number, number] = [q.a[0] - u[0] * 0.15 + back[0], q.a[1] - u[1] * 0.15 + back[1]], b: [number, number] = [q.b[0] + u[0] * 0.15 + back[0], q.b[1] + u[1] * 0.15 + back[1]];
     const [group, first] = Object.entries(AREA_GROUPS).map(([k, v]) => [k, v.find((id) => AREA_BUILDINGS[id].gameId === q.ids[0])] as const).find(([, v]) => v)!, of = AREA_BUILDINGS[first!], id = `g_slit${i}`;
     AREA_BUILDINGS[id] = { id, name: 'joint between two lofts', address: '', gameId: of.gameId, bbox: of.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: q.top, reveal: 0, faces: [], blades: [], seat: of.seat ?? of.faces.flatMap((f) => [f.a, f.b]), tint: { brick: brickTint(3) },
-      build: (k, oy, _lod, T) => { k.f = T.frameFor(a, b, oy).fr; k.resetState(); k.grime = 0.6; k.wall('brick', 0, Math.hypot(b[0] - a[0], b[1] - a[1]), -1.5, q.top); }, proxy: () => { /* hidden behind both walls */ } };
+      build: (k, oy, _lod, T) => { k.f = T.frameFor(a, b, oy).fr; k.resetState(); k.grime = 0.6; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); k.wall('brick', 0, l, -1.5, q.top);
+        for (const e of [0.15, l - 0.15]) { const p: [number, number, number][] = [[e, -1.5, 0], [e, -1.5, 0.06], [e, q.top, 0.06], [e, q.top, 0]]; k.poly('brick', p, [-1, 0, 0]); k.poly('brick', [...p].reverse(), [1, 0, 0]); } } /* (along the wall the eye slips between the two planes) */, proxy: () => { /* hidden behind both walls */ } };
     AREA_GROUPS[group].push(id);
   });
 }

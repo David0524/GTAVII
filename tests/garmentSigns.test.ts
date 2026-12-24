@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { heroSignSlots, shopEdges } from '../src/world/exteriors/facade';
-import { AREA_BUILDINGS } from '../src/world/exteriors/garment';
+import { AREA_BUILDINGS, FIRMS, NAMES, SHOPS, TENANTS, WALLS } from '../src/world/exteriors/garment';
+import { GLYPHS } from '../src/world/exteriors/garment/signs';
 
 // The game hangs a planned shop sign on every slot: none over a freight door, none on the papered beauty shop.
 test('no sign slot over a freight door or a nameless front', () => {
@@ -11,4 +12,9 @@ test('no sign slot over a freight door or a nameless front', () => {
     for (const q of heroSignSlots(s, 0).filter((v) => v.face === fi)) { const at = Math.hypot(q.x - f.a[0], q.z - f.a[1]); for (const [p, r] of shut) { checked++; assert.ok(at < p + 0.2 || at > r - 0.2, `${s.id}: a sign at ${at.toFixed(1)} m`); } }
   });
   assert.ok(checked > 20);
+});
+
+test('every character of a painted sign is in the alphabet', () => {
+  const said = [...WALLS.flatMap((w) => w.lines), ...SHOPS.map((q) => q[2]), ...Object.values(TENANTS).flat(), ...FIRMS, ...Object.values(NAMES).flatMap((n) => [n.text, n.blade?.text ?? '', n.upper?.text ?? ''])].join('').toUpperCase();
+  assert.deepEqual([...new Set(said)].filter((c) => !' ,'.includes(c) && !GLYPHS[c]?.[2].length), []);
 });
