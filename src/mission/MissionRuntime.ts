@@ -234,6 +234,7 @@ export interface MissionHost {
   combatBegin?(o: Objective, at: { x: number; y?: number; z: number } | null): boolean;
   /** where in a room one man holds it up: open floor by its desk or counter, in the player's sight and a few steps from him; null: no such place */
   holdUpSpot?(room: string): { x: number; y: number; z: number } | null;
+  /** places marked in the room for the people of this fight */ fightSpots?(room: string, archetypes: string[]): [number, number, number][];
   combatState?(): { done: boolean; failed: string | null } | null;
   combatEnd?(): void;
   /** Systemic objectives (herd; `wait` with `calm`; `escort` of an npc target): the host takes it (true) or not (false,
@@ -1073,7 +1074,8 @@ export class MissionRuntime {
           if (!this.combatLive && (a.spawnT === undefined || this.retryDue(a))) {
             a.spawnT ??= a.t + SPAWN_RETRY_S;
             const room = this.roomHere(a.def, a.idx), spot = room && o.mode === 'takedown' && !a.spawnTries ? this.host.holdUpSpot?.(room) ?? null : null;
-            this.combatLive = this.host.combatBegin({ ...o, level: this.levelOf(a.def) } as Objective, spot ?? this.nudged(a, room ? p : tgt));
+            const spots = room && !a.spawnTries ? this.host.fightSpots?.(room, (o.targets ?? []).map((q) => (q as { archetype?: string }).archetype ?? '')) ?? [] : [];
+            this.combatLive = this.host.combatBegin({ ...o, level: this.levelOf(a.def), ...(spots.length ? { spots } : {}) } as Objective, spot ?? this.nudged(a, room ? p : tgt));
           }
           const cs = this.combatLive ? this.host.combatState?.() : null;
           if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ? this.host.nameOf?.(o.protect) ?? o.protect : 'They'} went down` : 'Failed'); return; }

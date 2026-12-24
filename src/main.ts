@@ -65,6 +65,7 @@ import { HorseViews } from './vehicles/horse/HorseViews';
 import M1_JSON from '../content/missions/dusk_on_broadway.json';
 import { createGroundItems } from './engine/GroundItems';
 import { createBurden, loadAt } from './engine/Burden';
+import { showBlow, showReload } from './engine/fightShow';
 import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
 import { createAudio } from './engine/AudioGlue';
@@ -761,6 +762,7 @@ async function main() {
         if (e.kind === 'photoTaken' || e.kind === 'photoMissed') uiEvents.emit('photo', { ok: e.kind === 'photoTaken', reason: (e as { why?: 'far' | 'frame' | 'blocked' }).why });
         if (e.kind === 'jammed' || e.kind === 'downed' || e.kind === 'spared' || e.kind === 'cleared' || e.kind === 'revived') uiEvents.emit('combatNotice', { kind: e.kind, onPlayer: e.target === undefined || e.target === 'player' });
       });
+      x.g.melee.on('windup', (e) => { if (e.id === (x.g as unknown as { player: { id: string } | null }).player?.id) showBlow(body as never, e.kind, e.duration); }); // the blow as the rules time it (opponents: CombatantBodies)
       x.g.on('shot', (e: { player?: boolean; jammed?: boolean }) => { if (e.player && !e.jammed) (body as Partial<ArmedBody>).fire?.(); }); // recoil on the player's body only
       // the one context button: "Go in" / "Knock" / "Locked" at interiors' doors (gameplay 15)
       const bindVehicles = () => driving ? x.g.bindVehicles(driving.binding as never) : setTimeout(bindVehicles, 1000);
@@ -1683,7 +1685,7 @@ async function main() {
       setDate: (date) => { worldClock.date = date; },
       setWeather: (w) => { worldClock.weather = w; },
       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
-      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return frameSide(ray, player.pos, at, orbit.yaw).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), fightSpots: (r, who) => castStage.fightSpots(r, who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return frameSide(ray, player.pos, at, orbit.yaw).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
         hit: () => tackling.hit,
@@ -1857,7 +1859,7 @@ async function main() {
     const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.12) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8);
   };
   /** what he delivers is in his hands, and the man he follows with a rack pushes it (engine/Burden.ts) */
-  let burden: ReturnType<typeof createBurden> | null = null;
+  let burden: ReturnType<typeof createBurden> | null = null, loadingShown = false;
   const carryLoad = (dt: number) => {
     const a = missions?.active, L = a ? loadAt(a.def.objectives as never, a.idx) : { lead: null, other: null }, out = !!a && !insideWhere && mode === 'onfoot' && (uiRef.ui?.state === 'play' || uiRef.ui?.state === 'paused') && !driving?.driving;
     const has = gp?.g.storyLoad(out && L.lead ? (L.lead === 'rack' ? 'crate' : 'bag') : null) ?? false; if (!burden && !L.lead) return;
@@ -2068,9 +2070,7 @@ async function main() {
           if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); }
           ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
           if (playing && !frozen && !elevFrozen) {
-            if (input.pressed('reload')) void ch.reload?.();
-            const fistClick = !heldWeapon && input.pressed('fire') && !input.isHeld('aim');
-            if ((input.pressed('melee') || fistClick) && !heldWeapon?.match(/revolver|pistol|auto|shotgun|smg|snub|sawn|coach/)) void ch.melee?.('light');
+            loadingShown = showReload(ch as never, gp.g.currentGun(), loadingShown);
           }
         }
       }
