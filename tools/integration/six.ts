@@ -28,6 +28,9 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string }> = {
   wshops: { at: [-90, 1.7, -42], to: [-104, 2.2, -45.6] },
   wflatiron: { at: [28, 1.6, -60], to: [7, 20, 0] },
   wavenue: { at: [-29, 1.7, -70], to: [-18, 13, -230] },
+  // streets' two places for the same worn asphalt in sun: up Fifth from the driver's seat (inside the baked block), Broadway above W 27th (outside it)
+  fifth: { at: [-16, 1.25, 12], to: [-18.5, 0.6, -40] },
+  bway: { at: [-123.6, 1.7, -361.5], to: [-130, 0.6, -383] },
   // rooms (look critic's cameras): heights are above the street door's floor. Not first in a list: the page opens outdoors
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
