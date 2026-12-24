@@ -4,6 +4,7 @@
  * and machine drift falls on both. Same poses both sides: the result is the median of per-pose ratios with a 95% bootstrap range.
  *
  *   npx tsx tools/timing/pair.ts --a=<dist> --b=<dist> [--qa=..] [--qb=..] --tier=low --frames=120 --out=<json>
+ *   more than two, each against the first: --sides='<dist>;<dist>?vehinst=0;<dist>?vehone=0'  (up to 4 on Low; mind the memory)
  *   proof: --spinB=10 (ms of main thread a frame on B), --gpuB=200 (extra pixel work on B)
  *
  * Three measures, no hook on GL while pictures are drawn:
@@ -94,32 +95,34 @@ let seedR = 7; const rnd = () => ((seedR = (seedR * 1103515245 + 12345) & 0x7fff
 const cmp = (a: number[], b: number[]) => { const r = a.map((x, i) => b[i] / x), bs = Array.from({ length: 1000 }, () => med(r.map(() => r[Math.floor(rnd() * r.length)]))).sort((x, y) => x - y), pc = (x: number) => +((x - 1) * 100).toFixed(1); return { a: +med(a).toFixed(1), b: +med(b).toFixed(1), diff: +med(a.map((x, i) => b[i] - x)).toFixed(1), pct: pc(med(r)), lo: pc(bs[25]), hi: pc(bs[975]) }; };
 
 const t0 = Date.now();
-const [A, B] = await Promise.all([open('A', opt.a, opt.qa ?? '', +(opt.spinA ?? 0), +(opt.gpuA ?? 0)), open('B', opt.b ?? opt.a, opt.qb ?? '', +(opt.spinB ?? 0), +(opt.gpuB ?? 0))]);
-const loaded = (Date.now() - t0) / 1000;
+const specs = opt.sides ? opt.sides.split(';').map((x) => { const i = x.indexOf('?'); return i < 0 ? { dir: x, q: '', spin: 0, gpu: 0 } : { dir: x.slice(0, i), q: x.slice(i + 1), spin: 0, gpu: 0 }; })
+  : [{ dir: opt.a, q: opt.qa ?? '', spin: +(opt.spinA ?? 0), gpu: +(opt.gpuA ?? 0) }, { dir: opt.b ?? opt.a, q: opt.qb ?? '', spin: +(opt.spinB ?? 0), gpu: +(opt.gpuB ?? 0) }];
+const label = (x: (typeof specs)[0]) => `${path.basename(x.dir)}${x.q ? '?' + x.q : ''}${x.spin ? ` +${x.spin} ms spin` : ''}${x.gpu ? ` +gpu ${x.gpu}` : ''}`;
+const S = await Promise.all(specs.map((x) => open(label(x), x.dir, x.q, x.spin, x.gpu)));
+const loaded = (Date.now() - t0) / 1000, freeGB = +(+/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))![1] / 1048576).toFixed(1);
 // what the frozen pages still burn (workers, timers): it must be near nothing
-const idle0 = [ticks(A.gpu), ticks(B.gpu)]; const cpus = () => fs.readFileSync('/proc/stat', 'utf8').split('\n')[0].split(/\s+/).slice(1).map(Number); const c0 = cpus(); await new Promise((r) => setTimeout(r, 2000)); const c1 = cpus();
-const busy = +(1 - (c1[3] + c1[4] - c0[3] - c0[4]) / c1.reduce((s, v, i) => s + v - c0[i], 0)).toFixed(3), idleGpu = [ticks(A.gpu) - idle0[0], ticks(B.gpu) - idle0[1]];
-const R: Record<'A' | 'B', { real: Frame[]; main: Frame[]; pix: number[]; pixK: string[] }> = { A: { real: [], main: [], pix: [], pixK: [] }, B: { real: [], main: [], pix: [], pixK: [] } };
+const cpus = () => fs.readFileSync('/proc/stat', 'utf8').split('\n')[0].split(/\s+/).slice(1).map(Number); const c0 = cpus(); await new Promise((r) => setTimeout(r, 2000)); const c1 = cpus();
+const busy = +(1 - (c1[3] + c1[4] - c0[3] - c0[4]) / c1.reduce((s, v, i) => s + v - c0[i], 0)).toFixed(3);
+type Rec = { real: Frame[]; main: Frame[]; pix: number[] };
+const R: Rec[] = S.map(() => ({ real: [], main: [], pix: [] }));
 let turn = 0, finished = true;
+/** every side goes first equally often, and the direction flips */
+const order = () => { const n = S.length, t = turn++, l = S.map((_, i) => (i + (t >> 1)) % n); return t % 2 ? l.reverse() : l; };
 for (const night of [false, true]) {
   const segs = Array.from({ length: Math.ceil(HALF / SEG) }, (_, i) => Array.from({ length: Math.min(SEG, HALF - i * SEG) }, (_, j) => i * SEG + j));
-  for (const ks of segs) for (const s of turn++ % 2 ? [B, A] : [A, B]) { const r = await block(s, ks, night, true), o = R[s.name as 'A']; o.real.push(...r.F); o.pix.push(r.pix); finished &&= r.settle; }
-  for (let m = 0; m < MAIN; m++) for (const ks of segs) for (const s of turn++ % 2 ? [B, A] : [A, B]) R[s.name as 'A'].main.push(...(await block(s, ks, night, false)).F);
+  for (const ks of segs) for (const i of order()) { const r = await block(S[i], ks, night, true); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
+  for (let m = 0; m < MAIN; m++) for (const ks of segs) for (const i of order()) R[i].main.push(...(await block(S[i], ks, night, false)).F);
 }
 // main: the median over rounds for each pose first
-const mainOf = (o: { main: Frame[] }, night?: boolean) => { const m = new Map<string, number[]>(); for (const f of o.main) if (night === undefined || f.night === night) { const k = `${f.night}${f.k}`; (m.get(k) ?? m.set(k, []).get(k)!).push(f.cpu); } return [...m.keys()].sort().map((k) => med(m.get(k)!)); };
-const msOf = (o: { real: Frame[] }, night?: boolean) => o.real.filter((f) => night === undefined || f.night === night).map((f) => f.ms);
-const half = R.A.pix.length / 2;
-const res = {
-  a: opt.a, b: opt.b ?? opt.a, qa: opt.qa ?? '', qb: opt.qb ?? '', tier: TIER, frames: N, spinB: opt.spinB, gpuB: opt.gpuB, loadBothS: +loaded.toFixed(1), totalS: 0, busyWhenFrozen: busy, idleGpuMsIn2s: idleGpu, rendererFinishedBetweenBlocks: finished,
-  frame: cmp(msOf(R.A), msOf(R.B)), frameDay: cmp(msOf(R.A, false), msOf(R.B, false)), frameNight: cmp(msOf(R.A, true), msOf(R.B, true)),
-  main: cmp(mainOf(R.A), mainOf(R.B)), mainDay: cmp(mainOf(R.A, false), mainOf(R.B, false)), mainNight: cmp(mainOf(R.A, true), mainOf(R.B, true)),
-  pix: cmp(R.A.pix, R.B.pix), pixDay: cmp(R.A.pix.slice(0, half), R.B.pix.slice(0, half)), pixNight: cmp(R.A.pix.slice(half), R.B.pix.slice(half)),
-  draws: cmp(R.A.real.map((f) => f.draws), R.B.real.map((f) => f.draws)), tris: cmp(R.A.real.map((f) => f.tris), R.B.real.map((f) => f.tris)),
-  errors: { A: A.errors, B: B.errors }, raw: R,
-};
-res.totalS = Math.round((Date.now() - t0) / 1000); if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res));
-const line = (n: string, c: ReturnType<typeof cmp>) => `  ${n.padEnd(12)} A ${String(c.a).padStart(8)}  B ${String(c.b).padStart(8)}  diff ${String(c.diff).padStart(7)}  ${c.pct >= 0 ? '+' : ''}${c.pct}%  (${c.lo} to ${c.hi})`;
-console.log(`A ${path.basename(opt.a)} ${opt.qa ?? ''} | B ${path.basename(opt.b ?? opt.a)} ${opt.qb ?? ''}${opt.spinB ? ` +${opt.spinB} ms spin` : ''}${opt.gpuB ? ` +gpu ${opt.gpuB}` : ''} | ${TIER}, ${N} frames each, ${res.totalS} s in all (load ${res.loadBothS}), machine ${(busy * 100).toFixed(0)}% busy when both frozen, page errors ${A.errors.length}/${B.errors.length}, finish ${finished}`);
-for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'mainDay', 'mainNight', 'pix', 'pixDay', 'pixNight', 'draws', 'tris'] as const) console.log(line(k, res[k]));
-await Promise.all([A.close(), B.close()]); process.exit(finished && !A.errors.length && !B.errors.length ? 0 : 1);
+const mainOf = (o: Rec, night?: boolean) => { const m = new Map<string, number[]>(); for (const f of o.main) if (night === undefined || f.night === night) { const k = `${f.night}${f.k}`; (m.get(k) ?? m.set(k, []).get(k)!).push(f.cpu); } return [...m.keys()].sort().map((k) => med(m.get(k)!)); };
+const msOf = (o: Rec, night?: boolean) => o.real.filter((f) => night === undefined || f.night === night).map((f) => f.ms);
+const against = (a: Rec, b: Rec) => { const h = a.pix.length / 2; return {
+  frame: cmp(msOf(a), msOf(b)), frameDay: cmp(msOf(a, false), msOf(b, false)), frameNight: cmp(msOf(a, true), msOf(b, true)),
+  main: cmp(mainOf(a), mainOf(b)), mainDay: cmp(mainOf(a, false), mainOf(b, false)), mainNight: cmp(mainOf(a, true), mainOf(b, true)),
+  pix: cmp(a.pix, b.pix), pixDay: cmp(a.pix.slice(0, h), b.pix.slice(0, h)), pixNight: cmp(a.pix.slice(h), b.pix.slice(h)),
+  draws: cmp(a.real.map((f) => f.draws), b.real.map((f) => f.draws)), tris: cmp(a.real.map((f) => f.tris), b.real.map((f) => f.tris)) }; };
+const res = { sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), raw: R };
+if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res));
+console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}`);
+for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'mainDay', 'mainNight', 'pix', 'draws', 'tris'] as const) { const x = c[k]; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
+await Promise.all(S.map((s) => s.close())); process.exit(finished && res.errors.every((e) => !e.length) ? 0 : 1);
