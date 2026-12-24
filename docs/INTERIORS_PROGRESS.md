@@ -1362,3 +1362,32 @@ Board: `docs/interiors/arden_herald_v3_v31.jpg` (v3 left, v3.1 right).
   - The street stair flights now sit in the shaft, with dim globes and cool daylight from the door.
 - **Gallery bug found on the way.** The poster hash used a signed shift, so some titles indexed `undefined` and the page hung. Fixed with `>>>`.
 - **Validator:** Arden and Herald are both at 0 floating, scale, camera and door issues.
+
+## How the rooms look: traced light, plaster, a 1974 kit (24 Dec, branch `claude/interiors-look-74`)
+
+Owned by the second interiors chat. The Corwin comes first; the other rooms of M1 to M6 follow.
+
+**Traced room light.** `node --import tsx tools/interiors/bakeRooms.ts <unit id>` writes `public/data/interiors/light/<unit id>.bin.gz` and
+lists the room in `src/interiors/roomLight.json`. High and Ultra load it in the build worker (`roomLight.ts`) in place of the quick bake.
+- Lamps, windows and the street door light the room with soft shadows, then three bounces. Lamp light and window light stay separate, so
+  power cuts and the time of day work as before.
+- Flat faces get 5 cm texels (back stairs, shafts and passages 2.5 times coarser). Small and curved pieces and closed doors keep light per
+  vertex. Each cell gets a 0.5 m volume of probes, and each paper card its own light.
+- Beside the window light the atlas keeps the direction the light comes from. The room material uses it to shade the bumps of plaster and carpet.
+- **Bake again after any change to geometry, colors or lamps.** A moved piece changes the hash; the game then warns in the console and
+  uses the quick bake. A change of color or lamp alone does not change the hash.
+- Lamp colors are balanced for the room (`balanced()`): half of the bulb's own orange.
+- The whole Corwin takes about 3 minutes on 3 threads. While working: `--draft --only corwin_lobby,floor11_corridor` takes about 45 s and
+  leaves every other cell dark, so never commit a draft.
+
+**Plaster.** `Pat.Plain` variant 1 (every `M.plaster*` and the ceiling) and the two-tone `Dado` get trowel waves, hairline cracks, filled
+patches and paint chips at true scale. High and Ultra only, and only in rooms with an atlas for the relief part.
+
+**Kit.** `kit/seventies.ts`: cushions, rolled arms, shaded lamps, a rotary pay phone, frames, brass numbers, narrative's papers
+(`paper(k, 'corwin.notice_mail', ...)`). `P.sofa`, `P.armchair`, `wallPayphone` and `Kit.door` use it on Medium and up in every room, with
+the same sizes, seat heights, colliders and random rolls. Low is unchanged.
+
+**Blank notices.** Slots whose finished copy is in `artText.ts` but that never got a picture were not drawn at all. They are set in type now.
+
+**Pictures.** `roomShots.mjs`: the test page, all four cameras day and night in about 20 s. `lookShots.mjs`: the real game, either graphics
+system. Cameras: `lookCams.json`.
