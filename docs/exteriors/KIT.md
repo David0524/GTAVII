@@ -36,7 +36,7 @@ streets' (cff5b0ace or later must be in the build).
 
 | Distance | Drawn | Built by |
 |---|---|---|
-| under 35 m, Ultra only | every sash and bracket (LOD0) | `buildHeroBuilding`, lod 0 |
+| under 26 m, Ultra only (`?heronear=35` to compare) | every sash and bracket (LOD0); real sashes to 11 m up (`sashTo`), plain crowns from 25 m up | `buildHeroBuilding`, lod 0 |
 | to 90 m | LOD1 | lod 1 |
 | 90 to 260 m | flat windows that still light up (LOD2) | lod 2 |
 | past 260 m | a few quads in one material for the whole city (`farwall`) | `far.ts` from the same spec |
@@ -53,6 +53,9 @@ windows by storey), `marginB`, `mansard.open`, `cut` (an outline of any shape), 
 and writes `windowCards.ts`. `cardAt()` in facade.ts picks by shop kind and by place along the street, so a building never shows one card twice.
 To change a card, change the JSON and run the tool; do not edit the sheet or `windowCards.ts`.
 
+**A room built into the front** (a lobby, a dressed window) shows through at any distance if its pane's red is raised by 2: `k.rgb = t.shopRGB(...); k.rgb[0] += 2`.
+Other clear panes fade to the stocked room between 32 and 45 m, because interiors' rooms are not there yet.
+
 ## Shadows
 
 A front does not cast from its walls. The worker asks the kit for three light casters, positions only and seen from both sides:
@@ -63,8 +66,8 @@ A front does not cast from its walls. The worker asks the kit for three light ca
 
 **A `build` whose outline is not its street faces** (a tower over a store, a terminal) needs `ownFar: true` (or `distant`): past 260 m far.ts otherwise makes it
 from `faces` and `roofH`, and the tower is gone. Its builder is then called with `part = 'distant'`; `farKit.ts` draws in the shared material.
-- **iron**: simplified fire escapes, for houses farther than about 28 m.
-- **near**: the window reveals and the real ironwork, for houses within about 28 m of the camera, house by house. `iron` and `relief` go in by themselves.
+- **iron**: simplified fire escapes and the awnings, for houses farther than about 28 m and no farther than 120.
+- **near**: the window reveals, the real ironwork and the awnings, for houses within about 28 m of the camera, house by house. `iron` and `relief` go in by themselves.
   Anything thin of yours that should throw a shadow up close goes in the material `iron`.
 
 A front stops casting once the camera is 145 m + 4 x its height from its box, and starts again at 120 m + 4 x its height (KIT 1.4), whichever way the camera looks.
