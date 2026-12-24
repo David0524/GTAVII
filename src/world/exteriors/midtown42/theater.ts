@@ -173,7 +173,8 @@ export function entrance(k: Kit, E: Entrance, lod: Lod, t: FacadeTools) {
   for (let i = 0; i < E.pairs; i++) {
     const a = d0 + i * (dw + mull), b = a + dw, m = (a + b) / 2;
     if (i) { paint(E.metal, 0.9); if (lod === 2) k.wall('roofkit', a - mull, a, 0, hd + 0.1, D); else k.box('roofkit', a - mull - 0.02, a + 0.02, -0.1, hd + 0.13, D - 0.05, D + 0.1, ['back', 'bottom']); }
-    k.rgb = t.glassRGB(true, rnd(), dw / 2, 99, hd); k.uvMap = (s, y) => [s - m, y - 0.1]; k.wall('glass', a - 0.04, b + 0.04, 0, hd + 0.14, D - (lod < 2 ? 0.02 : 0)); k.rgb = null; k.uvMap = null;
+    // the lobby behind: bright ceiling lamps over red walls, a dark floor, seen as bands of light through dusty glass
+    for (const [y0, y1, c, g0, g1] of [[0, 0.75, [0.1, 0.035, 0.022], 0.6, 1], [0.75, 1.75, [0.4, 0.17, 0.085], 0.8, 1], [1.75, hd + 0.14, [0.72, 0.52, 0.28], 0.75, 1.1]] as [number, number, V3, number, number][]) { const v = 0.85 + rnd() * 0.25; paint([c[0] * v, c[1] * v, c[2] * v], 1); k.wall('globe', a - 0.04, b + 0.04, y0, y1, D - (lod < 2 ? 0.02 : 0), [g0, g0, g1, g1]); }
     if (lod < 2) { paint(E.metal, 0.95); for (const [l0, l1] of [[a, m], [m, b]]) { for (const [p, r, e, f] of [[l0, l0 + 0.07, 0, hd], [l1 - 0.07, l1, 0, hd], [l0, l1, 0.04, 0.3], [l0, l1, hd - 0.1, hd + 0.1]]) k.box('roofkit', p, r, e, f, D - 0.02, D + 0.03, lod ? ['back', 'top', 'bottom', 'left', 'right'] : ['back']); k.box('roofkit', l0 + 0.1, l1 - 0.1, 1.0, 1.07, D + 0.03, D + 0.08, ['back']); } }
   }
   // cases either side of the doors, and down the porch
