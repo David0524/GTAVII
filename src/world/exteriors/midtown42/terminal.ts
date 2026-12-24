@@ -8,7 +8,7 @@ import type { Kit, MatKey } from '../kit';
 import { clock } from '../mass';
 import { letters } from '../props';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
-import { shopSign, INK, RED_LETTER, type Lod, type P2, type V3 } from './theater';
+import { say, shopSign, INK, RED_LETTER, type Lod, type P2, type V3 } from './theater';
 
 const M: MatKey = 'limestone_smooth', FOOT = -1.6;
 /** street storey (under the roadway's deck one day), window storey, entablature, attic (set back), ridge */
@@ -38,6 +38,17 @@ function canopy(k: Kit, c: number, lod: Lod) {
   paint(BRONZE, 1); for (let j = 1; j < n; j += 2) { const a = c - w + (j + 0.5) * q; k.bar('roofkit', [a, y1, out - 0.3], [a, 6.3, 0.02], 0.06); }
   paint([0.5, 0.42, 0.26], 1); const f = k.f; k.f = { ...f, ox: f.ox + f.nx * (out + 0.01), oz: f.oz + f.nz * (out + 0.01) }; for (const e of [-7.4, 0, 7.4]) letters(k, 'roofkit', e ? 'TO ALL TRAINS' : 'GRAND CENTRAL', c + e, y0 + 0.13, 0, 0.26, 0.01, 2, 0.24); k.f = f; paint(null, 1);
 }
+/** narrative's paper on the front (content/times_square.json, grandCentral): the railroad's board, the chalk answer on it, petition bills, a card in a door */
+function papers(k: Kit, d0: number, step: number, lod: Lod) {
+  const R: MatKey = 'roofkit', b0 = 1.6, b1 = 12.0, y0 = 6.95, y1 = 9.25, m = (b0 + b1) / 2, D = 0.42; paint([0.62, 0.6, 0.55], 1); k.box(R, b0, b1, y0, y1, 0, D, ['back'], 1, 0.9);
+  const line = (t: string, s: number, y: number, h: number, d: number, col: V3, pen = 0.16, q = 1) => { paint(col, 1); say(k, R, t, s, y, d, h, h * pen, q); };
+  if (lod < 2) { line('AIR RIGHTS AVAILABLE', m, y1 - 0.9, 0.62, D + 0.012, [0.04, 0.1, 0.3], 0.2); line('55 STORIES OF OPPORTUNITY', m, y1 - 1.36, 0.27, D + 0.012, INK); line('PENN CONTINENTAL · AIR NOT INCLUDED', m, y1 - 1.7, 0.17, D + 0.012, RED_LETTER); line('IT HAS A ROOF ALREADY', m - 0.4, y0 + 0.13, 0.3, D + 0.014, [0.2, 0.2, 0.21], 0.09); }
+  if (lod === 2) { paint([0.25, 0.28, 0.38], 1); k.wall(R, m - 4.2, m + 4.2, y1 - 0.9, y1 - 0.3, D + 0.012); return; }
+  for (const j of [0, 1, 4, 5, 6, 10, 11]) { const s = d0 + j * step + (rnd() - 0.5) * 0.04, y = 1.5 + rnd() * 0.12, d = 0.126; paint([0.6, 0.55, 0.4], 0.85 + rnd() * 0.15); k.wall(R, s - 0.15, s + 0.15, y, y + 0.44, d); if (lod) { paint(INK, 1); k.wall(R, s - 0.11, s + 0.11, y + 0.24, y + 0.38, d + 0.003); continue; }
+    line('SAVE THE', s, y + 0.34, 0.052, d + 0.003, RED_LETTER, 0.18); line('STATION', s, y + 0.265, 0.056, d + 0.003, RED_LETTER, 0.18); line('WE ALREADY', s, y + 0.19, 0.03, d + 0.003, INK); line('LOST ONE', s, y + 0.145, 0.03, d + 0.003, INK); line('SIGN INSIDE,', s, y + 0.085, 0.02, d + 0.003, INK); line('UNDER THE CLOCK', s, y + 0.05, 0.02, d + 0.003, INK, 0.16, 0.95); }
+  if (!lod) { const s = d0 + 3.5 * step - 0.35, y = 1.45, d = -0.335; paint([0.68, 0.62, 0.46], 1); k.wall(R, s - 0.2, s + 0.2, y, y + 0.24, d); line('MEET ME', s, y + 0.17, 0.036, d + 0.003, INK); line('UNDER THE CLOCK', s, y + 0.115, 0.032, d + 0.003, INK); line('BE SPECIFIC.', s, y + 0.065, 0.02, d + 0.003, INK); line('THERE ARE MANY', s, y + 0.03, 0.02, d + 0.003, INK); }
+  paint(null, 1);
+}
 /** the clock group: Mercury standing, Hercules and Minerva seated either side, eagles' wings behind, on a stepped base */
 function sculpture(k: Kit, c: number, y0: number, lod: Lod) {
   const f = k.f, D = 0.4; k.f = { ...f, ox: f.ox + f.nx * D, oz: f.oz + f.nz * D }; paint(CARVED, 1); const R: MatKey = 'roofkit', n = lod ? 7 : 12;
@@ -65,7 +76,7 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       for (let j = 0; j < n; j++) { const p = d0 + j * (dw + 0.36) + 0.15, q = p + dw + 0.06, m = (p + q) / 2; k.rgb = t.glassRGB(true, rnd(), dw / 2, 99, 3.2); k.uvMap = (s, y) => [s - m, y]; k.wall('glass', p, q, 0, 3.6, D); k.rgb = null; k.uvMap = null; paint(null, 0.7); k.wall(M, p, q, 3.55, 5.2, D + 0.01); k.wall(M, p, q, FOOT, 0.06, D + 0.01);
         if (lod < 2) { paint(BRONZE, 1); for (const [x0, x1, y0, y1] of [[p, p + 0.12, 0, 3.55], [q - 0.12, q, 0, 3.55], [m - 0.06, m + 0.06, 0, 2.4], [p, q, 2.35, 2.55], [p, q, 0, 0.35], [p, q, 3.4, 3.58]]) k.box('roofkit', x0, x1, y0, y1, D, D + 0.08, ['back']); } }
       if (lod < 2) { paint(null, 0.4); k.poly(M, [[d0, 5.2, 0], [d0, 5.2, D], [d0 + n * (dw + 0.36), 5.2, D], [d0 + n * (dw + 0.36), 5.2, 0]], [0, -1, 0]); }
-      canopy(k, c, lod);
+      canopy(k, c, lod); papers(k, d0, dw + 0.36, lod);
       paint(null, 0.85); band(M, len, 5.2, Y.deck, 0.35);
       // the window storey: three arches, the end pavilions
       const A = [-17.4, 0, 17.4].map((q): Group => ({ c: c + q, w: 10.4, n: 5, y0: Y.sill, y1: Y.arch, arch: true })), ends = [4.4, 9.2, len - 9.2, len - 4.4].flatMap((q): Group[] => [{ c: q, w: 2.0, n: 1, y0: 9.4, y1: 14.6 }]), hi = ends.map((g): Group => ({ ...g, y0: 17.6, y1: 21.6 }));
