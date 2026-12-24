@@ -447,7 +447,7 @@ export const MERCYS: Record<string, BuildingSpec> = Object.fromEntries([
   part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701)),
   part('mercys_35e', PN, (k, oy, lod, t) => PN.forEach((q, i) => back35(k, oy, lod, t, q, { top: Y.rail, floors: E35, seed: 351 + i, crown: true }))),
   part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false }))),
-  part('mercys_steps', stepFaces, steps, 1948, 0.12),
+  part('mercys_steps', stepFaces, (k, oy, lod, t) => steps(k, oy, lod === 1 ? 2 : lod, t) /* 60 m up and more: the far version is enough at High */, 1948, 0.12),
   part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.12),
   { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.12), seat: undefined },
   { // its street storeys, from the grammar
