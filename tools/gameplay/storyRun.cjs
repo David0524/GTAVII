@@ -332,9 +332,11 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
                 T.orbit.yaw = Math.atan2(-(t.x - P.x), -(t.z - P.z)); }; f(); });
               const g1 = await gameT(), w1 = Date.now(); await draw(false); if (kind === 'catch') { await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW'); }
               // a tail: W while he is more than 15 m off, let go under 12. Else flat out
-              let on = false; while (!(await left()) && (await gameT()) - g1 < (kind === 'tail' ? 900 : 90) && Date.now() - w1 < 1500000) {
+              let on = false, mvG = await gameT(), mvP = 0, side = 1; while (!(await left()) && (await gameT()) - g1 < (kind === 'tail' ? 900 : 90) && Date.now() - w1 < 1500000) {
                 if (kind !== 'tail') { await sleep(800); continue; }
-                const d = await ev(() => window.__T74.missions.host.agentState?.()?.distance ?? 0); if (!on && d > 15) { on = true; await p.keyboard.down('KeyW'); } else if (on && d < 12) { on = false; await p.keyboard.up('KeyW'); } await sleep(250); }
+                const d = await ev(() => window.__T74.missions.host.agentState?.()?.distance ?? 0); { // up against something: a step or two to the side, the other side the next time
+                  const q = await ev(() => window.__fair?.path ?? 0), g = await gameT(); if (!on || typeof q !== 'number') { mvG = g; mvP = q; } else if (g - mvG > 2.5) { if (q - mvP < 0.8) { const k = (side = -side) > 0 ? 'KeyD' : 'KeyA', b = await gameT(); await p.keyboard.down(k); while ((await gameT()) - b < 1.4) await sleep(120); await p.keyboard.up(k); } mvG = await gameT(); mvP = await ev(() => window.__fair?.path ?? 0); } }
+                if (!on && d > 15) { on = true; await p.keyboard.down('KeyW'); } else if (on && d < 12) { on = false; await p.keyboard.up('KeyW'); } await sleep(250); }
               await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft'); const F = await ev(() => { window.__fair.on = false; return { path: Math.round(window.__fair.path), min: +window.__fair.min.toFixed(1) }; });
               notes += `${kind === 'tail' ? 'WALKED behind him with W' : 'RAN after him with W and Shift'}: ${F?.path} m in ${((await gameT()) - g1).toFixed(0)} game s, nearest ${F?.min} m; ${(await left()) ? ((await state()).mission === id ? (kind === 'tail' ? 'FOLLOWED to the end without a jump' : 'CAUGHT without a jump') : 'he GOT AWAY or saw it') : 'not over'}; `;
             }
