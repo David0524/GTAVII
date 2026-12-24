@@ -148,7 +148,7 @@ export function createGroundMaterial(): GroundMaterial {
   };
   // ---- water (render/wetness.ts): porous asphalt and concrete darken, granite and paint much less. Park ground stays out
   // of the shine (grass and dirt drink it), but it does darken
-  const water: any = groundWater({ low: m.relief.low, n2, n3, n4, fine, onRoad }).toVar();
+  const water: any = groundWater({ low: m.relief.low, n2, n3, n4, fine, onRoad, track }).toVar();
   // the more porous, the darker when it drinks: old open asphalt to a third, worn wheel paths to half, flags to 55 %, granite and paint a little
   const drunk: any = select(isPark, float(0.62), float(1).sub((m.relief.porosity as any).mul(select(onRoad, float(1).sub((wetU.dark as any).x).mul(1.56), float(1).sub((wetU.dark as any).y).mul(1.4)))));
   const shine: any = select(isPark, float(0), select(isCurb, float(0.5), float(1)));
