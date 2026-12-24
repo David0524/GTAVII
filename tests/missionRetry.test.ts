@@ -92,3 +92,16 @@ test('the room a step is played in is wanted, not only the building: its locked 
   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); assert.equal(rt.cellWanted, null);
   rt.begin(def); assert.equal(rt.cellWanted, 'interior.records'); rt.begin(def, 1); assert.equal(rt.cellWanted, 'interior.records'); rt.begin(def, 2); assert.equal(rt.cellWanted, null);
 });
+
+test('the lights a job puts out: dark again on Retry, not told twice after Continue, back on however it ends', async () => {
+  const zone = 'm15', def = { id: 'm', title: 'M', number: 15, start: { type: 'talk' }, checkpoints: ['b', 'c'], objectives: [{ id: 'a', type: 'wait', seconds: 1, text: 'a', power: { zone, state: 'dim' } }, { id: 'b', type: 'wait', seconds: 1, text: 'b', power: { zone, state: 'off' } }, { id: 'x', if: 'never', type: 'wait', seconds: 1, power: { zone, state: 'on' } }, { id: 'c', type: 'wait', seconds: 5, text: 'c' }] } as unknown as MissionDef;
+  const told: string[] = [], st = { act: 2, flags: {}, missions: {} as Record<string, string>, relationships: {} };
+  const host = { player: () => ({ x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-07-19' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, power: (z: string, s: string) => { told.push(`${z} ${s}`); } } as unknown as MissionHost;
+  const mk = () => new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()), take = () => told.splice(0).join(', ');
+  const until = async (rt: MissionRuntime, done: () => boolean) => { for (let t = 0; t < 60 && !done(); t++) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } assert.ok(done()); };
+  let rt = mk(); rt.begin(def); await until(rt, () => rt.active?.idx === 3); assert.equal(take(), 'm15 dim, m15 off');
+  (rt as unknown as { fail(r: string): void }).fail('timeout'); assert.equal(take(), 'm15 on', 'failed'); assert.ok(rt.retry()); assert.equal(take(), 'm15 off', 'as the step before left it');
+  const saved = rt.capture(); rt.loaded(saved); assert.equal(take(), '', 'the job dropped by a load leaves the loaded street alone');
+  st.missions = { m: 'active' }; rt = mk(); rt.loaded(saved); await until(rt, () => !!rt.active); assert.equal(take(), '', 'the save has it'); await until(rt, () => !rt.active); assert.equal(take(), 'm15 on', 'passed');
+  st.missions = {}; rt = mk(); rt.begin(def); rt.abandon(); assert.equal(take(), 'm15 dim, m15 on', 'dropped');
+});

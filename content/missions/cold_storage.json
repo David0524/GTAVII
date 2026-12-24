@@ -48,7 +48,11 @@
       "type": "dialogue",
       "text": "Go over the plan with Eleni, the office",
       "script": "dlg.m18_plan",
-      "marker": "interior.varelas_office"
+      "marker": "interior.varelas_office",
+      "power": {
+        "zone": "m18",
+        "state": "off"
+      }
     },
     {
       "id": "o2",
