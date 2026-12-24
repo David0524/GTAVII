@@ -47,6 +47,8 @@ const ev = <T, A = unknown>(fn: (a: A) => T | Promise<T>, a?: A, sec = 420, what
 const meta: Record<string, unknown> = { build: buildInfo, quality: QUALITY, qs: QS, webgl: WEBGL, size: [W, H], when: new Date().toISOString() };
 const errs: string[] = [], glErr: Record<string, number> = {}; page.on('console', (m) => { const t = m.text(); if (/INVALID_|too many errors|GL_OUT_OF_MEMORY/.test(t)) { const k = t.replace(/0x[0-9a-f]+|\d+/gi, '#').slice(0, 160); glErr[k] = (glErr[k] ?? 0) + 1; } if (m.type() === 'error' && errs.length < 40) errs.push(t.slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERROR ' + String(e).slice(0, 300)));
 try {
+  // --nodes: keep the callback a node is given in onUpdate (three binds it, and a bound function hides its code)
+  if (process.argv.includes('--nodes')) await page.route('**/assets/vendor-three-*.js', async (r) => { const f = await r.fetch(), t = await f.text(), k = 'onUpdate(callback, updateType) {'; const n = t.split(k).length - 1; prog(`three served with callbacks kept, ${n} places`); await r.fulfill({ response: f, body: t.split(k).join(k + ' this.__cb ??= callback;') }); });
   await page.goto(`http://localhost:${PORT}/?${WEBGL ? 'webgl=1&' : ''}quality=${QUALITY}&seed=1974&time=13:58&title=0&autoq=0&adaptive=0&hud=0${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 });
   await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180_000))]), undefined, 200);
@@ -101,6 +103,21 @@ try {
     const loop = async (tag: string) => { const R: any[] = []; for (let k = 0; k < ROUNDS; k++) R.push(await measure(null)); const mid = (z: number[]) => [...z].sort((x, y) => x - y)[z.length >> 1]; views[`${view} ${tag}`] = R; console.log(`\n## ${view} ${tag}: loop ${mid(R.map((r) => r.cpu)).toFixed(1)} ms (${R.map((r) => r.cpu.toFixed(1)).join(' ')}), render submit ${mid(R.map((r) => r.sec['render submit'] ?? 0)).toFixed(1)}, draws ${mid(R.map((r) => r.draws))}`); };
     if (process.argv.includes('--loop')) { await ev(() => { const g = window as any; g.__unhook(); g.__clean = g.__keephooks; g.__keephooks = false; }); await loop('clean'); await ev(() => { const g = window as any; g.__keephooks = g.__clean; }); }
     if (process.argv.includes('--only-loop')) continue;
+    // --nodes: which nodes three updates for each draw, by name or by the code that updates them (oversight 12-24: 71 -> 83 a draw)
+    if (process.argv.includes('--nodes')) {
+      const Q = await ev(async (n: number) => {
+        const g = window as any, T = g.__T74, N = T.renderer._nodes, up = N.updateForRender, raf = () => new Promise((r) => requestAnimationFrame(r)), by: Record<string, any> = {}, sys: Record<string, number[]> = {}; let on = false, draws = 0, ids = new WeakMap<object, number>(), id = 0;
+        const label = (x: any) => { const f = x.__cb ? String(x.__cb).replace(/\s+/g, ' ').slice(0, 130) : '', q = x.updateReference && Object.prototype.hasOwnProperty.call(x, 'updateReference') ? ' ref' : '';
+          return `${x.type ?? x.constructor?.name}${x.scope ? ':' + x.scope : ''} ${x.name || x.property || x.uniformName || ''} <${x.nodeType ?? x.uniformType ?? ''}> every ${x.getUpdateType?.() ?? '?'}, group ${x.groupNode?.name ?? '-'}${x.groupNode?.shared ? ' (shared)' : ''}${q} ${f}`; };
+        N.updateForRender = function (ro: any) { if (on) { draws++; const st = ro.getNodeBuilderState?.() ?? ro._nodeBuilderState, sh = !!ro.material.isShadowPassMaterial, w = g.__sys(ro.object).replace(/^city: .*/, 'city') + (sh ? ' [shadow]' : ''), e = (sys[w] ??= [0, 0]); e[0]++; e[1] += st.updateNodes.length;
+          for (const x of st.updateNodes) { let i = ids.get(x); if (i === undefined) ids.set(x, (i = ++id)); const k = label(x), b = (by[k] ??= { n: 0, set: new Set(), sys: {} }); b.n++; b.set.add(i); b.sys[w] = (b.sys[w] ?? 0) + 1; } } return up.call(this, ro); };
+        g.__nogpu = true; for (let k = 0; k < 10; k++) await raf(); const f0 = T.renderer.info.render.frame ?? 0; on = true; for (let k = 0; k < n; k++) await raf(); on = false; N.updateForRender = up; void f0;
+        return { frames: n, draws: draws / n, sys: Object.fromEntries(Object.entries(sys).map(([k, v]) => [k, [+(v[0] / n).toFixed(1), Math.round(v[1] / v[0])]])), list: Object.entries(by).map(([k, b]: [string, any]) => ({ k, perFrame: +(b.n / n).toFixed(1), perDraw: +(b.n / draws).toFixed(2), nodes: b.set.size, sys: Object.fromEntries(Object.entries(b.sys).map(([w, v]) => [w, +((v as number) / n).toFixed(1)]).sort((x: any, y: any) => y[1] - x[1]).slice(0, 5)) })).sort((x, y) => y.perFrame - x.perFrame) };
+      }, 30, 900, 'nodes') as any;
+      views[view + ' nodes'] = Q; console.log(`\n## ${view} nodes updated: ${Q.draws.toFixed(0)} refreshed draws a frame, ${Q.list.reduce((x: number, y: any) => x + y.perFrame, 0).toFixed(0)} updates a frame`);
+      for (const x of Q.list.slice(0, 70)) console.log(`  ${String(x.perFrame).padStart(7)} a frame ${String(x.perDraw).padStart(5)} a draw, ${String(x.nodes).padStart(4)} nodes  ${x.k}`);
+      if (process.argv.includes('--only-nodes')) continue;
+    }
     // --prof: a CPU profile of the main thread without GPU work and without any timing hook: self time a frame by function
     if (process.argv.includes('--prof')) {
       const c2 = await page.context().newCDPSession(page); await c2.send('Profiler.enable'); await c2.send('Profiler.setSamplingInterval', { interval: 200 });
