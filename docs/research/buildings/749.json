@@ -1,0 +1,226 @@
+[
+ {
+  "lot": {
+   "1974": "1-749-1",
+   "today": "1-749-1"
+  },
+  "gameId": 2541,
+  "address": "250 9 Avenue",
+  "name": null,
+  "built": "1963 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 21",
+  "footprint": null,
+  "use": null,
+  "front": "Penn South tower: brown-red brick, balconies in upright rows with pale slab edges, a notched plan; lawns and trees round it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00749/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 749 lot 1",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 59.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-749-15",
+   "today": "1-749-15"
+  },
+  "gameId": 4120,
+  "address": "343 West 25 Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": null,
+  "front": "Pair of old Italian-style buildings: a cream front with bracketed cornice and stone lintels, and a taller-looking one with rounded bays.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00749/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 749 lot 15",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-749-17",
+   "today": "1-749-17"
+  },
+  "gameId": 4121,
+  "address": "341 West 25 Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": "White front with a screen of arches: a street arcade of round arches, three more rows of openings between upright white fins, spikes on the roof edge. Age not known: the city record says 1927, the map has 4.8 m.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00749/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 749 lot 17",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Age of the white arched front"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 4.8 m here, without a front of its own yet. The photo shows 4 stories.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-749-23",
+   "today": "1-749-23"
+  },
+  "gameId": 4122,
+  "address": "329 West 25 Street",
+  "name": null,
+  "built": "1962 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": "Plain buff brick block, small paired windows, almost blank side.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00749/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 749 lot 23",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.0 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-749-24",
+   "today": "1-749-24"
+  },
+  "gameId": 2466,
+  "address": "313 8 Avenue",
+  "name": null,
+  "built": "1963 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 21",
+  "footprint": null,
+  "use": null,
+  "front": "Penn South tower like 749/1, at the corner of Eighth.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00749/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 749 lot 24",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-749-69",
+   "today": "1-749-69"
+  },
+  "gameId": 2390,
+  "address": "348 West 26 Street",
+  "name": "chapel buildings (name not checked)",
+  "built": "1855 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": null,
+  "front": "Old stone chapel house: gray rough stone, stepped and curved gable with a round window, three pointed windows, a small tower with a metal dome over the door, a gabled wing with square windows, stone gateposts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00749/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 749 lot 69",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

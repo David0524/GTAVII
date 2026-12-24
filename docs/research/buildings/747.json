@@ -1,0 +1,78 @@
+[
+ {
+  "lot": {
+   "1974": "1-747-1",
+   "today": "1-747-1"
+  },
+  "gameId": 3171,
+  "address": "212 9 Avenue",
+  "name": "Penn South, with a cinema on W 23rd",
+  "built": "1963 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "1 to 2, and towers of about 21",
+  "footprint": null,
+  "use": null,
+  "front": "Penn South: a cinema with a blank white front, dark canopy and a white marquee stands on W 23rd between two brown-red brick towers with balconies.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00747/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 747 lot 1",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Name of the cinema in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.8 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-747-28",
+   "today": "1-747-28"
+  },
+  "gameId": 1177,
+  "address": "315 West 23 Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 12",
+  "footprint": null,
+  "use": null,
+  "front": "Long buff brick block with even windows, a row of dark arches over the shops along W 23rd, fire escapes.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00747/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 747 lot 28",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 50.5 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

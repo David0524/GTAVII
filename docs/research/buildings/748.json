@@ -1,0 +1,80 @@
+[
+ {
+  "lot": {
+   "1974": "1-748-1",
+   "today": "1-748-1"
+  },
+  "gameId": 2576,
+  "address": "311 West 24 Street",
+  "name": null,
+  "built": "1963 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": null,
+  "front": "Low bank pavilion on the corner: flat roof with a dark edge, walls of yellow tile panels, dark glass; UNION CHELSEA NATIONAL BANK in the 1980s. Part of the Penn South housing of 1963.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00748/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 748 lot 1",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The photo is captioned 341-51 Ninth Avenue, which does not fit this block; the lot number does"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 4.2 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-748-5",
+   "today": "1-748-5"
+  },
+  "gameId": 1120,
+  "address": "359 West 24 Street",
+  "name": null,
+  "built": "1975 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "1 tall",
+  "footprint": null,
+  "use": null,
+  "front": "Small modern church in pale buff brick: plain walls, narrow upright slits of windows, a tall middle block with a metal cross on it, hedge and iron fence in front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00748/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 748 lot 5",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The city tax record says 1975: the church may not have stood in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": 0.053,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

@@ -11,6 +11,12 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [1032](1032.md) | Port Authority Bus Terminal, and W 41st to W 42nd, Eighth to Ninth: terminal, 42nd Street, Ninth Avenue | 6 | 2 | 0 | 4 | 0 | 0 | 2 | 0 |
 | [736](736.md) | Ninth to Tenth Avenue, W 38th to W 39th: two houses on W 39th | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | [737](737.md) | Ninth to Tenth Avenue, W 39th to W 40th: Ninth Avenue front, W 39th and W 40th near it | 16 | 0 | 8 | 7 | 1 | 0 | 12 | 0 |
+| [744](744.md) | Eighth to Ninth Avenue, W 20th to W 21st: W 21st Street and the avenues | 16 | 0 | 0 | 16 | 0 | 0 | 0 | 0 |
+| [745](745.md) | Eighth to Ninth Avenue, W 21st to W 22nd: whole block | 51 | 0 | 0 | 51 | 0 | 0 | 0 | 0 |
+| [746](746.md) | Eighth to Ninth Avenue, W 22nd to W 23rd: most of the block | 37 | 0 | 0 | 37 | 0 | 0 | 2 | 0 |
+| [747](747.md) | Eighth to Ninth Avenue, W 23rd to W 24th (Penn South): whole block | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| [748](748.md) | Eighth to Ninth Avenue, W 24th to W 25th (Penn South): the two low buildings | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 |
+| [749](749.md) | Eighth to Ninth Avenue, W 25th to W 26th (Penn South): whole block | 6 | 0 | 0 | 6 | 0 | 0 | 1 | 0 |
 | [755](755.md) | Eighth to Ninth Avenue, W 31st to W 33rd: whole block | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [757](757.md) | Eighth to Ninth Avenue, W 33rd to W 34th: whole block | 7 | 0 | 2 | 5 | 0 | 0 | 6 | 0 |
 | [758](758.md) | Eighth to Ninth Avenue, W 34th to W 35th: the avenues and W 34th | 9 | 0 | 4 | 5 | 0 | 0 | 8 | 0 |
@@ -38,11 +44,11 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: whole block | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: whole block | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: whole block | 26 | 0 | 0 | 26 | 0 | 0 | 19 | 0 |
-| **All** | | **512** | 25 | 70 | 400 | 9 | 8 | 323 | 0 |
+| **All** | | **626** | 25 | 70 | 514 | 9 | 8 | 326 | 0 |
 
 ## Checked by the lead
 
-Blocks 755, 758, 761, 781, 783, 784, 808, 809, 810, 1013 and 1032: written by the lead from the pictures.
+Blocks 755, 758, 761, 781, 783, 784, 808, 809, 810, 744 to 749, 1013 and 1032: written by the lead from the pictures.
 Blocks 736, 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829 and 1012: collected by helpers; the lead compared 236 of 411 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
 Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.
 
