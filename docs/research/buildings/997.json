@@ -136,7 +136,8 @@
    "1980s sign: a delicatessen and grocery."
   ],
   "verdict": "wrong building",
-  "why": "The game has an invented 13-storey loft of 46.7 m here. A 3-storey commercial building, 30 ft in the 1997 demolition filing, stood here."
+  "why": "The game has an invented 13-storey loft of 46.7 m here. A 3-storey commercial building, 30 ft in the 1997 demolition filing, stood here.",
+  "noMass": "The city outline also covers part of the Hudson Theatre (game 277), which must stay. Keep the ground of game 260 only: 3 storeys, 9.1 m."
  },
  {
   "lot": "1-00997-0010",
