@@ -814,7 +814,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const panelN: N = (noise(pl0.mul(vec3(0.9, 0.6, 0.55)).add(7.3)) as N).mul(0.5).add(0.5);
       ageN = (u.age as N).mul(float(0.12).add(up.mul(0.88))).mul(float(0.45).add(blot.mul(0.45)).add(panelN.mul(0.45)));
       const luma: N = (base as N).dot(vec3(0.3, 0.55, 0.15));
-      const chalk: N = mix(base, vec3(luma, luma, luma).mul(0.55).add(0.32), 0.55);
+      const chalk: N = mix(base, vec3(luma, luma, luma).mul(0.8).add(0.14), 0.45); // paler, still its own color
       wearCol = mix(base, chalk, clamp(ageN, 0, 0.85));
       // rust: bubbling along the arch lips (a band just outside each opening) and the rockers
       const sideV: N = sideU;

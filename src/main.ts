@@ -7,6 +7,7 @@ import { Emitter, type UiEvents } from './shared/uiEvents';
 import { installVertexBufferGuard } from './render/vertexBuffers';
 import { createRenderer, webglForced } from './engine/renderer';
 import { frameStateGuard } from './render/frameState';
+import { installBuildBudget } from './render/buildBudget';
 import { applyLoss, type LossPhase } from './engine/graphicsLoss';
 import { pictureOut } from './ui/screens/PictureOut';
 import { installAsyncLinks } from './render/asyncLinks';
@@ -90,9 +91,14 @@ import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
 import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
-import { cloudCover, cloudsFor, hazeAt, mistAt, type Clouds } from './world/air';
-import { attachHaze, updateHaze } from './render/haze';
+import { cloudCover, cloudsFor, dawnFogAt, hazeAt, heatAt, hotDay, mistAt, type Clouds } from './world/air';
+import { attachHaze, updateGroundFog, updateHaze } from './render/haze';
+import { heat } from './render/Shimmer';
+import { Windblown } from './world/Windblown';
+import { windiness } from './world/gusts';
 import { STEAM_VENTS } from './world/steamVents';
+import { Lightning } from './render/Lightning';
+import { storm, stormy, updateStorm } from './world/storm';
 import { mirrorSky } from './render/WetReflections';
 import { registerSection } from './save/schema';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
@@ -180,6 +186,9 @@ async function main() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.15, 30000);
+  let leadRoot: THREE.Object3D | null = null; // set each frame: the budget never puts the player off
+  const isLead = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (o === leadRoot) return true; return false; };
+  const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => (o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) || (!!leadRoot && isLead(o)), camera); // new shaders built per frame
   links.setFocus(camera.position); // queued links go nearest-first from the main camera
   const cloudPin = (['clear', 'high', 'broken'] as const).find((c) => c === params.get('clouds')) ?? null; let clouds: Clouds | null = null; // ?clouds=clear|high|broken
   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
@@ -215,7 +224,7 @@ async function main() {
 
   // baked indirect light (docs/BAKED_GI.md): replaces the sky fill and street bounce round Madison Square. Loaded before the
   // world's materials are made. ?gi=0, Low (unless ?gi=1) or a missing bake: the old lights stay
-  const giWanted = params.get('gi') !== '0' && (quality.name !== 'low' || params.get('gi') === '1');
+  const giWanted = params.get('gi') === '1'; // off until engine turns on the HDR look: the bake was tuned with look=hdr only
   const [physics, , gi] = await Promise.all([Physics.create(), loadTerrain(), giWanted ? BakedLight.load(`${import.meta.env.BASE_URL}data/gi/madison.low.bin`, atmosphere) : null]);
   const contact = gi && params.get('contact') !== '0' ? new ContactShade() : null; if (contact) scene.add(contact.mesh);
   if (gi && params.get('gifine') !== '0') void gi.loadFine(`${import.meta.env.BASE_URL}data/gi/madison.bin`); // the world waits for the small file only; the full one blends in when it is there
@@ -256,7 +265,8 @@ async function main() {
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
   setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps]));
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
-  const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object);
+  const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
+  const windblown = new Windblown(streets as unknown as { p: number[]; w: number }[], quality.name === 'low' ? 8 : quality.name === 'medium' ? 16 : 26, () => storefronts.list); if (params.get('wind') !== '0') scene.add(windblown.object);
   weatherParams(params);
   const steam = new Steam(streetLights.userData.lamps, quality.name === 'low' ? 1 : quality.name === 'medium' ? 2 : 4), steamCars: { x: number; y: number; z: number; yaw: number; speed: number }[] = []; steam.enabled = params.get('steam') !== '0';
   const sunRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }), sunBlocked = (x: number, y: number, z: number) => { Object.assign(sunRay.origin, { x, y, z }); const d = atmosphere.lightDir; Object.assign(sunRay.dir, { x: d.x, y: d.y, z: d.z }); return !!physics.world.castRay(sunRay, 400, true, RAPIER.QueryFilterFlags.ONLY_FIXED); };
@@ -273,7 +283,7 @@ async function main() {
   if (params.get('heroes') !== '0') world.heroes = new ExteriorHeroes({
     lod: quality.name === 'ultra' ? 0 : quality.name === 'low' ? 2 : 1,
     loadTexture: (b) => loadTexture(renderer, b, { quality: quality.name as never }),
-    lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base,
+    lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base, shown: (g) => builds.shown(g),
   });
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
@@ -545,14 +555,14 @@ async function main() {
     // a gate: once the lead is drawn and the cast is in, the passes get ARRIVAL_WARM_CARD_MS of card; past that the card
     // lifts and what is left goes on behind the next veil or compiles on first use (a hitch, not a frozen card).
     if (lead && castHeads && warmedArrival && !castWarmT0) castWarmT0 = now;
-    const warmCapped = !!castWarmT0 && now - castWarmT0 > ARRIVAL_WARM_CARD_MS && !(arrivalWarmed && warmIdle);
+    const warmCapped = !!castWarmT0 && now - castWarmT0 > ARRIVAL_WARM_CARD_MS && !(arrivalWarmed && warmIdle && builds.skipped === 0);
     if (warmCapped) castMark(`warm-capped at ${ARRIVAL_WARM_CARD_MS / 1000} s (${warm ? `${warm.tag} ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes` : 'pass starting'})`, true);
     // the opening's named cast: start their builds once the factory and cast sheets are in; the card waits for them (20 s cap)
     if (prebuildIds.length && chars && castHeads) { for (const id of prebuildIds) prebuildCast(id); prebuildIds = []; }
     // past the cap the card lifts with builds still running: they finish (sliced) after play starts
     const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
     if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
-    const ready = lead && castHeads && preDone && ((arrivalWarmed && warmIdle) || warmCapped);
+    const ready = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
     if (!castPollT0) castPollT0 = now;
     if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold (load, respawn) gets its own budget
     else if (now - castLogT > 5000) {
@@ -1141,10 +1151,10 @@ async function main() {
   settings.subscribe((_s, k) => { if (k === 'resolutionScale') applyResCeiling(); });
   const frames = new FrameStats();
   const clock = new THREE.Timer();
-  let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
+  let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    frameState: frameState.stats, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, builds, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** staging for picture boards (tools/gi/board.ts): the character factory and parked cars */
     get chars() { return chars; }, createStaticCar, surfaceAt,
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
@@ -1154,7 +1164,7 @@ async function main() {
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && links.pending() === 0 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
   };
-  Object.assign(debug, { weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
+  Object.assign(debug, { weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
   (debug as Record<string, unknown>).gi = gi; (debug as Record<string, unknown>).contact = contact; (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
@@ -1187,6 +1197,7 @@ async function main() {
   const resumeWarm = new Set<string>(), resumeCount = new Map<string, number>();
   let warmFrameEma = 0, renderBaseMs = 0;
   const idleWarm = params.get('idlewarm') === '1';
+  const TITLE_WARM_MS = 4000;
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     // PERF P0 (High, 2026-12-10): the group is hidden except on the frames that draw a slice. A pass waiting for the
@@ -1207,9 +1218,12 @@ async function main() {
         loadReport.mark(`warm-${tag} capped at 6 s: ${[...pend].join(', ')} still working (aborted${again.length ? `; ${again.join(', ')} resume behind the next veil` : ''})`);
       }
       ac.abort(); // the pass is drawing now: a provider still busy stops (its continuation must not run on play frames)
+      // the providers' own classes first: they are what play is sure to show (the player's car, near people, their hair),
+      // and a slow device's card lifts after a few dozen classes. The people come before the rest of the group
+      g.children.sort((a, b) => +/^character:|^characters/.test(b.name) - +/^character:|^characters/.test(a.name));
       // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
       g.visible = true; // the class walk skips hidden subtrees
-      const set = pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene);
+      const set = pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene, 400, g);
       // PERF 9.3.1: with the group shown, every provider instance in it drew (~10k draws on High), not just the slice's
       // representatives: an idle play slice cost a whole warm frame (CPU p95 73 -> 421 ms). Hide every renderable in the
       // group; apply() shows a slice's reps (restore() hides them again). A rep's renderable ancestors stay shown so the
@@ -1770,13 +1784,22 @@ async function main() {
       }
       // perf baseline #5: once the first view is in, draw every mesh class once (all materials, shadow variants,
       // the real post context) behind the menu, so nothing compiles on first sight in play
-      if (near.ready === near.total && shadersReady && !warmedTitle && !warm && !warmPending) { warmedTitle = true; startWarm('title'); }
-      if (near.ready === near.total && shadersReady && warmedTitle && !warm && !warmPending && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
+      if (near.ready === near.total && shadersReady && !warmedTitle && !warm && !warmPending) { warmedTitle = true; titleWarmFrame = drawnFrames; startWarm('title'); }
+      // ...but a slow device must not sit at the title for it: after TITLE_WARM_MS the menu opens and the pass goes on
+      // behind it (software GPU, 23 Dec: 192 classes held the menu for two minutes, 9.3.4's 41 for ten seconds)
+      // (the city behind the menu comes first: no slices until everything in view is drawn)
+      if (warm && !warmPending) titleWarmT0 ||= performance.now();
+      if (warm && !warmPending && !titleViewDrawn && builds.skipped === 0 && links.pending() === 0 && drawnFrames > titleWarmFrame + 1) { titleViewDrawn = true; loadReport.mark('title-view-drawn'); }
+      if (near.ready === near.total && shadersReady && warmedTitle && !warmPending && (!warm || (titleWarmT0 && performance.now() - titleWarmT0 > TITLE_WARM_MS)) && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
     }
     guard.run('ui', () => ui.update(dt));
     prof.mark('input+ui');
+    // the menu was used before the title pass finished: arrival covers the same providers and classes, people first
+    if (warm?.tag === 'title' && lossStage !== 'boot') { loadReport.mark(`warm-title cut at ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes`); warm.done(); warm = null; }
     // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
     if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && warmHidden() && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    // the player is reading the menu: warm the opening's classes now, and the card has that much less to do
+    else if (!warmedArrival && titleReady && ui.state === 'title' && castHeads && vehiclesWarmRegistered && gp && interiors && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     // a late pass runs only behind the card (title state), never on a visible play or cutscene frame (PERF 7dd141c1:
     // 0 warm-late links in play); a provider registered in play waits for the next card
     else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
@@ -1812,8 +1835,11 @@ async function main() {
     guard.run('weather', () => {
       const wet = weather.enabled ? weather.wet : 0, fog = scene.fog as THREE.Fog;
       wetU.wet.value = wet; wetU.rain.value = weather.enabled ? weather.rain : 0;
+      if (storm.pinned || stormy(worldClock.date)) weather.intensity = 1; else if (weather.intensity === 1) weather.intensity = 0.7;
+      { const gentle = !!settings.get('reduceFlashing'); updateStorm(weather.enabled ? dt : 0, worldClock.date, wetU.rain.value as number, gentle); lightning.update(camera.position, !insideKind, gentle); }
       rainOutside += ((insideKind ? 0 : 1) - rainOutside) * Math.min(1, dt * 6);
       if (atmosphere.hdri?.mesh.visible) (wetU.sky.value as THREE.Color).copy(atmosphere.hdri.horizon); else (wetU.sky.value as THREE.Color).copy(fog.color);
+      if (storm.flash > 0) { const c = wetU.sky.value as THREE.Color, f = storm.flash * 1.5; c.r += 0.78 * f; c.g += 0.86 * f; c.b += f; } // drops, steam and the street's own sheen catch it
       if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; wetMap.update(camera.position.x, camera.position.z, frameCount < 2); }
       if (wet > 0 && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));
       if (wet > 0 && wetU.ssr.value > 0) streetGlow.update(dt, camera, storefronts.list, lightsOnLevel, light.lightsOn);
@@ -1824,7 +1850,11 @@ async function main() {
         camera.updateMatrixWorld();
         steam.update(dt, camera, { minutes: worldClock.minutes, wet, rain: wetU.rain.value as number, wind: rain.wind.value as THREE.Vector2, lampsOn: light.lightsOn, sun: atmosphere.sun, sunDir: atmosphere.lightDir, sky: wetU.sky.value as THREE.Color, fog, signs: storefronts.list, cars: steamCars, sunBlocked });
       } else steam.hide();
-      if (params.get('air') !== '0') updateHaze(fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation);
+      if (params.get('wind') !== '0') windblown.update(dt, camera.position, rain.wind.value as THREE.Vector2, params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength), wet, !insideKind);
+      const hot = params.has('hot') ? Number(params.get('hot')) : hotDay(worldClock.date);
+      heat.k.value = heatAt(hot, worldClock.minutes, wet, atmosphere.overcast) * (insideKind ? 0 : 1); if (heat.k.value > 0) { heat.time.value = (heat.time.value + dt) % 3600; heat.ground.value = heightAt(camera.position.x, camera.position.z); }
+      if (params.get('air') !== '0') updateGroundFog(params.has('fog') ? Number(params.get('fog')) : dawnFogAt(worldClock.date, worldClock.minutes, wetU.rain.value as number), camera.position, dt);
+      if (params.get('air') !== '0') updateHaze(fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation);
       // the day's clouds change only by night, when every set shows the same picture
       if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
       if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
@@ -2116,9 +2146,9 @@ async function main() {
       // cheaper than the arrival scene with the 9.4 heroes, so every slice read as expensive: 243 classes in 207 slices):
       // a plain frame (group hidden) before the first slice and after every 8th
       const baseFrame = !!warm && warm.frames > 0 && warmHidden() && warm.next < warm.set.count && (warm.baseMs === undefined || warm.sinceBase >= 8);
-      const w = warm && warm.frames > 0 && !baseFrame && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
+      const w = warm && warm.frames > 0 && !baseFrame && (titleViewDrawn || warm.tag !== 'title') && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, linksBefore = links.pending(), r0 = performance.now();
       if (w && idleSlice) w.n = 1;
-      if (w) { w.group.visible = true; if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
+      if (w) { w.group.visible = true; builds.watch = new Set(slice ? w.set.apply(w.next, w.next + w.n) : w.set.apply()); } else builds.watch = null;
       // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once.
       // A pass held with no veil goes on in idle slices (above) instead of being dropped (9.3.1)
       if (warm && warm.frames > 0 && !w && !baseFrame) {
@@ -2127,7 +2157,9 @@ async function main() {
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
       const draw = () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); };
-      try { shadowWarm.begin(); frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); }); drawnFrames++; }
+      leadRoot = body.object;
+      // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames
+      try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
       finally {
         shadowWarm.end();
         if (w) {
@@ -2135,9 +2167,11 @@ async function main() {
           if (slice) {
             // sized by what the slice ADDS to a normal frame's render (a slow device's baseline is not the slice's cost:
             // SwiftShader renders take ~1 s, which held every slice at one class, ~200 slices on Low after vehicles 9adfd983)
-            const ms = performance.now() - r0 - (w.baseMs ?? renderBaseMs); w.next += w.n; w.slices++; w.sinceBase++;
-            w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n;
-          } else if (links.pending() > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
+            const ms = performance.now() - r0 - (w.baseMs ?? renderBaseMs); w.sinceBase++;
+            // the slice is done once nothing of it was put off and its links are in and drawn. Moving on earlier left programs
+            // linked but never drawn: their first draw (when the driver really compiles) came later, many at once
+            if (!builds.watchedSkipped && linksBefore === 0 && links.pending() === 0) { w.next += w.n; w.slices++; w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n; }
+          } else if (links.pending() > 0 || builds.watchedSkipped > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
           else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices (${links.stats.started} links off the main thread)`); w.done(); warm = null; }
         } else {
           const ms = performance.now() - r0;

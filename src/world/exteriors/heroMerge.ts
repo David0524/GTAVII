@@ -14,9 +14,10 @@ const MEAN: Record<string, readonly [number, number, number]> = {
   brick: [0.199, 0.0862, 0.0513], brick_soot: [0.0957, 0.0558, 0.0443], brownstone: [0.0881, 0.0454, 0.0297], brick_paint: [0.3246, 0.2699, 0.1436],
   stone: [0.1824, 0.1124, 0.0747], terracotta: [0.2053, 0.035, 0.009], slate: [0.2313, 0.1991, 0.1699], roof: [0.0799, 0.0799, 0.0672],
   paint: [0.85, 0.85, 0.85], iron: [0.0229, 0.0224, 0.024], shopfront: [0.5714, 0.5335, 0.4574], limestone_smooth: [0.3864, 0.3448, 0.2759],
+  sash: [0.19, 0.15, 0.11], roofkit: [1, 1, 1], // (plain colors, no map)
 };
 /** Low: from → into. Leaves brick, stone, shopfront, limestone, terracotta_buff, the glasses, fascia and pavespill: 10 */
-const FOLD: Partial<Record<MatKey, MatKey>> = { brick_soot: 'brick', brownstone: 'brick', terracotta: 'stone', slate: 'stone', roof: 'stone', brick_paint: 'stone', limestone_smooth: 'stone', iron: 'shopfront', paint: 'shopfront' };
+const FOLD: Partial<Record<MatKey, MatKey>> = { brick_soot: 'brick', brownstone: 'brick', terracotta: 'stone', slate: 'stone', roof: 'stone', brick_paint: 'stone', limestone_smooth: 'stone', iron: 'shopfront', paint: 'shopfront', sash: 'shopfront', roofkit: 'shopfront' };
 
 function concat(list: Arrays[]): Arrays {
   const nv = list.reduce((n, a) => n + a.position.length / 3, 0), ni = list.reduce((n, a) => n + a.index.length, 0);

@@ -15,9 +15,10 @@ import { buildHeroBuilding, type BayEntry } from '../../src/world/exteriors/faca
 import { heroBaseY } from '../../src/world/heroBase';
 import { sliceBays } from '../../src/interiors/slice';
 import { EXT_MATS } from '../../src/world/exteriors/materials';
-import { PROP_BUILDERS, SLICE_SUBWAYS, setSubwayCut } from '../../src/world/exteriors/props';
+import { PROP_BUILDERS, SLICE_SUBWAYS, setSubwayCut, stairClearance } from '../../src/world/exteriors/props';
 import { speciesByKind } from '../../src/vegetation/gen/species';
 import { Lawns } from '../../src/vegetation/Lawn';
+import { streetPlan } from '../../src/vegetation/streetPlan';
 import { hedgePlan } from '../../src/vegetation/Shrubs';
 import { Kit, frame, type Arrays, type MatKey } from '../../src/world/exteriors/kit';
 
@@ -78,14 +79,20 @@ function heroCuts(): HeroCut[] {
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 function drawnTrees(d: { trees: number[][]; benches: number[][]; lamps: number[][] }) {
   const pts = [...d.benches, ...d.lamps];
-  return d.trees.filter(([x, z, h]) => {
-    if (h < 13) return true;
+  // sidewalk pits: vegetation's streetPlan says which tree stands and how big; dead ones have no leaves to stop light
+  const street = streetPlan(d.trees).filter((p) => p.state !== 'gone' && p.state !== 'empty' && p.state !== 'dead').map((p) => [p.x, p.z, p.h, p.r, p.kind]);
+  return [...street, ...d.trees.filter(([x, z, h]) => {
+    if (h < 13) return false;
     const near = Math.min(40, ...pts.map((q) => Math.hypot(q[0] - x, q[1] - z)));
     const mad = x > -20 && x < 140 && z > -280 && z < -30, sw = mad ? (z > -150 ? 0.25 : 0) + (x < 60 ? 0.25 : 0) : 0;
     return hash1(x * 19, z * 23) < Math.min(1, (near < 10 ? 1 : near < 16 ? 0.9 : 0.6) + sw);
-  });
+  })];
 }
 
+/** anything that glows after dusk as a flat rectangle, on the scale of a lit shop window (1): centre, half width and half height as vectors, the way it shines, linear rgb */
+export interface GlowRect { x: number; y: number; z: number; u: [number, number, number]; v: [number, number, number]; n: [number, number, number]; rgb: [number, number, number] }
+/** glass from 0.6 to 2.8 m above the pavement */
+const glow = (w: ShopWindow): GlowRect => ({ x: w.x, y: w.y + 1.7, z: w.z, u: [-w.nz * w.hw, 0, w.nx * w.hw], v: [0, 1.1, 0], n: [w.nx, 0, w.nz], rgb: w.rgb });
 /** a lit shop window: middle of the glass at the pavement, half width, outward normal, light colour x strength (exteriors' pavespill quads:
  *  there is one only for a bay that is lit; uv = metres from the bay's middle and out from the glass, r strength, g half width - 0.1, b cool share) */
 export interface ShopWindow { x: number; y: number; z: number; hw: number; nx: number; nz: number; rgb: [number, number, number] }
@@ -101,7 +108,7 @@ function shopWindows(a: Arrays | undefined, out: Map<string, ShopWindow>) {
 }
 
 /** region: the baked footprint [x0, x1, z0, z1]; context: metres of city round it that can block or bounce light */
-export async function buildScene(region: [number, number, number, number], context: number, seed: number): Promise<{ soup: Soup; log: string[]; shops: ShopWindow[] }> {
+export async function buildScene(region: [number, number, number, number], context: number, seed: number): Promise<{ soup: Soup; log: string[]; glows: GlowRect[] }> {
   const log: string[] = [], shops = new Map<string, ShopWindow>(), net = globalThis.fetch;
   globalThis.fetch = (async (u: string | URL) => { const p = String(u); if (!p.startsWith('/')) return net(u); return new Response(fs.readFileSync(p)); }) as typeof fetch;
   await loadTerrain(path.join(DATA, 'terrain.bin')); await loadOpenings(path.join(DATA, 'interiors/index.json'));
@@ -172,11 +179,11 @@ export async function buildScene(region: [number, number, number, number], conte
   const lb = fs.readFileSync(path.join(ROOT, 'public/vegetation/lawns.bin')), lawns = (Lawns as unknown as { parse(b: ArrayBuffer): { minX: number; minZ: number; w: number; h: number; mask: Uint8Array }[] }).parse(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.length) as ArrayBuffer);
   const lawnAt = (x: number, z: number) => lawns.some((l) => { const i = Math.floor(x - l.minX), j = Math.floor(z - l.minZ); return i >= 0 && j >= 0 && i < l.w && j < l.h && l.mask[j * l.w + i] > 127; });
   let bushes = 0;
-  for (const h of hedgePlan((parks as unknown as { rails: number[][] }).rails, lawnAt, trees.map(([x, z]) => [x, z]))) {
-    if (h.v !== 3) continue; bushes++;
+  for (const h of hedgePlan((parks as unknown as { rails: number[][] }).rails, lawnAt, trees.filter((t) => t[2] >= 13).map(([x, z]) => [x, z]))) {
+    if (h.v !== 3 || stairClearance(h.x, h.z) < 2) continue; bushes++; // (one stood at the top of the 23rd St subway stairs)
     const c = Math.cos(h.yaw), s = Math.sin(h.yaw), hx = h.sx * 0.42, hz = h.sz * 0.42, H = h.sy * 0.9, V = [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => [0, H].map((y) => [h.x + a * hx * c + b * hz * s, h.y + y, h.z - a * hx * s + b * hz * c])), Q = [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6], [6, 7, 1, 0], [1, 7, 5, 3]];
     acc.add(new Float32Array(V.flat()), new Uint32Array(Q.flatMap(([a, b, d, e]) => [a, b, d, a, d, e])), 0, 0, 0, () => [0.06, 0.09, 0.035], TWO_SIDED);
   }
   log.push(`${bushes} tall bushes`);
-  return { soup: acc.finish(), log, shops: [...shops.values()] };
+  return { soup: acc.finish(), log, glows: [...shops.values()].map(glow) };
 }

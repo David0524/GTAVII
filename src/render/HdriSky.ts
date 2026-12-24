@@ -16,6 +16,7 @@ import * as THREE from 'three/webgpu';
 import { uniform, texture, positionLocal, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI } from 'three/tsl';
 import { hazeTint } from './haze';
 import { cloudAtSun } from './cloudShade';
+import { flashSky } from './flash';
 
 interface Keyframe { id: string; file: string; scale: number; mean: number[]; horizon: number[]; sun: { found: boolean; u: number } }
 interface SetEntry { id: string; el: number; side: 'am' | 'pm' | 'any' }
@@ -73,7 +74,7 @@ export class HdriSky {
     const { rgb, band } = this.radiance(normalize(positionLocal), true);
     m.colorNode = rgb;
     m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Background sky'; // 'Background…': buildBudget never puts it off
     this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
     this.mesh.visible = false;
     void fetch(`${base}index.json`).then((r) => r.json()).then((j: Index) => { this.index = j; }).catch((e) => console.warn('[sky] index', e));
@@ -97,7 +98,8 @@ export class HdriSky {
     const below = smoothstep(0.0, -0.1, d.y);
     // fogged towers reach ~5 deg at the fog's far end; e-fold 3.4 deg. Below the horizon it is all haze
     const band: any = max(d.y, 0.0).div(-0.06).exp().mul(this.hazeK as any);
-    const col = mix(mix(skyCol, vec3(this.ground as any), below), vec3(this.haze as any).mul(hazeTint(d)), band);
+    const still: any = mix(mix(skyCol, vec3(this.ground as any), below), vec3(this.haze as any).mul(hazeTint(d)), band).toVar();
+    const col = still.add(flashSky(d, clamp(dot(still, vec3(0.2126, 0.7152, 0.0722)).div(max(this.cloudLight as any, 1e-5)), 0.15, 2))); // lightning in the clouds
     // our sun disc (0.27 deg radius, soft 0.05 deg edge) and a tight glow for bloom to pick up
     const cosT = dot(d, normalize(vec3(this.sunDir)));
     const disc = smoothstep(0.99998, 0.999992, cosT);

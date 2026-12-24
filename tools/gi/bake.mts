@@ -1,6 +1,7 @@
 /**
  * Bakes the light volume for the Madison Square block (docs/BAKED_GI.md; src/render/gi/format.ts says what is stored).
- *   npx tsx tools/gi/bake.mts [--quality draft|final] [--seed 1974] [--threads 4] [--out public/data/gi/madison.bin]
+ *   npx tsx tools/gi/bake.mts [--block madison] [--quality draft|final] [--seed 1974] [--threads 4] [--out public/data/gi/<block>.bin]
+ * The block's box comes from tools/gi/blocks.json (x0, x1, z0, z1 in world metres, multiples of 4); --region overrides it.
  * Same seed, same file, whatever the thread count.
  *
  * Method: 1. the scene from the game's builders (scene.mts). 2. Its surfaces cut into surfels; each traces cosine-weighted
@@ -15,15 +16,18 @@ import os from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { buildScene, LEAF, ROOT, TWO_SIDED } from './scene.mts';
 import { buildBvh } from './bvh';
+import { CURB_HEIGHT, heightAt } from '../../src/shared/terrain';
 import { makeTable, surfelLookup } from './surfels';
 import { GI_DATE, GI_SUN_KEYS, sunVector } from '../../src/render/gi/sunKeys';
 import { encodeBoth } from './encode.mts';
 import { GI_MAGIC, groundAt, groundCode, probeCount, type GiGrid, type GiHeader } from '../../src/render/gi/format';
 
 const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
-const final = arg('quality', 'final') === 'final', seed = Number(arg('seed', '1974')), threads = Number(arg('threads', String(os.cpus().length))), out = path.resolve(ROOT, arg('out', 'public/data/gi/madison.bin'));
-const REGION: [number, number, number, number] = arg('region', '-136,184,-284,80').split(',').map(Number) as [number, number, number, number] /* to the park's north end */, SP = 4;
+const final = arg('quality', 'final') === 'final', seed = Number(arg('seed', '1974')), threads = Number(arg('threads', String(os.cpus().length))), block = arg('block', 'madison'), out = path.resolve(ROOT, arg('out', `public/data/gi/${block}.bin`));
+const BOX = (JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'blocks.json'), 'utf8')) as Record<string, { box: number[] }>)[block]?.box; if (!BOX && !argv.includes('--region')) throw new Error(`no block '${block}' in tools/gi/blocks.json`);
+const REGION: [number, number, number, number] = (arg('region', '') ? arg('region', '').split(',').map(Number) : BOX) as [number, number, number, number], SP = 4;
 // --cell 1: a story block. --cell 2: an ordinary one, about an eighth of the probes (the whole-map estimate)
+if (REGION.some((v) => v % 4)) throw new Error('a block\'s edges must be multiples of 4 m: all blocks share one lattice (docs/GI_STREAMING.md)');
 const cell = Number(arg('cell', '1')), [x0, x1, z0, z1] = REGION, cover = (a: number, b: number, s: number) => Math.ceil((b - a) / s - 1e-6);
 const GRIDS: GiGrid[] = [
   { origin: [x0 + cell / 2, -3.5, z0 + cell / 2], cell: [cell, cell, cell], dims: [cover(x0, x1, cell), cover(-4, 9, cell), cover(z0, z1, cell)] }, // the street: 3 m under it (the subway wells) to 8.5 m
@@ -33,7 +37,7 @@ const surfelRays = final ? 128 : 48, probeRays = final ? 320 : 96, bounces = 5;
 const t00 = performance.now(), log = (s: string) => console.log(`${((performance.now() - t00) / 1000).toFixed(1).padStart(6)} s  ${s}`);
 const sF = (n: number) => new Float32Array(new SharedArrayBuffer(n * 4)), sU = (n: number) => new Uint8Array(new SharedArrayBuffer(n));
 
-const { soup, log: sl, shops } = await buildScene(REGION, 150, seed); sl.forEach(log);
+const { soup, log: sl, glows } = await buildScene(REGION, 150, seed); sl.forEach(log);
 const nt = soup.index.length / 3, P = soup.position, I = soup.index, normal = sF(nt * 3), flags = sU(nt), area = new Float32Array(nt); flags.set(soup.flags);
 for (let t = 0; t < nt; t++) {
   const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
@@ -43,11 +47,12 @@ const bvh = buildBvh(P, I); log(`bvh: ${bvh.node.length / 2} nodes`);
 
 // ---- surfels: random points on every triangle, area-weighted, merged per cell
 let r0 = seed >>> 0; const rnd = () => { r0 = (r0 + 0x6d2b79f5) >>> 0; let t = Math.imul(r0 ^ (r0 >>> 15), 1 | r0); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const near = [REGION[0] - 6, REGION[1] + 6, REGION[2] - 6, REGION[3] + 6, 14], table = makeTable(21, near), pts: number[] = [], cnt: number[] = [], alb: number[] = [], wgt: number[] = [], leafs: number[] = [];
+let top = -99; for (let x = REGION[0]; x <= REGION[1]; x += 8) for (let z = REGION[2]; z <= REGION[3]; z += 8) top = Math.max(top, heightAt(x, z)); // streets are up to 12 m above Madison's: fine surfels up to 14 m over the highest
+const near = [REGION[0] - 6, REGION[1] + 6, REGION[2] - 6, REGION[3] + 6, 14 + top], table = makeTable(21, near), pts: number[] = [], cnt: number[] = [], alb: number[] = [], wgt: number[] = [], leafs: number[] = [];
 let ns = 0;
 for (let t = 0; t < nt; t++) {
   if (area[t] < 1e-7) continue;
-  const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, fine = P[a] > near[0] && P[a] < near[1] && P[a + 2] > near[2] && P[a + 2] < near[3] && Math.min(P[a + 1], P[b + 1], P[c + 1]) < 14;
+  const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, fine = P[a] > near[0] && P[a] < near[1] && P[a + 2] > near[2] && P[a + 2] < near[3] && Math.min(P[a + 1], P[b + 1], P[c + 1]) < near[4];
   const n = Math.max(1, Math.ceil(area[t] * (fine ? 6 : 1))), fl = flags[t], w = area[t] / n;
   for (let k = 0; k < n; k++) {
     let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const q = 1 - u - v;
@@ -68,7 +73,6 @@ log(`${ns} surfels`);
 // ---- lights
 const suns = GI_SUN_KEYS.map((m) => sunVector(GI_DATE, m)), layerNames = ['skyB', ...GI_SUN_KEYS.map((_, k) => `sun${k}`), 'lamps', 'shops'], L = layerNames.length;
 const { placeStreetLights, lampsOf } = await import('../../src/world/StreetLights');
-const { heightAt, CURB_HEIGHT } = await import('../../src/shared/terrain');
 const J = (f: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data', f), 'utf8'));
 const TINT = [[0.73, 0.87, 0.83], [1, 0.56, 0.2], [1, 0.72, 0.42]], inR = (x: number, z: number) => x > REGION[0] - 40 && x < REGION[1] + 40 && z > REGION[2] - 40 && z < REGION[3] + 40;
 const lamps = [...lampsOf(placeStreetLights(J('streets.json'))), ...(J('parks.json').lamps as number[][]).map(([x, z]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 }))]
@@ -81,7 +85,7 @@ const np = GRIDS.reduce((s, g) => s + probeCount(g), 0), pPos = sF(np * 3);
 const ground = new Uint8Array(GRIDS[0].dims[0] * GRIDS[0].dims[2]); { const g = GRIDS[0]; for (let k = 0; k < g.dims[2]; k++) for (let i = 0; i < g.dims[0]; i++) ground[k * g.dims[0] + i] = groundCode(heightAt(g.origin[0] + i * g.cell[0], g.origin[2] + k * g.cell[2])); }
 { let o = 0; for (const g of GRIDS) for (let k = 0; k < g.dims[2]; k++) for (let j = 0; j < g.dims[1]; j++) for (let i = 0; i < g.dims[0]; i++) { pPos[o++] = g.origin[0] + i * g.cell[0] + 0.0137; pPos[o++] = g.origin[1] + j * g.cell[1] + 0.0091 + groundAt(GRIDS[0], ground, g.origin[0] + i * g.cell[0], g.origin[2] + k * g.cell[2]); pPos[o++] = g.origin[2] + k * g.cell[2] + 0.0173; } }
 const sPoints = sF(ns * SP * 6), sCount = sU(ns), sLeaf = sU(ns), hits = new Int32Array(new SharedArrayBuffer(ns * surfelRays * 4)); sPoints.set(pts); sCount.set(cnt); sLeaf.set(leafs); pts.length = 0;
-const shared = { bvh, flags, normal, table, sPoints, sCount, sLeaf, hits, surfelRays, sSky: sF(ns), sSun: sF(ns * suns.length), suns, sLamp: sF(ns * 3), lamps, sShop: sF(ns * 3), shops: shops.map((w) => [w.x, w.y, w.z, w.hw, w.nx, w.nz, ...w.rgb]), sOut: sF(ns * L * 3), sPrev: sF(ns * L * 3), direct: sF(ns * L * 3), albedo: sF(ns * 3), layers: L, missOut: [] as number[], pPos, probeRays, pSky: sF(np * 4), pA: sF(np * L * 3), pB: sF(np * L * 3), pValid: sU(np) };
+const shared = { bvh, flags, normal, table, sPoints, sCount, sLeaf, hits, surfelRays, sSky: sF(ns), sSun: sF(ns * suns.length), suns, sLamp: sF(ns * 3), lamps, sShop: sF(ns * 3), shops: glows.map((w) => [w.x, w.y, w.z, ...w.u, ...w.v, ...w.n, ...w.rgb]), sOut: sF(ns * L * 3), sPrev: sF(ns * L * 3), direct: sF(ns * L * 3), albedo: sF(ns * 3), layers: L, missOut: [] as number[], pPos, probeRays, pSky: sF(np * 4), pA: sF(np * L * 3), pB: sF(np * L * 3), pValid: sU(np) };
 const pool = Array.from({ length: threads }, () => new Worker(new URL('./worker.mts', import.meta.url), { workerData: shared }));
 shared.albedo.set(alb);
 const run = (kind: 'surfels' | 'bounce' | 'probes', n: number, missOut?: number[]) => new Promise<void>((res, rej) => {
@@ -125,8 +129,8 @@ for (const g of GRIDS) {
 
 // ---- raw result (not in git), then the shipped file
 const layers = layerNames.map((name, l) => { const v = new Float32Array(np); for (let p = 0; p < np; p++) v[p] = Math.max(pA[p * Z + l * 3], pA[p * Z + l * 3 + 1], pA[p * Z + l * 3 + 2]); v.sort(); return { name, peak: +Math.max(1e-6, v[Math.floor(np * 0.9999)]).toPrecision(5) }; });
-const header: GiHeader = { magic: GI_MAGIC, block: 'madison', seed, grids: GRIDS, date: GI_DATE, sunKeys: GI_SUN_KEYS, layers };
-const raw = path.resolve(ROOT, arg('raw', 'tools/gi/out/madison')); fs.mkdirSync(path.dirname(raw), { recursive: true });
+const header: GiHeader = { magic: GI_MAGIC, block, seed, grids: GRIDS, date: GI_DATE, sunKeys: GI_SUN_KEYS, layers };
+const raw = path.resolve(ROOT, arg('raw', `tools/gi/out/${block}`)); fs.mkdirSync(path.dirname(raw), { recursive: true });
 fs.writeFileSync(`${raw}.json`, JSON.stringify(header)); for (const [n, d] of [['sky', pSky], ['a', pA], ['b', pB], ['valid', seen], ['ground', ground]] as [string, Float32Array | Uint8Array][]) fs.writeFileSync(`${raw}.${n}`, new Uint8Array(d.buffer, d.byteOffset, d.byteLength));
 log('raw written'); encodeBoth(header, { sky: pSky, a: pA, b: pB, seen, ground }, out, log);
 // spot checks a person can judge: E up / down / toward the street

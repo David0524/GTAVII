@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { additiveLight } from '../render/additive';
+import { additiveLight, shadeInHaze } from '../render/additive';
 import { setCabinDaylight, type Quality } from './gen/materials';
 import { texture, uv, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time } from 'three/tsl';
 
@@ -77,10 +77,10 @@ export function groundPlane(w: number, l: number, cz = 0): THREE.BufferGeometry 
 }
 
 export function shadowMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMaterial {
-  return new THREE.MeshBasicNodeMaterial({
+  return shadeInHaze(new THREE.MeshBasicNodeMaterial({
     color: 0x000000, map: tex, transparent: true, depthWrite: false, fog: false,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
-  });
+  }));
 }
 
 // ------------------------------------------------------------------ light pools (ground decals)

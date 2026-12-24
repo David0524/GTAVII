@@ -658,8 +658,8 @@ const TARC: [number, number, number] = [0.085, 0.08, 0.075];
 
 /** The wooden water tank on its steel stand: cedar staves with steel hoops, a conical lid with a finial, a hatch, a
  *  ladder; radius ~2.4 m, ~9–11 m to the finial. */
-export function watertank(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const seg = lod === 2 ? 8 : lod === 1 ? 12 : 18, r = 2.1 + (seed % 3) * 0.3, legH = 3.0 + (seed % 4) * 0.6, tankH = 4.2 + (seed % 2) * 0.8;
+export function watertank(k: Kit, lod: 0 | 1 | 2, seed = 0, size?: { r: number; legH: number; tankH: number }) {
+  const seg = lod === 2 ? 8 : lod === 1 ? 12 : 18, r = size?.r ?? 2.1 + (seed % 3) * 0.3, legH = size?.legH ?? 3.0 + (seed % 4) * 0.6, tankH = size?.tankH ?? 4.2 + (seed % 2) * 0.8;
   k.col = [0.13, 0.12, 0.11]; k.grime = 0.75; // steel stand: four legs, cross braces, platform beams
   for (const [lx, lz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.bar('roofkit', [lx * r * 0.62, 0, lz * r * 0.62], [lx * r * 0.62, legH, lz * r * 0.62], lod === 2 ? 0.16 : 0.12);
   if (lod < 2) {

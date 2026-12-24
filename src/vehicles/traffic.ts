@@ -1,3 +1,4 @@
+import { shadeInHaze } from '../render/additive';
 import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
@@ -740,7 +741,7 @@ let trafficShadow: THREE.MeshBasicNodeMaterial | null = null;
 /** The share tiers' traffic contact shadow: black, alpha from the drawn mesh's own bake, faded per instance. */
 function sharedTrafficShadow() {
   if (!trafficShadow) {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
     m.colorNode = vec4(0, 0, 0, (objTextureNode() as { a: unknown }).a as never);
     fadeMask(m);
     m.name = 'veh-shared-traffic-shadow'; m.userData.pinBuilds = true;
@@ -1099,7 +1100,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const ring: any = (smoothstep(float(0.64), float(0.67), tr) as any).mul(smoothstep(float(0.9), float(0.87), tr)).mul(rubber)
     .mul(step(float(0.3), (nrmC().x as any).mul(p.x.sign()))).mul(step(li, float(-1.5)));
   const body: any = mix(roadGrime(mix(base, vec3(0.62, 0.6, 0.56), ring).mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
-  m.colorNode = skinned(mix(body, lt.rgb, lt.a.mul(inR)), halfAtlas); // the box truck's load box (paint2) and its doors
+  m.colorNode = believable(skinned(mix(body, lt.rgb, lt.a.mul(inR)), halfAtlas)); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2).add(rubber.mul(0.28));
   // a cab's roof sign lit from inside (the merged mesh carries the instance's sign color; ?vehmerge=0 keeps it unlit)
   if (PACKED) { const sg: any = at('instSign', 'vec3'); m.emissiveNode = lt.rgb.mul(sg).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li)); }
@@ -1120,10 +1121,10 @@ function lod1Weather(amount: any): any {
   const broad: any = (mx_noise_float(p.mul(0.9).add(5.3)) as any).mul(0.15);
   // value breakup that carries at 20-40 m (oversight): the roof catches the sky, the sides run lighter at the top,
   // the sills sit in road grime and arch shadow
-  const roof: any = smoothstep(float(0.35), float(0.85), n.y).mul(0.26);
+  const roof: any = smoothstep(float(0.35), float(0.85), n.y).mul(0.08);
   // the sky rim: roof and shoulder faces brighten toward grazing, the line a skylit body shows against the street
   const nv: any = (normalView as any).dot(positionViewDirection).abs().clamp(0, 1);
-  const rim: any = (pow(float(1).sub(nv), float(2)) as any).mul(smoothstep(float(0.05), float(0.6), n.y)).mul(0.45)
+  const rim: any = (pow(float(1).sub(nv), float(3)) as any).mul(smoothstep(float(0.05), float(0.6), n.y)).mul(0.45)
     .add(smoothstep(float(0.08), float(0.4), n.y).mul(smoothstep(float(0.85), float(0.45), n.y)).mul(0.18));
   const sideGrad: any = mix(float(0.02), float(0.1), smoothstep(float(0.45), float(2.4), p.y)).mul(upright);
   const sill: any = (smoothstep(float(1.05), float(0.35), p.y) as any).mul(0.45);
@@ -1131,6 +1132,16 @@ function lod1Weather(amount: any): any {
   const seam: any = (smoothstep(float(0.012), float(0.0), (sf.min(float(1).sub(sf)) as any)) as any).mul(upright).mul(step((at('vbox', 'vec2') as any).x, float(-0.5))).mul(step(float(0.6), p.y));
   const day: any = vehicleSkyNode(); // the roof's sky and the sky rim fade with the sky (HDR audit: lamp-lit at night)
   return float(1).add(broad).add(roof.add(rim).mul(mix(float(0.15), float(1), day))).add(sideGrad).sub(sill).sub(streak.mul(amount).mul(0.5)).sub(seam.mul(0.55));
+}
+
+/**
+ * No surface gives back more light than it gets: the brightening above took a white bus roof to 1.6 and it glowed.
+ * Up-facing panels stop lower: a city roof carries soot, and nobody washes the top of a bus or a load box.
+ */
+function believable(c: any): any {
+  const top: any = mix(float(0.78), float(0.42), smoothstep(float(0.5), float(0.95), nrmC().y));
+  const k: any = (c.x as any).max(c.y).max(c.z);
+  return c.mul(top.div(k.max(top)));
 }
 
 function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
@@ -1144,14 +1155,16 @@ function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const up: any = smoothstep(float(0.3), float(0.85), n.y);
   // sun fade: the up-facing panels go pale and chalky, LOD0's own formula (gen/materials), plus its clearcoat's gray sky film
   const ip: any = at('instPaint', 'vec3'), luma: any = ip.dot(vec3(0.299, 0.587, 0.114));
-  const faded: any = mix(ip, mix(ip, vec3(luma, luma, luma).mul(0.55).add(0.32), float(0.55)), clamp(w.z, 0, 0.85).mul(up));
-  const paint: any = mix(faded, vec3(0.33, 0.32, 0.31), up.mul(0.3)).mul(mix(float(1), float(0.62), up));
+  const faded: any = mix(ip, mix(ip, vec3(luma, luma, luma).mul(0.8).add(0.14), float(0.45)), clamp(w.z, 0, 0.85).mul(up));
+  // the film is a reflection: there at a grazing look along the hood, gone from above (roofs read silver from a window)
+  const film: any = pow(float(1).sub((normalView as any).dot(positionViewDirection).abs().clamp(0, 1)), float(3));
+  const paint: any = mix(faded, vec3(0.33, 0.32, 0.31), up.mul(film).mul(0.55)).mul(mix(float(1), float(0.7), up));
   let tint: any = mix(vec3(1, 1, 1), vec3(0.6, 0.53, 0.45), grime.mul(0.2));
   tint = mix(tint, vec3(0.62, 0.36, 0.2), rocker.mul(0.8));
   // paint and vinyl merged in one mesh (vertex 'part' 1 = vinyl): the vinyl keeps its own colour, no wear tint, and is matte
   const vin: any = at('part', 'float');
   m.colorNode = mix(roadGrime(paint.mul(tint).mul(lod1Weather(w.x.mul(0.7).add(0.3))), float(0.3).add(w.x.mul(0.4))), at('instVinyl', 'vec3'), vin); // (a van's sides: skinned below)
-  m.colorNode = skinned(vanLetters(m.colorNode, luma, halfAtlas), halfAtlas);
+  m.colorNode = believable(skinned(vanLetters(m.colorNode, luma, halfAtlas), halfAtlas));
   m.roughnessNode = mix(mix(float(0.3), float(0.55), w.z.add(w.x.mul(0.5)).min(1)), float(0.78), vin); // glossy, duller with age and dirt
   m.metalnessNode = mix(float(0.1), float(0), vin);
   m.aoNode = lod1AO();

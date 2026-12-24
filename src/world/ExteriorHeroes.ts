@@ -19,6 +19,7 @@ import { mergeHeroes, type MergedHeroes } from './exteriors/heroMerge';
 import type { Arrays, MatKey } from './exteriors/kit';
 import { placedGroups, buildPlacedProps } from './exteriors/props';
 import { heightAt, loadTerrain } from '../shared/terrain';
+import { facadeUniforms } from '../render/FacadeMaterial';
 import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
 import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
@@ -38,11 +39,14 @@ export interface HeroHost {
   lampAt?: (normal: any) => any;
   parent: THREE.Object3D;
   base: string; // data/ url base
+  /** has everything in this group (userData.whole) been drawn together? (render/buildBudget) */
+  shown?: (group: THREE.Object3D) => boolean;
 }
 
-/** hero parts that cast nothing (exteriors 2026-12-23): clear glass and lettering (opaque panes cast, or the sun comes out the other side); printed faces flush on a wall or on a solid
+/** hero parts that cast nothing (exteriors 2026-12-23): see-through glass and lettering (the opaque window panes do cast,
+ *  or the sun shines in one front and out of the other: window-shaped patches in the Flatiron's shadow, PERF 23 Dec); printed faces flush on a wall or on a solid
  *  box that casts (fascia, signs, papers); 12 mm louvres and comb wires under a shadow texel (wire, spikes) */
-const NO_CAST = new Set<string>(['clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
+const NO_CAST = new Set<string>(['clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes', 'clockhand']);
 
 /** The slice's road-dressing box (exteriors' board rig), world x0, x1, z0, z1. */
 export const ROAD_BBOX: [number, number, number, number] = [-130, 175, -135, 75];
@@ -69,15 +73,17 @@ export function heroCuts(): HeroCut[] {
 const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.search).get('heromerge')?.startsWith('0');
 
 /** m from the camera to a hero's footprint box: Ultra's LOD0 shows under ON, goes back to LOD1 over OFF, is freed over DROP */
-const NEAR_ON = 45, NEAR_OFF = 55, NEAR_DROP = 110;
+const NEAR_ON = 35, NEAR_OFF = 42, NEAR_DROP = 90;
 /** past FAR_ON a hero draws its LOD2 (flat windows with the lit flag, no reveals: about a twelfth of the triangles), back to the tier's LOD
  *  under FAR_OFF. Low stands in LOD2 throughout. */
-const FAR_ON = 110, FAR_OFF = 95;
+const FAR_ON = 90, FAR_OFF = 78;
 
 /** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
 const POOLS = new Set<string>(['spill', 'pavespill']);
 
-interface Installed { far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+interface Installed { /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+
+interface MergedSet { group: THREE.Group; parts: Map<MatKey, MergedHeroes>; shown: string }
 
 export class ExteriorHeroes {
   readonly heroIds = new Set<string>();
@@ -90,7 +96,8 @@ export class ExteriorHeroes {
   /** exteriors' placed groups: one-off fronts outside the slice (Penn Station's 8th Ave doors) and the curb's trash, each shown with its
    *  chunk's lod0 */
   private fronts: { group: THREE.Group; key: string; box: THREE.Box3; far: number }[] = [];
-  private merged: { group: THREE.Group; parts: Map<MatKey, MergedHeroes>; shown: string } | null = null;
+  private merged: MergedSet | null = null;
+  private next: { set: MergedSet; ids: Set<string>; frames: number; done(): void } | null = null;
   private building: Promise<void> = Promise.resolve(); private nextBuild: Promise<void> | null = null; private frame = 0;
   stats = { built: 0, tris: 0, failed: 0 };
 
@@ -161,7 +168,18 @@ export class ExteriorHeroes {
   /** Per frame: a hero shows while one of its chunks draws lod0. */
   update(lod0: (key: string) => boolean, cam?: { x: number; z: number }) {
     this.frame++;
-    for (const h of this.heroes.values()) if (h.group) h.group.visible = [...h.chunks].some(lod0);
+    this.settle();
+    for (const h of this.heroes.values()) {
+      if (!h.group) continue;
+      if (h.pending === undefined) { h.group.visible = [...h.chunks].some(lod0); continue; }
+      // merged: its group only casts, and its picture waits in the next merged set (settle)
+      if (MERGE) { h.group.visible = false; continue; }
+      // in the scene, but held back by the build budget until every part's program has linked; its chunks keep the plain
+      // shell until then. 600: a hero in a hidden scene is never drawn, and must not hold its chunks for good
+      if (!this.host.shown!(h.group) && ++h.pending < 600) continue;
+      h.pending = undefined; h.group.traverse((o) => { o.frustumCulled = true; }); h.group.visible = [...h.chunks].some(lod0);
+      this.heroIds.add(h.id); this.changed();
+    }
     for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
     if (cam) this.updateNear(cam);
     this.showMerged();
@@ -188,23 +206,47 @@ export class ExteriorHeroes {
       for (const o of h.group.children) o.visible = !!o.userData.far === h.farShown;
       if (this.host.lod !== 0) continue;
       if (d < NEAR_ON && !h.near && !h.nearBuilding) { h.nearBuilding = true; this.post(h.id, 0, true); }
-      if (d > NEAR_DROP && h.near) { this.free(h.near); this.host.parent.remove(h.near); h.near = null; }
-      h.nearShown = !!h.near && h.group.visible && d < (h.nearShown ? NEAR_OFF : NEAR_ON);
-      if (h.near) h.near.visible = h.nearShown;
+      if (d > NEAR_DROP && h.near) { this.free(h.near); this.host.parent.remove(h.near); h.near = null; h.nearReady = false; h.nearWait = 0; }
+      if (h.near && !h.nearReady) { // drawn, but held back by the build budget until it is complete; LOD1 stands until then
+        h.near.visible = h.group.visible && d < NEAR_ON;
+        if (!this.host.shown || this.host.shown(h.near) || (h.near.visible && (h.nearWait = (h.nearWait ?? 0) + 1) >= 600)) { h.nearReady = true; h.near.traverse((o) => { o.frustumCulled = true; }); }
+      }
+      h.nearShown = !!h.near && !!h.nearReady && h.group.visible && d < (h.nearShown ? NEAR_OFF : NEAR_ON);
+      if (h.near && h.nearReady) h.near.visible = h.nearShown;
     }
   }
   private post(id: string, lod: 0 | 1 | 2, detail = false) { this.worker.postMessage({ kind: 'hero', id, lod, detail, far: MERGE && !detail && lod < 2, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob); }
-  /** the merged meshes draw the visible heroes' index runs; written only when that set changes */
-  private showMerged() {
-    const M = this.merged; if (!M) return;
-    const ids = new Set<string>(); for (const h of this.heroes.values()) if (h.group?.visible && h.arrays && !h.nearShown) ids.add(h.farShown ? `${h.id}~far` : h.id);
+  /** The next merged set waits here for the build budget: it is drawn, but held back until every part's program has linked. The set before
+   *  it stands until then, and the heroes that come with it (`ids`) count as installed only then: their chunks keep the plain shell. */
+  private settle() {
+    const N = this.next; if (!N) return;
+    this.draw(N.set, N.ids);
+    // (all of them gone again: nothing to wait for, and the sets behind this one must not wait either)
+    const wanted = [...N.ids].some((id) => this.heroes.get(id)?.pending !== undefined);
+    if (wanted && !this.host.shown!(N.set.group) && ++N.frames < 600) return;
+    this.next = null; this.swap(N.set);
+    let any = false;
+    for (const id of N.ids) { const h = this.heroes.get(id); if (h?.group && h.arrays && h.pending !== undefined) { h.pending = undefined; this.heroIds.add(id); any = true; } }
+    N.done(); if (any) this.changed();
+  }
+  private swap(set: MergedSet) {
+    for (const o of set.group.children as THREE.Mesh[]) o.frustumCulled = true;
+    const old = this.merged; this.merged = set; this.showMerged();
+    if (old) { this.host.parent.remove(old.group); this.free(old.group); }
+  }
+  private showMerged() { if (this.merged) this.draw(this.merged); }
+  /** a merged set draws the visible heroes' index runs, and `also` these; written only when that changes */
+  private draw(M: MergedSet, also?: ReadonlySet<string>) {
+    const ids = new Set<string>(); for (const h of this.heroes.values()) if ((h.group?.visible || also?.has(h.id)) && h.arrays && !h.nearShown) ids.add(h.farShown ? `${h.id}~far` : h.id);
     const key = [...ids].sort().join(); if (key === M.shown) return;
     M.shown = key;
     const done = new Map<MergedHeroes, Partial<Record<MatKey, Uint32Array>>>();
     for (const o of M.group.children as THREE.Mesh[]) {
       const k = o.userData.key as MatKey, m = M.parts.get(k)!; let idx = done.get(m); if (!idx) done.set(m, (idx = m.indexFor(ids)));
       const run = idx[k]!, a = o.geometry.index!;
-      (a.array as Uint32Array).set(run); a.needsUpdate = true; o.geometry.setDrawRange(0, run.length); o.visible = run.length > 0;
+      (a.array as Uint32Array).set(run); a.needsUpdate = true; o.geometry.setDrawRange(0, run.length);
+      // (light pools add up: beside the set before it, they would shine twice for a frame)
+      o.visible = run.length > 0 && !(also && POOLS.has(k) && this.merged?.parts.has(k));
     }
   }
   /** Builds the merged meshes from every installed hero (at an install or a removal). One build at a time; calls made while it runs share
@@ -234,10 +276,10 @@ export class ExteriorHeroes {
       for (const o of [...g.children] as THREE.Mesh[]) { parts.set(o.userData.key as MatKey, m); o.geometry.setDrawRange(0, 0); o.frustumCulled = false; group.add(o); }
       if (pace && (performance.now() - t0 > 6 || bytes > 4e6)) { await this.nextFrame(); t0 = performance.now(); bytes = 0; }
     }
-    for (const o of group.children as THREE.Mesh[]) o.frustumCulled = true;
-    const old = this.merged; this.merged = { group, parts, shown: '\0' };
-    this.showMerged();
-    if (old) { this.host.parent.remove(old.group); this.free(old.group); }
+    const set: MergedSet = { group, parts, shown: '\0' }, ids = new Set([...this.heroes.values()].filter((h) => h.pending !== undefined && src.has(h.id)).map((h) => h.id));
+    if (!ids.size) { this.swap(set); return; } // nothing new to wait for (or no build budget)
+    group.userData.whole = true;
+    await new Promise<void>((done) => { this.next = { set, ids, frames: 0, done }; });
   }
   private free(g: THREE.Group) {
     g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); (m as unknown as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' }); });
@@ -266,7 +308,7 @@ export class ExteriorHeroes {
   }
   /** the material context for exteriors' buildExtMaterial (lampAt rides along for ExtCtx.lampAt, request 11a) */
   private ctx(extra: { flash?: unknown }) {
-    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, lampAt: this.host.lampAt, simpleGlass: this.host.lod === 2, ...extra };
+    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, simpleGlass: this.host.lod === 2, ...extra };
     return c as Parameters<typeof buildExtMaterial>[3];
   }
   /** The tier's kit LOD (Ultra 0, High/Medium 1, Low 2). */
@@ -323,14 +365,16 @@ export class ExteriorHeroes {
     if (r.detail) { // Ultra's close-up: draws only; the LOD1 casters keep casting
       const near = await this.meshes(`exteriors_${r.id}_near`, r.arrays, false, false); h.nearBuilding = false;
       if (h.gone || !h.group || this.heroes.get(r.id) !== h) { this.free(near); return; }
-      near.visible = false; h.near = near; this.host.parent.add(near);
+      near.visible = false; near.userData.whole = true; if (this.host.shown) near.traverse((o) => { o.frustumCulled = false; });
+      h.near = near; h.nearReady = false; h.nearWait = 0; this.host.parent.add(near);
       return;
     }
     h.building = false;
     if (h.gone) { this.heroes.delete(r.id); return; } // its chunks left while it was building
     const group = await this.meshes(`exteriors_${r.id}`, r.arrays, false);
     if (h.gone || this.heroes.get(r.id) !== h) { group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); return; }
-    group.visible = false; // update() shows it with its chunks' lod0
+    group.visible = !!this.host.shown && !MERGE; // update() shows it with its chunks' lod0
+    if (this.host.shown) { h.pending = 0; if (!MERGE) group.traverse((o) => { o.frustumCulled = false; }); }
     if (this.merging) {
       // only the shadow casters stay per hero (each culls on its own in the cascades)
       for (const o of [...group.children] as THREE.Mesh[]) if (o.name !== 'ext_caster') { group.remove(o); o.geometry.dispose(); }
@@ -346,6 +390,7 @@ export class ExteriorHeroes {
     this.stats.built++; this.stats.tris += r.stats.tris;
     group.userData = { hero: r.id, tris: r.stats.tris, lod: this.host.lod, oy: r.stats.oy };
     loadReport.mark(`exteriors hero ${r.id}: LOD${this.host.lod}, ${r.stats.tris} tris, ${group.children.length} draws, ${r.stats.ms} ms in the worker`);
-    this.heroIds.add(r.id); this.changed();
+    group.userData.whole = !MERGE;
+    if (!this.host.shown) { this.heroIds.add(r.id); this.changed(); }
   }
 }

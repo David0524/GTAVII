@@ -94,6 +94,9 @@ export async function runTestLot() {
   await RAPIER.init();
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
+  // as main.ts does: WebGPU takes 8 vertex buffers and a car's loose parts have more (engine's file: not on every branch)
+  const guard = Object.values(import.meta.glob('/src/render/vertexBuffers.ts', { eager: true }))[0] as { installVertexBufferGuard?(r: unknown, velocity?: boolean): unknown } | undefined;
+  guard?.installVertexBufferGuard?.(renderer, quality.name === 'ultra');
   renderer.shadowMap.enabled = quality.shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();

@@ -7,9 +7,11 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { cameraPosition, cameraWorldMatrix, dot, float, fog, max, mix, normalize, positionView, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
+import { flashLight } from './flash';
+import { FOG_PARKS } from '../world/air';
+import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
 
-const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(0, 1, 0)), warm = uniform(0), mist = uniform(0), floor = uniform(0);
+const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(0, 1, 0)), warm = uniform(0), mist = uniform(0), floor = uniform(0), parkK = uniform(0), parkBox = uniform(new THREE.Vector4(0, -269, 126, -47)), time = uniform(0);
 /** the haze's colour factor looking along `d` (world, unit) */
 export const hazeTint = (d: any): any => {
   const s: any = max(dot(d, sun as any), 0), w: any = s.mul(s).mul(s).mul(warm as any);
@@ -22,12 +24,33 @@ export function attachHaze(scene: THREE.Scene): void {
   const V: any = positionView, dist: any = V.length().toVar(), D: any = cameraWorldMatrix.mul(vec4(V, 0)).xyz.div(max(dist, 1e-3)).toVar(), y: any = D.y.mul(dist).add(cameraPosition.y).sub(floor as any);
   const air: any = max(float(1).sub(dist.mul(thick as any).negate().exp()), smoothstep(2600, 3800, dist));
   const low: any = (mist as any).mul(y.max(0).div(-0.7).exp()).mul(float(1).sub(dist.div(-45).exp()));
-  const left: any = air.oneMinus().mul(low.oneMinus()).toVar(); lightLeft.node = left;
+  // ground fog lies in the nearest park: the way through it, thinning with height (three samples), whatever stands behind
+  const bank: any = Fn(() => {
+    const thru: any = float(1).toVar();
+    If((parkK as any).greaterThan(0.001), () => {
+      const E: any = cameraPosition, inv = (v: any): any => float(1).div(select(abs(v).lessThan(1e-4), float(1e-4), v)), B: any = parkBox;
+      const ax: any = B.x.sub(E.x).mul(inv(D.x)), bx: any = B.z.sub(E.x).mul(inv(D.x)), az: any = B.y.sub(E.z).mul(inv(D.z)), bz: any = B.w.sub(E.z).mul(inv(D.z));
+      const t0: any = max(max(min(ax, bx), min(az, bz)), 0).toVar(), t1: any = min(min(max(ax, bx), max(az, bz)), dist).toVar();
+      If(t1.greaterThan(t0), () => {
+        const at = (t: any): any => max(E.y.add(D.y.mul(t)).sub(floor as any), 0).div(-1.7).exp();
+        const drift: any = (mx_noise_float as any)(vec3(E.x.add(D.x.mul(t1)).div(26), E.z.add(D.z.mul(t1)).div(26), (time as any).mul(0.03))).mul(0.45).add(0.85);
+        const tm: any = t0.add(t1).mul(0.5), mx: any = E.x.add(D.x.mul(tm)), mz: any = E.z.add(D.z.mul(tm)), rim: any = min(min(mx.sub(B.x), B.z.sub(mx)), min(mz.sub(B.y), B.w.sub(mz))); // it thins out over the last metres, or from a roof the bank is a box
+        thru.assign(t1.sub(t0).mul(at(t0).add(at(t0.add(t1).mul(0.5)).mul(4)).add(at(t1))).div(6).mul(parkK as any).mul(drift).mul(smoothstep(-1, 16, rim)).mul(-0.021).exp());
+      });
+    });
+    return thru;
+  })();
+  const left: any = air.oneMinus().mul(low.oneMinus()).mul(bank).toVar(); lightLeft.node = left;
   (scene as any).fogNode = fog(vec3(color as any).mul(hazeTint(normalize(D))), left.oneMinus());
 }
 /** per frame, after Atmosphere.update() */
 export function updateHaze(f: THREE.Fog, perMetre: number, mistiness: number, groundY: number, sunDir: THREE.Vector3, sunEl: number): void {
-  (color.value as THREE.Color).copy(f.color); thick.value = perMetre; mist.value = 0.2 * mistiness; floor.value = groundY; (sun.value as THREE.Vector3).copy(sunDir);
+  { const c = color.value as THREE.Color, l = flashLight.value as THREE.Color; c.copy(f.color); c.r += l.r * 0.06; c.g += l.g * 0.06; c.b += l.b * 0.06; } thick.value = perMetre; mist.value = 0.2 * mistiness; floor.value = groundY; (sun.value as THREE.Vector3).copy(sunDir);
   warm.value = Math.min(1, Math.max(0, (sunEl + 2) / 5)) * (0.12 + 0.88 * Math.min(1, Math.max(0, 1 - (sunEl - 8) / 30)));
   f.near = 0; f.far = 1.3 / perMetre; // for whoever still reads the linear range
+}
+/** per frame: how much ground fog, for the park nearest the eye */
+export function updateGroundFog(k: number, eye: THREE.Vector3, dt: number): void {
+  parkK.value = k; if (k <= 0) return; time.value = (time.value + dt) % 3600;
+  let best = 1e9; for (const p of FOG_PARKS) { const d = Math.hypot(Math.max(p[0] - eye.x, 0, eye.x - p[2]), Math.max(p[1] - eye.z, 0, eye.z - p[3])); if (d < best) { best = d; (parkBox.value as THREE.Vector4).set(...p); } }
 }

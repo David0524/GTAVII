@@ -10,7 +10,7 @@ export interface Shared {
   sPoints: Float32Array; sCount: Uint8Array; sLeaf: Uint8Array; hits: Int32Array; surfelRays: number;
   /** direct light per surfel: sky fraction, then one irradiance per sun key (unit sun) */
   sSky: Float32Array; sSun: Float32Array; suns: number[][]; sLamp: Float32Array; lamps: number[][];
-  /** lit shop windows [x, pavement y, z, half width, nx, nz, r, g, b]: glowing rectangles, unit radiance x colour; the last layer. Unlike the lamps, the probes keep their DIRECT light too */
+  /** lit shop windows, marquees, signs: glowing rectangles [centre, half width as a vector, half height as a vector, the way they shine (3 each), rgb: unit radiance x colour]; the last layer. Unlike the lamps, the probes keep their DIRECT light too */
   sShop: Float32Array; shops: number[][];
   /** outgoing light per surfel, layer × rgb (albedo × irradiance), filled by the main thread between passes */
   sOut: Float32Array; sPrev: Float32Array; direct: Float32Array; albedo: Float32Array; layers: number; missOut: number[];
@@ -23,14 +23,14 @@ let seed = 1; const rnd = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = Math
 const R2 = [0.7548776662466927, 0.5698402909980532]; // low-discrepancy sequence, shifted per point
 
 /** the lit shop windows seen from a point, n samples each: add(solid angle of the sample, direction to it, window) */
-const SILL = 0.6, HEAD = 2.8, REACH = 15;
+const REACH = 15;
 function shopLight(x: number, y: number, z: number, n: number, add: (e: number, dx: number, dy: number, dz: number, w: number[]) => void) {
-  for (const w of S.shops) {
-    const rx = x - w[0], rz = z - w[2], out = rx * w[4] + rz * w[5]; if (out <= 0.05 || rx * rx + rz * rz > REACH * REACH || y - w[1] > REACH) continue;
-    const dA = (2 * w[3] * (HEAD - SILL)) / n, u0 = rnd(), v0 = rnd(), fade = (1 - (rx * rx + rz * rz) / (REACH * REACH)) ** 2; // to nothing at REACH: no edge
+  for (const w of S.shops) { // [centre, half width u, half height v, normal: 3 each, rgb]
+    const rx = x - w[0], ry = y - w[1], rz = z - w[2], out = rx * w[9] + ry * w[10] + rz * w[11], r2 = rx * rx + ry * ry + rz * rz; if (out <= 0.05 || r2 > REACH * REACH) continue;
+    const area = 4 * Math.hypot(w[4] * w[8] - w[5] * w[7], w[5] * w[6] - w[3] * w[8], w[3] * w[7] - w[4] * w[6]), dA = area / n, u0 = rnd(), v0 = rnd(), fade = (1 - r2 / (REACH * REACH)) ** 2; // to nothing at REACH: no edge
     for (let k = 0; k < n; k++) {
-      const s = (((u0 + k * R2[0]) % 1) * 2 - 1) * w[3], h = w[1] + SILL + ((v0 + k * R2[1]) % 1) * (HEAD - SILL), px = w[0] - w[5] * s + w[4] * 0.08, pz = w[2] + w[4] * s + w[5] * 0.08;
-      const lx = px - x, ly = h - y, lz = pz - z, d2 = Math.max(0.09, lx * lx + ly * ly + lz * lz), d = Math.sqrt(d2), dx = lx / d, dy = ly / d, dz = lz / d, cw = -(dx * w[4] + dz * w[5]); if (cw <= 0) continue;
+      const s = ((u0 + k * R2[0]) % 1) * 2 - 1, t = ((v0 + k * R2[1]) % 1) * 2 - 1; // (8 cm off the rectangle, clear of its own glass or bulbs)
+      const lx = w[0] + w[3] * s + w[6] * t + w[9] * 0.08 - x, ly = w[1] + w[4] * s + w[7] * t + w[10] * 0.08 - y, lz = w[2] + w[5] * s + w[8] * t + w[11] * 0.08 - z, d2 = Math.max(0.09, lx * lx + ly * ly + lz * lz), d = Math.sqrt(d2), dx = lx / d, dy = ly / d, dz = lz / d, cw = -(dx * w[9] + dy * w[10] + dz * w[11]); if (cw <= 0) continue;
       if (tr.closest(x, y, z, dx, dy, dz, d - 0.02, true) >= 0) continue;
       add((cw * dA * fade) / d2, dx, dy, dz, w);
     }
@@ -74,7 +74,7 @@ function surfels(a: number, b: number) {
         if (tr.closest(x + nx * 0.02, y + ny * 0.02, z + nz * 0.02, ux, uy, uz, d - 0.45, true) >= 0) continue; // stop short of the fixture
         const E = (D * A * ndl * W) / d2 / c; for (let q2 = 0; q2 < 3; q2++) S.sLamp[s * 3 + q2] += E * l[6 + q2];
       }
-      if (S.shops.length) shopLight(x + nx * 0.02, y + ny * 0.02, z + nz * 0.02, 4, (e, dx, dy, dz, w) => { const f = (leaf ? 0.5 : nx * dx + ny * dy + nz * dz) * e / c; if (f > 0) for (let q2 = 0; q2 < 3; q2++) S.sShop[s * 3 + q2] += f * w[6 + q2]; });
+      if (S.shops.length) shopLight(x + nx * 0.02, y + ny * 0.02, z + nz * 0.02, 4, (e, dx, dy, dz, w) => { const f = (leaf ? 0.5 : nx * dx + ny * dy + nz * dz) * e / c; if (f > 0) for (let q2 = 0; q2 < 3; q2++) S.sShop[s * 3 + q2] += f * w[12 + q2]; });
     }
   }
 }
@@ -106,7 +106,7 @@ function probes(a: number, b: number) {
     S.pSky[p * 4] = sa / n; S.pSky[p * 4 + 1] = (2 * sx) / n; S.pSky[p * 4 + 2] = (2 * sy) / n; S.pSky[p * 4 + 3] = (2 * sz) / n;
     for (let i = 0; i < L; i++) { S.pA[p * L + i] = A[i] / n; S.pB[p * L + i] = (2 * B[i]) / n; }
     // the windows' direct light: radiance over solid angle e, as E(n) = a + b·n with a = ∫L/4, b = ∫L·ω/2 (the same L1 fit as above)
-    if (S.shops.length) shopLight(x, y, z, 12, (e, dx, dy, dz, w) => { const o = p * L + L - 3; for (let i = 0; i < 3; i++) S.pA[o + i] += (e * w[6 + i]) / 4; const Y = (e * (w[6] * 0.2126 + w[7] * 0.7152 + w[8] * 0.0722)) / 2; S.pB[o] += Y * dx; S.pB[o + 1] += Y * dy; S.pB[o + 2] += Y * dz; });
+    if (S.shops.length) shopLight(x, y, z, 12, (e, dx, dy, dz, w) => { const o = p * L + L - 3; for (let i = 0; i < 3; i++) S.pA[o + i] += (e * w[12 + i]) / 4; const Y = (e * (w[12] * 0.2126 + w[13] * 0.7152 + w[14] * 0.0722)) / 2; S.pB[o] += Y * dx; S.pB[o + 1] += Y * dy; S.pB[o + 2] += Y * dz; });
   }
 }
 parentPort!.on('message', (m: { kind: 'surfels' | 'bounce' | 'probes'; a: number; b: number; layers?: number; missOut?: number[] }) => {

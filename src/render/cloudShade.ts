@@ -3,6 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import { Fn, If, cameraPosition, clamp, dot, float, max, min, mix, mx_noise_float, positionWorld, sin, smoothstep, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { flashLight } from './flash';
 import { CLOUD_SHADE, type Clouds } from '../world/air';
 
 /** how far the clouds have drifted (m): a rig may move it */
@@ -45,7 +46,7 @@ export function attachCloudShade(sun: THREE.DirectionalLight): void {
       const n: any = cover(q.x, q.y, sin);
       c.mulAssign(mix(float(1), float(1).sub(depth), smoothstep(edge as any, (edge as any).add(soft as any), n)));
     });
-    return c;
+    return c.add(flashLight as any); // lightning borrows this light and its shadows
   })();
 }
 let shown = 0;

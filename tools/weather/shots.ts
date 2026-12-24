@@ -80,7 +80,7 @@ const run = async (states: string[]) => {
     // the sky eases in over ~3 s of game time, at most 0.25 s a frame
     await frames(i ? 60 : 4);
     // --wait=taxi|clear|-,...: one a state. Nothing is placed: it waits for the traffic to do it, four minutes at most
-    const want = (opt.wait ?? '').split(',')[i], cond = { taxi: `n('taxi', -75, -24, -42, -22, 1) > 0`, clear: `n('', -8, 27, -60, -28, 99) <= 1` }[want ?? ''];
+    const want = (opt.wait ?? '').split(',')[i], cond = { taxi: `n('taxi', -62, -21, -44, -20, 99) > 0`, clear: `n('', -8, 27, -60, -28, 99) <= 1` }[want ?? ''];
     if (cond) { const got = await p.waitForFunction(`(() => { const v = window.__T74.sim?.vehicles ?? [], n = (c, x0, x1, z0, z1, s) => [...v].filter((q) => (!c || q.vclass === c) && q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1 && Math.abs(q.speed) < s).length; return ${cond}; })()`, undefined, { timeout: 240_000, polling: 500 }).then(() => true, () => false); console.log(at(), name, want, got ? 'came' : 'did not come'); } await p.setViewportSize({ width: W, height: H }); await p.waitForFunction(`window.__T74.renderer.domElement.width > 192`); await frames(3);
     const info = await p.evaluate(async () => {
       const T = (window as never as { __T74: Dbg }).__T74;
