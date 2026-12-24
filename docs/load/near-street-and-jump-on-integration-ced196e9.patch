@@ -13,10 +13,10 @@ index 4deed1d20..57528c0d6 100644
    /** ms since the first start() (the card's wall-clock cap reads this) */
 diff --git a/src/engine/jumpCover.ts b/src/engine/jumpCover.ts
 new file mode 100644
-index 000000000..03aa15831
+index 000000000..95f1cb58d
 --- /dev/null
 +++ b/src/engine/jumpCover.ts
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,39 @@
 +/**
 + * Black over the picture while a jump across the city is not drawn yet (oversight 2026-12-24; exteriors 2 saw buildings with parts
 + * missing right after one). A save loaded in play, a retry, the hospital, the precinct and the subway all move the lead in one
@@ -27,7 +27,7 @@ index 000000000..03aa15831
 + */
 +/** farther than this between two frames is no walking, driving or lift */
 +export const JUMP_M = 40;
-+type Veil = { classList: { add(c: string): void; remove(c: string): void; contains(c: string): boolean }; style: { transition: string }; innerHTML: string; querySelector?(q: string): { style: { transform: string } } | null };
++type Veil = { classList: { add(c: string): void; remove(c: string): void; contains(c: string): boolean }; style: { transition: string }; innerHTML: string; querySelector?(q: string): { style: { transform: string }; textContent: string | null } | null };
 +const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 +
 +export class JumpCover {
@@ -48,8 +48,12 @@ index 000000000..03aa15831
 +    v.innerHTML = `<div class="vl-card"><b class="vl-hour">${esc(w.hour)}</b><span class="vl-place">${esc(w.place)}</span><i class="vl-rule"><b></b><i></i></i></div>`;
 +    v.style.transition = 'none'; v.classList.add('on'); v.classList.add('card'); return this.mine = true; // at once: a fade would show the street it hides
 +  }
-+  /** how much of the street is there, 0..1: the rule fills with it */
-+  progress(p: number) { const bar = this.mine ? this.veil()?.querySelector?.('.vl-rule i') : null; if (bar) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, p)).toFixed(3)})`; }
++  /** how much of the street is there, 0..1: the rule fills with it. Hour and corner are read again: they settle a moment after the jump */
++  progress(p: number) {
++    const v = this.mine ? this.veil() : null; if (!v?.querySelector) return; const w = this.words();
++    for (const [q, t] of [['.vl-hour', w.hour], ['.vl-place', w.place]]) { const e = v.querySelector(q); if (e && e.textContent !== t) e.textContent = t; }
++    const bar = v.querySelector('.vl-rule i'); if (bar) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, p)).toFixed(3)})`;
++  }
 +  lift() { if (!this.mine) return; this.mine = false; const v = this.veil(); if (v) { v.style.transition = ''; v.classList.remove('card'); v.classList.remove('on'); } }
 +}
 diff --git a/src/engine/nearStreet.ts b/src/engine/nearStreet.ts
@@ -145,7 +149,7 @@ index 000000000..78a9c025e
 +  stillHidden: (o: THREE.Object3D) => boolean = () => true;
 +}
 diff --git a/src/main.ts b/src/main.ts
-index 815dd3277..86eed9810 100644
+index f32b699df..9d204e7ee 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -10,7 +10,7 @@ import { frameStateGuard } from './render/frameState';
@@ -157,16 +161,16 @@ index 815dd3277..86eed9810 100644
  import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
  import { installNodeBuildStats } from './render/nodeBuildStats';
  import { PRESETS } from './engine/quality';
-@@ -125,6 +125,8 @@ import { setBakedWeight } from './vegetation/gi';
- import { wantsBake } from './render/gi/wantsBake';
+@@ -126,6 +126,8 @@ import { wantsBake } from './render/gi/wantsBake';
  import { setWetFloor, setWetSource } from './vegetation/wet';
+ import { Pigeons } from './wildlife/Pigeons';
  import { warmLead } from './engine/warmLead';
 +import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
 +import { JumpCover } from './engine/jumpCover';
  import { Simulation, type ArchetypeDef } from './sim';
  import { DIMS as VEHICLE_DIMS } from './sim/traffic';
  import { ContactShade, type Mover } from './render/gi/ContactShade';
-@@ -205,6 +207,7 @@ async function main() {
+@@ -206,6 +208,7 @@ async function main() {
    let leadRoot: THREE.Object3D | null = null; // set each frame: the budget never puts the player off
    const isLead = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (o === leadRoot) return true; return false; };
    const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => (o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) || (!!leadRoot && isLead(o)), camera); // new shaders built per frame
@@ -174,7 +178,7 @@ index 815dd3277..86eed9810 100644
    links.setFocus(camera.position); // queued links go nearest-first from the main camera
    const cloudPin = (['clear', 'high', 'broken'] as const).find((c) => c === params.get('clouds')) ?? null; let clouds: Clouds | null = null; // ?clouds=clear|high|broken
    setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
-@@ -571,12 +574,24 @@ async function main() {
+@@ -573,12 +576,25 @@ async function main() {
    const ARRIVAL_WARM_CARD_MS = Number(params.get('warmcard') ?? 12) * 1000;
    const castSeen = new Set<string>();
    const castMark = (k: string, v: boolean) => { if (v && !castSeen.has(k)) { castSeen.add(k); loadReport.mark(`castReady:${k}`); } };
@@ -190,6 +194,7 @@ index 815dd3277..86eed9810 100644
 +    people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
 +  nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
 +  const nearMark = (why: string) => { const n = nearStreet.last; console.info(streetLine(why, n)); loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
++  let cardStreet = false; // the street's yes at the card stands while UI asks on (it may still wait for the opening's own cast)
    const castReady = () => {
      const built = !!chars && !(body instanceof StandInBody), lead = built && leadCompiled;
      castMark('factory', !!chars); castMark('lead-built', built); castMark('lead-drawn', lead); castMark('cast-heads', castHeads);
@@ -200,18 +205,19 @@ index 815dd3277..86eed9810 100644
      // the arrival warm pass runs behind the card once the lead is in (oversight 9.3: its hitch landed on the opening's
      // first shot); the card lifts when it has drawn
      if (lead && castHeads && vehiclesWarmRegistered && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
-@@ -597,7 +612,9 @@ async function main() {
+@@ -599,7 +615,10 @@ async function main() {
      // past the cap the card lifts with builds still running: they finish (sliced) after play starts
      const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
      if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
 -    const ready = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
-+    if (lead) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
++    if (lead && !cardStreet) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
 +    const ready0 = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
-+    const ready = ready0 && nearStreet.done(); if (ready) nearMark('at the card');
++    if (!ready0) cardStreet = false; else if (!cardStreet && nearStreet.done()) { cardStreet = true; nearMark('at the card'); }
++    const ready = ready0 && cardStreet;
      if (!castPollT0) castPollT0 = now;
      if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold (load, respawn) gets its own budget
      else if (now - castLogT > 5000) {
-@@ -951,6 +968,7 @@ async function main() {
+@@ -953,6 +972,7 @@ async function main() {
          // Gramercy infirmary and station house): stand him on the nearest sidewalk (playtest)
          const at = sim?.sidewalkSpot(p.x, p.z) ?? sim?.sidewalkSpot(p.x, p.z, 400) ?? p;
          player.teleport(at.x, heightAt(at.x, at.z) + SIDEWALK_H, at.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
@@ -219,7 +225,7 @@ index 815dd3277..86eed9810 100644
          if (hours > 0) advanceClock(hours * 60);
        };
        x.g.on('wasted', (e: { lead: string; hospital: Spot & { id?: string }; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; lostCash?: number; ammoLost?: { id: string; qty: number }[]; checkpoint?: boolean; debtTotal?: number }) => {
-@@ -1207,7 +1225,7 @@ async function main() {
+@@ -1209,7 +1229,7 @@ async function main() {
    let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
    const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
    const debug = {
@@ -228,7 +234,7 @@ index 815dd3277..86eed9810 100644
      /** staging for picture boards (tools/gi/board.ts): the character factory and parked cars */
      get chars() { return chars; }, createStaticCar, surfaceAt,
      /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
-@@ -1421,8 +1439,10 @@ async function main() {
+@@ -1423,8 +1443,10 @@ async function main() {
      choiceSet: async (ref) => (missions?.active ? missions.choiceSet(ref) : null),
      cutsceneCast: (ids) => castBodies.hide(ids),
      // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
@@ -241,7 +247,7 @@ index 815dd3277..86eed9810 100644
      cutsceneSet: (st) => {
        // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
        // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight
-@@ -2162,20 +2182,26 @@ async function main() {
+@@ -2164,20 +2186,26 @@ async function main() {
      physics.pump(spawnWait ? 8 : 4);
      // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
      if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
@@ -275,7 +281,7 @@ index 815dd3277..86eed9810 100644
      if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
  
      if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
-@@ -2464,6 +2490,7 @@ async function main() {
+@@ -2467,6 +2495,7 @@ async function main() {
        };
        leadRoot = body.object;
        // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames
@@ -460,10 +466,10 @@ index 4d73f2f45..9786319cf 100644
 +});
 diff --git a/tests/jumpCover.test.ts b/tests/jumpCover.test.ts
 new file mode 100644
-index 000000000..6d14dd2df
+index 000000000..3de3a0953
 --- /dev/null
 +++ b/tests/jumpCover.test.ts
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,31 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { JumpCover } from '../src/engine/jumpCover';
@@ -489,6 +495,12 @@ index 000000000..6d14dd2df
 +  const b = rig(); b.cover.frame({ x: 0, z: 0 }, 'title'); assert.equal(b.cover.frame({ x: 5, z: 0 }, 'play'), true);
 +});
 +test('?jumpcover=0', () => { const { up, cover } = rig(false); cover.frame({ x: 0, z: 0 }, 'play'); assert.equal(cover.frame({ x: 900, z: 0 }, 'play'), false); assert.equal(up(), false); });
++test('the card names the corner he arrived at, once that is known', () => {
++  let place = 'E 23rd St'; const parts: Record<string, { style: { transform: string }; textContent: string }> = Object.fromEntries(['.vl-hour', '.vl-place', '.vl-rule i'].map((q) => [q, { style: { transform: '' }, textContent: '' }]));
++  const { v } = rig(), cover = new JumpCover(() => Object.assign(v, { querySelector: (q: string) => parts[q] }), true, () => ({ hour: '8:15 P.M.', place }));
++  cover.frame({ x: 0, z: 0 }, 'play'); cover.frame({ x: 900, z: 0 }, 'play'); cover.progress(0.5); assert.equal(parts['.vl-place'].textContent, 'E 23rd St'); place = 'W 34th St'; cover.progress(0.6);
++  assert.equal(parts['.vl-place'].textContent, 'W 34th St'); assert.equal(parts['.vl-rule i'].style.transform, 'scaleX(0.600)');
++});
 diff --git a/tests/nearStreet.test.ts b/tests/nearStreet.test.ts
 new file mode 100644
 index 000000000..2bae64529

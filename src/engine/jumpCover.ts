@@ -8,7 +8,7 @@
  */
 /** farther than this between two frames is no walking, driving or lift */
 export const JUMP_M = 40;
-type Veil = { classList: { add(c: string): void; remove(c: string): void; contains(c: string): boolean }; style: { transition: string }; innerHTML: string; querySelector?(q: string): { style: { transform: string } } | null };
+type Veil = { classList: { add(c: string): void; remove(c: string): void; contains(c: string): boolean }; style: { transition: string }; innerHTML: string; querySelector?(q: string): { style: { transform: string }; textContent: string | null } | null };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export class JumpCover {
@@ -29,7 +29,11 @@ export class JumpCover {
     v.innerHTML = `<div class="vl-card"><b class="vl-hour">${esc(w.hour)}</b><span class="vl-place">${esc(w.place)}</span><i class="vl-rule"><b></b><i></i></i></div>`;
     v.style.transition = 'none'; v.classList.add('on'); v.classList.add('card'); return this.mine = true; // at once: a fade would show the street it hides
   }
-  /** how much of the street is there, 0..1: the rule fills with it */
-  progress(p: number) { const bar = this.mine ? this.veil()?.querySelector?.('.vl-rule i') : null; if (bar) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, p)).toFixed(3)})`; }
+  /** how much of the street is there, 0..1: the rule fills with it. Hour and corner are read again: they settle a moment after the jump */
+  progress(p: number) {
+    const v = this.mine ? this.veil() : null; if (!v?.querySelector) return; const w = this.words();
+    for (const [q, t] of [['.vl-hour', w.hour], ['.vl-place', w.place]]) { const e = v.querySelector(q); if (e && e.textContent !== t) e.textContent = t; }
+    const bar = v.querySelector('.vl-rule i'); if (bar) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, p)).toFixed(3)})`;
+  }
   lift() { if (!this.mine) return; this.mine = false; const v = this.veil(); if (v) { v.style.transition = ''; v.classList.remove('card'); v.classList.remove('on'); } }
 }

@@ -23,3 +23,9 @@ test("out of the title: UI's card stays UI's; a save from the list, which has no
   const b = rig(); b.cover.frame({ x: 0, z: 0 }, 'title'); assert.equal(b.cover.frame({ x: 5, z: 0 }, 'play'), true);
 });
 test('?jumpcover=0', () => { const { up, cover } = rig(false); cover.frame({ x: 0, z: 0 }, 'play'); assert.equal(cover.frame({ x: 900, z: 0 }, 'play'), false); assert.equal(up(), false); });
+test('the card names the corner he arrived at, once that is known', () => {
+  let place = 'E 23rd St'; const parts: Record<string, { style: { transform: string }; textContent: string }> = Object.fromEntries(['.vl-hour', '.vl-place', '.vl-rule i'].map((q) => [q, { style: { transform: '' }, textContent: '' }]));
+  const { v } = rig(), cover = new JumpCover(() => Object.assign(v, { querySelector: (q: string) => parts[q] }), true, () => ({ hour: '8:15 P.M.', place }));
+  cover.frame({ x: 0, z: 0 }, 'play'); cover.frame({ x: 900, z: 0 }, 'play'); cover.progress(0.5); assert.equal(parts['.vl-place'].textContent, 'E 23rd St'); place = 'W 34th St'; cover.progress(0.6);
+  assert.equal(parts['.vl-place'].textContent, 'W 34th St'); assert.equal(parts['.vl-rule i'].style.transform, 'scaleX(0.600)');
+});
