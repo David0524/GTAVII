@@ -57,13 +57,15 @@ export interface LoadingBay { id: string; gameId: number; x: number; z: number; 
 export const LOADING_BAYS: LoadingBay[] = [];
 /** crosstown lofts that get none: story fronts whose doors are still being settled, and houses too narrow */
 const NO_FREIGHT = new Set([2842, 2029, 507, 2652, 1711]);
+/** bays chosen by hand: 226 W 37th's lobby stands beside the bay the rule takes */
+const FREIGHT_AT: Record<number, number[]> = { 2693: [3] };
 function freight(id: number, parts: BuildingSpec[], address: string) {
   if (NO_FREIGHT.has(id)) return;
   for (const p of parts) if (!p.lift && p.floors[0].kind === 'shop') for (const f of p.faces) {
     const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L]; if (Math.abs(t[0]) < 0.9 || L < 14 || LOADING_BAYS.some((q) => q.gameId === id && L < 40)) continue; // on the side street, never the avenue
     const e = shopEdges(f, L), free = e.slice(0, -1).map((_, i) => i).filter((i) => e[i + 1] - e[i] > 2.9 && !(f.doors ?? []).some((d) => d.s > e[i] - 0.4 && d.s < e[i + 1] + 0.4) && i > 0 && i < e.length - 2 || (i === 0 && f === p.faces[p.faces.length - 1] && !(f.doors ?? []).some((d) => d.s < e[1] + 0.4)));
     // away from the avenue's corner; a long front has two side by side where it can
-    const nearAv = (i: number) => { const x = f.a[0] + t[0] * (e[i] + e[i + 1]) / 2; return Math.min(Math.abs(x + 607), Math.abs(x + 881)); }, pick = free.sort((i, j) => nearAv(j) - nearAv(i)).slice(0, L > 40 ? 2 : 1); if (!pick.length) continue;
+    const nearAv = (i: number) => { const x = f.a[0] + t[0] * (e[i] + e[i + 1]) / 2; return Math.min(Math.abs(x + 607), Math.abs(x + 881)); }, pick = free.sort((i, j) => nearAv(j) - nearAv(i)).slice(0, L > 40 ? 2 : 1); if (FREIGHT_AT[id]) pick.splice(0, 9, ...FREIGHT_AT[id]); if (!pick.length) continue;
     f.freight = pick; for (const i of pick) { const s = (e[i] + e[i + 1]) / 2, nx = -t[1], nz = t[0]; LOADING_BAYS.push({ id: `bay_${id}_${LOADING_BAYS.filter((q) => q.gameId === id).length + 1}`, gameId: id, x: +(f.a[0] + t[0] * s).toFixed(2), z: +(f.a[1] + t[1] * s).toFixed(2), yaw: +Math.atan2(-nx, -nz).toFixed(4), width: +(e[i + 1] - e[i] - 0.55).toFixed(2), floor: 0, building: address }); }
   }
 }
