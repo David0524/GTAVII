@@ -51,6 +51,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   perla: { at: [-866.8, 1.6, -162.6], to: [-861.6, 1.55, -158.7] }, // La Perla's window, Eighth Avenue at No. 288
   perlaout: { at: [-863.1, 1.3, -159.5], to: [-900, 7, -166] },    // from its middle stool, turned round to the avenue
   perlarow: { at: [-890, 1.7, -152], to: [-862, 6.5, -170] },      // Nos. 286 to 294 from across the avenue
+  chelseanorth: { at: [-690, 1.7, -19.5], to: [-662, 10, -47] },   // the library and the YMCA opposite the hotel
   chw23w: { at: [-628, 1.7, -43], to: [-760, 12, -22] },           // W 23rd west from Seventh, south side
   chw23e: { at: [-838, 1.7, -43], to: [-700, 12, -22] },           // W 23rd east from Eighth, south side
   chw23n: { at: [-628, 1.7, -19], to: [-760, 12, -46] },           // W 23rd west from Seventh, north side

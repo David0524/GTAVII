@@ -212,7 +212,7 @@
   "heightSource": "city footprint data",
   "storeys": 8,
   "footprint": null,
-  "use": "Offices or lofts over a bank or showroom",
+  "use": "Domestic Relations Court on the insurance map of 1999 (reprinted in LP-2060); use in 1974 not proven",
   "front": {
    "material": "Gray stone and brick, a pale flat panel of the 1950s or 60s over the lowest two storeys",
    "layout": "Eight storeys, seven bays of single windows, a band at every storey, bracketed cornice"
@@ -252,7 +252,7 @@
   "heightSource": "city footprint data",
   "storeys": 7,
   "footprint": null,
-  "use": "YMCA (McBurney branch) and flats",
+  "use": "Apartments with inner courts",
   "front": {
    "material": "Dark in the photograph: brown brick",
    "layout": "Long front of about 40 m, seven storeys"
@@ -273,7 +273,6 @@
   "confidence": "D",
   "openQuestions": [
    "In deep shade; needs another picture",
-   "How the YMCA divides between this lot and No. 213",
    "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
   ],
   "verdict": "wrong front",
@@ -286,7 +285,7 @@
   },
   "gameId": 3606,
   "address": "209 West 23rd Street",
-  "name": null,
+  "name": "New York Public Library, Muhlenberg Branch",
   "built": 1906,
   "demolished": null,
   "heightM": 18.6,
@@ -295,8 +294,9 @@
   "footprint": null,
   "use": "Public library (Muhlenberg branch)",
   "front": {
-   "material": "Pale limestone",
-   "layout": "Three high storeys: an arched ground floor, a storey of tall windows with small pediments, a low top storey, a stone cornice"
+   "material": "Bedford limestone on a granite foot",
+   "layout": "Three storeys, three bays. Arched ground floor with long keystones, the door in the east bay between two bronze lanterns; frieze of circles and cornice; tall second-floor windows under small pediments on brackets; plainer third-floor windows; Greek fret, dentils, modillions; a parapet with the library's name",
+   "architect": "Carrère & Hastings"
   },
   "sides": "East wall bare and white over the low corner.",
   "shops1974": [],
@@ -309,13 +309,58 @@
     "date": "1983-88",
     "shows": "The W 23rd Street front, small",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2060.pdf",
+    "archive": "Landmarks Preservation Commission, LP-2060",
+    "callNumber": "pages 10-14",
+    "date": "about 1999",
+    "shows": "Front and details, black and white",
+    "rights": "public report; study only"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Doors and sash of 1974 (today's are replacements)"
   ],
   "verdict": "wrong front",
   "verdictWhy": "Height and storeys right; the library's arches and pediments are missing."
+ },
+ {
+  "lot": {
+   "1974": "1-773-33 (approx.)",
+   "today": "1-773-7502"
+  },
+  "gameId": 270,
+  "address": "213-215 West 23rd Street",
+  "name": "McBurney YMCA",
+  "built": 1904,
+  "demolished": null,
+  "heightM": 45.7,
+  "heightSource": "city footprint data",
+  "storeys": 10,
+  "footprint": null,
+  "use": "YMCA",
+  "front": {
+   "material": "Brick, terra cotta and limestone (a property listing; not checked)",
+   "layout": "not known"
+  },
+  "sides": "West of the library",
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "what": "Insurance map of 1999 in LP-2060, page 14: Young Men's Christian Association",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2060.pdf"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "A photograph of the front; Columbia's digital library lists one (dlc.library.columbia.edu, cul:41ns1rn8vh)",
+   "Lot number in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height and storeys as surveyed; the front itself is a guess until a picture is found."
  }
 ]
