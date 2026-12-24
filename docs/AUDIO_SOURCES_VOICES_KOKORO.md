@@ -6,17 +6,17 @@ Loudness: each line -18 LUFS (inner thoughts -21), true peak <= -1 dBTP; pauses 
 
 Every file in `public/audio/voice/` is rendered by `tools/audio/voices.ts` from the narrative team's text (`content/` on `claude/sharp-maxwell-jnb6hr`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR `.webm`; AAC-LC 20 kb/s at 16 kHz `.m4a`). Last render: 2026-12-24. Generated; do not edit by hand.
 
-Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 min, Opus 38.1 MB, AAC 59.7 MB.
+Totals: 8486 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.6 min, Opus 38.1 MB, AAC 59.6 MB.
 
 | Key | Bank | Speaker | Emotion | eSpeak voice | Seconds |
 |---|---|---|---|---|---|
 | 1de46a716fb26d6c | scenes.5-696d5095 | char.albertine_cho | fond | kokoro af_kore s0.912 p0 g-1 lexa508c8c0 v1 | 5.10 |
 | 9173ec672c900cc2 | scenes.5-696d5095 | char.albertine_cho | whisper | kokoro af_kore s0.94 p0 g-3 whisper1 lexa508c8c0 v1 | 0.94 |
-| 990c1b6b8724e606 | tails.1-19151a8f | char.albertine_cho | steady | kokoro af_kore s0.94 p0 g0 lexa508c8c0 v1 | 3.29 |
+| 990c1b6b8724e606 | tails.0-af4aaba8 | char.albertine_cho | steady | kokoro af_kore s0.94 p0 g0 lexa508c8c0 v1 | 3.29 |
 | 994d9f81da04283a | scenes.5-696d5095 | char.albertine_cho | soft | kokoro af_kore s0.912 p0 g-1 lexa508c8c0 v1 | 4.79 |
 | aec3d767e45cb202 | scenes.5-696d5095 | char.albertine_cho | steady | kokoro af_kore s0.94 p0 g0 lexa508c8c0 v1 | 1.87 |
-| db7cbe7feef268a8 | tails.1-19151a8f | char.albertine_cho | certain | kokoro af_kore s0.94 p0 g0 lexa508c8c0 v1 | 4.36 |
-| de9a239935263460 | tails.1-19151a8f | char.albertine_cho | proud | kokoro af_kore s0.94 p0 g2 lexa508c8c0 v1 | 3.47 |
+| db7cbe7feef268a8 | tails.0-af4aaba8 | char.albertine_cho | certain | kokoro af_kore s0.94 p0 g0 lexa508c8c0 v1 | 4.36 |
+| de9a239935263460 | tails.0-af4aaba8 | char.albertine_cho | proud | kokoro af_kore s0.94 p0 g2 lexa508c8c0 v1 | 3.47 |
 | 07a9f0ddf63935bc | mission.3-426751cc | char.anna_moretti | loud | kokoro af_nicole s1.03 p0 g1 lexa508c8c0 v1 | 8.00 |
 | 092b97d56744e81c | mission.2-98261053 | char.anna_moretti | urgent | kokoro af_nicole s1.05 p0.3 g2 lexa508c8c0 v1 | 6.55 |
 | 1130b67f1af4a71a | mission.3-426751cc | char.anna_moretti | angry | kokoro af_nicole s1.03 p0 g1 lexa508c8c0 v1 | 6.50 |
@@ -24,10 +24,10 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 27483f9f396c7a7c | scenes.4-c0b8262d | char.anna_moretti | proud | kokoro af_nicole s1 p0 g2 lexa508c8c0 v1 | 6.29 |
 | 3dbbdd562947190d | mission.8-635a2369 | char.anna_moretti | loud | kokoro af_nicole s1.03 p0 g1 lexa508c8c0 v1 namesfc7b17f6 | 4.98 |
 | 526090089164b3d1 | mission.3-426751cc | char.anna_moretti | cold | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.70 |
-| 5a84dce47c6c346b | misc.2-4389673d | char.anna_moretti | unimpressed | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.71 |
-| 60cf8fe05d6c9117 | misc.2-4389673d | char.anna_moretti | brisk | kokoro af_nicole s1.04 p0 g0 lexa508c8c0 v1 | 3.48 |
-| 6f34459d4bdff054 | misc.2-4389673d | char.anna_moretti | brisk | kokoro af_nicole s1.04 p0 g0 lexa508c8c0 v1 | 4.23 |
-| ab8abe943b1cc899 | misc.2-4389673d | char.anna_moretti | stern | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.33 |
+| 5a84dce47c6c346b | misc.2-6872d96d | char.anna_moretti | unimpressed | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.71 |
+| 60cf8fe05d6c9117 | misc.2-6872d96d | char.anna_moretti | brisk | kokoro af_nicole s1.04 p0 g0 lexa508c8c0 v1 | 3.48 |
+| 6f34459d4bdff054 | misc.2-6872d96d | char.anna_moretti | brisk | kokoro af_nicole s1.04 p0 g0 lexa508c8c0 v1 | 4.23 |
+| ab8abe943b1cc899 | misc.2-6872d96d | char.anna_moretti | stern | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.33 |
 | b9e1288cce1c6a65 | scenes.3-f3c2cfdb | char.anna_moretti | tired | kokoro af_nicole s0.94 p-0.5 g-3 lexa508c8c0 v1 | 6.47 |
 | bc6bdf4142f6f5fe | mission.3-426751cc | char.anna_moretti | angry | kokoro af_nicole s1.03 p0 g1 lexa508c8c0 v1 | 6.68 |
 | c26fd81a02e96381 | scenes.0-05adcd70 | char.anna_moretti | loud | kokoro af_nicole s1.03 p0 g1 lexa508c8c0 v1 | 5.08 |
@@ -49,7 +49,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | fa4259a950786c4c | mission.5-ff0f48f3 | char.augie_lomax | gruff | kokoro am_onyx s1 p1 g2 lexa508c8c0 v1 | 5.71 |
 | 3574054b41c1f106 | scenes.4-c0b8262d | char.augustus_kitt | rasping | kokoro am_fenrir s1 p1 g2 lexa508c8c0 v1 | 4.52 |
 | 3dfc701b53ac5b92 | scenes.4-c0b8262d | char.augustus_kitt | rasping | kokoro am_fenrir s1 p1 g2 lexa508c8c0 v1 | 4.09 |
-| 6a8a493a761adb3d | misc.2-4389673d | char.augustus_kitt | dry | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.06 |
+| 6a8a493a761adb3d | misc.2-6872d96d | char.augustus_kitt | dry | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.06 |
 | 975cd3d9643bbb04 | scenes.4-c0b8262d | char.augustus_kitt | wry | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.14 |
 | 0778b0e64a4d37bd | mission.8-635a2369 | char.bernard_ostrow | precise | kokoro am_fenrir s0.94 p0 g0 lexa508c8c0 v1 | 4.13 |
 | 0a0de2e5f56eba34 | mission.6-1f407ca9 | char.bernard_ostrow | dry | kokoro am_fenrir s0.94 p0 g0 lexa508c8c0 v1 | 2.99 |
@@ -85,7 +85,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 555981f8ead89337 | scenes.5-696d5095 | char.bondsman_rizzo | gruff | kokoro am_puck s1 p2 g2 lexa508c8c0 v1 | 5.73 |
 | 6a5839908cf023ef | scenes.5-696d5095 | char.bondsman_rizzo | gruff | kokoro am_puck s1 p2 g2 lexa508c8c0 v1 | 2.31 |
 | 825218a1b583bb9e | scenes.5-696d5095 | char.bondsman_rizzo | dry | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 5.08 |
-| 84802087103fbd44 | misc.2-4389673d | char.bondsman_rizzo | weary | kokoro am_puck s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.19 |
+| 84802087103fbd44 | misc.2-6872d96d | char.bondsman_rizzo | weary | kokoro am_puck s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.19 |
 | 01f17d346e06631d | mission.0-de27c259 | char.carl_mayhew | nostalgic | kokoro am_fenrir s0.902 p-1.5 g-3 lexa508c8c0 v1 | 4.18 |
 | 0bdd1e17ccf58fae | mission.3-426751cc | char.carl_mayhew | cold | kokoro am_fenrir s0.96 p-1 g0 lexa508c8c0 v1 | 3.66 |
 | 17c26c3a4ce2b5d1 | mission.0-de27c259 | char.carl_mayhew | wry | kokoro am_fenrir s0.96 p-1 g0 lexa508c8c0 v1 | 4.78 |
@@ -170,22 +170,22 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 007b91fe01d14487 | route.0-85cbf835 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.45 |
 | 00b67b847680ed6d | barks.16-6a7a8a12 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 +dir | 3.24 |
 | 00ec9ec7d44002d6 | mission.8-635a2369 | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.66 |
-| 010656fd159bfbb2 | misc.1-8de7b445 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.30 |
-| 025e028797650b56 | misc.1-8de7b445 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.01 |
+| 010656fd159bfbb2 | misc.1-314b3e27 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.30 |
+| 025e028797650b56 | misc.1-314b3e27 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.01 |
 | 02b5d15fb406f6de | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.99 |
-| 032e9b5188262ce6 | misc.1-8de7b445 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 2.34 |
-| 03d95db93f3d79b8 | misc.2-4389673d | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 2.83 |
-| 0450200dc51a2124 | tails.1-19151a8f | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.21 |
-| 0528368b8efbdce0 | misc.2-4389673d | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 2.05 |
+| 032e9b5188262ce6 | misc.1-314b3e27 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 2.34 |
+| 03d95db93f3d79b8 | misc.2-6872d96d | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 2.83 |
+| 0450200dc51a2124 | tails.0-af4aaba8 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.21 |
+| 0528368b8efbdce0 | misc.2-6872d96d | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 2.05 |
 | 07a30bc35e8d96ea | mission.2-98261053 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 0.80 |
 | 089a41bbc47f6ec8 | misc.0-6e1cfeb3 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.28 |
-| 0b2e90108829e17f | misc.2-4389673d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.34 |
-| 0b45c4dea29e4163 | misc.2-4389673d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.98 |
+| 0b2e90108829e17f | misc.2-6872d96d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.34 |
+| 0b45c4dea29e4163 | misc.2-6872d96d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.98 |
 | 0bb27c7459f59549 | mission.4-c573147a | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 3.29 |
 | 0cce2033a57ace4e | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.82 |
 | 0cd3a61bbf1c7600 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.81 |
 | 0fb0d147484200bc | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.80 |
-| 1121cf6cdfae0029 | misc.1-8de7b445 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 2.74 |
+| 1121cf6cdfae0029 | misc.1-314b3e27 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 2.74 |
 | 11c5169f9075da1c | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.85 |
 | 11f4cbf3ff476394 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.73 |
 | 11f6fb8b2a488820 | barks.16-6a7a8a12 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 +dir | 3.44 |
@@ -197,17 +197,17 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 17edaff1c08a3fe8 | mission.3-426751cc | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 4.13 |
 | 194a398c7ee8f493 | mission.4-c573147a | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 3.94 |
 | 1968568ece3f7c7b | misc.0-6e1cfeb3 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.55 |
-| 1ac561df074ee79a | misc.1-8de7b445 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.65 |
+| 1ac561df074ee79a | misc.1-314b3e27 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.65 |
 | 1c0ecc735a72f718 | mission.4-c573147a | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.26 |
-| 1ca35849d5aa0e70 | misc.2-4389673d | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 2.28 |
+| 1ca35849d5aa0e70 | misc.2-6872d96d | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 2.28 |
 | 1d51d021de604ce8 | scenes.3-f3c2cfdb | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.79 |
-| 1d8642e8c61d602d | tails.1-19151a8f | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.02 |
+| 1d8642e8c61d602d | tails.0-af4aaba8 | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.02 |
 | 1dbbd1e251190a8b | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.83 |
 | 1dbf53237581c55a | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 2.28 |
 | 1f266e6386354b1e | mission.6-1f407ca9 | char.delphine_moore | quiet | kokoro af_heart s0.97 p-1 g-1 lexa508c8c0 v1 | 6.14 |
 | 20578e3388e6ce18 | mission.4-c573147a | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 namesaa9f122e | 5.59 |
 | 22d2389e82421815 | mission.7-a4ada3e8 | char.delphine_moore | radio | kokoro af_heart s1 p-1 g2 lexa508c8c0 v1 +dir | 5.54 |
-| 23eaa9cd0257f8e8 | misc.2-4389673d | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 2.38 |
+| 23eaa9cd0257f8e8 | misc.2-6872d96d | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 2.38 |
 | 246304c5765bf668 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.85 |
 | 25e71cbf3cc4db1c | mission.2-98261053 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.46 |
 | 2602b77dfc901406 | barks.16-6a7a8a12 | char.delphine_moore | miserable | kokoro af_heart s0.94 p-1.5 g-3 lexa508c8c0 v1 +dir | 4.19 |
@@ -215,10 +215,9 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 2836f2003d655237 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 1.11 |
 | 28c5b667ccd1cb92 | mission.4-c573147a | char.delphine_moore | bright | kokoro af_heart s1.03 p-0.8 g0 lexa508c8c0 v1 | 4.68 |
 | 2991ec48d8285545 | mission.1-287427dc | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.24 |
-| 29fec0e7d8175a38 | misc.1-8de7b445 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.85 |
+| 29fec0e7d8175a38 | misc.1-314b3e27 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.85 |
 | 2a3ce66e5242b69b | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.89 |
-| 2f38b3f1b3bff4c6 | tails.1-19151a8f | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.50 |
-| 2fb84f814e4c2e10 | misc.1-8de7b445 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.08 |
+| 2f38b3f1b3bff4c6 | tails.0-af4aaba8 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.50 |
 | 30a983e8b7c7b329 | mission.3-426751cc | char.delphine_moore | low | kokoro af_heart s0.95 p-1.5 g-3 lexa508c8c0 v1 | 5.24 |
 | 31046d928fc1b74f | mission.8-635a2369 | char.delphine_moore | steady | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.71 |
 | 31899ebd39238b30 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 2.00 |
@@ -234,10 +233,10 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 485028b63d2b560d | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.80 |
 | 4889023323cbddf6 | mission.3-426751cc | char.delphine_moore | noticing | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.66 |
 | 48913d868cfb89eb | misc.0-6e1cfeb3 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.65 |
-| 48f9bc85aab3f994 | misc.2-4389673d | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.96 |
-| 4a01bdaa3bfb5d0b | tails.1-19151a8f | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.74 |
-| 4a742f7ca7034bd5 | misc.1-8de7b445 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.00 |
-| 4b0bf44c990fd087 | misc.2-4389673d | char.delphine_moore | breathless | kokoro af_heart s1.05 p-0.7 g2 lexa508c8c0 v1 | 1.86 |
+| 48f9bc85aab3f994 | misc.2-6872d96d | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.96 |
+| 4a01bdaa3bfb5d0b | tails.0-af4aaba8 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.74 |
+| 4a742f7ca7034bd5 | misc.1-314b3e27 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.00 |
+| 4b0bf44c990fd087 | misc.2-6872d96d | char.delphine_moore | breathless | kokoro af_heart s1.05 p-0.7 g2 lexa508c8c0 v1 | 1.86 |
 | 4c4be2a7d8213dc6 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.73 |
 | 4cb8f136d823c575 | mission.2-98261053 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 3.73 |
 | 4e0a1980fd06f8f9 | barks.16-6a7a8a12 | char.delphine_moore | tired | kokoro af_heart s0.94 p-1.5 g-3 lexa508c8c0 v1 +dir | 3.29 |
@@ -245,21 +244,21 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 4fcedbdf866d4bba | scenes.5-696d5095 | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.59 |
 | 5019465d66e6e264 | mission.9-9abfbc8d | char.delphine_moore | steady | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.43 |
 | 519cebf9941153c8 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 1.06 |
-| 51a766de3b7d9141 | misc.2-4389673d | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.99 |
+| 51a766de3b7d9141 | misc.2-6872d96d | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.99 |
 | 51f4988a43e670f9 | mission.7-a4ada3e8 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.70 |
 | 520abdcd57e16a6a | scenes.0-05adcd70 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.06 |
 | 52451bc588c474fe | scenes.0-05adcd70 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 2.87 |
 | 532bc85a95ab3695 | route.0-85cbf835 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 0.72 |
 | 540d6d9db387f9d4 | mission.3-426751cc | char.delphine_moore | careful | kokoro af_heart s0.97 p-1 g-1 lexa508c8c0 v1 | 4.03 |
-| 54987ad9de4d1fe4 | misc.1-8de7b445 | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.42 |
+| 54987ad9de4d1fe4 | misc.1-314b3e27 | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.42 |
 | 54a9e9a2637d2299 | mission.6-1f407ca9 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 4.73 |
 | 5502b34733249904 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 1.26 |
-| 567c7332ad76e969 | misc.2-4389673d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.66 |
+| 567c7332ad76e969 | misc.2-6872d96d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.66 |
 | 568801c49748e217 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.84 |
-| 573603883945fef9 | misc.2-4389673d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.40 |
-| 576e90547e8485d5 | misc.2-4389673d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.16 |
+| 573603883945fef9 | misc.2-6872d96d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.40 |
+| 576e90547e8485d5 | misc.2-6872d96d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.16 |
 | 59fdc8600604beb1 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.77 |
-| 5ae6c469f62bbc58 | tails.1-19151a8f | char.delphine_moore | tired | kokoro af_heart s0.94 p-1.5 g-3 lexa508c8c0 v1 names3e04b836 | 2.94 |
+| 5ae6c469f62bbc58 | tails.0-af4aaba8 | char.delphine_moore | tired | kokoro af_heart s0.94 p-1.5 g-3 lexa508c8c0 v1 names3e04b836 | 2.94 |
 | 5b1f69bd77902436 | mission.3-426751cc | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.71 |
 | 5bc281a8f485a7b5 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.80 |
 | 5c6775670323be70 | mission.2-98261053 | char.delphine_moore | breathless | kokoro af_heart s1.05 p-0.7 g2 lexa508c8c0 v1 names3e04b836 | 5.27 |
@@ -268,7 +267,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 5f6457116b7a06e0 | mission.7-a4ada3e8 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.90 |
 | 5f6d891eaaa3e8f1 | mission.8-635a2369 | char.delphine_moore | steady | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.78 |
 | 5fd1bba9d35e1f2c | mission.4-c573147a | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.44 |
-| 6219adb23c6c630d | misc.2-4389673d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.17 |
+| 6219adb23c6c630d | misc.2-6872d96d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.17 |
 | 623f7c8f6942da9e | mission.8-635a2369 | char.delphine_moore | honest | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 5.01 |
 | 6240a2ca0be7d92d | mission.3-426751cc | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 4.67 |
 | 62428b202230847f | mission.8-635a2369 | char.delphine_moore | steady | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.94 |
@@ -277,12 +276,12 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 68f45d0820d8cf25 | mission.2-98261053 | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 names3be7a8e8 | 3.00 |
 | 6a22ff6e8c292ff3 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.84 |
 | 6a53d302528f7a39 | mission.8-635a2369 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.45 |
-| 6a8a0e58d86e8b53 | tails.1-19151a8f | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.58 |
+| 6a8a0e58d86e8b53 | tails.0-af4aaba8 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.58 |
 | 6c0ecbfd703ec616 | mission.1-287427dc | char.delphine_moore | breathless | kokoro af_heart s1.05 p-0.7 g2 lexa508c8c0 v1 | 4.69 |
-| 6c4692e68d3bf3cb | misc.1-8de7b445 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.45 |
+| 6c4692e68d3bf3cb | misc.1-314b3e27 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.45 |
 | 6e2b41af64f8e014 | scenes.0-05adcd70 | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.44 |
 | 6ed9892682bc8a55 | mission.9-9abfbc8d | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 namesf3317716 | 5.01 |
-| 70676891a249113a | misc.2-4389673d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.49 |
+| 70676891a249113a | misc.2-6872d96d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.49 |
 | 712d83b622bed7e5 | mission.3-426751cc | char.delphine_moore | tired | kokoro af_heart s0.94 p-1.5 g-3 lexa508c8c0 v1 | 4.42 |
 | 7185d8c698c4fbd9 | mission.3-426751cc | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.86 |
 | 7318b4a3de75b18c | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.63 |
@@ -291,7 +290,6 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 741d35a76f938882 | scenes.0-05adcd70 | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.56 |
 | 744e3af608366967 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.65 |
 | 75b04999058766f8 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.79 |
-| 766c9fa487b0603b | misc.1-8de7b445 | char.delphine_moore | breathless | kokoro af_heart s1.05 p-0.7 g2 lexa508c8c0 v1 | 2.84 |
 | 7747f40ac4df365d | mission.9-9abfbc8d | char.delphine_moore | breathless | kokoro af_heart s1.05 p-0.7 g2 lexa508c8c0 v1 | 5.07 |
 | 77e21aa6b2167375 | mission.2-98261053 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 5.05 |
 | 790dcfba69ba6961 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.85 |
@@ -301,27 +299,27 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 7ea67eab1b36cf34 | misc.0-6e1cfeb3 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.87 |
 | 7ee78e7debbdc5a0 | barks.3-4214e040 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 +dir | 3.45 |
 | 7f95ac145a246b6f | misc.0-6e1cfeb3 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.85 |
-| 8040a9c064902eeb | misc.2-4389673d | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.32 |
+| 8040a9c064902eeb | misc.2-6872d96d | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.32 |
 | 80c9eda7bd504b94 | mission.4-c573147a | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 4.57 |
 | 8149a9d76c172788 | mission.6-1f407ca9 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 5.53 |
 | 8191b7110abfdfc0 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.64 |
-| 827403cddf4b49c8 | misc.1-8de7b445 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.33 |
+| 827403cddf4b49c8 | misc.1-314b3e27 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.33 |
 | 82f23eec3629f5b5 | mission.4-c573147a | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.59 |
-| 852eccfb0619fb30 | misc.2-4389673d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.89 |
+| 852eccfb0619fb30 | misc.2-6872d96d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.89 |
 | 85a4cba6c9fb1ef5 | mission.6-1f407ca9 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 3.02 |
 | 866a81becfb1aadf | mission.9-9abfbc8d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.56 |
-| 869b216c3994b571 | misc.1-8de7b445 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.54 |
+| 869b216c3994b571 | misc.1-314b3e27 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.54 |
 | 86d1c553d56a03f6 | mission.8-635a2369 | char.delphine_moore | quiet | kokoro af_heart s0.97 p-1 g-1 lexa508c8c0 v1 | 5.64 |
-| 87aee671c54cabd0 | misc.1-8de7b445 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.83 |
+| 87aee671c54cabd0 | misc.1-314b3e27 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.83 |
 | 888a5d15de5276a8 | misc.0-6e1cfeb3 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.80 |
 | 8ae8a10f796c75e8 | mission.2-98261053 | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 5.11 |
 | 8cc35e3990a098f4 | misc.0-6e1cfeb3 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.47 |
 | 8cdd25c080661739 | mission.3-426751cc | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.96 |
-| 8d7da94e0a6f7a0d | misc.1-8de7b445 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.78 |
-| 904aaa46b1082f03 | misc.2-4389673d | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.24 |
+| 8d7da94e0a6f7a0d | misc.1-314b3e27 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.78 |
+| 904aaa46b1082f03 | misc.2-6872d96d | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.24 |
 | 90de554ff2f156dc | mission.9-9abfbc8d | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.66 |
 | 920006941e790ad1 | mission.1-287427dc | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 names3e04b836 | 4.76 |
-| 9203d105c4eab036 | misc.2-4389673d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.91 |
+| 9203d105c4eab036 | misc.2-6872d96d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.91 |
 | 920bae4006940987 | mission.8-635a2369 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.11 |
 | 92b2dc936c01e152 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 1.23 |
 | 93f5e663ae961fe8 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.90 |
@@ -329,11 +327,11 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 94dbb53021697819 | mission.7-a4ada3e8 | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.08 |
 | 97879a462af6383d | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.84 |
 | 97af84c3ba49ea58 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.86 |
-| 97f00274015f70c3 | misc.2-4389673d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.81 |
+| 97f00274015f70c3 | misc.2-6872d96d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.81 |
 | 97f74d566d16c6e3 | mission.8-635a2369 | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 namesf3317716 | 6.65 |
 | 97ff990c92d761f3 | mission.2-98261053 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 5.14 |
 | 9d8f14aefca8860b | mission.7-a4ada3e8 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.50 |
-| 9eb239ece1143827 | misc.1-8de7b445 | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.88 |
+| 9eb239ece1143827 | misc.1-314b3e27 | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.88 |
 | 9f10120fef8c6532 | mission.2-98261053 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.53 |
 | a0eff3da53c0577d | scenes.1-16062d1e | char.delphine_moore | quiet | kokoro af_heart s0.97 p-1 g-1 lexa508c8c0 v1 | 3.60 |
 | a1c858bd1de87de6 | mission.2-98261053 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.65 |
@@ -347,7 +345,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | a76042c030fe534f | mission.2-98261053 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.62 |
 | a7bd9af6eb567a41 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.77 |
 | a7cc2675b720a2e6 | mission.6-1f407ca9 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.67 |
-| a805468ddcf21328 | misc.1-8de7b445 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.92 |
+| a805468ddcf21328 | misc.1-314b3e27 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.92 |
 | a889f6edb85c89f0 | mission.3-426751cc | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.05 |
 | a98fe0eb5b3d433c | mission.8-635a2369 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.18 |
 | ab9b3056d9fb93af | mission.9-9abfbc8d | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.79 |
@@ -359,26 +357,26 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | b0feb8985a402169 | mission.1-287427dc | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 5.00 |
 | b23b434f912e0a70 | mission.4-c573147a | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 4.75 |
 | b3d2ad16f3983327 | mission.7-a4ada3e8 | char.delphine_moore | low | kokoro af_heart s0.95 p-1.5 g-3 lexa508c8c0 v1 | 6.02 |
-| b3f1c91313355224 | tails.1-19151a8f | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.35 |
+| b3f1c91313355224 | tails.0-af4aaba8 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.35 |
 | b4390d05bfb2663c | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.83 |
-| b4e087e485f1e71f | misc.1-8de7b445 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.22 |
-| b5240cd0b3b90a25 | misc.2-4389673d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.64 |
+| b4e087e485f1e71f | misc.1-314b3e27 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.22 |
+| b5240cd0b3b90a25 | misc.2-6872d96d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.64 |
 | b54c4588f9909f1d | mission.3-426751cc | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 4.32 |
 | b5afd9097dbeea7c | scenes.1-16062d1e | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 5.50 |
 | b7b01b7f7e8eecb2 | mission.1-287427dc | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.92 |
-| b8c541ad41fa744a | misc.2-4389673d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.07 |
+| b8c541ad41fa744a | misc.2-6872d96d | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.07 |
 | b93b6d62cd1a9869 | mission.2-98261053 | char.delphine_moore | breathless | kokoro af_heart s1.05 p-0.7 g2 lexa508c8c0 v1 | 2.63 |
 | baf2d7b924cc36b2 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 1.15 |
 | bba9b5cf5b8da53a | mission.7-a4ada3e8 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.16 |
 | bcb4847ffee26822 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 1.22 |
-| be4c6a49c130bd64 | misc.2-4389673d | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.15 |
+| be4c6a49c130bd64 | misc.2-6872d96d | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.15 |
 | c0c6c8f06a735fc3 | mission.9-9abfbc8d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 names3e04b836 | 5.37 |
 | c1044fe2068be1d9 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 1.05 |
-| c107417648557a95 | misc.1-8de7b445 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.18 |
-| c22d1e15a4099b34 | misc.2-4389673d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.14 |
+| c107417648557a95 | misc.1-314b3e27 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.18 |
+| c22d1e15a4099b34 | misc.2-6872d96d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.14 |
 | c2a84478380e094f | mission.8-635a2369 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.54 |
-| c3e930dbda17dc9a | misc.1-8de7b445 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.61 |
-| c79aa9268995bc81 | misc.2-4389673d | char.delphine_moore | furious | kokoro af_heart s1.03 p-1 g1 lexa508c8c0 v1 | 2.36 |
+| c3e930dbda17dc9a | misc.1-314b3e27 | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.61 |
+| c79aa9268995bc81 | misc.2-6872d96d | char.delphine_moore | furious | kokoro af_heart s1.03 p-1 g1 lexa508c8c0 v1 | 2.36 |
 | c8546b38784139a1 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.87 |
 | c86ef3ab8ee3b53c | mission.2-98261053 | char.delphine_moore | surprised | kokoro af_heart s1.05 p-0.5 g2 lexa508c8c0 v1 | 4.60 |
 | c9434e985ecd8311 | mission.4-c573147a | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.82 |
@@ -388,12 +386,12 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | ca1ea182d4358f73 | mission.1-287427dc | char.delphine_moore | noticing | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.15 |
 | ca59d25bd06ca24e | mission.6-1f407ca9 | char.delphine_moore | tired | kokoro af_heart s0.94 p-1.5 g-3 lexa508c8c0 v1 | 4.55 |
 | cac5de059ab77360 | mission.8-635a2369 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.96 |
-| cb84f19b208eac9e | misc.2-4389673d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.19 |
+| cb84f19b208eac9e | misc.2-6872d96d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.19 |
 | ccc311040a346921 | scenes.3-f3c2cfdb | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 5.77 |
 | d0c15d199a29e932 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.87 |
 | d26adc1de768aec2 | mission.7-a4ada3e8 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 5.72 |
 | d68e10a212e3d9c9 | mission.1-287427dc | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.47 |
-| d88c8f5afa699ae7 | misc.2-4389673d | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.97 |
+| d88c8f5afa699ae7 | misc.2-6872d96d | char.delphine_moore | wry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.97 |
 | da80ba272d19acfa | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.93 |
 | db099b540bf1f665 | mission.4-c573147a | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 3.13 |
 | dbfd0abc1d89e8af | misc.0-6e1cfeb3 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.04 |
@@ -403,25 +401,25 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | dfc16aa23bd55405 | mission.6-1f407ca9 | char.delphine_moore | quiet | kokoro af_heart s0.97 p-1 g-1 lexa508c8c0 v1 | 4.94 |
 | dfded45f23faf860 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.93 |
 | e111ff86a322d6b1 | scenes.3-f3c2cfdb | char.delphine_moore | steady | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.66 |
-| e6d9acd1d6ad968a | misc.2-4389673d | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.68 |
+| e6d9acd1d6ad968a | misc.2-6872d96d | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 1.68 |
 | e6e757110989b136 | barks.16-6a7a8a12 | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 +dir | 4.49 |
 | e6fbc845ea6217c2 | mission.3-426751cc | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.78 |
 | e73df1a2c8bf62cf | scenes.1-16062d1e | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.63 |
 | e7415fb46f0a747d | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.66 |
 | e839e317b3e148e2 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 1.43 |
 | e9abba31a6197bc6 | mission.9-9abfbc8d | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.31 |
-| ea02cf62688120b5 | misc.1-8de7b445 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 namesaa9f122e | 3.63 |
+| ea02cf62688120b5 | misc.1-314b3e27 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 namesaa9f122e | 3.63 |
 | ea1c7d680f4ecb11 | mission.7-a4ada3e8 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.82 |
 | ec733651082ae818 | misc.0-6e1cfeb3 | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.85 |
 | ec8912267b217b03 | scenes.5-696d5095 | char.delphine_moore | inner | kokoro af_heart s0.97 p-1 g-3 dry lexa508c8c0 v1 | 3.72 |
 | ed49175e7b23baaf | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.78 |
 | edeeb9e84de2f43b | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.77 |
-| eeb9f7c98e6097c8 | misc.2-4389673d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.73 |
+| eeb9f7c98e6097c8 | misc.2-6872d96d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.73 |
 | eef5d2987019c4b9 | scenes.1-16062d1e | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.73 |
 | efb468bdaef1ef5e | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.84 |
-| efde5d12f84a0c5d | misc.1-8de7b445 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.09 |
-| f0367de5b51448ca | misc.2-4389673d | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.27 |
-| f07f273ff6316e06 | misc.1-8de7b445 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.05 |
+| efde5d12f84a0c5d | misc.1-314b3e27 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.09 |
+| f0367de5b51448ca | misc.2-6872d96d | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.27 |
+| f07f273ff6316e06 | misc.1-314b3e27 | char.delphine_moore | cold | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.05 |
 | f080fe1e4e178b7f | mission.3-426751cc | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.92 |
 | f084337acc8f77fb | mission.6-1f407ca9 | char.delphine_moore | decisive | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 namesf3317716 | 4.05 |
 | f19c4663e48603b6 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 1.12 |
@@ -432,13 +430,13 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f66e1ffb3c830d16 | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.82 |
 | f74b5fe5b99ae31e | route.0-85cbf835 | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 0.83 |
 | f95e7224f368331b | misc.0-6e1cfeb3 | char.delphine_moore | breathless | kokoro af_heart s1.05 p-0.7 g2 lexa508c8c0 v1 | 2.58 |
-| f99722460ed35a35 | misc.1-8de7b445 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.71 |
+| f99722460ed35a35 | misc.1-314b3e27 | char.delphine_moore | cool | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.71 |
 | f9bff7340c5b519d | mission.9-9abfbc8d | char.delphine_moore | quiet | kokoro af_heart s0.97 p-1 g-1 lexa508c8c0 v1 beat1,0 | 1.55 |
 | f9e62a84373897f9 | scenes.1-16062d1e | char.delphine_moore | warm | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.51 |
-| fa4a77a67732bae5 | misc.2-4389673d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.04 |
+| fa4a77a67732bae5 | misc.2-6872d96d | char.delphine_moore | vexed | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 2.04 |
 | fb2ee6f38d530c22 | mission.2-98261053 | char.delphine_moore | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.52 |
 | fe64e4ceb4f294b5 | mission.4-c573147a | char.delphine_moore | brisk | kokoro af_heart s1.04 p-1 g0 lexa508c8c0 v1 | 4.73 |
-| ff7767971a739bf4 | misc.2-4389673d | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.07 |
+| ff7767971a739bf4 | misc.2-6872d96d | char.delphine_moore | focused | kokoro af_heart s1.08 p-1 g0 lexa508c8c0 v1 | 3.07 |
 | 05ebec6a76de2d99 | route.0-85cbf835 | char.delroy_tate | easy | kokoro am_fenrir s1 p0 g0 lexa508c8c0 v1 | 0.86 |
 | 08c6f0b703f76e34 | route.0-85cbf835 | char.delroy_tate | easy | kokoro am_fenrir s1 p0 g0 lexa508c8c0 v1 | 0.67 |
 | 093fe130ac1fcd7d | mission.5-ff0f48f3 | char.delroy_tate | wry | kokoro am_fenrir s1 p0 g0 lexa508c8c0 v1 | 4.76 |
@@ -538,7 +536,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 40c5a2af55300f90 | mission.3-426751cc | char.earl_poole | slow | kokoro am_fenrir s0.874 p-3 g0 lexa508c8c0 v1 names3e04b836 | 4.81 |
 | 5d78766d9e012bd2 | mission.3-426751cc | char.earl_poole | slow | kokoro am_fenrir s0.874 p-3 g0 lexa508c8c0 v1 | 4.14 |
 | 6c5fd4adcaaa9704 | mission.2-98261053 | char.earl_poole | slow | kokoro am_fenrir s0.874 p-3 g0 lexa508c8c0 v1 | 4.96 |
-| 80edeb25ad6e4fe8 | misc.2-4389673d | char.earl_poole | calm | kokoro am_fenrir s0.94 p-3 g0 lexa508c8c0 v1 | 2.81 |
+| 80edeb25ad6e4fe8 | misc.2-6872d96d | char.earl_poole | calm | kokoro am_fenrir s0.94 p-3 g0 lexa508c8c0 v1 | 2.81 |
 | 81961bb93f9552a0 | scenes.4-c0b8262d | char.earl_poole | slow | kokoro am_fenrir s0.874 p-3 g0 lexa508c8c0 v1 | 3.27 |
 | 97aec5752d6f1306 | mission.3-426751cc | char.earl_poole | slow | kokoro am_fenrir s0.874 p-3 g0 lexa508c8c0 v1 | 3.71 |
 | 9a0ce8345847a54d | mission.3-426751cc | char.earl_poole | slow | kokoro am_fenrir s0.874 p-3 g0 lexa508c8c0 v1 | 5.25 |
@@ -559,7 +557,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 65d6a997f2c553f0 | scenes.5-696d5095 | char.eleni_varelas | dry | kokoro af_bella s1 p0 g0 lexa508c8c0 v1 | 4.62 |
 | 6fc9f6ff7a1a9a50 | mission.5-ff0f48f3 | char.eleni_varelas | dry | kokoro af_bella s1 p0 g0 lexa508c8c0 v1 names89629867 | 3.66 |
 | 814531c979601668 | scenes.3-f3c2cfdb | char.eleni_varelas | dry | kokoro af_bella s1 p0 g0 lexa508c8c0 v1 namesf37bbac9 | 3.59 |
-| 91bb78fc978dc277 | misc.1-8de7b445 | char.eleni_varelas | low | kokoro af_bella s0.95 p-0.5 g-3 lexa508c8c0 v1 | 2.77 |
+| 91bb78fc978dc277 | misc.1-314b3e27 | char.eleni_varelas | low | kokoro af_bella s0.95 p-0.5 g-3 lexa508c8c0 v1 | 2.77 |
 | a2d3b869bdf50dd4 | mission.9-9abfbc8d | char.eleni_varelas | dry | kokoro af_bella s1 p0 g0 lexa508c8c0 v1 | 4.33 |
 | ac458f5af71a0bab | mission.4-c573147a | char.eleni_varelas | cold | kokoro af_bella s1 p0 g0 lexa508c8c0 v1 | 3.66 |
 | aff43f19fd85a68c | mission.8-635a2369 | char.eleni_varelas | softening | kokoro af_bella s0.97 p0 g-1 lexa508c8c0 v1 | 3.18 |
@@ -604,26 +602,26 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | fcde11aa714634dd | mission.5-ff0f48f3 | char.howard_lisle | soft | kokoro am_fenrir s0.97 p-2 g-1 lexa508c8c0 v1 | 5.35 |
 | fd1e74c00ee8302b | mission.5-ff0f48f3 | char.howard_lisle | soft | kokoro am_fenrir s0.97 p-2 g-1 lexa508c8c0 v1 | 4.18 |
 | fffabceed1b7dce5 | mission.8-635a2369 | char.howard_lisle | soft | kokoro am_fenrir s0.97 p-2 g-1 lexa508c8c0 v1 | 4.82 |
-| 49544f882e51e455 | tails.1-19151a8f | char.ida_lorne | dry | kokoro af_aoede s0.94 p-1 g0 lexa508c8c0 v1 | 5.02 |
-| 6149c53000dec91f | tails.1-19151a8f | char.ida_lorne | softer | kokoro af_aoede s0.912 p-1 g-1 lexa508c8c0 v1 | 5.58 |
-| f2d95066effeb339 | tails.1-19151a8f | char.ida_lorne | sharp | kokoro af_aoede s0.94 p-1 g0 lexa508c8c0 v1 | 4.62 |
-| 04ce25742cf99115 | misc.2-4389673d | char.ignatz_hallisey | offended | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 2.49 |
+| 49544f882e51e455 | tails.0-af4aaba8 | char.ida_lorne | dry | kokoro af_aoede s0.94 p-1 g0 lexa508c8c0 v1 | 5.02 |
+| 6149c53000dec91f | tails.0-af4aaba8 | char.ida_lorne | softer | kokoro af_aoede s0.912 p-1 g-1 lexa508c8c0 v1 | 5.58 |
+| f2d95066effeb339 | tails.0-af4aaba8 | char.ida_lorne | sharp | kokoro af_aoede s0.94 p-1 g0 lexa508c8c0 v1 | 4.62 |
+| 04ce25742cf99115 | misc.2-6872d96d | char.ignatz_hallisey | offended | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 2.49 |
 | 0948a8c704794d0e | scenes.5-696d5095 | char.ignatz_hallisey | moved | kokoro am_puck s0.884 p-2.5 g-3 lexa508c8c0 v1 | 6.55 |
-| 21db715d26c84172 | misc.2-4389673d | char.ignatz_hallisey | pained | kokoro am_puck s0.884 p-2.5 g-3 lexa508c8c0 v1 | 1.46 |
+| 21db715d26c84172 | misc.2-6872d96d | char.ignatz_hallisey | pained | kokoro am_puck s0.884 p-2.5 g-3 lexa508c8c0 v1 | 1.46 |
 | 35a7011197af0318 | scenes.5-696d5095 | char.ignatz_hallisey | wistful | kokoro am_puck s0.874 p-2.5 g-3 lexa508c8c0 v1 | 5.46 |
-| 527a8481ab8c99ca | misc.2-4389673d | char.ignatz_hallisey | hushed | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 3.27 |
-| 52a506128451f577 | misc.2-4389673d | char.ignatz_hallisey | urgent | kokoro am_puck s0.987 p-1.7 g2 lexa508c8c0 v1 | 3.21 |
+| 527a8481ab8c99ca | misc.2-6872d96d | char.ignatz_hallisey | hushed | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 3.27 |
+| 52a506128451f577 | misc.2-6872d96d | char.ignatz_hallisey | urgent | kokoro am_puck s0.987 p-1.7 g2 lexa508c8c0 v1 | 3.21 |
 | 857b14f577fc10d6 | scenes.3-f3c2cfdb | char.ignatz_hallisey | wry | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 3.54 |
 | 88609623ef57e044 | scenes.3-f3c2cfdb | char.ignatz_hallisey | tender | kokoro am_puck s0.827 p-2 g-1 lexa508c8c0 v1 | 4.99 |
-| 95716e5f75b4635e | misc.2-4389673d | char.ignatz_hallisey | coaching | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 3.40 |
+| 95716e5f75b4635e | misc.2-6872d96d | char.ignatz_hallisey | coaching | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 3.40 |
 | 990a7ec521634e98 | scenes.5-696d5095 | char.ignatz_hallisey | triumphant | kokoro am_puck s0.968 p-1.8 g0 lexa508c8c0 v1 | 5.60 |
-| b5c2e44ae80cf92d | misc.1-8de7b445 | char.ignatz_hallisey | urgent | kokoro am_puck s0.987 p-1.7 g2 lexa508c8c0 v1 | 3.70 |
-| bce72cf4c2a9f809 | misc.2-4389673d | char.ignatz_hallisey | hopeful | kokoro am_puck s0.912 p-2 g-1 lexa508c8c0 v1 | 3.33 |
+| b5c2e44ae80cf92d | misc.1-314b3e27 | char.ignatz_hallisey | urgent | kokoro am_puck s0.987 p-1.7 g2 lexa508c8c0 v1 | 3.70 |
+| bce72cf4c2a9f809 | misc.2-6872d96d | char.ignatz_hallisey | hopeful | kokoro am_puck s0.912 p-2 g-1 lexa508c8c0 v1 | 3.33 |
 | bf2b1647d8458bb2 | scenes.5-696d5095 | char.ignatz_hallisey | conspiratorial | kokoro am_puck s0.912 p-2 g-1 lexa508c8c0 v1 | 4.80 |
-| c698aa12a16b3dd3 | misc.2-4389673d | char.ignatz_hallisey | pained | kokoro am_puck s0.884 p-2.5 g-3 lexa508c8c0 v1 | 2.26 |
+| c698aa12a16b3dd3 | misc.2-6872d96d | char.ignatz_hallisey | pained | kokoro am_puck s0.884 p-2.5 g-3 lexa508c8c0 v1 | 2.26 |
 | c6bf8f243eaf7f87 | scenes.3-f3c2cfdb | char.ignatz_hallisey | warm | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 4.92 |
 | d7fe5c97528a4e1c | scenes.5-696d5095 | char.ignatz_hallisey | warm | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 3.73 |
-| d87a6bc51bf189be | misc.2-4389673d | char.ignatz_hallisey | anguished | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 2.49 |
+| d87a6bc51bf189be | misc.2-6872d96d | char.ignatz_hallisey | anguished | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 2.49 |
 | dc0290e01d256213 | scenes.5-696d5095 | char.ignatz_hallisey | proud | kokoro am_puck s0.94 p-2 g2 lexa508c8c0 v1 | 5.33 |
 | 53adecd66f5ac7dd | mission.7-a4ada3e8 | char.inez_rivera | urgent | kokoro af_nicole s1.05 p-0.7 g2 lexa508c8c0 v1 | 5.30 |
 | 601e215c74b8dd3d | mission.7-a4ada3e8 | char.inez_rivera | firm | kokoro af_nicole s1 p-1 g0 lexa508c8c0 v1 | 4.91 |
@@ -636,8 +634,8 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 4d1547770048532a | mission.2-98261053 | char.jimmy_brannock | angry | kokoro am_fenrir s1.03 p1 g1 lexa508c8c0 v1 | 1.86 |
 | 6493813047c80f57 | mission.5-ff0f48f3 | char.jimmy_brannock | flat | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 4.25 |
 | 66cffb68bb0006fb | mission.2-98261053 | char.jimmy_brannock | angry | kokoro am_fenrir s1.03 p1 g1 lexa508c8c0 v1 | 2.72 |
-| 6c55a354437d5fb1 | misc.1-8de7b445 | char.jimmy_brannock | tired | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 1.75 |
-| 8680c9a65d3197b7 | misc.1-8de7b445 | char.jimmy_brannock | flat | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.38 |
+| 6c55a354437d5fb1 | misc.1-314b3e27 | char.jimmy_brannock | tired | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 1.75 |
+| 8680c9a65d3197b7 | misc.1-314b3e27 | char.jimmy_brannock | flat | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.38 |
 | 938acce9c7e66614 | mission.7-a4ada3e8 | char.jimmy_brannock | flat | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 0.93 |
 | 9480bcbe5fec55af | mission.1-287427dc | char.jimmy_brannock | flat | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.93 |
 | 961c6ca50e0c716c | mission.1-287427dc | char.jimmy_brannock | amused | kokoro am_fenrir s1.02 p1 g0 lexa508c8c0 v1 | 3.54 |
@@ -646,7 +644,6 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | cb48f44cda7dd787 | mission.1-287427dc | char.jimmy_brannock | flat | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 5.36 |
 | da501f08e6cac965 | misc.0-6e1cfeb3 | char.jimmy_brannock | flat | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.49 |
 | de2773ac251582d1 | mission.2-98261053 | char.jimmy_brannock | angry | kokoro am_fenrir s1.03 p1 g1 lexa508c8c0 v1 | 4.52 |
-| f1ede940199c156d | misc.1-8de7b445 | char.jimmy_brannock | flat | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 1.59 |
 | 05377afa936e92f5 | mission.8-635a2369 | char.jung_ho_baek | dry | kokoro am_onyx s1 p2 g0 lexa508c8c0 v1 | 6.76 |
 | 07a248c245051a79 | scenes.0-05adcd70 | char.jung_ho_baek | dry | kokoro am_onyx s1 p2 g0 lexa508c8c0 v1 | 5.43 |
 | 0a10895cca90e4a7 | mission.1-287427dc | char.jung_ho_baek | cold | kokoro am_onyx s1 p2 g0 lexa508c8c0 v1 | 6.26 |
@@ -666,24 +663,24 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f65c91230cf7b436 | mission.8-635a2369 | char.jung_ho_baek | dry | kokoro am_onyx s1 p2 g0 lexa508c8c0 v1 | 3.88 |
 | 1ffea52f8429672c | mission.8-635a2369 | char.lonnie_gage | smug | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 3.51 |
 | 2e91a2a9ec3bae8c | mission.1-287427dc | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 4.03 |
-| 47c38e7863582ed7 | misc.1-8de7b445 | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.79 |
+| 47c38e7863582ed7 | misc.1-314b3e27 | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.79 |
 | 530e405c6f968a8f | misc.0-6e1cfeb3 | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.58 |
 | 813967d6d59571f3 | mission.1-287427dc | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 3.79 |
 | ad0e41932a65e752 | mission.2-98261053 | char.lonnie_gage | offscreen | kokoro am_puck s1.03 p2 g1 lexa508c8c0 v1 | 3.06 |
-| cb3d346e3b3c2dfb | misc.2-4389673d | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.29 |
+| cb3d346e3b3c2dfb | misc.2-6872d96d | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.29 |
 | d1cc55db29f86bce | mission.2-98261053 | char.lonnie_gage | alarmed | kokoro am_puck s1.05 p2.5 g2 lexa508c8c0 v1 | 2.16 |
-| d9bb23b195449178 | misc.1-8de7b445 | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.34 |
+| d9bb23b195449178 | misc.1-314b3e27 | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.34 |
 | e6e1f228f9f1d4b5 | misc.0-6e1cfeb3 | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.82 |
 | f1a3411674e3ee03 | mission.2-98261053 | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.48 |
 | fa229e7914de102e | mission.3-426751cc | char.lonnie_gage | smooth | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 3.84 |
-| 06fa769a52103f05 | tails.1-19151a8f | char.lou_ferraro | gentle | kokoro am_puck s0.874 p-2 g-1 lexa508c8c0 v1 | 6.80 |
+| 06fa769a52103f05 | tails.0-af4aaba8 | char.lou_ferraro | gentle | kokoro am_puck s0.874 p-2 g-1 lexa508c8c0 v1 | 6.80 |
 | 234bf7a3755fee44 | scenes.5-696d5095 | char.lou_ferraro | gentle | kokoro am_puck s0.874 p-2 g-1 lexa508c8c0 v1 | 6.86 |
 | 2f55a92b8cffdc9a | scenes.5-696d5095 | char.lou_ferraro | warm | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 3.69 |
 | 46f9a0ec75fdab81 | scenes.5-696d5095 | char.lou_ferraro | wistful | kokoro am_puck s0.874 p-2.5 g-3 lexa508c8c0 v1 | 4.22 |
 | 62737af227644efb | scenes.5-696d5095 | char.lou_ferraro | wistful | kokoro am_puck s0.874 p-2.5 g-3 lexa508c8c0 v1 | 2.64 |
 | 68cc65a40be5fa0b | scenes.5-696d5095 | char.lou_ferraro | gentle | kokoro am_puck s0.874 p-2 g-1 lexa508c8c0 v1 | 1.88 |
 | 83c1ba255f26b1a4 | scenes.5-696d5095 | char.lou_ferraro | wistful | kokoro am_puck s0.874 p-2.5 g-3 lexa508c8c0 v1 | 5.14 |
-| 85241514fd99378d | tails.1-19151a8f | char.lou_ferraro | gentle | kokoro am_puck s0.874 p-2 g-1 lexa508c8c0 v1 | 5.65 |
+| 85241514fd99378d | tails.0-af4aaba8 | char.lou_ferraro | gentle | kokoro am_puck s0.874 p-2 g-1 lexa508c8c0 v1 | 5.65 |
 | 9c21bcc21a3bb5f7 | scenes.5-696d5095 | char.lou_ferraro | wry | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 4.54 |
 | fe2ea2940b362e2f | scenes.5-696d5095 | char.lou_ferraro | warm | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 4.54 |
 | 731b0b1bd6bae6dc | mission.0-de27c259 | char.luis_navarro | earnest | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.67 |
@@ -716,8 +713,8 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 1fc5a76f60bb1640 | scenes.4-c0b8262d | char.marty_fence | flat | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 4.82 |
 | 2978aa1dcf9d22f8 | scenes.4-c0b8262d | char.marty_fence | flat | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 5.02 |
 | f16eb6b8fc60de5d | scenes.4-c0b8262d | char.marty_fence | dry | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 5.88 |
-| 0e974290e82c8d71 | tails.1-19151a8f | char.maureen_kehoe | brisk | kokoro af_aoede s1.04 p-1 g0 lexa508c8c0 v1 names391bc720 | 4.30 |
-| 149117edb2131f12 | tails.1-19151a8f | char.maureen_kehoe | dry | kokoro af_aoede s1 p-1 g0 lexa508c8c0 v1 | 5.02 |
+| 0e974290e82c8d71 | tails.0-af4aaba8 | char.maureen_kehoe | brisk | kokoro af_aoede s1.04 p-1 g0 lexa508c8c0 v1 names391bc720 | 4.30 |
+| 149117edb2131f12 | tails.0-af4aaba8 | char.maureen_kehoe | dry | kokoro af_aoede s1 p-1 g0 lexa508c8c0 v1 | 5.02 |
 | ded8d2be2492f6b5 | scenes.4-c0b8262d | char.maureen_kehoe | brisk | kokoro af_aoede s1.04 p-1 g0 lexa508c8c0 v1 | 5.14 |
 | d19ca7ae6e59b6c3 | mission.5-ff0f48f3 | char.mei_lin_chow | flat | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 namese93380ac | 5.89 |
 | da0f04214b5703ee | mission.7-a4ada3e8 | char.mei_lin_chow | flat | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.60 |
@@ -741,46 +738,46 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 462ae784cca54bb3 | scenes.4-c0b8262d | char.myrna_pelletier | pleased | kokoro af_heart s0.94 p-2 g0 lexa508c8c0 v1 | 5.68 |
 | 8e670833bb3d88a2 | scenes.4-c0b8262d | char.myrna_pelletier | dry | kokoro af_heart s0.94 p-2 g0 lexa508c8c0 v1 | 5.06 |
 | e3c345881ee6e715 | scenes.4-c0b8262d | char.myrna_pelletier | indignant | kokoro af_heart s0.94 p-2 g2 lexa508c8c0 v1 | 3.48 |
-| 013c322f690476d6 | misc.2-4389673d | char.nick_varelas | wry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.07 |
-| 0304a4a624875d23 | misc.1-8de7b445 | char.nick_varelas | rattled | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.30 |
+| 013c322f690476d6 | misc.2-6872d96d | char.nick_varelas | wry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.07 |
+| 0304a4a624875d23 | misc.1-314b3e27 | char.nick_varelas | rattled | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.30 |
 | 031570a086f8822d | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.81 |
 | 031fa5d7deba01d6 | mission.6-1f407ca9 | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 3.52 |
 | 050493a3dfafacc2 | mission.7-a4ada3e8 | char.nick_varelas | inner | kokoro am_puck s0.97 p-1 g-3 dry lexa508c8c0 v1 names3be7a8e8 | 4.28 |
-| 0533e71d95ae0994 | misc.2-4389673d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 3.46 |
+| 0533e71d95ae0994 | misc.2-6872d96d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 3.46 |
 | 053b5041b7362024 | mission.5-ff0f48f3 | char.nick_varelas | smooth | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.67 |
 | 05d420783ecd2d4b | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 1.63 |
 | 065a691c7080b9d5 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.76 |
 | 0807f0520c8aaa39 | scenes.0-05adcd70 | char.nick_varelas | charming | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.14 |
 | 0c5727b4194c90cf | mission.4-c573147a | char.nick_varelas | alarmed | kokoro am_puck s1.05 p-0.5 g2 lexa508c8c0 v1 | 3.39 |
-| 0db086488b3eb179 | misc.2-4389673d | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.72 |
+| 0db086488b3eb179 | misc.2-6872d96d | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.72 |
 | 0e147ac55957e51e | mission.9-9abfbc8d | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 4.75 |
-| 0f4c4b5a824e0541 | tails.1-19151a8f | char.nick_varelas | humble | kokoro am_puck s0.97 p-1 g-1 lexa508c8c0 v1 | 3.21 |
+| 0f4c4b5a824e0541 | tails.0-af4aaba8 | char.nick_varelas | humble | kokoro am_puck s0.97 p-1 g-1 lexa508c8c0 v1 | 3.21 |
 | 0f5d0e5ee6068633 | scenes.0-05adcd70 | char.nick_varelas | charming | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.49 |
 | 0f8a44af4613bbb4 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.68 |
 | 105539381a8ba74b | mission.4-c573147a | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 4.35 |
 | 10cb78fd2ee31c4e | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.78 |
 | 118d637d03640794 | mission.6-1f407ca9 | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 3.95 |
 | 123fa0e7e0ef3200 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.86 |
-| 12cd95f97fef0c02 | misc.2-4389673d | char.nick_varelas | bitter | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 2.16 |
+| 12cd95f97fef0c02 | misc.2-6872d96d | char.nick_varelas | bitter | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 2.16 |
 | 135c1d917f562d2c | mission.5-ff0f48f3 | char.nick_varelas | low | kokoro am_puck s0.95 p-1.5 g-3 lexa508c8c0 v1 | 0.89 |
 | 13e7a9a72f577b10 | mission.4-c573147a | char.nick_varelas | cold | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.09 |
-| 1603654d7ad87c96 | misc.2-4389673d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.23 |
+| 1603654d7ad87c96 | misc.2-6872d96d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.23 |
 | 175fdeab0968c9fa | mission.4-c573147a | char.nick_varelas | honest | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.90 |
 | 1876c0d7eb60af0e | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.63 |
 | 19ddb442c6636f4d | mission.7-a4ada3e8 | char.nick_varelas | charming | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 5.50 |
 | 1a4b8e455569bad2 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.78 |
 | 1b002afdcd37ca70 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 1.14 |
-| 1c1ba69c570c99dd | misc.2-4389673d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 2.34 |
+| 1c1ba69c570c99dd | misc.2-6872d96d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 2.34 |
 | 1cfa32c03fafa703 | mission.5-ff0f48f3 | char.nick_varelas | inner | kokoro am_puck s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.63 |
 | 1d94914b97c840f6 | scenes.0-05adcd70 | char.nick_varelas | proud | kokoro am_puck s1 p-1 g2 lexa508c8c0 v1 | 3.62 |
 | 1dfe2ec9e33f5666 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.86 |
 | 1e014676e0472d47 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.92 |
 | 1eb762e9f6d0cd6a | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.94 |
-| 2012c02c51093779 | misc.1-8de7b445 | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 3.86 |
+| 2012c02c51093779 | misc.1-314b3e27 | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 3.86 |
 | 215cce025585d8c5 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.76 |
 | 22c5ab3b834eebf4 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.79 |
 | 274e5538e7f3f3f3 | mission.4-c573147a | char.nick_varelas | warm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 namese75936ed | 4.36 |
-| 27f67561c35c8d04 | misc.2-4389673d | char.nick_varelas | focused | kokoro am_puck s1.08 p-1 g0 lexa508c8c0 v1 | 1.75 |
+| 27f67561c35c8d04 | misc.2-6872d96d | char.nick_varelas | focused | kokoro am_puck s1.08 p-1 g0 lexa508c8c0 v1 | 1.75 |
 | 2b396dc77065919e | mission.4-c573147a | char.nick_varelas | weary | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 names4630e38c | 2.70 |
 | 2bd858f85c0010b7 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.78 |
 | 2c481b8936e9c6a4 | mission.5-ff0f48f3 | char.nick_varelas | low | kokoro am_puck s0.95 p-1.5 g-3 lexa508c8c0 v1 names4630e38c | 3.72 |
@@ -794,8 +791,8 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 3479a1eb31d4b234 | mission.5-ff0f48f3 | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 5.73 |
 | 34a921b3b4f9b398 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 2.32 |
 | 34ebb98910ae6f7c | mission.7-a4ada3e8 | char.nick_varelas | honest | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.07 |
-| 368983abbfdeb056 | misc.1-8de7b445 | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 namesf37bbac9 | 3.53 |
-| 37d3e82eb885efad | tails.1-19151a8f | char.nick_varelas | surprised | kokoro am_puck s1.05 p-0.5 g2 lexa508c8c0 v1 | 2.82 |
+| 368983abbfdeb056 | misc.1-314b3e27 | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 namesf37bbac9 | 3.53 |
+| 37d3e82eb885efad | tails.0-af4aaba8 | char.nick_varelas | surprised | kokoro am_puck s1.05 p-0.5 g2 lexa508c8c0 v1 | 2.82 |
 | 390b70f9a3d0c358 | misc.0-6e1cfeb3 | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 3.45 |
 | 396cfd1d584addb6 | scenes.0-05adcd70 | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.92 |
 | 3ab79ad45ba23d51 | mission.4-c573147a | char.nick_varelas | charming | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.65 |
@@ -809,7 +806,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 4022dc29dd84cb56 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.88 |
 | 420bf1e4ebf6baa5 | misc.0-6e1cfeb3 | char.nick_varelas | cold | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.56 |
 | 4402e6e88fcdda73 | scenes.0-05adcd70 | char.nick_varelas | awkward | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 3.90 |
-| 4491fb1a4d38b9fd | misc.2-4389673d | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.52 |
+| 4491fb1a4d38b9fd | misc.2-6872d96d | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.52 |
 | 44ee01fb3b3c05fa | mission.9-9abfbc8d | char.nick_varelas | wry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.26 |
 | 462f95088a6a4fd1 | mission.4-c573147a | char.nick_varelas | impressed | kokoro am_puck s1 p-1 g2 lexa508c8c0 v1 | 3.01 |
 | 4754fa2f1039e4d6 | mission.7-a4ada3e8 | char.nick_varelas | calm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.18 |
@@ -819,8 +816,8 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 48249f6e73f3663b | mission.7-a4ada3e8 | char.nick_varelas | charming | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.68 |
 | 4866e77ed6a163d3 | barks.3-4214e040 | char.nick_varelas | panicked | kokoro am_puck s1.06 p-0.5 g2 lexa508c8c0 v1 +dir | 3.05 |
 | 4b69fd083bfdc227 | mission.5-ff0f48f3 | char.nick_varelas | unconvincing | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.26 |
-| 4c1c33d88adbab83 | misc.2-4389673d | char.nick_varelas | rattled | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.16 |
-| 4d014fbeae6fb97b | tails.1-19151a8f | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 2.92 |
+| 4c1c33d88adbab83 | misc.2-6872d96d | char.nick_varelas | rattled | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.16 |
+| 4d014fbeae6fb97b | tails.0-af4aaba8 | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 2.92 |
 | 4e0b837484419b1b | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.71 |
 | 4ee8deb9c5979382 | mission.4-c573147a | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 1.29 |
 | 526cebe7ca180e76 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.76 |
@@ -829,7 +826,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 582220b3bce8b3be | mission.4-c573147a | char.nick_varelas | urgent | kokoro am_puck s1.05 p-0.7 g2 lexa508c8c0 v1 | 2.24 |
 | 586cb788eedd5d6b | mission.6-1f407ca9 | char.nick_varelas | proud | kokoro am_puck s1 p-1 g2 lexa508c8c0 v1 | 3.67 |
 | 589910da0ccf1795 | mission.5-ff0f48f3 | char.nick_varelas | sheepish | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.74 |
-| 5993a8d46748df9b | misc.1-8de7b445 | char.nick_varelas | rattled | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.53 |
+| 5993a8d46748df9b | misc.1-314b3e27 | char.nick_varelas | rattled | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.53 |
 | 59c11635e7965008 | mission.5-ff0f48f3 | char.nick_varelas | charming | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 5.29 |
 | 5bc5d5bf06605292 | mission.6-1f407ca9 | char.nick_varelas | inner | kokoro am_puck s0.97 p-1 g-3 dry lexa508c8c0 v1 | 3.05 |
 | 5c5af8e3cd2dab82 | scenes.3-f3c2cfdb | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 4.64 |
@@ -845,7 +842,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 6cb7ecbe2a78e361 | scenes.0-05adcd70 | char.nick_varelas | evasive | kokoro am_puck s0.97 p-1 g-1 lexa508c8c0 v1 | 3.16 |
 | 6cf6b39be91589a6 | scenes.5-696d5095 | char.nick_varelas | low | kokoro am_puck s0.95 p-1.5 g-3 lexa508c8c0 v1 | 1.06 |
 | 6fa7fecab42fd0e3 | scenes.0-05adcd70 | char.nick_varelas | warm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.36 |
-| 72c4d21965a1ac02 | misc.2-4389673d | char.nick_varelas | wry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.92 |
+| 72c4d21965a1ac02 | misc.2-6872d96d | char.nick_varelas | wry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.92 |
 | 730b2f1aae7448c3 | mission.6-1f407ca9 | char.nick_varelas | weary | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 0.86 |
 | 73fd0249509453f4 | mission.4-c573147a | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 4.53 |
 | 76a4192a87e3af01 | mission.9-9abfbc8d | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 5.22 |
@@ -853,18 +850,18 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 7948d6832878bbe2 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.99 |
 | 79834381671e06d4 | mission.7-a4ada3e8 | char.nick_varelas | quiet | kokoro am_puck s0.97 p-1 g-1 lexa508c8c0 v1 | 3.92 |
 | 7bfae23a940b7bcd | barks.16-6a7a8a12 | char.nick_varelas | miserable | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 +dir | 2.89 |
-| 7cf841aee79c04ad | misc.2-4389673d | char.nick_varelas | cold | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.49 |
+| 7cf841aee79c04ad | misc.2-6872d96d | char.nick_varelas | cold | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.49 |
 | 7e418e0279364545 | mission.7-a4ada3e8 | char.nick_varelas | uncertain | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 names89629867 | 3.90 |
 | 7ffd31bdc9e32bd0 | mission.8-635a2369 | char.nick_varelas | inner | kokoro am_puck s0.97 p-1 g-3 dry lexa508c8c0 v1 | 3.20 |
 | 806c96c68b3a5bed | mission.4-c573147a | char.nick_varelas | low | kokoro am_puck s0.95 p-1.5 g-3 lexa508c8c0 v1 | 5.28 |
 | 81fbd1d2ebb7c11d | mission.4-c573147a | char.nick_varelas | charming | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 5.00 |
-| 83392e95bcc6c02e | misc.2-4389673d | char.nick_varelas | bitter | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 2.02 |
+| 83392e95bcc6c02e | misc.2-6872d96d | char.nick_varelas | bitter | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 2.02 |
 | 8557a47e27503d67 | mission.8-635a2369 | char.nick_varelas | honest | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.92 |
 | 860dc2e1d1955aee | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 1.16 |
 | 88a955eed61474ed | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 1.13 |
 | 8939eb018e271e02 | mission.7-a4ada3e8 | char.nick_varelas | ashamed | kokoro am_puck s0.93 p-1.5 g-3 lexa508c8c0 v1 | 2.45 |
 | 8b1c62e6676a2ca5 | barks.16-6a7a8a12 | char.nick_varelas | proud | kokoro am_puck s1 p-1 g2 lexa508c8c0 v1 +dir | 3.73 |
-| 8be4fa7672a0469f | misc.2-4389673d | char.nick_varelas | grim | kokoro am_puck s0.88 p-1 g0 lexa508c8c0 v1 | 1.99 |
+| 8be4fa7672a0469f | misc.2-6872d96d | char.nick_varelas | grim | kokoro am_puck s0.88 p-1 g0 lexa508c8c0 v1 | 1.99 |
 | 8bfff7d9eaf28cc6 | mission.6-1f407ca9 | char.nick_varelas | low | kokoro am_puck s0.95 p-1.5 g-3 lexa508c8c0 v1 | 1.24 |
 | 8d345b661333d961 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.91 |
 | 8dd0206a104f8277 | mission.8-635a2369 | char.nick_varelas | humble | kokoro am_puck s0.97 p-1 g-1 lexa508c8c0 v1 | 3.58 |
@@ -873,7 +870,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 972a70b3f6fbc462 | mission.4-c573147a | char.nick_varelas | low | kokoro am_puck s0.95 p-1.5 g-3 lexa508c8c0 v1 namese75936ed | 2.97 |
 | 989034d72d43d082 | scenes.3-f3c2cfdb | char.nick_varelas | cold | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 namesf37bbac9 | 3.32 |
 | 990927880b94fa69 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.67 |
-| 9a28a7f11d3fd9b0 | tails.1-19151a8f | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 0.76 |
+| 9a28a7f11d3fd9b0 | tails.0-af4aaba8 | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 0.76 |
 | 9be39d46f31cd93b | mission.4-c573147a | char.nick_varelas | shaken | kokoro am_puck s1.05 p-0.5 g0 lexa508c8c0 v1 names4630e38c | 3.81 |
 | 9cd644413ea13da8 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.98 |
 | 9dd57bc3c98aa49a | scenes.0-05adcd70 | char.nick_varelas | warm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 namesf37bbac9 | 3.53 |
@@ -884,10 +881,10 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | a2519d77556e679c | mission.6-1f407ca9 | char.nick_varelas | inner | kokoro am_puck s0.97 p-1 g-3 dry lexa508c8c0 v1 | 3.35 |
 | a4a33853e4120680 | scenes.0-05adcd70 | char.nick_varelas | warm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.18 |
 | a5530cb85e87e245 | mission.9-9abfbc8d | char.nick_varelas | firm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.98 |
-| a66faed69e270f7b | misc.2-4389673d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 4.04 |
-| a6b95b0dca54c2ea | tails.1-19151a8f | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 2.77 |
+| a66faed69e270f7b | misc.2-6872d96d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 4.04 |
+| a6b95b0dca54c2ea | tails.0-af4aaba8 | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 2.77 |
 | aa030fd2649d8e67 | mission.4-c573147a | char.nick_varelas | surprised | kokoro am_puck s1.05 p-0.5 g2 lexa508c8c0 v1 | 3.10 |
-| aabe2c8f704f394e | misc.2-4389673d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 namese75936ed | 2.77 |
+| aabe2c8f704f394e | misc.2-6872d96d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 namese75936ed | 2.77 |
 | aad10c916a0cd004 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.84 |
 | ade90068a9b4b867 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.75 |
 | b10d3919975addda | mission.4-c573147a | char.nick_varelas | proud | kokoro am_puck s1 p-1 g2 lexa508c8c0 v1 | 2.26 |
@@ -908,25 +905,25 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | bf150b5cf2c50791 | mission.6-1f407ca9 | char.nick_varelas | proud | kokoro am_puck s1 p-1 g2 lexa508c8c0 v1 | 1.51 |
 | bf7db7587c0e8467 | scenes.4-c0b8262d | char.nick_varelas | inner | kokoro am_puck s0.97 p-1 g-3 dry lexa508c8c0 v1 | 5.22 |
 | bfae84f7b34bb4b2 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 1.24 |
-| c3b14d13292d9748 | misc.2-4389673d | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.58 |
+| c3b14d13292d9748 | misc.2-6872d96d | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.58 |
 | c3bf1f18d9d9c687 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.82 |
-| c420c3b1371010bc | misc.2-4389673d | char.nick_varelas | rueful | kokoro am_puck s0.93 p-1.5 g-3 lexa508c8c0 v1 | 3.77 |
+| c420c3b1371010bc | misc.2-6872d96d | char.nick_varelas | rueful | kokoro am_puck s0.93 p-1.5 g-3 lexa508c8c0 v1 | 3.77 |
 | c4c85b2db6e79ab4 | mission.5-ff0f48f3 | char.nick_varelas | inner | kokoro am_puck s0.97 p-1 g-3 dry lexa508c8c0 v1 | 7.42 |
 | c728e3c08e5582ef | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.82 |
 | c9605aaf7a68fdf8 | mission.4-c573147a | char.nick_varelas | urgent | kokoro am_puck s1.05 p-0.7 g2 lexa508c8c0 v1 | 1.10 |
 | ca77692687579021 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.77 |
-| cb3c62ba942cc91f | misc.2-4389673d | char.nick_varelas | rueful | kokoro am_puck s0.93 p-1.5 g-3 lexa508c8c0 v1 | 2.38 |
+| cb3c62ba942cc91f | misc.2-6872d96d | char.nick_varelas | rueful | kokoro am_puck s0.93 p-1.5 g-3 lexa508c8c0 v1 | 2.38 |
 | cb40049c7ea8f1eb | scenes.4-c0b8262d | char.nick_varelas | inner | kokoro am_puck s0.97 p-1 g-3 dry lexa508c8c0 v1 | 5.33 |
 | ccdd3a4cb46beec9 | mission.4-c573147a | char.nick_varelas | joking | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 2.72 |
-| cceb55640df01bb3 | misc.2-4389673d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.37 |
+| cceb55640df01bb3 | misc.2-6872d96d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.37 |
 | ced3362273f04d77 | scenes.5-696d5095 | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 3.03 |
-| cef6142b4c225afa | tails.1-19151a8f | char.nick_varelas | warm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.57 |
-| cf90ace1a0d230c2 | misc.2-4389673d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.11 |
+| cef6142b4c225afa | tails.0-af4aaba8 | char.nick_varelas | warm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.57 |
+| cf90ace1a0d230c2 | misc.2-6872d96d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.11 |
 | cfd93d5ba1befbce | mission.4-c573147a | char.nick_varelas | startled | kokoro am_puck s1.05 p-0.5 g2 lexa508c8c0 v1 | 3.90 |
 | d2e61575acb5eaf4 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.76 |
-| d32ad701edd41b12 | misc.2-4389673d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.57 |
+| d32ad701edd41b12 | misc.2-6872d96d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.57 |
 | d3b4647bd5bd64ca | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.76 |
-| d3eff88ebb79277d | misc.2-4389673d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 1.94 |
+| d3eff88ebb79277d | misc.2-6872d96d | char.nick_varelas | tense | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 1.94 |
 | d49ad2b020de5c43 | mission.9-9abfbc8d | char.nick_varelas | warm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.52 |
 | d4a04456d3e95201 | barks.16-6a7a8a12 | char.nick_varelas | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 +dir | 3.37 |
 | d4fc318df39ac872 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.82 |
@@ -935,20 +932,20 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d6b0b5f026450519 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.78 |
 | d6dff17a425f1fc7 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.87 |
 | d71133f5078d1f9c | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 1.20 |
-| dab20579729d7386 | misc.2-4389673d | char.nick_varelas | rueful | kokoro am_puck s0.93 p-1.5 g-3 lexa508c8c0 v1 | 3.40 |
-| ddf27ed6c84d5c9f | misc.1-8de7b445 | char.nick_varelas | grim | kokoro am_puck s0.88 p-1 g0 lexa508c8c0 v1 | 4.39 |
+| dab20579729d7386 | misc.2-6872d96d | char.nick_varelas | rueful | kokoro am_puck s0.93 p-1.5 g-3 lexa508c8c0 v1 | 3.40 |
+| ddf27ed6c84d5c9f | misc.1-314b3e27 | char.nick_varelas | grim | kokoro am_puck s0.88 p-1 g0 lexa508c8c0 v1 | 4.39 |
 | df7f25d2260c80f3 | mission.5-ff0f48f3 | char.nick_varelas | puzzled | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 1.25 |
 | e09683b3a3617fd4 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.81 |
 | e201cf0de64ccb06 | mission.5-ff0f48f3 | char.nick_varelas | quiet | kokoro am_puck s0.97 p-1 g-1 lexa508c8c0 v1 | 1.78 |
 | e3f7dd8d217fc7aa | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.78 |
 | e480d322baae2f71 | mission.4-c573147a | char.nick_varelas | cold | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.81 |
 | e4bd90242052ea65 | scenes.0-05adcd70 | char.nick_varelas | inner | kokoro am_puck s0.97 p-1 g-3 dry lexa508c8c0 v1 | 4.50 |
-| e4e37555dcf2aca6 | misc.2-4389673d | char.nick_varelas | grim | kokoro am_puck s0.88 p-1 g0 lexa508c8c0 v1 | 3.70 |
+| e4e37555dcf2aca6 | misc.2-6872d96d | char.nick_varelas | grim | kokoro am_puck s0.88 p-1 g0 lexa508c8c0 v1 | 3.70 |
 | e584e56bd4c89f32 | mission.4-c573147a | char.nick_varelas | tired | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 1.32 |
 | e6a53c4f39cdd0aa | mission.5-ff0f48f3 | char.nick_varelas | evasive | kokoro am_puck s0.97 p-1 g-1 lexa508c8c0 v1 | 3.28 |
-| e8e214f028f15bdd | misc.2-4389673d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.32 |
+| e8e214f028f15bdd | misc.2-6872d96d | char.nick_varelas | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.32 |
 | e9556ed94e033af6 | mission.4-c573147a | char.nick_varelas | warm | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.67 |
-| e9d206eaf6bfa5e1 | tails.1-19151a8f | char.nick_varelas | charming | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.91 |
+| e9d206eaf6bfa5e1 | tails.0-af4aaba8 | char.nick_varelas | charming | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.91 |
 | ea77079ad44b1443 | mission.6-1f407ca9 | char.nick_varelas | low | kokoro am_puck s0.95 p-1.5 g-3 lexa508c8c0 v1 | 5.35 |
 | eb7a1e8bc0961bb8 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 1.04 |
 | ec51af71acd00cb2 | tails.2-f11b1758 | char.nick_varelas | expansive | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 0.67 |
@@ -973,9 +970,9 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | aca7f5da8c923f45 | mission.8-635a2369 | char.nora_finch | rapid | kokoro af_heart s1.15 p1.3 g2 lexa508c8c0 v1 | 3.77 |
 | b9e536eb4244c2a8 | scenes.3-f3c2cfdb | char.nora_finch | rapid | kokoro af_heart s1.15 p1.3 g2 lexa508c8c0 v1 | 2.78 |
 | c54c8c6f7bcd64f8 | mission.8-635a2369 | char.nora_finch | rapid | kokoro af_heart s1.15 p1.3 g2 lexa508c8c0 v1 | 4.11 |
-| 6948e9804869542f | tails.1-19151a8f | char.obadiah_vane | satisfied | kokoro am_michael s1 p1 g2 lexa508c8c0 v1 | 6.35 |
-| ce6bc0b52f570ab4 | tails.1-19151a8f | char.obadiah_vane | conspiratorial | kokoro am_michael s0.97 p1 g-1 lexa508c8c0 v1 | 5.01 |
-| d58ea838a50143c9 | tails.1-19151a8f | char.obadiah_vane | booming | kokoro am_michael s0.93 p1.2 g0 lexa508c8c0 v1 | 4.64 |
+| 6948e9804869542f | tails.0-af4aaba8 | char.obadiah_vane | satisfied | kokoro am_michael s1 p1 g2 lexa508c8c0 v1 | 6.35 |
+| ce6bc0b52f570ab4 | tails.0-af4aaba8 | char.obadiah_vane | conspiratorial | kokoro am_michael s0.97 p1 g-1 lexa508c8c0 v1 | 5.01 |
+| d58ea838a50143c9 | tails.0-af4aaba8 | char.obadiah_vane | booming | kokoro am_michael s0.93 p1.2 g0 lexa508c8c0 v1 | 4.64 |
 | 018268690ff1126c | tails.2-f11b1758 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 1.02 |
 | 069eae36e8d49fd5 | tails.2-f11b1758 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 0.82 |
 | 09283b2a85b5f3eb | tails.2-f11b1758 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 1.35 |
@@ -1044,7 +1041,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | a5dbe7704cbf74cb | mission.5-ff0f48f3 | char.odessa_pruitt | urgent | kokoro af_sarah s0.966 p-0.7 g2 lexa508c8c0 v1 | 6.13 |
 | a6998eb790de0938 | mission.6-1f407ca9 | char.odessa_pruitt | quiet | kokoro af_sarah s0.892 p-1 g-1 lexa508c8c0 v1 | 4.52 |
 | a6fc88cc1c5f8f1f | mission.8-635a2369 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 4.37 |
-| aa8a464d1f1d03c4 | misc.3-d17f69f5 | char.odessa_pruitt | neutral | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 3.70 |
+| aa8a464d1f1d03c4 | misc.3-300c43b8 | char.odessa_pruitt | neutral | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 3.70 |
 | b0571f2e2ced5af1 | tails.2-f11b1758 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 1.02 |
 | b67f9b193f150118 | tails.2-f11b1758 | char.odessa_pruitt | dry | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 0.85 |
 | b79422db86bf3286 | tails.2-f11b1758 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 1.05 |
@@ -1074,7 +1071,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | e49849f621e3854d | tails.2-f11b1758 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 0.85 |
 | eef24c37adc251c2 | mission.8-635a2369 | char.odessa_pruitt | cold | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 3.12 |
 | f08b671881accdef | tails.2-f11b1758 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 0.95 |
-| f147774804067593 | misc.2-4389673d | char.odessa_pruitt | fierce | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 3.55 |
+| f147774804067593 | misc.2-6872d96d | char.odessa_pruitt | fierce | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 3.55 |
 | f1be13844f356fdf | tails.2-f11b1758 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 0.97 |
 | f2a5d9c89ab70093 | mission.8-635a2369 | char.odessa_pruitt | dry | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 2.62 |
 | f5883d041082b45b | tails.2-f11b1758 | char.odessa_pruitt | steady | kokoro af_sarah s0.92 p-1 g0 lexa508c8c0 v1 | 1.01 |
@@ -1142,8 +1139,8 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 1d7e74f2b9765357 | scenes.5-696d5095 | char.rizo_147 | moved | kokoro am_fenrir s0.978 p-2.5 g-3 lexa508c8c0 v1 | 4.93 |
 | 3487a765d61c62c6 | scenes.5-696d5095 | char.rizo_147 | intense | kokoro am_fenrir s1.04 p-2 g0 lexa508c8c0 v1 | 3.79 |
 | 39eb965f8f9265e6 | scenes.5-696d5095 | char.rizo_147 | intense | kokoro am_fenrir s1.04 p-2 g0 lexa508c8c0 v1 | 4.00 |
-| 6f46e425ae413bba | misc.2-4389673d | char.rizo_147 | crushed | kokoro am_fenrir s0.915 p-2 g0 lexa508c8c0 v1 | 2.92 |
-| 708cd4e3cbabc1bc | misc.2-4389673d | char.rizo_147 | excited | kokoro am_fenrir s1.123 p-1.7 g2 lexa508c8c0 v1 | 3.57 |
+| 6f46e425ae413bba | misc.2-6872d96d | char.rizo_147 | crushed | kokoro am_fenrir s0.915 p-2 g0 lexa508c8c0 v1 | 2.92 |
+| 708cd4e3cbabc1bc | misc.2-6872d96d | char.rizo_147 | excited | kokoro am_fenrir s1.123 p-1.7 g2 lexa508c8c0 v1 | 3.57 |
 | 04bcee79747ee4d8 | mission.6-1f407ca9 | char.ruth_calloway | whisper | kokoro af_kore s1 p0 g-3 whisper1 lexa508c8c0 v1 | 4.23 |
 | 079ae2c23dad5b6d | mission.6-1f407ca9 | char.ruth_calloway | crisp | kokoro af_kore s1.08 p0 g0 lexa508c8c0 v1 | 5.28 |
 | 14fabbd906dfbdce | mission.3-426751cc | char.ruth_calloway | crisp | kokoro af_kore s1.08 p0 g0 lexa508c8c0 v1 | 3.92 |
@@ -1186,8 +1183,8 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 03693420d7281e15 | mission.0-de27c259 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.30 |
 | 0481bf494205797a | mission.0-de27c259 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 3.21 |
 | 04b43e58b8bed215 | mission.9-9abfbc8d | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 2.36 |
-| 04f480515c0ea332 | misc.1-8de7b445 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.23 |
-| 05770179b72f6b5a | misc.3-d17f69f5 | char.teddy_arce | wry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.31 |
+| 04f480515c0ea332 | misc.1-314b3e27 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.23 |
+| 05770179b72f6b5a | misc.3-300c43b8 | char.teddy_arce | wry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.31 |
 | 06ead6d05708a1b3 | scenes.0-05adcd70 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 namesf3317716 | 3.06 |
 | 08245e4e884e5fa3 | mission.0-de27c259 | char.teddy_arce | gentle | kokoro am_michael s0.93 p0 g-1 lexa508c8c0 v1 | 4.93 |
 | 093ff0d6163a6311 | scenes.4-c0b8262d | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.56 |
@@ -1211,133 +1208,133 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 157220c4df4cc31f | mission.0-de27c259 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.66 |
 | 159f09b2ae1e1497 | mission.9-9abfbc8d | char.teddy_arce | decided | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.05 |
 | 15b9ab467405c37b | mission.0-de27c259 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.23 |
-| 15d11ce0aaaefe8d | misc.1-8de7b445 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 3.22 |
-| 178d9be781110724 | misc.1-8de7b445 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 4.25 |
+| 15d11ce0aaaefe8d | misc.1-314b3e27 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 3.22 |
+| 178d9be781110724 | misc.1-314b3e27 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 4.25 |
 | 1817adfe8fc51b9f | mission.5-ff0f48f3 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 4.47 |
 | 197274c8a43c3d33 | mission.9-9abfbc8d | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.57 |
 | 1a70d7452d0f1248 | mission.7-a4ada3e8 | char.teddy_arce | moved | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 1.19 |
-| 1aa32d83cce8c136 | tails.1-19151a8f | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.51 |
-| 1c728a0367fee920 | misc.3-d17f69f5 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.88 |
+| 1aa32d83cce8c136 | tails.0-af4aaba8 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.51 |
+| 1c728a0367fee920 | misc.3-300c43b8 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.88 |
 | 1cd0a9d876b1aeff | scenes.0-05adcd70 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.02 |
-| 1cf5b3f96ce20200 | misc.3-d17f69f5 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.52 |
+| 1cf5b3f96ce20200 | misc.2-6872d96d | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.52 |
 | 1d4a6aaf24c959e8 | barks.16-6a7a8a12 | char.teddy_arce | miserable | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 +dir | 5.11 |
-| 1ec15b20f3e701a1 | misc.2-4389673d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.14 |
+| 1ec15b20f3e701a1 | misc.2-6872d96d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.14 |
 | 1ee449074ff64658 | mission.9-9abfbc8d | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.63 |
-| 1ee9410740dd4d8a | misc.2-4389673d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.78 |
+| 1ee9410740dd4d8a | misc.2-6872d96d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.78 |
 | 200d687189c26420 | mission.9-9abfbc8d | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 3.85 |
 | 21411719fb1d517a | mission.5-ff0f48f3 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 names86089c9e | 4.28 |
-| 216ae325d758adf0 | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.06 |
+| 216ae325d758adf0 | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.06 |
 | 227e5a8158e4fe46 | mission.2-98261053 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.43 |
-| 2374416b2c793fd0 | misc.2-4389673d | char.teddy_arce | firm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.65 |
+| 2374416b2c793fd0 | misc.2-6872d96d | char.teddy_arce | firm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.65 |
 | 23bbba933c56f964 | mission.0-de27c259 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.81 |
 | 2537a2683de6da81 | mission.8-635a2369 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.76 |
-| 2658712feedbedbc | misc.2-4389673d | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 4.15 |
+| 2658712feedbedbc | misc.2-6872d96d | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 4.15 |
 | 2705eba3e3ca0fae | mission.0-de27c259 | char.teddy_arce | probing | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.99 |
 | 276425b41823ba25 | scenes.0-05adcd70 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.56 |
 | 27bff2e3e40fa830 | mission.6-1f407ca9 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.32 |
 | 28e87e7f04cb177c | mission.3-426751cc | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 0.83 |
-| 29dd6851ba4c4744 | misc.1-8de7b445 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 3.54 |
-| 2a2856eba1c87616 | misc.3-d17f69f5 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.90 |
+| 29dd6851ba4c4744 | misc.1-314b3e27 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 3.54 |
+| 2a2856eba1c87616 | misc.3-300c43b8 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.90 |
 | 2b87b08aee13f7fd | scenes.3-f3c2cfdb | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.27 |
 | 2c5d3bbcea5f7611 | scenes.3-f3c2cfdb | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 namesfc7b17f6 | 1.97 |
 | 2db049f26a8afe0b | mission.9-9abfbc8d | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 names46a30ca1 | 5.63 |
 | 2dcefedf22eb87ca | mission.8-635a2369 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.32 |
 | 2e4fa19d217f327c | mission.1-287427dc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.34 |
 | 2e76ebd9f3b1e976 | mission.5-ff0f48f3 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 names46a30ca1 | 4.16 |
-| 2e7cfa7d8a78cb68 | misc.1-8de7b445 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 2.69 |
+| 2e7cfa7d8a78cb68 | misc.1-314b3e27 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 2.69 |
 | 2efd4ab57dc0e4e8 | mission.3-426751cc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.37 |
 | 30f314b34eef095c | mission.0-de27c259 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.77 |
 | 31a8efe7694c3848 | mission.4-c573147a | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.60 |
-| 3337a6ab6817fd08 | misc.1-8de7b445 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.17 |
-| 33e8a20f9e2b6d44 | misc.1-8de7b445 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.50 |
+| 3337a6ab6817fd08 | misc.1-314b3e27 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.17 |
+| 33e8a20f9e2b6d44 | misc.1-314b3e27 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.50 |
 | 34ab8deeeb62d2c5 | mission.7-a4ada3e8 | char.teddy_arce | decisive | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 names3be7a8e8 | 4.53 |
 | 34cae3d72ff1ab7e | mission.5-ff0f48f3 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 namesaa9f122e | 3.42 |
 | 35d85d646c4a0047 | barks.3-4214e040 | char.teddy_arce | hollow | kokoro am_michael s0.88 p-0.5 g-3 lexa508c8c0 v1 +dir | 5.05 |
 | 3653c0d002f99c83 | barks.16-6a7a8a12 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 +dir | 4.20 |
-| 370e79fddd53c27e | misc.2-4389673d | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 2.61 |
+| 370e79fddd53c27e | misc.2-6872d96d | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 2.61 |
 | 3aa2fbcf902487e8 | mission.0-de27c259 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.58 |
 | 3b3aaf47c9bb943e | mission.5-ff0f48f3 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.18 |
 | 3fa0509c9b404db9 | scenes.0-05adcd70 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.07 |
 | 41691a46cba04dd7 | mission.0-de27c259 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.82 |
-| 418f1dbb84440dba | misc.1-8de7b445 | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 3.54 |
-| 4194c631517b3ffc | misc.1-8de7b445 | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 4.25 |
+| 418f1dbb84440dba | misc.1-314b3e27 | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 3.54 |
+| 4194c631517b3ffc | misc.1-314b3e27 | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 4.25 |
 | 420e95a58cad177c | mission.9-9abfbc8d | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 3.34 |
 | 44ce0e349dd27471 | mission.6-1f407ca9 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.52 |
-| 45b3ab5858c427cb | misc.2-4389673d | char.teddy_arce | embarrassed | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.05 |
+| 45b3ab5858c427cb | misc.2-6872d96d | char.teddy_arce | embarrassed | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.05 |
 | 460243cbdfb00908 | mission.0-de27c259 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.44 |
 | 466c7238cb94663d | mission.0-de27c259 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.88 |
 | 471712cb85170276 | mission.1-287427dc | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.15 |
-| 48054e72464ff5bb | misc.2-4389673d | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 3.29 |
-| 4b68cf4839326b41 | misc.1-8de7b445 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 namesfc7b17f6 | 4.41 |
-| 4b9ba1132b125958 | misc.1-8de7b445 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 4.31 |
-| 4bf9b074ce177727 | misc.1-8de7b445 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.37 |
-| 4c3ed1a923a81e9e | misc.3-d17f69f5 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.81 |
+| 48054e72464ff5bb | misc.2-6872d96d | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 3.29 |
+| 4b68cf4839326b41 | misc.1-314b3e27 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 namesfc7b17f6 | 4.41 |
+| 4b9ba1132b125958 | misc.1-314b3e27 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 4.31 |
+| 4bf9b074ce177727 | misc.1-314b3e27 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.37 |
+| 4c3ed1a923a81e9e | misc.3-300c43b8 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.81 |
 | 4cc3b8bffe315804 | scenes.0-05adcd70 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.47 |
 | 4d7ddcdde14ef4ca | mission.8-635a2369 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 6.44 |
-| 4ecc61ccc8ccd4bf | tails.1-19151a8f | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 7.91 |
+| 4ecc61ccc8ccd4bf | tails.0-af4aaba8 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 7.91 |
 | 4ee2cd087cb0f82d | barks.3-4214e040 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 +dir | 3.55 |
-| 4f7eb227eb7e4390 | tails.1-19151a8f | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.80 |
+| 4f7eb227eb7e4390 | tails.0-af4aaba8 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.80 |
 | 526909cd7ca75cae | scenes.0-05adcd70 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 3.07 |
 | 549695501042bfe5 | mission.3-426751cc | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.39 |
 | 55907253430a333a | mission.2-98261053 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.83 |
 | 5627ae080d51314b | mission.2-98261053 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.87 |
 | 5761ee2c023b7bf3 | mission.7-a4ada3e8 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.03 |
 | 57961350494ac3e9 | scenes.4-c0b8262d | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.74 |
-| 5886e4b9e965bdc4 | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.65 |
+| 5886e4b9e965bdc4 | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.65 |
 | 59ee58b741df970e | scenes.3-f3c2cfdb | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.68 |
-| 5b1d1c071be263fe | misc.1-8de7b445 | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 3.73 |
+| 5b1d1c071be263fe | misc.1-314b3e27 | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 3.73 |
 | 5b63b187d2dc0c84 | mission.1-287427dc | char.teddy_arce | deadpan | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.33 |
-| 5bb17a976dad1f42 | misc.2-4389673d | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.91 |
+| 5bb17a976dad1f42 | misc.2-6872d96d | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.91 |
 | 5d4f7a5c71e0210f | scenes.3-f3c2cfdb | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.94 |
-| 5d96003415b48f31 | tails.1-19151a8f | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.23 |
-| 5e03066bb7b07f40 | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.73 |
+| 5d96003415b48f31 | tails.0-af4aaba8 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.23 |
+| 5e03066bb7b07f40 | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.73 |
 | 5f17ab9e82ba5253 | mission.5-ff0f48f3 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 names4b768abd | 6.38 |
 | 602d9faa5dbe218f | mission.0-de27c259 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.64 |
 | 6392ec75e4fe1bbe | mission.8-635a2369 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 namesaa9f122e | 4.19 |
 | 63dd5b8c6ecb67c3 | mission.4-c573147a | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.19 |
-| 64e48cfd1003a22c | tails.1-19151a8f | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.47 |
+| 64e48cfd1003a22c | tails.0-af4aaba8 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.47 |
 | 666bd3a9ed8dc4cc | mission.2-98261053 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 names3be7a8e8 | 2.31 |
 | 66be68e3936f1f44 | mission.0-de27c259 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 0.89 |
 | 670471193d5c4c4e | mission.3-426751cc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.27 |
-| 68271b0f5f8c2b7c | misc.2-4389673d | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.77 |
-| 69dbc3489b987e43 | misc.2-4389673d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.38 |
+| 68271b0f5f8c2b7c | misc.2-6872d96d | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.77 |
+| 69dbc3489b987e43 | misc.2-6872d96d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.38 |
 | 69e73bae0eb52689 | barks.3-4214e040 | char.teddy_arce | shaken | kokoro am_michael s1.05 p0.5 g0 lexa508c8c0 v1 +dir | 3.83 |
-| 6a586701e0f26bcc | misc.3-d17f69f5 | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 4.21 |
+| 6a586701e0f26bcc | misc.3-300c43b8 | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 4.21 |
 | 6a8fad385857f26f | scenes.4-c0b8262d | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 6.16 |
 | 6b5d732f8039fa92 | mission.0-de27c259 | char.teddy_arce | honest | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.72 |
-| 6d31f6ae34f0ef09 | misc.2-4389673d | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.54 |
-| 6de5181da8690c26 | misc.1-8de7b445 | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 3.63 |
+| 6d31f6ae34f0ef09 | misc.2-6872d96d | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.54 |
+| 6de5181da8690c26 | misc.1-314b3e27 | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 3.63 |
 | 6f021e3501b72b32 | mission.6-1f407ca9 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.86 |
 | 703fb9a2dc3d8b71 | scenes.0-05adcd70 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.87 |
 | 70f5e956373bb53d | mission.0-de27c259 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.94 |
 | 7131aaf40fe30c83 | mission.7-a4ada3e8 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.69 |
 | 71cbce51f0ba6552 | mission.0-de27c259 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.67 |
 | 7225f36b01f360c2 | barks.3-4214e040 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 +dir | 2.88 |
-| 7338c2f7647a95fe | misc.3-d17f69f5 | char.teddy_arce | neutral | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.79 |
-| 73713581fc842da6 | misc.2-4389673d | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.42 |
-| 7401ed7dc562cd62 | misc.2-4389673d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.29 |
+| 7338c2f7647a95fe | misc.3-300c43b8 | char.teddy_arce | neutral | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.79 |
+| 73713581fc842da6 | misc.2-6872d96d | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.42 |
+| 7401ed7dc562cd62 | misc.2-6872d96d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.29 |
 | 74b0a7778fb01508 | mission.1-287427dc | char.teddy_arce | firm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.50 |
 | 757baa11dc6ba430 | mission.3-426751cc | char.teddy_arce | curious | kokoro am_michael s1.02 p0 g0 lexa508c8c0 v1 | 1.87 |
 | 758ba55adae55301 | mission.3-426751cc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 namesfc7b17f6 | 4.00 |
 | 7679bb6f4d05e08a | mission.1-287427dc | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.07 |
 | 767f9bd0e0498e27 | mission.3-426751cc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.31 |
-| 76d13a810c58d976 | misc.1-8de7b445 | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 3.91 |
-| 7857bfbf5f85cf02 | misc.1-8de7b445 | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 2.81 |
-| 78e7592da2c85f38 | misc.3-d17f69f5 | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 2.94 |
-| 79d90667e7eae220 | misc.2-4389673d | char.teddy_arce | disgusted | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.74 |
+| 76d13a810c58d976 | misc.1-314b3e27 | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 3.91 |
+| 7857bfbf5f85cf02 | misc.1-314b3e27 | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 2.81 |
+| 78e7592da2c85f38 | misc.3-300c43b8 | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 2.94 |
+| 79d90667e7eae220 | misc.2-6872d96d | char.teddy_arce | disgusted | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.74 |
 | 7abd3ff1d472f786 | mission.8-635a2369 | char.teddy_arce | low | kokoro am_michael s0.95 p-0.5 g-3 lexa508c8c0 v1 | 4.07 |
 | 7ae66202d9b4f4a5 | mission.3-426751cc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.51 |
 | 7b65c025ef73138a | mission.9-9abfbc8d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 names4878fc86 | 4.98 |
 | 7bf910ed48ce1f76 | mission.2-98261053 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.60 |
 | 7c6fa66f660c2ffc | mission.6-1f407ca9 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.54 |
-| 7da0d5d36c7a28e8 | misc.1-8de7b445 | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 3.24 |
-| 7e38bbad09daf95a | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.06 |
-| 7e9c2d4fccda780a | tails.1-19151a8f | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 names3be7a8e8 | 2.64 |
+| 7da0d5d36c7a28e8 | misc.1-314b3e27 | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 3.24 |
+| 7e38bbad09daf95a | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.06 |
+| 7e9c2d4fccda780a | tails.0-af4aaba8 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 names3be7a8e8 | 2.64 |
 | 8074f62360248e9c | mission.9-9abfbc8d | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 names3be7a8e8 | 5.58 |
 | 80902e9f0e115976 | mission.8-635a2369 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.05 |
 | 809ebb48a8346035 | mission.9-9abfbc8d | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 namesaa9f122e | 4.18 |
 | 80b6454e3d1827bd | mission.7-a4ada3e8 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.41 |
-| 8357e0d461639a7b | misc.3-d17f69f5 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 2.36 |
+| 8357e0d461639a7b | misc.3-300c43b8 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 2.36 |
 | 838692b04207be1f | mission.1-287427dc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.44 |
 | 83d84b9938722ada | mission.1-287427dc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 namesf3317716 | 3.96 |
 | 83e1ab8ca19e0177 | mission.1-287427dc | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.97 |
@@ -1345,9 +1342,9 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 86614640d195884b | mission.2-98261053 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.99 |
 | 881f9053f32c8f04 | mission.8-635a2369 | char.teddy_arce | low | kokoro am_michael s0.95 p-0.5 g-3 lexa508c8c0 v1 namesaa9f122e | 5.49 |
 | 8b572ab67e8fea4d | scenes.0-05adcd70 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 3.48 |
-| 8c37b6fdcf4b4b80 | misc.3-d17f69f5 | char.teddy_arce | neutral | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.65 |
-| 8e6b1092c66683a3 | misc.3-d17f69f5 | char.teddy_arce | wry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.61 |
-| 8feac01336edfa74 | misc.3-d17f69f5 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.95 |
+| 8c37b6fdcf4b4b80 | misc.3-300c43b8 | char.teddy_arce | neutral | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.65 |
+| 8e6b1092c66683a3 | misc.3-300c43b8 | char.teddy_arce | wry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.61 |
+| 8feac01336edfa74 | misc.3-300c43b8 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.95 |
 | 92fe8cf318c656da | mission.2-98261053 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 1.72 |
 | 93838ce9e587a9c8 | mission.1-287427dc | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.82 |
 | 9528a407d2fca31e | mission.0-de27c259 | char.teddy_arce | breathless | kokoro am_michael s1.05 p0.3 g2 lexa508c8c0 v1 | 2.86 |
@@ -1360,8 +1357,8 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 9af871117c342270 | mission.8-635a2369 | char.teddy_arce | low | kokoro am_michael s0.95 p-0.5 g-3 lexa508c8c0 v1 namesaa9f122e | 4.96 |
 | 9f2828fad69bf015 | mission.2-98261053 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.43 |
 | 9fa4b87e4de2b693 | mission.2-98261053 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 6.56 |
-| a20438d368b0daa8 | misc.3-d17f69f5 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.37 |
-| a37210010ef60812 | misc.1-8de7b445 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.56 |
+| a20438d368b0daa8 | misc.2-6872d96d | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.37 |
+| a37210010ef60812 | misc.1-314b3e27 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.56 |
 | a4e2f019f73c78ca | mission.3-426751cc | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.32 |
 | a5950bc21f776b49 | mission.0-de27c259 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.34 |
 | a6c12cc1642e9aaa | mission.4-c573147a | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.67 |
@@ -1369,15 +1366,15 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | a6dfed33b273d28c | mission.8-635a2369 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.47 |
 | aa66b512f3aa177f | mission.3-426751cc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.20 |
 | aaca95a9d8f838ea | mission.6-1f407ca9 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.62 |
-| ac130e86c5673d1d | misc.3-d17f69f5 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.92 |
-| ac7e1235e361c03a | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 2.39 |
+| ac130e86c5673d1d | misc.3-300c43b8 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.92 |
+| ac7e1235e361c03a | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 2.39 |
 | add47dbbb45544b6 | mission.6-1f407ca9 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.11 |
 | ae112d9396ae3128 | mission.2-98261053 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.02 |
-| ae4853dca5bd8c0d | misc.2-4389673d | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 2.69 |
+| ae4853dca5bd8c0d | misc.2-6872d96d | char.teddy_arce | rueful | kokoro am_michael s0.93 p-0.5 g-3 lexa508c8c0 v1 | 2.69 |
 | aeaeb9c182113682 | mission.3-426751cc | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 3.56 |
 | aeaf9607913d004e | mission.0-de27c259 | char.teddy_arce | evasive | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 2.39 |
 | aecef2531b3816b8 | scenes.4-c0b8262d | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.61 |
-| aeed49498ba48576 | misc.3-d17f69f5 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.19 |
+| aeed49498ba48576 | misc.3-300c43b8 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.19 |
 | afd231c8bf44b1ab | scenes.0-05adcd70 | char.teddy_arce | earnest | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.30 |
 | b089cb84baa0f3a5 | mission.0-de27c259 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.89 |
 | b1153ef40e421075 | mission.1-287427dc | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.16 |
@@ -1385,27 +1382,27 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | b29eb8fa5cb185bf | misc.0-6e1cfeb3 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.16 |
 | b390da984ec44c3b | mission.3-426751cc | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 4.42 |
 | b491242bfa273004 | mission.2-98261053 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 4.08 |
-| b686b40ebff6a0b5 | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.05 |
+| b686b40ebff6a0b5 | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.05 |
 | b75b2dc6707ae60f | mission.1-287427dc | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.50 |
-| b83a53da8a490777 | misc.3-d17f69f5 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.71 |
+| b83a53da8a490777 | misc.3-300c43b8 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.71 |
 | b8b85a2848975491 | barks.3-4214e040 | char.teddy_arce | relieved | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 +dir | 4.32 |
-| b948edbbffa2bdae | misc.2-4389673d | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.04 |
+| b948edbbffa2bdae | misc.2-6872d96d | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.04 |
 | bdbb028c90f2c4eb | barks.16-6a7a8a12 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 +dir | 3.63 |
-| be961623e4d252f4 | tails.1-19151a8f | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.03 |
-| bf3c394e7aed510b | misc.3-d17f69f5 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 2.70 |
-| bf7f05dce91feca5 | tails.1-19151a8f | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 1.91 |
-| c088ea86db4691a3 | misc.1-8de7b445 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.03 |
+| be961623e4d252f4 | tails.0-af4aaba8 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.03 |
+| bf3c394e7aed510b | misc.3-300c43b8 | char.teddy_arce | focused | kokoro am_michael s1.08 p0 g0 lexa508c8c0 v1 | 2.70 |
+| bf7f05dce91feca5 | tails.0-af4aaba8 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 1.91 |
+| c088ea86db4691a3 | misc.1-314b3e27 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.03 |
 | c118319432155e27 | mission.5-ff0f48f3 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.62 |
 | c2ad6c27857eed74 | mission.2-98261053 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.12 |
 | c3dbd8a756269e00 | scenes.0-05adcd70 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 3.26 |
 | c472e43b4b277806 | mission.5-ff0f48f3 | char.teddy_arce | grateful | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 1.22 |
 | c4e151efadec0dce | mission.0-de27c259 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.36 |
-| c53538235316ce54 | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.57 |
+| c53538235316ce54 | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.57 |
 | c5ff4387a9de2528 | mission.8-635a2369 | char.teddy_arce | decided | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.96 |
 | c664feb2b06b0cbd | mission.1-287427dc | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.76 |
 | c6a17136ff8115c1 | barks.16-6a7a8a12 | char.teddy_arce | groggy | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 +dir | 5.35 |
 | c751c1e0792777dd | mission.0-de27c259 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 5.56 |
-| c8fa08b6f95cfa65 | misc.2-4389673d | char.teddy_arce | wry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.88 |
+| c8fa08b6f95cfa65 | misc.2-6872d96d | char.teddy_arce | wry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.88 |
 | ca294d6df427cbb4 | mission.4-c573147a | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 2.17 |
 | cb970c303c49125d | mission.2-98261053 | char.teddy_arce | startled | kokoro am_michael s1.05 p0.5 g2 lexa508c8c0 v1 | 3.30 |
 | cced454769c09184 | mission.0-de27c259 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.01 |
@@ -1413,11 +1410,11 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d04b02157a23b13c | misc.0-6e1cfeb3 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.97 |
 | d04f049eb4050363 | mission.9-9abfbc8d | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 namesaa9f122e | 4.84 |
 | d052ac628bf50383 | mission.2-98261053 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.31 |
-| d09ab24a53a7d121 | tails.1-19151a8f | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.86 |
-| d2f435e3bf4e898a | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.46 |
+| d09ab24a53a7d121 | tails.0-af4aaba8 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.86 |
+| d2f435e3bf4e898a | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.46 |
 | d32e63d90f4bd72c | scenes.3-f3c2cfdb | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 2.01 |
-| d37456fd4c1aee86 | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.29 |
-| d5fa87889bedb7eb | misc.1-8de7b445 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.47 |
+| d37456fd4c1aee86 | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.29 |
+| d5fa87889bedb7eb | misc.1-314b3e27 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.47 |
 | d6b04af876a8fcb1 | mission.7-a4ada3e8 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.78 |
 | d8ef582b89ade00a | mission.8-635a2369 | char.teddy_arce | decided | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 names46a30ca1 | 4.19 |
 | d8ffea0e71dccc0f | mission.2-98261053 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.97 |
@@ -1426,23 +1423,23 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | dc03ff6f12f35254 | mission.5-ff0f48f3 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 7.05 |
 | dd1dd843b1dc0bf2 | mission.2-98261053 | char.teddy_arce | breathless | kokoro am_michael s1.05 p0.3 g2 lexa508c8c0 v1 | 3.07 |
 | ddf61733d4e9e88e | scenes.0-05adcd70 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 2.78 |
-| de16a9fbb75aeef2 | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.36 |
-| df0f7ade472085e1 | misc.1-8de7b445 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.66 |
-| e0ad25d04d404f5f | misc.2-4389673d | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 3.36 |
-| e13a7a9362b09988 | misc.1-8de7b445 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.09 |
+| de16a9fbb75aeef2 | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.36 |
+| df0f7ade472085e1 | misc.1-314b3e27 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.66 |
+| e0ad25d04d404f5f | misc.2-6872d96d | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 3.36 |
+| e13a7a9362b09988 | misc.1-314b3e27 | char.teddy_arce | dry | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.09 |
 | e20a03dc227f4333 | mission.7-a4ada3e8 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.55 |
 | e3e9184c3367557d | mission.3-426751cc | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.30 |
 | e41583fedb43f09f | mission.5-ff0f48f3 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.93 |
-| e44c1da7fbfe6fe0 | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 2.27 |
+| e44c1da7fbfe6fe0 | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 2.27 |
 | e491dc5552785e8e | scenes.0-05adcd70 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 4.43 |
 | e849a880f5a71011 | mission.7-a4ada3e8 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.13 |
-| e86e88cfe111e56a | misc.1-8de7b445 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.42 |
-| e8ea500bf8d12d12 | misc.3-d17f69f5 | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 5.08 |
+| e86e88cfe111e56a | misc.1-314b3e27 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.42 |
+| e8ea500bf8d12d12 | misc.3-300c43b8 | char.teddy_arce | grim | kokoro am_michael s0.88 p0 g0 lexa508c8c0 v1 | 5.08 |
 | e904314e701587e5 | mission.2-98261053 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.12 |
 | e998041a120f2585 | mission.5-ff0f48f3 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.92 |
 | ea3fe014602412c1 | mission.2-98261053 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 1.83 |
 | ea946d6bdb75b868 | mission.7-a4ada3e8 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 4.75 |
-| ecdbc88faaf82da6 | misc.1-8de7b445 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.22 |
+| ecdbc88faaf82da6 | misc.1-314b3e27 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.22 |
 | ecf5bbf9c8717168 | mission.7-a4ada3e8 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 5.26 |
 | eee8feec82d9f7bb | mission.4-c573147a | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 4.70 |
 | ef4518b1dbca4fbe | mission.6-1f407ca9 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 0.83 |
@@ -1451,10 +1448,10 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f0f074c54249cf3a | mission.5-ff0f48f3 | char.teddy_arce | warm | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 1.41 |
 | f1a36c62d8a8b58d | mission.7-a4ada3e8 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.85 |
 | f1ac7144e8111099 | scenes.0-05adcd70 | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 | 2.68 |
-| f24ee17bfe95e052 | misc.1-8de7b445 | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 2.75 |
+| f24ee17bfe95e052 | misc.1-314b3e27 | char.teddy_arce | winded | kokoro am_michael s1.08 p0.3 g2 lexa508c8c0 v1 | 2.75 |
 | f32d31f97a669e50 | mission.9-9abfbc8d | char.teddy_arce | quiet | kokoro am_michael s0.97 p0 g-1 lexa508c8c0 v1 names46a30ca1 | 3.98 |
 | f4457b0068772f69 | mission.8-635a2369 | char.teddy_arce | flat | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 | 3.13 |
-| f6a6b44ba20c325c | misc.1-8de7b445 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 3.80 |
+| f6a6b44ba20c325c | misc.1-314b3e27 | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 | 3.80 |
 | f728189ba676cf76 | scenes.0-05adcd70 | char.teddy_arce | inner | kokoro am_michael s0.97 p0 g-3 dry lexa508c8c0 v1 | 3.95 |
 | f7b2ad45063b7e9a | mission.3-426751cc | char.teddy_arce | tired | kokoro am_michael s0.94 p-0.5 g-3 lexa508c8c0 v1 namesfc7b17f6 | 5.19 |
 | f84a3536dd8bdeb7 | mission.8-635a2369 | char.teddy_arce | cold | kokoro am_michael s1 p0 g0 lexa508c8c0 v1 namesaa9f122e | 4.72 |
@@ -1505,42 +1502,42 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | ebd937a55bde26c0 | mission.2-98261053 | char.vic_prentiss | friendly | kokoro am_fenrir s1.02 p2 g0 lexa508c8c0 v1 | 4.30 |
 | f898f5b98269ea78 | mission.7-a4ada3e8 | char.vic_prentiss | startled | kokoro am_fenrir s1.05 p2.5 g2 lexa508c8c0 v1 | 5.64 |
 | fdefe6ef5a9496ae | mission.5-ff0f48f3 | char.vic_prentiss | friendly | kokoro am_fenrir s1.02 p2 g0 lexa508c8c0 v1 | 5.66 |
-| 5589652533f03f14 | tails.1-19151a8f | char.walter_feeney | whisper | kokoro am_michael s0.94 p1 g-3 whisper1 lexa508c8c0 v1 | 5.32 |
-| 59b292318274490a | tails.1-19151a8f | char.walter_feeney | low | kokoro am_michael s0.893 p0.5 g-3 lexa508c8c0 v1 | 6.41 |
-| 7155f6309c4c3fcb | tails.1-19151a8f | char.walter_feeney | low | kokoro am_michael s0.893 p0.5 g-3 lexa508c8c0 v1 | 5.49 |
-| 875a45ae9cbb69b9 | tails.1-19151a8f | char.walter_feeney | precise | kokoro am_michael s0.94 p1 g0 lexa508c8c0 v1 | 5.25 |
-| abe81f28b22add11 | tails.1-19151a8f | char.walter_feeney | whisper | kokoro am_michael s0.94 p1 g-3 whisper1 lexa508c8c0 v1 | 4.07 |
-| c8974c5b4c4147d2 | tails.1-19151a8f | char.walter_feeney | precise | kokoro am_michael s0.94 p1 g0 lexa508c8c0 v1 | 5.13 |
-| f30ac34d4c82b4c0 | tails.1-19151a8f | char.walter_feeney | whisper | kokoro am_michael s0.94 p1 g-3 whisper1 lexa508c8c0 v1 | 3.98 |
-| 073923e43e617c11 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.33 |
+| 5589652533f03f14 | tails.0-af4aaba8 | char.walter_feeney | whisper | kokoro am_michael s0.94 p1 g-3 whisper1 lexa508c8c0 v1 | 5.32 |
+| 59b292318274490a | tails.0-af4aaba8 | char.walter_feeney | low | kokoro am_michael s0.893 p0.5 g-3 lexa508c8c0 v1 | 6.41 |
+| 7155f6309c4c3fcb | tails.0-af4aaba8 | char.walter_feeney | low | kokoro am_michael s0.893 p0.5 g-3 lexa508c8c0 v1 | 5.49 |
+| 875a45ae9cbb69b9 | tails.0-af4aaba8 | char.walter_feeney | precise | kokoro am_michael s0.94 p1 g0 lexa508c8c0 v1 | 5.25 |
+| abe81f28b22add11 | tails.0-af4aaba8 | char.walter_feeney | whisper | kokoro am_michael s0.94 p1 g-3 whisper1 lexa508c8c0 v1 | 4.07 |
+| c8974c5b4c4147d2 | tails.0-af4aaba8 | char.walter_feeney | precise | kokoro am_michael s0.94 p1 g0 lexa508c8c0 v1 | 5.13 |
+| f30ac34d4c82b4c0 | tails.0-af4aaba8 | char.walter_feeney | whisper | kokoro am_michael s0.94 p1 g-3 whisper1 lexa508c8c0 v1 | 3.98 |
+| 073923e43e617c11 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.33 |
 | 0db11daec06cfb25 | mission.2-98261053 | char.walter_hollis | angry | kokoro am_onyx s0.968 p0 g1 lexa508c8c0 v1 | 6.19 |
-| 11306d3e603cdc81 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.38 |
+| 11306d3e603cdc81 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.38 |
 | 14a68cc5156a3062 | mission.0-de27c259 | char.walter_hollis | serious | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 4.03 |
 | 1502b3ca3b52e211 | scenes.0-05adcd70 | char.walter_hollis | cheerful | kokoro am_onyx s0.968 p0.2 g0 lexa508c8c0 v1 | 6.33 |
-| 1a04d2c968770a68 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.27 |
-| 1a6fdf3cc43891cf | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.18 |
+| 1a04d2c968770a68 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.27 |
+| 1a6fdf3cc43891cf | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.18 |
 | 3af45297e8883152 | mission.0-de27c259 | char.walter_hollis | cheerful | kokoro am_onyx s0.968 p0.2 g0 lexa508c8c0 v1 names5410b290 | 5.07 |
-| 3bc33d4251078eb7 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.70 |
-| 3bd135b915c523f4 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.24 |
+| 3bc33d4251078eb7 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.70 |
+| 3bd135b915c523f4 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.24 |
 | 3ca746dd5e7c503a | mission.0-de27c259 | char.walter_hollis | cheerful | kokoro am_onyx s0.968 p0.2 g0 lexa508c8c0 v1 | 5.93 |
 | 51227f0c22db22b1 | mission.0-de27c259 | char.walter_hollis | cheerful | kokoro am_onyx s0.968 p0.2 g0 lexa508c8c0 v1 | 4.99 |
 | 5a884542794b2ad7 | mission.0-de27c259 | char.walter_hollis | puzzled | kokoro am_onyx s0.959 p0.2 g0 lexa508c8c0 v1 | 4.68 |
-| 5dd7866ca0cce317 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.23 |
+| 5dd7866ca0cce317 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.23 |
 | 611a0a5aeac2e4ff | mission.0-de27c259 | char.walter_hollis | cheerful | kokoro am_onyx s0.968 p0.2 g0 lexa508c8c0 v1 | 5.08 |
-| 6d964d3bbb751290 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.76 |
-| 712424df473d3624 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 6.74 |
-| 75d1e68bf7d06dac | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 8.00 |
+| 6d964d3bbb751290 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.76 |
+| 712424df473d3624 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 6.74 |
+| 75d1e68bf7d06dac | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 8.00 |
 | 91d6bfc26c267ca5 | mission.0-de27c259 | char.walter_hollis | cheerful | kokoro am_onyx s0.968 p0.2 g0 lexa508c8c0 v1 | 4.55 |
-| 94cb83a197381382 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 6.87 |
-| 9b8371d1fb5fd750 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.93 |
-| a100ec9278289b25 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 6.36 |
-| abaddeaf3018ee60 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.53 |
-| b4dfa7d0302ae97d | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.88 |
-| c0eff2a6229a000b | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.28 |
-| d34f14994ca9c530 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.23 |
-| da617d3bcc9df638 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.50 |
-| e1fcbcbe868250dd | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 6.06 |
-| fedce76fdbb83e24 | misc.3-d17f69f5 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.51 |
+| 94cb83a197381382 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 6.87 |
+| 9b8371d1fb5fd750 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.93 |
+| a100ec9278289b25 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 6.36 |
+| abaddeaf3018ee60 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.53 |
+| b4dfa7d0302ae97d | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.88 |
+| c0eff2a6229a000b | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.28 |
+| d34f14994ca9c530 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.23 |
+| da617d3bcc9df638 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 5.50 |
+| e1fcbcbe868250dd | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 6.06 |
+| fedce76fdbb83e24 | misc.3-300c43b8 | char.walter_hollis | warm | kokoro am_onyx s0.94 p0 g0 lexa508c8c0 v1 | 7.51 |
 | 00c21b7e23ccfe1d | mission.3-426751cc | char.yiannis_doukas | blunt | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.50 |
 | 0bb6d38047ff4387 | mission.4-c573147a | char.yiannis_doukas | blunt | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 4.28 |
 | 1de4ce116bd4be1c | mission.5-ff0f48f3 | char.yiannis_doukas | blunt | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.77 |
@@ -4877,7 +4874,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | c3c9a4b1169642b8 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.40 |
 | c3d0aa75c7a860e0 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.59 |
 | c3d908b651371f0f | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.41 |
-| c415c630b04afe53 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
+| c415c630b04afe53 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
 | c4408e885677af29 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.67 |
 | c494889e38e4926b | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.70 |
 | c49895e8c359ee6b | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.49 |
@@ -4887,38 +4884,38 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | c51a3f42140283c7 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.66 |
 | c5305cf6df103f43 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.58 |
 | c548fa32e0af85e3 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.30 |
-| c56d2fa3a715f1c6 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.98 |
+| c56d2fa3a715f1c6 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.98 |
 | c5aa0d4b65cfb4da | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.84 |
 | c5ddbe73eee0e87c | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.94 |
 | c6519a89d57b417c | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.75 |
-| c6647bd26413cd21 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.76 |
+| c6647bd26413cd21 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.76 |
 | c66e322ca61f66c9 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.54 |
 | c6908b8c0bfbd697 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.58 |
 | c6921378105e2855 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.16 |
 | c6c88546153b1e81 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.45 |
 | c6ccd2a4f02b4817 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.34 |
 | c6e7eeaccd13df05 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.62 |
-| c71bc45e595b066b | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.98 |
+| c71bc45e595b066b | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.98 |
 | c721a0d986e4dcf2 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.31 |
-| c7717e998d349f80 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
+| c7717e998d349f80 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
 | c7abf53eae1dafad | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.83 |
 | c7b7a5e967b16068 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.46 |
 | c7d8b5874bb36436 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.42 |
-| c7f8f6b8084eddab | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
+| c7f8f6b8084eddab | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
 | c8487f30c2581fe9 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.61 |
-| c8b7966a86d354f5 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.92 |
+| c8b7966a86d354f5 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.92 |
 | c8edf5882d8b8ccd | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.93 |
 | c9478cd376c31dfe | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.49 |
 | c94e349056ec1223 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
 | c9c673ac617528b5 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.61 |
 | c9c6d710303bd7b9 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.52 |
-| c9fc76cdd443bb46 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.78 |
+| c9fc76cdd443bb46 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.78 |
 | ca480b49068c2a60 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.92 |
 | ca58baec338fed4f | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.58 |
 | ca5a53e154d00070 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.63 |
 | ca702ac33946a384 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.50 |
 | cac0b55a82c33443 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.41 |
-| caf3a47e401f323d | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.78 |
+| caf3a47e401f323d | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.78 |
 | cb3bf7e649a4ee0b | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.89 |
 | cb3eef6eaa6cf1cd | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.66 |
 | cb5d66b26f1b360f | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.17 |
@@ -4930,15 +4927,15 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | cc0defbe8f24c337 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.12 |
 | cc1dba58472ca793 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.73 |
 | cc7d10a99a542584 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.56 |
-| cc936db6ed7e987d | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.82 |
+| cc936db6ed7e987d | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.82 |
 | ccc37bdcb50a5a99 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.54 |
 | ccc54f642010aa43 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.93 |
 | ccf2aec74c004d7e | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.40 |
 | cd132688dae82329 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.58 |
 | cd15fe2c0494bf53 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.67 |
-| cd24bc38f418d43f | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.99 |
+| cd24bc38f418d43f | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.99 |
 | cd3c929784843efe | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.63 |
-| cd520d954c78c2ae | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.06 |
+| cd520d954c78c2ae | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.06 |
 | cd54f7b14aa0d4ca | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.66 |
 | cd9c720b62156afc | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.53 |
 | cdb152d411aed2d9 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.21 |
@@ -4947,7 +4944,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | cdca3fca4c23e84f | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.55 |
 | cddb56b0023dd4e7 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.60 |
 | cdefac2a0d422adf | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.54 |
-| ce11e6d607073ee3 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.07 |
+| ce11e6d607073ee3 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.07 |
 | ce15fb705edf5edf | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.61 |
 | ce1fbe017488a82c | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.55 |
 | ce3f4d7af0044bd3 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.75 |
@@ -4971,9 +4968,9 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d06fcf013079afd2 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.75 |
 | d0ddc5cda154e9c2 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.17 |
 | d10ec18a4175bd5b | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.62 |
-| d11ad68988f18b7a | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.91 |
+| d11ad68988f18b7a | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.91 |
 | d14cc55ea80570a1 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.56 |
-| d15a39ff9cd593e0 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
+| d15a39ff9cd593e0 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
 | d1839d41e5870b1c | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.57 |
 | d18a6152de861bab | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.83 |
 | d19afd1afe8c6c87 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.92 |
@@ -4982,8 +4979,8 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d1c09293d374f3c2 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.60 |
 | d1c8984b62630c04 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.44 |
 | d1ee95c4816261c5 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.63 |
-| d1f459287456196f | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
-| d21f3b08bfd404a3 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.97 |
+| d1f459287456196f | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
+| d21f3b08bfd404a3 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.97 |
 | d2264385af36156c | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.04 |
 | d22c2025adf6d310 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.55 |
 | d22d45313cafe882 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.64 |
@@ -4993,12 +4990,12 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d349dde227839f75 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.99 |
 | d359ffa7f0e8dade | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.70 |
 | d38d781654ccb9cf | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.43 |
-| d391c00aa55972af | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.14 |
+| d391c00aa55972af | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.14 |
 | d3a57dbab66b3c73 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.00 |
 | d3c631191ec6fe94 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.19 |
 | d41c510b4f254376 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.49 |
 | d44bbd42ff510711 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.54 |
-| d4888325bbdd20f2 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.74 |
+| d4888325bbdd20f2 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.74 |
 | d4900ba2bbf705bb | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.45 |
 | d4d95fdf79c0ea82 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.82 |
 | d4fac243dc5a4580 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.60 |
@@ -5024,13 +5021,13 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d8424561ae642932 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.44 |
 | d8bf9c1dbede4ad8 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.59 |
 | d8d0a11dce190a7e | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.54 |
-| d8ec2af753d6a524 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.16 |
+| d8ec2af753d6a524 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.16 |
 | d9c0b3b85d0e90b1 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.91 |
 | d9e219cfd115c4f8 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.53 |
 | d9f19fdb7422eb5e | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.53 |
 | da201933c0137236 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.47 |
 | da3f541a76b92ef3 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.49 |
-| da6835dc01f37f1d | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.87 |
+| da6835dc01f37f1d | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.87 |
 | da6e24d2a0c5bf41 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
 | da72bca799868a68 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.73 |
 | da7cab12eab628df | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 2.33 |
@@ -5041,30 +5038,30 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | db2a59b6957b279b | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.68 |
 | db408de2e0f34e6f | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.48 |
 | db4679b43cb4d931 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.32 |
-| db4b850e8f8eed8d | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.07 |
+| db4b850e8f8eed8d | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.07 |
 | db5ec8dac8264453 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.68 |
 | db685026a628dd13 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.27 |
 | dbaaac6356bbccda | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.74 |
 | dc17d8ce14fd763f | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.55 |
-| dc42073e2dfad9b1 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.79 |
+| dc42073e2dfad9b1 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.79 |
 | dca06fd53ddf05ae | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.73 |
-| dcc657852f61faa0 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
+| dcc657852f61faa0 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
 | dcf80262f9582fa5 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.14 |
 | dd467a8881f05ed1 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.27 |
 | dd70dc61e69a33f6 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.47 |
 | ddb28ccdb7809ad4 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.79 |
 | de0d0485e54d2864 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.61 |
 | de3b4e006a797edb | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.61 |
-| de9aa3a9c68a6196 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.94 |
+| de9aa3a9c68a6196 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.94 |
 | dea1111f10b0e0e2 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.50 |
 | ded0f4907d8aa53b | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.48 |
 | def33a13e8bb850e | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.62 |
 | df124e3e2e2ca169 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.66 |
-| df1f88571d486f46 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.19 |
+| df1f88571d486f46 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.19 |
 | df23a3f3e2fc53fe | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.56 |
 | df491342124df2a1 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.63 |
 | df63d944dc532a29 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.39 |
-| df96cdfe75a3426b | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.70 |
+| df96cdfe75a3426b | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.70 |
 | df9be822080dd4ed | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.40 |
 | dfa3022f155ca84e | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.17 |
 | dfb8a430e81f93eb | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.40 |
@@ -5076,17 +5073,17 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | e1003c993f22750a | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.71 |
 | e11277966313132d | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.64 |
 | e133a33a631f5ee3 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.72 |
-| e161f74f6f78885a | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.04 |
-| e177061bfaa20fd2 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.89 |
+| e161f74f6f78885a | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.04 |
+| e177061bfaa20fd2 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.89 |
 | e188f6972eb15a82 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.92 |
-| e191a600f2a21dff | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.75 |
+| e191a600f2a21dff | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.75 |
 | e28302578ba70c02 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.39 |
 | e294b860dfda1d9b | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.63 |
 | e2a40b28f6572535 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.65 |
 | e315886ccb98bb63 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.42 |
 | e325296edba00abd | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.59 |
 | e3603d172cf83dc2 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.91 |
-| e3a3f923f307421c | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.77 |
+| e3a3f923f307421c | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.77 |
 | e3cbdc41f56ffbec | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.49 |
 | e3f44539acda1c7e | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.74 |
 | e42c7fa5ba719bec | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.72 |
@@ -5100,37 +5097,37 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | e5892c1998fd6670 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.39 |
 | e592c1661542f44b | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.60 |
 | e5bee56ad4f4d619 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.67 |
-| e5ebcdbdbb4bc02a | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.91 |
+| e5ebcdbdbb4bc02a | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.91 |
 | e65619203e75a165 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.61 |
 | e679252f248d232a | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.61 |
 | e69d3aab9f2cafb4 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.40 |
 | e6eb243334f1d52c | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.79 |
 | e6ffa2f72468661a | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.47 |
-| e705c7230048977e | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.76 |
+| e705c7230048977e | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.76 |
 | e7b7cb9c26c45d8f | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.84 |
-| e7ed2a889bb054c3 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.71 |
+| e7ed2a889bb054c3 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.71 |
 | e7feaebd6f34b6c0 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.53 |
-| e829423e794b6c85 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.87 |
+| e829423e794b6c85 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.87 |
 | e83626bfc339ccd4 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.50 |
-| e83bbad5f535925a | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.75 |
+| e83bbad5f535925a | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.75 |
 | e857b0a49feb1a89 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.46 |
 | e85fcc8f947ceef0 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.54 |
 | e86519b1c174bdb2 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.83 |
-| e89d537f968a166c | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.62 |
+| e89d537f968a166c | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.62 |
 | e8a01165a05fe99e | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.62 |
 | e8d8ea8f8e7a600e | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.92 |
 | e90806a42f547421 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.55 |
 | e92dac063b84281f | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.46 |
-| e93ca94911e378e0 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.72 |
+| e93ca94911e378e0 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.72 |
 | e94b0a9aaa82b92b | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.44 |
 | e9a10736f791a66d | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.72 |
-| e9b99471fb532d62 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.00 |
+| e9b99471fb532d62 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.00 |
 | e9ee364c2632c1f3 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.69 |
 | ea32787b63eac5fa | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
 | ea362596d78d28b3 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.14 |
 | ea46e4a67e46cecb | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.60 |
 | eaaf812be195717c | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.41 |
-| eab4f1697c04ebd8 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.82 |
+| eab4f1697c04ebd8 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.82 |
 | eac7c3e8742d651b | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.21 |
 | ead55f7c4ffffc67 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.55 |
 | ead9b1045a23a489 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.42 |
@@ -5154,7 +5151,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | ed6c0a9b7004db08 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.44 |
 | ed8f6fdd5c6b032c | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.54 |
 | ed9961f83b5fd091 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.73 |
-| eda5fd2f996fb09a | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.79 |
+| eda5fd2f996fb09a | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.79 |
 | edb04e7754ba0180 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.72 |
 | edb5f2e3fee02a78 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.62 |
 | edcfd2a59ebd7464 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.53 |
@@ -5163,17 +5160,17 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | ee6ab1d5cd86cc10 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.75 |
 | ee9dc239bd905884 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.80 |
 | eebd03a87b928ce7 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.62 |
-| eedce4cc3cf4d93f | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.79 |
+| eedce4cc3cf4d93f | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.79 |
 | ef203a42f31a2a2b | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.43 |
 | ef2a51dd767e6cda | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.75 |
 | ef327a709e80c523 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.52 |
 | ef3f3a02b95b81d9 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.58 |
 | ef480c3a8041c65f | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.41 |
 | ef74768508692b68 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.80 |
-| ef7d43bde2e1d0bc | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.00 |
+| ef7d43bde2e1d0bc | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.00 |
 | ef7d745c75207cad | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.21 |
 | ef8ea268b06dfd8f | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.64 |
-| ef929fa65ce2c89f | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.97 |
+| ef929fa65ce2c89f | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.97 |
 | efae4e65bcbaf246 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.54 |
 | efeac92fe18b6252 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.42 |
 | efeb2c9146fbce9a | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.67 |
@@ -5182,13 +5179,13 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f079a12f41664594 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.60 |
 | f094500d8b512016 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.44 |
 | f096fc545af98e95 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.69 |
-| f0a6fde82750a601 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.86 |
-| f0c5d5908a85a781 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.92 |
+| f0a6fde82750a601 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.86 |
+| f0c5d5908a85a781 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.92 |
 | f0d340065a9ddbab | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.91 |
 | f104f5a65c9a12a7 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.89 |
 | f10a78382912b7f3 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.76 |
 | f110c8db6a0c1c5a | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.34 |
-| f11a69bf83fcc4e8 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.16 |
+| f11a69bf83fcc4e8 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.16 |
 | f13296f16e520b66 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.36 |
 | f1515552ca2d25bd | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.71 |
 | f159ae4c119bdd07 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.56 |
@@ -5197,20 +5194,20 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f186aee08956081b | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.84 |
 | f1c01fda4b3ed9cd | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.51 |
 | f1c307cc595ee189 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.47 |
-| f22701c3f6c2e17e | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.09 |
+| f22701c3f6c2e17e | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.09 |
 | f33ada4c566c8361 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.79 |
 | f35579c46cdc1b13 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.52 |
 | f3c43696d36d4473 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.47 |
 | f3ea43d62a993b2b | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.63 |
-| f414e39abc7edf9f | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
+| f414e39abc7edf9f | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.11 |
 | f470a76b86cfc084 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.63 |
 | f47203ff000cf542 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.45 |
-| f4a96d15a42abe98 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.88 |
-| f5641fce76ba8eaf | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.18 |
-| f58370da529f3769 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.07 |
+| f4a96d15a42abe98 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.88 |
+| f5641fce76ba8eaf | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.18 |
+| f58370da529f3769 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.07 |
 | f598f7ce6688547b | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
 | f59f812b5b496d8c | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.85 |
-| f5a9bec5a16b0cfc | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.78 |
+| f5a9bec5a16b0cfc | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.78 |
 | f5af927cdded0d3f | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.34 |
 | f5c26454b881484b | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.58 |
 | f5d9dba6ec73c56b | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.61 |
@@ -5219,7 +5216,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f632edd3a00bbc4e | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.40 |
 | f64a536d693aa492 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.45 |
 | f65854ca719a940f | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.78 |
-| f6cf2af670fa9a31 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.01 |
+| f6cf2af670fa9a31 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.01 |
 | f6d00b9d95fe6b54 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.44 |
 | f707539eb1c875f9 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.14 |
 | f731bb6fac76b6c0 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.55 |
@@ -5250,10 +5247,10 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f976df2caa18eca3 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.67 |
 | f97d73dd54a064a6 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.14 |
 | f984d981d47cdf16 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.49 |
-| f9badd44d00c4c9f | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.64 |
+| f9badd44d00c4c9f | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.64 |
 | fa124672bac785b3 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.71 |
 | fab4d074873e2651 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.75 |
-| fb42223f65748060 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.97 |
+| fb42223f65748060 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.97 |
 | fb4a3b1aa9fc8f9f | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.81 |
 | fbc3178a1e28f8e3 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.39 |
 | fbf066acb4cc780f | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.45 |
@@ -5262,12 +5259,12 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | fc5618f6d0292de3 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.90 |
 | fc7c9cc7056ee22e | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.19 |
 | fc88fb108e65c119 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.26 |
-| fc8aa35fe8056b8c | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
+| fc8aa35fe8056b8c | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
 | fc8bb967ec2107ee | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.52 |
 | fc9c7eb6f7974bf1 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.66 |
 | fca27d34b75aee07 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.53 |
 | fccaae4741824c88 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.54 |
-| fcea1b809e531c51 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.17 |
+| fcea1b809e531c51 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 1.17 |
 | fcf46da9884887f4 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.50 |
 | fd2717a539b13516 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.60 |
 | fd401afc117afd93 | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.45 |
@@ -5275,90 +5272,90 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | fd88908501eae1ec | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.46 |
 | fdeb4d8e7698ea77 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.46 |
 | fdebcca07f9b92ef | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.73 |
-| fe0bd87c82a91e45 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.98 |
+| fe0bd87c82a91e45 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.98 |
 | fe1f040f27f8d488 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.33 |
 | fe2aebfa075e65af | dispatch.central.2-abb6d9fd | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.68 |
 | fe2f78e461ece477 | dispatch.central.2-abb6d9fd | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.85 |
 | fe51caa2f7a34247 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.47 |
-| fe84d2e777759274 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.65 |
+| fe84d2e777759274 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.65 |
 | fe9a2a3df52e8720 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 1.35 |
-| fece5d5b83b890ac | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.89 |
+| fece5d5b83b890ac | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.89 |
 | ff035250696fbce3 | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.70 |
 | ff520a7ffd4279c4 | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.70 |
 | ff532737788fa80a | dispatch.central.0-1ca9ba31 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.54 |
 | ff768e8273e42c8b | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.59 |
 | ffce92425fc7d2c3 | dispatch.central.1-f3315c64 | dispatch.central | flat | kokoro am_fenrir s1.04 p1 g0 lexa508c8c0 v1 | 0.31 |
 | ffd019c86ecf484d | dispatch.central.3-3d8a668a | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.43 |
-| ffe2cdf9efb1caf0 | tails.0-e5074b06 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.76 |
-| 06ac7f87578612a6 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 1.28 |
-| 2a2956d2045416cf | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.63 |
-| 43243768fd89ee43 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
-| 471246c8831f0151 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.41 |
-| 4d8479fd1c9c6740 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.55 |
-| 627022fd2f273320 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.64 |
-| 6edde697a904c99e | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.55 |
-| 6fdde82a2318ff27 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
-| 71007bffced0b552 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
-| 71254cd8122c7255 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.50 |
-| 74ddf009857e0ad4 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.49 |
-| 75ddf19cff92405d | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.47 |
-| 76e6ed8b751c1c12 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.54 |
-| 7ad3ea9c3a48a7a3 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 1.23 |
-| 82bc925c50559013 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
-| 836cccbabcefdc57 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.60 |
-| 8a23360dd3a6ca94 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.48 |
-| 9f20855609db2955 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.89 |
-| a359b29bcdfd98c2 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 1.51 |
-| a55fcfe4299e15dd | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.98 |
-| b3823cc0587893e3 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.72 |
-| bc995ced4a491552 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.63 |
-| cb5588c3e0be3730 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.55 |
-| cc02bdeecd0b62c7 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
-| ce2a5a59092f3ff6 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.56 |
-| dac916a84f448c8f | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.53 |
-| db6561542a5ecc03 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 1.24 |
-| e302d256d03a823d | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.84 |
-| e35dfd5050fd9d27 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.50 |
-| e90ecac8ad465de7 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.62 |
-| f033173e7a164ebf | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.69 |
-| f59c38d17a7ab662 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.82 |
-| f70671f079dcd005 | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.88 |
-| fc2b5cbea54c431b | tails.1-19151a8f | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.78 |
-| 0f9897ff013a8f10 | misc.3-d17f69f5 | dj.radio.caribe | radio | kokoro am_michael s1 p-2 g2 lexa508c8c0 v1 | 5.74 |
-| 37a5584e01cba2f7 | tails.0-e5074b06 | dj.radio.caribe | radio | kokoro af_aoede s1 p0 g2 lexa508c8c0 v1 | 4.57 |
-| 4f856d71925d60c6 | tails.0-e5074b06 | dj.radio.caribe | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.65 |
-| 554a82534b90d22c | misc.3-d17f69f5 | dj.radio.caribe | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.73 |
-| 7294380fd412ae64 | tails.0-e5074b06 | dj.radio.caribe | radio | kokoro am_michael s1 p-2 g2 lexa508c8c0 v1 | 6.01 |
-| 97de499e8ffc3c11 | misc.3-d17f69f5 | dj.radio.caribe | radio | kokoro af_bella s1 p1 g2 lexa508c8c0 v1 | 4.38 |
-| a1769b9f37bf63fe | misc.3-d17f69f5 | dj.radio.caribe | radio | kokoro am_fenrir s1 p-2 g2 lexa508c8c0 v1 | 5.12 |
-| 6348ce7e17ecbd23 | tails.0-e5074b06 | dj.radio.easy | radio | kokoro af_bella s1 p1 g2 lexa508c8c0 v1 | 3.83 |
-| 853f76f75147e844 | tails.0-e5074b06 | dj.radio.easy | radio | kokoro am_michael s1 p1 g2 lexa508c8c0 v1 | 3.46 |
-| 8b33d80342085cbc | tails.0-e5074b06 | dj.radio.easy | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.28 |
-| 98fe41aa61923dbb | tails.0-e5074b06 | dj.radio.easy | radio | kokoro af_aoede s1 p0 g2 lexa508c8c0 v1 | 4.30 |
-| ea6fb6c062fc996b | tails.0-e5074b06 | dj.radio.easy | radio | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 3.76 |
-| 0448b47ca184c43b | tails.0-e5074b06 | dj.radio.hourly | radio | kokoro am_fenrir s1 p-2 g2 lexa508c8c0 v1 | 5.03 |
-| 611fa46a9aeb3b97 | tails.0-e5074b06 | dj.radio.hourly | radio | kokoro am_michael s1 p-1 g2 lexa508c8c0 v1 | 5.00 |
-| 787feca50f552604 | tails.0-e5074b06 | dj.radio.hourly | radio | kokoro af_heart s1 p0 g2 lexa508c8c0 v1 | 4.17 |
-| b42d78dd6c615950 | tails.0-e5074b06 | dj.radio.hourly | radio | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 4.37 |
-| cb1ec7e934dbd75a | tails.0-e5074b06 | dj.radio.hourly | radio | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 4.46 |
-| cc16aec5be5616e6 | tails.0-e5074b06 | dj.radio.hourly | radio | kokoro af_heart s1 p0 g2 lexa508c8c0 v1 | 4.67 |
-| f0e34218a8089bab | tails.0-e5074b06 | dj.radio.hourly | radio | kokoro am_puck s1 p1 g2 lexa508c8c0 v1 | 4.72 |
-| 33371a9eb6f23837 | tails.0-e5074b06 | dj.radio.night_owl | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.56 |
-| 4aa65cb8d406bd25 | tails.0-e5074b06 | dj.radio.night_owl | radio | kokoro am_michael s1 p-1 g2 lexa508c8c0 v1 | 4.63 |
-| 4e491147f24c4ac0 | tails.0-e5074b06 | dj.radio.night_owl | radio | kokoro af_nicole s1 p0 g2 lexa508c8c0 v1 | 6.17 |
-| 88eff56df0ee9a38 | tails.0-e5074b06 | dj.radio.night_owl | radio | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 5.46 |
-| aca57a0c5a2aac8d | tails.0-e5074b06 | dj.radio.night_owl | radio | kokoro am_puck s1 p1 g2 lexa508c8c0 v1 | 3.98 |
-| b5e2bd6fb529b56c | tails.0-e5074b06 | dj.radio.night_owl | radio | kokoro af_bella s1 p1 g2 lexa508c8c0 v1 | 2.65 |
-| dba02268360a8bff | tails.0-e5074b06 | dj.radio.night_owl | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.92 |
-| fc842a4ebb06c8a7 | tails.0-e5074b06 | dj.radio.night_owl | radio | kokoro am_puck s1 p2 g2 lexa508c8c0 v1 | 4.08 |
-| 292ef0d3bd0f44bc | misc.3-d17f69f5 | Mr. Fink, who owns the building | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 names3be7a8e8 | 3.70 |
-| 61019ff7fb901f5e | misc.3-d17f69f5 | Mr. Fink, who owns the building | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.28 |
-| 757631881a9a40a5 | misc.3-d17f69f5 | Mr. Fink, who owns the building | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.59 |
-| ad097e85301d1694 | misc.3-d17f69f5 | Mr. Fink, who owns the building | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.60 |
-| 10de681bb0efe396 | misc.3-d17f69f5 | Mrs. Oberholt, the landlady | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.56 |
-| 33c0c24099854159 | misc.3-d17f69f5 | Mrs. Oberholt, the landlady | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.62 |
-| 3b02967d1d5685d4 | misc.3-d17f69f5 | Mrs. Oberholt, the landlady | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 4.41 |
-| 7b1eec36009f4545 | misc.3-d17f69f5 | Mrs. Oberholt, the landlady | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 4.01 |
+| ffe2cdf9efb1caf0 | tails.0-af4aaba8 | dispatch.central | urgent | kokoro am_fenrir s1.092 p1.3 g2 lexa508c8c0 v1 | 0.76 |
+| 06ac7f87578612a6 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 1.28 |
+| 2a2956d2045416cf | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.63 |
+| 43243768fd89ee43 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
+| 471246c8831f0151 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.41 |
+| 4d8479fd1c9c6740 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.55 |
+| 627022fd2f273320 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.64 |
+| 6edde697a904c99e | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.55 |
+| 6fdde82a2318ff27 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
+| 71007bffced0b552 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
+| 71254cd8122c7255 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.50 |
+| 74ddf009857e0ad4 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.49 |
+| 75ddf19cff92405d | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.47 |
+| 76e6ed8b751c1c12 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.54 |
+| 7ad3ea9c3a48a7a3 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 1.23 |
+| 82bc925c50559013 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
+| 836cccbabcefdc57 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.60 |
+| 8a23360dd3a6ca94 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.48 |
+| 9f20855609db2955 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.89 |
+| a359b29bcdfd98c2 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 1.51 |
+| a55fcfe4299e15dd | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.98 |
+| b3823cc0587893e3 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.72 |
+| bc995ced4a491552 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.63 |
+| cb5588c3e0be3730 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.55 |
+| cc02bdeecd0b62c7 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.57 |
+| ce2a5a59092f3ff6 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.56 |
+| dac916a84f448c8f | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.53 |
+| db6561542a5ecc03 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 1.24 |
+| e302d256d03a823d | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.84 |
+| e35dfd5050fd9d27 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.50 |
+| e90ecac8ad465de7 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.62 |
+| f033173e7a164ebf | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.69 |
+| f59c38d17a7ab662 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.82 |
+| f70671f079dcd005 | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.88 |
+| fc2b5cbea54c431b | tails.1-c24ad654 | dispatch.sergeant | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 0.78 |
+| 0f9897ff013a8f10 | misc.3-300c43b8 | dj.radio.caribe | radio | kokoro am_michael s1 p-2 g2 lexa508c8c0 v1 | 5.74 |
+| 37a5584e01cba2f7 | tails.1-c24ad654 | dj.radio.caribe | radio | kokoro af_aoede s1 p0 g2 lexa508c8c0 v1 | 4.57 |
+| 4f856d71925d60c6 | tails.1-c24ad654 | dj.radio.caribe | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.65 |
+| 554a82534b90d22c | misc.3-300c43b8 | dj.radio.caribe | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.73 |
+| 7294380fd412ae64 | misc.3-300c43b8 | dj.radio.caribe | radio | kokoro am_michael s1 p-2 g2 lexa508c8c0 v1 | 6.01 |
+| 97de499e8ffc3c11 | misc.3-300c43b8 | dj.radio.caribe | radio | kokoro af_bella s1 p1 g2 lexa508c8c0 v1 | 4.38 |
+| a1769b9f37bf63fe | misc.3-300c43b8 | dj.radio.caribe | radio | kokoro am_fenrir s1 p-2 g2 lexa508c8c0 v1 | 5.12 |
+| 6348ce7e17ecbd23 | tails.1-c24ad654 | dj.radio.easy | radio | kokoro af_bella s1 p1 g2 lexa508c8c0 v1 | 3.83 |
+| 853f76f75147e844 | tails.1-c24ad654 | dj.radio.easy | radio | kokoro am_michael s1 p1 g2 lexa508c8c0 v1 | 3.46 |
+| 8b33d80342085cbc | tails.1-c24ad654 | dj.radio.easy | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.28 |
+| 98fe41aa61923dbb | tails.1-c24ad654 | dj.radio.easy | radio | kokoro af_aoede s1 p0 g2 lexa508c8c0 v1 | 4.30 |
+| ea6fb6c062fc996b | tails.1-c24ad654 | dj.radio.easy | radio | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 3.76 |
+| 0448b47ca184c43b | tails.1-c24ad654 | dj.radio.hourly | radio | kokoro am_fenrir s1 p-2 g2 lexa508c8c0 v1 | 5.03 |
+| 611fa46a9aeb3b97 | tails.1-c24ad654 | dj.radio.hourly | radio | kokoro am_michael s1 p-1 g2 lexa508c8c0 v1 | 5.00 |
+| 787feca50f552604 | tails.1-c24ad654 | dj.radio.hourly | radio | kokoro af_heart s1 p0 g2 lexa508c8c0 v1 | 4.17 |
+| b42d78dd6c615950 | tails.1-c24ad654 | dj.radio.hourly | radio | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 4.37 |
+| cb1ec7e934dbd75a | tails.1-c24ad654 | dj.radio.hourly | radio | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 4.46 |
+| cc16aec5be5616e6 | tails.1-c24ad654 | dj.radio.hourly | radio | kokoro af_heart s1 p0 g2 lexa508c8c0 v1 | 4.67 |
+| f0e34218a8089bab | tails.1-c24ad654 | dj.radio.hourly | radio | kokoro am_puck s1 p1 g2 lexa508c8c0 v1 | 4.72 |
+| 33371a9eb6f23837 | tails.1-c24ad654 | dj.radio.night_owl | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.56 |
+| 4aa65cb8d406bd25 | tails.1-c24ad654 | dj.radio.night_owl | radio | kokoro am_michael s1 p-1 g2 lexa508c8c0 v1 | 4.63 |
+| 4e491147f24c4ac0 | tails.1-c24ad654 | dj.radio.night_owl | radio | kokoro af_nicole s1 p0 g2 lexa508c8c0 v1 | 6.17 |
+| 88eff56df0ee9a38 | tails.1-c24ad654 | dj.radio.night_owl | radio | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 5.46 |
+| aca57a0c5a2aac8d | tails.1-c24ad654 | dj.radio.night_owl | radio | kokoro am_puck s1 p1 g2 lexa508c8c0 v1 | 3.98 |
+| b5e2bd6fb529b56c | tails.1-c24ad654 | dj.radio.night_owl | radio | kokoro af_bella s1 p1 g2 lexa508c8c0 v1 | 2.65 |
+| dba02268360a8bff | tails.1-c24ad654 | dj.radio.night_owl | radio | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.92 |
+| fc842a4ebb06c8a7 | tails.1-c24ad654 | dj.radio.night_owl | radio | kokoro am_puck s1 p2 g2 lexa508c8c0 v1 | 4.08 |
+| 292ef0d3bd0f44bc | misc.3-300c43b8 | Mr. Fink, who owns the building | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 names3be7a8e8 | 3.70 |
+| 61019ff7fb901f5e | misc.3-300c43b8 | Mr. Fink, who owns the building | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.28 |
+| 757631881a9a40a5 | misc.3-300c43b8 | Mr. Fink, who owns the building | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.59 |
+| ad097e85301d1694 | misc.3-300c43b8 | Mr. Fink, who owns the building | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.60 |
+| 10de681bb0efe396 | misc.3-300c43b8 | Mrs. Oberholt, the landlady | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.56 |
+| 33c0c24099854159 | misc.3-300c43b8 | Mrs. Oberholt, the landlady | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.62 |
+| 3b02967d1d5685d4 | misc.3-300c43b8 | Mrs. Oberholt, the landlady | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 4.41 |
+| 7b1eec36009f4545 | misc.3-300c43b8 | Mrs. Oberholt, the landlady | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 4.01 |
 | 02f2f68c39d637e3 | barks.0-20595518 | npc.ambulance | weary | kokoro am_puck s0.94 p0.5 g-3 lexa508c8c0 v1 | 3.56 |
 | 217fcf07d8035334 | barks.0-20595518 | npc.ambulance | calm | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.01 |
 | 3dd2ba3fa4b36ea0 | barks.0-20595518 | npc.ambulance | urgent | kokoro am_fenrir s1.05 p-1.7 g2 lexa508c8c0 v1 | 1.95 |
@@ -5377,12 +5374,12 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d7b992198009e388 | scenes.1-16062d1e | npc.arcade_patron | curious | kokoro am_puck s1.061 p0 g0 lexa508c8c0 v1 | 0.68 |
 | e43f950abe66ac39 | scenes.1-16062d1e | npc.arcade_patron | tired | kokoro am_michael s0.978 p-0.5 g-3 lexa508c8c0 v1 | 1.53 |
 | 17f007daaed9996d | scenes.2-b66ae91f | npc.atlas_thief | rueful | kokoro am_puck s0.874 p-2.5 g-3 lexa508c8c0 v1 | 3.87 |
-| 503ca5692f570fc0 | misc.2-4389673d | npc.atlas_thief | winded | kokoro am_puck s1.015 p-1.7 g2 lexa508c8c0 v1 | 2.33 |
+| 503ca5692f570fc0 | misc.2-6872d96d | npc.atlas_thief | winded | kokoro am_puck s1.015 p-1.7 g2 lexa508c8c0 v1 | 2.33 |
 | 8fa5aa1fd88ded02 | scenes.2-b66ae91f | npc.atlas_thief | grateful | kokoro am_puck s0.912 p-2 g-1 lexa508c8c0 v1 | 4.03 |
 | a210e8e41ee4a7c5 | scenes.2-b66ae91f | npc.atlas_thief | quiet | kokoro am_puck s0.912 p-2 g-1 lexa508c8c0 v1 | 4.61 |
 | 59c3c8dc442fc7ad | scenes.4-c0b8262d | npc.bank_teller | flat | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 2.47 |
-| 839f24a1ee50f514 | tails.1-19151a8f | npc.bank_teller | brisk | kokoro af_nicole s1.04 p0 g0 lexa508c8c0 v1 | 3.85 |
-| 9a879f77ec924f74 | tails.1-19151a8f | npc.bank_teller | brisk | kokoro af_nicole s1.04 p0 g0 lexa508c8c0 v1 | 8.50 |
+| 839f24a1ee50f514 | tails.0-af4aaba8 | npc.bank_teller | brisk | kokoro af_nicole s1.04 p0 g0 lexa508c8c0 v1 | 3.85 |
+| 9a879f77ec924f74 | tails.0-af4aaba8 | npc.bank_teller | brisk | kokoro af_nicole s1.04 p0 g0 lexa508c8c0 v1 | 8.50 |
 | a58c9e2fcb314af2 | scenes.4-c0b8262d | npc.bank_teller | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 4.55 |
 | af3c415f7bc088e4 | scenes.4-c0b8262d | npc.bank_teller | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 5.88 |
 | 002e8b53cc1f8a06 | misc.0-6e1cfeb3 | npc.barricade_cop | wry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.57 |
@@ -5421,15 +5418,15 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 01fb61bbbab963a6 | barks.0-20595518 | npc.beat_cop | gruff | kokoro am_fenrir s1 p1 g2 lexa508c8c0 v1 | 1.22 |
 | 04a4fd25a3451fd2 | barks.0-20595518 | npc.beat_cop | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 1.71 |
 | 050cf860f93b2153 | barks.0-20595518 | npc.beat_cop | dry | kokoro am_michael s1 p2 g0 lexa508c8c0 v1 | 3.58 |
-| 0a49706228f36301 | misc.3-d17f69f5 | npc.beat_cop | amused | kokoro am_michael s1.02 p-1 g0 lexa508c8c0 v1 | 3.09 |
+| 0a49706228f36301 | misc.3-300c43b8 | npc.beat_cop | amused | kokoro am_michael s1.02 p-1 g0 lexa508c8c0 v1 | 3.09 |
 | 0efce63524d63dac | barks.0-20595518 | npc.beat_cop | flat | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.29 |
 | 1631527443baf081 | scenes.4-c0b8262d | npc.beat_cop | relenting | kokoro af_aoede s0.97 p0 g-1 lexa508c8c0 v1 | 4.81 |
 | 19b704b9abd0ab50 | barks.0-20595518 | npc.beat_cop | softening | kokoro af_heart s0.97 p0 g-1 lexa508c8c0 v1 | 3.43 |
 | 1a6cd2930ecd1dd6 | barks.0-20595518 | npc.beat_cop | stern | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.28 |
-| 1ad2af2161b2dd8e | misc.3-d17f69f5 | npc.beat_cop | dry | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.96 |
+| 1ad2af2161b2dd8e | misc.3-300c43b8 | npc.beat_cop | dry | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.96 |
 | 1bd2ddc242422c43 | barks.0-20595518 | npc.beat_cop | annoyed | kokoro af_heart s1 p0 g2 lexa508c8c0 v1 | 2.46 |
 | 2002e790932de7f5 | barks.0-20595518 | npc.beat_cop | respectful | kokoro am_michael s1 p2 g0 lexa508c8c0 v1 | 3.77 |
-| 212c14bdb0735e46 | misc.2-4389673d | npc.beat_cop | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.24 |
+| 212c14bdb0735e46 | misc.2-6872d96d | npc.beat_cop | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.24 |
 | 2e1eaccfff8e7846 | barks.0-20595518 | npc.beat_cop | flat | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.49 |
 | 2f5860f3d310e060 | barks.0-20595518 | npc.beat_cop | tense | kokoro af_bella s1.02 p1.2 g0 lexa508c8c0 v1 | 3.01 |
 | 2f978024a67492bb | barks.0-20595518 | npc.beat_cop | weary | kokoro af_kore s0.94 p0.5 g-3 lexa508c8c0 v1 | 3.16 |
@@ -5440,7 +5437,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 3b37ed372847bcd4 | barks.0-20595518 | npc.beat_cop | dry | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 5.12 |
 | 3b3b2c0557299578 | barks.0-20595518 | npc.beat_cop | nervous | kokoro am_michael s1.08 p-1.8 g0 lexa508c8c0 v1 | 2.77 |
 | 3e8f55eb8b198ade | barks.0-20595518 | npc.beat_cop | stern | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 3.20 |
-| 3fa479fb1a31b70a | misc.3-d17f69f5 | npc.beat_cop | flat | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.87 |
+| 3fa479fb1a31b70a | misc.3-300c43b8 | npc.beat_cop | flat | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.87 |
 | 40e84d4bf32a622e | barks.0-20595518 | npc.beat_cop | weary | kokoro am_michael s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.41 |
 | 40f8edb7c7fb40f4 | barks.0-20595518 | npc.beat_cop | warm | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.06 |
 | 45693b823313723b | barks.0-20595518 | npc.beat_cop | provoking | kokoro am_puck s1.03 p-2 g1 lexa508c8c0 v1 | 2.41 |
@@ -5451,7 +5448,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 51b2a4ab202f88a4 | barks.0-20595518 | npc.beat_cop | weary | kokoro am_puck s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.06 |
 | 54a5f1c41c4e4ef9 | barks.0-20595518 | npc.beat_cop | flat | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 2.43 |
 | 5a98c2e94670bfa4 | barks.0-20595518 | npc.beat_cop | warning | kokoro am_puck s1.05 p-0.7 g2 lexa508c8c0 v1 | 2.80 |
-| 63189c7970610648 | misc.3-d17f69f5 | npc.beat_cop | dry | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.06 |
+| 63189c7970610648 | misc.3-300c43b8 | npc.beat_cop | dry | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.06 |
 | 6344f33b1b4e06d0 | barks.0-20595518 | npc.beat_cop | weary | kokoro am_puck s0.94 p-1.5 g-3 lexa508c8c0 v1 | 4.25 |
 | 68c831df86979dec | barks.0-20595518 | npc.beat_cop | sour | kokoro af_aoede s1 p0 g2 lexa508c8c0 v1 | 2.89 |
 | 6d3b34814b4dace4 | barks.0-20595518 | npc.beat_cop | gruff | kokoro am_michael s1 p1 g2 lexa508c8c0 v1 | 3.67 |
@@ -5461,7 +5458,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 7deb275ccef9cb67 | barks.0-20595518 | npc.beat_cop | alert | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.86 |
 | 80e721d336435a24 | barks.0-20595518 | npc.beat_cop | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.15 |
 | 8b6fcec75e28c456 | barks.0-20595518 | npc.beat_cop | wry | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.76 |
-| 8d75d45b145911fa | misc.3-d17f69f5 | npc.beat_cop | bored | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.53 |
+| 8d75d45b145911fa | misc.3-300c43b8 | npc.beat_cop | bored | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.53 |
 | 91c866f7f7b750c0 | barks.0-20595518 | npc.beat_cop | cold | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 3.18 |
 | 95cf9511e20244c6 | barks.0-20595518 | npc.beat_cop | low | kokoro am_puck s0.95 p1.5 g-3 lexa508c8c0 v1 | 3.43 |
 | 960922addf30c49e | barks.0-20595518 | npc.beat_cop | grudging | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.17 |
@@ -5472,19 +5469,19 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | aa8ff61c37f06f17 | scenes.1-16062d1e | npc.beat_cop | indignant | kokoro am_puck s1 p-2 g2 lexa508c8c0 v1 | 3.72 |
 | ad2a8ad2082146f3 | barks.0-20595518 | npc.beat_cop | wry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.20 |
 | b1841710dc16e585 | barks.0-20595518 | npc.beat_cop | weary | kokoro af_bella s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.32 |
-| b2062e06d95c471f | tails.0-e5074b06 | npc.beat_cop | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.15 |
+| b2062e06d95c471f | tails.1-c24ad654 | npc.beat_cop | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.15 |
 | b3642810487380bd | barks.0-20595518 | npc.beat_cop | tired | kokoro af_bella s0.94 p0.5 g-3 lexa508c8c0 v1 | 3.45 |
 | b591011b2908074a | barks.0-20595518 | npc.beat_cop | flat | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.35 |
 | bc13fa43e2b53a48 | barks.0-20595518 | npc.beat_cop | tense | kokoro af_nicole s1.02 p0.2 g0 lexa508c8c0 v1 | 5.99 |
 | bc38fbe7801b6d28 | barks.0-20595518 | npc.beat_cop | friendly | kokoro af_kore s1.02 p1 g0 lexa508c8c0 v1 | 1.95 |
-| bdfb3a67033f90a2 | misc.3-d17f69f5 | npc.beat_cop | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 2.32 |
+| bdfb3a67033f90a2 | misc.3-300c43b8 | npc.beat_cop | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 2.32 |
 | be113c7e51088c49 | barks.0-20595518 | npc.beat_cop | friendly | kokoro am_puck s1.02 p1 g0 lexa508c8c0 v1 | 3.30 |
 | be58ca4b39cca262 | barks.0-20595518 | npc.beat_cop | furious | kokoro af_bella s1.03 p1 g1 lexa508c8c0 v1 | 3.19 |
 | beb29f22ac87df15 | barks.0-20595518 | npc.beat_cop | flat | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 1.75 |
 | c35dcc843e038509 | barks.0-20595518 | npc.beat_cop | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.23 |
 | c40433209d1119c1 | barks.0-20595518 | npc.beat_cop | dry | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.24 |
 | c458058df70c657c | barks.0-20595518 | npc.beat_cop | cold | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.75 |
-| c68b939b982a6e02 | misc.3-d17f69f5 | npc.beat_cop | bored | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.53 |
+| c68b939b982a6e02 | misc.3-300c43b8 | npc.beat_cop | bored | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.53 |
 | ca8c5b8dbbe02590 | scenes.1-16062d1e | npc.beat_cop | dry | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 3.43 |
 | cba518ab0b4b5358 | barks.0-20595518 | npc.beat_cop | suspicious | kokoro af_heart s1.02 p0.2 g0 lexa508c8c0 v1 | 1.18 |
 | ce2184fdb4d79906 | barks.0-20595518 | npc.beat_cop | hard | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.35 |
@@ -5501,14 +5498,14 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f1ed6ddfacedafb4 | barks.0-20595518 | npc.beat_cop | gruff | kokoro am_michael s1 p-2 g2 lexa508c8c0 v1 | 2.43 |
 | f283e7e506ca4358 | barks.0-20595518 | npc.beat_cop | weary | kokoro am_michael s0.94 p-2.5 g-3 lexa508c8c0 v1 | 4.85 |
 | f5bd07cc59372115 | barks.0-20595518 | npc.beat_cop | hard | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 5.11 |
-| f7c46d1900e91700 | misc.3-d17f69f5 | npc.beat_cop | weary | kokoro am_michael s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.40 |
+| f7c46d1900e91700 | misc.3-300c43b8 | npc.beat_cop | weary | kokoro am_michael s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.40 |
 | f9312506743aeb97 | barks.0-20595518 | npc.beat_cop | stern | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 4.38 |
 | f9ab5e0d6f30c302 | scenes.4-c0b8262d | npc.beat_cop | weary | kokoro am_puck s0.94 p0.5 g-3 lexa508c8c0 v1 | 4.56 |
 | fefbb48e44d511d1 | barks.0-20595518 | npc.beat_cop | flat | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.28 |
 | ffb46f5f63bcd854 | barks.0-20595518 | npc.beat_cop | dry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.56 |
-| 300776084b5ab6df | misc.1-8de7b445 | npc.bike_snatcher | cocky | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 2.84 |
-| 83bfcfed2d78a8b2 | tails.0-e5074b06 | npc.bike_snatcher | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.38 |
-| fb92350dedbbf62c | misc.1-8de7b445 | npc.bike_snatcher | giddy | kokoro am_michael s1.03 p-0.8 g0 lexa508c8c0 v1 | 2.37 |
+| 300776084b5ab6df | misc.1-314b3e27 | npc.bike_snatcher | cocky | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 2.84 |
+| 83bfcfed2d78a8b2 | tails.1-c24ad654 | npc.bike_snatcher | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 4.38 |
+| fb92350dedbbf62c | misc.1-314b3e27 | npc.bike_snatcher | giddy | kokoro am_michael s1.03 p-0.8 g0 lexa508c8c0 v1 | 2.37 |
 | 1e706e06190e8ddd | misc.0-6e1cfeb3 | npc.block_party | happy | kokoro am_michael s1.03 p-1.8 g0 lexa508c8c0 v1 | 3.69 |
 | 2d0d3830b90e693d | misc.0-6e1cfeb3 | npc.block_party | friendly | kokoro af_kore s1.02 p1 g0 lexa508c8c0 v1 | 3.97 |
 | 51a3ba87019e7406 | misc.0-6e1cfeb3 | npc.block_party | happy | kokoro af_nicole s1.03 p0.2 g0 lexa508c8c0 v1 | 4.29 |
@@ -5528,13 +5525,13 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 040e09966060497f | scenes.3-f3c2cfdb | npc.brownout_crowd | tired | kokoro am_michael s0.94 p-2.5 g-3 lexa508c8c0 v1 | 5.57 |
 | 785346cb2c48fd1e | scenes.3-f3c2cfdb | npc.brownout_crowd | wry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 4.04 |
 | 870334e002d58599 | scenes.3-f3c2cfdb | npc.brownout_crowd | warm | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 5.24 |
-| 8982572940ca03da | misc.1-8de7b445 | npc.brownout_crowd | worried | kokoro af_heart s1.02 p0.2 g0 lexa508c8c0 v1 | 2.99 |
+| 8982572940ca03da | misc.1-314b3e27 | npc.brownout_crowd | worried | kokoro af_heart s1.02 p0.2 g0 lexa508c8c0 v1 | 2.99 |
 | 25e58857b2e9fcea | misc.0-6e1cfeb3 | npc.brownout_edge | flat | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 3.34 |
 | 8060170338f6d454 | misc.0-6e1cfeb3 | npc.brownout_edge | weary | kokoro af_aoede s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.32 |
 | cc46a3f3a7cbec9e | misc.0-6e1cfeb3 | npc.brownout_edge | alarmed | kokoro af_kore s1.05 p1.5 g2 lexa508c8c0 v1 | 3.32 |
 | cd450e533421df0a | misc.0-6e1cfeb3 | npc.brownout_edge | wry | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 5.50 |
 | 84998d2de9f9a052 | misc.0-6e1cfeb3 | npc.brownout_looter | giddy | kokoro am_fenrir s1.03 p2.2 g0 lexa508c8c0 v1 | 2.60 |
-| 87e29870ab3bc34b | misc.1-8de7b445 | npc.brownout_looter | giddy | kokoro af_bella s1.03 p1.2 g0 lexa508c8c0 v1 | 2.69 |
+| 87e29870ab3bc34b | misc.1-314b3e27 | npc.brownout_looter | giddy | kokoro af_bella s1.03 p1.2 g0 lexa508c8c0 v1 | 2.69 |
 | 9d97392024099a51 | misc.0-6e1cfeb3 | npc.brownout_looter | flat | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 2.32 |
 | 0cf3eec55b4575e0 | barks.0-20595518 | npc.brownout_street | low | kokoro af_kore s0.95 p0.5 g-3 lexa508c8c0 v1 | 2.88 |
 | 141649a923debdd4 | barks.0-20595518 | npc.brownout_street | worried | kokoro af_nicole s1.02 p0.2 g0 lexa508c8c0 v1 | 3.69 |
@@ -5619,7 +5616,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 76c0a140ebfbed7d | route.0-85cbf835 | npc.cab_driver | easy | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 1.04 |
 | 777bfddd7d989312 | barks.1-55ab38c8 | npc.cab_driver | annoyed | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 2.03 |
 | 783ebbc67bbc7b65 | barks.1-55ab38c8 | npc.cab_driver | dry | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 3.02 |
-| 793670032deaf864 | tails.0-e5074b06 | npc.cab_driver | neutral | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.69 |
+| 793670032deaf864 | tails.1-c24ad654 | npc.cab_driver | neutral | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.69 |
 | 79c1573b4afb3d4e | barks.0-20595518 | npc.cab_driver | annoyed | kokoro am_puck s1 p2 g2 lexa508c8c0 v1 | 3.62 |
 | 7af2b2e374370bd8 | route.0-85cbf835 | npc.cab_driver | easy | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 0.75 |
 | 7c0b26531bef9c06 | scenes.1-16062d1e | npc.cab_driver | sour | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.65 |
@@ -5884,7 +5881,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 0ac849c797575e7c | route.0-85cbf835 | npc.cab_fare_tourist | nervous | kokoro af_nicole s1.08 p0.2 g0 lexa508c8c0 v1 | 1.09 |
 | 0cbda73379aa9136 | route.0-85cbf835 | npc.cab_fare_tourist | nervous | kokoro af_aoede s1.08 p0.2 g0 lexa508c8c0 v1 | 0.78 |
 | 0d50f2dc8a2f53e5 | route.0-85cbf835 | npc.cab_fare_tourist | nervous | kokoro am_michael s1.08 p1.2 g0 lexa508c8c0 v1 | 1.19 |
-| 14450f5c61f6b549 | misc.2-4389673d | npc.cab_fare_tourist | cheerful | kokoro am_fenrir s1.03 p-1.8 g0 lexa508c8c0 v1 | 2.32 |
+| 14450f5c61f6b549 | misc.2-6872d96d | npc.cab_fare_tourist | cheerful | kokoro am_fenrir s1.03 p-1.8 g0 lexa508c8c0 v1 | 2.32 |
 | 144ba3023cc51171 | route.0-85cbf835 | npc.cab_fare_tourist | nervous | kokoro am_fenrir s1.08 p-1.8 g0 lexa508c8c0 v1 | 0.59 |
 | 1ee4fe078f8ec342 | scenes.4-c0b8262d | npc.cab_fare_tourist | doubtful | kokoro am_puck s1.02 p1.2 g0 lexa508c8c0 v1 | 3.47 |
 | 1f64c5f40943533d | route.0-85cbf835 | npc.cab_fare_tourist | nervous | kokoro am_puck s1.08 p1.2 g0 lexa508c8c0 v1 | 0.70 |
@@ -5945,7 +5942,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | ecb6f18845ebfa33 | scenes.1-16062d1e | npc.cab_fare_tourist | hopeful | kokoro af_nicole s0.912 p-1 g-1 lexa508c8c0 v1 | 1.84 |
 | ecc7deb88e997d69 | route.0-85cbf835 | npc.cab_fare_tourist | nervous | kokoro am_michael s1.08 p1.2 g0 lexa508c8c0 v1 | 0.84 |
 | ecd28db1db3c23b6 | route.0-85cbf835 | npc.cab_fare_tourist | nervous | kokoro af_kore s1.08 p1.2 g0 lexa508c8c0 v1 | 0.77 |
-| ee08233181b51df8 | misc.2-4389673d | npc.cab_fare_tourist | sheepish | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.50 |
+| ee08233181b51df8 | misc.2-6872d96d | npc.cab_fare_tourist | sheepish | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.50 |
 | f0c58c149e3ff61f | route.0-85cbf835 | npc.cab_fare_tourist | nervous | kokoro am_michael s1.08 p-0.8 g0 lexa508c8c0 v1 | 0.95 |
 | f48dbe894bdefe6c | route.0-85cbf835 | npc.cab_fare_tourist | nervous | kokoro af_kore s1.08 p1.2 g0 lexa508c8c0 v1 | 0.76 |
 | f53749a28fc2cc09 | scenes.4-c0b8262d | npc.cab_fare_tourist | happy | kokoro am_puck s1.03 p-0.8 g0 lexa508c8c0 v1 | 4.37 |
@@ -5978,43 +5975,43 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | ec5969a974972490 | barks.1-55ab38c8 | npc.cab_fare | contemptuous | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 2.09 |
 | ed8a3f3218560b21 | barks.1-55ab38c8 | npc.cab_fare | chatty | kokoro am_puck s1.02 p-2 g0 lexa508c8c0 v1 | 4.50 |
 | fe4d850e223bfef3 | barks.1-55ab38c8 | npc.cab_fare | warm | kokoro am_michael s1 p2 g0 lexa508c8c0 v1 | 4.07 |
-| 048a96609c062d69 | tails.0-e5074b06 | npc.cab_mechanic | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.32 |
+| 048a96609c062d69 | tails.1-c24ad654 | npc.cab_mechanic | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.32 |
 | af11c808bb105761 | scenes.3-f3c2cfdb | npc.cab_mechanic | sly | kokoro am_fenrir s0.97 p2 g-1 lexa508c8c0 v1 | 5.58 |
 | b67005146d741ed3 | scenes.3-f3c2cfdb | npc.cab_mechanic | winded | kokoro am_fenrir s1.08 p2.3 g2 lexa508c8c0 v1 | 4.53 |
-| 18012286fe046a33 | misc.2-4389673d | npc.carrier_muscle | amused | kokoro af_nicole s1.02 p0 g0 lexa508c8c0 v1 | 3.75 |
-| 33ad28f80244f81b | misc.1-8de7b445 | npc.carrier_muscle | smug | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 2.30 |
-| 5549ed1a2b3c8725 | misc.1-8de7b445 | npc.carrier_muscle | bored | kokoro am_michael s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.85 |
-| 88b12b4227bc1ead | misc.1-8de7b445 | npc.carrier_muscle | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 namesfc7b17f6 | 2.92 |
+| 18012286fe046a33 | misc.2-6872d96d | npc.carrier_muscle | amused | kokoro af_nicole s1.02 p0 g0 lexa508c8c0 v1 | 3.75 |
+| 33ad28f80244f81b | misc.1-314b3e27 | npc.carrier_muscle | smug | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 2.30 |
+| 5549ed1a2b3c8725 | misc.1-314b3e27 | npc.carrier_muscle | bored | kokoro am_michael s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.85 |
+| 88b12b4227bc1ead | misc.1-314b3e27 | npc.carrier_muscle | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 namesfc7b17f6 | 2.92 |
 | 8b90bd416b62f60a | misc.0-6e1cfeb3 | npc.carrier_muscle | smug | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 3.43 |
-| 9be6b486b9d38b0b | misc.1-8de7b445 | npc.carrier_muscle | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 1.22 |
-| c45547d323c80796 | misc.2-4389673d | npc.carrier_muscle | flat | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 2.28 |
+| 9be6b486b9d38b0b | misc.1-314b3e27 | npc.carrier_muscle | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 1.22 |
+| c45547d323c80796 | misc.2-6872d96d | npc.carrier_muscle | flat | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 2.28 |
 | fdb58378cd3e1dfb | misc.0-6e1cfeb3 | npc.carrier_muscle | flat | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.71 |
-| 00c639fc618adeeb | misc.1-8de7b445 | npc.cart_vendor | urgent | kokoro am_puck s1.05 p-0.7 g2 lexa508c8c0 v1 | 4.09 |
+| 00c639fc618adeeb | misc.1-314b3e27 | npc.cart_vendor | urgent | kokoro am_puck s1.05 p-0.7 g2 lexa508c8c0 v1 | 4.09 |
 | 09ecaac557acfc72 | scenes.1-16062d1e | npc.cart_vendor | cheerful | kokoro am_michael s1.03 p2.2 g0 lexa508c8c0 v1 | 5.62 |
 | 0e3881481a417613 | scenes.4-c0b8262d | npc.cart_vendor | triumphant | kokoro af_heart s1.03 p0.2 g0 lexa508c8c0 v1 | 2.82 |
 | 13ff89d8f858a3e1 | scenes.1-16062d1e | npc.cart_vendor | gruff | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 3.59 |
 | 2608b4e88f9dc689 | scenes.5-696d5095 | npc.cart_vendor | bitter | kokoro af_nicole s0.94 p-0.5 g-3 lexa508c8c0 v1 | 5.94 |
-| 26c9f117c204b548 | tails.1-19151a8f | npc.cart_vendor | brisk | kokoro af_bella s1.04 p1 g0 lexa508c8c0 v1 | 3.81 |
+| 26c9f117c204b548 | tails.0-af4aaba8 | npc.cart_vendor | brisk | kokoro af_bella s1.04 p1 g0 lexa508c8c0 v1 | 3.81 |
 | 36f554b0d73503a7 | scenes.3-f3c2cfdb | npc.cart_vendor | low | kokoro af_kore s0.95 p0.5 g-3 lexa508c8c0 v1 | 5.27 |
 | 38dcf317f061ab56 | scenes.5-696d5095 | npc.cart_vendor | bitter | kokoro am_puck s0.94 p1.5 g-3 lexa508c8c0 v1 | 6.25 |
-| 4047f89a5b06bb55 | tails.0-e5074b06 | npc.cart_vendor | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.07 |
-| 4191c15e3467f76d | tails.1-19151a8f | npc.cart_vendor | wry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.57 |
+| 4047f89a5b06bb55 | tails.1-c24ad654 | npc.cart_vendor | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 3.07 |
+| 4191c15e3467f76d | tails.0-af4aaba8 | npc.cart_vendor | wry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.57 |
 | 53838b0b200194d4 | scenes.4-c0b8262d | npc.cart_vendor | wry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.70 |
-| 55870218589506a9 | misc.1-8de7b445 | npc.cart_vendor | scared | kokoro af_bella s1.05 p1.5 g2 lexa508c8c0 v1 | 2.36 |
-| 57155e896037165e | tails.1-19151a8f | npc.cart_vendor | easy | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.69 |
+| 55870218589506a9 | misc.1-314b3e27 | npc.cart_vendor | scared | kokoro af_bella s1.05 p1.5 g2 lexa508c8c0 v1 | 2.36 |
+| 57155e896037165e | tails.0-af4aaba8 | npc.cart_vendor | easy | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.69 |
 | 7b982aed269442d0 | scenes.3-f3c2cfdb | npc.cart_vendor | softer | kokoro af_bella s0.97 p1 g-1 lexa508c8c0 v1 | 5.96 |
-| 843c2b875085b32a | tails.1-19151a8f | npc.cart_vendor | easy | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.51 |
+| 843c2b875085b32a | tails.0-af4aaba8 | npc.cart_vendor | easy | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.51 |
 | 8910f9de0f334b07 | scenes.5-696d5095 | npc.cart_vendor | grudging | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 3.53 |
 | 8961d6458da884f6 | scenes.3-f3c2cfdb | npc.cart_vendor | tired | kokoro am_michael s0.94 p-2.5 g-3 lexa508c8c0 v1 | 4.06 |
 | 93933aca528a8acf | scenes.3-f3c2cfdb | npc.cart_vendor | relieved | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 5.60 |
 | 9be1135ba1074b6a | scenes.4-c0b8262d | npc.cart_vendor | disgusted | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 2.67 |
-| a2b706ae0755d555 | tails.0-e5074b06 | npc.cart_vendor | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.18 |
+| a2b706ae0755d555 | tails.1-c24ad654 | npc.cart_vendor | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.18 |
 | a5aa770f45676cb2 | scenes.5-696d5095 | npc.cart_vendor | gruff | kokoro am_puck s1 p2 g2 lexa508c8c0 v1 | 4.98 |
 | a87edd05325dd15e | scenes.2-b66ae91f | npc.cart_vendor | deadpan | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 2.58 |
-| aa9c634d57694586 | tails.1-19151a8f | npc.cart_vendor | low | kokoro am_michael s0.95 p-1.5 g-3 lexa508c8c0 v1 | 4.44 |
-| b606c76af1bf1973 | misc.1-8de7b445 | npc.cart_vendor | disappointed | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.53 |
+| aa9c634d57694586 | tails.0-af4aaba8 | npc.cart_vendor | low | kokoro am_michael s0.95 p-1.5 g-3 lexa508c8c0 v1 | 4.44 |
+| b606c76af1bf1973 | misc.1-314b3e27 | npc.cart_vendor | disappointed | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.53 |
 | ba346b817cf6fea0 | scenes.5-696d5095 | npc.cart_vendor | furious | kokoro af_aoede s1.03 p0 g1 lexa508c8c0 v1 | 2.90 |
-| c7d4335319493c20 | tails.1-19151a8f | npc.cart_vendor | low | kokoro am_michael s0.95 p1.5 g-3 lexa508c8c0 v1 | 4.80 |
+| c7d4335319493c20 | tails.0-af4aaba8 | npc.cart_vendor | low | kokoro am_michael s0.95 p1.5 g-3 lexa508c8c0 v1 | 4.80 |
 | e5df2e568f10be59 | scenes.5-696d5095 | npc.cart_vendor | satisfied | kokoro af_nicole s1 p0 g2 lexa508c8c0 v1 | 5.29 |
 | f238222de9cbcf58 | scenes.5-696d5095 | npc.cart_vendor | furious | kokoro af_aoede s1.03 p0 g1 lexa508c8c0 v1 | 3.00 |
 | f244e9868fa72f03 | scenes.3-f3c2cfdb | npc.cart_vendor | tired | kokoro af_nicole s0.94 p-0.5 g-3 lexa508c8c0 v1 | 5.69 |
@@ -6137,10 +6134,10 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | fee423df2cee0ddc | barks.1-55ab38c8 | npc.chelsea | dry | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.89 |
 | 12d0350d7d41e7e8 | scenes.1-16062d1e | npc.chess_hustler | smooth | kokoro am_fenrir s0.94 p1 g0 lexa508c8c0 v1 | 3.15 |
 | 6618163af9c9ae29 | scenes.2-b66ae91f | npc.chess_hustler | indignant | kokoro am_michael s0.94 p-2 g2 lexa508c8c0 v1 | 6.03 |
-| 67b1ba4682e954a9 | misc.1-8de7b445 | npc.chess_hustler | hopeful | kokoro am_michael s0.912 p-2 g-1 lexa508c8c0 v1 | 3.87 |
+| 67b1ba4682e954a9 | misc.1-314b3e27 | npc.chess_hustler | hopeful | kokoro am_michael s0.912 p-2 g-1 lexa508c8c0 v1 | 3.87 |
 | 7654eb24750e895f | scenes.2-b66ae91f | npc.chess_hustler | triumphant | kokoro am_michael s0.968 p-1.8 g0 lexa508c8c0 v1 | 4.72 |
 | a7c79345ba8ea4be | scenes.2-b66ae91f | npc.chess_hustler | low | kokoro am_michael s0.893 p-2.5 g-3 lexa508c8c0 v1 | 5.70 |
-| ea9f8c69fd3f9934 | misc.1-8de7b445 | npc.chess_hustler | weary | kokoro am_michael s0.884 p-2.5 g-3 lexa508c8c0 v1 | 4.13 |
+| ea9f8c69fd3f9934 | misc.1-314b3e27 | npc.chess_hustler | weary | kokoro am_michael s0.884 p-2.5 g-3 lexa508c8c0 v1 | 4.13 |
 | fe4af2caa46b788b | scenes.2-b66ae91f | npc.chess_hustler | warm | kokoro am_michael s0.94 p-2 g0 lexa508c8c0 v1 | 4.65 |
 | 4be27ab330d5db3a | scenes.1-16062d1e | npc.chess_shill | loud | kokoro am_michael s1.03 p1 g1 lexa508c8c0 v1 | 4.66 |
 | f8bece7a8d3a5771 | scenes.2-b66ae91f | npc.chess_shill | innocent | kokoro af_kore s1.02 p0 g0 lexa508c8c0 v1 | 3.92 |
@@ -6444,7 +6441,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | c9411316f9c5af39 | barks.4-257964cf | npc.emergency | brisk | kokoro am_puck s1.04 p2 g0 lexa508c8c0 v1 | 1.44 |
 | e8899e5be916fc46 | barks.4-257964cf | npc.emergency | alert | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.71 |
 | f88c121ea96662b9 | barks.4-257964cf | npc.emergency | annoyed | kokoro af_nicole s1 p0 g2 lexa508c8c0 v1 | 3.51 |
-| 036f8d72c989f01f | tails.0-e5074b06 | npc.evening_commuter | neutral | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 2.86 |
+| 036f8d72c989f01f | tails.1-c24ad654 | npc.evening_commuter | neutral | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 2.86 |
 | 17f45cb700f599f2 | scenes.1-16062d1e | npc.evening_commuter | sour | kokoro am_michael s1 p-2 g2 lexa508c8c0 v1 | 3.84 |
 | 3e04fa3d7af05798 | scenes.1-16062d1e | npc.evening_commuter | wry | kokoro af_aoede s1 p-1 g0 lexa508c8c0 v1 | 0.76 |
 | 4bc96f3117455cb0 | scenes.2-b66ae91f | npc.evening_commuter | dry | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 2.72 |
@@ -6456,7 +6453,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | bd2311d9d558df54 | scenes.2-b66ae91f | npc.evening_commuter | curious | kokoro am_michael s1.02 p1 g0 lexa508c8c0 v1 | 1.45 |
 | e181b2be3bcf43bb | scenes.2-b66ae91f | npc.evening_commuter | sour | kokoro am_michael s1 p-2 g2 lexa508c8c0 v1 | 4.18 |
 | e77c213d9801eb4a | scenes.2-b66ae91f | npc.evening_commuter | wry | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 2.82 |
-| eda61c33a5ede59c | tails.0-e5074b06 | npc.evening_commuter | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.20 |
+| eda61c33a5ede59c | tails.1-c24ad654 | npc.evening_commuter | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.20 |
 | f03eb2c06925b01d | scenes.1-16062d1e | npc.evening_commuter | dry | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.43 |
 | faac124a47526181 | scenes.2-b66ae91f | npc.evening_commuter | wry | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 2.94 |
 | e3914115655ec92c | mission.1-287427dc | npc.fare_runner | panicked | kokoro am_puck s1.06 p2.5 g2 lexa508c8c0 v1 | 4.15 |
@@ -6526,7 +6523,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d9f7114cb56caf1b | scenes.2-b66ae91f | npc.fit_model | panicked | kokoro af_kore s1.06 p0.5 g2 lexa508c8c0 v1 | 4.11 |
 | 7ddf604cbff49dbb | scenes.1-16062d1e | npc.florist_wholesaler | wry | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.24 |
 | 9ee5ca6974ed57ca | scenes.1-16062d1e | npc.florist_wholesaler | brisk | kokoro am_puck s1.04 p1 g0 lexa508c8c0 v1 | 4.21 |
-| 7a56449045e42569 | misc.1-8de7b445 | npc.flower_truck_driver | smug | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 2.15 |
+| 7a56449045e42569 | misc.1-314b3e27 | npc.flower_truck_driver | smug | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 2.15 |
 | 888d24da4930ba77 | scenes.2-b66ae91f | npc.flower_truck_driver | alarmed | kokoro am_puck s1.05 p-1.5 g2 lexa508c8c0 v1 | 3.36 |
 | c082a445575d7b7c | scenes.2-b66ae91f | npc.flower_truck_driver | dry | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.06 |
 | 0bfbd63d55c35382 | barks.5-796dd9b9 | npc.foreshadow | overheard | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.46 |
@@ -6566,10 +6563,10 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 6beb37d4ba90c131 | scenes.1-16062d1e | npc.garment_cutter | proud | kokoro af_nicole s0.94 p-2 g2 lexa508c8c0 v1 namese93380ac | 6.54 |
 | 70af4c97ffaa90c6 | scenes.1-16062d1e | npc.garment_cutter | bitter | kokoro af_bella s0.94 p0.5 g-3 lexa508c8c0 v1 namese93380ac | 4.62 |
 | d132348b746667d0 | scenes.2-b66ae91f | npc.garment_cutter | weary | kokoro am_fenrir s0.884 p-0.5 g-3 lexa508c8c0 v1 | 3.40 |
-| 04170292933445e5 | misc.2-4389673d | npc.garment_pushboy | shouting | kokoro am_michael s1.08 p2 g1 lexa508c8c0 v1 | 2.91 |
-| 1e0330452d15a810 | misc.2-4389673d | npc.garment_pushboy | horrified | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 3.32 |
-| 40ec826ee03f89cf | misc.2-4389673d | npc.garment_pushboy | cocky | kokoro am_fenrir s1 p-2 g2 lexa508c8c0 v1 | 3.18 |
-| 41c4f8c3e636f25e | tails.0-e5074b06 | npc.garment_pushboy | neutral | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.46 |
+| 04170292933445e5 | misc.2-6872d96d | npc.garment_pushboy | shouting | kokoro am_michael s1.08 p2 g1 lexa508c8c0 v1 | 2.91 |
+| 1e0330452d15a810 | misc.2-6872d96d | npc.garment_pushboy | horrified | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 3.32 |
+| 40ec826ee03f89cf | misc.2-6872d96d | npc.garment_pushboy | cocky | kokoro am_fenrir s1 p-2 g2 lexa508c8c0 v1 | 3.18 |
+| 41c4f8c3e636f25e | tails.1-c24ad654 | npc.garment_pushboy | neutral | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.46 |
 | 7791ede61726fc57 | scenes.2-b66ae91f | npc.garment_pushboy | worried | kokoro am_michael s1.061 p2.2 g0 lexa508c8c0 v1 | 3.47 |
 | d2ebb90d56d507a6 | scenes.1-16062d1e | npc.garment_pushboy | annoyed | kokoro am_michael s1.04 p2 g2 lexa508c8c0 v1 | 3.80 |
 | e6d8bfbca8067929 | scenes.1-16062d1e | npc.garment_pushboy | dry | kokoro am_puck s1 p-2 g0 lexa508c8c0 v1 | 2.39 |
@@ -6767,14 +6764,14 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | fb87c3d504b4a994 | barks.6-00251766 | npc.hells_kitchen | gruff | kokoro am_michael s1 p2 g2 lexa508c8c0 v1 | 2.81 |
 | fdd4be396c150e06 | barks.7-1971c793 | npc.hells_kitchen | alarmed | kokoro am_fenrir s1.05 p-1.5 g2 lexa508c8c0 v1 | 2.83 |
 | fff5299bdaa52368 | barks.7-1971c793 | npc.hells_kitchen | sly | kokoro am_puck s0.97 p-2 g-1 lexa508c8c0 v1 | 4.75 |
-| 1f618c8c1930ad57 | misc.1-8de7b445 | npc.hired_firebug | flat | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 2.37 |
-| 5da692063a683bd7 | misc.1-8de7b445 | npc.hired_firebug | winded | kokoro am_michael s1.08 p1.3 g2 lexa508c8c0 v1 | 1.87 |
+| 1f618c8c1930ad57 | misc.1-314b3e27 | npc.hired_firebug | flat | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 2.37 |
+| 5da692063a683bd7 | misc.1-314b3e27 | npc.hired_firebug | winded | kokoro am_michael s1.08 p1.3 g2 lexa508c8c0 v1 | 1.87 |
 | 893fea8c9e33138b | scenes.2-b66ae91f | npc.hk_market | dry | kokoro af_kore s0.94 p-1 g0 lexa508c8c0 v1 | 3.39 |
 | c318728276370a21 | scenes.1-16062d1e | npc.hk_market | firm | kokoro af_kore s0.94 p-1 g0 lexa508c8c0 v1 | 2.68 |
 | 69f2be16d4aadb77 | scenes.2-b66ae91f | npc.hk_tenant | angry | kokoro am_michael s1.03 p1 g1 lexa508c8c0 v1 | 4.49 |
-| 2570f079f8f38b1c | misc.2-4389673d | npc.holiday_stroller | triumphant | kokoro af_nicole s1.03 p0.2 g0 lexa508c8c0 v1 | 2.88 |
+| 2570f079f8f38b1c | misc.2-6872d96d | npc.holiday_stroller | triumphant | kokoro af_nicole s1.03 p0.2 g0 lexa508c8c0 v1 | 2.88 |
 | 42301fbd115e6fa6 | scenes.4-c0b8262d | npc.holiday_stroller | drunk | kokoro af_aoede s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.94 |
-| c77322ba77634bcd | tails.0-e5074b06 | npc.holiday_stroller | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.42 |
+| c77322ba77634bcd | tails.1-c24ad654 | npc.holiday_stroller | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.42 |
 | cd18169e8e2c5a77 | scenes.4-c0b8262d | npc.holiday_stroller | drunk | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 4.87 |
 | 00e1f1203523dc65 | scenes.5-696d5095 | npc.hotel_bar_regular | rueful | kokoro am_fenrir s0.93 p-2.5 g-3 lexa508c8c0 v1 | 2.95 |
 | 0d59dfa534e88324 | scenes.5-696d5095 | npc.hotel_bar_regular | cagey | kokoro af_heart s0.97 p0 g-1 lexa508c8c0 v1 | 5.61 |
@@ -6782,11 +6779,11 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 43eb5faed427b2a3 | scenes.5-696d5095 | npc.hotel_bar_regular | chatty | kokoro am_fenrir s1.02 p-2 g0 lexa508c8c0 v1 | 5.33 |
 | 48c9db07a0097e2a | scenes.1-16062d1e | npc.hotel_bar_regular | dry | kokoro am_michael s0.94 p0 g0 lexa508c8c0 v1 | 3.12 |
 | 6b2c4513dfee0178 | scenes.5-696d5095 | npc.hotel_bar_regular | outraged | kokoro af_heart s1.03 p0 g1 lexa508c8c0 v1 | 5.12 |
-| 7d59762c146d0a97 | misc.2-4389673d | npc.hotel_bar_regular | outraged | kokoro am_michael s1.03 p-1 g1 lexa508c8c0 v1 | 4.32 |
+| 7d59762c146d0a97 | misc.2-6872d96d | npc.hotel_bar_regular | outraged | kokoro am_michael s1.03 p-1 g1 lexa508c8c0 v1 | 4.32 |
 | 823445c93875e624 | scenes.4-c0b8262d | npc.hotel_bar_regular | low | kokoro am_michael s0.95 p-1.5 g-3 lexa508c8c0 v1 | 5.97 |
 | b5d2470fb3377380 | scenes.5-696d5095 | npc.hotel_bar_regular | delighted | kokoro am_fenrir s1.03 p2.2 g0 lexa508c8c0 v1 | 5.13 |
 | e2613f6af3d5a129 | scenes.1-16062d1e | npc.hotel_bar_regular | wry | kokoro am_michael s0.94 p-3 g0 lexa508c8c0 v1 | 4.83 |
-| 4732bb402fd1c34b | misc.1-8de7b445 | npc.hotel_bellhop | smug | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 namesf37bbac9 | 2.65 |
+| 4732bb402fd1c34b | misc.1-314b3e27 | npc.hotel_bellhop | smug | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 namesf37bbac9 | 2.65 |
 | 672549ec6405b909 | scenes.5-696d5095 | npc.hotel_bellhop | frantic | kokoro am_michael s1.06 p-1.5 g2 lexa508c8c0 v1 | 5.68 |
 | d97b00bfce2e1e96 | scenes.3-f3c2cfdb | npc.hotel_bellhop | caught | kokoro am_michael s1.02 p-1.8 g0 lexa508c8c0 v1 namesf37bbac9 | 5.49 |
 | 1714fd06aa1d234d | scenes.3-f3c2cfdb | npc.importer | relieved | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 5.08 |
@@ -6794,7 +6791,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 52ab9aac9840ce4d | scenes.3-f3c2cfdb | npc.importer | frantic | kokoro af_heart s1.06 p0.5 g2 lexa508c8c0 v1 | 4.09 |
 | bd6c2e5f4a8ba9bc | scenes.0-05adcd70 | npc.kafeneio_widow | proud | kokoro af_heart s1 p-1 g2 lexa508c8c0 v1 | 4.58 |
 | d83f762a6e6c74e1 | scenes.0-05adcd70 | npc.kafeneio_widow | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.60 |
-| 4696d94cb4e1c14b | misc.1-8de7b445 | npc.kallis_driver | flat | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 namesf37bbac9 | 2.38 |
+| 4696d94cb4e1c14b | misc.1-314b3e27 | npc.kallis_driver | flat | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 namesf37bbac9 | 2.38 |
 | 05e63fddaeb52ce8 | scenes.3-f3c2cfdb | npc.laundry_customer | pleading | kokoro am_michael s1.02 p1.2 g0 lexa508c8c0 v1 | 5.40 |
 | 224c91278923de7e | scenes.3-f3c2cfdb | npc.laundry_customer | aggrieved | kokoro am_michael s1 p1 g2 lexa508c8c0 v1 | 4.76 |
 | a3b3aaff64655a0c | scenes.2-b66ae91f | npc.laundry_customer | annoyed | kokoro af_heart s1.04 p1 g2 lexa508c8c0 v1 | 3.74 |
@@ -6804,19 +6801,19 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 363649e1477830ca | scenes.2-b66ae91f | npc.librarian | pleading | kokoro af_kore s1.02 p1.2 g0 lexa508c8c0 v1 | 4.38 |
 | 739c1996f4044657 | scenes.2-b66ae91f | npc.librarian | relieved | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 4.55 |
 | 97975319968e8868 | scenes.2-b66ae91f | npc.librarian | aghast | kokoro af_kore s1.02 p1.2 g0 lexa508c8c0 v1 | 5.46 |
-| a7fc4bfbd93dabe4 | misc.2-4389673d | npc.librarian | mortified | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.59 |
-| 6707898c5362f293 | misc.1-8de7b445 | npc.lisle_driver | flat | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 3.07 |
-| 8cf494cc66a40207 | misc.1-8de7b445 | npc.lisle_driver | cold | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.04 |
+| a7fc4bfbd93dabe4 | misc.2-6872d96d | npc.librarian | mortified | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.59 |
+| 6707898c5362f293 | misc.1-314b3e27 | npc.lisle_driver | flat | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 3.07 |
+| 8cf494cc66a40207 | misc.1-314b3e27 | npc.lisle_driver | cold | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.04 |
 | 8fa7b167b860b308 | misc.0-6e1cfeb3 | npc.lisle_driver | cold | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.70 |
-| d744a31dd6e82efa | misc.2-4389673d | npc.lisle_driver | cold | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 1.60 |
+| d744a31dd6e82efa | misc.2-6872d96d | npc.lisle_driver | cold | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 1.60 |
 | 017ccdef45f83cd6 | mission.8-635a2369 | npc.lonnie_crew | nervous | kokoro am_michael s1.08 p-0.8 g0 lexa508c8c0 v1 | 3.99 |
-| 0ebe35bc413b513f | misc.1-8de7b445 | npc.lonnie_crew | flat | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 1.13 |
-| 5d816a65c56a6234 | misc.2-4389673d | npc.lonnie_crew | bored | kokoro am_michael s0.94 p-2.5 g-3 lexa508c8c0 v1 | 2.53 |
-| 8055287614b2b6f1 | misc.2-4389673d | npc.lonnie_crew | amused | kokoro am_michael s1.02 p2 g0 lexa508c8c0 v1 | 2.06 |
-| 98022b262dc19b0d | misc.2-4389673d | npc.lonnie_crew | smug | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 2.56 |
-| 9bd72ebd3fca207a | misc.1-8de7b445 | npc.lonnie_crew | amused | kokoro af_nicole s1.02 p0 g0 lexa508c8c0 v1 | 4.04 |
-| ba7a56449c0b3929 | misc.1-8de7b445 | npc.lonnie_crew | winded | kokoro am_fenrir s1.08 p-1.7 g2 lexa508c8c0 v1 | 1.62 |
-| ec732cbb79971302 | misc.2-4389673d | npc.lonnie_crew | amused | kokoro af_heart s1.02 p0 g0 lexa508c8c0 v1 | 1.83 |
+| 0ebe35bc413b513f | misc.1-314b3e27 | npc.lonnie_crew | flat | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 1.13 |
+| 5d816a65c56a6234 | misc.2-6872d96d | npc.lonnie_crew | bored | kokoro am_michael s0.94 p-2.5 g-3 lexa508c8c0 v1 | 2.53 |
+| 8055287614b2b6f1 | misc.2-6872d96d | npc.lonnie_crew | amused | kokoro am_michael s1.02 p2 g0 lexa508c8c0 v1 | 2.06 |
+| 98022b262dc19b0d | misc.2-6872d96d | npc.lonnie_crew | smug | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 2.56 |
+| 9bd72ebd3fca207a | misc.1-314b3e27 | npc.lonnie_crew | amused | kokoro af_nicole s1.02 p0 g0 lexa508c8c0 v1 | 4.04 |
+| ba7a56449c0b3929 | misc.1-314b3e27 | npc.lonnie_crew | winded | kokoro am_fenrir s1.08 p-1.7 g2 lexa508c8c0 v1 | 1.62 |
+| ec732cbb79971302 | misc.2-6872d96d | npc.lonnie_crew | amused | kokoro af_heart s1.02 p0 g0 lexa508c8c0 v1 | 1.83 |
 | 3bab4a51f62ae1d6 | scenes.1-16062d1e | npc.lunch_counter_regular | dry | kokoro am_puck s0.94 p-2 g0 lexa508c8c0 v1 | 2.34 |
 | fcd0922425ce244f | scenes.1-16062d1e | npc.lunch_counter_regular | grumbling | kokoro am_michael s0.94 p0 g2 lexa508c8c0 v1 | 4.92 |
 | 013bf2d29c76ba87 | barks.7-1971c793 | npc.marcher | friendly | kokoro af_aoede s1.02 p0 g0 lexa508c8c0 v1 | 3.03 |
@@ -6846,12 +6843,12 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 89825374d0f9620f | scenes.2-b66ae91f | npc.milliner | relieved | kokoro af_nicole s0.94 p-1 g0 lexa508c8c0 v1 | 6.60 |
 | 8c0b2bc09fe9672b | scenes.2-b66ae91f | npc.milliner | shrieking | kokoro af_nicole s1.081 p-0.5 g2 lexa508c8c0 v1 | 5.84 |
 | 04486c3bc6717640 | scenes.3-f3c2cfdb | npc.mug_victim | shaken | kokoro am_puck s1.05 p-0.5 g0 lexa508c8c0 v1 | 2.97 |
-| 0d768195a2b150a0 | misc.2-4389673d | npc.mug_victim | pleading | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 3.57 |
+| 0d768195a2b150a0 | misc.2-6872d96d | npc.mug_victim | pleading | kokoro am_puck s1.02 p-0.8 g0 lexa508c8c0 v1 | 3.57 |
 | 550c2a423ec11799 | scenes.3-f3c2cfdb | npc.mug_victim | shaken | kokoro am_puck s1.05 p-0.5 g0 lexa508c8c0 v1 | 4.66 |
-| 5703c3d73e1f2696 | tails.0-e5074b06 | npc.mug_victim | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.94 |
-| b6b21dbc8e2c2f2d | tails.0-e5074b06 | npc.mug_victim | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.27 |
-| 06ff6a94d09d0bcb | misc.2-4389673d | npc.mugger | flat | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 1.90 |
-| 2011a7835d8d8f28 | tails.0-e5074b06 | npc.mugger | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.21 |
+| 5703c3d73e1f2696 | tails.1-c24ad654 | npc.mug_victim | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.94 |
+| b6b21dbc8e2c2f2d | tails.1-c24ad654 | npc.mug_victim | neutral | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.27 |
+| 06ff6a94d09d0bcb | misc.1-314b3e27 | npc.mugger | flat | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 1.90 |
+| 2011a7835d8d8f28 | tails.1-c24ad654 | npc.mugger | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.21 |
 | 001f24e46a15c735 | barks.8-0bcf9c23 | npc.neighbor | wry | kokoro af_kore s1 p0 g0 lexa508c8c0 v1 | 3.40 |
 | 0a8c6a62f2a280c1 | barks.7-1971c793 | npc.neighbor | nervous | kokoro am_puck s1.08 p2.2 g0 lexa508c8c0 v1 | 2.55 |
 | 0c55c5329ec85993 | barks.7-1971c793 | npc.neighbor | scared | kokoro am_michael s1.05 p1.5 g2 lexa508c8c0 v1 | 4.24 |
@@ -6911,12 +6908,12 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f148565a3a80b2e9 | barks.8-0bcf9c23 | npc.neighbor | proud | kokoro am_michael s1 p-1 g2 lexa508c8c0 v1 | 3.86 |
 | f5a763456f77fd88 | barks.8-0bcf9c23 | npc.neighbor | low | kokoro af_nicole s0.95 p-0.5 g-3 lexa508c8c0 v1 | 5.70 |
 | fd58ba2046c0e6b5 | barks.7-1971c793 | npc.neighbor | warm | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.95 |
-| 10f6565e03556401 | tails.1-19151a8f | npc.night_reader | curious | kokoro am_michael s1.02 p-2 g0 lexa508c8c0 v1 | 5.35 |
+| 10f6565e03556401 | tails.0-af4aaba8 | npc.night_reader | curious | kokoro am_michael s1.02 p-2 g0 lexa508c8c0 v1 | 5.35 |
 | 3adb3abb4c367aec | scenes.2-b66ae91f | npc.night_reader | dry | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.64 |
 | 3c2e602a6c5db72b | scenes.1-16062d1e | npc.night_reader | quiet | kokoro af_heart s0.97 p0 g-1 lexa508c8c0 v1 | 3.17 |
 | 6b420face5c56767 | scenes.3-f3c2cfdb | npc.night_reader | dry | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 4.92 |
 | 78b8dbabce8df176 | scenes.1-16062d1e | npc.night_reader | quiet | kokoro am_michael s0.97 p-1 g-1 lexa508c8c0 v1 | 1.03 |
-| 969b46d0813e0a09 | misc.1-8de7b445 | npc.night_reader | dry | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 3.17 |
+| 969b46d0813e0a09 | misc.1-314b3e27 | npc.night_reader | dry | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 3.17 |
 | 26c1716385940eae | misc.0-6e1cfeb3 | npc.night_watchman | apologetic | kokoro am_fenrir s1.02 p1.2 g0 lexa508c8c0 v1 | 2.76 |
 | 500c08265a38e069 | scenes.1-16062d1e | npc.night_watchman | calm | kokoro am_fenrir s0.94 p1 g0 lexa508c8c0 v1 | 3.28 |
 | 9231c917ffb44854 | scenes.1-16062d1e | npc.night_watchman | dry | kokoro am_fenrir s0.94 p1 g0 lexa508c8c0 v1 | 1.16 |
@@ -7155,20 +7152,20 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 78b7a19dae2d5120 | scenes.1-16062d1e | npc.off_duty_cop | tired | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 3.20 |
 | 8d97f8f9d87b2104 | scenes.5-696d5095 | npc.off_duty_cop | proud | kokoro am_michael s1 p-2 g2 lexa508c8c0 v1 | 6.47 |
 | a86e13562dbd96f5 | scenes.5-696d5095 | npc.off_duty_cop | low | kokoro am_michael s0.95 p-2.5 g-3 lexa508c8c0 v1 | 6.49 |
-| b2bd42c8df5de9ef | tails.1-19151a8f | npc.off_duty_cop | dry | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 5.58 |
+| b2bd42c8df5de9ef | tails.0-af4aaba8 | npc.off_duty_cop | dry | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 5.58 |
 | b526b5122c8474af | scenes.5-696d5095 | npc.off_duty_cop | dry | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 6.02 |
-| c766764de0e803f4 | tails.1-19151a8f | npc.off_duty_cop | low | kokoro am_michael s0.95 p-2.5 g-3 lexa508c8c0 v1 | 4.85 |
-| dd305912eac0761f | tails.1-19151a8f | npc.off_duty_cop | dry | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 4.05 |
+| c766764de0e803f4 | tails.0-af4aaba8 | npc.off_duty_cop | low | kokoro am_michael s0.95 p-2.5 g-3 lexa508c8c0 v1 | 4.85 |
+| dd305912eac0761f | tails.0-af4aaba8 | npc.off_duty_cop | dry | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 4.05 |
 | ea9ba231e2b92c48 | scenes.5-696d5095 | npc.off_duty_cop | wistful | kokoro am_michael s0.93 p-2.5 g-3 lexa508c8c0 v1 | 5.91 |
 | fec3d851471f8994 | scenes.5-696d5095 | npc.off_duty_cop | dry | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 5.63 |
 | 2564e6813bfe7a32 | scenes.1-16062d1e | npc.office_cleaner | teasing | kokoro af_nicole s1.02 p-1 g0 lexa508c8c0 v1 | 4.27 |
-| 3a2ca6fe8cd1f363 | tails.1-19151a8f | npc.office_cleaner | whisper | kokoro af_bella s1 p1 g-3 whisper1 lexa508c8c0 v1 +dir | 4.80 |
+| 3a2ca6fe8cd1f363 | tails.0-af4aaba8 | npc.office_cleaner | whisper | kokoro af_bella s1 p1 g-3 whisper1 lexa508c8c0 v1 +dir | 4.80 |
 | 53cfc700e0a4589f | scenes.1-16062d1e | npc.office_cleaner | weary | kokoro af_nicole s0.94 p-1.5 g-3 lexa508c8c0 v1 | 6.84 |
-| 71f4904d99171c5a | misc.2-4389673d | npc.office_cleaner | whispering | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 +dir | 3.75 |
-| 75a1a63438d27541 | misc.2-4389673d | npc.office_cleaner | whispering | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 +dir | 2.81 |
-| 9a9d16040ac10707 | tails.1-19151a8f | npc.office_cleaner | tired | kokoro af_heart s0.94 p-0.5 g-3 lexa508c8c0 v1 +dir | 1.99 |
+| 71f4904d99171c5a | misc.2-6872d96d | npc.office_cleaner | whispering | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 +dir | 3.75 |
+| 75a1a63438d27541 | misc.2-6872d96d | npc.office_cleaner | whispering | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 +dir | 2.81 |
+| 9a9d16040ac10707 | tails.0-af4aaba8 | npc.office_cleaner | tired | kokoro af_heart s0.94 p-0.5 g-3 lexa508c8c0 v1 +dir | 1.99 |
 | a5c3abee232245e3 | scenes.1-16062d1e | npc.office_cleaner | dry | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 2.27 |
-| bf9f83407fed95cb | tails.1-19151a8f | npc.office_cleaner | whisper | kokoro af_heart s1 p0 g-3 whisper1 lexa508c8c0 v1 +dir | 4.99 |
+| bf9f83407fed95cb | tails.0-af4aaba8 | npc.office_cleaner | whisper | kokoro af_heart s1 p0 g-3 whisper1 lexa508c8c0 v1 +dir | 4.99 |
 | 2d256a07118312cc | mission.5-ff0f48f3 | npc.office_lunch_crowd | cold | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.79 |
 | 54ad521ea476780d | mission.5-ff0f48f3 | npc.office_lunch_crowd | relenting | kokoro af_heart s0.97 p0 g-1 lexa508c8c0 v1 | 3.11 |
 | 66b87b827da0d721 | scenes.1-16062d1e | npc.office_lunch_crowd | worried | kokoro am_michael s1.02 p-1.8 g0 lexa508c8c0 v1 | 3.47 |
@@ -7298,11 +7295,11 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | ff3f1a843b8310ff | barks.8-0bcf9c23 | npc.office | furious | kokoro af_aoede s1.03 p0 g1 lexa508c8c0 v1 | 2.56 |
 | 68d03de09f860709 | scenes.0-05adcd70 | npc.parish_priest | hopeful | kokoro am_michael s0.97 p2 g-1 lexa508c8c0 v1 | 5.37 |
 | d25e0910ad1e1fab | scenes.0-05adcd70 | npc.parish_priest | dry | kokoro am_michael s1 p2 g0 lexa508c8c0 v1 | 4.82 |
-| 2132376ded2c7f74 | misc.2-4389673d | npc.park_dealer | winded | kokoro am_fenrir s1.08 p-1.7 g2 lexa508c8c0 v1 namescb6656e5 | 2.81 |
+| 2132376ded2c7f74 | misc.2-6872d96d | npc.park_dealer | winded | kokoro am_fenrir s1.08 p-1.7 g2 lexa508c8c0 v1 namescb6656e5 | 2.81 |
 | 65e94d110ef09d3c | scenes.5-696d5095 | npc.park_dealer | wounded | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 1.32 |
-| 406283ed8eb8aef2 | misc.1-8de7b445 | npc.park_sleeper | proud | kokoro am_michael s1 p-1 g2 lexa508c8c0 v1 | 2.53 |
-| 437cdbf1734a8424 | tails.1-19151a8f | npc.park_sleeper | serene | kokoro am_puck s0.97 p-1 g-1 lexa508c8c0 v1 | 5.70 |
-| a7681a75d38783dc | tails.1-19151a8f | npc.park_sleeper | serene | kokoro am_puck s0.97 p2 g-1 lexa508c8c0 v1 | 5.58 |
+| 406283ed8eb8aef2 | misc.1-314b3e27 | npc.park_sleeper | proud | kokoro am_michael s1 p-1 g2 lexa508c8c0 v1 | 2.53 |
+| 437cdbf1734a8424 | tails.0-af4aaba8 | npc.park_sleeper | serene | kokoro am_puck s0.97 p-1 g-1 lexa508c8c0 v1 | 5.70 |
+| a7681a75d38783dc | tails.0-af4aaba8 | npc.park_sleeper | serene | kokoro am_puck s0.97 p2 g-1 lexa508c8c0 v1 | 5.58 |
 | aa5e36bcfcf70ddf | scenes.3-f3c2cfdb | npc.park_sleeper | angry | kokoro am_michael s1.03 p-2 g1 lexa508c8c0 v1 | 2.66 |
 | d93d2cbf45746088 | scenes.3-f3c2cfdb | npc.park_sleeper | angry | kokoro af_heart s1.03 p0 g1 lexa508c8c0 v1 | 2.69 |
 | de25d82c3ae6320d | scenes.2-b66ae91f | npc.park_sleeper | grumpy | kokoro am_fenrir s0.94 p1 g2 lexa508c8c0 v1 | 3.06 |
@@ -7399,17 +7396,17 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f16cbffc94f89c27 | barks.10-496dcc84 | npc.park | startled | kokoro af_kore s1.05 p1.5 g2 lexa508c8c0 v1 | 2.39 |
 | f17a2d69a17755e4 | barks.9-c2753d2d | npc.park | shaken | kokoro af_nicole s1.05 p0.5 g0 lexa508c8c0 v1 | 2.89 |
 | f70caca0dbe97679 | barks.9-c2753d2d | npc.park | scared | kokoro am_fenrir s1.05 p-1.5 g2 lexa508c8c0 v1 | 2.51 |
-| 464a287934aa6ed4 | misc.3-d17f69f5 | npc.passerby_witness | dry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.62 |
-| 4ea3bc45175f46ae | misc.3-d17f69f5 | npc.passerby_witness | weary | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 1.92 |
-| 76d13f7652bde4bd | misc.3-d17f69f5 | npc.passerby_witness | alarmed | kokoro af_bella s1.05 p1.5 g2 lexa508c8c0 v1 | 1.25 |
-| 7d68c27be66fcab4 | tails.0-e5074b06 | npc.passerby_witness | neutral | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.50 |
-| 923d9e66b45b6fb7 | misc.3-d17f69f5 | npc.passerby_witness | helpful | kokoro af_heart s1.02 p0 g0 lexa508c8c0 v1 | 4.37 |
+| 464a287934aa6ed4 | misc.3-300c43b8 | npc.passerby_witness | dry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.62 |
+| 4ea3bc45175f46ae | misc.3-300c43b8 | npc.passerby_witness | weary | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 1.92 |
+| 76d13f7652bde4bd | misc.3-300c43b8 | npc.passerby_witness | alarmed | kokoro af_bella s1.05 p1.5 g2 lexa508c8c0 v1 | 1.25 |
+| 7d68c27be66fcab4 | tails.1-c24ad654 | npc.passerby_witness | neutral | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.50 |
+| 923d9e66b45b6fb7 | misc.3-300c43b8 | npc.passerby_witness | helpful | kokoro af_heart s1.02 p0 g0 lexa508c8c0 v1 | 4.37 |
 | 9e661f5f6b94e0d2 | scenes.2-b66ae91f | npc.passerby_witness | curious | kokoro am_puck s1.02 p-2 g0 lexa508c8c0 v1 | 0.75 |
-| 9eeb076366faccd0 | misc.3-d17f69f5 | npc.passerby_witness | scared | kokoro am_fenrir s1.05 p2.5 g2 lexa508c8c0 v1 | 2.34 |
+| 9eeb076366faccd0 | misc.3-300c43b8 | npc.passerby_witness | scared | kokoro am_fenrir s1.05 p2.5 g2 lexa508c8c0 v1 | 2.34 |
 | a1db885afb24d66f | scenes.2-b66ae91f | npc.passerby_witness | curious | kokoro am_michael s1.02 p1 g0 lexa508c8c0 v1 | 3.23 |
-| e9a18721cbc858bc | misc.3-d17f69f5 | npc.passerby_witness | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.21 |
-| f44d37390dca3be2 | misc.3-d17f69f5 | npc.passerby_witness | worried | kokoro am_fenrir s1.02 p-1.8 g0 lexa508c8c0 v1 | 2.20 |
-| fd98b600fe068a85 | misc.3-d17f69f5 | npc.passerby_witness | concerned | kokoro am_puck s1 p-2 g0 lexa508c8c0 v1 | 2.99 |
+| e9a18721cbc858bc | misc.3-300c43b8 | npc.passerby_witness | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.21 |
+| f44d37390dca3be2 | misc.3-300c43b8 | npc.passerby_witness | worried | kokoro am_fenrir s1.02 p-1.8 g0 lexa508c8c0 v1 | 2.20 |
+| fd98b600fe068a85 | misc.3-300c43b8 | npc.passerby_witness | concerned | kokoro am_puck s1 p-2 g0 lexa508c8c0 v1 | 2.99 |
 | 05091b34b95351f1 | barks.10-496dcc84 | npc.passerby | neutral | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 0.63 |
 | 0c4e548023ce347f | barks.10-496dcc84 | npc.passerby | contemptuous | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 1.84 |
 | 10fbc30e43a610ff | barks.10-496dcc84 | npc.passerby | tense | kokoro am_michael s1.02 p2.2 g0 lexa508c8c0 v1 | 3.13 |
@@ -7476,23 +7473,23 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 33c44d8543dd4712 | scenes.3-f3c2cfdb | npc.photo_assistant | grinning | kokoro af_kore s1.04 p0 g0 lexa508c8c0 v1 | 4.21 |
 | 9ef12ab477724003 | scenes.3-f3c2cfdb | npc.photo_assistant | desperate | kokoro af_kore s1.092 p0.5 g2 lexa508c8c0 v1 | 5.05 |
 | a810d774322d0d99 | scenes.2-b66ae91f | npc.photo_assistant | dry | kokoro af_nicole s1.04 p1 g0 lexa508c8c0 v1 | 2.27 |
-| 4c13db4051de3145 | misc.1-8de7b445 | npc.pickpocket_partner | giddy | kokoro af_bella s1.03 p1.2 g0 lexa508c8c0 v1 | 2.05 |
-| 86d6abdc27878257 | misc.2-4389673d | npc.pickpocket_partner | alarmed | kokoro am_fenrir s1.05 p1.5 g2 lexa508c8c0 v1 | 3.40 |
-| ecf0e4c2fbebc431 | tails.0-e5074b06 | npc.pickpocket_partner | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.11 |
-| 8e011a5eee84a6fd | misc.1-8de7b445 | npc.pickpocket | smooth | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.51 |
-| d9c9ace9254518b2 | misc.1-8de7b445 | npc.pickpocket | amused | kokoro af_kore s1.02 p1 g0 lexa508c8c0 v1 | 3.03 |
-| e5c89ff12b0aa1e2 | tails.0-e5074b06 | npc.pickpocket | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.31 |
-| 03eaf015ce44f656 | misc.2-4389673d | npc.plainclothes | bored | kokoro af_bella s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.61 |
+| 4c13db4051de3145 | misc.1-314b3e27 | npc.pickpocket_partner | giddy | kokoro af_bella s1.03 p1.2 g0 lexa508c8c0 v1 | 2.05 |
+| 86d6abdc27878257 | misc.1-314b3e27 | npc.pickpocket_partner | alarmed | kokoro am_fenrir s1.05 p1.5 g2 lexa508c8c0 v1 | 3.40 |
+| ecf0e4c2fbebc431 | tails.1-c24ad654 | npc.pickpocket_partner | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.11 |
+| 8e011a5eee84a6fd | misc.1-314b3e27 | npc.pickpocket | smooth | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.51 |
+| d9c9ace9254518b2 | misc.1-314b3e27 | npc.pickpocket | amused | kokoro af_kore s1.02 p1 g0 lexa508c8c0 v1 | 3.03 |
+| e5c89ff12b0aa1e2 | tails.1-c24ad654 | npc.pickpocket | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.31 |
+| 03eaf015ce44f656 | misc.2-6872d96d | npc.plainclothes | bored | kokoro af_bella s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.61 |
 | 06c60088219bf2b1 | barks.11-05eec9a7 | npc.plainclothes | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 2.61 |
 | 0768b0b94f479262 | barks.10-496dcc84 | npc.plainclothes | annoyed | kokoro af_nicole s1 p0 g2 lexa508c8c0 v1 | 4.29 |
-| 0c50fd8a0af60ab3 | misc.1-8de7b445 | npc.plainclothes | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 2.55 |
+| 0c50fd8a0af60ab3 | misc.1-314b3e27 | npc.plainclothes | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 2.55 |
 | 114d30a1ec76338e | barks.11-05eec9a7 | npc.plainclothes | dry | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.15 |
 | 15bf92e53405f458 | barks.11-05eec9a7 | npc.plainclothes | flat | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.22 |
 | 16f41eb1d07df32e | barks.11-05eec9a7 | npc.plainclothes | low | kokoro af_bella s0.95 p0.5 g-3 lexa508c8c0 v1 | 3.48 |
 | 17f8fdbc9e2c97e7 | barks.11-05eec9a7 | npc.plainclothes | tired | kokoro am_michael s0.94 p-1.5 g-3 lexa508c8c0 v1 | 5.40 |
 | 1a3ab23794281d98 | barks.10-496dcc84 | npc.plainclothes | flat | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.56 |
 | 1ab904a23a812c53 | barks.10-496dcc84 | npc.plainclothes | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.09 |
-| 1e793ad83fc79e27 | misc.2-4389673d | npc.plainclothes | flat | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 2.00 |
+| 1e793ad83fc79e27 | misc.2-6872d96d | npc.plainclothes | flat | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 2.00 |
 | 29bcdab7264d31cc | barks.10-496dcc84 | npc.plainclothes | smooth | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.82 |
 | 2df29153bb9d9fa6 | barks.11-05eec9a7 | npc.plainclothes | flat | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.32 |
 | 32805ae6b6743845 | barks.11-05eec9a7 | npc.plainclothes | flat | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 3.93 |
@@ -7509,24 +7506,24 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 5c2846c211c8ae23 | barks.10-496dcc84 | npc.plainclothes | hard | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.66 |
 | 5e75d02c750d5cd5 | barks.10-496dcc84 | npc.plainclothes | smug | kokoro am_michael s1 p2 g0 lexa508c8c0 v1 | 2.88 |
 | 603202ac158ebb29 | barks.11-05eec9a7 | npc.plainclothes | smug | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 2.55 |
-| 60e6a7b15dc0207a | misc.1-8de7b445 | npc.plainclothes | smug | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 2.38 |
+| 60e6a7b15dc0207a | misc.1-314b3e27 | npc.plainclothes | smug | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 2.38 |
 | 65c1e696e6924d6d | barks.11-05eec9a7 | npc.plainclothes | smug | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 3.32 |
 | 6808c017843833cc | barks.10-496dcc84 | npc.plainclothes | smug | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 1.88 |
 | 694945d01b590713 | barks.11-05eec9a7 | npc.plainclothes | smug | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 3.92 |
 | 6ac59f47ea7805e2 | barks.11-05eec9a7 | npc.plainclothes | dry | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.63 |
 | 6e7056d977df70bc | barks.10-496dcc84 | npc.plainclothes | dry | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 2.71 |
 | 6fa37226cf22589f | barks.11-05eec9a7 | npc.plainclothes | furious | kokoro af_heart s1.03 p0 g1 lexa508c8c0 v1 | 2.30 |
-| 741e961c21d61b53 | misc.1-8de7b445 | npc.plainclothes | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.54 |
+| 741e961c21d61b53 | misc.1-314b3e27 | npc.plainclothes | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.54 |
 | 779c8b1ee2f86293 | barks.10-496dcc84 | npc.plainclothes | smug | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.37 |
 | 7804af98660c38cf | barks.11-05eec9a7 | npc.plainclothes | flat | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.12 |
 | 79cb23ad819ca61e | barks.10-496dcc84 | npc.plainclothes | cold | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.83 |
 | 80896861c125d36e | barks.10-496dcc84 | npc.plainclothes | provoking | kokoro am_puck s1.03 p2 g1 lexa508c8c0 v1 | 2.60 |
 | 83691fa5423c58e8 | barks.11-05eec9a7 | npc.plainclothes | tired | kokoro af_kore s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.99 |
-| 839fe0689aec0a11 | misc.1-8de7b445 | npc.plainclothes | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.84 |
+| 839fe0689aec0a11 | misc.1-314b3e27 | npc.plainclothes | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.84 |
 | 8e20555f183289ac | barks.10-496dcc84 | npc.plainclothes | tense | kokoro am_fenrir s1.02 p1.2 g0 lexa508c8c0 v1 | 3.91 |
 | 8f3debdb37e567f6 | barks.10-496dcc84 | npc.plainclothes | tense | kokoro am_michael s1.02 p2.2 g0 lexa508c8c0 v1 | 3.85 |
 | 906686ea33b83dc3 | barks.10-496dcc84 | npc.plainclothes | smooth | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 2.77 |
-| 95542363affb2832 | misc.1-8de7b445 | npc.plainclothes | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 3.40 |
+| 95542363affb2832 | misc.1-314b3e27 | npc.plainclothes | flat | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 3.40 |
 | 96284696bfb85861 | barks.10-496dcc84 | npc.plainclothes | smug | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.92 |
 | 980629e4b59af479 | barks.10-496dcc84 | npc.plainclothes | flat | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.27 |
 | 98253c7b41b86b24 | barks.11-05eec9a7 | npc.plainclothes | smug | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.89 |
@@ -7539,16 +7536,16 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | a8a5bbd3d87c39c6 | barks.10-496dcc84 | npc.plainclothes | softening | kokoro am_michael s0.97 p-2 g-1 lexa508c8c0 v1 | 2.87 |
 | accaf799517aa1be | barks.11-05eec9a7 | npc.plainclothes | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.54 |
 | ace8c43f6ffc6dd2 | barks.11-05eec9a7 | npc.plainclothes | flat | kokoro am_fenrir s1 p-2 g0 lexa508c8c0 v1 | 3.23 |
-| b1277bf594c8d448 | misc.1-8de7b445 | npc.plainclothes | cold | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 2.27 |
+| b1277bf594c8d448 | misc.1-314b3e27 | npc.plainclothes | cold | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 2.27 |
 | b1ebf818220e7cb5 | barks.11-05eec9a7 | npc.plainclothes | smooth | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 2.67 |
 | b37e01f322c91972 | barks.11-05eec9a7 | npc.plainclothes | annoyed | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 3.32 |
 | b9fc99d208be85d3 | barks.10-496dcc84 | npc.plainclothes | flat | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.31 |
-| baf26267e9f6c4ca | misc.1-8de7b445 | npc.plainclothes | cold | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 2.23 |
+| baf26267e9f6c4ca | misc.1-314b3e27 | npc.plainclothes | cold | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 2.23 |
 | c57f7ef03abeab0f | barks.11-05eec9a7 | npc.plainclothes | low | kokoro am_michael s0.95 p-1.5 g-3 lexa508c8c0 v1 | 3.81 |
 | ccc709d03e83b2e1 | barks.11-05eec9a7 | npc.plainclothes | cold | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.84 |
 | d00e5a747deb1813 | barks.11-05eec9a7 | npc.plainclothes | wry | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.18 |
 | d65daa957e39a7de | barks.11-05eec9a7 | npc.plainclothes | smug | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.47 |
-| df2981b56e45e624 | misc.1-8de7b445 | npc.plainclothes | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.40 |
+| df2981b56e45e624 | misc.1-314b3e27 | npc.plainclothes | flat | kokoro am_puck s1 p-1 g0 lexa508c8c0 v1 | 1.40 |
 | e9ea1c993f356ab6 | barks.11-05eec9a7 | npc.plainclothes | cold | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.17 |
 | f0a56fc8ad3b6ef5 | barks.10-496dcc84 | npc.plainclothes | cold | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.59 |
 | f20837b41d59b279 | barks.10-496dcc84 | npc.plainclothes | hard | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 3.41 |
@@ -7627,9 +7624,9 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | e6526a92d1082869 | barks.11-05eec9a7 | npc.police_radio | flat | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 1.29 |
 | f720b33e608630cb | barks.11-05eec9a7 | npc.police_radio | low | kokoro am_fenrir s0.95 p1.5 g-3 lexa508c8c0 v1 | 3.37 |
 | fe4220b824f1c94b | barks.11-05eec9a7 | npc.police_radio | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.84 |
-| 60b6df90a4235837 | misc.1-8de7b445 | npc.prentiss_mover | bored | kokoro am_fenrir s0.94 p1.5 g-3 lexa508c8c0 v1 | 2.38 |
-| a3265cf844e8c1a7 | misc.2-4389673d | npc.prentiss_mover | smug | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 3.43 |
-| d32f47c7f0e64d2c | misc.1-8de7b445 | npc.prentiss_mover | smug | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 3.03 |
+| 60b6df90a4235837 | misc.1-314b3e27 | npc.prentiss_mover | bored | kokoro am_fenrir s0.94 p1.5 g-3 lexa508c8c0 v1 | 2.38 |
+| a3265cf844e8c1a7 | misc.2-6872d96d | npc.prentiss_mover | smug | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 3.43 |
+| d32f47c7f0e64d2c | misc.1-314b3e27 | npc.prentiss_mover | smug | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 3.03 |
 | 1cca04129d76ee63 | scenes.3-f3c2cfdb | npc.process_server | fed up | kokoro af_bella s1 p0 g2 lexa508c8c0 v1 | 4.73 |
 | 6f56185957d43a9c | scenes.3-f3c2cfdb | npc.process_server | brisk | kokoro af_bella s1.04 p0 g0 lexa508c8c0 v1 | 5.07 |
 | 56aaf7a1ef82c178 | scenes.2-b66ae91f | npc.proposer | giddy | kokoro am_fenrir s1.03 p1.2 g0 lexa508c8c0 v1 | 5.51 |
@@ -7649,9 +7646,9 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d5937d1344040766 | barks.12-e9d1ba66 | npc.radio_crowd | low | kokoro am_puck s0.95 p1.5 g-3 lexa508c8c0 v1 | 3.33 |
 | 48c2a12a7e5c827b | scenes.2-b66ae91f | npc.rail_buff | wistful | kokoro am_fenrir s0.874 p-3.5 g-3 lexa508c8c0 v1 | 4.29 |
 | 644889f64dd381f9 | scenes.2-b66ae91f | npc.rail_buff | moved | kokoro am_fenrir s0.884 p-3.5 g-3 lexa508c8c0 v1 | 5.56 |
-| 87dc8efd9de8d0b4 | misc.2-4389673d | npc.rail_buff | heartbroken | kokoro am_fenrir s0.827 p-3 g0 lexa508c8c0 v1 | 2.60 |
+| 87dc8efd9de8d0b4 | misc.2-6872d96d | npc.rail_buff | heartbroken | kokoro am_fenrir s0.827 p-3 g0 lexa508c8c0 v1 | 2.60 |
 | a7d75a60b8ec0a99 | scenes.2-b66ae91f | npc.rail_buff | wistful | kokoro am_fenrir s0.874 p-3.5 g-3 lexa508c8c0 v1 | 5.36 |
-| f2d16fb7e42d27c0 | misc.2-4389673d | npc.rail_buff | excited | kokoro am_fenrir s1.015 p-2.7 g2 lexa508c8c0 v1 | 3.25 |
+| f2d16fb7e42d27c0 | misc.2-6872d96d | npc.rail_buff | excited | kokoro am_fenrir s1.015 p-2.7 g2 lexa508c8c0 v1 | 3.25 |
 | 5bb4b068deb8d897 | mission.4-c573147a | npc.rental_agent | smooth | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.80 |
 | 92e727915131ac8c | mission.4-c573147a | npc.rental_agent | smooth | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.53 |
 | 065edc41ae5c38de | barks.12-e9d1ba66 | npc.road_rage.b | mocking | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 2.91 |
@@ -7818,14 +7815,14 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 179d9fe3289e0436 | barks.13-79ffab01 | npc.shopper | tired | kokoro am_fenrir s0.94 p0.5 g-3 lexa508c8c0 v1 | 3.35 |
 | 18582d82da1134f3 | barks.13-79ffab01 | npc.shopper | excited | kokoro af_aoede s1.08 p0.3 g2 lexa508c8c0 v1 | 4.13 |
 | 1a1a5a7893c755a9 | barks.13-79ffab01 | npc.shopper | friendly | kokoro am_michael s1.02 p1 g0 lexa508c8c0 v1 | 3.37 |
-| 1a48c757c5d61632 | tails.0-e5074b06 | npc.shopper | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.66 |
+| 1a48c757c5d61632 | tails.1-c24ad654 | npc.shopper | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.66 |
 | 1b1a830dd0b4266e | barks.13-79ffab01 | npc.shopper | chatty | kokoro af_nicole s1.02 p0 g0 lexa508c8c0 v1 | 3.99 |
 | 217cba0a3e59505d | barks.13-79ffab01 | npc.shopper | wry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.29 |
 | 289c05d8710ebee5 | barks.13-79ffab01 | npc.shopper | weary | kokoro af_aoede s0.94 p-0.5 g-3 lexa508c8c0 v1 | 3.00 |
 | 2acbe792f0b68417 | barks.13-79ffab01 | npc.shopper | softening | kokoro am_fenrir s0.97 p2 g-1 lexa508c8c0 v1 | 3.96 |
 | 2bcf8bee9f308acb | barks.13-79ffab01 | npc.shopper | startled | kokoro am_fenrir s1.05 p-1.5 g2 lexa508c8c0 v1 | 1.76 |
 | 2fe378bad785c7c9 | barks.13-79ffab01 | npc.shopper | wry | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.45 |
-| 2ff25fd61192cdff | tails.0-e5074b06 | npc.shopper | neutral | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 3.94 |
+| 2ff25fd61192cdff | tails.1-c24ad654 | npc.shopper | neutral | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 3.94 |
 | 30467e272109763c | barks.13-79ffab01 | npc.shopper | nosy | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.75 |
 | 30e7e023d1419abc | barks.13-79ffab01 | npc.shopper | tired | kokoro am_puck s0.94 p1.5 g-3 lexa508c8c0 v1 | 2.66 |
 | 3774b9e68333475d | barks.13-79ffab01 | npc.shopper | alarmed | kokoro af_bella s1.05 p1.5 g2 lexa508c8c0 v1 | 3.54 |
@@ -7869,7 +7866,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 8b385903b1d68268 | barks.13-79ffab01 | npc.shopper | cold | kokoro af_kore s1 p0 g0 lexa508c8c0 v1 | 4.09 |
 | 962d15049eb8f40d | barks.13-79ffab01 | npc.shopper | friendly | kokoro am_michael s1.02 p1 g0 lexa508c8c0 v1 | 2.87 |
 | 97e3f2dc825ddb6d | barks.13-79ffab01 | npc.shopper | tired | kokoro af_aoede s0.94 p-0.5 g-3 lexa508c8c0 v1 | 4.05 |
-| 9dbb81e340f20e74 | misc.1-8de7b445 | npc.shopper | helpful | kokoro am_fenrir s1.02 p-2 g0 lexa508c8c0 v1 | 2.73 |
+| 9dbb81e340f20e74 | misc.1-314b3e27 | npc.shopper | helpful | kokoro am_fenrir s1.02 p-2 g0 lexa508c8c0 v1 | 2.73 |
 | 9f39476d47cdc6a6 | barks.13-79ffab01 | npc.shopper | friendly | kokoro af_kore s1.02 p1 g0 lexa508c8c0 v1 | 3.17 |
 | a349e4108a93f027 | barks.13-79ffab01 | npc.shopper | startled | kokoro am_fenrir s1.05 p2.5 g2 lexa508c8c0 v1 | 2.38 |
 | a5c69719664d5aae | barks.14-3c978910 | npc.shopper | alarmed | kokoro am_puck s1.05 p1.5 g2 lexa508c8c0 v1 | 2.76 |
@@ -7877,7 +7874,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | adbff62fa7da1f40 | barks.13-79ffab01 | npc.shopper | worried | kokoro am_michael s1.02 p-1.8 g0 lexa508c8c0 v1 | 3.27 |
 | afe367d11cd2e332 | barks.13-79ffab01 | npc.shopper | annoyed | kokoro am_puck s1 p1 g2 lexa508c8c0 v1 | 1.86 |
 | b1fb8e971deb26fa | barks.13-79ffab01 | npc.shopper | wry | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 4.07 |
-| b497adc7b73ff072 | misc.2-4389673d | npc.shopper | furious | kokoro af_aoede s1.03 p0 g1 lexa508c8c0 v1 | 3.00 |
+| b497adc7b73ff072 | misc.2-6872d96d | npc.shopper | furious | kokoro af_aoede s1.03 p0 g1 lexa508c8c0 v1 | 3.00 |
 | b8b6d6b84680aaa5 | scenes.1-16062d1e | npc.shopper | dry | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 1.38 |
 | bbf496202d1e62d5 | barks.13-79ffab01 | npc.shopper | excited | kokoro af_aoede s1.08 p0.3 g2 lexa508c8c0 v1 | 2.88 |
 | bc8486c163c0f2e0 | barks.13-79ffab01 | npc.shopper | excited | kokoro am_michael s1.08 p2.3 g2 lexa508c8c0 v1 | 3.02 |
@@ -7885,11 +7882,11 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | bfa9b110be3d2ab1 | scenes.2-b66ae91f | npc.shopper | dry | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.35 |
 | c409b40b43ab5eec | barks.13-79ffab01 | npc.shopper | brisk | kokoro af_bella s1.04 p1 g0 lexa508c8c0 v1 | 4.06 |
 | c66b875a4c5298ab | barks.13-79ffab01 | npc.shopper | cold | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.86 |
-| ca6ff9db57b6516a | misc.1-8de7b445 | npc.shopper | irritated | kokoro am_michael s1 p-1 g2 lexa508c8c0 v1 | 3.92 |
+| ca6ff9db57b6516a | misc.1-314b3e27 | npc.shopper | irritated | kokoro am_michael s1 p-1 g2 lexa508c8c0 v1 | 3.92 |
 | d10d2fdce339375d | barks.13-79ffab01 | npc.shopper | friendly | kokoro am_puck s1.02 p-2 g0 lexa508c8c0 v1 | 2.75 |
 | d14d0e2634eaa719 | barks.13-79ffab01 | npc.shopper | weary | kokoro af_aoede s0.94 p-0.5 g-3 lexa508c8c0 v1 | 3.83 |
 | d8bc8d55c4ad4adc | barks.13-79ffab01 | npc.shopper | friendly | kokoro af_heart s1.02 p0 g0 lexa508c8c0 v1 | 2.50 |
-| da0b0783b0ec9278 | tails.0-e5074b06 | npc.shopper | neutral | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.64 |
+| da0b0783b0ec9278 | tails.1-c24ad654 | npc.shopper | neutral | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.64 |
 | e164139f3a923d42 | barks.13-79ffab01 | npc.shopper | wry | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 3.00 |
 | e53c93ddf32875a4 | barks.13-79ffab01 | npc.shopper | wry | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 3.74 |
 | ec2850a5c2164e4e | barks.13-79ffab01 | npc.shopper | contemptuous | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.44 |
@@ -7900,13 +7897,13 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | fdb9f5a8df56ce29 | barks.13-79ffab01 | npc.shopper | wistful | kokoro af_bella s0.93 p0.5 g-3 lexa508c8c0 v1 | 3.11 |
 | fdcede284e5abc21 | barks.13-79ffab01 | npc.shopper | angry | kokoro am_puck s1.03 p1 g1 lexa508c8c0 v1 | 3.26 |
 | ff2060124acf6fb5 | barks.13-79ffab01 | npc.shopper | tired | kokoro af_bella s0.94 p0.5 g-3 lexa508c8c0 v1 | 3.77 |
-| 0572f47dfb141b0a | tails.0-e5074b06 | npc.show_groom | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.39 |
+| 0572f47dfb141b0a | tails.1-c24ad654 | npc.show_groom | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.39 |
 | 0db6eb91415b7bd2 | scenes.4-c0b8262d | npc.show_groom | panicked | kokoro am_fenrir s1.06 p2.5 g2 lexa508c8c0 v1 | 4.05 |
 | 3259a024a9bd17d3 | scenes.4-c0b8262d | npc.show_groom | wry | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 4.26 |
-| 418aec2042be8ef7 | tails.0-e5074b06 | npc.show_groom | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.65 |
+| 418aec2042be8ef7 | tails.1-c24ad654 | npc.show_groom | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.65 |
 | 425806d740b2560c | scenes.4-c0b8262d | npc.show_groom | urgent | kokoro am_fenrir s1.05 p2.3 g2 lexa508c8c0 v1 | 4.35 |
-| 49f7a7e36483fac6 | tails.0-e5074b06 | npc.show_groom | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.22 |
-| 50218b90cf45aea7 | tails.0-e5074b06 | npc.show_groom | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.13 |
+| 49f7a7e36483fac6 | tails.1-c24ad654 | npc.show_groom | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.22 |
+| 50218b90cf45aea7 | tails.1-c24ad654 | npc.show_groom | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.13 |
 | 709ec58690cc6229 | scenes.4-c0b8262d | npc.show_groom | panicked | kokoro am_fenrir s1.06 p2.5 g2 lexa508c8c0 v1 | 4.23 |
 | b51033bcc79db873 | scenes.4-c0b8262d | npc.show_groom | urgent | kokoro am_fenrir s1.05 p2.3 g2 lexa508c8c0 v1 | 4.23 |
 | bf5f45c4cd0ef133 | scenes.4-c0b8262d | npc.show_groom | relieved | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 4.25 |
@@ -7929,7 +7926,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | b6008fe427b00861 | barks.16-6a7a8a12 | npc.sleep | friendly | kokoro am_puck s1.02 p2 g0 lexa508c8c0 v1 | 4.75 |
 | c6aaca6bc99b665a | barks.16-6a7a8a12 | npc.sleep | suspicious | kokoro af_nicole s1.02 p0.2 g0 lexa508c8c0 v1 | 6.56 |
 | 01119ef2e6b41469 | scenes.2-b66ae91f | npc.sro_resident | firm | kokoro af_heart s0.94 p-1 g0 lexa508c8c0 v1 | 4.32 |
-| 0b5813ce0faab691 | misc.3-d17f69f5 | npc.sro_resident | neutral | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.80 |
+| 0b5813ce0faab691 | misc.3-300c43b8 | npc.sro_resident | neutral | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.80 |
 | 1fd4194435c6cfff | scenes.2-b66ae91f | npc.sro_resident | complaining | kokoro af_nicole s0.94 p-2 g2 lexa508c8c0 v1 | 5.90 |
 | 308519906b9e4199 | scenes.2-b66ae91f | npc.sro_resident | amused | kokoro af_nicole s0.959 p-2 g0 lexa508c8c0 v1 | 5.52 |
 | 3282001e101d04dd | scenes.1-16062d1e | npc.sro_resident | uneasy | kokoro af_nicole s0.959 p-1.8 g0 lexa508c8c0 v1 | 6.12 |
@@ -7937,7 +7934,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 541f4ab8295ac58f | scenes.2-b66ae91f | npc.sro_resident | wry | kokoro af_heart s0.94 p-1 g0 lexa508c8c0 v1 | 3.00 |
 | 54fb698b108a0a66 | scenes.1-16062d1e | npc.sro_resident | soft | kokoro am_puck s0.912 p-2 g-1 lexa508c8c0 v1 | 2.62 |
 | 5aa1607d95233d88 | scenes.2-b66ae91f | npc.sro_resident | curious | kokoro am_puck s0.959 p-2 g0 lexa508c8c0 v1 | 0.94 |
-| 5bc5f32c424ac6fd | misc.3-d17f69f5 | npc.sro_resident | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 3.80 |
+| 5bc5f32c424ac6fd | misc.3-300c43b8 | npc.sro_resident | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 3.80 |
 | 5e7d1f3b3947eea2 | scenes.0-05adcd70 | npc.sro_resident | proud | kokoro am_fenrir s1 p1 g2 lexa508c8c0 v1 | 3.81 |
 | 613a538775640ea6 | scenes.0-05adcd70 | npc.sro_resident | proud | kokoro am_michael s1 p2 g2 lexa508c8c0 v1 | 4.56 |
 | 6c88065aa991f27b | scenes.0-05adcd70 | npc.sro_resident | worried | kokoro af_heart s1.02 p0.2 g0 lexa508c8c0 v1 | 4.65 |
@@ -7959,7 +7956,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | eca5e07c407c1cd9 | scenes.5-696d5095 | npc.sro_resident | friendly | kokoro am_michael s1.02 p-2 g0 lexa508c8c0 v1 | 4.58 |
 | f092c9ccbc66061f | scenes.0-05adcd70 | npc.sro_resident | angry | kokoro am_michael s1.03 p-2 g1 lexa508c8c0 v1 | 4.53 |
 | f8a367e2f9bee97b | scenes.0-05adcd70 | npc.sro_resident | tired | kokoro af_kore s0.94 p0.5 g-3 lexa508c8c0 v1 | 4.34 |
-| fc604fcd14587550 | misc.3-d17f69f5 | npc.sro_resident | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.56 |
+| fc604fcd14587550 | misc.3-300c43b8 | npc.sro_resident | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.56 |
 | fd93cb66cbf72129 | scenes.5-696d5095 | npc.sro_resident | angry | kokoro am_michael s1.03 p-2 g1 lexa508c8c0 v1 | 3.50 |
 | 03ed0f343c6f634b | barks.17-d1aa9610 | npc.sro | contemptuous | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 2.49 |
 | 058b9b0529d2a042 | barks.17-d1aa9610 | npc.sro | wry | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.52 |
@@ -8057,39 +8054,39 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | e9a2bc4ad3b0610d | barks.17-d1aa9610 | npc.sro | wry | kokoro am_michael s1 p2 g0 lexa508c8c0 v1 | 2.00 |
 | f00d2f126d6f951b | barks.16-6a7a8a12 | npc.sro | wry | kokoro am_michael s1 p2 g0 lexa508c8c0 v1 | 5.29 |
 | fffd57ea3f8c6f7f | barks.16-6a7a8a12 | npc.sro | tired | kokoro am_fenrir s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.69 |
-| 0bb913b944b9351a | tails.1-19151a8f | npc.stickup_man | sunburned | kokoro am_puck s1.071 p0 g0 lexa508c8c0 v1 | 4.44 |
-| 0c6ed7770734784e | tails.1-19151a8f | npc.stickup_man | awkward | kokoro am_puck s1.071 p0.2 g0 lexa508c8c0 v1 | 4.21 |
-| 0e47eb19704516ec | misc.1-8de7b445 | npc.stickup_man | panicked | kokoro am_puck s1.113 p0.5 g2 lexa508c8c0 v1 | 3.17 |
-| 146c956c21f6c4a1 | misc.1-8de7b445 | npc.stickup_man | winded | kokoro am_puck s1.134 p0.3 g2 lexa508c8c0 v1 | 2.79 |
-| 19c2a949b197921c | misc.1-8de7b445 | npc.stickup_man | nervous | kokoro am_puck s1.134 p0.2 g0 lexa508c8c0 v1 | 2.24 |
+| 0bb913b944b9351a | tails.0-af4aaba8 | npc.stickup_man | sunburned | kokoro am_puck s1.071 p0 g0 lexa508c8c0 v1 | 4.44 |
+| 0c6ed7770734784e | tails.0-af4aaba8 | npc.stickup_man | awkward | kokoro am_puck s1.071 p0.2 g0 lexa508c8c0 v1 | 4.21 |
+| 0e47eb19704516ec | misc.1-314b3e27 | npc.stickup_man | panicked | kokoro am_puck s1.113 p0.5 g2 lexa508c8c0 v1 | 3.17 |
+| 146c956c21f6c4a1 | misc.1-314b3e27 | npc.stickup_man | winded | kokoro am_puck s1.134 p0.3 g2 lexa508c8c0 v1 | 2.79 |
+| 19c2a949b197921c | misc.1-314b3e27 | npc.stickup_man | nervous | kokoro am_puck s1.134 p0.2 g0 lexa508c8c0 v1 | 2.24 |
 | 2e649e5bcc4dbeba | scenes.3-f3c2cfdb | npc.stickup_man | desperate | kokoro am_puck s1.103 p0.5 g2 lexa508c8c0 v1 | 4.79 |
 | 3a4c6560a673ded3 | scenes.3-f3c2cfdb | npc.stickup_man | impressed | kokoro am_puck s1.05 p0 g2 lexa508c8c0 v1 | 3.82 |
-| 3be4c58d5425c7ca | tails.1-19151a8f | npc.stickup_man | low | kokoro am_puck s0.997 p-0.5 g-3 lexa508c8c0 v1 | 5.32 |
-| 45482f769dbab981 | tails.1-19151a8f | npc.stickup_man | steady | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 4.04 |
-| 5e7cad2631da59d3 | misc.1-8de7b445 | npc.stickup_man | rattled | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 2.60 |
+| 3be4c58d5425c7ca | tails.0-af4aaba8 | npc.stickup_man | low | kokoro am_puck s0.997 p-0.5 g-3 lexa508c8c0 v1 | 5.32 |
+| 45482f769dbab981 | tails.0-af4aaba8 | npc.stickup_man | steady | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 4.04 |
+| 5e7cad2631da59d3 | misc.1-314b3e27 | npc.stickup_man | rattled | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 2.60 |
 | 72c66b3ac12907cd | scenes.3-f3c2cfdb | npc.stickup_man | flat | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 4.74 |
 | 8aea2ffac98e48e3 | scenes.3-f3c2cfdb | npc.stickup_man | low | kokoro am_puck s0.997 p-0.5 g-3 lexa508c8c0 v1 | 3.58 |
-| 8c9d11134d55ac5e | misc.2-4389673d | npc.stickup_man | giddy | kokoro am_puck s1.082 p0.2 g0 lexa508c8c0 v1 | 1.47 |
+| 8c9d11134d55ac5e | misc.2-6872d96d | npc.stickup_man | giddy | kokoro am_puck s1.082 p0.2 g0 lexa508c8c0 v1 | 1.47 |
 | 8f668d689af6c6a3 | scenes.3-f3c2cfdb | npc.stickup_man | low | kokoro am_puck s0.997 p-0.5 g-3 lexa508c8c0 v1 | 4.51 |
 | 94465d057b01d57a | scenes.3-f3c2cfdb | npc.stickup_man | broken | kokoro am_puck s0.987 p-0.5 g-3 lexa508c8c0 v1 | 2.18 |
-| 9c072bd862ecebf5 | misc.2-4389673d | npc.stickup_man | winded | kokoro am_puck s1.134 p0.3 g2 lexa508c8c0 v1 | 1.39 |
-| a398b5c9ecf866f6 | misc.2-4389673d | npc.stickup_man | giddy | kokoro am_puck s1.082 p0.2 g0 lexa508c8c0 v1 | 1.05 |
+| 9c072bd862ecebf5 | misc.2-6872d96d | npc.stickup_man | winded | kokoro am_puck s1.134 p0.3 g2 lexa508c8c0 v1 | 1.39 |
+| a398b5c9ecf866f6 | misc.2-6872d96d | npc.stickup_man | giddy | kokoro am_puck s1.082 p0.2 g0 lexa508c8c0 v1 | 1.05 |
 | ab2367a68deb4591 | scenes.3-f3c2cfdb | npc.stickup_man | horrified | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 4.51 |
-| bdae7c08c3427333 | tails.0-e5074b06 | npc.stickup_man | neutral | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 3.27 |
+| bdae7c08c3427333 | tails.1-c24ad654 | npc.stickup_man | neutral | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 3.27 |
 | c97136c14e1ecb08 | scenes.3-f3c2cfdb | npc.stickup_man | stunned | kokoro am_puck s1.103 p0.5 g2 lexa508c8c0 v1 | 2.83 |
-| cc17444e07173f1d | misc.1-8de7b445 | npc.stickup_man | jumpy | kokoro am_puck s1.208 p0 g0 lexa508c8c0 v1 | 2.15 |
+| cc17444e07173f1d | misc.1-314b3e27 | npc.stickup_man | jumpy | kokoro am_puck s1.208 p0 g0 lexa508c8c0 v1 | 2.15 |
 | d9fc26f4b9701dd7 | misc.0-6e1cfeb3 | npc.stickup_man | nervous | kokoro am_puck s1.134 p0.2 g0 lexa508c8c0 v1 | 1.90 |
-| e6c87164f94d84b9 | misc.2-4389673d | npc.stickup_man | giddy | kokoro am_puck s1.082 p0.2 g0 lexa508c8c0 v1 | 1.72 |
+| e6c87164f94d84b9 | misc.2-6872d96d | npc.stickup_man | giddy | kokoro am_puck s1.082 p0.2 g0 lexa508c8c0 v1 | 1.72 |
 | ef4b07544a7d4675 | misc.0-6e1cfeb3 | npc.stickup_man | giddy | kokoro am_puck s1.082 p0.2 g0 lexa508c8c0 v1 | 3.12 |
 | fa5141bc2bfcf9e7 | scenes.3-f3c2cfdb | npc.stickup_man | grudging | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 4.64 |
 | fad1e1c94274a35e | scenes.3-f3c2cfdb | npc.stickup_man | wry | kokoro am_puck s1.05 p0 g0 lexa508c8c0 v1 | 3.28 |
 | 8a78f7eaa2abe825 | scenes.3-f3c2cfdb | npc.stoop_husband | exasperated | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 4.12 |
 | ac0c8dd0ec8e27b9 | scenes.1-16062d1e | npc.stoop_husband | tired | kokoro am_fenrir s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.38 |
-| bcd9bb1d3faabed6 | tails.0-e5074b06 | npc.stoop_husband | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.06 |
+| bcd9bb1d3faabed6 | tails.1-c24ad654 | npc.stoop_husband | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.06 |
 | c74d71f09b809bed | scenes.3-f3c2cfdb | npc.stoop_husband | deflating | kokoro am_fenrir s0.94 p1.5 g-3 lexa508c8c0 v1 | 5.24 |
 | dfc8bdbb4a997608 | scenes.1-16062d1e | npc.stoop_husband | tired | kokoro am_fenrir s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.68 |
 | 12b355671b6f78b4 | scenes.3-f3c2cfdb | npc.stoop_wife | considering | kokoro af_kore s1 p0 g0 lexa508c8c0 v1 | 5.15 |
-| 9672c98d8e6feb72 | tails.0-e5074b06 | npc.stoop_wife | neutral | kokoro af_kore s1 p0 g0 lexa508c8c0 v1 | 3.77 |
+| 9672c98d8e6feb72 | tails.1-c24ad654 | npc.stoop_wife | neutral | kokoro af_kore s1 p0 g0 lexa508c8c0 v1 | 3.77 |
 | 9838ba1900d35170 | scenes.1-16062d1e | npc.stoop_wife | firm | kokoro af_bella s1 p0 g0 lexa508c8c0 v1 | 2.45 |
 | 9c1c5fb39092890a | scenes.1-16062d1e | npc.stoop_wife | angry | kokoro af_bella s1.03 p0 g1 lexa508c8c0 v1 | 3.54 |
 | 0ec84d9ad6dbd00b | barks.17-d1aa9610 | npc.street_tough | grudging | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 4.27 |
@@ -8217,7 +8214,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 768f08bda09c470e | scenes.2-b66ae91f | npc.subway_rider | wry | kokoro am_fenrir s1.04 p3 g0 lexa508c8c0 v1 | 2.96 |
 | cd773a1443b1d7c5 | scenes.4-c0b8262d | npc.subway_rider | tipsy | kokoro af_kore s1.02 p1 g0 lexa508c8c0 v1 | 5.14 |
 | d4d5d7ef637466ba | scenes.5-696d5095 | npc.subway_rider | delighted | kokoro af_heart s1.03 p0.2 g0 lexa508c8c0 v1 | 2.06 |
-| f2aa342f969a1e96 | misc.2-4389673d | npc.subway_rider | pointing | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.73 |
+| f2aa342f969a1e96 | misc.2-6872d96d | npc.subway_rider | pointing | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.73 |
 | fa1647718f01eebc | scenes.4-c0b8262d | npc.subway_rider | grateful | kokoro af_aoede s0.97 p0 g-1 lexa508c8c0 v1 | 6.19 |
 | 14b2fd265c474e0f | barks.18-57d30bc7 | npc.surrender | bitter | kokoro am_michael s0.94 p0.5 g-3 lexa508c8c0 v1 namesaa9f122e | 4.15 |
 | 16e368b07b36269b | barks.18-57d30bc7 | npc.surrender | flat | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 2.25 |
@@ -8231,9 +8228,9 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | b1cdb99ae0387cfd | barks.18-57d30bc7 | npc.surrender | tired | kokoro am_puck s0.94 p1.5 g-3 lexa508c8c0 v1 | 2.66 |
 | b725c2cbf35bb424 | barks.18-57d30bc7 | npc.surrender | scared | kokoro af_heart s1.05 p0.5 g2 lexa508c8c0 v1 | 2.50 |
 | d8e34923aad38ab2 | barks.18-57d30bc7 | npc.surrender | tired | kokoro af_bella s0.94 p0.5 g-3 lexa508c8c0 v1 | 2.97 |
-| 48f6a74659e5ba75 | misc.2-4389673d | npc.ticker_editor | barking | kokoro am_michael s1.08 p-1 g0 lexa508c8c0 v1 | 2.94 |
-| 5e5e20b078a0a33d | tails.1-19151a8f | npc.ticker_editor | rapid | kokoro am_michael s1.15 p-0.7 g2 lexa508c8c0 v1 | 4.27 |
-| 9c6df8ad75f7f1ec | tails.1-19151a8f | npc.ticker_editor | rapid | kokoro am_michael s1.15 p-0.7 g2 lexa508c8c0 v1 | 4.78 |
+| 48f6a74659e5ba75 | misc.2-6872d96d | npc.ticker_editor | barking | kokoro am_michael s1.08 p-1 g0 lexa508c8c0 v1 | 2.94 |
+| 5e5e20b078a0a33d | tails.0-af4aaba8 | npc.ticker_editor | rapid | kokoro am_michael s1.15 p-0.7 g2 lexa508c8c0 v1 | 4.27 |
+| 9c6df8ad75f7f1ec | tails.0-af4aaba8 | npc.ticker_editor | rapid | kokoro am_michael s1.15 p-0.7 g2 lexa508c8c0 v1 | 4.78 |
 | 257dc4b0c4f11627 | scenes.2-b66ae91f | npc.token_clerk | flat | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.06 |
 | cca346fc03286d8b | mission.6-1f407ca9 | npc.token_clerk | flat | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 4.30 |
 | 6ef3f12bfa1b2d0a | scenes.0-05adcd70 | npc.trade_dinner_guest | charmed | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.79 |
@@ -8376,7 +8373,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 1b18a5cd4ecc7d9c | barks.19-86bf2a47 | npc.wholesaler | proud | kokoro af_bella s1 p1 g2 lexa508c8c0 v1 | 3.39 |
 | 1c648370e691a029 | barks.19-86bf2a47 | npc.wholesaler | friendly | kokoro af_kore s1.02 p1 g0 lexa508c8c0 v1 | 3.03 |
 | 25f2227a37d1deb1 | scenes.1-16062d1e | npc.wholesaler | weary | kokoro af_aoede s0.94 p-0.5 g-3 lexa508c8c0 v1 | 1.73 |
-| 2ea89b0ab475b3e9 | tails.0-e5074b06 | npc.wholesaler | nervous | kokoro am_puck s1.08 p-0.8 g0 lexa508c8c0 v1 | 2.21 |
+| 2ea89b0ab475b3e9 | tails.0-af4aaba8 | npc.wholesaler | nervous | kokoro am_puck s1.08 p-0.8 g0 lexa508c8c0 v1 | 2.21 |
 | 304c8a44406928cb | barks.19-86bf2a47 | npc.wholesaler | tired | kokoro am_fenrir s0.94 p1.5 g-3 lexa508c8c0 v1 | 3.86 |
 | 334ac1f7ba39f4ee | barks.19-86bf2a47 | npc.wholesaler | friendly | kokoro am_michael s1.02 p-2 g0 lexa508c8c0 v1 namesfc7b17f6 | 4.20 |
 | 34d18ce4247b30f7 | barks.19-86bf2a47 | npc.wholesaler | annoyed | kokoro am_fenrir s1 p2 g2 lexa508c8c0 v1 | 3.79 |
@@ -8397,7 +8394,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 6aa8a76f5405f0d4 | barks.19-86bf2a47 | npc.wholesaler | angry | kokoro am_michael s1.03 p-2 g1 lexa508c8c0 v1 | 3.17 |
 | 6fd104dba16a3a8c | barks.19-86bf2a47 | npc.wholesaler | dry | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.17 |
 | 739d864e38fa087b | barks.19-86bf2a47 | npc.wholesaler | dry | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.07 |
-| 74382b165edd6e6f | tails.0-e5074b06 | npc.wholesaler | hopeful | kokoro af_heart s0.97 p0 g-1 lexa508c8c0 v1 | 3.94 |
+| 74382b165edd6e6f | tails.0-af4aaba8 | npc.wholesaler | hopeful | kokoro af_heart s0.97 p0 g-1 lexa508c8c0 v1 | 3.94 |
 | 79e6953ba8fa8cf6 | barks.19-86bf2a47 | npc.wholesaler | low | kokoro af_heart s0.95 p-0.5 g-3 lexa508c8c0 v1 | 3.70 |
 | 7c838c1522259da0 | barks.19-86bf2a47 | npc.wholesaler | dry | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 4.40 |
 | 7f2cd0679ff4b806 | barks.19-86bf2a47 | npc.wholesaler | gruff | kokoro af_bella s1 p1 g2 lexa508c8c0 v1 | 1.91 |
@@ -8409,7 +8406,7 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | 9630ea845584d4c1 | barks.19-86bf2a47 | npc.wholesaler | dry | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.21 |
 | 97ae68e2b9a2cdcf | barks.19-86bf2a47 | npc.wholesaler | tired | kokoro am_fenrir s0.94 p1.5 g-3 lexa508c8c0 v1 | 4.39 |
 | 982130f15af4803a | barks.19-86bf2a47 | npc.wholesaler | annoyed | kokoro af_kore s1 p1 g2 lexa508c8c0 v1 | 3.25 |
-| 9972b316ebb8a157 | tails.0-e5074b06 | npc.wholesaler | appraising | kokoro am_puck s1 p-2 g0 lexa508c8c0 v1 | 2.51 |
+| 9972b316ebb8a157 | tails.0-af4aaba8 | npc.wholesaler | appraising | kokoro am_puck s1 p-2 g0 lexa508c8c0 v1 | 2.51 |
 | 9a6460769a919eaf | barks.19-86bf2a47 | npc.wholesaler | wry | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 3.05 |
 | 9ad617dcf15a57f3 | barks.19-86bf2a47 | npc.wholesaler | cold | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.84 |
 | 9df2682ef47e54bb | barks.19-86bf2a47 | npc.wholesaler | friendly | kokoro af_heart s1.02 p0 g0 lexa508c8c0 v1 | 4.07 |
@@ -8421,12 +8418,12 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | b10d5fba810eb891 | barks.19-86bf2a47 | npc.wholesaler | provoking | kokoro af_heart s1.03 p0 g1 lexa508c8c0 v1 | 3.28 |
 | b6b9d5015f3eba20 | barks.19-86bf2a47 | npc.wholesaler | wry | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.90 |
 | b74b2d1406f33f65 | barks.19-86bf2a47 | npc.wholesaler | wry | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.69 |
-| b7f9f90b462a3368 | tails.0-e5074b06 | npc.wholesaler | dry | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 3.42 |
+| b7f9f90b462a3368 | tails.0-af4aaba8 | npc.wholesaler | dry | kokoro am_puck s1 p2 g0 lexa508c8c0 v1 | 3.42 |
 | bbd5df09c760dd38 | barks.19-86bf2a47 | npc.wholesaler | scared | kokoro af_nicole s1.05 p0.5 g2 lexa508c8c0 v1 | 4.23 |
 | c015043be4d00778 | barks.19-86bf2a47 | npc.wholesaler | weary | kokoro af_nicole s0.94 p-0.5 g-3 lexa508c8c0 v1 | 5.84 |
 | c8b7e260f771e71d | barks.19-86bf2a47 | npc.wholesaler | friendly | kokoro af_nicole s1.02 p0 g0 lexa508c8c0 v1 | 3.84 |
 | cb443a15d75e6afe | barks.19-86bf2a47 | npc.wholesaler | weary | kokoro af_bella s0.94 p0.5 g-3 lexa508c8c0 v1 | 3.83 |
-| d043578c3c6fdf4f | tails.0-e5074b06 | npc.wholesaler | low | kokoro am_puck s0.95 p0.5 g-3 lexa508c8c0 v1 | 3.50 |
+| d043578c3c6fdf4f | tails.0-af4aaba8 | npc.wholesaler | low | kokoro am_puck s0.95 p0.5 g-3 lexa508c8c0 v1 | 3.50 |
 | d04d3f8c164f0637 | barks.19-86bf2a47 | npc.wholesaler | shrewd | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 6.01 |
 | d223f0f6534ee19f | barks.19-86bf2a47 | npc.wholesaler | wry | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 2.98 |
 | d3ea06497699a5f0 | barks.19-86bf2a47 | npc.wholesaler | alarmed | kokoro af_kore s1.05 p1.5 g2 lexa508c8c0 v1 | 2.60 |
@@ -8442,12 +8439,12 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | f1e4fad6a62bce9f | barks.19-86bf2a47 | npc.wholesaler | annoyed | kokoro am_puck s1 p-1 g2 lexa508c8c0 v1 | 2.50 |
 | f506af90122d73bd | scenes.1-16062d1e | npc.wholesaler | weary | kokoro af_aoede s0.94 p-0.5 g-3 lexa508c8c0 v1 | 2.89 |
 | 100c68c8ac1e3dd7 | scenes.3-f3c2cfdb | npc.window_neighbor | applauding | kokoro af_heart s1.03 p-0.8 g0 lexa508c8c0 v1 | 3.38 |
-| 281a89e3582dea66 | tails.0-e5074b06 | npc.window_neighbor | neutral | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.08 |
-| 2abce115086f2d38 | tails.0-e5074b06 | npc.window_neighbor | neutral | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.82 |
+| 281a89e3582dea66 | tails.1-c24ad654 | npc.window_neighbor | neutral | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.08 |
+| 2abce115086f2d38 | tails.1-c24ad654 | npc.window_neighbor | neutral | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.82 |
 | 4765987e11f736c7 | scenes.3-f3c2cfdb | npc.window_neighbor | loud | kokoro af_heart s1.03 p-1 g1 lexa508c8c0 v1 | 2.05 |
-| 6f8dedf2ddc67bc1 | tails.0-e5074b06 | npc.window_neighbor | neutral | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.42 |
-| e096e7199c244a76 | misc.2-4389673d | npc.window_neighbor | shouting | kokoro af_heart s1.08 p-1 g1 lexa508c8c0 v1 | 3.92 |
-| ff1ef3a357f094bc | tails.0-e5074b06 | npc.window_neighbor | neutral | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.48 |
+| 6f8dedf2ddc67bc1 | tails.1-c24ad654 | npc.window_neighbor | neutral | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 3.42 |
+| e096e7199c244a76 | misc.2-6872d96d | npc.window_neighbor | shouting | kokoro af_heart s1.08 p-1 g1 lexa508c8c0 v1 | 3.92 |
+| ff1ef3a357f094bc | tails.1-c24ad654 | npc.window_neighbor | neutral | kokoro af_heart s1 p-1 g0 lexa508c8c0 v1 | 4.48 |
 | 108d5a3a9075054d | barks.9-c2753d2d | pa.grand_central | flat | kokoro am_puck s0.95 p-3 g0 lexa508c8c0 v1 | 3.64 |
 | 1097a66fb98570b2 | barks.9-c2753d2d | pa.grand_central | flat | kokoro am_puck s0.95 p-3 g0 lexa508c8c0 v1 | 3.76 |
 | 1ec9d3260f575331 | barks.9-c2753d2d | pa.grand_central | flat | kokoro am_puck s0.95 p-3 g0 lexa508c8c0 v1 | 3.97 |
@@ -8462,40 +8459,40 @@ Totals: 8489 lines in 52 banks (`public/audio/voice/<bank>.{webm,m4a}`), 301.8 m
 | d75c2ba57a3f44da | barks.9-c2753d2d | pa.grand_central | flat | kokoro am_puck s0.95 p-3 g0 lexa508c8c0 v1 | 4.49 |
 | e71dc2febb99ffdb | barks.9-c2753d2d | pa.grand_central | flat | kokoro am_puck s0.95 p-3 g0 lexa508c8c0 v1 | 3.70 |
 | ea8a88eff32cce16 | barks.9-c2753d2d | pa.grand_central | flat | kokoro am_puck s0.95 p-3 g0 lexa508c8c0 v1 | 5.78 |
-| 8f6f163329fff70e | tails.0-e5074b06 | shop.arden_lobby_bar.keeper | neutral | kokoro am_puck s1 p-2 g0 lexa508c8c0 v1 | 3.94 |
-| 3787d026c98529ad | tails.0-e5074b06 | shop.baxter_lowe_menswear.keeper | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.02 |
-| 901148542bc767a1 | tails.0-e5074b06 | shop.drugstore_34.keeper | neutral | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.67 |
-| ea4190ca1af933d9 | tails.0-e5074b06 | shop.eighth_ave_loan.keeper | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.45 |
-| 20d34994de19ebb3 | tails.0-e5074b06 | shop.eighth_ave_outlet.keeper | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.56 |
-| 73c11c220aa27a87 | tails.0-e5074b06 | shop.fifth_ave_luncheonette.keeper | neutral | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.50 |
-| 7253c9d14dedac68 | tails.0-e5074b06 | shop.gun_shop_38.keeper | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.10 |
-| 9d0a5f18d2e5babd | tails.0-e5074b06 | shop.krause_hardware.keeper | neutral | kokoro am_fenrir s0.94 p-1.5 g0 lexa508c8c0 v1 | 4.24 |
-| 5372c70babc1dada | tails.0-e5074b06 | shop.liquor_9th.keeper | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.82 |
-| e984275c7d775569 | tails.0-e5074b06 | shop.newsstand_herald_mezz.keeper | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 4.04 |
-| fbae1fb4a592b781 | tails.0-e5074b06 | shop.newsstand_herald.keeper | neutral | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.63 |
-| 6d14e82ecb01235f | tails.0-e5074b06 | shop.penn_8th_news.keeper | neutral | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 3.68 |
-| b29d783c7f45e705 | tails.0-e5074b06 | shop.penn_coffee.keeper | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.95 |
-| b01bb68b1fa75d26 | tails.0-e5074b06 | shop.penn_concourse_news.keeper | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.35 |
-| fc8a8a3266c0998b | tails.0-e5074b06 | shop.penn_nadine_franks.keeper | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.38 |
-| 5a502bb6ae0b86e1 | tails.0-e5074b06 | shop.pennsylvania_cigar.keeper | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.96 |
-| 6022a3080a14c665 | tails.0-e5074b06 | shop.penny_lantern.keeper | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 5.40 |
-| e53f8bad4bfd9dd4 | tails.0-e5074b06 | shop.royal_cafeteria.keeper | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.49 |
-| 3df43e7188cad46a | tails.0-e5074b06 | shop.token_booth_herald.keeper | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.82 |
-| a4df835670a8ac39 | tails.0-e5074b06 | shop.token_booth_penn.keeper | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.39 |
-| 53b60cf2d627339b | tails.0-e5074b06 | shop.velvet_moon_concession.keeper | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.96 |
-| 016dfce9b3768786 | misc.3-d17f69f5 | the Corwin's night clerk | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.73 |
-| 7b2af9f5378504f0 | misc.3-d17f69f5 | the Corwin's night clerk | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.94 |
-| cc293ce8bdd555b1 | misc.3-d17f69f5 | the Corwin's night clerk | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 4.08 |
-| e510634cbbbfab37 | misc.3-d17f69f5 | the Corwin's night clerk | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.90 |
-| 0a97bb907f649dff | misc.3-d17f69f5 | the Hotel Chelsea front desk | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.03 |
-| 29f394ce07d1501f | misc.3-d17f69f5 | the Hotel Chelsea front desk | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.79 |
-| 445b46651d9a08dc | misc.3-d17f69f5 | the Hotel Chelsea front desk | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 5.97 |
-| 687ad3a1ae3a990c | misc.3-d17f69f5 | the Hotel Chelsea front desk | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.37 |
-| 2508a185f0f9c9e8 | misc.3-d17f69f5 | the managing agent, Mr. Thornbury | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.64 |
-| 3331f07ae2796bdb | misc.3-d17f69f5 | the managing agent, Mr. Thornbury | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.57 |
-| 9cd0bc24cf02f083 | misc.3-d17f69f5 | the managing agent, Mr. Thornbury | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.81 |
-| eec261f5c755fae6 | misc.3-d17f69f5 | the managing agent, Mr. Thornbury | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 4.05 |
-| 1f72d23e0d6140c7 | misc.3-d17f69f5 | the Penn South co-op office | neutral | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.77 |
-| 209ebaf3668f2480 | misc.3-d17f69f5 | the Penn South co-op office | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.89 |
-| 3a378a12d042963b | misc.3-d17f69f5 | the Penn South co-op office | neutral | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.62 |
-| ff2585ab3c95a5a2 | misc.3-d17f69f5 | the Penn South co-op office | neutral | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 4.12 |
+| 8f6f163329fff70e | tails.1-c24ad654 | shop.arden_lobby_bar.keeper | neutral | kokoro am_puck s1 p-2 g0 lexa508c8c0 v1 | 3.94 |
+| 3787d026c98529ad | tails.1-c24ad654 | shop.baxter_lowe_menswear.keeper | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.02 |
+| 901148542bc767a1 | tails.1-c24ad654 | shop.drugstore_34.keeper | neutral | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.67 |
+| ea4190ca1af933d9 | tails.1-c24ad654 | shop.eighth_ave_loan.keeper | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.45 |
+| 20d34994de19ebb3 | tails.1-c24ad654 | shop.eighth_ave_outlet.keeper | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.56 |
+| 73c11c220aa27a87 | tails.1-c24ad654 | shop.fifth_ave_luncheonette.keeper | neutral | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.50 |
+| 7253c9d14dedac68 | tails.1-c24ad654 | shop.gun_shop_38.keeper | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.10 |
+| 9d0a5f18d2e5babd | tails.1-c24ad654 | shop.krause_hardware.keeper | neutral | kokoro am_fenrir s0.94 p-1.5 g0 lexa508c8c0 v1 | 4.24 |
+| 5372c70babc1dada | tails.1-c24ad654 | shop.liquor_9th.keeper | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 3.82 |
+| e984275c7d775569 | tails.1-c24ad654 | shop.newsstand_herald_mezz.keeper | neutral | kokoro af_kore s1 p1 g0 lexa508c8c0 v1 | 4.04 |
+| fbae1fb4a592b781 | tails.1-c24ad654 | shop.newsstand_herald.keeper | neutral | kokoro am_michael s1 p1 g0 lexa508c8c0 v1 | 3.63 |
+| 6d14e82ecb01235f | tails.1-c24ad654 | shop.penn_8th_news.keeper | neutral | kokoro am_michael s1 p-2 g0 lexa508c8c0 v1 | 3.68 |
+| b29d783c7f45e705 | tails.1-c24ad654 | shop.penn_coffee.keeper | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.95 |
+| b01bb68b1fa75d26 | tails.1-c24ad654 | shop.penn_concourse_news.keeper | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.35 |
+| fc8a8a3266c0998b | tails.1-c24ad654 | shop.penn_nadine_franks.keeper | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.38 |
+| 5a502bb6ae0b86e1 | tails.1-c24ad654 | shop.pennsylvania_cigar.keeper | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.96 |
+| 6022a3080a14c665 | tails.1-c24ad654 | shop.penny_lantern.keeper | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 5.40 |
+| e53f8bad4bfd9dd4 | tails.1-c24ad654 | shop.royal_cafeteria.keeper | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.49 |
+| 3df43e7188cad46a | tails.1-c24ad654 | shop.token_booth_herald.keeper | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 2.82 |
+| a4df835670a8ac39 | tails.1-c24ad654 | shop.token_booth_penn.keeper | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.39 |
+| 53b60cf2d627339b | tails.1-c24ad654 | shop.velvet_moon_concession.keeper | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 2.96 |
+| 016dfce9b3768786 | misc.3-300c43b8 | the Corwin's night clerk | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.73 |
+| 7b2af9f5378504f0 | misc.3-300c43b8 | the Corwin's night clerk | neutral | kokoro af_aoede s1 p0 g0 lexa508c8c0 v1 | 3.94 |
+| cc293ce8bdd555b1 | misc.3-300c43b8 | the Corwin's night clerk | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 4.08 |
+| e510634cbbbfab37 | misc.3-300c43b8 | the Corwin's night clerk | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.90 |
+| 0a97bb907f649dff | misc.3-300c43b8 | the Hotel Chelsea front desk | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.03 |
+| 29f394ce07d1501f | misc.3-300c43b8 | the Hotel Chelsea front desk | neutral | kokoro am_michael s1 p-1 g0 lexa508c8c0 v1 | 4.79 |
+| 445b46651d9a08dc | misc.3-300c43b8 | the Hotel Chelsea front desk | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 5.97 |
+| 687ad3a1ae3a990c | misc.3-300c43b8 | the Hotel Chelsea front desk | neutral | kokoro af_nicole s1 p0 g0 lexa508c8c0 v1 | 4.37 |
+| 2508a185f0f9c9e8 | misc.3-300c43b8 | the managing agent, Mr. Thornbury | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.64 |
+| 3331f07ae2796bdb | misc.3-300c43b8 | the managing agent, Mr. Thornbury | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.57 |
+| 9cd0bc24cf02f083 | misc.3-300c43b8 | the managing agent, Mr. Thornbury | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 3.81 |
+| eec261f5c755fae6 | misc.3-300c43b8 | the managing agent, Mr. Thornbury | neutral | kokoro am_fenrir s1 p1 g0 lexa508c8c0 v1 | 4.05 |
+| 1f72d23e0d6140c7 | misc.3-300c43b8 | the Penn South co-op office | neutral | kokoro af_bella s1 p1 g0 lexa508c8c0 v1 | 3.77 |
+| 209ebaf3668f2480 | misc.3-300c43b8 | the Penn South co-op office | neutral | kokoro am_fenrir s1 p2 g0 lexa508c8c0 v1 | 3.89 |
+| 3a378a12d042963b | misc.3-300c43b8 | the Penn South co-op office | neutral | kokoro af_heart s1 p0 g0 lexa508c8c0 v1 | 3.62 |
+| ff2585ab3c95a5a2 | misc.3-300c43b8 | the Penn South co-op office | neutral | kokoro am_puck s1 p1 g0 lexa508c8c0 v1 | 4.12 |

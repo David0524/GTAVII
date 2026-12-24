@@ -79,6 +79,10 @@ export class AudioSystem {
   setUmbrella(open: boolean) { if (!this.env || this.env.umbrella === open) return; this.env.umbrella = open; const l = this.vm.listener.position; this.umbrella(open, [l[0], l[1] + 0.4, l[2]]); }
   /** Someone in the crowd opens or shuts an umbrella at `at` (head height). */
   umbrella(open: boolean, at: Vec3) { if (this.env) this.oneShot(open ? 'foley.umbrella.open' : 'foley.umbrella.close', { category: 'footstep', at, gain: 0.5, priority: 4 }); }
+  /** The open umbrellas within r metres of a point (canopy height): rain patters on the nearest as it passes. After load(). */
+  followUmbrellas(near: ((x: number, z: number, r: number) => readonly { x: number; y: number; z: number }[]) | null) { this.ambience?.followUmbrellas(near); }
+  /** `n` pigeons take off at `at`: all at once when startled (a shot, a dash through them), else one after another. */
+  flock(at: Vec3, n: number, startled = true) { this.ambience?.flock(at, n, startled); }
   /** The game's steam vents (world/steamVents.ts STEAM_VENTS, steamAmount): the hiss and rumble stand where the steam is. */
   setSteamVents(vents: readonly { kind: string; x: number; z: number; strength: number }[], amount?: (minutes: number, wet: number, rain: number) => number) { this.ambience?.setSteamVents(vents, amount); }
   /**

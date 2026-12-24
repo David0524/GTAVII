@@ -505,7 +505,7 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **What:** `audio.door('open' | 'close' | 'locked', [x, y, z], { material, old, bell, hard })`, the position at the middle of the leaf.
 - **Where:** in `Interiors.update` (interiors' file), where each door's `target` and `open` are worked out: `'open'` when `target` goes 0 to 1; `'close'` when `open` comes back under about 0.02; `'locked'` when the player comes within reach of a locked door (once per approach). A callback like `onBuilt` that main.ts passes to audio would do.
 - **`material`:** `'glass'` for a glazed street door (`DoorOut.glazed && street`), `'metal'` for lofts, basements and fire doors, otherwise `'wood'`. `old: true` for the Corwin, the Arden and tenements; `bell: true` for small shops' street doors.
-- **Cars:** `audio.door('open' | 'close', at, { material: 'car' })` when someone gets in or out.
+- **Cars:** nothing to call. `attachAudio` passes `doorOpen: (seat) => v.doorOpen(seat)` (on claude/audio-hooks-74), and audio hears every door that swings, front and rear, however it is moved. Getting in without a swinging door stays silent.
 - **Footsteps:** nothing needed. `setGround` can go on saying `'concrete'`; audio takes that as "unknown" and looks the surface up.
 
 ## From audio: 32. Road surface and manhole covers, once claude/streets-74 is in
@@ -513,6 +513,11 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
   - `loadRoadNoise(base + 'data/roadnoise.bin').then(() => audio.setRoadBlocks(blockShowing))` from `src/world/streets/surface.ts`: tyres drum on the Belgian block one sees, for the player's car and the nearest traffic.
   - `audio.setManholes(coversNear)` from `src/world/streets/covers.ts`: loose covers clank where there is one.
 - **Until then:** asphalt everywhere, and covers clank at places audio made up, where nobody sees one.
+
+## From audio: 33. Pigeons and umbrellas, for whoever draws them
+- **Pigeons taking off:** `audio.flock([x, y, z], count, startled)` once, as they leave the ground. `startled`: a shot, a horn or someone running through them. From the first call on, audio stops making up wing beats of its own.
+- **Open umbrellas in the crowd:** `audio.followUmbrellas((x, z, r) => [{ x, y, z }, ...])`, the open ones within r metres (canopy height). Rain patters on the nearest as it passes. `audio.umbrella(open, at)` when one opens or shuts nearby.
+- **Until then:** silent, and nothing breaks.
 
 ## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
 - **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.

@@ -1,0 +1,29 @@
+/**
+ * Small things that go by, each alone, home theatre profile:
+ *  A. a car's doors, from how far they stand open: a sound as each unlatches and as it shuts, harder when swung harder, one
+ *     per door (a coupe's rear seat shares the front one), none from a door that doesn't move;
+ *  B. pigeons taking off: 1, 6 and 30 of them, startled (half the energy within 0.6 s) and calm; rising away;
+ *  C. rain on an umbrella that walks past: loudest as it passes, gone 8 m on, none when dry.
+ *   npx tsx tools/audio/passing-check.ts      -> shots/audio/passing.ogg
+ */
+import { createServer } from 'vite'; import { chromium } from 'playwright'; import { spawnSync } from 'node:child_process'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { rmSync } from 'node:fs'; import ffmpegPath from 'ffmpeg-static';
+import { writeWavFloat } from './wav';
+let fails = 0; const fail = (m: string) => { fails++; console.log(`  FAIL: ${m}`); }, PORT = Number(process.env.PORT ?? 5253);
+const server = await createServer({ server: { port: PORT, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
+const br = await chromium.launch(), page = await br.newPage(); await page.goto(`http://127.0.0.1:${PORT}/?audio=offline`); await page.waitForFunction(() => (window as any).__T74AUDIO?.ready);
+const cl: number[] = [], cr: number[] = []; let sr = 48000;
+async function render(o: Record<string, unknown>, seconds: number, only: string, events: unknown[] = [], keep = false) {
+  const q = await page.evaluate(([oo, s, on, ev]) => (window as any).__T74AUDIO.render((oo as any).scene ?? 'side_2pm', { seconds: s, still: true, only: on, events: ev, profile: 'homeTheatre', ...oo }), [o, seconds, only, events] as const);
+  const b = Buffer.from(q.pcm, 'base64'), f = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4), n = f.length / 2, M = new Float32Array(n); sr = q.sr; for (let i = 0; i < n; i++) { M[i] = (f[2 * i] + f[2 * i + 1]) / 2; if (keep) { cl.push(f[2 * i]); cr.push(f[2 * i + 1]); } } return { M, q };
+}
+const db = (x: Float32Array) => { let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-14); }, seg = (M: Float32Array, a: number, b: number) => M.subarray(Math.floor(a * sr), Math.floor(b * sr));
+console.log("A. a car's doors"); {
+  const swing = (t: number, shut: number, took: number) => [[t, 0], [t + 0.5, 1], [shut - took, 1], [shut, 0]] as [number, number][], D = '^(door|cabin)\\.', car = (doors: unknown, coupe = false) => ({ drive: { profile: 'i6_worn', id: 'taxi.7', keys: [[0, 0, 0, 0], [99, 0, 0, 0]], doors, coupe } });
+  const soft = await render(car({ driver: swing(1, 3, 0.9) }), 4, D), hard = await render(car({ driver: swing(1, 3, 0.25) }), 4, D, [], true), rear = await render(car({ driver: [[0, 0]], rearRight: swing(1, 3, 0.35) }), 4, D, [], true), two = await render(car({ driver: swing(1, 3, 0.3) }, true), 4, D), still = await render(car({ driver: [[0, 0]], passenger: [[0, 0]] }), 4, D);
+  const o = db(seg(hard.M, 0.98, 1.6)), s = db(seg(soft.M, 2.97, 3.5)), h = db(seg(hard.M, 2.97, 3.5)), re = db(seg(rear.M, 2.97, 3.5)), n = (r: { q: any }) => r.q.stats.vehicles.doors; console.log(`  unlatching ${o.toFixed(1)} dB; shut gently ${s.toFixed(1)}, swung shut ${h.toFixed(1)}, a cab's rear door ${re.toFixed(1)}; sounds ${n(hard)}, coupe ${n(two)}, doors left alone ${n(still)}`);
+  if (o < -60 || h < -45 || re < -45) fail('a door is not heard'); if (h < s + 3) fail('a hard shut should be louder'); if (n(hard) !== 2 || n(two) !== 2 || n(still) !== 0) fail('one sound per movement'); if (db(seg(hard.M, 2, 2.6)) > -80) fail('a sound while it stands open');
+}
+console.log('B. pigeons'); { const F = '^pigeon', l: number[] = []; for (const [n, kind] of [[1, ''], [6, ''], [30, ''], [30, ':calm']] as const) { const r = await render({ scene: 'bryant_noon' }, 5, F, [{ t: 0.2, play: `flock:${n}` }, { t: 1, play: `flock:${n}${kind}`, offset: [4, 0] }].slice(1), true), x = seg(r.M, 1, 4.9), e = (a: number, b: number) => 10 ** (db(seg(r.M, a, b)) / 10) * (b - a), first = e(1, 1.6) / e(1, 4.9); l.push(db(x)); console.log(`  ${n}${kind ? ', calm' : ', startled'}: ${db(x).toFixed(1)} dB; ${(first * 100).toFixed(0)}% of the energy in the first 0.6 s`); if (!kind && first < 0.5) fail('startled birds should go at once'); if (kind && first > 0.6) fail('calm birds should trickle off'); if (db(seg(r.M, 0.3, 0.98)) > -80) fail('wings before the birds go'); } if (!(l[1] > l[0] + 2 && l[2] > l[1] + 1)) fail('more birds should be louder'); }
+console.log('C. an umbrella goes by in the rain'); { const U = '^rain\\.umbrella', P = { passers: [[-12, 1.2, 1.4]] }; await render({ ...P, shared: [[0, 0.7, 1]] }, 3, U); const r = await render({ ...P, shared: [[0, 0.7, 1]] }, 20, U, [], true), at = (t: number) => db(seg(r.M, t - 0.5, t + 0.5)), pass = 12 / 1.4, dry = await render({ ...P, shared: [[0, 0, 0.3]] }, 12, U); console.log(`  5 m before ${at(pass - 3.5).toFixed(1)}, passing ${at(pass).toFixed(1)}, 5 m after ${at(pass + 3.5).toFixed(1)}, 10 m on ${at(pass + 7.2).toFixed(1)} dB; dry ${db(dry.M).toFixed(1)}`); if (at(pass) < -60) fail('not heard passing'); if (!(at(pass) > at(pass - 3.5) + 4 && at(pass) > at(pass + 3.5) + 4)) fail('it does not go by'); if (at(pass + 7.2) > -80) fail('still there far off'); if (db(dry.M) > -90) fail('rain on an umbrella in the dry'); }
+const w = join(tmpdir(), 'passing.wav'); writeWavFloat(w, Float32Array.from(cl), Float32Array.from(cr), sr); spawnSync(ffmpegPath as unknown as string, ['-loglevel', 'error', '-y', '-i', w, '-c:a', 'libopus', '-b:a', '112k', 'shots/audio/passing.ogg']); rmSync(w);
+await br.close(); await server.close(); console.log(fails ? `passing check FAILED (${fails})` : 'passing check passed'); process.exit(fails ? 1 : 0);

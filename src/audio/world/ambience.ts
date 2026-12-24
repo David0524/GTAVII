@@ -57,6 +57,8 @@ interface Emitter { /** steam: a stack, and how much it leaks (0..1) */ stack?: 
 const WASH_SHARE = 0.45, WASH_K = 1.87;
 /** Rain on an umbrella at full rain (realism-check: about the level of the rain bed around it). */
 const UMB_K = 0.45;
+/** Rain on someone else's umbrella, 1 m away. */
+const UMB_CROWD = 3;
 /** Rain on an awning over the head (the recorded canvas loop at full cover), and how far the open street's rain drops there (-3 dB). */
 const AWN_K = 0.17, COVER_DUCK = 0.3;
 /** Recorded-only species, by hour (see events()). */
@@ -471,7 +473,7 @@ export class Ambience {
     if (this.every('sparrow', day * (0.15 + m.park * 1.8), dt)) this.bird(this.rng.next() < 0.75 ? 'bird.sparrow' : 'bird.starling', { category: 'animal', gain: 0.45, at: this.around(8, 40, this.rng.range(3, 9)), rate: this.rng.range(0.92, 1.08) });
     if (this.every('pigeon', (1 - curve(CURVE.dark, h)) * 0.06 * (env.weather.kind === 'rain' ? 0.3 : 1), dt)) this.bird('bird.pigeon', { category: 'animal', gain: 0.35, at: this.around(6, 25, this.rng.range(5, 14)) });
     // Pigeons breaking into flight.
-    if (this.every('flutter', day * (0.01 + m.park * 0.06), dt)) env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.5, at: this.around2(6, 30, this.rng2.range(0.5, 3)) });
+    if (!this.flocksSeen && this.every('flutter', day * (0.01 + m.park * 0.06), dt)) env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.5, at: this.around2(6, 30, this.rng2.range(0.5, 3)) });
     // Dawn chorus (late spring / summer): robins and doves start before first light, strongest in the parks' trees.
     const chorus = curve(CURVE.chorus, h) * (env.weather.kind === 'rain' ? 0.2 : 1);
     if (this.every('robin', chorus * (0.08 + m.park * 1.4), dt)) this.bird('bird.robin', { category: 'animal', gain: 0.4, at: this.around2(10, 55, this.rng2.range(4, 12)), rate: this.rng2.range(0.94, 1.06) });
@@ -593,6 +595,33 @@ export class Ambience {
   /** The wind one sees (weather's gustAt at the player, 0..1.6): the wind bed rises and falls with the papers and flags. */
   followWind(gust: (() => number) | null) { this.seenGust = gust; }
   private seenGust: (() => number) | null = null;
+  /**
+   * `n` pigeons one sees take off at `at`: wing claps from each of the first few, spread over the flock and rising away, all
+   * within a third of a second when startled, trickling off otherwise. Once the game reports them, audio makes up none.
+   */
+  flock(at: Vec3, n: number, startled = true) {
+    this.flocksSeen = true; const r = this.rng2, k = Math.min(7, Math.max(1, Math.round(Math.sqrt(n) * 1.6))), t0 = this.env.ctx.currentTime;
+    for (let i = 0; i < k; i++) {
+      const dx = r.range(-1, 1) * Math.min(4, 0.5 + n * 0.1), dz = r.range(-1, 1) * Math.min(4, 0.5 + n * 0.1), vx = r.range(-3, 3), vz = r.range(-3, 3), late = startled ? r.range(0, 0.32) : i * r.range(0.25, 0.7);
+      this.env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.55 * (i ? r.range(0.5, 0.95) : 1), rate: r.range(0.88, 1.16), delay: late, priority: 5, at: () => { const u = Math.max(0, this.env.ctx.currentTime - t0 - late); return [at[0] + dx + vx * u, at[1] + 0.3 + 2.6 * u, at[2] + dz + vz * u]; } });
+    }
+    this.stats.events.flock = (this.stats.events.flock ?? 0) + 1;
+  }
+  private flocksSeen = false;
+  /** Open umbrellas in the crowd (head height); the nearest within 7 m patters in the rain as it passes. */
+  followUmbrellas(near: ((x: number, z: number, r: number) => readonly { x: number; y: number; z: number }[]) | null) { this.umbrellas = near; }
+  private umbrellas: ((x: number, z: number, r: number) => readonly { x: number; y: number; z: number }[]) | null = null;
+  private umbAt: { x: number; y: number; z: number } | null = null; private umbV: Voice | null = null; private umbT = 0;
+  private updateUmbrellas(dt: number) {
+    if (!this.umbrellas && !this.umbV) return; if ((this.umbT -= dt) > 0) return; this.umbT = 0.15;
+    const env = this.env, L = env.vm.listener.position, rain = env.weather.rain, D = (u: { x: number; z: number }) => hyp(u.x - L[0], u.z - L[2]); let best: { x: number; y: number; z: number } | null = null, bd = 7;
+    if (this.umbrellas && rain > 0.05 && !env.interior) for (const u of this.umbrellas(L[0], L[2], 7)) { const d = D(u) - (this.umbAt && hyp(u.x - this.umbAt.x, u.z - this.umbAt.z) < 0.6 ? 1.2 : 0); if (d < bd) { bd = d; best = u; } } // stay with one until another is clearly nearer
+    if (!best) { if (this.umbV) { this.umbV.stop(0.5); this.umbV = null; this.umbAt = null; } return; }
+    if (!this.umbAt || hyp(best.x - this.umbAt.x, best.z - this.umbAt.z) > 0.6) { this.umbV?.stop(0.35); this.umbV = null; }
+    this.umbAt = { x: best.x, y: best.y, z: best.z };
+    if (!this.umbV) { const buf = env.bank.get('rec.rain.umbrella', 0); if (!buf) return; this.umbV = env.vm.play({ name: 'rain.umbrella', bus: 'ambience', category: 'footstep', priority: 4, loop: true, gain: 0, occlude: true, at: () => [this.umbAt!.x, this.umbAt!.y, this.umbAt!.z], build: (ctx) => driftSource(ctx, buf) }); this.stats.events.umbrella = (this.stats.events.umbrella ?? 0) + 1; }
+    this.umbV.setGain(UMB_CROWD * Math.min(1, rain * 1.2));
+  }
   /** Tests turn the scheduled storm off so only their own strikes play. */
   autoThunder = true;
   /** Last strike (tests): when, the delay to the thunder, the canyon echo delays. */
@@ -709,7 +738,7 @@ export class Ambience {
     // The drain gurgles as the last of the water goes down: after the rain, not in it.
     if (env.live && rain < 0.1 && this.flow > 0.04 && !inside) { let near: Emitter | null = null, nd = 30; for (const e of this.active) if (e.kind === 'drain') { const d = hyp(e.x - lx, e.z - lz); if (d < nd) { nd = d; near = e; } }
       if (near && this.every('gurgle', 0.22, dt)) env.oneShot('drain.gurgle', { category: 'emitter', gain: 0.45 * Math.min(1, 0.5 + this.flow), at: [near.x, near.y, near.z], rate: this.rng2.range(0.88, 1.12) }); }
-    this.updateProps();
+    this.updateProps(); this.updateUmbrellas(dt);
     if (env.live) this.events(dt);
     this.lap("events", tp);
   }

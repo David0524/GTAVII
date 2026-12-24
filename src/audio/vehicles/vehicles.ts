@@ -36,10 +36,15 @@ export interface AttachedVehicle {
   indicator?: () => number;
   /** Road surface under the tyres ('asphalt' | 'wet' | 'steel' | 'cobble'): cobbles shake the trim. */
   surface?: () => string;
+  /** How far a seat's door stands open, 0..1 (null: none). Audio hears it unlatch and shut, harder the faster it swings. Seats that share a door may both answer. */
+  doorOpen?: (seat: 'driver' | 'passenger' | 'rearLeft' | 'rearRight') => number | null;
 }
+const SEATS = ['driver', 'rearLeft', 'passenger', 'rearRight'] as const;
 interface Attached {
   v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; prof: string;
   skid?: { voice: Voice; level: number; h: () => SkidHandle | null };
+  /** each door: how far open, and the fastest it has swung shut since */
+  doors?: { a: number; v: number }[];
   /** Belgian block under it now, 0 .. 1 */
   blocks?: number;
   /** tyres gone flat, and the next slap of the casing (turns of the wheel) */
@@ -96,7 +101,7 @@ export class VehicleAudio {
   private brakeCool = new Map<number, number>();
   /** Tests: the recorded car roof alone (share 1), for its level match. */
   rainRecSolo = false;
-  stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0, hornsPlayed: 0, hornsSkipped: 0, hornsDeferred: 0, hornsReleased: 0, hornsDeferDropped: 0, hornsNearCapped: 0, hornsSoft: 0, hornsForcedInLine: 0 };
+  stats = { doors: 0, fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0, hornsPlayed: 0, hornsSkipped: 0, hornsDeferred: 0, hornsReleased: 0, hornsDeferDropped: 0, hornsNearCapped: 0, hornsSoft: 0, hornsForcedInLine: 0 };
 
   constructor(private env: Env) {
     this.events = new CarEvents(env);
@@ -358,6 +363,20 @@ export class VehicleAudio {
   /** Crashes, glass, tyres, parts and the starter, from the vehicles stream's events. */
   readonly events: CarEvents;
 
+  /** The doors of a car as they swing: the handle and latch as one opens, sheet metal and glass as it shuts. */
+  private updateDoors(st: Attached, p: Vec3, dt: number) {
+    const D = (st.doors ??= SEATS.map(() => ({ a: 0, v: 0 }))), old = hash(st.v.id + 'door') % 3 === 0;
+    for (let i = 0; i < 4; i++) {
+      const d = D[i], a = st.v.doorOpen!(SEATS[i]) ?? 0, was = d.a; d.a = a; if (a === was) continue;
+      if (i % 2 && Math.abs(a - D[i - 1].a) < 1e-6) continue; // a coupe's rear seat uses the front door: one door, one sound
+      const at: Vec3 = [p[0], p[1] + 0.3, p[2]], r = (x: number) => x * this.rng2d(), rear = i % 2 ? 0.94 : 1;
+      if (was <= 0.02 && a > 0.02) { this.stats.doors++; d.v = 0; this.env.oneShot('door.latch', { category: 'impact', at, gain: 0.24, rate: r(0.8 * rear), priority: 6 }); if (old) this.env.oneShot('door.creak', { category: 'impact', at, gain: 0.07, rate: r(1.15), delay: 0.12, priority: 5 }); }
+      if (a < was) d.v = Math.max(d.v, (was - a) / dt);
+      if (was > 0.02 && a <= 0.02) { const k = Math.max(0.35, Math.min(1, d.v / 3.2)); this.stats.doors++; this.env.oneShot('door.slam', { category: 'impact', at, gain: 0.55 * k, rate: r((0.86 + 0.14 * k) * rear), priority: 7 }); if (k > 0.6) this.env.oneShot('cabin.rattle', { category: 'impact', at, gain: 0.1 * k, rate: r(1.1), delay: 0.03, priority: 4 }); }
+    }
+  }
+  private doorRng = new Rng(4177);
+  private rng2d() { return this.doorRng.range(0.96, 1.04); }
   /** Short tyre squeal at a point (near misses, hard stops). */
   tyreChirp(at: Vec3, level: number) {
     const seed = this.rng.u32(); let h: SkidHandle | null = null; const dur = 0.5 + level * 0.6;
@@ -425,6 +444,7 @@ export class VehicleAudio {
       this.updateBrake(st, dt, load, sp);
       this.tyreSplash(p[0], p[1], p[2], sp, dt);
       if (sp > 2) { const n = hyp(st.vel[0], st.vel[2]); if (n > 0.5) this.overCover(p[0], p[2], st.vel[0] / n, st.vel[2] / n, sp, now); }
+      if (st.v.doorOpen && dt > 0) this.updateDoors(st, p, dt);
       if (this.cabin?.id === st.v.id) this.updateCabin(st, dt, rpm, load, sp, now);
       if (st.flats && sp > 0.8 && (st.flapT = (st.flapT ?? 0) - sp * dt / 2.07) <= 0) { st.flapT = 1; env.oneShot('tyre.flap', { category: 'tyre', at: p, gain: Math.min(0.8, 0.25 + sp / 22), priority: 5, rate: this.rng.range(0.92, 1.08) }); }
       if (st.skid) {
