@@ -15,7 +15,6 @@
  * glass uv = metres from the pane's bottom centre.
  */
 import { shopRoomNode } from '../../interiors/windowRooms';
-import { streetStrip, streetStripWidth } from '../../interiors/goodsAtlas';
 import type { ExtMat } from './materials';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -354,16 +353,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const street: N = vec3(0.02, 0.018, 0.016).add(ctx.lightsOn.mul(0.03));
     let refl: N = mix(street, sky, smoothstep(-0.05, 0.25, vy.negate()));
     if (!isShop) {
-      // what a window across a 1974 street shows: the houses opposite and, above their roofs, a sky far brighter than any room behind
-      // it. Old sashes never hang true: each pane tips a little its own way, so one catches sky and the next brick
-      const tipU: N = fract(seed.mul(29.3)).sub(0.5), tipV: N = fract(seed.mul(53.9)).sub(0.5), front: N = max(vz.negate(), 0.08), tF: N = float(26).div(front);
-      const fy: N = positionWorld.y.add(vy.mul(tF)).add(tipV.mul(tF).mul(0.12)).add(sin(py.mul(3.1).add(seed.mul(40))).mul(0.5));
-      const al: N = dot(positionWorld, t).add(vx.mul(tF)).add(tipU.mul(tF).mul(0.14)).add(sin(px.mul(4.3).add(py.mul(1.9)).add(seed.mul(70))).mul(0.35));
-      const strip = streetStrip(), dW: N = positionWorld.sub(cameraPosition).length();
-      const over: N = strip ? texture(strip, vec2(al.div(120), fy.div(30).clamp(0.002, 0.998))).level(dW.add(tF).mul(0.0012 * 17).log2().add(1 + Math.log2(streetStripWidth() / 2048)).max(0)).rgb.mul(1.3) : street;
-      const daySky: N = vec3(...SKY_DAY).mul(mix(float(3), float(4.2), smoothstep(12, 60, fy)));
-      const dayR: N = mix(mix(street, over, smoothstep(-0.5, 0.5, fy)), daySky, smoothstep(13, 19, fy.add(sin(al.mul(0.4)).mul(2.5))));
-      refl = mix(dayR, refl, ctx.lightsOn);
+      // what a window across a 1974 street shows: the houses opposite and, above their roofs, a sky far brighter than any room behind it. Old sashes
+      // never hang true: each tips a little its own way, so one catches sky and the next brick
+      const M = mirror(positionWorld.y.sub(8), floor(seed.mul(997)).mul(2).add(step(paneH.mul(0.52), py)));
+      refl = mix(M.rgb.mul(1.7), refl, ctx.lightsOn);
     }
     // 1974 window grime: a grey film, heavier toward the bottom of the pane
     const dirt: N = float(0.12).add(smoothstep(0.6, 0, py).mul(0.12));
