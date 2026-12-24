@@ -1,0 +1,22 @@
+diff --git a/src/characters/render/skinLighting.ts b/src/characters/render/skinLighting.ts
+index 72274ec89..f7b290ab8 100644
+--- a/src/characters/render/skinLighting.ts
++++ b/src/characters/render/skinLighting.ts
+@@ -37,6 +37,7 @@ type N = any;
+ /** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
+ const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('roomlight');
+ 
++const SHEEN: N = uniform(1);
+ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
+   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
+   // at all, so deep skin, whose form reads through its sheen, went to black while the clothing next to it stayed lit
+@@ -52,6 +53,9 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
+     // mirror direction meets it). From the irradiance, so it dims with the sky at night; with no environment map the
+     // cornea's clearcoat reflected nothing and the eyes read as black dots (oversight on board 127)
+     if (m.eyeCatchNode) reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(m.eyeCatchNode).mul(EYE_CATCH_K).mul(OLD_CATCH ? 1 : catchGain));
++    // the soft reflection of sky and street on skin (F0 0.028, rough): with no environment map skin had none by day, and deep skin, whose form
++    // reads through it, stood at 60% of its own reflectance in open shade (look critic, 2026-12-24). About 3% facing you, more toward the edge
++    if (m.skinWeightNode) { const v: N = normalView.dot(positionViewDirection).clamp(0, 1); reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(1 / Math.PI).mul(float(1).sub(v).pow(4).mul(0.25).add(0.03)).mul(m.skinWeightNode).mul(SHEEN)); }
+     if (!NIGHT_RIM || !m.skinWeightNode) return;
+     const sw: N = m.skinWeightNode;
+     const nv: N = normalView.dot(positionViewDirection).clamp(0, 1);
