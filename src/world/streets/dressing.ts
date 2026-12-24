@@ -10,7 +10,7 @@ import type { ChunkData, BuildingRec } from '../../shared/chunkFormat';
 import { GroundKind, Style } from '../../shared/chunkFormat';
 import type { HeightFn, MeshArrays } from '../meshBuilder';
 import type { Span } from '../openings';
-import { PLACES } from './places';
+import { KEEP, PLACES } from './places';
 
 export interface DressStreet { n?: string; w: number; p: number[]; g?: number }
 export interface Avoid { x: number; z: number; r: number }
@@ -253,10 +253,10 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   // ---- where crowds wait (streets/places.ts)
   D.base = WALK;
   for (const p of PLACES) {
-    const R = seq(strHash(`${p.kind}${'ax' in p ? p.ax + p.az : p.x + p.z}`)), ok = (x: number, z: number) => mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.25);
+    const R = seq(strHash(`${p.kind}${'ax' in p ? p.ax + p.az : p.x + p.z}`)), ok = (x: number, z: number) => mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.25) && !KEEP.some(([x0, x1, z0, z1]) => x + ox > x0 && x + ox < x1 && z + oz > z0 && z + oz < z1);
     const bit = (x: number, z: number, lift: number) => { const g = R(), k = g < 0.14 ? 1 : g < 0.42 ? 0 : g < 0.72 ? 2 : 3, t = R() * 6.28, w = 0.1375 * (0.9 + R() * 0.3), c = PAPER[Math.floor(R() * PAPER.length)], v = 0.85 + R() * 0.25, a = R() < 0.5, b = R() < 0.5; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, (k + +a) / 4], [w, (k + +!a) / 4]], [[-w * 2, +b], [w * 2, +!b]], lift, [c[0] * v, c[1] * v, c[2] * v], LAYER.scraps); counts.places = (counts.places ?? 0) + 1; };
     if (p.kind === 'stains') for (let k = 0; k < p.n; k++) {
-      const a = R() * 6.28, d = Math.pow(R(), 0.7) * p.r, x = p.x - ox + Math.cos(a) * d * 1.25, z = p.z - oz + Math.sin(a) * d * 0.6, t = R() * 6.28, q = R(), w = 0.9 + R() * R() * 2.2, v = 0.45 + R() * 0.45; if (!ok(x, z)) continue;
+      const a = R() * 6.28, d = Math.pow(R(), 0.7), x = p.x - ox + Math.cos(a) * d * p.rx, z = p.z - oz + Math.sin(a) * d * p.rz, t = R() * 6.28, q = R(), w = 0.9 + R() * R() * 2.2, v = 0.45 + R() * 0.45; if (!ok(x, z)) continue;
       if (q < 0.45) D.stamp(x, z, Math.cos(t), Math.sin(t), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); else for (const o of [0, 0.3]) { const e = t + o * 5, u = x + o * Math.cos(t), y = z + o * Math.sin(t); if (o === 0 || ok(u, y)) D.stamp(u, y, Math.cos(e), Math.sin(e), w * (1.25 - o), w * (1.25 - o), LIFT * (0.4 + o * 0.4), [v, v * 0.94, v * 0.86], q < 0.85 ? LAYER.stain : LAYER.drips); } // spilled on again and again
       if (R() < 0.6) bit(x + R() - 0.5, z + R() - 0.5, LIFT); counts.places = (counts.places ?? 0) + 1;
     }
