@@ -876,13 +876,12 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         const edgesS = shopEdges(face, L), nS = edgesS.length - 1;
         const salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
         // bays with no slice kind get interiors' neighbour-aware fallback (never the previous bay's display category)
-        let prevKind = 0;
+        const kinds = bayKinds(spec, fI, ents0);
         const ents = Array.from({ length: nS }, (_, b) => {
           // a door from the spec (the interiors index's street door), clear of the piers
           const D = ents0?.[b] ? null : face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1]), dl = edgesS[b] + 0.32 + (D?.w ?? 0) / 2, dr = edgesS[b + 1] - 0.32 - (D?.w ?? 0) / 2;
           const door = D && dl <= dr ? { s: Math.min(dr, Math.max(dl, D.s)), w: D.w, h: 2.25 } : null;
-          const known = ents0?.[b]?.kindId ?? face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1])?.kindId ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
-          const kindId = face.trade ?? (known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind)); prevKind = kindId;
+          const kindId = kinds[b];
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
         QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? []; NAMED = face.named ?? []; OPEN = face.freightOpen ?? [];
@@ -1136,12 +1135,23 @@ export function shopEdges(face: FaceSpec, L: number): number[] {
   return Array.from({ length: n + 1 }, (_, i) => margin + (i * (L - 2 * margin)) / n);
 }
 
+/** What each bay of a shop storey sells (SHOP_KIND_ID): its own shop's, or a made-up one where no shop of
+ *  interiors' stands. tools/exteriors/shopnames.ts holds them against the signs. */
+export function bayKinds(spec: BuildingSpec, fI: number, live: BayEntry[] | null = null): number[] {
+  const face = spec.faces[fI], L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]), e = shopEdges(face, L), salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
+  let prev = 0;
+  return Array.from({ length: e.length - 1 }, (_, b) => {
+    const known = live?.[b]?.kindId ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
+    return (prev = face.trade ?? (known || fallbackShopKind((b * 0.618 + salt) % 1, prev)));
+  });
+}
+
 /** Sign slots for engine's Storefronts inside a hero footprint: one per shop bay, centred on the fascia band, so signs
  *  sit within the bays instead of straddling piers. World x/z of the slot centre, y (world) of its centre, width/height
  *  (m) of the clear fascia between piers, yaw = atan2(nx, nz) of the outward normal, and the face index. */
 export function heroSignSlots(spec: BuildingSpec, oy: number) {
-  const out: { x: number; y: number; z: number; yaw: number; width: number; height: number; face: number }[] = [];
-  if (spec.ownSigns) return [{ x: Infinity, y: 0, z: Infinity, yaw: 0, width: 0, height: 0, face: 0 }]; // one slot out of every sign's reach: engine drops signs it can't seat
+  const out: { x: number; y: number; z: number; yaw: number; width: number; height: number; face: number; bay: number }[] = [];
+  if (spec.ownSigns) return [{ x: Infinity, y: 0, z: Infinity, yaw: 0, width: 0, height: 0, face: 0, bay: 0 }]; // one slot out of every sign's reach: engine drops signs it can't seat
   const shop = spec.floors[0]; if (shop.kind !== 'shop') return out;
   spec.faces.forEach((face, fi) => {
     if (face.kind !== 'street') return;
@@ -1149,7 +1159,7 @@ export function heroSignSlots(spec: BuildingSpec, oy: number) {
     for (let i = 0; i + 1 < e.length; i++) {
       const s = (e[i] + e[i + 1]) / 2, bw = e[i + 1] - e[i], d = 0.17;
       if (bw < 2 || face.freight?.includes(i) || face.named?.includes(i) || (face.quiet && e[i + 1] > face.quiet[0] + 0.1 && e[i] < face.quiet[1] - 0.1)) continue; // a stair or freight door, or a front that carries no name
-      out.push({ x: fr.ox + fr.tx * s + fr.nx * d, y: oy + shop.h - 0.54, z: fr.oz + fr.tz * s + fr.nz * d, yaw: Math.atan2(fr.nx, fr.nz), width: bw - 0.55 - 0.1, height: 0.8, face: fi });
+      out.push({ x: fr.ox + fr.tx * s + fr.nx * d, y: oy + shop.h - 0.54, z: fr.oz + fr.tz * s + fr.nz * d, yaw: Math.atan2(fr.nx, fr.nz), width: bw - 0.55 - 0.1, height: 0.8, face: fi, bay: i });
     }
   });
   return out;
