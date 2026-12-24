@@ -822,6 +822,7 @@
   },
   "s4d": {
    "cross": true,
+   "durationSec": 8.4,
    "film": {
     "grade": "tungsten",
     "face": {
@@ -851,15 +852,15 @@
       ],
       "look": [
        -282.65,
-       -0.8,
+       -0.7,
        -685.2
       ],
       "lensMm": 35,
-      "focusM": 2.22,
+      "focusM": 2.21,
       "fStop": 2.8
      },
      {
-      "t": 8,
+      "t": 8.4,
       "pos": [
        -282.6,
        -0.48,
@@ -867,11 +868,11 @@
       ],
       "look": [
        -282.65,
-       -0.8,
+       -0.7,
        -685.2
       ],
       "lensMm": 35,
-      "focusM": 2.22,
+      "focusM": 2.21,
       "fStop": 2.8,
       "ease": "linear"
      }

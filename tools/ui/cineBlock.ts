@@ -635,7 +635,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
    * Claudette between them, Rita behind the bar.
    */
   m06_payout_table: () => {
-    const Y = -1.45, top = r2(Y + 0.745), del: Mark = { at: [-912.39, -1290.5], y: Y }, tina: Mark = { at: [-912.45, -1291.66], y: Y, second: true }, claud: Mark = { at: [-911.84, -1291.11], y: Y }, rita: Mark = { at: [-915.42, -1292.5], y: Y };
+    const Y = -1.45, top = r2(Y + 0.745), del: Mark = { at: [-912.39, -1290.5], y: Y }, tina: Mark = { at: [-912.45, -1291.66], y: Y, second: true }, claud: Mark = { at: [-911.84, -1291.11], y: Y }, rita: Mark = { at: [-915.54, -1292.5], y: Y };
     const book: V3 = [-912.36, top, -1290.88], stack: V3 = [-912.6, r2(top + 0.06), -1290.98], box: V3 = [-912.68, top, -1290.98];
     const sit = 'Sitting_Idle_Loop', count = [{ t: 0, chain: 'hand_r', at: stack, blend: 0 }, { t: 0, chain: 'hand_l', at: [-912.24, r2(top + 0.05), -1290.86], blend: 0 }];
     const D = (extra: Record<string, unknown> = {}) => actor(del, tina, sit, null, { look: [{ t: 0, at: stack, blend: 0 }], ik: count, ...extra });
@@ -723,14 +723,14 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       props: [{ kind: 'b60', at: { x: truck.at[0], z: truck.at[1] }, heading: truck.heading, state: 'headlights' }, { kind: 'prop:ice_blocks', at: { x: stack[0], y: r2(g), z: stack[1] }, heading: 0.1, state: '5' }],
       shots: {
         // down from the dark loft windows to the men in the headlamps
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-473.4, r2(g + 7.5), -586.2], look: [-467.4, r2(g + 10.5), -597.3], lensMm: 28, focusM: 12, fStop: 4 }, { t: 6, pos: [-472.2, r2(g + 1.9), -588.6], look: [-466.4, r2(g + 1.2), -595.6], lensMm: 28, focusM: 9, fStop: 4, ease: 'inOut' }] },
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-473.0, r2(g + 6), -586.6], look: [-467.2, r2(g + 5.2), -597.3], lensMm: 28, focusM: 12, fStop: 4 }, { t: 6, pos: [-472.2, r2(g + 1.9), -588.6], look: [-466.4, r2(g + 1.2), -595.6], lensMm: 28, focusM: 9, fStop: 4, ease: 'inOut' }] },
           actors: { ...men, yiannis: Yi(), nick: { ...actor(nick, { at: stack }, 'idle_relaxed', null), ik: lift }, teddy: { keys: [{ t: 0, x: -478.5, z: -588.2, heading: r2(-Math.PI / 2) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }] } },
           cards: [{ t: 1.4, text: 'W 30th St · the brownout', style: 'lower', seconds: 2.8 }] },
         // Nick with his hands on the ice; the collector comes into the beam
-        s2: { cross: true, camera: { keys: fixCam([-469.15, r2(g + 1.5), -593.35], [-466.75, r2(g + 1.25), -595.0], 50, 4) },
+        s2: { cross: true, camera: { keys: fixCam([-469.6, r2(g + 1.5), -593.2], [-466.65, r2(g + 1.25), -594.62], 40, 4) },
           actors: { ...men, yiannis: Yi(), nick: { ...actor(nick, { at: stack }, 'idle_relaxed', null), keys: [{ t: 0, x: nick.at[0], z: nick.at[1], heading: r2(facing(nick.at, stack)) }, { t: 1.1, x: nick.at[0], z: nick.at[1], heading: r2(facing(nick.at, stack)) }, { t: 1.7, x: nick.at[0], z: nick.at[1], heading: r2(facing(nick.at, teddy.at)) }], ik: [...lift, { t: 1.0, chain: 'hand_r', at: null, blend: 0.4 }, { t: 1.0, chain: 'hand_l', at: null, blend: 0.4 }], look: [{ t: 0, at: [stack[0], r2(g + 0.6), stack[1]], blend: 0 }, { t: 1.7, at: { actor: 'teddy' }, blend: 0.4 }] },
             teddy: { keys: [{ t: 0, x: -465.9, z: -590.7, heading: r2(facing([-465.9, -590.7], teddy.at)) }, { t: 2.4, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, nick.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.2, clip: 'idle_relaxed', blend: 0.4, loop: true }], look: [{ t: 0, at: { actor: 'nick' }, blend: 0 }], lips: 'auto' } } },
-        s3: { camera: { keys: shot('ots', nick, teddy, 1, 50, 8.1) }, actors: { ...men, yiannis: Yi(), nick: N({ expr: [{ t: 0, name: 'brow_raise', w: 0.5, blend: 0 }] }), teddy: T() } },
+        s3: { camera: { keys: shot('ots', nick, teddy, 1, 50, 8.1).map((k) => ({ ...k, look: [r2(k.look[0] + 0.14), k.look[1], r2(k.look[2] + 0.02)] as V3 })) }, actors: { ...men, yiannis: Yi(), nick: N({ expr: [{ t: 0, name: 'brow_raise', w: 0.5, blend: 0 }] }), teddy: T() } },
         // profile, the lamps past them; Yiannis pays him without looking at either
         s4: { camera: { keys: fixCam([-469.0, r2(g + 1.5), -596.5], [-466.7, r2(g + 1.35), -594.15], 40, 7, [0.35, 0, 0.32]) },
           actors: { ...men, nick: N({ look: [{ t: 0, at: { actor: 'yiannis' }, blend: 0 }, { t: 1.6, at: { actor: 'teddy' }, blend: 0.5 }] }), teddy: T({ ik: [{ t: 2.6, chain: 'hand_r', at: hand, blend: 0.4 }, { t: 3.8, chain: 'hand_r', at: null, blend: 0.5 }], props: [{ t: 3.2, prop: 'bank_envelope', attach: 'hand_r' }] }),
@@ -772,18 +772,19 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // back stands higher than any lens that fits under the roof)
         s2: { cross: true, camera: { keys: lens(L(0, 1.08, -2.15), pair, 28, 7.4, L(0, 1.08, -2.0)) }, film: { face: { ev: -0.7 } }, actors: { teddy: T(), mayhew: M() } },
         // Mayhew, three-quarter through the windshield
-        s3: { cross: true, camera: { keys: lens(L(0.7, 1.2, -1.75), headM, 85, 9) }, actors: { teddy: T(), mayhew: M({ expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
-        s4: { camera: { keys: lens(L(0.35, 1.2, -1.8), headM, 85, 6.5, L(0.25, 1.18, -1.5)) }, actors: { teddy: T(), mayhew: M({ expr: [{ t: 0, name: 'sad', w: 0.5, blend: 0 }, { t: 3, name: 'jaw_clench', w: 0.4, blend: 0.6 }] }) } },
+        s3: { cross: true, film: { exposureEV: 0.5 }, camera: { keys: lens(L(0.7, 1.2, -1.75), headM, 85, 9) }, actors: { teddy: T(), mayhew: M({ expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
+        s4: { film: { exposureEV: 0.5 }, camera: { keys: lens(L(0.35, 1.2, -1.8), headM, 85, 6.5, L(0.25, 1.18, -1.5)) }, actors: { teddy: T(), mayhew: M({ expr: [{ t: 0, name: 'sad', w: 0.5, blend: 0 }, { t: 3, name: 'jaw_clench', w: 0.4, blend: 0.6 }] }) } },
         // Teddy, who has worked it out; he turns to him on the line
-        s5: { cross: true, camera: { keys: lens(L(-0.7, 1.2, -1.75), headT, 85, 4) }, actors: { teddy: T({ look: [{ t: 0, at: road, blend: 0 }, { t: 0.6, at: { actor: 'mayhew' }, blend: 0.6 }] }), mayhew: M() } },
+        s5: { cross: true, film: { exposureEV: 0.5 }, camera: { keys: lens(L(-0.7, 1.2, -1.75), headT, 85, 4) }, actors: { teddy: T({ look: [{ t: 0, at: road, blend: 0 }, { t: 0.6, at: { actor: 'mayhew' }, blend: 0.6 }] }), mayhew: M() } },
         // the choice: both, square through the glass, the list's room on the left
         s6: { cross: true, durationSec: 2.4, camera: { keys: lens(L(0.45, 1.1, -2.6), L(0.45, 0.98, 0.3), 35, 2.4) }, actors: { teddy: T(), mayhew: M() } },
         // Florida: his hand comes off the wheel
         s6a: { camera: { keys: lens(L(0, 1.1, -2.35), pair, 40, 8) }, actors: { teddy: T({ look: [{ t: 0, at: { actor: 'mayhew' }, blend: 0 }] }),
           mayhew: M({ ik: [{ t: 3.4, chain: 'hand_r', at: L(-0.26, 0.74, 0.1), blend: 0.7 }], look: [{ t: 0, at: road, blend: 0 }, { t: 3.2, at: { actor: 'teddy' }, blend: 0.6 }], expr: [{ t: 3, name: 'sad', w: 0.6, blend: 0.8 }] }) } },
-        // Calloway: over the dash to his hand going to the key, then up to his face as he turns it
-        s6b: { cross: true, camera: { free: true, keys: [{ t: 0, pos: L(0.45, 1.14, -1.35), look: L(-0.24, 0.86, -0.1), lensMm: 85, focusM: 1.45, fStop: 2.8 }, { t: 5.4, pos: L(0.45, 1.14, -1.35), look: L(-0.24, 0.86, -0.1), lensMm: 85, focusM: 1.45, fStop: 2.8, ease: 'linear' }, { t: 6.8, pos: L(0.4, 1.2, -1.5), look: headM, lensMm: 85, focusM: 1.95, fStop: 2.8, ease: 'inOut' }, { t: 12, pos: L(0.38, 1.2, -1.45), look: headM, lensMm: 85, focusM: 1.9, fStop: 2.8, ease: 'linear' }] },
-          actors: { teddy: T(), mayhew: M({ ik: [{ t: 2.4, chain: 'hand_r', at: L(-0.24, 0.86, -0.12), blend: 0.7 }, { t: 6.4, chain: 'hand_r', at: null, blend: 0.5 }], look: [{ t: 0, at: road, blend: 0 }, { t: 7.6, at: { actor: 'teddy' }, blend: 0.6 }, { t: 9.6, at: road, blend: 0.6 }] }) } },
+        // Calloway: the two of them and his hand going to the key (the script's insert: the dash hides the key from any lens
+        // outside, and none fits inside), then on to his face as he turns it
+        s6b: { cross: true, film: { exposureEV: 0.5 }, camera: { free: true, keys: [{ t: 0, pos: L(0.1, 1.2, -3.0), look: L(0, 1.0, 0.3), lensMm: 85, focusM: 3.3, fStop: 4 }, { t: 4.6, pos: L(0.1, 1.2, -3.0), look: L(0, 1.0, 0.3), lensMm: 85, focusM: 3.3, fStop: 4, ease: 'linear' }, { t: 5.8, pos: L(0.3, 1.18, -1.9), look: L(-0.36, 1.03, 0.3), lensMm: 85, focusM: 2.3, fStop: 2.8, ease: 'inOut' }, { t: 8.6, pos: L(0.3, 1.18, -1.85), look: L(-0.36, 1.03, 0.3), lensMm: 85, focusM: 2.25, fStop: 2.8, ease: 'linear' }, { t: 9.8, pos: L(0.1, 1.2, -3.0), look: L(0, 1.0, 0.3), lensMm: 85, focusM: 3.3, fStop: 4, ease: 'inOut' }, { t: 12, pos: L(0.1, 1.2, -3.0), look: L(0, 1.0, 0.3), lensMm: 85, focusM: 3.3, fStop: 4, ease: 'linear' }] },
+          actors: { teddy: T(), mayhew: M({ ik: [{ t: 3.4, chain: 'hand_r', at: L(-0.24, 0.8, -0.12), blend: 0.7 }, { t: 6.4, chain: 'hand_r', at: null, blend: 0.5 }], look: [{ t: 0, at: road, blend: 0 }, { t: 6.6, at: { actor: 'teddy' }, blend: 0.6 }, { t: 8.8, at: road, blend: 0.6 }] }) } },
         // up and away over the empty street
         s7: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: L(-3.2, 1.7, -7.5), look: L(0, 0.9, 0), lensMm: 32, focusM: 8, fStop: 4 }, { t: 5, pos: L(-3.6, 7.2, -9.5), look: L(0, 0.7, 0.6), lensMm: 32, focusM: 12, fStop: 4, ease: 'inOut' }] }, actors: { teddy: T(), mayhew: M() } },
       },
@@ -825,8 +826,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           look: [{ t: 0, at: [-280.25, r2(Y + 1.46), -685.5], blend: 0 }, { t: 2.2, at: [-280.3, r2(Y + 1.5), -684.7], blend: 0.5 }], expr: [{ t: 2, name: 'smirk', w: 0.2, blend: 0.6 }] }), bernard: B() } },
         // ashes: both on their feet at the firebox; Bernard swings the door and the fire is on both faces
         // the door is square to the lens between them; it opens on Bernard's hand, on his line
-        s4d: { cross: true, film: { grade: 'tungsten', face: { from: fire, colour: glow, ev: 0.5 } }, cues: [{ t: 5, cue: 'cine.m29_open' }],
-          camera: { keys: fixCam([-282.6, r2(Y + 1.5), -687.4], [-282.65, r2(Y + 1.18), -685.2], 35, 8, [0, 0, 0.25]) },
+        s4d: { cross: true, durationSec: 8.4, film: { grade: 'tungsten', face: { from: fire, colour: glow, ev: 0.5 } }, cues: [{ t: 5, cue: 'cine.m29_open' }],
+          camera: { keys: fixCam([-282.6, r2(Y + 1.5), -687.4], [-282.65, r2(Y + 1.28), -685.2], 35, 8.4, [0, 0, 0.25]) },
           actors: { teddy: actor({ at: [-281.95, -685.35], y: Y }, { at: [-283.2, -685.0] }, 'idle_relaxed', null, { props: [book3], ik: [{ t: 0, chain: 'hand_l', at: [-282.3, r2(Y + 1.08), -685.2], blend: 0 }, { t: 0, chain: 'hand_r', at: null, blend: 0 }], look: [{ t: 0, at: { actor: 'bernard' }, blend: 0 }, { t: 5.2, at: fire, blend: 0.5 }] }),
             bernard: actor({ at: [-283.32, -685.2], y: Y }, { at: [-282.0, -685.0] }, 'idle_relaxed', null, { ik: [{ t: 0, chain: 'hand_l', at: null, blend: 0 }, { t: 4.2, chain: 'hand_l', at: [-283.02, r2(fire[1] + 0.03), -684.98], blend: 0.6 }, { t: 6, chain: 'hand_l', at: null, blend: 0.6 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }, { t: 4.2, at: fire, blend: 0.4 }] }) } },
         s5: { cross: true, durationSec: 4, film: { fadeOut: 0.8 }, camera: { toGameplay: true /* under the fade */, keys: fixCam([-281.35, r2(Y + 1.3), -685.05], [bernard.at[0], r2(Y + 1.1), bernard.at[1]], 50, 4, [-0.05, 0, -0.01]) },
@@ -850,13 +851,13 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       props: [{ kind: 'prop:clipboard', at: { x: board[0], y: board[1], z: board[2] }, heading: Math.PI }], // reading from his side
       shots: {
         // high in the corner by the door, over the two of them, down the vault to the old man
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-465.0, r2(Y + 2.35), -610.5], look: [-463.0, r2(Y + 1.05), -613.9], lensMm: 24, focusM: 4, fStop: 5.6 }, { t: 5, pos: [-464.9, r2(Y + 2.25), -610.7], look: [-463.0, r2(Y + 1.05), -613.9], lensMm: 24, focusM: 3.8, fStop: 5.6, ease: 'linear' }] },
+        s1: { camera: { free: true, fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-465.0, r2(Y + 2.35), -610.5], look: [-463.0, r2(Y + 1.05), -613.9], lensMm: 24, focusM: 4, fStop: 5.6 }, { t: 5, pos: [-464.9, r2(Y + 2.25), -610.7], look: [-463.0, r2(Y + 1.05), -613.9], lensMm: 24, focusM: 3.8, fStop: 5.6, ease: 'linear' }] },
           actors: { yiannis: Yi({ look: [{ t: 0, at: board, blend: 0 }, { t: 3.4, at: { actor: 'nick' }, blend: 0.6 }] }), nick: N(), eleni: E() }, cards: [{ t: 1.1, text: 'Varelas & Co. · 3:05 AM', style: 'lower', seconds: 2.6 }] },
         // his hands on the count, then his face with it
-        s2: { camera: { free: true, keys: [{ t: 0, pos: [-462.62, r2(Y + 1.62), -612.5], look: [board[0], r2(Y + 1.14), r2(board[2] - 0.05)], lensMm: 85, focusM: 1.3, fStop: 4 }, { t: 2.2, pos: [-462.62, r2(Y + 1.62), -612.5], look: [board[0], r2(Y + 1.14), r2(board[2] - 0.05)], lensMm: 85, focusM: 1.3, fStop: 4, ease: 'linear' },
-            { t: 3.6, pos: [-462.62, r2(Y + 1.6), -612.5], look: [yi.at[0], r2(Y + 1.54), yi.at[1]], lensMm: 85, focusM: 1.52, fStop: 2.8, ease: 'inOut' }, { t: 9.4, pos: [-462.64, r2(Y + 1.6), -612.56], look: [yi.at[0], r2(Y + 1.54), yi.at[1]], lensMm: 85, focusM: 1.46, fStop: 2.8, ease: 'linear' }] },
-          actors: { yiannis: Yi({ look: [{ t: 0, at: board, blend: 0 }, { t: 2.4, at: { actor: 'nick' }, blend: 0.7 }], expr: [{ t: 2.4, name: 'sad', w: 0.35, blend: 0.6 }] }), nick: N(), eleni: E() } },
-        s3: { camera: { keys: shot('close', nick, yi, -1, 85, 5.2, { push: 0.08 }) }, actors: { yiannis: Yi(), nick: N({ look: [{ t: 0, at: { actor: 'yiannis' }, blend: 0 }, { t: 1.2, at: [-463.56, r2(Y + 1.2), -613.6], blend: 0.8 }], expr: [{ t: 0, name: 'sad', w: 0.3, blend: 0 }, { t: 0, name: 'brow_furrow', w: 0.35, blend: 0 }] }), eleni: E() } },
+        s2: { camera: { free: true, keys: [{ t: 0, pos: [-462.62, r2(Y + 1.62), -612.5], look: [board[0], r2(Y + 1.14), r2(board[2] - 0.05)], lensMm: 85, focusM: 1.3, fStop: 4 }, { t: 0.7, pos: [-462.62, r2(Y + 1.62), -612.5], look: [board[0], r2(Y + 1.14), r2(board[2] - 0.05)], lensMm: 85, focusM: 1.3, fStop: 4, ease: 'linear' },
+            { t: 1.9, pos: [-462.62, r2(Y + 1.6), -612.5], look: [yi.at[0], r2(Y + 1.54), yi.at[1]], lensMm: 85, focusM: 1.52, fStop: 2.8, ease: 'inOut' }, { t: 9.4, pos: [-462.64, r2(Y + 1.6), -612.56], look: [yi.at[0], r2(Y + 1.54), yi.at[1]], lensMm: 85, focusM: 1.46, fStop: 2.8, ease: 'linear' }] },
+          actors: { yiannis: Yi({ look: [{ t: 0, at: board, blend: 0 }, { t: 1.2, at: { actor: 'nick' }, blend: 0.6 }], expr: [{ t: 1.2, name: 'sad', w: 0.35, blend: 0.6 }] }), nick: N(), eleni: E() } },
+        s3: { camera: { free: true, keys: shot('close', nick, yi, -1, 85, 5.2, { push: 0.08 }) }, actors: { yiannis: Yi(), nick: N({ look: [{ t: 0, at: { actor: 'yiannis' }, blend: 0 }, { t: 1.2, at: [-463.56, r2(Y + 1.2), -613.6], blend: 0.8 }], expr: [{ t: 0, name: 'sad', w: 0.3, blend: 0 }, { t: 0, name: 'brow_furrow', w: 0.35, blend: 0 }] }), eleni: E() } },
         s4: { cross: true, film: { fadeOut: 1.4 }, camera: { toGameplay: true /* under the fade */, keys: [{ t: 0, pos: [-463.35, r2(Y + 1.5), -612.95], look: [eleni.at[0], r2(Y + 1.45), eleni.at[1]], lensMm: 50, focusM: 2.4, fStop: 2.8 }, { t: 5, pos: [-463.2, r2(Y + 1.5), -612.8], look: [eleni.at[0], r2(Y + 1.47), eleni.at[1]], lensMm: 50, focusM: 2.2, fStop: 2.8, ease: 'linear' }] },
           actors: { yiannis: Yi(), nick: { ...N(), keys: [{ t: 0, x: -464.1, z: -612.4, y: Y, heading: r2(facing([-464.1, -612.4], eleni.at)) }], look: [{ t: 0, at: { actor: 'eleni' }, blend: 0 }] }, eleni: E() } },
       },
