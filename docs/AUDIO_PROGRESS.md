@@ -1530,16 +1530,16 @@ are spoken somewhere. Nobody has checked them by ear.
 Each lexicon word's pronunciation was compared with CMUdict (English names) and eSpeak's own Spanish, Greek, Korean,
 Hungarian, French, Italian and German voices. Then a speech-to-phoneme model (wav2vec2-lv-60-espeak-cv-ft, Apache-2.0,
 run locally, never shipped) wrote down what it heard in up to four game lines per word. It reports sounds, not stress,
-so stress was only checked on paper. 20 of the 25 spoken words came out as intended. The five to listen to
-(`shots/audio/voice_compare/names_doubtful.mp3`):
+so stress was only checked on paper. 20 of the 25 spoken words came out as intended. The other five, decided from the
+references (24 December):
 
-| Word | Intended | Why it is in doubt |
-|---|---|---|
-| Baek | BEK | heard as "back" in 2 of 4 lines |
-| kye | KYAY, one syllable | heard as "kee-ay" in about half |
-| Ahora | ah-OH-rah | the first syllable is swallowed: heard as "ay-roda" |
-| Kallis | KAL-iss | said as intended, but Greek stresses the end: ka-LEES |
-| Kehoe | KEE-oh | said as intended, but CMUdict has KEH-hoh |
+| Word | Decision |
+|---|---|
+| Baek | kept: lands between "beck" and "back", and both are used by Korean-Americans |
+| kye | respelled with a soft g (Korean 계): heard as one syllable in 5 of 6 test lines, "kee-ay" before in about half |
+| Ahora | respelled: all three syllables are heard now |
+| Kallis | kept, KAL-iss: the Greek name is Κάλλης, stressed on the first syllable |
+| Kehoe | kept, KEE-oh: the usual Irish-American form (CMUdict has KEH-hoh) |
 
 ## Steam, wet streets and people (23 December)
 
@@ -1566,8 +1566,27 @@ Measured by `weather-check` part J, home theatre profile, each sound alone.
 | Download never answers | 2 s wait before every line, scene 11.3 s longer | one 2 s wait, 2.6 s longer |
 | Voices arrive 7 s in | first subtitle short | real voices from the second line on |
 
-A line without its clip still gets the synthetic stand-in mumble under its subtitle. Also fixed: when the first audio
+A line without its clip is a subtitle alone: the synthetic mumble that stood in for it is gone everywhere (scenes, barks,
+overheard talk, the PA), because beside real voices it sounded like a fault. Also fixed: when the first audio
 format timed out, the second format's download was forgotten and started again.
+
+## Horns, compared with real ones (24 December)
+
+Five CC0 recordings from the USC sound library (Freesound, craigsmith; used to measure, not shipped): 438609 "1941 Buick
+Horn", 438616 "Car Horn Beeps", 438617 "Assorted Car Horns", 675207 "Impatient car horns", 675263 "Car drive by with
+horn". Only the Buick is dated; the rest are American studio-library horns of unknown year.
+
+| | Recordings | Ours before | Ours now |
+|---|---|---|---|
+| Single notes | 278, 378 Hz | 300, 380, 470, 760 | 278, 378, 440 |
+| Pairs | 334+405, 344+419 | 294+370, 415+520, 523+659 | 292+346, 340+412, 366+446, 405+492 |
+| Triple | 292+346+453 | none | 292+346+453 (police) |
+| Time to speak | 15 to 65 ms | 8 to 10 ms | 12 to 28 ms |
+| Tone | the peak differs: 1.2 kHz, 2 kHz, or the note itself | the note itself | same three kinds |
+
+The two horns of a pair are now two sources; they used to share one distortion stage, which added a growl of difference
+tones that no real pair makes. Each is 1 to 4 dB quieter than it was at 10 m. Trucks and buses are unchanged. The match is
+by measurement; nobody has listened.
 
 ## Known issues / next
 - Steam vents, crowd umbrellas and awning cover wait for a call from the game (engine requests 28 and 29).

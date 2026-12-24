@@ -17,10 +17,9 @@
  */
 import { ShuffleBags } from './shuffleBag';
 import type { Env } from '../env';
-import type { SourceGraph, Voice } from '../core/voices';
+import type { Voice } from '../core/voices';
 import type { Vec3 } from '../config';
 import { syllableScript, speakerVoice, readingTime, type SpeakerVoice } from './voice';
-import { hash } from '../vehicles/vehicles';
 import type { VoiceLibrary } from './voiceLibrary';
 import { hyp } from '../core/hyp';
 
@@ -64,13 +63,17 @@ export class DialogueSystem {
     return null;
   }
 
-  /** Build the voice for one line. Returns the voice, its duration and a way to cut it. */
-  private speak(line: Line, o: { at?: Vec3 | (() => Vec3); unkeyed: boolean; filter?: 'phone' | 'radio' | 'pa' | 'pa_far'; gain?: number; onDone: () => void }, buf: AudioBuffer | null = null) {
-    const speaker = line.speaker ?? 'unknown'; const sv = speakerVoice(speaker, this.speakers);
-    const ph = syllableScript(line.text ?? '', line.emotion, sv); const script = ph.script;
+  /**
+   * Build the voice for one line. Returns the voice, its duration and a way to cut it. Without its clip (missing, or late)
+   * a line has no voice: its subtitle runs for the clip's length and nothing is heard. (A synthetic mumble used to stand
+   * in; beside real voices it sounded like a fault.)
+   */
+  private speak(line: Line, o: { at?: Vec3 | (() => Vec3); unkeyed: boolean; filter?: 'phone' | 'radio' | 'pa' | 'pa_far'; gain?: number; onDone: () => void }, buf: AudioBuffer | null = null): { voice: Voice | null; duration: number } {
+    const speaker = line.speaker ?? 'unknown';
     // A line whose clip is missing or late keeps the length its clip has, so the scene and its subtitles keep their time.
-    const duration = buf ? buf.duration : this.lib?.duration(speaker, line.emotion, line.text ?? '') ?? ph.duration;
-    if (buf) this.stats.rendered++; else this.stats.placeholder++;
+    const duration = buf ? buf.duration : this.lib?.duration(speaker, line.emotion, line.text ?? '') ?? syllableScript(line.text ?? '', line.emotion, speakerVoice(speaker, this.speakers)).duration;
+    if (!buf) { this.stats.placeholder++; return { voice: null, duration }; }
+    this.stats.rendered++;
     const env = this.env;
     // Narrative marks how a line is heard in front of it: a payphone, a radio.
     if (!o.filter) { const m = /^\s*\((Payphone|Phone|Radio)\)/.exec(line.text ?? ''); if (m) o = { ...o, filter: m[1] === 'Radio' ? 'radio' : 'phone' }; }
@@ -84,22 +87,10 @@ export class DialogueSystem {
     const voice = env.vm.play({ name: `dlg.${line.id}`, bus: 'dialogue', category: 'voice', priority: o.unkeyed ? 6 : 9, duration: duration + 0.3, gain: o.gain ?? 1, at: dry ? undefined : o.at, occlude: !dry && !!o.at, ...(dry ? { wet: 0 } : {}), unkeyed: o.unkeyed, pinned: !o.at,
       onEnd: o.onDone,
       build: (ctx) => {
-        if (buf) {
-          // Rendered speech (eSpeak NG, normalised to -20 LUFS offline); same speaker filters as the placeholder.
-          const src = ctx.createBufferSource(); src.buffer = buf; const out = ctx.createGain(); out.gain.value = 1.4; const nodes: AudioNode[] = [src, out];
-          let n: AudioNode = src; for (const x of speakerChain(ctx, filter, nodes)) { n.connect(x); n = x; } n.connect(out);
-          return { output: out, start: (w, off) => src.start(w, Math.min(off, buf.duration)), stop: (w) => { try { src.stop(w); } catch { /* */ } }, dispose: () => { try { src.stop(); } catch { /* */ } for (const x of nodes) try { x.disconnect(); } catch { /* */ } }, setPitch: (p) => { src.playbackRate.value = p; } };
-        }
-        const w = new AudioWorkletNode(ctx, 't74-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { seed: hash(speaker + line.id), f0: sv.f0, scale: sv.scale, range: sv.range } });
-        const out = ctx.createGain(); out.gain.value = 1.8; const nodes: AudioNode[] = [w, out];
-        { let n: AudioNode = w; for (const x of speakerChain(ctx, filter, nodes)) { n.connect(x); n = x; } n.connect(out); }
-        const graph: SourceGraph = {
-          output: out,
-          start: (_when, offset) => { w.port.postMessage({ cmd: 'say', script: script.filter((s) => s.t >= offset).map((s) => ({ ...s, t: s.t - offset })) }); },
-          stop: () => { w.port.postMessage({ cmd: 'stop' }); },
-          dispose: () => { w.port.postMessage({ cmd: 'dispose' }); for (const x of nodes) try { x.disconnect(); } catch { /* */ } },
-        };
-        return graph;
+        // Rendered speech (eSpeak NG, normalised to -20 LUFS offline).
+        const src = ctx.createBufferSource(); src.buffer = buf; const out = ctx.createGain(); out.gain.value = 1.4; const nodes: AudioNode[] = [src, out];
+        let n: AudioNode = src; for (const x of speakerChain(ctx, filter, nodes)) { n.connect(x); n = x; } n.connect(out);
+        return { output: out, start: (w, off) => src.start(w, Math.min(off, buf.duration)), stop: (w) => { try { src.stop(w); } catch { /* */ } }, dispose: () => { try { src.stop(); } catch { /* */ } for (const x of nodes) try { x.disconnect(); } catch { /* */ } }, setPitch: (p) => { src.playbackRate.value = p; } };
       }, resumable: true });
     return { voice, duration };
   }
@@ -136,20 +127,15 @@ export class DialogueSystem {
     if (s?.voiced === false || line.voiced === false) {
       // Subtitle only: held for its reading time on the wall clock; cut() ends it like any other line.
       this.stats.subtitleOnly++;
-      return new Promise((resolve) => {
-        let settled = false; const hold = readingTime(line.text!);
-        const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(t); this.pending.delete(finish); this.sceneMaybeEnded(); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; this.fire('subtitleEnd', { id, cut }); resolve(); };
-        const t = setTimeout(() => finish(false, 'ended'), hold * 1000); this.pending.add(finish);
-        this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
-      });
+      return this.subtitleOnly(line, id, 0, at, opts);
     }
     const buf = this.lib ? await Promise.race([this.lib.get(line.speaker ?? '', line.emotion, line.text, 2, 1), cut]) : null; // tier 1: a scene's bank outranks barks
     if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     if (s && this.lib) { const i = s.lines.indexOf(line as Line); if (i >= 0) this.lib.prefetch(s.lines.slice(i + 1, i + 4)); }
+    if (!buf) return this.subtitleOnly(line, id, this.speak(line, { at, unkeyed: false, onDone: () => {} }).duration, at, opts);
     // Every line settles, whatever happens to the audio: the voice ending (plus reading time), a wall-clock watchdog
     // (a suspended or interrupted context or a stopped frame loop freezes the audio clock the voice end and sleepAudio
-    // run on), or cut() (skip, preempt, dispose). Missing clips and banks never reach here as a hang: lib.get times out
-    // and the placeholder voice plays.
+    // run on), or cut() (skip, preempt, dispose). A missing or late clip never gets here: it is a subtitle alone (above).
     return new Promise((resolve) => {
       const t0 = this.env.ctx.currentTime; let settled = false; let voice: Voice | null = null;
       const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(wd); this.pending.delete(finish); this.sceneMaybeEnded(); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; if (cut) voice?.stop(0.08); this.fire('subtitleEnd', { id, cut }); resolve(); };
@@ -161,6 +147,16 @@ export class DialogueSystem {
       voice = spoken.voice; const hold = Math.max(spoken.duration, readingTime(line.text!));
       const wd = setTimeout(() => finish(false, 'watchdog'), (hold + LINE_GRACE_S) * 1000);
       this.pending.add(finish);
+      this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
+    });
+  }
+
+  /** A line with nothing to hear: on screen for `dur` or its reading time, whichever is longer, on the wall clock; cut() ends it like any other. */
+  private subtitleOnly(line: Line, id: string, dur: number, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }): Promise<void> {
+    return new Promise((resolve) => {
+      let settled = false; const hold = Math.max(dur, readingTime(line.text!));
+      const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(t); this.pending.delete(finish); this.sceneMaybeEnded(); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; this.fire('subtitleEnd', { id, cut }); resolve(); };
+      const t = setTimeout(() => finish(false, 'ended'), hold * 1000); this.pending.add(finish);
       this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
     });
   }
@@ -186,16 +182,17 @@ export class DialogueSystem {
           while (!cancelled && this.sceneBusy()) await sleepAudio(env, 0.25); // a scene may have started while the line loaded
           if (cancelled) return;
           entry.cutReq = false; entry.ducked = false;
+          let over = false, settleNow = () => {};
           const done = new Promise<void>((res) => {
-            let ok = false; const settle = () => { if (!ok) { ok = true; res(); } };
+            const settle = () => { if (!over) { over = true; res(); } }; settleNow = settle;
             const { voice, duration } = this.speak(line, { at: o.at, unkeyed: true, gain: o.falloff === 'hard' ? 1.2 : 1, onDone: settle }, buf);
-            setTimeout(settle, (Math.max(duration, readingTime(line.text!)) + LINE_GRACE_S) * 1000); // a frozen audio clock can't stall the conversation
+            setTimeout(settle, (Math.max(duration, readingTime(line.text!)) + (voice ? LINE_GRACE_S : 0)) * 1000); // a frozen audio clock can't stall the conversation
             current = voice; entry.voice = voice;
             this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: Math.max(duration, readingTime(line.text!)), channel: 'ambient', overheard: true, at: o.at });
           });
           // Watch for the listener leaving: cut cleanly with a trailing ellipsis.
           let cut = false;
-          const watch = (async () => { while (!cancelled && current && !current.stopped && env.vm.voices.includes(current)) { if (entry.cutReq || this.dist(o.at) > o.radius * 1.12) { cut = true; current.stop(0.25); this.stats.cut++; break; } await sleepAudio(env, 0.1); } })();
+          const watch = (async () => { while (!cancelled && (current ? !current.stopped && env.vm.voices.includes(current) : !over)) { if (entry.cutReq || this.dist(o.at) > o.radius * 1.12) { cut = true; if (current) current.stop(0.25); else settleNow(); this.stats.cut++; break; } await sleepAudio(env, 0.1); } })();
           await done; await watch;
           this.fire('subtitleEnd', { id, cut, text: cut ? `${line.text!.slice(0, Math.max(8, Math.round(line.text!.length * 0.6)))}…` : undefined });
           current = null; entry.voice = null;

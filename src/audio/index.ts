@@ -353,7 +353,7 @@ export class AudioSystem {
   /**
    * A route call-out from the UI ('audio:route_call' { voice, text }): narrative's template filled with the turn's
    * name, spoken by the passenger. `passenger` (their cast id) picks the voice within the context when known.
-   * Stitched from build-time fragments (dialogue/routeCalls.ts); any missing fragment falls back to the placeholder.
+   * Stitched from build-time fragments (dialogue/routeCalls.ts); with a fragment missing, the subtitle alone.
    */
   async routeCall(voice: string, text: string, passenger?: string) {
     if (!this.dialogue || !this.env) return;
@@ -377,7 +377,7 @@ export class AudioSystem {
   }
   /**
    * The UI calls this when a fare boards (or the route voice changes): the voice's call fragments start loading then,
-   * so the first call is stitched in time (a call waits at most 0.8 s for its fragments before the placeholder).
+   * so the first call is stitched in time (a call waits at most 0.8 s for its fragments, else it is a subtitle alone).
    */
   async preloadRoute(voice: string, passenger?: string) {
     this.routePool ??= fetch(this.baseUrl + 'content/barks/route_calls.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -403,11 +403,11 @@ export class AudioSystem {
   /**
    * One positional line by speaker and text, with its build-time render when there is one (mission witnesses:
    * the speaker and text from objectives[].witness.lines; shop keepers: speaker `<shop id>.keeper`, the shop's
-   * `greeting`). Falls back to the formant placeholder voice. Resolves when it starts.
+   * `greeting`). Without it, the subtitle alone. Resolves when it starts.
    */
   /**
    * Seconds a rendered line lasts (cutscene timing; engine c42d0175), or undefined when it isn't rendered (it then
-   * plays the placeholder voice, timed by reading speed).
+   * shows its subtitle only, timed by reading speed).
    */
   /**
    * Stop every scene line now (skip, preempt, a cutscene ending): each pending dialogue.play() resolves at once and its

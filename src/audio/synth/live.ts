@@ -153,19 +153,22 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
 }
 
 /** Period horns: dual-tone vibrating-disc car horn, nasal single-tone, and air horns. */
-const HORNS: Record<string, { f: number[]; q: number; drive: number; bp: number; breath: number }> = {
-  car: { f: [415, 520], q: 2.5, drive: 3.5, bp: 1400, breath: 0 },
-  taxi: { f: [470], q: 3, drive: 5, bp: 1700, breath: 0 },
-  compact: { f: [760], q: 3, drive: 1.2, bp: 1000, breath: 0 }, // a small import's thin, clean 'meep'
+const HORNS: Record<string, { f: number[]; q: number; drive: number; bp: number; breath: number; /** the resonance's height (dB, 9) and a level trim (1) */ pk?: number; g?: number }> = {
+  // Pitches from CC0 recordings of American horns (USC library, Freesound 438609, 438616, 438617, 675207, 675263): singles
+  // near 278 and 378 Hz, pairs about a minor third apart (334+405, 344+419), a triple (292+346+453). They differ more in
+  // tone than in pitch: a 1941 Buick's sound sits at 1-1.4 kHz, a beeping one's near 2 kHz, the 378 Hz one's in its note.
+  car: { f: [340, 412], q: 2, drive: 3, bp: 1230, breath: 0, pk: 17, g: 0.62 },
+  taxi: { f: [366, 446], q: 2, drive: 5, bp: 1650, breath: 0, pk: 14, g: 0.8 },
+  compact: { f: [440], q: 3, drive: 0.7, bp: 900, breath: 0, pk: 5 }, // a small import's thin single note
   bus: { f: [212, 267], q: 1.8, drive: 2.5, bp: 900, breath: 0.08 },
   truck: { f: [156, 196, 248], q: 1.6, drive: 2.2, bp: 800, breath: 0.1 },
-  // More 1970s variety (vehicles pick by id): big-car dual-tone a third apart, a single low note, a worn reedy horn,
-  // a high dual on small imports, a police car's heavier pair.
-  car_low: { f: [294, 370], q: 1.8, drive: 2, bp: 850, breath: 0 }, // a big sedan's deep, mellow pair
-  car_single: { f: [380], q: 2.8, drive: 4.5, bp: 1300, breath: 0 },
-  car_worn: { f: [300], q: 5, drive: 9, bp: 2400, breath: 0.04 }, // a single buzzy reed on a tired car
-  compact_dual: { f: [523, 659], q: 3, drive: 6.5, bp: 1900, breath: 0 }, // a buzzy dual on a small import
-  police: { f: [349, 440], q: 2, drive: 8, bp: 2700, breath: 0 }, // heavy-duty pair, driven hard: brassy and bright
+  // More 1970s variety (vehicles pick by id): a big sedan's low pair, a single note, a tired one with most of its sound in
+  // the rattle around 2 kHz, a buzzy pair on a small import, a police car's triple.
+  car_low: { f: [292, 346], q: 1.6, drive: 2, bp: 850, breath: 0 },
+  car_single: { f: [378], q: 1, drive: 1.6, bp: 760, breath: 0, pk: 3 },
+  car_worn: { f: [278], q: 3, drive: 9, bp: 2000, breath: 0.04, pk: 19, g: 0.6 },
+  compact_dual: { f: [405, 492], q: 2, drive: 6.5, bp: 2600, breath: 0, pk: 15, g: 0.85 },
+  police: { f: [292, 346, 453], q: 2, drive: 7, bp: 2600, breath: 0 },
 };
 /** Horn kinds per vehicle class; a vehicle keeps one (picked by its id). */
 export const HORN_KINDS: Record<string, string[]> = {
@@ -176,14 +179,15 @@ export function hornSource(ctx: BaseAudioContext, noise: Noise, kind: string, se
   const g = new Graph(ctx); const h = HORNS[kind] ?? HORNS.car; const r = new Rng(seed);
   const real = new Float32Array(16), imag = new Float32Array(16); for (let k = 1; k < 16; k++) imag[k] = (k % 2 ? 1 : 0.45) / k;
   const wave = ctx.createPeriodicWave(real, imag);
-  const sum = g.gain(1 / h.f.length); const sh = g.shaper(h.drive); const bp = g.filter('peaking', h.bp, h.q, 9); const lp = g.filter('lowpass', 5000, 0.7);
-  const oscs = h.f.map((f) => { const o = g.osc(wave, f * (1 + r.bi() * 0.015)); o.connect(sum); return o; });
-  sum.connect(sh).connect(bp).connect(lp).connect(g.output);
+  const bp = g.filter('peaking', h.bp, h.q, h.pk ?? 9); const lp = g.filter('lowpass', 5000, 0.7);
+  const sum = g.gain((h.g ?? 1) / h.f.length);
+  const oscs = h.f.map((f) => { const o = g.osc(wave, f * (1 + r.bi() * 0.015)); o.connect(g.shaper(h.drive)).connect(sum); return o; }); // each horn of a pair is its own diaphragm
+  sum.connect(bp).connect(lp).connect(g.output);
   if (h.breath > 0) { const n = g.loop(noise.white); const nf = g.filter('bandpass', 1200, 1); const ng = g.gain(h.breath); n.connect(nf).connect(ng).connect(g.output); }
   // Attack/release envelope over the honk length.
   const env = g.output.gain; const base = g.output;
   const origStart = g.start.bind(g);
-  g.start = (when, offset) => { env.setValueAtTime(0, when); env.linearRampToValueAtTime(0.5, when + 0.012); env.setValueAtTime(0.5, when + Math.max(0.02, dur - 0.05)); env.linearRampToValueAtTime(0, when + dur); origStart(when, offset); for (const o of g.srcs) try { o.stop(when + dur + 0.05); } catch { /* */ } };
+  g.start = (when, offset) => { env.setValueAtTime(0, when); env.linearRampToValueAtTime(0.5, when + 0.03); env.setValueAtTime(0.5, when + Math.max(0.02, dur - 0.05)); env.linearRampToValueAtTime(0, when + dur); origStart(when, offset); for (const o of g.srcs) try { o.stop(when + dur + 0.05); } catch { /* */ } };
   g.pitchFn = (p) => { for (const o of oscs) o.detune.value = 1200 * Math.log2(p); };
   void base;
   return g;
