@@ -44,6 +44,7 @@ const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.j
 const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 /** what the city says the day after (gameplay/meta/cityAnswers.ts) */
 const ROOM_TALK = Object.values(import.meta.glob('/content/room_talk.json', { eager: true, import: 'default' }))[0];
+type Overhear = import('./audio/dialogue/dialogue').DialogueSystem['overhear'];
 const NEXT_DAY = Object.values(import.meta.glob('/content/next_day.json', { eager: true, import: 'default' }))[0];
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, isBlack, type RestSpot } from './engine/Rest';
@@ -810,7 +811,7 @@ async function main() {
             .then((c) => (x.g as unknown as { resolveBluff?(ok: boolean): void }).resolveBluff?.(c === 'bluff')); // gameplay owns the odds
         });
         // narrative's trigger files (gameplay request 25): random encounters and overheard street talk
-        const A = () => audioGlue?.audio as unknown as { dialogue?: { overhear?(o: unknown): { stop(): void }; on?(t: string, cb: (e: { id: string }) => void): unknown } } | undefined;
+        const A = () => audioGlue?.audio as unknown as { dialogue?: { overhear?: Overhear; on?(t: string, cb: (e: { id: string }) => void): unknown } } | undefined;
         const triggered = new Set<string>();
         for (const f of TRIGGER_FILES) for (const a of ((f as { do?: { type: string; spec?: string }[] }).do ?? [])) if (a.type === 'encounter' && a.spec) triggered.add(a.spec);
         for (const id of triggered) M.triggered.add(id);
@@ -824,7 +825,7 @@ async function main() {
           beginEncounter: (spec, spot) => M.beginTriggered(spec, spot),
           encounterState: (spec) => ({ running: M.active?.def.id === spec, started: M.active?.def.id === spec && M.active.idx > 0 }),
           abandonEncounter: () => M.abandon(),
-          overhear: (o) => A()?.dialogue?.overhear?.(o),
+          overhear: (o) => A()?.dialogue?.overhear?.({ ...o, at: [o.at.x, o.at.y, o.at.z] }), // (audio's places are lists: handed an object, no overheard talk had a place)
           onDialogue: (t, cb) => A()?.dialogue?.on?.(t, cb as never),
         });
         randomEvents = R; if (NEXT_DAY) x.g.loadNextDay(NEXT_DAY as never, (r) => { const q = M.resolve(r); return q ? [q.x, q.z] : null; });
@@ -2013,7 +2014,7 @@ async function main() {
     if (driving?.driving) return;
     // what they say to each other, where narrative has written it (engine/RoomTalk.ts)
     { const b = missions?.active, q = roomTalk.update(dt, { rooms: insideWhere?.ids ?? [], minutes: worldClock.minutes, busy: !!b?.busy || !!missions?.speaking || !!call.at || !!gp?.g.inFight || uiRef.ui?.state !== 'play' || uiRef.ui.covered, onJob: !!b, flag: (f) => !!(narrativeState.flags as Record<string, unknown>)[f], people: sim?.occupants ?? [], me: player.pos });
-      if (q) { roomVoice?.stop(); roomVoice = null; } if (q && q !== 'stop') roomVoice = (audioGlue?.audio as unknown as { dialogue?: { overhear?(o: object): { stop(): void } } } | undefined)?.dialogue?.overhear?.({ script: q.script, at: { x: q.at[0], y: q.at[1], z: q.at[2] }, radius: q.radius, falloff: 'soft' }) ?? null; }
+      if (q) { roomVoice?.stop(); roomVoice = null; } if (q && q !== 'stop') roomVoice = (audioGlue?.audio as unknown as { dialogue?: { overhear?: Overhear } } | undefined)?.dialogue?.overhear?.({ script: q.script, at: q.at, radius: q.radius, falloff: 'soft' }) ?? null; }
     if (!sim?.occupants.length || !insideWhere || roomTalk.on) return;
     if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
     const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || o?.type === 'wait' || a.busy)); // (a wait: the clerk's 'Room's nine dollars' was still up while the stick-up man had his gun on Teddy)
