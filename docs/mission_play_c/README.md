@@ -19,7 +19,11 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 ## Missions
 | Mission | State |
 |---|---|
-| M23 to M32 | not played yet |
+| M23 | played (run 10), not passed: o6 had no way out (patch c15, not yet seen) |
+| M24 | played (run 8), not passed: 3 steps skipped by the bot, o5b cannot be won |
+| M26 | played (run 1), not passed: 2 steps skipped, nobody in the picture after the switch in o6 |
+| M25 | on hold for the engine's car |
+| M27 to M32 | not played yet |
 
 ## Found so far (24 Dec)
 - M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
@@ -79,6 +83,18 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
   - **Retry did nothing**, in runs 9 and 10: a small street job had begun by itself behind the Failed card, and Retry refuses while any job runs. This can happen after any
     failed mission. Patch c10, with a test that fails without it; not yet seen in the game.
 - M24 run 7: the bot had walked into a tailor's shop on W 30th by its open door and did not find out again (so did the runs before it). Bot changed.
+
+## M24 run 8 (set 3) and M26 runs 1 and 2 (set 3b), Low
+
+- M24 o1b and the way to o3: skipped, the bot did not find Grand Central's ramps. Whether a person can walk them has not been checked yet.
+- M24 o2: the text has Calloway and Nick in opposite corners (whisper_a, whisper_b), he walks right up to her.
+- M24 o4, o5: a hole in the garage ceiling over the booth, a bystander between the camera and Augie (img/m24_o4_garage_ceiling_hole_run8.jpg).
+- M24 o5b: six men, Nick unarmed, dead in 3 s, and again 1 s after each Retry. The help text tells him to aim and fire. Narrative makes it a fist fight.
+- M26 o6: Teddy set down between the door jambs of the Corwin; in o7 the camera looks into the shop next door and nobody is in the picture
+  (img/m26_o7_nobody_in_picture_run1.jpg). Patch c13, not yet seen. The tail in o8 and the chase in o8c were lost; Retry itself worked.
+- M26 o5: the photograph counted although the man cannot be seen in it. o9: Prentiss was not there. No fire engine seen.
+- M26 run 2: after Continue Teddy stood 1.2 m under the sidewalk and could not move (img/m26_sunk_in_the_ground_run2.jpg). Patch c14; the cause is read from
+  the code and tested there, the run has not been reproduced.
 
 ## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each)
 
