@@ -198,13 +198,15 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
   isInvulnerable(f: Fighter) { return f.state === 'dodge' && f.t < f.profile.dodgeIframes; }
 
   /** Find targets in reach/arc at the active frame and apply. */
+  /** a blow of the first passes over the second: somebody of the scene who is not in the fight */
+  spares: ((attacker: string, target: string) => boolean) | null = null;
   private resolveAttack(f: Fighter) {
     const kind = f.attack!;
     const spec = ATTACKS[kind];
     const reach = (kind === 'kick' ? 1.25 : kind === 'grapple' ? 0.95 : f.weapon.melee?.reach ?? 1.1);
     const multi = kind === 'heavy' && f.weapon.family === 'blunt';
     let any = false;
-    const targets = [...this.fighters.values()].filter((t) => t !== f && t.team !== f.team && t.state !== 'down')
+    const targets = [...this.fighters.values()].filter((t) => t !== f && t.team !== f.team && t.state !== 'down' && !this.spares?.(f.id, t.id))
       .map((t) => ({ t, d: Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]) })).sort((a, b) => a.d - b.d);
     for (const { t, d } of targets) {
       // the lock-on step-in reaches only the target it was aimed at

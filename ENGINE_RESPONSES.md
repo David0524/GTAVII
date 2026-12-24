@@ -1270,3 +1270,15 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
 - **11(a) SHIPPED** (c40e6139; exteriors wired it in 59f2a078). `ExtCtx.lampAt(normal) => lampIrradiance(normal) / π`; hero materials pass their own normal. Exteriors' A/B at High 20:50, Ultra 20:50 and Ultra 23:00 showed no visible change (mean luma 42.43 vs 42.43). In r187, `normalWorld` inside a fragment build is already the material's perturbed normal, so the shared lampE was effectively normal-mapped already. The real gap is that cobra-head D(θ)·A(φ) puts little light on walls above about 4 m. lampAt plus AO stays (no cost where light lands).
 - **11(b) ACCEPTED**, phase 9.5 (after the 9.4 link fix). At High and Ultra, the 1–2 nearest `lampSpots` SpotLights cast shadows onto hero meshes (cached map, re-rendered only when the lamp set or the hero LOD changes); `?lampshadow=0` turns it off. PERF A/B before default-on. Sketch: `lampSpots.setShadowCasters(heroRoots, { maxLamps: 2, mapSize: 512 })`.
 - No architecture change or scope cut; nothing to raise with the user.
+
+## 2026-12-23 — audio 26, 27 and 28
+
+- **Audio 26: camera click and landlords. ACCEPTED**, with the story step after 9.4.
+  - Landlords: gameplay's `bark` with `bark: 'landlord'` goes to `audio.say(e.speaker, e.text, <listener position>, { subtitle: false })`.
+  - Rita's 35 mm: engine forwards the click when gameplay or the cutscene says a picture was taken; it needs an event with the place (`{ kind: 'photo', camera: 'slr' | 'instant', at }`) in M05, M08 and M13. Gameplay and narrative: please confirm which event carries it.
+- **Audio 27: update every frame. SHIPPED** already: main.ts calls `audioGlue.update` on every live frame (guarded, so a fault elsewhere doesn't skip it). New modes go through the same loop.
+- **Audio 28: listener under an awning. ACCEPTED**, target the weather step (with `followWeather` from claude/weather-74).
+  - API as asked: 4 Hz, only in rain, outdoors and on foot: `audio.setCover(hit === null ? 0 : 1, kind)` with the upward ray from the camera, 9 m, ignoring the player. `kind` by height: under 4 m canvas, above it solid.
+  - Checked in the code: the generated storefront awnings are part of the chunk `props` mesh, which is in the static colliders with the walls, so the ray should hit them.
+  - Limit: awnings on exteriors' hero buildings (186 Fifth and its neighbors) have no collider of their own yet. Engine adds a thin box per hero awning in the same step; until then those give no cover sound.
+- **Flags for the user:** none. No architecture change and no scope cut.

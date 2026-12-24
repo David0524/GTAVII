@@ -22,7 +22,24 @@ const JUMP_V = 4.6, GRAVITY = 9.81, COYOTE = 0.12;
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoState { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode; climbing: boolean }
 
+/** how near two standing people's middles come: chest to chest, neither inside the other */
+export const BODY_GAP = 0.7;
+/** A step (dx, dz) from (x, z) that does not go into anybody of `people`: the part of it towards a man at arm's length is taken off, so it slides
+ *  round him; somebody already inside him is eased apart by up to `ease` m. */
+export function aroundPeople(x: number, z: number, dx: number, dz: number, people: readonly { x: number; z: number }[], ease = 0, gap = BODY_GAP): [number, number] {
+  for (const p of people) {
+    const ox = x - p.x, oz = z - p.z, d = Math.hypot(ox, oz); if (d > gap + Math.hypot(dx, dz)) continue;
+    const nx = d > 1e-3 ? ox / d : 1, nz = d > 1e-3 ? oz / d : 0;
+    const after = Math.hypot(ox + dx, oz + dz); if (after >= gap || after > d + ease) continue; // clear of him, or coming away
+    const towards = dx * nx + dz * nz, want = d >= gap ? gap - d : Math.min(ease, gap - d); // along the line from him to here
+    if (towards < want) { dx += nx * (want - towards); dz += nz * (want - towards); }
+  }
+  return [dx, dz];
+}
+
 export class PlayerController {
+  /** who stands in his way (the men of a fight: gameplay `inTheWay`), set by the frame; passers-by step round him themselves */
+  people: readonly { x: number; z: number }[] = [];
   readonly body: RAPIER.RigidBody;
   readonly collider: RAPIER.Collider;
   private kcc: RAPIER.KinematicCharacterController;
@@ -67,7 +84,7 @@ export class PlayerController {
 
   teleport(x: number, y: number, z: number, heading = this.heading) {
     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
-    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1;
+    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null; this.rush = null; this.grounded = true; this.airTime = 0; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
     this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
   }
@@ -81,6 +98,11 @@ export class PlayerController {
     this.heading = yaw; this.stats.lunges++;
   }
 
+  /** a tackle under way: at `v` to the man's back for `tIn` s, then what is left of it (`out` m/s) runs out over `tOut` s; the stick has no say */
+  private rush: { yaw: number; v: number; tIn: number; out: number; tOut: number; t: number; at: (() => { x: number; z: number } | null) | null } | null = null;
+  /** `at`: where the man is by now; the run is to his back (`BODY_GAP` short of him), wherever he goes or stops */
+  rushTo(yaw: number, v: number, tIn: number, out: number, tOut = 1.1, at: (() => { x: number; z: number } | null) | null = null) { if (this.climb) return; this.guide = null; this.step = null; this.crouched = false; this.rush = { yaw, v, tIn, out, tOut, t: 0, at }; }
+  get rushing() { return this.rush !== null; }
   /** a guided walk in progress (door "Go in", oversight 9.4): waypoints left, seconds left, best distance so far */
   private guide: { pts: { x: number; z: number }[]; t: number; best: number; stall: number } | null = null;
   /** Walk the lead through `pts` (feet x/z) at a brisk walk, through the character controller (walls and bodies still
@@ -130,6 +152,12 @@ export class PlayerController {
     const k = Math.min(1, accel * h / Math.max(0.001, Math.hypot(tx - this.vel.x, tz - this.vel.z)));
     this.vel.x += (tx - this.vel.x) * k; this.vel.z += (tz - this.vel.z) * k;
 
+    if (this.rush) {
+      const r = this.rush, q = r.t < r.tIn ? r.at?.() ?? null : null;
+      if (q) { const ax = q.x - this.pos.x, az = q.z - this.pos.z, d = Math.hypot(ax, az); if (d > 0.3) r.yaw = Math.atan2(-ax, -az); r.v = Math.min(9.5, Math.max(0, d - 0.62) / Math.max(h, r.tIn - r.t)); }
+      const v = r.t < r.tIn ? r.v : r.out * Math.max(0, 1 - (r.t - r.tIn) / r.tOut); r.t += h; if (r.t >= r.tIn + r.tOut) this.rush = null;
+      this.vel.x = -Math.sin(r.yaw) * v; this.vel.z = -Math.cos(r.yaw) * v; this.heading = r.yaw; this.mode = v > 2 ? 'run' : 'walk'; jumpPressed = false;
+    }
     // jump / climb
     if (jumpPressed && (this.grounded || this.airTime < COYOTE)) {
       if (!this.tryClimb()) { this.vel.y = JUMP_V; this.grounded = false; this.airTime = COYOTE; this.stats.jumps++; }
@@ -142,7 +170,9 @@ export class PlayerController {
     const want = { x: this.vel.x * h * climb, y: this.vel.y * h, z: this.vel.z * h * climb };
     let sx = 0, sz = 0;
     if (this.step) { const k = Math.min(h, this.step.t); sx = this.step.vx * k; sz = this.step.vz * k; if ((this.step.t -= h) <= 0) this.step = null; }
-    this.kcc.computeColliderMovement(this.collider, { x: want.x + sx, y: want.y, z: want.z + sz });
+    let gx = want.x + sx, gz = want.z + sz;
+    if (this.people.length) [gx, gz] = aroundPeople(this.pos.x, this.pos.z, gx, gz, this.people, 1.5 * h);
+    this.kcc.computeColliderMovement(this.collider, { x: gx, y: want.y, z: gz });
     const m = this.kcc.computedMovement();
     this.grounded = this.kcc.computedGrounded();
     // on a slope the capsule's round bottom touches uphill of its centre, so the point under the centre (pos) rides
@@ -168,12 +198,13 @@ export class PlayerController {
 
     // safety: never fall through the world
     const g = heightAt(this.pos.x, this.pos.z);
-    if (this.pos.y < g - 3) { this.pos.y = g + 0.2; this.vel.y = 0; }
+    // through the ground, with nothing under him: back on top. Somebody on the stairs of a subway station is as deep, and has a floor
+    if (this.pos.y < g - 3 && this.physics.ray(this.pos.x, this.pos.y + 1, this.pos.z, 0, -1, 0, 15, this.collider) === null) { this.pos.y = g + 0.2; this.vel.y = 0; }
     this.body.setNextKinematicTranslation({ x: this.pos.x, y: this.pos.y + FOOT_TO_CENTER, z: this.pos.z });
 
     // face movement direction
     const sp = Math.hypot(this.vel.x, this.vel.z);
-    if (sp > 0.3 && mag > 1e-3) {
+    if (sp > 0.3 && mag > 1e-3 && !this.rush) {
       const target = Math.atan2(-this.vel.x, -this.vel.z);
       let d = target - this.heading; d = Math.atan2(Math.sin(d), Math.cos(d));
       this.heading += d * Math.min(1, h * 12);

@@ -1,0 +1,149 @@
+{
+ "target": [
+  -605.1,
+  -743.5
+ ],
+ "d0": 853.4415989681139,
+ "trace": [
+  {
+   "g": 1,
+   "x": -891,
+   "z": -1548,
+   "d": 854,
+   "sp": 0.4,
+   "spW": 0,
+   "body": -1.55,
+   "aim": [
+    -884,
+    -1548
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 89,
+    "bat": 1
+   }
+  },
+  {
+   "g": 7,
+   "x": -888,
+   "z": -1548,
+   "d": 853,
+   "sp": 0.5,
+   "spW": 0.5,
+   "body": -2.37,
+   "aim": [
+    -872,
+    -1548
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 91,
+    "bat": 1
+   }
+  },
+  {
+   "g": 13,
+   "x": -891,
+   "z": -1555,
+   "d": 860,
+   "sp": 1.1,
+   "spW": 1.1,
+   "body": -3.05,
+   "aim": [
+    -882,
+    -1565
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 93,
+    "bat": 1
+   }
+  },
+  {
+   "g": 19,
+   "x": -881,
+   "z": -1595,
+   "d": 896,
+   "sp": 4.5,
+   "spW": 4.5,
+   "body": 2.38,
+   "aim": [
+    -882,
+    -1610
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 92,
+    "bat": 1
+   }
+  },
+  {
+   "g": 25,
+   "x": -869,
+   "z": -1620,
+   "d": 915,
+   "sp": 2.8,
+   "spW": 2.8,
+   "body": 2.69,
+   "aim": [
+    -882,
+    -1627
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.44,
+    "stage": "battered",
+    "eng": 0.71,
+    "run": true,
+    "temp": 92,
+    "bat": 1
+   }
+  }
+ ],
+ "impacts": [
+  {
+   "t": 2657.9460999999997,
+   "dv": 2.15,
+   "dmg": 0.071,
+   "sev": 1,
+   "zone": "front",
+   "x": -868.79,
+   "z": -1618.73,
+   "head": 2.83,
+   "px": -867.05,
+   "py": 1.66,
+   "pz": -1620.86,
+   "nx": 1,
+   "nz": 0,
+   "otherShape": 6,
+   "otherName": null,
+   "otherCar": false
+  }
+ ]
+}

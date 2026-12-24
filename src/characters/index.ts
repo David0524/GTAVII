@@ -362,7 +362,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!(await r.ch.buildAsync(o?.signal, r.cine ? undefined : remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
       r.finish(); return r.ch;
     },
-    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
+    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, pictures: ktx2P, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
     registerArchetypes(defs) { archetypes.register(defs); },
     registerCast(entries) {
       for (const e of entries) cast.set(e.id, e);

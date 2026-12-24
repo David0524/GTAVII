@@ -30,7 +30,7 @@ import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type Stor
 import { PhoneDirectory, SlipBox, CallLines, fillSlip, whyNotText, DIME_CENTS, type Slip, type CallContext, type CantCall } from './meta/phoneDirectory';
 import { RandomEvents, NEW_GAME_GRACE_MIN, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
-import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
+import { FIGHT, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
@@ -68,6 +68,8 @@ import { judgePhoto, type PhotoObjective } from './missions/photo';
 import { Take, type ShotList } from './missions/stunt';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
 import type { CrimeKind as _CK } from './police/crime';
+/** m in front of a call box's door where a caller stands (exteriors' pedestal model) */
+export const CALLBOX_USE_M = 0.5;
 /**
  * What the street remembers of each crime (sim memory.ts weights: reckless -1, theft -2, gunfire -3, robbed/assault -4,
  * killed -6). Null: nothing a passer-by holds against you (a bribe, a jumped turnstile, a gun on show is the police's
@@ -301,7 +303,11 @@ export class Gameplay {
   };
   /** Last frame's shot results (debug overlay tracers). */
   lastShots: ShotResult[] = [];
-  timings = { combatMs: 0, policeMs: 0, totalMs: 0, ballisticsMs: 0 };
+  /** per-frame ms. totalMs is from T0 (after the pre-steps) as before; frameMs is the whole updateFrame (PERF x15 step 0:
+   *  the bucket split). preMs: gunner/teach/horse/random events/cart fire/perks/furniture; pedsMs: ped bodies, prune,
+   *  speeds, run-over; aiMs: player, cover, AI, melee (combatMs, unchanged, is the same span); worldMs: props, cars, fire,
+   *  phones, discoveries; tailMs: motion, mirror and the update*() helpers through the context button. */
+  timings = { combatMs: 0, policeMs: 0, totalMs: 0, ballisticsMs: 0, frameMs: 0, preMs: 0, pedsMs: 0, aiMs: 0, worldMs: 0, tailMs: 0 };
   /** Light provider for witness/cop perception (engine clock). */
   light = (_x: number, _z: number) => 1;
 
@@ -500,7 +506,7 @@ export class Gameplay {
     this.props.add({ id, type, x, y, z, yaw });
     const pd = PROP_DEFS[type], d = { id, c: [x, y + pd.half[1], z] as V3, h: pd.half, yaw, material: pd.material, enabled: true };
     this.world.add(d);
-    if (type === 'call_box') this.witnesses.addPoint({ id, kind: 'callbox', x, z, broken: false });
+    if (type === 'call_box') this.witnesses.addPoint({ id, kind: 'callbox', x: x + Math.sin(yaw) * CALLBOX_USE_M, z: z + Math.cos(yaw) * CALLBOX_USE_M, broken: false });
     if (type === 'newsstand' || type === 'trash_can') this.fire.addFlammable(id, x, z, 'paper');
     if (type === 'phone_booth') { this.phones.add({ id, x, z, broken: false }); this.witnesses.addPoint({ id, kind: 'payphone', x, z, broken: false }); }
     if (type === 'newsstand' || type === 'mailbox' || type === 'phone_booth' || type === 'trash_can') this.cover.add({ id, c: [x, y + d.h[1], z], half: d.h as [number, number, number], yaw, height: type === 'newsstand' || type === 'phone_booth' ? 'high' : 'low' });
@@ -520,7 +526,9 @@ export class Gameplay {
    */
   bindFurniture(items: FurnitureItem[], ground: (x: number, z: number) => number = (x, z) => heightAt(x, z) + CURB_HEIGHT) {
     this.furniture = new FurnitureStream(items); this.furnitureGround = ground;
-    for (const r of this.furniture.reportPoints()) this.addReportPoint({ id: r.id, kind: r.type === 'call_box' ? 'callbox' : 'payphone', x: r.x, z: r.z, broken: false });
+    // a call box's caller stands at its door, not in its column: exteriors' 1970s alarm pedestal faces local +z (the
+    // item's yaw, three's rotation.y) with the use point ~0.5 m out (exteriors, 12-16)
+    for (const r of this.furniture.reportPoints()) { const o = r.type === 'call_box' ? CALLBOX_USE_M : 0; this.addReportPoint({ id: r.id, kind: r.type === 'call_box' ? 'callbox' : 'payphone', x: r.x + Math.sin(r.yaw) * o, z: r.z + Math.cos(r.yaw) * o, broken: false }); }
     if (this.player) this.streamFurniture(true);
     return { reportPoints: this.furniture.reportPoints().length, props: this.furniture.specs.length };
   }
@@ -609,6 +617,63 @@ export class Gameplay {
     }
     return out;
   }
+  /** room for a body at (x, z) on a floor about as high as y (a stair, not a sofa): that floor's height, else null */
+  private bodyRoom(x: number, y: number, z: number): number | null {
+    const down = this.world.ray([x, y + 1, z], [0, -1, 0], 1.34); if (!down || down.t < 0.66) return null; const f = y + 1 - down.t;
+    for (const h of [0.5, 1.2]) for (let k = 0; k < 8; k++) if (this.world.ray([x, f + h, z], [Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4)], 0.3, this.player!.id)) return null;
+    return f;
+  }
+  /** the floor he can walk to from where he stands, out to `reach` m, half a metre apart, with the way to each */
+  private floorRound(reach: number): { x: number; y: number; z: number; way: number }[] {
+    const p = this.player!.position(), N = 0.5, seen = new Set<string>(['0,0']), out: { x: number; y: number; z: number; way: number }[] = [], q: { i: number; j: number; y: number; way: number }[] = [{ i: 0, j: 0, y: p[1], way: 0 }];
+    for (let n = 0; n < q.length; n++) { const c = q[n];
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const i = c.i + a, j = c.j + b, k = `${i},${j}`; if (seen.has(k) || Math.hypot(i, j) * N > reach) continue;
+        const x0 = p[0] + c.i * N, z0 = p[2] + c.j * N; if ([0.5, 1.2].some((h) => this.world.ray([x0, c.y + h, z0], [a, 0, b], N, this.player!.id))) continue; // (from another side perhaps)
+        seen.add(k); const x = p[0] + i * N, z = p[2] + j * N, y = this.bodyRoom(x, c.y, z); if (y === null) continue;
+        const e = { i, j, y, way: c.way + N }; q.push(e); out.push({ x, y, z, way: e.way });
+      } }
+    return out;
+  }
+  /**
+   * Whoever starts within 8 m of the player starts on floor he can walk to, clear of walls, furniture, him and each other. A place that is not
+   * is changed for the nearest that is (tools/gameplay/fightCheck.ts: in M2's corridor two starts in three had a mover in the wall).
+   */
+  private onOpenFloor(spots: V3[]): V3[] {
+    const p = this.player!.position(), out: V3[] = []; let floor: ReturnType<Gameplay['floorRound']> | null = null;
+    for (const s of spots) {
+      const dx = s[0] - p[0], dz = s[2] - p[2], d = Math.hypot(dx, dz), apart = (x: number, z: number, m: number) => out.every((o) => Math.hypot(o[0] - x, o[2] - z) >= m);
+      if (d > 8 || Math.abs(s[1] - p[1]) > 3) { out.push(s); continue; }
+      const y = d >= 1.2 && apart(s[0], s[2], 0.8) && ![0.5, 1.2].some((h) => this.world.ray([p[0], p[1] + h, p[2]], [dx / d, 0, dz / d], d, this.player!.id)) ? this.bodyRoom(s[0], p[1], s[2]) : null;
+      if (y !== null) { out.push([s[0], y, s[2]]); continue; }
+      floor ??= this.floorRound(7); let best: V3 | null = null;
+      for (const [gap, near] of [[0.9, 2], [0.8, 1.2], [0.55, 0.9]]) { let bd = Infinity; for (const f of floor) { const r = Math.hypot(f.x - p[0], f.z - p[2]); if (r < near || !apart(f.x, f.z, gap)) continue; const e = Math.hypot(f.x - s[0], f.z - s[2]) + (f.way - r) * 0.5; if (e < bd) { bd = e; best = [f.x, f.y, f.z]; } } if (best) break; }
+      out.push(best ?? s);
+    }
+    return out;
+  }
+  /** the player's blows thrown, and per opponent of the story's fight: his health, blows thrown at him since it last fell, where he last got on */
+  private swings = 0; private stuckT = 0; private stuck = new Map<string, { hp: number; from: number; since: number; x: number; z: number; still: number }>();
+  /**
+   * The net under a fight of the story: an opponent who has taken nothing from the player's blows for 20 s, or has been after him with his fists
+   * for 20 s without getting anywhere, is set on open floor the player can walk to, out of his sight where there is any.
+   */
+  private freeStuck(dt: number) {
+    const C = this.combatObj; if (!C || C.done || !this.player) { if (this.stuck.size) this.stuck.clear(); return; }
+    if ((this.stuckT += dt) < 0.5) return; const step = this.stuckT; this.stuckT = 0; const p = this.player.position(), aim = this.player.aim().dir;
+    for (const id of C.ids) {
+      const a = this.ai.agents.get(id), hp = this.healthSys.state(id)?.hp ?? 0; if (!a || !a.alive || a.knockedOut || a.wounded || a.state === 'surrender' || a.state === 'flee') { this.stuck.delete(id); continue; }
+      const d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]), s = this.stuck.get(id); if (!s || hp < s.hp - 0.01) { this.stuck.set(id, { hp, from: this.swings, since: 0, x: a.pos[0], z: a.pos[2], still: 0 }); continue; }
+      s.hp = hp; if (d > 3.5) s.from = this.swings; // blows thrown at somebody else
+      s.since = this.swings > s.from ? s.since + step : 0;
+      const after = (a.state === 'charge' || a.state === 'melee') && d > 1.9; if (!after || Math.hypot(a.pos[0] - s.x, a.pos[2] - s.z) > 0.6) { s.x = a.pos[0]; s.z = a.pos[2]; s.still = 0; } else s.still += step;
+      if (!(s.since > 20 && this.swings - s.from >= 6) && s.still <= 20) continue;
+      const floor = this.floorRound(7).filter((f) => Math.hypot(f.x - p[0], f.z - p[2]) >= 1.6 && Math.hypot(f.x - a.pos[0], f.z - a.pos[2]) > 1); if (!floor.length) { this.stuck.delete(id); continue; }
+      const L = Math.hypot(aim[0], aim[2]) || 1, hidden = (f: { x: number; y: number; z: number }) => { const dx = f.x - p[0], dz = f.z - p[2], r = Math.hypot(dx, dz); return (dx * aim[0] + dz * aim[2]) / (r * L) < 0.2 || !!this.world.ray([p[0], p[1] + 1.5, p[2]], [dx / r, 0, dz / r], r, this.player!.id); };
+      const to = (floor.some(hidden) ? floor.filter(hidden) : floor).sort((u, v) => u.way - v.way).find((f) => f.way >= 3) ?? floor[floor.length - 1];
+      a.pos[0] = to.x; a.pos[1] = to.y; a.pos[2] = to.z; a.vel = [0, 0]; a.goal = null; this.stuck.delete(id); this.emit('notice', { kind: 'fighterFreed', id });
+    }
+  }
   /**
    * A fight anchored on the player: the anchor and yaw for spawnRing so the fight starts in front of him, at his own
    * floor height. Takedown: the gunman stands `reach` m ahead, pulled in to 0.8 m short of the first thing the world's
@@ -617,12 +682,17 @@ export class Gameplay {
    */
   private inFrontOfPlayer(reach: number, takedown: boolean): { anchor: V3; yaw: number } {
     const p = this.player!.position(), a = this.player!.aim(), L = Math.hypot(a.dir[0], a.dir[2]);
-    const fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1;
+    let fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1, r = 0;
     // chest and knee height: a wall, and a counter between them (first-hour bot on Low: the stick-up man spawned
-    // behind the Corwin's desk, over a chest-high ray, and the player couldn't reach him)
-    let t = Infinity;
-    for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [fx, 0, fz], reach + 0.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
-    const r = Number.isFinite(t) ? Math.max(1.6, Math.min(reach, t - 0.8)) : reach;
+    // behind the Corwin's desk, over a chest-high ray, and the player couldn't reach him). Straight ahead if there is room,
+    // else the nearest side that has it: facing the counter he was put 1.6 m on, which was in it (run pl12)
+    const base = Math.atan2(fx, fz);
+    for (const off of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.9, -1.9, 2.5, -2.5, Math.PI]) {
+      const dx = Math.sin(base + off), dz = Math.cos(base + off); let t = Infinity;
+      for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [dx, 0, dz], reach + 0.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
+      const free = Number.isFinite(t) ? Math.min(reach, t - 0.8) : reach; if (free > r + 0.1) { r = free; fx = dx; fz = dz; } if (r >= Math.min(1.35, reach)) break;
+    }
+    r = Math.max(r, 0.9);
     if (takedown) return { anchor: [p[0] + fx * (r - 3), p[1], p[2] + fz * (r - 3)], yaw: Math.atan2(-fx, -fz) };
     // the ring sits behind the anchor as seen along yaw: face the anchor back toward the player
     return { anchor: [p[0] + fx * r, p[1], p[2] + fz * r], yaw: Math.atan2(fx, fz) };
@@ -936,7 +1006,7 @@ export class Gameplay {
   private spawnWave(force = false) {
     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
     C.waveIds = 0; C.waveAt = this.time;
-    const spots = C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave);
+    const spots = this.onOpenFloor(C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave));
     w.forEach((t, i) => {
       const base = withNarrative(fighterFor(t, C.o.mode), t.archetype ? this.archetypeCombat.get(t.archetype) : undefined, (it) => this.weaponForItem(it));
       // the objective's enemyWeapons win over the archetype's (in turn across the fighters)
@@ -947,7 +1017,9 @@ export class Gameplay {
       if (!a) return; // over the quality budget: the wave is smaller
       C.waveIds!++;
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
-      if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
+      a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
+      // they have come for him: they face him and know he is there (M2's movers stood with their backs to him, and let him stand)
+      { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < 9 && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
       if (f.noSurrender) a.noSurrender = true;
       C.ids.push(id);
@@ -1068,7 +1140,7 @@ export class Gameplay {
     for (const w of this.witnesses.list.values()) {
       if (w.perp !== p.id || (w.state !== 'toReport' && w.state !== 'calling')) continue;
       const q = this.port.ped(w.ped) ?? this.actors.get(w.ped)?.pos(); if (!q) continue;
-      const [x, y, z] = Array.isArray(q) ? q : [q.x, q.y, q.z];
+      const [x, y, z] = Array.isArray(q) ? q : [q.x, q.y, q.z]; if (Math.abs(y - p.position()[1]) > 6) continue; // (he is up on the ninth floor: nobody down there is his to stop, and the marks stood all over the loft)
       out.push({ id: w.ped, x, y, z, state: w.state === 'calling' ? 'calling' : 'heading', ...(w.target ? { to: { kind: w.target.kind, x: w.target.x, z: w.target.z } } : {}) });
     }
     return out;
@@ -1113,6 +1185,8 @@ export class Gameplay {
     }
     this.combatObj = null;
   }
+  /** A new job begins: whoever was beaten in the last one's fights is gone (M1's stick-up man stood in the lobby through M2's scene). */
+  sweepFighters() { const live = new Set(this.combatObj?.ids ?? []); for (const id of [...this.ai.agents.keys()]) if (id.startsWith('obj.') && !live.has(id)) { this.ai.remove(id); this.melee.remove(id); this.healthSys.remove(id); this.actors.delete(id); } }
   // ------------------------------------------------------------------ disarm and dropped guns
   /** guns knocked out of hands, lying where they fell (Pick up through the context button) */
   readonly droppedGuns: { id: string; weapon: string; x: number; z: number; faction: Faction }[] = [];
@@ -1284,12 +1358,12 @@ export class Gameplay {
   private meleeAssist: string | null = null;
   meleeAttack(kind: AttackKind) {
     if (!this.player || !this.canMove('melee').ok) return false;
-    this.syncPlayerFighter();
+    this.swings++; this.syncPlayerFighter();
     const f = this.melee.fighters.get(this.player.id);
     if (f) {
       const A = Gameplay.MELEE_ASSIST; let best: { id: string; yaw: number; score: number } | null = null;
       for (const [id, t] of this.melee.fighters) {
-        if (t === f || t.team === f.team || t.state === 'down') continue;
+        if (t === f || t.team === f.team || t.state === 'down' || this.melee.spares?.(f.id, id)) continue;
         const d = Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]); if (d > A.reach || Math.abs(t.pos[1] - f.pos[1]) > 1.2) continue;
         const yaw = Math.atan2(-(t.pos[0] - f.pos[0]), -(t.pos[2] - f.pos[2])), off = Math.abs(wrapAngle(yaw - f.yaw));
         if (off > A.arcRad && d > A.closeAnyAngle) continue;
@@ -1724,7 +1798,16 @@ export class Gameplay {
    *  a mission, the UI offers Retry (restore this, nothing lost) or Give up (the consequences stand). */
   checkpoint() { this.checkpointSave = JSON.parse(JSON.stringify(this.serialize())); }
   retryCheckpoint() { const c = this.checkpointSave; if (!c) return false; const r = this.retryState.serialize(); this.deserialize(JSON.parse(JSON.stringify(c))); this.retryState.restore(r); this.retryState.retrying = true; this.retryState.mid = null; return true; }
-  clearCheckpoint() { this.checkpointSave = null; this.retryState.clear(); }
+  clearCheckpoint() { this.checkpointSave = null; this.stepSaves.clear(); this.retryState.clear(); }
+  /** the whole state as each step of the running job began (money, pockets, rounds in the gun, health), as text: a retry goes back to the step */
+  private stepSaves = new Map<string, string>();
+  stepCheckpoint(key: string) { this.stepSaves.set(key, JSON.stringify(this.serialize())); }
+  /** Back to how it was when that step began; false: no such save. Nobody starts again on his last legs: at least 60% of his health. */
+  retryStep(key: string): boolean {
+    const c = this.stepSaves.get(key); if (!c) return false; const r = this.retryState.serialize(); this.deserialize(JSON.parse(c)); this.retryState.restore(r); this.retryState.retrying = true; this.retryState.mid = null;
+    const h = this.player ? this.healthSys.state(this.player.id) : null; if (h && h.hp < h.maxHp * 0.6) this.healthSys.heal(this.player!.id, h.maxHp * 0.6 - h.hp);
+    return true;
+  }
   /** mid-objective checkpoints and skip-on-retry (missions/runtime.ts RetryState) */
   readonly retryState = new RetryState();
   /**
@@ -2173,6 +2256,11 @@ export class Gameplay {
     if (this.ctxCache?.key === key) return this.ctxCache.v;
     const v = this.contextAction(); this.ctxCache = { key, v }; return v;
   }
+  /** somebody of a fight is on his feet, on this floor and near, and knows of the player */
+  private fightOn(p: readonly number[]): boolean {
+    for (const a of this.ai.agents.values()) if (a.alive && !a.knockedOut && !a.wounded && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee' && !this.ai.unaware(a.id) && Math.abs(a.pos[1] - p[1]) < 2.5 && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 12) return true;
+    return false;
+  }
   private ctxCache: { key: string; v: ReturnType<Gameplay['contextAction']> } | null = null;
   contextAction(): { kind: 'photo' | 'douse' | 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
@@ -2195,7 +2283,11 @@ export class Gameplay {
     for (const a of this.ai.agents.values()) if (this.ai.unaware(a.id) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 1.4) return { kind: 'takedown', label: 'Takedown', target: a.id };
     const ring = this.phones.pending.find((c) => c.ringing); if (ring) { const ph = this.phones.phones.get(ring.ringing!); if (ph && Math.hypot(ph.x - p[0], ph.z - p[2]) < 3) return { kind: 'answerPhone', label: 'Answer', target: ph.id }; }
     if (!this.externalDriving) for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3) { const m = this.cars.methods(c.id, this.player.lead); if (m.length) return { kind: 'enterVehicle', label: m[0] === 'keys' || m[0] === 'unlocked' ? 'Get in' : m[0] === 'carjack' ? 'Carjack' : 'Steal car', target: c.id }; }
-    const ph = this.phones.nearest(p[0], p[2], 2.5); if (ph && !this.talkers?.nearestTalkable(p[0], p[2], 2)) return { kind: 'usePhone', label: 'Phone 10¢', target: ph.id };
+    // with a man on him there is a fight to see to, and no telephone, counter or stranger ('Phone 10¢' stood there while the movers came at him)
+    if (this.fightOn(p)) { const sorry = this.apologyTarget(); if (sorry) return { kind: 'apologise', label: 'Apologize', target: sorry, alt: { kind: 'antagonize', label: 'Mouth off' } }; } // (a street fight can be talked down)
+    if (this.fightOn(p)) return this.pc.cover && !(this.pc.device === 'touch') ? { kind: 'leaveCover', label: 'Leave cover' } : !(this.pc.device === 'touch') && this.cover.near(p[0], p[2], null, 2) ? { kind: 'cover', label: 'Take cover' } : null;
+    // (a booth on the sidewalk is no telephone of the eleventh floor above it)
+    const ph = this.phones.nearest(p[0], p[2], 2.5); if (ph && Math.abs(p[1] - this.world.ground(ph.x, ph.z)) < 2.5 && !this.talkers?.nearestTalkable(p[0], p[2], 2)) return { kind: 'usePhone', label: 'Phone 10¢', target: ph.id };
     if (this.reg.weapon(this.pc.weapon).family === 'blunt') for (const pr of this.props.list.values()) if (pr.type === 'hydrant' && !this.props.isBroken(pr.id) && Math.hypot(pr.x - p[0], pr.z - p[2]) < 1.6) return { kind: 'openHydrant', label: 'Open hydrant', target: pr.id };
     const t = this.nearestTalkable(p[0], p[2]);
     if (t && !t.ped) return { kind: 'talk', label: `Talk`, target: t.id };
@@ -2321,10 +2413,12 @@ export class Gameplay {
   }
 
   // ------------------------------------------------------------------ mission end card stats (UI missionEnd.lines)
-  private missionMark: { id: string; t: number; witnessed: number; money: number } | null = null;
+  private missionMark: { id: string; t: number; witnessed: number; reported: number; money: number } | null = null;
   private witnessedCount = 0;
+  /** reports on the player handed in: a witness the story names (M1's Mr. Lefkowitz) is not one of the street's, and the card said 'None' */
+  private reportedCount = 0;
   /** The mission runtime calls this when a mission or side job starts. */
-  missionBegin(id: string) { this.missionMark = { id, t: this.time, witnessed: this.witnessedCount, money: this.player ? this.inv.ensure(this.player.lead).money : 0 }; }
+  missionBegin(id: string) { this.sweepFighters(); this.missionMark = { id, t: this.time, witnessed: this.witnessedCount, reported: this.reportedCount, money: this.player ? this.inv.ensure(this.player.lead).money : 0 }; }
   /**
    * Up to three plain stat lines for UI's `missionEnd` card: Time, Witnesses (how many saw something), Heat (what the
    * police have now). The runtime emits the card (title, result, cash) and appends these.
@@ -2332,7 +2426,7 @@ export class Gameplay {
   missionLines(): { label: string; value: string }[] {
     const m = this.missionMark; if (!m) return [];
     const secs = Math.max(0, this.time - m.t), mm = Math.floor(secs / 60), ss = Math.floor(secs % 60);
-    const w = this.witnessedCount - m.witnessed;
+    const w = Math.max(this.witnessedCount - m.witnessed, this.reportedCount - m.reported);
     const rep = this.player ? this.policeSys.reportFor(this.player.id) : null;
     const heat = !rep ? 'Clean' : rep.heat >= 4.5 ? 'Every precinct' : rep.heat >= 2.5 ? 'Hot' : 'Warm';
     return [{ label: 'Time', value: `${mm}:${String(ss).padStart(2, '0')}` }, { label: 'Witnesses', value: w === 0 ? 'None' : String(w) }, { label: 'Heat', value: heat }];
@@ -2437,6 +2531,7 @@ export class Gameplay {
     }
   }
   private updateFrame(realDt: number) {
+    const F0 = now();
     this.realPlayS += Math.max(0, Math.min(1, realDt));
     const dt = realDt * this.timeScale();
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); if (this.lastLock) this.teach.did('lock_on'); }
@@ -2448,7 +2543,7 @@ export class Gameplay {
     if (this.timedPerks.length) for (const t of this.timedPerks.splice(0)) { if (this.clock.clock.day >= t.until) this.removeVendorPerk(t.id); else this.timedPerks.push(t); }
     if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
     this.streamFurniture();
-    const T0 = now();
+    const T0 = now(); this.timings.preMs = T0 - F0;
     this.time += dt; this.stateVer++;
     const p = this.player;
     // register sim peds as hittable bodies
@@ -2457,7 +2552,7 @@ export class Gameplay {
     this.sampleSpeeds(dt);
     this.runOverCheck();
     // player gun timers and firing
-    const ct0 = now();
+    const ct0 = now(); this.timings.pedsMs = ct0 - T0;
     if (p) this.updatePlayer(dt, p);
     // AI
     this.cover.rebuild();
@@ -2466,7 +2561,7 @@ export class Gameplay {
     this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + 0.5), reachable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + REACH_EYE_H) });
     // sync police units that are fighting
     for (const u of this.policeSys.units.values()) { const a = this.ai.agents.get(u.id); if (a && u.state === 'combat') { u.x = a.pos[0]; u.z = a.pos[2]; u.yaw = a.yaw; } }
-    this.melee.update(dt);
+    this.melee.update(dt); this.freeStuck(dt);
     // shots: resolve the whole frame's batch
     const bt = now();
     this.lastShots = this.pendingShots.length ? resolveShots(this.pendingShots, this.hitboxes(), this.world, this.tyres, (s) => this.vehicleOfShooter(s)) : [];
@@ -2474,7 +2569,7 @@ export class Gameplay {
     this.timings.ballisticsMs = now() - bt;
     for (const r of this.lastShots) this.applyShot(r);
     this.healthSys.update(dt);
-    this.timings.combatMs = now() - ct0;
+    this.timings.combatMs = this.timings.aiMs = now() - ct0;
     // police + witnesses
     const pt0 = now();
     const s = this.suspect();
@@ -2485,6 +2580,7 @@ export class Gameplay {
     this.policeSys.update(dt, s ? [s] : []);
     this.timings.policeMs = now() - pt0;
     // props, phones
+    const wt0 = now();
     const pp = p?.position() ?? [0, 0, 0];
     if (p && this.lastPos) { const d = Math.hypot(pp[0] - this.lastPos[0], pp[2] - this.lastPos[2]); if (d < 50) this.stats.add(p.lead, this.pc.vehicle ? 'distanceDriven' : 'distanceOnFoot', d); }
     this.lastPos = [pp[0], pp[1], pp[2]];
@@ -2497,6 +2593,7 @@ export class Gameplay {
       this.pendingDiscoveries.splice(this.pendingDiscoveries.indexOf(d), 1);
       this.policeSys.file({ witness: 'radio', perp: d.perp, kinds: ['officer_down'], desc: { clothes: [] }, lastKnown: d.where, crimeAt: d.where, via: 'unit', time: this.time });
     }
+    const tt0 = now(); this.timings.worldMs = tt0 - wt0;
     this.trackMotion(dt); this.mirror?.update();
     this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt); this.updateTake(dt); this.payDeferred();
     const clear = this.heatClear();
@@ -2504,7 +2601,7 @@ export class Gameplay {
     this.wasClear = clear;
     // the context button's label changes at most 4×/s; UI listens for 'context' instead of polling
     if ((this.ctxTimer -= dt) <= 0) { this.ctxTimer = 0.25; const c = this.contextActionFrame(); const k = c ? c.kind + ':' + (c.target ?? '') : ''; if (k !== this.ctxKey) { this.ctxKey = k; this.emit('context', c ?? { kind: null }); } }
-    this.timings.totalMs = now() - T0;
+    const T1 = now(); this.timings.totalMs = T1 - T0; this.timings.tailMs = T1 - tt0; this.timings.frameMs = T1 - F0;
   }
 
   private updatePlayer(dt: number, p: PlayerBinding) {
@@ -2671,12 +2768,15 @@ export class Gameplay {
       this.melee.remove(e.id);
     });
     this.healthSys.on('injured', (e) => this.emit('notice', { kind: 'injured', ...e }));
+    // in a story fight the blows find those who fight: the movers' swings at Teddy killed Mr. Hollis, who stood in his door beside them ('Walter is dead'). Whom the job says to protect can still be hurt
+    this.melee.spares = (a, t) => { const C = this.combatObj; return !!C && this.cast.has(t) && !C.ids.includes(t) && (a === this.player?.id || C.o.protect !== t); };
     this.melee.on('hit', (h) => {
       const t = this.actors.get(h.target);
       // a blow on a gunman who has you held up rocks him: the tutorial's 'stagger, then a heavy knocks the gun out'
       // (first-hour bot: a light hit only broke the hold-up, and he put three rounds into Teddy at arm's length)
       const heldUp = !!this.ai.agents.get(h.target)?.holdUp; // read before the damage clears it
-      const res = this.applyDamage(h.target, { amount: h.damage, region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed });
+      const lv = h.target === this.player?.id ? this.ai.agents.get(h.attacker)?.level : undefined;
+      const res = this.applyDamage(h.target, { amount: h.damage * (lv ? FIGHT[lv].damage : 1), region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed });
       { const ag = this.ai.agents.get(h.target), tf = this.melee.fighters.get(h.target); if (heldUp && ag?.gun && tf && h.attacker === this.player?.id && !h.blocked && tf.state !== 'down') this.melee.stagger(tf, HOLDUP_STAGGER); }
       this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed,
         // the blow's direction (the push it gives) and whether it's heavy (a heavy, a kick, or a counter) for characters' hit()
@@ -2722,6 +2822,7 @@ export class Gameplay {
     this.witnesses.on('calling', (e) => { this.emit('witness', { kind: 'calling', ...e }); this.witnessBark((e as { ped?: string }).ped, 'called'); });
     this.witnesses.on('silenced', (e) => { this.emit('witness', { kind: 'silenced', ...e }); this.teach.did('witness'); });
     this.witnesses.on('panicked', (e) => this.emit('witness', { kind: 'panicked', ...e }));
+    this.policeSys.on('reportFiled', (e) => { if (!e.merged && e.report.perp === this.player?.id) this.reportedCount++; });
     this.policeSys.on('reportFiled', (e) => this.emit('reportFiled', { precinct: e.report.precinct, severity: e.report.heat, description: e.report.description, lastKnown: e.report.lastKnown, via: e.via, merged: e.merged, id: e.report.id }));
     this.policeSys.on('radio', (e) => this.emit('radio', e));
     this.policeSys.on('dispatched', (e) => { this.registerCop(e.unit.id); this.emit('police', { kind: 'dispatched', unit: e.unit.id, unitKind: e.unit.kind, report: e.report.id }); });
@@ -2932,6 +3033,17 @@ export class Gameplay {
   sanctioned = false;
   /** the ring: an amateur bout ends in a knockout, never a death */
   private ringOpponent: string | null = null;
+  /** The men of a fight who are on their feet near the player: the engine does not let him walk through them. Not those down, crawling or held. */
+  inTheWay(): { x: number; z: number }[] {
+    const out: { x: number; z: number }[] = []; if (!this.player) return out; const p = this.actors.get(this.player.id)?.pos(); if (!p) return out;
+    for (const a of this.ai.agents.values()) {
+      if (!a.alive || a.knockedOut || a.wounded || a.faction === 'muscle' || Math.abs(a.pos[0] - p[0]) > 3 || Math.abs(a.pos[2] - p[2]) > 3 || Math.abs(a.pos[1] - p[1]) > 1.2) continue;
+      const s = this.melee.fighters.get(a.id)?.state; if (s === 'down' || s === 'grappled') continue;
+      out.push({ x: a.pos[0], z: a.pos[2] });
+    }
+    return out;
+  }
+
   /** Takedown from behind on an unaware enemy within 1.4 m: a blade kills, anything else knocks out. */
   takedown(): { id: string; lethal: boolean } | null {
     if (!this.player) return null;
@@ -3821,7 +3933,7 @@ export class Gameplay {
   }
   /** The alternate on the context button (hold on touch, a second key elsewhere): mouth off instead of hello. */
   doAltContextAction() { const a = this.contextAction(); if (a?.alt) this.teach.did('alt_talk'); if ((a?.alt?.kind as string) === 'payWitness' && a?.target) { this.payWitness(a.target, Gameplay.WITNESS_BRIBE); return null; } /* the bribe's outcome goes out on the witness event */ return a?.alt?.kind === 'antagonize' ? this.antagonize(a.target) : null; }
-  static BUMP = { shoveBack: 0.35, shoveStumble: 0.5, assaultAfter: 3, window: 30 } as const;
+  static BUMP = { shoveBack: 0.35, shoveStumble: 0.5, /** knocking people over by running: nobody calls the police for one or two (a crowded sidewalk, and he was in a hurry) */ recklessAfter: 3, assaultAfter: 6, window: 30 } as const;
   private shoves = new Map<string, number[]>();
   // ------------------------------------------------------------------ brawlers (sim's releasePed hand-off)
   /** Chance a vendor swings back when robbed unarmed (the hot-dog man; peddlers and the monte crew run). */
@@ -3900,7 +4012,7 @@ export class Gameplay {
     if (e.kind === 'knockdown') {
       this.knockdowns = this.knockdowns.filter((t) => this.time - t < Gameplay.BUMP.window); this.knockdowns.push(this.time);
       const at: V3 = [e.x, this.player.position()[1], e.z];
-      this.crime(this.knockdowns.length >= Gameplay.BUMP.assaultAfter ? 'assault' : 'reckless', { victim: id, at, noise: 6 });
+      if (this.knockdowns.length >= Gameplay.BUMP.recklessAfter) this.crime(this.knockdowns.length >= Gameplay.BUMP.assaultAfter ? 'assault' : 'reckless', { victim: id, at, noise: 6 });
     }
   }
 
@@ -3967,19 +4079,27 @@ export class Gameplay {
     const chance = tackleChance({ sprinting: this.pc.sprinting, speed: this.pc.speed, quarrySpeed, strength: this.inv.ensure(this.player.lead).skills.strength ?? 50, s: this.moverState() });
     const hit = this.rng.chance(chance);
     const ct = this.chaseTargets.get(t.id), a = this.actors.get(t.id)!;
-    // the act itself is seen whether it lands or not
-    if (!(ct?.lawful)) this.crime(a.kind === 'cop' || this.policeSys.units.has(t.id) ? 'assault_officer' : 'assault', { victim: t.id, noise: 8 });
-    if (!hit) { this.stumbleUntil = this.time + TACKLE.stumble; this.emit('tackle', { target: t.id, hit: false, quarry: !!ct, chance }); return { hit: false, target: t.id }; }
+    // the act itself is seen whether it lands or not: when he is touched (at once, the man stood cowering before anybody was near him)
+    const act = ct?.lawful ? null : () => this.crime(a.kind === 'cop' || this.policeSys.units.has(t.id) ? 'assault_officer' : 'assault', { victim: t.id, noise: 8 });
+    if (!hit) act?.();
+    // the run-in: from here to his back, with the man still running; nobody goes down before he is touched
+    const me = this.player.position(), to = a.pos(), touchIn = Math.max(TACKLE.handsUpS, (t.dist - TACKLE.touchM) / TACKLE.gain), run = { yaw: Math.atan2(-(to[0] - me[0]), -(to[2] - me[2])), touchIn: +touchIn.toFixed(3), speed: +Math.min(9, Math.max(0, quarrySpeed) + Math.max(0, t.dist - TACKLE.touchM) / touchIn).toFixed(2), after: +Math.max(0.1, 0.4 * quarrySpeed - 0.2).toFixed(2) }; // (a man who only walked drops where he is, and the player stops at his feet, not in his legs)
+    if (!hit) { this.stumbleUntil = this.time + TACKLE.stumble; this.emit('tackle', { target: t.id, hit: false, quarry: !!ct, chance, run }); return { hit: false, target: t.id }; }
     if (ct?.lawful) { const ap = a.pos(); this.remember('helped', ap); } // the street saw you stop a purse snatcher
     const hs = this.healthSys.state(t.id);
     if (hs) this.applyDamage(t.id, { amount: Math.min(TACKLE.damage, Math.max(0, hs.hp - 1)), type: 'melee', source: this.player.id });
-    if (agent) { this.ai.knockOut(t.id); this.tackleRecover.push({ id: t.id, at: this.time + TACKLE.stun }); }
-    else this.port.command(t.id, { type: 'anim', name: 'tackled' });
-    this.emit('tackle', { target: t.id, hit: true, quarry: !!ct, chance, pin: TACKLE.pin, stun: TACKLE.stun });
+    this.tackleLand.push({ id: t.id, agent: !!agent, at: this.time + touchIn, act }); this.stumbleUntil = this.time + touchIn + 0.6; // (one at a time)
+    this.emit('tackle', { target: t.id, hit: true, quarry: !!ct, chance, pin: TACKLE.pin, stun: TACKLE.stun, run });
     if (ct) this.emit('notice', { kind: 'caught', target: t.id });
     return { hit: true, target: t.id };
   }
+  private tackleLand: { id: string; agent: boolean; at: number; act: (() => void) | null }[] = [];
   private updateTackles() {
+    for (const l of [...this.tackleLand]) if (this.time >= l.at) {
+      this.tackleLand.splice(this.tackleLand.indexOf(l), 1);
+      if (l.agent) { this.ai.knockOut(l.id); this.tackleRecover.push({ id: l.id, at: this.time + TACKLE.stun }); } else this.port.command(l.id, { type: 'anim', name: 'tackled' });
+      this.emit('notice', { kind: 'tackleLanded', target: l.id }); l.act?.(); // (he is down before it is a crime: told first, he turned round to face it and fell the wrong way)
+    }
     for (const r of [...this.tackleRecover]) if (this.time >= r.at) {
       this.tackleRecover.splice(this.tackleRecover.indexOf(r), 1);
       const a = this.ai.agents.get(r.id);

@@ -7,7 +7,7 @@
 import { decodeIndex, type BuildingIdx, type WireIndex } from '../interiors/indexFormat';
 import { facadeOpenings } from '../interiors/facade';
 import { loadWallCuts, wallCuts } from '../interiors/wallCuts';
-import type { UnitFloor } from './groundSink';
+import type { GroundHole, UnitFloor } from './groundSink';
 
 export interface Span { s0: number; s1: number; y0: number; y1: number; /** 'through': a story room runs through this wall (interiors' cuts.json); unit '' when nothing outdoors can see the hole */ kind: 'door' | 'alcove' | 'window' | 'transom' | 'through'; unit: string }
 export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number, z1: number) => Span[];
@@ -16,7 +16,7 @@ let byId: Map<number, BuildingIdx> | null = null;
 let loading: Promise<void> | null = null;
 
 export function loadOpenings(url: string): Promise<void> {
-  return (loading ??= loadWallCuts(url.replace('index.json', 'cuts.json')).then(() => fetch(url)).then((r) => (r.ok ? r.json() : null)).then((w: WireIndex | null) => {
+  return (loading ??= Promise.all([loadWallCuts(url.replace('index.json', 'cuts.json')), fetch(url.replace('index.json', 'below.json')).then((r) => (r.ok ? r.json() : null)).then(setGroundHoles).catch(() => undefined)]).then(() => fetch(url)).then((r) => (r.ok ? r.json() : null)).then((w: WireIndex | null) => {
     byId = new Map();
     if (!w) return;
     for (const b of decodeIndex(w, () => undefined).buildings) byId.set(b.id, b);
@@ -43,6 +43,14 @@ export function unitFloorsIn(x0: number, z0: number, x1: number, z1: number): Un
     if (hiX > x0 && loX < x1 && hiZ > z0 && loZ < z1) out.push(u);
   }
   return out;
+}
+
+let holes: GroundHole[] = [];
+/** interiors' openings down inside buildings. The one in the open pavement (Penn Station's 7th Ave stair, kind subway_stair) stays shut until
+ *  it has its kiosk and railings: nobody is to fall into it from the street. */
+export function setGroundHoles(w: { cutouts: { kind: string; poly: [number, number][] }[] } | null) { holes = (w?.cutouts ?? []).filter((c) => c.kind === 'interior' && c.poly.length === 4).map((c) => c.poly.flat()); }
+export function groundHolesIn(x0: number, z0: number, x1: number, z1: number): GroundHole[] {
+  return holes.filter((h) => Math.max(h[0], h[2], h[4], h[6]) > x0 && Math.min(h[0], h[2], h[4], h[6]) < x1 && Math.max(h[1], h[3], h[5], h[7]) > z0 && Math.min(h[1], h[3], h[5], h[7]) < z1);
 }
 
 /** Test hook: install an index directly. */

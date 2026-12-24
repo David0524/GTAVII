@@ -257,10 +257,12 @@ export class Interiors {
   }
   /** a unit whose street door is open whatever the hour: the story sends the player there now (missions) */
   openFor: string | null = null;
-  /** The middle of a cell's floor by the cell's name, in the world; null: not built, or no such cell. */
-  cellSpot(interiorId: string, cell: string): { x: number; y: number; z: number } | null {
+  /** The middle of a cell's floor by the cell's name (with `near`, its point nearest to there), in the world; null: not built, or no such cell. */
+  cellSpot(interiorId: string, cell: string, near?: { x: number; y: number; z: number }): { x: number; y: number; z: number } | null {
     const L = this.live.get(interiorId), c = L?.built.cells.find((q) => !q.variant && q.name === cell); if (!L || !c) return null;
-    const v = new THREE.Vector3((c.box[0] + c.box[3]) / 2, c.box[1], (c.box[2] + c.box[5]) / 2).applyMatrix4(L.matrix); return { x: v.x, y: v.y, z: v.z };
+    const b = c.box, v = new THREE.Vector3((b[0] + b[3]) / 2, b[1], (b[2] + b[5]) / 2);
+    if (near) { const q = new THREE.Vector3(near.x, near.y, near.z).applyMatrix4(L.inv), in1 = (x: number, lo: number, hi: number) => (hi - lo < 1.2 ? (lo + hi) / 2 : Math.max(lo + 0.6, Math.min(hi - 0.6, x))); v.x = in1(q.x, b[0], b[3]); v.z = in1(q.z, b[2], b[5]); }
+    v.applyMatrix4(L.matrix); return { x: v.x, y: v.y, z: v.z };
   }
   /** The sidewalk just outside a unit's street door, built or not (missions send the player there); null: no such unit. */
   entrance(unitId: string): { x: number; y: number; z: number } | null {

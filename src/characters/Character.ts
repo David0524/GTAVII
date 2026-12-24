@@ -1243,7 +1243,7 @@ export class Character {
     releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
     for (const m of this.meshes) releaseMesh(m);
-    this.skeleton?.dispose(); // a build called off half way has none yet
+    this.skeleton?.dispose(); // a build cancelled before its skeleton (Continue changes the lead): this threw, and the card lifted on an unposed body
     this.object.removeFromParent();
     this.listeners = {};
     void _m4;

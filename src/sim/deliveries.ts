@@ -107,7 +107,7 @@ export function tryDelivery(S: SimCore, v: Vehicle, L: Link): boolean {
   for (const i of storefronts(S, L.owner)) {
     if (S.spotOwner[i] >= 0) continue;
     const q = net.g.spots[i];
-    if (hyp(q.x - v.x, q.z - v.z) > 80) continue;
+    if (hyp(q.x - v.x, q.z - v.z) > 80 || hyp(q.x - S.focus.x, q.z - S.focus.z) > S.ringV[1]) continue; // (further out it's removed before it gets there)
     const pr = projectOnPolyQ(L.pts, q.x, q.z), s = pr.s;
     if (s < v.s + 20 || s > v.s + 70 || s < 15 || s > len - 18) continue;
     // kerb side, across the parking lane: +lat (placeVehicle's sign) from the lane's centre line

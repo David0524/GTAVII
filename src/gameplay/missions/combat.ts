@@ -23,7 +23,11 @@ export interface CombatObjective {
   nonLethalAllowed?: boolean; /** the player's weapons for this fight */ weapons?: string[];
   /** the enemies' weapons (narrative f74a257e): item ids, handed out in turn across the fighters */ enemyWeapons?: string[];
   durationSec?: number; protect?: string; waves?: number[];
+  /** how hard the story means it to be: the pause between a man's blows (s, from and to) and what they do to the player */ level?: FightLevel;
 }
+export type FightLevel = 'easy' | 'normal' | 'hard';
+/** M2's two movers knocked a man out in under six seconds; the first act leaves openings, the last does not. No level: as anybody fights in the street. */
+export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number; /** seconds the rest of them wait after one has swung: they take turns */ turn: number }> = { easy: { pause: [1.8, 2.9], damage: 0.45, turn: 1.4 }, normal: { pause: [0.8, 1.5], damage: 0.65, turn: 0.9 }, hard: { pause: [0.2, 0.6], damage: 0.8, turn: 0.6 } };
 export interface Archetype { faction: Faction; gun: string | null; melee: string; hp: number; ammo?: number }
 
 /** What narrative's archetypes fight with, until narrative's archetype data carries it (asked 2026-12-02). */
