@@ -49,3 +49,12 @@ test('nothing begins by itself while he is asked to try again, and Retry drops w
   rt.begin(story); fail(); assert.equal(rt.beginTriggered('s'), false, 'the card is up'); assert.ok(rt.retry()); assert.equal(rt.active?.def.id, 'm');
   fail(); rt.begin(side); assert.ok(rt.retry(), 'a small job was on'); assert.equal(rt.active?.def.id, 'm'); fail(); for (let t = 0; t < 26; t++) rt.update(1); assert.ok(rt.beginTriggered('s'), 'later the street is itself again');
 });
+
+test('a small job that began on the way steps back where a story job waits, unless he is at what it wants', () => {
+  const p = { x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }, st = { act: 2, flags: {}, missions: {} as Record<string, string>, relationships: {} }, said: string[] = [], spots: Record<string, { x: number; z: number }> = { story: { x: 600, z: 0 }, poster: { x: 0, z: 0 }, office: { x: 0, z: 300 } };
+  const story = { id: 'm', title: 'M', number: 14, start: { type: 'talk', at: 'story', who: 'char.w' }, objectives: [{ id: 'o1', type: 'goto', to: 'office' }] } as unknown as MissionDef, side = { id: 's', title: 'Wanted', kind: 'side', start: { type: 'auto', at: 'poster' }, objectives: [{ id: 'o1', type: 'goto', to: 'office' }] } as unknown as MissionDef;
+  const host = { player: () => p, clock: () => ({ minutes: 700, date: '1974-07-18' }), state: () => st, objective() {}, notify: (t: string) => { said.push(t); }, discover() {}, addMoney() {}, missionEnd() {}, placeGiver: () => () => {} } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['s', side], ['m', story]]), [], new Map()); (rt as unknown as { where(r?: string): unknown }).where = (r?: string) => (r && spots[r]) || null; const run = (s: number) => { for (let t = 0; t < s; t += 0.5) rt.update(0.5); };
+  run(1); assert.equal(rt.active?.def.id, 's'); p.x = 400; run(1); assert.equal(rt.active?.def.id, 's', 'still far from the story'); p.x = 520; run(2); assert.equal(rt.active, null); assert.deepEqual(said, ['Wanted: later']); assert.equal(st.missions.s, 'available'); assert.ok(rt.nearestTalkable(600, 0, 5), 'and he who gives the story job is there');
+  Object.assign(p, { x: 0, z: 0 }); run(1); spots.story = { x: 40, z: 280 }; p.z = 260; run(2); assert.equal(rt.active?.def.id, 's', 'at the small job\'s own place it stays');
+});
