@@ -1,7 +1,7 @@
 /** The Tenderloin, W 27th to W 33rd between Fifth and Seventh: this area's fronts, merged into the shared lists by ../areas.ts. The named
  *  buildings are their own files; the rest is the row kit over fronts.ts (tools/exteriors/rowdata.ts), one hero group a run of street front
  *  (rows.ts), so a corner house's two fronts change detail by their own street. */
-import type { BuildingSpec } from '../facade';
+import { shopEdges, type BuildingSpec, type FaceSpec } from '../facade';
 import type { V3 } from './roofs';
 import { rowSpec, type RowPrev } from '../rowKit';
 import { CORWIN, CORWIN_GROUPS } from './corwin';
@@ -15,6 +15,7 @@ import { WALK, WALK_GROUPS } from './walk';
 import { MARTINGALE, MARTINGALE_GROUPS } from './martingale';
 import { setbackSpecs, type SetbackStyle } from '../setback';
 import { TENDERLOIN_SETBACKS } from './setbacks';
+import { BAY_KINDS } from '../bayFloors';
 import { signPart, type WallSign } from './signs';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
 
@@ -58,12 +59,20 @@ function boardsFor(run: string, faces: { id: number; spec: BuildingSpec; i: numb
   }
   return out;
 }
+/** Double doors the row data gives no trade: hotel lobbies, churches, a union hall and story rooms. Behind their glass stands an entrance hall (kind 13), not a shop's shelves; the
+ *  Kallis salon's a clothing window until its live room opens. Doors of 5 m and more are garages: steel freight doors over the bays they cover */
+const HALL = 13, SALON: Record<number, number> = { 2291: 5 };
+function entrances(spec: BuildingSpec) {
+  for (const f of spec.faces as FaceSpec[]) { if (!f.doors?.length) continue; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), e = shopEdges(f, L), wide = f.doors.filter((d) => d.w >= 5);
+    if (wide.length) { const at = e.slice(0, -1).map((_, i) => i).filter((i) => wide.some((d) => Math.min(e[i + 1], d.s + d.w / 2) - Math.max(e[i], d.s - d.w / 2) > (e[i + 1] - e[i]) * 0.45)); f.freight = [...new Set([...(f.freight ?? []), ...at])]; }
+    f.doors = f.doors.filter((d) => d.w < 5).map((d) => (d.w >= 1.5 && !d.kindId ? { ...d, kindId: SALON[spec.gameId ?? 0] ?? HALL } : d)); }
+}
 /** the three setback towers of the 1920s (Seventh Avenue at W 31st and at W 28th, Sixth at W 31st), each one house in place of the map's stack of footprints */
 const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 3, wall: 'terracotta_buff', baseFloors: 3 }, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 2 }, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2 } };
 const STACKED = new Set(TENDERLOIN_SETBACKS.flatMap((q) => q.parts));
 for (const d of TENDERLOIN_SETBACKS) {
   const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id]);
-  for (const p of specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);
+  for (const p of specs) { AREA_BUILDINGS[p.id] = p; entrances(p); } AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);
 }
 /** houses that touch no street: only their bare side walls show, over the roofs in front of them */
 const INNER = [4043];
@@ -77,8 +86,10 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   for (const [id, i] of list) {
     if (NOT_MINE.has(id) || STACKED.has(id)) continue;
     let spec = whole.get(id);
-    if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ whole.set(id, (spec = r.spec)); }
-    const f = spec.faces[i], pid = `tl${id}_${i}`; ids.push(pid); built.push({ id, spec, i });
+    if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ entrances(r.spec); whole.set(id, (spec = r.spec)); }
+    const f = spec.faces[i], pid = `tl${id}_${i}`;
+    // the lofts of the side streets took their goods in at a steel door of their own: one end bay that has neither a street door nor a room of interiors' behind it
+    if (/^t_w(27|28|29|30)/.test(run) && (/^t_w28[ns]_67/.test(run) /* the flower market: every house that has a free bay */ || (/\(loft\)/.test(spec.name) && id % 4 !== 1)) && !f.freight?.length) { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), e = shopEdges(f, L), n = e.length - 1, kinds = BAY_KINDS[`${pid}:0`] ?? [], open = [n - 1, 0, ...Array.from({ length: Math.max(0, n - 2) }, (_, b) => b + 1)].find((b) => n > 2 && !kinds[b] && !(f.doors ?? []).some((d) => d.s > e[b] - 0.3 && d.s < e[b + 1] + 0.3)); if (open !== undefined) f.freight = [open]; } ids.push(pid); built.push({ id, spec, i });
     AREA_BUILDINGS[pid] = { ...spec, id: pid, faces: [f], lots: i ? [] : spec.lots, seat: [...spec.faces, ...(id === 3853 ? spec.lots ?? [] : [])].flatMap((q) => [q.a, q.b]) /* (3853 runs through a sloping block: its street ends alone sit 21 cm high) */, bbox: [Math.min(f.a[0], f.b[0]), Math.max(f.a[0], f.b[0]), Math.min(f.a[1], f.b[1]), Math.max(f.a[1], f.b[1])] };
   }
   if (!ids.length) continue;
