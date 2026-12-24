@@ -8,6 +8,7 @@
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
+ * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
 const { chromium } = require('playwright');
@@ -30,6 +31,13 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), cdp = await p.context().newCDPSession(p);
   let errs = []; p.on('pageerror', (e) => errs.push(`page: ${e.message.slice(0, 200)}`)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); else if (/^\[(mission|stage|agents|combat)\]/.test(m.text())) errs.push(`warn ${m.text().slice(0, 200)}`); });
   const t0 = Date.now(), el = () => Math.round((Date.now() - t0) / 1000), deadline = t0 + Number(CAP) * 60000, sleep = (ms) => p.waitForTimeout(ms);
+  // a page that does not answer is asked, by the debugger, what it is doing (frozen.txt, and the log), and a run that eats the machine's memory
+  // is ended while it can still say so: M3's first run froze at Penn Station, was killed at 14 GB, and its log said nothing
+  const dbg = await p.context().newCDPSession(p); await dbg.send('Debugger.enable').catch(() => {}); let heard = Date.now(), dogT = null, told = 0;
+  dbg.on('Debugger.paused', (e) => { const k = e.callFrames.slice(0, 16).map((c) => `${c.functionName || '(anon)'}@${c.url.split('/').pop()}:${c.location.lineNumber}:${c.location.columnNumber}`).join(' < '); dbg.send('Debugger.resume').catch(() => {}); fs.appendFileSync(path.join(OUT, 'frozen.txt'), `[${el()}s] ${k}\n`); if (told++ < 6) console.log(`[${el()}s] FROZEN in ${k}`); });
+  const alive = async () => { for (;;) { const v = await p.evaluate(() => 1).catch(() => 0); if (v) heard = Date.now(); else if (p.isClosed()) return; await new Promise((r) => setTimeout(r, 1000)); } }; alive();
+  dogT = setInterval(() => { const quiet = (Date.now() - heard) / 1000, mb = memory(); if (quiet > 12) { console.log(`[${el()}s] SILENT for ${quiet.toFixed(0)} s, browser ${mb} MB`); dbg.send('Debugger.pause').catch(() => {}); } if (mb > 9500 || quiet > 240) { console.log(`[${el()}s] FAIL ended by the watchdog: silent ${quiet.toFixed(0)} s, browser ${mb} MB`); clearInterval(dogT); browser.close().catch(() => {}); kill(); setTimeout(() => process.exit(1), 1500); } }, 5000);
+  p.on('crash', () => { console.log(`[${el()}s] FAIL the page crashed`); process.exit(1); });
   let starved = 0;
   const ev = async (fn, a) => { let timer; const v = await Promise.race([p.evaluate(fn, a).catch((e) => ({ __err: e.message.slice(0, 200) })), new Promise((r) => { timer = setTimeout(() => r({ __err: 'no answer in 60 s' }), 60000); })]); clearTimeout(timer);
     if (v && v.__err === 'no answer in 60 s') { if (++starved >= 4) throw new Error('STARVED: the page stopped answering'); } else starved = 0; return v; };
@@ -164,6 +172,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         if (r.lead) { const sw = await ev((l) => window.__T74.missions.host.switchLead(l, null, 'hard').then((v) => v), r.lead); await step(`M${num} play as ${r.lead.slice(5)}`, sw === true && (await state()).lead === r.lead, 'as the lead picker does'); }
         // to its start as a player goes, on foot and in by the door; this was a jump that nobody wrote down
         let talked = card + (r.t0 !== r.t1 ? `CLOCK set by the bot, ${r.t0} to ${r.t1}; ` : '');
+        if (process.env.BOT_NEAR) { await jump(process.env.BOT_NEAR.split(',').map(Number)); talked += `JUMPED to ${process.env.BOT_NEAR} (BOT_NEAR); `; }
         if (r.at) { if (PLAY) { /* no job is on, so no route is drawn: a cross on the map, as a player pencils it */ const pin = (at) => ev((q) => { const T = window.__T74, P = T.player.pos; T.ui.model.setWaypoint(q ? { x: q[0], z: q[1] } : null, { x: P.x, z: P.z, inVehicle: !!T.driving?.driving }); return !!T.ui.model.route; }, at); talked += `waypoint on the map${await pin(r.at) === true ? '' : ' (no route yet)'}; to its start: ${await travel(r.at, r.room, r.type === 'talk' ? 14 : 0, r.type === 'talk' ? 14 : 6, async () => (await state()).mission === id)}`; await pin(null); } else await jump(r.at, r.room, r.type === 'talk' ? 14 : 0); }
         if (r.type === 'talk') { let g = null; for (let i = 0; i < 60 && !g; i++) { await sleep(1500); const a = await around(60); g = a?.[r.who] !== undefined ? a : null; } talked += g ? `${r.who.slice(5)} stands ${g[r.who]} m off; ` : `${r.who} NOT in the world; `;
           const gv = PLAY ? await ev((mid) => { const g = window.__T74.missions.givers.get(mid); return g ? { x: g.x, z: g.z } : null; }, id) : null, gw = gv && !gv.__err ? await L.walkTo(gv, { radius: 1.8, budget: 60, run: false, route: false }) : null; if (gw) talked += gw.ok ? `WALKED up to him, ${gw.path} m; ` : `(${gw.why}) `;
@@ -308,5 +317,5 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
     }
   } catch (e) { await step('bot error', false, String(e).slice(0, 300)).catch(() => {}); }
   const bad = rows.filter((r) => !r.ok); console.log(`[${el()}s] done: ${rows.length - bad.length}/${rows.length} pass; errors in ${rows.filter((r) => r.errors.length).length} rows`);
-  await browser.close().catch(() => {}); kill(); process.exit(0);
+  clearInterval(dogT); await browser.close().catch(() => {}); kill(); process.exit(0);
 })();
