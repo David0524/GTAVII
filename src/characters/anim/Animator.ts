@@ -298,6 +298,8 @@ export class Animator {
   get fullWeight() { let r = 1; for (const a of this.actions) if (a.layer === 'full') r *= 1 - Math.min(1, a.w); return 1 - r; }
   /** falling, lying or getting up (GROUND) */
   grounding = false;
+  /** on a captured walk, wholly */
+  get walksCaptured() { return this.natural > 0.9; }
   get busy() { return this.actions.some((a) => a.target > 0 && a.layer === 'full'); }
 
   drainEvents(): AnimEvent[] { const e = this.events; this.events = []; return e; }
@@ -319,7 +321,7 @@ export class Animator {
   /** the fastest this person walks at ease (m/s): past about 1.6 times the pace their walk was filmed at, it strains. The sim should keep them under it. */
   get easyPace() { return this.walk < 0 ? 1.6 : easyPace(this.lib, this.walk) * this.legScale; }
   get handsHeld() { return this.walk >= 0 && !!this.lib.clips[this.walk].info.arms; }
-  setWalk(name: string) { const i = this.lib.byName.get(name); if (i !== undefined && this.lib.clips[i].info.natural) this.walk = i; }
+  setWalk(name: string) { this.beat = 0; const i = this.lib.byName.get(name); if (i !== undefined && this.lib.clips[i].info.natural) this.walk = i; }
 
   update(dt: number) {
     this.time += dt;
@@ -344,7 +346,8 @@ export class Animator {
     const wi = this.walk >= 0 && !crouch ? lib.clips[this.walk].info : null, wc = wi?.cycles ?? 1;
     const ri = this.run >= 0 && wi ? lib.clips[this.run].info : null;
     this.natural = wi ? moveW * (ri ? 1 : wWalk) : 0;
-    const cps = this.cadence(fwdAbs, crouch);
+    // slowing down, people keep the beat and put the last step down short; the beat fell with the speed, and the leading foot hung in the air in slow motion
+    const beat = this.cadence(fwdAbs, crouch), cps = wi && wRun < 0.5 && this.rawSpeed > 0.1 ? Math.max(beat, this.beat - (this.rawSpeed < v - 0.01 ? BEAT_FALL : 2.5) * dt) : beat; this.beat = cps;
     // --- the first step: out of a stand, forward, at a walk; played by the way gone, not by time
     if (this.first) {
       const F = this.first, c = lib.clips[F.clip].info, D = c.dist!, was = F.t; F.d += Math.max(0, this.rawFwd) * dt / this.legScale;
@@ -781,7 +784,7 @@ export class Animator {
   }
   /** running from something: looks back over the shoulder every second or two */
   scared = false;
-  private moveW = 0; private halting = false;
+  private moveW = 0; private halting = false; /** strides a second just now */ private beat = 0;
   private playFirst(w: Pose) {
     const F = this.first!, c = this.lib.clips[F.clip]; this.lib.accumulate(F.clip, F.t, 1, w); normalizePose(w);
     if (F.flip) mirror(w); this.absPelvis(w, F.clip); void c;
@@ -956,7 +959,7 @@ const FT = [[0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 1]], QI = [0, 0, 0, 1];
 const dist3 = (a: number, b: number) => { const x = FP[a * 3] - FP[b * 3], y = FP[a * 3 + 1] - FP[b * 3 + 1], z = FP[a * 3 + 2] - FP[b * 3 + 2]; return Math.sqrt(x * x + y * y + z * z); };
 const legLen = (th: number, ca: number, fo: number) => dist3(th, ca) + dist3(ca, fo);
 /** how far the fingers close up beside the middle one, and how far a free wrist hangs toward the palm (rad) */
-const TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12, /** from the hip joint out past the thigh's flesh to the middle of a hand (m) */ HIP_FLESH = 0.168;
+const /** how fast the beat of the steps slows, at most (strides a second, each second) */ BEAT_FALL = 0.3, TOGETHER = 0.85, WRIST_IN = 0.24, /** how far a heavy man leans his chest back (rad) */ BELLY = 0.12, /** from the hip joint out past the thigh's flesh to the middle of a hand (m) */ HIP_FLESH = 0.168;
 /** p.q[j] = p.q[j] * rotation by a about the unit axis ax */
 const rotLocalAfter = (p: Pose, j: number, ax: number[], a: number) => { const n = Math.sin(a / 2); QI[0] = ax[0] * n; QI[1] = ax[1] * n; QI[2] = ax[2] * n; QI[3] = Math.cos(a / 2); mulQ(QC, p.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) p.q[j * 4 + c] = QC[c]; };
 /** knee flexion for a hip-to-ankle distance L, thigh A and shin B */
