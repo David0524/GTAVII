@@ -762,7 +762,7 @@ export class Gameplay {
   private updateRandomEvents(dt: number) {
     if ((this.eventT -= dt) > 0 || !this.player) return; this.eventT = 1;
     const p = this.player.position();
-    const fired = this.randomEvents.tick({ x: p[0], z: p[2], minutes: this.clock.clock.minutes, day: this.clock.clock.day, heat: this.policeSys.phase(this.player.id) !== 'none', inMission: this.story.inMission, act: this.story.act, realS: this.realPlayS, grace: this.storyMissionsDone === 0 && this.story.act <= 1 && this.realPlayS < NEW_GAME_GRACE_MIN * 60, flag: this.triggerState.flag, weather: this.triggerState.weather?.() });
+    const fired = this.randomEvents.tick({ date: this.clock.clock.date, x: p[0], z: p[2], minutes: this.clock.clock.minutes, day: this.clock.clock.day, heat: this.policeSys.phase(this.player.id) !== 'none', inMission: this.story.inMission, act: this.story.act, realS: this.realPlayS, grace: this.storyMissionsDone === 0 && this.story.act <= 1 && this.realPlayS < NEW_GAME_GRACE_MIN * 60, flag: this.triggerState.flag, weather: this.triggerState.weather?.() });
     if (fired) this.emit('notice', { kind: 'randomEvent', id: fired.trigger.id, spec: fired.trigger.spec, spot: fired.spot, do: fired.trigger.do ?? [] });
   }
   /** deliver's `softTimerS`: full pay on time, a quarter less per soft-timer's worth late, never below half */
@@ -2941,7 +2941,10 @@ export class Gameplay {
       if (h.attacker === this.player?.id && t && !h.blocked && !this.sanctioned) {
         const armed = this.reg.weapon(this.pc.weapon).class === 'melee' && this.pc.weapon !== 'weapon.fists';
         // blows given back are no business of the police: nobody phones about the man who was attacked (oversight: 'Searching' after a brawl he didn't start)
-        const own = t.kind !== 'cop' && !res?.killed && this.begunBy(h.target); if (!own) { this.hitFirst.set(h.target, this.time); this.crime(t.kind === 'cop' ? 'assault_officer' : res?.killed ? 'homicide' : armed ? 'assault_weapon' : 'assault', { victim: t.id }); }
+        const own = t.kind !== 'cop' && !res?.killed && this.begunBy(h.target);
+        // an officer who sees him strike a man who has not raised a hand yet is another matter
+        if (own && !this.swung.has(h.target) && !this.hitFirst.has(h.target) && this.player && this.policeSys.witnessedByUnit('assault', this.suspect()!, this.player.position())) this.hitFirst.set(h.target, this.time);
+        if (!own) { this.hitFirst.set(h.target, this.time); this.crime(t.kind === 'cop' ? 'assault_officer' : res?.killed ? 'homicide' : armed ? 'assault_weapon' : 'assault', { victim: t.id }); }
         if (t.kind === 'ped') this.port.command(t.id, { type: 'flee', fromX: this.player!.position()[0], fromZ: this.player!.position()[2] });
       }
     });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { rig } from './harness';
 import { eaten } from '../items/edible';
+import { fromContentTrigger, RandomEvents } from '../meta/randomEvents';
 
 const T = 'char.teddy_arce';
 test('what the shops sell to eat, drink or smoke can be used, and nothing else of theirs', () => {
@@ -27,4 +28,14 @@ test('the police look for what the lead has on: his own clothes by the act, boug
   const r = rig('char.delphine_moore', { armed: false }), said = () => r.g.wardrobe.look('char.delphine_moore').words.join(', ');
   assert.equal(said(), 'dark red dress'); r.g.setStory({ act: 2 }); assert.match(said(), /^tan raincoat, cream blouse/); r.g.setStory({ act: 3 }); assert.match(said(), /pantsuit/);
   r.g.inv.ensure('char.delphine_moore').outfits.add('outfit.delphine_plain'); r.g.wardrobe.change('char.delphine_moore', 'outfit.delphine_plain', { atHome: true }); assert.match(said(), /cream blouse, brown skirt/);
+});
+test('office talk is for the working week', () => {
+  const E = new RandomEvents(), t = fromContentTrigger({ id: 'trigger.a', volume: { at: 'x', radius: 12 }, when: { days: 'weekday' }, do: [{ type: 'overhear' }] }, () => [0, 0])!; E.load([t]);
+  const w = { x: 0, z: 0, minutes: 600, day: 3, heat: false, inMission: false, act: 1 }; assert.equal(E.tick({ ...w, date: '1974-06-22' }), null, 'a Saturday'); assert.ok(E.tick({ ...w, date: '1974-06-24' }), 'a Monday');
+});
+test('an officer who sees him strike the first blow of a story fight calls it an assault; one who comes later does not', () => {
+  const go = (theySwing: boolean) => { const r = rig('char.teddy_arce', { armed: false }), M = r.g.melee as unknown as { emit(k: string, e: object): void }; r.g.beginCombatObjective({ id: 'x', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 1 }] } as never, [0, 0, 0]);
+    const a = [...r.g.ai.agents.values()][0], cop = r.g.policeSys.addUnit('foot', r.g.policeSys.precinctAt(0, 0).id, 0, -6); cop.yaw = Math.PI; cop.yaw = 0; if (theySwing) M.emit('windup', { id: a.id, kind: 'light' });
+    for (const y of [0, Math.PI]) { cop.yaw = y; M.emit('hit', { attacker: r.g.suspect()!.id, target: a.id, damage: 1, region: 'torso', kind: 'light', blocked: false, counter: false, push: [0, 1] }); } return r.g.policeSys.reports.length; };
+  assert.equal(go(false), 1); assert.equal(go(true), 0);
 });

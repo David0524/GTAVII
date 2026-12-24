@@ -14,12 +14,12 @@ export interface EventTrigger {
   time?: [string, string]; noHeat?: boolean; notDuringMission?: boolean; minActs?: number;
   cooldownMin?: number; group?: string; groupCooldownMin?: number; groupMaxLive?: number; groupMinMFromLast?: number;
   /** narrative's trigger file fields (content/triggers/*.json): fire once ever; story flags all set; weather; the actions */
-  once?: boolean; flags?: string[]; weather?: string[]; do?: Record<string, unknown>[];
+  once?: boolean; flags?: string[]; weather?: string[]; /** Saturday and Sunday, or the other five */ days?: 'weekday' | 'weekend'; do?: Record<string, unknown>[];
   /** real-time floor, minutes of unpaused play: an overheard street conversation never repeats inside it, whatever the
    * day-length setting (oversight/narrative 2026-12-09). Repeatable overhears default to 20. */
   cooldownRealMinMin?: number;
 }
-export interface EventWorld { x: number; z: number; minutes: number; day: number; heat: boolean; inMission: boolean; act: number; /** the new-game grace is on: encounters wait (overhears don't) */ grace?: boolean; /** unpaused real seconds of play */ realS?: number; flag?: (f: string) => boolean; weather?: string }
+export interface EventWorld { /** YYYY-MM-DD */ date?: string; x: number; z: number; minutes: number; day: number; heat: boolean; inMission: boolean; act: number; /** the new-game grace is on: encounters wait (overhears don't) */ grace?: boolean; /** unpaused real seconds of play */ realS?: number; flag?: (f: string) => boolean; weather?: string }
 
 /** Real-time floor for a repeatable overhear when the trigger names none (minutes of unpaused play). */
 export const OVERHEAR_REAL_FLOOR_MIN = 20;
@@ -51,7 +51,7 @@ export function fromContentTrigger(raw: Record<string, any>, resolve: (ref: stri
     id: raw.id, spec: String(doList[0]?.spec ?? doList[0]?.script ?? doList[0]?.type ?? raw.id), spots, radius: Number(v.radius ?? 20),
     time: Array.isArray(w.time) ? [w.time[0], w.time[1]] : undefined, noHeat: !!w.noHeat, notDuringMission: !!w.notDuringMission, minActs: w.minActs,
     cooldownMin: raw.cooldownMin, group: raw.group, groupCooldownMin: raw.groupCooldownMin, groupMaxLive: raw.groupMaxLive, groupMinMFromLast: raw.groupMinMFromLast,
-    once: !!raw.once, flags: Array.isArray(w.flags) ? w.flags : [], weather: Array.isArray(w.weather) ? w.weather : undefined, do: doList,
+    once: !!raw.once, flags: Array.isArray(w.flags) ? w.flags : [], weather: Array.isArray(w.weather) ? w.weather : undefined, days: w.days === 'weekday' || w.days === 'weekend' ? w.days : undefined, do: doList,
     cooldownRealMinMin: typeof raw.cooldownRealMinMin === 'number' ? raw.cooldownRealMinMin : undefined,
   };
 }
@@ -63,6 +63,8 @@ export function inWindow(minutes: number, w?: [string, string]) {
   const a = hm(w[0]), b = hm(w[1]), m = ((minutes % 1440) + 1440) % 1440;
   return a <= b ? m >= a && m < b : m >= a || m < b;
 }
+
+export const isWeekend = (date: string) => { const d = new Date(`${date.slice(0, 10)}T12:00:00Z`).getUTCDay(); return d === 0 || d === 6; };
 
 export class RandomEvents {
   readonly triggers = new Map<string, EventTrigger>();
@@ -93,6 +95,7 @@ export class RandomEvents {
       if (t.noHeat && w.heat) continue;
       if ((t.minActs ?? 0) > w.act) continue;
       if (!inWindow(w.minutes, t.time)) continue;
+      if (t.days && w.date && isWeekend(w.date) !== (t.days === 'weekend')) continue;
       const last = this.lastFired.get(t.id);
       if (last !== undefined && now - last < (t.cooldownMin ?? 0)) continue;
       if (t.group) {
