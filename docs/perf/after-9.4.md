@@ -115,3 +115,29 @@ On foot, GPU work dropped, three rounds of 90 frames per view, two interleaved p
 - 0 GL errors in all eight. No pictures compared here. Night traffic, driving and Ultra are not covered.
 - So vehicles' fix does the job of the trial fix and more, and no patch in three is needed for instance tables.
 
+## Double-size frames: the far shadow maps' timed refresh (6037f1df, 12-24; spikes-high WebGL2, spikes-ultra WebGPU, 600 frames a view, standing still, GPU work dropped)
+Crowd and exteriors both saw frames with far more draws than the rest. `CachedCSM` re-renders each far cascade at least every 30 x index frames (`maxAgeFrames`), whether anything moved or not.
+
+| | usual frame | spike | how often | main thread, usual -> spike (frame interval, ms) |
+|---|---|---|---|---|
+| High start 14:00 | 638 draws, 3.9 M triangles | 798-851, 5.0 M | 30 of 600: every 30 frames, a second one right after on every other turn | 22.8 -> 24.5 |
+| High Herald Sq | 441, 2.8 M | 565-613, 3.4 M | same | 17.2 -> 18.2 |
+| Ultra start 14:00 | 1,287, 9.8 M | 1,739-2,100, 14.3 M | 27 of 600, gaps 15 15 30 30 | 50.9 -> 62.7 |
+| Ultra Herald Sq | 911, 6.7 M | 1,202-1,555, 9.1 M | same | 36.9 -> 42.2 |
+
+- At 60 frames a second that is a spike about twice a second. On High it costs 1-3 ms of main thread, on Ultra 5-12 ms, plus 20-50% more triangles for the graphics card. A real card's cost is unknown.
+- Ultra refreshes two far cascades in one frame now and then (up to 2,100 draws).
+- On slow software frames the sun's turn (about every 1.2 s) and the age limit come up far more often, which fits crowd's "one in seven".
+- Candidates: refresh only when something static changed (baked lighting's `invalidate(box)`), never two cascades in one frame, simple casters in the far cascades (exteriors' shadow stand-ins, crowd's shadow bodies).
+
+## Shadows on against off (6037f1df, 13:00, WebGL2, SwiftShader, 60 s windows; sh-*)
+| | median frame, ms | GPU process work, ms a frame |
+|---|---|---|
+| High, two pairs | 1150 -> 983, 1150 -> 1050 | 986 -> 863, 991 -> 937 (-12%, -5%) |
+| Ultra, one pair | 2083 -> 1633 (-22%) | 2037 -> 1381 (-32%) |
+
+Software figures, not a real card. High is well under a quarter. Ultra's graphics work is above it, on one pair.
+
+## Where the main thread started: 6d3aa28f, the build the 15x goal was set on (High, WebGPU, base-6d3-webgpu)
+Loop 18.9 / 17.2 / 16.9 ms in the three views (start 14:00, 22:00, Herald Sq), against 19.1 / 16.6 / 14.8 on 6037f1df and 15.8 / 13.4 / 10.5 with vehicles' new cars (means of two runs). **So on High the main thread is about where it started, and vehicles' cars are the first clear step down.** Different runs, not interleaved; spread up to a third.
+
