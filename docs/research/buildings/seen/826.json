@@ -197,16 +197,33 @@
    ]
   },
   "7501": {
-   "address": "1107 Broadway, NW corner of W 24th Street",
-   "storeys": "14 and 18 (game); not seen",
-   "use": "commercial loft",
-   "front": null,
-   "confidence": "D",
-   "verdict": "mass ok, front not compared",
+   "address": "1107 Broadway, NW corner of W 24th St",
+   "name": "Toy Center North",
+   "storeys": 16,
+   "use": "toy showrooms, offices",
+   "built": "about 1915",
+   "builtSource": "tax record",
+   "heightM": 66.4,
+   "front": "Light, nearly white block with a plain flat top and no projecting cornice: regular rows of paired and single windows in flat walls, a narrow face of three window groups toward the square and a long one on W 24th; the second and third storeys have wide show windows between broad piers under a thin course, shops below. A closed footbridge leaves the W 24th St side high up, toward 200 Fifth Avenue.",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "why": "The game has 68 and 71.5 m in two parts. The filing of 2006, before the enlargement, gives 16 storeys and 218 ft (66.4 m); the eight storeys above that are from about 2012 to 2015.",
    "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00826/0037.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 826 lot 37",
+     "date": "c. 1982-1987",
+     "shows": "both street fronts in sun, whole height, footbridge at the left",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "changes": "Enlarged to 24 storeys by the alteration filed 2006.",
    "open": [
-    "The record gives 2015 and 91.4 m (a later conversion or addition); what stood in 1974 is taken from the game, not checked.",
-    "No photograph under this lot number."
+    "218 ft is the owner's figure: with or without roof structures?",
+    "Was the light color paint or stone, and as light in 1974?",
+    "Footbridge: year not found."
    ]
   },
   "1": {

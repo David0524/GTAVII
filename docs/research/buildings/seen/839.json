@@ -1,0 +1,658 @@
+{
+ "intro": "Sixth to Fifth Avenue, W 37th to W 38th St: 39 records of what stood there around 1974. **The game has invented buildings on several sites, including two that were parking lots; most other masses agree in height with the records.**",
+ "checkedBy": "helper",
+ "worst": [
+  82,
+  84,
+  85,
+  27,
+  21,
+  25,
+  88,
+  67,
+  24,
+  33
+ ],
+ "seen": {
+  "1#1": {
+   "address": "994-1000 Avenue of the Americas, NE corner of W 37th St",
+   "storeys": 4,
+   "use": "shops, floors above",
+   "front": "Dark brick corner building with a flat cornice, rows of windows on both streets and shop fronts with signs at the sidewalk. The picture is very dark.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080732"
+   ],
+   "open": [
+    "Bays and window type cannot be read.",
+    "How this record and the narrow one to its east (lot 1) divide the dark front is not clear."
+   ]
+  },
+  "1#2": {
+   "address": "West 37th Street, east part of the corner lot (east of Avenue of the Americas)",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Narrow dark brick part on 37th Street, continuing the corner building; detail cannot be read.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080733"
+   ],
+   "open": [
+    "The storey count is the records'."
+   ]
+  },
+  "4": {
+   "address": "1006 Avenue of the Americas",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "House painted dark blue, three bays of small double-hung windows on the upper floors, a wider three-part window with white frames on the second floor over a large blue awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys (4) agree with the height; the upper window rows are faint."
+   ]
+  },
+  "5": {
+   "address": "1008 Avenue of the Americas",
+   "storeys": 2,
+   "use": "shops",
+   "front": "Low dark building: one tall row of windows with pale blinds over a shop sign and awnings, plain brick band and flat cornice above.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The front is high for two storeys; 2 is the records' number."
+   ]
+  },
+  "7": {
+   "address": "61 West 37th Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "White painted house, three bays: arched windows on the top floor under a dark cornice, two floors of double-hung windows below, a large three-panel display window on the second floor and a shop under it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: New York Yarn Center."
+   ]
+  },
+  "8": {
+   "address": "59 West 37th Street",
+   "storeys": 2,
+   "use": "shop",
+   "front": "Two-storey shop building: a band of five or so tall windows under a brown tiled parapet, a large white sign and open shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1015957"
+   ],
+   "open": [
+    "1980s sign: Westmore or similar, audio and video.",
+    "The records also put two pieces on West 38th Street under lot 8 (BIN 1085979); they are described here as lots 82 and 84."
+   ]
+  },
+  "9": {
+   "address": "49 West 37th Street",
+   "storeys": 18,
+   "use": "offices and lofts, shops below",
+   "front": "Tall dark brick tower of the late 1920s type with thin light vertical strips and stepped setbacks to a crown; light stone base of two to three storeys with tall piers and square windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "14": {
+   "address": "47 West 37th Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Dark brick house, three bays: two clear floors of small double-hung windows with light frames under a dark cornice, a white sign across the middle, a red awning and shop at the sidewalk.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: a white sign across the third floor."
+   ]
+  },
+  "15": {
+   "address": "45 West 37th Street",
+   "storeys": 3,
+   "use": "shop, showrooms above",
+   "front": "One wide bay in a light stone frame with a flat cornice: two floors of large three-part windows with dark spandrels, a white sign below; the ground floor is hidden by a truck.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph may show 4 storeys (two window floors, a sign floor and a hidden ground floor); records and game have 3.",
+    "1980s sign: a printing or framing firm."
+   ]
+  },
+  "16": {
+   "address": "39 West 37th Street",
+   "storeys": 18,
+   "use": "offices and lofts, shops below",
+   "front": "Tall dark brick shaft with close rows of windows over a three-storey base framed in light stone with wide glazing.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'.",
+    "Ornament at the top of the base cannot be read."
+   ]
+  },
+  "19": {
+   "address": "35 West 37th Street",
+   "storeys": 12,
+   "use": "offices and lofts, shops below",
+   "front": "Loft tower: three lower floors of wide glazing between light stone piers and a band cornice, above them a darker shaft with a regular grid of windows between thin piers.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "21": {
+   "address": "33 West 37th Street",
+   "storeys": 0,
+   "use": "parking lot",
+   "front": "Open parking lot with a yellow parking sign on a post at the west edge, vehicles at the back of the sidewalk and the tall blank side wall of a neighbor behind.",
+   "confidence": "C",
+   "verdict": "should not exist",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    3935
+   ],
+   "open": [
+    "Was it already open ground in 1974?",
+    "The city's records list nothing here before the building of 2008."
+   ]
+  },
+  "24": {
+   "address": "29 West 37th Street",
+   "storeys": "4 (filing) or 5",
+   "use": "shop, floors above",
+   "front": "Old masonry building with a fire escape and a stepped parapet; the lot 24 photograph is almost black, and the lot 25 photograph shows a pale upper front, fire escape and blue shop front next door.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    422
+   ],
+   "outline": [
+    [
+     -179.6,
+     -1185.2
+    ],
+    [
+     -179.3,
+     -1159.5
+    ],
+    [
+     -185.1,
+     -1159.4
+    ],
+    [
+     -185.3,
+     -1177.8
+    ],
+    [
+     -183.2,
+     -1177.8
+    ],
+    [
+     -183.4,
+     -1188.3
+    ],
+    [
+     -179.7,
+     -1188.4
+    ],
+    [
+     -179.6,
+     -1185.2
+    ]
+   ],
+   "outlineFrom": "city footprint record of the building gone 2011 (marked there as new in 2012)",
+   "why": "The game has an invented 2-storey commercial building of 8.2 m. An old house of 4 or 5 storeys with a fire escape stood here.",
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00839/0025.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 839 lot 25",
+     "date": "c. 1982-1987",
+     "shows": "the neighbor lot; the west edge of the picture shows No. 29",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "Storeys: 4 in the 2011 demolition filing (40 ft), the dark photograph seems to show 5.",
+    "The footprint record calls it built 2012 and gone 2011; the photograph shows an old building."
+   ]
+  },
+  "25": {
+   "address": "25 West 37th Street",
+   "storeys": 6,
+   "use": "shop, showrooms above",
+   "front": "Light masonry, two wide bays: ribbon windows with dark frames and light floor bands on five floors, the second floor in a white frame; shop front with a sign.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 2-storey commercial building of 8.2 m. A 6-storey loft of 21.3 m stood here.",
+   "open": [
+    "The records give no building year.",
+    "1980s sign: a shop sign over the ground floor."
+   ]
+  },
+  "27": {
+   "address": "21-23 West 37th Street",
+   "storeys": 0,
+   "use": "parking lot",
+   "front": "Open parking lot with a two-level car rack at the back, blank rough side walls, a small booth; the back of a 38th Street loft with a fire escape shows behind.",
+   "confidence": "C",
+   "verdict": "should not exist",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    3917
+   ],
+   "open": [
+    "Was it already a parking lot in 1974?"
+   ]
+  },
+  "29": {
+   "address": "13 West 37th Street",
+   "storeys": 16,
+   "use": "offices and lofts",
+   "front": "Tall brick shaft with continuous piers and many windows over a base of about three floors framed in stone; a wide blank side wall with painted signs toward the west.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'.",
+    "1980s: painted wall signs on the west side."
+   ]
+  },
+  "33": {
+   "address": "11 West 37th Street",
+   "storeys": 5,
+   "use": "offices or showrooms",
+   "front": "Narrow building, one wide bay: four upper floors of ribbon windows with lit ceiling lamps, a light stone frame around the lower floors, dark brick bands above.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 5-storey tenement of 18.7 m. The height agrees (19.5 m), but the front was a glazed loft front, not a tenement.",
+   "open": [
+    "The ground floor is hidden by trucks."
+   ]
+  },
+  "34": {
+   "address": "5 West 37th Street",
+   "storeys": 12,
+   "use": "offices and lofts, shops below",
+   "front": "Light stone loft: a tall base with banded (striped) piers, a band cornice, a shaft of paired windows and a top cornice; dark side wall on the west.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "37": {
+   "address": "1 West 37th Street",
+   "storeys": 11,
+   "use": "offices and lofts, shops below",
+   "front": "Light stone and brick loft: a two-storey base with banded piers, regular rows of paired windows and a heavy flat top cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'.",
+    "1980s signs at street level."
+   ]
+  },
+  "55": {
+   "address": "8 West 38th Street",
+   "storeys": 12,
+   "use": "offices and lofts",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph. The lot 58 photograph may show this building, but that could not be confirmed."
+   ]
+  },
+  "58": {
+   "address": "18 West 38th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Narrow light-gray masonry front, seen only at the left edge of the photograph of lot 59: rows of double-hung windows and a shop at the sidewalk.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00839/0059.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 839 lot 59",
+     "date": "c. 1982-1987",
+     "shows": "the neighbor lot; lot 58 is at the left edge",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "The photograph captioned lot 58 shows a tall dark corner of the street and no 5-storey house; it was not used.",
+    "Bays and top not visible."
+   ]
+  },
+  "59": {
+   "address": "20 West 38th Street",
+   "storeys": 5,
+   "use": "shop, showrooms above",
+   "front": "Light masonry, three bays: a wide undivided window floor over the shop, three floors of three windows each between thin piers, a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: Fuji-Ota."
+   ]
+  },
+  "60": {
+   "address": "22 West 38th Street",
+   "storeys": 12,
+   "use": "offices and lofts",
+   "front": "Tall light-gray shaft with a regular grid of windows; at the base a white stone frame two storeys high on paired columns, with an arched doorway at its side.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "62": {
+   "address": "26 West 38th Street",
+   "storeys": 6,
+   "use": "shop, showrooms above",
+   "front": "Narrow light stone front with a canted (three-sided) dark metal bay running through four floors, a top floor of windows under a cornice, shop with a sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph shows 6 storeys (counted twice); the game has 7 floors at 23.6 m.",
+    "1980s sign: Antoinette."
+   ]
+  },
+  "63": {
+   "address": "28 West 38th Street",
+   "storeys": 12,
+   "use": "offices and lofts",
+   "front": "Tall light stone shaft, three bays of paired windows between continuous piers, a darker base under a band cornice, blank side wall toward the east.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "67#1": {
+   "address": "36 West 38th Street",
+   "storeys": 6,
+   "use": "shop, lofts above",
+   "front": "One wide bay in a pale concrete or stone frame: large windows filling each of five upper floors, plain flat top; shop front under a dark band.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1015978"
+   ],
+   "why": "The game has one invented 4-storey tenement of 15.2 m over Nos. 32-36. A 6-storey house of 23.8 m stood here."
+  },
+  "67#2": {
+   "address": "34 West 38th Street",
+   "storeys": 6,
+   "use": "shop, lofts above",
+   "front": "Brown-gray masonry, three bays (narrow, wide, narrow) with thin piers and dark spandrels on five upper floors; a light ledge over a glazed shop front.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1015977"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00839/0066.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 839 lot 66",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game's one invented 4-storey tenement covers this lot too. A 6-storey house of 23.5 m stood here.",
+   "open": [
+    "Photographed as lot 66."
+   ]
+  },
+  "67#3": {
+   "address": "32 West 38th Street",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Dark masonry, one wide bay: three upper floors of broad windows, a red sign on the second floor, a flat cornice and a dark shop front.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1015976"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00839/0065.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 839 lot 65",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game's one invented 4-storey tenement covers this lot too. The real house was 4 storeys, 16.8 m, with a dark glazed front.",
+   "open": [
+    "Photographed as lot 65."
+   ]
+  },
+  "68": {
+   "address": "38 West 38th Street",
+   "storeys": 5,
+   "use": "shop, lofts above",
+   "front": "Dark brick, one wide bay: three-part windows with stone sills on four upper floors, a low crenel-like parapet; dark shop front with an awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "69": {
+   "address": "40 West 38th Street",
+   "storeys": 6,
+   "use": "shop, lofts above",
+   "front": "Dark brick, one wide bay of three-part windows on five upper floors, the top window strip angled; dark shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "70": {
+   "address": "42 West 38th Street",
+   "storeys": 12,
+   "use": "offices and lofts",
+   "front": "Tall dark masonry shaft with close rows of windows and a flat cornice; lower floors lost in shadow.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'.",
+    "Color and base cannot be read."
+   ]
+  },
+  "73": {
+   "address": "48 West 38th Street",
+   "storeys": 12,
+   "use": "offices and lofts, shops below",
+   "front": "Dark brown masonry loft with continuous piers, a regular grid of windows and a base of two floors under a ledge.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen at a steep angle: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "78": {
+   "address": "58 West 38th Street",
+   "storeys": 2,
+   "use": "shop or restaurant",
+   "front": "Small light tan brick front: on the second floor a wide window with a narrow window each side, a sign board and awning, three arched windows and a door at the sidewalk; plain flat parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: Korean-language sign."
+   ]
+  },
+  "79#1": {
+   "address": "60 West 38th Street",
+   "storeys": 4,
+   "use": "shop, lofts above",
+   "front": "Lower, eastern part: tan masonry with wide windows on three upper floors over shop fronts with signs.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080735"
+   ],
+   "open": [
+    "The split between the two records in the picture is read from their heights."
+   ]
+  },
+  "79#2": {
+   "address": "62-64 West 38th Street",
+   "storeys": 6,
+   "use": "shops, lofts above",
+   "front": "Tan masonry piers with wide metal windows on five upper floors and a small shaped gable; shop fronts with signs.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080736"
+   ]
+  },
+  "82": {
+   "address": "66 West 38th Street",
+   "storeys": 4,
+   "use": "shops, lofts above",
+   "front": "Dark brown brick loft, about three bays of grouped windows on three upper floors, flat stepped parapet; busy shop fronts.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    248
+   ],
+   "outline": [
+    [
+     -288,
+     -1219.9
+    ],
+    [
+     -275.1,
+     -1220
+    ],
+    [
+     -275,
+     -1192.4
+    ],
+    [
+     -283.4,
+     -1192.4
+    ],
+    [
+     -283.4,
+     -1189.5
+    ],
+    [
+     -287.6,
+     -1189.5
+    ],
+    [
+     -287.6,
+     -1192
+    ],
+    [
+     -288,
+     -1219.9
+    ]
+   ],
+   "outlineFrom": "the city record's piece filed under lot 8 (BIN 1085979): which piece is No. 66 is assumed from width and position",
+   "why": "The game has an invented 9-storey cast-iron loft of 32.7 m here. A 4-storey brick loft stood here.",
+   "open": [
+    "Storeys and filing agree (4 storeys, 40 ft, demolished 2000)."
+   ]
+  },
+  "84": {
+   "address": "68-70 West 38th Street",
+   "storeys": 5,
+   "use": "shop, lofts above",
+   "front": "Narrow brown brick, one wide bay: three floors of ribbon windows under a small shaped gable, a darker floor below them and a plain light band over the shop.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    248
+   ],
+   "outline": [
+    [
+     -295.3,
+     -1219.9
+    ],
+    [
+     -288,
+     -1219.9
+    ],
+    [
+     -287.6,
+     -1192
+    ],
+    [
+     -295.1,
+     -1191.9
+    ],
+    [
+     -295.3,
+     -1216.4
+    ],
+    [
+     -295.3,
+     -1219.9
+    ]
+   ],
+   "outlineFrom": "the city record's piece filed under lot 8 (BIN 1085979): which piece is No. 70 is assumed from width and position",
+   "why": "The game has an invented 9-storey cast-iron loft of 32.7 m here. A 5-storey brick loft stood here.",
+   "open": [
+    "The 2000 demolition filing gives no storey count."
+   ]
+  },
+  "85": {
+   "address": "1014 Avenue of the Americas, SE corner of W 38th St",
+   "storeys": 4,
+   "use": "shops, floors above",
+   "front": "Light painted masonry corner building: three upper floors of windows in pairs under a dark top, a long side on 38th Street, awnings and shops at the sidewalk.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    247
+   ],
+   "why": "The game has an invented 6-storey tenement of 22.2 m at this corner. A light 4-storey building stood here.",
+   "open": [
+    "4 storeys agrees with the 1997 demolition filing (40 ft).",
+    "Bays cannot be counted."
+   ]
+  },
+  "88": {
+   "address": "1010 Avenue of the Americas",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Dark red-brown brick front with a plain cornice, windows hard to see, flags or bunting and large shop signs over the lower floor.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    247
+   ],
+   "why": "The game's invented 6-storey tenement covers this lot too. A dark brick building of about 5 storeys stood here.",
+   "open": [
+    "Storeys (5, 50 ft) are from the 1997 demolition filing; the windows cannot be counted, and the front looks no taller than the light corner building."
+   ]
+  }
+ }
+}

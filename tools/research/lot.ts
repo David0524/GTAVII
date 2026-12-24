@@ -27,6 +27,7 @@ const list = mine.map((b) => {
 const lots = [...c.pluto.entries()].filter(([k]) => +k.slice(1, 6) === block && (!only.size || only.has(+k.slice(6)))).map(([k, r]) => ({ lot: +k.slice(6), address: r.address, built: +r.yearbuilt || null, altered: [r.yearalter1, r.yearalter2].map(Number).filter(Boolean), floors: +r.numfloors || null, buildings: +r.numbldgs || 0, class: r.bldgclass, historicDistrict: r.histdist, landmark: r.landmark })).sort((a, b) => a.lot - b.lot);
 const jobs = (c.jobs.get(String(block)) ?? []).filter((j) => !only.size || only.has(+j.lot));
 const seen = new Set<string>(), jobList = jobs.filter((j) => { const k = j.job__; if (seen.has(k)) return false; seen.add(k); return true; }).map((j) => ({ type: j.job_type === 'DM' ? 'demolition' : 'new building', filed: j.pre__filing_date, address: `${j.house__} ${j.street_name}`.replace(/\s+/g, ' '), lot: +j.lot, bin: j.bin__, storeysThen: +j.existingno_of_stories || null, heightFtThen: +j.existing_height || null, status: j.job_status_descrp }));
+const grew = (c.alterations.get(String(block)) ?? []).filter((j) => (!only.size || only.has(+j.lot)) && +j.existing_height > 8 && +j.proposed_height > 0 && (+j.proposed_height - +j.existing_height > 4 || +j.existingno_of_stories !== +j.proposed_no_of_stories)).map((j) => ({ filed: j.pre__filing_date, address: `${j.house__} ${j.street_name}`.replace(/\s+/g, ' '), lot: +j.lot, bin: j.bin__, before: `${+j.existingno_of_stories} st, ${+j.existing_height} ft`, after: `${+j.proposed_no_of_stories} st, ${+j.proposed_height} ft`, status: j.job_status_descrp }));
 const lpc = (c.lpc.get(String(block)) ?? []).filter((r) => !only.size || only.has(+r.lot));
 // game buildings on this block's ground that rest on nothing the records say stood in 1974
 const all = c.buildings.filter((b) => b.block === block);
@@ -45,7 +46,7 @@ if (args.includes('--photos')) {
   console.error(`photos in ${dir}`);
 }
 void area;
-if (args.includes('--json')) console.log(JSON.stringify({ block, lots, buildings: list, gameWithoutRecord: loose, jobs: jobList, landmarks: lpc, photos }, null, 1));
+if (args.includes('--json')) console.log(JSON.stringify({ block, lots, buildings: list, gameWithoutRecord: loose, jobs: jobList, heightChanged: grew, landmarks: lpc, photos }, null, 1));
 else {
   const mid = mine[0] ? edge(mine[0].poly[0][0]) : 0;
   console.log(`BLOCK ${block}  (first lot ${mid} m inside the playable edge; negative = outside)\n\nTAX LOTS TODAY`);
@@ -54,6 +55,7 @@ else {
   for (const b of list) console.log(`  lot ${b.lot} BIN ${b.bin} ${b.name}  1974: ${b.stood1974}  built ${b.built ?? '-'}  gone ${b.demolished ?? '-'}  ${b.heightM ?? '-'} m  ${b.areaM2} m2  x ${b.box.x.join('..')} z ${b.box.z.join('..')}\n${b.game.map((g) => `      game ${g.id}: covers ${g.coversPct}%  ${g.heightM} m ${g.floors} fl ${g.year} ${g.style}${g.standIn ? ' STAND-IN' : ''}`).join('\n') || '      game: nothing here'}`);
   if (!only.size) console.log('\nGAME BUILDINGS WITH NO 1974 RECORD UNDER THEM'); for (const g of loose) console.log(`  ${g.id} at ${g.x},${g.z}  ${g.areaM2} m2 ${g.heightM} m ${g.floors} fl ${g.year} ${g.style}${g.standIn ? ' STAND-IN' : ''}`);
   console.log('\nDEMOLITION AND NEW BUILDING FILINGS'); for (const j of jobList) console.log(`  ${j.filed} ${j.type} ${j.address} lot ${j.lot} was ${j.storeysThen ?? '-'} st ${j.heightFtThen ?? '-'} ft  ${j.status}`);
+  if (grew.length) { console.log('\nHEIGHT CHANGED BY AN ALTERATION (before -> planned; the filing may never have been built)'); for (const j of [...new Map(grew.map((x) => [x.address + x.before + x.after, x])).values()]) console.log(`  ${j.filed} ${j.address} lot ${j.lot}: ${j.before} -> ${j.after}  ${j.status}`); }
   console.log('\nLANDMARK RECORDS'); for (const r of lpc) console.log(`  lot ${r.lot} ${r.des_addres} ${r.date_combo} ${r.arch_build} | ${r.style_prim} | ${r.mat_prim}, ${r.mat_sec} | altered ${r.altered} ${r.alt_date_1} | ${r.build_nme} | ${r.hist_dist} ${r.lm_orig}`);
   console.log(`\nPHOTOGRAPHS: 1980s https://80snyc.bdon.org/photos/1/${String(block).padStart(5, '0')}/<lot, 4 digits>.jpg  lots ${lotNos.join(' ')}`);
 }

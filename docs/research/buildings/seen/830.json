@@ -496,19 +496,21 @@
   },
   "7502": {
    "address": "250-252 Fifth Avenue, NW corner of W 28th St",
-   "storeys": null,
+   "storeys": "5 (filing)",
    "use": "bank and offices",
    "front": null,
    "confidence": "D",
-   "verdict": "mass ok, front not compared",
+   "verdict": "wrong front",
    "built": "1907-1908, altered 1912",
    "builtSource": "landmark record (LPC)",
    "name": "Second National Bank",
    "open": [
-    "No photograph of its own; a white banded stone front shows at the left edge of the 1980s photograph of lot 40. Records: McKim, Mead & White, neoclassical, limestone and brick.",
-    "Storeys not seen; the game has parts of 2, 5 and 18 floors."
+    "No photograph of its own; a light banded stone front shows at the left edge of the 1980s photograph of lot 40.",
+    "Exact height: 60 ft by the filing; the game has 21.6 m for the old part (game 5622), which may be right."
    ],
-   "photos1980s": false
+   "photos1980s": false,
+   "heightM": 18.3,
+   "why": "The game has an 18-storey, 70 m tower on this lot (game 5619). By the filing of 2015 the building had 5 storeys and 60 ft (18.3 m); the tower was added after that and must go."
   }
  }
 }

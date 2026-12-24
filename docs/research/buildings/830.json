@@ -1736,8 +1736,8 @@
   "built": "1907-1908, altered 1912",
   "builtSource": "landmark record (LPC)",
   "demolished": null,
-  "heightM": 70.4,
-  "storeys": null,
+  "heightM": 18.3,
+  "storeys": "5 (filing)",
   "footprint": "as in the game",
   "use": "bank and offices",
   "front": null,
@@ -1747,10 +1747,10 @@
   "photos": [],
   "confidence": "D",
   "openQuestions": [
-   "No photograph of its own; a white banded stone front shows at the left edge of the 1980s photograph of lot 40. Records: McKim, Mead & White, neoclassical, limestone and brick.",
-   "Storeys not seen; the game has parts of 2, 5 and 18 floors."
+   "No photograph of its own; a light banded stone front shows at the left edge of the 1980s photograph of lot 40.",
+   "Exact height: 60 ft by the filing; the game has 21.6 m for the old part (game 5622), which may be right."
   ],
-  "verdict": "mass ok, front not compared",
-  "why": null
+  "verdict": "wrong front",
+  "why": "The game has an 18-storey, 70 m tower on this lot (game 5619). By the filing of 2015 the building had 5 storeys and 60 ft (18.3 m); the tower was added after that and must go."
  }
 ]

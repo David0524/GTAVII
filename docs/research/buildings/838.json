@@ -1,0 +1,2092 @@
+[
+ {
+  "lot": "1-00838-0008",
+  "lotToday": null,
+  "bin": [
+   "1015920"
+  ],
+  "gameId": [
+   1302
+  ],
+  "address": "63 West 36th Street",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.5,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Gray-beige masonry shaft with paired windows, three pairs across as far as it can be read; a band of wide windows over the ground storey; no heavy cornice seen. Dark blank side wall on the west above the low neighbor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 8",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Photograph is taken at an angle: the storey count (12 in the records) and the bays are approximate."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0010",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1015921"
+  ],
+  "gameId": [
+   3391,
+   3390
+  ],
+  "address": "59-61 West 36th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2014,
+  "heightM": 6.7,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1015921",
+    "areaM2": 823,
+    "outline": [
+     [
+      -261,
+      -1139.7
+     ],
+     [
+      -260.7,
+      -1113.7
+     ],
+     [
+      -257.7,
+      -1113.7
+     ],
+     [
+      -257.6,
+      -1107.7
+     ],
+     [
+      -257.6,
+      -1107.3
+     ],
+     [
+      -257.3,
+      -1080.5
+     ],
+     [
+      -258.3,
+      -1080.5
+     ],
+     [
+      -262.9,
+      -1080.4
+     ],
+     [
+      -271.5,
+      -1080.4
+     ],
+     [
+      -271.8,
+      -1104.6
+     ],
+     [
+      -271.8,
+      -1108
+     ],
+     [
+      -273.6,
+      -1108
+     ],
+     [
+      -273.6,
+      -1108
+     ],
+     [
+      -273.6,
+      -1108.1
+     ],
+     [
+      -273.8,
+      -1119
+     ],
+     [
+      -274,
+      -1139.6
+     ],
+     [
+      -261,
+      -1139.7
+     ]
+    ]
+   }
+  ],
+  "use": "parking garage",
+  "front": "Low dark brick garage: one wide open vehicle entrance with strip lights inside, a brick band, one long ribbon window on the floor above and a plain brick parapet. No ornament.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 10",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give no building year: was the garage there in 1974?",
+   "The lot runs through to West 37th Street: what faced that side was not photographed (game building 3390 there also covers lot 83)."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has two invented buildings (8 floors, 29.2 m, and 5 floors, 18.7 m). A two-storey brick garage of 6.7 m stood here."
+ },
+ {
+  "lot": "1-00838-0012",
+  "lotToday": null,
+  "bin": [
+   "1015922"
+  ],
+  "gameId": [
+   2708
+  ],
+  "address": "53 West 36th Street",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.1,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Beige-gray masonry with banded lower floors, paired windows in rows above, a band cornice low down and a projecting top cornice; carved arched doorway at the west end of the base. Dark blank side wall on the west.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 12",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: vertical parking sign and a second vertical sign at the west corner.",
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0015",
+  "lotToday": null,
+  "bin": [
+   "1015923"
+  ],
+  "gameId": [
+   2860
+  ],
+  "address": "43 West 36th Street",
+  "name": null,
+  "built": 1917,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.4,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Wide dark masonry front of many close-set windows between continuous piers, a taller-windowed base of about three storeys. The picture is dim and hazed.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 15",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'.",
+   "Color and ornament cannot be read."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0020",
+  "lotToday": null,
+  "bin": [
+   "1015924"
+  ],
+  "gameId": [
+   927
+  ],
+  "address": "41 West 36th Street",
+  "name": null,
+  "built": 1935,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 13.9,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, showrooms above",
+  "front": "One bay wide: four floors of wide windows in a dark frame, ending in a small pointed pediment with a light emblem; roll-down shutter shop front under a deep sign. No fire escape.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph shows 5 storeys (ground and four window floors, counted twice); the game has 4 floors at the same 13.9 m.",
+   "1980s sign: Korean-language shop sign and two small vertical signs."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0024",
+  "lotToday": null,
+  "bin": [
+   "1015926"
+  ],
+  "gameId": [
+   3032
+  ],
+  "address": "29-33 West 36th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 58,
+  "storeys": 13,
+  "footprint": [
+   {
+    "bin": "1015926",
+    "areaM2": 544,
+    "outline": [
+     [
+      -167.2,
+      -1106.3
+     ],
+     [
+      -166.9,
+      -1080.3
+     ],
+     [
+      -168.1,
+      -1080.3
+     ],
+     [
+      -186.4,
+      -1080.1
+     ],
+     [
+      -186.5,
+      -1081.1
+     ],
+     [
+      -186.7,
+      -1101.4
+     ],
+     [
+      -186.8,
+      -1108
+     ],
+     [
+      -167.2,
+      -1108.1
+     ],
+     [
+      -167.2,
+      -1106.3
+     ]
+    ]
+   }
+  ],
+  "use": "offices and lofts, shops below",
+  "front": "Tall masonry building with pale continuous piers and dark spandrels between the windows, on a three-storey base of larger openings closed by a band cornice; shop fronts at the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "About 13 storeys as counted in a steep view; not certain.",
+   "The records give 1930 (footprint) and 1988 (tax lot): confirm that the building in the 1980s photograph is the one that stands on the lot now and that it stood in 1974.",
+   "Bays not countable."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 5-storey tenement of 18.7 m. A tall pale-piered loft building of about 13 storeys (record height 58 m) stood here."
+ },
+ {
+  "lot": "1-00838-0027",
+  "lotToday": null,
+  "bin": [
+   "1015927"
+  ],
+  "gameId": [
+   3128
+  ],
+  "address": "25 West 36th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 44.1,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Narrow masonry loft building darker than its west neighbor: a tall base with wide glazing in a light stone frame, close rows of windows above.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0029",
+  "lotToday": null,
+  "bin": [
+   "1015928"
+  ],
+  "gameId": [
+   1107
+  ],
+  "address": "23 West 36th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.3,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "shop, lofts above",
+  "front": "Light stone, one wide bay: four floors of three-part windows with dark frames between two plain piers, and a top floor of three small arched windows; plain light band over a shop with a dark red awning. No fire escape.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: signs in the second-floor windows."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0030",
+  "lotToday": null,
+  "bin": [
+   "1015929"
+  ],
+  "gameId": [
+   2011
+  ],
+  "address": "19 West 36th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.5,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Light-brown or gray masonry: a tall framed base with large dark glazed bays about three storeys high, a row of small arched windows above, then the upper shaft of close-set windows. Shop shutters at the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 30",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'.",
+   "Which of the framed bays belong to No. 19 and which to the neighbor is hard to tell."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0032",
+  "lotToday": null,
+  "bin": [
+   "1015930"
+  ],
+  "gameId": [
+   1391
+  ],
+  "address": "15 West 36th Street",
+  "name": null,
+  "built": 1917,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 61.4,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Tall narrow masonry shaft rising well above both neighbors, continuous piers with rows of windows, stepped back near the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'.",
+   "Colors cannot be read; the base is hidden in shadow."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0034",
+  "lotToday": null,
+  "bin": [
+   "1015931"
+  ],
+  "gameId": [
+   2304
+  ],
+  "address": "13 West 36th Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 27,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "shop, showrooms above",
+  "front": "Light gray stone, three bays: a wide projecting centre bay with awnings on five floors, one narrow window each side; an arched centre window on the second floor under a dark ornamented band; a cornice near the top with a small storey above it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: Mikada.",
+   "Count of storeys (8) includes the small top storey, which is hard to read."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0035",
+  "lotToday": null,
+  "bin": [
+   "1015932"
+  ],
+  "gameId": [
+   15
+  ],
+  "address": "11 West 36th Street",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.4,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "shops and showrooms",
+  "front": "Light gray masonry, three bays (single window, wide three-part window, single window), a cornice line under a top floor that is a continuous row of small windows; lower two floors covered by large signs. No fire escape.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph and the records give 6 storeys; the game has 7 floors at 23.4 m.",
+   "1980s signs: Lorelei; a yellow sign across the third-floor line."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0036",
+  "lotToday": null,
+  "bin": [
+   "1015933"
+  ],
+  "gameId": [
+   69
+  ],
+  "address": "7 West 36th Street",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 58,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Tall dark gray-brown masonry: a three-storey base with wide windows between heavy piers, a shaft with continuous piers and banks of windows, stepped setbacks at the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 36",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0038",
+  "lotToday": [
+   38
+  ],
+  "bin": [],
+  "gameId": [
+   156
+  ],
+  "address": "3 West 36th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -75.4,
+      -1106.6
+     ],
+     [
+      -75.3,
+      -1098.7
+     ],
+     [
+      -75.1,
+      -1082
+     ],
+     [
+      -75.1,
+      -1080.5
+     ],
+     [
+      -82.3,
+      -1080.4
+     ],
+     [
+      -82.7,
+      -1107
+     ],
+     [
+      -81.6,
+      -1108.1
+     ],
+     [
+      -80.4,
+      -1108.1
+     ],
+     [
+      -76.5,
+      -1108.2
+     ],
+     [
+      -75.4,
+      -1106.6
+     ]
+    ],
+    "from": "footprint of the building of 2011 that replaced it on the same half of the lot: assumed"
+   }
+  ],
+  "use": "shop, lofts above",
+  "front": "Brown brick house, only partly in the picture: rows of dark double-hung windows with light lintels, a cornice in line with No. 5's; shop with a yellow-orange sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 38",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city's footprint records do not list this building; the 1980s photograph of lot 38 and the 2009 demolition filing (No. 3: 6 storeys, 60 ft; No. 5: 5 storeys, 45 ft) show it.",
+   "Only the western part is in the picture."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 1-storey commercial building of 4.7 m. A 6-storey old house stood here (demolished 2009)."
+ },
+ {
+  "lot": "1-00838-0038",
+  "lotToday": [
+   38
+  ],
+  "bin": [],
+  "gameId": [
+   156
+  ],
+  "address": "5 West 36th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -82.7,
+      -1107
+     ],
+     [
+      -82.3,
+      -1080.4
+     ],
+     [
+      -82.7,
+      -1080.4
+     ],
+     [
+      -89.8,
+      -1080.3
+     ],
+     [
+      -89.9,
+      -1089.4
+     ],
+     [
+      -90,
+      -1099.1
+     ],
+     [
+      -88.3,
+      -1099.2
+     ],
+     [
+      -88.4,
+      -1108.1
+     ],
+     [
+      -82.7,
+      -1108.1
+     ],
+     [
+      -82.7,
+      -1107
+     ]
+    ],
+    "from": "footprint of the building of 2011 that replaced it on the same half of the lot: assumed"
+   }
+  ],
+  "use": "shop, lofts above",
+  "front": "Light tan brick, three bays on the upper floors with a light top cornice and arched-looking top windows; a wide window group on the second floor; a white fire escape across the front; shop and side door at the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 38",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city's footprint records do not list this building; the 1980s photograph of lot 38 and the 2009 demolition filing (No. 3: 6 storeys, 60 ft; No. 5: 5 storeys, 45 ft) show it."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 1-storey commercial building of 4.7 m. A 5-storey old house stood here (demolished 2009)."
+ },
+ {
+  "lot": "1-00838-0042",
+  "lotToday": [
+   7501
+  ],
+  "bin": [
+   "1015934"
+  ],
+  "gameId": [
+   947,
+   948
+  ],
+  "address": "392-394 Fifth Avenue, NW corner of W 36th St",
+  "name": "Movie Star Building",
+  "built": null,
+  "builtSource": null,
+  "demolished": 2006,
+  "heightM": null,
+  "storeys": 11,
+  "footprint": [
+   {
+    "bin": "1015934",
+    "areaM2": 626,
+    "outline": [
+     [
+      -75.2,
+      -1080.4
+     ],
+     [
+      -75.3,
+      -1102.6
+     ],
+     [
+      -68,
+      -1102.7
+     ],
+     [
+      -67.9,
+      -1095.9
+     ],
+     [
+      -67.9,
+      -1093.9
+     ],
+     [
+      -65.6,
+      -1094
+     ],
+     [
+      -65.5,
+      -1090.1
+     ],
+     [
+      -62.9,
+      -1090.2
+     ],
+     [
+      -63,
+      -1095.9
+     ],
+     [
+      -36.8,
+      -1096
+     ],
+     [
+      -36.8,
+      -1090.7
+     ],
+     [
+      -36.8,
+      -1090.5
+     ],
+     [
+      -36.8,
+      -1080.4
+     ],
+     [
+      -55.2,
+      -1080.4
+     ],
+     [
+      -75.2,
+      -1080.4
+     ]
+    ]
+   }
+  ],
+  "use": "offices and lofts, shops below",
+  "front": "Narrow light stone front of three bays on Fifth and a long front on 36th Street: eight floors of windows above a three-storey dark-glazed base; flat top with a small cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give no building year; the 2005 demolition filing gives 11 storeys, 120 ft."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 6-storey tenement (22.2 m) and part of an invented 13-storey loft. An 11-storey light stone corner building stood here."
+ },
+ {
+  "lot": "1-00838-0045",
+  "lotToday": [
+   7501
+  ],
+  "bin": [
+   "1015935"
+  ],
+  "gameId": [
+   947
+  ],
+  "address": "396 Fifth Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1015935",
+    "areaM2": 225,
+    "outline": [
+     [
+      -60.8,
+      -1104.5
+     ],
+     [
+      -36.8,
+      -1104.5
+     ],
+     [
+      -36.8,
+      -1096
+     ],
+     [
+      -63,
+      -1095.9
+     ],
+     [
+      -63.2,
+      -1104.5
+     ],
+     [
+      -60.8,
+      -1104.5
+     ]
+    ]
+   }
+  ],
+  "use": "shops and showrooms",
+  "front": "White terra cotta or stone, one wide bay forming the south half of a twin front shared with No. 398: tall dark glazing above the shop, a floor of four small arched windows, a dentilled cornice and a gabled ornamental parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "About 5 storeys under the parapet; the floor divisions inside the tall glazing cannot be counted for certain.",
+   "The 2004-05 demolition filing gives only 1 storey: the upper floors were probably removed after the photograph.",
+   "The records give no building year."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 6-storey tenement of 22.2 m. An ornate white 5-storey commercial front (half of a twin) stood here."
+ },
+ {
+  "lot": "1-00838-0046",
+  "lotToday": [
+   7501
+  ],
+  "bin": [
+   "1015936"
+  ],
+  "gameId": [
+   947
+  ],
+  "address": "398 Fifth Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1015936",
+    "areaM2": 199,
+    "outline": [
+     [
+      -60.9,
+      -1112.7
+     ],
+     [
+      -36.8,
+      -1112.9
+     ],
+     [
+      -36.8,
+      -1104.5
+     ],
+     [
+      -60.8,
+      -1104.5
+     ],
+     [
+      -60.9,
+      -1112.7
+     ]
+    ]
+   }
+  ],
+  "use": "shops and showrooms",
+  "front": "White terra cotta or stone, one wide bay forming the north half of a twin front shared with No. 396: tall dark glazing above the shop, a floor of four small arched windows, a dentilled cornice and a gabled ornamental parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 46",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "About 5 storeys under the parapet; the floor divisions inside the tall glazing cannot be counted for certain.",
+   "The 2004-05 demolition filing gives only 1 storey: the upper floors were probably removed after the photograph.",
+   "The records give no building year.",
+   "1980s sign: San Michel."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 6-storey tenement of 22.2 m. An ornate white 5-storey commercial front (half of a twin) stood here."
+ },
+ {
+  "lot": "1-00838-0047",
+  "lotToday": null,
+  "bin": [
+   "1015937"
+  ],
+  "gameId": [],
+  "address": "400 Fifth Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2005,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": [
+   {
+    "bin": "1015937",
+    "areaM2": 300,
+    "outline": [
+     [
+      -73.3,
+      -1114.3
+     ],
+     [
+      -73.6,
+      -1121
+     ],
+     [
+      -36.9,
+      -1121.2
+     ],
+     [
+      -36.8,
+      -1112.9
+     ],
+     [
+      -60.9,
+      -1112.7
+     ],
+     [
+      -70.4,
+      -1112.6
+     ],
+     [
+      -70.5,
+      -1114.4
+     ],
+     [
+      -73.3,
+      -1114.3
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Narrow plain front, one bay of wide ribbon windows: five floors of metal-framed windows, pale above and dark below, a dark panel above the roof line, and a tall shop front under a long sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 47",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "About 6 storeys counted in the photograph; the 2004 demolition filing gives 1 storey, 20 ft, so it was probably cut down later.",
+   "The records give no building year or height.",
+   "1980s sign: Jimmy's Music World."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A narrow building of about 6 storeys stood between the twin front and the corner of the Stewart building."
+ },
+ {
+  "lot": "1-00838-0048",
+  "lotToday": null,
+  "bin": [
+   "1015938"
+  ],
+  "gameId": [
+   3593
+  ],
+  "address": "402-404 Fifth Avenue, SW corner of W 37th St",
+  "name": "Stewart & Company Building",
+  "built": "1914",
+  "builtSource": "landmark record (LPC): Warren & Wetmore",
+  "demolished": null,
+  "heightM": 44.9,
+  "storeys": 9,
+  "footprint": "as in the game",
+  "use": "shops, offices above",
+  "front": "Cream terra cotta: five bays on Fifth, seven floors of wide windows over a second floor with a row of round medallions and shops at the sidewalk; a strong flat cornice. On 37th Street many narrow bays with a tall arcade of arches at the base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph shows 9 storeys (counted twice), as the records do; the game has 12 floors at the same 44.9 m.",
+   "1980s sign: medallion panels over the shops."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0054",
+  "lotToday": [
+   54
+  ],
+  "bin": [
+   "1015939"
+  ],
+  "gameId": [
+   3592
+  ],
+  "address": "4 West 37th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 23.2,
+  "storeys": 6,
+  "footprint": [
+   {
+    "bin": "1015939",
+    "areaM2": 194,
+    "outline": [
+     [
+      -80.3,
+      -1140.1
+     ],
+     [
+      -79.9,
+      -1111
+     ],
+     [
+      -82,
+      -1110.9
+     ],
+     [
+      -86.2,
+      -1110.9
+     ],
+     [
+      -86.2,
+      -1111.8
+     ],
+     [
+      -86.3,
+      -1118.8
+     ],
+     [
+      -86.5,
+      -1141.9
+     ],
+     [
+      -80.3,
+      -1141.9
+     ],
+     [
+      -80.3,
+      -1140.1
+     ]
+    ]
+   }
+  ],
+  "use": "lofts and showrooms",
+  "front": "Old stone-fronted loft of the pair: masonry piers with toothed quoins, large divided windows, a cornice over the upper floor; the base is hidden behind a truck.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 54",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys (6) are from the 2015 demolition filings; the base is hidden.",
+   "Which part of the photograph is No. 4 is read from the street direction (east half): check.",
+   "The top of the picture is cut off."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has one invented 1-storey building of 4.7 m. Two 6-storey lofts (about 23 m) stood here."
+ },
+ {
+  "lot": "1-00838-0054",
+  "lotToday": [
+   54
+  ],
+  "bin": [
+   "1015940"
+  ],
+  "gameId": [
+   3592
+  ],
+  "address": "6 West 37th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 23.8,
+  "storeys": 6,
+  "footprint": [
+   {
+    "bin": "1015940",
+    "areaM2": 206,
+    "outline": [
+     [
+      -86.5,
+      -1141.9
+     ],
+     [
+      -86.3,
+      -1118.8
+     ],
+     [
+      -86.2,
+      -1111.8
+     ],
+     [
+      -93,
+      -1111.8
+     ],
+     [
+      -93.2,
+      -1131.6
+     ],
+     [
+      -93.4,
+      -1141.8
+     ],
+     [
+      -86.5,
+      -1141.9
+     ]
+    ]
+   }
+  ],
+  "use": "lofts and showrooms",
+  "front": "Old loft of the pair: darker front with a pale central pier, tall dark windows in two bays, a band cornice near the top; the base is hidden behind a truck.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 54",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys (6) are from the 2015 demolition filings; the base is hidden.",
+   "Which part of the photograph is No. 6 is read from the street direction (west half): check.",
+   "The top of the picture is cut off."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has one invented 1-storey building of 4.7 m. Two 6-storey lofts (about 23 m) stood here."
+ },
+ {
+  "lot": "1-00838-0056",
+  "lotToday": null,
+  "bin": [
+   "1015941"
+  ],
+  "gameId": [
+   1817
+  ],
+  "address": "8 West 37th Street",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 36.6,
+  "storeys": 10,
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Light stone or terra cotta, three tall bays of dark windows between continuous pale piers, a cornice with two floors above it and a small shaped crest at the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 56",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The floors in the dark bays cannot be counted; 10 is the records' number."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0058",
+  "lotToday": null,
+  "bin": [
+   "1015942"
+  ],
+  "gameId": [
+   1892
+  ],
+  "address": "12 West 37th Street",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.8,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Light stone, three bays of paired windows: a base with a tall two-storey stone frame, a floor with round ornaments between two cornices, a regular shaft and a top cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0060",
+  "lotToday": null,
+  "bin": [
+   "1015943"
+  ],
+  "gameId": [
+   3075
+  ],
+  "address": "16 West 37th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shop, lofts above",
+  "front": "Light painted masonry, one wide bay: three floors of wide many-paned windows in projecting frames, window air conditioners; dark shop front with a sign band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 60",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a hair goods importer."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0061",
+  "lotToday": null,
+  "bin": [
+   "1015944"
+  ],
+  "gameId": [
+   1206
+  ],
+  "address": "18 West 37th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow dark brick house with a Flemish stepped gable and a small attic window; two floors of two double-hung windows under it; a later flat front with signs covers the lower two storeys.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 61",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: V.C.C. Deli & Grocery."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0062",
+  "lotToday": null,
+  "bin": [
+   "1015945"
+  ],
+  "gameId": [
+   2039
+  ],
+  "address": "20 West 37th Street",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.8,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Light stone or terra cotta: three bays divided by continuous pale piers, a base of several storeys under a cornice, blank pale side wall on one side.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0065",
+  "lotToday": null,
+  "bin": [
+   "1015946"
+  ],
+  "gameId": [
+   2780
+  ],
+  "address": "26 West 37th Street",
+  "name": null,
+  "built": 1931,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 8.9,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "shop",
+  "front": "Modern two-storey front: a screen of dark vertical fins at the top, recessed dark glazing on the second floor, a band of cream ribbed panels and a glass shop front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 65",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: grand opening banner; the front looks newly fitted, so its 1974 look may differ (records: built 1931)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0066",
+  "lotToday": [
+   66
+  ],
+  "bin": [],
+  "gameId": [
+   4007
+  ],
+  "address": "28-30 West 37th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "not known",
+  "use": "parking lot",
+  "front": "Open parking lot with rows of cars and a two-level car rack at the back; blank side walls on both sides.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 66",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was it already a parking lot in 1974?",
+   "The records have a new building of 1996 here and nothing older."
+  ],
+  "verdict": "should not exist",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0068",
+  "lotToday": null,
+  "bin": [
+   "1015948"
+  ],
+  "gameId": [
+   760
+  ],
+  "address": "32 West 37th Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.1,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "lofts, garage or shop below",
+  "front": "Dark masonry with rows of round-headed windows in three bays under a heavy dark cornice, a large dark second-floor opening, plain blank side wall; open ground-floor entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 68",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: vertical PARK sign."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0069",
+  "lotToday": null,
+  "bin": [
+   "1015949"
+  ],
+  "gameId": [
+   658
+  ],
+  "address": "34 West 37th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 14.6,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "White painted masonry, three windows on the top floor under a tall ornamented shaped parapet; black fire escape; lower floors refaced with a modern dark glazed front and shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph may show 5 storeys (the glazed front could hold two floors); the records and the game have 4."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0070",
+  "lotToday": null,
+  "bin": [
+   "1015950"
+  ],
+  "gameId": [
+   533
+  ],
+  "address": "36-38 West 37th Street",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.3,
+  "storeys": 10,
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Light stone front richly modelled with arched openings in the two-storey base and near the top, a band cornice over the base and a heavy projecting top cornice; large blank pale side wall on the east.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 70",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 13 floors, the records 10 (same 49.3 m); the floors cannot be counted for certain in the steep view."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0072",
+  "lotToday": null,
+  "bin": [
+   "1015951"
+  ],
+  "gameId": [
+   2010
+  ],
+  "address": "40-42 West 37th Street",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 51.9,
+  "storeys": 13,
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Masonry loft tower: a two-storey base with wide openings under a cornice, a darker shaft of close-set windows with many air conditioners between pale edge piers.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 72",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0074",
+  "lotToday": [
+   74
+  ],
+  "bin": [
+   "1080729"
+  ],
+  "gameId": [
+   1432
+  ],
+  "address": "44 West 37th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2015,
+  "heightM": 15.8,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1080729",
+    "areaM2": 158,
+    "outline": [
+     [
+      -217.2,
+      -1139.3
+     ],
+     [
+      -216.9,
+      -1114.1
+     ],
+     [
+      -222.8,
+      -1114
+     ],
+     [
+      -223.1,
+      -1114
+     ],
+     [
+      -223.1,
+      -1114.5
+     ],
+     [
+      -223.4,
+      -1139.3
+     ],
+     [
+      -217.2,
+      -1139.3
+     ]
+    ]
+   }
+  ],
+  "use": "shop, showroom, floors above",
+  "front": "The east half of one low front: white painted brick with two double-hung windows on each of the third and fourth floors, under a flat dark cornice; a full-width glass and dark metal showroom front on the second floor; shops and awnings below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 74",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: heros and hot plates."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has one invented 6-storey tenement of 22.2 m over both houses and their neighbor's lot. A low white 4-storey house stood here."
+ },
+ {
+  "lot": "1-00838-0074",
+  "lotToday": [
+   74
+  ],
+  "bin": [
+   "1080730"
+  ],
+  "gameId": [
+   1432
+  ],
+  "address": "46 West 37th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2015,
+  "heightM": 16.5,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1080730",
+    "areaM2": 138,
+    "outline": [
+     [
+      -223.4,
+      -1139.3
+     ],
+     [
+      -223.1,
+      -1114.5
+     ],
+     [
+      -223.1,
+      -1114
+     ],
+     [
+      -228.6,
+      -1114
+     ],
+     [
+      -228.7,
+      -1123.5
+     ],
+     [
+      -228.9,
+      -1139.2
+     ],
+     [
+      -223.4,
+      -1139.3
+     ]
+    ]
+   }
+  ],
+  "use": "shop, showroom, floors above",
+  "front": "The west half of one low front: white painted brick with two double-hung windows on each of the third and fourth floors, under a flat dark cornice; a full-width glass and dark metal showroom front on the second floor; shops and awnings below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 74",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Nos. 44 and 46 read as one front in the photograph."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has one invented 6-storey tenement of 22.2 m over both houses and their neighbor's lot. A low white 4-storey house stood here."
+ },
+ {
+  "lot": "1-00838-0076",
+  "lotToday": null,
+  "bin": [
+   "1015952"
+  ],
+  "gameId": [
+   965
+  ],
+  "address": "48 West 37th Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 71.3,
+  "storeys": 18,
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Tall beige-gray masonry tower with a two-storey base of wide glazing under a light band, a long side wall with single windows and stepped setbacks near the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 76",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00838-0083",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1015953"
+  ],
+  "gameId": [
+   3390
+  ],
+  "address": "62 West 37th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2014,
+  "heightM": 17.1,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1015953",
+    "areaM2": 201,
+    "outline": [
+     [
+      -274,
+      -1139.6
+     ],
+     [
+      -273.8,
+      -1119
+     ],
+     [
+      -275.3,
+      -1119
+     ],
+     [
+      -275.2,
+      -1111
+     ],
+     [
+      -275.1,
+      -1108
+     ],
+     [
+      -281.8,
+      -1107.9
+     ],
+     [
+      -281.9,
+      -1113.8
+     ],
+     [
+      -280.3,
+      -1113.8
+     ],
+     [
+      -280.4,
+      -1120.6
+     ],
+     [
+      -280.6,
+      -1139.5
+     ],
+     [
+      -274,
+      -1139.6
+     ]
+    ]
+   }
+  ],
+  "use": "shops, apartments or lofts above",
+  "front": "Red-brown brick walk-up, three bays of arched-headed double-hung windows, dark bracketed cornice, black fire escape down the middle, wider windows on the second floor, shop fronts with signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00838/0083.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 838 lot 83",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give no building year."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 5-storey tenement of 18.7 m (the same invented building also covers part of lot 10); the real house was 17.1 m."
+ },
+ {
+  "lot": "1-00838-7503",
+  "lotToday": null,
+  "bin": [
+   "1015925"
+  ],
+  "gameId": [
+   717
+  ],
+  "address": "35 West 36th Street",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.5,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of its own. It shows partly at the edge of the photographs of lots 20 and 24: beige-gray masonry with wide windows."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

@@ -259,6 +259,58 @@
      ]
     }
    ]
+  },
+  {
+   "building": 357,
+   "new": false,
+   "replaces": [
+    358,
+    357
+   ],
+   "lot": "851/59",
+   "name": null,
+   "address": "20 East 23rd Street",
+   "built": null,
+   "storeys": "5 seen (low ground floor and 4 above); demolition filing 4",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 12.2,
+     "ring": [
+      [
+       132.9,
+       -17.3
+      ],
+      [
+       140.7,
+       -17.4
+      ],
+      [
+       140.7,
+       -16.4
+      ],
+      [
+       140.6,
+       -16.5
+      ],
+      [
+       140.6,
+       4.8
+      ],
+      [
+       133.1,
+       4.9
+      ],
+      [
+       132.9,
+       -17.3
+      ]
+     ]
+    }
+   ]
   }
  ]
 }

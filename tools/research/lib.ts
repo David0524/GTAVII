@@ -69,15 +69,17 @@ export function gameBuildings(): GameBuilding[] {
   return [...out.values()];
 }
 
-export interface City { buildings: CityBuilding[]; pluto: Map<string, any>; plutoPoint: Map<string, P>; lpc: Map<string, any[]>; jobs: Map<string, any[]> }
+export interface City { buildings: CityBuilding[]; pluto: Map<string, any>; plutoPoint: Map<string, P>; lpc: Map<string, any[]>; jobs: Map<string, any[]>; alterations: Map<string, any[]> }
 export async function city(): Promise<City> {
   const bb = regionBBox(60), inBox = `within_box(the_geom, ${bb.n}, ${bb.w}, ${bb.s}, ${bb.e})`;
-  const [now, old, plutoRows, lpcRows, jobRows] = await Promise.all([
+  const [now, old, plutoRows, lpcRows, jobRows, altRows] = await Promise.all([
     rows('footprints_now', '5zhs-2jue', { $where: inBox }, 'geojson'),
     rows('footprints_demolished', 'ipkp-snf6', { $where: inBox }, 'geojson'),
     rows('pluto', '64uk-42ks', { $where: `borough='MN' AND latitude between ${bb.s} and ${bb.n} AND longitude between ${bb.w} and ${bb.e}`, $select: 'bbl,address,yearbuilt,yearalter1,yearalter2,numfloors,numbldgs,landuse,bldgclass,lotarea,lotfront,lotdepth,latitude,longitude,histdist,landmark' }),
     rows('landmarks', 'gpmc-yuvp', { $where: `borough='MN'`, $select: 'bin,bbl,block,lot,des_addres,circa,date_low,date_high,date_combo,arch_build,style_prim,mat_prim,mat_sec,altered,alt_date_1,use_orig,build_type,build_nme,notes,hist_dist,lm_orig,lm_new' }),
     rows('dob_jobs', 'ic3t-wcy2', { $where: `borough='MANHATTAN' AND job_type in('DM','NB') AND block between '00765' AND '01325'`, $select: 'job__,job_type,bin__,house__,street_name,block,lot,pre__filing_date,existingno_of_stories,existing_height,proposed_no_of_stories,job_status_descrp' }),
+    // major alterations that state the height before and after: shows which buildings grew (filings since about 1989)
+    rows('dob_alterations', 'ic3t-wcy2', { $where: `borough='MANHATTAN' AND job_type='A1' AND block between '00765' AND '01325' AND existing_height > '0'`, $select: 'job__,house__,street_name,block,lot,bin__,pre__filing_date,existingno_of_stories,existing_height,proposed_no_of_stories,proposed_height,job_status_descrp' }),
   ]);
   const buildings: CityBuilding[] = [];
   const add = (f: any, historic: boolean) => {
@@ -95,7 +97,7 @@ export async function city(): Promise<City> {
   const pluto = new Map<string, any>(), plutoPoint = new Map<string, P>();
   for (const r of plutoRows) { const k = String(Math.round(+r.bbl)); pluto.set(k, r); plutoPoint.set(k, project(+r.longitude, +r.latitude)); }
   const group = (rs: any[], key: (r: any) => string) => { const m = new Map<string, any[]>(); for (const r of rs) { const k = key(r); (m.get(k) ?? m.set(k, []).get(k)!).push(r); } return m; };
-  return { buildings, pluto, plutoPoint, lpc: group(lpcRows, (r) => String(+r.block)), jobs: group(jobRows, (r) => String(+r.block)) };
+  return { buildings, pluto, plutoPoint, lpc: group(lpcRows, (r) => String(+r.block)), jobs: group(jobRows, (r) => String(+r.block)), alterations: group(altRows, (r) => String(+r.block)) };
 }
 
 /** Did it stand in summer 1974, going by the records alone? '?' = no year in any record. */

@@ -534,13 +534,13 @@
    "1000000"
   ],
   "gameId": [],
-  "address": "Small record north of 200 Fifth Avenue, at West 24th Street",
+  "address": "Footbridge over West 24th Street, from 200 Fifth Avenue to 1107 Broadway",
   "name": null,
   "built": null,
   "builtSource": null,
   "demolished": 2016,
   "heightM": 38.1,
-  "storeys": "not known (38 m high in the record)",
+  "storeys": 1,
   "footprint": [
    {
     "bin": "1000000",
@@ -609,18 +609,28 @@
     ]
    }
   ],
-  "use": "not known",
-  "front": null,
+  "use": "closed footbridge between the two toy buildings",
+  "front": "Closed bridge high above the street, dark band with windows; seen at the left edge of the 1980s photograph of 1107 Broadway.",
   "sides": null,
   "shops1974": [],
   "changes": null,
-  "photos": [],
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00826/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 826 lot 37",
+    "date": "c. 1982-1987",
+    "shows": "bridge at the left edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
   "confidence": "D",
   "openQuestions": [
-   "The outline lies beyond the block line, over the street: it may be a bridge to 1107 Broadway. Not confirmed; check before building anything."
+   "Year built and storey it joins: not found. In 1974 likely, not proven."
   ],
   "verdict": "missing",
-  "why": "The game has nothing on this outline (115 m2, 38.1 m, gone 2016)."
+  "why": "The game has nothing over W 24th Street. A closed footbridge joined the two toy buildings in the 1980s.",
+  "noMass": "a bridge, not a building: its underside is high above the street"
  },
  {
   "lot": "1-00825-0052",

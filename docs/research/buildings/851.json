@@ -903,7 +903,7 @@
   "built": null,
   "builtSource": null,
   "demolished": 2006,
-  "heightM": null,
+  "heightM": 12.2,
   "storeys": "5 seen (low ground floor and 4 above); demolition filing 4",
   "footprint": [
    {
@@ -958,7 +958,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "The demolition filing gives 4 storeys and 40 ft; the photograph shows 5 window levels."
+   "The demolition filing gives 4 storeys and 40 ft; the photograph shows 5 window levels.",
+   "Height: 40 ft (12.2 m) by the demolition filing for 4 storeys; with the 5 window levels of the photograph about 15 m is more likely."
   ],
   "verdict": "wrong building",
   "why": "The game has invented lofts of 13 and 14 storeys (47 to 50 m). A pale 5-level house with arched windows stood here, about 12 to 18 m high."

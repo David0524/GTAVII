@@ -222,8 +222,10 @@
    "verdict": "wrong building",
    "why": "The game has invented lofts of 13 and 14 storeys (47 to 50 m). A pale 5-level house with arched windows stood here, about 12 to 18 m high.",
    "open": [
-    "The demolition filing gives 4 storeys and 40 ft; the photograph shows 5 window levels."
-   ]
+    "The demolition filing gives 4 storeys and 40 ft; the photograph shows 5 window levels.",
+    "Height: 40 ft (12.2 m) by the demolition filing for 4 storeys; with the 5 window levels of the photograph about 15 m is more likely."
+   ],
+   "heightM": 12.2
   },
   "60": {
    "address": "18 East 23rd Street",
