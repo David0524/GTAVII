@@ -2,9 +2,9 @@
 
 > A second set of every line, rendered with **Kokoro-82M** (Apache-2.0 weights; stock voices only, no cloning), ships in `public/audio/voice_kokoro/` behind `?voice=kokoro` until approved. Model hash, licence, training-data note, cast and settings: `docs/AUDIO_SOURCES_VOICES_KOKORO.md` and docs/licenses/ASSETS.md.
 
-Every file in `public/audio/voice/` is rendered by `tools/audio/voices.ts` from the narrative team's text (`content/` on `claude/sharp-maxwell-jnb6hr`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR `.webm`; AAC-LC 20 kb/s at 16 kHz `.m4a`). Last render: 2026-12-23. Generated; do not edit by hand.
+Every file in `public/audio/voice/` is rendered by `tools/audio/voices.ts` from the narrative team's text (`content/` on `claude/sharp-maxwell-jnb6hr`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR `.webm`; AAC-LC 20 kb/s at 16 kHz `.m4a`). Last render: 2026-12-24. Generated; do not edit by hand.
 
-Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 min, Opus 37.6 MB, AAC 65.2 MB.
+Totals: 8427 lines in 57 banks (`public/audio/voice/<bank>.{webm,m4a}`), 309.1 min, Opus 38.7 MB, AAC 67.2 MB.
 
 | Key | Bank | Speaker | Emotion | eSpeak voice | Seconds |
 |---|---|---|---|---|---|
@@ -164,8 +164,8 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | dd25e56756cf8538 | mission.8-a0e1e807 | char.claudette_bijou | radio | wasm en-us+f1 p68 s174 +dir | 4.78 |
 | ece80db4278cb94b | mission.1-da064a43 | char.claudette_bijou | formal | wasm en-us+f1 p68 s174 | 3.84 |
 | 007b91fe01d14487 | route.0-a09d9dfd | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 1.50 |
-| 00b67b847680ed6d | barks.16-935a78b1 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 +dir | 3.19 |
-| 00ec9ec7d44002d6 | tails.1-292e67ce | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.99 |
+| 00b67b847680ed6d | barks.17-eebfe43f | char.delphine_moore | dry | wasm en-us+f4 p66 s172 +dir | 3.19 |
+| 00ec9ec7d44002d6 | mission.10-db21722d | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.99 |
 | 010656fd159bfbb2 | misc.1-572e0813 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.26 |
 | 018963142af3822d | mission.1-da064a43 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.90 |
 | 025e028797650b56 | misc.1-572e0813 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.41 |
@@ -186,7 +186,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 1121cf6cdfae0029 | misc.1-572e0813 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.60 |
 | 11c5169f9075da1c | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | 11f4cbf3ff476394 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
-| 11f6fb8b2a488820 | barks.16-935a78b1 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 +dir | 3.20 |
+| 11f6fb8b2a488820 | barks.17-eebfe43f | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 +dir | 3.20 |
 | 12857e3a00670acf | misc.0-23b5f4fe | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.27 |
 | 135a44bb290f6ab0 | mission.3-e3c063f0 | char.delphine_moore | noticing | wasm en-us+f4 p66 s172 ~dry | 4.34 |
 | 1395f8d1f894dbce | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.90 |
@@ -210,7 +210,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 23eaa9cd0257f8e8 | misc.2-eb337d65 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.03 |
 | 246304c5765bf668 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 25e71cbf3cc4db1c | mission.2-6f660037 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.45 |
-| 2602b77dfc901406 | barks.16-935a78b1 | char.delphine_moore | miserable | wasm en-us+f4 p66 s172 ~sad +dir | 5.41 |
+| 2602b77dfc901406 | barks.17-eebfe43f | char.delphine_moore | miserable | wasm en-us+f4 p66 s172 ~sad +dir | 5.41 |
 | 27ec957b182569b0 | mission.3-e3c063f0 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.77 |
 | 2836f2003d655237 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.00 |
 | 28c5b667ccd1cb92 | mission.5-08e9584f | char.delphine_moore | bright | wasm en-us+f4 p66 s172 ~cheerful | 4.71 |
@@ -237,10 +237,10 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 4b0bf44c990fd087 | misc.2-eb337d65 | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 1.80 |
 | 4c4be2a7d8213dc6 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.79 |
 | 4cb8f136d823c575 | mission.2-6f660037 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 3.85 |
-| 4e0a1980fd06f8f9 | barks.16-935a78b1 | char.delphine_moore | tired | wasm en-us+f4 p66 s172 +dir | 4.44 |
+| 4e0a1980fd06f8f9 | barks.17-eebfe43f | char.delphine_moore | tired | wasm en-us+f4 p66 s172 +dir | 4.44 |
 | 4f38e1a914bef8a2 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | 4fcedbdf866d4bba | scenes.6-982ed3cf | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.20 |
-| 5019465d66e6e264 | tails.1-292e67ce | char.delphine_moore | steady | wasm en-us+f4 p66 s172 ~dry | 4.67 |
+| 5019465d66e6e264 | mission.10-db21722d | char.delphine_moore | steady | wasm en-us+f4 p66 s172 ~dry | 4.67 |
 | 519cebf9941153c8 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.00 |
 | 51a766de3b7d9141 | misc.2-eb337d65 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.61 |
 | 51f4988a43e670f9 | mission.8-a0e1e807 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.97 |
@@ -268,17 +268,17 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 6219adb23c6c630d | misc.2-eb337d65 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.40 |
 | 623f7c8f6942da9e | mission.9-196ce65b | char.delphine_moore | honest | wasm en-us+f4 p66 s172 ~serious | 5.28 |
 | 6240a2ca0be7d92d | mission.3-e3c063f0 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.63 |
-| 62428b202230847f | tails.1-292e67ce | char.delphine_moore | steady | wasm en-us+f4 p66 s172 ~dry | 5.26 |
+| 62428b202230847f | mission.10-db21722d | char.delphine_moore | steady | wasm en-us+f4 p66 s172 ~dry | 5.26 |
 | 679025332628664a | misc.0-23b5f4fe | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.95 |
 | 67c05f530cf946f2 | scenes.0-4e3bb25f | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 4.25 |
 | 68f45d0820d8cf25 | mission.2-6f660037 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 2.89 |
 | 6a22ff6e8c292ff3 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.90 |
-| 6a53d302528f7a39 | tails.1-292e67ce | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.56 |
+| 6a53d302528f7a39 | mission.10-db21722d | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.56 |
 | 6a8a0e58d86e8b53 | scenes.7-34775c77 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.37 |
 | 6c0ecbfd703ec616 | mission.1-da064a43 | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 4.17 |
 | 6c4692e68d3bf3cb | misc.1-572e0813 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.15 |
 | 6e2b41af64f8e014 | scenes.0-4e3bb25f | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.78 |
-| 6ed9892682bc8a55 | tails.1-292e67ce | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 5.92 |
+| 6ed9892682bc8a55 | mission.10-db21722d | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 5.92 |
 | 6fa843aedadf9e89 | mission.1-da064a43 | char.delphine_moore | noticing | wasm en-us+f4 p66 s172 ~dry | 4.74 |
 | 70676891a249113a | misc.2-eb337d65 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.93 |
 | 7136c6525257dfcd | scenes.7-34775c77 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.92 |
@@ -290,14 +290,14 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 744e3af608366967 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.69 |
 | 75b04999058766f8 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | 766c9fa487b0603b | misc.1-572e0813 | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 2.42 |
-| 7747f40ac4df365d | tails.1-292e67ce | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 4.53 |
+| 7747f40ac4df365d | mission.10-db21722d | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 4.53 |
 | 77e21aa6b2167375 | mission.2-6f660037 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.76 |
 | 790dcfba69ba6961 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 7a09ce94461597c1 | mission.3-e3c063f0 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 5.02 |
 | 7ccfdc54b9291f77 | mission.5-08e9584f | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.30 |
 | 7cf1595a91a4f927 | mission.1-da064a43 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.53 |
 | 7ea67eab1b36cf34 | misc.1-572e0813 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.17 |
-| 7ee78e7debbdc5a0 | barks.3-60d5353e | char.delphine_moore | cold | wasm en-us+f4 p66 s172 +dir | 4.02 |
+| 7ee78e7debbdc5a0 | barks.3-6f37da06 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 +dir | 4.02 |
 | 7f95ac145a246b6f | misc.1-572e0813 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.00 |
 | 8040a9c064902eeb | misc.2-eb337d65 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 2.38 |
 | 80c9eda7bd504b94 | mission.5-08e9584f | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.65 |
@@ -308,19 +308,19 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 84a8a240e2b71a61 | mission.2-6f660037 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.24 |
 | 852eccfb0619fb30 | misc.2-eb337d65 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.05 |
 | 85a4cba6c9fb1ef5 | mission.6-231b3ee3 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 3.45 |
-| 866a81becfb1aadf | tails.1-292e67ce | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.57 |
+| 866a81becfb1aadf | mission.10-db21722d | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.57 |
 | 869b216c3994b571 | misc.1-572e0813 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.10 |
-| 86d1c553d56a03f6 | tails.1-292e67ce | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 6.48 |
+| 86d1c553d56a03f6 | mission.10-db21722d | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 6.48 |
 | 87aee671c54cabd0 | misc.1-572e0813 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 1.70 |
 | 888a5d15de5276a8 | misc.0-23b5f4fe | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.35 |
 | 8ae8a10f796c75e8 | mission.2-6f660037 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 5.79 |
 | 8cc35e3990a098f4 | misc.1-572e0813 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.78 |
 | 8cdd25c080661739 | mission.3-e3c063f0 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.64 |
 | 904aaa46b1082f03 | misc.2-eb337d65 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.83 |
-| 90de554ff2f156dc | tails.1-292e67ce | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.80 |
+| 90de554ff2f156dc | mission.10-db21722d | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.80 |
 | 920006941e790ad1 | mission.2-6f660037 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 5.41 |
 | 9203d105c4eab036 | misc.2-eb337d65 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.77 |
-| 920bae4006940987 | tails.1-292e67ce | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.60 |
+| 920bae4006940987 | mission.10-db21722d | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.60 |
 | 92b2dc936c01e152 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.10 |
 | 93f5e663ae961fe8 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 943dc275b6171450 | mission.3-e3c063f0 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.39 |
@@ -328,7 +328,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 97879a462af6383d | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 97af84c3ba49ea58 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 97f00274015f70c3 | misc.2-eb337d65 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 3.03 |
-| 97f74d566d16c6e3 | tails.1-292e67ce | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 7.50 |
+| 97f74d566d16c6e3 | mission.10-db21722d | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 7.50 |
 | 97ff990c92d761f3 | mission.3-e3c063f0 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.57 |
 | 9d8f14aefca8860b | mission.8-a0e1e807 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.47 |
 | 9eb239ece1143827 | misc.1-572e0813 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.35 |
@@ -340,7 +340,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | a2c3eefa4281c6fd | mission.2-6f660037 | char.delphine_moore | shouting | wasm en-us+f4 p66 s172 ~angry | 2.19 |
 | a2fff161242aea96 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.50 |
 | a301543df06c262a | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.60 |
-| a3040ff4c9ee9025 | tails.1-292e67ce | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.45 |
+| a3040ff4c9ee9025 | mission.10-db21722d | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.45 |
 | a421ec2cd3d2d09f | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | a5abd12dc6938948 | mission.7-475de685 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.61 |
 | a76042c030fe534f | mission.3-e3c063f0 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.97 |
@@ -348,8 +348,8 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | a7cc2675b720a2e6 | mission.7-475de685 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.89 |
 | a805468ddcf21328 | misc.1-572e0813 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 4.48 |
 | a889f6edb85c89f0 | mission.4-350d534b | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.70 |
-| a98fe0eb5b3d433c | tails.1-292e67ce | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.15 |
-| ab9b3056d9fb93af | tails.1-292e67ce | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 5.20 |
+| a98fe0eb5b3d433c | mission.10-db21722d | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.15 |
+| ab9b3056d9fb93af | mission.10-db21722d | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 5.20 |
 | ac8c818dd4a15160 | mission.5-08e9584f | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 5.42 |
 | adcd5d8e8dc9cf4d | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.90 |
 | ae0fa1e226e808a3 | misc.1-572e0813 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.02 |
@@ -383,7 +383,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | c9cf35a7a078e506 | mission.3-e3c063f0 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.18 |
 | c9e5a1f8d80ca733 | mission.2-6f660037 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.74 |
 | ca59d25bd06ca24e | mission.7-475de685 | char.delphine_moore | tired | wasm en-us+f4 p66 s172 | 5.48 |
-| cac5de059ab77360 | tails.1-292e67ce | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.42 |
+| cac5de059ab77360 | mission.10-db21722d | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.42 |
 | cb84f19b208eac9e | misc.2-eb337d65 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.18 |
 | ccc311040a346921 | scenes.4-38bf6945 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.99 |
 | d0c15d199a29e932 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
@@ -398,12 +398,12 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | df78328cc2054397 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | dfded45f23faf860 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.90 |
 | e6d9acd1d6ad968a | misc.2-eb337d65 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 1.80 |
-| e6e757110989b136 | barks.16-935a78b1 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 +dir | 4.65 |
+| e6e757110989b136 | barks.17-eebfe43f | char.delphine_moore | warm | wasm en-us+f4 p66 s172 +dir | 4.65 |
 | e6fbc845ea6217c2 | mission.3-e3c063f0 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.13 |
 | e73df1a2c8bf62cf | scenes.1-3cae7945 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 5.66 |
 | e7415fb46f0a747d | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | e839e317b3e148e2 | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.53 |
-| e9abba31a6197bc6 | tails.1-292e67ce | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.51 |
+| e9abba31a6197bc6 | mission.10-db21722d | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.51 |
 | ea02cf62688120b5 | misc.1-572e0813 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.74 |
 | ea1c7d680f4ecb11 | mission.8-a0e1e807 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.22 |
 | ec733651082ae818 | misc.0-23b5f4fe | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 4.33 |
@@ -427,7 +427,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | f74b5fe5b99ae31e | route.0-a09d9dfd | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | f95e7224f368331b | misc.0-23b5f4fe | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 2.30 |
 | f99722460ed35a35 | misc.1-572e0813 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.42 |
-| f9bff7340c5b519d | tails.1-292e67ce | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 beat1,0 | 1.50 |
+| f9bff7340c5b519d | mission.10-db21722d | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 beat1,0 | 1.50 |
 | f9e62a84373897f9 | scenes.1-3cae7945 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.61 |
 | fa4a77a67732bae5 | misc.2-eb337d65 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.05 |
 | fe64e4ceb4f294b5 | mission.5-08e9584f | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.25 |
@@ -539,7 +539,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | bb227bd6a3b079ed | scenes.0-4e3bb25f | char.earl_poole | slow | wasm en-us+klatt3 p28 s149 ~serious | 5.26 |
 | d824d271bb914722 | scenes.5-f248f624 | char.earl_poole | slow | wasm en-us+klatt3 p28 s149 ~serious | 7.10 |
 | ebb0a836489514d3 | mission.2-6f660037 | char.earl_poole | slow | wasm en-us+klatt3 p28 s149 ~serious | 5.31 |
-| 09c03ba9503fd1ba | tails.1-292e67ce | char.eleni_varelas | quiet | wasm en-us+klatt4 p54 s154 | 4.83 |
+| 09c03ba9503fd1ba | mission.10-db21722d | char.eleni_varelas | quiet | wasm en-us+klatt4 p54 s154 | 4.83 |
 | 0d14e31994ebd09a | mission.6-231b3ee3 | char.eleni_varelas | cold | wasm en-us+klatt4 p54 s154 | 3.87 |
 | 2c8f917dae6a56f8 | mission.6-231b3ee3 | char.eleni_varelas | dry | wasm en-us+klatt4 p54 s154 | 6.05 |
 | 323199045c1542c9 | mission.6-231b3ee3 | char.eleni_varelas | cold | wasm en-us+klatt4 p54 s154 | 5.59 |
@@ -554,7 +554,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 6fc9f6ff7a1a9a50 | mission.6-231b3ee3 | char.eleni_varelas | dry | wasm en-us+klatt4 p54 s154 | 4.20 |
 | 814531c979601668 | scenes.3-e35f1bb7 | char.eleni_varelas | dry | wasm en-us+klatt4 p54 s154 | 3.64 |
 | 91bb78fc978dc277 | misc.2-eb337d65 | char.eleni_varelas | low | wasm en-us+klatt4 p54 s154 | 3.92 |
-| a2d3b869bdf50dd4 | tails.1-292e67ce | char.eleni_varelas | dry | wasm en-us+klatt4 p54 s154 | 4.99 |
+| a2d3b869bdf50dd4 | mission.10-db21722d | char.eleni_varelas | dry | wasm en-us+klatt4 p54 s154 | 4.99 |
 | ac458f5af71a0bab | mission.5-08e9584f | char.eleni_varelas | cold | wasm en-us+klatt4 p54 s154 | 4.33 |
 | aff43f19fd85a68c | mission.9-196ce65b | char.eleni_varelas | softening | wasm en-us+klatt4 p54 s154 ~soft | 3.89 |
 | b1ab6f0dc35ac1f4 | mission.5-08e9584f | char.eleni_varelas | cold | wasm en-us+klatt4 p54 s154 | 6.29 |
@@ -720,15 +720,15 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 345ad586886179d5 | mission.7-475de685 | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 4.40 |
 | 3ba79b212a8012d2 | mission.7-475de685 | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 2.31 |
 | 6bbdce4e712d8759 | mission.4-350d534b | char.mi_sook_baek | satisfied | wasm en-us+f2 p64 s168 ~proud | 2.74 |
-| 7b2898a716b9bc2a | tails.1-292e67ce | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 5.03 |
+| 7b2898a716b9bc2a | mission.10-db21722d | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 5.03 |
 | 7c0377efcc361a80 | mission.3-e3c063f0 | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 3.32 |
 | 7ed5e40e01d9ed0b | scenes.0-4e3bb25f | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 5.39 |
-| a14f744151bc4ad6 | tails.1-292e67ce | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 3.62 |
-| a99996ab97c771a4 | tails.1-292e67ce | char.mi_sook_baek | dry | wasm en-us+f2 p64 s168 | 1.80 |
+| a14f744151bc4ad6 | mission.10-db21722d | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 3.62 |
+| a99996ab97c771a4 | mission.10-db21722d | char.mi_sook_baek | dry | wasm en-us+f2 p64 s168 | 1.80 |
 | ac14d202d432390d | scenes.5-f248f624 | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 4.85 |
 | cdd042b3780bfd18 | mission.4-350d534b | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 4.49 |
 | e08a224c904f7543 | mission.3-e3c063f0 | char.mi_sook_baek | sharp | wasm en-us+f2 p64 s168 ~crisp | 3.41 |
-| ea2fb8ff27afa272 | tails.1-292e67ce | char.mi_sook_baek | warm | wasm en-us+f2 p64 s168 | 2.59 |
+| ea2fb8ff27afa272 | mission.10-db21722d | char.mi_sook_baek | warm | wasm en-us+f2 p64 s168 | 2.59 |
 | 462ae784cca54bb3 | scenes.5-f248f624 | char.myrna_pelletier | pleased | wasm en-us+f1 p56 s155 ~warm | 6.58 |
 | 8e670833bb3d88a2 | scenes.5-f248f624 | char.myrna_pelletier | dry | wasm en-us+f1 p56 s155 | 5.38 |
 | e3c345881ee6e715 | scenes.5-f248f624 | char.myrna_pelletier | indignant | wasm en-us+f1 p56 s155 ~annoyed | 3.32 |
@@ -743,7 +743,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 0807f0520c8aaa39 | scenes.0-4e3bb25f | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.90 |
 | 0c5727b4194c90cf | mission.4-350d534b | char.nick_varelas | alarmed | wasm en-us+m7 p30 s152 | 3.37 |
 | 0db086488b3eb179 | misc.3-e5284d79 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 3.03 |
-| 0e147ac55957e51e | tails.1-292e67ce | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 6.70 |
+| 0e147ac55957e51e | mission.10-db21722d | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 6.70 |
 | 0f4c4b5a824e0541 | scenes.7-34775c77 | char.nick_varelas | humble | wasm en-us+m7 p30 s152 ~soft | 3.66 |
 | 0f5d0e5ee6068633 | scenes.0-4e3bb25f | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 3.05 |
 | 0f8a44af4613bbb4 | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.57 |
@@ -778,7 +778,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 2eea18cfa1872a3c | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.51 |
 | 2f682163d2a9b7ec | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.20 |
 | 31c333ad2debde9a | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.89 |
-| 32b371efa113f3c8 | tails.1-292e67ce | char.nick_varelas | gentle | wasm en-us+m7 p30 s152 ~soft | 2.72 |
+| 32b371efa113f3c8 | mission.10-db21722d | char.nick_varelas | gentle | wasm en-us+m7 p30 s152 ~soft | 2.72 |
 | 32cbd63dd5d6574c | scenes.4-38bf6945 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 6.42 |
 | 3450b9666c1b57f9 | mission.6-231b3ee3 | char.nick_varelas | low | wasm en-us+m7 p30 s152 +respell1 | 6.28 |
 | 34a921b3b4f9b398 | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 2.45 |
@@ -800,21 +800,21 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 420bf1e4ebf6baa5 | misc.0-23b5f4fe | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 4.22 |
 | 4402e6e88fcdda73 | scenes.0-4e3bb25f | char.nick_varelas | awkward | wasm en-us+m7 p30 s152 ~worried | 4.02 |
 | 4491fb1a4d38b9fd | misc.3-e5284d79 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 1.77 |
-| 44ee01fb3b3c05fa | tails.1-292e67ce | char.nick_varelas | wry | wasm en-us+m7 p30 s152 | 4.15 |
+| 44ee01fb3b3c05fa | mission.10-db21722d | char.nick_varelas | wry | wasm en-us+m7 p30 s152 | 4.15 |
 | 462f95088a6a4fd1 | mission.5-08e9584f | char.nick_varelas | impressed | wasm en-us+m7 p30 s152 ~annoyed | 3.44 |
 | 4754fa2f1039e4d6 | mission.8-a0e1e807 | char.nick_varelas | calm | wasm en-us+m7 p30 s152 ~dry | 5.18 |
 | 4798356a34ae9e61 | mission.5-08e9584f | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.41 |
 | 47a5c9f065d98a5f | mission.4-350d534b | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 3.07 |
 | 47f650b242349535 | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.86 |
 | 48249f6e73f3663b | mission.8-a0e1e807 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.31 |
-| 4866e77ed6a163d3 | barks.3-60d5353e | char.nick_varelas | panicked | wasm en-us+m7 p30 s152 +dir | 2.55 |
+| 4866e77ed6a163d3 | barks.3-6f37da06 | char.nick_varelas | panicked | wasm en-us+m7 p30 s152 +dir | 2.55 |
 | 4b69fd083bfdc227 | mission.6-231b3ee3 | char.nick_varelas | unconvincing | wasm en-us+m7 p30 s152 ~dry | 4.66 |
 | 4c1c33d88adbab83 | misc.3-e5284d79 | char.nick_varelas | rattled | wasm en-us+m7 p30 s152 | 4.80 |
 | 4d014fbeae6fb97b | scenes.7-34775c77 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 3.87 |
 | 4e0b837484419b1b | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.62 |
 | 4ee8deb9c5979382 | mission.5-08e9584f | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 2.03 |
 | 526cebe7ca180e76 | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.78 |
-| 54b6f1593e237cf0 | barks.16-935a78b1 | char.nick_varelas | groggy | wasm en-us+m7 p30 s152 ~weary +dir | 4.67 |
+| 54b6f1593e237cf0 | barks.17-eebfe43f | char.nick_varelas | groggy | wasm en-us+m7 p30 s152 ~weary +dir | 4.67 |
 | 5630ef40d0930d29 | mission.6-231b3ee3 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.09 |
 | 582220b3bce8b3be | mission.4-350d534b | char.nick_varelas | urgent | wasm en-us+m7 p30 s152 | 2.25 |
 | 586cb788eedd5d6b | mission.7-475de685 | char.nick_varelas | proud | wasm en-us+m7 p30 s152 | 4.54 |
@@ -838,12 +838,12 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 72c4d21965a1ac02 | misc.3-e5284d79 | char.nick_varelas | wry | wasm en-us+m7 p30 s152 | 2.52 |
 | 730b2f1aae7448c3 | mission.7-475de685 | char.nick_varelas | weary | wasm en-us+m7 p30 s152 | 1.00 |
 | 73fd0249509453f4 | mission.4-350d534b | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 4.79 |
-| 76a4192a87e3af01 | tails.1-292e67ce | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 6.79 |
+| 76a4192a87e3af01 | mission.10-db21722d | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 6.79 |
 | 77c175d9ba94e466 | scenes.6-982ed3cf | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 6.41 |
 | 7948d6832878bbe2 | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.12 |
 | 79834381671e06d4 | mission.9-196ce65b | char.nick_varelas | quiet | wasm en-us+m7 p30 s152 | 5.17 |
 | 7b475c4367766bcc | scenes.4-38bf6945 | char.nick_varelas | excited | wasm en-us+m7 p30 s152 ~urgent | 4.22 |
-| 7bfae23a940b7bcd | barks.16-935a78b1 | char.nick_varelas | miserable | wasm en-us+m7 p30 s152 ~sad +dir | 3.98 |
+| 7bfae23a940b7bcd | barks.17-eebfe43f | char.nick_varelas | miserable | wasm en-us+m7 p30 s152 ~sad +dir | 3.98 |
 | 7cf841aee79c04ad | misc.3-e5284d79 | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 2.07 |
 | 7e418e0279364545 | mission.9-196ce65b | char.nick_varelas | uncertain | wasm en-us+m7 p30 s152 ~worried | 4.07 |
 | 7ffd31bdc9e32bd0 | mission.9-196ce65b | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.32 |
@@ -854,12 +854,12 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 860dc2e1d1955aee | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.13 |
 | 88a955eed61474ed | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.09 |
 | 8939eb018e271e02 | mission.9-196ce65b | char.nick_varelas | ashamed | wasm en-us+m7 p30 s152 ~sad | 2.86 |
-| 8b1c62e6676a2ca5 | barks.16-935a78b1 | char.nick_varelas | proud | wasm en-us+m7 p30 s152 +dir | 4.60 |
+| 8b1c62e6676a2ca5 | barks.17-eebfe43f | char.nick_varelas | proud | wasm en-us+m7 p30 s152 +dir | 4.60 |
 | 8be4fa7672a0469f | misc.3-e5284d79 | char.nick_varelas | grim | wasm en-us+m7 p30 s152 ~cold | 2.45 |
 | 8bfff7d9eaf28cc6 | mission.7-475de685 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 2.03 |
 | 8d345b661333d961 | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.93 |
 | 8dd0206a104f8277 | mission.9-196ce65b | char.nick_varelas | humble | wasm en-us+m7 p30 s152 ~soft | 4.72 |
-| 8f495d1a41dd9327 | tails.1-292e67ce | char.nick_varelas | ashamed | wasm en-us+m7 p30 s152 ~sad | 7.14 |
+| 8f495d1a41dd9327 | mission.10-db21722d | char.nick_varelas | ashamed | wasm en-us+m7 p30 s152 ~sad | 7.14 |
 | 9019e8441621d3c3 | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 3.01 |
 | 972a70b3f6fbc462 | mission.5-08e9584f | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 3.66 |
 | 989034d72d43d082 | scenes.3-e35f1bb7 | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 4.11 |
@@ -874,7 +874,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | a225d6710f4d310e | scenes.3-e35f1bb7 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.62 |
 | a2519d77556e679c | mission.7-475de685 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.19 |
 | a4a33853e4120680 | scenes.0-4e3bb25f | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 5.27 |
-| a5530cb85e87e245 | tails.1-292e67ce | char.nick_varelas | firm | wasm en-us+m7 p30 s152 ~serious | 4.95 |
+| a5530cb85e87e245 | mission.10-db21722d | char.nick_varelas | firm | wasm en-us+m7 p30 s152 ~serious | 4.95 |
 | a66faed69e270f7b | misc.3-e5284d79 | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 4.21 |
 | a6b95b0dca54c2ea | scenes.7-34775c77 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 3.65 |
 | aa030fd2649d8e67 | mission.4-350d534b | char.nick_varelas | surprised | wasm en-us+m7 p30 s152 ~startled | 3.68 |
@@ -917,8 +917,8 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | d32ad701edd41b12 | misc.3-e5284d79 | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 3.17 |
 | d3b4647bd5bd64ca | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.74 |
 | d3eff88ebb79277d | misc.3-e5284d79 | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 1.97 |
-| d49ad2b020de5c43 | tails.1-292e67ce | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 5.76 |
-| d4a04456d3e95201 | barks.16-935a78b1 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 +dir | 4.11 |
+| d49ad2b020de5c43 | mission.10-db21722d | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 5.76 |
+| d4a04456d3e95201 | barks.17-eebfe43f | char.nick_varelas | dry | wasm en-us+m7 p30 s152 +dir | 4.11 |
 | d4fc318df39ac872 | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.98 |
 | d5abacdfab11a950 | tails.0-76a1ac46 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.60 |
 | d5c2cbc9d7390d7c | mission.4-350d534b | char.nick_varelas | evasive | wasm en-us+m7 p30 s152 ~quiet | 6.92 |
@@ -954,7 +954,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | fa056184a983740f | scenes.6-982ed3cf | char.nick_varelas | humble | wasm en-us+m7 p30 s152 ~soft | 5.99 |
 | fa1cda64b5b541b9 | mission.5-08e9584f | char.nick_varelas | wry | wasm en-us+m7 p30 s152 | 3.88 |
 | fdb3972a35c67727 | scenes.0-4e3bb25f | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 6.08 |
-| fdda8765e5725fb2 | barks.16-935a78b1 | char.nick_varelas | worried | wasm en-us+m7 p30 s152 +dir | 2.97 |
+| fdda8765e5725fb2 | barks.17-eebfe43f | char.nick_varelas | worried | wasm en-us+m7 p30 s152 +dir | 2.97 |
 | fdec3e9945ef0fb0 | mission.6-231b3ee3 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.83 |
 | ffc4336916e380e2 | misc.0-23b5f4fe | char.nick_varelas | bitter | wasm en-us+m7 p30 s152 ~sad | 4.95 |
 | 03015fe7d0105f32 | mission.7-475de685 | char.nora_finch | rapid | wasm en-us+f3 p60 s164 ~urgent | 4.28 |
@@ -1173,7 +1173,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 0244cdddc08aa614 | scenes.4-38bf6945 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 1.80 |
 | 03693420d7281e15 | mission.0-1ffd78f4 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.30 |
 | 0481bf494205797a | mission.0-1ffd78f4 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 3.72 |
-| 04b43e58b8bed215 | tails.1-292e67ce | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 2.17 |
+| 04b43e58b8bed215 | mission.10-db21722d | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 2.17 |
 | 04f480515c0ea332 | misc.1-572e0813 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.35 |
 | 05770179b72f6b5a | misc.3-e5284d79 | char.teddy_arce | wry | wasm en-us+m2 p44 s168 | 2.10 |
 | 06ead6d05708a1b3 | scenes.0-4e3bb25f | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.71 |
@@ -1198,21 +1198,21 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 13d1f5673b330d68 | mission.2-6f660037 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 2.36 |
 | 14e6946bb643843c | mission.9-196ce65b | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 1.51 |
 | 157220c4df4cc31f | mission.0-1ffd78f4 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.94 |
-| 159f09b2ae1e1497 | tails.1-292e67ce | char.teddy_arce | decided | wasm en-us+m2 p44 s168 ~serious | 4.77 |
+| 159f09b2ae1e1497 | mission.10-db21722d | char.teddy_arce | decided | wasm en-us+m2 p44 s168 ~serious | 4.77 |
 | 15b9ab467405c37b | mission.0-1ffd78f4 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 +es runs | 1.86 |
 | 178d9be781110724 | misc.1-572e0813 | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 4.23 |
 | 1817adfe8fc51b9f | mission.6-231b3ee3 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.19 |
-| 197274c8a43c3d33 | tails.1-292e67ce | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.53 |
+| 197274c8a43c3d33 | mission.10-db21722d | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.53 |
 | 1a70d7452d0f1248 | mission.8-a0e1e807 | char.teddy_arce | moved | wasm en-us+m2 p44 s168 ~sad | 1.61 |
 | 1aa32d83cce8c136 | scenes.6-982ed3cf | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.45 |
 | 1c728a0367fee920 | misc.3-e5284d79 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.69 |
 | 1cd0a9d876b1aeff | scenes.0-4e3bb25f | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 4.39 |
 | 1cf5b3f96ce20200 | misc.3-e5284d79 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.31 |
-| 1d4a6aaf24c959e8 | barks.16-935a78b1 | char.teddy_arce | miserable | wasm en-us+m2 p44 s168 ~sad +dir | 5.79 |
+| 1d4a6aaf24c959e8 | barks.17-eebfe43f | char.teddy_arce | miserable | wasm en-us+m2 p44 s168 ~sad +dir | 5.79 |
 | 1ec15b20f3e701a1 | misc.3-e5284d79 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.00 |
-| 1ee449074ff64658 | tails.1-292e67ce | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.42 |
+| 1ee449074ff64658 | mission.10-db21722d | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.42 |
 | 1ee9410740dd4d8a | misc.3-e5284d79 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.58 |
-| 200d687189c26420 | tails.1-292e67ce | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.00 |
+| 200d687189c26420 | mission.10-db21722d | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.00 |
 | 21411719fb1d517a | mission.5-08e9584f | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.81 |
 | 216ae325d758adf0 | misc.1-572e0813 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.50 |
 | 227e5a8158e4fe46 | mission.2-6f660037 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.32 |
@@ -1230,7 +1230,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 2a2856eba1c87616 | misc.3-e5284d79 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.36 |
 | 2b87b08aee13f7fd | scenes.4-38bf6945 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.20 |
 | 2c5d3bbcea5f7611 | scenes.4-38bf6945 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 2.08 |
-| 2db049f26a8afe0b | tails.1-292e67ce | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 5.47 |
+| 2db049f26a8afe0b | mission.10-db21722d | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 5.47 |
 | 2dcefedf22eb87ca | mission.9-196ce65b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.51 |
 | 2e4fa19d217f327c | mission.1-da064a43 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.60 |
 | 2e76ebd9f3b1e976 | mission.6-231b3ee3 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.91 |
@@ -1242,15 +1242,15 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 33e8a20f9e2b6d44 | misc.1-572e0813 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.80 |
 | 34ab8deeeb62d2c5 | mission.8-a0e1e807 | char.teddy_arce | decisive | wasm en-us+m2 p44 s168 ~serious | 4.72 |
 | 34cae3d72ff1ab7e | mission.5-08e9584f | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.42 |
-| 35d85d646c4a0047 | barks.3-60d5353e | char.teddy_arce | hollow | wasm en-us+m2 p44 s168 ~sad +dir | 4.96 |
-| 3653c0d002f99c83 | barks.16-935a78b1 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 +dir | 4.65 |
+| 35d85d646c4a0047 | barks.4-7d458a78 | char.teddy_arce | hollow | wasm en-us+m2 p44 s168 ~sad +dir | 4.96 |
+| 3653c0d002f99c83 | barks.17-eebfe43f | char.teddy_arce | tired | wasm en-us+m2 p44 s168 +dir | 4.65 |
 | 370e79fddd53c27e | misc.3-e5284d79 | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 1.90 |
 | 3aa2fbcf902487e8 | mission.0-1ffd78f4 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.07 |
 | 3fa0509c9b404db9 | scenes.0-4e3bb25f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.00 |
 | 41691a46cba04dd7 | mission.0-1ffd78f4 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.61 |
 | 418f1dbb84440dba | misc.1-572e0813 | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 3.52 |
 | 4194c631517b3ffc | misc.1-572e0813 | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 3.80 |
-| 420e95a58cad177c | tails.1-292e67ce | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.09 |
+| 420e95a58cad177c | mission.10-db21722d | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.09 |
 | 44ce0e349dd27471 | mission.7-475de685 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.46 |
 | 45b3ab5858c427cb | misc.2-eb337d65 | char.teddy_arce | embarrassed | wasm en-us+m2 p44 s168 | 3.22 |
 | 460243cbdfb00908 | mission.0-1ffd78f4 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.85 |
@@ -1262,7 +1262,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 4c3ed1a923a81e9e | misc.3-e5284d79 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.73 |
 | 4cc3b8bffe315804 | scenes.0-4e3bb25f | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.90 |
 | 4d7ddcdde14ef4ca | mission.9-196ce65b | char.teddy_arce | warm | wasm en-us+m2 p44 s168 +es runs | 6.12 |
-| 4ee2cd087cb0f82d | barks.3-60d5353e | char.teddy_arce | dry | wasm en-us+m2 p44 s168 +dir | 3.75 |
+| 4ee2cd087cb0f82d | barks.4-7d458a78 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 +dir | 3.75 |
 | 4f7eb227eb7e4390 | scenes.7-34775c77 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 1.70 |
 | 526909cd7ca75cae | scenes.0-4e3bb25f | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.30 |
 | 549695501042bfe5 | mission.4-350d534b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.65 |
@@ -1281,7 +1281,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 5f17ab9e82ba5253 | mission.5-08e9584f | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.06 |
 | 5ff22f83f68c583e | misc.1-572e0813 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.34 |
 | 602d9faa5dbe218f | mission.0-1ffd78f4 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.86 |
-| 6392ec75e4fe1bbe | tails.1-292e67ce | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.46 |
+| 6392ec75e4fe1bbe | mission.10-db21722d | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.46 |
 | 63dd5b8c6ecb67c3 | mission.4-350d534b | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.56 |
 | 64e48cfd1003a22c | scenes.7-34775c77 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.49 |
 | 666bd3a9ed8dc4cc | mission.2-6f660037 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.35 |
@@ -1289,7 +1289,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 670471193d5c4c4e | mission.4-350d534b | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.00 |
 | 68271b0f5f8c2b7c | misc.3-e5284d79 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.69 |
 | 69dbc3489b987e43 | misc.3-e5284d79 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.52 |
-| 69e73bae0eb52689 | barks.3-60d5353e | char.teddy_arce | shaken | wasm en-us+m2 p44 s168 ~worried +dir | 3.19 |
+| 69e73bae0eb52689 | barks.4-7d458a78 | char.teddy_arce | shaken | wasm en-us+m2 p44 s168 ~worried +dir | 3.19 |
 | 6a586701e0f26bcc | misc.3-e5284d79 | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 4.32 |
 | 6a8fad385857f26f | scenes.5-f248f624 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.28 |
 | 6b1b2333d6bcc8bc | mission.4-350d534b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.90 |
@@ -1300,7 +1300,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 703fb9a2dc3d8b71 | scenes.0-4e3bb25f | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 5.23 |
 | 70f5e956373bb53d | mission.0-1ffd78f4 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.76 |
 | 71cbce51f0ba6552 | mission.1-da064a43 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.56 |
-| 7225f36b01f360c2 | barks.3-60d5353e | char.teddy_arce | cold | wasm en-us+m2 p44 s168 +dir | 2.69 |
+| 7225f36b01f360c2 | barks.4-7d458a78 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 +dir | 2.69 |
 | 7338c2f7647a95fe | misc.3-e5284d79 | char.teddy_arce | neutral | wasm en-us+m2 p44 s168 | 3.31 |
 | 73713581fc842da6 | misc.3-e5284d79 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.85 |
 | 7401ed7dc562cd62 | misc.2-eb337d65 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.27 |
@@ -1313,13 +1313,13 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 7857bfbf5f85cf02 | misc.1-572e0813 | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.37 |
 | 78e7592da2c85f38 | misc.3-e5284d79 | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 2.53 |
 | 79d90667e7eae220 | misc.2-eb337d65 | char.teddy_arce | disgusted | wasm en-us+m2 p44 s168 ~cold | 4.33 |
-| 7abd3ff1d472f786 | tails.1-292e67ce | char.teddy_arce | low | wasm en-us+m2 p44 s168 | 3.94 |
+| 7abd3ff1d472f786 | mission.10-db21722d | char.teddy_arce | low | wasm en-us+m2 p44 s168 | 3.94 |
 | 7bf910ed48ce1f76 | mission.2-6f660037 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.36 |
 | 7c6fa66f660c2ffc | mission.6-231b3ee3 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.60 |
 | 7da0d5d36c7a28e8 | misc.1-572e0813 | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.55 |
 | 7e38bbad09daf95a | misc.1-572e0813 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.33 |
 | 7e9c2d4fccda780a | scenes.7-34775c77 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.61 |
-| 8074f62360248e9c | tails.1-292e67ce | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.67 |
+| 8074f62360248e9c | mission.10-db21722d | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.67 |
 | 80902e9f0e115976 | mission.9-196ce65b | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.31 |
 | 80b6454e3d1827bd | mission.8-a0e1e807 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.56 |
 | 8357e0d461639a7b | misc.3-e5284d79 | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 2.48 |
@@ -1328,7 +1328,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 83e1ab8ca19e0177 | mission.1-da064a43 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.06 |
 | 8563d0f5148bc412 | mission.3-e3c063f0 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.56 |
 | 86614640d195884b | mission.3-e3c063f0 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.33 |
-| 881f9053f32c8f04 | tails.1-292e67ce | char.teddy_arce | low | wasm en-us+m2 p44 s168 | 5.02 |
+| 881f9053f32c8f04 | mission.10-db21722d | char.teddy_arce | low | wasm en-us+m2 p44 s168 | 5.02 |
 | 8b572ab67e8fea4d | scenes.0-4e3bb25f | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.98 |
 | 8c37b6fdcf4b4b80 | misc.3-e5284d79 | char.teddy_arce | neutral | wasm en-us+m2 p44 s168 | 4.06 |
 | 8e6b1092c66683a3 | misc.3-e5284d79 | char.teddy_arce | wry | wasm en-us+m2 p44 s168 | 3.63 |
@@ -1343,7 +1343,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 996126590727f98e | mission.0-1ffd78f4 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.37 |
 | 99a9107035a8e703 | mission.5-08e9584f | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 1.67 |
 | 9ac96a90ee6e500f | mission.1-da064a43 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 1.28 |
-| 9af871117c342270 | tails.1-292e67ce | char.teddy_arce | low | wasm en-us+m2 p44 s168 | 5.03 |
+| 9af871117c342270 | mission.10-db21722d | char.teddy_arce | low | wasm en-us+m2 p44 s168 | 5.03 |
 | 9f2828fad69bf015 | mission.3-e3c063f0 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.19 |
 | 9fa4b87e4de2b693 | mission.2-6f660037 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.89 |
 | a20438d368b0daa8 | misc.3-e5284d79 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.58 |
@@ -1372,9 +1372,9 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | b686b40ebff6a0b5 | misc.1-572e0813 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.42 |
 | b75b2dc6707ae60f | mission.1-da064a43 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.60 |
 | b83a53da8a490777 | misc.3-e5284d79 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.57 |
-| b8b85a2848975491 | barks.3-60d5353e | char.teddy_arce | relieved | wasm en-us+m2 p44 s168 ~warm +dir | 4.62 |
+| b8b85a2848975491 | barks.4-7d458a78 | char.teddy_arce | relieved | wasm en-us+m2 p44 s168 ~warm +dir | 4.62 |
 | b948edbbffa2bdae | misc.3-e5284d79 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.11 |
-| bdbb028c90f2c4eb | barks.16-935a78b1 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 +dir | 3.15 |
+| bdbb028c90f2c4eb | barks.17-eebfe43f | char.teddy_arce | dry | wasm en-us+m2 p44 s168 +dir | 3.15 |
 | be59c54959b3b03a | mission.8-a0e1e807 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.47 |
 | be961623e4d252f4 | scenes.7-34775c77 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 1.67 |
 | bf3c394e7aed510b | misc.3-e5284d79 | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 2.52 |
@@ -1388,7 +1388,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | c53538235316ce54 | misc.1-572e0813 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.75 |
 | c5ff4387a9de2528 | mission.9-196ce65b | char.teddy_arce | decided | wasm en-us+m2 p44 s168 ~serious | 4.31 |
 | c664feb2b06b0cbd | mission.1-da064a43 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.80 |
-| c6a17136ff8115c1 | barks.16-935a78b1 | char.teddy_arce | groggy | wasm en-us+m2 p44 s168 ~weary +dir | 5.03 |
+| c6a17136ff8115c1 | barks.17-eebfe43f | char.teddy_arce | groggy | wasm en-us+m2 p44 s168 ~weary +dir | 5.03 |
 | c751c1e0792777dd | mission.0-1ffd78f4 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.90 |
 | c8fa08b6f95cfa65 | misc.3-e5284d79 | char.teddy_arce | wry | wasm en-us+m2 p44 s168 | 2.81 |
 | ca294d6df427cbb4 | mission.5-08e9584f | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 1.72 |
@@ -1436,17 +1436,17 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | f1a36c62d8a8b58d | mission.8-a0e1e807 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.09 |
 | f1ac7144e8111099 | scenes.0-4e3bb25f | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.03 |
 | f24ee17bfe95e052 | misc.1-572e0813 | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.30 |
-| f32d31f97a669e50 | tails.1-292e67ce | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.11 |
+| f32d31f97a669e50 | mission.10-db21722d | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.11 |
 | f4457b0068772f69 | mission.9-196ce65b | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.77 |
 | f6a6b44ba20c325c | misc.1-572e0813 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 3.82 |
 | f728189ba676cf76 | scenes.0-4e3bb25f | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.25 |
 | f7b2ad45063b7e9a | mission.3-e3c063f0 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 6.01 |
-| f84a3536dd8bdeb7 | tails.1-292e67ce | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.92 |
-| f968df6325e3dd14 | tails.1-292e67ce | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 5.66 |
+| f84a3536dd8bdeb7 | mission.10-db21722d | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.92 |
+| f968df6325e3dd14 | mission.10-db21722d | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 5.66 |
 | f976eb328de6a391 | scenes.0-4e3bb25f | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.57 |
-| f9a1a6a69ab46b99 | barks.16-935a78b1 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 +dir | 4.67 |
-| f9e46efae1aac7e5 | tails.1-292e67ce | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 5.34 |
-| fb466213f18e8808 | tails.1-292e67ce | char.teddy_arce | decided | wasm en-us+m2 p44 s168 ~serious | 2.52 |
+| f9a1a6a69ab46b99 | barks.17-eebfe43f | char.teddy_arce | tired | wasm en-us+m2 p44 s168 +dir | 4.67 |
+| f9e46efae1aac7e5 | mission.10-db21722d | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 5.34 |
+| fb466213f18e8808 | mission.10-db21722d | char.teddy_arce | decided | wasm en-us+m2 p44 s168 ~serious | 2.52 |
 | feea02d359188558 | mission.2-6f660037 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 5.03 |
 | ff3851a01bda9cd7 | mission.0-1ffd78f4 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 1.80 |
 | ff5957e5342f6a6a | mission.6-231b3ee3 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.75 |
@@ -1470,7 +1470,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 8e3daf6100cd3990 | mission.2-6f660037 | char.tina_mercado | scared | wasm en-us+f2 p65 s171 ~panicked | 1.00 |
 | 98c8606f0b4477aa | scenes.5-f248f624 | char.tina_mercado | determined | wasm en-us+f2 p65 s171 ~serious | 4.24 |
 | 9a45ea7e6e6dac6f | mission.1-da064a43 | char.tina_mercado | deflecting | wasm en-us+f2 p65 s171 ~dry | 4.26 |
-| ac1515dda7dbe6b6 | tails.1-292e67ce | char.tina_mercado | brave | wasm en-us+f2 p65 s171 ~serious | 5.44 |
+| ac1515dda7dbe6b6 | mission.10-db21722d | char.tina_mercado | brave | wasm en-us+f2 p65 s171 ~serious | 5.44 |
 | ad1bcea16b5caa8a | scenes.5-f248f624 | char.tina_mercado | excited | wasm en-us+f2 p65 s171 ~urgent | 4.13 |
 | b4756900d45068bb | mission.5-08e9584f | char.tina_mercado | teasing | wasm en-us+f2 p65 s171 ~friendly | 1.54 |
 | b70fdb77375eecdc | mission.3-e3c063f0 | char.tina_mercado | funny | wasm en-us+f2 p65 s171 ~friendly | 4.27 |
@@ -3246,7 +3246,7 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | ec28423e43bfdce1 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.24 |
 | ec350e31c3dfefde | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.22 |
 | ec3b8f7b1728f8b2 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.22 |
-| ec63b6b30b0d2a12 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.67 |
+| ec63b6b30b0d2a12 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.67 |
 | ec7486f89d366867 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.56 |
 | ec77220418f90d29 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.29 |
 | eca4ffb6b844017f | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.54 |
@@ -3260,11 +3260,11 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | edeba36e53ef1b2f | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.27 |
 | ee07b815c7ed0556 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.31 |
 | ee14bdac2b59f36f | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.21 |
-| ee20fb3f4ae81762 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.14 |
+| ee20fb3f4ae81762 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.14 |
 | ee3342c6438714f5 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.50 |
 | ee424d6ae525fecf | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.36 |
 | ee609299c71b4474 | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.96 |
-| ee611b9737e0cf7c | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.92 |
+| ee611b9737e0cf7c | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.92 |
 | ee63cad1c020fe98 | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.79 |
 | ee74ec1942dcee1c | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.41 |
 | ee873326bfadff55 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.66 |
@@ -3290,12 +3290,12 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | f114a42d2f1bd4be | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.30 |
 | f114c265b145bde6 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.23 |
 | f11f81e27abf6e9f | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.82 |
-| f12acbd9a10c03be | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.78 |
+| f12acbd9a10c03be | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.78 |
 | f16a2f1a6ecf30db | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.03 |
 | f17fe00ac12e4973 | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.53 |
 | f185c7ca0c65dd4b | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.57 |
 | f18e60620afefe19 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.41 |
-| f19930f01c968961 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.72 |
+| f19930f01c968961 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.72 |
 | f1a2e2bfb730fdfa | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.54 |
 | f1b573e649ba2c57 | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.30 |
 | f1d3a4d4a7556f6d | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.32 |
@@ -3328,16 +3328,16 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | f601404ea720e7d5 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.13 |
 | f602239ddde6841e | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.56 |
 | f61dfabed9465a2b | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.42 |
-| f62192e336e06420 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.62 |
+| f62192e336e06420 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.62 |
 | f632df5836e5c47b | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.27 |
-| f640baf8620c7ad9 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.57 |
+| f640baf8620c7ad9 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.57 |
 | f66d7b684eddf7ef | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.45 |
 | f68515b0860d9a6d | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.35 |
 | f6bd69f24f232483 | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.36 |
 | f6e5c7c286eff1d9 | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.50 |
 | f74592df8a81cca6 | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.92 |
 | f7a133c5f621d764 | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.28 |
-| f7b93e483a26c495 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.63 |
+| f7b93e483a26c495 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.63 |
 | f7dca8a288590a77 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.29 |
 | f7ff9e03a3fe0c14 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.73 |
 | f81d1c2f12bbea48 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.22 |
@@ -3346,40 +3346,40 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | f845457220d19b4b | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.74 |
 | f8bebcb15ccc4782 | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.86 |
 | f8d0e5fd210a3150 | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.05 |
-| f8d6fa04a00e3ab3 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.47 |
+| f8d6fa04a00e3ab3 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.47 |
 | f8d7f09ce4557cff | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.33 |
 | f8fc0ad2a006d9bf | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.97 |
 | f90b25defc8e5683 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.10 |
 | f910db2d49975cdc | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.38 |
-| f91e664630a81e97 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.31 |
+| f91e664630a81e97 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.31 |
 | f932c76487540275 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.42 |
 | f9ab67f941ad773a | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.44 |
 | f9d7914f9b50e3a2 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.13 |
 | f9e5882154b64c34 | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.35 |
 | f9fa10bbef3a36fc | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.39 |
 | fa12ca7bb95279c2 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.66 |
-| fa1c34f7f9b2cbba | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.57 |
+| fa1c34f7f9b2cbba | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.57 |
 | fa30d5ee380c6efb | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.34 |
 | fa360c84fca1bd51 | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.34 |
-| fa628049a7cfb302 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.86 |
+| fa628049a7cfb302 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.86 |
 | fa6a5712d518f189 | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.45 |
 | fa6cbac6288e7e5f | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.38 |
 | fab7d6a73465cd08 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.41 |
 | fab879efcbf1e700 | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.53 |
-| face073b9faba514 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.18 |
+| face073b9faba514 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.18 |
 | facf4cf7f09705b4 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.55 |
 | fb1fe24b16e4307c | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.85 |
 | fb2e6a09a1194cfe | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.24 |
 | fb4341455e127500 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.61 |
-| fb83cd90455e2e3b | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.05 |
+| fb83cd90455e2e3b | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.05 |
 | fbaa72f3866225a6 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.34 |
 | fbab281bd3a4fe16 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.29 |
 | fbccd8c615926403 | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.85 |
-| fbf91604e536fce1 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.08 |
+| fbf91604e536fce1 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.08 |
 | fc029bb658ccc6b1 | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.55 |
 | fc2936c0da0f9c11 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.30 |
 | fc4f7f12adfe456d | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.45 |
-| fc55b2d58d3bf5c0 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.73 |
+| fc55b2d58d3bf5c0 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.73 |
 | fc5fa72f57d9f8b0 | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.37 |
 | fcccedbe0f6840b1 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.30 |
 | fd14c15bca77bf4e | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.09 |
@@ -3400,14 +3400,14 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | fee1775229777341 | dispatch.car.1-d3ba548e | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.59 |
 | feefbe0bfef52abe | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.34 |
 | fef23a3d3e1efe4c | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.46 |
-| ff02aafa16f2c117 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.06 |
+| ff02aafa16f2c117 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 1.06 |
 | ff0a8ff6b8c2d237 | dispatch.car.2-1161f1c2 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.10 |
 | ff1b5192b2274d83 | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.46 |
 | ff412793f4dfd2b2 | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 1.06 |
 | ff7349993f1a920a | dispatch.car.3-787d83c6 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.50 |
 | ff7547b348232f60 | dispatch.car.2-1161f1c2 | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.46 |
 | ffa7fc226bee1aa7 | dispatch.car.0-bd299ba4 | dispatch.car | flat | wasm en-us+m3 p36 s178 | 0.28 |
-| ffe3c1fe7ff65e33 | tails.1-292e67ce | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.58 |
+| ffe3c1fe7ff65e33 | tails.1-0b856f8e | dispatch.car | urgent | wasm en-us+m3 p36 s178 | 0.58 |
 | 0003af2425d96ce7 | dispatch.central.3-93b8a847 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | 002b71928989f771 | dispatch.central.3-93b8a847 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
 | 002d642a1863daf3 | dispatch.central.3-93b8a847 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.70 |
@@ -5343,16 +5343,16 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 33c0c24099854159 | misc.3-e5284d79 | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.06 |
 | 3b02967d1d5685d4 | misc.3-e5284d79 | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.16 |
 | 7b1eec36009f4545 | misc.3-e5284d79 | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.26 |
-| 02f2f68c39d637e3 | barks.0-312f577f | npc.ambulance | weary | wasm en-us+f4 p59 s170 | 4.56 |
-| 217fcf07d8035334 | barks.0-312f577f | npc.ambulance | calm | wasm en-us+f4 p59 s170 ~dry | 3.03 |
-| 3dd2ba3fa4b36ea0 | barks.0-312f577f | npc.ambulance | urgent | wasm en-us+f4 p59 s170 | 1.82 |
-| 64c25be5c87023d8 | barks.0-312f577f | npc.ambulance | weary | wasm en-us+f4 p59 s170 | 4.92 |
-| 89b0e3c12cfbd9c0 | barks.0-312f577f | npc.ambulance | brisk | wasm en-us+f4 p59 s170 | 1.76 |
-| 9cd09ed116565b14 | barks.0-312f577f | npc.ambulance | dry | wasm en-us+f4 p59 s170 | 5.33 |
-| b01cb924a6be2679 | barks.0-312f577f | npc.ambulance | calm | wasm en-us+f4 p59 s170 ~dry | 4.22 |
-| b131adce1a34a895 | barks.0-312f577f | npc.ambulance | urgent | wasm en-us+f4 p59 s170 | 2.91 |
-| d5f0e3d4dc86f271 | barks.0-312f577f | npc.ambulance | brisk | wasm en-us+f4 p59 s170 | 2.28 |
-| f60c6ef9691ccc50 | barks.0-312f577f | npc.ambulance | brisk | wasm en-us+f4 p59 s170 | 2.30 |
+| 02f2f68c39d637e3 | barks.0-37126fbd | npc.ambulance | weary | wasm en-us+f4 p59 s170 | 4.56 |
+| 217fcf07d8035334 | barks.0-37126fbd | npc.ambulance | calm | wasm en-us+f4 p59 s170 ~dry | 3.03 |
+| 3dd2ba3fa4b36ea0 | barks.0-37126fbd | npc.ambulance | urgent | wasm en-us+f4 p59 s170 | 1.82 |
+| 64c25be5c87023d8 | barks.0-37126fbd | npc.ambulance | weary | wasm en-us+f4 p59 s170 | 4.92 |
+| 89b0e3c12cfbd9c0 | barks.0-37126fbd | npc.ambulance | brisk | wasm en-us+f4 p59 s170 | 1.76 |
+| 9cd09ed116565b14 | barks.0-37126fbd | npc.ambulance | dry | wasm en-us+f4 p59 s170 | 5.33 |
+| b01cb924a6be2679 | barks.0-37126fbd | npc.ambulance | calm | wasm en-us+f4 p59 s170 ~dry | 4.22 |
+| b131adce1a34a895 | barks.0-37126fbd | npc.ambulance | urgent | wasm en-us+f4 p59 s170 | 2.91 |
+| d5f0e3d4dc86f271 | barks.0-37126fbd | npc.ambulance | brisk | wasm en-us+f4 p59 s170 | 2.28 |
+| f60c6ef9691ccc50 | barks.0-37126fbd | npc.ambulance | brisk | wasm en-us+f4 p59 s170 | 2.30 |
 | 9492b6ef6b7d977c | scenes.1-3cae7945 | npc.arcade_patron | dry | wasm en-us+m3 p44 s175 | 2.38 |
 | 9aa3e9484b275233 | scenes.1-3cae7945 | npc.arcade_patron | sour | wasm en-us+klatt3 p44 s175 ~annoyed | 3.69 |
 | ab0246fae47eedf3 | scenes.4-38bf6945 | npc.arcade_patron | smooth | wasm en-us+m7 p44 s173 ~charming | 3.96 |
@@ -5398,82 +5398,95 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | e02ac295f0a3e6c2 | misc.0-23b5f4fe | npc.barricade_cop | alarmed | wasm en-us+m3 p58 s169 | 1.82 |
 | eefa7f713c15a0fc | misc.0-23b5f4fe | npc.barricade_cop | annoyed | wasm en-us+m3 p58 s169 | 2.76 |
 | ff0b86e14114fbe6 | misc.0-23b5f4fe | npc.barricade_cop | flat | wasm en-us+m3 p58 s169 | 2.06 |
-| 000675efdce5ac12 | barks.0-312f577f | npc.beat_cop | easy | wasm en-us+f1 p57 s159 | 4.06 |
-| 01fb61bbbab963a6 | barks.0-312f577f | npc.beat_cop | gruff | wasm en-us+f4 p57 s159 | 2.13 |
+| 000675efdce5ac12 | barks.0-37126fbd | npc.beat_cop | easy | wasm en-us+f1 p57 s159 | 4.06 |
+| 01fb61bbbab963a6 | barks.0-37126fbd | npc.beat_cop | gruff | wasm en-us+f4 p57 s159 | 2.13 |
+| 04a4fd25a3451fd2 | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 1.68 |
+| 050cf860f93b2153 | barks.0-37126fbd | npc.beat_cop | dry | wasm en-us+f4 p57 s159 | 3.33 |
 | 0a49706228f36301 | misc.3-e5284d79 | npc.beat_cop | amused | wasm en-us+f4 p57 s159 ~friendly | 3.10 |
-| 0efce63524d63dac | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 3.53 |
+| 0efce63524d63dac | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 3.53 |
 | 1631527443baf081 | scenes.4-38bf6945 | npc.beat_cop | relenting | wasm en-us+klatt3 p33 s159 ~soft | 5.79 |
-| 19b704b9abd0ab50 | barks.0-312f577f | npc.beat_cop | softening | wasm en-us+m7 p34 s159 ~soft | 4.01 |
-| 1a6cd2930ecd1dd6 | barks.0-312f577f | npc.beat_cop | stern | wasm en-us+f4 p57 s159 ~cold | 4.91 |
+| 19b704b9abd0ab50 | barks.0-37126fbd | npc.beat_cop | softening | wasm en-us+m7 p34 s159 ~soft | 4.01 |
+| 1a6cd2930ecd1dd6 | barks.0-37126fbd | npc.beat_cop | stern | wasm en-us+f4 p57 s159 ~cold | 4.91 |
 | 1ad2af2161b2dd8e | misc.3-e5284d79 | npc.beat_cop | dry | wasm en-us+m7 p34 s159 | 3.31 |
-| 1bd2ddc242422c43 | barks.0-312f577f | npc.beat_cop | annoyed | wasm en-us+m7 p34 s159 | 2.31 |
-| 2002e790932de7f5 | barks.0-312f577f | npc.beat_cop | respectful | wasm en-us+f1 p57 s159 | 4.18 |
+| 1bd2ddc242422c43 | barks.0-37126fbd | npc.beat_cop | annoyed | wasm en-us+m7 p34 s159 | 2.31 |
+| 2002e790932de7f5 | barks.0-37126fbd | npc.beat_cop | respectful | wasm en-us+f1 p57 s159 | 4.18 |
 | 212c14bdb0735e46 | misc.2-eb337d65 | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 3.67 |
-| 2e1eaccfff8e7846 | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+m2 p33 s159 | 3.63 |
-| 2f5860f3d310e060 | barks.0-312f577f | npc.beat_cop | tense | wasm en-us+m7 p34 s159 ~worried | 3.46 |
-| 2f978024a67492bb | barks.0-312f577f | npc.beat_cop | weary | wasm en-us+klatt3 p33 s159 | 3.86 |
-| 2f9c5cd72ba07a06 | barks.0-312f577f | npc.beat_cop | dry | wasm en-us+m7 p34 s159 | 3.54 |
-| 310aa0beeac37d7f | barks.0-312f577f | npc.beat_cop | contemptuous | wasm en-us+m7 p34 s159 ~cold | 3.38 |
-| 314a128b42b102f8 | barks.0-312f577f | npc.beat_cop | tired | wasm en-us+f1 p57 s159 | 7.07 |
-| 3a6b7dfa632d13dd | barks.0-312f577f | npc.beat_cop | alert | wasm en-us+m7 p34 s159 | 2.48 |
-| 3b37ed372847bcd4 | barks.0-312f577f | npc.beat_cop | dry | wasm en-us+m2 p33 s159 | 5.43 |
-| 3e8f55eb8b198ade | barks.0-312f577f | npc.beat_cop | stern | wasm en-us+f4 p57 s159 ~cold | 3.78 |
+| 2e1eaccfff8e7846 | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+m2 p33 s159 | 3.63 |
+| 2f5860f3d310e060 | barks.0-37126fbd | npc.beat_cop | tense | wasm en-us+m7 p34 s159 ~worried | 3.46 |
+| 2f978024a67492bb | barks.0-37126fbd | npc.beat_cop | weary | wasm en-us+klatt3 p33 s159 | 3.86 |
+| 2f9c5cd72ba07a06 | barks.0-37126fbd | npc.beat_cop | dry | wasm en-us+m7 p34 s159 | 3.54 |
+| 310aa0beeac37d7f | barks.0-37126fbd | npc.beat_cop | contemptuous | wasm en-us+m7 p34 s159 ~cold | 3.38 |
+| 314a128b42b102f8 | barks.0-37126fbd | npc.beat_cop | tired | wasm en-us+f1 p57 s159 | 7.07 |
+| 3a6b7dfa632d13dd | barks.0-37126fbd | npc.beat_cop | alert | wasm en-us+m7 p34 s159 | 2.48 |
+| 3b37ed372847bcd4 | barks.0-37126fbd | npc.beat_cop | dry | wasm en-us+m2 p33 s159 | 5.43 |
+| 3b3b2c0557299578 | barks.0-37126fbd | npc.beat_cop | nervous | wasm en-us+f4 p57 s159 ~worried | 2.86 |
+| 3e8f55eb8b198ade | barks.0-37126fbd | npc.beat_cop | stern | wasm en-us+f4 p57 s159 ~cold | 3.78 |
 | 3fa479fb1a31b70a | misc.3-e5284d79 | npc.beat_cop | flat | wasm en-us+klatt3 p33 s159 | 3.05 |
-| 40e84d4bf32a622e | barks.0-312f577f | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 4.06 |
-| 40f8edb7c7fb40f4 | barks.0-312f577f | npc.beat_cop | warm | wasm en-us+m2 p33 s159 | 4.44 |
-| 45693b823313723b | barks.0-312f577f | npc.beat_cop | provoking | wasm en-us+f4 p57 s159 ~angry | 2.99 |
-| 4901c4151e8a5744 | barks.0-312f577f | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 4.43 |
-| 4a37dcfcc7a8be79 | barks.0-312f577f | npc.beat_cop | wry | wasm en-us+klatt3 p33 s159 | 4.41 |
-| 4d30e41894d68715 | barks.0-312f577f | npc.beat_cop | friendly | wasm en-us+f1 p57 s159 | 2.61 |
-| 4e6da46d8e78f5fa | barks.0-312f577f | npc.beat_cop | annoyed | wasm en-us+f5 p57 s159 | 3.98 |
-| 54a5f1c41c4e4ef9 | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+f5 p57 s159 | 2.33 |
-| 5a98c2e94670bfa4 | barks.0-312f577f | npc.beat_cop | warning | wasm en-us+f1 p57 s159 ~urgent | 3.13 |
+| 40e84d4bf32a622e | barks.0-37126fbd | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 4.06 |
+| 40f8edb7c7fb40f4 | barks.0-37126fbd | npc.beat_cop | warm | wasm en-us+m2 p33 s159 | 4.44 |
+| 45693b823313723b | barks.0-37126fbd | npc.beat_cop | provoking | wasm en-us+f4 p57 s159 ~angry | 2.99 |
+| 4901c4151e8a5744 | barks.0-37126fbd | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 4.43 |
+| 4a37dcfcc7a8be79 | barks.0-37126fbd | npc.beat_cop | wry | wasm en-us+klatt3 p33 s159 | 4.41 |
+| 4d30e41894d68715 | barks.0-37126fbd | npc.beat_cop | friendly | wasm en-us+f1 p57 s159 | 2.61 |
+| 4e6da46d8e78f5fa | barks.0-37126fbd | npc.beat_cop | annoyed | wasm en-us+f5 p57 s159 | 3.98 |
+| 51b2a4ab202f88a4 | barks.0-37126fbd | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 3.60 |
+| 54a5f1c41c4e4ef9 | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+f5 p57 s159 | 2.33 |
+| 5a98c2e94670bfa4 | barks.0-37126fbd | npc.beat_cop | warning | wasm en-us+f1 p57 s159 ~urgent | 3.13 |
 | 63189c7970610648 | misc.3-e5284d79 | npc.beat_cop | dry | wasm en-us+m2 p33 s159 | 3.47 |
-| 6344f33b1b4e06d0 | barks.0-312f577f | npc.beat_cop | weary | wasm en-us+f4 p57 s159 | 5.22 |
-| 7deb275ccef9cb67 | barks.0-312f577f | npc.beat_cop | alert | wasm en-us+klatt3 p33 s159 | 3.88 |
-| 80e721d336435a24 | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 2.73 |
-| 8b6fcec75e28c456 | barks.0-312f577f | npc.beat_cop | wry | wasm en-us+f4 p57 s159 | 4.17 |
+| 6344f33b1b4e06d0 | barks.0-37126fbd | npc.beat_cop | weary | wasm en-us+f4 p57 s159 | 5.22 |
+| 68c831df86979dec | barks.0-37126fbd | npc.beat_cop | sour | wasm en-us+m7 p34 s159 ~annoyed | 2.97 |
+| 6d3b34814b4dace4 | barks.0-37126fbd | npc.beat_cop | gruff | wasm en-us+f4 p57 s159 | 3.61 |
+| 6e2bf877702e64dc | barks.0-37126fbd | npc.beat_cop | weary | wasm en-us+f1 p57 s159 | 3.51 |
+| 6e97f37277feed59 | barks.0-37126fbd | npc.beat_cop | tense | wasm en-us+f5 p57 s159 ~worried | 3.47 |
+| 746441e8d861592b | barks.0-37126fbd | npc.beat_cop | wry | wasm en-us+m7 p34 s159 | 2.11 |
+| 7deb275ccef9cb67 | barks.0-37126fbd | npc.beat_cop | alert | wasm en-us+klatt3 p33 s159 | 3.88 |
+| 80e721d336435a24 | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 2.73 |
+| 8b6fcec75e28c456 | barks.0-37126fbd | npc.beat_cop | wry | wasm en-us+f4 p57 s159 | 4.17 |
 | 8d75d45b145911fa | misc.3-e5284d79 | npc.beat_cop | bored | wasm en-us+f4 p57 s159 ~weary | 3.51 |
-| 91c866f7f7b750c0 | barks.0-312f577f | npc.beat_cop | cold | wasm en-us+f4 p57 s159 | 3.72 |
-| 95cf9511e20244c6 | barks.0-312f577f | npc.beat_cop | low | wasm en-us+f1 p57 s159 | 4.68 |
-| 960922addf30c49e | barks.0-312f577f | npc.beat_cop | grudging | wasm en-us+m2 p33 s159 ~dry | 2.44 |
-| 9c3cfae856de8991 | barks.0-312f577f | npc.beat_cop | stern | wasm en-us+m7 p34 s159 ~cold | 3.77 |
-| a672ed0f955ddf18 | barks.0-312f577f | npc.beat_cop | low | wasm en-us+f5 p57 s159 | 4.76 |
-| a94216fc46447801 | barks.0-312f577f | npc.beat_cop | friendly | wasm en-us+f1 p57 s159 | 2.68 |
+| 91c866f7f7b750c0 | barks.0-37126fbd | npc.beat_cop | cold | wasm en-us+f4 p57 s159 | 3.72 |
+| 95cf9511e20244c6 | barks.0-37126fbd | npc.beat_cop | low | wasm en-us+f1 p57 s159 | 4.68 |
+| 960922addf30c49e | barks.0-37126fbd | npc.beat_cop | grudging | wasm en-us+m2 p33 s159 ~dry | 2.44 |
+| 979d30f0de50ab4d | barks.0-37126fbd | npc.beat_cop | steady | wasm en-us+m2 p33 s159 ~dry | 3.62 |
+| 9c3cfae856de8991 | barks.0-37126fbd | npc.beat_cop | stern | wasm en-us+m7 p34 s159 ~cold | 3.77 |
+| a672ed0f955ddf18 | barks.0-37126fbd | npc.beat_cop | low | wasm en-us+f5 p57 s159 | 4.76 |
+| a94216fc46447801 | barks.0-37126fbd | npc.beat_cop | friendly | wasm en-us+f1 p57 s159 | 2.68 |
 | aa8ff61c37f06f17 | scenes.1-3cae7945 | npc.beat_cop | indignant | wasm en-us+m4 p44 s173 ~annoyed | 3.73 |
-| ad2a8ad2082146f3 | barks.0-312f577f | npc.beat_cop | wry | wasm en-us+m7 p34 s159 | 3.84 |
-| b1841710dc16e585 | barks.0-312f577f | npc.beat_cop | weary | wasm en-us+m2 p33 s159 | 2.64 |
+| ad2a8ad2082146f3 | barks.0-37126fbd | npc.beat_cop | wry | wasm en-us+m7 p34 s159 | 3.84 |
+| b1841710dc16e585 | barks.0-37126fbd | npc.beat_cop | weary | wasm en-us+m2 p33 s159 | 2.64 |
 | b2062e06d95c471f | misc.4-bad1e66f | npc.beat_cop | neutral | wasm en-us+f5 p57 s159 | 3.63 |
-| b3642810487380bd | barks.0-312f577f | npc.beat_cop | tired | wasm en-us+m7 p34 s159 | 4.36 |
-| b591011b2908074a | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+klatt3 p33 s159 | 3.45 |
-| bc13fa43e2b53a48 | barks.0-312f577f | npc.beat_cop | tense | wasm en-us+m7 p34 s159 ~worried | 5.02 |
-| bc38fbe7801b6d28 | barks.0-312f577f | npc.beat_cop | friendly | wasm en-us+m7 p34 s159 | 2.15 |
+| b3642810487380bd | barks.0-37126fbd | npc.beat_cop | tired | wasm en-us+m7 p34 s159 | 4.36 |
+| b591011b2908074a | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+klatt3 p33 s159 | 3.45 |
+| bc13fa43e2b53a48 | barks.0-37126fbd | npc.beat_cop | tense | wasm en-us+m7 p34 s159 ~worried | 5.02 |
+| bc38fbe7801b6d28 | barks.0-37126fbd | npc.beat_cop | friendly | wasm en-us+m7 p34 s159 | 2.15 |
 | bdfb3a67033f90a2 | misc.3-e5284d79 | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 2.45 |
-| be113c7e51088c49 | barks.0-312f577f | npc.beat_cop | friendly | wasm en-us+f1 p57 s159 | 3.90 |
-| be58ca4b39cca262 | barks.0-312f577f | npc.beat_cop | furious | wasm en-us+m7 p34 s159 ~angry | 2.86 |
-| beb29f22ac87df15 | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+f4 p57 s159 | 2.69 |
-| c35dcc843e038509 | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+f5 p57 s159 | 2.70 |
-| c40433209d1119c1 | barks.0-312f577f | npc.beat_cop | dry | wasm en-us+f5 p57 s159 | 3.29 |
-| c458058df70c657c | barks.0-312f577f | npc.beat_cop | cold | wasm en-us+f4 p57 s159 | 3.81 |
+| be113c7e51088c49 | barks.0-37126fbd | npc.beat_cop | friendly | wasm en-us+f1 p57 s159 | 3.90 |
+| be58ca4b39cca262 | barks.0-37126fbd | npc.beat_cop | furious | wasm en-us+m7 p34 s159 ~angry | 2.86 |
+| beb29f22ac87df15 | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+f4 p57 s159 | 2.69 |
+| c35dcc843e038509 | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+f5 p57 s159 | 2.70 |
+| c40433209d1119c1 | barks.0-37126fbd | npc.beat_cop | dry | wasm en-us+f5 p57 s159 | 3.29 |
+| c458058df70c657c | barks.0-37126fbd | npc.beat_cop | cold | wasm en-us+f4 p57 s159 | 3.81 |
 | c68b939b982a6e02 | misc.3-e5284d79 | npc.beat_cop | bored | wasm en-us+f4 p57 s159 ~weary | 3.38 |
 | ca8c5b8dbbe02590 | scenes.1-3cae7945 | npc.beat_cop | dry | wasm en-us+klatt p44 s173 | 3.10 |
-| cba518ab0b4b5358 | barks.0-312f577f | npc.beat_cop | suspicious | wasm en-us+m7 p34 s159 ~worried | 1.34 |
-| ce2184fdb4d79906 | barks.0-312f577f | npc.beat_cop | hard | wasm en-us+klatt3 p33 s159 ~cold | 4.14 |
-| ce90e966345ec8e5 | barks.0-312f577f | npc.beat_cop | alert | wasm en-us+m7 p34 s159 | 2.76 |
-| d74e81f0352e5d67 | barks.0-312f577f | npc.beat_cop | wry | wasm en-us+m2 p33 s159 | 4.11 |
-| d9a724d1d9479dfe | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+klatt3 p33 s159 | 3.61 |
-| db57be06f608c39f | barks.0-312f577f | npc.beat_cop | wry | wasm en-us+m2 p33 s159 | 3.71 |
-| df4a4734432ed3d7 | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+f1 p57 s159 | 0.53 |
-| e036668f4c84477e | barks.0-312f577f | npc.beat_cop | gruff | wasm en-us+f1 p57 s159 | 3.09 |
-| e7944ed2287e1743 | barks.0-312f577f | npc.beat_cop | barking | wasm en-us+klatt3 p33 s159 | 2.58 |
-| eee00a577e6a0bca | barks.0-312f577f | npc.beat_cop | angry | wasm en-us+m2 p33 s159 | 2.66 |
-| efde5b1a52f4553d | barks.0-312f577f | npc.beat_cop | tired | wasm en-us+m2 p33 s159 | 3.65 |
-| f283e7e506ca4358 | barks.0-312f577f | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 5.02 |
-| f5bd07cc59372115 | barks.0-312f577f | npc.beat_cop | hard | wasm en-us+f4 p57 s159 ~cold | 5.43 |
+| cba518ab0b4b5358 | barks.0-37126fbd | npc.beat_cop | suspicious | wasm en-us+m7 p34 s159 ~worried | 1.34 |
+| ce2184fdb4d79906 | barks.0-37126fbd | npc.beat_cop | hard | wasm en-us+klatt3 p33 s159 ~cold | 4.14 |
+| ce90e966345ec8e5 | barks.0-37126fbd | npc.beat_cop | alert | wasm en-us+m7 p34 s159 | 2.76 |
+| d74e81f0352e5d67 | barks.0-37126fbd | npc.beat_cop | wry | wasm en-us+m2 p33 s159 | 4.11 |
+| d9a724d1d9479dfe | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+klatt3 p33 s159 | 3.61 |
+| db57be06f608c39f | barks.0-37126fbd | npc.beat_cop | wry | wasm en-us+m2 p33 s159 | 3.71 |
+| df4a4734432ed3d7 | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+f1 p57 s159 | 0.53 |
+| e036668f4c84477e | barks.0-37126fbd | npc.beat_cop | gruff | wasm en-us+f1 p57 s159 | 3.09 |
+| e7944ed2287e1743 | barks.0-37126fbd | npc.beat_cop | barking | wasm en-us+klatt3 p33 s159 | 2.58 |
+| eee00a577e6a0bca | barks.0-37126fbd | npc.beat_cop | angry | wasm en-us+m2 p33 s159 | 2.66 |
+| ef994b90e985ac17 | barks.0-37126fbd | npc.beat_cop | gruff | wasm en-us+klatt3 p33 s159 | 3.37 |
+| efde5b1a52f4553d | barks.0-37126fbd | npc.beat_cop | tired | wasm en-us+m2 p33 s159 | 3.65 |
+| f1ed6ddfacedafb4 | barks.0-37126fbd | npc.beat_cop | gruff | wasm en-us+f4 p57 s159 | 2.97 |
+| f283e7e506ca4358 | barks.0-37126fbd | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 5.02 |
+| f5bd07cc59372115 | barks.0-37126fbd | npc.beat_cop | hard | wasm en-us+f4 p57 s159 ~cold | 5.43 |
 | f7c46d1900e91700 | misc.3-e5284d79 | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 3.92 |
-| f9312506743aeb97 | barks.0-312f577f | npc.beat_cop | stern | wasm en-us+m2 p33 s159 ~cold | 5.18 |
+| f9312506743aeb97 | barks.0-37126fbd | npc.beat_cop | stern | wasm en-us+m2 p33 s159 ~cold | 5.18 |
 | f9ab5e0d6f30c302 | scenes.4-38bf6945 | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 5.86 |
-| fefbb48e44d511d1 | barks.0-312f577f | npc.beat_cop | flat | wasm en-us+f5 p57 s159 | 4.51 |
+| fefbb48e44d511d1 | barks.0-37126fbd | npc.beat_cop | flat | wasm en-us+f5 p57 s159 | 4.51 |
+| ffb46f5f63bcd854 | barks.0-37126fbd | npc.beat_cop | dry | wasm en-us+klatt3 p33 s159 | 2.94 |
 | 300776084b5ab6df | misc.2-eb337d65 | npc.bike_snatcher | cocky | wasm en-us+m3 p40 s165 | 2.48 |
 | 83bfcfed2d78a8b2 | misc.4-bad1e66f | npc.bike_snatcher | neutral | wasm en-us+m3 p40 s165 | 4.56 |
 | fb92350dedbbf62c | misc.2-eb337d65 | npc.bike_snatcher | giddy | wasm en-us+m3 p40 s165 ~cheerful | 1.91 |
@@ -5502,62 +5515,62 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 84998d2de9f9a052 | misc.0-23b5f4fe | npc.brownout_looter | giddy | wasm en-us+klatt5 p38 s159 ~cheerful | 2.45 |
 | 87e29870ab3bc34b | misc.2-eb337d65 | npc.brownout_looter | giddy | wasm en-us+klatt5 p38 s159 ~cheerful | 2.67 |
 | 9d97392024099a51 | misc.0-23b5f4fe | npc.brownout_looter | flat | wasm en-us+klatt5 p38 s159 | 2.87 |
-| 0cf3eec55b4575e0 | barks.0-312f577f | npc.brownout_street | low | wasm en-us+m3 p45 s162 | 3.72 |
-| 141649a923debdd4 | barks.0-312f577f | npc.brownout_street | worried | wasm en-us+m3 p45 s162 | 2.72 |
-| 2f9e60536658a63a | barks.0-312f577f | npc.brownout_street | friendly | wasm en-us+m3 p45 s162 | 3.18 |
-| 35ab1d4fb5e745b0 | barks.0-312f577f | npc.brownout_street | wry | wasm en-us+m3 p45 s162 | 4.38 |
-| 42748f2be65f55e6 | barks.0-312f577f | npc.brownout_street | low | wasm en-us+m3 p45 s162 | 4.57 |
-| 64177b0aa66f1dfb | barks.0-312f577f | npc.brownout_street | worried | wasm en-us+m3 p45 s162 | 2.34 |
-| 78ba7fc9555e0874 | barks.0-312f577f | npc.brownout_street | alarmed | wasm en-us+m3 p45 s162 | 2.85 |
-| 8540f05b8b168a10 | barks.0-312f577f | npc.brownout_street | grave | wasm en-us+m3 p45 s162 | 3.57 |
-| 8925a5d990513658 | barks.0-312f577f | npc.brownout_street | warm | wasm en-us+m3 p45 s162 | 3.69 |
-| b7cca2a864820fd7 | barks.0-312f577f | npc.brownout_street | wry | wasm en-us+m3 p45 s162 | 4.16 |
-| ce54ca4defca83f4 | barks.0-312f577f | npc.brownout_street | wry | wasm en-us+m3 p45 s162 | 3.36 |
-| ea7256214ce47444 | barks.0-312f577f | npc.brownout_street | tired | wasm en-us+m3 p45 s162 | 3.24 |
+| 0cf3eec55b4575e0 | barks.0-37126fbd | npc.brownout_street | low | wasm en-us+m3 p45 s162 | 3.72 |
+| 141649a923debdd4 | barks.0-37126fbd | npc.brownout_street | worried | wasm en-us+m3 p45 s162 | 2.72 |
+| 2f9e60536658a63a | barks.0-37126fbd | npc.brownout_street | friendly | wasm en-us+m3 p45 s162 | 3.18 |
+| 35ab1d4fb5e745b0 | barks.0-37126fbd | npc.brownout_street | wry | wasm en-us+m3 p45 s162 | 4.38 |
+| 42748f2be65f55e6 | barks.0-37126fbd | npc.brownout_street | low | wasm en-us+m3 p45 s162 | 4.57 |
+| 64177b0aa66f1dfb | barks.0-37126fbd | npc.brownout_street | worried | wasm en-us+m3 p45 s162 | 2.34 |
+| 78ba7fc9555e0874 | barks.0-37126fbd | npc.brownout_street | alarmed | wasm en-us+m3 p45 s162 | 2.85 |
+| 8540f05b8b168a10 | barks.0-37126fbd | npc.brownout_street | grave | wasm en-us+m3 p45 s162 | 3.57 |
+| 8925a5d990513658 | barks.0-37126fbd | npc.brownout_street | warm | wasm en-us+m3 p45 s162 | 3.69 |
+| b7cca2a864820fd7 | barks.0-37126fbd | npc.brownout_street | wry | wasm en-us+m3 p45 s162 | 4.16 |
+| ce54ca4defca83f4 | barks.0-37126fbd | npc.brownout_street | wry | wasm en-us+m3 p45 s162 | 3.36 |
+| ea7256214ce47444 | barks.0-37126fbd | npc.brownout_street | tired | wasm en-us+m3 p45 s162 | 3.24 |
 | 2b0b8405dcb7bdd6 | scenes.3-e35f1bb7 | npc.butcher | urgent | wasm en-us+m7 p36 s160 | 4.39 |
 | a7a69ee3d5c84f74 | scenes.3-e35f1bb7 | npc.butcher | impressed | wasm en-us+m7 p36 s160 ~annoyed | 4.92 |
 | ce5180b25bdb097f | scenes.1-3cae7945 | npc.butcher | apologetic | wasm en-us+m2 p33 s159 ~worried | 3.56 |
-| 017d02b5606f0178 | barks.1-643c2478 | npc.cab_driver | angry | wasm en-us+m7 p40 s168 | 2.89 |
+| 017d02b5606f0178 | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+m7 p40 s168 | 2.89 |
 | 05f2748b9d93ceac | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 1.17 |
 | 07d128da5cbcaf65 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 0.60 |
-| 0810ddacc6a52165 | barks.0-312f577f | npc.cab_driver | wry | wasm en-us+klatt3 p40 s168 | 3.07 |
-| 0b2e77490822218e | barks.1-643c2478 | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 3.69 |
-| 0d6bf4a7020b3d78 | barks.1-643c2478 | npc.cab_driver | wry | wasm en-us+f1 p64 s168 | 2.80 |
+| 0810ddacc6a52165 | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+klatt3 p40 s168 | 3.07 |
+| 0b2e77490822218e | barks.1-70f26192 | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 3.69 |
+| 0d6bf4a7020b3d78 | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+f1 p64 s168 | 2.80 |
 | 0d6f458a142f4e79 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 1.00 |
 | 0d85ccdaa72812bb | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.88 |
-| 10b59c9e9e6b200f | barks.1-643c2478 | npc.cab_driver | annoyed | wasm en-us+m2 p40 s168 | 2.25 |
+| 10b59c9e9e6b200f | barks.1-70f26192 | npc.cab_driver | annoyed | wasm en-us+m2 p40 s168 | 2.25 |
 | 172d2328234b4d0b | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 1.07 |
 | 17488e7b024c9df8 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.82 |
 | 1c632ec1535ec6da | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f5 p64 s168 | 0.99 |
 | 1c99b8c79be8afe8 | scenes.2-e38c6394 | npc.cab_driver | flat | wasm en-us+klatt p37 s163 | 3.38 |
-| 1e1335c4e494bcb7 | barks.1-643c2478 | npc.cab_driver | angry | wasm en-us+f4 p64 s168 | 1.40 |
+| 1e1335c4e494bcb7 | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+f4 p64 s168 | 1.40 |
 | 204cd907d845fc72 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f5 p64 s168 | 0.90 |
-| 212159393031561a | barks.1-643c2478 | npc.cab_driver | dry | wasm en-us+m2 p40 s168 | 4.11 |
+| 212159393031561a | barks.1-70f26192 | npc.cab_driver | dry | wasm en-us+m2 p40 s168 | 4.11 |
 | 2359f09a06e52241 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 1.30 |
 | 2456778a789fa9dd | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.59 |
 | 24bb155a4563cd21 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 0.80 |
 | 2600a70e46603505 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.88 |
-| 280a5fdfe4f5ec92 | barks.1-643c2478 | npc.cab_driver | wry | wasm en-us+f4 p64 s168 | 2.67 |
+| 280a5fdfe4f5ec92 | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+f4 p64 s168 | 2.67 |
 | 288f3a91cd48374a | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.93 |
-| 2912eede5d647db7 | barks.1-643c2478 | npc.cab_driver | busy | wasm en-us+f1 p64 s168 ~urgent | 3.02 |
-| 2fba1e18a047c727 | barks.1-643c2478 | npc.cab_driver | weary | wasm en-us+klatt3 p40 s168 | 3.91 |
-| 32bd4efff9af3bce | barks.1-643c2478 | npc.cab_driver | softening | wasm en-us+m2 p40 s168 ~soft | 4.04 |
+| 2912eede5d647db7 | barks.1-70f26192 | npc.cab_driver | busy | wasm en-us+f1 p64 s168 ~urgent | 3.02 |
+| 2fba1e18a047c727 | barks.1-70f26192 | npc.cab_driver | weary | wasm en-us+klatt3 p40 s168 | 3.91 |
+| 32bd4efff9af3bce | barks.1-70f26192 | npc.cab_driver | softening | wasm en-us+m2 p40 s168 ~soft | 4.04 |
 | 34349cb637406973 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 1.90 |
 | 3438fb90efbee403 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 0.90 |
 | 353897564b1b8eab | scenes.1-3cae7945 | npc.cab_driver | wise | wasm en-us+klatt p37 s163 ~warm | 3.46 |
-| 37f8829291a218f3 | barks.0-312f577f | npc.cab_driver | flat | wasm en-us+f4 p64 s168 | 2.43 |
-| 38490511b296898e | barks.1-643c2478 | npc.cab_driver | weary | wasm en-us+f4 p64 s168 | 3.82 |
-| 397a308d99a90c6e | barks.1-643c2478 | npc.cab_driver | annoyed | wasm en-us+f4 p64 s168 | 3.19 |
-| 3c6ababd7e3653f4 | barks.0-312f577f | npc.cab_driver | angry | wasm en-us+klatt3 p40 s168 | 2.53 |
+| 37f8829291a218f3 | barks.1-70f26192 | npc.cab_driver | flat | wasm en-us+f4 p64 s168 | 2.43 |
+| 38490511b296898e | barks.1-70f26192 | npc.cab_driver | weary | wasm en-us+f4 p64 s168 | 3.82 |
+| 397a308d99a90c6e | barks.1-70f26192 | npc.cab_driver | annoyed | wasm en-us+f4 p64 s168 | 3.19 |
+| 3c6ababd7e3653f4 | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+klatt3 p40 s168 | 2.53 |
 | 3ebbe6d1d0fb5142 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.81 |
-| 4119210b212a7f4a | barks.1-643c2478 | npc.cab_driver | annoyed | wasm en-us+f5 p64 s168 | 2.59 |
+| 4119210b212a7f4a | barks.1-70f26192 | npc.cab_driver | annoyed | wasm en-us+f5 p64 s168 | 2.59 |
 | 422c71678050509e | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.96 |
-| 46b16348399424e9 | barks.1-643c2478 | npc.cab_driver | warm | wasm en-us+f4 p64 s168 | 5.13 |
+| 46b16348399424e9 | barks.1-70f26192 | npc.cab_driver | warm | wasm en-us+f4 p64 s168 | 5.13 |
 | 494611b79378f864 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.99 |
 | 4a39a781ba8b86c2 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 1.19 |
-| 4d78dff7190daa90 | barks.1-643c2478 | npc.cab_driver | angry | wasm en-us+klatt3 p40 s168 | 2.96 |
+| 4d78dff7190daa90 | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+klatt3 p40 s168 | 2.96 |
 | 4dcd2634aae4d153 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 0.98 |
-| 4ef5588f736dcc6c | barks.1-643c2478 | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 1.27 |
+| 4ef5588f736dcc6c | barks.1-70f26192 | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 1.27 |
 | 4fd0cef260a99bf3 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.97 |
 | 515ead0e5a869fdb | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.83 |
 | 517a0a7c09bd1515 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 0.87 |
@@ -5565,86 +5578,86 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 5a07a76bb5bfa890 | scenes.4-38bf6945 | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 5.27 |
 | 5a4dcbcd03dce18e | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 1.01 |
 | 5b8e83e2ebede4ef | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 1.22 |
-| 5ed98c0a6088342f | barks.0-312f577f | npc.cab_driver | wry | wasm en-us+m7 p40 s168 | 3.01 |
+| 5ed98c0a6088342f | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+m7 p40 s168 | 3.01 |
 | 5fba57a0aace2d23 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 0.90 |
 | 601c8d2131e9e412 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.92 |
 | 60426d1fd30b4d36 | scenes.4-38bf6945 | npc.cab_driver | cocky | wasm en-us+klatt3 p40 s168 | 5.11 |
 | 6072e36109c124c8 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 4.04 |
 | 60cc2037c912d6dc | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 1.00 |
-| 61b481f7f59f1d56 | barks.0-312f577f | npc.cab_driver | angry | wasm en-us+m2 p40 s168 | 2.88 |
+| 61b481f7f59f1d56 | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+m2 p40 s168 | 2.88 |
 | 654503572eae88f2 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 0.99 |
-| 6792ef9481a693f3 | barks.1-643c2478 | npc.cab_driver | low | wasm en-us+klatt3 p40 s168 | 4.58 |
+| 6792ef9481a693f3 | barks.1-70f26192 | npc.cab_driver | low | wasm en-us+klatt3 p40 s168 | 4.58 |
 | 6961b84e40422611 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 1.00 |
-| 6cc6bf6c67757f59 | barks.1-643c2478 | npc.cab_driver | bored | wasm en-us+m2 p40 s168 ~weary | 3.37 |
+| 6cc6bf6c67757f59 | barks.1-70f26192 | npc.cab_driver | bored | wasm en-us+m2 p40 s168 ~weary | 3.37 |
 | 70a2b2c0b082f5df | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 1.03 |
 | 71bce9ee506cc63d | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.79 |
 | 7203ecb425625ccb | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 0.60 |
 | 725554ca68263b0b | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 1.19 |
-| 7447b926140bd34b | barks.0-312f577f | npc.cab_driver | furious | wasm en-us+f5 p64 s168 ~angry | 2.72 |
+| 7447b926140bd34b | barks.1-70f26192 | npc.cab_driver | furious | wasm en-us+f5 p64 s168 ~angry | 2.72 |
 | 76c0a140ebfbed7d | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.77 |
-| 777bfddd7d989312 | barks.1-643c2478 | npc.cab_driver | annoyed | wasm en-us+f5 p64 s168 | 1.87 |
-| 783ebbc67bbc7b65 | barks.1-643c2478 | npc.cab_driver | dry | wasm en-us+f4 p64 s168 | 3.74 |
+| 777bfddd7d989312 | barks.1-70f26192 | npc.cab_driver | annoyed | wasm en-us+f5 p64 s168 | 1.87 |
+| 783ebbc67bbc7b65 | barks.1-70f26192 | npc.cab_driver | dry | wasm en-us+f4 p64 s168 | 3.74 |
 | 793670032deaf864 | tails.0-76a1ac46 | npc.cab_driver | neutral | wasm en-us+klatt3 p40 s168 | 3.77 |
-| 79c1573b4afb3d4e | barks.0-312f577f | npc.cab_driver | annoyed | wasm en-us+f5 p64 s168 | 3.38 |
+| 79c1573b4afb3d4e | barks.1-70f26192 | npc.cab_driver | annoyed | wasm en-us+f5 p64 s168 | 3.38 |
 | 7af2b2e374370bd8 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 0.99 |
 | 7c0b26531bef9c06 | scenes.1-3cae7945 | npc.cab_driver | sour | wasm en-us+m4 p37 s163 ~annoyed | 5.16 |
 | 7c378dc1b9f81fcc | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f5 p64 s168 | 0.80 |
 | 7dac169db1d028d0 | route.0-a09d9dfd | npc.cab_driver | wry | wasm en-us+f5 p64 s168 | 2.69 |
-| 7f00a98d9ba48aac | barks.0-312f577f | npc.cab_driver | dry | wasm en-us+m7 p40 s168 | 1.78 |
+| 7f00a98d9ba48aac | barks.1-70f26192 | npc.cab_driver | dry | wasm en-us+m7 p40 s168 | 1.78 |
 | 81575b0898587127 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 1.29 |
-| 828d927648c2f64d | barks.1-643c2478 | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 3.96 |
-| 85f44713fbdaabda | barks.1-643c2478 | npc.cab_driver | wry | wasm en-us+f5 p64 s168 | 2.77 |
+| 828d927648c2f64d | barks.1-70f26192 | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 3.96 |
+| 85f44713fbdaabda | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+f5 p64 s168 | 2.77 |
 | 86aa768fdb226ae6 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f5 p64 s168 | 0.99 |
 | 892628980cf82521 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 1.23 |
 | 8a6fbae0e4d00f33 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 1.19 |
 | 8aa6bf5590b86a54 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.88 |
-| 8b355ea692a7fcdf | barks.0-312f577f | npc.cab_driver | angry | wasm en-us+f1 p64 s168 | 3.29 |
+| 8b355ea692a7fcdf | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+f1 p64 s168 | 3.29 |
 | 8bd5ebc4ba5c742f | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 0.99 |
-| 8d14da559c8c6dae | barks.1-643c2478 | npc.cab_driver | angry | wasm en-us+m2 p40 s168 | 2.37 |
+| 8d14da559c8c6dae | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+m2 p40 s168 | 2.37 |
 | 8f1137f95c551fa6 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.83 |
-| 92cabef3b8064bd8 | barks.1-643c2478 | npc.cab_driver | wry | wasm en-us+f5 p64 s168 | 2.89 |
-| 940e2590ceab1301 | barks.1-643c2478 | npc.cab_driver | wry | wasm en-us+klatt3 p40 s168 | 2.93 |
+| 92cabef3b8064bd8 | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+f5 p64 s168 | 2.89 |
+| 940e2590ceab1301 | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+klatt3 p40 s168 | 2.93 |
 | 993bebe1fc954e3c | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.78 |
 | 9b1a1260c371e1a3 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.86 |
 | a05ec5ff9a64b572 | scenes.4-38bf6945 | npc.cab_driver | sour | wasm en-us+m7 p40 s168 ~annoyed | 2.75 |
 | a198b1307c28e395 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 1.18 |
-| a82a8e871617745e | barks.1-643c2478 | npc.cab_driver | angry | wasm en-us+m2 p40 s168 | 2.85 |
-| ae17104c2453f583 | barks.1-643c2478 | npc.cab_driver | contemptuous | wasm en-us+m7 p40 s168 ~cold | 2.05 |
-| af748b5eb671d0ad | barks.1-643c2478 | npc.cab_driver | wry | wasm en-us+m7 p40 s168 | 3.07 |
-| b2e4d82bada155fc | barks.1-643c2478 | npc.cab_driver | wry | wasm en-us+f1 p64 s168 | 3.28 |
-| b4be39f0506956b5 | barks.0-312f577f | npc.cab_driver | yelling | wasm en-us+m2 p40 s168 | 2.66 |
-| b7582737e3dec574 | barks.0-312f577f | npc.cab_driver | impressed | wasm en-us+f5 p64 s168 ~annoyed | 2.83 |
-| b98d0deaf01ac3c3 | barks.1-643c2478 | npc.cab_driver | nervous | wasm en-us+m2 p40 s168 ~worried | 2.30 |
+| a82a8e871617745e | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+m2 p40 s168 | 2.85 |
+| ae17104c2453f583 | barks.1-70f26192 | npc.cab_driver | contemptuous | wasm en-us+m7 p40 s168 ~cold | 2.05 |
+| af748b5eb671d0ad | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+m7 p40 s168 | 3.07 |
+| b2e4d82bada155fc | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+f1 p64 s168 | 3.28 |
+| b4be39f0506956b5 | barks.1-70f26192 | npc.cab_driver | yelling | wasm en-us+m2 p40 s168 | 2.66 |
+| b7582737e3dec574 | barks.1-70f26192 | npc.cab_driver | impressed | wasm en-us+f5 p64 s168 ~annoyed | 2.83 |
+| b98d0deaf01ac3c3 | barks.1-70f26192 | npc.cab_driver | nervous | wasm en-us+m2 p40 s168 ~worried | 2.30 |
 | ba189dcd9a4fa1be | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f5 p64 s168 | 0.70 |
 | ba656074e0a76671 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.55 |
-| bd94d99dbac774aa | barks.1-643c2478 | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 2.70 |
-| bee0b0c71dc5a232 | barks.0-312f577f | npc.cab_driver | provoking | wasm en-us+klatt3 p40 s168 ~angry | 2.69 |
-| c34c897bff31a864 | barks.1-643c2478 | npc.cab_driver | angry | wasm en-us+m7 p40 s168 | 1.73 |
+| bd94d99dbac774aa | barks.1-70f26192 | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 2.70 |
+| bee0b0c71dc5a232 | barks.1-70f26192 | npc.cab_driver | provoking | wasm en-us+klatt3 p40 s168 ~angry | 2.69 |
+| c34c897bff31a864 | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+m7 p40 s168 | 1.73 |
 | c4cb4f14625a0c5f | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.97 |
 | c5bf25b03252e607 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 0.89 |
 | cd2d569497a467b7 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 0.86 |
-| cdd524f575948e0e | barks.1-643c2478 | npc.cab_driver | furious | wasm en-us+klatt3 p40 s168 ~angry | 2.78 |
-| cfa22703896eb630 | barks.1-643c2478 | npc.cab_driver | scared | wasm en-us+f5 p64 s168 ~panicked | 3.23 |
-| d28ff4cbb22b554a | barks.1-643c2478 | npc.cab_driver | wry | wasm en-us+f4 p64 s168 | 4.02 |
-| d30f5982c178509f | barks.1-643c2478 | npc.cab_driver | scared | wasm en-us+klatt3 p40 s168 ~panicked | 3.16 |
+| cdd524f575948e0e | barks.1-70f26192 | npc.cab_driver | furious | wasm en-us+klatt3 p40 s168 ~angry | 2.78 |
+| cfa22703896eb630 | barks.1-70f26192 | npc.cab_driver | scared | wasm en-us+f5 p64 s168 ~panicked | 3.23 |
+| d28ff4cbb22b554a | barks.1-70f26192 | npc.cab_driver | wry | wasm en-us+f4 p64 s168 | 4.02 |
+| d30f5982c178509f | barks.1-70f26192 | npc.cab_driver | scared | wasm en-us+klatt3 p40 s168 ~panicked | 3.16 |
 | d9362a2ae7b3bf6b | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 1.29 |
 | dceb2a02dba55a61 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 0.68 |
 | dd2f847c04aea9b9 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m2 p40 s168 | 0.90 |
 | deefc29b2b751096 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f1 p64 s168 | 0.69 |
-| e17aabb2b9668271 | barks.1-643c2478 | npc.cab_driver | tired | wasm en-us+m7 p40 s168 | 4.97 |
-| e30d9eca9fb33bbb | barks.1-643c2478 | npc.cab_driver | impatient | wasm en-us+f4 p64 s168 | 2.14 |
-| e43d37338f2a36e4 | barks.1-643c2478 | npc.cab_driver | hopeful | wasm en-us+m7 p40 s168 ~soft | 3.53 |
+| e17aabb2b9668271 | barks.1-70f26192 | npc.cab_driver | tired | wasm en-us+m7 p40 s168 | 4.97 |
+| e30d9eca9fb33bbb | barks.1-70f26192 | npc.cab_driver | impatient | wasm en-us+f4 p64 s168 | 2.14 |
+| e43d37338f2a36e4 | barks.1-70f26192 | npc.cab_driver | hopeful | wasm en-us+m7 p40 s168 ~soft | 3.53 |
 | e699eb1e65894227 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.86 |
 | e889c682207094d7 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 0.99 |
-| ead7aee8cc966135 | barks.0-312f577f | npc.cab_driver | alert | wasm en-us+m7 p40 s168 | 3.59 |
-| eb04a202ab2ba749 | barks.1-643c2478 | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 4.46 |
+| ead7aee8cc966135 | barks.1-70f26192 | npc.cab_driver | alert | wasm en-us+m7 p40 s168 | 3.59 |
+| eb04a202ab2ba749 | barks.1-70f26192 | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 4.46 |
 | f2edf6e4395c67ff | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 0.89 |
 | f41db65e95d191c3 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+m7 p40 s168 | 1.24 |
-| f4c3b9b17a3c1420 | barks.0-312f577f | npc.cab_driver | angry | wasm en-us+klatt3 p40 s168 | 2.78 |
+| f4c3b9b17a3c1420 | barks.1-70f26192 | npc.cab_driver | angry | wasm en-us+klatt3 p40 s168 | 2.78 |
 | faad5aa56ba5a818 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f5 p64 s168 | 0.80 |
-| fb9d6ab598ab102c | barks.0-312f577f | npc.cab_driver | grudging | wasm en-us+klatt3 p40 s168 ~dry | 2.67 |
+| fb9d6ab598ab102c | barks.0-37126fbd | npc.cab_driver | grudging | wasm en-us+klatt3 p40 s168 ~dry | 2.67 |
 | fc5c2bc3d96a4110 | route.0-a09d9dfd | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 0.49 |
-| ff2b3664ff9ff6cb | barks.1-643c2478 | npc.cab_driver | cold | wasm en-us+klatt3 p40 s168 | 3.77 |
+| ff2b3664ff9ff6cb | barks.1-70f26192 | npc.cab_driver | cold | wasm en-us+klatt3 p40 s168 | 3.77 |
 | 028c09d0bce7a90d | scenes.4-38bf6945 | npc.cab_fare_businessman | quiet | wasm en-us+m1 p44 s173 | 5.24 |
 | 0313816a989ef94f | tails.0-76a1ac46 | npc.cab_fare_businessman | brisk | wasm en-us+m1 p44 s173 | 0.68 |
 | 04a4c62558ab798c | tails.0-76a1ac46 | npc.cab_fare_businessman | brisk | wasm en-us+m1 p44 s173 | 0.62 |
@@ -5916,32 +5929,32 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | fbb48a551796e190 | route.0-a09d9dfd | npc.cab_fare_tourist | nervous | wasm en-us+m3 p41 s169 ~worried | 0.85 |
 | fe5987c92bbafe04 | route.0-a09d9dfd | npc.cab_fare_tourist | nervous | wasm en-us+klatt p40 s169 ~worried | 1.11 |
 | ffe0cf2f8f8c8998 | route.0-a09d9dfd | npc.cab_fare_tourist | nervous | wasm en-us+m6 p41 s169 ~worried | 1.03 |
-| 1fe4d53bfeed0068 | barks.1-643c2478 | npc.cab_fare | brisk | wasm en-us+klatt6 p58 s169 | 3.31 |
-| 4290369aef0edabf | barks.1-643c2478 | npc.cab_fare | grateful | wasm en-us+klatt6 p58 s169 ~soft | 4.88 |
-| 4ad6781a2e8c7fe5 | barks.1-643c2478 | npc.cab_fare | chatty | wasm en-us+klatt6 p58 s169 ~friendly | 4.75 |
-| 4d47fd8f23466076 | barks.1-643c2478 | npc.cab_fare | grudging | wasm en-us+klatt6 p58 s169 ~dry | 2.14 |
-| 512ff914f7e29caf | barks.1-643c2478 | npc.cab_fare | low | wasm en-us+klatt6 p58 s169 | 4.79 |
-| 654fb150eb4ca925 | barks.1-643c2478 | npc.cab_fare | wry | wasm en-us+klatt6 p58 s169 | 3.30 |
-| 691eaa881ab824e3 | barks.1-643c2478 | npc.cab_fare | chatty | wasm en-us+klatt6 p58 s169 ~friendly | 3.31 |
-| 71b68f425ce478f3 | barks.1-643c2478 | npc.cab_fare | annoyed | wasm en-us+klatt6 p58 s169 | 2.89 |
-| 734e8289bc227ad2 | barks.1-643c2478 | npc.cab_fare | relieved | wasm en-us+klatt6 p58 s169 ~warm | 3.54 |
-| 7f5899a1c40c2126 | barks.1-643c2478 | npc.cab_fare | angry | wasm en-us+klatt6 p58 s169 | 3.04 |
-| 87676536b331791f | barks.1-643c2478 | npc.cab_fare | cold | wasm en-us+klatt6 p58 s169 | 2.79 |
-| 877b9c2120fcc2d0 | barks.1-643c2478 | npc.cab_fare | tourist | wasm en-us+klatt6 p58 s169 | 4.10 |
-| 8e754544b798f489 | barks.1-643c2478 | npc.cab_fare | scared | wasm en-us+klatt6 p58 s169 ~panicked | 3.39 |
-| a1023d9c9f9a12a9 | barks.1-643c2478 | npc.cab_fare | furious | wasm en-us+klatt6 p58 s169 ~angry | 2.05 |
-| aba76f67cb285aae | barks.1-643c2478 | npc.cab_fare | friendly | wasm en-us+klatt6 p58 s169 | 2.77 |
-| acc520884fdd8d79 | barks.1-643c2478 | npc.cab_fare | scared | wasm en-us+klatt6 p58 s169 ~panicked | 2.99 |
-| b7978e42118c5163 | barks.1-643c2478 | npc.cab_fare | brisk | wasm en-us+klatt6 p58 s169 | 3.38 |
-| c5069f85852d2bac | barks.1-643c2478 | npc.cab_fare | low | wasm en-us+klatt6 p58 s169 | 3.37 |
-| d488d956e23f4cb9 | barks.1-643c2478 | npc.cab_fare | chatty | wasm en-us+klatt6 p58 s169 ~friendly | 3.99 |
-| d5191f5ba9d6a6dc | barks.1-643c2478 | npc.cab_fare | provoking | wasm en-us+klatt6 p58 s169 ~angry | 2.32 |
-| db3c9bc29b99d1a5 | barks.1-643c2478 | npc.cab_fare | wry | wasm en-us+klatt6 p58 s169 | 4.38 |
-| e814ac13d7a6dac4 | barks.1-643c2478 | npc.cab_fare | softening | wasm en-us+klatt6 p58 s169 ~soft | 4.08 |
-| e9642c926776790d | barks.1-643c2478 | npc.cab_fare | annoyed | wasm en-us+klatt6 p58 s169 | 2.89 |
-| ec5969a974972490 | barks.1-643c2478 | npc.cab_fare | contemptuous | wasm en-us+klatt6 p58 s169 ~cold | 2.09 |
-| ed8a3f3218560b21 | barks.1-643c2478 | npc.cab_fare | chatty | wasm en-us+klatt6 p58 s169 ~friendly | 4.28 |
-| fe4d850e223bfef3 | barks.1-643c2478 | npc.cab_fare | warm | wasm en-us+klatt6 p58 s169 | 3.85 |
+| 1fe4d53bfeed0068 | barks.1-70f26192 | npc.cab_fare | brisk | wasm en-us+klatt6 p58 s169 | 3.31 |
+| 4290369aef0edabf | barks.1-70f26192 | npc.cab_fare | grateful | wasm en-us+klatt6 p58 s169 ~soft | 4.88 |
+| 4ad6781a2e8c7fe5 | barks.1-70f26192 | npc.cab_fare | chatty | wasm en-us+klatt6 p58 s169 ~friendly | 4.75 |
+| 4d47fd8f23466076 | barks.1-70f26192 | npc.cab_fare | grudging | wasm en-us+klatt6 p58 s169 ~dry | 2.14 |
+| 512ff914f7e29caf | barks.1-70f26192 | npc.cab_fare | low | wasm en-us+klatt6 p58 s169 | 4.79 |
+| 654fb150eb4ca925 | barks.1-70f26192 | npc.cab_fare | wry | wasm en-us+klatt6 p58 s169 | 3.30 |
+| 691eaa881ab824e3 | barks.1-70f26192 | npc.cab_fare | chatty | wasm en-us+klatt6 p58 s169 ~friendly | 3.31 |
+| 71b68f425ce478f3 | barks.1-70f26192 | npc.cab_fare | annoyed | wasm en-us+klatt6 p58 s169 | 2.89 |
+| 734e8289bc227ad2 | barks.1-70f26192 | npc.cab_fare | relieved | wasm en-us+klatt6 p58 s169 ~warm | 3.54 |
+| 7f5899a1c40c2126 | barks.1-70f26192 | npc.cab_fare | angry | wasm en-us+klatt6 p58 s169 | 3.04 |
+| 87676536b331791f | barks.1-70f26192 | npc.cab_fare | cold | wasm en-us+klatt6 p58 s169 | 2.79 |
+| 877b9c2120fcc2d0 | barks.1-70f26192 | npc.cab_fare | tourist | wasm en-us+klatt6 p58 s169 | 4.10 |
+| 8e754544b798f489 | barks.1-70f26192 | npc.cab_fare | scared | wasm en-us+klatt6 p58 s169 ~panicked | 3.39 |
+| a1023d9c9f9a12a9 | barks.1-70f26192 | npc.cab_fare | furious | wasm en-us+klatt6 p58 s169 ~angry | 2.05 |
+| aba76f67cb285aae | barks.1-70f26192 | npc.cab_fare | friendly | wasm en-us+klatt6 p58 s169 | 2.77 |
+| acc520884fdd8d79 | barks.1-70f26192 | npc.cab_fare | scared | wasm en-us+klatt6 p58 s169 ~panicked | 2.99 |
+| b7978e42118c5163 | barks.1-70f26192 | npc.cab_fare | brisk | wasm en-us+klatt6 p58 s169 | 3.38 |
+| c5069f85852d2bac | barks.1-70f26192 | npc.cab_fare | low | wasm en-us+klatt6 p58 s169 | 3.37 |
+| d488d956e23f4cb9 | barks.1-70f26192 | npc.cab_fare | chatty | wasm en-us+klatt6 p58 s169 ~friendly | 3.99 |
+| d5191f5ba9d6a6dc | barks.1-70f26192 | npc.cab_fare | provoking | wasm en-us+klatt6 p58 s169 ~angry | 2.32 |
+| db3c9bc29b99d1a5 | barks.1-70f26192 | npc.cab_fare | wry | wasm en-us+klatt6 p58 s169 | 4.38 |
+| e814ac13d7a6dac4 | barks.1-70f26192 | npc.cab_fare | softening | wasm en-us+klatt6 p58 s169 ~soft | 4.08 |
+| e9642c926776790d | barks.1-70f26192 | npc.cab_fare | annoyed | wasm en-us+klatt6 p58 s169 | 2.89 |
+| ec5969a974972490 | barks.1-70f26192 | npc.cab_fare | contemptuous | wasm en-us+klatt6 p58 s169 ~cold | 2.09 |
+| ed8a3f3218560b21 | barks.1-70f26192 | npc.cab_fare | chatty | wasm en-us+klatt6 p58 s169 ~friendly | 4.28 |
+| fe4d850e223bfef3 | barks.1-70f26192 | npc.cab_fare | warm | wasm en-us+klatt6 p58 s169 | 3.85 |
 | 048a96609c062d69 | tails.0-76a1ac46 | npc.cab_mechanic | neutral | wasm en-us+m4 p32 s156 | 2.73 |
 | af11c808bb105761 | scenes.3-e35f1bb7 | npc.cab_mechanic | sly | wasm en-us+m4 p32 s156 ~quiet | 7.56 |
 | b67005146d741ed3 | scenes.3-e35f1bb7 | npc.cab_mechanic | winded | wasm en-us+m4 p32 s156 ~urgent | 5.30 |
@@ -5991,111 +6004,114 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | ba23f6aa0798f62f | scenes.2-e38c6394 | npc.cartoonist | delighted | wasm en-us+m6 p30 s152 ~cheerful | 3.77 |
 | d923155560134b24 | scenes.2-e38c6394 | npc.cartoonist | stuck | wasm en-us+m6 p30 s152 ~worried | 4.96 |
 | e9e3e2ae1607d9b3 | scenes.2-e38c6394 | npc.cartoonist | warm | wasm en-us+m6 p30 s152 | 4.11 |
-| 03ededcfdafea59c | barks.1-643c2478 | npc.chase_bystander | startled | wasm en-us+f5 p58 s169 | 2.89 |
-| 04a4d20f3fd71b86 | barks.1-643c2478 | npc.chase_bystander | irritated | wasm en-us+f5 p58 s169 ~annoyed | 2.29 |
-| 1e1a91d8eab89e3b | barks.1-643c2478 | npc.chase_bystander | outraged | wasm en-us+f5 p58 s169 ~angry | 2.61 |
-| 236c5758a5bd5207 | barks.1-643c2478 | npc.chase_bystander | amused | wasm en-us+f5 p58 s169 ~friendly | 3.31 |
-| 39b4f9b90ca881fa | barks.1-643c2478 | npc.chase_bystander | furious | wasm en-us+f5 p58 s169 ~angry | 2.96 |
-| 40d72f806752b95f | barks.1-643c2478 | npc.chase_bystander | amused | wasm en-us+f5 p58 s169 ~friendly | 2.86 |
-| 4c2aaf6fd77dc70a | barks.1-643c2478 | npc.chase_bystander | irritated | wasm en-us+f5 p58 s169 ~annoyed | 2.48 |
-| 58e591a8a4e559d1 | barks.1-643c2478 | npc.chase_bystander | furious | wasm en-us+f5 p58 s169 ~angry | 2.33 |
-| 61dadfdb7be61fc0 | barks.1-643c2478 | npc.chase_bystander | irritated | wasm en-us+f5 p58 s169 ~annoyed | 2.48 |
-| 7738e4b94c50d5cc | barks.1-643c2478 | npc.chase_bystander | startled | wasm en-us+f5 p58 s169 | 3.80 |
-| 7b41704383f0fe38 | barks.1-643c2478 | npc.chase_bystander | outraged | wasm en-us+f5 p58 s169 ~angry | 2.09 |
-| 7d01613b4d6243e6 | barks.1-643c2478 | npc.chase_bystander | wry | wasm en-us+f5 p58 s169 | 3.04 |
-| 82202511153ba6d0 | barks.1-643c2478 | npc.chase_bystander | excited | wasm en-us+f5 p58 s169 ~urgent | 1.80 |
-| 912e090e8ea641a9 | barks.1-643c2478 | npc.chase_bystander | alarmed | wasm en-us+f5 p58 s169 | 1.99 |
-| 990f0f2e1bf3a291 | barks.1-643c2478 | npc.chase_bystander | outraged | wasm en-us+f5 p58 s169 ~angry | 2.66 |
-| c7aafc26ff225bb7 | barks.1-643c2478 | npc.chase_bystander | warning | wasm en-us+f5 p58 s169 ~urgent | 2.09 |
-| e102ebf9dd1cc7aa | barks.1-643c2478 | npc.chase_bystander | startled | wasm en-us+f5 p58 s169 | 2.55 |
-| ed3c1c0e2512c1e7 | barks.1-643c2478 | npc.chase_bystander | wry | wasm en-us+f5 p58 s169 | 3.58 |
+| 03ededcfdafea59c | barks.1-70f26192 | npc.chase_bystander | startled | wasm en-us+f5 p58 s169 | 2.89 |
+| 04a4d20f3fd71b86 | barks.1-70f26192 | npc.chase_bystander | irritated | wasm en-us+f5 p58 s169 ~annoyed | 2.29 |
+| 1e1a91d8eab89e3b | barks.1-70f26192 | npc.chase_bystander | outraged | wasm en-us+f5 p58 s169 ~angry | 2.61 |
+| 236c5758a5bd5207 | barks.1-70f26192 | npc.chase_bystander | amused | wasm en-us+f5 p58 s169 ~friendly | 3.31 |
+| 39b4f9b90ca881fa | barks.1-70f26192 | npc.chase_bystander | furious | wasm en-us+f5 p58 s169 ~angry | 2.96 |
+| 40d72f806752b95f | barks.1-70f26192 | npc.chase_bystander | amused | wasm en-us+f5 p58 s169 ~friendly | 2.86 |
+| 4c2aaf6fd77dc70a | barks.1-70f26192 | npc.chase_bystander | irritated | wasm en-us+f5 p58 s169 ~annoyed | 2.48 |
+| 58e591a8a4e559d1 | barks.1-70f26192 | npc.chase_bystander | furious | wasm en-us+f5 p58 s169 ~angry | 2.33 |
+| 61dadfdb7be61fc0 | barks.1-70f26192 | npc.chase_bystander | irritated | wasm en-us+f5 p58 s169 ~annoyed | 2.48 |
+| 7738e4b94c50d5cc | barks.1-70f26192 | npc.chase_bystander | startled | wasm en-us+f5 p58 s169 | 3.80 |
+| 7b41704383f0fe38 | barks.1-70f26192 | npc.chase_bystander | outraged | wasm en-us+f5 p58 s169 ~angry | 2.09 |
+| 7d01613b4d6243e6 | barks.1-70f26192 | npc.chase_bystander | wry | wasm en-us+f5 p58 s169 | 3.04 |
+| 82202511153ba6d0 | barks.1-70f26192 | npc.chase_bystander | excited | wasm en-us+f5 p58 s169 ~urgent | 1.80 |
+| 912e090e8ea641a9 | barks.1-70f26192 | npc.chase_bystander | alarmed | wasm en-us+f5 p58 s169 | 1.99 |
+| 990f0f2e1bf3a291 | barks.1-70f26192 | npc.chase_bystander | outraged | wasm en-us+f5 p58 s169 ~angry | 2.66 |
+| c7aafc26ff225bb7 | barks.1-70f26192 | npc.chase_bystander | warning | wasm en-us+f5 p58 s169 ~urgent | 2.09 |
+| e102ebf9dd1cc7aa | barks.1-70f26192 | npc.chase_bystander | startled | wasm en-us+f5 p58 s169 | 2.55 |
+| ed3c1c0e2512c1e7 | barks.1-70f26192 | npc.chase_bystander | wry | wasm en-us+f5 p58 s169 | 3.58 |
 | 04ac3c1e5c57ff43 | scenes.2-e38c6394 | npc.chelsea_resident | fond | wasm en-us+f1 p60 s159 ~soft | 4.36 |
 | a0a2b09a2b9b1793 | scenes.2-e38c6394 | npc.chelsea_resident | dry | wasm en-us+f1 p60 s159 | 1.85 |
 | e5bae8a2bc23cb13 | scenes.2-e38c6394 | npc.chelsea_resident | wry | wasm en-us+f2 p48 s143 | 3.30 |
 | 2013a8f82d234157 | scenes.1-3cae7945 | npc.chelsea_stoop | dry | wasm en-us+f5 p62 s165 | 0.99 |
 | 903e46e1689ec8fa | scenes.1-3cae7945 | npc.chelsea_stoop | amused | wasm en-us+klatt4 p62 s165 ~friendly | 1.47 |
 | c5bd6bed13e4e5ee | scenes.1-3cae7945 | npc.chelsea_stoop | amused | wasm en-us+klatt4 p62 s165 ~friendly | 3.14 |
-| 01ea6a91cf357c0a | barks.2-a25f38f3 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.85 |
-| 047ceab779ee8a82 | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.96 |
-| 04863ec84cff24b5 | barks.2-a25f38f3 | npc.chelsea | easy | wasm en-us+f5 p39 s159 | 4.78 |
-| 0af19b855c89c008 | barks.2-a25f38f3 | npc.chelsea | cold | wasm en-us+f5 p39 s159 | 4.77 |
-| 0c8d768426e09fff | barks.1-643c2478 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.47 |
-| 12896351de395b9a | barks.2-a25f38f3 | npc.chelsea | helpful | wasm en-us+f5 p39 s159 ~friendly | 4.42 |
-| 13d11b85bf5b3a90 | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.78 |
-| 15ee0464da2d1f85 | barks.2-a25f38f3 | npc.chelsea | anxious | wasm en-us+f5 p39 s159 | 4.44 |
-| 168ac2051ed6d6a0 | barks.2-a25f38f3 | npc.chelsea | warm | wasm en-us+f5 p39 s159 +es runs | 4.38 |
-| 211098b0e9ea1af7 | barks.2-a25f38f3 | npc.chelsea | friendly | wasm en-us+f5 p39 s159 | 3.80 |
-| 214aa9ecd409d2c1 | barks.2-a25f38f3 | npc.chelsea | impressed | wasm en-us+f5 p39 s159 ~annoyed | 3.42 |
-| 22f6a091dec58942 | barks.2-a25f38f3 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 4.54 |
-| 237d5e78c04dd831 | barks.2-a25f38f3 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 4.96 |
-| 266606fdad20b8f8 | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.71 |
-| 30046bec2b19432d | barks.1-643c2478 | npc.chelsea | grudging | wasm en-us+f5 p39 s159 ~dry | 3.55 |
-| 30e8fe6f2beab1d6 | barks.2-a25f38f3 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 4.04 |
-| 3307d93903a21202 | barks.2-a25f38f3 | npc.chelsea | softening | wasm en-us+f5 p39 s159 ~soft | 4.28 |
-| 38ce90618433e57e | barks.2-a25f38f3 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.67 |
-| 391e25ec22107b5b | barks.1-643c2478 | npc.chelsea | hurt | wasm en-us+f5 p39 s159 ~sad | 4.72 |
-| 3a6cfd3e480f38f1 | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.95 |
-| 3bcc470f11bccca4 | barks.2-a25f38f3 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.46 |
-| 40d881778edfb704 | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.20 |
-| 47622b4dc41828f4 | barks.2-a25f38f3 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.98 |
-| 481af5d1f46cf084 | barks.2-a25f38f3 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 3.40 |
-| 4922f007898c7272 | barks.2-a25f38f3 | npc.chelsea | scared | wasm en-us+f5 p39 s159 ~panicked | 3.19 |
-| 4b962d866d1ebce9 | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 5.78 |
-| 4d71f5be1f2a557b | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.50 |
-| 4dbdce2e2e15ec5d | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.10 |
-| 4fc94e47d63bcf6a | barks.2-a25f38f3 | npc.chelsea | friendly | wasm en-us+f5 p39 s159 | 3.05 |
-| 5269055a510d66c1 | barks.2-a25f38f3 | npc.chelsea | warm | wasm en-us+f5 p39 s159 +es runs | 4.26 |
-| 528fd64e11a646c7 | barks.2-a25f38f3 | npc.chelsea | sly | wasm en-us+f5 p39 s159 ~quiet | 4.96 |
-| 52b1057c2c7a1d51 | barks.1-643c2478 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.95 |
-| 53f1690b3eb13efe | barks.1-643c2478 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.08 |
-| 57b5484a02fce9bb | barks.2-a25f38f3 | npc.chelsea | low | wasm en-us+f5 p39 s159 | 4.82 |
-| 5b1729d3dfbd9a1c | barks.2-a25f38f3 | npc.chelsea | proud | wasm en-us+f5 p39 s159 | 3.76 |
-| 6a24078cca269a39 | barks.1-643c2478 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 4.40 |
-| 6b7aeb3c5764eb95 | barks.2-a25f38f3 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.97 |
-| 6e8b3f70f4605499 | barks.2-a25f38f3 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.14 |
-| 7048e86dcdfdb4e2 | barks.2-a25f38f3 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 5.25 |
-| 70fc370c17adca49 | barks.1-643c2478 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 2.78 |
-| 730150fcadc3db8b | barks.1-643c2478 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 +es runs | 3.00 |
-| 732d44df1d5d5ed6 | barks.2-a25f38f3 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.81 |
-| 755ffbb9ff6a32fa | barks.2-a25f38f3 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 5.72 |
-| 791c96062e5d0e23 | barks.1-643c2478 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 2.19 |
-| 7dd868860073925f | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.83 |
-| 7e70bb8fccd7d81a | barks.2-a25f38f3 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.61 |
-| 813293e9f4037858 | barks.1-643c2478 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 2.69 |
-| 8b0aaeb7a1fb1154 | barks.1-643c2478 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.94 |
-| 8be9da3e8f97232b | barks.2-a25f38f3 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 3.39 |
-| 8c9e21ea45ddc093 | barks.2-a25f38f3 | npc.chelsea | furious | wasm en-us+f5 p39 s159 ~angry | 4.86 |
-| 8fa6c40453eaf921 | barks.2-a25f38f3 | npc.chelsea | admiring | wasm en-us+f5 p39 s159 | 3.43 |
-| 90c6c463d59a0f30 | barks.1-643c2478 | npc.chelsea | concerned | wasm en-us+f5 p39 s159 | 3.14 |
-| a18722b1f8b80528 | barks.2-a25f38f3 | npc.chelsea | startled | wasm en-us+f5 p39 s159 | 4.35 |
-| a4a5ab240660792d | barks.2-a25f38f3 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 4.82 |
-| a5607d7ac4918107 | barks.2-a25f38f3 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 3.39 |
-| ab5661d9478a3264 | barks.2-a25f38f3 | npc.chelsea | friendly | wasm en-us+f5 p39 s159 | 4.96 |
-| b02794e90188e688 | barks.1-643c2478 | npc.chelsea | furious | wasm en-us+f5 p39 s159 ~angry | 2.94 |
-| b5398df44e2e4641 | barks.2-a25f38f3 | npc.chelsea | tired | wasm en-us+f5 p39 s159 | 4.45 |
-| bb2e50ef48863806 | barks.2-a25f38f3 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.56 |
-| bc0877f2001c8bbb | barks.1-643c2478 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.56 |
-| c42b226bd6c0f9b0 | barks.2-a25f38f3 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 2.92 |
-| c4958b51be39ba38 | barks.1-643c2478 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.33 |
-| c60c9d1fe590213e | barks.1-643c2478 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 5.23 |
-| c7206908f981ee5d | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.06 |
-| d988b4fed590516f | barks.1-643c2478 | npc.chelsea | provoking | wasm en-us+f5 p39 s159 ~angry | 3.38 |
-| da9717b7f3d2be0a | barks.2-a25f38f3 | npc.chelsea | contemptuous | wasm en-us+f5 p39 s159 ~cold | 4.85 |
-| ded6f266f9eed2a5 | barks.2-a25f38f3 | npc.chelsea | cold | wasm en-us+f5 p39 s159 | 3.67 |
-| e1c0cd0291a53d5f | barks.1-643c2478 | npc.chelsea | cold | wasm en-us+f5 p39 s159 | 3.81 |
-| e2434d090e8a6114 | barks.2-a25f38f3 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.78 |
-| e2e0cbe1eafae776 | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 5.23 |
-| e39d8b59f4ed16cc | barks.1-643c2478 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 3.31 |
-| e7214b143b0c845f | barks.2-a25f38f3 | npc.chelsea | tired | wasm en-us+f5 p39 s159 | 6.20 |
-| eae7b2bfe6622026 | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.27 |
-| ebe27c94a511ad9f | barks.2-a25f38f3 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 3.11 |
-| ee118e3c9218f4a7 | barks.2-a25f38f3 | npc.chelsea | scared | wasm en-us+f5 p39 s159 ~panicked | 2.90 |
-| f1dde9d0b5c89d89 | barks.1-643c2478 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.01 |
-| f424544ddfcf2706 | barks.2-a25f38f3 | npc.chelsea | tired | wasm en-us+f5 p39 s159 | 4.85 |
-| fb62c23d39a28bb4 | barks.2-a25f38f3 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 4.95 |
-| fc36c24582686c7c | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 6.20 |
-| fcd29f0d536ac744 | barks.2-a25f38f3 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 5.85 |
-| fee423df2cee0ddc | barks.1-643c2478 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.23 |
+| 01ea6a91cf357c0a | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.85 |
+| 047ceab779ee8a82 | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.96 |
+| 04863ec84cff24b5 | barks.2-4f00d142 | npc.chelsea | easy | wasm en-us+f5 p39 s159 | 4.78 |
+| 0af19b855c89c008 | barks.2-4f00d142 | npc.chelsea | cold | wasm en-us+f5 p39 s159 | 4.77 |
+| 0c8d768426e09fff | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.47 |
+| 12896351de395b9a | barks.2-4f00d142 | npc.chelsea | helpful | wasm en-us+f5 p39 s159 ~friendly | 4.42 |
+| 13d11b85bf5b3a90 | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.78 |
+| 15ee0464da2d1f85 | barks.2-4f00d142 | npc.chelsea | anxious | wasm en-us+f5 p39 s159 | 4.44 |
+| 168ac2051ed6d6a0 | barks.2-4f00d142 | npc.chelsea | warm | wasm en-us+f5 p39 s159 +es runs | 4.38 |
+| 211098b0e9ea1af7 | barks.2-4f00d142 | npc.chelsea | friendly | wasm en-us+f5 p39 s159 | 3.80 |
+| 214aa9ecd409d2c1 | barks.2-4f00d142 | npc.chelsea | impressed | wasm en-us+f5 p39 s159 ~annoyed | 3.42 |
+| 22f6a091dec58942 | barks.2-4f00d142 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 4.54 |
+| 237d5e78c04dd831 | barks.2-4f00d142 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 4.96 |
+| 266606fdad20b8f8 | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.71 |
+| 27ed06d7dd4f0784 | barks.2-4f00d142 | npc.chelsea | hushed | wasm en-us+f5 p39 s159 | 3.10 |
+| 30046bec2b19432d | barks.1-70f26192 | npc.chelsea | grudging | wasm en-us+f5 p39 s159 ~dry | 3.55 |
+| 30e8fe6f2beab1d6 | barks.2-4f00d142 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 4.04 |
+| 3307d93903a21202 | barks.2-4f00d142 | npc.chelsea | softening | wasm en-us+f5 p39 s159 ~soft | 4.28 |
+| 38ce90618433e57e | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.67 |
+| 391e25ec22107b5b | barks.2-4f00d142 | npc.chelsea | hurt | wasm en-us+f5 p39 s159 ~sad | 4.72 |
+| 3a6cfd3e480f38f1 | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.95 |
+| 3bcc470f11bccca4 | barks.2-4f00d142 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.46 |
+| 40d881778edfb704 | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.20 |
+| 47622b4dc41828f4 | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.98 |
+| 481af5d1f46cf084 | barks.2-4f00d142 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 3.40 |
+| 4922f007898c7272 | barks.2-4f00d142 | npc.chelsea | scared | wasm en-us+f5 p39 s159 ~panicked | 3.19 |
+| 4b962d866d1ebce9 | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 5.78 |
+| 4d71f5be1f2a557b | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.50 |
+| 4dbdce2e2e15ec5d | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.10 |
+| 4fc94e47d63bcf6a | barks.2-4f00d142 | npc.chelsea | friendly | wasm en-us+f5 p39 s159 | 3.05 |
+| 5269055a510d66c1 | barks.2-4f00d142 | npc.chelsea | warm | wasm en-us+f5 p39 s159 +es runs | 4.26 |
+| 528fd64e11a646c7 | barks.2-4f00d142 | npc.chelsea | sly | wasm en-us+f5 p39 s159 ~quiet | 4.96 |
+| 52b1057c2c7a1d51 | barks.2-4f00d142 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.95 |
+| 53f1690b3eb13efe | barks.1-70f26192 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.08 |
+| 57b5484a02fce9bb | barks.2-4f00d142 | npc.chelsea | low | wasm en-us+f5 p39 s159 | 4.82 |
+| 5b1729d3dfbd9a1c | barks.2-4f00d142 | npc.chelsea | proud | wasm en-us+f5 p39 s159 | 3.76 |
+| 6a24078cca269a39 | barks.1-70f26192 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 4.40 |
+| 6b7aeb3c5764eb95 | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.97 |
+| 6e8b3f70f4605499 | barks.2-4f00d142 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.14 |
+| 7048e86dcdfdb4e2 | barks.2-4f00d142 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 5.25 |
+| 70fc370c17adca49 | barks.2-4f00d142 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 2.78 |
+| 730150fcadc3db8b | barks.2-4f00d142 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 +es runs | 3.00 |
+| 732d44df1d5d5ed6 | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.81 |
+| 755ffbb9ff6a32fa | barks.2-4f00d142 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 5.72 |
+| 791c96062e5d0e23 | barks.2-4f00d142 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 2.19 |
+| 7dd868860073925f | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.83 |
+| 7e70bb8fccd7d81a | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.61 |
+| 813293e9f4037858 | barks.1-70f26192 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 2.69 |
+| 8b0aaeb7a1fb1154 | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.94 |
+| 8be9da3e8f97232b | barks.2-4f00d142 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 3.39 |
+| 8c9e21ea45ddc093 | barks.2-4f00d142 | npc.chelsea | furious | wasm en-us+f5 p39 s159 ~angry | 4.86 |
+| 8fa6c40453eaf921 | barks.2-4f00d142 | npc.chelsea | admiring | wasm en-us+f5 p39 s159 | 3.43 |
+| 90c6c463d59a0f30 | barks.2-4f00d142 | npc.chelsea | concerned | wasm en-us+f5 p39 s159 | 3.14 |
+| 93424ccf704bb550 | barks.2-4f00d142 | npc.chelsea | tense | wasm en-us+f5 p39 s159 ~worried | 3.04 |
+| a18722b1f8b80528 | barks.2-4f00d142 | npc.chelsea | startled | wasm en-us+f5 p39 s159 | 4.35 |
+| a4a5ab240660792d | barks.2-4f00d142 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 4.82 |
+| a5607d7ac4918107 | barks.2-4f00d142 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 3.39 |
+| ab5661d9478a3264 | barks.2-4f00d142 | npc.chelsea | friendly | wasm en-us+f5 p39 s159 | 4.96 |
+| b02794e90188e688 | barks.1-70f26192 | npc.chelsea | furious | wasm en-us+f5 p39 s159 ~angry | 2.94 |
+| b5398df44e2e4641 | barks.2-4f00d142 | npc.chelsea | tired | wasm en-us+f5 p39 s159 | 4.45 |
+| bb2e50ef48863806 | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.56 |
+| bc0877f2001c8bbb | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.56 |
+| c1d2f13e732213e1 | barks.2-4f00d142 | npc.chelsea | nervous | wasm en-us+f5 p39 s159 ~worried | 3.29 |
+| c42b226bd6c0f9b0 | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 2.92 |
+| c4958b51be39ba38 | barks.1-70f26192 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.33 |
+| c60c9d1fe590213e | barks.1-70f26192 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 5.23 |
+| c7206908f981ee5d | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 3.06 |
+| d988b4fed590516f | barks.1-70f26192 | npc.chelsea | provoking | wasm en-us+f5 p39 s159 ~angry | 3.38 |
+| da9717b7f3d2be0a | barks.2-4f00d142 | npc.chelsea | contemptuous | wasm en-us+f5 p39 s159 ~cold | 4.85 |
+| ded6f266f9eed2a5 | barks.2-4f00d142 | npc.chelsea | cold | wasm en-us+f5 p39 s159 | 3.67 |
+| e1c0cd0291a53d5f | barks.1-70f26192 | npc.chelsea | cold | wasm en-us+f5 p39 s159 | 3.81 |
+| e2434d090e8a6114 | barks.2-4f00d142 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 3.78 |
+| e2e0cbe1eafae776 | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 5.23 |
+| e39d8b59f4ed16cc | barks.2-4f00d142 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 3.31 |
+| e7214b143b0c845f | barks.2-4f00d142 | npc.chelsea | tired | wasm en-us+f5 p39 s159 | 6.20 |
+| eae7b2bfe6622026 | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 4.27 |
+| ebe27c94a511ad9f | barks.2-4f00d142 | npc.chelsea | annoyed | wasm en-us+f5 p39 s159 | 3.11 |
+| ee118e3c9218f4a7 | barks.2-4f00d142 | npc.chelsea | scared | wasm en-us+f5 p39 s159 ~panicked | 2.90 |
+| f1dde9d0b5c89d89 | barks.2-4f00d142 | npc.chelsea | alarmed | wasm en-us+f5 p39 s159 | 3.01 |
+| f424544ddfcf2706 | barks.2-4f00d142 | npc.chelsea | tired | wasm en-us+f5 p39 s159 | 4.85 |
+| fb62c23d39a28bb4 | barks.2-4f00d142 | npc.chelsea | warm | wasm en-us+f5 p39 s159 | 4.95 |
+| fc36c24582686c7c | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 6.20 |
+| fcd29f0d536ac744 | barks.2-4f00d142 | npc.chelsea | wry | wasm en-us+f5 p39 s159 | 5.85 |
+| fee423df2cee0ddc | barks.1-70f26192 | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.23 |
 | 12d0350d7d41e7e8 | scenes.1-3cae7945 | npc.chess_hustler | smooth | wasm en-us+klatt p24 s143 ~charming | 3.97 |
 | 6618163af9c9ae29 | scenes.2-e38c6394 | npc.chess_hustler | indignant | wasm en-us+m3 p27 s147 ~annoyed | 5.85 |
 | 67b1ba4682e954a9 | misc.2-eb337d65 | npc.chess_hustler | hopeful | wasm en-us+m3 p27 s147 ~soft | 4.12 |
@@ -6114,118 +6130,132 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | bb30a3e74a28878a | scenes.4-38bf6945 | npc.club_waitress | panicked | wasm en-us+f2 p67 s173 | 4.84 |
 | f40f6338528889fd | scenes.0-4e3bb25f | npc.club_waitress | friendly | wasm en-us+f2 p67 s173 | 5.10 |
 | fefbaf62f29b27a5 | scenes.4-38bf6945 | npc.club_waitress | relieved | wasm en-us+f2 p67 s173 ~warm | 5.50 |
-| 03c302f28203411b | barks.2-a25f38f3 | npc.combat | cocky | wasm en-us+m7 p48 s164 | 1.72 |
-| 0613e496f34e6b85 | barks.2-a25f38f3 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.35 |
-| 0ebd9ea88841a23d | barks.2-a25f38f3 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.62 |
-| 10673a4c3bc74f17 | barks.2-a25f38f3 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.41 |
-| 11d8585f3be34cb8 | barks.2-a25f38f3 | npc.combat | cold | wasm en-us+m7 p48 s164 | 1.76 |
-| 1215db0746e0f8ae | barks.2-a25f38f3 | npc.combat | panicked | wasm en-us+m7 p48 s164 | 2.13 |
-| 17415e75fee52bac | barks.2-a25f38f3 | npc.combat | pained | wasm en-us+m7 p48 s164 ~weary | 1.63 |
-| 1f5fc285dc4f8c14 | barks.2-a25f38f3 | npc.combat | angry | wasm en-us+m7 p48 s164 | 1.56 |
-| 2d599e28969121ed | barks.2-a25f38f3 | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.70 |
-| 3e38b18bc4acab52 | barks.2-a25f38f3 | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.45 |
-| 403f99ace11b9455 | barks.2-a25f38f3 | npc.combat | cold | wasm en-us+m7 p48 s164 | 2.24 |
-| 5977c3a3bd9bda1c | barks.2-a25f38f3 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.43 |
-| 59c93ccaf417cad1 | barks.2-a25f38f3 | npc.combat | cocky | wasm en-us+m7 p48 s164 | 2.75 |
-| 614e95f982a3142c | barks.2-a25f38f3 | npc.combat | flat | wasm en-us+m7 p48 s164 | 2.33 |
-| 8bbde6a8d9ee3585 | barks.2-a25f38f3 | npc.combat | pained | wasm en-us+m7 p48 s164 ~weary | 2.22 |
-| dafc40459ff8e010 | barks.2-a25f38f3 | npc.combat | alert | wasm en-us+m7 p48 s164 | 1.35 |
-| e583e855a2d17c22 | barks.2-a25f38f3 | npc.combat | groaning | wasm en-us+m7 p48 s164 ~weary | 2.70 |
-| ff9dd6f705fbd204 | barks.2-a25f38f3 | npc.combat | shocked | wasm en-us+m7 p48 s164 ~startled | 2.47 |
-| 040a1c79c22fbcdc | barks.3-60d5353e | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.57 |
-| 05dbf24ca2266b71 | barks.3-60d5353e | npc.commuter | envious | wasm en-us+m3 p57 s168 | 3.35 |
-| 0770bd124cac11d3 | barks.3-60d5353e | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 2.31 |
-| 09973e76993edc1d | barks.2-a25f38f3 | npc.commuter | provoking | wasm en-us+m3 p57 s168 ~angry | 2.31 |
-| 0a8980ab11f40510 | barks.3-60d5353e | npc.commuter | dry | wasm en-us+m3 p57 s168 | 2.78 |
-| 1082a614edb2a04f | barks.2-a25f38f3 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.21 |
-| 14a2eef0e2c535f5 | barks.3-60d5353e | npc.commuter | excited | wasm en-us+m3 p57 s168 ~urgent | 2.83 |
-| 18f17793de0af7dc | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 2.65 |
-| 1d5e40e0c675db4f | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 5.29 |
-| 1e17e10836f71c45 | barks.3-60d5353e | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.69 |
-| 1f25c931f73db220 | barks.3-60d5353e | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 3.07 |
-| 1f7b2b2f16088ffe | barks.3-60d5353e | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 1.91 |
-| 20ad33a293fc468d | barks.3-60d5353e | npc.commuter | tired | wasm en-us+m3 p57 s168 | 5.82 |
-| 29e60dc853af8dd5 | barks.2-a25f38f3 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 3.12 |
-| 2e06db73478a957a | barks.3-60d5353e | npc.commuter | grateful | wasm en-us+m3 p57 s168 ~soft | 4.50 |
-| 37a7bb863d85ab07 | barks.3-60d5353e | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.38 |
-| 389dea7f9e77901c | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 4.18 |
-| 39705261f181e946 | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.68 |
-| 403df2f863ee00d3 | barks.3-60d5353e | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.61 |
-| 4171d3a89a09af1f | barks.3-60d5353e | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.90 |
-| 43ecac1e5a36feed | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.45 |
-| 46e00ad3f72c1060 | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.70 |
-| 4946918ef9ffb60f | barks.2-a25f38f3 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.13 |
-| 4c1b7fa8b02b8a77 | barks.3-60d5353e | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.87 |
-| 56dd960fdfbe9f4e | barks.3-60d5353e | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.71 |
-| 58cfab230a6d8e1e | barks.3-60d5353e | npc.commuter | low | wasm en-us+m3 p57 s168 | 3.29 |
-| 5e7ed457b6df7cb4 | barks.3-60d5353e | npc.commuter | furious | wasm en-us+m3 p57 s168 ~angry | 2.85 |
-| 65be14592fe55400 | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 4.58 |
-| 6727ef1c14ef0027 | barks.3-60d5353e | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 2.93 |
-| 6e19115f27852680 | barks.3-60d5353e | npc.commuter | friendly | wasm en-us+m3 p57 s168 | 2.80 |
-| 6e1ee7cd6351ee54 | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.51 |
-| 6f959a5cc2857bc7 | barks.2-a25f38f3 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 1.97 |
-| 6fb58535db591228 | barks.3-60d5353e | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.63 |
-| 7029076ae5af6fb7 | barks.2-a25f38f3 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 1.66 |
-| 707f5795bc0c91f4 | barks.3-60d5353e | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 3.23 |
-| 7120b4f76c40c05a | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 2.87 |
-| 72b130ecebb2b8cd | barks.2-a25f38f3 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 2.91 |
-| 734ffdf660fcedf9 | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.47 |
-| 7411606e37ddf6c3 | barks.2-a25f38f3 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 1.26 |
-| 75896dea44f513c7 | barks.3-60d5353e | npc.commuter | contemptuous | wasm en-us+m3 p57 s168 ~cold | 2.52 |
-| 7764b9cde1dc9950 | barks.3-60d5353e | npc.commuter | weary | wasm en-us+m3 p57 s168 | 3.60 |
-| 77976cd194daa34a | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.58 |
-| 7c9d4f0519163dae | barks.3-60d5353e | npc.commuter | weary | wasm en-us+m3 p57 s168 | 3.72 |
-| 7fc5a46854f39555 | barks.3-60d5353e | npc.commuter | low | wasm en-us+m3 p57 s168 | 3.70 |
-| 81f49b2cf36187e3 | barks.3-60d5353e | npc.commuter | friendly | wasm en-us+m3 p57 s168 | 2.45 |
-| 88c189a3249e6546 | barks.3-60d5353e | npc.commuter | tired | wasm en-us+m3 p57 s168 | 3.42 |
-| 903e3b1e62c3b0b5 | barks.3-60d5353e | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 1.96 |
-| 937a9ae81eb43fbd | barks.2-a25f38f3 | npc.commuter | hurt | wasm en-us+m3 p57 s168 ~sad | 4.41 |
-| 95e007bce9286197 | barks.3-60d5353e | npc.commuter | startled | wasm en-us+m3 p57 s168 | 2.16 |
-| 993a89814a2a0d06 | barks.2-a25f38f3 | npc.commuter | alarmed | wasm en-us+m3 p57 s168 | 2.48 |
-| 9c3912d09c885357 | barks.2-a25f38f3 | npc.commuter | sympathetic | wasm en-us+m3 p57 s168 | 3.59 |
-| 9ebcf57669806711 | barks.3-60d5353e | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.33 |
-| a1318222a9104ca3 | barks.2-a25f38f3 | npc.commuter | cold | wasm en-us+m3 p57 s168 | 3.89 |
-| abbdefe0adc8006b | barks.3-60d5353e | npc.commuter | dry | wasm en-us+m3 p57 s168 | 1.53 |
-| af13e4358fdf7f0e | barks.3-60d5353e | npc.commuter | scared | wasm en-us+m3 p57 s168 ~panicked | 2.39 |
-| b523accf8d5d1a7a | barks.3-60d5353e | npc.commuter | weary | wasm en-us+m3 p57 s168 | 4.37 |
-| b54b795ba83edcc0 | barks.3-60d5353e | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.66 |
-| b7a9fe742e60b38d | barks.2-a25f38f3 | npc.commuter | worried | wasm en-us+m3 p57 s168 | 3.05 |
-| b8cc96827bdbea77 | barks.3-60d5353e | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.26 |
-| baab0ee3045fe08e | barks.3-60d5353e | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.32 |
-| bceac8eb8d318260 | barks.3-60d5353e | npc.commuter | friendly | wasm en-us+m3 p57 s168 | 0.44 |
-| bf81b2c6bca9baeb | barks.2-a25f38f3 | npc.commuter | furious | wasm en-us+m3 p57 s168 ~angry | 2.54 |
-| c013f4123e5c75b3 | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.72 |
-| c3b730046b302b67 | barks.3-60d5353e | npc.commuter | cold | wasm en-us+m3 p57 s168 | 3.47 |
-| c684edd916b63196 | barks.2-a25f38f3 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.63 |
-| c6ee8fba2da9669d | barks.3-60d5353e | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.86 |
-| cc0c2f5ec156a63b | barks.3-60d5353e | npc.commuter | dry | wasm en-us+m3 p57 s168 | 3.37 |
-| d07bfc6d8ef5050c | barks.3-60d5353e | npc.commuter | excited | wasm en-us+m3 p57 s168 ~urgent | 2.97 |
-| d0f340a33b06305e | barks.2-a25f38f3 | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.01 |
-| d2784a142549283f | barks.2-a25f38f3 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.32 |
-| d2f85e4c043e1ab7 | barks.3-60d5353e | npc.commuter | low | wasm en-us+m3 p57 s168 | 4.08 |
-| d6584a0b6852a900 | barks.3-60d5353e | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.88 |
-| d83e7337a36946aa | barks.3-60d5353e | npc.commuter | weary | wasm en-us+m3 p57 s168 | 4.15 |
-| d9057820da1eff25 | barks.3-60d5353e | npc.commuter | polite | wasm en-us+m3 p57 s168 ~friendly | 3.18 |
-| dade8f56f36d4ec5 | barks.3-60d5353e | npc.commuter | nervous | wasm en-us+m3 p57 s168 ~worried | 2.79 |
-| dbcb7b03008f23fe | barks.3-60d5353e | npc.commuter | scared | wasm en-us+m3 p57 s168 ~panicked | 3.55 |
-| dc4aa1af6af53ab6 | barks.3-60d5353e | npc.commuter | excited | wasm en-us+m3 p57 s168 ~urgent | 3.21 |
-| dd603b74141f7f27 | barks.3-60d5353e | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 2.76 |
-| df27cea6e39e3fdd | barks.3-60d5353e | npc.commuter | alarmed | wasm en-us+m3 p57 s168 | 3.44 |
-| e1e7c17f1de065ec | barks.3-60d5353e | npc.commuter | tired | wasm en-us+m3 p57 s168 | 5.01 |
-| e922fade7f6a7955 | barks.3-60d5353e | npc.commuter | wry | wasm en-us+m3 p57 s168 | 4.20 |
-| eb41a64c1ab2c74b | barks.3-60d5353e | npc.commuter | weary | wasm en-us+m3 p57 s168 | 3.48 |
-| ec14fed14fb1d86a | barks.3-60d5353e | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.67 |
-| ecab7d2c54b77581 | barks.3-60d5353e | npc.commuter | hurt | wasm en-us+m3 p57 s168 ~sad | 3.26 |
-| f1cc80d40e9e3783 | barks.2-a25f38f3 | npc.commuter | grudging | wasm en-us+m3 p57 s168 ~dry | 1.93 |
-| f35f62163f84c94d | barks.3-60d5353e | npc.commuter | worried | wasm en-us+m3 p57 s168 | 2.81 |
-| fb5bce1fb308a668 | barks.3-60d5353e | npc.commuter | tired | wasm en-us+m3 p57 s168 | 3.54 |
-| fc339a9e0e99c849 | barks.3-60d5353e | npc.commuter | softening | wasm en-us+m3 p57 s168 ~soft | 3.24 |
-| ffad1642d6ff116f | barks.3-60d5353e | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.93 |
-| 02e8bde8480abb8f | barks.3-60d5353e | npc.cop_killed | grave | wasm en-us+f4 p64 s172 | 4.55 |
-| 14c68897db264c58 | barks.3-60d5353e | npc.cop_killed | shocked | wasm en-us+f4 p64 s172 ~startled | 3.03 |
-| 18c977dae0e80f47 | barks.3-60d5353e | npc.cop_killed | cold | wasm en-us+f4 p64 s172 | 6.28 |
-| 25c941edd2d2df26 | barks.3-60d5353e | npc.cop_killed | low | wasm en-us+f4 p64 s172 | 3.50 |
-| 9d7d4fa78442704e | barks.3-60d5353e | npc.cop_killed | grave | wasm en-us+f4 p64 s172 | 6.20 |
+| 03c302f28203411b | barks.2-4f00d142 | npc.combat | cocky | wasm en-us+m7 p48 s164 | 1.72 |
+| 0613e496f34e6b85 | barks.2-4f00d142 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.35 |
+| 0ebd9ea88841a23d | barks.2-4f00d142 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.62 |
+| 10673a4c3bc74f17 | barks.2-4f00d142 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.41 |
+| 11d8585f3be34cb8 | barks.2-4f00d142 | npc.combat | cold | wasm en-us+m7 p48 s164 | 1.76 |
+| 1215db0746e0f8ae | barks.2-4f00d142 | npc.combat | panicked | wasm en-us+m7 p48 s164 | 2.13 |
+| 17415e75fee52bac | barks.2-4f00d142 | npc.combat | pained | wasm en-us+m7 p48 s164 ~weary | 1.63 |
+| 1f5fc285dc4f8c14 | barks.2-4f00d142 | npc.combat | angry | wasm en-us+m7 p48 s164 | 1.56 |
+| 2d599e28969121ed | barks.2-4f00d142 | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.70 |
+| 3e38b18bc4acab52 | barks.2-4f00d142 | npc.combat | panicked | wasm en-us+m7 p48 s164 | 1.45 |
+| 403f99ace11b9455 | barks.2-4f00d142 | npc.combat | cold | wasm en-us+m7 p48 s164 | 2.24 |
+| 5977c3a3bd9bda1c | barks.2-4f00d142 | npc.combat | urgent | wasm en-us+m7 p48 s164 | 1.43 |
+| 59c93ccaf417cad1 | barks.2-4f00d142 | npc.combat | cocky | wasm en-us+m7 p48 s164 | 2.75 |
+| 614e95f982a3142c | barks.2-4f00d142 | npc.combat | flat | wasm en-us+m7 p48 s164 | 2.33 |
+| 8bbde6a8d9ee3585 | barks.2-4f00d142 | npc.combat | pained | wasm en-us+m7 p48 s164 ~weary | 2.22 |
+| dafc40459ff8e010 | barks.2-4f00d142 | npc.combat | alert | wasm en-us+m7 p48 s164 | 1.35 |
+| e583e855a2d17c22 | barks.2-4f00d142 | npc.combat | groaning | wasm en-us+m7 p48 s164 ~weary | 2.70 |
+| ff9dd6f705fbd204 | barks.2-4f00d142 | npc.combat | shocked | wasm en-us+m7 p48 s164 ~startled | 2.47 |
+| 040a1c79c22fbcdc | barks.3-6f37da06 | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.57 |
+| 0514f5021f589e81 | barks.3-6f37da06 | npc.commuter | hushed | wasm en-us+m3 p57 s168 | 3.46 |
+| 05dbf24ca2266b71 | barks.3-6f37da06 | npc.commuter | envious | wasm en-us+m3 p57 s168 | 3.35 |
+| 0770bd124cac11d3 | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 2.31 |
+| 09973e76993edc1d | barks.2-4f00d142 | npc.commuter | provoking | wasm en-us+m3 p57 s168 ~angry | 2.31 |
+| 0a8980ab11f40510 | barks.3-6f37da06 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 2.78 |
+| 0c0d94d48b3ac14d | barks.3-6f37da06 | npc.commuter | weary | wasm en-us+m3 p57 s168 | 4.61 |
+| 1082a614edb2a04f | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.21 |
+| 14a2eef0e2c535f5 | barks.3-6f37da06 | npc.commuter | excited | wasm en-us+m3 p57 s168 ~urgent | 2.83 |
+| 18f17793de0af7dc | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 2.65 |
+| 1a85be605973fd6d | barks.3-6f37da06 | npc.commuter | shaken | wasm en-us+m3 p57 s168 ~worried | 2.62 |
+| 1d5e40e0c675db4f | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 5.29 |
+| 1d77fae302db896e | barks.3-6f37da06 | npc.commuter | hushed | wasm en-us+m3 p57 s168 | 4.13 |
+| 1e17e10836f71c45 | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.69 |
+| 1f25c931f73db220 | barks.3-6f37da06 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 3.07 |
+| 1f7b2b2f16088ffe | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 1.91 |
+| 20ad33a293fc468d | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 5.82 |
+| 29e60dc853af8dd5 | barks.3-6f37da06 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 3.12 |
+| 2e06db73478a957a | barks.3-6f37da06 | npc.commuter | grateful | wasm en-us+m3 p57 s168 ~soft | 4.50 |
+| 3305fe2c81fe2457 | barks.3-6f37da06 | npc.commuter | shaken | wasm en-us+m3 p57 s168 ~worried | 2.68 |
+| 37a7bb863d85ab07 | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.38 |
+| 389dea7f9e77901c | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 4.18 |
+| 39705261f181e946 | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.68 |
+| 403df2f863ee00d3 | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.61 |
+| 4171d3a89a09af1f | barks.3-6f37da06 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.90 |
+| 43ecac1e5a36feed | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.45 |
+| 46e00ad3f72c1060 | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.70 |
+| 4946918ef9ffb60f | barks.3-6f37da06 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.13 |
+| 4c1b7fa8b02b8a77 | barks.3-6f37da06 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.87 |
+| 56dd960fdfbe9f4e | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.71 |
+| 58cfab230a6d8e1e | barks.3-6f37da06 | npc.commuter | low | wasm en-us+m3 p57 s168 | 3.29 |
+| 5b640b5c4e660fb1 | barks.3-6f37da06 | npc.commuter | tense | wasm en-us+m3 p57 s168 ~worried | 3.33 |
+| 5c5c77395edd05a6 | barks.3-6f37da06 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 2.98 |
+| 5e7ed457b6df7cb4 | barks.3-6f37da06 | npc.commuter | furious | wasm en-us+m3 p57 s168 ~angry | 2.85 |
+| 65be14592fe55400 | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 4.58 |
+| 6727ef1c14ef0027 | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 2.93 |
+| 6e19115f27852680 | barks.3-6f37da06 | npc.commuter | friendly | wasm en-us+m3 p57 s168 | 2.80 |
+| 6e1ee7cd6351ee54 | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.51 |
+| 6f959a5cc2857bc7 | barks.3-6f37da06 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 1.97 |
+| 6fb58535db591228 | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.63 |
+| 7029076ae5af6fb7 | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 1.66 |
+| 707f5795bc0c91f4 | barks.3-6f37da06 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 3.23 |
+| 7120b4f76c40c05a | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 2.87 |
+| 72b130ecebb2b8cd | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 2.91 |
+| 734ffdf660fcedf9 | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.47 |
+| 7411606e37ddf6c3 | barks.3-6f37da06 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 1.26 |
+| 74fb8e5d75ac524e | barks.3-6f37da06 | npc.commuter | wistful | wasm en-us+m3 p57 s168 ~sad | 3.79 |
+| 75896dea44f513c7 | barks.3-6f37da06 | npc.commuter | contemptuous | wasm en-us+m3 p57 s168 ~cold | 2.52 |
+| 7764b9cde1dc9950 | barks.3-6f37da06 | npc.commuter | weary | wasm en-us+m3 p57 s168 | 3.60 |
+| 77976cd194daa34a | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.58 |
+| 7c9d4f0519163dae | barks.3-6f37da06 | npc.commuter | weary | wasm en-us+m3 p57 s168 | 3.72 |
+| 7fc5a46854f39555 | barks.3-6f37da06 | npc.commuter | low | wasm en-us+m3 p57 s168 | 3.70 |
+| 81f49b2cf36187e3 | barks.3-6f37da06 | npc.commuter | friendly | wasm en-us+m3 p57 s168 | 2.45 |
+| 88c189a3249e6546 | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 3.42 |
+| 903e3b1e62c3b0b5 | barks.3-6f37da06 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 1.96 |
+| 937a9ae81eb43fbd | barks.3-6f37da06 | npc.commuter | hurt | wasm en-us+m3 p57 s168 ~sad | 4.41 |
+| 95e007bce9286197 | barks.3-6f37da06 | npc.commuter | startled | wasm en-us+m3 p57 s168 | 2.16 |
+| 973aea9e3045d199 | barks.3-6f37da06 | npc.commuter | concerned | wasm en-us+m3 p57 s168 | 2.77 |
+| 993a89814a2a0d06 | barks.3-6f37da06 | npc.commuter | alarmed | wasm en-us+m3 p57 s168 | 2.48 |
+| 99cfb06bb82417f2 | barks.3-6f37da06 | npc.commuter | indignant | wasm en-us+m3 p57 s168 ~annoyed | 1.77 |
+| 9c3912d09c885357 | barks.3-6f37da06 | npc.commuter | sympathetic | wasm en-us+m3 p57 s168 | 3.59 |
+| 9d985f22a514f05b | barks.3-6f37da06 | npc.commuter | nervous | wasm en-us+m3 p57 s168 ~worried | 2.88 |
+| 9ebcf57669806711 | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.33 |
+| a1318222a9104ca3 | barks.3-6f37da06 | npc.commuter | cold | wasm en-us+m3 p57 s168 | 3.89 |
+| a8ad21494c323868 | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.73 |
+| abbdefe0adc8006b | barks.3-6f37da06 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 1.53 |
+| ad3b24f10d278b56 | barks.3-6f37da06 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 2.82 |
+| af13e4358fdf7f0e | barks.3-6f37da06 | npc.commuter | scared | wasm en-us+m3 p57 s168 ~panicked | 2.39 |
+| b523accf8d5d1a7a | barks.3-6f37da06 | npc.commuter | weary | wasm en-us+m3 p57 s168 | 4.37 |
+| b54b795ba83edcc0 | barks.3-6f37da06 | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.66 |
+| b7a9fe742e60b38d | barks.3-6f37da06 | npc.commuter | worried | wasm en-us+m3 p57 s168 | 3.05 |
+| b8cc96827bdbea77 | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.26 |
+| baab0ee3045fe08e | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.32 |
+| bceac8eb8d318260 | barks.3-6f37da06 | npc.commuter | friendly | wasm en-us+m3 p57 s168 | 0.44 |
+| bf81b2c6bca9baeb | barks.3-6f37da06 | npc.commuter | furious | wasm en-us+m3 p57 s168 ~angry | 2.54 |
+| c013f4123e5c75b3 | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 3.72 |
+| c3b730046b302b67 | barks.3-6f37da06 | npc.commuter | cold | wasm en-us+m3 p57 s168 | 3.47 |
+| c684edd916b63196 | barks.3-6f37da06 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.63 |
+| c6ee8fba2da9669d | barks.3-6f37da06 | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.86 |
+| cc0c2f5ec156a63b | barks.3-6f37da06 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 3.37 |
+| d07bfc6d8ef5050c | barks.3-6f37da06 | npc.commuter | excited | wasm en-us+m3 p57 s168 ~urgent | 2.97 |
+| d0f340a33b06305e | barks.3-6f37da06 | npc.commuter | angry | wasm en-us+m3 p57 s168 | 2.01 |
+| d2784a142549283f | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.32 |
+| d2f85e4c043e1ab7 | barks.3-6f37da06 | npc.commuter | low | wasm en-us+m3 p57 s168 | 4.08 |
+| d6584a0b6852a900 | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 4.88 |
+| d83e7337a36946aa | barks.3-6f37da06 | npc.commuter | weary | wasm en-us+m3 p57 s168 | 4.15 |
+| d9057820da1eff25 | barks.3-6f37da06 | npc.commuter | polite | wasm en-us+m3 p57 s168 ~friendly | 3.18 |
+| dade8f56f36d4ec5 | barks.3-6f37da06 | npc.commuter | nervous | wasm en-us+m3 p57 s168 ~worried | 2.79 |
+| dbcb7b03008f23fe | barks.3-6f37da06 | npc.commuter | scared | wasm en-us+m3 p57 s168 ~panicked | 3.55 |
+| dc2f5014219849e5 | barks.3-6f37da06 | npc.commuter | dry | wasm en-us+m3 p57 s168 | 2.09 |
+| dc4aa1af6af53ab6 | barks.3-6f37da06 | npc.commuter | excited | wasm en-us+m3 p57 s168 ~urgent | 3.21 |
+| dd603b74141f7f27 | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 2.76 |
+| df27cea6e39e3fdd | barks.3-6f37da06 | npc.commuter | alarmed | wasm en-us+m3 p57 s168 | 3.44 |
+| e1e7c17f1de065ec | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 5.01 |
+| e922fade7f6a7955 | barks.3-6f37da06 | npc.commuter | wry | wasm en-us+m3 p57 s168 | 4.20 |
+| eb41a64c1ab2c74b | barks.3-6f37da06 | npc.commuter | weary | wasm en-us+m3 p57 s168 | 3.48 |
+| ec14fed14fb1d86a | barks.3-6f37da06 | npc.commuter | brisk | wasm en-us+m3 p57 s168 | 3.67 |
+| ecab7d2c54b77581 | barks.3-6f37da06 | npc.commuter | hurt | wasm en-us+m3 p57 s168 ~sad | 3.26 |
+| f1cc80d40e9e3783 | barks.2-4f00d142 | npc.commuter | grudging | wasm en-us+m3 p57 s168 ~dry | 1.93 |
+| f35f62163f84c94d | barks.3-6f37da06 | npc.commuter | worried | wasm en-us+m3 p57 s168 | 2.81 |
+| fb5bce1fb308a668 | barks.3-6f37da06 | npc.commuter | tired | wasm en-us+m3 p57 s168 | 3.54 |
+| fc339a9e0e99c849 | barks.3-6f37da06 | npc.commuter | softening | wasm en-us+m3 p57 s168 ~soft | 3.24 |
+| ffad1642d6ff116f | barks.3-6f37da06 | npc.commuter | annoyed | wasm en-us+m3 p57 s168 | 2.93 |
+| 02e8bde8480abb8f | barks.3-6f37da06 | npc.cop_killed | grave | wasm en-us+f4 p64 s172 | 4.55 |
+| 14c68897db264c58 | barks.4-7d458a78 | npc.cop_killed | shocked | wasm en-us+f4 p64 s172 ~startled | 3.03 |
+| 18c977dae0e80f47 | barks.4-7d458a78 | npc.cop_killed | cold | wasm en-us+f4 p64 s172 | 6.28 |
+| 25c941edd2d2df26 | barks.4-7d458a78 | npc.cop_killed | low | wasm en-us+f4 p64 s172 | 3.50 |
+| 9d7d4fa78442704e | barks.4-7d458a78 | npc.cop_killed | grave | wasm en-us+f4 p64 s172 | 6.20 |
 | 0c83216ef2bc4765 | scenes.5-f248f624 | npc.deuce_crowd | angry | wasm en-us+m1 p40 s168 | 4.39 |
 | 311100adbf2a60b0 | scenes.1-3cae7945 | npc.deuce_crowd | wry | wasm en-us+m1 p40 s168 | 3.08 |
 | 4819bfa63e147b19 | scenes.2-e38c6394 | npc.deuce_crowd | wry | wasm en-us+klatt p36 s163 | 3.85 |
@@ -6237,117 +6267,128 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | ac880527def1da58 | scenes.5-f248f624 | npc.deuce_crowd | fast | wasm en-us+m6 p41 s169 ~urgent | 3.05 |
 | e55e2b2c48dc8a71 | scenes.1-3cae7945 | npc.deuce_crowd | wry | wasm en-us+klatt p36 s163 | 4.41 |
 | f384bebca4421ef9 | scenes.5-f248f624 | npc.deuce_crowd | dry | wasm en-us+m3 p41 s169 | 2.25 |
-| 002399a2848f296b | barks.4-cdc3c443 | npc.deuce | angry | wasm en-us+f4 p67 s174 | 2.09 |
-| 03cb9d5ee371a835 | barks.4-cdc3c443 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.65 |
-| 0827d93fd315b416 | barks.3-60d5353e | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.75 |
-| 0a0fec1b592853b8 | barks.4-cdc3c443 | npc.deuce | warm | wasm en-us+f4 p67 s174 | 3.75 |
-| 0bab601e77dfa225 | barks.4-cdc3c443 | npc.deuce | low | wasm en-us+f4 p67 s174 | 3.65 |
-| 0da1e3f06933f0bb | barks.3-60d5353e | npc.deuce | wry | wasm en-us+f4 p67 s174 | 2.40 |
-| 125ff2ef8790cabe | barks.4-cdc3c443 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.49 |
-| 14ed86c449d0b017 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.00 |
-| 17ff7231bfc5001a | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.97 |
-| 18d379a228c676ab | barks.4-cdc3c443 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.85 |
-| 1aa556b1da8a0c4c | barks.3-60d5353e | npc.deuce | menacing | wasm en-us+f4 p67 s174 ~cold | 3.29 |
-| 1d7cff7411a46d6d | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 5.52 |
-| 23a55b0fda903ade | barks.4-cdc3c443 | npc.deuce | tired | wasm en-us+f4 p67 s174 | 3.24 |
-| 24ade031fcf21dda | barks.3-60d5353e | npc.deuce | amused | wasm en-us+f4 p67 s174 ~friendly | 2.98 |
-| 25c2b7e992ccc4ee | barks.3-60d5353e | npc.deuce | angry | wasm en-us+f4 p67 s174 | 2.57 |
-| 274a893e91f93241 | barks.4-cdc3c443 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 3.33 |
-| 29979b55855e7f12 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.68 |
-| 2c36a1c9f2ac1cb4 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.12 |
-| 308cff86451028b9 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.97 |
-| 31840f738890ab28 | barks.4-cdc3c443 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.09 |
-| 32705e322951aebd | barks.4-cdc3c443 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 4.48 |
-| 35a8c7b7947e0f68 | barks.4-cdc3c443 | npc.deuce | alert | wasm en-us+f4 p67 s174 | 3.34 |
-| 3ddc4e33ddd45598 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.13 |
-| 3f73742db4e40d88 | barks.4-cdc3c443 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 3.96 |
-| 4032627771c0e034 | barks.4-cdc3c443 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 2.80 |
-| 408d686728f39c34 | barks.4-cdc3c443 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 3.94 |
-| 415763b33755b5e0 | barks.4-cdc3c443 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 3.87 |
-| 448bacc18700aa96 | barks.4-cdc3c443 | npc.deuce | low | wasm en-us+f4 p67 s174 | 3.84 |
-| 44ab29a5c5b8a40e | barks.4-cdc3c443 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.71 |
-| 496d0419231c148c | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 2.70 |
-| 4a7fb01aaacb5be1 | barks.3-60d5353e | npc.deuce | angry | wasm en-us+f4 p67 s174 | 3.17 |
-| 4a91cd05020d0136 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.47 |
-| 4eaaee9de42fda7a | barks.4-cdc3c443 | npc.deuce | furious | wasm en-us+f4 p67 s174 ~angry | 2.62 |
-| 517f8407649a44a8 | barks.4-cdc3c443 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 6.47 |
-| 529c09013f66bf62 | barks.4-cdc3c443 | npc.deuce | scared | wasm en-us+f4 p67 s174 ~panicked | 3.51 |
-| 579d0eb50004e0ca | barks.3-60d5353e | npc.deuce | alarmed | wasm en-us+f4 p67 s174 | 2.61 |
-| 582119fd700ea412 | barks.4-cdc3c443 | npc.deuce | softening | wasm en-us+f4 p67 s174 ~soft | 4.15 |
-| 58edce8fd723faf4 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.58 |
-| 58f1b0dc802fbffb | barks.3-60d5353e | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.04 |
-| 5e15e22b7f8b5696 | barks.3-60d5353e | npc.deuce | angry | wasm en-us+f4 p67 s174 | 2.69 |
-| 645dafc391256b76 | barks.4-cdc3c443 | npc.deuce | excited | wasm en-us+f4 p67 s174 ~urgent | 3.10 |
-| 662c2d2f664c99d0 | barks.3-60d5353e | npc.deuce | alarmed | wasm en-us+f4 p67 s174 | 2.89 |
-| 66c7b079a7361afc | barks.3-60d5353e | npc.deuce | grudging | wasm en-us+f4 p67 s174 ~dry | 3.43 |
-| 67ca6121ca8b968c | barks.4-cdc3c443 | npc.deuce | low | wasm en-us+f4 p67 s174 | 3.43 |
-| 6a88f3019a20c6bc | barks.4-cdc3c443 | npc.deuce | amused | wasm en-us+f4 p67 s174 ~friendly | 2.10 |
-| 6cc4549a7d556413 | barks.3-60d5353e | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.09 |
-| 6e0718f6f85c7079 | barks.4-cdc3c443 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 2.71 |
-| 6fb61199317d6800 | barks.4-cdc3c443 | npc.deuce | slick | wasm en-us+f4 p67 s174 ~dry | 3.07 |
-| 7ba44c6f3202456a | barks.4-cdc3c443 | npc.deuce | alarmed | wasm en-us+f4 p67 s174 | 3.91 |
-| 84c09359add63648 | barks.4-cdc3c443 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 5.13 |
-| 8e285fa6bd7ea1e7 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.87 |
-| 92dddddd86632e18 | barks.4-cdc3c443 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.89 |
-| 94040162c003f7bd | barks.4-cdc3c443 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 4.73 |
-| 94375d396ac43454 | barks.3-60d5353e | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.18 |
-| 9476f8619f712d30 | barks.3-60d5353e | npc.deuce | wry | wasm en-us+f4 p67 s174 | 2.87 |
-| 9f7448835d9e12c4 | barks.4-cdc3c443 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 5.29 |
-| a903fb05606df366 | barks.3-60d5353e | npc.deuce | provoking | wasm en-us+f4 p67 s174 ~angry | 2.91 |
-| ae3352ac110253ed | barks.4-cdc3c443 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.17 |
-| b1b061e6cd3284d7 | barks.4-cdc3c443 | npc.deuce | menacing | wasm en-us+f4 p67 s174 ~cold | 4.43 |
-| b58062c4f8b3fda7 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 5.17 |
-| bc263564c35e3a5f | barks.3-60d5353e | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 2.45 |
-| bcf5b3ca1f65d151 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.77 |
-| bf1181206b0dbf75 | barks.4-cdc3c443 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 2.78 |
-| c00a12675696368a | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.29 |
-| c0ff804c4731ae5b | barks.4-cdc3c443 | npc.deuce | cocky | wasm en-us+f4 p67 s174 | 3.41 |
-| c22bc4e41d06ba5b | barks.4-cdc3c443 | npc.deuce | excited | wasm en-us+f4 p67 s174 ~urgent | 2.70 |
-| c2dc1769bd24875a | barks.4-cdc3c443 | npc.deuce | amused | wasm en-us+f4 p67 s174 ~friendly | 1.78 |
-| c6058d034e185d5c | barks.4-cdc3c443 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.59 |
-| cfba8d2a564f3321 | barks.4-cdc3c443 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.59 |
-| d24c0f3da82d4c7a | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.38 |
-| d33ac399b914e4d8 | barks.4-cdc3c443 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 3.43 |
-| d3f4d1d1e065c6c6 | barks.4-cdc3c443 | npc.deuce | impressed | wasm en-us+f4 p67 s174 ~annoyed | 3.02 |
-| d51625b864f42b7f | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.87 |
-| d702d226398eabef | barks.3-60d5353e | npc.deuce | amused | wasm en-us+f4 p67 s174 ~friendly | 4.20 |
-| d8b1b3592aaf8806 | barks.4-cdc3c443 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 4.05 |
-| da01ccca2339db95 | barks.4-cdc3c443 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 4.48 |
-| ddcc8143ebaf0a08 | barks.4-cdc3c443 | npc.deuce | scared | wasm en-us+f4 p67 s174 ~panicked | 3.23 |
-| de94682823f3353f | barks.4-cdc3c443 | npc.deuce | contemptuous | wasm en-us+f4 p67 s174 ~cold | 2.77 |
-| ded72deca3ebe4d1 | barks.4-cdc3c443 | npc.deuce | low | wasm en-us+f4 p67 s174 | 3.44 |
-| e10d6b9e378f6407 | barks.4-cdc3c443 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.72 |
-| e13e32417f7e64d0 | barks.4-cdc3c443 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.42 |
-| e2d09e8feed83838 | barks.4-cdc3c443 | npc.deuce | cocky | wasm en-us+f4 p67 s174 | 3.00 |
-| e4171150933f4bd5 | barks.3-60d5353e | npc.deuce | mocking | wasm en-us+f4 p67 s174 ~dry | 4.17 |
-| e455575a6e391797 | barks.4-cdc3c443 | npc.deuce | cocky | wasm en-us+f4 p67 s174 | 3.82 |
-| e50b5b855789cf82 | barks.4-cdc3c443 | npc.deuce | hurt | wasm en-us+f4 p67 s174 ~sad | 4.04 |
-| e660e612a1abb1f7 | barks.4-cdc3c443 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.63 |
-| e77662ccfa4abae9 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.01 |
-| e8007e50054c2225 | barks.4-cdc3c443 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.17 |
-| eac4b975afce3838 | barks.4-cdc3c443 | npc.deuce | excited | wasm en-us+f4 p67 s174 ~urgent | 2.51 |
-| ed788a8a09264629 | barks.4-cdc3c443 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 1.09 |
-| f5c3fe94c0ce86b1 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.37 |
-| f7d1898f8c6a8db0 | barks.4-cdc3c443 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.23 |
-| fa696913dd053e5e | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.09 |
-| fba1d7ce33e1d6bb | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 5.24 |
-| fc1fef479d751836 | barks.4-cdc3c443 | npc.deuce | cold | wasm en-us+f4 p67 s174 | 2.81 |
-| fd6771c54e491300 | barks.4-cdc3c443 | npc.deuce | alarmed | wasm en-us+f4 p67 s174 | 2.98 |
-| fead60b8954b9901 | barks.4-cdc3c443 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.36 |
-| fee810349c636081 | barks.4-cdc3c443 | npc.deuce | tired | wasm en-us+f4 p67 s174 | 4.46 |
+| 002399a2848f296b | barks.5-683cb847 | npc.deuce | angry | wasm en-us+f4 p67 s174 | 2.09 |
+| 01ec50e6c362269f | barks.4-7d458a78 | npc.deuce | nervous | wasm en-us+f4 p67 s174 ~worried | 3.14 |
+| 03cb9d5ee371a835 | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.65 |
+| 0827d93fd315b416 | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.75 |
+| 0a0fec1b592853b8 | barks.4-7d458a78 | npc.deuce | warm | wasm en-us+f4 p67 s174 | 3.75 |
+| 0bab601e77dfa225 | barks.4-7d458a78 | npc.deuce | low | wasm en-us+f4 p67 s174 | 3.65 |
+| 0da1e3f06933f0bb | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 2.40 |
+| 125ff2ef8790cabe | barks.4-7d458a78 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.49 |
+| 14ed86c449d0b017 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.00 |
+| 17ff7231bfc5001a | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.97 |
+| 18d379a228c676ab | barks.4-7d458a78 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.85 |
+| 1aa556b1da8a0c4c | barks.4-7d458a78 | npc.deuce | menacing | wasm en-us+f4 p67 s174 ~cold | 3.29 |
+| 1d7cff7411a46d6d | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 5.52 |
+| 23a55b0fda903ade | barks.4-7d458a78 | npc.deuce | tired | wasm en-us+f4 p67 s174 | 3.24 |
+| 24ade031fcf21dda | barks.4-7d458a78 | npc.deuce | amused | wasm en-us+f4 p67 s174 ~friendly | 2.98 |
+| 25c2b7e992ccc4ee | barks.4-7d458a78 | npc.deuce | angry | wasm en-us+f4 p67 s174 | 2.57 |
+| 274a893e91f93241 | barks.4-7d458a78 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 3.33 |
+| 279dd624fecb8975 | barks.4-7d458a78 | npc.deuce | startled | wasm en-us+f4 p67 s174 | 2.50 |
+| 29979b55855e7f12 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.68 |
+| 2c36a1c9f2ac1cb4 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.12 |
+| 308cff86451028b9 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.97 |
+| 31840f738890ab28 | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.09 |
+| 32705e322951aebd | barks.4-7d458a78 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 4.48 |
+| 35a8c7b7947e0f68 | barks.4-7d458a78 | npc.deuce | alert | wasm en-us+f4 p67 s174 | 3.34 |
+| 3ddc4e33ddd45598 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.13 |
+| 3f73742db4e40d88 | barks.4-7d458a78 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 3.96 |
+| 3f75baba205b1fd5 | barks.4-7d458a78 | npc.deuce | hushed | wasm en-us+f4 p67 s174 | 2.85 |
+| 4032627771c0e034 | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 2.80 |
+| 408d686728f39c34 | barks.4-7d458a78 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 3.94 |
+| 415763b33755b5e0 | barks.5-683cb847 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 3.87 |
+| 448bacc18700aa96 | barks.4-7d458a78 | npc.deuce | low | wasm en-us+f4 p67 s174 | 3.84 |
+| 44ab29a5c5b8a40e | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.71 |
+| 496d0419231c148c | barks.5-683cb847 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 2.70 |
+| 4a7fb01aaacb5be1 | barks.4-7d458a78 | npc.deuce | angry | wasm en-us+f4 p67 s174 | 3.17 |
+| 4a91cd05020d0136 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.47 |
+| 4c8be1eb9acfd55e | barks.5-683cb847 | npc.deuce | tense | wasm en-us+f4 p67 s174 ~worried | 3.54 |
+| 4eaaee9de42fda7a | barks.4-7d458a78 | npc.deuce | furious | wasm en-us+f4 p67 s174 ~angry | 2.62 |
+| 517f8407649a44a8 | barks.4-7d458a78 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 6.47 |
+| 529c09013f66bf62 | barks.4-7d458a78 | npc.deuce | scared | wasm en-us+f4 p67 s174 ~panicked | 3.51 |
+| 579d0eb50004e0ca | barks.4-7d458a78 | npc.deuce | alarmed | wasm en-us+f4 p67 s174 | 2.61 |
+| 582119fd700ea412 | barks.4-7d458a78 | npc.deuce | softening | wasm en-us+f4 p67 s174 ~soft | 4.15 |
+| 58edce8fd723faf4 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.58 |
+| 58f1b0dc802fbffb | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.04 |
+| 5e15e22b7f8b5696 | barks.4-7d458a78 | npc.deuce | angry | wasm en-us+f4 p67 s174 | 2.69 |
+| 645dafc391256b76 | barks.4-7d458a78 | npc.deuce | excited | wasm en-us+f4 p67 s174 ~urgent | 3.10 |
+| 662c2d2f664c99d0 | barks.4-7d458a78 | npc.deuce | alarmed | wasm en-us+f4 p67 s174 | 2.89 |
+| 66c7b079a7361afc | barks.4-7d458a78 | npc.deuce | grudging | wasm en-us+f4 p67 s174 ~dry | 3.43 |
+| 67ca6121ca8b968c | barks.4-7d458a78 | npc.deuce | low | wasm en-us+f4 p67 s174 | 3.43 |
+| 6a88f3019a20c6bc | barks.5-683cb847 | npc.deuce | amused | wasm en-us+f4 p67 s174 ~friendly | 2.10 |
+| 6cc4549a7d556413 | barks.4-7d458a78 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.09 |
+| 6e0718f6f85c7079 | barks.4-7d458a78 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 2.71 |
+| 6fb61199317d6800 | barks.4-7d458a78 | npc.deuce | slick | wasm en-us+f4 p67 s174 ~dry | 3.07 |
+| 7ba44c6f3202456a | barks.4-7d458a78 | npc.deuce | alarmed | wasm en-us+f4 p67 s174 | 3.91 |
+| 82ba88657ae79f72 | barks.4-7d458a78 | npc.deuce | shaken | wasm en-us+f4 p67 s174 ~worried | 2.65 |
+| 84c09359add63648 | barks.4-7d458a78 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 5.13 |
+| 8e285fa6bd7ea1e7 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.87 |
+| 92dddddd86632e18 | barks.4-7d458a78 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.89 |
+| 92f5b4805ed3f7b9 | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.14 |
+| 94040162c003f7bd | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 4.73 |
+| 94375d396ac43454 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.18 |
+| 9476f8619f712d30 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 2.87 |
+| 98a9ab531a37708e | barks.5-683cb847 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.68 |
+| 9f7448835d9e12c4 | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 5.29 |
+| a161c0a4d81f9bab | barks.4-7d458a78 | npc.deuce | sour | wasm en-us+f4 p67 s174 ~annoyed | 2.20 |
+| a903fb05606df366 | barks.4-7d458a78 | npc.deuce | provoking | wasm en-us+f4 p67 s174 ~angry | 2.91 |
+| aabc3536eb271a9f | barks.5-683cb847 | npc.deuce | hushed | wasm en-us+f4 p67 s174 | 3.08 |
+| ae3352ac110253ed | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.17 |
+| b1b061e6cd3284d7 | barks.4-7d458a78 | npc.deuce | menacing | wasm en-us+f4 p67 s174 ~cold | 4.43 |
+| b58062c4f8b3fda7 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 5.17 |
+| bc263564c35e3a5f | barks.4-7d458a78 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 2.45 |
+| bcf5b3ca1f65d151 | barks.5-683cb847 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.77 |
+| bf1181206b0dbf75 | barks.4-7d458a78 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 2.78 |
+| c00a12675696368a | barks.5-683cb847 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.29 |
+| c0ff804c4731ae5b | barks.4-7d458a78 | npc.deuce | cocky | wasm en-us+f4 p67 s174 | 3.41 |
+| c22bc4e41d06ba5b | barks.5-683cb847 | npc.deuce | excited | wasm en-us+f4 p67 s174 ~urgent | 2.70 |
+| c2dc1769bd24875a | barks.5-683cb847 | npc.deuce | amused | wasm en-us+f4 p67 s174 ~friendly | 1.78 |
+| c50f193d55111fa2 | barks.4-7d458a78 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.74 |
+| c6058d034e185d5c | barks.5-683cb847 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.59 |
+| c865ea59e768a696 | barks.4-7d458a78 | npc.deuce | tense | wasm en-us+f4 p67 s174 ~worried | 2.37 |
+| cfba8d2a564f3321 | barks.4-7d458a78 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.59 |
+| d24c0f3da82d4c7a | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.38 |
+| d33ac399b914e4d8 | barks.4-7d458a78 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 3.43 |
+| d3f4d1d1e065c6c6 | barks.5-683cb847 | npc.deuce | impressed | wasm en-us+f4 p67 s174 ~annoyed | 3.02 |
+| d51625b864f42b7f | barks.5-683cb847 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.87 |
+| d702d226398eabef | barks.4-7d458a78 | npc.deuce | amused | wasm en-us+f4 p67 s174 ~friendly | 4.20 |
+| d8b1b3592aaf8806 | barks.4-7d458a78 | npc.deuce | sly | wasm en-us+f4 p67 s174 ~quiet | 4.05 |
+| da01ccca2339db95 | barks.4-7d458a78 | npc.deuce | weary | wasm en-us+f4 p67 s174 | 4.48 |
+| ddcc8143ebaf0a08 | barks.4-7d458a78 | npc.deuce | scared | wasm en-us+f4 p67 s174 ~panicked | 3.23 |
+| de94682823f3353f | barks.5-683cb847 | npc.deuce | contemptuous | wasm en-us+f4 p67 s174 ~cold | 2.77 |
+| ded72deca3ebe4d1 | barks.5-683cb847 | npc.deuce | low | wasm en-us+f4 p67 s174 | 3.44 |
+| e10d6b9e378f6407 | barks.5-683cb847 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.72 |
+| e13e32417f7e64d0 | barks.4-7d458a78 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.42 |
+| e2d09e8feed83838 | barks.4-7d458a78 | npc.deuce | cocky | wasm en-us+f4 p67 s174 | 3.00 |
+| e4171150933f4bd5 | barks.4-7d458a78 | npc.deuce | mocking | wasm en-us+f4 p67 s174 ~dry | 4.17 |
+| e455575a6e391797 | barks.4-7d458a78 | npc.deuce | cocky | wasm en-us+f4 p67 s174 | 3.82 |
+| e50b5b855789cf82 | barks.4-7d458a78 | npc.deuce | hurt | wasm en-us+f4 p67 s174 ~sad | 4.04 |
+| e660e612a1abb1f7 | barks.5-683cb847 | npc.deuce | dry | wasm en-us+f4 p67 s174 | 3.63 |
+| e77662ccfa4abae9 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.01 |
+| e8007e50054c2225 | barks.4-7d458a78 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 3.17 |
+| eac4b975afce3838 | barks.5-683cb847 | npc.deuce | excited | wasm en-us+f4 p67 s174 ~urgent | 2.51 |
+| ed788a8a09264629 | barks.4-7d458a78 | npc.deuce | friendly | wasm en-us+f4 p67 s174 | 1.09 |
+| f5c3fe94c0ce86b1 | barks.5-683cb847 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.37 |
+| f7d1898f8c6a8db0 | barks.5-683cb847 | npc.deuce | annoyed | wasm en-us+f4 p67 s174 | 3.23 |
+| fa696913dd053e5e | barks.5-683cb847 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 3.09 |
+| fba1d7ce33e1d6bb | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 5.24 |
+| fc1fef479d751836 | barks.4-7d458a78 | npc.deuce | cold | wasm en-us+f4 p67 s174 | 2.81 |
+| fd6771c54e491300 | barks.5-683cb847 | npc.deuce | alarmed | wasm en-us+f4 p67 s174 | 2.98 |
+| fead60b8954b9901 | barks.4-7d458a78 | npc.deuce | wry | wasm en-us+f4 p67 s174 | 4.36 |
+| fee810349c636081 | barks.4-7d458a78 | npc.deuce | tired | wasm en-us+f4 p67 s174 | 4.46 |
 | 1f35b4e7b83feb26 | scenes.2-e38c6394 | npc.doorman | resigned | wasm en-us+m3 p29 s150 ~sad | 3.72 |
 | a2ba0c0298146f7f | scenes.2-e38c6394 | npc.doorman | pleading | wasm en-us+m3 p29 s150 ~worried | 4.73 |
 | ab70b105bbdf5438 | scenes.2-e38c6394 | npc.doorman | rueful | wasm en-us+m3 p29 s150 ~sad | 5.42 |
 | e56ec4f6c6df1711 | scenes.2-e38c6394 | npc.doorman | pleading | wasm en-us+m3 p29 s150 ~worried | 4.69 |
 | ef74978ddf46c5e2 | scenes.2-e38c6394 | npc.doorman | dawning | wasm en-us+m3 p29 s150 ~serious | 6.33 |
-| 1c3e452d612b7f46 | barks.4-cdc3c443 | npc.emergency | flat | wasm en-us+m5 p49 s164 | 2.93 |
-| 367f090439e24c4f | barks.4-cdc3c443 | npc.emergency | brisk | wasm en-us+m5 p49 s164 | 3.16 |
-| 419f3760dc976d99 | barks.4-cdc3c443 | npc.emergency | brisk | wasm en-us+m5 p49 s164 | 2.78 |
-| 7889034102bbe8e2 | barks.4-cdc3c443 | npc.emergency | weary | wasm en-us+m5 p49 s164 | 3.57 |
-| a4c3e6a29398e1bd | barks.4-cdc3c443 | npc.emergency | flat | wasm en-us+m5 p49 s164 | 3.32 |
-| c9411316f9c5af39 | barks.4-cdc3c443 | npc.emergency | brisk | wasm en-us+m5 p49 s164 | 1.93 |
-| e8899e5be916fc46 | barks.4-cdc3c443 | npc.emergency | alert | wasm en-us+m5 p49 s164 | 2.38 |
-| f88c121ea96662b9 | barks.4-cdc3c443 | npc.emergency | annoyed | wasm en-us+m5 p49 s164 | 2.76 |
+| 1c3e452d612b7f46 | barks.5-683cb847 | npc.emergency | flat | wasm en-us+m5 p49 s164 | 2.93 |
+| 367f090439e24c4f | barks.5-683cb847 | npc.emergency | brisk | wasm en-us+m5 p49 s164 | 3.16 |
+| 419f3760dc976d99 | barks.5-683cb847 | npc.emergency | brisk | wasm en-us+m5 p49 s164 | 2.78 |
+| 7889034102bbe8e2 | barks.5-683cb847 | npc.emergency | weary | wasm en-us+m5 p49 s164 | 3.57 |
+| a4c3e6a29398e1bd | barks.5-683cb847 | npc.emergency | flat | wasm en-us+m5 p49 s164 | 3.32 |
+| c9411316f9c5af39 | barks.5-683cb847 | npc.emergency | brisk | wasm en-us+m5 p49 s164 | 1.93 |
+| e8899e5be916fc46 | barks.5-683cb847 | npc.emergency | alert | wasm en-us+m5 p49 s164 | 2.38 |
+| f88c121ea96662b9 | barks.5-683cb847 | npc.emergency | annoyed | wasm en-us+m5 p49 s164 | 2.76 |
 | 036f8d72c989f01f | misc.4-bad1e66f | npc.evening_commuter | neutral | wasm en-us+f5 p66 s171 | 3.29 |
 | 17f45cb700f599f2 | scenes.1-3cae7945 | npc.evening_commuter | sour | wasm en-us+m2 p43 s172 ~annoyed | 3.64 |
 | 3e04fa3d7af05798 | scenes.1-3cae7945 | npc.evening_commuter | wry | wasm en-us+m3 p64 s172 | 0.68 |
@@ -6362,42 +6403,42 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | faac124a47526181 | scenes.2-e38c6394 | npc.evening_commuter | wry | wasm en-us+m1 p43 s171 | 3.09 |
 | e3914115655ec92c | mission.1-da064a43 | npc.fare_runner | panicked | wasm en-us+m2 p43 s172 | 3.49 |
 | 39b17ccfce01a570 | scenes.3-e35f1bb7 | npc.fashion_photographer | imperious | wasm en-us+m1 p32 s156 ~cold | 6.28 |
-| 0a05613bc183990c | barks.4-cdc3c443 | npc.fender_bender.b | furious | wasm en-us+f3 p62 s178 ~angry | 2.76 |
-| 2af8934234dd8adb | barks.4-cdc3c443 | npc.fender_bender.b | sarcastic | wasm en-us+f3 p62 s178 ~dry | 3.52 |
-| 4e0956945addfc25 | barks.4-cdc3c443 | npc.fender_bender.b | indignant | wasm en-us+f3 p62 s178 ~annoyed | 3.63 |
-| 585d4c2ae27da325 | barks.5-89ff7c9b | npc.fender_bender.b | annoyed | wasm en-us+f3 p62 s178 | 2.48 |
-| 6178c963d9671a42 | barks.5-89ff7c9b | npc.fender_bender.b | wry | wasm en-us+f3 p62 s178 | 1.70 |
-| 631540389421f169 | barks.5-89ff7c9b | npc.fender_bender.b | tired | wasm en-us+f3 p62 s178 | 4.47 |
-| 65dbbeb84c61b5e1 | barks.5-89ff7c9b | npc.fender_bender.b | dry | wasm en-us+f3 p62 s178 | 2.71 |
-| 72d101968b70bbcb | barks.5-89ff7c9b | npc.fender_bender.b | grudging | wasm en-us+f3 p62 s178 ~dry | 4.65 |
-| 755e71ffa8fd6d24 | barks.5-89ff7c9b | npc.fender_bender.b | weary | wasm en-us+f3 p62 s178 | 2.59 |
-| 8351f4daa328ff75 | barks.5-89ff7c9b | npc.fender_bender.b | worried | wasm en-us+f3 p62 s178 | 2.50 |
-| 9325eeeb1e995ada | barks.4-cdc3c443 | npc.fender_bender.b | furious | wasm en-us+f3 p62 s178 ~angry | 3.29 |
-| 93d7748115417c76 | barks.5-89ff7c9b | npc.fender_bender.b | amused | wasm en-us+f3 p62 s178 ~friendly | 2.40 |
-| 9adcb38743640452 | barks.5-89ff7c9b | npc.fender_bender.b | weary | wasm en-us+f3 p62 s178 | 4.31 |
-| a1f79ba1c151fc8e | barks.5-89ff7c9b | npc.fender_bender.b | groaning | wasm en-us+f3 p62 s178 ~weary | 4.04 |
-| c820aa0adfac6a89 | barks.5-89ff7c9b | npc.fender_bender.b | disgusted | wasm en-us+f3 p62 s178 ~cold | 3.47 |
-| db42b591e80ea1e0 | barks.5-89ff7c9b | npc.fender_bender.b | furious | wasm en-us+f3 p62 s178 ~angry | 3.18 |
-| e5a8fee556b482fe | barks.5-89ff7c9b | npc.fender_bender.b | furious | wasm en-us+f3 p62 s178 ~angry | 2.81 |
-| e7335c6f19d2b47c | barks.5-89ff7c9b | npc.fender_bender.b | suspicious | wasm en-us+f3 p62 s178 ~worried | 2.72 |
-| 0ec7701c7881cdf9 | barks.5-89ff7c9b | npc.fender_bender | tired | wasm en-us+m3 p40 s175 | 4.46 |
-| 1c5a7559ce9f650e | barks.4-cdc3c443 | npc.fender_bender | furious | wasm en-us+m3 p40 s175 ~angry | 2.82 |
-| 1c985c9be01745f4 | barks.5-89ff7c9b | npc.fender_bender | weary | wasm en-us+m3 p40 s175 | 2.52 |
-| 285edd3685e952d5 | barks.5-89ff7c9b | npc.fender_bender | annoyed | wasm en-us+m3 p40 s175 | 2.37 |
-| 31690ea0b3df4d95 | barks.4-cdc3c443 | npc.fender_bender | indignant | wasm en-us+m3 p40 s175 ~annoyed | 3.55 |
-| 4b6547f53e464ee6 | barks.5-89ff7c9b | npc.fender_bender | amused | wasm en-us+m3 p40 s175 ~friendly | 2.36 |
-| 4b668c1fddba6b52 | barks.5-89ff7c9b | npc.fender_bender | wry | wasm en-us+m3 p40 s175 | 1.69 |
-| 52db6736612212c5 | barks.5-89ff7c9b | npc.fender_bender | worried | wasm en-us+m3 p40 s175 | 2.46 |
-| 6a64826addcd12fb | barks.5-89ff7c9b | npc.fender_bender | grudging | wasm en-us+m3 p40 s175 ~dry | 4.67 |
-| 7e37b2fcfb92d171 | barks.5-89ff7c9b | npc.fender_bender | dry | wasm en-us+m3 p40 s175 | 2.64 |
-| b4761b33eeb02042 | barks.5-89ff7c9b | npc.fender_bender | weary | wasm en-us+m3 p40 s175 | 4.31 |
-| b5ba0a5609214deb | barks.4-cdc3c443 | npc.fender_bender | sarcastic | wasm en-us+m3 p40 s175 ~dry | 3.48 |
-| be624be55e585a30 | barks.4-cdc3c443 | npc.fender_bender | furious | wasm en-us+m3 p40 s175 ~angry | 3.22 |
-| c5f3832bca83650c | barks.5-89ff7c9b | npc.fender_bender | suspicious | wasm en-us+m3 p40 s175 ~worried | 2.70 |
-| ced723cfb48aab0a | barks.4-cdc3c443 | npc.fender_bender | furious | wasm en-us+m3 p40 s175 ~angry | 3.29 |
-| d909a8ae4c4dbaf9 | barks.5-89ff7c9b | npc.fender_bender | disgusted | wasm en-us+m3 p40 s175 ~cold | 3.46 |
-| dafde9df9da6a6dc | barks.5-89ff7c9b | npc.fender_bender | furious | wasm en-us+m3 p40 s175 ~angry | 2.79 |
-| feb265753fecf77e | barks.5-89ff7c9b | npc.fender_bender | groaning | wasm en-us+m3 p40 s175 ~weary | 3.97 |
+| 0a05613bc183990c | barks.5-683cb847 | npc.fender_bender.b | furious | wasm en-us+f3 p62 s178 ~angry | 2.76 |
+| 2af8934234dd8adb | barks.5-683cb847 | npc.fender_bender.b | sarcastic | wasm en-us+f3 p62 s178 ~dry | 3.52 |
+| 4e0956945addfc25 | barks.5-683cb847 | npc.fender_bender.b | indignant | wasm en-us+f3 p62 s178 ~annoyed | 3.63 |
+| 585d4c2ae27da325 | barks.5-683cb847 | npc.fender_bender.b | annoyed | wasm en-us+f3 p62 s178 | 2.48 |
+| 6178c963d9671a42 | barks.5-683cb847 | npc.fender_bender.b | wry | wasm en-us+f3 p62 s178 | 1.70 |
+| 631540389421f169 | barks.5-683cb847 | npc.fender_bender.b | tired | wasm en-us+f3 p62 s178 | 4.47 |
+| 65dbbeb84c61b5e1 | barks.5-683cb847 | npc.fender_bender.b | dry | wasm en-us+f3 p62 s178 | 2.71 |
+| 72d101968b70bbcb | barks.5-683cb847 | npc.fender_bender.b | grudging | wasm en-us+f3 p62 s178 ~dry | 4.65 |
+| 755e71ffa8fd6d24 | barks.5-683cb847 | npc.fender_bender.b | weary | wasm en-us+f3 p62 s178 | 2.59 |
+| 8351f4daa328ff75 | barks.5-683cb847 | npc.fender_bender.b | worried | wasm en-us+f3 p62 s178 | 2.50 |
+| 9325eeeb1e995ada | barks.5-683cb847 | npc.fender_bender.b | furious | wasm en-us+f3 p62 s178 ~angry | 3.29 |
+| 93d7748115417c76 | barks.5-683cb847 | npc.fender_bender.b | amused | wasm en-us+f3 p62 s178 ~friendly | 2.40 |
+| 9adcb38743640452 | barks.5-683cb847 | npc.fender_bender.b | weary | wasm en-us+f3 p62 s178 | 4.31 |
+| a1f79ba1c151fc8e | barks.5-683cb847 | npc.fender_bender.b | groaning | wasm en-us+f3 p62 s178 ~weary | 4.04 |
+| c820aa0adfac6a89 | barks.5-683cb847 | npc.fender_bender.b | disgusted | wasm en-us+f3 p62 s178 ~cold | 3.47 |
+| db42b591e80ea1e0 | barks.5-683cb847 | npc.fender_bender.b | furious | wasm en-us+f3 p62 s178 ~angry | 3.18 |
+| e5a8fee556b482fe | barks.5-683cb847 | npc.fender_bender.b | furious | wasm en-us+f3 p62 s178 ~angry | 2.81 |
+| e7335c6f19d2b47c | barks.5-683cb847 | npc.fender_bender.b | suspicious | wasm en-us+f3 p62 s178 ~worried | 2.72 |
+| 0ec7701c7881cdf9 | barks.5-683cb847 | npc.fender_bender | tired | wasm en-us+m3 p40 s175 | 4.46 |
+| 1c5a7559ce9f650e | barks.5-683cb847 | npc.fender_bender | furious | wasm en-us+m3 p40 s175 ~angry | 2.82 |
+| 1c985c9be01745f4 | barks.5-683cb847 | npc.fender_bender | weary | wasm en-us+m3 p40 s175 | 2.52 |
+| 285edd3685e952d5 | barks.5-683cb847 | npc.fender_bender | annoyed | wasm en-us+m3 p40 s175 | 2.37 |
+| 31690ea0b3df4d95 | barks.5-683cb847 | npc.fender_bender | indignant | wasm en-us+m3 p40 s175 ~annoyed | 3.55 |
+| 4b6547f53e464ee6 | barks.5-683cb847 | npc.fender_bender | amused | wasm en-us+m3 p40 s175 ~friendly | 2.36 |
+| 4b668c1fddba6b52 | barks.5-683cb847 | npc.fender_bender | wry | wasm en-us+m3 p40 s175 | 1.69 |
+| 52db6736612212c5 | barks.5-683cb847 | npc.fender_bender | worried | wasm en-us+m3 p40 s175 | 2.46 |
+| 6a64826addcd12fb | barks.5-683cb847 | npc.fender_bender | grudging | wasm en-us+m3 p40 s175 ~dry | 4.67 |
+| 7e37b2fcfb92d171 | barks.5-683cb847 | npc.fender_bender | dry | wasm en-us+m3 p40 s175 | 2.64 |
+| b4761b33eeb02042 | barks.5-683cb847 | npc.fender_bender | weary | wasm en-us+m3 p40 s175 | 4.31 |
+| b5ba0a5609214deb | barks.5-683cb847 | npc.fender_bender | sarcastic | wasm en-us+m3 p40 s175 ~dry | 3.48 |
+| be624be55e585a30 | barks.5-683cb847 | npc.fender_bender | furious | wasm en-us+m3 p40 s175 ~angry | 3.22 |
+| c5f3832bca83650c | barks.5-683cb847 | npc.fender_bender | suspicious | wasm en-us+m3 p40 s175 ~worried | 2.70 |
+| ced723cfb48aab0a | barks.5-683cb847 | npc.fender_bender | furious | wasm en-us+m3 p40 s175 ~angry | 3.29 |
+| d909a8ae4c4dbaf9 | barks.5-683cb847 | npc.fender_bender | disgusted | wasm en-us+m3 p40 s175 ~cold | 3.46 |
+| dafde9df9da6a6dc | barks.5-683cb847 | npc.fender_bender | furious | wasm en-us+m3 p40 s175 ~angry | 2.79 |
+| feb265753fecf77e | barks.5-683cb847 | npc.fender_bender | groaning | wasm en-us+m3 p40 s175 ~weary | 3.97 |
 | 182b240791ee43f0 | scenes.6-982ed3cf | npc.film_ad | bullhorn | wasm en-us+klatt4 p62 s165 ~angry | 4.20 |
 | 63d7075cb2824be7 | scenes.6-982ed3cf | npc.film_ad | bullhorn | wasm en-us+klatt4 p62 s165 ~angry | 4.79 |
 | eccfa636c49cb18d | scenes.6-982ed3cf | npc.film_ad | bullhorn | wasm en-us+klatt4 p62 s165 ~angry | 5.17 |
@@ -6430,35 +6471,35 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 7a56449045e42569 | misc.1-572e0813 | npc.flower_truck_driver | smug | wasm en-us+m3 p63 s172 | 2.16 |
 | 888d24da4930ba77 | scenes.2-e38c6394 | npc.flower_truck_driver | alarmed | wasm en-us+m1 p36 s162 | 3.30 |
 | c082a445575d7b7c | scenes.2-e38c6394 | npc.flower_truck_driver | dry | wasm en-us+m2 p36 s163 | 3.28 |
-| 0bfbd63d55c35382 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.69 |
-| 15cd301eab0b3d57 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.99 |
-| 16b7a4c455017ced | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.23 |
-| 1b88f14bd18719ca | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.96 |
-| 2f0c2378003936b5 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.45 |
-| 4f0922df67094010 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.69 |
-| 642153d231f5b0e5 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.68 |
-| 66320d7d1377a294 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.64 |
-| 676503d89fc27dff | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.18 |
-| 6f053aebc6ade9ac | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.74 |
-| 70edda3b4b4046ea | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.12 |
-| 77bd09df2f99489a | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.24 |
-| 7c7cbc583dd8a625 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.65 |
-| 7f8046095883fd16 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.80 |
-| 88239c139f53f970 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.48 |
-| a138963ad1702c73 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.45 |
-| a925924c0a86ad49 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.90 |
-| a953348a4494a83f | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.32 |
-| ae15fdcae5994153 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.36 |
-| ae2e068a7bd92a9d | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.13 |
-| b114ead3a4280e06 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.55 |
-| c5442f08b212f625 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.10 |
-| dea9b24c7705e5a7 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.79 |
-| e50960ae4f6d31f7 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.30 |
-| e6f9775b6160d56e | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.28 |
-| f12b246a0c8be701 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.61 |
-| f2530e2f4a1fe800 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.79 |
-| fbd37f118ae1b0ba | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.85 |
-| fd073944e1dbf673 | barks.5-89ff7c9b | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.72 |
+| 0bfbd63d55c35382 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.69 |
+| 15cd301eab0b3d57 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.99 |
+| 16b7a4c455017ced | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.23 |
+| 1b88f14bd18719ca | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.96 |
+| 2f0c2378003936b5 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.45 |
+| 4f0922df67094010 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.69 |
+| 642153d231f5b0e5 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.68 |
+| 66320d7d1377a294 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.64 |
+| 676503d89fc27dff | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.18 |
+| 6f053aebc6ade9ac | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.74 |
+| 70edda3b4b4046ea | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.12 |
+| 77bd09df2f99489a | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.24 |
+| 7c7cbc583dd8a625 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.65 |
+| 7f8046095883fd16 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.80 |
+| 88239c139f53f970 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.48 |
+| a138963ad1702c73 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.45 |
+| a925924c0a86ad49 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.90 |
+| a953348a4494a83f | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.32 |
+| ae15fdcae5994153 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.36 |
+| ae2e068a7bd92a9d | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 5.13 |
+| b114ead3a4280e06 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.55 |
+| c5442f08b212f625 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.10 |
+| dea9b24c7705e5a7 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.79 |
+| e50960ae4f6d31f7 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.30 |
+| e6f9775b6160d56e | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.28 |
+| f12b246a0c8be701 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.61 |
+| f2530e2f4a1fe800 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.79 |
+| fbd37f118ae1b0ba | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.85 |
+| fd073944e1dbf673 | barks.5-683cb847 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 4.72 |
 | 7744b0342c120d03 | scenes.1-3cae7945 | npc.fur_worker | dry | wasm en-us+m4 p42 s170 | 2.65 |
 | fed979bb3f98d3b0 | scenes.1-3cae7945 | npc.fur_worker | weary | wasm en-us+klatt p42 s170 | 4.39 |
 | 0e70501052c576bb | scenes.1-3cae7945 | npc.garment_cutter | low | wasm en-us+m5 p55 s168 | 1.63 |
@@ -6474,195 +6515,200 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 7791ede61726fc57 | scenes.2-e38c6394 | npc.garment_pushboy | worried | wasm en-us+m7 p45 s176 | 2.98 |
 | d2ebb90d56d507a6 | scenes.1-3cae7945 | npc.garment_pushboy | annoyed | wasm en-us+m7 p45 s176 | 2.95 |
 | e6d8bfbca8067929 | scenes.1-3cae7945 | npc.garment_pushboy | dry | wasm en-us+m6 p41 s169 | 2.80 |
-| 077776d8c4956b1b | barks.5-89ff7c9b | npc.garment | angry | wasm en-us+f4 p59 s169 | 2.90 |
-| 0ad113f0fdb295dd | barks.5-89ff7c9b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 3.18 |
-| 0b3f92f92ad6dcd8 | barks.5-89ff7c9b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.46 |
-| 16998d3456e0ad83 | barks.6-ad03e01b | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.31 |
-| 19b5c5e368bccd96 | barks.5-89ff7c9b | npc.garment | hurt | wasm en-us+f4 p59 s169 ~sad | 4.45 |
-| 1f0ad95bfcbf09f6 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.90 |
-| 1f0bfc1531858814 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 4.36 |
-| 1ffd198401c8dfeb | barks.6-ad03e01b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.64 |
-| 2408e211874257de | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.50 |
-| 266f982d7e4bda42 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 4.12 |
-| 26bdd11fcad3ea6c | barks.6-ad03e01b | npc.garment | tired | wasm en-us+f4 p59 s169 | 2.80 |
-| 27b8f0f378766458 | barks.6-ad03e01b | npc.garment | appraising | wasm en-us+f4 p59 s169 | 3.76 |
-| 295698257521807c | barks.6-ad03e01b | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.30 |
-| 2a3790cec18f2543 | barks.6-ad03e01b | npc.garment | tired | wasm en-us+f4 p59 s169 | 3.07 |
-| 2acda7a7b5bab782 | barks.6-ad03e01b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 4.48 |
-| 36582fb27d65d8f3 | barks.6-ad03e01b | npc.garment | weary | wasm en-us+f4 p59 s169 | 3.97 |
-| 3bdbed792b593b10 | barks.6-ad03e01b | npc.garment | furious | wasm en-us+f4 p59 s169 ~angry | 3.06 |
-| 3f87e5c79511e40c | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.21 |
-| 41b71cf38193023c | barks.6-ad03e01b | npc.garment | cold | wasm en-us+f4 p59 s169 | 3.91 |
-| 41f7e8f93b7c002c | barks.5-89ff7c9b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.84 |
-| 43b33fe4dc1f33df | barks.5-89ff7c9b | npc.garment | scared | wasm en-us+f4 p59 s169 ~panicked | 3.28 |
-| 48d295fbc8d3dcaa | barks.5-89ff7c9b | npc.garment | angry | wasm en-us+f4 p59 s169 | 3.03 |
-| 4b08dd59d080f67c | barks.6-ad03e01b | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.12 |
-| 4c364f9ed3decb2b | barks.6-ad03e01b | npc.garment | weary | wasm en-us+f4 p59 s169 | 5.15 |
-| 5177b9aff6361356 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.31 |
-| 5607c033140d1874 | barks.5-89ff7c9b | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.42 |
-| 5a779b1c35ee2411 | barks.6-ad03e01b | npc.garment | tired | wasm en-us+f4 p59 s169 | 4.34 |
-| 5c0c495a6ff99c39 | barks.5-89ff7c9b | npc.garment | friendly | wasm en-us+f4 p59 s169 | 2.32 |
-| 5e61c2952e398054 | barks.6-ad03e01b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.66 |
-| 5f82e8ea9ec8ca15 | barks.5-89ff7c9b | npc.garment | friendly | wasm en-us+f4 p59 s169 | 4.23 |
-| 63e80fa15064c714 | barks.5-89ff7c9b | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.80 |
-| 6409b24bae646a46 | barks.6-ad03e01b | npc.garment | angry | wasm en-us+f4 p59 s169 | 3.90 |
-| 6442ccd028af9ddb | barks.6-ad03e01b | npc.garment | tired | wasm en-us+m3 p41 s169 | 4.61 |
-| 6907f8d026d55721 | barks.5-89ff7c9b | npc.garment | softening | wasm en-us+f4 p59 s169 ~soft | 3.47 |
-| 6b20bc116645eb12 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.89 |
-| 70845e32426ed1e3 | barks.5-89ff7c9b | npc.garment | dry | wasm en-us+f4 p59 s169 | 3.38 |
-| 70bb346c95600d81 | barks.5-89ff7c9b | npc.garment | cold | wasm en-us+f4 p59 s169 | 3.87 |
-| 76e1103e6e5c4a4d | barks.5-89ff7c9b | npc.garment | friendly | wasm en-us+f4 p59 s169 | 3.90 |
-| 79fede58eef0406b | barks.5-89ff7c9b | npc.garment | concerned | wasm en-us+f4 p59 s169 | 1.20 |
-| 7d13461606d5813b | barks.6-ad03e01b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 3.03 |
-| 82c213a29fb3ee8d | barks.6-ad03e01b | npc.garment | dry | wasm en-us+f4 p59 s169 | 4.06 |
-| 841b2a41304f1bd8 | barks.6-ad03e01b | npc.garment | impressed | wasm en-us+f4 p59 s169 ~annoyed | 2.82 |
-| 87571b6809925c6d | barks.5-89ff7c9b | npc.garment | sly | wasm en-us+f4 p59 s169 ~quiet | 6.08 |
-| 89d5194e99b4e2b7 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.00 |
-| 8aae3deb57b2c946 | barks.5-89ff7c9b | npc.garment | alarmed | wasm en-us+f4 p59 s169 | 2.91 |
-| 8c30bbc383bddb30 | barks.6-ad03e01b | npc.garment | tired | wasm en-us+f4 p59 s169 | 6.14 |
-| 91ef9653841e4e1a | barks.6-ad03e01b | npc.garment | grateful | wasm en-us+f4 p59 s169 ~soft | 4.10 |
-| 92c5968541378b26 | barks.5-89ff7c9b | npc.garment | provoking | wasm en-us+f4 p59 s169 ~angry | 2.40 |
-| 9881c7042ca409ff | barks.5-89ff7c9b | npc.garment | weary | wasm en-us+f4 p59 s169 | 5.34 |
-| 998e8ee17e8b7298 | barks.6-ad03e01b | npc.garment | angry | wasm en-us+f4 p59 s169 | 2.73 |
-| 9f35a69da27cd91e | barks.6-ad03e01b | npc.garment | alarmed | wasm en-us+f4 p59 s169 | 3.27 |
-| 9fc78c4da4e17a58 | barks.5-89ff7c9b | npc.garment | grudging | wasm en-us+f4 p59 s169 ~dry | 2.57 |
-| a7d5e892564a1eed | barks.6-ad03e01b | npc.garment | dry | wasm en-us+f4 p59 s169 | 3.73 |
-| aac644a773283c76 | barks.5-89ff7c9b | npc.garment | wry | wasm en-us+f4 p59 s169 | 4.53 |
-| ac097580b0b4291f | barks.5-89ff7c9b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.44 |
-| ad5b2bcb9c5e4400 | barks.6-ad03e01b | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.88 |
-| add1092554d476d2 | barks.5-89ff7c9b | npc.garment | tired | wasm en-us+f4 p59 s169 | 4.47 |
-| afcb48dae92cfc2b | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 4.58 |
-| b07f967729904762 | barks.6-ad03e01b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.22 |
-| b5ee4670d407b925 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.74 |
-| b84ba99c1defed15 | barks.5-89ff7c9b | npc.garment | sly | wasm en-us+f4 p59 s169 ~quiet | 3.28 |
-| bc0c5bc757a53610 | barks.6-ad03e01b | npc.garment | low | wasm en-us+f4 p59 s169 | 4.60 |
-| be04fcf4b7d21381 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.63 |
-| c70e5ba5bba0bd04 | barks.5-89ff7c9b | npc.garment | hurt | wasm en-us+f4 p59 s169 ~sad | 2.89 |
-| c74e56da847a8ab9 | barks.5-89ff7c9b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 3.35 |
-| c835102132729504 | barks.5-89ff7c9b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.78 |
-| cde4d11460b69be3 | barks.5-89ff7c9b | npc.garment | scared | wasm en-us+f4 p59 s169 ~panicked | 3.38 |
-| d9b9d0e886b57d3f | barks.5-89ff7c9b | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.65 |
-| dba1f938a837aceb | barks.5-89ff7c9b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.76 |
-| dc3193a153c94c80 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.95 |
-| de0705f33f046e6e | barks.6-ad03e01b | npc.garment | proud | wasm en-us+f4 p59 s169 | 3.87 |
-| e34b31d4fca9d63b | barks.5-89ff7c9b | npc.garment | worried | wasm en-us+f4 p59 s169 | 3.22 |
-| e39cd729199c83bc | barks.6-ad03e01b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.87 |
-| ea6c3b090b5b17d0 | barks.6-ad03e01b | npc.garment | urgent | wasm en-us+f4 p59 s169 | 3.05 |
-| ed12530d6879b98c | barks.6-ad03e01b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.36 |
-| ed25862e10d560ef | barks.6-ad03e01b | npc.garment | proud | wasm en-us+f4 p59 s169 | 4.15 |
-| edcf35d037a7247f | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.75 |
-| ee9eb91056ca6ee7 | barks.6-ad03e01b | npc.garment | tired | wasm en-us+f4 p59 s169 | 3.83 |
-| efca921297efe59f | barks.6-ad03e01b | npc.garment | weary | wasm en-us+f4 p59 s169 | 3.48 |
-| f10b2b4ecb3ae29f | barks.5-89ff7c9b | npc.garment | angry | wasm en-us+f4 p59 s169 | 2.20 |
-| f1a376a2d56ec9d1 | barks.6-ad03e01b | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.99 |
-| f1b3ff4537c860e0 | barks.5-89ff7c9b | npc.garment | furious | wasm en-us+f4 p59 s169 ~angry | 3.20 |
-| f2f8e8ddb9fdd88c | barks.5-89ff7c9b | npc.garment | dry | wasm en-us+f4 p59 s169 | 3.88 |
-| f5118f5e481ec883 | barks.5-89ff7c9b | npc.garment | alarmed | wasm en-us+f4 p59 s169 | 2.66 |
-| f5a26ea30c947e04 | barks.5-89ff7c9b | npc.garment | weary | wasm en-us+f4 p59 s169 | 4.43 |
-| f61987616cc03cb8 | barks.5-89ff7c9b | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 3.51 |
-| f94eb273a3cebe0e | barks.6-ad03e01b | npc.garment | angry | wasm en-us+f4 p59 s169 | 1.60 |
-| f9a186d86741ec65 | barks.6-ad03e01b | npc.garment | low | wasm en-us+f4 p59 s169 | 4.80 |
-| f9a54207bc101898 | barks.6-ad03e01b | npc.garment | contemptuous | wasm en-us+f4 p59 s169 ~cold | 3.01 |
+| 077776d8c4956b1b | barks.6-7f58db57 | npc.garment | angry | wasm en-us+f4 p59 s169 | 2.90 |
+| 0ad113f0fdb295dd | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 3.18 |
+| 0b3f92f92ad6dcd8 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.46 |
+| 16998d3456e0ad83 | barks.6-7f58db57 | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.31 |
+| 19b5c5e368bccd96 | barks.6-7f58db57 | npc.garment | hurt | wasm en-us+f4 p59 s169 ~sad | 4.45 |
+| 1f0ad95bfcbf09f6 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.90 |
+| 1f0bfc1531858814 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 4.36 |
+| 1ffd198401c8dfeb | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.64 |
+| 2408e211874257de | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.50 |
+| 266f982d7e4bda42 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 4.12 |
+| 26bdd11fcad3ea6c | barks.6-7f58db57 | npc.garment | tired | wasm en-us+f4 p59 s169 | 2.80 |
+| 27b8f0f378766458 | barks.6-7f58db57 | npc.garment | appraising | wasm en-us+f4 p59 s169 | 3.76 |
+| 295698257521807c | barks.6-7f58db57 | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.30 |
+| 2a3790cec18f2543 | barks.6-7f58db57 | npc.garment | tired | wasm en-us+f4 p59 s169 | 3.07 |
+| 2acda7a7b5bab782 | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 4.48 |
+| 345a7f83a34e5066 | barks.6-7f58db57 | npc.garment | nervous | wasm en-us+f4 p59 s169 ~worried | 3.71 |
+| 36582fb27d65d8f3 | barks.6-7f58db57 | npc.garment | weary | wasm en-us+f4 p59 s169 | 3.97 |
+| 3bdbed792b593b10 | barks.6-7f58db57 | npc.garment | furious | wasm en-us+f4 p59 s169 ~angry | 3.06 |
+| 3f87e5c79511e40c | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.21 |
+| 41b71cf38193023c | barks.6-7f58db57 | npc.garment | cold | wasm en-us+f4 p59 s169 | 3.91 |
+| 41f7e8f93b7c002c | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.84 |
+| 43b33fe4dc1f33df | barks.6-7f58db57 | npc.garment | scared | wasm en-us+f4 p59 s169 ~panicked | 3.28 |
+| 48d295fbc8d3dcaa | barks.6-7f58db57 | npc.garment | angry | wasm en-us+f4 p59 s169 | 3.03 |
+| 4b08dd59d080f67c | barks.6-7f58db57 | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.12 |
+| 4c364f9ed3decb2b | barks.6-7f58db57 | npc.garment | weary | wasm en-us+f4 p59 s169 | 5.15 |
+| 5177b9aff6361356 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.31 |
+| 5607c033140d1874 | barks.6-7f58db57 | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.42 |
+| 5a779b1c35ee2411 | barks.6-7f58db57 | npc.garment | tired | wasm en-us+f4 p59 s169 | 4.34 |
+| 5c0c495a6ff99c39 | barks.6-7f58db57 | npc.garment | friendly | wasm en-us+f4 p59 s169 | 2.32 |
+| 5e61c2952e398054 | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.66 |
+| 5f82e8ea9ec8ca15 | barks.6-7f58db57 | npc.garment | friendly | wasm en-us+f4 p59 s169 | 4.23 |
+| 63e80fa15064c714 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.80 |
+| 6409b24bae646a46 | barks.6-7f58db57 | npc.garment | angry | wasm en-us+f4 p59 s169 | 3.90 |
+| 6442ccd028af9ddb | barks.6-7f58db57 | npc.garment | tired | wasm en-us+m3 p41 s169 | 4.61 |
+| 6907f8d026d55721 | barks.6-7f58db57 | npc.garment | softening | wasm en-us+f4 p59 s169 ~soft | 3.47 |
+| 6b20bc116645eb12 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.89 |
+| 70845e32426ed1e3 | barks.6-7f58db57 | npc.garment | dry | wasm en-us+f4 p59 s169 | 3.38 |
+| 70bb346c95600d81 | barks.6-7f58db57 | npc.garment | cold | wasm en-us+f4 p59 s169 | 3.87 |
+| 76e1103e6e5c4a4d | barks.6-7f58db57 | npc.garment | friendly | wasm en-us+f4 p59 s169 | 3.90 |
+| 79fede58eef0406b | barks.6-7f58db57 | npc.garment | concerned | wasm en-us+f4 p59 s169 | 1.20 |
+| 7d13461606d5813b | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 3.03 |
+| 82c213a29fb3ee8d | barks.6-7f58db57 | npc.garment | dry | wasm en-us+f4 p59 s169 | 4.06 |
+| 841b2a41304f1bd8 | barks.6-7f58db57 | npc.garment | impressed | wasm en-us+f4 p59 s169 ~annoyed | 2.82 |
+| 87571b6809925c6d | barks.6-7f58db57 | npc.garment | sly | wasm en-us+f4 p59 s169 ~quiet | 6.08 |
+| 89d5194e99b4e2b7 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.00 |
+| 8aae3deb57b2c946 | barks.6-7f58db57 | npc.garment | alarmed | wasm en-us+f4 p59 s169 | 2.91 |
+| 8c30bbc383bddb30 | barks.6-7f58db57 | npc.garment | tired | wasm en-us+f4 p59 s169 | 6.14 |
+| 8ce0de8542346fb4 | barks.6-7f58db57 | npc.garment | hushed | wasm en-us+f4 p59 s169 | 2.31 |
+| 91ef9653841e4e1a | barks.6-7f58db57 | npc.garment | grateful | wasm en-us+f4 p59 s169 ~soft | 4.10 |
+| 92c5968541378b26 | barks.6-7f58db57 | npc.garment | provoking | wasm en-us+f4 p59 s169 ~angry | 2.40 |
+| 9881c7042ca409ff | barks.6-7f58db57 | npc.garment | weary | wasm en-us+f4 p59 s169 | 5.34 |
+| 998e8ee17e8b7298 | barks.6-7f58db57 | npc.garment | angry | wasm en-us+f4 p59 s169 | 2.73 |
+| 9f35a69da27cd91e | barks.6-7f58db57 | npc.garment | alarmed | wasm en-us+f4 p59 s169 | 3.27 |
+| 9fc78c4da4e17a58 | barks.6-7f58db57 | npc.garment | grudging | wasm en-us+f4 p59 s169 ~dry | 2.57 |
+| a7d5e892564a1eed | barks.6-7f58db57 | npc.garment | dry | wasm en-us+f4 p59 s169 | 3.73 |
+| aac644a773283c76 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 4.53 |
+| ac097580b0b4291f | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.44 |
+| ad5b2bcb9c5e4400 | barks.6-7f58db57 | npc.garment | cocky | wasm en-us+f4 p59 s169 | 2.88 |
+| add1092554d476d2 | barks.6-7f58db57 | npc.garment | tired | wasm en-us+f4 p59 s169 | 4.47 |
+| afcb48dae92cfc2b | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 4.58 |
+| b07f967729904762 | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.22 |
+| b5ee4670d407b925 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.74 |
+| b84ba99c1defed15 | barks.6-7f58db57 | npc.garment | sly | wasm en-us+f4 p59 s169 ~quiet | 3.28 |
+| bc0c5bc757a53610 | barks.6-7f58db57 | npc.garment | low | wasm en-us+f4 p59 s169 | 4.60 |
+| be04fcf4b7d21381 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.63 |
+| c70e5ba5bba0bd04 | barks.6-7f58db57 | npc.garment | hurt | wasm en-us+f4 p59 s169 ~sad | 2.89 |
+| c74e56da847a8ab9 | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 3.35 |
+| c835102132729504 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.78 |
+| cde4d11460b69be3 | barks.6-7f58db57 | npc.garment | scared | wasm en-us+f4 p59 s169 ~panicked | 3.38 |
+| d9b9d0e886b57d3f | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.65 |
+| dba1f938a837aceb | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.76 |
+| dc3193a153c94c80 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 2.95 |
+| de0705f33f046e6e | barks.6-7f58db57 | npc.garment | proud | wasm en-us+f4 p59 s169 | 3.87 |
+| e34b31d4fca9d63b | barks.6-7f58db57 | npc.garment | worried | wasm en-us+f4 p59 s169 | 3.22 |
+| e39cd729199c83bc | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.87 |
+| ea6c3b090b5b17d0 | barks.6-7f58db57 | npc.garment | urgent | wasm en-us+f4 p59 s169 | 3.05 |
+| ed12530d6879b98c | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 2.36 |
+| ed25862e10d560ef | barks.6-7f58db57 | npc.garment | proud | wasm en-us+f4 p59 s169 | 4.15 |
+| edcf35d037a7247f | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.75 |
+| ee9eb91056ca6ee7 | barks.6-7f58db57 | npc.garment | tired | wasm en-us+f4 p59 s169 | 3.83 |
+| efca921297efe59f | barks.6-7f58db57 | npc.garment | weary | wasm en-us+f4 p59 s169 | 3.48 |
+| f10b2b4ecb3ae29f | barks.6-7f58db57 | npc.garment | angry | wasm en-us+f4 p59 s169 | 2.20 |
+| f1a376a2d56ec9d1 | barks.6-7f58db57 | npc.garment | wry | wasm en-us+f4 p59 s169 | 3.99 |
+| f1b3ff4537c860e0 | barks.6-7f58db57 | npc.garment | furious | wasm en-us+f4 p59 s169 ~angry | 3.20 |
+| f2f8e8ddb9fdd88c | barks.6-7f58db57 | npc.garment | dry | wasm en-us+f4 p59 s169 | 3.88 |
+| f5118f5e481ec883 | barks.6-7f58db57 | npc.garment | alarmed | wasm en-us+f4 p59 s169 | 2.66 |
+| f5a26ea30c947e04 | barks.6-7f58db57 | npc.garment | weary | wasm en-us+f4 p59 s169 | 4.43 |
+| f61987616cc03cb8 | barks.6-7f58db57 | npc.garment | annoyed | wasm en-us+f4 p59 s169 | 3.51 |
+| f94eb273a3cebe0e | barks.6-7f58db57 | npc.garment | angry | wasm en-us+f4 p59 s169 | 1.60 |
+| f9a186d86741ec65 | barks.6-7f58db57 | npc.garment | low | wasm en-us+f4 p59 s169 | 4.80 |
+| f9a54207bc101898 | barks.6-7f58db57 | npc.garment | contemptuous | wasm en-us+f4 p59 s169 ~cold | 3.01 |
 | 793a4dac12a3f359 | scenes.1-3cae7945 | npc.gc_commuter | weary | wasm en-us+m4 p36 s162 | 5.51 |
 | cd30385abcf7f02b | scenes.1-3cae7945 | npc.gc_commuter | dry | wasm en-us+klatt p36 s162 | 2.95 |
-| 0cc03c80edd41241 | barks.6-ad03e01b | npc.grand_central | annoyed | wasm en-us+klatt5 p53 s166 | 3.19 |
-| 112749bea4c4694f | barks.6-ad03e01b | npc.grand_central | dry | wasm en-us+klatt5 p53 s166 | 4.63 |
-| 140bfdc7777ad674 | barks.6-ad03e01b | npc.grand_central | cheerful | wasm en-us+klatt5 p53 s166 | 3.29 |
-| 2b3cf904f4ef2765 | barks.6-ad03e01b | npc.grand_central | precise | wasm en-us+klatt5 p53 s166 ~crisp | 3.73 |
-| 41fce30f706e4f74 | barks.6-ad03e01b | npc.grand_central | hurried | wasm en-us+klatt5 p53 s166 ~urgent | 3.12 |
-| 5833ec9da2ff3b70 | barks.6-ad03e01b | npc.grand_central | precise | wasm en-us+klatt5 p53 s166 ~crisp | 3.49 |
-| 6c56585604e1bae9 | barks.6-ad03e01b | npc.grand_central | wry | wasm en-us+klatt5 p53 s166 | 4.30 |
-| 991eca531c1a37e0 | barks.6-ad03e01b | npc.grand_central | amused | wasm en-us+klatt5 p53 s166 ~friendly | 3.54 |
-| b75f4fdb87819582 | barks.6-ad03e01b | npc.grand_central | patient | wasm en-us+klatt5 p53 s166 ~soft | 4.30 |
-| bcb4deb5e1d42480 | barks.6-ad03e01b | npc.grand_central | gloomy | wasm en-us+klatt5 p53 s166 ~sad | 3.50 |
-| be342ffefcaa66cb | barks.6-ad03e01b | npc.grand_central | awed | wasm en-us+klatt5 p53 s166 ~worried | 4.02 |
-| cc5f576a7bf2afbb | barks.6-ad03e01b | npc.grand_central | hurried | wasm en-us+m1 p36 s162 ~urgent | 3.12 |
-| d093343544acb044 | barks.6-ad03e01b | npc.grand_central | easy | wasm en-us+klatt5 p53 s166 | 4.14 |
-| d3d19bf9a5f10148 | barks.6-ad03e01b | npc.grand_central | tired | wasm en-us+klatt5 p53 s166 | 4.09 |
-| e04130afa1dda9b6 | barks.6-ad03e01b | npc.grand_central | warning | wasm en-us+klatt5 p53 s166 ~urgent | 3.15 |
-| e556341aaec7332f | barks.6-ad03e01b | npc.grand_central | wry | wasm en-us+klatt5 p53 s166 | 4.59 |
-| fc8b5e67afd52132 | barks.6-ad03e01b | npc.grand_central | wry | wasm en-us+klatt5 p53 s166 | 2.92 |
-| 0170ed082848f4b7 | barks.7-4b3d7cdc | npc.hells_kitchen | proud | wasm en-us+klatt6 p39 s159 | 5.63 |
-| 08ad0ebbef476d3a | barks.6-ad03e01b | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 2.92 |
-| 0c02f5a6f65b993d | barks.7-4b3d7cdc | npc.hells_kitchen | cold | wasm en-us+klatt6 p39 s159 | 3.96 |
-| 0c7c4506c2c1fb77 | barks.7-4b3d7cdc | npc.hells_kitchen | wary | wasm en-us+klatt6 p39 s159 ~worried | 3.92 |
-| 0ef8614214718ea7 | barks.6-ad03e01b | npc.hells_kitchen | softening | wasm en-us+klatt6 p39 s159 ~soft | 4.27 |
-| 0f687872bd780c41 | barks.6-ad03e01b | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 4.95 |
-| 0fb2fdf1a8fe6f9a | barks.6-ad03e01b | npc.hells_kitchen | grudging | wasm en-us+klatt6 p39 s159 ~dry | 2.86 |
-| 0fe300cbeaedfefe | barks.7-4b3d7cdc | npc.hells_kitchen | easy | wasm en-us+klatt6 p39 s159 | 4.47 |
-| 184b7ea5525983b4 | barks.7-4b3d7cdc | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 3.53 |
-| 1907e8a7b91a48fa | barks.7-4b3d7cdc | npc.hells_kitchen | warm | wasm en-us+klatt6 p39 s159 | 4.19 |
-| 1ac0a6234d7204ac | barks.7-4b3d7cdc | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.95 |
-| 1c6fb383372eb47e | barks.7-4b3d7cdc | npc.hells_kitchen | suspicious | wasm en-us+klatt6 p39 s159 ~worried | 2.23 |
-| 1fbef68193553faa | barks.6-ad03e01b | npc.hells_kitchen | hurt | wasm en-us+klatt6 p39 s159 ~sad | 4.40 |
-| 22cc9c10d2109445 | barks.6-ad03e01b | npc.hells_kitchen | wary | wasm en-us+klatt6 p39 s159 ~worried | 2.70 |
-| 2a75545f66a53642 | barks.6-ad03e01b | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.51 |
-| 32dd31a77eb692e6 | barks.6-ad03e01b | npc.hells_kitchen | hurt | wasm en-us+klatt6 p39 s159 ~sad | 4.27 |
-| 35114a3bb4852f28 | barks.7-4b3d7cdc | npc.hells_kitchen | low | wasm en-us+klatt6 p39 s159 | 4.78 |
-| 3b9c80f2df7dd1fd | barks.7-4b3d7cdc | npc.hells_kitchen | low | wasm en-us+klatt6 p39 s159 | 6.58 |
-| 3da8a6b9e096173e | barks.7-4b3d7cdc | npc.hells_kitchen | contemptuous | wasm en-us+klatt6 p39 s159 ~cold | 3.03 |
-| 40f21e5ed4b8c757 | barks.6-ad03e01b | npc.hells_kitchen | hard | wasm en-us+klatt6 p39 s159 ~cold | 3.98 |
-| 441ffd95e7370108 | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.46 |
-| 4d5929243cd45fef | barks.6-ad03e01b | npc.hells_kitchen | annoyed | wasm en-us+klatt6 p39 s159 | 4.30 |
-| 4f2310a8c926a9eb | barks.7-4b3d7cdc | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.21 |
-| 532b40264093b407 | barks.6-ad03e01b | npc.hells_kitchen | warm | wasm en-us+klatt6 p39 s159 | 5.31 |
-| 59e8e131d9500490 | barks.7-4b3d7cdc | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.75 |
-| 5f059b7dd90582ac | barks.7-4b3d7cdc | npc.hells_kitchen | excited | wasm en-us+klatt6 p39 s159 ~urgent | 2.89 |
-| 63cc329f69972b10 | barks.6-ad03e01b | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 3.69 |
-| 66dd227f3e7f0cc0 | barks.7-4b3d7cdc | npc.hells_kitchen | warm | wasm en-us+klatt6 p39 s159 +es runs | 4.91 |
-| 680364857865d2a0 | barks.6-ad03e01b | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 3.77 |
-| 6e312075c5f7f71a | barks.6-ad03e01b | npc.hells_kitchen | annoyed | wasm en-us+klatt6 p39 s159 | 3.01 |
-| 6eb8f062a94845fb | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.06 |
-| 70d8d2aea885b4a3 | barks.6-ad03e01b | npc.hells_kitchen | wary | wasm en-us+klatt6 p39 s159 ~worried | 4.46 |
-| 7297354077684fbb | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.71 |
-| 77f669357531d54e | barks.7-4b3d7cdc | npc.hells_kitchen | annoyed | wasm en-us+klatt6 p39 s159 | 2.31 |
-| 7903b4257d817b58 | barks.7-4b3d7cdc | npc.hells_kitchen | low | wasm en-us+klatt6 p39 s159 | 3.56 |
-| 7f97f2980f8cc3eb | barks.7-4b3d7cdc | npc.hells_kitchen | excited | wasm en-us+klatt6 p39 s159 ~urgent | 2.50 |
-| 8c6c3238d52306af | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.55 |
-| 906a2d742d592a51 | barks.6-ad03e01b | npc.hells_kitchen | angry | wasm en-us+klatt6 p39 s159 | 2.37 |
-| 92e87c1ba9739928 | barks.7-4b3d7cdc | npc.hells_kitchen | angry | wasm en-us+klatt6 p39 s159 | 3.52 |
-| 94bbd5cfb34f0d66 | barks.6-ad03e01b | npc.hells_kitchen | scared | wasm en-us+klatt6 p39 s159 ~panicked | 3.35 |
-| 950010e97353a9e2 | barks.7-4b3d7cdc | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.72 |
-| 9592cbb4619b7209 | barks.6-ad03e01b | npc.hells_kitchen | provoking | wasm en-us+klatt6 p39 s159 ~angry | 3.06 |
-| 9a850c7fd9c2a074 | barks.7-4b3d7cdc | npc.hells_kitchen | tired | wasm en-us+klatt6 p39 s159 | 5.30 |
-| 9e430105a3807dec | barks.6-ad03e01b | npc.hells_kitchen | furious | wasm en-us+klatt6 p39 s159 ~angry | 2.06 |
-| 9e68a404cce9fe93 | barks.6-ad03e01b | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.88 |
-| a377faf7cf02368e | barks.7-4b3d7cdc | npc.hells_kitchen | low | wasm en-us+klatt6 p39 s159 | 3.96 |
-| a410f6bf2cc0de9a | barks.7-4b3d7cdc | npc.hells_kitchen | friendly | wasm en-us+klatt6 p39 s159 | 4.66 |
-| a76b9ac2e0c2d09d | barks.6-ad03e01b | npc.hells_kitchen | scared | wasm en-us+klatt6 p39 s159 ~panicked | 3.71 |
-| aa2fba9e81c7521b | barks.6-ad03e01b | npc.hells_kitchen | approving | wasm en-us+klatt6 p39 s159 | 2.93 |
-| aa759a7127366d4e | barks.7-4b3d7cdc | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 4.25 |
-| abd183b136735426 | barks.6-ad03e01b | npc.hells_kitchen | tired | wasm en-us+klatt6 p39 s159 | 4.41 |
-| aeacd2416ade2a2a | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.88 |
-| b017ca4e632d0269 | barks.7-4b3d7cdc | npc.hells_kitchen | friendly | wasm en-us+klatt6 p39 s159 | 3.85 |
-| b2f313b8846efaf7 | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.22 |
-| b3aa3625e216d874 | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.67 |
-| b54c3ecce27dd78f | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.82 |
-| b96b361f456d5f06 | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.86 |
-| bd1ed6674e0483b6 | barks.6-ad03e01b | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 2.58 |
-| bfc59e12d8e6d989 | barks.7-4b3d7cdc | npc.hells_kitchen | cold | wasm en-us+klatt6 p39 s159 | 3.54 |
-| c3a452694d377a0c | barks.7-4b3d7cdc | npc.hells_kitchen | angry | wasm en-us+klatt6 p39 s159 | 3.67 |
-| c440970ff63cb4f4 | barks.6-ad03e01b | npc.hells_kitchen | hard | wasm en-us+klatt6 p39 s159 ~cold | 3.20 |
-| c5ed2cfc134619ab | barks.7-4b3d7cdc | npc.hells_kitchen | gruff | wasm en-us+klatt6 p39 s159 | 3.01 |
-| c6de70525d2e6915 | barks.7-4b3d7cdc | npc.hells_kitchen | annoyed | wasm en-us+klatt6 p39 s159 | 3.42 |
-| ca3e284e1bd4bee1 | barks.7-4b3d7cdc | npc.hells_kitchen | flat | wasm en-us+klatt6 p39 s159 | 4.45 |
-| cada85f086afee73 | barks.6-ad03e01b | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 2.89 |
-| d900c95e2fb1c899 | barks.7-4b3d7cdc | npc.hells_kitchen | wary | wasm en-us+klatt6 p39 s159 ~worried | 3.01 |
-| de3338eaf79cec71 | barks.7-4b3d7cdc | npc.hells_kitchen | excited | wasm en-us+klatt6 p39 s159 ~urgent | 2.88 |
-| de96159c48c8d675 | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.83 |
-| e3e2034a9e24524f | barks.7-4b3d7cdc | npc.hells_kitchen | furious | wasm en-us+klatt6 p39 s159 ~angry | 2.57 |
-| e489a7d8183eb02f | barks.7-4b3d7cdc | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 4.10 |
-| e74e9bb1a99eb056 | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.52 |
-| eae01000c17e8289 | barks.7-4b3d7cdc | npc.hells_kitchen | warm | wasm en-us+klatt6 p39 s159 | 4.99 |
-| eeae22004a926b99 | barks.6-ad03e01b | npc.hells_kitchen | gruff | wasm en-us+klatt6 p39 s159 | 3.34 |
-| ef0fa36094d6d4db | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.15 |
-| ef3369c5f708bcda | barks.6-ad03e01b | npc.hells_kitchen | angry | wasm en-us+klatt6 p39 s159 | 3.82 |
-| f543cdaa0f49cd0f | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.85 |
-| f960c86d3a1928c6 | barks.7-4b3d7cdc | npc.hells_kitchen | tired | wasm en-us+klatt6 p39 s159 | 4.38 |
-| fa6f21333f5247fc | barks.7-4b3d7cdc | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.59 |
-| fb87c3d504b4a994 | barks.6-ad03e01b | npc.hells_kitchen | gruff | wasm en-us+klatt6 p39 s159 | 3.25 |
-| fdd4be396c150e06 | barks.7-4b3d7cdc | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 2.87 |
-| fff5299bdaa52368 | barks.7-4b3d7cdc | npc.hells_kitchen | sly | wasm en-us+klatt6 p39 s159 ~quiet | 6.14 |
+| 0cc03c80edd41241 | barks.6-7f58db57 | npc.grand_central | annoyed | wasm en-us+klatt5 p53 s166 | 3.19 |
+| 112749bea4c4694f | barks.6-7f58db57 | npc.grand_central | dry | wasm en-us+klatt5 p53 s166 | 4.63 |
+| 140bfdc7777ad674 | barks.7-91fee40e | npc.grand_central | cheerful | wasm en-us+klatt5 p53 s166 | 3.29 |
+| 2b3cf904f4ef2765 | barks.6-7f58db57 | npc.grand_central | precise | wasm en-us+klatt5 p53 s166 ~crisp | 3.73 |
+| 41fce30f706e4f74 | barks.6-7f58db57 | npc.grand_central | hurried | wasm en-us+klatt5 p53 s166 ~urgent | 3.12 |
+| 5833ec9da2ff3b70 | barks.6-7f58db57 | npc.grand_central | precise | wasm en-us+klatt5 p53 s166 ~crisp | 3.49 |
+| 6c56585604e1bae9 | barks.7-91fee40e | npc.grand_central | wry | wasm en-us+klatt5 p53 s166 | 4.30 |
+| 991eca531c1a37e0 | barks.6-7f58db57 | npc.grand_central | amused | wasm en-us+klatt5 p53 s166 ~friendly | 3.54 |
+| b75f4fdb87819582 | barks.6-7f58db57 | npc.grand_central | patient | wasm en-us+klatt5 p53 s166 ~soft | 4.30 |
+| bcb4deb5e1d42480 | barks.7-91fee40e | npc.grand_central | gloomy | wasm en-us+klatt5 p53 s166 ~sad | 3.50 |
+| be342ffefcaa66cb | barks.6-7f58db57 | npc.grand_central | awed | wasm en-us+klatt5 p53 s166 ~worried | 4.02 |
+| cc5f576a7bf2afbb | barks.7-91fee40e | npc.grand_central | hurried | wasm en-us+m1 p36 s162 ~urgent | 3.12 |
+| d093343544acb044 | barks.7-91fee40e | npc.grand_central | easy | wasm en-us+klatt5 p53 s166 | 4.14 |
+| d3d19bf9a5f10148 | barks.7-91fee40e | npc.grand_central | tired | wasm en-us+klatt5 p53 s166 | 4.09 |
+| e04130afa1dda9b6 | barks.7-91fee40e | npc.grand_central | warning | wasm en-us+klatt5 p53 s166 ~urgent | 3.15 |
+| e556341aaec7332f | barks.7-91fee40e | npc.grand_central | wry | wasm en-us+klatt5 p53 s166 | 4.59 |
+| fc8b5e67afd52132 | barks.6-7f58db57 | npc.grand_central | wry | wasm en-us+klatt5 p53 s166 | 2.92 |
+| 0170ed082848f4b7 | barks.7-91fee40e | npc.hells_kitchen | proud | wasm en-us+klatt6 p39 s159 | 5.63 |
+| 08ad0ebbef476d3a | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 2.92 |
+| 0c02f5a6f65b993d | barks.7-91fee40e | npc.hells_kitchen | cold | wasm en-us+klatt6 p39 s159 | 3.96 |
+| 0c7c4506c2c1fb77 | barks.7-91fee40e | npc.hells_kitchen | wary | wasm en-us+klatt6 p39 s159 ~worried | 3.92 |
+| 0ef8614214718ea7 | barks.7-91fee40e | npc.hells_kitchen | softening | wasm en-us+klatt6 p39 s159 ~soft | 4.27 |
+| 0f687872bd780c41 | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 4.95 |
+| 0fb2fdf1a8fe6f9a | barks.7-91fee40e | npc.hells_kitchen | grudging | wasm en-us+klatt6 p39 s159 ~dry | 2.86 |
+| 0fe300cbeaedfefe | barks.7-91fee40e | npc.hells_kitchen | easy | wasm en-us+klatt6 p39 s159 | 4.47 |
+| 11159816f4c50b19 | barks.7-91fee40e | npc.hells_kitchen | hushed | wasm en-us+klatt6 p39 s159 | 3.05 |
+| 184b7ea5525983b4 | barks.7-91fee40e | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 3.53 |
+| 1907e8a7b91a48fa | barks.7-91fee40e | npc.hells_kitchen | warm | wasm en-us+klatt6 p39 s159 | 4.19 |
+| 1ac0a6234d7204ac | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.95 |
+| 1c6fb383372eb47e | barks.7-91fee40e | npc.hells_kitchen | suspicious | wasm en-us+klatt6 p39 s159 ~worried | 2.23 |
+| 1fbef68193553faa | barks.7-91fee40e | npc.hells_kitchen | hurt | wasm en-us+klatt6 p39 s159 ~sad | 4.40 |
+| 22cc9c10d2109445 | barks.7-91fee40e | npc.hells_kitchen | wary | wasm en-us+klatt6 p39 s159 ~worried | 2.70 |
+| 2a75545f66a53642 | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.51 |
+| 32dd31a77eb692e6 | barks.7-91fee40e | npc.hells_kitchen | hurt | wasm en-us+klatt6 p39 s159 ~sad | 4.27 |
+| 35114a3bb4852f28 | barks.7-91fee40e | npc.hells_kitchen | low | wasm en-us+klatt6 p39 s159 | 4.78 |
+| 3b9c80f2df7dd1fd | barks.7-91fee40e | npc.hells_kitchen | low | wasm en-us+klatt6 p39 s159 | 6.58 |
+| 3da8a6b9e096173e | barks.7-91fee40e | npc.hells_kitchen | contemptuous | wasm en-us+klatt6 p39 s159 ~cold | 3.03 |
+| 40f21e5ed4b8c757 | barks.7-91fee40e | npc.hells_kitchen | hard | wasm en-us+klatt6 p39 s159 ~cold | 3.98 |
+| 43356e12e70cc5f5 | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 4.41 |
+| 441ffd95e7370108 | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.46 |
+| 4d5929243cd45fef | barks.7-91fee40e | npc.hells_kitchen | annoyed | wasm en-us+klatt6 p39 s159 | 4.30 |
+| 4f2310a8c926a9eb | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.21 |
+| 532b40264093b407 | barks.7-91fee40e | npc.hells_kitchen | warm | wasm en-us+klatt6 p39 s159 | 5.31 |
+| 59e8e131d9500490 | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.75 |
+| 5f059b7dd90582ac | barks.7-91fee40e | npc.hells_kitchen | excited | wasm en-us+klatt6 p39 s159 ~urgent | 2.89 |
+| 63cc329f69972b10 | barks.7-91fee40e | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 3.69 |
+| 66dd227f3e7f0cc0 | barks.7-91fee40e | npc.hells_kitchen | warm | wasm en-us+klatt6 p39 s159 +es runs | 4.91 |
+| 680364857865d2a0 | barks.7-91fee40e | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 3.77 |
+| 6e312075c5f7f71a | barks.7-91fee40e | npc.hells_kitchen | annoyed | wasm en-us+klatt6 p39 s159 | 3.01 |
+| 6eb8f062a94845fb | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.06 |
+| 70d8d2aea885b4a3 | barks.7-91fee40e | npc.hells_kitchen | wary | wasm en-us+klatt6 p39 s159 ~worried | 4.46 |
+| 7297354077684fbb | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.71 |
+| 77f669357531d54e | barks.7-91fee40e | npc.hells_kitchen | annoyed | wasm en-us+klatt6 p39 s159 | 2.31 |
+| 7903b4257d817b58 | barks.7-91fee40e | npc.hells_kitchen | low | wasm en-us+klatt6 p39 s159 | 3.56 |
+| 7f97f2980f8cc3eb | barks.7-91fee40e | npc.hells_kitchen | excited | wasm en-us+klatt6 p39 s159 ~urgent | 2.50 |
+| 8c6c3238d52306af | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.55 |
+| 906a2d742d592a51 | barks.7-91fee40e | npc.hells_kitchen | angry | wasm en-us+klatt6 p39 s159 | 2.37 |
+| 92e87c1ba9739928 | barks.7-91fee40e | npc.hells_kitchen | angry | wasm en-us+klatt6 p39 s159 | 3.52 |
+| 94bbd5cfb34f0d66 | barks.7-91fee40e | npc.hells_kitchen | scared | wasm en-us+klatt6 p39 s159 ~panicked | 3.35 |
+| 950010e97353a9e2 | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 3.72 |
+| 9592cbb4619b7209 | barks.7-91fee40e | npc.hells_kitchen | provoking | wasm en-us+klatt6 p39 s159 ~angry | 3.06 |
+| 9a850c7fd9c2a074 | barks.7-91fee40e | npc.hells_kitchen | tired | wasm en-us+klatt6 p39 s159 | 5.30 |
+| 9e430105a3807dec | barks.7-91fee40e | npc.hells_kitchen | furious | wasm en-us+klatt6 p39 s159 ~angry | 2.06 |
+| 9e68a404cce9fe93 | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.88 |
+| a377faf7cf02368e | barks.7-91fee40e | npc.hells_kitchen | low | wasm en-us+klatt6 p39 s159 | 3.96 |
+| a410f6bf2cc0de9a | barks.7-91fee40e | npc.hells_kitchen | friendly | wasm en-us+klatt6 p39 s159 | 4.66 |
+| a76b9ac2e0c2d09d | barks.7-91fee40e | npc.hells_kitchen | scared | wasm en-us+klatt6 p39 s159 ~panicked | 3.71 |
+| aa2fba9e81c7521b | barks.7-91fee40e | npc.hells_kitchen | approving | wasm en-us+klatt6 p39 s159 | 2.93 |
+| aa759a7127366d4e | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 4.25 |
+| abd183b136735426 | barks.7-91fee40e | npc.hells_kitchen | tired | wasm en-us+klatt6 p39 s159 | 4.41 |
+| aeacd2416ade2a2a | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.88 |
+| b017ca4e632d0269 | barks.7-91fee40e | npc.hells_kitchen | friendly | wasm en-us+klatt6 p39 s159 | 3.85 |
+| b0cebc1729c60560 | barks.7-91fee40e | npc.hells_kitchen | tense | wasm en-us+klatt6 p39 s159 ~worried | 2.91 |
+| b2f313b8846efaf7 | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.22 |
+| b3aa3625e216d874 | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.67 |
+| b54c3ecce27dd78f | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.82 |
+| b96b361f456d5f06 | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.86 |
+| bd1ed6674e0483b6 | barks.7-91fee40e | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 2.58 |
+| bfc59e12d8e6d989 | barks.7-91fee40e | npc.hells_kitchen | cold | wasm en-us+klatt6 p39 s159 | 3.54 |
+| c3a452694d377a0c | barks.7-91fee40e | npc.hells_kitchen | angry | wasm en-us+klatt6 p39 s159 | 3.67 |
+| c440970ff63cb4f4 | barks.7-91fee40e | npc.hells_kitchen | hard | wasm en-us+klatt6 p39 s159 ~cold | 3.20 |
+| c5ed2cfc134619ab | barks.7-91fee40e | npc.hells_kitchen | gruff | wasm en-us+klatt6 p39 s159 | 3.01 |
+| c6de70525d2e6915 | barks.7-91fee40e | npc.hells_kitchen | annoyed | wasm en-us+klatt6 p39 s159 | 3.42 |
+| ca3e284e1bd4bee1 | barks.8-203014d8 | npc.hells_kitchen | flat | wasm en-us+klatt6 p39 s159 | 4.45 |
+| cada85f086afee73 | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 2.89 |
+| d900c95e2fb1c899 | barks.7-91fee40e | npc.hells_kitchen | wary | wasm en-us+klatt6 p39 s159 ~worried | 3.01 |
+| de3338eaf79cec71 | barks.7-91fee40e | npc.hells_kitchen | excited | wasm en-us+klatt6 p39 s159 ~urgent | 2.88 |
+| de96159c48c8d675 | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.83 |
+| e3e2034a9e24524f | barks.7-91fee40e | npc.hells_kitchen | furious | wasm en-us+klatt6 p39 s159 ~angry | 2.57 |
+| e489a7d8183eb02f | barks.7-91fee40e | npc.hells_kitchen | dry | wasm en-us+klatt6 p39 s159 | 4.10 |
+| e74e9bb1a99eb056 | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.52 |
+| eae01000c17e8289 | barks.7-91fee40e | npc.hells_kitchen | warm | wasm en-us+klatt6 p39 s159 | 4.99 |
+| eeae22004a926b99 | barks.7-91fee40e | npc.hells_kitchen | gruff | wasm en-us+klatt6 p39 s159 | 3.34 |
+| ef0fa36094d6d4db | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.15 |
+| ef3369c5f708bcda | barks.7-91fee40e | npc.hells_kitchen | angry | wasm en-us+klatt6 p39 s159 | 3.82 |
+| f543cdaa0f49cd0f | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 4.85 |
+| f960c86d3a1928c6 | barks.7-91fee40e | npc.hells_kitchen | tired | wasm en-us+klatt6 p39 s159 | 4.38 |
+| fa6f21333f5247fc | barks.7-91fee40e | npc.hells_kitchen | wry | wasm en-us+klatt6 p39 s159 | 3.59 |
+| fb87c3d504b4a994 | barks.7-91fee40e | npc.hells_kitchen | gruff | wasm en-us+klatt6 p39 s159 | 3.25 |
+| fdd4be396c150e06 | barks.7-91fee40e | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 2.87 |
+| fff5299bdaa52368 | barks.7-91fee40e | npc.hells_kitchen | sly | wasm en-us+klatt6 p39 s159 ~quiet | 6.14 |
 | 1f618c8c1930ad57 | misc.1-572e0813 | npc.hired_firebug | flat | wasm en-us+klatt6 p59 s170 | 2.55 |
 | 5da692063a683bd7 | misc.1-572e0813 | npc.hired_firebug | winded | wasm en-us+klatt6 p59 s170 ~urgent | 1.40 |
 | 893fea8c9e33138b | scenes.2-e38c6394 | npc.hk_market | dry | wasm en-us+klatt2 p56 s153 | 3.60 |
@@ -6715,30 +6761,30 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | ec732cbb79971302 | misc.2-eb337d65 | npc.lonnie_crew | amused | wasm en-us+m5 p63 s172 ~friendly | 1.95 |
 | 3bab4a51f62ae1d6 | scenes.1-3cae7945 | npc.lunch_counter_regular | dry | wasm en-us+klatt3 p32 s153 | 2.78 |
 | fcd0922425ce244f | scenes.1-3cae7945 | npc.lunch_counter_regular | grumbling | wasm en-us+m3 p32 s153 ~annoyed | 5.12 |
-| 013bf2d29c76ba87 | barks.7-4b3d7cdc | npc.marcher | friendly | wasm en-us+m3 p38 s165 | 2.87 |
-| 230db1a4115ae427 | barks.7-4b3d7cdc | npc.marcher | softening | wasm en-us+m3 p38 s165 ~soft | 2.84 |
-| 2c448e3271b992dd | barks.7-4b3d7cdc | npc.marcher | proud | wasm en-us+f1 p61 s164 | 3.34 |
-| 2f6160994f7af400 | barks.7-4b3d7cdc | npc.marcher | friendly | wasm en-us+f1 p61 s164 | 2.89 |
-| 449f45a3ccd54864 | barks.7-4b3d7cdc | npc.marcher | warm | wasm en-us+klatt4 p62 s165 | 3.45 |
-| 5d27bac0b3336eb1 | barks.7-4b3d7cdc | npc.marcher | low | wasm en-us+klatt4 p62 s165 | 4.36 |
-| 620de95e7cf6cd09 | barks.7-4b3d7cdc | npc.marcher | contemptuous | wasm en-us+f3 p62 s165 ~cold | 2.56 |
-| 6a766046fbde2331 | barks.7-4b3d7cdc | npc.marcher | cold | wasm en-us+f1 p61 s164 | 2.83 |
-| 7c9d5df954536134 | barks.7-4b3d7cdc | npc.marcher | warm | wasm en-us+f3 p62 s165 | 4.41 |
-| 8045cda3cbb67768 | barks.7-4b3d7cdc | npc.marcher | wry | wasm en-us+m3 p38 s165 | 3.02 |
-| 87f35226f7e9b869 | barks.7-4b3d7cdc | npc.marcher | provoking | wasm en-us+m1 p37 s164 ~angry | 2.43 |
-| 9194e14064e0b521 | barks.7-4b3d7cdc | npc.marcher | warm | wasm en-us+m6 p37 s164 | 3.49 |
-| a228d692d4479d0d | barks.7-4b3d7cdc | npc.marcher | grudging | wasm en-us+m1 p37 s164 ~dry | 2.82 |
-| ae0d5486e3be5bab | barks.7-4b3d7cdc | npc.marcher | furious | wasm en-us+m3 p38 s165 ~angry | 2.42 |
-| b8db828b28c64672 | barks.7-4b3d7cdc | npc.marcher | proud | wasm en-us+m6 p37 s164 | 2.00 |
-| bb09219733357a2e | barks.7-4b3d7cdc | npc.marcher | warm | wasm en-us+f1 p61 s164 | 2.04 |
-| c71865fc1e33dcbf | barks.7-4b3d7cdc | npc.marcher | annoyed | wasm en-us+klatt4 p62 s165 | 2.76 |
+| 013bf2d29c76ba87 | barks.8-203014d8 | npc.marcher | friendly | wasm en-us+m3 p38 s165 | 2.87 |
+| 230db1a4115ae427 | barks.8-203014d8 | npc.marcher | softening | wasm en-us+m3 p38 s165 ~soft | 2.84 |
+| 2c448e3271b992dd | barks.8-203014d8 | npc.marcher | proud | wasm en-us+f1 p61 s164 | 3.34 |
+| 2f6160994f7af400 | barks.8-203014d8 | npc.marcher | friendly | wasm en-us+f1 p61 s164 | 2.89 |
+| 449f45a3ccd54864 | barks.8-203014d8 | npc.marcher | warm | wasm en-us+klatt4 p62 s165 | 3.45 |
+| 5d27bac0b3336eb1 | barks.8-203014d8 | npc.marcher | low | wasm en-us+klatt4 p62 s165 | 4.36 |
+| 620de95e7cf6cd09 | barks.8-203014d8 | npc.marcher | contemptuous | wasm en-us+f3 p62 s165 ~cold | 2.56 |
+| 6a766046fbde2331 | barks.8-203014d8 | npc.marcher | cold | wasm en-us+f1 p61 s164 | 2.83 |
+| 7c9d5df954536134 | barks.8-203014d8 | npc.marcher | warm | wasm en-us+f3 p62 s165 | 4.41 |
+| 8045cda3cbb67768 | barks.8-203014d8 | npc.marcher | wry | wasm en-us+m3 p38 s165 | 3.02 |
+| 87f35226f7e9b869 | barks.8-203014d8 | npc.marcher | provoking | wasm en-us+m1 p37 s164 ~angry | 2.43 |
+| 9194e14064e0b521 | barks.8-203014d8 | npc.marcher | warm | wasm en-us+m6 p37 s164 | 3.49 |
+| a228d692d4479d0d | barks.8-203014d8 | npc.marcher | grudging | wasm en-us+m1 p37 s164 ~dry | 2.82 |
+| ae0d5486e3be5bab | barks.8-203014d8 | npc.marcher | furious | wasm en-us+m3 p38 s165 ~angry | 2.42 |
+| b8db828b28c64672 | barks.8-203014d8 | npc.marcher | proud | wasm en-us+m6 p37 s164 | 2.00 |
+| bb09219733357a2e | barks.8-203014d8 | npc.marcher | warm | wasm en-us+f1 p61 s164 | 2.04 |
+| c71865fc1e33dcbf | barks.8-203014d8 | npc.marcher | annoyed | wasm en-us+klatt4 p62 s165 | 2.76 |
 | d551a23d5a12afc0 | mission.9-196ce65b | npc.marcher | proud | wasm en-us+m6 p37 s164 | 2.19 |
-| e6d4df312a3e91a4 | barks.7-4b3d7cdc | npc.marcher | defiant | wasm en-us+f1 p61 s164 ~annoyed | 2.76 |
-| fa18f9af98c436b6 | barks.7-4b3d7cdc | npc.marcher | scared | wasm en-us+m6 p37 s164 ~panicked | 3.32 |
-| 29c2fe66baf4a6b7 | barks.7-4b3d7cdc | npc.marjorie_cover | dry | wasm en-us+f5 p57 s169 | 3.71 |
-| 689a8360bda696a9 | barks.7-4b3d7cdc | npc.marjorie_cover | brisk | wasm en-us+f5 p57 s169 | 3.52 |
-| 6ce0aee1100458ac | barks.7-4b3d7cdc | npc.marjorie_cover | low | wasm en-us+f5 p57 s169 | 4.28 |
-| d59b703bc109e5da | barks.7-4b3d7cdc | npc.marjorie_cover | brisk | wasm en-us+f5 p57 s169 | 4.93 |
+| e6d4df312a3e91a4 | barks.8-203014d8 | npc.marcher | defiant | wasm en-us+f1 p61 s164 ~annoyed | 2.76 |
+| fa18f9af98c436b6 | barks.8-203014d8 | npc.marcher | scared | wasm en-us+m6 p37 s164 ~panicked | 3.32 |
+| 29c2fe66baf4a6b7 | barks.8-203014d8 | npc.marjorie_cover | dry | wasm en-us+f5 p57 s169 | 3.71 |
+| 689a8360bda696a9 | barks.8-203014d8 | npc.marjorie_cover | brisk | wasm en-us+f5 p57 s169 | 3.52 |
+| 6ce0aee1100458ac | barks.8-203014d8 | npc.marjorie_cover | low | wasm en-us+f5 p57 s169 | 4.28 |
+| d59b703bc109e5da | barks.8-203014d8 | npc.marjorie_cover | brisk | wasm en-us+f5 p57 s169 | 4.93 |
 | 89825374d0f9620f | scenes.2-e38c6394 | npc.milliner | relieved | wasm en-us+f5 p54 s151 ~warm | 6.17 |
 | 8c0b2bc09fe9672b | scenes.2-e38c6394 | npc.milliner | shrieking | wasm en-us+f5 p54 s151 ~panicked | 4.37 |
 | 04486c3bc6717640 | scenes.3-e35f1bb7 | npc.mug_victim | shaken | wasm en-us+klatt p42 s171 ~worried | 3.20 |
@@ -6748,60 +6794,65 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | b6b21dbc8e2c2f2d | tails.0-76a1ac46 | npc.mug_victim | neutral | wasm en-us+klatt p42 s171 | 2.85 |
 | 06ff6a94d09d0bcb | misc.2-eb337d65 | npc.mugger | flat | wasm en-us+f2 p46 s168 | 1.95 |
 | 2011a7835d8d8f28 | misc.4-bad1e66f | npc.mugger | neutral | wasm en-us+f2 p46 s168 | 3.91 |
-| 001f24e46a15c735 | barks.8-d7fd0775 | npc.neighbor | wry | wasm en-us+f2 p65 s170 | 3.68 |
-| 0c55c5329ec85993 | barks.7-4b3d7cdc | npc.neighbor | scared | wasm en-us+m3 p47 s163 ~panicked | 3.54 |
-| 0c8c9ccd3dd77fd8 | barks.7-4b3d7cdc | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 3.85 |
-| 0db30278f4a21f1b | barks.8-d7fd0775 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 3.64 |
-| 10e611b0ac42c63f | barks.7-4b3d7cdc | npc.neighbor | softening | wasm en-us+m3 p47 s163 ~soft | 5.65 |
-| 21f7c029ac046d12 | barks.8-d7fd0775 | npc.neighbor | furious | wasm en-us+m3 p47 s163 ~angry | 3.46 |
-| 23f75941246dcf6c | barks.7-4b3d7cdc | npc.neighbor | alarmed | wasm en-us+m3 p47 s163 | 2.46 |
-| 2bc0282e2b895bd1 | barks.8-d7fd0775 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 2.83 |
-| 2c506bcf420d3ac8 | barks.8-d7fd0775 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 4.69 |
-| 2f21250a85ccbb0b | barks.7-4b3d7cdc | npc.neighbor | friendly | wasm en-us+m3 p47 s163 | 4.13 |
-| 32b87ba633e6cceb | barks.7-4b3d7cdc | npc.neighbor | furious | wasm en-us+m3 p47 s163 ~angry | 2.07 |
-| 46b6ecf357c5e89e | barks.8-d7fd0775 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 2.67 |
-| 4cbdb9c9fb5eb030 | barks.8-d7fd0775 | npc.neighbor | worried | wasm en-us+m3 p47 s163 | 2.20 |
-| 4d023dc51aacf9c2 | barks.7-4b3d7cdc | npc.neighbor | annoyed | wasm en-us+m3 p47 s163 | 3.25 |
-| 521c6e4d47d3637e | barks.7-4b3d7cdc | npc.neighbor | warm | wasm en-us+m3 p47 s163 +es runs | 2.50 |
-| 5c4bdc5b20b57ab4 | barks.7-4b3d7cdc | npc.neighbor | alarmed | wasm en-us+m3 p47 s163 +es runs | 2.52 |
-| 636a37f0088775ef | barks.8-d7fd0775 | npc.neighbor | dry | wasm en-us+m3 p47 s163 | 2.59 |
-| 65d916d63394a783 | barks.8-d7fd0775 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 3.33 |
-| 6660696d56e9325c | barks.7-4b3d7cdc | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 3.21 |
-| 6f1adf4978c92756 | barks.8-d7fd0775 | npc.neighbor | friendly | wasm en-us+m3 p47 s163 | 3.22 |
-| 71cedbfe8f75ad3d | barks.8-d7fd0775 | npc.neighbor | cold | wasm en-us+m3 p47 s163 | 3.56 |
-| 74ab50434b3f308a | barks.8-d7fd0775 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 3.60 |
-| 75135ada8bfed1c3 | barks.7-4b3d7cdc | npc.neighbor | dry | wasm en-us+m3 p47 s163 | 3.38 |
-| 758a83945d051d63 | barks.8-d7fd0775 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 3.84 |
-| 768e16a08d852329 | barks.7-4b3d7cdc | npc.neighbor | annoyed | wasm en-us+m3 p47 s163 | 2.54 |
-| 7e426904d4e4ca77 | barks.7-4b3d7cdc | npc.neighbor | provoking | wasm en-us+m3 p47 s163 ~angry | 2.74 |
-| 8266bf9ce8112a65 | barks.7-4b3d7cdc | npc.neighbor | annoyed | wasm en-us+m3 p47 s163 | 2.98 |
-| 87a3409ddea4b724 | barks.8-d7fd0775 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 3.99 |
-| 884c582fbf8556f4 | barks.8-d7fd0775 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 4.61 |
-| 90cb5a43827d3dbe | barks.8-d7fd0775 | npc.neighbor | warm | wasm en-us+m3 p47 s163 +es runs | 3.56 |
-| 92e28febc46cab7c | barks.8-d7fd0775 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 4.20 |
-| 96d6696ce545d321 | barks.8-d7fd0775 | npc.neighbor | alarmed | wasm en-us+m3 p47 s163 +es runs | 2.60 |
-| 97616f7f1d105408 | barks.7-4b3d7cdc | npc.neighbor | friendly | wasm en-us+m3 p47 s163 +es runs | 1.65 |
-| a31ac026166884db | barks.7-4b3d7cdc | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 4.04 |
-| a378eccd00c2bcfa | barks.8-d7fd0775 | npc.neighbor | tired | wasm en-us+m3 p47 s163 +es runs | 3.35 |
-| a495a8292e6b2734 | barks.8-d7fd0775 | npc.neighbor | contemptuous | wasm en-us+m3 p47 s163 ~cold | 2.78 |
-| a5deccc2de719225 | barks.8-d7fd0775 | npc.neighbor | stern | wasm en-us+m3 p47 s163 ~cold | 3.08 |
-| a9197be31a9fbfaa | barks.8-d7fd0775 | npc.neighbor | teasing | wasm en-us+m3 p47 s163 ~friendly | 3.14 |
-| ab02053cc5f79717 | barks.8-d7fd0775 | npc.neighbor | worried | wasm en-us+m3 p47 s163 | 2.97 |
-| afcf3676b126f1f5 | barks.7-4b3d7cdc | npc.neighbor | warm | wasm en-us+m3 p47 s163 +es runs | 4.28 |
-| bfbb1d87924e7d56 | barks.8-d7fd0775 | npc.neighbor | cold | wasm en-us+m3 p47 s163 | 3.44 |
-| c0d37c525debd9db | barks.8-d7fd0775 | npc.neighbor | nosy | wasm en-us+m3 p47 s163 | 4.26 |
-| cc4d387eb6e2c0c7 | barks.8-d7fd0775 | npc.neighbor | friendly | wasm en-us+m3 p47 s163 | 2.51 |
-| d1d9bf9e3dd83c6d | barks.7-4b3d7cdc | npc.neighbor | kind | wasm en-us+m3 p47 s163 ~soft | 3.45 |
-| d419ed8c633bbe45 | barks.7-4b3d7cdc | npc.neighbor | fussing | wasm en-us+m3 p47 s163 +es runs | 2.49 |
-| d62ca023a51f8ec0 | barks.8-d7fd0775 | npc.neighbor | approving | wasm en-us+m3 p47 s163 | 2.42 |
-| d6e3e31325450b48 | barks.7-4b3d7cdc | npc.neighbor | dry | wasm en-us+m3 p47 s163 | 2.63 |
-| d8c200d3eb105f02 | barks.7-4b3d7cdc | npc.neighbor | grudging | wasm en-us+m3 p47 s163 ~dry | 2.34 |
-| e3614d8c4835c709 | barks.8-d7fd0775 | npc.neighbor | tired | wasm en-us+m3 p47 s163 | 4.24 |
-| eb654d8b94862142 | barks.8-d7fd0775 | npc.neighbor | dry | wasm en-us+m3 p47 s163 | 2.88 |
-| ef54da82938540c7 | barks.8-d7fd0775 | npc.neighbor | friendly | wasm en-us+m3 p47 s163 | 4.47 |
-| f148565a3a80b2e9 | barks.8-d7fd0775 | npc.neighbor | proud | wasm en-us+m3 p47 s163 | 3.41 |
-| f5a763456f77fd88 | barks.8-d7fd0775 | npc.neighbor | low | wasm en-us+m3 p47 s163 | 4.68 |
-| fd58ba2046c0e6b5 | barks.8-d7fd0775 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 4.21 |
+| 001f24e46a15c735 | barks.8-203014d8 | npc.neighbor | wry | wasm en-us+f2 p65 s170 | 3.68 |
+| 0a8c6a62f2a280c1 | barks.8-203014d8 | npc.neighbor | nervous | wasm en-us+m3 p47 s163 ~worried | 2.68 |
+| 0c55c5329ec85993 | barks.8-203014d8 | npc.neighbor | scared | wasm en-us+m3 p47 s163 ~panicked | 3.54 |
+| 0c8c9ccd3dd77fd8 | barks.8-203014d8 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 3.85 |
+| 0db30278f4a21f1b | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 3.64 |
+| 10e611b0ac42c63f | barks.8-203014d8 | npc.neighbor | softening | wasm en-us+m3 p47 s163 ~soft | 5.65 |
+| 21f7c029ac046d12 | barks.8-203014d8 | npc.neighbor | furious | wasm en-us+m3 p47 s163 ~angry | 3.46 |
+| 23f75941246dcf6c | barks.8-203014d8 | npc.neighbor | alarmed | wasm en-us+m3 p47 s163 | 2.46 |
+| 25096c3477d07f6f | barks.8-203014d8 | npc.neighbor | tense | wasm en-us+m3 p47 s163 ~worried | 3.39 |
+| 26d6cf99f8badad0 | barks.8-203014d8 | npc.neighbor | sour | wasm en-us+m3 p47 s163 ~annoyed | 3.13 |
+| 2bc0282e2b895bd1 | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 2.83 |
+| 2c506bcf420d3ac8 | barks.8-203014d8 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 4.69 |
+| 2f21250a85ccbb0b | barks.8-203014d8 | npc.neighbor | friendly | wasm en-us+m3 p47 s163 | 4.13 |
+| 32b87ba633e6cceb | barks.8-203014d8 | npc.neighbor | furious | wasm en-us+m3 p47 s163 ~angry | 2.07 |
+| 46b6ecf357c5e89e | barks.8-203014d8 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 2.67 |
+| 4cbdb9c9fb5eb030 | barks.8-203014d8 | npc.neighbor | worried | wasm en-us+m3 p47 s163 | 2.20 |
+| 4d023dc51aacf9c2 | barks.8-203014d8 | npc.neighbor | annoyed | wasm en-us+m3 p47 s163 | 3.25 |
+| 521c6e4d47d3637e | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 +es runs | 2.50 |
+| 5c4bdc5b20b57ab4 | barks.8-203014d8 | npc.neighbor | alarmed | wasm en-us+m3 p47 s163 +es runs | 2.52 |
+| 5d7aeb8507ef6a64 | barks.8-203014d8 | npc.neighbor | hushed | wasm en-us+m3 p47 s163 | 2.37 |
+| 636a37f0088775ef | barks.8-203014d8 | npc.neighbor | dry | wasm en-us+m3 p47 s163 | 2.59 |
+| 65d916d63394a783 | barks.8-203014d8 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 3.33 |
+| 6660696d56e9325c | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 3.21 |
+| 6f1adf4978c92756 | barks.8-203014d8 | npc.neighbor | friendly | wasm en-us+m3 p47 s163 | 3.22 |
+| 71cedbfe8f75ad3d | barks.8-203014d8 | npc.neighbor | cold | wasm en-us+m3 p47 s163 | 3.56 |
+| 74ab50434b3f308a | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 3.60 |
+| 75135ada8bfed1c3 | barks.8-203014d8 | npc.neighbor | dry | wasm en-us+m3 p47 s163 | 3.38 |
+| 758a83945d051d63 | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 3.84 |
+| 768e16a08d852329 | barks.8-203014d8 | npc.neighbor | annoyed | wasm en-us+m3 p47 s163 | 2.54 |
+| 7e426904d4e4ca77 | barks.8-203014d8 | npc.neighbor | provoking | wasm en-us+m3 p47 s163 ~angry | 2.74 |
+| 8266bf9ce8112a65 | barks.8-203014d8 | npc.neighbor | annoyed | wasm en-us+m3 p47 s163 | 2.98 |
+| 87a3409ddea4b724 | barks.8-203014d8 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 3.99 |
+| 884c582fbf8556f4 | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 4.61 |
+| 90cb5a43827d3dbe | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 +es runs | 3.56 |
+| 92e28febc46cab7c | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 4.20 |
+| 96d6696ce545d321 | barks.8-203014d8 | npc.neighbor | alarmed | wasm en-us+m3 p47 s163 +es runs | 2.60 |
+| 97616f7f1d105408 | barks.8-203014d8 | npc.neighbor | friendly | wasm en-us+m3 p47 s163 +es runs | 1.65 |
+| a31ac026166884db | barks.8-203014d8 | npc.neighbor | wry | wasm en-us+m3 p47 s163 | 4.04 |
+| a378eccd00c2bcfa | barks.8-203014d8 | npc.neighbor | tired | wasm en-us+m3 p47 s163 +es runs | 3.35 |
+| a495a8292e6b2734 | barks.8-203014d8 | npc.neighbor | contemptuous | wasm en-us+m3 p47 s163 ~cold | 2.78 |
+| a5deccc2de719225 | barks.8-203014d8 | npc.neighbor | stern | wasm en-us+m3 p47 s163 ~cold | 3.08 |
+| a9197be31a9fbfaa | barks.8-203014d8 | npc.neighbor | teasing | wasm en-us+m3 p47 s163 ~friendly | 3.14 |
+| ab02053cc5f79717 | barks.8-203014d8 | npc.neighbor | worried | wasm en-us+m3 p47 s163 | 2.97 |
+| afcf3676b126f1f5 | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 +es runs | 4.28 |
+| bfbb1d87924e7d56 | barks.8-203014d8 | npc.neighbor | cold | wasm en-us+m3 p47 s163 | 3.44 |
+| c0d37c525debd9db | barks.8-203014d8 | npc.neighbor | nosy | wasm en-us+m3 p47 s163 | 4.26 |
+| cc4d387eb6e2c0c7 | barks.8-203014d8 | npc.neighbor | friendly | wasm en-us+m3 p47 s163 | 2.51 |
+| cd27454b352dc590 | barks.8-203014d8 | npc.neighbor | weary | wasm en-us+m3 p47 s163 | 4.24 |
+| d1d9bf9e3dd83c6d | barks.8-203014d8 | npc.neighbor | kind | wasm en-us+m3 p47 s163 ~soft | 3.45 |
+| d419ed8c633bbe45 | barks.8-203014d8 | npc.neighbor | fussing | wasm en-us+m3 p47 s163 +es runs | 2.49 |
+| d62ca023a51f8ec0 | barks.8-203014d8 | npc.neighbor | approving | wasm en-us+m3 p47 s163 | 2.42 |
+| d6e3e31325450b48 | barks.8-203014d8 | npc.neighbor | dry | wasm en-us+m3 p47 s163 | 2.63 |
+| d8c200d3eb105f02 | barks.8-203014d8 | npc.neighbor | grudging | wasm en-us+m3 p47 s163 ~dry | 2.34 |
+| e3614d8c4835c709 | barks.8-203014d8 | npc.neighbor | tired | wasm en-us+m3 p47 s163 | 4.24 |
+| eb654d8b94862142 | barks.8-203014d8 | npc.neighbor | dry | wasm en-us+m3 p47 s163 | 2.88 |
+| ef54da82938540c7 | barks.8-203014d8 | npc.neighbor | friendly | wasm en-us+m3 p47 s163 | 4.47 |
+| f148565a3a80b2e9 | barks.8-203014d8 | npc.neighbor | proud | wasm en-us+m3 p47 s163 | 3.41 |
+| f5a763456f77fd88 | barks.8-203014d8 | npc.neighbor | low | wasm en-us+m3 p47 s163 | 4.68 |
+| fd58ba2046c0e6b5 | barks.8-203014d8 | npc.neighbor | warm | wasm en-us+m3 p47 s163 | 4.21 |
 | 10f6565e03556401 | scenes.7-34775c77 | npc.night_reader | curious | wasm en-us+f5 p65 s169 ~friendly | 5.47 |
 | 3adb3abb4c367aec | scenes.2-e38c6394 | npc.night_reader | dry | wasm en-us+klatt2 p66 s170 | 3.50 |
 | 3c2e602a6c5db72b | scenes.1-3cae7945 | npc.night_reader | quiet | wasm en-us+m1 p40 s168 | 3.56 |
@@ -6814,231 +6865,231 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | adcae91c5b83149b | scenes.1-3cae7945 | npc.night_watchman | low | wasm en-us+m1 p30 s151 | 4.63 |
 | e9ccc3aebab1af4d | scenes.1-3cae7945 | npc.night_watchman | low | wasm en-us+m1 p30 s151 | 1.78 |
 | f222c500eaa04549 | scenes.1-3cae7945 | npc.night_watchman | kind | wasm en-us+m2 p30 s151 ~soft | 4.46 |
-| 0286ed9e5c87ec9f | barks.13-2c9eef27 | npc.occupant.attendant | weary | wasm en-us+klatt5 p52 s166 | 4.73 |
-| 21b27e5fbcc32c5c | barks.13-2c9eef27 | npc.occupant.attendant | dry | wasm en-us+klatt5 p52 s166 | 3.97 |
-| 28ee491226359105 | barks.13-2c9eef27 | npc.occupant.attendant | flat | wasm en-us+klatt5 p52 s166 | 2.79 |
-| 2fa2db283862b485 | barks.13-2c9eef27 | npc.occupant.attendant | flat | wasm en-us+klatt5 p52 s166 | 3.62 |
-| 32e32c3759ad3166 | barks.13-2c9eef27 | npc.occupant.attendant | flat | wasm en-us+klatt5 p52 s166 | 2.55 |
-| 73c9d2f08a65246d | barks.13-2c9eef27 | npc.occupant.attendant | low | wasm en-us+klatt5 p52 s166 | 5.45 |
-| ad6a2c2d9ed4de1e | barks.13-2c9eef27 | npc.occupant.attendant | dry | wasm en-us+klatt5 p52 s166 | 2.78 |
-| ba0cbc004678470b | barks.13-2c9eef27 | npc.occupant.attendant | dry | wasm en-us+klatt5 p52 s166 | 3.51 |
-| fd9285bf88fdacae | barks.13-2c9eef27 | npc.occupant.attendant | dry | wasm en-us+klatt5 p52 s166 | 5.20 |
-| 22dfa499492d7eec | barks.13-2c9eef27 | npc.occupant.beautician | alarmed | wasm en-us+klatt2 p62 s166 | 2.43 |
-| 28006c02c82d4355 | barks.13-2c9eef27 | npc.occupant.beautician | brisk | wasm en-us+klatt2 p62 s166 | 2.86 |
-| 399d46d6fd19d89f | barks.13-2c9eef27 | npc.occupant.beautician | dry | wasm en-us+klatt2 p62 s166 | 3.05 |
-| 3a1bc73a96e6b591 | barks.13-2c9eef27 | npc.occupant.beautician | concerned | wasm en-us+klatt2 p62 s166 | 4.25 |
-| 5b2c61124886b457 | barks.13-2c9eef27 | npc.occupant.beautician | low | wasm en-us+klatt2 p62 s166 | 5.02 |
-| 7f7e085cf6838bdd | barks.13-2c9eef27 | npc.occupant.beautician | weary | wasm en-us+klatt2 p62 s166 | 4.14 |
-| 9a454e45ccecaec8 | barks.13-2c9eef27 | npc.occupant.beautician | warm | wasm en-us+klatt2 p62 s166 | 4.62 |
-| b2b29854f8f2ca61 | barks.13-2c9eef27 | npc.occupant.beautician | delighted | wasm en-us+klatt2 p62 s166 ~cheerful | 2.59 |
-| b9d0e8e5cc592560 | barks.13-2c9eef27 | npc.occupant.beautician | gossipy | wasm en-us+klatt2 p62 s166 | 3.79 |
-| 3debfc76dba39f85 | barks.13-2c9eef27 | npc.occupant.boxer | cocky | wasm en-us+m7 p37 s164 | 3.00 |
-| 67ffa64d393c5092 | barks.13-2c9eef27 | npc.occupant.boxer | admiring | wasm en-us+m7 p37 s164 | 2.04 |
-| 7a063d65a298b5f4 | barks.13-2c9eef27 | npc.occupant.boxer | amused | wasm en-us+m7 p37 s164 ~friendly | 3.64 |
-| 7f24534dfab5d4ec | barks.13-2c9eef27 | npc.occupant.boxer | impressed | wasm en-us+m7 p37 s164 ~annoyed | 2.79 |
-| 80ad1c371f102e66 | barks.13-2c9eef27 | npc.occupant.boxer | winded | wasm en-us+m7 p37 s164 ~urgent | 2.62 |
-| 8c22c29c689d10b5 | barks.13-2c9eef27 | npc.occupant.boxer | winded | wasm en-us+m7 p37 s164 ~urgent | 3.87 |
-| 6bceda4bc7aed85e | barks.13-2c9eef27 | npc.occupant.cashier | low | wasm en-us+klatt5 p41 s160 | 5.21 |
-| 6f0d30b99bfb5d72 | barks.13-2c9eef27 | npc.occupant.cashier | dry | wasm en-us+klatt5 p41 s160 | 3.67 |
-| 828a08f40e1a9aa9 | barks.13-2c9eef27 | npc.occupant.cashier | flat | wasm en-us+klatt5 p41 s160 | 3.52 |
-| 9585a188a1f4a399 | barks.13-2c9eef27 | npc.occupant.cashier | flat | wasm en-us+klatt5 p41 s160 | 2.53 |
-| 9a37116ce5a992f3 | barks.13-2c9eef27 | npc.occupant.cashier | dry | wasm en-us+klatt5 p41 s160 | 3.04 |
-| a0b6b79531913fe8 | barks.13-2c9eef27 | npc.occupant.cashier | flat | wasm en-us+klatt5 p41 s160 | 2.14 |
-| c5418381ae86c922 | barks.13-2c9eef27 | npc.occupant.cashier | flat | wasm en-us+klatt5 p41 s160 | 3.91 |
-| d63cade3a49bd1e0 | barks.13-2c9eef27 | npc.occupant.cashier | weary | wasm en-us+klatt5 p41 s160 | 2.83 |
-| fcba9f5a94914a89 | barks.13-2c9eef27 | npc.occupant.cashier | bored | wasm en-us+klatt5 p41 s160 ~weary | 4.65 |
-| 184314a6857e47f9 | barks.13-2c9eef27 | npc.occupant.cigar_stand | dry | wasm en-us+m7 p55 s167 | 2.98 |
-| 1a5a8d97c743c484 | barks.13-2c9eef27 | npc.occupant.cigar_stand | gravelly | wasm en-us+m7 p55 s167 | 4.16 |
-| 47d494819b648408 | barks.13-2c9eef27 | npc.occupant.cigar_stand | dry | wasm en-us+m7 p55 s167 | 3.29 |
-| 5397982399ef44d0 | barks.13-2c9eef27 | npc.occupant.cigar_stand | gravelly | wasm en-us+m7 p55 s167 | 2.07 |
-| 8a8136f246955c15 | barks.13-2c9eef27 | npc.occupant.cigar_stand | sly | wasm en-us+m7 p55 s167 ~quiet | 4.73 |
-| a480d8965fbddd7b | barks.13-2c9eef27 | npc.occupant.cigar_stand | dry | wasm en-us+m7 p55 s167 | 3.72 |
-| cb6d5fb62c96f38d | barks.13-2c9eef27 | npc.occupant.cigar_stand | gravelly | wasm en-us+m7 p55 s167 | 4.10 |
-| e4a5ec23f73086b6 | barks.13-2c9eef27 | npc.occupant.cigar_stand | sly | wasm en-us+m7 p55 s167 ~quiet | 4.64 |
-| f3788f9a5d7eb1e7 | barks.13-2c9eef27 | npc.occupant.cigar_stand | gravelly | wasm en-us+m7 p55 s167 | 4.91 |
-| 2bffcb24be95c26b | barks.14-49ec41ec | npc.occupant.cobbler | gruff | wasm en-us+klatt5 p51 s165 | 4.73 |
-| 35741eb08fd283e1 | barks.13-2c9eef27 | npc.occupant.cobbler | dry | wasm en-us+klatt5 p51 s165 | 3.38 |
-| 3e3ca91d9875e738 | barks.14-49ec41ec | npc.occupant.cobbler | calm | wasm en-us+klatt5 p51 s165 ~dry | 3.62 |
-| 3f8f048a4405db03 | barks.14-49ec41ec | npc.occupant.cobbler | proud | wasm en-us+klatt5 p51 s165 | 3.44 |
-| 4e05831f5f5f27a0 | barks.14-49ec41ec | npc.occupant.cobbler | thoughtful | wasm en-us+klatt5 p51 s165 | 3.27 |
-| 7fbf07bbfcd055c6 | barks.13-2c9eef27 | npc.occupant.cobbler | gruff | wasm en-us+klatt5 p51 s165 | 3.40 |
-| 8a3b96f4a89e369d | barks.14-49ec41ec | npc.occupant.cobbler | gruff | wasm en-us+klatt5 p51 s165 | 3.40 |
-| eceaf2432defa59e | barks.14-49ec41ec | npc.occupant.cobbler | dry | wasm en-us+klatt5 p51 s165 | 4.26 |
-| f9e883ceea6f07bb | barks.14-49ec41ec | npc.occupant.cobbler | approving | wasm en-us+klatt5 p51 s165 | 3.90 |
-| 139cd707a1c68744 | barks.14-49ec41ec | npc.occupant.concession | dry | wasm en-us+klatt6 p67 s174 | 2.92 |
-| 2074665b6b8df810 | barks.14-49ec41ec | npc.occupant.concession | weary | wasm en-us+klatt6 p67 s174 | 4.55 |
-| 98b37b266186985b | barks.14-49ec41ec | npc.occupant.concession | wry | wasm en-us+klatt6 p67 s174 | 3.01 |
-| 9bf070f39a16110e | barks.14-49ec41ec | npc.occupant.concession | wry | wasm en-us+klatt6 p67 s174 | 2.41 |
-| 9dded5c3e25c2de0 | barks.14-49ec41ec | npc.occupant.concession | dry | wasm en-us+klatt6 p67 s174 | 3.08 |
-| 9e2ab9995e7898aa | barks.14-49ec41ec | npc.occupant.concession | dry | wasm en-us+klatt6 p67 s174 | 3.93 |
-| c24b8328cc827095 | barks.14-49ec41ec | npc.occupant.concession | low | wasm en-us+klatt6 p67 s174 | 4.26 |
-| c4eb8c085c0bb837 | barks.14-49ec41ec | npc.occupant.concession | flat | wasm en-us+klatt6 p67 s174 | 1.79 |
-| da4123f953b2a2f6 | barks.14-49ec41ec | npc.occupant.concession | bored | wasm en-us+klatt6 p67 s174 ~weary | 4.86 |
-| 14f12c333d15e798 | barks.14-49ec41ec | npc.occupant.counterman | dry | wasm en-us+m7 p43 s171 | 4.94 |
-| 54bd9985263324f4 | barks.14-49ec41ec | npc.occupant.counterman | dry | wasm en-us+m7 p43 s171 | 3.06 |
-| 584f4afaea8ee4d1 | barks.14-49ec41ec | npc.occupant.counterman | dry | wasm en-us+m7 p43 s171 | 3.31 |
-| 5dcc5618405a735d | barks.14-49ec41ec | npc.occupant.counterman | weary | wasm en-us+m7 p43 s171 | 4.93 |
-| 89071d3f7b4f2b76 | barks.14-49ec41ec | npc.occupant.counterman | wary | wasm en-us+m7 p43 s171 ~worried | 2.56 |
-| ae81b2514e44f5a2 | barks.14-49ec41ec | npc.occupant.counterman | brisk | wasm en-us+m7 p43 s171 | 3.24 |
-| dc91c4be6cc5c237 | barks.14-49ec41ec | npc.occupant.counterman | low | wasm en-us+m7 p43 s171 | 3.81 |
-| f36e045cb6344bb1 | barks.14-49ec41ec | npc.occupant.counterman | gruff | wasm en-us+m7 p43 s171 | 4.50 |
-| fe7dfef0d1f85fd9 | barks.14-49ec41ec | npc.occupant.counterman | gruff | wasm en-us+m7 p43 s171 | 4.74 |
-| 20fab038e972800d | barks.14-49ec41ec | npc.occupant.customer_booth | whispering | wasm en-us+klatt5 p46 s163 | 4.84 |
-| 264e01c1225e384e | barks.14-49ec41ec | npc.occupant.customer_booth | nosy | wasm en-us+klatt5 p46 s163 | 4.28 |
-| 6bcce0d7fa4a3920 | barks.14-49ec41ec | npc.occupant.customer_booth | wry | wasm en-us+klatt5 p46 s163 | 4.31 |
-| 7678b9cd12d92544 | barks.14-49ec41ec | npc.occupant.customer_booth | low | wasm en-us+klatt5 p46 s163 | 5.02 |
-| 9dbaefdf6b491714 | barks.14-49ec41ec | npc.occupant.customer_booth | alarmed | wasm en-us+klatt5 p46 s163 | 2.78 |
-| e6f4e772d6552127 | barks.14-49ec41ec | npc.occupant.customer_booth | whispering | wasm en-us+klatt5 p46 s163 | 2.67 |
-| 3359d195cfe98164 | barks.14-49ec41ec | npc.occupant.customer_counter | dry | wasm en-us+klatt5 p52 s166 | 3.54 |
-| 38cb89a4544f75eb | barks.14-49ec41ec | npc.occupant.customer_counter | dry | wasm en-us+klatt5 p52 s166 | 2.45 |
-| 7689e9d2ff07bf3f | barks.14-49ec41ec | npc.occupant.customer_counter | dry | wasm en-us+klatt5 p52 s166 | 1.35 |
-| c261a1c98fead7b0 | barks.14-49ec41ec | npc.occupant.customer_counter | nervous | wasm en-us+klatt5 p52 s166 ~worried | 3.24 |
-| e122d8ef1e9b83f8 | barks.14-49ec41ec | npc.occupant.customer_counter | wry | wasm en-us+klatt5 p52 s166 | 3.63 |
-| eb82cb44f8968131 | barks.14-49ec41ec | npc.occupant.customer_counter | weary | wasm en-us+klatt5 p52 s166 | 3.53 |
-| 1a5642ace6349047 | barks.14-49ec41ec | npc.occupant.desk_clerk | flat | wasm en-us+klatt5 p44 s162 | 2.07 |
-| 55e193e077ca08ff | barks.14-49ec41ec | npc.occupant.desk_clerk | dry | wasm en-us+klatt5 p44 s162 | 2.94 |
-| 6c1388f33e3861da | barks.14-49ec41ec | npc.occupant.desk_clerk | flat | wasm en-us+klatt5 p44 s162 | 3.88 |
-| 6cfa50ddde2bee82 | barks.14-49ec41ec | npc.occupant.desk_clerk | flat | wasm en-us+klatt5 p44 s162 | 4.44 |
-| 790e5a0b1c8c40fe | barks.14-49ec41ec | npc.occupant.desk_clerk | dry | wasm en-us+klatt5 p44 s162 | 3.15 |
-| a1073dbe9272ea07 | barks.14-49ec41ec | npc.occupant.desk_clerk | weary | wasm en-us+klatt5 p44 s162 | 6.16 |
-| a5ee84b11dd96996 | barks.14-49ec41ec | npc.occupant.desk_clerk | suspicious | wasm en-us+klatt5 p44 s162 ~worried | 1.52 |
-| dc6b8ec86ae1c269 | barks.14-49ec41ec | npc.occupant.desk_clerk | flat | wasm en-us+klatt5 p44 s162 | 4.59 |
-| ed6ee3834128569e | barks.14-49ec41ec | npc.occupant.desk_clerk | dry | wasm en-us+klatt5 p44 s162 | 4.02 |
-| 133ba5eddd016362 | barks.14-49ec41ec | npc.occupant.dispatcher | barking | wasm en-us+m3 p50 s165 | 3.34 |
-| 2bacb291af2b577c | barks.14-49ec41ec | npc.occupant.dispatcher | weary | wasm en-us+m3 p50 s165 | 4.88 |
-| 41953a58f4445faf | barks.14-49ec41ec | npc.occupant.dispatcher | dry | wasm en-us+m3 p50 s165 | 3.81 |
-| 66ae7c46a6bc5fa3 | barks.14-49ec41ec | npc.occupant.dispatcher | gruff | wasm en-us+m3 p50 s165 | 3.52 |
-| 67bf948ba843a6f0 | barks.14-49ec41ec | npc.occupant.dispatcher | impressed | wasm en-us+m3 p50 s165 ~annoyed | 2.36 |
-| 81c6c1f1b6f2f984 | barks.14-49ec41ec | npc.occupant.dispatcher | gruff | wasm en-us+m3 p50 s165 | 3.21 |
-| 912a8cd9e001dcf6 | barks.14-49ec41ec | npc.occupant.dispatcher | flat | wasm en-us+m3 p50 s165 | 4.01 |
-| 9596d845be2364a6 | barks.14-49ec41ec | npc.occupant.dispatcher | suspicious | wasm en-us+m3 p50 s165 ~worried | 3.25 |
-| b13d548e32984c49 | barks.14-49ec41ec | npc.occupant.dispatcher | gruff | wasm en-us+m3 p50 s165 | 3.97 |
-| 0d93e83007ede34d | barks.14-49ec41ec | npc.occupant.doorman | approving | wasm en-us+m4 p38 s165 | 2.75 |
-| 2d7d3a2405991cd1 | barks.14-49ec41ec | npc.occupant.doorman | dry | wasm en-us+m4 p38 s165 | 2.34 |
-| 3942f3f1666da0de | barks.14-49ec41ec | npc.occupant.doorman | pained | wasm en-us+m4 p38 s165 ~weary | 3.79 |
-| 81b985bb99eb70a0 | barks.14-49ec41ec | npc.occupant.doorman | formal | wasm en-us+m4 p38 s165 | 3.93 |
-| 963a8ce34b240866 | barks.14-49ec41ec | npc.occupant.doorman | tactful | wasm en-us+m4 p38 s165 | 3.44 |
-| b42d99e2d6383fb1 | barks.14-49ec41ec | npc.occupant.doorman | dry | wasm en-us+m4 p38 s165 | 5.34 |
-| dec826dae189a683 | barks.14-49ec41ec | npc.occupant.doorman | proud | wasm en-us+m4 p38 s165 | 5.04 |
-| ec613adf3954e172 | barks.14-49ec41ec | npc.occupant.doorman | formal | wasm en-us+m4 p38 s165 | 4.10 |
-| f1e79ed8f6370c7f | barks.14-49ec41ec | npc.occupant.doorman | weary | wasm en-us+m4 p38 s165 | 4.32 |
-| 527573b1c075c10a | barks.14-49ec41ec | npc.occupant.guest_lounge | alarmed | wasm en-us+m7 p50 s165 | 2.14 |
-| 89043ac7cb45a9b0 | barks.14-49ec41ec | npc.occupant.guest_lounge | weary | wasm en-us+m7 p50 s165 | 2.97 |
-| a00429ff85000756 | barks.14-49ec41ec | npc.occupant.guest_lounge | whispering | wasm en-us+m7 p50 s165 | 2.73 |
-| a780bbe0e84938e3 | barks.14-49ec41ec | npc.occupant.guest_lounge | confiding | wasm en-us+m7 p50 s165 ~quiet | 4.42 |
-| ad6f831c3648c7d3 | barks.14-49ec41ec | npc.occupant.guest_lounge | thrilled | wasm en-us+m7 p50 s165 | 4.21 |
-| c629ed32bb8a28cf | barks.14-49ec41ec | npc.occupant.guest_lounge | faint | wasm en-us+m7 p50 s165 | 4.14 |
-| 30d497ad56e17594 | barks.14-49ec41ec | npc.occupant.lobby_wait | envious | wasm en-us+klatt6 p64 s172 | 4.24 |
-| 87b43cc685117039 | barks.14-49ec41ec | npc.occupant.lobby_wait | dry | wasm en-us+klatt6 p64 s172 | 2.41 |
-| b28f570eca05050b | barks.14-49ec41ec | npc.occupant.lobby_wait | tactful | wasm en-us+klatt6 p64 s172 | 2.65 |
-| cccacca0ca379877 | barks.14-49ec41ec | npc.occupant.lobby_wait | weary | wasm en-us+klatt6 p64 s172 | 3.11 |
-| d109057387f60488 | barks.14-49ec41ec | npc.occupant.lobby_wait | nervous | wasm en-us+klatt6 p64 s172 ~worried | 3.38 |
-| ec7890b602c792d9 | barks.14-49ec41ec | npc.occupant.lobby_wait | dry | wasm en-us+klatt6 p64 s172 | 3.24 |
-| 2e615ad9c0d1658e | barks.14-49ec41ec | npc.occupant.mechanic | dry | wasm en-us+f5 p49 s165 | 2.44 |
-| 369b95bd80c7db72 | barks.14-49ec41ec | npc.occupant.mechanic | gruff | wasm en-us+f5 p49 s165 | 4.16 |
-| 3ba3e16817e628ed | barks.14-49ec41ec | npc.occupant.mechanic | gruff | wasm en-us+f5 p49 s165 | 3.50 |
-| 3de411fde4aacf9c | barks.14-49ec41ec | npc.occupant.mechanic | delighted | wasm en-us+f5 p49 s165 ~cheerful | 2.99 |
-| 6f86158578cab7e6 | barks.14-49ec41ec | npc.occupant.mechanic | dry | wasm en-us+f5 p49 s165 | 2.67 |
-| 9523b3f534e8b82c | barks.14-49ec41ec | npc.occupant.mechanic | dry | wasm en-us+f5 p49 s165 | 4.70 |
-| ab663d2d59eea102 | barks.14-49ec41ec | npc.occupant.mechanic | low | wasm en-us+f5 p49 s165 | 3.50 |
-| b65f36398db32ce8 | barks.14-49ec41ec | npc.occupant.mechanic | weary | wasm en-us+f5 p49 s165 | 4.03 |
-| b731d2988ce3f1d7 | barks.14-49ec41ec | npc.occupant.mechanic | wary | wasm en-us+f5 p49 s165 ~worried | 4.05 |
-| 524f232843d93d63 | barks.14-49ec41ec | npc.occupant.member | weary | wasm en-us+m5 p65 s173 | 3.80 |
-| 55367777065b5e68 | barks.14-49ec41ec | npc.occupant.member | gruff | wasm en-us+m5 p65 s173 | 3.53 |
-| 744bf31d18d057d8 | barks.14-49ec41ec | npc.occupant.member | suspicious | wasm en-us+m5 p65 s173 ~worried | 3.26 |
-| b68e65ba29646453 | barks.14-49ec41ec | npc.occupant.member | indignant | wasm en-us+m5 p65 s173 ~annoyed | 2.36 |
-| d8baa8ac9a81c14d | barks.14-49ec41ec | npc.occupant.member | gruff | wasm en-us+m5 p65 s173 | 3.99 |
-| f25bbbce58977219 | barks.14-49ec41ec | npc.occupant.member | respectful | wasm en-us+m5 p65 s173 | 1.19 |
-| 1f43d456aa53733d | barks.14-49ec41ec | npc.occupant.moviegoer | whispering | wasm en-us+m7 p65 s173 | 2.76 |
-| 1fd623e625612c89 | barks.14-49ec41ec | npc.occupant.moviegoer | whispering | wasm en-us+m7 p65 s173 | 2.21 |
-| 5e471d38e680a323 | barks.14-49ec41ec | npc.occupant.moviegoer | whispering | wasm en-us+m7 p65 s173 | 2.68 |
-| e12e509ee36c6dd5 | barks.14-49ec41ec | npc.occupant.moviegoer | whispering | wasm en-us+m7 p65 s173 | 2.82 |
-| eba04fa77dbbd856 | barks.14-49ec41ec | npc.occupant.moviegoer | dry | wasm en-us+m7 p65 s173 | 3.32 |
-| ef556f1d6f455712 | barks.14-49ec41ec | npc.occupant.moviegoer | dry | wasm en-us+m7 p65 s173 | 4.39 |
-| 01f25f2c248a5527 | barks.15-71310a29 | npc.occupant.parishioner | tart | wasm en-us+f2 p60 s170 | 4.00 |
-| 46e50d41ea5dd498 | barks.15-71310a29 | npc.occupant.parishioner | whispering | wasm en-us+f2 p60 s170 | 4.15 |
-| 6078332b69042ee6 | barks.15-71310a29 | npc.occupant.parishioner | whispering | wasm en-us+f2 p60 s170 | 2.71 |
-| 6c0c8156a1f40f89 | barks.15-71310a29 | npc.occupant.parishioner | whispering | wasm en-us+f2 p60 s170 | 2.98 |
-| 8ec88fa044b81e7f | barks.15-71310a29 | npc.occupant.parishioner | muttering | wasm en-us+f2 p60 s170 | 2.00 |
-| d23dbaa212df9aed | barks.15-71310a29 | npc.occupant.parishioner | whispering | wasm en-us+f2 p60 s170 | 4.05 |
-| 157130288d8578cd | barks.15-71310a29 | npc.occupant.pool_player | dry | wasm en-us+f2 p59 s170 | 3.03 |
-| 7ca25df366c28732 | barks.15-71310a29 | npc.occupant.pool_player | sly | wasm en-us+f2 p59 s170 ~quiet | 4.70 |
-| 808a232c2b6726a1 | barks.15-71310a29 | npc.occupant.pool_player | dry | wasm en-us+f2 p59 s170 | 2.20 |
-| 86c7a3e13715bc58 | barks.15-71310a29 | npc.occupant.pool_player | flat | wasm en-us+f2 p59 s170 | 3.64 |
-| 9c86966bcf073766 | barks.15-71310a29 | npc.occupant.pool_player | cocky | wasm en-us+f2 p59 s170 | 4.54 |
-| f00b8907bd7ccfee | barks.15-71310a29 | npc.occupant.pool_player | sympathetic | wasm en-us+f2 p59 s170 | 2.81 |
-| 06c06b9073e17233 | barks.15-71310a29 | npc.occupant.priest | calm | wasm en-us+m3 p44 s174 ~dry | 5.96 |
-| 0d9ae3392a484632 | barks.15-71310a29 | npc.occupant.priest | gentle | wasm en-us+m3 p44 s174 ~soft | 3.39 |
-| 12432d58896b530d | barks.15-71310a29 | npc.occupant.priest | wry | wasm en-us+m3 p44 s174 | 3.34 |
-| 618a1ffafc18098d | barks.15-71310a29 | npc.occupant.priest | stern | wasm en-us+m3 p44 s174 ~cold | 3.65 |
-| 6deee83ef7cda11d | barks.15-71310a29 | npc.occupant.priest | wry | wasm en-us+m3 p44 s174 | 3.28 |
-| 7ebe199d97f808c6 | barks.15-71310a29 | npc.occupant.priest | weary | wasm en-us+m3 p44 s174 | 4.97 |
-| 93fe267b842fd0aa | barks.15-71310a29 | npc.occupant.priest | gentle | wasm en-us+m3 p44 s174 ~soft | 3.88 |
-| 98ebc90f7a96c090 | barks.15-71310a29 | npc.occupant.priest | wry | wasm en-us+m3 p44 s174 | 3.24 |
-| f37f29d0aa987729 | barks.15-71310a29 | npc.occupant.priest | dry | wasm en-us+m3 p44 s174 | 3.77 |
-| 0ffd01bb610f7020 | barks.15-71310a29 | npc.occupant.rack_man | amused | wasm en-us+m2 p33 s159 ~friendly | 2.91 |
-| 1992f6de8dc1b09b | barks.15-71310a29 | npc.occupant.rack_man | weary | wasm en-us+m2 p33 s159 | 3.58 |
-| 30ebf134b223e26f | barks.15-71310a29 | npc.occupant.rack_man | dry | wasm en-us+m2 p33 s159 | 1.70 |
-| 5c890eebc78c75a0 | barks.15-71310a29 | npc.occupant.rack_man | dry | wasm en-us+m2 p33 s159 | 5.16 |
-| 9665769f77c3b02e | barks.15-71310a29 | npc.occupant.rack_man | flat | wasm en-us+m2 p33 s159 | 4.01 |
-| 99a81e7c57941d17 | barks.15-71310a29 | npc.occupant.rack_man | dry | wasm en-us+m2 p33 s159 | 2.80 |
-| b5902832c32259a5 | barks.15-71310a29 | npc.occupant.rack_man | low | wasm en-us+m2 p33 s159 | 5.67 |
-| c5e564f203b59a6d | barks.15-71310a29 | npc.occupant.rack_man | flat | wasm en-us+m2 p33 s159 | 3.89 |
-| dba5b6eea7498049 | barks.15-71310a29 | npc.occupant.rack_man | dry | wasm en-us+m2 p33 s159 | 2.00 |
-| 00a0e71a398d4a77 | barks.15-71310a29 | npc.occupant.salesman | eager | wasm en-us+m2 p42 s170 | 4.91 |
-| 188d5356bbf5e187 | barks.15-71310a29 | npc.occupant.salesman | tactful | wasm en-us+m2 p42 s170 | 3.68 |
-| 5ee73443faebd3e2 | barks.15-71310a29 | npc.occupant.salesman | alarmed | wasm en-us+m2 p42 s170 | 2.56 |
-| b1d7abd049d9cc2d | barks.15-71310a29 | npc.occupant.salesman | nervous | wasm en-us+m2 p42 s170 ~worried | 3.64 |
-| b61946418ccab7a4 | barks.15-71310a29 | npc.occupant.salesman | deflated | wasm en-us+m2 p42 s170 | 2.85 |
-| b8a0cf53bdd0911a | barks.15-71310a29 | npc.occupant.salesman | weary | wasm en-us+m2 p42 s170 | 5.01 |
-| bf1924701cea2c71 | barks.15-71310a29 | npc.occupant.salesman | confiding | wasm en-us+m2 p42 s170 ~quiet | 4.83 |
-| d164095884ff55df | barks.15-71310a29 | npc.occupant.salesman | smooth | wasm en-us+m2 p42 s170 ~charming | 3.93 |
-| e4aa060702fb741c | barks.15-71310a29 | npc.occupant.salesman | dry | wasm en-us+m2 p42 s170 | 3.83 |
-| 06c811f2e4074cdf | barks.15-71310a29 | npc.occupant.speaker | booming | wasm en-us+klatt5 p59 s170 ~cheerful | 3.80 |
-| 3a92a87f7982f270 | barks.15-71310a29 | npc.occupant.speaker | fierce | wasm en-us+klatt5 p59 s170 | 4.02 |
-| 463f8368713131f9 | barks.15-71310a29 | npc.occupant.speaker | booming | wasm en-us+klatt5 p59 s170 ~cheerful | 4.36 |
-| 773b8a498716f6f2 | barks.15-71310a29 | npc.occupant.speaker | gruff | wasm en-us+klatt5 p59 s170 | 4.28 |
-| 8ffcc3f17de4c198 | barks.15-71310a29 | npc.occupant.speaker | respectful | wasm en-us+klatt5 p59 s170 | 3.62 |
-| b32bd2fa0884845b | barks.15-71310a29 | npc.occupant.speaker | weary | wasm en-us+klatt5 p59 s170 | 4.74 |
-| c74a60d1870fc23a | barks.15-71310a29 | npc.occupant.speaker | booming | wasm en-us+klatt5 p59 s170 ~cheerful | 2.11 |
-| e8b3834a3306868f | barks.15-71310a29 | npc.occupant.speaker | booming | wasm en-us+klatt5 p59 s170 ~cheerful | 2.69 |
-| e8cadffd1db14d18 | barks.15-71310a29 | npc.occupant.speaker | suspicious | wasm en-us+klatt5 p59 s170 ~worried | 3.17 |
-| 00354810c2d188e9 | barks.15-71310a29 | npc.occupant.starter | brisk | wasm en-us+f4 p68 s174 | 3.68 |
-| 3b00f4d0051322e5 | barks.15-71310a29 | npc.occupant.starter | weary | wasm en-us+f4 p68 s174 | 5.03 |
-| 5e8465620f57f38b | barks.15-71310a29 | npc.occupant.starter | dry | wasm en-us+f4 p68 s174 | 2.42 |
-| b3ab9a2af4d591f9 | barks.15-71310a29 | npc.occupant.starter | dry | wasm en-us+f4 p68 s174 | 4.03 |
-| c38785cd1e7186e8 | barks.15-71310a29 | npc.occupant.starter | brisk | wasm en-us+f4 p68 s174 | 3.09 |
-| c6a34d01848759e6 | barks.15-71310a29 | npc.occupant.starter | barking | wasm en-us+f4 p68 s174 | 3.81 |
-| c9b539df6c351e26 | barks.15-71310a29 | npc.occupant.starter | proud | wasm en-us+f4 p68 s174 | 5.65 |
-| d6ae14bf95863250 | barks.15-71310a29 | npc.occupant.starter | brisk | wasm en-us+f4 p68 s174 | 3.77 |
-| e2d028b351837712 | barks.15-71310a29 | npc.occupant.starter | impressed | wasm en-us+f4 p68 s174 ~annoyed | 2.85 |
-| 0e55b6c446b2ed7d | barks.15-71310a29 | npc.occupant.tailor | dry | wasm en-us+klatt5 p56 s168 | 3.13 |
-| 1a3b233bf6abcfea | barks.15-71310a29 | npc.occupant.tailor | proud | wasm en-us+klatt5 p56 s168 | 3.72 |
-| 370f9896decab459 | barks.15-71310a29 | npc.occupant.tailor | low | wasm en-us+klatt5 p56 s168 | 4.94 |
-| 57b63560b03c9a89 | barks.15-71310a29 | npc.occupant.tailor | dry | wasm en-us+klatt5 p56 s168 | 4.19 |
-| 5b0954471e0254c0 | barks.15-71310a29 | npc.occupant.tailor | precise | wasm en-us+klatt5 p56 s168 ~crisp | 2.85 |
-| 682090ab99e4d03e | barks.15-71310a29 | npc.occupant.tailor | precise | wasm en-us+klatt5 p56 s168 ~crisp | 3.86 |
-| 8b47218b98b7c1da | barks.15-71310a29 | npc.occupant.tailor | reverent | wasm en-us+klatt5 p56 s168 | 4.13 |
-| 9ff3c24c85a72063 | barks.15-71310a29 | npc.occupant.tailor | dry | wasm en-us+klatt5 p56 s168 | 2.07 |
-| a1457933b8bc9d12 | barks.15-71310a29 | npc.occupant.tailor | weary | wasm en-us+klatt5 p56 s168 | 4.15 |
-| 1b34c823232575e0 | barks.15-71310a29 | npc.occupant.trainer | barking | wasm en-us+m3 p34 s159 | 5.05 |
-| 520bbd26fb54da2b | barks.15-71310a29 | npc.occupant.trainer | weary | wasm en-us+m3 p34 s159 | 4.71 |
-| 5e43a6b67dc741b5 | barks.15-71310a29 | npc.occupant.trainer | dry | wasm en-us+m3 p34 s159 | 3.80 |
-| 868e190b225dddcc | barks.15-71310a29 | npc.occupant.trainer | appraising | wasm en-us+m3 p34 s159 | 3.48 |
-| 92881f65bf01adcc | barks.15-71310a29 | npc.occupant.trainer | gruff | wasm en-us+m3 p34 s159 | 3.75 |
-| a9ddeb717d74085e | barks.15-71310a29 | npc.occupant.trainer | barking | wasm en-us+m3 p34 s159 | 2.30 |
-| d0a49041d2b16734 | barks.15-71310a29 | npc.occupant.trainer | gruff | wasm en-us+m3 p34 s159 | 3.26 |
-| e10b0da8d419e889 | barks.15-71310a29 | npc.occupant.trainer | gruff | wasm en-us+m3 p34 s159 | 4.38 |
-| f3630538f5a10c7f | barks.15-71310a29 | npc.occupant.trainer | barking | wasm en-us+m3 p34 s159 | 4.09 |
-| 37c0f8f9ff7bc952 | barks.15-71310a29 | npc.occupant.waitress | weary | wasm en-us+f4 p68 s173 | 4.44 |
-| 5d411899fe0689a8 | barks.15-71310a29 | npc.occupant.waitress | wry | wasm en-us+f4 p68 s173 | 2.03 |
-| 5e13c826446b65a9 | barks.15-71310a29 | npc.occupant.waitress | wry | wasm en-us+f4 p68 s173 | 3.29 |
-| 9606941beb39245e | barks.15-71310a29 | npc.occupant.waitress | dry | wasm en-us+f4 p68 s173 | 1.60 |
-| 9ef09bef657f2bce | barks.15-71310a29 | npc.occupant.waitress | brisk | wasm en-us+f4 p68 s173 | 3.06 |
-| b4a990e14eac1486 | barks.15-71310a29 | npc.occupant.waitress | teasing | wasm en-us+f4 p68 s173 ~friendly | 3.12 |
-| c5b79eb6141cb7b5 | barks.15-71310a29 | npc.occupant.waitress | calm | wasm en-us+f4 p68 s173 ~dry | 4.34 |
-| cb4afa53a17e1668 | barks.15-71310a29 | npc.occupant.waitress | dry | wasm en-us+f4 p68 s173 | 2.69 |
-| e3dbafc82862e837 | barks.15-71310a29 | npc.occupant.waitress | kind | wasm en-us+f4 p68 s173 ~soft | 3.72 |
+| 0286ed9e5c87ec9f | barks.15-1f67d7ac | npc.occupant.attendant | weary | wasm en-us+klatt5 p52 s166 | 4.73 |
+| 21b27e5fbcc32c5c | barks.15-1f67d7ac | npc.occupant.attendant | dry | wasm en-us+klatt5 p52 s166 | 3.97 |
+| 28ee491226359105 | barks.14-49ce01cb | npc.occupant.attendant | flat | wasm en-us+klatt5 p52 s166 | 2.79 |
+| 2fa2db283862b485 | barks.15-1f67d7ac | npc.occupant.attendant | flat | wasm en-us+klatt5 p52 s166 | 3.62 |
+| 32e32c3759ad3166 | barks.14-49ce01cb | npc.occupant.attendant | flat | wasm en-us+klatt5 p52 s166 | 2.55 |
+| 73c9d2f08a65246d | barks.15-1f67d7ac | npc.occupant.attendant | low | wasm en-us+klatt5 p52 s166 | 5.45 |
+| ad6a2c2d9ed4de1e | barks.14-49ce01cb | npc.occupant.attendant | dry | wasm en-us+klatt5 p52 s166 | 2.78 |
+| ba0cbc004678470b | barks.15-1f67d7ac | npc.occupant.attendant | dry | wasm en-us+klatt5 p52 s166 | 3.51 |
+| fd9285bf88fdacae | barks.15-1f67d7ac | npc.occupant.attendant | dry | wasm en-us+klatt5 p52 s166 | 5.20 |
+| 22dfa499492d7eec | barks.15-1f67d7ac | npc.occupant.beautician | alarmed | wasm en-us+klatt2 p62 s166 | 2.43 |
+| 28006c02c82d4355 | barks.15-1f67d7ac | npc.occupant.beautician | brisk | wasm en-us+klatt2 p62 s166 | 2.86 |
+| 399d46d6fd19d89f | barks.15-1f67d7ac | npc.occupant.beautician | dry | wasm en-us+klatt2 p62 s166 | 3.05 |
+| 3a1bc73a96e6b591 | barks.15-1f67d7ac | npc.occupant.beautician | concerned | wasm en-us+klatt2 p62 s166 | 4.25 |
+| 5b2c61124886b457 | barks.15-1f67d7ac | npc.occupant.beautician | low | wasm en-us+klatt2 p62 s166 | 5.02 |
+| 7f7e085cf6838bdd | barks.15-1f67d7ac | npc.occupant.beautician | weary | wasm en-us+klatt2 p62 s166 | 4.14 |
+| 9a454e45ccecaec8 | barks.15-1f67d7ac | npc.occupant.beautician | warm | wasm en-us+klatt2 p62 s166 | 4.62 |
+| b2b29854f8f2ca61 | barks.15-1f67d7ac | npc.occupant.beautician | delighted | wasm en-us+klatt2 p62 s166 ~cheerful | 2.59 |
+| b9d0e8e5cc592560 | barks.15-1f67d7ac | npc.occupant.beautician | gossipy | wasm en-us+klatt2 p62 s166 | 3.79 |
+| 3debfc76dba39f85 | barks.15-1f67d7ac | npc.occupant.boxer | cocky | wasm en-us+m7 p37 s164 | 3.00 |
+| 67ffa64d393c5092 | barks.15-1f67d7ac | npc.occupant.boxer | admiring | wasm en-us+m7 p37 s164 | 2.04 |
+| 7a063d65a298b5f4 | barks.15-1f67d7ac | npc.occupant.boxer | amused | wasm en-us+m7 p37 s164 ~friendly | 3.64 |
+| 7f24534dfab5d4ec | barks.15-1f67d7ac | npc.occupant.boxer | impressed | wasm en-us+m7 p37 s164 ~annoyed | 2.79 |
+| 80ad1c371f102e66 | barks.15-1f67d7ac | npc.occupant.boxer | winded | wasm en-us+m7 p37 s164 ~urgent | 2.62 |
+| 8c22c29c689d10b5 | barks.15-1f67d7ac | npc.occupant.boxer | winded | wasm en-us+m7 p37 s164 ~urgent | 3.87 |
+| 6bceda4bc7aed85e | barks.15-1f67d7ac | npc.occupant.cashier | low | wasm en-us+klatt5 p41 s160 | 5.21 |
+| 6f0d30b99bfb5d72 | barks.15-1f67d7ac | npc.occupant.cashier | dry | wasm en-us+klatt5 p41 s160 | 3.67 |
+| 828a08f40e1a9aa9 | barks.15-1f67d7ac | npc.occupant.cashier | flat | wasm en-us+klatt5 p41 s160 | 3.52 |
+| 9585a188a1f4a399 | barks.15-1f67d7ac | npc.occupant.cashier | flat | wasm en-us+klatt5 p41 s160 | 2.53 |
+| 9a37116ce5a992f3 | barks.15-1f67d7ac | npc.occupant.cashier | dry | wasm en-us+klatt5 p41 s160 | 3.04 |
+| a0b6b79531913fe8 | barks.15-1f67d7ac | npc.occupant.cashier | flat | wasm en-us+klatt5 p41 s160 | 2.14 |
+| c5418381ae86c922 | barks.15-1f67d7ac | npc.occupant.cashier | flat | wasm en-us+klatt5 p41 s160 | 3.91 |
+| d63cade3a49bd1e0 | barks.15-1f67d7ac | npc.occupant.cashier | weary | wasm en-us+klatt5 p41 s160 | 2.83 |
+| fcba9f5a94914a89 | barks.15-1f67d7ac | npc.occupant.cashier | bored | wasm en-us+klatt5 p41 s160 ~weary | 4.65 |
+| 184314a6857e47f9 | barks.15-1f67d7ac | npc.occupant.cigar_stand | dry | wasm en-us+m7 p55 s167 | 2.98 |
+| 1a5a8d97c743c484 | barks.15-1f67d7ac | npc.occupant.cigar_stand | gravelly | wasm en-us+m7 p55 s167 | 4.16 |
+| 47d494819b648408 | barks.15-1f67d7ac | npc.occupant.cigar_stand | dry | wasm en-us+m7 p55 s167 | 3.29 |
+| 5397982399ef44d0 | barks.15-1f67d7ac | npc.occupant.cigar_stand | gravelly | wasm en-us+m7 p55 s167 | 2.07 |
+| 8a8136f246955c15 | barks.15-1f67d7ac | npc.occupant.cigar_stand | sly | wasm en-us+m7 p55 s167 ~quiet | 4.73 |
+| a480d8965fbddd7b | barks.15-1f67d7ac | npc.occupant.cigar_stand | dry | wasm en-us+m7 p55 s167 | 3.72 |
+| cb6d5fb62c96f38d | barks.15-1f67d7ac | npc.occupant.cigar_stand | gravelly | wasm en-us+m7 p55 s167 | 4.10 |
+| e4a5ec23f73086b6 | barks.15-1f67d7ac | npc.occupant.cigar_stand | sly | wasm en-us+m7 p55 s167 ~quiet | 4.64 |
+| f3788f9a5d7eb1e7 | barks.15-1f67d7ac | npc.occupant.cigar_stand | gravelly | wasm en-us+m7 p55 s167 | 4.91 |
+| 2bffcb24be95c26b | barks.15-1f67d7ac | npc.occupant.cobbler | gruff | wasm en-us+klatt5 p51 s165 | 4.73 |
+| 35741eb08fd283e1 | barks.15-1f67d7ac | npc.occupant.cobbler | dry | wasm en-us+klatt5 p51 s165 | 3.38 |
+| 3e3ca91d9875e738 | barks.15-1f67d7ac | npc.occupant.cobbler | calm | wasm en-us+klatt5 p51 s165 ~dry | 3.62 |
+| 3f8f048a4405db03 | barks.15-1f67d7ac | npc.occupant.cobbler | proud | wasm en-us+klatt5 p51 s165 | 3.44 |
+| 4e05831f5f5f27a0 | barks.15-1f67d7ac | npc.occupant.cobbler | thoughtful | wasm en-us+klatt5 p51 s165 | 3.27 |
+| 7fbf07bbfcd055c6 | barks.15-1f67d7ac | npc.occupant.cobbler | gruff | wasm en-us+klatt5 p51 s165 | 3.40 |
+| 8a3b96f4a89e369d | barks.15-1f67d7ac | npc.occupant.cobbler | gruff | wasm en-us+klatt5 p51 s165 | 3.40 |
+| eceaf2432defa59e | barks.15-1f67d7ac | npc.occupant.cobbler | dry | wasm en-us+klatt5 p51 s165 | 4.26 |
+| f9e883ceea6f07bb | barks.15-1f67d7ac | npc.occupant.cobbler | approving | wasm en-us+klatt5 p51 s165 | 3.90 |
+| 139cd707a1c68744 | barks.15-1f67d7ac | npc.occupant.concession | dry | wasm en-us+klatt6 p67 s174 | 2.92 |
+| 2074665b6b8df810 | barks.15-1f67d7ac | npc.occupant.concession | weary | wasm en-us+klatt6 p67 s174 | 4.55 |
+| 98b37b266186985b | barks.15-1f67d7ac | npc.occupant.concession | wry | wasm en-us+klatt6 p67 s174 | 3.01 |
+| 9bf070f39a16110e | barks.15-1f67d7ac | npc.occupant.concession | wry | wasm en-us+klatt6 p67 s174 | 2.41 |
+| 9dded5c3e25c2de0 | barks.15-1f67d7ac | npc.occupant.concession | dry | wasm en-us+klatt6 p67 s174 | 3.08 |
+| 9e2ab9995e7898aa | barks.15-1f67d7ac | npc.occupant.concession | dry | wasm en-us+klatt6 p67 s174 | 3.93 |
+| c24b8328cc827095 | barks.15-1f67d7ac | npc.occupant.concession | low | wasm en-us+klatt6 p67 s174 | 4.26 |
+| c4eb8c085c0bb837 | barks.15-1f67d7ac | npc.occupant.concession | flat | wasm en-us+klatt6 p67 s174 | 1.79 |
+| da4123f953b2a2f6 | barks.15-1f67d7ac | npc.occupant.concession | bored | wasm en-us+klatt6 p67 s174 ~weary | 4.86 |
+| 14f12c333d15e798 | barks.15-1f67d7ac | npc.occupant.counterman | dry | wasm en-us+m7 p43 s171 | 4.94 |
+| 54bd9985263324f4 | barks.15-1f67d7ac | npc.occupant.counterman | dry | wasm en-us+m7 p43 s171 | 3.06 |
+| 584f4afaea8ee4d1 | barks.15-1f67d7ac | npc.occupant.counterman | dry | wasm en-us+m7 p43 s171 | 3.31 |
+| 5dcc5618405a735d | barks.15-1f67d7ac | npc.occupant.counterman | weary | wasm en-us+m7 p43 s171 | 4.93 |
+| 89071d3f7b4f2b76 | barks.15-1f67d7ac | npc.occupant.counterman | wary | wasm en-us+m7 p43 s171 ~worried | 2.56 |
+| ae81b2514e44f5a2 | barks.15-1f67d7ac | npc.occupant.counterman | brisk | wasm en-us+m7 p43 s171 | 3.24 |
+| dc91c4be6cc5c237 | barks.15-1f67d7ac | npc.occupant.counterman | low | wasm en-us+m7 p43 s171 | 3.81 |
+| f36e045cb6344bb1 | barks.15-1f67d7ac | npc.occupant.counterman | gruff | wasm en-us+m7 p43 s171 | 4.50 |
+| fe7dfef0d1f85fd9 | barks.15-1f67d7ac | npc.occupant.counterman | gruff | wasm en-us+m7 p43 s171 | 4.74 |
+| 20fab038e972800d | barks.15-1f67d7ac | npc.occupant.customer_booth | whispering | wasm en-us+klatt5 p46 s163 | 4.84 |
+| 264e01c1225e384e | barks.15-1f67d7ac | npc.occupant.customer_booth | nosy | wasm en-us+klatt5 p46 s163 | 4.28 |
+| 6bcce0d7fa4a3920 | barks.15-1f67d7ac | npc.occupant.customer_booth | wry | wasm en-us+klatt5 p46 s163 | 4.31 |
+| 7678b9cd12d92544 | barks.15-1f67d7ac | npc.occupant.customer_booth | low | wasm en-us+klatt5 p46 s163 | 5.02 |
+| 9dbaefdf6b491714 | barks.15-1f67d7ac | npc.occupant.customer_booth | alarmed | wasm en-us+klatt5 p46 s163 | 2.78 |
+| e6f4e772d6552127 | barks.15-1f67d7ac | npc.occupant.customer_booth | whispering | wasm en-us+klatt5 p46 s163 | 2.67 |
+| 3359d195cfe98164 | barks.15-1f67d7ac | npc.occupant.customer_counter | dry | wasm en-us+klatt5 p52 s166 | 3.54 |
+| 38cb89a4544f75eb | barks.15-1f67d7ac | npc.occupant.customer_counter | dry | wasm en-us+klatt5 p52 s166 | 2.45 |
+| 7689e9d2ff07bf3f | barks.15-1f67d7ac | npc.occupant.customer_counter | dry | wasm en-us+klatt5 p52 s166 | 1.35 |
+| c261a1c98fead7b0 | barks.15-1f67d7ac | npc.occupant.customer_counter | nervous | wasm en-us+klatt5 p52 s166 ~worried | 3.24 |
+| e122d8ef1e9b83f8 | barks.15-1f67d7ac | npc.occupant.customer_counter | wry | wasm en-us+klatt5 p52 s166 | 3.63 |
+| eb82cb44f8968131 | barks.15-1f67d7ac | npc.occupant.customer_counter | weary | wasm en-us+klatt5 p52 s166 | 3.53 |
+| 1a5642ace6349047 | barks.15-1f67d7ac | npc.occupant.desk_clerk | flat | wasm en-us+klatt5 p44 s162 | 2.07 |
+| 55e193e077ca08ff | barks.15-1f67d7ac | npc.occupant.desk_clerk | dry | wasm en-us+klatt5 p44 s162 | 2.94 |
+| 6c1388f33e3861da | barks.15-1f67d7ac | npc.occupant.desk_clerk | flat | wasm en-us+klatt5 p44 s162 | 3.88 |
+| 6cfa50ddde2bee82 | barks.15-1f67d7ac | npc.occupant.desk_clerk | flat | wasm en-us+klatt5 p44 s162 | 4.44 |
+| 790e5a0b1c8c40fe | barks.15-1f67d7ac | npc.occupant.desk_clerk | dry | wasm en-us+klatt5 p44 s162 | 3.15 |
+| a1073dbe9272ea07 | barks.15-1f67d7ac | npc.occupant.desk_clerk | weary | wasm en-us+klatt5 p44 s162 | 6.16 |
+| a5ee84b11dd96996 | barks.15-1f67d7ac | npc.occupant.desk_clerk | suspicious | wasm en-us+klatt5 p44 s162 ~worried | 1.52 |
+| dc6b8ec86ae1c269 | barks.15-1f67d7ac | npc.occupant.desk_clerk | flat | wasm en-us+klatt5 p44 s162 | 4.59 |
+| ed6ee3834128569e | barks.15-1f67d7ac | npc.occupant.desk_clerk | dry | wasm en-us+klatt5 p44 s162 | 4.02 |
+| 133ba5eddd016362 | barks.15-1f67d7ac | npc.occupant.dispatcher | barking | wasm en-us+m3 p50 s165 | 3.34 |
+| 2bacb291af2b577c | barks.15-1f67d7ac | npc.occupant.dispatcher | weary | wasm en-us+m3 p50 s165 | 4.88 |
+| 41953a58f4445faf | barks.15-1f67d7ac | npc.occupant.dispatcher | dry | wasm en-us+m3 p50 s165 | 3.81 |
+| 66ae7c46a6bc5fa3 | barks.15-1f67d7ac | npc.occupant.dispatcher | gruff | wasm en-us+m3 p50 s165 | 3.52 |
+| 67bf948ba843a6f0 | barks.15-1f67d7ac | npc.occupant.dispatcher | impressed | wasm en-us+m3 p50 s165 ~annoyed | 2.36 |
+| 81c6c1f1b6f2f984 | barks.15-1f67d7ac | npc.occupant.dispatcher | gruff | wasm en-us+m3 p50 s165 | 3.21 |
+| 912a8cd9e001dcf6 | barks.16-b7b6c2e8 | npc.occupant.dispatcher | flat | wasm en-us+m3 p50 s165 | 4.01 |
+| 9596d845be2364a6 | barks.15-1f67d7ac | npc.occupant.dispatcher | suspicious | wasm en-us+m3 p50 s165 ~worried | 3.25 |
+| b13d548e32984c49 | barks.15-1f67d7ac | npc.occupant.dispatcher | gruff | wasm en-us+m3 p50 s165 | 3.97 |
+| 0d93e83007ede34d | barks.16-b7b6c2e8 | npc.occupant.doorman | approving | wasm en-us+m4 p38 s165 | 2.75 |
+| 2d7d3a2405991cd1 | barks.16-b7b6c2e8 | npc.occupant.doorman | dry | wasm en-us+m4 p38 s165 | 2.34 |
+| 3942f3f1666da0de | barks.16-b7b6c2e8 | npc.occupant.doorman | pained | wasm en-us+m4 p38 s165 ~weary | 3.79 |
+| 81b985bb99eb70a0 | barks.16-b7b6c2e8 | npc.occupant.doorman | formal | wasm en-us+m4 p38 s165 | 3.93 |
+| 963a8ce34b240866 | barks.16-b7b6c2e8 | npc.occupant.doorman | tactful | wasm en-us+m4 p38 s165 | 3.44 |
+| b42d99e2d6383fb1 | barks.16-b7b6c2e8 | npc.occupant.doorman | dry | wasm en-us+m4 p38 s165 | 5.34 |
+| dec826dae189a683 | barks.16-b7b6c2e8 | npc.occupant.doorman | proud | wasm en-us+m4 p38 s165 | 5.04 |
+| ec613adf3954e172 | barks.16-b7b6c2e8 | npc.occupant.doorman | formal | wasm en-us+m4 p38 s165 | 4.10 |
+| f1e79ed8f6370c7f | barks.16-b7b6c2e8 | npc.occupant.doorman | weary | wasm en-us+m4 p38 s165 | 4.32 |
+| 527573b1c075c10a | barks.16-b7b6c2e8 | npc.occupant.guest_lounge | alarmed | wasm en-us+m7 p50 s165 | 2.14 |
+| 89043ac7cb45a9b0 | barks.16-b7b6c2e8 | npc.occupant.guest_lounge | weary | wasm en-us+m7 p50 s165 | 2.97 |
+| a00429ff85000756 | barks.16-b7b6c2e8 | npc.occupant.guest_lounge | whispering | wasm en-us+m7 p50 s165 | 2.73 |
+| a780bbe0e84938e3 | barks.16-b7b6c2e8 | npc.occupant.guest_lounge | confiding | wasm en-us+m7 p50 s165 ~quiet | 4.42 |
+| ad6f831c3648c7d3 | barks.16-b7b6c2e8 | npc.occupant.guest_lounge | thrilled | wasm en-us+m7 p50 s165 | 4.21 |
+| c629ed32bb8a28cf | barks.16-b7b6c2e8 | npc.occupant.guest_lounge | faint | wasm en-us+m7 p50 s165 | 4.14 |
+| 30d497ad56e17594 | barks.16-b7b6c2e8 | npc.occupant.lobby_wait | envious | wasm en-us+klatt6 p64 s172 | 4.24 |
+| 87b43cc685117039 | barks.16-b7b6c2e8 | npc.occupant.lobby_wait | dry | wasm en-us+klatt6 p64 s172 | 2.41 |
+| b28f570eca05050b | barks.16-b7b6c2e8 | npc.occupant.lobby_wait | tactful | wasm en-us+klatt6 p64 s172 | 2.65 |
+| cccacca0ca379877 | barks.16-b7b6c2e8 | npc.occupant.lobby_wait | weary | wasm en-us+klatt6 p64 s172 | 3.11 |
+| d109057387f60488 | barks.16-b7b6c2e8 | npc.occupant.lobby_wait | nervous | wasm en-us+klatt6 p64 s172 ~worried | 3.38 |
+| ec7890b602c792d9 | barks.16-b7b6c2e8 | npc.occupant.lobby_wait | dry | wasm en-us+klatt6 p64 s172 | 3.24 |
+| 2e615ad9c0d1658e | barks.16-b7b6c2e8 | npc.occupant.mechanic | dry | wasm en-us+f5 p49 s165 | 2.44 |
+| 369b95bd80c7db72 | barks.16-b7b6c2e8 | npc.occupant.mechanic | gruff | wasm en-us+f5 p49 s165 | 4.16 |
+| 3ba3e16817e628ed | barks.16-b7b6c2e8 | npc.occupant.mechanic | gruff | wasm en-us+f5 p49 s165 | 3.50 |
+| 3de411fde4aacf9c | barks.16-b7b6c2e8 | npc.occupant.mechanic | delighted | wasm en-us+f5 p49 s165 ~cheerful | 2.99 |
+| 6f86158578cab7e6 | barks.16-b7b6c2e8 | npc.occupant.mechanic | dry | wasm en-us+f5 p49 s165 | 2.67 |
+| 9523b3f534e8b82c | barks.16-b7b6c2e8 | npc.occupant.mechanic | dry | wasm en-us+f5 p49 s165 | 4.70 |
+| ab663d2d59eea102 | barks.16-b7b6c2e8 | npc.occupant.mechanic | low | wasm en-us+f5 p49 s165 | 3.50 |
+| b65f36398db32ce8 | barks.16-b7b6c2e8 | npc.occupant.mechanic | weary | wasm en-us+f5 p49 s165 | 4.03 |
+| b731d2988ce3f1d7 | barks.16-b7b6c2e8 | npc.occupant.mechanic | wary | wasm en-us+f5 p49 s165 ~worried | 4.05 |
+| 524f232843d93d63 | barks.16-b7b6c2e8 | npc.occupant.member | weary | wasm en-us+m5 p65 s173 | 3.80 |
+| 55367777065b5e68 | barks.16-b7b6c2e8 | npc.occupant.member | gruff | wasm en-us+m5 p65 s173 | 3.53 |
+| 744bf31d18d057d8 | barks.16-b7b6c2e8 | npc.occupant.member | suspicious | wasm en-us+m5 p65 s173 ~worried | 3.26 |
+| b68e65ba29646453 | barks.16-b7b6c2e8 | npc.occupant.member | indignant | wasm en-us+m5 p65 s173 ~annoyed | 2.36 |
+| d8baa8ac9a81c14d | barks.16-b7b6c2e8 | npc.occupant.member | gruff | wasm en-us+m5 p65 s173 | 3.99 |
+| f25bbbce58977219 | barks.16-b7b6c2e8 | npc.occupant.member | respectful | wasm en-us+m5 p65 s173 | 1.19 |
+| 1f43d456aa53733d | barks.16-b7b6c2e8 | npc.occupant.moviegoer | whispering | wasm en-us+m7 p65 s173 | 2.76 |
+| 1fd623e625612c89 | barks.16-b7b6c2e8 | npc.occupant.moviegoer | whispering | wasm en-us+m7 p65 s173 | 2.21 |
+| 5e471d38e680a323 | barks.16-b7b6c2e8 | npc.occupant.moviegoer | whispering | wasm en-us+m7 p65 s173 | 2.68 |
+| e12e509ee36c6dd5 | barks.16-b7b6c2e8 | npc.occupant.moviegoer | whispering | wasm en-us+m7 p65 s173 | 2.82 |
+| eba04fa77dbbd856 | barks.16-b7b6c2e8 | npc.occupant.moviegoer | dry | wasm en-us+m7 p65 s173 | 3.32 |
+| ef556f1d6f455712 | barks.16-b7b6c2e8 | npc.occupant.moviegoer | dry | wasm en-us+m7 p65 s173 | 4.39 |
+| 01f25f2c248a5527 | barks.16-b7b6c2e8 | npc.occupant.parishioner | tart | wasm en-us+f2 p60 s170 | 4.00 |
+| 46e50d41ea5dd498 | barks.16-b7b6c2e8 | npc.occupant.parishioner | whispering | wasm en-us+f2 p60 s170 | 4.15 |
+| 6078332b69042ee6 | barks.16-b7b6c2e8 | npc.occupant.parishioner | whispering | wasm en-us+f2 p60 s170 | 2.71 |
+| 6c0c8156a1f40f89 | barks.16-b7b6c2e8 | npc.occupant.parishioner | whispering | wasm en-us+f2 p60 s170 | 2.98 |
+| 8ec88fa044b81e7f | barks.16-b7b6c2e8 | npc.occupant.parishioner | muttering | wasm en-us+f2 p60 s170 | 2.00 |
+| d23dbaa212df9aed | barks.16-b7b6c2e8 | npc.occupant.parishioner | whispering | wasm en-us+f2 p60 s170 | 4.05 |
+| 157130288d8578cd | barks.16-b7b6c2e8 | npc.occupant.pool_player | dry | wasm en-us+f2 p59 s170 | 3.03 |
+| 7ca25df366c28732 | barks.16-b7b6c2e8 | npc.occupant.pool_player | sly | wasm en-us+f2 p59 s170 ~quiet | 4.70 |
+| 808a232c2b6726a1 | barks.16-b7b6c2e8 | npc.occupant.pool_player | dry | wasm en-us+f2 p59 s170 | 2.20 |
+| 86c7a3e13715bc58 | barks.16-b7b6c2e8 | npc.occupant.pool_player | flat | wasm en-us+f2 p59 s170 | 3.64 |
+| 9c86966bcf073766 | barks.16-b7b6c2e8 | npc.occupant.pool_player | cocky | wasm en-us+f2 p59 s170 | 4.54 |
+| f00b8907bd7ccfee | barks.16-b7b6c2e8 | npc.occupant.pool_player | sympathetic | wasm en-us+f2 p59 s170 | 2.81 |
+| 06c06b9073e17233 | barks.16-b7b6c2e8 | npc.occupant.priest | calm | wasm en-us+m3 p44 s174 ~dry | 5.96 |
+| 0d9ae3392a484632 | barks.16-b7b6c2e8 | npc.occupant.priest | gentle | wasm en-us+m3 p44 s174 ~soft | 3.39 |
+| 12432d58896b530d | barks.16-b7b6c2e8 | npc.occupant.priest | wry | wasm en-us+m3 p44 s174 | 3.34 |
+| 618a1ffafc18098d | barks.16-b7b6c2e8 | npc.occupant.priest | stern | wasm en-us+m3 p44 s174 ~cold | 3.65 |
+| 6deee83ef7cda11d | barks.16-b7b6c2e8 | npc.occupant.priest | wry | wasm en-us+m3 p44 s174 | 3.28 |
+| 7ebe199d97f808c6 | barks.16-b7b6c2e8 | npc.occupant.priest | weary | wasm en-us+m3 p44 s174 | 4.97 |
+| 93fe267b842fd0aa | barks.16-b7b6c2e8 | npc.occupant.priest | gentle | wasm en-us+m3 p44 s174 ~soft | 3.88 |
+| 98ebc90f7a96c090 | barks.16-b7b6c2e8 | npc.occupant.priest | wry | wasm en-us+m3 p44 s174 | 3.24 |
+| f37f29d0aa987729 | barks.16-b7b6c2e8 | npc.occupant.priest | dry | wasm en-us+m3 p44 s174 | 3.77 |
+| 0ffd01bb610f7020 | barks.16-b7b6c2e8 | npc.occupant.rack_man | amused | wasm en-us+m2 p33 s159 ~friendly | 2.91 |
+| 1992f6de8dc1b09b | barks.16-b7b6c2e8 | npc.occupant.rack_man | weary | wasm en-us+m2 p33 s159 | 3.58 |
+| 30ebf134b223e26f | barks.16-b7b6c2e8 | npc.occupant.rack_man | dry | wasm en-us+m2 p33 s159 | 1.70 |
+| 5c890eebc78c75a0 | barks.16-b7b6c2e8 | npc.occupant.rack_man | dry | wasm en-us+m2 p33 s159 | 5.16 |
+| 9665769f77c3b02e | barks.16-b7b6c2e8 | npc.occupant.rack_man | flat | wasm en-us+m2 p33 s159 | 4.01 |
+| 99a81e7c57941d17 | barks.16-b7b6c2e8 | npc.occupant.rack_man | dry | wasm en-us+m2 p33 s159 | 2.80 |
+| b5902832c32259a5 | barks.16-b7b6c2e8 | npc.occupant.rack_man | low | wasm en-us+m2 p33 s159 | 5.67 |
+| c5e564f203b59a6d | barks.16-b7b6c2e8 | npc.occupant.rack_man | flat | wasm en-us+m2 p33 s159 | 3.89 |
+| dba5b6eea7498049 | barks.16-b7b6c2e8 | npc.occupant.rack_man | dry | wasm en-us+m2 p33 s159 | 2.00 |
+| 00a0e71a398d4a77 | barks.16-b7b6c2e8 | npc.occupant.salesman | eager | wasm en-us+m2 p42 s170 | 4.91 |
+| 188d5356bbf5e187 | barks.16-b7b6c2e8 | npc.occupant.salesman | tactful | wasm en-us+m2 p42 s170 | 3.68 |
+| 5ee73443faebd3e2 | barks.16-b7b6c2e8 | npc.occupant.salesman | alarmed | wasm en-us+m2 p42 s170 | 2.56 |
+| b1d7abd049d9cc2d | barks.16-b7b6c2e8 | npc.occupant.salesman | nervous | wasm en-us+m2 p42 s170 ~worried | 3.64 |
+| b61946418ccab7a4 | barks.16-b7b6c2e8 | npc.occupant.salesman | deflated | wasm en-us+m2 p42 s170 | 2.85 |
+| b8a0cf53bdd0911a | barks.16-b7b6c2e8 | npc.occupant.salesman | weary | wasm en-us+m2 p42 s170 | 5.01 |
+| bf1924701cea2c71 | barks.16-b7b6c2e8 | npc.occupant.salesman | confiding | wasm en-us+m2 p42 s170 ~quiet | 4.83 |
+| d164095884ff55df | barks.16-b7b6c2e8 | npc.occupant.salesman | smooth | wasm en-us+m2 p42 s170 ~charming | 3.93 |
+| e4aa060702fb741c | barks.16-b7b6c2e8 | npc.occupant.salesman | dry | wasm en-us+m2 p42 s170 | 3.83 |
+| 06c811f2e4074cdf | barks.16-b7b6c2e8 | npc.occupant.speaker | booming | wasm en-us+klatt5 p59 s170 ~cheerful | 3.80 |
+| 3a92a87f7982f270 | barks.16-b7b6c2e8 | npc.occupant.speaker | fierce | wasm en-us+klatt5 p59 s170 | 4.02 |
+| 463f8368713131f9 | barks.16-b7b6c2e8 | npc.occupant.speaker | booming | wasm en-us+klatt5 p59 s170 ~cheerful | 4.36 |
+| 773b8a498716f6f2 | barks.16-b7b6c2e8 | npc.occupant.speaker | gruff | wasm en-us+klatt5 p59 s170 | 4.28 |
+| 8ffcc3f17de4c198 | barks.16-b7b6c2e8 | npc.occupant.speaker | respectful | wasm en-us+klatt5 p59 s170 | 3.62 |
+| b32bd2fa0884845b | barks.16-b7b6c2e8 | npc.occupant.speaker | weary | wasm en-us+klatt5 p59 s170 | 4.74 |
+| c74a60d1870fc23a | barks.16-b7b6c2e8 | npc.occupant.speaker | booming | wasm en-us+klatt5 p59 s170 ~cheerful | 2.11 |
+| e8b3834a3306868f | barks.16-b7b6c2e8 | npc.occupant.speaker | booming | wasm en-us+klatt5 p59 s170 ~cheerful | 2.69 |
+| e8cadffd1db14d18 | barks.16-b7b6c2e8 | npc.occupant.speaker | suspicious | wasm en-us+klatt5 p59 s170 ~worried | 3.17 |
+| 00354810c2d188e9 | barks.16-b7b6c2e8 | npc.occupant.starter | brisk | wasm en-us+f4 p68 s174 | 3.68 |
+| 3b00f4d0051322e5 | barks.16-b7b6c2e8 | npc.occupant.starter | weary | wasm en-us+f4 p68 s174 | 5.03 |
+| 5e8465620f57f38b | barks.16-b7b6c2e8 | npc.occupant.starter | dry | wasm en-us+f4 p68 s174 | 2.42 |
+| b3ab9a2af4d591f9 | barks.16-b7b6c2e8 | npc.occupant.starter | dry | wasm en-us+f4 p68 s174 | 4.03 |
+| c38785cd1e7186e8 | barks.16-b7b6c2e8 | npc.occupant.starter | brisk | wasm en-us+f4 p68 s174 | 3.09 |
+| c6a34d01848759e6 | barks.16-b7b6c2e8 | npc.occupant.starter | barking | wasm en-us+f4 p68 s174 | 3.81 |
+| c9b539df6c351e26 | barks.17-eebfe43f | npc.occupant.starter | proud | wasm en-us+f4 p68 s174 | 5.65 |
+| d6ae14bf95863250 | barks.17-eebfe43f | npc.occupant.starter | brisk | wasm en-us+f4 p68 s174 | 3.77 |
+| e2d028b351837712 | barks.17-eebfe43f | npc.occupant.starter | impressed | wasm en-us+f4 p68 s174 ~annoyed | 2.85 |
+| 0e55b6c446b2ed7d | barks.17-eebfe43f | npc.occupant.tailor | dry | wasm en-us+klatt5 p56 s168 | 3.13 |
+| 1a3b233bf6abcfea | barks.17-eebfe43f | npc.occupant.tailor | proud | wasm en-us+klatt5 p56 s168 | 3.72 |
+| 370f9896decab459 | barks.17-eebfe43f | npc.occupant.tailor | low | wasm en-us+klatt5 p56 s168 | 4.94 |
+| 57b63560b03c9a89 | barks.17-eebfe43f | npc.occupant.tailor | dry | wasm en-us+klatt5 p56 s168 | 4.19 |
+| 5b0954471e0254c0 | barks.17-eebfe43f | npc.occupant.tailor | precise | wasm en-us+klatt5 p56 s168 ~crisp | 2.85 |
+| 682090ab99e4d03e | barks.17-eebfe43f | npc.occupant.tailor | precise | wasm en-us+klatt5 p56 s168 ~crisp | 3.86 |
+| 8b47218b98b7c1da | barks.17-eebfe43f | npc.occupant.tailor | reverent | wasm en-us+klatt5 p56 s168 | 4.13 |
+| 9ff3c24c85a72063 | barks.17-eebfe43f | npc.occupant.tailor | dry | wasm en-us+klatt5 p56 s168 | 2.07 |
+| a1457933b8bc9d12 | barks.17-eebfe43f | npc.occupant.tailor | weary | wasm en-us+klatt5 p56 s168 | 4.15 |
+| 1b34c823232575e0 | barks.17-eebfe43f | npc.occupant.trainer | barking | wasm en-us+m3 p34 s159 | 5.05 |
+| 520bbd26fb54da2b | barks.17-eebfe43f | npc.occupant.trainer | weary | wasm en-us+m3 p34 s159 | 4.71 |
+| 5e43a6b67dc741b5 | barks.17-eebfe43f | npc.occupant.trainer | dry | wasm en-us+m3 p34 s159 | 3.80 |
+| 868e190b225dddcc | barks.17-eebfe43f | npc.occupant.trainer | appraising | wasm en-us+m3 p34 s159 | 3.48 |
+| 92881f65bf01adcc | barks.17-eebfe43f | npc.occupant.trainer | gruff | wasm en-us+m3 p34 s159 | 3.75 |
+| a9ddeb717d74085e | barks.17-eebfe43f | npc.occupant.trainer | barking | wasm en-us+m3 p34 s159 | 2.30 |
+| d0a49041d2b16734 | barks.17-eebfe43f | npc.occupant.trainer | gruff | wasm en-us+m3 p34 s159 | 3.26 |
+| e10b0da8d419e889 | barks.17-eebfe43f | npc.occupant.trainer | gruff | wasm en-us+m3 p34 s159 | 4.38 |
+| f3630538f5a10c7f | barks.17-eebfe43f | npc.occupant.trainer | barking | wasm en-us+m3 p34 s159 | 4.09 |
+| 37c0f8f9ff7bc952 | barks.17-eebfe43f | npc.occupant.waitress | weary | wasm en-us+f4 p68 s173 | 4.44 |
+| 5d411899fe0689a8 | barks.17-eebfe43f | npc.occupant.waitress | wry | wasm en-us+f4 p68 s173 | 2.03 |
+| 5e13c826446b65a9 | barks.17-eebfe43f | npc.occupant.waitress | wry | wasm en-us+f4 p68 s173 | 3.29 |
+| 9606941beb39245e | barks.17-eebfe43f | npc.occupant.waitress | dry | wasm en-us+f4 p68 s173 | 1.60 |
+| 9ef09bef657f2bce | barks.17-eebfe43f | npc.occupant.waitress | brisk | wasm en-us+f4 p68 s173 | 3.06 |
+| b4a990e14eac1486 | barks.17-eebfe43f | npc.occupant.waitress | teasing | wasm en-us+f4 p68 s173 ~friendly | 3.12 |
+| c5b79eb6141cb7b5 | barks.17-eebfe43f | npc.occupant.waitress | calm | wasm en-us+f4 p68 s173 ~dry | 4.34 |
+| cb4afa53a17e1668 | barks.17-eebfe43f | npc.occupant.waitress | dry | wasm en-us+f4 p68 s173 | 2.69 |
+| e3dbafc82862e837 | barks.17-eebfe43f | npc.occupant.waitress | kind | wasm en-us+f4 p68 s173 ~soft | 3.72 |
 | 0d2b69d41bd04027 | scenes.6-982ed3cf | npc.off_duty_cop | low | wasm en-us+m2 p41 s169 | 5.57 |
 | 13ff95ad8bc212f2 | scenes.6-982ed3cf | npc.off_duty_cop | low | wasm en-us+m2 p41 s169 | 5.02 |
 | 173813d62dc9d747 | scenes.0-4e3bb25f | npc.off_duty_cop | friendly | wasm en-us+m2 p41 s169 | 4.73 |
@@ -7067,90 +7118,126 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 931961a15a70bc6a | scenes.2-e38c6394 | npc.office_lunch_crowd | sour | wasm en-us+f1 p65 s170 ~annoyed | 4.07 |
 | b0513b102188b76d | scenes.2-e38c6394 | npc.office_lunch_crowd | dry | wasm en-us+klatt2 p65 s171 | 2.74 |
 | b1990e8554364374 | mission.6-231b3ee3 | npc.office_lunch_crowd | suspicious | wasm en-us+m2 p45 s174 ~worried | 4.05 |
-| 02aa1fbc8034a48f | barks.8-d7fd0775 | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 3.20 |
-| 06c74158f97e40ef | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 2.93 |
-| 0a86608e6e6c4373 | barks.8-d7fd0775 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 2.09 |
-| 0cc5c1046f6aaf21 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.34 |
-| 1539f11e1b64b997 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.41 |
-| 15f05a5e06fa5fc9 | barks.9-5771f2aa | npc.office | impressed | wasm en-us+klatt5 p51 s165 ~annoyed | 1.94 |
-| 1ad9ef983f8f29ab | barks.9-5771f2aa | npc.office | contemptuous | wasm en-us+klatt5 p51 s165 ~cold | 2.27 |
-| 1ba2f6dd9ac30b6e | barks.8-d7fd0775 | npc.office | scared | wasm en-us+klatt5 p51 s165 ~panicked | 3.26 |
-| 1f03ed456fce1614 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.47 |
-| 2abd0503973704ca | barks.9-5771f2aa | npc.office | alarmed | wasm en-us+klatt5 p51 s165 | 2.40 |
-| 2d70546d503d9754 | barks.8-d7fd0775 | npc.office | scared | wasm en-us+klatt5 p51 s165 ~panicked | 2.71 |
-| 2e3dead9b784ac80 | barks.8-d7fd0775 | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 1.97 |
-| 35b1223383d4bca0 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.97 |
-| 36242d6ee4676a75 | barks.8-d7fd0775 | npc.office | softening | wasm en-us+klatt5 p51 s165 ~soft | 4.18 |
-| 36da195198d8227e | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.33 |
-| 398e0d1c733c02d7 | barks.8-d7fd0775 | npc.office | tired | wasm en-us+klatt5 p51 s165 | 5.54 |
-| 3a2629414047c01a | barks.8-d7fd0775 | npc.office | alarmed | wasm en-us+klatt5 p51 s165 | 2.37 |
-| 3a44c6154d225e68 | barks.8-d7fd0775 | npc.office | hurt | wasm en-us+klatt5 p51 s165 ~sad | 4.72 |
-| 3da88f7c3d20a021 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.19 |
-| 4a872e1807d08a3f | barks.8-d7fd0775 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 2.68 |
-| 4afe08dc8129d13b | barks.8-d7fd0775 | npc.office | provoking | wasm en-us+klatt5 p51 s165 ~angry | 3.01 |
-| 53d11a276bdd6730 | barks.8-d7fd0775 | npc.office | low | wasm en-us+klatt5 p51 s165 | 5.16 |
-| 5df7397ccd5515a1 | barks.8-d7fd0775 | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 3.66 |
-| 5f6a0aa176a78b7a | barks.8-d7fd0775 | npc.office | formal | wasm en-us+klatt5 p51 s165 | 2.58 |
-| 65ae893bee84ff38 | barks.9-5771f2aa | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 2.79 |
-| 66e2c1c27793a805 | barks.8-d7fd0775 | npc.office | weary | wasm en-us+klatt5 p51 s165 | 4.10 |
-| 699e2af8f9354c89 | barks.9-5771f2aa | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 3.66 |
-| 7008b5e57d09c59c | barks.8-d7fd0775 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 3.14 |
-| 71b228a99e8f4a60 | barks.8-d7fd0775 | npc.office | smug | wasm en-us+klatt5 p51 s165 | 5.08 |
-| 72fccf66b534efef | barks.8-d7fd0775 | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 2.08 |
-| 733c54486e858c67 | barks.9-5771f2aa | npc.office | whispering | wasm en-us+klatt5 p51 s165 | 2.56 |
-| 734ed64fac20e94c | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 2.97 |
-| 7ec75d00f17ab293 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.96 |
-| 804836e498864d1b | barks.9-5771f2aa | npc.office | envious | wasm en-us+klatt5 p51 s165 | 3.58 |
-| 81a5199bca42a680 | barks.8-d7fd0775 | npc.office | worried | wasm en-us+klatt5 p51 s165 | 2.67 |
-| 8612d97244e3e3ed | barks.9-5771f2aa | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 3.16 |
-| 888f43b0306986f7 | barks.9-5771f2aa | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 2.91 |
-| 909ee032c2a45a01 | barks.8-d7fd0775 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 2.47 |
-| 90a79fe6f229ce79 | barks.8-d7fd0775 | npc.office | grateful | wasm en-us+klatt5 p51 s165 ~soft | 3.93 |
-| 934cca97555005c0 | barks.8-d7fd0775 | npc.office | cold | wasm en-us+klatt5 p51 s165 | 3.35 |
-| 9b197b6820562095 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.21 |
-| 9f3641843fcf0367 | barks.8-d7fd0775 | npc.office | low | wasm en-us+klatt5 p51 s165 | 3.65 |
-| 9ff0f2f8872e6a2d | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 5.49 |
-| a15a46bded68f5cc | barks.8-d7fd0775 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 3.51 |
-| a1762f879c583592 | barks.8-d7fd0775 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 2.34 |
-| a88f01872647a7ca | barks.8-d7fd0775 | npc.office | grudging | wasm en-us+klatt5 p51 s165 ~dry | 2.60 |
-| ae8d6e802baea035 | barks.8-d7fd0775 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 0.70 |
-| b10be1c0d3465035 | barks.8-d7fd0775 | npc.office | angry | wasm en-us+klatt5 p51 s165 | 3.07 |
-| b559ddac082c29c1 | barks.8-d7fd0775 | npc.office | sly | wasm en-us+klatt5 p51 s165 ~quiet | 3.53 |
-| bd611744ef1b3843 | barks.8-d7fd0775 | npc.office | tired | wasm en-us+klatt5 p51 s165 | 4.21 |
-| c04917e4afa5e091 | barks.8-d7fd0775 | npc.office | smug | wasm en-us+klatt5 p51 s165 | 3.97 |
-| c1f521e0a2e2053f | barks.8-d7fd0775 | npc.office | concerned | wasm en-us+klatt5 p51 s165 | 3.50 |
-| c221003cecad56d5 | barks.8-d7fd0775 | npc.office | polite | wasm en-us+klatt5 p51 s165 ~friendly | 3.46 |
-| c4581e0270956f89 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 4.59 |
-| c6983f2011d1cdeb | barks.8-d7fd0775 | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 3.28 |
-| c6b4f4ad891430f6 | barks.9-5771f2aa | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 2.86 |
-| cb9ad6db4f1c3efc | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.17 |
-| cec8b9596714a9b2 | barks.8-d7fd0775 | npc.office | weary | wasm en-us+klatt5 p51 s165 | 3.85 |
-| d1190fb786d50904 | barks.8-d7fd0775 | npc.office | low | wasm en-us+klatt5 p51 s165 | 4.65 |
-| d24cd92f0b52f64e | barks.8-d7fd0775 | npc.office | tired | wasm en-us+klatt5 p51 s165 | 4.81 |
-| d3d5e65a315a5bb9 | barks.8-d7fd0775 | npc.office | worried | wasm en-us+klatt5 p51 s165 | 3.55 |
-| d478becc06e57ce3 | barks.8-d7fd0775 | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 4.49 |
-| d747765c634737d3 | barks.9-5771f2aa | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.67 |
-| d7691cb719634a20 | barks.8-d7fd0775 | npc.office | indignant | wasm en-us+klatt5 p51 s165 ~annoyed | 2.52 |
-| d7dfffc8eefae6f3 | barks.8-d7fd0775 | npc.office | cold | wasm en-us+klatt5 p51 s165 | 2.78 |
-| d8146688effb8091 | barks.9-5771f2aa | npc.office | puzzled | wasm en-us+klatt5 p51 s165 ~worried | 3.99 |
-| dc54cee5c2ff6842 | barks.8-d7fd0775 | npc.office | alarmed | wasm en-us+klatt5 p51 s165 | 3.09 |
-| dec7e06533d9b740 | barks.8-d7fd0775 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 3.41 |
-| df82cdd80ee5a985 | barks.9-5771f2aa | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 2.02 |
-| e154306ee2870a97 | barks.9-5771f2aa | npc.office | puzzled | wasm en-us+klatt5 p51 s165 ~worried | 3.52 |
-| e183f4935be3b740 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 2.47 |
-| e2012b2f6e63a506 | barks.8-d7fd0775 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 3.70 |
-| e63649ff5984da76 | barks.8-d7fd0775 | npc.office | alarmed | wasm en-us+klatt5 p51 s165 | 2.61 |
-| f10884734ff04e4c | barks.8-d7fd0775 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 3.46 |
-| f219af5ae5c8c11d | barks.8-d7fd0775 | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 3.80 |
-| f2c079da05440d11 | barks.8-d7fd0775 | npc.office | cold | wasm en-us+klatt5 p51 s165 | 2.89 |
-| f3fc352298e1b221 | barks.8-d7fd0775 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 4.28 |
-| f625fd078c3c9176 | barks.9-5771f2aa | npc.office | dry | wasm en-us+klatt5 p51 s165 | 2.17 |
-| f7bdb7b57911658a | barks.8-d7fd0775 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 2.64 |
-| f89a1f64fa0074b3 | barks.9-5771f2aa | npc.office | startled | wasm en-us+klatt5 p51 s165 | 3.10 |
-| f930059b14e9501a | barks.9-5771f2aa | npc.office | startled | wasm en-us+klatt5 p51 s165 | 1.47 |
-| fbd5e6e834ed22ed | barks.8-d7fd0775 | npc.office | tired | wasm en-us+klatt5 p51 s165 | 3.93 |
-| fe4e7d79173bd2ce | barks.8-d7fd0775 | npc.office | tired | wasm en-us+m1 p42 s171 | 6.00 |
-| ff3f1a843b8310ff | barks.8-d7fd0775 | npc.office | furious | wasm en-us+klatt5 p51 s165 ~angry | 2.40 |
+| 02aa1fbc8034a48f | barks.9-e2b16511 | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 3.20 |
+| 06c74158f97e40ef | barks.8-203014d8 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 2.93 |
+| 0a86608e6e6c4373 | barks.8-203014d8 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 2.09 |
+| 0b1a5179f86ec11e | barks.9-e2b16511 | npc.office | tense | wasm en-us+klatt5 p51 s165 ~worried | 3.46 |
+| 0c1c15003f2f3871 | barks.8-203014d8 | npc.office | concerned | wasm en-us+klatt5 p51 s165 | 3.27 |
+| 0cc5c1046f6aaf21 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.34 |
+| 1539f11e1b64b997 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.41 |
+| 15f05a5e06fa5fc9 | barks.9-e2b16511 | npc.office | impressed | wasm en-us+klatt5 p51 s165 ~annoyed | 1.94 |
+| 16bb2e8eda69f761 | barks.9-e2b16511 | npc.office | suspicious | wasm en-us+klatt5 p51 s165 ~worried | 2.51 |
+| 1ad9ef983f8f29ab | barks.9-e2b16511 | npc.office | contemptuous | wasm en-us+klatt5 p51 s165 ~cold | 2.27 |
+| 1ba2f6dd9ac30b6e | barks.9-e2b16511 | npc.office | scared | wasm en-us+klatt5 p51 s165 ~panicked | 3.26 |
+| 1db2aa83ada38822 | barks.9-e2b16511 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 2.66 |
+| 1f03ed456fce1614 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.47 |
+| 1f413a3936267808 | barks.8-203014d8 | npc.office | indignant | wasm en-us+klatt5 p51 s165 ~annoyed | 3.50 |
+| 293c1db8f1f1b1ab | barks.9-e2b16511 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 3.74 |
+| 29d611fcc3e76627 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.63 |
+| 2abd0503973704ca | barks.9-e2b16511 | npc.office | alarmed | wasm en-us+klatt5 p51 s165 | 2.40 |
+| 2d70546d503d9754 | barks.9-e2b16511 | npc.office | scared | wasm en-us+klatt5 p51 s165 ~panicked | 2.71 |
+| 2e3dead9b784ac80 | barks.9-e2b16511 | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 1.97 |
+| 35b1223383d4bca0 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.97 |
+| 36242d6ee4676a75 | barks.9-e2b16511 | npc.office | softening | wasm en-us+klatt5 p51 s165 ~soft | 4.18 |
+| 3627ca0e5fc940d5 | barks.9-e2b16511 | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 3.54 |
+| 36da195198d8227e | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.33 |
+| 38b0eed0616d32e3 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.25 |
+| 38be5cc414813055 | barks.8-203014d8 | npc.office | alarmed | wasm en-us+klatt5 p51 s165 | 1.85 |
+| 398e0d1c733c02d7 | barks.9-e2b16511 | npc.office | tired | wasm en-us+klatt5 p51 s165 | 5.54 |
+| 3a2629414047c01a | barks.8-203014d8 | npc.office | alarmed | wasm en-us+klatt5 p51 s165 | 2.37 |
+| 3a44c6154d225e68 | barks.9-e2b16511 | npc.office | hurt | wasm en-us+klatt5 p51 s165 ~sad | 4.72 |
+| 3c9542f12bd4cf2e | barks.9-e2b16511 | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 3.35 |
+| 3da88f7c3d20a021 | barks.8-203014d8 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.19 |
+| 43db4bd5f3284b08 | barks.8-203014d8 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 2.79 |
+| 4a872e1807d08a3f | barks.8-203014d8 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 2.68 |
+| 4afe08dc8129d13b | barks.8-203014d8 | npc.office | provoking | wasm en-us+klatt5 p51 s165 ~angry | 3.01 |
+| 4f983b757a19a714 | barks.9-e2b16511 | npc.office | appraising | wasm en-us+klatt5 p51 s165 | 3.73 |
+| 53d11a276bdd6730 | barks.9-e2b16511 | npc.office | low | wasm en-us+klatt5 p51 s165 | 5.16 |
+| 550c853498d63675 | barks.8-203014d8 | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 3.48 |
+| 56dafb4e8ce80e57 | barks.9-e2b16511 | npc.office | envious | wasm en-us+klatt5 p51 s165 | 2.65 |
+| 58ac0f4563efb570 | barks.8-203014d8 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 2.35 |
+| 5df7397ccd5515a1 | barks.9-e2b16511 | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 3.66 |
+| 5f6a0aa176a78b7a | barks.9-e2b16511 | npc.office | formal | wasm en-us+klatt5 p51 s165 | 2.58 |
+| 5fcf210ba59e5758 | barks.8-203014d8 | npc.office | sympathetic | wasm en-us+klatt5 p51 s165 | 3.63 |
+| 6022ad2f95892f82 | barks.9-e2b16511 | npc.office | hushed | wasm en-us+klatt5 p51 s165 | 3.86 |
+| 62e13da9adb4067c | barks.9-e2b16511 | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 3.13 |
+| 65ae893bee84ff38 | barks.9-e2b16511 | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 2.79 |
+| 66e2c1c27793a805 | barks.9-e2b16511 | npc.office | weary | wasm en-us+klatt5 p51 s165 | 4.10 |
+| 699e2af8f9354c89 | barks.9-e2b16511 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 3.66 |
+| 7008b5e57d09c59c | barks.9-e2b16511 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 3.14 |
+| 71ac705b2b5f0022 | barks.8-203014d8 | npc.office | shaken | wasm en-us+klatt5 p51 s165 ~worried | 3.30 |
+| 71b228a99e8f4a60 | barks.9-e2b16511 | npc.office | smug | wasm en-us+klatt5 p51 s165 | 5.08 |
+| 72fccf66b534efef | barks.9-e2b16511 | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 2.08 |
+| 733c54486e858c67 | barks.9-e2b16511 | npc.office | whispering | wasm en-us+klatt5 p51 s165 | 2.56 |
+| 734ed64fac20e94c | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 2.97 |
+| 7ec75d00f17ab293 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.96 |
+| 804836e498864d1b | barks.9-e2b16511 | npc.office | envious | wasm en-us+klatt5 p51 s165 | 3.58 |
+| 81a5199bca42a680 | barks.9-e2b16511 | npc.office | worried | wasm en-us+klatt5 p51 s165 | 2.67 |
+| 836854c3d15c067c | barks.9-e2b16511 | npc.office | startled | wasm en-us+klatt5 p51 s165 | 2.54 |
+| 8612d97244e3e3ed | barks.9-e2b16511 | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 3.16 |
+| 888f43b0306986f7 | barks.9-e2b16511 | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 2.91 |
+| 8f93d7e9f3f2a578 | barks.8-203014d8 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 1.32 |
+| 905a2acacf927013 | barks.9-e2b16511 | npc.office | sour | wasm en-us+klatt5 p51 s165 ~annoyed | 2.61 |
+| 909ee032c2a45a01 | barks.9-e2b16511 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 2.47 |
+| 90a79fe6f229ce79 | barks.9-e2b16511 | npc.office | grateful | wasm en-us+klatt5 p51 s165 ~soft | 3.93 |
+| 921538f58fa23244 | barks.9-e2b16511 | npc.office | weary | wasm en-us+klatt5 p51 s165 | 3.94 |
+| 934cca97555005c0 | barks.9-e2b16511 | npc.office | cold | wasm en-us+klatt5 p51 s165 | 3.35 |
+| 94b6e1135c545f7a | barks.9-e2b16511 | npc.office | hushed | wasm en-us+klatt5 p51 s165 | 2.31 |
+| 9b197b6820562095 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.21 |
+| 9f3641843fcf0367 | barks.9-e2b16511 | npc.office | low | wasm en-us+klatt5 p51 s165 | 3.65 |
+| 9ff0f2f8872e6a2d | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 5.49 |
+| a15a46bded68f5cc | barks.9-e2b16511 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 3.51 |
+| a1762f879c583592 | barks.9-e2b16511 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 2.34 |
+| a3f4329a82c11d97 | barks.9-e2b16511 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 3.55 |
+| a88f01872647a7ca | barks.8-203014d8 | npc.office | grudging | wasm en-us+klatt5 p51 s165 ~dry | 2.60 |
+| ae8d6e802baea035 | barks.8-203014d8 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 0.70 |
+| b10be1c0d3465035 | barks.9-e2b16511 | npc.office | angry | wasm en-us+klatt5 p51 s165 | 3.07 |
+| b2f2a95d3d079638 | barks.8-203014d8 | npc.office | furious | wasm en-us+klatt5 p51 s165 ~angry | 2.25 |
+| b559ddac082c29c1 | barks.9-e2b16511 | npc.office | sly | wasm en-us+klatt5 p51 s165 ~quiet | 3.53 |
+| b97b506ae1f2d729 | barks.9-e2b16511 | npc.office | shaken | wasm en-us+klatt5 p51 s165 ~worried | 2.49 |
+| bd611744ef1b3843 | barks.9-e2b16511 | npc.office | tired | wasm en-us+klatt5 p51 s165 | 4.21 |
+| c04917e4afa5e091 | barks.9-e2b16511 | npc.office | smug | wasm en-us+klatt5 p51 s165 | 3.97 |
+| c1256a8a419fa791 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.49 |
+| c1f521e0a2e2053f | barks.8-203014d8 | npc.office | concerned | wasm en-us+klatt5 p51 s165 | 3.50 |
+| c221003cecad56d5 | barks.9-e2b16511 | npc.office | polite | wasm en-us+klatt5 p51 s165 ~friendly | 3.46 |
+| c4581e0270956f89 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 4.59 |
+| c6983f2011d1cdeb | barks.9-e2b16511 | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 3.28 |
+| c6b4f4ad891430f6 | barks.9-e2b16511 | npc.office | nervous | wasm en-us+klatt5 p51 s165 ~worried | 2.86 |
+| cb9ad6db4f1c3efc | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.17 |
+| cd12455787892704 | barks.9-e2b16511 | npc.office | hushed | wasm en-us+klatt5 p51 s165 | 3.07 |
+| cd8dd667ff3cad68 | barks.9-e2b16511 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 1.88 |
+| cec8b9596714a9b2 | barks.9-e2b16511 | npc.office | weary | wasm en-us+klatt5 p51 s165 | 3.85 |
+| d1190fb786d50904 | barks.9-e2b16511 | npc.office | low | wasm en-us+klatt5 p51 s165 | 4.65 |
+| d24cd92f0b52f64e | barks.9-e2b16511 | npc.office | tired | wasm en-us+klatt5 p51 s165 | 4.81 |
+| d29531bf5413ad6e | barks.9-e2b16511 | npc.office | tense | wasm en-us+klatt5 p51 s165 ~worried | 2.99 |
+| d37770e0fe511a6d | barks.8-203014d8 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 2.49 |
+| d3d5e65a315a5bb9 | barks.8-203014d8 | npc.office | worried | wasm en-us+klatt5 p51 s165 | 3.55 |
+| d42581e50d3bcbc4 | barks.8-203014d8 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 4.54 |
+| d478becc06e57ce3 | barks.9-e2b16511 | npc.office | brisk | wasm en-us+klatt5 p51 s165 | 4.49 |
+| d747765c634737d3 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 3.67 |
+| d7691cb719634a20 | barks.8-203014d8 | npc.office | indignant | wasm en-us+klatt5 p51 s165 ~annoyed | 2.52 |
+| d7dfffc8eefae6f3 | barks.8-203014d8 | npc.office | cold | wasm en-us+klatt5 p51 s165 | 2.78 |
+| d8146688effb8091 | barks.9-e2b16511 | npc.office | puzzled | wasm en-us+klatt5 p51 s165 ~worried | 3.99 |
+| d91c1f202c8f38b7 | barks.9-e2b16511 | npc.office | tense | wasm en-us+klatt5 p51 s165 ~worried | 3.07 |
+| dc54cee5c2ff6842 | barks.9-e2b16511 | npc.office | alarmed | wasm en-us+klatt5 p51 s165 | 3.09 |
+| dec7e06533d9b740 | barks.9-e2b16511 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 3.41 |
+| df82cdd80ee5a985 | barks.9-e2b16511 | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 2.02 |
+| e154306ee2870a97 | barks.9-e2b16511 | npc.office | puzzled | wasm en-us+klatt5 p51 s165 ~worried | 3.52 |
+| e183f4935be3b740 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 2.47 |
+| e2012b2f6e63a506 | barks.9-e2b16511 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 3.70 |
+| e63649ff5984da76 | barks.9-e2b16511 | npc.office | alarmed | wasm en-us+klatt5 p51 s165 | 2.61 |
+| f10884734ff04e4c | barks.9-e2b16511 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 3.46 |
+| f219af5ae5c8c11d | barks.9-e2b16511 | npc.office | friendly | wasm en-us+klatt5 p51 s165 | 3.80 |
+| f2c079da05440d11 | barks.8-203014d8 | npc.office | cold | wasm en-us+klatt5 p51 s165 | 2.89 |
+| f3fc352298e1b221 | barks.9-e2b16511 | npc.office | wry | wasm en-us+klatt5 p51 s165 | 4.28 |
+| f625fd078c3c9176 | barks.9-e2b16511 | npc.office | dry | wasm en-us+klatt5 p51 s165 | 2.17 |
+| f7bdb7b57911658a | barks.9-e2b16511 | npc.office | annoyed | wasm en-us+klatt5 p51 s165 | 2.64 |
+| f89a1f64fa0074b3 | barks.9-e2b16511 | npc.office | startled | wasm en-us+klatt5 p51 s165 | 3.10 |
+| f930059b14e9501a | barks.9-e2b16511 | npc.office | startled | wasm en-us+klatt5 p51 s165 | 1.47 |
+| f969983ea489678b | barks.9-e2b16511 | npc.office | startled | wasm en-us+klatt5 p51 s165 | 2.52 |
+| fbd5e6e834ed22ed | barks.9-e2b16511 | npc.office | tired | wasm en-us+klatt5 p51 s165 | 3.93 |
+| fe4e7d79173bd2ce | barks.9-e2b16511 | npc.office | tired | wasm en-us+m1 p42 s171 | 6.00 |
+| ff3f1a843b8310ff | barks.9-e2b16511 | npc.office | furious | wasm en-us+klatt5 p51 s165 ~angry | 2.40 |
 | 68d03de09f860709 | scenes.0-4e3bb25f | npc.parish_priest | hopeful | wasm en-us+klatt3 p37 s164 ~soft | 5.67 |
 | d25e0910ad1e1fab | scenes.0-4e3bb25f | npc.parish_priest | dry | wasm en-us+klatt3 p37 s164 | 4.61 |
 | 2132376ded2c7f74 | misc.2-eb337d65 | npc.park_dealer | winded | wasm en-us+klatt4 p66 s171 ~urgent | 2.52 |
@@ -7161,56 +7248,99 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | aa5e36bcfcf70ddf | scenes.3-e35f1bb7 | npc.park_sleeper | angry | wasm en-us+klatt2 p67 s172 | 2.18 |
 | d93d2cbf45746088 | scenes.3-e35f1bb7 | npc.park_sleeper | angry | wasm en-us+m4 p43 s172 | 2.70 |
 | de25d82c3ae6320d | scenes.2-e38c6394 | npc.park_sleeper | grumpy | wasm en-us+m2 p36 s158 ~annoyed | 3.17 |
-| 08c70377182e5dda | barks.9-5771f2aa | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.30 |
-| 0b27bbf39c8a9dc0 | barks.9-5771f2aa | npc.park | low | wasm en-us+klatt5 p39 s159 | 3.36 |
-| 121921952a77d74a | barks.9-5771f2aa | npc.park | dry | wasm en-us+klatt5 p39 s159 | 4.53 |
-| 13448553c76e235a | barks.9-5771f2aa | npc.park | tired | wasm en-us+klatt5 p39 s159 | 3.71 |
-| 13e100c75a900e78 | barks.9-5771f2aa | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.11 |
-| 170947f04f53f273 | barks.9-5771f2aa | npc.park | tired | wasm en-us+klatt5 p39 s159 | 3.73 |
-| 1752803770bd649c | barks.9-5771f2aa | npc.park | grateful | wasm en-us+klatt5 p39 s159 ~soft | 3.98 |
-| 1cebd9ce7596220f | barks.9-5771f2aa | npc.park | alarmed | wasm en-us+klatt5 p39 s159 | 2.38 |
-| 1d3f4108112da273 | barks.9-5771f2aa | npc.park | weary | wasm en-us+klatt5 p39 s159 | 4.49 |
-| 252b1727d7f427ce | barks.9-5771f2aa | npc.park | tired | wasm en-us+klatt5 p39 s159 | 6.21 |
-| 2c462be5fdb8fe96 | barks.9-5771f2aa | npc.park | dry | wasm en-us+klatt5 p39 s159 | 2.05 |
-| 3391358e13a73e23 | barks.9-5771f2aa | npc.park | friendly | wasm en-us+klatt5 p39 s159 | 2.52 |
-| 35adaee450b96d15 | barks.9-5771f2aa | npc.park | tired | wasm en-us+klatt5 p39 s159 | 3.36 |
-| 39df568916d87288 | barks.9-5771f2aa | npc.park | furious | wasm en-us+klatt5 p39 s159 ~angry | 3.26 |
-| 5700751477765e57 | barks.9-5771f2aa | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.21 |
-| 57a5837ddc056de6 | barks.9-5771f2aa | npc.park | annoyed | wasm en-us+klatt5 p39 s159 | 2.17 |
-| 5acf090885c4a98b | barks.9-5771f2aa | npc.park | weary | wasm en-us+klatt5 p39 s159 | 3.35 |
-| 637a44d1a2d0d7cc | barks.9-5771f2aa | npc.park | wry | wasm en-us+klatt5 p39 s159 | 5.39 |
-| 64cd1bc7476689b4 | barks.9-5771f2aa | npc.park | softening | wasm en-us+klatt5 p39 s159 ~soft | 4.80 |
-| 6f1d9997927bb532 | barks.9-5771f2aa | npc.park | low | wasm en-us+klatt5 p39 s159 | 4.44 |
-| 71f00f713b4b4f90 | barks.9-5771f2aa | npc.park | grudging | wasm en-us+klatt5 p39 s159 ~dry | 2.92 |
-| 7b8b5ea98be1ee3e | barks.9-5771f2aa | npc.park | contemptuous | wasm en-us+klatt5 p39 s159 ~cold | 1.69 |
-| 813c716c52407e5f | barks.9-5771f2aa | npc.park | annoyed | wasm en-us+klatt5 p39 s159 | 2.82 |
-| 85091f23d2fc6462 | barks.9-5771f2aa | npc.park | provoking | wasm en-us+klatt5 p39 s159 ~angry | 3.00 |
-| 85878a201f8bbc0f | barks.9-5771f2aa | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.28 |
-| 8d3d1f19a611ba40 | barks.9-5771f2aa | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.90 |
-| 96c46b2b4edb3a48 | barks.9-5771f2aa | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.83 |
-| 972625dd92b394e8 | barks.9-5771f2aa | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.91 |
-| a1e04a1eaf4a72db | barks.9-5771f2aa | npc.park | tired | wasm en-us+klatt5 p39 s159 | 3.30 |
-| a68b20a2b0fdc769 | barks.9-5771f2aa | npc.park | easy | wasm en-us+klatt5 p39 s159 | 4.65 |
-| adc6678c5f35b199 | barks.9-5771f2aa | npc.park | tired | wasm en-us+klatt5 p39 s159 | 4.20 |
-| b22bfae517669a2c | barks.9-5771f2aa | npc.park | low | wasm en-us+klatt5 p39 s159 | 4.24 |
-| b4a73241411995fe | barks.9-5771f2aa | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.34 |
-| b530c017cbbb712e | barks.9-5771f2aa | npc.park | furious | wasm en-us+klatt5 p39 s159 ~angry | 2.24 |
-| b75b010312d43b5e | barks.9-5771f2aa | npc.park | friendly | wasm en-us+klatt5 p39 s159 | 4.15 |
-| bec44544ad1aa8b1 | barks.9-5771f2aa | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.91 |
-| bfe1dd18f66d04f9 | barks.9-5771f2aa | npc.park | weary | wasm en-us+klatt5 p39 s159 | 4.65 |
-| c47f52986ab423e1 | barks.9-5771f2aa | npc.park | wry | wasm en-us+klatt5 p39 s159 | 4.24 |
-| ce7bf0c88bf18c4f | barks.9-5771f2aa | npc.park | cold | wasm en-us+klatt5 p39 s159 | 3.64 |
-| d0fbd087647ca3b0 | barks.9-5771f2aa | npc.park | hurt | wasm en-us+klatt5 p39 s159 ~sad | 4.63 |
-| d3c6f21c29572fdb | barks.9-5771f2aa | npc.park | suspicious | wasm en-us+klatt5 p39 s159 ~worried | 3.08 |
-| d418814f02cd157e | barks.9-5771f2aa | npc.park | low | wasm en-us+klatt5 p39 s159 | 5.96 |
-| d60d8a58687499bb | barks.9-5771f2aa | npc.park | kind | wasm en-us+klatt5 p39 s159 ~soft | 4.27 |
-| d708d510a2616f99 | barks.9-5771f2aa | npc.park | dry | wasm en-us+klatt5 p39 s159 | 2.53 |
-| dd373cd906f038f2 | barks.9-5771f2aa | npc.park | annoyed | wasm en-us+klatt5 p39 s159 | 2.47 |
-| df2a5d565937efaf | barks.9-5771f2aa | npc.park | worried | wasm en-us+klatt5 p39 s159 | 2.38 |
-| e2ac1a750c453490 | barks.9-5771f2aa | npc.park | grumbling | wasm en-us+klatt5 p39 s159 ~annoyed | 3.75 |
-| e850d7646e9448d1 | barks.9-5771f2aa | npc.park | low | wasm en-us+klatt5 p39 s159 | 5.06 |
-| e87ad843ba418c16 | barks.9-5771f2aa | npc.park | low | wasm en-us+klatt5 p39 s159 | 4.59 |
-| f70caca0dbe97679 | barks.9-5771f2aa | npc.park | scared | wasm en-us+klatt5 p39 s159 ~panicked | 2.60 |
+| 08c70377182e5dda | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.30 |
+| 0b27bbf39c8a9dc0 | barks.10-b434e8c2 | npc.park | low | wasm en-us+klatt5 p39 s159 | 3.36 |
+| 0e00ee02fed76693 | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 4.11 |
+| 10d069b1928a5eb6 | barks.10-b434e8c2 | npc.park | annoyed | wasm en-us+klatt5 p39 s159 | 1.99 |
+| 13448553c76e235a | barks.10-b434e8c2 | npc.park | tired | wasm en-us+klatt5 p39 s159 | 3.71 |
+| 13e100c75a900e78 | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.11 |
+| 153495f28117cb2d | barks.10-b434e8c2 | npc.park | hushed | wasm en-us+klatt5 p39 s159 | 3.20 |
+| 170947f04f53f273 | barks.10-b434e8c2 | npc.park | tired | wasm en-us+klatt5 p39 s159 | 3.73 |
+| 1752803770bd649c | barks.10-b434e8c2 | npc.park | grateful | wasm en-us+klatt5 p39 s159 ~soft | 3.98 |
+| 1cebd9ce7596220f | barks.10-b434e8c2 | npc.park | alarmed | wasm en-us+klatt5 p39 s159 | 2.38 |
+| 1d3f4108112da273 | barks.10-b434e8c2 | npc.park | weary | wasm en-us+klatt5 p39 s159 | 4.49 |
+| 1f172180210c36fb | barks.10-b434e8c2 | npc.park | hushed | wasm en-us+klatt5 p39 s159 | 2.74 |
+| 2c462be5fdb8fe96 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 2.05 |
+| 3391358e13a73e23 | barks.10-b434e8c2 | npc.park | friendly | wasm en-us+klatt5 p39 s159 | 2.52 |
+| 353434b6a88fd379 | barks.10-b434e8c2 | npc.park | sour | wasm en-us+klatt5 p39 s159 ~annoyed | 1.92 |
+| 35adaee450b96d15 | barks.10-b434e8c2 | npc.park | tired | wasm en-us+klatt5 p39 s159 | 3.36 |
+| 35c32f462b91a75d | barks.10-b434e8c2 | npc.park | weary | wasm en-us+klatt5 p39 s159 | 5.83 |
+| 39df568916d87288 | barks.10-b434e8c2 | npc.park | furious | wasm en-us+klatt5 p39 s159 ~angry | 3.26 |
+| 3c7fef512de010ee | barks.10-b434e8c2 | npc.park | hurt | wasm en-us+klatt5 p39 s159 ~sad | 3.30 |
+| 425dad8aa87d67cd | barks.10-b434e8c2 | npc.park | weary | wasm en-us+klatt5 p39 s159 | 3.43 |
+| 4bd51184ee879813 | barks.10-b434e8c2 | npc.park | nervous | wasm en-us+klatt5 p39 s159 ~worried | 3.94 |
+| 53f13cca0cb7eed9 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.29 |
+| 5700751477765e57 | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.21 |
+| 57a5837ddc056de6 | barks.10-b434e8c2 | npc.park | annoyed | wasm en-us+klatt5 p39 s159 | 2.17 |
+| 57e3fb1a4b1a6093 | barks.10-b434e8c2 | npc.park | low | wasm en-us+klatt5 p39 s159 | 4.00 |
+| 5acf090885c4a98b | barks.10-b434e8c2 | npc.park | weary | wasm en-us+klatt5 p39 s159 | 3.35 |
+| 5f14143d201b2066 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 4.58 |
+| 5fd3be133ac07334 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 2.92 |
+| 614f42a726b49e0c | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 4.50 |
+| 643da4d60f870233 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.01 |
+| 64cd1bc7476689b4 | barks.10-b434e8c2 | npc.park | softening | wasm en-us+klatt5 p39 s159 ~soft | 4.80 |
+| 6b06d12d692ee40a | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 4.24 |
+| 6b0bf69d791725f0 | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.68 |
+| 6f1d9997927bb532 | barks.10-b434e8c2 | npc.park | low | wasm en-us+klatt5 p39 s159 | 4.44 |
+| 71f00f713b4b4f90 | barks.10-b434e8c2 | npc.park | grudging | wasm en-us+klatt5 p39 s159 ~dry | 2.92 |
+| 7b8b5ea98be1ee3e | barks.10-b434e8c2 | npc.park | contemptuous | wasm en-us+klatt5 p39 s159 ~cold | 1.69 |
+| 7f9e33bc41aaef8b | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 2.17 |
+| 804793d6a975f7cf | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.62 |
+| 80ae4236c808b8cd | barks.10-b434e8c2 | npc.park | concerned | wasm en-us+klatt5 p39 s159 | 2.77 |
+| 813c716c52407e5f | barks.10-b434e8c2 | npc.park | annoyed | wasm en-us+klatt5 p39 s159 | 2.82 |
+| 85091f23d2fc6462 | barks.10-b434e8c2 | npc.park | provoking | wasm en-us+klatt5 p39 s159 ~angry | 3.00 |
+| 85878a201f8bbc0f | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.28 |
+| 88a4f293f3ede8ca | barks.10-b434e8c2 | npc.park | shaken | wasm en-us+klatt5 p39 s159 ~worried | 3.28 |
+| 8a3bf6438fc3a18a | barks.10-b434e8c2 | npc.park | friendly | wasm en-us+klatt5 p39 s159 | 2.78 |
+| 8ba8c91c122355a5 | barks.10-b434e8c2 | npc.park | nervous | wasm en-us+klatt5 p39 s159 ~worried | 3.17 |
+| 8d3d1f19a611ba40 | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.90 |
+| 8e2484d5c41934c0 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.44 |
+| 8e992ce6746fb19f | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 2.85 |
+| 96c46b2b4edb3a48 | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.83 |
+| 972625dd92b394e8 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.91 |
+| a135cc43428a5454 | barks.10-b434e8c2 | npc.park | sour | wasm en-us+klatt5 p39 s159 ~annoyed | 2.84 |
+| a1e04a1eaf4a72db | barks.10-b434e8c2 | npc.park | tired | wasm en-us+klatt5 p39 s159 | 3.30 |
+| a284c8ec4e72b26f | barks.10-b434e8c2 | npc.park | annoyed | wasm en-us+klatt5 p39 s159 | 2.00 |
+| a68b20a2b0fdc769 | barks.10-b434e8c2 | npc.park | easy | wasm en-us+klatt5 p39 s159 | 4.65 |
+| a6ae1782c0223115 | barks.11-9f6d3bb9 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 2.98 |
+| a7e1d5c1bf30edf8 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.76 |
+| aa834d3ff5e29f6a | barks.10-b434e8c2 | npc.park | nervous | wasm en-us+klatt5 p39 s159 ~worried | 3.04 |
+| acee30d25a8552b5 | barks.10-b434e8c2 | npc.park | tense | wasm en-us+klatt5 p39 s159 ~worried | 3.24 |
+| adc6678c5f35b199 | barks.10-b434e8c2 | npc.park | tired | wasm en-us+klatt5 p39 s159 | 4.20 |
+| ae407759dd90db66 | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.82 |
+| b22bfae517669a2c | barks.10-b434e8c2 | npc.park | low | wasm en-us+klatt5 p39 s159 | 4.24 |
+| b4a73241411995fe | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.34 |
+| b530c017cbbb712e | barks.10-b434e8c2 | npc.park | furious | wasm en-us+klatt5 p39 s159 ~angry | 2.24 |
+| b9f0b0dae908bf6b | barks.10-b434e8c2 | npc.park | startled | wasm en-us+klatt5 p39 s159 | 2.85 |
+| bec44544ad1aa8b1 | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 3.91 |
+| bf9df92c91f77073 | barks.10-b434e8c2 | npc.park | friendly | wasm en-us+klatt5 p39 s159 | 3.65 |
+| bfe1dd18f66d04f9 | barks.10-b434e8c2 | npc.park | weary | wasm en-us+klatt5 p39 s159 | 4.65 |
+| c2a848cc4d764ab9 | barks.10-b434e8c2 | npc.park | tense | wasm en-us+klatt5 p39 s159 ~worried | 3.22 |
+| c3c66961d67edad4 | barks.10-b434e8c2 | npc.park | startled | wasm en-us+klatt5 p39 s159 | 2.79 |
+| c47f52986ab423e1 | barks.10-b434e8c2 | npc.park | wry | wasm en-us+klatt5 p39 s159 | 4.24 |
+| c5c8b38db0167748 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 1.68 |
+| c920c724855f1a4d | barks.10-b434e8c2 | npc.park | tired | wasm en-us+klatt5 p39 s159 | 5.92 |
+| caa0943fc582ddd2 | barks.11-9f6d3bb9 | npc.park | tense | wasm en-us+klatt5 p39 s159 ~worried | 3.12 |
+| ce7bf0c88bf18c4f | barks.10-b434e8c2 | npc.park | cold | wasm en-us+klatt5 p39 s159 | 3.64 |
+| d0fbd087647ca3b0 | barks.10-b434e8c2 | npc.park | hurt | wasm en-us+klatt5 p39 s159 ~sad | 4.63 |
+| d1e3e0dd598d93de | barks.10-b434e8c2 | npc.park | impressed | wasm en-us+klatt5 p39 s159 ~annoyed | 2.77 |
+| d272ea8c6afa8d6f | barks.10-b434e8c2 | npc.park | hushed | wasm en-us+klatt5 p39 s159 | 3.53 |
+| d3c6f21c29572fdb | barks.10-b434e8c2 | npc.park | suspicious | wasm en-us+klatt5 p39 s159 ~worried | 3.08 |
+| d418814f02cd157e | barks.10-b434e8c2 | npc.park | low | wasm en-us+klatt5 p39 s159 | 5.96 |
+| d60d8a58687499bb | barks.10-b434e8c2 | npc.park | kind | wasm en-us+klatt5 p39 s159 ~soft | 4.27 |
+| d6abce0ac251605b | barks.10-b434e8c2 | npc.park | annoyed | wasm en-us+klatt5 p39 s159 | 2.30 |
+| d708d510a2616f99 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 2.53 |
+| dd373cd906f038f2 | barks.10-b434e8c2 | npc.park | annoyed | wasm en-us+klatt5 p39 s159 | 2.47 |
+| dd7b8a6fe0b12d02 | barks.10-b434e8c2 | npc.park | hushed | wasm en-us+klatt5 p39 s159 | 1.43 |
+| df2a5d565937efaf | barks.10-b434e8c2 | npc.park | worried | wasm en-us+klatt5 p39 s159 | 2.38 |
+| e2ac1a750c453490 | barks.10-b434e8c2 | npc.park | grumbling | wasm en-us+klatt5 p39 s159 ~annoyed | 3.75 |
+| e850d7646e9448d1 | barks.10-b434e8c2 | npc.park | low | wasm en-us+klatt5 p39 s159 | 5.06 |
+| e87ad843ba418c16 | barks.11-9f6d3bb9 | npc.park | low | wasm en-us+klatt5 p39 s159 | 4.59 |
+| ea909836b1f9fb93 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 4.02 |
+| ebe4e7377356fe24 | barks.10-b434e8c2 | npc.park | dry | wasm en-us+klatt5 p39 s159 | 3.98 |
+| f16cbffc94f89c27 | barks.10-b434e8c2 | npc.park | startled | wasm en-us+klatt5 p39 s159 | 2.24 |
+| f17a2d69a17755e4 | barks.10-b434e8c2 | npc.park | shaken | wasm en-us+klatt5 p39 s159 ~worried | 1.94 |
+| f70caca0dbe97679 | barks.10-b434e8c2 | npc.park | scared | wasm en-us+klatt5 p39 s159 ~panicked | 2.60 |
 | 464a287934aa6ed4 | misc.3-e5284d79 | npc.passerby_witness | dry | wasm en-us+klatt6 p49 s164 | 2.90 |
 | 4ea3bc45175f46ae | misc.3-e5284d79 | npc.passerby_witness | weary | wasm en-us+klatt6 p49 s164 | 2.59 |
 | 76d13f7652bde4bd | misc.3-e5284d79 | npc.passerby_witness | alarmed | wasm en-us+klatt6 p49 s164 | 1.20 |
@@ -7222,38 +7352,56 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | e9a18721cbc858bc | misc.3-e5284d79 | npc.passerby_witness | flat | wasm en-us+klatt6 p49 s164 | 2.15 |
 | f44d37390dca3be2 | misc.3-e5284d79 | npc.passerby_witness | worried | wasm en-us+klatt6 p49 s164 | 2.87 |
 | fd98b600fe068a85 | misc.3-e5284d79 | npc.passerby_witness | concerned | wasm en-us+klatt6 p49 s164 | 3.04 |
-| 05091b34b95351f1 | barks.9-5771f2aa | npc.passerby | neutral | wasm en-us+klatt6 p53 s167 | 0.48 |
-| 0c4e548023ce347f | barks.9-5771f2aa | npc.passerby | contemptuous | wasm en-us+klatt6 p53 s167 ~cold | 1.86 |
-| 15aff40165af79a4 | barks.10-2cd794dd | npc.passerby | nervous | wasm en-us+klatt6 p53 s167 ~worried | 3.19 |
-| 20e5c886d840cc37 | barks.10-2cd794dd | npc.passerby | wistful | wasm en-us+klatt6 p53 s167 ~sad | 2.91 |
-| 247aadbd6cf1e1b0 | barks.9-5771f2aa | npc.passerby | brisk | wasm en-us+klatt6 p53 s167 | 3.65 |
-| 24e83a20d22d1189 | barks.9-5771f2aa | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 1.17 |
-| 2a48397c2bcfb5f1 | barks.9-5771f2aa | npc.passerby | easy | wasm en-us+klatt6 p53 s167 | 2.38 |
-| 33fee43738a29a08 | barks.9-5771f2aa | npc.passerby | nervous | wasm en-us+klatt6 p53 s167 ~worried | 2.13 |
-| 47cc1355409cf780 | barks.10-2cd794dd | npc.passerby | impressed | wasm en-us+klatt6 p53 s167 ~annoyed | 2.54 |
-| 47f34f1a88703151 | barks.10-2cd794dd | npc.passerby | wry | wasm en-us+klatt6 p53 s167 | 3.39 |
-| 6150c80ce7275061 | barks.10-2cd794dd | npc.passerby | curious | wasm en-us+klatt6 p53 s167 ~friendly | 2.70 |
-| 685ed3add4ff90bc | barks.9-5771f2aa | npc.passerby | scared | wasm en-us+klatt6 p53 s167 ~panicked | 2.75 |
-| 768c30269f4d9911 | barks.9-5771f2aa | npc.passerby | contemptuous | wasm en-us+klatt6 p53 s167 ~cold | 2.61 |
-| 8db76ca03d588ff5 | barks.9-5771f2aa | npc.passerby | weary | wasm en-us+klatt6 p53 s167 | 2.59 |
-| bc7755d0e2d0ba31 | barks.9-5771f2aa | npc.passerby | concerned | wasm en-us+klatt6 p53 s167 | 2.16 |
-| c11d6ffefe85bae5 | barks.10-2cd794dd | npc.passerby | nosy | wasm en-us+klatt6 p53 s167 | 2.78 |
-| cdf4cab6541ebd27 | barks.9-5771f2aa | npc.passerby | sympathetic | wasm en-us+klatt6 p53 s167 | 2.87 |
-| e4b8f022ae269f13 | barks.10-2cd794dd | npc.passerby | scared | wasm en-us+klatt6 p53 s167 ~panicked | 1.51 |
-| e88a6bd40e696953 | barks.9-5771f2aa | npc.passerby | grudging | wasm en-us+klatt6 p53 s167 ~dry | 3.07 |
-| eadd85d912b8a296 | barks.10-2cd794dd | npc.passerby | admiring | wasm en-us+klatt6 p53 s167 | 2.93 |
-| f1d4bc32953f289d | barks.9-5771f2aa | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 2.54 |
-| f2a1d593844bced0 | barks.10-2cd794dd | npc.passerby | wry | wasm en-us+klatt6 p53 s167 | 3.19 |
-| f313858fc27de242 | barks.10-2cd794dd | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 2.52 |
-| f4a1195768c6a5e4 | barks.9-5771f2aa | npc.passerby | scared | wasm en-us+klatt6 p53 s167 ~panicked | 1.95 |
-| f4d96bf23f5a4c65 | barks.9-5771f2aa | npc.passerby | yelling | wasm en-us+klatt6 p53 s167 | 2.95 |
-| f67a9557377fd06e | barks.9-5771f2aa | npc.passerby | angry | wasm en-us+klatt6 p53 s167 | 2.50 |
-| f7148eec2a64a9af | barks.9-5771f2aa | npc.passerby | grudging | wasm en-us+klatt6 p53 s167 ~dry | 2.83 |
-| f93ee4775b8972e6 | barks.9-5771f2aa | npc.passerby | furious | wasm en-us+klatt6 p53 s167 ~angry | 2.63 |
-| f9dde0ece08e54a3 | barks.9-5771f2aa | npc.passerby | alarmed | wasm en-us+klatt6 p53 s167 | 2.26 |
-| fa9061beb3757e3b | barks.10-2cd794dd | npc.passerby | low | wasm en-us+klatt6 p53 s167 | 3.80 |
-| fbcb14d69c525bcb | barks.10-2cd794dd | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 2.59 |
-| ff6cb5e9147ef8dc | barks.9-5771f2aa | npc.passerby | wry | wasm en-us+klatt6 p53 s167 | 1.64 |
+| 05091b34b95351f1 | barks.11-9f6d3bb9 | npc.passerby | neutral | wasm en-us+klatt6 p53 s167 | 0.48 |
+| 0c4e548023ce347f | barks.11-9f6d3bb9 | npc.passerby | contemptuous | wasm en-us+klatt6 p53 s167 ~cold | 1.86 |
+| 10fbc30e43a610ff | barks.11-9f6d3bb9 | npc.passerby | tense | wasm en-us+klatt6 p53 s167 ~worried | 2.53 |
+| 111daebc6d339ab9 | barks.11-9f6d3bb9 | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 2.44 |
+| 15807a92103497af | barks.11-9f6d3bb9 | npc.passerby | hushed | wasm en-us+klatt6 p53 s167 | 3.39 |
+| 15aff40165af79a4 | barks.11-9f6d3bb9 | npc.passerby | nervous | wasm en-us+klatt6 p53 s167 ~worried | 3.19 |
+| 20e5c886d840cc37 | barks.11-9f6d3bb9 | npc.passerby | wistful | wasm en-us+klatt6 p53 s167 ~sad | 2.91 |
+| 247aadbd6cf1e1b0 | barks.11-9f6d3bb9 | npc.passerby | brisk | wasm en-us+klatt6 p53 s167 | 3.65 |
+| 24e83a20d22d1189 | barks.11-9f6d3bb9 | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 1.17 |
+| 25b2821383323ea0 | barks.11-9f6d3bb9 | npc.passerby | sour | wasm en-us+klatt6 p53 s167 ~annoyed | 2.47 |
+| 2a48397c2bcfb5f1 | barks.11-9f6d3bb9 | npc.passerby | easy | wasm en-us+klatt6 p53 s167 | 2.38 |
+| 33fee43738a29a08 | barks.11-9f6d3bb9 | npc.passerby | nervous | wasm en-us+klatt6 p53 s167 ~worried | 2.13 |
+| 47cc1355409cf780 | barks.11-9f6d3bb9 | npc.passerby | impressed | wasm en-us+klatt6 p53 s167 ~annoyed | 2.54 |
+| 47f34f1a88703151 | barks.11-9f6d3bb9 | npc.passerby | wry | wasm en-us+klatt6 p53 s167 | 3.39 |
+| 4d93f43ffb30c1fe | barks.11-9f6d3bb9 | npc.passerby | shaken | wasm en-us+klatt6 p53 s167 ~worried | 2.09 |
+| 545987acb231a57f | barks.11-9f6d3bb9 | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 1.97 |
+| 6150c80ce7275061 | barks.11-9f6d3bb9 | npc.passerby | curious | wasm en-us+klatt6 p53 s167 ~friendly | 2.70 |
+| 685ed3add4ff90bc | barks.11-9f6d3bb9 | npc.passerby | scared | wasm en-us+klatt6 p53 s167 ~panicked | 2.75 |
+| 768c30269f4d9911 | barks.11-9f6d3bb9 | npc.passerby | contemptuous | wasm en-us+klatt6 p53 s167 ~cold | 2.61 |
+| 7b1015c1043626b8 | barks.11-9f6d3bb9 | npc.passerby | hushed | wasm en-us+klatt6 p53 s167 | 2.40 |
+| 85067649e1695402 | barks.11-9f6d3bb9 | npc.passerby | tense | wasm en-us+klatt6 p53 s167 ~worried | 1.77 |
+| 8cc6338a1d0676d3 | barks.11-9f6d3bb9 | npc.passerby | sour | wasm en-us+klatt6 p53 s167 ~annoyed | 2.72 |
+| 8db76ca03d588ff5 | barks.11-9f6d3bb9 | npc.passerby | weary | wasm en-us+klatt6 p53 s167 | 2.59 |
+| 90b684f50944d810 | barks.11-9f6d3bb9 | npc.passerby | weary | wasm en-us+klatt6 p53 s167 | 3.45 |
+| 96a784c069e58fd7 | barks.11-9f6d3bb9 | npc.passerby | nervous | wasm en-us+klatt6 p53 s167 ~worried | 2.49 |
+| b7ca9b9efa4ae00f | barks.11-9f6d3bb9 | npc.passerby | shaken | wasm en-us+klatt6 p53 s167 ~worried | 2.07 |
+| bc7755d0e2d0ba31 | barks.11-9f6d3bb9 | npc.passerby | concerned | wasm en-us+klatt6 p53 s167 | 2.16 |
+| c09311be3152869d | barks.11-9f6d3bb9 | npc.passerby | sour | wasm en-us+klatt6 p53 s167 ~annoyed | 1.97 |
+| c11d6ffefe85bae5 | barks.11-9f6d3bb9 | npc.passerby | nosy | wasm en-us+klatt6 p53 s167 | 2.78 |
+| c889e42957572328 | barks.11-9f6d3bb9 | npc.passerby | weary | wasm en-us+klatt6 p53 s167 | 4.29 |
+| cdf4cab6541ebd27 | barks.11-9f6d3bb9 | npc.passerby | sympathetic | wasm en-us+klatt6 p53 s167 | 2.87 |
+| e4b8f022ae269f13 | barks.11-9f6d3bb9 | npc.passerby | scared | wasm en-us+klatt6 p53 s167 ~panicked | 1.51 |
+| e88a6bd40e696953 | barks.11-9f6d3bb9 | npc.passerby | grudging | wasm en-us+klatt6 p53 s167 ~dry | 3.07 |
+| eadd85d912b8a296 | barks.11-9f6d3bb9 | npc.passerby | admiring | wasm en-us+klatt6 p53 s167 | 2.93 |
+| f0b8cd0496d04ce3 | barks.11-9f6d3bb9 | npc.passerby | tense | wasm en-us+klatt6 p53 s167 ~worried | 1.59 |
+| f1d4bc32953f289d | barks.11-9f6d3bb9 | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 2.54 |
+| f2a1d593844bced0 | barks.11-9f6d3bb9 | npc.passerby | wry | wasm en-us+klatt6 p53 s167 | 3.19 |
+| f313858fc27de242 | barks.11-9f6d3bb9 | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 2.52 |
+| f4a1195768c6a5e4 | barks.11-9f6d3bb9 | npc.passerby | scared | wasm en-us+klatt6 p53 s167 ~panicked | 1.95 |
+| f4d96bf23f5a4c65 | barks.11-9f6d3bb9 | npc.passerby | yelling | wasm en-us+klatt6 p53 s167 | 2.95 |
+| f67a9557377fd06e | barks.11-9f6d3bb9 | npc.passerby | angry | wasm en-us+klatt6 p53 s167 | 2.50 |
+| f7148eec2a64a9af | barks.11-9f6d3bb9 | npc.passerby | grudging | wasm en-us+klatt6 p53 s167 ~dry | 2.83 |
+| f8265096153101f5 | barks.11-9f6d3bb9 | npc.passerby | startled | wasm en-us+klatt6 p53 s167 | 2.79 |
+| f93ee4775b8972e6 | barks.11-9f6d3bb9 | npc.passerby | furious | wasm en-us+klatt6 p53 s167 ~angry | 2.63 |
+| f9dde0ece08e54a3 | barks.11-9f6d3bb9 | npc.passerby | alarmed | wasm en-us+klatt6 p53 s167 | 2.26 |
+| fa1ad30953e37d06 | barks.11-9f6d3bb9 | npc.passerby | nervous | wasm en-us+klatt6 p53 s167 ~worried | 2.05 |
+| fa9061beb3757e3b | barks.11-9f6d3bb9 | npc.passerby | low | wasm en-us+klatt6 p53 s167 | 3.80 |
+| fbcb14d69c525bcb | barks.11-9f6d3bb9 | npc.passerby | dry | wasm en-us+klatt6 p53 s167 | 2.59 |
+| ff6cb5e9147ef8dc | barks.11-9f6d3bb9 | npc.passerby | wry | wasm en-us+klatt6 p53 s167 | 1.64 |
+| ffa2ba2716ffe8dc | barks.11-9f6d3bb9 | npc.passerby | hushed | wasm en-us+klatt6 p53 s167 | 3.72 |
 | 454813fca55bbbf7 | scenes.1-3cae7945 | npc.penn_porter | low | wasm en-us+klatt p39 s166 | 4.09 |
 | 64437187886efa64 | scenes.1-3cae7945 | npc.penn_porter | wry | wasm en-us+klatt3 p36 s163 | 3.52 |
 | 66a52c6e1833e6b3 | scenes.2-e38c6394 | npc.penn_porter | wry | wasm en-us+klatt3 p27 s147 | 3.02 |
@@ -7261,12 +7409,12 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 38f6d9dcc0142f0d | scenes.4-38bf6945 | npc.penn_south_neighbor | pleading | wasm en-us+klatt2 p62 s165 ~worried | 4.75 |
 | 3bc02c58952673df | mission.2-6f660037 | npc.penn_south_neighbor | polite | wasm en-us+m1 p37 s164 ~friendly | 4.07 |
 | e8ff093b4a807e6a | mission.2-6f660037 | npc.penn_south_neighbor | amused | wasm en-us+f4 p61 s164 ~friendly | 4.93 |
-| 48848f245e56e3fd | barks.10-2cd794dd | npc.permit_desk | flat | wasm en-us+m5 p56 s168 | 4.37 |
-| 4d4ebc59b14cbb80 | barks.10-2cd794dd | npc.permit_desk | flat | wasm en-us+m5 p56 s168 | 4.61 |
-| 533d8704ecd53731 | barks.10-2cd794dd | npc.permit_desk | dry | wasm en-us+m5 p56 s168 | 4.43 |
-| 79f107911168130c | barks.10-2cd794dd | npc.permit_desk | dry | wasm en-us+m5 p56 s168 | 3.43 |
-| c6b2375bea651806 | barks.10-2cd794dd | npc.permit_desk | bored | wasm en-us+m5 p56 s168 ~weary | 4.21 |
-| d5ba7af18695ae2a | barks.10-2cd794dd | npc.permit_desk | wry | wasm en-us+m5 p56 s168 | 4.06 |
+| 48848f245e56e3fd | barks.11-9f6d3bb9 | npc.permit_desk | flat | wasm en-us+m5 p56 s168 | 4.37 |
+| 4d4ebc59b14cbb80 | barks.11-9f6d3bb9 | npc.permit_desk | flat | wasm en-us+m5 p56 s168 | 4.61 |
+| 533d8704ecd53731 | barks.11-9f6d3bb9 | npc.permit_desk | dry | wasm en-us+m5 p56 s168 | 4.43 |
+| 79f107911168130c | barks.11-9f6d3bb9 | npc.permit_desk | dry | wasm en-us+m5 p56 s168 | 3.43 |
+| c6b2375bea651806 | barks.11-9f6d3bb9 | npc.permit_desk | bored | wasm en-us+m5 p56 s168 ~weary | 4.21 |
+| d5ba7af18695ae2a | barks.11-9f6d3bb9 | npc.permit_desk | wry | wasm en-us+m5 p56 s168 | 4.06 |
 | 33c44d8543dd4712 | scenes.3-e35f1bb7 | npc.photo_assistant | grinning | wasm en-us+f1 p68 s175 ~warm | 4.73 |
 | 9ef12ab477724003 | scenes.3-e35f1bb7 | npc.photo_assistant | desperate | wasm en-us+f1 p68 s175 ~panicked | 4.16 |
 | a810d774322d0d99 | scenes.2-e38c6394 | npc.photo_assistant | dry | wasm en-us+f5 p61 s165 | 2.02 |
@@ -7277,148 +7425,150 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | d9c9ace9254518b2 | misc.2-eb337d65 | npc.pickpocket | amused | wasm en-us+f2 p64 s170 ~friendly | 2.70 |
 | e5c89ff12b0aa1e2 | misc.4-bad1e66f | npc.pickpocket | neutral | wasm en-us+f2 p64 s170 | 3.79 |
 | 03eaf015ce44f656 | misc.2-eb337d65 | npc.plainclothes | bored | wasm en-us+m7 p40 s159 ~weary | 3.41 |
-| 06c60088219bf2b1 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.72 |
-| 0768b0b94f479262 | barks.10-2cd794dd | npc.plainclothes | annoyed | wasm en-us+m7 p40 s159 | 3.20 |
+| 06c60088219bf2b1 | barks.12-4ca2adfd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.72 |
+| 0768b0b94f479262 | barks.11-9f6d3bb9 | npc.plainclothes | annoyed | wasm en-us+m7 p40 s159 | 3.20 |
 | 0c50fd8a0af60ab3 | misc.1-572e0813 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.94 |
-| 114d30a1ec76338e | barks.10-2cd794dd | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 2.33 |
-| 15bf92e53405f458 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.21 |
-| 16f41eb1d07df32e | barks.10-2cd794dd | npc.plainclothes | low | wasm en-us+m7 p40 s159 | 4.23 |
-| 17f8fdbc9e2c97e7 | barks.10-2cd794dd | npc.plainclothes | tired | wasm en-us+m7 p40 s159 | 5.33 |
-| 1a3ab23794281d98 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.13 |
-| 1ab904a23a812c53 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.23 |
+| 114d30a1ec76338e | barks.12-4ca2adfd | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 2.33 |
+| 15bf92e53405f458 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.21 |
+| 16f41eb1d07df32e | barks.11-9f6d3bb9 | npc.plainclothes | low | wasm en-us+m7 p40 s159 | 4.23 |
+| 17f8fdbc9e2c97e7 | barks.11-9f6d3bb9 | npc.plainclothes | tired | wasm en-us+m7 p40 s159 | 5.33 |
+| 1a3ab23794281d98 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.13 |
+| 1ab904a23a812c53 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.23 |
 | 1e793ad83fc79e27 | misc.2-eb337d65 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.20 |
-| 29bcdab7264d31cc | barks.10-2cd794dd | npc.plainclothes | smooth | wasm en-us+m7 p40 s159 ~charming | 3.23 |
-| 2df29153bb9d9fa6 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.49 |
-| 32805ae6b6743845 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.73 |
-| 33a0dd21b42afb3a | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.99 |
-| 36a321de6597ed91 | barks.10-2cd794dd | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.64 |
-| 37dee6db517b8f9c | barks.10-2cd794dd | npc.plainclothes | contemptuous | wasm en-us+m7 p40 s159 ~cold | 2.11 |
-| 406727ddd5aaac4c | barks.10-2cd794dd | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.84 |
-| 42ac16d9e0331630 | barks.10-2cd794dd | npc.plainclothes | alert | wasm en-us+m7 p40 s159 | 3.17 |
-| 4aba81f0e446af5f | barks.10-2cd794dd | npc.plainclothes | grudging | wasm en-us+m7 p40 s159 ~dry | 1.69 |
-| 4bfc8dc807fd8595 | barks.10-2cd794dd | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 4.14 |
-| 54b44d6c7bbabfdb | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.35 |
-| 55ebb9f4ede0dcd7 | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.25 |
-| 5c2846c211c8ae23 | barks.10-2cd794dd | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.12 |
-| 5e75d02c750d5cd5 | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.40 |
-| 603202ac158ebb29 | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.08 |
+| 29bcdab7264d31cc | barks.11-9f6d3bb9 | npc.plainclothes | smooth | wasm en-us+m7 p40 s159 ~charming | 3.23 |
+| 2df29153bb9d9fa6 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.49 |
+| 32805ae6b6743845 | barks.12-4ca2adfd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.73 |
+| 33a0dd21b42afb3a | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.99 |
+| 36a321de6597ed91 | barks.11-9f6d3bb9 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.64 |
+| 37dee6db517b8f9c | barks.12-4ca2adfd | npc.plainclothes | contemptuous | wasm en-us+m7 p40 s159 ~cold | 2.11 |
+| 3efbcc6672aa9f37 | barks.11-9f6d3bb9 | npc.plainclothes | nervous | wasm en-us+m7 p40 s159 ~worried | 3.52 |
+| 406727ddd5aaac4c | barks.12-4ca2adfd | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.84 |
+| 42ac16d9e0331630 | barks.11-9f6d3bb9 | npc.plainclothes | alert | wasm en-us+m7 p40 s159 | 3.17 |
+| 4aba81f0e446af5f | barks.11-9f6d3bb9 | npc.plainclothes | grudging | wasm en-us+m7 p40 s159 ~dry | 1.69 |
+| 4bfc8dc807fd8595 | barks.11-9f6d3bb9 | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 4.14 |
+| 54b44d6c7bbabfdb | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.35 |
+| 55ebb9f4ede0dcd7 | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.25 |
+| 5c2846c211c8ae23 | barks.11-9f6d3bb9 | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.12 |
+| 5e75d02c750d5cd5 | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.40 |
+| 603202ac158ebb29 | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.08 |
 | 60e6a7b15dc0207a | misc.1-572e0813 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.15 |
-| 65c1e696e6924d6d | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.79 |
-| 6808c017843833cc | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 1.85 |
-| 694945d01b590713 | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.79 |
-| 6ac59f47ea7805e2 | barks.10-2cd794dd | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 3.85 |
-| 6e7056d977df70bc | barks.10-2cd794dd | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 2.85 |
-| 6fa37226cf22589f | barks.10-2cd794dd | npc.plainclothes | furious | wasm en-us+m7 p40 s159 ~angry | 2.20 |
+| 65c1e696e6924d6d | barks.12-4ca2adfd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.79 |
+| 6808c017843833cc | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 1.85 |
+| 694945d01b590713 | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.79 |
+| 6ac59f47ea7805e2 | barks.11-9f6d3bb9 | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 3.85 |
+| 6e7056d977df70bc | barks.11-9f6d3bb9 | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 2.85 |
+| 6fa37226cf22589f | barks.11-9f6d3bb9 | npc.plainclothes | furious | wasm en-us+m7 p40 s159 ~angry | 2.20 |
 | 741e961c21d61b53 | misc.1-572e0813 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.01 |
-| 779c8b1ee2f86293 | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.69 |
-| 7804af98660c38cf | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.78 |
-| 79cb23ad819ca61e | barks.10-2cd794dd | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 3.36 |
-| 80896861c125d36e | barks.10-2cd794dd | npc.plainclothes | provoking | wasm en-us+m7 p40 s159 ~angry | 2.73 |
-| 83691fa5423c58e8 | barks.10-2cd794dd | npc.plainclothes | tired | wasm en-us+m7 p40 s159 | 4.29 |
+| 779c8b1ee2f86293 | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.69 |
+| 7804af98660c38cf | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.78 |
+| 79cb23ad819ca61e | barks.11-9f6d3bb9 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 3.36 |
+| 80896861c125d36e | barks.11-9f6d3bb9 | npc.plainclothes | provoking | wasm en-us+m7 p40 s159 ~angry | 2.73 |
+| 83691fa5423c58e8 | barks.11-9f6d3bb9 | npc.plainclothes | tired | wasm en-us+m7 p40 s159 | 4.29 |
 | 839fe0689aec0a11 | misc.1-572e0813 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.96 |
-| 8e20555f183289ac | barks.10-2cd794dd | npc.plainclothes | tense | wasm en-us+m7 p40 s159 ~worried | 4.13 |
-| 906686ea33b83dc3 | barks.10-2cd794dd | npc.plainclothes | smooth | wasm en-us+m7 p40 s159 ~charming | 2.63 |
+| 8e20555f183289ac | barks.11-9f6d3bb9 | npc.plainclothes | tense | wasm en-us+m7 p40 s159 ~worried | 4.13 |
+| 8f3debdb37e567f6 | barks.11-9f6d3bb9 | npc.plainclothes | tense | wasm en-us+m7 p40 s159 ~worried | 3.30 |
+| 906686ea33b83dc3 | barks.11-9f6d3bb9 | npc.plainclothes | smooth | wasm en-us+m7 p40 s159 ~charming | 2.63 |
 | 95542363affb2832 | misc.1-572e0813 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.12 |
-| 96284696bfb85861 | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.60 |
-| 980629e4b59af479 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.61 |
-| 98253c7b41b86b24 | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 4.50 |
-| 9a47af6be4583254 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.22 |
-| 9e5e878dad41f74e | barks.10-2cd794dd | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.75 |
-| a3709545a964f88a | barks.10-2cd794dd | npc.plainclothes | wry | wasm en-us+m7 p40 s159 | 3.82 |
-| a38d75fce05d50bb | barks.10-2cd794dd | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.47 |
-| a68000c3b7c31134 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.12 |
-| a863c7ecf4b344ab | barks.10-2cd794dd | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.92 |
-| a8a5bbd3d87c39c6 | barks.10-2cd794dd | npc.plainclothes | softening | wasm en-us+m7 p40 s159 ~soft | 3.26 |
-| accaf799517aa1be | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.11 |
-| ace8c43f6ffc6dd2 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.36 |
+| 96284696bfb85861 | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.60 |
+| 980629e4b59af479 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.61 |
+| 98253c7b41b86b24 | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 4.50 |
+| 9a47af6be4583254 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.22 |
+| 9e5e878dad41f74e | barks.11-9f6d3bb9 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.75 |
+| a3709545a964f88a | barks.11-9f6d3bb9 | npc.plainclothes | wry | wasm en-us+m7 p40 s159 | 3.82 |
+| a38d75fce05d50bb | barks.11-9f6d3bb9 | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.47 |
+| a68000c3b7c31134 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.12 |
+| a863c7ecf4b344ab | barks.12-4ca2adfd | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.92 |
+| a8a5bbd3d87c39c6 | barks.11-9f6d3bb9 | npc.plainclothes | softening | wasm en-us+m7 p40 s159 ~soft | 3.26 |
+| accaf799517aa1be | barks.12-4ca2adfd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.11 |
+| ace8c43f6ffc6dd2 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.36 |
 | b1277bf594c8d448 | misc.1-572e0813 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.88 |
-| b1ebf818220e7cb5 | barks.10-2cd794dd | npc.plainclothes | smooth | wasm en-us+m7 p40 s159 ~charming | 3.35 |
-| b37e01f322c91972 | barks.10-2cd794dd | npc.plainclothes | annoyed | wasm en-us+m7 p40 s159 | 3.17 |
-| b9fc99d208be85d3 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.38 |
+| b1ebf818220e7cb5 | barks.12-4ca2adfd | npc.plainclothes | smooth | wasm en-us+m7 p40 s159 ~charming | 3.35 |
+| b37e01f322c91972 | barks.12-4ca2adfd | npc.plainclothes | annoyed | wasm en-us+m7 p40 s159 | 3.17 |
+| b9fc99d208be85d3 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.38 |
 | baf26267e9f6c4ca | misc.1-572e0813 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.14 |
-| c57f7ef03abeab0f | barks.10-2cd794dd | npc.plainclothes | low | wasm en-us+m7 p40 s159 | 3.98 |
-| ccc709d03e83b2e1 | barks.10-2cd794dd | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 3.87 |
-| d00e5a747deb1813 | barks.10-2cd794dd | npc.plainclothes | wry | wasm en-us+m7 p40 s159 | 4.16 |
-| d65daa957e39a7de | barks.10-2cd794dd | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.75 |
+| c57f7ef03abeab0f | barks.11-9f6d3bb9 | npc.plainclothes | low | wasm en-us+m7 p40 s159 | 3.98 |
+| ccc709d03e83b2e1 | barks.11-9f6d3bb9 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 3.87 |
+| d00e5a747deb1813 | barks.11-9f6d3bb9 | npc.plainclothes | wry | wasm en-us+m7 p40 s159 | 4.16 |
+| d65daa957e39a7de | barks.11-9f6d3bb9 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.75 |
 | df2981b56e45e624 | misc.1-572e0813 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 1.79 |
-| e9ea1c993f356ab6 | barks.10-2cd794dd | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.78 |
-| f0a56fc8ad3b6ef5 | barks.10-2cd794dd | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 4.53 |
-| f20837b41d59b279 | barks.10-2cd794dd | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.19 |
-| f2bcad923ac73ba5 | barks.10-2cd794dd | npc.plainclothes | amused | wasm en-us+m7 p40 s159 ~friendly | 3.25 |
-| f4271ff729c6d6fc | barks.10-2cd794dd | npc.plainclothes | amused | wasm en-us+m7 p40 s159 ~friendly | 2.82 |
-| fec06a5017e34601 | barks.10-2cd794dd | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.69 |
-| 0241b20444428b0d | barks.10-2cd794dd | npc.player_antagonize | hard | wasm en-us+m7 p65 s173 ~cold | 2.94 |
-| 299c4d5f2e62ccc0 | barks.10-2cd794dd | npc.player_antagonize | cold | wasm en-us+m7 p65 s173 | 3.94 |
-| 30f35d8388cd63a6 | barks.10-2cd794dd | npc.player_antagonize | hard | wasm en-us+m7 p65 s173 ~cold | 2.48 |
-| 466b202f2d010528 | barks.10-2cd794dd | npc.player_antagonize | irritated | wasm en-us+m7 p65 s173 ~annoyed | 1.53 |
-| 4bde337bfd277098 | barks.10-2cd794dd | npc.player_antagonize | furious | wasm en-us+m7 p65 s173 +respell1 ~angry | 2.87 |
-| 5e8a3a1cde2d60a7 | barks.10-2cd794dd | npc.player_antagonize | haughty | wasm en-us+m7 p65 s173 ~cold | 3.97 |
-| 6e1e68eabda7eefd | barks.10-2cd794dd | npc.player_antagonize | cold | wasm en-us+m7 p65 s173 | 2.85 |
-| 807c72fdac23e566 | barks.10-2cd794dd | npc.player_antagonize | haughty | wasm en-us+m7 p65 s173 ~cold | 2.71 |
-| 95fd032a1569668f | barks.10-2cd794dd | npc.player_antagonize | dry | wasm en-us+m7 p65 s173 | 2.96 |
-| 9e7935ac8c55e353 | barks.10-2cd794dd | npc.player_antagonize | hard | wasm en-us+m7 p65 s173 ~cold | 2.69 |
-| a4724f74f4f44dbf | barks.10-2cd794dd | npc.player_antagonize | furious | wasm en-us+m7 p65 s173 ~angry | 3.12 |
-| a6d3eef9b31d4654 | barks.10-2cd794dd | npc.player_antagonize | cool | wasm en-us+m7 p65 s173 | 3.51 |
-| abf43bbb9bbfc246 | barks.10-2cd794dd | npc.player_antagonize | cold | wasm en-us+m7 p65 s173 | 3.68 |
-| d82a6213d290c6ba | barks.10-2cd794dd | npc.player_antagonize | hard | wasm en-us+m7 p65 s173 ~cold | 1.96 |
-| ff09e71c411c0d15 | barks.10-2cd794dd | npc.player_antagonize | cold | wasm en-us+m7 p65 s173 | 2.64 |
-| 38fd8c13a168f3a4 | barks.10-2cd794dd | npc.player_apologise | tired | wasm en-us+m5 p55 s168 | 3.85 |
-| 45e15b57be5bea0c | barks.10-2cd794dd | npc.player_apologise | stiff | wasm en-us+m5 p55 s168 ~formal | 3.80 |
-| 690d19415eccb392 | barks.10-2cd794dd | npc.player_apologise | cool | wasm en-us+m5 p55 s168 | 4.19 |
-| 771a1243441563ca | barks.10-2cd794dd | npc.player_apologise | breathless | wasm en-us+m5 p55 s168 ~urgent | 2.49 |
-| a2bd57cb73edc580 | barks.10-2cd794dd | npc.player_apologise | dry | wasm en-us+m5 p55 s168 | 2.87 |
-| bc84b86ed0a1327f | barks.10-2cd794dd | npc.player_apologise | breathless | wasm en-us+m5 p55 s168 ~urgent | 2.64 |
-| c3e07e9c817f6a87 | barks.10-2cd794dd | npc.player_apologise | breathless | wasm en-us+m5 p55 s168 ~urgent | 3.85 |
-| e712129fe9e3eaae | barks.10-2cd794dd | npc.player_apologise | tired | wasm en-us+m5 p55 s168 | 3.31 |
-| effff483a7e95e34 | barks.10-2cd794dd | npc.player_apologise | flat | wasm en-us+m5 p55 s168 | 2.35 |
-| 08706889bb410a92 | barks.11-0d68d272 | npc.player_greet | easy | wasm en-us+klatt6 p44 s162 | 2.78 |
-| 0973980143cbb5bc | barks.11-0d68d272 | npc.player_greet | easy | wasm en-us+klatt6 p44 s162 | 2.81 |
-| 35c887e732d62512 | barks.10-2cd794dd | npc.player_greet | dry | wasm en-us+klatt6 p44 s162 | 2.59 |
-| 487a9c481f053293 | barks.11-0d68d272 | npc.player_greet | warm | wasm en-us+klatt6 p44 s162 | 3.21 |
-| 53b079d528590f24 | barks.11-0d68d272 | npc.player_greet | dry | wasm en-us+klatt6 p44 s162 | 2.40 |
-| 600ca00363866b7e | barks.11-0d68d272 | npc.player_greet | warm | wasm en-us+klatt6 p44 s162 | 3.07 |
-| 76ec198f76f9d0ca | barks.10-2cd794dd | npc.player_greet | expansive | wasm en-us+klatt6 p44 s162 ~cheerful | 2.79 |
-| 926254e0b91ae863 | barks.10-2cd794dd | npc.player_greet | cool | wasm en-us+klatt6 p44 s162 | 0.51 |
-| 99d64c5b7862d268 | barks.11-0d68d272 | npc.player_greet | expansive | wasm en-us+klatt6 p44 s162 ~cheerful | 3.11 |
-| 9c0d113e1b7aec75 | barks.11-0d68d272 | npc.player_greet | flat | wasm en-us+klatt6 p44 s162 | 0.49 |
-| a0011230b38b11b3 | barks.11-0d68d272 | npc.player_greet | warm | wasm en-us+klatt6 p44 s162 | 2.98 |
-| b359efbc0681d021 | barks.11-0d68d272 | npc.player_greet | expansive | wasm en-us+klatt6 p44 s162 ~cheerful | 2.81 |
-| c8809b2e8d6b0253 | barks.11-0d68d272 | npc.player_greet | cool | wasm en-us+klatt6 p44 s162 | 2.02 |
-| d29751f372cfedfe | barks.11-0d68d272 | npc.player_greet | flat | wasm en-us+klatt6 p44 s162 | 0.74 |
-| dbf0764c892e3f15 | barks.11-0d68d272 | npc.player_greet | polite | wasm en-us+klatt6 p44 s162 ~friendly | 1.06 |
-| e07a54cd99ebcb0e | barks.11-0d68d272 | npc.player_greet | easy | wasm en-us+klatt6 p44 s162 | 2.26 |
-| eda71b927b8f1e49 | barks.11-0d68d272 | npc.player_greet | dry | wasm en-us+klatt6 p44 s162 | 1.04 |
-| ffcf430bced679a2 | barks.11-0d68d272 | npc.player_greet | polite | wasm en-us+klatt6 p44 s162 ~friendly | 0.85 |
+| e9ea1c993f356ab6 | barks.12-4ca2adfd | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.78 |
+| f0a56fc8ad3b6ef5 | barks.11-9f6d3bb9 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 4.53 |
+| f20837b41d59b279 | barks.11-9f6d3bb9 | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.19 |
+| f2bcad923ac73ba5 | barks.11-9f6d3bb9 | npc.plainclothes | amused | wasm en-us+m7 p40 s159 ~friendly | 3.25 |
+| f4271ff729c6d6fc | barks.11-9f6d3bb9 | npc.plainclothes | amused | wasm en-us+m7 p40 s159 ~friendly | 2.82 |
+| fec06a5017e34601 | barks.11-9f6d3bb9 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.69 |
+| 0241b20444428b0d | barks.12-4ca2adfd | npc.player_antagonize | hard | wasm en-us+m7 p65 s173 ~cold | 2.94 |
+| 299c4d5f2e62ccc0 | barks.12-4ca2adfd | npc.player_antagonize | cold | wasm en-us+m7 p65 s173 | 3.94 |
+| 30f35d8388cd63a6 | barks.12-4ca2adfd | npc.player_antagonize | hard | wasm en-us+m7 p65 s173 ~cold | 2.48 |
+| 466b202f2d010528 | barks.12-4ca2adfd | npc.player_antagonize | irritated | wasm en-us+m7 p65 s173 ~annoyed | 1.53 |
+| 4bde337bfd277098 | barks.12-4ca2adfd | npc.player_antagonize | furious | wasm en-us+m7 p65 s173 +respell1 ~angry | 2.87 |
+| 5e8a3a1cde2d60a7 | barks.12-4ca2adfd | npc.player_antagonize | haughty | wasm en-us+m7 p65 s173 ~cold | 3.97 |
+| 6e1e68eabda7eefd | barks.12-4ca2adfd | npc.player_antagonize | cold | wasm en-us+m7 p65 s173 | 2.85 |
+| 807c72fdac23e566 | barks.12-4ca2adfd | npc.player_antagonize | haughty | wasm en-us+m7 p65 s173 ~cold | 2.71 |
+| 95fd032a1569668f | barks.12-4ca2adfd | npc.player_antagonize | dry | wasm en-us+m7 p65 s173 | 2.96 |
+| 9e7935ac8c55e353 | barks.12-4ca2adfd | npc.player_antagonize | hard | wasm en-us+m7 p65 s173 ~cold | 2.69 |
+| a4724f74f4f44dbf | barks.12-4ca2adfd | npc.player_antagonize | furious | wasm en-us+m7 p65 s173 ~angry | 3.12 |
+| a6d3eef9b31d4654 | barks.12-4ca2adfd | npc.player_antagonize | cool | wasm en-us+m7 p65 s173 | 3.51 |
+| abf43bbb9bbfc246 | barks.12-4ca2adfd | npc.player_antagonize | cold | wasm en-us+m7 p65 s173 | 3.68 |
+| d82a6213d290c6ba | barks.12-4ca2adfd | npc.player_antagonize | hard | wasm en-us+m7 p65 s173 ~cold | 1.96 |
+| ff09e71c411c0d15 | barks.12-4ca2adfd | npc.player_antagonize | cold | wasm en-us+m7 p65 s173 | 2.64 |
+| 38fd8c13a168f3a4 | barks.12-4ca2adfd | npc.player_apologise | tired | wasm en-us+m5 p55 s168 | 3.85 |
+| 45e15b57be5bea0c | barks.12-4ca2adfd | npc.player_apologise | stiff | wasm en-us+m5 p55 s168 ~formal | 3.80 |
+| 690d19415eccb392 | barks.12-4ca2adfd | npc.player_apologise | cool | wasm en-us+m5 p55 s168 | 4.19 |
+| 771a1243441563ca | barks.12-4ca2adfd | npc.player_apologise | breathless | wasm en-us+m5 p55 s168 ~urgent | 2.49 |
+| a2bd57cb73edc580 | barks.12-4ca2adfd | npc.player_apologise | dry | wasm en-us+m5 p55 s168 | 2.87 |
+| bc84b86ed0a1327f | barks.12-4ca2adfd | npc.player_apologise | breathless | wasm en-us+m5 p55 s168 ~urgent | 2.64 |
+| c3e07e9c817f6a87 | barks.12-4ca2adfd | npc.player_apologise | breathless | wasm en-us+m5 p55 s168 ~urgent | 3.85 |
+| e712129fe9e3eaae | barks.12-4ca2adfd | npc.player_apologise | tired | wasm en-us+m5 p55 s168 | 3.31 |
+| effff483a7e95e34 | barks.12-4ca2adfd | npc.player_apologise | flat | wasm en-us+m5 p55 s168 | 2.35 |
+| 08706889bb410a92 | barks.12-4ca2adfd | npc.player_greet | easy | wasm en-us+klatt6 p44 s162 | 2.78 |
+| 0973980143cbb5bc | barks.12-4ca2adfd | npc.player_greet | easy | wasm en-us+klatt6 p44 s162 | 2.81 |
+| 35c887e732d62512 | barks.12-4ca2adfd | npc.player_greet | dry | wasm en-us+klatt6 p44 s162 | 2.59 |
+| 487a9c481f053293 | barks.12-4ca2adfd | npc.player_greet | warm | wasm en-us+klatt6 p44 s162 | 3.21 |
+| 53b079d528590f24 | barks.12-4ca2adfd | npc.player_greet | dry | wasm en-us+klatt6 p44 s162 | 2.40 |
+| 600ca00363866b7e | barks.12-4ca2adfd | npc.player_greet | warm | wasm en-us+klatt6 p44 s162 | 3.07 |
+| 76ec198f76f9d0ca | barks.12-4ca2adfd | npc.player_greet | expansive | wasm en-us+klatt6 p44 s162 ~cheerful | 2.79 |
+| 926254e0b91ae863 | barks.12-4ca2adfd | npc.player_greet | cool | wasm en-us+klatt6 p44 s162 | 0.51 |
+| 99d64c5b7862d268 | barks.12-4ca2adfd | npc.player_greet | expansive | wasm en-us+klatt6 p44 s162 ~cheerful | 3.11 |
+| 9c0d113e1b7aec75 | barks.12-4ca2adfd | npc.player_greet | flat | wasm en-us+klatt6 p44 s162 | 0.49 |
+| a0011230b38b11b3 | barks.12-4ca2adfd | npc.player_greet | warm | wasm en-us+klatt6 p44 s162 | 2.98 |
+| b359efbc0681d021 | barks.12-4ca2adfd | npc.player_greet | expansive | wasm en-us+klatt6 p44 s162 ~cheerful | 2.81 |
+| c8809b2e8d6b0253 | barks.12-4ca2adfd | npc.player_greet | cool | wasm en-us+klatt6 p44 s162 | 2.02 |
+| d29751f372cfedfe | barks.12-4ca2adfd | npc.player_greet | flat | wasm en-us+klatt6 p44 s162 | 0.74 |
+| dbf0764c892e3f15 | barks.12-4ca2adfd | npc.player_greet | polite | wasm en-us+klatt6 p44 s162 ~friendly | 1.06 |
+| e07a54cd99ebcb0e | barks.12-4ca2adfd | npc.player_greet | easy | wasm en-us+klatt6 p44 s162 | 2.26 |
+| eda71b927b8f1e49 | barks.12-4ca2adfd | npc.player_greet | dry | wasm en-us+klatt6 p44 s162 | 1.04 |
+| ffcf430bced679a2 | barks.12-4ca2adfd | npc.player_greet | polite | wasm en-us+klatt6 p44 s162 ~friendly | 0.85 |
 | 08d9dead06ce8d20 | scenes.2-e38c6394 | npc.plumber_visitor | breezy | wasm en-us+m6 p37 s165 ~friendly | 1.10 |
 | 3768879fe7619964 | scenes.2-e38c6394 | npc.plumber_visitor | caught | wasm en-us+m6 p37 s165 ~worried | 3.30 |
 | ebdd853b1ff35af4 | scenes.2-e38c6394 | npc.plumber_visitor | breezy | wasm en-us+m6 p37 s165 ~friendly | 4.34 |
-| 052f1d8e6642457f | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 2.23 |
-| 08f03a8a8e2691c9 | barks.11-0d68d272 | npc.police_radio | grave | wasm en-us+f4 p60 s170 | 5.65 |
-| 0bfd586d58155e18 | barks.11-0d68d272 | npc.police_radio | weary | wasm en-us+f4 p60 s170 | 3.83 |
-| 13740801ea7e0f1c | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.07 |
-| 1ecfcc4b5623797e | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.69 |
-| 20eaf61ee4df82d3 | barks.11-0d68d272 | npc.police_radio | grave | wasm en-us+f4 p60 s170 | 6.82 |
-| 2324ab69e57c4e44 | barks.11-0d68d272 | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 5.08 |
-| 290295b1210f6cd2 | barks.11-0d68d272 | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 3.02 |
-| 2c20bb0e19821ecf | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.03 |
-| 443ae3325cba0037 | barks.11-0d68d272 | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 4.83 |
-| 4f9a8c83896b9532 | barks.11-0d68d272 | npc.police_radio | wry | wasm en-us+f4 p60 s170 | 4.52 |
-| 5af47733920f2c42 | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.26 |
-| 61e0870626736b9b | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 2.65 |
-| 6349508499812e99 | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.26 |
-| 63dd0035baf0a94e | barks.11-0d68d272 | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 4.59 |
-| 65b2426824596ae3 | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.07 |
-| 798e9bffe5f49f2e | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.69 |
-| 7a1a1697fc47f6ca | barks.11-0d68d272 | npc.police_radio | weary | wasm en-us+f4 p60 s170 | 4.12 |
-| 9a7d9de14b4b45b0 | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.24 |
-| a4492333d9e31790 | barks.11-0d68d272 | npc.police_radio | grave | wasm en-us+f4 p60 s170 | 5.53 |
-| b40d6228f5699e83 | barks.11-0d68d272 | npc.police_radio | wry | wasm en-us+f4 p60 s170 | 3.21 |
-| b8b4de3da2920732 | barks.11-0d68d272 | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 5.00 |
-| c48700be20ae3cc5 | barks.11-0d68d272 | npc.police_radio | wry | wasm en-us+f4 p60 s170 | 3.40 |
-| d7c09276c32d0add | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.22 |
-| e6526a92d1082869 | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 1.44 |
-| f720b33e608630cb | barks.11-0d68d272 | npc.police_radio | low | wasm en-us+f4 p60 s170 | 4.80 |
-| fe4220b824f1c94b | barks.11-0d68d272 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 3.43 |
+| 052f1d8e6642457f | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 2.23 |
+| 08f03a8a8e2691c9 | barks.12-4ca2adfd | npc.police_radio | grave | wasm en-us+f4 p60 s170 | 5.65 |
+| 0bfd586d58155e18 | barks.12-4ca2adfd | npc.police_radio | weary | wasm en-us+f4 p60 s170 | 3.83 |
+| 13740801ea7e0f1c | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.07 |
+| 1ecfcc4b5623797e | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.69 |
+| 20eaf61ee4df82d3 | barks.12-4ca2adfd | npc.police_radio | grave | wasm en-us+f4 p60 s170 | 6.82 |
+| 2324ab69e57c4e44 | barks.12-4ca2adfd | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 5.08 |
+| 290295b1210f6cd2 | barks.12-4ca2adfd | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 3.02 |
+| 2c20bb0e19821ecf | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.03 |
+| 443ae3325cba0037 | barks.12-4ca2adfd | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 4.83 |
+| 4f9a8c83896b9532 | barks.12-4ca2adfd | npc.police_radio | wry | wasm en-us+f4 p60 s170 | 4.52 |
+| 5af47733920f2c42 | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.26 |
+| 61e0870626736b9b | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 2.65 |
+| 6349508499812e99 | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 5.26 |
+| 63dd0035baf0a94e | barks.12-4ca2adfd | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 4.59 |
+| 65b2426824596ae3 | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.07 |
+| 798e9bffe5f49f2e | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.69 |
+| 7a1a1697fc47f6ca | barks.12-4ca2adfd | npc.police_radio | weary | wasm en-us+f4 p60 s170 | 4.12 |
+| 9a7d9de14b4b45b0 | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.24 |
+| a4492333d9e31790 | barks.12-4ca2adfd | npc.police_radio | grave | wasm en-us+f4 p60 s170 | 5.53 |
+| b40d6228f5699e83 | barks.12-4ca2adfd | npc.police_radio | wry | wasm en-us+f4 p60 s170 | 3.21 |
+| b8b4de3da2920732 | barks.12-4ca2adfd | npc.police_radio | urgent | wasm en-us+f4 p60 s170 | 5.00 |
+| c48700be20ae3cc5 | barks.12-4ca2adfd | npc.police_radio | wry | wasm en-us+f4 p60 s170 | 3.40 |
+| d7c09276c32d0add | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 4.22 |
+| e6526a92d1082869 | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 1.44 |
+| f720b33e608630cb | barks.12-4ca2adfd | npc.police_radio | low | wasm en-us+f4 p60 s170 | 4.80 |
+| fe4220b824f1c94b | barks.12-4ca2adfd | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 3.43 |
 | 60b6df90a4235837 | misc.1-572e0813 | npc.prentiss_mover | bored | wasm en-us+m3 p41 s160 ~weary | 2.77 |
 | a3265cf844e8c1a7 | misc.2-eb337d65 | npc.prentiss_mover | smug | wasm en-us+m3 p41 s160 | 3.99 |
 | d32f47c7f0e64d2c | misc.1-572e0813 | npc.prentiss_mover | smug | wasm en-us+m3 p41 s160 | 3.16 |
@@ -7427,18 +7577,18 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 56aaf7a1ef82c178 | scenes.3-e35f1bb7 | npc.proposer | giddy | wasm en-us+klatt p39 s167 ~cheerful | 5.76 |
 | 6256ff269a45f681 | scenes.3-e35f1bb7 | npc.proposer | stricken | wasm en-us+klatt p39 s167 ~sad | 5.85 |
 | 6f8a56f0e6e0daa9 | scenes.3-e35f1bb7 | npc.proposer | stricken | wasm en-us+klatt p39 s167 ~sad | 5.32 |
-| 23e7828da9fd1676 | barks.11-0d68d272 | npc.radio_crowd | stunned | wasm en-us+m7 p38 s165 ~startled | 2.21 |
+| 23e7828da9fd1676 | barks.12-4ca2adfd | npc.radio_crowd | stunned | wasm en-us+m7 p38 s165 ~startled | 2.21 |
 | 28d937045ce2f563 | mission.7-475de685 | npc.radio_crowd | radio | wasm en-us+f5 p62 s165 +dir | 3.21 |
-| 367ba49ee728663f | barks.11-0d68d272 | npc.radio_crowd | angry | wasm en-us+klatt2 p61 s164 | 1.82 |
-| 8be185857bb604c4 | barks.11-0d68d272 | npc.radio_crowd | grave | wasm en-us+m2 p37 s164 | 2.52 |
-| 8e6aed29a857addc | barks.11-0d68d272 | npc.radio_crowd | wry | wasm en-us+f5 p62 s165 | 3.65 |
-| a88e6b5cdbe37799 | barks.11-0d68d272 | npc.radio_crowd | wry | wasm en-us+m7 p38 s165 | 4.22 |
-| ab2bc66597efa89a | barks.11-0d68d272 | npc.radio_crowd | wry | wasm en-us+f5 p62 s165 | 4.05 |
-| b570b0d2ac43dea9 | barks.11-0d68d272 | npc.radio_crowd | cynical | wasm en-us+klatt2 p61 s164 ~dry | 1.77 |
-| ba152bd6026c0e15 | barks.11-0d68d272 | npc.radio_crowd | sad | wasm en-us+m7 p38 s165 | 3.82 |
-| c7e16694a3a57ae9 | barks.11-0d68d272 | npc.radio_crowd | grave | wasm en-us+klatt2 p61 s164 | 3.90 |
+| 367ba49ee728663f | barks.12-4ca2adfd | npc.radio_crowd | angry | wasm en-us+klatt2 p61 s164 | 1.82 |
+| 8be185857bb604c4 | barks.12-4ca2adfd | npc.radio_crowd | grave | wasm en-us+m2 p37 s164 | 2.52 |
+| 8e6aed29a857addc | barks.12-4ca2adfd | npc.radio_crowd | wry | wasm en-us+f5 p62 s165 | 3.65 |
+| a88e6b5cdbe37799 | barks.12-4ca2adfd | npc.radio_crowd | wry | wasm en-us+m7 p38 s165 | 4.22 |
+| ab2bc66597efa89a | barks.12-4ca2adfd | npc.radio_crowd | wry | wasm en-us+f5 p62 s165 | 4.05 |
+| b570b0d2ac43dea9 | barks.12-4ca2adfd | npc.radio_crowd | cynical | wasm en-us+klatt2 p61 s164 ~dry | 1.77 |
+| ba152bd6026c0e15 | barks.12-4ca2adfd | npc.radio_crowd | sad | wasm en-us+m7 p38 s165 | 3.82 |
+| c7e16694a3a57ae9 | barks.12-4ca2adfd | npc.radio_crowd | grave | wasm en-us+klatt2 p61 s164 | 3.90 |
 | c7e8a6af99656152 | mission.7-475de685 | npc.radio_crowd | radio | wasm en-us+m2 p37 s164 +dir | 3.77 |
-| d5937d1344040766 | barks.11-0d68d272 | npc.radio_crowd | low | wasm en-us+klatt2 p61 s164 | 4.14 |
+| d5937d1344040766 | barks.12-4ca2adfd | npc.radio_crowd | low | wasm en-us+klatt2 p61 s164 | 4.14 |
 | 48c2a12a7e5c827b | scenes.2-e38c6394 | npc.rail_buff | wistful | wasm en-us+klatt p27 s145 ~sad | 6.09 |
 | 644889f64dd381f9 | scenes.2-e38c6394 | npc.rail_buff | moved | wasm en-us+klatt p27 s145 ~sad | 7.68 |
 | 87dc8efd9de8d0b4 | misc.2-eb337d65 | npc.rail_buff | heartbroken | wasm en-us+klatt p27 s145 | 2.69 |
@@ -7446,241 +7596,252 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | f2d16fb7e42d27c0 | misc.2-eb337d65 | npc.rail_buff | excited | wasm en-us+klatt p27 s145 ~urgent | 3.30 |
 | 5bb4b068deb8d897 | mission.5-08e9584f | npc.rental_agent | smooth | wasm en-us+klatt p42 s171 ~charming | 3.72 |
 | 92e727915131ac8c | mission.5-08e9584f | npc.rental_agent | smooth | wasm en-us+klatt p42 s171 ~charming | 3.09 |
-| 065edc41ae5c38de | barks.11-0d68d272 | npc.road_rage.b | mocking | wasm en-us+m6 p58 s182 ~dry | 2.54 |
-| 15bba5b614904311 | barks.11-0d68d272 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.90 |
-| 15c14b26799d7fdb | barks.12-10f537c4 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.83 |
-| 1613ff62b830f793 | barks.11-0d68d272 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.29 |
-| 1b06ad382b52098b | barks.11-0d68d272 | npc.road_rage.b | pushy | wasm en-us+m6 p58 s182 ~annoyed | 2.84 |
-| 1f0d55d0935c6d6d | barks.11-0d68d272 | npc.road_rage.b | wry | wasm en-us+m6 p58 s182 | 3.84 |
-| 288defd003d116e9 | barks.11-0d68d272 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 3.17 |
-| 2a907e1e39615035 | barks.11-0d68d272 | npc.road_rage.b | smug | wasm en-us+m6 p58 s182 | 2.89 |
-| 2f3f0ce2e20936b9 | barks.11-0d68d272 | npc.road_rage.b | suspicious | wasm en-us+m6 p58 s182 ~worried | 2.64 |
-| 333fcc331117c9c2 | barks.12-10f537c4 | npc.road_rage.b | dry | wasm en-us+m6 p58 s182 | 2.57 |
-| 3cf720c8841d69f3 | barks.11-0d68d272 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.75 |
-| 410c7445d7572404 | barks.12-10f537c4 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.29 |
-| 4b243003e6615fce | barks.11-0d68d272 | npc.road_rage.b | dismissive | wasm en-us+m6 p58 s182 ~cold | 1.01 |
-| 54b3693323efb404 | barks.12-10f537c4 | npc.road_rage.b | worried | wasm en-us+m6 p58 s182 | 2.41 |
-| 564281c12629e9c0 | barks.11-0d68d272 | npc.road_rage.b | sarcastic | wasm en-us+m6 p58 s182 ~dry | 3.40 |
-| 5f5ee5b944e65f5a | barks.11-0d68d272 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.47 |
-| 6269291b1209b54a | barks.11-0d68d272 | npc.road_rage.b | pushy | wasm en-us+m6 p58 s182 ~annoyed | 2.64 |
-| 717cba27a2dfbbd6 | barks.11-0d68d272 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.43 |
-| 739d1f1836f6b9eb | barks.11-0d68d272 | npc.road_rage.b | indignant | wasm en-us+m6 p58 s182 ~annoyed | 2.75 |
-| 73f8e47c20dfb08b | barks.11-0d68d272 | npc.road_rage.b | weary | wasm en-us+m6 p58 s182 | 3.29 |
-| 747b20f0c52e37bf | barks.11-0d68d272 | npc.road_rage.b | amused | wasm en-us+m6 p58 s182 ~friendly | 2.38 |
-| 76a23f92e20a33c9 | barks.12-10f537c4 | npc.road_rage.b | sarcastic | wasm en-us+m6 p58 s182 ~dry | 2.25 |
-| 777d1fd504aaea4e | barks.11-0d68d272 | npc.road_rage.b | indignant | wasm en-us+m6 p58 s182 ~annoyed | 2.50 |
-| 8452e074f723fef5 | barks.12-10f537c4 | npc.road_rage.b | mocking | wasm en-us+m6 p58 s182 ~dry | 2.33 |
-| 885128f7a64f402c | barks.12-10f537c4 | npc.road_rage.b | disgusted | wasm en-us+m6 p58 s182 ~cold | 3.36 |
-| 8b628bd1e7468714 | barks.11-0d68d272 | npc.road_rage.b | sarcastic | wasm en-us+m6 p58 s182 ~dry | 2.89 |
-| 97ee80e1dffaa644 | barks.11-0d68d272 | npc.road_rage.b | grudging | wasm en-us+m6 p58 s182 ~dry | 4.58 |
-| a15a284aaae64b7d | barks.12-10f537c4 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.37 |
-| a7255e5844e80427 | barks.12-10f537c4 | npc.road_rage.b | groaning | wasm en-us+m6 p58 s182 ~weary | 3.92 |
-| aa42d340af0a05a5 | barks.11-0d68d272 | npc.road_rage.b | weary | wasm en-us+m6 p58 s182 | 4.23 |
-| ab8ca4520f7b010b | barks.11-0d68d272 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 3.12 |
-| afc87819c123af52 | barks.12-10f537c4 | npc.road_rage.b | impatient | wasm en-us+m6 p58 s182 | 2.71 |
-| b40ccf37cf2ddc96 | barks.11-0d68d272 | npc.road_rage.b | indignant | wasm en-us+m6 p58 s182 ~annoyed | 3.46 |
-| ba04fff4e4fdd5dd | barks.12-10f537c4 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.16 |
-| c09eebd26dfce8ed | barks.11-0d68d272 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.70 |
-| c0acf0075425a38e | barks.12-10f537c4 | npc.road_rage.b | hard | wasm en-us+m6 p58 s182 ~cold | 3.32 |
-| d13bd38bcd7c04f0 | barks.12-10f537c4 | npc.road_rage.b | impatient | wasm en-us+m6 p58 s182 | 1.66 |
-| d28b519217678277 | barks.12-10f537c4 | npc.road_rage.b | exasperated | wasm en-us+m6 p58 s182 ~annoyed | 2.85 |
-| d4df8337320ecd04 | barks.12-10f537c4 | npc.road_rage.b | exasperated | wasm en-us+m6 p58 s182 ~annoyed | 2.61 |
-| d72f05a3c102bc92 | barks.11-0d68d272 | npc.road_rage.b | tired | wasm en-us+m6 p58 s182 | 4.39 |
-| d75b516b925e6a76 | barks.11-0d68d272 | npc.road_rage.b | weary | wasm en-us+m6 p58 s182 | 2.87 |
-| e4c0b96d5db9ca50 | barks.12-10f537c4 | npc.road_rage.b | sarcastic | wasm en-us+m6 p58 s182 ~dry | 2.82 |
-| fda31d9f22b2e67e | barks.12-10f537c4 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.12 |
-| fef5c28fd6edd572 | barks.11-0d68d272 | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.03 |
-| 00fca1970fb3aec0 | barks.12-10f537c4 | npc.road_rage | disgusted | wasm en-us+m3 p40 s175 ~cold | 3.46 |
-| 0822d1b265e2b551 | barks.11-0d68d272 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.79 |
-| 12c623a12c3916a2 | barks.11-0d68d272 | npc.road_rage | mocking | wasm en-us+m3 p40 s175 ~dry | 2.58 |
-| 12df54b21597fadd | barks.12-10f537c4 | npc.road_rage | sarcastic | wasm en-us+m3 p40 s175 ~dry | 2.31 |
-| 12e1e2102371f333 | barks.11-0d68d272 | npc.road_rage | amused | wasm en-us+m3 p40 s175 ~friendly | 2.36 |
-| 1ea71ed4a1963329 | barks.11-0d68d272 | npc.road_rage | mocking | wasm en-us+m3 p40 s175 ~dry | 2.37 |
-| 204d2cd42e60d391 | barks.12-10f537c4 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.20 |
-| 2a83de4ba3b9780a | barks.11-0d68d272 | npc.road_rage | weary | wasm en-us+m3 p40 s175 | 2.94 |
-| 314e0971817f89d0 | barks.11-0d68d272 | npc.road_rage | sarcastic | wasm en-us+m3 p40 s175 ~dry | 2.92 |
-| 33e58b7e8977d781 | barks.11-0d68d272 | npc.road_rage | smug | wasm en-us+m3 p40 s175 | 2.92 |
-| 39f2944ddf1c9ecc | barks.12-10f537c4 | npc.road_rage | sarcastic | wasm en-us+m3 p40 s175 ~dry | 2.89 |
-| 3af3b1e361bd3ee2 | barks.11-0d68d272 | npc.road_rage | dismissive | wasm en-us+m3 p40 s175 ~cold | 1.02 |
-| 3c0a41b5ab586072 | barks.11-0d68d272 | npc.road_rage | indignant | wasm en-us+m3 p40 s175 ~annoyed | 2.56 |
-| 47b6a4efd56f53ce | barks.11-0d68d272 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.09 |
-| 51d5d86860b008e7 | barks.11-0d68d272 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.82 |
-| 549ccc9378ccda00 | barks.12-10f537c4 | npc.road_rage | worried | wasm en-us+m3 p40 s175 | 2.46 |
-| 594c1272c0584a7f | barks.11-0d68d272 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 3.21 |
-| 642284e1aedf71a4 | barks.11-0d68d272 | npc.road_rage | sarcastic | wasm en-us+m3 p40 s175 ~dry | 3.48 |
-| 647c0c1387f67696 | barks.12-10f537c4 | npc.road_rage | dry | wasm en-us+m3 p40 s175 | 2.64 |
-| 660fb82b2be0326c | barks.12-10f537c4 | npc.road_rage | impatient | wasm en-us+m3 p40 s175 | 1.65 |
-| 67b034f8b5a88fcf | barks.11-0d68d272 | npc.road_rage | indignant | wasm en-us+m3 p40 s175 ~annoyed | 2.82 |
-| 697016075bf66baa | barks.11-0d68d272 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.49 |
-| 6b13885cd365ffd7 | barks.11-0d68d272 | npc.road_rage | weary | wasm en-us+m3 p40 s175 | 3.32 |
-| 757d84b97f8b4996 | barks.12-10f537c4 | npc.road_rage | impatient | wasm en-us+m3 p40 s175 | 2.80 |
-| 7ae855720c672803 | barks.12-10f537c4 | npc.road_rage | exasperated | wasm en-us+m3 p40 s175 ~annoyed | 2.90 |
-| 7cd8353068c26a59 | barks.11-0d68d272 | npc.road_rage | wry | wasm en-us+m3 p40 s175 | 3.95 |
-| 8140c7d705611068 | barks.12-10f537c4 | npc.road_rage | exasperated | wasm en-us+m3 p40 s175 ~annoyed | 2.70 |
-| 8ed3b367249f614a | barks.12-10f537c4 | npc.road_rage | hard | wasm en-us+m3 p40 s175 ~cold | 3.34 |
-| 9a43e618b1d34937 | barks.11-0d68d272 | npc.road_rage | pushy | wasm en-us+m3 p40 s175 ~annoyed | 2.87 |
-| 9e6f6f3b891dd8d6 | barks.11-0d68d272 | npc.road_rage | pushy | wasm en-us+m3 p40 s175 ~annoyed | 2.68 |
-| a9cf5ad64eb03015 | barks.11-0d68d272 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 3.04 |
-| ad39802ac2222f39 | barks.12-10f537c4 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.42 |
-| c9597241937bf6b8 | barks.11-0d68d272 | npc.road_rage | grudging | wasm en-us+m3 p40 s175 ~dry | 4.67 |
-| ce9afbff6e4d82da | barks.12-10f537c4 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.18 |
-| d03a8d42aecf5c2f | barks.11-0d68d272 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.35 |
-| d24799c2f73f90f5 | barks.11-0d68d272 | npc.road_rage | suspicious | wasm en-us+m3 p40 s175 ~worried | 2.70 |
-| d2f40ad920b5944e | barks.11-0d68d272 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.57 |
-| d48f23a526f9c738 | barks.12-10f537c4 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.34 |
-| d8618bc3aada4e46 | barks.11-0d68d272 | npc.road_rage | tired | wasm en-us+m3 p40 s175 | 4.45 |
-| e1167e974a041942 | barks.11-0d68d272 | npc.road_rage | indignant | wasm en-us+m3 p40 s175 ~annoyed | 3.55 |
-| e4749e86a873ea4f | barks.12-10f537c4 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.94 |
-| faa9bd60567b08c1 | barks.11-0d68d272 | npc.road_rage | weary | wasm en-us+m3 p40 s175 | 4.31 |
-| fb310a70dd56aded | barks.11-0d68d272 | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 3.29 |
-| ff5aad78fc5dadbb | barks.12-10f537c4 | npc.road_rage | groaning | wasm en-us+m3 p40 s175 ~weary | 3.98 |
-| 2b8102b89a55f6bd | barks.12-10f537c4 | npc.route_calls | relieved | wasm en-us+klatt6 p42 s160 ~warm | 2.70 |
-| 51fe1a73dc4955a8 | barks.12-10f537c4 | npc.route_calls | easy | wasm en-us+klatt6 p42 s160 | 4.10 |
-| 591c57432b32330e | barks.12-10f537c4 | npc.route_calls | happy | wasm en-us+klatt6 p42 s160 ~cheerful | 2.32 |
+| 065edc41ae5c38de | barks.13-d872a70b | npc.road_rage.b | mocking | wasm en-us+m6 p58 s182 ~dry | 2.54 |
+| 15bba5b614904311 | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.90 |
+| 15c14b26799d7fdb | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.83 |
+| 1613ff62b830f793 | barks.12-4ca2adfd | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.29 |
+| 1b06ad382b52098b | barks.13-d872a70b | npc.road_rage.b | pushy | wasm en-us+m6 p58 s182 ~annoyed | 2.84 |
+| 1f0d55d0935c6d6d | barks.13-d872a70b | npc.road_rage.b | wry | wasm en-us+m6 p58 s182 | 3.84 |
+| 288defd003d116e9 | barks.12-4ca2adfd | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 3.17 |
+| 2a907e1e39615035 | barks.13-d872a70b | npc.road_rage.b | smug | wasm en-us+m6 p58 s182 | 2.89 |
+| 2f3f0ce2e20936b9 | barks.13-d872a70b | npc.road_rage.b | suspicious | wasm en-us+m6 p58 s182 ~worried | 2.64 |
+| 333fcc331117c9c2 | barks.13-d872a70b | npc.road_rage.b | dry | wasm en-us+m6 p58 s182 | 2.57 |
+| 3cf720c8841d69f3 | barks.12-4ca2adfd | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.75 |
+| 410c7445d7572404 | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.29 |
+| 4b243003e6615fce | barks.13-d872a70b | npc.road_rage.b | dismissive | wasm en-us+m6 p58 s182 ~cold | 1.01 |
+| 54b3693323efb404 | barks.13-d872a70b | npc.road_rage.b | worried | wasm en-us+m6 p58 s182 | 2.41 |
+| 564281c12629e9c0 | barks.12-4ca2adfd | npc.road_rage.b | sarcastic | wasm en-us+m6 p58 s182 ~dry | 3.40 |
+| 5f5ee5b944e65f5a | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.47 |
+| 6269291b1209b54a | barks.13-d872a70b | npc.road_rage.b | pushy | wasm en-us+m6 p58 s182 ~annoyed | 2.64 |
+| 717cba27a2dfbbd6 | barks.12-4ca2adfd | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.43 |
+| 739d1f1836f6b9eb | barks.12-4ca2adfd | npc.road_rage.b | indignant | wasm en-us+m6 p58 s182 ~annoyed | 2.75 |
+| 73f8e47c20dfb08b | barks.12-4ca2adfd | npc.road_rage.b | weary | wasm en-us+m6 p58 s182 | 3.29 |
+| 747b20f0c52e37bf | barks.13-d872a70b | npc.road_rage.b | amused | wasm en-us+m6 p58 s182 ~friendly | 2.38 |
+| 76a23f92e20a33c9 | barks.13-d872a70b | npc.road_rage.b | sarcastic | wasm en-us+m6 p58 s182 ~dry | 2.25 |
+| 777d1fd504aaea4e | barks.12-4ca2adfd | npc.road_rage.b | indignant | wasm en-us+m6 p58 s182 ~annoyed | 2.50 |
+| 8452e074f723fef5 | barks.13-d872a70b | npc.road_rage.b | mocking | wasm en-us+m6 p58 s182 ~dry | 2.33 |
+| 885128f7a64f402c | barks.13-d872a70b | npc.road_rage.b | disgusted | wasm en-us+m6 p58 s182 ~cold | 3.36 |
+| 8b628bd1e7468714 | barks.13-d872a70b | npc.road_rage.b | sarcastic | wasm en-us+m6 p58 s182 ~dry | 2.89 |
+| 97ee80e1dffaa644 | barks.13-d872a70b | npc.road_rage.b | grudging | wasm en-us+m6 p58 s182 ~dry | 4.58 |
+| a15a284aaae64b7d | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.37 |
+| a7255e5844e80427 | barks.13-d872a70b | npc.road_rage.b | groaning | wasm en-us+m6 p58 s182 ~weary | 3.92 |
+| aa42d340af0a05a5 | barks.13-d872a70b | npc.road_rage.b | weary | wasm en-us+m6 p58 s182 | 4.23 |
+| ab8ca4520f7b010b | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 3.12 |
+| afc87819c123af52 | barks.13-d872a70b | npc.road_rage.b | impatient | wasm en-us+m6 p58 s182 | 2.71 |
+| b40ccf37cf2ddc96 | barks.13-d872a70b | npc.road_rage.b | indignant | wasm en-us+m6 p58 s182 ~annoyed | 3.46 |
+| ba04fff4e4fdd5dd | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.16 |
+| c09eebd26dfce8ed | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.70 |
+| c0acf0075425a38e | barks.13-d872a70b | npc.road_rage.b | hard | wasm en-us+m6 p58 s182 ~cold | 3.32 |
+| d13bd38bcd7c04f0 | barks.13-d872a70b | npc.road_rage.b | impatient | wasm en-us+m6 p58 s182 | 1.66 |
+| d28b519217678277 | barks.13-d872a70b | npc.road_rage.b | exasperated | wasm en-us+m6 p58 s182 ~annoyed | 2.85 |
+| d4df8337320ecd04 | barks.13-d872a70b | npc.road_rage.b | exasperated | wasm en-us+m6 p58 s182 ~annoyed | 2.61 |
+| d72f05a3c102bc92 | barks.13-d872a70b | npc.road_rage.b | tired | wasm en-us+m6 p58 s182 | 4.39 |
+| d75b516b925e6a76 | barks.13-d872a70b | npc.road_rage.b | weary | wasm en-us+m6 p58 s182 | 2.87 |
+| e4c0b96d5db9ca50 | barks.13-d872a70b | npc.road_rage.b | sarcastic | wasm en-us+m6 p58 s182 ~dry | 2.82 |
+| fda31d9f22b2e67e | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.12 |
+| fef5c28fd6edd572 | barks.13-d872a70b | npc.road_rage.b | furious | wasm en-us+m6 p58 s182 ~angry | 2.03 |
+| 00fca1970fb3aec0 | barks.13-d872a70b | npc.road_rage | disgusted | wasm en-us+m3 p40 s175 ~cold | 3.46 |
+| 0822d1b265e2b551 | barks.12-4ca2adfd | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.79 |
+| 12c623a12c3916a2 | barks.13-d872a70b | npc.road_rage | mocking | wasm en-us+m3 p40 s175 ~dry | 2.58 |
+| 12df54b21597fadd | barks.13-d872a70b | npc.road_rage | sarcastic | wasm en-us+m3 p40 s175 ~dry | 2.31 |
+| 12e1e2102371f333 | barks.13-d872a70b | npc.road_rage | amused | wasm en-us+m3 p40 s175 ~friendly | 2.36 |
+| 1ea71ed4a1963329 | barks.13-d872a70b | npc.road_rage | mocking | wasm en-us+m3 p40 s175 ~dry | 2.37 |
+| 204d2cd42e60d391 | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.20 |
+| 2a83de4ba3b9780a | barks.13-d872a70b | npc.road_rage | weary | wasm en-us+m3 p40 s175 | 2.94 |
+| 314e0971817f89d0 | barks.12-4ca2adfd | npc.road_rage | sarcastic | wasm en-us+m3 p40 s175 ~dry | 2.92 |
+| 33e58b7e8977d781 | barks.13-d872a70b | npc.road_rage | smug | wasm en-us+m3 p40 s175 | 2.92 |
+| 39f2944ddf1c9ecc | barks.13-d872a70b | npc.road_rage | sarcastic | wasm en-us+m3 p40 s175 ~dry | 2.89 |
+| 3af3b1e361bd3ee2 | barks.13-d872a70b | npc.road_rage | dismissive | wasm en-us+m3 p40 s175 ~cold | 1.02 |
+| 3c0a41b5ab586072 | barks.12-4ca2adfd | npc.road_rage | indignant | wasm en-us+m3 p40 s175 ~annoyed | 2.56 |
+| 47b6a4efd56f53ce | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.09 |
+| 51d5d86860b008e7 | barks.12-4ca2adfd | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.82 |
+| 549ccc9378ccda00 | barks.13-d872a70b | npc.road_rage | worried | wasm en-us+m3 p40 s175 | 2.46 |
+| 594c1272c0584a7f | barks.12-4ca2adfd | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 3.21 |
+| 642284e1aedf71a4 | barks.12-4ca2adfd | npc.road_rage | sarcastic | wasm en-us+m3 p40 s175 ~dry | 3.48 |
+| 647c0c1387f67696 | barks.13-d872a70b | npc.road_rage | dry | wasm en-us+m3 p40 s175 | 2.64 |
+| 660fb82b2be0326c | barks.13-d872a70b | npc.road_rage | impatient | wasm en-us+m3 p40 s175 | 1.65 |
+| 67b034f8b5a88fcf | barks.12-4ca2adfd | npc.road_rage | indignant | wasm en-us+m3 p40 s175 ~annoyed | 2.82 |
+| 697016075bf66baa | barks.12-4ca2adfd | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.49 |
+| 6b13885cd365ffd7 | barks.12-4ca2adfd | npc.road_rage | weary | wasm en-us+m3 p40 s175 | 3.32 |
+| 757d84b97f8b4996 | barks.13-d872a70b | npc.road_rage | impatient | wasm en-us+m3 p40 s175 | 2.80 |
+| 7ae855720c672803 | barks.13-d872a70b | npc.road_rage | exasperated | wasm en-us+m3 p40 s175 ~annoyed | 2.90 |
+| 7cd8353068c26a59 | barks.13-d872a70b | npc.road_rage | wry | wasm en-us+m3 p40 s175 | 3.95 |
+| 8140c7d705611068 | barks.13-d872a70b | npc.road_rage | exasperated | wasm en-us+m3 p40 s175 ~annoyed | 2.70 |
+| 8ed3b367249f614a | barks.13-d872a70b | npc.road_rage | hard | wasm en-us+m3 p40 s175 ~cold | 3.34 |
+| 9a43e618b1d34937 | barks.13-d872a70b | npc.road_rage | pushy | wasm en-us+m3 p40 s175 ~annoyed | 2.87 |
+| 9e6f6f3b891dd8d6 | barks.13-d872a70b | npc.road_rage | pushy | wasm en-us+m3 p40 s175 ~annoyed | 2.68 |
+| a9cf5ad64eb03015 | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 3.04 |
+| ad39802ac2222f39 | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.42 |
+| c9597241937bf6b8 | barks.13-d872a70b | npc.road_rage | grudging | wasm en-us+m3 p40 s175 ~dry | 4.67 |
+| ce9afbff6e4d82da | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.18 |
+| d03a8d42aecf5c2f | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.35 |
+| d24799c2f73f90f5 | barks.13-d872a70b | npc.road_rage | suspicious | wasm en-us+m3 p40 s175 ~worried | 2.70 |
+| d2f40ad920b5944e | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.57 |
+| d48f23a526f9c738 | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.34 |
+| d8618bc3aada4e46 | barks.13-d872a70b | npc.road_rage | tired | wasm en-us+m3 p40 s175 | 4.45 |
+| e1167e974a041942 | barks.13-d872a70b | npc.road_rage | indignant | wasm en-us+m3 p40 s175 ~annoyed | 3.55 |
+| e4749e86a873ea4f | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 2.94 |
+| faa9bd60567b08c1 | barks.13-d872a70b | npc.road_rage | weary | wasm en-us+m3 p40 s175 | 4.31 |
+| fb310a70dd56aded | barks.13-d872a70b | npc.road_rage | furious | wasm en-us+m3 p40 s175 ~angry | 3.29 |
+| ff5aad78fc5dadbb | barks.13-d872a70b | npc.road_rage | groaning | wasm en-us+m3 p40 s175 ~weary | 3.98 |
+| 2b8102b89a55f6bd | barks.13-d872a70b | npc.route_calls | relieved | wasm en-us+klatt6 p42 s160 ~warm | 2.70 |
+| 51fe1a73dc4955a8 | barks.13-d872a70b | npc.route_calls | easy | wasm en-us+klatt6 p42 s160 | 4.10 |
+| 591c57432b32330e | barks.13-d872a70b | npc.route_calls | happy | wasm en-us+klatt6 p42 s160 ~cheerful | 2.32 |
 | 7666b7f1b0f8db7c | scenes.3-e35f1bb7 | npc.served_man | muffled | wasm en-us+m1 p29 s151 ~soft | 7.28 |
 | 7d434a8618cd6e3b | scenes.3-e35f1bb7 | npc.served_man | resigned | wasm en-us+m1 p29 s151 ~sad | 5.46 |
-| 1cc52cdbf82fed80 | barks.12-10f537c4 | npc.service | tired | wasm en-us+f2 p55 s168 | 6.03 |
-| 1d366461db1ad03c | barks.12-10f537c4 | npc.service | annoyed | wasm en-us+f2 p55 s168 | 3.07 |
-| 1fcddb1a27a88d55 | barks.12-10f537c4 | npc.service | tired | wasm en-us+f2 p55 s168 | 3.69 |
-| 2c08c9081ff8f8f7 | barks.12-10f537c4 | npc.service | tired | wasm en-us+f2 p55 s168 | 2.60 |
-| 3458d2a6ed42ba9b | barks.12-10f537c4 | npc.service | scared | wasm en-us+f2 p55 s168 ~panicked | 2.62 |
-| 3466c7fc7ab6de8b | barks.12-10f537c4 | npc.service | alarmed | wasm en-us+f2 p55 s168 | 2.50 |
-| 349f857697a48f23 | barks.12-10f537c4 | npc.service | softening | wasm en-us+f2 p55 s168 ~soft | 2.84 |
-| 34da2dd0592aefcb | barks.12-10f537c4 | npc.service | friendly | wasm en-us+f2 p55 s168 | 2.96 |
-| 3de2447e6ae6d0a5 | barks.12-10f537c4 | npc.service | worried | wasm en-us+f2 p55 s168 | 3.70 |
-| 4373ac4157f1ed88 | barks.12-10f537c4 | npc.service | formal | wasm en-us+f2 p55 s168 | 1.70 |
-| 4a1aa7227f2dabb3 | barks.12-10f537c4 | npc.service | friendly | wasm en-us+f2 p55 s168 | 3.89 |
-| 54c0f7554c52a172 | barks.12-10f537c4 | npc.service | wry | wasm en-us+f2 p55 s168 | 4.82 |
-| 5911367b8d306bb6 | barks.12-10f537c4 | npc.service | contemptuous | wasm en-us+f2 p55 s168 ~cold | 3.38 |
-| 62d22caf91ee63d8 | barks.12-10f537c4 | npc.service | alarmed | wasm en-us+f2 p55 s168 | 1.84 |
-| 728a5404226bf3f1 | barks.12-10f537c4 | npc.service | alarmed | wasm en-us+f2 p55 s168 | 2.85 |
-| 72a5206f01a1c906 | barks.12-10f537c4 | npc.service | weary | wasm en-us+f2 p55 s168 | 2.41 |
-| 75d4e2e2ca6e180b | barks.12-10f537c4 | npc.service | firm | wasm en-us+f2 p55 s168 ~serious | 3.85 |
-| 79fd73e2729b72ab | barks.12-10f537c4 | npc.service | wry | wasm en-us+f2 p55 s168 | 4.28 |
-| 7ab90b72ec587619 | barks.12-10f537c4 | npc.service | formal | wasm en-us+f2 p55 s168 | 4.66 |
-| 7b8785818907bda4 | barks.12-10f537c4 | npc.service | cold | wasm en-us+f2 p55 s168 | 3.30 |
-| 7ca33f4e7bf5a2ef | barks.12-10f537c4 | npc.service | tired | wasm en-us+f2 p55 s168 | 4.38 |
-| 7ce244a546336406 | barks.12-10f537c4 | npc.service | formal | wasm en-us+f2 p55 s168 | 2.09 |
-| 878eec367c278563 | barks.12-10f537c4 | npc.service | annoyed | wasm en-us+f2 p55 s168 | 2.70 |
-| 8edf60007e5497a3 | barks.12-10f537c4 | npc.service | wry | wasm en-us+f2 p55 s168 | 4.03 |
-| 91557ecd4af12f44 | barks.12-10f537c4 | npc.service | annoyed | wasm en-us+f2 p55 s168 | 2.61 |
-| 94fb661c14d84641 | barks.12-10f537c4 | npc.service | annoyed | wasm en-us+f2 p55 s168 | 2.45 |
-| 98dba4349992493d | barks.12-10f537c4 | npc.service | wry | wasm en-us+f2 p55 s168 | 3.70 |
-| a001c871523b0596 | barks.12-10f537c4 | npc.service | annoyed | wasm en-us+f2 p55 s168 | 2.80 |
-| a7beb7fd2fa6ac6c | barks.12-10f537c4 | npc.service | wry | wasm en-us+f2 p55 s168 | 4.73 |
-| ab75a952c30fd071 | barks.12-10f537c4 | npc.service | suspicious | wasm en-us+f2 p55 s168 ~worried | 3.34 |
-| aef0d4a8e7aec4bd | barks.12-10f537c4 | npc.service | low | wasm en-us+f2 p55 s168 | 4.23 |
-| af13f28ddeb52fb6 | barks.12-10f537c4 | npc.service | proud | wasm en-us+f2 p55 s168 | 3.00 |
-| bbef28a5db19de56 | barks.12-10f537c4 | npc.service | gruff | wasm en-us+f2 p55 s168 | 4.27 |
-| bcdf0d38590ea3d1 | barks.12-10f537c4 | npc.service | low | wasm en-us+f2 p55 s168 | 4.72 |
-| bdd3756592705f5c | barks.12-10f537c4 | npc.service | friendly | wasm en-us+f2 p55 s168 | 3.94 |
-| c7ecca5af3d704cd | barks.12-10f537c4 | npc.service | startled | wasm en-us+f2 p55 s168 | 1.67 |
-| c872ae263b9bff61 | barks.12-10f537c4 | npc.service | furious | wasm en-us+f2 p55 s168 ~angry | 2.47 |
-| c9d0ccad5d2c941a | barks.12-10f537c4 | npc.service | grudging | wasm en-us+f2 p55 s168 ~dry | 3.65 |
-| ca21d0b7b4bd2684 | barks.12-10f537c4 | npc.service | firm | wasm en-us+f2 p55 s168 ~serious | 3.73 |
-| cc5e598e2c493a37 | barks.12-10f537c4 | npc.service | worried | wasm en-us+f2 p55 s168 | 3.68 |
-| cd8c7f9f3e851d58 | barks.12-10f537c4 | npc.service | tired | wasm en-us+f2 p55 s168 | 3.09 |
-| dc94f033f6b3a820 | barks.12-10f537c4 | npc.service | provoking | wasm en-us+f2 p55 s168 ~angry | 2.79 |
-| e2add0e25d2bcdb1 | barks.12-10f537c4 | npc.service | wry | wasm en-us+f2 p55 s168 | 3.89 |
-| e2c395ce0e80d477 | barks.12-10f537c4 | npc.service | wry | wasm en-us+f2 p55 s168 | 3.64 |
-| e8827cdfdbacc83a | barks.12-10f537c4 | npc.service | cold | wasm en-us+f2 p55 s168 | 4.17 |
-| ee29c7ad93740234 | barks.12-10f537c4 | npc.service | dry | wasm en-us+f2 p55 s168 | 3.48 |
-| f431509ce52a6547 | barks.12-10f537c4 | npc.service | tired | wasm en-us+f2 p55 s168 | 5.93 |
-| f67be0111f8b066c | barks.12-10f537c4 | npc.service | friendly | wasm en-us+f2 p55 s168 | 1.77 |
-| fc0295d07932ec8b | barks.12-10f537c4 | npc.service | warm | wasm en-us+f2 p55 s168 | 3.92 |
-| 00b7c19034849ad3 | barks.13-2c9eef27 | npc.shopper | annoyed | wasm en-us+m2 p39 s166 | 1.83 |
-| 046aac0b54ec2ef8 | barks.13-2c9eef27 | npc.shopper | wry | wasm en-us+klatt2 p63 s166 | 4.83 |
-| 04807eefe09bc084 | barks.13-2c9eef27 | npc.shopper | wry | wasm en-us+f3 p63 s166 | 2.89 |
-| 05b01ec3f9d97da4 | barks.12-10f537c4 | npc.shopper | worried | wasm en-us+f3 p63 s166 | 2.27 |
-| 06e49baf2f8f5410 | barks.13-2c9eef27 | npc.shopper | tired | wasm en-us+klatt4 p63 s166 | 3.51 |
-| 09dedd0a049aa111 | barks.13-2c9eef27 | npc.shopper | tourist | wasm en-us+m4 p39 s166 | 4.50 |
-| 0a75e32e0b171edf | barks.12-10f537c4 | npc.shopper | scared | wasm en-us+m2 p39 s166 ~panicked | 3.21 |
+| 1cc52cdbf82fed80 | barks.13-d872a70b | npc.service | tired | wasm en-us+f2 p55 s168 | 6.03 |
+| 1d366461db1ad03c | barks.13-d872a70b | npc.service | annoyed | wasm en-us+f2 p55 s168 | 3.07 |
+| 1fcddb1a27a88d55 | barks.14-49ce01cb | npc.service | tired | wasm en-us+f2 p55 s168 | 3.69 |
+| 261d533d235656da | barks.13-d872a70b | npc.service | nervous | wasm en-us+f2 p55 s168 ~worried | 3.26 |
+| 2c08c9081ff8f8f7 | barks.13-d872a70b | npc.service | tired | wasm en-us+f2 p55 s168 | 2.60 |
+| 3458d2a6ed42ba9b | barks.13-d872a70b | npc.service | scared | wasm en-us+f2 p55 s168 ~panicked | 2.62 |
+| 3466c7fc7ab6de8b | barks.13-d872a70b | npc.service | alarmed | wasm en-us+f2 p55 s168 | 2.50 |
+| 349f857697a48f23 | barks.13-d872a70b | npc.service | softening | wasm en-us+f2 p55 s168 ~soft | 2.84 |
+| 34da2dd0592aefcb | barks.14-49ce01cb | npc.service | friendly | wasm en-us+f2 p55 s168 | 2.96 |
+| 3de2447e6ae6d0a5 | barks.13-d872a70b | npc.service | worried | wasm en-us+f2 p55 s168 | 3.70 |
+| 3f6e612cf6ba93c7 | barks.13-d872a70b | npc.service | tense | wasm en-us+f2 p55 s168 ~worried | 1.88 |
+| 4373ac4157f1ed88 | barks.13-d872a70b | npc.service | formal | wasm en-us+f2 p55 s168 | 1.70 |
+| 4a1aa7227f2dabb3 | barks.13-d872a70b | npc.service | friendly | wasm en-us+f2 p55 s168 | 3.89 |
+| 4a365afeb5655b29 | barks.13-d872a70b | npc.service | weary | wasm en-us+f2 p55 s168 | 3.77 |
+| 54c0f7554c52a172 | barks.14-49ce01cb | npc.service | wry | wasm en-us+f2 p55 s168 | 4.82 |
+| 5911367b8d306bb6 | barks.14-49ce01cb | npc.service | contemptuous | wasm en-us+f2 p55 s168 ~cold | 3.38 |
+| 62d22caf91ee63d8 | barks.14-49ce01cb | npc.service | alarmed | wasm en-us+f2 p55 s168 | 1.84 |
+| 728a5404226bf3f1 | barks.14-49ce01cb | npc.service | alarmed | wasm en-us+f2 p55 s168 | 2.85 |
+| 72a5206f01a1c906 | barks.13-d872a70b | npc.service | weary | wasm en-us+f2 p55 s168 | 2.41 |
+| 75d4e2e2ca6e180b | barks.14-49ce01cb | npc.service | firm | wasm en-us+f2 p55 s168 ~serious | 3.85 |
+| 79fd73e2729b72ab | barks.13-d872a70b | npc.service | wry | wasm en-us+f2 p55 s168 | 4.28 |
+| 7ab90b72ec587619 | barks.14-49ce01cb | npc.service | formal | wasm en-us+f2 p55 s168 | 4.66 |
+| 7b8785818907bda4 | barks.13-d872a70b | npc.service | cold | wasm en-us+f2 p55 s168 | 3.30 |
+| 7ca33f4e7bf5a2ef | barks.13-d872a70b | npc.service | tired | wasm en-us+f2 p55 s168 | 4.38 |
+| 7ce244a546336406 | barks.13-d872a70b | npc.service | formal | wasm en-us+f2 p55 s168 | 2.09 |
+| 878eec367c278563 | barks.14-49ce01cb | npc.service | annoyed | wasm en-us+f2 p55 s168 | 2.70 |
+| 8d5cf78816e8a2df | barks.13-d872a70b | npc.service | hushed | wasm en-us+f2 p55 s168 | 3.50 |
+| 8edf60007e5497a3 | barks.13-d872a70b | npc.service | wry | wasm en-us+f2 p55 s168 | 4.03 |
+| 8fb468ac16d5e94d | barks.13-d872a70b | npc.service | dry | wasm en-us+f2 p55 s168 | 2.87 |
+| 91557ecd4af12f44 | barks.13-d872a70b | npc.service | annoyed | wasm en-us+f2 p55 s168 | 2.61 |
+| 94fb661c14d84641 | barks.13-d872a70b | npc.service | annoyed | wasm en-us+f2 p55 s168 | 2.45 |
+| 98dba4349992493d | barks.14-49ce01cb | npc.service | wry | wasm en-us+f2 p55 s168 | 3.70 |
+| a001c871523b0596 | barks.13-d872a70b | npc.service | annoyed | wasm en-us+f2 p55 s168 | 2.80 |
+| a7beb7fd2fa6ac6c | barks.13-d872a70b | npc.service | wry | wasm en-us+f2 p55 s168 | 4.73 |
+| a8398351f053ac9a | barks.13-d872a70b | npc.service | sour | wasm en-us+f2 p55 s168 ~annoyed | 3.57 |
+| ab75a952c30fd071 | barks.14-49ce01cb | npc.service | suspicious | wasm en-us+f2 p55 s168 ~worried | 3.34 |
+| aef0d4a8e7aec4bd | barks.13-d872a70b | npc.service | low | wasm en-us+f2 p55 s168 | 4.23 |
+| af13f28ddeb52fb6 | barks.13-d872a70b | npc.service | proud | wasm en-us+f2 p55 s168 | 3.00 |
+| bbef28a5db19de56 | barks.14-49ce01cb | npc.service | gruff | wasm en-us+f2 p55 s168 | 4.27 |
+| bcdf0d38590ea3d1 | barks.14-49ce01cb | npc.service | low | wasm en-us+f2 p55 s168 | 4.72 |
+| bdd3756592705f5c | barks.13-d872a70b | npc.service | friendly | wasm en-us+f2 p55 s168 | 3.94 |
+| c66e3682b46eaea5 | barks.13-d872a70b | npc.service | calm | wasm en-us+f2 p55 s168 ~dry | 3.67 |
+| c7ecca5af3d704cd | barks.13-d872a70b | npc.service | startled | wasm en-us+f2 p55 s168 | 1.67 |
+| c872ae263b9bff61 | barks.13-d872a70b | npc.service | furious | wasm en-us+f2 p55 s168 ~angry | 2.47 |
+| c9d0ccad5d2c941a | barks.13-d872a70b | npc.service | grudging | wasm en-us+f2 p55 s168 ~dry | 3.65 |
+| ca21d0b7b4bd2684 | barks.14-49ce01cb | npc.service | firm | wasm en-us+f2 p55 s168 ~serious | 3.73 |
+| ca52ab3ad4a34e99 | barks.13-d872a70b | npc.service | nervous | wasm en-us+f2 p55 s168 ~worried | 2.84 |
+| cc5e598e2c493a37 | barks.13-d872a70b | npc.service | worried | wasm en-us+f2 p55 s168 | 3.68 |
+| cd8c7f9f3e851d58 | barks.14-49ce01cb | npc.service | tired | wasm en-us+f2 p55 s168 | 3.09 |
+| dc94f033f6b3a820 | barks.13-d872a70b | npc.service | provoking | wasm en-us+f2 p55 s168 ~angry | 2.79 |
+| e2add0e25d2bcdb1 | barks.13-d872a70b | npc.service | wry | wasm en-us+f2 p55 s168 | 3.89 |
+| e2c395ce0e80d477 | barks.13-d872a70b | npc.service | wry | wasm en-us+f2 p55 s168 | 3.64 |
+| e8827cdfdbacc83a | barks.13-d872a70b | npc.service | cold | wasm en-us+f2 p55 s168 | 4.17 |
+| ee29c7ad93740234 | barks.14-49ce01cb | npc.service | dry | wasm en-us+f2 p55 s168 | 3.48 |
+| f431509ce52a6547 | barks.14-49ce01cb | npc.service | tired | wasm en-us+f2 p55 s168 | 5.93 |
+| f67be0111f8b066c | barks.13-d872a70b | npc.service | friendly | wasm en-us+f2 p55 s168 | 1.77 |
+| fc0295d07932ec8b | barks.13-d872a70b | npc.service | warm | wasm en-us+f2 p55 s168 | 3.92 |
+| 00b7c19034849ad3 | barks.14-49ce01cb | npc.shopper | annoyed | wasm en-us+m2 p39 s166 | 1.83 |
+| 046aac0b54ec2ef8 | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+klatt2 p63 s166 | 4.83 |
+| 04807eefe09bc084 | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+f3 p63 s166 | 2.89 |
+| 05b01ec3f9d97da4 | barks.14-49ce01cb | npc.shopper | worried | wasm en-us+f3 p63 s166 | 2.27 |
+| 06e49baf2f8f5410 | barks.14-49ce01cb | npc.shopper | tired | wasm en-us+klatt4 p63 s166 | 3.51 |
+| 09dedd0a049aa111 | barks.14-49ce01cb | npc.shopper | tourist | wasm en-us+m4 p39 s166 | 4.50 |
+| 0a75e32e0b171edf | barks.14-49ce01cb | npc.shopper | scared | wasm en-us+m2 p39 s166 ~panicked | 3.21 |
 | 0e6d4a6d3e086f0e | scenes.5-f248f624 | npc.shopper | kind | wasm en-us+f3 p63 s166 ~soft | 5.15 |
-| 0f937a3f3ab6a718 | barks.13-2c9eef27 | npc.shopper | grateful | wasm en-us+klatt2 p63 s166 ~soft | 3.66 |
-| 122db35f661e3882 | barks.12-10f537c4 | npc.shopper | dry | wasm en-us+m4 p39 s166 | 2.44 |
-| 14270b87c141bc18 | barks.13-2c9eef27 | npc.shopper | wry | wasm en-us+klatt2 p63 s166 | 3.85 |
-| 179d9fe3289e0436 | barks.12-10f537c4 | npc.shopper | tired | wasm en-us+klatt2 p63 s166 | 4.13 |
-| 18582d82da1134f3 | barks.13-2c9eef27 | npc.shopper | excited | wasm en-us+m4 p39 s166 ~urgent | 3.82 |
-| 1a1a5a7893c755a9 | barks.13-2c9eef27 | npc.shopper | friendly | wasm en-us+f3 p63 s166 | 3.28 |
+| 0f937a3f3ab6a718 | barks.14-49ce01cb | npc.shopper | grateful | wasm en-us+klatt2 p63 s166 ~soft | 3.66 |
+| 122db35f661e3882 | barks.14-49ce01cb | npc.shopper | dry | wasm en-us+m4 p39 s166 | 2.44 |
+| 14270b87c141bc18 | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+klatt2 p63 s166 | 3.85 |
+| 179d9fe3289e0436 | barks.14-49ce01cb | npc.shopper | tired | wasm en-us+klatt2 p63 s166 | 4.13 |
+| 18582d82da1134f3 | barks.14-49ce01cb | npc.shopper | excited | wasm en-us+m4 p39 s166 ~urgent | 3.82 |
+| 1a1a5a7893c755a9 | barks.14-49ce01cb | npc.shopper | friendly | wasm en-us+f3 p63 s166 | 3.28 |
 | 1a48c757c5d61632 | misc.4-bad1e66f | npc.shopper | neutral | wasm en-us+m2 p39 s166 | 4.07 |
-| 1b1a830dd0b4266e | barks.13-2c9eef27 | npc.shopper | chatty | wasm en-us+m2 p39 s166 ~friendly | 3.37 |
-| 217cba0a3e59505d | barks.13-2c9eef27 | npc.shopper | wry | wasm en-us+klatt3 p39 s167 | 3.56 |
-| 289c05d8710ebee5 | barks.12-10f537c4 | npc.shopper | weary | wasm en-us+klatt2 p63 s166 | 3.45 |
-| 2acbe792f0b68417 | barks.13-2c9eef27 | npc.shopper | softening | wasm en-us+klatt2 p63 s166 ~soft | 4.05 |
-| 2bcf8bee9f308acb | barks.13-2c9eef27 | npc.shopper | startled | wasm en-us+klatt2 p63 s166 | 1.45 |
-| 2fe378bad785c7c9 | barks.12-10f537c4 | npc.shopper | wry | wasm en-us+klatt3 p39 s167 | 3.72 |
+| 1b1a830dd0b4266e | barks.14-49ce01cb | npc.shopper | chatty | wasm en-us+m2 p39 s166 ~friendly | 3.37 |
+| 217cba0a3e59505d | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+klatt3 p39 s167 | 3.56 |
+| 289c05d8710ebee5 | barks.14-49ce01cb | npc.shopper | weary | wasm en-us+klatt2 p63 s166 | 3.45 |
+| 2acbe792f0b68417 | barks.14-49ce01cb | npc.shopper | softening | wasm en-us+klatt2 p63 s166 ~soft | 4.05 |
+| 2bcf8bee9f308acb | barks.14-49ce01cb | npc.shopper | startled | wasm en-us+klatt2 p63 s166 | 1.45 |
+| 2fe378bad785c7c9 | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+klatt3 p39 s167 | 3.72 |
 | 2ff25fd61192cdff | misc.4-bad1e66f | npc.shopper | neutral | wasm en-us+klatt2 p63 s166 | 3.92 |
-| 30467e272109763c | barks.13-2c9eef27 | npc.shopper | nosy | wasm en-us+klatt3 p39 s167 | 3.93 |
-| 30e7e023d1419abc | barks.13-2c9eef27 | npc.shopper | tired | wasm en-us+klatt4 p63 s166 | 3.62 |
-| 3774b9e68333475d | barks.12-10f537c4 | npc.shopper | alarmed | wasm en-us+m4 p39 s166 | 3.70 |
-| 4298eb315cd2f784 | barks.12-10f537c4 | npc.shopper | grudging | wasm en-us+klatt3 p39 s167 ~dry | 3.46 |
+| 30467e272109763c | barks.14-49ce01cb | npc.shopper | nosy | wasm en-us+klatt3 p39 s167 | 3.93 |
+| 30e7e023d1419abc | barks.14-49ce01cb | npc.shopper | tired | wasm en-us+klatt4 p63 s166 | 3.62 |
+| 3774b9e68333475d | barks.14-49ce01cb | npc.shopper | alarmed | wasm en-us+m4 p39 s166 | 3.70 |
+| 4298eb315cd2f784 | barks.14-49ce01cb | npc.shopper | grudging | wasm en-us+klatt3 p39 s167 ~dry | 3.46 |
 | 44e9c69a01a88739 | scenes.5-f248f624 | npc.shopper | matter-of-fact | wasm en-us+klatt3 p39 s167 | 4.46 |
-| 47b46d1548b04f3a | barks.13-2c9eef27 | npc.shopper | worried | wasm en-us+klatt4 p63 s166 | 3.26 |
-| 4c496734c7e6b7d7 | barks.13-2c9eef27 | npc.shopper | brisk | wasm en-us+klatt2 p63 s166 | 2.06 |
-| 4ead1a8b50213310 | barks.13-2c9eef27 | npc.shopper | furious | wasm en-us+klatt3 p39 s167 ~angry | 3.22 |
-| 50ac459c3b001705 | barks.13-2c9eef27 | npc.shopper | tourist | wasm en-us+m2 p39 s166 | 4.30 |
-| 5174db5d336f5af0 | barks.13-2c9eef27 | npc.shopper | wry | wasm en-us+klatt2 p63 s166 | 3.97 |
+| 47b46d1548b04f3a | barks.14-49ce01cb | npc.shopper | worried | wasm en-us+klatt4 p63 s166 | 3.26 |
+| 4c496734c7e6b7d7 | barks.14-49ce01cb | npc.shopper | brisk | wasm en-us+klatt2 p63 s166 | 2.06 |
+| 4ead1a8b50213310 | barks.14-49ce01cb | npc.shopper | furious | wasm en-us+klatt3 p39 s167 ~angry | 3.22 |
+| 50ac459c3b001705 | barks.14-49ce01cb | npc.shopper | tourist | wasm en-us+m2 p39 s166 | 4.30 |
+| 5174db5d336f5af0 | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+klatt2 p63 s166 | 3.97 |
 | 523a38965da34b99 | scenes.5-f248f624 | npc.shopper | brisk | wasm en-us+klatt4 p63 s166 | 3.76 |
-| 565ca32413effc8d | barks.13-2c9eef27 | npc.shopper | excited | wasm en-us+m4 p39 s166 ~urgent | 3.48 |
-| 56778da3a05ef9f2 | barks.13-2c9eef27 | npc.shopper | alarmed | wasm en-us+klatt2 p63 s166 | 1.99 |
-| 5bc1e8cd31b4059c | barks.13-2c9eef27 | npc.shopper | friendly | wasm en-us+klatt3 p39 s167 | 2.91 |
-| 5be1ac950a8d64c8 | barks.12-10f537c4 | npc.shopper | scared | wasm en-us+klatt2 p63 s166 ~panicked | 2.85 |
-| 5c605dc97f4d064a | barks.12-10f537c4 | npc.shopper | annoyed | wasm en-us+f3 p63 s166 | 2.64 |
+| 565ca32413effc8d | barks.14-49ce01cb | npc.shopper | excited | wasm en-us+m4 p39 s166 ~urgent | 3.48 |
+| 56778da3a05ef9f2 | barks.14-49ce01cb | npc.shopper | alarmed | wasm en-us+klatt2 p63 s166 | 1.99 |
+| 5bc1e8cd31b4059c | barks.14-49ce01cb | npc.shopper | friendly | wasm en-us+klatt3 p39 s167 | 2.91 |
+| 5be1ac950a8d64c8 | barks.14-49ce01cb | npc.shopper | scared | wasm en-us+klatt2 p63 s166 ~panicked | 2.85 |
+| 5c605dc97f4d064a | barks.14-49ce01cb | npc.shopper | annoyed | wasm en-us+f3 p63 s166 | 2.64 |
 | 5dbe13ec7a1e281f | scenes.1-3cae7945 | npc.shopper | outraged | wasm en-us+f5 p65 s169 ~angry | 3.61 |
-| 617d80232bc378e2 | barks.13-2c9eef27 | npc.shopper | tourist | wasm en-us+f3 p63 s166 | 3.30 |
-| 61b5e55cc9e5e3bf | barks.13-2c9eef27 | npc.shopper | worried | wasm en-us+m4 p39 s166 | 4.71 |
-| 63db912c5294cc6d | barks.13-2c9eef27 | npc.shopper | tourist | wasm en-us+m4 p39 s166 | 3.17 |
-| 63e153b824885f8f | barks.13-2c9eef27 | npc.shopper | worried | wasm en-us+m4 p39 s166 | 3.00 |
-| 65ab783bf0401c7c | barks.12-10f537c4 | npc.shopper | annoyed | wasm en-us+klatt2 p63 s166 | 3.22 |
-| 66109e7af0de49ab | barks.13-2c9eef27 | npc.shopper | annoyed | wasm en-us+m4 p39 s166 | 4.14 |
+| 617d80232bc378e2 | barks.14-49ce01cb | npc.shopper | tourist | wasm en-us+f3 p63 s166 | 3.30 |
+| 61b5e55cc9e5e3bf | barks.14-49ce01cb | npc.shopper | worried | wasm en-us+m4 p39 s166 | 4.71 |
+| 63db912c5294cc6d | barks.14-49ce01cb | npc.shopper | tourist | wasm en-us+m4 p39 s166 | 3.17 |
+| 63e153b824885f8f | barks.14-49ce01cb | npc.shopper | worried | wasm en-us+m4 p39 s166 | 3.00 |
+| 65ab783bf0401c7c | barks.14-49ce01cb | npc.shopper | annoyed | wasm en-us+klatt2 p63 s166 | 3.22 |
+| 66109e7af0de49ab | barks.14-49ce01cb | npc.shopper | annoyed | wasm en-us+m4 p39 s166 | 4.14 |
 | 665a627b4fddc8be | scenes.2-e38c6394 | npc.shopper | sour | wasm en-us+f5 p65 s169 ~annoyed | 3.49 |
-| 6a1d8750a0d2971b | barks.13-2c9eef27 | npc.shopper | excited | wasm en-us+m4 p39 s166 ~urgent | 2.36 |
-| 6bc316c020e3ac05 | barks.12-10f537c4 | npc.shopper | alarmed | wasm en-us+klatt3 p39 s167 | 3.11 |
-| 6c2f6d2870f5ecc3 | barks.13-2c9eef27 | npc.shopper | worried | wasm en-us+m4 p39 s166 | 2.43 |
-| 6cc25d8c8516e6ff | barks.13-2c9eef27 | npc.shopper | startled | wasm en-us+klatt4 p63 s166 | 2.86 |
-| 6e8283844d835209 | barks.12-10f537c4 | npc.shopper | furious | wasm en-us+f3 p63 s166 ~angry | 2.49 |
-| 734f5d2236e600ed | barks.12-10f537c4 | npc.shopper | friendly | wasm en-us+klatt2 p63 s166 | 3.21 |
-| 76f2f8c5168b4cc6 | barks.12-10f537c4 | npc.shopper | dry | wasm en-us+m2 p39 s166 | 3.35 |
-| 77fc9fb7ff2cfe58 | barks.12-10f537c4 | npc.shopper | wry | wasm en-us+f3 p63 s166 | 3.15 |
-| 7d759772292fe44f | barks.13-2c9eef27 | npc.shopper | friendly | wasm en-us+klatt4 p63 s166 | 3.79 |
-| 7ffaf8b532db83b8 | barks.13-2c9eef27 | npc.shopper | dry | wasm en-us+klatt3 p39 s167 | 3.09 |
-| 809717072e4a7efa | barks.13-2c9eef27 | npc.shopper | tired | wasm en-us+klatt2 p63 s166 | 3.64 |
-| 873e2ffba5b0f0be | barks.12-10f537c4 | npc.shopper | annoyed | wasm en-us+klatt2 p63 s166 | 1.67 |
-| 8a3c55cf1731dd6a | barks.12-10f537c4 | npc.shopper | worried | wasm en-us+klatt4 p63 s166 | 3.80 |
-| 8b385903b1d68268 | barks.13-2c9eef27 | npc.shopper | cold | wasm en-us+klatt2 p63 s166 | 4.16 |
-| 962d15049eb8f40d | barks.13-2c9eef27 | npc.shopper | friendly | wasm en-us+klatt4 p63 s166 | 2.57 |
-| 97e3f2dc825ddb6d | barks.13-2c9eef27 | npc.shopper | tired | wasm en-us+m4 p39 s166 | 5.31 |
+| 6a1d8750a0d2971b | barks.14-49ce01cb | npc.shopper | excited | wasm en-us+m4 p39 s166 ~urgent | 2.36 |
+| 6bc316c020e3ac05 | barks.14-49ce01cb | npc.shopper | alarmed | wasm en-us+klatt3 p39 s167 | 3.11 |
+| 6c2f6d2870f5ecc3 | barks.14-49ce01cb | npc.shopper | worried | wasm en-us+m4 p39 s166 | 2.43 |
+| 6cc25d8c8516e6ff | barks.14-49ce01cb | npc.shopper | startled | wasm en-us+klatt4 p63 s166 | 2.86 |
+| 6e8283844d835209 | barks.14-49ce01cb | npc.shopper | furious | wasm en-us+f3 p63 s166 ~angry | 2.49 |
+| 701ffa0519ab1c22 | barks.14-49ce01cb | npc.shopper | tense | wasm en-us+klatt3 p39 s167 ~worried | 3.38 |
+| 734f5d2236e600ed | barks.14-49ce01cb | npc.shopper | friendly | wasm en-us+klatt2 p63 s166 | 3.21 |
+| 7517b773f4d33d4c | barks.14-49ce01cb | npc.shopper | nervous | wasm en-us+klatt2 p63 s166 ~worried | 2.08 |
+| 76f2f8c5168b4cc6 | barks.14-49ce01cb | npc.shopper | dry | wasm en-us+m2 p39 s166 | 3.35 |
+| 77fc9fb7ff2cfe58 | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+f3 p63 s166 | 3.15 |
+| 7d759772292fe44f | barks.14-49ce01cb | npc.shopper | friendly | wasm en-us+klatt4 p63 s166 | 3.79 |
+| 7ffaf8b532db83b8 | barks.14-49ce01cb | npc.shopper | dry | wasm en-us+klatt3 p39 s167 | 3.09 |
+| 809717072e4a7efa | barks.14-49ce01cb | npc.shopper | tired | wasm en-us+klatt2 p63 s166 | 3.64 |
+| 873e2ffba5b0f0be | barks.14-49ce01cb | npc.shopper | annoyed | wasm en-us+klatt2 p63 s166 | 1.67 |
+| 8a162a67e4104a38 | barks.14-49ce01cb | npc.shopper | hushed | wasm en-us+klatt3 p39 s167 | 2.88 |
+| 8a3c55cf1731dd6a | barks.14-49ce01cb | npc.shopper | worried | wasm en-us+klatt4 p63 s166 | 3.80 |
+| 8b385903b1d68268 | barks.14-49ce01cb | npc.shopper | cold | wasm en-us+klatt2 p63 s166 | 4.16 |
+| 962d15049eb8f40d | barks.14-49ce01cb | npc.shopper | friendly | wasm en-us+klatt4 p63 s166 | 2.57 |
+| 97e3f2dc825ddb6d | barks.14-49ce01cb | npc.shopper | tired | wasm en-us+m4 p39 s166 | 5.31 |
 | 9dbb81e340f20e74 | misc.2-eb337d65 | npc.shopper | helpful | wasm en-us+klatt4 p63 s166 ~friendly | 2.48 |
-| 9f39476d47cdc6a6 | barks.13-2c9eef27 | npc.shopper | friendly | wasm en-us+klatt3 p39 s167 | 3.52 |
-| a349e4108a93f027 | barks.12-10f537c4 | npc.shopper | startled | wasm en-us+klatt2 p63 s166 | 2.01 |
-| a5c69719664d5aae | barks.13-2c9eef27 | npc.shopper | alarmed | wasm en-us+klatt4 p63 s166 | 2.82 |
-| ab2d11c8d5cfbf13 | barks.12-10f537c4 | npc.shopper | indignant | wasm en-us+m4 p39 s166 ~annoyed | 3.96 |
-| adbff62fa7da1f40 | barks.13-2c9eef27 | npc.shopper | worried | wasm en-us+klatt2 p63 s166 | 3.16 |
-| afe367d11cd2e332 | barks.13-2c9eef27 | npc.shopper | annoyed | wasm en-us+klatt2 p63 s166 | 1.66 |
-| b1fb8e971deb26fa | barks.13-2c9eef27 | npc.shopper | wry | wasm en-us+f3 p63 s166 | 4.00 |
+| 9f39476d47cdc6a6 | barks.14-49ce01cb | npc.shopper | friendly | wasm en-us+klatt3 p39 s167 | 3.52 |
+| a349e4108a93f027 | barks.14-49ce01cb | npc.shopper | startled | wasm en-us+klatt2 p63 s166 | 2.01 |
+| a5c69719664d5aae | barks.14-49ce01cb | npc.shopper | alarmed | wasm en-us+klatt4 p63 s166 | 2.82 |
+| ab2d11c8d5cfbf13 | barks.14-49ce01cb | npc.shopper | indignant | wasm en-us+m4 p39 s166 ~annoyed | 3.96 |
+| adbff62fa7da1f40 | barks.14-49ce01cb | npc.shopper | worried | wasm en-us+klatt2 p63 s166 | 3.16 |
+| afe367d11cd2e332 | barks.14-49ce01cb | npc.shopper | annoyed | wasm en-us+klatt2 p63 s166 | 1.66 |
+| b1fb8e971deb26fa | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+f3 p63 s166 | 4.00 |
 | b497adc7b73ff072 | misc.2-eb337d65 | npc.shopper | furious | wasm en-us+m2 p39 s166 ~angry | 2.55 |
 | b8b6d6b84680aaa5 | scenes.1-3cae7945 | npc.shopper | dry | wasm en-us+f4 p65 s169 | 1.70 |
-| bbf496202d1e62d5 | barks.13-2c9eef27 | npc.shopper | excited | wasm en-us+m2 p39 s166 ~urgent | 2.40 |
-| bc8486c163c0f2e0 | barks.13-2c9eef27 | npc.shopper | excited | wasm en-us+f3 p63 s166 ~urgent | 2.53 |
-| bf94b812364db599 | barks.13-2c9eef27 | npc.shopper | impressed | wasm en-us+m2 p39 s166 ~annoyed | 2.97 |
+| bbf496202d1e62d5 | barks.14-49ce01cb | npc.shopper | excited | wasm en-us+m2 p39 s166 ~urgent | 2.40 |
+| bc8486c163c0f2e0 | barks.14-49ce01cb | npc.shopper | excited | wasm en-us+f3 p63 s166 ~urgent | 2.53 |
+| bf94b812364db599 | barks.14-49ce01cb | npc.shopper | impressed | wasm en-us+m2 p39 s166 ~annoyed | 2.97 |
 | bfa9b110be3d2ab1 | scenes.2-e38c6394 | npc.shopper | dry | wasm en-us+f4 p65 s169 | 3.63 |
-| c409b40b43ab5eec | barks.13-2c9eef27 | npc.shopper | brisk | wasm en-us+m2 p39 s166 | 3.95 |
-| c66b875a4c5298ab | barks.12-10f537c4 | npc.shopper | cold | wasm en-us+m4 p39 s166 | 2.96 |
+| c409b40b43ab5eec | barks.14-49ce01cb | npc.shopper | brisk | wasm en-us+m2 p39 s166 | 3.95 |
+| c66b875a4c5298ab | barks.14-49ce01cb | npc.shopper | cold | wasm en-us+m4 p39 s166 | 2.96 |
 | ca6ff9db57b6516a | misc.2-eb337d65 | npc.shopper | irritated | wasm en-us+f3 p63 s166 ~annoyed | 3.53 |
-| d10d2fdce339375d | barks.13-2c9eef27 | npc.shopper | friendly | wasm en-us+klatt2 p63 s166 | 2.91 |
-| d14d0e2634eaa719 | barks.12-10f537c4 | npc.shopper | weary | wasm en-us+klatt3 p39 s167 | 4.30 |
-| d8bc8d55c4ad4adc | barks.13-2c9eef27 | npc.shopper | friendly | wasm en-us+m2 p39 s166 | 2.65 |
+| d10d2fdce339375d | barks.14-49ce01cb | npc.shopper | friendly | wasm en-us+klatt2 p63 s166 | 2.91 |
+| d14d0e2634eaa719 | barks.14-49ce01cb | npc.shopper | weary | wasm en-us+klatt3 p39 s167 | 4.30 |
+| d8bc8d55c4ad4adc | barks.14-49ce01cb | npc.shopper | friendly | wasm en-us+m2 p39 s166 | 2.65 |
 | da0b0783b0ec9278 | misc.4-bad1e66f | npc.shopper | neutral | wasm en-us+m2 p39 s166 | 4.06 |
-| e164139f3a923d42 | barks.13-2c9eef27 | npc.shopper | wry | wasm en-us+klatt4 p63 s166 | 3.44 |
-| e53c93ddf32875a4 | barks.13-2c9eef27 | npc.shopper | wry | wasm en-us+klatt2 p63 s166 | 3.53 |
-| ec2850a5c2164e4e | barks.13-2c9eef27 | npc.shopper | contemptuous | wasm en-us+f3 p63 s166 ~cold | 2.70 |
-| ee72d092d81b8281 | barks.13-2c9eef27 | npc.shopper | curious | wasm en-us+klatt3 p39 s167 ~friendly | 3.67 |
-| f289b138ebab9c2b | barks.12-10f537c4 | npc.shopper | sympathetic | wasm en-us+f3 p63 s166 | 4.18 |
-| f32fd84c75286faf | barks.13-2c9eef27 | npc.shopper | dry | wasm en-us+f3 p63 s166 | 2.60 |
-| fb9147ca512d0c13 | barks.12-10f537c4 | npc.shopper | provoking | wasm en-us+klatt2 p63 s166 ~angry | 2.65 |
-| fdb9f5a8df56ce29 | barks.13-2c9eef27 | npc.shopper | wistful | wasm en-us+m2 p39 s166 ~sad | 3.40 |
-| fdcede284e5abc21 | barks.13-2c9eef27 | npc.shopper | angry | wasm en-us+f3 p63 s166 | 3.10 |
-| ff2060124acf6fb5 | barks.13-2c9eef27 | npc.shopper | tired | wasm en-us+m2 p39 s166 | 5.09 |
+| e164139f3a923d42 | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+klatt4 p63 s166 | 3.44 |
+| e53c93ddf32875a4 | barks.14-49ce01cb | npc.shopper | wry | wasm en-us+klatt2 p63 s166 | 3.53 |
+| ec2850a5c2164e4e | barks.14-49ce01cb | npc.shopper | contemptuous | wasm en-us+f3 p63 s166 ~cold | 2.70 |
+| ee72d092d81b8281 | barks.14-49ce01cb | npc.shopper | curious | wasm en-us+klatt3 p39 s167 ~friendly | 3.67 |
+| f289b138ebab9c2b | barks.14-49ce01cb | npc.shopper | sympathetic | wasm en-us+f3 p63 s166 | 4.18 |
+| f32fd84c75286faf | barks.14-49ce01cb | npc.shopper | dry | wasm en-us+f3 p63 s166 | 2.60 |
+| fb9147ca512d0c13 | barks.14-49ce01cb | npc.shopper | provoking | wasm en-us+klatt2 p63 s166 ~angry | 2.65 |
+| fdb9f5a8df56ce29 | barks.14-49ce01cb | npc.shopper | wistful | wasm en-us+m2 p39 s166 ~sad | 3.40 |
+| fdcede284e5abc21 | barks.14-49ce01cb | npc.shopper | angry | wasm en-us+f3 p63 s166 | 3.10 |
+| ff2060124acf6fb5 | barks.14-49ce01cb | npc.shopper | tired | wasm en-us+m2 p39 s166 | 5.09 |
 | 0572f47dfb141b0a | tails.0-76a1ac46 | npc.show_groom | neutral | wasm en-us+m3 p29 s152 | 4.15 |
 | 0db6eb91415b7bd2 | scenes.4-38bf6945 | npc.show_groom | panicked | wasm en-us+m3 p29 s152 | 4.00 |
 | 3259a024a9bd17d3 | scenes.4-38bf6945 | npc.show_groom | wry | wasm en-us+m3 p29 s152 | 5.43 |
@@ -7696,17 +7857,17 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | b28e4d1dd6e8e908 | scenes.2-e38c6394 | npc.sign_painter | satisfied | wasm en-us+m4 p31 s151 ~proud | 6.77 |
 | bc63b94f065c599e | scenes.2-e38c6394 | npc.sign_painter | conspiratorial | wasm en-us+m4 p31 s151 ~quiet | 6.75 |
 | dcb6fbe549d0fb1a | scenes.1-3cae7945 | npc.sign_painter | dry | wasm en-us+klatt p36 s162 | 3.37 |
-| 1b7be7e2bf3d1a0b | barks.15-71310a29 | npc.sleep | flat | wasm en-us+klatt6 p64 s172 | 3.70 |
-| 288ebd3c2ca8c117 | barks.15-71310a29 | npc.sleep | wry | wasm en-us+klatt6 p64 s172 | 4.65 |
-| 2db6afdc1c70729b | barks.15-71310a29 | npc.sleep | weary | wasm en-us+klatt6 p64 s172 | 3.90 |
-| 352c2013de3e45b6 | barks.16-935a78b1 | npc.sleep | uneasy | wasm en-us+klatt6 p64 s172 ~worried | 4.02 |
-| 57a9a201239aee74 | barks.15-71310a29 | npc.sleep | flat | wasm en-us+klatt6 p64 s172 | 4.32 |
-| 5e5d46831abb2540 | barks.15-71310a29 | npc.sleep | tired | wasm en-us+klatt6 p64 s172 | 4.69 |
-| 663e1a684256c6e9 | barks.15-71310a29 | npc.sleep | wry | wasm en-us+klatt6 p64 s172 | 4.09 |
-| 8dbc026e3c2c9311 | barks.15-71310a29 | npc.sleep | tired | wasm en-us+klatt6 p64 s172 | 5.16 |
-| 8eb5130517c3dca8 | barks.15-71310a29 | npc.sleep | flat | wasm en-us+klatt6 p64 s172 | 3.97 |
-| b6008fe427b00861 | barks.15-71310a29 | npc.sleep | friendly | wasm en-us+klatt6 p64 s172 | 4.69 |
-| c6aaca6bc99b665a | barks.16-935a78b1 | npc.sleep | suspicious | wasm en-us+klatt6 p64 s172 ~worried | 4.26 |
+| 1b7be7e2bf3d1a0b | barks.17-eebfe43f | npc.sleep | flat | wasm en-us+klatt6 p64 s172 | 3.70 |
+| 288ebd3c2ca8c117 | barks.17-eebfe43f | npc.sleep | wry | wasm en-us+klatt6 p64 s172 | 4.65 |
+| 2db6afdc1c70729b | barks.17-eebfe43f | npc.sleep | weary | wasm en-us+klatt6 p64 s172 | 3.90 |
+| 352c2013de3e45b6 | barks.17-eebfe43f | npc.sleep | uneasy | wasm en-us+klatt6 p64 s172 ~worried | 4.02 |
+| 57a9a201239aee74 | barks.17-eebfe43f | npc.sleep | flat | wasm en-us+klatt6 p64 s172 | 4.32 |
+| 5e5d46831abb2540 | barks.17-eebfe43f | npc.sleep | tired | wasm en-us+klatt6 p64 s172 | 4.69 |
+| 663e1a684256c6e9 | barks.17-eebfe43f | npc.sleep | wry | wasm en-us+klatt6 p64 s172 | 4.09 |
+| 8dbc026e3c2c9311 | barks.17-eebfe43f | npc.sleep | tired | wasm en-us+klatt6 p64 s172 | 5.16 |
+| 8eb5130517c3dca8 | barks.17-eebfe43f | npc.sleep | flat | wasm en-us+klatt6 p64 s172 | 3.97 |
+| b6008fe427b00861 | barks.17-eebfe43f | npc.sleep | friendly | wasm en-us+klatt6 p64 s172 | 4.69 |
+| c6aaca6bc99b665a | barks.17-eebfe43f | npc.sleep | suspicious | wasm en-us+klatt6 p64 s172 ~worried | 4.26 |
 | 01119ef2e6b41469 | scenes.2-e38c6394 | npc.sro_resident | firm | wasm en-us+f2 p52 s148 ~serious | 5.44 |
 | 0b5813ce0faab691 | misc.3-e5284d79 | npc.sro_resident | neutral | wasm en-us+m1 p30 s150 | 4.50 |
 | 1e0e3bc23e8430d1 | scenes.4-38bf6945 | npc.sro_resident | apologetic | wasm en-us+m1 p30 s150 ~worried | 5.52 |
@@ -7739,81 +7900,102 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | f8a367e2f9bee97b | scenes.0-4e3bb25f | npc.sro_resident | tired | wasm en-us+m1 p30 s150 | 5.95 |
 | fc604fcd14587550 | misc.3-e5284d79 | npc.sro_resident | neutral | wasm en-us+m1 p30 s150 | 3.94 |
 | fd93cb66cbf72129 | scenes.5-f248f624 | npc.sro_resident | angry | wasm en-us+m1 p30 s150 | 3.31 |
-| 03ed0f343c6f634b | barks.16-935a78b1 | npc.sro | contemptuous | wasm en-us+f4 p66 s173 ~cold | 2.69 |
-| 058b9b0529d2a042 | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.74 |
-| 09c7b2939f3674c8 | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.30 |
-| 0bddce55aa50d706 | barks.16-935a78b1 | npc.sro | alarmed | wasm en-us+f4 p66 s173 | 2.22 |
-| 0eee3d9aaca3073f | barks.16-935a78b1 | npc.sro | dry | wasm en-us+f4 p66 s173 | 2.78 |
-| 0f6b7f912fe4ab98 | barks.16-935a78b1 | npc.sro | sad | wasm en-us+f4 p66 s173 | 4.89 |
-| 13304fc32c3997e6 | barks.16-935a78b1 | npc.sro | warm | wasm en-us+f4 p66 s173 | 2.57 |
-| 17a17c958753c29e | barks.16-935a78b1 | npc.sro | formal | wasm en-us+f4 p66 s173 | 2.79 |
-| 193873952f7c530e | barks.16-935a78b1 | npc.sro | worried | wasm en-us+f4 p66 s173 | 2.88 |
-| 1af738179a37aad6 | barks.16-935a78b1 | npc.sro | brisk | wasm en-us+f4 p66 s173 | 2.70 |
-| 1d14fe4f7d788fea | barks.16-935a78b1 | npc.sro | scared | wasm en-us+f4 p66 s173 ~panicked | 3.26 |
-| 1e8194a520e3c69a | barks.16-935a78b1 | npc.sro | alarmed | wasm en-us+f4 p66 s173 | 2.67 |
-| 20386359bc0daebe | barks.16-935a78b1 | npc.sro | dry | wasm en-us+f4 p66 s173 | 3.35 |
-| 2bced2e323ea9fea | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 4.07 |
-| 30842e73a8fe8e2a | barks.16-935a78b1 | npc.sro | dry | wasm en-us+f4 p66 s173 | 2.50 |
-| 3728371cca6c42df | barks.16-935a78b1 | npc.sro | suspicious | wasm en-us+f4 p66 s173 ~worried | 2.47 |
-| 3733e7c4ef1cb161 | barks.16-935a78b1 | npc.sro | startled | wasm en-us+f4 p66 s173 | 2.64 |
-| 3ee2a345e7a72348 | barks.16-935a78b1 | npc.sro | worried | wasm en-us+f4 p66 s173 | 1.50 |
-| 3f9419f8036a29b9 | barks.16-935a78b1 | npc.sro | friendly | wasm en-us+f4 p66 s173 | 2.75 |
-| 4162058b5351c6ba | barks.16-935a78b1 | npc.sro | angry | wasm en-us+f4 p66 s173 | 3.35 |
-| 42bc77a98248b756 | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 4.40 |
-| 440757fa8aec1a4b | barks.16-935a78b1 | npc.sro | furious | wasm en-us+f4 p66 s173 ~angry | 2.28 |
-| 4a8644a77e4ad306 | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.53 |
-| 4e645af1644b42ba | barks.16-935a78b1 | npc.sro | grudging | wasm en-us+f4 p66 s173 ~dry | 2.25 |
-| 57bf078063a1a4cd | barks.16-935a78b1 | npc.sro | easy | wasm en-us+f4 p66 s173 | 4.15 |
-| 59f0f30e537141f1 | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 4.33 |
-| 5b555c4dab01e9be | barks.16-935a78b1 | npc.sro | cheerful | wasm en-us+f4 p66 s173 | 2.17 |
-| 5cebc096250adc37 | barks.16-935a78b1 | npc.sro | dry | wasm en-us+f4 p66 s173 | 3.30 |
-| 60f1b9d2c6c5d379 | barks.16-935a78b1 | npc.sro | wistful | wasm en-us+f4 p66 s173 ~sad | 4.77 |
-| 646d0dc98d22a7a0 | barks.16-935a78b1 | npc.sro | friendly | wasm en-us+f4 p66 s173 | 4.36 |
-| 647d66b0b70c265f | barks.16-935a78b1 | npc.sro | worried | wasm en-us+f4 p66 s173 | 1.64 |
-| 68933ca625f9e9e3 | barks.16-935a78b1 | npc.sro | worried | wasm en-us+f4 p66 s173 | 2.87 |
-| 6bf1dc58213f0119 | barks.16-935a78b1 | npc.sro | weary | wasm en-us+f4 p66 s173 | 3.79 |
-| 6ccd61f2e1f37997 | barks.16-935a78b1 | npc.sro | sad | wasm en-us+f4 p66 s173 | 4.70 |
-| 6df6266cad176c0b | barks.16-935a78b1 | npc.sro | low | wasm en-us+f4 p66 s173 | 4.70 |
-| 711002c51cc2b4ac | barks.16-935a78b1 | npc.sro | calm | wasm en-us+f4 p66 s173 ~dry | 2.90 |
-| 722c537eda3a400d | barks.16-935a78b1 | npc.sro | sly | wasm en-us+f4 p66 s173 ~quiet | 4.35 |
-| 7be9d4702c056bd3 | barks.16-935a78b1 | npc.sro | annoyed | wasm en-us+f4 p66 s173 | 2.24 |
-| 7cc599eebd38a575 | barks.16-935a78b1 | npc.sro | cold | wasm en-us+f4 p66 s173 | 3.69 |
-| 7d5f66f1d8703956 | barks.16-935a78b1 | npc.sro | angry | wasm en-us+f4 p66 s173 | 3.06 |
-| 7e8e31c3b1f0e79c | barks.16-935a78b1 | npc.sro | low | wasm en-us+f4 p66 s173 | 4.18 |
-| 7ea80b58d2a23161 | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.98 |
-| 7ea8333377a8a4ec | barks.16-935a78b1 | npc.sro | kind | wasm en-us+f4 p66 s173 ~soft | 3.67 |
-| 7f3a999209378285 | barks.16-935a78b1 | npc.sro | annoyed | wasm en-us+f4 p66 s173 | 3.00 |
-| 8387800de5faea94 | barks.16-935a78b1 | npc.sro | worried | wasm en-us+f4 p66 s173 | 3.40 |
-| 86af5e562ccfc44d | barks.16-935a78b1 | npc.sro | warm | wasm en-us+f4 p66 s173 | 4.13 |
-| 8bf328769ff887ad | barks.16-935a78b1 | npc.sro | lonely | wasm en-us+f4 p66 s173 ~sad | 4.66 |
-| 8d9d395b1a4bf0ea | barks.16-935a78b1 | npc.sro | softening | wasm en-us+f4 p66 s173 ~soft | 3.32 |
-| 9033a630e3e3d53f | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.06 |
-| 9315cb9e2d1bd2df | barks.16-935a78b1 | npc.sro | annoyed | wasm en-us+f4 p66 s173 | 2.09 |
-| 9395424fcbcfc57a | barks.16-935a78b1 | npc.sro | dry | wasm en-us+f4 p66 s173 | 2.00 |
-| 9419396ea102599b | barks.16-935a78b1 | npc.sro | proud | wasm en-us+f4 p66 s173 | 2.89 |
-| 9ab5ce19f084c9e6 | barks.16-935a78b1 | npc.sro | angry | wasm en-us+f4 p66 s173 | 3.07 |
-| 9d409cbd5186239e | barks.16-935a78b1 | npc.sro | weary | wasm en-us+f4 p66 s173 | 3.43 |
-| 9e77d5b48426b297 | barks.16-935a78b1 | npc.sro | alarmed | wasm en-us+f4 p66 s173 | 1.80 |
-| a4c7941be2d0b48a | barks.16-935a78b1 | npc.sro | grateful | wasm en-us+f4 p66 s173 ~soft | 3.42 |
-| a78846901225f5b7 | barks.16-935a78b1 | npc.sro | provoking | wasm en-us+f4 p66 s173 ~angry | 3.03 |
-| b27367d767e6dc46 | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.63 |
-| b7ac9e656b471e24 | barks.16-935a78b1 | npc.sro | cold | wasm en-us+f4 p66 s173 | 3.82 |
-| c0076e71f29f39aa | barks.16-935a78b1 | npc.sro | scared | wasm en-us+f4 p66 s173 ~panicked | 2.83 |
-| c58efaf61d504bef | barks.16-935a78b1 | npc.sro | proud | wasm en-us+f4 p66 s173 | 3.49 |
-| cf5dc9cf2952fa4e | barks.16-935a78b1 | npc.sro | grumbling | wasm en-us+f4 p66 s173 ~annoyed | 2.48 |
-| d259ece5382e7886 | barks.16-935a78b1 | npc.sro | alarmed | wasm en-us+f4 p66 s173 | 2.70 |
-| d38dc50b476b4850 | barks.16-935a78b1 | npc.sro | sad | wasm en-us+f4 p66 s173 | 3.45 |
-| d6463a02b889a37b | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.02 |
-| d66241ac7baa8855 | barks.16-935a78b1 | npc.sro | tired | wasm en-us+f4 p66 s173 | 3.57 |
-| d7238e0fa27f9782 | barks.16-935a78b1 | npc.sro | low | wasm en-us+f4 p66 s173 | 3.60 |
-| dcd862b254fb8bbb | barks.16-935a78b1 | npc.sro | gruff | wasm en-us+f4 p66 s173 | 3.49 |
-| dea62e0955a0d17c | barks.16-935a78b1 | npc.sro | hurt | wasm en-us+f4 p66 s173 ~sad | 3.75 |
-| e63a9b00942457cf | barks.16-935a78b1 | npc.sro | bitter | wasm en-us+f4 p66 s173 ~sad | 4.65 |
-| e6739a4e311f1b43 | barks.16-935a78b1 | npc.sro | cheerful | wasm en-us+f4 p66 s173 | 2.41 |
-| e9a2bc4ad3b0610d | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 2.00 |
-| ee1faaf030297523 | barks.16-935a78b1 | npc.sro | worried | wasm en-us+f4 p66 s173 | 2.77 |
-| f00d2f126d6f951b | barks.16-935a78b1 | npc.sro | wry | wasm en-us+f4 p66 s173 | 4.91 |
-| fffd57ea3f8c6f7f | barks.16-935a78b1 | npc.sro | tired | wasm en-us+f4 p66 s173 | 4.83 |
+| 03ed0f343c6f634b | barks.18-af83be6f | npc.sro | contemptuous | wasm en-us+f4 p66 s173 ~cold | 2.69 |
+| 058b9b0529d2a042 | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.74 |
+| 072e9a71ed1e4c9e | barks.17-eebfe43f | npc.sro | calm | wasm en-us+f4 p66 s173 ~dry | 4.38 |
+| 09c7b2939f3674c8 | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.30 |
+| 0bddce55aa50d706 | barks.17-eebfe43f | npc.sro | alarmed | wasm en-us+f4 p66 s173 | 2.22 |
+| 0eee3d9aaca3073f | barks.18-af83be6f | npc.sro | dry | wasm en-us+f4 p66 s173 | 2.78 |
+| 0f6b7f912fe4ab98 | barks.18-af83be6f | npc.sro | sad | wasm en-us+f4 p66 s173 | 4.89 |
+| 13304fc32c3997e6 | barks.17-eebfe43f | npc.sro | warm | wasm en-us+f4 p66 s173 | 2.57 |
+| 17a17c958753c29e | barks.17-eebfe43f | npc.sro | formal | wasm en-us+f4 p66 s173 | 2.79 |
+| 193873952f7c530e | barks.18-af83be6f | npc.sro | worried | wasm en-us+f4 p66 s173 | 2.88 |
+| 1af738179a37aad6 | barks.18-af83be6f | npc.sro | brisk | wasm en-us+f4 p66 s173 | 2.70 |
+| 1d14fe4f7d788fea | barks.17-eebfe43f | npc.sro | scared | wasm en-us+f4 p66 s173 ~panicked | 3.26 |
+| 1e8194a520e3c69a | barks.18-af83be6f | npc.sro | alarmed | wasm en-us+f4 p66 s173 | 2.67 |
+| 20386359bc0daebe | barks.17-eebfe43f | npc.sro | dry | wasm en-us+f4 p66 s173 | 3.35 |
+| 267b602473fa47af | barks.17-eebfe43f | npc.sro | steady | wasm en-us+f4 p66 s173 ~dry | 3.26 |
+| 2bced2e323ea9fea | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 4.07 |
+| 2bd20a3ec562e78f | barks.18-af83be6f | npc.sro | steady | wasm en-us+f4 p66 s173 ~dry | 4.19 |
+| 30842e73a8fe8e2a | barks.17-eebfe43f | npc.sro | dry | wasm en-us+f4 p66 s173 | 2.50 |
+| 317e53ca02ecc1ed | barks.17-eebfe43f | npc.sro | hushed | wasm en-us+f4 p66 s173 | 3.35 |
+| 3728371cca6c42df | barks.18-af83be6f | npc.sro | suspicious | wasm en-us+f4 p66 s173 ~worried | 2.47 |
+| 3733e7c4ef1cb161 | barks.17-eebfe43f | npc.sro | startled | wasm en-us+f4 p66 s173 | 2.64 |
+| 3eb84ee2b114d2f7 | barks.17-eebfe43f | npc.sro | wry | wasm en-us+f4 p66 s173 | 2.24 |
+| 3ee2a345e7a72348 | barks.18-af83be6f | npc.sro | worried | wasm en-us+f4 p66 s173 | 1.50 |
+| 3f9419f8036a29b9 | barks.18-af83be6f | npc.sro | friendly | wasm en-us+f4 p66 s173 | 2.75 |
+| 413a53497a06cf74 | barks.17-eebfe43f | npc.sro | tense | wasm en-us+f4 p66 s173 ~worried | 2.81 |
+| 4162058b5351c6ba | barks.17-eebfe43f | npc.sro | angry | wasm en-us+f4 p66 s173 | 3.35 |
+| 42bc77a98248b756 | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 4.40 |
+| 440757fa8aec1a4b | barks.18-af83be6f | npc.sro | furious | wasm en-us+f4 p66 s173 ~angry | 2.28 |
+| 4a8644a77e4ad306 | barks.17-eebfe43f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.53 |
+| 4e645af1644b42ba | barks.17-eebfe43f | npc.sro | grudging | wasm en-us+f4 p66 s173 ~dry | 2.25 |
+| 57bf078063a1a4cd | barks.18-af83be6f | npc.sro | easy | wasm en-us+f4 p66 s173 | 4.15 |
+| 59f0f30e537141f1 | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 4.33 |
+| 5b555c4dab01e9be | barks.18-af83be6f | npc.sro | cheerful | wasm en-us+f4 p66 s173 | 2.17 |
+| 5cebc096250adc37 | barks.18-af83be6f | npc.sro | dry | wasm en-us+f4 p66 s173 | 3.30 |
+| 60f1b9d2c6c5d379 | barks.18-af83be6f | npc.sro | wistful | wasm en-us+f4 p66 s173 ~sad | 4.77 |
+| 646d0dc98d22a7a0 | barks.18-af83be6f | npc.sro | friendly | wasm en-us+f4 p66 s173 | 4.36 |
+| 647d66b0b70c265f | barks.18-af83be6f | npc.sro | worried | wasm en-us+f4 p66 s173 | 1.64 |
+| 664a6df94055efd4 | barks.17-eebfe43f | npc.sro | concerned | wasm en-us+f4 p66 s173 | 4.07 |
+| 68933ca625f9e9e3 | barks.17-eebfe43f | npc.sro | worried | wasm en-us+f4 p66 s173 | 2.87 |
+| 6bf1dc58213f0119 | barks.17-eebfe43f | npc.sro | weary | wasm en-us+f4 p66 s173 | 3.79 |
+| 6ccd61f2e1f37997 | barks.18-af83be6f | npc.sro | sad | wasm en-us+f4 p66 s173 | 4.70 |
+| 6df6266cad176c0b | barks.18-af83be6f | npc.sro | low | wasm en-us+f4 p66 s173 | 4.70 |
+| 711002c51cc2b4ac | barks.18-af83be6f | npc.sro | calm | wasm en-us+f4 p66 s173 ~dry | 2.90 |
+| 722c537eda3a400d | barks.18-af83be6f | npc.sro | sly | wasm en-us+f4 p66 s173 ~quiet | 4.35 |
+| 73eba5444b57236b | barks.18-af83be6f | npc.sro | impressed | wasm en-us+f4 p66 s173 ~annoyed | 1.50 |
+| 73f60b724b6c709f | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.14 |
+| 7be9d4702c056bd3 | barks.17-eebfe43f | npc.sro | annoyed | wasm en-us+f4 p66 s173 | 2.24 |
+| 7c7f6549f692e5e0 | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.80 |
+| 7cc599eebd38a575 | barks.18-af83be6f | npc.sro | cold | wasm en-us+f4 p66 s173 | 3.69 |
+| 7d5f66f1d8703956 | barks.17-eebfe43f | npc.sro | angry | wasm en-us+f4 p66 s173 | 3.06 |
+| 7e8e31c3b1f0e79c | barks.18-af83be6f | npc.sro | low | wasm en-us+f4 p66 s173 | 4.18 |
+| 7ea80b58d2a23161 | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.98 |
+| 7ea8333377a8a4ec | barks.17-eebfe43f | npc.sro | kind | wasm en-us+f4 p66 s173 ~soft | 3.67 |
+| 7f3a999209378285 | barks.18-af83be6f | npc.sro | annoyed | wasm en-us+f4 p66 s173 | 3.00 |
+| 7fad894ed977a195 | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.10 |
+| 8387800de5faea94 | barks.18-af83be6f | npc.sro | worried | wasm en-us+f4 p66 s173 | 3.40 |
+| 86af5e562ccfc44d | barks.18-af83be6f | npc.sro | warm | wasm en-us+f4 p66 s173 | 4.13 |
+| 8bf328769ff887ad | barks.18-af83be6f | npc.sro | lonely | wasm en-us+f4 p66 s173 ~sad | 4.66 |
+| 8d9d395b1a4bf0ea | barks.17-eebfe43f | npc.sro | softening | wasm en-us+f4 p66 s173 ~soft | 3.32 |
+| 9033a630e3e3d53f | barks.17-eebfe43f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.06 |
+| 9315cb9e2d1bd2df | barks.17-eebfe43f | npc.sro | annoyed | wasm en-us+f4 p66 s173 | 2.09 |
+| 9395424fcbcfc57a | barks.18-af83be6f | npc.sro | dry | wasm en-us+f4 p66 s173 | 2.00 |
+| 9419396ea102599b | barks.18-af83be6f | npc.sro | proud | wasm en-us+f4 p66 s173 | 2.89 |
+| 9ab5ce19f084c9e6 | barks.17-eebfe43f | npc.sro | angry | wasm en-us+f4 p66 s173 | 3.07 |
+| 9bc592c1284abbc8 | barks.17-eebfe43f | npc.sro | steady | wasm en-us+f4 p66 s173 ~dry | 2.59 |
+| 9d409cbd5186239e | barks.18-af83be6f | npc.sro | weary | wasm en-us+f4 p66 s173 | 3.43 |
+| 9e77d5b48426b297 | barks.17-eebfe43f | npc.sro | alarmed | wasm en-us+f4 p66 s173 | 1.80 |
+| a4c7941be2d0b48a | barks.18-af83be6f | npc.sro | grateful | wasm en-us+f4 p66 s173 ~soft | 3.42 |
+| a78846901225f5b7 | barks.17-eebfe43f | npc.sro | provoking | wasm en-us+f4 p66 s173 ~angry | 3.03 |
+| a8cb3fba28d61e1f | barks.18-af83be6f | npc.sro | hushed | wasm en-us+f4 p66 s173 | 4.63 |
+| aa0d4ae126a77e92 | barks.17-eebfe43f | npc.sro | furious | wasm en-us+f4 p66 s173 ~angry | 3.50 |
+| aeacaf9706de2d0e | barks.17-eebfe43f | npc.sro | dry | wasm en-us+f4 p66 s173 | 4.06 |
+| b27367d767e6dc46 | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.63 |
+| b7ac9e656b471e24 | barks.18-af83be6f | npc.sro | cold | wasm en-us+f4 p66 s173 | 3.82 |
+| b92c2c99333780ae | barks.17-eebfe43f | npc.sro | nervous | wasm en-us+f4 p66 s173 ~worried | 2.64 |
+| c0076e71f29f39aa | barks.17-eebfe43f | npc.sro | scared | wasm en-us+f4 p66 s173 ~panicked | 2.83 |
+| c58efaf61d504bef | barks.18-af83be6f | npc.sro | proud | wasm en-us+f4 p66 s173 | 3.49 |
+| ca1b9096d70dae41 | barks.17-eebfe43f | npc.sro | dry | wasm en-us+f4 p66 s173 | 3.64 |
+| cf5dc9cf2952fa4e | barks.17-eebfe43f | npc.sro | grumbling | wasm en-us+f4 p66 s173 ~annoyed | 2.48 |
+| d259ece5382e7886 | barks.18-af83be6f | npc.sro | alarmed | wasm en-us+f4 p66 s173 | 2.70 |
+| d38dc50b476b4850 | barks.18-af83be6f | npc.sro | sad | wasm en-us+f4 p66 s173 | 3.45 |
+| d6463a02b889a37b | barks.17-eebfe43f | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.02 |
+| d66241ac7baa8855 | barks.18-af83be6f | npc.sro | tired | wasm en-us+f4 p66 s173 | 3.57 |
+| d7238e0fa27f9782 | barks.18-af83be6f | npc.sro | low | wasm en-us+f4 p66 s173 | 3.60 |
+| d74b3f23fb1e76f8 | barks.18-af83be6f | npc.sro | dry | wasm en-us+f4 p66 s173 | 2.75 |
+| dbe237b72cf5afc4 | barks.17-eebfe43f | npc.sro | dry | wasm en-us+f4 p66 s173 | 2.44 |
+| dcd862b254fb8bbb | barks.17-eebfe43f | npc.sro | gruff | wasm en-us+f4 p66 s173 | 3.49 |
+| ddd8c2094fa7f452 | barks.17-eebfe43f | npc.sro | alarmed | wasm en-us+f4 p66 s173 | 2.45 |
+| dea62e0955a0d17c | barks.17-eebfe43f | npc.sro | hurt | wasm en-us+f4 p66 s173 ~sad | 3.75 |
+| e5f654ead6b4c71d | barks.18-af83be6f | npc.sro | dry | wasm en-us+f4 p66 s173 | 3.76 |
+| e63a9b00942457cf | barks.17-eebfe43f | npc.sro | bitter | wasm en-us+f4 p66 s173 ~sad | 4.65 |
+| e6739a4e311f1b43 | barks.18-af83be6f | npc.sro | cheerful | wasm en-us+f4 p66 s173 | 2.41 |
+| e9a2bc4ad3b0610d | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 2.00 |
+| ee1faaf030297523 | barks.17-eebfe43f | npc.sro | worried | wasm en-us+f4 p66 s173 | 2.77 |
+| f00d2f126d6f951b | barks.18-af83be6f | npc.sro | wry | wasm en-us+f4 p66 s173 | 4.91 |
+| fffd57ea3f8c6f7f | barks.18-af83be6f | npc.sro | tired | wasm en-us+f4 p66 s173 | 4.83 |
 | 0bb913b944b9351a | scenes.6-982ed3cf | npc.stickup_man | sunburned | wasm en-us+m6 p33 s159 ~friendly | 4.85 |
 | 0c6ed7770734784e | scenes.6-982ed3cf | npc.stickup_man | awkward | wasm en-us+m6 p33 s159 ~worried | 4.58 |
 | 0e47eb19704516ec | misc.1-572e0813 | npc.stickup_man | panicked | wasm en-us+m6 p33 s159 | 2.76 |
@@ -7849,123 +8031,125 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 9672c98d8e6feb72 | tails.0-76a1ac46 | npc.stoop_wife | neutral | wasm en-us+f5 p57 s158 | 4.23 |
 | 9838ba1900d35170 | scenes.1-3cae7945 | npc.stoop_wife | firm | wasm en-us+klatt2 p64 s168 ~serious | 2.59 |
 | 9c1c5fb39092890a | scenes.1-3cae7945 | npc.stoop_wife | angry | wasm en-us+klatt2 p64 s168 | 3.53 |
-| 0ec84d9ad6dbd00b | barks.17-a65dd797 | npc.street_tough | grudging | wasm en-us+f2 p45 s162 ~dry | 4.20 |
-| 26275578f1ff0a53 | barks.16-935a78b1 | npc.street_tough | grudging | wasm en-us+f2 p45 s162 ~dry | 2.02 |
-| 2794a0ab74ae5dfa | barks.17-a65dd797 | npc.street_tough | cold | wasm en-us+f2 p45 s162 | 3.30 |
-| 27e5a6f546e6de04 | barks.17-a65dd797 | npc.street_tough | softening | wasm en-us+f2 p45 s162 ~soft | 3.52 |
-| 2f06b04a8fbdcb71 | barks.17-a65dd797 | npc.street_tough | alert | wasm en-us+f2 p45 s162 | 1.71 |
-| 35d3d418f5d9a795 | barks.17-a65dd797 | npc.street_tough | angry | wasm en-us+f2 p45 s162 | 2.30 |
-| 4abbfac4adb185ef | barks.16-935a78b1 | npc.street_tough | angry | wasm en-us+f2 p45 s162 | 3.24 |
-| 4cff0dd8ba784e1b | barks.17-a65dd797 | npc.street_tough | cold | wasm en-us+f2 p45 s162 | 3.28 |
-| 51c3b59d606cc944 | barks.17-a65dd797 | npc.street_tough | cocky | wasm en-us+f2 p45 s162 | 2.07 |
-| 54c1e24e89161371 | barks.17-a65dd797 | npc.street_tough | contemptuous | wasm en-us+f2 p45 s162 ~cold | 1.89 |
-| 55dd2b28ad03d4ad | barks.16-935a78b1 | npc.street_tough | amused | wasm en-us+f2 p45 s162 ~friendly | 1.39 |
-| 604fd183db463ad0 | barks.17-a65dd797 | npc.street_tough | annoyed | wasm en-us+f2 p45 s162 | 2.07 |
-| 63608f6902e55930 | barks.17-a65dd797 | npc.street_tough | cold | wasm en-us+f2 p45 s162 | 2.72 |
-| 68eae73d31dc21fa | barks.17-a65dd797 | npc.street_tough | amused | wasm en-us+f2 p45 s162 ~friendly | 2.50 |
-| 6ec897827c591b4d | barks.17-a65dd797 | npc.street_tough | cocky | wasm en-us+f2 p45 s162 | 3.71 |
-| 831c6a4c4b12c4b9 | barks.17-a65dd797 | npc.street_tough | amused | wasm en-us+f2 p45 s162 ~friendly | 2.63 |
-| 843724cc2a5bf19b | barks.16-935a78b1 | npc.street_tough | menacing | wasm en-us+f2 p45 s162 ~cold | 4.18 |
-| 962537d63c9ad947 | barks.16-935a78b1 | npc.street_tough | respectful | wasm en-us+f2 p45 s162 | 3.20 |
-| 984c334c087cf917 | barks.17-a65dd797 | npc.street_tough | angry | wasm en-us+f2 p45 s162 | 2.68 |
-| 9a14f3921e58fe9d | barks.17-a65dd797 | npc.street_tough | hungry | wasm en-us+f2 p45 s162 | 3.14 |
-| a041bd110147e286 | barks.17-a65dd797 | npc.street_tough | low | wasm en-us+f2 p45 s162 | 5.43 |
-| a1c5a6b02e4df61b | barks.16-935a78b1 | npc.street_tough | provoking | wasm en-us+f2 p45 s162 ~angry | 2.92 |
-| a62d0099db5c0cd4 | barks.17-a65dd797 | npc.street_tough | mocking | wasm en-us+f2 p45 s162 ~dry | 3.34 |
-| b0acbb27b4193088 | barks.16-935a78b1 | npc.street_tough | amused | wasm en-us+f2 p45 s162 ~friendly | 1.44 |
-| b36ff4355cadf178 | barks.17-a65dd797 | npc.street_tough | cold | wasm en-us+f2 p45 s162 | 3.34 |
-| c0e9cb9469601503 | barks.16-935a78b1 | npc.street_tough | menacing | wasm en-us+f2 p45 s162 ~cold | 3.38 |
-| ea141cf79fe48084 | barks.17-a65dd797 | npc.street_tough | cocky | wasm en-us+f2 p45 s162 | 2.98 |
-| f2763b7235449023 | barks.17-a65dd797 | npc.street_tough | furious | wasm en-us+f2 p45 s162 ~angry | 2.32 |
-| f2c9b50368b45fc6 | barks.16-935a78b1 | npc.street_tough | mocking | wasm en-us+f2 p45 s162 ~dry | 1.80 |
-| fdf525f96b5488cc | barks.16-935a78b1 | npc.street_tough | mocking | wasm en-us+f2 p45 s162 ~dry | 2.28 |
-| fedfa4bb5febba48 | barks.17-a65dd797 | npc.street_tough | scared | wasm en-us+f2 p45 s162 ~panicked | 3.46 |
+| 0ec84d9ad6dbd00b | barks.18-af83be6f | npc.street_tough | grudging | wasm en-us+f2 p45 s162 ~dry | 4.20 |
+| 26275578f1ff0a53 | barks.18-af83be6f | npc.street_tough | grudging | wasm en-us+f2 p45 s162 ~dry | 2.02 |
+| 2794a0ab74ae5dfa | barks.18-af83be6f | npc.street_tough | cold | wasm en-us+f2 p45 s162 | 3.30 |
+| 27e5a6f546e6de04 | barks.18-af83be6f | npc.street_tough | softening | wasm en-us+f2 p45 s162 ~soft | 3.52 |
+| 2f06b04a8fbdcb71 | barks.18-af83be6f | npc.street_tough | alert | wasm en-us+f2 p45 s162 | 1.71 |
+| 35d3d418f5d9a795 | barks.18-af83be6f | npc.street_tough | angry | wasm en-us+f2 p45 s162 | 2.30 |
+| 4abbfac4adb185ef | barks.18-af83be6f | npc.street_tough | angry | wasm en-us+f2 p45 s162 | 3.24 |
+| 4cff0dd8ba784e1b | barks.18-af83be6f | npc.street_tough | cold | wasm en-us+f2 p45 s162 | 3.28 |
+| 51c3b59d606cc944 | barks.18-af83be6f | npc.street_tough | cocky | wasm en-us+f2 p45 s162 | 2.07 |
+| 54c1e24e89161371 | barks.18-af83be6f | npc.street_tough | contemptuous | wasm en-us+f2 p45 s162 ~cold | 1.89 |
+| 55dd2b28ad03d4ad | barks.18-af83be6f | npc.street_tough | amused | wasm en-us+f2 p45 s162 ~friendly | 1.39 |
+| 604fd183db463ad0 | barks.18-af83be6f | npc.street_tough | annoyed | wasm en-us+f2 p45 s162 | 2.07 |
+| 63608f6902e55930 | barks.18-af83be6f | npc.street_tough | cold | wasm en-us+f2 p45 s162 | 2.72 |
+| 68eae73d31dc21fa | barks.18-af83be6f | npc.street_tough | amused | wasm en-us+f2 p45 s162 ~friendly | 2.50 |
+| 6ec897827c591b4d | barks.18-af83be6f | npc.street_tough | cocky | wasm en-us+f2 p45 s162 | 3.71 |
+| 831c6a4c4b12c4b9 | barks.18-af83be6f | npc.street_tough | amused | wasm en-us+f2 p45 s162 ~friendly | 2.63 |
+| 843724cc2a5bf19b | barks.18-af83be6f | npc.street_tough | menacing | wasm en-us+f2 p45 s162 ~cold | 4.18 |
+| 962537d63c9ad947 | barks.18-af83be6f | npc.street_tough | respectful | wasm en-us+f2 p45 s162 | 3.20 |
+| 984c334c087cf917 | barks.18-af83be6f | npc.street_tough | angry | wasm en-us+f2 p45 s162 | 2.68 |
+| 9a14f3921e58fe9d | barks.18-af83be6f | npc.street_tough | hungry | wasm en-us+f2 p45 s162 | 3.14 |
+| a041bd110147e286 | barks.18-af83be6f | npc.street_tough | low | wasm en-us+f2 p45 s162 | 5.43 |
+| a1c5a6b02e4df61b | barks.18-af83be6f | npc.street_tough | provoking | wasm en-us+f2 p45 s162 ~angry | 2.92 |
+| a62d0099db5c0cd4 | barks.18-af83be6f | npc.street_tough | mocking | wasm en-us+f2 p45 s162 ~dry | 3.34 |
+| b0acbb27b4193088 | barks.18-af83be6f | npc.street_tough | amused | wasm en-us+f2 p45 s162 ~friendly | 1.44 |
+| b36ff4355cadf178 | barks.18-af83be6f | npc.street_tough | cold | wasm en-us+f2 p45 s162 | 3.34 |
+| c0e9cb9469601503 | barks.18-af83be6f | npc.street_tough | menacing | wasm en-us+f2 p45 s162 ~cold | 3.38 |
+| ea141cf79fe48084 | barks.18-af83be6f | npc.street_tough | cocky | wasm en-us+f2 p45 s162 | 2.98 |
+| f2763b7235449023 | barks.18-af83be6f | npc.street_tough | furious | wasm en-us+f2 p45 s162 ~angry | 2.32 |
+| f2c9b50368b45fc6 | barks.18-af83be6f | npc.street_tough | mocking | wasm en-us+f2 p45 s162 ~dry | 1.80 |
+| fdf525f96b5488cc | barks.18-af83be6f | npc.street_tough | mocking | wasm en-us+f2 p45 s162 ~dry | 2.28 |
+| fedfa4bb5febba48 | barks.18-af83be6f | npc.street_tough | scared | wasm en-us+f2 p45 s162 ~panicked | 3.46 |
 | 357171913305536a | scenes.2-e38c6394 | npc.strip_worker | dry | wasm en-us+f5 p61 s166 | 3.29 |
 | 4490a384310b4e5b | scenes.0-4e3bb25f | npc.strip_worker | friendly | wasm en-us+f4 p68 s173 | 4.17 |
-| 01304bc6c2f82feb | barks.17-a65dd797 | npc.strip | cold | wasm en-us+f4 p38 s159 | 3.77 |
-| 06d6280ad122e05b | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 2.50 |
-| 087b7494a13f3899 | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 1.90 |
-| 11e7c605da3f52ec | barks.17-a65dd797 | npc.strip | angry | wasm en-us+f4 p38 s159 | 2.10 |
-| 12596d2e54f6c555 | barks.17-a65dd797 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 3.92 |
-| 198daa8fc1fc0e94 | barks.17-a65dd797 | npc.strip | cold | wasm en-us+f4 p38 s159 | 4.12 |
-| 1af40c4fc41ee298 | barks.17-a65dd797 | npc.strip | low | wasm en-us+f4 p38 s159 | 4.16 |
-| 1b381f0f4c7e4b58 | barks.17-a65dd797 | npc.strip | tired | wasm en-us+f4 p38 s159 | 7.79 |
-| 33cfe4736f07d204 | barks.17-a65dd797 | npc.strip | tired | wasm en-us+f4 p38 s159 | 3.50 |
-| 390e2127b8b54328 | barks.17-a65dd797 | npc.strip | worried | wasm en-us+f4 p38 s159 | 3.36 |
-| 40b8bb501d3ce86b | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.08 |
-| 435c4ea01885f79f | barks.17-a65dd797 | npc.strip | angry | wasm en-us+f4 p38 s159 | 2.90 |
-| 440672991337565e | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 3.69 |
-| 45c17e545fce363f | barks.17-a65dd797 | npc.strip | sharp | wasm en-us+f4 p38 s159 ~crisp | 2.46 |
-| 45f2b5938168be8e | barks.17-a65dd797 | npc.strip | furious | wasm en-us+f4 p38 s159 ~angry | 3.06 |
-| 4bbb2e901c3d1767 | barks.17-a65dd797 | npc.strip | friendly | wasm en-us+f4 p38 s159 | 4.38 |
-| 5316c0fe8272fa11 | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.65 |
-| 548c1718a3c1089d | barks.17-a65dd797 | npc.strip | tired | wasm en-us+f4 p38 s159 | 4.82 |
-| 56b7c688b9b53151 | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 3.96 |
-| 58bdb2e5d038a4ac | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 3.40 |
-| 5c284fff5e2a59fc | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.54 |
-| 5ce32cc7342dd398 | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 4.86 |
-| 6040b0d78314f8a4 | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.39 |
-| 635e1dd2b461fa7d | barks.17-a65dd797 | npc.strip | low | wasm en-us+f4 p38 s159 | 4.46 |
-| 66a2e86fcbff4da8 | barks.17-a65dd797 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.31 |
-| 68d73f86ace16a39 | barks.17-a65dd797 | npc.strip | weary | wasm en-us+f4 p38 s159 | 4.24 |
-| 6bb7aa953084556e | barks.17-a65dd797 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 3.42 |
-| 6dacec5c7db348a9 | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.85 |
-| 728650756232b78a | barks.17-a65dd797 | npc.strip | weary | wasm en-us+f4 p38 s159 | 2.30 |
-| 73e63794d0a10edf | barks.17-a65dd797 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 2.30 |
-| 75f3e17f0a44441a | barks.17-a65dd797 | npc.strip | sharp | wasm en-us+f4 p38 s159 ~crisp | 2.71 |
-| 7966118a8c573ea5 | barks.17-a65dd797 | npc.strip | grudging | wasm en-us+f4 p38 s159 ~dry | 2.40 |
-| 79d08f330e108f18 | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.34 |
-| 7b672c82dc38aa65 | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.10 |
-| 7ec3c98ff4eba1ee | barks.17-a65dd797 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 3.41 |
-| 7ee03d8717dbab00 | barks.17-a65dd797 | npc.strip | amused | wasm en-us+f4 p38 s159 ~friendly | 3.06 |
-| 85b7d73ccb498b9f | barks.17-a65dd797 | npc.strip | warm | wasm en-us+f4 p38 s159 | 2.00 |
-| 870cc2b3d8fe4574 | barks.17-a65dd797 | npc.strip | warm | wasm en-us+f4 p38 s159 | 3.06 |
-| 8bb8131c614bd327 | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.63 |
-| 8e6e49b87004d213 | barks.17-a65dd797 | npc.strip | scared | wasm en-us+f4 p38 s159 ~panicked | 2.78 |
-| 8fb11ca00f28d765 | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 5.06 |
-| 92e9851a04027f65 | barks.17-a65dd797 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 3.01 |
-| 95b4e07f1d7e9a28 | barks.17-a65dd797 | npc.strip | scared | wasm en-us+f4 p38 s159 ~panicked | 2.52 |
-| 961f847a530826c3 | barks.17-a65dd797 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 0.80 |
-| 96966bb7d5bb75e2 | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.23 |
-| 98f9a9b8a54646d9 | barks.17-a65dd797 | npc.strip | cold | wasm en-us+f4 p38 s159 | 4.61 |
-| 9da4cf060fd51e7f | barks.17-a65dd797 | npc.strip | angry | wasm en-us+f4 p38 s159 | 1.76 |
-| 9f8665af55583950 | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 4.36 |
-| a1a9bd15c938ad32 | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.57 |
-| a1d86824a356103b | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.10 |
-| a53c98b88b0c11f9 | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 2.90 |
-| a96f0fbd9332ed50 | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 4.65 |
-| a9926d6823bb5347 | barks.17-a65dd797 | npc.strip | cool | wasm en-us+f4 p38 s159 | 4.03 |
-| ad9203ea90c01c27 | barks.17-a65dd797 | npc.strip | alarmed | wasm en-us+f4 p38 s159 | 2.15 |
-| aeaab4c318eb0e38 | barks.17-a65dd797 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.58 |
-| aff079c45afc0e35 | barks.17-a65dd797 | npc.strip | contemptuous | wasm en-us+f4 p38 s159 ~cold | 2.70 |
-| ba1ba0794edbc27c | barks.17-a65dd797 | npc.strip | proud | wasm en-us+f4 p38 s159 | 3.86 |
-| ba6fea0b549aebc2 | barks.17-a65dd797 | npc.strip | softening | wasm en-us+f4 p38 s159 ~soft | 4.45 |
-| ba8016c4fcf8c69b | barks.17-a65dd797 | npc.strip | tired | wasm en-us+f4 p38 s159 | 4.48 |
-| bf2a3eb06fdff9c7 | barks.17-a65dd797 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.65 |
-| bf2cb1d9bcae01f2 | barks.17-a65dd797 | npc.strip | friendly | wasm en-us+f4 p38 s159 | 4.57 |
-| d23568f6e593c2cd | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 6.19 |
-| d6d0ee4960b667cc | barks.17-a65dd797 | npc.strip | angry | wasm en-us+f4 p38 s159 | 2.72 |
-| dd31d1220fa7d8bf | barks.17-a65dd797 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.67 |
-| dfa69d21fbc0b1aa | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.82 |
-| e0f3d19efe4d59c1 | barks.17-a65dd797 | npc.strip | alarmed | wasm en-us+f4 p38 s159 | 3.90 |
-| e211e5560b532ccf | barks.17-a65dd797 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.80 |
-| e2de67e47bbb3475 | barks.17-a65dd797 | npc.strip | sly | wasm en-us+f4 p38 s159 ~quiet | 3.82 |
-| e713db20db51681f | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.72 |
-| e8e1a0773f074544 | barks.17-a65dd797 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.32 |
-| f0de27ed94e7c604 | barks.17-a65dd797 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.61 |
-| f47993ecaf344d1d | barks.17-a65dd797 | npc.strip | amused | wasm en-us+f4 p38 s159 ~friendly | 2.52 |
-| f68656a0f83b6ddd | barks.17-a65dd797 | npc.strip | weary | wasm en-us+f4 p38 s159 | 4.46 |
-| fef8f38b15ec9a6c | barks.17-a65dd797 | npc.strip | bitter | wasm en-us+f4 p38 s159 ~sad | 4.14 |
-| ff2fcdc4ca34f01b | barks.17-a65dd797 | npc.strip | provoking | wasm en-us+f4 p38 s159 ~angry | 2.50 |
-| 3e518fa608537de9 | barks.18-5a8be3f6 | npc.stunt_ad | pleased | wasm en-us+klatt5 p68 s174 ~warm | 2.72 |
-| 6c4d051d50f1ad82 | barks.18-5a8be3f6 | npc.stunt_ad | panicked | wasm en-us+klatt5 p68 s174 | 3.00 |
-| 81c34f6990633a50 | barks.18-5a8be3f6 | npc.stunt_ad | elated | wasm en-us+klatt5 p68 s174 ~cheerful | 3.76 |
-| 8ab9097b2520efe2 | barks.18-5a8be3f6 | npc.stunt_ad | bullhorn | wasm en-us+klatt5 p68 s174 ~angry | 2.68 |
-| 8c2231790814b588 | barks.18-5a8be3f6 | npc.stunt_ad | bullhorn | wasm en-us+klatt5 p68 s174 ~angry | 3.51 |
-| 967e5a5dfc9b41a2 | barks.18-5a8be3f6 | npc.stunt_ad | bullhorn | wasm en-us+klatt5 p68 s174 ~angry | 3.19 |
-| 99ddf55808aebfb3 | barks.17-a65dd797 | npc.stunt_ad | weary | wasm en-us+klatt5 p68 s174 | 5.13 |
-| acd1309957642f10 | barks.18-5a8be3f6 | npc.stunt_ad | bullhorn | wasm en-us+klatt5 p68 s174 ~angry | 3.04 |
-| d32a894568ee044c | barks.18-5a8be3f6 | npc.stunt_ad | despairing | wasm en-us+klatt5 p68 s174 ~sad | 4.09 |
+| 01304bc6c2f82feb | barks.18-af83be6f | npc.strip | cold | wasm en-us+f4 p38 s159 | 3.77 |
+| 06d6280ad122e05b | barks.19-c122cd76 | npc.strip | dry | wasm en-us+f4 p38 s159 | 2.50 |
+| 087b7494a13f3899 | barks.19-c122cd76 | npc.strip | dry | wasm en-us+f4 p38 s159 | 1.90 |
+| 11e7c605da3f52ec | barks.18-af83be6f | npc.strip | angry | wasm en-us+f4 p38 s159 | 2.10 |
+| 12596d2e54f6c555 | barks.18-af83be6f | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 3.92 |
+| 198daa8fc1fc0e94 | barks.19-c122cd76 | npc.strip | cold | wasm en-us+f4 p38 s159 | 4.12 |
+| 1af40c4fc41ee298 | barks.19-c122cd76 | npc.strip | low | wasm en-us+f4 p38 s159 | 4.16 |
+| 1b381f0f4c7e4b58 | barks.19-c122cd76 | npc.strip | tired | wasm en-us+f4 p38 s159 | 7.79 |
+| 33cfe4736f07d204 | barks.19-c122cd76 | npc.strip | tired | wasm en-us+f4 p38 s159 | 3.50 |
+| 390e2127b8b54328 | barks.18-af83be6f | npc.strip | worried | wasm en-us+f4 p38 s159 | 3.36 |
+| 40b8bb501d3ce86b | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.08 |
+| 435c4ea01885f79f | barks.18-af83be6f | npc.strip | angry | wasm en-us+f4 p38 s159 | 2.90 |
+| 440672991337565e | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 3.69 |
+| 45c17e545fce363f | barks.18-af83be6f | npc.strip | sharp | wasm en-us+f4 p38 s159 ~crisp | 2.46 |
+| 45f2b5938168be8e | barks.19-c122cd76 | npc.strip | furious | wasm en-us+f4 p38 s159 ~angry | 3.06 |
+| 4bbb2e901c3d1767 | barks.19-c122cd76 | npc.strip | friendly | wasm en-us+f4 p38 s159 | 4.38 |
+| 5316c0fe8272fa11 | barks.19-c122cd76 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.65 |
+| 548c1718a3c1089d | barks.19-c122cd76 | npc.strip | tired | wasm en-us+f4 p38 s159 | 4.82 |
+| 56b7c688b9b53151 | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 3.96 |
+| 58bdb2e5d038a4ac | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 3.40 |
+| 5c284fff5e2a59fc | barks.19-c122cd76 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.54 |
+| 5ce32cc7342dd398 | barks.18-af83be6f | npc.strip | dry | wasm en-us+f4 p38 s159 | 4.86 |
+| 6040b0d78314f8a4 | barks.18-af83be6f | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.39 |
+| 635e1dd2b461fa7d | barks.19-c122cd76 | npc.strip | low | wasm en-us+f4 p38 s159 | 4.46 |
+| 66a2e86fcbff4da8 | barks.19-c122cd76 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.31 |
+| 68d73f86ace16a39 | barks.19-c122cd76 | npc.strip | weary | wasm en-us+f4 p38 s159 | 4.24 |
+| 6bb7aa953084556e | barks.19-c122cd76 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 3.42 |
+| 6dacec5c7db348a9 | barks.18-af83be6f | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.85 |
+| 728650756232b78a | barks.19-c122cd76 | npc.strip | weary | wasm en-us+f4 p38 s159 | 2.30 |
+| 73e63794d0a10edf | barks.18-af83be6f | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 2.30 |
+| 75f3e17f0a44441a | barks.19-c122cd76 | npc.strip | sharp | wasm en-us+f4 p38 s159 ~crisp | 2.71 |
+| 7966118a8c573ea5 | barks.18-af83be6f | npc.strip | grudging | wasm en-us+f4 p38 s159 ~dry | 2.40 |
+| 79d08f330e108f18 | barks.18-af83be6f | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.34 |
+| 7b672c82dc38aa65 | barks.19-c122cd76 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.10 |
+| 7ec3c98ff4eba1ee | barks.19-c122cd76 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 3.41 |
+| 7ee03d8717dbab00 | barks.19-c122cd76 | npc.strip | amused | wasm en-us+f4 p38 s159 ~friendly | 3.06 |
+| 85b7d73ccb498b9f | barks.19-c122cd76 | npc.strip | warm | wasm en-us+f4 p38 s159 | 2.00 |
+| 870cc2b3d8fe4574 | barks.18-af83be6f | npc.strip | warm | wasm en-us+f4 p38 s159 | 3.06 |
+| 8bb8131c614bd327 | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.63 |
+| 8e6e49b87004d213 | barks.19-c122cd76 | npc.strip | scared | wasm en-us+f4 p38 s159 ~panicked | 2.78 |
+| 8fb11ca00f28d765 | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 5.06 |
+| 92e9851a04027f65 | barks.19-c122cd76 | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 3.01 |
+| 95b4e07f1d7e9a28 | barks.19-c122cd76 | npc.strip | scared | wasm en-us+f4 p38 s159 ~panicked | 2.52 |
+| 961f847a530826c3 | barks.18-af83be6f | npc.strip | annoyed | wasm en-us+f4 p38 s159 | 0.80 |
+| 96966bb7d5bb75e2 | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.23 |
+| 98f9a9b8a54646d9 | barks.19-c122cd76 | npc.strip | cold | wasm en-us+f4 p38 s159 | 4.61 |
+| 9da4cf060fd51e7f | barks.19-c122cd76 | npc.strip | angry | wasm en-us+f4 p38 s159 | 1.76 |
+| 9f8665af55583950 | barks.18-af83be6f | npc.strip | dry | wasm en-us+f4 p38 s159 | 4.36 |
+| a1a9bd15c938ad32 | barks.19-c122cd76 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.57 |
+| a1d86824a356103b | barks.19-c122cd76 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.10 |
+| a53c98b88b0c11f9 | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 2.90 |
+| a96f0fbd9332ed50 | barks.19-c122cd76 | npc.strip | dry | wasm en-us+f4 p38 s159 | 4.65 |
+| a9926d6823bb5347 | barks.19-c122cd76 | npc.strip | cool | wasm en-us+f4 p38 s159 | 4.03 |
+| ad9203ea90c01c27 | barks.19-c122cd76 | npc.strip | alarmed | wasm en-us+f4 p38 s159 | 2.15 |
+| aeaab4c318eb0e38 | barks.19-c122cd76 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.58 |
+| aff079c45afc0e35 | barks.19-c122cd76 | npc.strip | contemptuous | wasm en-us+f4 p38 s159 ~cold | 2.70 |
+| ba1ba0794edbc27c | barks.19-c122cd76 | npc.strip | proud | wasm en-us+f4 p38 s159 | 3.86 |
+| ba6fea0b549aebc2 | barks.19-c122cd76 | npc.strip | softening | wasm en-us+f4 p38 s159 ~soft | 4.45 |
+| ba8016c4fcf8c69b | barks.19-c122cd76 | npc.strip | tired | wasm en-us+f4 p38 s159 | 4.48 |
+| bf2a3eb06fdff9c7 | barks.19-c122cd76 | npc.strip | dry | wasm en-us+f4 p38 s159 | 3.65 |
+| bf2cb1d9bcae01f2 | barks.19-c122cd76 | npc.strip | friendly | wasm en-us+f4 p38 s159 | 4.57 |
+| cb2efde3ec3139e2 | barks.19-c122cd76 | npc.strip | hushed | wasm en-us+f4 p38 s159 | 3.85 |
+| d23568f6e593c2cd | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 6.19 |
+| d6d0ee4960b667cc | barks.18-af83be6f | npc.strip | angry | wasm en-us+f4 p38 s159 | 2.72 |
+| dd31d1220fa7d8bf | barks.19-c122cd76 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.67 |
+| dfa69d21fbc0b1aa | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.82 |
+| e0f3d19efe4d59c1 | barks.18-af83be6f | npc.strip | alarmed | wasm en-us+f4 p38 s159 | 3.90 |
+| e211e5560b532ccf | barks.19-c122cd76 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.80 |
+| e2de67e47bbb3475 | barks.19-c122cd76 | npc.strip | sly | wasm en-us+f4 p38 s159 ~quiet | 3.82 |
+| e5afb7ac6f565d4d | barks.19-c122cd76 | npc.strip | nervous | wasm en-us+f4 p38 s159 ~worried | 3.96 |
+| e713db20db51681f | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.72 |
+| e8e1a0773f074544 | barks.19-c122cd76 | npc.strip | wry | wasm en-us+f4 p38 s159 | 4.32 |
+| f0de27ed94e7c604 | barks.19-c122cd76 | npc.strip | warm | wasm en-us+f4 p38 s159 | 4.61 |
+| f47993ecaf344d1d | barks.18-af83be6f | npc.strip | amused | wasm en-us+f4 p38 s159 ~friendly | 2.52 |
+| f68656a0f83b6ddd | barks.19-c122cd76 | npc.strip | weary | wasm en-us+f4 p38 s159 | 4.46 |
+| fef8f38b15ec9a6c | barks.18-af83be6f | npc.strip | bitter | wasm en-us+f4 p38 s159 ~sad | 4.14 |
+| ff2fcdc4ca34f01b | barks.18-af83be6f | npc.strip | provoking | wasm en-us+f4 p38 s159 ~angry | 2.50 |
+| 3e518fa608537de9 | barks.19-c122cd76 | npc.stunt_ad | pleased | wasm en-us+klatt5 p68 s174 ~warm | 2.72 |
+| 6c4d051d50f1ad82 | barks.19-c122cd76 | npc.stunt_ad | panicked | wasm en-us+klatt5 p68 s174 | 3.00 |
+| 81c34f6990633a50 | barks.19-c122cd76 | npc.stunt_ad | elated | wasm en-us+klatt5 p68 s174 ~cheerful | 3.76 |
+| 8ab9097b2520efe2 | barks.19-c122cd76 | npc.stunt_ad | bullhorn | wasm en-us+klatt5 p68 s174 ~angry | 2.68 |
+| 8c2231790814b588 | barks.19-c122cd76 | npc.stunt_ad | bullhorn | wasm en-us+klatt5 p68 s174 ~angry | 3.51 |
+| 967e5a5dfc9b41a2 | barks.19-c122cd76 | npc.stunt_ad | bullhorn | wasm en-us+klatt5 p68 s174 ~angry | 3.19 |
+| 99ddf55808aebfb3 | barks.19-c122cd76 | npc.stunt_ad | weary | wasm en-us+klatt5 p68 s174 | 5.13 |
+| acd1309957642f10 | barks.19-c122cd76 | npc.stunt_ad | bullhorn | wasm en-us+klatt5 p68 s174 ~angry | 3.04 |
+| d32a894568ee044c | barks.19-c122cd76 | npc.stunt_ad | despairing | wasm en-us+klatt5 p68 s174 ~sad | 4.09 |
 | 1bc1f9a7f81c00f4 | scenes.5-f248f624 | npc.subway_rider | delighted | wasm en-us+m1 p42 s171 ~cheerful | 3.52 |
 | 45337c7a26ac5d21 | scenes.5-f248f624 | npc.subway_rider | puzzled | wasm en-us+klatt2 p66 s171 ~worried | 3.48 |
 | 768f08bda09c470e | scenes.2-e38c6394 | npc.subway_rider | wry | wasm en-us+m1 p41 s171 | 3.38 |
@@ -7973,18 +8157,18 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | d4d5d7ef637466ba | scenes.5-f248f624 | npc.subway_rider | delighted | wasm en-us+m3 p43 s171 ~cheerful | 1.72 |
 | f2aa342f969a1e96 | misc.2-eb337d65 | npc.subway_rider | pointing | wasm en-us+m3 p43 s171 | 3.31 |
 | fa1647718f01eebc | scenes.4-38bf6945 | npc.subway_rider | grateful | wasm en-us+klatt p42 s171 ~soft | 6.78 |
-| 14b2fd265c474e0f | barks.18-5a8be3f6 | npc.surrender | bitter | wasm en-us+m3 p41 s160 ~sad | 4.51 |
-| 16e368b07b36269b | barks.18-5a8be3f6 | npc.surrender | flat | wasm en-us+m3 p41 s160 | 2.39 |
-| 1db3b4dd94323c6a | barks.18-5a8be3f6 | npc.surrender | flat | wasm en-us+m3 p41 s160 | 1.60 |
-| 26b6d97d713fcf4e | barks.18-5a8be3f6 | npc.surrender | panicked | wasm en-us+m3 p41 s160 | 2.59 |
-| 2c960e5f9ec0177e | barks.18-5a8be3f6 | npc.surrender | dry | wasm en-us+m3 p41 s160 | 2.35 |
-| 336dfe22af123321 | barks.18-5a8be3f6 | npc.surrender | cold | wasm en-us+m3 p41 s160 | 2.67 |
-| 4643284b4f999ec0 | barks.18-5a8be3f6 | npc.surrender | dry | wasm en-us+m3 p41 s160 | 1.51 |
-| 7e528cc15e3fd114 | barks.18-5a8be3f6 | npc.surrender | tired | wasm en-us+m3 p41 s160 | 3.43 |
-| 87fdfd86ded51f6f | barks.18-5a8be3f6 | npc.surrender | indignant | wasm en-us+m3 p41 s160 ~annoyed | 3.30 |
-| b1cdb99ae0387cfd | barks.18-5a8be3f6 | npc.surrender | tired | wasm en-us+m3 p41 s160 | 3.53 |
-| b725c2cbf35bb424 | barks.18-5a8be3f6 | npc.surrender | scared | wasm en-us+m3 p41 s160 ~panicked | 1.99 |
-| d8e34923aad38ab2 | barks.18-5a8be3f6 | npc.surrender | tired | wasm en-us+m3 p41 s160 | 4.07 |
+| 14b2fd265c474e0f | barks.19-c122cd76 | npc.surrender | bitter | wasm en-us+m3 p41 s160 ~sad | 4.51 |
+| 16e368b07b36269b | barks.19-c122cd76 | npc.surrender | flat | wasm en-us+m3 p41 s160 | 2.39 |
+| 1db3b4dd94323c6a | barks.19-c122cd76 | npc.surrender | flat | wasm en-us+m3 p41 s160 | 1.60 |
+| 26b6d97d713fcf4e | barks.19-c122cd76 | npc.surrender | panicked | wasm en-us+m3 p41 s160 | 2.59 |
+| 2c960e5f9ec0177e | barks.19-c122cd76 | npc.surrender | dry | wasm en-us+m3 p41 s160 | 2.35 |
+| 336dfe22af123321 | barks.19-c122cd76 | npc.surrender | cold | wasm en-us+m3 p41 s160 | 2.67 |
+| 4643284b4f999ec0 | barks.19-c122cd76 | npc.surrender | dry | wasm en-us+m3 p41 s160 | 1.51 |
+| 7e528cc15e3fd114 | barks.19-c122cd76 | npc.surrender | tired | wasm en-us+m3 p41 s160 | 3.43 |
+| 87fdfd86ded51f6f | barks.19-c122cd76 | npc.surrender | indignant | wasm en-us+m3 p41 s160 ~annoyed | 3.30 |
+| b1cdb99ae0387cfd | barks.19-c122cd76 | npc.surrender | tired | wasm en-us+m3 p41 s160 | 3.53 |
+| b725c2cbf35bb424 | barks.19-c122cd76 | npc.surrender | scared | wasm en-us+m3 p41 s160 ~panicked | 1.99 |
+| d8e34923aad38ab2 | barks.19-c122cd76 | npc.surrender | tired | wasm en-us+m3 p41 s160 | 4.07 |
 | 43cbea1cdab8e779 | scenes.6-982ed3cf | npc.ticker_editor | rapid | wasm en-us+m6 p39 s166 ~urgent | 4.83 |
 | 48f6a74659e5ba75 | misc.2-eb337d65 | npc.ticker_editor | barking | wasm en-us+m6 p39 s166 | 3.11 |
 | 5e5e20b078a0a33d | scenes.6-982ed3cf | npc.ticker_editor | rapid | wasm en-us+m6 p39 s166 ~urgent | 3.51 |
@@ -7995,85 +8179,85 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | c9019b21b2726ab0 | scenes.0-4e3bb25f | npc.trade_dinner_guest | awed | wasm en-us+f5 p59 s161 ~worried | 2.00 |
 | e856ae8c7c58de69 | scenes.0-4e3bb25f | npc.trade_dinner_guest | uneasy | wasm en-us+m3 p35 s161 ~worried | 1.77 |
 | f0375b8bd01a99d6 | scenes.0-4e3bb25f | npc.trade_dinner_guest | alarmed | wasm en-us+m3 p35 s161 | 2.03 |
-| 16691df399351476 | barks.18-5a8be3f6 | npc.traversal | strained | wasm en-us+m3 p53 s166 ~worried | 2.97 |
-| 18d8fec2fe2dd89d | barks.18-5a8be3f6 | npc.traversal | grim | wasm en-us+m3 p53 s166 ~cold | 3.45 |
-| 25d32efb513d0a1e | barks.18-5a8be3f6 | npc.traversal | focused | wasm en-us+m3 p53 s166 ~dry | 4.01 |
-| 2bbdddfce66b741f | barks.18-5a8be3f6 | npc.traversal | dry | wasm en-us+m3 p53 s166 | 1.92 |
-| 2bbe581652c8601d | barks.18-5a8be3f6 | npc.traversal | grim | wasm en-us+m3 p53 s166 ~cold | 2.10 |
-| 5281bbd01887eeb3 | barks.18-5a8be3f6 | npc.traversal | breathless | wasm en-us+m3 p53 s166 +respell1 ~urgent | 3.42 |
-| 5cfb71d2eabbcd29 | barks.18-5a8be3f6 | npc.traversal | strained | wasm en-us+m3 p53 s166 ~worried | 3.91 |
-| 5f235f5beb5928f2 | barks.18-5a8be3f6 | npc.traversal | strained | wasm en-us+m3 p53 s166 ~worried | 2.17 |
-| 688f64d1b6a35224 | barks.18-5a8be3f6 | npc.traversal | breathless | wasm en-us+m3 p53 s166 ~urgent | 2.11 |
-| 6c2ba3477d33db54 | barks.18-5a8be3f6 | npc.traversal | breathless | wasm en-us+m3 p53 s166 ~urgent | 1.92 |
-| 6d676fdbb789228e | barks.18-5a8be3f6 | npc.traversal | focused | wasm en-us+m3 p53 s166 ~dry | 2.58 |
-| 8aa9a39de4f5177a | barks.18-5a8be3f6 | npc.traversal | winded | wasm en-us+m3 p53 s166 ~urgent | 3.07 |
-| c8ea741b9f4a2aa8 | barks.18-5a8be3f6 | npc.traversal | cool | wasm en-us+m3 p53 s166 | 3.21 |
-| ca9a815803ae79a1 | barks.18-5a8be3f6 | npc.traversal | cool | wasm en-us+m3 p53 s166 | 2.76 |
-| caa09e4e6ceda87d | barks.18-5a8be3f6 | npc.traversal | winded | wasm en-us+m3 p53 s166 ~urgent | 1.69 |
-| d7d934e337f7c8ae | barks.18-5a8be3f6 | npc.traversal | winded | wasm en-us+m3 p53 s166 ~urgent | 2.03 |
-| e892f5876d58fe42 | barks.18-5a8be3f6 | npc.traversal | dry | wasm en-us+m3 p53 s166 | 2.89 |
-| f51a5edef8958fa3 | barks.18-5a8be3f6 | npc.traversal | startled | wasm en-us+m3 p53 s166 | 1.95 |
-| f9a2956640498dd5 | barks.18-5a8be3f6 | npc.traversal | strained | wasm en-us+m3 p53 s166 ~worried | 2.38 |
-| 013fcd633943e6ba | barks.18-5a8be3f6 | npc.truck_driver | tired | wasm en-us+m1 p35 s161 | 5.25 |
-| 018e1ba2d6ddc873 | barks.18-5a8be3f6 | npc.truck_driver | friendly | wasm en-us+m3 p35 s162 | 3.48 |
-| 019deb66bbd7e0ed | barks.18-5a8be3f6 | npc.truck_driver | dry | wasm en-us+m1 p35 s161 | 3.97 |
+| 16691df399351476 | barks.19-c122cd76 | npc.traversal | strained | wasm en-us+m3 p53 s166 ~worried | 2.97 |
+| 18d8fec2fe2dd89d | barks.19-c122cd76 | npc.traversal | grim | wasm en-us+m3 p53 s166 ~cold | 3.45 |
+| 25d32efb513d0a1e | barks.19-c122cd76 | npc.traversal | focused | wasm en-us+m3 p53 s166 ~dry | 4.01 |
+| 2bbdddfce66b741f | barks.19-c122cd76 | npc.traversal | dry | wasm en-us+m3 p53 s166 | 1.92 |
+| 2bbe581652c8601d | barks.19-c122cd76 | npc.traversal | grim | wasm en-us+m3 p53 s166 ~cold | 2.10 |
+| 5281bbd01887eeb3 | barks.19-c122cd76 | npc.traversal | breathless | wasm en-us+m3 p53 s166 +respell1 ~urgent | 3.42 |
+| 5cfb71d2eabbcd29 | barks.19-c122cd76 | npc.traversal | strained | wasm en-us+m3 p53 s166 ~worried | 3.91 |
+| 5f235f5beb5928f2 | barks.19-c122cd76 | npc.traversal | strained | wasm en-us+m3 p53 s166 ~worried | 2.17 |
+| 688f64d1b6a35224 | barks.19-c122cd76 | npc.traversal | breathless | wasm en-us+m3 p53 s166 ~urgent | 2.11 |
+| 6c2ba3477d33db54 | barks.19-c122cd76 | npc.traversal | breathless | wasm en-us+m3 p53 s166 ~urgent | 1.92 |
+| 6d676fdbb789228e | barks.19-c122cd76 | npc.traversal | focused | wasm en-us+m3 p53 s166 ~dry | 2.58 |
+| 8aa9a39de4f5177a | barks.19-c122cd76 | npc.traversal | winded | wasm en-us+m3 p53 s166 ~urgent | 3.07 |
+| c8ea741b9f4a2aa8 | barks.19-c122cd76 | npc.traversal | cool | wasm en-us+m3 p53 s166 | 3.21 |
+| ca9a815803ae79a1 | barks.19-c122cd76 | npc.traversal | cool | wasm en-us+m3 p53 s166 | 2.76 |
+| caa09e4e6ceda87d | barks.19-c122cd76 | npc.traversal | winded | wasm en-us+m3 p53 s166 ~urgent | 1.69 |
+| d7d934e337f7c8ae | barks.19-c122cd76 | npc.traversal | winded | wasm en-us+m3 p53 s166 ~urgent | 2.03 |
+| e892f5876d58fe42 | barks.19-c122cd76 | npc.traversal | dry | wasm en-us+m3 p53 s166 | 2.89 |
+| f51a5edef8958fa3 | barks.19-c122cd76 | npc.traversal | startled | wasm en-us+m3 p53 s166 | 1.95 |
+| f9a2956640498dd5 | barks.19-c122cd76 | npc.traversal | strained | wasm en-us+m3 p53 s166 ~worried | 2.38 |
+| 013fcd633943e6ba | barks.20-479e4bfe | npc.truck_driver | tired | wasm en-us+m1 p35 s161 | 5.25 |
+| 018e1ba2d6ddc873 | barks.20-479e4bfe | npc.truck_driver | friendly | wasm en-us+m3 p35 s162 | 3.48 |
+| 019deb66bbd7e0ed | barks.20-479e4bfe | npc.truck_driver | dry | wasm en-us+m1 p35 s161 | 3.97 |
 | 071e404bf60956ec | scenes.2-e38c6394 | npc.truck_driver | low | wasm en-us+m1 p43 s171 | 5.05 |
-| 083530ab8eed69b4 | barks.18-5a8be3f6 | npc.truck_driver | impressed | wasm en-us+m3 p35 s162 ~annoyed | 1.82 |
-| 0a45f734233bf95b | barks.18-5a8be3f6 | npc.truck_driver | cold | wasm en-us+klatt4 p60 s162 | 2.73 |
-| 0ab03d7cdd0d5bcd | barks.18-5a8be3f6 | npc.truck_driver | wry | wasm en-us+klatt4 p60 s162 | 3.26 |
-| 277560792caa16f8 | barks.18-5a8be3f6 | npc.truck_driver | gruff | wasm en-us+m3 p35 s162 | 3.73 |
-| 27c56d583f71f601 | barks.18-5a8be3f6 | npc.truck_driver | angry | wasm en-us+m1 p35 s161 | 2.99 |
-| 2cdfd5a19dca17b2 | barks.18-5a8be3f6 | npc.truck_driver | gruff | wasm en-us+klatt p35 s161 | 3.51 |
-| 358eec14844ce28d | barks.18-5a8be3f6 | npc.truck_driver | annoyed | wasm en-us+klatt4 p60 s162 | 3.71 |
-| 362b2fd2fc1bbacf | barks.18-5a8be3f6 | npc.truck_driver | annoyed | wasm en-us+klatt4 p60 s162 | 2.16 |
-| 3d6a4662a5176d03 | barks.18-5a8be3f6 | npc.truck_driver | weary | wasm en-us+f1 p59 s162 | 4.50 |
-| 513b60fdf421ea50 | barks.18-5a8be3f6 | npc.truck_driver | angry | wasm en-us+f1 p59 s162 | 2.56 |
-| 5465154c4410113d | barks.18-5a8be3f6 | npc.truck_driver | grudging | wasm en-us+klatt p35 s161 ~dry | 2.41 |
-| 57136bcf67e7c174 | barks.18-5a8be3f6 | npc.truck_driver | provoking | wasm en-us+klatt4 p60 s162 ~angry | 2.38 |
-| 58943acb2f5795a8 | barks.18-5a8be3f6 | npc.truck_driver | angry | wasm en-us+f5 p59 s161 | 2.07 |
-| 5de9be225ff82455 | barks.18-5a8be3f6 | npc.truck_driver | easy | wasm en-us+f5 p59 s161 | 3.78 |
-| 5df4eeb97eef791a | barks.18-5a8be3f6 | npc.truck_driver | amused | wasm en-us+klatt4 p60 s162 ~friendly | 2.86 |
-| 6504cd529b422e0f | barks.18-5a8be3f6 | npc.truck_driver | gruff | wasm en-us+f5 p59 s161 | 4.21 |
-| 6577b84c30ea4867 | barks.18-5a8be3f6 | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 3.09 |
-| 65f4f3af3699b3c0 | barks.18-5a8be3f6 | npc.truck_driver | annoyed | wasm en-us+m3 p35 s162 | 4.06 |
-| 665c7944cb0cbeef | barks.18-5a8be3f6 | npc.truck_driver | dry | wasm en-us+klatt p35 s161 | 2.27 |
-| 673d560c1e31787b | barks.18-5a8be3f6 | npc.truck_driver | softening | wasm en-us+m3 p35 s162 ~soft | 3.63 |
-| 6bf1eddcb6827579 | barks.18-5a8be3f6 | npc.truck_driver | low | wasm en-us+f1 p59 s162 | 5.48 |
-| 6fa040fc9dbc5af5 | barks.18-5a8be3f6 | npc.truck_driver | worried | wasm en-us+f1 p59 s162 | 4.04 |
-| 750b5f1ad6f883f9 | barks.18-5a8be3f6 | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 2.82 |
-| 7571a2bb0d6f652a | barks.18-5a8be3f6 | npc.truck_driver | hard | wasm en-us+f1 p59 s162 ~cold | 4.62 |
-| 78a0af17d2e68f24 | barks.18-5a8be3f6 | npc.truck_driver | angry | wasm en-us+klatt4 p60 s162 | 2.85 |
-| 7bbf9cd8f8e7ac0f | barks.18-5a8be3f6 | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 0.89 |
-| 7fd4ec03700a3988 | barks.18-5a8be3f6 | npc.truck_driver | contemptuous | wasm en-us+klatt p35 s161 ~cold | 2.90 |
-| 80014616aa36195b | barks.18-5a8be3f6 | npc.truck_driver | gruff | wasm en-us+klatt4 p60 s162 | 2.53 |
-| 855dcf84ea157be1 | barks.18-5a8be3f6 | npc.truck_driver | furious | wasm en-us+m1 p35 s161 ~angry | 3.39 |
-| 88dee67d337984a8 | barks.18-5a8be3f6 | npc.truck_driver | weary | wasm en-us+m3 p35 s162 | 4.51 |
-| 892394f17311992a | barks.18-5a8be3f6 | npc.truck_driver | angry | wasm en-us+f5 p59 s161 | 3.82 |
-| 8a223812e7e41261 | barks.18-5a8be3f6 | npc.truck_driver | wry | wasm en-us+f1 p59 s162 | 3.35 |
-| 8c782aa5ea35f75a | barks.18-5a8be3f6 | npc.truck_driver | proud | wasm en-us+m3 p35 s162 | 3.49 |
-| 91a5d85480752bc5 | barks.18-5a8be3f6 | npc.truck_driver | alert | wasm en-us+f1 p59 s162 | 4.14 |
-| 95fbc100adb81d4d | barks.18-5a8be3f6 | npc.truck_driver | impatient | wasm en-us+m1 p35 s161 | 2.42 |
-| 96578068b376da5d | barks.18-5a8be3f6 | npc.truck_driver | dry | wasm en-us+klatt p35 s161 | 3.98 |
-| 98efc408217e7b81 | barks.18-5a8be3f6 | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 2.92 |
+| 083530ab8eed69b4 | barks.20-479e4bfe | npc.truck_driver | impressed | wasm en-us+m3 p35 s162 ~annoyed | 1.82 |
+| 0a45f734233bf95b | barks.20-479e4bfe | npc.truck_driver | cold | wasm en-us+klatt4 p60 s162 | 2.73 |
+| 0ab03d7cdd0d5bcd | barks.20-479e4bfe | npc.truck_driver | wry | wasm en-us+klatt4 p60 s162 | 3.26 |
+| 277560792caa16f8 | barks.20-479e4bfe | npc.truck_driver | gruff | wasm en-us+m3 p35 s162 | 3.73 |
+| 27c56d583f71f601 | barks.20-479e4bfe | npc.truck_driver | angry | wasm en-us+m1 p35 s161 | 2.99 |
+| 2cdfd5a19dca17b2 | barks.20-479e4bfe | npc.truck_driver | gruff | wasm en-us+klatt p35 s161 | 3.51 |
+| 358eec14844ce28d | barks.20-479e4bfe | npc.truck_driver | annoyed | wasm en-us+klatt4 p60 s162 | 3.71 |
+| 362b2fd2fc1bbacf | barks.20-479e4bfe | npc.truck_driver | annoyed | wasm en-us+klatt4 p60 s162 | 2.16 |
+| 3d6a4662a5176d03 | barks.20-479e4bfe | npc.truck_driver | weary | wasm en-us+f1 p59 s162 | 4.50 |
+| 513b60fdf421ea50 | barks.20-479e4bfe | npc.truck_driver | angry | wasm en-us+f1 p59 s162 | 2.56 |
+| 5465154c4410113d | barks.19-c122cd76 | npc.truck_driver | grudging | wasm en-us+klatt p35 s161 ~dry | 2.41 |
+| 57136bcf67e7c174 | barks.19-c122cd76 | npc.truck_driver | provoking | wasm en-us+klatt4 p60 s162 ~angry | 2.38 |
+| 58943acb2f5795a8 | barks.20-479e4bfe | npc.truck_driver | angry | wasm en-us+f5 p59 s161 | 2.07 |
+| 5de9be225ff82455 | barks.20-479e4bfe | npc.truck_driver | easy | wasm en-us+f5 p59 s161 | 3.78 |
+| 5df4eeb97eef791a | barks.20-479e4bfe | npc.truck_driver | amused | wasm en-us+klatt4 p60 s162 ~friendly | 2.86 |
+| 6504cd529b422e0f | barks.20-479e4bfe | npc.truck_driver | gruff | wasm en-us+f5 p59 s161 | 4.21 |
+| 6577b84c30ea4867 | barks.20-479e4bfe | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 3.09 |
+| 65f4f3af3699b3c0 | barks.20-479e4bfe | npc.truck_driver | annoyed | wasm en-us+m3 p35 s162 | 4.06 |
+| 665c7944cb0cbeef | barks.20-479e4bfe | npc.truck_driver | dry | wasm en-us+klatt p35 s161 | 2.27 |
+| 673d560c1e31787b | barks.20-479e4bfe | npc.truck_driver | softening | wasm en-us+m3 p35 s162 ~soft | 3.63 |
+| 6bf1eddcb6827579 | barks.20-479e4bfe | npc.truck_driver | low | wasm en-us+f1 p59 s162 | 5.48 |
+| 6fa040fc9dbc5af5 | barks.20-479e4bfe | npc.truck_driver | worried | wasm en-us+f1 p59 s162 | 4.04 |
+| 750b5f1ad6f883f9 | barks.19-c122cd76 | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 2.82 |
+| 7571a2bb0d6f652a | barks.20-479e4bfe | npc.truck_driver | hard | wasm en-us+f1 p59 s162 ~cold | 4.62 |
+| 78a0af17d2e68f24 | barks.20-479e4bfe | npc.truck_driver | angry | wasm en-us+klatt4 p60 s162 | 2.85 |
+| 7bbf9cd8f8e7ac0f | barks.20-479e4bfe | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 0.89 |
+| 7fd4ec03700a3988 | barks.20-479e4bfe | npc.truck_driver | contemptuous | wasm en-us+klatt p35 s161 ~cold | 2.90 |
+| 80014616aa36195b | barks.20-479e4bfe | npc.truck_driver | gruff | wasm en-us+klatt4 p60 s162 | 2.53 |
+| 855dcf84ea157be1 | barks.20-479e4bfe | npc.truck_driver | furious | wasm en-us+m1 p35 s161 ~angry | 3.39 |
+| 88dee67d337984a8 | barks.20-479e4bfe | npc.truck_driver | weary | wasm en-us+m3 p35 s162 | 4.51 |
+| 892394f17311992a | barks.20-479e4bfe | npc.truck_driver | angry | wasm en-us+f5 p59 s161 | 3.82 |
+| 8a223812e7e41261 | barks.20-479e4bfe | npc.truck_driver | wry | wasm en-us+f1 p59 s162 | 3.35 |
+| 8c782aa5ea35f75a | barks.20-479e4bfe | npc.truck_driver | proud | wasm en-us+m3 p35 s162 | 3.49 |
+| 91a5d85480752bc5 | barks.20-479e4bfe | npc.truck_driver | alert | wasm en-us+f1 p59 s162 | 4.14 |
+| 95fbc100adb81d4d | barks.20-479e4bfe | npc.truck_driver | impatient | wasm en-us+m1 p35 s161 | 2.42 |
+| 96578068b376da5d | barks.20-479e4bfe | npc.truck_driver | dry | wasm en-us+klatt p35 s161 | 3.98 |
+| 98efc408217e7b81 | barks.20-479e4bfe | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 2.92 |
 | 9ba38165e0102af8 | scenes.3-e35f1bb7 | npc.truck_driver | gruff | wasm en-us+klatt p35 s161 | 5.34 |
-| 9e695afdf44b3a3a | barks.18-5a8be3f6 | npc.truck_driver | wry | wasm en-us+m1 p35 s161 | 2.99 |
-| a0c2ea8d072a8988 | barks.18-5a8be3f6 | npc.truck_driver | scared | wasm en-us+m1 p35 s161 ~panicked | 2.98 |
-| a69010aa6b919261 | barks.18-5a8be3f6 | npc.truck_driver | scared | wasm en-us+klatt4 p60 s162 ~panicked | 2.62 |
-| a93d92ddd03a0664 | barks.18-5a8be3f6 | npc.truck_driver | low | wasm en-us+klatt p35 s161 | 3.31 |
-| aaa0badce6d86ac7 | barks.18-5a8be3f6 | npc.truck_driver | wry | wasm en-us+f5 p59 s161 | 4.27 |
-| ae49dabcf2795839 | barks.18-5a8be3f6 | npc.truck_driver | low | wasm en-us+klatt4 p60 s162 | 4.13 |
-| ba364bc3c377ad2a | barks.18-5a8be3f6 | npc.truck_driver | yelling | wasm en-us+m3 p35 s162 | 2.70 |
+| 9e695afdf44b3a3a | barks.20-479e4bfe | npc.truck_driver | wry | wasm en-us+m1 p35 s161 | 2.99 |
+| a0c2ea8d072a8988 | barks.20-479e4bfe | npc.truck_driver | scared | wasm en-us+m1 p35 s161 ~panicked | 2.98 |
+| a69010aa6b919261 | barks.20-479e4bfe | npc.truck_driver | scared | wasm en-us+klatt4 p60 s162 ~panicked | 2.62 |
+| a93d92ddd03a0664 | barks.20-479e4bfe | npc.truck_driver | low | wasm en-us+klatt p35 s161 | 3.31 |
+| aaa0badce6d86ac7 | barks.20-479e4bfe | npc.truck_driver | wry | wasm en-us+f5 p59 s161 | 4.27 |
+| ae49dabcf2795839 | barks.20-479e4bfe | npc.truck_driver | low | wasm en-us+klatt4 p60 s162 | 4.13 |
+| ba364bc3c377ad2a | barks.20-479e4bfe | npc.truck_driver | yelling | wasm en-us+m3 p35 s162 | 2.70 |
 | c1fc58d1f2c0a426 | scenes.2-e38c6394 | npc.truck_driver | wise | wasm en-us+m2 p43 s171 ~warm | 4.49 |
 | c407a0feb3c1f8a9 | scenes.2-e38c6394 | npc.truck_driver | outraged | wasm en-us+m1 p43 s171 ~angry | 3.71 |
-| c5451139312e1eda | barks.18-5a8be3f6 | npc.truck_driver | furious | wasm en-us+klatt4 p60 s162 ~angry | 3.17 |
-| c5713eeb6beaaaf8 | barks.18-5a8be3f6 | npc.truck_driver | annoyed | wasm en-us+m1 p35 s161 | 2.78 |
-| c7501f4c1f5618bf | barks.18-5a8be3f6 | npc.truck_driver | angry | wasm en-us+klatt p35 s161 | 1.83 |
-| d2c0eef3d4298b14 | barks.18-5a8be3f6 | npc.truck_driver | tired | wasm en-us+m3 p35 s162 | 4.61 |
-| dcbed3eae6c5b22f | barks.18-5a8be3f6 | npc.truck_driver | furious | wasm en-us+m1 p35 s161 ~angry | 2.60 |
-| de53ac04e9ce76d3 | barks.18-5a8be3f6 | npc.truck_driver | weary | wasm en-us+klatt4 p60 s162 | 5.16 |
-| e66e5c18fd218099 | barks.18-5a8be3f6 | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 3.27 |
-| e9abac45a43df5e0 | barks.18-5a8be3f6 | npc.truck_driver | grateful | wasm en-us+m3 p35 s162 ~soft | 3.65 |
-| f72eee895ce4cf16 | barks.18-5a8be3f6 | npc.truck_driver | wry | wasm en-us+klatt p35 s161 | 4.89 |
+| c5451139312e1eda | barks.20-479e4bfe | npc.truck_driver | furious | wasm en-us+klatt4 p60 s162 ~angry | 3.17 |
+| c5713eeb6beaaaf8 | barks.20-479e4bfe | npc.truck_driver | annoyed | wasm en-us+m1 p35 s161 | 2.78 |
+| c7501f4c1f5618bf | barks.20-479e4bfe | npc.truck_driver | angry | wasm en-us+klatt p35 s161 | 1.83 |
+| d2c0eef3d4298b14 | barks.20-479e4bfe | npc.truck_driver | tired | wasm en-us+m3 p35 s162 | 4.61 |
+| dcbed3eae6c5b22f | barks.20-479e4bfe | npc.truck_driver | furious | wasm en-us+m1 p35 s161 ~angry | 2.60 |
+| de53ac04e9ce76d3 | barks.20-479e4bfe | npc.truck_driver | weary | wasm en-us+klatt4 p60 s162 | 5.16 |
+| e66e5c18fd218099 | barks.20-479e4bfe | npc.truck_driver | gruff | wasm en-us+f1 p59 s162 | 3.27 |
+| e9abac45a43df5e0 | barks.20-479e4bfe | npc.truck_driver | grateful | wasm en-us+m3 p35 s162 ~soft | 3.65 |
+| f72eee895ce4cf16 | barks.20-479e4bfe | npc.truck_driver | wry | wasm en-us+klatt p35 s161 | 4.89 |
 | 071367e0abaa4c0b | misc.0-23b5f4fe | npc.utility_crew | flat | wasm en-us+klatt5 p58 s169 | 4.44 |
 | 3e6ff6c5bf45e5be | misc.0-23b5f4fe | npc.utility_crew | wry | wasm en-us+klatt5 p58 s169 | 3.62 |
 | 4244301a6d3688b7 | misc.0-23b5f4fe | npc.utility_crew | weary | wasm en-us+klatt5 p58 s169 | 4.03 |
@@ -8086,110 +8270,112 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | f282d95c11049497 | misc.0-23b5f4fe | npc.utility_crew | flat | wasm en-us+klatt5 p58 s169 | 3.67 |
 | f596d4962979c6c7 | misc.0-23b5f4fe | npc.utility_crew | alarmed | wasm en-us+klatt5 p58 s169 | 2.20 |
 | fd116c9a73c37e75 | misc.0-23b5f4fe | npc.utility_crew | flat | wasm en-us+klatt5 p58 s169 | 2.83 |
-| 0b6348feb0d9b495 | barks.18-5a8be3f6 | npc.vendor_calls | brisk | wasm en-us+m7 p55 s167 | 3.17 |
-| 0fa385cc90a9746f | barks.19-7f7aab9d | npc.vendor_calls | patter | wasm en-us+m7 p55 s167 ~proud | 4.11 |
-| 11ab25020c60f6e7 | barks.18-5a8be3f6 | npc.vendor_calls | weary | wasm en-us+m7 p55 s167 | 4.15 |
-| 1e8d09a621f77f89 | barks.18-5a8be3f6 | npc.vendor_calls | grumbling | wasm en-us+m7 p55 s167 ~annoyed | 3.70 |
-| 2a930b7d66d6cc2a | barks.18-5a8be3f6 | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 2.35 |
-| 2f7456b6cb5edf05 | barks.19-7f7aab9d | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.58 |
-| 30a89c47ed7606ae | barks.18-5a8be3f6 | npc.vendor_calls | brisk | wasm en-us+m7 p55 s167 | 3.15 |
-| 352f8491c8d0610c | barks.18-5a8be3f6 | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 4.36 |
-| 3bf960d67e2a7723 | barks.19-7f7aab9d | npc.vendor_calls | low | wasm en-us+m7 p55 s167 | 5.70 |
-| 4a1f5989c012ee58 | barks.19-7f7aab9d | npc.vendor_calls | patter | wasm en-us+m7 p55 s167 ~proud | 3.72 |
-| 520723642adc9f77 | barks.19-7f7aab9d | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.83 |
-| 5f24170911a888f4 | barks.18-5a8be3f6 | npc.vendor_calls | furious | wasm en-us+m7 p55 s167 ~angry | 3.22 |
-| 618b58536225773c | barks.18-5a8be3f6 | npc.vendor_calls | low | wasm en-us+m7 p55 s167 | 4.45 |
-| 629ca2da490a8c37 | barks.19-7f7aab9d | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.88 |
-| 69f9885074df0679 | barks.19-7f7aab9d | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 4.39 |
-| 77cad79437f4d9db | barks.19-7f7aab9d | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 3.20 |
-| 7cedd8b5ff9baba0 | barks.19-7f7aab9d | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 4.46 |
-| 8a92b7328505fd49 | barks.18-5a8be3f6 | npc.vendor_calls | gentle | wasm en-us+m7 p55 s167 ~soft | 4.90 |
-| 8bf0c33a9729a261 | barks.19-7f7aab9d | npc.vendor_calls | alarmed | wasm en-us+m7 p55 s167 | 2.91 |
-| 9399ee6c58661f8f | barks.18-5a8be3f6 | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 3.98 |
-| a268b01e5bb0d6e3 | barks.18-5a8be3f6 | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 2.97 |
-| ab527fa30ca0f566 | barks.19-7f7aab9d | npc.vendor_calls | annoyed | wasm en-us+m7 p55 s167 | 2.20 |
-| add10d9f87289b6a | barks.19-7f7aab9d | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.46 |
-| c422031dc17847ce | barks.19-7f7aab9d | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 4.00 |
-| cbd2c2b76c060740 | barks.19-7f7aab9d | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 5.05 |
-| d29dfdcffe3a64e2 | barks.19-7f7aab9d | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 2.45 |
-| d42e98dc9bbb7317 | barks.18-5a8be3f6 | npc.vendor_calls | angry | wasm en-us+m7 p55 s167 | 2.84 |
-| d9f889b41fa6636d | barks.19-7f7aab9d | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.45 |
-| dc50138ef173df5d | barks.18-5a8be3f6 | npc.vendor_calls | scared | wasm en-us+m7 p55 s167 ~panicked | 2.41 |
-| e1457bb785687b98 | barks.19-7f7aab9d | npc.vendor_calls | low | wasm en-us+m7 p55 s167 | 4.91 |
-| ececdcf4dbe4aa09 | barks.19-7f7aab9d | npc.vendor_calls | cheerful | wasm en-us+m7 p55 s167 | 3.39 |
-| 8f28a607706b82aa | barks.19-7f7aab9d | npc.vendor_tip_quiet | easy | wasm en-us+klatt6 p64 s172 | 2.82 |
-| b6bf1f36da1e1257 | barks.19-7f7aab9d | npc.vendor_tip_quiet | easy | wasm en-us+klatt6 p64 s172 | 2.99 |
-| ed9b92861580c163 | barks.19-7f7aab9d | npc.vendor_tip_quiet | wry | wasm en-us+klatt6 p64 s172 | 2.52 |
-| f04af6454df91946 | barks.19-7f7aab9d | npc.vendor_tip_quiet | wry | wasm en-us+m4 p37 s164 | 5.49 |
-| 003d2429e359052a | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+m1 p36 s162 | 3.20 |
-| 02fef2bc9e46fb05 | barks.19-7f7aab9d | npc.wholesaler | sympathetic | wasm en-us+m1 p36 s162 | 3.26 |
-| 0a74fb47e53509ac | barks.19-7f7aab9d | npc.wholesaler | angry | wasm en-us+f1 p60 s163 | 3.21 |
-| 145a2ca0210c80dd | barks.19-7f7aab9d | npc.wholesaler | grateful | wasm en-us+f3 p60 s163 ~soft | 4.40 |
-| 1b18a5cd4ecc7d9c | barks.19-7f7aab9d | npc.wholesaler | proud | wasm en-us+klatt p36 s163 | 3.67 |
-| 1c648370e691a029 | barks.19-7f7aab9d | npc.wholesaler | friendly | wasm en-us+klatt p36 s163 | 3.33 |
+| 0b6348feb0d9b495 | barks.20-479e4bfe | npc.vendor_calls | brisk | wasm en-us+m7 p55 s167 | 3.17 |
+| 0fa385cc90a9746f | barks.20-479e4bfe | npc.vendor_calls | patter | wasm en-us+m7 p55 s167 ~proud | 4.11 |
+| 11ab25020c60f6e7 | barks.20-479e4bfe | npc.vendor_calls | weary | wasm en-us+m7 p55 s167 | 4.15 |
+| 1e8d09a621f77f89 | barks.20-479e4bfe | npc.vendor_calls | grumbling | wasm en-us+m7 p55 s167 ~annoyed | 3.70 |
+| 2a930b7d66d6cc2a | barks.20-479e4bfe | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 2.35 |
+| 2f7456b6cb5edf05 | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.58 |
+| 30a89c47ed7606ae | barks.20-479e4bfe | npc.vendor_calls | brisk | wasm en-us+m7 p55 s167 | 3.15 |
+| 352f8491c8d0610c | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 4.36 |
+| 3bf960d67e2a7723 | barks.20-479e4bfe | npc.vendor_calls | low | wasm en-us+m7 p55 s167 | 5.70 |
+| 4a1f5989c012ee58 | barks.20-479e4bfe | npc.vendor_calls | patter | wasm en-us+m7 p55 s167 ~proud | 3.72 |
+| 520723642adc9f77 | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.83 |
+| 5f24170911a888f4 | barks.20-479e4bfe | npc.vendor_calls | furious | wasm en-us+m7 p55 s167 ~angry | 3.22 |
+| 618b58536225773c | barks.20-479e4bfe | npc.vendor_calls | low | wasm en-us+m7 p55 s167 | 4.45 |
+| 629ca2da490a8c37 | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.88 |
+| 69f9885074df0679 | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 4.39 |
+| 77cad79437f4d9db | barks.20-479e4bfe | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 3.20 |
+| 7cedd8b5ff9baba0 | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 4.46 |
+| 8a92b7328505fd49 | barks.20-479e4bfe | npc.vendor_calls | gentle | wasm en-us+m7 p55 s167 ~soft | 4.90 |
+| 8bf0c33a9729a261 | barks.20-479e4bfe | npc.vendor_calls | alarmed | wasm en-us+m7 p55 s167 | 2.91 |
+| 9399ee6c58661f8f | barks.20-479e4bfe | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 3.98 |
+| a268b01e5bb0d6e3 | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 2.97 |
+| ab527fa30ca0f566 | barks.20-479e4bfe | npc.vendor_calls | annoyed | wasm en-us+m7 p55 s167 | 2.20 |
+| add10d9f87289b6a | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.46 |
+| c422031dc17847ce | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 4.00 |
+| cbd2c2b76c060740 | barks.20-479e4bfe | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 5.05 |
+| d29dfdcffe3a64e2 | barks.20-479e4bfe | npc.vendor_calls | wry | wasm en-us+m7 p55 s167 | 2.45 |
+| d42e98dc9bbb7317 | barks.20-479e4bfe | npc.vendor_calls | angry | wasm en-us+m7 p55 s167 | 2.84 |
+| d9f889b41fa6636d | barks.20-479e4bfe | npc.vendor_calls | calling | wasm en-us+m7 p55 s167 ~proud | 3.45 |
+| dc50138ef173df5d | barks.20-479e4bfe | npc.vendor_calls | scared | wasm en-us+m7 p55 s167 ~panicked | 2.41 |
+| e1457bb785687b98 | barks.20-479e4bfe | npc.vendor_calls | low | wasm en-us+m7 p55 s167 | 4.91 |
+| ececdcf4dbe4aa09 | barks.20-479e4bfe | npc.vendor_calls | cheerful | wasm en-us+m7 p55 s167 | 3.39 |
+| 8f28a607706b82aa | barks.20-479e4bfe | npc.vendor_tip_quiet | easy | wasm en-us+klatt6 p64 s172 | 2.82 |
+| b6bf1f36da1e1257 | barks.20-479e4bfe | npc.vendor_tip_quiet | easy | wasm en-us+klatt6 p64 s172 | 2.99 |
+| ed9b92861580c163 | barks.20-479e4bfe | npc.vendor_tip_quiet | wry | wasm en-us+klatt6 p64 s172 | 2.52 |
+| f04af6454df91946 | barks.20-479e4bfe | npc.vendor_tip_quiet | wry | wasm en-us+m4 p37 s164 | 5.49 |
+| 003d2429e359052a | barks.20-479e4bfe | npc.wholesaler | wry | wasm en-us+m1 p36 s162 | 3.20 |
+| 02fef2bc9e46fb05 | barks.20-479e4bfe | npc.wholesaler | sympathetic | wasm en-us+m1 p36 s162 | 3.26 |
+| 0a74fb47e53509ac | tails.1-0b856f8e | npc.wholesaler | angry | wasm en-us+f1 p60 s163 | 3.21 |
+| 145a2ca0210c80dd | tails.1-0b856f8e | npc.wholesaler | grateful | wasm en-us+f3 p60 s163 ~soft | 4.40 |
+| 1b18a5cd4ecc7d9c | tails.1-0b856f8e | npc.wholesaler | proud | wasm en-us+klatt p36 s163 | 3.67 |
+| 1c648370e691a029 | tails.1-0b856f8e | npc.wholesaler | friendly | wasm en-us+klatt p36 s163 | 3.33 |
 | 25f2227a37d1deb1 | scenes.1-3cae7945 | npc.wholesaler | weary | wasm en-us+m3 p36 s163 | 2.00 |
-| 2ea89b0ab475b3e9 | barks.19-7f7aab9d | npc.wholesaler | nervous | wasm en-us+f3 p60 s163 ~worried | 2.45 |
-| 304c8a44406928cb | barks.19-7f7aab9d | npc.wholesaler | tired | wasm en-us+f4 p60 s163 | 5.09 |
-| 334ac1f7ba39f4ee | barks.19-7f7aab9d | npc.wholesaler | friendly | wasm en-us+f4 p60 s163 | 4.12 |
-| 34d18ce4247b30f7 | barks.19-7f7aab9d | npc.wholesaler | annoyed | wasm en-us+f1 p60 s163 | 3.96 |
-| 3cd3726e1dc586e1 | barks.19-7f7aab9d | npc.wholesaler | contemptuous | wasm en-us+f1 p60 s163 ~cold | 2.29 |
-| 4081bf2aed7a816d | barks.19-7f7aab9d | npc.wholesaler | angry | wasm en-us+klatt p36 s163 | 3.47 |
-| 4806b0e55f1cdbd0 | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+klatt p36 s163 | 4.66 |
-| 4ce213abbf37bd4e | barks.19-7f7aab9d | npc.wholesaler | angry | wasm en-us+f4 p60 s163 | 3.22 |
-| 4ce9dce2ac1649e9 | barks.19-7f7aab9d | npc.wholesaler | angry | wasm en-us+klatt p36 s163 | 2.41 |
-| 578796f5ea4373c6 | barks.19-7f7aab9d | npc.wholesaler | annoyed | wasm en-us+klatt p36 s163 | 3.94 |
-| 590bfd7b98401e34 | barks.19-7f7aab9d | npc.wholesaler | cold | wasm en-us+klatt p36 s163 | 4.19 |
-| 599fff1ae1cda765 | barks.19-7f7aab9d | npc.wholesaler | scared | wasm en-us+f1 p60 s163 ~panicked | 3.36 |
-| 5d7948e146b37f60 | barks.19-7f7aab9d | npc.wholesaler | sly | wasm en-us+m1 p36 s162 ~quiet | 5.68 |
-| 5ed3d11caa421041 | barks.19-7f7aab9d | npc.wholesaler | worried | wasm en-us+f1 p60 s163 | 2.93 |
-| 62d8410965d32dd6 | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+m1 p36 s162 | 4.59 |
-| 6642580a45b53ac7 | barks.19-7f7aab9d | npc.wholesaler | gruff | wasm en-us+f1 p60 s163 | 2.90 |
-| 6aa8a76f5405f0d4 | barks.19-7f7aab9d | npc.wholesaler | angry | wasm en-us+f3 p60 s163 | 2.81 |
-| 6fd104dba16a3a8c | barks.19-7f7aab9d | npc.wholesaler | dry | wasm en-us+f1 p60 s163 | 4.20 |
-| 739d864e38fa087b | barks.19-7f7aab9d | npc.wholesaler | dry | wasm en-us+m3 p36 s163 | 3.49 |
-| 74382b165edd6e6f | barks.19-7f7aab9d | npc.wholesaler | hopeful | wasm en-us+klatt p36 s163 ~soft | 4.25 |
-| 79e6953ba8fa8cf6 | barks.19-7f7aab9d | npc.wholesaler | low | wasm en-us+m1 p36 s162 | 4.44 |
-| 7c838c1522259da0 | barks.19-7f7aab9d | npc.wholesaler | dry | wasm en-us+f1 p60 s163 | 3.74 |
-| 7f2cd0679ff4b806 | barks.19-7f7aab9d | npc.wholesaler | gruff | wasm en-us+m1 p36 s162 | 2.14 |
-| 83c55f9b26bd743e | barks.19-7f7aab9d | npc.wholesaler | annoyed | wasm en-us+klatt p36 s163 | 2.66 |
-| 83c7f633827b6a58 | barks.19-7f7aab9d | npc.wholesaler | grudging | wasm en-us+f3 p60 s163 ~dry | 3.05 |
+| 2ea89b0ab475b3e9 | tails.1-0b856f8e | npc.wholesaler | nervous | wasm en-us+f3 p60 s163 ~worried | 2.45 |
+| 304c8a44406928cb | tails.1-0b856f8e | npc.wholesaler | tired | wasm en-us+f4 p60 s163 | 5.09 |
+| 334ac1f7ba39f4ee | tails.1-0b856f8e | npc.wholesaler | friendly | wasm en-us+f4 p60 s163 | 4.12 |
+| 34d18ce4247b30f7 | tails.1-0b856f8e | npc.wholesaler | annoyed | wasm en-us+f1 p60 s163 | 3.96 |
+| 3cd3726e1dc586e1 | tails.1-0b856f8e | npc.wholesaler | contemptuous | wasm en-us+f1 p60 s163 ~cold | 2.29 |
+| 4081bf2aed7a816d | tails.1-0b856f8e | npc.wholesaler | angry | wasm en-us+klatt p36 s163 | 3.47 |
+| 4806b0e55f1cdbd0 | tails.1-0b856f8e | npc.wholesaler | wry | wasm en-us+klatt p36 s163 | 4.66 |
+| 4ce213abbf37bd4e | tails.1-0b856f8e | npc.wholesaler | angry | wasm en-us+f4 p60 s163 | 3.22 |
+| 4ce9dce2ac1649e9 | tails.1-0b856f8e | npc.wholesaler | angry | wasm en-us+klatt p36 s163 | 2.41 |
+| 578796f5ea4373c6 | tails.1-0b856f8e | npc.wholesaler | annoyed | wasm en-us+klatt p36 s163 | 3.94 |
+| 590bfd7b98401e34 | barks.20-479e4bfe | npc.wholesaler | cold | wasm en-us+klatt p36 s163 | 4.19 |
+| 599fff1ae1cda765 | tails.1-0b856f8e | npc.wholesaler | scared | wasm en-us+f1 p60 s163 ~panicked | 3.36 |
+| 5d7948e146b37f60 | tails.1-0b856f8e | npc.wholesaler | sly | wasm en-us+m1 p36 s162 ~quiet | 5.68 |
+| 5ed3d11caa421041 | barks.20-479e4bfe | npc.wholesaler | worried | wasm en-us+f1 p60 s163 | 2.93 |
+| 61dc2aa1328339e0 | tails.1-0b856f8e | npc.wholesaler | nervous | wasm en-us+m1 p36 s162 ~worried | 2.36 |
+| 62d8410965d32dd6 | tails.1-0b856f8e | npc.wholesaler | wry | wasm en-us+m1 p36 s162 | 4.59 |
+| 6642580a45b53ac7 | tails.1-0b856f8e | npc.wholesaler | gruff | wasm en-us+f1 p60 s163 | 2.90 |
+| 66e3525df692e6e6 | tails.1-0b856f8e | npc.wholesaler | tense | wasm en-us+f1 p60 s163 ~worried | 2.46 |
+| 6aa8a76f5405f0d4 | tails.1-0b856f8e | npc.wholesaler | angry | wasm en-us+f3 p60 s163 | 2.81 |
+| 6fd104dba16a3a8c | tails.1-0b856f8e | npc.wholesaler | dry | wasm en-us+f1 p60 s163 | 4.20 |
+| 739d864e38fa087b | tails.1-0b856f8e | npc.wholesaler | dry | wasm en-us+m3 p36 s163 | 3.49 |
+| 74382b165edd6e6f | tails.1-0b856f8e | npc.wholesaler | hopeful | wasm en-us+klatt p36 s163 ~soft | 4.25 |
+| 79e6953ba8fa8cf6 | tails.1-0b856f8e | npc.wholesaler | low | wasm en-us+m1 p36 s162 | 4.44 |
+| 7c838c1522259da0 | tails.1-0b856f8e | npc.wholesaler | dry | wasm en-us+f1 p60 s163 | 3.74 |
+| 7f2cd0679ff4b806 | tails.1-0b856f8e | npc.wholesaler | gruff | wasm en-us+m1 p36 s162 | 2.14 |
+| 83c55f9b26bd743e | tails.1-0b856f8e | npc.wholesaler | annoyed | wasm en-us+klatt p36 s163 | 2.66 |
+| 83c7f633827b6a58 | barks.20-479e4bfe | npc.wholesaler | grudging | wasm en-us+f3 p60 s163 ~dry | 3.05 |
 | 85e273ebc74d8828 | scenes.1-3cae7945 | npc.wholesaler | wry | wasm en-us+f2 p38 s159 | 1.80 |
-| 8b2022da8c899015 | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+f4 p60 s163 | 2.60 |
-| 905e96f394edc404 | barks.19-7f7aab9d | npc.wholesaler | low | wasm en-us+klatt p36 s163 | 3.98 |
-| 9630ea845584d4c1 | barks.19-7f7aab9d | npc.wholesaler | dry | wasm en-us+klatt p36 s163 | 3.15 |
-| 97ae68e2b9a2cdcf | barks.19-7f7aab9d | npc.wholesaler | tired | wasm en-us+f1 p60 s163 | 5.84 |
-| 982130f15af4803a | barks.19-7f7aab9d | npc.wholesaler | annoyed | wasm en-us+m1 p36 s162 | 3.24 |
-| 9972b316ebb8a157 | barks.19-7f7aab9d | npc.wholesaler | appraising | wasm en-us+f3 p60 s163 | 2.86 |
-| 9a6460769a919eaf | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+f1 p60 s163 | 3.61 |
-| 9ad617dcf15a57f3 | barks.19-7f7aab9d | npc.wholesaler | cold | wasm en-us+f1 p60 s163 | 3.23 |
-| 9df2682ef47e54bb | barks.19-7f7aab9d | npc.wholesaler | friendly | wasm en-us+m1 p36 s162 | 3.48 |
-| a1f560c14f3c3fa4 | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+m1 p36 s162 | 3.57 |
-| a24d93016a01c426 | barks.19-7f7aab9d | npc.wholesaler | proud | wasm en-us+m1 p36 s162 | 3.89 |
-| a62c9d88d96ebd7d | barks.19-7f7aab9d | npc.wholesaler | alarmed | wasm en-us+f3 p60 s163 | 2.67 |
-| abe591f77e36f332 | barks.19-7f7aab9d | npc.wholesaler | annoyed | wasm en-us+klatt p36 s163 | 2.93 |
-| b0d030d502d81a12 | barks.19-7f7aab9d | npc.wholesaler | annoyed | wasm en-us+klatt p36 s163 | 3.40 |
-| b10d5fba810eb891 | barks.19-7f7aab9d | npc.wholesaler | provoking | wasm en-us+klatt p36 s163 ~angry | 2.93 |
-| b6b9d5015f3eba20 | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+m1 p36 s162 | 4.64 |
-| b74b2d1406f33f65 | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+f3 p60 s163 | 4.26 |
-| b7f9f90b462a3368 | barks.19-7f7aab9d | npc.wholesaler | dry | wasm en-us+f3 p60 s163 | 3.57 |
-| bbd5df09c760dd38 | barks.19-7f7aab9d | npc.wholesaler | scared | wasm en-us+m3 p36 s163 ~panicked | 3.02 |
-| c015043be4d00778 | barks.19-7f7aab9d | npc.wholesaler | weary | wasm en-us+m1 p36 s162 | 5.35 |
-| c8b7e260f771e71d | barks.19-7f7aab9d | npc.wholesaler | friendly | wasm en-us+m3 p36 s163 | 2.89 |
-| cb443a15d75e6afe | barks.19-7f7aab9d | npc.wholesaler | weary | wasm en-us+klatt p36 s163 | 4.90 |
-| d043578c3c6fdf4f | barks.19-7f7aab9d | npc.wholesaler | low | wasm en-us+f1 p60 s163 | 4.17 |
-| d04d3f8c164f0637 | barks.19-7f7aab9d | npc.wholesaler | shrewd | wasm en-us+m3 p36 s163 ~dry | 4.94 |
-| d223f0f6534ee19f | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+f4 p60 s163 | 3.98 |
-| d3ea06497699a5f0 | barks.19-7f7aab9d | npc.wholesaler | alarmed | wasm en-us+m1 p36 s162 | 2.61 |
-| d61e6d7b22f86684 | barks.19-7f7aab9d | npc.wholesaler | furious | wasm en-us+f4 p60 s163 ~angry | 3.29 |
-| dc7878bbb4bafcc2 | barks.19-7f7aab9d | npc.wholesaler | tired | wasm en-us+m3 p36 s163 | 2.80 |
-| ddfbbe6e49dfa239 | barks.19-7f7aab9d | npc.wholesaler | tired | wasm en-us+f3 p60 s163 | 4.43 |
-| e2eedbe45a25b913 | barks.19-7f7aab9d | npc.wholesaler | alarmed | wasm en-us+f1 p60 s163 | 3.13 |
-| e3dd84881865c6a3 | barks.19-7f7aab9d | npc.wholesaler | wry | wasm en-us+f4 p60 s163 | 5.15 |
-| ec6fa107e36583a6 | barks.19-7f7aab9d | npc.wholesaler | suspicious | wasm en-us+f3 p60 s163 ~worried | 2.40 |
-| ed513cdc1c7a88b3 | barks.19-7f7aab9d | npc.wholesaler | furious | wasm en-us+m1 p36 s162 ~angry | 3.94 |
-| f0248c4b09838a48 | barks.19-7f7aab9d | npc.wholesaler | low | wasm en-us+m1 p36 s162 | 5.21 |
-| f09d9cd54c609daa | barks.19-7f7aab9d | npc.wholesaler | softening | wasm en-us+f4 p60 s163 ~soft | 5.68 |
-| f1e4fad6a62bce9f | barks.19-7f7aab9d | npc.wholesaler | annoyed | wasm en-us+f1 p60 s163 | 2.51 |
+| 8b2022da8c899015 | tails.1-0b856f8e | npc.wholesaler | wry | wasm en-us+f4 p60 s163 | 2.60 |
+| 905e96f394edc404 | tails.1-0b856f8e | npc.wholesaler | low | wasm en-us+klatt p36 s163 | 3.98 |
+| 9630ea845584d4c1 | barks.20-479e4bfe | npc.wholesaler | dry | wasm en-us+klatt p36 s163 | 3.15 |
+| 97ae68e2b9a2cdcf | tails.1-0b856f8e | npc.wholesaler | tired | wasm en-us+f1 p60 s163 | 5.84 |
+| 982130f15af4803a | tails.1-0b856f8e | npc.wholesaler | annoyed | wasm en-us+m1 p36 s162 | 3.24 |
+| 9972b316ebb8a157 | tails.1-0b856f8e | npc.wholesaler | appraising | wasm en-us+f3 p60 s163 | 2.86 |
+| 9a6460769a919eaf | tails.1-0b856f8e | npc.wholesaler | wry | wasm en-us+f1 p60 s163 | 3.61 |
+| 9ad617dcf15a57f3 | tails.1-0b856f8e | npc.wholesaler | cold | wasm en-us+f1 p60 s163 | 3.23 |
+| 9df2682ef47e54bb | tails.1-0b856f8e | npc.wholesaler | friendly | wasm en-us+m1 p36 s162 | 3.48 |
+| a1f560c14f3c3fa4 | tails.1-0b856f8e | npc.wholesaler | wry | wasm en-us+m1 p36 s162 | 3.57 |
+| a24d93016a01c426 | tails.1-0b856f8e | npc.wholesaler | proud | wasm en-us+m1 p36 s162 | 3.89 |
+| a62c9d88d96ebd7d | barks.20-479e4bfe | npc.wholesaler | alarmed | wasm en-us+f3 p60 s163 | 2.67 |
+| abe591f77e36f332 | tails.1-0b856f8e | npc.wholesaler | annoyed | wasm en-us+klatt p36 s163 | 2.93 |
+| b0d030d502d81a12 | barks.20-479e4bfe | npc.wholesaler | annoyed | wasm en-us+klatt p36 s163 | 3.40 |
+| b10d5fba810eb891 | barks.20-479e4bfe | npc.wholesaler | provoking | wasm en-us+klatt p36 s163 ~angry | 2.93 |
+| b6b9d5015f3eba20 | tails.1-0b856f8e | npc.wholesaler | wry | wasm en-us+m1 p36 s162 | 4.64 |
+| b74b2d1406f33f65 | tails.1-0b856f8e | npc.wholesaler | wry | wasm en-us+f3 p60 s163 | 4.26 |
+| b7f9f90b462a3368 | tails.1-0b856f8e | npc.wholesaler | dry | wasm en-us+f3 p60 s163 | 3.57 |
+| bbd5df09c760dd38 | tails.1-0b856f8e | npc.wholesaler | scared | wasm en-us+m3 p36 s163 ~panicked | 3.02 |
+| c015043be4d00778 | tails.1-0b856f8e | npc.wholesaler | weary | wasm en-us+m1 p36 s162 | 5.35 |
+| c8b7e260f771e71d | tails.1-0b856f8e | npc.wholesaler | friendly | wasm en-us+m3 p36 s163 | 2.89 |
+| cb443a15d75e6afe | tails.1-0b856f8e | npc.wholesaler | weary | wasm en-us+klatt p36 s163 | 4.90 |
+| d043578c3c6fdf4f | tails.1-0b856f8e | npc.wholesaler | low | wasm en-us+f1 p60 s163 | 4.17 |
+| d04d3f8c164f0637 | tails.1-0b856f8e | npc.wholesaler | shrewd | wasm en-us+m3 p36 s163 ~dry | 4.94 |
+| d223f0f6534ee19f | tails.1-0b856f8e | npc.wholesaler | wry | wasm en-us+f4 p60 s163 | 3.98 |
+| d3ea06497699a5f0 | tails.1-0b856f8e | npc.wholesaler | alarmed | wasm en-us+m1 p36 s162 | 2.61 |
+| d61e6d7b22f86684 | tails.1-0b856f8e | npc.wholesaler | furious | wasm en-us+f4 p60 s163 ~angry | 3.29 |
+| dc7878bbb4bafcc2 | tails.1-0b856f8e | npc.wholesaler | tired | wasm en-us+m3 p36 s163 | 2.80 |
+| ddfbbe6e49dfa239 | tails.1-0b856f8e | npc.wholesaler | tired | wasm en-us+f3 p60 s163 | 4.43 |
+| e2eedbe45a25b913 | tails.1-0b856f8e | npc.wholesaler | alarmed | wasm en-us+f1 p60 s163 | 3.13 |
+| e3dd84881865c6a3 | tails.1-0b856f8e | npc.wholesaler | wry | wasm en-us+f4 p60 s163 | 5.15 |
+| ec6fa107e36583a6 | tails.1-0b856f8e | npc.wholesaler | suspicious | wasm en-us+f3 p60 s163 ~worried | 2.40 |
+| ed513cdc1c7a88b3 | barks.20-479e4bfe | npc.wholesaler | furious | wasm en-us+m1 p36 s162 ~angry | 3.94 |
+| f0248c4b09838a48 | tails.1-0b856f8e | npc.wholesaler | low | wasm en-us+m1 p36 s162 | 5.21 |
+| f09d9cd54c609daa | tails.1-0b856f8e | npc.wholesaler | softening | wasm en-us+f4 p60 s163 ~soft | 5.68 |
+| f1e4fad6a62bce9f | tails.1-0b856f8e | npc.wholesaler | annoyed | wasm en-us+f1 p60 s163 | 2.51 |
 | f506af90122d73bd | scenes.1-3cae7945 | npc.wholesaler | weary | wasm en-us+m3 p36 s163 | 3.35 |
 | 100c68c8ac1e3dd7 | scenes.3-e35f1bb7 | npc.window_neighbor | applauding | wasm en-us+f5 p61 s161 ~cheerful | 3.09 |
 | 281a89e3582dea66 | tails.0-76a1ac46 | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 4.50 |
@@ -8198,20 +8384,20 @@ Totals: 8241 lines in 55 banks (`public/audio/voice/<bank>.{webm,m4a}`), 299.7 m
 | 6f8dedf2ddc67bc1 | tails.0-76a1ac46 | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 3.56 |
 | e096e7199c244a76 | misc.2-eb337d65 | npc.window_neighbor | shouting | wasm en-us+f5 p61 s161 ~angry | 3.90 |
 | ff1ef3a357f094bc | tails.0-76a1ac46 | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 4.89 |
-| 108d5a3a9075054d | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 3.50 |
-| 1097a66fb98570b2 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 3.73 |
-| 1ec9d3260f575331 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.00 |
-| 2c44203a6830264d | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.41 |
-| 57ff785797943726 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.89 |
-| 643c3e22240ec359 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.41 |
-| 6c99365f7a044bd2 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.73 |
-| 740301cdbe8ce8c0 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.70 |
-| 7bfde1bc53873917 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.24 |
-| 7f516b809bc44547 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.62 |
-| afed643d13cc99e8 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.04 |
-| d75c2ba57a3f44da | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.30 |
-| e71dc2febb99ffdb | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 3.94 |
-| ea8a88eff32cce16 | barks.9-5771f2aa | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 6.49 |
+| 108d5a3a9075054d | barks.10-b434e8c2 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 3.50 |
+| 1097a66fb98570b2 | barks.9-e2b16511 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 3.73 |
+| 1ec9d3260f575331 | barks.10-b434e8c2 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.00 |
+| 2c44203a6830264d | barks.10-b434e8c2 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.41 |
+| 57ff785797943726 | barks.9-e2b16511 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.89 |
+| 643c3e22240ec359 | barks.10-b434e8c2 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.41 |
+| 6c99365f7a044bd2 | barks.9-e2b16511 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.73 |
+| 740301cdbe8ce8c0 | barks.10-b434e8c2 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.70 |
+| 7bfde1bc53873917 | barks.9-e2b16511 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.24 |
+| 7f516b809bc44547 | barks.10-b434e8c2 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.62 |
+| afed643d13cc99e8 | barks.9-e2b16511 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 5.04 |
+| d75c2ba57a3f44da | barks.10-b434e8c2 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.30 |
+| e71dc2febb99ffdb | barks.10-b434e8c2 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 3.94 |
+| ea8a88eff32cce16 | barks.10-b434e8c2 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 6.49 |
 | 8f6f163329fff70e | misc.4-bad1e66f | shop.arden_lobby_bar.keeper | neutral | wasm en-us+f4 p60 s170 | 4.55 |
 | 3787d026c98529ad | misc.4-bad1e66f | shop.baxter_lowe_menswear.keeper | neutral | wasm en-us+m6 p38 s165 | 3.35 |
 | 901148542bc767a1 | misc.4-bad1e66f | shop.drugstore_34.keeper | neutral | wasm en-us+klatt p36 s163 | 4.41 |
