@@ -13,7 +13,7 @@ import { fastTangentsSteps } from '../render/tangents';
 import { SLICE_MS, runToEnd } from '../slice';
 import * as THREE from 'three/webgpu';
 import { vec4, frontFacing, screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
-import { SkinNodeMaterial, updateCatchLight } from '../render/skinLighting';
+import { SkinNodeMaterial, catchDir, catchSize, updateCatchLight } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
 import { DEEP_SKIN, DEEP_SPEC, hairMaterial, hairStrands } from '../render/materials';
@@ -925,7 +925,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // dome as the view turns (eye texels: packed roughness < 0.1; the eye atlas cell is centred at
   // (0.125, 0.375) with the iris inside a radius of ~0.031)
   const packedH = !!(h.meta as { packed?: boolean }).packed;
-  const irisW = packedH ? texture(h.opacity ?? h.color, uv()).r.lessThan(0.1).select(smoothstep(0.038, 0.031, uv().distance(vec2(0.125, 0.375))), float(0)) : float(0);
+  const irisW = packedH ? texture(h.opacity ?? h.color, uv()).r.lessThan(0.1).select(smoothstep(0.042, 0.035, uv().distance(vec2(0.125, 0.375))), float(0)) : float(0);
   const uvC: any = packedH ? (mix as any)(uv(), parallaxUV(uv(), float(0.011)), irisW) : uv();
   const tc = texture(h.color, uvC), tn = texture(h.normal, uv());
   const to = texture(h.opacity ?? h.color, uv());
@@ -1005,21 +1005,24 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   m.roughnessNode = isCard.select(float(0.65), packed ? (OLD_SEAM_ROUGH || !bodyLin ? to.r : mix(to.r, float(0.64), smoothstep(0, 1, attribute('hfade', 'float')))) : mix(mix(mix(float(0.5), float(0.8), hairM), float(0.12), eyeW), float(0.7), attribute('hfade', 'float').mul(0.85)));
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
-  m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));
+  m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(cavity).mul(vec3(1.1, 0.45, 0.3))); // (without the cavity the nostrils glowed from inside)
   m.thicknessScaleNode = isCard.select(float(0), float(typeof location !== 'undefined' && location.search.includes('trans0') ? 0 : 0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)).mul(float(1).sub(eyeP)));
   m.thicknessPowerNode = float(3); m.thicknessDistortionNode = float(0.15);
   // (skin's F0 ~2.8%, as on the body: materials.ts characterMaterial. ?oldskinspec)
   if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) {
     // (dark skin takes less, or its grazing shine turns it ashen: materials.ts DEEP_SKIN)
     const deep = bodyLin ? deepOf(bodyLin) : 0;
-    m.specularIntensityNode = isCard.select(float(1), uniform(0.7 + (DEEP_SPEC - 0.7) * deep));
+    m.specularIntensityNode = isCard.select(float(1), uniform(0.7 + (DEEP_SPEC - 0.7) * deep).mul(cavity));
   }
   // eye light (ICT corneas): a small catchlight from a soft source just above and left of the camera, as a film eye
   // light. Without an environment to reflect (the theatre at night) dark irises in narrowed lids read as empty sockets
   // (Mrs. Cho, board_cine_09); the catchlight is what makes an eye read as wet and alive. ?noeyelight to compare
   if (packed && !(typeof location !== 'undefined' && location.search.includes('noeyelight'))) {
     const R = reflect(positionViewDirection.negate(), normalView), L = vec3(-0.3, 0.42, 1).normalize();
-    const glint = pow(max(dot(R, L), float(0)), float(120)).mul(1.2).add(pow(max(dot(R, L), float(0)), float(12)).mul(0.04));
+    // the window or sky each wet eye mirrors, broad and soft like the photo heads' (a pinpoint alone read as glass), where the light really is
+    const Lc = catchDir, tx = vec3(Lc.z, 0, Lc.x.negate()).normalize(), ty = Lc.cross(tx), off = R.sub(Lc.mul(dot(R, Lc))), wu = dot(off, tx).div(catchSize.x.mul(1.5)), wv = dot(off, ty).div(catchSize.y.mul(1.7));
+    m.eyeCatchNode = isCard.select(float(0), float(1).sub(smoothstep(0.55, 1.1, wu.mul(wu).mul(wu).mul(wu).add(wv.mul(wv).mul(wv).mul(wv)).sqrt())).mul(step(0, dot(R, Lc))).mul(eyeP).mul(1.6));
+    const glint = pow(max(dot(R, L), float(0)), float(120)).mul(0.9).add(pow(max(dot(R, L), float(0)), float(12)).mul(0.04));
     // and an eye fill: a floor of light on the eye (≈0.1 of its albedo), what a film eye light adds; nothing next to
     // daylight, but in a dim house the sclera no longer drops below the skin
     m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP).mul(eyeLight));

@@ -10,7 +10,7 @@ const BY_NAME: Record<string, CutPick> = {
 export function faceHairFor(hero: string | undefined, app: Appearance): { grow: string[]; colour: string; grey: number; share: number; gap?: [number, number, number] } | null {
   if (OFF || !hero) return null; const f = app.sex < 0.5, grow = ['brow'], k = app.facialHair, id = hero.replace(/^char\./, '');
   if (!f) { if (/moust/i.test(k)) grow.push(/manny_soto|hector_villalba|earl_poole|rizo_147|dwayne_little/.test(id) ? 'pencil' : 'moustache'); if (/sideburn/i.test(k)) grow.push('sideburns'); if (k === 'beard') grow.push('beard'); }
-  const h = BROW[id] ?? { colour: app.hair.color, grey: app.hair.grey * 0.6 }; return { grow, ...h, share: f ? 0.32 : 0.8, ...(id === 'teddy_arce' ? { gap: [0.0385, 0.0013, 0.25] as [number, number, number] } : {}) }; // (gap: the scar through his left eyebrow)
+  const h = BROW[id] ?? { colour: app.hair.color, grey: app.hair.grey * 0.6 }; return { grow, ...h, share: f ? 0.12 : 0.3, /* (the photographed hairs are in the map; these only lift off the skin) */ ...(id === 'teddy_arce' ? { gap: [0.0385, 0.0013, 0.25] as [number, number, number] } : {}) }; // (gap: the scar through his left eyebrow)
 }
 const BROW: Record<string, { colour: string; grey: number }> = { carl_mayhew: { colour: '#a98f68', grey: 0.1 }, bernard_ostrow: { colour: '#e6e0d6', grey: 0.9 }, odessa_pruitt: { colour: '#8d8984', grey: 0.6 }, nick_varelas: { colour: '#2a2420', grey: 0.15 }, rita_haines: { colour: '#120e0c', grey: 0.05 }, eleni_varelas: { colour: '#241d1a', grey: 0 }, pier17_detective: { colour: '#241c18', grey: 0 } };
 /** glasses that hang on a chain, sit in the hair or are for reading: not worn in a scene (cast sheets) */

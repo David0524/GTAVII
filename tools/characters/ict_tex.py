@@ -143,10 +143,11 @@ if job.get('skin') and all(os.path.exists(os.path.join(job['skins'], f'{n}.npz')
         def S2(k):
             m_ = z_[k].astype(np.float32); f_ = lambda q: q.reshape(-1, *([1] * (m_.ndim - 2)))
             return (m_[y0, x0] * f_(1 - fx_) + m_[y0, x0 + 1] * f_(fx_)) * f_(1 - fy_) + (m_[y0 + 1, x0] * f_(1 - fx_) + m_[y0 + 1, x0 + 1] * f_(fx_)) * f_(fy_)
-        for k in ('hi', 'wide', 'nrm', 'gloss'):
+        for k in ('hi', 'wide', 'nrm', 'gloss', 'brow'):
             q_ = S2(k).astype(np.float64)
             if k == 'nrm' and mir: q_[:, 0] *= -1
-            q_ = q_ * w_ * (amt if k != 'gloss' else 1) * (isF if q_.ndim == 1 else isF[:, None]); SK_[k] = SK_.get(k, 0) + q_
+            if k == 'brow' and w_ < 1: continue
+            q_ = q_ * w_ * (amt if k not in ('gloss', 'brow') else 1) * (isF if q_.ndim == 1 else isF[:, None]); SK_[k] = SK_.get(k, 0) + q_
     print('real skin', job['skin'])
 # --- albedo (linear) -------------------------------------------------------------------------
 base = lin(job['tone'])
@@ -191,8 +192,9 @@ col = col * (1 - lipM[:, None]) + lipC * lipM[:, None]
 sl = np.where(u < 0.5, tL, tR)
 strand = vnoise(np.stack([sl * 70 + v * 900, (v - np.where(u < 0.5, vbL, vbR)) * 260 + sl * 6, np.zeros_like(u)], 1))
 bd = browM * np.clip(0.45 + 0.75 * strand, 0, 1)
-BK = 0.4 if job.get('grown', True) else 0.92  # (the brows are grown, face/groom.ts: this is the shade under them)
-col = col * (1 - BK * bd[:, None]) + lin(job['brow'])[None] * BK * bd[:, None]
+if SK_: bd = np.clip(SK_['brow'], 0, 1) ** .8 * isF; browM = np.maximum(browM * 0, np.clip(bd * 2, 0, 1))
+BK = float(job.get('browK', .9)) if SK_ else 0.4 if job.get('grown', True) else 0.92  # (the brows are grown, face/groom.ts: this is the shade under them)
+col = col * (1 - BK * bd[:, None]) + (lin(job['brow']) * (1.5 if SK_ else 1))[None] * BK * bd[:, None]
 # stubble (job 'stubble' 0..1): a shadow over the beard area of the face tile (upper lip, chin,
 # jaw, up to the sideburns at the sides; the lips left clear) with a fine stipple of hair tips
 if job.get('stubble'):
@@ -275,7 +277,7 @@ if SK_:
         for a_ in range(0, len(near_), 4000): dd_[a_:a_ + 4000] = np.sqrt(((p[near_[a_:a_ + 4000], None] - q_[None]) ** 2).sum(-1)).min(1)
         rimM[near_] = np.maximum(rimM[near_], ss(.0019, .0007, dd_))
     col = col * (1 - rimM[:, None]) + (base * np.array([1.12, .78, .76]) * .55 + lin('#c98a7c') * .45 * (.35 + .65 * fair))[None] * rimM[:, None]
-    nosM = np.maximum(blob(u, v, .472, .553, .011, .008), blob(u, v, .528, .553, .011, .008)) * isF; col *= (1 - .6 * nosM)[:, None]
+    upM = rimM * (v > .7176); col = col * (1 - .8 * upM[:, None]) + (lin('#1d1310') * (1 if fair > .3 else .6))[None] * .8 * upM[:, None]   # (the upper rim carries the lash roots: dark)
 # other regions
 def setc(mask, c, var=0.08, f=300):
     global col
@@ -293,19 +295,21 @@ if len(k):
 k = np.nonzero(r == EYE)[0]
 if len(k):
     eu, ev = o[k, 0] - 0.5, o[k, 1] - 0.5
-    rr = np.hypot(eu, ev); ang = np.arctan2(ev, eu)
+    rr = np.hypot(eu, ev) / (1.13 if SK_ else 1); ang = np.arctan2(ev, eu)   # (the coloured ring is 11.8 mm across in life; ours stood at 10.4)
     scl = lin('#bcae9b')[None] * np.ones((len(k), 1))
     red = ss(0.15, 0.3, rr)
     scl *= (1 - red[:, None] * (1 - np.array([0.96, 0.84, 0.8])[None]))
     vein = vnoise(np.stack([ang * 9, rr * 40, np.zeros_like(rr)], 1))
     scl *= 1 - (0.12 * red * ss(0.62, 0.8, vein))[:, None] * np.array([0, 1, 1])[None]
-    ic_ = lin(job['iris']); il_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = ic_ * max(1.0, 0.045 / max(il_, 1e-4)) # (the darkest brown still parts from the pupil)
+    ic_ = lin(job['iris']); il_ = float(ic_ @ np.array([.3, .6, .1])); ic_ = ic_ * max(1.0, 0.026 / max(il_, 1e-4)) # (the darkest brown still parts from the pupil)
     iris = ic_[None] * np.ones((len(k), 1))
     fib = vnoise(np.stack([ang * 38, rr * 18, np.zeros_like(rr)], 1)) - 0.5
     fib2 = vnoise(np.stack([ang * 90, rr * 6 + 3, np.zeros_like(rr)], 1)) - 0.5
     iris *= (1 + 0.55 * fib + 0.3 * fib2)[:, None]
     iris *= (1 + 0.45 * np.exp(-((rr - 0.052) / 0.011) ** 2))[:, None]  # lighter collarette
     iris *= (1 - 0.65 * ss(0.108, 0.132, rr))[:, None]  # limbal ring
+    if SK_:   # the fibres: light spokes over a darker ground, a paler ring half way out, no two sectors alike
+        f3 = vnoise(np.stack([ang * 24 + 3 * vnoise(np.stack([rr * 60, ang * 3, np.zeros_like(rr)], 1)), rr * 9, np.full_like(rr, 4.0)], 1)); iris *= (.72 + .75 * ss(.35, .8, f3) * ss(.03, .06, rr) + .35 * np.exp(-((rr - .085) / .02) ** 2))[:, None] * np.array([1.0, .97, .92])[None]
     pupil = 1 - ss(0.028, 0.034, rr)
     iris = iris * (1 - pupil[:, None]) + np.array([0.006, 0.005, 0.005])[None] * pupil[:, None]
     wI = 1 - ss(0.129, 0.138, rr)
@@ -370,9 +374,9 @@ def dilate(img, mask, it=12):
         img[new] = acc[new] / cnt[new][:, None]; m = m | new
     return img
 # --- packed surface data (the card texture's RGB on non-lash texels): roughness, cavity, skin weight
-rough = np.full(N, 0.6)
+rough = np.full(N, 0.55 if SK_ else 0.6)   # (docs/refs/faces.md 2.3, 3.2: the broad lobe about 0.51, the nose smoothest)
 tzone = np.maximum(blob(u, v, 0.5, 0.84, 0.12, 0.06), blob(u, v, 0.5, 0.62, 0.05, 0.1)) * isF
-rough -= 0.06 * tzone
+rough -= (0.09 if SK_ else 0.06) * tzone + (0.05 * noseM if SK_ else 0)
 rough += 0.04 * cheekM
 rough = rough * (1 - lipM) + (0.42 - 0.12 * lipInner) * lipM
 rough += 0.06 * (fbm(p + 9.1, 120, 2) - 0.5) * skinMask
@@ -382,7 +386,11 @@ rough = rough * (1 - rimM) + .16 * rimM
 rough[r == EYE] = 0.06
 rough[r == TEETH] = 0.22; rough[r == GUMS] = 0.28; rough[r == MOUTH] = 0.35; rough[r == SOCKET] = 0.25
 cav = np.ones(N)
-cav -= 0.25 * alarM
+if SK_ and os.path.exists(job['cavity']):   # measured (tools/faces/cavity.py)
+    cm_ = np.asarray(Image.open(job['cavity']).convert('L')).astype(np.float64) / 255; cu_ = np.clip(u * 1024 - .5, 0, 1022.99); cv_ = np.clip((1 - v) * 1024 - .5, 0, 1022.99); ax_, ay_ = cu_.astype(int), cv_.astype(int); bx_, by_ = cu_ - ax_, cv_ - ay_
+    ao_ = (cm_[ay_, ax_] * (1 - bx_) + cm_[ay_, ax_ + 1] * bx_) * (1 - by_) + (cm_[ay_ + 1, ax_] * (1 - bx_) + cm_[ay_ + 1, ax_ + 1] * bx_) * by_
+    lipZ_ = blob(u, v, .5, .43, .115, .075) > .3; ao_ = np.where(lipZ_, np.maximum(ao_, .55), ao_); cav = np.where(isF, np.clip(.04 + .96 * ao_ ** 1.5, 0, 1), 1.0)
+else: cav -= 0.25 * alarM
 cav[r == MOUTH] = 0.45; cav[r == SOCKET] = 0.7
 skw = np.where(skinMask | (r == GUMS) | (r == MOUTH) | (r == SOCKET), 1.0, 0.0)
 pk = np.zeros((W, W, 3)); pk[ii] = np.stack([rough, cav, skw], 1)
