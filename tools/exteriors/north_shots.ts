@@ -25,6 +25,7 @@ export const VIEWS: Record<string, { at: P3; to: P3 }> = {
   north_47: { at: [-612, 1.7, -1775], to: [-600, 40, -1950] }, knell_42: { at: [-330, 1.7, -1562], to: [-368, 24, -1530] },
   painted: { at: [-790, 1.7, -1538], to: [-818, 26, -1572] }, painted_far: { at: [-752, 1.7, -1546], to: [-822, 20, -1572] }, knell: { at: [-338, 1.7, -1455], to: [-366, 9, -1475] },
   lion_close: { at: [-46.2, 1.75, -1481.2], to: [-49.6, 4.9, -1484.2] },
+  lib_attic: { at: [-36, 1.7, -1462], to: [-60, 19, -1467] }, lib_niche: { at: [-58, 3.1, -1492], to: [-68.5, 4.6, -1484] },
   library: { at: [-11, 1.7, -1435], to: [-70, 12, -1468] }, fifth: { at: [-11, 1.7, -1190], to: [-40, 26, -1300] }, terminal: { at: [214, 1.7, -1545], to: [290, 20, -1588] }, commodore: { at: [440, 1.7, -1538], to: [330, 24, -1575] },
 };
 const [out, time, names, port = '8811', tier = 'high', extra = ''] = process.argv.slice(2), PORT = +port, PROBE = process.env.WGPU_PROBE;

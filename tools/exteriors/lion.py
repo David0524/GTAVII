@@ -7,20 +7,8 @@ import fast_simplification as fs
 H = float(sys.argv[2]) if len(sys.argv) > 2 else 0.010
 LO, HI = np.array([-2.12, -0.03, -0.72]), np.array([1.86, 2.0, 0.72])
 ax = [np.arange(LO[i], HI[i], H, dtype=np.float32) for i in range(3)]
-def smooth(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
-def smin(a, b, k): h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h)
-def smax(a, b, k): return -smin(-a, -b, k)
-def cone(P, a, b, ra, rb):  # a limb: a line with a radius at each end
-    a, b = np.float32(a), np.float32(b); ab = b - a; t = np.clip(sum((P[i] - a[i]) * ab[i] for i in range(3)) / float(ab @ ab), 0, 1)
-    return np.sqrt(sum((P[i] - a[i] - ab[i] * t) ** 2 for i in range(3))) - (ra + (rb - ra) * t)
-def path(P, pts, k=0.04):
-    f = None
-    for (p, r), (q, u) in zip(pts, pts[1:]): g = cone(P, p, q, r, u); f = g if f is None else smin(f, g, k)
-    return f
-def egg(P, c, r, pitch=0.0):  # an ellipsoid tipped in the profile plane
-    d, y, s = P[0] - c[0], P[1] - c[1], P[2] - c[2]; C, S = np.cos(pitch), np.sin(pitch); u, v = d * C + y * S, -d * S + y * C
-    k0 = np.sqrt((u / r[0]) ** 2 + (v / r[1]) ** 2 + (s / r[2]) ** 2); k1 = np.sqrt((u / r[0] ** 2) ** 2 + (v / r[1] ** 2) ** 2 + (s / r[2] ** 2) ** 2) + 1e-6
-    return k0 * (k0 - 1) / k1
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sculpt import smooth, smin, smax, cone, path, egg
 rng = np.random.default_rng(1911); PH = rng.uniform(0, 6.28, 40)
 def lion(P):
     d, y, s = P; a = np.abs(s); Q = (d, y, a)  # both sides at once; what differs is added at the end

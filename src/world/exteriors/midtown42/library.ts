@@ -8,8 +8,9 @@ import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
-import { ashlar, body, soil, type Clear } from './carve';
+import { ashlar, soil, type Clear } from './carve';
 import { LION, LION_NEAR } from './lionMesh';
+import { SAGE, SAGE_NEAR, SCRIBE, SCRIBE_NEAR, SEATED, SEATED_NEAR, VEILED, VEILED_NEAR } from './statueMesh';
 import { column, runs } from './terminal';
 import { walls } from './shadows';
 import type { Lod, P2, V3 } from './theater';
@@ -28,19 +29,21 @@ const SIDES: Side[] = [
 /** a carved solid from tools/exteriors/lion.py, unpacked once */
 interface Stone { p: Int16Array; n: Int8Array; a: Uint8Array; t: Uint16Array }
 const unpack = (m: { p: string; n: string; a: string; t: string }): Stone => { const b = (v: string) => Uint8Array.from(atob(v), (c) => c.charCodeAt(0)).buffer; return { p: new Int16Array(b(m.p)), n: new Int8Array(b(m.n)), a: new Uint8Array(b(m.a)), t: new Uint16Array(b(m.t)) }; };
-let near: Stone | undefined, plain: Stone | undefined;
+const cut = new Map<object, Stone>();
+/** set a carved stone at (s, y, d), `z` times its size, mirrored if m is -1. Rain keeps the tops pale, soot stays in the folds and underneath; the stone's own color comes and goes in clouds */
+function set(k: Kit, mesh: { p: string; n: string; a: string; t: string }, s: number, y: number, d: number, z: number, m: number, col: V3) {
+  let g = cut.get(mesh); if (!g) cut.set(mesh, g = unpack(mesh)); const B = k.buf(R), v0 = B.vc, q = z / 8000;
+  for (let i = 0; i < g.p.length; i += 3) { const X = g.p[i] * q, H = g.p[i + 1] * q, Z = g.p[i + 2] * q * m, n: V3 = [(g.n[i + 2] / 127) * m, g.n[i + 1] / 127, g.n[i] / 127], open = g.a[i / 3] / 255, c = (0.2 + 0.8 * open) * (0.62 + 0.38 * Math.max(0, n[1] * 0.8 + 0.35)), vein = 0.5 + 0.5 * Math.sin(X * 3.1 + H * 4.7 + s + Math.sin(Z * 5 + X * 2));
+    B.p.push(...k.w(s + Z, y + H, d + X)); B.n.push(...k.wd(...n)); B.uv.push(X, H); B.c.push(col[0] * c * (0.97 + vein * 0.05), col[1] * c * (1 - vein * 0.02), col[2] * c * (1.01 - vein * 0.05)); }
+  for (let i = 0; i < g.t.length; i += 3) B.idx.push(v0 + g.t[i], v0 + g.t[i + (m > 0 ? 2 : 1)], v0 + g.t[i + (m > 0 ? 1 : 2)]);
+}
 const PINK: V3 = [0.455, 0.42, 0.385];
 /** a marble lion lying on its high plinth, looking along the frame's normal; about 4.7 m long, its plinth 5.5 m. The two are mirror images, `m` = 1 or -1. A box from far off */
 function lion(k: Kit, s: number, d: number, lod: Lod, m: number) {
   const y = 2.5, z = 1.36, HL = 2.75, HW = 1.35; paint(null, 0.95); k.box(M, s - HW, s + HW, -0.6, y, d - HL, d + HL, ['bottom'], 1, 0.7); if (lod === 2) { paint(PINK, 0.8); k.box(R, s - 0.42, s + 0.42, y, y + 1.25, d - 2.1, d + 1.1, ['bottom']); k.box(R, s - 0.33, s + 0.33, y + 1.25, y + 2.6, d + 0.05, d + 1.15, ['bottom']); return; }
   k.box(M, s - HW - 0.16, s + HW + 0.16, y - 0.22, y, d - HL - 0.16, d + HL + 0.16, [], 1, 0.6); k.box(M, s - HW - 0.14, s + HW + 0.14, -0.6, 0.45, d - HL - 0.14, d + HL + 0.14, ['bottom'], 0.9, 0.6);
   paint(PINK, 0.8); k.box(R, s - 1.0, s + 1.0, y, y + 0.16, d - 2.7, d + 2.08, ['bottom'], 1, 0.75); // the slab it is cut from: its paws reach over the edge
-  const g = lod ? (plain ??= unpack(LION)) : (near ??= unpack(LION_NEAR)), B = k.buf(R), v0 = B.vc, q = z / 8000, Y = y + 0.16;
-  for (let i = 0; i < g.p.length; i += 3) { const X = g.p[i] * q, H = g.p[i + 1] * q, Z = g.p[i + 2] * q * m, n: V3 = [(g.n[i + 2] / 127) * m, g.n[i + 1] / 127, g.n[i] / 127], open = g.a[i / 3] / 255;
-    // rain keeps the tops pale, soot stays in the folds and underneath; the marble's own pink comes and goes in clouds
-    const wash = 0.62 + 0.38 * Math.max(0, n[1] * 0.8 + 0.35), c = (0.2 + 0.8 * open) * wash, vein = 0.5 + 0.5 * Math.sin(X * 3.1 + H * 4.7 + Math.sin(Z * 5 + X * 2)), w = k.w(s + Z, Y + H, d + X);
-    B.p.push(...w); B.n.push(...k.wd(...n)); B.uv.push(X, H); B.c.push(PINK[0] * c * (0.97 + vein * 0.05), PINK[1] * c * (1 - vein * 0.02), PINK[2] * c * (1.01 - vein * 0.05)); }
-  for (let i = 0; i < g.t.length; i += 3) B.idx.push(v0 + g.t[i], v0 + g.t[i + (m > 0 ? 2 : 1)], v0 + g.t[i + (m > 0 ? 1 : 2)]);
+  set(k, lod ? LION : LION_NEAR, s, y + 0.16, d, z, m, PINK);
   paint(null, 1);
 }
 const LIFT = TERRACE_SOLID ? RISE : 0;
@@ -60,7 +63,7 @@ function terrace(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     const s = c + e * 17.4, w = -16.9; paint(null, 0.95); k.box(M, s - 2.1, s + 2.1, H, H + 4.9, w - 0.3, w + 1.0, ['back', 'bottom'], 1, 0.75); k.box(M, s - 2.3, s + 2.3, H + 4.7, H + 5.1, w - 0.3, w + 1.25, ['back'], 1, 0.6); if (lod === 2) continue;
     const N = lod ? 8 : 14, y1 = H + 2.9; paint([0.13, 0.125, 0.115], 1); k.wall(R, s - 1.25, s + 1.25, H + 1.0, y1, w + 1.005); k.poly(R, Array.from({ length: N + 1 }, (_, j) => [s + 1.25 * Math.cos((j / N) * Math.PI), y1 + 1.25 * Math.sin((j / N) * Math.PI), w + 1.005] as V3), [0, 0, 1]);
     paint(MARBLE, 0.95); k.lathe(R, [s, H, w + 1.5], [0, 1, 0], [[0.7, 0], [0.5, 0.25], [1.35, 0.75], [1.6, 0.95], [1.6, 1.05]], lod ? 10 : 18, [false, false]); paint([0.05, 0.065, 0.07], 1); k.poly(R, Array.from({ length: 12 }, (_, j) => [s + 1.45 * Math.cos((j / 12) * 2 * Math.PI), H + 0.98, w + 1.5 - 1.45 * Math.sin((j / 12) * 2 * Math.PI)] as V3), [0, 1, 0]);
-    const F = (p: number[][], g = 1) => { paint(MARBLE, g); body(k, R, p.map((v) => [s + e * v[0], H + 1.1 + v[1], w + 1.0 + v[2], v[3], v[4] ?? v[3]]), lod ? 7 : 12, lod ? 1 : 3); }; F([[0.1, 0.4, 0.15, 0.5, 0.4], [0.05, 1.1, 0.12, 0.38, 0.28], [0, 1.6, 0.15, 0.45, 0.28], [0, 1.85, 0.15, 0.2]]); F([[0, 2.0, 0.2, 0.18], [0, 2.3, 0.22, 0.2]]); F([[0.2, 0.45, 0.3, 0.32], [-0.35, 0.6, 0.7, 0.26], [-0.4, 0, 0.75, 0.2]]); F([[0.45, 1.6, 0.15, 0.18], [0.75, 1.1, 0.3, 0.14], [0.55, 0.75, 0.55, 0.11]]); F([[-0.45, 1.6, 0.15, 0.18], [-0.8, 2.0, 0.2, 0.13], [-0.6, 2.5, 0.2, 0.1]]); F([[0.4, 0.1, 0.35, 0.6, 0.35], [-0.5, 0.05, 0.6, 0.4, 0.3]], 0.75); }
+    set(k, lod ? SEATED : SEATED_NEAR, s, H + 1.0, w + 1.45, 1.5, e, MARBLE); }
   k.resetState();
 }
 /** a bay's window: tall, arched, in a carved ring with a keystone */
@@ -99,9 +102,7 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       paint(null, 0.95); k.box(M, 0, len, Y.ent, 17.9, 0, 1.75, ['back'], 1, 0.6); const f = k.f; k.f = { ...f, ox: f.ox + f.nx * 1.75, oz: f.oz + f.nz * 1.75 }; band(M, len, 17.9, Y.cornice, 1.1, { dent: 0.6 }); k.f = f; k.box(M, 0, len, 17.9, Y.cornice, 0, 1.75, ['back', 'front', 'bottom']); // (the cornice's ends)
       k.box(M, 0.3, len - 0.3, Y.cornice, 24.4, -1.2, 0.3, ['bottom'], 1, 0.8); if (lod < 2) { k.box(M, 0.1, len - 0.1, 24.1, 24.6, -1.4, 0.55, ['bottom'], 1, 0.4); paint([0.12, 0.11, 0.1], 1); letters(k, R, 'THE PUBLIC LIBRARY', c, 16.55, 1.77, 0.8, 0.01, 2, 0.35); for (let j = 0; j < 7; j++) runs(k, 1.5 + j * 3.6, 3 + j * 3.6, 24, 3.6, 0.9, 0.312);
         const at = [-1.5 * step + 1.55, -0.5 * step - 0.85, -0.5 * step + 0.85, 0.5 * step - 0.85, 0.5 * step + 0.85, 1.5 * step - 1.55]; // six figures, each over a column, robed, no two alike
-        at.forEach((o, n) => { const e = c + o, y = Y.cornice, z = 1.05, t = rnd() - 0.5, B = (p: number[][], v = 1) => { paint(CARVED, v); body(k, R, p.map((u) => [e + u[0], y + u[1], z + u[2], u[3], u[4] ?? u[3]]), lod ? 7 : 12, lod ? 1 : 3); };
-          B([[0, 0.15, 0, 0.5, 0.42], [t * 0.1, 1.1, 0.02, 0.42, 0.34], [t * 0.2, 2.0, 0, 0.36, 0.28], [t * 0.15, 2.7, 0, 0.46, 0.28], [t * 0.1, 2.95, 0, 0.2]]); B([[t * 0.1, 3.1, 0.03, 0.15], [t * 0.1, 3.4, 0.05, 0.2, 0.22]]); B([[0.42, 2.7, 0, 0.14], [0.55, 2.1, 0.12 + t * 0.2, 0.12], [n % 2 ? 0.2 : 0.5, n % 3 ? 2.0 : 2.6, 0.34, 0.09]]); B([[-0.42, 2.7, 0, 0.14], [-0.56, 2.05, 0.1, 0.12], [-0.3, n % 2 ? 1.6 : 2.3, 0.34, 0.09]]);
-          if (lod < 2) for (let f = 0; f < 4; f++) B([[-0.3 + f * 0.2, 2.0, 0.26, 0.06], [-0.34 + f * 0.24 + t * 0.1, 1.0, 0.34, 0.08], [-0.38 + f * 0.26, 0.1, 0.4, 0.09]], f % 2 ? 0.8 : 1.05); if (n === 2) B([[0.45, 2.0, 0.35, 0.3, 0.06], [0.45, 2.4, 0.38, 0.3, 0.06]]); }); // folds; one holds a tablet
+        at.forEach((o, n) => set(k, (lod ? [SAGE, VEILED, SCRIBE] : [SAGE_NEAR, VEILED_NEAR, SCRIBE_NEAR])[[0, 1, 2, 1, 0, 2][n]], c + o, Y.cornice, 1.0, 1.72, n < 3 ? 1 : -1, CARVED)); // (tools/exteriors/statues.py)
         for (const o of [-step, 0, step]) { paint(null, 0.8); k.wall(M, c + o - 2.5, c + o + 2.5, 20.6, 23.4, 0.312); paint(null, 1); for (const [x0, x1, y0, y1] of [[-2.7, 2.7, 20.4, 20.6], [-2.7, 2.7, 23.4, 23.6], [-2.7, -2.5, 20.4, 23.6], [2.5, 2.7, 20.4, 23.6]]) k.box(M, c + o + x0, c + o + x1, y0, y1, 0.3, 0.42, ['back']); } }
       { const x0 = 3.4, x1 = len - 3.4, y = 24.4, h = 4.3, z = -2.6, zb = -11, T = (s: number, v: number, d: number): V3 => [s, v, d]; paint(null, 0.92); k.poly(M, [T(x0, y - 1.5, z), T(x1, y - 1.5, z), T(x1, y, z), T(c, y + h, z), T(x0, y, z)], [0, 0, 1]); const l = Math.hypot(c - x0, h); // the gable behind the attic, its roof running back
         for (const e of [-1, 1]) { const s = e < 0 ? x0 : x1, A = (a: V3[]) => (e > 0 ? a : [...a].reverse()), N: V3 = [(e * h) / l, (c - x0) / l, 0]; paint([0.13, 0.17, 0.145], 0.9); k.poly(R, A([T(s, y, z + 0.5), T(c, y + h, z + 0.5), T(c, y + h, zb), T(s, y, zb)]).slice().reverse(), N); paint(null, 1); k.poly(M, A([T(s, y - 0.55, z + 0.5), T(c, y + h - 0.55, z + 0.5), T(c, y + h, z + 0.5), T(s, y, z + 0.5)]).slice().reverse(), [0, 0, 1]); if (lod < 2) { paint(null, 0.45); k.poly(M, A([T(s, y - 0.55, z), T(c, y + h - 0.55, z), T(c, y + h - 0.55, z + 0.5), T(s, y - 0.55, z + 0.5)]).slice().reverse(), [-N[0], -N[1], 0]); } paint(null, 0.8); k.poly(M, e < 0 ? [T(s, y - 1.5, zb), T(s, y - 1.5, z), T(s, y, z), T(s, y, zb)] : [T(s, y - 1.5, z), T(s, y - 1.5, zb), T(s, y, zb), T(s, y, z)], [e, 0, 0]); } }
