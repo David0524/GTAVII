@@ -56,7 +56,7 @@
       "type": "enter_vehicle",
       "text": "Get in your car, 30th & Seventh",
       "vehicle": "vehicle_role.nick_sedan",
-      "place": "W 37th St & 7th Ave"
+      "place": "W 30th St & 7th Ave"
     },
     {
       "id": "o2",

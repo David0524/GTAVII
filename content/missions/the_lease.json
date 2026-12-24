@@ -111,7 +111,7 @@
     {
       "id": "o7",
       "type": "goto",
-      "text": "Drive Miss Moore to the shop, W 37th",
+      "text": "Meet Miss Moore at the shop, W 37th",
       "to": "loc.beauty_shop",
       "radius": 15
     },

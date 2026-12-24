@@ -135,10 +135,9 @@ def apply_one(m):
         o = _o(m, "o6b")
         if o.get("type") == "combat":
             o.clear()
-            o.update(id="o6b", type="goto", to="W 39th St & 8th Ave", radius=20, passenger="char.tina_mercado",
-                     vehicle="vehicle_role.cab", text="Lose any tail. Tina to 39th & Eighth",
-                     getaway={"startHeat": 1, "pursuers": "Lonnie's crew, on foot then in a car",
-                              "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Delroy drives, Delphine fights off the door."})
+            o.update(id="o6b", type="escort", who="char.tina_mercado", pace="match", waitRadius=10, to="W 39th St & 8th Ave", radius=20, text="Lose any tail. Tina to 39th & Eighth",
+                     getaway={"startHeat": 1, "pursuers": "Lonnie's crew, on foot",
+                              "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Tina walks beside Delphine; no cab is needed."})
             if "vehicle_role.cab" not in m["vehicles"]: m["vehicles"].append("vehicle_role.cab")
     if k == "contact_sheet":
         o = _o(m, "o8")

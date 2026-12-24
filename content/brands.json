@@ -595,6 +595,17 @@
       "ids": []
     },
     {
+      "id": "brand.knell_telephone",
+      "real": "New York Telephone / the Bell System",
+      "name": "Knell Telephone",
+      "category": "telephone company / building",
+      "similarity": 0.7,
+      "joke": "'Knell Telephone: two weeks for a new line. Hold, please.' Everyone just calls it the phone company.",
+      "art": "KNELL TELEPHONE in plain blue capitals, small, low on the white tower at Sixth Ave and 42nd. No bell in a circle.",
+      "status": "new, 24 Dec (asked by exteriors 4)",
+      "ids": []
+    },
+    {
       "id": "brand.choose_manhattan",
       "real": "Chase Manhattan Bank",
       "name": "Choose Manhattan Bank",

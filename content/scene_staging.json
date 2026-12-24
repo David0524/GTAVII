@@ -254,19 +254,19 @@
       "people": [
         {
           "who": "char.sam_feld",
-          "spot": "by the cutting table",
+          "slot": "sam_feld",
           "pose": "stand",
           "faces": "player"
         },
         {
           "who": "char.carmen_arce",
-          "spot": "at a machine in row three",
+          "slot": "carmen_machine",
           "pose": "sit",
           "faces": "player"
         },
         {
           "who": "char.dwayne_little",
-          "spot": "by the freight door",
+          "slot": "dwayne_freight",
           "pose": "stand",
           "faces": "player"
         }
@@ -723,7 +723,7 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "at a window table with coffee and pie",
+          "slot": "delphine_moore",
           "pose": "sit",
           "faces": "player"
         }
@@ -879,7 +879,7 @@
       "people": [
         {
           "who": "char.tina_mercado",
-          "spot": "at a table",
+          "slot": "tina_mercado",
           "pose": "sit",
           "faces": "player"
         },
@@ -1333,7 +1333,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "at her glass office door",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
@@ -1368,7 +1368,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "across the desk",
+          "slot": "eleni_desk",
           "pose": "sit",
           "faces": "player"
         },
@@ -1512,7 +1512,7 @@
       "people": [
         {
           "who": "char.gus_wilkie",
-          "spot": "beside the main panel",
+          "slot": "gus",
           "pose": "stand",
           "faces": "player"
         }
@@ -1646,7 +1646,7 @@
       "people": [
         {
           "who": "npc.chop_house_waiter",
-          "spot": "beside Nick's table with the empty plate",
+          "slot": "nick_guest",
           "pose": "stand",
           "faces": "player"
         }
@@ -1677,7 +1677,7 @@
       "people": [
         {
           "who": "char.bernard_ostrow",
-          "spot": "at the lobby table",
+          "slot": "resident_tenant",
           "pose": "sit",
           "faces": "player"
         }
@@ -1769,7 +1769,7 @@
       "people": [
         {
           "who": "char.bernard_ostrow",
-          "spot": "at the lobby table with a magnifying glass",
+          "slot": "resident_tenant",
           "pose": "sit",
           "faces": "player"
         },
@@ -1939,7 +1939,7 @@
         },
         {
           "who": "char.jimmy_brannock",
-          "spot": "at the foot of the street stairs",
+          "spot": "on the landing of the street stairs",
           "pose": "stand",
           "faces": "player"
         }
@@ -1974,7 +1974,7 @@
       "people": [
         {
           "who": "char.tina_mercado",
-          "spot": "at the end of the bar",
+          "slot": "public_bar",
           "pose": "sit",
           "faces": "player"
         }
@@ -2198,7 +2198,7 @@
         },
         {
           "who": "char.dennis_wurtz",
-          "spot": "on a bar stool",
+          "slot": "public_bar",
           "pose": "sit",
           "faces": "player"
         }
@@ -2216,7 +2216,7 @@
       "people": [
         {
           "who": "char.dennis_wurtz",
-          "spot": "by a rack of minks",
+          "slot": "cutter",
           "pose": "stand",
           "faces": "player"
         }
@@ -2266,7 +2266,7 @@
       "people": [
         {
           "who": "char.tina_mercado",
-          "spot": "at the bar",
+          "slot": "public_bar",
           "pose": "stand",
           "faces": "player"
         }
@@ -2361,7 +2361,7 @@
       "people": [
         {
           "who": "char.bernard_ostrow",
-          "spot": "at the lobby table",
+          "slot": "resident_tenant",
           "pose": "sit",
           "faces": "player"
         }
@@ -2379,7 +2379,7 @@
       "people": [
         {
           "who": "char.bernard_ostrow",
-          "spot": "at the lobby table",
+          "slot": "resident_tenant",
           "pose": "sit",
           "faces": "player"
         }
@@ -2398,7 +2398,7 @@
       "people": [
         {
           "who": "char.ruth_calloway",
-          "spot": "driver's seat of her car at Fifth & 36th",
+          "spot": "driver's seat of her car at Fifth & 33rd",
           "pose": "sit",
           "faces": "player"
         },
@@ -2444,7 +2444,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "by the door in her traveling suit",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
@@ -2503,6 +2503,13 @@
       "mode": "live",
       "people": [
         {
+          "who": "char.tina_mercado",
+          "slot": "tina_table",
+          "pose": "sit",
+          "faces": "player",
+          "if": "flag.tina_stays && !flag.club_count_settled"
+        },
+        {
           "who": "char.claudette_bijou",
           "spot": "at the back table",
           "pose": "sit",
@@ -2513,13 +2520,6 @@
           "slot": "bartender_rita",
           "pose": "stand",
           "faces": "player"
-        },
-        {
-          "who": "char.tina_mercado",
-          "spot": "at the back table",
-          "pose": "sit",
-          "faces": "player",
-          "if": "flag.tina_stays && !flag.club_count_settled"
         }
       ],
       "placeNotEntered": true
@@ -2595,7 +2595,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "in the office doorway",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
