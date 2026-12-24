@@ -1,0 +1,893 @@
+[
+ {
+  "lot": "1-01300-0001",
+  "lotToday": null,
+  "bin": [
+   "1036185"
+  ],
+  "gameId": [
+   4349,
+   4347
+  ],
+  "address": "230 Park Avenue, between E 45th and E 46th St",
+  "name": "New York Central Building",
+  "built": 1929,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 144.3,
+  "storeys": "34 (tax record)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The lot photograph is narrow and dark: a side street with a glass slab, the building itself not readable. Landmark record: 1927-1929, Warren & Wetmore, limestone and granite."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0020",
+  "lotToday": null,
+  "bin": [
+   "1036187"
+  ],
+  "gameId": [
+   5784
+  ],
+  "address": "465 Lexington Avenue",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 21.1,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "bar, offices above",
+  "front": "Tan-gray masonry with three bays, the middle one of triple windows rising to a round-headed panel under a small gable, paired windows at the sides, a small iron balcony; wide bar signboard over the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game gives 7 floors at 21.1 m; 5 are visible.",
+   "1980s sign: a bar."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0021",
+  "lotToday": null,
+  "bin": [
+   "1036188"
+  ],
+  "gameId": [
+   5781
+  ],
+  "address": "463 Lexington Avenue",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Narrow dark brick front, 3 windows per floor on three upper floors with light lintels and a light parapet line, over two floors of shop fronts and signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 21",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0023",
+  "lotToday": null,
+  "bin": [
+   "1036189"
+  ],
+  "gameId": [
+   5790
+  ],
+  "address": "459 Lexington Avenue, NE corner of E 45th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 13.4,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "shops, offices above",
+  "front": "Corner building in light terracotta: thin piers ending in pointed finials above the parapet, tall two-storey-high window strips with dark frames between them, a chamfered corner bay carrying signs, shop fronts below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: radio and formal-wear shops."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0024",
+  "lotToday": null,
+  "bin": [
+   "1036190"
+  ],
+  "gameId": [
+   5794
+  ],
+  "address": "135 East 45th Street",
+  "name": null,
+  "built": 1978,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 4.6,
+  "storeys": "1",
+  "footprint": "as in the game",
+  "use": "shop",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The record dates this footprint to 1978, after 1974, so its front is not described as the 1974 one. The 1980s photograph shows a one-storey shop with a large orange awning.",
+   "What stood here in summer 1974?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0025",
+  "lotToday": null,
+  "bin": [
+   "1036191"
+  ],
+  "gameId": [
+   5762
+  ],
+  "address": "139 East 45th Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop or restaurant, apartments above",
+  "front": "Dark gray painted brick, 3 bays of arched-head windows with dark shutters, bracketed dark cornice; black shop front with a large sign and a striped awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a bar."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0026",
+  "lotToday": null,
+  "bin": [
+   "1036192"
+  ],
+  "gameId": [
+   5741
+  ],
+  "address": "141 East 45th Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 14.7,
+  "storeys": "4 (record 5)",
+  "footprint": "as in the game",
+  "use": "shop or restaurant, apartments above",
+  "front": "Cream painted house, 3 narrow windows per floor, a thin iron balcony rail under the top floor, round-headed windows on the second; gabled canopy over the restaurant at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Footprint record 14.7 m (5 floors in the game), tax record 3 floors, 4 counted.",
+   "1980s sign: a pizza restaurant."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0027",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [
+   5942,
+   5943,
+   5944,
+   5945
+  ],
+  "address": "143 East 45th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": "not known",
+  "use": "not known",
+  "front": "Tall blank front of brown brick without upper windows, a strip of rough patterned stonework up its right edge, a dark doorway at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record's 75.7 m footprint (BIN 1036193, year 1959, lot 33) must be a later wing of 730 Third Avenue built after the 1991 demolitions: do not build it for 1974.",
+   "Was the blank brick face already there in 1974?"
+  ],
+  "verdict": "wrong building",
+  "why": "The game has a 28-floor mass (75 to 79 m) with 8-floor parts here. In 1974 this ground held three low houses; 143 was 5 storeys, 50 ft, demolished 1991."
+ },
+ {
+  "lot": "1-01300-0028",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [
+   5942,
+   5943,
+   5944,
+   5945
+  ],
+  "address": "147-151 East 45th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 3 to 4",
+  "footprint": "not known",
+  "use": "not known",
+  "front": "Low modern front: dark wall with a gray concrete shaft in the middle, large slanted panels painted red, yellow and blue at the top, a long light canopy over the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The painted front may date from after 1974: do not take it as the 1974 look without another source."
+  ],
+  "verdict": "wrong building",
+  "why": "The game's 28-floor mass covers this ground. The photograph shows a low building (147: 4 storeys, 40 ft, demolished 1991)."
+ },
+ {
+  "lot": "1-01300-0033",
+  "lotToday": null,
+  "bin": [
+   "1036195"
+  ],
+  "gameId": [
+   5939,
+   5941
+  ],
+  "address": "730 Third Avenue, W side from E 45th to E 46th St",
+  "name": null,
+  "built": 1959,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 102.5,
+  "storeys": "28 (record)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Flat slab with a light gray metal and glass curtain wall: a regular grid of small windows with gray spandrels and thin vertical mullions, recessed glazed ground floor behind columns.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The top is out of the picture.",
+   "Alterations are recorded for 1989 and 1992; the second footprint on this lot (BIN 1036193, 75.7 m) lies where houses stood until 1991 and is left out (see lots 27, 127, 28)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0033",
+  "lotToday": null,
+  "bin": [
+   "1036193"
+  ],
+  "gameId": [
+   5942,
+   5943,
+   5944,
+   5945
+  ],
+  "address": "East 45th Street, behind 730 Third Avenue (where Nos. 143-151 stood)",
+  "name": null,
+  "built": 1959,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 75.7,
+  "storeys": 0,
+  "footprint": "as in the game",
+  "use": "not a building of 1974",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "a low blank brick front on this ground",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0127.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 127",
+    "date": "c. 1982-1987",
+    "shows": "a 4-storey house on this ground",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "a low painted front on this ground",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Inference from the photographs and filings: no filing for the later wing itself was seen."
+  ],
+  "verdict": "should not exist",
+  "why": "The record gives a 75.7 m footprint dated 1959 (game 5942-5945, up to 28 floors). The 1980s photographs and the 1991 demolition filings show low buildings of 4 and 5 storeys on this ground, so the tall part is later."
+ },
+ {
+  "lot": "1-01300-0042",
+  "lotToday": null,
+  "bin": [
+   "1036196"
+  ],
+  "gameId": [
+   5799
+  ],
+  "address": "158-160 East 46th Street",
+  "name": null,
+  "built": 1957,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 8,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "restaurant",
+  "front": "Low pale brick front: one wide steel-framed window band across the upper floor with planter boxes under it, small square windows and a canopy at the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a steak restaurant."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0044",
+  "lotToday": null,
+  "bin": [
+   "1036197"
+  ],
+  "gameId": [
+   5903,
+   5904
+  ],
+  "address": "154-156 East 46th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 21.6,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "not known",
+  "front": "Red-brown brick, 5 bays: round-arched windows on the second floor under a light band course, three floors of square double-hung windows above, plain parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 44",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0046",
+  "lotToday": null,
+  "bin": [
+   "1036198"
+  ],
+  "gameId": [
+   5808
+  ],
+  "address": "150 East 46th Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop or restaurant, apartments above",
+  "front": "Gray-brown tenement, 4 bays with heavy dark window hoods and sills, bracketed cornice; a white two-storey front with a wide window projects over the ground and second floors.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 46",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0047",
+  "lotToday": null,
+  "bin": [
+   "1036199"
+  ],
+  "gameId": [
+   5753
+  ],
+  "address": "146 East 46th Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop or restaurant, apartments above",
+  "front": "Tan brick, 2 bays, double-hung windows with lintels, cornice; white rendered second floor with two round-arched windows and an awning below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 47",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0050",
+  "lotToday": null,
+  "bin": [
+   "1036200"
+  ],
+  "gameId": [
+   6072,
+   6077,
+   6071
+  ],
+  "address": "140 East 46th Street, SE corner of Lexington Avenue",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 51.7,
+  "storeys": "about 12",
+  "footprint": "as in the game",
+  "use": "apartments or hotel",
+  "front": "Dark reddish-brown brick corner block with many small windows, stone band courses low and near the top, stepped parapet and a square roof tower.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 50",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0122",
+  "lotToday": null,
+  "bin": [
+   "1081159"
+  ],
+  "gameId": [
+   5792
+  ],
+  "address": "133 East 45th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.1,
+  "storeys": "4 (record 5)",
+  "footprint": "as in the game",
+  "use": "pub, apartments above",
+  "front": "Red brick tenement row (with No. 131): windows with arched heads and light stone blocks, stone sill bands at each floor, plain light parapet; pub and shop signs at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0122.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 122",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Records give 5 storeys, 16 m; three window floors over the shops can be counted.",
+   "1980s sign: a pub."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0122",
+  "lotToday": null,
+  "bin": [
+   "1081160"
+  ],
+  "gameId": [
+   5809
+  ],
+  "address": "131 East 45th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 15.5,
+  "storeys": "4 (record 5)",
+  "footprint": "as in the game",
+  "use": "pub, apartments above",
+  "front": "The western half of the same red brick front with light stone trim.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0122.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 122",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Records give 5 storeys."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0124",
+  "lotToday": null,
+  "bin": [
+   "1036201"
+  ],
+  "gameId": [
+   5778
+  ],
+  "address": "137 East 45th Street",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 14,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "restaurant, floors above",
+  "front": "Gray painted brick, 3 bays on two upper floors, each window with a small dome awning, dark cornice; a shingled hood over the second floor and a light stone restaurant front with one small window.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0124.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 124",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a restaurant."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0127",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [
+   5942,
+   5943,
+   5944,
+   5945
+  ],
+  "address": "145 East 45th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": "not known",
+  "use": "shop or restaurant, apartments above",
+  "front": "White painted house, 3 bays, double-hung windows with arched heads, dark bracketed cornice; a two-to-three-part window at the second floor with painted lettering and a striped awning over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0127.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 127",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a tax office."
+  ],
+  "verdict": "wrong building",
+  "why": "The game's 28-floor mass covers this ground. A 4-storey white house, 40 ft, stood here until 1991."
+ },
+ {
+  "lot": "1-01300-0145",
+  "lotToday": null,
+  "bin": [
+   "1036203"
+  ],
+  "gameId": [
+   5795
+  ],
+  "address": "152 East 46th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop or restaurant, apartments above",
+  "front": "Dark gray-brown tenement, 4 bays with projecting lintels, cornice, fire escape at the right; light shop fronts and awnings at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0145.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 145",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-0146",
+  "lotToday": null,
+  "bin": [
+   "1036204"
+  ],
+  "gameId": [
+   5759
+  ],
+  "address": "148 East 46th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop or restaurant, apartments above",
+  "front": "Gray painted tenement, 3 bays with dark lintels and cornice; white canopy over a stoop with iron rails.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01300/0146.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1300 lot 146",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01300-7501",
+  "lotToday": null,
+  "bin": [
+   "1036186"
+  ],
+  "gameId": [
+   4205,
+   4204
+  ],
+  "address": "237 Park Avenue, E 45th to E 46th St, toward Lexington Avenue",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 93.3,
+  "storeys": "not known for 1974 (tax record 21 today)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Built about 1915 and rebuilt with a new front about 1981-1985 (tax record 1985): today's front is not the 1974 one.",
+   "No photograph on disk. The game has an invented 4-storey house (3476) just west, where the records show only a 1985 part."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

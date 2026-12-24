@@ -1,0 +1,331 @@
+{
+ "intro": "Park Avenue to Third Avenue, E 45th to E 46th St: 23 records, most small houses east of Lexington Avenue seen clearly. **The game has a 28-floor mass where three low houses stood until 1991 (143-151 E 45th St).**",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  33,
+  27,
+  127,
+  28,
+  20,
+  7501
+ ],
+ "seen": {
+  "1": {
+   "address": "230 Park Avenue, between E 45th and E 46th St",
+   "name": "New York Central Building",
+   "storeys": "34 (tax record)",
+   "use": "offices",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "The lot photograph is narrow and dark: a side street with a glass slab, the building itself not readable. Landmark record: 1927-1929, Warren & Wetmore, limestone and granite."
+   ]
+  },
+  "20": {
+   "address": "465 Lexington Avenue",
+   "storeys": 5,
+   "use": "bar, offices above",
+   "front": "Tan-gray masonry with three bays, the middle one of triple windows rising to a round-headed panel under a small gable, paired windows at the sides, a small iron balcony; wide bar signboard over the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game gives 7 floors at 21.1 m; 5 are visible.",
+    "1980s sign: a bar."
+   ]
+  },
+  "21": {
+   "address": "463 Lexington Avenue",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Narrow dark brick front, 3 windows per floor on three upper floors with light lintels and a light parapet line, over two floors of shop fronts and signs.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "23": {
+   "address": "459 Lexington Avenue, NE corner of E 45th St",
+   "storeys": 3,
+   "use": "shops, offices above",
+   "front": "Corner building in light terracotta: thin piers ending in pointed finials above the parapet, tall two-storey-high window strips with dark frames between them, a chamfered corner bay carrying signs, shop fronts below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: radio and formal-wear shops."
+   ]
+  },
+  "24": {
+   "address": "135 East 45th Street",
+   "storeys": "1",
+   "use": "shop",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "heightM": 4.6,
+   "open": [
+    "The record dates this footprint to 1978, after 1974, so its front is not described as the 1974 one. The 1980s photograph shows a one-storey shop with a large orange awning.",
+    "What stood here in summer 1974?"
+   ]
+  },
+  "25": {
+   "address": "139 East 45th Street",
+   "storeys": 5,
+   "use": "shop or restaurant, apartments above",
+   "front": "Dark gray painted brick, 3 bays of arched-head windows with dark shutters, bracketed dark cornice; black shop front with a large sign and a striped awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: a bar."
+   ]
+  },
+  "26": {
+   "address": "141 East 45th Street",
+   "storeys": "4 (record 5)",
+   "use": "shop or restaurant, apartments above",
+   "front": "Cream painted house, 3 narrow windows per floor, a thin iron balcony rail under the top floor, round-headed windows on the second; gabled canopy over the restaurant at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Footprint record 14.7 m (5 floors in the game), tax record 3 floors, 4 counted.",
+    "1980s sign: a pizza restaurant."
+   ]
+  },
+  "27": {
+   "address": "143 East 45th Street",
+   "storeys": 5,
+   "use": "not known",
+   "front": "Tall blank front of brown brick without upper windows, a strip of rough patterned stonework up its right edge, a dark doorway at street level.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    5942,
+    5943,
+    5944,
+    5945
+   ],
+   "why": "The game has a 28-floor mass (75 to 79 m) with 8-floor parts here. In 1974 this ground held three low houses; 143 was 5 storeys, 50 ft, demolished 1991.",
+   "open": [
+    "The record's 75.7 m footprint (BIN 1036193, year 1959, lot 33) must be a later wing of 730 Third Avenue built after the 1991 demolitions: do not build it for 1974.",
+    "Was the blank brick face already there in 1974?"
+   ]
+  },
+  "127": {
+   "address": "145 East 45th Street",
+   "storeys": 4,
+   "use": "shop or restaurant, apartments above",
+   "front": "White painted house, 3 bays, double-hung windows with arched heads, dark bracketed cornice; a two-to-three-part window at the second floor with painted lettering and a striped awning over the shop.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    5942,
+    5943,
+    5944,
+    5945
+   ],
+   "why": "The game's 28-floor mass covers this ground. A 4-storey white house, 40 ft, stood here until 1991.",
+   "open": [
+    "1980s sign: a tax office."
+   ]
+  },
+  "28": {
+   "address": "147-151 East 45th Street",
+   "storeys": "about 3 to 4",
+   "use": "not known",
+   "front": "Low modern front: dark wall with a gray concrete shaft in the middle, large slanted panels painted red, yellow and blue at the top, a long light canopy over the entrance.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    5942,
+    5943,
+    5944,
+    5945
+   ],
+   "why": "The game's 28-floor mass covers this ground. The photograph shows a low building (147: 4 storeys, 40 ft, demolished 1991).",
+   "open": [
+    "The painted front may date from after 1974: do not take it as the 1974 look without another source."
+   ]
+  },
+  "33": {
+   "address": "730 Third Avenue, W side from E 45th to E 46th St",
+   "storeys": "28 (record)",
+   "use": "offices",
+   "front": "Flat slab with a light gray metal and glass curtain wall: a regular grid of small windows with gray spandrels and thin vertical mullions, recessed glazed ground floor behind columns.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1036195"
+   ],
+   "open": [
+    "The top is out of the picture.",
+    "Alterations are recorded for 1989 and 1992; the second footprint on this lot (BIN 1036193, 75.7 m) lies where houses stood until 1991 and is left out (see lots 27, 127, 28)."
+   ]
+  },
+  "42": {
+   "address": "158-160 East 46th Street",
+   "storeys": 2,
+   "use": "restaurant",
+   "front": "Low pale brick front: one wide steel-framed window band across the upper floor with planter boxes under it, small square windows and a canopy at the entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: a steak restaurant."
+   ]
+  },
+  "44": {
+   "address": "154-156 East 46th Street",
+   "storeys": 5,
+   "use": "not known",
+   "front": "Red-brown brick, 5 bays: round-arched windows on the second floor under a light band course, three floors of square double-hung windows above, plain parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "145": {
+   "address": "152 East 46th Street",
+   "storeys": 5,
+   "use": "shop or restaurant, apartments above",
+   "front": "Dark gray-brown tenement, 4 bays with projecting lintels, cornice, fire escape at the right; light shop fronts and awnings at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "46": {
+   "address": "150 East 46th Street",
+   "storeys": 5,
+   "use": "shop or restaurant, apartments above",
+   "front": "Gray-brown tenement, 4 bays with heavy dark window hoods and sills, bracketed cornice; a white two-storey front with a wide window projects over the ground and second floors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "146": {
+   "address": "148 East 46th Street",
+   "storeys": 5,
+   "use": "shop or restaurant, apartments above",
+   "front": "Gray painted tenement, 3 bays with dark lintels and cornice; white canopy over a stoop with iron rails.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "47": {
+   "address": "146 East 46th Street",
+   "storeys": 5,
+   "use": "shop or restaurant, apartments above",
+   "front": "Tan brick, 2 bays, double-hung windows with lintels, cornice; white rendered second floor with two round-arched windows and an awning below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "50": {
+   "address": "140 East 46th Street, SE corner of Lexington Avenue",
+   "storeys": "about 12",
+   "use": "apartments or hotel",
+   "front": "Dark reddish-brown brick corner block with many small windows, stone band courses low and near the top, stepped parapet and a square roof tower.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "122#1": {
+   "address": "133 East 45th Street",
+   "storeys": "4 (record 5)",
+   "use": "pub, apartments above",
+   "front": "Red brick tenement row (with No. 131): windows with arched heads and light stone blocks, stone sill bands at each floor, plain light parapet; pub and shop signs at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1081159"
+   ],
+   "open": [
+    "Records give 5 storeys, 16 m; three window floors over the shops can be counted.",
+    "1980s sign: a pub."
+   ]
+  },
+  "122#2": {
+   "address": "131 East 45th Street",
+   "storeys": "4 (record 5)",
+   "use": "pub, apartments above",
+   "front": "The western half of the same red brick front with light stone trim.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1081160"
+   ],
+   "open": [
+    "Records give 5 storeys."
+   ]
+  },
+  "124": {
+   "address": "137 East 45th Street",
+   "storeys": 4,
+   "use": "restaurant, floors above",
+   "front": "Gray painted brick, 3 bays on two upper floors, each window with a small dome awning, dark cornice; a shingled hood over the second floor and a light stone restaurant front with one small window.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: a restaurant."
+   ]
+  },
+  "7501": {
+   "address": "237 Park Avenue, E 45th to E 46th St, toward Lexington Avenue",
+   "storeys": "not known for 1974 (tax record 21 today)",
+   "use": "offices",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1036186"
+   ],
+   "open": [
+    "Built about 1915 and rebuilt with a new front about 1981-1985 (tax record 1985): today's front is not the 1974 one.",
+    "No photograph on disk. The game has an invented 4-storey house (3476) just west, where the records show only a 1985 part."
+   ]
+  },
+  "33#2": {
+   "address": "East 45th Street, behind 730 Third Avenue (where Nos. 143-151 stood)",
+   "storeys": 0,
+   "use": "not a building of 1974",
+   "front": null,
+   "confidence": "C",
+   "verdict": "should not exist",
+   "bins": [
+    "1036193"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01300/0027.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1300 lot 27",
+     "date": "c. 1982-1987",
+     "shows": "a low blank brick front on this ground",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01300/0127.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1300 lot 127",
+     "date": "c. 1982-1987",
+     "shows": "a 4-storey house on this ground",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01300/0028.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1300 lot 28",
+     "date": "c. 1982-1987",
+     "shows": "a low painted front on this ground",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The record gives a 75.7 m footprint dated 1959 (game 5942-5945, up to 28 floors). The 1980s photographs and the 1991 demolition filings show low buildings of 4 and 5 storeys on this ground, so the tall part is later.",
+   "open": [
+    "Inference from the photographs and filings: no filing for the later wing itself was seen."
+   ],
+   "gameIds": [
+    5942,
+    5943,
+    5944,
+    5945
+   ]
+  }
+ }
+}

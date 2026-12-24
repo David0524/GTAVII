@@ -1,0 +1,242 @@
+[
+ {
+  "lot": "1-01295-0017",
+  "lotToday": null,
+  "bin": [
+   "1036145"
+  ],
+  "gameId": [
+   5962
+  ],
+  "address": "354-360 Lexington Avenue, NW corner of E 40th St",
+  "name": null,
+  "built": 1959,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 88.1,
+  "storeys": "about 24",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "White office block in setbacks: continuous white spandrel bands alternating with continuous dark ribbon windows, chamfer-free square corners; dark glazed shop floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01295/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1295 lot 17",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Alterations are recorded for 1985 and 2020; the 1980s photograph is the better guide."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01295-0020",
+  "lotToday": null,
+  "bin": [
+   "1036146"
+  ],
+  "gameId": [
+   6004,
+   6006
+  ],
+  "address": "363 Lexington Avenue, SE corner of E 41st St",
+  "name": null,
+  "built": 1937,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 98.6,
+  "storeys": "about 27",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Tall setback tower of light tan brick with single and paired windows on Lexington and a darker side face with wider windows; a three-storey light wing with wide windows in front at the base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01295/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1295 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was the low wing's front so in 1974? An alteration is recorded for 1979."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01295-0023",
+  "lotToday": null,
+  "bin": [
+   "1036147"
+  ],
+  "gameId": [
+   5995,
+   5998
+  ],
+  "address": "355 Lexington Avenue, NE corner of E 40th St",
+  "name": null,
+  "built": 1958,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 86.7,
+  "storeys": "about 22",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "White office slab with setbacks near the top: flat white spandrel bands and continuous ribbon windows on every floor, a plain canopy edge above the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01295/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1295 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01295-0033",
+  "lotToday": null,
+  "bin": [
+   "1089024"
+  ],
+  "gameId": [
+   5820,
+   5819
+  ],
+  "address": "622 Third Avenue, NW corner of E 40th St",
+  "name": null,
+  "built": 1974,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 155.8,
+  "storeys": "about 41",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Dark glass tower with thin light horizontal lines at each floor, and a low flat-roofed pavilion with a white fascia and dark glazing on the avenue in front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01295/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1295 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record dates it 1974: was it finished by summer 1974?",
+   "The game gives 55 floors at 165 m; the tax record says 41.",
+   "Altered 2013: build from the 1980s photograph, not from today's front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01295-0040",
+  "lotToday": null,
+  "bin": [
+   "1036149"
+  ],
+  "gameId": [
+   5961,
+   5960,
+   5959,
+   5958
+  ],
+  "address": "630 Third Avenue, SW corner of E 41st St",
+  "name": null,
+  "built": 1958,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 78.5,
+  "storeys": "about 22",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Light gray office slab with even horizontal bands: strips of dark windows divided into small panes between flat pale spandrels, setbacks at the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01295/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1295 lot 40",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Alterations are recorded for 1977 and 2000."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01295-0058",
+  "lotToday": null,
+  "bin": [
+   "1036150"
+  ],
+  "gameId": [
+   5037
+  ],
+  "address": "364-372 Lexington Avenue, SW corner of E 41st St",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 97.8,
+  "storeys": "26 (record)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Light tan brick office building with paired windows, over a three-storey limestone base with larger windows and a band course; shop fronts with dark openings at the street.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01295/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1295 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The upper floors are out of the picture."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

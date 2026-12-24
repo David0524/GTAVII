@@ -1,0 +1,74 @@
+{
+ "intro": "Park Avenue to Third Avenue, E 40th to E 41st St: 6 records, all seen in 1980s photographs; 101 Park Avenue (record 1982) is left out. **The game has invented low buildings (99-103) under 101 Park Avenue;** what stood there in summer 1974 is in neither the records nor the photographs.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  33
+ ],
+ "seen": {
+  "17": {
+   "address": "354-360 Lexington Avenue, NW corner of E 40th St",
+   "storeys": "about 24",
+   "use": "offices",
+   "front": "White office block in setbacks: continuous white spandrel bands alternating with continuous dark ribbon windows, chamfer-free square corners; dark glazed shop floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Alterations are recorded for 1985 and 2020; the 1980s photograph is the better guide."
+   ]
+  },
+  "20": {
+   "address": "363 Lexington Avenue, SE corner of E 41st St",
+   "storeys": "about 27",
+   "use": "offices",
+   "front": "Tall setback tower of light tan brick with single and paired windows on Lexington and a darker side face with wider windows; a three-storey light wing with wide windows in front at the base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Was the low wing's front so in 1974? An alteration is recorded for 1979."
+   ]
+  },
+  "23": {
+   "address": "355 Lexington Avenue, NE corner of E 40th St",
+   "storeys": "about 22",
+   "use": "offices",
+   "front": "White office slab with setbacks near the top: flat white spandrel bands and continuous ribbon windows on every floor, a plain canopy edge above the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "33": {
+   "address": "622 Third Avenue, NW corner of E 40th St",
+   "storeys": "about 41",
+   "use": "offices",
+   "front": "Dark glass tower with thin light horizontal lines at each floor, and a low flat-roofed pavilion with a white fascia and dark glazing on the avenue in front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The record dates it 1974: was it finished by summer 1974?",
+    "The game gives 55 floors at 165 m; the tax record says 41.",
+    "Altered 2013: build from the 1980s photograph, not from today's front."
+   ]
+  },
+  "40": {
+   "address": "630 Third Avenue, SW corner of E 41st St",
+   "storeys": "about 22",
+   "use": "offices",
+   "front": "Light gray office slab with even horizontal bands: strips of dark windows divided into small panes between flat pale spandrels, setbacks at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Alterations are recorded for 1977 and 2000."
+   ]
+  },
+  "58": {
+   "address": "364-372 Lexington Avenue, SW corner of E 41st St",
+   "storeys": "26 (record)",
+   "use": "offices, shops below",
+   "front": "Light tan brick office building with paired windows, over a three-storey limestone base with larger windows and a band course; shop fronts with dark openings at the street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The upper floors are out of the picture."
+   ]
+  }
+ }
+}

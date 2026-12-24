@@ -1,0 +1,143 @@
+{
+ "intro": "Lexington to Third Avenue, E 44th to E 45th St: 10 records. **The game has an invented 5-storey tenement where two low restaurant buildings stood on Lexington Avenue;** 141-151 E 44th St shows only a white tower built after 1974 (record 1982), and what stood there in 1974 is not known (game stand-ins 5749-5752).",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  51,
+  37
+ ],
+ "seen": {
+  "22": {
+   "address": "437 Lexington Avenue, NE corner of E 44th St",
+   "storeys": "about 18",
+   "use": "offices",
+   "front": "Tall dark brick office block with many small windows and set-back top floors, over a two to three storey base of light stone piers like a colonnade.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Alterations are recorded for 1970 and 2010."
+   ]
+  },
+  "23": {
+   "address": "137-145 East 44th Street",
+   "storeys": 10,
+   "use": "hotel or apartments",
+   "front": "Red brick with single and paired windows, stone band courses above the second floor and near the top, stone parapet; low stone base with a canopy.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Alterations are recorded for 1966 and 1998."
+   ]
+  },
+  "33": {
+   "address": "708 Third Avenue, NW corner of E 44th St",
+   "storeys": "about 35",
+   "use": "offices",
+   "front": "Setback tower of reddish brick with close rows of small windows, stepping in many times toward the top; the lower eight or so floors are a light gray grid of wide windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The light grid of the lower floors looks like later work; its date is not known, so it may or may not have been there in 1974."
+   ]
+  },
+  "37": {
+   "address": "710 Third Avenue",
+   "storeys": 5,
+   "use": "bar, apartments above",
+   "front": "Old tenement of light painted brick, 4 windows wide, black fire escape down the middle, lintels and a dark bracketed cornice; bar sign and awning at the street.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 5-storey tenement. The height agrees (demolition filing 5 storeys, 60 ft) but the real front and footprint are this house.",
+   "heightM": 18,
+   "open": [
+    "1980s sign: an Irish-style bar."
+   ]
+  },
+  "38": {
+   "address": "712-714 Third Avenue",
+   "storeys": 2,
+   "use": "restaurant, shops",
+   "front": "Low white front: a long dark window band on the upper floor under a plain white parapet with signs; small shop fronts below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: a Chinese restaurant, a delicatessen, an off-track betting office."
+   ]
+  },
+  "40": {
+   "address": "716 Third Avenue, SW corner of E 45th St",
+   "storeys": 1,
+   "use": "shops",
+   "front": "One-storey corner shops with deep dark sign fascias and awnings wrapping the corner, more small shop signs to the south.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: a shoe shop, a delicatessen."
+   ]
+  },
+  "41": {
+   "address": "150-156 East 45th Street",
+   "storeys": 7,
+   "use": "offices",
+   "front": "Gray office block with continuous ribbon windows and plain flat spandrel bands on every floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Alteration recorded for 2020; the photograph is earlier."
+   ]
+  },
+  "48": {
+   "address": "132-138 East 45th Street",
+   "storeys": "about 12",
+   "use": "offices or lofts",
+   "front": "Dark brick block with small windows in regular rows; blank dark side wall toward the east carrying a large painted advertisement; a low dark wing beside it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "51#1": {
+   "address": "451-457 Lexington Avenue, SE corner of E 45th St",
+   "storeys": 1,
+   "use": "fast-food restaurant",
+   "front": "One storey on the corner: rough fieldstone walls with large dark windows under a deep red-orange sloped roof band with a flat dark edge.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1036183"
+   ],
+   "heightM": 6,
+   "why": "The game has an invented 5-storey tenement of 18.7 m. A low restaurant stood on this corner (demolition filing: 2 storeys, 20 ft).",
+   "open": [
+    "The front may be a 1970s or 1980s remodelling; was it this way in summer 1974?",
+    "1980s sign: a hamburger chain."
+   ]
+  },
+  "51#2": {
+   "address": "447-449 Lexington Avenue",
+   "storeys": 2,
+   "use": "restaurant",
+   "front": "Two-storey narrow front with a row of tall oval frames along the parapet and beside the ground floor, a dark window band upstairs and a striped awning over the entrance.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1036184"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01299/0053.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1299 lot 53",
+     "date": "c. 1982-1987",
+     "shows": "this front, captioned lot 53",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "heightM": 6,
+   "why": "The game has an invented 5-storey tenement of 18.7 m. A 2-storey building stood here (demolition filing: 2 storeys, 20 ft).",
+   "open": [
+    "The record gives 15.2 m, the filing 20 ft.",
+    "Date of this front is not known.",
+    "1980s sign: a fast-food restaurant."
+   ]
+  }
+ }
+}

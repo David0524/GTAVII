@@ -1,0 +1,699 @@
+[
+ {
+  "lot": "1-00996-0001",
+  "lotToday": null,
+  "bin": [
+   "1022610"
+  ],
+  "gameId": [
+   4285,
+   4287
+  ],
+  "address": "1500 Broadway, W 43rd to W 44th St",
+  "name": null,
+  "built": 1972,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 125.6,
+  "storeys": "33 (tax record)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Tall flat-topped slab with a dark glass curtain wall in a close grid, over a lower dark base of a few storeys; seen from Broadway.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game gives 42 floors at 125.6 m; the tax record says 33.",
+   "Built 1972, so new in 1974; an alteration is recorded for 1989 and the photograph may predate it."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0009",
+  "lotToday": null,
+  "bin": [
+   "1022611"
+  ],
+  "gameId": [
+   1522
+  ],
+  "address": "147-151 West 43rd Street",
+  "name": "Casablanca Hotel",
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 24.4,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "hotel, shop below",
+  "front": "Two lower floors of dark reddish brown, four floors above painted white, regular single windows each with a small dark green awning; vertical blade sign; green awning over the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a hotel name ending in 43."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0012",
+  "lotToday": [
+   12
+  ],
+  "bin": [],
+  "gameId": [
+   199,
+   200,
+   201,
+   202
+  ],
+  "address": "141-145 West 43rd Street, through to W 44th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "2 (parking garage)",
+  "footprint": "not known",
+  "use": "parking garage",
+  "front": "Low garage with a plain white front, its parapet sloping down from left to right, a long black signboard panel over a wide vehicle entrance, dark base, and a vertical sign at the left.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 12",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city's footprint record has only the 1999 building here. The 1999 demolition filing says 4 storeys, 50 ft; the front looks about 2 storeys.",
+   "Was the garage already there in summer 1974?",
+   "1980s sign: a garage."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has four invented tenement, loft and shop masses (8 to 33 m). The 1980s photograph shows one low white parking garage across the lot, with a second front on 44th Street."
+ },
+ {
+  "lot": "1-00996-0014",
+  "lotToday": null,
+  "bin": [
+   "1022613"
+  ],
+  "gameId": [
+   2813
+  ],
+  "address": "127-139 West 43rd Street",
+  "name": "Woodstock Hotel",
+  "built": 1902,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.1,
+  "storeys": 13,
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Tall tan brick hotel with light stone trim, many small single windows, a rusticated light stone base and cornice; blank tan side wall above the garage; vertical blade sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 14",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: the hotel's name, vertical."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0020",
+  "lotToday": null,
+  "bin": [
+   "1022614"
+  ],
+  "gameId": [
+   1553
+  ],
+  "address": "125 West 43rd Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 6.5,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow house of light gray masonry: three upper floors of 3 double-hung windows with lintels, a dark cornice under a light parapet, a second floor with one wide dark-framed window, dark shop front with a red dome awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Footprint record 6.5 m against 5 storeys seen.",
+   "Was it 5 storeys in 1974?"
+  ],
+  "verdict": "wrong front",
+  "why": "The game has a 2-storey building of 6.5 m, the record height. The photograph and the tax record show a 5-storey house, about 18 m."
+ },
+ {
+  "lot": "1-00996-0021",
+  "lotToday": null,
+  "bin": [
+   "1022615"
+  ],
+  "gameId": [
+   3240
+  ],
+  "address": "113-123 West 43rd Street",
+  "name": "Town Hall",
+  "built": 1921,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 35.4,
+  "storeys": "about 4 tall levels",
+  "footprint": "as in the game",
+  "use": "concert hall",
+  "front": "Neo-Federal front of dark red brick with light stone trim: a row of round-arched doors at the street, tall arched windows above, a light panel on the wall, small windows and a cornice at the top. Seen at a sharp slant in a narrow picture.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 21",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is very narrow; bays cannot be counted."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0029",
+  "lotToday": null,
+  "bin": [
+   "1080824"
+  ],
+  "gameId": [
+   4235
+  ],
+  "address": "1133 Avenue of the Americas, between W 43rd and W 44th St",
+  "name": null,
+  "built": 1968,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 167.2,
+  "storeys": "44 (tax record)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Gray slab tower with a close, even grid of small dark windows; tall narrow vertical piers at the base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game gives 56 floors at 168 m; the tax record says 44.",
+   "An alteration is recorded for 2015: build from the 1980s photograph, not from today's front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0029",
+  "lotToday": null,
+  "bin": [
+   "1080823"
+  ],
+  "gameId": [
+   1201
+  ],
+  "address": "West 43rd Street, low wing of 1133 Avenue of the Americas",
+  "name": null,
+  "built": 1968,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 52.6,
+  "storeys": "18 (game data)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0043",
+  "lotToday": null,
+  "bin": [
+   "1022616"
+  ],
+  "gameId": [
+   952
+  ],
+  "address": "116-126 West 44th Street",
+  "name": null,
+  "built": 1933,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 54.1,
+  "storeys": "about 16",
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Tall dark brick hotel with rows of small single windows over a light stone base of about three storeys; flag over the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 43",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The entrance and top are dim; storeys not exactly countable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0046",
+  "lotToday": null,
+  "bin": [
+   "1022617"
+  ],
+  "gameId": [
+   3207
+  ],
+  "address": "128-134 West 44th Street",
+  "name": "The Lambs Club",
+  "built": 1905,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 24,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "club",
+  "front": "Colonial Revival front of dark red brick with light marble trim: columns across the second floor, a floor of round-arched windows, three floors of smaller windows and a light cornice; yellow banner.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 46",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "A 2006 filing raised the building from 75 to 115 ft: today's height is not the 1974 one. The game's 24 m matches the old state."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0049",
+  "lotToday": null,
+  "bin": [
+   "1022618"
+  ],
+  "gameId": [
+   4115
+  ],
+  "address": "136-138 West 44th Street",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 34.1,
+  "storeys": 8,
+  "footprint": [
+   {
+    "bin": "1022618",
+    "areaM2": 291,
+    "outline": [
+     [
+      -470.3,
+      -1705.7
+     ],
+     [
+      -470.2,
+      -1697.8
+     ],
+     [
+      -472.6,
+      -1697.8
+     ],
+     [
+      -472.5,
+      -1690.4
+     ],
+     [
+      -470.3,
+      -1690.5
+     ],
+     [
+      -470.2,
+      -1682.8
+     ],
+     [
+      -471.6,
+      -1682.8
+     ],
+     [
+      -471.5,
+      -1671.7
+     ],
+     [
+      -479,
+      -1671.7
+     ],
+     [
+      -479.1,
+      -1682.9
+     ],
+     [
+      -480.7,
+      -1682.9
+     ],
+     [
+      -480.8,
+      -1689.8
+     ],
+     [
+      -478.8,
+      -1689.8
+     ],
+     [
+      -478.9,
+      -1697.8
+     ],
+     [
+      -480.7,
+      -1697.8
+     ],
+     [
+      -480.7,
+      -1705.7
+     ],
+     [
+      -470.9,
+      -1705.7
+     ],
+     [
+      -470.3,
+      -1705.7
+     ]
+    ]
+   }
+  ],
+  "use": "club or hotel",
+  "front": "Narrow front of light limestone with horizontal rustication, 2 bays of paired windows on six upper floors, a small bracketed cornice; tall second-floor windows behind an iron balcony, flag and hanging sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented 6-storey tenement of 22 m. A narrow 8-storey limestone building of about 34 m stood here (demolition filing: 8 storeys, 99 ft)."
+ },
+ {
+  "lot": "1-00996-0050",
+  "lotToday": null,
+  "bin": [
+   "1022619"
+  ],
+  "gameId": [
+   2009
+  ],
+  "address": "140 West 44th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 11.7,
+  "storeys": "at least 4",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow dark front with a wide window on each upper floor, dark and reddish spandrel bands; white shop sign band and a dark blue canopy.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 50",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Records give 3 storeys, 11.7 m; at least 4 are in the photograph and the top is cut off. The game has 3."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0051",
+  "lotToday": null,
+  "bin": [
+   "1022620"
+  ],
+  "gameId": [
+   3129
+  ],
+  "address": "142-144 West 44th Street",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 38.2,
+  "storeys": 10,
+  "footprint": "as in the game",
+  "use": "hotel or offices",
+  "front": "Narrow brick tower, 2 to 3 windows wide, single windows with light sills, light stone base floors and a heavy top cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 51",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0054",
+  "lotToday": null,
+  "bin": [
+   "1022621"
+  ],
+  "gameId": [
+   1513
+  ],
+  "address": "152 West 44th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "restaurant, floors above",
+  "front": "Dark brick loft: four upper floors of wide grouped windows, a plain parapet cornice; large restaurant signboard with red letters over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 54",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tax record says 4 floors.",
+   "1980s sign: a Chinese restaurant."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0056",
+  "lotToday": null,
+  "bin": [
+   "1022622"
+  ],
+  "gameId": [
+   2684
+  ],
+  "address": "156 West 44th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 40.9,
+  "storeys": "about 12",
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Narrow dark brick tower with small paired windows, arched openings near the top, over a light stone base with one big round-arched window in a carved frame; red canopy.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 56",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00996-0156",
+  "lotToday": null,
+  "bin": [
+   "1022623"
+  ],
+  "gameId": [
+   1866
+  ],
+  "address": "158 West 44th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.7,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Brown brick with a wide group of windows on each upper floor and plain spandrel bands; red awning and sign over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00996/0156.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 996 lot 156",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The roof line is out of the picture.",
+   "1980s sign: a bar."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

@@ -1,0 +1,461 @@
+{
+ "intro": "Fifth Avenue to Avenue of the Americas, W 44th to W 45th St: 29 records, most seen in 1980s photographs, some too dark to read. **The game has nothing where five small buildings stood (7 W 44th and 8-16 W 45th), covers 35 W 44th with the Harvard Club, and puts invented houses on ground the photographs show open.**",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  14,
+  45,
+  28,
+  1,
+  68,
+  69,
+  169,
+  65
+ ],
+ "seen": {
+  "1#1": {
+   "address": "1140-1144 Avenue of the Americas, NE corner of W 44th St",
+   "storeys": "about 20 (record); not countable",
+   "use": "offices",
+   "front": "Dark setback tower: narrow vertical window strips between piers, stepped-back top storeys, seen against the sky. Lower part and base are lost in shadow.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1034217"
+   ],
+   "open": [
+    "Color of the walls and the base cannot be read."
+   ]
+  },
+  "1#2": {
+   "address": "35 West 44th Street",
+   "storeys": 3,
+   "use": "shop, floors above",
+   "front": "Small house of tan brick, 3 bays: two upper floors of double-hung windows with light lintels and sills (a wide middle window on the second floor), dark cornice; shop front with a sign band and a narrow door at the right.",
+   "confidence": "C",
+   "verdict": "missing",
+   "bins": [
+    "1034222"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01260/0019.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1260 lot 19",
+     "date": "c. 1982-1987",
+     "shows": "this house, captioned lot 19",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has no house here: the Harvard Club mass (game 2822, 40 m) covers its ground. A 3-storey brick house (filing: 35 ft) stood between the club and the Yacht Club until 2001.",
+   "noMass": "Game 2822 is the Harvard Club (lot 20) and must stay; trim it off this frontage and add the house beside it, do not replace 2822.",
+   "heightM": 10.7,
+   "open": [
+    "The footprint record files it under lot 1 and gives built 1931; the photograph and the 2001 demolition filing (lot 19, 3 storeys) show an old row house.",
+    "1980s sign: a hardware shop."
+   ]
+  },
+  "4": {
+   "address": "1146-1150 Avenue of the Americas",
+   "storeys": 8,
+   "use": "shop, offices above",
+   "front": "Loft front of dark metal and dark frames: a top row of small windows, four floors of wide window bands, a floor of small windows, then a signboard floor and shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Records say 9 floors and 32.4 m; the photograph and the 2015 demolition filing give 8 storeys and 80 ft (24 m).",
+    "1980s sign: a chain drugstore."
+   ]
+  },
+  "7#1": {
+   "address": "59 West 44th Street",
+   "name": "Algonquin Hotel",
+   "storeys": "about 12",
+   "use": "hotel",
+   "front": "Tall light-colored hotel front with many small windows in regular vertical rows, seen at a slant in sun; the lower floors are in black shadow.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1081059",
+    "1081060"
+   ],
+   "open": [
+    "The base, entrance and top cannot be read. Landmark record: 1902, Goldwin Starrett, brick and limestone."
+   ]
+  },
+  "7#2": {
+   "address": "61 West 44th Street",
+   "name": "Algonquin Hotel Annex",
+   "storeys": "3 (record); not visible",
+   "use": "hotel annex",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1081061"
+   ],
+   "open": [
+    "The annex is not readable in the lot photograph. Landmark record: mid-19th century, altered 1905, brick and wood."
+   ]
+  },
+  "10": {
+   "address": "55 West 44th Street",
+   "storeys": 9,
+   "use": "hotel or offices",
+   "front": "Light masonry (pale in the sun) with single windows in at least 3 vertical rows, one floor of round-arched windows with hoods over a band course, heavy bracketed cornice; lower storeys in shadow.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The base and shop front cannot be read."
+   ]
+  },
+  "12": {
+   "address": "47-49 West 44th Street",
+   "name": "Iroquois Hotel",
+   "storeys": "about 12",
+   "use": "hotel",
+   "front": "Light tan masonry front with small single windows in close rows and a dark projecting cornice; more than half is in black shadow.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys cannot be counted exactly; base not visible."
+   ]
+  },
+  "16": {
+   "address": "37-41 West 44th Street",
+   "name": "New York Yacht Club",
+   "storeys": "about 4 tall storeys and a roof storey",
+   "use": "club",
+   "front": "Beaux-Arts front of light gray stone: three very tall window bays between big columns, carved cartouches, flags, a deep cornice, a smaller storey above and dormers in the roof; rusticated base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game labels it 7 floors, 30 m; fewer, much taller storeys are visible."
+   ]
+  },
+  "20": {
+   "address": "27-33 West 44th Street",
+   "name": "Harvard Club",
+   "storeys": "about 5 to 6",
+   "use": "club",
+   "front": "Georgian front of red brick with light stone trim: stone base course and bands, tall multi-pane windows, small windows above and a row of dormers in the roof; seen at a sharp slant.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The record outline is today's: its 44th Street frontage takes in the lot of No. 35, a separate house until 2001.",
+    "Storeys cannot be counted exactly; the game has 8 floors, 40 m, typed as a cast-iron loft, which the front is not."
+   ]
+  },
+  "24#1": {
+   "address": "19 West 44th Street",
+   "name": "Berkeley Building",
+   "storeys": "16 (record); not visible",
+   "use": "offices",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1034224"
+   ],
+   "open": [
+    "The lot photograph is a sliver 50 pixels wide and shows nothing usable. The white rusticated stone front with a balcony at the right edge of the lot 20 photograph may be this building's base."
+   ]
+  },
+  "24#2": {
+   "address": "West 44th Street, inside the block behind No. 19",
+   "storeys": "2 (record); not visible",
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1086846"
+   ]
+  },
+  "28#1": {
+   "address": "15 West 44th Street",
+   "name": "Paragon Building",
+   "storeys": "about 12",
+   "use": "offices, shop below",
+   "front": "Light masonry piers with paired windows and flat spandrels above a darker base of two to three storeys with wide glazing between thin piers.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1034225"
+   ],
+   "open": [
+    "The top is out of the picture. A 2018 filing to enlarge this lot (28 storeys) is later."
+   ]
+  },
+  "28#2": {
+   "address": "7 West 44th Street",
+   "storeys": 7,
+   "use": "offices, shop below",
+   "front": "Light masonry front, 3 bays of windows between continuous piers; above the shop a dark metal bay window framed as one wide panel.",
+   "confidence": "C",
+   "verdict": "missing",
+   "bins": [
+    "1034226"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01260/0030.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1260 lot 30",
+     "date": "c. 1982-1987",
+     "shows": "this building, captioned lot 30",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has nothing here. A 7-storey light office front, about 23 m, stood between No. 15 and the Fifth Avenue corner until 2013.",
+   "heightM": 22.9,
+   "open": [
+    "Footprint record says 26.8 m and lot 28; the 2013 demolition filing calls it lot 30, 7 storeys, 75 ft."
+   ]
+  },
+  "42": {
+   "address": "2 West 45th Street",
+   "storeys": "16 (record)",
+   "use": "offices",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph on disk."
+   ]
+  },
+  "45#1": {
+   "address": "8 West 45th Street",
+   "storeys": "about 6",
+   "use": "shop, restaurant, lofts",
+   "front": "Loft front of dark gray-green metal: wide window bands separated by projecting sill courses, a dark cornice; shop floor with a signboard and two dome awnings.",
+   "confidence": "C",
+   "verdict": "missing",
+   "bins": [
+    "1034229"
+   ],
+   "why": "The game has nothing here. A 6-storey loft with a dark metal front, about 18 m, stood here until 2023.",
+   "open": [
+    "1980s sign: a restaurant."
+   ]
+  },
+  "45#2": {
+   "address": "12 West 45th Street",
+   "storeys": 3,
+   "use": "shop, floors above",
+   "front": "Narrow gray-white front: shop with a wide arched transom, a second floor with one window in a frame under a triangular pediment, a top floor of 3 small windows and a plain cornice.",
+   "confidence": "C",
+   "verdict": "missing",
+   "bins": [
+    "1034230"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01260/0046.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1260 lot 46",
+     "date": "c. 1982-1987",
+     "shows": "this house, captioned lot 46",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has nothing here. A narrow 3-storey house with a pediment, about 11 m, stood here until 2023.",
+   "heightM": 11,
+   "open": [
+    "Footprint record 12.5 m; demolition filing 33 ft (10 m)."
+   ]
+  },
+  "45#3": {
+   "address": "14 West 45th Street",
+   "storeys": "4 (demolition filing)",
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "missing",
+   "photos1980s": false,
+   "bins": [
+    "1034231"
+   ],
+   "why": "The game has nothing here. The records give a 4-storey building of 16 m, demolished 2023.",
+   "open": [
+    "No photograph of lot 47 on disk."
+   ]
+  },
+  "45#4": {
+   "address": "16 West 45th Street",
+   "storeys": 7,
+   "use": "shop, lofts",
+   "front": "Narrow light stone loft: shop with a dark sign band, a tall round-shouldered arched window over it, then floors filled from pier to pier with multi-pane windows and thin spandrels; dark green cornice line near the top.",
+   "confidence": "C",
+   "verdict": "missing",
+   "bins": [
+    "1034232"
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01260/0048.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1260 lot 48",
+     "date": "c. 1982-1987",
+     "shows": "this building, captioned lot 48",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has nothing here. A narrow 7-storey loft with large windows, about 23 m, stood here until 2023.",
+   "heightM": 23,
+   "open": [
+    "1980s sign: a clothing shop."
+   ]
+  },
+  "56": {
+   "address": "38-40 West 45th Street",
+   "name": "Webster Apartment Hotel",
+   "storeys": "about 13",
+   "use": "apartment hotel",
+   "front": "Red-brown brick with three vertical stacks of projecting windows, over a three-storey base of light stone in horizontal stripes with paired windows and an arched entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "14": {
+   "address": "45 West 44th Street, through toward W 45th St",
+   "storeys": 0,
+   "use": "vacant lot",
+   "front": null,
+   "confidence": "C",
+   "verdict": "should not exist",
+   "noRecord": true,
+   "gameIds": [
+    2981,
+    2982,
+    2983,
+    2984
+   ],
+   "why": "The game has four invented loft and tenement masses (18 to 40 m). The photograph shows an open lot with a hoarding, a truck and bare side walls of the neighbors; no building in the records stood here before the 1999 hotel.",
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01260/0059.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1260 lot 59",
+     "date": "c. 1982-1987",
+     "shows": "the open lot beside it, captioned lot 59, with the backs of buildings on the next streets",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "Was the ground already open in 1974? A building demolished before the footprint record began would not be listed."
+   ]
+  },
+  "64": {
+   "address": "56 West 45th Street",
+   "storeys": "17 (record)",
+   "use": "offices",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph on disk."
+   ]
+  },
+  "65": {
+   "address": "60 West 45th Street",
+   "storeys": "2 (record); the photograph captioned lot 65 shows about 6",
+   "use": "shops, lofts",
+   "front": "The photograph shows a loft of tan and yellow brick: three or four floors of wide double-hung windows, grouped two and three, above a sidewalk shed that hides the base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Contradiction: the footprint record gives 2 storeys, 7.2 m, today's tax record 4 floors, the photograph about 6. Neighbors of 12 and 17 storeys that the records put beside it do not show, so the picture may be another lot.",
+    "1980s sign: a vertical blade sign, not readable."
+   ]
+  },
+  "66": {
+   "address": "62-64 West 45th Street",
+   "storeys": "about 12",
+   "use": "offices, shop below",
+   "front": "Narrow light masonry tower with small single windows in 3 rows, somewhat larger grouped windows on the lower floors, and a tall blank gray side wall above the low houses to the west.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "68": {
+   "address": "66 West 45th Street",
+   "storeys": 4,
+   "use": "shop or restaurant, floors above",
+   "front": "Old white-painted house: top floor with 3 double-hung windows and a dark cornice; the floors below covered by one large dark restaurant signboard; dark shop front.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 4-storey tenement over Nos. 66-70. Here stood a separate narrow old house with a dark sign over its middle floors.",
+   "open": [
+    "Demolition filing 2006 says 5 storeys, 52 ft; 4 can be counted, the sign may hide one.",
+    "1980s sign: a Chinese restaurant."
+   ]
+  },
+  "69": {
+   "address": "68 West 45th Street",
+   "storeys": 5,
+   "use": "shop or restaurant, floors above",
+   "front": "Old white-painted house with a dark mansard and two dormers on top, a floor of double-hung windows below; lower floors covered by a huge yellow electronics signboard.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 4-storey tenement over Nos. 66-70. Here stood a narrow 5-storey house with a mansard roof and a large yellow sign.",
+   "heightM": 18,
+   "open": [
+    "Which half of the roof line is No. 68 is read from the overlap of the three photographs.",
+    "1980s sign: an electronics shop."
+   ]
+  },
+  "169": {
+   "address": "70 West 45th Street",
+   "storeys": "3 or 4",
+   "use": "shop or restaurant, floors above",
+   "front": "Low light front: restaurant sign over the door, a second floor of large dark glazing in five panes, a band of old ornamental ironwork, then a wide band of small-paned windows under a flat parapet.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has one invented 4-storey tenement over Nos. 66-70. Here stood a separate low restaurant building with wide glazing.",
+   "open": [
+    "Demolition filing says 4 storeys, 60 ft.",
+    "1980s sign: an Italian restaurant."
+   ]
+  },
+  "71": {
+   "address": "1156 Avenue of the Americas, SE corner of W 45th St",
+   "storeys": "about 9",
+   "use": "offices, shops below",
+   "front": "Corner loft of gray stone: a two-storey base of large openings between piers under a cornice, then tall bays of dark windows between broad piers, arched at the top, and a flat projecting cornice. Red awning at the corner shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "7501": {
+   "address": "24 West 45th Street",
+   "storeys": "9 (record)",
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "Condominium lot today; no photograph under an old lot number on disk."
+   ]
+  },
+  "7503": {
+   "address": "530 Fifth Avenue, SW corner of W 45th St",
+   "name": "Bank of New York Building",
+   "storeys": "26 (tax record)",
+   "use": "bank and offices",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph on disk. Built 1957."
+   ]
+  }
+ }
+}

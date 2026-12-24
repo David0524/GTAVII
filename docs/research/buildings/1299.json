@@ -1,0 +1,488 @@
+[
+ {
+  "lot": "1-01299-0022",
+  "lotToday": null,
+  "bin": [
+   "1036174"
+  ],
+  "gameId": [
+   5800
+  ],
+  "address": "437 Lexington Avenue, NE corner of E 44th St",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 74.6,
+  "storeys": "about 18",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Tall dark brick office block with many small windows and set-back top floors, over a two to three storey base of light stone piers like a colonnade.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Alterations are recorded for 1970 and 2010."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01299-0023",
+  "lotToday": null,
+  "bin": [
+   "1036175"
+  ],
+  "gameId": [
+   5810
+  ],
+  "address": "137-145 East 44th Street",
+  "name": null,
+  "built": 1916,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 32.5,
+  "storeys": 10,
+  "footprint": "as in the game",
+  "use": "hotel or apartments",
+  "front": "Red brick with single and paired windows, stone band courses above the second floor and near the top, stone parapet; low stone base with a canopy.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Alterations are recorded for 1966 and 1998."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01299-0033",
+  "lotToday": null,
+  "bin": [
+   "1036177"
+  ],
+  "gameId": [
+   6082,
+   6081
+  ],
+  "address": "708 Third Avenue, NW corner of E 44th St",
+  "name": null,
+  "built": 1931,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 130.8,
+  "storeys": "about 35",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Setback tower of reddish brick with close rows of small windows, stepping in many times toward the top; the lower eight or so floors are a light gray grid of wide windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The light grid of the lower floors looks like later work; its date is not known, so it may or may not have been there in 1974."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01299-0037",
+  "lotToday": null,
+  "bin": [
+   "1036178"
+  ],
+  "gameId": [
+   5818
+  ],
+  "address": "710 Third Avenue",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2015,
+  "heightM": 18,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1036178",
+    "areaM2": 242,
+    "outline": [
+     [
+      582.5,
+      -1762.7
+     ],
+     [
+      582.5,
+      -1754.4
+     ],
+     [
+      553.5,
+      -1754.5
+     ],
+     [
+      553.5,
+      -1757.8
+     ],
+     [
+      553.5,
+      -1762.8
+     ],
+     [
+      582.5,
+      -1762.7
+     ]
+    ]
+   }
+  ],
+  "use": "bar, apartments above",
+  "front": "Old tenement of light painted brick, 4 windows wide, black fire escape down the middle, lintels and a dark bracketed cornice; bar sign and awning at the street.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 37",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: an Irish-style bar."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 5-storey tenement. The height agrees (demolition filing 5 storeys, 60 ft) but the real front and footprint are this house."
+ },
+ {
+  "lot": "1-01299-0038",
+  "lotToday": null,
+  "bin": [
+   "1036179"
+  ],
+  "gameId": [
+   5937
+  ],
+  "address": "712-714 Third Avenue",
+  "name": null,
+  "built": 1961,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 9.1,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "restaurant, shops",
+  "front": "Low white front: a long dark window band on the upper floor under a plain white parapet with signs; small shop fronts below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 38",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: a Chinese restaurant, a delicatessen, an off-track betting office."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01299-0040",
+  "lotToday": null,
+  "bin": [
+   "1036180"
+  ],
+  "gameId": [
+   5740
+  ],
+  "address": "716 Third Avenue, SW corner of E 45th St",
+  "name": null,
+  "built": 1938,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 4.4,
+  "storeys": 1,
+  "footprint": "as in the game",
+  "use": "shops",
+  "front": "One-storey corner shops with deep dark sign fascias and awnings wrapping the corner, more small shop signs to the south.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 40",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: a shoe shop, a delicatessen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01299-0041",
+  "lotToday": null,
+  "bin": [
+   "1036181"
+  ],
+  "gameId": [
+   6093,
+   6095
+  ],
+  "address": "150-156 East 45th Street",
+  "name": null,
+  "built": 1950,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 27.3,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Gray office block with continuous ribbon windows and plain flat spandrel bands on every floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 41",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Alteration recorded for 2020; the photograph is earlier."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01299-0048",
+  "lotToday": null,
+  "bin": [
+   "1036182"
+  ],
+  "gameId": [
+   5812
+  ],
+  "address": "132-138 East 45th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45,
+  "storeys": "about 12",
+  "footprint": "as in the game",
+  "use": "offices or lofts",
+  "front": "Dark brick block with small windows in regular rows; blank dark side wall toward the east carrying a large painted advertisement; a low dark wing beside it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01299-0051",
+  "lotToday": [
+   7501
+  ],
+  "bin": [
+   "1036183"
+  ],
+  "gameId": [
+   5748
+  ],
+  "address": "451-457 Lexington Avenue, SE corner of E 45th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2012,
+  "heightM": 6,
+  "storeys": 1,
+  "footprint": [
+   {
+    "bin": "1036183",
+    "areaM2": 498,
+    "outline": [
+     [
+      477.8,
+      -1785.2
+     ],
+     [
+      477.9,
+      -1763.9
+     ],
+     [
+      454.5,
+      -1764
+     ],
+     [
+      454.5,
+      -1785.3
+     ],
+     [
+      455.3,
+      -1785.3
+     ],
+     [
+      477.8,
+      -1785.2
+     ]
+    ]
+   }
+  ],
+  "use": "fast-food restaurant",
+  "front": "One storey on the corner: rough fieldstone walls with large dark windows under a deep red-orange sloped roof band with a flat dark edge.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 51",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The front may be a 1970s or 1980s remodelling; was it this way in summer 1974?",
+   "1980s sign: a hamburger chain."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 5-storey tenement of 18.7 m. A low restaurant stood on this corner (demolition filing: 2 storeys, 20 ft)."
+ },
+ {
+  "lot": "1-01299-0051",
+  "lotToday": [
+   7501
+  ],
+  "bin": [
+   "1036184"
+  ],
+  "gameId": [
+   5748
+  ],
+  "address": "447-449 Lexington Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2012,
+  "heightM": 6,
+  "storeys": 2,
+  "footprint": [
+   {
+    "bin": "1036184",
+    "areaM2": 214,
+    "outline": [
+     [
+      477.9,
+      -1763.9
+     ],
+     [
+      477.9,
+      -1754.7
+     ],
+     [
+      454.5,
+      -1754.8
+     ],
+     [
+      454.5,
+      -1764
+     ],
+     [
+      477.9,
+      -1763.9
+     ]
+    ]
+   }
+  ],
+  "use": "restaurant",
+  "front": "Two-storey narrow front with a row of tall oval frames along the parapet and beside the ground floor, a dark window band upstairs and a striped awning over the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01299/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1299 lot 53",
+    "date": "c. 1982-1987",
+    "shows": "this front, captioned lot 53",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record gives 15.2 m, the filing 20 ft.",
+   "Date of this front is not known.",
+   "1980s sign: a fast-food restaurant."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 5-storey tenement of 18.7 m. A 2-storey building stood here (demolition filing: 2 storeys, 20 ft)."
+ }
+]

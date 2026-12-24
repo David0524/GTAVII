@@ -1,0 +1,369 @@
+[
+ {
+  "lot": "1-00997-0001",
+  "lotToday": null,
+  "bin": [
+   "1022624"
+  ],
+  "gameId": [
+   1440
+  ],
+  "address": "1514-1530 Broadway, E side from W 44th to W 45th St",
+  "name": "Bond clothing store building",
+  "built": 1938,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.7,
+  "storeys": "about 2 to 3 tall storeys (record 4)",
+  "footprint": "as in the game",
+  "use": "shops, large roof signs",
+  "front": "Low commercial block: cream panel front with narrow vertical divisions and large dark letters, a deep dark cornice band, shop fronts and signboards along the street; a very large red advertising sign on a frame on the roof, more signs above.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00997/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 997 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game types it as a cast-iron loft; the front is a low panelled commercial block.",
+   "1980s signs: a clothing store's large letters on the front, an electronics maker on the roof, electronics shops. Which were up in 1974 is not checked.",
+   "The clothing store name in large letters on the 1980s front is \"BOND\". It is on Times Square: a dated picture of 1974 matters here."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00997-0001",
+  "lotToday": [
+   17
+  ],
+  "bin": [
+   "1022628"
+  ],
+  "gameId": [
+   260
+  ],
+  "address": "133-137 West 44th Street",
+  "name": null,
+  "built": 1938,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 1998,
+  "heightM": 9.1,
+  "storeys": 3,
+  "footprint": [
+   {
+    "bin": "1022628",
+    "areaM2": 609,
+    "outline": [
+     [
+      -464.7,
+      -1723.2
+     ],
+     [
+      -471.1,
+      -1723.1
+     ],
+     [
+      -474.6,
+      -1723.1
+     ],
+     [
+      -484.2,
+      -1723
+     ],
+     [
+      -484.4,
+      -1754.4
+     ],
+     [
+      -479.5,
+      -1754.4
+     ],
+     [
+      -479.5,
+      -1754.5
+     ],
+     [
+      -479.3,
+      -1754.5
+     ],
+     [
+      -468.8,
+      -1754.5
+     ],
+     [
+      -465.2,
+      -1754.5
+     ],
+     [
+      -465,
+      -1749.7
+     ],
+     [
+      -464.7,
+      -1723.2
+     ]
+    ]
+   }
+  ],
+  "use": "offices, shops below",
+  "front": "Low 1950s-style commercial front: two upper floors of wide metal windows between white piers, broad gray-green panel bands between and above them, dark ground floor with small shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00997/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 997 lot 17",
+    "date": "c. 1982-1987",
+    "shows": "this building, captioned lot 17",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The footprint record files it under lot 1 with a hotel's name; the photograph and filing are lot 17.",
+   "The game's other mass partly on this ground (277) belongs to the Hudson Theatre beside it.",
+   "1980s sign: a delicatessen and grocery."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 13-storey loft of 46.7 m here. A 3-storey commercial building, 30 ft in the 1997 demolition filing, stood here."
+ },
+ {
+  "lot": "1-00997-0010",
+  "lotToday": [
+   10
+  ],
+  "bin": [],
+  "gameId": [
+   277
+  ],
+  "address": "139-141 West 44th Street",
+  "name": "Hudson Theatre",
+  "built": "1902-1904",
+  "builtSource": "city landmark record",
+  "demolished": null,
+  "heightM": 23.2,
+  "storeys": "not seen",
+  "footprint": "not known",
+  "use": "theatre",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "lot.ts marks this footprint '1974: no, built 1988', but the landmark record dates the theatre to 1902-1904: it stood in 1974 and is the game's 23 m mass.",
+   "No photograph of it on disk. Landmark record: Beaux-Arts, limestone and granite."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00997-0010",
+  "lotToday": [
+   10
+  ],
+  "bin": [],
+  "gameId": [
+   2636,
+   2637,
+   569
+  ],
+  "address": "153 West 44th Street, through to W 45th St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "unknown",
+  "footprint": "not known",
+  "use": "cleared site in the 1980s",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00997/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 997 lot 10",
+    "date": "c. 1982-1987",
+    "shows": "the cleared site",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "What stood here in 1974? The rubble shows demolition shortly before the photograph, so the ground was probably not open.",
+   "The records list only the 1988 hotel and a 12 m footprint also dated 1988."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has two invented 12-storey lofts (40 and 43 m) and a 1-storey block. The 1980s photograph shows a freshly cleared site full of rubble, so what stood here in 1974 is not known."
+ },
+ {
+  "lot": "1-00997-0019",
+  "lotToday": null,
+  "bin": [
+   "1022629"
+  ],
+  "gameId": [
+   3234
+  ],
+  "address": "123 West 44th Street",
+  "name": "The Gerard",
+  "built": 1894,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.3,
+  "storeys": 13,
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Ornate hotel of light tan brick and stone: stacks of curved projecting bays and many small windows, bands and carved trim, a steep roof line with gables, rusticated stone base with shops.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00997/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 997 lot 19",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The pale tower behind is later."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00997-0023",
+  "lotToday": null,
+  "bin": [
+   "1022630"
+  ],
+  "gameId": [
+   3373
+  ],
+  "address": "111-121 West 44th Street",
+  "name": "Belasco Theatre",
+  "built": 1907,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.2,
+  "storeys": "about 3 tall levels and a set-back upper part",
+  "footprint": "as in the game",
+  "use": "theatre",
+  "front": "Neo-Georgian theatre of dark red brick with white stone: three tall round-arched windows between paired pilasters under a triangular pediment with an oval window, white corner quoins, a marquee over the entrance, and a higher brick block with an arched triple window behind at the right.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00997/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 997 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00997-0041",
+  "lotToday": [
+   41
+  ],
+  "bin": [],
+  "gameId": [
+   2503,
+   2504
+  ],
+  "address": "120 West 45th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "not known",
+  "use": "parking lot",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00997/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 997 lot 41",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was the lot already open in summer 1974? The records list only the 1988 tower."
+  ],
+  "verdict": "should not exist",
+  "why": "The game has an invented 14-storey loft (50 m) and a small shop. The 1980s photograph shows a parking lot with bare walls of the neighbors behind."
+ },
+ {
+  "lot": "1-00997-0047",
+  "lotToday": null,
+  "bin": [
+   "1022632"
+  ],
+  "gameId": [
+   3840
+  ],
+  "address": "132-134 West 45th Street",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 35.1,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Light gray-tan brick, single windows with lintels, black fire escape down the front, a cornice at the top, over a light stone base with round-arched windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00997/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 997 lot 47",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The ground floor is hidden by a sidewalk shed."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

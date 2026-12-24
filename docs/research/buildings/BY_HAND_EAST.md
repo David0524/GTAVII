@@ -20,3 +20,4 @@ of New York, the New York Public Library's own site. For a person with a browser
 | 841, lot 49 | Fifth Avenue, W 39th to W 40th (Kress store and two buildings beside the Knox Building) | Outlines, heights, fronts of 1974 |
 | 1278, lot 20 | Biltmore Hotel, Madison Avenue at E 43rd | Street-level picture of the 1970s |
 | 1258, lot 1 | 47-65 West 42nd Street at Sixth Avenue | The front before the glass one of about 1980 |
+| 997, lot 1 | 1514-1530 Broadway (Bond store), Times Square | Front and roof signs of 1974 |
