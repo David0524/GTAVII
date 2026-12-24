@@ -10,6 +10,8 @@ import { line } from './signs';
 
 type V3 = [number, number, number];
 const CLOTH: V3[] = [[0.3, 0.05, 0.05], [0.42, 0.33, 0.16], [0.06, 0.11, 0.2], [0.36, 0.34, 0.29], [0.12, 0.2, 0.13], [0.4, 0.16, 0.08], [0.2, 0.08, 0.17], [0.05, 0.05, 0.055], [0.34, 0.22, 0.22], [0.16, 0.25, 0.3]];
+/** seen through a dirty pane into a room far darker than the street: about half the light, half the color, and the pane's own gray over it */
+const behind = (c: V3): V3 => { const g = c[0] * 0.3 + c[1] * 0.5 + c[2] * 0.2; return [0, 1, 2].map((i) => (g * 0.45 + c[i] * 0.55) * 0.5 + 0.028) as V3; };
 const GOLD: V3 = [0.52, 0.37, 0.12];
 interface Win { s0: number; s1: number; y0: number; y1: number }
 /** the windows of one storey, as facade.ts lays them out */
@@ -30,17 +32,17 @@ export function tradeWindows(id: string, of: BuildingSpec, firms: string[]): Bui
           const use = rnd(fl, 1), cutters = use < 0.42, show = !cutters && use < 0.74, tubes = rnd(fl, 2) < 0.75;
           wins(of, f, L, fl).forEach((w, i) => {
             const W = w.s1 - w.s0, H = w.y1 - w.y0, c = (w.s0 + w.s1) / 2, q = rnd(fl * 40 + i, 3); if (W < 0.7) return; k.resetState();
-            const quad = (a: number, b: number, y0: number, y1: number, col: V3, d = D) => { k.col = col; k.wall('roofkit', Math.max(w.s0 + 0.05, a), Math.min(w.s1 - 0.05, b), y0, y1, d); };
-            if (tubes) for (const dy of W > 1.6 ? [0.2, 0.34] : [0.24]) { const x = rnd(i, fl + 9) * 0.1; quad(w.s0 + 0.12 + x, w.s1 - 0.12, w.y1 - dy - 0.035, w.y1 - dy, [0.82, 0.88, 0.86]); }
+            const quad = (a: number, b: number, y0: number, y1: number, col: V3, d = D) => { k.col = d > D + 0.0035 ? col : behind(col); k.wall('roofkit', Math.max(w.s0 + 0.05, a), Math.min(w.s1 - 0.05, b), y0, y1, d); };
+            if (tubes) for (const dy of W > 1.6 ? [0.2, 0.34] : [0.24]) { const x = rnd(i, fl + 9) * 0.1; quad(w.s0 + 0.12 + x, w.s1 - 0.12, w.y1 - dy - 0.035, w.y1 - dy, [1.25, 1.35, 1.3]); // (a tube is bright even by day) }
             if (q < 0.1 && firms.length && named < 6 && W > 0.85) { // the firm on the glass, gold leaf edged in black
               const [a, ...rest] = firms[(fl + fi + named) % firms.length].split(/ (?=\S+$)/), y = w.y0 + H * 0.3, h = Math.min(0.2, W * 0.13); k.col = [0.03, 0.028, 0.025]; line(k, a, c + 0.008, y - 0.008, D, h, W - 0.24); k.col = GOLD; line(k, a, c, y, D + 0.003, h, W - 0.24); if (rest.length) line(k, rest.join(' '), c, y - h * 1.15, D + 0.003, h * 0.62, W - 0.3); named++; return;
             }
             if (cutters && q < 0.6) { // bolts, ends out: hexagons in two or three rows on the sill
               const r = 0.085 + rnd(i, 4) * 0.02, n = Math.floor((W - 0.16) / (2 * r)), rows = 1 + Math.floor(rnd(i, 5) * 3);
-              for (let y = 0; y < rows; y++) for (let j = 0; j < n - y; j++) { if (rnd(i * 9 + j, fl + y) < 0.12 * (y + 1)) continue; const cx = w.s0 + 0.08 + r + (j + y / 2) * 2 * r, cy = w.y0 + 0.05 + r + y * r * 1.73; k.col = CLOTH[Math.floor(rnd(i * 7 + j, fl * 3 + y) * CLOTH.length)]; k.poly('roofkit', Array.from({ length: 6 }, (_, a): V3 => [cx + Math.cos((a * Math.PI) / 3) * r * 0.96, cy + Math.sin((a * Math.PI) / 3) * r * 0.96, D]), [0, 0, 1]); quad(cx - 0.018, cx + 0.018, cy - 0.018, cy + 0.018, [0.42, 0.33, 0.2], D + 0.003); }
+              for (let y = 0; y < rows; y++) for (let j = 0; j < n - y; j++) { if (rnd(i * 9 + j, fl + y) < 0.12 * (y + 1)) continue; const cx = w.s0 + 0.08 + r + (j + y / 2) * 2 * r, cy = w.y0 + 0.05 + r + y * r * 1.73; k.col = behind(CLOTH[Math.floor(rnd(i * 7 + j, fl * 3 + y) * CLOTH.length)]); k.poly('roofkit', Array.from({ length: 6 }, (_, a): V3 => [cx + Math.cos((a * Math.PI) / 3) * r * 0.96, cy + Math.sin((a * Math.PI) / 3) * r * 0.96, D]), [0, 0, 1]); quad(cx - 0.018, cx + 0.018, cy - 0.018, cy + 0.018, [0.42, 0.33, 0.2], D + 0.003); }
             } else if (show && q < 0.34) { // a dress form on its stand
               const x = c + (rnd(i, 6) - 0.5) * (W - 0.7), y = w.y0 + 0.02, P: [number, number][] = [[-0.2, 0.5], [0.2, 0.5], [0.12, 0.8], [0.17, 1.02], [0.16, 1.16], [0.05, 1.22], [0.045, 1.3], [-0.045, 1.3], [-0.05, 1.22], [-0.16, 1.16], [-0.17, 1.02], [-0.12, 0.8]]; const S = Math.min(1, (H - 0.45) / 1.3); if (S < 0.6) return;
-              const col: V3 = rnd(i, 7) < 0.5 ? [0.42, 0.36, 0.27] : CLOTH[Math.floor(rnd(i, 8) * CLOTH.length)]; quad(x - 0.015, x + 0.015, y, y + 0.52 * S, [0.06, 0.05, 0.045]); k.col = col; for (let a = 0; a < 5; a++) { const A = P[a + 1], B = P[a + 2], C = P[(11 - a) % 12], E = P[(12 - a) % 12]; k.poly('roofkit', [A, B, C, E].map(([u, v]): V3 => [x + u * S, y + v * S, D]), [0, 0, 1]); }
+              const col: V3 = rnd(i, 7) < 0.5 ? [0.42, 0.36, 0.27] : CLOTH[Math.floor(rnd(i, 8) * CLOTH.length)]; quad(x - 0.015, x + 0.015, y, y + 0.52 * S, [0.06, 0.05, 0.045]); k.col = behind(col); for (let a = 0; a < 5; a++) { const A = P[a + 1], B = P[a + 2], C = P[(11 - a) % 12], E = P[(12 - a) % 12]; k.poly('roofkit', [A, B, C, E].map(([u, v]): V3 => [x + u * S, y + v * S, D]), [0, 0, 1]); }
             } else if (show && q < 0.66) { // dresses on a rail
               const y1 = w.y0 + Math.min(H - 0.5, 1.45), n = Math.floor((W - 0.2) / 0.085), one = CLOTH[Math.floor(rnd(fl, i + 11) * CLOTH.length)]; quad(w.s0, w.s1, y1 + 0.05, y1 + 0.075, [0.3, 0.3, 0.29]);
               for (let j = 0; j < n; j++) { const v = 0.75 + rnd(j, i) * 0.4, x = w.s0 + 0.1 + j * 0.085; if (rnd(j, i + 5) < 0.12) continue; quad(x, x + 0.074, y1 - 0.75 - rnd(j, i + 3) * 0.3, y1 + 0.03, [one[0] * v, one[1] * v, one[2] * v]); }
