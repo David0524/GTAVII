@@ -867,7 +867,15 @@ export class MissionRuntime {
     // brought like anyone else, but not while he is still being followed: M5's Lisle took a cab, never stood at the hotel, and the picture failed every time
     const after = O.slice(a.idx, Math.max(a.idx, i - 1)).filter((x) => x.type === 'chase' || x.type === 'follow').map((x) => x.target), due = o.type === 'photo' ? [o.subject, o.with] : (st?.people ?? []).map((q) => q.who);
     if (this.host.agentBegin && after.some((w) => w && due.includes(w))) return;
-    const place = [o.at, o.marker, o.place, st?.place].find((r) => this.where(r)) ?? (o.place === 'here' ? undefined : this.placeBefore(a.def, i)), at = this.where(place) ?? this.host.player();
+    const place = [o.at, o.marker, o.place, st?.place].find((r) => this.where(r)) ?? (o.place === 'here' ? undefined : this.placeBefore(a.def, i)); let at: { x: number; z: number } = this.where(place) ?? this.host.player();
+    // a scene watched from afar, in which somebody stands 'behind' the one who was followed here: behind him, wherever he stopped, and so not before he has
+    // (M9: Lonnie stood at the corner itself, at Delphine's elbow, and told his boys what he was up to)
+    const shadow = st?.watch ? (st.people ?? []).find((q) => { const w = /\bbehind (\w+)/.exec(q.spot ?? '')?.[1]; return !!w && O[i - 1]?.type === 'follow' && !!O[i - 1].target?.endsWith(`.${w}`); }) : undefined;
+    if (shadow && this.host.agentState) {
+      if (a.idx < i) return;
+      const s = this.heldAgent ? this.host.agentState() : null, me = this.host.player();
+      if (s && s !== 'failed') { const dx = s.x - me.x, dz = s.z - me.z, d = Math.hypot(dx, dz) || 1; at = { x: s.x + dx / d * 3.5, z: s.z + dz / d * 3.5 }; }
+    }
     const go = (speakers: string[]) => {
       if (this.active !== a || this.staged?.key === key) return;
       const lead = leadAt(a.def, i) ?? this.host.player().lead, who = this.companionFor(a.def, i);
