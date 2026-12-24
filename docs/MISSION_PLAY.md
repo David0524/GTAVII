@@ -8,13 +8,13 @@ Branch `claude/mission-play-74`. Gameplay keeps M1, M2, M4 and the shared missio
 | Part | Commit |
 |---|---|
 | engine | d8ce430f |
-| gameplay (merged) | 40bc8de5 |
+| gameplay (merged) | b19dc540 |
 | interiors | a47533dd |
-| sim | e85aa73b |
+| sim | 750b1cd0 |
 | crowd (brings characters 792250e2e) | c3077b8a |
 | narrative | 4b8440e9 |
 | UI and cutscenes (brings gameplay's patches up to 62) | a42eeb91 |
-| gameplay patches on top | 63 to 76 |
+| gameplay patches on top | 63 to 80, and the job's car fix (gameplay's 81 to come) |
 
 Merged in this order onto the engine. Conflicts, and what was kept:
 - `IK.ts`, `CrowdRenderer.ts`, `src/gameplay/**`: this side (newer versions of the same fixes; `src/gameplay` is identical to the gameplay branch).
