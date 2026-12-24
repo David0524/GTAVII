@@ -18,6 +18,8 @@ export interface ClipInfo {
   cycles?: number; natural?: boolean;
   /** 'held': the hands are kept somewhere (pockets, behind the back, folded, on a stick) */
   arms?: string;
+  /** A first step: the way gone (m, on the neutral body) at each frame. */
+  dist?: number[];
 }
 
 export class Pose {
@@ -54,6 +56,8 @@ export class AnimLibrary {
   readonly clips: Clip[] = [];
   readonly byName = new Map<string, number>();
   restPelvisHeight = 0.92;
+  /** thigh and shin of the body the captured clips were made on */
+  legLength = 0;
 
   static async load(url: string): Promise<AnimLibrary> {
     const r = await fetch(url);
@@ -70,7 +74,7 @@ export class AnimLibrary {
   /** addContainer, decoded in ~8 ms slices across tasks (perf: one 396 ms task at load). */
   async addContainerAsync(buf: ArrayBuffer) {
     const c = await readContainerAsync(buf);
-    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight;
+    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight; else this.legLength = c.meta.legLength ?? 0;
     (c.meta.clips as ClipInfo[]).forEach((info, i) => {
       this.add(clipOf(c, info, i));
     });
@@ -79,7 +83,7 @@ export class AnimLibrary {
   /** Callers must have awaited formatReady() (load() does). */
   addContainer(buf: ArrayBuffer) {
     const c = readContainer(buf);
-    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight;
+    if (!c.meta.joints) this.restPelvisHeight = c.meta.restPelvisHeight; else this.legLength = c.meta.legLength ?? 0;
     (c.meta.clips as ClipInfo[]).forEach((info, i) => {
       this.add(clipOf(c, info, i));
     });
@@ -115,7 +119,8 @@ export class AnimLibrary {
     const c = this.clips[ci];
     const { frames, fps, duration, loop } = c.info;
     let tt = loop ? ((t % duration) + duration) % duration : Math.min(Math.max(t, 0), duration);
-    const fpos = Math.min(tt * fps, frames - 1);
+    // (a captured loop doesn't repeat its first frame at the end: the last one runs on into the first)
+    const fpos = loop && c.joints ? (tt * fps) % frames : Math.min(tt * fps, frames - 1);
     const f0 = Math.floor(fpos), f1 = loop ? (f0 + 1) % frames : Math.min(f0 + 1, frames - 1);
     const u = fpos - f0;
     const scale = c.rot instanceof Int16Array ? 1 / 32767 : 1;

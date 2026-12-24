@@ -1,6 +1,6 @@
 /**
  * Motion-capture walks for our rig: picks loopable strides out of long takes, cleans the feet, writes public/characters/moves.bin.
- *   npx tsx tools/characters/build-mocap.ts --src <folder with the 100STYLE .bvh files> [--only name,name] [--dry]
+ *   npx tsx tools/characters/build-mocap.ts --src <folder with the 100STYLE .bvh files> --accad <folder with the ACCAD .bvh files> [--only name,name] [--dry]
  * Source: 100STYLE (Mason, Starke and Komura 2022), CC BY 4.0; see docs/refs/movement.md.
  */
 import fs from 'node:fs';
@@ -9,10 +9,10 @@ import * as THREE from 'three';
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../../src/characters/rig.ts';
 import { readContainer, formatReady, writeContainer, type BlobFilter } from '../../src/characters/format.ts';
 import { parseBvh } from './lib/bvh.ts';
-import { Retargeter, MAP_100STYLE, BODY_JOINTS, type Take, type Calib } from './lib/retarget.ts';
+import { Retargeter, MAP_100STYLE, MAP_ACCAD, BODY_JOINTS, type Take, type Calib } from './lib/retarget.ts';
 
 const args = process.argv.slice(2), arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
-const SRC = arg('src', ''), OUT = path.resolve(import.meta.dirname, '../../public/characters'), only = arg('only', ''), FPS = 30;
+const SRC = arg('src', ''), OUT = path.resolve(import.meta.dirname, '../../public/characters'), ACCAD = arg('accad', ''), only = arg('only', ''), FPS = 30;
 /** name: the style's file, the pace wanted (m/s on our body; the takes speed up and slow down), full strides kept */
 export interface Spec {
   name: string; style: string; take?: string; speed: number; cycles?: number;
@@ -122,10 +122,49 @@ function temper(L: Loop, spec: Spec, mean: THREE.Quaternion[]) {
   const D = new Map(TR.map((j) => [j, back(j, po)])), A = new Map(AR.map((j) => [j, spec.arms ? D.get(JI.spine_03)! : back(j, ca)]));
   for (const w of L.W) { for (const j of TR) w[j] = D.get(j)!.clone().multiply(w[j]); for (const j of AR) { if (sw !== 1) w[j] = M.get(j)!.clone().slerp(w[j], sw); w[j] = A.get(j)!.clone().multiply(w[j]); } }
 }
+/** legs solved to the cleaned ankles, then stored as local rotations and the pelvis's offset from its rest place */
+function encode(W: THREE.Quaternion[][], pel: THREE.Vector3[], ank: Record<'l' | 'r', THREE.Vector3[]>) {
+  const rot = new Int16Array(W.length * BODY_JOINTS.length * 4), pq = new Int16Array(W.length * 3), prev = new Map<number, THREE.Quaternion>(); let kneeMax = 0, short = 0; const n = W.length;
+  for (let f = 0; f < n; f++) {
+    // never over-reach: the pelvis gives way before a foot is pulled off its spot
+    for (let it = 0; it < 4; it++) { let m = 0; for (const s of ['l', 'r'] as const) m = Math.max(m, R.solveLeg(W[f].slice(), pel[f], s, ank[s][f])); if (m < 1e-3) break; pel[f].y -= m * 0.8; short = Math.max(short, m); }
+    for (const s of ['l', 'r'] as const) R.solveLeg(W[f], pel[f], s, ank[s][f]);
+    const q = R.locals(W[f]); kneeMax = Math.max(kneeMax, 2 * Math.acos(Math.min(1, Math.abs(q[JI.calf_l].w))));
+    BODY_JOINTS.forEach((j, i) => { const c = q[j], p = prev.get(j); if (p ? p.dot(c) < 0 : c.w < 0) c.set(-c.x, -c.y, -c.z, -c.w); prev.set(j, c); const o = (f * BODY_JOINTS.length + i) * 4; rot[o] = fine(c.x); rot[o + 1] = fine(c.y); rot[o + 2] = fine(c.z); rot[o + 3] = fine(c.w); });
+    // the pelvis from its rest place, in tenths of a millimetre
+    pq[f * 3] = Math.round((pel[f].x - R.rest[JI.pelvis].x) * 1e4); pq[f * 3 + 1] = Math.round((pel[f].y - R.rest[JI.pelvis].y) * 1e4); pq[f * 3 + 2] = Math.round(pel[f].z * 1e4);
+  }
+  return { rot, pq, kneeMax, short };
+}
+/**
+ * A first step: from standing still to the strike of a foot at walking pace. Stored with the way gone at each frame (`dist`), so the game
+ * plays it by distance and the planted foot holds at any acceleration.
+ */
+function firstStep(name: string, file: string): Out {
+  const RA = new Retargeter(rest, MAP_ACCAD), b = parseBvh(fs.readFileSync(path.join(ACCAD, `${file}.bvh`), 'utf8')), T = RA.take(b, RA.calibrateAt(b, 5)), path_ = pathOf(T), on = { l: contacts(T, 'l'), r: contacts(T, 'r') };
+  const speed = (f: number) => (path_.s[Math.min(T.frames - 1, f + 3)] - path_.s[Math.max(0, f - 3)]) / (6 * T.dt), first = (s: 'l' | 'r') => { for (let f = 0; f < T.frames; f++) if (!on[s][f]) return f; return T.frames; };
+  const lead = first('l') < first('r') ? 'l' : 'r', lift = first(lead), from = Math.max(0, lift - 9); let to = -1; for (const f of strikes(on.l)) if (f > lift && speed(f) > 0.7) { to = f; break; }
+  if (to < 0) throw new Error(`${name}: never gets going`);
+  const dx = path_.x[to] - path_.x[from], dz = path_.z[to] - path_.z[from], dir = Math.atan2(dx, dz), un = new THREE.Quaternion().setFromAxisAngle(YAX, -dir), along = (x: number, z: number) => (x - path_.x[from]) * Math.sin(dir) + (z - path_.z[from]) * Math.cos(dir), across = (x: number, z: number) => (x - path_.x[from]) * Math.cos(dir) - (z - path_.z[from]) * Math.sin(dir);
+  const n = to - from + 1, dist: number[] = []; for (let f = from; f <= to; f++) dist.push(Math.max(dist.length ? dist[dist.length - 1] : 0, along(path_.x[f], path_.z[f])));
+  const W: THREE.Quaternion[][] = [], pel: THREE.Vector3[] = [], ank: Record<'l' | 'r', THREE.Vector3[]> = { l: [], r: [] }, at = (p: THREE.Vector3, i: number) => new THREE.Vector3(across(p.x, p.z), p.y, along(p.x, p.z) - dist[i]);
+  for (let i = 0; i < n; i++) { const w = T.world[from + i].map((q) => un.clone().multiply(q)); w[0].identity(); W.push(w); pel.push(at(T.pelvis[from + i], i)); for (const s of ['l', 'r'] as const) ank[s].push(at(T.ankle[s][from + i], i)); }
+  // feet: each stand holds one spot of the ground until the heel comes up
+  const ival: Record<'l' | 'r', [number, number][]> = { l: [], r: [] };
+  for (const s of ['l', 'r'] as const) for (let i = 0; i < n;) {
+    if (!on[s][from + i]) { i++; continue; } let e = i; while (e < n && on[s][from + e]) e++; const g = rest[JI[`foot_${s}`]][1]; let off = i; while (off < e && (off < i + 2 || ank[s][off].y < g + 0.025)) off++;
+    const mid = Math.floor((i + off) / 2), X = ank[s][mid].x, Z = ank[s][mid].z + dist[mid], cx = (k: number) => X - ank[s][k].x, cz = (k: number) => Z - ank[s][k].z - dist[k], end = [cx(off - 1), cz(off - 1)];
+    for (let k = i; k < off; k++) { const a = cx(k), c = cz(k); ank[s][k].x += a; ank[s][k].z += c; } for (let k = off; k < Math.min(n, off + 5); k++) { const w = 1 - ease((k - off + 1) / 5); ank[s][k].x += end[0] * w; ank[s][k].z += end[1] * w; }
+    ival[s].push([i / (n - 1), (off - 1) / (n - 1)]); i = e;
+  }
+  const { rot, pq, kneeMax, short } = encode(W, pel, ank);
+  console.log(name.padEnd(16), `${((n - 1) / FPS).toFixed(2)}s, ${dist[n - 1].toFixed(2)} m, ${lead} foot first, ends at ${speed(to).toFixed(2)} m/s, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm`);
+  return { info: { name, src: `ACCAD ${file} ${from}-${to}`, duration: (n - 1) / FPS, frames: n, fps: FPS, loop: false, speed: +speed(to).toFixed(3), travel: [0, 0, +dist[n - 1].toFixed(3)], contacts: ival, natural: true, dist: dist.map((d) => +d.toFixed(4)) }, rot, pel: pq };
+}
 function finish(spec: Spec, L: Loop): Out {
   const { W, pel, ank, m, N, v } = L, n = m * N, dist = v * n, speed = v * FPS;
   // clean feet: while the ankle rests it stays on one spot of the ground (the root moves over it at the clip's speed)
-  const ival: Record<'l' | 'r', [number, number][]> = { l: [], r: [] }; let slid = 0, slidN = 0, short = 0;
+  const ival: Record<'l' | 'r', [number, number][]> = { l: [], r: [] }; let slid = 0, slidN = 0;
   for (const s of ['l', 'r'] as const) {
     const st = L.on[s], g = rest[JI[`foot_${s}`]][1], still = st.map((c, f) => c && ank[s][f].y < g + 0.035);
     const start = st.findIndex((c, f) => c && !st[(f + n - 1) % n]); if (start < 0) throw new Error(`${spec.name}: ${s} never lifts`);
@@ -144,16 +183,7 @@ function finish(spec: Spec, L: Loop): Out {
       i += len;
     }
   }
-  const rot = new Int16Array(n * BODY_JOINTS.length * 4), pq = new Int16Array(n * 3), prev = new Map<number, THREE.Quaternion>(); let kneeMax = 0;
-  for (let f = 0; f < n; f++) {
-    // never over-reach: the pelvis gives way before a foot is pulled off its spot
-    for (let it = 0; it < 4; it++) { let m = 0; for (const s of ['l', 'r'] as const) m = Math.max(m, R.solveLeg(W[f].slice(), pel[f], s, ank[s][f])); if (m < 1e-3) break; pel[f].y -= m * 0.8; short = Math.max(short, m); }
-    for (const s of ['l', 'r'] as const) R.solveLeg(W[f], pel[f], s, ank[s][f]);
-    const q = R.locals(W[f]); kneeMax = Math.max(kneeMax, 2 * Math.acos(Math.min(1, Math.abs(q[JI.calf_l].w))));
-    BODY_JOINTS.forEach((j, i) => { const c = q[j], p = prev.get(j); if (p ? p.dot(c) < 0 : c.w < 0) c.set(-c.x, -c.y, -c.z, -c.w); prev.set(j, c); const o = (f * BODY_JOINTS.length + i) * 4; rot[o] = fine(c.x); rot[o + 1] = fine(c.y); rot[o + 2] = fine(c.z); rot[o + 3] = fine(c.w); });
-    // the pelvis from its rest place, in tenths of a millimetre
-    pq[f * 3] = Math.round((pel[f].x - R.rest[JI.pelvis].x) * 1e4); pq[f * 3 + 1] = Math.round((pel[f].y - R.rest[JI.pelvis].y) * 1e4); pq[f * 3 + 2] = Math.round(pel[f].z * 1e4);
-  }
+  const { rot, pq, kneeMax, short } = encode(W, pel, ank);
   const dur = n / FPS, spm = (2 * N) / dur * 60;
   console.log(spec.name.padEnd(16), `${dur.toFixed(2)}s ${speed.toFixed(2)} m/s ${spm.toFixed(0)} steps/min, stride ${(dist / N).toFixed(2)} m, ${L.note}, foot slide before cleaning ${(slid / Math.max(1, slidN) * 100).toFixed(1)} cm/s, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm, contacts l${ival.l.length} r${ival.r.length}`);
   return { info: { name: spec.name, src: `100STYLE ${L.src}${spec.upper ? `, upper body ${spec.upper}` : ''}`, duration: dur, frames: n, fps: FPS, loop: true, speed: +speed.toFixed(3), travel: [0, 0, +dist.toFixed(3)], contacts: ival, cycles: N, natural: true, ...(spec.arms ? { arms: spec.arms } : {}) }, rot, pel: pq };
@@ -161,8 +191,9 @@ function finish(spec: Spec, L: Loop): Out {
 
 const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames), clips: Out[] = [], loop = (s: Spec) => strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)), plain = loop(SPECS[0]), mean = plain.W[0].map((_, j) => meanQ(plain.W.map((w) => w[j])));
 for (const s of SPECS) if (!only || only.split(',').includes(s.name)) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); temper(L, s, mean); clips.push(finish(s, L)); }
+if (ACCAD) for (const [n, f] of [['start_a', 'Male1_B1_StandToWalk'], ['start_b', 'Female1_B01_StandToWalk']]) clips.push(firstStep(n, f));
 const blobs: Record<string, ArrayBufferView> = {}, filters: Record<string, BlobFilter> = {};
 clips.forEach((c, i) => { blobs[`rot_${i}`] = c.rot; filters[`rot_${i}`] = { kind: 'delta', stride: BODY_JOINTS.length * 4, seg: c.rot.length }; blobs[`pel_${i}`] = c.pel; filters[`pel_${i}`] = { kind: 'delta', stride: 3, seg: c.pel.length }; });
-const bin = writeContainer({ version: 2, source: '100STYLE (Mason, Starke, Komura 2022), CC BY 4.0, retargeted, looped and cleaned', numJoints: NUM_JOINTS, joints: BODY_JOINTS.map((j) => JOINTS[j].name), restPelvisHeight: R.rest[JI.pelvis].y, clips: clips.map((c) => c.info) }, blobs, filters);
+const bin = writeContainer({ version: 2, source: '100STYLE (Mason, Starke, Komura 2022), CC BY 4.0; ACCAD Open Motion Project (The Ohio State University), CC BY 3.0; retargeted, looped and cleaned', numJoints: NUM_JOINTS, joints: BODY_JOINTS.map((j) => JOINTS[j].name), restPelvisHeight: R.rest[JI.pelvis].y, legLength: +(R.off[JI.calf_l].length() + R.off[JI.foot_l].length()).toFixed(5), clips: clips.map((c) => c.info) }, blobs, filters);
 const zlib = await import('node:zlib'); console.log(`${clips.length} clips, ${bin.length} bytes, gzip ${zlib.gzipSync(bin, { level: 9 }).length}, brotli ${zlib.brotliCompressSync(bin).length}`);
 if (!args.includes('--dry')) { fs.writeFileSync(path.join(OUT, 'moves.bin'), bin); console.log('wrote moves.bin'); }
