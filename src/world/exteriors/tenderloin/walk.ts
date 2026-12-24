@@ -9,7 +9,7 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { cresting, mansard, roofOf, tower, type Lod, type P2, type V3 } from './roofs';
+import { corniceJoint, cresting, mansard, roofOf, tower, type Lod, type P2, type V3 } from './roofs';
 import { drawSign, line } from './signs';
 
 const LIME: MatKey = 'limestone_smooth';
@@ -41,6 +41,7 @@ const gilsey: BuildingSpec = {
 };
 const gilseyTop = part('tl_gilsey_top', gilsey, G_TOP, (k, oy, lod, t) => {
   const run = [GA, GB, GC, GD, GE, GF], y0 = G_WALL + G_CORN, q = mansard(k, oy, lod, t, run, y0, G_MAN, 1.9, { every: 3.5, rows: 2, w: 2.0, tall: 2.5, skip: (e) => e === 1 });
+  for (const p of [GB, GC, GD, GE]) corniceJoint(k, oy, p, G_WALL, G_CORN, 1.0);
   // the corner tower: slate to a flat top with cresting, a hooded pair of windows, the clock over them
   const { fr, L } = t.frameFor(GB, GC, oy), m = L / 2, yc = y0 + 7.6; tower(k, oy, lod, t, GB, GC, -0.9, L + 0.9, y0, G_MAN + 3.6, { deep: 6.2, draw: 1.5 });
   k.f = fr; k.resetState(); k.grime = 0.8; const rim: MatKey = 'paint'; k.lathe(rim, [m, yc, -0.95], [0, 0, 1], [[1.35, 0], [1.35, 0.55], [1.12, 0.62]], lod ? 16 : 24, [false, false]);

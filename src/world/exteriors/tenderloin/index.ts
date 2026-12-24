@@ -2,11 +2,13 @@
  *  buildings are their own files; the rest is the row kit over fronts.ts (tools/exteriors/rowdata.ts), one hero group a run of street front
  *  (rows.ts), so a corner house's two fronts change detail by their own street. */
 import type { BuildingSpec } from '../facade';
+import type { V3 } from './roofs';
 import { rowSpec, type RowPrev } from '../rowKit';
 import { CORWIN, CORWIN_GROUPS } from './corwin';
 import { TENDERLOIN_FRONTS } from './fronts';
 import type { RowFront } from '../rowFronts';
 import { GRAND, GRAND_GROUPS } from './grand';
+import { NAMES } from './names';
 import { TENDERLOIN_ROWS } from './rows';
 import { WALK, WALK_GROUPS } from './walk';
 import { MARTINGALE, MARTINGALE_GROUPS } from './martingale';
@@ -33,17 +35,31 @@ const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
 const READY = /^t_(?!fifth|w2[789][ns]_5b|w3[0123][ns]_5b)/, NOT_MINE = new Set([152, 434, 444, 645, 1368, 1390, 1482, 2068, 2460, 3704, 4910]);
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND, ...WALK, ...MARTINGALE].map((s) => [s.id, s]));
 export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS, ...MARTINGALE_GROUPS };
+/** the trades' boards over the second floor: narrative's names in turn along a block, on about every other house, then plain trades as those blocks had */
+const PLAIN_TRADES: Record<string, string[]> = { w28_67: ['CUT FLOWERS', 'PLANTS · FERNS', 'FLORISTS SUPPLIES', 'ROSES', 'WREATHS · RIBBON'], w27_67: ['PALMS · PLANTS', 'CUT FLOWERS'], w30_67: ['FURS', 'RAW SKINS', 'FUR STORAGE'], w29_67: ['FURS', 'FUR TRIMMINGS', 'LININGS'], w29_b6: ['WIGS', 'IMPORTS'], w30_b6: ['NOVELTIES', 'TOYS · GIFTS'], w32_b6: ['HANDBAGS', 'JEWELRY'] };
+const BOARDS: [V3, V3][] = [[[0.5, 0.47, 0.38], [0.05, 0.09, 0.05]], [[0.05, 0.1, 0.07], [0.58, 0.52, 0.38]], [[0.26, 0.05, 0.04], [0.58, 0.54, 0.44]], [[0.045, 0.06, 0.11], [0.56, 0.54, 0.48]], [[0.52, 0.4, 0.1], [0.05, 0.045, 0.04]], [[0.45, 0.45, 0.43], [0.3, 0.04, 0.035]]];
+const turn = new Map<string, number>();
+function boardsFor(run: string, faces: { id: number; spec: BuildingSpec; i: number }[]): WallSign[] {
+  const block = /^t_(w\d\d)[ns]_(67|b6|w7)/.exec(run); if (!block || SIGNS[run]) return []; const key = `${block[1]}_${block[2]}`, names = (NAMES[key] ?? []).map((q) => q[0]), more = PLAIN_TRADES[key] ?? [], out: WallSign[] = [];
+  for (const { id, spec, i } of faces) {
+    const f = spec.faces[i], L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), n = turn.get(key) ?? 0; if (L < 6 || spec.floors.length < 4 || (n && id % 3 === 0)) continue;
+    const text = names[n] ?? (more.length && id % 2 ? more[(n + id) % more.length] : null); if (!text) continue; turn.set(key, n + 1);
+    const w = Math.min(L - 1, Math.max(4.5, text.length * 0.62)), [ground, ink] = BOARDS[(id * 7 + n) % BOARDS.length];
+    out.push({ a: f.a, b: f.b, s: L / 2, y: spec.floors[0].h + spec.floors[1].h - 0.55, w, h: 0.92, lines: [text], style: 'board', ground, ink, out: spec.piers ? 0.26 : 0.16 });
+  }
+  return out;
+}
 const whole = new Map<number, BuildingSpec>();
 for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
-  if (!READY.test(run)) continue; let prev: RowPrev | undefined; const ids: string[] = [];
+  if (!READY.test(run)) continue; let prev: RowPrev | undefined; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];
   for (const [id, i] of list) {
     if (NOT_MINE.has(id)) continue;
     let spec = whole.get(id);
     if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? [])]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; whole.set(id, (spec = r.spec)); }
-    const f = spec.faces[i], pid = `tl${id}_${i}`; ids.push(pid);
-    AREA_BUILDINGS[pid] = { ...spec, id: pid, faces: [f], lots: i ? [] : spec.lots, seat: spec.faces.flatMap((q) => [q.a, q.b]), bbox: [Math.min(f.a[0], f.b[0]), Math.max(f.a[0], f.b[0]), Math.min(f.a[1], f.b[1]), Math.max(f.a[1], f.b[1])] };
+    const f = spec.faces[i], pid = `tl${id}_${i}`; ids.push(pid); built.push({ id, spec, i });
+    AREA_BUILDINGS[pid] = { ...spec, id: pid, faces: [f], lots: i ? [] : spec.lots, seat: [...spec.faces, ...(id === 3853 ? spec.lots ?? [] : [])].flatMap((q) => [q.a, q.b]) /* (3853 runs through a sloping block: its street ends alone sit 21 cm high) */, bbox: [Math.min(f.a[0], f.b[0]), Math.max(f.a[0], f.b[0]), Math.min(f.a[1], f.b[1]), Math.max(f.a[1], f.b[1])] };
   }
   if (!ids.length) continue;
-  const g = SIGNS[run]; if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
+  const hung = boardsFor(run, built), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   AREA_GROUPS[run] = ids;
 }

@@ -35,6 +35,10 @@ export function tower(k: Kit, oy: number, lod: Lod, t: FacadeTools, a: P2, b: P2
   k.grime = 0.8; k.box('roof', s0 + i - 0.2, s1 - i + 0.2, y1 - 0.1, y1 + 0.45, D + i - 0.2, -i + 0.2, []);
   if (lod < 2 && o.dormer !== false) dormer(k, t, (s0 + s1) / 2, y0 + 0.5, 0.2, 1.7, 3.1, 0.4);
 }
+/** a bracketed cornice stops square at the end of each front: a drum of its own metal fills the notch where two fronts meet at an angle */
+export function corniceJoint(k: Kit, oy: number, p: P2, y: number, h: number, proj: number) {
+  k.f = { ox: p[0], oy, oz: p[1], tx: 1, tz: 0, nx: 0, nz: 1 }; k.resetState(); k.grime = 0.8; k.cyl('paint', 0, 0, y, y + h * 0.62, 0.13, 0.13, 8, [true, false]); k.grime = 0.7; k.cyl('paint', 0, 0, y + h * 0.62, y + h * 0.78, proj * 0.8, proj * 0.8, 14, [true, false]); k.grime = 0.85; k.cyl('paint', 0, 0, y + h * 0.78, y + h, proj, proj, 14, [true, true]);
+}
 /** iron cresting: a rail and spikes along a line */
 export function cresting(k: Kit, s0: number, s1: number, y: number, d: number, lod: Lod) {
   if (lod === 2) return; k.resetState(); k.grime = 0.7; k.bar('iron', [s0, y + 0.12, d], [s1, y + 0.12, d], 0.04); k.bar('iron', [s0, y + 0.5, d], [s1, y + 0.5, d], 0.03);

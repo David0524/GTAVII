@@ -9,6 +9,7 @@
 import type { BuildingSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
+import { corniceJoint } from './roofs';
 import { drawSign, line } from './signs';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
@@ -86,6 +87,7 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     const q = t.frameFor(a, b, oy), y2 = SHOP_H + 2 * H, L = q.L; k.f = q.fr; k.resetState();
     for (const e of ends) for (let y = y2, i = 0; y < SHOP_H + 10 * H - 0.1; y += H / (lod === 2 ? 4 : 7), i++) { const w = i % 2 ? 0.95 : 0.62, h = H / (lod === 2 ? 4 : 7) - (lod === 2 ? 0 : 0.035); k.grime = 0.85 + ((i * 7) % 5) * 0.03; const c0 = e ? L - w : 0; if (lod === 2) k.wall(LIME, c0, c0 + w, y, y + h, 0.012); else k.box(LIME, c0, c0 + w, y, y + h, 0, 0.05, ['back', 'top', e ? 'right' : 'left']); }
   }
+  for (const p of [B, C]) corniceJoint(k, oy, p, SHOP_H + 10 * H, 1.9, 1.35);
   k.f = fr; k.resetState();
   // ---- the vertical sign: a sheet-steel box on brackets, red neon tubes over painted letters, both faces
   const { s: S, y0, y1, in: di, out: dq } = SIGN, w = dq - di, th = 0.17, n = WORD.length, pitch = (y1 - y0 - 0.9) / n, lh = pitch * 0.72;
