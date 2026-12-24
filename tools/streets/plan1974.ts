@@ -18,7 +18,8 @@ export interface Patch {
   /** roadway that goes back to sidewalk, before anything is paved */ close?: Poly[];
   /** strips that together cover the open asphalt, for the ground's looks (src/world/streets/roadFields.ts) */ fields?: { w: number; p: number[]; x?: 1 }[];
   /** furniture that would stand in the new roadway: from x, z to x, z */ moves?: [number, number, number, number][];
-  /** the center line as it ran before: what stands at its curbs moves sideways as far as the new line lies from it */ follow?: P[];
+  /** the center line as it ran before: what stands at its curbs moves sideways as far as the new line lies from it */ follow?: P[]; /** and how wide it was */ followW?: number;
+  /** crossings that slide along the other street: from x, z to x, z */ nodes?: [number, number, number, number][];
   /** where today's paint goes */ wipe?: Poly[];
   /** today's park beds and paths that were plain sidewalk; what public/data/parks.json has there goes too */ flat?: Poly[];
   /** open asphalt besides the streets' own strips */ pave?: Poly[];
@@ -31,7 +32,24 @@ const corner = (c: P, a: P, b: P, len: number): Poly => { const A: P = [c[0] + a
 const CROSS: P = [-18.6, -116.1];
 /** Broadway's crossings from W 27th to W 32nd, south to north. Between them the city bent the roadway up to 3 m aside after 2009 */
 const BWAY: P[] = [[-128.3, -350.4], [-158.8, -429.2], [-189.4, -509], [-219.8, -587.3], [-250, -666], [-280.9, -745.5]];
+/** a street laid anew through its crossings `at` (south to north), `w` wide, in place of today's pieces that begin at `drop`; everything between the crossings that was roadway goes back to
+ *  sidewalk first. `ends`: half the first and the last cross street. A crossing that moves takes the other street's corner point along */
+function midway(at: P[], w: number, follow: P[], followW: number, ends: [number, number], drop: P[], nodes: [number, number, number, number][] = []): Patch {
+  const x = (l: P[], z: number) => { for (let i = 1; i < l.length; i++) if (z <= l[i - 1][1] && z >= l[i][1]) return l[i - 1][0] + ((l[i][0] - l[i - 1][0]) * (z - l[i - 1][1])) / (l[i][1] - l[i - 1][1] || 1); return NaN; }, last = at.length - 1;
+  return { drop: drop.map(([a, b]) => ['Broadway', a, b]), follow, followW, streets: at.slice(1).map((n, i) => ({ n: 'Broadway', c: 'secondary', w, o: 1, p: [...n, ...at[i]] })),
+    nodes: [...at.flatMap(([a, z]): [number, number, number, number][] => { const o = follow.find((q) => Math.abs(q[1] - z) < 0.05); return o && Math.abs(o[0] - a) > 0.05 ? [[o[0], o[1], a, z]] : []; }), ...nodes],
+    close: at.slice(1).map((n, i): Poly => { const a = at[i][1] - (i ? 5.3 : ends[0]), b = n[1] + (i + 1 === last ? ends[1] : 5.3), zs = [a, a + (b - a) / 3, a + (2 * (b - a)) / 3, b], l = zs.map((z): P => [Math.min(x(at, z), x(follow, z)) - 11.5, z]), r = zs.map((z): P => [Math.max(x(at, z), x(follow, z)) + 11.5, z]); return [[...l, ...r.reverse()]]; }) };
+}
 export const PATCHES: Record<string, Patch> = {
+  // The same stretch once more, now with the curbs of the aerial of 1996: 13.4 m (44 feet) wide, a meter further east, so that both sidewalks get their share. SEEN 1996
+  broadway27: midway([[-127.3, -350.4], [-157.8, -429.2], [-188.4, -509], [-218.8, -587.3], [-249, -666], [-279.9, -745.5]], 13.4, BWAY, 15, [5.3, 5.3], BWAY.slice(1)),
+  // Broadway from W 35th to W 42nd: midway between the house fronts and 17.5 m wide with its parking lanes, wherever the aerial of 1996 shows it out of the shade; today's line
+  // strays up to 5 m from there, for the plazas of 2008 and after. GUESSED the same in 1974
+  broadway35: { ...midway([[-379.6, -993.5], [-409, -1071.7], [-438.4, -1150.3], [-463.8, -1226], [-488.3, -1308.8], [-509.2, -1385.2], [-531.4, -1464.4], [-557.5, -1548.9]], 17.5,
+    [[-379.6, -993.5], [-382.3, -999.9], [-398.2, -1037], [-410.3, -1064.2], [-413.6, -1071.7], [-416.2, -1078.8], [-440, -1142.6], [-442.9, -1150.3], [-445.2, -1157.3], [-465.5, -1220.8], [-466.4, -1226], [-468.3, -1236.4], [-475.3, -1261.1], [-477.7, -1277.5], [-483.3, -1298.7], [-486, -1308.8], [-487.8, -1315.4], [-505.5, -1378.4], [-507.2, -1385.1], [-512, -1385.2], [-514.2, -1393.4], [-532.1, -1457.1], [-534.2, -1464.4], [-536.1, -1471.4], [-554.3, -1537.5], [-557.5, -1548.9]], 15, [5.3, 9.3],
+    [[-413.6, -1071.7], [-442.9, -1150.3], [-466.4, -1226], [-486, -1308.8], [-507.2, -1385.2], [-534.2, -1464.4], [-557.5, -1548.9]], [[-512, -1385.2, -509.2, -1385.2], [-507.2, -1385.2, -509.2, -1385.2]]),
+    // planters of the later plaza by W 36th; one pair of crosswalks at W 40th, where today's map has two crossings
+    flat: [box(-414, -1106, -400, -1085)], wipe: [box(-531, -1390.5, -488, -1379.8)], lines: [-522.9, -519.9, -498.5, -495.5].map((x) => ({ w: 0.3, at: [[x, -1390.2], [x, -1380.2]] as P[] })) },
   // Broadway through the Tenderloin: one straight roadway along the house fronts, 159 degrees on the compass of this map from end to end. INFERRED: the houses
   // stand in that line and the crossings lie on it; the bends belong to the traffic plans of 2009 and after
   broadway: {
@@ -152,6 +170,8 @@ export function apply(given: Patch, dir = 'public/data') {
   const patch: Patch = { ...given, close: round(given.close), pave: round(given.pave), islands: round(given.islands), flat: round(given.flat), wipe: round(given.wipe) };
   const file = `${dir}/streets.json`, streets = JSON.parse(fs.readFileSync(file, 'utf8')) as Street[], world = JSON.parse(fs.readFileSync(`${dir}/world.json`, 'utf8')), S = world.chunkSize as number;
   const add = patch.streets.filter((s) => !streets.some((q) => q.n === s.n && String(q.p) === String(s.p))), lines = patch.streets.map((s) => ({ half: s.w / 2, pts: s.p.flatMap((_, i) => (i % 2 ? [] : [[s.p[i], s.p[i + 1]] as P])) }));
+  if (patch.nodes && add.length) for (const q of streets) for (let k = 0; k < q.p.length; k += 2) for (const [a, b, c, d] of patch.nodes) if (Math.hypot(q.p[k] - a, q.p[k + 1] - b) < 0.12 && !patch.drop?.some(([n, x, z]) => q.n === n && Math.hypot(q.p[0] - x, q.p[1] - z) < 0.2)) { q.p[k] = c; q.p[k + 1] = d; break; }
+  if (patch.nodes && add.length) for (const q of streets) for (let k = 2; k < q.p.length; k += 2) if (q.p.length > 4 && q.p[k] === q.p[k - 2] && q.p[k + 1] === q.p[k - 1]) { q.p.splice(k, 2); k -= 2; }
   const drop = (q: Street) => !!patch.drop?.some(([n, x, z]) => q.n === n && Math.hypot(q.p[0] - x, q.p[1] - z) < 0.2), kept = streets.filter((q) => !drop(q)), close = patch.close ?? [];
   const laid = union([...bufferLines(lines), ...(patch.pave ?? [])]), strip = patch.islands?.length ? difference(laid, patch.islands) : laid, touched = patch.close || patch.pave || patch.wipe ? union([...bufferClose([...(patch.pave ?? []), ...close]), ...(patch.wipe ?? [])]) : [], strokes = add.length ? [...paintOf(add, kept), ...drawn(patch)] : [], chunks = new Map<string, Uint8Array>(); let paved = 0;
   for (const c of world.chunks as { key: string; i: number; j: number }[]) {
@@ -168,7 +188,7 @@ export function apply(given: Patch, dir = 'public/data') {
       k.rails = (k.rails as number[][]).map((q) => within([(q[0] + q[2]) / 2, (q[1] + q[3]) / 2], patch.flat!) ? [q[0], q[1], q[0], q[1]] : q); /* blank in place, no length: vegetation's railsides.bin and hedges count them */ fs.writeFileSync(F, JSON.stringify(k)); }
     if (patch.follow && add.length) { const F = `${dir}/furniture.json`, f = JSON.parse(fs.readFileSync(F, 'utf8')) as { items: [string, number, number, number][]; signals: number[][]; signs: number[][] }, now = add.flatMap((s) => Array.from({ length: s.p.length / 2 }, (_, i): P => [s.p[2 * i], s.p[2 * i + 1]])).sort((a, b) => b[1] - a[1]), was = [...patch.follow].sort((a, b) => b[1] - a[1]);
       const x = (l: P[], z: number) => { for (let i = 1; i < l.length; i++) if (z <= l[i - 1][1] && z >= l[i][1] && l[i - 1][1] > l[i][1]) return l[i - 1][0] + ((l[i][0] - l[i - 1][0]) * (z - l[i - 1][1])) / (l[i][1] - l[i - 1][1]); return NaN; }; let n = 0;
-      const shift = (q: (string | number)[] | number[], k: number) => { const px = q[k] as number, z = q[k + 1] as number, a = x(was, z), b = x(now, z), o = Math.abs(px - a); if (!(o > 6.5 && o < 12.5) || Math.abs(b - a) < 0.05) return; q[k] = +(px + b - a).toFixed(2); n++; };
+      const shift = (q: (string | number)[] | number[], k: number) => { const px = q[k] as number, z = q[k + 1] as number, a = x(was, z), b = x(now, z), o = Math.abs(px - a); if (!(o > 6.5 && o < 12.5) ) return; const g = patch.followW ? ((px < a ? -1 : 1) * (add[0].w - patch.followW)) / 2 / 0.94 : 0; if (Math.abs(b - a + g) < 0.05) return; q[k] = +(px + b - a + g).toFixed(2); n++; };
       for (const q of f.items) shift(q, 1); for (const q of [...f.signals, ...f.signs]) shift(q, 0); fs.writeFileSync(F, JSON.stringify(f)); console.log(`${n} pieces went with their curb`); }
     if (patch.moves) { const F = `${dir}/furniture.json`, f = JSON.parse(fs.readFileSync(F, 'utf8')) as { items: [string, number, number, number][]; signals: number[][]; signs: number[][] }; for (const [a, b, x, z] of patch.moves) { for (const q of f.items) if (Math.hypot(q[1] - a, q[2] - b) < 0.05) { q[1] = x; q[2] = z; } for (const q of [...f.signals, ...f.signs]) if (Math.hypot(q[0] - a, q[1] - b) < 0.05) { q[0] = x; q[1] = z; } } fs.writeFileSync(F, JSON.stringify(f)); }
     if (patch.fields) fs.writeFileSync('src/world/streets/roadFields.ts', fields()); fs.writeFileSync(file, JSON.stringify(this.streets)); for (const [k, b] of chunks) fs.writeFileSync(`${dir}/chunks/${k}.bin`, b); } };
