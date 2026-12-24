@@ -31,6 +31,7 @@ import { PhoneDirectory, SlipBox, CallLines, fillSlip, whyNotText, DIME_CENTS, t
 import { RandomEvents, NEW_GAME_GRACE_MIN, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { eaten } from './items/edible';
+import { CityAnswers, type DeedKind, type NextDay } from './meta/cityAnswers';
 import type { GunState } from './items/guns';
 import { BLADE, FIGHT, FAIR_START_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
@@ -759,10 +760,24 @@ export class Gameplay {
   setStory(o: { act?: number; inMission?: boolean; talking?: boolean }) { Object.assign(this.story, o); if (o.act) this.wardrobe.act = o.act; }
   /** the engine ends the encounter (done, ignored, walked away): frees its live slot */
   randomEventEnded(id: string) { return this.randomEvents.ended(id); }
+  /** what the street says the day after (meta/cityAnswers.ts) */
+  readonly city = new CityAnswers();
+  loadNextDay(d: NextDay, resolve: (ref: string) => [number, number] | null) { this.city.load(d, resolve); }
+  private get minuteOfAll() { return this.clock.clock.day * 1440 + this.clock.clock.minutes; }
+  private deed(kind: DeedKind, x: number, z: number) { this.city.deed(kind, x, z, this.minuteOfAll); }
+  /** his deeds, from the events that tell of them */
+  private wireDeeds() {
+    const me = () => this.player?.id, here = () => this.player?.position() ?? [0, 0, 0];
+    this.on('hit' as never, ((e: { target: string; shooter?: string; damage: number }) => { if (e.shooter === me() && e.damage > 0 && this.actors.get(e.target)?.kind === 'cop') { const p = here(); this.deed('officer', p[0], p[2]); } }) as never);
+    this.on('propBroken' as never, ((e: { type: string; by?: string; at?: V3 }) => { if (e.type === 'storefront_glass' && e.by === me()) { const p = e.at ?? here(); this.deed('shop_wrecked', p[0], p[2]); } }) as never);
+    this.on('fire' as never, ((e: { kind: string; fire?: { by?: string; x: number; z: number } }) => { const f = e.fire; if (e.kind === 'ignited' && f && f.by && f.by === me()) this.deed('fire', f.x, f.z); }) as never);
+    this.on('notice' as never, ((e: { kind: string }) => { const p = here(); if (e.kind === 'vendorRobbed') this.deed('shop_robbed', p[0], p[2]); else if (e.kind === 'caught' && !this.story.inMission) this.deed('hero', p[0], p[2]); else if (e.kind === 'vehicleDestroyed' && this.pc.vehicle) this.deed('crash', p[0], p[2]); }) as never);
+  }
   private updateRandomEvents(dt: number) {
     if ((this.eventT -= dt) > 0 || !this.player) return; this.eventT = 1;
     const p = this.player.position();
     const fired = this.randomEvents.tick({ date: this.clock.clock.date, x: p[0], z: p[2], minutes: this.clock.clock.minutes, day: this.clock.clock.day, heat: this.policeSys.phase(this.player.id) !== 'none', inMission: this.story.inMission, act: this.story.act, realS: this.realPlayS, grace: this.storyMissionsDone === 0 && this.story.act <= 1 && this.realPlayS < NEW_GAME_GRACE_MIN * 60, flag: this.triggerState.flag, weather: this.triggerState.weather?.() });
+    if (!fired) { const q = this.city.tick({ x: p[0], z: p[2], at: this.minuteOfAll, busy: this.story.talking || this.pc.indoors || !!this.pc.vehicle || !!this.combatObj || this.policeSys.phase(this.player.id) !== 'none', flag: this.triggerState.flag }); if (q) this.emit('notice', { kind: 'randomEvent', id: q.id, spec: q.script, spot: q.spot, do: [{ type: 'overhear', script: q.script, radius: q.radius, falloff: 'soft' }] }); }
     if (fired) this.emit('notice', { kind: 'randomEvent', id: fired.trigger.id, spec: fired.trigger.spec, spot: fired.spot, do: fired.trigger.do ?? [] });
   }
   /** deliver's `softTimerS`: full pay on time, a quarter less per soft-timer's worth late, never below half */
@@ -809,7 +824,7 @@ export class Gameplay {
    */
   storyEvent(kind: StoryEventKind, id: string) {
     if (kind === 'missionOpen') this.deliverMissionSlip(id);
-    if (kind === 'missionDone') this.storyMissionsDone++;
+    if (kind === 'missionDone') { this.storyMissionsDone++; this.city.mission(id, this.minuteOfAll); }
     return this.pocketbook.fire(kind, id, this.activeLead(), this.clock.clock.day, (r) => this.placeRef?.(r) ?? null);
   }
 
@@ -3009,7 +3024,7 @@ export class Gameplay {
       if (e.reaction === 'comply') { const n = Number(String(e.driver).replace(/^ped:/, '')); if (Number.isFinite(n)) this.simLike?.pedAct?.(n, 'hands_up', 3); }
       this.emit('notice', { kind: 'driverReacts', ...e });
     });
-    this.wireStats();
+    this.wireStats(); this.wireDeeds();
     this.session.attach((t, fn) => this.on(t as any, fn), () => this.player?.id ?? null);
     // the time lost passes for the world (reports age, units go back to their beats, shops restock), then the cut
     this.outcomes.on('wasted', (e) => {
@@ -4467,7 +4482,7 @@ export class Gameplay {
     const health: Record<string, unknown> = {};
     Object.assign(health, this.awayHealth);
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { stateLead: this.stateLead ?? undefined, teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), storyDone: this.storyMissionsDone, phone: { dir: this.phoneDir.serialize(), slips: this.slips.serialize(), cage: [...this.cage], bags: this.callLines.serialize() }, notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { stateLead: this.stateLead ?? undefined, teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), city: this.city.serialize(), storyDone: this.storyMissionsDone, phone: { dir: this.phoneDir.serialize(), slips: this.slips.serialize(), cage: [...this.cage], bags: this.callLines.serialize() }, notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -4476,7 +4491,7 @@ export class Gameplay {
     this.closet.restore((s as any).closet);
     this.teach.restore((s as any).teach);
     this.collectibles.restore((s as any).collected);
-    this.randomEvents.restore((s as any).randomEvents, this.realPlayS);
+    this.randomEvents.restore((s as any).randomEvents, this.realPlayS); this.city.restore((s as any).city);
     this.pocketbook.restore((s as any).notebook);
     this.storyMissionsDone = typeof (s as any).storyDone === 'number' ? (s as any).storyDone : (Object.keys((s as any).notebook ?? {}).length ? 1 : 0);
     { const ph = (s as any).phone; this.phoneDir.restore(ph?.dir); this.slips.restore(ph?.slips); this.callLines.restore(ph?.bags); this.cage.clear(); for (const c of ph?.cage ?? []) this.cage.add(c); }
