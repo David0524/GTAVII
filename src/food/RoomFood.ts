@@ -2,28 +2,44 @@
 import * as THREE from 'three/webgpu';
 import { FoodSet } from './FoodSet';
 import type { DishLight } from './light';
+import type { Placed } from './dish';
 import { FOOD_PLACES } from './places';
 
 interface Frame { ox: number; oy: number; oz: number; ux: number; uz: number; nx: number; nz: number }
 /** a set is loaded when the eye is this near one of its dishes, and let go well beyond (m) */
 const LOAD = 22, DROP = 32;
+interface Batch { places: readonly Placed[]; set: FoodSet | null; pause: number }
+interface Room { at: THREE.Matrix4; inv: THREE.Matrix4; batches: Map<string, Batch> }
 export class RoomFood {
-  private rooms = new Map<string, { at: THREE.Matrix4; inv: THREE.Matrix4; set: FoodSet | null; pause: number }>(); private v = new THREE.Vector3(); private l: DishLight & Record<string, unknown>;
+  private rooms = new Map<string, Room>(); private staged = new Map<string, Map<string, readonly Placed[]>>(); private v = new THREE.Vector3(); private l: DishLight & Record<string, unknown>;
   constructor(private scene: THREE.Object3D, private lightAt: (x: number, y: number, z: number, out: never) => boolean, blank: () => object, private o: { low?: boolean } = {}) { this.l = blank() as never; }
   shown(id: string, frame: Frame) {
-    this.hidden(id); if (!FOOD_PLACES[id]?.length) return; const f = frame, at = new THREE.Matrix4().set(f.ux, 0, f.nx, f.ox, 0, 1, 0, f.oy, f.uz, 0, f.nz, f.oz, 0, 0, 0, 1); this.rooms.set(id, { at, inv: at.clone().invert(), set: null, pause: 0 });
+    this.hidden(id); const f = frame, at = new THREE.Matrix4().set(f.ux, 0, f.nx, f.ox, 0, 1, 0, f.oy, f.uz, 0, f.nz, f.oz, 0, 0, 0, 1), r: Room = { at, inv: at.clone().invert(), batches: new Map() }; this.rooms.set(id, r);
+    if (FOOD_PLACES[id]?.length) r.batches.set('', { places: FOOD_PLACES[id], set: null, pause: 0 }); for (const [k, places] of this.staged.get(id) ?? []) r.batches.set(k, { places, set: null, pause: 0 });
   }
-  hidden(id: string) { this.rooms.get(id)?.set?.dispose(); this.rooms.delete(id); }
+  hidden(id: string) { for (const b of this.rooms.get(id)?.batches.values() ?? []) b.set?.dispose(); this.rooms.delete(id); }
+  /**
+   * For a scene: puts dishes on a table of a room (metres in the room's own frame, yaw 0 = the eater is at +z), under a name of the caller's.
+   * Call again with the next stage's dish ('pie', 'pie_half', 'pie_end') to change the plate; null clears it. May be called before the room exists.
+   * All dishes of one call share a picture sheet (cups and cutlery go with any); use two names for two sheets.
+   */
+  place(id: string, name: string, places: readonly Placed[] | null) {
+    if (!name) throw new Error('food: a scene needs a name'); const m = this.staged.get(id) ?? new Map<string, readonly Placed[]>(); this.staged.set(id, m); const r = this.rooms.get(id), old = r?.batches.get(name);
+    if (!places?.length) { m.delete(name); old?.set?.dispose(); r?.batches.delete(name); return; }
+    m.set(name, places); if (!r) return; r.batches.set(name, { places, set: null, pause: 0 }); if (old?.set) this.fading.push({ set: old.set, room: id, name, left: 5 });   // the old plate stays until the new one is there, 5 s at most
+  }
+  private fading: { set: FoodSet; room: string; name: string; left: number }[] = [];
   update(dt: number, eye: THREE.Vector3) {
-    for (const [id, r] of this.rooms) {
-      const e = this.v.copy(eye).applyMatrix4(r.inv), places = FOOD_PLACES[id]; let d = Infinity; for (const p of places) d = Math.min(d, Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z));
-      if (!r.set) {
-        if (d > LOAD || (r.pause -= dt) > 0) continue; const w = new THREE.Vector3();
-        const set = r.set = new FoodSet(places, (x, y, z) => { w.set(x, y, z).applyMatrix4(r.at); if (!this.lightAt(w.x, w.y, w.z, this.l as never)) return null; w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(r.inv); return { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] }; }, this.o);
+    for (const r of this.rooms.values()) for (const [name, b] of r.batches) {
+      const e = this.v.copy(eye).applyMatrix4(r.inv); let d = Infinity; for (const p of b.places) d = Math.min(d, Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z));
+      if (!b.set) {
+        if (d > LOAD || (b.pause -= dt) > 0) continue; const w = new THREE.Vector3();
+        const set = b.set = new FoodSet(b.places, (x, y, z) => { w.set(x, y, z).applyMatrix4(r.at); if (!this.lightAt(w.x, w.y, w.z, this.l as never)) return null; w.set(this.l.dir[0], this.l.dir[1], this.l.dir[2]).transformDirection(r.inv); return { fillUp: this.l.fillUp, fillDown: this.l.fillDown, key: this.l.key, dir: [w.x, w.y, w.z] }; }, this.o);
         set.object.matrixAutoUpdate = false; set.object.matrix.copy(r.at); set.object.updateMatrixWorld(true); this.scene.add(set.object);
-        set.ready.catch((err) => { console.warn('[food]', id, err); if (r.set === set) { set.dispose(); r.set = null; r.pause = 20; } });   // a lost download: try again later, the plate stays empty
-      } else if (d > DROP) { r.set.dispose(); r.set = null; } else r.set.update(dt, eye);
+        set.ready.catch((err) => { console.warn('[food]', name, err); if (b.set === set) { set.dispose(); b.set = null; b.pause = 20; } });   // a lost download: try again later, the table stays empty
+      } else if (d > DROP) { b.set.dispose(); b.set = null; } else b.set.update(dt, eye);
     }
+    this.fading = this.fading.filter((q) => { const b = this.rooms.get(q.room)?.batches.get(q.name); if (b && !b.set?.drawn && (q.left -= dt) > 0) return true; q.set.dispose(); return false; });
   }
-  get stats() { return [...this.rooms].map(([id, r]) => ({ id, ...(r.set?.stats ?? {}) })); }
+  get stats() { return [...this.rooms].flatMap(([id, r]) => [...r.batches].map(([name, b]) => ({ id, name, ...(b.set?.stats ?? {}) }))); }
 }

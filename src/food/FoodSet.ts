@@ -55,6 +55,8 @@ export class FoodSet {
     if (want.every((s, i) => s === this.steps[i])) return; this.steps = want; const old = this.mesh.geometry;
     this.mesh.visible = want.some((s) => s >= 0); this.shade!.visible = want.some((s) => s === 0 || s === 1); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
   }
+  /** its mesh exists and has a step chosen */
+  get drawn() { return !!this.mesh?.visible; }
   get stats() { return { steps: [...this.steps], tris: this.mesh?.visible ? (this.mesh.geometry.index?.count ?? 0) / 3 : 0 }; }
   dispose() { if (this.gone) return; this.gone = true; this.object.removeFromParent(); this.mesh?.geometry.dispose(); (this.mesh?.material as THREE.Material | undefined)?.dispose(); this.shade?.geometry.dispose(); this.table.dispose(); if (this.sheet) dropSheet(this.sheet); }
 }

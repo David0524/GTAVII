@@ -15,5 +15,8 @@
   {"unit": "interior.herald_lunch_counter", "name": "left", "at": [2.36, 1.26, 6.55], "look": [1.98, 1.01, 6.7], "fov": 45},
   {"unit": "interior.herald_lunch_counter", "name": "tuna", "at": [2.36, 1.24, 3.65], "look": [1.98, 1.02, 3.75], "fov": 42},
   {"unit": "interior.herald_lunch_counter", "name": "tuna2", "at": [2.36, 1.24, 8.25], "look": [1.98, 1.02, 8.35], "fov": 42},
-  {"unit": "interior.herald_lunch_counter", "name": "tuna3", "at": [2.36, 1.24, 9.0], "look": [1.98, 1.02, 9.1], "fov": 42}
+  {"unit": "interior.herald_lunch_counter", "name": "tuna3", "at": [2.36, 1.24, 9.0], "look": [1.98, 1.02, 9.1], "fov": 42},
+  {"unit": "interior.royal_cafeteria", "name": "pie", "at": [6.42, 1.02, 2.93], "look": [6.58, 0.77, 2.52], "fov": 42},
+  {"unit": "interior.royal_cafeteria", "name": "pie3", "at": [6.5, 1.12, 5.12], "look": [6.47, 0.76, 4.72], "fov": 42},
+  {"unit": "interior.hanyang_house", "name": "pots", "at": [2.95, 1.62, 5.1], "look": [1.98, 1.03, 5.1], "fov": 44}
 ]
