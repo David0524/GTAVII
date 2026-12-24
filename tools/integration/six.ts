@@ -84,9 +84,7 @@ try {
       // small picture while the sky eases over, streaming catches up and shadows refresh
       await frames(st === states[0] || sp !== spots[0] ? 12 : 60);
       const a = (await sky()) && (await settle(150_000)) && (await baked());
-      await page.setViewportSize({ width: W, height: H });
-      await page.waitForFunction('__T74.renderer.domElement.width > 192');
-      await frames(4); const b = await settle(90_000); await frames(2);
+      // counts on the small picture (they do not depend on its size), then only a few full-size frames: a WebGPU one takes ~24 s here
       await cdp.send('HeapProfiler.collectGarbage'); // else the heap figure counts garbage: one build read 468 or 391 MB
       const heapMB = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
       const info = await page.evaluate(async () => {
@@ -109,6 +107,9 @@ try {
         const r = T.renderer.info;
         return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, gi: T.gi ? { mix: T.gi.mix } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by };
       });
+      await page.setViewportSize({ width: W, height: H });
+      await page.waitForFunction('__T74.renderer.domElement.width > 192');
+      await frames(4); const b = await settle(90_000); await frames(2);
       Object.assign(info, { heapMB });
       if (GPU) {
         fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64'));
