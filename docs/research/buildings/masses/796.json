@@ -1,0 +1,55 @@
+{
+ "note": "Block 796: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/796.json",
+ "buildings": [],
+ "open": [
+  {
+   "address": "112 West 21st Street",
+   "building": [
+    4016
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "114 West 21st Street",
+   "building": [
+    4015
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "116 West 21st Street",
+   "building": [
+    4015
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "118 West 21st Street",
+   "building": [
+    4015
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 4014,
+   "address": "120 West 21st Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 4015,
+   "address": "120 West 21st Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 4013,
+   "address": "122 West 21st Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 4014,
+   "address": "122 West 21st Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

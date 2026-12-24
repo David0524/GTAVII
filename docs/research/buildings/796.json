@@ -1,0 +1,526 @@
+[
+ {
+  "lot": {
+   "1974": "1-796-47",
+   "today": "1-796-47"
+  },
+  "gameId": null,
+  "address": "104-110 West 21st Street",
+  "name": null,
+  "built": "no building",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Old cemetery behind a wall (open ground with trees)",
+  "front": {
+   "west21st": "Low wall and iron fence with a gate, trees and planting behind; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The 1980s photo shows walled open ground with trees, and the map has no building at the lot center.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-48",
+   "today": "1-796-48"
+  },
+  "gameId": 4016,
+  "address": "112 West 21st Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Narrow loft building",
+  "front": {
+   "west21st": "Narrow dark brick front of about five stories, three windows across, shop signs below, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs on the ground floor; gone for the building of 2000.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The house number is cut off in the caption; placed by old lot order",
+   "Story count in a very dark photo"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The 1980s photo shows a building of about 5 stories. The map has a stand-in of 8.2 m (2 floors).",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-49",
+   "today": "1-796-48"
+  },
+  "gameId": 4015,
+  "address": "114 West 21st Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Painted brick row house, three upper windows across, bracketed cornice, high stoop, a large shop window at the parlor floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Gone for the building of 2000 (city tax record).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 49",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The house numbers are cut off in the caption; placed by old lot order"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The 1980s photo shows a row house of 4 levels with a stoop. The map has a stand-in of 22.2 m (6 floors) over these houses.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-50",
+   "today": "1-796-48"
+  },
+  "gameId": 4015,
+  "address": "116 West 21st Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Painted brick row house, three windows across, bracketed cornice, stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Gone for the building of 2000 (city tax record).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 50",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The house numbers are cut off in the caption; placed by old lot order"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The 1980s photo shows a row house of 4 levels with a stoop. The map has a stand-in of 22.2 m (6 floors) over these houses.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-51",
+   "today": "1-796-48"
+  },
+  "gameId": 4015,
+  "address": "118 West 21st Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Red-brown brick row house, three windows across, bracketed cornice, stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Gone for the building of 2000 (city tax record).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 51",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The house numbers are cut off in the caption; placed by old lot order"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The 1980s photo shows a row house of 4 levels with a stoop. The map has a stand-in of 22.2 m (6 floors) over these houses.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-52",
+   "today": "1-796-48"
+  },
+  "gameId": "4014, 4015",
+  "address": "120 West 21st Street",
+  "name": null,
+  "built": "no building",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot with trees",
+  "front": {
+   "all": "Parking lot behind a fence and tall weed trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 52",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The 1980s photo shows a parking lot. The map has stand-ins of 22.2 m (6 floors) here.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-53",
+   "today": "1-796-48"
+  },
+  "gameId": "4013, 4014",
+  "address": "122 West 21st Street",
+  "name": null,
+  "built": "no building",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot",
+  "front": {
+   "all": "Wide open parking lot with a parking sign on the neighbor's side wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 53",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The 1980s photo shows a parking lot. The map has stand-ins of 22.2 m (6 floors) here.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-58",
+   "today": "1-796-58"
+  },
+  "gameId": 857,
+  "address": "132-134 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 46.1,
+  "storeys": 12,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west21st": "Tall narrow loft with a plain side wall toward the parking lot, small windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 46.1 m here, without a front of its own yet. The 1980s photo shows a loft of about 12 stories.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-60",
+   "today": "1-796-60"
+  },
+  "gameId": 1263,
+  "address": "136-140 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 45.5,
+  "storeys": 12,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west21st": "Tall dark loft with a dense grid of windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count: the photo is dark"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 45.5 m here, without a front of its own yet. The 1980s photo shows a loft of about 12 stories.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-63",
+   "today": "1-796-63"
+  },
+  "gameId": 1511,
+  "address": "142-148 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 8.3,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Garage",
+  "front": {
+   "west21st": "Two-story garage of white painted brick with stepped parapets, a row of steel windows upstairs and vehicle doors below, dark red base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The paint may be later than 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 8.3 m here, without a front of its own yet. The 1980s photo shows 2 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-67",
+   "today": "1-796-67"
+  },
+  "gameId": 2570,
+  "address": "150-158 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 19.4,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west21st": "Six stories of plain pale brick, regular single windows, flat parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The city tax record gives an alteration in 1987; the front may have differed in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.4 m here, without a front of its own yet. The 1980s photo shows 6 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-73",
+   "today": "1-796-73"
+  },
+  "gameId": 2942,
+  "address": "183-185 Seventh Avenue, corner of W 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 23.7,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Six stories of pale masonry with a regular grid of windows, two-story lower section with a cornice, fire escape at the corner, plain top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00796/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 796 lot 73",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The stand-in 258 (22.2 m) overlaps this building in the map"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.7 m here, without a front of its own yet. The 1980s photo shows 6 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-796-7501",
+   "today": "1-796-7501"
+  },
+  "gameId": 258,
+  "address": "179 Seventh Avenue",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": null,
+  "use": "Unknown; the present building dates from 1987",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in summer 1974",
+   "The stand-in 258 also reaches over the lot of 183 Seventh Avenue"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a stand-in of 22.2 m (6 floors). No 1980s photo of an old building was found on this lot.",
+  "grade": null,
+  "visibility": null
+ }
+]

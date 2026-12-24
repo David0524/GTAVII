@@ -1,0 +1,873 @@
+[
+ {
+  "lot": {
+   "1974": "1-776-1",
+   "today": "1-776-1"
+  },
+  "gameId": 2531,
+  "address": "322-326 Eighth Avenue, corner of W 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 79.6,
+  "storeys": "21 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Garment center loft and office tower",
+  "front": {
+   "all": "Tall dark brick setback tower over a two-story base framed in pale stone."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 79.6 m here, without a front of its own yet. The 1980s photo shows a tall setback tower of about the recorded height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-4",
+   "today": "1-776-4"
+  },
+  "gameId": "1099, 814",
+  "address": "328-334 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 19.0,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenements over shops",
+  "front": {
+   "eighthAvenue": "Five stories of cream painted brick, regular single windows, two iron fire escapes, shops below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The records have a second, three-story part of 10.9 m (game 814) at the south end; it was not identified in the photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.0 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-9",
+   "today": "1-776-9"
+  },
+  "gameId": 2400,
+  "address": "251 West 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.2,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west26th": "Five stories of dark brick, window hoods, iron fire escape in the middle, bracketed cornice, shops or entrance below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.2 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-10",
+   "today": "1-776-10"
+  },
+  "gameId": 3134,
+  "address": "249 West 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.1,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west26th": "Five stories of dark brick, four window bays with stone hoods, fire escape, bracketed cornice, shop fronts."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.1 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-11",
+   "today": "1-776-11"
+  },
+  "gameId": 1547,
+  "address": "247 West 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 16.6,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west26th": "Five stories of dark brick, four window bays with stone hoods, fire escape, bracketed cornice, shop fronts."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.6 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-12",
+   "today": "1-776-12"
+  },
+  "gameId": 1133,
+  "address": "241-245 West 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 27.0,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building over garage or shop fronts",
+  "front": {
+   "west26th": "Art Deco loft of tan brick with continuous vertical piers rising into a stepped parapet; white one-story ground front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The white ground floor front may be later than 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 27.0 m here, without a front of its own yet. The 1980s photo shows 6 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-15",
+   "today": "1-776-15"
+  },
+  "gameId": 1797,
+  "address": "239 West 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 15.4,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with flats, raised basement",
+  "front": {
+   "west26th": "Red brick, four stories over a low basement, stoop, three window bays, iron fire escape, dark green cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.4 m here, without a front of its own yet. The 1980s photo shows 4 stories over a basement, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-16",
+   "today": "1-776-7502"
+  },
+  "gameId": 2239,
+  "address": "237 West 26th Street (old 235-237 lot)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 18.6,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with studio windows",
+  "front": {
+   "west26th": "Red brick, four stories: three upper floors each with one very wide studio window, dark cornice, plain ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Raised after the 1980s photo (city tax record: altered 2006, now 6 floors).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The old lot's address is not readable in full in the caption; placed here by its number and position"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The 1980s photo shows 4 stories with one wide window per upper floor. The map has 18.6 m (6 floors); floors were added later (altered 2006 per the tax record).",
+  "grade": 2,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-17",
+   "today": "1-776-17"
+  },
+  "gameId": 1450,
+  "address": "233 West 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 34.5,
+  "storeys": 9,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west26th": "Nine stories, tan brick frame with wide steel windows, small setback at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 34.5 m here, without a front of its own yet. The 1980s photo shows about 9 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-20",
+   "today": "1-776-20"
+  },
+  "gameId": 431,
+  "address": "229 West 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 23.2,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west26th": "Narrow seven-story front of banded brick and pale stone with arched window heads and a central fire escape; rusticated base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 20",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.2 m here, without a front of its own yet. The 1980s photo shows 7 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-21",
+   "today": "1-776-21"
+  },
+  "gameId": 2133,
+  "address": "213-227 West 26th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.2,
+  "storeys": "3 (tall floors)",
+  "footprint": null,
+  "use": "Warehouse or garage building",
+  "front": {
+   "west26th": "Long pale painted block with a mostly blank upper wall, one row of grouped windows and arched ground floor openings; rows of small arched windows toward the west end."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 21",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.2 m here, without a front of its own yet. The 1980s photo shows about 3 tall floors and a high blank wall; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-776-33",
+   "today": "1-776-40"
+  },
+  "gameId": 896,
+  "address": "282 Seventh Avenue (Fashion Institute of Technology), W 26th to 27th Streets",
+  "name": "Fashion Institute of Technology",
+  "built": "1974 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 23.5,
+  "storeys": "6 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "College building",
+  "front": {
+   "all": "Low wide concrete block: upper floors cantilevered with narrow slit windows, recessed glazed lower floors on round and square piers, 'Fashion Institute' lettering over the entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 33",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was finished in summer 1974: the city record gives 1974 and no exact opening date was found"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.5 m here, without a front of its own yet. The 1980s photo shows a low concrete college block of this size.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-33",
+   "today": "1-776-33"
+  },
+  "gameId": 3991,
+  "address": "210 West 27th Street (Fashion Institute of Technology)",
+  "name": null,
+  "built": "1974 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 57.9,
+  "storeys": "17 (city tax record; no photo found)",
+  "footprint": null,
+  "use": "College tower",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Whether it was finished in summer 1974: the city record gives 1974 and no exact opening date was found"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 57.9 m here, without a front of its own yet. No photo of this part was identified.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record"
+ },
+ {
+  "lot": {
+   "1974": "1-776-47",
+   "today": "1-776-47"
+  },
+  "gameId": 2138,
+  "address": "220 West 27th Street (Fashion Institute of Technology)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 27.8,
+  "storeys": 10,
+  "footprint": null,
+  "use": "Student housing",
+  "front": {
+   "west27th": "Ten-story slab of tan brick and concrete with a dense grid of small windows and a blank end tower."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 27.8 m here, without a front of its own yet. The 1980s photo shows about 10 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-55",
+   "today": "1-776-55"
+  },
+  "gameId": 1681,
+  "address": "230-232 West 27th Street (Fashion Institute of Technology)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 40.8,
+  "storeys": 15,
+  "footprint": null,
+  "use": "Student housing",
+  "front": {
+   "west27th": "Tall faceted concrete and brick slab with angled window bays repeated up the front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was finished in summer 1974: the city record gives 1974 and no exact opening date was found"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 40.8 m here, without a front of its own yet. The 1980s photo shows a tall block of about 15 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-58",
+   "today": "1-776-58"
+  },
+  "gameId": 2970,
+  "address": "234 West 27th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 15.3,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west27th": "Five stories of tan brick, four windows across with arched heads, dark cornice, zigzag fire escapes."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.3 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-59",
+   "today": "1-776-59"
+  },
+  "gameId": 852,
+  "address": "236-240 West 27th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 58.8,
+  "storeys": 15,
+  "footprint": null,
+  "use": "Loft tower",
+  "front": {
+   "west27th": "Tall brick setback loft over a three-story base framed in pale stone."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 58.8 m here, without a front of its own yet. The 1980s photo shows a setback tower of about 15 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-62",
+   "today": "1-776-62"
+  },
+  "gameId": 940,
+  "address": "242 West 27th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 29.1,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west27th": "Seven stories of pale masonry, wide grouped windows, arched entrance beside a shop opening."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 29.1 m here, without a front of its own yet. The 1980s photo shows 7 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-65",
+   "today": "1-776-65"
+  },
+  "gameId": 3170,
+  "address": "244-250 West 27th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 23.7,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Wide tenement or loft building",
+  "front": {
+   "west27th": "Pale tan brick, very wide: a top row of small arched windows under a corbelled cornice, a floor of large round-arched windows, paired square windows below, iron balconies and fire escapes on every floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 65",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: 6 visible, records say 7; the ground floor is partly hidden"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.7 m here, without a front of its own yet. The 1980s photo shows 6 stories (city tax record 7).",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-68",
+   "today": "1-776-68"
+  },
+  "gameId": 2966,
+  "address": "254-258 West 27th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 8.7,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Restaurant with one floor above",
+  "front": {
+   "west27th": "Two stories: dark green upper floor with a row of windows under a bracketed cornice, red shop front below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Roma Pizza.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 8.7 m here, without a front of its own yet. The 1980s photo shows 2 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-69",
+   "today": "1-776-69"
+  },
+  "gameId": 633,
+  "address": "338 Eighth Avenue, corner of W 27th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 9.3,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Commercial building over shops",
+  "front": {
+   "all": "Three stories faced in pale and grey panels, ribbon windows, glass-railed balconies with a fire stair on the avenue side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00776/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 776 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the panel front and balconies were already there in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 9.3 m here, without a front of its own yet. The 1980s photo shows 3 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-776-7501",
+   "today": "1-776-7501"
+  },
+  "gameId": 236,
+  "address": "231 West 26th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": null,
+  "use": "Unknown; the present building dates from 1981",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a stand-in of 18.7 m (5 floors) here. No 1980s photo of an old building was found, and the present one dates from 1981.",
+  "grade": null,
+  "visibility": 0.003
+ }
+]

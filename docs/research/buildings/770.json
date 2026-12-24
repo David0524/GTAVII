@@ -1,0 +1,1011 @@
+[
+ {
+  "lot": {
+   "1974": "1-770-5",
+   "today": "1-770-5"
+  },
+  "gameId": 2065,
+  "address": "206 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 5.2,
+  "storeys": 1,
+  "footprint": null,
+  "use": "One-story shop",
+  "front": {
+   "eighthAvenue": "Single story: shop front under a very tall blank pale fascia."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 5.2 m here, without a front of its own yet. The 1980s photo shows 1 story, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-39",
+   "today": "1-770-39"
+  },
+  "gameId": 3143,
+  "address": "176 Seventh Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 12.3,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House over shop",
+  "front": {
+   "seventhAvenue": "Four stories of tan-brown brick, fire escape, dark bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: charcoal grilled chicken and ribs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 39",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.3 m here, without a front of its own yet. The 1980s photo shows 4 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-40",
+   "today": "1-770-40"
+  },
+  "gameId": 3077,
+  "address": "178 Seventh Avenue",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": null,
+  "use": "Unknown; the building in the 1980s photo dates from 1982",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "Five-story brick building with a laundry, built 1982 (city tax record).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 40",
+    "date": "1983-88",
+    "shows": "Newer building, not the 1974 one",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in summer 1974; the 1982 building is 15.1 m in the city record"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a stand-in of 22.2 m (6 floors). The 1980s photo shows a new five-story brick building (city tax record: built 1982), so it says nothing about 1974.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-41",
+   "today": "1-770-41"
+  },
+  "gameId": 170,
+  "address": "180-182 Seventh Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 13.4,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House over shops",
+  "front": {
+   "seventhAvenue": "Four stories of yellow-tan brick, fire escape, shop fronts below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: shoe repair.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 41",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. The 1980s photo shows 4 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-43",
+   "today": "1-770-43"
+  },
+  "gameId": 90,
+  "address": "184 Seventh Avenue, corner of W 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 13.4,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House over liquor store",
+  "front": {
+   "all": "Four stories of brick painted pale blue-grey, plain flat top, iron fire escapes on the long W 21st side, store at the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: liquor store. The paint color may be later than 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. The 1980s photo shows 4 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-44",
+   "today": "1-770-44"
+  },
+  "gameId": 811,
+  "address": "204 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 11.7,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house",
+  "front": {
+   "west21st": "Pale painted house: three floors of three windows over a basement floor with its own door, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.7 m here, without a front of its own yet. The 1980s photo shows 3 floors over a full basement floor (4 levels); the map data count 3 floors.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-45",
+   "today": "1-770-45"
+  },
+  "gameId": 509,
+  "address": "206-208 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 12.5,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Wide house of flats",
+  "front": {
+   "west21st": "Four stories of dark tan brick, bracketed cornice, awning at the entrance; a tree hides part."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 45",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.5 m here, without a front of its own yet. The 1980s photo shows 4 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-48",
+   "today": "1-770-48"
+  },
+  "gameId": 1156,
+  "address": "210-212 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 24.6,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west21st": "Seven stories of dark brick with pale stone trim, fire escape, deep cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 24.6 m here, without a front of its own yet. The 1980s photo shows 7 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-49",
+   "today": "1-770-49"
+  },
+  "gameId": 3080,
+  "address": "214-216 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 20.8,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west21st": "Six stories, pale stone base, brick above with pale stone window bays, central fire escape, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 49",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.8 m here, without a front of its own yet. The 1980s photo shows 6 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-51",
+   "today": "1-770-51"
+  },
+  "gameId": 2594,
+  "address": "218-220 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 24.1,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west21st": "Seven stories of pale brick with dark horizontal banding, central fire escape, plain flat parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 51",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 24.1 m here, without a front of its own yet. The 1980s photo shows 7 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-53",
+   "today": "1-770-53"
+  },
+  "gameId": 524,
+  "address": "222 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 18.8,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Old apartment house",
+  "front": {
+   "west21st": "Rough-faced pale stone, five stories with an arched ground floor and arched fourth floor, small top windows under a bracketed cornice, iron balconies."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record notes alterations in 1974; the season is not known.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 53",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.8 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-54",
+   "today": "1-770-54"
+  },
+  "gameId": 46,
+  "address": "224 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 19.1,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Old apartment house",
+  "front": {
+   "west21st": "Twin of 222: rough-faced pale stone, arched openings, bracketed cornice, iron balconies and fire stair."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tax record notes alterations in 1974; the season is not known.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 54",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.1 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-55",
+   "today": "1-770-55"
+  },
+  "gameId": 2920,
+  "address": "226 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 16.6,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Red brick row house with stoop, four floors of three windows, dark doorway hood, pale cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.6 m here, without a front of its own yet. The 1980s photo shows 4 floors and a basement, which fits.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-56",
+   "today": "1-770-56"
+  },
+  "gameId": "2659, 1274",
+  "address": "228-232 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.9,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Wide old house or institution",
+  "front": {
+   "west21st": "Brown brick, arched openings on the ground and top floors, wavy bracketed cornice; trees hide part."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 56",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count against the 17.9 m height: trees hide part of the front"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. The 1980s photo shows 4 stories; the map data count 6 floors for the main part.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-59",
+   "today": "1-770-59"
+  },
+  "gameId": 2491,
+  "address": "234-238 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 24.9,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "west21st": "Seven stories, banded pale stone base, dark brick above with pale lintels, fire escape, rich cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 24.9 m here, without a front of its own yet. The 1980s photo shows 7 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-62",
+   "today": "1-770-62"
+  },
+  "gameId": 951,
+  "address": "240 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 12.1,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Grey stuccoed row house with stoop and rusticated base; a tree covers much of it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: partly hidden by a tree"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.1 m here, without a front of its own yet. The 1980s photo, partly hidden by a tree, fits 4 floors.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-63",
+   "today": "1-770-63"
+  },
+  "gameId": 2376,
+  "address": "242 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.3,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "west21st": "Pale row house: three floors of three windows over a low basement, stoop and door hood, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Raised after the 1980s photo (tax record: altered 2003).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The 1980s photo shows 3 floors over a basement (4 levels). The map has 17.3 m (6 floors); floors were added later (tax record: altered 2003).",
+  "grade": 2,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-64",
+   "today": "1-770-64"
+  },
+  "gameId": 1769,
+  "address": "244 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 11.6,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House of flats",
+  "front": {
+   "west21st": "Plain grey-tan brick, four levels, two wide window bays, flat parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Raised to 6 stories from 2004 (city filing).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.6 m here, without a front of its own yet. The 1980s photo shows 4 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-65",
+   "today": "1-770-65"
+  },
+  "gameId": 1998,
+  "address": "246 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 15.5,
+  "storeys": 5,
+  "footprint": null,
+  "use": "House of flats",
+  "front": {
+   "west21st": "White painted front, five levels of three tall windows, plain flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 65",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.5 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-66",
+   "today": "1-770-66"
+  },
+  "gameId": 822,
+  "address": "248 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 19.4,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west21st": "Grey painted brick, five stories, four windows across, plain top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 66",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: 5 seen, the height allows 6"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.4 m here, without a front of its own yet. The 1980s photo shows 5 stories (map data count 6); the base is partly hidden.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-67",
+   "today": "1-770-67"
+  },
+  "gameId": 3205,
+  "address": "250 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.1,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west21st": "Brown brick, five stories, iron fire escape; trees hide the lower floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Lower floors hidden by trees"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.1 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-68",
+   "today": "1-770-68"
+  },
+  "gameId": 1727,
+  "address": "252-254 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 16.1,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west21st": "Pale painted brick, five stories with arched windows low down, green cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.1 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-70",
+   "today": "1-770-70"
+  },
+  "gameId": "785, 496",
+  "address": "256-260 West 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 16.3,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Wide tenement",
+  "front": {
+   "west21st": "Grey-blue painted brick, five stories, arched window heads, bracketed cornice; trees in front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The paint color may be later than 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 70",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.3 m here, without a front of its own yet. The 1980s photo shows 5 stories, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-75",
+   "today": "1-770-75"
+  },
+  "gameId": "1021, 1532, 3097, 2757",
+  "address": "212 Eighth Avenue, corner of W 21st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 10.5,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House over shop",
+  "front": {
+   "eighthAvenue": "Three stories of dark painted brick, pale cornice, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The parts of the lot along W 21st Street are not shown in this photo"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.5 m here, without a front of its own yet. The 1980s photo shows the corner house with 3 stories, which fits. The other parts on this lot along W 21st (13.3 to 15.2 m, games 2757, 3097, 1532) were not seen.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-770-76",
+   "today": "1-770-76"
+  },
+  "gameId": 1132,
+  "address": "208-210 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 5.4,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Thrift store",
+  "front": {
+   "eighthAvenue": "Single wide story of tan brick with a long sign board and shop windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Salvation Army thrift store.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00770/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 770 lot 76",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 5.4 m here, without a front of its own yet. The 1980s photo shows 1 story, which fits the height.",
+  "grade": null,
+  "visibility": null,
+  "heightSource": "city footprint record",
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]
