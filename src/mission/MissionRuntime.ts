@@ -220,6 +220,13 @@ export interface MissionHost {
   placeMissionVehicle?(role: string, x: number, z: number): string | null;
   /** a placed mission car: where it is and whether it can still be driven; null when it no longer exists */
   missionVehicle?(role: string): MissionCar | null;
+  /** A scene's own car, parked at the free kerb place nearest (x, z), or exactly there when `yaw` is given; nobody can take it. Its id, or null. Stays till sceneCarGone. */
+  sceneCar?(c: { id: string; vclass?: string; model?: string; x: number; z: number; yaw?: number }): string | null;
+  sceneCarGone?(id: string): void;
+  /** somebody of the scene (`stage`) sits in it; null: out again */
+  seatInCar?(who: string, car: string | null, seat?: 'driver' | 'passenger'): void;
+  /** the player gets in beside the driver (no controls, no way out by himself); null: out on his side. False: could not. */
+  ride?(car: string | null): boolean;
   /** the mission ended: take its car away unless the player is in it */
   releaseMissionVehicle?(role: string): void;
   /** story beats for gameplay's pocketbook (g.storyEvent, 2cb4c6d3): a mission offered, a side piece found, a mission done */

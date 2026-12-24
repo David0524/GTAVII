@@ -118,3 +118,13 @@ test('the spot at the desk has room behind it for the camera, where there is any
   const s = createCastStage({ ready: () => true, player: () => ({ x: -3, y: 0, z: 2 }), road: () => 0, ground: (x, z) => (x > 1 ? 1 : pillar(x, z) ? 3 : 0), slots: () => [desk], streetDoors: () => [{ x: -6, y: 0, z: 3 }], inside: () => true, clear, spawn: async () => { throw new Error('nobody'); }, bind: () => ({ down: false, release() {} }) });
   const q = s.deskSpot('interior.x')!, L = Math.hypot(q.x - 2, q.z), back = { x: q.x + (q.x - 2) / L * 1.9, z: q.z + q.z / L * 1.9 }; assert.ok(q.x < 1 && L < 3, JSON.stringify(q)); assert.ok(clear(q, back), `a pillar at his back: ${JSON.stringify(q)}`); assert.deepEqual(s.deskAt('interior.x'), { x: 2, y: 0, z: 0 });
 });
+
+test('somebody given a car seat waits in it, also when he was standing by; out of it he stands on the ground again', async () => {
+  const seats = new Map<string, THREE.Matrix4>(), sat: (THREE.Matrix4 | null)[] = [], o = new THREE.Object3D(), player = { x: 8, y: 0, z: 20 };
+  const s = createCastStage({ ready: () => true, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, bind: () => ({ down: false, release: () => {} }), seat: (w) => { const at = seats.get(w); return at ? { at, clip: 'drive' } : null; },
+    spawn: async () => ({ object: o, setDowned: () => {}, update: () => {}, dispose: () => {}, act: () => {}, lookAt: () => {}, setSeat: (m: THREE.Matrix4 | null) => { sat.push(m); } }) } as never);
+  const tick = async () => { for (let i = 0; i < 3; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  seats.set('char.m', new THREE.Matrix4().makeRotationY(1).setPosition(4.5, 0.6, 1)); s.stage([{ who: 'char.m', pose: 'sit' }], { x: 7, z: 0 }, null); await tick();
+  assert.ok(sat.at(-1), 'in the seat'); assert.ok(Math.abs(s.where('char.m')!.x - 4.5) < 1e-6); const n = sat.length; await tick(); assert.equal(sat.length, n, 'and left alone there');
+  seats.clear(); await tick(); assert.equal(sat.at(-1), null); assert.ok(Math.abs(s.where('char.m')!.y - 0.15) < 1e-6 && s.where('char.m')!.x >= 6, 'on the sidewalk');
+});
