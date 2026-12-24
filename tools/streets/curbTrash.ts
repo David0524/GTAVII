@@ -27,7 +27,7 @@ for (const c of world.chunks as { key: string; i: number; j: number }[]) {
       const kinds = home ? ['trashcan', 'trashcan', 'bags', 'trashcan', 'bags', 'bundles'] : loft ? ['cartons', 'cartons', 'bundles', 'bags', 'crates', 'trashcan'] : ['trashcan', 'bags', 'cartons', 'bags', 'crates', 'bundles', 'cartons'];
       for (let s = 2 + R() * 6; s < L - 1.5; s += (quiet ? 24 : 9) + R() * (quiet ? 40 : 17)) {
         // out from the wall to the curb
-        let w = 0; const wx = x0 + ux * s, wz = z0 + uz * s; for (let t = 1; t < 9; t += 0.1) if (road(wx + nx * t, wz + nz * t)[0] > 0) { w = t; break; } if (w < 2.9) { R(); continue; }
+        let w = 0; const wx = x0 + ux * s, wz = z0 + uz * s; for (let t = 1; t < 17; t += 0.1) if (road(wx + nx * t, wz + nz * t)[0] > 0) { w = t; break; } if (w < 2.9) { R(); continue; }
         const [, tx, tz] = road(wx + nx * w, wz + nz * w); if (Math.abs(tx * ux + tz * uz) < 0.85) continue;
         const count = 1 + Math.floor(R() * R() * 6.5); let at = 0;
         for (let i = 0; i < count; i++) {
