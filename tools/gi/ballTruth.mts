@@ -1,7 +1,7 @@
 /**
  * Do people get the light they should? The light on six faces of a small thing (up, down, four sides) at points where nobody stands on a baked surface: the shipped
  * volume, read as the game reads it, against a brute-force path trace of the same scene (8 bounces, no surfels, no probes). (oversight, 2026-12-24: grey balls)
- *   npx tsx tools/gi/ballTruth.mts [--time 12:00] [--at "-10,1.6,0;62,1.2,-92"] [--paths 6000] [--night]      (y above the ground)
+ *   npx tsx tools/gi/ballTruth.mts [--time 12:00] [--at "-10,1.6,0;62,1.2,-92"] [--paths 6000] [--night] [--dir 1,0,0]      (y above the ground)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,6 +64,7 @@ function truth(P0: number[], n0: number[]): [number, number, number] {
   return [a, b, C[0] / Math.max(1e-6, C[2])];
 }
 const D: [string, number[]][] = [['up', [0, 1, 0]], ['down', [0, -1, 0]], ['+x', [1, 0, 0]], ['-x', [-1, 0, 0]], ['+z', [0, 0, 1]], ['-z', [0, 0, -1]]];
+if (arg('dir', '')) { const v = arg('dir', '').split(',').map(Number), l = Math.hypot(...v); D.push(['face', v.map((q) => q / l)]); } // --dir x,y,z: one more face, turned that way
 for (const [x, y, z] of at) {
   fillBoxes(src, placeAt(x, z), { sky: night ? [0, 0, 0] : skyE, fill: [0, 0, 0], ground: [0, 0, 0], sun: night ? [0, 0, 0] : sunE, minutes: min, lamps: night ? 170 / 520 : 0, shops: night ? 2 : 0 } as never, tex); const P = [x, heightAt(x, z) + y, z];
   console.log(`\n${arg('time', '12:00')}, ${x}, ${y} m up, ${z}: ${lit(P, [0, 1, 0]) ? 'IN THE SUN (direct sun not counted)' : 'in shade'}; level ground in full sun gets ${(Y(sunE) * L[1]).toFixed(2)}`);
