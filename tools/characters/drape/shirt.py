@@ -2,14 +2,17 @@
 arms let down, tucked behind the waistband and pulled up a little over the belt.
 The same cut, by style, makes the shared men's shirts (long or rolled sleeves, a neck buttoned up for a tie, a polo or a T-shirt worn out).
   python shirt.py <export dir> <out.npz> [edge length, mm] [style]"""
-import sys, time; sys.path.insert(0, __file__.rsplit('/', 1)[0])
+import os, sys, time; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from common import *; from cloth import Cloth
 from scipy.spatial import cKDTree
 BASE = dict(sleeve='short', opening=0.105, nx=0.078, nd=-0.085, tuck=True, chest=0.12, waist=0.11, bend=1e-3, bw=0.181, hw=0.156, sl=0.235, hemdrop=0.17)
 STYLES = dict(khaki={}, tie=dict(opening=0.0, nx=0.071, nd=-0.068), long=dict(sleeve='long', opening=0.095), longtie=dict(sleeve='long', opening=0.0, nx=0.071, nd=-0.068), rolled=dict(sleeve='rolled', opening=0.105, chest=0.14, waist=0.13),
               out=dict(tuck=False, chest=0.13, waist=0.16, bend=1.5e-3, hemdrop=0.17), polo=dict(opening=0.125, nd=-0.078, tuck=False, chest=0.115, waist=0.14, bend=3e-3, hw=0.15, sl=0.225, hemdrop=0.15), tee=dict(opening=0.0, nx=0.082, nd=-0.075, tuck=False, chest=0.115, waist=0.13, bend=4e-3, hw=0.152, sl=0.215, hemdrop=0.15))
 STY = sys.argv[4] if len(sys.argv) > 4 else 'khaki'; ST = {**BASE, **STYLES[STY]}; LONG = ST['sleeve'] != 'short'
-d, out = sys.argv[1], sys.argv[2]; h = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else 0.01; o = Lead(d); J, ji = o.J, o.ji
+d, out = sys.argv[1], sys.argv[2]; h = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else 0.01; o = Lead(d)
+if os.environ.get('TROUSERS'): # (over or into the hung trousers, trousers_kit.py)
+    tp = np.load(os.environ['TROUSERS']); o.kpos = tp['rest']; o.ksj = tp['sj']; o.ksw = tp['sw'] / 255.; o.ktri = tp['tri']; o.kslot = np.full(len(o.kpos), 2); o.kpiece = np.ones(len(o.kpos), int)
+J, ji = o.J, o.ji
 arm = np.isin(o.sj, [ji[n] for n in ji if any(s in n for s in ('arm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]); aw = (arm * o.sw).sum(1)
 from scipy.spatial import ConvexHull
 def girth(y): p = o.pos[o.used]; return ConvexHull(p[(abs(p[:, 1] - y) < 0.012) & (aw[o.used] < 0.3)][:, [0, 2]]).area

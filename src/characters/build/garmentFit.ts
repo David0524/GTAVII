@@ -262,7 +262,7 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
     if (open > 1e-4 && !style.skirt) for (const [calf, foot] of [[JI.calf_l, JI.foot_l], [JI.calf_r, JI.foot_r]]) {
       const J = body.joints, k = [J[calf * 3], J[calf * 3 + 1], J[calf * 3 + 2]], ax = norm([J[foot * 3] - k[0], J[foot * 3 + 1] - k[1], J[foot * 3 + 2] - k[2]]), len = Math.hypot(J[foot * 3] - k[0], J[foot * 3 + 1] - k[1], J[foot * 3 + 2] - k[2]);
       for (let v = 0; v < n; v++) {
-        if (g.hung[v] !== 1) continue; let w = 0; for (let c = 0; c < 4; c++) if (g.sj[v * 4 + c] === calf || g.sj[v * 4 + c] === foot) w += g.sw[v * 4 + c] / 255; if (w < 0.5) continue;
+        if (g.slot?.[v] !== 2) continue; let w = 0; for (let c = 0; c < 4; c++) if (g.sj[v * 4 + c] === calf || g.sj[v * 4 + c] === foot) w += g.sw[v * 4 + c] / 255; if (w < 0.5) continue;
         const d = [Q[v * 3] - k[0], Q[v * 3 + 1] - k[1], Q[v * 3 + 2] - k[2]], a = d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2]; if (a <= 0) continue;
         const p = [d[0] - ax[0] * a, d[1] - ax[1] * a, d[2] - ax[2] * a], r = Math.hypot(p[0], p[1], p[2]) || 1e-3, s = open * Math.pow(Math.min(1, a / (len + 0.06)), 1.4) / r;
         Q[v * 3] += p[0] * s; Q[v * 3 + 1] += p[1] * s; Q[v * 3 + 2] += p[2] * s;

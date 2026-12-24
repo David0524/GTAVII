@@ -9,3 +9,5 @@
 
 `../layers.ts char.id`: what comes through what, standing, walking, seated. Python: numpy, scipy, numba, pillow, matplotlib, bpy (ray casting only).
 Vertices marked `hung` keep the shape they are bound with (garmentFit.ts); slots: 1 top, 2 bottom, 3 outer, 4 keeps the texture's own colour (belt, buttons), 5 tie.
+
+Trousers: `trousers.py DIR tr.npz 7` (DIR exported with `--q oldrest`, standing square), then `trousers_kit.py tr.npz DIR trp.npz`; `TROUSERS=trp.npz shirt_kit.py ...` puts them in a kit. All pieces of one kit must be hung on the same export.
