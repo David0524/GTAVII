@@ -462,17 +462,19 @@ let FREIGHT: number[] = []; // the face's `freight` bays, while its shop storey 
 /** a freight entrance from pier to pier: a roll-down door or a pair of steel leaves 22 cm deep, iron guards on the corners the trucks and racks
  *  scrape, a worn steel sill level with the sidewalk */
 function freightBay(k: Kit, a: number, b: number, h: number, i: number, pierMat: MatKey) {
-  const D = -0.22, top = h - 1.0, roll = i % 2 === 0;
-  if (LOD === 2) { k.col = [2.4, 2.4, 2.3]; k.grime = 0.8; k.wall('iron', a, b, -0.5, top, 0.02); k.col = null; return; } // (Low and the far version never load the gate's slats)
-  k.poly(pierMat, [[a, -0.5, 0], [a, -0.5, D], [a, top, D], [a, top, 0]], [1, 0, 0], 0.5); k.poly(pierMat, [[b, -0.5, D], [b, -0.5, 0], [b, top, 0], [b, top, D]], [-1, 0, 0], 0.5); k.poly(pierMat, [[a, top, 0], [a, top, D], [b, top, D], [b, top, 0]], [0, -1, 0], 0.35);
-  k.grime = 0.55; k.box('iron', a, b, -0.5, 0.012, D - 0.02, 0.03, ['back', 'bottom', 'left', 'right']);
-  if (roll) { k.grime = 0.8; k.wall('gate', a, b, 0, top, D); k.grime = 0.6; k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.box('iron', a, b, 0.012, 0.13, D, D + 0.05, ['back']); for (const [p, q] of [[a, a + 0.07], [b - 0.07, b]]) k.box('iron', p, q, 0, top - 0.34, D, D + 0.08, ['back']); }
+  const D = -0.22, top = h - 1.0, roll = i % 2 === 0, m0 = (a + b) / 2;
+  // the front stands on its building's mean ground; a rack needs the door on the pavement in front of it, up or down the slope
+  const y0 = terrainLoaded() ? Math.max(-1.6, Math.min(1.2, heightAt(k.f.ox + k.f.tx * m0 + k.f.nx * 0.4, k.f.oz + k.f.tz * m0 + k.f.nz * 0.4) + 0.15 - k.f.oy)) : 0, F = Math.min(-0.5, y0 - 0.5);
+  if (LOD === 2) { k.col = [2.4, 2.4, 2.3]; k.grime = 0.8; k.wall('iron', a, b, F, top, 0.02); k.col = null; return; } // (Low and the far version never load the gate's slats)
+  k.poly(pierMat, [[a, F, 0], [a, F, D], [a, top, D], [a, top, 0]], [1, 0, 0], 0.5); k.poly(pierMat, [[b, F, D], [b, F, 0], [b, top, 0], [b, top, D]], [-1, 0, 0], 0.5); k.poly(pierMat, [[a, top, 0], [a, top, D], [b, top, D], [b, top, 0]], [0, -1, 0], 0.35);
+  k.grime = 0.55; k.box('iron', a, b, F, y0 + 0.012, D - 0.02, 0.03, ['back', 'bottom', 'left', 'right']);
+  if (roll) { k.grime = 0.8; k.wall('gate', a, b, y0, top, D); k.grime = 0.6; k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.box('iron', a, b, y0 + 0.012, y0 + 0.13, D, D + 0.05, ['back']); for (const [p, q] of [[a, a + 0.07], [b - 0.07, b]]) k.box('iron', p, q, y0, top - 0.34, D, D + 0.08, ['back']); }
   else { // two steel leaves, dented panels, strap hinges and a kick plate
-    const C: [number, number, number][] = [[0.075, 0.095, 0.085], [0.12, 0.045, 0.035], [0.13, 0.135, 0.14]], m = (a + b) / 2, lh = Math.min(top - 0.5, 3.0); k.col = C[(i + Math.round(h * 10)) % 3]; k.grime = 0.85; k.wall('paint', a, b, 0, top, D, [0.6, 0.6, 0.95, 0.95]);
-    for (const [p, q] of [[a + 0.06, m - 0.015], [m + 0.015, b - 0.06]]) { k.grime = 0.9; k.box('paint', p, q, 0.05, lh, D, D + 0.05, ['back'], 1, 0.6); k.box('paint', p + 0.14, q - 0.14, lh * 0.55, lh - 0.16, D + 0.05, D + 0.07, ['back'], 0.9, 0.75); }
-    k.col = null; k.grime = 0.6; k.box('iron', a + 0.06, b - 0.06, 0.05, 0.36, D + 0.05, D + 0.06, ['back']); k.box('iron', a, b, lh, lh + 0.1, D, D + 0.09, ['back']); k.bar('iron', [m - 0.09, 1.0, D + 0.11], [m - 0.09, 1.35, D + 0.11], 0.03); k.bar('iron', [m + 0.09, 1.0, D + 0.11], [m + 0.09, 1.35, D + 0.11], 0.03);
+    const C: [number, number, number][] = [[0.075, 0.095, 0.085], [0.12, 0.045, 0.035], [0.13, 0.135, 0.14]], m = (a + b) / 2, lh = Math.min(top - 0.3, y0 + 3.0); k.col = C[(i + Math.round(h * 10)) % 3]; k.grime = 0.85; k.wall('paint', a, b, y0, top, D, [0.6, 0.6, 0.95, 0.95]);
+    for (const [p, q] of [[a + 0.06, m - 0.015], [m + 0.015, b - 0.06]]) { k.grime = 0.9; k.box('paint', p, q, y0 + 0.05, lh, D, D + 0.05, ['back'], 1, 0.6); k.box('paint', p + 0.14, q - 0.14, y0 + (lh - y0) * 0.55, lh - 0.16, D + 0.05, D + 0.07, ['back'], 0.9, 0.75); }
+    k.col = null; k.grime = 0.6; k.box('iron', a + 0.06, b - 0.06, y0 + 0.05, y0 + 0.36, D + 0.05, D + 0.06, ['back']); k.box('iron', a, b, lh, lh + 0.1, D, D + 0.09, ['back']); k.bar('iron', [m - 0.09, y0 + 1.0, D + 0.11], [m - 0.09, y0 + 1.35, D + 0.11], 0.03); k.bar('iron', [m + 0.09, y0 + 1.0, D + 0.11], [m + 0.09, y0 + 1.35, D + 0.11], 0.03);
   }
-  k.grime = 0.7; for (const [p, q] of [[a - 0.12, a + 0.012], [b - 0.012, b + 0.12]]) k.box('iron', p, q, 0, 1.25, 0.1, 0.135, ['back', 'bottom']); // corner guards
+  k.grime = 0.7; for (const [p, q] of [[a - 0.12, a + 0.012], [b - 0.012, b + 0.12]]) k.box('iron', p, q, y0, y0 + 1.25, 0.1, 0.135, ['back', 'bottom']); // corner guards
   k.grime = 0.6;
 }
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0, floors: (number | null)[] | null = null) {
