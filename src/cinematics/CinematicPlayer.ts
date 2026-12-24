@@ -16,6 +16,7 @@
 import * as THREE from 'three/webgpu';
 import type { UiHost } from '../shared/uiHost';
 import { playedLines } from './playedLines';
+import { Rehearsal, REHEARSED } from './rehearse';
 import { Timeline } from './Timeline';
 import type { Shot, Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
@@ -72,8 +73,12 @@ export class CinematicPlayer {
   /** Warm-up hold (oversight P1, m01_offer's grey start): the clock stays at 0 behind black until host.sceneReady(), then
    *  the picture fades in; performance.now() deadline while holding, 0 when done. */
   private warmUntil = 0;
-  /** the scene has cars of its own: the picture waits for every one of their materials (M25 opened on bumpers and wheels, the body still compiling) */
-  private vehicles = false;
+  private rehearsal: Rehearsal | null = null;
+  /** what the picture still lacks, by name */
+  private lacks() { const own: THREE.Object3D[] = this.setProps ? [this.setProps] : [], A = this.host.actors as unknown as { body?(id: string): { object?: THREE.Object3D } | null } | undefined; for (const id of this.tl?.actorIds ?? []) { const o = A?.body?.(id)?.object; if (o) own.push(o); } return this.host.viewMissing!(own); }
+  /** still behind black: the first picture is not ready (UI keeps its card up over it) */
+  get warming() { return this.playing && this.warmUntil > 0; }
+  get warmProgress() { return this.rehearsal?.progress ?? 0; }
   private warmFadeT = -1;
   private warmT0 = 0;
   private readySince = 0;
@@ -155,10 +160,10 @@ export class CinematicPlayer {
     if (timedOut) console.warn(`cutscene ${id}: ${[...this.late].join(', ')} did not load in ${CAST_WAIT_MS / 1000} s; it starts without them`); else this.late.clear();
     if (timedOut) void detail!.then(() => { if (this.playing && this.scene === scene) this.recast = true; if (this.late.size) { this.late.clear(); this.castShot = -1; } /* somebody is missing from the picture: he comes in at once, not at the next cut */ });
     this.host.cutsceneCast?.(castIds);
-    this.vehicles = false; const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
+    const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
     if (props?.length) {
       const { mine, engine } = ownProps(props);
-      if (engine.length) { this.host.cutsceneProps?.(engine); this.vehicles = true; }
+      if (engine.length) this.host.cutsceneProps?.(engine);
       if (mine.length && this.host.scene) { this.setProps = placeProps(mine); this.host.scene.add(this.setProps); }
     }
     // the state as the scene starts; picks made in it are walked on top, so what came before a choice never changes
@@ -182,6 +187,9 @@ export class CinematicPlayer {
     // hold the first frame behind black until the world round the first camera is streamed and drawn (a scene that starts
     // straight after a load opened on several seconds of flat grey under live subtitles); paused plays (the rigs) skip it
     this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + WARM_CAP_MS : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0;
+    // how far it goes behind black: the opening through its first seconds; any other to its first framing of its own (one that starts in the player's view is in the room a second later: M6 and M7 opened on a room not drawn yet)
+    const cam0 = this.tl.shots[0].camera, own = cam0?.fromGameplay ? (cam0.keys ?? []).find((k) => k.pos[0] || k.pos[1] || k.pos[2])?.t ?? 0 : 0, long = REHEARSED[id.replace(/^cut\./, '')], H = this.host;
+    this.rehearsal = this.warmUntil && !opts.startAt && H.viewMissing && H.drawnFrames ? new Rehearsal(long ?? own + 0.1, { missing: () => this.lacks(), frames: () => H.drawnFrames!() }, long ? undefined : WARM_CAP_MS) : null;
     this.apply(0);
     } finally { clearTimeout(dark); this.sign(null); }
   }
@@ -295,16 +303,24 @@ export class CinematicPlayer {
       if (this.skipHeld >= 1) { this.skip(); return; }
     }
     if (this.paused || this.waiting) return;
+    if (this.warmUntil && this.rehearsal) {
+      // through its first seconds, each stop drawn in full, before the first picture is shown (rehearse.ts)
+      const at = this.rehearsal.next(), was = this.t;
+      if (at !== null) { if (performance.now() - this.warmT0 > SIGN_MS && !this.fx.querySelector('.cine-wait')) this.sign(this.scene?.id ?? ''); this.t = at; this.apply(0); this.t = was; return; }
+      const R = this.rehearsal; console[R.left.length ? 'warn' : 'info'](`[cutscene ${this.scene?.id ?? ''}] ${R.stops.length} stops in ${R.frames} pictures, ${R.seconds.toFixed(1)} s${R.left.length ? `; went on without ${R.left.map((l) => `${l.at} s: ${l.missing.join(', ')}`).join(' | ')}` : ', all drawn'}`);
+      this.rehearsal = null; this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null); this.host.viewDone?.(); this.apply(0);
+    }
     if (this.warmUntil) {
       // the cast's materials are only submitted for compiling once the renderer first meets them, so 'nothing pending' at
       // the very start means nothing yet: hold at least 1.2 s, then need ready for 0.5 s straight, by the wall clock (frame
       // counts ran out in two real frames: update can run more than once a frame; the trace then drew nothing for 9 s)
       // ready = the world drawn (sceneReady) or the shader backlog down to a few programs, whichever first (oversight)
       const now = performance.now(), pending = this.host.pendingLinks?.() ?? Infinity;
-      if (this.host.sceneReady?.() || pending <= (this.vehicles ? 0 : WARM_LINKS_OK)) { if (!this.readySince) this.readySince = now; } else this.readySince = 0;
+      const lacks = this.host.viewMissing ? this.lacks() : null;
+      if (lacks ? !lacks.length : this.host.sceneReady?.() || pending <= WARM_LINKS_OK) { if (!this.readySince) this.readySince = now; } else this.readySince = 0;
       if (now < this.warmUntil && (now - this.warmT0 < 1200 || !this.readySince || now - this.readySince < 500)) { if (now - this.warmT0 > SIGN_MS && !this.fx.querySelector('.cine-wait')) this.sign(this.scene?.id ?? ''); this.apply(0); return; } // the camera on shot one, so it streams
-      if (now >= this.warmUntil) console.warn(`cutscene ${this.scene?.id ?? ''}: warm-up hold hit its cap with ${Number.isFinite(pending) ? pending : '?'} shader programs still pending`);
-      this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null);
+      if (now >= this.warmUntil) console.warn(`cutscene ${this.scene?.id ?? ''}: warm-up hold hit its cap${lacks ? `, still missing ${lacks.join(', ')}` : ''} (${Number.isFinite(pending) ? pending : '?'} shader programs pending)`);
+      this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null); this.host.viewDone?.();
     }
     const t0 = this.t;
     this.t = Math.min(this.tl.duration, this.t + dt);
@@ -350,7 +366,7 @@ export class CinematicPlayer {
     this.setPaused(false); this.skipHeld = 0;
     const tl = this.tl, i = this.askChoice ? tl.shots.findIndex((s, k) => s.waitFor === 'choice' && !!s.choices && !this.held.has(k)) : -1;
     if (i < 0) { this.stop(true); return; }
-    this.skipping = true; this.held.add(i); this.warmUntil = 0;
+    this.skipping = true; this.held.add(i); this.warmUntil = 0; this.rehearsal = null; this.host.viewDone?.();
     const at = tl.shotStart[i] + Math.max(0, tl.shots[i].durationSec - 1e-3);
     for (const e of tl.eventsBetween(this.t, at)) if (e.kind === 'cue') this.commit(e.cue, e.data);
     this.seek(at); void this.ask(tl.shots[i].choices!);
@@ -625,7 +641,7 @@ export class CinematicPlayer {
 
   stop(skipped: boolean) {
     if (!this.playing) return;
-    this.playing = false;
+    this.playing = false; this.rehearsal = null; this.host.viewDone?.();
     const tl = this.tl!, last = tl.shots[tl.shots.length - 1];
     // Skipping fires the cues the player would have seen (state must end up the same either way).
     if (skipped) for (const e of tl.eventsBetween(this.t, tl.duration + 1)) if (e.kind === 'cue') this.commit(e.cue, e.data);
