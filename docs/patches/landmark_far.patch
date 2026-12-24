@@ -1,5 +1,5 @@
 diff --git a/src/main.ts b/src/main.ts
-index 5004cca4..f693416a 100644
+index dbcc1880..cd0d0d9d 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -662,2 +662,3 @@ async function main() {
@@ -7,74 +7,75 @@ index 5004cca4..f693416a 100644
 +  if (world.heroes) world.heroes.floodlit = () => !!(narrativeState.flags as Record<string, unknown>)['flag.act2_started']; // the Empire State's floodlights: dark since November 1973, on again in the first days of July 1974
    let streetLabel = '';
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index 720a67fd..8e1071b8 100644
+index 84788f3d..8421b47c 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
-@@ -64,3 +64,3 @@ export function heroCuts(): HeroCut[] {
-     const byFaces = spec.collapse === 'faces';
--    out.push({ id, rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
-+    out.push({ id, ...(parts.some((p) => HERO_BUILDINGS[p].distant) ? { distant: true } : {}), rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
+@@ -71,3 +71,3 @@ export function heroCuts(): HeroCut[] {
+     const side = parts.flatMap((p) => HERO_BUILDINGS[p].lots ?? []).filter((w) => !w.fill && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 3).map((w): Rect => { const g = w.from ? 1.4 : 1.6; return [Math.min(w.a[0], w.b[0]) - g, Math.max(w.a[0], w.b[0]) + g, Math.min(w.a[1], w.b[1]) - g, Math.max(w.a[1], w.b[1]) + g]; });
+-    out.push({ id, ...(polys.length ? { polys } : {}), rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? [...faces(1.6), ...side] : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
++    out.push({ id, ...(parts.some((p) => HERO_BUILDINGS[p].distant) ? { distant: true } : {}), ...(polys.length ? { polys } : {}), rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? [...faces(1.6), ...side] : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
    }
-@@ -83,2 +83,4 @@ const POOLS = new Set<string>(['spill', 'pavespill']);
+@@ -101,2 +101,4 @@ const POOLS = new Set<string>(['spill', 'pavespill']);
  
 +const FLOOD_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('flood') === '1';
 +
- interface Installed { /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
-@@ -102,2 +104,6 @@ export class ExteriorHeroes {
+ interface Installed { behind?: boolean; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+@@ -120,2 +122,6 @@ export class ExteriorHeroes {
    stats = { built: 0, tris: 0, failed: 0 };
 +  /** landmarks seen across the city (BuildingSpec.distant): a very light version that stands wherever the hero itself is not drawn, at any
 +   *  distance; and their floodlit layers (BuildingSpec.flood), drawn after dusk while `floodlit` says so (?flood=1: always) */
 +  private distant = new Map<string, THREE.Group>(); private floods: THREE.Group[] = [];
 +  floodlit: () => boolean = () => false;
  
-@@ -111,2 +117,3 @@ export class ExteriorHeroes {
+@@ -129,2 +135,3 @@ export class ExteriorHeroes {
      this.worker.postMessage({ kind: 'road', lod: host.lod, terrainUrl, streetsUrl: new URL(`${host.base}streets.json`, location.href).href, bbox: ROAD_BBOX } satisfies HeroJob);
 +    for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of ['distant', 'flood'] as const) if (parts.some((p) => HERO_BUILDINGS[p][part])) this.worker.postMessage({ kind: 'hero', id, lod: 2, part, terrainUrl, seed: 7 } satisfies HeroJob);
      void this.placeFronts().catch((e) => console.warn('exteriors fronts', e));
-@@ -183,2 +190,4 @@ export class ExteriorHeroes {
+@@ -202,2 +209,4 @@ export class ExteriorHeroes {
      for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
 +    for (const [id, g] of this.distant) g.visible = !(this.heroIds.has(id) && this.heroes.get(id)?.group?.visible);
 +    if (this.floods.length) { const on = (this.host.lightsOn?.value ?? 0) > 0.25 && (FLOOD_ON || this.floodlit()); for (const g of this.floods) g.visible = on; }
      if (cam) this.updateNear(cam);
-@@ -363,2 +372,3 @@ export class ExteriorHeroes {
+@@ -440,2 +449,3 @@ export class ExteriorHeroes {
      }
 +    if (r.part) { const flood = r.part === 'flood', g = await this.meshes(`exteriors_${r.id}_${r.part}`, r.arrays, false, !flood); g.visible = !flood; this.host.parent.add(g); if (flood) this.floods.push(g); else this.distant.set(r.id, g); return; }
      const h = this.heroes.get(r.id); if (!h) return;
 diff --git a/src/world/heroCut.ts b/src/world/heroCut.ts
-index 746f8d9d..45e18ffb 100644
+index 7624c030..90bdffaf 100644
 --- a/src/world/heroCut.ts
 +++ b/src/world/heroCut.ts
-@@ -12,3 +12,3 @@ import type { ChunkMeshes, MeshArrays } from './meshBuilder';
- export type Rect = [number, number, number, number];
--export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[] }
-+export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; /** a landmark with its own version for any distance (ExteriorHeroes): the plain far shell goes too */ distant?: boolean }
+@@ -14,3 +14,3 @@ export type Rect = [number, number, number, number];
+ export interface CutPoly { ring: number[]; h: number }
+-export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; polys?: CutPoly[] }
++export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; polys?: CutPoly[]; /** a landmark with its own version for any distance (ExteriorHeroes): the plain far shell goes too */ distant?: boolean }
  /** the shell triangles a cut removed, for physics only */
-@@ -57,2 +57,3 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
+@@ -88,2 +88,3 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
    mesh.buildings = b.m;
 +  const far = mine.filter((c) => c.distant).flatMap((c) => c.rects.map(local)); if (far.length) mesh.buildingsLod1 = cutMesh(mesh.buildingsLod1, far).m;
    mesh.props = cutMesh(mesh.props, detailRects).m; // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
 diff --git a/src/world/heroWorker.ts b/src/world/heroWorker.ts
-index d47f99fe..7281cb0a 100644
+index 5b559dd0..35cc09e6 100644
 --- a/src/world/heroWorker.ts
 +++ b/src/world/heroWorker.ts
-@@ -16,6 +16,6 @@ import { heroBaseY } from './heroBase';
+@@ -17,3 +17,3 @@ import { heroBaseY } from './heroBase';
  export type HeroJob =
--  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean }
-+  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** only a landmark's version for any distance, or its floodlit layer (BuildingSpec.distant, flood) */ part?: 'distant' | 'flood'; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean }
+-  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean; /** and the few quads drawn past MILE_ON (exteriors far.ts) */ mile?: boolean; /** and the light shadow casters */ cast?: boolean }
++  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** only a landmark's version for any distance, or its floodlit layer (BuildingSpec.distant, flood) */ part?: 'distant' | 'flood'; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean; /** and the few quads drawn past MILE_ON (exteriors far.ts) */ mile?: boolean; /** and the light shadow casters */ cast?: boolean }
    | { kind: 'road'; lod: 0 | 1 | 2; terrainUrl: string; streetsUrl: string; bbox: [number, number, number, number] };
+@@ -23,3 +23,3 @@ export interface HeroCast { stand?: CastArrays; iron?: CastArrays; near?: CastAr
  export type HeroResult =
--  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; stats: { tris: number; ms: number; oy?: number } }
-+  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; part?: 'distant' | 'flood'; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; stats: { tris: number; ms: number; oy?: number } }
+-  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; mile?: Partial<Record<MatKey, Arrays>>; cast?: HeroCast; stats: { tris: number; ms: number; oy?: number } }
++  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; part?: 'distant' | 'flood'; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; mile?: Partial<Record<MatKey, Arrays>>; cast?: HeroCast; stats: { tris: number; ms: number; oy?: number } }
    | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; error: string };
-@@ -43,3 +43,3 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
-       const build = (lod: 0 | 1 | 2) => merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
--        night: true, seed: job.seed, lod, clearGlass: true,
-+        night: true, seed: job.seed, lod, clearGlass: true, part: job.part,
+@@ -47,3 +47,3 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
+       const build = (lod: 0 | 1 | 2, cast = false) => ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
+-        night: true, seed: job.seed, lod, clearGlass: true, shadowProxy: cast, relief: cast,
++        night: true, seed: job.seed, lod, clearGlass: true, part: job.part, shadowProxy: cast, relief: cast,
          bays: (f: number) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } },
-@@ -55,3 +55,3 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
-     for (const a of [...Object.values(arrays), ...Object.values(far ?? {})] as Arrays[]) { bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
--    const msg: HeroResult = { ok: true, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, arrays, far, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
-+    const msg: HeroResult = { ok: true, kind: job.kind, id, part: job.kind === 'hero' ? job.part : undefined, detail: job.kind === 'hero' && job.detail, arrays, far, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
+@@ -77,3 +77,3 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
+     for (const c of Object.values(cast ?? {}) as (CastArrays | undefined)[]) if (c) bufs.push(c.position.buffer as ArrayBuffer, c.index.buffer as ArrayBuffer);
+-    const msg: HeroResult = { ok: true, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, arrays, far, mile, cast, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
++    const msg: HeroResult = { ok: true, kind: job.kind, id, part: job.kind === 'hero' ? job.part : undefined, detail: job.kind === 'hero' && job.detail, arrays, far, mile, cast, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
      (self as unknown as Worker).postMessage(msg, bufs);
 diff --git a/tests/heroCut.test.ts b/tests/heroCut.test.ts
 index 5653aab5..3d80513c 100644
