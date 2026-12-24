@@ -1,5 +1,9 @@
 # Review series for engine, on 9.4 (2dc7a0e1)
 
+**Version 2, 12-24. Don't use version 1 (1ab8027df):** its replay could set up shadows for the wrong camera on Ultra. The code here equals 84097329b.
+
+**Keep the replay off on Ultra for now:** one single frame in one view differed in its soft contact shading; cause not known yet.
+
 `git am docs/patches/fifteen-x/*.patch`. Each patch type-checks after the ones before it; together they equal claude/fifteen-x-74 in src and tests. Order matters only for 3 after 2.
 
 | patch | on by default? | what to look at |
@@ -9,15 +13,17 @@
 | 0003 replay (`?recorded=1`), lean refresh (`?lean=1`) | **no** | replaces some of three's functions at run time; read docs/perf/RECORDED_DRAWS.md first |
 | 0004 game logic | **yes** | seven small savings, each tested against the old code; prompts on screen still need a look in a real browser |
 
-## Evidence (replay on against off)
+## Evidence for the replay (on against off), all on 84097329b
 | check | result |
 |---|---|
-| full test suite | 445 pass, 0 fail, 2 known open items (neck seam, boards 99 and 105) |
-| 30 minutes roaming, High, WebGPU | 151,380 rechecks correct, 0 GPU errors, 0 broken shaders (466bb4cea) |
-| pictures, High, WebGPU, night in rain | no difference beyond the scene's own drift (466bb4cea) |
-| pictures, two shops, in and out | same (12981e4e3, before the Ultra fix) |
-| pictures, High, WebGL2, noon | same on 60a73e657; **repeat on 466bb4cea still running** |
-| pictures, Ultra, WebGPU | 0 GPU errors on 466bb4cea; **pictures not judged yet, running** |
-| time, High, WebGPU | loop -24% in 8 interleaved pairs, **provisional**: the test page's counters favour the replay |
+| pictures, High, WebGPU, 22:00 in rain, four views | no difference beyond the scene's own drift, 0 GPU errors |
+| pictures, High, WebGL2, 14:00, four views | same |
+| pictures, High, WebGPU, two shops, in and out | same, 0 GPU errors |
+| pictures, Ultra, WebGPU, four views | three pass, one single-frame difference open; 0 GPU errors |
+| time, High, WebGPU, 14:00, no counters | loop 28.6 -> 22.2 ms (-22%, 6 pairs) and 26.8 -> 19.3 ms (-28%, 8 pairs), every pair lower |
+| 30 minutes roaming | **running**; the version before (466bb4cea) passed with 151,380 correct rechecks |
+| full test suite | **running**; version 1 passed: 445 pass, 0 fail, 2 known open items |
 
-Not covered: driving, gunfire, WebGL2 and Medium timing, a real graphics card, plain pictures of patch 2 against 9.4 without it.
+Between the pictures, hundreds of objects are hidden, moved, given new materials or switched in and out of the shadows.
+
+Not covered: driving, gunfire, timing on WebGL2, Medium and Ultra, a real graphics card, and before-and-after pictures of patch 2 (noon, night, rain, both graphics systems), which engine asked for.

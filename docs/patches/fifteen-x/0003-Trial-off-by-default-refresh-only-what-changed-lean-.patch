@@ -1,4 +1,4 @@
-From 0e20e66dccb0fcbd781ec62c6f1adfa6176e934c Mon Sep 17 00:00:00 2001
+From d1f5a165c8d8b27e95b082827102c9b3fd427131 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:44:13 +0000
 Subject: [PATCH 3/4] Trial, off by default: refresh only what changed
@@ -9,19 +9,21 @@ Claude-Session: https://claude.ai/code/session_01H4ZSJ52TcBDp8z541BmvaN
 ---
  docs/perf/RECORDED_DRAWS.md |  51 ++++++++
  src/main.ts                 |  13 +-
- src/render/leanDraw.ts      | 212 +++++++++++++++++++++++++++++++++
+ src/render/leanDraw.ts      | 217 ++++++++++++++++++++++++++++++++++
  src/render/recordedDraws.ts | 228 ++++++++++++++++++++++++++++++++++++
  tests/flatMatrices.test.ts  |  30 +++++
  tests/laneLists.test.ts     |  40 +++++++
  tests/leanInternals.test.ts |  46 ++++++++
+ tests/leanSteps.test.ts     |  32 +++++
  tests/sharedList.test.ts    |  45 +++++++
- 8 files changed, 664 insertions(+), 1 deletion(-)
+ 9 files changed, 701 insertions(+), 1 deletion(-)
  create mode 100644 docs/perf/RECORDED_DRAWS.md
  create mode 100644 src/render/leanDraw.ts
  create mode 100644 src/render/recordedDraws.ts
  create mode 100644 tests/flatMatrices.test.ts
  create mode 100644 tests/laneLists.test.ts
  create mode 100644 tests/leanInternals.test.ts
+ create mode 100644 tests/leanSteps.test.ts
  create mode 100644 tests/sharedList.test.ts
 
 diff --git a/docs/perf/RECORDED_DRAWS.md b/docs/perf/RECORDED_DRAWS.md
@@ -142,10 +144,10 @@ index b254e2fce..210c79287 100644
    let releaseT = 2, simCalDate = '';
 diff --git a/src/render/leanDraw.ts b/src/render/leanDraw.ts
 new file mode 100644
-index 000000000..5652932b4
+index 000000000..458fd263d
 --- /dev/null
 +++ b/src/render/leanDraw.ts
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,217 @@
 +/**
 + * Lean refresh: three r187 re-runs every update node, attribute check and binding compare of every object in every
 + * pass, because its "nothing changed" test gives up on any material with a node graph (all of ours). In play on High
@@ -175,7 +177,7 @@ index 000000000..5652932b4
 +  fail(e: unknown): void; fault: string | null; drawn: ((ro: Any, scene: Any) => void) | null }
 +
 +interface Lean {
-+  render: number; epoch: number; noneOk: boolean; after: boolean;
++  render: number; /** which stretch of drawing the shared values were last made in */ turn: number; epoch: number; noneOk: boolean; after: boolean;
 +  own: Any[]; shared: Any[]; before: Any[]; beforeShared: Any[]; mat: string[][]; globals: Any[] | null; snap: (number | number[] | Float32Array | null | unknown)[];
 +}
 +interface Rec { state: Any; epoch: number; dispose: number; m: Float64Array; mat: unknown[]; attrs: Any[]; geo: number; tex: Any[]; groups: Any[]; inst: number; count: number; colorV: number; dynamic: boolean }
@@ -229,7 +231,7 @@ index 000000000..5652932b4
 +  };
 +
 +  const classify = (state: Any): Lean => {
-+    const S: Lean = { render: -1, epoch: 0, noneOk: true, after: state.updateAfterNodes.length > 0, own: [], shared: [], before: [], beforeShared: [], mat: [], globals: null, snap: [] };
++    const S: Lean = { render: -1, turn: -1, epoch: 0, noneOk: true, after: state.updateAfterNodes.length > 0, own: [], shared: [], before: [], beforeShared: [], mat: [], globals: null, snap: [] };
 +    for (const n of state.updateNodes) {
 +      if (n.isMaterialReferenceNode && n.material === null) materialRefs.add(n);
 +      const type = n.getUpdateType();
@@ -308,22 +310,27 @@ index 000000000..5652932b4
 +
 +  const proto = Object.getPrototypeOf(R)._renderObjectDirect as (...a: Any[]) => void;
 +  /** bring one render object's values up to date; false = nothing of its own changed */
++  let lastRender = -1, turn = 0;
 +  const prepare = (ro: Any): boolean => {
 +    const nodes = R._nodes, bindings = R._bindings, state = ro.getNodeBuilderState(), render = nodes.nodeFrame.renderId, G = ro.getBindings();
 +    let S = leanOf.get(state); if (!S) leanOf.set(state, S = classify(state));
 +    const r = recOf.get(ro), fresh = r === undefined || r.state !== state || r.groups !== G;
-+    if (S.render !== render) {
++    for (let i = 0; i < S.before.length; i++) nodes.getNodeFrameForRender(ro).updateBeforeNode(S.before[i]); // (three: every step before any value)
++    if (lastRender !== render) { lastRender = render; turn++; } // another render ran in between (a shadow map, a pre-pass): it may have moved shared values
++    if (S.render !== render || S.turn !== turn) {
 +      // shared work of this variant, each node and group once a render however many variants use it. `lr`: last render id
-+      if (S.beforeShared.length) { const f = nodes.getNodeFrameForRender(ro); for (const n of S.beforeShared) f.updateBeforeNode(n); }
++      // three points its one node frame at this object before every step: a step that renders (Ultra's pre-pass) leaves it on
++      // its own camera, and the shadow cascades would then be placed for that one
++      if (S.render !== render) for (const n of S.beforeShared) nodes.getNodeFrameForRender(ro).updateBeforeNode(n);
++      if (lastRender !== render) { lastRender = render; turn++; }
 +      const frame = nodes.getNodeFrameForRender(ro), Q = S.shared;
 +      for (let i = 0; i < Q.length; i++) { const n = Q[i]; if (n.lr !== render) { n.lr = render; frame.updateNode(n); } }
-+      S.render = render; checkEpoch(S, ro);
++      S.render = render; S.turn = turn; checkEpoch(S, ro);
 +    }
 +    if (fresh) bindings.getForRender(ro); // creates the buffers and bind groups of an object never drawn
 +    for (let i = 0; i < G.length; i++) { const g = G[i]; if (g.lr !== render && g.bindings[0]?.groupNode?.shared === true) { g.lr = render; bindings._update(g, G); } }
 +    if (!fresh && (r.epoch === S.epoch ? unchanged(ro, r, S) : why('epoch'))) { L.stats.none++; if (L.verify) L.verify(ro); return S.after; }
 +    const frame = nodes.getNodeFrameForRender(ro);
-+    if (S.before.length) { for (const n of S.before) frame.updateBeforeNode(n); nodes.getNodeFrameForRender(ro); }
 +    if (fresh || r.dispose !== R._attributes.disposeVersion || ro.getAttributes() !== r.attrs || (r.dynamic && !L.trustVersions) || geoVersion(ro, r.attrs) !== r.geo) R._geometries.updateForRender(ro);
 +    for (const n of S.own) frame.updateNode(n);
 +    if (fresh) { bindings.updateForRender(ro); L.stats.full++; } else { L.stats.medium++; for (const g of G) if (g.bindings[0]?.groupNode?.shared !== true) bindings._update(g, G); }
@@ -725,6 +732,44 @@ index 000000000..98e068dba
 +test('another release or a missing function keeps three\'s own path', () => {
 +  assert.match(leanFault({}, '188') ?? '', /r188/);
 +  assert.match(leanFault({}, LEAN_REVISION) ?? '', /renderer\._renderObjectDirect/);
++});
+diff --git a/tests/leanSteps.test.ts b/tests/leanSteps.test.ts
+new file mode 100644
+index 000000000..de104622a
+--- /dev/null
++++ b/tests/leanSteps.test.ts
+@@ -0,0 +1,32 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { installLeanDraw } from '../src/render/leanDraw';
++
++/**
++ * three points its one node frame at the object before every preparation step. A step may itself render (Ultra's normals
++ * pre-pass) and leave the frame on its own camera: the next step (placing the shadow cascades) must not see that camera,
++ * and a shared value the inner render changed must be made again for the outer one.
++ */
++/* eslint-disable @typescript-eslint/no-explicit-any */
++test('each preparation step sees its own object and camera, and shared values survive a nested render', () => {
++  const frame: any = { renderId: 1, camera: null, object: null, updateBeforeNode(n: any) { n.step(frame); }, updateNode(n: any) { n.update(frame); } };
++  const uniform: any = { value: null, groupNode: { name: 'object', shared: false } }, sent: any[] = [];
++  const shared: any = { getUpdateType: () => 'render', constructor: { type: 'CameraValue' }, update: (f: any) => { uniform.value = f.camera; } };
++  const R: any = {
++    _nodes: { nodeFrame: frame, getNodeFrameForRender(ro: any) { frame.camera = ro.camera; frame.object = ro.object; return frame; }, updateBefore() { /* */ }, updateAfter() { /* */ } },
++    _bindings: { getForRender: (ro: any) => ro.getBindings(), updateForRender(ro: any) { sent.push([ro.object.id, uniform.value]); }, _update() { sent.push(['own', uniform.value]); } },
++    _geometries: { updateForRender() { /* */ } }, _attributes: { disposeVersion: 0, has: () => true, get: () => ({}), update() { /* */ } }, _pipelines: {}, backend: { isWebGPUBackend: false }, _objects: {},
++  };
++  Object.setPrototypeOf(R, { _renderObjectDirect() { /* */ } });
++  const L = installLeanDraw(R, {}), seen: unknown[] = [];
++  const make = (id: number, camera: string, state: any) => { const g: any[] = [{ bindings: [{ groupNode: uniform.groupNode, isNodeUniformsGroup: true, uniforms: [{ nodeUniform: { name: 'cam', node: uniform, get value() { return uniform.value; } } }] }] }];
++    return { object: { id, matrixWorld: { elements: new Array(16).fill(0) } }, camera, material: {}, getNodeBuilderState: () => state, getBindings: () => g, getAttributes: () => EMPTY, getIndex: () => null, getVertexBuffers: () => EMPTY }; };
++  const EMPTY: any[] = [], bare = { updateNodes: [shared], updateBeforeNodes: [], updateAfterNodes: [] }, innerState = { updateNodes: [shared], updateBeforeNodes: [], updateAfterNodes: [] };
++  const nested = () => { const id = frame.renderId; frame.renderId = ++ids; L.prepare(make(99, 'inner camera', innerState) as any); frame.renderId = id; }; let ids = 1;
++  const steps = { updateNodes: [shared], updateAfterNodes: [], updateBeforeNodes: [{ getUpdateBeforeType: () => 'render', step: nested }, { getUpdateBeforeType: () => 'render', step: (f: any) => seen.push(f.camera) }] };
++  const first = make(1, 'outer camera', bare), again = make(2, 'outer camera', bare);
++  L.prepare(first as any); L.prepare(make(3, 'outer camera', steps) as any); L.prepare(again as any);
++  assert.deepEqual(seen, ['outer camera'], 'the step after a nested render works with the outer camera');
++  for (const [id, cam] of sent) assert.equal(cam, id === 99 ? 'inner camera' : 'outer camera', `object ${id}`);
++  assert.ok(sent.some(([id]) => id === 2) && sent.some(([id]) => id === 99));
 +});
 diff --git a/tests/sharedList.test.ts b/tests/sharedList.test.ts
 new file mode 100644
