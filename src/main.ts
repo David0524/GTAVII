@@ -2075,7 +2075,7 @@ async function main() {
         elevators.update(dt);
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
-          elevT = 0.2; elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
+          elevT = 0.2; const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
           if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); }
             if (storyAct !== narrativeState.act) gp.g.setStory({ act: storyAct = narrativeState.act }); } // no sleeping through a job
           const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;
@@ -2088,6 +2088,7 @@ async function main() {
           const ctr = !elevPrompt && !inCar && !missions?.active && ins ? nearestCounter(mk as never, player.pos) : null;
           shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
           if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
+          if (talkOn) { elevPrompt = null; restSpot = null; shopSpot = null; } // nothing to press while he is spoken to
         }
         if (elevPrompt) carPrompt = null;
       }
@@ -2103,7 +2104,7 @@ async function main() {
       }
       if (gp && playing && !frozen) {
         guard.run('gameplay', () => gp!.update(dt, { minutes: worldClock.minutes, raining: worldClock.weather === 'rain', sprinting: player.mode === 'sprint', device: input.isTouch ? 'touch' : input.activeDevice === 'kbm' ? 'mouse' : 'pad', inCar }));
-        if ((ctxT -= dt) <= 0) { ctxT = 0.2; gpContext = guard.run('gameplay context', () => gp!.context()) ?? null; carPrompt = driving && !driving.driving ? driving.nearestCar()?.label ?? null : null; }
+        if ((ctxT -= dt) <= 0) { ctxT = 0.2; gpContext = guard.run('gameplay context', () => gp!.context()) ?? null; carPrompt = driving && !driving.driving && !missions?.scenePartner ? driving.nearestCar()?.label ?? null : null; }
       }
     } else if (ui.state === 'title') {
       physics.update(dt, () => { jumpLatch = false; });

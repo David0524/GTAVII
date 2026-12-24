@@ -297,7 +297,7 @@ const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && 
 /** a body takes a while to build on a slow machine: a photo waits this long for its people */
 const PHOTO_GIVE_UP_S = 45;
 /** how near a street scene's people the player has to be for it to begin (m) */
-const TALK_M = { foot: 6.5, car: 11, room: 3 } as const;
+const TALK_M = { foot: 3.2, car: 11, room: 3 } as const; // (6.5 on foot: Mr. Baek talked from behind two passers-by)
 /** no word of a chase's man this long (s): he was not placed */
 const AGENT_WAIT_S = 5;
 const SPAWN_RETRY_S = 2, SPAWN_GIVE_UP_S = 14;
