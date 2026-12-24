@@ -32,6 +32,8 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   fifth: { at: [-16, 1.25, 12], to: [-18.5, 0.6, -40] },
   bway: { at: [-123.6, 1.7, -361.5], to: [-130, 0.6, -383] },
   // streets: W 33rd beside the Garden, a street again as in 1974, and the flower market on W 28th (4:00 to 9:30)
+  bway29: { at: [-159, 1.7, -480], to: [-170, 6, -517] },
+  w31: { at: [-228, 1.7, -664], to: [-262, 8, -678] },
   w33: { at: [-770, 1.7, -831.3], to: [-800, 2.2, -815] },
   w33drive: { at: [-640, 1.5, -826], to: [-700, 1.6, -824] },
   market: { at: [-556, 1.65, -436.2], to: [-546, 0.6, -439.6] },
@@ -44,7 +46,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
 };
-const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], noon: ['13:00', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
+const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], noon: ['13:00', 'clear'], rush: ['17:45', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
 const [W, H] = (opt.size ?? '960x540').split('x').map(Number);
@@ -101,6 +103,14 @@ try {
   };
   // the photographic sky loads its pair of pictures for the hour, then eases in by frame time: wait for it, or the hour is wrong
   const sky = () => page.waitForFunction('!__T74.atmosphere?.hdri || __T74.atmosphere.hdri.amount.value >= __T74.atmosphere.hdri.maxAmount - 0.01', undefined, { polling: 200, timeout: 180_000 }).then(() => true, () => false);
+  // a tile keeps its plain shell, without curbs and detail, until every new front on it is in; world.idle does not know about that.
+  // Says how many drawn frames it took from the arrival: a few are a picture tool's business, hundreds are a player's
+  const NEAR = `(() => { const T = __T74, H = T.world?.heroes; if (!H) return [0, 0]; const c = T.camera.position, near = [...H.heroes.values()].filter((h) => { const b = h.box ?? H.boxOf(h.id); return Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])) < 120; }); return [near.filter((h) => H.heroIds.has(h.id)).length, near.length]; })()`;
+  const frontsIn = async (name: string, f0: number) => {
+    const at = await page.evaluate(NEAR) as number[], ok = await page.waitForFunction(`(([a, b]) => a >= b)(${NEAR})`, undefined, { polling: 500, timeout: 300_000 }).then(() => true, () => false), end = await page.evaluate(NEAR) as number[];
+    if (at[0] < at[1] || !ok) say(`${ok ? '' : 'FAIL '}${name}: ${at[0]} of ${at[1]} near fronts in when the tiles were idle, ${end[0]} of ${end[1]} at the picture, ${await page.evaluate(`__T74.drawnFrames - ${f0}`)} frames after arriving`);
+    if (!ok) process.exitCode = 1; return { near: end, atIdle: at };
+  };
   // baked light blends in over ~200 frames (a build without it has no `gi`): give it all its slices, and wait for the full blend
   const baked = () => page.waitForFunction('!__T74.gi || ((__T74.gi.slices = 9999), (__T74.gi.settled ?? (__T74.gi.mix === 1 && !__T74.gi.busy)) === true)', undefined, { polling: 200, timeout: 240_000 }).then(() => true, () => false);
   // what the page is doing, once a minute: a slow software GPU and a hang look the same from outside
@@ -121,11 +131,11 @@ try {
         ps[1] = +(y0 + S.at[1]).toFixed(2); ps[4] = +(Math.atan2(S.to[1] - S.at[1], Math.hypot(S.to[0] - S.at[0], S.to[2] - S.at[2])) * 180 / Math.PI).toFixed(1);
       }
       if (S.cam) { ps.splice(0, 5, ...S.cam); await page.evaluate(([x, y, z, yaw]) => { const T = (window as any).__T74; T.player.teleport(x, y - 1.6, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, S.cam); } // (the lead stands where the camera is: without his body, or it looks out of his head)
-      await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
+      const arrived = await page.evaluate('__T74.drawnFrames') as number; await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
       if (S.cam) await frames(120); // the room streams in
       // small picture while the sky eases over, streaming catches up and shadows refresh
       await frames(st === states[0] || sp !== spots[0] ? 12 : 60);
-      const a = (await sky()) && (await settle(GPU ? 900_000 : 150_000)) && (await baked());
+      let a = (await sky()) && (await settle(GPU ? 900_000 : 150_000)); const front = await frontsIn(name, arrived); a = (await settle(GPU ? 900_000 : 150_000)) && (await baked()) && a && front.near[0] >= front.near[1];
       // counts on the small picture (they do not depend on its size), then only a few full-size frames: a WebGPU one takes ~24 s here
       await cdp.send('HeapProfiler.collectGarbage'); // else the heap figure counts garbage: one build read 468 or 391 MB
       const heapMB = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
@@ -154,7 +164,9 @@ try {
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
       await frames(4); const b = await settle(GPU ? 900_000 : 90_000); await frames(2);
-      Object.assign(info, { heapMB });
+      const ran = await page.evaluate('__T74.backend') as string; Object.assign(info, { heapMB, fronts: front });
+      // a lost WebGPU device makes the game reload on WebGL2 without a word: ask what runs now, not what was asked for
+      if (ran !== (GPU ? 'webgpu' : 'webgl2')) { say(`FAIL ${name}: the game runs on ${ran}, not on ${GPU ? 'webgpu' : 'webgl2'}`); process.exitCode = 1; throw new Error(`wrong backend: ${ran}`); }
       if (GPU) {
         fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64'));
         (info as any).gpu = await page.evaluate('({errors: __wgpu.errorCount, first: __wgpu.errors.slice(0, 6), refused: __wgpu.failed.map((f) => f.label + ": " + f.message).slice(0, 8), lost: __wgpu.lost, totals: __wgpu.totalsNow()})');
@@ -164,7 +176,7 @@ try {
       }
       await page.setViewportSize({ width: 192, height: 108 });
       const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
-      fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ name, tier: TIER, backend: GPU ? 'webgpu' : 'webgl2', pose: pose(sp), size: `${W}x${H}`, settled: a && b, ...info, log: bad.slice(0, 40) }, null, 1));
+      fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ name, tier: TIER, backend: ran, pose: pose(sp), size: `${W}x${H}`, settled: a && b, ...info, log: bad.slice(0, 40) }, null, 1));
       say(`${name}${a && b ? '' : ' NOT SETTLED'} clock ${(info.clock / 60).toFixed(2)} h sun ${info.sun} ${info.weather} sky ${info.sky} draws ${info.draws} tris ${(info.tris / 1e6).toFixed(2)}M passes ${info.passes} heap ${heapMB} MB peds ${info.simPeds40mAll} cars ${info.simCars40mAll}${GPU ? ` gpuErrors ${(info as any).gpu.errors} refused ${(info as any).gpu.refused.length} lost ${(info as any).gpu.lost.length}` : ` glError ${(info as any).glError}`}${bad.length ? ` | ${bad.length} messages: ${bad[0].slice(0, 200)}` : ''}`);
     }
   }
