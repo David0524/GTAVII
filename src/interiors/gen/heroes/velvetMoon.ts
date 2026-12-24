@@ -65,7 +65,7 @@ export function genVelvetMoon(c: GenCtx) {
   const ccx = x1 - 1.6, cz0 = WALL_T + 1.9, cz1 = WALL_T + 4.9;
   P.displayCase(k, { x: ccx, z: cz1, yaw: Math.PI / 2 }, cz1 - cz0, { goods: 'candy', d: 0.7 });
   P.fluorescent(k, ccx + 0.35, WALL_T + 3.4, H, 1.22, 1.8, Math.PI / 2);   // v3: the concession's own light
-  k.slot('staff_concession', x1 - 0.55, 0, WALL_T + 3.4, Math.PI / 2, { prio: 2 }); k.marker('shop', ccx - 0.5, 0, WALL_T + 3.4, 'concession', { yaw: Math.PI / 2, shop: 'shop.velvet_moon_concession' });
+  k.slot('staff_concession', x1 - 0.55, 0, WALL_T + 3.4, -Math.PI / 2, { prio: 2 }); k.marker('shop', ccx - 0.5, 0, WALL_T + 3.4, 'concession', { yaw: Math.PI / 2, shop: 'shop.velvet_moon_concession' });
   const SHEETS = ['int.velvet_moon_onesheet_hot_asphalt', 'int.velvet_moon_onesheet_brass_fist', 'int.velvet_moon_onesheet_blood_moon', 'int.velvet_moon_onesheet_switchyard'];
   for (let z = WALL_T + 2.4, q = 0; z < zl - 1.2; z += 1.4, q++) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, tint(M.bulb, '#fff0d4', { e: 0.9 }), { occlude: false }); k.light(x0 + 0.5, 1.9, z + 0.45, [1.0, 0.9, 0.72], 0.55, 'bulb'); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.8, 1.2, 1, 0, undefined, undefined, SHEETS[q % SHEETS.length]); }   // one-sheets 2:3
   FS.fsFilmCan(k, (x0 + x1) / 2 + 0.9, 0, WALL_T + 2.6);
@@ -212,9 +212,9 @@ export function genVelvetMoon(c: GenCtx) {
     const xa = (aisle[0][0] + aisle[0][1]) / 2, xb = (aisle[1][0] + aisle[1][1]) / 2;
     const ua = `${u.id}:staff_usher:0`, ub = `${u.id}:staff_usher:1`;
     k.slot('staff_usher', xa, 0, az0 + 1.2, 0, { tag: 'torch', walk: [ub] }); k.slot('staff_usher', xb, 0, az0 + 1.2, 0, { tag: 'torch', walk: [ua] }); }
-  // standing room behind the last row, flat and clear of the ushers' beat: Lou Ferraro (alone in each piece's first scene), the
-  // Chos and the Pier 17 detective; empty unless a scene fills them
-  { const xm = (aisle[0][1] + aisle[1][0]) / 2; for (const [q, [n, dx, dz, yaw]] of ([['house_lou', -0.55, 1.05, 0.5], ['house_albertine', 0.45, 1.25, -0.6], ['house_harold', 1.2, 0.95, -1.0], ['house_detective', -1.3, 0.75, 1.0]] as [string, number, number, number][]).entries()) { void q; k.slot(n, xm + dx, 0, az0 + dz, yaw); } }
+  // standing room behind the last row, flat and clear of the ushers' beat: Lou Ferraro (alone in each piece's first scene)
+  // and Albertine Cho; empty unless a scene fills them
+  { const xm = (aisle[0][1] + aisle[1][0]) / 2; for (const [q, [n, dx, dz, yaw]] of ([['house_lou', -0.55, 1.05, 0.5], ['house_albertine', 0.45, 1.25, -0.6]] as [string, number, number, number][]).entries()) { void q; k.slot(n, xm + dx, 0, az0 + dz, yaw); } }
   const rowM = rows[Math.min(rows.length - 1, 12)] + 0.45;
   k.marker('bed', ax0 + (ax1 - ax0) * 0.15, 0, rowM, 'row M, aisle seat (the lost husband)');
   k.marker('hide', ax0 + 0.5, yS, stageZ - 1.0, 'beside the stage, in the dark');

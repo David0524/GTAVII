@@ -149,11 +149,11 @@ const DRESS: Record<string, Dress> = {
     FS.fsSign(k, 'telegrams', 'before', win(c, b, 1.6), b[1] + 1.35, fz(b), 0.63, 0.42, 0, -1);   // MESSENGERS WANTED · BICYCLE PROVIDED
     SR.dressTelegraph(k, b);
     const W = b[3] - b[0];
-    at(k, b, () => { P.counter(k, { x: b[0] + 0.4, z: b[5] - 1.6, yaw: 0 }, W - 0.8, { top: M.woodDark, front: M.paneling, h: 1.05 }); P.bench(k, { x: b[0] + 0.4, z: b[2] + 1.5, yaw: Math.PI / 2 }, 2.4, M.woodLight); });
+    at(k, b, () => { P.counter(k, { x: b[0] + 0.4, z: b[5] - 1.6, yaw: 0 }, W - 0.8, { top: M.woodDark, front: M.paneling, h: 1.05 }); P.bench(k, { x: b[0] + 0.4, z: b[2] + 1.5, yaw: -Math.PI / 2 }, 2.4, M.woodLight); });
     for (let q = 0; q < 2; q++) { const z = b[2] + 1.0 + q * 0.8; k.tube([b[3] - 0.3, b[1] + 0.35, z], [b[3] - 1.4, b[1] + 0.35, z], 0.33, tint(M.black, '#1a1a1a'), 10); } // bicycles as wheels-in-profile proxies
     k.marker('prop', b[3] - 0.8, b[1] + 0.4, b[2] + 1.4, 'messenger bicycles');
     k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.2, 'telegram counter (message pads)');
-    k.slot('messenger', b[0] + 0.5, b[1] + 0.45, b[2] + 2.0, -Math.PI / 2);
+    k.slot('messenger', b[0] + 0.5, b[1], b[2] + 2.0, Math.PI / 2, { pose: 'sit', seat: 0.47 });
     k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.4, b[5] - 0.03, 1.8, 0.45, 0, -1, undefined, 'brand.western_reunion');
   },
   // Beauty shop: two old chairs, papered window
@@ -241,6 +241,9 @@ const CLOSE_AT: Record<string, number> = { 'interior.abend_bail': 8.5, 'interior
 /** Rooms whose floor is the trade itself (chairs, showroom): no mid-floor islands. */
 const NO_MID = new Set(['interior.telegraph_office', 'interior.taxi_bureau', 'interior.abend_bail', 'interior.moss_barbers', 'interior.beauty_shop', 'interior.kallis_salon', 'interior.krause_hardware', 'interior.marty_back_room']);
 
+/** Rooms whose back is staff only: the bondsman's, the hack bureau's and the telegraph counter, the betting windows. */
+const CLOSED_BACK = new Set(['interior.abend_bail', 'interior.taxi_bureau', 'interior.telegraph_office', 'interior.teletrack']);
+
 /** Generator for every content hero: base kind, then the signature dressing in the main cell. */
 export function genContentHero(c: GenCtx) {
   const id = c.unit.hero ?? '', spec = CONTENT_HEROES[id];
@@ -260,6 +263,8 @@ export function genContentHero(c: GenCtx) {
       k.artSlot('notice', dx0 + 0.45, b[1] + 1.55, zc - 0.03, 0.22, 0.14, 0, -1);   // EMPLOYEES ONLY
       b = [b[0], b[1], b[2], b[3], b[4], zc] as Box;
     }
+    // behind a public counter or a closed partition: nobody gets to the back room, so nothing there is offered to them
+    if (CLOSED_BACK.has(id)) for (let q = c.k.markers.length - 1; q >= 0; q--) if (/^(office safe|back room)$/.test(c.k.markers[q].name ?? '')) c.k.markers.splice(q, 1);
     if (d) d(c.k, b, c);
     if (set) dressSet(c.k, set, b, !NO_MID.has(id));   // the category layer after the signature props, so its floor items avoid them
     c.k.use(prev);

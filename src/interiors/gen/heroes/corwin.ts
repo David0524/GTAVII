@@ -69,7 +69,7 @@ export function genCorwin(c: GenCtx) {
   k.box(cx + 0.1, 1.05, cz0 + 0.5, cx + 0.32, 1.15, cz0 + 0.72, M.black); // desk phone
   k.box(cx - 0.35, 1.05, cz0 + 0.9, cx - 0.05, 1.08, cz0 + 1.3, tint(M.paper, '#7a2a24')); // register book
   k.cyl(cx - 0.25, 1.05, cz1 - 0.6, 0.05, 0.05, tint(M.chrome, '#b08a4a'), 8); // bell
-  k.slot('staff_desk_clerk', (cx + x1) / 2, 0, (cz0 + cz1) / 2, Math.PI / 2, { prio: 1, tag: 'reading' });
+  k.slot('staff_desk_clerk', (cx + x1) / 2, 0, (cz0 + cz1) / 2, -Math.PI / 2, { prio: 1, tag: 'reading' });
   k.marker('shop', cx - 1.2, 0, (cz0 + cz1) / 2, 'front desk (rooms by the week)');
   k.marker('register', cx + 0.3, 1.1, cz1 - 0.6, 'cash drawer');
   k.marker('payphone', cx + 0.2, 1.1, cz0 + 0.6, 'desk phone');
