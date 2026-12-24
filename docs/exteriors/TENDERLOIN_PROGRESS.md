@@ -50,7 +50,9 @@ narrative's trade names. Fifth Avenue's fronts belong to the sixth exteriors cha
 **Oversight's notes, done:** cut stone at half its relief (`limestone_smooth` is the fourth chat's fix, taken over; `limestone` and `stone` follow it); the
 Grand's pavilions stand forward and its signs moved; the Corwin's neon goes dark a third of every 3.7 s.
 
-**Checked:** hero tests 564 of 564. No WebGPU picture since the neon shader changed. `exteriorsClosed` has not been run on the 170-odd fronts added last.
+**Checked:** hero tests 564 of 564. `exteriorsClosed` passes on every front (3 of 3). It first failed on nine buildings; measured, those cracks were 0.004 to
+0.058 mm, the rounding of 32-bit coordinates where a test ray ran exactly along a shared edge, so the checker now allows 0.2 mm and a new test proves it
+still reports a pane 3 cm short. WebGPU: the flower market renders since the neon shader changed; the neon itself has not been seen there yet.
 
 **Still wrong**
 1. Weight on High: 370k to 502k exteriors triangles a view and 345k to 471k shadow casters. Over the limit in every view until the loader leaves
