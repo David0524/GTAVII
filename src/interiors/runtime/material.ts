@@ -862,7 +862,7 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   // room wash the view out toward white, most in the corners nobody wipes. Nothing at night or from the street
   const inside = uniform(0).onRenderUpdate(() => viewInside.value), winL = dot(streetG, vec3(0.3, 0.59, 0.11)), byDay = smoothstep(0.25, 1.1, winL).mul(inside);
   const isPane = floor(patG.x.add(0.5)).equal(39).and(byDay.greaterThan(0.001)), soot = (Fn(() => { const q = mod(positionWorld.xy.add(positionWorld.zy), float(23)); return fbm(q.mul(vec2(2.2, 0.8))).mul(0.6).add(fbm(q.mul(9)).mul(0.4)); }))();
-  const paneOp = clamp(byDay.mul(soot.mul(0.34).add(0.3)), 0, 0.8), paneCol = streetG.div(max(winL, float(0.05))).mul(vec3(1.0, 0.985, 0.95)).mul(1.6).mul(roomLevel);
+  const paneOp = clamp(byDay.mul(soot.mul(0.22).add(0.11)), 0, 0.6) /* one face: the pane is a thin box, so two lie over each other, about half in all */, paneCol = streetG.div(max(winL, float(0.05))).mul(vec3(1.07, 0.985, 0.88)).mul(1.9).mul(roomLevel);
   mat.colorNode = select(isPane, paneCol, select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR))))))))));
   mat.opacityNode = select(isPane, max(paneOp, glassOp), select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp))))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;

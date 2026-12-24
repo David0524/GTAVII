@@ -106,6 +106,8 @@ export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.f
       const N = 7, cw = (w - 0.03) / N, wp = (lx: number, y: number, lz: number): V3 => { const [wx, wz] = toWorld(f, lx, lz); return [wx, y, wz]; };
       for (let q = 0; q < N; q++) { const c0 = -w / 2 + 0.015 + cw * (q + 0.5), ring = (y: number, z: number, d: number) => Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 8); return wp(c0 - Math.cos(a) * cw * 0.5, y, z + inn * Math.sin(a) * d); });
         const rs = [ring(0.47, back + inn * 0.11, 0.03), ring(0.6, back + inn * 0.1, 0.04), ring(0.95, back + inn * 0.055, 0.045), ring(1.1, back + inn * 0.04, 0.035)]; k.loft(side < 0 ? rs : rs.map((g) => g.reverse()), seat); }
+      const PIPE = tint(seat, '#c9b99a'), pz = side < 0 ? z1 + 0.012 : z0 - 0.012;   // piping: along the cushion's front edge, under the roll
+      k.tube(wp(-w / 2 + 0.03, 0.488, pz), wp(w / 2 - 0.03, 0.488, pz), 0.006, PIPE, 6); k.tube(wp(-w / 2 + 0.02, 1.078, back + inn * 0.088), wp(w / 2 - 0.02, 1.078, back + inn * 0.088), 0.006, PIPE, 6);
       k.tube(wp(-w / 2, 1.13, back + inn * 0.05), wp(w / 2, 1.13, back + inn * 0.05), 0.055, seat, 14);
       for (const lx of [-w / 2 - 0.004, w / 2 - 0.004]) { const a0 = Math.min(back + inn * 0.004, back + inn * 0.12); pbox(k, f, lx, 0.36, a0, lx + 0.008, 1.12, a0 + 0.116, WOOD_BOOTH, { occlude: false }); }
     } else {
