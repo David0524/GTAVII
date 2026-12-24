@@ -8,7 +8,7 @@ Light and materials are judged against modern photographs and measured values; p
 materials, no GPU errors. **Not judged yet:** Ultra, the other WebGPU spots, anything in motion.
 
 Two of my own spots were wrong in this set and don't count as evidence: `herald_noon` stood inside a building, and the
-people placed for `face_sun` and `face_shade` stood in profile. Both are corrected in the script and need new pictures.
+people placed for `face_sun` and `face_shade` stood in profile. The script is corrected; `face_shade` has been retaken in the trial.
 
 **Seen** is the number of the 24 pictures where I see the fault, counted by eye. Costs are reasoned from the code: this machine has no
 graphics card, so nothing here is a measured frame time.
@@ -18,7 +18,7 @@ graphics card, so nothing here is a measured frame time.
 | # | Fault | Seen | Owner | Smallest fix | Cost per frame |
 |---|---|---|---|---|---|
 | 1 | Daylight far too dark; open shade near black | 15 | engine, with baked light | switch on the levels the bake was tuned for, plus the shade lift | none, and a few instructions |
-| 2 | People read as dolls: skin-tight cloth, one-piece hair | 10 | characters (faces, hair, clothes) | cloth with its own thickness and drape; hair broken up at the edges | none if baked into maps; hair cards cost overdraw |
+| 2 | People read as dolls: smooth faces, skin-tight cloth, one-piece hair | 10 | characters (faces, hair, clothes) | cloth with its own thickness and drape; hair broken up at the edges | none if baked into maps; hair cards cost overdraw |
 | 3 | Gray veil over near walls | 7 | engine (glow), weather (haze) | keep the sky out of the glow (`daylook`), then re-judge the haze | slightly cheaper |
 | 4 | Shop glass: blurred, strong reflections that hide the shop | 7 | exteriors | lower the head-on reflection to about 8%, sharpen the street strip | none |
 | 5 | Sidewalk like woven cloth, every slab the same | 13 | streets | already rebuilt on `claude/streets-74`; take it in | not judged |
@@ -63,17 +63,28 @@ It fades out at night. Golden hour, rain, rooms, WebGPU and Low have not been ch
 ![person](crops/06_people.jpg)
 
 Shirts follow the body like paint, including the chest and shoulder blades, with no folds, hems or thickness. Hair is a smooth
-shell with a hard edge and one broad shine. This matters most, after light, because people are close and in most pictures.
+shell with a hard edge and one broad shine. The one passer-by seen from the front so far has a face like a photograph stretched over
+a smooth head: painted brows, dull eyes, a dotted hairline.
+
+![face in open shade](crops/15_face.jpg)
+
+ This matters most, after light, because people are close and in most pictures.
 **Cause:** garments are fitted to the skin surface; hair is a solid cap with strands painted on. Three chats are on it.
 
 ### 3. A gray veil over near walls
 
 ![golden hour](crops/03_gray_veil.jpg)
 
-The Flatiron, about 60 m away, turns flat gray at 19:15. **Cause, from the code:** the evening haze takes only about 5% of contrast
-at 100 m (`src/world/air.ts`), which can't do this alone. The bright sky also feeds the glow, which spreads over every wall
-beside it (`src/render/PostFX.ts`; `daylook` turns that off). Shade that is too dark makes any veil look worse. The golden-hour
-trial picture is still to come, so the split between the two is not proven.
+The Flatiron, about 60 m away, turned flat gray at 19:15. **Cause, now shown in pictures:** mostly the bright sky feeding the glow,
+which then spreads over every wall beside it (`src/render/PostFX.ts`). With `daylook` on, which the patch does, the veil is
+largely gone, and so is the bright wedge across the sky (fault 14). Left is the build, right the trial at lift 0.7.
+
+![golden hour before and after](trial_golden_before_after.jpg)
+
+**Still open: there is too little gold.** Sunlit concrete at 19:15 measures 1.27 red to blue on screen, shade 0.97. The baked light
+delivers 1.9 and 0.7. Calculated, the HDR look's tone curve (AgX) takes such a sunlit wall from 1.42 to 1.26, which accounts for
+the sun side. In shade the curve alone would give 0.85, so something warm still lies over it, probably the evening haze (not
+tested). A tone curve that keeps color (Khronos Neutral, already in the code as `hdr-neutral`) is being tried.
 
 ### 4. Shop glass hides the shop
 
@@ -132,7 +143,7 @@ and feet. **Cause:** one noise threshold for every object (`src/world/exteriors/
 | 11 | Upper walls flat and even; every window the same blank pane | all street spots | exteriors | vary shades, curtains and sash height; sky in the glass | none |
 | 12 | Steam starts as a solid rounded plug in the road | [crop](crops/09_steam.jpg) | weather | thin it at the hole, show the manhole | none |
 | 13 | Wet road mirrors windows as rows of white dots | [crop](crops/11_wet_mirror.jpg) | weather | stretch and blur the reflection with distance | small |
-| 14 | A bright wedge with an edge across the sky | [crop](crops/13_sky_wedge.jpg) | weather | cause not found yet | unknown |
+| 14 | A bright wedge with an edge across the sky. **Gone in the golden-hour trial** | [crop](crops/13_sky_wedge.jpg) | engine | the sky glow; fixed by `daylook` | slightly cheaper |
 | 15 | Lamp light on wet asphalt ends in a wavy hard line | [crop](crops/14_lamp_edge.jpg) | streets, weather | soften the edge | none |
 | 16 | Leaves too large and dark; crowns read as cut paper | `park_noon` | vegetation | smaller leaf cards, light through leaves | overdraw |
 | 17 | Pigeons, dogs, cats and rats are simulated but never drawn | code: only `HorseViews.ts` draws animals | simulation, vehicles | draw pigeons first | one instanced draw |

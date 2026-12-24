@@ -16,7 +16,7 @@ can't measure frame time. A kind can't pass until they are.
 | Buildings | partly | partly | partly | **partly** | street_noon | yes | right shapes and variety; flat upper walls, blank windows |
 | Street, sidewalk | fail | partly | fail | **fail** | street_noon | no close-up | woven look, identical slabs; replacement not judged |
 | Trees, park | fail | partly | ? | **partly** | park_noon, park_night | no | good trunks and shadows; large dark leaves; black at night |
-| Faces | ? | ? | ? | **?** | face_sun | no | only profiles so far; no features in shade |
+| Faces | fail | fail | fail | **fail** | face_shade (trial) | yes, two portraits | one passer-by from the front: smooth head, painted brows, dull eyes; no features in shade before the light fix |
 | Clothes | fail | fail | fail | **fail** | ground_close, pair | yes | skin-tight, no folds or thickness |
 | Hair | partly | fail | fail | **fail** | face_sun, props_close | yes | one-piece shell, hard edge |
 | Crowd | partly | fail | fail | **fail** | props_close, crowd | yes | twins, knots, thin streets |
