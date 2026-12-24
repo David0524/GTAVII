@@ -270,12 +270,20 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   // ---- where crowds wait (streets/places.ts)
   D.base = WALK;
   for (const p of PLACES) {
-    const R = seq(strHash(`${p.kind}${'ax' in p ? p.ax + p.az : p.x + p.z}`)), ok = (x: number, z: number) => mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.25) && !KEEP.some(([x0, x1, z0, z1]) => x + ox > x0 && x + ox < x1 && z + oz > z0 && z + oz < z1);
+    const R = seq(strHash(`${p.kind}${'ax' in p ? p.ax + p.az : 'x0' in p ? p.x0 + p.z0 : p.x + p.z}`)), ok = (x: number, z: number) => mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.25) && !KEEP.some(([x0, x1, z0, z1]) => x + ox > x0 && x + ox < x1 && z + oz > z0 && z + oz < z1);
     const bit = (x: number, z: number, lift: number) => { const g = R(), k = g < 0.14 ? 1 : g < 0.42 ? 0 : g < 0.72 ? 2 : 3, t = R() * 6.28, w = 0.1375 * (0.9 + R() * 0.3), c = PAPER[Math.floor(R() * PAPER.length)], v = 0.85 + R() * 0.25, a = R() < 0.5, b = R() < 0.5; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, (k + +a) / 4], [w, (k + +!a) / 4]], [[-w * 2, +b], [w * 2, +!b]], lift, [c[0] * v, c[1] * v, c[2] * v], LAYER.scraps); counts.places = (counts.places ?? 0) + 1; };
     if (p.kind === 'stains') for (let k = 0; k < p.n; k++) {
-      const a = R() * 6.28, d = Math.pow(R(), 0.7), x = p.x - ox + Math.cos(a) * d * p.rx, z = p.z - oz + Math.sin(a) * d * p.rz, t = R() * 6.28, q = R(), w = 1 + R() * R() * 2.6, v = 0.25 + R() * 0.45; if (!ok(x, z)) continue;
+      const a = R() * 6.28, d = Math.pow(R(), 0.7), x = p.x - ox + Math.cos(a) * d * p.rx, z = p.z - oz + Math.sin(a) * d * p.rz, t = R() * 6.28, q = R(), w = 1 + R() * R() * 2.6, v = 0.5 + R() * 0.45; if (!ok(x, z)) continue;
       if (q < 0.45) D.stamp(x, z, Math.cos(t), Math.sin(t), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); else for (const o of [0, 0.3]) { const e = t + o * 5, u = x + o * Math.cos(t), y = z + o * Math.sin(t); if (o === 0 || ok(u, y)) D.stamp(u, y, Math.cos(e), Math.sin(e), w * (1.25 - o), w * (1.25 - o), LIFT * (0.4 + o * 0.4), [v, v * 0.94, v * 0.86], q < 0.85 ? LAYER.stain : LAYER.drips); } // spilled on again and again
       if (R() < 0.6) bit(x + R() - 0.5, z + R() - 0.5, LIFT); counts.places = (counts.places ?? 0) + 1;
+    }
+    else if (p.kind === 'worn') {
+      const w = p.x1 - p.x0, h = p.z1 - p.z0, many = (each: number) => Math.round((w * h) / each), at = (): V2 => [p.x0 - ox + R() * w, p.z0 - oz + R() * h];
+      for (let k = many(30); k > 0; k--) { const [x, z] = at(), a = 1.52 * (R() < 0.7 ? 1 : 2), b = 1.52 * (R() < 0.8 ? 1 : 2), v = R() < 0.55 ? 1.12 + R() * 0.28 : 0.68 + R() * 0.18, q = R(), t = R() < 0.5; if (ok(x, z) && ok(x - a / 2, z - b / 2) && ok(x + a / 2, z + b / 2)) { D.patch(x, z, t ? 1 : 0, t ? 0 : 1, t ? a : b, t ? b : a, LIFT * 0.4, [v, v * (0.97 + q * 0.03), v * (0.93 + q * 0.06)], R() < 0.7 ? LAYER.patchSawn : LAYER.patchWorn); counts.places = (counts.places ?? 0) + 1; } }
+      for (let k = many(17); k > 0; k--) { const [x, z] = at(), t = R() * 6.28; if (ok(x, z)) D.stamp(x, z, Math.cos(t), Math.sin(t), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); }
+      for (let k = many(22); k > 0; k--) { const [x, z] = at(); bit(x, z, LIFT); }
+      for (let k = Math.max(1, many(420)); k > 0; k--) { const [x, z] = at(), t = (w > h ? 0 : Math.PI / 2) + (R() - 0.5) * 0.35, c = Math.cos(t), s = Math.sin(t), l = 4 + R() * 7, v = 1 + R() * 0.5; // where the show's trucks and the sweeper turn
+        for (const o of [-0.8, 0.8]) for (let u = -l / 2; u < l / 2; u += 1.1) { const a = x + c * (u + 0.55) - s * o, b = z + s * (u + 0.55) + c * o; if (ok(a, b)) D.rect(a, b, c, s, [[-0.55, (u + l / 2) / l], [0.55, (u + l / 2 + 1.1) / l]], [[-0.11, 0], [0.11, 1]], LIFT * 0.55, [v, v, v], LAYER.tire); } }
     }
     else if (p.kind === 'damp') for (let k = 0; k < p.n; k++) { const u = (k + R()) / p.n, x = p.ax - ox + (p.bx - p.ax) * u, z = p.az - oz + (p.bz - p.az) * u + (R() - 0.5) * p.w, t = R() * 6.28, d = 1.3 + R() * 1.5, v = 0.3 + R() * 0.3; if (ok(x, z)) { D.stamp(x, z, Math.cos(t), Math.sin(t), d, d * (0.6 + R() * 0.4), LIFT * 0.45, [v, v, v], LAYER.stain); counts.places = (counts.places ?? 0) + 1; } }
     else if (p.kind === 'line') { const L = Math.hypot(p.bx - p.ax, p.bz - p.az), ux = (p.bx - p.ax) / L, uz = (p.bz - p.az) / L; for (let t = R(); t < L; t += 0.3 + R() * R() * 3.4) { const o = (R() - 0.5) * 0.7; bit(p.ax - ox + ux * t - uz * o, p.az - oz + uz * t + ux * o, LIFT); } }

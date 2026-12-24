@@ -3,18 +3,20 @@
  *   foot     litter blown against a round building's foot, from angle a0 to a1 (radians, 0 = east, up to PI = south, +z)
  *   line     litter caught along a line (police sawhorses, a railing)
  *   damp     where pails and hoses drip the whole morning: water marks and dirt settled in them, `n` along a line, `w` wide
+ *   worn     a big paved field in x0..x1, z0..z1: squares poured again in another gray, cracks filled with tar, old gum everywhere, butts, a truck's tracks
  *   stains   spills and trodden gum round a point, thick in the middle, `n` of them within rx by rz
  */
-export type Place = { kind: 'damp'; ax: number; az: number; bx: number; bz: number; w: number; n: number } | { kind: 'foot'; x: number; z: number; r: number } | { kind: 'line'; ax: number; az: number; bx: number; bz: number } | { kind: 'stains'; x: number; z: number; rx: number; rz: number; n: number };
+export type Place = { kind: 'worn'; x0: number; z0: number; x1: number; z1: number } | { kind: 'damp'; ax: number; az: number; bx: number; bz: number; w: number; n: number } | { kind: 'foot'; x: number; z: number; r: number } | { kind: 'line'; ax: number; az: number; bx: number; bz: number } | { kind: 'stains'; x: number; z: number; rx: number; rz: number; n: number };
 /** x0, x1, z0, z1: the Garden's ticket booths and program stands */
 export const KEEP: [number, number, number, number][] = [[-797, -794, -811, -807], [-783.5, -781, -811, -807], [-797, -794, -682, -678], [-783.5, -781, -682, -678], [-792.4, -791, -814.3, -813.8], [-786.6, -785.2, -675, -674.5]];
 /** Madison Square Garden (exteriors 2, 24 Dec): the drum, its two marquees and the sawhorses before them */
 export const PLACES: Place[] = [
+  { kind: 'worn', x0: -866, z0: -818.5, x1: -618, z1: -806 }, { kind: 'worn', x0: -866, z0: -682, x1: -618, z1: -671.5 }, { kind: 'worn', x0: -718, z0: -806, x1: -692, z1: -682 }, { kind: 'worn', x0: -636, z0: -806, x1: -616, z1: -682 },
   { kind: 'foot', x: -788.8, z: -744.4, r: 64.4 },
-  { kind: 'stains', x: -788.8, z: -813, rx: 24, rz: 10, n: 230 }, { kind: 'stains', x: -788.8, z: -675.6, rx: 20, rz: 7, n: 170 },
+  { kind: 'stains', x: -788.8, z: -813, rx: 24, rz: 10, n: 150 }, { kind: 'stains', x: -788.8, z: -675.6, rx: 20, rz: 7, n: 110 },
   // the way in, between the two booths and out past the ends of the sawhorses
-  { kind: 'stains', x: -788.8, z: -811, rx: 4.6, rz: 4.5, n: 110 }, { kind: 'stains', x: -788.8, z: -677.5, rx: 4.6, rz: 4.5, n: 110 },
-  { kind: 'stains', x: -800, z: -819, rx: 3.5, rz: 5, n: 50 }, { kind: 'stains', x: -777.5, z: -819, rx: 3.5, rz: 5, n: 50 },
+  { kind: 'stains', x: -788.8, z: -811, rx: 5.5, rz: 4.5, n: 42 }, { kind: 'stains', x: -788.8, z: -677.5, rx: 5.5, rz: 4.5, n: 42 },
+  { kind: 'stains', x: -800, z: -819, rx: 4, rz: 5, n: 20 }, { kind: 'stains', x: -777.5, z: -819, rx: 4, rz: 5, n: 20 },
   { kind: 'line', ax: -797.5, az: -815.5, bx: -780, bz: -815.5 }, { kind: 'line', ax: -797.5, az: -673.35, bx: -780, bz: -673.35 },
   // W 28th Street's flower market, both walls
   { kind: 'damp', ax: -592, az: -438.2, bx: -345, bz: -438.2, w: 2.2, n: 150 }, { kind: 'damp', ax: -592, az: -421.9, bx: -345, bz: -421.9, w: 2.2, n: 150 },
