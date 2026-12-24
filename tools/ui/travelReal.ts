@@ -1,0 +1,23 @@
+/** One real subway ride and one real cab ride in the running game: to the stair or the curb, the prompt, E, the screen, a stop picked with the mouse,
+ *  and out on the sidewalk with control back. Pictures and what the wallet, the clock and the feet say.
+ *    npx tsx tools/ui/travelReal.ts --port 5281 --out DIR [--quality medium] */
+import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path'; import { withServer } from './shots';
+const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; }, OUT = path.resolve(arg('--out', 'shots/travel_real')); fs.mkdirSync(OUT, { recursive: true });
+await withServer(async (base) => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(600_000);
+  await p.addInitScript('Element.prototype.requestPointerLock = async function () {}; globalThis.__name = (f) => f;'); p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)));
+  const J = (js: string) => p.evaluate(`(async () => { const T = __T74, G = T.gameplay ?? T.gp; ${js} })()`), shot = async (n: string) => { await p.screenshot({ path: path.join(OUT, `${n}.png`) }); console.log('shot', n); };
+  await p.goto(`${base}/?title=0&quality=${arg('--quality', 'medium')}&look=hdr&time=10:30`); await p.waitForFunction(() => (window as any).__T74?.ui?.state === 'play', null, { polling: 1000 }); await p.waitForTimeout(8000);
+  if (await J('return T.ui.cinema.playing')) { await J('T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.3)'); await p.waitForFunction(() => !(window as any).__T74.ui.cinema.playing); }
+  console.log('keys', await J('return Object.keys(T).join(" ")'));
+  const state = async (n: string) => console.log(n, JSON.stringify(await J(`const g = G?.g ?? G; return { pos: T.player.pos.toArray?.().map((v) => +v.toFixed(1)), active: T.player.active, ui: T.ui.state, cash: g.inv.ensure(g.player?.lead ?? 'teddy').money, clock: T.clock?.minutes ?? T.worldClock?.minutes }`)));
+  const settle = () => p.waitForFunction(() => (window as any).__T74.player.active && (window as any).__T74.world.idle, null, { polling: 500, timeout: 180_000 }).catch(() => console.log('did not settle'));
+  const pick = async (n: string) => { await p.waitForSelector('.tv-row', { state: 'visible', timeout: 90_000 }); await p.waitForTimeout(2500); await shot(`${n}_2_screen`); const rows = p.locator('.tv-row'); console.log('stops', await rows.count(), (await rows.allInnerTexts()).slice(0, 4).join(' / ').replace(/\n/g, ' ')); await rows.nth(1).click(); await p.waitForTimeout(1500); await shot(`${n}_3_ride`); await p.waitForFunction(() => (window as any).__T74.ui.state === 'play' && +getComputedStyle(document.querySelector('.tv-veil')!).opacity < 0.05, null, { polling: 500, timeout: 180_000 }).catch(() => console.log('the screen never gave the game back')); await settle(); await shot(`${n}_4_out`); await state(`${n} out`); const a = await J('return T.player.pos.toArray()') as number[]; await p.keyboard.down('KeyW'); await p.waitForTimeout(6000); await p.keyboard.up('KeyW'); const q = await J('return T.player.pos.toArray()') as number[]; console.log(n, 'walks after', Math.hypot(q[0] - a[0], q[2] - a[2]).toFixed(1), 'm'); };
+  // the subway: the nearest real stair
+  const at = await J(`const g = G?.g ?? G, s = g.stationNear(T.player.pos.x, T.player.pos.z, 900), e = s.entrances[0]; T.player.teleport(e.x + 1.2, T.player.pos.y + 0.5, e.z + 1.2, 0); return [s.name, s.line, e.x, e.z]`); console.log('station', JSON.stringify(at)); await p.waitForTimeout(4000); await settle(); await state('subway before'); await shot('subway_1_stair'); await p.keyboard.press('KeyE'); await pick('subway');
+  // the cab: whistle at the curb and wait for one
+  for (let k = 0; k < 6; k++) { await p.keyboard.press('KeyE'); await p.waitForTimeout(15_000); const s = await J('const g = G?.g ?? G; return g.cab ? g.cab.state : null') as string | null; console.log('cab', s, await J(`return [...document.querySelectorAll('.t74-prompt, .hud-prompt, .prompt')].map((q) => q.textContent).join(' | ')`)); if (k === 0) await shot('cab_0_hail'); if (s === 'ready') break; }
+  await shot('cab_1_curb'); await p.keyboard.press('KeyF'); await p.waitForTimeout(1500); if (!(await p.locator('.tv-row').first().isVisible().catch(() => false))) await p.keyboard.press('KeyE'); await pick('cab').catch((e) => console.log('cab ride:', String(e).slice(0, 200)));
+  await b.close();
+});
+process.exit(0);
