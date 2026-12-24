@@ -73,6 +73,6 @@ and the city's landmark reports would not download, so I will check each named b
 - Freight halls are worn (scuffs, tallies, oil, paper, a chair); the chair has no man yet. 41 plain shops carry narrative's names. Board 5: `shots/exteriors/garment/board5.jpg` (High, WebGL2).
 - Open: double-parked trucks unloading (sim), racks patch and collision (engine).
 - 1411 Broadway's front is a guess (docs/refs/exteriors.md); its plaza is not built, shops stand there.
-- Street goods: `garment/rackView.ts` draws `sim.racks()`; `docs/patches/garment_racks.patch` holds the lines for main.ts.
+- Street goods: `garment/rackView.ts` draws `sim.racks()`; `docs/patches/garment_racks.patch` holds the lines for main.ts (made against integration f2c46a194).
 - Regenerate after a merge of interiors' index: `npx tsx tools/exteriors/bayfloors.ts`. After a change of fronts: `garment_bays.ts` and `garment_doors.ts` (and tell streets and sim).
 - Towers: `tools/exteriors/garment_towers.py`, then `garment_rows.ts`.
