@@ -54,7 +54,7 @@ const P = Float32Array.from(neutral);
 //   fold: skin drawn over the inner corner (epicanthic fold)
 //   bridge: the nasal bridge and radix set back; midface: nose and the centre of the face flatter; cheek: zygomas wider
 if (spec.sculpt) {
-  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number };
+  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number; neck?: number };
   const ctr = (a: number, b: number) => { const c = [0, 0, 0]; for (let k = a; k < b; k++) for (let i = 0; i < 3; i++) c[i] += P[k * 3 + i] / (b - a); return c; };
   const EL = ctr(parts.eyeL[0], parts.irisL[0]), ER = ctr(parts.eyeR[0], parts.irisR[0]);
   const mx = (EL[0] + ER[0]) / 2, ey = (EL[1] + ER[1]) / 2, ez = (EL[2] + ER[2]) / 2;
@@ -78,6 +78,8 @@ if (spec.sculpt) {
       dz += 0.0016 * wf; dx += 0.0012 * wf * out;
     }
     if (faceOK) {
+      // neck: slimmer (1 = a tenth) from just under the jaw down
+      if (sc.neck) { const t = Math.min(1, Math.max(0, (ey - 0.108 - y) / 0.022)), q = t * t * (3 - 2 * t) * sc.neck * 0.1; dx -= (x - mx) * q; dz -= (z - (ez - 0.075)) * q; }
       const m = Math.abs(x - mx);
       // bridge: radix (between the eyes) to mid-nose, set back
       const wb = (sc.bridge ?? 0) * g(m, 0.011) * g(y - (ey - 0.004), 0.014) * (z > ez ? 1 : 0);
@@ -386,6 +388,7 @@ const job = {
   pattern: spec.pattern ?? null, flush: spec.flush, freckles: spec.freckles, scars: spec.scars, moles: spec.moles, lipFull: spec.lipFull, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
   uv: vUV, orig: vOrig, region: vRegion, pos: Array.from(pos), tris,
   eyes: { L: LEye, R: REye }, lids, eyeY, mouthY,
+  cavity: path.resolve(import.meta.dirname, '../faces/cavity.webp'), browK: spec.browK, skin: spec.skin, lipSat: spec.lipSat, skins: process.env.SKINS ?? path.resolve(import.meta.dirname, '../../data/raw_skins'), relief: spec.relief,
   // CC0 MakeHuman skin for photographic micro-detail (data/raw, gitignored; licence in the .mhmat)
   detail: spec.detail && fs.existsSync(path.resolve(import.meta.dirname, '../..', spec.detail.png)) ? { ...spec.detail, png: path.resolve(import.meta.dirname, '../..', spec.detail.png) } : null,
 };

@@ -723,6 +723,8 @@ export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec[
     // where the wall was mended: a paler or darker patch of newer brick
     if (L > 9 && H > 9) for (let q = 0; q < 2; q++) if (h(300 + q) < 0.7) { const pw = 1.2 + h(310 + q) * 2.6, ph = 1 + h(320 + q) * 3.2, a = 0.6 + h(330 + q) * (L - pw - 1.2), b = Math.max(y0, w.from) + 1 + h(340 + q) * Math.max(0.1, H - ph - 2.5), u = h(350 + q) < 0.5 ? 0.7 : 1.28; k.col = [C[0] * u, C[1] * (u * 1.03), C[2] * (u * 1.05)]; k.wall(M, a, a + pw, b, b + ph, 0.006); k.col = C; }
   }
+  // it stands 5 cm out: closed at both ends, or a slit of sky shows at the corner where the front begins
+  k.col = C; for (const e of [0, L]) { const q = e ? [0, -0.12] : [-0.12, 0]; k.poly(M, [[e, y0, q[0]], [e, y0, q[1]], [e, top, q[1]], [e, top, q[0]]], [e ? 1 : -1, 0, 0], [0.92, 0.92, 0.8, 0.8]); }
   k.col = null;
   k.grime = 0.75; k.box(h(1) < 0.5 ? 'stone' : 'terracotta', -0.05, L + 0.05, top, top + 0.16, -0.3, 0.05, ['back'], 0.9, 0.5);
   if (L < 4 || H < 3.5 || w.plain) return;
@@ -790,7 +792,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   {
     const F = spec.faces, n = F.length, cornerLen = (f: FaceSpec) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
     for (let i = 0; i < n; i++) {
-      if (F[i].kind !== 'corner' || F[(i - 1 + n) % n].kind === 'corner') continue;
+      if (F[i].kind !== 'corner' || (F[(i - 1 + n) % n].kind === 'corner' && !(i === 0 && F.every((f) => f.kind === 'corner')))) continue; // (a part that is all round corner starts at its first segment)
       const run: FaceSpec[] = []; for (let j = i; F[j % n].kind === 'corner' && run.length < n; j++) run.push(F[j % n]);
       const len = run.reduce((t, f) => t + cornerLen(f), 0); let off = 0;
       for (const f of run) { runOf.set(f, { off, len }); off += cornerLen(f); }
