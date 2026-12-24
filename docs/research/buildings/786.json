@@ -139,9 +139,9 @@
    "The 1977 view of this building is partial and distant",
    "Color of the brick: the 1977 slide shows it in shade; a present-day photo in daylight is needed"
   ],
-  "verdict": "wrong front",
-  "verdictWhy": "Height and setbacks agree. The game draws buff terracotta; the 1926 and 1977 photos show brick over a stone base.",
-  "grade": 2,
+  "verdict": "ok",
+  "verdictWhy": "Height and setbacks agree. Its twin across W 37th, 500 Seventh, is tan brick over a stone base in the 1980s color photo, so the game's buff wall fits; it should read as brick. Check the color of 498 itself.",
+  "grade": 3,
   "visibility": null
  },
  {
