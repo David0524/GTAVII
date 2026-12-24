@@ -64,6 +64,7 @@
       "type": "photo",
       "text": "Photograph Brannock at Earl's stand",
       "subject": "char.jimmy_brannock",
+      "with": "char.earl_poole",
       "minScreenFraction": 0.06,
       "optional": true,
       "onComplete": {

@@ -18,13 +18,6 @@
       "place": "interior.pennsylvania_ballroom"
     },
     {
-      "id": "o2",
-      "type": "goto",
-      "text": "Hotel Pennsylvania, 7th Ave",
-      "to": "loc.hotel_pennsylvania",
-      "radius": 20
-    },
-    {
       "id": "o3",
       "type": "dialogue",
       "text": "Seat the buyers at the right table",

@@ -12,13 +12,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Abend Bail Bonds, W 31st & 8th",
-      "to": "loc.bail_bonds",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "Pick a skip from the wall",
@@ -42,7 +35,7 @@
     {
       "id": "o5",
       "type": "combat",
-      "text": "Bring the skip in breathing",
+      "text": "Bring the skip in, 41st & Eighth",
       "mode": "takedown",
       "targets": [
         {

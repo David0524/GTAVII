@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_floor11_movers",
+  "context": "After the movers came. Doors open two inches, on the chain.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "wary",
+      "text": "Is that them again?",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "steady",
+      "text": "It's the pipes. They walk like the pipes.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_floor11_his_radio",
+  "context": "A quiet hall. No ballgame through the wall.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "soft",
+      "text": "I keep listening for the score.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "soft",
+      "text": "I'll put mine on. Leave your door open.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

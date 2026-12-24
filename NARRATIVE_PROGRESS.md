@@ -3,6 +3,12 @@
 Source of truth for the narrative team. Read it first at the start of every session and
 update it last. The brief is `NARRATIVE_BRIEF.md`, and engine status is in `PROGRESS.md`.
 
+## Handover notes (24 Dec 2026)
+- **Never merge these commits alone:** 9bf4b4b34 and bdbde4435 (errors in Tar Beach, fixed in fd86391ec).
+- **M23's chase** (through the passage to Penn's platform) is bdbde4435, taken back out until missions 3 has seen its runtime part (5d52a1f4e) work in the game. To bring it back: revert the commit "M23: the quiet passage again".
+- **Written, not playing yet:** content/room_talk.json (gameplay), content/next_day.json and the new kinds in ui/news_templates.json (engine, UI, gameplay), content/ui/lessons.json (UI, gameplay). What is missing for each: narrative/FIRST_HOUR.md and each file's _note.
+- **New builders and checks:** side_steps.py, room_talk.py, city_answers.py, lessons.py, then build_first_hour.py. All but the last take --check.
+
 ## Status
 | Phase | State |
 |---|---|

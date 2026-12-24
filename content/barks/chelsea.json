@@ -440,6 +440,111 @@
       "context": "fear",
       "emotion": "tense",
       "text": "Go through the garden. The gate sticks. Kick it."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "I've lived on this block thirty years and nobody's hit me but family!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Hey! That's a stoop, not a starting line!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "You people from uptown got no brakes!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Oh! I nearly dropped the eggs!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Lord! Say something next time! Whistle!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Some of us have the early shift. All of us, actually."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Keep it down. The whole block sleeps with the windows open."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "dry",
+      "text": "At this hour you're a burglar or a baker."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "There goes the wash. It was dry, too. It was nearly dry."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Get the chairs off the stoop! Leave the cards! No, get the cards!"
+    },
+    {
+      "context": "rain",
+      "emotion": "cheerful",
+      "text": "Leave the window open. First cool air since May."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "The roof's going to leak on four. It'll reach me by supper."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! Get off the stoop! Everybody in!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Not on this block! We just had this block party!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Away from the window. Away from the window!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I know your face now, and I'm going to forget it! I'm forgetting it!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "There's old people on this street! I'm one of them!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "That's the stoop! You drove up the STOOP!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "I just swept that!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Alternate side parking doesn't mean the sidewalk."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Mind the hydrant! Oh, for crying out loud. Well, it's hot anyway."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

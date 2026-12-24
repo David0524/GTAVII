@@ -12,13 +12,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "The open hydrant, W 28th & 9th",
-      "to": "W 28th St & 9th Ave",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "Hear the cop and the block",
@@ -42,7 +35,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o1"
+    "o2"
   ],
   "rewards": {
     "text": "Relationship and reputation on the block",

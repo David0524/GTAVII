@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_fire_2",
+  "context": "The day after, near where it happened.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "plain",
+      "text": "Trucks came fast, anyhow.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "plain",
+      "text": "They have to. There's three fires a night. They know the way.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

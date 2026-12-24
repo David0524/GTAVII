@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_lobby_jukebox",
+  "context": "Late. The jukebox has eaten a quarter.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "annoyed",
+      "text": "It took my quarter and played nothing.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "content",
+      "text": "Leave it. That's the best thing on there.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

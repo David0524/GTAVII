@@ -41,4 +41,5 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 
 Errors: 0
 
-Warnings: 0
+Warnings: 1
+- dlg.room_corwin_floor11_bathroom:l2: unknown name 'Mrs. Abel'

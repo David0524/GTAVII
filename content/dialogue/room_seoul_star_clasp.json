@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_seoul_star_clasp",
+  "context": "A buyer opens and shuts the same handbag, listening.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "curious",
+      "text": "Hear that? That's a two-dollar clasp on a four-dollar bag.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.importer",
+      "emotion": "dry",
+      "text": "Then you pay for the bag and we both keep quiet.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

@@ -252,6 +252,56 @@
       "context": "wanted",
       "emotion": "tense",
       "text": "Get in the doorway till it goes by."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Sidewalk! That's a sidewalk! It says so by being one!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "There's a whole STREET! It's right THERE!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "And I crossed over because it looked safer."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Back! Back against the wall! Here it comes again!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! Gun! Walk! Don't run! All right, run!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Oh, God. In there! Any door! In there!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Don't look at it. Look at the bus stop."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I've got nine dollars and a library card!"
+    },
+    {
+      "context": "gun",
+      "emotion": "dry",
+      "text": "Ninety degrees, and somebody brings that out."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Not me! Not today! I just got the all-clear from the doctor!"
     }
   ]
 }

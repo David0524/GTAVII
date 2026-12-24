@@ -20,16 +20,9 @@
       "place": "E 27th St & Madison Ave"
     },
     {
-      "id": "o2",
-      "type": "goto",
-      "text": "The barbershop, E 28th & Madison",
-      "to": "E 28th St & Madison Ave",
-      "radius": 8
-    },
-    {
       "id": "o3",
       "type": "deliver",
-      "text": "Hand Lasko the envelope",
+      "text": "Hand Lasko the envelope, 28th & Madison",
       "item": "item.summons",
       "to": "E 28th St & Madison Ave",
       "radius": 5
@@ -44,7 +37,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o2"
+    "o3"
   ],
   "rewards": {
     "text": "$15 (half her fee)",

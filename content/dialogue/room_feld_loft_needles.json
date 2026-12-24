@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_feld_loft_needles",
+  "context": "Machines running, talk over the top of them.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "annoyed",
+      "text": "Third needle today. This crepe's got gravel in it.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "dry",
+      "text": "Slow down on the curves. It's a dress, not the Cyclone.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

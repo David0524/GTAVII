@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_shop_wrecked_1",
+  "context": "The day after, near where it happened.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "plain",
+      "text": "Did you see the shop? Glass to the corner.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "I saw the owner. Sweeping. Didn't say a word.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_lobby_bar_ice",
+  "context": "Two regulars at Rita's bar.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "dry",
+      "text": "This ice is mostly hole.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "dry",
+      "text": "So's your story. Go on. You're at the racetrack.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}
