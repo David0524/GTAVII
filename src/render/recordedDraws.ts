@@ -207,10 +207,13 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     if (off) { objects.call(this, list, camera, scene, lights, passId); return; }
     const ctx = this._currentRenderContext, render = this._nodes.nodeFrame.renderId, out: Any[] = [];
     const flush = () => { if (!out.length) return; const d = B.get(ctx); d.currentPass.executeBundles(out); d.currentSets = { attributes: {}, bindingGroups: [], pipeline: null, index: null }; out.length = 0; }; // replay clears the pass's bindings
+    // three hands passes with the same scene and camera (Ultra's normals pre-pass, inside the colour pass) one list and
+    // re-fills its items while we walk them: keep this pass's records, and never replay one made for another pass
+    const recs: (Rec | null)[] = new Array(list.length); for (let i = 0; i < list.length; i++) { const q = list[i].rec; recs[i] = q && q.object === list[i].object && q.ctx === ctx ? q : null; } // (the sky goes into a pooled item without a tag of its own)
     let bad: Set<Unit> | null = null; // before anything draws: a part that lost its record takes its whole person along
-    for (const { rec } of list) if (rec?.entry.unit && (rec.dead || rec.ro.lightsNode !== lights || rec.ro.pipeline !== rec.pipeline)) (bad ??= new Set()).add(rec.entry.unit);
+    for (const rec of recs) if (rec?.entry.unit && (rec.dead || rec.ro.lightsNode !== lights || rec.ro.pipeline !== rec.pipeline)) (bad ??= new Set()).add(rec.entry.unit);
     for (let i = 0; i < list.length; i++) {
-      const it = list[i], r: Rec | null = it.rec?.object === it.object ? it.rec : null; // (three puts the sky into a pooled item itself: its old tag is another object's)
+      const it = list[i], q = recs[i] ?? null, r: Rec | null = q?.object === it.object ? q : null;
       let done = false;
       if (r && lean.on && !(bad && r.entry.unit && bad.has(r.entry.unit))) try { done = replay(r, out, lights, scene, camera, render); } catch (e) { lean.fail(e); }
       if (done) { D.stats.replayed++; continue; }
