@@ -32,7 +32,10 @@ const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.include
  *  canvas replaces its colour output. */
 export const skinMRT = { enabled: false };
 
+import { outdoors, roomIndirect, roomKey } from './roomLight';
 type N = any;
+/** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
+const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('roomlight');
 
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
@@ -41,6 +44,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // share of the irradiance, toward grazing, weighted to dark albedo like the direct lobes' lift (GTA/RDR night rim); low
   // light only (eyeLight): by day it doubled Odessa's face and greyed it
   indirect(builder: any) {
+    if (ROOM_LIGHT) { roomIndirect(builder); this.direct({ ...roomKey(), reflectedLight: builder.context.reflectedLight }, builder, true); }
     super.indirect(builder);
     const m = builder.material as SkinNodeMaterial;
     const { irradiance, reflectedLight } = builder.context;
@@ -58,7 +62,8 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const hue: N = OLD_ASHEN ? vec3(1) : mix(vec3(1), diffuseContribution.div(diffuseContribution.r.max(diffuseContribution.g).max(diffuseContribution.b).max(1e-4)), 0.85);
     reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(hue).mul(fr).mul(dark.mul(0.75).add(0.25)).mul(sw).mul(RIM_K).mul(float(1).sub(smoothstep(0.15, 0.6, eyeLight))));
   }
-  direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any) {
+  direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any, fromRoom = false) {
+    if (ROOM_LIGHT && !fromRoom) lightColor = outdoors(lightColor);
     const m = builder.material as SkinNodeMaterial;
     const sw: N = NO_SKIN_LIGHT ? float(0) : (m.skinWeightNode ?? float(1));
     // curvature (1/m) from screen derivatives of the geometric normal and position; 0..1 over

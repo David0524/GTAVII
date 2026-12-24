@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m31_twenty",
+  "context": "M31 o2a. The sidewalk outside the shop, W 37th. Lonnie and two of his men in the doorway; then the club comes round the corner behind Delphine.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.lonnie_gage",
+      "emotion": "smug",
+      "text": "Del, baby. Nobody signs a lease on my avenue without me."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.claudette_bijou",
+      "emotion": "steady",
+      "text": "Twenty of us, Lonnie. You always wanted to know who's in the club. Count."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.lonnie_crew",
+      "emotion": "nervous",
+      "text": "…I got a thing, Lonnie. Across town. We both got a thing."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.delphine_moore",
+      "emotion": "cold",
+      "text": "One and one. My favorite kind of count."
+    }
+  ]
+}

@@ -43,7 +43,8 @@
       "text": "Meet Mayhew at the Flatiron",
       "teach": [
         "talk"
-      ]
+      ],
+      "place": "loc.flatiron_prow"
     },
     {
       "id": "o2",
@@ -69,13 +70,15 @@
         "move",
         "look",
         "alt_talk"
-      ]
+      ],
+      "place": "loc.flatiron_prow"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m01_offer",
-      "text": "Hear him out, Broadway & 31st"
+      "text": "Hear him out, Broadway & 31st",
+      "place": "W 31st St & Broadway"
     },
     {
       "id": "o4",
@@ -87,7 +90,8 @@
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m01_lobby",
-      "text": "Talk to Mrs. Pruitt in the lobby"
+      "text": "Talk to Mrs. Pruitt in the lobby",
+      "place": "interior.corwin_lobby"
     },
     {
       "id": "o6",
@@ -117,7 +121,8 @@
         "melee",
         "heavy",
         "disarm"
-      ]
+      ],
+      "place": "interior.corwin_lobby"
     },
     {
       "id": "o7b",
@@ -186,14 +191,16 @@
         "witness",
         "sprint",
         "heat"
-      ]
+      ],
+      "place": "interior.corwin_lobby"
     },
     {
       "id": "o8",
       "type": "dialogue",
       "script": "dlg.m01_stickup_after",
-      "text": "Back behind the desk",
-      "requireNoHeat": true
+      "text": "Check on Mrs. Pruitt in the lobby",
+      "requireNoHeat": true,
+      "place": "interior.corwin_lobby"
     }
   ],
   "triggers": [

@@ -14,7 +14,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Nick's buyers' briefing",
-      "script": "dlg.side_buyers_banquet_1"
+      "script": "dlg.side_buyers_banquet_1",
+      "place": "interior.pennsylvania_ballroom"
     },
     {
       "id": "o2",
@@ -27,13 +28,15 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Seat the buyers at the right table",
-      "script": "dlg.side_buyers_banquet_2"
+      "script": "dlg.side_buyers_banquet_2",
+      "place": "interior.pennsylvania_ballroom"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "Find the man spiking the champagne",
-      "script": "dlg.side_buyers_banquet_3"
+      "script": "dlg.side_buyers_banquet_3",
+      "place": "interior.pennsylvania_ballroom"
     },
     {
       "id": "o5",
@@ -46,7 +49,8 @@
           "count": 1
         }
       ],
-      "nonLethalAllowed": true
+      "nonLethalAllowed": true,
+      "place": "interior.pennsylvania_ballroom"
     }
   ],
   "fail": [],
@@ -179,7 +183,7 @@
       "subjects": [
         {
           "id": "w0",
-          "name": "The young waiter with the wine",
+          "name": "The waiter with the wine",
           "truth": "a waiter",
           "tells": [
             {
@@ -220,8 +224,8 @@
         },
         {
           "id": "w3",
-          "name": "The busboy",
-          "truth": "a busboy",
+          "name": "The table clearer",
+          "truth": "a table clearer",
           "tells": [
             {
               "text": "Pockets a dinner roll",

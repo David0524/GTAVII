@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "A fare whispers a tip",
-      "script": "dlg.side_otb_tips_1"
+      "script": "dlg.side_otb_tips_1",
+      "place": "here"
     },
     {
       "id": "o2",
@@ -28,19 +29,22 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Place the bet at the window",
-      "script": "dlg.side_otb_tips_2"
+      "script": "dlg.side_otb_tips_2",
+      "place": "interior.teletrack"
     },
     {
       "id": "o4",
       "type": "wait",
       "text": "Watch the race",
-      "seconds": 15
+      "seconds": 15,
+      "place": "interior.teletrack"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "text": "Hear the tip's source",
-      "script": "dlg.side_otb_tips_3"
+      "script": "dlg.side_otb_tips_3",
+      "place": "interior.teletrack"
     }
   ],
   "fail": [],

@@ -34,13 +34,13 @@ export interface PoliceView { id: number; kind: 'foot' | 'car'; x: number; z: nu
 const tmp = [0, 0, 0, 0];
 
 // ------------------------------------------------------------------ lane-group routing
-interface GroupGraph { succ: Map<number, { to: number; len: number }[]>; mid: Map<number, [number, number]>; lanes: number[][] }
+interface GroupGraph { /** lane groups that only lead off the map */ out: Set<number>; succ: Map<number, { to: number; len: number }[]>; mid: Map<number, [number, number]>; lanes: number[][] }
 const graphs = new WeakMap<object, GroupGraph>();
 function groupGraph(S: SimCore): GroupGraph {
   let G = graphs.get(S.net);
   if (G) return G;
   const net = S.net;
-  G = { succ: new Map(), mid: new Map(), lanes: [] };
+  G = { out: new Set(), succ: new Map(), mid: new Map(), lanes: [] };
   for (const [g, lanes] of net.groups) {
     const l0 = lanes[0];
     const set = new Map<number, number>();
@@ -50,6 +50,7 @@ function groupGraph(S: SimCore): GroupGraph {
     sampleAt(net.g.links[l0].pts, net.cum[l0], net.len[l0] / 2, tmp);
     G.mid.set(g, [tmp[0], tmp[1]]);
   }
+  for (let more = true; more;) { more = false; for (const [g, q] of G.succ) if (!G.out.has(g) && q.every((t) => G!.out.has(t.to))) { G.out.add(g); more = true; } }
   graphs.set(S.net, G);
   return G;
 }
@@ -217,10 +218,46 @@ function pickInRadius(S: SimCore, c: CopState, cx: number, cz: number) {
 export function policeConnector(S: SimCore, v: Vehicle): number {
   const c = v.cop!, L = S.net.g.links[v.link];
   if (L.kind !== LinkKind.Lane || c.mode === 'idle') return -1;
+  if (c.flee) return fleeConnector(S, v);
   const [gx, gz] = goalPoint(S, c);
   const r = routeConnectorTo(S, v, gx, gz);
   c.route = r.path;
   return r.conn;
+}
+
+/** Too late to change lanes for the turn: of the ways out of this lane, the one with the shortest way on to the goal
+ *  (never one that only leads off the map). */
+export function ownLaneConnector(S: SimCore, v: Vehicle, gx: number, gz: number): number {
+  const net = S.net, gg = goalGroupFor(S, gx, gz, false).group; let best = -1, bl = Infinity;
+  if (gg >= 0) for (const cn of net.g.links[v.link].next) {
+    const eg = net.g.links[net.g.links[cn].next[0]].group, n = eg === gg ? 1 : routeGroups(S, eg, gg, false).length || Infinity;
+    if (n < bl) { bl = n; best = cn; }
+  }
+  return best;
+}
+
+/** A fleeing car's next turn: three blocks ahead, the way that ends furthest from whoever is after it, off their
+ *  blocks, round standing traffic, never into a dead end or off the map. */
+export function fleeConnector(S: SimCore, v: Vehicle): number {
+  const G = groupGraph(S), net = S.net, f = v.cop!.flee!;
+  const px = f.x + f.vx * 2, pz = f.z + f.vz * 2;
+  const look = (g: number, depth: number): number => {
+    const m = G.mid.get(g)!, d = hyp(m[0] - px, m[1] - pz);
+    let load = 0, room = 0; for (const l of net.groups.get(g)!) { room += net.len[l]; for (const w of S.occ[l]) load += w.v < 2 ? w.len + 3 : 2; }
+    const here = (d < 45 ? -60 : 0) - 50 * Math.min(1, load / Math.max(1, room));
+    const succ = G.succ.get(g)!; if (G.out.has(g)) return here - 2000;
+    if (depth <= 0) return here + d;
+    let best = -Infinity; for (const s of succ) best = Math.max(best, look(s.to, depth - 1));
+    return here * 0.7 + best;
+  };
+  // (it keeps to the gutter side, where it can get past a queue: only the ways out of the lane it's in)
+  let best = -1, bs = -Infinity;
+  const own = net.g.links[v.link].next, ways = !v.chase && own.some((c) => !G.out.has(net.g.links[net.g.links[c].next[0]].group)) ? own : net.groups.get(net.g.links[v.link].group)!.flatMap((l) => net.g.links[l].next);
+  for (const cn of ways) {
+    const q = look(net.g.links[net.g.links[cn].next[0]].group, 2) + (cn === v.want ? 12 : 0);
+    if (q > bs) { bs = q; best = cn; }
+  }
+  return best;
 }
 
 /** Avenues and the major crosstown streets: the corridors kept clear by day (Parking.rule). */
@@ -270,6 +307,7 @@ export function policeVehicleTick(S: SimCore, v: Vehicle, dt: number): boolean {
   // speed: urgent with siren runs faster than traffic; maxSpeed caps (gameplay)
   const base = c.mode === 'search' ? 0.6 : c.urgent || c.mode === 'pursue' || c.mode === 'boxIn' || c.mode === 'ram' ? 1.35 : 0.95;
   v.v0f = Math.min(base, c.maxSpeed / Math.max(1, L.speed));
+  if (c.role === 'mission') { c.jamT = c.stuckT > (c.urgent ? 1.5 : 10) ? 9 : Math.max(0, (c.jamT ?? 0) - dt); if (!c.urgent) c.siren = c.jamT > 0; v.v0f = Math.min(c.pace ?? 1, c.maxSpeed / Math.max(1, L.speed)); c.stuckT = v.v < (c.urgent ? 5 : 0.3) ? c.stuckT + dt : 0; return false; } // (agents.ts steers it)
   // stuck reporting
   c.stuckT = v.v < 0.3 ? c.stuckT + dt : 0;
   if (c.stuckT > 8) { c.stuckT = -20; S.emit('policeBlocked', { id: c.id }); }
@@ -385,7 +423,7 @@ export function policePedTick(S: SimCore, p: Ped) {
 }
 
 /** A free place on a lane near (x,z): nearest lanes first, sliding along each lane up to ±40 m. */
-function freeLaneSpot(S: SimCore, x: number, z: number): { lane: number; s: number } | null {
+export function freeLaneSpot(S: SimCore, x: number, z: number, rank?: (lane: number, s: number) => number): { lane: number; s: number } | null {
   const net = S.net;
   const lanes = [...net.lanesNear(x, z, 80, new Set())];
   const cand: { lane: number; s: number; d: number }[] = [];
@@ -398,7 +436,7 @@ function freeLaneSpot(S: SimCore, x: number, z: number): { lane: number; s: numb
       const d = hyp(ax + dx * t - x, az + dz * t - z);
       if (d < bd) { bd = d; bs = cum[(k >> 1) - 1] + t * Math.sqrt(l2); }
     }
-    cand.push({ lane: l, s: bs, d: bd });
+    cand.push({ lane: l, s: bs, d: rank ? bd + rank(l, bs) : bd }); // (rank: metres of preference, e.g. facing the right way)
   }
   cand.sort((a, b) => a.d - b.d || a.lane - b.lane);
   for (const c of cand) {

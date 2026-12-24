@@ -22,7 +22,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Hear the voice and the first clue",
-      "script": "dlg.side_water_tank_radio_1"
+      "script": "dlg.side_water_tank_radio_1",
+      "place": "W 36th St & 9th Ave"
     },
     {
       "id": "o3",
@@ -34,7 +35,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Meet the man in the tank",
-      "script": "dlg.side_water_tank_radio_2"
+      "script": "dlg.side_water_tank_radio_2",
+      "place": "interior.pigeon_roof"
     }
   ],
   "fail": [],

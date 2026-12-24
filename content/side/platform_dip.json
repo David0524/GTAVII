@@ -50,15 +50,23 @@
         }
       ],
       "traversalMobile": "One context button (climb/vault/tackle), auto-aligned. No precise timing. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
-      "barks": "barks.chase_bystander"
+      "barks": "barks.chase_bystander",
+      "place": "interior.penn_ind_platform"
     },
     {
       "id": "o3",
       "type": "deliver",
-      "text": "Wallet back to the commuter, 33rd & 8th",
-      "to": "8th Ave & W 33rd St",
+      "text": "Wallet back to the commuter",
+      "to": "interior.penn_ind_platform",
       "item": "item.lifted_wallet",
       "radius": 15
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "The commuter checks the wallet",
+      "script": "dlg.side_platform_dip_1",
+      "place": "interior.penn_ind_platform"
     }
   ],
   "fail": [],

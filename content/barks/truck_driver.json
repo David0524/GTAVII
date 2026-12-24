@@ -240,6 +240,66 @@
       "text": "That's it, pal. You and me, right here, right now.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Cops can't move this traffic. God can't move this traffic."
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Walk on the truck side. I'm fourteen feet tall. They can't see through me."
+    },
+    {
+      "context": "wanted",
+      "emotion": "gruff",
+      "text": "Not my business. I just double-park here."
+    },
+    {
+      "context": "bruised",
+      "emotion": "gruff",
+      "text": "Loading dock?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Say you slipped on ice. I know it's summer. They'll respect it."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "You ought to paint an arrow on you. This side up."
+    },
+    {
+      "context": "sharp",
+      "emotion": "gruff",
+      "text": "Don't lean on the truck in that. The truck'll win."
+    },
+    {
+      "context": "sharp",
+      "emotion": "amused",
+      "text": "Look at that. Somebody's never lifted a thing."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Nice clothes. What do they weigh?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "I got nine tons here and I still use my mirrors!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "impressed",
+      "text": "I seen forklifts with more manners."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "yelling",
+      "text": "You drive like you stole it! Did you steal it?"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

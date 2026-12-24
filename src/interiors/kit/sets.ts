@@ -7,6 +7,7 @@
  * Sets: office, shop, bar, workshop, residential, transit. Phone budget: Low halves counts (lowN).
  * Everything is CC0-free procedural geometry: no brands, period 1974 (rotary phones, steel desks, enamel signs).
  */
+import { bentwoodChair } from './cafe';
 import type { Kit } from './Kit';
 import { M, type Mat, tint } from './materials';
 import * as P from './props';
@@ -15,7 +16,7 @@ import * as D from './dress';
 
 export type Box = [number, number, number, number, number, number];
 /** Ambient parody brands for posters and ads (content/brands.json, narrative 81c98073); real places keep real names. */
-export const AMBIENT = ['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.shafter', 'brand.rhinegilt', 'brand.nadines', 'brand.hoarder_hart', 'brand.chock_nerves', 'brand.ny_tomes', 'brand.mercys', 'brand.gambles', 'brand.pan_amity', 'brand.komodo_color'];
+export const AMBIENT = ['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.shafter', 'brand.rhinegilt', 'brand.nadines', 'brand.hoarder_hart', 'brand.chock_nerves', 'brand.ny_tomes', 'brand.mercys', 'brand.fumbels', 'brand.pan_amity', 'brand.komodo_color'];
 export type SetKind = 'office' | 'shop' | 'bar' | 'workshop' | 'residential' | 'transit';
 const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : n);
 
@@ -24,6 +25,7 @@ export function freeAt(k: Kit, b: Box, x: number, z: number, r: number): boolean
   if (x - r < b[0] + 0.02 || x + r > b[3] - 0.02 || z - r < b[2] + 0.02 || z + r > b[5] - 0.02) return false;
   // the street door's path (validator doorway rule): the leaf's width plus a 0.35 m capsule margin each side, 1.3 m deep
   for (const d of k.doors) {
+    if (/:back$/.test(d.id)) { const ux = Math.cos(d.yaw), uz = -Math.sin(d.yaw), dx = x - d.hinge[0] - ux * d.w / 2, dz = z - d.hinge[2] - uz * d.w / 2; if (Math.abs(dx * ux + dz * uz) < d.w / 2 + 0.2 + r && Math.abs(dz * ux - dx * uz) < 0.9 + r) return false; continue; }   // the way into the back room
     if (!d.street) continue;
     const ux = Math.cos(d.yaw), uz = -Math.sin(d.yaw), mx = d.hinge[0] + ux * d.w / 2, mz = d.hinge[2] + uz * d.w / 2;
     const dx = x - mx, dz = z - mz, along = Math.abs(dx * ux + dz * uz), across = Math.abs(-dx * uz + dz * ux);
@@ -214,8 +216,10 @@ export function midFloor(k: Kit, kind: SetKind, b: Box) {
     for (let x = b[0] + 1.4; x < b[3] - 1.3; x += step) spots.push([x + k.wr.range(-0.2, 0.2), z + k.wr.range(-0.2, 0.2)]);
   let n = 0;
   k.at(b[1], () => {
+    const sd = k.doors.find((d) => d.street && Math.abs(Math.cos(d.yaw)) > 0.9);
     for (const [x, z] of spots) {
       if (n >= cap) break;
+      if (sd && Math.hypot(sd.hinge[0] - x, sd.hinge[2] - z) < 6 && Math.abs(x - sd.hinge[0] - Math.cos(sd.yaw) * sd.w / 2) < 1.45 && z - sd.hinge[2] < 4.6) continue;   // nothing straight ahead of the street door (walked in the game: a table stopped you two steps in)
       if (!freeAt(k, b, x, z, 0.9) || Math.abs(x - (b[0] + b[3]) / 2) < 0.6 && W < 6) continue;   // narrow rooms: keep the centre aisle
       n++;
       const f = { x, z, yaw: k.wr.pick([0, Math.PI]) + k.wr.range(-0.08, 0.08) };
@@ -229,7 +233,7 @@ export function midFloor(k: Kit, kind: SetKind, b: Box) {
       } else if (kind === 'bar') {
         P.table(k, f, 0.7, 0.7, tint(M.woodDark, '#4a3424'), 0.74, M.black);
         k.cyl(x, 0.74, z, 0.06, 0.02, M.glass, 8);
-        for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.3)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); ccChair(k, cx, cz, f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3)); }
+        for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.3)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); k.wr.next(); bentwoodChair(k, { x: cx, z: cz, yaw: f.yaw + Math.PI - a + k.wr.range(-0.3, 0.3) }); }
       } else if (kind === 'workshop') {
         bb(k, f, -0.35, 0, -0.25, 0.35, 0.55, 0.25, tint(M.paintGrey, '#3a4a5a'), 0.02, { collide: 'cover' });       // engine stand
         bb(k, f, -0.3, 0.55, -0.22, 0.3, 0.95, 0.22, tint(M.steel, '#3a3a36'), 0.04);                                   // the engine block

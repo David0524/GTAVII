@@ -15,8 +15,10 @@ import type { StreetRec } from '../ui/Minimap';
 import { shelterAt } from './RainShelter';
 
 export const WET_N = 512, WET_CELL = 0.5, WET_SPAN = WET_N * WET_CELL;
-/** kerb distance is stored for -4 m (on the sidewalk) .. 8 m (out on the roadway) */
-export const encodeKerb = (d: number) => Math.min(1, Math.max(0, (d + 4) / 12));
+/** kerb distance is stored for -6 m (on the sidewalk) .. 14 m (out on the roadway) */
+const KERB_OUT = 6, KERB_SPAN = 20;
+export const encodeKerb = (d: number) => Math.min(1, Math.max(0, (d + KERB_OUT) / KERB_SPAN));
+export const decodeKerb = (r: any): any => r.mul(KERB_SPAN).sub(KERB_OUT);
 
 const blank = new THREE.DataTexture(new Uint16Array(WET_N * WET_N * 4), WET_N, WET_N, THREE.RGBAFormat, THREE.HalfFloatType);
 blank.name = 'wetMap'; blank.minFilter = blank.magFilter = THREE.LinearFilter; blank.generateMipmaps = false;
@@ -39,7 +41,8 @@ export const wetU = {
   /** height the map's G channel is relative to */
   baseY: uniform(0),
 };
-/** r: kerb distance (encodeKerb), g: ground height - baseY */
+/** The street map around the camera, wet or dry. r: kerb distance (encodeKerb), g: ground height - baseY, b: how far the nearest street
+ *  is turned from the grid (radians, -45..45 degrees), a: that street's lane width (m; the painted lanes start at the kerb), negative inside a crossing, where no lane runs on */
 export const wetMap: any = texture(blank);
 
 export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(WET_SPAN)).level(0);
@@ -47,20 +50,19 @@ export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(
 /**
  * Water on the ground at this fragment: x film (damp and shiny, 0..1), y puddle (standing water), z how thick the film is. n2, n3, n4: the ground material's own noise layers (3 m, 11 cm, 1.1 m), `fine` its near-detail fade.
  */
-export function groundWater(o: { n2: any; n3: any; n4: any; fine: any; onRoad: any; joint: any; slab: any }): any {
+export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any; onRoad: any }): any {
   return Fn(() => {
     const out: any = vec3(0, 0, 0).toVar();
     If(wetU.wet.greaterThan(0.001), () => {
       const xz: any = positionWorld.xz, uv: any = xz.sub(wetU.origin).div(WET_SPAN);
       const inside: any = smoothstep(0.5, 0.46, max(abs(uv.x.sub(0.5)), abs(uv.y.sub(0.5))));
-      const kerb: any = mix(float(2.5), wetMap.sample(uv).level(0).r.mul(12).sub(4), inside);
-      const bumps: any = o.n2.sub(0.5).mul(1.05).add(o.n4.sub(0.5).mul(0.55)).add(o.n3.sub(0.5).mul(0.3).mul(o.fine));
-      // roadway: the crown is high and the gutter low; sidewalk: near level, each flag settled a little differently
-      const road: any = float(0.2).add(smoothstep(0.0, 3.2, kerb).mul(0.32)).add(bumps);
-      const walk: any = float(0.55).add(bumps.mul(0.8)).add(o.slab.mul(2.2)).sub(o.joint.mul(0.2));
+      const kerb: any = mix(float(2.5), decodeKerb(wetMap.sample(uv).level(0).r), inside);
+      // the ground's own relief (streets: crown, gutter, dips, joints, holes), in meters below the local waterline; ragged by a few mm
+      const low: any = (o.low as any).add(o.n4.sub(0.5).mul(0.007)).add(o.n3.sub(0.5).mul(0.004).mul(o.fine)).toVar();
       // tyres squeeze the film thin along the wheel paths (lanes ~3.2 m, parked cars keep the first 2.4 m); elsewhere it lies unevenly
       const lane: any = abs(fract(kerb.sub(2.4).div(3.2)).sub(0.5)).mul(3.2), track: any = smoothstep(0.38, 0.08, abs(lane.sub(0.78))).mul(smoothstep(2.2, 2.8, kerb)).mul(smoothstep(7.9, 7.4, kerb)).mul(inside) /* (the map stops at 8 m) */;
-      const h: any = select(o.onRoad, road.add(track.mul(0.16)), walk).toVar();
+      // (as height for the film: 0 the gutter .. 1 the crown, which dries first)
+      const h: any = clamp(float(0.3).sub(low.mul(5)).add(o.n2.sub(0.5).mul(0.5)).add(o.n4.sub(0.5).mul(0.35)).add(select(o.onRoad, track.mul(0.16), float(0))), 0, 1.2).toVar();
       const w: any = wetU.wet;
       // dry under an awning, a marquee, a scaffold; the edge wanders with the drips and the splash
       const cover: any = shelterAt(xz.add(vec2(o.n4.sub(0.5), o.n2.sub(0.5)).mul(0.9)).add(o.n3.sub(0.5).mul(0.12)), positionWorld.y), open: any = float(1).sub(cover.mul(0.92));
@@ -68,8 +70,8 @@ export function groundWater(o: { n2: any; n3: any; n4: any; fine: any; onRoad: a
       const falling: any = clamp(w.mul(4), 0, 1).mul(smoothstep(0, 0.25, wetU.rain)).mul(0.65);
       out.x.assign(open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.35), 0, 1))));
       // z: how thick the film is (the mirror's strength), 0.35 .. 1: patches a metre or two across, thin in the wheel paths
-      out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.75, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.5)).sub(select(o.onRoad, track.mul(0.4), float(0))), 0.35, 1));
-      out.y.assign(step(cover, 0.5).mul(smoothstep(-0.05, 0.14, w.mul(0.8).sub(0.4).sub(h))));
+      out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.75, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.5)).sub(select(o.onRoad, track.mul(0.4), float(0))), mix(float(0.35), float(0.85), smoothstep(0, 0.4, wetU.rain)), 1)); // (while it falls the film is whole)
+      out.y.assign(step(cover, 0.5).mul(smoothstep(-0.01, 0.02, low.add(w.mul(0.055)).sub(0.056))));
       // a puddle is its mirror image: without the pass (Low, Medium) it is a pale cut-out, so only a hint of it stays
       out.y.mulAssign(mix(float(0.18), float(1), wetU.ssr));
     });
@@ -109,12 +111,14 @@ export const rippleSlope = Fn(([xz, t, amount]: any[]) => {
 });
 void vec4; void dot;
 
-/** The kerb-distance and height map around the camera, rebuilt in slices when it moves; no work at all while it is dry. */
+/** The kerb-distance and height map around the camera, rebuilt in slices when it moves (the dry ground reads it too: gutters, lanes, flags). */
 export class WetMap {
   readonly stats = { builds: 0, ms: 0 };
   private data = blank.image.data as unknown as Uint16Array;
   private next = new Uint16Array(WET_N * WET_N * 4);
   private kerb = new Float32Array(WET_N * WET_N);
+  private cross = new Uint8Array(WET_N * WET_N); // inside two streets that run different ways
+  private near = new Uint16Array(WET_N * WET_N); // the segment that kerb distance came from
   private job: { ox: number; oz: number; base: number; segs: number[][]; seg: number; row: number } | null = null;
   private cx = 1e9; private cz = 1e9;
   constructor(private streets: StreetRec[]) {}
@@ -131,25 +135,29 @@ export class WetMap {
     const ox = Math.round(x) - WET_SPAN / 2, oz = Math.round(z) - WET_SPAN / 2, segs: number[][] = [];
     for (const s of this.streets) {
       if ((s as StreetRec & { g?: number }).g) continue; // viaducts and tunnels
-      const h = s.w / 2, r = h + 4;
+      // one direction a street record, end to end: flags laid along a bend segment by segment would fan out
+      const a = Math.atan2(s.p[s.p.length - 1] - s.p[1], s.p[s.p.length - 2] - s.p[0]), turn = a - Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
+      const h = s.w / 2, r = h + KERB_OUT, lane = s.w / Math.max(2, Math.round(s.w / 3.5));
       for (let k = 2; k < s.p.length; k += 2) {
         const [ax, az, bx, bz] = [s.p[k - 2], s.p[k - 1], s.p[k], s.p[k + 1]];
         if (Math.max(ax, bx) + r < ox || Math.min(ax, bx) - r > ox + WET_SPAN || Math.max(az, bz) + r < oz || Math.min(az, bz) - r > oz + WET_SPAN) continue;
-        segs.push([ax, az, bx, bz, h]);
+        segs.push([ax, az, bx, bz, h, turn, lane]);
       }
     }
-    this.kerb.fill(-4); this.job = { ox, oz, base: heightAt(x, z), segs, seg: 0, row: 0 }; this.cx = Math.round(x); this.cz = Math.round(z);
+    this.kerb.fill(-KERB_OUT); this.near.fill(0xffff); this.cross.fill(0); this.job = { ox, oz, base: heightAt(x, z), segs, seg: 0, row: 0 }; this.cx = Math.round(x); this.cz = Math.round(z);
   }
   /** one segment, or 8 rows of heights; true when the map is live */
   private step(): boolean {
     const j = this.job!, N = WET_N, C = WET_CELL;
     if (j.seg < j.segs.length) {
-      const [ax, az, bx, bz, h] = j.segs[j.seg++], r = h + 4, dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+      const me = j.seg, [ax, az, bx, bz, h] = j.segs[j.seg++], r = h + KERB_OUT, dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
       const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - r - j.ox) / C)), i1 = Math.min(N - 1, Math.ceil((Math.max(ax, bx) + r - j.ox) / C));
       const k0 = Math.max(0, Math.floor((Math.min(az, bz) - r - j.oz) / C)), k1 = Math.min(N - 1, Math.ceil((Math.max(az, bz) + r - j.oz) / C));
       for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {
         const x = j.ox + (i + 0.5) * C, z = j.oz + (k + 0.5) * C, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / L2));
-        const d = h - Math.hypot(x - ax - dx * t, z - az - dz * t), o = k * N + i; if (d > this.kerb[o]) this.kerb[o] = d;
+        const d = h - Math.hypot(x - ax - dx * t, z - az - dz * t), o = k * N + i; const was = this.near[o];
+        if (d > 0 && this.kerb[o] > 0 && was !== 0xffff) { const q = j.segs[was], L = Math.sqrt(L2 * ((q[2] - q[0]) ** 2 + (q[3] - q[1]) ** 2)) || 1; if (Math.abs(dx * (q[2] - q[0]) + dz * (q[3] - q[1])) < 0.8 * L) this.cross[o] = 1; }
+        if (d > this.kerb[o]) { this.kerb[o] = d; this.near[o] = me; }
       }
       return false;
     }
@@ -157,6 +165,7 @@ export class WetMap {
     for (; j.row < end; j.row++) for (let i = 0; i < N; i++) {
       const o = j.row * N + i, d = this.kerb[o];
       this.next[o * 4] = half(encodeKerb(d));
+      const sg = j.segs[this.near[o]]; this.next[o * 4 + 2] = sg ? half(sg[5]) : 0; this.next[o * 4 + 3] = half(sg ? (this.cross[o] ? -sg[6] : sg[6]) : 3.5);
       this.next[o * 4 + 1] = half(heightAt(j.ox + (i + 0.5) * C, j.oz + (j.row + 0.5) * C) + (d < 0 ? CURB_HEIGHT : 0) - j.base);
     }
     if (j.row < N) return false;

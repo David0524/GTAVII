@@ -1,6 +1,6 @@
 # Baked light for the whole map: loading by block
 
-Status 2026-12-23: step 1 is built. Steps 2 to 4 are a design, no code yet.
+Status 2026-12-24: steps 1 to 3 are built and tested on Madison, the only baked block. Step 4 is a design.
 
 ## What players must get
 - Nothing waits for a big file before play. No visible jump when detail arrives, at a block's edge, or in a fast car.
@@ -39,20 +39,17 @@ still, the trap that kept the far skyline on noon light; and it needs twice the 
   be enough.
 - Blocks load when their box is within ~150 m, and are dropped beyond ~300 m.
 
-## Three nested boxes
-A 256 m box alone would put everything beyond 128 m back on the old analytic light, inside Madison too: worse than today.
-| box | cell | size | filled from | GPU |
+## Four boxes (window.ts)
+| box | cell | size | used up to | filled from |
 |---|---|---|---|---|
-| street, near | 1 m | 256 x 256 m | `<block>.bin` | ~10 MB |
-| street, far | 4 m (2 m up) | 512 x 512 m | `<block>.low.bin` of every block in range | ~1.5 MB |
-| walls | 4 m | 384 x 384 m | `<block>.bin`, else the low file | ~2.5 MB |
+| near: street | 1 m | 256 m | 88 m | `<block>.bin` |
+| far: street | 4 m | 512 m | 216 m | `<block>.low.bin` |
+| walls | 4 m | 336 m | 128 m | `<block>.bin`, else the low file |
+| high: walls | 8 m | 512 m | 216 m | `<block>.low.bin` |
 
-All in the one wrapped texture, about 14 MB in all (Madison today: 21.7 MB). A pixel reads the near street box OR the far one
-(3 reads), both only in the band where they cross. The sizes are arithmetic, not measurements. The far box needs only the
-small files, so a block shows its own light long before its big file is needed.
-
-A light change still remixes everything in one go. A move does too: what stays inside comes out identical (same probe, same
-place, same dither), so the existing slice upload serves and no strip code is needed; only the trusted box has to wait.
+One texture, 257 x 45 x 451, 20 MB (Madison alone took 21.7). "Used up to" counts from the CAMERA, with a soft fade: fades that hung
+on the boxes jumped with their 32 m steps (seen on buildings 170 m off). It stays inside what a box holds for sure while a move is
+made at 50 km/h. A pixel reads the ground row and one box (4 reads), two boxes only where they cross.
 
 ## The ground is not flat
 Street level runs from -11 m to +12 m over the map, by up to 10 m inside one 200 m chunk (measured from terrain.bin).
@@ -84,8 +81,43 @@ main thread, 2 x 21.7 MB for Madison today.
 3. Several blocks: a list of blocks with their boxes, load and drop by distance. Then Hotel Corwin.
 4. `city.bin`, and the fade to it in place of the analytic fill.
 
+## Checks made (Madison, WebGL2, software rendering)
+- Camera still, boxes moved 32 to 64 m under it, night and day: road, walls and distant buildings unchanged (0 at night, 1 of 255 by day);
+  only clouds and flickering windows differ.
+- 250 m along Fifth at 50 km/h, 21:50, a picture every quarter second (`shots/gi/drive.jpg`): 7 moves; the near box always reached at
+  least 100 m ahead, 88 are used. A fill took 0.3 to 0.6 s in the worker. Uploads were given 15 frames' worth per picture.
+- Coarse to full light at night in six steps (`shots/gi/blend_night.jpg`): about 1 of 255 a step on the pavement.
+- Two halves of Madison as two blocks give the whole one byte for byte (unit test). Not yet driven across: there is no second block.
+- Not measured: the main-thread cost of an upload at a real frame rate.
+
 ## Checks before it counts as done
 - Pictures either side of a window step (the wrap seam included) and of a block border: no visible difference.
 - Longest main-thread stall from an upload (today 14 slices a frame).
 - Worker memory with two blocks loaded.
 - A car at top speed: the window must keep ahead of it, else the coarse light shows, which has to look acceptable.
+
+## Tried and dropped: smoothing the light before coding (2026-12-24)
+An edge-preserving average over 27 neighbours made Madison 22 to 29% smaller. Two bakes of one block with different random seeds showed that it takes out detail,
+not noise: on the street the sky layer is 0.2% from an independent bake as it is and 1.7% after smoothing, shop light 4% against 82%. What compresses badly is real.
+
+## Blocks baked, and how to switch one on
+A block's light fits the buildings it was baked with, so a block is listed in `public/data/gi/blocks.json` only in a build that has those buildings. Its files can
+lie in the folder before that: what is not listed is never fetched.
+
+(2026-12-24: the format changed to T74GI5, see below; the other blocks' files are being baked again and come back here.)
+
+| block | entry for blocks.json | baked with | full / coarse |
+|---|---|---|---|
+| madison | `{"id":"madison","box":[-136,-284,184,80]}` (listed) | bake tree of 12-24: integration ced196e98 + 42nd, Garment, Herald, Tenderloin, streets | 3.39 / 0.26 MB |
+
+## What a probe says (T74GI5, 2026-12-24)
+E(n) = a + b·n + c (n.y² - 1/3) + d (n.x² - n.z²). The first two terms alone left everything that looks up in a street 30 to 34% too dark, pavement, road, shoulders,
+car roofs, and some walls up to twice too bright: a street's sky is a bright strip overhead, open at the ends. c and d fill two free corners of the texture: same reads per
+pixel, same memory. The bake fits the six axes. `tools/gi/ballTruth.mts` compares the shipped file with a path trace that shares nothing with the bake but the scene:
+
+| 12:00, light on a face, volume against path trace | up | down | four sides |
+|---|---|---|---|
+| shade on Broadway (-10, 0) | -3% (was -30%) | -3% | -4 to +2% (was -10 to +78%) |
+| sunny side of 23rd (-40, -20) | +1% (was -33%) | -9% | -0 to +2%, the darkest +26% (was +107%) |
+| Fifth (-30, -80) | -3% (was -34%) | -7% | -9 to +1% |
+| under the park's trees (57, -88) | +21% | +4% | +6 to +34% (the bake and the trace each scatter leaves at random) |

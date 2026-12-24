@@ -1,7 +1,9 @@
 import * as THREE from 'three/webgpu';
-import { additiveLight, shadeInHaze } from '../render/additive';
+import { additiveLight, shadeInHaze, glowInHaze } from '../render/additive';
+import { lightLeft } from '../render/haze';
+import { onGround } from './groundQuad';
 import { setCabinDaylight, type Quality } from './gen/materials';
-import { texture, uv, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time } from 'three/tsl';
+import { texture, uv, materialReference, uniform, positionWorld, mx_noise_float, mx_fractal_noise_float, smoothstep, float, vec3, vec2, sin, time, vec4 } from 'three/tsl';
 
 /**
  * Ground contact and car light, the two things VISUAL_BAR.md rejects vehicles for:
@@ -77,10 +79,9 @@ export function groundPlane(w: number, l: number, cz = 0): THREE.BufferGeometry 
 }
 
 export function shadowMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMaterial {
-  return shadeInHaze(new THREE.MeshBasicNodeMaterial({
+  return shadeInHaze(onGround(new THREE.MeshBasicNodeMaterial({
     color: 0x000000, map: tex, transparent: true, depthWrite: false, fog: false,
-    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
-  }));
+  })));
 }
 
 // ------------------------------------------------------------------ light pools (ground decals)
@@ -102,13 +103,15 @@ export function headPoolTexture(): THREE.DataTexture {
     // further on that side, so the cone axis skews ~4 deg right and the right half is longer
     const xs = x - z * 0.07, kerb = x > 0 ? 0.82 : 1;
     const r = Math.hypot(xs * 1.6, z * kerb); // a little narrower than round
-    const ang = Math.atan2(Math.abs(xs), z);
-    const cone = 1 - sstep(0.3, 0.62, ang);
-    const radial = sstep(0.8, 3.2, r) * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
+    // the spill opens from the car's own width, a point 2.6 m behind the bumper, and starts at its feet: from a point
+    // at the bumper it lit nothing for the first 4 m, and a car at the curb seemed to throw no light
+    const ang = Math.atan2(Math.abs(xs), z + 2.6);
+    const cone = 1 - sstep(0.24, 0.52, ang);
+    const radial = sstep(0.6, 2.4, z) * 1.25 * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
     let hot = 0;
     for (const lx of [-0.6, 0.8]) { const rh = Math.hypot((xs - lx) * 2.2, z - 4.2); hot += Math.exp(-((rh / 3.2) ** 2)) * 0.35; }
     const edge = (1 - sstep(0.42, 0.5, Math.abs(u))) * (1 - sstep(0.92, 1, v)); // safety: zero at the quad's edges
-    const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6))) * edge; // soft shoulder, no clipped plateau
+    const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6 * sstep(0.6, 2.4, z)))) * edge; // soft shoulder, no clipped plateau
     const k = (j * W + i) * 4;
     data[k] = data[k + 1] = data[k + 2] = Math.round(a * 255); data[k + 3] = 255;
   }
@@ -138,51 +141,63 @@ export function glowTexture(): THREE.DataTexture {
  * Two rear lamps on the road: a soft pool behind each, starting under the bumper and stretching back, laid out on
  * rearPoolQuad.
  */
-let rearTex: THREE.DataTexture | null = null;
-export function rearPoolTexture(): THREE.DataTexture {
-  if (rearTex) return rearTex;
+const rearTex: (THREE.DataTexture | null)[] = [null, null];
+/** `running`: plain tail lamps, 5 to 8 cd each: a trace of red within half a meter of the bumper. Brake lamps carry further. */
+export function rearPoolTexture(running = false): THREE.DataTexture {
+  const was = rearTex[running ? 1 : 0]; if (was) return was;
   const W = 48, H = 64, f = new Float32Array(W * H), data = new Uint8Array(W * H * 4);
   let top = 0;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const x = ((i + 0.5) / W - 0.5) * 3.5, z = (1 - (j + 0.5) / H) * REAR_L - REAR_UNDER; // v = 1 at the bumper end
     let e = 0;
     // each lamp: ~1 m wide, up to its peak ~0.5 m behind the bumper, then a soft tail (all gone well inside the quad)
-    const along = sstep(-0.35, 0.5, z) * Math.exp(-Math.max(0, z - 0.5) / 0.75);
-    for (const lx of [-0.72, 0.72]) e += Math.exp(-(((x - lx) / (0.5 + 0.1 * Math.max(0, z))) ** 2)) * along;
+    const along = running ? sstep(-0.35, 0.15, z) * Math.exp(-Math.max(0, z - 0.15) / 0.22) : sstep(-0.35, 0.4, z) * Math.exp(-Math.max(0, z - 0.4) / 0.5);
+    for (const lx of [-0.72, 0.72]) e += Math.exp(-(((x - lx) / ((running ? 0.26 : 0.4) + 0.1 * Math.max(0, z))) ** 2)) * along;
     const u = Math.abs((i + 0.5) / W - 0.5), v = (j + 0.5) / H;
     f[j * W + i] = e * (1 - sstep(0.3, 0.49, u)) * sstep(0.01, 0.4, v);
     top = Math.max(top, f[j * W + i]);
   }
   for (let k = 0; k < f.length; k++) { data[k * 4] = data[k * 4 + 1] = data[k * 4 + 2] = Math.round((f[k] / top) * 255); data[k * 4 + 3] = 255; }
-  rearTex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
-  rearTex.magFilter = THREE.LinearFilter; rearTex.minFilter = THREE.LinearFilter; rearTex.needsUpdate = true;
-  return rearTex;
+  const t = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return (rearTex[running ? 1 : 0] = t);
 }
 const REAR_L = 4, REAR_UNDER = 0.35;
 /** The rear pool's quad (car space): from just under the bumper back; the lamps sit at 0.2 of its width either side. */
 export function rearPoolGeometry(maxZ: number, halfW: number) { const q = rearPoolQuad(maxZ, halfW); return groundPlane(q.w, q.l, q.cz); }
 export function rearPoolQuad(maxZ: number, halfW: number) { return { w: halfW > 0.5 ? halfW * 2 + 1.6 : 1.1, l: REAR_L, cz: maxZ - REAR_UNDER + REAR_L / 2 }; }
 export function additiveMaterial(tex: THREE.Texture, col: number): THREE.MeshBasicNodeMaterial {
-  return additiveLight(new THREE.MeshBasicNodeMaterial({
+  return glowInHaze(additiveLight(onGround(new THREE.MeshBasicNodeMaterial({
     color: col, map: tex, transparent: true, depthWrite: false, fog: false,
-    polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5,
-  }));
+  }))));
 }
 /**
  * A light pool that lights what's under it instead of adding a glow on top: result = dst × (1 + pool).
  * Dark asphalt (albedo ~0.08) stays dark and the lane paint picks up the beam. The additive version
  * laid a flat cream sheet on the road at night (engine's street_kit bisect, oversight P1).
+ * A gain alone lit nothing where no street lamp reached (a dark road times three is dark), so a little is added too:
+ * what bare asphalt gives back of the beam. result = added + dst x (1 + pool), the second factor carried in alpha.
  */
 export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial({
     color: 0xffffff, map: tex, transparent: true, depthWrite: false, fog: false,
-    polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5,
   });
   m.blending = THREE.CustomBlending;
-  m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.DstColorFactor; m.blendDst = THREE.OneFactor;
+  const k: any = texture(tex, uv()).r; // eslint-disable-line @typescript-eslint/no-explicit-any
+  // the color through its own reference: three's materialColor is a vec4 with the map already in it
+  const gain: any = materialReference('color', 'color'); // eslint-disable-line @typescript-eslint/no-explicit-any
+  m.colorNode = gain.mul(k).mul(ROAD_ADD);
+  m.opacityNode = k.mul(gain.r).add(1);
+  m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.SrcAlphaFactor;
   m.blendEquationAlpha = THREE.AddEquation; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;
-  return m;
+  // haze: both the light added (color) and the gain on the road (alpha, 1 = none) fade with the air in front
+  m.fog = true;
+  /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+  (m as any).setupFog = (_b: any, out: any) => { const k: any = lightLeft.node, o: any = vec4(out); return k ? vec4(o.rgb.mul(k), o.a.sub(1).mul(k).add(1)) : out; };
+  return onGround(m);
 }
+/** Bare asphalt's share of the beam, in scene light per unit of pool gain. */
+const ROAD_ADD = 0.012;
 /** Head pool geometry, local to the car: starts at the front bumper (minZ), runs 16 m ahead. */
 export function headPoolGeometry(minZ: number, halfW: number): THREE.BufferGeometry {
   const q = headPoolQuad(minZ, halfW);
@@ -228,8 +243,8 @@ export class CarLightPool {
   headIntensity = 140;
   // one point light per car can't be two lamps: it only tints what is close behind (a body, a wall, a bumper); the
   // two-lamp pool on the road is the rear decal's (oversight: one hot round spot under the truck)
-  brakeIntensity = 0.9;
-  tailIntensity = 0.2;
+  brakeIntensity = 0.5;
+  tailIntensity = 0.06;
   reverseIntensity = 2.2;
   domeIntensity = 3;
   dashIntensity = 0.04;
@@ -253,7 +268,7 @@ export class CarLightPool {
       // A ~24 deg cone with a wide soft edge (full only within ~6 deg of the axis), aimed nearly level
       // 20 m down the road: the road under the first few metres sits in the soft edge, so the
       // inverse-square near field no longer blows out (oversight P1: soft cone, aimed down the road)
-      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.42, 0.75, 2);
+      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.42, 1, 2);
       s.castShadow = shadowsOnFirst && i === 0;
       if (s.castShadow) { s.shadow.mapSize.set(512, 512); s.shadow.camera.near = 0.3; s.shadow.bias = -0.0008; }
       this.object.add(s, s.target);
@@ -350,7 +365,7 @@ const HEAD_COL = new THREE.Color(0xffe6b8), BRAKE_COL = new THREE.Color(0xff2810
 /** Shared additive materials for the cheap pools; scaled by setGroundLightLevel(night). */
 export function groundLightMats() {
   if (!gl) {
-    gl = { head: lightingPoolMaterial(headPoolTexture()), brake: additiveMaterial(rearPoolTexture(), 0xffffff), tail: additiveMaterial(rearPoolTexture(), 0xffffff), night: -1 };
+    gl = { head: lightingPoolMaterial(headPoolTexture()), brake: additiveMaterial(rearPoolTexture(), 0xffffff), tail: additiveMaterial(rearPoolTexture(true), 0xffffff), night: -1 };
     setGroundLightLevel(0);
   }
   return gl;
@@ -362,8 +377,8 @@ export function setGroundLightLevel(night: number) {
   m.night = night;
   setCabinDaylight(1 - night * 0.85);
   m.head.color.copy(HEAD_COL).multiplyScalar(HEAD_POOL_GAIN * night); // a gain on the road's own albedo (lightingPoolMaterial)
-  m.brake.color.copy(BRAKE_COL).multiplyScalar(0.2 * night);
-  m.tail.color.copy(TAIL_COL).multiplyScalar(0.07 * night);
+  m.brake.color.copy(BRAKE_COL).multiplyScalar(0.11 * night);
+  m.tail.color.copy(TAIL_COL).multiplyScalar(0.035 * night);
 }
 export function groundLightLevel() { return groundLightMats().night; }
 
