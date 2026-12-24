@@ -41,7 +41,9 @@ function material(k: GroomLook) {
   const tone = mix(float(0.62), float(1.3), t.r).mul(mix(float(0.88), float(1.12), a.z)).mul(mix(float(0.7), float(1), t.g)), root = mix(float(0.5), float(1), smoothstep(0, 0.3, a.x)), deep = mix(float(0.45), float(1), smoothstep(0.0, 0.55, a.y));
   m.colorNode = vec4(mix(c, mix(c, g, grey.mul(0.6).add(0.4)), isGrey).mul(tone).mul(root.max(0.35)).mul(deep), 1);
   const side = float(1).sub(attribute('tangent', 'vec4').w.abs()); // (a card shows part of a painted lock, so its strands keep a hair's width; its cut sides are thinned strand by strand)
-  m.opacityNode = t.a.mul(smoothstep(0, 0.04, a.x).mul(0.4).add(0.6)).mul(smoothstep(0, 0.4, side.add(t.r.sub(0.5).mul(0.5)))); m.alphaTest = 0.3; m.alphaToCoverage = true;
+  m.opacityNode = t.a.mul(smoothstep(0, 0.04, a.x).mul(0.4).add(0.6)).mul(smoothstep(0, 0.4, side.add(t.r.sub(0.5).mul(0.5)))); m.alphaToCoverage = true;
+  // (an alphaTest beside alphaToCoverage makes three turn all alpha just over the test solid: hairs came out as hard black chips. Found by the hair chat)
+  m.alphaTest = 0; (m as any).maskNode = (m.opacityNode as any).greaterThan(0.02); (m as any).maskShadowNode = (m.opacityNode as any).greaterThan(0.4);
   m.hairWeightNode = float(1); m.hairTangentNode = cameraViewMatrix.mul(modelWorldMatrix).mul(vec4(attribute('tangent', 'vec4').xyz, 0)).xyz.normalize();
   m.hairDepthNode = float(1).sub(a.y).mul(0.7); m.hairDensityNode = float(1); m.hairRoughnessNode = uniform(0.34 + 0.3 * (k.curly ?? 0)); m.hairSpecularNode = uniform(0.55 + 0.6 * (k.gloss ?? 0)).mul(mix(float(0.6), float(1.3), t.r)); m.hairShiftNode = float(0.035).add(t.r.sub(0.5).mul(0.12));
   m.roughness = 0.7; m.metalness = 0; void vec3; return m;

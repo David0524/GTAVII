@@ -35,3 +35,9 @@ test('every named person has a cut, brows and a file for each', () => {
 test('a cut stays within reach of the scalp it hangs on', () => {
   for (const f of fs.readdirSync(path.join(ROOT, 'public/characters/hair'))) { const c = bin(`hair/${f}`), m = c.meta, on = c.blobs.get('on') as Uint16Array; assert.ok(m.cards > 100 && m.cards < 4000, f); assert.ok(m.scale * 32767 < 0.16, `${f}: ${m.scale * 32767} m`); assert.ok(on.every((v) => v < 11248), f); }
 });
+test("a room's light comes in over a fifth of a second, at once on a cut, and leaves at the door", async () => {
+  const { easeRoom, newRoomLight } = await import('../src/characters/render/roomLight'), r = newRoomLight(), s = { fillUp: [0.4, 0.3, 0.2], fillDown: [0.1, 0.1, 0.1], key: [0, 0, 0], dir: [0, 0, 0] };
+  easeRoom(r, s, 1 / 60); assert.ok(r.weight > 0.05 && r.weight < 0.12); assert.equal(r.up.x, 0.4); assert.equal(r.dir.length(), 1); // (no direction given: still a unit vector)
+  easeRoom(r, { ...s, fillUp: [0.8, 0, 0] }, 0, true); assert.equal(r.weight, 1); assert.equal(r.up.x, 0.8);
+  for (let i = 0; i < 90; i++) easeRoom(r, null, 1 / 60); assert.ok(r.weight < 0.01);
+});

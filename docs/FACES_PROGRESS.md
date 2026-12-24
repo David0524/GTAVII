@@ -39,3 +39,13 @@ In progress: seen on the preview page (`tools/faces/preview_server.ts`), only De
 ## Lips
 The face map's lips lie at v 0.35-0.51 (measured); `ict_tex.py` had painted them about 0.431, inside the mouth. Fixed there; maps are
 repainted with `bake-ict.ts <name> --texonly`, then `head-ktx2.ts <ids>` (the game loads the KTX2 copies).
+
+## A room's light on people (`render/roomLight.ts`, `?roomlight`, off)
+Agreed with interiors 2 (24 Dec): `Interiors.lightAt` gives fillUp, fillDown, key, dir in the walls' unit; key is not in the fill. Skin
+reads it per object (`userData.room`), in place of the scene's lights. Tried on the preview page with made-up values only. Waiting for
+`lightAt` in the game; then `easeRoom` per person (head height for cutscene bodies), the gray ball in the Corwin, and the same hook
+offered to clothes, hair and crowd.
+
+## Faces by measure (`tools/faces/identity.py`)
+`show` prints a head's measures in mm; `solve <name> nose=+6 ...` finds the ICT identity mix that reaches them. Delphine (read too
+young), Teddy and Nick (`?ictleads`) are done so. Next: Rita, Mi-sook, Ostrow.

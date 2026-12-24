@@ -809,6 +809,8 @@ export class Character {
       const r = new FaceRig(S, on.mesh, on.head, on.scale); for (const m of this.meshes) if (m !== on.mesh && FACE_HAIR.test(m.name)) r.ride(m); this.faceRig = r;
     }).catch((e) => console.warn('[characters] face shapes', e));
   }
+  /** the face's shape weights now (jawOpen, mouthPucker, eyeBlink_L...), null while it has none: checks and tools */
+  get faceWeights(): Readonly<Record<string, number>> | null { return this.faceRig?.weights ?? null; }
   private faceOn: { mesh: THREE.SkinnedMesh; head: HeadAsset; scale: number } | null = null; private faceFor: THREE.SkinnedMesh | null = null;
   private faceActor: FaceActor | null = null; faceRig: FaceRig | null = null;
   private faceLayer(dt: number) {
@@ -1251,7 +1253,7 @@ export class Character {
     releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
     for (const m of this.meshes) releaseMesh(m);
-    this.skeleton.dispose();
+    this.skeleton?.dispose(); // a build called off half way has none yet
     this.object.removeFromParent();
     this.listeners = {};
     void _m4;
