@@ -8,23 +8,21 @@ export interface SteamVent { id: string; kind: 'manhole' | 'stack'; x: number; z
 const m = (x: number, z: number, strength: number): SteamVent => ({ id: `m${x}_${z}`, kind: 'manhole', x, z, strength });
 export const STEAM_VENTS: readonly SteamVent[] = [
   { id: 'prow', kind: 'manhole', x: 7, z: -24, strength: 0.7 },          // 23rd St off the Flatiron's prow
-  { id: 'fifth25', kind: 'manhole', x: -14, z: -186, strength: 0.8 },    // Fifth at 25th
+  { id: 'fifth25', kind: 'manhole', x: -14, z: -191, strength: 0.8 },    // Fifth at 25th
   { id: 'w23', kind: 'manhole', x: -44, z: -33.5, strength: 0.75 },      // W 23rd, between Fifth and Sixth
   { id: 'w23stack', kind: 'stack', x: -58, z: -24.2, strength: 1 },
   { id: 'madison25', kind: 'manhole', x: 134, z: -118, strength: 0.6 },
   { id: 'herald34', kind: 'manhole', x: -326, z: -928, strength: 0.8 },  // Sixth Avenue below Herald Square
   { id: 'heraldstack', kind: 'stack', x: -338.6, z: -948, strength: 1 },
-  { id: 'heraldbway', kind: 'manhole', x: -384, z: -1006, strength: 0.7 },
+  { id: 'heraldbway', kind: 'manhole', x: -384, z: -1011, strength: 0.7 },
   { id: 'w34', kind: 'manhole', x: -352, z: -906, strength: 0.6 },
   // singles over the rest of the map, at least 330 m apart, in the carriageway between crossings
-  m(-1472, -1954, 0.75),
-  m(168, -1951, 0.85), m(-488, -1792, 0.75), m(-886, -1662, 0.65),
+  m(-488, -1792, 0.75), m(-886, -1662, 0.65),
   m(-1342, -1545, 0.75), m(566, -1467, 0.65), m(-25, -1344, 0.55),
   m(-903, -1069, 0.65), m(297, -956, 0.55), m(-1431, -953, 0.85),
   m(-581, -668, 0.55), m(-47, -667, 0.85), m(-1160, -636, 0.75),
-  m(-1588, -586, 0.85), m(299, -473, 0.75), m(-333, -373, 0.65),
+  m(299, -473, 0.75), m(-333, -373, 0.65),
   m(-569, -117, 0.75), m(-1151, 18, 0.65), m(-872, 258, 0.55),
-  m(-285, 354, 0.55),
 ];
 export const STACK_H = 2.9;
 
