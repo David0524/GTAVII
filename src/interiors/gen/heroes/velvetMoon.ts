@@ -45,7 +45,10 @@ export function genVelvetMoon(c: GenCtx) {
   const d = fo.find((q) => q.kind === 'door')!, t = fo.find((q) => q.kind === 'transom');
   if (t) k.box(t.s0, t.y0, 0.06, t.s1, Math.min(t.y1, H - 0.05), 0.075, M.glass, { glass: true, occlude: false });
   k.portalRect(lob, -1, d.s0, 0, d.s1, 0, 0, d.y1);
-  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: lob, cellB: -1, mat: GILT });
+  // a pair of glazed brass leaves (229 W 42nd; exteriors draw the frame round them)
+  { const hw = (d.s1 - d.s0) / 2, BR = tint(M.chrome, '#a28f69', { wear: 0.5 });
+    k.door(`${u.id}:street`, d.s0, 0, 0.12, hw - 0.004, d.y1, 0, -1, { street: true, glazed: true, push: true, cellA: lob, cellB: -1, mat: BR });
+    k.door(`${u.id}:street_b`, d.s1, 0, 0.12, hw - 0.004, d.y1, Math.PI, 1, { glazed: true, push: true, cellA: lob, cellB: -1, mat: BR }); }
   const dw = 1.4, dA = [x0 + 0.9, x0 + 0.9 + dw], dB = [x1 - 0.9 - dw, x1 - 0.9];
   const stairDoor = { z0: WALL_T + 0.5, z1: WALL_T + 1.4 };
   k.room(x0, WALL_T, x1, zl, 0, H, { floor: CARPET, wall: PAPER_RED, ceiling: tint(M.tin, '#d0c0a0') },

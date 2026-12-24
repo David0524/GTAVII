@@ -167,7 +167,7 @@ export function genDiner(c: GenCtx, coffee = false) {
   if (r.chance(0.5)) { const q = backRun(s, side === 'x1' ? 0.18 : W - 1.02, 0.84, 0.84); if (q) P.jukebox(k, wallFrame(s, 'z1', q[0] + 0.42, 0.32)); }
   const neon = r.pick([M.neonRed, M.neonPink, M.neonBlue]); if (!slice) P.neonSign(k, (s.windows[0]?.[0] ?? s.x0 + 0.5) + 0.9, 2.2, 0.35, 1.4, neon);
   backRoom(c, s, s.backCell !== null ? 'kitchen' : 'storage');
-  c.k.slot('waitress', freeW < 2.6 ? bx + (side === 'x1' ? 0.62 : -0.62) : (s.x0 + s.x1) / 2, 0, (s.z0 + s.z1) / 2, 0);
+  c.k.slot('waitress', freeW < 2.6 ? bx + (side === 'x1' ? 0.62 : -0.62) : side === 'x1' ? Math.min((s.x0 + s.x1) / 2, s.x1 - 3.2) : Math.max((s.x0 + s.x1) / 2, s.x0 + 3.2), 0, (s.z0 + s.z1) / 2, 0);   // past the stools in a narrow room
   k.marker('hide', s.x0 + 0.5, 0, s.z1 - 0.5, 'restroom');
   if (slice) coffeeHero(c, s, side, zStart, zEnd, freeW >= 2.6);
 }
