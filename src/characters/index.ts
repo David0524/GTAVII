@@ -120,8 +120,10 @@ export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string
   await Promise.all(jobs);
 }
 
-/** ?ictleads: Teddy and Nick on the cast's common head type (it can speak), for the side-by-side; not switched until it is agreed */
-const ICT_LEADS: Record<string, string> = typeof location !== 'undefined' && location.search.includes('ictleads') ? { teddy: 'lead_teddy_ict_a', nick: 'lead_nick_ict_a' } : {};
+/** Nick wears the cast's common head type, which can speak (oversight on board F3, 24 Dec; ?oldnick: his photo head). Teddy follows when his
+ *  jaw, neck and hair are right: ?ictleads shows him so. */
+const LQ = typeof location !== 'undefined' ? location.search : '';
+const ICT_LEADS: Record<string, string> = { ...(LQ.includes('oldnick') ? {} : { nick: 'lead_nick_ict_a' }), ...(LQ.includes('ictleads') ? { teddy: 'lead_teddy_ict_a' } : {}) };
 const leadHead = (lead: string) => ICT_LEADS[lead] ?? `lead_${lead}`;
 
 /** opts.renderer (optional): enables KTX2 head textures (GPU-compressed; ~4-8x less VRAM). Without it heads use WebP. */
@@ -166,7 +168,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     heads.onEvict = (a) => { for (const [id, e] of castHeads) if (e?.asset === a) { castHeads.delete(id); castLoads.delete(id); } };
     // the leads' heads load when a lead is built (ensureCastHeads): up front all three uploaded their maps whoever was in the
     // scene (lead_delphine_n in M1, 9.4 texture blocker). Test pages keep the old up-front load (eagerHeads)
-    if (opts.eagerHeads) await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
+    if (opts.eagerHeads) await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(leadHead(n)); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
     return { heads, leadHeads };
   })();
   // modelled garment kits (Medium: the half-size textures; Low keeps our pieces). Up front: the crowd kits' geometry only
@@ -411,7 +413,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const leadOv = async (hero: string) => {
         const n = leadOf(hero), h = phHead(leadHeads.get(n)), kit = await phKit(HEROES[hero]?.().outfit.modelled?.id);
         // a lead whose head isn't loaded (heads load on demand) warms with our generated head: loading it here would upload it
-        return { ...(h ? { rbHead: h, ourHair: !heads?.lead(`lead_${n}`)?.ownHair } : { rbHead: false }), ...(kit ? { rbGarment: kit } : {}) };
+        return { ...(h ? { rbHead: h, ourHair: !heads?.lead(leadHead(n))?.ownHair } : { rbHead: false }), ...(kit ? { rbGarment: kit } : {}) };
       };
       await add({ seed: 11 }); await add({ seed: 12, hero: 'char.teddy_arce', overrides: await leadOv('char.teddy_arce') }); await add({ seed: 13, hero: 'char.delphine_moore', overrides: await leadOv('char.delphine_moore') });
       if (heads) {
