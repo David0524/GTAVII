@@ -327,7 +327,7 @@ export function genUpstairs(c: GenCtx, kind: 'pool_hall' | 'gym') {
   // the room upstairs: grow over the neighbours' ceilings within the footprint
   const y0 = fh;
   if (!fits) return;
-  const room = k.cell(kind, [rc[0], y0, rc[1], rc[2], y0 + 3.4, rc[3]], 1);
+  const room = k.cell(kind, [rc[0], y0, rc[1], rc[2], y0 + (/^b\d+s\d+$/.test(u.id) ? 3.25 : 3.4), rc[3]], 1);
   const H = Math.min(3.6, c.b.top - u.y - y0 - 0.2 > 3 ? 3.6 : 3.1);
   k.room(rc[0], rc[1], rc[2], rc[3], y0, y0 + H, { floor: null, wall: kind === 'gym' ? M.brickPainted : r.pick([M.plasterGreen, M.panelingLight]), ceiling: kind === 'gym' ? M.ceilingPlaster : M.tin }, {}, {});
   // the floor in four pieces round the stairwell: one slab across it was also a lid nobody could climb through

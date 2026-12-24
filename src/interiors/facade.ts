@@ -78,8 +78,8 @@ export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpen
 /** Madison Square slice units (slice.ts): glass in every bay between the exteriors' piers (0.55 m wide, a 0.55 m bulkhead),
  *  the door centred in its bay with a transom over it and glass either side when the bay leaves room. */
 function sliceOpenings(sl: NonNullable<ReturnType<typeof sliceUnit>>, H: number): FacadeOpening[] {
-  const e = bayEdges(sl.face), out: FacadeOpening[] = [], top = Math.min(H - 0.3, 3.6), PIER = 0.275;
-  const dh = sl.doorW > 1.2 ? 2.6 : 2.3, d0 = sl.doorS - sl.doorW / 2, d1 = sl.doorS + sl.doorW / 2;
+  const e = bayEdges(sl.face), out: FacadeOpening[] = [], top = Math.min(H - 0.3, sl.face.head ?? 3.6), PIER = 0.275;
+  const dh = sl.face.doorH ?? (sl.doorW > 1.2 ? 2.6 : 2.3), d0 = sl.doorS - sl.doorW / 2, d1 = sl.doorS + sl.doorW / 2;
   for (let i = Math.max(0, sl.def.from); i <= Math.min(e.length - 2, sl.def.to); i++) {
     const q0 = +(sl.s1 - e[i + 1] + PIER).toFixed(3), q1 = +(sl.s1 - e[i] - PIER).toFixed(3);
     if (i === sl.def.door) {

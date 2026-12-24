@@ -77,15 +77,15 @@ export function encodeIndex(f: IndexFile, kindHours: (k: string) => [string, str
   const di = (k: string) => { let i = districts.indexOf(k); if (i < 0) { i = districts.length; districts.push(k); } return i; };
   const b = f.buildings.map((x) => [x.id, x.i, x.j, x.use, x.style, x.year, x.floors, r2(x.fh), r2(x.top), r2(x.gAvg), di(x.district), x.roof ? 1 : 0, x.address ?? '',
     x.frontage.flatMap((e) => [r2(e[0], 10), r2(e[1], 10), r2(e[2], 10), r2(e[3], 10), e[4]]),
-    x.units.map((u) => {
+    x.units.map((u, k) => {
       const left = Math.abs(u.nx - -u.uz) < 0.01 && Math.abs(u.nz - u.ux) < 0.01; // n = (-uz, ux) is +90deg
-      return [ki(u.kind), r2(u.ox), r2(u.oz), r2(Math.atan2(u.uz, u.ux), 10000), r2(u.w), r2(u.d), r2(u.door.t), r2(u.door.w), r2(u.door.recess), r2(u.y), u.street, (u.avenue ? 1 : 0) | (u.locked ? 2 : 0) | (left ? 4 : 0) | (u.roofAccess ? 8 : 0), u.seed, u.hero ?? '', r2(u.ringU ?? 0), u.ringDir ?? 1];
+      return [ki(u.kind), r2(u.ox), r2(u.oz), r2(Math.atan2(u.uz, u.ux), 10000), r2(u.w), r2(u.d), r2(u.door.t), r2(u.door.w), r2(u.door.recess), r2(u.y), u.street, (u.avenue ? 1 : 0) | (u.locked ? 2 : 0) | (left ? 4 : 0) | (u.roofAccess ? 8 : 0), u.seed, u.hero ?? '', r2(u.ringU ?? 0), u.ringDir ?? 1, ...(u.id !== (u.hero ?? (k === 0 && isCoreKind(u.kind) ? `b${x.id}` : `b${x.id}u${k}`)) ? [u.id] : [])];   // [16]: an id the decoder can't derive (the slice units' b<id>s<n>)
     }), x.cond, x.facadeDoors.map((d) => [r2(d.x), r2(d.z), r2(d.y), r2(d.yaw, 1000), r2(d.w), r2(d.h), d.style, d.street, r2(d.rise), d.via ?? 0])]);
   return { v: 2, streets: f.streets, kinds, districts, coverage: f.coverage, b };
 }
 /** unit flag: taken out because a story room fills its space (tools/interiors/clearHeroes.ts); the record holds its place in the ids */
 export const GONE = 16;
-export const unitId = (building: number, raw: readonly unknown[], kinds: readonly string[], k: number) => raw[13] ? raw[13] as string : k === 0 && isCoreKind(kinds[raw[0] as number]) ? `b${building}` : `b${building}u${k}`;
+export const unitId = (building: number, raw: readonly unknown[], kinds: readonly string[], k: number) => raw[16] ? raw[16] as string : raw[13] ? raw[13] as string : k === 0 && isCoreKind(kinds[raw[0] as number]) ? `b${building}` : `b${building}u${k}`;
 export function decodeIndex(w: WireIndex, kindHours: (k: string) => [string, string] | undefined): IndexFile {
   const buildings: BuildingIdx[] = w.b.map((a) => {
     const [id, i, j, use, style, year, floors, fh, top, gAvg, d, roof, address, fr, us, cond, fd] = a as [number, number, number, number, number, number, number, number, number, number, number, number, string, number[], number[][], number, unknown[][]];

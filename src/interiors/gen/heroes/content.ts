@@ -191,7 +191,8 @@ const DRESS: Record<string, Dress> = {
     k.slot('kallis', b[3] - 1.2, b[1], b[5] - 0.8, Math.PI);
     k.marker('prop', b[3] - 1.2, b[1] + 0.8, b[5] - 1.4, "Kallis's desk");
   },
-  // Iron Gate diner: corner booths, Nick's table
+  // Iron Gate: Nick's table is the last booth of the row (gen/food.ts booth row: 1.85 m booths from 1.9 m inside the front),
+  // he sits on its far side, facing the street door. M20 has him in a booth here on the house phone
   'interior.iron_gate': (k, b) => { let z = b[2] + 1.9; while (z + 1.85 * 2 < b[5] - 0.5) z += 1.85; const x = b[3] - 0.6; k.marker('wait', x, b[1] + 0.5, z + 0.36, "Nick's table (the corner booth)"); k.slot('nick_varelas', x, b[1], z + 1.85 - 0.36, Math.PI, { pose: 'sit', seat: 0.5 }); k.slot('nick_guest', x, b[1], z + 0.36, 0, { pose: 'sit', seat: 0.5 }); /* across from him: Lisle in M21, Teddy in M29 (narrative); empty unless a scene fills it */ },
   // Herald Square lunch counter (U-shaped counter: the diner kind's counter run)
   'interior.herald_lunch_counter': (k, b) => { k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.0, (b[2] + b[5]) / 2, 'U-shaped counter (the fur salon is one floor up)'); },

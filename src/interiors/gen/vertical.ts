@@ -225,7 +225,7 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
       k.door(`${u.id}:inner`, ix, 0, vz + 0.05, iw, 2.15, 0, -1, { glazed: true, locked: u.locked && r.chance(0.5), cellA: cell, cellB: cell, mat: st.door });
       P.mailboxes(k, { x: Lh.x0 + 0.02, z: WALL_T + 0.3, yaw: -Math.PI / 2 }, Math.min(6, Math.floor((L.vest - 0.4) / 0.14)), 3);
       k.box(L.x1 - 0.06, 1.3, WALL_T + 0.6, L.x1 - 0.01, 1.6, WALL_T + 0.8, tint(M.chrome, '#b08a4a'), { occlude: false }); // buzzer panel
-      k.slot('resident_stoop', (Lh.x0 + Lh.x1) / 2, 0, vz + 1.0, Math.PI);
+      { const d = u.door.t, side = d > u.w - d ? -1 : 1; k.slot('resident_stoop', Math.max(0.3, Math.min(u.w - 0.3, d + side * (u.door.w / 2 + 0.45))), 0, -0.45, Math.PI); }   // out on the sidewalk beside the street door, watching the street, clear of the doorway
     } else {
       // slab with the stair well open behind the front landing
       k.box(L.x0, y0 - 0.25, WALL_T, L.x1, y0, L.zs + L.landing, M.concrete, { collide: true, faces: 0b001100 });

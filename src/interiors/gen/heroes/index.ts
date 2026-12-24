@@ -16,6 +16,7 @@ import { genPigeonRoof } from './pigeonRoof';
 import { genGrandCentral } from './grandCentral';
 import { genGardenLobby } from './garden';
 import { genFeldLoft } from './feldLoft';
+import { genShamrock } from './shamrock';
 import { genTelegraph, genToyCenter, genProwCigar } from './madison';
 import { genSeoulStar, genKafeneio, genLuckyQuarter } from './neighborRooms';
 import { CONTENT_HEROES, genContentHero } from './content';
@@ -42,7 +43,7 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.mad_toy_center': genToyCenter,
   'interior.mad_prow_cigar': genProwCigar,
   ...Object.fromEntries(Object.keys(CONTENT_HEROES).map((id) => [id, genContentHero])),
-  'interior.feld_loft': genFeldLoft,   // (placed by CONTENT_HEROES)
+  'interior.feld_loft': genFeldLoft, 'interior.shamrock_rail': genShamrock,   // (placed by CONTENT_HEROES)
   'interior.seoul_star': genSeoulStar, 'interior.kafeneio': genKafeneio, 'interior.lucky_quarter': genLuckyQuarter,
 };
 /** Hero placement preferences for the address resolver. */
