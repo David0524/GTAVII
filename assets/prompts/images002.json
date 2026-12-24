@@ -1377,7 +1377,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 23,
    "id": "ghost.cigars",
    "file": "ghost_cigars.png",
    "kind": "ghost",
@@ -1385,7 +1385,7 @@
    "use": "W 27th St, 6th-7th Aves",
    "ingest": "art/walls/ghost_cigars",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/wallads.py -> signs/wallads.png, tile 9",
    "text": "UNANIMOUS CIGARS / NOBODY OBJECTED. 5¢",
    "prompt": "Create the artwork of a painted wall advertisement from about 1900 to 1930, as a sign painter's finished design, in one or two colors, with lettering of that time. White letters on ocher, lettering of about 1910. Paint it fresh, not faded. The background is one single flat color that appears nowhere in the lettering. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: \"UNANIMOUS CIGARS / NOBODY OBJECTED. 5¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1399,7 +1399,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 24,
    "id": "ghost.harness",
    "file": "ghost_harness.png",
    "kind": "ghost",
@@ -1407,7 +1407,7 @@
    "use": "side walls, west of 7th Ave",
    "ingest": "art/walls/ghost_harness",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/wallads.py -> signs/wallads.png, tile 10",
    "text": "HARNESS & SADDLERY / HORSES FITTED WHILE YOU WAIT",
    "prompt": "Create the artwork of a painted wall advertisement from about 1900 to 1930, as a sign painter's finished design, in one or two colors, with lettering of that time. White letters on black, a pointing hand. Paint it fresh, not faded. The background is one single flat color that appears nowhere in the lettering. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: \"HARNESS & SADDLERY / HORSES FITTED WHILE YOU WAIT\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1421,7 +1421,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 25,
    "id": "ghost.corsets",
    "file": "ghost_corsets.png",
    "kind": "ghost",
@@ -1429,7 +1429,7 @@
    "use": "side walls, garment district",
    "ingest": "art/walls/ghost_corsets",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/wallads.py -> signs/wallads.png, tile 11",
    "text": "CORSETS & STAYS / BREATHE ON SUNDAYS",
    "prompt": "Create the artwork of a painted wall advertisement from about 1900 to 1930, as a sign painter's finished design, in one or two colors, with lettering of that time. Cream letters on dark brown, thin scrollwork. Paint it fresh, not faded. The background is one single flat color that appears nowhere in the lettering. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: \"CORSETS & STAYS / BREATHE ON SUNDAYS\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1443,7 +1443,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 26,
    "id": "ghost.ice_coal",
    "file": "ghost_ice_coal.png",
    "kind": "ghost",
@@ -1451,7 +1451,7 @@
    "use": "side walls, Chelsea",
    "ingest": "art/walls/ghost_ice_coal",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/wallads.py -> signs/wallads.png, tile 12",
    "text": "ICE & COAL / CARRIED UP FIVE FLIGHTS / NOT SIX",
    "prompt": "Create the artwork of a painted wall advertisement from about 1900 to 1930, as a sign painter's finished design, in one or two colors, with lettering of that time. White block letters on deep blue. Paint it fresh, not faded. The background is one single flat color that appears nowhere in the lettering. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: \"ICE & COAL / CARRIED UP FIVE FLIGHTS / NOT SIX\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1465,7 +1465,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 27,
    "id": "gold.furs_remodeled",
    "file": "gold_furs_remodeled.png",
    "kind": "gold",
@@ -1473,7 +1473,7 @@
    "use": "upstairs loft windows, fur district",
    "ingest": "art/windows/gold_furs_remodeled",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/upperletters.py -> signs/upperletters.png, tile 1",
    "text": "FURS REMODELED / CLEANED · GLAZED · RELINED",
    "prompt": "Create gold-leaf lettering for an upstairs loft window, as a sign painter of the 1930s would letter it: flat gold with a thin black shadow line. An arched first line, a straight second line. The background is one single flat mid-green, with no glass and no reflections. EXACT TEXT, one line for each part between the slashes, without the slashes: \"FURS REMODELED / CLEANED · GLAZED · RELINED\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1486,7 +1486,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 28,
    "id": "gold.buttons",
    "file": "gold_buttons.png",
    "kind": "gold",
@@ -1494,7 +1494,7 @@
    "use": "upstairs loft windows, W 38th St",
    "ingest": "art/windows/gold_buttons",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/upperletters.py -> signs/upperletters.png, tile 2",
    "text": "BUTTONS & BUCKLES / TO THE TRADE",
    "prompt": "Create gold-leaf lettering for an upstairs loft window, as a sign painter of the 1930s would letter it: flat gold with a thin black shadow line. Block letters with one round button at each side. The background is one single flat mid-green, with no glass and no reflections. EXACT TEXT, one line for each part between the slashes, without the slashes: \"BUTTONS & BUCKLES / TO THE TRADE\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1507,7 +1507,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 29,
    "id": "gold.patterns",
    "file": "gold_patterns.png",
    "kind": "gold",
@@ -1515,7 +1515,7 @@
    "use": "upstairs loft windows, garment district",
    "ingest": "art/windows/gold_patterns",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/upperletters.py -> signs/upperletters.png, tile 3",
    "text": "PATTERN MAKERS / GRADING & MARKING",
    "prompt": "Create gold-leaf lettering for an upstairs loft window, as a sign painter of the 1930s would letter it: flat gold with a thin black shadow line. Slim capitals, a thin ruled border. The background is one single flat mid-green, with no glass and no reflections. EXACT TEXT, one line for each part between the slashes, without the slashes: \"PATTERN MAKERS / GRADING & MARKING\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1528,7 +1528,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 30,
    "id": "gold.furriers_supplies",
    "file": "gold_furriers_supplies.png",
    "kind": "gold",
@@ -1536,7 +1536,7 @@
    "use": "upstairs loft windows, W 29th St",
    "ingest": "art/windows/gold_furriers_supplies",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/upperletters.py -> signs/upperletters.png, tile 4",
    "text": "FURRIERS' SUPPLIES / NEEDLES · KNIVES · LINING SILK",
    "prompt": "Create gold-leaf lettering for an upstairs loft window, as a sign painter of the 1930s would letter it: flat gold with a thin black shadow line. An arched first line. The background is one single flat mid-green, with no glass and no reflections. EXACT TEXT, one line for each part between the slashes, without the slashes: \"FURRIERS' SUPPLIES / NEEDLES · KNIVES · LINING SILK\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1549,7 +1549,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 31,
    "id": "gold.artificial_flowers",
    "file": "gold_artificial_flowers.png",
    "kind": "gold",
@@ -1557,7 +1557,7 @@
    "use": "upstairs loft windows, Broadway",
    "ingest": "art/windows/gold_artificial_flowers",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/upperletters.py -> signs/upperletters.png, tile 5",
    "text": "ARTIFICIAL FLOWERS / & FEATHERS",
    "prompt": "Create gold-leaf lettering for an upstairs loft window, as a sign painter of the 1930s would letter it: flat gold with a thin black shadow line. Script first line, small capitals under it. The background is one single flat mid-green, with no glass and no reflections. EXACT TEXT, one line for each part between the slashes, without the slashes: \"ARTIFICIAL FLOWERS / & FEATHERS\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1570,7 +1570,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 32,
    "id": "gold.dentist",
    "file": "gold_dentist.png",
    "kind": "gold",
@@ -1578,7 +1578,7 @@
    "use": "upstairs windows, any avenue",
    "ingest": "art/windows/gold_dentist",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/upperletters.py -> signs/upperletters.png, tile 6",
    "text": "PAINLESS DENTIST / WALK UP",
    "prompt": "Create gold-leaf lettering for an upstairs loft window, as a sign painter of the 1930s would letter it: flat gold with a thin black shadow line. Heavy capitals, a small tooth. The background is one single flat mid-green, with no glass and no reflections. EXACT TEXT, one line for each part between the slashes, without the slashes: \"PAINLESS DENTIST / WALK UP\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1591,7 +1591,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 33,
    "id": "gold.novelties",
    "file": "gold_novelties.png",
    "kind": "gold",
@@ -1599,7 +1599,7 @@
    "use": "upstairs loft windows, Broadway in the 20s",
    "ingest": "art/windows/gold_novelties",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/upperletters.py -> signs/upperletters.png, tile 7",
    "text": "IMPORTERS / TOYS · NOVELTIES · NOTIONS",
    "prompt": "Create gold-leaf lettering for an upstairs loft window, as a sign painter of the 1930s would letter it: flat gold with a thin black shadow line. An arched first line. The background is one single flat mid-green, with no glass and no reflections. EXACT TEXT, one line for each part between the slashes, without the slashes: \"IMPORTERS / TOYS · NOVELTIES · NOTIONS\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -1612,7 +1612,7 @@
    ]
   },
   {
-   "n": null,
+   "n": 34,
    "id": "gold.dance_studio",
    "file": "gold_dance_studio.png",
    "kind": "gold",
@@ -1620,7 +1620,7 @@
    "use": "upstairs windows, any avenue",
    "ingest": "art/windows/gold_dance_studio",
    "size": "1536x768",
-   "usedBy": null,
+   "usedBy": "tools/exteriors/upperletters.py -> signs/upperletters.png, tile 8",
    "text": "BALLROOM DANCING / ADULTS · PRIVATE LESSONS",
    "prompt": "Create gold-leaf lettering for an upstairs loft window, as a sign painter of the 1930s would letter it: flat gold with a thin black shadow line. Flowing script over small capitals. The background is one single flat mid-green, with no glass and no reflections. EXACT TEXT, one line for each part between the slashes, without the slashes: \"BALLROOM DANCING / ADULTS · PRIVATE LESSONS\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).",
    "accept": [
@@ -2013,7 +2013,7 @@
    ]
   },
   {
-   "n": 23,
+   "n": 35,
    "id": "gore.sunrise",
    "file": "gore_sunrise.png",
    "kind": "gore",
@@ -2034,7 +2034,7 @@
    ]
   },
   {
-   "n": 24,
+   "n": 36,
    "id": "gore.brothers",
    "file": "gore_brothers.png",
    "kind": "gore",
@@ -2055,7 +2055,7 @@
    ]
   },
   {
-   "n": 25,
+   "n": 37,
    "id": "cart.sunrise",
    "file": "cart_sunrise.png",
    "kind": "cart",

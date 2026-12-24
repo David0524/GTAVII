@@ -132,3 +132,6 @@ USED.update({
 _P = "tools/exteriors/papers.py -> signs/papers.png, "
 USED.update({f"cover.{n}": f"{_P}covers slot {i}" for i, n in enumerate("manhattan_now screen_whispers prize_fight good_hearth speed_spark tele_week casebook_detective gloss".split(), 1)})
 USED.update({f"poster.{n}": f"{_P}bills slot {i}" for i, n in enumerate("wrestling dance_hall tenants_meeting roller moving_man lost_cat".split(), 1)})
+USED.update({f"ghost.{n}": _W + str(i) for i, n in enumerate("cigars harness corsets ice_coal".split(), 9)})
+_U = "tools/exteriors/upperletters.py -> signs/upperletters.png, tile "
+USED.update({f"gold.{n}": _U + str(i) for i, n in enumerate("furs_remodeled buttons patterns furriers_supplies artificial_flowers dentist novelties dance_studio".split(), 1)})
