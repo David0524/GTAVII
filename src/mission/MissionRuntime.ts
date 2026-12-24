@@ -343,7 +343,7 @@ export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted',
 const PLACEHOLDER = new Set(['combat', 'photo']); // photo is live when the host has photoBegin; combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: boolean; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
+  active: { def: MissionDef; idx: number; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean; at?: () => { x: number; y: number; z: number } | null }>();
   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
   checkT = 0;
@@ -727,7 +727,7 @@ export class MissionRuntime {
     if (!this.applies(o)) { a.idx++; this.enter(); return; } // and gameplay's `when` (flags / dialogue choices)
     this.outOfCar = false;
     a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false; a.spawnT = undefined; a.spawnTries = 0; a.anchor = undefined; a.said = undefined;
-    a.photoLive = false; a.met = false; a.thought = false; a.from = undefined; a.wasNear = false; a.chase = undefined; a.chaseT = undefined; a.hudT = 0;
+    a.photoLive = false; a.met = 0; a.thought = false; a.from = undefined; a.wasNear = false; a.chase = undefined; a.chaseT = undefined; a.hudT = 0;
     this.setCompanion(this.companionFor(a.def, a.idx));
     this.bringPeople(a);
     if (o.type !== 'dialogue') this.releaseHeldGiver();
@@ -1061,7 +1061,8 @@ export class MissionRuntime {
     const me = this.heldAgent; if (!me || !o.with || (me !== o.with && me !== o.subject)) return true;
     const at = this.host.stagedAt?.(me === o.with ? o.subject! : o.with), s = this.host.agentState?.(); if (!this.host.agentWalk || !s || s === 'failed') return true; if (!at) return false;
     const dx = s.x - at.x, dz = s.z - at.z, d = Math.hypot(dx, dz); if (d < 4) return true;
-    a.met ||= !!this.host.agentWalk(at.x + (dx / d) * 1.4, at.z + (dz / d) * 1.4); return false;
+    const leg = d < 14 ? 2 : 1; // the sidewalks' way first, and once more when he is close: then straight up to him
+    if ((a.met ?? 0) < leg && this.host.agentWalk(at.x + (dx / d) * 1.4, at.z + (dz / d) * 1.4)) a.met = leg; return false;
   }
   /** A photo objective: done when the picture is taken. Its people can't be brought: called off, as a fight is. An optional
    *  one the player walks away from is let go, without what the picture would have brought. */
