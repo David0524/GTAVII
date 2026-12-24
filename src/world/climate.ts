@@ -40,10 +40,16 @@ export function skyAt(date: string, minutes: number): Sky {
     rain: wet(k) ? Math.max(3, Number(hourOf(n, h, 1))) / 9 : 0, sight: v(H) * (1 - f) + v(H + 1) * f, wind: parseInt(hourOf(n, H, 3), 36), high: dayAt(n)[4],
   };
 }
-/** The air's extinction per metre from how far one could see. An airport's sight is judged on dark hills through the thickest air there is, so the
- *  street gets half of it, within what looks right in the game (docs/refs/weather.md) */
-export const airOf = (sight: number): number => Math.min(6e-4, Math.max(1.1e-4, (0.5 * 3.9) / sight));
-/** 0..1 how hot the day is, for the haze and the shimmer over the road */
+/** a hot day on which one could not see seven kilometres at noon: about one in ten that summer. Only these are hazy */
+const muggy = (n: number) => dayAt(n)[4] >= 90 && [10, 13, 16].some((h) => parseInt(hourOf(n, h, 2), 36) < 9);
+/** The dry air's extinction per metre. Ordinary days are clear whatever the airport logged (it wrote down smoke and haze on most of them; the owner
+ *  saw dust in the air); thin high cloud and gray days have a little more; the few muggy ones follow the record */
+export function airAt(date: string, minutes: number): number {
+  const s = skyAt(date, minutes), near = (c: number, w: number) => Math.exp(-(((minutes / 60 - c) / w) ** 2)), rush = 0.3e-4 * Math.min(1, near(8.4, 1.4) + near(17.8, 1.9));
+  if (muggy(number(date))) return Math.min(5.5e-4, Math.max(2.2e-4, (0.5 * 3.9) / s.sight)) + rush;
+  return (s.kind !== 'clear' ? 1.5e-4 : s.clouds === 'high' ? 1.5e-4 : 1.05e-4) + rush;
+}
+/** 0..1 how hot the day is, for the shimmer over the road */
 export const heatOf = (high: number): number => Math.min(1, Math.max(0, (high - 86) / 8));
 
 /** For the paper: what the day will bring, in its own words. The forecast of 1974 was good for a day, so it is simply right. */

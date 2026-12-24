@@ -102,7 +102,7 @@ import { windiness } from './world/gusts';
 import { STEAM_VENTS } from './world/steamVents';
 import { Lightning } from './render/Lightning';
 import { storm, stormy, updateStorm } from './world/storm';
-import { airOf, climate, heatOf, holdClimate, updateClimate, wetAt } from './world/climate';
+import { airAt, climate, heatOf, holdClimate, updateClimate, wetAt } from './world/climate';
 import { mirrorSky } from './render/WetReflections';
 import { registerSection } from './save/schema';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
@@ -1112,6 +1112,7 @@ async function main() {
   // ?weather=clear|overcast|rain: boards pin one preset on every tier (exteriors). It swaps the sky picture and the IBL;
   // the sun light and its glare are not weather-aware yet. A new game's mission weather still overrides it.
   const wq = params.get('weather'); if (wq === 'clear' || wq === 'overcast' || wq === 'rain') worldClock.weather = wq;
+  let airNow: number | null = null; // the climate's dry air, eased from hour to hour
   climate.on = !wq && params.get('climate') !== '0'; if (climate.on) weather.history = wetAt; // the real summer of 1974, hour by hour (world/climate.ts), unless a board pins the weather
   const nightOverride = params.has('night') ? Number(params.get('night')) : null;
   if (params.has('lit')) facadeUniforms.litScale.value = Number(params.get('lit'));
@@ -1859,7 +1860,8 @@ async function main() {
       const hot = params.has('hot') ? Number(params.get('hot')) : sky ? heatOf(sky.high) : hotDay(worldClock.date);
       heat.k.value = heatAt(hot, worldClock.minutes, wet, atmosphere.overcast) * (insideKind ? 0 : 1); if (heat.k.value > 0) { heat.time.value = (heat.time.value + dt) % 3600; heat.ground.value = heightAt(camera.position.x, camera.position.z); }
       if (params.get('air') !== '0') updateGroundFog(params.has('fog') ? Number(params.get('fog')) : dawnFogAt(worldClock.date, worldClock.minutes, wetU.rain.value as number), camera.position, dt);
-      if (params.get('air') !== '0') updateHaze(camera.matrixWorldInverse, fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot, sky && !params.has('hot') ? airOf(sky.sight) : null), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, camera.position.y, atmosphere.hdri);
+      const dryAir = sky && !params.has('hot') ? airAt(worldClock.date, worldClock.minutes) : null; airNow = dryAir === null ? null : airNow === null || worldClock.scale === 0 ? dryAir : airNow + (dryAir - airNow) * Math.min(1, dt / 15);
+      if (params.get('air') !== '0') updateHaze(camera.matrixWorldInverse, fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot, airNow), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, atmosphere.overcast, camera.position.y, atmosphere.hdri);
       // the day's clouds change only by night, when every set shows the same picture
       if (sky) clouds = cloudPin ?? sky.clouds; // (HdriSky fades from one to the next)
       else if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);

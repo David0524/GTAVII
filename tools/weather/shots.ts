@@ -36,6 +36,7 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   towers: { at: [22, 1.7, -130], to: [140, 38, -110] },       // the west fronts over the park
   bryant: { at: [-262, 1.7, -1498.4], to: [-228, 1.4, -1498] },
   foot: { at: [-92, 1.7, -40.5], to: [-101, 1, -46] },        // the flags before the lit shop windows
+  heraldwest: { at: [-322, 1.7, -905], to: [-392, 20, -948] }, // Herald Square, almost into the evening sun
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));

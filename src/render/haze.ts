@@ -57,7 +57,7 @@ export function attachHaze(scene: THREE.Scene, ground = true): void {
 }
 const ONE = new THREE.Color(1, 1, 1);
 /** per frame, after Atmosphere.update(); `view`: the camera's matrixWorldInverse */
-export function updateHaze(view: THREE.Matrix4, f: THREE.Fog, perMetre: number, mistiness: number, groundY: number, sunDir: THREE.Vector3, sunEl: number, rain: number, eyeY: number, sky: { rimAway: THREE.Color; rimToward: THREE.Color; amount: { value: number } } | null): void {
+export function updateHaze(view: THREE.Matrix4, f: THREE.Fog, perMetre: number, mistiness: number, groundY: number, sunDir: THREE.Vector3, sunEl: number, rain: number, gray: number, eyeY: number, sky: { rimAway: THREE.Color; rimToward: THREE.Color; amount: { value: number } } | null): void {
   { const c = color.value as THREE.Color, l = flashLight.value as THREE.Color; c.copy(f.color); c.r += l.r * 0.06; c.g += l.g * 0.06; c.b += l.b * 0.06; } thick.value = perMetre; mist.value = 0.2 * mistiness; floor.value = groundY; eyeUp.value = Math.max(0, eyeY - groundY); aloft.value = ALOFT + (1 - ALOFT) * Math.min(1, rain); (sun.value as THREE.Vector3).set(sunDir.x, 0, sunDir.z).normalize();
   (sunView.value as THREE.Vector3).copy(sun.value as THREE.Vector3).transformDirection(view);
   shaded.value = Math.min(400, 40 / Math.tan(Math.max(0.05, sunEl * Math.PI / 180))) * (1 - 0.8 * Math.min(1, Math.max(0, eyeY - groundY - 10) / 50)); // the shadow of a 40 m front; above the roofs the air is lit
@@ -65,6 +65,9 @@ export function updateHaze(view: THREE.Matrix4, f: THREE.Fog, perMetre: number, 
   const k = Math.min(1, Math.max(0, (sunEl + 10) / 6)), a = away.value as THREE.Color, b = toward.value as THREE.Color;
   if (sky && sky.amount.value > 0) { a.copy(sky.rimAway); b.copy(sky.rimToward); } else { a.setRGB(0.76, 0.8, 0.88); b.setRGB(2.1, 1.75, 1.3); }
   a.lerp(ONE, 1 - k); b.lerp(ONE, 1 - k);
+  // clean air scatters blue: by day distance reads a little blue, not gray. Real haze, rain and dusk are as white as the sky behind them
+  const blue = Math.min(1, Math.max(0, (3e-4 - perMetre) / 1.5e-4)) * Math.min(1, Math.max(0, (sunEl - 4) / 12)) * (1 - Math.min(1, rain * 3)) * (1 - gray);
+  a.r *= 1 - 0.26 * blue; a.g *= 1 - 0.09 * blue; a.b *= 1 + 0.12 * blue; b.r *= 1 - 0.1 * blue; b.g *= 1 - 0.04 * blue;
   f.near = 0; f.far = 1.3 / perMetre; // for whoever still reads the linear range
 }
 /** per frame: how much ground fog, for the park nearest the eye */
