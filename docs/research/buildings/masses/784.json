@@ -249,6 +249,52 @@
    "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4129: about 217 of 420 m2"
   },
   {
+   "building": 920070,
+   "new": true,
+   "replaces": [
+    454
+   ],
+   "lot": "784/28",
+   "name": null,
+   "address": "223 West 34th Street",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record, squared off",
+   "heightFrom": "city footprint record",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.2,
+     "ring": [
+      [
+       -710.3,
+       -947.2
+      ],
+      [
+       -705,
+       -947.2
+      ],
+      [
+       -705,
+       -923.6
+      ],
+      [
+       -710.3,
+       -923.6
+      ],
+      [
+       -710.3,
+       -947.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
    "building": 920022,
    "new": true,
    "replaces": [
@@ -402,7 +448,8 @@
    "new": true,
    "replaces": [
     455,
-    456
+    456,
+    454
    ],
    "lot": "784/29",
    "name": "Penn Terminal Hotel (name on the front in the 1980s)",
@@ -442,15 +489,15 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 456: about 192 of 312 m2"
+   "ready": true
   },
   {
    "building": 920069,
    "new": true,
    "replaces": [
     455,
-    456
+    456,
+    454
    ],
    "lot": "784/29",
    "name": "Penn Terminal Hotel (name on the front in the 1980s)",
@@ -502,8 +549,51 @@
      ]
     }
    ],
-   "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 456: about 192 of 312 m2"
+   "ready": true
+  },
+  {
+   "building": 920071,
+   "new": true,
+   "replaces": [],
+   "lot": "784/33",
+   "name": null,
+   "address": "213 West 34th Street",
+   "built": null,
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "the ground left between the hotel and 211",
+   "heightFrom": "one story, by eye",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 5,
+     "ring": [
+      [
+       -674.5,
+       -947.2
+      ],
+      [
+       -667,
+       -947.2
+      ],
+      [
+       -667,
+       -923.6
+      ],
+      [
+       -674.5,
+       -923.6
+      ],
+      [
+       -674.5,
+       -947.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
   }
  ],
  "open": [
