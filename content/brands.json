@@ -584,6 +584,17 @@
       "ids": []
     },
     {
+      "id": "brand.b_alderman",
+      "real": "B. Altman & Co.",
+      "name": "B. Alderman & Co.",
+      "category": "department store",
+      "similarity": 0.75,
+      "joke": "'B. Alderman: we don't need a sign.' They are losing money, quietly.",
+      "art": "No big sign, ever. Small bronze serif capitals by the Fifth Avenue door, a brass plaque on Madison. Dark green awnings, cream script on gift boxes.",
+      "status": "new (exteriors 6, 24 Dec; basic web search found no store of this name)",
+      "ids": []
+    },
+    {
       "id": "brand.choose_manhattan",
       "real": "Chase Manhattan Bank",
       "name": "Choose Manhattan Bank",

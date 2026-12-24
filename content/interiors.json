@@ -42,7 +42,7 @@
     },
     {
       "id": "interior.arden_lobby",
-      "address": "8th Ave & W 39th St, NE corner (door on W 39th)",
+      "address": "8th Ave & W 39th St, SW corner (door on W 39th)",
       "facade": "street",
       "name": "Hotel Arden",
       "kind": "bar",
@@ -59,7 +59,7 @@
     },
     {
       "id": "interior.arden_back_stairs",
-      "address": "8th Ave & W 39th St, NE corner (service door on W 39th)",
+      "address": "8th Ave & W 39th St, SW corner (service door on W 39th)",
       "facade": "street",
       "name": "Hotel Arden, back stairs",
       "kind": "sro",
@@ -243,7 +243,7 @@
     },
     {
       "id": "interior.iron_gate",
-      "address": "W 36th St & 7th Ave, NE corner",
+      "address": "W 36th St & 7th Ave, NW corner (door on W 36th)",
       "facade": "avenue",
       "name": "The Iron Gate Chop House",
       "kind": "diner",

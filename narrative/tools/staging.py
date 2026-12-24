@@ -109,6 +109,7 @@ INSERT = {
     ("flip", None): {"id": "o7", "type": "dialogue", "text": "Talk to Eleni at the street door", "script": "dlg.m24_eleni", "requireNoHeat": True},
     ("labor_day", "o1"): {"id": "o0", "type": "dialogue", "text": "Answer the phone in the office", "script": "dlg.m32_call", "marker": "interior.varelas_office", "offstage": ["char.teddy_arce"]},
     ("tax_day", None): {"id": "o7", "type": "dialogue", "text": "Hide it with Marcus", "script": "dlg.m11_marcus", "requireNoHeat": True, "marker": "interior.arden_back_stairs"},
+    ("back_stairs", "o3b"): {"id": "o3a", "type": "dialogue", "text": "Face Lonnie, Eighth & 38th", "script": "dlg.m08_stairwell"},
     ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Tina outside the Arden", "script": "dlg.m08_tina"},
 }
 TEXT = {

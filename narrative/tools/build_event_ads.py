@@ -24,16 +24,16 @@ psychic|3|new|THE ASTOUNDING LAZLO/HE READS MINDS. BRING ONE/CANCELED DUE TO UNF
 # id | brand | condition | street and block | wall | text, first line largest | look
 WALLS = '''
 rhinegilt_fur|Rhinegilt Extra Dry|fresh|W 29th St, 7th-8th Aves|east party wall, above a parking lot|RHINEGILT EXTRA DRY/THE GLASS ASKS FOR WATER|Gold on deep green, a tilted glass two stories high.
-shuffler_hk|Shuffler Beer|fresh|W 38th St, 8th-9th Aves|west party wall, high|SHUFFLER BEER/WHEN YOU'RE HAVING MORE THAN YOU SAID|Red and cream, a crowded bar tray.
-marlbrawl_herald|Marlbrawl|fresh|W 35th St, 7th-8th Aves|blank side wall over a low roof|MARLBRAWL/COME TO WHERE THE FIGHT IS|A cowboy with a black eye, red and white.
+shuffler_hk|Shuffler Beer|fresh|W 38th St, 8th-9th Aves|west party wall, high|SHUFFLER BEER/WALK IT OFF|Red and cream, a crowded bar tray.
+marlbrawl_herald|Marlbrawl|fresh|W 35th St, 7th-8th Aves|blank side wall over a low roof|MARLBRAWL/SMOKE FIRST. SWING LATER|A cowboy with a black eye, red and white.
 ghoul_deuce|Ghoul Menthols|fresh|W 41st St, 7th-8th Aves|back wall of a theater|GHOUL MENTHOLS/COOL AS THE GRAVE|Mint green, a smiling skeleton in a sport coat.
 panamity_penn|Pan Amity World Airways|fresh|W 33rd St, 8th-9th Aves|high side wall facing the Garden|PAN AMITY/LEAVE NEW YORK. EVERYBODY'S DOING IT|Sky blue, a jet leaving the frame.
 kodger_broadway|Kodger Color|fresh|W 30th St, Broadway-6th Ave|side wall above the rooftops|KODGER COLOR/LOOKS BETTER THAN IT WAS|Yellow and red, one enormous snapshot of a nicer street.
-confused_ed|Confused Edison|fresh|W 28th St, 7th-8th Aves|wall beside a substation|CONFUSED EDISON/DIG WE MIGHT|Blue and white. After a blackout, someone adds in chalk: WE NOTICED.
+confused_ed|Confused Edison|fresh|W 28th St, 7th-8th Aves|wall beside a substation|CONFUSED EDISON/AN HOUR. WE ALWAYS SAY AN HOUR|Blue and white. After a blackout, someone adds in chalk: WE NOTICED.
 zephyrtone_garment|Zephyrtone|faded|W 36th St, 7th-8th Aves|loft side wall|ZEPHYRTONE COLOR TV/SEE THE NEWS IN FULL RED|Sun-bleached 1960s lettering, a big round-cornered screen.
 crony_chelsea|Old Crony|faded|W 24th St, 7th-8th Aves|tenement side wall|OLD CRONY BOURBON/IT KNOWS SOMEBODY DOWNTOWN|Brown and cream, a fat man's handshake.
-pepup_ninth|Pep-Up Cola|ghost|W 40th St, 8th-9th Aves|brick over a garage|PEP-UP COLA 5¢/HITS THE SPOT YOU MISSED|1930s blue and red, mostly gone.
-fumbels_ghost|Fumbels|ghost|W 32nd St, 6th-7th Aves|brick above a loading dock|FUMBELS/MERCY'S DOESN'T TELL US EITHER|1920s white block capitals on bare brick.
+pepup_ninth|Pep-Up Cola|ghost|W 40th St, 8th-9th Aves|brick over a garage|PEP-UP COLA 5¢/SLEEP IS FOR TUESDAYS|1930s blue and red, mostly gone.
+fumbels_ghost|Fumbels|ghost|W 32nd St, 6th-7th Aves|brick above a loading dock|FUMBELS/WE DROPPED THE PRICE|1920s white block capitals on bare brick.
 cigar_ghost|Unanimous Cigar Stores|ghost|W 27th St, 6th-7th Aves|loft side wall|UNANIMOUS CIGARS/NOBODY OBJECTED. 5¢|1910s, white and ocher, broken by newer windows.
 kallis_salon|Kallis Fur Salon|fresh|W 30th St, 7th-8th Aves|wall facing Varelas & Co.|KALLIS FURS/YOUR WIFE ALREADY KNOWS|Black and silver. Painted where Nick can see it from his desk.
 crunchies_ghost|Corn Crunchies|ghost|W 39th St, 7th-8th Aves|water-tower wall|CORN CRUNCHIES/LOUDER THAN THE SEWING MACHINES|1940s, one giant bowl and spoon.

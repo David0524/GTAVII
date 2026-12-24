@@ -15,7 +15,7 @@ ROWS = """
 1 o1 | loc.flatiron_prow | carl_mayhew: by the prow railing, stand
 1 o3 | W 31st St & Broadway | carl_mayhew: under the wholesaler's awning, stand
 1 o5 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
-1 o8 | interior.corwin_lobby | odessa_pruitt: by the desk, stand
+1 o8 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
 2 o1 | interior.corwin_lobby | bernard_ostrow: at the mailboxes, stand, faces the notice; odessa_pruitt: slot:resident_lobby, sit
 2 o2 | interior.corwin_lobby | vic_prentiss: inside the street door, stand; odessa_pruitt: slot:resident_lobby, sit, faces vic_prentiss
 2 o4 | interior.corwin_floor11 | walter_hollis: slot:hollis_bed, sit
@@ -45,6 +45,7 @@ ROWS = """
 7 o8 | interior.shamrock_rail | carl_mayhew: on the last stool, sit
 8 o0 | loc.arden_hotel | tina_mercado: under the streetlight by the door, stand
 8 o3 | 8th Ave & W 38th St | jimmy_brannock: beside his car, stand; lonnie_gage: next to him, stand
+8 o3a | 8th Ave & W 38th St | lonnie_gage: in her way on the sidewalk, stand
 8 o6 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; jimmy_brannock: enters from the street door a beat late, stand
 9 o2 | loc.poole_shine | earl_poole: at his stand, stand; dwayne_little: beside him, stand
 9 o4 | interior.royal_cafeteria | delphine_moore: at a window table with coffee and pie, sit

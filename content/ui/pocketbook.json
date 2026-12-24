@@ -1045,7 +1045,7 @@
       "title": "Contact Sheet",
       "giver": "char.bernard_ostrow",
       "at": "loc.corwin_hotel",
-      "note": "Tail the lunch, 12:20. Bring the camera. Find the face.",
+      "note": "Tail the lunch, 12:40. Bring the camera. Find the face.",
       "done": "Found him. Lisle. Then Mayhew in the Pennsylvania lobby.",
       "when": {
         "missionOpen": "mission.contact_sheet"

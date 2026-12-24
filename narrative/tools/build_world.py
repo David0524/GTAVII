@@ -73,7 +73,7 @@ biz("biz.evening_dispatch", "Manhattan Evening Dispatch", "Evening newspaper (No
     "The afternoon-paper tradition.", ["MANHATTAN EVENING DISPATCH · FINAL · 15¢"], CLEARED,
     note="A 'New York Dispatch' existed until 1899. That's no live trademark, and the full title differs.")
 biz("biz.daily_ticker", "The Daily Ticker", "Morning tabloid", "newsstands", "The morning tabloid tradition.",
-    ["THE DAILY TICKER · NEW YORK'S PICTURE-TAKING PAPER · 15¢"], CLEARED,
+    ["THE DAILY TICKER · ALL THE PICTURES. SOME OF THE FACTS · 15¢"], CLEARED,
     note="'Clarion' was rejected: it's a fictional New York paper in an existing film franchise.")
 biz("biz.wmhc", "West Midtown Housing Council", "Non-profit housing group", "loc.corwin_hotel (epilogue)", "A community housing non-profit.",
     ["WEST MIDTOWN HOUSING COUNCIL · THIS BUILDING IS HOUSING"], GENERIC)
