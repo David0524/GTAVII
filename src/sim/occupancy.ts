@@ -19,6 +19,7 @@
  * looking); staff with `walk` make rounds (a nurse visiting the bays) and come back.
  */
 import { empty } from './geom';
+import { roomArchetype, roomFraction } from './districts';
 
 export type OccPose = 'stand' | 'sit' | 'lie' | 'lean' | 'queue';
 /** One slot in world space. yaw: FACING = (sin yaw, cos yaw), the interiors convention. */
@@ -47,6 +48,8 @@ export const OCC_BUDGET: Record<OccTier, number> = { low: 10, medium: 20, high: 
 /** what a traveller holds (characters' carry ids; a suitcase id is asked of characters: the briefcase stands in) */
 const TRAVELER_BAGS = ['briefcase', 'newspaper', 'briefcase', ''];
 const ID_BASE = 0x40000000; // (street peds count up from 1: no clash)
+/** counted in content/district_life.json `rooms` */
+const NEW_ROLES = ['customer_wait', 'npc.gc_commuter', 'npc.gc_redcap', 'info_clerk', 'shoeshine', 'penn_porter', 'hotel_guest', 'banquet_guest', 'bellhop', 'vendor', 'elevator_starter'];
 /** roles with no staff_/public_/resident_ prefix that are still generic people (older interiors roles) */
 const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', 'soda_jerk', 'resident', 'clerk', 'bartender', 'waiter', 'cook', 'patron', 'diner',
   // the Madison Square slice (interiors' madison.ts): the Toy Center lobby's guard and its passing buyers / commuters,
@@ -62,9 +65,12 @@ const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', '
   // betting parlour, subway booth, garment shop, stoops and roofs (interiors 9d8b0f4c). (bondsman and the carmen_ slots: story characters)
   'mutuel_clerk', 'token_clerk', 'lobby_desk', 'cutter', 'receiving_clerk', 'bettor', 'resident_stoop', 'waiting', 'messenger', 'pigeon_keeper', 'sunbather',
   // the Feld loft's sewing floor (interiors 0eb50053): some 20 of 23 machines worked, a presser beside the cutter
-  'garment_worker', 'presser']);
+  'garment_worker', 'presser',
+  // Grand Central, Penn, the barber shops, the Pennsylvania's ballroom, the tower on Fifth (interiors 2, c56d2d61c): hours and
+  // numbers are narrative's (districts.ts)
+  ...NEW_ROLES]);
 /** generic roles that are the public (filled by the hour), not staff (always there on shift) */
-const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper|parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait|bettor|resident_stoop|waiting|messenger|pigeon_keeper|sunbather|garment_worker/; // (sewing machine operators: counted by the budget, a few machines empty)
+const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper|parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait|bettor|resident_stoop|waiting|messenger|pigeon_keeper|sunbather|garment_worker|hotel_guest|banquet_guest/; // (sewing machine operators: counted by the budget, a few machines empty)
 /** never people: vehicles, the ambulance at the kerb (gameplay/sim traffic places those) */
 const NOT_PEOPLE = /^(vehicle_|ambulance)/;
 /** words that would describe a child: such a role is never filled (adults only) */
@@ -134,8 +140,9 @@ const isStaff = (role: string) => /^staff_/.test(role) || GENERIC_RESIDENT.test(
  * the evening, 30% at 4 am; the bank queue 55% at lunch and 70% on a Friday (payday), 30% otherwise; the precinct busiest
  * at night; the cinema by its showings; bars in the evening.
  */
-export function fillFraction(role: string, minute: number, weekday: number): number {
+export function fillFraction(role: string, minute: number, weekday: number, interior?: string): number {
   const h = (((minute % 1440) + 1440) % 1440) / 60, night = h >= 20 || h < 4;
+  if (NEW_ROLES.includes(role) || (role === 'commuter' && interior === 'interior.penn_station_concourse')) { const f = roomFraction(role, minute, weekday, interior); if (f !== undefined) return f; }
   switch (role) {
     case 'public_patient_waiting': return h < 6 ? 0.3 : h < 12 ? 0.4 : h < 18 ? 0.5 : h < 24 ? 0.65 : 0.4; // (evenings: the peak, never every chair)
     case 'public_patient_bed': return 0.65;
@@ -173,6 +180,7 @@ export function fillFraction(role: string, minute: number, weekday: number): num
 /** Adult archetype for a role: uniformed police roles wear the beat cop's uniform; everyone else gets an
  *  occupant archetype the crowd renderer can give its own templates ('npc.occupant.<role>'), general clothes until it does. */
 export function archetypeFor(role: string): string {
+  if (NEW_ROLES.includes(role)) return roomArchetype(role) ?? `npc.occupant.${role}`;
   if (role === 'traveler') return 'npc.commuter'; // (interiors: the commuter with luggage)
   if (role === 'sleeper') return 'npc.loiterer'; // (stretched out on a bench overnight: the worn street clothes)
   if (/^staff_(desk_sergeant|officer_desk|holding_guard|property_clerk)$/.test(role)) return 'npc.beat_cop';
@@ -246,14 +254,15 @@ export class InteriorOccupancy {
     for (const s of H.slots) {
       if (!isPersonRole(s.role) || s.line) continue;
       if (!inHours(hoursOf(s), minute) || (this.wet && s.role === 'sunbather')) continue;
+      if (isStaff(s.role) && NEW_ROLES.includes(s.role) && u01(hash(sh(s), shift + 7)) >= fillFraction(s.role, minute, weekday, H.id)) continue; // (as many windows open, porters about, as the hour wants)
       if (isStaff(s.role)) { want.set(s.id, hash(sh(s), shift) & 0xffffff); continue; }
       if (s.role === 'public_relative') continue; // (after the beds)
-      if (u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
+      if (u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday, H.id)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
     }
     // relatives stand beside occupied beds only (relative k is laid beside bed k)
     for (const s of H.slots) if (s.role === 'public_relative' && inHours(hoursOf(s), minute)) {
       const k = s.id.slice(s.id.lastIndexOf(':') + 1), bed = s.id.replace(/public_relative:\d+$/, `public_patient_bed:${k}`);
-      if ((!H.byId.has(bed) || want.has(bed)) && u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
+      if ((!H.byId.has(bed) || want.has(bed)) && u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday, H.id)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
     }
     // two slots on one spot (8 rooming houses have the stoop's on the desk clerk's): one person, whoever works there first
     { const kept: OccSlot[] = [];

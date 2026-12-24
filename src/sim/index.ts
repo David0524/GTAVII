@@ -260,7 +260,7 @@ export class Simulation {
     const rOutV = Math.max(150, Math.min(300, 120 + this.opts.maxVehicles * 0.95)); // initial; spawnVehicles sizes it from the lane-metres around the focus
     const rOutP = Math.max(80, Math.min(150, 60 + this.opts.maxPeds * 0.2));
     const core: SimCore = {
-      net, rng: new Rng(this.opts.seed), reg, t: 0, minute: this.minute, rain: 0, weather: this.weather,
+      net, rng: new Rng(this.opts.seed), reg, t: 0, minute: this.minute, dow: 5, rain: 0, weather: this.weather,
       vehicles: [], peds: [], occ: g.links.map(() => []), occDirty: [],
       pGrid: new AgentGrid(4), vGrid: new AgentGrid(8), obstacles: [], obsGrid: new AgentGrid(4), obsBase: [], obsBig: false, sirenWant: new Set(), onWalk: new Map(), srcLane,
       actors: [], blocks: [], threats: [], closedRoads: new Map(), hails: [], spotOwner: new Int32Array(g.spots.length).fill(-1),
@@ -330,7 +330,7 @@ export class Simulation {
     S.focus.x = focus.x; S.focus.z = focus.z;
     const jump = !this.started || hyp(focus.x - this.lastFocus.x, focus.z - this.lastFocus.z) > 150;
     this.lastFocus = { x: focus.x, z: focus.z };
-    if (jump) { resetStepTimes(); this.clearFar(); this.started = true; rebuildOcc(S); spawnVehicles(S, 1000, true); spawnPeds(S, 1000, true); evictFromSolids(S); }
+    if (jump) { this.clockAndWeather(); /* (this hour's crowd, not the one from before the jump) */ resetStepTimes(); this.clearFar(); this.started = true; rebuildOcc(S); spawnVehicles(S, 1000, true); spawnPeds(S, 1000, true); evictFromSolids(S); }
     this.acc += Math.min(dt, 0.25);
     let steps = 0;
     const DT = this.dt;
@@ -375,7 +375,7 @@ export class Simulation {
     const PR = this.prof; let tp = PR ? performance.now() : 0;
     const lap = (k: string) => { if (!PR) return; const n = performance.now(); PR[k] = (PR[k] ?? 0) + n - tp; tp = n; };
     S.t += h;
-    S.minute = this.minute; S.weather = this.weather; S.rain = this.rainLevel ?? (this.weather === 'rain' ? 0.7 : 0); S.reg.weather = S.rain > 0.15 ? 'rain' : this.weather === 'rain' ? 'overcast' : this.weather; S.densityHook = this.densityHook;
+    this.clockAndWeather(); S.densityHook = this.densityHook;
     // expire events
     if (S.blocks.length) S.blocks = S.blocks.filter((b) => b.until > S.t);
     if (S.closedRoads.size) for (const [r, until] of S.closedRoads) if (until <= S.t) S.closedRoads.delete(r);
@@ -499,7 +499,7 @@ export class Simulation {
       o.id = v.id; o.vclass = v.vclass; o.variant = v.variant; o.lights = v.lights;
       const va = v.lodN && v.lodN > 1 ? Math.min(1, ((S.t - (v.lodT ?? S.t)) / this.dt + alpha) / v.lodN) : alpha;
       o.x = v.px + (v.x - v.px) * va; o.z = v.pz + (v.z - v.pz) * va; o.y = heightAt(o.x, o.z);
-      let dy = v.yaw - v.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; // (shortest-way yaw blend, inline: a call here boxed its doubles)
+      let dy = v.yaw - v.pyaw; if (dy > Math.PI || dy < -Math.PI) dy -= 2 * Math.PI * Math.round(dy / (2 * Math.PI)); // (shortest-way yaw blend, inline: a call here boxed its doubles)
       o.yaw = v.pyaw + dy * va + v.pslip + (v.slip - v.pslip) * va; o.speed = v.v;
       o.state = v.state === 'drive' ? (v.blockedBy ? (v.blockedBy === 'red' ? 'stopped' : 'yielding') : v.v < 0.3 ? 'queue' : v.lcT < 1 ? 'laneChange' : 'drive')
         : v.state === 'doubleParked' ? 'doublePark' : v.state === 'curb' ? (v.stopKind || 'pickup') : v.state;
@@ -516,8 +516,8 @@ export class Simulation {
       o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.umbrella = S.rain > p.umb; o.dropped = this.bags.has(p.id); o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; const pa = p.lodN && p.lodN > 1 ? Math.min(1, ((S.t - (p.lodT ?? S.t)) / this.dt + alpha) / p.lodN) : alpha; o.x = p.px + (p.x - p.px) * pa; o.z = p.pz + (p.z - p.pz) * pa;
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
-      let dy = p.yaw - p.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-      o.yaw = p.pyaw + dy * pa; o.speed = p.state === 'walk' && p.v < 0.7 && p.got < 0.15 && p.v > p.got + 0.2 ? p.got : p.v; o.variant = p.variant; o.turnTo = p.faceYaw ?? p.cutTurn ?? p.yawGoal ?? o.yaw;
+      let dy = p.yaw - p.pyaw; if (dy > Math.PI || dy < -Math.PI) dy -= 2 * Math.PI * Math.round(dy / (2 * Math.PI));
+      o.yaw = p.pyaw + dy * pa; o.speed = p.state === 'walk' && p.v < 0.7 && p.got < 0.15 && p.v > p.got + 0.2 ? Math.max(0, p.got) : p.v; o.variant = p.variant; o.turnTo = p.faceYaw ?? p.cutTurn ?? p.yawGoal ?? o.yaw;
       if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
@@ -659,7 +659,7 @@ export class Simulation {
   /** Greetings emitted so far (`pedGreets` events). */
   get greetings() { return this.memory.greetings; }
   /** Day of week for kerb rules (0 Sun .. 6 Sat; default Friday, 21 June 1974). */
-  setDay(dow: number) { this.parking.dow = ((Math.floor(dow) % 7) + 7) % 7; }
+  setDay(dow: number) { this.core.dow = this.parking.dow = ((Math.floor(dow) % 7) + 7) % 7; }
   /** Can a car park at this kerb now (or at `minute`/`dow`)? Reasons, tow-away and fine tier. */
   parkingRule(x: number, z: number, minute?: number, dow?: number): ParkingRule { return this.parking.rule(x, z, minute, dow); }
   /** Hydrant positions on the kerbs near a point (the same ones the rules use; place props here). */
@@ -1092,7 +1092,7 @@ export class Simulation {
     if (S && S.offCut) {
       // where the camera will look in a second at the rate it's turning (the off-screen cut keeps that side full)
       const yaw = Math.atan2(fwdZ, fwdX), t = S.t;
-      if (this.vYawT >= 0 && t > this.vYawT) { let dy = yaw - this.vYaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; this.vRate = this.vRate * 0.5 + 0.5 * dy / (t - this.vYawT); }
+      if (this.vYawT >= 0 && t > this.vYawT) { let dy = yaw - this.vYaw; if (dy > Math.PI || dy < -Math.PI) dy -= 2 * Math.PI * Math.round(dy / (2 * Math.PI)); this.vRate = this.vRate * 0.5 + 0.5 * dy / (t - this.vYawT); }
       if (t !== this.vYawT) { this.vYaw = yaw; this.vYawT = t; }
       const ahead = yaw + Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.vRate * 1.0));
       const pv = S.viewPred ?? (S.viewPred = { dx: 0, dz: 0 }); pv.dx = Math.cos(ahead); pv.dz = Math.sin(ahead);
@@ -1157,6 +1157,7 @@ export class Simulation {
     }
   }
   private hydrantObs: { x: number; z: number; r: number }[] = [];
+  private clockAndWeather(): void { const S = this.core; S.minute = this.minute; S.weather = this.weather; S.rain = this.rainLevel ?? (this.weather === 'rain' ? 0.7 : 0); S.reg.weather = S.rain > 0.15 ? 'rain' : this.weather === 'rain' ? 'overcast' : this.weather; }
   setClock(minutesSinceMidnight: number): void { this.minute = ((minutesSinceMidnight % 1440) + 1440) % 1440; }
   setWeather(w: 'clear' | 'overcast' | 'rain'): void { this.weather = w; }
   /** How hard it's raining, 0..1 (weather eases it over some 15 s; 0.7 is ordinary rain). Without it: from setWeather. */

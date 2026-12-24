@@ -57,6 +57,14 @@ export class Freight {
     for (const T of this.trips) {
       const r = T.rack, [, len, half] = DIM[r.kind], fx = -Math.sin(r.yaw), fz = -Math.cos(r.yaw), p = r.ped >= 0 ? S.pedById.get(r.ped) : undefined, v = p ? p.v : 0; this.views.push(r);
       for (const k of len > 1 ? [-0.4, 0.4] : [0]) this.shapes.push({ id: `rack${r.id}`, x: r.x + fx * k, z: r.z + fz * k, vx: fx * v, vz: fz * v, radius: half, kind: 'rack', owner: r.ped } as unknown as Actor);
+      // nobody stands in it: whoever it was rolled onto (someone looking in a window, waiting at the curb) gives way sideways
+      const L = len / 2 + 0.2, wide = half + 0.22;
+      S.pGrid.query(r.x, r.z, L + 0.4, (i) => {
+        const q = S.peds[i]; if (!q || !q.alive || q.id === r.ped) return;
+        const dx = q.x - r.x, dz = q.z - r.z, along = dx * fx + dz * fz, side = -dx * fz + dz * fx; if (Math.abs(along) > L || Math.abs(side) > wide) return;
+        const m = Math.min(0.03, wide - Math.abs(side)) * (side < 0 ? -1 : 1); const ox = q.x, oz = q.z; nudge(S, q, -fz * m, fx * m);
+        if (hyp(q.x - ox, q.z - oz) < Math.abs(m) * 0.5) { const e = along < 0 ? -0.04 : 0.04; nudge(S, q, fx * e, fz * e); } // (a wall or the curb there: out by the nearer end)
+      });
     }
   }
   private start() {

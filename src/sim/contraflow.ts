@@ -252,7 +252,7 @@ export function stepRam(S: SimCore, v: Vehicle, dt: number) {
   const dx = ax - v.x, dz = az - v.z, d = hyp(dx, dz);
   // steer (limited turn rate), keep 10-50 deg off his line
   const want = Math.atan2(-dx, -dz);
-  let dy = want - v.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+  let dy = want - v.yaw; if (dy > Math.PI || dy < -Math.PI) dy -= 2 * Math.PI * Math.round(dy / (2 * Math.PI));
   v.yaw += Math.max(-1.4 * dt, Math.min(1.4 * dt, dy));
   const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
   const close = Math.max(3, Math.min(7, d / 3)); // (closing 3-7 m/s by distance: from 22 m back it lands inside the 4 s try)
