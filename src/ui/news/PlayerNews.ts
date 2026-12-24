@@ -7,13 +7,15 @@
  */
 import type { UiHost, NewsIssue, HeatView } from '../../shared/uiHost';
 
-export type NewsKind = 'killing' | 'shooting' | 'chase' | 'arrest' | 'hospital';
+export type NewsKind = 'killing' | 'shooting' | 'chase' | 'arrest' | 'hospital' | 'officer' | 'shop_wrecked' | 'shop_robbed' | 'hero' | 'fire' | 'crash';
 export interface NewsEvent { kind: NewsKind; date: string; minutes: number; place: string; street: string; n?: number; who?: string; at?: string }
 type Template = { head: string; body: string };
 export type NewsTemplates = Partial<Record<NewsKind, Template[]>>;
 
 /** How a story ranks for the front page: a death leads, a brush with the law next. */
-const WEIGHT: Record<NewsKind, number> = { killing: 5, arrest: 4, chase: 3, shooting: 2, hospital: 1 };
+const WEIGHT: Record<NewsKind, number> = { killing: 5, arrest: 4, chase: 3, shooting: 2, hospital: 1, officer: 6, fire: 4, hero: 4, shop_wrecked: 3, shop_robbed: 3, crash: 2 };
+/** a deed is news from five the next morning, for three days (content/next_day.json) */
+const KEEP_DAYS = 3;
 /** The end of an issue's day: an ISO date, or the paper's display date ("Saturday, June 22, 1974"). */
 function issueEnd(d: string): number {
   const iso = /\d{4}-\d{2}-\d{2}/.exec(d)?.[0];
@@ -26,6 +28,8 @@ export class PlayerNews {
   private heatPhase: HeatView['phase'] = 'none';
   private chased = false;
   private arrestedDuringChase = false;
+  /** jobs done, and the day each ended */
+  readonly done = new Map<string, string>(); private job = '';
   constructor(private host: UiHost, private templates: () => NewsTemplates) {
     host.on('hit', (e) => {
       if (!e.byPlayer || e.onPlayer) return;
@@ -35,6 +39,9 @@ export class PlayerNews {
     host.on('arrested', (e) => { this.arrestedDuringChase = this.chased; this.record('arrest', false, { at: e.station?.name, who: this.who(e.lead) }); });
     host.on('wasted', (e) => this.record('hospital', false, { at: e.hospital?.name, who: this.who(e.lead) }));
     host.on('heat', (e) => this.onHeat(e.phase));
+    host.on('deed', (e) => this.record(e.kind, true));
+    host.on('objective', (o) => { if (o?.mission) this.job = o.mission; });
+    host.on('missionEnd', (e) => { if (e.result === 'passed' && this.job) this.done.set(this.job, host.clock().date); });
   }
 
   private who(lead: string) { const l = this.host.party().find((p) => p.id === lead); return l?.name ?? l?.short; }
@@ -59,9 +66,9 @@ export class PlayerNews {
     if (this.events.length > 200) this.events.splice(0, this.events.length - 200);
   }
 
-  /** The week's player stories for an issue dated `date` (the seven days up to it), strongest first, at most `max`. */
+  /** The player's stories for the paper of `date`: what he did before five that morning, up to three days back, strongest first, at most `max`. */
   stories(date: string, max = 2): { head: string; body: string }[] {
-    const end = issueEnd(date), start = end - 7 * 86400000;
+    const end = issueEnd(date) - (19 * 3600 - 1) * 1000, start = end - KEEP_DAYS * 86400000;
     if (!Number.isFinite(end)) return [];
     const week = this.events.filter((e) => { const t = Date.parse(`${e.date}T00:00:00Z`) + e.minutes * 60000; return t > start && t <= end; });
     week.sort((a, b) => WEIGHT[b.kind] - WEIGHT[a.kind] || (b.date + b.minutes).localeCompare(a.date + a.minutes));
@@ -80,7 +87,8 @@ export class PlayerNews {
   merge(issue: NewsIssue | null): NewsIssue | null {
     if (!issue) return issue;
     const mine = this.stories(/\d{4}-\d{2}-\d{2}/.exec(issue.id)?.[0] ?? issue.date);
-    return mine.length ? { ...issue, stories: [mine[0], ...issue.stories, ...mine.slice(1)] } : issue;
+    const job = issue.stories[0]?.body ? 1 : 0; // the morning after a job, the job's own story comes before his deeds
+    return mine.length ? { ...issue, stories: [...issue.stories.slice(0, job), mine[0], ...issue.stories.slice(job), ...mine.slice(1)] } : issue;
   }
 
   private pick(e: NewsEvent): { head: string; body: string } | null {

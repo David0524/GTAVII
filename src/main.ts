@@ -855,8 +855,11 @@ async function main() {
       x.g.on('geyser', (e: { at: number[]; on: boolean }) => { (audioGlue?.audio as unknown as { hydrant?(x: number, z: number, open: boolean): void } | undefined)?.hydrant?.(e.at[0], e.at[2], e.on); });
       // teaching layer (UI 3e4291cd): gameplay's first-need guesses and their completion
       const TEACH_VERB: Record<string, string> = { lock_on: 'lock', alt_talk: 'mouthOff' };
-      const TEACH_TEXT: Record<string, string> = { heavy: 'Hold for a heavy blow.', disarm: 'Close in and hit him hard: the gun goes flying.', pick_up: 'Pick up the gun.' };
-      x.g.on('teach', (e: { verb: string; text?: string }) => uiEvents.emit('teach', { verb: TEACH_VERB[e.verb] ?? e.verb, text: e.text ?? TEACH_TEXT[e.verb] }));
+      x.g.on('teach', (e: { verb: string; text?: string }) => uiEvents.emit('teach', { verb: TEACH_VERB[e.verb] ?? e.verb, text: e.text }));
+      // what the paper writes up (UI news/PlayerNews): a cop shot, engines called near him, a stall robbed, a hard crash
+      x.g.on('copKilled', (e: { by?: string }) => { if (e.by === 'player') uiEvents.emit('deed', { kind: 'officer' }); });
+      x.g.on('fire', (e: { kind: string; at?: number[] }) => { if (e.kind === 'engines' && (!e.at || Math.hypot(e.at[0] - player.pos.x, e.at[1] - player.pos.z) < 150)) uiEvents.emit('deed', { kind: 'fire' }); });
+      x.g.on('notice', (e: { kind: string; speed?: number }) => { if (e.kind === 'vendorRobbed') uiEvents.emit('deed', { kind: 'shop_robbed' }); else if (e.kind === 'trafficCrash' && (e.speed ?? 0) > 9) uiEvents.emit('deed', { kind: 'crash' }); });
       x.g.on('taught', (e: { verb: string }) => uiEvents.emit('teach', { verb: TEACH_VERB[e.verb] ?? e.verb, done: true }));
       // witness lines (gameplay ba9d764e): `bark {pool: 'witness', line}` keys into the active objective's witness.lines
       x.g.on('bark', (e: { id?: string; pool?: string; line?: string; bark?: string; speaker?: string; text?: string }) => {
@@ -1377,6 +1380,8 @@ async function main() {
     return (shopDoorList = r.doors);
   };
   const witnessList = new Map<string, { state: 'heading' | 'calling'; to: { kind: 'callbox' | 'payphone'; x: number; z: number } }>();
+  /** a gun is up and aimed (the HUD's dot) */
+  let aimedLast = false;
   const host: UiHost = {
     // story flags for cutscene branches (showIf) and anything else that reads narrative's state
     flag: (name: string) => (narrativeState.flags as Record<string, string | number | boolean | undefined>)[name],
@@ -1393,6 +1398,7 @@ async function main() {
           let wd: { ammo?: string } | null = null; if (w) { try { wd = g.reg.weapon(w); } catch { wd = null; } }
           const weap = w ? { equipped: held === w, ammo: wd?.ammo ? { loaded: L.loaded.get(w) ?? 0, spare: g.inv.reserve(l.id, w) } : undefined, state: (held === w && w !== 'weapon.fists' ? 'visible' : 'hidden') as 'visible' | 'hidden' } : { state: 'hidden' as const };
           return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, usable: gp!.g.useRefusal(it.id) !== '', ...weap }; }) : [] }; },
+    aiming: () => aimedLast,
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
     cutsceneFlags: (f) => { cineFlags = new Set(f ?? []); },
     // mission cutscenes (UI): the runner's own conditions, locks and effects, and nobody on screen twice
@@ -2224,7 +2230,7 @@ async function main() {
       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
       guard.run('player body', () => body.update(wdt));
       // combat input on foot (contract §3): aim/fire/reload/melee/cover/lock; aiming turns the body with the camera
-      let aimingNow = false;
+      let aimingNow = false; aimedLast = false;
       if (gp && playing && !frozen && !elevFrozen && !inCar) {
         // melee: a tap throws a light hit on release; holding 0.35 s throws one heavy (the finisher's slam)
         let melee: boolean | 'heavy' = false;
@@ -2245,7 +2251,7 @@ async function main() {
           else if (physics.ray(player.pos.x, player.pos.y + 0.9, player.pos.z, dx / d, 0, dz / d, step + 0.3, player.collider) !== null) gp.dash = null;
           else { const h = Math.atan2(-dx, -dz), nx = player.pos.x + dx / d * step, nz = player.pos.z + dz / d * step; player.teleport(nx, heightAt(nx, nz) + SIDEWALK_H, nz, h); }
         }
-        if (aimingNow) player.heading = orbit.yaw;
+        aimedLast = aimingNow; if (aimingNow) player.heading = orbit.yaw;
       }
       // the body shows it (characters f6cd2ec): the gun gameplay has equipped in hand, upper-body aim with the
       // camera pitch (positive up, as the orbit's), reload and melee clips; shots recoil via gameplay's 'shot'

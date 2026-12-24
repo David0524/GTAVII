@@ -142,14 +142,14 @@ export class CinematicPlayer {
     this.late = new Set(castIds);
     const detail = this.host.actors?.preload && castIds.length ? Promise.all(castIds.map((c) => this.host.actors!.preload!([c]).then(() => { this.late.delete(c); }, () => undefined))) : null; if (!detail) this.late.clear();
     this.recast = false; let timedOut = false;
-    const castReady = detail ? Promise.race([detail, new Promise((r) => setTimeout(r, CAST_WAIT_MS)).then(() => { timedOut = true; })]) : null;
+    const castReady = detail ? Promise.race([detail, new Promise((r) => setTimeout(r, opts.paused ? 300_000 : CAST_WAIT_MS)).then(() => { timedOut = true; })]) : null;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
     if (castReady) await castReady;
     mine();
     // later than that: the bodies are swapped at the next cut, so a slow phone doesn't play the whole scene on crowd detail
     if (timedOut) console.warn(`cutscene ${id}: ${[...this.late].join(', ')} did not load in ${CAST_WAIT_MS / 1000} s; it starts without them`); else this.late.clear();
-    if (timedOut) void detail!.then(() => { if (this.playing && this.scene === scene) this.recast = true; });
+    if (timedOut) void detail!.then(() => { if (this.playing && this.scene === scene) this.recast = true; if (this.late.size) { this.late.clear(); this.castShot = -1; } /* somebody is missing from the picture: he comes in at once, not at the next cut */ });
     this.host.cutsceneCast?.(castIds);
     const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
     if (props?.length) {
@@ -193,6 +193,8 @@ export class CinematicPlayer {
     const s = this.scene as Cutscene | null, card = s?.shots.flatMap((q) => q.cards ?? []).find((c) => c.style === 'lower')?.text, w = document.createElement('div');
     w.className = 'cine-wait'; w.innerHTML = `<span>${esc(card ?? 'One moment')}</span><i></i>`; this.fx.appendChild(w);
   }
+  /** The first frame is held behind black while the street round it is drawn. */
+  get holding() { return this.warmUntil > 0; }
   /** cast whose own head has not come: hidden until it does */
   private late = new Set<string>();
   private recast = false; private castShot = -1;
@@ -296,9 +298,9 @@ export class CinematicPlayer {
       // ready = the world drawn (sceneReady) or the shader backlog down to a few programs, whichever first (oversight)
       const now = performance.now(), pending = this.host.pendingLinks?.() ?? Infinity;
       if (this.host.sceneReady?.() || pending <= WARM_LINKS_OK) { if (!this.readySince) this.readySince = now; } else this.readySince = 0;
-      if (now < this.warmUntil && (now - this.warmT0 < 1200 || !this.readySince || now - this.readySince < 500)) { this.apply(0); return; } // the camera on shot one, so it streams
+      if (now < this.warmUntil && (now - this.warmT0 < 1200 || !this.readySince || now - this.readySince < 500)) { if (now - this.warmT0 > SIGN_MS && !this.fx.querySelector('.cine-wait')) this.sign(this.scene?.id ?? ''); this.apply(0); return; } // the camera on shot one, so it streams
       if (now >= this.warmUntil) console.warn(`cutscene ${this.scene?.id ?? ''}: warm-up hold hit its 20 s cap with ${Number.isFinite(pending) ? pending : '?'} shader programs still pending`);
-      this.warmUntil = 0; this.warmFadeT = performance.now();
+      this.warmUntil = 0; this.warmFadeT = performance.now(); this.sign(null);
     }
     const t0 = this.t;
     this.t = Math.min(this.tl.duration, this.t + dt);

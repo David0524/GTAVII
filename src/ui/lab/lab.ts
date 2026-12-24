@@ -114,6 +114,8 @@ async function main() {
     : slip === 'underDoor' ? { id: 'u1', channel: 'underDoor', text: 'Burn this. Then come.', time: '' }
     : { id: 'd1', channel: 'desk', from: 'Your mother', time: '2:15 PM', text: 'Your mother called. 2:15. Says you know what about. — M.' },
     { id: 'd2', channel: 'desk', from: 'No name', time: '6:40 PM', text: "Man called, wouldn't leave name. Called again. Said 'the bench.' — M." }].slice(0, slip === 'desk' ? 2 : 1) as never }), 400);
+  // ?paper=1974-07-28: the day's real paper instead of the mock's (with &screen=paper)
+  const pd = q.get('paper'); if (pd) { (host as unknown as { newspaper: () => null }).newspaper = () => null; const c = host.clock(); host.clock = () => ({ ...c, date: pd, minutes: 600 }); }
   // ?travel=subway / cab / broke
   const tr = q.get('travel');
   if (tr) { host.travelMode = tr === 'cab' ? 'cab' : 'subway'; if (tr === 'broke') { host.tokens = 0; for (const k of Object.keys(host.cash)) host.cash[k] = 0.2; } setTimeout(() => host.emit('travel', { mode: host.travelMode }), 400); }

@@ -85,6 +85,16 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "nick",
+      "from": 1.2
+     },
+     {
+      "actor": "delphine",
+      "from": 1.2
+     }
     ]
    },
    "actors": {
@@ -182,6 +192,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     }
     ]
    },
    "actors": {
@@ -278,6 +293,11 @@
       "focusM": 1.25,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "delphine"
      }
     ]
    },
@@ -402,6 +422,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     }
     ]
    },
    "actors": {
@@ -508,6 +533,11 @@
       "focusM": 1.38,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "delphine"
      }
     ]
    },
@@ -628,6 +658,15 @@
        0,
        0
       ]
+     }
+    ],
+    "sees": [
+     {
+      "actor": "nick",
+      "from": 1.1
+     },
+     {
+      "actor": "delphine"
      }
     ]
    },

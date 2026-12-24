@@ -65,5 +65,65 @@
       "head": "Ambulance call in {place}",
       "body": "An ambulance carried one person from {street} to {at} {when}. Bystanders disagreed about what happened, how it happened, and whose fault it was, which in {place} counts as a quiet night."
     }
+  ],
+  "officer": [
+    {
+      "head": "Officer shot near {street}",
+      "body": "A police officer was shot near {street} {when}. Officers went door to door through {place} until morning. Off-duty men came in without being called."
+    },
+    {
+      "head": "Police seek gunman in {place}",
+      "body": "An officer was hit by gunfire at {street} {when}. The department has put every man it has on the street. In {place} they are easy to count: one to a corner."
+    }
+  ],
+  "shop_wrecked": [
+    {
+      "head": "Store smashed on {street}",
+      "body": "A shop near {street} was left in pieces {when}. The owner swept until noon and opened at one. A sign in what used to be the window reads: STILL HERE."
+    },
+    {
+      "head": "Window, counter, clock broken in {place}",
+      "body": "Somebody took a store apart near {street} {when}. Neighbors brought brooms. The clock is stopped at the time it happened, and the owner says it stays that way."
+    }
+  ],
+  "shop_robbed": [
+    {
+      "head": "Holdup at {street}",
+      "body": "A shopkeeper near {street} was robbed {when}. The thief was in and out before the kettle boiled. The shopkeeper finished making the tea."
+    },
+    {
+      "head": "Till emptied in {place}",
+      "body": "A store near {street} was held up {when}. It is the third time this year, says the owner, who now keeps two tills and will not say which is the real one."
+    }
+  ],
+  "hero": [
+    {
+      "head": "Stranger steps in at {street}",
+      "body": "A thief near {street} was run down {when} by a passer-by who gave back what was taken and would not give a name. 'I said thank you to a back,' the owner said."
+    },
+    {
+      "head": "Good turn in {place}",
+      "body": "Somebody went out of their way for a stranger near {street} {when}. Police took no report, there being no box on the form for it."
+    }
+  ],
+  "fire": [
+    {
+      "head": "Fire at {street}",
+      "body": "Engines were called to {street} {when}. Everyone was out before they came. A crowd stayed until the hoses were rolled, and one man asked if there would be another."
+    },
+    {
+      "head": "Smoke over {place}",
+      "body": "A fire near {street} kept {place} up {when}. The cause is not known. Several causes were offered on the sidewalk."
+    }
+  ],
+  "crash": [
+    {
+      "head": "Pileup snarls {place}",
+      "body": "Cars met at {street} {when}, more of them than the corner has room for. Traffic was turned around as far as the river. A bus driver read his paper twice."
+    },
+    {
+      "head": "Wreck at {street}",
+      "body": "A wreck near {street} blocked traffic {when}. Two drivers blamed each other. A third blamed the city, and was believed."
+    }
   ]
 }
