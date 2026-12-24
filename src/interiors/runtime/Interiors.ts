@@ -35,6 +35,7 @@ export interface InteriorsOpts { quality: Quality; content: { interiors: unknown
 export interface ShaftSpec { from: [number, number, number]; dir: [number, number, number]; length: number; box: { w: number; h: number }; color: [number, number, number]; density: number; sunGated: boolean; gate: () => number }
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
+import { lightInVolume, type PersonLight } from './peopleLight';
 import { pickCell, streamRank, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
@@ -53,6 +54,9 @@ interface Live {
   requestedAt: number; readyAt: number;
 }
 
+/** daylight through a window or a street door, neutral, against lamps at 1: outdoors by day is many times brighter than any bulb; what the eye takes
+ *  back when it goes in is counted in. It has to reach the wall across a hotel lobby (oversight, 24 Dec) */
+const DAYLIGHT = 6;
 /** 9.5 near card page kill switch: ?intNear=0 */
 const NEAR_ON = typeof location === 'undefined' || new URLSearchParams(location.search).get('intNear') !== '0';
 
@@ -71,7 +75,7 @@ export class Interiors {
   private pending = new Map<string, { seq: number; at: number }>();
   private workers: Worker[] = []; private busy: number[] = []; private queue: string[] = []; private seq = 0;
   private seqToId = new Map<number, string>();
-  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private lm = false; /** the film grade (PostFX, every level) takes 40% of green and 60% of blue from a neutral room; its light is set against that, so white paper reads white. Follow postUniforms.gradeAmount if that ever eases indoors */ private balance = new THREE.Color(0.86, 1.1, 1.32); private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null; private tmpPl = new THREE.Vector3(); private tmpDir = new THREE.Vector3(); private readonly cardGeo = (() => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; })(); private tmpIn = new THREE.Vector3();
+  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private lm = false; private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null; private tmpPl = new THREE.Vector3(); private tmpDir = new THREE.Vector3(); private tmpLit = new THREE.Vector3(); private readonly cardGeo = (() => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; })(); private tmpIn = new THREE.Vector3();
   private power: PowerState[] = [];
   private world: RAPIER.World | null = null;
   private clockMin = 12 * 60;
@@ -233,6 +237,18 @@ export class Interiors {
 
   /** interiorId: the streamed hero; unit: the content interior the point is in (a child unit such as interior.corwin_9f when
    *  its cell is tagged, else interiorId), for home checks and per-room tone */
+  /**
+   * The room's light on a person at a world point (runtime/peopleLight.ts): soft light from above and from below, one main light and the world
+   * direction toward it, at this hour and power. False outside every loaded room and where a cell has no probes; `out` is then left alone.
+   * No memory and no allocation: easing, and snapping on a cut, are the caller's.
+   */
+  lightAt(x: number, y: number, z: number, out: PersonLight): boolean {
+    const p = this.tmpLit; let bL: Live | null = null, bC = -1, bs = Infinity;
+    for (const L of this.live.values()) { p.set(x, y, z).applyMatrix4(L.inv); const hit = pickCell(L.built.cells, [p.x, p.y, p.z]); if (hit && hit.score < bs) { const i = L.built.cells.indexOf(hit.cell as CellOut); if (L.built.cells[i]?.irradiance) { bL = L; bC = i; bs = hit.score; } } }
+    if (!bL) return false;
+    p.set(x, y, z).applyMatrix4(bL.inv); lightInVolume(bL.built.cells[bC].irradiance!, p.x, p.y, p.z, bL.cells[bC].opaque.userData.interior as InteriorLook, out);
+    p.set(out.dir[0], out.dir[1], out.dir[2]).transformDirection(bL.matrix); out.dir[0] = p.x; out.dir[1] = p.y; out.dir[2] = p.z; return true;
+  }
   inside(x: number, y: number, z: number): { interiorId: string; unit: string; kind: string; roomVolume: number; reverb: string; cell: string } | null {
     // every live interior's best containing cell (never a variant; the highest floor at or below, then the smallest box),
     // and the best across interiors: overlapping volumes (a hero over the shops of its own building) resolve to the unit
@@ -509,7 +525,7 @@ export class Interiors {
     const e = this.units.get(id)!; const f = built.frame;
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.ux, 0, f.uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.nx, 0, f.nz)).setPosition(f.ox, f.oy, f.oz);
     const group = new THREE.Group(); group.name = `interior_${id}`; group.matrixAutoUpdate = false; group.matrix.copy(m); group.matrixWorldNeedsUpdate = true;
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 }; look.lampTint.copy(this.balance);
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
     const scrLook = screenLook(look);   // screen-lit cells: the window channel carries the switched screen spill
     let modelsLoading = !!(this.opts.propModels && built.models?.length); const hold = () => modelsLoading;   // keep CPU arrays until the prop models have read the cell meshes
     const sunMat = built.cells.some((c) => c.sun) ? (this.sunMat ??= createSunMaterial()) : null;   // shared: the furniture boxes ride on each sun mesh (userData.sunBoxes)
@@ -717,7 +733,7 @@ export class Interiors {
     L.look.day = day; L.look.lampPower = lamp; L.look.flicker = pw === 'dim' ? 1 : 0;
     // window light: daylight (warm, low-key per STYLE_GUIDE) or night street light (sodium)
     { const nk = pw === 'off' ? 0.35 : 1, a = 1 - day;   // no Color objects per interior per frame (perf churn)
-      L.look.window.setRGB(0.2 * nk * a + 1.52 * day, 0.25 * nk * a + 1.44 * day, 0.26 * nk * a + 1.36 * day).multiply(this.balance); }
+      L.look.window.setRGB(0.2 * nk * a + DAYLIGHT * day, 0.25 * nk * a + DAYLIGHT * day, 0.26 * nk * a + DAYLIGHT * 1.02 * day); }
     L.look.ambient = 0.004 + day * 0.02;
     // direct sun for the window sun patches (kit/sun.ts): the game date and clock, into this interior's frame
     { const sp = sunPosition(worldClock.date, m), w = compassToWorld(sp.azimuth, sp.elevation, this.tmpSun).transformDirection(L.inv);

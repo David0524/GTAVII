@@ -526,12 +526,14 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
         const pc = q.div(vec2(1.9, 1.5)), pi = floor(pc), pf = fract(pc).sub(0.5), ps = vec2(h21(pi.add(3.1)), h21(pi.add(8.7))).mul(0.17).add(0.07), pd = max(abs(pf.x).sub(ps.x), abs(pf.y).sub(ps.y)).add(noise2(q.mul(11)).sub(0.5).mul(0.03));
         const has = step(0.66, h21(pi)).mul(old), fill = smoothstep(0.006, -0.006, pd).mul(has), ridge = smoothstep(0.022, 0.0, abs(pd)).mul(has);
         // (4) flakes
-        const fl = noise2(q.mul(1.25).add(31)).mul(0.55).add(noise2(q.mul(7.3)).mul(0.24)).add(noise2(q.mul(31)).mul(0.14)).add(noise2(q.mul(83)).mul(0.07)), fe = float(0.8).sub(old.mul(0.06)), aa = max(px.mul(5), float(0.004));
+        const fl = noise2(q.mul(1.25).add(31)).mul(0.55).add(noise2(q.mul(7.3)).mul(0.24)).add(noise2(q.mul(31)).mul(0.14)).add(noise2(q.mul(83)).mul(0.07)), damp = select(abs(normalWorld.y).lessThan(0.5), smoothstep(1.75, 2.9, uvv.y), float(0.55)).mul(smoothstep(0.46, 0.68, noise2(q.mul(0.31).add(71)))), fe = float(0.96).sub(old.mul(0.24).mul(damp)), aa = max(px.mul(5), float(0.004));
         const gone = smoothstep(fe, fe.add(aa), fl).mul(step(0.3, pat.z)), deep = smoothstep(fe.add(0.025), fe.add(0.025).add(aa), fl).mul(gone), rim = smoothstep(fe.sub(0.02), fe, fl).mul(float(1).sub(gone)).mul(step(0.3, pat.z));
+        // the paint stands off the wall round a chip: its far edge throws a thin shadow into it, its near edge catches the light
+        const la = length(along), ld = along.div(max(la, float(0.05))).mul(0.007), fs = q.add(ld), flS = noise2(fs.mul(1.25).add(31)).mul(0.55).add(noise2(fs.mul(7.3)).mul(0.24)).add(noise2(fs.mul(31)).mul(0.14)).add(noise2(fs.mul(83)).mul(0.07)), over = gone.mul(float(1).sub(smoothstep(fe, fe.add(aa), flS))).mul(min(la.mul(2.5), float(1)));
         const lum = dot(col, vec3(0.3, 0.59, 0.11)), coat = mix(vec3(0.21, 0.26, 0.17), vec3(0.6, 0.57, 0.51), deep).mul(noise2(q.mul(33)).mul(0.2).add(0.9)).mul(clamp(lum.mul(1.7).add(0.25), 0.3, 1.1));
         col.mulAssign(mix(float(1), noise2(q.mul(0.7).add(2)).mul(0.09).add(0.97), old));   // decades of uneven repainting
         col.assign(mix(col, col.mul(vec3(1.07, 1.075, 1.08)), fill)); col.mulAssign(float(1).add(ridge.mul(along.y.mul(sign(pf.y)).mul(0.12))));
-        col.assign(mix(col.mul(float(1).add(rim.mul(0.1))), coat, gone));
+        col.assign(mix(col.mul(float(1).add(rim.mul(la.mul(0.5).add(0.12)))), coat.mul(float(1).sub(over.mul(0.62))), gone));
         col.mulAssign(clamp(float(1).add(wave.mul(float(1).sub(gone))), 0.55, 1.5)); col.assign(mix(col.mul(float(1).add(lip)), col.mul(0.24), crack.mul(0.85)));
       });
     if (!LITE) {

@@ -177,6 +177,11 @@ export function genCorwin(c: GenCtx) {
   // threadbare path through the pattern: same carpet, faded toward the backing, worn hardest at the door and the desk
   k.box(u.door.t - 0.55, 0.0125, WALL_T + 0.6, u.door.t + 0.55, 0.0135, zl - 0.5, tint(M.carpetRed, '#9a7a62', { wear: 1 }), { occlude: false });
   k.box(u.door.t + 0.55, 0.0125, cz0 + 0.6, cx - 0.6, 0.0135, cz1 - 0.6, tint(M.carpetRed, '#8a6a54', { wear: 1 }), { occlude: false });
+  // the border: two courses of black mosaic, one along the wall, one along the carpet; the carpet's bound edge, trodden dark, with dirt in the joint
+  if (!k.low) { const BLK = tint(M.hexWhite, '#2e2a26', { wear: 0.8 }), BIND = tint(M.carpetRed, '#3a1d16', { wear: 0.9 }), X0 = x0 + 0.5, X1 = cx - 0.6, Z0 = WALL_T + 0.6, Z1 = zl - 0.5, up: [number, number, number] = [0, 1, 0], strip = (ax: number, az: number, bx: number, bz: number, y: number, m: Mat) => k.quad([ax, y, az], [bx - ax, 0, 0], [0, 0, bz - az], up, m);
+    for (const [ax, az, bx, bz] of [[x0 + 0.1, Z0 - 0.3, x0 + 0.17, Z1 + 0.3], [cx - 0.3, Z0 - 0.3, cx - 0.23, Z1 + 0.3], [x0 + 0.17, Z1 + 0.23, cx - 0.3, Z1 + 0.3], [X0 - 0.11, Z0, X0 - 0.06, Z1], [X1 + 0.06, Z0, X1 + 0.11, Z1]]) strip(ax, az, bx, bz, 0.0016, BLK);
+    for (const [ax, bx] of [[X0 - 0.004, X0 + 0.035], [X1 - 0.035, X1 + 0.004]]) strip(ax, Z0, bx, Z1, 0.0142, BIND); for (const [az, bz] of [[Z0 - 0.004, Z0 + 0.035], [Z1 - 0.035, Z1 + 0.004]]) strip(X0, az, X1, bz, 0.0142, BIND);
+    wornLane(k, X1 + 0.12, WALL_T + 0.8, X1 + 0.12, zl - 0.7, 0.34, 0.0026); wornLane(k, X0 - 0.1, WALL_T + 1.2, X0 - 0.1, zl - 1.0, 0.24, 0.0026); }
   // skirting and a dado rail all round the lobby (period plasterwork; the reference's wall bands)
   for (const [ax, az, bx, bz, nx, nz] of [[x0, WALL_T, x0, zl, 1, 0], [x0, zl, L.x0 - 0.15, zl, 0, -1], [cx - 0.15, zl, cx - 0.15, WALL_T, -1, 0]] as number[][]) {
     k.baseboard(ax, az, bx, bz, nx, nz, M.woodDark, 0.2);
@@ -224,11 +229,11 @@ export function genCorwin(c: GenCtx) {
     k.cyl(tx + 0.18, 0.76, tz + 0.2, 0.04, 0.09, tint(M.enamelWhite, '#e8e0d0'), 10);   // coffee cup
     for (let q = 0; q < 3; q++) k.obox(tx - 0.1 + q * 0.03, 0.772 + q * 0.006, tz + 0.05 - q * 0.02, 0.15, 0.003, 0.2, 0.2 + q * 0.35, tint(M.newsprint, ['#d8d0bc', '#cfc6b0', '#e0d8c4'][q]));   // v2: the day's papers, read and dropped
     const chair = (cx2: number, cz2: number, fx: number, fz: number) => {
-      k.box(cx2 - 0.21, 0.43, cz2 - 0.21, cx2 + 0.21, 0.46, cz2 + 0.21, CH, { collide: 'cover' });
-      for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) k.box(cx2 + a - 0.018, 0, cz2 + b - 0.018, cx2 + a + 0.018, 0.43, cz2 + b + 0.018, CH, { occlude: false });
+      k.bbox(cx2, 0.445, cz2, 0.21, 0.015, 0.21, 0, CH, 0.009, { collide: 'cover' });
+      for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) k.cyl(cx2 + a, 0, cz2 + b, 0.013, 0.43, CH, 9, { r1: 0.02, occlude: false });
       const bx = cx2 - fx * 0.2, bz = cz2 - fz * 0.2, px = Math.abs(fz), pz = Math.abs(fx);   // the back, opposite the facing
-      for (const s2 of [-0.18, -0.06, 0.06, 0.18]) k.box(bx + px * s2 - 0.012, 0.46, bz + pz * s2 - 0.012, bx + px * s2 + 0.012, 0.9, bz + pz * s2 + 0.012, CH, { occlude: false });
-      k.box(bx - px * 0.21 - 0.02, 0.88, bz - pz * 0.21 - 0.02, bx + px * 0.21 + 0.02, 0.94, bz + pz * 0.21 + 0.02, CH, { occlude: false });
+      for (const s2 of [-0.18, -0.06, 0.06, 0.18]) k.cyl(bx + px * s2, 0.46, bz + pz * s2, 0.011, 0.44, CH, 8, { occlude: false });
+      k.bbox(bx, 0.91, bz, px * 0.21 + 0.016, 0.032, pz * 0.21 + 0.016, 0, CH, 0.01, { occlude: false });
     };
     // v3 (ref 552647: the one strong pool is the lit table): a green enamel pendant low over it, its tight pool on the top
     k.cyl(tx, 1.86, tz, 0.006, H - 1.86, M.black, 4, { top: false }); k.cyl(tx, 1.7, tz, 0.26, 0.16, tint(M.enamelWhite, '#2e5a3a'), 16, { r1: 0.05 });
@@ -265,6 +270,16 @@ export function genCorwin(c: GenCtx) {
     P.tableRadio(k, cx - 0.25, 1.05, (cz0 + cz1) / 2 + 0.5, Math.PI / 2);
   });
   k.marker('wait', x0 + 0.5, 0.42, WALL_T + 2.8, 'lobby sofa');
+  // what a residential hotel's lobby gathers (oversight, 24 Dec): keys behind the desk, a cigarette machine, papers, ash stands, bags waiting for a
+  // cab, prints on the long wall, caps on the columns. Local rolls only: the kit's streams end where they began
+  if (!k.low) { const wr = k.wr as unknown as { s: number }, s0 = wr.s, face = cx - 0.15;
+    S70.keyRack(k, { x: x1 - 0.004, z: cz1 + 0.62, yaw: Math.PI / 2 }, 1.2, 9, 6);
+    P.cigaretteMachine(k, { x: face - 0.29, z: zl - 3.1, yaw: Math.PI / 2 }); S70.ashStand(k, face - 0.2, zl - 3.62);
+    S70.newsRack(k, { x: face - 0.2, z: cz1 + 2.75, yaw: Math.PI / 2 }); S70.ashStand(k, x0 + 1.9, WALL_T + 1.18);
+    S70.suitcase(k, { x: face - 0.17, z: cz1 + 0.55, yaw: Math.PI / 2 + 0.06 }, 0.62, 0.42, 0.18, undefined, { straps: true }); S70.suitcase(k, { x: face - 0.36, z: cz1 + 0.62, yaw: Math.PI / 2 - 0.12 }, 0.48, 0.33, 0.15, tint(M.vinylBrown, '#2f3a3c', { p: 1 }));
+    for (const [z, y, w, h] of [[zl - 4.25, 1.85, 0.5, 0.62], [zl - 2.0, 1.95, 0.62, 0.48]]) S70.framed(k, face - 0.002, y, z, w, h, -1, 0);
+    for (const z of [WALL_T + 2.4, WALL_T + 5.6]) if (z < zl - 1) for (const [y0, y1, e] of [[H - 0.34, H - 0.31, 0.3], [H - 0.16, H - 0.09, 0.31], [H - 0.09, H, 0.345]]) k.bbox(colX, (y0 + y1) / 2, z, e, (y1 - y0) / 2, e, 0, LOBBY_WALL, 0.008, { occlude: false });
+    wr.s = s0; }
   { const ux = colX, uz = WALL_T + 4.0, UB = tint(M.steel, '#4a4840');   // v2: a dented steel sand urn: flared foot, body, a chrome bowl of grey sand and butts
     k.cyl(ux, 0, uz, 0.19, 0.04, UB, 16, { collide: true }); k.cyl(ux, 0.04, uz, 0.15, 0.6, UB, 16, { r1: 0.13 }); k.cyl(ux + 0.12, 0.3, uz + 0.04, 0.035, 0.12, tint(M.steel, '#3a3830'), 8);
     k.cyl(ux, 0.64, uz, 0.17, 0.05, tint(M.chrome, '#a8a498'), 16, { r1: 0.15 }); k.cyl(ux, 0.68, uz, 0.15, 0.008, tint(M.concrete, '#7a766a'), 16);
