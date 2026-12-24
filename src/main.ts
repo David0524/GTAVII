@@ -255,7 +255,7 @@ async function main() {
     fetch(base + 'streets.json').then((r) => r.json() as Promise<StreetRec[]>),
   ]);
   scene.add(skyline);
-  const fringe = new Fringe(skyline.userData.boxes as SkyBox[]); scene.add(fringe.group); // the streets go on past the map's edge
+  const fringe = params.get('fringe') === '0' ? null : new Fringe(skyline.userData.boxes as SkyBox[]); if (fringe) scene.add(fringe.group); // the streets go on past the map's edge (?fringe=0: without, for timing)
   const streetLights = buildStreetLights(streets);
   if (params.has('poleshadow')) setPoleShadowRadius(Number(params.get('poleshadow')) || 0); // ?poleshadow=<m>: pole cells within it cast (default 200, 0 = none, 1e9 = all)
   // vehicles request 18: the poles are solid (cars took the lamps' line straight through them). Ø 24 cm, 8 m tall, from the kerb top
@@ -1981,7 +1981,7 @@ async function main() {
     prof.mark('player+physics+gameplay');
     director.update(dt);
     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
-    fringe.update(camera.position);
+    fringe?.update(camera.position);
     world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position, camera);
     // drop chunk vertex arrays three.js keeps after upload (World.releaseUploaded; ~250 MB at minute 1 on Low)
     if ((releaseT -= dt) <= 0) { releaseT = 1; const A = (renderer as unknown as { _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown } })._attributes;
