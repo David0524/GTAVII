@@ -99,7 +99,7 @@
       "targets": [
         {
           "archetype": "npc.carrier_muscle",
-          "count": 6
+          "count": 4
         }
       ],
       "nonLethalAllowed": true,
@@ -108,14 +108,14 @@
         "truck bays",
         "fuel drums"
       ],
-      "note": "Nick has no gun: tire irons and fists, three men at a time. Nick hires muscle beforehand or fights badly; Augie survives (lethal: false). Cops among the targets are ordinary killable police (heat only).",
+      "note": "Nick has no gun: tire irons and fists, two men at a time (missions 3: six at once was never won). Nick hires muscle beforehand or fights badly; Augie survives (lethal: false). Cops among the targets are ordinary killable police (heat only).",
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "half of Villalba's drivers down"
       },
       "waves": [
-        3,
-        3
+        2,
+        2
       ],
       "place": "interior.carriers_garage"
     },

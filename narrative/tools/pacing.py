@@ -44,9 +44,9 @@ CURVE = {
  ("exposure", "o7b"): {"targets": [{"archetype": "npc.plainclothes", "count": 5}], "weapons": ["item.revolver_service"], "durationSec": 75},
  ("lease", "o2b"): {"targets": [{"character": "char.lonnie_gage"}],
     "text": "Fight Lonnie. His men went home.", "note": "The surprise (24 Dec): the player expects three; the club walks up in o2a and his two men leave. Lonnie alone. Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
- ("flip", "o5b"): {"mode": "melee", "waves": [3, 3], "targets": [{"archetype": "npc.carrier_muscle", "count": 6}]},
+ ("flip", "o5b"): {"mode": "melee", "waves": [2, 2], "targets": [{"archetype": "npc.carrier_muscle", "count": 4}]},
  ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: somebody called in the fight", "note": "Act 3 curve: the drive home is a getaway."}},
- ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 6}], "waves": [3, 3]},
+ ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 4}], "waves": [2, 2]},
  ("the_car", "o3"): {"timeLimitSec": 150, "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."},
 }
 
