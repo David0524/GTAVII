@@ -349,6 +349,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   // Desktop: Esc releases pointer lock before any key event reaches the page, so losing the lock in
   // play is the pause signal (standard PC behaviour).
   document.addEventListener('pointerlockchange', () => {
+    if (Modal.letGo) { Modal.letGo = false; return; }
     if (!document.pointerLockElement && root.state === 'play' && !hub.open && !Modal.current && input.activeDevice === 'kbm') root.show('map');
   });
   window.addEventListener('keydown', async (e) => {
