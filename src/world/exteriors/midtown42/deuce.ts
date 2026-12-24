@@ -246,7 +246,7 @@ const low252: Draw = (k, lod, t, len) => {
 // blocks, very tall arched windows behind bronze grilles, a door between columns under a small pediment, a heavy cornice with a balustrade (research 2, 1013.json: photographs of 1925, 1953 and later, confidence B; heights by eye)
 const bank: Draw = (k, lod, _t, len, i) => {
   const M: MatKey = 'limestone', H = 15.5, yf = 12.3, yc = 14.2, street = i === 0, cs = street ? [3.7, len - 3.7] : [4.2, 12.2, 20.2], late = street ? [] : [33, 44], arch = (c: number, w: number): Group => ({ c, w, n: 3, y0: 2.6, y1: yf - 0.8, arch: true }), gs = [...cs.map((c) => arch(c, 3.5)), ...late.map((c) => arch(c, 4.6))], bronze: V3 = [0.11, 0.085, 0.045];
-  paint(null, 0.8); k.wall(M, -0.12, len + 0.12, FOOT, 1.15, 0.12); k.box(LS, -0.2, len + 0.2, 1.15, 1.35, 0, 0.2, ['back'], 1, 0.8); paint(null, 0.96); storey(M, len, 1.35, yf, gs, 0.7, { lit: 0, blinds: 0.05, mull: 'iron' });
+  paint(null, 0.8); k.wall(M, 0, len, FOOT, 1.35, 0); k.wall(M, -0.12, len + 0.12, FOOT, 1.15, 0.12); k.box(LS, -0.2, len + 0.2, 1.15, 1.35, 0, 0.2, ['back'], 1, 0.8); paint(null, 0.96); storey(M, len, 1.35, yf, gs, 0.7, { lit: 0, blinds: 0.05, mull: 'iron' });
   if (lod < 2) for (const g of gs) { const r0 = g.w / 2, ys = g.y1 - r0, N = lod ? 10 : 20, ring = (q: number, d: number) => Array.from({ length: N + 1 }, (_, j) => { const h = Math.PI * (1 - j / N); return [g.c + q * Math.cos(h), ys + q * Math.sin(h), d] as V3; });
     paint(null, 1); k.strip(LS, ring(r0, 0.16), ring(r0 + 0.5, 0.16)); k.strip(LS, ring(r0 + 0.5, 0), ring(r0 + 0.5, 0.16), true); k.strip(LS, ring(r0, 0), ring(r0, 0.16)); k.box(LS, g.c - 0.35, g.c + 0.35, g.y1 - 0.1, g.y1 + 0.85, 0, 0.32, ['back'], 1, 0.8);
     // the bronze grille before the glass
