@@ -1109,7 +1109,8 @@ async function main() {
   // ?weather=clear|overcast|rain: boards pin one preset on every tier (exteriors). It swaps the sky picture and the IBL;
   // the sun light and its glare are not weather-aware yet. A new game's mission weather still overrides it.
   const wq = params.get('weather'); if (wq === 'clear' || wq === 'overcast' || wq === 'rain') worldClock.weather = wq;
-  let airNow: number | null = null; // the climate's dry air, eased from hour to hour
+  let slowT = 0, airK = 1.2e-4, mistK = 0; const AIR = params.get('air') !== '0', WIND = params.get('wind') !== '0';
+  const weatherMs = { sum: 0, frames: 0 }; let airNow: number | null = null; // the climate's dry air, eased from hour to hour
   climate.on = !wq && params.get('climate') !== '0'; if (climate.on) weather.history = wetAt; // the real summer of 1974, hour by hour (world/climate.ts), unless a board pins the weather
   const nightOverride = params.has('night') ? Number(params.get('night')) : null;
   if (params.has('lit')) facadeUniforms.litScale.value = Number(params.get('lit'));
@@ -1164,7 +1165,7 @@ async function main() {
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && links.pending() === 0 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
   };
-  Object.assign(debug, { climate, weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
+  Object.assign(debug, { weatherMs, climate, weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, windblown, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
   (debug as Record<string, unknown>).gi = gi; (debug as Record<string, unknown>).contact = contact; (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
@@ -1830,6 +1831,7 @@ async function main() {
     setVehicleEnvironmentIntensity(1 - 0.88 * light.lightsOn); // vehicles: 1 by day … 0.12 at night
     atmosphere.updateEnvironment(renderer);
     // weather: one state for the streets, the rain, the sound and the clothes (world/weather.ts). Dry: a few compares
+    const wt0 = performance.now();
     if (playing || ui.state === 'cutscene' || frameCount === 0) {
       const sky = updateClimate(worldClock, missions?.active?.def.requires?.weather); if (sky && sky.kind === 'rain') weather.intensity = sky.rain;
       updateWeather(dt);
@@ -1848,17 +1850,21 @@ async function main() {
       if (wet > 0 && wetU.ssr.value > 0) streetGlow.update(dt, camera, storefronts.list, lightsOnLevel, light.lightsOn);
       rain.update(rainOutside, wetU.sky.value as THREE.Color, 0.8);
       if (steam.enabled && rainOutside > 0.5) {
-        steamCars.length = 0; if (sim && simReady) for (const v of sim.vehicles) if (Math.abs(v.x - camera.position.x) < 130 && Math.abs(v.z - camera.position.z) < 130) steamCars.push(v);
-        for (const c of driving?.cars ?? []) { const b = c.v.body.translation(), l = c.v.body.linvel(), speed = Math.hypot(l.x, l.z); if (speed > 1.5 && Math.abs(b.x - camera.position.x) < 60 && Math.abs(b.z - camera.position.z) < 60) steamCars.push({ x: b.x, y: b.y, z: b.z, yaw: Math.atan2(-l.x, -l.z), speed }); }
+        steamCars.length = 0; if (steam.stats.inView && sim && simReady) for (const v of sim.vehicles) if (Math.abs(v.x - camera.position.x) < 130 && Math.abs(v.z - camera.position.z) < 130) steamCars.push(v);
+        if (steam.stats.inView) for (const c of driving?.cars ?? []) { const b = c.v.body.translation(), l = c.v.body.linvel(), speed = Math.hypot(l.x, l.z); if (speed > 1.5 && Math.abs(b.x - camera.position.x) < 60 && Math.abs(b.z - camera.position.z) < 60) steamCars.push({ x: b.x, y: b.y, z: b.z, yaw: Math.atan2(-l.x, -l.z), speed }); }
         camera.updateMatrixWorld();
         steam.update(dt, camera, { minutes: worldClock.minutes, wet, rain: wetU.rain.value as number, wind: rain.wind.value as THREE.Vector2, lampsOn: light.lightsOn, sun: atmosphere.sun, sunDir: atmosphere.lightDir, sky: wetU.sky.value as THREE.Color, fog, signs: storefronts.list, cars: steamCars, sunBlocked });
       } else steam.hide();
-      if (params.get('wind') !== '0') windblown.update(dt, camera.position, rain.wind.value as THREE.Vector2, params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength), wet, !insideKind);
+      if (WIND) windblown.update(dt, camera.position, rain.wind.value as THREE.Vector2, params.has('wind') ? Number(params.get('wind')) : windiness(worldClock.date, wetU.rain.value as number, storm.strength), wet, !insideKind);
+      // the hour's own numbers, five times a second (0 frozen clock: every frame, for boards)
+      const slow = (slowT -= dt) <= 0 || worldClock.scale === 0; if (slow) { slowT = 0.2;
       const hot = params.has('hot') ? Number(params.get('hot')) : sky ? heatOf(sky.high) : hotDay(worldClock.date);
-      heat.k.value = heatAt(hot, worldClock.minutes, wet, atmosphere.overcast) * (insideKind ? 0 : 1); if (heat.k.value > 0) { heat.time.value = (heat.time.value + dt) % 3600; heat.ground.value = heightAt(camera.position.x, camera.position.z); }
-      if (params.get('air') !== '0') updateGroundFog(params.has('fog') ? Number(params.get('fog')) : dawnFogAt(worldClock.date, worldClock.minutes, wetU.rain.value as number), camera.position, dt);
-      const dryAir = sky && !params.has('hot') ? airAt(worldClock.date, worldClock.minutes) : null; airNow = dryAir === null ? null : airNow === null || worldClock.scale === 0 ? dryAir : airNow + (dryAir - airNow) * Math.min(1, dt / 15);
-      if (params.get('air') !== '0') updateHaze(camera.matrixWorldInverse, fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot, airNow), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, atmosphere.overcast, camera.position.y, atmosphere.hdri);
+      heat.k.value = heatAt(hot, worldClock.minutes, wet, atmosphere.overcast) * (insideKind ? 0 : 1); if (heat.k.value > 0) { heat.ground.value = heightAt(camera.position.x, camera.position.z); }
+      if (AIR) updateGroundFog(params.has('fog') ? Number(params.get('fog')) : dawnFogAt(worldClock.date, worldClock.minutes, wetU.rain.value as number), camera.position, 0.2);
+      const dryAir = sky && !params.has('hot') ? airAt(worldClock.date, worldClock.minutes) : null; airNow = dryAir === null ? null : airNow === null || worldClock.scale === 0 ? dryAir : airNow + (dryAir - airNow) * (0.2 / 15);
+      airK = hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot, airNow); mistK = mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation); }
+      if (heat.k.value > 0) heat.time.value = (heat.time.value + dt) % 3600;
+      if (AIR) updateHaze(camera.matrixWorldInverse, fog, airK, mistK, heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, atmosphere.overcast, camera.position.y, atmosphere.hdri);
       // the day's clouds change only by night, when every set shows the same picture
       if (sky) clouds = cloudPin ?? sky.clouds; // (HdriSky fades from one to the next)
       else if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
@@ -1866,6 +1872,7 @@ async function main() {
       if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
       updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); { const c = cloudCover(clouds, atmosphere.overcast); atmosphere.cloudCover = worldClock.scale === 0 ? c : atmosphere.cloudCover + (c - atmosphere.cloudCover) * Math.min(1, dt / 12); } // baked lighting reads it
     });
+    weatherMs.sum += performance.now() - wt0; weatherMs.frames++; // tools/weather/cpu.ts
     facadeUniforms.night.value = nightOverride ?? light.night;
     facadeUniforms.minutes.value = worldClock.minutes;
     parks.update(dt, camera.position, camera);

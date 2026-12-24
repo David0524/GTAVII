@@ -127,10 +127,10 @@ export class WetMap {
   /** whole: finish now (boot, a teleport) */
   update(x: number, z: number, whole = false) {
     const away = Math.max(Math.abs(x - this.cx), Math.abs(z - this.cz));
-    if (!this.job && away > 40) this.start(x, z);
+    if (!this.job && away > 56) this.start(x, z);
     if (!this.job) return;
     const t0 = performance.now(), all = whole || away > WET_SPAN / 2;
-    do { if (this.step()) break; } while (all || performance.now() - t0 < 0.7);
+    do { if (this.step()) break; } while (all || performance.now() - t0 < (away > 85 ? 0.6 : 0.08)); // (a walk has half a minute for it; only a fast car is in a hurry)
     this.stats.ms += performance.now() - t0;
   }
   private start(x: number, z: number) {
@@ -148,7 +148,7 @@ export class WetMap {
     }
     this.kerb.fill(-KERB_OUT); this.near.fill(0xffff); this.cross.fill(0); this.job = { ox, oz, base: heightAt(x, z), segs, seg: 0, row: 0 }; this.cx = Math.round(x); this.cz = Math.round(z);
   }
-  /** one segment, or 8 rows of heights; true when the map is live */
+  /** one segment, or a row of heights; true when the map is live */
   private step(): boolean {
     const j = this.job!, N = WET_N, C = WET_CELL;
     if (j.seg < j.segs.length) {
@@ -164,7 +164,7 @@ export class WetMap {
       }
       return false;
     }
-    const half = THREE.DataUtils.toHalfFloat, end = Math.min(N, j.row + 8);
+    const half = THREE.DataUtils.toHalfFloat, end = Math.min(N, j.row + 1);
     for (; j.row < end; j.row++) for (let i = 0; i < N; i++) {
       const o = j.row * N + i, d = Math.max(-KERB_OUT, Math.min(this.kerb[o], ISLANDS.length ? islandDistance(j.ox + (i + 0.5) * C, j.oz + (j.row + 0.5) * C, KERB_OUT + 8) : 99));
       this.next[o * 4] = half(encodeKerb(d));

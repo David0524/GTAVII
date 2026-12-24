@@ -44,7 +44,11 @@ export function skyAt(date: string, minutes: number): Sky {
 const muggy = (n: number) => dayAt(n)[4] >= 90 && [10, 13, 16].some((h) => parseInt(hourOf(n, h, 2), 36) < 9);
 /** The dry air's extinction per metre. Ordinary days are clear whatever the airport logged (it wrote down smoke and haze on most of them; the owner
  *  saw dust in the air); thin high cloud and gray days have a little more; the few muggy ones follow the record */
+let airSeen = '', airWas = 0;
 export function airAt(date: string, minutes: number): number {
+  const key = date + Math.floor(minutes); if (key === airSeen) return airWas; airSeen = key; return (airWas = airNow(date, minutes));
+}
+function airNow(date: string, minutes: number): number {
   const s = skyAt(date, minutes), near = (c: number, w: number) => Math.exp(-(((minutes / 60 - c) / w) ** 2)), rush = 0.3e-4 * Math.min(1, near(8.4, 1.4) + near(17.8, 1.9));
   if (muggy(number(date))) return Math.min(2.5e-4, Math.max(1.9e-4, (0.35 * 3.9) / s.sight) + rush); // (oversight's cap: heat shows by light and shimmer, not by a veil)
   return (s.kind !== 'clear' ? 1.5e-4 : s.clouds === 'high' ? 1.5e-4 : 1.05e-4) + rush;
@@ -69,11 +73,13 @@ export function wetAt(date: string, minutes: number): number {
 }
 
 /** what the climate does now, for main and the debug handle */
-export const climate = { on: true, now: null as Sky | null, wrote: null as WeatherKind | null, held: -1, at: -1 };
+export const climate = { on: true, now: null as Sky | null, wrote: null as WeatherKind | null, held: -1, at: -1, seen: { m: -1, d: '', order: null as readonly string[] | null | undefined } };
 /** Per frame while the game runs. `order`: the weathers the running mission allows (its `requires.weather`), if any. */
 export function updateClimate(clock: { date: string; minutes: number; weather: WeatherKind }, order: readonly string[] | null | undefined): Sky | null {
   const c = climate; if (!c.on) return (c.now = null);
-  const at = number(clock.date) * 1440 + clock.minutes, jump = c.at < 0 || Math.abs(at - c.at) > 5; c.at = at;
+  // nothing can have changed within one minute of the clock: two compares of a frame's cost in all others
+  if (c.now && clock.minutes === c.seen.m && clock.date === c.seen.d && clock.weather === c.wrote && order === c.seen.order) return c.now;
+  c.seen = { m: clock.minutes, d: clock.date, order }; const at = number(clock.date) * 1440 + clock.minutes, jump = c.at < 0 || Math.abs(at - c.at) > 5; c.at = at;
   let s = skyAt(clock.date, clock.minutes);
   if (jump) { if (c.held > at + 240 || c.held < at) c.held = -1; } else if (c.wrote !== null && clock.weather !== c.wrote) c.held = at + 180; // somebody else set it
   if (order?.length && !order.includes('any')) {
@@ -82,4 +88,4 @@ export function updateClimate(clock: { date: string; minutes: number; weather: W
   clock.weather = c.wrote = s.kind; return (c.now = s);
 }
 /** keep what the clock says now for this many game minutes (a new game's opening) */
-export function holdClimate(clock: { date: string; minutes: number }, minutes: number): void { climate.at = number(clock.date) * 1440 + clock.minutes; climate.held = climate.at + minutes; climate.wrote = null; }
+export function holdClimate(clock: { date: string; minutes: number }, minutes: number): void { climate.at = number(clock.date) * 1440 + clock.minutes; climate.held = climate.at + minutes; climate.wrote = null; climate.now = null; }
