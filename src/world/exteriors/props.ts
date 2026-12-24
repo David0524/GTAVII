@@ -12,6 +12,7 @@
  * Printed matter is an atlas (tools/exteriors/papers.py, the game's parody mastheads and headlines).
  */
 import { Kit, frame, type MatKey } from './kit';
+import { AREA_CLUTTER } from './areaClutter';
 import { SLICE_CLUTTER } from './curbClutter';
 import { GLYPHS } from './glyphs';
 import { pavePool } from './facade';
@@ -823,7 +824,7 @@ export const PLACED_FRONTS: PropPlacement[] = [{ id: 'pennentrance', x: -863.07,
  *  the terrain (the kerb is added here). */
 export function placedGroups(ground: (x: number, z: number) => number): { id: string; key: string; far: number; items: PropPlacement[] }[] {
   const cell = (x: number, z: number, m: number) => `${Math.floor(x / m)}_${Math.floor(z / m)}`, by = new Map<string, PropPlacement[]>();
-  SLICE_CLUTTER.forEach(([id, x, z, yaw], i) => { const q = cell(x, z, 100), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
+  [...SLICE_CLUTTER, ...AREA_CLUTTER].forEach(([id, x, z, yaw], i) => { const q = cell(x, z, 100), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
   return [...PLACED_FRONTS.map((f) => ({ id: f.id as string, key: cell(f.x, f.z, 200), far: 400, items: [f] })), ...[...by].map(([q, items]) => ({ id: `clutter_${q}`, key: cell(items[0].x, items[0].z, 200), far: 80, items }))];
 }
 
