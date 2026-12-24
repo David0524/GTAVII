@@ -60,6 +60,7 @@ const five487 = spec('fifth487', '487 Fifth Avenue', '487 Fifth Avenue', 4267, [
 five487.faces = [...five487.faces.slice(0, 3), { a: [20.6, -1496.2], b: [20.6, -1511.3], kind: 'party', from: 13 }]; // the tower's own; the map's shell goes by its outline
 { const b = five487.build!; five487.build = (k, oy, lod, t) => { b(k, oy, lod, t); slab(k, oy, lod, t, { top: 134, ring: [[0, 0], [0, 0], [0, 0], [0, 0]], faces: [{ a: [20.6, -1496.2], b: [20.6, -1511.3], from: 13 }] }, BLACK, 4870); slab(k, oy, lod, t, box(7.15, 24, -1489.2, -1495.7, 62, [], []), BLACK, 4871); }; five487.cut = { ring: RING_487, h: 134 }; }
 
+const BUSH_REAR: P2[] = [[-440.55, -1501.4], [-440.45, -1474.16], [-470.63, -1474.14], [-470.64, -1479.06], [-470.69, -1491.59], [-467.85, -1491.59], [-467.89, -1501.4]];
 const base = (mat: MatKey, arched: number, h: number, n: number): FloorSpec[] => [{ kind: 'arched', h: arched, mat, trim: LS, w: 2.2, sill: 0.5, head: arched - 0.6, courseAbove: 0.4 }, ...Array.from({ length: n }, (_, i): FloorSpec => ({ kind: 'paired', h, mat, trim: LS, w: 1.05, sill: 0.8, head: h - 0.7, surround: false, ...(i === n - 1 ? { courseAbove: 0.35 } : {}) }))];
 const at = (parts: TowerPart[], h: Record<number, number>): TowerPart[] => parts.map(([id, h0, ring]) => [id, h[id] ?? h0, ring]);
 const STEPPED = [
@@ -75,6 +76,10 @@ const STEPPED = [
   tower({ id: 'sixth1065', name: '1065 Avenue of the Americas', address: '1065 Avenue of the Americas', parts: SIXTH_39, gameId: 4603, storey: 3.6, bay: 3.0, wall: LS, tint: [0.92, 0.92, 0.9], seed: 1065, kind: 'office', fronts: [
     [-348.55, -1411.9, -348.57, -1424.48, [[3.64, 0.95, 15], [9.6, 0.95, 11]]], [-376.53, -1394.64, -348.52, -1394.69, [[2.87, 0.95, 4], [12.04, 1.6, 13]]], [-348.52, -1394.69, -348.55, -1411.9, [[2.98, 0.95, 3], [8.94, 0.95, 0], [14.89, 0.95, 14]]],
     [-409.3, -1394.58, -376.53, -1394.64, [[4.54, 0.95, 4], [11.85, 0.95, 16], [19.12, 0.95, 4], [27.3, 0.95, 17]]], [-387, -1454.61, -409.39, -1454.58, [[4.68, 0.95, 17], [8.39, 0.95, 12], [12.12, 0.95, 4], [19.59, 0.95, 11]]]] }),
+  // 130 W 42nd behind its front (towers.ts): the map has the whole lot at 129 m and no east wall, because it had the telephone company's wing as high; the laser survey shows a tower 32 m deep and 44 m of loft building on 41st Street
+  tower({ id: 'bush_rear', name: '130 West 42nd Street, sides and rear', address: '129 West 41st Street', gameId: 3705, storey: 4.0, bay: 3.0, wall: 'brick', tint: [1.05, 1.3, 1.3], seed: 130, deep: true, base: base(LS, 5.6, 3.8, 1), parts: [
+    [3705, 44, BUSH_REAR], [0, 128.7, [[-440.72, -1533.1], [-440.6, -1501.44], [-455.45, -1501.44], [-455.55, -1533.1]]]], fronts: [
+    [-470.63, -1474.14, -440.45, -1474.16, [[6, 0.95, 16], [15, 1.6, 13], [24.5, 0.95, 12]]]] }),
   // 330 Madison Avenue (1965) and 5 East 42nd Street (1968); the map's outlines, the laser survey's heights
   tower({ id: 'madison330', name: '330 Madison Avenue', address: '330 Madison Avenue', parts: at(MADISON_330, { 4272: 74, 4273: 36, 4274: 150, 4275: 62, 4276: 64, 4277: 60, 4278: 53, 4279: 158, 4280: 43 }), gameId: 4278, storey: 3.7, bay: 2.6, wall: LS, tint: [0.8, 0.79, 0.75], seed: 330, kind: 'office', fronts: [
     [70.36, -1564, 120.32, -1564.42, [[4.37, 0.95, 1], [13.11, 0.95, 7], [23.78, 1.6, 13], [33.4, 0.95, 1], [42.41, 0.95, 7]]], [120.32, -1564.42, 120.03, -1599.1, [[4.33, 0.95, 3], [13, 0.95, 10], [18.26, 0.95, 11], [26.93, 0.95, 7]]], [120.03, -1599.1, 119.81, -1625.74, [[5.74, 0.95, 21], [9.99, 0.95, 1], [16.65, 0.95, 14], [25.4, 0.95, 1]]],
@@ -85,6 +90,7 @@ const STEPPED = [
 /** One Astor Plaza (1972): a tower of pale piers with wings on all four sides over a low front on the square; the map's outlines, its fins left out */
 const astor = spec('astor1515', '1515 Broadway', '1515 Broadway', 4256, [[-624.6, -1750]], [box(-705.4, -671.9, -1726.7, -1778.1, 205, [0, 26, 0, 0], [[[20.9, 0], [14, 4]], undefined, [[15, 13], [22.3, 7]], undefined]), open(box(-714.1, -705.4, -1741, -1766, 205, [], []), 1), open(box(-671.9, -663.3, -1741, -1766, 205, [26, 26, 26, 0], []), 3),
   open(box(-671.85, -624.3, -1721.9, -1784.3, 26.5, [], [[[21.2, 13], [33, 12]], [[5.5, 17], [11.4, 8], [22.9, 2], [27.8, 1], [35.7, 14], [43.6, 16]], [[8.4, 17], [18.5, 12], [26, 0]], undefined]))], PALE, 1515, [-719.6, -624, -1784.6, -1721], 'bbox');
+STEPPED.flat().filter((q) => q.id === 'bush_rear').forEach((q) => { q.cut = { ring: [[-440.67, -1533.65], ...BUSH_REAR.slice(1), [-455.48, -1501.44], [-455.59, -1533.65]].flat(), h: 129 }; });
 const list = [phone, astor, wing, eleven33, five487, broadway, ...STEPPED.flat()];
 { // the name, small and plain, on a marble band over the shops (narrative: brand.knell_telephone)
   const build = phone.build!; phone.build = (k, oy, lod, t) => { build(k, oy, lod, t); for (const f of phone.faces.slice(1, 3)) { const { fr, L } = t.frameFor(f.a, f.b, oy), w = 5.6, y = SHOP + 0.25, s = L / 2; k.f = fr; paint(MARBLE.col, 0.95); k.box(LS, s - w, s + w, y, y + 1.3, -0.7, 0.12, ['back'], 1, 0.85); paint([0.025, 0.07, 0.24], 1); say(k, R, 'KNELL TELEPHONE', s, y + 0.34, 0.135, 0.62, 0.1); k.resetState(); } }; }
