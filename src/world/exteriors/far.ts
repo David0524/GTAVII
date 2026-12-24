@@ -29,10 +29,11 @@ export function buildFar(spec: BuildingSpec, oy0: number): Partial<Record<MatKey
   const blank = () => { k.uvMap = () => [0, -5]; };
   const flat = (pts: [number, number][], y: number, c: V3) => { for (const t of earclip(pts)) { const q = t.map((i) => [pts[i][0], y, pts[i][1]] as V3), up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; k.farRoof(up ? q : [q[0], q[2], q[1]], c); } };
   if (spec.build && (spec.distant || spec.ownFar)) return buildHeroBuilding(spec, oy0, { lod: 2, night: true, part: 'distant' }).kit.finish(); // (its faces are only its foot)
+  if (spec.keepFar) return buildHeroBuilding(spec, oy0, { night: true, lod: 2 }).kit.finish();
   if (spec.lot) return {}; // (the fire site is low walls and weeds: its own LOD2 is as light)
   if (spec.mass) {
     for (const m of spec.mass.masses) {
-      const st = m.storey ?? spec.mass.storey, bay = m.bay ?? spec.mass.bay, c: V3 = m.kind === 'curtain' ? [0.05, 0.042, 0.035] : tone('limestone_smooth', spec.tint);
+      const st = m.storey ?? spec.mass.storey, bay = m.bay ?? spec.mass.bay, c: V3 = m.kind === 'curtain' ? [0.05, 0.042, 0.035] : tone(spec.mass.wall ?? 'limestone_smooth', spec.tint);
       for (const w of massWalls(spec.mass.masses, m)) { const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); k.f = fr; face++; const mg = Math.min(1.1, L * 0.08); quad(c, L, w.from < 1 ? -3 : w.from - 0.3, m.h + 0.5, 0, Math.round((L - 2 * mg) / bay), mg, (w.from < 1 ? -3 : w.from - 0.3) / st + 400, (m.h + 0.5) / st + 400);
         if (m.kind === 'campanile' && L > 15) { k.resetState(); loggiaAndClock(k, L, m.h, 2); } }
       flat(m.ring, oy + m.h, [0.06, 0.06, 0.058]); if (m.kind === 'campanile') campanileTop(k, m.ring, m.h, oy, 2);
