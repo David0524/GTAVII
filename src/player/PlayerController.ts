@@ -3,7 +3,7 @@ import RAPIER from '../shared/rapier';
 import type { Physics } from '../physics/Physics';
 import type { Input } from '../input/Input';
 import { heightAt } from '../shared/terrain';
-import { GROUPS } from '../shared/physicsGroups';
+import { GROUPS, NOT_GLASS } from '../shared/physicsGroups';
 
 /**
  * Third-person on-foot controller: Rapier kinematic character controller on a capsule.
@@ -176,7 +176,7 @@ export class PlayerController {
     if (this.step) { const k = Math.min(h, this.step.t); sx = this.step.vx * k; sz = this.step.vz * k; if ((this.step.t -= h) <= 0) this.step = null; }
     let gx = want.x + sx, gz = want.z + sz;
     if (this.people.length) [gx, gz] = aroundPeople(this.pos.x, this.pos.z, gx, gz, this.people, 1.5 * h);
-    this.kcc.computeColliderMovement(this.collider, { x: gx, y: want.y, z: gz });
+    this.kcc.computeColliderMovement(this.collider, { x: gx, y: want.y, z: gz }, undefined, NOT_GLASS);
     const m = this.kcc.computedMovement();
     this.grounded = this.kcc.computedGrounded();
     // on a slope the capsule's round bottom touches uphill of its centre, so the point under the centre (pos) rides
