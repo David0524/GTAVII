@@ -125,9 +125,23 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
         const h = W.castRay(new R.Ray({ x: k.x, y: y + 5, z: k.z }, { x: 0, y: -1, z: 0 }), 20, true, undefined, undefined, undefined, v.physics?.body); if (h) y = y + 5 - (h.timeOfImpact ?? h.toi);
         if (last) A.path += Math.hypot(k.x - last.x, k.z - last.z); last = { x: k.x, z: k.z }; v.setPose({ x: k.x, y: y + 0.6, z: k.z, yaw: k.yaw }); }; f(); return 'ok'; }, t);
     if (ok !== 'ok') return { ok: false, why: ok };
-    let S = null, over = false; while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 4000) { await sleep(700); if (stop && await stop()) { over = true; break; } S = await ev(() => ({ d: window.__ai.d, state: window.__ai.state, path: window.__ai.path, seen: window.__ai.seen })); if (S.seen && (S.d < radius || S.state === 'arrived')) { over = true; break; } if (!S.seen && (await gameT()) - g0 > 20) break; }
+    let S = null, over = false, tr = 0; while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 4000) { await sleep(700); if (stop && await stop()) { over = true; break; } S = await ev(() => ({ d: window.__ai.d, state: window.__ai.state, path: window.__ai.path, seen: window.__ai.seen })); if (process.env.BOT_TRACE && Date.now() - tr > 10000) { tr = Date.now(); const c = await ev(() => { const o = window.__T74.driving?.car?.v?.object.position; return o && [Math.round(o.x), Math.round(o.z)]; }); console.log('  trace drive', JSON.stringify({ gs: Math.round((await gameT()) - g0), at: c, left: Math.round(S.d), path: Math.round(S.path), state: S.state })); } if (S.seen && (S.d < radius || S.state === 'arrived')) { over = true; break; } if (!S.seen && (await gameT()) - g0 > 20) break; }
     S = await ev(() => { const a = window.__ai; a.on = false; window.__T74.sim.stopAgent?.('bot', 'remove'); return { d: a.d, path: Math.round(a.path), state: a.state, seen: a.seen }; });
     const s = Math.round((await gameT()) - g0); return over ? { ok: true, path: S.path, s } : { ok: false, why: S.seen ? `${S.d.toFixed(0)} m short after ${s} game s` : 'the debug driver never appeared', path: S.path, s };
+  };
+
+  /** The last metres in the car with the player's own keys: W, A, D, and S to stop. At a walking pace; never faster than 5 m/s. */
+  const creep = async (t, { radius = 9, budget = 40, stop = null } = {}) => {
+    const g0 = await gameT(), w0 = Date.now(), held = new Set(); let S = null, x0 = null, path = 0, near = 1e9, still = 0;
+    const set = async (k, on) => { if (on === held.has(k)) return; await p.keyboard[on ? 'down' : 'up'](k); held[on ? 'add' : 'delete'](k); };
+    try { while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 5000) {
+      if (stop && await stop()) return { ok: true, early: true, path: Math.round(path) };
+      S = await ev((q) => { const v = window.__T74.driving?.car?.v; if (!v) return null; const o = v.object.position, y = new window.__T74.THREE.Euler().setFromQuaternion(v.object.quaternion, 'YXZ').y, dx = q.x - o.x, dz = q.z - o.z; return { x: o.x, z: o.z, d: Math.hypot(dx, dz), ahead: -Math.sin(y) * dx - Math.cos(y) * dz, right: Math.cos(y) * dx - Math.sin(y) * dz, v: v.speed }; }, t);
+      if (!S || S.__err) return { ok: false, why: 'not in a car' }; if (x0) path += Math.hypot(S.x - x0.x, S.z - x0.z); x0 = S; near = Math.min(near, S.d);
+      if (S.d < radius) { await set('KeyW', false); await set('KeyA', false); await set('KeyD', false); await set('KeyS', S.v > 0.8); if (S.v <= 0.8) return { ok: true, path: Math.round(path), d: S.d }; await sleep(120); continue; }
+      if (S.ahead < -3 && S.d > near + 4) return { ok: false, why: `went past, ${near.toFixed(0)} m at the nearest`, path: Math.round(path) };
+      const a = Math.atan2(S.right, Math.max(0.1, S.ahead)); await set('KeyA', a < -0.12); await set('KeyD', a > 0.12); await set('KeyS', S.v > 6.5); await set('KeyW', S.v < 4); if (S.v < 0.3) { if (++still > 60) return { ok: false, why: `does not move, ${S.d.toFixed(0)} m off`, path: Math.round(path) }; } else still = 0; await sleep(120);
+    } return { ok: false, why: `${S?.d?.toFixed(0)} m short`, path: Math.round(path) }; } finally { for (const k of [...held]) await set(k, false); }
   };
 
   /** A fist fight: up to the nearest of them and V until nobody is standing. */
@@ -139,5 +153,5 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
       if (snap && !seen && d < 3) { seen = true; await aim(); await snap(); continue; } // face to face: what the player sees as it starts
       if (d > 2.2) { await ev(() => { const f = window.__foe(); if (f) window.__near = f; }); const f = await ev(() => window.__near); if (f) await walkTo({ x: f.x, z: f.z }, { radius: 1.4, budget: 6, run: false, route: false, stop }); await aim(); } else if (d > 1.5) { await p.keyboard.down('KeyW'); await sleep(Math.min(700, d * 180)); await p.keyboard.up('KeyW'); } else { await tap('KeyV'); blows++; await sleep(250); } } return { ok: false, why: `not over after ${budget} game s and ${blows} blows` }; } finally { await p.keyboard.up('KeyW'); await ev(() => { window.__pilot.on = false; }); }
   };
-  return { install, walkTo, goIn, goOut, ride, drive, fight, where, inRoom, roomPoint, bareIn };
+  return { install, walkTo, goIn, goOut, ride, drive, creep, fight, where, inRoom, roomPoint, bareIn };
 };
