@@ -1,5 +1,5 @@
 diff --git a/src/main.ts b/src/main.ts
-index dbcc1880..cd0d0d9d 100644
+index dbcc18802..cd0d0d9d0 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -660,6 +660,7 @@ async function main() {
@@ -11,7 +11,7 @@ index dbcc1880..cd0d0d9d 100644
    const storeActiveLead = () => { const a = party.active; a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
    registerSection<WeatherSave | null>({ name: 'weather', version: 1, migrations: {}, empty: () => null });
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index 1b3ccfdb..68992fc6 100644
+index 1b4bc4f34..39e3ff075 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
 @@ -69,7 +69,7 @@ export function heroCuts(): HeroCut[] {
@@ -29,10 +29,10 @@ index 1b3ccfdb..68992fc6 100644
  
 +const FLOOD_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('flood') === '1';
 +
- interface Installed { behind?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+ interface Installed { behind?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; /** its LOD0, waiting for or standing in the shared close-up set */ nearArrays?: Partial<Record<MatKey, Arrays>> | null; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
  
  const anyLod0 = (chunks: ReadonlySet<string>, lod0: (key: string) => boolean) => { for (const k of chunks) if (lod0(k)) return true; return false; };
-@@ -123,6 +125,10 @@ export class ExteriorHeroes {
+@@ -126,6 +128,10 @@ export class ExteriorHeroes {
    private next: { set: MergedSet; ids: Set<string>; frames: number; done(): void } | null = null;
    private building: Promise<void> = Promise.resolve(); private nextBuild: Promise<void> | null = null; private frame = 0;
    stats = { built: 0, tris: 0, failed: 0 };
@@ -43,33 +43,33 @@ index 1b3ccfdb..68992fc6 100644
  
    constructor(private host: HeroHost) {
      this.worker = new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' });
-@@ -132,6 +138,7 @@ export class ExteriorHeroes {
+@@ -133,6 +139,7 @@ export class ExteriorHeroes {
+     // the materials (and their textures) start loading now, not when the first hero's arrays arrive: a hero's chunk
      // draws its lod1 shell until the hero is installed (World), so the wait is visible as lower detail
      for (const key of Object.keys(EXT_MATS) as MatKey[]) if (!(host.lod === 2 && key === 'roadgrime')) void this.material(key).catch(() => undefined);
-     this.worker.postMessage({ kind: 'road', lod: host.lod, terrainUrl, streetsUrl: new URL(`${host.base}streets.json`, location.href).href, bbox: ROAD_BBOX } satisfies HeroJob);
-+    for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of ['distant', 'flood'] as const) if (parts.some((p) => HERO_BUILDINGS[p][part])) this.worker.postMessage({ kind: 'hero', id, lod: 2, part, terrainUrl, seed: 7 } satisfies HeroJob);
++    for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of ['distant', 'flood'] as const) if (parts.some((p) => HERO_BUILDINGS[p][part])) this.worker.postMessage({ kind: 'hero', id, lod: 2, part, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob);
      void this.placeFronts().catch((e) => console.warn('exteriors fronts', e));
    }
  
-@@ -205,6 +212,8 @@ export class ExteriorHeroes {
+@@ -206,6 +213,8 @@ export class ExteriorHeroes {
        this.heroIds.add(h.id); this.changed();
      }
      for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
 +    for (const [id, g] of this.distant) g.visible = !(this.heroIds.has(id) && this.heroes.get(id)?.group?.visible);
 +    if (this.floods.length) { const on = (this.host.lightsOn?.value ?? 0) > 0.25 && (FLOOD_ON || this.floodlit()); for (const g of this.floods) g.visible = on; }
      if (cam) this.updateNear(cam);
-     for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.near?.visible ? 32 : 0) | (h.mileShown ? 64 : 0) | (h.behind ? 128 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
+     for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.nearReady ? 32 : 0) | (h.mileShown ? 64 : 0) | (h.behind ? 128 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
      this.showMerged();
-@@ -457,6 +466,7 @@ export class ExteriorHeroes {
+@@ -491,6 +500,7 @@ export class ExteriorHeroes {
        loadReport.mark(`exteriors road dressing: ${r.stats.tris} tris, ${this.road.children.length} draws, ${r.stats.ms} ms in the worker`);
        return;
      }
 +    if (r.part) { const flood = r.part === 'flood', g = await this.meshes(`exteriors_${r.id}_${r.part}`, r.arrays, false, !flood); g.visible = !flood; this.host.parent.add(g); if (flood) this.floods.push(g); else this.distant.set(r.id, g); return; }
      const h = this.heroes.get(r.id); if (!h) return;
      if (r.detail) { // Ultra's close-up: draws only; the LOD1 casters keep casting
-       const near = await this.meshes(`exteriors_${r.id}_near`, r.arrays, false, false); h.nearBuilding = false;
+       h.nearBuilding = false; if (h.gone || !h.group) return;
 diff --git a/src/world/heroCut.ts b/src/world/heroCut.ts
-index fd7fa0e5..43dc0c80 100644
+index fd7fa0e57..43dc0c801 100644
 --- a/src/world/heroCut.ts
 +++ b/src/world/heroCut.ts
 @@ -12,7 +12,7 @@ import type { ChunkMeshes, MeshArrays } from './meshBuilder';
@@ -90,7 +90,7 @@ index fd7fa0e5..43dc0c80 100644
    mesh.props = cutNear(cutMesh(mesh.props, detailRects).m, outlines, 1.2); // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
    mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched
 diff --git a/src/world/heroWorker.ts b/src/world/heroWorker.ts
-index 5b559dd0..35cc09e6 100644
+index 5b559dd0a..35cc09e63 100644
 --- a/src/world/heroWorker.ts
 +++ b/src/world/heroWorker.ts
 @@ -15,13 +15,13 @@ import { loadTerrain, heightAt } from '../shared/terrain';
@@ -128,12 +128,12 @@ index 5b559dd0..35cc09e6 100644
    } catch (e) {
      (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, error: String(e) } satisfies HeroResult);
 diff --git a/tests/heroCut.test.ts b/tests/heroCut.test.ts
-index 06eacc0a..def9c6fe 100644
+index 33a2b36e8..ca1f9c03c 100644
 --- a/tests/heroCut.test.ts
 +++ b/tests/heroCut.test.ts
-@@ -49,7 +49,7 @@ for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.
-   assert.deepEqual(r.heroes, [id]);
-   assert.ok(r.shell && tris(r.shell) >= (spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
+@@ -51,7 +51,7 @@ for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.
+   const outlined = Object.entries(HERO_GROUPS).some(([o, ps]) => o !== id && ps.some((q) => HERO_BUILDINGS[q].cut && HERO_BUILDINGS[q].gameId === spec.gameId));
+   assert.ok(outlined || r.shell && tris(r.shell) >= (spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
    assert.equal(tris(plain.buildings) - tris(m.buildings), tris(r.shell!), 'every cut building triangle goes to physics');
 -  assert.equal(tris(m.buildingsLod1), tris(plain.buildingsLod1), 'the lod1 shell (the far LOD) is untouched');
 +  if (!cut.distant) assert.equal(tris(m.buildingsLod1), tris(plain.buildingsLod1), 'the lod1 shell (the far LOD) is untouched'); // (a landmark brings its own: tests/landmarkFar.test.ts)
@@ -142,7 +142,7 @@ index 06eacc0a..def9c6fe 100644
    assert.equal(again.shell, null, `${id}: a second cut finds nothing left`);
 diff --git a/tests/landmarkFar.test.ts b/tests/landmarkFar.test.ts
 new file mode 100644
-index 00000000..ce0edf87
+index 000000000..ce0edf875
 --- /dev/null
 +++ b/tests/landmarkFar.test.ts
 @@ -0,0 +1,18 @@
