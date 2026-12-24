@@ -39,6 +39,13 @@
       "text": "Prints to the Ticker, W 26th St",
       "to": "W 26th St & 7th Ave",
       "radius": 15
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Show the night editor the prints",
+      "script": "dlg.side_ticker_2",
+      "place": "W 26th St & 7th Ave"
     }
   ],
   "fail": [],

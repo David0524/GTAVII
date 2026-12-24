@@ -260,10 +260,13 @@ S("dlg.m28_walk_b", "M28 escort leg 2: Broadway & W 32nd to Herald Square. The c
   (ODE, "proud", "Who owns the Tenderloin, Mr. Arce?"),
   (T, "quiet", "Today? You do."))
 S("dlg.m28_operators", "M28 o4. (Delphine.) 34th & Seventh. The garment operators turn the corner with a union banner.",
+  L("l0", D, "inner", "The building's Teddy's fight. I came for the women nobody paid. I want every face."),
   (MCH, "flat", "Union lady said wait. Machines don't wait. We came."),
   (CAR, "warm", "You're Teddy's friend. The Fourth of July one. Ay, he told me nothing."),
   (D, "warm", "He tells everyone nothing, Mrs. Arce. It's how I knew he was honest."),
   (CAR, "proud", "Walk with us. Women in front. Men carry the banner. Men are good at carrying."))
+S("dlg.m28_sign", "M28 o5b. (Nick.) W 32nd St & 6th Ave. Marchers pass him with a bedsheet that says THE CORWIN IS OUR HOME. His inner voice.",
+  (N, "inner", "My name's on the building they're marching for. Eleni said read. So. I'll go and read."))
 S("dlg.m28_owner", "M28 o7. (Nick.) Herald Square. Nick walks through the crowd to Odessa. People recognise him. The noise drops.",
   (N, "uncertain", "Mrs. Pruitt. I'm Nikos Varelas. My name is on your building."),
   (ODE, "cold", "So you're the paper. You're shorter than the paper."),
