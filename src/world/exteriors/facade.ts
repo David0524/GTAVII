@@ -754,6 +754,15 @@ function lotShadow(k: Kit, spec: BuildingSpec, oy: number) { for (const w of spe
 export interface BuildResult { kit: Kit; holes: number }
 
 /** Build a hero building. `oy` is the sidewalk height at the facade (world y); `seed` varies lit windows. */
+/** On a slope the sidewalk falls away under a long front, whose walls end half a metre to a metre below its floor: a plain wall down into the ground
+ *  along every street face where that happens (two triangles a face, none on level ground). */
+function footWalls(k: Kit, spec: BuildingSpec, oy: number) {
+  if (!terrainLoaded()) return;
+  for (const face of spec.faces) { if (face.kind !== 'street' || face.from) continue; const { fr, L } = frameFor(face, oy); let low = 0;
+    for (let i = 0, n = Math.max(1, Math.ceil(L / 6)); i <= n; i++) { const s = (i * L) / n; low = Math.min(low, heightAt(fr.ox + fr.tx * s + fr.nx * 0.5, fr.oz + fr.tz * s + fr.nz * 0.5) + 0.15 - oy); }
+    if (low < -0.3) { k.f = fr; k.grime = 0.6; k.wall('stone', 0, L, low - 0.4, -0.3, -0.012); } }
+  k.resetState();
+}
 export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   night?: boolean; seed?: number; lod?: 0 | 1 | 2;
   /** interiors' sliceBays(heroId, faceIndex): doors and units per shop bay (engine's hook passes it) */
@@ -773,6 +782,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); if (opts.shadowProxy) massShadow(k, spec, oy); return { kit: k, holes: 0 }; }
+  if (!opts.part && !spec.base && !spec.lift) footWalls(k, spec, oy);
   if (spec.build) { spec.build(k, oy, LOD, TOOLS, opts.part); if (opts.part) { k.resetState(); return { kit: k, holes: 0 }; } k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };

@@ -36,9 +36,22 @@ const chunkOf = (gameId: number, [x0, x1, z0, z1]: number[]) => {
   for (const x of [(x0 + x1) / 2, x0 - 5, x1 + 5, x0 - 30, x1 + 30]) for (const z of [(z0 + z1) / 2, z0 - 5, z1 + 5, z0 - 40, z1 + 40]) { try { const c = chunkAt(x, z); if (c.data.buildings.some((b) => b.id === gameId)) return c; } catch { /* no such chunk */ } }
   return null;
 };
+/** new buildings on lots the map has empty (docs/exteriors/north_massing.json, "new"): no record and no shell to cut */
+const NEW = new Set((JSON.parse(fs.readFileSync('docs/exteriors/north_massing.json', 'utf8')) as { buildings: { building: number; new?: boolean }[] }).buildings.filter((b) => b.new).map((b) => b.building));
+const inRing = (r: ArrayLike<number>, x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
+/** fronts on a slope, seated level with the street their doors are on instead of on the outline's mean: checked against that sidewalk, in the
+ *  middle of the face named here (the street slopes along it) */
+const SEATED: Record<string, [[number, number], [number, number]]> = {
+  lordling: [[-36, -1240], [-36, -1285]], telephone: [[-352.4, -1480], [-352.4, -1525]], astor1515: [[-624.3, -1725], [-624.3, -1780]], telephone_wing: [[-439, -1533.7], [-423, -1533.7]], row947: [[-36.5, -1084.9], [-36.5, -1106.6]],
+};
 const boxOf = (r: [number, number][]) => [Math.min(...r.map((p) => p[0])), Math.max(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[1]))];
 for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.filter((q, k) => !k || !HERO_BUILDINGS[q].base)) test(`hero ${part === id ? id : `${id}/${part}`}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {
   const spec = HERO_BUILDINGS[part], cut = heroCuts().find((c) => c.id === id)!;
+  if (NEW.has(spec.gameId)) { // its lot must really be empty, or the old house would stand inside the new one
+    const x = (spec.bbox[0] + spec.bbox[1]) / 2, z = (spec.bbox[2] + spec.bbox[3]) / 2, c = chunkAt(x, z);
+    assert.ok(!c.data.buildings.some((b) => b.id === spec.gameId || inRing(b.rings[0], x - c.ox, z - c.oz)), `${part}: its lot is empty in the map`); return;
+  }
+  if (!spec.faces.length && parts[0] !== part) return; // a sign hung on another building's front: nothing of its own to cut
   const at = chunkOf(spec.gameId, spec.seat ? boxOf(spec.seat) : spec.bbox); // (one face of a block-wide store: its record lies with the whole outline)
   assert.ok(at, `game id ${spec.gameId} is in a chunk by its box`);
   const { data, ox, oz, mesh } = at;
@@ -49,7 +62,7 @@ for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.
   assert.deepEqual(r.heroes, [id]);
   // (a side of a building whose main group cuts the whole shell by its outline finds little left to cut)
   const outlined = Object.entries(HERO_GROUPS).some(([o, ps]) => o !== id && ps.some((q) => HERO_BUILDINGS[q].cut && HERO_BUILDINGS[q].gameId === spec.gameId));
-  assert.ok(outlined || r.shell && tris(r.shell) >= (spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
+  assert.ok(outlined || r.shell && tris(r.shell) >= (spec.mass ? 2 /* (its steps and set-back towers are not walls of the shell; heroShellLeft.test.ts looks for what is left) */ : spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
   assert.equal(tris(plain.buildings) - tris(m.buildings), tris(r.shell!), 'every cut building triangle goes to physics');
   assert.equal(tris(m.buildingsLod1), tris(plain.buildingsLod1), 'the lod1 shell (the far LOD) is untouched');
   // nothing of the cut shell is left inside the rects (all three corners inside)
@@ -61,6 +74,8 @@ for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.
   const oy = heroBaseY(spec); // the rule the worker builds by
   const board = g + rec!.height - SHELL_HEIGHT[part] + 0.15;
   const tol = spec.mass ? 0.6 : !spec.roof && spec.collapse === 'faces' ? 0.6 : 0.15; // a row front stands on the pavement along its own face; a deep lot on a slope has another mean; a landmark's block-wide outline likewise
-  assert.ok(Math.abs(oy - (g + 0.15)) < tol, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
+  const own = SEATED[part] ?? SEATED[id];
+  if (own) { const y = heightAt((own[0][0] + own[1][0]) / 2, (own[0][1] + own[1][1]) / 2) + 0.15; assert.ok(Math.abs(oy - y) < 0.15, `${id}: base ${oy.toFixed(2)} vs the sidewalk at its doors ${y.toFixed(2)}`); }
+  else assert.ok(Math.abs(oy - (g + 0.15)) < tol, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
   console.log(`# ${id}: cut ${r.shell ? tris(r.shell) : 0} shell tris; base ${oy.toFixed(2)} m, shell ground + kerb ${(g + 0.15).toFixed(2)}, board rule ${board.toFixed(2)} (rec height ${rec!.height.toFixed(1)}, LiDAR ${SHELL_HEIGHT[part]})`);
 });
