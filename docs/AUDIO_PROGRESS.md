@@ -1661,6 +1661,23 @@ Gameplay reported every punch, block, grab, slam, fall and broken bottle, and au
   hydrant's jet starts and stops with gameplay's `geyser`.
 - No voices: grunts are left to gameplay's barks. Nobody has listened to it yet.
 
+## Echo, floors and doors (24 December)
+
+- **Echo by street width** (`echo-check`, six places): the first echo arrives within 5 ms of what the nearer wall's
+  distance says, a street rings 0.9 to 1.5 s, and Bryant Park echoes 20 dB less. Fixed: the build-up ignored width. With
+  the same 20 m buildings, streets 12, 18, 30 and 45 m wide now go -9, -12, -17 and -21 dB. A tall avenue still echoes
+  about as much as a low side street, because its buildings are taller.
+- **Fixed: the player's steps were concrete everywhere.** The game reports 'concrete' for every floor (main.ts
+  `setGround`), and audio believed it: on grass, on the road, over subway gratings and in every room. Audio now looks the
+  surface up. The furnished rooms use the floor they are built with; carpet and linoleum are new; tile is no longer
+  quieter than wood.
+- **Doors:** opening, shutting and locked, in wood, plate glass, steel and a car's, with old hinges or a shop bell
+  (`audio.door()`). No door makes a sound in the game yet: it needs the call (engine request 31).
+
+`doors-floors-check` covers the rooms of M1 to M12; clip `shots/audio/doors_floors.ogg`.
+
+Narrative's 190 street lines are in both voice sets: 8,427 lines each, none missing. Banks now hold up to 380 s.
+
 ## Known issues / next
 - Steam vents, crowd umbrellas and awning cover wait for a call from the game (engine requests 28 and 29).
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.

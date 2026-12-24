@@ -343,7 +343,7 @@ export class AudioSystem {
     const blend = kind ? Math.max(0, Math.min(1, opts.blend ?? 1)) : 0;
     this.interior = { kind, blend, volume: opts.roomVolume };
     const outdoor = !!kind && OUTDOOR_KINDS.has(kind);
-    env.interior = kind && blend >= 0.5 && !outdoor ? kind : null;
+    env.interior = kind && blend >= 0.5 && !outdoor ? kind : null; env.interiorId = env.interior ? opts.id ?? null : null;
     this.insideA = outdoor ? 0 : blend; this.applyInside();
     this.roomTone?.set(kind, blend, opts.id ?? null); this.grandCentral?.set(kind && blend >= 0.5 ? opts.id ?? null : null); this.applyInside();
     if (kind) void this.bank.loadGroup('interior');
@@ -396,6 +396,17 @@ export class AudioSystem {
   /** Narrative's wind-up tin bird in a shop window (the tin_birds stranger's tell): chirps every 3-6 s, audible within
    *  ~6 m, until the returned function is called (the stranger done, the window empty). */
   tinBird(id: string, at: Vec3): () => void { return this.ambience ? this.ambience.tinBird(id, at) : () => {}; }
+  /**
+   * A door at `at` (the leaf's middle): 'open' as it starts to move, 'close' as it meets the frame, 'locked' when it is
+   * tried and won't. `material`: 'wood' (default), 'glass' (a shop's plate-glass door), 'metal' (a fire door, a loft), 'car'.
+   * `old`: tired hinges. `bell`: a shop's bell on the door. `hard`: thrown shut.
+   */
+  door(action: 'open' | 'close' | 'locked', at: Vec3, o: { material?: 'wood' | 'glass' | 'metal' | 'car'; old?: boolean; bell?: boolean; hard?: boolean } = {}) {
+    if (!this.env) return; const m = o.material ?? 'wood', r = () => this.env.rng.range(0.95, 1.05), one = (f: string, gain: number, rate = 1, delay = 0) => { this.oneShot(f, { category: 'impact', at, gain, priority: 6, rate: rate * r(), delay: delay || undefined }); };
+    if (action === 'locked') { one('door.locked', 0.3, m === 'metal' ? 0.8 : 1); return; }
+    if (action === 'open') { one('door.latch', m === 'glass' ? 0.12 : 0.2, m === 'metal' ? 0.75 : m === 'car' ? 0.8 : 1); if (o.old ?? m === 'wood') one('door.creak', o.old ? 0.16 : 0.05, 1, 0.12); if (o.bell) one('vendor.bell', 0.2, 2, 0.1); return; }
+    if (m === 'car') one('door.slam', 0.5); else if (m === 'glass') one('door.glass', 0.32); else if (m === 'metal') one('door.metal', o.hard ? 0.6 : 0.34); else one(o.hard ? 'door.slam' : 'door.shut', o.hard ? 0.5 : 0.3);
+  }
   /** Open (or shut) a fire hydrant at x, z: a high-pressure jet slapping the street until shut. */
   hydrant(x: number, z: number, open = true) { this.ambience?.hydrant(x, z, open); }
   /** A lightning strike `distance` m away: 'lightning' fires now, the thunder (with canyon echoes) after distance / 343 s. */
