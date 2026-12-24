@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_body_sleeping",
+  "context": "Two bystanders, a little after: body.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "ashamed",
+      "text": "I thought it was just somebody sleeping. I walked right by.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "gentle",
+      "text": "We all did, dear. You came back.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

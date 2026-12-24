@@ -2006,7 +2006,7 @@
         },
         {
           "who": "char.jimmy_brannock",
-          "spot": "on the landing of the street stairs",
+          "slot": "street_stair_landing",
           "pose": "stand",
           "faces": "player"
         }
@@ -2018,7 +2018,7 @@
       "objective": "o7b",
       "script": "dlg.m23_platform",
       "lead": "char.delphine_moore",
-      "place": "interior.herald_sq_station",
+      "place": "interior.penn_ind_platform",
       "mode": "voice",
       "people": [],
       "placeNotEntered": true
