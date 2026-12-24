@@ -16,13 +16,15 @@ export const DRUM = { x: -788.8, z: -744.4, r: 64.4, rim: 46, roof: 40.5 };
 /** precast panels, light buff: 42% clean, 35 to 40% with six years of soot and rust */
 const CONC: MatKey = 'roofkit', TAN: V3 = [0.475, 0.42, 0.335], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
 /** one cast panel: its own tone, a little warmer or greyer than the next (each came out of the mould on another day) */
-const cast = (g = 1): V3 => { const v = (0.86 + rnd() * 0.24) * g, w = (rnd() - 0.5) * 0.07; return [TAN[0] * v * (1 + w), TAN[1] * v, TAN[2] * v * (1 - w)]; };
+const cast = (g = 1): V3 => { const q = rnd(), v = (0.8 + rnd() * 0.24 + (q > 0.86 ? 0.14 : q < 0.14 ? -0.13 : 0)) * g, w = (rnd() - 0.5) * 0.12; // (now and then a replaced one, paler or darker)
+  return [TAN[0] * v * (1 + w), TAN[1] * v, TAN[2] * v * (1 - w)]; };
 /** panels side by side and one over another, their joints, and the ribs on them */
 function panels(k: Kit, L: number, y0: number, y1: number, tiers: number[], wide: number, lod: 0 | 1 | 2) {
   const n = Math.max(1, Math.round(L / wide)), ys = [y0, ...tiers.filter((y) => y > y0 + 0.8 && y < y1 - 0.8), y1];
-  for (let r = 0; r + 1 < ys.length; r++) for (let q = 0; q < (lod === 2 ? 1 : n); q++) { const m = lod === 2 ? 1 : n; paint(cast(), 1); k.wall(CONC, (q * L) / m, ((q + 1) * L) / m, ys[r], ys[r + 1], 0, r ? [0.88, 0.88, 1, 1] : [0.7, 0.7, 0.98, 0.98]); }
+  for (let r = 0; r + 1 < ys.length; r++) for (let q = 0; q < (lod === 2 ? 1 : n); q++) { const m = lod === 2 ? 1 : n; paint(cast(), 1); k.wall(CONC, (q * L) / m, ((q + 1) * L) / m, ys[r], ys[r + 1], 0, r ? [0.82, 0.82, 1, 1] : [0.52, 0.52, 0.94, 0.94]); }
   if (lod === 2) return;
-  paint(JOINT, 1); for (const y of ys.slice(1, -1)) k.wall(CONC, 0, L, y - 0.05, y + 0.05, 0.006); for (let q = 0; q < n; q++) k.wall(CONC, (q * L) / n - 0.035, (q * L) / n + 0.035, y0, y1, 0.006);
+  for (const y of ys.slice(1, -1)) for (let q = 0; q < n; q++) if (rnd() < 0.6) { const a = (q * L) / n + 0.1, w = L / n - 0.2, h = 1.2 + rnd() * 3.4; k.rgb = [0.35 + rnd() * 0.6, w, rnd()]; k.uvMap = (s, v) => [(s - a) / w, (y - v) / h]; k.wall('streak', a, a + w, Math.max(y0, y - h), y, 0.01); k.rgb = null; k.uvMap = null; } // rust and soot out of the joints
+  paint(JOINT, 1); for (const y of ys.slice(1, -1)) k.wall(CONC, 0, L, y - 0.05, y + 0.05, 0.014); for (let q = 0; q < n; q++) k.wall(CONC, (q * L) / n - 0.035, (q * L) / n + 0.035, y0, y1, 0.006);
 }
 /** rain-washed soot down a wall from a ledge */
 const wash = (k: Kit, L: number, y0: number, y1: number, str: number) => { k.rgb = [str, L, rnd()]; k.uvMap = (s, y) => [s / L, (y1 - y) / (y1 - y0)]; k.wall('streak', 0, L, y0, y1, 0.012); k.rgb = null; k.uvMap = null; };
@@ -88,6 +90,17 @@ function marquee(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, mid: number
   }
   k.f = fr; if (lod < 2) { paint([1, 0.86, 0.6], 1); for (let i = 0; i < 14; i++) for (const d of [0.9, 2.3, 3.7]) { const s = ((i + 0.5) * L) / 14; k.poly('globe', [[s - 0.09, a - 0.015, d - 0.09], [s + 0.09, a - 0.015, d - 0.09], [s + 0.09, a - 0.015, d + 0.09], [s - 0.09, a - 0.015, d + 0.09]], [0, -1, 0]); }
     k.rgb = [1, c, 0.8]; k.uvMap = (s, _y, d) => [s - c, d]; t.pavePool(k, -1.5, L + 1.5, 0.3, 6.5); k.rgb = null; k.uvMap = null;
+    // the box office under the marquee, two windows with their hours; a program stand; police sawhorses keeping the line along the glass
+    const gy = g === null ? 0 : g + 0.15 - oy;
+    for (const s of [c - 6.6, c + 6.6]) {
+      paint(BRZ, 1); k.box(CONC, s - 1.3, s + 1.3, gy - 0.3, gy + 2.5, 0.2, 1.5, ['back', 'bottom'], 1, 0.7); paint([0.9, 0.78, 0.52], 1); k.wall('globe', s - 1, s - 0.08, gy + 1.05, gy + 1.95, 1.51); k.wall('globe', s + 0.08, s + 1, gy + 1.05, gy + 1.95, 1.51);
+      paint([0.5, 0.05, 0.03], 1); k.wall(CONC, s - 1.2, s + 1.2, gy + 2.05, gy + 2.42, 1.515); line('TICKETS', s, gy + 2.13, 0.2, 1.53, [0.8, 0.74, 0.6]); paint(INK, 1); k.box(CONC, s - 1.05, s + 1.05, gy + 0.96, gy + 1.02, 1.5, 1.72, ['back']); line('TONIGHT 8 PM', s, gy + 0.62, 0.11, 1.53, [0.6, 0.55, 0.45]);
+    }
+    paint([0.42, 0.07, 0.045], 1); k.box(CONC, c + 2.2, c + 3.6, gy, gy + 0.95, 5.6, 6.1, ['bottom']); line('PROGRAMS 50¢', c + 2.9, gy + 0.62, 0.15, 6.12, [0.75, 0.7, 0.58]); paint([0.6, 0.57, 0.5], 1); for (let i = 0; i < 4; i++) k.box(CONC, c + 2.28 + i * 0.33, c + 2.53 + i * 0.33, gy + 0.95, gy + 1.04 + (i % 3) * 0.06, 5.68, 6.02, ['bottom']);
+    for (let i = 0; i < 6; i++) { // a plank on two A-frames, police blue, the paint rubbed off its edge
+      const s = c - 7.6 + i * 2.75 + (i > 2 ? 1.2 : 0), d = 7.1 + ((i * 7) % 5) * 0.09; paint([0.05, 0.085, 0.24], 1); k.box('paint', s - 1.2, s + 1.2, gy + 0.78, gy + 0.98, d - 0.025, d + 0.025, []); for (const q of [-0.95, 0.95]) for (const e of [-0.3, 0.3]) k.bar('paint', [s + q, gy, d + e], [s + q, gy + 0.92, d], 0.05);
+      line('POLICE LINE', s, gy + 0.82, 0.11, d + 0.03, [0.75, 0.73, 0.66]);
+    }
     // fight cards in cases on the piers either side
     BILLS.forEach(([x, z, col], i) => {
       const w = mid - (i < 2 ? i - 2 : i - 1) * (Math.PI / 18), q = 1 / DRUM.r, f = t.frameFor(e(w + q), e(w - q), oy); k.f = f.fr; const s = f.L / 2, r = 0.7, at = k.w(s, 0, 0.6), gr = t.groundAt(at[0], at[2]), y = (gr === null ? 0 : gr + 0.15 - oy) + 0.95, d = 0.2; // on the pier's face
