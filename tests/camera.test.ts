@@ -295,3 +295,9 @@ test('at a counter with a pillar behind one shoulder: the arm finds the open flo
   assert.ok(cam.debug.arm > 2.5, `arm ${cam.debug.arm.toFixed(2)} (${cam.debug.armBy})`); assert.ok(jump < 0.12, `a jump of ${jump.toFixed(2)} m`);
   const open = { x: -9, y: 0, z: -9 }; for (let i = 0; i < 240; i++) cam.update(DT, open, loco()); assert.ok(cam.shoulder > 0.7, `shoulder ${cam.shoulder.toFixed(2)}`);
 });
+
+test('in a shop behind a window the lens comes in after him, once he is a step inside; and slides in, no jump', async () => {
+  const ph = await Physics.create(), cam = make(ph); ph.world.step(); cam.indoors = (_x, _y, z) => z < 0; const at = { x: 0, y: 0.15, z: 3 }; cam.snap(at, 0); let last = cam.camera.position.z, jump = 0; // he looks along -z, the lens behind him on the street
+  for (let i = 0; i < 240; i++) { at.z = Math.max(-3.5, at.z - 1.6 * DT * 1.5); cam.update(DT, at); if (i > 3) jump = Math.max(jump, Math.abs(cam.camera.position.z - last)); last = cam.camera.position.z; if (at.z > -1 && at.z < 0.5) assert.ok(cam.camera.position.z > 0, 'still on the sidewalk'); }
+  assert.ok(cam.camera.position.z < 0, `z ${cam.camera.position.z.toFixed(2)}`); assert.ok(jump < 0.35, `${jump.toFixed(2)} m in a frame`);
+});

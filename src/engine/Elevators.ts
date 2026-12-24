@@ -57,6 +57,16 @@ export function nearStop(banks: readonly ElevatorBank[], p: { x: number; y: numb
   return best;
 }
 
+/**
+ * The way to another floor begins at the elevator: where to stand for it, if he is on one of its floors and the goal is on another (more than 2.2 m up or
+ * down). `goalY`: the floor he is after. Null: no elevator between the two, or he is there already.
+ */
+export function wayByElevator(banks: readonly ElevatorBank[], p: { x: number; y: number; z: number }, goalY: number): { x: number; z: number; label: string } | null {
+  if (Math.abs(goalY - p.y) <= 2.2) return null; let best: { x: number; z: number; label: string } | null = null, bd = Infinity;
+  for (const b of banks) { const from = b.stops.findIndex((s) => Math.abs(s.y - p.y) < FLOOR_Y + 0.5), to = b.stops.findIndex((s) => Math.abs(s.y - goalY) < 1.6); if (from < 0 || to < 0 || from === to) continue; const q = standPoint(b, from), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; best = { x: q.x, z: q.z, label: b.stops[to].label === 'L' ? 'Elevator to the lobby' : `Elevator to ${b.stops[to].label}` }; } }
+  return best;
+}
+
 export class Elevators {
   private phase: Phase = { k: 'idle' };
   constructor(private d: ElevatorDeps) {}

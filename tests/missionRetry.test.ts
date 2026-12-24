@@ -105,3 +105,12 @@ test('the lights a job puts out: dark again on Retry, not told twice after Conti
   st.missions = { m: 'active' }; rt = mk(); rt.loaded(saved); await until(rt, () => !!rt.active); assert.equal(take(), '', 'the save has it'); await until(rt, () => !rt.active); assert.equal(take(), 'm15 on', 'passed');
   st.missions = {}; rt = mk(); rt.begin(def); rt.abandon(); assert.equal(take(), 'm15 dim, m15 on', 'dropped');
 });
+
+test('M18 passed at half past midnight: the block stays dark until three, also when the hour comes by a jump of the clock; failed, it is lit at once', () => {
+  const def = { id: 'm', title: 'M', number: 18, start: { type: 'talk' }, objectives: [{ id: 'a', type: 'wait', seconds: 90, power: { zone: 'm18', state: 'off', until: '03:00' } }] } as unknown as MissionDef, told: string[] = [], now = { minutes: 30, date: '1974-07-27' };
+  const host = { player: () => ({ x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }), clock: () => ({ ...now }), state: () => ({ act: 2, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, power: (z: string, s: string, sec?: number) => { told.push(`${z} ${s}${sec ? ` ${sec}` : ''}`); } } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()), x = rt as unknown as { finish(p: boolean): void; fail(r: string): void };
+  rt.begin(def); x.finish(true); assert.deepEqual(told.splice(0), ['m18 off', 'm18 off 300']); rt.update(1); assert.equal(told.length, 0); now.minutes = 181; rt.update(1); rt.update(1); assert.deepEqual(told.splice(0), ['m18 on']);
+  now.minutes = 30; rt.begin(def); x.fail('timeout'); assert.deepEqual(told.splice(0), ['m18 off', 'm18 on']);
+  now.minutes = 200; rt.begin(def); x.finish(true); assert.deepEqual(told, ['m18 off', 'm18 on'], 'past three already');
+});

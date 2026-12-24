@@ -115,6 +115,8 @@ export class Kit {
   readonly portals: PortalOut[] = [];
   readonly lights: LightOut[] = [];
   readonly slots: SlotOut[] = [];
+  /** the raised beds behind a shop's show windows (gen/tradeWindows.ts dresses them) */
+  readonly beds: { x0: number; x1: number; y: number; z0: number; z1: number; top: number }[] = [];
   /** counter stools as placed, first to last: x, z, yaw toward the counter, seat height (scenes that need a certain stool) */
   readonly stools: [number, number, number, number][] = [];
   readonly markers: MarkerOut[] = [];

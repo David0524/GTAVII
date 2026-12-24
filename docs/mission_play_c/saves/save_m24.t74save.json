@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
- "version": 2,
- "sha256": "f8261bfa7baa61db67b7b38d175c5f991e8993fa84712c67d1a84a8d2c230501",
+ "version": 3,
+ "sha256": "fd0eeeb89672e2757d36d2d80f520edb4419cee8e4825e942d727e46f8b982bb",
  "data": {
-  "version": 2,
-  "savedAt": "2026-12-24T07:40:22.180Z",
+  "version": 3,
+  "savedAt": "2026-12-24T12:18:34.747Z",
   "build": "production",
-  "playtimeSec": 9,
-  "label": "W 31st St & 7th Ave — Wed Aug 14, 11:01 AM",
+  "playtimeSec": 11,
+  "label": "W 31st St & 7th Ave — Wed Aug 14, 11:03 AM",
   "world": {
    "date": "1974-08-14",
-   "minutes": 661,
+   "minutes": 663,
    "weather": "clear"
   },
   "party": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -612.899943930032,
-      "y": -2.077300010168983,
-      "z": -674.4991946151405,
+      "x": -612.8971765398937,
+      "y": -0.877840354120238,
+      "z": -677.7444882901348,
       "heading": 0
      }
     }
@@ -229,7 +229,7 @@
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|rogsFUwZTB1IGVAXQFQRUBlIHUgdTBlMF/hIEVAZSB1IHUgdSB1MFoQI=",
+     "explored": "1|-1292|-1755|89|93|20|rogsFUwZTB1IGVAX4FAJVBlMGUgdSB1MGUwX+EgRUBlIHUgdSB1IHUwWhAg==",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -246,7 +246,8 @@
      "stateLead": "char.nick_varelas",
      "teach": {
       "shown": [
-       "alt_talk"
+       "alt_talk",
+       "cover"
       ],
       "done": []
      },
@@ -264,8 +265,20 @@
        "uses": {}
       },
       "slips": {
-       "n": 0,
-       "slips": []
+       "n": 1,
+       "slips": [
+        {
+         "lead": "char.nick_varelas",
+         "channel": "office",
+         "from": "char.ruth_calloway",
+         "text": "A woman from the Special Prosecutor. Grand Central. She knew your mother's name.",
+         "day": 0,
+         "minutes": 661,
+         "mission": "mission.flip",
+         "id": "slip.1",
+         "read": false
+        }
+       ]
       },
       "cage": [],
       "bags": {}
@@ -304,6 +317,14 @@
           -31.4
          ],
          "written": 0
+        },
+        {
+         "id": "mission.side_hack_turns",
+         "title": "Hack: Call Your Turns",
+         "status": "open",
+         "note": "Penn Station cab line",
+         "side": true,
+         "written": 0
         }
        ],
        "addresses": [
@@ -341,8 +362,39 @@
        ]
       },
       "char.nick_varelas": {
-       "contacts": [],
-       "jobs": [],
+       "contacts": [
+        {
+         "id": "pb.n.ruth_calloway",
+         "name": "Ruth Calloway",
+         "note": "Mrs. Calloway. Offers a deal. In Kastoria we say the fox also has a menu.",
+         "where": "Special Prosecutor's office",
+         "character": "char.ruth_calloway",
+         "phone": "KLondike 5-0188",
+         "met": 0
+        }
+       ],
+       "jobs": [
+        {
+         "id": "mission.flip",
+         "title": "Flip",
+         "status": "open",
+         "giver": "char.ruth_calloway",
+         "note": "Calloway, Grand Central. In Kastoria we say the fox also listens.",
+         "at": [
+          -467.2795295530447,
+          -595.7499515557306
+         ],
+         "written": 0
+        },
+        {
+         "id": "mission.side_lost_tourists",
+         "title": "Which Way's Up?",
+         "status": "open",
+         "note": "Herald Square, Penn Station exits",
+         "side": true,
+         "written": 0
+        }
+       ],
        "addresses": [
         {
          "id": "loc.varelas_loft",
@@ -616,7 +668,10 @@
       "tickets": [],
       "seq": 1
      },
-     "questStates": {},
+     "questStates": {
+      "mission.side_hack_turns": "discovered",
+      "mission.side_lost_tourists": "discovered"
+     },
      "deferred": [],
      "luxury": {
       "owned": {},
@@ -697,7 +752,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.0008520850413010496,
+       "distanceOnFoot": 3.2462436259598655,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -929,8 +984,8 @@
       }
      },
      "health": {
-      "char.teddy_arce": {
-       "hp": 100,
+      "char.delphine_moore": {
+       "hp": 90,
        "armor": 0,
        "wear": {
         "head": 0,
@@ -944,8 +999,8 @@
        "penalty": 0,
        "penaltyT": 0
       },
-      "char.delphine_moore": {
-       "hp": 90,
+      "char.teddy_arce": {
+       "hp": 100,
        "armor": 0,
        "wear": {
         "head": 0,

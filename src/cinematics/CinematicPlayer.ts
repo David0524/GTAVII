@@ -17,7 +17,7 @@ import * as THREE from 'three/webgpu';
 import type { UiHost } from '../shared/uiHost';
 import { playedLines } from './playedLines';
 import { Timeline } from './Timeline';
-import type { Cutscene, ShotFilm, V3 } from './schema';
+import type { Shot, Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
 import { ownProps, placeProps, showPropsFor } from './setDressing';
 import { speakerColour } from '../ui/speakerColour';
@@ -41,8 +41,9 @@ export type AskChoice = (choices: { id: string; text: string; confirm?: string; 
 const FACE = typeof location === 'undefined' || new URLSearchParams(location.search).get('face') !== '0';
 const unit = (x: number, z: number): [number, number] => { const L = Math.hypot(x, z) || 1; return [x / L, z / L]; };
 
-/** How long a scene waits, behind black, for its own people. Past it something has failed: it says so and starts. */
-const CAST_WAIT_MS = 60_000;
+/** How long a scene waits, behind black, for its own people; after SIGN_MS of it a card says the game is alive. Past it the scene starts
+ *  with whoever is ready: nobody is shown with a stranger's head, he comes in at the first cut after his own is there. */
+const CAST_WAIT_MS = 15_000, SIGN_MS = 3_000;
 export class CinematicPlayer {
   tl: Timeline | null = null;
   scene: Cutscene | null = null;
@@ -58,7 +59,7 @@ export class CinematicPlayer {
   private lastSkipT = 0;
   private opts: PlayOptions = {};
   private lastLine = '';
-  private cardEls: HTMLElement[] = [];
+  private cardEls: HTMLElement[] = []; private cardEnd = new WeakMap<HTMLElement, number>();
   private bars = 0; // 0..1 letterbox amount
   /** Last evaluated pose (the tool reads it). */
   pose: ReturnType<Timeline['camera']> | null = null;
@@ -129,17 +130,17 @@ export class CinematicPlayer {
     this.scene = null;
     // from here the player has no hands on the lead: held keys walked him 3.6 m off his mark while the cast loaded
     this.host.freezePlayer?.(true);
-    const dark = setTimeout(() => this.darken(), 350);
+    let dark = setTimeout(() => { this.darken(); dark = setTimeout(() => this.sign(id), SIGN_MS - 350); }, 350);
     try {
     const { scene, dialogue, choices, speaker, docs } = await loadCutscene(id); mine();
     this.choicesOf = choices; this.held.clear(); this.waiting = false; this.skipping = false;
     this.scene = scene; this.opts = opts;
     // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
     this.flags = [`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]; this.host.cutsceneFlags?.(this.flags);
-    // the cast's own heads, hair and clothes (characters preloadCine), alongside the room below, behind black. The scene waits for
-    // them: after 15 s it used to start anyway, and Teddy played half of M1 with a stranger's head
+    // the cast's own heads, hair and clothes (characters preloadCine), alongside the room below, behind black
     const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast).filter((c) => c.startsWith('char.')))];
-    const detail = this.host.actors?.preload && castIds.length ? this.host.actors.preload(castIds).catch(() => undefined) : null;
+    this.late = new Set(castIds);
+    const detail = this.host.actors?.preload && castIds.length ? Promise.all(castIds.map((c) => this.host.actors!.preload!([c]).then(() => { this.late.delete(c); }, () => undefined))) : null; if (!detail) this.late.clear();
     this.recast = false; let timedOut = false;
     const castReady = detail ? Promise.race([detail, new Promise((r) => setTimeout(r, CAST_WAIT_MS)).then(() => { timedOut = true; })]) : null;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
@@ -147,7 +148,7 @@ export class CinematicPlayer {
     if (castReady) await castReady;
     mine();
     // later than that: the bodies are swapped at the next cut, so a slow phone doesn't play the whole scene on crowd detail
-    if (timedOut) console.warn(`cutscene ${id}: the cast (${castIds.join(', ')}) did not load in ${CAST_WAIT_MS / 1000} s; it starts with what is there`);
+    if (timedOut) console.warn(`cutscene ${id}: ${[...this.late].join(', ')} did not load in ${CAST_WAIT_MS / 1000} s; it starts without them`); else this.late.clear();
     if (timedOut) void detail!.then(() => { if (this.playing && this.scene === scene) this.recast = true; });
     this.host.cutsceneCast?.(castIds);
     const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
@@ -178,7 +179,7 @@ export class CinematicPlayer {
     // straight after a load opened on several seconds of flat grey under live subtitles); paused plays (the rigs) skip it
     this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + 20000 : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0;
     this.apply(0);
-    } finally { clearTimeout(dark); }
+    } finally { clearTimeout(dark); this.sign(null); }
   }
   /** Black while a scene's people and room load, when that takes more than a moment. The first frame takes it off (apply). */
   private darken() {
@@ -186,12 +187,20 @@ export class CinematicPlayer {
     this.fx.style.setProperty('--bar', '0px'); (this.fx.querySelector('.cine-sub') as HTMLElement | null)?.style.setProperty('opacity', '0'); (this.fx.querySelector('.cine-fade') as HTMLElement).style.opacity = '1';
   }
 
+  /** Still loading after three seconds: where and when the scene is, over a rule that moves. */
+  private sign(id: string | null) {
+    this.fx.querySelector('.cine-wait')?.remove(); if (!id) return;
+    const s = this.scene as Cutscene | null, card = s?.shots.flatMap((q) => q.cards ?? []).find((c) => c.style === 'lower')?.text, w = document.createElement('div');
+    w.className = 'cine-wait'; w.innerHTML = `<span>${esc(card ?? 'One moment')}</span><i></i>`; this.fx.appendChild(w);
+  }
+  /** cast whose own head has not come: hidden until it does */
+  private late = new Set<string>();
   private recast = false; private castShot = -1;
   private spawnActors() {
     this.actors.clear(); this.bodies.clear();
     const lead = this.host.player().lead;
     for (const [id, c] of Object.entries(this.scene!.cast ?? {})) {
-      if (this.host.actors) { this.host.actors.spawn(id, c.cast, { x: 0, z: 0, heading: 0 }); continue; }
+      if (this.host.actors) { this.host.actors.spawn(id, c.cast, { x: 0, z: 0, heading: 0 }); if (this.late.has(c.cast)) this.host.actors.show?.(id, false); continue; }
       const h = c.height ?? 1.8, col = new THREE.Color(c.colour ?? '#6a5a4a');
       const g = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 });
@@ -427,6 +436,11 @@ export class CinematicPlayer {
     pose.pos = [pose.pos[0], pose.pos[1] + delta, pose.pos[2]]; pose.look = [pose.look[0], pose.look[1] + delta, pose.look[2]];
   }
 
+  /** The set-up on screen: a shot of the script may hold several (a cut to whoever answers: a key with ease 'hold'), each lit and exposed for itself. */
+  private setup(shot: Shot, si: number): { id: string; kind: string | null } {
+    const lt = this.t - this.tl!.shotStart[si], n = (shot.camera?.keys ?? []).filter((k, i) => i > 0 && k.ease === 'hold' && k.t <= lt + 1e-6).length;
+    return { id: n ? `${shot.id}#${n}` : shot.id, kind: n && (this.pose?.lensMm ?? 0) >= 45 ? 'mcu' : kindOf(shot.type) };
+  }
   private lit = false; private evShot = ''; private shotEV = 0;
   /** who a close or a two-shot is about: the cast nearest its look point */
   private facesInShot(tl: Timeline, kind: string | null, film: ShotFilm): Face[] {
@@ -449,12 +463,12 @@ export class CinematicPlayer {
   lightFaces(lights: readonly THREE.PointLight[], exposure: number) {
     this.lit = lights.length > 0;
     const A = this.host.actors, tl = this.tl; if (!FACE || !this.playing || !tl || !lights.length || !A?.joint || !this.cam || !this.host.scene) return;
-    const shot = tl.shots[tl.shotIndexAt(this.t)], kind = kindOf(shot.type), film = (shot.film && !Array.isArray(shot.film) ? shot.film : {}) as ShotFilm, ask: FaceFilm = film.face ?? {};
+    const si = tl.shotIndexAt(this.t), shot = tl.shots[si], { id: setup, kind } = this.setup(shot, si), film = (shot.film && !Array.isArray(shot.film) ? shot.film : {}) as ShotFilm, ask: FaceFilm = film.face ?? {};
     if (ask.off || shot.screen || !this.pose || (!film.face && !(kind && ['close', 'mcu', 'choice', 'ots', 'medium'].includes(kind)))) return;
     const faces = this.facesInShot(tl, kind, film); if (!faces.length) return;
     const c = this.cam.position, lens: V3 = [c.x, c.y, c.z];
-    if (this.faceShot !== shot.id || !this.faceAz) {
-      this.faceShot = shot.id; const f = faces[0];
+    if (this.faceShot !== setup || !this.faceAz) {
+      this.faceShot = setup; const f = faces[0];
       this.faceSrc = ask.from ? { at: ask.from, colour: [1, 1, 1], power: 1 } : strongestSource(this.host.scene, f.eye, lights);
       if (this.faceSrc && ask.colour) { const k = new THREE.Color(ask.colour); this.faceSrc.colour = [k.r, k.g, k.b]; }
       this.faceAz = keyAngle(faces.length > 1 ? { ...f, fwd: unit(lens[0] - f.eye[0], lens[2] - f.eye[2]) } : f, lens, this.faceSrc?.at ?? null);
@@ -507,11 +521,11 @@ export class CinematicPlayer {
     const period = !!shot.screen || PERIOD_GRADE;
     // a close's own exposure: a stop's fraction for a dark face, more where there is no spare light (Low), and for a choice,
     // whose list lies on a dark scrim. Once per shot, a frame in, when the cast stand on their marks
-    const cut = this.evShot !== shot.id;
+    const now = this.setup(shot, si), cut = this.evShot !== now.id;
     if (cut) {
-      const k = kindOf(shot.type), close = FACE && !shot.screen && !film.face?.off && !!this.host.actors?.joint && (!!film.face || (!!k && ['close', 'mcu', 'choice', 'ots', 'medium'].includes(k)));
+      const k = now.kind as ReturnType<typeof kindOf>, close = FACE && !shot.screen && !film.face?.off && !!this.host.actors?.joint && (!!film.face || (!!k && ['close', 'mcu', 'choice', 'ots', 'medium'].includes(k)));
       const who = close ? this.facesInShot(tl, k, film) : [];
-      if (!close || who.length || shot.waitFor === 'choice') { this.evShot = shot.id; this.shotEV = (who.length ? faceEV(Math.min(...who.map((f) => f.skin)), this.lit) : 0) + (FACE && shot.waitFor === 'choice' ? 0.7 : 0); } else this.shotEV = 0;
+      if (!close || who.length || shot.waitFor === 'choice') { this.evShot = now.id; this.shotEV = (who.length ? faceEV(Math.min(...who.map((f) => f.skin)), this.lit) : 0) + (FACE && shot.waitFor === 'choice' ? 0.7 : 0); } else this.shotEV = 0;
     }
     this.host.post?.set({ cut, dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, weave: film.weave ?? sf.weave, letterbox: film.letterbox ?? sf.letterbox,
       exposureEV: (film.exposureEV ?? sf.exposureEV ?? 0) + this.shotEV, bloom: film.bloom ?? sf.bloom ?? 1, flare: film.flare ?? sf.flare,
@@ -560,6 +574,7 @@ export class CinematicPlayer {
     const warm = this.warmUntil ? 1 : this.warmFadeT >= 0 ? Math.max(0, 1 - (performance.now() - this.warmFadeT) / 600) : 0;
     if (!this.warmUntil && warm === 0) this.warmFadeT = -1;
     (this.fx.querySelector('.cine-fade') as HTMLElement).style.opacity = Math.max(fade, warm).toFixed(3);
+    for (const c of this.cardEls) if (c.classList.contains('show') && this.t >= (this.cardEnd.get(c) ?? Infinity)) { c.classList.remove('show'); setTimeout(() => c.remove(), 1200); }
     // subtitles
     // a line carried over a cut stops at a cut into the film within the film (it's the house talking, not the picture)
     const line0 = tl.lineAt(this.t), cur = tl.shots[tl.shotIndexAt(this.t)];
@@ -599,8 +614,7 @@ export class CinematicPlayer {
       c.innerHTML = `${extra?.label ? `<span class="lbl">${esc(extra.label)}</span>` : ''}<div class="w">${esc(text)}</div>${extra?.sub ? `<div class="sub">${esc(extra.sub)}</div>` : ''}`;
     } else c.innerHTML = `<span>${esc(text)}</span>`;
     this.fx.querySelector('.cine-cards')!.appendChild(c); this.cardEls.push(c);
-    requestAnimationFrame(() => c.classList.add('show'));
-    setTimeout(() => { c.classList.remove('show'); setTimeout(() => c.remove(), 1200); }, seconds * 1000);
+    requestAnimationFrame(() => c.classList.add('show')); this.cardEnd.set(c, this.t + seconds); // by the scene's clock: a pause or a slow machine must not eat the title
   }
 
   stop(skipped: boolean) {
