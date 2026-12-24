@@ -91,7 +91,23 @@
    ],
    "sigma": 6,
    "strength": 0.85
-  }
+  },
+  "sculpt": {
+   "broken": 1.0,
+   "undereye": 0.7,
+   "naso": 0.35
+  },
+  "scars": [
+   [
+    0.688,
+    0.748,
+    0.704,
+    0.79,
+    0.0034
+   ]
+  ],
+  "flush": 0.3,
+  "moles": 6
  },
  "teddy_ict_b": {
   "c": [

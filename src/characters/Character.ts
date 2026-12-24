@@ -455,7 +455,7 @@ export class Character {
       yield; // (the head)
       { // brows, moustache, sideburns: grown like the hair, moving with the face (FaceRig.ride)
         const fh = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, gs = fh?.grow.map(readyGroom), S = readyShapes();
-        if (fh && S && gs!.every((g) => g)) { tag('brows'); const m = groomMesh(joinGrooms(gs as Groom[]), S, rb, hm.geometry.attributes.position.array as Float32Array, this.rbFit.s, { colour: fh.colour, grey: fh.grey }, skeleton, main.bindMatrix, gs!.length > 1 ? 1 : fh.share); m.name = 'groomFace'; m.castShadow = false; this.meshes.push(m); yield; }
+        if (fh && S && gs!.every((g) => g)) { tag('brows'); const m = groomMesh(joinGrooms(gs as Groom[]), S, rb, hm.geometry.attributes.position.array as Float32Array, this.rbFit.s, { colour: fh.colour, grey: fh.grey, gap: fh.gap }, skeleton, main.bindMatrix, gs!.length > 1 ? 1 : fh.share); m.name = 'groomFace'; m.castShadow = false; this.meshes.push(m); yield; }
       }
       if (cutOn) {
         tag('cut'); const hp = hm.geometry.attributes.position.array as Float32Array, h = this.appearance.hair, gm = groomMesh(groom!, shapes!, rb, hp, this.rbFit.s, { colour: pick!.colour ?? h.color, grey: pick!.grey ?? h.grey, gloss: pick!.gloss, curly: pick!.curly }, skeleton, main.bindMatrix);

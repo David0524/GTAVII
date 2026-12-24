@@ -32,7 +32,7 @@ export function joinGrooms(l: Groom[]): Groom {
 const lin = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 /** hair never reflects less than about this (black hair is a very dark brown), nor a white sheet's 0.85 */
 const natural = (c: number[]) => c.map((x, i) => Math.min(0.5, Math.max([0.0085, 0.0065, 0.0055][i], x)));
-export interface GroomLook { colour: string; grey: number; gloss?: number; curly?: number }
+export interface GroomLook { colour: string; grey: number; gloss?: number; curly?: number; /** no hair here (a scar): [x, half width, slant] on the shared head, metres */ gap?: [number, number, number] }
 function material(k: GroomLook) {
   const m = new HairNodeMaterial({ side: THREE.DoubleSide }), t = texture(sheet!, uv()), a = attribute('gm', 'vec4'); // gm: along the lock, over the scalp, the lock's own number, hairline weight
   const c = uniform(new THREE.Vector3(...natural(lin(k.colour)))), g = uniform(new THREE.Vector3(0.36, 0.35, 0.335)), grey = uniform(k.grey);
@@ -51,8 +51,10 @@ export function groomMesh(g: Groom, S: Shapes, h: HeadAsset, headPos: ArrayLike<
   const L = linkOf(h, S), k = g.scale * scale, cards = Math.max(1, Math.round(g.cards * share)); let np = 0; for (let c = 0; c < cards; c++) np += g.seg[c];
   // where this head has no such vertex (cut away under the neck): the neutral head laid eye to eye
   const lm = h.meta.landmarks; let e0 = 0; void lm; const eye = [0, 0, 0], eb = [0, 0, 0]; for (let q = 21451; q < 24591; q++) { const v = L.first[q]; if (v < 0) continue; for (let i = 0; i < 3; i++) { eye[i] += headPos[v * 3 + i]; eb[i] += S.base[q * 3 + i]; } e0++; }
+  const browY = eb[1] / e0 + 0.02;
   const P = new Float32Array(np * 6), N = new Float32Array(np * 6), U = new Float32Array(np * 4), M = new Float32Array(np * 8), T = new Float32Array(np * 8), I: number[] = [], pt = new Float32Array(48), thin = g.seg[0] <= 5 ? 1 : Math.min(1.7, 1 / Math.sqrt(share)); let i = 0, v = 0;
   for (let c = 0; c < cards; c++) {
+    if (look.gap && Math.abs(S.base[g.on[i] * 3] - look.gap[0] - (S.base[g.on[i] * 3 + 1] - browY) * look.gap[2]) < look.gap[1]) { i += g.seg[c]; continue; }
     const n = g.seg[c], r = ((c * 0.61803) % 1), ua = 0.06 + 0.46 * ((c * 0.7548) % 1), u0 = (g.col[c] + ua) / 8, u1 = (g.col[c] + ua + 0.42) / 8, flip = r > 0.5;
     for (let j = 0; j < n; j++) { const q = g.on[i + j], hv = L.first[q]; for (let a = 0; a < 3; a++) pt[j * 3 + a] = (hv >= 0 ? headPos[hv * 3 + a] : (S.base[q * 3 + a] - eb[a] / e0) * scale + eye[a] / e0) + g.o[(i + j) * 3 + a] * k; }
     for (let j = 0; j < n; j++) {
@@ -65,7 +67,7 @@ export function groomMesh(g: Groom, S: Shapes, h: HeadAsset, headPos: ArrayLike<
     i += n;
   }
   const geo = new THREE.BufferGeometry(), set = (k2: string, a: Float32Array, z: number) => geo.setAttribute(k2, new THREE.BufferAttribute(a, z)); set('position', P, 3); set('normal', N, 3); set('uv', U, 2); set('gm', M, 4); set('tangent', T, 4);
-  const si = new Uint16Array(v * 4), sw = new Float32Array(v * 4); for (let q = 0; q < v; q++) { si[q * 4] = JI.Head; sw[q * 4] = 1; } geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); set('skinWeight', sw, 4);
+  const si = new Uint16Array(np * 8), sw = new Float32Array(np * 8); for (let q = 0; q < v; q++) { si[q * 4] = JI.Head; sw[q * 4] = 1; } geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); set('skinWeight', sw, 4);
   geo.setIndex(new THREE.BufferAttribute(v < 65536 ? Uint16Array.from(I) : Uint32Array.from(I), 1)); geo.computeBoundingSphere();
   const m = new THREE.SkinnedMesh(geo, material(look)); m.bind(skeleton, bind); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.name = 'groom'; return m;
 }

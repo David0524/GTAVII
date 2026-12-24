@@ -120,6 +120,10 @@ export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string
   await Promise.all(jobs);
 }
 
+/** ?ictleads: Teddy and Nick on the cast's common head type (it can speak), for the side-by-side; not switched until it is agreed */
+const ICT_LEADS: Record<string, string> = typeof location !== 'undefined' && location.search.includes('ictleads') ? { teddy: 'lead_teddy_ict_a', nick: 'lead_nick_ict_a' } : {};
+const leadHead = (lead: string) => ICT_LEADS[lead] ?? `lead_${lead}`;
+
 /** opts.renderer (optional): enables KTX2 head textures (GPU-compressed; ~4-8x less VRAM). Without it heads use WebP. */
 export async function createCharacterFactory(opts: { quality: Quality; baseUrl?: string; renderer?: THREE.Renderer; /** load every lead and cast head up front (test pages); the game loads them on demand (ensureCastHeads) */ eagerHeads?: boolean }): Promise<CharacterFactory> {
   const base = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/';
@@ -224,11 +228,11 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!b) { console.warn(`characters: preloadCine: unknown cast ${id}`); return; }
       const lead = leadOf(id);
       // the same head the tiers above give them: the lead's, their own baked identity, else a pool match
-      const own = (lead ? lib.lead(`lead_${lead}`) : lib.lead(`lead_cast_${id.replace(/^char\./, '')}`))?.id;
+      const own = (lead ? lib.lead(leadHead(lead)) : lib.lead(`lead_cast_${id.replace(/^char\./, '')}`))?.id;
       const hid = own ?? lib.pick(b.appearance, ownHair) ?? lib.pick(b.appearance, ownHair, true);
       const asset = hid ? await lib.load(lib.lod1(hid)).catch((e) => { console.warn('characters: cine head', hid, e); return null; }) : null;
       const packed = !!(asset?.meta as { packed?: boolean } | undefined)?.packed;
-      cineHeads.set(id, !asset ? null : lead ? { asset, tint: tintFor(asset, b.appearance.skin.tone, 0.45, 2.6), ourHair: !lib.lead(`lead_${lead}`)?.ownHair }
+      cineHeads.set(id, !asset ? null : lead ? { asset, tint: tintFor(asset, b.appearance.skin.tone, 0.45, 2.6), ourHair: !lib.lead(leadHead(lead))?.ownHair }
         : { asset, tint: own ? tintFor(asset, b.appearance.skin.tone, 0.45, 2.6) : tintFor(asset, b.appearance.skin.tone), ourHair: !!own || (!packed && !asset.hair) });
       const jobs: Promise<unknown>[] = [];
       // their kit (the outfit they're spawned in) at 1K KTX2
@@ -287,7 +291,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     p = (async () => {
       const hs = (await headsP).heads; if (!hs) return;
       const lead = leadOf(id);
-      if (lead && HEROES[id]) { if (hs.lead(`lead_${lead}`)?.source.startsWith('ICT')) await loadCut(id, HEROES[id]().appearance); if (!leadHeads.has(lead)) { const e = hs.lead(`lead_${lead}`); if (e) leadHeads.set(lead, await hs.load(e.id)); } return; }
+      if (lead && HEROES[id]) { if (hs.lead(leadHead(lead))?.source.startsWith('ICT')) await loadCut(id, HEROES[id]().appearance); if (!leadHeads.has(lead)) { const e = hs.lead(leadHead(lead)); if (e) leadHeads.set(lead, await hs.load(e.id)); } return; }
       const pk = castPick.get(id), e = cast.get(id); if (!pk || !e || castHeads.has(id)) return;
       const app = castBuild(e).appearance, asset = await hs.load(pk.id).catch(() => null);
       castHeads.set(id, asset ? { asset, tint: pk.own ? tintFor(asset, app.skin.tone, 0.45, 2.6) : tintFor(asset, app.skin.tone) } : null);
@@ -317,7 +321,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       // leads wear their Rocketbox-based heads unless a scene opts out (overrides.rbHead === false)
       const lh = desc.hero ? leadHeads.get(leadOf(desc.hero)) : undefined;
       // the leads keep our strand-card hair (it follows their sheets) over the head
-      if (lh && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { ourHair: !heads?.lead(`lead_${leadOf(desc.hero!)}`)?.ownHair, headTint: tintFor(lh, build!.appearance.skin.tone, 0.45, 2.6), ...desc.overrides, rbHead: lh } };
+      if (lh && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { ourHair: !heads?.lead(leadHead(leadOf(desc.hero!)))?.ownHair, headTint: tintFor(lh, build!.appearance.skin.tone, 0.45, 2.6), ...desc.overrides, rbHead: lh } };
       // supporting cast: their pool head (registerCast), unless the scene picked one
       const ch0 = desc.hero && !lh ? castHeads.get(desc.hero) : undefined;
       // the sheet's hair, not the pool head's painted hair: our strand cards over the face, as on the leads (ICT shells keep their own)
