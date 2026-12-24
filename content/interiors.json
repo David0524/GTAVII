@@ -792,7 +792,7 @@
     },
     {
       "id": "interior.grand_central_lower",
-      "address": "Grand Central, lower level",
+      "address": "E 42nd St & Park Ave (Grand Central, lower level)",
       "facade": "interior",
       "name": "Grand Central: lower level, shuttle and Lexington links",
       "kind": "station",

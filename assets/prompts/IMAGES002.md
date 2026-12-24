@@ -1,0 +1,167 @@
+# Images002: 11 pictures
+
+> Built by `narrative/tools/build_images002.py`. Don't edit by hand. The same list for programs: `assets/prompts/images002.json`.
+
+## What to do (for Claude in Chrome, working in ChatGPT)
+
+You are making 11 flat pictures for a computer game set in New York in 1974, one after another, and then putting them in one GitHub release. This page is all you need.
+
+**Before you start.** Two sites must be signed in: https://chatgpt.com with image generation, and https://github.com with the right to make releases in the repository this page is in. If one isn't, stop and ask the person at the computer. Never type a password.
+
+**For each entry, from 1 to 11:**
+
+1. Paste the entry's **prompt** into ChatGPT as the whole message. Don't change or combine prompts. One prompt per message. Start a new chat every 10 entries.
+2. Look at the picture at full size and check it against **accept**. Compare the lettering with **text** letter by letter; the slashes there only mark new lines.
+3. If something is wrong, send: `Make it again. Follow the prompt exactly: <what is wrong>.` At most 2 more tries. After that, skip the entry and write it down as failed.
+4. If it's right, download it and give it exactly the name in **file**. The pixel size may differ a little; the shape should match.
+
+**When you can't go on.** If ChatGPT says you've reached a limit, stop there, upload what you have (below) and note the next number. You can go on later from that number. If it refuses a prompt, don't argue or reword: skip it and write it down.
+
+**Uploading.** On the repository's GitHub page choose Releases, then "Draft a new release". Make a new tag named `Images002` and use the same title. Attach the picture files, either one by one or as zip files of up to 50 pictures. In the description write one line for each entry that failed or was skipped: `number, id, why`. If you stopped early, also write "Stopped before number …". Then publish it. If the release Images002 already exists, edit it and add the new files. Change nothing else in the repository.
+
+**Report back:** how many pictures are done, which failed, and the number to go on from if you stopped early.
+
+## Entries
+
+### 1. wall.shuffler
+- **file:** `wall_shuffler.png`
+- **size:** 1536 × 768
+- **seen:** bare side walls, seen from 50 to 150 m
+- **used by:** tools/exteriors/wallads.py -> signs/wallads.png, tile 1
+- **text:** `SHUFFLER / BEER / ONE MORE WON'T HURT`
+- **accept:** every letter, number and accent matches the text; nothing added; background one flat color, not used in the lettering; no brick or wall texture; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. Cream and gold block letters on deep red, a foaming stein at the right. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: "SHUFFLER / BEER / ONE MORE WON'T HURT". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).
+```
+
+### 2. wall.zissis
+- **file:** `wall_zissis.png`
+- **size:** 1536 × 768
+- **seen:** bare side walls, fur district
+- **used by:** tools/exteriors/wallads.py -> signs/wallads.png, tile 2
+- **text:** `ZISSIS / COLD STORAGE / FURS STORED · KLondike 5-0158`
+- **accept:** every letter, number and accent matches the text; nothing added; background one flat color, not used in the lettering; no brick or wall texture; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. White block letters with a black edge on ice blue. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: "ZISSIS / COLD STORAGE / FURS STORED · KLondike 5-0158". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).
+```
+
+### 3. wall.fumbels
+- **file:** `wall_fumbels.png`
+- **size:** 1536 × 768
+- **seen:** bare side walls
+- **used by:** tools/exteriors/wallads.py -> signs/wallads.png, tile 3
+- **text:** `FUMBELS / DRY GOODS · NOTIONS / SEVEN FLOORS`
+- **accept:** every letter, number and accent matches the text; nothing added; background one flat color, not used in the lettering; no brick or wall texture; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. Cream serif capitals on royal blue, a thin cream border. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: "FUMBELS / DRY GOODS · NOTIONS / SEVEN FLOORS". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).
+```
+
+### 4. wall.chock_nerves
+- **file:** `wall_chock_nerves.png`
+- **size:** 1536 × 768
+- **seen:** bare side walls
+- **used by:** tools/exteriors/wallads.py -> signs/wallads.png, tile 4
+- **text:** `CHOCK FULL O' NERVES / COFFEE / SLEEP LATER`
+- **accept:** every letter, number and accent matches the text; nothing added; background one flat color, not used in the lettering; no brick or wall texture; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. Yellow letters on black, a steaming cup drawn in yellow lines. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: "CHOCK FULL O' NERVES / COFFEE / SLEEP LATER". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).
+```
+
+### 5. wall.halpern
+- **file:** `wall_halpern.png`
+- **size:** 1536 × 768
+- **seen:** bare side walls, garment district
+- **used by:** tools/exteriors/wallads.py -> signs/wallads.png, tile 5
+- **text:** `HALPERN / PLEATING & STITCHING / TUCKING · BINDING · HEMMING`
+- **accept:** every letter, number and accent matches the text; nothing added; background one flat color, not used in the lettering; no brick or wall texture; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. Black block letters with a red first line on pale yellow. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: "HALPERN / PLEATING & STITCHING / TUCKING · BINDING · HEMMING". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).
+```
+
+### 6. wall.moribund
+- **file:** `wall_moribund.png`
+- **size:** 1536 × 768
+- **seen:** bare side walls
+- **used by:** tools/exteriors/wallads.py -> signs/wallads.png, tile 6
+- **text:** `MORIBUND OIL / GOES A LITTLE FARTHER`
+- **accept:** every letter, number and accent matches the text; nothing added; background one flat color, not used in the lettering; no brick or wall texture; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. White letters on deep blue, a tired red horse lying down at the right. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: "MORIBUND OIL / GOES A LITTLE FARTHER". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).
+```
+
+### 7. wall.silverglass
+- **file:** `wall_silverglass.png`
+- **size:** 1536 × 768
+- **seen:** bare side walls, Broadway in the 20s
+- **used by:** tools/exteriors/wallads.py -> signs/wallads.png, tile 7
+- **text:** `SILVERGLASS / LUGGAGE / WHOLESALE ONLY`
+- **accept:** every letter, number and accent matches the text; nothing added; background one flat color, not used in the lettering; no brick or wall texture; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. Silver-gray letters with a white edge on dark green, one suitcase. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: "SILVERGLASS / LUGGAGE / WHOLESALE ONLY". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).
+```
+
+### 8. wall.lofts
+- **file:** `wall_lofts.png`
+- **size:** 1536 × 768
+- **seen:** bare side walls
+- **used by:** tools/exteriors/wallads.py -> signs/wallads.png, tile 8
+- **text:** `LOFTS TO LET / STEAM HEAT · FREIGHT ELEVATOR / INQUIRE ON PREMISES`
+- **accept:** every letter, number and accent matches the text; nothing added; background one flat color, not used in the lettering; no brick or wall texture; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. Black block letters on white. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: "LOFTS TO LET / STEAM HEAT · FREIGHT ELEVATOR / INQUIRE ON PREMISES". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).
+```
+
+### 9. gore.sunrise
+- **file:** `gore_sunrise.png`
+- **size:** 768 × 1024
+- **seen:** the Sunrise coffee cart's umbrella
+- **used by:** src/vehicles/props/vendorArt.ts, the Sunrise cart's umbrella
+- **text:** `SUNRISE`
+- **accept:** every letter, number and accent matches the text; nothing added; point at the top center, wide edge along the bottom; outside the triangle plain black; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create one triangular panel of a street cart's umbrella, laid flat: a tall narrow triangle with its point at the top center and its wide edge along the bottom of the frame. Orange and white stripes from the point down to the edge. The area outside the triangle is plain black. The lettering sits in the lower third, inside the triangle. EXACT TEXT, one line for each part between the slashes, without the slashes: "SUNRISE". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 768 by 1024 pixels (upright).
+```
+
+### 10. gore.brothers
+- **file:** `gore_brothers.png`
+- **size:** 768 × 1024
+- **seen:** the brothers' shared cart, after their side story
+- **used by:** src/vehicles/props/vendorArt.ts, the brothers' shared umbrella
+- **text:** `DOMINICK & CYRUS`
+- **accept:** every letter, number and accent matches the text; nothing added; point at the top center, wide edge along the bottom; outside the triangle plain black; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create one triangular panel of a street cart's umbrella, laid flat: a tall narrow triangle with its point at the top center and its wide edge along the bottom of the frame. The left half yellow and red stripes, the right half blue and white, sewn together down the middle. The area outside the triangle is plain black. The lettering sits in the lower third, inside the triangle. EXACT TEXT, one line for each part between the slashes, without the slashes: "DOMINICK & CYRUS". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 768 by 1024 pixels (upright).
+```
+
+### 11. cart.sunrise
+- **file:** `cart_sunrise.png`
+- **size:** 1536 × 512
+- **seen:** the Sunrise coffee cart's side
+- **used by:** src/vehicles/props/vendorArt.ts, the Sunrise cart's side
+- **text:** `COFFEE 20¢ · BUTTERED ROLL 15¢ · DANISH 30¢`
+- **accept:** every letter, number and accent matches the text; nothing added; lettering clear of the edges; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the flat painted side panel of a street food cart. Red and blue sign-painter's letters on brushed steel gray. Keep the lettering clear of the left and right edges. EXACT TEXT, one line for each part between the slashes, without the slashes: "COFFEE 20¢ · BUTTERED ROLL 15¢ · DANISH 30¢". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 512 pixels (wide).
+```
