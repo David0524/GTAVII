@@ -1,0 +1,97 @@
+[
+ {
+  "lot": {
+   "1974": "1-772-64",
+   "today": "1-772-64"
+  },
+  "gameId": 3752,
+  "address": "222 West 23rd Street (216-230)",
+  "name": "Hotel Chelsea",
+  "built": 1884,
+  "demolished": null,
+  "heightM": 52.0,
+  "heightSource": "top of the middle chimney, read off the 1920s plate with the frontage (175 ft) as scale; city footprint data says 52.5. Street cornice 30.7, end gables 45.2, slate ridge about 42-43.6, storey 3.66 (12 ft)",
+  "storeys": 12,
+  "footprint": "Frontage 53.4 m as in the game. The 1920s plate shows a symmetrical front: end pavilions 8.1 m, middle pavilion 8.4 m, two recessed runs of 14.3 m. The game's outline has 7.2 / 7.7 / 6.2 and 15.6 / 15.8.",
+  "use": "Residential hotel, artists' studios; shops and a restaurant at the street",
+  "front": {
+   "material": "Red brick, painted or stained an even deep red in the modern photos; pale stone (white-painted today) string courses, lintels and arches; black iron; gray-blue painted wood and metal in the attic; slate roofs",
+   "layout": "25 window bays, 3 + 8 + 3 + 8 + 3: two end pavilions, a middle pavilion, two recessed runs whose eight windows stand in four pairs",
+   "balconies": "Seven tiers, floors 2 to 8, over nearly the whole width: iron rails of sunflower and leaf panels about 1.1 m high, on small brackets. On the end pavilions floors 5 and 6 have a short balcony within the arch only, floor 7 none. On the middle pavilion balconies at floors 2, 3 and 8 only.",
+   "endPavilions": "Floors 5 and 6 (and 3, 4 below) stand in a tall shallow recess closed by a flat segmental stone arch over floor 6, a carved band at its springing. Floor 7: three plain sash windows. Bracketed cornice over floor 8. Above it a narrower brick gable with sloped stone shoulders: floor 9 three sash, floor 10 a triple window with stone mullions and its own short balcony, a panel of patterned brick, floor 11 one large pointed-arch window under a broad pale arch, a gable with a raked metal cornice.",
+   "middlePavilion": "Floor 2 an iron porch of clustered columns and arched windows, dark painted; floors 3 to 7 a canted bay of brick with pale bands, two front windows with a carved terra cotta panel between them, one window in each cant; floor 8 to 10 flat with the same pair and panel; cornice; floor 11 three windows; a second cornice; three round arches in a small gable; a steep pyramid of slate; a very broad brick chimney on the east side, 52 m, a smaller one on the west, 48 m.",
+   "recesses": "French doors with stained-glass transoms onto the balconies (the two easternmost bays plain sash in the 1920s plate). Bracketed cornice over floor 8; floor 9 pairs of segment-headed windows under curved hoods; floor 10 sash between louvered or boarded wood panels; a small dentil cornice; a slate mansard with one large gabled dormer to every two pairs; ribbed brick chimneys at the quarter points.",
+   "windows": "1-over-1 double-hung sash and French doors, frames light today",
+   "fireEscape": "None on this front; the balconies join up (a ladder shows at the west end in 2022)",
+   "base": "Dark cast iron: clustered columns on tall pedestals between the shops, a continuous cornice carrying the first balcony. Entrance in the middle pavilion, a few steps, canopy to the curb.",
+   "sign": "Vertical neon sign of 1949 on the west part of the middle bay, about three storeys high (floors 4 to 7 or 8): dark box, HOTEL stacked in pale letters, CHELSEA across a wider red foot. No crescent in any photograph."
+  },
+  "sides": "West wall above the synagogue next door (No. 238): bare common brick with windows, seen from W 23rd. East wall hidden by No. 208-214 (18 storeys, 1927).",
+  "shops1974": [
+   {
+    "what": "El Quijote, Spanish restaurant, west of the entrance",
+    "year": "since 1955, still there",
+    "source": "Wikipedia; National Register form 2026 (photo of 1964)"
+   },
+   {
+    "what": "Vacuum cleaner repair shop in one ground-floor space",
+    "year": "not dated",
+    "source": "National Register form 2026, photo caption"
+   }
+  ],
+  "changes": "Between the 1920s plate and 1974: the neon sign (1949); shop fronts altered in mid-century. After 1974: brick and balconies repaired 1990 and 2011-22; shop fronts 216-220 rebuilt; sign letters replaced 2024. The form's authors compared the front with the city's 1966 photographs and found it much the same.",
+  "photos": [
+   {
+    "link": "https://parks.ny.gov/sites/default/files/2026-06/Hotel%20Chelsea%20Additional%20Documentation,%20Manhattan,%20New%20York.pdf",
+    "archive": "National Register form, additional documentation, page 63",
+    "callNumber": "Wurts Bros. 817223",
+    "date": "about 1920s",
+    "shows": "The whole front, every storey countable, shops legible",
+    "rights": "form is a public record; photograph's rights not stated: study only"
+   },
+   {
+    "link": "https://parks.ny.gov/sites/default/files/2026-06/Hotel%20Chelsea%20Additional%20Documentation,%20Manhattan,%20New%20York.pdf",
+    "archive": "same form, page 64",
+    "callNumber": "Berenice Abbott, Federal Art Project",
+    "date": "1936-08-12",
+    "shows": "Middle bay, west run, balcony ironwork",
+    "rights": "not stated: study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 64",
+    "date": "1983-88",
+    "shows": "The front from the west, very dark: outline, gables and side wall only",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://parks.ny.gov/sites/default/files/2026-06/Hotel%20Chelsea%20Additional%20Documentation,%20Manhattan,%20New%20York.pdf",
+    "archive": "same form, pages 46-49",
+    "callNumber": "-",
+    "date": "2022 to 2025",
+    "shows": "The whole front in color from both sides, balconies, entrance",
+    "rights": "photographers' own: study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmark report LP-0215 (1966)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0215.pdf"
+   },
+   {
+    "what": "Wikipedia: 25 bays, five sections, balconies by J.B. and J.M. Cornell, about 180 ft",
+    "link": "https://en.wikipedia.org/wiki/Hotel_Chelsea"
+   }
+  ],
+  "confidence": "B",
+  "confidenceNote": "B for everything above the shops. The street floor in 1974 is D: the arrangement is known, the signs, awnings and shop fronts of that year are not.",
+  "openQuestions": [
+   "Shop fronts, awnings and canopy in 1974 (is the red and white striped canopy that old?)",
+   "Color of the brick, bands and window frames in 1974, before the repairs of 1990",
+   "To look up by hand: city landmark photographs of 1966, https://nyclandmarks.lunaimaging.com/luna/servlet/detail/NYClandmarks~2~2~384~24441:Chelsea-Apartments (the site asks for an access check)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Right place, height and depth, but the game draws a flat beige slab with even windows, no balconies, gables, chimneys, roof or sign."
+ }
+]

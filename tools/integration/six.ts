@@ -42,6 +42,13 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   loft: { at: [0, 0, 0], to: [0, 0, 1], cam: [-764.58, 30.97, -1138.71, 180, -8] },
   arden: { at: [0, 0, 0], to: [0, 0, 1], cam: [-913.34, 0.2, -1293.78, 120, -6] },
   south: { at: [-58.5, 1.65, -20.6], to: [-63, 0.8, -23] }, // look critic's taxi_shade: the south sidewalk of W 23rd, in the shade of its own row at 13:00
+  // Chelsea (exteriors 7), from the sidewalks of W 23rd and the avenue corners
+  chelsea: { at: [-668, 1.7, -43.5], to: [-706, 20, -16] },        // the Hotel Chelsea from across the street
+  chelseafront: { at: [-705, 1.7, -44], to: [-705, 21, -16] },     // the same, straight on
+  chw23w: { at: [-628, 1.7, -43], to: [-760, 12, -22] },           // W 23rd west from Seventh, south side
+  chw23e: { at: [-838, 1.7, -43], to: [-700, 12, -22] },           // W 23rd east from Eighth, south side
+  chw23n: { at: [-628, 1.7, -19], to: [-760, 12, -46] },           // W 23rd west from Seventh, north side
+  ch6th: { at: [-346, 1.7, -19], to: [-480, 12, -30] },            // W 23rd west from Sixth
   // rooms (look critic's cameras): heights are above the street door's floor. Not first in a list: the page opens outdoors
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
