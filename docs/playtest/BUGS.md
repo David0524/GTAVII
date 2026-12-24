@@ -6,7 +6,7 @@ Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Sof
 | # | What a player meets | Seen | Owner | State |
 |---|---|---|---|---|
 | B00 | **Quit during Mission 1, press Continue, and the story is over.** No objective, no Mayhew, no marker; nothing brings it back | 2/2: engine `654e2fa9` + UI patches, and integration `639c6cc7` | engine + gameplay | patched; the broken save itself was opened in the patched build and the mission came back |
-| B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` (certain from the code and a test); being checked in play |
+| B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
 | B02 | An Xbox pad gets PlayStation symbols (✕ ○ OPTIONS, L1/R1) | 1/1 run, and certain from the code | engine (input) | patched, seen fixed |
 | B03 | M does not close the map, I does not close Pockets, and neither goes to the other; only Esc gets out | M 3/3, I 2/2 | UI | patched, seen fixed 5/5 presses |
@@ -21,6 +21,7 @@ Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Sof
 - Mayhew follows the stolen car on foot during Mission 1 and does not get in. `img/P_drive_companion_on_foot.jpg`. Gameplay.
 - A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
 - The evening sky gets brighter after sunset: 36/33/43 at 8:30 PM, 112/102/130 at 8:40 PM and 144/125/153 at 9:03 PM (dark by about 9:30), same camera, standing still (it had been darkening from 8:15 to 8:20). `img/P_sky_830_840.jpg`. Weather, engine.
+- Mayhew stands behind the cigar store's window while Teddy is on the sidewalk 2 m away: he may walk through glass and walls when he follows. `img/P_mayhew_behind_glass.jpg`. Gameplay, sim.
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
 
 - Gridlock at Fifth Ave and 23rd St: a bus, a wagon and a van stand in the crossing from about 8:56 to at least 9:12 PM on the clock (checked by vehicle id from 9:08), the player standing still at the curb. `img/P_gridlock_910.jpg`. Sim.
