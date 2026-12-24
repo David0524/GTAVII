@@ -17,7 +17,7 @@ function scene(): Cutscene {
   const a: ActorTrack = {
     keys: [{ t: 0, x: 0, z: 0, heading: 0 }],
     clips: [{ t: 0, clip: 'idle', loop: true }, { t: 1, clip: 'wave', blend: 0.5, layer: 'upper', loop: false }, { t: 2, clip: null, layer: 'upper', blend: 0.5 }, { t: 3, clip: 'walk', blend: 1 }],
-    look: [{ t: 0.5, at: { actor: 'b' }, blend: 0.5 }, { t: 3, at: null, blend: 0.5 }],
+    stare: true, look: [{ t: 0.5, at: { actor: 'b' }, blend: 0.5 }, { t: 3, at: null, blend: 0.5 }],
     ik: [{ t: 1, chain: 'hand_r', at: [1, 1.3, 0], blend: 0.2 }, { t: 2, chain: 'hand_r', at: null, blend: 0.2 }],
     expr: [{ t: 0, name: 'smile', w: 0.8, blend: 0.4 }, { t: 2, name: 'smile', w: 0.2, blend: 0.4 }],
     props: [{ t: 0, prop: 'coat', attach: 'hand_l' }, { t: 3, prop: 'coat', attach: null }],

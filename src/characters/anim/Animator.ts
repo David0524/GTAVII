@@ -49,7 +49,7 @@ export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; lo
   die: { clip: 'Death01', layer: 'full' }, sit: { clip: 'Sitting_Idle_Loop', layer: 'full', loop: true }, sit_talk: { clip: 'Sitting_Talking_Loop', layer: 'full', loop: true },
   interact: { clip: 'Interact', layer: 'upper' }, pickup: { clip: 'PickUp_Table', layer: 'full' }, phone: { clip: 'Idle_TalkingPhone_Loop', layer: 'upper', loop: true },
   nod: { clip: 'Yes', layer: 'upper' }, shake_head: { clip: 'Idle_No_Loop', layer: 'upper' }, fold_arms: { clip: 'Idle_FoldArms_Loop', layer: 'upper', loop: true },
-  drink: { clip: 'Consume', layer: 'upper' }, push_cart: { clip: 'Push_Loop', layer: 'full', loop: true }, carry: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true },
+  drink: { clip: 'Consume', layer: 'upper' }, push_cart: { clip: 'Push_Loop', layer: 'full', loop: true }, push_rack: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true }, carry: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true },
   drive: { clip: 'Driving_Loop', layer: 'full', loop: true }, kneel_fix: { clip: 'Fixing_Kneeling', layer: 'full', loop: true }, throw: { clip: 'OverhandThrow', layer: 'upper' },
   wave_off: { clip: 'wave_off', layer: 'upper', loop: true }, hands_up: { clip: 'hands_up', layer: 'upper', loop: true }, flag_down: { clip: 'flag_down', layer: 'upper', loop: true }, block_impact: { clip: 'block_impact', layer: 'upper' }, disarm: { clip: 'disarm_body', layer: 'full' }, disarmed: { clip: 'disarmed_body', layer: 'full' }, wave_off_bullhorn: { clip: 'wave_off_bullhorn', layer: 'upper', loop: true },
   // street vendors (sim triggers: docs/SIM_PROGRESS.md "Street vendors")
@@ -489,7 +489,7 @@ export class Animator {
     for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) mulQ(QT, QT, 0, out.q, j * 4);
     for (const s of [1, -1]) {
       const cl = s > 0 ? JI.clavicle_l : JI.clavicle_r, up = s > 0 ? JI.upperarm_l : JI.upperarm_r, lo = s > 0 ? JI.lowerarm_l : JI.lowerarm_r, ha = s > 0 ? JI.hand_l : JI.hand_r;
-      // (the collarbones drooped 14 degrees: shoulders sloping into a round cap)
+      // (the collarbones let down a little: raised, they put the shoulders level with the chin; oversight on board 184)
       rotLocal(out, cl, 0, 0, s * ARM_HANG.lift * this.liftW); if (w < 0.01) continue; mulQ(QP, QT, 0, out.q, cl * 4);
       for (const [j, child, want] of [[up, lo, ARM_HANG.upper + girth * 0.6], [lo, ha, ARM_HANG.fore + girth * 0.3]] as const) {
         mulQ(QC, QP, 0, out.q, j * 4); rotV(VD, QC, J[child * 3] - J[j * 3], J[child * 3 + 1] - J[j * 3 + 1], J[child * 3 + 2] - J[j * 3 + 2]);
@@ -620,7 +620,7 @@ const LIMBS: [number, number, number][][] = (['l', 'r'] as const).flatMap((s) =>
 ] as [number, number, number][][]);
 const QT = [0, 0, 0, 1], QP = [0, 0, 0, 1], QC = [0, 0, 0, 1], QR = [0, 0, 0, 1], VD = [0, 0, 0];
 /** sideways angles of free arms (radians, + away from the body) */
-const ARM_HANG = { upper: 0.115, fore: 0.03, lift: typeof location !== 'undefined' && location.search.includes('lift=') ? +new URLSearchParams(location.search).get('lift')! : 0.1 };
+const ARM_HANG = { upper: 0.115, fore: 0.03, lift: typeof location !== 'undefined' && location.search.includes('lift=') ? +new URLSearchParams(location.search).get('lift')! : -0.06 };
 const OLD_ARMS = typeof location !== 'undefined' && location.search.includes('oldarms');
 export function rotLocal(p: Pose, j: number, x: number, y: number, z: number) {
   if (!x && !y && !z) return;

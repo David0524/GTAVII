@@ -358,3 +358,9 @@ test('a firefight of the story is not begun with an empty gun: loaded, two loads
   inv().loaded.set('weapon.service', 1); r.g.inv.give('char.teddy_arce', 'item.ammo_38', 20); r.g.beginCombatObjective({ id: 'b', mode: 'firefight', weapons: ['weapon.service'], targets: [{ archetype: 'npc.stickup_man', count: 1 }] } as never, [6, 0, 0]);
   assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 32);
 });
+
+test('men with marked places start there (M2\'s movers by the armchair); on top of the player, or on another floor, they do not', () => {
+  const at = (spots: [number, number, number][]) => { const r = rig(); r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }], spots }, [0, 0, 0], 0); return [...r.g.ai.agents.values()].map((a) => [a.pos[0], a.pos[2]]); };
+  assert.deepEqual(at([[4, 0, 6], [5.5, 0, 6]]), [[4, 6], [5.5, 6]]);
+  for (const bad of [[[0.5, 0, 0], [5.5, 0, 6]], [[4, 9, 6], [5.5, 9, 6]], [[4, 0, 6]]] as [number, number, number][][]) { const q = at(bad); assert.equal(q.length, 2); assert.notDeepEqual(q[1], [5.5, 6]); }
+});

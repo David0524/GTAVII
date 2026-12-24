@@ -14,16 +14,13 @@ export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number
 
 let byId: Map<number, BuildingIdx> | null = null;
 let below: GroundOpening[] = [];
-/** interiors' openings down inside buildings. The one in the open pavement (Penn Station's 7th Ave stair, kind subway_stair) stays shut until
- *  it has its kiosk and railings: nobody is to fall into it from the street. */
-export function setGroundOpenings(d: { cutouts?: (GroundOpening & { kind?: string })[] } | null) { below = (d?.cutouts ?? []).filter((c) => c.kind !== 'subway_stair'); }
 /** frontages of the units a story room replaced (building -> x, z of both ends, world): plain wall now, no awning over them */
 const gone = new Map<number, number[][]>();
 let loading: Promise<void> | null = null;
 
 export function loadOpenings(url: string): Promise<void> {
   // the stairs that go down from the street (interiors' bakeBelow.ts, beside the index); a build without the file has none
-  const stairs = () => fetch(url.replace(/index\.json/, 'below.json')).then((r) => (r.ok ? r.json() : null)).then(setGroundOpenings).catch(() => { below = []; });
+  const stairs = () => fetch(url.replace(/index\.json/, 'below.json')).then((r) => (r.ok ? r.json() : null)).then((d: { cutouts?: GroundOpening[] } | null) => { below = d?.cutouts ?? []; }).catch(() => { below = []; });
   return (loading ??= Promise.all([stairs(), loadWallCuts(url.replace('index.json', 'cuts.json')).then(() => fetch(url)).then((r) => (r.ok ? r.json() : null)).then((w: WireIndex | null) => {
     byId = new Map();
     if (!w) return;

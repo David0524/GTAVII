@@ -128,7 +128,7 @@ export function lookAt(chain: { bone: THREE.Bone; w: number }[], eyes: THREE.Bon
     const tt = ang > lim ? lim / ang : 1;
     // (a quaternion of its own: rotateWorld keeps the parent's rotation in _q2, so handed _q2 it turned the eyes by the head's
     // heading instead, up to 177 degrees: empty sockets whenever someone who looks at something faces away from +z)
-    rotateWorld(e, _qe.setFromUnitVectors(ef, et).slerp(new THREE.Quaternion(), 1 - tt * blend));
+    rotateWorld(e, _qe.setFromUnitVectors(ef, et).slerp(_ID, 1 - tt * blend));
   }
   void _m;
 }

@@ -45,7 +45,8 @@
       "type": "dialogue",
       "text": "Collect the pay",
       "script": "dlg.side_four_pianos_2",
-      "place": "interior.arden_back_stairs"
+      "place": "interior.arden_back_stairs",
+      "room": "arden_trunk_room"
     }
   ],
   "fail": [],

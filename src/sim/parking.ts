@@ -33,6 +33,7 @@ export interface ParkedCar { id: string; x: number; z: number; since: number; ti
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const tmp = [0, 0, 0, 0];
 
+const hydCell = (a: number, b: number) => (a + 5000) * 10007 + (b + 5000);
 export interface KerbPlace { k: ReturnType<Parking['kerb']>; major: boolean; bus: boolean; hydrant: boolean; corner: boolean }
 
 export class Parking {
@@ -68,9 +69,18 @@ export class Parking {
   reserve(id: string, x: number, z: number, r: number) { this.reserved.set(id, { x, z, r }); this.onReserve?.(); }
   release(id: string) { if (this.reserved.delete(id)) this.onReserve?.(); }
   onReserve?: () => void;
-  /** Hydrants along a kerb: one every ~70 m, deterministic. Positions are on the kerb edge of the sidewalk. */
+  /** The hydrants, where they are drawn (furniture.json: one source for the picture, gameplay's props and this). Without the file: made up, one every ~70 m of kerb. */
+  private hydrants: Map<number, { x: number; z: number }[]> | null = null;
+  setHydrants(list: { x: number; z: number }[] | null) {
+    if (!list || !list.length) { this.hydrants = null; return; }
+    this.hydrants = new Map(); for (const h of list) { const k = hydCell(Math.floor(h.x / 40), Math.floor(h.z / 40)); const c = this.hydrants.get(k); if (c) c.push(h); else this.hydrants.set(k, [h]); }
+  }
   hydrantsNear(x: number, z: number, r: number): { x: number; z: number }[] {
     const net = this.S.net, out: { x: number; z: number }[] = [];
+    if (this.hydrants) {
+      for (let a = Math.floor((x - r) / 40); a <= Math.floor((x + r) / 40); a++) for (let b = Math.floor((z - r) / 40); b <= Math.floor((z + r) / 40); b++) for (const h of this.hydrants.get(hydCell(a, b)) ?? []) if (hyp(h.x - x, h.z - z) <= r) out.push(h);
+      return out;
+    }
     for (const e of net.sidewalksNear(x, z, r + 10, new Set())) {
       const E = net.g.walkEdges[e], L = net.walkLen[e];
       const start = 8 + (hash2(E.pts[0], E.pts[1]) % 50);

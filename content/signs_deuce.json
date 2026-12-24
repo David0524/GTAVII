@@ -212,6 +212,19 @@
       "theater": "house.ballyhoo"
     }
   ],
+  "blockSign": {
+    "id": "sign.deuce_block",
+    "kind": "tall painted sign",
+    "where": "over the marquees, W 42nd St, 7th to 8th Aves",
+    "text": [
+      "42ND STREET",
+      "11 THEATERS",
+      "100 FISTS",
+      "NO WAITING",
+      "NO SLEEPING"
+    ],
+    "look": "1950s paint, cream and red on brick, first line largest, one line under another. The number is the count of working marquees."
+  },
   "houses": [
     {
       "id": "house.ballyhoo",
@@ -613,6 +626,26 @@
       "window": [
         "8-TRACKS $4.95",
         "THEY CLICK. THEY ALL CLICK"
+      ]
+    },
+    {
+      "id": "shopsign.hotel_fennimont",
+      "name": "Hotel Fennimont",
+      "kind": "hotel",
+      "sign": "HOTEL FENNIMONT · ROOMS",
+      "window": [
+        "WEEKLY RATES",
+        "HOURLY REGRETS"
+      ]
+    },
+    {
+      "id": "shopsign.gristlocks_grill",
+      "name": "Gristlock's Grill",
+      "kind": "grill",
+      "sign": "GRISTLOCK'S GRILL · STEAKS",
+      "window": [
+        "SIRLOIN $2.95",
+        "KNIFE ON REQUEST"
       ]
     }
   ]

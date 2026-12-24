@@ -10,7 +10,8 @@ import { bake, bakeLightmap, lightmapSteps, type Lightmap } from './bake';
 import { makeCtx, type BuildingInfo, type GenCtx } from './gen/common';
 import { GENERATORS, genGenericShop } from './gen/registry';
 import { dressCells } from './kit/wear';
-import { windowDisplay, shopAge, isSliceShopUnit } from './gen/windowDisplay';
+import { windowDisplay, shopAge } from './gen/windowDisplay';
+import { fullShop } from './slice';
 import { HERO_SHOPS } from './gen/sliceHero';
 import { shadeArtCards } from './kit/artShade';
 import { KINDS } from './catalog';
@@ -80,7 +81,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const ctx: GenCtx = makeCtx(k, u, req.building, req.quality, ring, req.street);
   (GENERATORS[u.kind] ?? genGenericShop)(ctx);
   if (u.kind !== 'hero') dressCells(k); // heroes are hand-dressed
-  if (isSliceShopUnit(u.id)) { windowDisplay(ctx); shopAge(ctx); if (HERO_SHOPS.has(u.kind)) k.lampDayOf(0, k.cells[0].lampDay ?? DAY.lamps, { tint: DAY.sky, amb: DAY.fill }); if (HERO_SHOPS.has(u.kind)) shadeArtCards(k, 0, k.cells[0].box, 0.34, 0.62); }   // slice shopfronts: a lit window display behind the glass (local hashes only)
+  if (fullShop(u)) { windowDisplay(ctx); shopAge(ctx); if (HERO_SHOPS.has(u.kind)) k.lampDayOf(0, k.cells[0].lampDay ?? DAY.lamps, { tint: DAY.sky, amb: DAY.fill }); if (HERO_SHOPS.has(u.kind)) shadeArtCards(k, 0, k.cells[0].box, 0.34, 0.62); }   // slice shopfronts: a lit window display behind the glass (local hashes only)
   if (req.collectibles?.length) placeCollectibles(k, req.collectibles);
   if (req.tells?.length) { const pv = k.cur; k.use(0); for (const t of req.tells) UNIT_TELLS[t.tell]?.(k, t.key, u.w, u.d); k.use(pv); }
   sunPatches(k);   // floor decals the runtime sun lights through each street window (kit/sun.ts)

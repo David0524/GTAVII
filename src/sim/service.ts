@@ -106,7 +106,7 @@ export function callCab(S: SimCore, x: number, z: number): number {
   const goalG = net.g.links[goalLane].group;
   let cab: Vehicle | null = null, cd = Infinity;
   for (const v of S.vehicles) {
-    if (!v.alive || v.kind !== 'cab' || v.fare || v.hail || v.ride || v.state !== 'drive' || hyp(v.x - x, v.z - z) > 600) continue;
+    if (!v.alive || v.kind !== 'cab' || v.fare || v.offDuty || v.hail || v.ride || v.state !== 'drive' || hyp(v.x - x, v.z - z) > 600) continue;
     const L = net.g.links[v.link];
     const lane = L.kind === LinkKind.Lane ? v.link : L.next[0];
     const d = routeCost(S, net.g.links[lane].group, goalG) - (L.kind === LinkKind.Lane ? v.s : 0);

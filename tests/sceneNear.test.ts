@@ -13,7 +13,7 @@ function rig(o: { at?: { x: number; z: number } | null; inCar?: boolean; interio
   return { p, w, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } };
 }
 test('it waits, with the marker on him, and begins when the player is there', async () => {
-  const r = rig({}); await r.run(20); assert.equal(r.w.said, 0); assert.deepEqual(r.w.marks, ['Augie']); r.p.x = 14; await r.run(2); assert.equal(r.w.said, 1);
+  const r = rig({}); await r.run(20); assert.equal(r.w.said, 0); assert.deepEqual(r.w.marks, ['Augie']); r.p.x = 14; await r.run(2); assert.equal(r.w.said, 0, 'six metres off is not a talk'); r.p.x = 17.2; await r.run(2); assert.equal(r.w.said, 1);
 });
 test('from a car he need not get out; indoors nothing changes', async () => {
   const c = rig({ at: { x: 10, z: 0 }, inCar: true }); await c.run(4); assert.equal(c.w.said, 1); const f = rig({ at: { x: 10, z: 0 } }); await f.run(4); assert.equal(f.w.said, 0); const i = rig({ interior: 'hero' }); await i.run(4); assert.equal(i.w.said, 1);
@@ -85,4 +85,15 @@ test('the desk telephone is answered at the desk, and a fight in the corridor ha
 
 test('three metres off but with a pillar before her: not yet; past it, and it begins', async () => {
   const r = lobby({ pillar: (x) => x < 6 }); r.p.x = 5.2; await r.run(15); assert.equal(r.w.said, 0); assert.equal(r.w.labels.at(-1), 'Mrs. Pruitt'); r.p.x = 6.3; await r.run(2); assert.equal(r.w.said, 1);
+});
+
+test("a man who was followed and then rode off stands at the next scene like anyone else; one followed right up to it comes along (M5: Lisle's cab)", () => {
+  const follow = { id: 'f', type: 'follow', target: 'char.lisle', text: 'f' }, ride = { id: 'g', type: 'goto', to: 'x', text: 'g' }, photo = { id: 'p', type: 'photo', subject: 'char.mayhew', with: 'char.lisle', text: 'p' };
+  const staged = (objectives: unknown[], upTo: number) => { const seen: string[][] = [], d = { ...def, objectives } as unknown as MissionDef;
+    const host = { player: () => ({ x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-06-27' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, agentBegin: () => {}, agentState: () => null, agentEnd() {}, photoBegin: () => false, photoState: () => null, photoEnd() {},
+      stage: (l: { who: string }[]) => { seen.push(l.map((q) => q.who)); return () => {}; } } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()) as unknown as { begin(d: MissionDef, i?: number): void; active: { idx: number } | null; bringPeople(a: unknown): void };
+    rt.begin(d); for (let i = 0; i <= upTo; i++) { rt.active!.idx = i; rt.bringPeople(rt.active); } return seen; };
+  assert.deepEqual(staged([follow, ride, photo], 0), [], 'not at the hotel while he is still being followed'); assert.deepEqual(staged([follow, ride, photo], 1), [['char.mayhew', 'char.lisle']], 'both of them, once he is gone');
+  assert.deepEqual(staged([follow, photo], 1), [['char.mayhew']], 'he walks there himself');
 });
