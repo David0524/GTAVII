@@ -11,6 +11,7 @@
  * BOT_DRAW_MS (1500): how often a frame is drawn while he travels (1e9: never).
  * BOT_PICK=2: at every choice the second open answer (or the last there is), for the other branches.
  * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
+ * BOT_HOLD=1 with BOT_CDP=<port>: starts a new game and leaves it to whoever connects to that port (tackle pictures, looking for a fault).
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
@@ -31,7 +32,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
   const kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
   const BASE = `http://localhost:${PORT}/`;
   for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ args: [...(process.env.BOT_CDP ? [`--remote-debugging-port=${process.env.BOT_CDP}`] : []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), cdp = await p.context().newCDPSession(p);
   let errs = []; p.on('pageerror', (e) => errs.push(`page: ${e.message.slice(0, 200)}`)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); else if (/^\[(mission|stage|agents|combat|characters)\]|^characters/.test(m.text())) errs.push(`warn ${m.text().slice(0, 200)}`); if (m.type() === 'warning' || m.type() === 'error') fs.appendFileSync(path.join(OUT, 'console.txt'), `[${Math.round(process.uptime())}s] ${m.type()} ${m.text().slice(0, 400).replace(/\n/g, ' ')}\n`); });
   const t0 = Date.now(), el = () => Math.round((Date.now() - t0) / 1000), deadline = t0 + Number(CAP) * 60000, sleep = (ms) => p.waitForTimeout(ms);
@@ -132,7 +133,9 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
    *  a room: Feld's ninth-floor loft was a bare stairwell on the street, and passed (sr5) */
   const roomNow = (room) => ev((ref) => { const T = window.__T74, I = T.interiors, P = T.player.pos, n = I?.inside(P.x, P.y, P.z); if (!n) return null; const L = I.live.get(n.interiorId), c = L?.built.cells.find((q) => q.name === n.cell), b = c?.box, d = I.streetDoors(n.interiorId)[0];
     const slots = I.slots(n.interiorId).filter((q) => I.inside(q.x, q.y + 0.1, q.z)?.cell === n.cell).length; return { unit: n.unit, cell: n.cell, area: b ? Math.round((b[3] - b[0]) * (b[5] - b[2])) : 0, up: d ? +(P.y - d.y).toFixed(1) : null, slots, match: n.unit === ref || n.interiorId === ref || n.cell === ref }; }, room);
-  const L = require('./legs.cjs')({ p, ev, sleep, gameT, tap, draw: (on) => draw(on) });
+  const L = require('./legs.cjs')({ p, ev, sleep, gameT, tap, draw: (on) => draw(on),
+    // the game's clock stands: a card or a screen has come up while he walked, and a player would see it and answer it
+    stopped: async (why) => { const s = await ev(() => ({ screen: window.__T74.screen, elevator: window.__T74.elevators?.state ?? null, active: window.__T74.player.active, shown: [...document.querySelectorAll('[class*=u-],[class*=ts-]')].filter((e) => e.children.length < 3 && e.textContent.trim() && e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0').map((e) => e.textContent.trim().slice(0, 60)).slice(0, 14) })); console.log(`[${el()}s] CLOCK STANDS while he walks (${why}): ${JSON.stringify(s)}`); await shot('the clock stands'); await modals(); } });
   /** on the way to a step's place: by his own legs or the cab where he plays, else (or when that fails) by a jump that is written down */
   const travel = async (at, room, off, radius, stop, run = true) => {
     if (PLAY) {
@@ -169,6 +172,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
     await step('New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
 
+    if (process.env.BOT_HOLD) { console.log('HELD: the game is up and nobody plays it (BOT_CDP to look around)'); await new Promise(() => {}); }
     for (let num = Number(FROM); num <= Number(TO) && Date.now() < deadline; num++) {
       const id = await ev((k) => [...window.__T74.missions.missions.values()].find((m) => m.number === k && m.kind !== 'side')?.id ?? null, num); if (!id) break;
       let s = await state();

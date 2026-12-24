@@ -769,11 +769,11 @@ async function main() {
         // offered as a choice (talk your way out / give it up) until narrative scripts bluff dialogue
         // he goes for him: up to the man's back, both hands on it (characters' shove_run, the touch 0.2 s in), then two stumbling steps; a miss is the
         // same run with nobody at the end of it
-        x.g.on('tackle', (e: { target: string | null; hit: boolean; run?: { yaw: number; touchIn: number; speed: number } }) => {
-          if (driving?.driving) return; const r = e.run ?? { yaw: player.heading, touchIn: 0.2, speed: 4 }, act = (n: string) => void (body as { play?(n: string, o?: object): Promise<void> }).play?.(n, { blendIn: 0.08 })?.catch?.(() => undefined);
-          player.rushTo(r.yaw, r.speed, r.touchIn, r.speed * (e.hit ? 0.4 : 0.6), e.hit ? 1.1 : 0.8); tackleAct = { name: e.hit ? 'shove_run' : 'stumble', t: e.hit ? r.touchIn - 0.2 : r.touchIn, play: act };
+        x.g.on('tackle', (e: { target: string | null; hit: boolean; run?: { yaw: number; touchIn: number; speed: number; after: number } }) => {
+          if (driving?.driving) return; const r = e.run ?? { yaw: player.heading, touchIn: 0.2, speed: 4, after: 2 }, act = (n: string) => void (body as { play?(n: string, o?: object): Promise<void> }).play?.(n, { blendIn: 0.08 })?.catch?.(() => undefined);
+          player.rushTo(r.yaw, r.speed, r.touchIn, e.hit ? r.after : r.speed * 0.6, e.hit ? 1.1 : 0.8, e.hit && e.target ? () => { const q = (x.g as unknown as { actors?: Map<string, { pos(): [number, number, number] }> }).actors?.get(e.target!)?.pos(); return q ? { x: q[0], z: q[2] } : null; } : null); tackleAct = { name: e.hit ? 'shove_run' : 'stumble', t: e.hit ? r.touchIn - 0.2 : r.touchIn, play: act };
         });
-        x.g.on('notice', (e: { kind: string; target?: string }) => { if (e.kind === 'tackleLanded' && e.target && e.target === tackling.id) tackling.hit = true; });
+        x.g.on('notice', (e: { kind: string; target?: string }) => { if (e.kind !== 'tackleLanded' || !e.target) return; if (e.target === tackling.id) tackling.hit = true; if (e.target.startsWith('ped:')) (crowd as unknown as { pushedForward?(id: number): void } | null)?.pushedForward?.(Number(e.target.slice(4))); });
         x.g.on('stealth', (e: { kind: string; resolution?: string }) => {
           if (e.kind !== 'spotted') return;
           if (e.resolution === 'detected') M.fail('Spotted');
@@ -1819,7 +1819,7 @@ async function main() {
     const at = seen ?? castStage.where(who!) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? null; if (!at) return;
     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
-    orbit.talking = L < 6; player.heading = turn(player.heading, to, 3);
+    orbit.talking = L < (insideWhere ? 12 : 6); // (in a room across it too: Dwayne spoke from six metres off, and Teddy was a head behind a bolt of cloth) player.heading = turn(player.heading, to, 3);
     if (orbit.sinceLooked < (at === call.at || at === desk.at && missions?.active?.def.objectives[missions.active.idx]?.type === 'wait' ? 0.4 : 2)) return; // (the wait at the desk is over in two seconds)
     // far enough round that a man at arm's length stands beside him in the picture and not behind him; on the side, and as far round, as there is
     // room for the lens (against the lobby wall it showed the sofa next to her)

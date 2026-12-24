@@ -6,7 +6,7 @@
  * What is not a player's hand: the camera is turned by script once a frame (a mouse would do it), and the car is driven by
  * the sim (AI-driven: streets, lights and traffic as any cab, no jump).
  */
-module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
+module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null }) {
   /** the pilot in the page: picks the way each frame and turns the camera to it; the keys are pressed from outside */
   const install = async () => { await ev((src) => { window.__sidewalk ??= (0, eval)(`(${src})`); }, require('./sidewalk.cjs').toString()); return ev(() => {
     if (window.__pilot) return true;
@@ -51,11 +51,12 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
   const walkTo = async (t, { radius = 2, budget = 420, run = true, stop = null, route = true } = {}) => {
     await install(); await draw(false); const g0 = await gameT(), w0 = Date.now();
     await ev(([q, r, u]) => { const A = window.__pilot, P = window.__T74.player.pos; Object.assign(A, { on: true, target: q, radius: r, path: 0, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: u, pts: null, street: null, nearT: 0, arrived: false }); if (window.__T74.interiors?.inside(P.x, P.y, P.z)) A.pts = A.way(q, r); }, [t, radius, route]);
-    await p.keyboard.down('KeyW'); let tr = 0, shift = false, tG = g0, stuck = 0, S = null;
+    await p.keyboard.down('KeyW'); let tr = 0, shift = false, tG = g0, stuck = 0, S = null, seenT = g0, seenAt = Date.now();
     try {
       while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 4000) {
         await sleep(400); if (stop && await stop()) return { ok: true, early: true, path: Math.round((await ev(() => window.__pilot.path)) ?? 0), s: Math.round((await gameT()) - g0) };
-        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved }; }); if (process.env.BOT_TRACE && Date.now() - tr > 5000) { tr = Date.now(); console.log('  trace', JSON.stringify(await ev(() => { const A = window.__pilot, P = window.__T74.player.pos; return [+P.x.toFixed(0), +P.y.toFixed(1), +P.z.toFixed(0), 'to', +A.d.toFixed(0), 'path', +A.path.toFixed(0), 'side', A.street?.walk ?? 0, 'piece', A.street?.at ?? '-', A.pts ? 'way' : '', 'aim', (A.q ?? []).map((v) => +v.toFixed(0)), 'route', (window.__T74.ui?.model?.route?.pts ?? []).slice(0, 14).map((v) => +v.toFixed(0))]; }))); } if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
+        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved }; }); if (process.env.BOT_TRACE && Date.now() - tr > 5000) { tr = Date.now(); console.log('  trace', JSON.stringify(await ev(() => { const A = window.__pilot, P = window.__T74.player.pos; return [+P.x.toFixed(0), +P.y.toFixed(1), +P.z.toFixed(0), +(window.__T74.gameplay?.g?.time ?? 0).toFixed(1), window.__T74.screen ?? '', window.__T74.elevators?.busy ? 'elevator' : '', window.__T74.input?.isHeld?.('forward') ?? '', 'to', +A.d.toFixed(0), 'path', +A.path.toFixed(0), 'side', A.street?.walk ?? 0, 'piece', A.street?.at ?? '-', A.pts ? 'way' : '', 'aim', (A.q ?? []).map((v) => +v.toFixed(0)), 'route', (window.__T74.ui?.model?.route?.pts ?? []).slice(0, 14).map((v) => +v.toFixed(0))]; }))); } if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
+        { const now = await gameT(); if (now !== seenT) { seenT = now; seenAt = Date.now(); } else if (stopped && Date.now() - seenAt > 15000) { await p.keyboard.up('KeyW'); await stopped(`${S.d.toFixed(0)} m to go`); await p.keyboard.down('KeyW'); await draw(false); seenAt = Date.now(); } }
         const far = run && S.d > 18; if (far !== shift) { shift = far; await p.keyboard[far ? 'down' : 'up']('ShiftLeft'); }
         const g = await gameT(); if (g - tG > 3) { if (S.moved < 0.8) { stuck++; const way = await ev((k) => { const A = window.__pilot; A.turn = (k % 2 ? 1 : -1) * (1.7 + 0.3 * (k % 4)); A.turnUntil = window.__T74.gameplay.g.time + 1 + 0.5 * (k % 4); A.side = k % 2 ? 1 : -1; if (A.pts || A.d < 17 || A.arrived) { A.pts = A.way(A.target, A.radius); A.nearT = 0; } else A.street = null; if (A.pts && k % 3) A.turnUntil = 0; return !!A.pts; }, stuck); if (way !== true) await tap('Space'); if (stuck > 14) return { ok: false, why: `stuck ${S.d.toFixed(1)} m short`, path: Math.round(S.path) }; } await ev(() => { window.__pilot.moved = 0; }); tG = g; }
       }
@@ -87,11 +88,14 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
   /** Out of whatever building he is in, by its street door. */
   const goOut = async () => {
     let w = await where(); if (!w.in) return { ok: true }; const door = await ev((id) => { const T = window.__T74, d = T.interiors.streetDoors(id), P = T.player.pos; return d.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0] ?? null; }, w.in.id); if (!door) return { ok: false, why: 'no street door' };
-    let note = ''; if (Math.abs(door.y - w.y) > 2) { const r = await ride(door.y); if (!r.ok) return r; note = r.note ?? ''; }
+    const inId = w.in.id; let note = ''; if (Math.abs(door.y - w.y) > 2) { const r = await ride(door.y); if (!r.ok) return r; note = r.note ?? ''; }
     const a = await walkTo({ x: door.x, z: door.z }, { radius: 0.8, budget: 90, run: false, route: false }); if (!a.ok) return { ok: false, why: `the way out: ${a.why}` };
     if ((await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null)) === 'door') { await tap('KeyE'); await sleep(3000); }
     w = await where(); if (w.in) { const out = await ev((id) => { const e = window.__T74.interiors.entrance(id); return e ? { x: e.x, z: e.z } : null; }, w.in.id); if (out) await walkTo(out, { radius: 0.9, budget: 30, run: false, route: false }); }
-    return (await where()).in ? { ok: false, why: 'could not get out of the door' } : { ok: true, note };
+    if ((await where()).in) return { ok: false, why: 'could not get out of the door' };
+    // and out of the doorway onto the sidewalk: from inside its recess nobody on the street is to be seen (M4: he walked into its side)
+    const step = await ev(([d, id]) => { const T = window.__T74, e = T.interiors.entrance(id); if (!e) return null; const L = Math.hypot(e.x - d.x, e.z - d.z); if (L < 0.3) return null; return { x: e.x + (e.x - d.x) / L * 2.2, z: e.z + (e.z - d.z) / L * 2.2 }; }, [door, inId]); if (step) await walkTo(step, { radius: 0.9, budget: 12, run: false, route: false });
+    return { ok: true, note };
   };
 
   /** Into a room by its street door, and to its floor. */
