@@ -94,12 +94,15 @@ try {
         };
         const until = (n: number) => new Promise<void>((r) => { const t = () => (T.drawnFrames >= n ? r() : requestAnimationFrame(t)); t(); });
         await until(T.drawnFrames + 1); passes = 0; for (const k of Object.keys(by)) delete by[k];
-        const n = 3, f0 = T.drawnFrames, t0 = performance.now(); await until(f0 + n);
+        // several frames: a far shadow map's timed refresh doubles one frame's draws, so a single frame can lie. Median and worst
+        const n = 8, f0 = T.drawnFrames, t0 = performance.now(), per: [number, number][] = [];
+        for (let k = 1; k <= n; k++) { await until(f0 + k); per.push([T.renderer.info.render.drawCalls, T.renderer.info.render.triangles]); }
+        const med = (i: 0 | 1) => [...per].sort((x, y) => x[i] - y[i])[n >> 1][i], worst = (i: 0 | 1) => Math.max(...per.map((x) => x[i]));
         const drawn = T.drawnFrames - f0, ms = (performance.now() - t0) / drawn; be.beginRender = oBegin; be.draw = oDraw;
         for (const e of Object.values(by)) { e[0] = +(e[0] / drawn).toFixed(1); e[1] = +(e[1] / drawn).toFixed(1); }
         const c = T.camera?.position ?? { x: 0, z: 0 }, near = (l: any) => { let k = 0, all = 0; for (const e of l ?? []) { all++; if (Math.hypot(e.x - c.x, e.z - c.z) < 40) k++; } return [k, all]; };
         const r = T.renderer.info;
-        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: r.render.drawCalls, tris: r.render.triangles, passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, heapMB: Math.round(((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576), softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by };
+        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, heapMB: Math.round(((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576), softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by };
       });
       if (GPU) {
         fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64'));

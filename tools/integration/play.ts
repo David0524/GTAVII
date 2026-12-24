@@ -33,11 +33,15 @@ await page.addInitScript('globalThis.__name = (f) => f;');
 if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
 // the main thread can be busy for a minute at a time here: ask, and accept no answer
 const ask = <T>(js: string, ms = 60_000) => Promise.race([page.evaluate(js) as Promise<T>, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
-const shot = async (n: string) => {
+// pictures at 1280x720 (at the small running size the map covers the companion), `after` frames later (the opening fades in)
+const shot = async (n: string, after = 4) => {
   try {
+    const f0 = await ask<number>('__T74.drawnFrames') ?? 0; await page.setViewportSize({ width: 1280, height: 720 });
+    await page.waitForFunction(`__T74.drawnFrames >= ${f0 + after}`, undefined, { timeout: 300_000, polling: 500 });
     if (GPU) fs.writeFileSync(path.join(OUT, `${n}.png`), Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64')); // the 3D picture only; the menus are HTML on top
     else await page.screenshot({ path: path.join(OUT, `${n}.png`), timeout: 240_000 });
-  } catch (e) { say(`no picture ${n}: ${(e as Error).message.slice(0, 160)}`); }
+    await page.setViewportSize({ width: +(opt.w ?? 480), height: +(opt.h ?? 270) });
+  } catch (e) { fail.push(`no picture ${n}`); say(`no picture ${n}: ${(e as Error).message.slice(0, 160)}`); }
 };
 const res: Record<string, unknown> = { tier: TIER, backend: GPU ? 'webgpu' : 'webgl2' };
 try {
@@ -52,7 +56,7 @@ try {
     await page.waitForTimeout(4000);
     const m = await ask<{ ready: boolean; opening: boolean; screen: string }>(`(() => { const m = __T74.load.marks.map((x) => x[0]); return { ready: m.includes('castReady:ready'), opening: m.includes('cutscene') || m.includes('ui:play') || m.includes('playable'), screen: __T74.screen }; })()`);
     if (!m) { say('main thread busy'); continue; }
-    if (!opened && m.ready && m.opening) { opened = true; res.openingS = Math.round((Date.now() - t1) / 1000); say(`opening after ${res.openingS} s`); await shot('opening'); }
+    if (!opened && m.ready && m.opening) { opened = true; res.openingS = Math.round((Date.now() - t1) / 1000); say(`opening after ${res.openingS} s`); await shot('opening', 30); }
     if (!opened) continue;
     last = await ask(`(() => { const T = __T74, named = []; T.scene.traverse((o) => { const k = /^character:(char\\.[\\w.-]+)/.exec(o.name || ''); if (k) { let v = true; for (let q = o; q; q = q.parent) v = v && q.visible; named.push(k[1] + (v ? '' : ' (hidden)')); } });
       if (T.screen === 'cutscene') { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch {} window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }
