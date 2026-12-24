@@ -328,6 +328,7 @@ async function main() {
   const furniture = new StreetFurniture(quality);
   await furniture.load(base + 'furniture.json').catch((e) => console.warn('furniture', e));
   physics.addPosts(furniture.solids()); // stacked goods by the shop doors stop people and cars
+  physics.addStatic(furniture.kiosks()); // 77 newsstands: he walked through them and the camera stood inside
   // curbstones, covers, patches and cellar doors come with the chunks; they keep clear of whatever stands on the sidewalk
   if (params.get('dress') !== '0') world.dressStreets(streets, [...furniture.obstacles(true), ...poleObstacles(placeStreetLights(streets), furniture.signPosts()).map((p) => ({ ...p, r: 0.3 })), ...parkSpots], furniture.marks());
   scene.add(furniture.root);
