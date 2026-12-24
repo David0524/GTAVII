@@ -899,3 +899,13 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
   - **Not verified.** The benchmark itself never finished here: title frames under SwiftShader take seconds, and 18 frames counted in 150 s. The thresholds need the user's GPU.
 - Fixed along the way: `CachedCSM.invalidate()` threw on its sparse cache (cascade 0 is never cached). It had no callers yet; the ladder is the first.
 - **Warm passes are sliced** (9.3, oversight + PERF: the High arrival pass drew 205 classes in one frame, which on hardware is a frozen card for seconds). Each pass draws its class representatives a few per frame, sized to about 12 ms of CPU per frame (the slice doubles under 12 ms and halves over 24 ms, starting at 4, capped at 64). Then one frame draws all of them, cheap once linked, to catch variants made on second sight. The load mark now reads `warm-<tag> N classes in M slices`. Low title: 41 classes in 4 slices.
+
+## 9.4.2 (2026-12-24)
+- **Near people stopped changing places all the time** (crowd's step 1b, 3d05a4610). Only the ten nearest had full bodies, with no margin, and a group about 6 m away swapped the tenth place about once a second. Two minutes with a still player, High, WebGL2, same build: bodies started 131 to 41, shader graphs built 149 to 60. Main-thread script about 60 to 51 ms a frame (medians 59.7 before; 50.8 and 52.1 with it).
+- **Unused shader graphs are kept** for the next user (`src/render/keepShaders.ts`, the last 96, `?keepshaders=0`). 48 of the 60 left are still repeats: each person gets a new material with its own nodes. That needs shared materials in characters.
+- **One mesh per car** (vehicles 353bc314 through integration's a70061cd): cars upload only what changed.
+- **The near street is drawn before the card lifts** (loading 0e402316, `?nearhold=0`), 5 s at most.
+- Playtest: the gun and bandages can be used from the wheel and Pockets; he arrives upstairs as the elevator ride ends; he wakes on a sidewalk. Engine added: the elevator stays dark until the floor upstairs is there, 3 s at most.
+- The build budget's check per draw has a short cut (`?budgetfast=0`). It was not what made 9.4 slow.
+- Tests: 631, 629 pass, 0 fail, 2 TODO. New Game into play on WebGL2 High: 0 errors, nobody missing.
+- **Open:** 9.4 is still slower than 9.3.4 on High (about 51 against 40 ms here). New Game on WebGPU has not been run to the end on this build.

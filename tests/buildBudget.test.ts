@@ -135,3 +135,16 @@ test("the warm pass draws its providers' classes first", () => {
   s.add(mk('world')); g.add(mk('car')); s.add(g);
   assert.match(warmClasses(s, 400, g).classes[0], /car/); assert.equal(warmClasses(s, 400, g).count, 2);
 });
+
+test('an object drawn complete once goes straight to three, until something its shader depends on changes', () => {
+  const f = fake(10); let looked = 0, env = 1; const get = f.r._objects.get, ro = new Map<object, object>();
+  const r = f.r as unknown as { _objects: { get: (o: object) => unknown }; _nodes: Record<string, unknown>; _pipelines: { isReady: (x: { object: THREE.Object3D }) => boolean }; _renderObjectDirect: (...a: unknown[]) => void; _handleObjectFunction: unknown };
+  r._objects.get = (o) => { looked++; let q = ro.get(o); if (!q) ro.set(o, (q = { object: o, name: (o as { name: string }).name, camera: undefined })); void get; return q; };
+  r._nodes.getCacheKey = () => env; const linked = new Set<unknown>();
+  r._pipelines = { isReady: (x) => linked.has(x.object) }; const plain = r._renderObjectDirect; r._renderObjectDirect = (o, ...a) => { plain(o, ...a); r._pipelines.isReady(ro.get(o as object) as { object: THREE.Object3D }); }; r._handleObjectFunction = r._renderObjectDirect;
+  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), h = r._handleObjectFunction as (...a: unknown[]) => void, mat = new THREE.MeshBasicMaterial(), wall = obj({ name: 'wall' }), draw = () => { looked = 0; b.frame(5, () => h(wall, mat)); return looked; };
+  draw(); assert.equal(draw(), 1, 'built, not linked: still checked'); linked.add(wall); draw();
+  assert.equal(draw(), 0, 'complete: no second look'); assert.equal(f.drawn.length, 4, 'and drawn every time');
+  mat.version++; assert.equal(draw(), 1, 'the material changed'); assert.equal(draw(), 0);
+  env = 2; assert.equal(draw(), 1, 'the lights or the environment changed'); assert.equal(draw(), 0);
+});
