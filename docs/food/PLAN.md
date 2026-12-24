@@ -9,9 +9,10 @@ Words, names, menus and prices belong to narrative (`content/`); this plan only 
 |---|---|---|---|
 | 1 | eggs, home fries, buttered rye, coffee | Mercy's lunch counter (W 34th) | Penny Lantern, coffee shops |
 | 2 | frank, kraut, mustard, paper boat | frank cart, sidewalk | Penn Station food counter |
-| 3 | sirloin, charred, potato, parsley | The Iron Gate Chop House (W 36th) | |
+| 3 | porterhouse for two, carved against the bone | The Iron Gate Chop House (W 36th) | |
 | 4 | grilled beef, banchan, rice, soup | Hanyang House (W 32nd) | |
-| 5 | pastrami on rye, half-sour pickle | a deli | hero for a garment-district lunch |
+| 5 | Reuben on rye with a half-sour pickle | Mercy's | |
+| 6 | hand-cut pastrami, piled high | Zelnick's | its own dish, later |
 | then | coffee, pie, egg cream, tuna on rye, slice, knish, pretzel, Italian ice, soup, banquet trays, Royal Cafeteria steam-table food (honestly bad), leftovers, dirty plates | their own shops | |
 
 ## How it is made
@@ -34,7 +35,7 @@ A dressed counter adds at most 3 draws and 25k triangles on High. Low uses the s
 
 ## Order
 
-1. Eggs plate at Mercy's. 2. Pastrami. 3. Sirloin. 4. Frank. 5. Hanyang table. 6. The shared set. 7. Food in use: grill, steam table, pie case, cart, plates that empty, a lifted cup.
+1. Eggs plate at Mercy's. 2. Reuben. 3. Porterhouse. 4. Coffee, frank. 5. Hanyang table. 6. The shared set. 7. Food in use: grill, steam table, pie case, cart, plates that empty, a lifted cup.
 
 ## Who does what
 

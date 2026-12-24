@@ -30,7 +30,7 @@ def load_scan(path, part=None):
         with bpy.context.temp_override(active_object=mine[0], object=mine[0], selected_editable_objects=mine, selected_objects=mine): bpy.ops.object.join()
         o = mine[0]
     else: o = max(ms, key=lambda q: len(q.data.polygons)); rest = []
-    weld(o); im = [i for i in bpy.data.images if i.size[0]][0]; load_scan.rest = rest
+    weld(o); used = [n.image for m in o.data.materials for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] and n.image.colorspace_settings.name == 'sRGB']; im = (used or [i for i in bpy.data.images if i.size[0]])[0]; load_scan.rest = rest
     return o, np.array(im.pixels[:], np.float32).reshape(im.size[1], im.size[0], -1)[:, :, :3]
 
 def weld(o, d=1e-6):
@@ -137,7 +137,10 @@ def arrays(o, tile, tree, wet, sss, open_override=None, full=None):
     me = o.data; me.calc_loop_triangles(); li = loops(o); uv = uvs(o); nr = np.empty(len(me.loops) * 3); me.corner_normals.foreach_get('vector', nr); nr = nr.reshape(-1, 3); P = co(o)
     N = np.zeros_like(P); np.add.at(N, li, nr); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
     if full: N = borrow(full, P, N)
-    op = open_override(P, N) if open_override else openness(tree, P, N); wet = np.broadcast_to(wet, len(P)); sss = np.broadcast_to(sss, len(P))
+    op = open_override(P, N) if open_override else openness(tree, P, N)
+    if o.name.startswith('plate'): t = N[:, 2] > .2; op[t, 1] = 1; op[np.ix_(t, [0, 2, 3, 4, 5])] = .5 + .5 * op[np.ix_(t, [0, 2, 3, 4, 5])]   # its picture already carries the food's soft shadow, finer than its few points can
+    # wetness of exactly 1 means polished steel (material.ts); food stops short of it
+    wet = np.broadcast_to(wet if np.isscalar(wet) and wet == 1 else np.minimum(wet, .972), len(P)); sss = np.broadcast_to(sss, len(P))
     T = np.empty(len(me.loop_triangles) * 3, int); me.loop_triangles.foreach_get('loops', T)
     key = np.c_[li, np.round(uv * 4096).astype(int)][T]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); L = T[first]; vi = li[L]
     U = np.c_[tile[0] + np.clip(uv[L, 0], 0, 1) * tile[2], tile[1] + (1 - np.clip(uv[L, 1], 0, 1)) * tile[2]]

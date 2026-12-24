@@ -10,7 +10,7 @@ def lathe(name, prof, seg, vr, ur=(0, 1)):
     s = seg + 1
     for i in range(len(prof) - 1):
         for k in range(seg): F.append((i * s + k, (i + 1) * s + k, (i + 1) * s + k + 1, i * s + k + 1))
-    return new_mesh(name, V, F, UV)
+    o = new_mesh(name, V, F, UV); weld(o, 1e-5); return o
 SAU = [(0, .0050), (.026, .0050), (.0275, .0066), (.030, .0066), (.045, .0085), (.062, .0145), (.0735, .0195), (.0755, .0196), (.0762, .0182), (.060, .0098), (.043, .0042), (.040, 0), (.036, 0), (.034, .0026), (0, .0028)]
 B = .0052; CUPO = [(.0385, .073), (.0402, .0738), (.0418, .0728), (.0415, .060), (.0400, .045), (.0372, .028), (.0325, .012), (.0278, .004), (.0262, 0), (.0235, 0), (.022, .002), (0, .002)]; CUPI = [(0, .0062), (.020, .0068), (.028, .013), (.0325, .028), (.0352, .045), (.0366, .060), (.0385, .073)]
 def cup(seg, thin):
@@ -57,7 +57,7 @@ def right(o, inside=False):
     if (d < 0) != inside: o.data.flip_normals()
 S0 = scene(0); [right(S0[0]), right(S0[1], True)]; tree = bvh(S0)
 sh = openness(tree, np.array([[r * math.cos(a), r * math.sin(a), .0004 + float(np.interp(r, [p[0] for p in SAU[:8]], [p[1] for p in SAU[:8]]))] for r in np.linspace(0, .075, 24) for a in np.linspace(0, 6.2832, 48, False)]), np.tile([0., 0, 1], (24 * 48, 1)))[:, 1].reshape(24, 48); ang = (np.arctan2(V_ - .8, U - .75) / 6.2832 % 1) * 48; ao = ndimage.map_coordinates(np.c_[sh, sh[:, :1]], [np.clip(sq * .0762 / .075 * 23, 0, 23), ang], order=1); pic = np.where(((U > .5) & (V_ > .6))[..., None], pic * (.2 + .8 * ao)[..., None], pic); save_png(f'{out}/coffee.png', pic)
-PR = [(.95, 0), (.95, 0), (.95, 0), (1., .03), (.9, 0), (.95, 0)]
+PR = [(.95, 0), (.95, 0), (.95, 0), (.97, .03), (.9, 0), (.95, 0)]
 def parts(k):
     o = scene(k); right(o[0]); right(o[1], True); return join([arrays(q, (.75, .25, .25), tree, w, s) for q, (w, s) in zip(o, PR)])
 write_dish(f'{out}/coffee.bin', 'coffee', [parts(0), parts(1), parts(2)], 'counter', {})

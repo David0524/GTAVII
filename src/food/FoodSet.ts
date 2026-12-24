@@ -9,12 +9,14 @@ import { LIGHT_ROWS, foodMaterial, lightTable, shadowMaterial } from './material
 
 /** full within, middle within, small within (m) */
 export const STEPS_HIGH = [1.6, 4.5, 15], STEPS_LOW = [0, 1.6, 6];
-/** at most this many dishes in full detail at a time */
-export const MAX_FULL = 1;
-/** the step of each dish for the eye's distances: the nearest get the full one; a little slack stops flicker at the borders */
-export function chooseSteps(dist: readonly number[], was: readonly number[], bands: readonly number[]): number[] {
-  const out = dist.map((d, i) => { const k = (q: number) => bands[q] * (was[i] >= 0 && was[i] <= q ? 1.12 : 1); return d < k(0) ? 0 : d < k(1) ? 1 : d < k(2) ? 2 : -1; });
-  const full = out.map((s, i) => (s === 0 ? i : -1)).filter((i) => i >= 0).sort((p, q) => dist[p] * (was[p] === 0 ? 0.85 : 1) - dist[q] * (was[q] === 0 ? 0.85 : 1)); for (const i of full.slice(MAX_FULL)) out[i] = 1; return out;
+/** triangles a set may spend: the nearest dishes get their full step while it lasts */
+export const BUDGET = 22000;
+/** the step of each dish for the eye's distances; a little slack stops flicker at the borders. `tris[i]` = its triangles at each step */
+export function chooseSteps(dist: readonly number[], was: readonly number[], bands: readonly number[], tris: readonly (readonly number[])[]): number[] {
+  const out: number[] = dist.map((d, i) => { const k = (q: number) => bands[q] * (was[i] >= 0 && was[i] <= q ? 1.12 : 1); return d < k(0) ? 0 : d < k(1) ? 1 : d < k(2) ? 2 : -1; }), at = (i: number, s: number) => (s < 0 ? 0 : tris[i][Math.min(s, tris[i].length - 1)]);
+  let left = BUDGET - out.reduce((n, s, i) => n + at(i, s), 0) + out.reduce((n, s, i) => n + (s === 0 ? at(i, 0) - at(i, 1) : 0), 0);   // as if every near dish were at its middle step
+  const near = out.map((s, i) => (s === 0 ? i : -1)).filter((i) => i >= 0).sort((p, q) => dist[p] * (was[p] === 0 ? 0.85 : 1) - dist[q] * (was[q] === 0 ? 0.85 : 1));
+  for (const i of near) { const more = at(i, 0) - at(i, 1); if (more <= left) left -= more; else out[i] = 1; } return out;
 }
 
 const dishes = new Map<string, Promise<Dish>>(), sheets = new Map<string, { t: Promise<THREE.Texture>; users: number }>();
@@ -38,8 +40,8 @@ export class FoodSet {
   }
   private async load() {
     const got = await Promise.all(this.placed.map((p) => loadDish(p.dish))); if (this.gone || !got.length) return;
-    if (got.some((d) => d.sheet !== got[0].sheet)) throw new Error('food: one sheet per set');
-    const s = loadSheet(got[0].sheet, !!this.o.low); this.sheet = s.key; const tex = await s.t; if (this.gone) return;
+    const main = got.find((d) => d.sheet !== '*') ?? got[0]; if (got.some((d) => d.sheet !== '*' && d.sheet !== main.sheet)) throw new Error('food: one sheet per set');   // '*': place settings, in the same corner of every sheet
+    const s = loadSheet(main.sheet === '*' ? 'counter' : main.sheet, !!this.o.low); this.sheet = s.key; const tex = await s.t; if (this.gone) return;
     this.dish = got; this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), foodMaterial(tex, this.table, this.o)); this.mesh.name = 'food'; this.mesh.visible = false; this.mesh.matrixAutoUpdate = false; this.object.add(this.mesh, this.shade = shadows(this.placed, got)); this.shade.visible = false; this.readLight();
   }
   private readLight() {
@@ -49,7 +51,7 @@ export class FoodSet {
   /** once per frame; `eye` in world space. Rebuilds the one mesh only when a dish changes step. */
   update(dt: number, eye: THREE.Vector3) {
     if (!this.mesh) return; if ((this.lightAge += dt) > 0.3) { this.lightAge = 0; this.readLight(); }
-    this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p) => Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH);
+    this.object.worldToLocal(this.eye.copy(eye)); const e = this.eye, want = chooseSteps(this.placed.map((p) => Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z)), this.steps, this.o.low ? STEPS_LOW : STEPS_HIGH, this.dish.map((d) => d.steps.map((q) => q.index.length / 3)));
     if (want.every((s, i) => s === this.steps[i])) return; this.steps = want; const old = this.mesh.geometry;
     this.mesh.visible = want.some((s) => s >= 0); this.shade!.visible = want.some((s) => s === 0 || s === 1); if (this.mesh.visible) { this.mesh.geometry = geometryOf(mergeDishes(this.dish.map((d, i) => ({ d, p: this.placed[i], step: want[i] })))); old.dispose(); }
   }
@@ -62,8 +64,8 @@ function geometryOf(m: Merged) {
   A('position', m.pos, 3, false); A('nrm', m.nrm, 4, true); A('uv', m.uv, 2, true); A('open', m.a, 4, true); A('side', m.b, 4, true); g.setIndex(new THREE.BufferAttribute(m.index, 1)); g.computeBoundingSphere(); return g;
 }
 
-/** the soft dark a plate leaves on the table under it: one quad a dish, one draw for the set */
+/** the soft dark a plate leaves on the table under it: one quad a foot, one draw for the set */
 function shadows(placed: readonly Placed[], dish: readonly Dish[]) {
-  const pos: number[] = [], uv: number[] = [], ix: number[] = []; placed.forEach((p, i) => { const [mx, mz, hx, hz] = dish[i].foot, c = Math.cos(p.yaw), k = Math.sin(p.yaw), out = 0.27 * Math.min(hx, hz); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = mx + a * (hx + out), z = mz + b * (hz + out); pos.push(p.x + x * c + z * k, p.y + 0.0012, p.z - x * k + z * c); uv.push(a, b); } const o = i * 4; ix.push(o, o + 2, o + 1, o, o + 3, o + 2); });
+  const pos: number[] = [], uv: number[] = [], ix: number[] = []; placed.forEach((p, i) => { for (const [mx, mz, hx, hz] of dish[i].feet) { const c = Math.cos(p.yaw), k = Math.sin(p.yaw), out = 0.27 * Math.min(hx, hz); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = mx + a * (hx + out), z = mz + b * (hz + out); pos.push(p.x + x * c + z * k, p.y + 0.0005, p.z - x * k + z * c); uv.push(a, b); } const o = pos.length / 3 - 4; ix.push(o, o + 2, o + 1, o, o + 3, o + 2); } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, shadowMaterial()); m.name = 'food_shade'; m.renderOrder = 1; m.matrixAutoUpdate = false; return m;
 }
