@@ -21,6 +21,8 @@ export interface Patch {
   /** kept as sidewalk inside the new roadway */ islands?: Poly[];
 }
 const box = (x0: number, z0: number, x1: number, z1: number): Poly => [[[x0, z0], [x1, z0], [x1, z1], [x0, z1]]];
+/** a curb corner rounded off: `len` m back from the corner along both curbs */
+const corner = (c: P, a: P, b: P, len: number): Poly => { const A: P = [c[0] + a[0] * len, c[1] + a[1] * len], B: P = [c[0] + b[0] * len, c[1] + b[1] * len]; return [[c, ...Array.from({ length: 7 }, (_, i): P => { const t = i / 6, u = 1 - t; return [u * u * A[0] + 2 * u * t * c[0] + t * t * B[0], u * u * A[1] + 2 * u * t * c[1] + t * t * B[1]]; })]]; };
 /** where Fifth and W 24th meet: Broadway passes through the same point, so that the sim makes one crossing of it */
 const CROSS: P = [-18.6, -116.1];
 export const PATCHES: Record<string, Patch> = {
@@ -40,8 +42,8 @@ export const PATCHES: Record<string, Patch> = {
       { n: 'Broadway', c: 'secondary', w: 9.2, o: 1, p: [-1.5, -95, 8.7, -87, 22.6, -45, 25.4, -31.8], bare: true },
     ],
     pave: [
-      [[[-46.4, -130.7], [-33.5, -109], [-27.1, -92], [-27.1, -39.8], [29, -39.8], [27, -48], [18.5, -74], [9.3, -101], [3, -125], [-3.6, -143], [-6, -160], [-9.3, -187], [-10, -189], [-27.1, -189], [-27.1, -147.2], [-38, -147.6], [-39.9, -150.6], [-42.5, -153]]],
-      box(-81, -121.1, -27, -110.7),
+      [[[-46.4, -130.7], [-34.6, -110.9], [-32.6, -107], [-30.4, -101.5], [-28.7, -96], [-27.6, -91], [-27.1, -86], [-27.1, -39.8], [29, -39.8], [27, -48], [18.5, -74], [9.3, -101], [3, -125], [-3.6, -143], [-6, -160], [-9.3, -187], [-10, -189], [-27.1, -189], [-27.1, -147.2], [-38, -147.6], [-39.9, -150.6], [-42.5, -153]]],
+      box(-81, -121.3, -27, -110.9), corner([-40.8, -121.3], [-1, 0], [-0.51, -0.86], 3.2), corner([-34.6, -110.9], [-1, 0], [0.46, 0.89], 3.2),
     ],
     islands: [
       [[[-54.3, -181.5], [-52, -186], [-46, -188.7], [-26.4, -188.7], [-25, -185], [-25, -150.5], [-26, -148], [-28.4, -146.9], [-35.7, -146.9], [-38.2, -148], [-39.6, -150.4]]],
@@ -51,7 +53,8 @@ export const PATCHES: Record<string, Patch> = {
     lines: [
       { w: 0.15, at: [[-13, -114], [-8.4, -88.5]] }, { w: 0.15, at: [[-13, -114], [-6.6, -88.8]] }, { w: 0.15, at: [[-3.4, -109], [1.9, -87.5]] }, { w: 0.15, at: [[-3.4, -109], [4.3, -87.5]] },
       ...[-45.9, -42.9].flatMap((z) => [[-27.1, -9], [3.2, 12.4], [16.6, 27.6]].map(([a, b]) => ({ w: 0.3, at: [[a, z], [b, z]] as P[] }))),
-      ...[0, 3].flatMap((o) => [{ w: 0.3, at: [[-24.6, -143.6 + o], [-3.4 + o * 0.35, -143.6 + o]] as P[] }, { w: 0.3, at: [[-45.6 + o * 0.35, -129.4 + o], [-29.5, -128.6 + o]] as P[] }]),
+      // from W 24th over Worth Square's south end to the park. GUESSED: in 1996 both crossings lay 5 to 15 m further south and met on striped asphalt
+      ...[0, 3].flatMap((o) => [{ w: 0.3, at: [[-24.8, -151.2 + o], [-4.9 + o * 0.3, -151.2 + o]] as P[] }, { w: 0.3, at: [[-52.6 + o * 0.45, -145.2 + o * 0.9], [-40.6 + o * 0.55, -151 + o * 0.9]] as P[] }]),
     ],
   },
 };
