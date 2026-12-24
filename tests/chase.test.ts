@@ -78,7 +78,7 @@ test('refused, or no word of him: other spots, then the job is called off; never
 test('a race lost is not a job lost, but its flag is set, once', () => {
   const five = { ...read('content/missions/five_am.json') } as MissionDef, k = five.objectives.findIndex((o) => o.id === 'o2c'), r = rig(five, () => st({}));
   r.rt.begin(five, k); r.run(3); assert.equal(r.cur(), 'o2c'); r.set(st({ state: 'arrived' })); r.run(5); assert.ok(r.state.flags['flag.five_am_race_lost']); assert.equal(r.log.filter((x) => /first/.test(x)).length, 1); assert.equal(r.cur(), 'o2c');
-  Object.assign(r.p, at('W 28th St & 6th Ave')!); r.run(1); assert.equal(r.cur(), 'o2d', 'the fight that only a lost race brings');
+  Object.assign(r.p, at((five.objectives[k] as { race?: { to?: string } }).race!.to)!); r.run(1); assert.equal(r.cur(), 'o2d', 'the fight that only a lost race brings');
 });
 
 test('the bridge to the sim: a refusal is heard, a late word about the last one is not', () => {
