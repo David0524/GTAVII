@@ -1012,7 +1012,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) {
     // (dark skin takes less, or its grazing shine turns it ashen: materials.ts DEEP_SKIN)
     const deep = bodyLin ? deepOf(bodyLin) : 0;
-    m.specularIntensityNode = isCard.select(float(1), uniform(0.7 + (DEEP_SPEC - 0.7) * deep).mul(cavity));
+    m.specularIntensityNode = isCard.select(float(1), packed ? mix(uniform(0.62 + (DEEP_SPEC - 0.62) * deep).mul(cavity), float(0.4).mul(float(1).sub(attribute('hage', 'float'))), eyeP) : uniform(0.7 + (DEEP_SPEC - 0.7) * deep)); // (the lids and lashes stand between an eyeball and most of what it would mirror: unshaded, the whites shone with the sunlit street)
   }
   // eye light (ICT corneas): a small catchlight from a soft source just above and left of the camera, as a film eye
   // light. Without an environment to reflect (the theatre at night) dark irises in narrowed lids read as empty sockets
