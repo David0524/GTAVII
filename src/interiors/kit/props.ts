@@ -120,8 +120,17 @@ export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.f
   pbox(k, f, -0.04, 0, len / 2 - 0.04, 0.04, 0.72, len / 2 + 0.04, M.chrome, { occlude: false });
   // napkin dispenser, sugar, ketchup
   pbox(k, f, -0.45, 0.75, len / 2 - 0.06, -0.33, 0.88, len / 2 + 0.06, M.chrome);
-  k.cyl(toWorld(f, -0.25, len / 2)[0], 0.75, toWorld(f, -0.25, len / 2)[1], 0.03, 0.13, M.glass, 6);
-  k.cyl(toWorld(f, -0.17, len / 2 + 0.03)[0], 0.75, toWorld(f, -0.17, len / 2 + 0.03)[1], 0.025, 0.17, M.paintRed, 6);
+  if (k.low) {
+    k.cyl(toWorld(f, -0.25, len / 2)[0], 0.75, toWorld(f, -0.25, len / 2)[1], 0.03, 0.13, M.glass, 6);
+    k.cyl(toWorld(f, -0.17, len / 2 + 0.03)[0], 0.75, toWorld(f, -0.17, len / 2 + 0.03)[1], 0.025, 0.17, M.paintRed, 6);
+  } else {   // napkins showing in the holder, a sugar pourer, a ketchup squeezer, salt and pepper, a menu stood against the wall side
+    const c = len / 2, at = (x: number, z: number, y: number, r: number, h: number, m: Mat, r1 = r, g = false) => { const [wx, wz] = toWorld(f, x, z); k.cyl(wx, y, wz, r, h, m, 16, { r1, ...(g ? { glass: true } : {}) }); }, CH = tint(M.chrome, '#b4b1a8'), RED = tint(M.paintRed, '#a3160e');
+    for (const s of [-1, 1]) pbox(k, f, -0.445, 0.765, c + s * 0.0605 - 0.001, -0.335, 0.865, c + s * 0.0605 + 0.001, tint(M.paper, '#f0ece0'), { occlude: false });
+    at(-0.25, c, 0.75, 0.034, 0.1, tint(M.enamelWhite, '#ece8dc'), 0.03); at(-0.25, c, 0.75, 0.037, 0.125, M.glass, 0.032, true); at(-0.25, c, 0.875, 0.033, 0.03, CH, 0.012);
+    at(-0.17, c + 0.03, 0.75, 0.028, 0.125, RED, 0.027); at(-0.17, c + 0.03, 0.875, 0.027, 0.014, RED, 0.012); at(-0.17, c + 0.03, 0.889, 0.007, 0.04, RED, 0.003);
+    for (const [z, m] of [[-0.05, M.enamelWhite], [-0.09, tint(M.black, '#4a423a')]] as [number, Mat][]) { at(-0.19, c + z, 0.75, 0.016, 0.045, m, 0.014); at(-0.19, c + z, 0.75, 0.018, 0.055, M.glass, 0.015, true); at(-0.19, c + z, 0.805, 0.016, 0.014, CH, 0.01); }
+    pbox(k, f, -0.5, 0.75, c - 0.09, -0.492, 0.98, c + 0.09, tint(M.paper, '#7a2a22'), { occlude: false });
+  }
 }
 export function bench(k: Kit, f: Frame, len: number, mat: Mat = M.wood) {
   pbox(k, f, 0, 0.42, -0.2, len, 0.47, 0.2, mat, { collide: true });
@@ -209,13 +218,15 @@ export function register(k: Kit, f: Frame, y: number) {
   const [wx, wz] = toWorld(f, 0, 0); k.marker('register', wx, y + 0.3, wz);
 }
 export function payphone(k: Kit, f: Frame, label = 'payphone') {
-  // wall-mounted three-slot coin phone in a shallow aluminium hood
+  if (!k.low) S70.rotaryPayphone(k, { ...f }, (x0, y0, z0, x1, y1, z1, m, r) => GAP.bb(k, f, x0, y0, z0, x1, y1, z1, m, r ?? 0.004)); else {
+  // Low: a wall-mounted coin phone in a shallow aluminium hood
   pbox(k, f, -0.32, 1.0, -0.02, 0.32, 1.95, 0.0, M.steel, { occlude: false });
   pbox(k, f, -0.32, 1.0, -0.32, -0.3, 1.95, 0, M.steel, { occlude: false }); pbox(k, f, 0.3, 1.0, -0.32, 0.32, 1.95, 0, M.steel, { occlude: false });
   pbox(k, f, -0.12, 1.15, -0.14, 0.12, 1.6, -0.02, M.black);
   pbox(k, f, -0.1, 1.42, -0.16, 0.1, 1.5, -0.14, M.steel);
   pbox(k, f, 0.09, 1.25, -0.2, 0.14, 1.52, -0.13, M.black);
   pbox(k, f, -0.32, 0.95, -0.34, 0.32, 1.0, 0, M.steel);
+  }
   const [wx, wz] = toWorld(f, 0, -0.4), [hx, hz] = toWorld(f, 0, -0.1); k.payphoneMarker(wx, wz, f.yaw + Math.PI, [hx, 1.4, hz], label);   // facing the phone (frame +z): heading yaw + pi
 }
 export function stoolsAlong(k: Kit, x0: number, z: number, x1: number, step = 0.62, seat: Mat = M.vinylRed, h = 0.72) {
@@ -528,13 +539,27 @@ export function elevatorDoors(k: Kit, f: Frame, w = 1.1, h = 2.2, mat: Mat = tin
   }
   k.collider({ c: [toWorld(f, 0, -0.03)[0], h / 2, toWorld(f, 0, -0.03)[1]], h: [w / 2 + 0.15, h / 2, 0.06], yaw: f.yaw });
 }
+/** a ball, smooth on High */
+function round(k: Kit, x: number, y: number, z: number, r: number, m: Mat) {
+  const N = 7, S = 14; k.loft(Array.from({ length: N + 1 }, (_, j) => { const a = -Math.PI / 2 + (j / N) * Math.PI, rr = Math.max(0.0004, Math.cos(a) * r); return Array.from({ length: S }, (_, i): V3 => { const b = (i / S) * Math.PI * 2; return [x + Math.cos(b) * rr, y + Math.sin(a) * r, z - Math.sin(b) * rr]; }); }), m);
+}
 export function poolTable(k: Kit, f: Frame) {
   const w = 1.4, l = 2.6;
   pbox(k, f, -w / 2, 0.62, -l / 2, w / 2, 0.8, l / 2, M.woodDark, { collide: 'cover' });
   pbox(k, f, -w / 2 + 0.12, 0.8, -l / 2 + 0.12, w / 2 - 0.12, 0.81, l / 2 - 0.12, M.baize);
   for (const [sx, sz, sw, sd] of [[-w / 2, -l / 2, w, 0.12], [-w / 2, l / 2 - 0.12, w, 0.12], [-w / 2, -l / 2, 0.12, l], [w / 2 - 0.12, -l / 2, 0.12, l]]) pbox(k, f, sx, 0.8, sz, sx + sw, 0.86, sz + sd, M.woodDark);
   for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) pbox(k, f, lx * 0.55 - 0.07, 0, lz * 1.15 - 0.07, lx * 0.55 + 0.07, 0.62, lz * 1.15 + 0.07, M.woodDark, { occlude: false });
-  const r = k.rng; for (let b = 0; b < r.int(3, 9); b++) { const [wx, wz] = toWorld(f, r.range(-0.5, 0.5), r.range(-1.1, 1.1)); k.cyl(wx, 0.81, wz, 0.028, 0.055, r.pick([M.enamelWhite, M.paintRed, tint(M.paper, '#e3a92a'), M.black, tint(M.paper, '#3c4a63')]), 6); }
+  const r = k.rng; for (let b = 0; b < r.int(3, 9); b++) { const [wx, wz] = toWorld(f, r.range(-0.5, 0.5), r.range(-1.1, 1.1)); const m = r.pick([M.enamelWhite, M.paintRed, tint(M.paper, '#e3a92a'), M.black, tint(M.paper, '#3c4a63')]); if (k.low) k.cyl(wx, 0.81, wz, 0.028, 0.055, m, 6); else round(k, wx, 0.8385, wz, 0.0285, m); }
+  if (k.low) return;
+  // cloth-covered cushions with an undercut nose, six pockets in leather, pearl sights along the rails, a cue left across the table
+  const p = (x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; }, iw = w / 2 - 0.12, il = l / 2 - 0.12, G = tint(M.baize, '#1d5a34'), BLK = tint(M.black, '#0d0b0a'), LEA = tint(M.vinylBrown, '#2e1c12');
+  for (const s of [-1, 1]) {
+    for (const [a, b] of [[-il + 0.07, -0.06], [0.06, il - 0.07]]) k.tube(p(s * (iw - 0.012), 0.842, a), p(s * (iw - 0.012), 0.842, b), 0.02, G, 8);
+    k.tube(p(-iw + 0.07, 0.842, s * (il - 0.012)), p(iw - 0.07, 0.842, s * (il - 0.012)), 0.02, G, 8);
+    for (const z of [-1, 0, 1]) { const [px, pz] = toWorld(f, s * (iw + (z ? 0.012 : 0.03)), z * (il + 0.012)); k.cyl(px, 0.8, pz, 0.068, 0.0625, LEA, 18); k.cyl(px, 0.8626, pz, 0.052, 0.001, BLK, 18); }
+    for (const q of [-0.75, -0.5, -0.25, 0.25, 0.5, 0.75]) { const [px, pz] = toWorld(f, s * (w / 2 - 0.055), q * il); k.cyl(px, 0.86, pz, 0.007, 0.0008, M.porcelain, 8); }
+  }
+  k.tube(p(-0.46, 0.872, -0.95), p(0.5, 0.872, 0.35), 0.009, tint(M.wood, '#c99a5c'), 8); k.tube(p(0.27, 0.8725, 0.04), p(0.5, 0.8725, 0.35), 0.0135, tint(M.woodDark, '#2c1710'), 8);
 }
 export function rollingRack(k: Kit, f: Frame, len = 1.5, fill = 0.85) {
   for (const x of [0, len]) { pbox(k, f, x - 0.015, 0.1, -0.015, x + 0.015, 1.7, 0.015, M.chrome, { occlude: false }); pbox(k, f, x - 0.02, 0, -0.3, x + 0.02, 0.1, 0.3, M.chrome, { occlude: false }); }
