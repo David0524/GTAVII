@@ -2,6 +2,7 @@
  *  Named buildings are their own files; the rest is the row kit over fronts.ts, grouped into runs of street front (rows.ts). */
 import type { BuildingSpec } from '../facade';
 import { rowSpec, type RowPrev } from '../rowKit';
+import { boardPart } from './boards';
 import { EMPIRE } from './empire';
 import { FIFTH_FRONTS } from './fronts';
 import { FIFTH_ROWS } from './rows';
@@ -16,12 +17,13 @@ const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.7, 0.84, 0.86],
 const SKIP = new Set([738, 1508]);
 const whole = new Map<number, BuildingSpec>();
 for (const [run, list] of Object.entries(FIFTH_ROWS)) {
-  let prev: RowPrev | undefined; const ids: string[] = [];
+  let prev: RowPrev | undefined; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];
   for (const [id, i] of list) {
     if (SKIP.has(id)) continue; let spec = whole.get(id);
     if (!spec) { const r = rowSpec(FIFTH_FRONTS.find((q) => q.id === id)!, prev); prev = r; spec = r.spec; const b = spec.tint?.brick, t = BRICK[whole.size % BRICK.length]; if (b) spec.tint = { ...spec.tint, brick: [b[0] * t[0], b[1] * t[1], b[2] * t[2]] }; whole.set(id, spec); }
-    const f = spec.faces[i]; if (!f) continue; const pid = `fa${id}_${i}`; ids.push(pid);
+    const f = spec.faces[i]; if (!f) continue; const pid = `fa${id}_${i}`; ids.push(pid); built.push({ id, spec, i });
     AREA_BUILDINGS[pid] = { ...spec, id: pid, faces: [f], lots: i ? [] : spec.lots, seat: spec.faces.flatMap((q) => [q.a, q.b]), bbox: [Math.min(f.a[0], f.b[0]), Math.max(f.a[0], f.b[0]), Math.min(f.a[1], f.b[1]), Math.max(f.a[1], f.b[1])] };
   }
+  const names = boardPart(run, built); if (names) { AREA_BUILDINGS[names.id] = names; ids.push(names.id); }
   if (ids.length) AREA_GROUPS[run] = ids;
 }
