@@ -81,6 +81,8 @@ export interface Outfit {
   dress: boolean;
   outer: OuterDesc | null;
   tie: (Fabric & { width: number; /** a bow tie at the collar instead of a long tie (ushers, waiters) */ bow?: boolean }) | null;
+  /** suspenders over the shirt (draped shirts, wardrobe/kits.ts): their colour */
+  braces?: string | null;
   shoes: ShoesDesc;
   socks: string | null;
   /** Sheer hosiery tint strength 0..1 (0 = bare legs). */

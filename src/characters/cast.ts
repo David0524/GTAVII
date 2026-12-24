@@ -103,6 +103,10 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   let topKind: TopKind | null = null, at = Infinity;
   for (const [r, k] of TOPS) { const m = r.exec(t); if (m && m.index < at) { at = m.index; topKind = k; } }
   if (topKind) { o.top.kind = topKind; const c = colourNear(/shirt|blouse|tee|top|sweater|shell|turtleneck/); if (c) o.top.fabric = fab(c); }
+  { // its pattern, where the line gives one (Delroy's plaid shirt was plain brown, Ray's print plain orange)
+    const c = clauses.find((x) => /shirt|blouse|polo/.test(x)) ?? '', pat: Fabric['pattern'] | null = /plaid|check/.test(c) ? 'plaid' : /\bprint/.test(c) ? 'geometric' : null;
+    if (topKind && pat) o.top.fabric = { ...o.top.fabric, pattern: pat, color2: pat === 'plaid' ? '#c9b07a' : '#e8d8b0' }; else if (topKind === 'tank') o.top.fabric = { ...o.top.fabric, pattern: 'solid' };
+  }
   if (/short[- ]sleeve/.test(t)) o.top.sleeve = 0.45; else if (/sleeves rolled|rolled sleeves/.test(t)) o.top.sleeve = 1.3; else if (/sleeveless/.test(t)) o.top.sleeve = 0.05; else if (topKind && topKind !== 'tee' && topKind !== 'tank') o.top.sleeve = 1.97;
   if (/untucked/.test(t)) o.top.tucked = false;
   if (/sweat ring|sweat-stained|sweat/.test(t)) o.sweat = 1.6;
@@ -127,7 +131,8 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   } else if (carried || /no jacket/.test(t)) o.outer = null;
   if (/tie gone|no tie|tieless|open collar/.test(t)) o.tie = null;
   else if (/\btie\b|necktie/.test(t)) o.tie = { ...fab(colourNear(/tie/) ?? CLOTH.tieMaroon, { sheen: 0.35, rough: 0.55 }), width: /clip-on|thin|narrow/.test(t) ? 0.08 : 0.115 };
-  if (/bow tie/.test(t)) o.tie = { ...fab(CLOTH.black), width: 0.05 };
+  if (/bow tie/.test(t)) o.tie = { ...fab(colourNear(/bow tie/) ?? CLOTH.black, { sheen: 0.3, rough: 0.6 }), width: 0.05, bow: true };
+  if (/suspenders|\bbraces\b|shoulder straps/.test(t)) o.braces = colourNear(/suspenders|braces|straps/) ?? '#4a3626';
   if (strict && !o.uniform) {
     if (o.top.kind === 'tank') { o.top.sleeve = 0.03; o.top.collar = 'scoop'; o.top.open = 0; }
     if (!outer) o.outer = null;
@@ -185,6 +190,20 @@ const OLD_HEAD_SIZE = typeof location !== 'undefined' && location.search.include
 const HEAD_SIZE: Record<string, number> = {
   carl_mayhew: 1.123, howard_lisle: 1.066, ruth_calloway: 1.022, augie_lomax: 1.012, eleni_varelas: 0.964, jung_ho_baek: 1.058, walter_hollis: 0.984, bernard_ostrow: 1.042, gus_wilkie: 1.104, pat_kearney: 1.056, jimmy_brannock: 1.09, marjorie_kell: 1.018, sam_feld: 1.105, mei_lin_chow: 0.867, lonnie_gage: 1.11, rita_haines: 1.047, claudette_bijou: 1.25, nora_finch: 1.111, mi_sook_baek: 1.001, ricky_vail: 1.053, gordon_whitlock: 1.126, albertine_cho: 1.051, harold_cho: 1.022, pier17_detective: 1.022, lou_ferraro: 1.044, myrna_pelletier: 0.996, marty_fence: 1.013, janos_tibor: 1.08, augustus_kitt: 1.061, ezekiel_barber: 1.068, otto_krause: 1.063, ignatz_hallisey: 0.949, walter_feeney: 0.967,
 };
+/** colour families, to tell which thing on a sheet a palette colour belongs to */
+const FAMILY: [string, RegExp][] = [['red', /\bred\b|maroon|burgundy|oxblood|wine/], ['blue', /blue|navy|denim/], ['green', /green|olive/], ['yellow', /yellow|gold|mustard/], ['brown', /brown|tan\b|camel|khaki|beige/], ['white', /white|ivory|cream/], ['black', /black/], ['grey', /gr[ae]y/]];
+function familyOf(hex: string) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), s = mx ? (mx - mn) / mx : 0;
+  if (s < 0.16) return mx > 200 ? 'white' : mx < 60 ? 'black' : 'grey';
+  if (mx === b) return 'blue'; if (mx === g) return 'green';
+  const h = (60 * (g - b)) / (mx - mn); return h < 14 || h > 345 ? 'red' : h < 42 && (mx < 200 || s < 0.45) ? 'brown' : 'yellow';
+}
+/** what a sheet leaves open and the draw got wrong */
+function castFix(id: string, o: Outfit): Outfit {
+  // Mayhew: a white short-sleeved dress shirt in every act (his sheet names no colour: it came out red, UI's cutscene note), one pair of trousers
+  if (id === 'char.carl_mayhew' && !o.uniform) { o.top = { ...o.top, kind: 'dressShirt', sleeve: 0.45, fabric: { ...o.top.fabric, color: '#e4e0d6', pattern: 'solid' } }; o.bottom.fabric = { ...o.bottom.fabric, color: '#5c4a35', pattern: 'solid' }; }
+  return o;
+}
 export function castBuild(e0: CastEntry): CharacterBuild {
   // side-cast sheets give visual as one string ("Small, neat, a good coat in July, a handbag held like a shield"):
   // read it as wardrobe and silhouette both
@@ -239,14 +258,24 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     else if (!o.glasses && /glasses|spectacles|bifocals|wire-?rims|horn-?rims/.test(faceT)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
     return o;
   };
-  for (const [k, text] of Object.entries(acts)) if (!/not seen|offstage/i.test(text)) sets[k] = () => finishCast(faceGlasses(outfitFromText(text, seed ^ hashString(k), female, age)), seed ^ hashString(k), text);
+  // "Same, more rumpled", "The same in a lighter grey": the act before's clothes, with what the line adds
+  let before: { k: string; text: string } | null = null;
+  for (const [k0, text0] of Object.entries(acts)) if (!/not seen|offstage/i.test(text0)) {
+    const same: { k: string; text: string } | null = /^(the )?same\b/i.test(text0) ? before : null, k: string = same?.k ?? k0, text: string = same ? `${same.text}, ${text0}` : text0;
+    sets[k0] = () => castFix(e.id, finishCast(faceGlasses(outfitFromText(text, seed ^ hashString(k), female, age)), seed ^ hashString(k), text)); before = { k, text };
+  }
   const visualText = e.visual?.wardrobe;
   const first = Object.keys(sets)[0];
   const outfit = first ? sets[first](seed) : visualText ? faceGlasses(outfitFromText(visualText, seed, female, age)) : (() => { const o = generateOutfit(seed, { sex: female ? 0 : 1, age, palette: e.visual?.palette }); if (!o.uniform) o.props = sheetProps.slice(); return o; })();
   if (!first && e.visual?.palette?.length) {
     // cloth is never paper-white: a sheet's #FFFFFF reads as a glowing (or sheer) skirt; off-white instead
     const pal = e.visual.palette.map(cloth);
-    outfit.top.fabric.color = pal[0]; if (pal[1]) outfit.bottom.fabric.color = pal[1];
+    // a colour the text gives to something else is not the shirt's (Bernard's palette starts with the red of his bow tie), and one it
+    // names for shirt or trousers wins over the palette (Hector's white shirt came out dark green)
+    const said = (visualText ?? '').toLowerCase().split(/,|;| over | under | with | and /), TOPW = /shirt|blouse|polo|\btee\b|\btop\b|sweater|guayabera/, LEGW = /slacks|trousers|pants|jeans/;
+    const taken = (hex: string) => said.some((c) => !TOPW.test(c) && !/dress\b|suit|coat|jacket/.test(c) && FAMILY.find(([, r]) => r.test(c))?.[0] === familyOf(hex)), says = (re: RegExp) => { const c = said.find((x) => re.test(x)); return c ? colourIn(c) : undefined; };
+    const men = !female && !outfit.dress, topC = men ? says(TOPW) : undefined, legC = men ? says(LEGW) : undefined;
+    outfit.top.fabric.color = topC ? cloth(topC) : men && taken(pal[0]) ? '#e4e0d6' : pal[0]; if (legC) outfit.bottom.fabric.color = cloth(legC); else if (pal[1]) outfit.bottom.fabric.color = pal[1];
     if (outfit.dress) outfit.top.fabric = outfit.bottom.fabric;
     // the third colour dresses an outer layer the text named without a colour (it fell back to charcoal: every
     // cast cardigan and jacket was the same near-black, board 80)

@@ -38,7 +38,20 @@ export function uniformKit(o: Outfit, sex: number): KitChoice | null {
 /** Kits draped as cloth (tools/characters/drape): one hanging fits every build (the kit is bound to the body it is worn on). Null: none for this outfit yet. ?olddrape */
 export function hungKit(o: Outfit, sex: number): KitChoice | null {
   if (typeof location !== 'undefined' && location.search.includes('olddrape')) return null;
-  if (sex >= 0.5 && !o.uniform && !o.outer && o.top.kind === 'dressShirt' && o.top.sleeve < 1) return { id: 'mh_teddy_khaki', keep: [], style: {} };
+  // ?hungkit=<id>: that kit on every man (to see one hanging on many builds)
+  const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hungkit') : null; if (want && sex >= 0.5) return { id: want, keep: [], style: { flare: o.bottom.flare } };
+  const style = { flare: o.bottom.flare }, kit = (id: string): KitChoice => ({ id, keep: [], style });
+  if (sex >= 0.5 && !o.uniform && !o.outer && (o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans')) {
+    const s = o.top.sleeve, k = o.top.kind;
+    if (k === 'knitPolo' && s < 1.2) return kit('mh_h_polo');
+    if ((k === 'tee' || k === 'tank') && s < 1.2) return kit('mh_h_tee');
+    if (k === 'dressShirt' || k === 'printShirt' || k === 'workShirt') {
+      if (o.tie?.bow && s < 1.2) return kit('mh_h_bowtie');
+      if (s < 1.2) return o.tie ? kit('mh_h_shirt_tie') : o.braces ? kit('mh_h_bowtie') : o.top.tucked === false ? kit('mh_h_shirt_out') : kit('mh_teddy_khaki');
+      if (s < 1.7 || k === 'workShirt' || o.braces) return o.tie ? kit('mh_h_longshirt_tie') : kit('mh_h_rolled');
+      return kit(o.tie ? 'mh_h_longshirt_tie' : 'mh_h_longshirt');
+    }
+  }
   if (sex >= 0.5 && !o.uniform && o.outer?.kind === 'suitJacket') return { id: 'mh_nick_navy', keep: [], style: { skirt: 1 } };
   return null;
 }
@@ -73,6 +86,7 @@ export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
 export function outfitSlotColour(o: Outfit) {
   return (slot: number): [number, number, number] | null => {
     const f = slot === 1 ? o.top.fabric : slot === 2 ? o.bottom.fabric : slot === 3 ? (o.outer?.fabric ?? o.top.fabric) : slot === 5 ? o.tie : null;
+    if (slot === 6) return o.braces ? lin(o.braces) : null;
     return f ? lin(f.color) : null;
   };
 }
