@@ -124,14 +124,47 @@ for did, d in D.items():
                       "at": [{"time": HOURS[i], "weekday": wk[i], "saturday": sat[i], "sunday": sun[i], "doing": doing[i]} for i in range(5) if wk[i] or sat[i] or sun[i]]})
     tot = {day: [sum(next((a[day] for a in k["at"] if a["time"] == h), 0) for k in kinds) for h in HOURS] for day in ("weekday", "saturday", "sunday")}
     districts.append({"id": did, "name": d["name"], "areas": d["areas"], "totals": tot, "people": kinds})
+# Indoors: the places interiors built that the crowd leaves empty (interiors' tests/slotRoles.test.ts, UNFILLED; asked for by interiors 2, 24 Dec).
+# R(room, role, places built, archetype, who, women, ages, wearing, carrying, weekday, saturday, sunday, doing). A count never exceeds the places.
+def R(room, role, places, arch, job, women, ages, wear, carry, wk, sat, sun, doing): return (room, role, places, arch, job, women, ages, wear, carry, wk, sat, sun, doing)
+PENN, GC, PA = "interior.penn_station_concourse", "interior.grand_central_concourse", "interior.pennsylvania_ballroom"
+ROOMS = [
+ R("interior.moss_barbers", "customer_wait", 4, "garment_cutter", "Customer waiting for the chair", .05, (25, 78), "Short sleeves, work trousers, hat on the hook", "Folded paper, a magazine from the pile",
+   (0, 2, 3, 0, 0), (0, 4, 2, 0, 0), (0, 0, 0, 0, 0), ["", "Lunch-hour trim, reading the paper", "Home from work, talking over the radio", "", ""]),
+ R(PENN, "shoeshine", 1, "cart_vendor", "Shoeshine man", .05, (32, 74), "Waistcoat over rolled sleeves, apron", "Brushes, rag", (1, 1, 1, 0, 0), (1, 1, 1, 0, 0), (0, 1, 1, 0, 0), ["Popping the rag for the first trains", "Working, or folding rags", "Last shines before the trains home", "", ""]),
+ R(PENN, "penn_porter", 3, "penn_porter", "Redcap", 0, (28, 66), "Red cap, porter's jacket", "Luggage cart", (3, 2, 3, 2, 0), (3, 3, 3, 2, 0), (2, 2, 3, 2, 0), ["Meeting the night trains", "Leaning on the cart, watching the board", "Loading for the evening trains", "Last long-distance train", ""]),
+ R(PENN, "info_clerk", 1, "token_clerk", "Information clerk", .4, (28, 64), "White shirt or blouse, dark tie or bow, badge", "Timetables", (1, 1, 1, 1, 1), (1, 1, 1, 1, 1), (1, 1, 1, 1, 1), "Answering the same question"),
+ R(PENN, "commuter", 6, "evening_commuter", "Commuter standing under the board", .35, (25, 64), OFF, "Briefcase or handbag, folded paper", (4, 2, 6, 2, 0), (1, 2, 3, 2, 0), (1, 2, 3, 2, 0), ["Just off the train, finding the stairs", "Early for a train", "Eyes on the board, waiting for the track", "Waiting for the late train", ""]),
+ R(GC, "npc.gc_commuter", 48, "gc_commuter", "Commuter crossing the floor", .35, (25, 66), OFF, "Briefcase or handbag, folded paper", (24, 12, 34, 7, 0), (6, 13, 12, 7, 0), (4, 9, 12, 5, 0), ["Off the trains, straight across to the doors", "Meeting somebody at the clock", "Half running, eyes on the board", "Late train, tired walk", ""]),
+ R(GC, "npc.gc_redcap", 2, "gc_redcap", "Redcap", 0, (28, 66), "Red cap, porter's jacket, numbered badge", "Luggage cart", (2, 2, 2, 1, 0), (2, 2, 2, 1, 0), (1, 2, 2, 1, 0), ["By the gates for the night trains", "At the stand", "Moving trunks through the crowd", "At the stand, sitting on the cart", ""]),
+ R(GC, "info_clerk", 8, "token_clerk", "Information clerk", .4, (28, 64), "White shirt or blouse, dark tie or bow, badge", "Timetables", (4, 3, 5, 2, 0), (2, 3, 3, 2, 0), (2, 2, 3, 1, 0), ["Two lines each, never looking up", "Filling the timetable racks", "Calling track numbers", "One window lit on each side", ""]),
+ R(GC, "shoeshine", 2, "cart_vendor", "Shoeshine man", .05, (32, 74), "Waistcoat over rolled sleeves, apron", "Brushes, rag", (2, 1, 2, 0, 0), (1, 1, 1, 0, 0), (0, 0, 0, 0, 0), ["Popping the rag", "Working, or folding rags", "Last shines", "", ""]),
+ R(GC, "vendor", 2, "cart_vendor", "Newsstand or flower stand keeper", .45, (28, 70), "Apron over a short-sleeve shirt", "Change apron", (1, 2, 2, 1, 0), (1, 2, 2, 1, 0), (1, 1, 1, 0, 0), ["Cutting the string on the bundles", "Selling", "Selling without looking up", "Counting the till", ""]),
+ R("interior.fifth_ave_tower", "elevator_starter", 1, "hotel_bellhop", "Elevator starter", .1, (35, 66), "Building uniform, brass buttons, white gloves", "Clicker, call board", (1, 1, 1, 0, 0), (0, 1, 0, 0, 0), (0, 0, 0, 0, 0), ["Filling the cars, clicking them off", "Sending the lunch crowd down", "Sending the last cars home", "", ""]),
+ R(PA, "bellhop", 2, "hotel_bellhop", "Bellhop", .1, (25, 62), "Bellhop jacket, pillbox cap", "Luggage cart", (1, 1, 2, 2, 0), (1, 1, 2, 2, 0), (1, 1, 1, 1, 0), ["Checkouts, bags to the curb", "By the desk", "Arrivals", "Holding the ballroom door", ""]),
+ R(PA, "hotel_guest", 4, "cab_fare_tourist", "Hotel guest in the lobby", .45, (25, 76), "Traveling clothes; light suit or summer dress by evening", "Room key, folding map, coat", (2, 2, 3, 3, 1), (2, 3, 4, 3, 1), (3, 2, 2, 2, 0), ["Paying the bill", "Reading the map", "Waiting for the rest of the party", "Back from the theater", "Asking for the key"]),
+ R(PA, "banquet_guest", 4, "trade_dinner_guest", "Dinner guest", .45, (28, 74), "Dinner jackets and cocktail dresses", "Program, place card", (0, 0, 2, 4, 0), (0, 0, 2, 4, 0), (0, 0, 0, 0, 0), ["", "", "Finding the place card", "Coffee and speeches", ""]),
+]
+OPEN = {i["id"]: i["hours"] for i in json.loads((C / "interiors.json").read_text())["interiors"]}
+rooms = []
+for (room, role, places, arch, job, women, ages, wear, carry, wk, sat, sun, doing) in ROOMS:
+    assert room in OPEN and (C / "npc_archetypes" / f"{arch}.json").exists(), (room, arch)
+    doing = [doing] * 5 if isinstance(doing, str) else doing
+    assert ages[0] >= 25 and all(len(x) == 5 and max(x) <= places for x in (wk, sat, sun, )) and len(doing) == 5, (room, role)
+    for i in range(5): assert bool(doing[i]) == bool(wk[i] or sat[i] or sun[i]), (room, role, HOURS[i])
+    rooms.append({"interior": room, "role": role, "places": places, "archetype": f"npc.{arch}", "job": job, "women": women, "ages": list(ages), "wearing": wear, "carrying": carry, "basis": "estimate",
+                  "at": [{"time": HOURS[i], "weekday": wk[i], "saturday": sat[i], "sunday": sun[i], "doing": doing[i]} for i in range(5) if doing[i]]})
 doc = {"_note": "Who is on the street in the six new districts. A number is about how many are in sight at once on the district's busiest block, both sidewalks "
        "together; quieter blocks take a third to a half. Between two hours, blend. `rain` multiplies a row's number when it rains. `women` is the share of women; "
        "faces, builds and ages are to be mixed inside every job, and no job belongs to one people. `areas` are the names sim already resolves; where two overlap, the "
        "smaller district wins. `basis` names a source for the row's presence or habit, never for its number: no source found gives a head count or an hourly picture "
        "for the 1970s, so all numbers and most hours are estimates to be tuned by eye. Built by narrative/tools/district_life.py.",
-       "hours": HOURS, "minimumAge": 25, "sources": {k: {"url": u, "says": t} for k, (u, t) in SOURCES.items()}, "districts": districts}
+       "hours": HOURS, "minimumAge": 25, "sources": {k: {"url": u, "says": t} for k, (u, t) in SOURCES.items()}, "districts": districts,
+       "_rooms": "Indoors. `role` is the name on the place interiors built, `places` how many there are at the best quality (fewer places: keep the share). The number is how many of them are taken, not a head count of the hall. "
+                 "All estimates. Opening hours in interiors.json win over a blend between two hours.", "rooms": rooms}
 s = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
 p = C / "district_life.json"
 if "--check" in sys.argv: sys.exit(0 if p.read_text() == s else "district_life.json is out of date")
 p.write_text(s)
+print(len(rooms), "indoor rows")
 for d in districts: print(d["id"], len(d["people"]), d["totals"])
