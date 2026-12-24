@@ -95,6 +95,8 @@ try {
   setInterval(() => { void Promise.race([page.evaluate(`JSON.stringify({ frames: __T74.drawnFrames, putOff: __T74.builds?.skipped ?? null, idle: __T74.world.idle, chunks: __T74.world.stats, links: __T74.links?.stats?.pending ?? null, sky: __T74.atmosphere?.hdri?.amount.value, gi: __T74.gi ? [__T74.gi.mix, __T74.gi.busy] : null, gpu: globalThis.__wgpu ? [__wgpu.errorCount, __wgpu.failed.length, __wgpu.lost.length, __wgpu.async.filter((x) => x[2] === -1).length] : null })`), new Promise((r) => setTimeout(() => r('main thread busy for 30 s'), 30_000))]).then((x) => say(`  .. ${String(x).slice(0, 420)}`), () => undefined); }, 60_000);
   if (!(await settle(GPU ? 1_500_000 : 300_000))) say('WARNING: the city never settled at the first spot');
   await page.waitForTimeout(8000); // people and cars are built after the city
+  // --car: a taxi built the way the game builds single cars, at the curb of the w23rd view (look critic: its glass and lamp programs were refused on WebGPU)
+  if (opt.car) await page.evaluate(() => { const T = (window as any).__T74; T.createStaticCar(T.scene, 'bancroft_cab', { x: -40, y: T.surfaceAt(-40, -36.5) ?? 0, z: -36.5, yaw: Math.PI / 2 }, { onGround: true, quality: T.quality, variant: 3 }); });
   for (const st of states) {
     await page.evaluate(([t, w]) => { const T = (window as any).__T74; const [h, m] = t.split(':').map(Number); T.worldClock.weather = w; if (T.setTime) T.setTime(t); else T.worldClock.minutes = h * 60 + m;
       // rain eases in and streets soak for 90 s of real time: go straight to where this weather ends up (look critic's fix), or two builds differ
