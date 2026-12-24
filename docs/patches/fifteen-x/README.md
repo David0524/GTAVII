@@ -21,8 +21,8 @@
 | pictures, High, WebGPU, two shops, in and out | same, 0 GPU errors |
 | pictures, Ultra, WebGPU, four views | three pass, one single-frame difference open; 0 GPU errors |
 | time, High, WebGPU, 14:00, no counters | loop 28.6 -> 22.2 ms (-22%, 6 pairs) and 26.8 -> 19.3 ms (-28%, 8 pairs), every pair lower |
-| 30 minutes roaming | **running**; the version before (466bb4cea) passed with 151,380 correct rechecks |
-| full test suite | **running**; version 1 passed: 445 pass, 0 fail, 2 known open items |
+| 30 minutes roaming, High, WebGPU | pass: 152,636 rechecks, none wrong; 0 GPU errors; never switched itself off |
+| full test suite | one failure, read as a false alarm: "cost: camera update" took 0.21 ms against a limit of 0.15 while the machine was overloaded. Repeated alone: 3 of 3 pass with the patches and 3 of 3 without. They don't touch the camera. The rest passed, except the 2 known open items |
 
 Between the pictures, hundreds of objects are hidden, moved, given new materials or switched in and out of the shadows.
 
