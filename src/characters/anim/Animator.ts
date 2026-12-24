@@ -8,6 +8,7 @@ import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
 import { pickWalk, trait } from './walks';
+import { softReach, KNEE_SOFT } from './reach';
 
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
@@ -677,7 +678,7 @@ export class Animator {
       const th = i ? JI.thigh_r : JI.thigh_l, ca = i ? JI.calf_r : JI.calf_l, fo = i ? JI.foot_r : JI.foot_l, T = FT[i], rest = this.restJoints[fo * 3 + 1];
       T[0] = FP[fo * 3]; T[1] = FP[fo * 3 + 1]; T[2] = z0 + (FP[fo * 3 + 2] - z0) * k; if (T[1] > rest) T[1] = rest + (T[1] - rest) * Math.sqrt(k);
       for (let c = 0; c < 4; c++) T[3 + c] = FQ[fo * 4 + c];
-      const len = legLen(th, ca, fo) * 0.997, dx = T[0] - FP[th * 3], dz = T[2] - FP[th * 3 + 2], h2 = len * len - dx * dx - dz * dz;
+      const len = legLen(th, ca, fo) - KNEE_SOFT * 0.6, dx = T[0] - FP[th * 3], dz = T[2] - FP[th * 3 + 2], h2 = len * len - dx * dx - dz * dz;
       drop = Math.max(drop, FP[th * 3 + 1] - T[1] - Math.sqrt(Math.max(0.01, h2)));
     }
     p.pelvis[1] -= drop;
@@ -686,7 +687,7 @@ export class Animator {
   /** Solves a leg so that its ankle is at T[0..2] with the foot turned as T[3..6] (body frame); the knee bends in its own plane. */
   private placeFoot(p: Pose, s: 'l' | 'r', T: number[]) {
     const th = s === 'l' ? JI.thigh_l : JI.thigh_r, ca = s === 'l' ? JI.calf_l : JI.calf_r, fo = s === 'l' ? JI.foot_l : JI.foot_r;
-    this.fkLegs(p); const A = dist3(th, ca), B = dist3(ca, fo), tx = T[0] - FP[th * 3], ty = T[1] - FP[th * 3 + 1], tz = T[2] - FP[th * 3 + 2], l1 = Math.sqrt(tx * tx + ty * ty + tz * tz), want = Math.min((A + B) * 0.9985, l1);
+    this.fkLegs(p); const A = dist3(th, ca), B = dist3(ca, fo), tx = T[0] - FP[th * 3], ty = T[1] - FP[th * 3 + 1], tz = T[2] - FP[th * 3 + 2], l1 = Math.sqrt(tx * tx + ty * ty + tz * tz), want = softReach(l1, A + B, KNEE_SOFT);
     rotLocal(p, ca, kneeOf(A, B, want) - kneeOf(A, B, dist3(th, fo)), 0, 0); this.fkLegs(p);
     const ox = FP[fo * 3] - FP[th * 3], oy = FP[fo * 3 + 1] - FP[th * 3 + 1], oz = FP[fo * 3 + 2] - FP[th * 3 + 2], l0 = Math.sqrt(ox * ox + oy * oy + oz * oz);
     const cx = oy * tz - oz * ty, cy = oz * tx - ox * tz, cz = ox * ty - oy * tx, cw = l0 * l1 + ox * tx + oy * ty + oz * tz, n = Math.sqrt(cx * cx + cy * cy + cz * cz + cw * cw) || 1, P = JOINTS[th].parent * 4;
