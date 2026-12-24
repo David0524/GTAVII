@@ -43,3 +43,13 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
   building it is in was done in either (also M23 o1, and side tar_beach o4, four_pianos o3, whispering_corner o5). "Go into Grand Central: the whispering a…" was cut, and
   names with writers' notes ("OTB parlor, invented") could be shown. Patch c6, with tests; not yet seen in the game.
 - M24: Grand Central is empty at noon (Low, picture `img/m24_grand_central_run3.jpg`), though the step is written as the noon rush.
+- M23 run 7 (Low, build 18d910e9): o2 without a speaker in the picture again. The opening to Marcus is a metre wide and clear (measured on the room's own colliders); the bot
+  clipped the bottom stair and did not get through in the scene's 45 s. Bot changed.
+
+## Rain: what needs to be seen once it is drawn (WEATHER makes it, INTEGRATION brings it in)
+| Mission | Step | Why |
+|---|---|---|
+| M23 | o1 to o3, o8, o9, o11: all the streets | the mission's weather is rain; o2 is written with rain on the grate above |
+| M23 | o10, `dlg.m23_mi_sook` | "You're soaked." Delphine's clothes should look wet too |
+| M25 | o1, o3 and o5: the streets | o5 reads "Walk back to the Corwin in the rain" |
+| M25 | o4, `dlg.m25_the_car` and `cut.m25_the_car` | "Same rain, almost."; rain on the windshield, rain-streaked glass, wipers off |

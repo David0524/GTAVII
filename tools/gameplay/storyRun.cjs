@@ -14,6 +14,7 @@
  * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
  * BOT_SAVE=file.t74save.json (storySave.cjs): imported into a slot, the page loaded again, and Continue pressed on the title.
  * BOT_PICKS=picks.json: {"dlg.x": index} the choice to take in that dialogue, when it is open; else as BOT_PICK says.
+ * BOT_STRICT=start|1: ends the run at a jumped start | at any jump or skipped step, instead of playing on.
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
@@ -72,6 +73,8 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     rows.push(row); console.log(`[${row.t}s] ${ok ? 'PASS' : 'FAIL'} ${name} | ${notes}${e.length ? ` | ${e.length} errors: ${e.slice(0, 3).join(' // ')}` : ''}`);
     fs.writeFileSync(path.join(OUT, 'story.json'), JSON.stringify(rows, null, 1));
     fs.writeFileSync(path.join(OUT, 'story.md'), [`Story run: missions ${FROM} to ${TO}, seed ${SEED}. Jumps, clock changes and rigged fights are the bot's; see the script's header.`, '', '| t (s) | step | result | notes | errors | MB |', '|---|---|---|---|---|---|', ...rows.map((r) => `| ${r.t} | ${r.step} | ${r.ok ? 'PASS' : 'FAIL'} | ${String(r.notes).replace(/\|/g, '/')} | ${r.errors.slice(0, 3).join('; ').replace(/\|/g, '/')} | ${r.mb} |`)].join('\n') + '\n');
+    // BOT_STRICT=start: a run whose start was jumped cannot count, so it is ended there; BOT_STRICT=1: at any jump or skipped step
+    const S = process.env.BOT_STRICT; if (S && /JUMPED|SKIPPED|RIGGED|moved past it|begun by missions|CLOCK set/.test(notes) && (S !== 'start' || / begins$/.test(name))) { console.log(`[${row.t}s] FAIL ended by BOT_STRICT=${S}: this run cannot count after "${name}"`); await browser.close().catch(() => {}); kill(); process.exit(3); }
   };
   const gameT = () => ev(() => window.__T74.gameplay?.g?.time ?? 0).then((v) => (typeof v === 'number' ? v : 0));
   const tap = async (k) => { await p.keyboard.down(k); await sleep(150); await p.keyboard.up(k); };
