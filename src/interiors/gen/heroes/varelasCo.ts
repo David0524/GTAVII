@@ -145,7 +145,8 @@ export function genVarelasCo(c: GenCtx) {
     D.scraps(k, x0 + 5.0, WALL_T + 5.6, L.x0 - 1.2, pz - 2.2, 0, 30);
   });
   k.at(y0, () => { for (let q = 0; q < 3; q++) P.dressForm(k, x0 + 0.6 + q * 0.6, pz - 1.0); });   // (they stood 17 floors down, black in the vault)
-  k.slot('cutter', x0 + 2.4, y0, WALL_T + 2.4, -Math.PI / 2);   // in the aisle between the tables, at the first one k.slot('fur_sewer', x0 + 5.6, y0, WALL_T + 1.5, 0);
+  k.slot('cutter', x0 + 2.4, y0, WALL_T + 2.4, -Math.PI / 2);   // in the aisle between the tables, at the first one
+  k.slot('fur_sewer', x0 + 5.6, y0, WALL_T + 1.5, 0);
   for (let z = WALL_T + 1.5; z < pz; z += 2.6) for (let x = x0 + 1.5; x < L.x0 - 0.5; x += 3) P.fluorescent(k, x, z, y0 + Hp, 1.22, 2.6, 0);
   D.ceilingPipes(k, x0, WALL_T, L.x0 - 0.2, pz, y0 + Hp);
   D.litter(k, x0 + 0.3, WALL_T + 0.3, L.x0 - 0.5, pz - 0.3, y0, 20);

@@ -120,7 +120,7 @@ function row(building: number, a: [number, number], b: [number, number], edges: 
 
 /** The shops behind exteriors' other new fronts, fitted to their bays and doors by tools/interiors/fitBays.ts from docs/exteriors/*_bays.json.
  *  Written in the merge that brings those fronts in; empty before. */
-const SLICE_OWN = new Set(Object.keys(SLICE));
+export const SLICE_OWN = new Set(Object.keys(SLICE));
 for (const [id, h] of Object.entries(liveBays as unknown as Record<string, SliceHero>)) if (!SLICE[id]) SLICE[id] = h;
 
 const len = (f: SliceFace) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);

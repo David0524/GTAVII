@@ -238,6 +238,7 @@ export function genArden(c: GenCtx) {
   k.room(sx0, sz0, sx1, sz1, 0, H, { floor: M.concrete, wall: tint(M.paintGrey, '#7a766a'), ceiling: M.ceilingPlaster }, { x1: [{ s0: 0.3, s1: 1.1, y0: 0, y1: 2.05 }], x0: [{ s0: sz1 - (sz0 + 2.5), s1: sz1 - (sz0 + 1.0), y0: 0, y1: 2.2 }] }, { skip: ['z0'] });   // the boiler room's doorway (it was walled shut on this side); the trunk room's opening
   P.bareBulb(k, (sx0 + sx1) / 2, sz0 + 0.8, H, 1.5);
   k.marker('service', (sx0 + sx1) / 2, 0, sz0 + 0.6, 'door to the lobby bar (staff)');
+  k.slot('marcus_service_door', x0 + 2.25, 0, zl - 0.5, Math.PI);   // M6: beside the door, his back to the wall; scenes only
   // the back stairs: a service flight up along the corridor's far wall to a locked landing door (the hotel floors)
   k.use(svc);
   // its foot stood 10 cm of play from the door's wall and its rail 8 cm from the trunk room's opening, for a player 0.64 m wide (M23 o2)
