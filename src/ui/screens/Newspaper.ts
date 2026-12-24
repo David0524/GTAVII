@@ -7,6 +7,8 @@
  * DESIGN_A: the paper is a diegetic object (straight on, print-correct type); everything you do with it
  * (the page switcher, the runner's slip, what's on your map) lives in the UI rail beside it.
  */
+import { forecast } from '../../world/climate';
+import { worldClock } from '../../world/Clock';
 import type { PlayerNews } from '../news/PlayerNews';
 import type { UiHost, ClassifiedAd } from '../host/types';
 import type { NavItem } from '../MenuNav';
@@ -51,11 +53,11 @@ export class Newspaper implements Tab {
     const rail = `<aside class="np-rail"><div class="np-ident"><span class="a-label">${esc(n.masthead)}</span><small>${esc(n.date)}</small></div>
       <nav class="np-pages">${PAGES.map(([p, no, l, sub]) => `<button data-p="${p}" class="${this.page === p ? 'on' : ''}"><i>${no}</i><b>${l}</b><small>${esc(sub)}</small></button>`).join('')}</nav>
       <div class="np-side"></div></aside>`;
-    let sheet = '';
+    let sheet = ''; const today = forecast(worldClock.date);
     if (this.page === 'front') {
       sheet = `<article class="np-sheet">
         <header class="np-mast"><div class="ear l">${esc(n.edition)}<br>${esc(n.price)}</div><h1>${esc(n.masthead)}</h1><div class="ear r">NEW YORK'S PICTURE<br>NEWSPAPER</div></header>
-        <div class="np-dateline"><span>${esc(n.date)}</span><span>WEATHER: ${esc(n.weather ?? 'HOT, HUMID · HIGH 94')}</span><span>${esc(n.price)} IN CITY LIMITS</span></div>
+        <div class="np-dateline"><span>${esc(n.date)}</span><span>WEATHER: ${esc(today.text)} · HIGH ${today.high}</span><span>${esc(n.price)} IN CITY LIMITS</span></div>
         <h2 class="np-head">${esc(n.headline)}</h2><div class="np-deck">${esc(n.deck)}</div>
         <div class="np-cols">${n.stories.map((s) => `<section${s.body ? '' : ' class="brief"'}><h3>${esc(s.head)}</h3>${s.body ? `<p>${esc(s.body)}</p>` : ''}</section>`).join('')}
           ${n.ads.length ? '<section class="np-ads"><h3>CLASSIFIED</h3>' : ''}${n.ads.map((a, i) => `<button class="np-ad${this.onMap(a.placeId) ? ' known' : ''}" data-i="${i}">${esc(a.text)}${this.mark(a.placeId)}</button>`).join('')}${n.ads.length ? '</section>' : ''}</div>
