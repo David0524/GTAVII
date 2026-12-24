@@ -24,19 +24,19 @@ const POLISH: MatKey = 'sash';
 const FOOT = -1.4, SET_BACK = -1.55; // walls run down past the lowest sidewalk (the block falls 2 m from Broadway to Seventh)
 const RING: P2[] = [[-572.99, -983.54], [-540.1, -983.46], [-506, -983.36], [-457.65, -983.24], [-420.74, -983.14], [-397.67, -984], [-391.92, -983.66], [-381.14, -955.9], [-372.27, -933.09], [-385.01, -929.07], [-384.77, -923.15], [-409.69, -923.22], [-483.65, -923.41], [-531.23, -923.54], [-588.88, -923.69], [-590.7, -926.18], [-590.73, -977.13]];
 /** reflectance multipliers on the shared sets (materials.ts): red marble, soot-grey stone, cream stone of the arcade, bronze, landlord's grey paint */
-const MARBLE: V3 = [0.72, 0.36, 0.42], GREY: V3 = [0.8, 0.8, 0.81], CREAM: V3 = [0.86, 0.84, 0.8], BRONZE: V3 = [0.09, 0.066, 0.04], GILT: V3 = [0.42, 0.31, 0.13], WORN: V3 = [0.185, 0.135, 0.085], JOINT: V3 = [0.055, 0.04, 0.036], GREEN: V3 = [0.055, 0.075, 0.06], RED: V3 = [0.42, 0.025, 0.02];
+export const MARBLE: V3 = [0.72, 0.36, 0.42], GREY: V3 = [0.8, 0.8, 0.81], CREAM: V3 = [0.86, 0.84, 0.8], BRONZE: V3 = [0.09, 0.066, 0.04], GILT: V3 = [0.42, 0.31, 0.13], WORN: V3 = [0.185, 0.135, 0.085], JOINT: V3 = [0.055, 0.04, 0.036], GREEN: V3 = [0.055, 0.075, 0.06], RED: V3 = [0.42, 0.025, 0.02];
 const TINT: BuildingSpec['tint'] = { limestone: GREY, limestone_smooth: CREAM, brick: [0.9, 0.86, 0.86], brick_paint: [2.6, 2.4, 3.1], stone: [1.05, 1.1, 1.2] };
 
 let T: FacadeTools, K: Kit, L: Lod, seedN = 0;
-const rnd = () => { seedN = (Math.imul(seedN ^ (seedN >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((seedN ^ (seedN >>> 13)) >>> 0) / 4294967296; };
-const begin = (k: Kit, lod: Lod, t: FacadeTools, seed: number) => { K = k; L = lod; T = t; seedN = seed; k.resetState(); };
-const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
+export const rnd = () => { seedN = (Math.imul(seedN ^ (seedN >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((seedN ^ (seedN >>> 13)) >>> 0) / 4294967296; };
+export const begin = (k: Kit, lod: Lod, t: FacadeTools, seed: number) => { K = k; L = lod; T = t; seedN = seed; k.resetState(); };
+export const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
 
 /** a window group: `n` sashes side by side in one opening, wood or stone mullions between them */
-interface Group { c: number; w: number; n: number; y0: number; y1: number; arch?: boolean }
+export interface Group { c: number; w: number; n: number; y0: number; y1: number; arch?: boolean }
 const hole = (g: Group): Hole => ({ s0: g.c - g.w / 2, s1: g.c + g.w / 2, y0: g.y0, y1: g.arch ? g.y1 - g.w / 2 : g.y1, arch: !!g.arch });
 /** the reveal, the panes and the mullions of a group. One pane is one quad (the glass shader draws its sash); 11 to 14 triangles a window */
-function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: MatKey; sill?: MatKey | null; blinds?: number; /** inside a taller recess: no ledge at the foot, no soffit at the head */ noFoot?: boolean; noHead?: boolean } = {}) {
+export function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: MatKey; sill?: MatKey | null; blinds?: number; /** inside a taller recess: no ledge at the foot, no soffit at the head */ noFoot?: boolean; noHead?: boolean } = {}) {
   const h = hole(g), mw = g.n > 1 ? 0.2 : 0, pw = (g.w - mw * (g.n - 1)) / g.n, r = g.w / 2, back = L === 2 ? -0.015 : depth;
   const wallCol = K.col, g0 = K.grime;
   if (L < 2) {
@@ -66,11 +66,11 @@ function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: 
   K.col = wallCol; K.grime = g0;
 }
 /** a storey: the wall with its openings, then each opening dressed */
-function storey(m: MatKey, len: number, y0: number, y1: number, gs: Group[], depth: number, o: Parameters<typeof dress>[3] = {}, d = 0, from = 0) {
+export function storey(m: MatKey, len: number, y0: number, y1: number, gs: Group[], depth: number, o: Parameters<typeof dress>[3] = {}, d = 0, from = 0) {
   T.wallWithHoles(K, m, from, len, y0, y1, L === 2 ? [] : gs.map(hole), d); for (const g of gs) dress(g, m, depth, o);
 }
 /** a moulded cornice: frieze, dentils (close up), corona with a sooty underside */
-function band(m: MatKey, len: number, y0: number, y1: number, proj: number, o: { dent?: number; a?: number; b?: number } = {}) {
+export function band(m: MatKey, len: number, y0: number, y1: number, proj: number, o: { dent?: number; a?: number; b?: number } = {}) {
   const h = y1 - y0, a = -(o.a ?? 0), b = len + (o.b ?? 0), g = K.grime;
   K.box(m, a, b, y0, y0 + h * 0.4, 0, proj * 0.25, ['back'], g * 0.95, g * 0.7);
   if (o.dent && L < 2) for (let s = a + 0.2; s < b - 0.2; s += L ? o.dent * 2 : o.dent) K.box(m, s, s + (L ? o.dent : o.dent * 0.5), y0 + h * 0.4, y0 + h * 0.62, proj * 0.25, proj * 0.6, L ? ['back', 'top', 'left', 'right'] : ['back', 'top'], g * 0.9, g * 0.6);
@@ -78,7 +78,7 @@ function band(m: MatKey, len: number, y0: number, y1: number, proj: number, o: {
   K.box(m, a - 0.02, b + 0.02, y0 + h * 0.62, y1, 0, proj, ['back'], g, g * 0.35);
 }
 /** an iron balcony rail along a cornice, `d` out from the wall */
-function rail(len: number, y: number, d: number, h = 0.95) {
+export function rail(len: number, y: number, d: number, h = 0.95) {
   paint(null, 0.8);
   if (L === 2) return;
   K.box('iron', 0, len, y + h - 0.05, y + h, d - 0.03, d + 0.03, ['left', 'right', 'back']); K.box('iron', 0, len, y + 0.1, y + 0.14, d - 0.02, d + 0.02, ['left', 'right', 'back', 'top']);
@@ -103,7 +103,7 @@ function archRing(g: Group, m: MatKey, w: number, proj: number) {
   K.box(m, g.c - 0.2, g.c + 0.2, g.y1 - 0.05, g.y1 + w + 0.25, 0, proj + 0.12, ['back'], 1, 0.7);
 }
 /** a metal entrance canopy on rods, lights in its soffit, bronze letters on the edge */
-function canopy(s: number, w: number, y: number, out: number, text?: string) {
+export function canopy(s: number, w: number, y: number, out: number, text?: string) {
   const h = 0.6; paint(BRONZE, 1); K.box('roofkit', s - w / 2, s + w / 2, y, y + h, 0, out, ['back', 'bottom'], 1, 0.85);
   paint([0.45, 0.42, 0.36], 0.8); K.poly('roofkit', [[s - w / 2, y, 0], [s + w / 2, y, 0], [s + w / 2, y, out], [s - w / 2, y, out]], [0, -1, 0]);
   if (L < 2) {
@@ -115,7 +115,7 @@ function canopy(s: number, w: number, y: number, out: number, text?: string) {
   K.rgb = [0.9, w / 2, 0.8]; K.uvMap = (q, _y, d) => [q - s, d]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
 }
 /** four glazed bronze doors under a transom, set back in a marble-lined porch */
-function doors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey, d = -1.1) {
+export function doors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey, d = -1.1) {
   const n = 4, pw = w / n; paint(clad, 0.8);
   K.poly(m, [[s - w / 2, g - 0.6, 0], [s - w / 2, g - 0.6, d], [s - w / 2, top, d], [s - w / 2, top, 0]], [1, 0, 0], 0.6); K.poly(m, [[s + w / 2, g - 0.6, d], [s + w / 2, g - 0.6, 0], [s + w / 2, top, 0], [s + w / 2, top, d]], [-1, 0, 0], 0.6);
   paint([0.4, 0.38, 0.34], 0.7); K.poly('roofkit', [[s - w / 2, top, 0], [s - w / 2, top, d], [s + w / 2, top, d], [s + w / 2, top, 0]], [0, -1, 0]);
@@ -126,22 +126,25 @@ function doors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey
   for (const y of [g + 0.02, g + 2.25, top - 0.12]) K.box('roofkit', s - w / 2, s + w / 2, y, y + 0.12, d, d + 0.08, ['back', 'left', 'right']);
   for (let i = 0; i < n; i++) { const a = s - w / 2 + i * pw; K.box('roofkit', a + 0.12, a + pw - 0.12, g + 1.02, g + 1.07, d + 0.06, d + 0.12, ['back', 'left', 'right']); }
 }
+/** what one store's street floor says and how high it stands */
+export interface Front { top: number; band: number; name: string | null; glyphs?: typeof GLYPHS_SLAB; letter: V3; h: number; canopy: string }
+const OURS: Front = { top: Y.shop, band: Y.second, name: "MERCY'S", glyphs: GLYPHS_SLAB, letter: GILT, h: 0.62, canopy: "MERCY'S · HERALD SQUARE" };
 /** the red marble ground storey: plate-glass show windows in bronze, blank marble over them (the mezzanine was closed up), entrances */
-function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 'arch' | 'plain'>, clad: V3, m: MatKey = 'limestone_smooth') {
+export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 'arch' | 'plain'>, clad: V3, m: MatKey = 'limestone_smooth', S: Front = OURS) {
   const ground = (s: number) => { const p = K.w(s, 0, 0.5), q = T.groundAt(p[0], p[2]); return q === null ? 0 : q + 0.15 - fr.oy; }; let s0 = 0;
   // the slab courses over the windows: they start clear of the highest window head on this street
-  const C0 = Math.min(Y.shop - 1.2, Math.max(...bays.map((q) => ground(mid(q)))) + 3.68), C1 = (C0 + Y.shop) / 2, tone = (): V3 => { if (m !== POLISH) return clad; const v = 0.84 + rnd() * 0.32, w = 0.94 + rnd() * 0.12; return [clad[0] * v, clad[1] * v * w, clad[2] * v * w]; };
+  const C0 = Math.min(S.top - 1.2, Math.max(...bays.map((q) => ground(mid(q)))) + 3.68), C1 = (C0 + S.top) / 2, tone = (): V3 => { if (m !== POLISH) return clad; const v = 0.84 + rnd() * 0.32, w = 0.94 + rnd() * 0.12; return [clad[0] * v, clad[1] * v * w, clad[2] * v * w]; };
   // street dirt: splashed grey-brown for the first half meter over the sidewalk
   const dirty: V3 = m === POLISH ? [clad[0] * 0.45 + 0.22, clad[1] * 0.45 + 0.25, clad[2] * 0.45 + 0.3] : [clad[0] * 0.55, clad[1] * 0.53, clad[2] * 0.5];
-  const solid = (a: number, b: number) => { if (b - a < 0.02) return; const g = ground((a + b) / 2), h = g + 0.5; paint(dirty, 1); K.wall(m, a, b, FOOT, h, 0, [0.6, 0.6, 1, 1]); paint(tone(), 0.95); K.wall(m, a, b, h, m === POLISH ? C0 : Y.shop, 0, [0.85, 0.85, 1.05, 1.05]); };
+  const solid = (a: number, b: number) => { if (b - a < 0.02) return; const g = ground((a + b) / 2), h = g + 0.5; paint(dirty, 1); K.wall(m, a, b, FOOT, h, 0, [0.6, 0.6, 1, 1]); paint(tone(), 0.95); K.wall(m, a, b, h, m === POLISH ? C0 : S.top, 0, [0.85, 0.85, 1.05, 1.05]); };
   bays.forEach(([a0, b0], i) => {
     const e = entrances.get(i), g = ground((a0 + b0) / 2), pier = 0.45, a = a0 + pier, b = b0 - pier, mid = (a + b) / 2; solid(s0, a); s0 = b;
     if (e) {
-      const w = Math.min(b - a, 4.6), top = g + (e === 'arch' ? 3.3 : 3.2); solid(a, mid - w / 2); solid(mid + w / 2, b); paint(tone(), 0.92); K.wall(m, mid - w / 2, mid + w / 2, top, m === POLISH ? C0 : Y.shop);
-      doors(mid, w, g, top, clad, m); canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, "MERCY'S · HERALD SQUARE"); return;
+      const w = Math.min(b - a, 4.6), top = g + (e === 'arch' ? 3.3 : 3.2); solid(a, mid - w / 2); solid(mid + w / 2, b); paint(tone(), 0.92); K.wall(m, mid - w / 2, mid + w / 2, top, m === POLISH ? C0 : S.top);
+      doors(mid, w, g, top, clad, m); canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, S.canopy); return;
     }
     const y0 = g + 0.55, y1 = g + 3.5, d = -0.16;
-    paint(tone(), 0.95); K.wall(m, a, b, y1, m === POLISH ? C0 : Y.shop); paint(dirty, 1); K.wall(m, a, b, FOOT, y0, 0, [0.55, 0.55, 1, 1]);
+    paint(tone(), 0.95); K.wall(m, a, b, y1, m === POLISH ? C0 : S.top); paint(dirty, 1); K.wall(m, a, b, FOOT, y0, 0, [0.55, 0.55, 1, 1]);
     if (L < 2) {
       paint(BRONZE, 0.7); K.poly('roofkit', [[a, y0, d], [a, y0, 0], [b, y0, 0], [b, y0, d]], [0, 1, 0]); K.poly('roofkit', [[a, y1, 0], [a, y1, d], [b, y1, d], [b, y1, 0]], [0, -1, 0]); K.poly('roofkit', [[a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0]], [1, 0, 0]); K.poly('roofkit', [[b, y0, d], [b, y0, 0], [b, y1, 0], [b, y1, d]], [-1, 0, 0]);
       paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: SET_BACK, lod: L, pick: (i * 7 + Math.round(len)) % 15 }); paint(null, 1);
@@ -152,21 +155,21 @@ function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 
       const F = 0.09; paint(WORN, 0.75); K.box('roofkit', a - F, b + F, y1, y1 + F, 0, 0.06, ['back'], 0.85, 0.6); K.box('roofkit', a - F, a, y0, y1, 0, 0.06, ['back', 'top', 'bottom'], 0.85, 1.05); K.box('roofkit', b, b + F, y0, y1, 0, 0.06, ['back', 'top', 'bottom'], 0.85, 1.05);
       paint([WORN[0] * 1.35, WORN[1] * 1.3, WORN[2] * 1.2], 0.9); K.box('roofkit', a - F, b + F, y0 - F, y0, 0, 0.1, ['back'], 1, 0.45); paint(WORN, 0.75);
       if (b - a > 3.6) K.box('roofkit', mid - 0.025, mid + 0.025, y0, y1, d, d + 0.05, ['back', 'top', 'bottom']);
-      if (i % 4 === 2) { paint(GILT, 0.95); letters(K, 'roofkit', "MERCY'S", mid, y1 + 1.0, 0.02, 0.62, 0.05, L ? 2 : 0, 0.05, GLYPHS_SLAB); }
+      if (S.name && i % 4 === 2) { paint(S.letter, 0.95); letters(K, 'roofkit', S.name, mid, y1 + 1.0, 0.02, S.h, 0.05, L ? 2 : 0, 0.05, S.glyphs); }
     }
     K.rgb = [1, (b - a) / 2, i % 5 === 1 ? 0.8 : 0]; K.uvMap = (s, _y, q) => [s - mid, q]; T.pavePool(K, a - 1.6, b + 1.6, 0.02, 3.6); K.rgb = null; K.uvMap = null;
   });
   solid(s0, len);
   if (m === POLISH) { // two courses of slabs, joints staggered, every slab its own tone and a little paler toward the sky
     const J = 0.011, z = 0.005, cuts = (odd: boolean) => [0, ...bays.flatMap(([a0, b0]) => { const q = (b0 - a0) / 4; return odd ? [a0 + q, a0 + 3 * q] : [a0, a0 + 2 * q]; }), len].filter((x, i, a) => i === 0 || x - a[i - 1] > 0.05);
-    for (const [ya, yb, odd] of [[C0, C1, false], [C1, Y.shop, true]] as const) { const c = cuts(odd); for (let i = 0; i + 1 < c.length; i++) { paint(tone(), 1); K.wall(m, c[i], c[i + 1], ya, yb, 0, [0.9, 0.9, 1.08, 1.08]); if (L < 2 && i) { paint(JOINT, 1); K.wall('roofkit', c[i] - J, c[i] + J, ya, yb, z); } } }
+    for (const [ya, yb, odd] of [[C0, C1, false], [C1, S.top, true]] as const) { const c = cuts(odd); for (let i = 0; i + 1 < c.length; i++) { paint(tone(), 1); K.wall(m, c[i], c[i + 1], ya, yb, 0, [0.9, 0.9, 1.08, 1.08]); if (L < 2 && i) { paint(JOINT, 1); K.wall('roofkit', c[i] - J, c[i] + J, ya, yb, z); } } }
     if (L < 2) { paint(JOINT, 1); for (const y of [C0, C1]) K.wall('roofkit', 0, len, y - J, y + J, z); bays.forEach(([a0], i) => { if (!entrances.has(i) && a0 > 0.1) K.wall('roofkit', a0 - J, a0 + J, FOOT, C0, z); }); }
   }
-  paint(clad, 0.95); band(m, len, Y.shop, Y.second, 0.32, { dent: 0.5 }); paint(null, 1);
+  paint(clad, 0.95); band(m, len, S.top, S.band, 0.32, { dent: 0.5 }); paint(null, 1);
 }
 /** evenly spaced bays between two pavilions: [start, end] of each */
-const spread = (from: number, to: number, w: number): P2[] => { const n = Math.max(1, Math.round((to - from) / w)), q = (to - from) / n; return Array.from({ length: n }, (_, i) => [from + i * q, from + (i + 1) * q] as P2); };
-const mid = (b: P2) => (b[0] + b[1]) / 2;
+export const spread = (from: number, to: number, w: number): P2[] => { const n = Math.max(1, Math.round((to - from) / w)), q = (to - from) / n; return Array.from({ length: n }, (_, i) => [from + i * q, from + (i + 1) * q] as P2); };
+export const mid = (b: P2) => (b[0] + b[1]) / 2;
 
 /** a corner pavilion's single windows with a pediment and a small balcony, and its striped arch */
 function pavilion(p: P2, y: 'stone' | 'brick' | 'arch'): Group[] {
