@@ -62,7 +62,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
       const c = o.geometry.boundingSphere!.center; R = o.geometry.boundingSphere!.radius * o.matrixWorld.getMaxScaleOnAxis();
       x = m[0] * c.x + m[4] * c.y + m[8] * c.z + m[12]; y = m[1] * c.x + m[5] * c.y + m[9] * c.z + m[13]; z = m[2] * c.x + m[6] * c.y + m[10] * c.z + m[14];
     }
-    let live = !!who; for (let n: THREE.Object3D | null = o; n && !live; n = n.parent) live = n.name.startsWith('vehicle');
+    let live = !!who; for (let n: THREE.Object3D | null = o; n && !live; n = n.parent) live = n.name.startsWith('vehicle') || !!n.userData.whole; // a building held back keeps its whole block plain
     const d = Math.max(0.5, Math.hypot(x - e[12], y - e[13], z - e[14]) - R);
     return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (who?.name.startsWith('character:char.') ? 1e4 : live ? 4 : 1) : 1e9; // the story's own people come right after the player: missions start with them
   };
