@@ -1,6 +1,6 @@
 # Recorded draws: one page for engine's review
 
-**Status: trial, off by default.** The exact picture comparison has not finished and WebGL2 has not been run. Please don't merge yet; review the approach.
+**Status: trial, off by default.** First exact pictures match on WebGPU at noon; night, rain, interiors, WebGL2 and long play are not done. Engine has reviewed the approach (12-24): go on as a trial, not the default.
 
 | switch | effect |
 |---|---|
@@ -10,7 +10,11 @@
 ## Why
 On foot on High, every draw takes three's full refresh: about 690 draws and 47,000 node updates a frame. three's "nothing changed" check gives up on any material with a node graph.
 
-Measured at bab88684 (WebGPU, GPU work dropped, five interleaved pairs in one page): render 21.4 -> 16.0 ms, loop 29.4 -> 23.4 ms, buffer writes about 2,790 -> 930 a frame. That covers static systems only. Cars, people and the matrix pass came later and are not timed.
+Measured at bab88684 (WebGPU, GPU work dropped, five interleaved pairs in one page): render 21.4 -> 16.0 ms, loop 29.4 -> 23.4 ms, buffer writes about 2,790 -> 930 a frame. That covered static systems only.
+
+At 8a791a8a, with cars, the matrix pass and engine's safety rules, 8 interleaved pairs: render 14.7 -> 10.0 ms, loop 19.5 -> 14.3 ms (every pair lower), writes about 2,800 -> 960, 457 of 655 draws replayed. Replaying people (draw callbacks) came later and is not timed.
+
+Pictures, WebGPU, noon, four views, loop stopped, sun, fog and lamps changed between views, build 19f6289a's parent line before the safety rules: two views identical; in the other two on/off differs by 16-18 and 67-80 pixels where two off pictures differ by 15 and 72.
 
 ## How
 1. **Shared values once a pass.** Camera, lights, fog, cascades and clocks are evaluated once per pass, then compared with the last pass. A change marks every object that uses them for an update.
@@ -27,6 +31,11 @@ Measured at bab88684 (WebGPU, GPU work dropped, five interleaved pairs in one pa
 - `tests/leanInternals.test.ts` holds the hashes of the 20 three files it depends on and fails if one changes.
 - If preparing or replaying a draw throws, that pass is drawn the normal way and the feature stays off for the session, with one warning. This path has not been exercised yet.
 - `tests/flatMatrices.test.ts`: world matrices equal three's bit for bit over 1,500 random steps.
+
+## From engine's review
+- **People and detailed buildings replay whole or not at all**, so a part still waiting for its shader never leaves a body without a head. Buildings also need `builds.shown(root)` once 9.4's build budget is merged: **not wired yet**.
+- **Material flags** (side, blending, depth, alpha) are compared at every replay.
+- **`DynamicDrawUsage` data goes up at every draw, as in three.** `lean.audit` lists arrays that change without a new version: none in 40 frames standing in the street. Driving, gunfire, skid marks and the call-box flash are not audited yet; `lean.trustVersions` stays false until they are.
 
 ## Always on, whatever the switch
 - Clock, sun, night and wind uniforms sit in three's shared render group (src/render/frameUniform.ts). This changes shader source, so shader keys change.

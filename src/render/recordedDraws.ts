@@ -24,6 +24,7 @@ interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis:
 export interface RecordedDraws { on: boolean; /** take every top-level object of a scene drawn with it, not only those added */ all: boolean; /** flat matrix updates */ matrices: boolean; stats: { replayed: number; normal: number; recorded: number; late: number }; why: Record<string, number> | null; add(root: THREE.Object3D): void; off(): void }
 
 const RECORD_PER_FRAME = 24;
+const NO_CALL = THREE.Object3D.prototype as Any;
 
 export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDraws {
   const R = renderer, B = R.backend, gpu = B.isWebGPUBackend === true;
@@ -133,7 +134,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     if (Array.isArray(m) || ro.group || m.transparent || m.transmission > 0 || m.transmissionNode || m.backdropNode || o.renderOrder !== 0 || m.stencilWrite || m.blending === THREE.CustomBlending) return skip(m.transparent ? 'see-through' : 'kind');
     if (over !== null && over !== ro.material) return skip('own material in an override pass');
     if (over === null && m !== ro.material) return skip('material');
-    if (Object.hasOwn(o, 'onBeforeRender') || Object.hasOwn(o, 'onAfterRender') || ro.clippingContext?.unionClippingCount > 0) return skip('callback');
+    if (Object.hasOwn(o, 'onBeforeShadow') || Object.hasOwn(o, 'onAfterShadow') || ro.clippingContext?.unionClippingCount > 0) return skip('callback'); // draw callbacks are called by the replay, shadow ones are not
     if (e.recs.has(over ?? ctx)) return skip('has a record');
     if (++e.seen < 4) return skip('new'); // one-off renders and passers-by are not worth a record
     const f = R.info.frame; if (f !== frame) { frame = f; budget = RECORD_PER_FRAME; } if (budget-- <= 0) return skip('budget');
@@ -161,15 +162,18 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     for (const r of lane) if (r.entry.unit && (r.dead || r.ro.lightsNode !== lights || r.ro.pipeline !== r.pipeline)) r.entry.unit.broken = true;
     for (let i = 0; i < lane.length; i++) {
       if (lane[i].entry.unit?.broken) { late.push(lane[i]); continue; }
-      const r = lane[i], ro = r.ro, st = ro.getNodeBuilderState(), m = r.material; ro.camera = camera;
+      const r = lane[i], ro = r.ro, o = r.object, st = ro.getNodeBuilderState(), m = r.material; ro.camera = camera;
       // per variant and per material once a render: light setup, fog or environment changed; blending, side, depth flags changed
       if (r.over === null && st.lrKey !== render) { st.lrKey = render; st.lrDyn = ro.getDynamicCacheKey(); }
       if (r.over !== null ? R.contextNode.id !== r.dyn : r.dyn !== st.lrDyn && r.dyn !== ro.getDynamicCacheKey()) { late.push(r); no('variant'); continue; }
+      // where three calls them: before the object's values are read, and once it is in the pass
+      if (o.onBeforeRender !== NO_CALL.onBeforeRender) o.onBeforeRender(R, scene, camera, r.geometry, m, null);
       const after = lean.prepare(ro);
       if (r.over === null && m.lr !== render) { m.lr = render; R._pipelines.updateForRender(ro); }
       if (!usable(r, lights)) { late.push(r); continue; }
       if (gpu) out.push(r.bundle); else B.draw(ro, R.info);
       if (after) R._nodes.updateAfter(ro);
+      if (o.onAfterRender !== NO_CALL.onAfterRender) o.onAfterRender(R, scene, camera, r.geometry, m, null);
       if (gpu) for (let k = 0; k < r.info.length; k += 2) R.info.update(r.object, r.info[k], r.info[k + 1]);
     }
     D.stats.replayed += lane.length - late.length; D.stats.late += late.length;
