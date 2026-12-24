@@ -161,3 +161,26 @@ for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
 }
 for (const p of ARDEN) AREA_BUILDINGS[p.id] = p;
 AREA_GROUPS.g_arden_wing = ARDEN.map((p) => p.id);
+
+/** Two neighbors' footprints that stop a hand short of each other leave a slit with the sky in it now that the old shell is cut: each is closed, 6 cm
+ *  behind the wall line, up to the lower of the two, as a part of the first one's group */
+export const SLITS: { a: [number, number]; b: [number, number]; top: number; ids: [number, number] }[] = [];
+{
+  const E: { p: [number, number]; q: [number, number]; n: [number, number]; id: number }[] = [], high = new Map<number, number>();
+  for (const s of Object.values(AREA_BUILDINGS)) if (s.floors.length > 1) {
+    const h = s.floors.reduce((m, q) => m + q.h, 0); high.set(s.gameId, Math.max(high.get(s.gameId) ?? 0, (s.lift ?? 0) + h));
+    if (!s.lift) for (const f of s.faces) { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), n: [number, number] = [-(f.b[1] - f.a[1]) / L, (f.b[0] - f.a[0]) / L]; E.push({ p: f.a, q: f.b, n, id: s.gameId }, { p: f.b, q: f.a, n, id: s.gameId }); }
+  }
+  for (const e of E) for (const g of E) {
+    if (e.id >= g.id || (e.id === 522 && g.id === 1296) /* M8's open shaft */ || e.n[0] * g.n[0] + e.n[1] * g.n[1] < 0.98) continue; const d = Math.hypot(e.p[0] - g.p[0], e.p[1] - g.p[1]); if (d < 0.03 || d > 2.2) continue;
+    const t = [e.n[1], -e.n[0]], along = (g.p[0] - e.p[0]) * t[0] + (g.p[1] - e.p[1]) * t[1]; if (Math.abs(along) < 0.03 || ((e.q[0] - e.p[0]) * t[0] + (e.q[1] - e.p[1]) * t[1]) * along > 0) continue; // side by side, not over each other
+    const [a, b] = along > 0 ? [e.p, g.p] : [g.p, e.p]; SLITS.push({ a, b, top: Math.min(high.get(e.id)!, high.get(g.id)!), ids: [e.id, g.id] });
+  }
+  SLITS.forEach((q, i) => {
+    const t = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]), u = [(q.b[0] - q.a[0]) / t, (q.b[1] - q.a[1]) / t], back = [u[1] * 0.06, -u[0] * 0.06], a: [number, number] = [q.a[0] - u[0] * 0.15 + back[0], q.a[1] - u[1] * 0.15 + back[1]], b: [number, number] = [q.b[0] + u[0] * 0.15 + back[0], q.b[1] + u[1] * 0.15 + back[1]];
+    const [group, first] = Object.entries(AREA_GROUPS).map(([k, v]) => [k, v.find((id) => AREA_BUILDINGS[id].gameId === q.ids[0])] as const).find(([, v]) => v)!, of = AREA_BUILDINGS[first!], id = `g_slit${i}`;
+    AREA_BUILDINGS[id] = { id, name: 'joint between two lofts', address: '', gameId: of.gameId, bbox: of.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: q.top, reveal: 0, faces: [], blades: [], seat: of.seat ?? of.faces.flatMap((f) => [f.a, f.b]), tint: { brick: brickTint(3) },
+      build: (k, oy, _lod, T) => { k.f = T.frameFor(a, b, oy).fr; k.resetState(); k.grime = 0.6; k.wall('brick', 0, Math.hypot(b[0] - a[0], b[1] - a[1]), -1.5, q.top); }, proxy: () => { /* hidden behind both walls */ } };
+    AREA_GROUPS[group].push(id);
+  });
+}

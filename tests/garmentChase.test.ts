@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildHeroBuilding } from '../src/world/exteriors/facade';
-import { AREA_BUILDINGS } from '../src/world/exteriors/garment';
+import { AREA_BUILDINGS, SLITS } from '../src/world/exteriors/garment';
 import { CHASE, LOW_ROOF, WING_H } from '../src/world/exteriors/garment/arden';
 
 // M8's chase over the roofs behind the Hotel Arden: the drawn roofs lie where engine's collision is asked to put them.
@@ -15,4 +15,7 @@ test('the roof across the 2 m shaft: 18 m, with room to land, the tank and the b
   for (const [x, z] of [[-936, -1291], [CHASE.tank.x, CHASE.tank.z], [(CHASE.bulkhead.x[0] + CHASE.bulkhead.x[1]) / 2, (CHASE.bulkhead.z[0] + CHASE.bulkhead.z[1]) / 2]]) { const y = roofY('sb1296_roofs', x, z); assert.ok(Math.abs(y - LOW_ROOF) < 0.05, `${y.toFixed(2)} at ${x}, ${z}`); }
   assert.ok(Math.abs(CHASE.shaft.x[1] - CHASE.shaft.x[0] - 2) < 0.02);
   const T = AREA_BUILDINGS.arden_roofthings; assert.ok(Object.keys(buildHeroBuilding(T, 0, { lod: 1 }).kit.finish()).length > 2);
+});
+test('nothing closes the shaft', () => { assert.ok(!SLITS.some((q) => q.ids.includes(522)));
+  for (const [id, s] of Object.entries(AREA_BUILDINGS)) if (/^g_slit/.test(id)) { const P = buildHeroBuilding(s, 0, { lod: 1 }).kit.finish().brick!.position; for (let i = 0; i < P.length; i += 3) assert.ok(!(P[i] > -935.1 && P[i] < -932.9 && P[i + 2] < -1264 && P[i + 2] > -1299), id); }
 });
