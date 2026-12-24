@@ -7,7 +7,6 @@ import { type DishLight, shapeLight } from './light';
 import { type Dish, type Merged, type Placed, mergeDishes, readDish } from './dish';
 import { LIGHT_ROWS, foodMaterial, lightTable, shadowMaterial } from './material';
 
-const SHADOW_R = 0.155;
 /** full within, middle within, small within (m) */
 export const STEPS_HIGH = [1.6, 4.5, 15], STEPS_LOW = [0, 1.6, 6];
 /** at most this many dishes in full detail at a time */
@@ -41,7 +40,7 @@ export class FoodSet {
     const got = await Promise.all(this.placed.map((p) => loadDish(p.dish))); if (this.gone || !got.length) return;
     if (got.some((d) => d.sheet !== got[0].sheet)) throw new Error('food: one sheet per set');
     const s = loadSheet(got[0].sheet, !!this.o.low); this.sheet = s.key; const tex = await s.t; if (this.gone) return;
-    this.dish = got; this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), foodMaterial(tex, this.table, this.o)); this.mesh.name = 'food'; this.mesh.visible = false; this.mesh.matrixAutoUpdate = false; this.object.add(this.mesh, this.shade = shadows(this.placed)); this.shade.visible = false; this.readLight();
+    this.dish = got; this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), foodMaterial(tex, this.table, this.o)); this.mesh.name = 'food'; this.mesh.visible = false; this.mesh.matrixAutoUpdate = false; this.object.add(this.mesh, this.shade = shadows(this.placed, got)); this.shade.visible = false; this.readLight();
   }
   private readLight() {
     const d = this.table.image.data as Float32Array; let ok = false;
@@ -64,7 +63,7 @@ function geometryOf(m: Merged) {
 }
 
 /** the soft dark a plate leaves on the table under it: one quad a dish, one draw for the set */
-function shadows(placed: readonly Placed[]) {
-  const pos: number[] = [], uv: number[] = [], ix: number[] = []; placed.forEach((p, i) => { const r = SHADOW_R; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(p.x + a * r, p.y + 0.0012, p.z + b * r); uv.push(a, b); } const o = i * 4; ix.push(o, o + 2, o + 1, o, o + 3, o + 2); });
+function shadows(placed: readonly Placed[], dish: readonly Dish[]) {
+  const pos: number[] = [], uv: number[] = [], ix: number[] = []; placed.forEach((p, i) => { const r = dish[i].foot * 1.27; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(p.x + a * r, p.y + 0.0012, p.z + b * r); uv.push(a, b); } const o = i * 4; ix.push(o, o + 2, o + 1, o, o + 3, o + 2); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, shadowMaterial()); m.name = 'food_shade'; m.renderOrder = 1; m.matrixAutoUpdate = false; return m;
 }

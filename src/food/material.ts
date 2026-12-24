@@ -15,10 +15,10 @@ export function lightTable() { const t = new THREE.DataTexture(new Float32Array(
 export const foodUniforms = { relief: uniform(1) };
 
 let shade: THREE.MeshBasicNodeMaterial | null = null;
-/** darkest where the foot touches, nearly as dark under the overhanging rim, gone 3 cm outside it */
+/** darkest where the foot touches, nearly as dark under the overhanging rim, gone a little way outside it */
 export function shadowMaterial() {
-  if (shade) return shade; const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false }), r: N = attribute('uv', 'vec2').length().mul(0.155);
-  m.colorNode = vec3(0); m.opacityNode = mix(float(0.78), float(0.55), smoothstep(0.07, 0.115, r)).mul(smoothstep(0.155, 0.112, r).pow(1.6)); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; m.name = 'food_shade'; return (shade = m);
+  if (shade) return shade; const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false }), r: N = attribute('uv', 'vec2').length()   /* 1 = a quarter of the plate's radius outside its rim */;
+  m.colorNode = vec3(0); m.opacityNode = mix(float(0.78), float(0.55), smoothstep(0.45, 0.75, r)).mul(smoothstep(1.0, 0.72, r).pow(1.6)); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; m.name = 'food_shade'; return (shade = m);
 }
 
 export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: { low?: boolean } = {}): THREE.MeshBasicNodeMaterial {
@@ -30,7 +30,7 @@ export function foodMaterial(sheet: THREE.Texture, table: THREE.DataTexture, o: 
   let Nn = Ng;
   if (!o.low) {
     // fine relief from the picture itself: pores, grain, wrinkles. Dark is low. Faded out before it can shimmer
-    const h: N = pow(dot(alb, vec3(0.3, 0.55, 0.15)), float(0.5)).mul(0.0016).mul(foodUniforms.relief), px = dFdx(positionWorld), py = dFdy(positionWorld), size: N = max(px.length(), py.length());
+    const h: N = pow(dot(alb, vec3(0.3, 0.55, 0.15)), float(0.5)).mul(0.0016).mul(foodUniforms.relief).mul(smoothstep(0.01, 0.05, thin))   /* a plate's printed band is flat */, px = dFdx(positionWorld), py = dFdy(positionWorld), size: N = max(px.length(), py.length());
     const r1 = cross(py, Ng), r2 = cross(Ng, px), det: N = dot(px, r1), g = r1.mul(dFdx(h)).add(r2.mul(dFdy(h))).mul(det.sign()), fade = smoothstep(0.0011, 0.0003, size);
     Nn = normalize(Ng.mul(det.abs().max(1e-12)).sub(g.mul(fade)));
   }

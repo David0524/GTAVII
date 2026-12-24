@@ -5,7 +5,7 @@ scan, out = sys.argv[1:3]; reset(); o, px = load_scan(scan); V = co(o)
 V -= [-.0004, .0130, 0]; tilt = np.array([.0411, .0196]); V[:, 2] -= V[:, :2] @ tilt; V[:, 2] += .0111; r = np.hypot(V[:, 0], V[:, 1]); C = vert_color(o, px)
 sat = (C.max(1) - C.min(1)) / (C.max(1) + 1e-6); PR = np.array([(0, -.0168), (.05, -.0175), (.065, -.0155), (.075, -.0120), (.085, -.0085), (.095, -.0025), (.105, .0015), (.115, .003)]); hz = V[:, 2] - np.interp(r, PR[:, 0], PR[:, 1])
 white = ((sat < .2) & (C.max(1) > .1)) | ((sat < .26) & (C.max(1) > .3)); keep = (hz > .0045) | ((hz > .0016) & ~white); keep &= ~((r > .1) & (hz < .006)); keep &= hz > -.002; green = (C[:, 1] > C[:, 0] * 1.04) & (sat > .22); keep |= green & (hz > -.004) & (r < .112)
-V[:, 2] = hz + plate_z(r) - .0022; set_co(o, V); keep_verts(o, keep); drop_islands(o, 250); print('food tris', len(o.data.polygons))
+V[:, 2] = hz + plate_z(r) - .0022; set_co(o, V); keep_verts(o, keep); drop_islands(o, 250); seat(o, reach=.0045); print('food tris', len(o.data.polygons))
 # a deli's hot pastrami: less pink than the scanned corned beef, browner toward the cut edges; the rest untouched
 mx, mn = px.max(2), px.min(2); pink = smooth(.04, .16, px[..., 0] - px[..., 1]) * smooth(-.08, .02, px[..., 2] - px[..., 1]) * smooth(.12, .3, mx); lum = px.mean(2, keepdims=True); past = lum * np.array([1.42, .80, .62]); px = px * (1 - .8 * pink[..., None]) + past * .8 * pink[..., None]
 W = px.shape[1]; sheet = fill_gaps(px, used_mask(o, W, W)); save_png(f'{out}/pastrami.png', sheet)
