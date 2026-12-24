@@ -41,7 +41,7 @@ const hex = (c: number, y: number, r: number): P2[] => [0, 1, 2, 3, 4, 5].map((j
  *  the wrong size. `red`: the set this line is made up from */
 export function hang(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, red: boolean) {
   const pen = h * 0.27, adv = (c: string) => strokeWidth(c + 'I', h) - strokeWidth('I', h) + h * 0.05, w = [...text].reduce((n, c) => n + adv(c), 0), z = Math.min(1, room / w), a: V3 = red ? RED_LETTER : INK, b: V3 = red ? INK : RED_LETTER; let x = s - (w * z) / 2;
-  for (const c of text) { const step = adv(c) * z; if (c !== ' ' && !(rnd() < 0.02)) { const big = rnd() < 0.05 ? 0.86 : 1, tilt = rnd() < 0.12 ? (rnd() - 0.5) * 0.16 : 0, dy = (rnd() - 0.5) * h * 0.07; paint(rnd() < 0.06 ? b : a, 1);
+  for (const c of text) { const step = adv(c) * z; if (c !== ' ' && !(rnd() < 0.006)) { const big = rnd() < 0.05 ? 0.86 : 1, tilt = rnd() < 0.12 ? (rnd() - 0.5) * 0.16 : 0, dy = (rnd() - 0.5) * h * 0.07; paint(rnd() < 0.06 ? b : a, 1);
       strokes(c, h * big, pen, (q) => k.poly('roofkit', q.map(([u, v]) => [x + u * z + pen * 0.5 * z - v * tilt, y + v + dy, d] as V3), [0, 0, 1])); } x += step; }
 }
 /** a row of bulbs from s0 to s1; one in fifteen is dead */
@@ -103,9 +103,12 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   // hung from the wall on rods
   if (lod < 2) { paint(null, 0.6); for (const q of [0.12, 0.5, 0.88]) { const s = M.s0 + (M.s1 - M.s0) * q; k.bar('iron', [s, y1, M.out * 0.55], [s, y1 + 2.5, 0.02], 0.045); } }
   // its light on the sidewalk
-  const half = (M.s1 - M.s0) / 2, CURB = M.curb ?? 6.3, far = CURB + 4.2; k.rgb = [2.1, half - 0.4, 0]; k.uvMap = (s, _y, d) => [(s - c) * 0.92, 0.35 + (d * 3) / far];
-  t.pavePool(k, M.s0 - 3.4, M.s1 + 3.4, 0.02, CURB); // the sidewalk, then the roadway 15 cm lower, cars standing in it
-  for (let i = 0; i < 3; i++) { const a = M.s0 - 3.4 + ((half * 2 + 6.8) * i) / 3, b = a + (half * 2 + 6.8) / 3, y = (s: number, d: number) => { const p = k.w(s, 0, d), g = t.groundAt(p[0], p[2]); return g === null ? -0.13 : Math.max(-1, Math.min(0.8, g + 0.03 - p[1])); }; k.poly('pavespill', [[a, y(a, CURB), CURB], [a, y(a, far), far], [b, y(b, far), far], [b, y(b, CURB), CURB]], [0, 1, 0]); }
+  // three pools of different width laid over each other, or the light would stop at a line beside the marquee
+  const half = (M.s1 - M.s0) / 2, CURB = M.curb ?? 6.3, far = CURB + 4.2;
+  for (const [g, p] of (lod === 2 ? [[half, 1.7]] : [[Math.max(0.3, half - 1.9), 0.62], [half - 0.3, 0.6], [half + 1.5, 0.5]]) as P2[]) {
+    const e = g + 3.1; k.rgb = [p, g, 0]; k.uvMap = (s, _y, d) => [s - c, 0.35 + (d * 3) / far]; t.pavePool(k, c - e, c + e, 0.02, CURB); // the sidewalk, then the roadway 15 cm lower, cars standing in it
+    for (let i = 0; i < 3; i++) { const a = c - e + (2 * e * i) / 3, b = a + (2 * e) / 3, y = (s: number, d: number) => { const q = k.w(s, 0, d), h = t.groundAt(q[0], q[2]); return h === null ? -0.13 : Math.max(-1, Math.min(0.8, h + 0.03 - q[1])); }; k.poly('pavespill', [[a, y(a, CURB), CURB], [a, y(a, far), far], [b, y(b, far), far], [b, y(b, CURB), CURB]], [0, 1, 0]); }
+  }
   k.rgb = null; k.uvMap = null; paint(null, 1);
 }
 
@@ -183,8 +186,8 @@ export function entrance(k: Kit, E: Entrance, lod: Lod, t: FacadeTools) {
   for (let i = 0; i < E.pairs; i++) {
     const a = d0 + i * (dw + mull), b = a + dw, m = (a + b) / 2;
     if (i) { paint(E.metal, 0.9); if (lod === 2) k.wall('roofkit', a - mull, a, 0, hd + 0.1, D); else k.box('roofkit', a - mull - 0.02, a + 0.02, -0.1, hd + 0.13, D - 0.05, D + 0.1, ['back', 'bottom']); }
-    // the lobby behind: bright ceiling lamps over red walls, a dark floor, seen as bands of light through dusty glass
-    for (const [y0, y1, c, g0, g1] of [[0, 0.75, [0.1, 0.035, 0.022], 0.6, 1], [0.75, 1.75, [0.4, 0.17, 0.085], 0.8, 1], [1.75, hd + 0.14, [0.72, 0.52, 0.28], 0.75, 1.1]] as [number, number, V3, number, number][]) { const v = 0.85 + rnd() * 0.25; paint([c[0] * v, c[1] * v, c[2] * v], 1); k.wall('globe', a - 0.04, b + 0.04, y0, y1, D - (lod < 2 ? 0.02 : 0), [g0, g0, g1, g1]); }
+    // the lobby behind: a red carpet in shade, walls catching the lamps, one even fall of light
+    { const v = 0.8 + rnd() * 0.3, z = D - (lod < 2 ? 0.02 : 0), Q = [[0, 0.05, 0.018, 0.012], [0.7, 0.16, 0.065, 0.034], [1.6, 0.42, 0.24, 0.12], [hd + 0.14, 0.72, 0.5, 0.26]]; for (let q = 0; q < 3; q++) { const [y0, ...c0] = Q[q], [y1, ...c1] = Q[q + 1], n = 2; for (let u = 0; u < n; u++) { const f = u / n, h = (u + 1) / n, m = (w: number) => c0.map((x, j) => (x + (c1[j] - x) * w) * v) as V3, lo = m(f), hi = m(h), g = (lo[0] + lo[1]) / (hi[0] + hi[1]); paint(hi, 1); k.wall('globe', a - 0.04, b + 0.04, y0 + (y1 - y0) * f, y0 + (y1 - y0) * h, z, [g, g, 1, 1]); } } }
     if (lod < 2) { paint(E.metal, 0.95); for (const [l0, l1] of [[a, m], [m, b]]) { for (const [p, r, e, f] of [[l0, l0 + 0.07, 0, hd], [l1 - 0.07, l1, 0, hd], [l0, l1, 0.04, 0.3], [l0, l1, hd - 0.1, hd + 0.1]]) k.box('roofkit', p, r, e, f, D - 0.02, D + 0.03, lod ? ['back', 'top', 'bottom', 'left', 'right'] : ['back']); k.box('roofkit', l0 + 0.1, l1 - 0.1, 1.0, 1.07, D + 0.03, D + 0.08, ['back']); } }
   }
   // cases either side of the doors, and down the porch
