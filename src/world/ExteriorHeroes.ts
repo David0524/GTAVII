@@ -114,6 +114,7 @@ export class ExteriorHeroes {
   private async placeFronts() {
     await loadTerrain();
     for (const p of placedGroups(heightAt)) {
+      if (p.id.startsWith('clutter_')) continue; // the curb's trash is streets' for the whole map (data/curbtrash.json, StreetFurniture)
       const group = await this.meshes(`exteriors_${p.id}`, buildPlacedProps(p.items, this.host.lod).finish(), false);
       group.visible = false; this.host.parent.add(group);
       this.fronts.push({ group, key: p.key, box: new THREE.Box3().setFromObject(group), far: p.far });

@@ -15,10 +15,11 @@ import { attribute, float, mix, vec3, fract, step, uniform, uv, texture, vec2, s
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
-import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
+import { PROP_BUILDERS as PROPS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
+import { WORK, WORK_BUILDERS } from './streets/workKit';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
-import { mergeCasters } from '../render/shadowCaster';
+import { mergeCasters, mergePositions } from '../render/shadowCaster';
 import { buildSignPole, BLADE_H, BLADE_W, BLADE_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 
@@ -77,7 +78,10 @@ export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<T
  *  when its seed and its distance band match. */
 interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
-const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3] };
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], bags: [0, 1], cartons: [0, 1], stack: [0, 1, 3], handtruck: [0, 1] };
+/** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
+const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries(Object.entries(WORK).map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
+const PROP_BUILDERS = { ...PROPS, ...WORK_BUILDERS };
 /** Where each kit LOD ends (m): the tier's own up close, the next to KIT_MID, the coarsest beyond (Low draws 2 only). A meter or hydrant
  *  past KIT_MID is a few pixels wide and hundreds stand in range. */
 const KIT_NEAR = 24, KIT_MID = 70;
@@ -137,6 +141,10 @@ export class StreetFurniture {
 
   async load(url: string) {
     this.data = await (await fetch(url)).json();
+    // after the furniture proper: gameplay's ids are places in that list. Drawn once the kits are in (useKits)
+    // and what the wholesale trade stacks by its doors (tools/streets/shopWork.ts)
+    const more = await Promise.all(['curbtrash.json', 'shopwork.json'].map((f) => fetch(url.replace('furniture.json', f)).then((r) => r.json()).catch((e) => { console.warn(f, e); return []; }))) as [string, number, number, number][][];
+    for (const t of more) this.data.items.push(...t);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
     const byType = new Map<string, [number, number, number, number][]>();
     this.data.items.forEach(([type, x, z, yaw], i) => (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]));
@@ -195,10 +203,13 @@ export class StreetFurniture {
       for (const lod of lods) for (const seed of seedsAt(type, lod)) {
         if (far(lod) && type !== 'subway') continue;
         const set = draws.filter((d) => d.lod === lod && d.seed === seed); if (!set.length) continue;
-        set[0].casters = mergeCasters(set.map((d) => d.mesh), (g, m) => {
+        // the shadow is the far step's: the outline is the same, and nobody counts a hydrant's bolts in its shadow
+        const plain = () => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); PROP_BUILDERS[type](k, 2, seed); const a = foldFar(type, k.finish()); return mergePositions(Object.values(a).map((q) => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(q!.position, 3)); b.setIndex(new THREE.BufferAttribute(q!.index, 1)); return b; })); };
+        set[0].casters = mergeCasters(set.map((d) => d.mesh), (full, m) => {
+          const g = type === 'subway' ? full : plain();
           const c = new THREE.InstancedMesh(g, m, pts.length); c.instanceMatrix = set[0].mesh.instanceMatrix;
           c.count = 0; c.visible = false; c.frustumCulled = false; c.name = `${type}.${lod}.${seed}.caster`; return c;
-        });
+        }, type !== 'subway');
         this.root.add(...set[0].casters);
       }
       for (const d of draws) this.root.add(d.mesh);
@@ -227,7 +238,7 @@ export class StreetFurniture {
 
   /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own. */
   obstacles(includeSignals = true): { x: number; z: number; r: number }[] {
-    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15 };
+    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...TRASH };
     const out: { x: number; z: number; r: number }[] = [];
     for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
@@ -299,7 +310,7 @@ export class StreetFurniture {
     tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
     const index = new Map(names.map((n, i) => [n, i]));
     // the poles (streets/poleKit, three distance steps)
-    this.signPoles = new PoleSet('signPoles', buildSignPole(), poleMatrices(S.map(([x, z, yaw]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw }))));
+    this.signPoles = new PoleSet('signPoles', buildSignPole(), poleMatrices(S.map(([x, z, yaw]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw }))), 250);
     // blades: one double-sided quad per name, uv offset per instance into the atlas
     const blade = new THREE.PlaneGeometry(BLADE_W, BLADE_H);
     const n2 = S.length * 2; const off = new THREE.InstancedBufferAttribute(new Float32Array(n2 * 2), 2);
@@ -332,7 +343,7 @@ export class StreetFurniture {
     this.signPoles?.update(cam, dt);
     if ((this.t -= dt) > 0 || !this.data) return;
     this.t = 0.5;
-    const R = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380;
+    const reach = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380, R = reach;
     for (const { mesh, pts } of this.meshes.values()) {
       let n = 0;
       for (const [x, z, yaw, i] of pts) {
@@ -343,7 +354,7 @@ export class StreetFurniture {
       mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
     }
     for (const d of this.kitDraws) {
-      const pts = this.kitPts.get(d.type)!, mesh = d.mesh, base = this.kitLod0(), only = base === 2;
+      const pts = this.kitPts.get(d.type)!, R = TRASH[d.type] ? Math.min(TRASH_R, reach) : reach, mesh = d.mesh, base = this.kitLod0(), only = base === 2;
       let n = 0;
       for (const [x, z, yaw, i] of pts) {
         if (this.broken.has(i)) continue;

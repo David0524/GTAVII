@@ -122,7 +122,7 @@ test('street lights and signal heads: draws and shared material', () => {
   const g = buildStreetLights([{ n: 'Test Avenue', w: 20, p: [0, 0, 0, 400] }] as never);
   updateStreetLightShadows(g, new THREE.Vector3(0, 2, 0));
   const meshes = (o: THREE.Object3D) => { const a: THREE.InstancedMesh[] = []; o.traverse((c) => { if ((c as THREE.InstancedMesh).isInstancedMesh) a.push(c as THREE.InstancedMesh); }); return a; };
-  assert.equal(meshes(g).length, 6); // three steps, the caster, bowls, glare
+  assert.equal(meshes(g).length, 7); // three steps, the caster, plain bowls, the few round ones near the camera, glare
   assert.equal(g.userData.lamps.length, g.userData.count); assert.equal(g.userData.poleCells.length, 1);
   const heads = [{ index: 0, kind: 'vehicle', x: 0, z: 0, altX: 9, altZ: 0, faceYaw: 0 }, { index: 1, kind: 'ped', x: 2, z: 0, faceYaw: 0 }] as unknown as SignalHead[];
   const s = new SignalHeads(heads); s.update(0.016, Uint8Array.from([3, 6]), new THREE.Vector3());
@@ -133,4 +133,13 @@ test('street lights and signal heads: draws and shared material', () => {
 });
 test('lamp and sign poles are obstacles for the sim, 0.15 m each', () => {
   assert.deepEqual(poleObstacles([{ x: 1, z: 2 }], [{ x: 3, z: 4 }]), [{ x: 1, z: 2, r: 0.15 }, { x: 3, z: 4, r: 0.15 }]);
+});
+
+test('poles past the end distance are not drawn, come back when the camera does, and none is drawn twice', () => {
+  const poles = street(300), M = poleMatrices(poles), set = new PoleSet('end', MODELS.lamp.geo, M, 200), cam = new THREE.Vector3();
+  for (const x of [0, 150, 900, 5000, 150, 0]) {
+    cam.set(x, 4, 0); set.update(cam, 1); const c = set.counts(), near = poles.filter((p) => Math.hypot(p.x - x, p.y, p.z) < 200).length;
+    assert.ok(Math.abs(c.near + c.mid + c.far - near) <= 2, `${x} m: ${JSON.stringify(c)} against ${near}`);
+  }
+  set.dispose();
 });

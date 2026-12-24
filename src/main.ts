@@ -361,7 +361,7 @@ async function main() {
     if (!sim) return;
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
-    sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts())]);
+    sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps)]);
     (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));

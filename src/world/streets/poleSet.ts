@@ -56,8 +56,8 @@ export class PoleSet {
   private step: Int8Array;
   private t = 0; private lx = NaN; private ly = 0; private lz = 0; private lr = -1;
 
-  /** `matrices`: 16 floats per pole, its base on the sidewalk */
-  constructor(name: string, geo: PoleSteps, private matrices: Float32Array) {
+  /** `matrices`: 16 floats per pole, its base on the sidewalk; `end`: meters beyond which a pole is not drawn (a mast under a third of a pixel wide) */
+  constructor(name: string, geo: PoleSteps, private matrices: Float32Array, private end = Infinity) {
     const n = matrices.length / 16, cap = (k: number) => Math.max(1, Math.min(n, k));
     this.root.name = name;
     this.step = new Int8Array(n).fill(-1);
@@ -82,10 +82,10 @@ export class PoleSet {
     const M = this.matrices, S = this.steps;
     for (let i = 0; i < this.step.length; i++) {
       const o = i * 16, dx = M[o + 12] - cam.x, dy = M[o + 13] + 4 - cam.y, dz = M[o + 14] - cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), was = this.step[i];
-      let to = d < POLE_NEAR + (was === 0 ? POLE_HOLD : 0) ? 0 : d < POLE_MID + (was === 0 || was === 1 ? POLE_HOLD : 0) ? 1 : 2;
+      let to = d < POLE_NEAR + (was === 0 ? POLE_HOLD : 0) ? 0 : d < POLE_MID + (was === 0 || was === 1 ? POLE_HOLD : 0) ? 1 : d < this.end + (was >= 0 && was < 3 ? POLE_HOLD : 0) ? 2 : 3; // 3: too far to see
       if (to !== was) {
-        if (was >= 0) S[was].remove(i);
-        while (!S[to].add(i)) to++; // a full step hands over to the next; far holds every pole
+        if (was >= 0 && was < 3) S[was].remove(i);
+        while (to < 3 && !S[to].add(i)) to++; // a full step hands over to the next; far holds every pole
         this.step[i] = to;
       }
       const cast = to < 2 && d < shadowR;

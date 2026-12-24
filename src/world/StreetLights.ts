@@ -76,15 +76,19 @@ export function setPoleShadowRadius(r: number) { POLE_SHADOW_R = r; }
 /** `poleCells`: the shadow casters (one mesh now) */
 export type StreetLightsGroup = THREE.Group & { userData: { count: number; lamps: Lamp[]; poleCells: THREE.InstancedMesh[]; poles: PoleSet } };
 /** per frame: the poles' distance steps and shadow casters follow the camera (streets/poleSet: twice a second) */
-export function updateStreetLightShadows(g: StreetLightsGroup, cam: THREE.Vector3, dt = 1 / 60) { g.userData.poles.update(cam, dt, POLE_SHADOW_R); }
+export function updateStreetLightShadows(g: StreetLightsGroup, cam: THREE.Vector3, dt = 1 / 60) { (g.userData.nearBowls as ((c: THREE.Vector3) => void) | undefined)?.(cam); g.userData.poles.update(cam, dt, POLE_SHADOW_R); }
 
+/** the round bowl shows within this (m, plus the 3 m the camera may move before it is looked at again), on at most this many lamps */
+const BOWL_NEAR = 33, BOWL_CAP = 32;
+/** the round bowl's plain stand-in, lying wholly inside it */
+export function farBowlGeometry(): THREE.BufferGeometry { return new THREE.SphereGeometry(0.97, 5, 2, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(0.165, 0.11, 0.36).translate(0, HEAD_Y + 0.1, -HEAD_OUT); }
 export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const pts = placeStreetLights(streets);
   const lamps = lampsOf(pts);
   const n = pts.length;
   const g = new THREE.Group() as StreetLightsGroup; g.name = 'streetLights';
 
-  const poles = new PoleSet('streetLights', buildLampPole(), poleMatrices(pts));
+  const poles = new PoleSet('streetLights', buildLampPole(), poleMatrices(pts), 700);
 
   // the refractor bowl: a prismatic glass dome hanging under the housing, glowing when lit (bright enough to bloom)
   const bowlGeo = new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(0.165, 0.11, 0.36).translate(0, HEAD_Y + 0.1, -HEAD_OUT);
@@ -92,7 +96,10 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const on = smoothstep(jit.mul(0.35), jit.mul(0.35).add(0.08), streetLightUniforms.lightsOn);
   const bowlMat = new THREE.MeshStandardNodeMaterial({ color: 0x8a8f8c, roughness: 0.25, metalness: 0 });
   bowlMat.emissiveNode = vec3(lampColor).mul(on).mul(14.0);
-  const bowls = new THREE.InstancedMesh(bowlGeo, bowlMat, n);
+  // every lamp has a plain bowl of 15 triangles (it was 154, on every lamp in the city); the few within BOWL_NEAR get the round one over
+  // it, which hides it: the plain one is cut from the same shape a little smaller, so nothing changes hands and nothing pops
+  const bowls = new THREE.InstancedMesh(farBowlGeometry(), bowlMat, n);
+  const round = new THREE.InstancedMesh(bowlGeo, bowlMat, BOWL_CAP); round.name = 'streetLights:bowls near'; round.count = 0; round.frustumCulled = false;
 
   // glare: a camera-facing quad at the bowl, a tight core and a soft wide halo; grows a little with distance so far
   // lamps still read as points of light down the avenue
@@ -125,7 +132,16 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   glare.geometry.setAttribute('glarePos', new THREE.InstancedBufferAttribute(gp, 3));
   for (const mesh of [bowls, glare]) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.frustumCulled = false; }
   glare.renderOrder = 3;
-  g.add(poles.root, bowls, glare);
+  const rc = new THREE.InstancedBufferAttribute(new Float32Array(BOWL_CAP * 3), 3), rj = new THREE.InstancedBufferAttribute(new Float32Array(BOWL_CAP), 1);
+  round.geometry.setAttribute('lampColor', rc); round.geometry.setAttribute('lampJitter', rj);
+  let bx = 1e9, bz = 1e9;
+  g.userData.nearBowls = (cam: THREE.Vector3) => {
+    if (Math.abs(cam.x - bx) < 3 && Math.abs(cam.z - bz) < 3) return; bx = cam.x; bz = cam.z; let k = 0;
+    for (let i = 0; i < n && k < BOWL_CAP; i++) { const dx = lamps[i].x - bx, dz = lamps[i].z - bz; if (dx * dx + dz * dz > BOWL_NEAR * BOWL_NEAR) continue; bowls.getMatrixAt(i, m); round.setMatrixAt(k, m); rc.setXYZ(k, colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2]); rj.setX(k++, jitters[i]); }
+    round.count = k; round.instanceMatrix.needsUpdate = rc.needsUpdate = rj.needsUpdate = true;
+  };
+  bowls.name = 'streetLights:bowls'; glare.name = 'streetLights:glare';
+  g.add(poles.root, bowls, round, glare);
   g.userData.count = n;
   g.userData.poleCells = [poles.caster];
   g.userData.poles = poles;

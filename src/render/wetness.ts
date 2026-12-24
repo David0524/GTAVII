@@ -42,7 +42,7 @@ export const wetU = {
   baseY: uniform(0),
 };
 /** The street map around the camera, wet or dry. r: kerb distance (encodeKerb), g: ground height - baseY, b: how far the nearest street
- *  is turned from the grid (radians, -45..45 degrees), a: that street's lane width (m; the painted lanes start at the kerb) */
+ *  is turned from the grid (radians, -45..45 degrees), a: that street's lane width (m; the painted lanes start at the kerb), negative inside a crossing, where no lane runs on */
 export const wetMap: any = texture(blank);
 
 export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(WET_SPAN)).level(0);
@@ -117,6 +117,7 @@ export class WetMap {
   private data = blank.image.data as unknown as Uint16Array;
   private next = new Uint16Array(WET_N * WET_N * 4);
   private kerb = new Float32Array(WET_N * WET_N);
+  private cross = new Uint8Array(WET_N * WET_N); // inside two streets that run different ways
   private near = new Uint16Array(WET_N * WET_N); // the segment that kerb distance came from
   private job: { ox: number; oz: number; base: number; segs: number[][]; seg: number; row: number } | null = null;
   private cx = 1e9; private cz = 1e9;
@@ -143,7 +144,7 @@ export class WetMap {
         segs.push([ax, az, bx, bz, h, turn, lane]);
       }
     }
-    this.kerb.fill(-KERB_OUT); this.near.fill(0xffff); this.job = { ox, oz, base: heightAt(x, z), segs, seg: 0, row: 0 }; this.cx = Math.round(x); this.cz = Math.round(z);
+    this.kerb.fill(-KERB_OUT); this.near.fill(0xffff); this.cross.fill(0); this.job = { ox, oz, base: heightAt(x, z), segs, seg: 0, row: 0 }; this.cx = Math.round(x); this.cz = Math.round(z);
   }
   /** one segment, or 8 rows of heights; true when the map is live */
   private step(): boolean {
@@ -154,7 +155,9 @@ export class WetMap {
       const k0 = Math.max(0, Math.floor((Math.min(az, bz) - r - j.oz) / C)), k1 = Math.min(N - 1, Math.ceil((Math.max(az, bz) + r - j.oz) / C));
       for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {
         const x = j.ox + (i + 0.5) * C, z = j.oz + (k + 0.5) * C, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / L2));
-        const d = h - Math.hypot(x - ax - dx * t, z - az - dz * t), o = k * N + i; if (d > this.kerb[o]) { this.kerb[o] = d; this.near[o] = me; }
+        const d = h - Math.hypot(x - ax - dx * t, z - az - dz * t), o = k * N + i; const was = this.near[o];
+        if (d > 0 && this.kerb[o] > 0 && was !== 0xffff) { const q = j.segs[was], L = Math.sqrt(L2 * ((q[2] - q[0]) ** 2 + (q[3] - q[1]) ** 2)) || 1; if (Math.abs(dx * (q[2] - q[0]) + dz * (q[3] - q[1])) < 0.8 * L) this.cross[o] = 1; }
+        if (d > this.kerb[o]) { this.kerb[o] = d; this.near[o] = me; }
       }
       return false;
     }
@@ -162,7 +165,7 @@ export class WetMap {
     for (; j.row < end; j.row++) for (let i = 0; i < N; i++) {
       const o = j.row * N + i, d = this.kerb[o];
       this.next[o * 4] = half(encodeKerb(d));
-      const sg = j.segs[this.near[o]]; this.next[o * 4 + 2] = sg ? half(sg[5]) : 0; this.next[o * 4 + 3] = half(sg ? sg[6] : 3.5);
+      const sg = j.segs[this.near[o]]; this.next[o * 4 + 2] = sg ? half(sg[5]) : 0; this.next[o * 4 + 3] = half(sg ? (this.cross[o] ? -sg[6] : sg[6]) : 3.5);
       this.next[o * 4 + 1] = half(heightAt(j.ox + (i + 0.5) * C, j.oz + (j.row + 0.5) * C) + (d < 0 ? CURB_HEIGHT : 0) - j.base);
     }
     if (j.row < N) return false;
