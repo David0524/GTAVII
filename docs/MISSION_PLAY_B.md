@@ -35,17 +35,27 @@ On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes ar
 
 ## Missions
 
-| Mission | State |
+| Mission | State (none has passed yet) |
 |---|---|
-| M13 Contact Prints | v13a: played from start to end in one run, no jump, no skipped step. Pictures right but for Rita, too dim to read (o8). Retry, Continue still to be seen |
-| M14 Cold Room | t14a: o4b lost, Yiannis shot by the crew at once (changed since); everything else on foot and right |
-| M15 Brownout | not played: needs the blackout (engine) |
-| M16 Margin Call | being played |
-| M17 The Lease | v17a: played from start to end in one run, no jump, no skipped step. Pictures right but for Tina, hidden behind Delphine (o0). Continue still to be seen; Retry seen in r17b |
-| M18 Cold Storage | q18a: two steps skipped; needs the blackout; o7b and the gun changed since |
+| M13 Contact Prints | x13a: played to the end, no jump. Quit at o7 and Continue went back to o4 (four steps lost: changed since, 01fff3bbc). Rita still too dim in o8 |
+| M14 Cold Room | x14a: played to the end, no jump; one fight lost, Retry right, Yiannis lives. Talks to Mayhew with the gun in his hand, police called for it (changed since) |
+| M15 Brownout | not played: needs the blackout. The mission's side of it is in (57db1c8cd) |
+| M16 Margin Call | w16a: one skipped step (o4b, the witness got away from the bot); the rest right |
+| M17 The Lease | x17a: played to the end, no jump. o0 Delphine stands inside Tina (changed since). The bot's mark on o8 is its own fault |
+| M18 Cold Storage | as M15. o7b, the gun and the new lines not seen yet |
 | M19, M20 | not played |
-| M21 Carbon Copy, wire | v21a: played to the end, Retry in the fight. The ledger was copied in the corridor (the records room stayed locked: changed since); a guard stands in the air in the fight |
-| M22 The Address | queued |
+| M21 Carbon Copy, wire | x21a: the records room is right; two steps passed over by the bot. y21a: a guard stood on the desk after Retry (changed since, c6a9eb129) |
+| M22 The Address | x22a: played to the end, no jump. Tina's payphone and the light at the hotel changed since |
+
+### Runs w16a, x13a, x14a, x17a, x21a, x22a (24 Dec, set 5; w16a set 4b)
+
+Found and changed, NOT seen in play yet:
+- a quit lost every step since the last autosave, up to 90 s of play on foot; a new step now saves within 2 s (not while driving, as before);
+- the weapon stayed in the lead's hand through the scenes after a fight; a scene now puts it away;
+- a fighter pushed sideways by his squad stood on top of a desk (this was the "guard in the air" of M21, not the room);
+- the goal line was still fading out under the first spoken line, both unreadable (M21 o5).
+Explained: "two blows in one instant" (M21 o9) are one heavy blow and the wall behind him (`melee.ts`, slam). In a small room that takes 54 of 100 at once; asked of gameplay.
+Open: the speaker of a subtitle is not always the one shown (M17 o2, M22 o6), with gameplay. M13 o7 logs a shape with NaN corners near the Arden, every run; the bot now names it.
 
 ### Runs v13a, v17a, v21a (24 Dec, set 4b and before the talk camera of set 5), boards beside their story.md
 
