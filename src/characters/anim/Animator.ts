@@ -35,6 +35,8 @@ const OLD_STANCE = typeof location !== 'undefined' && location.search.includes('
 export const GAIT_CLIP = /^(Walk|Walk_Formal|Walk_Carry|Jog_Fwd|Sprint)_Loop$/;
 const OLD_GAIT = typeof location !== 'undefined' && location.search.includes('oldgait');
 
+/** keyed whole-body movements with steps of their own */
+const STEPS = /^(fight_(punch|kick|shove)|hit_(head_(front|side)|belly|from_behind))/;
 /** down on the ground, on the way there or up again: the body's weight is not on planted feet, and one passes into the next without
  *  the standing pose showing through between them */
 const GROUND = /^(fall_down|fall_run|down|down_prone|get_up|get_up_prone)$/;
@@ -110,8 +112,10 @@ export class Animator {
   setHands(l: 'relaxed' | 'grip' | 'pinch', r: 'relaxed' | 'grip' | 'pinch') { this.hands = { l, r }; this.buildHandPose(); }
   /** Rest joint positions (character space) for anatomically correct finger curl axes. */
   restJoints: Float32Array | null = null;
-  private buildHandPose() {
-    const p = this.handPose; p.identity();
+  private fistPose = new Pose();
+  private buildHandPose() { this.shapeHands(this.handPose, this.hands); this.shapeHands(this.fistPose, { l: 'grip', r: 'grip' }); }
+  private shapeHands(p: Pose, hands: Record<'l' | 'r', 'relaxed' | 'grip' | 'pinch'>) {
+    p.identity();
     const RJ = this.restJoints;
     const D = Math.PI / 180;
     const put = (j: number, ax: number[], deg: number) => {
@@ -119,7 +123,7 @@ export class Animator {
       p.q.set([ax[0] * s2, ax[1] * s2, ax[2] * s2, Math.cos(a)], j * 4);
     };
     for (const side of ['l', 'r'] as const) {
-      const shape = handShape(side, this.hands[side]);
+      const shape = handShape(side, hands[side]);
       if (!RJ) continue;
       const jp = (n: string) => { const j = JI[n]; return [RJ[j * 3], RJ[j * 3 + 1], RJ[j * 3 + 2]]; };
       const sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -208,7 +212,7 @@ export class Animator {
   setIdle(name: string) { const i = this.lib.byName.get(name); if (i !== undefined) { this.idleClip = i; this.idleName = name; } }
 
   /** standing on its feet with the legs free (no locomotion, no full-body action): Character's turn stepper places the feet */
-  get standing() { return this.speed < 0.06 && this.grounded && !this.actions.some((a) => a.layer === 'full' && a.w > 0.05 && !(this.marks && GAIT_CLIP.test(a.name))); }
+  get standing() { return this.speed < 0.06 && this.grounded && !this.actions.some((a) => a.layer === 'full' && a.w > 0.05 && a.name !== 'fight_guard' && !(this.marks && GAIT_CLIP.test(a.name))); } // (into a guard he steps, as on a turn)
   /** the root is walked along marks (Character sets it): gait clips give way to the locomotion layer, a carry keeps its arms */
   marks = false; private marksW = 0;
   /** smoothed heading rate (rad/s, + = toward +yaw) */
@@ -237,15 +241,16 @@ export class Animator {
     return use.length ? use[Math.floor(this.roll() * use.length)] : 0;
   }
   /** hold: stays on its last frame until replaced or stopped. over: the action before stays until this one covers it (seat to seat, with no standing body between). */
-  play(name: string, opts: { loop?: boolean; blendIn?: number; speed?: number; hold?: boolean; over?: boolean } = {}): Promise<void> {
+  play(name: string, opts: { loop?: boolean; blendIn?: number; speed?: number; hold?: boolean; over?: boolean; /** start this far into the clip (s) */ at?: number; /** another layer than the clip's own: a stance that needs the whole body, on the arms alone while walking */ layer?: 'full' | 'upper' } = {}): Promise<void> {
     const said = this.spoken(name); if (said) { for (const a of this.actions) if (a.layer === 'upper') { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; } return new Promise<void>((resolve) => { this.actions.push({ name, clip: said, t: this.roll() * 10, w: 0, target: 1, loop: opts.loop ?? true, layer: 'upper', resolve, speed: opts.speed ?? 1, blendIn: opts.blendIn ?? 0.4 } as Action); }); }
     const emo = name.startsWith('talk:') ? (this.lib.byName.has(name) ? name : 'talk:neutral') : null;
     const def = emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask || this.lib.clips[this.lib.get(name)].info.upper ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) || (!!this.lib.clips[this.lib.get(name)].info.upper && this.lib.clips[this.lib.get(name)].info.loop) } : null); // (a clip masked to the upper body plays over the walk or idle: Mayhew's wave replaced his walk)
     if (!def) return Promise.reject(new Error(`characters: unknown action ${name}`));
+    const layer = opts.layer ?? def.layer;
     // replace any action on the same layer
-    for (const a of this.actions) if (a.layer === def.layer) { if ((def.layer === 'full' || opts.over) && a.target > 0 && (opts.over || (GROUND.test(a.name) && GROUND.test(name)))) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
+    for (const a of this.actions) if (a.layer === layer) { if ((layer === 'full' || opts.over) && a.target > 0 && (opts.over || (GROUND.test(a.name) && GROUND.test(name)))) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
     return new Promise<void>((resolve) => {
-      const a: Action = { name, clip: this.lib.get(def.clip), t: 0, w: 0, target: 1, loop: opts.loop ?? def.loop ?? false, layer: def.layer, resolve, speed: opts.speed ?? 1 };
+      const a: Action = { name, clip: this.lib.get(def.clip), t: opts.at ?? 0, w: 0, target: 1, loop: opts.loop ?? def.loop ?? false, layer, resolve, speed: opts.speed ?? 1 };
       (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
       this.actions.push(a);
       if (a.loop) { /* looping actions resolve when replaced or stopped */ }
@@ -444,6 +449,8 @@ export class Animator {
         const tt = a.loop ? a.t % clip.info.duration : a.t, pt = a.loop ? prevT % clip.info.duration : prevT;
         if (pt <= e.t && tt > e.t) this.events.push({ type: e.type as AnimEvent['type'], data: e.data, foot: e.data?.foot });
       }
+      // a movement written down foot by foot says itself which foot stands (both counted as planted, and a kick never left the ground)
+      if (a.layer === 'full' && a.w > 0.5 && a.target > 0 && clip.info.natural && this.grounded && STEPS.test(a.name)) { const x = Math.min(1, a.t / clip.info.duration), c = clip.info.contacts; this.planted.l = inContact(c.l, x); this.planted.r = inContact(c.r, x); }
       const p = this.sampleAbs(a.clip, a.t);
       if (this.marksW > 0.001 && a.layer === 'full' && GAIT_CLIP.test(a.name)) {
         if (this.marksW < 0.999) blendInto(out, p, a.w * (1 - this.marksW), null);
@@ -486,6 +493,8 @@ export class Animator {
     const handFree = this.actions.some((a) => a.w > 0.05 && /hail|wave|argue|talk|throw|punch/i.test(a.name));
     const hw = handFree ? 0 : 0.9;
     if (hw > 0) blendInto(out, this.handPose, hw, FINGER_MASK);
+    // fists while he fights (not for a shove)
+    let fist = 0; for (const a of this.actions) if (/^fight_(guard|punch|kick)/.test(a.name)) fist = Math.max(fist, Math.min(1, a.w)); if (fist > 0.01) blendInto(out, this.fistPose, fist, FINGER_MASK);
 
     // --- posture additives ----------------------------------------------------------------------
     const breathe = Math.sin(this.time * 1.7) * 0.012;

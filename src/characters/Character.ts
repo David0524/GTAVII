@@ -641,8 +641,30 @@ export class Character {
     const swap = () => { this.setWeapon(kind); if (kind) void this.draw(); };
     if (this.wrig && (this.wrig.state === 'drawn' || this.wrig.state === 'drawing')) void this.holster().then(swap); else swap();
   }
-  /** Melee: a jab (light) or a cross (heavy), upper body. */
-  melee(kind: 'light' | 'heavy' = 'light') { return this.animator.play(kind === 'heavy' ? 'punch_heavy' : 'punch_light'); }
+  /** Melee: `blow` in the time a quick press gives it. */
+  melee(kind: 'light' | 'heavy' = 'light') { return this.blow(kind, kind === 'heavy' ? 0.4 : 0.13); }
+  /**
+   * A blow that lands `windup` seconds from now (the rules' wind-up). light: jab and cross in turn; heavy: a swing from far out; kick: the sole at the belt; shove (and grapple): both
+   * palms. On the feet with the whole body while he stands, arms and trunk alone while he walks. A 'contact' event comes at the moment it lands. After it: the guard, if it is up.
+   */
+  blow(kind: 'light' | 'heavy' | 'kick' | 'shove' | 'grapple', windup = 0.3) {
+    if (!this.lib.byName.has('fight_guard')) return this.animator.play(kind === 'light' ? 'punch_light' : 'punch_heavy');
+    const n = kind === 'light' ? this.blowN++ : 0, [clip, land, load] = kind === 'light' ? (n % 2 ? ['fight_punch_cross', 0.4, 0.18] : ['fight_punch_jab', 0.2, 0.05]) as [string, number, number] : ({ heavy: ['fight_punch_haymaker', 0.4, 0.14], kick: ['fight_kick', 0.42, 0.1], shove: ['fight_shove', 0.28, 0.08], grapple: ['fight_shove', 0.28, 0.08] } as const)[kind];
+    // in a hurry it begins loaded: a blow from nothing takes 0.4 s in life, a button must not
+    const at = Math.max(0, Math.min(load, land - windup)), speed = Math.max(0.4, Math.min(2.2, (land - at) / Math.max(0.05, windup))), d = this.lib.clips[this.lib.get(clip)].info.duration;
+    this.fightLeft = (d - at) / speed - 0.06; return this.animator.play(clip, { at, speed, layer: this.fightLayer = this.fightLegs(), over: true, hold: this.guard, blendIn: Math.min(0.14, windup * 0.6) });
+  }
+  /** Fists up between blows, for as long as the fight lasts. */
+  setGuard(on: boolean) { if (on === this.guard) return; this.guard = on; if (!on) { this.animator.stop(this.fightLayer); this.fightLeft = 0; } }
+  private guard = false; private blowN = 0; private fightLeft = 0; private fightLayer: 'full' | 'upper' = 'full';
+  private fightLegs(): 'full' | 'upper' { const v = this.loco.velocity; return Math.hypot(v[0], v[2]) > (this.fightLayer === 'full' ? 0.35 : 0.2) || !this.loco.grounded || this.loco.mode === 'crouch' ? 'upper' : 'full'; }
+  private guardStep(dt: number) {
+    if (!this.guard) return; this.fightLeft -= dt; const legs = this.fightLegs(), now = this.animator.playing(this.fightLayer), down = this.animator.grounding || !!this.seat || !!this.ride;
+    if (down || (now && !/^(fight_|hit_)/.test(now))) return; // on the ground, or something else has him
+    if (this.fightLeft > 0 && legs === this.fightLayer && now) return; if (now === 'fight_guard' && legs === this.fightLayer) return;
+    if (legs !== this.fightLayer) this.animator.stop(this.fightLayer); this.fightLayer = legs; this.fightLeft = 0;
+    void this.animator.play('fight_guard', { loop: true, layer: legs, over: !!now, blendIn: 0.22 });
+  }
   /** A shot: recoil, and a 'shot' event { muzzle, dir } (ballistics and FX are the caller's). False if not drawn. */
   fire() { return this.wrig?.fire() ?? false; }
   /**
@@ -680,7 +702,8 @@ export class Character {
    * pick among flinches, knockbacks and (from behind) a forward throw; heavy leg hits drop to that
    * knee and leave a limp (setLimp). Upper-body reactions keep the legs moving.
    */
-  hit(region: 'head' | 'torso' | 'arm_l' | 'arm_r' | 'leg_l' | 'leg_r', opts: { from?: THREE.Vector3; heavy?: boolean } = {}) {
+  hit(region: 'head' | 'torso' | 'arm_l' | 'arm_r' | 'leg_l' | 'leg_r', opts: { from?: THREE.Vector3; heavy?: boolean; /** hit by a hand or a foot, not a bullet: which blow */ blow?: string } = {}) {
+    if (opts.blow && this.struck(region, opts)) return;
     const n = this.hitN++, fwd = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
     const fromBehind = !!opts.from && opts.from.dot(fwd) > 0.3; // travelling the way we face: hit in the back
     const play = (a: string) => void this.animator.play(a, { blendIn: 0.05 }).catch(() => {});
@@ -699,6 +722,14 @@ export class Character {
       if (opts.heavy) { play(`knee_drop_${sd}`); this.setLimp(sd, 0.9); }
       else { play('stumble'); this.setLimp(sd, Math.max(this.animator.limp?.amount ?? 0, 0.45)); }
     }
+  }
+  /** Struck by hand: by where it lands and where it comes from, with a step to catch himself. False: not on his feet, or no clip. */
+  private struck(region: string, o: { from?: THREE.Vector3; heavy?: boolean; blow?: string }): boolean {
+    if (!this.lib.byName.has('hit_belly') || !/^(head|torso)$/.test(region) || this.fightLegs() === 'upper' || this.animator.grounding || this.seat || this.ride) return false;
+    const f = o.from?.clone().setY(0).normalize(), ahead = f ? f.x * Math.sin(this.yaw) + f.z * Math.cos(this.yaw) : -1, left = f ? f.x * Math.cos(this.yaw) - f.z * Math.sin(this.yaw) : 0;
+    // a swing lands on his left cheek (the other's right hand) and turns the head to his right, unless it came from the side
+    const clip = ahead > 0.5 ? 'hit_from_behind' : region === 'torso' ? 'hit_belly' : left > 0.6 ? 'hit_head_side_l' : left < -0.6 || o.heavy ? 'hit_head_side_r' : 'hit_head_front', d = this.lib.clips[this.lib.get(clip)].info.duration, speed = o.heavy ? 1 : 1.35;
+    this.fightLayer = 'full'; this.fightLeft = d / speed - 0.1; void this.animator.play(clip, { speed, over: true, hold: this.guard, layer: 'full', blendIn: 0.06 }); return true;
   }
   /** Limp on a leg (0..1), or null. */
   setLimp(side: 'l' | 'r' | null, amount = 0.6) { this.animator.limp = side ? { side, amount: Math.max(0, Math.min(1, amount)) } : null; }
@@ -1038,7 +1069,7 @@ export class Character {
     this.stepOff += this.stepVel * dt;
     this.stairT = Math.max(0, this.stairT - dt / 0.9);
     this.animator.stair = this.stairT * this.stairSign;
-    this.reloadStep(dt);
+    this.reloadStep(dt); this.guardStep(dt);
     this.animator.update(dt);
     // apply pose
     const pose = this.animator.pose;
@@ -1089,7 +1120,7 @@ export class Character {
         if (g) pos.y = g.y; // the sound source is the contact point on the ground
         this.emit('footstep', { type: 'footstep', foot: e.foot, position: pos, surface: g?.surface ?? 'concrete', speed: e.speed ?? 0, character: this } satisfies FootstepEvent);
       } else if (e.type === 'contact') {
-        const hand = e.data?.hand === 'l' ? 'hand_l' : 'hand_r';
+        const hand = e.data?.foot ? (`ball_${e.data.foot}` as 'ball_r') : e.data?.hand === 'l' ? 'hand_l' : 'hand_r';
         this.emit('contact', { type: 'contact', hand: e.data?.hand, what: e.data?.what, position: worldPos(this.bones[JI[hand]], new THREE.Vector3()), character: this } satisfies ContactEvent);
       } else if (e.type === 'reload' || e.type === 'stroke') this.emit(e.type, { type: e.type, ...e.data, position: worldPos(this.bones[JI[e.data?.hand === 'l' ? 'hand_l' : 'hand_r']], new THREE.Vector3()), character: this });
       else if (e.type === 'hail') this.emit('hail', { type: 'hail', character: this, position: this.object.position.clone() });

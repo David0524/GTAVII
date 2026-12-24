@@ -29,8 +29,8 @@ const WALKS: Record<string, (p: Personality) => number> = {
   walk_limp_r: (p) => 0.08 + 0.5 * old(p),
   walk_tired: (p) => 0.5 + 1.5 * p.slump,
   walk_angry: (p) => 0.3 * (1 - old(p)),
-  walk_jaunty: (p) => (p.age < 40 ? 0.5 : 0.1),
-  walk_strut: (p) => (p.age < 45 && !p.formal ? 0.8 : 0.1),
+  walk_jaunty: (p) => (p.skirt ? 0 : p.age < 40 ? 0.5 : 0.1), // (its high knee comes through a narrow skirt)
+  walk_strut: (p) => (p.skirt ? 0 : p.age < 45 && !p.formal ? 0.8 : 0.1),
   walk_shoulders: (p) => (p.age < 50 && !p.formal ? 0.7 : 0.1),
   walk_shuffle: (p) => 0.1 + 1.5 * old(p),
   walk_stoop: (p) => 0.3 + 0.8 * old(p),

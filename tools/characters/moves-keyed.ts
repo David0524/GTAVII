@@ -102,9 +102,65 @@ const RELOADS: Choreo[] = [
     ...opening, { t: 1.7, lh: { at: [0.22, 0.9, -0.02], elbow: [0.6, -0.2, -0.8] } }, { t: 2.12, chest: [6, 2, 0], head: [25, 3, 0], rh: OPENED, lh: { at: [0.03, 1.17, 0.31], elbow: EB, turn: 15 } }, { t: 2.45, lh: { at: [0.0, 1.1, 0.31], elbow: EB, turn: 30 } }, { t: 2.68, lh: { at: [0.0, 1.1, 0.31], elbow: EB, turn: 65 } },
     { t: 2.9, head: [24, 3, 0], rh: OPENED, lh: { at: [0.07, 1.16, 0.33], elbow: EB, turn: 30 } }, ...shutting(3.05)] },
 ];
+/**
+ * Fists. A street guard, not a boxer's: left side ahead, hands at the chin, weight on the balls of the feet. Every blow leaves from it and comes back to it, starts in the rear foot,
+ * and carries the moment of contact ('contact', seconds). The hits: section 9 of the notes; for a blow to the head the head goes first, for one to the belly the middle goes back and the head comes in.
+ */
+const GL: HandKey = { at: [0.13, 1.35, 0.37], elbow: [0.35, -0.9, -0.1], turn: 60 }, GR: HandKey = { at: [-0.09, 1.33, 0.24], elbow: [-0.4, -0.9, -0.1], turn: -60 };
+const GUARD: Omit<PoseKey, 't'> = { hips: [0.0, -0.055, -0.03], hipTurn: [4, -26, 0], chest: [8, -6, 0], head: [2, 30, 0], l: { at: [0.1, 0.19], yaw: 0 }, r: { at: [-0.13, -0.25], yaw: -42, pitch: 9 }, lh: GL, rh: GR };
+const hitAt = (t: number, hand: 'l' | 'r', what: string) => [{ t, type: 'contact', data: { hand, what } }];
+const LOOSE = { lh: { at: [0.17, 1.12, 0.3], elbow: [0.5, -0.8, -0.3] }, rh: { at: [-0.15, 1.1, 0.26], elbow: [-0.5, -0.8, -0.3] } } satisfies Pick<PoseKey, 'lh' | 'rh'>;
+const headHit = (side: number): PoseKey[] => [
+  { t: 0, hips: [0, -0.03, 0], hipTurn: [1, -8, 0], chest: [3, 0, 0], head: [2, 6, 0], l: { at: [0.11, 0.08], yaw: 6 }, r: { at: [-0.12, -0.08], yaw: -18 }, lh: { at: [0.15, 1.18, 0.28], elbow: [0.5, -0.8, -0.3] }, rh: { at: [-0.13, 1.16, 0.26], elbow: [-0.5, -0.8, -0.3] } },
+  { t: 0.06, chest: [1, 0, 0], head: side ? [-8, 42 * side, 10 * side] : [-28, 2, 0] },
+  { t: 0.18, hips: [-0.03 * side, -0.035, -0.04], hipTurn: [-3, -8 + 8 * side, 0], chest: side ? [-4, 18 * side, 5 * side] : [-10, 0, 0], head: side ? [-6, 34 * side, 8 * side] : [-18, 0, 0], r: { at: [-0.12, -0.08], yaw: -18 } },
+  { t: 0.3, lh: { at: [0.3, 1.14, 0.16], elbow: [0.6, -0.7, -0.3] }, rh: { at: [-0.3, 1.1, 0.12], elbow: [-0.6, -0.7, -0.3] } },
+  { t: 0.52, hips: [-0.05 * side, -0.07, -0.15], hipTurn: [-5, -16 + 10 * side, 0], chest: side ? [2, 14 * side, 7 * side] : [-8, 2, 0], head: side ? [4, 12 * side, 6 * side] : [-2, 4, 0], r: { at: [-0.16 - 0.04 * side, -0.36], yaw: -30 }, l: { at: [0.11, 0.08], yaw: 6 } },
+  { t: 0.78, l: { at: [0.12 - 0.05 * side, 0.02], yaw: 2 } },
+  { t: 0.95, hips: [-0.02 * side, -0.065, -0.13], hipTurn: [3, -20, 0], chest: [9, 2, 0], head: [12, 14, 0], ...LOOSE },
+  { t: 1.5, hips: [0, -0.05, -0.12], hipTurn: [3, -22, 0], chest: [6, -4, 0], head: [2, 24, 0], l: { at: [0.12 - 0.05 * side, 0.02], yaw: 2 }, r: { at: [-0.16 - 0.04 * side, -0.36], yaw: -36, pitch: 6 }, lh: { at: [0.14, 1.28, 0.3], elbow: [0.4, -0.9, -0.1], turn: 40 }, rh: { at: [-0.1, 1.26, 0.18], elbow: [-0.4, -0.9, -0.1], turn: -40 } },
+];
+const FIGHT: Choreo[] = [
+  { name: 'fight_guard', duration: 2.4, loop: true, step: 0.02, note: 'fists up, shifting from foot to foot', keys: [
+    { ...GUARD, t: 0 }, { t: 0.5, hips: [0.015, -0.075, 0.0], chest: [9, -8, 1], lh: { at: [0.13, 1.33, 0.39], elbow: [0.35, -0.9, -0.1], turn: 60 }, rh: { at: [-0.09, 1.31, 0.23], elbow: [-0.4, -0.9, -0.1], turn: -60 } }, { t: 1.05, hips: [-0.02, -0.05, -0.045], hipTurn: [4, -29, 0], chest: [8, -4, -1], head: [2, 32, 0], lh: GL, rh: { at: [-0.1, 1.34, 0.25], elbow: [-0.4, -0.9, -0.1], turn: -60 } },
+    { t: 1.6, hips: [0.02, -0.07, -0.02], hipTurn: [5, -24, 0], chest: [9, -7, 1], lh: { at: [0.12, 1.36, 0.36], elbow: [0.35, -0.9, -0.1], turn: 60 }, rh: { at: [-0.08, 1.32, 0.24], elbow: [-0.4, -0.9, -0.1], turn: -60 } }, { ...GUARD, t: 2.4 }] },
+  { name: 'fight_punch_jab', duration: 0.62, step: 0.05, events: hitAt(0.2, 'l', 'punch'), note: 'the lead hand, straight, with a step of the lead foot', keys: [
+    { ...GUARD, t: 0 }, { t: 0.04, l: { at: [0.1, 0.19], yaw: 0 } }, { t: 0.07, hips: [0, -0.06, -0.04], hipTurn: [4, -24, 0], chest: [8, -3, 0], lh: { at: [0.12, 1.35, 0.34], elbow: [0.35, -0.9, -0.1], turn: 50 } },
+    { t: 0.2, hips: [0.02, -0.07, 0.08], hipTurn: [5, -34, 0], chest: [9, -14, 0], head: [2, 46, 0], l: { at: [0.1, 0.33], yaw: 2 }, r: { at: [-0.13, -0.25], yaw: -44, pitch: 20 }, lh: { at: [0.05, 1.43, 0.74], elbow: [0.6, -0.6, -0.1], turn: 10 }, rh: GR },
+    { t: 0.25, lh: { at: [0.05, 1.43, 0.74], elbow: [0.6, -0.6, -0.1], turn: 10 }, l: { at: [0.1, 0.33], yaw: 2 } }, { t: 0.42, hips: [0.01, -0.06, 0.02], hipTurn: [4, -28, 0], chest: [8, -8, 0], head: [2, 34, 0], lh: { at: [0.13, 1.36, 0.42], elbow: [0.35, -0.9, -0.1], turn: 55 } }, { ...GUARD, t: 0.62 }] },
+  { name: 'fight_punch_cross', duration: 0.95, step: 0.04, events: hitAt(0.4, 'r', 'punch'), note: 'the rear hand, from the rear foot through the hips', keys: [
+    { ...GUARD, t: 0 }, { t: 0.18, hips: [-0.02, -0.075, -0.09], hipTurn: [4, -38, 0], chest: [6, -16, 0], head: [2, 50, 0], rh: { at: [-0.17, 1.3, 0.12], elbow: [-0.5, -0.8, -0.4], turn: -50 }, r: { at: [-0.13, -0.25], yaw: -44, pitch: 4 } },
+    { t: 0.4, hips: [0.03, -0.075, 0.11], hipTurn: [9, 16, 0], chest: [13, 20, 0], head: [0, -30, 0], r: { at: [-0.12, -0.2], yaw: -8, pitch: 34 }, rh: { at: [0.02, 1.42, 0.78], elbow: [-0.7, -0.5, -0.1], turn: 0 }, lh: { at: [0.17, 1.34, 0.22], elbow: [0.4, -0.9, -0.1], turn: 60 } },
+    { t: 0.48, hips: [0.03, -0.08, 0.12], hipTurn: [10, 22, 0], chest: [14, 24, 0], head: [0, -40, 0], rh: { at: [0.08, 1.38, 0.76], elbow: [-0.7, -0.5, -0.1], turn: 5 } }, { t: 0.72, hips: [0.01, -0.065, 0.02], hipTurn: [5, -12, 0], chest: [9, 2, 0], head: [2, 10, 0], rh: { at: [-0.09, 1.33, 0.36], elbow: [-0.4, -0.9, -0.1], turn: -45 } }, { ...GUARD, t: 0.95 }] },
+  { name: 'fight_punch_haymaker', duration: 1.1, step: 0.05, events: hitAt(0.4, 'r', 'punch'), note: 'a swing from far out, off balance after it: how people who cannot box hit', keys: [
+    { ...GUARD, t: 0 }, { t: 0.2, hips: [-0.04, -0.06, -0.1], hipTurn: [0, -44, 0], chest: [0, -26, -4], head: [2, 60, 0], rh: { at: [-0.5, 1.32, -0.06], elbow: [-0.6, -0.5, -0.6], turn: -20 }, lh: { at: [0.2, 1.24, 0.36], elbow: [0.5, -0.8, -0.1], turn: 40 } },
+    { t: 0.3, rh: { at: [-0.5, 1.44, 0.38], elbow: [-0.9, 0.1, -0.3], turn: -10 } }, { t: 0.4, hips: [0.04, -0.09, 0.12], hipTurn: [10, 18, 4], chest: [14, 26, 8], head: [0, -40, 0], r: { at: [-0.12, -0.2], yaw: -5, pitch: 32 }, rh: { at: [0.0, 1.42, 0.7], elbow: [-0.9, 0.1, 0.0], turn: 0 } },
+    { t: 0.52, hips: [0.08, -0.12, 0.14], hipTurn: [12, 32, 6], chest: [20, 30, 10], head: [2, -48, 0], rh: { at: [0.34, 1.2, 0.5], elbow: [-0.8, -0.1, 0.2], turn: 10 } }, { t: 0.62, r: { at: [-0.12, -0.2], yaw: -5, pitch: 32 } }, { t: 0.8, hips: [0.03, -0.08, 0.04], hipTurn: [6, 0, 0], chest: [12, 10, 2], head: [2, -8, 0], r: { at: [-0.14, -0.1], yaw: -20 }, rh: { at: [0.0, 1.22, 0.36], elbow: [-0.5, -0.8, -0.1], turn: -30 } }, { ...GUARD, t: 1.1 }] },
+  { name: 'fight_kick', duration: 1.05, step: 0.1, events: [{ t: 0.42, type: 'contact', data: { foot: 'r', what: 'kick' } }], note: 'the rear foot, sole first, at the belt', keys: [
+    { ...GUARD, t: 0 }, { t: 0.12, hips: [0.05, -0.07, 0.0], r: { at: [-0.13, -0.25], yaw: -30, pitch: 20 } }, { t: 0.28, hips: [0.09, -0.04, 0.08], hipTurn: [-4, -6, 0], chest: [10, -4, 0], head: [6, 10, 0], r: { at: [-0.06, 0.24], up: 0.42, yaw: -6, pitch: 10 } },
+    { t: 0.42, hips: [0.09, -0.05, 0.12], hipTurn: [-20, 8, 0], chest: [8, 0, 0], head: [10, -6, 0], r: { at: [-0.03, 0.88], up: 0.66, yaw: -6, pitch: -62 }, lh: { at: [0.26, 1.24, 0.3], elbow: [0.6, -0.7, -0.2], turn: 40 }, rh: { at: [-0.28, 1.2, 0.1], elbow: [-0.6, -0.7, -0.3], turn: -40 } },
+    { t: 0.49, r: { at: [-0.03, 0.88], up: 0.64, yaw: -6, pitch: -58 } }, { t: 0.64, hips: [0.08, -0.05, 0.06], hipTurn: [-4, -6, 0], chest: [8, -4, 0], head: [4, 10, 0], r: { at: [-0.07, 0.22], up: 0.4, yaw: -14, pitch: 8 } }, { t: 0.86, r: { at: [-0.13, -0.25], yaw: -40, pitch: 9 } }, { ...GUARD, t: 1.05 }] },
+  { name: 'fight_shove', duration: 0.95, step: 0.06, events: [{ t: 0.28, type: 'contact', data: { hand: 'both', what: 'shove' } }], note: 'both palms to the chest, arms straightening, a step behind it', keys: [
+    { ...GUARD, t: 0 }, { t: 0.05, l: { at: [0.1, 0.19], yaw: 0 } }, { t: 0.14, hips: [0, -0.07, -0.01], hipTurn: [6, -12, 0], chest: [10, 0, 0], head: [-4, 12, 0], lh: { at: [0.17, 1.24, 0.24], elbow: [0.5, -0.8, -0.3], turn: 0 }, rh: { at: [-0.16, 1.24, 0.22], elbow: [-0.5, -0.8, -0.3], turn: 0 } },
+    { t: 0.28, hips: [0.01, -0.09, 0.1], hipTurn: [12, -6, 0], chest: [12, 2, 0], head: [-10, 4, 0], l: { at: [0.11, 0.38], yaw: 4 }, r: { at: [-0.13, -0.25], yaw: -30, pitch: 22 }, lh: { at: [0.13, 1.3, 0.5], elbow: [0.5, -0.8, -0.1], turn: 0 }, rh: { at: [-0.13, 1.3, 0.5], elbow: [-0.5, -0.8, -0.1], turn: 0 } },
+    { t: 0.44, hips: [0.01, -0.09, 0.17], hipTurn: [15, -4, 0], chest: [13, 2, 0], head: [-12, 2, 0], lh: { at: [0.13, 1.33, 0.76], elbow: [0.5, -0.8, 0], turn: 0 }, rh: { at: [-0.13, 1.33, 0.76], elbow: [-0.5, -0.8, 0], turn: 0 } }, { t: 0.55, l: { at: [0.11, 0.38], yaw: 4 } }, { t: 0.7, hips: [0, -0.06, 0.04], hipTurn: [6, -16, 0], chest: [9, -2, 0], head: [0, 18, 0], lh: { at: [0.15, 1.3, 0.44], elbow: [0.4, -0.9, -0.1], turn: 30 }, rh: { at: [-0.12, 1.28, 0.36], elbow: [-0.4, -0.9, -0.1], turn: -30 } }, { ...GUARD, t: 0.95 }] },
+  { name: 'hit_head_front', duration: 1.5, step: 0.07, note: 'a straight blow to the face: the head back first, a step back to catch himself', keys: headHit(0) },
+  { name: 'hit_head_side_l', duration: 1.5, step: 0.07, note: 'a hook that turns his head to his left', keys: headHit(1) },
+  { name: 'hit_head_side_r', duration: 1.5, step: 0.07, note: 'a hook that turns his head to his right', keys: headHit(-1) },
+  { name: 'hit_belly', duration: 1.9, step: 0.06, note: 'the middle goes back, shoulders and head come in; bent over a forearm', keys: [
+    { ...headHit(0)[0] }, { t: 0.1, hips: [0, -0.05, -0.08], hipTurn: [12, -8, 0], chest: [14, 0, 0], head: [-6, 6, 0] }, { t: 0.32, hips: [0, -0.12, -0.15], hipTurn: [20, -10, 2], chest: [24, 2, 3], head: [8, 6, 0], r: { at: [-0.12, -0.08], yaw: -18 }, lh: { at: [-0.02, 1.02, 0.24], elbow: [0.6, -0.7, -0.2], turn: 30 }, rh: { at: [-0.05, 1.0, 0.28], elbow: [-0.7, -0.6, -0.2], turn: -30 } },
+    { t: 0.62, hips: [0, -0.13, -0.17], hipTurn: [20, -12, 2], chest: [26, 2, 4], head: [12, 6, 0], r: { at: [-0.16, -0.3], yaw: -28 } }, { t: 1.15, hips: [0, -0.11, -0.15], hipTurn: [16, -14, 2], chest: [22, 0, 4], head: [2, 10, 0], lh: { at: [-0.02, 1.04, 0.22], elbow: [0.6, -0.7, -0.2], turn: 30 } },
+    { t: 1.9, hips: [0, -0.065, -0.1], hipTurn: [7, -20, 0], chest: [12, -4, 2], head: [-2, 22, 0], l: { at: [0.11, 0.08], yaw: 6 }, r: { at: [-0.16, -0.3], yaw: -34, pitch: 5 }, lh: { at: [0.06, 1.1, 0.26], elbow: [0.5, -0.8, -0.2], turn: 40 }, rh: { at: [-0.1, 1.22, 0.24], elbow: [-0.4, -0.9, -0.1], turn: -45 } }] },
+  { name: 'hit_from_behind', duration: 1.35, step: 0.08, note: 'struck or shoved from behind: the chin up, then down, two quick steps under the falling body (measured on filmed people being pushed, sped up a little)', keys: [
+    { t: 0, hips: [0, -0.02, 0], hipTurn: [0, 0, 0], chest: [2, 0, 0], head: [0, 0, 0], l: { at: [0.1, 0.0], yaw: 8 }, r: { at: [-0.1, 0.0], yaw: -8 }, lh: 'hang', rh: 'hang' }, { t: 0.14, hips: [0, -0.03, 0.06], hipTurn: [4, 0, 0], chest: [-6, 0, 0], head: [-15, 0, 0], l: { at: [0.1, 0.0], yaw: 8 }, r: { at: [-0.1, 0.0], yaw: -8 } },
+    { t: 0.42, hips: [0, -0.1, 0.2], hipTurn: [12, 6, 0], chest: [14, 0, 0], head: [10, 0, 0], l: { at: [0.11, 0.42], yaw: 6 }, r: { at: [-0.1, 0.0], yaw: -8, pitch: 30 }, lh: { at: [0.24, 1.08, 0.5], elbow: [0.6, -0.7, -0.3] }, rh: { at: [-0.24, 1.06, 0.46], elbow: [-0.6, -0.7, -0.3] } },
+    { t: 0.72, hips: [0, -0.08, 0.2], hipTurn: [9, 0, 0], chest: [14, 0, 0], head: [12, 0, 0], r: { at: [-0.12, 0.36], yaw: -8 }, l: { at: [0.11, 0.42], yaw: 6 } }, { t: 0.98, hips: [0, -0.04, 0.16], hipTurn: [4, 0, 0], chest: [6, 0, 0], head: [2, 0, 0], l: { at: [0.11, 0.08], yaw: 8 }, lh: { at: [0.26, 1.0, 0.2], elbow: [0.6, -0.7, -0.3] }, rh: { at: [-0.26, 1.0, 0.2], elbow: [-0.6, -0.7, -0.3] } },
+    { t: 1.35, hips: [0, -0.02, 0.08], hipTurn: [1, 0, 0], chest: [2, 0, 0], head: [0, 0, 0], l: { at: [0.11, 0.08], yaw: 8 }, r: { at: [-0.12, 0.08], yaw: -8 }, lh: 'hang', rh: 'hang' }] },
+];
 export const KEYED: Choreo[] = [
   ...GESTURES,
   ...RELOADS,
+  ...FIGHT,
   { name: 'car_enter_l', duration: 1.95, step: 0.14, keys: DRIVER_IN, note: 'driver, door on the left' },
   { name: 'car_enter_r', duration: 1.95, step: 0.14, keys: mirror(DRIVER_IN), note: 'front seat, door on the right' },
   { name: 'car_exit_l', duration: 1.45, step: 0.14, keys: DRIVER_OUT, note: 'out again, left' },
