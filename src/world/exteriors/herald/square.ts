@@ -67,7 +67,7 @@ function krumpettesShadow(i: number) {
 const MC_BASE: P2[] = [[-255.63, -893.1], [-316.52, -893.01], [-315.55, -870.86], [-307.1, -848.66], [-300.9, -832.98], [-255.35, -833.04]];
 /** the shaft's outline with its two light courts open to Broadway, reversed so that its walls face out */
 const MC_SHAFT: P2[] = ([[-255.11, -889.76], [-255.05, -877.64], [-263.16, -877.56], [-263.01, -861.8], [-254.97, -861.88], [-254.95, -851.8], [-264.85, -852.39], [-264.71, -847.08], [-254.89, -847.14], [-254.83, -832.3], [-300.34, -832.23], [-306.29, -847.66], [-278.06, -847.43], [-278.27, -854.37], [-308.74, -853.98], [-314.9, -869.94], [-278.36, -870.08], [-278.49, -876.37], [-315.91, -876.25], [-315.97, -892.27], [-255.12, -892.42]] as P2[]);
-const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: [0.77, 0.59, 0.51] /* dark red-brown under sixty summers of soot: about 16% */, terracotta_buff: [0.74, 0.76, 0.84], limestone: [1.06, 1.03, 0.96], limestone_smooth: [1.04, 1.01, 0.94], stone: [0.95, 1.05, 1.2], shopfront: [0.7, 0.6, 0.5] };
+const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: [0.51, 0.63, 0.76] /* dark umber: 0.41 / 0.31 / 0.26 of the podium's stone, measured on four color photographs of 2020 to 2026 (oversight), a little soot: about 0.19 / 0.135 / 0.10 */, terracotta_buff: [0.88, 0.83, 0.78], limestone: [0.95, 0.94, 0.95], limestone_smooth: [0.92, 0.92, 0.95], stone: [0.95, 1.05, 1.2], shopfront: [0.7, 0.6, 0.5] };
 const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 9 }, { s: 12.9, w: 0.95, kindId: 11 }, { s: 27.56, w: 1.6, kindId: 6 } /* the story's lunch counter (interiors' room, s 23.6 to 31.6) */, { s: 41.3, w: 0.95, kindId: 4 }, { s: 45.5, w: 0.95, kindId: 6 }, { s: 54.2, w: 0.95, kindId: 11 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
 /** the shop storey's bays on W 34th St. (4.22 m); two of them are the hotel's own entrance (lobby.ts), clear of the lunch counter's room beside it */
 const SHOP_W = (60.89 - 1.814) / 14, ENT0 = 0.907 + 3 * SHOP_W + 0.28, ENT1 = 0.907 + 5 * SHOP_W - 0.28, ENTC = (ENT0 + ENT1) / 2;
@@ -102,9 +102,8 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     const o: P2 = [fr.ox + fr.tx * (s + sd * 0.28) + fr.nx * (sd > 0 ? out : 0.5), fr.oz + fr.tz * (s + sd * 0.28) + fr.nz * (sd > 0 ? out : 0.5)];
     k.f = { ox: o[0], oy: fr.oy, oz: o[1], tx: -sd * fr.nx, tz: -sd * fr.nz, nx: sd * fr.tx, nz: sd * fr.tz };
     const w = out - 0.5, RED: V3 = [0.4, 0.028, 0.02]; paint([0.56, 0.46, 0.29], 1); k.wall('globe', 0.12, w - 0.12, y0 + 0.12, y1 - 0.12, 0); // cream, lit from inside, dark letters: the pale sign of LOC ppmsca 70777
-    paint(RED, 1); for (const [a, b, c, d] of [[0, w, y1 - 0.22, y1], [0, w, y0, y0 + 0.22], [0, 0.16, y0, y1], [w - 0.16, w, y0, y1], [0.4, w - 0.4, y1 - 2.02, y1 - 1.9]]) k.wall('roofkit', a, b, c, d, 0.02);
-    narrow(k, 'roofkit', 'HOTEL', w / 2, y1 - 1.6, 0.02, 1.15, 0.05, 2, 0.5, 0.12);
-    let y = y1 - 2.5; [...'MCALPIN'].forEach((c, i) => { const h = i === 1 ? 2.0 : 2.95; paint(RED, 1); letters(k, 'roofkit', c, w / 2, y - h, 0.02, h, 0.06, 2); y -= h + 0.5; });
+    paint(RED, 1); for (const [a, b, c, d] of [[0, w, y1 - 0.22, y1], [0, w, y0, y0 + 0.22], [0, 0.16, y0, y1], [w - 0.16, w, y0, y1]]) k.wall('roofkit', a, b, c, d, 0.02);
+    let y = y1 - 0.75; [...'MCALPIN'].forEach((c, i) => { const h = i === 1 ? 2.2 : 3.2; paint(RED, 1); letters(k, 'roofkit', c, w / 2, y - h, 0.02, h, 0.06, 2); y -= h + 0.5; });
   }
   k.f = fr; paint([0.07, 0.035, 0.03], 0.8); k.box('roofkit', s - 0.28, s + 0.28, y0, y1, 0.5, out, ['left', 'right'], 1, 0.7);
   if (lod < 2) { paint(null, 0.8); for (let y = y0 + 1.5; y < y1; y += 5) { k.bar('iron', [s, y, 0], [s, y, 0.5], 0.1); k.bar('iron', [s - 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); k.bar('iron', [s + 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); } }
@@ -118,7 +117,7 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
 
 // ---------------------------------------------------------------- the Marbridge building
 const MB: P2[] = [[-270.4, -983.87], [-294.61, -983.79], [-317.3, -983.72], [-316.94, -925.69], [-314.41, -923.19], [-270.86, -923.33]];
-const MB_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.95, 0.94, 0.9], limestone: [0.95, 0.94, 0.9], brick_paint: [1.9, 1.6, 1.7], shopfront: [0.8, 0.9, 1.1] };
+const MB_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.83, 0.73, 0.68], limestone: [0.85, 0.75, 0.69] /* warm pinkish tan, sooted */, brick_paint: [1.9, 1.6, 1.7], shopfront: [0.8, 0.9, 1.1] };
 /** the shops; the eleven storeys over them are marbridge.ts */
 function marbridge(): BuildingSpec {
   const D: Record<number, [number, number][]> = { 0: [[4, 12], [12.1, 17], [23.3, 4]], 1: [[4.2, 5], [8.8, 10]], 2: [[6.9, 2], [18.6, 12], [25.8, 8], [33, 5], [40.1, 12], [47.3, 7], [54.5, 8]], 4: [[7.9, 17], [12.1, 7], [22.93, 13], [34.9, 12]] };

@@ -17,8 +17,10 @@ const disc = (k: Kit, m: MatKey, s: number, y: number, d: number, rx: number, ry
 export const marbridgeUpper = (ring: P2[]): BuildingSpec['build'] => (k, oy, lod, t, part) => {
   for (let i = 0; i + 1 < ring.length; i++) {
     begin(k, lod, t, 457 + i * 11); const { fr, L } = t.frameFor(ring[i], ring[i + 1], oy); k.f = fr; const corner = L < 6, n = corner ? 0 : Math.max(1, Math.round((L - 1.8) / 3.95)), st = (L - 1.8) / Math.max(1, n), cs = Array.from({ length: n }, (_, q) => 0.9 + (q + 0.5) * st);
+    // (the cut corner has a single window on every storey: the city's photograph of the 1980s, block 836)
+    const one = (y0: number, y1: number, arch = false): Group[] => [{ c: L / 2, w: 1.15, n: 1, y0, y1, arch }];
     if (part === 'distant') { const c: V3 = [0.42, 0.39, 0.33], far = farOnly(k, c); k.col = c; if (n) far.windows(0.6, L - 0.6, 0, Y.scroll, 11, n * 2, false); else k.wall('stone', 0, L, 0, Y.scroll, 0); k.wall('stone', 0, 0.6, 0, Y.scroll, 0); k.wall('stone', L - 0.6, L, 0, Y.scroll, 0); k.box('stone', 0, L, Y.scroll, Y.top, 0, 1, ['back'], 1, 0.5); k.col = null; continue; }
-    const wide = (y0: number, y1: number): Group[] => cs.map((c) => ({ c, w: 2.75, n: 3, y0, y1 })), pair = (y0: number, y1: number, arch = false): Group[] => (arch ? cs.flatMap((c) => [-0.74, 0.74].map((e): Group => ({ c: c + e, w: 1.18, n: 1, y0, y1, arch: true }))) : cs.map((c) => ({ c, w: 2.66, n: 2, y0, y1 })));
+    const wide = (y0: number, y1: number): Group[] => corner ? one(y0, y1) : cs.map((c) => ({ c, w: 2.75, n: 3, y0, y1 })), pair = (y0: number, y1: number, arch = false): Group[] => (corner ? one(y0, y1, arch) : arch ? cs.flatMap((c) => [-0.74, 0.74].map((e): Group => ({ c: c + e, w: 1.18, n: 1, y0, y1, arch: true }))) : cs.map((c) => ({ c, w: 2.66, n: 2, y0, y1 })));
     const lights = { lit: 0.22, blinds: 0.45 };
     // two storeys of blocked stone
     for (const q of [0, 1]) { paint(null, 0.95); storey(RU, L, Y.two + q * 4.15, Y.two + (q + 1) * 4.15, wide(q * 4.15 + 0.75, q * 4.15 + 3.35), 0.3, { ...lights, mull: 'sash' }); }

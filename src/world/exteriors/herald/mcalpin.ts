@@ -3,6 +3,8 @@
  * can be counted on the north-west corner. Heights read off that corner's edge (upright in the plate) and scaled to the surveyed 87 m.
  * 25 storeys: shops, arches, balconies, a plain attic; thirteen of brick; a white frieze with shells; three behind colonnettes and arches; one of
  * scale-patterned terracotta; one between the consoles; over the cornice an attic with round windows on the middle wing, and tiled pavilions.
+ * In the plate the north front is about 41 m long (its windows are as wide as Broadway's only at that length); today's 61 m include the later
+ * extension to the east, whose four window columns here follow the old rhythm by guess.
  * The shaft's iron and stone balconies are left out: ppmsca 70777 (1949-67) shows them gone. The south side and the back are not in either
  * picture and repeat the north's rhythm.
  */
@@ -18,7 +20,7 @@ type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
 export const outward = (r: P2[]): P2[] => { let a = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a > 0 ? [...r].reverse() : r; };
 const STONE: MatKey = 'limestone_smooth', TERRA: MatKey = 'terracotta_buff';
-const FAR_STONE: V3 = [0.4, 0.37, 0.31], FAR_BRICK: V3 = [0.17, 0.085, 0.05], TILE: V3 = [0.2, 0.085, 0.05];
+const FAR_STONE: V3 = [0.4, 0.37, 0.31], FAR_BRICK: V3 = [0.15, 0.108, 0.082], TILE: V3 = [0.2, 0.085, 0.05];
 /** the podium's cornice and the shaft's foot (m over the walk) */
 export const PODIUM = 17.4;
 
@@ -30,15 +32,13 @@ const SEEDS = (() => { const fr = (v: number) => v - Math.floor(v), dark: number
 const seed = (on: boolean) => { const p = on ? SEEDS.lit : SEEDS.dark; return p[Math.floor(rnd() * p.length)]; };
 const ROOMS = { lit: 0.6, blinds: 0.42, seed };
 
-/** window columns along a front, as shares of its length, P for a pair: read off the north front with its perspective taken out */
+/** window columns along a front, P for a pair. North: metres from the Broadway corner, off the plate with its perspective taken out; the last four are the extension's */
 type Col = { c: number; pair: boolean };
-const RHYTHM: Record<'north' | 'wing' | 'south', [number, string][]> = {
-  north: [[0.081, 'S'], [0.181, 'P'], [0.28, 'S'], [0.385, 'P'], [0.5, 'P'], [0.615, 'P'], [0.72, 'S'], [0.819, 'P'], [0.919, 'S']],
-  wing: [[0.21, 'S'], [0.5, 'P'], [0.79, 'S']],
-  south: [[0.1, 'S'], [0.235, 'P'], [0.37, 'S'], [0.5, 'P'], [0.63, 'S'], [0.765, 'P'], [0.9, 'S']],
-};
+const NORTH: [number, string][] = [[3.3, 'S'], [7.4, 'P'], [11.5, 'S'], [15.8, 'P'], [20.5, 'P'], [25.2, 'P'], [29.5, 'S'], [33.6, 'P'], [37.7, 'S'], [43.6, 'S'], [47.9, 'P'], [52.4, 'P'], [56.9, 'S']];
+const WING: [number, string][] = [[0.21, 'S'], [0.5, 'P'], [0.79, 'S']];
+const rhythm = (len: number): [number, string][] => (len > 55 ? NORTH.map(([d, k]): [number, string] => [(len - d) / len, k]).reverse() : len > 30 ? NORTH.slice(0, 9).map(([d, k]): [number, string] => [d / 41, k]) : WING);
 const colsFor = (len: number, front: boolean): Col[] => {
-  if (front) return RHYTHM[len > 55 ? 'north' : len > 30 ? 'south' : 'wing'].map(([t, k]) => ({ c: t * len, pair: k === 'P' }));
+  if (front) return rhythm(len).map(([t, k]) => ({ c: t * len, pair: k === 'P' }));
   const n = len < 3 ? 0 : Math.max(1, Math.round((len - 1) / 5)); return Array.from({ length: n }, (_, i) => ({ c: ((i + 0.5) * len) / n, pair: false }));
 };
 /** the windows of a storey: a pair stands `gap` either side of its middle */
@@ -57,7 +57,7 @@ function balcony(k: Kit, m: MatKey, a: number, b: number, y0: number, h: number,
 const wingArches = (from: number, len: number) => [0.21, 0.5, 0.79].map((t) => from + t * len);
 /** each front of the podium: where its arches stand, and the recess with two columns at a light court */
 const PODIUM_FRONTS: { arches: (L: number) => number[]; court?: number }[] = [
-  { arches: (L) => RHYTHM.north.map(([t]) => (1 - t) * L) }, { arches: () => wingArches(0, 16.4), court: 19.4 }, { arches: () => wingArches(1, 16.2), court: 20.6 }, { arches: (L) => wingArches(0, L) }, { arches: (L) => RHYTHM.south.map(([t]) => t * L) },
+  { arches: (L) => rhythm(L).map(([t]) => t * L) }, { arches: () => wingArches(0, 16.4), court: 19.4 }, { arches: () => wingArches(1, 16.2), court: 20.6 }, { arches: (L) => wingArches(0, L) }, { arches: (L) => rhythm(L).map(([t]) => t * L) },
 ];
 export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t, part) => {
   const lift = 4.7, H = PODIUM + 0.2 - lift, BELT = 1.35;
@@ -69,14 +69,14 @@ export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t
     if (lod < 2) { k.box(STONE, -0.1, L + 0.1, BELT - 0.2, BELT, 0.24, 0.36, ['back'], 1, 0.5); k.box(STONE, -0.1, L + 0.1, 0, 0.22, 0.24, 0.34, ['back'], 1, 0.4); }
     if (lod < 2) for (const c of arches) { paint([0.16, 0.15, 0.13], 0.8); k.wall('roofkit', c - 0.95, c + 0.95, 0.32, BELT - 0.24, 0.246); paint(null, 0.95); for (let q = 0; q < 7; q++) { const s = c - 0.81 + q * 0.27; k.wall(STONE, s - 0.06, s + 0.06, 0.32, BELT - 0.24, 0.262); } }
     // the arches, then the windows with their balconies
-    paint(null, 0.97); storey('limestone', L, BELT, 7.3, arches.map((c): Group => ({ c, w: 2.0, n: 2, y0: BELT + 0.08, y1: 6.25, arch: true })), 0.45, { lit: 0.6, blinds: 0.15 });
-    const over = flat.map((c): Group => ({ c, w: 1.35, n: 1, y0: 9.2, y1: 10.95 })); paint(null, 0.97); storey('limestone', L, 7.3, H - 0.95, over, 0.34, { ...ROOMS, lit: 0.45 });
+    paint(null, 0.97); storey(STONE, L, BELT, 7.3, arches.map((c): Group => ({ c, w: 2.15, n: 2, y0: BELT + 0.08, y1: 6.45, arch: true })), 0.6, { lit: 0.6, blinds: 0.15 });
+    const over = flat.map((c): Group => ({ c, w: 1.35, n: 1, y0: 9.2, y1: 10.95 })); paint(null, 0.97); storey(STONE, L, 7.3, H - 0.95, over, 0.34, { ...ROOMS, lit: 0.45 });
     if (lod < 2) {
-      for (const c of arches) { paint(null, 1); archRing({ c, w: 2.0, n: 1, y0: BELT, y1: 6.25, arch: true }, STONE, 0.3, 0.06); k.box(STONE, c - 0.24, c + 0.24, 6.2, 6.85, 0, 0.26, ['back'], 1, 0.5); }
+      for (const c of arches) { paint(null, 1); archRing({ c, w: 2.15, n: 1, y0: BELT, y1: 6.45, arch: true }, STONE, 0.42, 0.09); k.box(STONE, c - 0.26, c + 0.26, 6.35, 7.15, 0, 0.3, ['back'], 1, 0.5); }
       for (const c of flat) balcony(k, STONE, c - 1.1, c + 1.1, 7.95, 1.18, 0.62, lod, [c - 0.85, c + 0.85]);
       if (court) { // the light court's front: two columns before the arch under their own entablature, a plain panel over it
         paint(null, 0.95); for (const e of [-1.75, 1.75]) { k.box(STONE, court + e - 0.42, court + e + 0.42, BELT, BELT + 0.3, 0, 0.72, ['back', 'bottom']); k.lathe(STONE, [court + e, BELT + 0.3, 0.36], [0, 1, 0], [[0.36, 0], [0.31, 0.12], [0.31, 1.6], [0.26, 4.5], [0.36, 4.7]], lod ? 10 : 18, [false, false]); }
-        k.box(STONE, court - 2.35, court + 2.35, 6.35, 6.95, 0, 0.66, ['back'], 1, 0.45); k.box(STONE, court - 2.55, court + 2.55, 6.95, 7.25, 0, 0.95, ['back'], 1, 0.4); k.box(STONE, court - 1.6, court + 1.6, 8.3, 10.9, 0, 0.05, ['back']); disc(k, STONE, court, 11.3, 0.14, 0.5, 0.36, 10);
+        k.box(STONE, court - 2.35, court + 2.35, 6.4, 6.95, 0, 0.66, ['back'], 1, 0.45); k.box(STONE, court - 2.55, court + 2.55, 6.95, 7.25, 0, 0.95, ['back'], 1, 0.4); k.box(STONE, court - 1.6, court + 1.6, 8.3, 10.9, 0, 0.05, ['back']); disc(k, STONE, court, 11.3, 0.14, 0.5, 0.36, 10);
       }
     }
     paint(null, 1); k.box(STONE, -0.1, L + 0.1, H - 0.95, H - 0.6, 0, 0.2, ['back'], 0.95, 0.6); k.box(STONE, -0.45, L + 0.45, H - 0.6, H, 0, 0.62, ['back'], 1, 0.35);
@@ -103,39 +103,40 @@ export const shaftBuild = (ring: P2[]): BuildingSpec['build'] => (k, oy, lod, t,
     }
     const soot = (s0: number, s1: number, y: number, h: number, e: number) => { k.rgb = [e, s1 - s0, rnd()]; k.uvMap = (s, v) => [(s - s0) / (s1 - s0), (y - v) / h]; k.wall('streak', s0, s1, y - h, y, 0.026); k.rgb = null; k.uvMap = null; };
     // the attic of the stone base, sunk panels between its windows
-    paint(null, 0.95); let gs = row(cols, 0.95, 2.85, 1.05, 0.75); storey(STONE, len, -0.3, Y.brick, gs, 0.24, { ...ROOMS, lit: 0.4 });
+    paint(null, 0.95); let gs = row(cols, 0.9, 2.9, 1.12, 0.78); storey(STONE, len, -0.3, Y.brick, gs, 0.24, { ...ROOMS, lit: 0.4 });
     if (front) { paint(null, 1); k.box(STONE, -0.14, len + 0.14, Y.brick - 0.3, Y.brick, 0, 0.24, ['back'], 1, 0.4); if (l < 2) for (let q = 0; q <= cols.length; q++) { const a = q ? cols[q - 1].c + (cols[q - 1].pair ? 1.9 : 1.1) : 0.5, b = q < cols.length ? cols[q].c - (cols[q].pair ? 1.9 : 1.1) : len - 0.5; if (b - a > 0.7) { paint(null, 0.8); for (const [s0, s1, y0, y1] of [[a, b, 0.8, 0.86], [a, b, 2.84, 2.9], [a, a + 0.06, 0.86, 2.84], [b - 0.06, b, 0.86, 2.84]]) k.wall(STONE, s0, s1, y0, y1, 0.012); } } }
     // thirteen storeys of brick: a white sill with an ear at each end, a frame of raised brick round every opening
     for (let q = 0; q < 13; q++) {
-      const y0 = Y.brick + q * FL, high = PODIUM + y0 > 30; k.resetState(); gs = row(cols, y0 + 0.75, y0 + 2.75, 1.05, 0.75); paint(null, 0.95); storey('brick', len, y0, y0 + FL, gs, 0.2, ROOMS); if (l === 2) continue;
+      const y0 = Y.brick + q * FL, high = PODIUM + y0 > 30; k.resetState(); gs = row(cols, y0 + 0.7, y0 + 2.82, 1.16, 0.78); paint(null, 0.95); storey('brick', len, y0, y0 + FL, gs, 0.2, ROOMS); if (l === 2) continue;
       for (const g of gs) { k.grime = 0.95; const a = g.c - g.w / 2 - 0.12, b = g.c + g.w / 2 + 0.12; k.box(STONE, a, b, g.y0 - 0.15, g.y0, 0, 0.1, high ? ['back', 'top', 'left', 'right'] : ['back'], 1, 0.8); if (!high) for (const s of [a, b - 0.18]) k.wall(STONE, s, s + 0.18, g.y0 - 0.26, g.y0 - 0.13, 0.05); if (rnd() < (high ? 0.4 : 0.7)) soot(a, b, g.y0 - 0.14, 0.5 + rnd() * 1.1, 0.35 + rnd() * 0.5);
         if (rnd() < 0.09 && PODIUM + y0 < 55) { const s = g.c; paint(null, 0.8); k.box('acunit', s - 0.33, s + 0.33, g.y0 + 0.03, g.y0 + 0.45, -0.16, 0.3, ['back', 'top'], 0.9, 0.6); k.grime = 0.35; k.wall('acunit', s - 0.28, s + 0.28, g.y0 + 0.08, g.y0 + 0.4, 0.302); } }
-      if (l === 0 || PODIUM + y0 < 46) for (const q2 of cols) { const hw = (q2.pair ? 0.75 : 0) + 0.525 + 0.3, a = q2.c - hw, b = q2.c + hw, c = y0 + 0.42, d = y0 + 3.02; paint([1.16, 1.14, 1.12], 0.95); k.wall('brick', a, b, d - 0.2, d, 0.022); k.wall('brick', a, a + 0.2, c, d - 0.2, 0.022); k.wall('brick', b - 0.2, b, c, d - 0.2, 0.022); paint(null, 0.5); k.wall('brick', a, b, d - 0.25, d - 0.2, 0.01); if (rnd() < 0.06) { paint([1.1 + rnd() * 0.12, 1.12, 1.14], 0.95); k.wall('brick', a - 0.4, b + 0.3, d, d + 0.35, 0.008); } }
+      if (l === 0 || PODIUM + y0 < 46) for (const q2 of cols) { const hw = (q2.pair ? 0.78 : 0) + 0.58 + 0.3, a = q2.c - hw, b = q2.c + hw, c = y0 + 0.38, d = y0 + 3.08; paint([1.16, 1.14, 1.12], 0.95); k.wall('brick', a, b, d - 0.2, d, 0.022); k.wall('brick', a, a + 0.2, c, d - 0.2, 0.022); k.wall('brick', b - 0.2, b, c, d - 0.2, 0.022); paint(null, 0.5); k.wall('brick', a, b, d - 0.25, d - 0.2, 0.01); if (rnd() < 0.06) { paint([1.1 + rnd() * 0.12, 1.12, 1.14], 0.95); k.wall('brick', a - 0.4, b + 0.3, d, d + 0.35, 0.008); } }
     }
     // the white frieze: windows between shells on brick panels, a running wave below, a corbelled balustrade over it
-    k.resetState(); paint(null, 0.97); storey(TERRA, len, Y.white, Y.belt, row(cols, Y.white + 0.65, Y.white + 2.5, 1.05, 0.95), 0.24, ROOMS);
-    if (l < 2) { k.box(TERRA, -0.08, len + 0.08, Y.white, Y.white + 0.32, 0, 0.1, ['back'], 1, 0.5); for (let q = 0; q <= cols.length; q++) { const a = q ? cols[q - 1].c + (cols[q - 1].pair ? 1.65 : 0.72) : 0.3, b = q < cols.length ? cols[q].c - (cols[q].pair ? 1.65 : 0.72) : len - 0.3, c = (a + b) / 2, w = Math.min(1.1, (b - a) / 2 - 0.08); if (w < 0.35) continue; paint(null, 0.8); k.wall('brick', c - w, c + w, Y.white + 0.75, Y.white + 2.4, 0.012); paint(null, 1); k.poly(TERRA, Array.from({ length: 9 }, (_, e): V3 => { const g = Math.PI * (1 + e / 8); return [c + Math.min(0.62, w - 0.1) * Math.cos(g), Y.white + 1.95 + 0.72 * Math.sin(g), 0.07]; }), [0, 0, 1]); disc(k, TERRA, c, Y.white + 2.05, 0.075, Math.min(0.5, w - 0.12), 0.17, 8); } }
+    k.resetState(); paint(null, 0.97); storey(TERRA, len, Y.white, Y.belt, row(cols, Y.white + 0.65, Y.white + 2.5, 1.05, 0.74), 0.24, ROOMS);
+    if (l < 2) { k.box(TERRA, -0.08, len + 0.08, Y.white, Y.white + 0.32, 0, 0.1, ['back'], 1, 0.5); for (let q = 0; q <= cols.length; q++) { const a = q ? cols[q - 1].c + (cols[q - 1].pair ? 1.45 : 0.72) : 0.3, b = q < cols.length ? cols[q].c - (cols[q].pair ? 1.45 : 0.72) : len - 0.3, c = (a + b) / 2, w = Math.min(1.1, (b - a) / 2 - 0.08); if (w < 0.35) continue; paint(null, 0.8); k.wall('brick', c - w, c + w, Y.white + 0.75, Y.white + 2.4, 0.012); paint(null, 1); k.poly(TERRA, Array.from({ length: 9 }, (_, e): V3 => { const g = Math.PI * (1 + e / 8); return [c + Math.min(0.62, w - 0.1) * Math.cos(g), Y.white + 1.95 + 0.72 * Math.sin(g), 0.07]; }), [0, 0, 1]); disc(k, TERRA, c, Y.white + 2.05, 0.075, Math.min(0.5, w - 0.12), 0.17, 8); } }
     if (front) { paint(null, 1); k.box(TERRA, -0.55, len + 0.55, Y.belt + 0.2, Y.belt + 0.5, 0, 0.75, ['back'], 1, 0.35); if (l < 2) { const n = Math.round(len / 0.95); for (let q = 0; q < n; q++) { const s = ((q + 0.5) * len) / n; k.box(TERRA, s - 0.14, s + 0.14, Y.belt, Y.belt + 0.2, 0, 0.62, ['back', 'top'], 0.85, 0.5); } } k.box(TERRA, -0.2, len + 0.2, Y.belt + 0.5, Y.arcade, 0, 0.4, ['back'], 1, 0.7); } 
     k.wall(TERRA, 0, len, Y.belt, Y.arcade);
-    if (l < 2) for (const g of row(cols, 0, 1, 1, 0.95)) { paint([0.16, 0.13, 0.1], 0.8); k.wall('roofkit', g.c - 0.55, g.c + 0.55, Y.belt + 0.68, Y.arcade - 0.22, 0.406); paint(null, 1); for (let e = 0; e < 5; e++) k.wall(TERRA, g.c - 0.48 + e * 0.22, g.c - 0.4 + e * 0.22, Y.belt + 0.68, Y.arcade - 0.22, 0.42); }
+    if (l < 2) for (const g of row(cols, 0, 1, 1, 0.74)) { paint([0.16, 0.13, 0.1], 0.8); k.wall('roofkit', g.c - 0.55, g.c + 0.55, Y.belt + 0.68, Y.arcade - 0.22, 0.406); paint(null, 1); for (let e = 0; e < 5; e++) k.wall(TERRA, g.c - 0.48 + e * 0.22, g.c - 0.4 + e * 0.22, Y.belt + 0.68, Y.arcade - 0.22, 0.42); }
     arcade(k, t, len, cols, l, front);
     // the garland band with its bosses, the storey of white scales, the storey between the consoles
     k.resetState(); paint(null, 0.95); k.wall(TERRA, 0, len, Y.garland, Y.scales); if (front) { paint(null, 1); k.box(TERRA, -0.1, len + 0.1, Y.garland, Y.garland + 0.16, 0, 0.12, ['back'], 1, 0.5); k.box(TERRA, -0.22, len + 0.22, Y.scales - 0.28, Y.scales, 0, 0.24, ['back'], 1, 0.45); }
     if (l < 2) { const n = Math.max(2, Math.round(len / 2.9)); for (let q = 0; q < n; q++) disc(k, TERRA, ((q + 0.5) * len) / n, Y.garland + 0.62, 0.09, 0.27, 0.38, l ? 8 : 14); paint(null, 0.72); for (let q = 0; q < n; q++) k.wall(TERRA, ((q + 0.18) * len) / n + 0.35, ((q + 0.82) * len) / n - 0.35 + 0.35, Y.garland + 0.34, Y.garland + 0.86, 0.008); }
-    const wg = row(cols, Y.scales + 0.45, Y.scales + 1.85, 0.98, 0.95); paint(null, 0.95); storey(TERRA, len, Y.scales, Y.consoles, wg, 0.24, ROOMS);
+    const wg = row(cols, Y.scales + 0.45, Y.scales + 1.85, 0.98, 0.74); paint(null, 0.95); storey(TERRA, len, Y.scales, Y.consoles, wg, 0.24, ROOMS);
     if (l < 2) { const xs = [0.15, ...wg.flatMap((g) => [g.c - 0.68, g.c + 0.68]), len - 0.15]; for (let q = 0; q < xs.length; q += 2) { const a = xs[q], b = xs[q + 1]; if (b - a < 0.4) continue; paint(null, 0.8); k.wall(TERRA, a, b, Y.scales + 0.25, Y.consoles - 0.25, 0.008); if (l === 0) { paint(null, 0.42); const n = Math.floor((b - a) / 0.4); for (let r = 0; r < 5; r++) for (let e = 0; e < n - (r % 2); e++) { const s = a + (b - a - n * 0.4) / 2 + (e + 0.5 + (r % 2) * 0.5) * 0.4, y = Y.scales + 0.42 + r * 0.33; k.poly(TERRA, [[s - 0.13, y + 0.1, 0.014], [s - 0.09, y, 0.014], [s + 0.09, y, 0.014], [s + 0.13, y + 0.1, 0.014]], [0, 0, 1]); } } } }
     paint(null, 0.85); k.wall(TERRA, 0, len, Y.consoles, Y.cornice);
     if (!front) { paint(null, 1); k.wall(TERRA, 0, len, Y.cornice, Y.top); return; }
     paint(null, 1); k.box(TERRA, -0.2, len + 0.2, Y.consoles, Y.consoles + 0.18, 0, 0.22, ['back'], 1, 0.45);
-    k.wall(TERRA, 0, len, Y.cornice, Y.cornice + 0.36); const n = Math.round(len / 1.02), st = len / n;
+    k.wall(TERRA, 0, len, Y.cornice, Y.cornice + 0.36); const n = Math.round(len / 0.8), st = len / n;
     if (l < 2) for (let q = 0; q <= n; q++) { const s = Math.min(len - 0.16, Math.max(0.16, q * st)); paint(null, 1); // the scrolled consoles, a bracket over each under the cornice; between them panels, and by turns a small window
-      k.box(TERRA, s - 0.15, s + 0.15, Y.consoles + 0.18, Y.consoles + 0.75, 0, 0.24, ['back', 'bottom'], 1, 0.7); k.box(TERRA, s - 0.15, s + 0.15, Y.consoles + 0.75, Y.cornice - 0.12, 0, 0.42, ['back'], 1, 0.6); k.box(TERRA, s - 0.17, s + 0.17, Y.cornice - 0.12, Y.cornice + 0.34, 0, 1.25, ['back', 'top'], 0.9, 0.4);
-      if (q < n) { const c = s + st / 2; if (q % 3 === 1) { k.rgb = t.glassRGB(rnd() < 0.4, seed(false), 0.24, 99, 0.95); k.uvMap = (a, y) => [a - c, y - Y.consoles - 0.45]; k.wall('glass', c - 0.24, c + 0.24, Y.consoles + 0.45, Y.consoles + 1.4, 0.01); k.rgb = null; k.uvMap = null; } else { paint(null, 0.6); disc(k, TERRA, c, Y.consoles + 0.95, 0.012, 0.2, 0.42, 6); } } }
+      k.box(TERRA, s - 0.12, s + 0.12, Y.consoles + 0.18, Y.consoles + 0.75, 0, 0.24, ['back', 'bottom'], 1, 0.7); k.box(TERRA, s - 0.12, s + 0.12, Y.consoles + 0.75, Y.cornice - 0.12, 0, 0.42, ['back'], 1, 0.6); k.box(TERRA, s - 0.13, s + 0.13, Y.cornice - 0.12, Y.cornice + 0.34, 0, 1.25, ['back', 'top'], 0.9, 0.4);
+      if (q < n) { const c = s + st / 2; if (q % 3 === 1) { k.rgb = t.glassRGB(rnd() < 0.4, seed(false), 0.2, 99, 0.95); k.uvMap = (a, y) => [a - c, y - Y.consoles - 0.45]; k.wall('glass', c - 0.2, c + 0.2, Y.consoles + 0.45, Y.consoles + 1.4, 0.01); k.rgb = null; k.uvMap = null; } else { paint(null, 0.6); disc(k, TERRA, c, Y.consoles + 0.95, 0.012, 0.16, 0.4, 6); } } }
     paint(null, 1); k.box(TERRA, -1.5, len + 1.5, Y.cornice + 0.34, Y.cornice + 0.72, 0, 1.5, ['back'], 1, 0.3); k.box(TERRA, -1.72, len + 1.72, Y.cornice + 0.72, Y.tiles, 0, 1.72, ['back'], 1, 0.45);
     // the tiled slope over it
     paint(TILE, 0.95); k.poly('roofkit', [[-1.6, Y.tiles, 1.6], [len + 1.6, Y.tiles, 1.6], [len - 0.3, Y.top, -0.3], [0.3, Y.top, -0.3]], [0, 0.8, 0.6]);
     for (const e of [0, 1]) { const x = (v: number) => (e ? len - v : v), tri: V3[] = [[x(-1.6), Y.tiles, 1.6], [x(0.3), Y.top, -0.3], [x(0.3), Y.tiles, -0.3]]; k.poly('roofkit', tri, [e ? 0.7 : -0.7, 0, -0.7]); k.poly('roofkit', [...tri].reverse(), [e ? 0.7 : -0.7, 0, -0.7]); } // the hip's end, seen where the slope stops at a light court
     if (l < 2) { paint([TILE[0] * 0.6, TILE[1] * 0.6, TILE[2] * 0.6], 1); for (let q = 1; q < 6; q++) { const u = q / 6, y = Y.tiles + u * (Y.top - Y.tiles), d = 1.6 - u * 1.9; k.poly('roofkit', [[-1.6 + u * 1.9, y + 0.008, d + 0.006], [len + 1.6 - u * 1.9, y + 0.008, d + 0.006], [len + 1.6 - u * 1.9, y + 0.045, d - 0.04], [-1.6 + u * 1.9, y + 0.045, d - 0.04]], [0, 0.8, 0.6]); } }
+    if (l < 2) for (const [y, h, e, d] of [[Y.cornice + 0.3, 1.7, 0.9, 0.03], [Y.scales - 0.3, 0.9, 0.7, 0.03], [Y.garland - 0.02, 2.2, 0.8, 0.035], [Y.belt + 0.02, 1.8, 0.85, 0.03]]) for (let q = 0; q < Math.round(len / 3.4); q++) { const w = 3.4, a = q * w + 0.05; if (rnd() < 0.85 && a + w < len) { k.rgb = [e * (0.6 + rnd() * 0.4), w, rnd()]; k.uvMap = (s, v) => [(s - a) / w, (y - v) / h]; k.wall('streak', a, a + w, y - h, y, d); k.rgb = null; k.uvMap = null; } }
     k.resetState();
   });
   if (part === 'distant') farFlat(k, outward(ring), oy + Y.top);
@@ -144,7 +145,7 @@ export const shaftBuild = (ring: P2[]): BuildingSpec['build'] => (k, oy, lod, t,
  *  medallioned strips, a balcony on brackets, the third storey under an arch */
 function arcade(k: Kit, t: FacadeTools, len: number, cols: Col[], l: Lod, front: boolean) {
   const D = 0.42, W0 = Y.arcade + 0.25, SP = Y.arcade + 5.75; k.resetState(); paint(null, 0.95);
-  const bay = (q: Col) => ({ c: q.c, r: q.pair ? 1.5 : 0.56, strip: q.pair ? 0.42 : 0.36, spring: q.pair ? SP + 1.62 : SP + 2.35 });
+  const bay = (q: Col) => ({ c: q.c, r: q.pair ? 1.42 : 0.6, strip: q.pair ? 0.42 : 0.36, spring: q.pair ? SP + 1.75 : SP + 2.3 });
   t.wallWithHoles(k, 'brick', 0, len, Y.arcade, Y.garland, l === 2 ? [] : cols.map((q) => { const b = bay(q); return { s0: b.c - b.r, s1: b.c + b.r, y0: W0, y1: b.spring, arch: true }; }), 0);
   const N = 10, G = l === 2 ? 0.03 : -D + 0.012, glass = (c: number, w: number, y0: number, y1: number, arch = false) => { const on = rnd() < 0.55, h = y1 - y0; k.rgb = t.glassRGB(on, seed(on), w / 2, rnd() < 0.4 ? h * (0.4 + rnd() * 0.5) : 99, h); k.uvMap = (s, y) => [s - c, y - y0]; k.wall('glass', c - w / 2, c + w / 2, y0, y1, G); if (arch) { const a: V3[] = [], b: V3[] = []; for (let i = 0; i <= 6; i++) { const g = Math.PI * (1 - i / 6); a.push([c + (w / 2) * Math.cos(g), y1, G]); b.push([c + (w / 2) * Math.cos(g), y1 + (w / 2) * Math.sin(g), G]); } k.strip('glass', a, b); } k.rgb = null; k.uvMap = null; };
   for (const q of cols) {
@@ -153,7 +154,7 @@ function arcade(k: Kit, t: FacadeTools, len: number, cols: Col[], l: Lod, front:
     paint(null, 0.9);
     if (l < 2) { k.poly(TERRA, [[s0, W0, 0], [s0, W0, -D], [s0, spring, -D], [s0, spring, 0]], [1, 0, 0], [0.85, 0.5, 0.5, 0.85]); k.poly(TERRA, [[s1, W0, -D], [s1, W0, 0], [s1, spring, 0], [s1, spring, -D]], [-1, 0, 0], [0.5, 0.85, 0.85, 0.5]); k.poly(TERRA, [[s0, W0, -D], [s0, W0, 0], [s1, W0, 0], [s1, W0, -D]], [0, 1, 0], 0.8); k.grime = 0.6; k.strip(TERRA, arc, rear, true); k.grime = 0.82; }
     k.wall(TERRA, s0 - 0.005, s1 + 0.005, W0 - 0.005, spring + 0.005, l === 2 ? 0.015 : -D); k.strip(TERRA, base, rear);
-    const at = q.pair ? [-0.88, 0.88] : [0], w = q.pair ? 0.98 : 1.0;
+    const at = q.pair ? [-0.78, 0.78] : [0], w = q.pair ? 0.94 : 1.04;
     for (const e of at) {
       glass(c + e, w, W0 + 0.12, W0 + 2.0); glass(c + e, w, W0 + 3.2, W0 + 5.05); glass(c + e * 0.8, q.pair ? 0.86 : 0.9, SP + 0.35, q.pair ? SP + 1.75 : spring - 0.02, true);
       if (l < 2) { paint([0.36, 0.25, 0.17], 1); k.wall('roofkit', c + e - 0.38, c + e + 0.38, W0 + 2.18, W0 + 3.02, G + 0.004); paint(null, 1); k.poly(TERRA, ([[-0.1, 2.24], [0.1, 2.24], [0.24, 2.62], [0.12, 2.96], [-0.12, 2.96], [-0.24, 2.62]] as P2[]).map(([a, b]): V3 => [c + e + a, W0 + b, G + 0.012]), [0, 0, 1]); }
