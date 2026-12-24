@@ -24,7 +24,7 @@ OFFSTAGE = {
     "dlg.m02_carmen_phone": ["char.carmen_arce"],
     "dlg.m20_eleni_call": ["char.eleni_varelas"],
     "dlg.m22_lisle_call": [LISLE],
-    "dlg.m24_villalba": ["char.hector_villalba"],
+    "dlg.m24_augie": ["char.hector_villalba"],
     "dlg.m26_false_alarm": ["char.delphine_moore"],          # on a payphone
     "dlg.m27_locker": ["char.claudette_bijou"],              # on a payphone
     "dlg.m32_call": ["char.teddy_arce"],                     # on the telephone
@@ -115,7 +115,7 @@ TEXT = {
     ("contact_sheet", "o6"): "Tail Lisle to the Pennsylvania, 33rd",
     ("the_club", "o3"): "Hand Claudette her turn",
     ("the_club", "o5b"): "Fight off Lonnie's boys",
-    ("five_am", "o2c"): "Beat the Carriers to Sixth Avenue",
+    ("five_am", "o2c"): "Beat the Carriers to Sixth & 38th",
     ("five_am", "o2d"): "Take Moretti's cash box back",
     ("yes", "o1"): "Talk to Prentiss by the elevator",
     ("yes", "o8"): "Talk to Mayhew again at the bar",
