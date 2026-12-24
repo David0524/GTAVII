@@ -111,7 +111,7 @@ export function createCastStage(d: CastStageDeps) {
   };
 
   /** him into the car seat he has, if he has one */
-  const inCar = (a: Actor) => { const q = d.seat?.(a.who); if (!q) return false; const e = q.at.elements; a.at = { x: e[12], y: e[13], z: e[14], yaw: Math.atan2(-e[8], -e[10]), car: true }; a.ch?.setSeat(q.at, { hip: true, clip: q.clip }); return true; };
+  const inCar = (a: Actor) => { const q = d.seat?.(a.who); if (!q) return false; const e = q.at.elements; a.at = { x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), car: true }; a.ch?.setSeat(q.at, { hip: true, clip: q.clip }); return true; };
   /** places for a scene's people; null: not yet (the room isn't built, the street isn't loaded) */
   const place = (s: Scene): boolean => {
     const pl = d.player();
@@ -191,7 +191,8 @@ export function createCastStage(d: CastStageDeps) {
         if (!a.ch) continue;
         const p = a.ch.object.position, far = Math.hypot(p.x - pl.x, p.z - pl.z);
         if (a.ending && (far > FAR || (a.scene.room && !d.inside(a.scene.room)))) { leave(a); continue; }
-        if (!!a.at?.car !== !!d.seat?.(a.who) && !inCar(a)) { a.ch.setSeat(null); a.at = null; if (!place(a.scene)) a.at = { x: p.x, y: d.road(p.x, p.z), z: p.z, yaw: 0 }; const q = a.at as V3; p.set(q.x, q.y, q.z); } // got in, or out
+        // each frame, like the player at the wheel: the car settles on its springs after it is put down
+        if ((a.at?.car || d.seat?.(a.who)) && !inCar(a)) { a.ch.setSeat(null); a.at = null; if (!place(a.scene)) a.at = { x: p.x, y: d.road(p.x, p.z), z: p.z, yaw: 0 }; const q = a.at as V3; p.set(q.x, q.y, q.z); } // got in, or out
         if (!a.cast?.down) a.ch.lookAt((a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + 1.55, pl.z) : null);
         if (far < 90) a.ch.update(dt);
       }

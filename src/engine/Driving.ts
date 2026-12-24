@@ -64,6 +64,10 @@ export function carState(v: Vehicle): MissionCar['state'] {
   return (e.fuelEnabled && e.fuel <= 0.05) || (e.batteryCharge <= 0.15 && Math.abs(v.speed) < 3) ? 'dead' : 'ok'; // rolling faster, it push-starts
 }
 
+/** Where somebody sits, looking where the car goes: vehicles face -Z, bodies +Z (unturned, everybody sat with his back to the windshield).
+ *  8 cm into the cushion: at the seat's own height the crown of a tall man came through a sedan's roof. */
+export const seatFacing = (v: { seatPose(s: 'driver' | 'passenger'): THREE.Matrix4 }, seat: 'driver' | 'passenger') => v.seatPose(seat).multiply(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, -0.08, 0));
+
 export class Driving {
   /** the car being driven, or null on foot */
   car: Owned | null = null;
@@ -219,7 +223,7 @@ export class Driving {
   sceneCarGone(id: string) { if (this.riding(id)) this.getOut(); this.releaseRole(SCENE + id); }
   private isScene(o: Owned) { return !!this.roleOf.get(o)?.startsWith(SCENE); }
   /** a seat of a scene car, in the world (Character.setSeat with the hip point); null: no such car */
-  scenePose(id: string, seat: 'driver' | 'passenger'): THREE.Matrix4 | null { const o = this.roleCars.get(SCENE + id); return o && this.cars.includes(o) ? o.v.seatPose(seat) : null; }
+  scenePose(id: string, seat: 'driver' | 'passenger'): THREE.Matrix4 | null { const o = this.roleCars.get(SCENE + id); return o && this.cars.includes(o) ? seatFacing(o.v, seat) : null; }
   /** a cutscene with a car of its own: ours is not drawn beside it */
   hideSceneCars(on: boolean) { for (const [r, o] of this.roleCars) if (r.startsWith(SCENE)) o.v.object.visible = !on; }
   /** the player gets in beside the driver */
@@ -231,7 +235,7 @@ export class Driving {
   getOut(): THREE.Vector3 | null {
     const o = this.rides; if (!o) return null; this.rides = null;
     const door = o.v.entryPoints().doors.find((e) => e.seat === 'passenger')?.door ?? o.v.object.position.clone();
-    this.d.seat(null); this.d.player.collider.setEnabled(true); this.d.player.teleport(door.x, heightAt(door.x, door.z) + 0.2, door.z, o.v.object.rotation.y); return door;
+    this.d.gameplay()?.setContext({ vehicle: null }); this.d.seat(null); this.d.player.collider.setEnabled(true); this.d.player.teleport(door.x, heightAt(door.x, door.z) + 0.2, door.z, o.v.object.rotation.y); return door;
   }
   /** push a pose sideways off a kerb face (rays left and right at wheel height) to `clear` from its centre */
   private clearKerb(pose: { x: number; z: number; yaw: number }, clear: number) {
@@ -404,11 +408,11 @@ export class Driving {
   update(dt: number, night: number, cam: THREE.PerspectiveCamera) {
     const o = this.car, r = this.rides;
     if (r) {
-      const p = r.v.object.position; this.d.seat(r.v.seatPose('passenger'), true); this.d.player.teleport(p.x, p.y, p.z, r.v.object.rotation.y);
-      this.d.gameplay()?.setContext({ speed: 0, vehicleYaw: r.v.object.rotation.y }); this.chase(dt, cam, r.v);
+      const p = r.v.object.position; this.d.seat(seatFacing(r.v, 'passenger'), true); this.d.player.teleport(p.x, p.y, p.z, r.v.object.rotation.y);
+      this.d.gameplay()?.setContext({ vehicle: { id: r.v.id, vclass: r.vclass, seat: 'passenger' } as never, speed: 0, vehicleYaw: r.v.object.rotation.y }); this.chase(dt, cam, r.v);
     } else if (o) {
       const p = o.v.object.position;
-      const seat = o.v.seatPose('driver');
+      const seat = seatFacing(o.v, 'driver');
       this.d.seat(seat);
       // hands on the real rim (vehicles steeringWheelPose: centre/axis/up/radius in world space; the rim turns with steer)
       if (this.d.wheel) {

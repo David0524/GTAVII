@@ -125,6 +125,6 @@ test('somebody given a car seat waits in it, also when he was standing by; out o
     spawn: async () => ({ object: o, setDowned: () => {}, update: () => {}, dispose: () => {}, act: () => {}, lookAt: () => {}, setSeat: (m: THREE.Matrix4 | null) => { sat.push(m); } }) } as never);
   const tick = async () => { for (let i = 0; i < 3; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
   seats.set('char.m', new THREE.Matrix4().makeRotationY(1).setPosition(4.5, 0.6, 1)); s.stage([{ who: 'char.m', pose: 'sit' }], { x: 7, z: 0 }, null); await tick();
-  assert.ok(sat.at(-1), 'in the seat'); assert.ok(Math.abs(s.where('char.m')!.x - 4.5) < 1e-6); const n = sat.length; await tick(); assert.equal(sat.length, n, 'and left alone there');
+  assert.ok(sat.at(-1), 'in the seat'); assert.ok(Math.abs(s.where('char.m')!.x - 4.5) < 1e-6); seats.set('char.m', new THREE.Matrix4().makeRotationY(1).setPosition(4.5, 0.4, 1)); await tick(); assert.equal(sat.at(-1)!.elements[13], 0.4, 'the car settles on its springs, and he with it');
   seats.clear(); await tick(); assert.equal(sat.at(-1), null); assert.ok(Math.abs(s.where('char.m')!.y - 0.15) < 1e-6 && s.where('char.m')!.x >= 6, 'on the sidewalk');
 });

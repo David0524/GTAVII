@@ -147,6 +147,7 @@ test("a scene's car (M25): not to be taken, the player rides in it without contr
   assert.equal(d.takenParked.size, 1, "the sim's own car on that spot is not drawn through it");
   Object.assign(player.pos, { x: 4, z: 2 }); assert.equal(d.nearestCar(), null, 'nobody is offered it');
   assert.ok(d.scenePose('m25', 'driver')); assert.equal(d.scenePose('other', 'driver'), null);
+  { const e = d.scenePose('m25', 'driver')!.elements; assert.ok(e[10] < -0.99 && Math.abs(e[12] - 4.6) < 1e-6, 'he looks where the car goes (cars face -Z, people +Z), in his own seat'); }
   assert.equal(d.ride('other'), false); assert.equal(d.ride('m25'), true); assert.ok(d.driving && !d.car && !player.solid && !player.active);
   assert.equal(d.useInCar(), 'moving', 'no way out by himself'); assert.ok(d.driving);
   const out = d.getOut()!; assert.ok(out.x > 5, 'the passenger side'); assert.ok(!d.driving && player.solid); assert.equal(seats.at(-1), null);
