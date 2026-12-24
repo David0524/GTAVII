@@ -22,3 +22,8 @@ Everything below has to land in one merge. Any part alone leaves holes, double w
 - **The General Post Office's steps** (`herald/postoffice.ts`) stand on the sidewalk in front of the building line, 87 m long and about 10 m deep: x from
   -909.3 to about -899, z from -786.8 to -699.7, rising 4.7 m over the base to the portico's floor, with solid blocks at both ends (about 2.5 m wide).
   There is no collider there yet: until there is, people walk through them. A ramp is enough. The walk between the steps and the curb stays about 10 m wide.
+
+## The Garden's lobby light
+
+`garden.ts` lays an additive ring of light on the plaza after dusk. When the light bake carries the lobby (`tools/gi/glows/garden.json`, written by
+`tools/exteriors/gardenGlow.ts`), take that ring out in the same merge, or the plaza is lit twice.

@@ -32,7 +32,7 @@ const wash = (k: Kit, L: number, y0: number, y1: number, str: number) => { k.rgb
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, zi] = r[i], [xj, zj] = r[j]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
 const inDrum = (x: number, z: number) => Math.hypot(x - DRUM.x, z - DRUM.z) < DRUM.r;
 /** the highest neighbouring roof at a point (0: open ground) */
-const over = (x: number, z: number, but?: P2[]) => Math.max(inDrum(x, z) ? DRUM.rim : 0, ...GARDEN_BLOCKS.map(([h, r]) => (r !== but && inRing(r, x, z) ? h : 0)));
+export const over = (x: number, z: number, but?: P2[]) => Math.max(inDrum(x, z) ? DRUM.rim : 0, ...GARDEN_BLOCKS.map(([h, r]) => (r !== but && inRing(r, x, z) ? h : 0)));
 
 function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   begin(k, lod, t, 4187); const N = lod === 2 ? 36 : 72, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
