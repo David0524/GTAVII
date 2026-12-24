@@ -5,7 +5,9 @@
  *   npx tsx tools/integration/timing.ts --dist=<dist> --out=<file.json> --tier=low --frames=900 [--q=extra&params]
  *
  * The route runs twice: once for real, then again with every GL draw dropped (PERF's method, tools/perf/budget.ts), which leaves the
- * main thread alone. Pixel work is the difference. The ten slowest frames of the first run are listed with what happened in them.
+ * main thread alone. Pixel work is the difference. Timed runs carry no hooks: one clock pair a frame round the animation callbacks,
+ * nothing on GL until the draws are dropped. --events is a run of its own that counts links and uploads, for the ten slowest frames and
+ * what happened in them; its milliseconds are not to be compared.
  *
  * On a software renderer this is the cost of a test run on this machine, not a frame rate on a graphics card.
  */
@@ -35,11 +37,14 @@ let errors = 0; const errorText: string[] = []; page.on('pageerror', (e) => { er
 await page.addInitScript('globalThis.__name = (f) => f;');
 // headless Chromium floods a page with mouse events once the mouse is locked, and frames collapse (PERF): never let it lock, and count who asked
 await page.addInitScript(`globalThis.__lockAsked = 0; Element.prototype.requestPointerLock = function () { globalThis.__lockAsked++; return Promise.resolve(); };`);
-// what the page does in a frame: ms inside animation callbacks, GL uploads and links with the ms they held the main thread; __nogpu drops the draws
+// timed runs: only the ms inside animation callbacks
 await page.addInitScript(() => {
-  const g = globalThis as any, E = (g.__ev = { cpu: 0, links: 0, tex: 0, texKB: 0, buf: 0, bufKB: 0, glMs: 0, ask: 0, askMs: 0 }), G = WebGL2RenderingContext.prototype as any; g.__nogpu = false;
-  const raf = g.requestAnimationFrame.bind(g); g.requestAnimationFrame = (f: FrameRequestCallback) => raf((t: number) => { const a = performance.now(); try { f(t); } finally { E.cpu += performance.now() - a; } });
-  for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const o = G[m]; G[m] = function (...a: any[]) { return g.__nogpu ? undefined : o.apply(this, a); }; }
+  const g = globalThis as any, E = (g.__ev = { cpu: 0 }), raf = g.requestAnimationFrame.bind(g);
+  g.requestAnimationFrame = (f: FrameRequestCallback) => raf((t: number) => { const a = performance.now(); try { f(t); } finally { E.cpu += performance.now() - a; } });
+});
+// --events: links and uploads with the ms they held the main thread
+if (opt.events) await page.addInitScript(() => {
+  const g = globalThis as any, E = Object.assign(g.__ev, { links: 0, tex: 0, texKB: 0, buf: 0, bufKB: 0, glMs: 0, ask: 0, askMs: 0 }), G = WebGL2RenderingContext.prototype as any;
   const wrap = (m: string, note: (a: any[]) => void) => { const o = G[m]; if (o) G[m] = function (...a: any[]) { const t = performance.now(), v = o.apply(this, a); E.glMs += performance.now() - t; note(a); return v; }; };
   const bytes = (a: any[]) => { for (const x of a) if (x?.byteLength) return x.byteLength; return 0; };
   for (const m of ['texImage2D', 'texImage3D', 'texSubImage2D', 'texSubImage3D', 'compressedTexImage2D', 'compressedTexImage3D', 'compressedTexSubImage2D', 'compressedTexSubImage3D', 'generateMipmap']) wrap(m, (a) => { E.tex++; E.texKB += bytes(a) / 1024; });
@@ -55,7 +60,10 @@ const drive = (real: boolean) => page.evaluate(async ({ poses, real }) => {
   const g = globalThis as any, T = g.__T74, E = g.__ev, half = Math.ceil(poses.length / 2), F: Record<string, number>[] = []; let night = false;
   const nums = (p: string, o: any) => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => typeof v === 'number').map(([k, v]) => [p + k, v as number]));
   const look = () => ({ ...E, heap: (performance as any).memory?.usedJSHeapSize / 1048576, ...nums('world.', T.world?.stats), ...nums('heroes.', T.world?.heroes?.stats), ...nums('links.', T.links?.stats) }) as Record<string, number>;
-  T.worldClock.minutes = 13 * 60; g.__nogpu = !real; const wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
+  T.worldClock.minutes = 13 * 60;
+  // the draws are dropped by an empty function, put in only now: the real run calls GL untouched
+  const G = WebGL2RenderingContext.prototype as any, DR = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements'], own = DR.map((m) => G[m]); if (!real) for (const m of DR) G[m] = () => undefined;
+  const wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
   if (!real) { T.setCamera(...poses[0]); await wait(20); }
   const start = performance.now(); let last = start, was = look();
   for (let k = 0; k < poses.length; k++) {
@@ -64,7 +72,7 @@ const drive = (real: boolean) => page.evaluate(async ({ poses, real }) => {
     const now = performance.now(), is = look(), f: Record<string, number> = { k, ms: now - last, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles };
     for (const x of Object.keys(is)) { const d = is[x] - (was[x] ?? 0); if (d) f[x] = +d.toFixed(2); } F.push(f); last = now; was = is;
   }
-  g.__nogpu = false;
+  DR.forEach((m, i) => { G[m] = own[i]; });
   const q = (x: string, p: number, l = F) => { const a = l.map((f) => f[x] ?? 0).sort((u, v) => u - v); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; }, mean = (x: string) => F.reduce((s, f) => s + (f[x] ?? 0), 0) / F.length;
   return { routeS: (performance.now() - start) / 1000, msMean: mean('ms'), msMedian: q('ms', 0.5), msP95: q('ms', 0.95), msDay: q('ms', 0.5, F.slice(0, half)), msNight: q('ms', 0.5, F.slice(half)), cpuMedian: q('cpu', 0.5), cpuMean: mean('cpu'), cpuP95: q('cpu', 0.95), cpuDay: q('cpu', 0.5, F.slice(0, half)), cpuNight: q('cpu', 0.5, F.slice(half)), bufKB: q('bufKB', 0.5), draws: q('draws', 0.5), tris: q('tris', 0.5),
     worst: [...F].sort((x, y) => y.ms - x.ms).slice(0, 10), quality: T.quality, mouseLocked: !!document.pointerLockElement, lockAsked: g.__lockAsked, guard: T.frameGuard?.total ?? null };
@@ -73,5 +81,5 @@ const r = await drive(true), main = await drive(false);
 const cdp = await page.context().newCDPSession(page); await cdp.send('HeapProfiler.collectGarbage'); const heapMB = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
 const res = { dist: DIST, tier: TIER, frames: N, loadS: +loadS.toFixed(1), ...r, main, totalS: +(loadS + r.routeS).toFixed(1), heapMB, errors, errorText, missing: [...missing] };
 fs.writeFileSync(opt.out, JSON.stringify(res, null, 1));
-console.log(`${path.basename(DIST)} ${TIER}: load ${res.loadS} s, ${N} frames in ${r.routeS.toFixed(1)} s = ${(r.msMean / 1000).toFixed(3)} s a frame (median ${(r.msMedian / 1000).toFixed(3)}, day ${(r.msDay / 1000).toFixed(3)}, night ${(r.msNight / 1000).toFixed(3)}), main thread alone ${main.cpuMedian.toFixed(1)} ms (mean ${main.cpuMean.toFixed(1)}, day ${main.cpuDay.toFixed(1)}, night ${main.cpuNight.toFixed(1)}, buffers ${(main.bufKB / 1024).toFixed(2)} MB a frame), whole run ${res.totalS} s, draws ${r.draws}, tris ${(r.tris / 1e6).toFixed(2)}M, heap ${heapMB} MB, page errors ${errors}${errors ? ` (${errorText[0].slice(0, 160)})` : ''}, frame errors ${r.guard}, missing ${missing.size}, mouse locked ${r.mouseLocked} (asked ${r.lockAsked})`);
+console.log(`${path.basename(DIST)} ${TIER}: load ${res.loadS} s, ${N} frames in ${r.routeS.toFixed(1)} s = ${(r.msMean / 1000).toFixed(3)} s a frame (median ${(r.msMedian / 1000).toFixed(3)}, day ${(r.msDay / 1000).toFixed(3)}, night ${(r.msNight / 1000).toFixed(3)}), main thread alone ${main.cpuMedian.toFixed(1)} ms (mean ${main.cpuMean.toFixed(1)}, day ${main.cpuDay.toFixed(1)}, night ${main.cpuNight.toFixed(1)}, ${opt.events ? `COUNTING RUN, times not to be compared; buffers ${(main.bufKB / 1024).toFixed(2)} MB a frame` : 'no hooks'}), whole run ${res.totalS} s, draws ${r.draws}, tris ${(r.tris / 1e6).toFixed(2)}M, heap ${heapMB} MB, page errors ${errors}${errors ? ` (${errorText[0].slice(0, 160)})` : ''}, frame errors ${r.guard}, missing ${missing.size}, mouse locked ${r.mouseLocked} (asked ${r.lockAsked})`);
 await Promise.race([browser.close(), new Promise((x) => setTimeout(x, 15_000))]); srv.close(); srv.closeAllConnections(); process.exit(r.mouseLocked ? 1 : 0); // a locked run does not count
