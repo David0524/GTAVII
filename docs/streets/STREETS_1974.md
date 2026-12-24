@@ -17,7 +17,7 @@ and the squares were drawn from the game's own ground (`tools/streets/plan.ts`, 
 |---|---|---|---|---|---|---|
 | 1 | **W 33rd St, Seventh to Eighth** ([drawing](plan/garden.png)) | no roadway for the whole block (274 m), all sidewalk | an ordinary street, one-way west, curb to curb as the blocks either side (10.4 m) | closed as a trial in July 2015, Plaza33 finished 2024: [Streetsblog 2015](https://nyc.streetsblog.org/2015/08/11/eyes-on-the-street-33rd-street-plaza-comes-to-life), [2024](https://nyc.streetsblog.org/2024/06/26/33rd-street-by-penn-station-completes-decad-long-transformation-into-plaza33) | open: inferred, strong. Westbound: believed, see "Directions" | **M** |
 | 2 | **Broadway through Herald Square, W 35th to W 33rd** ([drawing](plan/herald.png)) | roadway stops at 35th and starts again above 33rd; about 165 m missing, sidewalk instead | Broadway ran straight through and crossed Sixth at 34th, one-way south | closed 2009; a photo from 2008 shows it open: [DOT workshop 2019, slide 11](https://www.nyc.gov/html/dot/downloads/pdf/herald-greeley-workshop-jan2019.pdf); one-way since 1957: [Wikipedia, citing the Times](https://en.wikipedia.org/wiki/Broadway_(Manhattan)) | open and direction: inferred, strong. Lanes and the triangles' curbs in 1974: not found | **L** |
-| 3 | **Broadway across Fifth, W 25th to E 23rd** ([drawing](plan/madison.png)) | Broadway curls into Fifth above 24th and leaves it again on a short link: the 2008 layout | the two avenues crossed on open asphalt between 24th and 23rd; Worth Square was an island between them, 25th to about 24th; W 25th crossed both | DOT's measured plan of the state before 2008: [slide 17](https://www.nyc.gov/html/dot/downloads/pdf/madisonsq-ppt.pdf) (3 March 2008) | inferred. Leave out that plan's hatching, bollards and bike lane | **L** |
+| 3 | **Broadway across Fifth, W 25th to E 23rd** ([drawing](plan/madison.png)) | Broadway curls into Fifth above 24th and leaves it again on a short link: the 2008 layout | the two avenues crossed on open asphalt between 24th and 23rd; Worth Square was an island between them, 25th to about 24th; W 25th crossed both | DOT's measured plan of the state before 2008: [slide 17](https://www.nyc.gov/html/dot/downloads/pdf/madisonsq-ppt.pdf) (3 March 2008) | inferred; islands documented for 1979, see below. Leave out the hatching, bollards and bike lane | **L** |
 | 4 | **Pershing Square: Park Ave's side roads, 41st to 42nd** ([drawing](plan/gct.png)) | park and paths on both sides of the viaduct | both open to cars; west side south, east side north | plazas 2013 and 2019: [DOT, February 2025](https://www.nyc.gov/html/dot/downloads/pdf/park-ave-40-st-41-st-feb2025.pdf); closing the west side was first proposed in 1987: [Wikipedia](https://en.wikipedia.org/wiki/Pershing_Square,_Manhattan) | open: inferred, strong. Directions: believed | **M** |
 | 5 | **Vanderbilt Ave, 42nd to 43rd** (same drawing) | no roadway, five planters | open | closed September 2016; one northbound lane in 2015: [One Vanderbilt FEIS, 2015](https://www.nyc.gov/assets/planning/download/pdf/applicants/env-review/vanderbilt/10_feis.pdf) | open: inferred. Direction in 1974 not found; northbound proposed | **M** |
 | 6 | **W 27th St at Seventh, FIT** ([drawing](plan/fit.png)) | a building stands across the roadway just west of Seventh | open street, no building over it | the buildings that bridge it were finished in 1977: [NYC Urbanism](https://www.nycurbanism.com/brutalnyc/2017/1/22/fashion-institute-of-technology) | inferred. Building site or older houses in 1974: not found | **M**, exteriors 3 |
@@ -89,7 +89,18 @@ through it by the bot, and the missions that pass there.
 
 `tools/streets/plan1974.ts <name>` lays a street back into the finished chunks (ground, center line, paint, crosswalks); without `--write` it only reports.
 
-- **W 33rd** ([drawing](plan/w33_74.png)): ready. 2,642 m2 of roadway in two chunks, no building touched, the Garden's sawhorses and booths stay on the sidewalk;
-  two baskets move 2.6 m back.
-- **Madison Square** ([drawing](plan/mad74.png)): proposal. Broadway's line follows the fronts on its west side, which still stand at its old angle; the islands above
-  23rd are read by eye off the 2008 plan, to about 1.5 m. Not settled: the lane along the park from 26th to 24th (kept as it is today) and the bend in Broadway south of 23rd.
+- **W 33rd** ([drawing](plan/w33_74.png)): **laid** (2401b7de8), 2,642 m2 of roadway, no building touched; the sim rebuilds its lanes on top.
+- **Madison Square** ([drawing](plan/mad74.png)): plan, not laid. Its curbs are traced from the city's aerial photo of 1996, put over the map by its coordinates
+  (Worth Square's lawn falls on the map's to 1 m; photo tiles: `Ortho_1996_Mosaic`, tiles.arcgis.com, city of New York; looked at, not used in the game).
+
+  | Seen | Where, when |
+  |---|---|
+  | two raised islands above 23rd: a wedge, about 12 m wide at 23rd and 45 m long, and a sliver about 4 m wide | [photograph of 1979](https://npgallery.nps.gov/NRHP/GetAsset/NHLS/79001603_photos), aerial of 1996, DOT plan of 2008 |
+  | lamp or signal pole and a diamond marker on each island's north nose, a signal on the sliver | 1979 |
+  | Worth Square an island from 25th to just above 24th, monument in a lawn, bare paving south of it | 1996 |
+  | no lane along the park: the park's west curb is Fifth's east curb, bending to Broadway below 25th, about 4 m of sidewalk along the park | 1996, 2008 |
+  | striped asphalt (chevrons), ladder crosswalks at 24th | 1996 |
+
+  Guessed: that both islands stood in 1974 already (likely since the one-way changes of 1963 to 1966); the curbs of 1996 for those of 1974; plain two-line
+  crosswalks and simple closing lines at the noses in place of 1996's chevrons and ladder bars. Nothing seen of a policeman's stand; the aerial of 1951 is too
+  blurred to show islands. Not settled: the bend in Broadway south of 23rd.

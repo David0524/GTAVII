@@ -12,23 +12,47 @@ import { bufferLines, difference, intersect, union } from '../pipeline/clip';
 type P = [number, number]; type Poly = P[][];
 interface Street { n: string; c: string; w: number; o: number; p: number[] }
 export interface Patch {
-  /** center lines to add, paved to their width */ streets: Street[];
+  /** center lines to add, paved to their width; `bare`: without the usual dashes and crosswalks */ streets: (Street & { bare?: boolean })[];
+  /** paint read off a photograph: dashes along a line, or solid lines `w` wide */ dashes?: P[][]; lines?: { w: number; at: P[] }[];
   /** today's center lines to take out: name and first point */ drop?: [string, number, number][];
   /** roadway that goes back to sidewalk, before anything is paved */ close?: Poly[];
+  /** where today's paint goes */ wipe?: Poly[];
   /** open asphalt besides the streets' own strips */ pave?: Poly[];
   /** kept as sidewalk inside the new roadway */ islands?: Poly[];
 }
 const box = (x0: number, z0: number, x1: number, z1: number): Poly => [[[x0, z0], [x1, z0], [x1, z1], [x0, z1]]];
+/** where Fifth and W 24th meet: Broadway passes through the same point, so that the sim makes one crossing of it */
+const CROSS: P = [-18.6, -116.1];
 export const PATCHES: Record<string, Patch> = {
   // beside the Garden, Seventh to Eighth: from the end of the block to the east to the start of the one to the west, one-way west
   w33: { streets: [{ n: 'West 33rd Street', c: 'residential', w: 10.4, o: 1, p: [-605.3, -824.5, -879.3, -823.5] }] },
-  // Madison Square before 2008, after the measured plan in the city's own presentation (3 March 2008, slide 17; read by eye, about 1.5 m): Broadway
-  // keeps its line past Worth Square, as the fronts on its west side still show (4 m of sidewalk before them), and crosses Fifth on open asphalt between 24th and 23rd. PROPOSAL, for the other chats to answer
+  // Madison Square as it was before 2008. Curbs traced from the city's aerial photo of 1996, laid over this map by its coordinates (Worth Square's lawn falls
+  // on ours to 1 m). SEEN: the two islands above 23rd stand in a photograph of 1979. GUESSED: that they stood in 1974; paint kept to dashes, plain crosswalks
+  // and the lines that close on the islands' noses, without 1996's chevrons and ladder bars.
   madison: {
-    drop: [['Broadway', -18.6, -144.9]], close: [box(-80, -188.8, -27.3, -121.4)],
-    streets: [{ n: 'Broadway', c: 'secondary', w: 15, o: 1, p: [-67.4, -194, -55.5, -168, -39.5, -132, -29, -108, -8, -76, 12, -49, 25.4, -31.8] }],
-    pave: [[[[-12, -124], [-2, -124], [10, -92], [22, -41], [6, -41], [-9, -72], [-12, -78]]]],
-    islands: [[[[-11.3, -41.2], [5.8, -41.2], [-9, -71]]], [[[14.8, -42.4], [18.5, -42.4], [16.4, -57], [15.6, -57]]]],
+    drop: [['Broadway', -18.6, -144.9], ['', -18.2, -251], ['', -11, -201.7], ['', -10.9, -194.1], ['West 25th Street', -10.9, -194.1], ['Broadway', -8.6, -125.8], ['Broadway', -4, -116.9], ['Broadway', 4.4, -103.4]],
+    close: [box(-80, -188.8, 40, -41.2), box(-10, -262, 6, -188.8)],
+    wipe: [box(-30, -262, -8, -222)],
+    streets: [
+      { n: 'Broadway', c: 'secondary', w: 13, o: 1, p: [-67.4, -194, -55.5, -168, -39.5, -132, ...CROSS], bare: true },
+      { n: 'Broadway', c: 'secondary', w: 13, o: 1, p: [...CROSS, -8, -104, -1.5, -95], bare: true },
+      { n: 'Broadway', c: 'secondary', w: 8.8, o: 1, p: [-1.5, -95, 8.3, -45, 25.4, -31.8], bare: true },
+      { n: 'Broadway', c: 'secondary', w: 9.2, o: 1, p: [-1.5, -95, 8.7, -87, 22.6, -45, 25.4, -31.8], bare: true },
+    ],
+    pave: [
+      [[[-46.4, -130.7], [-33.5, -109], [-27.1, -92], [-27.1, -39.8], [29, -39.8], [27, -48], [18.5, -74], [9.3, -101], [3, -125], [-3.6, -143], [-6, -160], [-9.3, -187], [-10, -189], [-27.1, -189], [-27.1, -147.2], [-38, -147.6], [-39.9, -150.6], [-42.5, -153]]],
+      box(-81, -121.1, -27, -110.7),
+    ],
+    islands: [
+      [[[-54.3, -181.5], [-52, -186], [-46, -188.7], [-26.4, -188.7], [-25, -185], [-25, -150.5], [-26, -148], [-28.4, -146.9], [-35.7, -146.9], [-38.2, -148], [-39.6, -150.4]]],
+      [[[-8.8, -42.6], [3.6, -42.6], [-6.4, -87.6], [-7.3, -88.4], [-8.2, -87.6]]], [[[12.9, -42.6], [17, -42.6], [4.5, -86.6], [3.2, -87.5], [2.1, -86.6]]],
+    ],
+    dashes: [[[-22.8, -259], [-22.8, -222]], [[-18.4, -259], [-18.4, -222]], [[-14, -259], [-14, -222]], [[-20, -186], [-20, -146]], [[-14.8, -186], [-14.4, -146]], [[-10.7, -123], [-6.4, -102], [-2.4, -82], [8, -48]], [[-3.2, -123], [1.4, -103], [9.6, -83], [21.6, -48]], [[-27, -112], [-23.4, -92], [-21.6, -77], [-21.6, -48]], [[-15.4, -82], [-15.2, -48]], [[-60.5, -180], [-41, -134]]],
+    lines: [
+      { w: 0.15, at: [[-13, -114], [-8.4, -88.5]] }, { w: 0.15, at: [[-13, -114], [-6.6, -88.8]] }, { w: 0.15, at: [[-3.4, -109], [1.9, -87.5]] }, { w: 0.15, at: [[-3.4, -109], [4.3, -87.5]] },
+      ...[-45.9, -42.9].flatMap((z) => [[-27.1, -9], [3.2, 12.4], [16.6, 27.6]].map(([a, b]) => ({ w: 0.3, at: [[a, z], [b, z]] as P[] }))),
+      ...[0, 3].flatMap((o) => [{ w: 0.3, at: [[-24.6, -143.6 + o], [-3.4 + o * 0.35, -143.6 + o]] as P[] }, { w: 0.3, at: [[-45.6 + o * 0.35, -129.4 + o], [-29.5, -128.6 + o]] as P[] }]),
+    ],
   },
 };
 
@@ -38,10 +62,17 @@ const within = ([x, z]: P, l: Poly[]) => l.some((p) => p.reduce((s, r) => { for 
 const bufferClose = (l: Poly[]) => union([...l, ...bufferLines(l.map((p) => ({ half: 3, pts: [...p[0], p[0][0]] })))]);
 const total = (l: Poly[]) => l.reduce((s, p) => s + area(p), 0);
 
+/** the photographed paint as strokes */
+function drawn(p: Patch): { kind: number; width: number; pts: P[] }[] {
+  const out: { kind: number; width: number; pts: P[] }[] = (p.lines ?? []).map((l) => ({ kind: PaintKind.CrosswalkLine, width: l.w, pts: l.at }));
+  for (const l of p.dashes ?? []) { let skip = 0; for (let k = 1; k < l.length; k++) { const [a, b] = [l[k - 1], l[k]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (t: number): P => [a[0] + ((b[0] - a[0]) * t) / L, a[1] + ((b[1] - a[1]) * t) / L]; let t = skip; for (; t + 3.05 <= L; t += 12.2) out.push({ kind: PaintKind.LaneDash, width: 0.11, pts: [at(t), at(t + 3.05)] }); skip = Math.max(0, t - L); } }
+  return out;
+}
+
 export function paintOf(streets: Street[], all: Street[]): { kind: number; width: number; pts: P[] }[] {
   const out: { kind: number; width: number; pts: P[] }[] = [], near = (a: P, b: P) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5;
   for (const s of streets) {
-    const pts: P[] = []; for (let i = 0; i < s.p.length; i += 2) pts.push([s.p[i], s.p[i + 1]]);
+    if ((s as { bare?: boolean }).bare) continue; const pts: P[] = []; for (let i = 0; i < s.p.length; i += 2) pts.push([s.p[i], s.p[i + 1]]);
     // the streets it meets at either end: how far the crossing reaches
     const cross = (e: P) => Math.max(s.w, ...all.filter((q) => q.p.some((_, i) => i % 2 === 0 && near([q.p[i], q.p[i + 1]], e))).map((q) => q.w));
     const L = pts.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1]), 0), at = (t: number): { p: P; u: P } => { let k = 1; while (k < pts.length - 1) { const l = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (t <= l) break; t -= l; k++; } const a = pts[k - 1], b = pts[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u: P = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { p: [a[0] + u[0] * t, a[1] + u[1] * t], u }; };
@@ -61,21 +92,25 @@ export function splice(old: Uint8Array, ground: WGround[], paint: WPaint[], i: n
   return w.bytes();
 }
 
-export function apply(patch: Patch, dir = 'public/data') {
+/** every outline the same way round: the clipper lets two that run against each other cancel out */
+const round = (l?: Poly[]) => l?.map((p) => p.map((r) => (r.reduce((a, q, i) => { const o = r[(i + r.length - 1) % r.length]; return a + o[0] * q[1] - q[0] * o[1]; }, 0) < 0 ? [...r].reverse() : r)));
+
+export function apply(given: Patch, dir = 'public/data') {
+  const patch: Patch = { ...given, close: round(given.close), pave: round(given.pave), islands: round(given.islands), wipe: round(given.wipe) };
   const file = `${dir}/streets.json`, streets = JSON.parse(fs.readFileSync(file, 'utf8')) as Street[], world = JSON.parse(fs.readFileSync(`${dir}/world.json`, 'utf8')), S = world.chunkSize as number;
   const add = patch.streets.filter((s) => !streets.some((q) => q.n === s.n && String(q.p) === String(s.p))), lines = patch.streets.map((s) => ({ half: s.w / 2, pts: s.p.flatMap((_, i) => (i % 2 ? [] : [[s.p[i], s.p[i + 1]] as P])) }));
   const drop = (q: Street) => !!patch.drop?.some(([n, x, z]) => q.n === n && Math.hypot(q.p[0] - x, q.p[1] - z) < 0.2), kept = streets.filter((q) => !drop(q)), close = patch.close ?? [];
-  const laid = union([...bufferLines(lines), ...(patch.pave ?? [])]), strip = patch.islands?.length ? difference(laid, patch.islands) : laid, touched = patch.close || patch.pave ? bufferClose([...(patch.pave ?? []), ...close]) : [], strokes = add.length ? paintOf(add, kept) : [], chunks = new Map<string, Uint8Array>(); let paved = 0;
+  const laid = union([...bufferLines(lines), ...(patch.pave ?? [])]), strip = patch.islands?.length ? difference(laid, patch.islands) : laid, touched = patch.close || patch.pave ? union([...bufferClose([...(patch.pave ?? []), ...close]), ...(patch.wipe ?? [])]) : [], strokes = add.length ? [...paintOf(add, kept), ...drawn(patch)] : [], chunks = new Map<string, Uint8Array>(); let paved = 0;
   for (const c of world.chunks as { key: string; i: number; j: number }[]) {
     const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S, h = S / 2, square: Poly = [[[ox - h, oz - h], [ox + h, oz - h], [ox + h, oz + h], [ox - h, oz + h]]], here = intersect(strip, [square]), shut = close.length ? intersect(close, [square]) : [], isles = patch.islands?.length ? intersect(patch.islands, [square]) : []; if (!here.length && !shut.length) continue;
     const bytes = new Uint8Array(fs.readFileSync(`${dir}/chunks/${c.key}.bin`)), d = readChunk(bytes.buffer.slice(0)), polys = (kind: number): Poly[] => d.ground.filter((g) => g.kind === kind).map((g) => g.rings.map((r) => Array.from({ length: r.length / 2 }, (_, k) => [r[2 * k] + ox, r[2 * k + 1] + oz] as P)));
     const under = intersect(d.buildings.filter((b) => b.minHeight < 3).map((b) => b.rings.map((r) => Array.from({ length: r.length / 2 }, (_, k) => [r[2 * k] + ox, r[2 * k + 1] + oz] as P))), here); if (total(under) > 0.5) throw new Error(`${c.key}: ${total(under).toFixed(1)} m2 of building in the new roadway`);
     const old = polys(GroundKind.Road), open = shut.length || isles.length ? difference(old, [...shut, ...isles]) : old, road = union([...open, ...here]), more = total(difference(road, old)) + total(difference(old, road)), freed = shut.length || isles.length ? difference(intersect(old, [...shut, ...isles]), here) : []; const mine = strokes.filter((s) => { const x = (s.pts[0][0] + s.pts[1][0]) / 2 - ox, z = (s.pts[0][1] + s.pts[1][1]) / 2 - oz; return x >= -h && x < h && z >= -h && z < h; }); if (more < 0.5 && !mine.length) continue; paved += more;
     const ground: WGround[] = []; for (const kind of [GroundKind.Road, GroundKind.Sidewalk, GroundKind.Park, GroundKind.Plaza, GroundKind.Lot]) for (const p of kind === GroundKind.Road ? road : kind === GroundKind.Sidewalk && freed.length ? union([...difference(polys(kind), here), ...freed]) : difference(polys(kind), here)) if (area(p) > 0.05) ground.push({ kind, rings: p.map((r) => r.map(([x, z]) => [x - ox, z - oz] as P)) });
-    const paint: WPaint[] = [...d.paint.filter((q) => { const n = q.pts.length; return !(shut.length || isles.length) || !within([(q.pts[0] + q.pts[n - 2]) / 2 + ox, (q.pts[1] + q.pts[n - 1]) / 2 + oz], touched); }).map((q) => ({ kind: q.kind, width: q.width, pts: Array.from({ length: q.pts.length / 2 }, (_, k) => [q.pts[2 * k], q.pts[2 * k + 1]] as P) })), ...mine.map((q) => ({ ...q, pts: q.pts.map(([x, z]) => [x - ox, z - oz] as P) }))];
+    const paint: WPaint[] = [...d.paint.filter((q) => { const n = q.pts.length; return !touched.length || !within([(q.pts[0] + q.pts[n - 2]) / 2 + ox, (q.pts[1] + q.pts[n - 1]) / 2 + oz], touched); }).map((q) => ({ kind: q.kind, width: q.width, pts: Array.from({ length: q.pts.length / 2 }, (_, k) => [q.pts[2 * k], q.pts[2 * k + 1]] as P) })), ...mine.map((q) => ({ ...q, pts: q.pts.map(([x, z]) => [x - ox, z - oz] as P) }))];
     chunks.set(c.key, splice(bytes, ground, paint, c.i, c.j));
   }
-  return { add, streets: [...kept, ...add], chunks, paved, strokes: strokes.length, write() { fs.writeFileSync(file, JSON.stringify([...kept, ...add])); for (const [k, b] of chunks) fs.writeFileSync(`${dir}/chunks/${k}.bin`, b); } };
+  return { add, streets: [...kept, ...add.map(({ n, c, w, o, p }) => ({ n, c, w, o, p }))], chunks, paved, strokes: strokes.length, write() { fs.writeFileSync(file, JSON.stringify(this.streets)); for (const [k, b] of chunks) fs.writeFileSync(`${dir}/chunks/${k}.bin`, b); } };
 }
 
 if (process.argv[1]?.endsWith('plan1974.ts')) {
