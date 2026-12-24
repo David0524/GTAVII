@@ -508,6 +508,269 @@
    "pace": 1.08
   },
   {
+   "file": "content/dialogue/amb_street_dq_apostrophe.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "annoyed",
+   "speaker": "npc.sign_painter",
+   "text": "Who took the apostrophe out of The Mummy's Landlord?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_apostrophe.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "dry",
+   "speaker": "npc.sign_painter",
+   "text": "Same thief who's got my K's. Use a comma. Hang it high.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_clam.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "curious",
+   "speaker": "npc.deuce_crowd",
+   "text": "The Giant Clam. What's it about?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_clam.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "flat",
+   "speaker": "npc.deuce_crowd",
+   "text": "There's a clam.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_clam.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "curious",
+   "speaker": "npc.deuce_crowd",
+   "text": "How giant?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_dentist.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "proud",
+   "speaker": "npc.deuce_crowd",
+   "text": "Dragon Meets Dentist. I've seen it twice.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_dentist.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "curious",
+   "speaker": "npc.arcade_patron",
+   "text": "Who wins?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_dentist.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "grave",
+   "speaker": "npc.deuce_crowd",
+   "text": "Nobody wins at the dentist.",
+   "priority": 5,
+   "pace": 0.88
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_district.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "hopeful",
+   "speaker": "npc.cab_fare_tourist",
+   "text": "Is this the theater district?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_district.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "dry",
+   "speaker": "npc.cab_driver",
+   "text": "Lady, this is it. The theater's mostly on the sidewalk now.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_gravediggers.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "skeptical",
+   "speaker": "npc.truck_driver",
+   "text": "Gravediggers on strike. That's a horror picture?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_gravediggers.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "dry",
+   "speaker": "npc.truck_driver",
+   "text": "My brother-in-law's in that local. That's a home movie.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_letout.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "tired",
+   "speaker": "npc.arcade_patron",
+   "text": "What time does it let out?",
+   "priority": 5,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_letout.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "dry",
+   "speaker": "npc.deuce_crowd",
+   "text": "It doesn't let out. It lets you leave.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_morning.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "sleepy",
+   "speaker": "npc.subway_rider",
+   "text": "What's playing?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_morning.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "sleepy",
+   "speaker": "npc.deuce_crowd",
+   "text": "Air-conditioning. Some kind of picture in front of it.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_mummy.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "amused",
+   "speaker": "npc.deuce_crowd",
+   "text": "This mummy's three thousand years behind on the rent.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_mummy.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "sharp",
+   "speaker": "npc.sro_resident",
+   "text": "And he's still in the building? Who's his lawyer?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_nuns.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "hurried",
+   "speaker": "npc.deuce_crowd",
+   "text": "Did we miss the start of Turnpike Nuns?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_nuns.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "dry",
+   "speaker": "npc.deuce_crowd",
+   "text": "You missed the turnpike. You're in time for the nuns.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_poet.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "sure",
+   "speaker": "npc.bookie_runner",
+   "text": "Okoro in six. I read his poem about it.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_poet.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "doubtful",
+   "speaker": "npc.deuce_crowd",
+   "text": "He rhymed 'canvas'? With what?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_poet.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "sure",
+   "speaker": "npc.bookie_runner",
+   "text": "'Kansas.' That's where he's sending the other fella.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_renaldo.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "annoyed",
+   "speaker": "npc.deuce_crowd",
+   "text": "Forty men he shoots. Never reloads. Not once.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_renaldo.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "loyal",
+   "speaker": "npc.deuce_crowd",
+   "text": "It's a western.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_renaldo.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "annoyed",
+   "speaker": "npc.deuce_crowd",
+   "text": "It's arithmetic.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_swedish.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "let down",
+   "speaker": "npc.deuce_crowd",
+   "text": "Swedish Filing Clerks. I thought it'd be, you know. Different.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_swedish.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "curious",
+   "speaker": "npc.arcade_patron",
+   "text": "What was it?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_dq_swedish.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "flat",
+   "speaker": "npc.deuce_crowd",
+   "text": "Filing. Two hours. In Swedish.",
+   "priority": 5
+  },
+  {
    "file": "content/dialogue/amb_street_feld_carolina.json",
    "id": "l1",
    "at": "lines[0]",
@@ -1113,6 +1376,132 @@
    "emotion": "tense",
    "speaker": "npc.deuce",
    "text": "Side door of the theater. It's never locked. Nothing locks.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[109]",
+   "context": "idle",
+   "emotion": "wry",
+   "speaker": "npc.deuce",
+   "text": "Line starts behind the one who's asleep.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[110]",
+   "context": "idle",
+   "emotion": "wry",
+   "speaker": "npc.deuce",
+   "text": "Don't tell me the ending. I've slept through it four times.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[111]",
+   "context": "idle",
+   "emotion": "moved",
+   "speaker": "npc.deuce",
+   "text": "The Toll Collector. Two hours of exact change. I wept.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[112]",
+   "context": "idle",
+   "emotion": "sly",
+   "speaker": "npc.deuce",
+   "text": "I only come for the clam.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[113]",
+   "context": "idle",
+   "emotion": "dry",
+   "speaker": "npc.deuce",
+   "text": "Nurse on duty, the sign says. She's watching the picture.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[114]",
+   "context": "idle",
+   "emotion": "helpful",
+   "speaker": "npc.deuce",
+   "text": "Balcony's open. Mostly. Bring a hat.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[115]",
+   "context": "idle",
+   "emotion": "pleased",
+   "speaker": "npc.deuce",
+   "text": "They ran the reels out of order. It was better.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[116]",
+   "context": "idle",
+   "emotion": "wry",
+   "speaker": "npc.deuce",
+   "text": "Popcorn's from Tuesday. Which Tuesday, they won't say.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[117]",
+   "context": "idle",
+   "emotion": "dry",
+   "speaker": "npc.deuce",
+   "text": "Death Takes the Local. Should've taken the express.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[118]",
+   "context": "idle",
+   "emotion": "wry",
+   "speaker": "npc.deuce",
+   "text": "First run, second thoughts. That's the Ballyhoo for you.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[119]",
+   "context": "idle",
+   "emotion": "helpful",
+   "speaker": "npc.deuce",
+   "text": "Front row's sticky, back row's snoring. Sit in the middle.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[120]",
+   "context": "idle",
+   "emotion": "knowing",
+   "speaker": "npc.deuce",
+   "text": "Brain Won't Move Out. I had a roommate like that.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[121]",
+   "context": "idle",
+   "emotion": "proud",
+   "speaker": "npc.deuce",
+   "text": "Sheriff of Paramus! He gets 'em all at the mall!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[122]",
+   "context": "idle",
+   "emotion": "dry",
+   "speaker": "npc.deuce",
+   "text": "Triple feature. One plot. They share it.",
    "priority": 7
   },
   {
