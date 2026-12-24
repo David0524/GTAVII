@@ -36,6 +36,7 @@ import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
+import { pickNear, TurnGate, DWELL_MS, type NearCand } from './nearPick';
 // the far LOD's decimation (meshoptimizer, MIT): ready a moment after load; templates finished before that keep LOD3
 let simplifierReady = false;
 void MeshoptSimplifier.ready.then(() => { simplifierReady = true; }).catch(() => {});
@@ -134,7 +135,8 @@ interface Template {
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
   lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number }[];
 }
-interface AgentState { /** camera distance this frame */ d?: number; /** the frame it was in the near ring */ nearFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
+interface AgentState { /** camera distance this frame */ d?: number; /** the frame it was in the near ring */ nearFrame?: number;
+  /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
   oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
@@ -150,10 +152,10 @@ interface AgentState { /** camera distance this frame */ d?: number; /** the fra
 // Oversight: 12 templates for 247 peds read as clones. 20 on phones (low), 40 / 60 / 72 on desktop tiers.
 const QUALITY = {
   // occLod0: how many interior occupants may build at LOD 0 at once (High/Ultra only: perf, Low's heap is the P0)
-  low: { templates: 20, actions: 6, near: 3, nearR: 9, midR: 30, farR: 90, occLod0: 0 },
-  medium: { templates: 40, actions: 8, near: 6, nearR: 11, midR: 40, farR: 130, occLod0: 0 },
-  high: { templates: 60, actions: 8, near: 10, nearR: 13, midR: 50, farR: 170, occLod0: 6 },
-  ultra: { templates: 72, actions: 8, near: 14, nearR: 15, midR: 60, farR: 220, occLod0: 6 },
+  low: { templates: 20, actions: 6, near: 3, spare: 0, nearR: 9, midR: 30, farR: 90, occLod0: 0 },
+  medium: { templates: 40, actions: 8, near: 6, spare: 2, nearR: 11, midR: 40, farR: 130, occLod0: 0 },
+  high: { templates: 60, actions: 8, near: 10, spare: 5, nearR: 13, midR: 50, farR: 170, occLod0: 6 },
+  ultra: { templates: 72, actions: 8, near: 14, spare: 7, nearR: 15, midR: 60, farR: 220, occLod0: 6 },
 } as const;
 
 /** Template pools per archetype family (generic uniforms, no insignia). */
@@ -172,6 +174,8 @@ const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', -1);
 /** street peds of the near ring come up to LOD 0 within this distance of the camera (?nearlod0r= m, 0 = off), under the same
  *  cap as the occupants: LOD 1's coarse face read as flat facets at conversation range (oversight on board 125) */
 const NEAR_LOD0_R = qn('nearlod0r', 4);
+/** ?nearbydist: full-detail bodies by distance alone, as before nearPick.ts; ?nearspare= bodies kept hidden beyond the tier's count */
+const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes('nearbydist'), NEAR_SPARE = qn('nearspare', -1);
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
 const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter|delivery/.test(arch) && !/night_worker|strip_worker/.test(arch) ? 'worker' : 'general'); // (a cab fare's night worker and a strip worker are not garment workers: sim)
@@ -238,7 +242,7 @@ export class CrowdRenderer {
   private readyWaiters: { level: 'street' | 'pool'; res: () => void }[] = [];
   private flushReady() { if (!this.readyWaiters.length) return; const r = this.readiness(); this.readyWaiters = this.readyWaiters.filter((w) => (r[w.level] ? (w.res(), false) : true)); }
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
@@ -498,7 +502,7 @@ export class CrowdRenderer {
     }
     let seed = hash2(a.variant, 0xc0ffee), sig = CrowdRenderer.outfitSig(seed, a.archetype);
     for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
-    st.outfitSig = sig; st.seed = seed;
+    st.outfitSig = sig; st.seed = seed; this.stats.nearAsked++;
     // interior occupants close to the camera build at LOD 0: rooms are seen at 1-4 m, where LOD 1's coarse garments read
     // as faceted shells (oversight on board 115). Within OCC_LOD0_R of the camera and at most OCC_LOD0_MAX at a time
     let lod = this.nearLod;
@@ -587,6 +591,8 @@ export class CrowdRenderer {
   private byFamily = new Map<string, Template[]>();
   private byArch = new Map<string, Template[]>();
   private nearCands: AgentState[] = [];
+  private readonly turnGate = new TurnGate();
+  private fastTurn = false;
   private farSet = new Map<string, Template[]>();
   private midSet = new Map<string, Template[]>();
   /** the mid-ring stand-in: a larger set than the far ring's (?midall: every template keeps its own mid LOD) */
@@ -649,7 +655,7 @@ export class CrowdRenderer {
     const cp = this.cp, frustum = this.frustum;
     if (cam) { cam.getWorldPosition(cp); cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
     for (const t of ready) for (const l of t.lods) l.count = 0;
-    let near = 0, mid = 0, far = 0, culled = 0, carts = 0, nearMs = 0;
+    let near = 0, shown = 0, kept = 0, mid = 0, far = 0, culled = 0, carts = 0, nearMs = 0;
     const frame = ++this.frameNo;
     // nearest agents get full characters
     const nearCands = this.nearCands; nearCands.length = 0;
@@ -674,16 +680,28 @@ export class CrowdRenderer {
       }
       st.frame = frame;
       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
-      st.lastX = a.x; st.lastZ = a.z;
+      st.lastX = a.x; st.lastZ = a.z; st.y = a.y;
       { const lp = this.lastPos.get(a.id); if (lp) { lp[0] = a.x; lp[1] = a.z; } else this.lastPos.set(a.id, [a.x, a.z]); }
       const d = cam ? Math.hypot(a.x - cp.x, a.z - cp.z) : 0;
       st.d = d;
-      if (d <= this.q.nearR) nearCands.push(st);
+      if (d <= this.q.nearR) nearCands.push(st); else st.slot = st.keep = false;
     }
     const tP1 = performance.now();
     // (sorted in place, by distance; ties keep list order as before. Per-frame Set and candidate objects gone: setAgents p95)
-    nearCands.sort((x, y) => x.d! - y.d!);
-    for (let k = 0; k < Math.min(this.q.near, nearCands.length); k++) nearCands[k].nearFrame = frame;
+    if (NEAR_BY_DIST || !cam) {
+      nearCands.sort((x, y) => x.d! - y.d!);
+      for (let k = 0; k < Math.min(this.q.near, nearCands.length); k++) nearCands[k].nearFrame = frame;
+    } else {
+      // who fills the screen: in view, then within 25 degrees of it, then behind (nearPick.ts)
+      const e = cam.matrixWorld.elements, fl = Math.hypot(e[8], e[10]) || 1, fx = -e[8] / fl, fz = -e[10] / fl; this.fastTurn = this.turnGate.update(Math.atan2(fx, fz), now); const pc = cam as THREE.PerspectiveCamera;
+      const edge = Math.cos(Math.min(Math.PI, (pc.isPerspectiveCamera ? Math.atan(Math.tan((pc.fov * Math.PI) / 360) * pc.aspect) : 0.7) + 0.45));
+      for (const st of nearCands) {
+        const x = st.lastX - cp.x, z = st.lastZ - cp.z, l = Math.hypot(x, z) || 1; sphere.center.set(st.lastX, (st.y ?? cp.y - 0.8) + 0.9, st.lastZ);
+        st.view = frustum.intersectsSphere(sphere) ? 2 : (x * fx + z * fz) / l > edge ? 1 : 0; st.built = !!st.near; st.heldAt ??= 0;
+      }
+      if (!this.fastTurn) pickNear(nearCands as unknown as NearCand[], this.q.near, NEAR_SPARE >= 0 ? NEAR_SPARE : this.q.spare);
+      for (const st of nearCands) { st.held = !!st.slot; if (st.slot) { st.nearFrame = frame; st.heldAt = now; st.since ??= now; } else { st.since = undefined; if (st.keep) st.keepFrame = frame; } }
+    }
     for (const a of list) {
       const st = this.agents.get(a.id)!;
       const T = this.templates[st.tpl];
@@ -691,12 +709,12 @@ export class CrowdRenderer {
       // one frustum test per agent (it ran twice for every agent not culled by distance)
       sphere.center.set(a.x, a.y + 0.9, a.z);
       const visible = !cam || frustum.intersectsSphere(sphere);
-      if (!isNear && !st.near && (d > this.q.farR || (cam && !visible))) { culled++; st.pending = false; continue; }
+      if (!isNear && (!st.near || st.keepFrame === frame) && (d > this.q.farR || (cam && !visible))) { culled++; st.pending = false; if (st.near) { st.near.object.visible = false; kept++; } continue; }
       // --- near ring: full character ---
       if (isNear) {
         // a request whose reply never came (NEAR_TIMEOUT_MS after it went to the worker): ask again
         if (st.pending && now - (st.pendingAt ?? now) > NEAR_TIMEOUT_MS) { st.pending = false; this.stats.nearRetries++; }
-        if (!st.near && !st.pending && now >= (st.retryAt ?? 0) && this.worker && this.workerReady && this.stats.nearBuilds - this.nearPool.size < 1e9) {
+        if (!st.near && !st.pending && now >= (st.retryAt ?? 0) && (NEAR_BY_DIST || (!this.fastTurn && now - (st.since ?? now) >= DWELL_MS)) && this.worker && this.workerReady && this.stats.nearBuilds - this.nearPool.size < 1e9) {
           st.pending = true;
           this.requestNear(a, st);
         }
@@ -723,10 +741,11 @@ export class CrowdRenderer {
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
           if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; }
           st.near.object.visible = visible;
-          near++;
+          near++; if (visible) shown++;
           continue;
         }
-      } else if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; }
+      } else if (st.near && st.keepFrame === frame) { st.near.object.visible = false; kept++; } // its slot went to someone more visible: the body waits, hidden, and the mid body draws
+      else if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; }
       st.pending = st.pending && isNear;
       if (!visible || d > this.q.farR) { culled++; continue; }
       // --- instanced: pick a baked clip from state and speed ---
@@ -779,10 +798,10 @@ export class CrowdRenderer {
     for (const [id, st] of this.agents) if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); }
     const instDraws = draws; let nearDraws = 0, nearTris = 0, shadowDraws = 0;
     for (const t of ready) for (const l of t.lods) if (l.count && l.mesh.castShadow) shadowDraws++;
-    for (const st of this.agents.values()) if (st.near) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
+    for (const st of this.agents.values()) if (st.near && st.nearFrame === frame) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
     const heads: Record<string, number> = {};
     for (const s of this.agents.values()) if (s.near) { const k = s.headId ? (s.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1; }
-    Object.assign(this.stats, { cpuMs: performance.now() - t0, near, mid, far, culled, draws, tris, nearHeads: heads, instDraws, nearDraws, nearTris, shadowDraws, midTris, farTris, simplified: this.simplified, nearMs, p1Ms: tP1 - t0, p2Ms: tP2 - tP1, p3Ms: performance.now() - tP2 });
+    Object.assign(this.stats, { cpuMs: performance.now() - t0, near, nearShown: shown, nearKept: kept, mid, far, culled, draws, tris, nearHeads: heads, instDraws, nearDraws, nearTris, shadowDraws, midTris, farTris, simplified: this.simplified, nearMs, p1Ms: tP1 - t0, p2Ms: tP2 - tP1, p3Ms: performance.now() - tP2 });
   }
 
   private pickClip(T: Template, a: AgentView, st: AgentState): number {
