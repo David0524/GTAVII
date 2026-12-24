@@ -382,6 +382,8 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
             for (const w = Date.now(); Date.now() - w < 600000 && (await gameT()) - wit < 60 && !(await left());) await sleep(3000); notes += `${((await gameT()) - wit).toFixed(0)} game s, nobody stopped him; `; }
           if (s.type === 'wait' && !PLAY && !(await left())) await shot(`${name} waiting`);
           await until(s.type === 'wait' ? 120 : 45, async () => { if (s.type === 'wait') await tap('Enter'); }); const q = await state(); notes += `HUD "${q.hud}"`;
+          // the police began to look for him on the way: he waits where he is until they give up, as the line on the screen says (M6 o6)
+          if (PLAY && !(await left()) && /^Lose the police/.test((await state()).hud)) { const g0 = await gameT(), w0 = Date.now(); await draw(false); while (!(await left()) && (await gameT()) - g0 < 600 && Date.now() - w0 < 1200000) { await modals(); await sleep(3000); } await draw(true); notes += `; waited ${((await gameT()) - g0).toFixed(0)} game s for the police to give up`; }
           if (!(await left()) && T?.at) { await jump(T.at, room); await until(30); notes += '; then JUMPED on the spot'; }
           ok = await left();
         }
