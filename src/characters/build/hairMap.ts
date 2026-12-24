@@ -16,14 +16,16 @@ const EYE_FRINGE = new Set(['bob01', 'bob02', 'short03']);
 function mhHairForStyle(style: HairStyle, female: boolean): string | null {
   const ov = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('npcmh') : null; if (ov) return ov; // (test: one authored hair for every near NPC)
   switch (style) {
-    case 'bob': case 'pageboy': case 'flip': return 'bob02';
+    // (bob02's fringe hangs over one eye too: the street crowd's bake. The short bob goes to the swept-back set, the longer two loose)
+    case 'bob': return female ? 'short01' : 'bob02';
+    case 'pageboy': case 'flip': return female ? 'long01' : 'bob02';
     case 'longStraight': case 'centerPart': return 'long01';
     case 'ponytail': return 'ponytail01';
     case 'braid': return 'braid01';
     case 'afroShort': case 'curlyMid': return 'afro01';
     case 'afro': return null; // (afro01 is a close crop: the full 1974 afro keeps our volume shells, board 135)
     case 'setCurls': case 'pressedCurl': case 'updo': return 'short01'; // swept back, ears and brow showing: an adult read (short02's fringe bowl read as a teen: Mi-sook, oversight board 107)
-    case 'shag': case 'feathered': return female ? 'bob01' : 'short01'; // a longer, side-swept cut: short03 read as a girl's bowl (Mi-sook)
+    case 'shag': case 'feathered': return female ? 'long01' : 'short01'; // (bob01's swept fringe covers one eye: not 1974, and on a round face a girl's; short03 read as a girl's bowl, Mi-sook)
     case 'pixie': case 'earLength': return female ? 'short03' : 'short01';
     case 'short': case 'sidePart': case 'slick': case 'combOver': case 'pompadour': return female ? 'short03' : 'short04';
     default: return null;
