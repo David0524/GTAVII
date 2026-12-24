@@ -220,8 +220,13 @@ export class Physics {
     this.stats.colliders = n; this.stats.chunksWithColliders = k; this.stats.queued = this.queue.length;
   }
 
-  /** True when every chunk within `r` of (x,z) has colliders (e.g. before dropping the player in). */
+  /** the map's chunk keys ("i_j"), set by the host: a chunk that has not arrived yet is not "no chunk there" */
+  mapKeys: ReadonlySet<string> | null = null;
+  /** True when every chunk within `r` of (x,z) has colliders (e.g. before dropping the player in). The chunk under him must be here: on a slow
+   *  machine nothing had arrived yet, that counted as ready, he fell, and the sidewalk was built round his shins (characters, 24 Dec). */
   readyAround(x: number, z: number, chunkSize: number, r = 60) {
+    const key = `${Math.floor(x / chunkSize)}_${Math.floor(z / chunkSize)}`;
+    if (this.mapKeys?.has(key) && !this.chunks.has(key)) return false;
     for (const c of this.chunks.values()) {
       const dx = Math.max(Math.abs(x - c.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.oz) - chunkSize / 2, 0);
       if (Math.hypot(dx, dz) <= r && !c.colliders) return false;

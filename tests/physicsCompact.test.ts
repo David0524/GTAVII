@@ -38,3 +38,14 @@ test('sync with nowR 0 builds nothing at once; pump compacts, builds, and frees 
   p.sync(0, 0, 200, 40);   // default path: nothing left to build, the ray still hits
   assert.ok(Math.abs(p.ray(3, 5, 3, 0, -1, 0, 10)! - 5) < 1e-3);
 });
+
+test('no ground yet is not ready: the chunk under the player has to have arrived', async () => {
+  const { Physics } = await import('../src/physics/Physics');
+  const p = await Physics.create(); p.mapKeys = new Set(['0_0', '-1_-1']);
+  assert.equal(p.readyAround(5, 5, 200), false, 'nothing has arrived');
+  assert.equal(p.readyAround(5000, 5000, 200), true, 'off the map nobody waits for ever');
+  p.addChunk({ key: '0_0', ox: 100, oz: 100, parts: [new THREE.BoxGeometry(20, 2, 20).translate(-95, -1, -95)] });
+  assert.equal(p.readyAround(5, 5, 200), false, 'arrived, not built'); p.sync(5, 5, 200, 0);
+  for (let k = 0; k < 20 && !p.readyAround(5, 5, 200); k++) p.pump(8);
+  assert.equal(p.readyAround(5, 5, 200), true); assert.equal(p.readyAround(-5, -5, 200), false);
+});
