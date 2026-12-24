@@ -12,6 +12,8 @@
  *     no bed switches (<= 1 dB per game minute).
  *  J. Steam vents (heard to about 8 m), wet footsteps, the hush of heavy rain, the drain's gurgle afterwards, umbrellas.
  *  I. The game's one weather state: street rain and car roof follow `rain`, tyres and drips follow `wet`, awning cover.
+ *  K. The storm and the wind one sees: each drawn strike heard distance / 343 s later, from its side; a cloud flash
+ *     without the crack; one crack per stroke; nothing made up besides; the wind bed moves with the gusts.
  *   npx tsx tools/audio/weather-check.ts            (PART=AB for some)
  * Writes shots/audio/weather.ogg to listen to.
  */
@@ -214,6 +216,30 @@ async function main() {
     const gu = await render({ scene: 'eighth_rain', ...HT, shared: [[0, 0.8, 1], [20, 0.8, 1], [20.5, 0, 1], [999, 0, 1]] }, 70, '^drain\\.gurgle$', [], true); const g0 = L(gu, 5, 20), g1 = L(gu, 25, 68); console.log(`  drain gurgle: in the rain ${g0.toFixed(1)}, after it ${g1.toFixed(1)} dB; ${gu.res.stats.ambience.events?.gurgle ?? 0} in 50 s`); if (g0 > -90 || g1 < -75) fail('drain gurgle');
     // J5 umbrellas.
     const um = await render({ ...HT, ...W(1, 0.7) }, 5, '^foley\\.umbrella', [{ t: 0.5, play: 'umbrella:open', offset: [2, 0] } /* loads it: offline time outruns the load */, { t: 2, play: 'umbrella:open', offset: [2, 0] }, { t: 3, play: 'umbrella:close', offset: [2, 0] }], true); console.log(`  umbrella 2 m off: open ${L(um, 2, 2.5).toFixed(1)}, shut ${L(um, 3, 3.6).toFixed(1)} dB`); if (L(um, 2, 2.5) < -60 || L(um, 3, 3.6) < -65) fail('umbrella not heard');
+  }
+  if (want('K')) {
+    console.log('K. the strikes and gusts the game draws (followStorm, followWind)');
+    const hit = (distance: number, bearing: number, ground = true, strokes: [number, number][] = [[0, 1]]) => ({ t: 1, play: `strike:${JSON.stringify({ distance, bearing, ground, strokes: strokes.map(([t, k]) => ({ t, k })) })}` });
+    const sky = (ev: unknown[], sec = 9, listen = false) => render({ scene: 'bryant_noon', shared: [[0, 0.6, 0.6]], profile: 'homeTheatre' }, sec, '^thunder\\.', ev, listen);
+    const lr = (r: { res: any; sr: number }, a: number, b: number) => { const buf = Buffer.from(r.res.pcm, 'base64'), f = new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4), i0 = Math.floor(a * r.sr), i1 = Math.floor(b * r.sr); let l = 0, q = 0; for (let i = i0; i < i1; i++) { l += f[2 * i] ** 2; q += f[2 * i + 1] ** 2; } return 10 * Math.log10((l + 1e-14) / (q + 1e-14)); };
+    // K1 side: four bearings a quarter turn apart; opposite ones must land on opposite sides.
+    const side: number[] = []; let first = -1; for (let i = 0; i < 4; i++) { const r = await sky([hit(800, i * Math.PI / 2)]); const d = r.res.thunder.at + 800 / 343; if (i === 0) { const w = Math.round(r.sr * 0.005); let k = 0; while (k < r.M.length / w - 1 && rms(r.M.subarray(k * w, k * w + w)) < -90) k++; first = k * 0.005 - r.res.thunder.at; } side.push(lr(r, d, d + 3)); }
+    const axis = Math.abs(side[0]) > Math.abs(side[1]) ? 0 : 1;
+    console.log(`  a strike 800 m off: heard ${first.toFixed(3)} s after the flash (${(800 / 343).toFixed(3)}); left minus right at four bearings ${side.map((v) => v.toFixed(1)).join(', ')} dB`);
+    if (Math.abs(first - 800 / 343) > 0.03) fail('thunder not on time'); if (!(side[axis] * side[axis + 2] < 0 && Math.abs(side[axis] - side[axis + 2]) > 3)) fail('thunder has no direction'); if (Math.max(...side.map(Math.abs)) > 12) fail('thunder in one ear only');
+    // K2 a bolt cracks, a flash in the cloud rolls; three strokes crack three times.
+    const D = 1 + 800 / 343, bolt = await sky([hit(800, 0)]), cloud = await sky([hit(800, 0, false)]), three = await sky([hit(800, 0, true, [[0, 1], [0.42, 0.9], [0.85, 0.8]])], 9, true);
+    const hi = (r: { M: Float32Array; sr: number }, a: number, b: number) => welch(seg(r.M, r.sr, a, b), r.sr, 1500, 8000);
+    const crack = hi(bolt, D, D + 2) - hi(cloud, D, D + 2), again = [0.42, 0.85].map((t) => hi(three, D + t, D + t + 0.3) - hi(bolt, D + t, D + t + 0.3));
+    console.log(`  above 1.5 kHz: a bolt ${crack.toFixed(1)} dB over a flash in the cloud; later strokes add ${again.map((v) => v.toFixed(1)).join(' and ')} dB as they land`);
+    if (crack < 6) fail('a cloud flash should roll without the crack'); if (Math.min(...again) < 1.5) fail('later strokes not heard');
+    // K3 two drawn strikes in 90 s of rain: exactly two thunders.
+    const two = await sky([hit(2500, 1), { ...hit(6000, 4), t: 30 }], 90, true); console.log(`  90 s of rain with two strikes drawn: ${two.res.stats.ambience.events.thunder} heard`); if (two.res.stats.ambience.events.thunder !== 2) fail('audio still makes up its own thunder');
+    // K4 the wind bed follows the gust one sees.
+    const keys: [number, number][] = [[0, 0.2], [6, 0.2], [8, 1.3], [12, 1.3], [15, 0.2], [22, 0.2], [24, 0.9], [28, 0.9], [31, 0.1], [40, 0.1]], g = (t: number) => { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const [a, b] = [keys[i], keys[i + 1]]; return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))); };
+    const corr = async (scene: string) => { const r = await render({ scene, wind: keys }, 40, '^bed\\.wind$', [], scene === 'garment_10am'), x: number[] = [], y: number[] = []; for (let t = 3; t < 39; t += 0.5) { x.push(g(t - 0.4)); y.push(rms(seg(r.M, r.sr, t, t + 0.5))); } const m = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length, mx = m(x), my = m(y); let xy = 0, xx = 0, yy = 0; x.forEach((v, i) => { xy += (v - mx) * (y[i] - my); xx += (v - mx) ** 2; yy += (y[i] - my) ** 2; }); return [xy / Math.sqrt(xx * yy), rms(seg(r.M, r.sr, 9, 12)) - rms(seg(r.M, r.sr, 3, 6))]; };
+    const cg = await corr('garment_10am'), cb = await corr('bryant_noon'); console.log(`  wind against the gust seen: correlation ${cg[0].toFixed(2)} between towers, ${cb[0].toFixed(2)} in the park; a strong gust is ${cg[1].toFixed(1)} / ${cb[1].toFixed(1)} dB over the lull`);
+    if (Math.min(cg[0], cb[0]) < 0.8 || Math.min(cg[1], cb[1]) < 5) fail('the wind does not follow the gusts one sees');
   }
   if (want('H')) {
     console.log('H. time of day');

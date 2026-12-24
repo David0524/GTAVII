@@ -21,7 +21,7 @@ import { EngineGrains } from './vehicles/engineGrains';
 import { ROUTE_DEFAULT_SPEAKER, matchCall, slotEmotion, slotName, speakersFor, splitCall, type CallLine } from './dialogue/routeCalls';
 import { makeNoise, noiseBytes, bufferSource, tickDrifts, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
-import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './world/ambience';
+import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio, type StormLike } from './world/ambience';
 import { VehicleAudio, type AttachedVehicle, type SimLike } from './vehicles/vehicles';
 import { Footsteps } from './world/footsteps';
 import { Dispatch } from './world/dispatch';
@@ -313,6 +313,10 @@ export class AudioSystem {
   private sharedWeather: { readonly rain: number; readonly wet: number } | null = null;
   /** Follow the game's rain and wetness (0..1, already smoothed) instead of easing its own, so sound and picture agree. */
   followWeather(s: { readonly rain: number; readonly wet: number } | null) { this.sharedWeather = s; }
+  /** Thunder for the strikes the game draws (weather's `storm`), each distance / 343 s after its flash and from its direction. After load(). */
+  followStorm(storm: StormLike): () => void { return this.ambience?.followStorm(storm) ?? (() => {}); }
+  /** The gust at the player as the papers and flags get it (0..1.6), or null for audio's own. After load(). */
+  followWind(gust: (() => number) | null) { this.ambience?.followWind(gust); }
 
   /** area: 'all', a district id ('garment','fur','flower','eighth','deuce','herald') or 'x,z,radius'. */
   setPower(area: string, state: Power) {

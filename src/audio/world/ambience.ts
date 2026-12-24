@@ -16,7 +16,7 @@
  *    jackhammers, birds and pigeons, ship horns from the Hudson at night, aircraft, garbage
  *    trucks before dawn, thunder, Sunday church bells, Fourth of July fireworks, signal relays.
  */
-import type { Env } from '../env';
+import type { Env, OneShotOpts } from '../env';
 import type { Voice, SourceGraph } from '../core/voices';
 import type { Vec3 } from '../config';
 import { Subway, type Grating } from './subway';
@@ -42,6 +42,9 @@ const RAIN_BED_KEYS = RAIN_SURFACES.map((s) => `rrain.${s}`), RAIN_REC_FAMS = RA
 /** The Flatiron Building's north tip (world origin: src/shared/geo.ts). */
 const FLATIRON = [0, 0] as const;
 const JAY_HOURS: [number, number][] = [[0, 0], [6, 0.4], [9, 1], [12, 0.6], [18, 0.3], [24, 0]];
+/** A strike as the game drew it (weather's src/world/storm.ts): metres, radians atan2(z, x), a bolt to the ground or a glow in the cloud. */
+export interface SeenStrike { distance: number; bearing: number; ground: boolean; strokes?: readonly { t: number; k: number }[] }
+export interface StormLike { listeners: Set<(s: SeenStrike) => void> }
 /** The Flatiron corner wind, one knob: `strength` scales every term (gust depth and speed, the earlier whistle, the wind
  *  bed, buffeting; 0 = off, 1 = as heard in shots/audio/madison_ab.ogg), `radius` is how far from the prow it reaches (m). */
 export const FLATIRON_WIND = { strength: 1, radius: 70 };
@@ -535,15 +538,20 @@ export class Ambience {
    * dist / 343 s. Near strikes crack, far ones only rumble (darker, quieter: air absorbs the highs). In a street
    * canyon the roll comes back off the facades: a copy after the facade-to-facade round trip and one off the
    * street-end facades, darker and quieter, from the same take.
+   *
+   * `seen`: a strike the game drew (followStorm). It comes from the strike's direction; a flash inside the cloud
+   * rolls without the crack; a close bolt cracks once for each of its strokes. No 'lightning' goes back: it has flashed.
    */
-  thunder(dist: number) {
-    const env = this.env, near = dist < 1500, delay = dist / 343;
-    env.emit('lightning', { distance: dist, delay, near }); this.stats.events.thunder = (this.stats.events.thunder ?? 0) + 1;
+  thunder(dist: number, seen?: SeenStrike) {
+    const env = this.env, bolt = seen?.ground !== false, near = dist < 1500, delay = dist / 343;
+    if (!seen) env.emit('lightning', { distance: dist, delay, near });
+    this.stats.events.thunder = (this.stats.events.thunder ?? 0) + 1;
     void env.loadGroup('rain'); // streamed takes: resident long before the sound arrives (>= 1.2 s)
     const fam = near ? 'thunder.near' : 'thunder.far', take = this.rng2.u32() % 8;
     // Level: spreading from a long channel (~ 1/sqrt(d)); the far takes are baked ~6 dB hotter, hence their trim.
     // Air absorption: several dB per km above 1 kHz, so by 4-5 km little above ~600 Hz is left.
-    const gain = (near ? 0.42 * Math.sqrt(800 / dist) : 0.28 * 0.45 * Math.sqrt(4000 / dist)), lp = Math.max(500, 9000 * Math.exp(-dist / 1500));
+    const gain = (near ? 0.42 * Math.sqrt(800 / dist) : 0.28 * 0.45 * Math.sqrt(4000 / dist)), lp = Math.min(bolt ? 9000 : 1100, Math.max(500, 9000 * Math.exp(-dist / 1500)));
+    const b = seen?.bearing, at = b === undefined ? undefined : (): Vec3 => { const p = env.vm.listener.position; return [p[0] + 60 * Math.cos(b), p[1] + 25, p[2] + 60 * Math.sin(b)]; };
     const c = env.canyon.state; const echoes: [number, number, number][] = [];
     if (c.kind !== 'open' && c.kind !== 'park') {
       echoes.push([2 * Math.max(8, c.width) / 343, 0.45 * Math.max(0.3, c.flutter || 0.5), lp * 0.6]);
@@ -551,7 +559,10 @@ export class Ambience {
     }
     this.lastThunder = { at: env.ctx.currentTime, delay, echoes: echoes.map((e) => e[0]) };
     setTimeoutAudio(env, Math.max(0, delay - 0.05), () => {
-      env.oneShot(fam, { category: 'weather', gain: Math.min(0.42, gain), priority: 6, variant: take, lp, delay: 0.05 }); // 0.42: the level a near strike always had (main-suite loudness)
+      // A strike with a direction leans that way (about 6 dB): a channel kilometres long is never in one ear only.
+      const roll = (o: OneShotOpts & { gain: number }) => { if (!at) env.oneShot(fam, o); else { env.oneShot(fam, { ...o, gain: o.gain * 0.55 }); env.oneShot(fam, { ...o, gain: o.gain * 0.6, at, occlude: false }); } };
+      roll({ category: 'weather', gain: Math.min(0.42, gain), priority: 6, variant: take, lp, delay: 0.05 }); // 0.42: the level a near strike always had (main-suite loudness)
+      if (near && bolt) for (const o of (seen?.strokes ?? []).slice(1)) roll({ category: 'weather', gain: Math.min(0.42, gain) * 0.8 * Math.min(1, o.k), priority: 5, variant: (take + 3) % 8, lp, delay: 0.05 + o.t });
       for (const [d, g, f] of echoes) env.oneShot(fam, { category: 'weather', gain: Math.min(0.42, gain) * g, priority: 4, variant: take, lp: f, delay: 0.05 + d });
     });
   }
@@ -571,6 +582,17 @@ export class Ambience {
       env.oneShot('tin.bird', { category: 'footstep', gain: 0.12, at: p.at, rate: this.rng2.range(0.97, 1.03), priority: 4 }); this.stats.events.tinBird = (this.stats.events.tinBird ?? 0) + 1;
     }
   }
+  /**
+   * The game's storm (weather's src/world/storm.ts): every strike it draws is heard, and audio stops making up its own.
+   * Returns a function that lets go again.
+   */
+  followStorm(storm: StormLike): () => void {
+    const f = (s: SeenStrike) => this.thunder(s.distance, s); storm.listeners.add(f); this.autoThunder = false;
+    return () => { storm.listeners.delete(f); this.autoThunder = true; };
+  }
+  /** The wind one sees (weather's gustAt at the player, 0..1.6): the wind bed rises and falls with the papers and flags. */
+  followWind(gust: (() => number) | null) { this.seenGust = gust; }
+  private seenGust: (() => number) | null = null;
   /** Tests turn the scheduled storm off so only their own strikes play. */
   autoThunder = true;
   /** Last strike (tests): when, the delay to the thunder, the canyon echo delays. */
@@ -630,6 +652,8 @@ export class Ambience {
       // A sim gust's front arrives at once (the walkers brace at once): the level jumps, then the model holds it up.
       if (this.gustKick) { this.gustKick = false; if (corner > 0) this.gust = Math.max(this.gust, 1 + 1.1 * sg * corner); }
       this.gust += (mean - this.gust) * dt / tau + sigma * Math.sqrt(2 * dt / tau) * this.rng2.bi() * 1.73;
+      // The gust one sees leads; the canyon and the corner only shape it, and a little of the model's own flutter stays on top.
+      if (this.seenGust) { const g = Math.max(0, Math.min(1.6, this.seenGust() || 0)), want = (0.3 + 1.5 * g) * (1 + 0.12 * hw) + (mean - 1); this.gust += (want - this.gust) * Math.min(1, dt / 0.25); }
       this.gust = Math.max(0.15, Math.min(2.6 + corner, this.gust));
       const wt = 1.6 - 0.4 * corner, wantWhistle = (hw > 1 || corner > 0.3) && this.gust > wt ? Math.min(1, (this.gust - wt) / 0.6) : 0; if (wantWhistle > 0 && this.whistle === 0) this.stats.events.whistle = (this.stats.events.whistle ?? 0) + 1; this.whistle = wantWhistle;
       this.windH?.set(this.gust, this.whistle, corner); this.mixState.corner = Math.round(corner * 100) / 100; }

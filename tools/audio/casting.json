@@ -1,6 +1,7 @@
 {
  "note": "Per-speaker voice overrides for tools/audio/voices.ts. Variants: eSpeak NG m1-m7, f1-f5, klatt-klatt6; pitch 0-99; speed words/min; gap = extra word gap (10 ms units). Re-run npm run audio:voices after editing. aliases: speaker id -> the cast id whose voice it uses (one person, two ids). pronouns: characters whose cast entry has no `pronouns` field and whose description is not clear by count; read from the content, never from a name. Entries with only a variant keep the automatic pitch and speed: they part two people who share a scene (voices.ts --cast).",
  "speakers": {
+    "char.dwayne_little": { "variant": "m7" },
   "char.teddy_arce": {
    "variant": "m2",
    "pitch": 44,

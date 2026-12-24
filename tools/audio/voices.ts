@@ -273,7 +273,7 @@ export function langRuns(text: string): { lang: 'en' | 'es'; text: string }[] {
 // English words eSpeak stresses wrong, respelled for the English voice only (checked against its IPA, tools/audio/voices.ts
 // has no ear): Kastoria is stressed the Greek way, on the last syllable (narrative: kas-to-RYAH; eSpeak reads
 // "Kastoryá" as k-ae-s-t-aw-r-ih-'AA).
-const RESPELL: [RegExp, string][] = [[/\bKastoria\b/g, 'Kastoryá']];
+const RESPELL: [RegExp, string][] = [[/\bPonce\b/g, 'Ponsay'], [/\bKastoria\b/g, 'Kastoryá']];
 const respell = (t: string) => RESPELL.reduce((a, [re, to]) => a.replace(re, to), t);
 
 /**
