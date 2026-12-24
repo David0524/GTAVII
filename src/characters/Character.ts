@@ -71,6 +71,8 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector
 type FootTarget = { pos: THREE.Vector3; n: THREE.Vector3; q: THREE.Quaternion; w: number; yaw: number | null; fy: number };
 const _ikT: Record<'l' | 'r', FootTarget> = { l: { pos: new THREE.Vector3(), n: new THREE.Vector3(), q: new THREE.Quaternion(), w: 1, yaw: null, fy: 0 }, r: { pos: new THREE.Vector3(), n: new THREE.Vector3(), q: new THREE.Quaternion(), w: 1, yaw: null, fy: 0 } };
 const _ikTargets: Record<'l' | 'r', FootTarget | null> = { l: null, r: null }, _ikErrs: Record<'l' | 'r', number> = { l: 0, r: 0 };
+/** how fast (m/s) a stretched leg lets go of the spot its foot has left */
+const GIVE_WAY = 0.75;
 const _fp = new THREE.Vector3(), _knee = new THREE.Vector3();
 const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
 const OLD_MARKS = typeof location !== 'undefined' && location.search.includes('oldmarks');
@@ -1201,7 +1203,11 @@ export class Character {
       if (planted && !lock.was) { lock.pos.set(fp.x, desired, fp.z); lock.yaw = fy; }
       // let go, the foot swings on with what was left between it and its spot, and that fades (held to the spot itself while it swung
       // away, the leg was pulled straight and the knee snapped: 1000 degrees a second for a captured 450). ?oldlock
-      if (!planted && !OLD_LOCK) { if (lock.was) { lock.ox = lock.pos.x - fp.x; lock.oz = lock.pos.z - fp.z; } lock.pos.set(fp.x + lock.ox, desired, fp.z + lock.oz); }
+      if (!planted && !OLD_LOCK) { if (lock.was) { lock.ox = lock.pos.x - fp.x; lock.oz = lock.pos.z - fp.z; }
+        // (a leg already stretched to its spot gives that way sooner: it stayed straight for four frames and then bent at once)
+        const hp = worldPos(this.bones[JI[`thigh_${side}`]], _knee), full = this.bones[JI[`calf_${side}`]].position.length() + this.bones[JI[`foot_${side}`]].position.length(), far = Math.hypot(fp.x + lock.ox * lock.w - hp.x, desired - hp.y, fp.z + lock.oz * lock.w - hp.z);
+        const k = Math.min(1, Math.max(0, (far / full - 0.95) / 0.045)); const o = Math.hypot(lock.ox, lock.oz), give = 1 - Math.min(0.45, (GIVE_WAY * dt) / Math.max(1e-4, o)) * k; lock.ox *= give; lock.oz *= give;
+        lock.pos.set(fp.x + lock.ox, desired, fp.z + lock.oz); }
       lock.was = planted;
       // setting off with a foot still in the air: it goes on from there (sent back to where it had lifted, it jumped 17 cm)
       if (!stand && lock.step) { if (!OLD_LOCK) { lock.pos.set(lock.sx, desired, lock.sz); lock.yaw = fy; lock.lift = Math.max(0, lock.sy); } lock.step = null; }

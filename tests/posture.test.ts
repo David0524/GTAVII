@@ -17,14 +17,18 @@ test('upright standing and walking, shoulders where the body has them, arms swin
 });
 
 test('nobody walks on bent knees: straight at the strike, giving a little under the weight, nearly straight as the hips pass over', () => {
-  const bad: string[] = []; let n = 0;
+  const bad: string[] = [], late: number[] = []; let n = 0;
   for (const v of ['1.0', '1.35']) {
     const out = execFileSync('npx', ['tsx', 'tools/characters/stance.ts', '--seeds', Array.from({ length: 24 }, (_, i) => i + 1).join(','), '--speed', v, '--json'], { encoding: 'utf8', maxBuffer: 1 << 26 });
     for (const r of JSON.parse(out.slice(out.indexOf('['))) as Record<string, number & string>[]) {
       const slow = /old|shuffle|cane|limp/.test(r.walk); n++;
       for (const [k, hi] of [['strike', slow ? 30 : 20], ['weight', slow ? 40 : 30], ['under', slow ? 35 : 27], ['least', slow ? 25 : 20]] as const) if (!(r[k] <= hi)) bad.push(`${r.who} ${r.leg}, ${r.walk} at ${v}: ${k} ${r[k]}, wanted at most ${hi}`);
+      // back to nearly straight before the heel comes up (people 5 to 10; a walk held at 15 to 20 looks sunk)
+      if (!slow) late.push(Math.min(...String(r.curve).split(' ').slice(5, 8).map(Number)));
+      if (!slow && late[late.length - 1] > 18) bad.push(`${r.who} ${r.leg}, ${r.walk} at ${v}: still bent ${late[late.length - 1]} before the heel comes up`);
+      if (v === '1.35' && !slow && !(r.steps >= 95 && r.steps <= 128)) bad.push(`${r.who}: ${r.steps} steps a minute`);
       if (!(r.swing >= (slow ? 25 : 45) && r.swing <= 80)) bad.push(`${r.who} ${r.leg}, ${r.walk} at ${v}: swing ${r.swing}`);
     }
   }
-  console.log(`${n} legs`); assert.deepEqual(bad, []);
+  late.sort((a, b) => a - b); console.log(`${n} legs, before the heel comes up: middle ${late[late.length >> 1]}, worst ${late[late.length - 1]}`); assert.deepEqual(bad, []); assert.ok(late[late.length >> 1] <= 12);
 });
