@@ -338,7 +338,7 @@ pool("barks.police_radio", "Dispatch ('Central') and car chatter: the main heat 
  ("ack", "flat", "Ten-four, Central. On it."),
  ("all_clear", "flat", "Central to Midtown Central: cancel the alarm on {street}. Suspect not located."),
  ("all_clear", "weary", "Central, show us back in service. Nothing doing."),
- ("shift", "flat", "Central, all cars: four-to-midnight tour coming on. Look alive."),
+ ("shift", "flat", "Central, all cars: new tour coming on. Look alive."),
  ("brownout", "urgent", "Central to all cars: Confused Edison says an hour. Treat every crossing as a stop."),
  ("brownout", "flat", "Central, car six: the lights are out at {avenue}. We're directing traffic by hand."),
  ("hot", "urgent", "Central to all units: keep this channel clear. Emergency traffic only. Clear the air."),

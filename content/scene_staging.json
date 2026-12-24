@@ -2576,6 +2576,7 @@
           "faces": "player"
         }
       ],
+      "lead_slot": "resident_lobby",
       "cutscene": "cut.m30_lobby_chair"
     },
     {
@@ -2607,7 +2608,8 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "lead_slot": "public_guest_lobby"
     },
     {
       "mission": "mission.lease",
