@@ -56,6 +56,8 @@ export class Doors {
   rates: Record<string, DoorRate> = { ...DOOR_RATES };
   setRates(t: Record<string, Partial<DoorRate>>) { for (const [k, v] of Object.entries(t)) this.rates[k] = { ...(this.rates[k] ?? DEFAULT_RATE), ...v }; for (const d of this.doors.values()) d.rate = this.rates[d.kind ?? ''] ?? DEFAULT_RATE; }
   entered = 0; exited = 0;
+  /** a street door within r of here */
+  near(x: number, z: number, r: number): boolean { for (const d of this.doors.values()) if (hyp(d.x - x, d.z - z) < r) return true; return false; }
 
   constructor(private S: SimCore) {}
 

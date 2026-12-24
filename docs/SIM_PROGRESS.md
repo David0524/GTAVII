@@ -2687,3 +2687,33 @@ First unit to an off-peak call by the Flatiron, 60 runs or more each: 65 s at wo
 Still open: in thick traffic about 2-3% of car time is spent stopped partway across, and a car held like that for 8 s still eases over without rolling (roughly 0.4% of car time).
 
 **vs GTA V:** its traffic mostly stops dead for sirens. Here drivers make room by where they are, as New York drivers do.
+
+## Reasons to be somewhere
+
+Before this, 60-94% of the people within 60 m were simply walking through, and 1-4% had stopped for a reason of their own. `src/sim/linger.ts` gives some of the same people one (nobody is added):
+
+- **At the wall:** reading the paper (`act:readPaper`, mostly mornings), smoking (`act:smoke`), leaning and watching the street (`act:lean`).
+- **Waiting for someone** (`act:waitSomeone`), and quite often someone comes: a walker heading their way stops, the two talk (`act:talk`), and they walk on together. Others give up and leave alone.
+- **How many:** 5% at night, 8% in the morning rush, 14% at lunch, 15% in the evening. In view they walk over to the wall; out of view they are simply there.
+- **Where not:** a sidewalk with less than 2 m to walk on, a doorway, a cutscene's shot, within 8 m of an active mission marker.
+
+The crowd renderer already draws all of these by name.
+
+**In the rain** (`setRain(0..1)`, eased by weather): people without an umbrella walk faster and a few jog; some stand in by the shopfronts (`act:shelter`) and go when it eases. Three people in five own
+an umbrella and put it up at their own point (`PedView.umbrella`). Cars drive up to 18% slower. Not done: standing exactly under the awnings (that needs their positions).
+
+**vs RDR2 / GTA V:** RDR2's townspeople each have a day, and GTA V places its loiterers by hand. Ours are passers-by who stop, so it works on every block in the city, but nobody has a whole day of their own yet.
+
+## Smaller things in the same step
+
+- **People hailing a cab stay at the kerb.** Passers-by nudged them inward and they never stepped back, so two or three could wall off a side street. Held-up walkers on W 22nd: 3.1% to 0.7%.
+- **A delivery driver** with an ambulance stuck behind his truck now runs to the cab and pulls off. Before, the truck could leave without him, and the ambulance hit him in the road.
+- **Customers no longer cut through a building's corner** to join a cart's queue.
+- **Feld loft** (interiors): `garment_worker` and `presser`, 08:00-17:30, 18 to 21 of 23 machines worked; within the cap on phones.
+- **`setKerbBlocks`** for things standing in a parking lane (weather's steam stacks): no parking and no pulling in within 4 m.
+- **E 23rd's fenced lot** (building 2814): no doorways, window shopping or deliveries there.
+
+## One minute of 23rd St, filmed
+
+From the south sidewalk at eye height, 14:00, high quality. Cars pull up in line, wait out the red and move off in order; a truck, a bus and an ice-cream truck pass or stop as they should. In the logged
+positions no car within 45 m moved more than 11 degrees off its nose. No cab pulled in to the kerb during that minute, so that move has only been checked in numbers.

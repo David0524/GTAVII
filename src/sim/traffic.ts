@@ -17,7 +17,7 @@ import { edgeDistance, EDGE } from '../shared/bounds';
 import { policeConnector, policeVehicleTick } from './police';
 import { stepContraflow, stepRam } from './contraflow';
 import { stepChase } from './chasedrive';
-import { deliveryArrived, deliveryEnded, deliveryRate, tryDelivery } from './deliveries';
+import { deliveryArrived, deliveryEnded, deliveryRate, hurryDriver, tryDelivery } from './deliveries';
 import { destConnector, rideBehaviour, rideStopStarted, rideTurnCallout, responderLeave, serviceBehaviour, serviceStopStarted } from './service';
 
 /** Body length/width by shared vehicle class (src/shared/traffic.ts). */
@@ -1182,7 +1182,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
     else if (w.state === 'contraflow' || w.state === 'ramming') S.contraActors.push({ id: `contra${w.id}`, x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.v, vz: -Math.cos(w.yaw) * w.v, radius: w.len / 2, kind: 'vehicle' as const });
   }
   { const lc = S.lcList; let n = 0; for (let k = 0; k < lc.length; k++) { const w = lc[k]; if (w.alive && w.lcT < 1 && w.lcFrom >= 0) lc[n++] = w; } lc.length = n; }
-  RAIN[0] = S.weather === 'rain' ? 0.85 : 1;
+  RAIN[0] = 1 - 0.18 * Math.min(1, S.rain / 0.7);
   for (let i_v = 0, a_v = S.vehicles, v = a_v[0]; i_v < a_v.length; v = a_v[++i_v]) {
     if (!v.alive) continue;
     const every = lodV(S, v);
@@ -1237,7 +1237,7 @@ function stepVehicle(S: SimCore, v: Vehicle, every: number) {
   if (v.state === 'roadblock' || v.state === 'onScene' || v.state === 'boxIn') { v.v = 0; v.acc = 0; v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * 1.4); placeVehicle(S, v); updateLights(S, v); return; }
   if (v.state === 'doubleParked' || v.state === 'curb' || v.state === 'busStop' || v.state === 'incident') {
     v.dwell -= dt; v.v = 0; v.acc = 0;
-    if (v.state === 'doubleParked' && v.dwell > 5) for (const sr of S.sirens) if ((sr.x - v.x) ** 2 + (sr.z - v.z) ** 2 < 900 && hyp(sr.vx, sr.vz) < 0.5) { v.dwell = 5; break; } // (an ambulance stuck behind it: the driver runs back and pulls off)
+    if (v.state === 'doubleParked' && v.dwell > 5) for (const sr of S.sirens) if ((sr.x - v.x) ** 2 + (sr.z - v.z) ** 2 < 900 && hyp(sr.vx, sr.vz) < 0.5) { if (!hurryDriver(S, v)) v.dwell = 5; break; } // (an ambulance stuck behind it: the driver runs back and pulls off)
     if (v.dwell <= 0 && Math.abs(v.lat - v.latTarget) < 0.05) {
       // pull out only when nobody is alongside or closing in from behind in this lane
       let clear = true;

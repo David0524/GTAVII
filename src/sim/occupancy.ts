@@ -60,9 +60,11 @@ const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', '
   // ...and who comes in (named people, nick_desk, eleni_desk, augustus_kitt, stay out: story characters)
   'customer_counter', 'customer_booth', 'parishioner', 'moviegoer', 'pool_player', 'member', 'guest_lounge', 'boxer', 'lobby_wait',
   // betting parlour, subway booth, garment shop, stoops and roofs (interiors 9d8b0f4c). (bondsman and the carmen_ slots: story characters)
-  'mutuel_clerk', 'token_clerk', 'lobby_desk', 'cutter', 'receiving_clerk', 'bettor', 'resident_stoop', 'waiting', 'messenger', 'pigeon_keeper', 'sunbather']);
+  'mutuel_clerk', 'token_clerk', 'lobby_desk', 'cutter', 'receiving_clerk', 'bettor', 'resident_stoop', 'waiting', 'messenger', 'pigeon_keeper', 'sunbather',
+  // the Feld loft's sewing floor (interiors 0eb50053): some 20 of 23 machines worked, a presser beside the cutter
+  'garment_worker', 'presser']);
 /** generic roles that are the public (filled by the hour), not staff (always there on shift) */
-const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper|parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait|bettor|resident_stoop|waiting|messenger|pigeon_keeper|sunbather/;
+const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper|parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait|bettor|resident_stoop|waiting|messenger|pigeon_keeper|sunbather|garment_worker/; // (sewing machine operators: counted by the budget, a few machines empty)
 /** never people: vehicles, the ambulance at the kerb (gameplay/sim traffic places those) */
 const NOT_PEOPLE = /^(vehicle_|ambulance)/;
 /** words that would describe a child: such a role is never filled (adults only) */
@@ -86,6 +88,7 @@ const DEFAULT_HOURS: [RegExp, [string, string]][] = [
   [/^(rack_man|pool_player)$/, ['11:00', '03:00']],
   [/^(priest|parishioner)$/, ['06:30', '20:00']],
   [/^(cutter|receiving_clerk)$/, ['08:00', '18:00']],
+  [/^(garment_worker|presser)$/, ['08:00', '17:30']],
   [/^(lobby_desk|messenger)$/, ['07:00', '19:00']],
   [/^(bettor|mutuel_clerk|resident_stoop)$/, ['10:00', '23:00']],
   [/^pigeon_keeper$/, ['06:00', '10:00']],
@@ -162,6 +165,7 @@ export function fillFraction(role: string, minute: number, weekday: number): num
     case 'pigeon_keeper': return 0.7;
     case 'resident_stoop': return h >= 17 ? 0.6 : 0.35;
     case 'moviegoer': return h >= 19 ? 0.4 : 0.2;
+    case 'garment_worker': return 0.87; // (piecework: nearly every machine, the shift's own hours)
     case 'guest_lounge': return h >= 7 && h < 23 ? 0.4 : 0.1;
     default: return 0.4;
   }

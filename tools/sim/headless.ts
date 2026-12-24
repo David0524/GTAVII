@@ -268,7 +268,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       if (obbOverlap(v, c, 0.3)) note('vehHitsParked', `#${v.id} ${v.kind}/${v.state}/L${v.link}s${v.s.toFixed(1)}/lat${v.lat.toFixed(1)}/${v.stopKind} v${v.v.toFixed(1)} & parked ${c.vclass} lane ${c.lane} s${c.s.toFixed(1)} at ${c.x.toFixed(1)},${c.z.toFixed(1)}`);
     }
     for (const p of peds) {
-      if (inBuilding.has(p.x, p.z)) note('pedInBuilding', `#${p.id} ${p.state} at ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
+      if (inBuilding.has(p.x, p.z)) note('pedInBuilding', `#${p.id} ${p.state} ${(sim.debugAgents().core.pedById.get(p.id) as unknown as { then?: string })?.then ?? ''} at ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
       if (!p.onRoad && onRoad.has(p.x, p.z)) note('pedOffSidewalk', `#${p.id} ${p.state} edge ${p.edge}(k${g.walkEdges[p.edge].kind} s${p.s.toFixed(1)}/${net.walkLen[p.edge].toFixed(1)} lat${p.lat.toFixed(2)}/${g.walkEdges[p.edge].half.toFixed(2)}) at ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
       for (const v of vehicles) {
         const dx = p.x - v.x, dz = p.z - v.z; if (dx * dx + dz * dz > 49) continue;
@@ -961,6 +961,18 @@ async function main() {
   if (!full.doors.entered || !full.doors.exited) problems.push(`door traffic inactive: ${JSON.stringify(full.doors)}`);
   if (!full.subway.stations || !full.events.trainArriving) problems.push(`subway inactive: ${JSON.stringify(full.subway)}`);
   if (full.wildlife.peakVisible === 0 || full.wildlife.startles === 0) problems.push(`wildlife inactive: ${JSON.stringify(full.wildlife)}`);
+  { // reasons to be somewhere (linger.ts): people at the wall reading, smoking, waiting, and met; the street still flows round them; then rain
+    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 60, maxPeds: 500, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const at = { x: -120, z: 60 }, L = (sim as unknown as { linger: { met: number; started: Record<string, number> } }).linger, here = () => sim.debugAgents().peds.filter((p) => p.alive && Math.hypot(p.x - at.x, p.z - at.z) < 60);
+    const KIND = /^(readPaper|smoke|lean|waitSomeone|talk)$/; let n = 0, on = 0, walk = 0, stuck = 0, road = 0, dryUmb = 0;
+    const go = (secs: number, f?: () => void) => { for (let k = 0; k < secs / SIM_DT; k++) { sim.setView(at.x, at.z, -1, 0); sim.update(SIM_DT, at); if (f && k % 30 === 0) f(); } };
+    go(30); go(210, () => { for (const p of here()) { n++; if (p.state === 'act' && KIND.test(p.actName)) { on++; if (p.onRoad) road++; } else if (p.state === 'walk') { walk++; if (p.jamT > 3) stuck++; } } for (const p of sim.peds) if (p.umbrella) dryUmb++; });
+    const met = L.met; sim.setWeather('rain'); sim.setRain(0.7); go(90);
+    const shelter = sim.debugAgents().peds.filter((p) => p.actName === 'shelter').length, up = sim.peds.filter((p) => p.umbrella).length / Math.max(1, sim.peds.length), both = sim.debugAgents().peds.filter((p) => p.actName === 'shelter' && p.umb < 0.7).length;
+    sim.setWeather('overcast'); sim.setRain(0); go(15); const after = sim.debugAgents().peds.filter((p) => p.actName === 'shelter').length + sim.peds.filter((p) => p.umbrella).length;
+    const r = { share: +(on / n).toFixed(3), met, stuck: +(stuck / walk).toFixed(3), road, dryUmb, shelter, umbrellas: +up.toFixed(2), both, after }; report.streetLife = r;
+    if (r.share < 0.06 || r.share > 0.25 || met < 3 || r.stuck > 0.06 || road || dryUmb || shelter < 3 || up < 0.4 || up > 0.75 || both || after) problems.push(`street life: ${JSON.stringify(r)}`);
+  }
   { // hero doors: the kerb in front of each kept clear (gameplay: the Corwin's door was walled off by a parked car)
     const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
     const doors = heroDoorsFromIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/interiors/index.json'), 'utf8')));
@@ -972,6 +984,12 @@ async function main() {
     report.heroDoors = { doors: doors.length, blocked };
     if (doors.length < 20) problems.push(`hero doors: only ${doors.length} found in interiors/index.json`);
     if (blocked) problems.push(`parked cars in front of hero doors: ${blocked} (${ex.slice(0, 3).join('; ')})`);
+    // weather's steam stacks stand in the parking lane: no car within 4 m either side; and the fenced lot on E 23rd has no shopfronts to use
+    const stacks = [{ x: -58, z: -24.2 }, { x: -338.6, z: -948 }]; let near = 0; sim.setKerbBlocks(stacks);
+    for (const h of [3, 14, 22]) { sim.setClock(h * 60); for (const b of stacks) for (const c of sim.parkedCars(b.x, b.z, 15)) { const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw), dx = c.x - b.x, dz = c.z - b.z; if (Math.abs(dx * fz - dz * fx) < 3 && Math.abs(dx * fx + dz * fz) < c.len / 2 + 3.9) near++; } }
+    const C = sim.debugAgents().core, open = C.net.g.spots.filter((q, i) => q.kind <= 1 && q.x > 47 && q.x < 95 && q.z > -21 && q.z < 15 && C.spotOwner[i] < 0).length;
+    report.kerbBlocks = { near, lotFronts: open };
+    if (near || open) problems.push(`kerb blocks / fenced lot: ${JSON.stringify(report.kerbBlocks)}`);
   }
   { // in play (oversight): no walker in view near the camera turns half round in one step (a shop window, a stop, a
     // step back onto the sidewalk: they turn to the way on at up to 7 rad/s)

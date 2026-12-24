@@ -12,7 +12,7 @@
  * (otherwise cabs and vans stop at the lane edge: double-parked, 1974-style).
  */
 import { LinkFlag, LinkKind } from './laneFormat';
-import { sampleAt , hyp } from './geom';
+import { sampleAt, projectOnPoly, hyp } from './geom';
 import type { SimCore } from './state';
 import type { Parking } from './parking';
 import type { VehicleClass } from '../shared/traffic';
@@ -22,7 +22,7 @@ export interface ParkedCar { x: number; z: number; yaw: number; vclass: VehicleC
 
 interface Slot { s: number; x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; h: number; stand?: boolean;
   /** a truck loading (avenue kerb, business day) in place of the slot's own car, which `base` keeps */ loading?: boolean; base?: [VehicleClass, number, number, number] }
-interface LaneSlots { side: 1 | -1; slots: Slot[]; bucket: number; occ: Uint8Array }
+interface LaneSlots { side: 1 | -1; slots: Slot[]; bucket: number; occ: Uint8Array; /** things standing in this parking lane (setKerbBlocks), m along the lane */ blocks: number[] }
 
 const PITCH = 6.3, END_CLEAR = 8;
 /** the kerb line from a slot's centre (measured over the map: road polygon edge 1.20 m, p10-p90 1.20-1.25) */
@@ -36,6 +36,8 @@ const CLASSES: [VehicleClass, number, number, number][] = [ // class, weight, le
 const tmp = [0, 0, 0, 0];
 function hash(a: number, b: number) { let h = (Math.imul(a | 0, 2246822519) ^ Math.imul(b | 0, 3266489917)) >>> 0; h = Math.imul(h ^ (h >>> 15), 668265263) >>> 0; return (h ^ (h >>> 13)) >>> 0; }
 
+/** clear parking lane either side of something standing in it (weather's steam stacks) */
+const BLOCK_CLEAR = 4;
 /** kerb kept clear either side of a hero door's opening (m) */
 const KEEP_CLEAR = 3;
 export class ParkedCars {
@@ -48,6 +50,10 @@ export class ParkedCars {
     this.heroDoors = doors.map((d) => ({ x: d.x, z: d.z, yaw: d.yaw, width: d.width ?? 1.6, hotel: /lobby|hotel/.test(d.id ?? '') }));
     for (const ks of this.lanes.values()) for (const ls of ks) ls.bucket = -1;
   }
+  /** Things standing in the parking lane itself (weather's steam stacks): no car parks within BLOCK_CLEAR m either side,
+   *  and nothing pulls in there (`occupied` and `nextAhead` count them) */
+  private kerbBlocks: { x: number; z: number }[] = [];
+  setKerbBlocks(points: { x: number; z: number }[]) { this.kerbBlocks = points.map((p) => ({ x: p.x, z: p.z })); this.lanes.clear(); }
   /** Would a car in this slot stand within KEEP_CLEAR m (either side) of a hero door's opening, at its kerb? */
   private nearHeroDoor(sl: { x: number; z: number; yaw: number; len: number }): boolean {
     for (const d of this.heroDoors) {
@@ -104,7 +110,9 @@ export class ParkedCars {
       const variant = this.variety ? this.variety(vclass, hash(h, 31) & 0x3fffffff, prev ? [[prev.vclass, prev.variant]] : []) : hash(h, 31) & 0x3fffffff;
       slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant, len: cl, wid: cw, h, stand: false, loading: false, base: undefined });
     }
-    return { side, slots, bucket: -1, occ: new Uint8Array(slots.length) };
+    const blocks: number[] = [];
+    for (const b of this.kerbBlocks) { const p = projectOnPoly(L.pts, b.x, b.z); if (p.s > 0.5 && p.s < len - 0.5 && p.side === side && p.d > L.width / 2 - 0.5 && p.d < L.width / 2 + 2.6) blocks.push(p.s); }
+    return { side, slots, bucket: -1, occ: new Uint8Array(slots.length), blocks };
   }
 
   private kerbs(l: number): LaneSlots[] {
@@ -118,6 +126,7 @@ export class ParkedCars {
       const night = S.minute < 6 * 60 || S.minute >= 20 * 60, fill = night ? 0.93 : 0.86;
       const cabs = S.minute >= 7 * 60 || S.minute < 2 * 60; // (the rank works from breakfast to the late shows)
       ls.slots.forEach((sl, i) => {
+        if (ls.blocks.some((b) => Math.abs(sl.s - b) < sl.len / 2 + BLOCK_CLEAR)) { ls.occ[i] = 0; return; }
         const roll = (hash(sl.h, this.parking.dow + 11) % 10000) / 10000;
         if (this.heroDoors.length && this.atCabStand(sl)) { // cab rank: taxis, waiting, most of the day
           sl.stand = true; sl.vclass = 'taxi'; sl.len = 5.3; sl.wid = 2.0;
@@ -147,6 +156,7 @@ export class ParkedCars {
   occupied(l: number, s0: number, s1: number, side?: 1 | -1, parkedOnly = false): boolean {
     for (const ls of this.kerbs(l)) {
       if (side && ls.side !== side) continue;
+      for (const b of ls.blocks) if (b + BLOCK_CLEAR > s0 && b - BLOCK_CLEAR < s1) return true;
       for (let i = 0; i < ls.slots.length; i++) {
         const sl = ls.slots[i];
         if (ls.occ[i] && !(parkedOnly && sl.loading) && sl.s + sl.len / 2 > s0 && sl.s - sl.len / 2 < s1) return true;
@@ -160,6 +170,7 @@ export class ParkedCars {
     let best = Infinity;
     for (const ls of this.kerbs(l)) {
       if (ls.side !== side) continue;
+      for (const b of ls.blocks) if (b + 1 > s && b - 1 < best) best = b - 1;
       for (let i = 0; i < ls.slots.length; i++) { const sl = ls.slots[i]; const rear = sl.s - sl.len / 2; if (ls.occ[i] && sl.s + sl.len / 2 > s && rear < best) best = rear; }
     }
     return best;
