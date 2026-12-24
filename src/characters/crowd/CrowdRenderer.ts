@@ -521,12 +521,12 @@ export class CrowdRenderer {
   private partTwins(list: readonly AgentView[], frame: number) {
     if (!this.pool || !this.poolIdx.size || !this.cameraSet || !list.length) return;
     for (let k = 0; k < Math.min(8, list.length); k++) {
-      const a = list[this.twinAt++ % list.length], st = this.agents.get(a.id); if (!st || st.want === undefined || st.near || st.pending || st.dropped || a.pose || !this.poolIdx.has(st.want)) continue;
+      const a = list[this.twinAt++ % list.length], st = this.agents.get(a.id); if (!st || st.want === undefined || st.pending || st.dropped || a.pose || !this.poolIdx.has(st.want)) continue;
       if (frame - (st.seen ?? -1e9) < 90) continue;
       const me = this.personOf(st.want); if (!me || writtenPerson(a.archetype)) continue;
       let twin = false; for (const [id, s] of this.agents) { if (id === a.id || s.want === undefined) continue; const same = s.want === st.want, dx = s.lastX - a.x, dz = s.lastZ - a.z; if (same ? twinsSoon(dx, dz, s.vx - st.vx, s.vz - st.vz) : !!me.headId && Math.hypot(dx, dz) < FACE_R && this.personOf(s.want)?.headId === me.headId) { twin = true; break; } }
       if (!twin) continue;
-      const w = this.wantedTemplate(a); if (w !== st.want && this.templates[w]) { st.want = w; st.kOk = false; st.seed = undefined; this.stats.parted++; } return;
+      const w = this.wantedTemplate(a); if (w !== st.want && this.templates[w]) { if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; } st.want = w; st.kOk = false; st.seed = undefined; this.stats.parted++; } return;
     }
   }
 
