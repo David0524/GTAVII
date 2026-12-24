@@ -1689,7 +1689,7 @@ async function main() {
         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
         hit: () => tackling.hit,
       }),
-      switchLead: async (lead, to, cut) => {
+      switchLead: async (lead, to, cut, room) => {
         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
         const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -1697,6 +1697,9 @@ async function main() {
           if (cut !== 'hard') await wait(550);
           const ok = changeLead(lead, to);
           for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
+          // the story has him in a room: at his own place there, once it is built (Nick was shown out on 30th Street a second after he had sat at his desk)
+          if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 8000; t += 100) await wait(100);
+            if (q) { player.teleport(q.x, q.y + 0.05, q.z, q.yaw); placeAt(); floorWait = { y: q.y, t: 0 }; for (let t = 0; !player.active && t < 10_000; t += 100) await wait(100); } else console.warn(`[mission] ${lead} has no place in ${room}: he stays at its door`); }
           return ok;
         } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
       },
@@ -1843,10 +1846,10 @@ async function main() {
     framed.tight = orbit.debug.arm < 1.3 && Math.abs(Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw))) < 0.2 ? framed.tight + dt : 0;
     if (framed.tight > 0.6 && framed.bad.length < 5) { framed.bad.push(framed.k); framed.tight = 0; framed.t = 0; }
     if (framed.who !== (who ?? 'glance') || (framed.t -= dt) <= 0) {
-      const best = at === call.at ? phoneSide(aroundHim, player.pos, at).k : frameSide(aroundHim, player.pos, at, orbit.yaw, framed.bad).k;
+      const best = at === call.at ? phoneSide(aroundHim, player.pos, at).k : frameSide(aroundHim, player.pos, at, orbit.yaw, framed.bad, orbit.shoulder).k;
       Object.assign(framed, { who: who ?? 'glance', t: framed.bad.length ? 1e9 : 2, k: best });
     }
-    const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.12) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8);
+    const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.05) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8); // (stopped 0.12 short, half of the turn was missing)
   };
   const talkShop = (dt: number) => {
     if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); }
@@ -2160,7 +2163,7 @@ async function main() {
     }
     prof.mark('interiors');
     if (missions && playing && !frozen) guard.run('missions', () => {
-      missions!.update(dt); const w = missions!.roomWanted, unit = w ? HERO_CHILDREN[w] ?? w : null; if (interiors) interiors.openFor = unit; if (gp?.g) gp.g.doorHeldOpen = unit;
+      missions!.update(dt); const w = missions!.roomWanted, unit = w ? HERO_CHILDREN[w] ?? w : null; if (interiors) { interiors.openFor = unit; interiors.openRoom = w; } if (gp?.g) gp.g.doorHeldOpen = unit;
       frameSpeaker(dt);
     });
     if (playing && !frozen && (shopT += dt) >= 0.25) { const t = shopT; shopT = 0; guard.run('shop talk', () => talkShop(t)); }

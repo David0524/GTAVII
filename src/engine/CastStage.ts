@@ -205,6 +205,12 @@ export function createCastStage(d: CastStageDeps) {
         if (far < 90) a.ch.update(dt);
       }
     },
+    /** Where the lead stands who is switched to in a room: by the place that is his there ('nick_desk'), else by the first one a person has; on bare floor.
+     *  Null: not built yet, or nowhere. */
+    leadSpot(room: string, who: string): (V3 & { yaw: number }) | null {
+      const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], q = slots.find((s) => s.role.split('_')[0] === first) ?? slots.find((s) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(s.role)); if (!q) return null;
+      const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; return by ? { ...by, yaw: q.yaw } : null;
+    },
     /** where one of them stands; null: not in the world (yet) */
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && !a.ending) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
     holdUpSpot: (room: string, seen: ((q: V3) => boolean) | null = null) => (d.inside(room) ? holdUpSpot(d, seen, d.player(), d.streetDoors(room)[0] ?? null, d.slots(room)) : null),

@@ -1315,6 +1315,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
+          "slot": "eleni_desk",
           "spot": "at her glass office door",
           "pose": "stand",
           "faces": "player"

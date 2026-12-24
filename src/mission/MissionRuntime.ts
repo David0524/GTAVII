@@ -177,7 +177,8 @@ export interface MissionHost {
    * The story goes on as another lead: change over, at `to` when content names a place (his own whereabouts otherwise),
    * and resolve when the player has control. False: not possible now (the player changes over by hand).
    */
-  switchLead?(lead: string, to: { x: number; z: number } | null, cut: string): Promise<boolean>;
+  /** `room`: he is in it when the picture comes back, not on the sidewalk before it */
+  switchLead?(lead: string, to: { x: number; z: number } | null, cut: string, room?: string): Promise<boolean>;
   /** the story moves on to this date (YYYY-MM-DD) */
   setDate?(date: string): void;
   setWeather?(w: 'clear' | 'overcast' | 'rain'): void;
@@ -777,7 +778,7 @@ export class MissionRuntime {
     // where the next scene is; a goto names where he is going, not where he starts
     const to = this.where(o.at ?? (nx && ['dialogue', 'photo', 'combat', 'enter_interior', 'wait'].includes(nx.type) ? nx.marker ?? nx.at ?? nx.to : undefined));
     a.busy = true; this.facing = null;
-    void this.host.switchLead(lead, to ? { x: to.x, z: to.z } : null, o.cut).catch((e) => { console.error('[mission] switch', e); return false; }).then(() => { if (this.active === a) a.busy = false; });
+    void this.host.switchLead(lead, to ? { x: to.x, z: to.z } : null, o.cut, o.at?.startsWith('interior.') ? o.at : undefined).catch((e) => { console.error('[mission] switch', e); return false; }).then(() => { if (this.active === a) a.busy = false; });
   }
   private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
     this.facing = (this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who][0] : null) ?? this.heldWho ?? this.companionWho;

@@ -218,8 +218,18 @@ export class Interiors {
     const hy = this.frameYaw(L);
     return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
   }
+  /** a locked door inside a building: open when the job wants the room behind it, and always from within (the furrier's vault had no way in for M14, M15
+   *  and M18, and would have shut behind him) */
+  private letsThrough(L: Live, d: { street: boolean; cellA: number; cellB: number }, at: { x: number; y: number; z: number }): boolean {
+    if (d.street) return false;
+    for (const k of [d.cellA, d.cellB]) { const c = L.built.cells[k]; if (!c?.unit || L.built.cells[k === d.cellA ? d.cellB : d.cellA]?.unit === c.unit) continue;
+      if (c.unit === this.openRoom) return true; const b = c.box; if (at.x > b[0] && at.x < b[3] && at.z > b[2] && at.z < b[5] && at.y > b[1] - 1 && at.y < b[4]) return true; }
+    return false;
+  }
   /** a unit whose street door is open whatever the hour: the story sends the player there now (missions) */
   openFor: string | null = null;
+  /** the very room a job has the player in or on his way to: a locked door inside the building that leads to it is open to him */
+  openRoom: string | null = null;
   /** The middle of a cell's floor by the cell's name (with `near`, its point nearest to there), in the world; null: not built, or no such cell. */
   cellSpot(interiorId: string, cell: string, near?: { x: number; y: number; z: number }): { x: number; y: number; z: number } | null {
     const L = this.live.get(interiorId), c = L?.built.cells.find((q) => !q.variant && q.name === cell); if (!L || !c) return null;
@@ -679,7 +689,7 @@ export class Interiors {
     // doors: open automatically for the player when unlocked; street doors also lock out of hours
     const pl = this.tmpPl.set(player.x, player.y, player.z).applyMatrix4(L.inv);
     for (const d of L.doors) {
-      d.locked = d.out.locked || (d.out.street && shop && !open);
+      d.locked = (d.out.locked && !this.letsThrough(L, d.out, pl)) || (d.out.street && shop && !open);
       const hx = d.out.hinge[0] + Math.cos(d.out.yaw) * d.out.w / 2, hz = d.out.hinge[2] - Math.sin(d.out.yaw) * d.out.w / 2;
       // near: within 1.7 m of the leaf in plan, and the player's y (feet, capsule centre or eye) within 2.5 m of the sill
       const near = Math.hypot(pl.x - hx, pl.z - hz) < 1.7 && pl.y > d.out.hinge[1] - 1.0 && pl.y < d.out.hinge[1] + 2.5;
