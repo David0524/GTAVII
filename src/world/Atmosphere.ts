@@ -33,8 +33,11 @@ export interface LightState {
   blueHour: number;
 }
 
-/** a cloud deck's mean brightness after exposure (noon's level, as judged on board m3b) */
-const CLOUD_ON = 0.47;
+/** a cloud deck's mean brightness after exposure. Three times the first value (0.47): open sidewalk at middle gray, the road
+ *  a bit darker, the sky bright but with tone (oversight, 2026-12-24; board cloudexp) */
+const CLOUD_ON = 1.41;
+/** how far the camera opens for the deck at most, so dusk still falls (noon itself needs 3, late afternoon up to 2.6 times that) */
+const CLOUD_IRIS = 7.8;
 
 /**
  * Atmosphere driven by the world clock: real NYC solar position for the in-game date and 1974 EDT time,
@@ -160,6 +163,8 @@ export class Atmosphere {
   /** weather's cloud cover, 0..1, set each frame after update() (overcast 1, broken 0.4, thin high cloud 0.25). Between clouds the
    *  sun keeps its strength (cloud shadows are weather's, on the sun light itself); the sky gets a little brighter and whiter. */
   cloudCover = 0;
+  /** test (?daylook=1): noon exposure against today's; engine owns the real number (oversight 2026-12-24: 1.8) */
+  noonOpen = 1;
   readonly state: LightState = { sunElevation: 0, night: 0, lightsOn: 0, exposure: 1, blueHour: 0 };
 
   /** Recompute sun, sky, lights and haze from the world clock. Cheap; call every frame. */
@@ -213,6 +218,7 @@ export class Atmosphere {
     this.twilight.sunDir.value.copy(this.sunDir);
     this.state.sunElevation = el; this.state.night = night * late; this.state.lightsOn = smooth(6, -1, el);
     this.state.exposure = 0.6 + 0.5 * golden + 0.6 * night;
+    this.state.exposure *= 1 + (this.noonOpen - 1) * smooth(15, 35, el);
     // weather (oversight 9.4, exteriors' High boards: an overcast sky with a hard sun disc and its glare): under
     // overcast or rain the cloud deck takes the direct sun. The sun light and its street bounce go,
     // the sky fill rises by a third (the deck is a big, even light), and the analytic sun disc goes; the photographed
@@ -244,8 +250,8 @@ export class Atmosphere {
     const broken = this.neutralFill ? Math.min(1, Math.max(0, this.cloudCover)) * (1 - this.overcast) * day : 0;
     if (broken > 0) { const c = this.hemi.color, y = lumOf(c); this.hemi.intensity *= 1 + 0.35 * broken; c.lerp(this.tmp.a.setRGB(0.95 * y, 1.0 * y, 1.09 * y), 0.6 * broken); }
     const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) : 1;
-    // the camera holds the deck at one brightness on screen (CLOUD_ON), so 18:00 is not a stop darker than noon; 2.6x at most, so dusk still falls
-    if (cloudW > 0) cloudIris = Math.pow(Math.min(2.6, Math.max(1, CLOUD_ON / Math.max(1e-4, cloudOpen * this.state.exposure * cloudEv))), cloudW);
+    // the camera holds the deck at one brightness on screen (CLOUD_ON), so 18:00 is not a stop darker than noon; CLOUD_IRIS at most, so dusk still falls
+    if (cloudW > 0) cloudIris = Math.pow(Math.min(CLOUD_IRIS, Math.max(1, CLOUD_ON / Math.max(1e-4, cloudOpen * this.state.exposure * cloudEv))), cloudW);
     this.state.exposure *= cloudIris; // (not in cloudEv: the photographed sky keeps its level on screen)
     this.state.exposure *= cloudEv; // a camera (or an eye) opens up under a cloud deck
     this.sky.showSunDisc.value = 1 - this.overcast;
