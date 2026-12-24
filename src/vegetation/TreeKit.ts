@@ -86,22 +86,25 @@ function toGeometry(m: MeshData): THREE.BufferGeometry {
 /** London plane bark: shared by the live material and the impostor bake, so far trunks match near ones */
 function planeBark(scan: THREE.Node, pos: THREE.Node, sc: THREE.Node | number, phase: THREE.Node | number) {
   const p = pos as ReturnType<typeof vec3>, scale = float(sc as number), ph = float(phase as number);
-  // three ages of bark with hard flake edges, 5-25 cm (photographs, 2026-12-23): old grey-brown plates flake off to
-  // olive, olive to fresh cream. Old plates hold on low on the trunk; the upper limbs are mostly cream. The scan gives the
-  // fine relief (its value only). Tree space, so the pattern does not slide in the wind; each tree is offset by its phase.
+  // Old bark comes off in broad, soft-edged sheets (0.2-0.5 m): grey-brown over olive over cream. How much has gone varies by
+  // region of the trunk, not evenly; the upper trunk and limbs are mostly pale; the foot keeps its bark, brown and scaly
+  // (oversight 2026-12-24: the first version was camouflage: too small, too even, too much contrast). The scan gives the fine
+  // relief (its value only). Tree space, so the pattern does not slide in the wind; each tree is offset by its phase.
   const q = p.mul(scale).add(vec3(ph.mul(3.1), 0, ph.mul(1.7)));
-  const warp = mx_noise_float(q.mul(vec3(9, 6, 9)));
-  const chip = mx_noise_float(q.mul(vec3(26, 19, 26)).add(4.3)).mul(0.09); // ragged edges and small loose chips
-  const a1 = mx_noise_float(q.mul(vec3(4.4, 2.8, 4.4)).add(warp.mul(0.25))).add(warp.mul(0.2)).add(chip);
-  const a2 = mx_noise_float(q.mul(vec3(6.4, 4.4, 6.4)).add(19.7).add(warp.mul(0.22))).add(warp.mul(0.2)).add(chip);
-  const hgt = p.y.mul(scale), low = float(1).sub(smoothstep(0.3, 3.2, hgt)), high = smoothstep(4, 10, hgt);
-  const t1 = float(0.06).sub(low.mul(0.18)).add(high.mul(0.34)), t2 = float(0.03).add(low.mul(0.12)).sub(high.mul(0.26));
-  const old = smoothstep(t1.sub(0.025), t1.add(0.025), a1).toVar(), fresh = smoothstep(t2.sub(0.02), t2.add(0.02), a2).toVar();
-  // a flake's lifted rim: a thin dark line on the outside of each edge
-  const rim = smoothstep(0.07, 0.0, abs(a1.sub(t1.sub(0.03)))).max(smoothstep(0.06, 0.0, abs(a2.sub(t2.sub(0.03))))).mul(0.2);
-  const olive = vec3(0.225, 0.215, 0.15), cream = vec3(0.47, 0.44, 0.32), grey = vec3(0.165, 0.15, 0.118); // darkest plates ~15% (oversight: the first version read as camouflage)
+  const warp = mx_noise_float(q.mul(vec3(5.5, 4, 5.5)));
+  const a1 = mx_noise_float(q.mul(vec3(2.7, 1.5, 2.7)).add(warp.mul(0.35))).add(warp.mul(0.16));
+  const a2 = mx_noise_float(q.mul(vec3(3.9, 2.3, 3.9)).add(19.7).add(warp.mul(0.3))).add(warp.mul(0.16));
+  const region = mx_noise_float(q.mul(vec3(0.7, 0.35, 0.7)).add(7.3)).mul(0.3);
+  const hgt = p.y.mul(scale), high = smoothstep(2.5, 9, hgt.add(region.mul(6)));
+  const old = smoothstep(-0.1, 0.12, a1.sub(high.mul(0.42)).add(region).sub(0.02)).toVar(), fresh = smoothstep(-0.08, 0.1, a2.add(high.mul(0.4)).sub(region).sub(0.14)).toVar();
+  const rim = smoothstep(0.05, 0.0, abs(a1.sub(high.mul(0.42)).add(region).add(0.09))).mul(0.12); // the lifted edge's shade
+  const olive = vec3(0.232, 0.217, 0.158), cream = mix(vec3(0.35, 0.326, 0.24), vec3(0.47, 0.445, 0.34), high), grey = mix(vec3(0.182, 0.162, 0.127), vec3(0.24, 0.222, 0.18), high);
   const rel = dot(scan as ReturnType<typeof vec3>, vec3(0.2126, 0.7152, 0.0722)).div(0.244);
-  return mix(mix(olive, cream, fresh), grey, old).mul(pow(rel, float(0.9))).mul(rim.oneMinus()) as never as ReturnType<typeof vec3>;
+  const sheets = mix(mix(olive, cream, fresh), grey, old).mul(pow(rel, float(0.9))).mul(rim.oneMinus());
+  // the foot: small upright plates with dark gaps, ending raggedly 1-2.5 m up
+  const foot = smoothstep(2.6, 0.7, hgt.add(a1.mul(1.6)).add(region.mul(3)));
+  const gap = smoothstep(0.1, 0.0, abs(mx_noise_float(q.mul(vec3(13, 3.6, 13)).add(warp.mul(0.5))))).mul(0.42);
+  return mix(sheets, vec3(0.178, 0.143, 0.108).mul(pow(rel, float(1.2))).mul(gap.oneMinus()), foot) as never as ReturnType<typeof vec3>;
 }
 /** American elm: the scan is a pale mauve grey; the living bark is a darker grey-brown */
 const ELM_BARK = [0.72, 0.64, 0.5] as const;

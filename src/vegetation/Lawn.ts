@@ -50,6 +50,24 @@ const vnoise = (x: number, z: number) => { const i = Math.floor(x), j = Math.flo
 
 const smooth01 = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 
+/** where people cut across: [x, z, x, z, ...] walk to walk, trodden to bare soil. Written into the edge mask, so the ground, the
+ *  thatch beside it and the tufts all follow, at no cost per pixel */
+const TRACKS: number[][] = [
+  [34, -160, 52, -150, 70, -136, 85, -128], [6, -140, 17, -148, 28, -158], [55, -84, 66, -89, 76, -92.5], [44, -112, 40, -106, 31, -98], [92, -118, 98, -96, 90, -80], // Madison Square
+  [-197, -1466, -222, -1462, -246, -1456, -266, -1455], [-235, -1489, -233, -1466, -236, -1443], [-199, -1486, -212, -1474, -235, -1464], // Bryant Park
+];
+const trackWear = (x: number, z: number) => {
+  let w = 0;
+  for (const t of TRACKS) for (let i = 0; i + 3 < t.length; i += 2) {
+    const [ax, az, bx, bz] = [t[i], t[i + 1], t[i + 2], t[i + 3]], dx = bx - ax, dz = bz - az;
+    if (x < Math.min(ax, bx) - 3 || x > Math.max(ax, bx) + 3 || z < Math.min(az, bz) - 3 || z > Math.max(az, bz) + 3) continue;
+    const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    const d = Math.hypot(ax + dx * u - x, az + dz * u - z) + (vnoise(x * 0.4, z * 0.4) - 0.5) * 1.1;
+    w = Math.max(w, 1 - smooth01((d - 0.3) / 1.2));
+  }
+  return w;
+};
+
 export class Lawns {
   readonly root = new THREE.Group();
   private areas: Area[] = [];
@@ -186,7 +204,7 @@ export class Lawns {
    * Pack area masks into one RG8 texture (shelf packing, a 1 px border of real neighbouring cells). R = the mask,
    * G = the mask box-blurred over ~3 m: G < 1 near an edge, which drives worn edges (lawn) and grime (walks).
    */
-  static pack(areas: Area[], extra?: (a: Area, pad: number) => Uint8Array) {
+  static pack(areas: Area[], extra?: ((a: Area, pad: number) => Uint8Array) | null, wear?: (x: number, z: number) => number) {
     const C = extra ? 4 : 2;
     const AW = 1024; let x = 0, y = 0, row = 0;
     for (const a of [...areas].sort((p, q) => q.h - p.h)) {
@@ -199,7 +217,7 @@ export class Lawns {
       const P = 5, PW = a.w + P * 2, m = Lawns.union(areas, a, P), blur = Lawns.boxBlur(m, PW, a.h + P * 2, 2, 2), b = extra?.(a, P); // P: the blur's reach (4) + the border
       for (let j = -1; j <= a.h; j++) for (let i = -1; i <= a.w; i++) {
         const o = ((a.ay + j) * AW + a.ax + i) * C, k = (j + P) * PW + i + P;
-        data[o] = m[k]; data[o + 1] = blur[k];
+        data[o] = m[k]; data[o + 1] = wear ? Math.min(blur[k], 255 * (1 - 0.45 * wear(a.minX + i + 0.5, a.minZ + j + 0.5))) : blur[k];
         if (b) { data[o + 2] = b[k]; data[o + 3] = 255; }
       }
     }
@@ -247,7 +265,7 @@ export class Lawns {
 
   build(tex: { lawn: THREE.Texture; wear: THREE.Texture; tuft?: THREE.Texture; paver?: THREE.Texture; paverN?: THREE.Texture }, wind?: { time: TslNode; wind: TslNode }) {
     if (!this.areas.length) return;
-    const L = Lawns.pack(this.areas), g = Lawns.grid(this.areas, L.AW, L.AH, 0.03);
+    const L = Lawns.pack(this.areas, null, (x, z) => (WORN_OLD ? 0 : trackWear(x, z))), g = Lawns.grid(this.areas, L.AW, L.AH, 0.03);
     const maskTex = L.tex;
     if (TUFT_RADIUS[this.quality] > 0) this.press = { d: L.tex.image.data as Uint8Array, AW: L.AW };
     for (const t of [tex.lawn, tex.wear]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -304,7 +322,7 @@ export class Lawns {
     const scale1 = LOW ? dryN : mx_noise_float(vec3(w.x.mul(0.33), 21.3, w.y.mul(0.33))), scale2 = LOW ? clumpB.sub(0.35).mul(1.6) : mx_noise_float(vec3(w.x.mul(1.35), 4.7, w.y.mul(1.35)));
     const press = float(1).sub(smoothstep(0.55, 1.0, m.g)); // 1 at the path, 0 about 3 m in
     const wearN = press.mul(1.05).add(scale1.mul(0.75)).add(scale2.mul(0.3)).add(clumpA.sub(0.35).mul(-0.9));
-    const bald = smoothstep(0.5, 0.72, wearN), thatch = smoothstep(0.12, 0.6, wearN);
+    const bald = smoothstep(0.5, 0.72, wearN), thatch = smoothstep(0.12, 0.6, wearN).max(smoothstep(0.22, 0.62, dryN).mul(0.8)); // straw round the bald ground and in sun-dried patches
     const grain = clamp(dot(worn, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.55, 1.5);
     const earth = mix(vec3(0.125, 0.098, 0.07), vec3(0.088, 0.066, 0.046), scale2.mul(0.5).add(0.5)).mul(grain);
     const straw = vec3(0.15, 0.132, 0.075).mul(relLum(l1, 'lawn').mul(0.7).add(0.3));
@@ -446,9 +464,10 @@ export class Lawns {
         if (!keep) {
           if (h < 0.35 || (nearWalk && h < 0.8) || td < 1.5) continue;
           const v = vnoise(x * 0.33, z * 0.33); if (v > 0.6 && h < 0.5 + (v - 0.6) * 1.6) continue; // thin, patchy stand
+          if (vnoise(x * 0.9 + 11, z * 0.9) < 0.42) continue; // they stand in drifts, not one by one
         } else if (td < 0.75) continue; // inside the root flare
       }
-      const sc = 0.6 + h * 0.7;
+      const sc = WORN_OLD ? 0.6 + h * 0.7 : 0.55 + h * 0.4;
       this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.02, z), this.q.setFromAxisAngle(up, h * 40), this.s.set(sc, sc * (0.7 + hash1(x, z) * 0.6), sc));
       t.setMatrixAt(n, this.m); tile.setXYZW(n, x, 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45), z, Math.floor(hash1(z, x) * 4) + (keep ? 0.5 : 0)); n++;
     }
