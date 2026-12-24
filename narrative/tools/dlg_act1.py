@@ -299,12 +299,12 @@ S("dlg.m07_revolver", "M7 o8. The Shamrock Rail, after the yes. Mayhew slides a 
   (MAY, "serious", "You gave up the badge. The streets didn't give up anything. Take it."),
   (T, "quiet", "It's heavier than I remember."),
   (MAY, "wry", "That's not the gun, kid."))
-S("dlg.m08_stairwell", "M8 o3b (barks during the stairwell fight).",
+S("dlg.m08_stairwell", "M8 o3a. 8th & W 38th. Lonnie steps into her path, one hand out for the camera. The fight starts when they finish.",
   (LON, "smooth", "Del, baby. Give me the film and we're square."),
   (D, "cold", "Rule two, Lonnie. I count everything. Including what you owe."))
 
 # ---------------- PLAYER READ-THROUGH additions (23 Dec 2026): why the job starts, what the photograph means
-S("dlg.m05_bernard", "M5 o0. Outside the Corwin, noon. Bernard has a camera around his neck and a plan.",
+S("dlg.m05_bernard", "M5 o0. Outside the Corwin, mid-morning. Bernard has a camera around his neck and a plan.",
   (BER, "dry", "H. Lisle, counsel, has an office at Fifth and Thirty-Sixth. He eats at twelve-forty."),
   (T, "flat", "How do you know when he eats?"),
   (BER, "wry", "I called and asked. Nobody suspects a man with manners."),

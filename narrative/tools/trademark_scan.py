@@ -49,6 +49,11 @@ Allied Chemical|Merriam|Meridian Pictures|Halcyon Pictures"""
 EXTRA += """|Amalgamated Chemical|AMALGAMATED|Checkmate Cab|Checkmate Gambit|CHECKMATE|Komodo Color|KOMODO|Gambles|GAMBLES|Corsette|
 All the news that|The pause that|Come to where the|Come up to|largest store|having more than|eavenly coffee|a friend at|
 Most Experienced|most experienced|Picture-Taking Paper|Picture Newspaper|better living|in your tank|Extra dry"""
+# Slogans are painted in capitals, so these match in any case (24 Dec: two wall ads slipped past the case-sensitive list).
+SLOGANS = ["all the news that", "the pause that", "come to where the", "come up to", "largest store", "having more than",
+           "eavenly coffee", "a friend at", "most experienced", "picture-taking paper", "picture newspaper", "better living",
+           "in your tank", "extra dry", "dig we must", "dig we might", "hits the spot", "tell gimbels", "tell mercy's"]
+SLOGAN_RX = re.compile(r"(?<![A-Za-z])(" + "|".join(map(re.escape, SLOGANS)) + r")(?![A-Za-z])", re.I)
 REAL_EXTRA = {w.strip() for w in EXTRA.replace("\n", "").split("|") if w.strip()}
 
 # Real places keep their names (landmarks.json; user decision "keep iconic real places"). A REAL hit inside one of these
@@ -56,7 +61,7 @@ REAL_EXTRA = {w.strip() for w in EXTRA.replace("\n", "").split("|") if w.strip()
 PLACES = ["Empire State Building", "Madison Square Garden", "Hotel Pennsylvania", "Grand Central", "Flatiron",
           "Hotel Chelsea", "Pershing Square", "World Trade Center", "Penn Station", "Times Square", "Herald Square",
           "Lincoln Tunnel", "Queens-Midtown Tunnel", "Port Authority", "Ford Foundation", "Dodge City", "Shell game",
-          "shell casings", "seashell", "Columbia University", "Canon law", "Ivory Coast", "Paramount Building"]
+          "shell casings", "seashell", "Columbia University", "Canon law", "Ivory Coast", "Paramount Building", "Rhinegilt Extra Dry"]
 
 
 # Strings that look like text but are keys the code matches on, with a US label shown to the player instead.
@@ -134,6 +139,8 @@ def scan_text(where, strings, RX):
         for p in PLACES:
             txt = re.sub(re.escape(p), " " * len(p), txt, flags=re.I)
         for m in RX.finditer(txt):
+            hits.append(("REAL", where, m.group(0), s))
+        for m in SLOGAN_RX.finditer(txt):
             hits.append(("REAL", where, m.group(0), s))
         # spelling: only the words a player reads; drop ${code}, <tags> and the street proper noun Centre Street
         t = re.sub(r"\$\{[^{}]*(\{[^{}]*\}[^{}]*)*\}", " ", s)
