@@ -138,11 +138,10 @@ USED.update({
     "cart.sunrise": "src/vehicles/props/vendorArt.ts, the Sunrise cart's side",
 })
 _P = "tools/exteriors/papers.py -> signs/papers.png, "
-USED.update({f"cover.{n}": f"{_P}covers slot {i}" for i, n in enumerate("manhattan_now screen_whispers prize_fight good_hearth speed_spark tele_week casebook_detective gloss".split(), 1)})
+USED.update({f"cover.{n}": f"{_P}covers slot {i}" for i, n in enumerate("manhattan_now prize_fight tele_week speed_spark casebook_detective good_hearth gloss ballpark stargazer nest_egg rod_creel shop_bench".split(), 1)})  # streets' order, 24 Dec: no people
 USED.update({f"poster.{n}": f"{_P}bills slot {i}" for i, n in enumerate("wrestling dance_hall tenants_meeting roller moving_man lost_cat".split(), 1)})
 USED.update({f"ghost.{n}": _W + str(i) for i, n in enumerate("cigars harness corsets ice_coal".split(), 9)})
 _U = "tools/exteriors/upperletters.py -> signs/upperletters.png, tile "
 USED.update({f"gold.{n}": _U + str(i) for i, n in enumerate("furs_remodeled buttons patterns furriers_supplies artificial_flowers dentist novelties dance_studio".split(), 1)})
-# streets' newsstand (oversight, 24 Dec): it repeated eight covers; its four front pages carried story headlines from the first day
+# the newsstand's front pages: no plot on them, so they fit any week
 USED.update({f"front.{n}": f"{_P}front pages slot {i}" for i, n in enumerate("ticker_egg tomes_debt ticker_pigeon dispatch_heat".split(), 1)})
-USED.update({f"cover.{n}": f"{_P}covers slot {i} (new)" for i, n in enumerate("cornice counter_stool ballpark nest_egg rod_creel stargazer gotham_nights wingnut_monthly saturday_courier picture_monthly true_confidences shop_bench".split(), 9)})

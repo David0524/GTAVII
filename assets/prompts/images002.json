@@ -347,7 +347,7 @@
    "use": "newsstands, bars, barber shops",
    "ingest": "art/covers/cover_prize_fight",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 3",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 2",
    "text": "PRIZE FIGHT / WHO CAN STOP THE BELL? / JULY 1974 · 50¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. Two red boxing gloves on a hook against bright yellow. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"PRIZE FIGHT / WHO CAN STOP THE BELL? / JULY 1974 · 50¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -369,7 +369,7 @@
    "use": "newsstands, living rooms",
    "ingest": "art/covers/cover_tele_week",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 6",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 3",
    "text": "TELE-WEEK / SUMMER RERUNS: HOW TO SURVIVE / 20¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A television with a sweating fan on top, turquoise background. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"TELE-WEEK / SUMMER RERUNS: HOW TO SURVIVE / 20¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -383,7 +383,7 @@
    ]
   },
   {
-   "n": 12,
+   "n": null,
    "id": "cover.picture_monthly",
    "file": "cover_picture_monthly.png",
    "kind": "cover",
@@ -391,7 +391,7 @@
    "use": "newsstands",
    "ingest": "art/covers/cover_picture_monthly",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 18 (new)",
+   "usedBy": null,
    "text": "THE PICTURE MONTHLY / TEN WAYS TO WASTE FILM / JULY 1974 · 75¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A drawn camera with an eye for a lens, black and orange. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"THE PICTURE MONTHLY / TEN WAYS TO WASTE FILM / JULY 1974 · 75¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -405,7 +405,7 @@
    ]
   },
   {
-   "n": 13,
+   "n": null,
    "id": "cover.gotham_nights",
    "file": "cover_gotham_nights.png",
    "kind": "cover",
@@ -413,7 +413,7 @@
    "use": "newsstands, bars",
    "ingest": "art/covers/cover_gotham_nights",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 15 (new)",
+   "usedBy": null,
    "text": "GOTHAM NIGHTS / WHERE THE BAND PLAYS LATE / JULY 1974 · $1.00",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A trumpet and a cocktail glass on midnight blue with pink light. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"GOTHAM NIGHTS / WHERE THE BAND PLAYS LATE / JULY 1974 · $1.00\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -427,7 +427,7 @@
    ]
   },
   {
-   "n": 14,
+   "n": 12,
    "id": "cover.speed_spark",
    "file": "cover_speed_spark.png",
    "kind": "cover",
@@ -435,7 +435,7 @@
    "use": "newsstands, garages",
    "ingest": "art/covers/cover_speed_spark",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 5",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 4",
    "text": "SPEED & SPARK / STUCK AT 55 / JULY 1974 · 60¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. An invented low green coupe behind a slow snail, both drawn. No badge on the car. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"SPEED & SPARK / STUCK AT 55 / JULY 1974 · 60¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -449,7 +449,7 @@
    ]
   },
   {
-   "n": 15,
+   "n": 13,
    "id": "cover.casebook_detective",
    "file": "cover_casebook_detective.png",
    "kind": "cover",
@@ -457,7 +457,7 @@
    "use": "newsstands",
    "ingest": "art/covers/cover_casebook_detective",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 7",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 5",
    "text": "CASEBOOK DETECTIVE / THE BODY KEPT OFFICE HOURS / JULY 1974 · 50¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A painted desk lamp, an empty chair and one shoe, red and black. No blood. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"CASEBOOK DETECTIVE / THE BODY KEPT OFFICE HOURS / JULY 1974 · 50¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -471,7 +471,7 @@
    ]
   },
   {
-   "n": 16,
+   "n": 14,
    "id": "cover.good_hearth",
    "file": "cover_good_hearth.png",
    "kind": "cover",
@@ -479,7 +479,7 @@
    "use": "newsstands, kitchens",
    "ingest": "art/covers/cover_good_hearth",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 4",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 6",
    "text": "GOOD HEARTH / 40 THINGS TO DO WITH ONE CHICKEN / JULY 1974 · 60¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A golden roast chicken on a checked cloth, painted. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"GOOD HEARTH / 40 THINGS TO DO WITH ONE CHICKEN / JULY 1974 · 60¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -493,7 +493,7 @@
    ]
   },
   {
-   "n": 17,
+   "n": null,
    "id": "cover.screen_whispers",
    "file": "cover_screen_whispers.png",
    "kind": "cover",
@@ -501,7 +501,7 @@
    "use": "newsstands, beauty shops",
    "ingest": "art/covers/cover_screen_whispers",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 2",
+   "usedBy": null,
    "text": "SCREEN WHISPERS / SHE SAID. HE DENIED IT. SO DID THE DOG / JULY 1974 · 50¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A pink theater curtain with two shadows behind it and a small dog in front. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"SCREEN WHISPERS / SHE SAID. HE DENIED IT. SO DID THE DOG / JULY 1974 · 50¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -515,7 +515,7 @@
    ]
   },
   {
-   "n": 18,
+   "n": 15,
    "id": "cover.ballpark",
    "file": "cover_ballpark.png",
    "kind": "cover",
@@ -523,7 +523,7 @@
    "use": "newsstands",
    "ingest": "art/covers/cover_ballpark",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 11 (new)",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 8",
    "text": "BALLPARK / WHY THE BULLPEN CAN'T SLEEP / JULY 1974 · 60¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A baseball lying in bed under a blanket, green and white. No team signs. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"BALLPARK / WHY THE BULLPEN CAN'T SLEEP / JULY 1974 · 60¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -537,7 +537,7 @@
    ]
   },
   {
-   "n": 19,
+   "n": 16,
    "id": "cover.stargazer",
    "file": "cover_stargazer.png",
    "kind": "cover",
@@ -545,7 +545,7 @@
    "use": "newsstands",
    "ingest": "art/covers/cover_stargazer",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 14 (new)",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 9",
    "text": "STARGAZER / YOUR MONTH: BLAME SATURN / JULY 1974 · 50¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A grinning ringed planet on purple with gold stars. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"STARGAZER / YOUR MONTH: BLAME SATURN / JULY 1974 · 50¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -559,7 +559,7 @@
    ]
   },
   {
-   "n": 20,
+   "n": null,
    "id": "cover.saturday_courier",
    "file": "cover_saturday_courier.png",
    "kind": "cover",
@@ -567,7 +567,7 @@
    "use": "newsstands",
    "ingest": "art/covers/cover_saturday_courier",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 17 (new)",
+   "usedBy": null,
    "text": "THE SATURDAY COURIER / THE LAST QUIET PORCH / 35¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A white porch with two empty rocking chairs, sunny painting. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"THE SATURDAY COURIER / THE LAST QUIET PORCH / 35¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -581,7 +581,7 @@
    ]
   },
   {
-   "n": 21,
+   "n": 17,
    "id": "cover.shop_bench",
    "file": "cover_shop_bench.png",
    "kind": "cover",
@@ -589,7 +589,7 @@
    "use": "newsstands, the hardware store",
    "ingest": "art/covers/cover_shop_bench",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 20 (new)",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 12",
    "text": "SHOP & BENCH / MEASURE ONCE, CUT TWICE, BLAME THE WOOD / JULY 1974 · 60¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A crooked birdhouse and a handsaw on light blue. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"SHOP & BENCH / MEASURE ONCE, CUT TWICE, BLAME THE WOOD / JULY 1974 · 60¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -603,7 +603,7 @@
    ]
   },
   {
-   "n": 22,
+   "n": 18,
    "id": "cover.rod_creel",
    "file": "cover_rod_creel.png",
    "kind": "cover",
@@ -611,7 +611,7 @@
    "use": "newsstands, barber shops",
    "ingest": "art/covers/cover_rod_creel",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 13 (new)",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 11",
    "text": "ROD & CREEL / IT WAS THIS BIG / JULY 1974 · 60¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A smug trout holding a very small fishing rod, green water. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"ROD & CREEL / IT WAS THIS BIG / JULY 1974 · 60¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -625,7 +625,7 @@
    ]
   },
   {
-   "n": 23,
+   "n": null,
    "id": "cover.true_confidences",
    "file": "cover_true_confidences.png",
    "kind": "cover",
@@ -633,7 +633,7 @@
    "use": "newsstands, beauty shops",
    "ingest": "art/covers/cover_true_confidences",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 19 (new)",
+   "usedBy": null,
    "text": "TRUE CONFIDENCES / I MARRIED MY LANDLORD / JULY 1974 · 40¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A red rose tied to a door key, pale pink background. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"TRUE CONFIDENCES / I MARRIED MY LANDLORD / JULY 1974 · 40¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -647,7 +647,7 @@
    ]
   },
   {
-   "n": 24,
+   "n": 19,
    "id": "cover.nest_egg",
    "file": "cover_nest_egg.png",
    "kind": "cover",
@@ -655,7 +655,7 @@
    "use": "newsstands, the bank",
    "ingest": "art/covers/cover_nest_egg",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 12 (new)",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 10",
    "text": "NEST EGG / INFLATION: HIDE A BIGGER MATTRESS / JULY 1974 · 75¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. One worried egg in a nest made of dollar-green paper strips, white background. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"NEST EGG / INFLATION: HIDE A BIGGER MATTRESS / JULY 1974 · 75¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -669,7 +669,7 @@
    ]
   },
   {
-   "n": 25,
+   "n": 20,
    "id": "cover.gloss",
    "file": "cover_gloss.png",
    "kind": "cover",
@@ -677,7 +677,7 @@
    "use": "newsstands, beauty shops, showrooms",
    "ingest": "art/covers/cover_gloss",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 8",
+   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 7",
    "text": "GLOSS / THE LONG COAT IS BACK. SO IS THE BILL / JULY 1974 · $1.00",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. An elegant long camel coat and gloves with nobody in them, on bright red. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"GLOSS / THE LONG COAT IS BACK. SO IS THE BILL / JULY 1974 · $1.00\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -691,7 +691,7 @@
    ]
   },
   {
-   "n": 26,
+   "n": null,
    "id": "cover.wingnut_monthly",
    "file": "cover_wingnut_monthly.png",
    "kind": "cover",
@@ -699,7 +699,7 @@
    "use": "newsstands, garages",
    "ingest": "art/covers/cover_wingnut_monthly",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 16 (new)",
+   "usedBy": null,
    "text": "WINGNUT MONTHLY / YOUR FLYING CAR: ANY DAY NOW / JULY 1974 · 60¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A cheerful finned car with a propeller over a suburb, bright blue sky. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"WINGNUT MONTHLY / YOUR FLYING CAR: ANY DAY NOW / JULY 1974 · 60¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -713,7 +713,7 @@
    ]
   },
   {
-   "n": 27,
+   "n": null,
    "id": "cover.cornice",
    "file": "cover_cornice.png",
    "kind": "cover",
@@ -721,7 +721,7 @@
    "use": "newsstands",
    "ingest": "art/covers/cover_cornice",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 9 (new)",
+   "usedBy": null,
    "text": "CORNICE / GUESS WHAT THEY TORE DOWN / JULY 1974 · $1.25",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. An empty lot like a missing tooth between two richly carved old New York buildings, drawn in fine ink with flat ocher and blue. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"CORNICE / GUESS WHAT THEY TORE DOWN / JULY 1974 · $1.25\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -735,7 +735,7 @@
    ]
   },
   {
-   "n": 28,
+   "n": null,
    "id": "cover.counter_stool",
    "file": "cover_counter_stool.png",
    "kind": "cover",
@@ -743,7 +743,7 @@
    "use": "newsstands, lunch counters",
    "ingest": "art/covers/cover_counter_stool",
    "size": "1024x1365",
-   "usedBy": "tools/exteriors/papers.py -> signs/papers.png, covers slot 10 (new)",
+   "usedBy": null,
    "text": "COUNTER & STOOL / NEW YORK'S 50 BEST ARGUMENTS OVER LUNCH / JULY 1974 · 60¢",
    "prompt": "Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A pastrami sandwich as tall as the skyline behind it, a pickle leaning on it like a tired man, mustard yellow. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: \"COUNTER & STOOL / NEW YORK'S 50 BEST ARGUMENTS OVER LUNCH / JULY 1974 · 60¢\". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).",
    "accept": [
@@ -757,7 +757,7 @@
    ]
   },
   {
-   "n": 29,
+   "n": 21,
    "id": "front.ticker_egg",
    "file": "front_ticker_egg.png",
    "kind": "front",
@@ -780,7 +780,7 @@
    ]
   },
   {
-   "n": 30,
+   "n": 22,
    "id": "front.tomes_debt",
    "file": "front_tomes_debt.png",
    "kind": "front",
@@ -803,7 +803,7 @@
    ]
   },
   {
-   "n": 31,
+   "n": 23,
    "id": "front.ticker_pigeon",
    "file": "front_ticker_pigeon.png",
    "kind": "front",
@@ -826,7 +826,7 @@
    ]
   },
   {
-   "n": 32,
+   "n": 24,
    "id": "front.dispatch_heat",
    "file": "front_dispatch_heat.png",
    "kind": "front",
@@ -912,7 +912,7 @@
    ]
   },
   {
-   "n": 33,
+   "n": 25,
    "id": "poster.wrestling",
    "file": "poster_wrestling.png",
    "kind": "poster",
@@ -933,7 +933,7 @@
    ]
   },
   {
-   "n": 34,
+   "n": 26,
    "id": "poster.roller",
    "file": "poster_roller.png",
    "kind": "poster",
@@ -1080,7 +1080,7 @@
    ]
   },
   {
-   "n": 35,
+   "n": 27,
    "id": "poster.tenants_meeting",
    "file": "poster_tenants_meeting.png",
    "kind": "poster",
@@ -1185,7 +1185,7 @@
    ]
   },
   {
-   "n": 36,
+   "n": 28,
    "id": "poster.moving_man",
    "file": "poster_moving_man.png",
    "kind": "poster",
@@ -1206,7 +1206,7 @@
    ]
   },
   {
-   "n": 37,
+   "n": 29,
    "id": "poster.dance_hall",
    "file": "poster_dance_hall.png",
    "kind": "poster",
@@ -1227,7 +1227,7 @@
    ]
   },
   {
-   "n": 38,
+   "n": 30,
    "id": "poster.lost_cat",
    "file": "poster_lost_cat.png",
    "kind": "poster",
@@ -1513,7 +1513,7 @@
    ]
   },
   {
-   "n": 39,
+   "n": 31,
    "id": "ghost.cigars",
    "file": "ghost_cigars.png",
    "kind": "ghost",
@@ -1535,7 +1535,7 @@
    ]
   },
   {
-   "n": 40,
+   "n": 32,
    "id": "ghost.harness",
    "file": "ghost_harness.png",
    "kind": "ghost",
@@ -1557,7 +1557,7 @@
    ]
   },
   {
-   "n": 41,
+   "n": 33,
    "id": "ghost.corsets",
    "file": "ghost_corsets.png",
    "kind": "ghost",
@@ -1579,7 +1579,7 @@
    ]
   },
   {
-   "n": 42,
+   "n": 34,
    "id": "ghost.ice_coal",
    "file": "ghost_ice_coal.png",
    "kind": "ghost",
@@ -1601,7 +1601,7 @@
    ]
   },
   {
-   "n": 43,
+   "n": 35,
    "id": "gold.furs_remodeled",
    "file": "gold_furs_remodeled.png",
    "kind": "gold",
@@ -1622,7 +1622,7 @@
    ]
   },
   {
-   "n": 44,
+   "n": 36,
    "id": "gold.buttons",
    "file": "gold_buttons.png",
    "kind": "gold",
@@ -1643,7 +1643,7 @@
    ]
   },
   {
-   "n": 45,
+   "n": 37,
    "id": "gold.patterns",
    "file": "gold_patterns.png",
    "kind": "gold",
@@ -1664,7 +1664,7 @@
    ]
   },
   {
-   "n": 46,
+   "n": 38,
    "id": "gold.furriers_supplies",
    "file": "gold_furriers_supplies.png",
    "kind": "gold",
@@ -1685,7 +1685,7 @@
    ]
   },
   {
-   "n": 47,
+   "n": 39,
    "id": "gold.artificial_flowers",
    "file": "gold_artificial_flowers.png",
    "kind": "gold",
@@ -1706,7 +1706,7 @@
    ]
   },
   {
-   "n": 48,
+   "n": 40,
    "id": "gold.dentist",
    "file": "gold_dentist.png",
    "kind": "gold",
@@ -1727,7 +1727,7 @@
    ]
   },
   {
-   "n": 49,
+   "n": 41,
    "id": "gold.novelties",
    "file": "gold_novelties.png",
    "kind": "gold",
@@ -1748,7 +1748,7 @@
    ]
   },
   {
-   "n": 50,
+   "n": 42,
    "id": "gold.dance_studio",
    "file": "gold_dance_studio.png",
    "kind": "gold",
@@ -2149,7 +2149,7 @@
    ]
   },
   {
-   "n": 51,
+   "n": 43,
    "id": "gore.sunrise",
    "file": "gore_sunrise.png",
    "kind": "gore",
@@ -2170,7 +2170,7 @@
    ]
   },
   {
-   "n": 52,
+   "n": 44,
    "id": "gore.brothers",
    "file": "gore_brothers.png",
    "kind": "gore",
@@ -2191,7 +2191,7 @@
    ]
   },
   {
-   "n": 53,
+   "n": 45,
    "id": "cart.sunrise",
    "file": "cart_sunrise.png",
    "kind": "cart",
