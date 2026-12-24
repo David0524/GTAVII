@@ -67,9 +67,19 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
   const matrixNodes = new Set<Any>([TSL.modelNormalMatrix, TSL.modelWorldMatrixInverse].filter(Boolean));
   const leanOf = new WeakMap<Any, Lean>(), recOf = new WeakMap<Any, Rec>();
 
+  /** three reads material values (colour, map, opacity) through one shared node each, which keeps the last material it looked
+   *  at. A shader build takes the texture's kind from there. three refreshes the node at every draw, we don't, so a build
+   *  could see another material's texture and leave out the sampler (WGSL error in the 30-minute run, a tail lamp's map):
+   *  point the nodes at the material the shader is for. Draws are unaffected: they compare texture by texture */
+  const materialRefs = new Set<Any>();
+  const forBuild = (ro: Any) => { for (const n of materialRefs) { const v = read(ro.material, n.properties); if (v !== undefined && v !== null) { n.reference = ro.material; n.updateValue(); } } };
+  const nm = R._nodes, build = nm.getForRender;
+  if (typeof build === 'function') nm.getForRender = function (ro: Any, ...r: Any[]) { if (L.on && ro?.material && this.get(ro).nodeBuilderState === undefined) forBuild(ro); return build.call(this, ro, ...r); };
+
   const classify = (state: Any): Lean => {
     const S: Lean = { render: -1, epoch: 0, noneOk: true, after: state.updateAfterNodes.length > 0, own: [], shared: [], before: [], beforeShared: [], mat: [], globals: null, snap: [] };
     for (const n of state.updateNodes) {
+      if (n.isMaterialReferenceNode && n.material === null) materialRefs.add(n);
       const type = n.getUpdateType();
       if (n.constructor.type === 'UniformGroupNode') { if (type !== 'object') S.shared.push(n); continue; }
       if (type !== 'object') { if (n.object === null && 'properties' in n && !('renderer' in n)) S.own.push(n); else S.shared.push(n); continue; }
@@ -193,6 +203,6 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
     if (L.on && L.trustVersions && a.usage === 35048) { const q = a.isInterleavedBufferAttribute ? a.data : a, d = this.has(q) ? this.get(q) : undefined; if (d && d.version !== undefined && d.version >= q.version) return; }
     return au.call(this, a, type);
   };
-  L.off = () => { delete R._renderObjectDirect; if (bu) delete bu.updateBinding; delete at.update; };
+  L.off = () => { delete R._renderObjectDirect; if (bu) delete bu.updateBinding; if (typeof build === 'function') nm.getForRender = build; delete at.update; };
   return L;
 }
