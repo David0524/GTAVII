@@ -80,13 +80,16 @@ export const HOTEL: Mass[] = [
   { id: 'penn_annex', r: [X1, -468.3, Z0, Z1], from: 0, to: 22, style: 'annex' },
   { id: 'penn_wing1', r: [X0, -567, Z0, Z1], from: 18.2, to: 77.8, style: 'hotelWing' }, { id: 'penn_wing4', r: [-501, X1, Z0, Z1], from: 18.2, to: 77.8, style: 'hotelWing' },
   { id: 'penn_wing2', r: [-557, -539.5, -784, -754], from: 18.2, to: 83, style: 'hotelWing' }, { id: 'penn_wing3', r: [-529, -511, -784, -754], from: 18.2, to: 85.3, style: 'hotelWing' },
-  { id: 'penn_spine', r: [-567, -501, -800, -784], from: 18.2, to: 84.6, style: 'hotelWing' }, { id: 'penn_north', r: [-562, -506, -810, -800], from: 18.2, to: 84.6, style: 'hotelWing' },
-  { id: 'penn_top1', r: [-585, -569, -813, -754.5], from: 77.8, to: 86, style: 'hotelTop' }, { id: 'penn_top4', r: [-499, -483, -812, -755], from: 77.8, to: 86, style: 'hotelTop' }, { id: 'penn_topn', r: [-556, -510, -808, -785], from: 84.6, to: 91.5, style: 'hotelTop' },
+  { id: 'penn_spine', r: [-567, -501, -800, -784], from: 18.2, to: 84.6, style: 'hotelWing' }, { id: 'penn_north', r: [-562, -506, -810, -800], from: 18.2, to: 77.8, style: 'hotelWing' },
+  // roof houses on the survey's own outlines (herald_massing.json): one drawn half a metre inside its block leaves the plain shell showing
+  { id: 'penn_mid1', r: [-585, -569, -813, -754], from: 77.8, to: 82.5, style: 'hotelTop' }, { id: 'penn_top1', r: [-582, -572, -810, -758], from: 82.5, to: 86.7, style: 'hotelTop' },
+  { id: 'penn_mid4', r: [-500, -483, -812, -755], from: 77.8, to: 81.4, style: 'hotelTop' }, { id: 'penn_top4', r: [-495, -488, -798, -763], from: 81.4, to: 89.5, style: 'hotelTop' },
+  { id: 'penn_topn', r: [-556, -510, -808, -785], from: 77.8, to: 91.5, style: 'hotelTop' },
 ];
 export const ONE_PENN: Mass[] = [
   { id: 'onepenn_tower', r: [-809.7, -716, -874.2, -849.5], from: 0, to: 223, style: 'curtain' },
   { id: 'onepenn_south', r: [-801.1, -724.2, -849.5, -845.5], from: 0, to: 210, style: 'curtain' }, { id: 'onepenn_north', r: [-801.1, -724.2, -878.2, -874.2], from: 0, to: 210, style: 'curtain' },
-  { id: 'onepenn_mid', r: [-763.8, -688.9, -883.8, -840.1], from: 0, to: 50, style: 'podium' }, { id: 'onepenn_low', r: [-727.1, -670.8, -892.3, -831.7], from: 0, to: 30, style: 'podium' },
+  { id: 'onepenn_mid', r: [-763.8, -688.9, -883.8, -840.1], from: 0, to: 47, style: 'podium' }, { id: 'onepenn_low', r: [-727.1, -670.8, -892.3, -831.7], from: 0, to: 27, style: 'podium' },
 ];
 const ring = (r: Mass['r']): P2[] => [[r[0], r[3]], [r[1], r[3]], [r[1], r[2]], [r[0], r[2]]];
 export const MASSES: Record<string, BuildingSpec> = Object.fromEntries([
