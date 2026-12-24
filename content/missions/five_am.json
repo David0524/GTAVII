@@ -60,12 +60,19 @@
       "place": "loc.moretti_flowers"
     },
     {
+      "id": "o2b",
+      "type": "enter_vehicle",
+      "vehicle": "vehicle_role.moretti_van",
+      "text": "Take Moretti's van, W 28th St",
+      "place": "loc.moretti_flowers"
+    },
+    {
       "id": "o2c",
       "type": "chase",
       "target": "npc.flower_truck_driver",
       "vehicleAllowed": true,
       "race": {
-        "to": "W 28th St & 6th Ave",
+        "to": "W 38th St & 6th Ave",
         "rival": "the Carriers' truck",
         "onLose": {
           "setFlags": [
@@ -74,13 +81,14 @@
           "note": "No fail. The Carriers' truck gets there first and takes Moretti's envelope; Teddy has to take it back (o2d)."
         }
       },
-      "text": "Beat the Carriers to Sixth Avenue",
-      "note": "Dawn race through the Flower District in Moretti's van; one-ways and loading docks. No timer: the rival rubber-bands. Lose and Moretti pays the Carriers' surcharge (story beat, not a fail).",
+      "text": "Beat the Carriers to Sixth & 38th",
+      "note": "Dawn race in Moretti's van, from the Flower District up Sixth to her stall at 38th; one-ways and loading docks. No timer: the rival rubber-bands. Losing is a story beat, not a fail (o2d). Her own truck stands on two slashed tires, so this is the shop's second car. Mission play, 24 Dec: the finish was on the same block.",
       "midCheckpoint": {
         "atProgress": 0.5,
-        "at": "W 28th St & 7th Ave"
+        "at": "W 32nd St & 6th Ave"
       },
-      "place": "loc.moretti_flowers"
+      "hint": "28th runs east, Sixth runs uptown.",
+      "place": "here"
     },
     {
       "id": "o2d",
@@ -145,6 +153,7 @@
   ],
   "checkpoints": [
     "o2",
+    "o2b",
     "o2c",
     "o2d",
     "o4",
@@ -175,7 +184,9 @@
     "npc.florist_wholesaler",
     "npc.flower_truck_driver"
   ],
-  "vehicles": [],
+  "vehicles": [
+    "vehicle_role.moretti_van"
+  ],
   "locations": [
     "loc.moretti_flowers",
     "loc.baek_wholesale",

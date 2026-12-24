@@ -115,7 +115,7 @@ TEXT = {
     ("contact_sheet", "o6"): "Tail Lisle to the Pennsylvania, 33rd",
     ("the_club", "o3"): "Hand Claudette her turn",
     ("the_club", "o5b"): "Fight off Lonnie's boys",
-    ("five_am", "o2c"): "Beat the Carriers to Sixth Avenue",
+    ("five_am", "o2c"): "Beat the Carriers to Sixth & 38th",
     ("five_am", "o2d"): "Take Moretti's cash box back",
     ("yes", "o1"): "Talk to Prentiss by the elevator",
     ("yes", "o8"): "Talk to Mayhew again at the bar",

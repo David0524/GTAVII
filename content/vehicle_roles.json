@@ -9,6 +9,7 @@
     "vehicle_role.ice_truck": { "class": "boxtruck", "model": "b60", "livery": "ice", "note": "Brownout ice truck: the B-60 with an insulated white body, ICE on the side" },
     "vehicle_role.flower_truck": { "class": "boxtruck", "model": "stakebed", "livery": "moretti", "note": "Moretti's flower truck: B-60 stake bed, buckets of cut flowers" },
     "vehicle_role.news_truck": { "class": "stepvan", "model": "walkin", "livery": "daily_ticker", "note": "Newspaper bundle truck (bulldog run): Walk-In step van in Daily Ticker colors" },
+    "vehicle_role.moretti_van": { "class": "van", "model": "bandbox", "note": "Moretti's second car (Five A.M.): a Bandbox panel van, dark green, the florist's name on the side. Her stake-bed truck is the one with the slashed tires" },
     "vehicle_role.van": { "class": "van", "model": "bandbox", "note": "Delivery van at Penn (Bulldog Scoop): Bandbox panel van" },
     "vehicle_role.ice_cream_truck": { "class": "icecream", "model": "scoop", "note": "Soft-serve truck" },
     "vehicle_role.fire_engine": { "class": "fire", "model": "pumper", "note": "Fire company pumper (Fire Watch)" },
