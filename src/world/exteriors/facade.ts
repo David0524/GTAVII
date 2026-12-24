@@ -135,6 +135,9 @@ export interface BuildingSpec {
   /** the first part of a group that replaces the whole shell inside an outline of any shape, not a box: the outline (x, z, x, z …) and the
    *  shell's height, so that a taller neighbor's wall on the same lot line stays (heroCut.ts) */
   cut?: { ring: number[]; h: number };
+  /** open doorways with a live room behind them (interiors draws the leaves): the only holes tests/exteriorsClosed lets pass. Middle and width along the
+   *  face, height over the seat, `d` how far behind the face line the doors stand */
+  ways?: { face: number; s: number; w: number; h: number; d: number }[];
   /** the share of lit windows after dark, storey by storey (absent: 0.21 everywhere) */
   lit?: number[];
   /** points (world x, z) whose mean ground height seats this part, when it is one of several fronts of a building on a slope */
