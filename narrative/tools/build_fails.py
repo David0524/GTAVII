@@ -95,7 +95,7 @@ R t dry: Five a.m. Empty avenue. No excuses but the coffee.
 five_am o2d
 F npc.carrier_muscle flat: Moretti pays us now. You can keep the carnation.
 F npc.carrier_muscle bored: He bled on the peonies. That's extra.
-R t cold: That's the old man's envelope. It's got his thumbprints all over it.
+R t cold: That's Mrs. Moretti's cash box. Put it down and mind the fronds.
 tax_day o4
 F char.lonnie_gage smooth: An arcade, Del? You play pinball now?
 F d vexed: He was on me like cheap perfume.
@@ -187,7 +187,7 @@ R t cold: There's old people asleep in that building. Get up, Arce.
 fire_watch o8c
 F t winded: Over the wall and gone. He's done this roof before.
 F npc.hired_firebug winded: You run like a building inspector!
-R t focused: Tar roofs, July heat. He'll slip before I quit.
+R t focused: Tar roofs, August heat. He'll slip before I quit.
 exposure o7b
 F npc.plainclothes cold: Locker's empty, miss. So's your luck.
 F npc.plainclothes flat: Tell the lieutenant it's handled.
@@ -206,8 +206,8 @@ F npc.lisle_driver cold: Mr. Lisle will be so relieved.
 R t grim: Every name in this city's in that book. It's not leaving with them.
 lease o2b
 F char.lonnie_gage smooth: Everybody works for somebody, Del. Even now.
-F npc.lonnie_crew bored: She had a lease and everything.
-R d cold: My name's on this door, Lonnie. You're trespassing.
+F char.lonnie_gage smooth: You could've had a partner, Del. Look at you.
+R d cold: That's going to be my door, Lonnie. You're blocking it.
 labor_day o4
 F npc.plainclothes flat: Holiday weekend. Nobody'll miss you till Tuesday.
 F npc.lisle_driver cold: The bag, please. No hurry now.

@@ -16,6 +16,7 @@ import {
   attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If, uniform,
   mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
   dFdx, dFdy, positionView, cameraViewMatrix, reflect, vec4, sqrt, normalViewGeometry, cross, sign, modelViewMatrix, tangentLocal,
+  frontFacing, output,
 } from 'three/tsl';
 
 /** Global character look controls (heat drives sweat; set by the engine's weather/time). */
@@ -32,6 +33,8 @@ const OLD_EYE = typeof location !== 'undefined' && location.search.includes('old
 const OLD_SCALP = typeof location !== 'undefined' && location.search.includes('oldscalp');
 const OLD_SPECKLE = typeof location !== 'undefined' && location.search.includes('oldspeckle');
 const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
+/** melanin (1 - the tone's luminance) from which skin counts as dark, and its specular strength there (0.7 for the rest) */
+export const DEEP_SKIN = typeof location !== 'undefined' && location.search.includes('oldashen') ? [8, 9] : [0.5, 0.72], DEEP_SPEC = typeof location !== 'undefined' && location.search.includes('deepspec=') ? +new URLSearchParams(location.search).get('deepspec')! : 0.35;
 /** ?oldskin: skin before board 131 (noise-bump pores, even sine forehead lines, no T-zone or eyelid tint) */
 const OLD_SKIN = typeof location !== 'undefined' && location.search.includes('oldskin');
 
@@ -71,10 +74,18 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const u1 = attribute('uv1', 'vec3');
   // tiles are stacked top to bottom; Low's 6 tiles are ancestry-averaged (layer / 3)
   const L = skinMaps.layers;
-  const layer = (L < 18 ? floor(u1.z.sub(1).div(3)) : floor(u1.z.sub(1))).max(0);
+  // (TILE_EPS: with the T-zone mask at 0, all of the body and the hands, u1.z is a whole number, and interpolation left it a hair
+  // under for some pixels: those read the neighbouring tile, a blocky weave over the skin in close-ups. ?oldtile)
+  const TILE_EPS = typeof location !== 'undefined' && location.search.includes('oldtile') ? 0 : 0.04, uz = u1.z.add(TILE_EPS);
+  const layer = (L < 18 ? floor(uz.sub(1).div(3)) : floor(uz.sub(1))).max(0);
   // u1.z's fraction: the T-zone mask x 0.9 (build/assemble.ts, face.ts faceMasks); skin's m0.w: the eyelid mask. (Two masks
   // packed in one fraction decoded wrong between vertices: triangular patches on the forehead)
-  const tZone = fract(u1.z).div(0.9).clamp(0, 1), lidM = m0.w;
+  const tZone = fract(uz).sub(TILE_EPS).div(0.9).clamp(0, 1), lidM = m0.w.max(0);
+  // skin's negative m0.w: the neck band under a baked (ICT) head (Character.ts, 0 far below → 1 at the stitch). There our
+  // skin takes the head's seam colour flat: no strip detail, no tone noise, half the pores. The head's own band fades to
+  // that same flat colour from above, so the two meet at one colour and one texture (the light band at the stitch, boards
+  // 141-142, was our speckled, darker detail against the head's flattened seam colour)
+  const neckBand = m0.w.negate().clamp(0, 1);
   // keep a 1-texel margin inside each tile so mips/filtering don't bleed between neighbours
   const tv = float(1).sub(u1.y).clamp(0.002, 0.998);
   // (two mips softer for the albedo detail: the strip's tiles carry pixel-level noise that read as speckle, not pores, at 85 mm,
@@ -90,6 +101,9 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const skinDetail = mix(vec3(1), (SKIN_RGB ? skinTex : vec3(skinLum)).sub(1).mul(OLD_SPECKLE ? 1.8 : 1.4).add(1).max(0.2), step(0.5, u1.z).mul(0.9));
 
   // --- cloth patterns ------------------------------------------------------------------------
+  // how much of a pattern's repeat one pixel covers: past about a third the hard-edged lines beat against the pixels (swirling
+  // moiré over every pair of jeans at 2-8 m: oversight on the first street view), so they fade to their average colour
+  const fpP = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z)), nG = normalGeometry;
   const pattern = Fn(() => {
     const id = floor(m0.x.add(0.5));
     const sc = max(m0.y, 0.002);
@@ -119,9 +133,19 @@ export function surfaceNodes(tint?: (col: any) => any) {
     If(id.equal(9), () => { col.assign(cA.mul(mix(0.82, 1.0, step(0.5, fract(around.div(sc)))))); }); // rib knit
     If(id.equal(10), () => { const n = mx_noise_float(p.mul(900)); col.assign(mix(cA, cB, smoothstep(0.35, 0.8, n).mul(0.45))); }); // tweed / straw
     If(id.equal(11), () => { // denim twill: diagonal fine lines, white weft showing at wear points
-      const tw = step(0.5, fract(v.add(around).div(sc)));
-      const n = mx_noise_float(p.mul(vec3(30, 4, 30)));
-      col.assign(mix(cA.mul(0.85), cA.mul(1.15).add(0.03), tw).mul(mix(0.92, 1.12, n)));
+      // (the lines run round each leg by the side the cloth faces, not by the angle about the body's middle, which bent them
+      // into rings on the thighs)
+      const side = abs(nG.x).greaterThan(abs(nG.z)).select(p.z, p.x);
+      const tw = abs(fract(v.add(side).div(sc)).sub(0.5)).mul(2), near = smoothstep(0.5, 0.15, fpP.div(sc));
+      const slub = mx_noise_float(p.mul(vec3(240, 16, 240))).mul(smoothstep(0.006, 0.002, fpP)); // uneven warp yarns
+      const n = mx_noise_float(p.mul(vec3(14, 5, 14)));
+      const c = cA.mul(tw.sub(0.5).mul(near).mul(0.3).add(1)).mul(slub.mul(0.14).add(1)).mul(n.mul(0.1).add(1)).toVar();
+      // the felled side seams: a dark groove with a paler worn ridge beside it, down the outside and inside of each leg
+      // (cB: the distance fore and aft of the leg's axis, metres x 6 + 0.5, and 1 on a leg: build/garments.ts denimSeam)
+      const sm = abs(cB.x.sub(0.5).div(6)), leg = smoothstep(0.35, 0.6, abs(nG.x)).mul(cB.y).mul(smoothstep(0.012, 0.004, fpP));
+      c.mulAssign(float(1).sub(smoothstep(0.003, 0.001, sm).mul(leg).mul(0.42)));
+      c.addAssign(vec3(0.03, 0.034, 0.042).mul(smoothstep(0.003, 0.005, sm).mul(smoothstep(0.009, 0.006, sm))).mul(leg));
+      col.assign(c);
     });
     If(id.equal(12), () => { // geometric 70s print: staggered diamond lattice with outlined centres (no rings/targets)
       const gy = v.div(sc), row = floor(gy);
@@ -130,7 +154,10 @@ export function surfaceNodes(tint?: (col: any) => any) {
       const fill = smoothstep(0.3, 0.27, d), line = smoothstep(0.37, 0.39, d).mul(smoothstep(0.45, 0.43, d));
       col.assign(mix(mix(cA, cB, fill), cB.mul(0.55), line.mul(0.8)));
     });
-    return col;
+    // the average colour of the hard-edged patterns, by the share of the second colour
+    const share = id.equal(1).or(id.equal(5)).select(0.5, id.equal(2).select(0.38, id.equal(3).select(0.08, id.equal(4).select(0.32, id.equal(6).select(0.45, 0.4)))));
+    const avg = id.equal(9).select(cA.mul(0.91), mix(cA, cB, share)), hard = id.greaterThan(0.5).and(id.lessThan(6.5)).or(id.equal(9)).or(id.equal(12));
+    return mix(col, avg, smoothstep(0.35, 0.9, fpP.div(sc)).mul(float(hard.select(1, 0))));
   });
 
   // --- colour by kind ------------------------------------------------------------------------
@@ -142,7 +169,7 @@ export function surfaceNodes(tint?: (col: any) => any) {
     If(kind.equal(KIND.skin), () => {
       // tone variation, redness, lips, brows, stubble, freckles, age spots
       const melanin = m1.y;
-      const base = cA.mul(mix(0.94, 1.06, nLow)).mul(skinDetail).toVar();
+      const base = cA.mul(mix(mix(0.94, 1.06, nLow), float(1), neckBand)).mul(mix(skinDetail, vec3(1), neckBand)).toVar();
       base.assign(mix(base, base.mul(vec3(1.06, 0.9, 0.9)), cB.x.mul(0.35).mul(smoothstep(0.3, 0.8, nLow))));
       const lips = m0.x;
       base.assign(mix(base, base.mul(vec3(0.78, 0.52, 0.52)).mul(mix(1.1, 0.85, melanin)), lips.mul(0.85)));
@@ -270,7 +297,7 @@ export function surfaceNodes(tint?: (col: any) => any) {
       const fLine = OLD_SKIN ? sin(p.y.mul(900)).mul(0.5).add(0.5) : pow(abs(sin(p.y.mul(620).add(fWarp))), float(5)).mul(smoothstep(0.35, 0.7, mx_noise_float(vec3(p.x.mul(22), p.y.mul(60), 9)).mul(0.5).add(0.5))).mul(-1).add(1);
       const forehead = uvA.x.mul(smoothstep(0.35, 0.8, age)).mul(fLine).mul(OLD_SKIN ? 1 : 0.6);
       const crows = uvA.y.mul(smoothstep(0.3, 0.75, age)).mul(sin(atan(p.y.mul(100), abs(p.x).mul(100)).mul(40)).mul(0.5).add(0.5));
-      h.assign(pores.add(forehead.mul(0.9)).add(crows.mul(0.7)).add(nMid.mul(0.15).mul(age)));
+      h.assign(pores.mul(float(1).sub(neckBand.mul(0.5))).add(forehead.mul(0.9)).add(crows.mul(0.7)).add(nMid.mul(0.15).mul(age)));
     });
     If(kind.equal(KIND.cloth), () => {
       // creases where garments bend (uv from the builder: strength, ring coordinate): broken,
@@ -297,6 +324,16 @@ export function characterMaterial(): SkinNodeMaterial {
   const m = new SkinNodeMaterial({ side: THREE.DoubleSide });
   const { color: col, roughness: rough, height: h, kind, m0, m1 } = surfaceNodes();
   m.colorNode = typeof location !== 'undefined' && location.search.includes('flatskin') ? kind.equal(KIND.skin).select(vec3(0.5), col) : col;
+  // ?nrmview: view-space normals, our skin's back faces yellow. ?neckdbg (with the head's red-to-blue dissolve, rocketbox.ts):
+  // our skin's back faces pure yellow (255, 255, 0) over the normal shading. A skin back face in view is always a hole (our
+  // neck's inside through the head's edge dissolve, board 148); tools/characters/neck-backfaces.ts counts them, gate 0
+  const backSkin = float(frontFacing.select(float(0), float(1))).mul(kind.equal(KIND.skin).select(float(1), float(0)));
+  if (typeof location !== 'undefined' && location.search.includes('nrmview')) { m.colorNode = vec3(0); (m as any).emissiveNode = mix(normalView.mul(0.5).add(0.5), vec3(1, 1, 0), backSkin); }
+  // (?neckdbg also paints everything that is not skin cyan: the stitch gate's tone step reads skin only)
+  // ?skinfront: our skin single-sided (its back faces discarded; garments stay two-sided). A test: the stitch gate's last
+  // back faces are folds in our neck, not holes; a discard in the shared body material costs early depth rejection
+  if (typeof location !== 'undefined' && location.search.includes('skinfront')) { m.opacityNode = float(1).sub(backSkin); m.alphaTest = 0.5; }
+  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) (m as any).outputNode = kind.equal(KIND.skin).select(mix(output, vec4(1, 1, 0, 1), backSkin), vec4(0, 1, 1, 1));
   m.roughnessNode = rough;
   m.metalnessNode = kind.equal(KIND.metal).select(float(0.9), float(0));
   // Height → normal by screen-space derivatives (Mikkelsen's surface-gradient bump). TSL's bumpMap() differentiates by
@@ -311,7 +348,13 @@ export function characterMaterial(): SkinNodeMaterial {
     m.normalNode = normalize(abs(det).mul(N).sub(grad));
   }
   // polyester/satin sheen; skin peach fuzz
-  m.sheenNode = kind.equal(KIND.cloth).select(vec3(m0.w.mul(0.35)), kind.equal(KIND.skin).select(vec3(0.04), vec3(0)));
+  // (less on dark skin: white fuzz and the grazing shine weigh as much as its own colour, and turned it ashen under a face light:
+  // Odessa, Walter, WS9's board. The same for heads: rocketbox.ts. ?oldashen)
+  const deep = smoothstep(DEEP_SKIN[0], DEEP_SKIN[1], m1.y);
+  m.sheenNode = kind.equal(KIND.cloth).select(vec3(m0.w.mul(0.35)), kind.equal(KIND.skin).select(vec3(float(0.04).mul(float(1).sub(deep))), vec3(0)));
+  // skin's specular reflectance is ~2.8% at normal incidence (IOR ~1.4), not the default 4% (1.5): at 4% the shoulders and back
+  // read wet and plastic in the back views (oversight on board 158). ?oldskinspec
+  if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) m.specularIntensityNode = kind.equal(KIND.skin).select(mix(float(0.7), float(DEEP_SPEC), deep), float(1));
   m.sheenRoughnessNode = float(0.45);
   m.clearcoatNode = kind.equal(KIND.eye).or(kind.equal(KIND.lens)).select(float(1), float(0));
   m.clearcoatRoughnessNode = float(0.03);
@@ -372,6 +415,8 @@ const OLD_HAIR = typeof location !== 'undefined' && location.search.includes('ol
 const tex2D = texture; // (hairMaterial shadows `texture` with the hair-texture attribute)
 /** rb: a Rocketbox face merged into this draw (leads keep our hair): vertices with sub 5 use its textures. */
 export interface HairFace { color: THREE.Texture; normal: THREE.Texture; tint: [number, number, number]; bodyLin: [number, number, number] | null; /** pomaded (slicked): tighter, stronger strand highlight */ pomade?: boolean; /** the Rocketbox eye island is untinted and recoloured (rocketbox.ts eyeColour) */ eyes?: boolean }
+const OLD_SHEEN = typeof location !== 'undefined' && location.search.includes('oldsheen');
+const OLD_PUFF = typeof location !== 'undefined' && location.search.includes('oldpuff');
 export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   if (sharedHair && !rb) return sharedHair;
   const m = OLD_HAIR ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) as HairNodeMaterial : new HairNodeMaterial({ side: THREE.DoubleSide });
@@ -394,7 +439,11 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   const clumpD = mx_worley_noise_float(vec3(uvA.mul(freq.mul(0.045)), h.mul(1.7)));
   const footC = length(fwidth(uvA)).mul(freq.mul(0.045));
   const coily = m1.w.greaterThan(1.5).and(m1.w.lessThan(2.5));
-  const clump = coily.select(mix(smoothstep(1.1, 0.45, clumpD.add(h.mul(0.15))), float(0.75), smoothstep(0.6, 1.5, footC)).mul(mix(0.85, 1.15, n)), float(1));
+  // puffs: a low-frequency swell (~10 clump widths) that lets the outer shells survive in irregular clusters. Every clump passed
+  // at the same height, so the outline was a smooth dome: Delphine's short afro read as a helmet (oversight). ?oldpuff
+  const puff = OLD_PUFF ? float(0.5) : mx_noise_float(vec3(uvA.mul(freq.mul(0.0045)), 7.3)).mul(0.5).add(0.5);
+  const puffK = mix(float(1), mix(float(0.62), float(1.3), smoothstep(0.25, 0.75, puff)), smoothstep(0.15, 0.45, h));
+  const clump = coily.select(mix(smoothstep(1.1, 0.45, clumpD.add(h.mul(0.15))), float(0.75), smoothstep(0.6, 1.5, footC)).mul(mix(0.85, 1.15, n)).mul(puffK), float(1));
   // ---- buzz stubble (m1.w = 5, build/hair.ts; oversight on board 121: salt-and-pepper, skin showing, soft hairline) ----
   const buzzM = m1.w.greaterThan(4.5).and(m1.w.lessThan(5.5)).and(sub.equal(0));
   // dots per metre: ~0.8 mm stubble clusters up close, never under ~1.4 px a dot further out (sub-pixel dots averaged into a
@@ -519,8 +568,11 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     // grey and white hair: a broader, weaker highlight. Unpigmented fibres scatter more inside; a sharp strong R lobe on
     // light hair read as silver plastic (board 82: Nick, Odessa, Mayhew). Off-white, not chrome.
     const lightHair = OLD_HAIR ? float(0) : max(lightK, m1.z.mul(0.8));
-    m.hairRoughnessNode = mix(float(rb?.pomade ? 0.24 : 0.34), float(0.78), smoothstep(0.4, 0.9, texture)).add(lightHair.mul(0.1));
-    m.hairSpecularNode = float(rb?.pomade ? 1.7 : 1).mul(mix(float(1), float(0.55), smoothstep(0.4, 0.9, texture))).mul(rootShell.mul(-0.8).add(1)).mul(mix(float(1), float(0.5), lightHair));
+    // coily hair keeps a faint broad sheen on the coils (dark coily hair at 0.55 x and 0.78 roughness read as a flat black mass
+    // from behind, Delphine on board 158/159). ?oldsheen
+    const coilSheen = OLD_SHEEN ? float(0) : coily.select(float(1), float(0));
+    m.hairRoughnessNode = mix(mix(float(rb?.pomade ? 0.24 : 0.34), float(0.78), smoothstep(0.4, 0.9, texture)), float(0.6), coilSheen).add(lightHair.mul(0.1));
+    m.hairSpecularNode = float(rb?.pomade ? 1.7 : 1).mul(mix(mix(float(1), float(0.55), smoothstep(0.4, 0.9, texture)), float(0.95), coilSheen)).mul(rootShell.mul(-0.8).add(1)).mul(mix(float(1), float(0.5), lightHair));
     m.hairWeightNode = sub.equal(5).select(float(0), float(1));
   }
   if (rb) {
@@ -587,5 +639,6 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   m.specularIntensityNode = float(0.3);
   sharedHair = m;
   void max; void min; void cos; void pow; void normalize; void length;
+  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) (m as any).outputNode = vec4(0, 1, 1, 1); // (the stitch gate: hair cyan, it hangs over necks)
   return m;
 }

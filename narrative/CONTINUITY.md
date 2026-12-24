@@ -16,6 +16,7 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `barks.wholesaler` · years on broadway: 40 (barks.wholesaler[4])
 - `char.augie_lomax` · years i fought  old: 40 (dlg.m24_augie:l4)
 - `char.bernard_ostrow` · years i typed what people: 40 (dlg.call_bernard:l3)
+- `char.bernard_ostrow` · years of badge numbers: 30 (dlg.m29_inventory:l2f)
 - `char.carmen_arce` · years at a machine: 40 (char.carmen_arce.sample[1])
 - `char.delphine_moore` · years of fives: 7 (dlg.m31_lease:l_shop)
 - `char.delphine_moore` · years on thirty: 6 (char.delphine_moore.sample[2])

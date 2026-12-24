@@ -15,7 +15,7 @@ ROWS = """
 1 o1 | loc.flatiron_prow | carl_mayhew: by the prow railing, stand
 1 o3 | W 31st St & Broadway | carl_mayhew: under the wholesaler's awning, stand
 1 o5 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
-1 o8 | interior.corwin_lobby | odessa_pruitt: by the desk, stand
+1 o8 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
 2 o1 | interior.corwin_lobby | bernard_ostrow: at the mailboxes, stand, faces the notice; odessa_pruitt: slot:resident_lobby, sit
 2 o2 | interior.corwin_lobby | vic_prentiss: inside the street door, stand; odessa_pruitt: slot:resident_lobby, sit, faces vic_prentiss
 2 o4 | interior.corwin_floor11 | walter_hollis: slot:hollis_bed, sit
@@ -45,6 +45,7 @@ ROWS = """
 7 o8 | interior.shamrock_rail | carl_mayhew: on the last stool, sit
 8 o0 | loc.arden_hotel | tina_mercado: under the streetlight by the door, stand
 8 o3 | 8th Ave & W 38th St | jimmy_brannock: beside his car, stand; lonnie_gage: next to him, stand
+8 o3a | 8th Ave & W 38th St | lonnie_gage: in her way on the sidewalk, stand
 8 o6 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; jimmy_brannock: enters from the street door a beat late, stand
 9 o2 | loc.poole_shine | earl_poole: at his stand, stand; dwayne_little: beside him, stand
 9 o4 | interior.royal_cafeteria | delphine_moore: at a window table with coffee and pie, sit
@@ -80,9 +81,9 @@ ROWS = """
 17 o0 | loc.arden_hotel | tina_mercado: by the door with a coffee, lean
 17 o2 | loc.beauty_shop | npc.rental_agent: at the shop door, stand
 17 o4 | interior.varelas_office | nick_varelas: slot:nick_desk, sit
-17 o6 | interior.varelas_office | eleni_varelas: at her glass office door, stand
+17 o6 | interior.varelas_office | eleni_varelas: slot:eleni_desk, stand
 17 o8 | interior.beauty_shop | delphine_moore: between the two old chairs, stand
-18 o1 | interior.varelas_office | eleni_varelas: across the desk, sit; yiannis_doukas: beside her with the lantern, stand
+18 o1 | interior.varelas_office | eleni_varelas: slot:eleni_desk, sit; yiannis_doukas: beside her with the lantern, stand
 18 o5 | loc.varelas_loft | jimmy_brannock: at the dock, stand
 18 o6b | loc.varelas_loft | yiannis_doukas: at the dock with a lantern, stand
 18 o7b | loc.varelas_loft | -
@@ -95,6 +96,7 @@ ROWS = """
 20 o0 | loc.varelas_loft | eleni_varelas: by the street door with a note, stand
 20 o3 | interior.lisle_office | howard_lisle: slot:conference_lisle, sit; augie_lomax: slot:conference_lomax, sit, faces howard_lisle; dennis_wurtz: slot:conference_wurtz, sit, faces howard_lisle
 20 o4 | interior.lisle_office | marjorie_kell: slot:marjorie, sit
+20 o5a | interior.iron_gate | npc.chop_house_waiter: beside Nick's table with the empty plate, stand
 20 o6 | W 36th St & 7th Ave | -
 21 o1 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
 21 o3 | loc.lisle_office | marjorie_kell: by the street door in her coat, stand
@@ -109,7 +111,7 @@ ROWS = """
 22 o8 | interior.varelas_office | -
 22 o10 | loc.hotel_pennsylvania | augie_lomax: under the marquee, stand; ray_bauer: by the front doors, stand; nora_finch: on the sidewalk with a notebook, stand
 23 o2 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
-23 o4 | interior.herald_sq_station | npc.token_clerk: slot:token_clerk, sit; jimmy_brannock: at the foot of the street stairs, stand
+23 o4 | interior.herald_sq_station | npc.token_clerk: slot:token_clerk, sit; jimmy_brannock: on the landing of the street stairs, stand
 23 o10 | interior.hanyang_house | mi_sook_baek: at the steel cabinet in the back room, stand
 23 o12 | interior.arden_lobby | tina_mercado: at the end of the bar, sit
 24 o0 | loc.varelas_loft | eleni_varelas: by the street door with a message slip, stand
@@ -133,13 +135,14 @@ ROWS = """
 29 o1 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
 29 o2 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
 29 o4 | by branch | ruth_calloway: driver's seat of her car at Fifth & 36th, sit; nora_finch: at a Shamrock Rail table, sit; odessa_pruitt: beside nora_finch, sit; howard_lisle: slot:nick_varelas, sit; gus_wilkie: beside the Corwin boiler, stand
-30 o1 | interior.varelas_office | eleni_varelas: by the door in her traveling suit, stand
+30 o1 | interior.varelas_office | eleni_varelas: slot:eleni_desk, stand
 30 o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with a pen, stand
 30 o6 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
 31 o1 | interior.arden_lobby | claudette_bijou: at the back table, sit; rita_haines: slot:bartender_rita, stand; tina_mercado: at the back table, sit
+31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage
 31 o3 | loc.beauty_shop | -
 31 o4 | interior.hanyang_house | mi_sook_baek: across the back-room table, sit
-32 o0 | interior.varelas_office | eleni_varelas: in the office doorway, stand
+32 o0 | interior.varelas_office | eleni_varelas: slot:eleni_desk, stand
 32 o8 | loc.flatiron_prow | delphine_moore: at the prow railing, lean, faces Broadway; nick_varelas: beside delphine_moore, stand, faces Broadway
 """
 # side pieces whose rooms have named places: <side file> <objective> | <place> | <people>. Others: the game places the speakers.

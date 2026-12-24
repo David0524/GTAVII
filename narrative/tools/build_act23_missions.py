@@ -95,6 +95,7 @@ M.append(mission(13, "mission.contact_prints", "Contact Prints", 2, 5, D, "1974-
   "char.earl_poole", [
    O("o1", "goto", "Earl's stand, 42nd & Seventh", to="loc.poole_shine", radius=15),
    O("o2", "dialogue", "Talk to Earl at his stand", script="dlg.m13_earl"),
+   O("o2w", "wait", "Wait near Earl's stand until 11 p.m.", until="23:00", place="loc.poole_shine"),   # over at once after eleven
    O("o3", "photo", "Photograph Brannock at Earl's stand", subject="char.jimmy_brannock", minScreenFraction=0.06, optional=True,
      onComplete={"items": ["item.print_brannock_2"]}),
    O("o4", "goto", "Find Ricky, Bryant Park west terrace", to="loc.bryant_park", radius=30),
@@ -169,8 +170,8 @@ M.append(mission(17, "mission.the_lease", "The Lease", 2, 6, D, "1974-07-24", ("
    O("o4", "dialogue", "Talk to Mr. Varelas at his desk", script="dlg.m17_two_bankers"),
    O("o5", "switch_to", "(Nick)", character=N, cut="transition"),
    O("o6", "dialogue", "Talk to Eleni at her office door", script="dlg.m17_eleni"),
-   O("o7", "goto", "Drive her to W 37th St. Look at it.", to="loc.beauty_shop", radius=15),
-   O("o8", "dialogue", "Stand in the empty shop together", script="dlg.m17_shop")],
+   O("o7", "goto", "Meet Miss Moore at the shop, W 37th", to="loc.beauty_shop", radius=15),
+   O("o8", "dialogue", "Look the shop over with Miss Moore", script="dlg.m17_shop")],
   ["o2", "o4", "o5", "o7"], ["mission.cold_storage"], switch=["o5"],
   rels=rel((D, N, 1), (N, D, 1)),
   npcs=["char.nick_varelas", "char.eleni_varelas"], arch=["npc.rental_agent"], veh=["vehicle_role.nick_sedan"],
@@ -204,7 +205,7 @@ M.append(mission(19, "mission.rewiring", "Rewiring", 2, 7, T, "1974-07-29", ("13
   "char.odessa_pruitt", [
    O("o1", "dialogue", "Talk to Mrs. Pruitt in the dark lobby", script="dlg.m19_heat"),
    O("o2", "enter_interior", "Find Gus: the Corwin basement", marker="interior.corwin_basement"),
-   O("o3", "dialogue", "Ask Gus who threw the switch", script="dlg.m19_gus"),
+   O("o3", "dialogue", "Make Gus turn the power back on", script="dlg.m19_gus"),
    O("o4", "enter_interior", "Check on Mr. Hollis, 11th floor", marker="interior.corwin_floor11"),
    O("o5", "dialogue", "Open the door of room 1112", script="dlg.m19_hollis"),
    O("o6", "enter_interior", "Back down to the lobby", marker="interior.corwin_lobby"),
@@ -293,9 +294,9 @@ M.append(mission(23, "mission.shoebox", "Shoebox", 3, 8, D, "1974-08-12", ("21:0
   design="Two credit clubs, side by side: the kye's back room takes in the women's money for safekeeping. Tina confesses that Lonnie is her cousin and that the leak and the $1,100 went to him. Choices set flag.delphine_forgave_tina and/or flag.club_count_settled (in dialogue)."))
 M.append(mission(24, "mission.flip", "Flip", 3, 8, N, "1974-08-14", ("11:00", "16:00"), ["any"], 13, ["P4", "P1"],
   "char.ruth_calloway", [
-   O("o1", "enter_interior", "Calloway, under the Grand Central clock", marker="interior.grand_central_concourse",
+   O("o1", "enter_interior", "Meet Calloway: Grand Central's clock", marker="interior.grand_central_concourse",
      note="Set piece: noon rush. Calloway won't be seen with Nick, so she walks him down to the whispering arches. They stand in opposite corners, faces to the tile, and the deal crosses the arch in whispers while commuters stream between them."),
-   O("o1b", "enter_interior", "Face the tile, the whispering arches", marker="interior.gc_whispering_gallery", at="interior.grand_central_concourse"),
+   O("o1b", "enter_interior", "Go to the station's whispering arches", marker="interior.gc_whispering_gallery", at="interior.grand_central_concourse"),
    O("o2", "dialogue", "Hear Calloway's offer at the arches", script="dlg.m24_calloway"),
    O("o3", "enter_interior", "Augie's garage, 38th & Ninth", marker="interior.carriers_garage"),
    O("o4", "dialogue", "Talk to Augie at the dispatch booth", script="dlg.m24_augie"),
@@ -341,7 +342,7 @@ M.append(mission(26, "mission.fire_watch", "Fire Watch", 3, 9, T, "1974-08-20", 
   locs=["loc.corwin_hotel", "W 31st St & 6th Ave"],
   start={"type": "auto", "at": "loc.corwin_hotel"},
   fail=[{"type": "target_lost", "objective": "o8"}],
-  mobile="Content rule: **there's no fire.** Failing resets to the checkpoint. The false alarm brings real fire engines (ambience), and the tenants are walked out safely by Inez and Odessa. Inez's children are at her sister's (dialogue says so). Gus helps or hinders based on his relationship with Teddy (−3 means he leaves the service door open). The wait is a skippable time-advance.",
+  mobile="Content rule: **there's no fire.** Failing resets to the checkpoint. The false alarm brings real fire engines (ambience), and the tenants are walked out safely by Inez and Odessa. Inez's mother is walked out first. Gus helps or hinders based on his relationship with Teddy (−3 means he leaves the service door open). The wait is a skippable time-advance.",
   design="Prentiss's plan, stopped. Delphine's photo plus the tail give Teddy leverage over Prentiss. The relationship gates from N3 §5 pay off visibly: Manny unlocks the service door at +3, and Gus at −3 is the risk."))
 M.append(mission(27, "mission.exposure", "Exposure", 3, 9, D, "1974-08-22", ("20:00", "00:30"), ["any"], 15, ["P1", "P4"],
   "char.dennis_wurtz", [
@@ -384,7 +385,7 @@ M.append(mission(29, "mission.the_ledger", "The Ledger", 3, 10, T, "1974-08-28",
   "char.bernard_ostrow", [
    O("o1", "dialogue", "Talk to Bernard at the lobby table", script="dlg.m29_inventory"),
    O("o2", "dialogue", "Decide who gets the ledger", script="dlg.m29_choice"),
-   O("o3a", "goto", "Calloway's car, Fifth & 36th", to="5th Ave & W 36th St", radius=20, **{"if": "flag.ledger_to_prosecutor"}),
+   O("o3a", "goto", "Calloway's car, Fifth & 33rd", to="loc.calloway_car", radius=20, **{"if": "flag.ledger_to_prosecutor"}),
    O("o3b", "enter_interior", "Nora Finch, the Shamrock Rail", marker="interior.shamrock_rail", **{"if": "flag.ledger_to_press"}),
    O("o3c", "enter_interior", "Lisle at Nick's table, the Iron Gate", marker="interior.iron_gate", **{"if": "flag.ledger_kept"}),
    O("o3d", "enter_interior", "The Corwin boiler. Open the door.", marker="interior.corwin_basement", **{"if": "flag.ledger_burned"}),
@@ -401,7 +402,7 @@ M.append(mission(30, "mission.closing", "Closing", 3, 10, N, "1974-08-30", ("10:
    O("o2", "goto", "The Baeks' shop, W 29th St", to="loc.baek_wholesale", radius=15),
    O("o3", "dialogue", "Sign the deed at the Baeks', or don't", script="dlg.m30_baeks"),
    O("o4", "goto", "The Corwin, W 31st St", to="loc.corwin_hotel", radius=15),
-   O("o5", "enter_interior", "Go inside. For once.", marker="interior.corwin_lobby"),
+   O("o5", "enter_interior", "Go into the Corwin lobby. For once.", marker="interior.corwin_lobby"),
    O("o6", "dialogue", "Talk to Mrs. Pruitt in her lobby chair", script="dlg.m30_odessa")],
   ["o2", "o4", "o5"], ["mission.labor_day"],
   npcs=["char.eleni_varelas", "char.jung_ho_baek", "char.mi_sook_baek", "char.odessa_pruitt", "char.bernard_ostrow", "char.manny_soto", "char.stavros_kallis", "char.gordon_whitlock", "char.yiannis_doukas"],
@@ -409,7 +410,7 @@ M.append(mission(30, "mission.closing", "Closing", 3, 10, N, "1974-08-30", ("10:
   start={"type": "talk", "who": "char.eleni_varelas", "at": "loc.varelas_loft"},
   mobile="Two short drives and a lobby scene. The resolution choice is untimed. Gated options are greyed with a reason.",
   design="Nick's resolution (N3 §3): sell on, keep, or give it to the council. Signing the Baeks' deed sets flag.baek_bought_building if it wasn't already set in M16. 'Nobody told me there were people in it' finally gets its answer from Odessa."))
-M.append(mission(31, "mission.lease", "Lease", 3, 10, D, "1974-08-31", ("14:00", "18:00"), ["any"], 12, ["P4", "P1"],
+M.append(mission(31, "mission.lease", "The Vote", 3, 10, D, "1974-08-31", ("14:00", "18:00"), ["any"], 12, ["P4", "P1"],
   "char.claudette_bijou", [
    O("o1", "dialogue", "Talk to Claudette at the back table", script="dlg.m31_count"),
    O("o2", "goto", "The shop, W 37th St", to="loc.beauty_shop", radius=15),
@@ -424,7 +425,7 @@ M.append(mission(31, "mission.lease", "Lease", 3, 10, D, "1974-08-31", ("14:00",
   design="Delphine's resolution (N3 §3): the shop (needs her relationship with Nick at +1 or more, plus flag.club_count_settled), or merging the club with Mi-sook's kye (needs her relationship with Mi-sook at +1 or more), or carrying on as before. Either way, the women vote. Delphine doesn't decide for them."))
 M.append(mission(32, "mission.labor_day", "Labor Day", 3, 10, N, "1974-09-02", ("21:00", "01:00"), ["clear"], 20, ["P1", "P2", "P3", "P4", "P5"],
   "char.teddy_arce", [
-   O("o1", "enter_vehicle", "Get in your car, 37th & Seventh", vehicle="vehicle_role.nick_sedan"),
+   O("o1", "enter_vehicle", "Get in your car, 30th & Seventh", vehicle="vehicle_role.nick_sedan"),
    O("o2", "goto", "Down Seventh to 23rd. Don't stop.", to="W 23rd St & 7th Ave", radius=25),
    O("o3", "switch_to", "(Delphine)", character=D, cut="transition"),
    O("o4", "evade", "Through Penn Station, out on Seventh", **{"from": ["char.jimmy_brannock"]}, breakDistanceM=80, safeZones=["interior.penn_station_concourse"],
@@ -436,7 +437,7 @@ M.append(mission(32, "mission.labor_day", "Labor Day", 3, 10, N, "1974-09-02", (
   ["o2", "o3", "o5", "o6", "o7"], [], flags=["flag.epilogue_started"],
   npcs=["char.teddy_arce", "char.delphine_moore", "char.carl_mayhew", "char.dennis_wurtz", "char.jimmy_brannock", "char.ruth_calloway", "char.delroy_tate", "char.howard_lisle"],
   arch=["npc.holiday_stroller", "npc.plainclothes"], veh=["vehicle_role.nick_sedan", "vehicle_role.cab", "vehicle_role.unmarked_sedan"],
-  locs=["W 37th St & 7th Ave", "W 23rd St & 7th Ave", "loc.penn_station_lockers", "Broadway & W 25th St", "loc.flatiron_prow"],
+  locs=["W 30th St & 7th Ave", "W 23rd St & 7th Ave", "loc.penn_station_lockers", "Broadway & W 25th St", "loc.flatiron_prow"],
   start={"type": "auto", "at": "loc.varelas_loft", "note": "Labor Day night; the Garment District is empty. Ending-specific setup comes from Branch B flags (N3 §4)."},
   fail=[{"type": "vehicle_destroyed"}, {"type": "caught", "note": "Proposed; fallback timer."}],
   rew_extra={"setDate": "1974-10-01"},
@@ -503,7 +504,7 @@ for m in M:
     m["title"] = "Below Thirty-Fourth"
     m["durationMin"] = 18
     m["objectives"] = [
-     O("o1", "enter_interior", "The Arden boiler room. Get the box.", marker="interior.arden_back_stairs"),
+     O("o1", "enter_interior", "Get the box: the Arden, W 39th St", marker="interior.arden_back_stairs"),
      O("o2", "dialogue", "Talk to Marcus by the back stairs", script="dlg.m23_marcus"),
      O("o3", "enter_interior", "Down into Herald Square station", marker="interior.herald_sq_station"),
      O("o4", "dialogue", "Buy a token at the booth", script="dlg.m23_token_booth"),

@@ -82,7 +82,7 @@ export const STEALTH = {
   coverSeconds: 6,
 } as const;
 
-const wrap = (a: number) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)); // (taking turns off one by one never ended for an endless angle)
 
 export class Stealth {
   readonly watchers = new Map<string, Watcher>();

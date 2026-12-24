@@ -282,7 +282,13 @@ function rain(state?: string): THREE.Object3D {
   m.onBeforeRender = () => { m.matrixWorld.elements[13] = m.parent!.matrixWorld.elements[13] - ((performance.now() / 1000) * speed) % high; };
   const o = new THREE.Group(); o.add(m); return o;
 }
-const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer, 'prop:clipboard': clipboard, 'fx:rain': rain, 'prop:cash_box': cashBox, 'prop:sandwich': sandwich, 'prop:accordion_file': accordionFile, 'prop:ice_blocks': iceBlocks };
+/** The dark under a parked car (a static car has no contact shadow of its own): soft-edged, +z its long axis. */
+function contact(): THREE.Object3D {
+  const tex = canvasTex(128, 256, (x) => { x.clearRect(0, 0, 128, 256); x.filter = 'blur(11px)'; x.fillStyle = '#000'; x.fillRect(22, 24, 84, 208); x.fillRect(26, 30, 76, 196); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 6.3), new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.position.y = 0.015; m.userData.fx = true;
+  const g = new THREE.Group(); g.add(m); return g;
+}
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer, 'prop:clipboard': clipboard, 'fx:rain': rain, 'fx:contact': contact, 'prop:cash_box': cashBox, 'prop:sandwich': sandwich, 'prop:accordion_file': accordionFile, 'prop:ice_blocks': iceBlocks };
 
 /** Split a scene's props: the ones built here, and the rest (for the engine). */
 export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {

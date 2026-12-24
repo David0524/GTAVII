@@ -60,7 +60,7 @@
     {
       "id": "o3",
       "type": "deliver",
-      "text": "Getaway: bales to 39th & Ninth, dark",
+      "text": "Lose any tail. Furs to 39th & Ninth",
       "item": "item.fur_bales",
       "to": "W 39th St & 9th Ave",
       "getaway": {
@@ -130,7 +130,7 @@
     {
       "id": "o7b",
       "type": "dialogue",
-      "text": "See who's feeding Wurtz",
+      "text": "Watch who comes to the green sedan",
       "script": "dlg.m18_delphine",
       "place": "loc.varelas_loft"
     },

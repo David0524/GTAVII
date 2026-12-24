@@ -39,7 +39,7 @@
     {
       "id": "o1",
       "type": "enter_interior",
-      "text": "The Arden boiler room. Get the box.",
+      "text": "Get the box: the Arden, W 39th St",
       "marker": "interior.arden_back_stairs",
       "requireNoHeat": true,
       "at": "interior.arden_lobby"
@@ -49,7 +49,8 @@
       "type": "dialogue",
       "text": "Talk to Marcus by the back stairs",
       "script": "dlg.m23_marcus",
-      "place": "interior.arden_back_stairs"
+      "place": "interior.arden_back_stairs",
+      "room": "arden_trunk_room"
     },
     {
       "id": "o3",

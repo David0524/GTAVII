@@ -3,6 +3,7 @@
  * props per actor, resolved at any time t into an ActorFrame. Pure and deterministic (no three.js, no DOM),
  * so the ?cine= tool scrubs to the same pose every time, and unit-tested.
  */
+import { gazeBreak, shiftAim } from './gaze';
 import type { ActorKey, V3 } from './schema';
 
 export type Layer = 'full' | 'upper' | 'additive';
@@ -20,6 +21,7 @@ export interface ActorTrack {
   lips?: 'auto' | 'off' | VisemeKey[];
   props?: PropKey[];
   blinks?: boolean;
+  /** holds the other's eye without a break: a threat, or love (gaze.ts) */ stare?: boolean;
 }
 export type ActorValue = ActorKey[] | ActorTrack;
 export type HandOff = 'despawn' | 'companion' | 'ambient' | 'player';
@@ -71,6 +73,8 @@ export interface SpokenLine { t0: number; t1: number; ref: string; text: string;
  */
 export class Performance {
   private by = new Map<string, Collected>();
+  /** each actor's own lines and everybody else's, for where their eyes go */
+  private turns = new Map<string, { own: SpokenLine[]; others: SpokenLine[]; stares: [number, number][] }>();
 
   constructor(shots: { id: string; actors?: Record<string, ActorValue> }[], shotStart: number[], lines: SpokenLine[],
     speaks: (actor: string, line: SpokenLine) => boolean, lipsync: (ref: string) => [number, string, number][] | null = () => null) {
@@ -79,6 +83,8 @@ export class Performance {
       for (const [id, v] of Object.entries(s.actors ?? {})) {
         if (!isTrack(v)) continue;
         const c = this.get(id); c.any = true;
+        if (!this.turns.has(id)) this.turns.set(id, { own: lines.filter((l) => speaks(id, l)), others: lines.filter((l) => !speaks(id, l)), stares: [] });
+        if (v.stare) this.turns.get(id)!.stares.push([st, shotStart[i + 1] ?? Infinity]);
         const push = <T extends { t: number }>(dst: Abs<T>[], src?: T[]) => { for (const k of src ?? []) dst.push({ ...k, abs: st + k.t }); };
         push(c.clips, v.clips); push(c.look, v.look); push(c.ik, v.ik); push(c.expr, v.expr); push(c.props, v.props);
         if (v.blinks === false) c.blinks = false;
@@ -113,7 +119,11 @@ export class Performance {
     return {
       root,
       clips: resolveClips(c.clips, t, world),
-      look: resolveAim(c.look, t, (k) => resolveTarget(k.at, t, id, world)),
+      look: resolveAim(c.look, t, (k) => {
+        const at = resolveTarget(k.at, t, id, world), q = this.turns.get(id);
+        if (!at || !q || typeof k.at !== 'object' || !k.at || !('actor' in k.at) || q.stares.some(([a, b]) => t >= a && t < b)) return at;
+        return shiftAim(at, [root.x, 0, root.z], gazeBreak(id, t, q.own, q.others));
+      }),
       ik: resolveIk(c.ik, t, id, world),
       expr: resolveExpr(c.expr, t),
       visemes: resolveVisemes(c.visemes, t),

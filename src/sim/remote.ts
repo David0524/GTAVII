@@ -57,7 +57,7 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
         const pi = new Int32Array(P.length * PI_), pf = new Float32Array(P.length * PF);
         for (let k = 0; k < P.length; k++) {
           const p = P[k], a = k * PI_, b = k * PF;
-          pi[a] = p.id; pi[a + 1] = id(p.archetype); pi[a + 2] = id(p.state); pi[a + 3] = p.variant; pi[a + 4] = id(p.carry ?? ''); pi[a + 5] = p.onRoad ? 1 : 0;
+          pi[a] = p.id; pi[a + 1] = id(p.archetype); pi[a + 2] = id(p.state); pi[a + 3] = p.variant; pi[a + 4] = id(p.carry ?? ''); pi[a + 5] = (p.onRoad ? 1 : 0) | (p.umbrella ? 2 : 0) | (p.dropped ? 4 : 0);
           pi[a + 6] = id(p.cast ?? ''); pi[a + 7] = id(p.brace ?? ''); pi[a + 8] = id(p.regular ?? ''); pi[a + 9] = p.groupId;
           pf[b] = p.x; pf[b + 1] = p.y; pf[b + 2] = p.z; pf[b + 3] = p.yaw; pf[b + 4] = p.speed; pf[b + 5] = p.nerve; pf[b + 6] = p.turnTo ?? p.yaw; pf[b + 7] = p.lookX; pf[b + 8] = p.lookZ;
         }
@@ -128,12 +128,16 @@ export class RemoteSimulation {
     };
     port.postMessage({ t: 'init', opts });
   }
+  /** time of the frames not posted (s) */
+  private owed = 0;
   /** Resolves when the host has loaded the lane graph and archetypes. */
   load(): Promise<void> { return this.readyP; }
 
   /** Same as Simulation.update: steps the host (asynchronously with a worker). */
   update(dt: number, focus: { x: number; z: number }) {
-    if (!this.ready || this.inFlight > 1) return; // the worker is behind: drop this frame's post (the next one carries the time)
+    if (!this.ready) return;
+    if (this.inFlight > 1) { this.owed = Math.min(0.25, this.owed + dt); return; } // the worker is behind: no post this frame; the next one carries its time
+    dt += this.owed; this.owed = 0;
     this.inFlight++;
     this.port.postMessage({ t: 'frame', dt, focus, view: this.view, actors: this.actors });
     this.actors = null;
@@ -152,6 +156,9 @@ export class RemoteSimulation {
   setCalendar(day: number, weekday: number) { this.cmd('setCalendar', day, weekday); }
   setCameraHeight(y: number) { this.cmd('setCameraHeight', y); }
   /** Same as Simulation's: active mission markers and role cars (no new delivery stop within 40 m) */
+  setRain(level: number) { this.cmd('setRain', level); }
+  bagDropped(pedId: number, x: number, z: number) { this.cmd('bagDropped', pedId, x, z); }
+  setKerbBlocks(points: { x: number; z: number }[]) { this.cmd('setKerbBlocks', points); }
   setKeepClear(points: { x: number; z: number }[]) { this.cmd('setKeepClear', points); }
   /** Same as Simulation's: a cutscene's anchor (the focus while it runs), marks and lens corridor; null ends it. */
   setCutscene(c: { anchor?: { x: number; z: number } | null; marks?: { x: number; z: number; r: number }[]; lens?: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null) { this.cmd('setCutscene', c); }
@@ -179,9 +186,9 @@ export class RemoteSimulation {
     V.length = vn;
     for (let k = 0; k < vn; k++) { const o = V[k], a = k * VI, b = k * VF; o.id = m.vi[a]; o.vclass = T[m.vi[a + 1]] as VehicleClass; o.lights = m.vi[a + 2]; o.variant = m.vi[a + 3]; o.state = T[m.vi[a + 4]]; o.rearOpen = m.vi[a + 5] === 1; o.x = m.vf[b]; o.y = m.vf[b + 1]; o.z = m.vf[b + 2]; o.yaw = m.vf[b + 3]; o.speed = m.vf[b + 4]; }
     const pn = m.pi.length / PI_; const P = this.peds as PedView[];
-    while (P.length < pn) P.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, turnTo: 0, speed: 0, state: '', variant: 0, lookX: NaN, lookZ: NaN, groupId: 0 });
+    while (P.length < pn) P.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', umbrella: false, dropped: false, x: 0, y: 0, z: 0, yaw: 0, turnTo: 0, speed: 0, state: '', variant: 0, lookX: NaN, lookZ: NaN, groupId: 0 });
     P.length = pn;
-    for (let k = 0; k < pn; k++) { const o = P[k], a = k * PI_, b = k * PF; o.id = m.pi[a]; o.archetype = T[m.pi[a + 1]]; o.state = T[m.pi[a + 2]]; o.variant = m.pi[a + 3]; o.carry = T[m.pi[a + 4]]; o.onRoad = m.pi[a + 5] === 1; o.cast = T[m.pi[a + 6]]; o.regular = T[m.pi[a + 8]]; { const br = T[m.pi[a + 7]] as PedView['brace']; if (br || o.brace) o.brace = br; } if (o.state === 'bench') { o.pose = 'sit'; o.seat = 0.45; } else if (o.pose) { o.pose = undefined; o.seat = undefined; } o.x = m.pf[b]; o.y = m.pf[b + 1]; o.z = m.pf[b + 2]; o.yaw = m.pf[b + 3]; o.speed = m.pf[b + 4]; o.nerve = m.pf[b + 5]; o.turnTo = m.pf[b + 6]; o.lookX = m.pf[b + 7]; o.lookZ = m.pf[b + 8]; o.groupId = m.pi[a + 9]; }
+    for (let k = 0; k < pn; k++) { const o = P[k], a = k * PI_, b = k * PF; o.id = m.pi[a]; o.archetype = T[m.pi[a + 1]]; o.state = T[m.pi[a + 2]]; o.variant = m.pi[a + 3]; o.carry = T[m.pi[a + 4]]; o.onRoad = (m.pi[a + 5] & 1) === 1; o.umbrella = (m.pi[a + 5] & 2) !== 0; o.dropped = (m.pi[a + 5] & 4) !== 0; o.cast = T[m.pi[a + 6]]; o.regular = T[m.pi[a + 8]]; { const br = T[m.pi[a + 7]] as PedView['brace']; if (br || o.brace) o.brace = br; } if (o.state === 'bench') { o.pose = 'sit'; o.seat = 0.45; } else if (o.pose) { o.pose = undefined; o.seat = undefined; } o.x = m.pf[b]; o.y = m.pf[b + 1]; o.z = m.pf[b + 2]; o.yaw = m.pf[b + 3]; o.speed = m.pf[b + 4]; o.nerve = m.pf[b + 5]; o.turnTo = m.pf[b + 6]; o.lookX = m.pf[b + 7]; o.lookZ = m.pf[b + 8]; o.groupId = m.pi[a + 9]; }
     const wn = m.wi.length / WI; const W = this.wildlife as WildlifeView[];
     while (W.length < wn) W.push({ id: 0, species: 'pigeon', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
     W.length = wn;

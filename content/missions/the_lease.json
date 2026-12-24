@@ -111,14 +111,14 @@
     {
       "id": "o7",
       "type": "goto",
-      "text": "Drive her to W 37th St. Look at it.",
+      "text": "Meet Miss Moore at the shop, W 37th",
       "to": "loc.beauty_shop",
       "radius": 15
     },
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "Stand in the empty shop together",
+      "text": "Look the shop over with Miss Moore",
       "script": "dlg.m17_shop",
       "place": "interior.beauty_shop"
     }

@@ -29,7 +29,7 @@ const irradiance = (skin: number, exposure: number) => (Math.PI * faceTarget(ski
  *  more of the light from the fill, and a little exposure for the rest. */
 export const depth = (skin: number) => clamp((0.22 - skin) / 0.17, 0, 1);
 /** Stops of exposure a close-up gets on top of its light; `lit` false (Low has no spare light): exposure does the whole job. */
-export const faceEV = (skin: number, lit: boolean) => (lit ? 0.3 : 0.6) * depth(skin) + (lit ? 0 : 0.45);
+export const faceEV = (skin: number, lit: boolean) => (lit ? 0.3 : 1.05) * depth(skin) + (lit ? 0 : 0.45);
 /** Key bearing off the face's own forward: the source's side, 28..58 degrees round and 20..40 up. No source: the side away from the lens. */
 export function keyAngle(f: Face, lens: V3, src: V3 | null): { az: number; el: number } {
   const bearing = (p: V3) => { const x = p[0] - f.eye[0], z = p[2] - f.eye[2]; return Math.atan2(f.fwd[0] * z - f.fwd[1] * x, f.fwd[0] * x + f.fwd[1] * z); };

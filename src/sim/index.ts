@@ -11,12 +11,12 @@ import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/ter
 import { edgeDistance } from '../shared/bounds';
 import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
-import { JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
+import { WalkKind, JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, GQ, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
 import { resetStepTimes, walkDirections, evictFromSolids, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, inCut, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
-import { newStats, SPOT_FURNITURE, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
+import { newStats, blankFront, SPOT_BLANK, SPOT_FURNITURE, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
 export type { PedGoal } from './state';
 import { Wildlife, type WildlifeView } from './wildlife';
 import { boardCab, callCab, dispatchResponders, leaveCab } from './service';
@@ -26,9 +26,14 @@ import { Doors, type DoorRec, type DoorRate } from './doors';
 import { activeDeliveries, driverArrived, stepDeliveries } from './deliveries';
 import { Vendors, type VendorView } from './vendors';
 import { Regulars, type RegularView } from './regulars';
+import { Bags } from './bags';
+import { Fares } from './fares';
+import { Freight, type Bay, type RackView } from './freight';
+import { Marquees, type Marquee } from './marquees';
 import { Memory, MEM_KINDS, type MemKind, type PlayerLook } from './memory';
 import { Incidents } from './incidents';
 import { Horses } from './horse';
+import { Linger } from './linger';
 import { Scenarios, type ScenarioView } from './scenarios';
 import { ParkedCars, type ParkedCar } from './parked';
 export type { DoorRec, DoorRate } from './doors';
@@ -61,6 +66,10 @@ export interface PedView {
   nerve: number;
   /** in the roadway (vs on the sidewalk, a kerb height up): a change is a kerb step for foot IK */
   onRoad: boolean;
+  /** an umbrella up (each person at their own rain level; someone sheltering has none) */
+  umbrella: boolean;
+  /** their bag lies on the ground and they'll come back for it (bagDropped; false again once it's in their hand, or left) */
+  dropped: boolean;
   /** what they're carrying from a vendor ('' none): frank, pretzel, coffee, newspaper... */
   carry: string;
   /** cast character id for a scripted agent (spawnPedAt): draw this hero instead of the archetype ('' for everyone else) */
@@ -177,6 +186,11 @@ export class Simulation {
     const buf = this.opts.fetchBinary ? await this.opts.fetchBinary('lanes.bin') : await fetch(base + 'lanes.bin').then((r) => { if (!r.ok) throw new Error(`lanes.bin: HTTP ${r.status}`); return r.arrayBuffer(); });
     // ground heights for agent y (engine-owned terrain; the engine normally loads it first)
     if (!terrainLoaded()) await loadTerrain(this.opts.terrainUrl ?? base + 'terrain.bin').catch(() => undefined);
+    // hydrants where they're drawn (furniture.json). Optional: without it the sim makes up its own
+    try {
+      const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('furniture.json') : await fetch(base + 'furniture.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+      this.drawnHydrants = (JSON.parse(new TextDecoder().decode(ab)).items as [string, number, number][]).filter((i) => i[0] === 'hydrant').map((i) => ({ x: i[1], z: i[2] }));
+    } catch { /* made up */ }
     this.init(readLaneGraph(buf));
     // park benches (parks.json [x, z, yaw]): park.ts seats people on them. Optional
     try {
@@ -201,6 +215,21 @@ export class Simulation {
    *  kerb within 3 m either side of each. Loaded from interiors/index.json at load(); call to replace. */
   setHeroDoors(doors: { id?: string; x: number; z: number; yaw: number; width?: number }[]): void { // (id: a hotel's lobby door gets a cab rank)
     this.parked.setHeroDoors(doors); }
+  /** Things standing in a parking lane (weather's steam stacks): no car parks and nothing pulls in within 4 m of them. */
+  /** The movie houses on 42nd (marquees.ts): replace the built-in list (exteriors' content/exteriors/marquees.json). */
+  setMarquees(list: Marquee[]): void { this.marquees.set(list); }
+  marquees!: Marquees;
+  fares!: Fares;
+  /** Freight entrances of the loft buildings (freight.ts): exteriors' content/exteriors/loading_bays.json `bays`. None: no racks. */
+  setLoadingBays(list: Bay[]): void { this.bayList = list; this.freight?.setBays(list); }
+  private bayList: Bay[] = [];
+  freight!: Freight;
+  /** Rolling racks and hand trucks on the sidewalk now: the middle of each, on the ground, end-on along yaw. */
+  racks(): readonly RackView[] { return this.freight ? this.freight.racks() : []; }
+  private bags!: Bags;
+  /** The renderer: what this ped was carrying has come to rest here (bags.ts). An innocent person goes back for it. */
+  bagDropped(pedId: number, x: number, z: number): void { this.bags.drop(pedId, x, z); }
+  setKerbBlocks(points: { x: number; z: number }[]): void { this.parked.setKerbBlocks(points); }
 
   /** Shopfront bays (exteriors / interiors ids, world x, z of the window): each storefront spot takes the nearest bay
    *  within 4 m, and `windowShop` events then carry `bay` (the Madison Square slice's ground-floor shops). */
@@ -217,6 +246,7 @@ export class Simulation {
   }
   private pendingBenches: number[][] | null = null;
   park!: ParkLife;
+  private drawnHydrants: { x: number; z: number }[] | null = null;
   /** Initialise from an already-parsed graph (tests, workers). */
   init(g: LaneGraph) {
     const net = (this.net = new Network(g));
@@ -230,7 +260,7 @@ export class Simulation {
     const rOutV = Math.max(150, Math.min(300, 120 + this.opts.maxVehicles * 0.95)); // initial; spawnVehicles sizes it from the lane-metres around the focus
     const rOutP = Math.max(80, Math.min(150, 60 + this.opts.maxPeds * 0.2));
     const core: SimCore = {
-      net, rng: new Rng(this.opts.seed), reg, t: 0, minute: this.minute, weather: this.weather,
+      net, rng: new Rng(this.opts.seed), reg, t: 0, minute: this.minute, rain: 0, weather: this.weather,
       vehicles: [], peds: [], occ: g.links.map(() => []), occDirty: [],
       pGrid: new AgentGrid(4), vGrid: new AgentGrid(8), obstacles: [], obsGrid: new AgentGrid(4), obsBase: [], obsBig: false, sirenWant: new Set(), onWalk: new Map(), srcLane,
       actors: [], blocks: [], threats: [], closedRoads: new Map(), hails: [], spotOwner: new Int32Array(g.spots.length).fill(-1),
@@ -247,9 +277,10 @@ export class Simulation {
     };
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
     this.core = core; this.agents = new MissionAgents(core);
-    this.parking = new Parking(core);
+    this.parking = new Parking(core); this.parking.setHydrants(this.drawnHydrants);
     core.hydrantsNear = (x, z, r) => this.parking.hydrantsNear(x, z, r);
     core.parking = this.parking;
+    this.bags = new Bags(core);
     this.memory = new Memory(core, (x, z) => this.blockAt(x, z));
     this.incidents = new Incidents(core);
     this.horses = new Horses(core);
@@ -273,6 +304,8 @@ export class Simulation {
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
     core.deliveryArrived = (p) => driverArrived(core, p);
+    this.fares = new Fares(core); this.marquees = new Marquees(core); this.freight = new Freight(core); this.freight.setBays(this.bayList); this.freight.weekday = this.calWeekday;
+    this.linger = new Linger(core); this.linger.doorNear = (x, z) => this.doors.near(x, z, 1.6); core.lingerArrived = (p) => this.linger.arrived(p);
     core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
     if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
     g.links.forEach((l, i) => {
@@ -342,7 +375,7 @@ export class Simulation {
     const PR = this.prof; let tp = PR ? performance.now() : 0;
     const lap = (k: string) => { if (!PR) return; const n = performance.now(); PR[k] = (PR[k] ?? 0) + n - tp; tp = n; };
     S.t += h;
-    S.minute = this.minute; S.weather = this.weather; S.densityHook = this.densityHook;
+    S.minute = this.minute; S.weather = this.weather; S.rain = this.rainLevel ?? (this.weather === 'rain' ? 0.7 : 0); S.reg.weather = S.rain > 0.15 ? 'rain' : this.weather === 'rain' ? 'overcast' : this.weather; S.densityHook = this.densityHook;
     // expire events
     if (S.blocks.length) S.blocks = S.blocks.filter((b) => b.until > S.t);
     if (S.closedRoads.size) for (const [r, until] of S.closedRoads) if (until <= S.t) S.closedRoads.delete(r);
@@ -372,7 +405,7 @@ export class Simulation {
     lap('wildlife');
     this.horses.step(h);
     lap('horses');
-    this.parking.step(h);
+    this.parking.step(h); this.parked.warm(); this.bags.step();
     lap('parking');
     this.subway.step(h);
     lap('subway');
@@ -386,6 +419,7 @@ export class Simulation {
     this.incidents.step(h);
     lap('incidents');
     this.scenarios.step(h);
+    this.fares.step(); this.marquees.step(); this.linger.step(); this.freight.step(h);
     lap('scenarios');
     this.despawnFar();
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
@@ -474,11 +508,11 @@ export class Simulation {
   private writePedViews(alpha: number) {
     const S = this.core;
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, brace: undefined, lookX: NaN, lookZ: NaN, groupId: 0 }); // (every field up front: one shape)
+    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', umbrella: false, dropped: false, x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, brace: undefined, lookX: NaN, lookZ: NaN, groupId: 0 }); // (every field up front: one shape)
     ps.length = S.peds.length; let pl: { x: number; z: number } | null = null; for (let i = 0; i < S.actors.length; i++) if (S.actors[i].kind === 'player') { pl = S.actors[i]; break; }
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
-      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; const pa = p.lodN && p.lodN > 1 ? Math.min(1, ((S.t - (p.lodT ?? S.t)) / this.dt + alpha) / p.lodN) : alpha; o.x = p.px + (p.x - p.px) * pa; o.z = p.pz + (p.z - p.pz) * pa;
+      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.umbrella = S.rain > p.umb; o.dropped = this.bags.has(p.id); o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; const pa = p.lodN && p.lodN > 1 ? Math.min(1, ((S.t - (p.lodT ?? S.t)) / this.dt + alpha) / p.lodN) : alpha; o.x = p.px + (p.x - p.px) * pa; o.z = p.pz + (p.z - p.pz) * pa;
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       let dy = p.yaw - p.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
@@ -573,6 +607,7 @@ export class Simulation {
   // ---------------------------------------------------------------- kerbside rules, enforcement, tows, street cleaning
   private parking!: Parking;
   // ---------------------------------------------------------------- ambient scenarios (scenarios.ts)
+  private linger!: Linger;
   private scenarios!: Scenarios;
   /** Scenario sets near the focus (stoop, cards, hydrant, drunk, sweep) with their props for the renderer. */
   get scenarioViews(): readonly ScenarioView[] { return this.scenarios.views; }
@@ -755,6 +790,15 @@ export class Simulation {
   moveReleasedPed(pedId: number, x: number, z: number, yaw: number, speed = 0): boolean {
     const p = this.core.pedById.get(pedId); if (!p || p.state !== 'external') return false;
     p.px = p.x; p.pz = p.z; p.x = x; p.z = z; p.yaw = yaw; p.v = speed; return true;
+  }
+  /** The nearest place to stand on a sidewalk (null: none within r, or the lanes are not loaded yet). */
+  sidewalkSpot(x: number, z: number, r = 60): { x: number; z: number } | null {
+    if (!this.net) return null;
+    let be = -1, bd = r, bs = 0;
+    for (const e of this.net.sidewalksNear(x, z, r, new Set())) { const E = this.net.g.walkEdges[e]; if (E.kind !== WalkKind.Sidewalk) continue; const pr = projectOnPoly(E.pts, x, z); if (pr.d < bd) { bd = pr.d; be = e; bs = pr.s; } }
+    if (be < 0) return null;
+    sampleAt(this.net.g.walkEdges[be].pts, this.net.walkCum[be], bs, tmp4);
+    return { x: tmp4[0], z: tmp4[1] };
   }
   /** Hand it back: it walks to the nearest sidewalk and carries on (a vendor goes back to the stall). */
   reclaimPed(pedId: number): boolean {
@@ -1116,14 +1160,18 @@ export class Simulation {
     for (let i = 0; i < sp.length; i++) {
       if (S.spotOwner[i] === SPOT_FURNITURE) S.spotOwner[i] = -1;
       if (S.spotOwner[i] >= 0 || this.vendors?.pinned(i)) continue;
+      if (sp[i].kind <= SpotKind.Stoop && blankFront(sp[i].x, sp[i].z)) { S.spotOwner[i] = SPOT_BLANK; continue; } // (a cart may still stand there: vendors.ts)
       for (const o of S.obsBase) if (o.r >= 0.3 && hyp(sp[i].x - o.x, sp[i].z - o.z) < o.r + 0.5) { S.spotOwner[i] = SPOT_FURNITURE; break; }
     }
   }
   private hydrantObs: { x: number; z: number; r: number }[] = [];
   setClock(minutesSinceMidnight: number): void { this.minute = ((minutesSinceMidnight % 1440) + 1440) % 1440; }
   setWeather(w: 'clear' | 'overcast' | 'rain'): void { this.weather = w; }
+  /** How hard it's raining, 0..1 (weather eases it over some 15 s; 0.7 is ordinary rain). Without it: from setWeather. */
+  setRain(level: number): void { this.rainLevel = Math.max(0, Math.min(1, level || 0)); }
+  private rainLevel: number | null = null;
   /** Calendar for the interiors' hours (paydays, weekends): day count since the start and weekday (0 = Sunday). */
-  setCalendar(day: number, weekday: number): void { this.calDay = Math.max(0, Math.floor(day)); this.calWeekday = ((Math.floor(weekday) % 7) + 7) % 7; }
+  setCalendar(day: number, weekday: number): void { this.calDay = Math.max(0, Math.floor(day)); this.calWeekday = ((Math.floor(weekday) % 7) + 7) % 7; if (this.freight) this.freight.weekday = this.calWeekday; }
   /**
    * A hero interior's rooms streamed in: its role slots in WORLD space (Interiors.slots(id), with the SlotOut fields
    * pose/line/order/serves/prio/hours/tag/walk/booth passed through; yaw = facing (sin, cos)) and its street doors

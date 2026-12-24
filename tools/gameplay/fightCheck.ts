@@ -23,7 +23,7 @@ type V3 = [number, number, number];
 interface Box { c: number[]; h: number[]; yaw: number; pitch?: number }
 interface Cell { name: string; unit?: string; variant?: unknown; outdoor?: boolean; box: number[] }
 interface Slot { role: string; x: number; y: number; z: number; yaw: number }
-interface Obj { id: string; type: string; mode?: string; room?: string; marker?: string; at?: string; to?: string; targets?: { count?: number }[]; waves?: unknown }
+interface Obj { place?: string; route?: string[]; safeZones?: string[]; id: string; type: string; mode?: string; room?: string; marker?: string; at?: string; to?: string; targets?: { count?: number }[]; waves?: unknown }
 const units = new Map<string, { b: unknown; u: { id: string } }>(); for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) units.set(u.id, { b, u });
 
 function room(id: string) {
@@ -45,7 +45,7 @@ const cellAt = (cells: Cell[], x: number, y: number, z: number) => cells.filter(
 const only = process.argv[3] ? Number(process.argv[3]) : null, out: { fight: string; room: string; mode: string; begun: number; bad: Record<string, number>; example: Record<string, string> }[] = [];
 const defs = ['missions', 'side'].flatMap((d) => fs.readdirSync(path.join(W, 'content', d)).filter((f) => f.endsWith('.json')).map((f) => read(`content/${d}/${f}`))).filter((m) => m.objectives && (only === null || m.number === only)).sort((a, b) => (a.number ?? 99) - (b.number ?? 99));
 const silent = console.warn; console.warn = () => undefined;
-for (const m of defs) { let at = m.start?.marker ?? m.start?.at ?? ''; for (const o of m.objectives as Obj[]) { const here = o.marker ?? o.at ?? o.to; if (here) at = here; if (o.type !== 'combat' || !at.startsWith('interior.')) continue;
+for (const m of defs) { let at = m.start?.marker ?? m.start?.at ?? ''; for (const o of m.objectives as Obj[]) { const own0 = o.type === 'combat' && o.place && o.place !== 'here' ? o.place : undefined, here = own0 ?? o.marker ?? o.at ?? o.route?.at(-1) ?? o.to ?? o.safeZones?.at(-1); if (here) at = here; if (o.type !== 'combat' || !at.startsWith('interior.')) continue;
   const id = (HERO_CHILDREN as Record<string, string>)[at] ?? at, R = room(id); if (!R) { console.log(`${m.id} ${o.id}: no room ${at}`); continue; } const { B, ray } = R;
   const own = (c: Cell | null) => !!c && !c.outdoor && (o.room ? c.name === o.room || c.unit === o.room : id === at || c.unit === at || c.name === at);
   const floorAt = (x: number, y: number, z: number) => { const t = ray([x, y + 1.0, z], [0, -1, 0], 2.4); return t === null ? null : y + 1.0 - t; };
@@ -65,7 +65,9 @@ for (const m of defs) { let at = m.start?.marker ?? m.start?.at ?? ''; for (cons
     r.g.world.fallback = { ray: (a: V3, d: V3, max: number) => { const t = ray(a, d, max); return t === null ? null : { t, material: 'wood', id: 'room' }; }, ground: () => -100 };
     const full = (q: { x: number; y: number; z: number }) => inFull((x: number, y: number, z: number, a: number, b: number, c: number, len: number) => ray([x, y, z], [a, b, c], len), { x: p[0], y: p[1], z: p[2] }, q), seen = process.env.OLD ? null : full;
     const spot = o.mode === 'takedown' ? holdUpSpot({ ground: (x: number, z: number, y0: number) => { const t = ray([x, y0, z], [0, -1, 0], 80); return t === null ? null : y0 - t; }, clear: (a: Slot, b: Slot) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1; return ray([a.x, a.y + 0.9, a.z], [dx / L, 0, dz / L], L + 0.35) === null && ray([b.x, b.y + 1, b.z], [0, -1, 0], 1.4) !== null; } }, seen, { x: p[0], y: p[1], z: p[2] }, door, slots) as Slot | null : null;
-    if (spot) r.g.beginCombatObjective(o, [spot.x, spot.y, spot.z], Math.atan2(-(p[0] - spot.x), -(p[2] - spot.z)), true); else r.g.beginCombatObjective(o, [p[0], 0, p[2]], 0); begun++;
+    if (spot) r.g.beginCombatObjective(o, [spot.x, spot.y, spot.z], Math.atan2(-(p[0] - spot.x), -(p[2] - spot.z)), true); else { // marked for the men of this fight (CastStage.fightSpots)
+      const names = (o.targets ?? []).map((q) => /([a-z]+)$/.exec((q as { archetype?: string }).archetype ?? '')?.[1]).filter(Boolean), marked = slots.filter((s: Slot & { role: string }) => names.some((q) => new RegExp(`^${q}_(one|two|three|four)$`).test(s.role))).map((s: Slot) => [s.x, s.y, s.z]);
+      r.g.beginCombatObjective(marked.length ? { ...o, spots: marked } : o, [p[0], 0, p[2]], 0); } begun++;
     const foes = [...r.g.ai.agents.values()] as { id: string; pos: V3; gun: unknown }[]; if (!o.waves && foes.length < Math.min(want, 6)) miss.add('fewer');
     for (const a of foes) { const y = floorAt(a.pos[0], a.pos[1], a.pos[2]), d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]); if (y === null || Math.abs(y - p[1]) > 0.4 || Math.abs(a.pos[1] - p[1]) > 0.4) miss.add('floor'); else if (!clear(a.pos[0], p[1], a.pos[2])) miss.add('inside'); else if (near(a.pos[0], p[1], a.pos[2]) !== main) miss.add('apart'); if (d < 1) miss.add('on him'); }
     if (spot && !full(spot)) miss.add('hidden');

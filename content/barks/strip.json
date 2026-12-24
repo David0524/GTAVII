@@ -126,7 +126,7 @@
     {
       "context": "brownout",
       "emotion": "dry",
-      "text": "Dark street, dark business. Go home, girls."
+      "text": "Dark street, dark business. Go home, ladies."
     },
     {
       "context": "night",
@@ -261,7 +261,7 @@
     {
       "context": "greet_known",
       "emotion": "warm",
-      "text": "You ran off that creep who hit Tina. Every girl on Eighth knows.",
+      "text": "You ran off that creep who hit Tina. Every woman on Eighth knows.",
       "recall": "helped"
     },
     {

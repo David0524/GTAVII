@@ -38,6 +38,8 @@ export type VehicleClass = (typeof VEHICLE_CLASSES)[number];
 /** Light/state bits the renderer turns into emissives (and audio may read). */
 export const enum VehicleLights {
   Head = 1, Brake = 2, IndicatorLeft = 4, IndicatorRight = 8, Hazard = 16, Reverse = 32, RoofLight = 64 /* taxi vacant */, Siren = 128,
+  /** a cab's OFF DUTY lamps (its medallion light is out; this one wins over RoofLight) */
+  OffDuty = 256,
 }
 
 /** One AI vehicle as produced by Simulation each tick. */
