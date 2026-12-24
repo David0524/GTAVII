@@ -786,3 +786,8 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 
 - Two carrier men with pipes, as in M4, at easy: 55%, 100%, 90%. Four men at normal or hard are still mostly lost with bare fists.
 - **Checked:** 876 tests, 870 pass, 0 fail; tsc clean. **Not seen in the browser yet**: run pl16, now playing, has it.
+
+## 2026-12-24: 80. Retry gives back the hour
+
+- **`80_retry_the_hour.patch`:** Retry and Skip set the clock and the date to when that step began. After the hospital's six hours, M2's "wait for 11 p.m." had begun at four in the morning (run pl15).
+- **Checked:** 876 tests, 870 pass, 0 fail; tsc clean. **Not seen in the browser.**
