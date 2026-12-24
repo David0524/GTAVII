@@ -173,6 +173,37 @@ cheese_cave|Provolini Cheese|cheese|39th-40th|PROVOLINI CHEESE|PROVOLINI/CHEESE 
 live_poultry|Chickarelli Poultry|poultry|37th-38th|CHICKARELLI POULTRY|CHICKARELLI/POULTRY · EGGS/THEY KNEW NOTHING|awning
 pasta_shop|Zitella Macaroni|macaroni|39th-40th|ZITELLA MACARONI|ZITELLA/FRESH MACARONI/41 SHAPES. ONE TASTE|awning
 flophouse_shoes|Heel & Farewell|shoe repair|35th-36th|HEEL & FAREWELL · SHOE REPAIR|HEEL & FAREWELL/SHOES REPAIRED/30 DAYS, THEN THEY'RE MINE|awning
+W 35th St
+grosgrain_gus|Grosgrain Gus|ribbons|7th-8th|GROSGRAIN GUS · RIBBONS|GROSGRAIN GUS/RIBBONS/TIED UP TILL THURSDAY|wall
+stitchkowitz|Stitchkowitz Embroidery|embroidery|7th-8th|STITCHKOWITZ EMBROIDERY|STITCHKOWITZ/EMBROIDERY/WE SPELL WHAT YOU WRITE|wall
+snipkin_shears|Snipkin Shears|cutting tools|7th-8th|SNIPKIN SHEARS · TABLES|SNIPKIN/SHEARS · CUTTING TABLES/COUNT YOUR FINGERS|wall
+ostrichman|Ostrichman Feathers|feathers|7th-8th|OSTRICHMAN FEATHERS|OSTRICHMAN/PLUMES · BOAS/THE BIRD GOT AWAY|wall
+close_enough|Close Enough Barbers|barber|7th-8th|CLOSE ENOUGH · BARBER|CLOSE ENOUGH/HAIRCUT $2.50/EARS EXTRA|awning
+W 36th St
+skinflinter|Skinflinter & Co.|skins|7th-8th|SKINFLINTER · SKINS|SKINFLINTER/LEATHER · SKINS/NO, THAT'S THE PRICE|wall
+headless_helen|Headless Helen|dress forms|7th-8th|HEADLESS HELEN DRESS FORMS|HEADLESS HELEN/DRESS FORMS/SHE NEVER COMPLAINS|wall
+odds_edelstein|Odds & Edelstein|notions|7th-8th|ODDS & EDELSTEIN · NOTIONS|ODDS & EDELSTEIN/NOTIONS/THE ODDS RETIRED|wall
+stogieman|Stogieman Cigars|cigar store|7th-8th|STOGIEMAN CIGARS · PAPERS|STOGIEMAN/CIGARS · PAPERS · CANDY|awning
+crosshatchett|Crosshatchett Embroidery|embroidery|7th-8th|CROSSHATCHETT · MONOGRAMS|CROSSHATCHETT/MONOGRAMS/MARRY SOMEONE WITH AN I|wall
+W 38th St
+bindelbaumer|Bindelbaumer Trim|trimmings|7th-8th|BINDELBAUMER · BIAS TAPE|BINDELBAUMER/BIAS TAPE · PIPING/WE ADMIT THE BIAS|wall
+petalovsky|Petalovsky Silk Flowers|silk flowers|7th-8th|PETALOVSKY · SILK FLOWERS|PETALOVSKY/SILK FLOWERS/NEVER ALIVE. NEVER WILTS|wall
+half_yard_harry|Half-Yard Harry|remnants|7th-8th|HALF-YARD HARRY · REMNANTS|HALF-YARD HARRY/REMNANTS/MAKE A SMALLER DRESS|wall
+tongue_tied|Tongue Tied Shine|shoe shine|7th-8th|TONGUE TIED · SHOE SHINE|TONGUE TIED/SHINE 50¢ · LACES|awning
+short_sleeve|The Short Sleeve|luncheonette|7th-8th|THE SHORT SLEEVE · LUNCH|SHORT SLEEVE/SOUP · FRANKS · PIE|awning
+W 39th St
+moultman|Moultman Feathers|feathers|7th-8th|MOULTMAN · FEATHERS|MOULTMAN/FEATHERS · DOWN/SNEEZE OUTSIDE|wall
+sharplessly|Sharplessly Grinding|scissors|7th-8th|SHARPLESSLY · KNIVES GROUND|SHARPLESSLY/SCISSORS GROUND/YES, HE'S HEARD IT|wall
+kreplovsky|Kreplovsky Beading|beading|7th-8th|KREPLOVSKY BEADING|KREPLOVSKY/BEADING BY HAND/WHOSE HAND, DON'T ASK|wall
+mostly_wool|Mostly Wool|remnants|7th-8th|MOSTLY WOOL · REMNANTS|MOSTLY WOOL/REMNANTS · ENDS|wall
+bownott_bros|Bownott Brothers|ribbons|7th-8th|BOWNOTT BROS. · RIBBON|BOWNOTT BROS./RIBBON · CORD · BRAID/BOW? NOT US. JUST RIBBON|wall
+W 40th St
+levelmann|Levelmann Tables|cutting tables|7th-8th|LEVELMANN CUTTING TABLES|LEVELMANN/CUTTING TABLES/THE FLOOR IS CROOKED|wall
+muskratsky|Muskratsky Skins|skins|7th-8th|MUSKRATSKY · FURS & SKINS|MUSKRATSKY/FURS · SKINS/SEAL. MOSTLY|wall
+pincushion_pearl|Pincushion Pearl|notions|7th-8th|PINCUSHION PEARL · NOTIONS|PINCUSHION PEARL/PINS · NEEDLES · OPINIONS|wall
+figure_ate|Figure Ate Forms|dress forms|7th-8th|FIGURE ATE · DRESS FORMS|FIGURE ATE/DRESS FORMS/ADJUSTABLE AFTER LUNCH|wall
+standing_room|The Standing Room|lunch counter|7th-8th|THE STANDING ROOM · LUNCH|STANDING ROOM/LUNCH 95¢/STOOLS ARE FOR CLOSERS|awning
+ash_wednesday|Ash Wednesday Cigars|cigar store|7th-8th|ASH WEDNESDAY · CIGARS|ASH WEDNESDAY/CIGARS · PIPES/OPEN THURSDAYS TOO|awning
 '''
 
 # title | poster line | genre | theater
@@ -331,6 +362,44 @@ arden.jukebox|interior.arden_lobby|notice|on the jukebox|0.16x0.10|3 PLAYS 25¢/
 arden.service_door|interior.arden_lobby|sign|service door|0.30x0.12|PORTER ONLY/KNOCK AND WAIT. — M. TEAGUE|M6|Marcus, neat brush
 arden.calendar|interior.arden_lobby|calendar|beside the till|0.30x0.45|LAST TRAIN LIQUORS/JUNE 1974/EVERY SUNDAY CIRCLED, NO NOTE|June|printed, pencil circles
 arden.house_rules|interior.arden_lobby|notice|front desk|0.24x0.32|HOTEL ARDEN/PAY FIRST./CHECKOUT 11 A.M. SHARP./THE ELEVATOR IS AN OPINION./NO COOKING, NO PETS, NO FIRES.|always|typed
+form.sixth|interior.teletrack|racing form|tacked by the windows, copies on the floor|0.29x0.40|THE ALSO-RAN/DAILY RACING PAPER · 35¢/SIXTH RACE · AQUEDUCT · SIX FURLONGS/1  SECOND THOUGHTS . . . HAS THEM LATE/2  NINTH AVENUE LADY . . . LIKES A CROWD/3  BROWNOUT BABY . . . FADES AT NIGHT/4  KASTORIA ROSE . . . WELL DRESSED/5  UNION CARD . . . WALKED OFF LAST TIME/6  BAD PENNY . . . TURNS UP/OUR PICK: 2 - 4 - 6/OUR RECORD: DO NOT ASK|always|printed; someone has circled number 1, twice
+form.eighth|interior.teletrack|racing form|on the ledge with the chained pencils|0.29x0.40|THE ALSO-RAN/EIGHTH RACE · BELMONT · ONE MILE/1  LUCKY QUARTER . . . HEADS OR TAILS/2  GILDED LYRE . . . PLAYS THE SAME TUNE/3  HOT CO WIN . . . COLD SINCE MAY/4  RAINY THURSDAY . . . NEEDS RAIN/5  POP'S CORNER . . . NEVER LEAVES IT/THE TRACK IS FAST. THE HORSES VARY|always|printed
+form.how_to|interior.teletrack|notice|beside window 3|0.30x0.40|HOW TO BET/1. PICK A HORSE./2. TELL THE WINDOW, NOT THE HORSE./3. KEEP YOUR TICKET./4. STOP KEEPING YOUR TICKET./MINIMUM $2|always|typed
+form.pencils|interior.teletrack|notice|over the pencil ledge|0.24x0.10|THE CHAIN IS FOR THE PENCIL./THE PENCIL IS FOR EVERYBODY.|always|marker
+form.shamrock|interior.shamrock_rail|racing form|folded on the bar by the last stool|0.29x0.20|THE ALSO-RAN/YESTERDAY'S LOSERS, TODAY'S FAVORITES/INSIDE: A SYSTEM THAT WORKS (P. 6)/CORRECTION TO THE SYSTEM (P. 7)|always|printed; beer ring
+page.classified|interior.royal_cafeteria|newspaper page|left on a window table|0.29x0.38|THE DAILY TICKER · CLASSIFIED/ROOMS/W 40S. SUNNY. SOME WALLS. $28 WK./W 31. QUIET MAN PREFERRED. WAS LOUD MAN'S./HELP WANTED/WAITER, NIGHTS. MUST CARRY FOUR PLATES./COUNTERMAN. MUST CARRY A TUNE. NO TENORS./LOST/GREEN PARROT, VIC. NINTH AVE. SWEARS./FOUND/GREEN PARROT. PLEASE. ANYBODY.|always|printed
+page.advice|interior.corwin_lobby|newspaper page|on the lobby table|0.29x0.38|THE DAILY TICKER · DEAR MRS. BLUNT/DEAR MRS. BLUNT:/MY HUSBAND HAS NOT SPOKEN SINCE MARCH./— PEACEFUL IN QUEENS/DEAR PEACEFUL:/DO NOTHING. TOUCH NOTHING./DEAR MRS. BLUNT:/IS IT RUDE TO CORRECT MY LANDLORD?/— COLD IN CHELSEA/DEAR COLD: IN WRITING. KEEP A COPY.|always|printed; Bernard has fixed a comma in red
+page.weather|interior.shamrock_rail|newspaper page|under the bar's short leg|0.29x0.20|THE DAILY TICKER · WEATHER/TODAY: HOT. TONIGHT: HOT, BUT DARK./TOMORROW: SEE TODAY./AIR: VISIBLE|June to August|printed
+page.lineup|interior.corwin_floor11|newspaper page|taped inside 1112's closet door|0.29x0.38|MANHATTAN EVENING DISPATCH · SHIPPING/ARRIVED: NOBODY YOU KNOW/SAILED: THE LAST OF THE GOOD COOKS/PIER 88 . . . EMPTY/PIER 90 . . . EMPTY/PIER 92 . . . FISHING, UNOFFICIAL|always|printed; Hollis has underlined PIER 90
+corwin.water_off|interior.corwin_lobby|house notice|beside the elevator|0.22x0.28|WATER WILL BE OFF/TUESDAY 9 TO 12./HOT WATER WILL BE OFF/AS USUAL.|M9 to M18|Gus, marker
+corwin.power_order|interior.corwin_basement|letter|taped to the main panel|0.21x0.28|CORWIN RESIDENTIAL ASSOCIATES/JULY 29, 1974/TO: BUILDING SUPERINTENDENT/ELECTRICAL UPGRADE, TWO DAYS./SHUT DOWN ALL FLOORS AND THE LOBBY./NO NOTICE TO TENANTS IS REQUIRED./V. PRENTISS|M19|typed on letterhead
+corwin.wake|interior.corwin_lobby|card|on the desk beside the radio|0.20x0.14|WALTER HOLLIS/COOK, MERCHANT MARINE/COFFEE IS ON. SIT DOWN./LEAVE THE RADIO PLAYING.|M19 o7 to the end|Odessa, church hand
+corwin.radio_night|interior.corwin_lobby|house notice|on the desk|0.22x0.16|THE PRESIDENT AT NINE./BRING YOUR OWN CHAIR./NO CHEERING BEFORE HE FINISHES.|M22|Bernard, typed
+corwin.fire_watch|interior.corwin_lobby|sign-up sheet|over the mailboxes|0.22x0.36|FIRE WATCH/10 TO 12 . . . B. OSTROW/12 TO 2 . . . M. SOTO/2 TO 4 . . . T. ARCE/4 TO 6 . . . O. PRUITT (I AM UP ANYWAY)/SEE SMOKE? YELL FIRST, WRITE LATER|M26 on|four different pens
+corwin.march|interior.corwin_lobby|notice|street door, inside|0.28x0.40|WE LIVE HERE/WALK WITH US/FRIDAY, AUGUST 23 · 10 A.M./THIS DOOR TO HERALD SQUARE/COMFORTABLE SHOES. CLEAN LANGUAGE.|M27 to M28|mimeograph, Bernard
+corwin.after_march|interior.corwin_lobby|card|where the thirty-day notice hung|0.20x0.10|THIS SPACE AVAILABLE.|M28 on|Odessa, church hand
+arden.linen|interior.arden_lobby|house notice|front desk|0.22x0.28|CLEAN SHEETS MONDAY./CLEAN TOWELS THURSDAY./CLEAN GETAWAYS ARE EXTRA.|always|typed
+arden.phone|interior.arden_lobby|notice|over the pay phone|0.20x0.14|THREE MINUTES./HE IS NOT GOING TO CHANGE./HANG UP.|always|Rita, lipstick pencil
+arden.lightbill|interior.arden_lobby|house notice|by the switch plate|0.20x0.14|CANDLES ARE UNDER THE BAR./MATCHES ARE A NICKEL.|M15 on|Marcus, neat brush
+hotel.banquet|interior.pennsylvania_ballroom|events board|by the ballroom doors|0.60x0.80|TONIGHT — FRIDAY, JULY 19/FUR TRADES SUMMER DINNER/HEAD TABLE: MR. S. KALLIS/PLEASE CHECK ALL COATS./YES, IN JULY.|M15|slot letters
+hotel.seating|interior.pennsylvania_ballroom|list|easel inside the door|0.40x0.60|TABLE 1 . . . MINK/TABLE 2 . . . PERSIAN LAMB/TABLE 3 . . . FOX/TABLE 9 . . . RABBIT/TABLE 9 IS NOT NEAR THE KITCHEN./TABLE 9 IS IN THE KITCHEN.|M15|hand-lettered
+hotel.brownout|loc.hotel_pennsylvania|card|elevator call plates|0.18x0.12|ELEVATORS REST TONIGHT./SO MAY YOU, ON ANY LANDING.|M15 to M16|printed in a hurry
+hotel.key_drop|loc.hotel_pennsylvania|notice|front desk|0.22x0.16|LEAVE YOUR KEY./LEAVE THE LAMP./WE COUNT BOTH.|always|printed
+shamrock.tab|interior.shamrock_rail|list|behind the bar|0.20x0.30|TABS/DOLAN . . . $14/THE 4 TO 12 . . . $61/C. MAYHEW . . . PAID/C. MAYHEW . . . PAID/C. MAYHEW . . . WHO KEEPS PAYING?|M7 to M22|bartender, pencil
+shamrock.rules|interior.shamrock_rail|sign|over the till|0.40x0.16|NO BADGES ON THE BAR./NO GUNS ON THE BAR./ELBOWS ARE FINE.|always|painted board
+royal.trays|interior.royal_cafeteria|notice|over the tray rail|0.40x0.20|TAKE A TRAY. TAKE A TICKET./LOSE THE TICKET, PAY $5./NOBODY EATS $5.|always|enamel
+bank.brownout|interior.bank_branch|notice|brass stand at the door|0.28x0.36|YOUR MONEY WAS SAFE/DURING FRIDAY'S BROWNOUT./OUR CLOCKS WERE NOT./PLEASE DISREGARD THE TIME.|M16|typed
+kallis.card|interior.kallis_salon|card|on the fitting mirror|0.16x0.12|MADAM IS NEVER WARM./MADAM IS WELL DRESSED.|always|engraved
+varelas.vault_rules|interior.varelas_vault|notice|inside the vault door|0.30x0.40|40 DEGREES. ALWAYS./SHUT THE DOOR./COUNT THE COATS IN./COUNT YOURSELF OUT. — Y.D.|always|stencil
+varelas.calendar|interior.varelas_office|calendar|Eleni's side of the glass|0.30x0.45|ASHGROVE TRUST COMPANY/AUGUST 1974/COMPLIMENTS OF YOUR BANK|August|printed; Eleni has written THIS IS ALL WE GET FREE
+varelas.napkin|interior.varelas_office|note|pinned to Eleni's lamp|0.12x0.12|20 WOMEN × $5 × 52 WEEKS/× 7 YEARS/NOT ONE LATE./ASK NIKOS WHEN WE WERE LAST NOT LATE.|M17 on|Eleni, on a napkin
+lisle.visitors|interior.lisle_office|card|on Marjorie's desk|0.16x0.10|MR. LISLE IS IN CONFERENCE./MR. LISLE IS ALWAYS IN CONFERENCE.|M16 to M21|typed, M. Kell
+gate.dress|interior.iron_gate|card|coat check|0.20x0.14|GENTLEMEN WILL WEAR JACKETS./WE LEND JACKETS./WE REMEMBER WHO BORROWED.|always|printed
+hanyang.kye|interior.hanyang_house|card|back room door|0.16x0.12|계 — 일요일/PRIVATE PARTY/TWELVE FAMILIES. ONE POT./NOT THE SOUP POT|always|Mi-sook, neat
+garage.dispatch|interior.carriers_garage|notice|on the dispatch booth|0.30x0.40|UNIT 1 . . . ROLLING/UNIT 2 . . . ROLLING/UNIT 3 . . . LUNCH/UNIT 4 . . . DO NOT PUT ON THE RADIO|M24|chalk, Augie
+clock.lost|interior.grand_central_concourse|notice|by the information booth|0.30x0.36|LOST ARTICLES, LOWER LEVEL/UMBRELLAS . . . 212/TEETH . . . 4 SETS/TUBA . . . 1/PLEASE COME FOR THE TUBA|always|typed
+penn.track_card|interior.penn_station_concourse|notice|on a column|0.30x0.40|TRACK NUMBERS ARE POSTED/TEN MINUTES BEFORE DEPARTURE./RUNNING IS PERMITTED/NINE MINUTES BEFORE.|always|printed
+station.token|interior.herald_sq_station|notice|on the token booth glass|0.28x0.14|TOKENS 35¢/NO BILLS OVER $5. NO STORIES.|always|marker
 '''
 FIFTH = '''
 Fifth Ave, 27th to 34th
@@ -423,7 +492,7 @@ OUT = {
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
  'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small.', shops=garment),
  'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
- 'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the rooms of M1 to M6. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
+ 'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the other story rooms: notices, racing forms and newspaper inside pages. A front page belongs to newspapers.json; the inside pages here fit any issue. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
 }
 err = []
 def load(p): return json.load(open(os.path.join(ROOT, p)))
