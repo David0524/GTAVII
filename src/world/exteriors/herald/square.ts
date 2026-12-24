@@ -21,11 +21,13 @@ const NAVY: V3 = [0.022, 0.035, 0.11], CREAMY: V3 = [0.66, 0.6, 0.45], VEIN: V3 
 const KP: P2[] = [[-391.94, -832.09], [-349.58, -832.1], [-346.09, -834.58], [-346.21, -861.96], [-348.17, -872.22], [-354.31, -888.33], [-359.87, -892.57], [-380.21, -892.17]];
 const KFRONT: Front = { top: 4.3, band: 4.4, name: null, letter: NAVY, h: 0.5, canopy: "KRUMPETTE'S", store: 'krumpettes' };
 const K_TOP = 41.6;
+/** grey-white marble slabs, about 42% before the street dirt, on the smooth set (its own brown divided out) */
+const WHITE: V3 = [2.2, 2.8, 3.86];
 function krumpettes(i: number) {
   return (k: Kit, oy: number, lod: Lod, t: FacadeTools) => {
     const a = KP[i], b = KP[i + 1]; begin(k, lod, t, 4380 + i); const { fr, L: len } = t.frameFor(a, b, oy); k.f = fr;
     const small = len < 5, bays = small ? [] : spread(0.35, len - 0.35, 4.6), M: MatKey = 'limestone_smooth';
-    showWindows(fr, len, bays, new Map(i === 2 ? [[3, 'plain' as const]] : i === 4 ? [[1, 'plain' as const]] : i === 6 ? [[2, 'plain' as const]] : []), [0.72, 0.73, 0.76], M, KFRONT);
+    showWindows(fr, len, bays, new Map(i === 2 ? [[3, 'plain' as const]] : i === 4 ? [[1, 'plain' as const]] : i === 6 ? [[2, 'plain' as const]] : []), WHITE, 'sash', KFRONT);
     // the cream sign band that runs round the whole store, its name on the long fronts
     paint(CREAMY, 1); k.box('roofkit', -0.05, len + 0.05, 4.4, 6.7, 0, 0.35, ['back'], 1, 0.8);
     if (len > 9) { paint(NAVY, 1); narrow(k, 'roofkit', "KRUMPETTE'S", len / 2, 5.0, 0.36, 1.35, 0.06, lod ? 2 : 0, 0.55, 0.12); paint(NAVY, 0.9); if (len > 19) for (const q of [0.5 - 8.2 / len, 0.5 + 8.2 / len]) narrow(k, 'roofkit', 'SIX FLOORS OF LESS', len * q, 5.4, 0.36, 0.42, 0.02, 2, 0.6); }

@@ -133,7 +133,7 @@ const OURS: Front = { top: Y.shop, band: Y.second, name: "MERCY'S", glyphs: GLYP
 export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 'arch' | 'plain'>, clad: V3, m: MatKey = 'limestone_smooth', S: Front = OURS) {
   const ground = (s: number) => { const p = K.w(s, 0, 0.5), q = T.groundAt(p[0], p[2]); return q === null ? 0 : q + 0.15 - fr.oy; }; let s0 = 0;
   // the slab courses over the windows: they start clear of the highest window head on this street
-  const C0 = Math.min(S.top - 1.2, Math.max(...bays.map((q) => ground(mid(q)))) + 3.68), C1 = (C0 + S.top) / 2, tone = (): V3 => { if (m !== POLISH) return clad; const v = 0.84 + rnd() * 0.32, w = 0.94 + rnd() * 0.12; return [clad[0] * v, clad[1] * v * w, clad[2] * v * w]; };
+  const C0 = S.top < 5 ? S.top : Math.min(S.top - 1.2, Math.max(...bays.map((q) => ground(mid(q)))) + 3.68), C1 = (C0 + S.top) / 2, tone = (): V3 => { if (m !== POLISH) return clad; const v = 0.84 + rnd() * 0.32, w = 0.94 + rnd() * 0.12; return [clad[0] * v, clad[1] * v * w, clad[2] * v * w]; };
   // street dirt: splashed grey-brown for the first half meter over the sidewalk
   const dirty: V3 = m === POLISH ? [clad[0] * 0.45 + 0.22, clad[1] * 0.45 + 0.25, clad[2] * 0.45 + 0.3] : [clad[0] * 0.55, clad[1] * 0.53, clad[2] * 0.5];
   const solid = (a: number, b: number) => { if (b - a < 0.02) return; const g = ground((a + b) / 2), h = g + 0.5; paint(dirty, 1); K.wall(m, a, b, FOOT, h, 0, [0.6, 0.6, 1, 1]); paint(tone(), 0.95); K.wall(m, a, b, h, m === POLISH ? C0 : S.top, 0, [0.85, 0.85, 1.05, 1.05]); };
@@ -162,8 +162,8 @@ export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<n
   solid(s0, len);
   if (m === POLISH) { // two courses of slabs, joints staggered, every slab its own tone and a little paler toward the sky
     const J = 0.011, z = 0.005, cuts = (odd: boolean) => [0, ...bays.flatMap(([a0, b0]) => { const q = (b0 - a0) / 4; return odd ? [a0 + q, a0 + 3 * q] : [a0, a0 + 2 * q]; }), len].filter((x, i, a) => i === 0 || x - a[i - 1] > 0.05);
-    for (const [ya, yb, odd] of [[C0, C1, false], [C1, S.top, true]] as const) { const c = cuts(odd); for (let i = 0; i + 1 < c.length; i++) { paint(tone(), 1); K.wall(m, c[i], c[i + 1], ya, yb, 0, [0.9, 0.9, 1.08, 1.08]); if (L < 2 && i) { paint(JOINT, 1); K.wall('roofkit', c[i] - J, c[i] + J, ya, yb, z); } } }
-    if (L < 2) { paint(JOINT, 1); for (const y of [C0, C1]) K.wall('roofkit', 0, len, y - J, y + J, z); bays.forEach(([a0], i) => { if (!entrances.has(i) && a0 > 0.1) K.wall('roofkit', a0 - J, a0 + J, FOOT, C0, z); }); }
+    if (C0 < S.top) for (const [ya, yb, odd] of [[C0, C1, false], [C1, S.top, true]] as const) { const c = cuts(odd); for (let i = 0; i + 1 < c.length; i++) { paint(tone(), 1); K.wall(m, c[i], c[i + 1], ya, yb, 0, [0.9, 0.9, 1.08, 1.08]); if (L < 2 && i) { paint(JOINT, 1); K.wall('roofkit', c[i] - J, c[i] + J, ya, yb, z); } } }
+    if (L < 2) { paint(JOINT, 1); if (C0 < S.top) for (const y of [C0, C1]) K.wall('roofkit', 0, len, y - J, y + J, z); bays.forEach(([a0], i) => { if (!entrances.has(i) && a0 > 0.1) K.wall('roofkit', a0 - J, a0 + J, FOOT, C0, z); }); }
   }
   paint(clad, 0.95); band(m, len, S.top, S.band, 0.32, { dent: 0.5 }); paint(null, 1);
 }
@@ -319,7 +319,7 @@ function back35(k: Kit, oy: number, lod: Lod, t: FacadeTools, q: [P2, P2], o: { 
   paint(null, 0.8); t.wallWithHoles(k, 'brick', 0, len, FOOT, Y.second, lod === 2 ? [] : hs);
   hs.forEach((h, i) => {
     paint(null, 0.6); if (lod < 2) { const D = 0.5; k.poly('brick', [[h.s0, h.y0, 0], [h.s0, h.y0, -D], [h.s0, h.y1, -D], [h.s0, h.y1, 0]], [1, 0, 0], 0.5); k.poly('brick', [[h.s1, h.y0, -D], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -D]], [-1, 0, 0], 0.5); k.poly('brick', [[h.s0, h.y1, 0], [h.s0, h.y1, -D], [h.s1, h.y1, -D], [h.s1, h.y1, 0]], [0, -1, 0], 0.35); k.poly('stone', [[h.s0, h.y0, -D], [h.s0, h.y0, 0.05], [h.s1, h.y0, 0.05], [h.s1, h.y0, -D]], [0, 1, 0], 0.55); }
-    k.grime = 0.8; k.wall('gate', h.s0, h.s1, h.y0, h.y1, lod === 2 ? 0.012 : -0.48);
+    k.grime = 0.8; if (lod === 2) { const c = k.col; k.col = [0.16, 0.16, 0.155]; k.wall('roofkit', h.s0, h.s1, h.y0, h.y1, 0.012); k.col = c; } else k.wall('gate', h.s0, h.s1, h.y0, h.y1, -0.48);
     if (lod < 2) { paint(null, 0.8); k.box('iron', h.s0 - 0.12, h.s0, h.y0 - 0.2, h.y1, 0, 0.05, ['back']); k.box('iron', h.s1, h.s1 + 0.12, h.y0 - 0.2, h.y1, 0, 0.05, ['back']); k.box('iron', h.s0 - 0.12, h.s1 + 0.12, h.y1, h.y1 + 0.3, 0, 0.06, ['back']); if (i % 3 === 0) { paint([1, 0.8, 0.5], 1); k.lathe('globe', [mid([h.s0, h.s1]), h.y1 + 0.75, 0.35], [0, 1, 0], [[0, -0.12], [0.11, 0], [0, 0.12]], 8, [false, false]); paint(null, 0.8); k.bar('iron', [mid([h.s0, h.s1]), h.y1 + 0.9, 0.35], [mid([h.s0, h.s1]), h.y1 + 1.0, 0], 0.04); } }
   });
   const fl = [Y.second, ...o.floors];
