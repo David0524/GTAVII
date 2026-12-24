@@ -2,7 +2,7 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { HERO_BUILDINGS } from '../src/world/exteriors/buildings'; import { buildHeroBuilding } from '../src/world/exteriors/facade';
 
 // rays from all round, near and far, up and down: a ray that meets the back of a wall (not drawn) must meet a front within 3 m, or the sky shows through
-const NOT = new Set(['streak', 'pavespill', 'shadow']);
+const NOT = new Set<string>(['streak', 'pavespill', 'shadow']);
 for (const [name, o] of [['near', { lod: 0 }], ['high', { lod: 1 }], ['far', { lod: 2 }], ['distant', { lod: 2, part: 'distant' }]] as const) test(`no ray gets into the Empire State, ${name}`, () => {
   const A = buildHeroBuilding(HERO_BUILDINGS.empire, 0, { night: true, seed: 7, clearGlass: true, ...o }).kit.finish(), T: number[][] = [];
   for (const [k, a] of Object.entries(A)) if (!NOT.has(k)) for (let i = 0; i < a!.index.length; i += 3) T.push([0, 1, 2].flatMap((j) => { const v = a!.index[i + j] * 3; return [a!.position[v], a!.position[v + 1], a!.position[v + 2]]; }));

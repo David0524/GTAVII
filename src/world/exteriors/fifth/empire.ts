@@ -14,6 +14,7 @@
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import { frame, type Kit, type MatKey } from '../kit';
 import { letters } from '../props';
+import { farOnly } from './farKit';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 type Side = 'E' | 'W' | 'N' | 'S';
@@ -52,7 +53,7 @@ const SPANDREL: V3 = [0.15, 0.152, 0.155], STEEL: V3 = [0.46, 0.455, 0.44], GRAN
 /** strip widths by the number of windows side by side */
 const WIDTH = [0, 1.5, 3.04, 4.66], MULL = 0.2;
 
-let K: Kit, T: FacadeTools, L: Lod, FAR = false, n0 = 1;
+let K: Kit, T: FacadeTools, L: Lod, FAR = false, n0 = 1, W: ReturnType<typeof farOnly> | null = null;
 const rnd = () => { n0 = (Math.imul(n0 ^ (n0 >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((n0 ^ (n0 >>> 13)) >>> 0) / 4294967296; };
 const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
 const inside = (r: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1;
@@ -71,21 +72,22 @@ function streak(a: number, b: number, y: number, len: number, str: number) { K.r
 function strip(c: number, n: number, from: number, top: number, crown: boolean): P2 {
   const w = WIDTH[n], fine = L < 2 && from < 60, e = FAR ? 0 : 0.11, a = c - w / 2 + (fine ? 0 : e), b = c + w / 2 - (fine ? 0 : e), d = fine ? 0.05 : 0, fl = FLOORS.filter((f) => f.y > from - 0.6 && f.y + f.h < top + 0.6);
   if (!fl.length) return [from, from];
+  if (W) { // from afar: one quad a level, the shader draws its floors
+    const end = fl[fl.length - 1].y + fl[fl.length - 1].h; K.col = SPANDREL; K.grime = 1;
+    for (const [l0, l1, n1] of LEVELS) { const y0 = Math.max(from, l0), y1 = Math.min(end, l1); if (y1 - y0 > 1) W.windows(a, b, y0, y1, Math.max(1, Math.round((n1 * (y1 - y0)) / (l1 - l0)))); }
+    return [from, end];
+  }
   const capH = crown ? 3.4 : 1.05, last = fl[fl.length - 1], yEnd = last.y + last.h - (crown ? 0 : 0.5); let y = from, run = 0;
   for (const f of fl) {
     const s0 = Math.max(from, f.y) + 0.82, s1 = f.y + f.h - 0.78; if (run <= 0) run = rnd() < 0.045 ? 1 + Math.floor(rnd() * 3) : 0; const suite = run-- > 0;
-    if (FAR) { // only the windows that light up, or catch the eye by day; the strip between them is one long quad in the mean of glass and metal
-      if (rnd() > 0.15) continue;
-      paint(MEAN); K.wall('paint', a, b, y, s0, d); const v = 0.22 + rnd() * 0.3; if (rnd() < 0.7) { paint(rnd() < 0.25 ? [v * 0.85, v * 0.95, v] : [v, v * 0.76, v * 0.45]); K.wall('globe', a, b, s0, s1, d); } else pane(a, b, s0, s1, d, false, rnd()); y = s1; continue; // (lit after dusk; by day a pale blind)
-    }
     if (fine) { paint(SPANDREL, 0.85 + rnd() * 0.25); K.wall('paint', a, b, y, s0, d); } y = s1;
     if (!fine) pane(a, b, s0, s1, d, suite || rnd() < 0.08 * n, rnd());
     else for (let i = 0; i < n; i++) pane(a + (w * i) / n, a + (w * (i + 1)) / n, s0, s1, d, suite || rnd() < 0.08, rnd());
   }
-  if (FAR || fine) { paint(FAR ? MEAN : SPANDREL); K.wall('paint', a, b, y, yEnd, d); }
+  if (fine) { paint(SPANDREL); K.wall('paint', a, b, y, yEnd, d); }
   paint(STEEL, 0.95);
   if (!fine) { // steel edges in the wall's own plane, a plain cap; high up, or far off, that is all the eye gets
-    const y1 = yEnd + capH * 0.6; K.wall('paint', a - e, b + e, yEnd, y1, 0); if (!FAR) { K.wall('paint', a - e, a, from, yEnd, 0); K.wall('paint', b, b + e, from, yEnd, 0); }
+    const y1 = yEnd + capH * 0.6; K.wall('paint', a - e, b + e, yEnd, y1, 0); K.wall('paint', a - e, a, from, yEnd, 0); K.wall('paint', b, b + e, from, yEnd, 0);
     if (L < 2 && n > 1) for (let i = 1; i < n; i++) { const x = c - w / 2 + (w * i) / n; K.wall('paint', x - MULL / 2, x + MULL / 2, from, yEnd, 0.1); }
     return [from, y1];
   }
@@ -127,7 +129,7 @@ function side(st: Step, s: Side, oy: number) {
   paint(null, 0.9); for (let i = 0; i < cuts.length; i++) { const q0 = cuts[i].s, q1 = cuts[i + 1]?.s ?? len; if (cuts[i].h < st.h - 0.8) { K.poly(LIME, [[q0, top, 0], [q1, top, 0], [q1, top, -0.6], [q0, top, -0.6]], [0, 1, 0]); if (!FAR) K.poly(LIME, [[q1, st.h, -0.6], [q0, st.h, -0.6], [q0, top, -0.6], [q1, top, -0.6]], [0, 0, -1], 0.7); } }
 }
 /** (from far off a roof lies level with its parapet, `edge` over the real one) */
-const roof = (r: { x0: number; x1: number; z0: number; z1: number; h: number }, oy: number, edge = 0) => { K.resetState(0.85); const y = oy + r.h + (FAR ? edge : 0); if (FAR) K.rgb = [0.09, 0.09, 0.09]; K.worldPoly(FAR ? 'paint' : 'roof', [[r.x0, y, r.z1], [r.x1, y, r.z1], [r.x1, y, r.z0], [r.x0, y, r.z0]], [0, 1, 0]); K.rgb = null; };
+const roof = (r: { x0: number; x1: number; z0: number; z1: number; h: number }, oy: number, edge = 0) => { K.resetState(0.85); const y = oy + r.h + (FAR ? edge : 0); if (FAR) { for (const t of [[0, 1, 2], [0, 2, 3]]) K.farRoof(t.map((i) => [[r.x0, y, r.z1], [r.x1, y, r.z1], [r.x1, y, r.z0], [r.x0, y, r.z0]][i] as V3), [0.07, 0.07, 0.068]); return; } K.worldPoly('roof', [[r.x0, y, r.z1], [r.x1, y, r.z1], [r.x1, y, r.z0], [r.x0, y, r.z0]], [0, 1, 0]); };
 
 /** a rectangular drum of metal and glass round the mast's foot */
 function drum(hx: number, hz: number, y0: number, y1: number, oy: number, win: [number, number] | null, ribs: number) {
@@ -151,7 +153,7 @@ function mast(oy: number) {
     if (!glass) facet('paint', i, R, R, 334, 371.4);
     else for (let j = 0, m = FAR ? 1 : 6; j < m; j++) { const y0 = 334 + (37.4 * j) / m, y1 = 334 + (37.4 * (j + 1)) / m; if (FAR) { paint([0.12, 0.125, 0.13]); facet('paint', i, R, R, y0, y1); } else { K.rgb = T.glassRGB(j % 3 === 1, rnd(), 1, 99, 0); K.uvMap = () => [0, 1.2]; facet('glass', i, R, R, y0, y1 - 0.7); K.rgb = null; K.uvMap = null; paint(MAST, 0.8); facet('paint', i, R, R, y1 - 0.7, y1); } }
     // the 102nd floor: a ring of windows, then the platform's drum and the cone
-    paint(MAST, 1); facet('paint', i, R, 5.6, 371.4, 372.4); K.rgb = T.glassRGB(true, 0.31, 1, 99, 0); K.uvMap = () => [0, 0.6]; facet('glass', i, 5.6, 5.6, 372.4, 374.6); K.rgb = null; K.uvMap = null;
+    paint(MAST, 1); facet('paint', i, R, 5.6, 371.4, 372.4); if (FAR) { paint([0.34, 0.27, 0.17]); facet('globe', i, 5.6, 5.6, 372.4, 374.6); } else { K.rgb = T.glassRGB(true, 0.31, 1, 99, 0); K.uvMap = () => [0, 0.6]; facet('glass', i, 5.6, 5.6, 372.4, 374.6); K.rgb = null; K.uvMap = null; }
     paint(MAST, 1); facet('paint', i, 5.6, 5.4, 374.6, 375.4); facet('paint', i, 5.4, 4.2, 375.4, 375.41); facet('paint', i, 4.2, 4.0, 375.41, 377.6); facet('paint', i, 4.0, 1.7, 377.6, 381.4); facet('paint', i, 1.7, 0.6, 381.4, 381.5);
   }
   // the wings: three plates one behind the other at each corner, the inmost reaching halfway up
@@ -265,7 +267,7 @@ function baseFar(s: Side, oy: number) {
   const [a, b] = ends(BASE, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; K.col = null; K.grime = 0.92;
   if (s === 'W') { K.wall(LIME, 0, len, 0, TOP); return; }
   paint([0.05, 0.05, 0.055]); K.wall('paint', 0, len, -1.2, BAND); paint(null, 0.92); K.wall(LIME, 0, len, BAND, W0); K.wall(LIME, 0, len, W1, TOP); let x = 0;
-  for (const q of layout(s, len)) { if (q.k === 'end') continue; const m = (q.a + q.b) / 2, w = (q.b - q.a) * 0.34; paint(null, 0.92); K.wall(LIME, x, m - w, W0, W1); paint(MEAN); K.wall('paint', m - w, m + w, W0, W1); x = m + w; } paint(null, 0.92); K.wall(LIME, x, len, W0, W1);
+  for (const q of layout(s, len)) { if (q.k === 'end') continue; const m = (q.a + q.b) / 2, w = (q.b - q.a) * 0.34; paint(null, 0.92); K.wall(LIME, x, m - w, W0, W1); K.col = SPANDREL; K.grime = 1; W!.windows(m - w, m + w, W0, W1, 3); x = m + w; } paint(null, 0.92); K.wall(LIME, x, len, W0, W1);
 }
 function base(s: Side, oy: number) {
   const [a, b] = ends(BASE, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; K.resetState(0.93);
@@ -299,7 +301,7 @@ function base(s: Side, oy: number) {
 function annex(oy: number) {
   for (const s of ['S', 'W', 'N'] as const) {
     const [a, b] = ends(ANNEX, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; K.resetState(0.9); const top = ANNEX.h + 0.9;
-    if (!FAR) inner(len, ANNEX.h, top, 'brick_soot'); if (s !== 'S' || FAR) { K.wall(FAR ? LIME : 'brick_soot', 0, len, -1.2, top, 0, FAR ? [0.45, 0.45, 0.45, 0.45] : undefined); continue; }
+    if (!FAR) inner(len, ANNEX.h, top, 'brick_soot'); if (s !== 'S' || FAR) { K.wall(FAR ? LIME : 'brick_soot', 0, len, -1.2, top, 0); continue; }
     const cols = 5, bw = len / cols, rows = [5.4, 9.1, 12.8, 16.5]; let y = 4.6; const doors: Hole[] = [1, 3].map((i) => ({ s0: (i + 0.5) * bw - 1.7, s1: (i + 0.5) * bw + 1.7, y0: 0.05, y1: 3.5, arch: false }));
     if (L === 2) K.wall('brick_soot', 0, len, -1.2, 4.6); else { K.wall('brick_soot', 0, len, -1.2, 0.05); T.wallWithHoles(K, 'brick_soot', 0, len, 0.05, 4.6, doors); }
     for (const d of doors) { const D = L === 2 ? 0.01 : -0.3; K.resetState(0.8); if (L === 2) K.col = [0.16, 0.16, 0.17]; K.wall(L === 2 ? 'paint' : 'gate', d.s0, d.s1, d.y0, d.y1, D); if (L < 2) { K.poly('brick_soot', [[d.s0, 0.05, 0], [d.s0, 0.05, D], [d.s0, 3.5, D], [d.s0, 3.5, 0]], [1, 0, 0], 0.5); K.poly('brick_soot', [[d.s1, 0.05, D], [d.s1, 0.05, 0], [d.s1, 3.5, 0], [d.s1, 3.5, D]], [-1, 0, 0], 0.5); K.poly('brick_soot', [[d.s0, 3.5, 0], [d.s0, 3.5, D], [d.s1, 3.5, D], [d.s1, 3.5, 0]], [0, -1, 0], 0.4); K.poly('stone', [[d.s0, 0.05, 0], [d.s1, 0.05, 0], [d.s1, 0.05, D], [d.s0, 0.05, D]], [0, 1, 0], 0.5); } }
@@ -315,6 +317,7 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 
   K = k; T = t; L = distant ? 2 : lod; FAR = distant; n0 = 1931; k.resetState();
   k.tint = { limestone_smooth: [0.86, 0.85, 0.83], brick_soot: [1.1, 1.1, 1.1] }; // soot of twelve years since the washing of 1962
   if (part === 'flood') { flood(oy); return; }
+  W = distant ? farOnly(k, [0.43, 0.395, 0.325]) : null;
   for (const s of ['E', 'N', 'S', 'W'] as const) (distant ? baseFar : base)(s, oy);
   roof(BASE, oy, 1.0); annex(oy);
   for (const st of STEPS) { for (const s of ['E', 'N', 'W', 'S'] as const) { k.resetState(); side(st, s, oy); } if (!distant || st.h > 100 || st.h < 93) roof(st, oy, 1.1); }

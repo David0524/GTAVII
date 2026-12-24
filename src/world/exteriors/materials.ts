@@ -18,7 +18,7 @@ export interface ExtMat {
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'clockhand' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
+  kind?: 'clockhand' | 'farwall' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
   /** a plain RGBA image (atlas) instead of a KTX2 set: the master, and loadTexture's last fallback */
   png?: string;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
@@ -56,8 +56,8 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [2.73, 3.38, 3.48], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
   brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.293, 0.389, 0.555], roughMul: 0.95, weather: 0.6 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
-  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.37, 1.43, 1.53], roughMul: 1.0, kind: 'rustic' },
-  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.3 }, // sawn and rubbed: at full strength a whole wall of it read as rough-cast plaster
+  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.37, 1.43, 1.53], roughMul: 1.0, normalScale: 0.35, kind: 'rustic' },
+  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.35 },
   terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, weather: 0.8, tint: [0.78, 0.8, 0.96], roughness: 0.55 }, // cream to light buff glaze, clean 0.58 / 0.54 / 0.46 (red/blue 1.27, beside the limestone's 1.29); it was ochre at 2.4
   roadgrime: { set: null, tile: 1, color: [0.025, 0.022, 0.02], kind: 'roadgrime' },
   roadpatch: { set: 'textures/exteriors/asphalt_patched', tile: 2.2, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
@@ -72,9 +72,12 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   vault: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.3, 1.25, 1.2], roughMul: 0.7, metalness: 0.5, kind: 'gate' },
   signs: { set: null, tile: 1, png: 'textures/exteriors/signs/signs2.png', roughness: 0.6 },
   clockhand: { set: null, tile: 1, color: [0.03, 0.03, 0.032], roughness: 0.45, kind: 'clockhand' }, // a tower clock's hands, turned in the vertex shader by the game's clock
+  farwall: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.88, kind: 'farwall' }, // a whole front from past ~250 m: walls with their windows drawn (far.ts)
   ghostad: { set: null, tile: 1, png: 'textures/exteriors/signs/wallads.png', roughness: 0.9, kind: 'lettering' },
   /** shadow proxy: never drawn in colour; casts in the shadow cascades in place of the detailed hero meshes */
   shadow: { set: null, tile: 1, color: [0, 0, 0] },
+  relief: { set: null, tile: 1, color: [0, 0, 0] }, // casters only (facade.ts shadowProxy): the wall planes round the openings, for the shadow in a window's reveal
+  shadowiron: { set: null, tile: 1, color: [0, 0, 0] }, // casters only: fire escapes as a few slats and rails, for fronts farther off
   spikes: { set: null, tile: 1, color: [0.22, 0.22, 0.21], roughness: 0.35, metalness: 0.8, kind: 'spikes', doubleSide: true },
   paint: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.5, metalness: 0.1, kind: 'paint' }, // painted cast iron and sheet steel: colour × grime in the vertex colour, chips to rust and primer
   upperletters: { set: null, tile: 1, png: 'textures/exteriors/signs/upperletters.png', roughness: 0.3, metalness: 0.75, kind: 'lettering' }, // loft gold leaf, inside the glass
@@ -98,7 +101,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
 };
 
 /** keys no tier draws today: superseded by 'paint' or 'propsigns', and the shadow proxy (tests/drawnKeys.test.ts checks this list) */
-const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow'];
+const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow', 'relief', 'shadowiron'];
 const NOT_AT: Record<0 | 1 | 2, readonly MatKey[]> = {
   0: ['spill'], 1: ['spikes', 'spill'],
   2: ['sash', 'roofkit', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
