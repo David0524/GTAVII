@@ -350,12 +350,12 @@ test("a fight of the first act can be won with bare fists and lost by standing t
   assert.ok(!idle.won && idle.t > 12 && idle.t < 45, `he lasts ${idle.t.toFixed(1)} s with his hands in his pockets`); assert.ok(idleHard.t < idle.t * 0.7); assert.ok(easy.won && easy.low > 40, 'fists win'); assert.ok(!hard.won || hard.low < easy.low);
 });
 
-test('a firefight of the story is not begun with an empty gun: loaded, two loads to spare, and what he has more of stays', () => {
+test('a firefight of the story is not begun with an empty gun: loaded, three loads to spare, and what he has more of stays', () => {
   const r = rig('char.teddy_arce', { armed: false }), inv = () => r.g.inv.ensure('char.teddy_arce'), hud = () => r.g.hud()!;
   r.g.beginCombatObjective({ id: 'a', mode: 'firefight', weapons: ['weapon.service'], targets: [{ archetype: 'npc.stickup_man', count: 1 }] } as never, [6, 0, 0]);
-  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 12);
+  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 18);
   inv().loaded.set('weapon.service', 1); r.g.inv.give('char.teddy_arce', 'item.ammo_38', 20); r.g.beginCombatObjective({ id: 'b', mode: 'firefight', weapons: ['weapon.service'], targets: [{ archetype: 'npc.stickup_man', count: 1 }] } as never, [6, 0, 0]);
-  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 32);
+  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 38);
 });
 
 test('men with marked places start there (M2\'s movers by the armchair); on top of the player, or on another floor, they do not', () => {

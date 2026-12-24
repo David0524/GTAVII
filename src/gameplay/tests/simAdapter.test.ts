@@ -309,6 +309,11 @@ test('a street fight ends when it puts him down: the hospital may be round the c
   assert.ok(!g.brawls.size && sim.reclaimed.includes(51), 'the man is the street\'s again');
 });
 
+test('and so does an arrest', () => {
+  const { sim, g } = handoffRig(); sim.peds.push({ id: 51, archetype: 'npc.dockworker', x: 1.2, y: 0, z: 0, yaw: 0, speed: 0, state: 'angry', variant: 1, nerve: 0.9 });
+  assert.ok(g.startBrawl(51, 'shoved')); g.update(0.1); g.outcomes.arrested('char.teddy_arce', '10', 1, ['assault']); g.update(0.1); assert.ok(!g.brawls.size && sim.reclaimed.includes(51));
+});
+
 test('antagonize: a steady one gives it back, then shoves, then squares up (they start it: no crime); the street remembers', () => {
   const { sim, g } = talkRig(0.85);
   const crimes: any[] = []; g.on('crimeWitnessed', (e: any) => crimes.push(e));

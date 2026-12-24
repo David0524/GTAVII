@@ -3,6 +3,23 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 5, 24 December: the talk camera, fights that take turns, nobody hurt behind a black screen
+
+- Talks on foot are cut to whoever speaks (`src/engine/talkShot.ts`): over the listener's shoulder where there is room, else the speaker alone, 1.35 to 3.3 m from the face, always from the same
+  side of the two, at least 1.2 s a shot. Passers-by in the way are not drawn. The camera is the player's again when he looks round or walks. Telephone and car talks keep their own cameras.
+- Whom a line is said to comes from `content/talk_eyes.json`: the speaker looks at that person, the others at the speaker.
+- Fights: one man strikes at a time, the others circle; at most two shoot at once. A player who does nothing against two men goes down after about 13 s on Normal. `src/gameplay/missions/combat.ts`
+  has the numbers, `tests/fightPace.test.ts` holds them. Retry gives full health and a first moment without blows.
+- Nobody can hurt the player behind a black screen, in an elevator, or under a card or a film, nor 0.8 s after. A death or an arrest ends the street fight that led to it.
+- Blows given back are no crime: the men of a story fight, and whoever swung first, are not reported. Killing somebody still is, and so is hitting an officer.
+- Mr. Baek's scenes (M4, M10, M16, M30) are at his own shop door. They were at a parking lot down the block.
+- From others: mission play 1, 2 and 3, movement (blows, guard and reload as filmed), narrative, interiors, UI, and playtest's gun, gauze, elevator and hospital fixes.
+- Stand-in cameras, for UI to replace: M31 `m31_the_vote` s4b, s4ca, s4cb, s4cc; M32 `m32_prow` s4t.
+
+Checked: typecheck clean. Suite 1149 of 1153 (interiorsReach and neck-seam not run); three of the four were tests behind the content and pass now, run by themselves; one stands:
+`tests/layers.test.ts`, 11 mm of skin through a street man's shirt while walking, at the limit of 11 mm (characters or movement). Speaker's face to be seen: 99.8% of 16,170 lines in rooms and
+99.1% of 66,422 in the street, passers-by not counted; the worst are M14 o4 and M18 o10 in the vault (4 of 12 and 5 of 11 spots). Not yet played in the browser: M4 is next.
+
 ## Set 4b, 24 December: from playing M4 on set 4
 
 - Bare fists knock a man out and do not kill him: no homicide after M14's vault fight, nor in M1 and M4.

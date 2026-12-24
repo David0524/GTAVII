@@ -43,7 +43,7 @@ import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGl
 const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
 const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
-import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
+import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, isBlack, type RestSpot } from './engine/Rest';
 import { castEntries, speakerName } from './cinematics/content';
 import { loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
@@ -2260,6 +2260,7 @@ async function main() {
         if (gp && !inCar && !elevPrompt && !(carPrompt && input.activeDevice !== 'kbm')) guard.run('gameplay use', () => gp!.g.useButton(input.isHeld('use') || input.pressed('use'), dt));
       }
       if (gp && playing && !frozen) {
+        gp.g.setUnseen(ui.covered || elevators.busy || isBlack() || !!cutSet);
         guard.run('gameplay', () => gp!.update(dt, { minutes: worldClock.minutes, raining: worldClock.weather === 'rain', sprinting: player.mode === 'sprint', device: input.isTouch ? 'touch' : input.activeDevice === 'kbm' ? 'mouse' : 'pad', inCar }));
         if ((ctxT -= dt) <= 0) { ctxT = 0.2; gpContext = guard.run('gameplay context', () => gp!.context()) ?? null; carPrompt = driving && !driving.driving && !missions?.scenePartner ? driving.nearestCar()?.label ?? null : null; }
       }
