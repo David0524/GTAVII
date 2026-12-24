@@ -8,7 +8,7 @@ const sliceBays: ((id: string, f: number) => unknown) | null = await import(SLIC
 export interface Gap { face: number; dir: [number, number]; m2: number; at: string[] }
 export const DIRS: [number, number][] = [[0, 0], [1, 0], [-1, 0], [2.5, 0], [-2.5, 0], [0, 1], [0, -1], [0, 2.5], [1, 1.5], [-1, 1.5]];
 const NOT = new Set(['streak', 'lettering', 'upperletters', 'winsigns', 'spill', 'pavespill', 'halo', 'neon', 'spikes', 'shadow', 'wire', 'papers']), C = 0.025;
-export function gaps(id: string, lod: 0 | 1 | 2, dirs = DIRS): Gap[] {
+export function gaps(id: string, lod: 0 | 1 | 2, dirs = DIRS, /** how far behind the face line a wall may stand and still close it (a porch, a sweeping front) */ back = 2.2): Gap[] {
   const spec = HERO_BUILDINGS[id] as any, bays = (f: number) => { try { return (sliceBays?.(id, f) as BayEntry[] | undefined) ?? null; } catch { return null; } };
   const A = buildHeroBuilding(spec, 0, { night: true, seed: 7, lod, clearGlass: true, bays }).kit.finish(); const out: Gap[] = [];
     const top = spec.floors.reduce((a: number, f: any) => a + f.h, 0) + (spec.base ?? spec.lift ?? 0), bot = (spec.base ?? spec.lift ?? 0) + 0.1037; // (off round numbers: a ray exactly along a shared edge falls to rounding)
@@ -18,7 +18,7 @@ export function gaps(id: string, lod: 0 | 1 | 2, dirs = DIRS): Gap[] {
         const g = new Uint8Array(W * H); // dir = t*ds + up*dy - n
         for (const [k, a] of Object.entries(A) as any) { if (NOT.has(k)) continue; const two = EXT_MATS[k as MatKey].doubleSide, P = a.position, I = a.index;
           for (let i = 0; i < I.length; i += 3) { const q: number[][] = []; let ok = true;
-            for (let j = 0; j < 3; j++) { const v = I[i + j] * 3, x = P[v] - f.a[0], z = P[v + 2] - f.a[1], s = x * t[0] + z * t[1], d = x * n[0] + z * n[1]; if (d < -2.2 || d > 3) { ok = false; break; } q.push([s + d * ds, P[v + 1] + d * dy]); }
+            for (let j = 0; j < 3; j++) { const v = I[i + j] * 3, x = P[v] - f.a[0], z = P[v + 2] - f.a[1], s = x * t[0] + z * t[1], d = x * n[0] + z * n[1]; if (d < -back || d > 3) { ok = false; break; } q.push([s + d * ds, P[v + 1] + d * dy]); }
             if (!ok) continue; const [p0, p1, p2] = q, ar = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]); if (Math.abs(ar) < 1e-9 || (!two && ar < 0)) continue; // seen from outside a front face winds counter-clockwise (s right, y up)
             const s0 = Math.max(0, Math.floor(Math.min(p0[0], p1[0], p2[0]) / C)), s1 = Math.min(W - 1, Math.ceil(Math.max(p0[0], p1[0], p2[0]) / C)), y0 = Math.max(0, Math.floor((Math.min(p0[1], p1[1], p2[1]) - bot) / C)), y1 = Math.min(H - 1, Math.ceil((Math.max(p0[1], p1[1], p2[1]) - bot) / C));
             for (let yy = y0; yy <= y1; yy++) for (let ss = s0; ss <= s1; ss++) { const px = (ss + 0.5) * C, py = (yy + 0.5) * C + bot, e = 1e-7; const a0 = ((p1[0] - p0[0]) * (py - p0[1]) - (p1[1] - p0[1]) * (px - p0[0])) / ar, a1 = ((p2[0] - p1[0]) * (py - p1[1]) - (p2[1] - p1[1]) * (px - p1[0])) / ar, a2 = ((p0[0] - p2[0]) * (py - p2[1]) - (p0[1] - p2[1]) * (px - p2[0])) / ar; if (a0 >= -e && a1 >= -e && a2 >= -e) g[yy * W + ss] = 1; } } }
