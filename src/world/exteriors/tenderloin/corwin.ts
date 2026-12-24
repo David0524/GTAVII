@@ -62,7 +62,7 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const s0 = 11.42, s1 = 18.82, yl = SHOP_H - 1.0;
   k.grime = 0.8; for (const s of [s0 + 0.02, s1 - 0.62]) { k.box(LIME, s, s + 0.6, -0.5, yl, 0, 0.34, ['back', 'bottom'], 0.85, 0.6); if (lod < 2) k.box(LIME, s - 0.06, s + 0.66, -0.5, 0.42, 0, 0.42, ['back', 'bottom'], 0.7, 0.5); }
   k.box(LIME, s0 - 0.1, s1 + 0.1, yl, SHOP_H + 0.04, 0, 0.4, ['back'], 0.85, 0.5);
-  paint([0.09, 0.075, 0.05], 1); letters(k, 'roofkit', 'HOTEL CORWIN', DOOR, yl + 0.24, 0.402, 0.5, 0.012, 2, 0.16); paint(null);
+  // (no name on the stone: the canopy hid half of it from every side, and it read RWIN)
   // ---- the canopy: a sheet-metal marquee hung on two chains, its edge once red, bare bulbs under it (half of them gone)
   const c0 = DOOR - 1.9, c1 = DOOR + 1.9, cy = 2.95, d1 = 3.0;
   paint([0.16, 0.035, 0.03], 0.9); k.box('roofkit', c0, c1, cy, cy + 0.42, 0.3, d1, ['back', 'bottom'], 1, 0.75);
