@@ -834,12 +834,12 @@ export class Character {
    * height 0.873 m, scaled to this body) lands on it. Without it, the pose is the root itself (the
    * engine's original contract: root dropped 0.38 m under the seat).
    */
-  setSeat(pose: THREE.Matrix4 | null, opts: { hip?: boolean; clip?: string; loop?: boolean; blendIn?: number; speed?: number } = {}) {
+  setSeat(pose: THREE.Matrix4 | null, opts: { hip?: boolean; clip?: string; loop?: boolean; blendIn?: number; speed?: number; /** in a car: the cabin floor's height in the world. The heels rest on it, the legs out ahead (the seat clips sit as on a chair and put the shoes through it) */ floor?: number } = {}) {
     // getting in through a door: remember where the body stood, for the moment in which it goes from there to the clip (any other seat is taken at once)
     const moving = /^(car|cab)_/.test(opts.clip ?? '');
     if (pose && !this.seat) this.seatFrom = !moving ? null : { p: this.object.position.clone(), yaw: this.yaw };
     this.seat = pose ? pose.clone() : null;
-    this.seatHip = !!opts.hip;
+    this.seatHip = !!opts.hip; this.seatFloor = opts.floor ?? null;
     if (!pose) { if (!/^(car|cab)_exit/.test(this.seatClip)) this.seatLast = null; this.seatClip = ''; this.animator.stop('full'); this.setWheel(null); return; }
     // called every frame with the car's seat: the clip starts once, not again each frame (it never got past its first frames)
     const clip = opts.clip ?? 'drive'; if (clip === this.seatClip && this.animator.playing('full') === clip) return;
@@ -863,7 +863,20 @@ export class Character {
     if (this.seat) this.seatLast = { p: b.p.clone(), yaw: b.yaw };
     const x = a.p.x + (b.p.x - a.p.x) * w + S[0] - N[0], y = a.p.y + (b.p.y - a.p.y) * w, z = a.p.z + (b.p.z - a.p.z) * w + S[1] - N[1]; this.object.position.set(x, y, z); this.object.rotation.set(0, yaw, 0); if (!this.seat) { this.seatPut0 = a.p; this.seatPut = this.object.position.clone(); }
   }
-  private seatHip = false;
+  private seatHip = false; private seatFloor: number | null = null; private floorW = 0;
+  private floorFeet(dt: number) {
+    const on = this.seat && this.seatFloor !== null && !/^(car|cab)_/.test(this.seatClip); if (!on) { this.floorW = 0; return; }
+    this.floorW += (1 - this.floorW) * Math.min(1, dt * 9); const q = this.object.quaternion, fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q), out = new THREE.Vector3(1, 0, 0).applyQuaternion(q), rear = this.seatClip !== 'drive';
+    for (const s of ['l', 'r'] as const) {
+      const th = this.bones[JI[`thigh_${s}`]], ca = this.bones[JI[`calf_${s}`]], fo = this.bones[JI[`foot_${s}`]], hip = worldPos(th, new THREE.Vector3()), knee = worldPos(ca, new THREE.Vector3()), L = hip.distanceTo(knee) + knee.distanceTo(worldPos(fo, new THREE.Vector3())), sg = s === 'l' ? 1 : -1;
+      const y = this.seatFloor! + this.asm.joints[JI[`foot_${s}`] * 3 + 1], reach = Math.sqrt(Math.max(0.05, (L * (rear ? 0.76 : 0.87)) ** 2 - (hip.y - y) ** 2)), at = hip.clone().addScaledVector(fwd, reach).addScaledVector(out, sg * 0.05); at.y = y;
+      twoBoneIK(th, ca, fo, at, knee.clone().addScaledVector(fwd, 0.2).addScaledVector(out, sg * 0.08).add(new THREE.Vector3(0, 0.8, 0)), this.floorW);
+      // heel down, toes up toward the pedals
+      const pitch = rear ? -0.12 : -0.5, want = new THREE.Quaternion().setFromAxisAngle(out, pitch).multiply(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), sg * 0.1)), now = fo.getWorldQuaternion(new THREE.Quaternion());
+      const ball = worldPos(this.bones[JI[`ball_${s}`]], new THREE.Vector3()).sub(worldPos(fo, new THREE.Vector3())).normalize(), line = new THREE.Vector3(0, -0.42, 0.9).normalize().applyQuaternion(want), turn = new THREE.Quaternion().setFromUnitVectors(ball, line), P = fo.parent!.getWorldQuaternion(new THREE.Quaternion()).invert();
+      fo.quaternion.slerp(P.multiply(turn.multiply(now)), this.floorW); fo.updateMatrixWorld(true);
+    }
+  }
   /**
    * Mounted (police horse, vehicles' Horse: h.anchors() each frame, world space). The pelvis sits on the saddle seat and
    * follows it (the horse's gait is the bounce); the rider faces from the saddle towards the bit rings; legs reach the
@@ -1094,6 +1107,7 @@ export class Character {
     // procedural layers
     if (this.ride) this.rideFrame(dt);
     else if (!this.seat && this.sitBlend < 0.5) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)
+    this.floorFeet(dt);
     this.wrig?.update(dt);
     // head snap from a head hit (critically damped spring, ~0.4 s)
     if (Math.abs(this.snap.a) > 1e-4 || Math.abs(this.snap.v) > 1e-3) {
