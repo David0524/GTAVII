@@ -28,7 +28,7 @@ test('placed goods: known kinds, none in another, the Corwin door clear', () => 
   const L = JSON.parse(fs.readFileSync('public/data/shopwork.json', 'utf8')) as [string, number, number, number][];
   assert.ok(L.length > 40);
   L.forEach(([t, x, z], i) => {
-    assert.ok(WORK[t] || FLOWERS[t] || t === 'trashcan' || t === 'bundles' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
+    assert.ok(WORK[t] || FLOWERS[t] || t === 'trashcan' || t === 'bundles' || t === 'crates' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
     for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > 0.55, `${t} ${x},${z} in ${u}`);
   });
 });
@@ -57,7 +57,7 @@ test('flower market: every stand inside its footprint, on the ground, lighter wi
       for (const [key, q] of Object.entries(a)) { tris += q!.index.length / 3; const P = q!.position; for (let i = 0; i < P.length; i += 3) { assert.ok([P[i], P[i + 1], P[i + 2], q!.normal[i]].every(Number.isFinite)); assert.ok(P[i + 1] > -0.03 && P[i + 1] < 1.75, `${t} y ${P[i + 1]}`); assert.ok(Math.abs(P[i]) < FLOWERS[t].half + 0.6 /* the gap kept to a door */ && Math.abs(P[i + 2]) < 0.95, `${t} ${lod} at ${P[i]}, ${P[i + 2]}`); const l = Math.hypot(q!.normal[i], q!.normal[i + 1], q!.normal[i + 2]); assert.ok(l > 0.5, `${t} ${key} normal ${l}`); }
         if (key === FLORA) for (let i = 0; i < q!.index.length; i += 3) { const c = [0, 1, 2].map((v) => { const j = q!.index[i + v] * 2; return `${Math.floor(q!.uv[j] * 4)},${Math.floor(q!.uv[j + 1] * 2)}`; }); assert.equal(new Set(c).size, 1, `${t}: a face runs over two squares of the picture`); } }
       if (lod === 2) { assert.ok(!a[FLORA]); assert.deepEqual(Object.keys(foldFar(t, a)), ['paint']); } return tris; });
-    assert.ok(n[0] >= n[1] && n[1] > n[2] && n[1] < 5200 && n[2] < 420, `${t} ${n}`);
+    assert.ok(n[0] >= n[1] && n[1] > n[2] && n[1] < 2400 && n[0] < 3600 && n[2] < 420, `${t} ${n}`);
   }
   assert.ok(!marketOpen(239) && marketOpen(240) && marketOpen(569) && !marketOpen(570) && marketOpen(1440 + 300));
 });
