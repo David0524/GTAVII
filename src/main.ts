@@ -1993,7 +1993,7 @@ async function main() {
     prof.mark('player+physics+gameplay');
     director.update(dt);
     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
-    world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position);
+    world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position, camera);
     // drop chunk vertex arrays three.js keeps after upload (World.releaseUploaded; ~250 MB at minute 1 on Low)
     if ((releaseT -= dt) <= 0) { releaseT = 1; const A = (renderer as unknown as { _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown } })._attributes;
       // hidden lods and unread attributes: uploaded here (AttributeType VERTEX 1 / INDEX 2), so their CPU copies go too

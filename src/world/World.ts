@@ -192,7 +192,8 @@ export class World {
   }
 
   /** Called every frame (cheap): decide desired LOD per chunk, enqueue loads, swap visibility. */
-  update(camPos: THREE.Vector3) {
+  /** `eye`: the camera itself, where camPos is the player's */
+  update(camPos: THREE.Vector3, eye?: THREE.Camera) {
     const { lod0Radius, lod1Radius } = this.quality;
     const S = this.manifest.chunkSize;
     const want: { key: string; d: number }[] = [], upgrade: { key: string; d: number }[] = [];
@@ -224,7 +225,7 @@ export class World {
         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
       }
     }
-    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos);
+    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos, eye);
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
     upgrade.sort((a, b) => a.d - b.d);
