@@ -70,7 +70,7 @@ const perFrame = (v: unknown): N => (uniform as N)(v).setGroup(renderGroup);
 
 export class BakedLight {
   readonly light: GiLightSource;
-  readonly stats = { downloadMB: 0, gpuMB: 0, unpackMs: 0, relights: 0, relightMs: 0, slices: 0, uploadMs: 0, ready: false };
+  readonly stats = { downloadMB: 0, gpuMB: 0, unpackMs: 0, relights: 0, relightMs: 0, slices: 0, uploadMs: 0, workerMB: 0, ready: false };
   private on: N = perFrame(0); private dim: N = perFrame(1); private sunShare = 0;
   private sky: N = perFrame(new THREE.Color()); private ground: N = perFrame(new THREE.Color()); private bounce: N = perFrame(new THREE.Color()); private bounceDir: N = perFrame(new THREE.Vector3());
   private tex!: THREE.Data3DTexture; private worker!: Worker;
@@ -115,13 +115,13 @@ export class BakedLight {
       const worker = new Worker(new URL('./relightWorker.ts', import.meta.url), { type: 'module' });
       const ready = await new Promise<Extract<GiReply, { kind: 'ready' }>>((res, rej) => {
         worker.onmessage = (e: MessageEvent<GiReply>) => (e.data.kind === 'ready' ? res(e.data) : rej(new Error(e.data.kind === 'error' ? e.data.error : 'unexpected reply')));
-        worker.onerror = (e) => rej(new Error(e.message)); worker.postMessage({ kind: 'load', file } satisfies GiRequest, [file]);
+        worker.onerror = (e) => rej(new Error(e.message)); worker.postMessage({ kind: 'load', file, minutes: exactMinutes() } satisfies GiRequest, [file]);
       });
       const gi = new BakedLight(atmosphere, ready.header, ready.atlas, ready.masks, ready.ground), a = ready.atlas, n = a.width * a.height * a.depth * 4;
       gi.worker = worker; worker.onmessage = (e: MessageEvent<GiReply>) => gi.reply(e.data);
       const t = gi.tex = new THREE.Data3DTexture(new Uint8Array(n), a.width, a.height, a.depth);
       t.name = 'gi:volume'; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 4; t.needsUpdate = true; if (ready.header.fine) gi.mix = 0;
-      Object.assign(gi.stats, { downloadMB: bytes / 1048576, gpuMB: n / 1048576, unpackMs: performance.now() - t0 });
+      Object.assign(gi.stats, { workerMB: ready.bytes / 1048576, downloadMB: bytes / 1048576, gpuMB: n / 1048576, unpackMs: performance.now() - t0 });
       return gi;
     } catch (e) { console.warn('[gi] baked light off:', e); return null; }
   }
@@ -172,7 +172,7 @@ export class BakedLight {
     if (this.mix === 1) return;
     try {
       const r = await fetch(url, { priority: 'low' } as RequestInit); if (!r.ok || !/octet|bin/.test(r.headers.get('content-type') ?? 'bin')) throw new Error(`${url}: ${r.status}`);
-      const file = await r.arrayBuffer(); this.stats.downloadMB += file.byteLength / 1048576; this.worker.postMessage({ kind: 'load', file } satisfies GiRequest, [file]);
+      const file = await r.arrayBuffer(); this.stats.downloadMB += file.byteLength / 1048576; this.worker.postMessage({ kind: 'load', file, minutes: exactMinutes() } satisfies GiRequest, [file]);
     } catch (e) { console.warn('[gi] fine light volume missing, the coarse one stays:', e); }
   }
   private now(): GiLight {
@@ -189,7 +189,7 @@ export class BakedLight {
   private request(L: GiLight) { this.last = L; this.busy = true; const buffer = this.spare ?? undefined; this.spare = null; this.worker.postMessage({ kind: 'light', light: L, buffer, mix: this.mix } satisfies GiRequest, buffer ? [buffer] : []); }
   private reply(m: GiReply) {
     if (m.kind === 'error') { console.warn('[gi]', m.error); this.busy = false; return; }
-    if (m.kind === 'ready') { this.masks = m.masks; this.groundMap = m.ground; this.fineReady = true; this.stats.unpackMs = m.ms; return; }
+    if (m.kind === 'ready') { this.masks = m.masks; this.groundMap = m.ground; this.fineReady = true; this.stats.unpackMs = m.ms; this.stats.workerMB = m.bytes / 1048576; return; }
     if (m.kind !== 'lit') return;
     this.sunShare = m.sunShare; this.stats.relights++; this.stats.relightMs = m.ms;
     const d = new Uint8Array(m.buffer);
