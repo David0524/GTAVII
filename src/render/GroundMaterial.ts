@@ -11,7 +11,7 @@ import { attribute, positionWorld, vec3, vec2, float, floor, fract, cos, sin, sm
 import { ASPHALT_OPEN, ASPHALT_TIGHT, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail } from './groundDetail';
 import { CURB_TOP } from '../world/streets/dressing';
 import { FILM_MASK } from './WetReflections';
-import { WET_SPAN, decodeKerb, groundWater, skySheen, wetMap, wetU } from './wetness';
+import { WET_N, WET_SPAN, decodeKerb, groundWater, skySheen, wetMap, wetU } from './wetness';
 import { lampGlint, lampUniforms } from './lampLight';
 import { unlessBaked } from './gi/BakedLight';
 
@@ -48,7 +48,7 @@ export function createGroundMaterial(): GroundMaterial {
   // ---- the street map: distance to the kerb (+ on the roadway), the street's turn against the grid, its lane width
   const suv: any = xz.sub(wetU.origin).div(WET_SPAN), inside: any = smoothstep(0.5, 0.45, max(abs(suv.x.sub(0.5)), abs(suv.y.sub(0.5)))).toVar();
   const st: any = wetMap.sample(suv).level(0).toVar();
-  const kerb: any = mix(float(4), decodeKerb(st.r), inside).toVar(), turn: any = st.b.mul(inside), laneW: any = max(st.a, 2.5);
+  const kerb: any = mix(float(4), decodeKerb(st.r), inside).toVar(), turn: any = wetMap.sample(suv.mul(WET_N).floor().add(0.5).div(WET_N)).level(0).b.mul(inside).mul(step(-5, kerb)), laneW: any = max(st.a, 2.5);
 
   // ---- roadway: wheel tracks polished and a little pale, oil down the middle of each lane, grit in the gutter
   const inLane: any = abs(fract(kerb.div(laneW)).sub(0.5)).mul(laneW); // 0 mid-lane .. half a lane at the line
@@ -77,7 +77,7 @@ export function createGroundMaterial(): GroundMaterial {
   const layA: any = select(onRoad, float(ASPHALT_OPEN), float(CONCRETE)), layB: any = select(cobbled, float(BLOCK), select(onRoad, float(ASPHALT_TIGHT), float(CONCRETE)));
   const uvA: any = select(isCurb, curbUV, vec2(x, z.negate())).div(select(onRoad, float(LAYER_TILE[ASPHALT_OPEN]), float(LAYER_TILE[CONCRETE])));
   const R = [0.7986, 0.6018], rq: any = vec2(x.mul(R[0]).add(z.mul(R[1])), x.mul(R[1]).sub(z.mul(R[0])));
-  const uvB: any = select(cobbled, vec2(x, z.negate()).div(LAYER_TILE[BLOCK]), rq.div(select(onRoad, float(LAYER_TILE[ASPHALT_TIGHT]), float(1.61))));
+  const uvB: any = select(isCurb, curbUV.yx.mul(1.7), select(cobbled, vec2(x, z.negate()).div(LAYER_TILE[BLOCK]), rq.div(select(onRoad, float(LAYER_TILE[ASPHALT_TIGHT]), float(1.61)))));
   const dA: any = det.sample(uvA, layA).toVar(), dB: any = det.sample(uvB, layB).toVar();
   const near: any = smoothstep(0.16, 0.03, px).mul(det.ready).toVar();
   const wB: any = select(cobbled, bare, select(onRoad, smoothA, smoothstep(0.45, 0.55, mid.b.mul(0.5).add(low.a.mul(0.5))))).toVar();
@@ -108,10 +108,10 @@ export function createGroundMaterial(): GroundMaterial {
   const steel: any = B(isStone.and(fac.w.lessThan(0))), nose: any = smoothstep(0.075, 0.0, abs(fac.z.sub(CURB_TOP + 0.005))).toVar(), face: any = smoothstep(CURB_TOP + 0.03, CURB_TOP + 0.19, fac.z);
   const tone: any = fract(fac.w.abs()), scrape: any = smoothstep(0.5, 0.62, low.r.mul(0.5).add(height.mul(0.5))).mul(nose);
   const iron: any = steel.mul(smoothstep(0.055, 0.05, abs(fac.z.sub(CURB_TOP + 0.012)))).toVar();
-  const granite: any = vec3(0.2, 0.196, 0.189).mul(float(0.82).add(tone.mul(0.36))).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).add(scrape.mul(0.35))).mul(float(1).sub(face.mul(low.g.mul(0.35).add(0.32))));
-  const curb: any = select(isStone, mix(mix(granite, concrete.mul(0.8).mul(float(1).sub(face.mul(0.45))), steel), mix(vec3(0.1, 0.075, 0.058), vec3(0.15, 0.142, 0.135), scrape), iron), vec3(0.178, 0.17, 0.16).mul(float(0.75).add(low.r.mul(0.5))));
+  const granite: any = vec3(0.2, 0.196, 0.189).mul(float(0.82).add(tone.mul(0.36))).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).add(scrape.mul(0.35))).mul(float(1).sub(face.mul(low.g.mul(0.35).add(0.32)))).mul(float(1).sub(line(fract(fac.y.div(10)).mul(10), 0.018).mul(0.6)));
+  const curb: any = select(isStone, mix(mix(granite, concrete.mul(0.8).mul(float(1).sub(face.mul(0.45))), steel), mix(vec3(0.088, 0.078, 0.07), vec3(0.16, 0.156, 0.15), scrape), iron), vec3(0.178, 0.17, 0.16).mul(float(0.75).add(low.r.mul(0.5))));
   // paint: thin, scuffed to the stones where tires cross it, cracked with the road
-  const keep: any = smoothstep(-0.12, 0.22, float(0.78).sub(height.mul(0.45)).sub(low.r.mul(0.35)).sub(track.mul(0.22)).sub(mid.g.sub(0.5).mul(0.9))).mul(float(1).sub(crack)).mul(0.9);
+  const keep: any = smoothstep(-0.12, 0.22, float(0.7).sub(height.mul(0.5)).sub(low.r.mul(0.42)).sub(track.mul(0.3)).sub(mid.g.sub(0.5).mul(1.1))).mul(float(1).sub(crack)).mul(0.9);
   const paintCol: any = select(k.greaterThan(20.5), vec3(0.42, 0.29, 0.07), vec3(0.44, 0.425, 0.39)).mul(float(0.72).add(n4.mul(0.45)));
   const base: any = select(isPaint, mix(asphalt, paintCol, keep), select(isCurb, curb, select(k.lessThan(0.5), asphalt, select(isPark, park, select(isLot, lot, concrete)))));
   const col: any = base.mul(select(isPark, float(1), grain)).mul(float(1).sub(crack.mul(select(onRoad, float(0.62), float(0.5)))));
@@ -139,7 +139,7 @@ export function createGroundMaterial(): GroundMaterial {
     specular.call(this, b);
     for (const p of [specularColor, specularColorBlended, specularF90] as any[]) p.assign(p.mul(direct));
   };
-  m.metalnessNode = iron.mul(0.4);
+  m.metalnessNode = iron.mul(0.25);
   m.aoNode = mix(float(1), smoothstep(-0.1, 0.55, height), near.mul(0.6)).mul(float(1).sub(crack.mul(0.4))).mul(unlessBaked(groundSkyView));
   // level ground: x east, y up, z south. A settled flag leans up to half a degree, which is what the low sun picks out
   const ns: any = near.mul(select(onRoad, select(cobbled, float(1), float(0.75)), float(0.8))).mul(float(1).sub(water.x.mul(0.45))).mul(float(1).sub(water.y)).toVar();

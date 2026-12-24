@@ -135,11 +135,12 @@ export class WetMap {
     const ox = Math.round(x) - WET_SPAN / 2, oz = Math.round(z) - WET_SPAN / 2, segs: number[][] = [];
     for (const s of this.streets) {
       if ((s as StreetRec & { g?: number }).g) continue; // viaducts and tunnels
+      // one direction a street record, end to end: flags laid along a bend segment by segment would fan out
+      const a = Math.atan2(s.p[s.p.length - 1] - s.p[1], s.p[s.p.length - 2] - s.p[0]), turn = a - Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
       const h = s.w / 2, r = h + KERB_OUT, lane = s.w / Math.max(2, Math.round(s.w / 3.5));
       for (let k = 2; k < s.p.length; k += 2) {
         const [ax, az, bx, bz] = [s.p[k - 2], s.p[k - 1], s.p[k], s.p[k + 1]];
         if (Math.max(ax, bx) + r < ox || Math.min(ax, bx) - r > ox + WET_SPAN || Math.max(az, bz) + r < oz || Math.min(az, bz) - r > oz + WET_SPAN) continue;
-        const a = Math.atan2(bz - az, bx - ax), turn = a - Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
         segs.push([ax, az, bx, bz, h, turn, lane]);
       }
     }

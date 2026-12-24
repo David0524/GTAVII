@@ -19,7 +19,7 @@ export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Recor
 /** cover pictures, in the order of tools/streets/coverArt.py */
 export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11 } as const;
 export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute'];
-/** facade.x of the curbstones in the ground material: y meters along, z meters round the profile from the back of the top, w stone: < 0 steel-nosed */
+/** facade.x of the curbstones in the ground material: y meters along its stone plus ten times a random number, z meters round the profile from the back of the top, w stone: < 0 steel-nosed */
 export const CURB_STONE = 11;
 export const CURB_TOP = 0.17;
 const WALK = 0.15, LIFT = 0.006;
@@ -34,11 +34,13 @@ const inRing = (x: number, z: number, r: ArrayLike<number>) => { let s = false; 
 
 class Decals {
   p: number[] = []; uv: number[] = []; c: number[] = []; d: number[] = []; i: number[] = [];
+  /** the ground the next pieces lie on: 0 the roadway, WALK the sidewalk */
+  base = 0;
   constructor(private hf: HeightFn) {}
   /** one quad; pts and uvs in order around it, any winding */
   quad(pts: V2[], uvs: V2[], y: number, rgb: RGB, layer: number, turn: number, metal: number, stony: number) {
     const v = this.p.length / 3, up = (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) - (pts[1][1] - pts[0][1]) * (pts[2][0] - pts[0][0]) < 0;
-    pts.forEach(([x, z], k) => { this.p.push(x, this.hf(x, z) + y, z); this.uv.push(uvs[k][0], uvs[k][1]); this.c.push(...rgb); this.d.push(layer, turn, metal, stony); });
+    pts.forEach(([x, z], k) => { this.p.push(x, this.hf(x, z) + this.base + y, z); this.uv.push(uvs[k][0], uvs[k][1]); this.c.push(...rgb); this.d.push(layer, turn, metal, stony); });
     if (up) this.i.push(v, v + 1, v + 2, v, v + 2, v + 3); else this.i.push(v, v + 2, v + 1, v, v + 3, v + 2);
   }
   /** a rectangle at (x, z), `ux,uz` its long direction. `us`/`vs`: picture coordinates at its cut lines; long pieces are cut so they follow the ground */
@@ -92,7 +94,7 @@ function curbs(data: ChunkData, half: number, hf: HeightFn, ox: number, oz: numb
             const d: V2 = t < 0.001 ? m0 : t > e.L - 0.001 ? m1 : [e.nx, e.nz], x = e.x + e.dx * t, z = e.z + e.dz * t, broke = st.length === 5 && c === 2 ? 1 : 0, y0 = hf(x, z);
             PROFILE.forEach(([o, y, no, ny], j) => {
               const bo = broke && (j === 2 || j === 3) ? (j === 2 ? -0.022 : -0.014) : 0, by = broke && (j === 2 || j === 3) ? (j === 2 ? -0.014 : -0.03) : 0;
-              p.push(x + d[0] * (o + bo), y0 + y + by + (j < 4 ? sink : 0), z + d[1] * (o + bo)); const l = Math.hypot(no, ny); nn.push((e.nx * no) / l, ny / l, (e.nz * no) / l); f.push(CURB_STONE, along + t, ROUND[j], steel ? -1 - q : q);
+              p.push(x + d[0] * (o + bo), y0 + y + by + (j < 4 ? sink : 0), z + d[1] * (o + bo)); const l = Math.hypot(no, ny); nn.push((e.nx * no) / l, ny / l, (e.nz * no) / l); f.push(CURB_STONE, 10 * Math.floor(q * 40) + t - s0, ROUND[j], steel ? -1 - q : q);
             });
           });
           const P = PROFILE.length;
@@ -129,7 +131,7 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   for (const v of o.vents ?? []) { const x = v.x - ox, z = v.z - oz; if (mine(x, z)) { D.stamp(x, z, 1, 0, 0.84, 0.84, LIFT + 0.004, IRON, LAYER.vented, 0.55); put('manhole', x, z, 0.6); } }
   for (const s of segs) {
     const nx = -s.uz, nz = s.ux, R = seq(strHash(`${s.st.n ?? ''}|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)), S = strHash(s.st.n ?? ''), at = (t: number, off: number): V2 => [s.ax + s.ux * t + nx * off, s.az + s.uz * t + nz * off];
-    const lane = s.st.w / Math.max(2, Math.round(s.st.w / 3.5)), tone = (): RGB => { const v = R() < 0.55 ? 0.24 + R() * 0.1 : 0.34 + R() * 0.12; return [v * 1.02, v, v * 0.965]; };
+    const lane = s.st.w / Math.max(2, Math.round(s.st.w / 3.5)), tone = (): RGB => { const v = R() < 0.55 ? 0.24 + R() * 0.1 : 0.34 + R() * 0.12; return [v * 1.02, v, v * 0.975]; };
     const other = (t: number, off: number, m: number) => { const [x, z] = at(t, off); return road(x, z, s.st.n)[0] > -m; }; // in or by a crossing
     // the picture's own middle tone is 0.30, so a patch at 0.3 is asphalt's 9%
     // utility runs keep to their own line along a street, so the covers stand in rows
@@ -162,12 +164,15 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
     for (const side of [-1, 1]) { const off = side * (s.h - 0.31); let was = other(0, off, 6); for (let t = 0.5; t < s.L; t += 0.5) { const now = other(t, off, 6); if (now === was) continue; was = now; const [x, z] = at(t + (now ? -0.6 : 0.6), off); if (mine(x, z) && !built(x, z) && road(x, z, s.st.n)[0] < 0 && free(x, z, 0.5)) { D.stamp(x, z, s.ux, s.uz, 0.95, 0.6, LIFT + 0.004, IRON, LAYER.basin, 0.55); put('basin', x, z, 0.7); } } }
 
     // ---- the sidewalk by the curb
+    D.base = WALK;
     if (s.st.n && SUBWAY.test(s.st.n)) for (const side of [-1, 1]) for (let t = R() * 30; t < s.L; t += 38 + R() * 26) { const w = 6 + R() * 3, off = side * (s.h + 1.45), [x, z] = at(t, off); if (t + w / 2 > s.L && s.L > 10) continue; const e = [-w / 2, 0, w / 2]; if (!mine(x, z) || !e.every((q) => { const [a, b] = at(t + q, off), [a2, b2] = at(t + q, off + side * 1.6); return onWalk(a, b) && !built(a, b) && !built(a2, b2) && free(a, b, 0.95) && road(a, b)[0] < -0.4; })) continue;
       const m = Math.max(2, Math.round(w / 1.55)); for (let k = 0; k < m; k++) { const [a, b] = at(t - w / 2 + (w * (k + 0.5)) / m, off); D.tiled(a, b, s.ux, s.uz, w / m - 0.09, 1.25, 0.5, LIFT + 0.002, IRON, LAYER.grating, 0.4); } for (const q of e) { const [a, b] = at(t + q, off); taken.push({ x: a, z: b, r: 1.4 }); } counts.grating = (counts.grating ?? 0) + 1; }
     for (const side of [-1, 1]) for (let t = R() * 12; t < s.L; t += 9 + R() * 16) { const r = R(), off = side * (s.h + 0.55 + R() * 0.5), [x, z] = at(t, off); if (!mine(x, z) || !onWalk(x, z) || built(x, z) || road(x, z)[0] > -0.35 || !free(x, z, 0.35)) continue; if (r < 0.4) { D.stamp(x, z, s.ux, s.uz, 0.42, 0.42, LIFT + 0.002, IRON, LAYER.chute, 0.5); put('chute', x, z, 0.35); } else { D.stamp(x, z, s.ux, s.uz, 0.2, 0.2, LIFT + 0.002, IRON, LAYER.cap, 0.5); put('cap', x, z, 0.25); } }
+    D.base = 0;
   }
 
   // ---- along the building line
+  D.base = WALK;
   for (const b of data.buildings) if (b.minHeight <= 0) front(b);
   function front(b: BuildingRec) {
     const r = b.rings[0], n = r.length / 2; let area = 0; for (let k = 0; k < n; k++) { const j = (k + 1) % n; area += r[2 * k] * r[2 * j + 1] - r[2 * j] * r[2 * k + 1]; } const sg = area > 0 ? 1 : -1;
@@ -186,7 +191,7 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
       if (loft && b.year < 1915 && R() < 0.35) for (let s = 1.6; s < L - 1.6; s += 3.1) { const [x, z] = at(s, 0.75); if (clear(s, 1.35) && mine(x, z) && free(x, z, 1.2)) { D.tiled(x, z, ux, uz, 2.6, 1.05, 0.6, LIFT, [1, 0.99, 0.95], LAYER.vault, 0.1); put('vault', x, z, 1.1); } }
       for (let s = 1.4 + R() * 3; s < L - 1.4; s += 7 + R() * 9) {
         if (R() > 0.62) continue; const w = 1.25 + R() * 0.45, d = 1.35 + R() * 0.45, [x, z] = at(s, d / 2 + 0.12); if (!clear(s, w / 2) || !mine(x, z) || !free(x, z, 0.9) || road(x, z)[0] > -d / 2 - 1.3) continue;
-        const v = 0.8 + R() * 0.5, c: RGB = R() < 0.3 ? [v * 1.25, v * 0.85, v * 0.62] : [v, v * 0.98, v * 0.95]; // rust, or bare and painted steel
+        const v = 1.2 + R() * 0.7, c: RGB = R() < 0.35 ? [v * 1.25, v * 0.85, v * 0.62] : [v, v * 0.98, v * 0.95]; // rust, or bare and painted steel
         D.rect(x, z, ux, uz, [[-w / 2 - 0.07, 0.45], [w / 2 + 0.07, 0.5]], [[-d / 2 - 0.07, 0.45], [d / 2 + 0.07, 0.5]], LIFT * 0.8, [0.5, 0.48, 0.45], LAYER.plate, 0.4); // the iron frame, then two leaves with a gap between
         for (const h of [-1, 1]) { const [a, e] = [x + ux * h * (w / 4), z + uz * h * (w / 4)]; D.tiled(a, e, ux, uz, w / 2 - 0.018, d, 0.4, LIFT + 0.002, c, LAYER.plate, 0.45); }
         put('cellar', x, z, 0.95);

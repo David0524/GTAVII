@@ -4,6 +4,9 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   mad_curb: { at: [-29.5, 0.5, -44], to: [-22, 0.05, -56] },      // Madison Sq: west curb of Fifth, looking up the gutter
   mad_eye: { at: [-7.5, 1.7, -36], to: [-20, 0, -52] },           // the open junction, standing
   mad_drive: { at: [-16, 1.25, 12], to: [-18.5, 0.6, -40] },      // up Fifth from the driver's seat
+  mad_gutter: { at: [-25, 0.5, -42.5], to: [-26.7, 0.05, -48] },  // the west curb of Fifth and its catch basin
+  mad_flags: { at: [-28, 1.7, -40.5], to: [-31, 0, -52] },        // the sidewalk before the shops
+  mad_cover: { at: [-23.5, 1.25, -34], to: [-20.5, 0, -47] },     // turning into Fifth
   her_curb: { at: [-318.5, 0.5, -850], to: [-324, 0.05, -866] },
   her_eye: { at: [-316, 1.7, -872], to: [-327, 0, -890] },
   her_drive: { at: [-326, 1.25, -790], to: [-328.4, 0.6, -850] },
