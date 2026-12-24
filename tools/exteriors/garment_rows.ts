@@ -21,9 +21,11 @@ for (const m of M.buildings) {
   for (const p of parts) p.o.forEach((a, i) => {
     const b = p.o[(i + 1) % p.o.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.3) return; const t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-t[1], t[0]], at = (s: number, o: number): P => [a[0] + t[0] * s + n[0] * o, a[1] + t[1] * s + n[1] * o];
     // the neighbor's roof along the wall, metre by metre; stretches with one roof stay together
-    const N = Math.max(1, Math.round(L)), hs = Array.from({ length: N }, (_, q) => { const [x, z] = at(((q + 0.5) * L) / N, 0.7); return roof(x, z, m.building); });
+    // (breaks lie on whole metres of the map, not of the edge, so that the walls of two tiers on one line break at the same places)
+    const ax = Math.abs(t[0]) > Math.abs(t[1]) ? 0 : 1, cuts = [0]; { const u = a[ax], v = b[ax], lo = Math.min(u, v), hi = Math.max(u, v), g: number[] = []; for (let c = Math.ceil(lo + 0.05); c < hi - 0.05; c++) g.push(((c - u) / (v - u)) * L); g.sort((p2, q2) => p2 - q2); cuts.push(...g, L); }
+    const N = cuts.length - 1, hs = Array.from({ length: N }, (_, q) => { return Math.min(...[0.03, 0.27, 0.5, 0.73, 0.97].map((u) => roof(...at(cuts[q] + (cuts[q + 1] - cuts[q]) * u, 0.7), m.building))); }); // the lowest roof along each metre: rather a wall too many than a slit
     let s0 = 0; for (let q = 1; q <= N; q++) { if (q < N && Math.abs(hs[q] - hs[s0]) < 1.5) continue;
-      const h = Math.max(...hs.slice(s0, q)), A = at((s0 * L) / N, 0), Bp = at((q * L) / N, 0), l = ((q - s0) * L) / N; s0 = q; if (h > p.top - 1.5) continue;
+      const h = Math.min(...hs.slice(s0, q)), A = at(cuts[s0], 0), Bp = at(cuts[q], 0), l = cuts[q] - cuts[s0]; s0 = q; if (h > p.top - 1.5) continue;
       const mid = (o: number): P => [(A[0] + Bp[0]) / 2 + n[0] * o, (A[1] + Bp[1]) / 2 + n[1] * o], street = h < 1 && l > 2.8 && [4, 6, 9, 12, 16, 20].some((o) => road(...mid(o))) && [2, 4].every((o) => roof(...mid(o), m.building) < 1);
       // an upper wall that a street can see across low roofs or its own terrace counts as a street wall too
       const over = p.bottom > 1 && h < p.bottom + 1 && [6, 10, 14, 18, 24, 30].some((o) => road(...mid(o)) && ![2, 5, 8, 12, 16, 20, 26].filter((q2) => q2 < o).some((q2) => roof(...mid(q2), m.building) > p.bottom - 6));
