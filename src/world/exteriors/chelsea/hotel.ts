@@ -19,7 +19,7 @@ const F2 = 4.6, FL = 3.66, F = (n: number) => F2 + (n - 2) * FL; // a storey's f
 const CORN = 29.75, TOP = 30.7, EAVE = 37.2, RIDGE = 43.3;
 const PAIRS = [1.165, 2.695, 4.665, 6.195, 8.135, 9.665, 11.635, 13.165];
 const IRON: V3 = [0.036, 0.04, 0.04], ATTIC: V3 = [0.125, 0.14, 0.145], RED: V3 = [0.33, 0.028, 0.02], BONE: V3 = [0.62, 0.57, 0.45];
-const TINT: BuildingSpec['tint'] = { brick: [0.98, 0.66, 0.56], stone: [1.75, 1.7, 1.6], slate: [1.05, 1.05, 1.1], wire: [0.8, 0.8, 0.8] };
+const TINT: BuildingSpec['tint'] = { brick: [0.98, 0.66, 0.56], stone: [2.3, 2.25, 2.15], slate: [1.05, 1.05, 1.1], wire: [0.8, 0.8, 0.8] };
 
 const lintel = (k: Kit, l: Lod, a: number, b: number, y: number, d: number) => { if (l < 2) { paint(null, 0.92); k.box('stone', a, b, y, y + 0.3, d, d + 0.035, ['back', 'left', 'right'], 1, 0.7); } };
 const door = (c: number, n: number, w = 1.02): Win => ({ c, w, y0: F(n) + 0.02, y1: F(n) + 2.86, door: true });

@@ -1,0 +1,515 @@
+[
+ {
+  "lot": {
+   "1974": "1-799-1",
+   "today": "1-799-1"
+  },
+  "gameId": 1024,
+  "address": "225-227 Seventh Avenue, NE corner W 23rd",
+  "name": null,
+  "built": 1950,
+  "demolished": null,
+  "heightM": 15.1,
+  "heightSource": "city footprint data",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Apartments over shops",
+  "front": {
+   "material": "Tan-brown brick",
+   "layout": "Plain postwar corner house: four storeys, windows in vertical strips with brick panels between, no cornice; a white awning round the corner shop in the 1980s"
+  },
+  "sides": "Free corner.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 1",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Year and height right; the front should have vertical window strips."
+ },
+ {
+  "lot": {
+   "1974": "1-799-3",
+   "today": "1-799-3"
+  },
+  "gameId": 1233,
+  "address": "229-233 Seventh Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": "city footprint data",
+  "storeys": 7,
+  "footprint": null,
+  "use": "Offices or institution over shops",
+  "front": {
+   "material": "Pale concrete or limestone grid",
+   "layout": "Seven storeys and more: a flat grid of square bays, dark spandrels under wide windows, no cornice; shops below. A postwar building"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 3",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year (before or after 1974?): records give no 1974 building; the style is of the 1950s or 60s",
+   "Height",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has an invented loft of 11 storeys and parts of three others on this lot."
+ },
+ {
+  "lot": {
+   "1974": "1-799-6",
+   "today": "1-799-6"
+  },
+  "gameId": 1983,
+  "address": "167-169 West 23rd Street",
+  "name": null,
+  "built": 1920,
+  "demolished": null,
+  "heightM": 11.3,
+  "heightSource": "city footprint data",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop, workshops above",
+  "front": {
+   "material": "White-painted cast iron or terra cotta",
+   "layout": "Three storeys, one wide bay of three to four windows between columns on each floor, a curved pediment over the shop, a stepped parapet with a round-headed panel"
+  },
+  "sides": "Brown brick side wall of the corner house at the west.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 6",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height right; the front is a small ornamental one, not a plain shop."
+ },
+ {
+  "lot": {
+   "1974": "1-799-8",
+   "today": "1-799-8"
+  },
+  "gameId": 934,
+  "address": "165 West 23rd Street",
+  "name": null,
+  "built": 1901,
+  "demolished": null,
+  "heightM": 17.2,
+  "heightSource": "city footprint data",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "material": "Dark red-brown brick",
+   "layout": "Fire escape on the west side, small single windows"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 8",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Mostly hidden by a tree and shade",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Rhythm only guessed."
+ },
+ {
+  "lot": {
+   "1974": "1-799-9",
+   "today": "1-799-9"
+  },
+  "gameId": 925,
+  "address": "163 West 23rd Street",
+  "name": null,
+  "built": 1931,
+  "demolished": null,
+  "heightM": 22.4,
+  "heightSource": "city footprint data",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Flats or small lofts over a shop",
+  "front": {
+   "material": "Dark brown brick with patterned panels",
+   "layout": "Two wide triple windows a storey, plain parapet, entrance under a small canopy"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 9",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Storeys right."
+ },
+ {
+  "lot": {
+   "1974": "1-799-10",
+   "today": "1-799-10"
+  },
+  "gameId": 2289,
+  "address": "161 West 23rd Street",
+  "name": null,
+  "built": 1925,
+  "demolished": null,
+  "heightM": 17.5,
+  "heightSource": "city footprint data",
+  "storeys": 4,
+  "footprint": null,
+  "use": "House over showroom and shop",
+  "front": {
+   "material": "White-painted brick with dark shutters, storey 2 one wide window",
+   "layout": "Two windows a storey with shutters over a band of glass; shop"
+  },
+  "sides": "-",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 10",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "White paint and shutters in 1974",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The shutters and white paint may be later than 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-799-11",
+   "today": "1-799-11"
+  },
+  "gameId": 801,
+  "address": "159 West 23rd Street",
+  "name": null,
+  "built": 1920,
+  "demolished": null,
+  "heightM": 17.6,
+  "heightSource": "city footprint data",
+  "storeys": 5,
+  "footprint": null,
+  "use": "House over a restaurant",
+  "front": {
+   "material": "Red brick",
+   "layout": "Three bays, small sash windows, dark metal cornice; a projecting sign"
+  },
+  "sides": "East wall against the rusticated stone of No. 157.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 11",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Storeys right."
+ },
+ {
+  "lot": {
+   "1974": "1-799-12",
+   "today": "1-799-12"
+  },
+  "gameId": 2439,
+  "address": "155-157 West 23rd Street",
+  "name": null,
+  "built": 1910,
+  "demolished": null,
+  "heightM": 46.7,
+  "heightSource": "city footprint data",
+  "storeys": 12,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "material": "Pale rusticated stone base of three storeys, darker brick or terra cotta shaft",
+   "layout": "Arched entrance bays at both ends of the base, a balcony line over it, seven to eight storeys of narrow windows between piers, an ornamental crown of two storeys, cornice"
+  },
+  "sides": "West wall painted white at the top.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 12",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height right; base, balcony and crown missing."
+ },
+ {
+  "lot": {
+   "1974": "1-799-21",
+   "today": "1-799-21"
+  },
+  "gameId": 1917,
+  "address": "137-153 West 23rd Street",
+  "name": null,
+  "built": 1973,
+  "demolished": null,
+  "heightM": 34.4,
+  "heightSource": "city footprint data",
+  "storeys": 11,
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "material": "Brown brick, pale slab lines",
+   "layout": "A very long flat slab, about 65 m: some eleven equal storeys of windows with an air conditioner sleeve each, a white band over the shops"
+  },
+  "sides": "Bare tan brick end wall to the east.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 21",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Years disagree: tax record 1973, footprint 1980. If 1980, something else stood here in 1974 (or a building site)",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has seven storeys in this height; the photograph shows about eleven."
+ },
+ {
+  "lot": {
+   "1974": "1-799-24",
+   "today": "1-799-24"
+  },
+  "gameId": 3168,
+  "address": "133-135 West 23rd Street",
+  "name": null,
+  "built": 1925,
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "city footprint data",
+  "storeys": 5,
+  "footprint": null,
+  "use": "House beside the church, over a shop",
+  "front": {
+   "material": "Dark red-brown brick",
+   "layout": "Three bays, storeys 3 to 5 with coupled sash, iron bands between, storey 2 a wide window, plain cornice"
+  },
+  "sides": "Bare red wall to the east, over the church's side.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 24",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The church of St. Vincent de Paul (game 5547): pale stone columns with rich capitals and a pediment show at the picture's edge; it needs its own record",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Storeys right."
+ },
+ {
+  "lot": {
+   "1974": "1-799-28",
+   "today": "1-799-28"
+  },
+  "gameId": 1622,
+  "address": "119-121 West 23rd Street",
+  "name": null,
+  "built": 1901,
+  "demolished": null,
+  "heightM": 43.7,
+  "heightSource": "city footprint data",
+  "storeys": 10,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "material": "Buff brick and terra cotta",
+   "layout": "Two-storey rusticated base with three great arches, five storeys, an arched storey, top storeys, projecting bays or balconies at the west"
+  },
+  "sides": "East wall bare and white over No. 115.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 28",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height right; arches missing."
+ },
+ {
+  "lot": {
+   "1974": "1-799-30",
+   "today": "1-799-30"
+  },
+  "gameId": 1520,
+  "address": "115-117 West 23rd Street",
+  "name": null,
+  "built": 1920,
+  "demolished": null,
+  "heightM": 20.4,
+  "heightSource": "city footprint data",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "material": "Tan and brown brick",
+   "layout": "Two broad bays, a strip window across each on every storey, a stepped parapet"
+  },
+  "sides": "East wall bare over the low end of No. 101.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 30",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Storeys right; the windows are wide strips."
+ },
+ {
+  "lot": {
+   "1974": "1-799-35",
+   "today": "1-799-35"
+  },
+  "gameId": 2041,
+  "address": "101-111 West 23rd Street / Sixth Avenue",
+  "name": null,
+  "built": 1958,
+  "demolished": null,
+  "heightM": 18.5,
+  "heightSource": "city footprint data",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartments over shops and a bank",
+  "front": {
+   "material": "Red-brown brick",
+   "layout": "Six storeys, plain: groups of small and wide windows, red-painted fire escapes on the W 23rd side, no cornice"
+  },
+  "sides": "Free corner.",
+  "shops1974": [],
+  "changes": "Shop signs and ground floors in the photograph are of the 1980s, not evidence for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00799/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 799 lot 35",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Year and height right."
+ }
+]

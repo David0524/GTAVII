@@ -45,6 +45,8 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   // Chelsea (exteriors 7), from the sidewalks of W 23rd and the avenue corners
   chelsea: { at: [-668, 1.7, -43.5], to: [-706, 20, -16] },        // the Hotel Chelsea from across the street
   chelseafront: { at: [-705, 1.7, -44], to: [-705, 21, -16] },     // the same, straight on
+  chelseaplate: { at: [-672, 23, -47], to: [-703, 23, -15] },      // where the Wurts Bros. photographer of the 1920s stood
+  chelseadoor: { at: [-690, 1.7, -23.5], to: [-706, 4, -15] },     // the porch and the shops from the same sidewalk
   chw23w: { at: [-628, 1.7, -43], to: [-760, 12, -22] },           // W 23rd west from Seventh, south side
   chw23e: { at: [-838, 1.7, -43], to: [-700, 12, -22] },           // W 23rd east from Eighth, south side
   chw23n: { at: [-628, 1.7, -19], to: [-760, 12, -46] },           // W 23rd west from Seventh, north side
