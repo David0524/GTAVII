@@ -7,7 +7,7 @@
 import * as THREE from 'three/webgpu';
 import { BodyModel } from '../../../src/characters/body/BodyModel'; import { JOINT_INDEX as JI } from '../../../src/characters/rig'; import { formatReady } from '../../../src/characters/format';
 import { AnimLibrary } from '../../../src/characters/anim/AnimLibrary'; import { registerAuthored } from '../../../src/characters/anim/authored'; import { Character } from '../../../src/characters/Character';
-import { castBuild } from '../../../src/characters/cast'; import { HEROES } from '../../../src/characters/heroes'; import { HeadLibrary, fitHead } from '../../../src/characters/heads/rocketbox';
+import { leadHead } from '../../../src/characters/index'; import { castBuild } from '../../../src/characters/cast'; import { HEROES } from '../../../src/characters/heroes'; import { HeadLibrary, fitHead } from '../../../src/characters/heads/rocketbox';
 import { generateAppearance, type Appearance } from '../../../src/characters/body/appearance';
 import { computeFields, PART } from '../../../src/characters/build/fields';
 type M = [number, number]; // mean, standard deviation
@@ -52,7 +52,7 @@ export async function proportions(who: number | string, o: { pool?: boolean; sec
   const torso = [...ids].filter((k) => F.part[k] === PART.torso), neck = [...ids].filter((k) => F.part[k] === PART.neck), P = sh.pos, R = (k: number, c: number) => P[k * 3 + c], H = app.stature;
   const jr = (nm: string) => [J[JI[nm] * 3], J[JI[nm] * 3 + 1], J[JI[nm] * 3 + 2]], jw = (nm: string) => new THREE.Vector3().setFromMatrixPosition(bones[JI[nm]].matrixWorld);
   // the head as drawn
-  const own = typeof who === 'string' ? (HEROES[who] ? heads.lead(`lead_${{ 'char.teddy_arce': 'teddy', 'char.delphine_moore': 'delphine', 'char.nick_varelas': 'nick' }[who]}`) : heads.lead(`lead_cast_${who.replace(/^char\./, '')}`))?.id : undefined;
+  const own = typeof who === 'string' ? (HEROES[who] ? heads.lead(leadHead(({ 'char.teddy_arce': 'teddy', 'char.delphine_moore': 'delphine', 'char.nick_varelas': 'nick' } as Record<string, string>)[who])) : heads.lead(`lead_cast_${who.replace(/^char\./, '')}`))?.id : undefined;
   const hid = own ?? (typeof who === 'string' || o.pool ? heads.pick(app) : null); let top = -9, chin = 9, ear = new THREE.Vector3(), note = 'generated head', eye = new THREE.Vector3();
   if (hid) {
     const h = await heads.load(hid), fit = fitHead(h, J), lm = h.meta.landmarks, ey = (lm.LEye[1] + lm.REye[1]) / 2, ez = (lm.LEye[2] + lm.REye[2]) / 2, cx = (lm.LEye[0] + lm.REye[0]) / 2; note = hid; let xm = 0, et: [number, number, number] | null = null;

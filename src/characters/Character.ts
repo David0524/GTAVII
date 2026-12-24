@@ -25,7 +25,7 @@ import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './head
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
-import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
@@ -37,6 +37,11 @@ import type { AnimLibrary } from './anim/AnimLibrary';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import { twoBoneIK, KNEE_SOFT, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
+import { FaceActor, type FaceInput } from './face/FaceActor';
+import { restOf } from './face/rest';
+import { FaceRig, loadFaceShapes, readyShapes } from './face/FaceRig';
+import { groomMesh, joinGrooms, readyGroom, type Groom } from './face/groom';
+import { cutFor, faceHairFor } from './face/cuts';
 import { JOINT_INDEX as JI } from './rig';
 import { WeaponRig, handProp, aimBroom, type HandPropKind, type CoverState, type WeaponState } from './weaponRig';
 import type { WeaponKind } from './build/weapons';
@@ -126,6 +131,8 @@ const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('i
 const NECK_SHADE = typeof location !== 'undefined' && location.search.includes('neckshade=') ? +new URLSearchParams(location.search).get('neckshade')! : 0.025;
 /** the lowest point of a garment */
 const hemOf = (P: Float32Array) => { let y = Infinity; for (let i = 1; i < P.length; i += 3) if (P[i] < y) y = P[i]; return y; };
+const NO_FACE = typeof location !== 'undefined' && location.search.includes('noface'), FACE_HAIR = /^groomFace$|brow|beard|moust|shell/i;
+const UNDER_HEAD = new Set(['lead_teddy_ict_a']);
 export class Character {
   readonly object = new THREE.Group();
   desc: CharacterDesc;
@@ -367,13 +374,15 @@ export class Character {
     // packed (ICT) heads draw on their own; with the sheet's hair (the cast's own identities) our hair is conformed to the
     // head's scalp and drawn beside it (the merged head+hair draw reads Rocketbox textures only)
     const packedRB = !!(rb && (rb.meta as { packed?: boolean }).packed);
-    const sepHair = !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
+    // a 1974 cut grown on the head's own scalp (face/groom.ts); ?oldcuts: the hair before it
+    const pick = packedRB && this.rbFit && this.lod <= 1 ? cutFor(this.desc.hero, this.appearance) : null, groom = pick ? readyGroom(pick.cut) : null, shapes = groom ? readyShapes() : null, cutOn = !!(pick && groom && shapes);
+    const sepHair = !cutOn && !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const merge = !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     // a skirt drawn in the body's own mesh (the near ring's kits and our pieces): on skirt bones of its own (build/skirtRig.ts)
     this.skirt?.skeleton.dispose(); this.skirt = null;
     const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near', this.asm.hang) : null;
     if (rig) { const pj = JI.pelvis * 3, J = this.asm.joints, pv = rig.skin.pivot; this.skirt = new SkirtBones(bones, skeleton, [pv[0] - J[pj], pv[1] - J[pj + 1], pv[2] - J[pj + 2]], rig.skin, 0, rig.slots, rig.low); }
-    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
+    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair || cutOn ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
     this.skirtSeat = rig ? { rig, geo: main.geometry, sit: false, hung: { j: new Uint16Array(rig.seated.j.length), w: new Float32Array(rig.seated.w.length) } } : null;
     let hair = hair0;
     // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
@@ -450,13 +459,22 @@ export class Character {
     else if (rb && this.rbFit) {
       tag('head');
       const hm = yield* headMeshSteps(rb, this.rbFit, skeleton, main.bindMatrix, hopts);
-      this.meshes.push(hm);
+      this.meshes.push(hm); this.faceOn = { mesh: hm, head: rb, scale: this.rbFit.s };
       // our skin under the head: wherever it pokes out through the head's skin (above the head's bottom edge, where the
       // band's pull has faded and ICT's thinner neck returns), it is pulled in to 1 mm inside the head, measured on the head
       // as built. Where the head already covers it nothing moves, so no gap opens at the edge (the uniform ?bodyin step
-      // opened the seam test's low cameras). Stitch gate: "our skin in the head's band". OPT-IN (?underhead) until measured on the gate and the seam test
-      if (packedRB && neckS && typeof location !== 'undefined' && location.search.includes('underhead')) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
+      // opened the seam test's low cameras). Stitch gate: "our skin in the head's band". On for Teddy's new head, whose open collar showed our neck in patches through his; on for all it opened edges on Mi-sook and Odessa (neck-seam test). ?underhead = all
+      if (packedRB && neckS && (UNDER_HEAD.has(rb.id) || (typeof location !== 'undefined' && location.search.includes('underhead')))) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
       yield; // (the head)
+      { // brows, moustache, sideburns: grown like the hair, moving with the face (FaceRig.ride)
+        const fh = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, gs = fh?.grow.map(readyGroom), S = readyShapes();
+        if (fh && S && gs!.length && gs!.every((g) => g)) { tag('brows'); const m = groomMesh(joinGrooms(gs as Groom[]), S, rb, hm.geometry.attributes.position.array as Float32Array, this.rbFit.s, { colour: fh.colour, grey: fh.grey, gap: fh.gap }, skeleton, main.bindMatrix, gs!.length > 1 ? 1 : fh.share); m.name = 'groomFace'; m.castShadow = false; this.meshes.push(m); yield; }
+      }
+      if (cutOn) {
+        tag('cut'); const hp = hm.geometry.attributes.position.array as Float32Array, h = this.appearance.hair, gm = groomMesh(groom!, shapes!, rb, hp, this.rbFit.s, { colour: pick!.colour ?? h.color, grey: pick!.grey ?? h.grey, gloss: pick!.gloss, curly: pick!.curly }, skeleton, main.bindMatrix);
+        if (this.outfit.hat) pressUnderHat(gm.geometry.attributes.position.array as Float32Array, this.asm.main, JI.Head, KIND.cloth);
+        this.meshes.splice(1, 0, gm); this.asm.hairNear = null; yield; // (cut)
+      }
       if (sepHair) {
         const hp = hm.geometry.attributes.position.array as Float32Array;
         // authored card hair (MakeHuman CC0, build/mhHair.ts) where the style has one and it is loaded: fitted to our
@@ -515,7 +533,7 @@ export class Character {
       };
     }
     // heads that carry their own scalp-hair weights (ICT) grow the hair from their own scalp
-    if (rb && this.rbFit && !merge && !sepHair && rb.hair) { tag('scalp hair'); const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
+    if (rb && this.rbFit && !merge && !sepHair && !cutOn && rb.hair) { tag('scalp hair'); const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) { sh.name ||= 'scalpHair'; this.meshes.push(sh); } }
     yield; // (hair)
     tag('garments');
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
@@ -559,6 +577,7 @@ export class Character {
     // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
     tag('pack'); yield;
     for (const m of this.meshes) { yield* packVertexBuffersSteps(m.geometry); this.object.add(m); yield; }
+    if (this.faceOn && this.lod === 0) { const l = lashMesh(this.faceOn.mesh, this.faceOn.head); if (l) { this.meshes.push(l); this.object.add(l); } }
     const p = bones[JI.pelvis].position;
     this.restPelvis = [p.x, p.y, p.z];
     this.stats.tris = this.asm.stats.tris + this.asm.stats.hairTris;
@@ -833,6 +852,28 @@ export class Character {
   blockImpact() { void this.animator.play('block_impact', { blendIn: 0.04 }).catch(() => {}); }
   stop() { this.animator.stop(); }
   lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; this.animator.glances = !target; }
+  /** speech, expression and blinks (docs/CUTSCENE_PERFORMANCE.md: ActorFrame.visemes, expr, blinks). The first call loads the face shapes;
+   *  heads without them (Rocketbox, generated) ignore it. Cutscene bodies start by themselves, so nobody stares. ?noface */
+  setFace(f: FaceInput) {
+    (this.faceActor ??= new FaceActor(this.desc.seed, restOf(this.desc.hero))).input = f;
+    const on = this.faceOn; if (!on || this.faceFor === on.mesh || !(on.head.meta as { packed?: boolean }).packed || NO_FACE) return;
+    this.faceFor = on.mesh; this.faceRig = null;
+    void loadFaceShapes(import.meta.env.BASE_URL + 'characters/rb/').then((S) => {
+      if (this.disposed || this.faceFor !== on.mesh || this.faceOn !== on) return;
+      const r = new FaceRig(S, on.mesh, on.head, on.scale); for (const m of this.meshes) if (m !== on.mesh && FACE_HAIR.test(m.name)) r.ride(m); this.faceRig = r;
+    }).catch((e) => console.warn('[characters] face shapes', e));
+  }
+  /** the face's shape weights now (jawOpen, mouthPucker, eyeBlink_L...), null while it has none: checks and tools */
+  get faceWeights(): Readonly<Record<string, number>> | null { return this.faceRig?.weights ?? null; }
+  private faceOn: { mesh: THREE.SkinnedMesh; head: HeadAsset; scale: number } | null = null; private faceFor: THREE.SkinnedMesh | null = null;
+  private faceActor: FaceActor | null = null; faceRig: FaceRig | null = null;
+  private faceLayer(dt: number) {
+    if (this.desc.cine && this.faceOn && this.faceFor !== this.faceOn.mesh) this.setFace(this.faceActor?.input ?? {});
+    if (this.faceActor && this.faceRig && this.faceFor === this.faceOn?.mesh) {
+      const w = this.faceActor.update(dt, [this.bones[JI.eye_l], this.bones[JI.eye_r]]); this.faceRig.set(w);
+      const o = (this.faceOn!.mesh.material as THREE.Material).userData.mouthOpen as { value: number } | undefined; if (o) o.value = Math.min(1, Math.max(0, ((w.jawOpen ?? 0) + 0.5 * ((w.mouthLowerDown_L ?? 0) + (w.mouthUpperUp_L ?? 0)) + 0.35 * (w.mouthFunnel ?? 0) + 0.3 * Math.max(0, (w.mouthSmile_L ?? 0) - 0.4) - 0.04) / 0.16)); // how far the lips part: the light the teeth get
+    }
+  }
   /** Hand IK target in world space; weight blends from the animated hand (0) to the target (1). */
   setHandTarget(side: 'l' | 'r', target: THREE.Vector3 | null, weight = 1) { this.handTargets[side] = target ? target.clone() : null; this.handW[side] = weight; }
   /**
@@ -1131,6 +1172,7 @@ export class Character {
     this.pairIK(dt);
     this.handIK();
     this.lookAtLayer(dt);
+    this.faceLayer(dt);
     this.skirt?.update(this.bones, dt);
     if (this.skirtSeat && this.skirt) { const S = this.skirtSeat, l = this.skirt.lapNow, sit = S.sit ? l > 0.25 : l > 0.6; if (sit !== S.sit) { S.sit = sit; seatSkirt(S.geo, S.rig, sit, S.hung); } }
     // events
@@ -1333,7 +1375,7 @@ export class Character {
     releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
     for (const m of this.meshes) releaseMesh(m);
-    this.skeleton?.dispose();
+    this.skeleton?.dispose(); // a build called off half way has none yet
     this.object.removeFromParent();
     this.listeners = {};
     void _m4;

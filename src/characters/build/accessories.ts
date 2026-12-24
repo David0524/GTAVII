@@ -251,10 +251,11 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
   const seg = ctx.lod === 0 ? 40 : ctx.lod === 1 ? 32 : 16; // (12 at LOD 1 read as 12-sided rims: oversight on board 133)
   const sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];
   for (const eye of [ff.eyeL, ff.eyeR]) {
-    const cx = eye[0] + Math.sign(eye[0]) * 0.002, cy = eye[1] + 0.001; // lenses centred a touch above the pupil (they rode low)
+    const cx = eye[0] + Math.sign(eye[0]) * 0.002, cy = eye[1] + 0.001 - (g.kind === 'half' ? 0.0115 * s : 0); // (half-glasses sit low, the eyes look over them) lenses centred a touch above the pupil (they rode low)
     const pt = (a: number, grow: number): V3 => {
       let ry = h;
       if (g.kind === 'aviator') ry = h * (Math.sin(a) < 0 ? 1.15 : 0.8);
+      if (g.kind === 'half') ry = Math.sin(a) > 0 ? h * 0.22 : h * 0.72;
       if (g.kind === 'catEye' && Math.sin(a) > 0) ry = h * (1 + 0.35 * Math.max(0, Math.cos(a) * Math.sign(eye[0])));
       return [cx + Math.cos(a) * (w + grow), cy + Math.sin(a) * (ry + grow), zf - Math.abs(Math.cos(a)) * 0.006];
     };
@@ -291,7 +292,7 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
     mb.computeNormals(tb, mb.count, ti0);
   }
   // bridge
-  const b0: V3 = [ff.eyeL[0] - w - 0.002, ff.eyeL[1] + h * 0.4, zf + 0.002], b1: V3 = [ff.eyeR[0] + w + 0.002, ff.eyeR[1] + h * 0.4, zf + 0.002];
+  const by = g.kind === 'half' ? -0.0095 * s : h * 0.4, b0: V3 = [ff.eyeL[0] - w - 0.002, ff.eyeL[1] + by, zf + 0.002], b1: V3 = [ff.eyeR[0] + w + 0.002, ff.eyeR[1] + by, zf + 0.002];
   const bb = mb.count, bi0 = mb.indexCount;
   for (const p of [b0, b1]) { mb.vertex(p, null, sj, sw, frameM); mb.vertex([p[0], p[1] - thick * 1.5, p[2]], null, sj, sw, frameM); }
   mb.tri(bb, bb + 1, bb + 2); mb.tri(bb + 1, bb + 3, bb + 2); mb.tri(bb, bb + 2, bb + 1); mb.tri(bb + 1, bb + 2, bb + 3);

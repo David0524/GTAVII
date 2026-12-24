@@ -10,6 +10,8 @@ import { generateAppearance, MIN_STATURE, type FacialHair, type HairStyle } from
 import { generateOutfit, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
 import type { CharacterBuild } from './Character';
+import { GLASSES_OFF } from './face/cuts';
+import { SHEET_TONE, skinAlbedo } from './face/skinTone';
 import { hashString } from './util/rng';
 
 /** the sheets' deep browns are strong colours: worn by a whole face and neck they read as brick (Walter: oversight on board 185). Same lightness, up to a quarter less colour. ?oldbrick */
@@ -90,6 +92,17 @@ export function propsFromText(text: string): string[] {
 /** Reads a wardrobe sentence ("Short-sleeve dress shirt with sweat rings, clip-on tie, plaid sport coat over his arm") into an outfit. */
 /** strict: only the clothes the text names. Otherwise what it leaves out stays from the random draw: a jacket and tie on a man in an
  *  undershirt (the written people, persons.ts; the cast's sheets are still read the loose way). */
+/** the pair of glasses a sheet describes (everyone wore the same brown horn-rims) */
+export function glassesFrom(t: string): Outfit['glasses'] {
+  if (/sunglasses|shades|dark glasses/.test(t)) return { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
+  if (/tinted glasses/.test(t)) return { kind: 'aviator', frame: '#9a9a98', tint: 0.4, scale: 1.1 };
+  if (/cat-?eye (glasses|frames)/.test(t)) return { kind: 'catEye', frame: /red lipstick/.test(t) ? '#16110f' : '#4d1a22', tint: 0, scale: /red lipstick/.test(t) ? 1.12 : 0.95 };
+  if (/half-?glasses|half-?moon|reading glasses/.test(t)) return { kind: 'half', frame: /gold hoops/.test(t) ? '#b08a3a' : /half-/.test(t) ? '#9a9a98' : '#1c1816', tint: 0, scale: 1 };
+  if (/wire-?rim/.test(t)) return { kind: 'clear', frame: '#9a9a98', tint: 0, scale: 0.92 };
+  if (/black-?framed/.test(t)) return { kind: 'horn', frame: '#121112', tint: 0, scale: 0.95 };
+  if (/thick (lenses|glasses)/.test(t)) return { kind: 'horn', frame: '#2a2320', tint: 0, scale: 1.2 };
+  return /glasses|spectacles|bifocals|horn-?rims/.test(t) ? { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.02 } : null;
+}
 /** how light a colour is (0..1) */
 const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
 export function outfitFromText(text: string, seed: number, female: boolean, age: number, strict = false): Outfit {
@@ -169,8 +182,7 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   }
   if (/gloves/.test(t) && !/work gloves|no gloves/.test(t)) o.gloves = colourNear(/glove/) ?? '#e4e0d6';
   { const bc = colourNear(/handbag|purse|pocketbook|\bbag\b/); if (bc) o.bagColor = bc; }
-  if (/sunglasses|shades|dark glasses/.test(t)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
-  else if (/glasses|spectacles|bifocals/.test(t)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
+  o.glasses = glassesFrom(t) ?? o.glasses;
   return o;
 }
 
@@ -206,7 +218,7 @@ function finishCast(o: Outfit, seed: number, text: string): Outfit {
 const OLD_HEAD_SIZE = typeof location !== 'undefined' && location.search.includes('oldheadsize');
 // (Odessa Pruitt keeps 1: in range as she is, and 1.042 opens one edge of her neck seam, tests/neck-seam.test.ts)
 const HEAD_SIZE: Record<string, number> = {
-  carl_mayhew: 1.123, howard_lisle: 1.066, ruth_calloway: 1.022, augie_lomax: 1.012, eleni_varelas: 0.964, jung_ho_baek: 1.058, walter_hollis: 0.984, bernard_ostrow: 1.042, gus_wilkie: 1.104, pat_kearney: 1.056, jimmy_brannock: 1.09, marjorie_kell: 1.018, sam_feld: 1.105, mei_lin_chow: 0.867, lonnie_gage: 1.11, rita_haines: 1.047, claudette_bijou: 1.25, nora_finch: 1.111, mi_sook_baek: 1.001, ricky_vail: 1.053, gordon_whitlock: 1.126, albertine_cho: 1.051, harold_cho: 1.022, pier17_detective: 1.022, lou_ferraro: 1.044, myrna_pelletier: 0.996, marty_fence: 1.013, janos_tibor: 1.08, augustus_kitt: 1.061, ezekiel_barber: 1.068, otto_krause: 1.063, ignatz_hallisey: 0.949, walter_feeney: 0.967,
+  carl_mayhew: 1.163, howard_lisle: 1.024, ruth_calloway: 0.951, augie_lomax: 0.995, eleni_varelas: 0.912, jung_ho_baek: 0.935, walter_hollis: 0.953, bernard_ostrow: 1.042, gus_wilkie: 1.183, pat_kearney: 1.056, jimmy_brannock: 1.124, marjorie_kell: 0.975, sam_feld: 1.105, mei_lin_chow: 0.889, lonnie_gage: 1.162, rita_haines: 1.146, claudette_bijou: 1.31, nora_finch: 1.162, mi_sook_baek: 0.956, ricky_vail: 1.053, gordon_whitlock: 1.189, albertine_cho: 1.051, harold_cho: 1.022, pier17_detective: 1.022, lou_ferraro: 1.044, myrna_pelletier: 0.966, marty_fence: 0.997, janos_tibor: 1.114, augustus_kitt: 1.11, ezekiel_barber: 1.089, otto_krause: 1.063, ignatz_hallisey: 0.865, walter_feeney: 0.925,
 };
 /** colour families, to tell which thing on a sheet a palette colour belongs to */
 const FAMILY: [string, RegExp][] = [['red', /\bred\b|maroon|burgundy|oxblood|wine/], ['blue', /blue|navy|denim/], ['green', /green|olive/], ['yellow', /yellow|gold|mustard/], ['brown', /brown|tan\b|camel|khaki|beige/], ['white', /white|ivory|cream/], ['black', /black/], ['grey', /gr[ae]y/]];
@@ -241,7 +253,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     if (/muscle|strong|broad|powerful|athletic/.test(build)) m.muscle = Math.min(0.9, m.muscle + 0.25);
     if (/soft|gone to fat/.test(build)) m.muscle = Math.max(0.2, m.muscle - 0.1);
     if (a.heightCm) appearance.stature = Math.max(MIN_STATURE, a.heightCm / 100);
-    if (a.skinHex) { appearance.skin.tone = calmTone(a.skinHex.toLowerCase()); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
+    if (a.skinHex) { appearance.skin.tone = SHEET_TONE ? calmTone(a.skinHex.toLowerCase()) : skinAlbedo(a.skinHex.toLowerCase(), /ruddy|flushed|florid/i.test(`${a.skinTone ?? ''}`) ? 0.45 : 0); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; if (SHEET_TONE) appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
     // ancestry from the sheet, not the seed (Odessa, deep brown, was built mostly European and Carmen mostly African): the
     // skin's lightness, and East Asian origins/names. It shapes the face morphs and which pool head matches.
     {
@@ -272,8 +284,8 @@ export function castBuild(e0: CastEntry): CharacterBuild {
   const sheetProps = propsFromText((e.visual?.props ?? []).join(', '));
   const faceGlasses = (o: Outfit) => {
     if (!o.uniform) o.props = [...new Set([...o.props, ...sheetProps])];
-    if (!o.glasses && /sunglasses|shades|dark glasses/.test(faceT)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
-    else if (!o.glasses && /glasses|spectacles|bifocals|wire-?rims|horn-?rims/.test(faceT)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
+    o.glasses ??= glassesFrom(faceT);
+    if (GLASSES_OFF.has(e.id)) o.glasses = null; // (on a chain, in the hair, or for reading: not on the nose)
     return o;
   };
   // "Same, more rumpled", "The same in a lighter grey": the act before's clothes, with what the line adds
