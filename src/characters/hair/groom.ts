@@ -23,7 +23,7 @@ export interface Style {
   /** comb direction at a spot (any vector: it is laid onto the scalp) */ flow: (s: Spot, sc: Scalp) => V3;
   /** height multiplier over the head */ vol?: (s: Spot) => number; /** length multiplier */ len?: (s: Spot) => number;
   /** scalp tone's cover, 0..1 */ cap: (s: Spot) => number; capH?: number;
-  layers: Layer[]; /** 0 dry .. 1 pomade */ shine: number; /** 0 straight .. 1 tight coil: the highlight breaks up */ coil: number;
+  layers: Layer[]; /** 0 dry .. 1 pomade */ shine: number; /** 0 straight .. 1 tight coil: the highlight breaks up */ coil: number; /** how far the tips may trail the head, mm */ sway?: number;
 }
 export interface Groom {
   position: Float32Array; normal: Float32Array; tangent: Float32Array; uv: Float32Array;
@@ -48,13 +48,15 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
   const mm = sc.s / 1000, P: number[] = [], Nn: number[] = [], T: number[] = [], UV: number[] = [], A: number[] = [], I: number[] = [];
   const spot = (d: V3): Spot => ({ d, inside: sc.inside(d), az: sc.az(d), up: sc.up(d), rnd: 0 });
   // ---- the scalp's tone under the hair: a fine grid just over the skin, its cover thinning out toward the hairline
-  if (detail > 0.02) {
-    const E = detail > 0.5 ? 40 : 18, R = detail > 0.5 ? 72 : 32, id = new Int32Array((E + 1) * (R + 1)).fill(-1), cov: number[] = [];
+  // (far away it is lifted to the hair's own height and carries the shape, with a few cards for the outline)
+  const far = detail < 0.05, hi = far ? st.layers.reduce((m, l) => Math.max(m, l.core ? (l.h[0] + l.h[1]) / 2 : 0), 0) : 0;
+  {
+    const E = detail > 0.5 ? 36 : far ? 11 : 16, R = detail > 0.5 ? 60 : far ? 18 : 28, id = new Int32Array((E + 1) * (R + 1)).fill(-1), cov: number[] = [];
     for (let e = 0; e <= E; e++) for (let a = 0; a <= R; a++) {
-      const el = Math.PI / 2 - (e / E) * 2.35, az = (a / R) * 2 * Math.PI, d: V3 = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], s = spot(d);
-      const cv = s.inside > -4 ? clamp(st.cap(s)) * smooth(-2 + 3 * field(d, 14, 3), 9 + 3 * field(d, 22, 5), s.inside) : 0;
+      const el = Math.PI / 2 - (e / E) * 2.62, az = (a / R) * 2 * Math.PI, d: V3 = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], s = spot(d);
+      const cv = s.inside > -4 ? clamp(st.cap(s)) * smooth(1 + 3 * field(d, 14, 3), 17 + 3 * field(d, 22, 5), s.inside) : 0;
       cov[e * (R + 1) + a] = cv; if (s.inside < -14) continue;
-      id[e * (R + 1) + a] = P.length / 3; const p = sc.point(d, (st.capH ?? 0.9) * mm), n = sc.normal(d), f = norm(mad(st.flow(s, sc), n, -dot(st.flow(s, sc), n)));
+      id[e * (R + 1) + a] = P.length / 3; const p = sc.point(d, ((st.capH ?? 0.9) + hi * 0.8 * (st.vol?.(s) ?? 1)) * mm), n = sc.normal(d), f = norm(mad(st.flow(s, sc), n, -dot(st.flow(s, sc), n)));
       P.push(...p); Nn.push(...n); T.push(...f); UV.push(az * 0.09, el * 0.09); A.push(cv, 0, 0.5, 1);
     }
     for (let e = 0; e < E; e++) for (let a = 0; a < R; a++) { const w = R + 1, q = [e * w + a, (e + 1) * w + a, (e + 1) * w + a + 1, e * w + a + 1], v = q.map((k) => id[k]); if (v.some((k) => k < 0) || q.every((k) => !(cov[k] > 0.01))) continue; if (e) I.push(v[0], v[1], v[3]); I.push(v[1], v[2], v[3]); }
@@ -62,12 +64,12 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
   // ---- strand cards
   let card = 0;
   for (const L of st.layers) {
-    const keep = L.core ? Math.max(detail, 0.12) : detail, n = Math.round(L.n * keep), wide = Math.min(3.2, 1 / Math.sqrt(keep));
+    const keep = detail > 0.5 ? detail : L.core ? detail * 1.5 : detail * 0.5, n = Math.round(L.n * keep), wide = Math.min(3.2, 1 / Math.sqrt(keep));
     const segs = Math.max(2, Math.round((L.segs ?? 6) * (detail > 0.5 ? 1 : detail > 0.1 ? 0.55 : 0.35))), turn = rnd() * 6.28;
     for (let k = 0; k < n; k++) {
       if ((k & 31) === 0 && performance.now() - t0 > slice) { yield; t0 = performance.now(); }
       // roots: evenly over the sphere (a golden spiral), each nudged off its place
-      const y = 1 - (k + rnd()) / n * 1.62, rr = Math.sqrt(Math.max(0, 1 - y * y)), g = k * 2.399963 + turn; const j = 1.6 / Math.sqrt(n);
+      const y = 1 - (k + rnd()) / n * 1.82, rr = Math.sqrt(Math.max(0, 1 - y * y)), g = k * 2.399963 + turn; const j = 1.6 / Math.sqrt(n);
       const d0 = norm([Math.cos(g) * rr + (rnd() - 0.5) * j, y + (rnd() - 0.5) * j, Math.sin(g) * rr + (rnd() - 0.5) * j]), s = spot(d0); s.rnd = rnd();
       if (s.inside < -(L.edge ?? 0) + 2.2 * field(d0, 16, 7) || (L.where && rnd() > L.where(s))) continue;
       const len = rg(L.len) * (st.len?.(s) ?? 1), H = rg(L.h) * (st.vol?.(s) ?? 1), w = rg(L.w) * wide * mm, tile = L.tiles[Math.floor(rnd() * L.tiles.length)], cr = rnd(), dep = rg(L.depth ?? [0.5, 1]);
@@ -104,8 +106,8 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
         else { const c = Math.cos(roll), q = Math.sin(roll); S = norm(mad([S[0] * c, S[1] * c, S[2] * c], N, q)); }
         const hw = w * 0.5 * (0.72 + 0.28 * smooth(0, 0.2, t)) * (1 - 0.45 * t * t), V0 = sc.dir(cs[i]);
         // lit as part of a rounded lock on a rounded head, not as a flat card
-        N = norm(mad(N, V0, stand > 0.3 ? 2.2 : R0 ? 0.55 : 0.9));
-        for (const e of [-1, 1]) { P.push(...mad(cs[i], S, hw * e)); Nn.push(...norm(mad(N, S, 0.42 * e))); T.push(...F); const u = (flip ? -e : e) * 0.47 + 0.5; UV.push((col + u) / 8, 1 - (row + clamp(t, 0.004, 0.992)) / 2); A.push(t, dep, cr, 0); }
+        N = norm(mad(N, V0, stand > 0.3 ? 2.2 : R0 ? 0.55 : 2));
+        for (const e of [-1, 1]) { P.push(...mad(cs[i], S, hw * e)); Nn.push(...norm(mad(N, S, (R0 ? 0.42 : 0.2) * e))); T.push(...F); const u = (flip ? -e : e) * 0.47 + 0.5; UV.push((col + u) / 8, 1 - (row + clamp(t, 0.004, 0.992)) / 2); A.push(t, dep, cr, 0); }
         if (i) { const b = base + i * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); }
       }
       card++;

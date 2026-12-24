@@ -914,7 +914,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const ownL = own[0] * 0.3 + own[1] * 0.6 + own[2] * 0.1, far = Math.min(1, Math.max(0, (ownL / Math.max(1e-3, greyL) - 1.05) / 0.2)) * deepK; // (a head photographed dark needs none of it)
   const ratio = tc.rgb.add(0.004).div(vec3(own[0] + 0.004, own[1] + 0.004, own[2] + 0.004)).clamp(0.08, far > 0.01 ? 1.3 : 2.2); // (grey brows keep their grey)
   const tinted = far > 0.01 ? pow(ratio, vec3(1 + 0.8 * far, 1 + far, 1 + far)).mul(vec3(toneL[0], toneL[1], toneL[2])) : tc.rgb.mul(tintU);
-  const skinC = mix(tinted, EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW).mul(packedH ? float(1).sub(attribute('hage', 'float')) : float(1)); // (age folds: the crease's shade, headMeshSteps)
+  const skinC: any = mix(tinted, EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW).mul(packedH ? float(1).sub(attribute('hage', 'float')) : float(1)); // (age folds: the crease's shade, headMeshSteps)
   const neckV = neckU;
   const neckC = neckV.mul(dot(skinC, vec3(0.3, 0.6, 0.1)).div(dot(neckV, vec3(0.3, 0.6, 0.1)).add(1e-4)).clamp(0.6, 1.4));
   // at the seam itself the body colour wins outright (luminance too), so the edge disappears

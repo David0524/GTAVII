@@ -38,19 +38,25 @@ def path(x0, y0, y1, amp, freq, drift, step=.5):
     n = max(4, int((y1 - y0) / step)); v = np.linspace(0, 1, n); ys = y0 + (y1 - y0) * v
     ph = rng.uniform(0, 6.28); return x0 + amp * np.sin(ph + freq * 6.28 * v) + drift * v ** 1.5, ys, v
 
-def straight(count, w=(.7, 1.5), lo=.6, gather=0.0, amp=(.3, 2.2), minlen=0):
-    t = tile()
-    # sub-clumps: strands lean to a few centres, so the card has partings instead of an even comb
-    cen = np.sort(rng.uniform(.1, .9, 6)) * W
-    for k in range(count):
-        z = (k / count) ** 1.0
-        x0 = rng.uniform(.03, .97) * W; e = 1 - abs(x0 / W - .5) * 2
-        L = H * min(.995, rng.uniform(lo, 1.0) * (.8 + .2 * e)); y0 = rng.uniform(0, 6) if k > count * .15 else 0
-        c = cen[np.argmin(abs(cen - x0))]
-        xs, ys, v = path(x0, y0, L, rng.uniform(*amp), rng.uniform(.6, 2.6), rng.uniform(-5, 5))
-        xs = xs + (c - xs) * (.35 * v ** 1.3); xs = xs + (W * .5 - xs) * gather * v ** 1.6
-        wd = rng.uniform(*w) * (1 - .65 * v ** 2)
-        stroke(t, xs, ys, wd * .5, z, rng.beta(2.2, 2.2), rng.uniform())
+def straight(count, w=(.7, 1.5), lo=.5, gather=0.0, amp=(.3, 2.2), clumps=9, base=0.0):
+    """strands gathered in small clumps (1-2 mm on a head): at a metre a pixel is half a millimetre, so what the eye gets is the
+    clumps: their gaps, their uneven ends, one lighter than the next. base: share of loose dark strands under them"""
+    t = tile(); nb = int(count * base)
+    for k in range(nb):
+        x0 = rng.uniform(.04, .96) * W; L = H * rng.uniform(.35, .8); xs, ys, v = path(x0, rng.uniform(20, 110), L, rng.uniform(*amp), rng.uniform(.6, 2.6), rng.uniform(-5, 5))
+        stroke(t, xs, ys, rng.uniform(*w) * (1 - .65 * v ** 2) * .5, .22 * k / nb, .35 * rng.beta(2.2, 2.2) + .08, rng.uniform())
+    cen = (np.arange(clumps) + .5 + rng.uniform(-.32, .32, clumps)) / clumps * .92 + .04; order = rng.permutation(clumps)
+    for q, c in enumerate(cen):
+        e = 1 - abs(c - .5) * 2; Lc = H * min(.99, rng.uniform(lo, 1.02) * (.78 + .24 * e)); tc = float(np.clip(rng.normal(.55, .17), .15, .95)); zc = .3 + .55 * order[q] / clumps
+        rs = rng.uniform(0, 70)  # roots start raggedly, like the ends
+        cd, ca, cf, cp = rng.uniform(-9, 9), rng.uniform(1, 4.5), rng.uniform(.5, 1.5), rng.uniform(0, 6.28); wc = W / clumps * rng.uniform(.75, 1.35); n = max(3, int((count - nb) * .9 / clumps * wc / (W / clumps)))
+        for k in range(n):
+            o = rng.uniform(-.5, .5); y0 = rs + rng.uniform(0, 45); L = Lc * rng.uniform(.72, 1.0); xs, ys, v = path(c * W + o * wc, y0, max(y0 + 30, L), rng.uniform(*amp) * .6, rng.uniform(.6, 2.6), 0)
+            pull = np.clip(ys / Lc, 0, 1) ** 1.4 * .72; xs = xs + (c * W - xs) * pull + ca * np.sin(cp + cf * 6.28 * v) * v + cd * v ** 1.5; xs = xs + (W * .5 - xs) * gather * v ** 1.6
+            stroke(t, xs, ys, rng.uniform(*w) * (1 - .65 * v ** 2) * .5, zc + .12 * (1 - 2 * abs(o)) + .02 * rng.uniform(), np.clip(tc + rng.normal(0, .13), 0, 1), rng.uniform())
+    for k in range(int(count * .08)):
+        L = H * rng.uniform(.4, .98); xs, ys, v = path(rng.uniform(.05, .95) * W, 0, L, rng.uniform(1, 6), rng.uniform(.5, 2), rng.uniform(-14, 14))
+        stroke(t, xs, ys, rng.uniform(.7, 1.2) * (1 - .6 * v) * .5, .97, rng.beta(2.2, 2.2), rng.uniform())
     return t
 
 def smooth(n, k):
@@ -67,7 +73,7 @@ def coil(count, rad, pitch, w=(.8, 1.5), edge=1.0, frizz=1.0):
         a = np.cumsum(np.clip(1 + .75 * frizz * smooth(n, kn), .15, 3)); a = a / a[-1] * turns * 6.283 + rng.uniform(0, 6.28)
         rr = r * np.clip(1 + .8 * frizz * smooth(n, kn), .15, 2.2) * (1 - .3 * v)
         xs = x0 + rr * np.sin(a) + 11 * smooth(n, max(4, int(L / 60))); ys = v * L + rr * .7 * np.cos(a) + 5 * frizz * smooth(n, kn)
-        tone, idn = rng.beta(2.2, 2.2), rng.uniform(); wd = rng.uniform(*w) * (1 - .5 * v)
+        tone, idn = np.clip(rng.normal(.25 + .5 * z, .16), 0, 1), rng.uniform(); wd = rng.uniform(*w) * (1 - .5 * v)
         f = np.cos(a) > -.2  # the front half of each turn sits over the back half
         for m, dz in ((~f, -.12), (f, .05)): stroke(t, xs[m], np.clip(ys[m], 0, H), wd[m] * .5, z + dz, tone, idn)
     return t
@@ -79,10 +85,10 @@ def crop():
         stroke(t, x + lean * v, y + L * v, (1.05 * (1 - .7 * v)) * .5, rng.uniform(), rng.beta(2.2, 2.2), rng.uniform())
     return t
 
-JOBS = [[(straight, (320,), dict(w=(.9, 1.8))), (straight, (320,), dict(w=(.9, 1.8), amp=(.5, 3.2))), (straight, (120,), dict(lo=.5)), (straight, (120,), dict(lo=.5, amp=(.6, 3.6))),
-         (straight, (20,), dict(w=(.6, 1.1), lo=.45, amp=(1, 6))), (straight, (38,), dict(w=(.5, .95), lo=.25, amp=(.3, 2))), (straight, (210,), dict(gather=.86, lo=.7)), (straight, (150,), dict(gather=.95, lo=.6, amp=(.5, 4)))],
-        [(coil, (105, (5, 10), (11, 18)), dict(w=(1, 1.7))), (coil, (105, (4, 9), (9, 16)), dict(w=(1, 1.7))), (coil, (30, (5, 11), (11, 19)), {}), (coil, (18, (6, 13), (12, 22)), {}),
-         (coil, (120, (7, 14), (60, 110)), dict(edge=.6, frizz=.35, w=(1, 1.8))), (coil, (45, (8, 16), (60, 120)), dict(edge=.7, frizz=.4)), (crop, (), {}), (crop, (), {})]]
+JOBS = [[(straight, (300,), dict(w=(.9, 1.8), base=.35)), (straight, (300,), dict(w=(.9, 1.8), amp=(.5, 3.2), base=.35, clumps=7)), (straight, (150,), dict(lo=.4, clumps=6, w=(.9, 1.6))), (straight, (130,), dict(lo=.4, amp=(.6, 3.6), clumps=5, w=(.9, 1.6))),
+         (straight, (16,), dict(w=(1, 1.7), lo=.45, amp=(1, 6), clumps=8)), (straight, (44,), dict(w=(.8, 1.4), lo=.25, amp=(.3, 2), clumps=11)), (straight, (210,), dict(gather=.86, lo=.7, base=.2)), (straight, (150,), dict(gather=.95, lo=.6, amp=(.5, 4), clumps=6))],
+        [(coil, (60, (7, 14), (15, 26)), dict(w=(1.6, 2.8))), (coil, (60, (6, 12), (13, 22)), dict(w=(1.5, 2.6))), (coil, (20, (8, 16), (16, 30)), dict(w=(1.5, 2.6))), (coil, (12, (9, 18), (18, 34)), dict(w=(1.4, 2.4))),
+         (coil, (80, (7, 14), (60, 110)), dict(edge=.6, frizz=.35, w=(1.2, 2.2))), (coil, (34, (8, 16), (60, 120)), dict(edge=.7, frizz=.4, w=(1.2, 2.2))), (crop, (), {}), (crop, (), {})]]
 
 def finish(t):
     f = lambda m: m.reshape(H, SS, W, SS).mean((1, 3))
