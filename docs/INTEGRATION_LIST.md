@@ -9,7 +9,7 @@ Updated with every push. "Newest" is the newest commit on the owner's branch whe
 |---|---|---|---|---|---|---|
 | 0 | Madison Square, W 23rd | exteriors-madison-sq | a83d04358 | yes, KIT 1.3 (454bda82e) | | newer work waits for KIT 1.4; clash in tests/heroInstall.test.ts |
 | 1 | Tenderloin, W 27th to W 33rd, Fifth to Seventh | exteriors-tenderloin-74 | 02e4d2bf3 | no; f22b843f1 merged locally, 02e4d2bf3 with the step after it | 920 + 11 pass | a return visit to W 23rd showed fronts missing; being measured |
-| 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | 346fe561b | no | 843 of 849 + 371 pass; the 4 failures (one test file) since fixed | its turn; three clashes; rooms, engine's shapes and step colliders must land with it (docs/exteriors/HERALD_MERGE.md) |
+| 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | 346fe561b, then the McAlpin's crown 284740bd1 | no | 843 of 849 + 371 pass; the 4 failures (one test file) since fixed | waits for the joint rooms commit. Open with engine: collision shapes (herald_massing.json), Post Office step colliders |
 | 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | e9d66a87c | no | 3166 of 3167, before the last fix | must build houses 64, 1344, 2631, 2653; one full green run; engine's word on two patches |
 | 4 | Fifth and Madison from W 27th, Empire State | exteriors-fifth-74 | 271dc10c7 | no | 812 + 371 pass, 0 fail | its turn; engine's word on landmark_far.patch and stand_out.patch; shopsOff 4369 in the merge |
 | 5 | 42nd St, Bryant Park, Fifth above 35th | exteriors-42nd-74 | 4a09fba65 | no | not given yet | one sha with its test result (on this build); engine's word on its core files, the kit owner's on facade.ts |
@@ -22,7 +22,7 @@ Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): Garment
 |---|---|---|---|---|
 | rooms, Tenderloin and story rooms | interiors-tenderloin | 554d70591 | up to fbde65d8c | one joint sha with interiors 2's room light |
 | rooms, light and story rooms (interiors 2) | interiors-look-74 | 5bd2ab804 | up to 682f65fac | goes into the same joint sha; 13 clashes if taken alone |
-| rooms, Herald | interiors-herald | 4ac5efe5f | no | the same joint sha; goes in with the Herald fronts |
+| rooms, Herald, Tenderloin and Fifth | interiors-herald | b1edfdfee | no | lacks interiors 2's 5bd2ab804; one joint commit asked for; 14 clashes as it is |
 | sound, Tenderloin | audio-tenderloin-74 | b70241ca4 | no | refresh by its owner on this build |
 
 ## Baked light by block (public/data/gi/blocks.json)
