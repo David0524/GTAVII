@@ -288,7 +288,49 @@ function contact(): THREE.Object3D {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 6.3), new THREE.MeshBasicMaterial({ map: tex, color: 0x000000, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.position.y = 0.015; m.userData.fx = true;
   const g = new THREE.Group(); g.add(m); return g;
 }
-const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer, 'prop:clipboard': clipboard, 'fx:rain': rain, 'fx:contact': contact, 'prop:cash_box': cashBox, 'prop:sandwich': sandwich, 'prop:accordion_file': accordionFile, 'prop:ice_blocks': iceBlocks };
+/** A nursery palm in a clay pot (M10's sidewalk): twelve arching fronds of narrow leaflets, one mesh; state = its height in meters. */
+let frond: THREE.BufferGeometry | null = null;
+function palmCrown(): THREE.BufferGeometry {
+  if (frond) return frond; const P: number[] = [], C: number[] = [], I: number[] = []; let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const strip = (pts: THREE.Vector3[], side: THREE.Vector3, w: number[], c: number[]) => { const o = P.length / 3; pts.forEach((q, i) => { for (const k of [-1, 1]) { P.push(q.x + side.x * w[i] * k, q.y + side.y * w[i] * k, q.z + side.z * w[i] * k); C.push(...c); } if (i) { const b = o + i * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); } }); };
+  for (let f = 0; f < 12; f++) {
+    const a = f * 2.4 + rnd() * 0.3, out = 0.3 + 0.36 * ((f * 5) % 12) / 12, dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), across = new THREE.Vector3(-dir.z, 0, dir.x);
+    const top = 0.72 + rnd() * 0.24, at = (u: number) => new THREE.Vector3(dir.x * out * u * u * 1.25, top * (1.42 * u - 0.5 * u * u * u) , dir.z * out * u * u * 1.25), rib = Array.from({ length: 9 }, (_, i) => at(i / 8));
+    strip(rib, across, rib.map((_, i) => 0.008 * (1 - i / 10)), [0.13, 0.17, 0.07]);
+    for (let i = 0; i < 15; i++) for (const k of [-1, 1]) { // leaflets, longest in the middle, drooping at the tip
+      const u = 0.3 + (i / 15) * 0.7, q = at(u), fwd = at(Math.min(1, u + 0.02)).sub(at(u - 0.02)).normalize(), L = 0.2 * Math.sin(0.5 + u * 2.2) + 0.05, d = across.clone().multiplyScalar(k).addScaledVector(fwd, 0.75).normalize(), g = 0.75 + rnd() * 0.5;
+      strip([q, q.clone().addScaledVector(d, L * 0.5).add(new THREE.Vector3(0, 0.012, 0)), q.clone().addScaledVector(d, L).add(new THREE.Vector3(0, -0.05 - rnd() * 0.03, 0))], fwd, [0.005, 0.011, 0.001], [0.05 * g, 0.1 * g, 0.036 * g]);
+    }
+  }
+  frond = new THREE.BufferGeometry(); frond.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); frond.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); frond.setIndex(I); frond.computeVertexNormals(); return frond;
+}
+function palm(state?: string): THREE.Object3D {
+  const g = new THREE.Group(), h = Number(state) || 1.7, clay = new THREE.MeshStandardMaterial({ color: 0x8a4a30, roughness: 0.9 }), pot = 0.2 + h * 0.07;
+  const lathe = new THREE.LatheGeometry([[0.001, 0.01], [0.13, 0], [0.18, pot - 0.06], [0.2, pot - 0.06], [0.205, pot], [0.18, pot], [0.17, pot - 0.03], [0.001, pot - 0.03]].map(([x, y]) => new THREE.Vector2(x, y)), 20); g.add(new THREE.Mesh(lathe, clay));
+  const crown = new THREE.Mesh(palmCrown(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide })); crown.position.y = pot - 0.03; crown.scale.setScalar(h - pot); crown.rotation.y = h * 37; g.add(crown); return g;
+}
+/** A galvanized bucket of gladiolus stems, buds up the stalk; state = the flower's color. */
+function flowerBucket(state?: string): THREE.Object3D {
+  const g = new THREE.Group(), tin = new THREE.MeshStandardMaterial({ color: 0x9aa0a2, roughness: 0.42, metalness: 0.85, side: THREE.DoubleSide }), stem = new THREE.MeshStandardMaterial({ color: 0x35522a, roughness: 0.7 }), petal = new THREE.MeshStandardMaterial({ color: state || '#c8506a', roughness: 0.65, side: THREE.DoubleSide });
+  g.add(new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0.005], [0.12, 0], [0.155, 0.31], [0.163, 0.315], [0.155, 0.325]].map(([x, y]) => new THREE.Vector2(x, y)), 20), tin));
+  const water = new THREE.Mesh(new THREE.CircleGeometry(0.145, 20), new THREE.MeshStandardMaterial({ color: 0x10160f, roughness: 0.05 })); water.rotation.x = -Math.PI / 2; water.position.y = 0.25; g.add(water);
+  const n = 16, buds = 9, cane = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0035, 0.005, 0.85, 5).translate(0, 0.425, 0), stem, n), bloom = new THREE.InstancedMesh(new THREE.ConeGeometry(0.028, 0.055, 6, 1, true).rotateX(Math.PI).translate(0, 0.0275, 0), petal, n * buds), o = new THREE.Object3D(), tip = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const a = i * 2.4, r = 0.028 * Math.sqrt(i), lean = 0.05 + r * 1.5; o.position.set(Math.cos(a) * r, 0.05, Math.sin(a) * r); o.rotation.set(Math.sin(a) * lean, 0, -Math.cos(a) * lean); o.scale.setScalar(1); o.updateMatrix(); cane.setMatrixAt(i, o.matrix); const M = o.matrix.clone(), q = new THREE.Object3D();
+    for (let b = 0; b < buds; b++) { tip.set(0, 0.46 + b * 0.044, 0).applyMatrix4(M); q.position.copy(tip); q.rotation.set(0, 0, 0); q.rotateY(b * 2.6 + i); q.rotateX(0.9); q.scale.setScalar(1.15 - b * 0.085); q.updateMatrix(); bloom.setMatrixAt(i * buds + b, q.matrix); } }
+  g.add(cane, bloom); return g;
+}
+/** A garden hose left across the sidewalk, from the shop to a loose coil at the origin; +z is the way it comes from. */
+function hose(): THREE.Object3D {
+  const pts: THREE.Vector3[] = []; for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 5, r = 0.2 + 0.025 * Math.sin(i * 1.9); pts.push(new THREE.Vector3(Math.cos(a) * r, 0.012 + 0.006 * i / 10, Math.sin(a) * r)); }
+  for (const [x, z] of [[0.05, 0.6], [0.32, 1.1], [0.12, 1.7], [-0.1, 2.3], [0, 3.0]]) pts.push(new THREE.Vector3(x, 0.012, z));
+  return new THREE.Group().add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 260, 0.011, 7), new THREE.MeshStandardMaterial({ color: 0x24452c, roughness: 0.45 })));
+}
+/** Hosed sidewalk: the stone darker and shining, with a ragged edge; state = its width in meters. */
+function wetPatch(state?: string): THREE.Object3D {
+  const w = Number(state) || 3, map = canvasTex(256, 256, (x) => { x.clearRect(0, 0, 256, 256); let s = 5; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 90; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 78, R = 14 + r() * 24, X = 128 + Math.cos(a) * d, Y = 128 + Math.sin(a) * d, gr = x.createRadialGradient(X, Y, R * 0.6, X, Y, R); gr.addColorStop(0, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(X - R, Y - R, R * 2, R * 2); } });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.7), new THREE.MeshStandardMaterial({ map, color: 0x0c0d0f, transparent: true, opacity: 0.62, roughness: 0.06, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.rotation.x = -Math.PI / 2; m.position.y = 0.006; m.userData.fx = true; return new THREE.Group().add(m);
+}
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer, 'prop:clipboard': clipboard, 'fx:rain': rain, 'fx:contact': contact, 'prop:cash_box': cashBox, 'prop:sandwich': sandwich, 'prop:accordion_file': accordionFile, 'prop:ice_blocks': iceBlocks, 'prop:palm': palm, 'prop:flower_bucket': flowerBucket, 'prop:hose': hose, 'fx:wet': wetPatch };
 
 /** Split a scene's props: the ones built here, and the rest (for the engine). */
 export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {

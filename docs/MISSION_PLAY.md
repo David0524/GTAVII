@@ -5,9 +5,11 @@ Branch `claude/mission-play-74`. Split (oversight, 24 Dec): gameplay has M1, M2,
 
 ## The set that is played
 
-Since 24 Dec, 01:40 UTC: gameplay's shared set, branch `claude/gameplay-74-set`, listed in `docs/requests/SET.md` (set 1, 5913740a: patches to 84).
-On top of it here: `learn()` fix (bea1dcaa), Teddy's head fix (characters 65f1d0c5), "Navarro" for "Ptl." in subtitles.
-Before that: a368d8d9 on this branch (patches to 82), which M3's run 3 still plays.
+Since 24 Dec, 11:30 UTC: gameplay's set 3b, plus the fixes made here: who comes along after somebody is followed (99a18fc4a), a refuge right beside
+the start of a chase stays shut until 60 m away (7ace834d1), Teddy's head (characters 65f1d0c5), "Navarro" for "Ptl." in subtitles.
+M3 run 6 and M5 run 4 play c59787eb; M6 and M7 run 1 play set 4 (gameplay af0c1c457, on engine 619a1846) with narrative 21fd4fa63 on top.
+Verdicts reached before set 4 get a short repeat on it.
+Before that: set 1 (5913740a), and a368d8d9 on this branch, which M3's run 3 played.
 
 ## Checks of a368d8d9 (those of the shared set are in SET.md)
 
@@ -31,56 +33,14 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 ## Missions
 
-| Mission | State |
-|---|---|
-| M3 Hack | **played through, not passed.** Run 5 (`docs/bot_runs/m03_r5`, board `shots/missions/m03_r5_board.jpg`): start to payout in one run, no jump, race lost; race won in run 4. Open: the speaker is not seen at o5, o6c and o8 (camera, gameplay); Navarro not in uniform (characters); no "Get in" prompt at the cab and a hint with the wrong key (UI); Delroy's hair through his cap. Not done: a failure with Retry looked at closely, quit and Continue |
-# Mission play: M3 and M5 to M12
-
-Branch `claude/mission-play-74`. Split (oversight, 24 Dec): gameplay has M1, M2, M4 and the shared mission code; this chat M3 and M5 to M12; `claude/mission-play-74-b` M13 to M22; `claude/mission-play-74-c` M23 to the end and the side missions.
-"Passed" means one single run with no skipped step, no jump, and every picture looked at and right.
-
-## The set that is played
-
-| Part | Commit |
-|---|---|
-| engine | d8ce430f |
-| gameplay (merged) | 867aab13 |
-| interiors | a47533dd |
-| sim | 750b1cd0 |
-| crowd (brings characters 792250e2e) | c3077b8a |
-| narrative | 64a26b11 |
-| UI and cutscenes (brings gameplay's patches up to 62) | a42eeb91 |
-| gameplay patches on top | 63 to 82 |
-
-Merged in this order onto the engine. Conflicts, and what was kept:
-- `IK.ts`, `CrowdRenderer.ts`, `src/gameplay/**`: this side (newer versions of the same fixes; `src/gameplay` is identical to the gameplay branch).
-- `PlayerController.teleport`: both sides' resets.
-- `src/main.ts`, mission host: UI's `scene:` line and the newest patch's `stage:` line.
-
-Game code of the set: a368d8d9. Do not use crowd 58416a8b7 (withdrawn).
-
-## Checks of the set
-
-| Check | Result |
-|---|---|
-| `tsc --noEmit` | clean |
-| Scene check, all | 124 of 124 indoor scenes clean |
-| Street scene check, all | 133 of 135 street scenes clean. M25 o4: Mayhew is to sit in his car and stands. M26 o7: Gus Wilkie out of the picture from one side of four |
-| `src/gameplay/tests` (before patches 81 and 82) | 398 of 398 |
-| `tests/` (before patches 81 and 82) | 578 of 580, no failures; the other two are listed TODOs |
-
-## The bot
-
-`BOT_PLAY=1 BOT_FAIR=1 node tools/gameplay/storyRun.cjs <tree> <out> 3 3 90`. Without `BOT_FAIR` it jumps to the finish of a race.
-Changed here on 23 Dec, because these jumps were not written down and a mission could end as "PLAYED" with them:
-- `enter_vehicle`: it walks to the car's door and presses F. It was put beside the car.
-- the mission's giver: it walks the last 14 m to them. It was put beside them.
-- `photo`: it walks to the place and round the subject. It was put 11 m from it.
-If the walk fails, the old way is used and written as JUMPED.
-Gameplay took this and made the way to a mission's start walked too (55031563). Cars are driven by the sim's debug driver, not by a player's hands.
-
-## Missions
-
-| Mission | State |
-|---|---|
-| M3 Hack | no verdict. First full run crashed on the way to Delroy (memory). Debug run 2 (`docs/bot_runs/m03_dbg2`, board `shots/missions/m03_dbg2_board.jpg`): steps o1 to o5 seen, race won without a jump, one jump at o5. Full run 2 is on |
+| Mission | Verdict | What is wrong or missing | Record |
+|---|---|---|---|
+| M3 Hack | plays through, **not passed** | Played start to end in one run with quit and Continue in the race; race won and lost; Retry seen. Three looks open: the fare hidden behind Teddy at o6c, Delroy's gray hair through his cap, Navarro's pale trousers | run 7, `m03_r7` |
+| M5 Contact Sheet | plays through, **not passed** | Run 7: 15 of 15 steps, no jump, the escape won. Run 8: quit and Continue in the middle of the tail works. The hotel picture failed there: Lisle went round by three crossings instead of up to Mayhew (measured, fixed, tested in the real street, not yet seen). Lisle's lunch has no window counter | run 7, `m05_r7`; run 9 plays |
+| M6 The Club | plays through, **not passed** | Brannock without shoes, coat and car; Marcus not seen at the service door; Tina inside Brannock (fixed, not yet seen); second answer not played | run 1, `m06_r1` |
+| M7 Yes | plays through, **not passed** | Vic Prentiss (o1) and Kearney (o5) not seen while they talk; answers 2 and 3 not played | run 1, `m07_r1` |
+| M8 Back Stairs | not played | The roof chase cannot be climbed yet; list with engine and interiors since 24 Dec, 11:46 UTC | |
+| M9 Independence Day | plays through, **not passed** | Run 2: every step in one run, no jump, no Retry; the shootout is won with the gun. Pictures: faces nearly black in the night talks (o2, o7); Delphine hidden behind the booth's back (o4); Lonnie stood at Delphine's elbow in the scene she watches from afar (fixed, waits for content's `watch`, not yet seen); the last scene's card says 10:40 P.M. at 4:37 in the morning. Second answers, quit and Retry still to play | run 2, `m09_r2` |
+| M10 Five A.M. | **not passed** | Checked from the van on (run 4, not a full run): the van stands 2 m from where he needs it and the camera is behind it, not inside (both seen); lost brawl, Retry back at its start with the money as it was; to the end. Two Mrs. Baeks at the shop, and faces tiny when he talks out of the van (both fixed, not yet seen). A full run, and winning the race, still to play | run 3, `m10_r3`; `m10_r4_van` |
+| M11 Tax Day | plays through, **not passed** | A side job was in the way at the start; the escape (o4) was very short, 35 m | run 1, `m11_r1` |
+| M12 Lunch Counter | plays through, **not passed** | Run 2: all steps, with one Retry: Delphine was knocked out on the walk, cause unknown. Calloway's hair (hair chat); camera behind her while she speaks at the curb. The other answer not played | run 2, `m12_r2` |

@@ -1,0 +1,12 @@
+{
+  "id": "dlg.side_wanted_1971_3",
+  "context": "The post office wall, W 33rd & 8th (Teddy).",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "They painted the wall over. You can still see where the faces were."
+    }
+  ]
+}

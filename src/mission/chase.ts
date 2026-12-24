@@ -7,7 +7,7 @@ import { chaseOutcome } from '../gameplay/missions/runtime';
 export type Pt = { x: number; z: number };
 /** catch: get hold of him. tail: stay with him, unseen where content says so. shake: get away from him. race: be there first. */
 export type ChaseKind = 'catch' | 'tail' | 'shake' | 'race';
-export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number; /** he drives to win, not carefully */ race?: boolean; /** how good he is (sim 23703d97): easy in the first act */ level?: 'easy' | 'normal' | 'hard' }
+export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** m/s at a run (else the sim's own) */ speed?: number; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number; /** he drives to win, not carefully */ race?: boolean; /** how good he is (sim 23703d97): easy in the first act */ level?: 'easy' | 'normal' | 'hard' }
 export interface AgentState { x: number; z: number; distance: number; visible: boolean; unseenS: number; closeS: number; notice: number; state: string; /** the player has brought him down; undefined: nobody here can be tackled */ tackled?: boolean }
 export interface ChaseObjective {
   type: string; to?: string; target?: string; from?: string | string[]; radius?: number; seconds?: number; vehicleAllowed?: boolean; invert?: boolean;
@@ -18,7 +18,13 @@ export interface ChaseObjective {
 export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
 
 /** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
-const START = { catch: 12, tail: 18, shake: 18, shakeCar: 45, race: 12 } as const;
+// shake: he runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
+const START = { catch: 12, tail: 18, shake: 28, shakeCar: 45, race: 12 } as const;
+/** An escape on foot, how fast he runs by the job's difficulty (m/s). The player does 6 for the 5 to 9 s his wind lasts and 3.4 after that; one who ran
+ *  5.4 without ever tiring had everybody within twenty seconds (tools/gameplay/escapeProbe.ts) */
+export const ESCAPE_RUN: Record<'easy' | 'normal' | 'hard', number> = { easy: 4.2, normal: 4.6, hard: 5 };
+/** a safe place this near at the start is shut to him, until he has got this far from it */
+const SHUT_M = 35, REOPEN_M = 60;
 /** an escape on foot: this near for CHASE.caughtSec and they have him */
 const GRABBED_M = 2.5;
 /** a tail: this much past `keepWithinM`, or out of sight beyond it for this long, and he is lost */
@@ -36,14 +42,13 @@ export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt
   const mid = where(o.midCheckpoint?.at), dest = where(o.race?.to ?? o.to) ?? (kind === 'tail' ? after : null), route = [mid, dest].filter((p): p is Pt => !!p);
   const car = kind === 'race' || who.startsWith('vehicle_role.') || (kind === 'shake' && !!o.vehicleAllowed);
   // he starts on the side he is heading for (a pursuer: on the side the player is coming from)
-  const to = route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
+  const open = kind === 'shake' ? (o.safeZones ?? []).map((r) => where(r)).find((q): q is Pt => !!q && Math.hypot(q.x - at.x, q.z - at.z) > SHUT_M) : undefined; // never between him and the refuge he is to run to
+  const to = open ?? route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
   const off = kind === 'shake' ? -(car ? START.shakeCar : START.shake) : START[kind];
   return { kind, dest, safe: (o.safeZones ?? []).map((r) => where(r)).filter((p): p is Pt => !!p),
     spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
 }
 
-/** a safe place this near at the start is shut to him, until he has got this far from it */
-const SHUT_M = 35, REOPEN_M = 60;
 /** the refuge to mark: the first that is open to him */
 export const refuge = (c: Chase): Pt | undefined => c.safe.find((p) => !c.shut?.includes(p)) ?? c.safe[0];
 export type ChaseEnd = 'done' | 'lost' | 'caught' | 'spotted' | 'rivalFirst' | null;

@@ -11,7 +11,7 @@ const { formatReady } = await import('../../src/characters/format.ts'), { JOINT_
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 const DT = 1 / 60, HALF = 0.045;
 type P2 = [number, number];
 const segD = (a: P2, b: P2, c: P2, d: P2) => {

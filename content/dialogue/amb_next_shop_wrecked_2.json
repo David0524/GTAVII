@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_shop_wrecked_2",
+  "context": "The day after, near where it happened.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.lunch_counter_regular",
+      "emotion": "plain",
+      "text": "They broke the man's window.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "plain",
+      "text": "And that's why I don't have one.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

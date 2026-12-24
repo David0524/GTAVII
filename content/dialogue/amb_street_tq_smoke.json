@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tq_smoke",
+  "context": "Two office workers looking up at the big signs.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "wistful",
+      "text": "That sign used to blow real smoke. My father held me up to see it.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "dry",
+      "text": "Now the whole street does it for free.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

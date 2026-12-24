@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_floor11_hotplate",
+  "context": "Two open doors across the corridor, both for the draft.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "suspicious",
+      "text": "I smell onions. We're not allowed onions.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "innocent",
+      "text": "It's my aftershave.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

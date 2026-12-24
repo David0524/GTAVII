@@ -49,13 +49,20 @@ export function carTalk(ray: Ray, c: P, at: P): P | null {
 const NEAR_SPEAKER = 4.6;
 /** Where the camera looks when he has been set down somewhere (out of an elevator: a wall or the car's doors at his back): the way he faces, or as
  *  little off it as gives the lens room to have him in the picture. */
-export function arrivalYaw(ray: Ray, p: P, heading: number): number {
+/** `reach`: how far behind him the lens will hang (m) */
+export function arrivalYaw(ray: Ray, p: P, heading: number, reach = 3): number {
   let best = heading, top = -1;
   for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.57, -1.57, 2, -2, 2.6, -2.6]) {
-    const y = heading + k, arm = Math.min(...[-0.12, 0, 0.12].map((o) => ray(p.x, p.y + 1.45, p.z, Math.sin(y + o), 0.05, Math.cos(y + o), 3) ?? 3)), score = arm - Math.abs(k) * 0.35;
+    const y = heading + k, arm = Math.min(...[-0.12, 0, 0.12].map((o) => ray(p.x, p.y + 1.45, p.z, Math.sin(y + o), 0.05, Math.cos(y + o), reach) ?? reach)), score = Math.min(3, arm) - Math.abs(k) * 0.35 - (arm > 1.2 ? Math.min(1, beside(ray, p, y, arm)) : 1.2);
     if (score > top + 0.05) { top = score; best = y; }
   }
   return best;
+}
+/** what stands at the sides of the lens, near enough to fill part of the picture: 0 for nothing, 0.4 for each of six looks that is blocked within 2.4 m
+ *  (the opening gave the player a view whose left sixth was the pale column beside the lens) */
+function beside(ray: Ray, p: P, y: number, arm: number): number {
+  const r = arm - 0.15, x = p.x + Math.sin(y) * r + Math.cos(y) * 0.4, z = p.z + Math.cos(y) * r - Math.sin(y) * 0.4; let n = 0;
+  for (const a of [0.35, 0.6, 0.85, -0.35, -0.6, -0.85]) if (ray(x, p.y + 1.55, z, -Math.sin(y + a), 0, -Math.cos(y + a), 2.4) !== null) n++; return n * 0.4;
 }
 /** how far apart the lead and the other stand in the picture (tangent; to the right is plus), by a lens `r` behind the lead and `sh` over his right
  *  shoulder that looks `k` past the other */
@@ -75,4 +82,25 @@ export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly numb
     if (score > top + 0.4) { top = score; best = q; } if (q.whole && q.lead && q.arm >= 2.4) break;
   }
   return best ?? look(ray, p, at, to, s * want(s));
+}
+
+/** a ray (flat, from x, z along ax, az; `hit`: what the walls gave) against thin upright things: metres to the first, else `hit` */
+export function firstPole(poles: readonly { x: number; z: number; r: number }[], x: number, z: number, ax: number, az: number, hit: number | null, len: number): number | null {
+  const L = Math.hypot(ax, az); if (L < 1e-6) return hit; let best = hit;
+  for (const q of poles) {
+    const dx = q.x - x, dz = q.z - z, t = (dx * ax + dz * az) / (L * L), off = Math.abs(dx * az - dz * ax) / L; if (t <= 0 || t > (best ?? len) || off > q.r) continue;
+    best = t;
+  }
+  return best;
+}
+
+/** the two see each other's faces: some camera seeing him is not enough (M17: Nick talked with Eleni through the wall between their offices) */
+export function eyeToEye(ray: Ray, p: P, at: P): boolean {
+  const dx = at.x - p.x, dz = at.z - p.z, L = Math.hypot(dx, dz); return L < 0.6 || ray(p.x, p.y + 1.55, p.z, dx / L, 0, dz / L, L - 0.4) === null;
+}
+
+/** seen from `cam` the lead stands in front of the other: less than half of each of them apart in the picture */
+export function hides(cam: { x: number; z: number }, p: P, at: P): boolean {
+  const a = { x: p.x - cam.x, z: p.z - cam.z }, b = { x: at.x - cam.x, z: at.z - cam.z }, A = Math.hypot(a.x, a.z) || 1, B = Math.hypot(b.x, b.z) || 1; if (B < A) return false;
+  return Math.abs(Math.atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z)) < Math.atan(0.24 / A) + Math.atan(0.12 / B);
 }

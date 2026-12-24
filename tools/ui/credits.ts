@@ -22,6 +22,9 @@ out.push({ name: 'Fonts: TeX Gyre Heros, Heros Cn, Schola, Cursor (subsets renam
 out.push({ name: 'Font: Libre Franklin, The Libre Franklin Project Authors', version: 'latin subset, weights 500–900', licence: 'OFL-1.1', text: fs.readFileSync(path.join(ROOT, 'public/fonts/OFL-LibreFranklin.txt'), 'utf8').trim() });
 // the other streams' shipped notices (licence obligations; register: docs/licenses/ASSETS.md)
 const file = (name: string, version: string, licence: string, rel: string) => { const f = path.join(ROOT, rel); if (fs.existsSync(f)) out.push({ name, version, licence, text: fs.readFileSync(f, 'utf8').trim() }); else console.warn(`missing ${rel}`); };
+file('Font: Liberation Sans', 'letters drawn into signs and props', 'OFL-1.1', 'public/fonts/OFL-Liberation.txt');
+// run in the game though package.json lists them for the build (src/world/meshBuilder.ts, src/characters/crowd/)
+for (const [n, f] of [['earcut', 'LICENSE'], ['meshoptimizer', 'LICENSE.md']]) file(n, JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules', n, 'package.json'), 'utf8')).version, n === 'earcut' ? 'ISC' : 'MIT', `node_modules/${n}/${f}`);
 file('Font: Patrick Hand', 'latin subset', 'OFL-1.1', 'public/fonts/OFL-PatrickHand.txt');
 file('Font: Caveat', 'latin subset, weights 400–700', 'OFL-1.1', 'public/fonts/OFL-Caveat.txt');
 file('Font: Cedarville Cursive', 'latin subset', 'OFL-1.1', 'public/fonts/OFL-Cedarville.txt');

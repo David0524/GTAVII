@@ -1,0 +1,42 @@
+{
+  "id": "dlg.side_buckwheat_3",
+  "context": "Hanyang House. Three bowls with ice in the broth. Mi-sook Baek at the table, Mrs. Noh standing.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.noh_bok_soon",
+      "emotion": "firm",
+      "text": "Sit. A little vinegar. Not like that. Like this."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "low",
+      "text": "She's been three years in this kitchen. I've never seen her taste her own food."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.noh_bok_soon",
+      "emotion": "still",
+      "text": "Yes."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.noh_bok_soon",
+      "emotion": "quiet",
+      "text": "No. It was colder there. We ate it in winter, on the warm floor, with the door open."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "gentle",
+      "text": "Sit with us, Mrs. Noh."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.noh_bok_soon",
+      "emotion": "quiet",
+      "text": "Later. There are four more tables."
+    }
+  ]
+}

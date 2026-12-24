@@ -1101,7 +1101,7 @@
      "id": "f1",
      "speaker": "char.teddy_arce",
      "emotion": "winded",
-     "text": "Over the wall and gone. He's done this roof before."
+     "text": "Around the corner and gone. He knows which corners."
     },
     {
      "id": "f2",
@@ -1115,7 +1115,7 @@
      "id": "r1",
      "speaker": "char.teddy_arce",
      "emotion": "focused",
-     "text": "Tar roofs, August heat. He'll slip before I quit."
+     "text": "August heat, and he smokes. He'll quit before I do."
     }
    ]
   },
@@ -1398,7 +1398,26 @@
      "id": "r1",
      "speaker": "char.ignatz_hallisey",
      "emotion": "urgent",
-     "text": "He's got my birds in a laundry sack! The roofs! Again!"
+     "text": "He's got my champion in a shoebox! Down Eighth! Again!"
+    }
+   ]
+  },
+  "mission.side_night_owl_special#o3": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.cab_driver",
+     "emotion": "dry",
+     "text": "You lost a man in that hat?"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.cab_driver",
+     "emotion": "helpful",
+     "text": "He's walking up Ninth. Look for the hat, not the man."
     }
    ]
   },
@@ -1665,6 +1684,44 @@
      "speaker": "char.teddy_arce",
      "emotion": "grim",
      "text": "Same rats. I think that one remembers me."
+    }
+   ]
+  },
+  "mission.side_october_envelope#o2": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.rita_haines",
+     "emotion": "amused",
+     "text": "That's the ceiling, sugar. We're lower."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.claudette_bijou",
+     "emotion": "patient",
+     "text": "Everybody sit back down. She wants it right."
+    }
+   ]
+  },
+  "mission.side_october_envelope#o2n": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.claudette_bijou",
+     "emotion": "dry",
+     "text": "You got my elbow, Delphine. It's a good elbow."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.rita_haines",
+     "emotion": "warm",
+     "text": "Squeeze in, ladies. The bar can wait."
     }
    ]
   },

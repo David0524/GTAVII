@@ -9,6 +9,12 @@
       "text": "Del! Rule twelve: there is no rule twelve. I'm tired of rules."
     },
     {
+      "id": "l1p",
+      "speaker": "char.delphine_moore",
+      "emotion": "noticing",
+      "text": "You haven't touched your pie. Most nights you finish mine."
+    },
+    {
       "id": "l2",
       "speaker": "char.delphine_moore",
       "emotion": "quiet",
@@ -37,6 +43,12 @@
       "speaker": "char.delphine_moore",
       "emotion": "cold",
       "text": "Rule seven: nobody guards my money but me. Excuse me."
+    },
+    {
+      "id": "l7",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Lose him in the crowd at Seventh, then double back. Ray Bauer has an arcade."
     }
   ]
 }

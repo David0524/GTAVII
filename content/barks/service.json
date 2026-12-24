@@ -304,6 +304,141 @@
       "context": "complain",
       "emotion": "dry",
       "text": "Somebody ought to tell that one the block's closed."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Hot soup! HOT soup! It was hot soup!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "That's coming out of my check! You know what my check IS?"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Behind you! It means BEHIND YOU!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "I carry four plates past forty people. You can carry yourself."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Coming through means me."
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Tray! Tray! Oh, thank God. Tray."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Double shift. If I fall down, I'm staying down."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "We're closed. You can tell by how I'm lying on the sidewalk."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "weary",
+      "text": "Watch the feet. They've been on since six."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Everybody wants a window table. Nobody wants the one that leaks."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain. That's thirty coffees and one tip."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Mop's by the door. Mop's always by the door."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "They come in to get dry, and I'm the one who's soaked."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! Kitchen! Everybody in the kitchen!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Register's open! It's open! It sticks, give it a kick!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Smile. Keep pouring. Somebody go out the back."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I make a dollar ten an hour! I'm not dying for a dollar ten!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Not the good glasses! Oh, God. Not me, either!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Down! Behind the counter! Mind the fryer!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That's a gun! Table six, under table six!"
+    },
+    {
+      "context": "shot",
+      "emotion": "whispering",
+      "text": "Turn the sign around. We're closed. We're so closed."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Outside! We just got those chairs back!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "And neither one of them's paid."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Whoa! Watch the pie! Watch the PIE!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Bring me a wet towel and a glass of water! No charge!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hey. Hey, hon. Stay awake. What'll you have? Tell me anything."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Somebody fell! Somebody's down out front!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

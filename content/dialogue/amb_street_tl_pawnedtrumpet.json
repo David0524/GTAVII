@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tl_pawnedtrumpet",
+  "context": "Two musicians outside a loan office.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "sheepish",
+      "text": "I hock the horn Monday and buy it back Friday. It costs me two bucks a week.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "thoughtful",
+      "text": "Cheaper than a storage room. And it can't practice at night.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

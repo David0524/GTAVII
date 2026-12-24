@@ -440,6 +440,151 @@
       "context": "bad_driving",
       "emotion": "gruff",
       "text": "Do that again and I'll finish my coffee on your windshield."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "You want to dance? I'm off at six!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "This is Ninth Avenue. We bump back."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Mind the crate. Mind the fella under the crate."
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Holy Mother! I've got a cake here!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "There's a man on nights in every building here. You just woke them all."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Walk soft. My brother-in-law's asleep on that fire escape."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "dry",
+      "text": "You lost, or just heavy?"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Fish on ice, and now ice on fish. Lovely."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Get the tomatoes in! Leave the turnips, nobody steals a turnip!"
+    },
+    {
+      "context": "rain",
+      "emotion": "cheerful",
+      "text": "It washes the avenue. God knows we won't."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "My mother says it's angels. My mother never saw this gutter."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! In the butcher's! Go, go, in the butcher's!"
+    },
+    {
+      "context": "gun",
+      "emotion": "dry",
+      "text": "My uncle had one like that. Had an uncle, too."
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Eyes on your shoes. We all saw our shoes."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Not in front of the church! Go across the street!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I've got sausages! Take the sausages!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "The produce! You're in the PRODUCE!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "Forty crates of peaches! Do you know what a peach COSTS?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Into the doorway! In! In! Suck it in!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Parked like a truck at the docks. My cousin's a truck at the docks."
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Away from the window! Pop! Away from the WINDOW!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That came from the avenue! Everybody off the stoop!"
+    },
+    {
+      "context": "shot",
+      "emotion": "dry",
+      "text": "Not a firecracker. The Fourth's when we get firecrackers."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Take it to the lot! Ma's got the window open!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "I had that same fight. Same corner. Same tooth."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Hey! Hey! Somebody hold somebody's coat!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Who is it? Is it one of ours? Turn the head, gentle. Who is it?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Get a blanket. Get Mrs. Doyle, she was a nurse. Go!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hold on, friend. Help's coming. Slow, but it's coming."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

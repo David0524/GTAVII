@@ -36,10 +36,16 @@ export interface CharacterFactoryLike {
 
 /** The bit parts: men narrative describes only as an archetype, whose random build came out as a shopper with a handbag. Small cast sheets of our own. */
 const man = (id: string, age: number, skinHex: string, hair: string, hairHex: string, wardrobe: string) => ({ id, name: id, gender: 'male', age, appearance: { skinHex, skinTone: '', hair, hairHex, wardrobeByAct: { act1: wardrobe } } });
+const woman = (id: string, age: number, skinHex: string, hair: string, hairHex: string, wardrobe: string) => ({ ...man(id, age, skinHex, hair, hairHex, wardrobe), gender: 'female' });
 export const EXTRAS = [
+  woman('npc.club_member:0', 34, '#8A5A3C', 'Black afro', '#1C1814', 'Rust turtleneck, tan trousers'),
+  woman('npc.club_member:1', 29, '#D2A183', 'Long brown hair', '#4A3626', 'Green blouse, denim skirt'),
+  woman('npc.club_member:2', 41, '#C99A78', 'Short black hair', '#1C1814', 'Cream blouse, brown trousers, cardigan'),
   man('npc.ice_house_worker:0', 44, '#8A5A3C', 'Short black hair', '#1C1814', 'White undershirt, brown trousers, black rubber apron, flat cap'),
   man('npc.ice_house_worker:1', 31, '#C99A78', 'Short brown hair', '#4A3626', 'Blue work shirt with rolled sleeves, tan trousers'),
   man('npc.prentiss_mover:0', 36, '#D2A183', 'Short brown hair', '#5A4430', 'Tan work shirt with rolled sleeves, brown trousers'),
+  man('npc.park_sleeper:0', 58, '#B98A67', 'Gray hair', '#8A857C', 'Brown suit jacket, white undershirt, charcoal trousers'),
+  man('npc.park_sleeper:1', 47, '#8A5A3C', 'Short black hair', '#1C1814', 'Olive work jacket, tan trousers, flat cap'),
   man('npc.prentiss_mover:1', 29, '#B98A67', 'Black curly hair', '#1C1814', 'Green work shirt with rolled sleeves, charcoal trousers'),
 ];
 /** the nth part of that kind in a scene */
@@ -111,6 +117,7 @@ const part = cast.startsWith('npc.') ? partOf(cast, [...live.values()].map((q) =
     },
     /** the body itself (the check rig reads its face) */
     body(id: string) { return live.get(id)?.ch ?? null; },
+    show(id, on) { const a = live.get(id); if (a) a.ch.object.visible = on; },
     skin(id) { return (live.get(id)?.ch as unknown as { appearance?: { skin?: { tone?: string } } } | undefined)?.appearance?.skin?.tone; },
     update(dt) { for (const a of live.values()) a.ch.update(dt); },
     /** Debug (capture rig): where each cast body is and whether it has anything to draw. */

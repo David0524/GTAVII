@@ -20,12 +20,6 @@
       "place": "interior.corwin_lobby"
     },
     {
-      "id": "o2",
-      "type": "enter_interior",
-      "text": "Up from the Corwin lobby",
-      "marker": "interior.corwin_lobby"
-    },
-    {
       "id": "o3",
       "type": "goto",
       "text": "A two-block errand, W 28th & 8th",
@@ -43,7 +37,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o2"
+    "o3"
   ],
   "rewards": {
     "text": "Relationship gates (M26)",

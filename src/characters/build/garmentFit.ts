@@ -258,7 +258,7 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
   } }
   if (g.hung) {
     const N = weldedNormals(Q, g.idx, null); if (performance.now() - tS > SLICE_MS) yield;
-    return { pos: Q, nrm: N, // (its folds are the cloth's own: none generated)
+    return { pos: Q, nrm: N, skin: style.skirt ? skirtSkin(Q, g, body, style.skirt, undefined, undefined, undefined, g.slot?.includes(3) ? 3 : 0) : undefined, // (its folds are the cloth's own: none generated)
       stats: { ms: performance.now() - t0, pushed: 0, maxPush: 0 } };
   }
   tag('fit: slots/weights');
@@ -709,7 +709,7 @@ export function skirtCoord(x: number, z: number, dirs: number[]) {
   return 0;
 }
 /** B: how many bones round the hem (build/skirtRig.ts: fewer, for skirts in the body's own mesh) */
-export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share: number, B = SKIRT_BONES, minShare = SKIRT_MIN, dirs = evenDirs(B)) {
+export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share: number, B = SKIRT_BONES, minShare = SKIRT_MIN, dirs = evenDirs(B), /** only cloth of this slot swings (a coat, not the trousers in it) */ slot = 0) {
   const n = Q.length / 3, J = body.joints, NJ = JOINTS.length;
   const hipY = (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2, px = J[JI.pelvis * 3], pz = J[JI.pelvis * 3 + 2];
   // below the hips the skirt bones take the legs' and the hips' share (pelvis, lower spine) alike: a hem vertex half on the
@@ -728,6 +728,7 @@ export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share
     // (weights split left/right: the centre front and back, where LBS tears) goes to the skirt bones
     const bridge = wl + wr > 0.05 ? 1 - Math.abs(wl - wr) / (wl + wr) : 1;
     const h = Math.min(1, Math.max(0, (hipY + 0.02 - Q[v * 3 + 1]) / 0.15)) * share * (minShare + (1 - minShare) * Math.sqrt(bridge));
+    if (slot && g.slot![v] !== slot) { for (let c = 0; c < 4; c++) { sj[v * 4 + c] = g.sj[v * 4 + c]; sw[v * 4 + c] = g.sw[v * 4 + c] / 255; } continue; }
     if (legW > 0) {
       // the leg share that stays (tight cloth, the top of the skirt) keeps the original leg weights
       if (h < 1) for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c], w = g.sw[v * 4 + c] / 255; if (w && legs.has(j)) acc.set(j, (acc.get(j) ?? 0) + w * (1 - h)); }
@@ -757,7 +758,7 @@ export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share
       radius[s2 * B + k] += Math.hypot(dx, dz); cnt[k]++; if (inner) lists[k].push(Math.hypot(dx, dz));
     }
     if (inner) lists.forEach((l, k) => { if (l.length) { l.sort((a, b) => a - b); radius[s2 * B + k] = l[Math.floor(l.length * 0.15)] * cnt[k]; } });
-    for (let k = 0; k < B; k++) radius[s2 * B + k] = cnt[k] ? radius[s2 * B + k] / cnt[k] : 9;
+    for (let k = 0; k < B; k++) radius[s2 * B + k] = cnt[k] ? radius[s2 * B + k] / cnt[k] - (slot ? 0.04 : 0) : 9; // (a coat over trousers: the leg reaches it a trouser's width sooner)
   }
   // collision points: our body's surface under the skirt (legs and seat), one per 3 cm cell, each carried by its main joint
   const dense = minShare >= 1, pts: number[] = [], ptsJ: number[] = [], cells = new Set<string>(), carry = new Set([JI.thigh_l, JI.thigh_r, JI.calf_l, JI.calf_r, JI.pelvis]);

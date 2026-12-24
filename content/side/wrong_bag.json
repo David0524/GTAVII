@@ -40,6 +40,13 @@
       "item": "item.laundry_bag",
       "to": "W 22nd St & 10th Ave",
       "radius": 8
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Give the bowler his shirts",
+      "script": "dlg.enc_wrong_bag_3",
+      "place": "W 22nd St & 10th Ave"
     }
   ],
   "fail": [],

@@ -1,6 +1,6 @@
 {
   "id": "dlg.m32_call",
-  "context": "M32 o0. (Nick.) Varelas office, Labor Day night. The telephone. Eleni in the doorway.",
+  "context": "M32 o0. (Nick.) Varelas office, Labor Day night. The telephone. Eleni in the doorway. Nick covers the mouthpiece while she speaks; if she is leaving, two seconds of nothing after her last line before he takes his hand away.",
   "lines": [
     {
       "id": "l1a",
@@ -57,12 +57,6 @@
       "text": "The Flatiron. The point. Don't stop for anybody."
     },
     {
-      "id": "l3",
-      "speaker": "char.nick_varelas",
-      "emotion": "tired",
-      "text": "There's eighteen thousand left from July. It's bad money. We'll split it three ways."
-    },
-    {
       "id": "l4s",
       "speaker": "char.eleni_varelas",
       "emotion": "quiet",
@@ -75,6 +69,31 @@
       "if": "flag.corwin_sold_on"
     },
     {
+      "id": "l4n",
+      "speaker": "char.nick_varelas",
+      "emotion": "quiet",
+      "text": "I'll bring the good car to the station.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "flag.corwin_sold_on"
+    },
+    {
+      "id": "l4e",
+      "speaker": "char.eleni_varelas",
+      "emotion": "gentle",
+      "text": "Don't. You'd be early, for once.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "flag.corwin_sold_on",
+      "pause": 2
+    },
+    {
       "id": "l4u",
       "speaker": "char.eleni_varelas",
       "emotion": "dry",
@@ -85,6 +104,12 @@
         ]
       },
       "if": "!flag.corwin_sold_on"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.nick_varelas",
+      "emotion": "tired",
+      "text": "There's eighteen thousand left from July. It's bad money. We'll split it three ways."
     }
   ]
 }

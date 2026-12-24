@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_shop_robbed_1",
+  "context": "The day after, near where it happened.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "plain",
+      "text": "They robbed the man on the corner.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "plain",
+      "text": "Again? They should give him a punch card.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

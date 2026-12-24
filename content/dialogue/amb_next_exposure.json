@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_next_exposure",
+  "context": "The day after 'Exposure'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.penn_porter",
+      "emotion": "plain",
+      "text": "I swept up nine shells and a badge clip.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "plain",
+      "text": "Whose?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.penn_porter",
+      "emotion": "plain",
+      "text": "I push the broom. I don't ask it questions.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

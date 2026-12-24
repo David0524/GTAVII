@@ -238,6 +238,11 @@
       "fStop": 2.8,
       "ease": "inOut"
      }
+    ],
+    "sees": [
+     {
+      "actor": "prentiss"
+     }
     ]
    },
    "actors": {
@@ -369,6 +374,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     }
     ]
    },
    "actors": {
@@ -493,6 +503,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "prentiss"
+     }
     ]
    },
    "actors": {
@@ -616,6 +631,11 @@
       "focusM": 1.56,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "odessa"
      }
     ]
    },
@@ -752,6 +772,14 @@
       "focusM": 2.23,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "prentiss"
+     },
+     {
+      "actor": "odessa"
      }
     ]
    },
@@ -1008,6 +1036,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     }
     ]
    },
    "actors": {
@@ -1142,6 +1175,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     }
     ]
    },
    "actors": {
@@ -1241,6 +1279,9 @@
    }
   },
   "s9": {
+   "film": {
+    "exposureEV": 0.6
+   },
    "durationSec": 8,
    "camera": {
     "toGameplay": true,
@@ -1277,6 +1318,11 @@
       "focusM": 3.89,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "prentiss"
      }
     ]
    },

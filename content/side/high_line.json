@@ -20,23 +20,9 @@
       "place": "W 30th St & 10th Ave"
     },
     {
-      "id": "o2",
-      "type": "goto",
-      "text": "Up the ladder to the trestle",
-      "to": "W 30th St & 10th Ave",
-      "radius": 6,
-      "traversal": [
-        {
-          "move": "ladder",
-          "at": "a maintenance ladder up a steel column",
-          "marker": "tv.hl_w30_ladder"
-        }
-      ]
-    },
-    {
       "id": "o3",
       "type": "photo",
-      "text": "Photograph the freight train",
+      "text": "Photograph the train on the trestle",
       "subject": "prop.freight_train",
       "minScreenFraction": 0.2,
       "note": "Three boxcars and a caboose roll past at walking pace; weeds between the rails.",
@@ -52,7 +38,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o2"
+    "o3"
   ],
   "rewards": {
     "text": "$10; the print hangs in the Corwin lobby afterwards",

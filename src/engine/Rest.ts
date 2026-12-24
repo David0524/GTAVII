@@ -59,20 +59,23 @@ export function bindSkips(clock: { on(ev: 'timeAdvanced', cb: (e: Skip) => void)
   return clock.on('timeAdvanced', (e: Skip) => { if (e.how !== 'live' && e.how !== 'hospital' && e.how !== 'custody' && e.hours > 0) advance(e.hours * 60); });
 }
 
+let black = 0;
+/** a fade of ours is on the screen */
+export const isBlack = () => black > 0;
 /** A plain black fade owned by the engine: down, run `mid` under black, hold, then up. */
 export function fadeThrough(mid: () => void, o: { down?: number; hold?: number; up?: number } = {}) {
   const down = o.down ?? 600, hold = o.hold ?? 700, up = o.up ?? 900;
   if (typeof document === 'undefined') { mid(); return Promise.resolve(); }
   const el = document.createElement('div');
   el.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:39;transition:opacity ${down}ms ease-in`;
-  document.body.appendChild(el);
+  document.body.appendChild(el); black++;
   return new Promise<void>((res) => {
     requestAnimationFrame(() => { el.style.opacity = '1'; });
     setTimeout(() => {
       try { mid(); } catch (e) { console.error('[rest]', e); }
       setTimeout(() => {
         el.style.transition = `opacity ${up}ms ease-out`; el.style.opacity = '0';
-        setTimeout(() => { el.remove(); res(); }, up + 50);
+        setTimeout(() => { el.remove(); black--; res(); }, up + 50);
       }, hold);
     }, down + 30);
   });

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_hp_redcap",
+  "context": "Two redcaps on a luggage cart.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.penn_porter",
+      "emotion": "wry",
+      "text": "Woman tips me a peach today. A peach. Best tip all week.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.penn_porter",
+      "emotion": "dry",
+      "text": "I got a Canadian quarter. I'd have taken the peach.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

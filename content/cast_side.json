@@ -1,4 +1,140 @@
 {
   "_note": "Recurring side-quest givers (N4b). Service-tier sheets. Names checked only for famous namesakes. Givers with full sheets are in content/cast/side.json (build_cast_side.py).",
-  "characters": []
+  "characters": [
+    {
+      "id": "char.cornelius_ames",
+      "tier": "service",
+      "name": "Cornelius Ames",
+      "age": 76,
+      "role": "Retired bosun; sailed with Walter Hollis and wrote him letters",
+      "at": "The Corwin, October only",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Bosun, thirty-one years. I still count heads.",
+          "Walt cooked. We complained. That's a ship.",
+          "It was his turn to pick the place."
+        ]
+      },
+      "visual": "Navy blazer with one button replaced, a cap he takes off indoors, a cane he denies needing",
+      "edges": [],
+      "note": "He writes the letter in dlg.act_desk_letter. The Reunion (October).",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.axel_lindgren",
+      "tier": "service",
+      "name": "Axel Lindgren",
+      "age": 73,
+      "role": "Retired deckhand; the bosun's friend and the other half of the reunion",
+      "at": "The Corwin, October only",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Nine of us in 'sixty-eight.",
+          "He's the bosun. I just carry the sandwiches.",
+          "We always lose this one."
+        ]
+      },
+      "visual": "Tall, stooped, a good brown jacket too wide for him now, hands scarred by rope",
+      "edges": [],
+      "note": "The Reunion (October).",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.artie_quill",
+      "tier": "service",
+      "name": "Artie Quill",
+      "age": 62,
+      "role": "Counterman at the Concourse Oyster Room for thirty-one years",
+      "at": "Grand Central lower level, until 31 July",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Thirty-one years. One man, every Wednesday.",
+          "It was always good. Eat."
+        ]
+      },
+      "visual": "White jacket gone soft with washing, a towel over one shoulder, burn marks on both wrists",
+      "edges": [],
+      "note": "The Last Pan Roast.",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.franklin_pell",
+      "tier": "service",
+      "name": "Franklin Pell",
+      "age": 71,
+      "role": "Retired train conductor; the end stool",
+      "at": "Bryant Park, a bench by the library",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Is my tie straight?",
+          "A man doesn't sit there and order water."
+        ]
+      },
+      "visual": "Pressed gray suit from 1955, polished shoes, a railroad watch",
+      "edges": [],
+      "note": "The Last Pan Roast. His pension shrank after the railroad's bankruptcy (1970).",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.noh_bok_soon",
+      "tier": "service",
+      "name": "Noh Bok-soon",
+      "age": 55,
+      "role": "Cook at Hanyang House",
+      "at": "Hanyang House, the kitchen",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Dark flour. If it's white, it's a lie.",
+          "Later. There are four more tables."
+        ]
+      },
+      "visual": "Small, strong forearms, white apron, hair tied under a cotton scarf",
+      "edges": [],
+      "note": "Buckwheat. Left Pyongyang in December 1950. Called Mrs. Noh.",
+      "pronouns": "she"
+    },
+    {
+      "id": "char.takis_lekas",
+      "tier": "service",
+      "name": "Takis Lekas",
+      "age": 54,
+      "role": "Owner and cook of the Penny Lantern",
+      "at": "The Penny Lantern, W 23rd St & 9th Ave",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Don't ask what's in it. I stopped asking.",
+          "Tomorrow I clean the grill."
+        ]
+      },
+      "visual": "Paper hat, mustache, an apron with a history",
+      "edges": [],
+      "note": "Night Owl Special.",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.walter_dunphy",
+      "tier": "service",
+      "name": "Walter Dunphy",
+      "age": 49,
+      "role": "Laid-off apron salesman playing a health inspector",
+      "at": "Ninth Avenue, after midnight",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "What's that color? Is that a color?",
+          "The eggs were always all right."
+        ]
+      },
+      "visual": "A hat a size too big, a clipboard with nothing on it, worn cuffs",
+      "edges": [],
+      "note": "Night Owl Special.",
+      "pronouns": "he"
+    }
+  ]
 }

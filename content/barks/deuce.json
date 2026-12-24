@@ -635,6 +635,171 @@
       "context": "idle",
       "emotion": "dry",
       "text": "Triple feature. One plot. They share it."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Hey! I was standing here since 1968!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "You bump me, you buy a ticket!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Forty-two streets to pick from and you walk on my foot."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Easy. The movie's three hours long. You'll make it."
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Whoa! I thought you were the vice squad!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Don't do that! Not on this block!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "My popcorn! That was dinner!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "It's two in the morning. Where are you late to?"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "dry",
+      "text": "Bump me again and we're engaged."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Sleepwalk on somebody else's side."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Forty-Second Street, finally getting a bath."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "The marquee drips on you for free. Inside, it's a dollar fifty."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Rain. Now the sidewalk's sticky AND wet."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Triple feature. Four hours, dry seats. Mostly dry."
+    },
+    {
+      "context": "rain",
+      "emotion": "cheerful",
+      "text": "Umbrellas, two dollars! It was one dollar when it was sunny!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! That's not from the picture! That's a gun!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Put it away. There's eleven cops watching the same movie."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Everybody down! Not there, that's gum!"
+    },
+    {
+      "context": "gun",
+      "emotion": "dry",
+      "text": "I paid to see that inside."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Take the watch! It says it's Swiss! It's lying!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "There's a car on the sidewalk! That's a new one! That's new for here!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "That's where I stand! I got a spot!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Two dollars for the car chase indoors. This one's free."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Jump! Into the box office! Jump!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That one was real! The movie ones are louder!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Shots! Everybody in the lobby! No tickets, just go!"
+    },
+    {
+      "context": "shot",
+      "emotion": "dry",
+      "text": "Fourth one this month. Still go down on my knees."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Ooh! In the picture they fall slower!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Five dollars on the short one! Which one's the short one?"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "Continuous performance. No waiting. No refunds."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "That's not sleeping. I know sleeping. That's not it."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hey. You can't be there, friend. Hey. You hear me?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Leave the shoes! I see you! You leave those shoes on!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

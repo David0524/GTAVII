@@ -50,6 +50,8 @@ export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpen
   if (isCoreKind(u.kind) || u.kind === 'pool_hall' || u.kind === 'gym' || u.kind === 'cinema_lobby' || (u.kind === 'hero' && !SHOP_HEROES.has(u.id))) {
     // Grand Central, 42nd St: three pairs of bronze doors 4.2 m apart, each under its grille (exteriors' terminal.ts leaves these bays open)
     if (u.id === 'interior.grand_central_concourse') return [0, -4.2, 4.2].flatMap((q): FacadeOpening[] => [{ s0: dt + q - 1.5, s1: dt + q + 1.5, y0: 0, y1: 2.5, kind: 'door' }, { s0: dt + q - 1.5, s1: dt + q + 1.5, y0: 2.62, y1: 3.6, kind: 'transom' }]);
+    // the Hotel McAlpin: three pairs of doors, a light at each side, one transom over the five (gen/heroes/mcalpin.ts builds them; exteriors leave the bay open)
+    if (u.id === 'interior.mcalpin_lobby') return [...[-1.72, 0, 1.72].map((q): FacadeOpening => ({ s0: dt + q - 0.8, s1: dt + q + 0.8, y0: 0, y1: 2.45, kind: 'door' })), { s0: dt - 3.13, s1: dt - 2.63, y0: 0.45, y1: 2.45, kind: 'window' }, { s0: dt + 2.63, s1: dt + 3.13, y0: 0.45, y1: 2.45, kind: 'window' }, { s0: dt - 3.13, s1: dt + 3.13, y0: 2.57, y1: 3.55, kind: 'transom' }];
     const big = HERO_DOORS[u.id]; if (big) return [{ s0: dt - big.w / 2, s1: dt + big.w / 2, y0: 0, y1: big.h, kind: 'door' }, { s0: dt - big.w / 2, s1: dt + big.w / 2, y0: big.transom[0], y1: big.transom[1], kind: 'transom' }];
     const wide = u.kind === 'garage';
     out.push({ s0: dt - dw / 2, s1: dt + dw / 2, y0: 0, y1: wide ? 3.6 : DOOR_H, kind: 'door' });

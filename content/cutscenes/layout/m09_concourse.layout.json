@@ -74,6 +74,16 @@
       "fStop": 4,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy",
+      "from": 0.8
+     },
+     {
+      "actor": "delphine",
+      "from": 0.8
+     }
     ]
    },
    "actors": {
@@ -192,6 +202,9 @@
    ]
   },
   "s2": {
+   "film": {
+    "exposureEV": 0.4
+   },
    "camera": {
     "handheld": 0.3,
     "keys": [
@@ -227,6 +240,14 @@
       "focusM": 2.92,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     },
+     {
+      "actor": "delphine"
      }
     ]
    },
@@ -317,6 +338,9 @@
    }
   },
   "s3": {
+   "film": {
+    "exposureEV": 0.4
+   },
    "camera": {
     "keys": [
      {
@@ -351,6 +375,11 @@
       "focusM": 1.35,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "delphine"
      }
     ]
    },
@@ -459,6 +488,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     }
     ]
    },
    "actors": {
@@ -565,6 +599,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     }
     ]
    },
    "actors": {
@@ -655,6 +694,9 @@
    }
   },
   "s5a": {
+   "film": {
+    "exposureEV": 0.4
+   },
    "camera": {
     "keys": [
      {
@@ -689,6 +731,14 @@
       "focusM": 3,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     },
+     {
+      "actor": "delphine"
      }
     ]
    },
@@ -840,6 +890,9 @@
    }
   },
   "s5b": {
+   "film": {
+    "exposureEV": 0.4
+   },
    "camera": {
     "keys": [
      {
@@ -874,6 +927,14 @@
       "focusM": 3,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     },
+     {
+      "actor": "delphine"
      }
     ]
    },
@@ -1067,6 +1128,14 @@
        0,
        0
       ]
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     },
+     {
+      "actor": "delphine"
      }
     ]
    },

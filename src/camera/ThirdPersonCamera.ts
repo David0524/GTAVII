@@ -90,6 +90,8 @@ const approach = (v: number, to: number, step: number) => (v < to ? Math.min(to,
 const k = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 const fs0 = (t: CamTune) => Math.min(1, Math.max(0.1, t.follow)) / 0.6;
 
+/** the shortest arm the lens is given to be in the room with him (m) */
+const INDOOR_ARM = 1.1;
 export class ThirdPersonCamera {
   yaw = 0;
   pitch = -0.05;
@@ -127,6 +129,11 @@ export class ThirdPersonCamera {
   /** rotation still to turn (rad), seconds since the last look input */
   /** how much of the shoulder offset is used, -1..1, and where that is going (SLIDE) */
   private slide = 1; private slideTo = 1; private slideT = 0;
+  /** is this point (at a man's feet) in a room? */
+  indoors: ((x: number, y: number, z: number) => boolean) | null = null;
+  /** a talk's own shot (engine/talkShot): the lens stands there and looks at the speaker; null: behind the player as ever */
+  shot: { eye: { x: number; y: number; z: number }; at: { x: number; y: number; z: number }; fov: number } | null = null;
+  private shotFov: number | null = null;
   private swing = 0; private swingT = 0; private lookedT = 9;
   /** seconds since the player last moved the camera */
   get sinceLooked() { return this.lookedT; }
@@ -309,6 +316,9 @@ export class ThirdPersonCamera {
         const r = ph.world.castRay(new RAPIER.Ray(o, dir), max, true, undefined, this.filter, this.exclude);
         if (r && r.timeOfImpact - 0.2 < f) { f = Math.max(0, r.timeOfImpact - 0.2); by = s < 0 ? 'ray-' : 'ray+'; }
       }
+      // in a room the lens is in it too: glass stops nobody's look, and he was in the cigar store while the picture was of its window from the street. Near the
+      // door, where there is no room for it yet, it stays outside until he is a step farther in
+      if (this.indoors?.(origin.x, origin.y - 1.5, origin.z)) for (let t = 0.6; t < f + 0.3; t += 0.3) if (!this.indoors(origin.x + dir.x * t, origin.y + dir.y * t - 1.5, origin.z + dir.z * t)) { if (t - 0.4 >= INDOOR_ARM && t - 0.4 < f) { f = t - 0.4; by = 'room'; } break; }
       return { f, fb, hit: !!h, by };
     };
     let arm = armFree(back), dirArm: THREE.Vector3 = back;
@@ -348,6 +358,8 @@ export class ThirdPersonCamera {
     // at 40.4,-43.6: lens held at y 0.33 with the lead on the landing at -2.5). Below grade the arm's collider cast keeps
     // the lens out of the slab and walls.
     if (feet.y > heightAt(feet.x, feet.z) - BELOW_GRADE) pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
+    if (this.shot) { this.camera.position.set(this.shot.eye.x, this.shot.eye.y, this.shot.eye.z); this.camera.lookAt(this.shot.at.x, this.shot.at.y, this.shot.at.z); if (this.camera.fov !== this.shot.fov) { this.shotFov ??= this.camera.fov; this.camera.fov = this.shot.fov; this.camera.updateProjectionMatrix(); } return; }
+    if (this.shotFov !== null) { this.camera.fov = this.shotFov; this.shotFov = null; this.camera.updateProjectionMatrix(); }
     this.camera.position.copy(pos);
     if (this.lensT > 0) {
       this.lensT -= dt;

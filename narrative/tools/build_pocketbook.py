@@ -146,7 +146,7 @@ J = {
  9: ("td", "Fourth of July. Earl's stand, then the handover. Keep my eyes on it.", "Lonnie's crew tried for it. Lost them in Penn Station."),
  10: ("t", "Flower District, 4:30 a.m. Collections before the trucks.", "Somebody cut Moretti's tires. Baek wants a receipt."),
  11: ("d", "Move the club money, 3 p.m. Brannock watching. Bauer's office.", "Moved it. Lonnie tailed me. Eleven hundred light. Say nothing."),
- 12: ("td", "Herald Square lunch counter, 12:20. Calloway.", "Decided. The counter knows what I said."),
+ 12: ("td", "Herald Square lunch counter, 12:30. R.C.?", "Decided. The counter knows what I said."),
  13: ("d", "Build the file on Wurtz's unit. Earl, then Ricky. In that order.", "File thicker. Ricky's hands shake."),
  14: ("t", "Fur District collections, 11 a.m. Learn the vaults.", "Vaults mapped. Mayhew went pale at a name."),
  15: ("n", "The power is failing. The vault does not care about Confused Edison.", "Ice trucks, favors, and a man at my door to collect."),

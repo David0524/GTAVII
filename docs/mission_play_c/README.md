@@ -19,7 +19,11 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 ## Missions
 | Mission | State |
 |---|---|
-| M23 to M32 | not played yet |
+| M23 | run 14 (set 5): reached the end, not passed. o3 and o8 skipped by the bot, Brannock beside her in o4, no train in o8, head cut off in o12. Chase in o6 works |
+| M24 | run 12 (set 5): reached the end, not passed. o3 skipped by the bot, fight in o5b lost twice, then skipped. The rest looks right |
+| M26 | played (run 1), not passed: 2 steps skipped, nobody in the picture after the switch in o6 |
+| M25 | run 2 (set 5): start to end, no step skipped. Not passed: Kearney hidden behind his desk in o2 (gameplay's talk camera), the film's car without a body in its first two shots (UI). Rain not drawn |
+| M27 to M32 | not played yet |
 
 ## Found so far (24 Dec)
 - M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
@@ -79,3 +83,58 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
   - **Retry did nothing**, in runs 9 and 10: a small street job had begun by itself behind the Failed card, and Retry refuses while any job runs. This can happen after any
     failed mission. Patch c10, with a test that fails without it; not yet seen in the game.
 - M24 run 7: the bot had walked into a tailor's shop on W 30th by its open door and did not find out again (so did the runs before it). Bot changed.
+
+## M24 run 8 (set 3) and M26 runs 1 and 2 (set 3b), Low
+
+- M24 o1b and the way to o3: skipped, the bot did not find Grand Central's ramps. Whether a person can walk them has not been checked yet.
+- M24 o2: the text has Calloway and Nick in opposite corners (whisper_a, whisper_b), he walks right up to her.
+- M24 o4, o5: a hole in the garage ceiling over the booth, a bystander between the camera and Augie (img/m24_o4_garage_ceiling_hole_run8.jpg).
+- M24 o5b: six men, Nick unarmed, dead in 3 s, and again 1 s after each Retry. The help text tells him to aim and fire. Narrative makes it a fist fight.
+- M26 o6: Teddy set down between the door jambs of the Corwin; in o7 the camera looks into the shop next door and nobody is in the picture
+  (img/m26_o7_nobody_in_picture_run1.jpg). Patch c13, not yet seen. The tail in o8 and the chase in o8c were lost; Retry itself worked.
+- M26 o5: the photograph counted although the man cannot be seen in it. o9: Prentiss was not there. No fire engine seen.
+- M26 run 2: after Continue Teddy stood 1.2 m under the sidewalk and could not move (img/m26_sunk_in_the_ground_run2.jpg). Patch c14; the cause is read from
+  the code and tested there, the run has not been reproduced.
+
+## M23 run 14 and M24 run 12 (set 5), Low, both from the start
+
+- Right now in M23: o2 (both faces), o6 (img/m23_o6_chase_run14.jpg: she runs, the steel door at the end, black, Penn's platform), o9, o10, the end card.
+- Wrong in M23: o4 Brannock beside her (now on the stair landing), o6 the second man stood at the gate (c21), o7 Brannock in neither picture (cause not known),
+  "Hail a cab" on the platform and no train for o8 (c20), o12 Delphine's head cut off (gameplay). o3 and o8 were jumped by the bot.
+- Right now in M24: the walk down to the arches, o2 (img/m24_o2_arches_run12.jpg), the choice, o4, o7.
+- Wrong in M24: o5b lost twice: Nick is boxed in inside the dispatch booth, a driver stands on the counter (img/m24_o5b_on_the_counter_run12.jpg). o3 was jumped by the bot.
+- "Refuse" at the arches, quit and Continue in the middle: not played yet, in both.
+
+## M25 runs 2 and 3 (set 5), Low
+
+- Run 2: every step walked, the film watched to the end, first choice. img/m25_o2_kearney_hidden_run2.jpg, img/m25_film_car_without_body_run2.jpg, img/m25_film_right_run2.jpg.
+  A second car shadow and a red glow in the film's last shot (img/m25_film_shadow_beside_run2.jpg): the mission's own car, hidden without its shadow (c23).
+- Run 3: quit in o3, Continue: the job goes on, but from o1, 20 game minutes back. The game saved only every 90 s and as the page goes away (c24: at every step).
+
+## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each; before set 5, whose rules changed them)
+
+Before c12 every step with `weapons` began with fists: item.revolver_service was looked up as weapon.service, which no item carries. M7 gave one cartridge for the revolver, not a box.
+
+```
+before c12
+M14 o4b [firefight, normal] teddy_arce with fists against 3 stickup_man: stands: lasts 5 s; plain: 0% won, lost in 5 s; guarded: 0% won, lost in 5 s
+M18 o6 [firefight, normal] teddy_arce with fists against 4 carrier_muscle: stands: lasts 8 s; plain: 25% won in 19 s, lost in 8 s; guarded: 8% won in 44 s, lost in 17 s
+M27 o7b [survive, hard] delphine_moore with fists against 5 plainclothes, 75 s: stands: lasts 2 s; plain: 0% won, lost in 2 s; guarded: 0% won, lost in 2 s
+M26 o8b [firefight, hard] teddy_arce with fists against 1 hired_firebug + 2 stickup_man: stands: lasts 5 s; plain: 0% won, lost in 5 s; guarded: 0% won, lost in 5 s
+M24 o5b [firefight, hard] nick_varelas with fists against 6 carrier_muscle: stands: lasts 5 s; plain: 0% won, lost in 5 s; guarded: 0% won, lost in 6 s
+M32 o4 [survive, hard] delphine_moore with fists against 3 plainclothes + 2 lisle_driver, 75 s: stands: lasts 2 s; plain: 0% won, lost in 2 s; guarded: 0% won, lost in 2 s
+M31 o2b [melee, hard] delphine_moore with fists against 1 lonnie_gage: stands: lasts 13 s; plain: 100% won in 9 s; guarded: 100% won in 9 s
+M29 o2b [firefight, hard] teddy_arce with fists against 2 plainclothes + 2 lisle_driver: stands: lasts 3 s; plain: 0% won, lost in 3 s; guarded: 0% won, lost in 3 s
+M28 o2b [defend, hard] teddy_arce with fists against 6 prentiss_mover: stands: lasts 8 s; plain: 25% won in 29 s, lost in 9 s; guarded: 0% won, lost in 16 s
+
+after c12
+M14 o4b [firefight, normal] teddy_arce with revolver_service (6 in it, 18 more) against 3 stickup_man: stands: lasts 5 s (1 of 12 over by themselves); plain: 83% won in 3 s, lost in 3 s; guarded: 83% won in 3 s, lost in 3 s
+M18 o6 [firefight, normal] teddy_arce with revolver_service (6 in it, 18 more) against 4 carrier_muscle: stands: lasts 8 s; plain: 83% won in 7 s, lost in 10 s; guarded: 83% won in 7 s, lost in 10 s
+M26 o8b [firefight, hard] teddy_arce with revolver_service (6 in it, 18 more) against 1 hired_firebug + 2 stickup_man: stands: lasts 5 s; plain: 92% won in 3 s, lost in 2 s; guarded: 92% won in 3 s, lost in 2 s
+M28 o2b [defend, hard] teddy_arce with fists against 6 prentiss_mover: stands: lasts 5 s; plain: 0% won, lost in 9 s; guarded: 42% won in 26 s, lost in 7 s
+M27 o7b [survive, hard] delphine_moore with mercer_38_pocketbook (5 in it, 20 more) against 5 plainclothes, 75 s: stands: lasts 2 s; plain: 0% won, lost in 2 s; guarded: 0% won, lost in 2 s
+M24 o5b [firefight, hard] nick_varelas with fists against 6 carrier_muscle: stands: lasts 5 s; plain: 0% won, lost in 5 s; guarded: 0% won, lost in 6 s
+M32 o4 [survive, hard] delphine_moore with fists against 3 plainclothes + 2 lisle_driver, 75 s: stands: lasts 2 s; plain: 0% won, lost in 2 s; guarded: 0% won, lost in 2 s
+M31 o2b [melee, hard] delphine_moore with straight_razor against 1 lonnie_gage: stands: lasts 13 s; plain: 100% won in 5 s; guarded: 100% won in 5 s
+M29 o2b [firefight, hard] teddy_arce with revolver_service (6 in it, 18 more) against 2 plainclothes + 2 lisle_driver: stands: lasts 3 s; plain: 0% won, lost in 4 s; guarded: 0% won, lost in 4 s
+```

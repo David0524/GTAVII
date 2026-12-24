@@ -158,7 +158,7 @@ week(1, "1974-06-21", "1974-06-27", TK, "LONGEST DAY, SHORTEST FUSE", "Heat, a b
      ["City borrows again to meet payroll, comptroller warns", "SRO row: three Broadway hotels sold in a month", "Subway graffiti arrests top last year's pace"],
      real=["short-term borrowing [S3]", "graffiti arrests [S17]"])
 week(2, "1974-06-28", "1974-07-04", DS, "A QUIET FOURTH IN A NERVOUS CITY", "Fireworks on the rivers; empty streets in midtown",
-     ["Confused Edison asks customers to 'conserve, conserve, conserve'", "Garment makers eye the South: 'New York costs too much'", "Vacate notices at a W 31st St hotel; tenants vow to stay"],
+     ["Confused Edison asks customers to 'conserve, conserve, conserve'", "Garment makers eye the South: 'New York costs too much'", "Vacate notices at a W 31st St hotel; tenants vow to stay", "Empire State's floodlights back on after eight dark months; 'We missed her,' says man looking up"],
      real=["utility conservation appeals [S15]", "runaway shops [S20]"])
 week(3, "1974-07-05", "1974-07-11", TK, "FLOWER TRUCKS SLASHED ON 28TH", "Wholesalers blame 'trucking politics'; police shrug",
      ["Confused Edison: August reserves 'negative'", "Heat sends 14 to hospital in midtown", "Special Prosecutor's office: 'investigations continue'"],
@@ -189,7 +189,7 @@ week(11, "1974-08-30", "1974-09-02", DS, "HEAT WAVE BREAKS", "A quiet end to a l
 week(11, "1974-08-30", "1974-09-02", DS, "HOTELS SOLD FOR 'CONVERSION'", "Investors close on Broadway portfolio",
      ["Tenants given thirty days", "Boiler fire at W 31st St hotel, no injuries", "Labor Day traffic"], requires={"all": ["flag.ledger_burned"]})
 week(12, "1974-10-01", "1974-10-01", TK, "CITY FACES $1.5 BILLION GAP", "Mayor's plan: cuts, freezes, and 'shared sacrifice'",
-     ["Furs back in season on 30th St", "Corwin Hotel: see page 3", "Subway fare 'safe through winter'"], real=["the budget gap reported from Oct 1974 [S3]"])
+     ["Furs back in season on 30th St", "Hotel Corwin: see page 3", "Subway fare 'safe through winter'"], real=["the budget gap reported from Oct 1974 [S3]"])
 # ---- 26 Nov rework: combat-era stories and the economy page (street number from the track handle, results, classifieds)
 COMBAT_NEWS = {1: "Night clerk foils stick-up at W 31st St hotel (M1)", 2: "Shots on Eighth Ave on the Fourth; two men flee into Penn Station (M9)",
                3: "Dawn brawl among the palms on 28th St (M10)", 4: "Robbers routed at a fur vault on 30th St (M14)",

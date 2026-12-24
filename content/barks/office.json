@@ -621,6 +621,136 @@
       "context": "bad_driving",
       "emotion": "shaken",
       "text": "I have eleven sick days left and I almost needed all of them."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "That's a carbon copy! That was IN TRIPLICATE!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "I've been pushed around since nine o'clock! Get in line!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "My elbow! I type with that elbow!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Oh! I thought you were my supervisor!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "My folder! Oh, no. They're in ORDER. They WERE in order."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "I just worked fourteen hours. Knock me down. Let me lie there."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "weary",
+      "text": "Careful. I'm all that's left of the night staff."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Excuse you. The building's closed, and so am I."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "I have an umbrella. It's on the thirty-first floor."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Whole department went out for lunch. Whole department's in this doorway."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Rain at noon, sun at one. The weather works for management."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "The carbon's running. I'm holding last week's invoices and they're soup."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! That's a gun! Somebody take a memo!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Not me! I'm only a temp!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Under the desk. We don't have a desk. Get under ME."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I have a pension in nineteen years! Please!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "The petty cash is on nine! I'll draw you a map!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Was that a car? Tell me that was a car."
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Away from the windows! Bring the coffee!"
+    },
+    {
+      "context": "shot",
+      "emotion": "whispering",
+      "text": "I'm under the desk. Tell them I'm in a meeting."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Oh! Oh, that's a dentist. That's two dentists."
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "And I thought our budget meeting was rough."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "They're hitting each other! With their hands!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Somebody call somebody! Dial nine first, for an outside line!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "I took a first aid course. We only got as far as fainting."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Don't step over! What is wrong with people? Don't step over!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

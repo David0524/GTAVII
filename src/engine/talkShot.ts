@@ -1,0 +1,81 @@
+/**
+ * The camera of a talk (oversight, 24 Dec: "the speaker's face in frame, unobstructed, at about 1.5 to 3 m"). For every line a shot of who speaks: over
+ * the shoulder of who listens, or him alone when there is no room for that; always from the same side of the two, so that they keep their places in the
+ * picture. Each is tried for a free line to his face, for room round the lens, and for people who stand in the way. Pure: main.ts asks it in play,
+ * tools/gameplay/sceneCheck.ts and outdoorCheck.ts for every scene of the story.
+ */
+import type { Ray } from './sceneFrame';
+interface P { x: number; y: number; z: number }
+export interface Talker extends P { /** his eyes above his feet (m): 1.6 standing, about 1.15 on a chair */ head: number; /** the way he faces, (sin, cos); not known: towards the other */ yaw?: number }
+export interface Shot { eye: P; at: P; fov: number; over: boolean; /** +1, -1: the side of the line from speaker to listener it stands on, seen from above, for the LISTENER's next shot the other sign */ side: 1 | -1; /** people who have to be out of the way for it */ hide: number[] }
+export const NEAR = 1.35, FAR = 3.3;
+/** how far a face may be turned from the lens and still be a face (rad) */
+const TURN = 1.25;
+const LENS = 0.22;
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/** distance (seen from above) from q to the line a-b, and how far along it (0..1) */
+function toLine(q: P, a: P, b: P) { const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return { d: Math.hypot(q.x - a.x - dx * t, q.z - a.z - dz * t), t }; }
+
+/** is his face to be seen from `eye`: near enough, turned to it, and nothing solid before the eyes, the mouth and both cheeks */
+export function faceSeen(ray: Ray, s: Talker, eye: P, facing: number): boolean {
+  const hy = s.y + s.head, dx = eye.x - s.x, dz = eye.z - s.z, D = Math.hypot(dx, dz); if (D < NEAR || D > FAR || Math.abs(wrap(Math.atan2(dx, dz) - facing)) > TURN) return false;
+  const ux = dx / D, uz = dz / D; // from in front of the face to the lens: his own nose, hat and chair back are not in the way
+  return [[0, 0], [0.09, 0], [-0.09, 0], [0, -0.14]].every(([o, h]) => { const x = s.x + ux * 0.16 - uz * o, z = s.z + uz * 0.16 + ux * o, y = hy + h, vx = eye.x - x, vy = eye.y - y, vz = eye.z - z, L = Math.hypot(vx, vy, vz); return ray(x, y, z, vx / L, vy / L, vz / L, L) === null; });
+}
+/** does somebody at q (his own height) stand between the lens and the face, within `r` of the line */
+export function inTheWay(q: P & { head?: number }, eye: P, s: Talker, r: number): boolean { const t = toLine(q, eye, s); if (t.d >= r || t.t > 0.93 || Math.abs(q.y - s.y) > 1.5) return false; return q.y + (q.head ?? 1.6) + 0.14 > eye.y + (s.y + s.head - eye.y) * t.t - 0.12; }
+/** room for the lens, not in a wall and not grazing one */
+const room = (ray: Ray, q: P) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => ray(q.x, q.y, q.z, Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4), LENS) === null) && ray(q.x, q.y, q.z, 0, 1, 0, LENS) === null;
+
+/**
+ * The shot for a line of `s` to `l`. `side`: the one the talk has had so far. `crowd`: everybody else who is about, the scene's own people with id < 0: nobody
+ * may take those away. Null: his face can't be shown from anywhere (the camera stays with the player).
+ */
+export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: readonly (P & { id: number; head?: number })[] = []): Shot | null {
+  const dx = l.x - s.x, dz = l.z - s.z, D = Math.hypot(dx, dz) || 1, ux = dx / D, uz = dz / D, toL = Math.atan2(dx, dz), /* on a chair he turns his head to whom he talks with, as far as a neck goes */ facing = s.yaw === undefined ? toL : s.yaw + Math.max(-0.9, Math.min(0.9, wrap(toL - s.yaw))), cand: { q: P; over: boolean; side: 1 | -1; cost: number }[] = [];
+  // one sits, one stands: him alone must not have the other in it without a head (M23, Tina at the table and Delphine beside her)
+  const tall = l.y + l.head - s.y - s.head, cut = (q: P) => { if (tall < 0.25) return false; const vx = s.x - q.x, vz = s.z - q.z, wx = l.x - q.x, wz = l.z - q.z, W = Math.hypot(wx, wz) || 1; return Math.abs(wrap(Math.atan2(wx, wz) - Math.atan2(vx, vz))) < 0.62 && (tall + 0.12) / W > 0.3; };
+  for (const sg of [side, -side as 1 | -1]) {
+    const turned = sg === side ? 0 : 1.2;
+    // he stands over her chair: from above his shoulder down to her, wide enough of him to see past (M1, Mrs. Pruitt and Teddy without his head)
+    if (tall >= 0.25 && D > 0.3 && D < 2) for (const [b, o] of [[0.75, 0.75], [0.6, 0.85], [0.95, 0.85], [0.5, 1], [1.2, 1]]) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: l.y + l.head + 0.08, z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + 0.1 + Math.abs(b - 0.75) * 0.5 });
+    if (D > 0.7 && D < 2.75) for (const [b, o] of [[0.75, 0.5], [0.95, 0.62], [0.55, 0.45], [1.2, 0.75], [0.6, 0.8]]) if (D + b <= FAR && D + b >= NEAR) cand.push({ q: { x: l.x + ux * b + uz * o * sg, y: l.y + Math.max(l.head + 0.06, s.head + (s.y - l.y) - 0.1), z: l.z + uz * b - ux * o * sg }, over: true, side: sg, cost: turned + Math.abs(b - 0.75) * 0.5 });
+    // him alone: from beside the line to the other, or straight on to the way he faces
+    for (const base of [Math.atan2(ux, uz), facing]) for (const [a, r] of [[0.5, 1.9], [0.5, 1.6], [0.8, 1.8], [0.25, 1.8], [0.8, 1.45], [0.5, 2.5], [1.1, 1.7]]) { const y = base + a * sg; cand.push({ q: { x: s.x + Math.sin(y) * r, y: s.y + s.head + 0.02, z: s.z + Math.cos(y) * r }, over: false, side: sg, cost: turned + 0.9 + (cut({ x: s.x + Math.sin(y) * r, y: s.y + s.head, z: s.z + Math.cos(y) * r }) ? 0.7 : 0) + Math.abs(a - 0.5) * 0.4 + Math.abs(r - 1.9) * 0.3 + (base === facing ? 0.05 : 0) }); }
+  }
+  cand.sort((a, b) => a.cost - b.cost); let best: Shot | null = null, bc = 1e9; const face = { x: s.x, y: s.y + s.head, z: s.z };
+  for (const c of cand) {
+    if (c.cost >= bc) break; const own = crowd.filter((q) => q.id < 0), others = crowd.filter((q) => q.id >= 0);
+    const blocks = (q: P & { head?: number }, r: number) => inTheWay(q, c.q, s, r);
+    if (own.some((q) => blocks(q, 0.34)) || ((!c.over || tall >= 0.25) && blocks(l, 0.3)) || !room(ray, c.q) || !faceSeen(ray, s, c.q, facing)) continue;
+    const hide = others.filter((q) => blocks(q, 0.42) || Math.hypot(q.x - c.q.x, q.z - c.q.z) < 0.6).map((q) => q.id), cost = c.cost + hide.length * 0.35; if (cost >= bc) continue;
+    bc = cost; const d = Math.hypot(c.q.x - s.x, c.q.z - s.z), a = c.over ? 0.1 : 0.04; // a hand's breadth towards the other: he looks into the picture
+    best = { eye: c.q, at: { x: s.x + ux * a * d, y: face.y - (c.over ? 0.1 : 0.08), z: s.z + uz * a * d }, fov: c.over ? 40 : 36, over: c.over, side: c.side, hide };
+  }
+  return best;
+}
+
+/** seconds a shot stands before the next cut; how long the camera is the player's own after he has moved it */
+export const HOLD = 0.6, OWN = 3;
+/**
+ * The cutting of a talk, line by line: a shot for each change of speaker, held at least HOLD, on the same side of the two all along. It gives the camera back
+ * when the player looks round or walks off, and when a face can't be shown. `with`: whom the last shot was over, so that the sides stay.
+ */
+export function createTalkCuts() {
+  let who = '', to = '', side: 1 | -1 = 1, age = 0, own = 0, shot: Shot | null = null, from: P | null = null;
+  const off = () => { who = to = ''; shot = null; age = 0; };
+  return {
+    get shot() { return shot; }, get who() { return who; },
+    /** `looked`: seconds since the player moved the camera himself */
+    update(dt: number, looked: number, speaker: string | null, listener: string | null, place: (who: string) => Talker | null, ray: Ray, crowd: () => (P & { id: number; head?: number })[]): Shot | null {
+      age += dt; own -= dt; if (who && looked < Math.min(age, 0.3)) { own = OWN; off(); } if (own > 0) return null;
+      if (!speaker || !listener || speaker === listener) { off(); return null; }
+      const s = place(speaker), l = place(listener); if (!s || !l) { off(); return null; }
+      const moved = !!from && Math.hypot(s.x - from.x, s.z - from.z) > 0.4; if (speaker === who && !moved) return shot; if (shot && age < HOLD) return shot;
+      const swapped = speaker === to && listener === who; const next = talkShot(ray, s, l, (swapped ? -side : side) as 1 | -1, crowd());
+      who = speaker; to = listener; age = 0; from = { x: s.x, y: s.y, z: s.z }; shot = next; if (next) side = next.side; else if (swapped) side = -side as 1 | -1; return shot;
+    },
+    off,
+  };
+}

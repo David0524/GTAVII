@@ -22,9 +22,9 @@
     {
       "id": "o2",
       "type": "deliver",
-      "text": "Strobe case up to the loft roof",
+      "text": "Strobe case to the loft, 22nd & Sixth",
       "item": "item.strobe_case",
-      "to": "W 23rd St & 6th Ave",
+      "to": "W 22nd St & 6th Ave",
       "radius": 10,
       "note": "Five flights of loft stairs, then a roof hatch. Carrying is walk-only."
     },
@@ -34,14 +34,14 @@
       "text": "Hold the reflector on her",
       "seconds": 20,
       "note": "Keep the bounce on the model: hold the stick toward the gold glow on her face; drifting only slows the count.",
-      "place": "W 23rd St & 6th Ave"
+      "place": "W 22nd St & 6th Ave"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "The photographer's verdict",
       "script": "dlg.enc_strobe_kit_2",
-      "place": "W 23rd St & 6th Ave"
+      "place": "W 22nd St & 6th Ave"
     }
   ],
   "fail": [],

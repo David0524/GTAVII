@@ -12,7 +12,7 @@ THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); }
 (globalThis as { fetch: unknown }).fetch = async (u: string) => new Response(fs.readFileSync(u));
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 const deg = 180 / Math.PI;
 for (const [name, hero, seed] of [['teddy', 'char.teddy_arce', 1], ['nick', 'char.nick_varelas', 1], ['delphine', 'char.delphine_moore', 1], ['street 5', null, 5], ['street 12', null, 12]] as const) for (const v of [0, 1.35]) {
   const c = new Character(body, lib, { seed, hero: hero ?? undefined } as never, { lod: 3, build: hero ? HEROES[hero]() : undefined } as never), S = [0, 0, 0, 0, 0, 0]; let n = 0, h0 = [0, 0, 0];

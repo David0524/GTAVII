@@ -1,0 +1,12 @@
+{
+  "id": "dlg.side_october_envelope_end",
+  "context": "After the photograph.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Twenty women, laughing. First picture all year nobody has to hide."
+    }
+  ]
+}

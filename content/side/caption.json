@@ -15,7 +15,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "The cartoonist at the bar",
+      "text": "Meet the cartoonist, 43rd & Sixth",
       "script": "dlg.enc_caption_1",
       "place": "W 43rd St & 6th Ave"
     },

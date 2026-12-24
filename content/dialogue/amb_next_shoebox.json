@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_next_shoebox",
+  "context": "The day after 'Below Thirty-Fourth'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.token_clerk",
+      "emotion": "plain",
+      "text": "She went over that turnstile like it owed her money.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.subway_rider",
+      "emotion": "plain",
+      "text": "Did they catch her?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.token_clerk",
+      "emotion": "plain",
+      "text": "Honey, they couldn't catch the local.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

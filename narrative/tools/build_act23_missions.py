@@ -81,7 +81,7 @@ M.append(mission(12, "mission.lunch_counter", "Lunch Counter", 2, 4, T, "1974-07
    O("o1", "enter_interior", "Herald Square store, lunch counter", marker="interior.herald_lunch_counter"),
    O("o2", "dialogue", "Talk to the woman at the counter", script="dlg.m12_calloway"),
    O("o3", "switch_to", "(Delphine)", character=D, cut="transition"),
-   O("o4", "photo", "Photograph who Teddy's talking to", subject="char.ruth_calloway", minScreenFraction=0.06),
+   O("o4", "photo", "Photograph who Teddy's talking to", subject="char.ruth_calloway", **{"with": "char.teddy_arce"}, minScreenFraction=0.06),
    O("o5", "follow", "Follow her to her car, Fifth Ave", target="char.ruth_calloway", keepWithinM=60),
    O("o6", "dialogue", "Ask Calloway what she wants with him", script="dlg.m12_delphine_calloway")],
   ["o2", "o3", "o5"], ["mission.contact_prints"], switch=["o3"],
@@ -96,7 +96,7 @@ M.append(mission(13, "mission.contact_prints", "Contact Prints", 2, 5, D, "1974-
    O("o1", "goto", "Earl's stand, 42nd & Seventh", to="loc.poole_shine", radius=15),
    O("o2", "dialogue", "Talk to Earl at his stand", script="dlg.m13_earl"),
    O("o2w", "wait", "Wait near Earl's stand until 11 p.m.", until="23:00", place="loc.poole_shine"),   # over at once after eleven
-   O("o3", "photo", "Photograph Brannock at Earl's stand", subject="char.jimmy_brannock", minScreenFraction=0.06, optional=True,
+   O("o3", "photo", "Photograph Brannock at Earl's stand", subject="char.jimmy_brannock", **{"with": "char.earl_poole"}, minScreenFraction=0.06, optional=True,
      onComplete={"items": ["item.print_brannock_2"]}),
    O("o4", "goto", "Find Ricky, Bryant Park west terrace", to="loc.bryant_park", radius=30),
    O("o5", "dialogue", "Talk to Ricky by the terrace bench", script="dlg.m13_ricky"),
@@ -219,7 +219,7 @@ M.append(mission(19, "mission.rewiring", "Rewiring", 2, 7, T, "1974-07-29", ("13
   design="Content rule: **the death is off screen.** Teddy opens the door, the camera stays on his face and on Odessa behind him, and Hollis's radio is still playing. Nothing is shown. Afterwards Carmen arrives with the news that Feld has gone south (flag.feld_left), and grief turns into organising. Prentiss appears with condolence flowers, and the room goes silent."))
 M.append(mission(20, "mission.partners_meeting", "Partners' Meeting", 2, 7, N, "1974-08-01", ("10:00", "13:00"), ["any"], 12, ["P1", "P4"],
   "char.howard_lisle", [
-   O("o1", "goto", "Drive to Lisle's, Fifth & 36th", to="loc.lisle_office", radius=20),
+   O("o1", "goto", "Get to Lisle's, Fifth & 36th", to="loc.lisle_office", radius=20),
    O("o2", "enter_interior", "Up to the 11th floor", marker="interior.lisle_office"),
    O("o3", "dialogue", "Meet the partners, conference room", script="dlg.m20_meeting"),
    O("o4", "dialogue", "Talk to Marjorie at reception", script="dlg.m20_marjorie"),
@@ -265,7 +265,7 @@ M.append(mission(22, "mission.the_address", "The Address", 3, 8, T, "1974-08-08"
    O("o6", "dialogue", "Listen to the cab radio with Rita", script="dlg.m22_crowd"),
    O("o7", "switch_to", "(Nick)", character=N, cut="transition"),
    O("o8", "dialogue", "Take Lisle's call in the office", script="dlg.m22_lisle_call"),
-   O("o9", "goto", "Drive to the Pennsylvania", to="loc.hotel_pennsylvania", radius=20),
+   O("o9", "goto", "Get to the Pennsylvania, 33rd & 7th", to="loc.hotel_pennsylvania", radius=20),
    O("o10", "dialogue", "Talk to Augie under the hotel marquee", script="dlg.m22_lobby_deals")],
   ["o3", "o4", "o7", "o9"], ["mission.shoebox", "mission.flip", "mission.the_car"],
   npcs=["char.odessa_pruitt", "char.carl_mayhew", "char.tina_mercado", "char.rita_haines", "char.howard_lisle", "char.augie_lomax", "char.ray_bauer", "char.nora_finch"],
@@ -509,18 +509,16 @@ for m in M:
      O("o3", "enter_interior", "Down into Herald Square station", marker="interior.herald_sq_station"),
      O("o4", "dialogue", "Buy a token at the booth", script="dlg.m23_token_booth"),
      O("o5", "enter_interior", "Into the old 33rd Street passage", marker="interior.passage_33rd"),
-     O("o6", "evade", "Lose them in the dark passage", **{"from": ["char.jimmy_brannock", "npc.plainclothes"]}, breakDistanceM=60,
-       safeZones=["interior.penn_ind_platform"], hazards=["rats (swarm, startle)", "flooded section", "dead lights"],
-       fallback="goto interior.penn_ind_platform with timeLimitSec 150"),
-     CB("o7", "melee", "Fight Brannock on the platform", [{"character": "char.jimmy_brannock", "lethal": False}], weapons=["item.straight_razor"],
+     O("o6", "wait", "Keep still in the dark. Let them pass.", seconds=20, hazards=["rats (swarm, startle)", "dead lights"]),
+     CB("o7", "melee", "Fight Brannock in the station", [{"character": "char.jimmy_brannock", "lethal": False}], weapons=["item.straight_razor"],
         hazards=["platform edge", "an arriving train (timed, telegraphed)"], note="Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only."),
-     O("o8", "goto", "Take the downtown local to 23rd St", to="W 23rd St & 8th Ave", radius=20, note="Ride one stop; the train is a moving set (sway, flickering lights, graffiti cars)."),
+     O("o8", "goto", "Take the downtown local to 23rd St", to="W 23rd St & 6th Ave", radius=20, note="Ride one stop; the train is a moving set (sway, flickering lights, graffiti cars)."),
      O("o9", "deliver", "Box to Hanyang House, W 32nd St", item="item.club_shoebox", to="interior.hanyang_house"),
      O("o10", "dialogue", "Talk to Mi-sook in the back room", script="dlg.m23_mi_sook"),
      O("o11", "enter_interior", "Back to the Arden. Tina's waiting.", marker="interior.arden_lobby"),
      O("o12", "dialogue", "Talk to Tina at the end of the bar", script="dlg.m23_tina")]
     m["checkpoints"] = ["o3", "o5", "o7", "o9"]
-    m["locations"] = ["loc.arden_hotel", "W 34th St & 6th Ave", "8th Ave & W 33rd St", "W 23rd St & 8th Ave", "loc.korean_restaurant"]
+    m["locations"] = ["loc.arden_hotel", "W 34th St & 6th Ave", "W 23rd St & 6th Ave", "loc.korean_restaurant"]
     m["archetypes"] = sorted(set(m["archetypes"] + ["npc.subway_rider", "npc.token_clerk", "npc.rat_swarm"]))
     m["mobile"] = ("The underground is navigated by lit signs and the passage's single track of bulbs; route knowledge (the passage links Herald Square to Penn "
                    "Station) is the solution. Rats are a startle, not damage. The train arrival is telegraphed 6+ seconds ahead. Melee on soft lock.")

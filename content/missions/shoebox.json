@@ -84,7 +84,7 @@
     {
       "id": "o6",
       "type": "evade",
-      "text": "Lose them in the dark passage",
+      "text": "Lose them: the door to Penn's platform",
       "from": [
         "char.jimmy_brannock",
         "npc.plainclothes"
@@ -118,13 +118,23 @@
         },
         {
           "move": "cellar_doors",
-          "at": "a service hatch into the Penn IND mezzanine",
+          "at": "a steel service door at the far end, onto Penn's platform",
           "marker": "tv.passage_hatch"
         }
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
       "checkpointAfterMarker": "tv.passage_fixtures",
+      "indoors": {
+        "room": "interior.passage_33rd",
+        "gate": "passage_gate",
+        "far": "passage_hatch",
+        "startM": 11,
+        "to": {
+          "room": "interior.penn_ind_platform",
+          "slot": "platform_two"
+        }
+      },
       "place": "interior.passage_33rd"
     },
     {
@@ -146,6 +156,14 @@
       "enemyWeapons": [
         "item.nightstick"
       ],
+      "place": "interior.penn_ind_platform",
+      "room": "subway_platform"
+    },
+    {
+      "id": "o7b",
+      "type": "dialogue",
+      "text": "Catch your breath, Penn's platform",
+      "script": "dlg.m23_platform",
       "place": "interior.penn_ind_platform"
     },
     {

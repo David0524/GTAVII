@@ -97,6 +97,7 @@ export interface NewsIssue {
   races: { track: string; race: number; winner: string; odds: string }[];
   chopList: { cls: string; colour: string; condition: string; pays: number }[];
   ads: { text: string; placeId?: string }[]; // reading an ad can reveal a map place
+  /** the Garden's card, and the day's weather as printed */ fight?: string; weather?: string;
 }
 
 export interface BusinessView {
@@ -183,6 +184,8 @@ export interface ActorHost {
   props?(): string[];
   /** World position of a joint, for look and IK targets. */
   joint?(id: string, joint: string): [number, number, number] | null;
+  /** Draw this body or not (it stands on the set either way). */
+  show?(id: string, on: boolean): void;
   /** The body's skin tone ('#rrggbb'): a cutscene's face light is set for it. */
   skin?(id: string): string | undefined;
   /** Before the first frame: load the cast's cutscene (hero) detail (characters preloadCine), so the speaking cast draw at
@@ -301,6 +304,8 @@ export interface UiHost {
   missionMarkers?(): { id: string; title: string; x: number; z: number; window?: [string, string]; lead?: string; blurb?: string }[];
   on<K extends keyof UiEvents>(k: K, cb: (e: UiEvents[K]) => void): () => void;
   camera?: CameraHost;
+  /** He is aiming a gun: the dot is up. */
+  aiming?(): boolean;
   /** Guns lying on the ground (dropped, disarmed): gameplay's pickup items in world space with their short name (".22"). */
   pickups?(): { id: string; x: number; y: number; z: number; label: string }[];
   /** gameplay `witness` (heading / calling / filed) resolved to positions: someone running to report you, and where to.

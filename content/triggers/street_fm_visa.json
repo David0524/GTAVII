@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_fm_visa",
+  "volume": {
+    "at": "5th Ave & W 34th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:00",
+      "19:00"
+    ],
+    "weather": [
+      "clear"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_fm_visa",
+      "at": "5th Ave & W 34th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

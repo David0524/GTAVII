@@ -42,6 +42,8 @@ export const FACTIONS: Record<Faction, FactionSpec> = {
   police: { accuracy: 0.9, bravery: [0.7, 0.95], discipline: 0.9, surrenders: 0.05, flanks: 0.7, speed: 1.0, peekTime: [1.0, 2.0] },
   muscle: { accuracy: 1.0, bravery: [0.7, 0.95], discipline: 0.8, surrenders: 0.1, flanks: 0.3, speed: 1.05, peekTime: [1.0, 2.0] },
 };
+/** a stair or a curb he takes in his stride (m); higher is furniture */
+const STEP_UP = 0.45;
 export const TOKENS_BASE = 2, TOKENS_MAX = 4;
 
 export interface Agent {
@@ -55,8 +57,8 @@ export interface Agent {
   wounded?: boolean; spared?: boolean;
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
-  /** the story's level for his fight (missions/combat.ts FIGHT), and seconds until he may swing again */
-  level?: FightLevel; swingIn?: number;
+  /** the story's level for his fight (missions/combat.ts FIGHT), */
+  level?: FightLevel; /** which way he goes round while another strikes */ round?: number; /** his last blow */ swungAt?: number;
   /** where he was, up to 2 s ago, while running away */
   fleeBox?: { t: number; x: number; z: number };
   /** seconds since he gave up */
@@ -176,7 +178,7 @@ export class CombatAI extends Emitter<AiEvents> {
   }
 
   update(dt: number, ctx: AiCtx) {
-    this.cover = ctx.cover;
+    this.cover = ctx.cover; this.clock += dt;
     const t0 = now();
     // token allocation (per hostile target): the closest/best-placed holders keep tokens; rotate slowly
     this.allocateTokens(ctx);
@@ -196,14 +198,41 @@ export class CombatAI extends Emitter<AiEvents> {
       if (a.think <= 0) { a.think += 1 / THINK_HZ; const s = now(); this.decide(a, ctx); thinkMs += now() - s; }
       this.act(a, dt, ctx);
     }
+    this.keepApart(dt, ctx);
     this.stats.agents = n; this.stats.thinkMs = thinkMs; this.stats.moveMs = now() - t0 - thinkMs;
   }
 
+  /** a body's width and an elbow between any two who are up, whether they walk or stand (the Carriers' men stood one inside the other, M4) */
+  static ELBOW = 1;
+  private keepApart(dt: number, ctx: AiCtx) {
+    const up = [...this.agents.values()].filter((a) => a.alive && !a.knockedOut && a.state !== 'down' && a.state !== 'inCover' && a.state !== 'peek');
+    for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) {
+      const a = up[i], b = up[j]; let x = a.pos[0] - b.pos[0], z = a.pos[2] - b.pos[2], d = Math.hypot(x, z); if (d >= CombatAI.ELBOW || Math.abs(a.pos[1] - b.pos[1]) > 1) continue;
+      if (d < 0.01) { x = Math.sin(i * 2.4 + 1); z = Math.cos(i * 2.4 + 1); d = 1; } const step = Math.min((CombatAI.ELBOW - Math.min(d, CombatAI.ELBOW)) / 2 + 0.02, 0.9 * dt);
+      for (const [q, s] of [[a, 1], [b, -1]] as const) { const nx = q.pos[0] + (x / d) * step * s, nz = q.pos[2] + (z / d) * step * s; if (ctx.walkable && !ctx.walkable(q.pos[0], q.pos[2], q.pos[0] + (x / d) * s * 0.35, q.pos[2] + (z / d) * s * 0.35, q.pos[1])) continue; q.pos[0] = nx; q.pos[2] = nz; }
+    }
+  }
+  private clock = 0;
+  /** whose turn it is to strike each of their targets, and when the next blow may fall */
+  private turns = new Map<string, { id: string; next: number; swung: number; since: number }>();
+  /** a fight has begun: nobody strikes in the first moment, and a new one's turn starts afresh */
+  freshFight(wait: number) { this.turns.clear(); this.opening = this.clock + wait; this.began = this.clock; }
+  private opening = 0; private began = -1e9;
+  private meleeTurn(a: Agent, tgt: CombatTarget, d: number) {
+    let t = this.turns.get(tgt.id); if (!t) this.turns.set(tgt.id, t = { id: a.id, next: Math.max(this.opening, this.clock + 0.35), swung: -1, since: this.clock });
+    if (t.id === a.id) return t;
+    // who has waited longest is next
+    for (const b of this.agents.values()) if (b !== a && b.id !== t.id && b.squad === a.squad && b.alive && !b.knockedOut && !b.wounded && b.state === 'charge' && (b.swungAt ?? -1) < (a.swungAt ?? -1)) return t;
+    const h = this.agents.get(t.id), far = h ? Math.hypot(h.pos[0] - tgt.pos[0], h.pos[2] - tgt.pos[2]) : 99;
+    // he has had his blow and it is over, or he can't, or he has not got there in four seconds: the next one
+    if (!h || !h.alive || h.knockedOut || h.wounded || h.state !== 'charge' || (t.swung >= t.since && this.clock - t.swung > 0.95) || (this.clock - t.since > 4 && far > 1.6 && d < far)) { t.id = a.id; t.since = this.clock; t.next = Math.max(t.next, this.clock + 0.25); }
+    return t;
+  }
   private hostileTargets(a: Agent, ctx: AiCtx) { return ctx.targets.filter((t) => t.alive && (a.faction === 'muscle' ? t.team === 'enemy' : t.team === 'player')); }
 
   private allocateTokens(ctx: AiCtx) {
     const hostiles = [...this.agents.values()].filter((a) => a.alive && a.faction !== 'muscle' && a.target && a.gun && !['surrender', 'flee', 'down', 'retreat'].includes(a.state));
-    const cap = Math.min(TOKENS_MAX, this.tokensBase + Math.floor(Math.max(0, hostiles.length - this.tokensBase) / 4));
+    const cap = hostiles.some((a) => a.level) ? Math.min(2, this.tokensBase) : Math.min(TOKENS_MAX, this.tokensBase + Math.floor(Math.max(0, hostiles.length - this.tokensBase) / 4)); // (a fight of the story: never more than two fire at once)
     // keep current holders unless they lost sight for a while; then best by visibility and distance
     const score = (a: Agent) => (a.token ? 2 : 0) + (a.unseenT < 0.5 ? 1.5 : 0) - Math.hypot(a.pos[0] - (a.lastKnown?.[0] ?? 0), a.pos[2] - (a.lastKnown?.[1] ?? 0)) * 0.03 + (a.t > 4 && a.token ? -2.5 : 0);
     hostiles.sort((x, y) => score(y) - score(x));
@@ -352,9 +381,13 @@ export class CombatAI extends Emitter<AiEvents> {
       case 'charge': {
         if (!tgt) break;
         a.stance = 'stand';
-        const d = Math.hypot(tgt.pos[0] - a.pos[0], tgt.pos[2] - a.pos[2]);
-        if (d > 1.3) this.moveTo(a, [tgt.pos[0], tgt.pos[2]], 5.2 * F.speed * legMul, dt, ctx);
-        else { this.face(a, tgt.pos, dt); const f = ctx.melee.fighters.get(a.id); if (f) { f.pos = a.pos; f.yaw = a.yaw; if ((a.swingIn = (a.swingIn ?? (a.level ? this.rng.next() * 0.8 : 0)) - dt) <= 0 && ctx.melee.canAct(f)) { if (a.level) { const [lo, hi] = FIGHT[a.level].pause; a.swingIn = lo + this.rng.next() * (hi - lo); let q = 0; for (const b of this.agents.values()) if (b !== a && b.squad === a.squad && b.alive && b.level) { q++; b.swingIn = Math.max(b.swingIn ?? 0, FIGHT[a.level].turn * (q > 1 ? 1 + (q - 1) * 0.5 : 1)); } } const roll = this.rng.next(); ctx.melee.attack(a.id, roll < 0.55 ? 'light' : roll < 0.8 ? 'heavy' : roll < 0.92 ? 'kick' : 'grapple'); this.emit('meleeStart', { id: a.id }); } } }
+        const d = Math.hypot(tgt.pos[0] - a.pos[0], tgt.pos[2] - a.pos[2]), turn = this.meleeTurn(a, tgt, d);
+        if (turn.id !== a.id && d < 4.5) { // not his turn: he keeps out of reach and goes round, towards the side where there is room
+          this.face(a, tgt.pos, dt); const k = Math.atan2(a.pos[0] - tgt.pos[0], a.pos[2] - tgt.pos[2]) + (a.round ??= this.rng.next() < 0.5 ? -1 : 1) * 0.45, q: [number, number] = [tgt.pos[0] + Math.sin(k) * 2.5, tgt.pos[2] + Math.cos(k) * 2.5];
+          if (!this.moveTo(a, q, d < 1.9 ? 2.2 : 0.9, dt, ctx) && Math.hypot(a.vel[0], a.vel[1]) < 0.05) a.round = -a.round; break;
+        }
+        if (d > 1.3) this.moveTo(a, [tgt.pos[0], tgt.pos[2]], (d < 3.2 ? 2.6 : 5.2) * F.speed * legMul, dt, ctx); // (the last steps at a walk)
+        else { this.face(a, tgt.pos, dt); const f = ctx.melee.fighters.get(a.id); if (f) { f.pos = a.pos; f.yaw = a.yaw; if (turn.next <= this.clock && ctx.melee.canAct(f)) { const [lo, hi] = FIGHT[a.level ?? 'normal'].pause, roll = this.rng.next(); turn.next = this.clock + lo + this.rng.next() * (hi - lo); turn.swung = a.swungAt = this.clock; ctx.melee.attack(a.id, roll < 0.6 ? 'light' : roll < 0.8 ? 'heavy' : roll < 0.92 ? 'kick' : 'grapple'); this.emit('meleeStart', { id: a.id }); } } }
         break;
       }
       case 'flee': {
@@ -394,7 +427,9 @@ export class CombatAI extends Emitter<AiEvents> {
     const F = FACTIONS[a.faction];
     const d = Math.hypot(at[0] - a.pos[0], at[2] - a.pos[2]);
     const mv = Math.hypot(tgt.vel[0], tgt.vel[1]);
-    const r = suppress ? 1.4 : 0.45 * F.accuracy * (1 + d / 18) * (1 + mv / 3) * Math.max(0.35, 1 - a.track / 2.6) * (1 + a.suppressed * 0.35);
+    let r = suppress ? 1.4 : 0.45 * F.accuracy * (1 + d / 18) * (1 + mv / 3) * Math.max(0.35, 1 - a.track / 2.6) * (1 + a.suppressed * 0.35);
+    // the first shots of a story fight crack past him: time to get behind something
+    const wild = a.level && tgt.team === 'player' ? FIGHT[a.level].wild : 0, open = this.clock - this.began; if (wild && open < wild) r += (1 - open / wild) * 2.2;
     const ex = this.rng.gauss() * r, ey = this.rng.gauss() * r * 0.6, ez = this.rng.gauss() * r;
     const o: V3 = [a.pos[0], a.pos[1] + 1.45, a.pos[2]];
     const dx = at[0] + ex - o[0], dy = at[1] + ey - o[1], dz = at[2] + ez - o[2], L = Math.hypot(dx, dy, dz) || 1;
@@ -425,20 +460,26 @@ export class CombatAI extends Emitter<AiEvents> {
       }
     }
     // separation from squadmates
+    const ownX = dirx, ownZ = dirz;
     for (const b of this.agents.values()) {
       if (b === a || !b.alive) continue;
       const sx = a.pos[0] - b.pos[0], sz = a.pos[2] - b.pos[2], sd = Math.hypot(sx, sz);
       if (sd < 0.9 && sd > 1e-3) { dirx += (sx / sd) * 0.5; dirz += (sz / sd) * 0.5; }
     }
-    const L = Math.hypot(dirx, dirz) || 1;
-    const step = Math.min(d, speed * dt);
-    a.vel = [(dirx / L) * speed, (dirz / L) * speed];
-    a.pos[0] += (dirx / L) * step; a.pos[2] += (dirz / L) * step;
-    // the floor under him, not the street: a downward ray from his hip finds a hotel floor 46 m up (first-hour bot:
-    // M2's movers on the Corwin's 11th floor were snapped to street level, 45 m below Teddy, and every swing missed);
-    // with nothing close below, the street ground if it's near, else he keeps his height
-    { const down = ctx.world.ray([a.pos[0], a.pos[1] + 1.0, a.pos[2]], [0, -1, 0], 2.5); const g = ctx.world.ground(a.pos[0], a.pos[2]);
-      a.pos[1] = down ? a.pos[1] + 1.0 - down.t : Math.abs(g - a.pos[1]) < 1.5 ? g : a.pos[1]; }
+    const step = Math.min(d, speed * dt), floor = (x: number, z: number) => {
+      // the floor under him, not the street: a downward ray from his hip finds a hotel floor 46 m up (first-hour bot:
+      // M2's movers on the Corwin's 11th floor were snapped to street level, 45 m below Teddy, and every swing missed);
+      // with nothing close below, the street ground if it's near, else he keeps his height
+      const down = ctx.world.ray([x, a.pos[1] + 1.0, z], [0, -1, 0], 2.5), g = ctx.world.ground(x, z);
+      return down ? a.pos[1] + 1.0 - down.t : Math.abs(g - a.pos[1]) < 1.5 ? g : a.pos[1];
+    };
+    // the way he makes for his mate's sake, else the straight one; never up onto a counter: one of Villalba's drivers fought on Augie's, 0.7 m over Nick (M24 o5b)
+    for (const [ux, uz] of [[dirx, dirz], [ownX, ownZ]]) {
+      const L = Math.hypot(ux, uz) || 1, x = a.pos[0] + (ux / L) * step, z = a.pos[2] + (uz / L) * step, y = floor(x, z); if (y - a.pos[1] > STEP_UP) continue;
+      a.vel = [(ux / L) * speed, (uz / L) * speed]; a.pos[0] = x; a.pos[1] = y; a.pos[2] = z; dirx = ux; dirz = uz;
+      a.yaw += wrapAngle(Math.atan2(-dirx, -dirz) - a.yaw) * Math.min(1, dt * 8); return false;
+    }
+    a.vel = [0, 0];
     const want = Math.atan2(-dirx, -dirz);
     a.yaw += wrapAngle(want - a.yaw) * Math.min(1, dt * 8);
     return false;

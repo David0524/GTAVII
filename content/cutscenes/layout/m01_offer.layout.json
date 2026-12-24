@@ -57,6 +57,23 @@
       "ease": "linear"
      },
      {
+      "t": 2.2,
+      "pos": [
+       -262,
+       45,
+       -719
+      ],
+      "look": [
+       -240,
+       30,
+       -760
+      ],
+      "lensMm": 28,
+      "focusM": 60,
+      "fStop": 8,
+      "ease": "inOut"
+     },
+     {
       "t": 3.8,
       "pos": [
        -261.8,
@@ -200,6 +217,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "mayhew"
+     }
     ]
    },
    "actors": {
@@ -310,6 +332,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     }
     ]
    },
    "actors": {
@@ -415,6 +442,14 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     },
+     {
+      "actor": "mayhew"
+     }
     ]
    },
    "actors": {
@@ -510,6 +545,11 @@
       "focusM": 1.69,
       "fStop": 2.8,
       "ease": "inOut"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
      }
     ]
    },
@@ -614,6 +654,14 @@
       "focusM": 2.55,
       "fStop": 2.8,
       "ease": "inOut"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     },
+     {
+      "actor": "mayhew"
      }
     ]
    },
@@ -726,6 +774,14 @@
       "focusM": 3,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     },
+     {
+      "actor": "mayhew"
      }
     ]
    },
@@ -873,6 +929,15 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     },
+     {
+      "actor": "mayhew",
+      "until": 5
+     }
     ]
    },
    "actors": {
@@ -1014,6 +1079,11 @@
       "focusM": 14,
       "fStop": 4,
       "ease": "inOut"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "mayhew"
      }
     ]
    },

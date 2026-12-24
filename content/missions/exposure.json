@@ -105,15 +105,21 @@
       "targets": [
         {
           "archetype": "npc.plainclothes",
-          "count": 5
+          "count": 4
         }
       ],
       "nonLethalAllowed": true,
       "text": "Fight off Wurtz's unit at the lockers",
       "durationSec": 75,
-      "note": "Survive until Nick's hired muscle arrives (Payroll); then the Disappear exit through the concourse. Cops among the targets are ordinary killable police (heat only).",
+      "note": "They come one at a time (missions 3: five at once was never won). Survive until Nick's hired muscle arrives (Payroll); then the Disappear exit through the concourse. Cops among the targets are ordinary killable police (heat only).",
       "weapons": [
         "item.mercer_38_pocketbook"
+      ],
+      "waves": [
+        1,
+        1,
+        1,
+        1
       ],
       "place": "loc.penn_station_lockers"
     },

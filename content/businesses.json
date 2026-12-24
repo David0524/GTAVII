@@ -754,6 +754,34 @@
       "check": "cleared: exact-name search (Nov 2026), no NYC cinema/theatre of that name; avoided real Deuce houses (Lyric, Victory, Selwyn, Apollo, Times Square, Liberty, Empire, Harris, Anco, Cine 42, Times, Bryant)",
       "story": false,
       "note": ""
+    },
+    {
+      "id": "biz.perla_canton",
+      "name": "La Perla de Cantón",
+      "trade": "Cuban-Chinese lunch counter",
+      "where": "W 25th St & 8th Ave",
+      "era": "Cuban-Chinese lunch counters stood along Eighth Avenue in Chelsea in the 1960s and '70s.",
+      "sign": [
+        "LA PERLA DE CANTÓN · COMIDAS CHINAS Y CRIOLLAS",
+        "ROPA VIEJA · FRIED RICE · CAFÉ"
+      ],
+      "check": "cleared: exact-name search (24 Dec 2026), none found. Rejected 'Ocho Dragones' (close to a real Miami restaurant).",
+      "story": false,
+      "note": "Five stools at an open window on the avenue; no room to walk into. content/food.json `sit`."
+    },
+    {
+      "id": "biz.zelnicks",
+      "name": "Zelnick's",
+      "trade": "Jewish delicatessen",
+      "where": "W 38th St & 7th Ave",
+      "era": "The Garment District ate lunch in delicatessens and cafeterias.",
+      "sign": [
+        "ZELNICK'S · DELICATESSEN",
+        "PASTRAMI · CORNED BEEF · NO MAYONNAISE"
+      ],
+      "check": "cleared: exact-name search (24 Dec 2026), no deli found under the name",
+      "story": false,
+      "note": ""
     }
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tq_threeam",
+  "context": "Two night workers waiting for the first bus.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.bus_terminal_crowd",
+      "emotion": "tired",
+      "text": "First bus is five-ten. I've got a shift behind me and a shift at home.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.bus_terminal_crowd",
+      "emotion": "warm",
+      "text": "Lean here. I'll wake you. I've never missed it yet.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

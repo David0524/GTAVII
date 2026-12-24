@@ -791,7 +791,7 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const wEnds = smoothstep(0, wHw.mul(1.2), uvG.x).mul(smoothstep(0, wHw.mul(1.2), wLen.sub(uvG.x)));
   const wAmt = exp(wAcross.mul(wAcross).mul(-1.6)).mul(wEnds).mul(smoothstep(0.1, 0.62, nMid.mul(0.7).add(nLo.mul(0.5))));
   const wGraze = float(1).sub(gvy).pow(3);
-  const wearOp = wAmt.mul(float(0.46).add(wGraze.mul(0.4)));
+  const wearOp = wAmt.mul(smoothstep(1, 0.55, abs(uvG.y.div(wHw)))).mul(float(0.34).add(wGraze.mul(0.14)));   // gone before the card's own edge (a stripe with straight sides in a narrow bar), and thin enough that a checkered floor still shows through (look critic 19)
   // pat.z > 0.5: buffed rather than worn (Penn m09: "lighter patches near the doors"): a pale polished tone, same soft edges
   const wearCol = mix(vec3(0.26, 0.245, 0.215), vec3(0.74, 0.71, 0.64), step(0.5, patG.z)).mul(attribute('color', 'vec3')).mul(litG);
   // 31 puddle: uv in metres from its centre (radius in pat.y); a noisy, wandering outline; dark water with a sharp
@@ -857,8 +857,14 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const hNV = abs(dot(normalize(normalWorld), normalize(cameraPosition.sub(positionWorld))));
   const haloOp = pow(hNV, float(4)).mul(patG.y).mul(min(lampPower, float(1)));
   const haloCol = attribute('color', 'vec3').mul(lampPower.mul(1.3));
-  mat.colorNode = select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR)))))))));
-  mat.opacityNode = select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp)))))))));
+  // 39 a window's pane, seen from the room by day. The street outside is lit for the eye in the street, so through a clean pane it came out
+  // darker than the window's own reveal. In a photograph it is the other way round: daylight in the soot and an exposure set for the
+  // room wash the view out toward white, most in the corners nobody wipes. Nothing at night or from the street
+  const inside = uniform(0).onRenderUpdate(() => viewInside.value), winL = dot(streetG, vec3(0.3, 0.59, 0.11)), byDay = smoothstep(0.25, 1.1, winL).mul(inside);
+  const isPane = floor(patG.x.add(0.5)).equal(39).and(byDay.greaterThan(0.001)), soot = (Fn(() => { const q = mod(positionWorld.xy.add(positionWorld.zy), float(23)); return fbm(q.mul(vec2(2.2, 0.8))).mul(0.6).add(fbm(q.mul(9)).mul(0.4)); }))();
+  const paneOp = clamp(byDay.mul(soot.mul(0.22).add(0.11)), 0, 0.6) /* one face: the pane is a thin box, so two lie over each other, about half in all */, paneCol = streetG.div(max(winL, float(0.05))).mul(vec3(1.07, 0.985, 0.88)).mul(1.9).mul(roomLevel);
+  mat.colorNode = select(isPane, paneCol, select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR))))))))));
+  mat.opacityNode = select(isPane, max(paneOp, glassOp), select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp))))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   // engine SSR: panes and puddles reflect (0.05); decals (wear lanes, stains, peel, halos, beams, glints) write matte
   if (o.ssrMRT) mat.mrtNode = mrt({ metalrough: vec2(0, select(isWear.or(isSmoke).or(isPeel).or(isNeon).or(isHalo).or(isBeam).or(isGlint).or(isPlastic), float(1), float(0.05))) });

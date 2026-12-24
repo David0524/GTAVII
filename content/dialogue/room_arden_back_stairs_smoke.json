@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_back_stairs_smoke",
+  "context": "A cigarette on the landing, door propped with a mop bucket.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.club_waitress",
+      "emotion": "tired",
+      "text": "Two minutes. If Rita asks, I'm getting limes.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.club_hatcheck",
+      "emotion": "amused",
+      "text": "You've been getting limes since Tuesday.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
- "version": 2,
- "sha256": "67132b85227081a9291cab8435909d14f697d4f1966ed141e6dd6b621e92366a",
+ "version": 3,
+ "sha256": "bcb09d2596b3539ff37a6252118a2e3ad6aca0aa264b9fb63289a340d1968042",
  "data": {
-  "version": 2,
-  "savedAt": "2026-12-24T07:41:50.980Z",
+  "version": 3,
+  "savedAt": "2026-12-24T12:20:06.212Z",
   "build": "production",
-  "playtimeSec": 6,
-  "label": "W 31st St & Broadway — Mon Sep 2, 9:01 PM",
+  "playtimeSec": 8,
+  "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
   "world": {
    "date": "1974-09-02",
-   "minutes": 1261,
+   "minutes": 1262,
    "weather": "clear"
   },
   "party": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -258.0000093587191,
-      "y": 0.28217487706569955,
-      "z": -673.9999479704815,
+      "x": -257.9954406958407,
+      "y": 0.7375285764173896,
+      "z": -676.2411681667988,
       "heading": 0
      }
     }
@@ -240,7 +240,7 @@
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|ryh0CVgRVBFYDlAQFVAZSB1IHUwZTBVYBlRIEVAZSB1IHUgdSB1MFoQI=",
+     "explored": "1|-1292|-1755|89|93|20|ryh0CVgRVBFYDvQMBVgVUBlIHUgdTBlMFVgGVEgRUBlIHUgdSB1IHUwWhAg==",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -315,6 +315,26 @@
           -31.4
          ],
          "written": 0
+        },
+        {
+         "id": "mission.labor_day",
+         "title": "Labor Day",
+         "status": "open",
+         "giver": "char.teddy_arce",
+         "note": "Labor Day. Garment District to the Flatiron. Don't stop.",
+         "at": [
+          -467.2795295530447,
+          -595.7499515557306
+         ],
+         "written": 0
+        },
+        {
+         "id": "mission.side_locksmith",
+         "title": "Teddy's Keys: Call-Outs",
+         "status": "open",
+         "note": "Krause Hardware",
+         "side": true,
+         "written": 0
         }
        ],
        "addresses": [
@@ -339,7 +359,20 @@
       },
       "char.delphine_moore": {
        "contacts": [],
-       "jobs": [],
+       "jobs": [
+        {
+         "id": "mission.labor_day",
+         "title": "Labor Day",
+         "status": "open",
+         "giver": "char.teddy_arce",
+         "note": "Labor Day. Garment District to the Flatiron. Don't stop.",
+         "at": [
+          -467.2795295530447,
+          -595.7499515557306
+         ],
+         "written": 0
+        }
+       ],
        "addresses": [
         {
          "id": "loc.arden_hotel",
@@ -352,8 +385,30 @@
        ]
       },
       "char.nick_varelas": {
-       "contacts": [],
-       "jobs": [],
+       "contacts": [
+        {
+         "id": "pb.any.otto_krause",
+         "name": "Otto Krause",
+         "note": "Otto. Hardware and keys. Can open anything, asks why first.",
+         "where": "Krause Hardware, W 31st & 6th",
+         "character": "char.otto_krause",
+         "met": 0
+        }
+       ],
+       "jobs": [
+        {
+         "id": "mission.labor_day",
+         "title": "Labor Day",
+         "status": "open",
+         "giver": "char.teddy_arce",
+         "note": "Labor Day. Garment District to the Flatiron. Don't stop.",
+         "at": [
+          -467.2795295530447,
+          -595.7499515557306
+         ],
+         "written": 0
+        }
+       ],
        "addresses": [
         {
          "id": "loc.varelas_loft",
@@ -619,7 +674,9 @@
       "tickets": [],
       "seq": 1
      },
-     "questStates": {},
+     "questStates": {
+      "mission.side_locksmith": "discovered"
+     },
      "deferred": [],
      "luxury": {
       "owned": {},
@@ -700,7 +757,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00007582688333268638,
+       "distanceOnFoot": 2.2414310845467496,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -936,8 +993,8 @@
       }
      },
      "health": {
-      "char.teddy_arce": {
-       "hp": 100,
+      "char.delphine_moore": {
+       "hp": 90,
        "armor": 0,
        "wear": {
         "head": 0,
@@ -951,8 +1008,8 @@
        "penalty": 0,
        "penaltyT": 0
       },
-      "char.delphine_moore": {
-       "hp": 90,
+      "char.teddy_arce": {
+       "hp": 100,
        "armor": 0,
        "wear": {
         "head": 0,

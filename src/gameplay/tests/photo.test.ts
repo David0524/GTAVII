@@ -30,6 +30,8 @@ test('the objective: offered on the context button only when it would work, take
 });
 
 test('too close, face to face: he notices; behind his back, or from further off, he does not', () => {
-  const run = (yaw: number, z: number) => { const r = rig(); r.g.bindCast('char.wurtz', { pos: () => [0, 0, z], yaw: () => yaw }); r.g.beginPhoto({ subject: 'char.wurtz', spottedM: 8 }); r.step(3); return r.g.photoState(); };
+  const run = (yaw: number, z: number, secs = 23) => { const r = rig(); r.g.bindCast('char.wurtz', { pos: () => [0, 0, z], yaw: () => yaw }); r.g.beginPhoto({ subject: 'char.wurtz', spottedM: 8 }); r.step(secs); return r.g.photoState(); };
+  // he came to where the player stood: some seconds to step away before it counts
+  assert.equal(run(Math.PI, -4, 3), 'pending'); assert.equal(run(0, -4, 3), 'pending');
   assert.equal(run(Math.PI, -5), 'spotted'); assert.equal(run(0, -5), 'pending'); assert.equal(run(Math.PI, -12), 'pending');
 });

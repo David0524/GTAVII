@@ -5,7 +5,9 @@
 import { lineIf, linePlays, type WalkLine, type WalkState } from './dialogueWalk';
 
 export interface StagePerson { who: string; /** the room's own place for them (interiors' slot role) */ slot?: string; /** where, in words */ spot?: string; pose?: string; /** 'player', someone else in the scene, or a thing */ faces?: string; if?: string }
-export interface SceneStaging { mission: string; objective: string; place?: string; /** voice: a telephone or a radio, nobody to see */ mode?: string; people?: StagePerson[]; offstage?: string[] }
+export interface SceneStaging { mission: string; objective: string; place?: string; /** voice: a telephone or a radio, nobody to see */ mode?: string; people?: StagePerson[]; offstage?: string[];
+  /** the lead watches them from this far off (m) and does not come up to them: a stakeout */ watch?: number;
+  /** a car that stands at the kerb there, and who sits in it; it stays until the job is over */ car?: { vclass?: string; model?: string; /** '#2f4a35' */ paint?: string; seats?: Record<string, 'driver' | 'passenger'> } }
 
 const isPerson = (id: string | undefined): id is string => !!id && (id.startsWith('char.') || id.startsWith('npc.'));
 
@@ -28,3 +30,6 @@ export function halfCircle(at: { x: number; z: number }, from: { x: number; z: n
   const base = Math.atan2(at.x - from.x, at.z - from.z);
   return Array.from({ length: n }, (_, i) => { const a = base + (n === 1 ? 0 : (i / (n - 1) - 0.5) * Math.PI * 0.8); return { x: at.x + Math.sin(a) * r, z: at.z + Math.cos(a) * r }; });
 }
+
+/** a `spot` that is in a street lamp's light */
+export const LIT = /\bhis stand\b|\b(street)?(lamp|light)\b|\bmarquee\b/i;

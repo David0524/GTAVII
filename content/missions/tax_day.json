@@ -60,20 +60,28 @@
     {
       "id": "o4",
       "type": "evade",
-      "text": "Shake Lonnie: Bauer's arcade, 42nd St",
+      "text": "Lose Lonnie: the crowd, 42nd & Seventh",
       "from": [
         "char.lonnie_gage"
       ],
       "breakDistanceM": 70,
       "safeZones": [
-        "loc.bauer_arcade"
+        "W 42nd St & 7th Ave"
       ],
-      "fallback": "goto loc.bauer_arcade with timeLimitSec 120",
+      "fallback": "goto W 42nd St & 7th Ave with timeLimitSec 120",
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "W 42nd St & 8th Ave"
       },
+      "note": "Mission play, 24 Dec: the arcade is round the corner from the cafeteria and the escape was over after 35 m. She now runs one long block to Seventh first, then doubles back.",
       "place": "interior.royal_cafeteria"
+    },
+    {
+      "id": "o4b",
+      "type": "goto",
+      "text": "Double back to Bauer's arcade, 42nd St",
+      "to": "loc.bauer_arcade",
+      "radius": 15
     },
     {
       "id": "o5",
@@ -163,7 +171,7 @@
     "loc.eighth_ave_cafeteria",
     "loc.bauer_arcade"
   ],
-  "mobile": "The evade is solved by the arcade's two doors (42nd St and 8th Ave). Lonnie is slower in the crowd. No combat. Day-into-dusk light helps readability.",
+  "mobile": "The evade is one long block of 42nd St to the Seventh Ave crowd; then she doubles back to the arcade. Lonnie is slower in the crowd. No combat. Day-into-dusk light helps readability.",
   "design": "Moving cash under surveillance (P1). Tina's lateness and Lonnie's tail are linked, which seeds her secret. Bauer hints that 'somebody downtown' asks about Wurtz. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "day",
   "essential": [

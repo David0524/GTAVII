@@ -35,6 +35,88 @@
          "figures": ["adult man, leisure suit, headphones"],
          "card": {"title": "RECORDS & HI-FI", "prices": ["LP ALBUMS $4.44", "45s 79¢", "STEREO SET $89.95"], "copy": "LOUD ENOUGH FOR THE WHOLE FLOOR."}}
       ]
+    },
+  {
+   "brand": "brand.b_alderman",
+   "cardStyle": "Small cream card, dark ink, on a little easel by the glass. The goods and one short second line, nothing else: no copy line, no sale, no exclamation mark. The joke is what the card leaves out.",
+   "_prices": "Period estimates (exteriors 6), set at about one and a half to nearly twice Mercy's prices for the same goods. No ad found.",
+   "themes": [
+    {
+     "id": "win.b_alderman.garden",
+     "set": "GARDEN",
+     "figures": [
+      "adult woman, sundress, straw hat",
+      "adult woman, maxi dress"
+     ],
+     "card": {
+      "title": "COTTON SUNDRESS",
+      "prices": [
+       "$32"
+      ],
+      "copy": ""
+     }
+    },
+    {
+     "id": "win.b_alderman.gentlemen",
+     "set": "GENTLEMEN",
+     "figures": [
+      "adult man, light suit",
+      "adult man, sport shirt"
+     ],
+     "card": {
+      "title": "SUMMER SUIT",
+      "prices": [
+       "$95"
+      ],
+      "copy": ""
+     }
+    },
+    {
+     "id": "win.b_alderman.evening",
+     "set": "EVENING",
+     "figures": [
+      "adult woman, long evening dress",
+      "adult man, dinner jacket"
+     ],
+     "card": {
+      "title": "LONG DRESS",
+      "prices": [
+       "INQUIRE"
+      ],
+      "copy": ""
+     },
+     "note": "No price on purpose. Asked, the clerk says $110."
+    },
+    {
+     "id": "win.b_alderman.shore",
+     "set": "SHORE",
+     "figures": [
+      "adult woman, halter top",
+      "adult woman, flared slacks"
+     ],
+     "card": {
+      "title": "HALTER TOP",
+      "prices": [
+       "$14"
+      ],
+      "copy": ""
+     }
+    },
+    {
+     "id": "win.b_alderman.gifts",
+     "set": "GIFTS",
+     "figures": [
+      "adult woman, sundress"
+     ],
+     "card": {
+      "title": "GIFTS",
+      "prices": [
+       "THIRD FLOOR"
+      ],
+      "copy": ""
+     }
     }
-  ]
+   ]
+  }
+ ]
 }

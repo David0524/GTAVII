@@ -39,6 +39,13 @@
       "text": "Report back to the club",
       "to": "loc.penn_south_delphine",
       "radius": 20
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Talk to Rita at the club table",
+      "script": "dlg.side_club_crisis_3",
+      "place": "loc.penn_south_delphine"
     }
   ],
   "fail": [],

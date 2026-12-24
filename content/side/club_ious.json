@@ -20,7 +20,7 @@
     {
       "id": "o2",
       "type": "goto",
-      "text": "The bus terminal lockers",
+      "text": "The Penn Station lockers, Eighth Ave",
       "to": "loc.penn_station_lockers",
       "radius": 20
     },
@@ -38,6 +38,13 @@
       "to": "W 33rd St & 8th Ave",
       "item": "item.money_order",
       "radius": 15
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Think of the sixth woman, at the mailbox",
+      "script": "dlg.side_club_ious_2",
+      "place": "W 33rd St & 8th Ave"
     }
   ],
   "fail": [],
@@ -49,7 +56,7 @@
     "money": 0,
     "payNote": "Bittersweet: the money goes home, not to you."
   },
-  "where": "Bus terminal lockers, a church, a train station",
+  "where": "Penn Station lockers, a church, a mailbox",
   "systems": [
     "items",
     "post office"

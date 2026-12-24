@@ -3,6 +3,70 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 7, 24 December: engine 9.4.2 and everybody's newest work
+
+- Engine 9.4.2 (60d39b9a3) is in. Its headless-cast and seated-shot changes sit beside the talk camera; nothing of either was dropped.
+- On a telephone the caller's own face is in the picture. Nobody holds his fists up while he talks to a man who has not hit him yet.
+- Help cards are UI's new judge (`src/ui/lessons.ts`): one at a time, 20 s apart, danger first, never over a voice, with moments for all of narrative's cards. A new step takes the last step's card with it (`Judge.step`).
+- The game is saved within two seconds at every new step of a job. The gun goes away when a scene begins (`Gameplay.putAway`). Steps can put a zone's lights out (`power`).
+- Nobody in a fight steps onto a counter or a desk; nobody of a scene is walked into, and a change of lead sets nobody down inside somebody. A person is at a scene once only.
+- The driving camera stays out of vans, trucks and buses. A dialogue can run while following somebody. The man of a chase can be tackled with the last breath.
+- The goal line gives way at once to a spoken line. The day's paper, the credits and the page after the last October visit are UI's new ones.
+- Two versions of the same change arrived twice (saving at a step, staying off counters): mission play 3's are kept, with mission play 2's way round a blocked path.
+- From others: mission play 1 (ce217ab76), 2 (227594cb1), 3 (f1c267ae9), narrative e8b447345 (food talk), UI 794410f65, interiors 957e6ca07.
+- Known: `tests/layers.test.ts` (a shirt 11 mm through a suit), the phoned cab (sim), M23 o4 and the two faces in M14 o4 and M18 o10.
+
+## Set 6, 24 December: after M4 passed on set 5
+
+- M4 is passed (docs/bot_runs/pl29_m4_set5). From that run: who speaks stays in sight until his body for the scene is there; cuts follow the speaker sooner; fighters keep a body's width apart.
+- Talk camera: a seated speaker turns his head on his chair, and the shot does not show the standing one without a head.
+- The camera comes into a shop after him instead of looking through its window from the street. After a film, the view of play is chosen while it still runs.
+- Shops serve during the quiet steps of a job (`MissionRuntime.maySpare`): not in a talk, a fight, a chase, a tail or against the clock.
+- "Drop it" works, and what is dropped can be picked up; food, drink and smokes can be used; gauze is not spent on a whole man; rounds are counted one by one.
+- The goal line leads to the elevator when the goal is on another floor (`wayByElevator`).
+- Help cards use narrative's words (`content/ui/lessons.json`); bleeding, an empty gun and cover are taught when they matter.
+- The police look for what each lead really wears, by act. An officer who sees him strike the first blow of a story fight calls it an assault.
+- The street talks the next day about jobs done and about his deeds (`content/next_day.json`, `src/gameplay/meta/cityAnswers.ts`): two passers-by, from the next morning, for three days.
+- People in the story's rooms talk to each other while he looks about (`content/room_talk.json`, `src/engine/RoomTalk.ts`).
+- Overheard talks have a place again. The engine gave audio `{x, y, z}` where it takes `[x, y, z]`, behind a cast; the real type is used now.
+- For sim: `street(e)` is called for shots, blows and drawn guns, if the simulation has it (`src/engine/streetSees.ts`).
+- From others: mission play 1 (91bba4529), 2 (1ef928c62) and 3 (47e533cab), narrative 1c3078d7a, interiors, UI, and playtest's 98796cbf (nobody wakes inside the sidewalk).
+- Known: a phoned cab often does not come (`tests/cabLive.test.ts`, with sim).
+
+Checked: typecheck clean; suite 1179 of 1181 (interiorsReach and neck-seam not run). The two: the 11 mm shirt fault from set 5, and sim's cab, marked to do. After that run came the shot
+from above his shoulder down to a seated speaker, and help cards that go with their step; their own tests or the typecheck pass. Scenes: rooms 127 of 130 without a fault (new: M23 o4, Brannock
+is 7.6 m away at best), street 143 of 151. In the browser: M1 up to the lobby (docs to follow); most of the list above has not been seen there yet.
+
+## Set 5, 24 December: the talk camera, fights that take turns, nobody hurt behind a black screen
+
+- Talks on foot are cut to whoever speaks (`src/engine/talkShot.ts`): over the listener's shoulder where there is room, else the speaker alone, 1.35 to 3.3 m from the face, always from the same
+  side of the two, at least 1.2 s a shot. Passers-by in the way are not drawn. The camera is the player's again when he looks round or walks. Telephone and car talks keep their own cameras.
+- Whom a line is said to comes from `content/talk_eyes.json`: the speaker looks at that person, the others at the speaker.
+- Fights: one man strikes at a time, the others circle; at most two shoot at once. A player who does nothing against two men goes down after about 13 s on Normal. `src/gameplay/missions/combat.ts`
+  has the numbers, `tests/fightPace.test.ts` holds them. Retry gives full health and a first moment without blows.
+- Nobody can hurt the player behind a black screen, in an elevator, or under a card or a film, nor 0.8 s after. A death or an arrest ends the street fight that led to it.
+- Blows given back are no crime: the men of a story fight, and whoever swung first, are not reported. Killing somebody still is, and so is hitting an officer.
+- Mr. Baek's scenes (M4, M10, M16, M30) are at his own shop door. They were at a parking lot down the block.
+- From others: mission play 1, 2 and 3, movement (blows, guard and reload as filmed), narrative, interiors, UI, and playtest's gun, gauze, elevator and hospital fixes.
+- Stand-in cameras, for UI to replace: M31 `m31_the_vote` s4b, s4ca, s4cb, s4cc; M32 `m32_prow` s4t.
+
+Checked: typecheck clean. Suite 1149 of 1153 (interiorsReach and neck-seam not run); three of the four were tests behind the content and pass now, run by themselves; one stands:
+`tests/layers.test.ts`, 11 mm of skin through a street man's shirt while walking, at the limit of 11 mm (characters or movement). Speaker's face to be seen: 99.8% of 16,170 lines in rooms and
+99.1% of 66,422 in the street, passers-by not counted; the worst are M14 o4 and M18 o10 in the vault (4 of 12 and 5 of 11 spots). Not yet played in the browser: M4 is next.
+
+## Set 4b, 24 December: from playing M4 on set 4
+
+- Bare fists knock a man out and do not kill him: no homicide after M14's vault fight, nor in M1 and M4.
+- Clubs, irons and knives are to be seen in the hand, Teddy's too; nobody fights with his briefcase.
+- Staging in the street: people stand a step and a half apart; "on the corner" is a few steps down the block, not among those waiting for the light; who stays for the
+  next scene takes its pose; who is not in it walks away. So scenes at a crossing are up to 10 m from where they were.
+- Subway ("Subway, 35¢" at an entrance), cabs from the street ("Hail a cab" at the curb, "Get in the back") and by telephone, on UI's screen. Not while somebody of the story is with him.
+- No loop of the rules can go on for ever: tests/loopsEnd.test.ts.
+- tools/gameplay/eyes.cjs photographs, beside the bot, what the player's camera does not turn to.
+
+Checked: 1082 of 1082 tests (interiorsReach and neck-seam not run), tsc, street scenes 137 of 138 (M25 o4). M4 was played on set 4 (docs/bot_runs/pl26_m4_set4), not yet with these changes.
+**Not seen in the browser:** everything in this row.
+
 ## Set 4, 24 December: engine's new base and everybody's fixes
 
 | Part | From |
@@ -20,6 +84,7 @@ Changed on the way: the stair down in the 7th Avenue sidewalk at Penn Station is
 
 Checked: 1077 of 1077 tests (interiorsReach and neck-seam not run), tsc clean, indoor scenes 125 of 125, street 136 of 138 (M25 o4: his car is there to use now, the mission does not use it yet; M26 o7: Gus Wilkie).
 **Not seen in the browser yet:** all of it together. M4 is being played on it now, M1 and M2 on High come after.
+# The shared mission set (branch claude/gameplay-74-set)
 
 ## Set 3b, 24 December: a repair, take it over sets 2 and 3
 
@@ -90,22 +155,3 @@ Not checked: no mission has been played to its end in the browser on this set ye
 
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
-
-## Set 1, 24 December: patches to 84
-
-| Part | Commit |
-|---|---|
-| engine | 70fa1d27 |
-| UI and cinematics | a42eeb91 |
-| interiors | 72b2f5e0, with docs/interiors/engine_wall_cuts.patch applied |
-| crowd | c3077b8a (58416a8b7 is withdrawn, not in here) |
-| sim | 750b1cd0 |
-| narrative | the merge 003c4e92 of the mission play session |
-| gameplay | patches to 84 (docs/requests/gameplay.md) |
-| story bot | the mission play session's, at b112dba4 |
-
-New since a368d8d9: interiors 72b2f5e0 with the wall cuts, patch 83 (a tail ends in sight), patch 84 (the man followed is there once; one companion after a Retry).
-
-Checked on this set: 985 tests, 983 pass, 0 fail (interiorsReach.test.ts not run); tsc clean; it builds. Indoor scenes 124 of 124 without a fault, street scenes 133 of 135
-(M25 o4: no car for Mayhew yet, engine builds it; M26 o7: Gus Wilkie out of the picture from one side). No building wall in any of the 35 story rooms.
-Not checked: no mission has been played to its end in the browser on this set yet.

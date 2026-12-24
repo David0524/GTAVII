@@ -1,11 +1,24 @@
 # Playtest bugs, worst for a player first
 
-Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Software rendering: speed is never reported here.
+Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches here (now merged with 9.4, `c469a213`), seed 1974, WebGL2 Low, 960x540 unless said. Software rendering: speed is never reported here.
 "Seen" = times seen / times tried. Patches are on `claude/playtest-74`.
 
 | # | What a player meets | Seen | Owner | State |
 |---|---|---|---|---|
 | B00 | **Quit during Mission 1, press Continue, and the story is over.** No objective, no Mayhew, no marker; nothing brings it back | 2/2: engine `654e2fa9` + UI patches, and integration `639c6cc7` | engine + gameplay | patched; the broken save itself was opened in the patched build and the mission came back |
+| B17 | **On keyboard, mouse or pad nobody can ever hold a gun**, and no bandage can be used on any device. The wheel shows the gun as "Drawn"; he keeps bare hands | gun 2/2; bandage: Pockets has no button for it | engine, UI, gameplay | patched `e52cb57a`; shots fired in play on keyboard and mouse (WebGL2 and WebGPU) and on a simulated pad (WebGL2); gauze used |
+| B19 | **Mission 2's fight starts while the screen is black.** The elevator put him upstairs at the start of the ride; the two movers beat a frozen man in the dark. 60 health, 17 left when the picture came back, dead 11 seconds later | 2/2 | engine | patched `7497cce3`; seen fixed 1/1: all 60 health with the picture back, first blow about 2 s later |
+| B18 | **Lose a street fight near a hospital and you wake beside the same man, still swinging.** He was knocked out at the hospital door again and again, billed each time; Retry leads back to him | 1 game, 4 deaths in a row there | gameplay | patched `e66db185`; seen fixed 1/1 (gone the moment he goes down), test |
+| B09 | **The first scene of the game is broken to look at.** The camera flies down into a park tree and the screen is all leaves; the medal close-up shows Teddy's belt; Mayhew's first line is over a headless back with his face hidden | 5/5 runs for the tree (Low and High), close-ups 4/4; also on 9.4. The torn shirt is Low only | cinematics, vegetation, characters | open |
+| B10 | **Die or get arrested and wake in the road, or outside the city.** Both hospitals and the Gramercy station house are bad points; the hospital nearest to the start is 87 m outside the playable area | car hit 3/4 loads at the west hospital; the east one from map data | engine, gameplay | patched `7577a1cb`, test; seen fixed: he woke on the sidewalk after every death since |
+| B11 | **Continue indoors puts you inside the floor or through it** | 4/5 loads wrong (1 fell through) | engine | patched `7577a1cb`, right 4/4 |
+| B13 | **Get arrested in a mission and there is no Retry.** The mission fails; the way out offers only "Carry on". Mission 1 then starts again only the next evening at 8:15 PM, about 43 real minutes away, and nothing says so | 1/1, and certain from the code | UI | patched `291e5abb`, seen fixed: arrest, bail, Retry, back on the walk with Mayhew |
+| B14 | **11 of the 21 working shops have their door in the middle of a crossing**, 9 to 10 m from the kerb; 8 have no counter indoors either; no shop serves during a mission | door list and street map; stood at two: Krause Hardware and the Penny Lantern, no prompt at either (a mission or a side job was on) | engine, interiors | reported |
+| B15 | On a second visit to a shop, Enter walks you out: the focus stays on Leave from last time while the first item looks chosen. With the mouse buying works | 2/2 repeat visits | UI | patched `2f2ed1fc`, not yet seen fixed (first retest spoiled by the mouse resting on Leave) |
+| B16 | **A quick tap of Tab, the weapon wheel, opens the map**, and after a longer hold the mouse no longer turns the view until you click | short taps 2/2, long hold: map 0/1, mouse left free 1/1 | UI, engine (input) | patched `833418cf`, seen fixed: 5 taps from 0.15 to 1.2 s, never the map, the mouse still turns the view |
+| B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
+| B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | open |
+| B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
 | B02 | An Xbox pad gets PlayStation symbols (✕ ○ OPTIONS, L1/R1) | 1/1 run, and certain from the code | engine (input) | patched, seen fixed |
 | B03 | M does not close the map, I does not close Pockets, and neither goes to the other; only Esc gets out | M 3/3, I 2/2 | UI | patched, seen fixed 5/5 presses |
@@ -14,8 +27,64 @@ Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Sof
 | B06 | Settings that do nothing are offered with "Takes effect in a later update" (Sprint, Aim, Hold delay, Tap assist…) | 2/2 | UI | open; hide them until they work |
 | B07 | Settings from the title shows $40.00, a street, a clock and "Esc Resume" before any game exists | 4/4 | UI | open, small |
 
+## Seen once: not reported until a second try confirms them
+- Taking a car from its driver bare-handed goes out on the police radio as "a car stolen at gunpoint" (heard once; `police.ts:767` has one phrase for every carjacking). Gameplay.
+- "Press E to talk." and "E Take cover" show while driving. UI, gameplay.
+- Mayhew follows the stolen car on foot during Mission 1 and does not get in. `img/P_drive_companion_on_foot.jpg`. Gameplay.
+- A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
+- Inside the cigar store in the Flatiron the camera stays out on the sidewalk and looks at him through the window (2 games). `img/P_camera_outside_shop.jpg`. Engine (camera). (An earlier note here said Mayhew walked through the glass; that was wrong, both men were inside.)
+- Running into people on foot goes out on the radio as "a reckless driver", with the player's description. Gameplay.
+- The cigar store in the Flatiron has a clerk and a counter but nothing to buy; the nearest of the 21 working shops is about 730 m from the start. Interiors, gameplay.
+- A save made at the wheel comes back on foot in the middle of the road, the car gone (1 try; money, health, place and time right). Engine, gameplay.
+- "Go in" at a street-point shop is a menu read while standing in the traffic; there is no room to walk into. Interiors.
+- Buying a second meal at full health for the moment takes the money and heals nothing. Gameplay.
+- The camera ends up inside the newsstand by the Flatiron (2 games). `img/P_camera_in_newsstand.jpg`. Engine (camera).
+- F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
+
+- Gridlock at Fifth Ave and 23rd St: a bus, a wagon and a van stand in the crossing from about 8:56 to at least 9:12 PM on the clock (checked by vehicle id from 9:08), the player standing still at the curb. `img/P_gridlock_910.jpg`. Sim.
+- Continue while inside a shop: for the first seconds the view is from the street, the front is shut and Mayhew's arm sticks through the door; the room comes later. The same for any save made indoors is likely but not seen. `img/P_continue_indoors_outside_view.jpg`. Engine, interiors.
+- No way to ride a taxi (once it has come) or the subway: gameplay has `boardCab`, `enterSubway` and `rideSubwayTo`, and nothing in the UI or engine calls them (from the code; being tried in play). Gameplay, UI, engine.
+- The simulation lists a 23rd St subway entrance at (-4, 5) where the street has none; people may walk into a wall there. Sim, exteriors.
+- On the payphone list, picking "Radio cab dispatcher" opens "Send a cab" but the highlight jumps back to the first row. UI.
+
+- He can walk about while the opening cutscene plays: with W held he moved 3.6 m and began play in the road. Engine.
+- A phoned cab stops 56 m away round the corner and nothing says where it is. Gameplay, UI, sim.
+
+- Waking at the hospital, the first picture is from under the street (feet seen from below), and the mover on the eleventh floor finishes his line ("Stairs are that way, pal") outside the hospital. Engine, audio.
+- With the gun up there is no crosshair or dot on any device. UI.
+- Three shots in the Corwin lobby and nobody there reacts; two of the guests stand on the sofa. Sim, interiors. `img/B17_pad_and_webgpu.jpg`
+- Another tab in front pauses the game and the clock stops; the paused map lays itself out again at 520x900, 1600x500 and 640x360 (1 run). Good, nothing to fix. Play itself after a resize is still to be looked at.
+- Gauze used at full health is gone for nothing. Gameplay.
+
+## Says it, does it
+Every item he carries in Mission 1, every button pressed with the mouse (build: `0e6d662a`, WebGL2 Low). The wheel with keys, mouse and pad.
+
+| Where | Item | It says | It does |
+|---|---|---|---|
+| Wheel | Hands, Boone .22 | puts it in his hand | yes, keyboard and mouse, and pad (patched) |
+| Wheel | arrow keys, number keys | nothing promised | nothing (2 tried once) |
+| Pockets | Gauze and tape | Use it | yes (patched): 93 to 100 health, one gone |
+| Pockets | Boone .22 | Take in hand / Put away | yes (patched); Put away pressed, Take in hand only through the wheel |
+| Pockets | Gauze, .22, cartridges | **Drop it** | **no: "Not in the game yet"**, 3/3 |
+| Pockets | .22 cartridges | "(box of 50) x6" | it is 6 rounds, not 6 boxes |
+| Pockets | Corwin pass key, master key ring | no button | right |
+| Pockets | the line at the bottom | "Tap an item for details" | touch wording on a keyboard |
+
+From the data, not tried in play: cruller, ham on a roll, candy bar, chewing gum, cigar, wine and rye are sold but are plain objects that cannot be eaten or drunk. Aspirin ("steadies aim"), cigarettes, ice and the newspaper are used up for no effect by gameplay's `use()`; the patch gives them no "Use it" button.
+
 ## Steps
-- **B00** New game, skip the scene, Esc → System → Saves → Slot 1 → Save, reload the page, Continue. The save says M1 is `active`; `MissionRuntime` only begins `available` missions and nothing resumes an active one. By the code autosaves carry the same state (every 90 s and on leaving), but only a manual save was tried. Fix: `src/mission/MissionRuntime.ts` (`capture`, `loaded`, `resumeSaved`) and a `mission` save section in `src/main.ts`; test `tests/missionSaved.test.ts`. A main mission resumes at its saved objective, or from the top for an older save. Not yet played: a save made late in M1 (inside the Corwin, in the fight). Pictures: `img/B00_*`.
+- **B19** Continue in Mission 2 at "Go into Hotel Corwin, 11th floor", stand at the elevator, E, 11, touch nothing. `Elevators.ts` moved him when the ride began; now 0.4 s before it ends. Test in `tests/elevators.test.ts`.
+- **B18** Outside Tenth Avenue Hospital hold E at one man until he swings, do not fight back, Carry on. A brawl ends at 25 m, and the hospital was nearer. `img/B18_hospital_again.jpg`.
+- **B17** `main.ts` host `act` had no `equip` and answered "Not in the game yet"; `use` did not exist. Gameplay's `equip()` and `use()` were ready.
+- **B16** The wheel lets go of the mouse itself; the browser reports it a moment later, and if the wheel is closed by then `src/ui/index.ts` takes it for the player's Esc and pauses to the map. Nothing took the mouse back. Fix: `Modal.ts`, `ui/index.ts`, `Input.capture()`.
+- **B13** `Outcomes.ts`: the hospital card gets a Retry, the release card was passed `null`. `img/B13_custody_no_retry.jpg`, `img/B13_after_arrest_map.jpg`.
+- **B14** In the road: royal_cafeteria, penny_lantern, baxter_lowe_menswear, eighth_ave_outlet, eighth_ave_loan, krause_hardware, newsstand_herald, drugstore_34, liquor_9th, gun_shop_38, pennsylvania_cigar. The address resolves to the intersection (`doorsOfShops` in `main.ts`, `ShopDoors.ts`).
+- **B09** New game, touch nothing. Shot numbers are from `content/cutscenes/m01_opening.json`. s1 at 6.5 to 8.5 s: in the tree. s4 (scripted: his hand on the medal through the shirt): his belt, with the shirt cutting through the trousers. s5 (scripted: over his shoulder, Mayhew's grin): Teddy's back from belt to neck, Mayhew hidden from the chest up. `img/B09_opening_low.jpg`.
+- **B10** `src/gameplay/outcomes.ts` HOSPITALS, `src/gameplay/data/defaults.ts` stations. Fix in `src/main.ts` respawnAt and `sidewalkSpot` in `src/sim/index.ts`; test `tests/respawnSpots.test.ts`.
+- **B11** `main.ts` gave control back once the street's colliders were ready; the room's floor comes later. Repeat with `tools/playtest/continueTrace.cjs`.
+- **B12** Sky patch, clear, June 21: 83/86/96 at 8:15, 36/33/43 at 8:30, 112/102/130 at 8:40, 144/125/153 at 9:03. `img/P_sky_815_903.jpg`.
+- **B08** Payphone outside the Flatiron on Fifth (-4, -1) → Radio cab dispatcher → Send a cab. `content/npc_archetypes/cab_driver.json` gives the prop `"cab (vehicle_role.cab)"`; `src/sim/archetypes.ts` accepted only an exact `"cab"` and fell back to `car`. Test: `tests/cabDrivers.test.ts`. Also wrong: gameplay ignores `hailCab()` returning false for this call (`src/gameplay/index.ts:723`), so with no free cab nearby the caller is still told one is coming. `img/B08_cab_on_its_way.jpg`.
+- **B00** New game, skip the scene, Esc → System → Saves → Slot 1 → Save, reload the page, Continue. The save says M1 is `active`; `MissionRuntime` only begins `available` missions and nothing resumes an active one. By the code autosaves carry the same state (every 90 s and on leaving), but only a manual save was tried. Fix: `src/mission/MissionRuntime.ts` (`capture`, `loaded`, `resumeSaved`) and a `mission` save section in `src/main.ts`; test `tests/missionSaved.test.ts`. A main mission resumes at its saved objective, or from the top for an older save. The walk also goes on at the corner it had reached (`0f0af53a`). Sweep (`tools/playtest/saveHook.cjs`, `saveSweep.cjs`): 31 saves over M1 and M2 up to the eleventh-floor fight, mid-fight included; all come back right except B10 and B11. Not covered: saves in a car, M2's last steps. Pictures: `img/B00_*`.
 - **B01** Title → Settings (or Profiles & saves). The hub is a 34–62% dark sheet and nothing hides the title below it. Fix: `src/ui/theme.css`. Pictures: `img/B01_settings_before.jpg`, `img/B01_settings_after.jpg`.
 - **B02** Connect a pad whose id is "Xbox Wireless Controller (… Vendor: 045e …)" (simulated here, no real pad tried). `padFamily` matched "wireless controller" as PlayStation before it looked for Xbox. Fix: `src/input/Gamepad.ts`. Picture: `img/B02_xbox_pad_shows_playstation.jpg`.
 - **B03** In play press M, then M again. Fix: `src/ui/screens/PauseHub.ts`.

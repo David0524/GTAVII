@@ -178,10 +178,11 @@ export class Interiors {
     // 2. unload far ones (never the one we're in)
     const inside = this.inside(player.x, player.y, player.z);
     // viewer adaptation: looking in from the daytime street, the rooms sit darker than the street (eye adapted to daylight);
-    // inside, or at night, they read at their own level. Eased over ~1 s so walking through a door doesn't pop
+    // inside they read at their own level; from the dark street a lit room is the brightest thing there is (baked lighting measured a
+    // loan shop at a third of the sidewalk its own window lights). Eased over ~1 s so walking through a door doesn't pop
     { const m = clock.minutes, day = Math.max(0, Math.min(1, (Math.min(m - 5 * 60, 20 * 60 - m)) / 90));
       const cam = this.camera ? this.camera.getWorldPosition(this.tmpPl) : null, inCam = cam ? this.inside(cam.x, cam.y - 0.9, cam.z) : inside;
-      const target = inCam ? 1 : 1 - 0.55 * day, cut = !cam || this.lastCam.distanceToSquared(cam) > 9, ease = cut ? 1 : Math.min(1, dt * 2.5); if (cam) this.lastCam.copy(cam);   // a cut to another place: no easing, or every cut pumps
+      const target = inCam ? 1 : 1 - 0.55 * day + 1.6 * (1 - day), cut = !cam || this.lastCam.distanceToSquared(cam) > 9, ease = cut ? 1 : Math.min(1, dt * 2.5); if (cam) this.lastCam.copy(cam);   // a cut to another place: no easing, or every cut pumps
       viewAdapt.value += (target - viewAdapt.value) * ease;
       const traced = inCam && this.live.get(inCam.interiorId)?.look.traced ? 1 : 0; viewInside.value += (traced - viewInside.value) * ease; }
     // 9.5 near card page (Low): the unit the camera is inside gets its paper cards at full size; ?intNear=0 turns it off

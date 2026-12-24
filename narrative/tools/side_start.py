@@ -27,6 +27,10 @@ START = {
  "hack_turns": (A, "loc.penn_hack_stand"),
  "hill_races": (A, "loc.steakhouse"),
  "hollis_postcards": (S, "activity.postcards"),
+ "last_pan_roast": (T, "interior.grand_central_lower", "char.artie_quill"),
+ "buckwheat": (T, "interior.hanyang_house", "char.noh_bok_soon"),
+ "the_pot": (T, "interior.carmen_apartment", "char.carmen_arce"),
+ "night_owl_special": (T, "W 23rd St & 9th Ave", "char.takis_lekas"),
  "hydrant_war": (A, "W 28th St & 9th Ave"),
  "insomnia_drives": (A, "loc.varelas_apartment"),
  "last_train": (A, "interior.penn_station_concourse"),
@@ -70,6 +74,7 @@ START = {
 # stand before M3 could be talked into; M3 unlocks the cab shift).
 REQUIRES = {
  "hack_turns": {"missionsDone": ["mission.hack"]},
+ "collections_marked": {"flags": ["flag.branch_a_wire"]},   # Calloway only marks bills for the man who took the wire (M12)
  "skip_board": {"timeWindow": ["10:00", "02:00"]},   # when Abend is at his desk
 }
 

@@ -25,6 +25,12 @@
       "speaker": "char.jung_ho_baek",
       "emotion": "calm",
       "text": "Then I'll need more wigs to sit on."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.dwayne_little",
+      "emotion": "low",
+      "text": "Augie Lomax runs those trucks. Thirty-Seventh and Seventh. He'll want a look at you."
     }
   ]
 }

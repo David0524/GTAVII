@@ -213,6 +213,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "delroy"
+     }
     ]
    },
    "actors": {
@@ -316,6 +321,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "teddy"
+     }
     ]
    },
    "actors": {
@@ -418,6 +428,11 @@
       "focusM": 3.17,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "delroy"
      }
     ]
    },
@@ -533,6 +548,11 @@
       "fStop": 2.8,
       "ease": "inOut"
      }
+    ],
+    "sees": [
+     {
+      "actor": "delroy"
+     }
     ]
    },
    "actors": {
@@ -643,6 +663,11 @@
       "focusM": 1.35,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "delroy"
      }
     ]
    },
@@ -899,6 +924,14 @@
       "lensMm": 28,
       "focusM": 9,
       "fStop": 4
+     }
+    ],
+    "sees": [
+     {
+      "actor": "delroy"
+     },
+     {
+      "actor": "teddy"
      }
     ]
    },

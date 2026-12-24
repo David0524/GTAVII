@@ -1,0 +1,35 @@
+{
+  "id": "dlg.room_arden_back_stairs_laundry",
+  "context": "The service stairs. Sheets going down, towels going up.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.club_maid",
+      "emotion": "tired",
+      "text": "Fourth floor wants more towels. He's got nine up there already.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "curious",
+      "text": "What's he do with them?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.club_maid",
+      "emotion": "dry",
+      "text": "I knock. I don't investigate.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

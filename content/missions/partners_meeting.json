@@ -48,7 +48,7 @@
     {
       "id": "o1",
       "type": "goto",
-      "text": "Drive to Lisle's, Fifth & 36th",
+      "text": "Get to Lisle's, Fifth & 36th",
       "to": "loc.lisle_office",
       "radius": 20
     },
@@ -229,7 +229,7 @@
       {
         "id": "o4t",
         "type": "photo",
-        "subject": "item.ledger_pages",
+        "subject": "item.ledger",
         "text": "Photograph the ledger pages"
       },
       {

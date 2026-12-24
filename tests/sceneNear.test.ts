@@ -97,3 +97,23 @@ test("a man who was followed and then rode off stands at the next scene like any
   assert.deepEqual(staged([follow, ride, photo], 0), [], 'not at the hotel while he is still being followed'); assert.deepEqual(staged([follow, ride, photo], 1), [['char.mayhew', 'char.lisle']], 'both of them, once he is gone');
   assert.deepEqual(staged([follow, photo], 1), [['char.mayhew']], 'he walks there himself');
 });
+
+test('two men in one picture: the one who was followed here walks on up to the other, once, and stops at arm\'s length (M5: 26 m apart, on two corners)', () => {
+  const photo = { id: 'p', type: 'photo', subject: 'char.mayhew', with: 'char.lisle', text: 'p' }, d = { ...def, objectives: [{ id: 'f', type: 'follow', target: 'char.lisle', text: 'f' }, photo] } as unknown as MissionDef;
+  const ask = (held: string | null, lisle: { x: number; z: number }, mayhew: { x: number; y: number; z: number } | null) => { const sent: number[][] = [];
+    const host = { player: () => ({ x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-06-27' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, agentBegin: () => {}, agentState: () => lisle, agentEnd() {},
+      stagedAt: (w: string) => (w === 'char.mayhew' ? mayhew : null), agentWalk: (x: number, z: number) => { sent.push([+x.toFixed(1), +z.toFixed(1)]); return true; }, photoBegin: () => false, photoState: () => null, photoEnd() {} } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()) as unknown as { begin(d: MissionDef, i?: number): void; active: { idx: number }; heldAgent: string | null; meet(a: unknown, o: unknown): boolean };
+    rt.begin(d); rt.active.idx = 1; rt.heldAgent = held; for (let i = 0; i < 3; i++) ready = rt.meet(rt.active, photo); return sent; }; let ready = false;
+  assert.deepEqual(ask('char.lisle', { x: 25, z: 0 }, { x: 0, y: 0, z: 0 }), [[1.4, 0]]); assert.equal(ready, false, 'no picture while he is on his way'); assert.deepEqual(ask('char.lisle', { x: 2, z: 0 }, { x: 0, y: 0, z: 0 }), [], 'already with him'); assert.equal(ready, true);
+  assert.deepEqual(ask('char.lisle', { x: 25, z: 0 }, null), [], 'the other is not there yet'); assert.deepEqual(ask(null, { x: 25, z: 0 }, { x: 0, y: 0, z: 0 }), [], 'nobody was followed here');
+});
+
+test('a scene watched from afar: who stands behind the one that was followed stands behind him, and only once he has stopped (M9: Lonnie stood at Delphine\'s elbow)', () => {
+  const run = (watch: number | undefined, idx: number, held: string | null) => { const at: number[][] = [], d = { ...def, objectives: [{ id: 'f', type: 'follow', target: 'char.teddy_arce', text: 'f' }, { id: 'w', type: 'dialogue', place: 'here', text: 'w' }] } as unknown as MissionDef;
+    const host = { player: () => ({ x: 0, z: 0, lead: 'char.delphine_moore', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-07-04' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, agentBegin: () => {}, agentState: () => ({ x: 14, z: 0 }), agentEnd() {},
+      staging: (_m: string, o: string) => (o === 'w' ? { people: [{ who: 'char.teddy_arce' }, { who: 'char.lonnie_gage', spot: 'in a doorway behind teddy_arce' }], watch } : null), stage: (_l: unknown, q: { x: number; z: number }) => { at.push([q.x, q.z]); return () => {}; } } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()) as unknown as { begin(d: MissionDef, i?: number): void; active: { idx: number } | null; heldAgent: string | null; bringPeople(a: unknown): void };
+    rt.begin(d); at.length = 0; rt.active!.idx = idx; rt.heldAgent = held; (rt as unknown as { staged: unknown }).staged = null; rt.bringPeople(rt.active); return at; };
+  assert.deepEqual(run(16, 0, null), [], 'he is still walking'); assert.deepEqual(run(16, 1, 'char.teddy_arce'), [[17.5, 0]]); assert.equal(run(undefined, 1, 'char.teddy_arce')[0]?.[0] === 17.5, false, 'only where the scene is watched');
+});

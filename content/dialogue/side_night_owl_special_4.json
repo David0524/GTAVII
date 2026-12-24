@@ -1,0 +1,30 @@
+{
+  "id": "dlg.side_night_owl_special_4",
+  "context": "The Penny Lantern. The envelope on the counter.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.takis_lekas",
+      "emotion": "outraged",
+      "text": "Aprons? I painted the kitchen for that man!"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_driver",
+      "emotion": "fond",
+      "text": "It was gray. Now it's a newer gray."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.takis_lekas",
+      "emotion": "resolved",
+      "text": "Tomorrow I clean the grill."
+    },
+    {
+      "id": "l4",
+      "speaker": "npc.cab_driver",
+      "emotion": "alarmed",
+      "text": "Don't touch that grill. That's where the flavor is."
+    }
+  ]
+}

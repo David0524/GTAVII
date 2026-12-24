@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_punch_start",
+  "context": "Two bystanders, a little after: punch.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "curious",
+      "text": "What was it about?",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "certain",
+      "text": "Nothing. The good ones are always about nothing.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

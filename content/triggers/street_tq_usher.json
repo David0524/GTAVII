@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_tq_usher",
+  "volume": {
+    "at": "W 45th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "18:30",
+      "20:30"
+    ],
+    "weather": [
+      "any"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tq_usher",
+      "at": "W 45th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

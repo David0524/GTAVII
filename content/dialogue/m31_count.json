@@ -1,6 +1,6 @@
 {
   "id": "dlg.m31_count",
-  "context": "M31 o1. Sunday, the Arden's back table. Claudette with her arms folded. Twenty women.",
+  "context": "M31 o1. Saturday, the Arden's back table. Claudette with her arms folded. Twenty women.",
   "lines": [
     {
       "id": "l1",
@@ -71,6 +71,12 @@
       "speaker": "char.rita_haines",
       "emotion": "warm",
       "text": "Sit down, sugar. Nobody makes a good decision standing up. Vote."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.claudette_bijou",
+      "emotion": "firm",
+      "text": "Not here. At the shop. I want to see the sink we're voting on."
     }
   ]
 }

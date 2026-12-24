@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tl_gates",
+  "context": "Two wholesalers rolling up their gates.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "proud",
+      "text": "Ten gross of pocket calculators. Forty dollars each. It's the future.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.wholesaler",
+      "emotion": "skeptical",
+      "text": "It's a thing for people who can't add. I'll stay with umbrellas.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

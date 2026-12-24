@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_officer_1",
+  "context": "The day after, near where it happened.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "plain",
+      "text": "Somebody went after a cop here.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_husband",
+      "emotion": "plain",
+      "text": "Then stay in. They'll stop anybody with two legs.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

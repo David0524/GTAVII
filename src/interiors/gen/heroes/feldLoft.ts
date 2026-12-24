@@ -188,7 +188,7 @@ export function genFeldLoft(c: GenCtx) {
   // ---------------------------------------------------------------- the ninth floor
   const y0 = f * L.fh, H = L.fh - 0.25;
   const rc = fitRect(c.ring, [x0, WALL_T, X1, zl], [x0 - 8.8, WALL_T, X1, zl], [], 0.3), a = Math.min(x0, rc[0] < X1 ? rc[0] : x0), W = X1 - a;
-  const loft = k.cell('feld_loft', [a, y0, WALL_T, X1, y0 + H, zl], f); k.unitOf(loft, 'interior.feld_loft'); k.fillOf(loft, 0.55, 3).lampDayOf(loft, 0.8); k.use(loft);
+  const loft = k.cell('feld_loft', [a, y0, WALL_T, X1, y0 + H, zl], f); k.unitOf(loft, 'interior.feld_loft'); k.fillOf(loft, 0.55, 5).lampDayOf(loft, 0.42); k.use(loft);
   const [wy0, wy1] = floorWindowY(c, f), sill = Math.max(y0 + 0.75, wy0), head = Math.min(y0 + H - 0.25, wy1);
   const wins = bayWindowSpans(c, a, X1), wo: Opening[] = wins.map(([s, e]) => ({ s0: s - a, s1: e - a, y0: sill, y1: head, depth: 0.3 }));
   k.box(a, y0 - 0.25, WALL_T, X1, y0, zl, M.concrete, { collide: true, faces: 0b000100 });
@@ -196,7 +196,7 @@ export function genFeldLoft(c: GenCtx) {
   k.wall(L.x0, zl, a, zl, y0, y0 + H, WALL, 1, [], { collide: true });
   k.portalRect(stairs[f], loft, L.x0 + 0.2, zl, L.x0 + 1.1, zl, y0, y0 + 2.1);
   for (const [s, e] of wins) {
-    k.portalRect(loft, -1, s, WALL_T, e, WALL_T, sill, head); k.light((s + e) / 2, (sill + head) / 2, WALL_T + 0.5, [0.86, 0.93, 1.0], 2.4, 'window'); k.box(s, sill, WALL_T - 0.02, e, head, WALL_T - 0.01, M.glass, { glass: true, occlude: false });
+    k.portalRect(loft, -1, s, WALL_T, e, WALL_T, sill, head); k.light((s + e) / 2, (sill + head) / 2, WALL_T + 0.5, [0.86, 0.93, 1.0], 2.4, 'window'); k.box(s, sill, WALL_T - 0.02, e, head, WALL_T - 0.01, M.pane, { glass: true, occlude: false });
     k.box(s - 0.06, sill - 0.05, WALL_T, e + 0.06, sill, WALL_T + 0.14, tint(M.wood, '#7a725c'), { occlude: false });
     const m = (sill + head) / 2; k.box(s, m - 0.025, WALL_T - 0.04, e, m + 0.025, WALL_T + 0.01, PAINT_D, { occlude: false }); k.box((s + e) / 2 - 0.02, sill, WALL_T - 0.04, (s + e) / 2 + 0.02, head, WALL_T + 0.01, PAINT_D, { occlude: false });
     k.at(y0, () => P.radiator(k, { x: (s + e) / 2, z: WALL_T + 0.14, yaw: Math.PI }, Math.min(1.1, e - s - 0.1)));

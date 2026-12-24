@@ -1,0 +1,87 @@
+From 08f233a821eb34108da01447a55a618bfa2355e4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 17:41:22 +0000
+Subject: [PATCH] The game is saved at every new step of a job
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/engine/MissionGlue.ts | 4 ++--
+ src/main.ts               | 1 +
+ src/save/SaveManager.ts   | 6 ++++++
+ tests/save.test.ts        | 8 ++++++++
+ 4 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 257f28064..32c408769 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -40,7 +40,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
++  payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; /** the game is saved shortly */ saveSoon?: () => void; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -202,7 +202,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+     // retry (gameplay request 20): gameplay owns when a save is safe; the runtime just reports
+     checkpoint: () => (d.gameplay() as unknown as { checkpoint?(): void } | null)?.checkpoint?.(),
+     clearCheckpoint: () => (d.gameplay() as unknown as { clearCheckpoint?(): void } | null)?.clearCheckpoint?.(),
+-    stepCheckpoint: (k) => (d.gameplay() as unknown as { stepCheckpoint?(k: string): void } | null)?.stepCheckpoint?.(k),
++    stepCheckpoint: (k) => { (d.gameplay() as unknown as { stepCheckpoint?(k: string): void } | null)?.stepCheckpoint?.(k); d.saveSoon?.(); },
+     retryStep: (k) => (d.gameplay() as unknown as { retryStep?(k: string): boolean } | null)?.retryStep?.(k) ?? false,
+     midCheckpoint: (o, t) => {
+       const g = d.gameplay() as unknown as { midCheckpoint?(o: unknown, t: number, pose: unknown): void; heat?(): { level?: number }; hud?(): { hp: number; maxHp: number } | null } | null;
+diff --git a/src/main.ts b/src/main.ts
+index 8a1320c90..3e1b4220c 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1759,6 +1759,7 @@ async function main() {
+         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
+         hit: () => tackling.hit,
+       }),
++      saveSoon: () => saves.soon(),
+       roomSlot: (room, slot) => { const q = (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).find((s) => s.role === slot); return q ? { x: q.x, y: q.y, z: q.z } : null; },
+       takeTo: async (room, slot) => {
+         const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 0.5s';
+diff --git a/src/save/SaveManager.ts b/src/save/SaveManager.ts
+index 2855ee665..e4730c920 100644
+--- a/src/save/SaveManager.ts
++++ b/src/save/SaveManager.ts
+@@ -70,9 +70,15 @@ export class SaveManager {
+   tick(dt: number) {
+     this.playtime += dt;
+     this.lastAuto += dt;
++    if (this.soonT > 0 && (this.soonT -= dt) <= 0) { this.lastAuto = 0; void this.autosave('step'); }
+     if (this.lastAuto >= this.autosaveEverySec) { this.lastAuto = 0; void this.autosave('interval'); }
+   }
+ 
++  private soonT = 0;
++  /** a new step of a job: saved in a second and a half of play, not at the next 90 s. Whoever closed the page early in M25's third step was back in its first
++   *  (the save as the page goes away is not always written) */
++  soon() { this.soonT = 1.5; }
++
+   private build(): SaveData {
+     const sections: Record<string, SectionBlob> = { ...this.carried };
+     const ver = new Map(registeredSections().map((d) => [d.name, d.version]));
+diff --git a/tests/save.test.ts b/tests/save.test.ts
+index 1830f2edd..2183acb18 100644
+--- a/tests/save.test.ts
++++ b/tests/save.test.ts
+@@ -81,3 +81,11 @@ test('v2 -> v3: a lead saved inside a room that has moved loads at its new door;
+   assert.ok(Math.hypot(moved.x - at.x, moved.z - at.z) > 300);
+   assert.deepEqual(migrate({ ...raw, version: 3 }).party.characters[id].at, at, 'once only');
+ });
++
++test('a new step of a job is saved after a second and a half of play, once, and the 90 s begin again', async () => {
++  const { SaveManager } = await import('../src/save/SaveManager.ts'), g = globalThis as Record<string, unknown>, was = { d: g.document, w: g.window }; g.document ??= { addEventListener() {} }; g.window ??= { addEventListener() {} };
++  try {
++    const m = await SaveManager.create({ label: () => '', snapshot: () => ({}) } as never), why: string[] = []; m.autosave = (async (r: string) => { why.push(r); return null; }) as never;
++    m.tick(80); m.soon(); m.tick(1); assert.deepEqual(why, []); m.tick(1); assert.deepEqual(why, ['step']); m.tick(80); assert.deepEqual(why, ['step']); m.tick(11); assert.deepEqual(why, ['step', 'interval']);
++  } finally { if (was.d === undefined) delete g.document; if (was.w === undefined) delete g.window; }
++});
+-- 
+2.43.0
+

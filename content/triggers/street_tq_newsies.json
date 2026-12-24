@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_tq_newsies",
+  "volume": {
+    "at": "W 43rd St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "21:30",
+      "23:59"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tq_newsies",
+      "at": "W 43rd St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

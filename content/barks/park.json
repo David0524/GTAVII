@@ -483,6 +483,136 @@
       "context": "complain",
       "emotion": "dry",
       "text": "You're bad for the property values. And I'm on the property."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "This is a park! People come here NOT to be hit!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Sit on a bench like everybody else!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "You stepped on my sandwich, and I was wearing it!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "The grass is that way. Go fall on that."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "At this hour, that bench is my bedroom. Knock."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Shh. The pigeons just got down."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "startled",
+      "text": "Who's there? Never mind. Don't tell me."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Under the big tree. It leaks, but it's polite about it."
+    },
+    {
+      "context": "rain",
+      "emotion": "cheerful",
+      "text": "Free shower. Anybody got soap?"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "The checkers players aren't moving. The board's floating and they're not moving."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! Behind the statue! He's already been dead a while!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Easy! It was only a pigeon! It was only a PIGEON!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Lie flat. Look like lawn."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I was just feeding birds! I'll stop! I'll stop feeding them!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Put that away! There's people napping!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "This is GRASS! That's a CAR!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "The bench! You hit the bench! Two people were breaking up on it!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That's not a car! There's no cars in here! Down!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Behind the tree! That's a small tree! Behind me!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Every pigeon in the park just left. I'm with them!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Hey! Hey! There's a chess game going on!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "Two moves early. Never lead with the right."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Not on the grass! Not on anybody! Stop it!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Is that somebody asleep? That's a funny way to sleep."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hello? Friend? I'm just going to touch your shoulder. All right?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Get the park man! Get anybody with a hat!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
