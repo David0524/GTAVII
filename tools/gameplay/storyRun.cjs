@@ -9,6 +9,8 @@
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
  * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
+ * BOT_SAVE=file.t74save.json (storySave.cjs): imported into a slot, the page loaded again, and Continue pressed on the title.
+ * BOT_PICKS=picks.json: {"dlg.x": index} the choice to take in that dialogue, else the first open one.
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
@@ -72,6 +74,9 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   const hold = async (k, gs, until) => { const g = await gameT(), w = Date.now(); await p.keyboard.down(k); try { while ((await gameT()) - g < gs && Date.now() - w < gs * 12000 + 20000) { await sleep(300); if (until && await until()) break; } } finally { await p.keyboard.up(k); } };
   /** choices: the first open one, twice for a weighty one; a scene: Enter held; any other screen: Escape */
   const PLAY = !!process.env.BOT_PLAY;
+  /** the choice this run wants (BOT_PICKS) in the dialogue that is asking, when it is open; else the first open one */
+  const PICKS = process.env.BOT_PICKS ? JSON.parse(fs.readFileSync(process.env.BOT_PICKS, 'utf8')) : {};
+  const wanted = async (open) => { const k = PICKS[(await state())?.script]; if (k === undefined) return open; const free = await ev((i) => { const b = document.querySelectorAll('.u-choices .ch-btn')[i]; return !!b && b.getAttribute('aria-disabled') !== 'true'; }, k); if (free !== true) console.log(`  the choice wanted (${k}) is closed; ${open} taken`); return free === true ? k : open; };
   const picked = (i) => ev((k) => { const b = [...document.querySelectorAll('.u-choices .ch-btn')]; return { of: b.map((x) => x.textContent.trim().replace(/^\d+\s*/, '')), took: b[k]?.textContent.trim().replace(/^\d+\s*/, '') ?? null }; }, i);
   /** a cutscene, watched to its end as a player would: one picture of every shot (the film stands still while it is taken), and a row of its own */
   const watch = async () => {
@@ -80,7 +85,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
     await draw(false);
     while (Date.now() - w0 < 1500000) {
       v = await see(); if (!v || v.__err) break; last = v; id = v.id ?? id;
-      { const open = await ev(() => { const c = document.querySelector('.u-choices'); return !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; }); if (open >= 0) { spoken({ film: v.id, choice: await picked(open) }); await tap(String(open + 1)); await sleep(500); await tap(String(open + 1)); await sleep(700); continue; } }
+      { const open = await ev(() => { const c = document.querySelector('.u-choices'); return !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; }); if (open >= 0) { const k = await wanted(open); await shot(`choice in ${v.id}`); spoken({ film: v.id, choice: await picked(k) }); await tap(String(k + 1)); await sleep(500); await tap(String(k + 1)); await sleep(700); continue; } }
       if (v.line && v.line !== said) { said = v.line; spoken({ film: v.id, shot: v.sid, text: v.line }); }
       if (v.id && v.i >= 0 && !got.has(v.sid) && v.t > v.from + Math.min(2.2, (v.to - v.from) * 0.45)) { got.add(v.sid); await ev(() => { window.__T74.ui.cinema.paused = true; }); await shot(`M${missionNum(st0.mission)} ${st0.id ?? ''} scene ${v.id} ${v.sid}`); await ev(() => { window.__T74.ui.cinema.paused = false; }); await draw(false); }
       await sleep(150);
@@ -91,7 +96,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   let opening = Number(FROM) > 1; // M1's film before a run that does not play M1: held Enter, as a player who has seen it
   const modals = async () => { for (let i = 0; i < 8; i++) {
     const s = await ev(() => { const c = document.querySelector('.u-choices'), open = !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; return { screen: window.__T74.screen, open, card: !!document.querySelector('.u-mcard.on') }; });
-    if (s?.open >= 0) { await lines(); spoken({ choice: await picked(s.open) }); await tap(String(s.open + 1)); await sleep(500); await tap(String(s.open + 1)); await sleep(900); continue; }
+    if (s?.open >= 0) { const k = await wanted(s.open); await lines(); await shot('choice'); spoken({ choice: await picked(k) }); await tap(String(k + 1)); await sleep(500); await tap(String(k + 1)); await sleep(900); continue; }
     if (s?.screen === 'cutscene' && PLAY && !opening) { await watch(); continue; }
     if (s?.screen === 'cutscene') { await p.keyboard.down('Enter'); await sleep(2500); await p.keyboard.up('Enter'); await sleep(500); continue; }
     if (s?.screen && !['play', 'hud', 'loading'].includes(s.screen)) { await tap('Escape'); await sleep(900); continue; }
@@ -143,9 +148,11 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
 
   try {
     await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}`, { timeout: 180000 });
-    await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 2000 });
-    await p.getByText(/^new game$/i).first().waitFor({ timeout: 600000 }).catch(() => {});
-    await ev(() => { [...document.querySelectorAll('button')].find((x) => /^new game$/i.test(x.textContent.trim()))?.click(); });
+    if (process.env.BOT_SAVE) { await p.waitForFunction(() => window.__T74?.host?.saves, null, { timeout: 600000, polling: 500 }); await p.evaluate((t) => window.__T74.host.saves.importToSlot(t, 'slot-1'), fs.readFileSync(process.env.BOT_SAVE, 'utf8')); await p.reload({ timeout: 180000 }); }
+    await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 1000 });
+    const word = process.env.BOT_SAVE ? 'continue' : 'new game'; await p.getByText(new RegExp(`^${word}`, 'i')).first().waitFor({ timeout: 600000 }).catch(() => {});
+    if (process.env.BOT_SAVE) await shot('title with Continue');
+    await ev((w) => { [...document.querySelectorAll('button')].find((x) => new RegExp(`^${w}`, 'i').test(x.textContent.trim()))?.click(); }, word);
     await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {});
     for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals();
     opening = false;
@@ -158,7 +165,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         v.setPose({ x, y: y0 + 1, z, yaw }); requestAnimationFrame(f); }; f(); }; });
     await p.mouse.click(640, 360); await sleep(1500);
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
-    await step('New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
+    await step(process.env.BOT_SAVE ? `Continue from ${path.basename(process.env.BOT_SAVE)}` : 'New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
 
     for (let num = Number(FROM); num <= Number(TO) && Date.now() < deadline; num++) {
       const id = await ev((k) => [...window.__T74.missions.missions.values()].find((m) => m.number === k && m.kind !== 'side')?.id ?? null, num); if (!id) break;

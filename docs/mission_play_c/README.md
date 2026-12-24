@@ -1,0 +1,22 @@
+# Mission play: M23 to the end, then the side missions
+
+Branch `claude/mission-play-74-c`, on the set recorded in `docs/MISSION_PLAY.md` (a368d8d9, patches up to 82).
+"Passed" means one single run with no skipped step, no jump, and every picture looked at and right.
+
+## Where a run starts
+`saves/save_mN.t74save.json`: a game with every main job before N done, at the moment after "Go there now" on the last job's card. The `.md` beside
+it lists the choices, flags, money, place and clock. They are made by `tools/gameplay/storySave.cjs` through the game's own dialogue, reward and save
+code. They are not a played game: no wounds, no spent ammunition, no side jobs. The bot imports the file and presses Continue on the title.
+
+## Checks (24 Dec)
+| Check | Result |
+|---|---|
+| tsc | clean |
+| Scene check, indoor | 124 of 124 |
+| Scene check, street | 133 of 135: M25 o4 (Mayhew stands, he is to sit in his car), M26 o7 (Gus Wilkie out of the picture from 1 side of 4) |
+| Fight starts | M23, M24 clean; M28 in a wall or furniture 1.9%; M29 2.2%; M32 0.1% (another 0.9% on another floor or cut off). M27, M31 are fought in the street and are not checked by this tool |
+
+## Missions
+| Mission | State |
+|---|---|
+| M23 to M32 | not played yet |
