@@ -7,7 +7,7 @@
 import { decodeIndex, type BuildingIdx, type WireIndex } from '../interiors/indexFormat';
 import { facadeOpenings } from '../interiors/facade';
 import { loadWallCuts, wallCuts } from '../interiors/wallCuts';
-import type { GroundHole, UnitFloor } from './groundSink';
+import { indoorHoles, type GroundHole, type UnitFloor } from './groundSink';
 
 export interface Span { s0: number; s1: number; y0: number; y1: number; /** 'through': a story room runs through this wall (interiors' cuts.json); unit '' when nothing outdoors can see the hole */ kind: 'door' | 'alcove' | 'window' | 'transom' | 'through'; unit: string }
 export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number, z1: number) => Span[];
@@ -48,7 +48,7 @@ export function unitFloorsIn(x0: number, z0: number, x1: number, z1: number): Un
 let holes: GroundHole[] = [];
 /** interiors' openings down inside buildings. The one in the open pavement (Penn Station's 7th Ave stair, kind subway_stair) stays shut until
  *  it has its kiosk and railings: nobody is to fall into it from the street. */
-export function setGroundHoles(w: { cutouts: { kind: string; poly: [number, number][] }[] } | null) { holes = (w?.cutouts ?? []).filter((c) => c.kind === 'interior' && c.poly.length === 4).map((c) => c.poly.flat()); }
+export function setGroundHoles(w: { cutouts: { kind: string; poly: [number, number][] }[] } | null) { holes = indoorHoles(w); }
 export function groundHolesIn(x0: number, z0: number, x1: number, z1: number): GroundHole[] {
   return holes.filter((h) => Math.max(h[0], h[2], h[4], h[6]) > x0 && Math.min(h[0], h[2], h[4], h[6]) < x1 && Math.max(h[1], h[3], h[5], h[7]) > z0 && Math.min(h[1], h[3], h[5], h[7]) < z1);
 }
