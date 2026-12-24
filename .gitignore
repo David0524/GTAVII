@@ -6,3 +6,4 @@ data/raw*/
 shots/tmp/
 dist-test/
 tools/textures/scratch/
+tools/characters/drape/__pycache__/
