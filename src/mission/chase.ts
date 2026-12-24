@@ -15,7 +15,7 @@ export interface ChaseObjective {
   /** how it ends: 'tackle' (he must be brought down); else getting within reach is enough */ finish?: string;
   safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown }; race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
 }
-export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; }
+export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
 
 /** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
 const START = { catch: 12, tail: 18, shake: 18, shakeCar: 45, race: 12 } as const;
@@ -25,6 +25,9 @@ const GRABBED_M = 2.5;
 const TAIL_SLACK = 1.6, TAIL_UNSEEN_S = 10;
 /** a tail content gives no end to: this long on his heels will do */
 const TAIL_S = 75;
+/** a tail ends where he was going (14 m round it), once he has stood still this long in plain sight, or is this near. It does not hang on either: a car that
+ *  rolls about on the spot has stopped by `rollS`, and one kept in sight by nobody's fault (a truck between them) is there after `hiddenS` */
+const TAIL_END = { stillS: 1.5, nearM: 12, rollS: 12, hiddenS: 25 } as const;
 
 /** `after`: where the job goes next; `minds`: being noticed matters here. Null: nobody who could be on the street (a hat, a pigeon). */
 export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt | null, after: Pt | null, minds: boolean): Chase | null {
@@ -53,6 +56,9 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
   const keep = o.keepWithinM ?? 60;
   if (minds && (s.state === 'made' || s.notice >= 1)) return 'spotted';
   if (s.distance > keep * TAIL_SLACK || (s.distance > keep && s.unseenS > TAIL_UNSEEN_S)) return 'lost';
-  if (s.distance <= keep && (s.state === 'arrived' || (c.dest && Math.hypot(c.dest.x - s.x, c.dest.z - s.z) < 14) || (!c.spec.route && t >= TAIL_S))) return 'done';
-  return null;
+  if (!c.last || Math.hypot(c.last.x - s.x, c.last.z - s.z) > 0.6) c.last = { x: s.x, z: s.z, t };
+  if (s.state === 'arrived' || (c.dest && Math.hypot(c.dest.x - s.x, c.dest.z - s.z) < 14)) c.thereT ??= t;
+  if (s.distance > keep) return null;
+  if (c.thereT !== undefined) { const been = t - c.thereT, stopped = s.state === 'arrived' || t - c.last.t >= TAIL_END.stillS || been >= TAIL_END.rollS; if (stopped && (s.visible || s.distance <= TAIL_END.nearM || been >= TAIL_END.hiddenS)) return 'done'; }
+  return !c.spec.route && t >= TAIL_S ? 'done' : null;
 }

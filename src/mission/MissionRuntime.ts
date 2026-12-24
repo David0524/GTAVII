@@ -669,6 +669,7 @@ export class MissionRuntime {
   private companionFor(m: MissionDef, idx: number): string | null {
     const o = m.objectives[idx];
     if (o?.type === 'combat' && o.protect?.startsWith('char.')) return o.protect; // the one to protect has to be there
+    if (o?.type === 'follow' && o.target && !o.witness && this.host.agentBegin) return null; // the man to follow walks ahead (pursue): he was at the player's shoulder as well
     const who = o && (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
     if (who) return who.startsWith('char.') || (who.startsWith('npc.') && !isSystemic(o)) ? who : null;
     // he walked here with the player and the next scene is with him: he stays at his side (he vanished, and stood on the corner anew)
