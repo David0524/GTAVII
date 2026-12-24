@@ -89,6 +89,10 @@ function drawnTrees(d: { trees: number[][]; benches: number[][]; lamps: number[]
   })];
 }
 
+/** anything that glows after dusk as a flat rectangle, on the scale of a lit shop window (1): centre, half width and half height as vectors, the way it shines, linear rgb */
+export interface GlowRect { x: number; y: number; z: number; u: [number, number, number]; v: [number, number, number]; n: [number, number, number]; rgb: [number, number, number] }
+/** glass from 0.6 to 2.8 m above the pavement */
+const glow = (w: ShopWindow): GlowRect => ({ x: w.x, y: w.y + 1.7, z: w.z, u: [-w.nz * w.hw, 0, w.nx * w.hw], v: [0, 1.1, 0], n: [w.nx, 0, w.nz], rgb: w.rgb });
 /** a lit shop window: middle of the glass at the pavement, half width, outward normal, light colour x strength (exteriors' pavespill quads:
  *  there is one only for a bay that is lit; uv = metres from the bay's middle and out from the glass, r strength, g half width - 0.1, b cool share) */
 export interface ShopWindow { x: number; y: number; z: number; hw: number; nx: number; nz: number; rgb: [number, number, number] }
@@ -104,7 +108,7 @@ function shopWindows(a: Arrays | undefined, out: Map<string, ShopWindow>) {
 }
 
 /** region: the baked footprint [x0, x1, z0, z1]; context: metres of city round it that can block or bounce light */
-export async function buildScene(region: [number, number, number, number], context: number, seed: number): Promise<{ soup: Soup; log: string[]; shops: ShopWindow[] }> {
+export async function buildScene(region: [number, number, number, number], context: number, seed: number): Promise<{ soup: Soup; log: string[]; glows: GlowRect[] }> {
   const log: string[] = [], shops = new Map<string, ShopWindow>(), net = globalThis.fetch;
   globalThis.fetch = (async (u: string | URL) => { const p = String(u); if (!p.startsWith('/')) return net(u); return new Response(fs.readFileSync(p)); }) as typeof fetch;
   await loadTerrain(path.join(DATA, 'terrain.bin')); await loadOpenings(path.join(DATA, 'interiors/index.json'));
@@ -181,5 +185,5 @@ export async function buildScene(region: [number, number, number, number], conte
     acc.add(new Float32Array(V.flat()), new Uint32Array(Q.flatMap(([a, b, d, e]) => [a, b, d, a, d, e])), 0, 0, 0, () => [0.06, 0.09, 0.035], TWO_SIDED);
   }
   log.push(`${bushes} tall bushes`);
-  return { soup: acc.finish(), log, shops: [...shops.values()] };
+  return { soup: acc.finish(), log, glows: [...shops.values()].map(glow) };
 }
