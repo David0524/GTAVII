@@ -143,7 +143,7 @@ export class WetMap {
       for (let k = 2; k < s.p.length; k += 2) {
         const [ax, az, bx, bz] = [s.p[k - 2], s.p[k - 1], s.p[k], s.p[k + 1]];
         if (Math.max(ax, bx) + r < ox || Math.min(ax, bx) - r > ox + WET_SPAN || Math.max(az, bz) + r < oz || Math.min(az, bz) - r > oz + WET_SPAN) continue;
-        segs.push([ax, az, bx, bz, h, turn, lane]);
+        segs.push([ax, az, bx, bz, h, turn, lane, (s as { x?: number }).x ?? 0]);
       }
     }
     this.kerb.fill(-KERB_OUT); this.near.fill(0xffff); this.cross.fill(0); this.job = { ox, oz, base: heightAt(x, z), segs, seg: 0, row: 0 }; this.cx = Math.round(x); this.cz = Math.round(z);
@@ -159,6 +159,7 @@ export class WetMap {
         const x = j.ox + (i + 0.5) * C, z = j.oz + (k + 0.5) * C, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / L2));
         const d = h - Math.hypot(x - ax - dx * t, z - az - dz * t), o = k * N + i; const was = this.near[o];
         if (d > 0 && this.kerb[o] > 0 && was !== 0xffff) { const q = j.segs[was], L = Math.sqrt(L2 * ((q[2] - q[0]) ** 2 + (q[3] - q[1]) ** 2)) || 1; if (Math.abs(dx * (q[2] - q[0]) + dz * (q[3] - q[1])) < 0.8 * L) this.cross[o] = 1; }
+        if (d > 0 && j.segs[me][7]) this.cross[o] = 1;
         if (d > this.kerb[o]) { this.kerb[o] = d; this.near[o] = me; }
       }
       return false;
