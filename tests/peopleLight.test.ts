@@ -1,0 +1,9 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { lightInVolume, personLight } from '../src/interiors/runtime/peopleLight';
+const vol = (lamp: number, win: number, d: number[]) => ({ origin: [0, 0, 0] as [number, number, number], cell: 1, dims: [2, 2, 2] as [number, number, number], data: new Float32Array(Array.from({ length: 8 }, () => [lamp, lamp, lamp, win]).flat()), dirs: new Int8Array(Array.from({ length: 8 }, () => d).flat()) });
+const look = (lampPower: number, w: number) => ({ lampPower, lampTint: { r: 1, g: 1, b: 1 }, window: { r: w, g: w, b: w }, ambient: 0 }), near = (a: number, b: number, e = 0.02) => assert.ok(Math.abs(a - b) < e, `${a} is not ${b}`);
+test('light from all round is all fill', () => { const o = lightInVolume(vol(0.5, 0, [0, 0, 0, 0, 0, 0]), 0.5, 0.5, 0.5, look(1, 1), personLight()); near(o.fill[0], 0.5); near(o.key[0], 0); });
+test('one lamp to the side is all key, at the strength a surface turned to it gets', () => { const o = lightInVolume(vol(0.25, 0, [127, 0, 0, 0, 0, 0]), 0.3, 0.9, 0.5, look(1, 1), personLight()); near(o.fill[0], 0); near(o.key[0], 1); near(o.dir[0], 1); });
+test('the stronger source of the hour leads: window by day, lamp at night', () => { const v = vol(0.2, 0.2, [127, 0, 0, 0, 0, 127]); assert.ok(lightInVolume(v, 0.5, 0.5, 0.5, look(1, 4), personLight()).dir[2] > 0.9); assert.ok(lightInVolume(v, 0.5, 0.5, 0.5, look(1, 0.1), personLight()).dir[0] > 0.9); });
+test('no power, no window: dark, and nothing is NaN', () => { const o = lightInVolume(vol(0.5, 0.5, [127, 0, 0, 0, 127, 0]), 9, -9, 0.5, look(0, 0), personLight()); for (const q of [...o.fill, ...o.key, ...o.dir]) assert.ok(Number.isFinite(q)); near(o.fill[0] + o.key[0], 0); });
+test('light is never made or lost: fill + key / 4 = the probe', () => { const o = lightInVolume(vol(0.4, 0.3, [60, 30, 0, 0, -40, 80]), 0.5, 0.5, 0.5, look(1, 1), personLight()); near(o.fill[0] + o.key[0] / 4, 0.7); });

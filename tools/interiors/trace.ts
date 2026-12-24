@@ -57,11 +57,11 @@ export function makeTracer(S: Scene) {
 }
 
 /** One worker's share of a pass. sites: position + normal of every light sample (6 floats). prev/next: rgb + window per site. */
-export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: number, to: number, mode: 'direct' | 'bounce', rays: number, prev: Float32Array, out: Float32Array, seed: number, /** bounce: share of rays that met a surface from behind (the site is inside something) */ bad?: Float32Array, /** direct: sum of the light's directions, by strength */ dir?: Float32Array) {
+export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: number, to: number, mode: 'direct' | 'bounce', rays: number, prev: Float32Array, out: Float32Array, seed: number, /** bounce: share of rays that met a surface from behind (the site is inside something) */ bad?: Float32Array, /** direct: sums of the light's directions by strength, six a site: lamps, windows */ dir?: Float32Array) {
   const { ray, hit } = makeTracer(S); let s = (seed * 7919 + 13) >>> 0; const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   const nL = S.lamps.length, near = 0.34;
   for (let li = from; li < to; li++) {
-    const i = list[li], o = i * 6, nx = sites[o + 3], ny = sites[o + 4], nz = sites[o + 5], probe = nx === 0 && ny === 0 && nz === 0, eps = probe ? 0 : 0.004, x = sites[o] + nx * eps, y = sites[o + 1] + ny * eps, z = sites[o + 2] + nz * eps; let r = 0, g = 0, b = 0, w = 0, behind = 0, ax = 0, ay = 0, az = 0;
+    const i = list[li], o = i * 6, nx = sites[o + 3], ny = sites[o + 4], nz = sites[o + 5], probe = nx === 0 && ny === 0 && nz === 0, eps = probe ? 0 : 0.004, x = sites[o] + nx * eps, y = sites[o + 1] + ny * eps, z = sites[o + 2] + nz * eps; let r = 0, g = 0, b = 0, w = 0, behind = 0, ax = 0, ay = 0, az = 0, wx = 0, wy = 0, wz = 0;
     if (mode === 'direct') {
       for (let l = 0; l < nL; l++) {
         const L = S.lamps[l], cx = L.x - x, cy = L.y - y, cz = L.z - z, d0 = cx * cx + cy * cy + cz * cz; if (d0 > 400 || (L.r + L.g + L.b) / (d0 + 0.1) < 0.006) continue;
@@ -81,7 +81,7 @@ export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: nu
       for (const P of S.panes) {
         const N = 36; let e = 0; { const dx = P.a[0] + (P.ex[0] + P.ey[0]) / 2 - x, dy = P.a[1] + (P.ex[1] + P.ey[1]) / 2 - y, dz = P.a[2] + (P.ex[2] + P.ey[2]) / 2 - z; if (Math.abs(dy) > 8 || dx * dx + dy * dy + dz * dz > 900) continue; }
         for (let q = 0; q < N; q++) { const su = ((q % 6) + rnd()) / 6, sv = (Math.floor(q / 6) + rnd()) / 6, lx = P.a[0] + P.ex[0] * su + P.ey[0] * sv - x, ly = P.a[1] + P.ex[1] * su + P.ey[1] * sv - y, lz = P.a[2] + P.ex[2] * su + P.ey[2] * sv - z, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2), c = probe ? 0.25 : (lx * nx + ly * ny + lz * nz) / d; if (c <= 0) continue; const cw = Math.abs(lx * P.n[0] + ly * P.n[1] + lz * P.n[2]) / d; if (cw < 0.01 || ray(x, y, z, lx / d, ly / d, lz / d, d - 0.03, true)) continue; e += c * cw * (0.6 + 0.6 * sv) / (d2 + 0.02); }   // brighter from the sky half
-        const v = e / N * P.area / Math.PI * P.k * 1.5; w += v; { const dx = P.a[0] + (P.ex[0] + P.ey[0]) / 2 - x, dy = P.a[1] + (P.ex[1] + P.ey[1]) / 2 - y, dz = P.a[2] + (P.ex[2] + P.ey[2]) / 2 - z, f = v / Math.hypot(dx, dy, dz); ax += dx * f; ay += dy * f; az += dz * f; }
+        const v = e / N * P.area / Math.PI * P.k * 1.5; w += v; { const dx = P.a[0] + (P.ex[0] + P.ey[0]) / 2 - x, dy = P.a[1] + (P.ex[1] + P.ey[1]) / 2 - y, dz = P.a[2] + (P.ex[2] + P.ey[2]) / 2 - z, f = v / Math.hypot(dx, dy, dz); wx += dx * f; wy += dy * f; wz += dz * f; }
       }
     } else {
       // cosine-weighted directions about the normal (the whole sphere for a probe), stratified
@@ -100,7 +100,7 @@ export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: nu
       }
       if (bad) bad[i] = behind / (m * m); const k = 1 / (m * m); r *= k; g *= k; b *= k; w *= k;
     }
-    if (dir) { dir[3 * i] = ax; dir[3 * i + 1] = ay; dir[3 * i + 2] = az; }
+    if (dir) { const q = 6 * i; dir[q] = ax; dir[q + 1] = ay; dir[q + 2] = az; dir[q + 3] = wx; dir[q + 4] = wy; dir[q + 5] = wz; }
     const q = i * 4; out[q] = r; out[q + 1] = g; out[q + 2] = b; out[q + 3] = w;
   }
 }
