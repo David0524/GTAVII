@@ -67,6 +67,7 @@
       "type": "photo",
       "text": "Photograph who Teddy's talking to",
       "subject": "char.ruth_calloway",
+      "with": "char.teddy_arce",
       "minScreenFraction": 0.06,
       "at": "interior.herald_lunch_counter"
     },
