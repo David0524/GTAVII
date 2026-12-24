@@ -183,10 +183,17 @@ function plateTexture(text: string, aspect: number): THREE.Texture {
   const key = `plate:${text}:${aspect.toFixed(2)}`, hit = cache.get(key); if (hit) return hit; const H = 96, W = Math.round(H * aspect), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, rnd = mkRnd(text);
   const gr = g.createLinearGradient(0, 0, W * 0.3, H); gr.addColorStop(0, '#a98b52'); gr.addColorStop(0.45, '#c4a468'); gr.addColorStop(1, '#7a6034'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   for (let q = 0; q < 90; q++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '50,36,14' : '240,220,170'},${rnd() * 0.1})`; g.fillRect(rnd() * W, rnd() * H, rnd() * W * 0.4, 1 + rnd() * 2); }
-  g.strokeStyle = 'rgba(40,28,10,0.7)'; g.lineWidth = 3; g.strokeRect(5, 5, W - 10, H - 10); let px = H * 0.62; const F = () => { g.font = `bold ${px}px "Times New Roman", Georgia, serif`; }; F(); const w = g.measureText(text).width; if (w > W * 0.86) { px *= W * 0.86 / w; F(); }
+  g.strokeStyle = 'rgba(40,28,10,0.7)'; g.lineWidth = 3; g.strokeRect(5, 5, W - 10, H - 10); let px = H * 0.62; const F = () => { g.font = `bold ${px}px "T74 Schola", "Times New Roman", Georgia, serif`; }; F(); const w = g.measureText(text).width; if (w > W * 0.86) { px *= W * 0.86 / w; F(); }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,236,190,0.5)'; g.fillText(text, W / 2 + 1.5, H * 0.53 + 1.5); g.fillStyle = '#1e150a'; g.fillText(text, W / 2, H * 0.53);
   for (const [x, y] of [[H * 0.14, H / 2], [W - H * 0.14, H / 2]]) { g.fillStyle = '#5a4522'; g.beginPath(); g.arc(x, y, H * 0.045, 0, 7); g.fill(); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache.set(key, t); return t;
+}
+/** the game's own typewriter and handwriting (public/fonts, OFL and GUST licenses); papers wait for them, a failed load falls back */
+let fonts: 'no' | 'loading' | 'ready' = 'no';
+export function paperFontsReady(): boolean {
+  if (fonts === 'no') { if (typeof FontFace === 'undefined') { fonts = 'ready'; return true; } fonts = 'loading';
+    void Promise.allSettled([['T74 Cursor', 'T74Cursor-400'], ['Patrick Hand', 'PatrickHand-400'], ['Caveat', 'Caveat-400-700'], ['T74 Schola', 'T74Schola-700']].map(async ([n, f]) => { document.fonts.add(await new FontFace(n, `url(${COVER_BASE}fonts/${f}.woff2)`, n === 'Caveat' ? { weight: '400 700' } : {}).load()); })).then(() => { fonts = 'ready'; }); }
+  return fonts === 'ready';
 }
 /** A sheet of paper from the room: typewriter ink with uneven strikes, or marker and pen; folds, a coffee ring, tape or a tack */
 function sheetTexture(art: string, text: string, aspect: number): THREE.Texture {
@@ -198,7 +205,7 @@ function sheetTexture(art: string, text: string, aspect: number): THREE.Texture 
   for (const y of rnd() < 0.7 ? [H / 3 + rnd() * 8, H * 2 / 3 + rnd() * 8] : [H / 2]) { g.fillStyle = 'rgba(70,55,30,0.16)'; g.fillRect(0, y, W, 1.6); g.fillStyle = 'rgba(255,252,240,0.3)'; g.fillRect(0, y + 1.8, W, 1.6); }   // folds
   if (rnd() < 0.22) { g.strokeStyle = 'rgba(96,60,24,0.22)'; g.lineWidth = 5; g.beginPath(); g.arc(W * rnd(), H * (0.5 + rnd() * 0.4), Math.min(W, H) * 0.17, rnd() * 6, rnd() * 6 + 4.6); g.stroke(); }
   // lines: the first one bigger, everything fitted to the width and the height
-  const base = Math.min(H * 0.105, H * 0.8 / (rows.length + 0.6) / 1.35), face = hand ? '"Marker Felt", "Comic Sans MS", "Segoe Print", cursive' : '"Courier New", Courier, monospace', ink = hand ? ['#1d2440', '#1a1a1c', '#5a1712'][Math.floor(rnd() * 3)] : '#1b1920';
+  const base = (hand ? 1.18 : 1) * Math.min(H * 0.105, H * 0.8 / (rows.length + 0.6) / 1.35), face = hand ? (rnd() < 0.5 ? '"Caveat", cursive' : '"Patrick Hand", cursive') : '"T74 Cursor", "Courier New", Courier, monospace', ink = hand ? ['#1d2440', '#1a1a1c', '#5a1712'][Math.floor(rnd() * 3)] : '#1b1920';
   g.textBaseline = 'alphabetic'; g.textAlign = 'left'; let y = H * 0.09 + base;
   rows.forEach((r, i) => { let px = i === 0 && rows.length > 2 ? base * 1.35 : base; const F = () => { g.font = `${hand || i === 0 ? 'bold ' : ''}${px}px ${face}`; }; F(); const w = g.measureText(r).width; if (w > W * 0.84) { px *= W * 0.84 / w; F(); }
     let x = hand ? W * 0.09 + rnd() * W * 0.03 : (W - g.measureText(r).width) / 2; const rise = hand ? (rnd() - 0.4) * 0.03 : 0; for (const ch of r) { const cw = g.measureText(ch).width; g.save(); g.translate(x, y + (x - W / 2) * -rise + (rnd() - 0.5) * px * (hand ? 0.09 : 0.045)); if (hand) g.rotate((rnd() - 0.5) * 0.09); g.globalAlpha = hand ? 0.9 : 0.62 + rnd() * 0.36; g.fillStyle = ink; g.fillText(ch, 0, 0); if (!hand && rnd() < 0.3) g.fillText(ch, 0.6, 0.3); g.restore(); x += cw; }

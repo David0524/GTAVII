@@ -40,7 +40,7 @@ import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
-import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign } from '../runtime/artCards';
+import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFontsReady } from '../runtime/artCards';
 import { atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
@@ -276,6 +276,7 @@ export async function runInteriorsTest() {
       debug.gallery = { label, stats: built.stats, ms, slots: built.slots.length, markers: built.markers.length, colliders: built.colliders.length, building: pick.b.id, unit: pick.u.id };
       return debug.gallery;
     };
+    while (!paperFontsReady()) await new Promise((f) => setTimeout(f, 30));
     debug.show = show;
     await show(galleryKind, +(params.get('n') ?? 0), params.has('cam') ? 'cam' : (params.get('view') as 'door' | 'back') ?? 'door');
     // ?bloom=1: the engine's bloom (PostFX: lamps over the 1.2 threshold flare, strength 0.38), so a board shows bulbs as they read in game

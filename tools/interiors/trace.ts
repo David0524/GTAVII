@@ -72,16 +72,16 @@ export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: nu
           // a point on the lamp: along the tube, or in its ball
           const f = ((q + rnd()) / N) * 2 - 1, th = rnd() * 6.2832, rr = L.rad * Math.sqrt(rnd()), lx = cx + f * L.hx + Math.cos(th) * rr, ly = cy + (rnd() - 0.5) * L.rad * 0.6, lz = cz + f * L.hz + Math.sin(th) * rr;
           const d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2); let c = probe ? 0.25 : (lx * nx + ly * ny + lz * nz) / d; if (c <= 0) continue;
-          if (L.kind === 1) c *= ly > 0 ? 0.03 + 2 * Math.pow(Math.min(1, Math.max(0, (ly / d - 0.62) / 0.3)), 1.5) : 0.02; else if (L.kind === 0) c *= ly > 0 ? 1 : 0.55; else if (L.kind === 3) { const v = Math.abs(ly) / d, t = Math.min(1, Math.max(0, (v - 0.52) / 0.16)); c *= 0.34 + 1.25 * t * t * (3 - 2 * t); }
+          if (L.kind === 1) c *= ly > 0 ? 0.03 + 1.2 * Math.pow(Math.min(1, Math.max(0, (ly / d - 0.62) / 0.3)), 1.5) : 0.02; else if (L.kind === 0) c *= ly > 0 ? 1 : 0.55; else if (L.kind === 3) { const v = Math.abs(ly) / d, t = Math.min(1, Math.max(0, (v - 0.52) / 0.16)); c *= 0.3 + 0.85 * t * t * (3 - 2 * t); }
           if (d > near && ray(x, y, z, lx / d, ly / d, lz / d, d - near, true)) { shut++; continue; } open++;   // the lamp's own fixture never shades it
           e += c / (d2 + 0.08);
         }
         e *= 1.7 / n; if (L.screen) w += e * (L.r + L.g + L.b) / 3; else { r += e * L.r; g += e * L.g; b += e * L.b; } { const f = e * (0.3 * L.r + 0.59 * L.g + 0.11 * L.b) / Math.sqrt(d0 + 1e-4); ax += cx * f; ay += cy * f; az += cz * f; }
       }
       for (const P of S.panes) {
-        const N = 16; let e = 0; { const dx = P.a[0] + (P.ex[0] + P.ey[0]) / 2 - x, dy = P.a[1] + (P.ex[1] + P.ey[1]) / 2 - y, dz = P.a[2] + (P.ex[2] + P.ey[2]) / 2 - z; if (Math.abs(dy) > 8 || dx * dx + dy * dy + dz * dz > 900) continue; }
-        for (let q = 0; q < N; q++) { const su = ((q % 4) + rnd()) / 4, sv = ((q >> 2) + rnd()) / 4, lx = P.a[0] + P.ex[0] * su + P.ey[0] * sv - x, ly = P.a[1] + P.ex[1] * su + P.ey[1] * sv - y, lz = P.a[2] + P.ex[2] * su + P.ey[2] * sv - z, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2), c = probe ? 0.25 : (lx * nx + ly * ny + lz * nz) / d; if (c <= 0) continue; const cw = Math.abs(lx * P.n[0] + ly * P.n[1] + lz * P.n[2]) / d; if (cw < 0.01 || ray(x, y, z, lx / d, ly / d, lz / d, d - 0.03, true)) continue; e += c * cw * (0.6 + 0.6 * sv) / (d2 + 0.02); }   // brighter from the sky half
-        const v = e / N * P.area / Math.PI * P.k; w += v; { const dx = P.a[0] + (P.ex[0] + P.ey[0]) / 2 - x, dy = P.a[1] + (P.ex[1] + P.ey[1]) / 2 - y, dz = P.a[2] + (P.ex[2] + P.ey[2]) / 2 - z, f = v / Math.hypot(dx, dy, dz); ax += dx * f; ay += dy * f; az += dz * f; }
+        const N = 36; let e = 0; { const dx = P.a[0] + (P.ex[0] + P.ey[0]) / 2 - x, dy = P.a[1] + (P.ex[1] + P.ey[1]) / 2 - y, dz = P.a[2] + (P.ex[2] + P.ey[2]) / 2 - z; if (Math.abs(dy) > 8 || dx * dx + dy * dy + dz * dz > 900) continue; }
+        for (let q = 0; q < N; q++) { const su = ((q % 6) + rnd()) / 6, sv = (Math.floor(q / 6) + rnd()) / 6, lx = P.a[0] + P.ex[0] * su + P.ey[0] * sv - x, ly = P.a[1] + P.ex[1] * su + P.ey[1] * sv - y, lz = P.a[2] + P.ex[2] * su + P.ey[2] * sv - z, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2), c = probe ? 0.25 : (lx * nx + ly * ny + lz * nz) / d; if (c <= 0) continue; const cw = Math.abs(lx * P.n[0] + ly * P.n[1] + lz * P.n[2]) / d; if (cw < 0.01 || ray(x, y, z, lx / d, ly / d, lz / d, d - 0.03, true)) continue; e += c * cw * (0.6 + 0.6 * sv) / (d2 + 0.02); }   // brighter from the sky half
+        const v = e / N * P.area / Math.PI * P.k * 1.5; w += v; { const dx = P.a[0] + (P.ex[0] + P.ey[0]) / 2 - x, dy = P.a[1] + (P.ex[1] + P.ey[1]) / 2 - y, dz = P.a[2] + (P.ex[2] + P.ey[2]) / 2 - z, f = v / Math.hypot(dx, dy, dz); ax += dx * f; ay += dy * f; az += dz * f; }
       }
     } else {
       // cosine-weighted directions about the normal (the whole sphere for a probe), stratified

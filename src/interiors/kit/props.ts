@@ -479,7 +479,11 @@ export function mailboxes(k: Kit, f: Frame, cols: number, rows: number) {
     for (let r = 1; r < rows; r++) pbox(k, f, 0.03, 1.165 + (r - 1) * 0.16, -0.007, cols * 0.14 + 0.03, 1.205 + (r - 1) * 0.16, -0.004, tint(M.chrome, '#5a4426'), { occlude: false });
     return;
   }
-  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) pbox(k, f, 0.04 + c * 0.14, 1.04 + r * 0.16, -0.005, 0.15 + c * 0.14, 1.17 + r * 0.16, 0, tint(M.chrome, '#8a6a3a'), { occlude: false });
+  // a door a box: beaded brass edge, a glazed slot with mail behind it, the name card in its holder, a lock
+  const dr = tint(M.chrome, '#8a6a3a'), bead = tint(M.chrome, '#a8854c'), hole = tint(M.black, '#0e0b08');
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) { const x = 0.04 + c * 0.14, y = 1.04 + r * 0.16, h = (c * 7 + r * 13) % 11; pbox(k, f, x, y, -0.005, x + 0.11, y + 0.13, 0, dr, { occlude: false });
+    pbox(k, f, x, y + 0.122, -0.01, x + 0.11, y + 0.13, -0.005, bead, { occlude: false }); pbox(k, f, x, y, -0.01, x + 0.11, y + 0.008, -0.005, bead, { occlude: false }); pbox(k, f, x, y, -0.01, x + 0.008, y + 0.13, -0.005, bead, { occlude: false }); pbox(k, f, x + 0.102, y, -0.01, x + 0.11, y + 0.13, -0.005, bead, { occlude: false });
+    pbox(k, f, x + 0.02, y + 0.074, -0.0062, x + 0.09, y + 0.108, -0.005, h < 5 ? tint(M.paper, h & 1 ? '#cfc6b0' : '#b8b4a4') : hole, { occlude: false }); pbox(k, f, x + 0.03, y + 0.046, -0.0065, x + 0.08, y + 0.062, -0.005, tint(M.paper, '#d8d0b8'), { occlude: false }); pbox(k, f, x + 0.05, y + 0.02, -0.008, x + 0.06, y + 0.032, -0.005, hole, { occlude: false }); }
 }
 export function elevatorDoors(k: Kit, f: Frame, w = 1.1, h = 2.2, mat: Mat = tint(M.chrome, '#8a7a5a'), indicator = true) {
   pbox(k, f, -w / 2 - 0.15, 0, -0.05, w / 2 + 0.15, h + 0.18, 0, M.marble, { occlude: false });

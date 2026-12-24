@@ -6,6 +6,7 @@
  * Shadows from props come from an occupancy grid (medium+), and corner AO from the cell box.
  * One bounce is approximated per cell as a fill proportional to the cell's average direct light.
  */
+import { balanced } from './roomLight';
 import type { CellOut, LightOut, PortalOut, MeshArrays } from './spec';
 
 type Box = [number, number, number, number, number, number];
@@ -133,7 +134,7 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
   const aoRays = o.quality === 'high' || o.quality === 'ultra' ? 6 : o.quality === 'medium' ? 3 : 0;
   // expand tube lights into 3 point samples
   const pl: LightOut[] = [];
-  for (const l of lights) {
+  for (const l0 of lights) { const l = { ...l0, color: balanced(l0.color) };   // the room's white, not the bulb's raw orange
     if (l.kind === 'tube') for (const f of [-0.45, 0, 0.45]) pl.push({ ...l, x: l.x + f, intensity: l.intensity / 3 });
     else pl.push(l);
   }
