@@ -149,8 +149,8 @@ export function rearPoolTexture(running = false): THREE.DataTexture {
     const x = ((i + 0.5) / W - 0.5) * 3.5, z = (1 - (j + 0.5) / H) * REAR_L - REAR_UNDER; // v = 1 at the bumper end
     let e = 0;
     // each lamp: ~1 m wide, up to its peak ~0.5 m behind the bumper, then a soft tail (all gone well inside the quad)
-    const along = running ? sstep(-0.35, 0.15, z) * Math.exp(-Math.max(0, z - 0.15) / 0.22) : sstep(-0.35, 0.5, z) * Math.exp(-Math.max(0, z - 0.5) / 0.75);
-    for (const lx of [-0.72, 0.72]) e += Math.exp(-(((x - lx) / ((running ? 0.26 : 0.5) + 0.1 * Math.max(0, z))) ** 2)) * along;
+    const along = running ? sstep(-0.35, 0.15, z) * Math.exp(-Math.max(0, z - 0.15) / 0.22) : sstep(-0.35, 0.4, z) * Math.exp(-Math.max(0, z - 0.4) / 0.5);
+    for (const lx of [-0.72, 0.72]) e += Math.exp(-(((x - lx) / ((running ? 0.26 : 0.4) + 0.1 * Math.max(0, z))) ** 2)) * along;
     const u = Math.abs((i + 0.5) / W - 0.5), v = (j + 0.5) / H;
     f[j * W + i] = e * (1 - sstep(0.3, 0.49, u)) * sstep(0.01, 0.4, v);
     top = Math.max(top, f[j * W + i]);
@@ -239,7 +239,7 @@ export class CarLightPool {
   headIntensity = 140;
   // one point light per car can't be two lamps: it only tints what is close behind (a body, a wall, a bumper); the
   // two-lamp pool on the road is the rear decal's (oversight: one hot round spot under the truck)
-  brakeIntensity = 0.9;
+  brakeIntensity = 0.5;
   tailIntensity = 0.06;
   reverseIntensity = 2.2;
   domeIntensity = 3;
@@ -373,7 +373,7 @@ export function setGroundLightLevel(night: number) {
   m.night = night;
   setCabinDaylight(1 - night * 0.85);
   m.head.color.copy(HEAD_COL).multiplyScalar(HEAD_POOL_GAIN * night); // a gain on the road's own albedo (lightingPoolMaterial)
-  m.brake.color.copy(BRAKE_COL).multiplyScalar(0.2 * night);
+  m.brake.color.copy(BRAKE_COL).multiplyScalar(0.11 * night);
   m.tail.color.copy(TAIL_COL).multiplyScalar(0.035 * night);
 }
 export function groundLightLevel() { return groundLightMats().night; }

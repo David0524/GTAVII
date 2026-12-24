@@ -1,7 +1,7 @@
 # Vehicle references
 
 Status, 2026-12-24: a start, not complete. The standard asks for five photographs per model and two pieces of footage
-for anything that moves. Only the first two rows meet the photo count, and there is **no footage yet**.
+for anything that moves. Only the full-size sedans, the tall cab and the trucks meet the photo count, and there is **no footage yet**.
 
 Two kinds, kept apart: 1973 photographs say *what was there*; modern measurements say *how it looks*. The 1973 slides
 have faded to magenta, so no color is taken from them.
@@ -31,9 +31,10 @@ metal lid that overhangs both faces. The middle says TAXI (four of the five) or 
 the viewer's left and DUTY on the right, almost invisible unless lit. Built this way on 2026-12-24; the first version, made
 from memory, was 60% wider, cream-faced and had OFF DUTY on both sides.
 
+The tin medallion on the hood follows 549859 and 554293 (links in the table above).
+
 ### Seen in the photographs, not on our cabs yet
 
-- the medallion itself, a small tin shield on the hood ([549859](https://commons.wikimedia.org/wiki/File%3ATRAFFIC_CONGESTION_AND_CROWDED_WALKWAYS_IN_MANHATTAN'S_GARMENT_DISTRICT_-_NARA_-_549859.jpg), [554293](https://commons.wikimedia.org/wiki/File%3A6th_Avenue_and_32nd_Street%2C_New_York._-_NARA_-_554293.jpg))
 - a driver in every moving car, often with an arm on the window ([549869](https://commons.wikimedia.org/wiki/File%3AHERALD_SQUARE_TRAFFIC_JAM_-_NARA_-_549869.jpg), [549851](https://commons.wikimedia.org/wiki/File%3ALARGE_CAR_MOVES_SLOWLY_THROUGH_MANHATTAN_TRAFFIC_-_NARA_-_549851.jpg))
 - a round chrome mirror on the front fender or door ([554330](https://commons.wikimedia.org/wiki/File%3ALEXINGTON_AVENUE_IN_MIDTOWN_-_NARA_-_554330.jpg), [554293](https://commons.wikimedia.org/wiki/File%3A6th_Avenue_and_32nd_Street%2C_New_York._-_NARA_-_554293.jpg))
 
@@ -44,7 +45,6 @@ from memory, was 60% wider, cream-faced and had OFF DUTY on both sides.
 | Orange peel in clear coat | [Konieczny and Meyer 2011](https://www-users.cse.umn.edu/~gmeyer/papers/konieczny-meyer-jctr-2011.pdf) | Easier to see on dark paint than on light, so its strength should follow paint darkness. |
 | Orange peel size | [Fraunhofer IPA](https://publica-rest.fraunhofer.de/server/api/core/bitstreams/c95c5c48-a360-41de-b292-f0410a4ca6d8/content) | Typical wavelength 1 to 10 mm. Height not found yet. |
 | Car paint reflectance | [Cornell, measured Ford paints](https://en-cg-web.coecis.cornell.edu/online/measurements/reflectance/carpaints/index.html), [Wald et al. 2005](https://www.sci.utah.edu/~wald/Publications/2005/CarPaint/carpaint.pdf) | Found, not yet compared with our paint. |
-| Stop lamp brightness | [NHTSA interpretation](https://www.nhtsa.gov/node/46721) | Search result gives 80 cd minimum for a single-compartment lamp; the page itself is unread. |
 
 ## Open
 
@@ -52,5 +52,5 @@ from memory, was 60% wider, cream-faced and had OFF DUTY on both sides.
   limiting requests from this machine; Openverse refuses them.
 - Modern, neutral-color photographs of restored cars, for the side-by-side boards.
 - Footage of braking dive, body roll and rebound.
-- Factory sizes and paint charts. Low-beam and tail-lamp candela from 1970s SAE tables (the 5 to 8 cd tail value in the
+- Factory sizes and paint charts. Low-beam, tail-lamp and stop-lamp candela from 1970s SAE tables (the 5 to 8 cd tail value in the
   code came from integration's note, not from a source we have read).
