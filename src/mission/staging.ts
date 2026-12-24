@@ -4,7 +4,7 @@
  */
 import { lineIf, linePlays, type WalkLine, type WalkState } from './dialogueWalk';
 
-export interface StagePerson { who: string; /** the room's own place for them (interiors' slot role) */ slot?: string; /** where, in words */ spot?: string; pose?: string; /** 'player', someone else in the scene, or a thing */ faces?: string; if?: string }
+export interface StagePerson { who: string; /** the room's own place for them (interiors' slot role) */ slot?: string; /** where, in words */ spot?: string; pose?: string; /** 'player', someone else in the scene, or a thing */ faces?: string; if?: string; /** what they hold, first the right hand, then the left (characters/props/castProps: 'typewriter') */ carries?: string[] }
 export interface SceneStaging { mission: string; objective: string; place?: string; /** voice: a telephone or a radio, nobody to see */ mode?: string; people?: StagePerson[]; offstage?: string[];
   /** the room's place the lead takes for the talk, if it is a seat: "Sit and eat with Mi-sook" (interiors' slot role) */ lead_slot?: string;
   /** the lead watches them from this far off (m) and does not come up to them: a stakeout */ watch?: number;
