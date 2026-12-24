@@ -6,7 +6,7 @@ Owner: exteriors (Madison Square), branch `claude/exteriors-madison-sq`. Build o
 
 | Chat | Branch | Area | Folder |
 |---|---|---|---|
-| exteriors | claude/exteriors-madison-sq | Madison Square, up to the W 27th St roadway (z -351), west to the Sixth Avenue roadway (x about -318), its east side included | `src/world/exteriors/` |
+| exteriors | claude/exteriors-madison-sq | Madison Square, up to the W 27th St roadway (z -351), west to the Sixth Avenue roadway (centerline x -328.5), its east side included | `src/world/exteriors/` |
 | exteriors 2 | claude/exteriors-herald-74 | Herald Square, W 34th St, Penn | `herald/` |
 | exteriors 3 | claude/exteriors-tenderloin-74 | W 27th to W 33rd St | `tenderloin/` |
 | exteriors 4 | claude/exteriors-42nd-74 | 42nd St, Bryant Park, Fifth above 35th | `midtown42/` |
