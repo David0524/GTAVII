@@ -14,11 +14,13 @@ import { drawSign, line } from './signs';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const A: P2 = [-297.26, -675.08], B: P2 = [-267.02, -675.1], C: P2 = [-264.91, -678.38], D: P2 = [-273.15, -699.13];
+/** where Broadway's single window by the corner ends and the three pairs begin (5.58 m from the corner, a shop pier) */
+const SPLIT = 5.58, E: P2 = [C[0] + ((D[0] - C[0]) * SPLIT) / 22.327, C[1] + ((D[1] - C[1]) * SPLIT) / 22.327];
 const SEAT: P2[] = [A, B, C, D];
 const LIME: MatKey = 'limestone_smooth', H = 4.56, SHOP_H = 4.36; // the walls' zero is the sidewalk, 20 cm over interiors' (its mean ground)
 /** the lobby door's middle and half width, metres from A (interiors' index: x = -282.14, 1.6 m) */
 export const DOOR = 15.12;
-const TINT: BuildingSpec['tint'] = { brick: [0.74, 0.64, 0.64], limestone: [0.78, 0.76, 0.72], limestone_smooth: [0.8, 0.78, 0.74], stone: [0.95, 1.02, 1.12], terracotta_buff: [0.74, 0.68, 0.6], shopfront: [0.62, 0.5, 0.5], paint: [0.055, 0.092, 0.075], acunit: [0.62, 0.6, 0.56] };
+const TINT: BuildingSpec['tint'] = { brick: [0.78, 0.55, 0.54], limestone: [0.82, 0.77, 0.68], limestone_smooth: [0.86, 0.81, 0.72], stone: [0.95, 1.02, 1.12], terracotta_buff: [0.74, 0.68, 0.6], shopfront: [0.62, 0.5, 0.5], paint: [0.045, 0.1, 0.085], acunit: [0.62, 0.6, 0.56] };
 
 const G = { h: H, sill: 1.37, head: 3.83 };
 const floors: FloorSpec[] = [
@@ -38,10 +40,13 @@ const main: BuildingSpec = { ...base('tl_corwin', 'Hotel Corwin'), bbox: box(SEA
   faces: [
     // W 31st: the pawnbroker, a shut store, the lobby, two show windows let to the corner drugstore
     { a: A, b: B, kind: 'street', bay: 2.45, margin: 1.97, marginB: 1.32, hipB: true, shopEdges: [0.3, 6.36, 11.12, 19.12, 24.5, 29.94], doors: [{ s: 0.92, w: 0.95, kindId: 14 }, { s: DOOR, w: 1.6, kindId: 13 }] },
-    { a: C, b: D, kind: 'street', bay: 2.45, margin: 1.365, hipA: true, shopEdges: [0.3, 5.58, 11.16, 16.75, 22.03], doors: [{ s: 19.54, w: 0.95, kindId: 6 }, { s: 15.82, w: 0.95, kindId: 1 }, { s: 8.37, w: 0.95, kindId: 12 }, { s: 4.66, w: 0.95, kindId: 10 }], fireEscape: { bays: [6], fromFloor: 1 } },
+    { a: C, b: E, kind: 'street', bay: 2.45, margin: 1.565, hipA: true, shopEdges: [0.3, 5.28], doors: [{ s: 4.4, w: 0.95, kindId: 10 }] },
   ],
   lots: [{ a: [-315.46, -681.43], b: [-310.52, -681.44], from: 13.6, plain: true }, { a: [-310.52, -681.44], b: [-297.29, -681.45], from: 13.6, plain: true }, { a: [-297.29, -681.45], b: A, from: 13.6 }, { a: D, b: [-315.53, -699.11], from: 14.5 }],
 };
+/** Broadway beyond the first window: three close pairs, after the photograph of 1261 Broadway */
+const bway: BuildingSpec = { ...base('tl_corwin_bway', 'Hotel Corwin, Broadway'), bbox: box([E, D]), seat: SEAT, phase: 2, floors: floors.map((f) => (f.kind === 'shop' ? f : { ...f, kind: 'paired' as const })),
+  faces: [{ a: E, b: D, kind: 'street', bay: 5.55, margin: 0.05, hipB: true, shopEdges: [0.28, 5.58, 11.17, 16.45], doors: [{ s: 2.79, w: 0.95, kindId: 12 }, { s: 10.24, w: 0.95, kindId: 1 }, { s: 13.96, w: 0.95, kindId: 6 }] }] }; // (no fire escape: the photograph shows none on this front)
 /** the corner, one window wide, pale stone from foot to top */
 const corner: BuildingSpec = { ...base('tl_corwin_corner', 'Hotel Corwin, corner'), bbox: box([B, C]), seat: SEAT, phase: 0, floors: pale, faces: [{ a: B, b: C, kind: 'street', bay: 2.45, margin: 0.72, hipA: true, hipB: true, shopEdges: [0.3, 3.6], doors: [] }] };
 /** the narrow back front on Sixth, a hero of its own: another street */
@@ -55,6 +60,24 @@ const RED: V3 = [0.95, 0.09, 0.05], ENAMEL: V3 = [0.055, 0.05, 0.048], DEAD: V3 
 /** where the sign hangs: on the pier west of Teddy's window, metres from A; out from the wall between IN and OUT, from Y0 up to Y1 */
 export const SIGN = { s: 1.97 + 2.45 * 9, y0: 12.6, y1: 40.6, in: 0.45, out: 2.35 }; // x = -273.2, against the west jamb of Teddy's window (9F)
 
+/** what the photograph of 1261 Broadway shows on the walls: splayed lintels with keystones on the brick, a second strip of quoins past the first window, ledges on brackets, slim columns
+ *  between the paired windows and oval cartouches on the stone. `at`: the window centers in the current frame, `pairs`: the middles of the pairs */
+function ornaments(k: Kit, lod: Lod, at: number[], pairs: number[], ovals: number[], strip: number | null) {
+  k.resetState(); const floor = (i: number) => SHOP_H + (i - 1) * H, PALE: MatKey = LIME;
+  for (let i = 3; i <= 10; i++) { const y = floor(i) + 3.83; k.grime = 0.92; for (const s of at) {
+    k.poly(PALE, [[s - 0.7, y, 0.075], [s + 0.7, y, 0.075], [s + 0.86, y + 0.42, 0.075], [s - 0.86, y + 0.42, 0.075]], [0, 0, 1], [0.8, 0.8, 1, 1]); if (lod === 2) continue;
+    for (const e of [-1, 1]) k.poly(PALE, e < 0 ? [[s - 0.7, y, 0], [s - 0.7, y, 0.075], [s - 0.86, y + 0.42, 0.075], [s - 0.86, y + 0.42, 0]] : [[s + 0.7, y, 0.075], [s + 0.7, y, 0], [s + 0.86, y + 0.42, 0], [s + 0.86, y + 0.42, 0.075]], [e, 0, 0], 0.7);
+    k.poly(PALE, [[s - 0.7, y, 0], [s + 0.7, y, 0], [s + 0.7, y, 0.075], [s - 0.7, y, 0.075]], [0, -1, 0], 0.45); k.poly(PALE, [[s - 0.12, y - 0.05, 0.13], [s + 0.12, y - 0.05, 0.13], [s + 0.2, y + 0.54, 0.13], [s - 0.2, y + 0.54, 0.13]], [0, 0, 1], [0.75, 0.75, 1, 1]);
+    for (const e of [-1, 1]) k.poly(PALE, e < 0 ? [[s - 0.12, y - 0.05, 0.07], [s - 0.12, y - 0.05, 0.13], [s - 0.2, y + 0.54, 0.13], [s - 0.2, y + 0.54, 0.07]] : [[s + 0.12, y - 0.05, 0.13], [s + 0.12, y - 0.05, 0.07], [s + 0.2, y + 0.54, 0.07], [s + 0.2, y + 0.54, 0.13]], [e, 0, 0], 0.7); } }
+  if (strip !== null) for (let y = floor(3), i = 0; y < floor(11) - 0.1; y += H / (lod === 2 ? 4 : 7), i++) { const w = i % 2 ? 0.42 : 0.29, h = H / (lod === 2 ? 4 : 7) - (lod === 2 ? 0 : 0.035); k.grime = 0.85 + ((i * 5) % 7) * 0.02; if (lod === 2) k.wall(PALE, strip - w, strip + w, y, y + h, 0.012); else k.box(PALE, strip - w, strip + w, y, y + h, 0, 0.05, ['back', 'top']); }
+  if (lod === 2) return;
+  const half = pairs.length ? 1.62 : 0.92, sills = pairs.length ? pairs : at; // the third floor's ledges, on two brackets each
+  for (const s of sills) { const y = floor(2) + 1.37; k.grime = 0.85; k.box(PALE, s - half, s + half, y - 0.2, y - 0.02, 0, 0.3, ['back'], 1, 0.45); for (const e of [-1, 1]) k.box(PALE, s + e * (half - 0.22) - 0.1, s + e * (half - 0.22) + 0.1, y - 0.62, y - 0.2, 0, 0.2, ['back', 'top'], 0.85, 0.5); }
+  for (const s of pairs) for (const i of [1, 2]) { const y0 = floor(i) + (i === 1 ? 1.1 : 1.37), y1 = floor(i) + 3.83; k.grime = 0.95; k.box(PALE, s - 0.17, s + 0.17, y0, y0 + 0.3, 0, 0.2, ['back', 'bottom']); k.cyl(PALE, s, 0.07, y0 + 0.3, y1 - 0.42, 0.115, 0.1, 8, [false, false]); k.box(PALE, s - 0.19, s + 0.19, y1 - 0.42, y1, 0, 0.22, ['back'], 1, 0.6); }
+  for (const s of ovals) { const y = floor(3) - 0.98, el = (rx: number, ry: number, d: number): V3[] => Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [s + Math.cos(a) * rx, y + Math.sin(a) * ry, d]; });
+    k.grime = 0.85; k.strip(PALE, el(0.33, 0.52, 0), el(0.27, 0.45, 0.16), true); k.strip(PALE, el(0.27, 0.45, 0.16), el(0.2, 0.36, 0.09), true); k.grime = 0.95; k.poly(PALE, el(0.2, 0.36, 0.09).slice(0, 12), [0, 0, 1]);
+    k.grime = 0.9; k.box(PALE, s - 0.15, s + 0.15, y + 0.42, y + 0.68, 0, 0.2, ['back'], 1, 0.6); k.poly(PALE, [[s - 0.13, y - 0.45, 0.1], [s, y - 0.86, 0.05], [s + 0.13, y - 0.45, 0.1]], [0, 0, 1], 0.7); }
+}
 function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const { fr } = t.frameFor(A, B, oy), paint = (c: V3 | null, g = 1) => { k.col = c; k.grime = g; };
   k.resetState(); k.f = fr;
@@ -87,6 +110,9 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     const q = t.frameFor(a, b, oy), y2 = SHOP_H + 2 * H, L = q.L; k.f = q.fr; k.resetState();
     for (const e of ends) for (let y = y2, i = 0; y < SHOP_H + 10 * H - 0.1; y += H / (lod === 2 ? 4 : 7), i++) { const w = i % 2 ? 0.95 : 0.62, h = H / (lod === 2 ? 4 : 7) - (lod === 2 ? 0 : 0.035); k.grime = 0.85 + ((i * 7) % 5) * 0.03; const c0 = e ? L - w : 0; if (lod === 2) k.wall(LIME, c0, c0 + w, y, y + h, 0.012); else k.box(LIME, c0, c0 + w, y, y + h, 0, 0.05, ['back', 'top', e ? 'right' : 'left']); }
   }
+  { const W31 = Array.from({ length: 11 }, (_, i) => 1.97 + 2.45 * (i + 0.5)); k.f = t.frameFor(A, B, oy).fr; ornaments(k, lod, W31, [], [3.195 + 2.45 * 1.5 - 1.225, ...[4, 6, 8].map((i) => 1.97 + 2.45 * i), 28.92 - 2.45], 1.97 + 2.45 * 10);
+    k.f = t.frameFor(C, E, oy).fr; ornaments(k, lod, [2.79], [], [0.62], SPLIT - 0.32);
+    const P = [0, 1, 2].map((i) => 0.05 + 5.55 * (i + 0.5)); k.f = t.frameFor(E, D, oy).fr; ornaments(k, lod, P.flatMap((c) => [c - 0.8225, c + 0.8225]), P, [0.05, 5.6, 11.15, 16.3], null); k.f = fr; }
   for (const p of [B, C]) corniceJoint(k, oy, p, SHOP_H + 10 * H, 1.9, 1.35);
   k.f = fr; k.resetState();
   // ---- the vertical sign: a sheet-steel box on brackets, red neon tubes over painted letters, both faces
@@ -106,7 +132,7 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   if (lod < 2) for (let y = y0 + 1; y < y1; y += 4.56) { k.grime = 0.75; k.bar('iron', [S, y, 0], [S, y, di], 0.09); for (const e of [-1.1, 1.1]) k.bar('iron', [S + e, y + 0.9, 0], [S, y, dq * 0.7], 0.03); }
   k.resetState();
 }
-const signs: BuildingSpec = { id: 'tl_corwin_signs', name: 'Hotel Corwin, signs', address: '1255 Broadway', gameId: 1385, bbox: main.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: SIGN.y1, reveal: 0, seat: SEAT, faces: [], build: withFar(corwinSigns, 0.3), ownFar: true, proxy: shadowOf(corwinSigns, 0.8) };
+const signs: BuildingSpec = { id: 'tl_corwin_signs', name: 'Hotel Corwin, signs', address: '1255 Broadway', gameId: 1385, bbox: main.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: SIGN.y1, reveal: 0, seat: SEAT, ownSigns: true, faces: [{ a: C, b: D, kind: 'street' }] /* the whole front once more, for the shell cutter: the old wall is one triangle across both halves */, build: withFar(corwinSigns, 0.3), ownFar: true, proxy: shadowOf(corwinSigns, 0.8) };
 
-export const CORWIN: BuildingSpec[] = [main, corner, signs, sixth];
-export const CORWIN_GROUPS: Record<string, string[]> = { tl_corwin: ['tl_corwin', 'tl_corwin_corner', 'tl_corwin_signs'], tl_corwin_6: ['tl_corwin_6'] };
+export const CORWIN: BuildingSpec[] = [main, corner, bway, signs, sixth];
+export const CORWIN_GROUPS: Record<string, string[]> = { tl_corwin: ['tl_corwin', 'tl_corwin_corner', 'tl_corwin_bway', 'tl_corwin_signs'], tl_corwin_6: ['tl_corwin_6'] };
