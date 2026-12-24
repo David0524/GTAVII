@@ -125,3 +125,11 @@ test('an escape that begins indoors: he comes after her when she is out of the d
     const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()); rt.begin(d); for (let i = 0; i < 10; i++) rt.update(0.1); const waited = asked.length; p.interior = null; rt.update(0.1); return { waited, m: Math.hypot(asked[0].x, asked[0].z) }; };
   const inn = run(true), out = run(false); assert.equal(inn.waited, 0, 'not while she is still inside'); assert.ok(Math.abs(out.m - 28) < 0.5, String(out.m)); assert.ok(Math.abs(inn.m - 28 * 1.6) < 0.5, String(inn.m));
 });
+
+test('nobody talks to a cab that rolls past him: he waits until it has stopped (M3: Delroy\'s last words were said behind it)', () => {
+  const p = { x: 8, z: 0, lead: 'char.teddy_arce', inCar: true, interior: null, speed: 6 } as { x: number; z: number; lead: string; inCar: boolean; interior: null; speed: number };
+  const d = { ...def, objectives: [{ id: 't', type: 'dialogue', place: 'here', text: 't' }] } as unknown as MissionDef;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-25' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, staging: () => ({ people: [{ who: 'char.delroy_tate' }] }), stage: () => () => {}, stagedAt: () => ({ x: 0, y: 0, z: 0 }) } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()) as unknown as { begin(d: MissionDef): void; active: unknown; staged: unknown; apart(a: unknown, p: unknown, dt: number): boolean };
+  rt.begin(d); assert.ok(rt.staged); assert.equal(rt.apart(rt.active, p, 0.1), true, 'still rolling'); p.speed = 0; assert.equal(rt.apart(rt.active, p, 0.1), false, 'now');
+});
