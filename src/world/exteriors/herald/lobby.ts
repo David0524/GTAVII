@@ -63,7 +63,7 @@ export function hotelEntrance(k: Kit, a: number, b: number, top: number, lod: 0 
       k.box('roofkit', p, q, y0 + 0.01, y0 + 0.28, d - 0.02, d + 0.03, ['bottom']); k.box('roofkit', p, q, TR - 0.1, TR, d - 0.02, d + 0.03, ['top']); for (const [u, v] of [[p, p + 0.075], [q - 0.075, q]]) k.box('roofkit', u, v, y0 + 0.28, TR - 0.1, d - 0.02, d + 0.03, ['top', 'bottom']);
       k.col = BRASS; k.bar('roofkit', [p + 0.06, y0 + 1.05, d + 0.08], [q - 0.06, y0 + 1.05, d + 0.08], 0.035); const h = e > 0 ? q - 0.04 : p + 0.04; k.bar('roofkit', [h, y0 + 0.95, d + 0.07], [h, y0 + 1.4, d + 0.07], 0.03); k.col = BRONZE; }
     else k.box('roofkit', s0, s1, y0, y0 + 0.45, d - 0.02, d + 0.05, ['bottom', 'left', 'right']);
-    for (const [y, z] of [[y0, TR + 0.02], [TR + 0.12, H - 0.1]]) { k.col = null; k.rgb = t.shopRGB(true, 0.37, (s1 - s0) / 2, 13, z - y); k.uvMap = (s, v) => [s - m, v - y]; k.wall('clearglass', s0 - 0.02, s1 + 0.02, y, z, d); k.rgb = null; k.uvMap = null; }
+    for (const [y, z] of [[y0, TR + 0.02], [TR + 0.12, H - 0.1]]) { k.col = null; k.rgb = t.shopRGB(true, 0.37, (s1 - s0) / 2, 13, z - y); k.rgb[0] += 2; k.uvMap = (s, v) => [s - m, v - y]; k.wall('clearglass', s0 - 0.02, s1 + 0.02, y, z, d); k.rgb = null; k.uvMap = null; }
   }
   k.resetState();
 }

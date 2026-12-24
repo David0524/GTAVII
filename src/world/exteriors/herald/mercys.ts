@@ -168,7 +168,7 @@ export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<n
       paint(BRONZE, 0.7); K.poly('roofkit', [[a, y0, d], [a, y0, 0], [b, y0, 0], [b, y0, d]], [0, 1, 0]); K.poly('roofkit', [[a, y1, 0], [a, y1, d], [b, y1, d], [b, y1, 0]], [0, -1, 0]); K.poly('roofkit', [[a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0]], [1, 0, 0]); K.poly('roofkit', [[b, y0, d], [b, y0, 0], [b, y1, 0], [b, y1, d]], [-1, 0, 0]);
       const best = S === OURS ? BEST[`${Math.floor(len)}:${i}`] : undefined; paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: best === undefined ? SET_BACK : -2.05, lod: L, pick: best ?? (i * 7 + Math.round(len)) % 15, store: S.store, fine: best !== undefined }); paint(null, 1);
     }
-    K.rgb = T.shopRGB(true, rnd(), (b - a) / 2, 5, y1 - y0); K.uvMap = (s, y) => [s - mid, y - y0]; { const x = L === 2 ? 0.04 : 0; K.wall(L === 2 ? 'shopglass' : 'clearglass', a - x, b + x, y0 - x, y1 + x, L === 2 ? 0.015 : d + 0.005); } K.rgb = null; K.uvMap = null;
+    K.rgb = T.shopRGB(true, rnd(), (b - a) / 2, 5, y1 - y0); if (L < 2) K.rgb[0] += 2; /* the set is always there: nodes.ts */ K.uvMap = (s, y) => [s - mid, y - y0]; { const x = L === 2 ? 0.04 : 0; K.wall(L === 2 ? 'shopglass' : 'clearglass', a - x, b + x, y0 - x, y1 + x, L === 2 ? 0.015 : d + 0.005); } K.rgb = null; K.uvMap = null;
     if (L < 2) {
       // bronze frames, brown with age, rubbed brighter along the sill
       const F = 0.09; paint(WORN, 0.75); K.box('roofkit', a - F, b + F, y1, y1 + F, 0, 0.06, ['back'], 0.85, 0.6); K.box('roofkit', a - F, a, y0, y1, 0, 0.06, ['back', 'top', 'bottom'], 0.85, 1.05); K.box('roofkit', b, b + F, y0, y1, 0, 0.06, ['back', 'top', 'bottom'], 0.85, 1.05);

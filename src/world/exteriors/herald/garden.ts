@@ -83,7 +83,8 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'dist
   for (let i = 0; i < N; i++) {
     const { fr, L } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; const low = Math.min(...[0.3, 0.7].map((q) => { const p = k.w(L * q, 0, 0.6); return over(p[0], p[2]); })), foot = low > 0 ? low - 0.3 : FOOT;
     if (!low) { // the street floor: dark glass between piers, set back under the first ring
-      const c = L / 2; paint(SHADE, 0.55); k.wall(CONC, 0, L, FOOT, 0.6, lod === 2 ? 0 : -0.7); k.rgb = t.shopRGB(lod < 2 || rnd() < 0.7, rnd(), c, 13, 4.6); k.uvMap = (s, y) => [s - c, y - 0.6]; k.wall(lod === 2 ? 'shopglass' : 'clearglass', -0.03, L + 0.03, 0.6, 5.26, lod === 2 ? 0 : -0.7); k.rgb = null; k.uvMap = null;
+      const c = L / 2; paint(SHADE, 0.55); k.wall(CONC, 0, L, FOOT, 0.6, lod === 2 ? 0 : -0.7); if (lod === 2) { k.resetState(); const tone: V3 = Math.floor(i / per) % 3 === 1 ? [0.2, 0.15, 0.1] : [0.5, 0.2, 0.05]; for (const [h0, h1, col] of [[0.6, 3.4, tone], [3.4, 5.26, [0.42, 0.38, 0.31]]] as [number, number, V3][]) k.lit('globe', [[-0.03, h0, 0], [L + 0.03, h0, 0], [L + 0.03, h1, 0], [-0.03, h1, 0]], [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]], [col, col, col, col]); }
+      else { k.rgb = t.shopRGB(true, rnd(), c, 13, 4.6); k.rgb[0] += 2; k.uvMap = (s, y) => [s - c, y - 0.6]; k.wall('clearglass', -0.03, L + 0.03, 0.6, 5.26, -0.7); k.rgb = null; k.uvMap = null; }
       if (lod < 2) concourse(k, L, i, per, N);
       if (lod < 2) { paint(SHADE, 0.45); k.poly(CONC, [[-0.03, 5.195, -0.74], [L + 0.03, 5.195, -0.74], [L + 0.03, 5.195, 0.05], [-0.03, 5.195, 0.05]].reverse() as V3[], [0, -1, 0]); if (i % per === 0) { paint(TAN, 0.7); k.box(CONC, -0.45, 0.45, FOOT, 5.3, -0.75, 0.1, ['back', 'top', 'bottom'], 0.9, 0.5); } }
       paint(SHADE, 0.9); k.box(CONC, -0.025, L + 0.025, 5.2, 6.4, 0, 0.35, ['back', 'left', 'right'], 1, 0.6);
