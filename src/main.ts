@@ -224,7 +224,7 @@ async function main() {
 
   // baked indirect light (docs/BAKED_GI.md): replaces the sky fill and street bounce round Madison Square. Loaded before the
   // world's materials are made. ?gi=0, Low (unless ?gi=1) or a missing bake: the old lights stay
-  const giWanted = params.get('gi') !== '0' && (quality.name !== 'low' || params.get('gi') === '1');
+  const giWanted = params.get('gi') === '1'; // off until engine turns on the HDR look: the bake was tuned with look=hdr only
   const [physics, , gi] = await Promise.all([Physics.create(), loadTerrain(), giWanted ? BakedLight.load(`${import.meta.env.BASE_URL}data/gi/madison.low.bin`, atmosphere) : null]);
   const contact = gi && params.get('contact') !== '0' ? new ContactShade() : null; if (contact) scene.add(contact.mesh);
   if (gi && params.get('gifine') !== '0') void gi.loadFine(`${import.meta.env.BASE_URL}data/gi/madison.bin`); // the world waits for the small file only; the full one blends in when it is there
