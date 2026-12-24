@@ -288,6 +288,7 @@ export function genCorwin(c: GenCtx) {
   // between the basement door (x0 + 0.45 to 1.4) and the elevator's frame
   const mx = x0 + 1.5, cols = Math.max(4, Math.min(12, Math.floor((ex - 0.72 - 0.06 - mx) / 0.14)));
   P.mailboxes(k, { x: mx, z: zl - 0.02, yaw: 0 }, cols, 6);
+  k.slot('corwin_mailboxes', mx + cols * 0.07, 0, zl - 0.7, 0); k.slot('corwin_elevator', ex, 0, zl - 0.85, 0);   // scenes only (M2, M7): at his box, waiting for the car
   FS.fsPostcard(k, mx + 0.095 + (cols - 3) * 0.14, 1.04 + 4 * 0.16 + 0.02, zl - 0.025);   // foreshadow: Hollis's postcard, box 11B
   FS.fsDeskRequests(k, cx - 0.14, 1.06, (cz0 + cz1) / 2);   // foreshadow: the desk bell and the room list on the blotter
   P.wallClock(k, mx + cols * 0.07 + 0.03, 2.75, zl - 0.02, 0, -1);

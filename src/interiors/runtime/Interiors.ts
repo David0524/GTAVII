@@ -221,13 +221,15 @@ export class Interiors {
   }
 
   /** units whose art cards are still being drawn: draws until the given time, true when done */
-  private cardJobs = new Map<string, (until: number) => boolean>();
+  private cardJobs = new Map<string, (until: number) => boolean>(); private cardLast = 0;
   /** a few ms of card drawing a frame, the unit nearest the player first */
   private stepCards(player: { x: number; z: number }) {
     if (!this.cardJobs.size) return;
     let best = Infinity, id = '';
     for (const k of this.cardJobs.keys()) { const u = this.units.get(k)?.u, d = u ? Math.hypot(u.ox + u.ux * u.door.t - player.x, u.oz + u.uz * u.door.t - player.z) : 1e9; if (d <= best) { best = d; id = k; } }
-    const t = performance.now(); if (this.cardJobs.get(id)!(t + 3)) this.cardJobs.delete(id);
+    // 3 ms at any playable rate; a tenth of a slow frame (a picture run on the software renderer took minutes to fill the shelves,
+    // so shops were photographed empty: "thin stock")
+    const t = performance.now(), gap = Math.min(4000, t - this.cardLast); this.cardLast = t; if (this.cardJobs.get(id)!(t + Math.max(3, gap > 100 ? gap * 0.1 : 0))) this.cardJobs.delete(id);
     this.stats.cardMsMax = Math.max(this.stats.cardMsMax, performance.now() - t);
   }
 

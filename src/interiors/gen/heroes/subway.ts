@@ -264,6 +264,11 @@ export function genHeraldSquare(c: GenCtx) {
     k.light(sx + 0.2, ym + 2.45, z0 + 1.1, [1, 0.8, 0.52], 0.5, 'bulb'); k.cyl(sx + 0.2, ym + 2.5, z0 + 1.1, 0.03, 0.08, tint(M.bulb, '#ffd9a0', { e: 0.9 }), 8); k.tube([sx + 0.2, ym + 2.56, z0 + 1.1], [sx + 0.2, ym + 2.8, z0 + 1.1], 0.006, M.black, 4);
     k.slot('passage_stand', sx - 0.3, ym, z0 + 1.75, Math.PI); k.slot('passage_gate', pasx1 - 2.2, ym, z0 + 1.5, Math.PI / 2); }   // scenes only
   k.marker('hide', pasx0 + 1.0, ym, pasz1 - 0.6, 'dead end by the far shutters');
+  // the way on (M23 o6, tv.passage_hatch): a steel service door in the end wall, ajar on the dark, a caged work light over it
+  { const cz = (pasz0 + pasz1) / 2, STEEL = tint(M.steel, '#4c524c'); k.at(ym, () => {
+      k.box(pasx0 + 0.01, 0, cz - 0.52, pasx0 + 0.05, 2.12, cz + 0.52, tint(M.steel, '#2c302c'), { occlude: false }); k.box(pasx0 + 0.05, 0.02, cz - 0.44, pasx0 + 0.055, 2.04, cz + 0.44, tint(M.black, '#060606'), { occlude: false });
+      k.box(pasx0 + 0.06, 0.03, cz - 0.44, pasx0 + 0.1, 2.02, cz + 0.2, STEEL, { occlude: false }); k.box(pasx0 + 0.1, 0.98, cz + 0.06, pasx0 + 0.15, 1.02, cz + 0.16, tint(M.chrome, '#8a8a84'), { occlude: false }); });
+    k.cyl(pasx0 + 0.16, ym + 2.3, cz, 0.05, 0.12, tint(M.bulb, '#ffd9a0', { e: 1.2 }), 8); k.light(pasx0 + 0.6, ym + 2.25, cz, [1, 0.8, 0.5], 0.9, 'bulb'); k.slot('passage_hatch', pasx0 + 0.9, ym, cz, -Math.PI / 2); }
   // art pass v2 (9 Dec, Penn's grammar): litter at the walls and column feet, newspapers, gum, worn lanes, puddles, a sleeper
   { const mez = k.cells.findIndex((cc) => cc.name === 'subway_mezzanine'), plat = k.cells.findIndex((cc) => cc.name === 'subway_platform');
     const mcols: [number, number][] = []; for (let x = mx0 + 3; x < mx1 - 1; x += 4.5) for (const z of [mz0 + 4.5, mz0 + 9.5]) mcols.push([x, z]);
