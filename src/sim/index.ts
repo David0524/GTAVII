@@ -19,7 +19,7 @@ import { resetStepTimes, walkDirections, evictFromSolids, cullPedsBehindView, re
 import { newStats, blankFront, SPOT_BLANK, SPOT_FURNITURE, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
 export type { PedGoal } from './state';
 import { Wildlife, type WildlifeView } from './wildlife';
-import { boardCab, callCab, dispatchResponders, leaveCab } from './service';
+import { boardCab, callCab, cabWatch, dispatchResponders, leaveCab } from './service';
 import { Parking, type ParkingRule } from './parking';
 import { Subway, type Station, type TrainCall } from './subway';
 import { Doors, type DoorRec, type DoorRate } from './doors';
@@ -426,7 +426,7 @@ export class Simulation {
     lap('scenarios');
     this.despawnFar();
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
-    cullBehindView(S, h); cullPedsBehindView(S, h); feedEdgeLanes(S, h);
+    cabWatch(S); cullBehindView(S, h); cullPedsBehindView(S, h); feedEdgeLanes(S, h);
     lap('cull');
     spawnVehicles(S, 2, false);
     lap('spawnV');

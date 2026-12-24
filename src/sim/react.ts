@@ -48,7 +48,7 @@ export class Reactions {
   private cars: Startled[] = [];
   private gun = { drawn: false, aiming: false, yaw: 0, t: -1e9 };
   private next = 0;
-  readonly stats = { flinched: 0, froze: 0, ducked: 0, ran: 0, looked: 0, turnedBack: 0, curious: 0, hit: 0, stared: 0, handsUp: 0, dived: 0, gathered: 0, knelt: 0, told: 0, cars: 0 };
+  readonly stats = { flinched: 0, froze: 0, ducked: 0, ran: 0, looked: 0, turnedBack: 0, curious: 0, hit: 0, stared: 0, handsUp: 0, dived: 0, gathered: 0, knelt: 0, told: 0, helped: 0, cars: 0 };
   constructor(private S: SimCore) {}
 
   private say(p: Ped, act: string, cause: string, to = -1) { this.tellAll(p.id, act, cause, p.x, p.z, p.arch.def.id, false, to); }
@@ -160,16 +160,28 @@ export class Reactions {
       this.beat(p, 'hit', 0.9, x, z); this.say(p, 'gasp', 'punch');
     }
     if (!byPlayer) return true;
-    let shouted = false;
+    let shouted = false, help: Ped | null = null, hb = 98;
     S.pGrid.query(x, z, 13, (i) => {
       const q = S.peds[i]; if (!q || q === p || owned(q) || stallKeeper(q) || q.onRoad || q.goal || q.rk || q.state === 'flee' || q.state === 'act' || q.state === 'free') return;
       const d = hyp(q.x - x, q.z - z); if (d > 13) return;
       const facing = (-Math.sin(q.yaw) * (x - q.x) - Math.cos(q.yaw) * (z - q.z)) / Math.max(d, 0.1); if (d > 5 && facing < -0.2) return;
       this.stats.stared++; q.srcX = x; q.srcZ = z; q.rk = 'saw'; q.rp = 0; this.shake(q, 60, 'punch');
+      const by = d > 1.2 && d < 10 && q.nerve > 0.45 && !q.vendor && S.net.g.walkEdges[q.edge].kind === WalkKind.Sidewalk ? d - q.nerve * 6 : 99; if (by < hb) { hb = by; help = q; }
       if (!shouted && q.nerve > 0.55 && d > 2.5) { shouted = true; q.rp = 1; }
       if (d < 3) { q.startT = S.t; this.beat(q, 'back_off', S.rng.range(0.9, 1.6), x, z); } else this.beat(q, 'stare', S.rng.range(2.5, 7), x, z);
     });
+    this.stepIn(help, p, x, z);
     return true;
+  }
+  /** one of the bystanders goes up to the two of them, a hand out, and talks (nine in ten real assaults: docs/refs/behavior.md) */
+  private stepIn(q: Ped | null, p: Ped, x: number, z: number) {
+    const S = this.S; if (!q || h01(q.id, 13) > 0.9 || S.peds.some((o) => o.rk === 'help' && hyp(o.x - x, o.z - z) < 12)) return;
+    const net = S.net, E = net.g.walkEdges[q.edge], mx = (p.x + x) / 2, mz = (p.z + z) / 2, L = hyp(p.x - x, p.z - z) || 1, nx = -(p.z - z) / L, nz = (p.x - x) / L, near = (q.x - mx) * nx + (q.z - mz) * nz >= 0 ? 1 : -1;
+    for (const k of [near, -near]) {
+      const tx = mx + nx * k * 1.05, tz = mz + nz * k * 1.05, pr = projectOnPoly(E.pts, tx, tz); sampleAt(E.pts, net.walkCum[q.edge], pr.s, o4);
+      const lat = (tx - o4[0]) * -o4[3] + (tz - o4[1]) * o4[2]; if (lat < net.walkLo[q.edge] || lat > net.walkHi[q.edge] || pr.s < 0.5 || pr.s > net.walkLen[q.edge] - 0.5 || inSolid(S, tx, tz)) continue;
+      this.breakOff(q); q.rk = 'help'; q.rp = 0; q.rq = p.id; q.srcX = x; q.srcZ = z; q.toEdge = q.edge; q.toS = q.s; this.stats.helped++; goFree(q, tx, tz, 'react'); return;
+    }
   }
   private afterHit(p: Ped) {
     const S = this.S, x = p.srcX, z = p.srcZ, u = S.rng.next(), bold = p.nerve * 0.6 + p.arch.aggression * 0.6;
@@ -281,6 +293,7 @@ export class Reactions {
   /** at their place in the ring (stepFree) */
   arrived(p: Ped) {
     const S = this.S; reproject(S, p, 3);
+    if (p.rk === 'help') { this.beat(p, 'argue', S.rng.range(2.5, 4.5), p.srcX, p.srcZ); this.say(p, 'shout', 'punch'); return; }
     if (p.rk !== 'gather') { p.state = 'walk'; return; }
     const L = this.lying.find((l) => l.id === p.rq); if (!L) { p.rk = ''; p.state = 'walk'; return; }
     if (p.rp === 1) { this.stats.knelt++; this.beat(p, 'kneel', S.rng.range(45, 90), L.x, L.z); this.say(p, 'callHelp', 'down'); }
@@ -300,6 +313,8 @@ export class Reactions {
     } else if (k === 'saw') {
       if (p.rp === 1) { p.rp = 2; this.say(p, 'shout', 'punch'); this.beat(p, 'shout', S.rng.range(1.5, 2.6), p.srcX, p.srcZ); return true; }
       if (p.rp === 0 && p.actName === 'back_off') { p.rp = 2; this.beat(p, 'stare', S.rng.range(2, 5), p.srcX, p.srcZ); return true; }
+    } else if (k === 'help') { // then a word with the one who was hit, if they're still there
+      const v = p.rp === 0 ? S.pedById.get(p.rq) : undefined; p.rp = 1; if (v && v.alive && hyp(v.x - p.x, v.z - p.z) < 3.5) { this.beat(p, 'tell', 4.2, v.x, v.z); return true; }
     } else if (k === 'turn') { p.rk = ''; p.state = 'walk'; return true; }
     else if (k === 'gather') { p.gunT = S.t + 120; const L = this.lying.find((l) => l.id === p.rq); if (L && L.kneeler === p.id) L.kneeler = -1; }
     else if (k === 'tell' && p.rp === 0) p.rp = 1;

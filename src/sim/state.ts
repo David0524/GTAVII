@@ -5,6 +5,8 @@ import type { AgentGrid, Network } from './network';
 import type { BusStop } from './laneFormat';
 import type { VehicleClass } from '../shared/traffic';
 
+/** how a called cab comes: the lane he leaves each block by and the turn he takes there, then the curb lane, how far along it, and which curb */
+export interface CabWay { lanes: number[]; conns: number[]; lane: number; stop: number; kerb: 1 | -1; pen: number }
 export interface Vehicle {
   id: number; kind: VehicleKind; vclass: VehicleClass; lights: number; arch: ArchetypeRt; variant: number; alive: boolean;
   link: number; prevLink: number; s: number; v: number; acc: number; len: number; wid: number;
@@ -28,7 +30,7 @@ export interface Vehicle {
   /** generic destination routing (player cab rides) */
   dest: { x: number; z: number } | null;
   /** player cab ride: pickup -> waiting -> riding -> arrived */
-  ride: { phase: 'pickup' | 'waiting' | 'riding' | 'arrived'; t: number } | null;
+  ride: { phase: 'pickup' | 'waiting' | 'riding' | 'arrived'; t: number; way?: CabWay } | null;
   /** service vehicles: next timed stop / chime; special role (street sweeper) */
   svcT: number; svcRole: string;
   x: number; z: number; yaw: number; px: number; pz: number; pyaw: number;

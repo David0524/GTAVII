@@ -15,6 +15,7 @@
  */
 import { runOccupancyTest } from './occupancy';
 import { runReactionsTest } from './reactions';
+import { runCabsTest } from './cabs';
 import { runAgentsTest } from './agents';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1185,6 +1186,9 @@ async function main() {
     report.cutscene = { edge, inLens, onMark, castMoved, snaps, pauses, acts: Object.fromEntries(Object.entries(acts).filter(([k]) => !k.startsWith('#'))), settledBefore: before.size, settledKept60s: kept, pedsAfter: turned, ex };
     // (in 60 s some of the settled walk on out of 60 m by themselves: a respawn would keep none)
     if (inLens || onMark || castMoved || snaps || !pauses || kept < before.size * 0.3 || turned < 150) problems.push(`cutscene: ${JSON.stringify(report.cutscene)}`);
+  }
+  { // a cab called by phone comes (tools/sim/cabs.ts)
+    const r = await runCabsTest(SEED); report.calledCabs = r.report; for (const f of r.fail) problems.push(f);
   }
   { // people react: shots, a punch, a gun, a car on the sidewalk, a man down (tools/sim/reactions.ts)
     const r = await runReactionsTest(SEED); report.reactions = r.report; for (const f of r.fail) problems.push(f);
