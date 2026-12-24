@@ -273,7 +273,7 @@ const isDone = (s: unknown) => typeof s === 'string' && s.startsWith('done');
  *  of its own ("the whispering arches"), else the house */
 export function goInto(name: string | undefined): string {
   if (!name) return 'Go in';
-  const n = name.replace(/\s*\([^)]*\)/g, ''), own = n.split(': ').at(-1)!; for (const q of [n, ...(/^the /.test(own) ? [own] : []), n.split(/[:,] /)[0]]) if (q.length <= 32) return `Go into ${q}`;
+  const n = name.replace(/\s*\([^)]*\)/g, ''), own = n.split(': ').at(-1)!; for (const q of [n, ...(/^the /.test(own) ? [own] : []), n.split(/[:,] /)[0]]) if (q.length <= 29) return `Go into ${q}`; // ("Go down to …" has 29 left)
   return 'Go inside';
 }
 const isMain = (m: MissionDef) => m.number !== undefined && m.kind !== 'side';
@@ -743,7 +743,7 @@ export class MissionRuntime {
     const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : this.heldWho ? [this.heldWho] : []; if (p.y === undefined || !this.host.stagedAt) return false;
     const at = who.map((w) => this.host.stagedAt!(w)).filter((q): q is { x: number; y: number; z: number } => !!q), dy = at.length ? at.map((q) => q.y - p.y!).sort((u, v) => Math.abs(u) - Math.abs(v))[0] : 0;
     if (Math.abs(dy) < 2.5 || (a.heldT = (a.heldT ?? 0) + dt) > 600) return false;
-    const said = `${room}#${dy > 0 ? 'up' : 'down'}`; if (a.said !== said) { a.said = said; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: `Go ${dy > 0 ? 'up' : 'down'}${name ? ` to ${name}` : ''}`, target: { x: at[0].x, z: at[0].z, label: name }, mission: a.def.id }); }
+    const said = `${room}#${dy > 0 ? 'up' : 'down'}`; if (a.said !== said) { a.said = said; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: goInto(name).replace(/^Go into/, dy > 0 ? 'Go up to' : 'Go down to').replace(/^Go (in|inside)$/, dy > 0 ? 'Go up' : 'Go down'), target: { x: at[0].x, z: at[0].z, label: name }, mission: a.def.id }); }
     return true;
   }
   /**

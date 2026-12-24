@@ -53,3 +53,10 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 | M23 | o10, `dlg.m23_mi_sook` | "You're soaked." Delphine's clothes should look wet too |
 | M25 | o1, o3 and o5: the streets | o5 reads "Walk back to the Corwin in the rain" |
 | M25 | o4, `dlg.m25_the_car` and `cut.m25_the_car` | "Same rain, almost."; rain on the windshield, rain-streaked glass, wipers off |
+- **M23 could not be finished by anybody past o3** (run 7, Low, build 18d910e9). The street's ground lay over the stairs of Herald Square station, mesh and physics:
+  Delphine walked over the stairwell into an open lot in the middle of the block, and the token booth scene played 20 m away under her
+  (`img/m23_o4_lot_in_the_block_run7.jpg`). The same over Grand Central's sunken hall, ramps and arches (M24), and wherever interiors' `below.json` has an opening:
+  47 of them, in the Corwin, the Velvet Moon, Penn Station and the Garden too. Nothing read that file (ENGINE_REQUESTS 12). And 3 m under the street the player was put back
+  on top. Patch c7, with a test over every opening. Seen in the game: she walks down to the mezzanine (`img/herald_sq_mezzanine_open.jpg`).
+  Left shut: Penn Station's stair in the open 7th Ave sidewalk, which has no railing yet.
+- M23 o3 and M24's start, o0 and o1 were walked without a jump in these runs (940 m, 225 m and 1749 m).
