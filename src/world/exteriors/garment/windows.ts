@@ -23,11 +23,12 @@ export function tradeWindows(id: string, of: BuildingSpec, firms: string[]): Bui
   const faces = of.faces.filter((f) => f.kind === 'street' && (f.minLod ?? 0) < 2);
   return { id, name: 'trade in the windows', address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], blades: [], seat: of.seat ?? of.faces.flatMap((q) => [q.a, q.b]),
     proxy: () => { /* behind glass: casts nothing */ },
-    build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
-      if (lod === 2) return; const D = -of.reveal + 0.016; let named = 0; const step = lod ? 0.17 : 0.085, most = lod ? 2 : 6; // (High hangs fewer, wider dresses)
+    build: (k: Kit, oy: number, tier: 0 | 1 | 2, t: FacadeTools) => {
+      if (tier === 2) return; const D = -of.reveal + 0.016; let named = 0; // (High hangs fewer, wider dresses)
       faces.forEach((f, fi) => {
         const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; const rnd = (i: number, j: number) => { const v = Math.sin((of.gameId + fi * 31) * 0.731 + i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
         for (let fl = 1; fl <= Math.min(4, of.floors.length - 2); fl++) {
+          const lod = tier === 0 && fl <= 2 ? 0 : 1, step = lod ? 0.17 : 0.085, most = tier ? 2 : 4; // (the finest cloth only on the two floors one can look into)
           // a floor is one shop: cutters and their bolts, a showroom with forms and rails, or an office with nothing to see
           const use = rnd(fl, 1), cutters = use < 0.42, show = !cutters && use < 0.74, tubes = rnd(fl, 2) < 0.75;
           wins(of, f, L, fl).forEach((w, i) => {

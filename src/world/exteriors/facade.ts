@@ -125,6 +125,8 @@ export interface BuildingSpec {
   ownFar?: boolean;
   /** keeps its LOD 2 past 260 m: a sign or slab tower whose face is more than windows, light enough as it is */
   keepFar?: boolean;
+  /** Ultra: real sashes on windows whose sill is lower than this, m over the street (11) */
+  sashTo?: number;
   /** and a floodlit layer ('flood'): lit surfaces standing a little proud of the walls, shown after dusk only when the host says so */
   flood?: boolean;
   /** its stand-in for the far shadow cascades ('shadow' buffer, with opts.shadowProxy): behind the deepest lit surface, closed at the corners,
@@ -166,6 +168,7 @@ const HIGH_Y = 25;
  *  upper half was most of its triangles */
 const FLUSH_Y = 60;
 let HIGH = false;
+let SASH_TO = 11;
 /** also lay the wall planes round the openings into 'relief' (2 cm in): what throws the shadow inside a window's reveal */
 let RELIEF = false;
 
@@ -214,7 +217,7 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
   const g0 = k.grime;
   // window by window: real sashes, louvres and brackets only where someone on the sidewalk can get near them; above ~11 m the glass shader
   // draws the sash, as on High (sashes alone were 265k of the named fronts' and rows' 690k triangles at Ultra)
-  const G: 0 | 1 | 2 = LOD === 0 && h.y0 > 11 ? 1 : LOD;
+  const G: 0 | 1 | 2 = LOD === 0 && h.y0 > SASH_TO ? 1 : LOD;
   if (LOD === 2) {
     // flush glass on the solid wall: the window grid, no reveal
     const r2 = (h.s1 - h.s0) / 2, c2 = h.s0 + r2;
@@ -376,6 +379,8 @@ function pigeonSpikes(k: Kit, s0: number, s1: number, y: number, d: number) {
 }
 
 /** Corbelled brick cornice with terracotta frieze, modillions and a stone cap. */
+/** how high over the street the crown being built sits: from 25 m up nobody tells its blocks and spikes apart, not on Ultra either */
+let CROWN_Y = 0;
 function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: number, ext0: number, ext1: number, mats: { frieze?: MatKey; corbel?: MatKey; cap?: MatKey } = {}) {
   const FR = mats.frieze ?? 'terracotta', CO = mats.corbel ?? 'brick', CA = mats.cap ?? 'stone';
   const a = s0 - ext0, b = s1 + ext1;
@@ -388,11 +393,11 @@ function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: num
   if (LOD === 2) { k.grime = 0.74; k.box(CO, a, b, y + fh, y + fh + 3 * ch, 0, 0.15, ['back']); } // one course from afar: without it the sky showed through
   // modillions under the cap
   const yc = y + fh + 3 * ch, mh = h * 0.18;
-  for (let s = a + 0.25; LOD === 0 && s < b - 0.2; s += 0.55) { k.grime = 0.7; k.box(CA, s, s + 0.16, yc, yc + mh, 0.2, proj - 0.05, ['back']); }
+  for (let s = a + 0.25; LOD === 0 && CROWN_Y < 25 && proj > 0.3 && s < b - 0.2; s += 0.55) { k.grime = 0.7; k.box(CA, s, s + 0.16, yc, yc + mh, 0.2, proj - 0.05, ['back']); }
   k.grime = 0.8; k.box(CA, a, b, yc, yc + mh, 0, 0.22, ['back']);
   // cap: the projecting crown
-  k.grime = 0.9; k.box(CA, a - 0.02, b + 0.02, yc + mh, y + h, 0, proj, ['back'], 0.95, LOD ? 0.62 : 0.25); // (no modillions past 45 m: the soffit takes their average, or it reads as a black line)
-  if (LOD === 0) pigeonSpikes(k, a, b, y + h, proj - 0.06);
+  k.grime = 0.9; k.box(CA, a - 0.02, b + 0.02, yc + mh, y + h, 0, proj, ['back'], 0.95, LOD || CROWN_Y >= 25 ? 0.62 : 0.25); // (no modillions past 45 m: the soffit takes their average, or it reads as a black line)
+  if (LOD === 0 && CROWN_Y < 25) pigeonSpikes(k, a, b, y + h, proj - 0.06);
   k.grime = 1;
 }
 
@@ -407,7 +412,7 @@ function bracketCornice(k: Kit, L: number, y: number, h: number, proj: number, a
     k.box(M, a - 0.07, a + 0.07, y + h * 0.3, yb, 0.07, proj * 0.72, ['back'], 0.8, 0.5); // the head, and the scroll under it
     k.box(M, a - 0.06, a + 0.06, y + 0.12, y + h * 0.3, 0.07, proj * 0.32, ['back', 'top'], 0.7, 0.5);
   }
-  for (let s = 0.12; LOD === 0 && s < L - 0.12; s += 0.21) k.box(M, s, s + 0.1, yb - 0.13, yb, 0.07, 0.17, ['back', 'top']);
+  for (let s = 0.12; LOD === 0 && CROWN_Y < 25 && s < L - 0.12; s += 0.21) k.box(M, s, s + 0.1, yb - 0.13, yb, 0.07, 0.17, ['back', 'top']);
   k.grime = 0.85; k.box(M, -0.02, L + 0.02, yb, yb + h * 0.16, 0, proj * 0.8, ['back'], 0.85, 0.3);
   k.box(M, -0.05, L + 0.05, yb + h * 0.16, y + h, 0, proj, ['back'], 0.95, 0.5);
   if (LOD === 0) pigeonSpikes(k, 0, L, y + h, proj - 0.06);
@@ -523,6 +528,21 @@ function freightBay(k: Kit, a: number, b: number, h: number, i: number, pierMat:
     // the platform scale by the other wall: deck, post, round dial
     { const x = a + 0.42, z = -0.95; k.col = [0.12, 0.15, 0.13]; k.box('roofkit', x - 0.28, x + 0.28, ya, ya + 0.11, z - 0.34, z + 0.34, ['bottom'], 0.8, 0.6); k.box('roofkit', x - 0.05, x + 0.05, ya + 0.11, ya + 1.12, z - 0.34, z - 0.25, ['bottom'], 0.8, 0.7); const R = 0.17, dial = (r: number, d: number) => k.poly('roofkit', Array.from({ length: LOD ? 8 : 14 }, (_, n2): [number, number, number] => { const t = (n2 / (LOD ? 8 : 14)) * Math.PI * 2; return [x + Math.cos(t) * r, ya + 1.26 + Math.sin(t) * r, d]; }), [0, 0, 1], 0.85); dial(R, z - 0.24); k.col = [0.55, 0.54, 0.48]; dial(R * 0.82, z - 0.236); k.col = [0.06, 0.05, 0.05]; k.wall('roofkit', x - 0.008, x + 0.008, ya + 1.25, ya + 1.38, z - 0.232); }
     k.col = null; k.grime = 0.6;
+    // fifty years of work: flaked and sooted whitewash, scuffs at the height of racks and wheels, tallies in grease pencil, notices, oil on the floor
+    { type P3 = [number, number, number]; const R = (n2: number) => fract(Math.sin((m0 + k.f.ox + i * 3.1) * 12.9898 + n2 * 78.233) * 43758.5453);
+      const at = (w: 0 | 1 | 2, u: number, y: number, d: number): P3 => (w === 0 ? [a + d, y, u] : w === 1 ? [b - d, y, u] : [u, y, B + 0.01 + d]), nl = (w: 0 | 1 | 2): P3 => (w === 0 ? [1, 0, 0] : w === 1 ? [-1, 0, 0] : [0, 0, 1]);
+      const flat = (w: 0 | 1 | 2, pts: [number, number][], d: number, g = 0.8) => { const Q = pts.map(([u, y]) => at(w, u, y, d)); k.poly('roofkit', w === 0 ? Q.reverse() : Q, nl(w), g); }; // (pts counter-clockwise with u to the right or, on the side walls, out to the street)
+      const span = (w: 0 | 1 | 2): [number, number] => (w === 2 ? [a + 0.1, b - 0.1] : [B + 0.1, E - 0.05]);
+      for (let n2 = 0; n2 < 15; n2++) { const w = (n2 % 3) as 0 | 1 | 2, [u0, u1] = span(w), ru = 0.1 + R(n2) * 0.32, rv = 0.08 + R(n2 + 40) * 0.42, u = u0 + ru + R(n2 + 80) * Math.max(0, u1 - u0 - 2 * ru), y = y0 + 1.2 + rv + R(n2 + 120) * Math.max(0.1, top - y0 - 1.5 - 2 * rv), flake = R(n2 + 160) < 0.4;
+        k.col = flake ? [0.29, 0.275, 0.25] : [0.41, 0.395, 0.355]; flat(w, Array.from({ length: 7 }, (_, j): [number, number] => { const t = (j / 7) * Math.PI * 2, r = 0.6 + R(n2 * 9 + j + 200) * 0.4; return [u + Math.cos(t) * ru * r, y + Math.sin(t) * rv * r]; }), 0.003 + (n2 % 5) * 0.0006, 0.66); }
+      for (let n2 = 0; n2 < 12; n2++) { const w = (n2 % 2) as 0 | 1, [u0, u1] = span(w), l = 0.2 + R(n2 + 300) * 0.7, u = u0 + R(n2 + 320) * (u1 - u0 - l), y = y0 + (n2 % 3 ? 0.5 + R(n2 + 340) * 0.55 : 0.1 + R(n2 + 340) * 0.12), dy = (R(n2 + 360) - 0.5) * 0.09; k.col = n2 % 4 ? [0.05, 0.05, 0.048] : [0.34, 0.33, 0.3]; flat(w, [[u, y], [u + l, y + dy], [u + l, y + dy + 0.012], [u, y + 0.02]], 0.008, 0.7); }
+      const side = c + q + 0.14, room = b - 0.12 - side; k.col = [0.1, 0.09, 0.1]; // beside the gate: tallies, then the notices
+      if (room > 0.35) { for (let g = 0; g < 2; g++) for (let j = 0; j < 5; j++) { const x = side + (j < 4 ? j * 0.035 : -0.01), y = y0 + 1.72 - g * 0.17; flat(2, j < 4 ? [[x, y], [x + 0.008, y], [x + 0.01, y + 0.11], [x + 0.002, y + 0.11]] : [[x, y + 0.02], [x + 0.14, y + 0.08], [x + 0.14, y + 0.09], [x, y + 0.03]], 0.006, 0.9); } }
+      for (let n2 = 0; n2 < 4; n2++) { const pw = 0.15 + (n2 % 2) * 0.06, ph = 0.21 + (n2 % 3) * 0.05, left = n2 % 2 === 0, u = left ? c - q - 0.16 - pw - R(n2 + 400) * 0.1 : Math.min(b - 0.15 - pw, side + 0.16 + R(n2 + 400) * 0.1), y = y0 + 1.36 + (n2 >> 1) * 0.34 + R(n2 + 420) * 0.05, t = (R(n2 + 440) - 0.5) * 0.03; if (left ? u < a + 0.1 : u < side) continue; k.col = ([[0.6, 0.58, 0.49], [0.6, 0.49, 0.24], [0.56, 0.36, 0.33], [0.55, 0.57, 0.55]] as P3[])[n2]; flat(2, [[u, y], [u + pw, y + t], [u + pw, y + ph + t], [u, y + ph]], 0.008, 0.85); }
+      const fy = (x: number) => ya + ((yb - ya) * (x - a)) / (b - a) + 0.004; k.col = [0.13, 0.105, 0.085]; for (let n2 = 0; n2 < 5; n2++) { const x0 = a + 0.75 + R(n2 + 500) * Math.max(0.1, b - a - 1.6), z0 = B + 0.4 + R(n2 + 520) * 1.3, r0 = 0.08 + R(n2 + 540) * 0.2; k.poly('roofkit', Array.from({ length: 7 }, (_, j): P3 => { const t = (-j / 7) * Math.PI * 2, r = r0 * (0.6 + R(n2 * 9 + j + 560) * 0.4), x = x0 + Math.cos(t) * r * 1.3; return [x, fy(x), z0 + Math.sin(t) * r]; }), [0, 1, 0], 0.7); }
+      // the operator's chair, bentwood gone gray, beside the gate
+      if (b - a > 2.7) { const x = a + 0.4, z = B + 0.36, f0 = fy(x); k.col = [0.2, 0.13, 0.075]; k.box('roofkit', x - 0.2, x + 0.2, f0 + 0.42, f0 + 0.455, z - 0.19, z + 0.2, [], 0.85, 0.6); for (const [lx, lz, h1] of [[-0.18, 0.17, 0.42], [0.15, 0.17, 0.42], [-0.18, -0.19, 0.88], [0.15, -0.19, 0.88]]) k.box('roofkit', x + lx, x + lx + 0.03, f0, f0 + h1, z + lz, z + lz + 0.03, ['bottom'], 0.8, 0.6); for (const yy of [0.62, 0.8]) k.box('roofkit', x - 0.17, x + 0.17, f0 + yy, f0 + yy + 0.06, z - 0.18, z - 0.165, [], 0.8, 0.8); }
+      k.col = null; }
     // cartons along one wall, waiting for the elevator: out of the way of the racks
     for (const [z0, z1, h0, h1] of [[-1.95, -1.5, 0, 0.42], [-1.45, -1.02, 0, 0.36], [-1.9, -1.52, 0.42, 0.74]]) { const w = 0.46 + h0 * 0.1; k.col = h0 ? [0.31, 0.21, 0.12] : [0.36, 0.25, 0.14]; k.box('roofkit', b - 0.05 - w, b - 0.05, y0 + h0, y0 + h1, z0, z1, ['back', 'right', 'bottom'], 0.7, 0.5); k.col = [0.46, 0.33, 0.17]; k.box('roofkit', b - 0.08 - w * 0.55, b - 0.08 - w * 0.42, y0 + h1 - 0.1, y0 + h1 + 0.003, z0, z1 + 0.003, ['back', 'left', 'right', 'bottom'], 0.7, 0.7); } k.col = null;
     if (roll) { k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.grime = 0.8; k.wall('gate', a, b, top - 0.52, top - 0.33, D + 0.02); for (const [p, r] of [[a, a + 0.07], [b - 0.07, b]]) { k.grime = 0.6; k.box('iron', p, r, y0, top - 0.34, D, D + 0.08, ['back']); } }
@@ -797,6 +817,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     }
   }
   for (const face of spec.faces) {
+    SASH_TO = spec.sashTo ?? 11;
     k.resetState();
     LOD = Math.max(lod0, spec.minLod ?? 0, face.minLod ?? 0) as 0 | 1 | 2;
     const { fr, L } = frameFor(face, oy); k.f = fr;
@@ -911,7 +932,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       // grime: darker at the floor's top under the projecting course, lighter mid-wall
       k.grime = 0.92;
       // the loft's triple window past the nearest version: one wide opening, its slim mullions back at the sash
-      const wide = f.kind === 'triple' && LOD === 1, spans: Hole[] = wide ? Array.from({ length: mainHoles.length / 3 }, (_, i) => ({ ...mainHoles[i * 3], s1: mainHoles[i * 3 + 2].s1, part: 'reveal' as const })) : mainHoles;
+      const wide = f.kind === 'triple' && (LOD === 1 || (LOD === 0 && (spec.base ?? 0) + (spec.lift ?? 0) + sill > 11)), spans: Hole[] = wide ? Array.from({ length: mainHoles.length / 3 }, (_, i) => ({ ...mainHoles[i * 3], s1: mainHoles[i * 3 + 2].s1, part: 'reveal' as const })) : mainHoles;
       wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : spans);
       if (wide) spans.forEach((h, i) => { k.grime = 0.9; opening(k, h, spec.reveal, WM, { lit: false, seed: 0, blind: 0, ac: false, streak: 0 }, y0); for (const j of [0, 1]) { k.grime = 0.6; k.wall(WM, mainHoles[i * 3 + j].s1 - 0.025, mainHoles[i * 3 + j + 1].s0 + 0.025, h.y0 - 0.01, h.y1 + 0.01, -spec.reveal - 0.03); } k.box(f.trim ?? WM, h.s0 - 0.06, h.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, HIGH ? ['back', 'top', 'left', 'right'] : ['back'], 1.0, 0.35); });
       // soot caught under a belt course and washed down from it (glazed shafts only: on rough stone the pier runs carry it)
@@ -985,6 +1006,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       k.wall('streak', w0, w1, yBot, yTop, 0.005); k.rgb = null; k.uvMap = null;
     }
     // cornice
+    CROWN_Y = (spec.base ?? 0) + (spec.lift ?? 0) + floorsTop;
     if (spec.crown === 'bracket') bracketCornice(k, L, floorsTop, spec.cornice.h, spec.cornice.proj, edges.map((e, i) => (i === 0 ? 0.3 : i === n ? L - 0.3 : e)));
     else if (spec.crown === 'parapet') strippedParapet(k, L, floorsTop, spec.cornice.h, WALL);
     else cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, face.hipA ? spec.cornice.proj : 0, face.hipB ? spec.cornice.proj : 0, spec.cornice);

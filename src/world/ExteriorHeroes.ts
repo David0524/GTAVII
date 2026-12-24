@@ -80,7 +80,7 @@ export function heroCuts(): HeroCut[] {
 const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.search).get('heromerge')?.startsWith('0');
 
 /** m from the camera to a hero's footprint box: Ultra's LOD0 shows under ON, goes back to LOD1 over OFF, is freed over DROP */
-const NEAR_ON = 35, NEAR_OFF = 42, NEAR_DROP = 90;
+const NEAR_ON = 26, NEAR_OFF = 32, NEAR_DROP = 90;
 /** past FAR_ON a hero draws its LOD2 (flat windows with the lit flag, no reveals: about a twelfth of the triangles), back to the tier's LOD
  *  under FAR_OFF. Low stands in LOD2 throughout. */
 const FAR_ON = 90, FAR_OFF = 78;
