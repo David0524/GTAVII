@@ -265,7 +265,9 @@ export class Animator {
     const said = this.spoken(name); if (said) { for (const a of this.actions) if (a.layer === 'upper') { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; } return new Promise<void>((resolve) => { this.actions.push({ name, clip: said, t: this.roll() * 10, w: 0, target: 1, loop: opts.loop ?? true, layer: 'upper', resolve, speed: opts.speed ?? 1, blendIn: opts.blendIn ?? 0.4 } as Action); }); }
     const emo = name.startsWith('talk:') ? (this.lib.byName.has(name) ? name : 'talk:neutral') : null;
     const re = REACT[name], rc = re && (re.b && this.p.age < 60 && trait(this.p, 9) < 0.5 && this.lib.byName.has(re.b) ? re.b : re.a);
-    const def = rc && this.lib.byName.has(rc) ? { clip: rc, layer: re.layer ?? 'full' as const, loop: !re.once } : emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask || this.lib.clips[this.lib.get(name)].info.upper ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) || (!!this.lib.clips[this.lib.get(name)].info.upper && this.lib.clips[this.lib.get(name)].info.loop) } : null); // (a clip masked to the upper body plays over the walk or idle: Mayhew's wave replaced his walk)
+    // listening before the captured takes are there: as this person stands anyway (the stock idle's trunk on captured hips leaned back 15 degrees)
+    const own = name === 'listen' && this.calm.length ? this.lib.clips[this.calm[0]].info.name : null;
+    const def = own ? { clip: own, layer: 'upper' as const, loop: true } : rc && this.lib.byName.has(rc) ? { clip: rc, layer: re.layer ?? 'full' as const, loop: !re.once } : emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask || this.lib.clips[this.lib.get(name)].info.upper ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) || (!!this.lib.clips[this.lib.get(name)].info.upper && this.lib.clips[this.lib.get(name)].info.loop) } : null); // (a clip masked to the upper body plays over the walk or idle: Mayhew's wave replaced his walk)
     if (!def) return Promise.reject(new Error(`characters: unknown action ${name}`));
     const layer = opts.layer ?? def.layer;
     // replace any action on the same layer
@@ -502,6 +504,8 @@ export class Animator {
       // over a gait the lower spine stays the walk's: it is what holds a walker upright on a pelvis tipped forward (a wave drawn on
       // a standing body bent Mayhew over 25 degrees as he walked)
       const keep = a.layer === 'upper' && moveW > 0.01; if (keep) for (let k = 0; k < 8; k++) SPINE[k] = out.q[(k < 4 ? JI.spine_01 : JI.spine_02) * 4 + (k & 3)];
+      // a stock clip's trunk stands on its own tilted hips; on captured ones, which are level, it takes that tilt along (the telephone and listening leaned people back 15 to 23 degrees)
+      if (a.layer === 'upper' && this.walk >= 0 && !clip.info.natural && !clip.pelvisRelative) { const P = JI.pelvis * 4, S1 = JI.spine_01 * 4, h = Math.atan2(p.q[P], p.q[P + 3]); QI[0] = Math.sin(h); QI[1] = QI[2] = 0; QI[3] = Math.cos(h); mulQ(QC, QI, 0, p.q, S1); for (let k = 0; k < 4; k++) p.q[S1 + k] = QC[k]; }
       blendInto(out, p, a.w, a.layer === 'upper' ? (clip.mask ?? this.upperMask) : null);
       if (keep) for (let j = 0; j < 2; j++) { const o = (j ? JI.spine_02 : JI.spine_01) * 4, d = Math.sign(out.q[o] * SPINE[j * 4] + out.q[o + 1] * SPINE[j * 4 + 1] + out.q[o + 2] * SPINE[j * 4 + 2] + out.q[o + 3] * SPINE[j * 4 + 3]) || 1; let L = 0; for (let k = 0; k < 4; k++) { const q = (out.q[o + k] = out.q[o + k] * (1 - moveW) + d * SPINE[j * 4 + k] * moveW); L += q * q; } L = Math.sqrt(L) || 1; for (let k = 0; k < 4; k++) out.q[o + k] /= L; }
     }

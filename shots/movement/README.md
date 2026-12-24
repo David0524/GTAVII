@@ -11,6 +11,7 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 - `side_game.mp4` (18 s, 30 frames a second, High, WebGL2): six people one at a time, camera level at 4 m, the captured performer's skeleton beside each at the same moment of the same stride. Teddy, Delphine and passer-by 5 were filmed from 187aef42f; passers-by 29 and 3 and Nick from 0346bbeb8.
 - `side_game_steps.jpg`: twelve pictures of one full stride for each. The red mark is one spot of the pavement: a foot that holds stays on it.
 - `teddy_back.mp4` (10 s): Teddy from behind at 3.4 m; stands, walks, stops, goes on with a slight turn. From 187aef42f.
+- `start_stop_turn.mp4` (10 s): passer-by 29 walks, stops, turns round and walks back, from the side. From 187aef42f.
 - Foot slide while standing on it, `npx tsx tools/characters/foot-slide.ts`: 0.1 to 0.2 cm a step; passer-by 3 0.8, at worst 2.1.
 
 ## Posture (after the fix of 24 December)

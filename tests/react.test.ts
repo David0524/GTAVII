@@ -39,3 +39,11 @@ test('the crowd bakes them: everybody can start, put the hands up and back away'
   for (let i = 0; i < 12; i++) { const k = bakeTemplate(lib, rest, { stride: 1, swing: 1, bounce: 1, slump: 0.2, age: 28 + i * 3, heat: 0.6, formal: false, sex: i % 2 ? 'f' : 'm' } as never, 'general', { index: i, extra: 8 }); frames += k.frames / 12; for (const n of ['flinch', 'hands_up', 'walk_back', 'cower']) assert.ok(k.clips.some((x) => x.name === n), n); for (const x of k.clips) seen.add(x.name); }
   for (const n of ['crouch', 'hold_face', 'dive', 'point', 'kneel', 'gawk']) assert.ok(seen.has(n), n); assert.ok(frames < 800, `${frames.toFixed(0)} frames a template, the atlas holds 800`);
 });
+test('nothing played on the upper body tips a standing person over: the trunk stays within 14 degrees of how they stand', async () => {
+  const { lib, make } = await setup(), { JOINT_INDEX: JI } = await import('../src/characters/rig') as unknown as { JOINT_INDEX: Record<string, number> }, bad: string[] = []; void JI; void lib;
+  for (const seed of [3, 24]) for (const name of ['listen', 'talk:neutral', 'talk:happy', 'argue', 'phone', 'wave_off', 'hands_up', 'flag_down', 'smoke', 'eat_walk', 'sip_walk', 'hail_cab', 'back_off', 'tell', 'nod', 'shake_head', 'fold_arms', 'drink', 'carry', 'interact', 'eat', 'exchange_details']) {
+    const c = make(seed), go = (n: number) => { for (let i = 0; i < n; i++) { c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }); c.update(1 / 60); } c.object.updateMatrixWorld(true); }, lean = () => { const h = c.jointWorld('pelvis').clone(), n = c.jointWorld('neck_01'); return Math.atan2(n.z - h.z, n.y - h.y) * 57.3; };
+    go(90); const was = lean(); void c.play(name).catch(() => {}); go(60); const now = lean(); if (Math.abs(now - was) > 14) bad.push(`${name}, seed ${seed}: from ${was.toFixed(0)} to ${now.toFixed(0)}`); c.dispose();
+  }
+  assert.deepEqual(bad, []);
+});
