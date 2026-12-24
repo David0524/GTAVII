@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { judgeChase, planChase, type AgentSpec, type AgentState } from '../src/mission/chase';
+import { judgeChase, planChase, refuge, type AgentSpec, type AgentState } from '../src/mission/chase';
 import { Places, type PlaceRec } from '../src/mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
 import { createMissionAgents } from '../src/engine/MissionAgents';
@@ -35,7 +35,12 @@ test('how each ends', () => {
   const j = (o: object, s: Partial<AgentState>, p = O, t = 5, minds = false) => judgeChase(plan(o, null, minds), o as never, st(s), p, t, minds);
   const run = { type: 'chase', target: 'npc.a', catchDistanceM: 4, loseDistanceM: 120 }; assert.deepEqual([j(run, { distance: 3.9 }), j(run, { distance: 60 }), j(run, { distance: 121 })], ['done', null, 'lost']);
   const inv = { type: 'chase', invert: true, target: 'npc.a', breakDistanceM: 80, caughtDistanceM: 6 }; assert.deepEqual([j(inv, { distance: 90, visible: false }), j(inv, { distance: 90 }), j(inv, { distance: 5, closeS: 3 }), j(inv, { distance: 5, closeS: 1 }), j(inv, { state: 'lost' })], ['done', null, 'caught', null, 'done']);
-  const ev = { type: 'evade', from: ['char.g'], safeZones: ['E'], seconds: 30 }; assert.deepEqual([j(ev, {}, { x: 95, z: 0 }), j(ev, {}, O), j(ev, {}, O, 30)], ['done', null, 'done']);
+  const ev = { type: 'evade', from: ['char.g'], safeZones: ['E'], seconds: 30 }; assert.deepEqual([j(ev, {}, O), j(ev, {}, O, 30)], [null, 'done']);
+  { // a refuge he runs to counts; the one he stands at when it begins does not, until he has been away from it (M5: the hotel's own door)
+    const c = plan(ev), go = (x: number, z = 0) => judgeChase(c, ev as never, st({}), { x, z }, 5, false); assert.deepEqual([go(0), go(60), go(95)], [null, null, 'done']);
+    const two = { type: 'evade', from: ['char.g'], safeZones: ['E', 'F'] }, d = planChase(two as never, { x: 100, z: 0 }, (r) => ({ E: { x: 100, z: 0 }, F: { x: 100, z: 200 } })[r as 'E'] ?? null, null, false)!, at2 = (x: number, z: number) => judgeChase(d, two as never, st({}), { x, z }, 5, false);
+    assert.equal(at2(100, 2), null, 'at its door as it begins'); assert.deepEqual(refuge(d), { x: 100, z: 200 }, 'the marker shows the one that is open'); assert.equal(at2(100, 100), null); assert.equal(at2(100, 3), 'done', 'back again, after he had been away'); assert.equal(at2(100, 195), 'done');
+  }
   const f = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }; assert.deepEqual([j(f, { x: 95, distance: 30, state: 'arrived' }), j(f, { x: 95, distance: 70, state: 'arrived' }), j(f, { distance: 100 }), j(f, { distance: 70, unseenS: 11 }), j(f, { notice: 1 }), j(f, { notice: 1 }, O, 5, true)], ['done', null, 'lost', 'lost', null, 'spotted']);
   const race = { type: 'chase', target: 'npc.c', race: { to: 'E' } }; assert.deepEqual([j(race, {}, { x: 85, z: 0 }), j(race, { state: 'arrived' }), j(race, {})], ['done', 'rivalFirst', null]);
 });
