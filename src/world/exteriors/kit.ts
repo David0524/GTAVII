@@ -8,8 +8,8 @@
  * Output is one MeshArrays-like buffer per material key, so the slice costs one draw per material, not per piece.
  */
 
-export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass' | 'kiosk' | 'papers' | 'hydrant' | 'mailbox' | 'wire' | 'walkgrime' | 'vault' | 'signs' | 'ghostad' | 'clockhand' | 'shadow' | 'spikes' | 'paint' | 'propsigns' | 'upperletters' | 'fascia' | 'neon' | 'globe' | 'hoopcard' | 'winsigns' | 'spill' | 'well' | 'woodpaint' | 'pavespill' | 'bag' | 'nosing' | 'roofkit' | 'rail' | 'halo' | 'subwaygraf' | 'brownstone';
-export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole', 'clearglass', 'kiosk', 'papers', 'hydrant', 'mailbox', 'wire', 'walkgrime', 'vault', 'signs', 'ghostad', 'clockhand', 'shadow', 'spikes', 'paint', 'propsigns', 'upperletters', 'fascia', 'neon', 'globe', 'hoopcard', 'winsigns', 'spill', 'well', 'woodpaint', 'pavespill', 'bag', 'nosing', 'roofkit', 'rail', 'halo', 'subwaygraf', 'brownstone'];
+export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass' | 'kiosk' | 'papers' | 'hydrant' | 'mailbox' | 'wire' | 'walkgrime' | 'vault' | 'signs' | 'ghostad' | 'clockhand' | 'farwall' | 'relief' | 'shadowiron' | 'shadow' | 'spikes' | 'paint' | 'propsigns' | 'upperletters' | 'fascia' | 'neon' | 'globe' | 'hoopcard' | 'winsigns' | 'spill' | 'well' | 'woodpaint' | 'pavespill' | 'bag' | 'nosing' | 'roofkit' | 'rail' | 'halo' | 'subwaygraf' | 'brownstone';
+export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole', 'clearglass', 'kiosk', 'papers', 'hydrant', 'mailbox', 'wire', 'walkgrime', 'vault', 'signs', 'ghostad', 'clockhand', 'farwall', 'relief', 'shadowiron', 'shadow', 'spikes', 'paint', 'propsigns', 'upperletters', 'fascia', 'neon', 'globe', 'hoopcard', 'winsigns', 'spill', 'well', 'woodpaint', 'pavespill', 'bag', 'nosing', 'roofkit', 'rail', 'halo', 'subwaygraf', 'brownstone'];
 
 export interface Arrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; index: Uint32Array }
 
@@ -43,7 +43,8 @@ export class Kit {
   /** Clear the per-poly overrides (rgb, uvMap, col) and reset grime: call at every face / storey / prop boundary so a
    *  missed reset can't leak packed glass colours or uv mappers onto the next piece (the prow bug, c31431dd). */
   resetState(grime = 1) { this.rgb = null; this.uvMap = null; this.col = null; this.grime = grime; }
-  private buf(m: MatKey) { let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf())); return b; }
+  /** a material's raw buffers, for a builder with its own smooth surfaces */
+  buf(m: MatKey) { let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf())); return b; }
   /** local (s, y, d) → world */
   w(s: number, y: number, d: number): V3 { const f = this.f; return [f.ox + f.tx * s + f.nx * d, f.oy + y, f.oz + f.tz * s + f.nz * d]; }
   /** local direction (ds, dy, dd) → world */
@@ -169,6 +170,8 @@ export class Kit {
     for (const p of pts) { b.p.push(...p); b.n.push(...n); b.uv.push(p[0], p[2]); if (this.rgb) b.c.push(...this.rgb); else b.c.push(this.grime, this.grime, this.grime); }
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
   }
+  /** a flat roof piece of the far version (world x, y, z), no windows */
+  farRoof(pts: V3[], c: V3) { this.rgb = c; const b = this.buf('farwall'), v0 = b.vc; for (const p of pts) { b.p.push(...p); b.n.push(0, 1, 0); b.uv.push(0, -5); b.c.push(...c); } b.idx.push(v0, v0 + 1, v0 + 2); this.rgb = null; }
   finish(): Partial<Record<MatKey, Arrays>> {
     const out: Partial<Record<MatKey, Arrays>> = {};
     for (const [k, b] of this.bufs) if (b.idx.length) out[k] = b.finish();
