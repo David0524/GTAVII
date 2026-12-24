@@ -25,7 +25,7 @@ import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } 
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { hairMeshSteps, hairSheet } from './hair';
-import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { SHELL_STYLES, acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, lashMesh, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
@@ -366,8 +366,9 @@ export class Character {
     const packedRB = !!(rb && (rb.meta as { packed?: boolean }).packed);
     // grown hair (hair/index.ts): on this head's own scalp, in place of every older path
     const grown = rb && this.rbFit ? hairSheet(this.desc.hero) : null;
+    const passer = !this.desc.hero && !!rb && /^ict_/.test(rb.id);
     // a 1974 cut grown on the head's own scalp (face/groom.ts); ?oldcuts: the hair before it
-    const pick = !grown && packedRB && this.rbFit && this.lod <= 1 ? cutFor(this.desc.hero, this.appearance) : null, groom = pick ? readyGroom(pick.cut) : null, shapes = groom ? readyShapes() : null, cutOn = !!(pick && groom && shapes);
+    const pick = !grown && packedRB && this.rbFit && this.lod <= 1 ? cutFor(this.desc.hero ?? (passer && !SHELL_STYLES.has(this.appearance.hair.style) ? '' : undefined), this.appearance) : null, groom = pick ? readyGroom(pick.cut) : null, shapes = groom ? readyShapes() : null, cutOn = !!(pick && groom && shapes);
     const sepHair = !grown && !cutOn && !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const merge = !grown && !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     // a skirt drawn in the body's own mesh (the near ring's kits and our pieces): on skirt bones of its own (build/skirtRig.ts)
@@ -470,7 +471,7 @@ export class Character {
         this.meshes.push(...gh.meshes); this.asm.hairNear = null;
         const br = main.onBeforeRender; main.onBeforeRender = (r, sn, cam, ...rest) => { br.call(main, r, sn, cam, ...rest); gh.view(r, cam); };
       } else if (cutOn) {
-        tag('cut'); const hp = hm.geometry.attributes.position.array as Float32Array, h = this.appearance.hair, gm = groomMesh(groom!, shapes!, rb, hp, this.rbFit.s, { colour: pick!.colour ?? h.color, grey: pick!.grey ?? h.grey, gloss: pick!.gloss, curly: pick!.curly }, skeleton, main.bindMatrix);
+        tag('cut'); const hp = hm.geometry.attributes.position.array as Float32Array, h = this.appearance.hair, gm = groomMesh(groom!, shapes!, rb, hp, this.rbFit.s, { colour: pick!.colour ?? h.color, grey: pick!.grey ?? h.grey, gloss: pick!.gloss, curly: pick!.curly }, skeleton, main.bindMatrix, passer ? (this.lod ? 0.3 : 0.5) : 1);   // (a passer-by: fewer, wider locks)
         if (this.outfit.hat) pressUnderHat(gm.geometry.attributes.position.array as Float32Array, this.asm.main, JI.Head, KIND.cloth);
         this.meshes.splice(1, 0, gm); this.asm.hairNear = null; yield; // (cut)
       }

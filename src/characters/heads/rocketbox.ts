@@ -71,12 +71,16 @@ function scheduleDispose(a: HeadAsset) {
   }, RETIRE_GRACE_MS));
 }
 
-/** pool heads nobody gets: they do not clearly read as adults at a glance (oversight's rule; 11: a round face with a scrunchie, 12: a
- *  heavy fringe, and a lip ring that is not 1974) */
-const POOL_OUT = new Set(['Female_Adult_11', 'Female_Adult_12', 'Male_Adult_09']);
+/** pool heads nobody gets: they do not clearly read as grown adults at a glance (oversight's rule: 25 or older, and looks it). All 31 were
+ *  looked at side by side on 24 December: smooth, full-lipped, narrow-jawed faces are out, and what stays shows its years (lines, a beard,
+ *  a heavy jaw): Female 02, 09; Male 03, 04, 05, 12, 13, 15, 17, 20. The passers-by of tools/faces/pool.py take their place */
+const POOL_OUT = new Set([...[1, 3, 4, 5, 7, 8, 11, 12, 13, 14, 15, 17].map((n) => `Female_Adult_${String(n).padStart(2, '0')}`), 'Female_Party_01',
+  ...[1, 2, 6, 8, 9, 10, 11, 16].map((n) => `Male_Adult_${String(n).padStart(2, '0')}`)]);
 export class HeadLibrary {
   /** called with each head the LRU evicts (the factory drops its own references to it) */
   onEvict: ((a: HeadAsset) => void) | null = null;
+  /** is the cut this person would wear on a common head loaded? asks for it when not (the factory sets this; none on Low) */
+  cutReady: ((app: Appearance) => boolean) | null = null;
   private cache = new Map<string, Promise<HeadAsset>>();
   index: HeadIndexEntry[] = [];
   /** tiered: loads a KTX2 tier set by quality (src/render/Textures.ts loadTexture); maps without tiers keep the old path */
@@ -130,7 +134,10 @@ export class HeadLibrary {
       if (t.sex !== sex || exclude.has(h.id)) continue;
       // heads with their own scalp hair (ICT pool) grow shells: close crops, afros, bald only, and
       // only the hair their weights were baked for (a 'bald' head holds a fringe, an afro head a full scalp)
-      if (h.ownHair && (!SHELL_STYLES.has(app.hair.style) || hairCat(app.hair.style) !== t.hair)) continue;
+      // every other style grows as a cut on the same scalp (face/groom.ts), once that cut is here: until then the head is not offered,
+      // so nobody is ever seen without their hair
+      const shell = SHELL_STYLES.has(app.hair.style), cut = h.ownHair && !shell;
+      if (h.ownHair && (shell ? hairCat(app.hair.style) !== t.hair : !this.cutReady?.(app))) continue;
       const ageGap = app.age < t.age[0] ? t.age[0] - app.age : app.age > t.age[1] ? app.age - t.age[1] : 0;
       const ancGap = Math.abs(anc[0] - t.anc[0]) + Math.abs(anc[1] - t.anc[1]) + Math.abs(anc[2] - t.anc[2]);
       const hl = h.skinRGB.map(toLin);
@@ -140,7 +147,7 @@ export class HeadLibrary {
       const tint = tintFor(h, app.skin.tone), tinted = hl.map((c, i) => c * tint[i]);
       const dE = labDist(tinted, tone);
       if (ancGap > (loose ? 0.8 : 0.6) || dE > (loose ? 12 : 7) || ageGap > (loose ? 25 : 15)) continue;
-      const hairGap = hairCat(app.hair.style) === t.hair ? 0 : 0.3;
+      const hairGap = cut || hairCat(app.hair.style) === t.hair ? 0 : 0.3;
       const score = ancGap * 2 + toneRatio * 2 + ageGap / 10 + hairGap;
       if (score < bestScore) { bestScore = score; best = h.id; }
     }

@@ -32,7 +32,7 @@ import { ArchetypeRegistry, personSeed, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
 import { cutFor, faceHairFor } from './face/cuts';
 import { loadGroom, readyGroom } from './face/groom';
-import { loadFaceShapes } from './face/FaceRig';
+import { loadFaceShapes, readyShapes } from './face/FaceRig';
 import type { Appearance } from './body/appearance';
 import { HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
@@ -168,6 +168,10 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     // head maps by KTX2 quality tier where shipped (tools/characters/head-ktx2.ts), so they stay compressed on the GPU (?notiers: the WebP masters, A/B)
     const tiered = ktx2 && opts.renderer && !(typeof location !== 'undefined' && location.search.includes('notiers')) ? (b: string) => loadTexture(opts.renderer!, b, { quality: opts.quality }) : null;
     const heads = await new HeadLibrary(base + 'rb/', ktx2, tiered).init();
+    // the passers-by's cuts, on the common heads (heads/rocketbox.ts pick): the four that dress most of them come first, the rest when met
+    const asked = new Set<string>(), ask = (cut: string) => { if (asked.has(cut)) return; asked.add(cut); Promise.all([loadGroom(base, cut), loadFaceShapes(base + 'rb/')]).catch((e) => { asked.delete(cut); console.warn('[characters] cut', cut, e); }); };
+    heads.cutReady = (app) => { const c = cutFor('', app); if (!c) return false; if (readyGroom(c.cut) && readyShapes()) return true; ask(c.cut); return false; };
+    for (const c of ['sidePart', 'bobShort', 'shag', 'setCurls']) ask(c);
     // an evicted head leaves the cast map too (the next ensureCastHeads loads it again): it kept every member's head met
     heads.onEvict = (a) => { for (const [id, e] of castHeads) if (e?.asset === a) { castHeads.delete(id); castLoads.delete(id); } };
     // the leads' heads load when a lead is built (ensureCastHeads): up front all three uploaded their maps whoever was in the

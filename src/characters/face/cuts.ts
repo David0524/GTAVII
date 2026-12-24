@@ -19,8 +19,9 @@ const BROW: Record<string, { colour: string; grey: number }> = { carl_mayhew: { 
 /** glasses that hang on a chain, sit in the hair or are for reading: not worn in a scene (cast sheets) */
 export const GLASSES_OFF = new Set(['char.ruth_calloway', 'char.eleni_varelas', 'char.odessa_pruitt', 'char.carmen_arce']);
 const OFF = typeof location !== 'undefined' && location.search.includes('oldcuts');
+/** (hero '': a passer-by on one of the pool's common heads) */
 export function cutFor(hero: string | undefined, app: Appearance): CutPick | null {
-  if (OFF || !hero) return null; const n = BY_NAME[hero.replace(/^char\./, '')]; if (n) return n; const f = app.sex < 0.5;
+  if (OFF || hero === undefined) return null; const n = BY_NAME[hero.replace(/^char\./, '')]; if (n) return n; const f = app.sex < 0.5;
   switch (app.hair.style) {
     case 'slick': return { cut: 'slick', gloss: 0.8 }; case 'pompadour': return { cut: 'slick', gloss: 1 };
     case 'sidePart': case 'short': return { cut: f ? 'bobShort' : 'sidePart' }; case 'combOver': return { cut: 'combOver' }; case 'bald': return { cut: 'fringe' };
