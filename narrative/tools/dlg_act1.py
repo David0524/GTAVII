@@ -298,7 +298,8 @@ S("dlg.m04_brawl_after", "M4 o5c. The Carriers' men are gone. Baek is down among
   (BAE, "dry", "Thank you. Now two of us are bruised. Better than one."),
   (DWA, "cocky", "Used-to-be! You hit like a cop! I mean that nice!"),
   (T, "flat", "Guys like that don't lose, Mr. Baek. They come back with friends."),
-  (BAE, "calm", "Then I'll need more wigs to sit on."))
+  (BAE, "calm", "Then I'll need more wigs to sit on."),
+  (DWA, "low", "Augie Lomax runs those trucks. Thirty-Seventh and Seventh. He'll want a look at you."))
 S("dlg.m06_after_fight", "M6 o5c. W 38th St. Lonnie's boys are on the pavement. Delphine counts the envelope.",
   (D, "breathless", "Rule three: when they see you, you're already gone. Three and a half: unless they grab."),
   (TIN, "awed", "Del. You cut his sleeve off. His whole sleeve."),

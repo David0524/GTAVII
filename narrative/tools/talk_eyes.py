@@ -12,7 +12,7 @@ ev_stoop_opera: stoop_wife stoop_husband stoop_wife all all
 m02_notice: teddy all all bernard odessa bernard teddy
 m02_prentiss: all vic teddy all vic odessa vic vic teddy
 m04_baek_envelope: jung hector hector hector teddy hector teddy
-m04_brawl_after: teddy teddy jung teddy
+m04_brawl_after: teddy teddy jung teddy teddy
 m04_feld: teddy sam teddy teddy teddy dwayne teddy
 m06_payout_table: delphine all all delphine tina delphine tina
 m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine delphine
