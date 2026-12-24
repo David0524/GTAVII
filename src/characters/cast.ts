@@ -90,6 +90,8 @@ export function propsFromText(text: string): string[] {
 /** Reads a wardrobe sentence ("Short-sleeve dress shirt with sweat rings, clip-on tie, plaid sport coat over his arm") into an outfit. */
 /** strict: only the clothes the text names. Otherwise what it leaves out stays from the random draw: a jacket and tie on a man in an
  *  undershirt (the written people, persons.ts; the cast's sheets are still read the loose way). */
+/** how light a colour is (0..1) */
+const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
 export function outfitFromText(text: string, seed: number, female: boolean, age: number, strict = false): Outfit {
   // only explicit uniforms select a uniform preset ("cop oxfords" is a shoe, not a uniform)
   const o = generateOutfit(seed, { sex: female ? 0 : 1, age, wardrobe: /uniform/i.test(text) ? text : '' });
@@ -160,6 +162,11 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
     /wingtip|brogue/.test(t) ? 'wingtip' : /oxford|cop shoe/.test(t) ? 'oxford' : /sandal/.test(t) ? 'sandal' : /heel|pump/.test(t) ? 'pump' : /clog/.test(t) ? 'clog' : null;
   if (shoe) { o.shoes.kind = shoe; const c = colourNear(/shoe|boot|loafer|oxford|heel|pump|sandal|sneaker|wingtip|platform/); if (c) o.shoes.color = c; if (/scuff|worn|cracked/.test(t)) o.shoes.wear = 0.8; if (shoe === 'oxford' && !c) o.shoes.color = LEATHER.black;
     if (strict) { const [sole, heel] = shoe === 'platform' ? [0.045, 0.09] : shoe === 'pump' ? [0.01, 0.05] : shoe === 'sneaker' ? [0.022, 0.022] : [0.012, 0.022]; o.shoes = { ...o.shoes, sole, heel, shaft: undefined, strap: false, ...(shoe === 'sneaker' && !c ? { color: '#d8d2c4' } : {}) }; } }
+  // shoes nobody wrote: dark leather, by sex and age (the draw's pale sneakers and pumps read as bare feet at night: Brannock)
+  if (!shoe && !o.uniform && (o.shoes.kind === 'sneaker' ? age > 30 : lum(o.shoes.color) > 0.35)) {
+    const kind: ShoeKind = female ? (age > 58 ? 'slipOn' : 'pump') : seed % 3 ? 'loafer' : 'oxford';
+    o.shoes = { ...o.shoes, kind, color: seed % 2 ? LEATHER.black : LEATHER.brown, color2: '#1a1614', sole: 0.012, heel: female && age <= 58 ? 0.04 : 0.022, shaft: undefined, strap: false };
+  }
   if (/gloves/.test(t) && !/work gloves|no gloves/.test(t)) o.gloves = colourNear(/glove/) ?? '#e4e0d6';
   { const bc = colourNear(/handbag|purse|pocketbook|\bbag\b/); if (bc) o.bagColor = bc; }
   if (/sunglasses|shades|dark glasses/.test(t)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
@@ -207,7 +214,7 @@ function familyOf(hex: string) {
   const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), s = mx ? (mx - mn) / mx : 0;
   if (s < 0.16) return mx > 200 ? 'white' : mx < 60 ? 'black' : 'grey';
   if (mx === b) return 'blue'; if (mx === g) return 'green';
-  const h = (60 * (g - b)) / (mx - mn); return h < 14 || h > 345 ? 'red' : h < 42 && (mx < 200 || s < 0.45) ? 'brown' : 'yellow';
+  const h = (60 * (g - b)) / (mx - mn); if (h > 4 && h < 14 && mx < 90) return 'brown'; return h < 14 || h > 345 ? 'red' : h < 42 && (mx < 200 || s < 0.45) ? 'brown' : 'yellow';
 }
 /** what a sheet leaves open and the draw got wrong */
 function castFix(id: string, o: Outfit): Outfit {
@@ -278,7 +285,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
   const visualText = e.visual?.wardrobe;
   const first = Object.keys(sets)[0];
   const outfit = first ? sets[first](seed) : visualText ? faceGlasses(outfitFromText(visualText, seed, female, age)) : (() => { const o = generateOutfit(seed, { sex: female ? 0 : 1, age, palette: e.visual?.palette }); if (!o.uniform) o.props = sheetProps.slice(); return o; })();
-  if (!first && e.visual?.palette?.length) {
+  if (!first && e.visual?.palette?.length && !outfit.uniform) { // (a uniform keeps its own colours: Navarro's trousers came out white)
     // cloth is never paper-white: a sheet's #FFFFFF reads as a glowing (or sheer) skirt; off-white instead
     const pal = e.visual.palette.map(cloth);
     // a colour the text gives to something else is not the shirt's (Bernard's palette starts with the red of his bow tie), and one it
@@ -286,7 +293,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     const said = (visualText ?? '').toLowerCase().split(/,|;| over | under | with | and /), TOPW = /shirt|blouse|polo|\btee\b|\btop\b|sweater|guayabera/, LEGW = /slacks|trousers|pants|jeans/;
     const taken = (hex: string) => said.some((c) => !TOPW.test(c) && !/dress\b|suit|coat|jacket/.test(c) && FAMILY.find(([, r]) => r.test(c))?.[0] === familyOf(hex)), says = (re: RegExp) => { const c = said.find((x) => re.test(x)); return c ? colourIn(c) : undefined; };
     const men = !female && !outfit.dress, topC = men ? says(TOPW) : undefined, legC = men ? says(LEGW) : undefined;
-    outfit.top.fabric.color = topC ? cloth(topC) : men && taken(pal[0]) ? '#e4e0d6' : pal[0]; if (legC) outfit.bottom.fabric.color = cloth(legC); else if (pal[1]) outfit.bottom.fabric.color = pal[1];
+    outfit.top.fabric.color = topC ? cloth(topC) : men && (taken(pal[0]) || (!!outfit.outer && !!says(/coat|jacket/) && familyOf(says(/coat|jacket/)!) === familyOf(pal[0]))) ? '#e4e0d6' : pal[0]; /* (nor his coat's: Brannock wore a brown leather shirt) */ if (legC) outfit.bottom.fabric.color = cloth(legC); else if (pal[1]) outfit.bottom.fabric.color = pal[1];
     if (outfit.dress) outfit.top.fabric = outfit.bottom.fabric;
     // the third colour dresses an outer layer the text named without a colour (it fell back to charcoal: every
     // cast cardigan and jacket was the same near-black, board 80)
