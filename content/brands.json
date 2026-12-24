@@ -606,6 +606,17 @@
       "ids": []
     },
     {
+      "id": "brand.also_ran",
+      "real": "(original)",
+      "name": "The Also-Ran",
+      "category": "racing paper",
+      "similarity": null,
+      "joke": "'Yesterday's losers, today's favorites.'",
+      "art": "Black slab capitals on cheap green stock.",
+      "status": "original, 24 Dec",
+      "ids": []
+    },
+    {
       "id": "brand.choose_manhattan",
       "real": "Chase Manhattan Bank",
       "name": "Choose Manhattan Bank",
