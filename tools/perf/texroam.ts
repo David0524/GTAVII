@@ -3,6 +3,8 @@
  * owner. Sizes are three's own (`renderer.info`: compressed textures at their packed size). Owner: the scene branch whose
  * material or object uses the texture now; one that nothing in the scene uses any more counts as held, under its last owner.
  *   npx tsx tools/perf/texroam.ts --quality=high --dist=<dist> --out=perf-out/<name> [--webgl] [--stay=210] [--back=300] [--places=x,z;x,z;...] [--fly] [--real]
+ * --route=15x: 15X's roam instead (12-24): a free camera, seven places, 12 s at each and 12 s sliding on, turning 25 degrees a
+ * second, the clock 190 minutes ahead every 90 s; --rounds=10 of 168 s, a sample every 56 s, so each third one is at the first place.
  * The player is moved to each place (--fly moves only the camera). GPU drawing is dropped unless --real; uploads still happen.
  */
 import { chromium } from 'playwright';
@@ -79,7 +81,7 @@ const look = async (tag: string) => {
       if (target) rt += mb; else if (now) used += mb; else held += mb; const e = (by[who] = by[who] || [0, 0]); e[0]++; e[1] += mb;
       list.push([i, +mb.toFixed(2), who, String(src).slice(0, 80), `${t.image?.width ?? '?'}x${t.image?.height ?? '?'}${t.image?.depth > 1 ? 'x' + t.image.depth : ''}`, t.format, Math.round(x.t / 1000)]); }
     const m = T.renderer.info.memory, P = g.__perf; if (P) for (const k of Object.keys(P)) if (Array.isArray(P[k]) && !['phases', 'phaseAt'].includes(k)) P[k].length = 0;
-    return { totalMB: +(m.texturesSize / MB).toFixed(1), textures: m.textures, used: +used.toFixed(1), held: +held.toFixed(1), targets: +rt.toFixed(1), lost: +lost.toFixed(1), made: L.made, gone: L.gone, by: Object.fromEntries(Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).map(([k, v]) => [k, [v[0], +v[1].toFixed(1)]])), list };
+    return { totalMB: +(m.texturesSize / MB).toFixed(1), wgpuMB: g.__wgpu ? Math.round(g.__wgpu.texMB) : null, textures: m.textures, used: +used.toFixed(1), held: +held.toFixed(1), targets: +rt.toFixed(1), lost: +lost.toFixed(1), made: L.made, gone: L.gone, by: Object.fromEntries(Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).map(([k, v]) => [k, [v[0], +v[1].toFixed(1)]])), list };
   }, undefined, 240, 'look') as any;
   const { list, ...o } = r, row = { tag, t: Math.round((Date.now() - t00) / 1000), page: maps('renderer')?.rss, gpu: maps('gpu-process')?.rss, ...o }; rows.push(row); meta.last = list; if (!meta.first) meta.first = list; (meta.lists = (meta.lists as any) ?? {} as any)[tag] = list;
   console.log(JSON.stringify({ ...row, by: Object.fromEntries(Object.entries(o.by).slice(0, 14)) })); return row; };
@@ -91,8 +93,20 @@ try {
   await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180_000))]), undefined, 200);
   await page.waitForTimeout(45_000); if (!REAL) await ev(() => { (window as any).__nogpu = true; });
   const stay = async (name: string, sec: number) => { const end = Date.now() + sec * 1000; let k = 0; while (Date.now() < end) { await page.waitForTimeout(Math.min(60_000, Math.max(1000, end - Date.now()))); await look(`${name} +${++k}`); } };
+  if (arg('route', '') === '15x') {
+    const P = [[-1.7, 1.75, -16.5], [-22, 1.7, -33], [-150, 1.7, -300], [-430, 1.75, -930], [-300, 25, -600], [120, 1.7, -500], [30, 60, 40]];
+    await ev((P: number[][]) => (window as any).__T74.setCamera(P[0][0], P[0][1], P[0][2], 0, -2), P); await page.waitForTimeout(15_000); await look('p1 start');
+    await ev((P: number[][]) => { const g = window as any, T = g.__T74, t0 = performance.now(); let clock = 0; g.__roam = setInterval(() => {
+      const t = (performance.now() - t0) / 1000, leg = Math.floor(t / 24) % P.length, a = P[leg], b = P[(leg + 1) % P.length], k = Math.max(0, (t % 24 - 12) / 12);
+      T.setCamera(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, (t * 25) % 360, -2);
+      if (Math.floor(t / 90) > clock) { clock++; T.worldClock.minutes += 190; } }, 16); }, P);
+    const t0 = Date.now(), N = +arg('rounds', '10') * 3;
+    for (let n = 1; n <= N; n++) { await page.waitForTimeout(Math.max(0, t0 + n * 56_000 - Date.now())); await look(n % 3 ? `round ${Math.ceil(n / 3)} way` : `round ${n / 3} back at 1`); }
+    await ev((P: number[][]) => { clearInterval((window as any).__roam); (window as any).__T74.setCamera(P[0][0], P[0][1], P[0][2], 0, -2); }, P); await page.waitForTimeout(60_000); await look('back, after 60 s');
+  } else {
   for (let i = 0; i < PLACES.length; i++) { prog(`place ${i + 1} ${PLACES[i]}: ${await go(PLACES[i])}`); await stay(`p${i + 1}`, STAY); }
   prog(`back at 1: ${await go(PLACES[0])}`); await stay('back', BACK);
+  }
   const first = rows.filter((r) => r.tag.startsWith('p1 ')).pop(), last = rows[rows.length - 1], pct = (last.totalMB / first.totalMB - 1) * 100;
   console.log(`RETURN: ${first.totalMB} MB on the first visit, ${last.totalMB} MB after coming back (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%, limit +10%); highest ${Math.max(...rows.map((r) => r.totalMB))} MB (High limit 700); held ${first.held} -> ${last.held} MB`);
 } catch (e) { meta.error = String(e); console.log('ERROR ' + String(e).slice(0, 500)); }
