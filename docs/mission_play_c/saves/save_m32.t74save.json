@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "04227077f5335e58d3d8a0ae872300fa8a2c7e4ba91817ae60d01e97d6fd1dd7",
+ "sha256": "d78bb1aba60ec34306cf013d7503cba873fb9501f3a78f939c8d744191bca818",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T01:22:07.615Z",
+  "savedAt": "2026-12-24T02:01:12.767Z",
   "build": "production",
-  "playtimeSec": 6,
+  "playtimeSec": 7,
   "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
   "world": {
    "date": "1974-09-02",
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.150366989649933,
-      "y": 0.18072293567135037,
-      "z": -19.400122035853535,
-      "heading": 0.2588
+      "x": -2.1503812677919085,
+      "y": 0.18072275169148613,
+      "z": -19.400126785431205,
+      "heading": -0.04120000000000007
      }
     },
     "char.delphine_moore": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -282.13895642519697,
-      "y": 3.6592806956941786,
-      "z": -673.5817810251767,
+      "x": -282.1389817228463,
+      "y": 0.8487138597047306,
+      "z": -673.581786919001,
       "heading": 0
      }
     }
@@ -273,7 +273,8 @@
      "stateLead": "char.nick_varelas",
      "teach": {
       "shown": [
-       "alt_talk"
+       "alt_talk",
+       "witness"
       ],
       "done": []
      },
@@ -331,18 +332,6 @@
           -31.4
          ],
          "written": 0
-        },
-        {
-         "id": "mission.labor_day",
-         "title": "Labor Day",
-         "status": "open",
-         "giver": "char.teddy_arce",
-         "note": "Labor Day. Garment District to the Flatiron. Don't stop.",
-         "at": [
-          -467.2795295530447,
-          -595.7499515557306
-         ],
-         "written": 0
         }
        ],
        "addresses": [
@@ -367,20 +356,7 @@
       },
       "char.delphine_moore": {
        "contacts": [],
-       "jobs": [
-        {
-         "id": "mission.labor_day",
-         "title": "Labor Day",
-         "status": "open",
-         "giver": "char.teddy_arce",
-         "note": "Labor Day. Garment District to the Flatiron. Don't stop.",
-         "at": [
-          -467.2795295530447,
-          -595.7499515557306
-         ],
-         "written": 0
-        }
-       ],
+       "jobs": [],
        "addresses": [
         {
          "id": "loc.arden_hotel",
@@ -394,20 +370,7 @@
       },
       "char.nick_varelas": {
        "contacts": [],
-       "jobs": [
-        {
-         "id": "mission.labor_day",
-         "title": "Labor Day",
-         "status": "open",
-         "giver": "char.teddy_arce",
-         "note": "Labor Day. Garment District to the Flatiron. Don't stop.",
-         "at": [
-          -467.2795295530447,
-          -595.7499515557306
-         ],
-         "written": 0
-        }
-       ],
+       "jobs": [],
        "addresses": [
         {
          "id": "loc.varelas_loft",
@@ -661,7 +624,7 @@
        "id": "vendor:2647",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 21.016666666666666,
+       "tillAt": 21,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -669,7 +632,7 @@
        "id": "vendor:2908",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 21.016666666666666,
+       "tillAt": 21,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -700,7 +663,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00005413598320516875,
+       "distanceOnFoot": 0.00004894733841507296,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -731,7 +694,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.00000632401941996515,
+       "distanceOnFoot": 0.000013794578619111546,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -762,7 +725,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.005461813059511626,
+       "distanceOnFoot": 0.005470101524199856,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

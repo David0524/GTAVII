@@ -485,7 +485,6 @@ export class MissionRuntime {
    *  runs again. False when another mission is running or the spec isn't in this build. */
   beginTriggered(id: string, spot?: { x: number; z: number }) {
     const m = this.missions.get(id); if (!m || this.active) return false;
-    if (spot && this.storyBegins(spot)) return false; // where the next job begins, the street waits: a mugging on that corner kept M23 from starting
     this.relocated = spot && m.start.at ? { from: m.start.at, x: spot.x, z: spot.z } : null;
     this.begin(m);
     return true;
@@ -600,15 +599,6 @@ export class MissionRuntime {
   /** request 26 (gameplay CarryOnGuard): after a fail, the player who chose Carry on is not pulled straight back into an
    *  auto / enter_interior start; it waits until they have been 30 m away or two game hours pass. Talk starts are unchanged. */
   readonly carryOn = new CarryOnGuard();
-  /** does a story job wait to begin within 60 m of here (one that would begin: not one just turned down)? */
-  private storyBegins(spot: { x: number; z: number }) {
-    const p = this.host.player();
-    for (const o of this.missions.values()) {
-      if (!isMain(o) || this.status(o.id) !== 'available' || (o.playAs && o.playAs !== p.lead) || this.carryOn.blocks(o.id, p.x, p.z, this.absMinute())) continue;
-      const at = this.where(o.start.at ?? o.start.marker); if (at && Math.hypot(at.x - spot.x, at.z - spot.z) < 60) return true;
-    }
-    return false;
-  }
   private absMinute() { const c = this.host.clock(); return Math.floor(Date.parse(c.date + 'T00:00:00Z') / 86_400_000) * 1440 + c.minutes; }
 
   begin(m: MissionDef, fromObjective = 0) {

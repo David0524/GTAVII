@@ -27,7 +27,7 @@ fs.mkdirSync(OUT, { recursive: true });
   for (const { N, t } of specs) { const picks = all[t] ?? {}, tag = t ? `_${t}` : '';
   const r = await p.evaluate(async ({ N, picks }) => {
     const T = window.__T74, m = T.missions, saves = T.saves ?? T.host?.saves, log = []; if (!saves) return { err: 'no save manager within reach' };
-    if (m.active) m.abandon(); await saves.load('slot-3'); const tick = m.update, choose = m.host.choose, st = m.host.state(); m.update = () => {};
+    if (m.active) m.abandon(); await saves.load('slot-3'); const tick = m.update, choose = m.host.choose, st = m.host.state(); m.update = () => {}; m.beginTriggered = () => false;
     const jobs = [...m.missions.values()].filter((x) => x.kind !== 'side' && x.number).sort((a, b) => a.number - b.number), before = jobs.filter((x) => x.number < N), me = jobs.find((x) => x.number === N); let place = null;
     const lead0 = T.party.activeId, spot = {};
     for (const d of before) { let lead = d.playAs ?? T.party.activeId; T.party.switchTo(lead);
@@ -45,13 +45,13 @@ fs.mkdirSync(OUT, { recursive: true });
     else if (me.requires?.dateRange) { T.worldClock.date = me.requires.dateRange[0]; const [h, mm] = (me.requires.timeWindow?.[0] ?? '09:00').split(':').map(Number); T.worldClock.minutes = h * 60 + mm; }
     const who = me.playAs ?? T.party.activeId; T.party.switchTo(who); const at = spot[who] ?? place;
     
-    m.update = tick.bind(m); delete m.update; const y = 6; if (at) { T.player.teleport(at.x, y + 2, at.z, 0); T.player.active = false; }
+    const y = 6; /* the missions stand still until the save is written: M23 began by itself meanwhile, and the save said it ran */ if (at) { T.player.teleport(at.x, y + 2, at.z, 0); T.player.active = false; }
     return { log, gap: g, next: me.id, who, at, date: T.worldClock.date, minutes: T.worldClock.minutes, flags: Object.keys(st.flags).filter((k) => st.flags[k]), act: st.act, rel: st.relationships, money: Object.fromEntries([...T.party.leads.keys()].map((l) => [l, T.gameplay.g.inv.ensure(l).money / 100])), done: before.length };
   }, { N: Number(N), picks });
   if (r.err) throw new Error(r.err);
   for (let i = 0; i < 90; i++) { await p.waitForTimeout(1000); if (await p.evaluate(() => window.__T74.player.active)) break; }
   await p.evaluate(() => { const T = window.__T74, P = T.player.pos, up = T.physics.ray(P.x, P.y + 25, P.z, 0, -1, 0, 60, T.player.collider); if (up !== null && (P.y < -1 || P.y + 25 - up > P.y + 0.5)) T.player.teleport(P.x, P.y + 25 - up + 0.3, P.z, 0); }); await p.waitForTimeout(3000);
-  const out = await p.evaluate(async () => { const T = window.__T74, s = T.saves ?? T.host.saves; await s.save('slot-1'); const f = await s.exportSlot('slot-1'), P = T.player.pos; return { text: f.text, at: [P.x, P.y, P.z].map((v) => +v.toFixed(1)), avail: T.missions.storyGap() }; });
+  const out = await p.evaluate(async () => { const T = window.__T74, s = T.saves ?? T.host.saves; const bad = Object.entries(T.missions.host.state().missions).filter(([, v]) => !String(v).startsWith('done')); if (bad.length || T.missions.active) throw new Error(`a job is not finished in this save: ${JSON.stringify(bad)}`); await s.save('slot-1'); delete T.missions.update; delete T.missions.beginTriggered; const f = await s.exportSlot('slot-1'), P = T.player.pos; return { text: f.text, at: [P.x, P.y, P.z].map((v) => +v.toFixed(1)), avail: T.missions.storyGap() }; });
   fs.writeFileSync(path.join(OUT, `save_m${N}${tag}.t74save.json`), out.text);
   fs.writeFileSync(path.join(OUT, `save_m${N}${tag}.md`), [`Saved game before M${N} (${r.next}), made by storySave.cjs: ${r.done} main jobs done, no side jobs.`, '', `- Clock: ${r.date} ${Math.floor(r.minutes / 60)}:${String(r.minutes % 60).padStart(2, '0')} (${r.gap ? 'as the card "Go there now" sets it' : 'the start of its window; no card, the day is the same'}), act ${r.act}`, `- Lead ${r.who} at ${out.at} (${r.at?.ref}, where he or she last was)`, `- Money: ${JSON.stringify(r.money)}`, `- Flags: ${r.flags.join(', ')}`, '- Choices:', ...r.log.map((l) => `  - ${l}`), ''].join('\n'));
   console.log(`M${N}${tag} ${r.date} ${r.who} at ${out.at}, ${r.log.length} choices, ${r.flags.length} flags`); }

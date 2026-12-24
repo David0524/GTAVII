@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "f7bef9a80877d16d53acc440075641b3776a04823f95bb5482e17179336a9192",
+ "sha256": "089b44f1008a2c3bee32dc548dbb241c4f278778c7bab15613a9b3cf8ba7584e",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T01:21:40.551Z",
+  "savedAt": "2026-12-24T02:00:41.148Z",
   "build": "production",
-  "playtimeSec": 6,
+  "playtimeSec": 7,
   "label": "W 31st St & 6th Ave — Thu Aug 22, 8:02 PM",
   "world": {
    "date": "1974-08-22",
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.150366989649933,
-      "y": 0.18072293567135037,
-      "z": -19.400122035853535,
-      "heading": 0.2588
+      "x": -2.1503812677919085,
+      "y": 0.18072275169148613,
+      "z": -19.400126785431205,
+      "heading": -0.04120000000000007
      }
     },
     "char.delphine_moore": {
@@ -32,9 +32,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -337.7002841698214,
-      "y": 0.27860233197861817,
-      "z": -658.2000187176118,
+      "x": -337.7002741440003,
+      "y": 0.27848804714449216,
+      "z": -658.2000180429052,
       "heading": 0
      }
     },
@@ -216,7 +216,7 @@
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|r6iMGUQhQCk8KTwlRCFEFVQO/EQRUBlIHUgdSB1IHUwWhAg==",
+     "explored": "1|-1292|-1755|89|93|20|r6iMCVQVTB1IHUgdTBlMFVQO/EQRUBlIHUgdSB1IHUwWhAg==",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -251,20 +251,8 @@
        "uses": {}
       },
       "slips": {
-       "n": 1,
-       "slips": [
-        {
-         "lead": "char.delphine_moore",
-         "channel": "service",
-         "from": "char.dennis_wurtz",
-         "text": "D. — A Lt. Wurtz. No number. The Arden, tonight. I didn't like his voice. — R.",
-         "day": 0,
-         "minutes": 1201,
-         "mission": "mission.exposure",
-         "id": "slip.1",
-         "read": false
-        }
-       ]
+       "n": 0,
+       "slips": []
       },
       "cage": [],
       "bags": {}
@@ -303,14 +291,6 @@
           -31.4
          ],
          "written": 0
-        },
-        {
-         "id": "mission.side_locksmith",
-         "title": "Teddy's Keys: Call-Outs",
-         "status": "open",
-         "note": "Krause Hardware",
-         "side": true,
-         "written": 0
         }
        ],
        "addresses": [
@@ -334,30 +314,8 @@
        ]
       },
       "char.delphine_moore": {
-       "contacts": [
-        {
-         "id": "pb.any.otto_krause",
-         "name": "Otto Krause",
-         "note": "Otto. Hardware and keys. Can open anything, asks why first.",
-         "where": "Krause Hardware, W 31st & 6th",
-         "character": "char.otto_krause",
-         "met": 0
-        }
-       ],
-       "jobs": [
-        {
-         "id": "mission.exposure",
-         "title": "Exposure",
-         "status": "open",
-         "giver": "char.dennis_wurtz",
-         "note": "Wurtz squeezes the club and the showroom. Penn Station locker.",
-         "at": [
-          -881.2,
-          -1306.4
-         ],
-         "written": 0
-        }
-       ],
+       "contacts": [],
+       "jobs": [],
        "addresses": [
         {
          "id": "loc.arden_hotel",
@@ -371,28 +329,7 @@
       },
       "char.nick_varelas": {
        "contacts": [],
-       "jobs": [
-        {
-         "id": "mission.exposure",
-         "title": "Exposure",
-         "status": "open",
-         "giver": "char.dennis_wurtz",
-         "note": "Wurtz squeezes the club and the showroom. Penn Station locker.",
-         "at": [
-          -881.2,
-          -1306.4
-         ],
-         "written": 0
-        },
-        {
-         "id": "mission.side_rent_day",
-         "title": "Rent Day",
-         "status": "open",
-         "note": "Nick's properties (the W 29th building, W 37th storefront, the Corwin)",
-         "side": true,
-         "written": 0
-        }
-       ],
+       "jobs": [],
        "addresses": [
         {
          "id": "loc.varelas_loft",
@@ -650,10 +587,7 @@
       "tickets": [],
       "seq": 1
      },
-     "questStates": {
-      "mission.side_locksmith": "discovered",
-      "mission.side_rent_day": "discovered"
-     },
+     "questStates": {},
      "deferred": [],
      "luxury": {
       "owned": {},
@@ -672,7 +606,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0001288833238771544,
+       "distanceOnFoot": 0.00015459927791635448,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -703,7 +637,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.0002848425412778903,
+       "distanceOnFoot": 0.0003115812394940342,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -734,7 +668,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000006346518005911749,
+       "distanceOnFoot": 0.000006244276108693742,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

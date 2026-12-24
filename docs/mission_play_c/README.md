@@ -22,7 +22,8 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 | M23 to M32 | not played yet |
 
 ## Found so far (24 Dec)
-- M23 run 1 (build 34419412, stopped by hand): the job did not begin. A street mugging had begun on its corner. Patch c1; not yet seen.
+- M23 runs 1 and 2: the job did not begin, and the fault was in my save: M23 had begun by itself while the save was being made, so it was saved as "active" with
+  nothing running it. Ten of the 16 saves had a job like that. The tool is fixed and the saves are made again. (A street mugging was blamed first; that was wrong.)
 - Weather was set at New Game only, so M23 and M25 would play dry although their lines speak of rain. Patch c1; not yet seen.
 - The fight check judged two fights in the wrong place (M23 o7, M28 o2b). Patch c2.
 - Continue with a lead who is not Teddy: Teddy's body is cancelled in the middle of its build, `dispose()` threw, the loading card took that for a failed cast and

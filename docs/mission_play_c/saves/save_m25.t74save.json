@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "5a72eb5f47149e69115a3e3617c1202208aacb90002a2fb3db2a37c18065fe3f",
+ "sha256": "67d3c8c969f3be732c3edd4046061bacb230b742063379f1935ee018e8a17433",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T01:21:29.419Z",
+  "savedAt": "2026-12-24T02:00:27.379Z",
   "build": "production",
-  "playtimeSec": 6,
+  "playtimeSec": 7,
   "label": "W 31st St & 8th Ave — Fri Aug 16, 10:02 PM",
   "world": {
    "date": "1974-08-16",
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -855.4220517394386,
-      "y": -0.1945764748234069,
-      "z": -658.4846184929193,
+      "x": -855.4223090127454,
+      "y": -0.19496099651951226,
+      "z": -658.4847069405005,
       "heading": 0
      }
     },
@@ -101,8 +101,7 @@
     "mission.carbon_copy": "done",
     "mission.the_address": "done",
     "mission.shoebox": "done",
-    "mission.flip": "done",
-    "mission.side_wanted_1971": "active"
+    "mission.flip": "done"
    },
    "relationships": {
     "char.delphine_moore/char.claudette_bijou": 3,
@@ -242,8 +241,7 @@
      "stateLead": "char.teddy_arce",
      "teach": {
       "shown": [
-       "alt_talk",
-       "witness"
+       "alt_talk"
       ],
       "done": []
      },
@@ -261,20 +259,8 @@
        "uses": {}
       },
       "slips": {
-       "n": 1,
-       "slips": [
-        {
-         "lead": "char.teddy_arce",
-         "channel": "desk",
-         "from": "char.pat_kearney",
-         "text": "Sgt. Kearney called. The station house desk, tonight. — M.",
-         "day": 0,
-         "minutes": 1320,
-         "mission": "mission.the_car",
-         "id": "slip.1",
-         "read": false
-        }
-       ]
+       "n": 0,
+       "slips": []
       },
       "cage": [],
       "bags": {}
@@ -312,58 +298,6 @@
           3.4499999999999993,
           -31.4
          ],
-         "written": 0
-        },
-        {
-         "id": "mission.the_car",
-         "title": "The Car",
-         "status": "open",
-         "giver": "char.pat_kearney",
-         "note": "Mayhew's car, W 35th St, 10 p.m.",
-         "at": [
-          -741.7835646731312,
-          -657.2500150066775
-         ],
-         "written": 0
-        },
-        {
-         "id": "mission.side_last_train",
-         "title": "Last Train Home",
-         "status": "open",
-         "note": "Subway platforms (subway.json)",
-         "side": true,
-         "written": 0
-        },
-        {
-         "id": "mission.side_old_beat",
-         "title": "Old Beat Favors",
-         "status": "open",
-         "note": "Midtown Central",
-         "side": true,
-         "written": 0
-        },
-        {
-         "id": "mission.side_platform_dip",
-         "title": "The Dip at Rush Hour",
-         "status": "open",
-         "note": "Penn Station IND platform (8th Ave)",
-         "side": true,
-         "written": 0
-        },
-        {
-         "id": "mission.side_skip_board",
-         "title": "Abend's Board of Skips",
-         "status": "open",
-         "note": "Abend Bail Bonds, W 31st St & 8th Ave",
-         "side": true,
-         "written": 0
-        },
-        {
-         "id": "mission.side_wanted_1971",
-         "title": "The Posters of '71",
-         "status": "open",
-         "note": "Station-house corridors, post office walls",
-         "side": true,
          "written": 0
         }
        ],
@@ -661,13 +595,7 @@
       "tickets": [],
       "seq": 1
      },
-     "questStates": {
-      "mission.side_last_train": "discovered",
-      "mission.side_old_beat": "discovered",
-      "mission.side_platform_dip": "discovered",
-      "mission.side_skip_board": "discovered",
-      "mission.side_wanted_1971": "discovered"
-     },
+     "questStates": {},
      "deferred": [],
      "luxury": {
       "owned": {},
@@ -686,7 +614,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.012976631142743658,
+       "distanceOnFoot": 0.013266626864592571,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -717,7 +645,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.0000049839061519313456,
+       "distanceOnFoot": 0.000015176904887747839,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -748,7 +676,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00002001383688968524,
+       "distanceOnFoot": 0.000030353780813913508,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

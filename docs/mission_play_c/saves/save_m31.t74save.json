@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "b51f4badef21567fd3ffd18e5e857fef59c8ccf83de5c0bb8bf6d3432f027020",
+ "sha256": "1646034ff1b48e882e11d86c036c291db767b1e333e1212863db456aa64ac902",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T01:22:01.913Z",
+  "savedAt": "2026-12-24T02:01:05.871Z",
   "build": "production",
-  "playtimeSec": 6,
+  "playtimeSec": 7,
   "label": "W 34th St & 7th Ave — Sat Aug 31, 2:02 PM",
   "world": {
    "date": "1974-08-31",
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.150366989649933,
-      "y": 0.18072293567135037,
-      "z": -19.400122035853535,
-      "heading": 0.2588
+      "x": -2.1503812677919085,
+      "y": 0.18072275169148613,
+      "z": -19.400126785431205,
+      "heading": -0.04120000000000007
      }
     },
     "char.delphine_moore": {
@@ -32,10 +32,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -597.6000855306728,
-      "y": -0.060907390292413766,
-      "z": -901.2999464374222,
-      "heading": -2.3561437450331337
+      "x": -597.6000012416025,
+      "y": -0.8471630015831488,
+      "z": -901.3000004138675,
+      "heading": 0
      }
     },
     "char.nick_varelas": {
@@ -116,8 +116,7 @@
     "mission.exposure": "done",
     "mission.the_march": "done",
     "mission.the_ledger": "done",
-    "mission.closing": "done",
-    "mission.side_vendor_tipsters": "active"
+    "mission.closing": "done"
    },
    "relationships": {
     "char.delphine_moore/char.claudette_bijou": 3,
@@ -298,20 +297,8 @@
        "uses": {}
       },
       "slips": {
-       "n": 1,
-       "slips": [
-        {
-         "lead": "char.delphine_moore",
-         "channel": "service",
-         "from": "char.claudette_bijou",
-         "text": "D. — Claudette: 'The lease is ready if you are.' Arden lobby. — R.",
-         "day": 0,
-         "minutes": 840,
-         "mission": "mission.lease",
-         "id": "slip.1",
-         "read": false
-        }
-       ]
+       "n": 0,
+       "slips": []
       },
       "cage": [],
       "bags": {}
@@ -374,36 +361,7 @@
       },
       "char.delphine_moore": {
        "contacts": [],
-       "jobs": [
-        {
-         "id": "mission.lease",
-         "title": "Lease",
-         "status": "open",
-         "giver": "char.claudette_bijou",
-         "note": "The shop on my terms. 2 p.m. Bring the book.",
-         "at": [
-          -881.2,
-          -1306.4
-         ],
-         "written": 0
-        },
-        {
-         "id": "mission.side_telegrams",
-         "title": "The Last Telegrams",
-         "status": "open",
-         "note": "A telegraph office on W 34th St (invented)",
-         "side": true,
-         "written": 0
-        },
-        {
-         "id": "mission.side_vendor_tipsters",
-         "title": "The Sidewalk Wire",
-         "status": "open",
-         "note": "Hot-dog and pretzel carts across Midtown",
-         "side": true,
-         "written": 0
-        }
-       ],
+       "jobs": [],
        "addresses": [
         {
          "id": "loc.arden_hotel",
@@ -671,7 +629,7 @@
        "id": "vendor:2576",
        "kind": "hot_dog",
        "till": 1080,
-       "tillAt": 14,
+       "tillAt": 14.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -679,7 +637,7 @@
        "id": "vendor:2577",
        "kind": "hot_dog",
        "till": 1080,
-       "tillAt": 14,
+       "tillAt": 14.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -687,7 +645,7 @@
        "id": "vendor:2578",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 14,
+       "tillAt": 14.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -695,7 +653,7 @@
        "id": "vendor:2712",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 14,
+       "tillAt": 14.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -703,7 +661,7 @@
        "id": "vendor:2822",
        "kind": "nut_roaster",
        "till": 540,
-       "tillAt": 14,
+       "tillAt": 14.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -711,7 +669,7 @@
        "id": "vendor:2862",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 14,
+       "tillAt": 14.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -723,10 +681,7 @@
       "tickets": [],
       "seq": 1
      },
-     "questStates": {
-      "mission.side_telegrams": "discovered",
-      "mission.side_vendor_tipsters": "discovered"
-     },
+     "questStates": {},
      "deferred": [],
      "luxury": {
       "owned": {},
@@ -745,7 +700,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00006172444061080515,
+       "distanceOnFoot": 0.00003882919973988254,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -776,7 +731,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.00010474902326496065,
+       "distanceOnFoot": 0,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -807,7 +762,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.0000025295030517933334,
+       "distanceOnFoot": 0.000021530582993876633,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

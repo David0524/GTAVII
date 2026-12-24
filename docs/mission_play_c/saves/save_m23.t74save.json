@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "db0df428bb1625dc5762dfcd3717d41adf35e803391ca46b86e4648a9d62c26f",
+ "sha256": "e5617193aa261eb898fd8ebebaa57c08d417cfe2adfe4f4b1f0715653897c914",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T01:21:17.202Z",
+  "savedAt": "2026-12-24T02:00:13.726Z",
   "build": "production",
-  "playtimeSec": 7,
-  "label": "W 39th St & 8th Ave — Mon Aug 12, 9:02 PM",
+  "playtimeSec": 9,
+  "label": "W 39th St & 8th Ave — Mon Aug 12, 9:01 PM",
   "world": {
    "date": "1974-08-12",
-   "minutes": 1262,
+   "minutes": 1261,
    "weather": "clear"
   },
   "party": {
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.150366989649933,
-      "y": 0.18072293567135037,
-      "z": -19.400122035853535,
-      "heading": 0.2588
+      "x": -2.1503812677919085,
+      "y": 0.18072275169148613,
+      "z": -19.400126785431205,
+      "heading": -0.04120000000000007
      }
     },
     "char.delphine_moore": {
@@ -32,9 +32,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -881.2002810884196,
-      "y": -1.1573779138416285,
-      "z": -1306.399747529605,
+      "x": -881.2001891125342,
+      "y": -1.1574464432997047,
+      "z": -1306.3998319029974,
       "heading": 0
      }
     },
@@ -97,8 +97,7 @@
     "mission.rewiring": "done",
     "mission.partners_meeting": "done",
     "mission.carbon_copy": "done",
-    "mission.the_address": "done",
-    "mission.shoebox": "active"
+    "mission.the_address": "done"
    },
    "relationships": {
     "char.delphine_moore/char.claudette_bijou": 3,
@@ -185,27 +184,17 @@
       "loc.flatiron_prow": {
        "at": 0,
        "via": "mission",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.1": {
        "at": 0,
        "via": "sight",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.3": {
        "at": 0,
        "via": "sight",
-       "seen": false
-      },
-      "loc.arden_hotel": {
-       "at": 0,
-       "via": "mission",
-       "seen": false
-      },
-      "loc.korean_restaurant": {
-       "at": 0,
-       "via": "mission",
-       "seen": false
+       "seen": true
       }
      },
      "explored": "1|-1292|-1755|89|93|20|rrg0DVQVTB1IHUgdTBVUD0ygEVAZSB1IHUgdSB1MFoQI=",
@@ -224,15 +213,28 @@
     "data": {
      "stateLead": "char.delphine_moore",
      "teach": {
-      "shown": [],
+      "shown": [
+       "alt_talk",
+       "witness"
+      ],
       "done": []
      },
      "collected": [],
      "randomEvents": {
       "last": {
-       "trigger.street_tax_car": 1261
+       "trigger.street_tax_car": 1260,
+       "trigger.enc_ev_mugging": 1260,
+       "trigger.enc_purse_snatch": 1261
       },
-      "groups": {},
+      "groups": {
+       "random_event": {
+        "at": 1260,
+        "spot": [
+         -881.6,
+         -1385
+        ]
+       }
+      },
       "spent": [],
       "realLeft": {
        "trigger.street_tax_car": 1197
@@ -308,47 +310,15 @@
        ]
       },
       "char.delphine_moore": {
-       "contacts": [
-        {
-         "id": "pb.d.mi_sook_baek",
-         "name": "Baek Mi-sook",
-         "note": "Mrs. Baek. Runs a kye for the merchants. A club like mine, bigger.",
-         "where": "Hanyang House, W 32nd St",
-         "character": "char.mi_sook_baek",
-         "met": 0
-        }
-       ],
-       "jobs": [
-        {
-         "id": "mission.shoebox",
-         "title": "Below Thirty-Fourth",
-         "status": "open",
-         "giver": "char.marcus_teague",
-         "note": "Club money downtown, under 34th. 1. Token. 2. Train. 3. Hanyang House.",
-         "at": [
-          -881.2,
-          -1306.4
-         ],
-         "written": 0
-        }
-       ],
+       "contacts": [],
+       "jobs": [],
        "addresses": [
         {
          "id": "loc.arden_hotel",
-         "name": "Hotel Arden",
-         "x": -881.2,
-         "z": -1306.4,
-         "note": "W 39th St & 8th Ave",
-         "place": "loc.arden_hotel",
-         "written": 0
-        },
-        {
-         "id": "loc.korean_restaurant",
-         "name": "Hanyang House",
-         "x": -150.05871603067664,
-         "z": -753.8999053124951,
-         "note": "W 32nd St, 5th Ave to Broadway",
-         "place": "loc.korean_restaurant",
+         "name": "Delphine's place",
+         "x": -860,
+         "z": -1180,
+         "note": "home",
          "written": 0
         }
        ]
@@ -609,7 +579,7 @@
        "id": "vendor:2669",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 21.016666666666666,
+       "tillAt": 21,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -640,7 +610,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0002197906064302152,
+       "distanceOnFoot": 0.0003606009730876846,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -671,7 +641,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.00041273855803333797,
+       "distanceOnFoot": 0.0003013539849991547,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -702,7 +672,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00001545430696682065,
+       "distanceOnFoot": 0.00004009543027740963,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

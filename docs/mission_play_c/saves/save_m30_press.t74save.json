@@ -1,10 +1,10 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "7c5ff9eca7fce8af12bc41f5b6535bbaa2be2c703bddb86f036b60b060281972",
+ "sha256": "34210cee3a9809cde76f858731c53ffc82a8cfee6c930e827e8eb51efd9b7cfd",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T01:22:12.966Z",
+  "savedAt": "2026-12-24T02:01:19.653Z",
   "build": "production",
   "playtimeSec": 6,
   "label": "W 34th St & 6th Ave — Fri Aug 30, 10:02 AM",
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.150366989649933,
-      "y": 0.18072293567135037,
-      "z": -19.400122035853535,
-      "heading": 0.2588
+      "x": -2.1503812677919085,
+      "y": 0.18072275169148613,
+      "z": -19.400126785431205,
+      "heading": -0.04120000000000007
      }
     },
     "char.delphine_moore": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -308.7977277316032,
-      "y": 1.2620499183685752,
-      "z": -909.3057579273163,
+      "x": -308.79797578188567,
+      "y": 2.142469478323619,
+      "z": -909.302082101006,
       "heading": 0
      }
     }
@@ -114,8 +114,7 @@
     "mission.fire_watch": "done",
     "mission.exposure": "done",
     "mission.the_march": "done",
-    "mission.the_ledger": "done",
-    "mission.side_passage_shops": "active"
+    "mission.the_ledger": "done"
    },
    "relationships": {
     "char.delphine_moore/char.claudette_bijou": 3,
@@ -250,13 +249,18 @@
     "data": {
      "stateLead": "char.nick_varelas",
      "teach": {
-      "shown": [],
+      "shown": [
+       "alt_talk",
+       "cover"
+      ],
       "done": []
      },
      "collected": [],
      "randomEvents": {
       "last": {
-       "trigger.street_herald_shoppers": 600
+       "trigger.street_herald_shoppers": 600,
+       "trigger.enc_platform_dip": 601,
+       "trigger.enc_purse_snatch": 601
       },
       "groups": {},
       "spent": [],
@@ -603,15 +607,7 @@
        "id": "vendor:870",
        "kind": "shoeshine",
        "till": 360,
-       "tillAt": 10,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
-       "id": "vendor:1408",
-       "kind": "peddler",
-       "till": 2400,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -619,7 +615,7 @@
        "id": "vendor:2573",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -627,7 +623,7 @@
        "id": "vendor:2574",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -635,7 +631,7 @@
        "id": "vendor:2903",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -643,7 +639,7 @@
        "id": "vendor:2904",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -651,7 +647,7 @@
        "id": "vendor:2905",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -659,7 +655,7 @@
        "id": "vendor:2907",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -690,7 +686,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00008579155307402388,
+       "distanceOnFoot": 0.00010494956406396776,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -721,7 +717,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.00000497952079996862,
+       "distanceOnFoot": 0.000024228515026870404,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -752,7 +748,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.0000050878106847509074,
+       "distanceOnFoot": 0.003685543515131213,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

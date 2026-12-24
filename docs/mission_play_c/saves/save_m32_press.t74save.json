@@ -1,10 +1,10 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "6b7147018c45edfca1524b5653ab063f0e43a9a05154812de5de88c19e254a2d",
+ "sha256": "8d2f4a1e1d87e0df8db545d7868fc39eec8f216245f90114b6db876283bac377",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T01:22:29.566Z",
+  "savedAt": "2026-12-24T02:01:37.126Z",
   "build": "production",
   "playtimeSec": 6,
   "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.150366989649933,
-      "y": 0.18072293567135037,
-      "z": -19.400122035853535,
-      "heading": 0.2588
+      "x": -2.1503812677919085,
+      "y": 0.18072275169148613,
+      "z": -19.400126785431205,
+      "heading": -0.04120000000000007
      }
     },
     "char.delphine_moore": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -282.1389588492761,
-      "y": 3.659215483301523,
-      "z": -673.5816228350302,
+      "x": -282.1390135504086,
+      "y": 0.5102249506453518,
+      "z": -673.58733177671,
       "heading": 0
      }
     }
@@ -647,7 +647,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00007083088737191987,
+       "distanceOnFoot": 0.000059065324069005956,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -678,7 +678,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000007624421345905867,
+       "distanceOnFoot": 0.0000037942800898769615,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -709,7 +709,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.005607433490376293,
+       "distanceOnFoot": 0.00014288713869714244,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "ea03029f72bfa1b193834814a1c1c42549ef2da3541febce4696e160562d4a0d",
+ "sha256": "785bb302bbd0a09cf9fa23398b73fe770bff92a3e6ac0594ef2224d4c9b56a50",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T01:21:51.600Z",
+  "savedAt": "2026-12-24T02:00:53.261Z",
   "build": "production",
-  "playtimeSec": 5,
+  "playtimeSec": 6,
   "label": "W 33rd St & Broadway — Wed Aug 28, 6:02 PM",
   "world": {
    "date": "1974-08-28",
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -309.5001849565257,
-      "y": 1.6122851741311024,
-      "z": -830.2998760275768,
+      "x": -309.50018788699253,
+      "y": 1.612380567319633,
+      "z": -830.2998732759108,
       "heading": 0
      }
     },
@@ -112,8 +112,7 @@
     "mission.the_car": "done",
     "mission.fire_watch": "done",
     "mission.exposure": "done",
-    "mission.the_march": "done",
-    "mission.side_platform_dip": "active"
+    "mission.the_march": "done"
    },
    "relationships": {
     "char.delphine_moore/char.claudette_bijou": 3,
@@ -250,9 +249,19 @@
      "collected": [],
      "randomEvents": {
       "last": {
-       "trigger.enc_platform_dip": 1080
+       "trigger.enc_platform_dip": 1080,
+       "trigger.enc_purse_snatch": 1080,
+       "trigger.enc_ev_cart_fire": 1081
       },
-      "groups": {},
+      "groups": {
+       "random_event": {
+        "at": 1081,
+        "spot": [
+         -328.8,
+         -744.7
+        ]
+       }
+      },
       "spent": [],
       "realLeft": {}
      },
@@ -263,20 +272,8 @@
        "uses": {}
       },
       "slips": {
-       "n": 1,
-       "slips": [
-        {
-         "lead": "char.teddy_arce",
-         "channel": "underDoor",
-         "from": "char.bernard_ostrow",
-         "text": "The book is read. All of it. Come up. — B.O.",
-         "day": 0,
-         "minutes": 1080,
-         "mission": "mission.the_ledger",
-         "id": "slip.1",
-         "read": false
-        }
-       ]
+       "n": 0,
+       "slips": []
       },
       "cage": [],
       "bags": {}
@@ -314,42 +311,6 @@
           3.4499999999999993,
           -31.4
          ],
-         "written": 0
-        },
-        {
-         "id": "mission.the_ledger",
-         "title": "The Ledger",
-         "status": "open",
-         "giver": "char.bernard_ostrow",
-         "note": "The ledger. Who gets it. Decide tonight.",
-         "at": [
-          -289.82741537851194,
-          -675.0999716630039
-         ],
-         "written": 0
-        },
-        {
-         "id": "mission.side_passage_shops",
-         "title": "Behind the Passage Gate",
-         "status": "open",
-         "note": "The old 33rd Street passage",
-         "side": true,
-         "written": 0
-        },
-        {
-         "id": "mission.side_permit_fight",
-         "title": "Whose Corner Is It?",
-         "status": "open",
-         "note": "Herald Square, 34th & Sixth",
-         "side": true,
-         "written": 0
-        },
-        {
-         "id": "mission.side_purse_snatch",
-         "title": "Snatch on Thirty-Fourth",
-         "status": "open",
-         "note": "Herald Square crowds",
-         "side": true,
          "written": 0
         }
        ],
@@ -664,6 +625,14 @@
        "robbedCount": 0
       },
       {
+       "id": "vendor:1408",
+       "kind": "peddler",
+       "till": 2400,
+       "tillAt": 18,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
        "id": "vendor:2573",
        "kind": "pretzel_knish",
        "till": 720,
@@ -735,11 +704,7 @@
       "tickets": [],
       "seq": 1
      },
-     "questStates": {
-      "mission.side_passage_shops": "discovered",
-      "mission.side_permit_fight": "discovered",
-      "mission.side_purse_snatch": "discovered"
-     },
+     "questStates": {},
      "deferred": [],
      "luxury": {
       "owned": {},
@@ -758,7 +723,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0002861550057763644,
+       "distanceOnFoot": 0.00030291363828084775,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -789,7 +754,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000007634531260663798,
+       "distanceOnFoot": 0.000005086116636773035,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -820,7 +785,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000003849670339859459,
+       "distanceOnFoot": 0.0000012648504826561087,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

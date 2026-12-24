@@ -1,10 +1,10 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "a2cf40dff7cceeb14ed07f5377fc026b0cdc14493e5c92758f0647cddf6d0c32",
+ "sha256": "56d77982ecaa56207f9025ed7fc5065ee9bca478848262297c17fe15f2fdd139",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T01:21:46.263Z",
+  "savedAt": "2026-12-24T02:00:47.766Z",
   "build": "production",
   "playtimeSec": 6,
   "label": "E 31st St & 5th Ave — Fri Aug 23, 10:02 AM",
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -18.999698818764386,
-      "y": 0.28118966009060387,
-      "z": -665.4000150926397,
+      "x": -18.999700565846297,
+      "y": 0.2812902450095862,
+      "z": -665.4000148014268,
       "heading": 0
      }
     },
@@ -228,7 +228,7 @@
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|r+SMDVQZSB1IHRAMLB0QDDAZEAw0DRgO/EQRUBlIHUgdSB1IHUwWhAg==",
+     "explored": "1|-1292|-1755|89|93|20|r6iMCDQNFBQsGQgcJB0IHCQdCBwkHQwYKBkMFDANGA78RBFQGUgdSB1IHUgdTBaEC",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -244,7 +244,9 @@
     "data": {
      "stateLead": "char.teddy_arce",
      "teach": {
-      "shown": [],
+      "shown": [
+       "alt_talk"
+      ],
       "done": []
      },
      "collected": [],
@@ -301,18 +303,6 @@
           -31.4
          ],
          "written": 0
-        },
-        {
-         "id": "mission.the_march",
-         "title": "The March",
-         "status": "open",
-         "giver": "char.odessa_pruitt",
-         "note": "March, 10 a.m. Corwin steps to Herald Square.",
-         "at": [
-          -289.82741537851194,
-          -675.0999716630039
-         ],
-         "written": 0
         }
        ],
        "addresses": [
@@ -337,20 +327,7 @@
       },
       "char.delphine_moore": {
        "contacts": [],
-       "jobs": [
-        {
-         "id": "mission.the_march",
-         "title": "The March",
-         "status": "open",
-         "giver": "char.odessa_pruitt",
-         "note": "March, 10 a.m. Corwin steps to Herald Square.",
-         "at": [
-          -289.82741537851194,
-          -675.0999716630039
-         ],
-         "written": 0
-        }
-       ],
+       "jobs": [],
        "addresses": [
         {
          "id": "loc.arden_hotel",
@@ -364,20 +341,7 @@
       },
       "char.nick_varelas": {
        "contacts": [],
-       "jobs": [
-        {
-         "id": "mission.the_march",
-         "title": "The March",
-         "status": "open",
-         "giver": "char.odessa_pruitt",
-         "note": "March, 10 a.m. Corwin steps to Herald Square.",
-         "at": [
-          -289.82741537851194,
-          -675.0999716630039
-         ],
-         "written": 0
-        }
-       ],
+       "jobs": [],
        "addresses": [
         {
          "id": "loc.varelas_loft",
@@ -654,7 +618,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0004220460543781063,
+       "distanceOnFoot": 0.00040795073481574587,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -685,7 +649,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000021573892559470356,
+       "distanceOnFoot": 0.000024368060872736425,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -716,7 +680,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000003894203465946007,
+       "distanceOnFoot": 0.000003836802281264607,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
