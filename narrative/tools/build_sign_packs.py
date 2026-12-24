@@ -268,6 +268,8 @@ soul_shelf|Soul Shelf|record shop|SOUL SHELF · R&B · GOSPEL|SPEAKER'S OUTSIDE/
 ritmo_discos|Discos Ritmo Alto|record shop|DISCOS RITMO ALTO · SALSA|LO ÚLTIMO DE LA ISLA/IF YOU DANCE, YOU BUY
 scratch_n_save|Scratch 'n' Save|record shop|SCRATCH 'N' SAVE · USED RECORDS|LPs $1.50/B SIDES ARE NOBODY'S FAULT
 spindle_hole|The Spindle|record shop|THE SPINDLE · 8-TRACKS · TAPES|8-TRACKS $4.95/THEY CLICK. THEY ALL CLICK
+hotel_fennimont|Hotel Fennimont|hotel|HOTEL FENNIMONT · ROOMS|WEEKLY RATES/HOURLY REGRETS
+gristlocks_grill|Gristlock's Grill|grill|GRISTLOCK'S GRILL · STEAKS|SIRLOIN $2.95/KNIFE ON REQUEST
 '''
 # id | room | kind | where | w x h m | lines | when | hand
 PAPERS = '''
@@ -330,6 +332,53 @@ arden.service_door|interior.arden_lobby|sign|service door|0.30x0.12|PORTER ONLY/
 arden.calendar|interior.arden_lobby|calendar|beside the till|0.30x0.45|LAST TRAIN LIQUORS/JUNE 1974/EVERY SUNDAY CIRCLED, NO NOTE|June|printed, pencil circles
 arden.house_rules|interior.arden_lobby|notice|front desk|0.24x0.32|HOTEL ARDEN/PAY FIRST./CHECKOUT 11 A.M. SHARP./THE ELEVATOR IS AN OPINION./NO COOKING, NO PETS, NO FIRES.|always|typed
 '''
+FIFTH = '''
+Fifth Ave, 27th to 34th
+FINAL DAYS|cameras|GOING OUT OF BUSINESS SINCE 1961
+LASTCHANCE AUDIO|radios, hi-fi|ABSOLUTELY THE LAST WEEK. AGAIN
+SHUTTERMONGER|cameras|IF THE PRICE IS SMUDGED, ASK
+VOLTAGERIA|radios, calculators|POCKET CALCULATOR $49. IT ADDS
+MUST GO RADIO|radios, televisions|EVERYTHING MUST GO. NOTHING HAS
+PERPETUAL SALE|cameras, watches|LOST OUR LEASE. FOUND IT. SALE STANDS
+UNDERFOOT RUGS|Oriental rugs|HAND-KNOTTED. SO ARE THE PRICES
+KNOTSFAR RUGS|Oriental rugs|BY APPOINTMENT OR BY WALKING IN
+MAGIC ENOUGH|Oriental rugs|THEY DO NOT FLY. DON'T ASK
+THREADCOUNTESS|linens|IRISH LINEN, NEW YORK MANNERS
+DAMPWORTH LINENS|linens|TABLECLOTHS FOR EVERY SPILL
+THE COLD SHEET|linens|PERCALE FOR AUGUST
+WHOOPS NOVELTY|novelties, wholesale|WHOLESALE ONLY. LAUGHS RETAIL
+JACK & NO BOX|toys, wholesale|BOX SOLD SEPARATELY
+OVERWOUND TOYS|toys, wholesale|TO THE TRADE. PLEASE STOP WINDING
+BAGGAGE CLAIMED|luggage|NOBODY CAME BACK FOR THESE
+HANDLES & SONS|luggage|GUARANTEED TO THE AIRPORT
+TINY LIBERTY|souvenirs|SHE'S BIGGER IN PERSON
+SNOW GLOBE KING|souvenirs|THE ONLY SNOW TILL DECEMBER
+WISH YOU WERE|souvenirs, cards|10 CARDS $1. STAMPS ARE YOUR PROBLEM
+STOGIEWORTH|cigars|SMOKE IT OUTSIDE, SAYS YOUR WIFE
+THIRD REFILL|coffee shop|COFFEE 20¢. SIT TILL NOON
+NEARLY PARIS|perfume|SMELLS LIKE IT FROM HERE
+TWO HAND GLOVES|gloves|SINGLES IN THE BASEMENT
+Madison Ave, 27th to 35th
+CARBON & CLIP|office supplies|IN TRIPLICATE, BY FRIDAY
+TRIPLICATE|office supplies|TRIPLICATE. TRIPLICATE. TRIPLICATE
+TWEEDLEBAUM'S|men's wear|SUITS FOR MEN WITH MEETINGS
+COLLARSBY'S|men's shirts|WE REMEMBER YOUR NECK
+PICKLEBAUM DELI|delicatessen|LEAN ON REQUEST
+SORRY AGAIN|florist|A DOZEN ROSES SAYS SOME OF IT
+CHOOSE MANHATTAN|bank branch (brand Choose Manhattan Bank)|SAVE HERE. WE ALREADY DID
+HOTEL PELLAMORE|small hotel|TRANSIENT, BUT POLITE
+HOTEL ASHWICK|small hotel|ROOMS WITH A VIEW OF OFFICES
+LOOMQUIST CLOTH|textile showroom|TO THE TRADE. TOUCH WITH YOUR EYES
+BOLT UPRIGHT|textile showroom|WOOLENS, UPSTAIRS
+SWATCHWELL|textile showroom|TAKE ONE. ONE
+E 31st St, 5th to Madison
+KWON TIN TOY CO.|toy importer (Mrs. Kwon, side story Tin Birds)|BIRDS THAT WALK. FROGS THAT DON'T
+TICKING TIGER|wind-up toy importer|MINIMUM ORDER: ONE GROSS
+LUCKY FROG CO.|novelty importer|ALL FROGS LUCKY. NO REFUNDS
+ONE GROSS ONLY|novelty importer|144. THAT'S A GROSS. DON'T ASK FOR 12
+PAPER MOONRISE|lanterns, paper goods|FOLDS FLAT. SO DO WE IN AUGUST
+SQUEAK & SONS|rubber novelties|YES, THEY ALL SQUEAK
+'''
 def rows(s, n):
     out = []
     for l in s.strip().splitlines():
@@ -354,6 +403,8 @@ films = [dict(id='film.' + re.sub(r'[^a-z0-9]+', '_', t.lower().replace("'", '')
 marq = [dict(theater=theater(t), face=f.split('/'), board=b) for t, f, b in rows(MARQUEES, 3)]
 houses = [dict(id='house.' + i, name=n, sign=g, where=w) for i, n, g, w in rows(HOUSES, 4)]
 messages = [dict(id='marqueeMessage.' + i, choice=c.strip('"'), rows=[] if r == '.' else r.split('/')) for i, c, r in rows(MESSAGES, 3)]
+BLOCK = dict(id='sign.deuce_block', kind='tall painted sign', where='over the marquees, W 42nd St, 7th to 8th Aves', text=['42ND STREET', f'{len(marq)} THEATERS', '100 FISTS', 'NO WAITING', 'NO SLEEPING'],
+             look='1950s paint, cream and red on brick, first line largest, one line under another. The number is the count of working marquees.')
 stores = [dict(real=r, name=n, sign=g, note=w) for r, n, g, w in rows(STORES, 4)]
 deuce = [dict(id='shopsign.' + i, name=n, kind=k, sign=s, window=w.split('/')) for i, n, k, s, w in rows(DEUCE, 5)]
 papers = []
@@ -361,19 +412,28 @@ for i, room, kind, where, size, text, when, hand in rows(PAPERS, 8):
     w, h = map(float, size.split('x'))
     papers.append(dict(id='paper.' + i, room=room, kind=kind, where=where, sizeM=[w, h], text=[t.replace('1∕', '1/') for t in re.split(r'(?<!\d)/|/(?!\d)', text)], when=when, hand=hand))
 
+fifth, st = [], None
+for l in FIFTH.strip().split('\n'):
+    p = l.split('|')
+    if len(p) == 1: st = l; continue
+    fifth.append(dict(id='shopsign.' + re.sub(r'[^a-z0-9]+', '_', p[0].lower().replace("'", '')).strip('_'), sign=p[0], trade=p[1], street=st, window=p[2]))
+
 OUT = {
+ 'signs_fifth.json': dict(_note=NOTE + 'Fifth and Madison Aves and E 31st St. `sign` is the name over the shop, 16 characters or fewer; `window` is a small card in the window. The department store from Fifth to Madison, 34th to 35th, is B. Alderman & Co. (brands.json).', shops=fifth),
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
  'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small.', shops=garment),
- 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
+ 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
  'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the rooms of M1 to M6. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
 }
 err = []
 def load(p): return json.load(open(os.path.join(ROOT, p)))
 known = {b['name'].lower() for b in load('content/businesses.json')['businesses']}
-names = [s['name'] for s in shops + garment + deuce]
+names = [s['name'] for s in shops + garment + deuce] + [x['sign'] for x in fifth]
+err += [f"sign long: {x['sign']}" for x in fifth if len(x['sign']) > 16] + [f"window long: {x['window']}" for x in fifth if len(x['window']) > 40]
+err += [f"name used twice: {x['sign']}" for x in fifth if x['sign'].lower() in {s['name'].lower() for s in shops + garment + deuce}]
 for n in names:
     if names.count(n) > 1 or n.lower() in known: err.append(f'name used twice: {n}')
-ids = [x['id'] for x in shops + garment + deuce + films + papers]
+ids = [x['id'] for x in fifth + shops + garment + deuce + films + papers]
 err += [f'id used twice: {i}' for i in set(ids) if ids.count(i) > 1]
 for s in shops + garment:
     if len(s['storefront']) > 36: err.append(f"storefront long: {s['storefront']}")

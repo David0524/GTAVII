@@ -67,8 +67,8 @@
       "people": [
         {
           "who": "char.odessa_pruitt",
-          "spot": "by the desk",
-          "pose": "stand",
+          "slot": "resident_lobby",
+          "pose": "sit",
           "faces": "player"
         }
       ]
@@ -641,6 +641,24 @@
         {
           "who": "char.lonnie_gage",
           "spot": "next to him",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.back_stairs",
+      "number": 8,
+      "objective": "o3a",
+      "script": "dlg.m08_stairwell",
+      "lead": "char.delphine_moore",
+      "place": "8th Ave & W 38th St",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.lonnie_gage",
+          "spot": "in her way on the sidewalk",
           "pose": "stand",
           "faces": "player"
         }
@@ -1315,7 +1333,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "at her glass office door",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
@@ -1350,7 +1368,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "across the desk",
+          "slot": "eleni_desk",
           "pose": "sit",
           "faces": "player"
         },
@@ -1921,7 +1939,7 @@
         },
         {
           "who": "char.jimmy_brannock",
-          "spot": "at the foot of the street stairs",
+          "spot": "on the landing of the street stairs",
           "pose": "stand",
           "faces": "player"
         }
@@ -2426,7 +2444,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "by the door in her traveling suit",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
@@ -2577,7 +2595,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "in the office doorway",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }

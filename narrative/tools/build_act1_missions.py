@@ -120,14 +120,14 @@ M.append({
 M.append({
  "id": "mission.contact_sheet", "title": "Contact Sheet", "number": 5, "act": 1, "chapter": 2,
  "playAs": T, "date": "1974-06-28", "durationMin": 13, "pillars": ["P1", "P2"], "giver": "char.bernard_ostrow",
- "requires": {"flags": ["flag.corwin_sold"], "notFlags": [], "act": 1, "timeWindow": ["12:20", "14:30"], "weather": ["clear", "overcast"], "dateRange": ["1974-06-27", "1974-07-04"]},
+ "requires": {"flags": ["flag.corwin_sold"], "notFlags": [], "act": 1, "timeWindow": ["08:00", "10:30"], "weather": ["clear", "overcast"], "dateRange": ["1974-06-27", "1974-07-04"]},
  "start": {"type": "talk", "who": "char.bernard_ostrow", "at": "loc.corwin_hotel",
            "note": "Bernard: 'Lisle eats at twelve-forty. Men like that always eat at twelve-forty.' He lends Teddy his late brother's camera."},
  "objectives": [
   {"id": "o1", "type": "goto", "to": "5th Ave & W 36th St", "radius": 25, "text": "Get to Fifth Ave & 36th St"},
   {"id": "o2", "type": "wait", "until": "12:40", "text": "Watch Lisle's door, Fifth & 36th"},
   {"id": "o3", "type": "follow", "target": "char.howard_lisle", "keepWithinM": 60, "text": "Tail Lisle to lunch"},
-  {"id": "o4", "type": "photo", "subject": "char.howard_lisle", "minScreenFraction": 0.08, "text": "Photograph Lisle at the counter"},
+  {"id": "o4", "type": "photo", "subject": "char.howard_lisle", "minScreenFraction": 0.08, "text": "Photograph Lisle at lunch"},
   {"id": "o5", "type": "dialogue", "script": "dlg.m05_recognition", "text": "Remember where you've seen him"},
   {"id": "o6", "type": "follow", "target": "char.howard_lisle", "keepWithinM": 70, "text": "Tail Lisle to the Hotel Pennsylvania"},
   {"id": "o7", "type": "photo", "subject": "char.carl_mayhew", "with": "char.howard_lisle", "minScreenFraction": 0.06, "text": "Photograph who Lisle meets at the hotel"}

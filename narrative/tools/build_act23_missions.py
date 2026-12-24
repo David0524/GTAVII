@@ -170,7 +170,7 @@ M.append(mission(17, "mission.the_lease", "The Lease", 2, 6, D, "1974-07-24", ("
    O("o4", "dialogue", "Talk to Mr. Varelas at his desk", script="dlg.m17_two_bankers"),
    O("o5", "switch_to", "(Nick)", character=N, cut="transition"),
    O("o6", "dialogue", "Talk to Eleni at her office door", script="dlg.m17_eleni"),
-   O("o7", "goto", "Drive Miss Moore to the shop, W 37th", to="loc.beauty_shop", radius=15),
+   O("o7", "goto", "Meet Miss Moore at the shop, W 37th", to="loc.beauty_shop", radius=15),
    O("o8", "dialogue", "Look the shop over with Miss Moore", script="dlg.m17_shop")],
   ["o2", "o4", "o5", "o7"], ["mission.cold_storage"], switch=["o5"],
   rels=rel((D, N, 1), (N, D, 1)),
