@@ -40,7 +40,7 @@ function lion(k: Kit, s: number, d: number, lod: Lod, m: number) {
     // rain keeps the tops pale, soot stays in the folds and underneath; the marble's own pink comes and goes in clouds
     const wash = 0.62 + 0.38 * Math.max(0, n[1] * 0.8 + 0.35), c = (0.2 + 0.8 * open) * wash, vein = 0.5 + 0.5 * Math.sin(X * 3.1 + H * 4.7 + Math.sin(Z * 5 + X * 2)), w = k.w(s + Z, Y + H, d + X);
     B.p.push(...w); B.n.push(...k.wd(...n)); B.uv.push(X, H); B.c.push(PINK[0] * c * (0.96 + vein * 0.1), PINK[1] * c * (1.02 - vein * 0.05), PINK[2] * c * (1.04 - vein * 0.1)); }
-  for (let i = 0; i < g.t.length; i += 3) B.idx.push(v0 + g.t[i], v0 + g.t[i + (m > 0 ? 1 : 2)], v0 + g.t[i + (m > 0 ? 2 : 1)]);
+  for (let i = 0; i < g.t.length; i += 3) B.idx.push(v0 + g.t[i], v0 + g.t[i + (m > 0 ? 2 : 1)], v0 + g.t[i + (m > 0 ? 1 : 2)]);
   paint(null, 1);
 }
 const LIFT = TERRACE_SOLID ? RISE : 0;

@@ -23,6 +23,7 @@ export const VIEWS: Record<string, { at: P3; to: P3 }> = {
   madison_42: { at: [172, 1.7, -1540], to: [90, 50, -1585] },
   sq_up: { at: [-606, 1.7, -1668], to: [-592, 20, -1790] }, sq_state: { at: [-617, 1.7, -1757], to: [-585, 13, -1757] }, sq_down: { at: [-608, 1.7, -1792], to: [-600, 22, -1650] }, sq_west: { at: [-592, 1.7, -1712], to: [-624, 12, -1690] }, sq_long: { at: [-606, 1.7, -1798], to: [-637, 13, -1830] },
   painted: { at: [-790, 1.7, -1538], to: [-818, 26, -1572] }, painted_far: { at: [-752, 1.7, -1546], to: [-822, 20, -1572] }, knell: { at: [-338, 1.7, -1455], to: [-366, 9, -1475] },
+  lion_close: { at: [-46.2, 1.75, -1481.2], to: [-49.6, 4.9, -1484.2] },
   library: { at: [-11, 1.7, -1435], to: [-70, 12, -1468] }, fifth: { at: [-11, 1.7, -1190], to: [-40, 26, -1300] }, terminal: { at: [214, 1.7, -1545], to: [290, 20, -1588] }, commodore: { at: [440, 1.7, -1538], to: [330, 24, -1575] },
 };
 const [out, time, names, port = '8811', tier = 'high', extra = ''] = process.argv.slice(2), PORT = +port, PROBE = process.env.WGPU_PROBE;
