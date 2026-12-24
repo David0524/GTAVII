@@ -16,7 +16,7 @@ import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
 import { ZONES, type Zone, DMG_P } from './gen/morphs';
 import { SLOTS, partialNormals, pw } from './gen/builder';
-import { TRUCK_CAB, PASSENGER, WHEEL_UP, CAR_FLOOR } from './gen/body';
+import { seesInside, PASSENGER, WHEEL_UP, CAR_FLOOR } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { OneMesh, VEH_ONE } from './oneMesh';
 import { SignSheet, signsOf } from './signSheet';
@@ -344,8 +344,7 @@ export class Vehicle implements Lightable {
     this.engine = new EngineSystems(this.condition, { tankL: tankLitres(spec), fuel: st.fuel, cooling: TRIM[this.trim].cooling * (this.upgrades.includes('policeEngine') ? 1.2 : 1), seed: variant.seed * 31 + 7 });
     this.engine.on((type, info) => this.emit('engine', { vehicleId: this.id, type, temp: info?.temp ?? this.engine.temp } satisfies EngineEvent));
 
-    const passenger = ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls);
-    const cabGlass = passenger || (TRUCK_CAB.has(spec.cls) && !!spec.trim.doors) || spec.cls === 'bus'; // trucks with a modelled cab; a coach's riders card
+    const cabGlass = seesInside(spec);
     const SEATS = [0x5a4632, 0x6a1e1e, 0x1f2a44, 0x2a2a2a, 0x8a7350, 0x3a4a2a];
     this.sharedOneOffs = sharesMaterials(quality);
     this.mats = createMaterialSet(quality, {

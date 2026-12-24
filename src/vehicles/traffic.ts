@@ -783,13 +783,13 @@ function at(name: string, type: 'float' | 'vec2' | 'vec3'): any {
  * LOD0, and the lamps stay only on moving traffic (the static car has none).
  */
 const VEH_MERGE = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmerge') !== '0'; } catch { return true; } })();
-/** High and Ultra: paint and glass of the traffic's near level mirror the street panorama as the close cars do (off until checked: `?vehmirror=1`). */
-const MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmirror') === '1'; } catch { return false; } })();
+/** High and Ultra: paint and glass of the traffic's near level mirror the street panorama as the close cars do (`?vehmirror=0` for the painted-on one). */
+const MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmirror') !== '0'; } catch { return true; } })();
 function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false): THREE.Material {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   PACKED = true;
-  const a = new THREE.MeshStandardNodeMaterial() as any; wearTint(a, halfAtlas);
   MIRRORED = mirrored;
+  const a = new THREE.MeshStandardNodeMaterial() as any; wearTint(a, halfAtlas);
   const f = new THREE.MeshStandardNodeMaterial() as any; fixedLook(f, halfAtlas); MIRRORED = false;
   const l = new THREE.MeshBasicNodeMaterial() as any; lampColours(l);
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.4, metalness: 0.1 });
@@ -871,7 +871,10 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   // lettering lives on the LOD0 atlas)
   const busSign: any = step(float(1.5), part).mul(step(float(2.4), p.y));
   const signK: any = mix(float(1), float(0.72), busSign);
-  m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK); // the sign box stays flat
+  // an unlit lens gives back the daylight; the colors in lampCols are its night level (brake and running colors are above 0.2)
+  const off: any = mix(step((at('instTail', 'vec3') as any).x, float(0.2)).mul(2.2), step((at('instHead', 'vec3') as any).x, float(0.9)).mul(0.9), head).mul(step(part, float(1.5)));
+  const byDay: any = float(1).add(off.mul(smoothstep(float(0.5), float(1), vehicleSkyNode())));
+  m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK).mul(byDay); // the sign box stays flat
 }
 
 /**
@@ -1180,7 +1183,7 @@ function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const faded: any = mix(ip, mix(ip, vec3(luma, luma, luma).mul(0.8).add(0.14), float(0.45)), clamp(w.z, 0, 0.85).mul(up));
   // the film is a reflection: there at a grazing look along the hood, gone from above (roofs read silver from a window)
   const film: any = pow(float(1).sub((normalView as any).dot(positionViewDirection).abs().clamp(0, 1)), float(3));
-  const paint: any = mix(faded, vec3(0.33, 0.32, 0.31), up.mul(film).mul(0.55)).mul(mix(float(1), float(0.7), up));
+  const paint: any = mix(faded, vec3(0.33, 0.32, 0.31), up.mul(film).mul(MIRRORED ? 0 : 0.55)).mul(mix(float(1), float(0.7), up));
   let tint: any = mix(vec3(1, 1, 1), vec3(0.6, 0.53, 0.45), grime.mul(0.2));
   tint = mix(tint, vec3(0.62, 0.36, 0.2), rocker.mul(0.8));
   // paint and vinyl merged in one mesh (vertex 'part' 1 = vinyl): the vinyl keeps its own colour, no wear tint, and is matte

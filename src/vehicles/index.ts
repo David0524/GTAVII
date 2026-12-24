@@ -33,7 +33,7 @@ import { StreetProps } from './props/streetProps';
 import { moddedVariant } from './mods';
 import { createStaticCar, type StaticCarOptions } from './staticCar';
 import { pinVehicleBuilds, preloadCompressedTextures, sharesMaterials } from './gen/materials';
-import { TRUCK_CAB } from './gen/body';
+import { seesInside } from './gen/body';
 import { resolve } from './registry';
 import type { TrafficInstance, VehicleClass } from '../shared/traffic';
 import { loadDecalFonts } from './gen/decals';
@@ -182,7 +182,7 @@ const structureSig = (m: (typeof MODELS)[number]) =>
  */
 const shareSig = (m: (typeof MODELS)[number]) => {
   const P = PASSENGER.has(m.cls);
-  return [P, P || (TRUCK_CAB.has(m.cls) && !!m.trim.doors) || m.cls === 'bus', P || !!m.trim.doors, m.trim.doors ?? 0,
+  return [P, seesInside(m), P || !!m.trim.doors, m.trim.doors ?? 0,
     !!m.cargo?.some((k) => k.kind === 'box' || k.kind === 'packer') || m.cls === 'stepvan' || m.cls === 'mail' || m.cls === 'bus',
     m.paint2 !== undefined, typeof m.roofColor === 'number'].join('|');
 };

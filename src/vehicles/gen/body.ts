@@ -692,7 +692,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         b.box('trim', hx, hy, hz, 0.06, 0.38, 0.22, sx * 0.25);
         b.box('glass', hx - sx * 0.032, hy, hz, 0.005, 0.34, 0.18, sx * 0.25);
       }
-    } else if ((e === 'mirrorL' || e === 'mirrorsBoth') && (lod === 0 || !PASSENGER.has(m.cls)) && !ph) {
+    } else if ((e === 'mirrorL' || e === 'mirrorsBoth') && !ph) {
       const big = !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(m.cls);
       for (const sx of e === 'mirrorsBoth' ? [-1, 1] : [-1]) {
         const x = sx * (halfW(gh.sA0) - gh.beltInset + (big ? 0.18 : 0.06));
@@ -1044,6 +1044,8 @@ function heroDetails(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, half
 const CREASE = 42;
 export const PASSENGER = new Set<ModelSpec['cls']>(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 /** Trucks with a conventional cab (separate cab doors): box trucks, refuse, fire apparatus, ambulance, ice cream. */
+/** Models one can see into: a cabin is modeled behind the glass (cars, trucks with cab doors, walk-ins with an open doorway, coaches). */
+export const seesInside = (m: ModelSpec) => PASSENGER.has(m.cls) || (TRUCK_CAB.has(m.cls) && !!m.trim.doors) || m.cls === 'bus' || !!stepRange(m);
 export const TRUCK_CAB = new Set<ModelSpec['cls']>(['boxtruck', 'garbage', 'fire', 'ladder', 'ambulance', 'icecream', 'pickup', 'van']);
 /**
  * Truck cab interior (seen through the open door and the glass): floor, back wall, inner side
@@ -1789,6 +1791,16 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
     for (const p of half.slice(0, -1).reverse()) pts.push([-p[0], p[1]]);
     const path: V3[] = pts.map(([x, ds]) => [end === 'front' ? x : -x, bp.y, Z(end === 'front' ? sEdge + ds : sEdge - ds)]);
     b.sweep(slot, path, [[0, 0], [0.03, 0.02], [0.03, h - 0.02], [0, h], [-0.06, h], [-0.06, 0]]);
+    // a passenger car's face at 5-20 m: the over-riders with their rubber, and the plate (blank: too small to read)
+    if (PASSENGER.has(m.cls)) {
+      const fz = Z(sEdge) + dir * (d + 0.03);
+      if (slot === 'chrome') for (const sx of [-1, 1]) {
+        b.box('chrome', sx * hw * 0.42, bp.y + h * 0.55, fz + dir * 0.02, 0.065, h * 1.3, 0.05);
+        b.box('rubber', sx * hw * 0.42, bp.y + h * 0.55, fz + dir * 0.048, 0.036, h * 1.05, 0.012);
+      }
+      const p = plateMounts(m, Z, null).find((q) => q.normal[2] * dir > 0);
+      if (p) b.box('indicator', p.pos[0], p.pos[1], p.pos[2], 0.3, 0.15, 0.012);
+    }
     return;
   }
   // LOD0: a rolled section swept along a smooth plan (straight along the side, an elliptical corner,

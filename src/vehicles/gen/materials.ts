@@ -1679,7 +1679,7 @@ export function trafficSlotColor(slot: Slot): number | null {
     case 'wood': return 0x6e4426;
     case 'white': return 0xe0ddd4;
     case 'headlamp': return 0xe8e4d8;
-    case 'indicator': return 0x9a5a10;
+    case 'indicator': return 0xd8842a;
     case 'reverse': return 0xd8d6d0;
     case 'gauge': return 0x26292c;
     case 'needle': return 0xd2501a;
