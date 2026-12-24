@@ -9,7 +9,7 @@ import type { Kit, MatKey } from '../kit';
 import { heightAt, terrainLoaded } from '../../../shared/terrain';
 import { Stagecraft, type V3 } from '../stage';
 
-const BRONZE: V3 = [0.12, 0.085, 0.045], BRASS: V3 = [0.55, 0.38, 0.14], CREAM: V3 = [0.82, 0.63, 0.41], DARK: V3 = [0.09, 0.065, 0.05], WOOD: V3 = [0.24, 0.12, 0.06], RED: V3 = [0.34, 0.035, 0.03];
+const BRONZE: V3 = [0.12, 0.085, 0.045], BRASS: V3 = [0.55, 0.38, 0.14], CREAM: V3 = [0.82, 0.63, 0.41], DARK: V3 = [0.09, 0.065, 0.05], WOOD: V3 = [0.24, 0.12, 0.06], RED: V3 = [0.19, 0.03, 0.028];
 
 /** `a`..`b` along the wall, the shop storey's height `top` */
 export function hotelEntrance(k: Kit, a: number, b: number, top: number, lod: 0 | 1 | 2, t: FacadeTools) {
