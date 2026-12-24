@@ -102,7 +102,7 @@ export function propFor(action: string, carry?: string | null): HandPropKind | n
   return null;
 }
 const HOLD_CROWD: Record<string, string> = { shine_shoes: 'shine', shine_customer: 'shine_customer', monte_shuffle: 'shuffle', deal_cards: 'deal', duck_cart: 'duck', queue: 'queue', watch: 'watch' };
-function stateAction(kind: string, a: AgentView): { crowd: string; near: string } | null {
+export function stateAction(kind: string, a: AgentView): { crowd: string; near: string } | null {
   const s = a.state.toLowerCase(), arch = a.archetype.toLowerCase(), moving = a.speed > 0.15;
   const bump = /^down/.test(s) || /getup|get_up|stumble|angry/.test(s);
   if (kind === 'vendor' && !bump) {
@@ -126,9 +126,11 @@ function stateAction(kind: string, a: AgentView): { crowd: string; near: string 
       stagger: { crowd: 'stumble', near: 'stumble' }, exchangedetails: { crowd: 'details', near: 'exchange_details' },
       sitstoop: { crowd: 'sit', near: 'sit_stoop' }, playcards: { crowd: 'cards', near: 'play_cards' }, watch: { crowd: 'watch', near: 'watch' },
       cooloff: { crowd: 'cooloff', near: 'cooloff' }, slumped: { crowd: 'slumped', near: 'slumped' }, sweep: { crowd: 'sweep', near: 'sweep' },
+      smoke: { crowd: 'smoke', near: 'smoke' }, talk: { crowd: 'talk', near: 'talk:neutral' }, // (readPaper: when there is a paper to hold; lean: sim has no distance to the wall)
     };
     if (ACT[act]) return ACT[act];
   }
+  if (s === 'hail' && !moving) return { crowd: 'hail', near: 'hail_cab' };
   if (s === 'drunk' && moving) return { crowd: 'walk_drunk', near: '' };
   if (/^watch/.test(s) || /monte/.test(s)) return { crowd: 'watch', near: 'watch' };
   if (moving && a.speed < 2.0 && a.carry) {
