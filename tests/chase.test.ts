@@ -22,12 +22,21 @@ test('content\'s words become a man on the street', () => {
   for (const who of ['prop.sample_hat', 'npc.pigeon_flock']) assert.equal(plan({ type: 'follow', target: who }), null);
 });
 
+test('a tail ends when he has stopped where he was going, in sight', () => {
+  /** he walks up to E at 1.4 m/s and stops `short` m from it; when does it end? */
+  const end = (seen: (t: number) => boolean, distance = 30, roll = 0) => { const o = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }, c = plan(o); for (let t = 0; t < 120; t += 0.1) { const x = Math.min(98, 60 + 1.4 * t); if (judgeChase(c, o as never, st({ x: x + roll * Math.sin(t * 6), distance, visible: seen(t) }), O, t, false) === 'done') return +(t - 38 / 1.4).toFixed(1); } return null; };
+  const at = end(() => true)!; assert.ok(at >= 1 && at < 2.2, `${at} s after he stops`); // (it ended 14 m short, with him still walking)
+  const late = end((t) => t > 32)!; assert.ok(late > 4.5 && late < 5.5, `round the corner, then in sight: ${late}`);
+  assert.ok(end(() => false, 10)! < 2.2, 'this near he need not be in plain sight'); const never = end(() => false)!; assert.ok(never > 5 && never < 26, `never in sight, and still it ends: ${never}`);
+  assert.ok(end(() => true, 30, 1.5) !== null, 'a car that rolls about on the spot');
+});
+
 test('how each ends', () => {
   const j = (o: object, s: Partial<AgentState>, p = O, t = 5, minds = false) => judgeChase(plan(o, null, minds), o as never, st(s), p, t, minds);
   const run = { type: 'chase', target: 'npc.a', catchDistanceM: 4, loseDistanceM: 120 }; assert.deepEqual([j(run, { distance: 3.9 }), j(run, { distance: 60 }), j(run, { distance: 121 })], ['done', null, 'lost']);
   const inv = { type: 'chase', invert: true, target: 'npc.a', breakDistanceM: 80, caughtDistanceM: 6 }; assert.deepEqual([j(inv, { distance: 90, visible: false }), j(inv, { distance: 90 }), j(inv, { distance: 5, closeS: 3 }), j(inv, { distance: 5, closeS: 1 }), j(inv, { state: 'lost' })], ['done', null, 'caught', null, 'done']);
   const ev = { type: 'evade', from: ['char.g'], safeZones: ['E'], seconds: 30 }; assert.deepEqual([j(ev, {}, { x: 95, z: 0 }), j(ev, {}, O), j(ev, {}, O, 30)], ['done', null, 'done']);
-  const f = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }; assert.deepEqual([j(f, { x: 95, distance: 30 }), j(f, { x: 95, distance: 70 }), j(f, { distance: 100 }), j(f, { distance: 70, unseenS: 11 }), j(f, { notice: 1 }), j(f, { notice: 1 }, O, 5, true)], ['done', null, 'lost', 'lost', null, 'spotted']);
+  const f = { type: 'follow', target: 'char.l', keepWithinM: 60, to: 'E' }; assert.deepEqual([j(f, { x: 95, distance: 30, state: 'arrived' }), j(f, { x: 95, distance: 70, state: 'arrived' }), j(f, { distance: 100 }), j(f, { distance: 70, unseenS: 11 }), j(f, { notice: 1 }), j(f, { notice: 1 }, O, 5, true)], ['done', null, 'lost', 'lost', null, 'spotted']);
   const race = { type: 'chase', target: 'npc.c', race: { to: 'E' } }; assert.deepEqual([j(race, {}, { x: 85, z: 0 }), j(race, { state: 'arrived' }), j(race, {})], ['done', 'rivalFirst', null]);
 });
 

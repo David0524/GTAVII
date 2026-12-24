@@ -218,6 +218,48 @@ test('a counter between them: the gunman spawns on the near side of it, not behi
   assert.ok(a.pos[0] < 2.0, `this side of the desk, got x ${a.pos[0].toFixed(2)}`);
 });
 
+test('close up to the counter and facing it: the gunman gets open floor to one side, not a place in the counter', () => {
+  // run pl12: Teddy at the Corwin's desk, 0.9 m from it; the man stood 1.6 m on, inside it, and 362 blows did not reach him
+  const r = rig(); r.dir[0] = 1; r.dir[1] = 0; r.dir[2] = 0;
+  r.g.world.add({ id: 'desk', c: [1.3, 0.5, 0], h: [0.4, 0.5, 2], yaw: 0, material: 'wood' });
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0); const a = [...r.g.ai.agents.values()][0];
+  assert.ok(!(a.pos[0] > 0.6 && a.pos[0] < 2 && Math.abs(a.pos[2]) < 2.2), `in the desk: ${a.pos.map((v) => v.toFixed(2))}`); assert.ok(Math.hypot(a.pos[0], a.pos[2]) > 1.3);
+});
+
+test('Mr. Hollis in his door beside the movers: their swings at Teddy do not kill him, and those of Teddy pass him by; whom the job protects can be hurt', () => {
+  const beaten = (protect?: string) => { const r = rig(), at: [number, number, number] = [0.5, 0, -0.6]; r.g.bindCast('char.walter_hollis', { pos: () => at, yaw: () => 0 }); const hp = () => r.g.healthSys.state('char.walter_hollis')?.hp ?? 0, full = hp();
+    r.g.beginCombatObjective({ id: 'o4b', mode: protect ? 'defend' : 'melee', ...(protect ? { protect, durationSec: 40 } : {}), targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]);
+    for (let i = 0; i < 30; i++) { r.g.healthSys.heal('player', 100); r.g.meleeAttack('light'); r.step(0.6); } return full - hp(); };
+  assert.equal(beaten(), 0); assert.ok(beaten('char.walter_hollis') > 0, 'the one to protect is in danger');
+});
+test('two of them take turns, and the first fights of the story can be won by one who is slow to begin', () => {
+  let won = 0; for (let n = 0; n < 10; n++) { const r = rig('char.teddy_arce', { armed: false }); for (let i = 0; i < n * 7; i++) r.g.rng.next(); let down = false; r.g.on('wasted', () => { down = true; }); const swings: number[] = []; let t = 0;
+    r.g.beginCombatObjective({ id: 'x', mode: 'melee', level: 'easy', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]); r.g.ai.on('meleeStart', () => swings.push(t));
+    for (let next = 3; t < 60 && !down && !r.g.combatObjectiveState()!.done; t += 1 / 30) { const f = [...r.g.ai.agents.values()].filter((a) => a.alive && !a.knockedOut).sort((a, b) => Math.hypot(a.pos[0] - r.pos[0], a.pos[2] - r.pos[2]) - Math.hypot(b.pos[0] - r.pos[0], b.pos[2] - r.pos[2]))[0]; if (f) { const L = Math.hypot(f.pos[0], f.pos[2]) || 1; r.dir[0] = f.pos[0] / L; r.dir[2] = f.pos[2] / L; if (t >= next && L < 2) { r.g.meleeAttack('light'); next = t + 1; } } r.step(1 / 30); }
+    if (!down) won++; for (let i = 1; i < swings.length; i++) assert.ok(swings[i] - swings[i - 1] > 1.2, `turns: ${(swings[i] - swings[i - 1]).toFixed(2)} s apart`); }
+  assert.ok(won >= 9, `won ${won} of 10`);
+});
+test('the net: a man shut in a counter, whom no blow reaches, is out on open floor after 20 s; one who can be fought is left alone', () => {
+  const r = rig(); r.g.beginCombatObjective({ id: 'x', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 1 }] }, [0, 0, 0]); const a = [...r.g.ai.agents.values()][0]; let freed = 0; r.g.on('notice', (e) => { if (e.kind === 'fighterFreed') freed++; });
+  // four walls round him, 2.6 m off
+  Object.assign(a.pos, [0, 0, -2.6]); for (const [i, c, h] of [[0, [0, 1, -2.1], [0.6, 1, 0.05]], [1, [0, 1, -3.1], [0.6, 1, 0.05]], [2, [0.55, 1, -2.6], [0.05, 1, 0.5]], [3, [-0.55, 1, -2.6], [0.05, 1, 0.5]]] as [number, [number, number, number], [number, number, number]][]) r.g.world.add({ id: `w${i}`, c, h, yaw: 0, material: 'wood' });
+  for (let t = 0; t < 15; t++) { r.g.meleeAttack('light'); r.step(1); } assert.equal(freed, 0, 'not at once'); for (let t = 0; t < 10 && !freed; t++) { r.g.meleeAttack('light'); r.step(1); } assert.equal(freed, 1);
+  let close = 99; r.step(5, 1 / 30, () => { close = Math.min(close, Math.hypot(a.pos[0], a.pos[2])); }); assert.ok(close < 1.6, `he comes: ${close.toFixed(1)} m`);
+  const q = rig(); q.g.beginCombatObjective({ id: 'x', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]); q.g.on('notice', (e) => { if (e.kind === 'fighterFreed') freed++; }); for (let t = 0; t < 40; t++) q.step(1); assert.equal(freed, 1, 'nobody else was moved');
+});
+
+test('two movers in a corridor: on its floor, not in its walls, facing him, and they come to him who stands still', () => {
+  // M2's corridor in small: 1.7 m wide, 46 m up, shut at one end 2 m behind him
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const r = rig(); r.pos[1] = 46; r.dir[0] = dx; r.dir[2] = dz; const W = r.g.world, wall = (id: string, c: [number, number, number], h: [number, number, number]) => W.add({ id, c, h, yaw: 0, material: 'brick' });
+    wall('floor', [8, 45.9, 0], [11, 0.1, 0.85]); wall('n', [8, 47.5, -1.05], [11, 1.6, 0.2]); wall('s', [8, 47.5, 1.05], [11, 1.6, 0.2]); wall('w', [-2.2, 47.5, 0], [0.2, 1.6, 1]); wall('box', [3, 46.6, -0.6], [0.4, 0.6, 0.25]);
+    r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]); const A = [...r.g.ai.agents.values()]; assert.equal(A.length, 2);
+    for (const a of A) { assert.ok(Math.abs(a.pos[2]) < 0.6 && a.pos[0] > -1.8, `in the corridor: ${a.pos.map((v) => v.toFixed(2))}`); assert.ok(Math.abs(a.pos[1] - 46) < 0.05); assert.ok(!(Math.abs(a.pos[0] - 3) < 0.6 && a.pos[2] < -0.1), 'in the box'); assert.ok(Math.hypot(a.pos[0], a.pos[2]) >= 0.9); assert.ok(-Math.sin(a.yaw) * -a.pos[0] + -Math.cos(a.yaw) * -a.pos[2] > 0, 'faces him'); }
+    assert.ok(Math.hypot(A[0].pos[0] - A[1].pos[0], A[0].pos[2] - A[1].pos[2]) > 0.5, 'not in each other');
+    let close = 99; r.step(6, 1 / 30, () => { for (const a of A) close = Math.min(close, Math.hypot(a.pos[0] - r.pos[0], a.pos[2] - r.pos[2])); }); assert.ok(close < 1.6, `nearest ${close.toFixed(1)} m`);
+  }
+});
+
 test('a nervous stick-up man still holds you up: low morale does not send him off to cover', () => {
   const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
   r.g.addCover('outside', [0, 0.65, -9], [2.3, 0.65, 0.9], 0); // cover he could reach, away from the player
@@ -287,4 +329,24 @@ test('beaten and giving up: he backs off a step or two and goes down on the floo
   const r = rig(), p = (r.g as unknown as { player: { position(): [number, number, number] } }).player.position(); r.g.beginCombatObjective(M1_STICKUP, [p[0] + 3, p[1], p[2]], 0, true);
   const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; a.pos[0] = p[0] + 0.3; a.pos[2] = p[2]; a.holdUp = false; a.state = 'surrender'; for (let i = 0; i < 60; i++) r.step(0.1);
   assert.equal(a.state, 'surrender'); const d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]); assert.ok(d > 1.4 && d < 2.5, `${d} m`); assert.equal(a.stance, 'crouch'); assert.deepEqual(a.vel, [0, 0]);
+});
+
+test('running into a dead end: he gives up there instead of jogging on the spot', () => {
+  const r = rig(), g = r.g as unknown as { player: { position(): [number, number, number] }; ai: { update(dt: number, ctx: { walkable: (...n: number[]) => boolean }): void } }, p = g.player.position(); r.g.beginCombatObjective(M1_STICKUP, [p[0] + 3, p[1], p[2]], 0, true);
+  const real = g.ai.update.bind(g.ai); g.ai.update = (dt, ctx) => real(dt, { ...ctx, walkable: (_x, _z, x, z) => x < p[0] + 5 && Math.abs(z - p[2]) < 1 }); // a blind alley, its end 5 m off
+  const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; a.holdUp = false; a.state = 'flee'; for (let i = 0; i < 80; i++) r.step(0.1);
+  assert.equal(a.state, 'surrender'); assert.ok(a.pos[0] < p[0] + 5.5); assert.equal(a.stance, 'crouch'); assert.deepEqual(a.vel, [0, 0]);
+});
+
+/** two movers and a man with his fists: how long he lasts, and whether he wins */
+function brawl(level: 'easy' | 'normal' | 'hard', every: number) {
+  const r = rig('char.teddy_arce', { armed: false }); r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }], level }, [0, 0, 0], 0);
+  const men = [...r.g.ai.agents.values()], hp = () => r.g.health.get('player') as unknown as { hp: number; dead: boolean }; for (const a of men) { a.target = 'player'; a.lastKnown = [0, 0]; a.state = 'charge'; } let t = 0, sw = 0, low = 100, down = 0;
+  for (; t < 90; t += 1 / 30) { r.step(1 / 30); if (every && t - sw > every) { sw = t; const near = men.filter((a) => a.alive && !a.knockedOut && a.state !== 'surrender' && a.state !== 'flee').sort((a, b) => Math.hypot(a.pos[0], a.pos[2]) - Math.hypot(b.pos[0], b.pos[2]))[0]; if (near) { const L = Math.hypot(near.pos[0], near.pos[2]) || 1; r.dir[0] = near.pos[0] / L; r.dir[2] = near.pos[2] / L; (r.g as unknown as { melee: { attack(id: string, k: string): void } }).melee.attack('player', 'light'); } }
+    const h = hp(); low = Math.min(low, h.hp); if (h.dead || h.hp <= 0 || r.has('wasted')) { down = t; break; } if (men.every((a) => !a.alive || a.knockedOut || a.state === 'surrender' || a.state === 'flee')) return { won: true, t, low }; }
+  return { won: false, t: down || t, low };
+}
+test("a fight of the first act can be won with bare fists and lost by standing there; the last act's is another matter", () => {
+  const idle = brawl('easy', 0), idleHard = brawl('hard', 0), easy = brawl('easy', 0.6), hard = brawl('hard', 0.6);
+  assert.ok(!idle.won && idle.t > 12 && idle.t < 45, `he lasts ${idle.t.toFixed(1)} s with his hands in his pockets`); assert.ok(idleHard.t < idle.t * 0.7); assert.ok(easy.won && easy.low > 40, 'fists win'); assert.ok(!hard.won || hard.low < easy.low);
 });

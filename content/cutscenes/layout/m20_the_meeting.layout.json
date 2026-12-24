@@ -1,0 +1,1579 @@
+{
+ "id": "cut.m20_the_meeting",
+ "format": "t74-cutscene-layout",
+ "version": 1,
+ "_about": "Layout layer for content/cutscenes/m20_the_meeting.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "interior": "interior.lisle_office",
+ "anchor": {
+  "x": -1.06,
+  "z": -1052.7
+ },
+ "cast": {
+  "lisle": {
+   "cast": "char.howard_lisle",
+   "height": 1.82
+  },
+  "nick": {
+   "cast": "char.nick_varelas",
+   "height": 1.8
+  },
+  "augie": {
+   "cast": "char.augie_lomax",
+   "height": 1.75
+  },
+  "villalba": {
+   "cast": "char.hector_villalba",
+   "height": 1.72
+  },
+  "wurtz": {
+   "cast": "char.dennis_wurtz",
+   "height": 1.83
+  },
+  "marjorie": {
+   "cast": "char.marjorie_kell",
+   "height": 1.65
+  }
+ },
+ "shots": {
+  "s1": {
+   "camera": {
+    "fromGameplay": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "look": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 1,
+      "pos": [
+       5.14,
+       53.7,
+       -1052.27
+      ],
+      "look": [
+       -2.86,
+       53,
+       -1052.72
+      ],
+      "lensMm": 24,
+      "focusM": 8,
+      "fStop": 5.6
+     },
+     {
+      "t": 6,
+      "pos": [
+       4.34,
+       53.63,
+       -1052.37
+      ],
+      "look": [
+       -2.86,
+       53,
+       -1052.72
+      ],
+      "lensMm": 24,
+      "focusM": 7.4,
+      "fStop": 5.6,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "lisle": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -3.56,
+       "z": -1052.7,
+       "heading": -1.57,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "augie"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.84,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "villalba": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.34,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "augie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.09,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "wurtz": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.41,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "marjorie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.91,
+       "z": -1053.77,
+       "heading": -1.88,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   },
+   "cards": [
+    {
+     "t": 1.1,
+     "text": "Lisle & Associates · 11 AM",
+     "style": "lower",
+     "seconds": 2.8
+    }
+   ]
+  },
+  "s2": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.86,
+       53.27,
+       -1053.07
+      ],
+      "look": [
+       -3.56,
+       53.15,
+       -1052.7
+      ],
+      "lensMm": 50,
+      "focusM": 2.73,
+      "fStop": 2.8
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       -0.98,
+       53.27,
+       -1053.07
+      ],
+      "look": [
+       -3.56,
+       53.15,
+       -1052.7
+      ],
+      "lensMm": 50,
+      "focusM": 2.73,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "lisle": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -3.56,
+       "z": -1052.7,
+       "heading": -1.57,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "villalba"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.84,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "villalba": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.34,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "augie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.09,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "wurtz": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.41,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "marjorie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.91,
+       "z": -1053.77,
+       "heading": -1.88,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s3": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.81,
+       53.37,
+       -1053.02
+      ],
+      "look": [
+       -1.11,
+       53.13,
+       -1051.9
+      ],
+      "lensMm": 40,
+      "focusM": 2.05,
+      "fStop": 2.8
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       -2.76,
+       53.37,
+       -1053.02
+      ],
+      "look": [
+       -1.11,
+       53.13,
+       -1051.9
+      ],
+      "lensMm": 40,
+      "focusM": 2.05,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "lisle": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -3.56,
+       "z": -1052.7,
+       "heading": -1.57,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "augie"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.84,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "villalba": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.34,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "augie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.09,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "brow_furrow",
+       "w": 0.35,
+       "blend": 0
+      }
+     ]
+    },
+    "wurtz": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.41,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "marjorie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.91,
+       "z": -1053.77,
+       "heading": -1.88,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s4": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.46,
+       53.25,
+       -1052.87
+      ],
+      "look": [
+       -3.56,
+       53.16,
+       -1052.7
+      ],
+      "lensMm": 50,
+      "focusM": 2.11,
+      "fStop": 2.8
+     },
+     {
+      "t": 4.9,
+      "pos": [
+       -1.61,
+       53.25,
+       -1052.87
+      ],
+      "look": [
+       -3.56,
+       53.16,
+       -1052.7
+      ],
+      "lensMm": 50,
+      "focusM": 2.11,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "lisle": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -3.56,
+       "z": -1052.7,
+       "heading": -1.57,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "augie"
+       },
+       "blend": 0
+      },
+      {
+       "t": 1.8,
+       "at": {
+        "actor": "nick"
+       },
+       "blend": 0.5
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 2,
+       "name": "smile",
+       "w": 0.3,
+       "blend": 0.5
+      }
+     ]
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.84,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "villalba": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.34,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "augie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.09,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "wurtz": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.41,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "marjorie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.91,
+       "z": -1053.77,
+       "heading": -1.88,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s5": {
+   "durationSec": 2.6,
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.61,
+       53.25,
+       -1051.77
+      ],
+      "look": [
+       -1.86,
+       53.17,
+       -1053.5
+      ],
+      "lensMm": 85,
+      "focusM": 1.89,
+      "fStop": 2.8
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       -2.61,
+       53.25,
+       -1051.77
+      ],
+      "look": [
+       -1.86,
+       53.17,
+       -1053.5
+      ],
+      "lensMm": 85,
+      "focusM": 1.89,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "lisle": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -3.56,
+       "z": -1052.7,
+       "heading": -1.57,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "augie"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.84,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0.2,
+       "name": "brow_furrow",
+       "w": 0.4,
+       "blend": 0.3
+      }
+     ]
+    },
+    "villalba": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.34,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "augie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.09,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "wurtz": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.41,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "marjorie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.91,
+       "z": -1053.77,
+       "heading": -1.88,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s6": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.21,
+       53.35,
+       -1053.07
+      ],
+      "look": [
+       0.39,
+       53.13,
+       -1051.9
+      ],
+      "lensMm": 40,
+      "focusM": 1.99,
+      "fStop": 2.8
+     },
+     {
+      "t": 4,
+      "pos": [
+       -1.16,
+       53.35,
+       -1053.07
+      ],
+      "look": [
+       0.39,
+       53.13,
+       -1051.9
+      ],
+      "lensMm": 40,
+      "focusM": 1.99,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "lisle": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -3.56,
+       "z": -1052.7,
+       "heading": -1.57,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "augie"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.84,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "villalba": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.34,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "augie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.09,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "wurtz": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.41,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "augie"
+       },
+       "blend": 0
+      },
+      {
+       "t": 2.2,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0.4
+      }
+     ],
+     "lips": "auto",
+     "expr": [
+      {
+       "t": 0,
+       "name": "smirk",
+       "w": 0.5,
+       "blend": 0
+      }
+     ]
+    },
+    "marjorie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.91,
+       "z": -1053.77,
+       "heading": -1.88,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s7": {
+   "camera": {
+    "toGameplay": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.16,
+       53.33,
+       -1052.37
+      ],
+      "look": [
+       -3.96,
+       53.23,
+       -1053.04
+      ],
+      "lensMm": 50,
+      "focusM": 2.5,
+      "fStop": 5.6
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       -1.36,
+       53.33,
+       -1052.4
+      ],
+      "look": [
+       -3.96,
+       53.23,
+       -1053.06
+      ],
+      "lensMm": 50,
+      "focusM": 2.3,
+      "fStop": 5.6,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "lisle": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -3.56,
+       "z": -1052.7,
+       "heading": -1.57,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "wurtz"
+       },
+       "blend": 0
+      },
+      {
+       "t": 4,
+       "at": {
+        "actor": "nick"
+       },
+       "blend": 0.5
+      }
+     ],
+     "lips": "auto"
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.84,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "villalba": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -0.34,
+       "z": -1053.52,
+       "heading": -3.14,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "augie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -1.09,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "wurtz": {
+     "keys": [
+      {
+       "t": 0,
+       "x": 0.41,
+       "z": -1051.87,
+       "heading": 0,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "Sitting_Idle_Loop",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "lisle"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    },
+    "marjorie": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.91,
+       "z": -1053.77,
+       "heading": -1.88,
+       "y": 51.95
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "nick"
+       },
+       "blend": 0
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  }
+ }
+}

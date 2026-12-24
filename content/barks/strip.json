@@ -337,6 +337,16 @@
       "recall": "insulted"
     },
     {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Doorway. Now. Don't run, just be in the doorway."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm nobody's witness. Ask anybody. No, don't ask."
+    },
+    {
       "context": "wanted",
       "emotion": "cool",
       "text": "Turn your collar down, honey. Walk like you're bored."

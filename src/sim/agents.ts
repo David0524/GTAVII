@@ -262,7 +262,7 @@ export class MissionAgents {
     if (a.stuckT > 1.2) a.shove = 1; else if (a.shove > 0) a.shove -= h;
     if (p.goal) { p.goal.speed = Math.min(a.spec.speed ?? 9, w.state === 'wary' ? 1.9 : TAIL_PACE); p.goal.dash = a.shove > 0 || (p.state === 'waitCross' && p.timer > 10); /* (long enough: over in the first gap) */ p.goal.balked = a.stuckT > 3 ? 2 : a.stuckT > 1.8 ? 1 : 0; }
     const wp = a.spec.route?.[a.leg]; if (!wp) return;
-    if (hyp(wp.x - p.x, wp.z - p.z) < 14 || (p.state === 'hold' && !p.path.length && a.dest === a.leg)) {
+    if (hyp(wp.x - p.x, wp.z - p.z) < 14 || (p.state === 'hold' && !p.path.length && a.dest === a.leg) || (a.stuckT > 12 && hyp(wp.x - p.x, wp.z - p.z) < 25)) { // (or as near as he'll get: a crowd between him and it)
       if (a.leg + 1 < a.spec.route!.length) { a.leg++; a.planT = 0; }
       else if (a.spec.loop) { a.leg = 0; a.planT = 0; }
       else { w.state = 'arrived'; setPedGoal(this.S, p, { kind: 'act', name: 'idle' }); this.say(a, 'arrived'); return; }
@@ -512,8 +512,22 @@ function planTo(S: SimCore, p: Ped, x: number, z: number, speed: number) {
   });
   if (best >= 0) follow(S, p, best, speed, e, s);
 }
+/** weight of a metre of that gap, against metres of distance won */
+const GAP_W = 12;
+/** the least distance to someone on foot running straight at him, along the first 45 m of his way to corner `n` (search's last result) at speed v */
+function gapAlong(S: SimCore, n: number, a: Agent, v: number): number {
+  const g = S.net.g; let gap = Infinity;
+  for (let m = n; via[m] >= 0;) {
+    const e = via[m], E = g.walkEdges[e], L = S.net.walkLen[e], from = E.a === m ? E.b : E.a, c0 = cost[m] - L;
+    if (c0 < 45) for (let u = Math.min(4, L); u <= L && c0 + u < 49; u += 6) {
+      sampleAt(E.pts, S.net.walkCum[e], E.a === from ? u : L - u, tmp); gap = Math.min(gap, hyp(tmp[0] - a.tx, tmp[1] - a.tz) - 6 * (c0 + u) / v);
+    }
+    m = from;
+  }
+  return gap === Infinity ? 0 : gap;
+}
 /** Run: to the corner (40-170 m of running) furthest from the target among those he gets to first. False: none. */
-function planAway(S: SimCore, p: Ped, a: Agent, pace: number): boolean { return planRun(S, p, a, pace, false, 320) || planRun(S, p, a, pace, true, 170); } // (320: round the corner and down a crosstown block, 250 m of it)
+function planAway(S: SimCore, p: Ped, a: Agent, pace: number): boolean { return planRun(S, p, a, pace, false, 320) || planRun(S, p, a, pace, true, 320); } // (320: round the corner and down a crosstown block, 250 m of it)
 /** `gamble`: no corner he'd surely win, so any that isn't straight into their arms */
 function planRun(S: SimCore, p: Ped, a: Agent, pace: number, gamble: boolean, reach: number): boolean {
   const g = S.net.g, vt = Math.max(5.6, Math.min(12, hyp(a.tvx, a.tvz) + 1)), v = Math.max(4, pace);
@@ -545,6 +559,9 @@ function planRun(S: SimCore, p: Ped, a: Agent, pace: number, gamble: boolean, re
       let lead = hyp(N.x - lx, N.z - lz) / vt - c / v;
       if (via[m] >= 0) { const e1 = via[m], fromA = g.walkEdges[e1].b === m, L1 = S.net.walkLen[e1], u = Math.min(12, L1); sampleAt(g.walkEdges[e1].pts, S.net.walkCum[e1], fromA ? u : L1 - u, tmp); lead = Math.min(lead, hyp(tmp[0] - a.tx, tmp[1] - a.tz) / vt - (cost[m] - L1 + u) / v); }
       s += 30 * Math.max(-1.5, Math.min(1, lead));
+      // and all along the first 45 m of it: how near they'd get, running straight at him (a way that swings back across in front of them loses to any
+      // that doesn't; if every way is bad, the widest gap)
+      if (!a.tcar) s += GAP_W * Math.min(8, gapAlong(S, n, a, v) - Math.min(4, d0 * 0.6));
     }
     if (s > bs) { bs = s; best = n; }
   }

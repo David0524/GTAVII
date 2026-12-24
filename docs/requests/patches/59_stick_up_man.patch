@@ -1,0 +1,168 @@
+From e8b2d7c963a7405d5c40c56cf3d5779a94591bec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:32:44 +0000
+Subject: [PATCH] Patch 59: a hold-up's man stands at his spot, not on the
+ player, and a man's part has a man's body
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/CombatantBodies.ts               |  3 ++-
+ src/engine/MissionGlue.ts                   |  4 ++--
+ src/engine/npcSeed.ts                       | 15 +++++++++++++++
+ src/gameplay/index.ts                       |  6 ++++--
+ src/gameplay/tests/combat_objective.test.ts |  7 +++++++
+ src/main.ts                                 |  5 +++--
+ tests/npcSeed.test.ts                       | 10 ++++++++++
+ 7 files changed, 43 insertions(+), 7 deletions(-)
+ create mode 100644 src/engine/npcSeed.ts
+ create mode 100644 tests/npcSeed.test.ts
+
+diff --git a/src/engine/CombatantBodies.ts b/src/engine/CombatantBodies.ts
+index 9d6d8738..f7cb65c4 100644
+--- a/src/engine/CombatantBodies.ts
++++ b/src/engine/CombatantBodies.ts
+@@ -15,6 +15,7 @@
+  * Heading: gameplay yaw is the engine convention (forward = (-sin h, -cos h)); a Character's rest pose faces +Z, so its
+  * heading is yaw + π (main.ts faceOffset).
+  */
++import { npcSeed } from './npcSeed';
+ import * as THREE from 'three/webgpu';
+ import type { Character, CharacterDesc } from '../characters/Character';
+ import { applyHit, applyPose, type GameplayHit } from '../characters/gameplayHooks';
+@@ -84,7 +85,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
+     if (C && a.squad === C.squad) {
+       const m = /\.(\d+)\.(\d+)$/.exec(a.id), t = m ? C.waves[+m[1]]?.[+m[2]] : C.waves.flat().find((w) => w.character === a.id);
+       if (t?.character) return { seed: hashSeed(a.id), hero: t.character };
+-      if (t?.archetype) return { seed: hashSeed(a.id), archetype: t.archetype };
++      if (t?.archetype) return { seed: npcSeed(t.archetype, hashSeed(a.id)), archetype: t.archetype };
+     }
+     if (a.faction === 'police' || a.faction === 'corrupt_cop') return { seed: hashSeed(a.id), archetype: 'npc.beat_cop' };
+     return { seed: hashSeed(a.id) };
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 506e64d3..3503f402 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -160,11 +160,11 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+     stealthEnd: () => d.gameplay()?.endStealth?.(),
+     // combat objectives (gameplay d005b28a): anchor = the objective's place, else the player; heading toward the player
+     combatBegin: (o, at) => {
+-      const g = d.gameplay() as unknown as { beginCombatObjective?(o: unknown, a: [number, number, number], yaw?: number): string | null } | null;
++      const g = d.gameplay() as unknown as { beginCombatObjective?(o: unknown, a: [number, number, number], yaw?: number, exact?: boolean): string | null } | null;
+       if (!g?.beginCombatObjective) return false;
+       const p = d.player(), ax = at?.x ?? p.x, az = at?.z ?? p.z;
+       const yaw = at ? Math.atan2(-(p.x - ax), -(p.z - az)) : 0; // engine heading: forward = (-sin h, -cos h)
+-      return g.beginCombatObjective(o, [ax, at?.y ?? d.groundY?.(ax, az) ?? 0, az], yaw) !== null;
++      return g.beginCombatObjective(o, [ax, at?.y ?? d.groundY?.(ax, az) ?? 0, az], yaw, at?.y !== undefined) !== null;
+     },
+     combatState: () => (d.gameplay() as unknown as { combatObjectiveState?(): { done: boolean; failed: string | null } | null } | null)?.combatObjectiveState?.() ?? null,
+     combatEnd: () => { (d.gameplay() as unknown as { endCombatObjective?(): void } | null)?.endCombatObjective?.(); },
+diff --git a/src/engine/npcSeed.ts b/src/engine/npcSeed.ts
+new file mode 100644
+index 00000000..91868280
+--- /dev/null
++++ b/src/engine/npcSeed.ts
+@@ -0,0 +1,15 @@
++/**
++ * The body for a part the story names: the stick-up man is a man, the wife on the stoop a woman (M1's stick-up "man" came as a woman in a
++ * dotted blouse). A body's sex follows from its seed, so this takes the first seed from the given one on that fits the name; a part whose name
++ * says nothing (a shopper, a commuter) keeps its own.
++ */
++import { generateAppearance } from '../characters/body/appearance';
++
++const MAN = /(man|men|husband|boy|groom|doorman|watchman|bellhop|porter|brother_in_law|muscle|mover|mugger|snatcher|firebug)$/, WOMAN = /(woman|women|wife|girl|milliner|fit_model)$/;
++/** 1 a man, 0 a woman (Appearance.sex), null: either */
++export function sexOf(part: string): 0 | 1 | null { return WOMAN.test(part) ? 0 : MAN.test(part) ? 1 : null; }
++export function npcSeed(part: string, seed: number): number {
++  const want = sexOf(part); if (want === null) return seed;
++  for (let k = 0; k < 40; k++) { const s = (seed + k * 7919) >>> 0; if (generateAppearance(s).sex === want) return s; }
++  return seed;
++}
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index f2082435..49c9d466 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -561,7 +561,8 @@ export class Gameplay {
+    * the objective's `weapons`, and track it. Poll `combatObjectiveState()`; call `endCombatObjective()` when the
+    * mission moves on (it clears what's left standing) or on a retry. Returns the squad id, or null with no player.
+    */
+-  beginCombatObjective(o: CombatObjective, anchor: V3, yaw = 0): string | null {
++  /** `exact`: a hold-up's man stands on the anchor itself (a spot by the desk), not 3 m from it: that was the player, and he stood on his head */
++  beginCombatObjective(o: CombatObjective, anchor: V3, yaw = 0, exact = false): string | null {
+     if (!this.player) return null;
+     this.endCombatObjective();
+     const squad = `obj.${o.id ?? 'combat'}.${Math.round(this.time * 10)}`;
+@@ -578,7 +579,8 @@ export class Gameplay {
+     // spawned 3 m due 'north' of the desk, behind the lobby wall, and could never be reached)
+     const pp = this.player.position();
+     const onPlayer = Math.hypot(anchor[0] - pp[0], anchor[2] - pp[2]) < 2;
+-    if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
++    if (exact && !onPlayer && o.mode === 'takedown') { const dx = anchor[0] - pp[0], dz = anchor[2] - pp[2], L = Math.hypot(dx, dz); yaw = Math.atan2(-dx, -dz); anchor = [anchor[0] - (dx / L) * 3, anchor[1], anchor[2] - (dz / L) * 3]; }
++    else if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
+     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0, onPlayer: onPlayer && o.mode !== 'takedown' };
+     this.spawnWave();
+     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
+diff --git a/src/gameplay/tests/combat_objective.test.ts b/src/gameplay/tests/combat_objective.test.ts
+index 735fced9..bd676dbb 100644
+--- a/src/gameplay/tests/combat_objective.test.ts
++++ b/src/gameplay/tests/combat_objective.test.ts
+@@ -275,3 +275,10 @@ test('upstairs fights stay upstairs: movers on the Corwin 11th floor keep its he
+   r.g.meleeAttack('light'); r.step(0.6);
+   assert.ok(hits >= 1, 'and a punch lands on the same floor');
+ });
++
++test('a hold-up with a spot of its own: the man stands on it, facing the player, not on top of him', () => {
++  for (const at of [[3, 0, 0], [0, 0, -3.8], [-2.5, 0, 2.5]] as [number, number, number][]) {
++    const r = rig(); const p = (r.g as unknown as { player: { position(): [number, number, number] } }).player.position(), spot: [number, number, number] = [p[0] + at[0], p[1], p[2] + at[2]]; r.g.beginCombatObjective(M1_STICKUP, spot, 0, true);
++    const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; assert.ok(Math.hypot(a.pos[0] - spot[0], a.pos[2] - spot[2]) < 0.05, `${a.pos} for ${spot}`);
++  }
++});
+diff --git a/src/main.ts b/src/main.ts
+index 30e9e74c..9579dbba 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -33,6 +33,7 @@ import { SignalHeads } from './world/SignalHeads';
+ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
+ import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
+ import { followStep } from './engine/companionFollow';
++import { npcSeed } from './engine/npcSeed';
+ import { FrameGuard } from './engine/FrameGuard';
+ import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
+ /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
+@@ -553,7 +554,7 @@ async function main() {
+     prebuilt.start(castId);
+   };
+   /** a prebuilt body for castId (taken: the next ask builds anew), else a staged build */
+-  const castBody = (castId: string, seed: number, signal: AbortSignal): Promise<Spawned> => prebuilt?.take(castId, signal) ?? spawnStaged(castId.startsWith('npc.') ? { seed, archetype: castId } : { seed, hero: castId }, signal);
++  const castBody = (castId: string, seed: number, signal: AbortSignal): Promise<Spawned> => prebuilt?.take(castId, signal) ?? spawnStaged(castId.startsWith('npc.') ? { seed: npcSeed(castId, seed), archetype: castId } : { seed, hero: castId }, signal);
+   // (prebuilt exists only once castReady has run, which needs the UI: uiRef is set by then; ?. skips the arguments before)
+   setInterval(() => prebuilt?.sweep(5000, uiRef.ui?.state === 'play'), 5000);
+   let leadBuild: AbortController | null = null;
+@@ -1217,7 +1218,7 @@ async function main() {
+   const inRoom = (room: string, s: { x: number; y: number; z: number }) => !HERO_CHILDREN[room] || HERO_CHILDREN[room] === room || interiors?.inside(s.x, s.y + 0.1, s.z)?.unit === room;
+   const castStage = createCastStage({
+     ready: () => !!chars,
+-    spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: 7, archetype: who }, signal)) as unknown as Promise<StageBody>,
++    spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
+     bind: (who, ch) => castBodies.add(who, ch),
+     // a room of a bigger building has only its own slots and doors: the street door of the Corwin is not on its 11th floor
+     slots: (room, cell) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => (cell ? interiors?.inside(s.x, s.y + 0.1, s.z)?.cell === cell : inRoom(room, s))) as never,
+diff --git a/tests/npcSeed.test.ts b/tests/npcSeed.test.ts
+new file mode 100644
+index 00000000..1c1f92d5
+--- /dev/null
++++ b/tests/npcSeed.test.ts
+@@ -0,0 +1,10 @@
++/** The story's parts have the body their name says. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { generateAppearance } from '../src/characters/body/appearance';
++import { npcSeed, sexOf } from '../src/engine/npcSeed';
++
++test('the stick-up man is a man, the stoop wife a woman, whatever the seed; a shopper keeps his own', () => {
++  for (let s = 1; s < 60; s++) { assert.equal(generateAppearance(npcSeed('npc.stickup_man', s)).sex, 1); assert.equal(generateAppearance(npcSeed('npc.stoop_wife', s)).sex, 0); assert.equal(npcSeed('npc.shopper', s), s); }
++  assert.equal(sexOf('npc.served_man'), 1); assert.equal(sexOf('npc.woman'), 0); assert.equal(sexOf('npc.beat_cop'), null);
++});
+-- 
+2.43.0
+

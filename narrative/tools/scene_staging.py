@@ -32,7 +32,7 @@ ROWS = """
 5 o0 | loc.corwin_hotel | bernard_ostrow: by the street door, a camera round his neck, stand
 5 o5 | loc.lisle_luncheonette | -
 5 o7b | loc.hotel_pennsylvania | -
-6 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; tina_mercado: at the back table, sit
+6 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; tina_mercado: slot:tina_table, sit
 6 o3 | loc.hotel_pennsylvania | claudette_bijou: at the staff entrance on W 33rd, stand
 6 o5 | 8th Ave & W 38th St | jimmy_brannock: beside his car at the curb, stand; lonnie_gage: against the car, lean
 6 o5c | 8th Ave & W 38th St | tina_mercado: beside the player, stand

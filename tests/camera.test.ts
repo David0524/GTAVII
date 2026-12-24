@@ -286,3 +286,12 @@ test('handoff: a post filling the left frame edge near the lens turns the camera
   const c2 = make(ph2); c2.snap(feet, 0); for (let i = 0; i < 90; i++) c2.update(DT, feet, loco());
   assert.equal(c2.debug.lensTurns, 0);
 });
+
+test('at a counter with a pillar behind one shoulder: the arm finds the open floor behind him, and goes back to the shoulder in the open', async () => {
+  // the Corwin's desk, in small: the wall of the cage 0.5 m to his right, a pillar 1.2 m behind his right shoulder, four metres of floor behind him
+  const ph = await Physics.create(); box(ph, 1.0, 1.5, 0, 0.5, 1.5, 3); box(ph, 0.45, 1.5, 1.6, 0.3, 1.5, 0.3); ph.world.step();
+  const cam = make(ph), at = { x: 0, y: 0, z: 0 }; cam.snap(at, 0); let last = cam.camera.position.clone(), jump = 0;
+  for (let i = 0; i < 240; i++) { cam.update(DT, at, loco()); if (i > 60) jump = Math.max(jump, cam.camera.position.distanceTo(last)); last = cam.camera.position.clone(); assert.ok(!solidAt(ph, cam.camera.position, 0.1), `the lens in something at step ${i}`); }
+  assert.ok(cam.debug.arm > 2.5, `arm ${cam.debug.arm.toFixed(2)} (${cam.debug.armBy})`); assert.ok(jump < 0.12, `a jump of ${jump.toFixed(2)} m`);
+  const open = { x: -9, y: 0, z: -9 }; for (let i = 0; i < 240; i++) cam.update(DT, open, loco()); assert.ok(cam.shoulder > 0.7, `shoulder ${cam.shoulder.toFixed(2)}`);
+});

@@ -14,7 +14,7 @@ const missions = new Map(['content/missions', 'content/side'].flatMap((dir) => f
 /** the screening ends either of two side stories */
 const TWICE = new Set(['side_screening']);
 /** written, not staged yet: these stay spoken dialogue (index.ts isBlocked); take one out when its layout lands */
-const UNBLOCKED = ['m06_payout_table', 'm12_lunch_counter', 'm15_vault_door', 'm18_the_count', 'm20_the_meeting', 'm25_the_car', 'm29_the_choice'];
+const UNBLOCKED: string[] = [];
 const load = (id: string) => {
   const lay = `content/cutscenes/layout/${id}.layout.json`;
   return applyLayout(J<Cutscene>(`content/cutscenes/${id}.json`), fs.existsSync(lay) ? J<CutsceneLayout>(lay) : null).scene;

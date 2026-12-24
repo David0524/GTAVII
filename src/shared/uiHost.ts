@@ -190,7 +190,7 @@ export interface ActorHost {
  */
 export interface PostHost {
   set(p: { dofFocusM?: number; fStop?: number; focalMm?: number; grain?: number; weave?: number; letterbox?: number;
-    halation?: number; exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: import('../cinematics/schema').FilmGrade }): void;
+    halation?: number; exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: import('../cinematics/schema').FilmGrade; /** a cut: exposure jumps with it */ cut?: boolean }): void;
   reset?(): void;
 }
 

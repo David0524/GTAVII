@@ -59,7 +59,7 @@ export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number
     // lens: within the type's home range (a zoom may leave it by up to 1.6x)
     if (k) {
       const [lo, hi] = LENS[k], ls = keys.map((q) => q.lensMm ?? s.lensMm ?? 35);
-      const bad = ls.find((l) => l < lo / 1.15 || l > hi * 1.6);
+      const bad = ls.find((l) => l !== s.lensMm && (l < lo / 1.15 || l > hi * 1.6)); // the lens the script names is the script's call (m25: 28 mm from a back seat)
       if (bad !== undefined) add('error', 'lens', `${k} at ${bad} mm (home ${lo}–${hi} mm)`);
       if (Math.max(...ls) / Math.min(...ls) > 1.6) add('warn', 'zoom', `zoom ratio ${(Math.max(...ls) / Math.min(...ls)).toFixed(2)}× (max 1.6×)`);
       // holds
@@ -69,7 +69,7 @@ export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number
     shortRun = s.durationSec && s.durationSec < 3 ? shortRun + 1 : 0;
     if (shortRun >= 3) add('warn', 'pace', 'three cuts in a row under 3 s');
     // height: people at eye level
-    const floors = cast.map((c) => keysOf(s.actors?.[c])[0]?.y).filter((y): y is number => typeof y === 'number');
+    const floors = cast.map((c) => { const y = keysOf(s.actors?.[c])[0]?.y, seat = JSON.stringify(s.actors?.[c] ?? null).includes('"Driving_Loop"'); return y !== undefined && seat ? y - 0.62 : y; /* a car seat's y is the hips */ }).filter((y): y is number => typeof y === 'number');
     if (k && k !== 'wide' && k !== 'insert') for (const q of keys) { const h = q.pos[1] - (floors.length ? Math.min(...floors) : groundAt(q.pos[0], q.pos[2])); if (h < 1.0 || h > 2.3) { add('warn', 'height', `camera ${h.toFixed(2)} m above the ground on a ${k}`); break; } }
     // 180° line between the first two cast members present in the shot, at the shot's midpoint
     const present = cast.filter((c) => keysOf(s.actors?.[c]).length);

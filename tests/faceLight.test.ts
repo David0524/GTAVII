@@ -1,7 +1,7 @@
 /** Cutscene face light: on the source's side, in front of the face, brighter for darker skin and the same at any exposure. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { faceLights, keyAngle, faceTarget, skinOf, KEY_M, type Face } from '../src/cinematics/faceLight';
+import { faceEV, faceLights, keyAngle, faceTarget, skinOf, KEY_M, type Face } from '../src/cinematics/faceLight';
 
 const face = (skin = 0.4, x = 0): Face => ({ eye: [x, 1.6, 0], fwd: [0, 1], skin });
 const lens: [number, number, number] = [0.6, 1.6, 1.6], DEG = Math.PI / 180;
@@ -15,7 +15,7 @@ test('the key comes from the side the source is on, never flat on or behind', ()
 });
 test('dark skin gets more light and still comes out darker; exposure cancels out', () => {
   const c = (skin: number, exp = 1) => faceLights([face(skin)], lens, { az: 0.7, el: 0.5 }, [1, 1, 1], exp).key.candela;
-  assert.ok(c(0.06) > 1.8 * c(0.4)); assert.ok(faceTarget(0.06) < faceTarget(0.4) && faceTarget(0.06) > 0.28 * faceTarget(0.4));
+  const both = (k: number) => { const q = faceLights([face(k)], lens, { az: 0.7, el: 0.5 }, [1, 1, 1], 1); return q; }; assert.ok(both(0.06).key.candela > c(0.4) * 1.1 && both(0.06).fill.candela / both(0.06).key.candela > 1.8 * (both(0.4).fill.candela / both(0.4).key.candela), 'more of it from the fill'); assert.ok(both(0.06).key.colour[2] < 0.75 * both(0.4).key.colour[2], 'and warmer'); assert.ok(faceEV(0.05, false) > faceEV(0.05, true) && faceEV(0.45, true) === 0); assert.ok(faceTarget(0.06) < faceTarget(0.4) && faceTarget(0.06) > 0.28 * faceTarget(0.4));
   assert.ok(Math.abs(c(0.4, 2) * 2 - c(0.4, 1)) < 1e-9); assert.ok(skinOf('#3a2216') < 0.05 && skinOf('#d6b09a') > 0.4);
 });
 test('a two-shot is lit for the darker face, from the lens side', () => {

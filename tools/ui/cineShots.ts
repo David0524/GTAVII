@@ -3,6 +3,7 @@
  *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop] [--flag flag.ledger_kept=true …] [--choice 1]
  * --choice N picks option N at every choice hold ahead of time (cinema.pick), so that branch's shots are filmed; a choice
  * hold itself is filmed by playing into it until the list is on screen (seeking alone never opens the list).
+ * --low films the Low tier at the desktop size (gameplay's bot plays there).
  * --size phone stands in iPhone 13 landscape safe-area insets (47 px each side, 21 px bottom); --no-safe drops them.
  * --nohide turns the cutscene's occupant hide off (cutsceneSet(null) each frame: judge the crowd itself); --frac F films
  * each shot F of the way in (default 0.55; 0 is its first frame). --player x,y,z stands the player there before the scene
@@ -47,7 +48,7 @@ await withServer(async (base) => {
   // doesn't render: so the scene runs while the rig waits for links.pending() to reach 0, and the still is taken running.
   // (?asynclink=0, --synclinks, turns the tracker off: pending reads 0 at once while one frame blocks for minutes on
   // SwiftShader links, and the screenshot caught the last presented frame, the gameplay camera)
-  await page.goto(`${base}/?title=0&quality=${size === 'phone' ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}${sceneTime ? `&time=${sceneTime}` : ''}${args.includes('--synclinks') ? '&asynclink=0' : ''}${args.includes('--url') ? args[args.indexOf('--url') + 1] : ''}`);
+  await page.goto(`${base}/?title=0&quality=${size === 'phone' || args.includes('--low') ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}${sceneTime ? `&time=${sceneTime}` : ''}${args.includes('--synclinks') ? '&asynclink=0' : ''}${args.includes('--url') ? args[args.indexOf('--url') + 1] : ''}`);
   // start the scene once the real cast can spawn (the characters factory loads after the title; in play it's long ready)
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));
@@ -67,6 +68,8 @@ await withServer(async (base) => {
     }
     if (L?.anchor && !L.interior) { await page.evaluate(([x, z]) => { const T = (window as any).__T74; T.player.teleport(x + 2, T.player.pos.y + 2, z + 2, 0); }, [L.anchor.x, L.anchor.z]); await page.waitForTimeout(12000); log('player at the scene', L.anchor.x, L.anchor.z); }
   }
+  // --recast delphine=char.odessa_pruitt: another member of the cast plays the part (one shot, one light, six faces)
+  if (args.includes('--recast')) { const [who, cast] = args[args.indexOf('--recast') + 1].split('='); await page.evaluate(`(() => { const A = window.__T74.ui.cinema.host.actors, s = A.spawn.bind(A), p = A.preload?.bind(A); A.spawn = (id, c, q) => s(id, id === '${who}' ? '${cast}' : c, q); if (p) A.preload = (ids) => p([...ids, '${cast}']); })()`); log('recast', who, cast); }
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   // this scene, running: the opening's timeline is still there, and a scene that starts after setPaused(false) starts paused
   await page.waitForFunction((sid) => { const c = (window as any).__T74?.ui?.cinema; return c?.playing && c.tl && c.cam && c.scene?.id === `cut.${sid}`; }, id, { timeout: 240_000, polling: 200 });

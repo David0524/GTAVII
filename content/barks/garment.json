@@ -408,6 +408,16 @@
       "recall": "insulted"
     },
     {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Take the coat! It's a sample! It's only got one sleeve!"
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Behind the rack. Breathe like a dress."
+    },
+    {
       "context": "wanted",
       "emotion": "dry",
       "text": "Cops on the block. Everybody look like you're measuring something."

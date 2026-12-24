@@ -1,0 +1,15 @@
+/** The scene camera's side: room for the lens, sight of the other, and him inside the picture. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { frameSide, inFull } from '../src/engine/sceneFrame';
+
+const lead = { x: 0, y: 0, z: 0 }, other = { x: 0, y: 0, z: -1.3 };
+test('open floor: a little to one side, the nearer one, with room and sight', () => { const a = frameSide(() => null, lead, other, 0.3), b = frameSide(() => null, lead, other, -0.3); assert.ok(a.clear && a.arm === 3 && a.k > 0.2 && a.k < 0.9, JSON.stringify(a)); assert.ok(b.k < 0); });
+test('a wall behind on that side: the other side; a side that jammed is not taken again', () => {
+  const wall = (x: number, _y: number, _z: number, dx: number, _dy: number, _dz: number, len: number) => (dx > 0.05 ? Math.min(len, 0.4) : null) as number | null; assert.ok(frameSide(wall, lead, other, 0.3).k < 0); const k = frameSide(() => null, lead, other, 0.3).k; assert.notEqual(frameSide(() => null, lead, other, 0.3, [k]).k, k);
+});
+test('a tiny room, half a metre behind him everywhere: he is still in the picture, not out of it to the side', () => { const q = frameSide((_x, _y, _z, _dx, dy, _dz, len) => (dy > 0 ? Math.min(len, 0.6) : null), lead, other, 0.3); assert.ok(q.clear, JSON.stringify(q)); assert.ok(Math.abs(q.k) < 1); });
+test('in full: on open floor yes; half behind a pillar, or past one the lead looks round, no', () => {
+  const post = (x0: number, x1: number, z0: number, z1: number) => (x: number, _y: number, z: number, dx: number, _dy: number, dz: number, len: number) => { let t0 = 0, t1 = len; for (const [o, d, a, b] of [[x, dx, x0, x1], [z, dz, z0, z1]]) { if (Math.abs(d) < 1e-9) { if (o < a || o > b) return null; continue; } let p = (a - o) / d, q = (b - o) / d; if (p > q) [p, q] = [q, p]; t0 = Math.max(t0, p); t1 = Math.min(t1, q); } return t0 <= t1 ? t0 : null; };
+  const him = { x: 0, y: 0, z: -3 }; assert.ok(inFull(() => null, lead, him)); assert.ok(!inFull(post(0.1, 0.6, -1.8, -1.3), lead, him)); assert.ok(!inFull(post(-0.3, 0.3, -1.8, -1.3), lead, him)); assert.ok(inFull(post(4, 5, -1.8, -1.3), lead, him));
+});

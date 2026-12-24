@@ -24,6 +24,12 @@ const falloff = (d: number) => { const w = 1 - (d / REACH) ** 4; return (w * w) 
 export const faceTarget = (skin: number) => 0.15 * (clamp(skin, 0.03, 0.6) / 0.45) ** 0.62;
 const irradiance = (skin: number, exposure: number) => (Math.PI * faceTarget(skin)) / (clamp(skin, 0.03, 0.6) * Math.max(0.05, exposure));
 
+/** 0 for pale and olive skin, 1 for the darkest. Dark skin reflects little and shines as much as any other, so a white key
+ *  reads as gray film on it (oversight: Odessa and Hollis turned ashen). The darker the face: a warmer key and less of it,
+ *  more of the light from the fill, and a little exposure for the rest. */
+export const depth = (skin: number) => clamp((0.22 - skin) / 0.17, 0, 1);
+/** Stops of exposure a close-up gets on top of its light; `lit` false (Low has no spare light): exposure does the whole job. */
+export const faceEV = (skin: number, lit: boolean) => (lit ? 0.3 : 0.6) * depth(skin) + (lit ? 0 : 0.45);
 /** Key bearing off the face's own forward: the source's side, 28..58 degrees round and 20..40 up. No source: the side away from the lens. */
 export function keyAngle(f: Face, lens: V3, src: V3 | null): { az: number; el: number } {
   const bearing = (p: V3) => { const x = p[0] - f.eye[0], z = p[2] - f.eye[2]; return Math.atan2(f.fwd[0] * z - f.fwd[1] * x, f.fwd[0] * x + f.fwd[1] * z); };
@@ -40,15 +46,16 @@ export function faceLights(faces: Face[], lens: V3, a: { az: number; el: number 
   const E = irradiance(Math.min(...faces.map((f) => f.skin)), exposure) * 2 ** ev, f0 = faces[0].fwd;
   // two people face each other: the pair is lit from the lens's side of the line between them
   const L = Math.hypot(lens[0] - mid[0], lens[2] - mid[2]) || 1, toLens: [number, number] = [(lens[0] - mid[0]) / L, (lens[2] - mid[2]) / L];
+  const dark = depth(Math.min(...faces.map((f) => f.skin))), WARM = [1, 0.74, 0.52];
   const base = n > 1 ? toLens : f0, az = n > 1 ? clamp(a.az, -40 * DEG, 40 * DEG) : a.az;
   const turn = (d: [number, number], r: number): [number, number] => [d[0] * Math.cos(r) - d[1] * Math.sin(r), d[0] * Math.sin(r) + d[1] * Math.cos(r)];
   const place = (d: [number, number], el: number, m: number): V3 => [mid[0] + d[0] * Math.cos(el) * m, mid[1] + Math.sin(el) * m, mid[2] + d[1] * Math.cos(el) * m];
   const kd = Math.min(1.7, KEY_M + spread * 0.7), far = Math.hypot(kd, spread);
-  const soft = colour.map((c) => 0.35 + 0.65 * c) as [number, number, number]; // skin stays skin: a third of the source's tint is let go
+  const soft = colour.map((c, i) => (0.35 + 0.65 * c) * (1 - 0.75 * dark) + WARM[i] * 0.75 * dark) as [number, number, number]; // skin stays skin: a third of the source's tint is let go
   const max = Math.max(...soft), k = soft.map((c) => c / max) as [number, number, number], lum = 0.21 * k[0] + 0.72 * k[1] + 0.07 * k[2];
   return {
-    key: { at: place(turn(base, az), a.el, kd), candela: E / falloff(far) / lum, colour: k },
-    fill: { at: place(turn(toLens, -Math.sign(az || 1) * 15 * DEG), 8 * DEG, kd), candela: (E * 0.28) / falloff(far), colour: [1, 0.97, 0.93] },
+    key: { at: place(turn(base, az), a.el, kd), candela: (E * (1 - 0.5 * dark)) / falloff(far) / lum, colour: k },
+    fill: { at: place(turn(toLens, -Math.sign(az || 1) * 15 * DEG), 8 * DEG, kd), candela: (E * (0.28 + 0.12 * dark)) / falloff(far), colour: [1, 0.97 - 0.13 * dark, 0.93 - 0.23 * dark] },
   };
 }
 const v = new THREE.Vector3(), q = new THREE.Vector3();

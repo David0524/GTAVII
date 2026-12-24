@@ -45,7 +45,7 @@ export interface Shot {
   // script
   type?: string; lensMm?: number; move?: string; framing?: string; blocking?: string; beats?: string[]; notes?: string;
   // layout
-  camera?: { keys: CamKey[]; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean };
+  camera?: { keys: CamKey[]; /** the authored aim stands: a close that starts on hands is not lifted to the eyes */ free?: boolean; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean };
   /** Root keys, or a performance track (docs/CUTSCENE_PERFORMANCE.md). */
   actors?: Record<string, ActorValue>;
   dialogue?: (string | { ref: string; t?: number; seconds?: number; /** start this many seconds after the previous line STARTS, over it

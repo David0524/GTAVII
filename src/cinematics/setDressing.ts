@@ -212,7 +212,77 @@ function beer(): THREE.Object3D {
   const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.0365, 0.036, 0.008, 20), new THREE.MeshStandardMaterial({ color: 0xf3ead2, roughness: 0.95 })); foam.position.y = 0.09; g.add(foam);
   const ear = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.007, 8, 18, Math.PI), glass); ear.rotation.z = -Math.PI / 2; ear.position.set(0.038, 0.068, 0); g.add(ear); return g;
 }
-const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer };
+/** The stock count (m18): a clipboard with the ruled sheet, most of its rows struck through. Lies in local x/z, the clip at -z. */
+function clipboard(): THREE.Object3D {
+  const g = new THREE.Group(), board = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.004, 0.32), new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 0.75 })); g.add(board);
+  const tex = canvasTex(420, 580, (x) => { x.fillStyle = '#efe8d2'; x.fillRect(0, 0, 420, 580); x.fillStyle = '#2a2a30'; x.font = 'bold 24px "Courier New", monospace'; x.fillText('COLD STORAGE  COUNT', 26, 44); x.strokeStyle = 'rgba(70,90,150,0.45)';
+    x.font = 'italic 21px Georgia, serif'; ['Mink, full', 'Mink, stole', 'Persian lamb', 'Beaver', 'Fox', 'Muskrat', 'Sable', 'Seal', 'Raccoon', 'Broadtail', 'Nutria', 'Squirrel'].forEach((t, i) => { const y = 92 + i * 36; x.beginPath(); x.moveTo(20, y + 9); x.lineTo(400, y + 9); x.stroke(); x.fillStyle = '#23304e'; x.fillText(t, 26, y); x.fillText(String([140, 96, 118, 82, 74, 90, 22, 41, 60, 38, 77, 62][i]), 250, y); x.fillStyle = '#a02a20'; x.fillText(String([61, 40, 52, 38, 31, 44, 3, 17, 33, 12, 48, 33][i]), 330, y); });
+    x.strokeStyle = '#a02a20'; x.lineWidth = 4; x.strokeRect(318, 536, 76, 34); x.font = 'bold 25px Georgia, serif'; x.fillText('412', 332, 562); x.fillStyle = '#23304e'; x.fillText('900', 246, 562); });
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.205, 0.283), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); sheet.rotation.x = -Math.PI / 2; sheet.position.set(0, 0.0026, 0.012); g.add(sheet);
+  const clip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.012, 0.03), new THREE.MeshStandardMaterial({ color: 0x9a9a96, roughness: 0.35, metalness: 0.5 })); clip.position.set(0, 0.007, -0.145); g.add(clip);
+  const hold = new THREE.Group(); g.rotation.x = 0.55; hold.add(g); return hold;
+}
+/** The club's Sunday pot (m06): a japanned steel cash box, lid back, banded singles and fives inside and a squared stack beside it. Opens toward +z. */
+function cashBox(): THREE.Object3D {
+  const g = new THREE.Group(), tin = new THREE.MeshStandardMaterial({ color: 0x2f3d34, roughness: 0.45, metalness: 0.5 }), band = new THREE.MeshStandardMaterial({ color: 0xb8a070, roughness: 0.9 });
+  const tex = canvasTex(256, 108, (x) => { x.fillStyle = '#c9cdb0'; x.fillRect(0, 0, 256, 108); x.strokeStyle = '#56684c'; x.lineWidth = 5; x.strokeRect(9, 9, 238, 90); x.fillStyle = '#7f8f70'; x.beginPath(); x.ellipse(128, 54, 27, 35, 0, 0, 7); x.fill(); x.fillStyle = '#56684c'; x.font = 'bold 25px Georgia, serif'; for (const [a, b] of [[17, 33], [221, 33], [17, 93], [221, 93]]) x.fillText('5', a, b); });
+  const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), edge = new THREE.MeshStandardMaterial({ color: 0xb9bda2, roughness: 0.95 });
+  const box = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material | THREE.Material[]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); return b; };
+  box(0.29, 0.006, 0.2, 0, 0.003, 0, tin); for (const s of [-1, 1]) { box(0.29, 0.085, 0.005, 0, 0.045, s * 0.0975, tin); box(0.005, 0.085, 0.2, s * 0.1425, 0.045, 0, tin); }
+  const lid = box(0.29, 0.2, 0.012, 0, 0.18, -0.128, tin); lid.rotation.x = -0.3;
+  const bills = (x: number, z: number, y: number, h: number, r: number, strap: boolean) => { const b = box(0.156, h, 0.066, x, y + h / 2, z, [edge, edge, face, edge, edge, edge]); b.rotation.y = r; if (strap) { const s = box(0.03, h + 0.001, 0.067, x, y + h / 2, z, band); s.rotation.y = r; } };
+  bills(-0.05, -0.045, 0.006, 0.05, 0.02, true); bills(-0.05, 0.035, 0.006, 0.036, -0.03, true); bills(0.24, 0.05, 0, 0.018, 0.06, false); bills(0.25, -0.05, 0, 0.011, -0.12, false);
+  return g;
+}
+/** An egg-salad sandwich on a lunch-counter plate (m12), half of it left: two toast triangles, the filling, a pickle spear. */
+function sandwich(): THREE.Object3D {
+  const g = new THREE.Group(), M = (color: number, roughness = 0.85) => new THREE.MeshStandardMaterial({ color, roughness });
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.075, 0.014, 32), M(0xece8dc, 0.25)); plate.position.y = 0.007; g.add(plate);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.002, 6, 40), M(0x5c7a5a, 0.3)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.0145; g.add(rim);
+  const tri = new THREE.Shape(); tri.moveTo(-0.075, -0.035); tri.lineTo(0.075, -0.035); tri.lineTo(0, 0.045); tri.closePath();
+  const slice = (h: number, y: number, m: THREE.Material, k = 1) => { const b = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: h, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 2 }), m); b.rotation.x = -Math.PI / 2; b.scale.set(k, k, 1); b.position.set(0.012, y, 0.008); g.add(b); };
+  slice(0.011, 0.016, M(0xb98348)); slice(0.013, 0.03, M(0xe9d68a, 0.6), 1.05); slice(0.003, 0.045, M(0x7f9a4c, 0.7), 1.1); slice(0.011, 0.05, M(0xc08c50));
+  const pickle = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.07, 4, 10), M(0x6f7f36, 0.35)); pickle.rotation.set(Math.PI / 2, 0, 0.5); pickle.position.set(-0.066, 0.021, 0.012); g.add(pickle);
+  return g;
+}
+/** Calloway's accordion file (m12): red-brown fiber, three pockets fanned, a tied string. Lies in x/z, mouth toward -z. */
+function accordionFile(): THREE.Object3D {
+  const g = new THREE.Group(), fiber = new THREE.MeshStandardMaterial({ color: 0x7c4430, roughness: 0.9 }), paper = new THREE.MeshStandardMaterial({ color: 0xe6dfc8, roughness: 0.95 });
+  const box = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); };
+  for (let i = 0; i < 4; i++) box(0.31, 0.003, 0.235, 0, 0.0015 + i * 0.013, i * 0.004, fiber); for (let i = 0; i < 3; i++) box(0.285, 0.009, 0.22, 0.004 - i * 0.003, 0.008 + i * 0.013, -0.012 + i * 0.005, paper);
+  box(0.005, 0.003, 0.24, 0, 0.043, 0.012, paper); return g;
+}
+/** The vault's ice (m15): `state` 300-pound blocks standing on the sidewalk, sawdust under them; cold vapor hangs over them (sprites). */
+function iceBlocks(state?: string): THREE.Object3D {
+  const g = new THREE.Group(), ice = new THREE.MeshStandardMaterial({ color: 0xbfd8e2, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.82, emissive: 0x0a1418 });
+  const n = Number(state) || 5, at = [[0, 0.28, 0, 0.05], [0.62, 0.28, 0.05, -0.12], [0.3, 0.84, 0.02, 0.2], [-0.62, 0.28, 0.1, 0.3], [1.25, 0.28, -0.05, 0.1]];
+  for (const [x, y, z, r] of at.slice(0, n)) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.55, 0.28), ice); b.position.set(x, y, z); b.rotation.y = r; g.add(b); }
+  const soft = canvasTex(128, 128, (x) => { x.clearRect(0, 0, 128, 128); const r = x.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(255,255,255,0.5)'); r.addColorStop(0.5, 'rgba(255,255,255,0.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 128, 128); });
+  const vapor = new THREE.MeshStandardMaterial({ map: soft, color: 0xdfe8ee, transparent: true, opacity: 0.3, depthWrite: false, roughness: 1, side: THREE.DoubleSide });
+  for (let i = 0; i < 9; i++) { // lit planes, not sprites: the headlamps make the vapor
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), vapor), x = -0.8 + (i * 0.79) % 2.4, z = -0.5 + (i * 0.37) % 1.0; m.position.set(x, 0.9 + (i % 3) * 0.28, z); m.rotation.y = i * 1.1; m.userData.fx = true;
+    m.onBeforeRender = () => { const t = performance.now() / 1000 + i * 1.7; m.matrixWorld.elements[13] = m.parent!.matrixWorld.elements[13] + m.position.y + Math.sin(t * 0.5) * 0.14; }; g.add(m);
+  }
+  return g;
+}
+/** Rain round a parked car (m25): falling streaks in a box about the prop, none over the car's own footprint (the cabin stays
+ *  dry; +z of the prop is its long axis). Two stacked copies slide down and wrap, so nothing is rebuilt. state = brightness. */
+const RAIN = { half: 13, high: 7, n: 2600, speed: 8.5, car: [1.1, 3.1] };
+function rain(state?: string): THREE.Object3D {
+  const { half, high, n, speed, car } = RAIN, pos: number[] = [], idx: number[] = []; let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < n; i++) {
+    const x = (rnd() * 2 - 1) * half, z = (rnd() * 2 - 1) * half, y = rnd() * high, l = 0.16 + rnd() * 0.22, w = 0.0022, a = rnd() * Math.PI; if (Math.abs(x) < car[0] && Math.abs(z) < car[1]) continue;
+    const cx = Math.cos(a) * w, cz = Math.sin(a) * w, lean = 0.05 * l;
+    for (const up of [0, high]) { const k = pos.length / 3; pos.push(x - cx, y + up, z - cz, x + cx, y + up, z + cz, x + cx + lean, y + up + l, z + cz, x - cx + lean, y + up + l, z - cz); idx.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.62, 0.7, 0.85).multiplyScalar(Number(state) || 0.12), transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
+  m.name = 'cine-rain'; m.frustumCulled = false; m.userData.fx = true;
+  m.onBeforeRender = () => { m.matrixWorld.elements[13] = m.parent!.matrixWorld.elements[13] - ((performance.now() / 1000) * speed) % high; };
+  const o = new THREE.Group(); o.add(m); return o;
+}
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer, 'prop:clipboard': clipboard, 'fx:rain': rain, 'prop:cash_box': cashBox, 'prop:sandwich': sandwich, 'prop:accordion_file': accordionFile, 'prop:ice_blocks': iceBlocks };
 
 /** Split a scene's props: the ones built here, and the rest (for the engine). */
 export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {
@@ -231,7 +301,7 @@ export function placeProps(list: CutsceneProp[], groundY: (x: number, z: number)
     const o = BUILD[p.kind]?.(p.state); if (!o) continue;
     o.position.set(p.at.x, p.at.y ?? groundY(p.at.x, p.at.z), p.at.z); o.rotation.y = p.heading ?? 0;
     if (p.shots) { o.userData.shots = p.shots; o.visible = false; }
-    o.traverse((m) => { if (!(m as THREE.Mesh).isMesh) return; (m as THREE.Mesh).castShadow = true; (m as THREE.Mesh).receiveShadow = true; });
+    o.traverse((m) => { if (!(m as THREE.Mesh).isMesh || m.userData.fx) return; (m as THREE.Mesh).castShadow = true; (m as THREE.Mesh).receiveShadow = true; });
     root.add(o);
   }
   return root;

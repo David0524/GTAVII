@@ -1,0 +1,293 @@
+From acaf9d8b5ad14cb987d8ee39d99aba9de918f139 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:30:55 +0000
+Subject: [PATCH] A word on every fail and retry; the shop and desk people have
+ their sheets
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/cinematics/content.ts     |  5 +++-
+ src/engine/CastStage.ts       |  2 +-
+ src/engine/MissionGlue.ts     |  3 +++
+ src/mission/MissionRuntime.ts | 25 ++++++++++++++++---
+ src/mission/failLines.ts      | 47 +++++++++++++++++++++++++++++++++++
+ tests/castSheets.test.ts      | 15 +++++++++++
+ tests/failLines.test.ts       | 47 +++++++++++++++++++++++++++++++++++
+ 7 files changed, 139 insertions(+), 5 deletions(-)
+ create mode 100644 src/mission/failLines.ts
+ create mode 100644 tests/castSheets.test.ts
+ create mode 100644 tests/failLines.test.ts
+
+diff --git a/src/cinematics/content.ts b/src/cinematics/content.ts
+index 715983eb..e8396838 100644
+--- a/src/cinematics/content.ts
++++ b/src/cinematics/content.ts
+@@ -14,7 +14,10 @@ const LIPSYNC = import.meta.glob<{ line: string; visemes: [number, string, numbe
+ const LIPS = new Map<string, [number, string, number][]>();
+ for (const f of Object.values(LIPSYNC)) if (f?.line && Array.isArray(f.visemes)) LIPS.set(f.line, f.visemes);
+ export function lipsync(ref: string) { return LIPS.get(ref) ?? null; }
+-const CAST = import.meta.glob<{ id: string; name: string }[]>('/content/cast/*.json', { import: 'default', eager: true });
++type CastRow = { id: string; name: string };
++// the shop, desk and side people have sheets too, in files of another shape: {characters: [...]}
++const MORE = import.meta.glob<{ characters?: CastRow[] }>(['/content/cast_service.json', '/content/cast_side.json'], { import: 'default', eager: true });
++const CAST: Record<string, CastRow[]> = { ...Object.fromEntries(Object.entries(MORE).map(([f, d]) => [f, d.characters ?? []])), ...import.meta.glob<CastRow[]>('/content/cast/*.json', { import: 'default', eager: true }) };
+ 
+ /** Every cast sheet entry (content/cast/*.json), for the characters factory's registerCast (supporting cast builds). */
+ export function castEntries(): { id: string }[] { return Object.values(CAST).flat(); }
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index ffbfc80d..08d0d6a7 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -61,7 +61,7 @@ export function openSpots(c: V3, n: number, clear: (q: V3) => boolean): V3[] {
+ 
+ export function createCastStage(d: CastStageDeps) {
+   const actors = new Set<Actor>();
+-  const slotFor = (p: StagePerson, slots: StageSlot[]) => slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === p.who.replace(/^(char|npc)\./, '')) ?? null;
++  const slotFor = (p: StagePerson, slots: StageSlot[]) => { const name = p.who.replace(/^(char|npc)\./, ''); return slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === name) ?? slots.find((s) => s.role.length > 3 && name.split('_').includes(s.role)) ?? null; }; // 'bondsman' is the place of char.bondsman_rizzo
+ 
+   /** places for a scene's people; null: not yet (the room isn't built, the street isn't loaded) */
+   const place = (s: Scene): boolean => {
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 7eb87c9f..102bbbc2 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -16,6 +16,7 @@ import { settleLine, type LineEnd } from './settleLine';
+ import type { Emitter, UiEvents } from '../shared/uiEvents';
+ import { heightAt } from '../shared/terrain';
+ import type { ActivityDef } from '../mission/activities';
++import type { FailsFile } from '../mission/failLines';
+ import { stealthFromObjective, interiorWatcher, type WatcherSpec } from '../gameplay/stealth/stealth';
+ 
+ const missionFiles = import.meta.glob('/content/missions/*.json', { eager: true, import: 'default' }) as Record<string, MissionDef>;
+@@ -23,6 +24,7 @@ const missionFiles = import.meta.glob('/content/missions/*.json', { eager: true,
+ // are begun by gameplay's activities, not here; side_content.json is an index
+ const sideFiles = import.meta.glob(['/content/side/*.json', '!/content/side/side_content.json'], { eager: true, import: 'default' }) as Record<string, MissionDef>;
+ const activitiesFile = import.meta.glob('/content/activities.json', { eager: true, import: 'default' }) as Record<string, { activities: ActivityDef[] }>;
++const failsFile = import.meta.glob('/content/fails.json', { eager: true, import: 'default' }) as Record<string, FailsFile>;
+ const placesFile = import.meta.glob('/content/places.json', { eager: true, import: 'default' }) as Record<string, { places: PlaceRec[] }>;
+ const interiorsFile = import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }) as Record<string, { interiors: { id: string; address: string; kind?: string }[] }>;
+ const dialogueFiles = import.meta.glob('/content/dialogue/*.json', { import: 'default' }) as Record<string, () => Promise<{ lines: DialogueLine[] }>>;
+@@ -145,6 +147,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+       if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
+     } : undefined,
++    fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
+     hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
+     questState: (id, st) => d.gameplay()?.questState?.(id, st),
+     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 7eb04d35..22b7239e 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -22,6 +22,7 @@ import { judgeChase, planChase, type AgentSpec, type AgentState, type Chase } fr
+ import type { Places, PlaceRec } from './places';
+ import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
+ import { buildShift, isDimNight, LATE_SHARE, specialEditions, type ActivityDef } from './activities';
++import { failLine, failReason, retryLine, type FailsFile, type Heard } from './failLines';
+ import { CarryOnGuard } from '../gameplay/integration/carryOn';
+ 
+ export interface MissionDef {
+@@ -90,6 +91,8 @@ export interface NarrativeState {
+   visits?: Record<string, number>;
+   /** repeatable jobs: when each was last finished, in minutes since 1970 */
+   jobsAt?: Record<string, number>;
++  /** fail and retry lines already heard, by pool (mission/failLines.ts) */
++  heard?: Heard;
+ }
+ 
+ /** Side pieces carry `where` instead of `start`: they begin when the player walks up (auto, 40 m). */
+@@ -131,6 +134,10 @@ export interface MissionHost {
+   clock(): { minutes: number; date: string; weather?: string };
+   /** has the active lead got this on him */
+   hasItem?(item: string): boolean;
++  /** what is said when a job fails and when it is tried again */
++  fails?: FailsFile | null;
++  /** the name people call somebody by */
++  nameOf?(id: string): string;
+   /** a room of this build by its id: the sidewalk at its street door, and whether being in it can be told; null: not built */
+   room?(id: string): { x: number; z: number; exact: boolean } | null;
+   /** the payphone nearest to a point */
+@@ -910,7 +917,7 @@ export class MissionRuntime {
+             this.combatLive = this.host.combatBegin(o, this.nudged(a, tgt));
+           }
+           const cs = this.combatLive ? this.host.combatState?.() : null;
+-          if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ?? 'They'} went down` : 'Failed'); return; }
++          if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ? this.host.nameOf?.(o.protect) ?? o.protect : 'They'} went down` : 'Failed'); return; }
+           if (!this.combatLive && a.t >= SPAWN_GIVE_UP_S) { // no fight is not a fight won: call it off, with a retry (and a skip after SKIP_AFTER)
+             console.warn(`[mission] ${a.def.id} ${o.id}: the squad could not be placed in ${a.spawnTries} more tries`); this.fail('They never showed'); return;
+           }
+@@ -1040,7 +1047,7 @@ export class MissionRuntime {
+   }
+   /** gameplay events: 'wasted' | 'arrested' */
+   fail(reason: string) {
+-    const a = this.active; if (!a) return;
++    const a = this.active; if (!a) { if (/^(wasted|arrested)$/i.test(reason)) this.sayOver(null, reason); return; }
+     const cur = this.current(); if (cur && (cur.type === 'sneak' || cur.type === 'disguise')) this.host.stealthEnd?.();
+     if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
+     this.endSystem(cur);
+@@ -1050,7 +1057,8 @@ export class MissionRuntime {
+     this.skipTo = this.failsAt.n >= SKIP_AFTER ? a.idx + 1 : null;
+     const cps = a.def.checkpoints ?? [], reached = a.def.objectives.slice(0, a.idx + 1).map((o) => o.id).filter((id) => cps.includes(id));
+     this.host.state().missions[a.def.id] = 'available';
+-    this.host.missionEnd({ result: 'failed', title: a.def.title, reason, lines: this.host.missionLines?.(), ...(this.skipTo !== null ? { canSkip: true } : {}) });
++    if (cur) this.sayOver({ at: `${a.def.id}#${cur.id}`, type: cur.type }, reason);
++    this.host.missionEnd({ result: 'failed', title: a.def.title, reason: failReason(this.host.fails ?? null, reason), lines: this.host.missionLines?.(), ...(this.skipTo !== null ? { canSkip: true } : {}) });
+     this.host.objective(null);
+     const cp = reached.at(-1);
+     this.active = null;
+@@ -1061,6 +1069,14 @@ export class MissionRuntime {
+     { const p = this.host.player(); this.carryOn.decline(a.def.id, p.x, p.z, this.absMinute()); } // retry() → begin() clears it
+     this.ended(a.def.id, 'failed');
+   }
++  /** A word on how it went: the step's own, or one of the lead's (mission/failLines.ts). Over the card, never waited for. */
++  private sayOver(step: { at: string; type: string } | null, reason: string) {
++    const f = this.host.fails; if (!f) return;
++    this.failedStep = step;
++    const l = failLine(f, { at: step?.at ?? null, type: step?.type, reason, lead: this.host.player().lead, n: this.failsAt?.n ?? 1 }, (this.host.state().heard ??= {}));
++    if (l) void this.host.say(l, 'dlg.fails').catch(() => {});
++  }
++  private failedStep: { at: string; type: string } | null = null;
+   private lastFailed: string | null = null;
+   /** fails in a row at one objective, and where skip() would go on from once there are SKIP_AFTER of them */
+   private failsAt: { at: string; n: number } | null = null;
+@@ -1091,6 +1107,9 @@ export class MissionRuntime {
+     this.begin(m, idx);
+     const act = this.active as { t: number } | null; // set by begin()
+     if (mid && act) act.t = mid.elapsed;
++    // unless the job starts again on a scene: that one talks for itself
++    const f = this.host.fails, was = this.failedStep, now = this.active ? this.current() : null;
++    if (f && was && now && now.type !== 'dialogue') { const l = retryLine(f, { ...was, lead: this.host.player().lead, n: this.failsAt?.n ?? 1 }, (this.host.state().heard ??= {})); if (l) void this.host.say(l, 'dlg.fails').catch(() => {}); }
+     this.resumeAt = null; this.lastFailed = null;
+     return true;
+   }
+diff --git a/src/mission/failLines.ts b/src/mission/failLines.ts
+new file mode 100644
+index 00000000..856b77f8
+--- /dev/null
++++ b/src/mission/failLines.ts
+@@ -0,0 +1,47 @@
++/**
++ * What is said when a job goes wrong and when it is tried again (narrative's content/fails.json). A step's own lines come
++ * first, one for the first fail and one for the second; then the lead's pool for that kind of fail. No line of a pool is
++ * heard twice until all of it has been: what has been heard is kept with the story state, so in the save. Pure.
++ */
++import type { DialogueLine } from './MissionRuntime';
++
++type Line = DialogueLine;
++export interface FailsFile {
++  reasons?: Record<string, string>;
++  own?: Record<string, { kind?: string; fail?: Line[]; retry?: Line[] }>;
++  pools?: Record<string, { fail?: Record<string, Line[]>; retry?: Record<string, Line[]> }>;
++  street?: { down?: Line[]; arrested?: Line[] };
++}
++/** what has been said out of each pool since it was last full */
++export type Heard = Record<string, string[]>;
++
++const DOWN = /^(wasted|died)$/i, ARRESTED = /^arrested$/i;
++
++/** the next line of a pool: any not heard yet; once all are, a new round that does not begin with the last one heard */
++export function draw(pool: readonly Line[] | undefined, key: string, heard: Heard, rnd: () => number): Line | null {
++  if (!pool?.length) return null;
++  let left = pool.filter((l) => !heard[key]?.includes(l.id));
++  if (!left.length) { const last = heard[key].at(-1); heard[key] = []; left = pool.length > 1 ? pool.filter((l) => l.id !== last) : [...pool]; }
++  const l = left[Math.min(left.length - 1, Math.floor(rnd() * left.length))]; (heard[key] ??= []).push(l.id); return l;
++}
++
++/** `n`: fails in a row at this step (1: the first). `at`: '<mission id>#<objective id>', null: no job was on. */
++export function failLine(f: FailsFile, o: { at: string | null; type?: string; reason: string; lead: string; n: number }, heard: Heard, rnd: () => number = Math.random): Line | null {
++  const down = DOWN.test(o.reason), taken = ARRESTED.test(o.reason);
++  if ((down || taken) && o.type !== 'combat') return draw(f.street?.[down ? 'down' : 'arrested'], down ? 'street.down' : 'street.arrested', heard, rnd);
++  const own = o.at ? f.own?.[o.at]?.fail?.[o.n - 1] : undefined; if (own) return own;
++  if (down || taken) return draw(f.street?.[down ? 'down' : 'arrested'], down ? 'street.down' : 'street.arrested', heard, rnd);
++  const kind = o.reason === 'timeout' ? 'late' : o.type === 'photo' ? 'photo' : /^spotted$/i.test(o.reason) ? 'spotted' : o.reason === 'lost' ? 'lost' : null;
++  return kind ? draw(f.pools?.[o.lead]?.fail?.[kind], `${o.lead}.${kind}`, heard, rnd) : null; // somebody died, a car is wrecked: nothing funny to say
++}
++export function retryLine(f: FailsFile, o: { at: string; type?: string; lead: string; n: number }, heard: Heard, rnd: () => number = Math.random): Line | null {
++  const own = f.own?.[o.at]?.retry?.[o.n - 1]; if (own) return own;
++  const k = o.type === 'combat' ? 'combat' : 'any'; return draw(f.pools?.[o.lead]?.retry?.[k], `${o.lead}.retry.${k}`, heard, rnd);
++}
++/** The reason in narrative's words. Down and arrested stay as they are: the hospital and custody cards tell those. */
++export function failReason(f: FailsFile | null, reason: string): string {
++  if (DOWN.test(reason) || ARRESTED.test(reason)) return reason;
++  const r = f?.reasons ?? {}; if (r[reason]) return r[reason];
++  for (const [k, v] of Object.entries(r)) { const tail = k.startsWith('{who}') ? k.slice(5) : null; if (tail && reason.endsWith(tail)) return v.replace('{who}', reason.slice(0, -tail.length)); }
++  return reason;
++}
+diff --git a/tests/castSheets.test.ts b/tests/castSheets.test.ts
+new file mode 100644
+index 00000000..0e7bbaff
+--- /dev/null
++++ b/tests/castSheets.test.ts
+@@ -0,0 +1,15 @@
++/** Everyone with a name who gives a job or speaks in a scene has a sheet the game loads: a face, clothes and a name for the subtitle. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++const C = process.env.STORY_CONTENT ?? 'content', read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
++test('no named speaker or giver without a sheet', () => {
++  const src = fs.readFileSync('src/cinematics/content.ts', 'utf8'), sheets = new Map<string, { name?: string; visual?: unknown; appearance?: unknown }>();
++  for (const f of ['cast_service.json', 'cast_side.json']) { assert.ok(src.includes(`'/content/${f}'`), `${f} is not loaded`); for (const c of read(`${C}/${f}`).characters ?? []) sheets.set(c.id, c); }
++  assert.ok(src.includes("'/content/cast/*.json'")); for (const f of fs.readdirSync(`${C}/cast`)) if (f.endsWith('.json')) for (const c of read(`${C}/cast/${f}`)) sheets.set(c.id, c);
++  const need = new Map<string, string>(); const add = (id: string | undefined, where: string) => { if (id?.startsWith('char.')) need.set(id, where); };
++  for (const d of ['missions', 'side']) for (const f of fs.readdirSync(`${C}/${d}`)) add(read(`${C}/${d}/${f}`).start?.who, f);
++  for (const f of fs.readdirSync(`${C}/dialogue`)) for (const l of read(`${C}/dialogue/${f}`).lines ?? []) add(l.speaker, f);
++  assert.ok(need.size > 40); assert.deepEqual([...need].filter(([id]) => !sheets.get(id)?.name || !(sheets.get(id)!.visual ?? sheets.get(id)!.appearance)), []);
++});
+diff --git a/tests/failLines.test.ts b/tests/failLines.test.ts
+new file mode 100644
+index 00000000..4b86c7ef
+--- /dev/null
++++ b/tests/failLines.test.ts
+@@ -0,0 +1,47 @@
++/** What is said on a fail and on a retry: the step's own lines first, then the lead's, none twice until all are heard. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { draw, failLine, failReason, retryLine, type FailsFile, type Heard } from '../src/mission/failLines';
++import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++import { Places } from '../src/mission/places';
++
++const L = (id: string) => ({ id, text: id, speaker: 'char.t' }), F: FailsFile = {
++  reasons: { lost: 'You lost them.', '{who} went down': '{who} went down.', '{who} died': '{who} is dead.', timeout: 'You ran out of time.' },
++  own: { 'm#a': { fail: [L('f1'), L('f2')], retry: [L('r1')] }, 'm#c': { fail: [L('c1')] } },
++  pools: { 'char.t': { fail: { lost: [L('p1'), L('p2'), L('p3')], late: [L('late')], photo: [L('ph')], spotted: [L('sp')] }, retry: { any: [L('any')], combat: [L('hit')] } } },
++  street: { down: [L('d1'), L('d2')], arrested: [L('j')] },
++};
++const say = (o: Partial<Parameters<typeof failLine>[1]>, heard: Heard = {}) => failLine(F, { at: 'm#a', type: 'chase', reason: 'lost', lead: 'char.t', n: 1, ...o }, heard, () => 0)?.id ?? null;
++
++test('which line: own first and second, then the pool of its kind; a death gets none', () => {
++  assert.deepEqual([say({}), say({ n: 2 }), say({ n: 3 })], ['f1', 'f2', 'p1']);
++  assert.deepEqual([say({ at: 'm#x', reason: 'timeout' }), say({ at: 'm#x', type: 'photo', reason: 'Spotted' }), say({ at: 'm#x', reason: 'Spotted' }), say({ at: 'm#x', reason: 'Mayhew died' }), say({ at: 'm#x', lead: 'char.nobody' })], ['late', 'ph', 'sp', null, null]);
++  assert.deepEqual([say({ reason: 'Wasted' }), say({ reason: 'Arrested' }), say({ reason: 'Wasted', type: 'combat', at: 'm#c' }), say({ reason: 'Wasted', type: 'combat', at: 'm#c', n: 2 }), say({ at: null, reason: 'Wasted' })], ['d1', 'j', 'c1', 'd1', 'd1'], 'down in a fight: the other man has the word');
++  const r = (o: object) => retryLine(F, { at: 'm#a', type: 'chase', lead: 'char.t', n: 1, ...o }, {}, () => 0)?.id; assert.deepEqual([r({}), r({ n: 2 }), r({ n: 2, type: 'combat' })], ['r1', 'any', 'hit']);
++});
++
++test('a pool is heard to its end before any line comes again, and never one twice running', () => {
++  const heard: Heard = {}, pool = [L('1'), L('2'), L('3'), L('4')]; let last = ''; for (let round = 0; round < 50; round++) { const got = pool.map(() => draw(pool, 'k', heard, Math.random)!.id); assert.equal(new Set(got).size, round === 0 ? 4 : new Set(got).size); assert.notEqual(got[0], last); for (let i = 1; i < 4; i++) assert.notEqual(got[i], got[i - 1]); last = got[3]; }
++  const a: Heard = {}; draw(pool, 'k', a, () => 0); assert.equal(draw(pool, 'k', JSON.parse(JSON.stringify(a)), () => 0)!.id, '2', 'a save remembers');
++});
++
++test('the reason on the card, in words', () => { assert.deepEqual(['lost', 'Mayhew went down', 'Mayhew died', 'Wasted', 'The cab is wrecked'].map((r) => failReason(F, r)), ['You lost them.', 'Mayhew went down.', 'Mayhew is dead.', 'Wasted', 'The cab is wrecked']); });
++
++test('in the runner: failed twice and tried again, each says its line; the third time the pool', () => {
++  const said: string[] = [], cards: (string | undefined)[] = [], st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
++  const def = { id: 'm', title: 'M', start: { type: 'auto' }, checkpoints: ['a'], objectives: [{ id: 'a', type: 'chase', text: 'x' }] } as unknown as MissionDef;
++  const host = { player: () => ({ x: 0, z: 0, lead: 'char.t', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => st, say: async (l: { id: string }) => { said.push(l.id); }, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd: (e: { reason?: string }) => cards.push(e.reason), fails: F } as unknown as MissionHost;
++  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map());
++  rt.begin(def); rt.fail('lost'); assert.ok(rt.retry()); rt.fail('lost'); assert.ok(rt.retry()); rt.fail('lost');
++  assert.deepEqual(said.slice(0, 4), ['f1', 'r1', 'f2', 'any']); assert.match(said[4], /^p\d$/); assert.deepEqual(cards, ['You lost them.', 'You lost them.', 'You lost them.']);
++  rt.fail('Wasted'); assert.match(said[5], /^d\d$/, 'no job on: the street has the word');
++});
++
++const file = `${process.env.STORY_CONTENT ?? 'content'}/fails.json`;
++test('narrative\'s file: every step it names exists, and every lead has every pool', { skip: !fs.existsSync(file) && 'this content has no fails.json yet' }, () => {
++  const f = JSON.parse(fs.readFileSync(file, 'utf8')) as FailsFile, C = file.replace('/fails.json', ''), steps = new Set<string>();
++  for (const d of ['missions', 'side']) for (const n of fs.readdirSync(`${C}/${d}`)) { const m = JSON.parse(fs.readFileSync(`${C}/${d}/${n}`, 'utf8')); for (const o of m.objectives ?? []) steps.add(`${m.id}#${o.id}`); }
++  assert.deepEqual(Object.keys(f.own!).filter((k) => !steps.has(k)), []); assert.equal(Object.keys(f.pools!).length, 3);
++  for (const p of Object.values(f.pools!)) { for (const k of ['lost', 'spotted', 'photo', 'late']) assert.ok(p.fail![k].length > 1, k); for (const k of ['any', 'combat']) assert.ok(p.retry![k].length > 1, k); }
++});
+-- 
+2.43.0
+
