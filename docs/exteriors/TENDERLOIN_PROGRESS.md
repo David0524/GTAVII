@@ -8,12 +8,15 @@ opens the lobby bay (interiors has been asked for it). The sim runs; only the HU
 **Built:** Hotel Corwin (after 1261 Broadway, which really stands there), 1250 Broadway, the old Grand Hotel and the loft beside it, 24 more
 row-kit fronts on W 31st, Broadway and Sixth, painted signs with narrative's names.
 
-**Checked:** no gaps at any detail level in the named buildings, one of 6 cm² in a row front (954, Ultra only). The kit's closed test passes. Hero tests
-pass, 183 of 183, once the second chat's `herald_heroCut_test.patch` is in; without it 6 of mine and 29 of Herald Square's fail.
-WebGPU: 3 pictures, no errors, no lost device.
+**Checked:** no gaps at any detail level in the named buildings, one of 6 cm² in a row front (954, Ultra only). On KIT 1: `exteriorsClosed` and
+`drawnKeys` pass, and so do `heroCut` and `heroSigns` in an engine tree with the fronts patch (111 of 111). WebGPU: 3 pictures, no errors, no lost device.
+The board was shot before KIT 1; two views shot again since look the same.
+
+**For the merge:** `npx tsx tools/interiors/shopsOff.ts 3975` (interiors' tool), in the same merge that brings these fronts in, not before. Shared-file
+changes for the first chat are in `docs/patches/kit_from_tenderloin.patch`, against KIT 1.
 
 **Still wrong**
-1. Weight: 276k to 314k exteriors triangles a view with only this block built, and 250k to 290k shadow casters against a target of 3k. See the plan.
+1. Weight: 207k to 213k exteriors triangles in the two views shot on KIT 1, with this block and Madison Square in (289k to 296k on the board, which also had Herald Square); 183k to 188k shadow casters against a target of 3k. See the plan.
 2. Interiors' generated shopfronts stand inside my shop windows, so doors and frames show twice. They have the bay table.
 3. The Corwin's smooth stone is lumpy up close; the texture is shared with the other areas.
 4. The Grand's front reads too even: its pavilions need more depth, and its two flat signs (IMPORTERS, TRANSIENT · WEEKLY) crowd the shop signs below.
