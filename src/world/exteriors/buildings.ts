@@ -6,6 +6,7 @@
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { MET_NORTH } from './metlife';
+import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
 import { rowSpec, type RowPrev } from './rowKit';
 import { LOT_RING } from './lot';
 import { AREA_BUILDINGS, AREA_GROUPS } from './herald';
@@ -210,6 +211,9 @@ landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Ave
   { h: 142, kind: 'campanile', storey: 3.75, bay: 2.65, ring: [[174.5, -106.6], [174.7, -84.1], [149, -83.9], [148.8, -106.4]] },
 ] });
 landmark('mad41', '41 Madison Avenue', '41 Madison Avenue', 4223, [154.3, 211.1, -252.7, -233.5], { storey: 4.1, bay: 1.55, seed: 41, masses: [{ h: 170, kind: 'curtain', ring: [[154.6, -252.4], [210.8, -252.5], [210.9, -233.7], [154.6, -233.6]] }, { h: 176, kind: 'curtain', ring: [[166, -249.5], [198, -249.5], [198, -236.5], [166, -236.5]] }] });
+
+/** the other areas' fronts (areas.ts): their own data files, in the same lists */
+Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
 
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */

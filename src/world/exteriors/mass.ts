@@ -96,7 +96,7 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
       }
     });
     // plinth, broken at the doors; a string course over the arches
-    let ps = 0; const plinth = (a: number, b: number) => { if (b - a > 0.1) { k.grime = 0.8; k.box('slate', a, b, -0.6, 0.86, 0, 0.12, ['back', 'bottom'], 1, 0.6); } };
+    let ps = 0; const plinth = (a: number, b: number) => { if (b - a > 0.1) { k.grime = 0.8; k.col = [0.42, 0.42, 0.44]; k.box('stone', a, b, -0.6, 0.86, 0, 0.12, ['back', 'bottom'], 1, 0.7); k.col = null; } };
     holes.forEach((o, c) => { if (door(c)) { plinth(ps, o.s0 - 0.3); ps = o.s1 + 0.3; } }); plinth(ps, L);
     k.grime = 0.9; k.box(LIME, 0, L, g, g + 0.45, 0, 0.3, ['back'], 1, 0.45); k.box(LIME, 0, L, g - 0.16, g, 0, 0.12, ['back'], 0.7, 0.5); yl = g;
     for (let i = Math.ceil(g / st + 0.1); i <= last && i * st < DEEP; i++) {
@@ -154,16 +154,16 @@ function campanileTop(k: Kit, ring: P2[], y: number, oy: number) {
  *  the pivot, uv = its offset from there at twelve o'clock (across, along), red = 1 for the hour hand (nodes.ts 'clockhand') */
 function clock(k: Kit, s: number, y: number, r: number) {
   const n = LOD === 2 ? 20 : 40, ring = (q: number, d: number): [number, number, number][] => Array.from({ length: n + 1 }, (_, i) => [s + Math.cos((i / n) * Math.PI * 2) * q, y + Math.sin((i / n) * Math.PI * 2) * q, d]);
-  k.grime = 0.8; k.strip('stone', ring(r + 0.55, 0.36), ring(r, 0.44)); k.strip('stone', ring(r + 0.55, 0.0), ring(r + 0.55, 0.36));
-  k.col = [0.6, 0.56, 0.46]; k.strip('globe', ring(r, 0.42), ring(0.05, 0.42)); k.col = [0.03, 0.03, 0.032]; k.grime = 1;
+  k.grime = 0.8; k.strip('stone', ring(r + 0.55, 0.5), ring(r, 0.6)); k.strip('stone', ring(r + 0.55, 0.0), ring(r + 0.55, 0.5));
+  k.rgb = [0, 1, 0]; k.uvMap = () => [0, 0]; k.strip('clockhand', ring(r, 0.5), ring(0.05, 0.5)); k.rgb = null; k.uvMap = null; k.col = [0.03, 0.03, 0.032]; k.grime = 1;
   const bar = (a: number, r0: number, r1: number, w: number, d: number) => { const c = Math.sin(a), e = Math.cos(a); k.poly('paint', [[s + c * r0 - e * w, y + e * r0 + c * w, d], [s + c * r0 + e * w, y + e * r0 - c * w, d], [s + c * r1 + e * w, y + e * r1 - c * w, d], [s + c * r1 - e * w, y + e * r1 + c * w, d]], [0, 0, 1]); };
-  for (let i = 0; i < 12; i++) bar((i / 12) * Math.PI * 2, r * 0.76, r * 0.93, i % 3 ? 0.09 : 0.17, 0.45);
+  for (let i = 0; i < 12; i++) bar((i / 12) * Math.PI * 2, r * 0.76, r * 0.93, i % 3 ? 0.11 : 0.2, 0.56);
   const hand = (hour: number, tail: number, tip: number, w: number, d: number) => {
     const pts: [number, number][] = [[-w * 0.6, -tail], [w * 0.6, -tail], [w, tip * 0.12], [w * 0.8, tip * 0.8], [0, tip], [-w * 0.8, tip * 0.8], [-w, tip * 0.12]]; let i = 0;
     k.rgb = [hour, 0, 0]; k.uvMap = () => pts[i++]; k.poly('clockhand', pts.map(() => [s, y, d] as [number, number, number]), [0, 0, 1]); k.rgb = null; k.uvMap = null;
   };
-  hand(1, r * 0.14, r * 0.56, 0.2, 0.47); hand(0, r * 0.18, r * 0.86, 0.13, 0.49);
-  k.lathe('paint', [s, y, 0.42], [0, 0, 1], [[0.28, 0], [0.28, 0.1], [0.05, 0.13]], 10, [false, true]); k.col = null; // the hub
+  hand(1, r * 0.14, r * 0.56, 0.24, 0.62); hand(0, r * 0.18, r * 0.86, 0.16, 0.68);
+  k.lathe('paint', [s, y, 0.5], [0, 0, 1], [[0.3, 0], [0.3, 0.2], [0.05, 0.24]], 10, [false, true]); k.col = null; // the hub
 }
 
 export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
@@ -184,7 +184,7 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
         k.resetState(); clock(k, L / 2, 104, 4.05);
         const y = m.h - 13; k.grime = 0.8; k.box(LIME, -0.6, L + 0.6, y - 1.1, y, 0, 1.1, ['back'], 1, 0.5); // the balcony it stands on
         k.grime = 0.55; k.wall(LIME, 0.4, L - 0.4, y, y + 9, 0.34); const c = 5, bw = (L - 2) / c;
-        for (let i = 0; i < c; i++) { const s0 = 1 + i * bw + 0.55, s1 = 1 + (i + 1) * bw - 0.55, r = (s1 - s0) / 2, sm = (s0 + s1) / 2; k.col = [0.2, 0.22, 0.28]; k.grime = 1; k.wall('sash', s0, s1, y, y + 6.2, 0.352); const N = 8; k.strip('sash', Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2, 0.352] as [number, number, number]), Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2 + r * Math.sin((j / N) * Math.PI), 0.352] as [number, number, number])); k.col = null; }
+        for (let i = 0; i < c; i++) { const s0 = 1 + i * bw + 0.55, s1 = 1 + (i + 1) * bw - 0.55, r = (s1 - s0) / 2, sm = (s0 + s1) / 2; k.col = [0.2, 0.22, 0.28]; k.grime = 1; k.wall('sash', s0, s1, y, y + 6.2, 0.42); const N = 8; k.strip('sash', Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2, 0.42] as [number, number, number]), Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2 + r * Math.sin((j / N) * Math.PI), 0.42] as [number, number, number])); k.col = null; }
         if (LOD < 2) for (let i = 0; i <= c; i++) { const s = 1 + i * bw; k.grime = 0.95; k.box(LIME, s - 0.5, s + 0.5, y, y + 9, 0.34, 0.75, ['back', 'bottom']); }
         k.grime = 0.85; k.box(LIME, -1, L + 1, m.h - 0.6, m.h + 0.7, 0, 1.3, ['back'], 1, 0.5);
       }
