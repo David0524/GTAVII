@@ -85,14 +85,14 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // Broadway (nearer the corner a 137 m tower hides the Empire State, and from the sidewalk nothing holds both) and comes
         // down Broadway to street level, the pair under the awning ahead. Opens on a cut with the place card (a blend from play would fly the lens up out of the
         // gameplay camera)
-        s1: { camera: { keys: [{ t: 0, pos: top, look: [-131, 262, -861], lensMm: 24, focusM: 230, fStop: 8 },
+        s1: { camera: { free: true /* the crane comes down past roofs: the ray to its look point pulled it 44 m */, keys: [{ t: 0, pos: top, look: [-131, 262, -861], lensMm: 24, focusM: 230, fStop: 8 },
           { t: 0.8, pos: top, look: [-131, 262, -861], lensMm: 24, focusM: 230, fStop: 8, ease: 'linear' },
           { t: 3.8, pos: down, look: [r2(P[0]), r2(g + 1.7), r2(P[1])], lensMm: 32, focusM: 13, fStop: 5.6, ease: 'inOut' },
           { t: 5, pos: down, look: [r2(P[0]), r2(g + 1.7), r2(P[1])], lensMm: 32, focusM: 13, fStop: 5.6, ease: 'linear' }] },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew'), mayhew: actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy') },
           cards: [{ t: 1.4, text: 'Broadway & W 31st St', style: 'lower', seconds: 2.6 }], film: { grain: 0.8, weave: 0.4 } },
         // Mayhew over Teddy's shoulder, the tower's lights behind him; slow push as he lowers his voice
-        s2: { camera: { keys: over(50, 10, 0.22) },
+        s2: { camera: { free: true, keys: over(50, 10, 0.22) },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew'), mayhew: actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy', { expr: [{ t: 0, name: 'brow_raise', w: 0.25, blend: 0 }, { t: 5, name: 'smirk', w: 0.3, blend: 0.6 }] }) } },
         // Teddy, unblinking
         s3: { camera: { keys: shot('close', teddy, mayhew, S, 85, 3) },
@@ -112,7 +112,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { teddy: { ...actor(teddy, { at: add(teddy.at, up, -6) }, 'idle_relaxed', 'mayhew'), clips: [{ t: 0, clip: 'idle_relaxed', loop: true }, { t: 0.6, clip: 'cs.m01.teddy_check_watch', layer: 'upper', blend: 0.3 }] },
             mayhew: actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy', { expr: [{ t: 0, name: 'smirk', w: 0.4, blend: 0.3 }] }) } },
         // s5c "who's buying": over Teddy's shoulder, Mayhew pleased the question came, tapping the notice in his breast pocket
-        s5c: { camera: { keys: over(55, 5.8, 0) },
+        s5c: { camera: { free: true, keys: over(55, 5.8, 0) },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew', { look: [{ t: 0.8, at: [r2(mayhew.at[0]), r2(g + 1.4), r2(mayhew.at[1])], blend: 0.3 }] }),
             mayhew: { ...actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy', { expr: [{ t: 0, name: 'smile', w: 0.6, blend: 0.3 }] }), ik: [{ t: 1.0, chain: 'hand_r', at: [r2(mayhew.at[0] - esb[0] * 0.18), r2(g + 1.42), r2(mayhew.at[1] - esb[1] * 0.18)], blend: 0.35 }, { t: 2.4, chain: 'hand_r', at: null, blend: 0.4 }] } } },
         // Mayhew says it to his face, then walks off downtown past him; the camera cranes up after him; hands back

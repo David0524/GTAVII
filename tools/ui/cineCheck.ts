@@ -2,7 +2,7 @@
  * Checks cutscenes by measurement, on the running game: at every line and every shot, is the speaker in frame and not behind
  * something, is their face lit, is anything over the lens, is the camera level, did a wall or a person move the lens.
  *   npx tsx tools/ui/cineCheck.ts [id ...] [--port 5270] [--high] [--out dir] [--shots] [--jobs 3]   (every staged scene by default)
- * Writes <out>/<id>.json and prints the faults. --shots keeps a small picture of each faulty moment. All branches of a choice are walked.
+ * Writes <out>/<id>.json and prints the faults. --shots keeps a small picture of each moment. All branches of a choice are walked.
  */
 import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path'; import { withServer } from './shots';
 const ROOT = path.resolve(import.meta.dirname, '../..'), args = process.argv.slice(2), opt = (n: string) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
@@ -41,7 +41,8 @@ await withServer(async (base) => {
           // run into the moment, so hands, looks and clips have settled; hold it there while links and rooms finish
           const r = await page.evaluate((tt) => new Promise<any>((res) => { const T = (window as any).__T74, c = T.ui.cinema; c.setPaused(false); c.seek(tt); const born = performance.now(); let ok = 0, n = 0;
             const iv = setInterval(() => { c.seek(tt); n++; if (T.world?.idle && (T.links?.pending?.() ?? 0) === 0) ok++; else ok = 0; if ((ok >= 6 && n >= 8) || performance.now() - born > 60000) { clearInterval(iv); requestAnimationFrame(() => requestAnimationFrame(() => { const q = (window as any).__cineCheck(); q.waited = Math.round(performance.now() - born); res(q); })); } }, 160); }), t);
-          out.push(r); if (args.includes('--shots') && r.faults.length) await page.screenshot({ path: path.join(OUT, `${id}_${sid}_${out.length}.png`), timeout: 120_000 }).catch(() => undefined);
+          if (out.length % 4 === 0) { const [c0, c1] = await page.evaluate(() => new Promise<any>((res) => { const W = window as any, p = W.__cineCrowd(); setTimeout(() => res([p, W.__cineCrowd()]), 1500); })); const mv = Object.keys(c0).filter((k) => c1[k] && c0[k][2] > 0.3), still = mv.filter((k) => Math.hypot(c0[k][0] - c1[k][0], c0[k][1] - c1[k][1]) < 0.02); r.m.crowd = [Object.keys(c0).length, mv.length, still.length]; if (mv.length > 2 && still.length > mv.length / 2) r.faults.push(`${still.length} of ${mv.length} walkers in the background stand frozen`); }
+          out.push(r); if (args.includes('--shots')) await page.screenshot({ path: path.join(OUT, `${id}_${sid}_${out.length}.png`), timeout: 120_000 }).catch(() => undefined);
         }
         await page.evaluate(() => (window as any).__T74.ui.cinema.stop(true)); await page.waitForFunction(() => (window as any).__T74.ui.state === 'play', null, { timeout: 60_000 }).catch(() => undefined);
       }

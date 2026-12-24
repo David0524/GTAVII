@@ -4,26 +4,8 @@ import * as THREE from 'three/webgpu';
 type V = [number, number, number];
 interface Sample { shot: string; t: number; type?: string; line?: string; speaker?: string; faults: string[]; m: Record<string, unknown> }
 const SCOPE = 2.39;
-const ray = new THREE.Raycaster(), a = new THREE.Vector3(), b = new THREE.Vector3(), sph = new THREE.Sphere();
+const a = new THREE.Vector3();
 
-/** Solid things a lens can't see through: not people (they are measured by their joints), glass, vapor or the sky. */
-function solids(scene: THREE.Object3D, eye: THREE.Vector3, far: number): THREE.Mesh[] {
-  const out: THREE.Mesh[] = [];
-  scene.traverseVisible((o) => {
-    const m = o as THREE.Mesh; if (!m.isMesh || (m as unknown as THREE.SkinnedMesh).isSkinnedMesh || m.userData.fx || /^(buildings|plugs|terrain|ground|props|roads?|sidewalk)/.test(m.name || m.parent?.name || '')) return; // the city's meshes are placed by their shaders: the physics ray stands in for them
-    const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material & { opacityNode?: unknown }; if (!mat || mat.transparent || mat.side === THREE.BackSide || mat.depthWrite === false) return;
-    const pos = m.geometry?.attributes?.position as THREE.BufferAttribute | undefined; if (!pos || pos.normalized || !(pos.array instanceof Float32Array)) return;
-    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
-    if (!(m as unknown as THREE.InstancedMesh).isInstancedMesh && m.geometry.boundingSphere) { sph.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld); if (sph.distanceToPoint(eye) > far) return; }
-    out.push(m);
-  });
-  return out;
-}
-const hit = (list: THREE.Mesh[], from: THREE.Vector3, to: THREE.Vector3, slack: number) => {
-  b.copy(to).sub(from); const L = b.length(); ray.set(from, b.divideScalar(L)); ray.near = 0.02; ray.far = Math.max(0.03, L - slack); ray.layers.enableAll();
-  for (const m of list) { let h: THREE.Intersection[] = []; try { h = ray.intersectObject(m, false); } catch { continue; } if (h.length) return { d: h[0].distance, name: m.name || m.parent?.name || (Array.isArray(m.material) ? m.material[0] : m.material)?.name || '?' }; }
-  return null;
-};
 /** Does the segment pass through a standing person (0.2 m round, feet to crown)? */
 const throughBody = (from: THREE.Vector3, to: THREE.Vector3, p: { x: number; z: number; head: number }) => {
   const dx = to.x - from.x, dz = to.z - from.z, L2 = dx * dx + dz * dz || 1e-6, u = ((p.x - from.x) * dx + (p.z - from.z) * dz) / L2; if (u < 0.02 || u > 0.98) return false;
@@ -41,26 +23,34 @@ export function measure(T: any): Sample {
   const e = new THREE.Euler().setFromQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()), 'YXZ'), roll = THREE.MathUtils.radToDeg(e.z), pitch = THREE.MathUtils.radToDeg(e.x);
   m.roll = +roll.toFixed(1); m.pitch = +pitch.toFixed(0); if (Math.abs(roll) > 2.5) faults.push(`tilted ${roll.toFixed(1)} deg`);
   m.pulled = +(c.pulledIn ?? 0).toFixed(2); if (Math.abs(c.pulledIn ?? 0) > 0.7) faults.push(`lens moved ${(+c.pulledIn).toFixed(1)} m off its mark`);
-  const list = solids(T.scene, eye, 60);
+  // the world is asked through physics (what the room and the street are made of), not the drawn meshes: shaders place those
+  const solid = (from: THREE.Vector3, to: THREE.Vector3, slack = 0): number | null => { const q = to.clone().sub(from), L = q.length(); q.divideScalar(L); if (L <= slack) return null; const h = c.host.cameraRay?.([from.x, from.y, from.z], [q.x, q.y, q.z], L - slack) as number | null | undefined; return h ?? null; };
+  const mine = (from: THREE.Vector3, to: THREE.Vector3, d: number) => { const q = to.clone().sub(from).normalize().multiplyScalar(d).add(from); return people.some((r) => Math.hypot(r.x - q.x, r.z - q.z) < 0.5); };
   // the picture
   const cv = T.renderer.domElement as HTMLCanvasElement, W = 480, H = Math.round((480 * cv.height) / cv.width), o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d', { willReadFrequently: true })!; g.drawImage(cv, 0, 0, W, H);
   const lum = (x0: number, y0: number, x1: number, y1: number) => { x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); if (x1 - x0 < 1 || y1 - y0 < 1) return -1; const d = g.getImageData(x0, y0, x1 - x0, y1 - y0).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2]; return s / (d.length / 4) / 255; };
   const top = ((1 - visY) / 2) * H; m.lum = +lum(0, top, W, H - top).toFixed(3); if ((m.lum as number) < 0.02) faults.push('black frame');
   // near things over the lens
   let near = 0; const names: Record<string, number> = {};
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { a.set(-0.8 + i * 0.4, (-0.7 + j * 0.7) * visY, 0.5).unproject(cam).sub(eye).normalize().multiplyScalar(0.75).add(eye); const to = a.clone(), h = hit(list, eye, to, 0), body = people.find((p) => throughBody(eye, to, p)); if (h || body) { near++; const n = body ? body.id : h!.name; names[n] = (names[n] ?? 0) + 1; } }
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { a.set(-0.8 + i * 0.4, (-0.7 + j * 0.7) * visY, 0.5).unproject(cam).sub(eye).normalize().multiplyScalar(0.75).add(eye); const to = a.clone(), h = solid(eye, to), body = people.find((p) => throughBody(eye, to, p)); if ((h !== null && !mine(eye, to, h)) || body) { near++; const n = body ? body.id : 'the set'; names[n] = (names[n] ?? 0) + 1; } }
   m.near = near; if (near >= 5 && !/insert|over|ots|close|choice/i.test(shot.type ?? '')) faults.push(`something at the lens covers ${Math.round((near / 15) * 100)}% (${Object.keys(names).join(', ')})`);
-  const wall = (to: THREE.Vector3) => { const L = to.distanceTo(eye), q = to.clone().sub(eye).divideScalar(L), h = c.host.cameraRay?.([eye.x, eye.y, eye.z], [q.x, q.y, q.z], L - 0.35) as number | null; return h !== null && h !== undefined && h > 0 ? h : null; };
   // the people
   const see = (p: { id: string; h: V }) => {
     const n = a.set(p.h[0], p.h[1] + 0.07, p.h[2]).clone(), q = n.clone().project(cam), front = n.clone().sub(eye).dot(cam.getWorldDirection(new THREE.Vector3())) > 0.05;
     const inside = front && Math.abs(q.x) < 0.97 && Math.abs(q.y) < visY * 0.99, d = n.distanceTo(eye), size = 0.24 / (2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * visY);
-    let covered = 0, by = ''; if (inside) { const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion); for (const [x, y] of [[0, 0], [-0.06, 0], [0.06, 0], [0, 0.07], [0, -0.07]]) { const to = n.clone().addScaledVector(right, x); to.y += y; const h = hit(list, eye, to, 0.16), body = people.find((r) => r.id !== p.id && throughBody(eye, to, r)); if (h || body) { covered++; by = body ? body.id : h!.name; } } }
+    let covered = 0, by = ''; if (inside) { const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion); for (const [x, y] of [[0, 0], [-0.06, 0], [0.06, 0], [0, 0.07], [0, -0.07]]) { const to = n.clone().addScaledVector(right, x); to.y += y; const h = solid(eye, to, 0.4), body = people.find((r) => r.id !== p.id && throughBody(eye, to, r)); if ((h !== null && !mine(eye, to, h)) || body) { covered++; by = body ? body.id : 'the set'; } } }
     const px = ((q.x + 1) / 2) * W, py = ((1 - q.y) / 2) * H, r = (0.055 / (2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)))) * H, face = inside ? lum(px - r, py - r * 0.6, px + r, py + r * 1.4) : -1;
-    if (inside && covered < 4) { const w = wall(n); if (w !== null) { const p1 = n.clone().sub(eye).normalize().multiplyScalar(w).add(eye); if (!people.some((r) => Math.hypot(r.x - p1.x, r.z - p1.z) < 0.45)) m.solid = `${p.id}: something solid ${w.toFixed(1)} m from the lens`; } }
     return { inside, x: +q.x.toFixed(2), y: +(q.y / visY).toFixed(2), size: +size.toFixed(2), covered, by, face: +face.toFixed(3), d: +d.toFixed(1) };
   };
   const seen = Object.fromEntries(people.map((p) => [p.id, see(p)])); m.people = seen;
+  // where each one looks: the eyes against the middle of the head, and the face of whoever they are turned to
+  const gaze = (p: { id: string; h: V }) => { const l = A.joint(p.id, 'eye_l') as V | null, r = A.joint(p.id, 'eye_r') as V | null; if (!l || !r) return null; const ex = l[0] - r[0], ez = l[2] - r[2], el = Math.hypot(ex, ez); if (el < 0.02 || el > 0.12) return null;
+    let fx = -ez / el, fz = ex / el; const mx = (l[0] + r[0]) / 2 - p.h[0], mz = (l[2] + r[2]) / 2 - p.h[2]; if (fx * mx + fz * mz < 0) { fx = -fx; fz = -fz; } return { fx, fz, e: [(l[0] + r[0]) / 2, (l[2] + r[2]) / 2] as const }; };
+  const off = (p: { id: string; h: V }, to: { h: V } | V) => { const g2 = gaze(p); if (!g2) return null; const t = Array.isArray(to) ? to : to.h, dx = t[0] - g2.e[0], dz = t[2] - g2.e[1], L = Math.hypot(dx, dz); return L < 0.2 ? null : Math.round(THREE.MathUtils.radToDeg(Math.acos(Math.max(-1, Math.min(1, (g2.fx * dx + g2.fz * dz) / L))))); };
+  for (const p of people) { const f = tl.perf.has(p.id) ? tl.actorFrame(p.id, c.t, c.perfWorld?.() ?? {}) : null, s = seen[p.id] as any; s.clip = f?.clips?.slice().sort((x: any, y: any) => y.weight - x.weight)[0]?.clip;
+    if (f?.look?.at && f.look.weight > 0.6) { s.off = off(p, f.look.at); const at = people.find((q) => q.id !== p.id && Math.hypot(q.h[0] - f.look.at[0], q.h[2] - f.look.at[2]) < 0.35); s.looksAt = at?.id ?? 'a point'; if (s.inside && s.size > 0.1 && s.off !== null && s.off > (at ? 25 : 40)) faults.push(`${p.id}'s head is ${s.off} deg off ${s.looksAt}`); }
+    // standing in the furniture: from the chest out, something solid closer than a chest is deep
+    if (s.inside && !/sit|drive|driving/i.test(s.clip ?? '')) { const o3 = new THREE.Vector3(p.x, p.head - 0.75, p.z); let n = 0; for (let k = 0; k < 8; k++) { const to = o3.clone().add(new THREE.Vector3(Math.cos(k * 0.785) * 0.3, 0, Math.sin(k * 0.785) * 0.3)), h = c.host.cameraRay?.([o3.x, o3.y, o3.z], [Math.cos(k * 0.785), 0, Math.sin(k * 0.785)], 0.13); void to; if (h !== null && h !== undefined) n++; } s.inSet = n; if (n >= 3) faults.push(`${p.id} stands in something`); } }
   const inner = /inner|v\.?o\.?|thought/i.test(line?.emotion ?? '');
   if (line && !inner) {
     if (!who) m.voice = line.speaker; // on the phone, on the radio
@@ -69,4 +59,6 @@ export function measure(T: any): Sample {
   if (!people.some((p) => (seen[p.id] as any).inside) && !/insert|wide|choice|establ/i.test(shot.type ?? '')) faults.push('nobody in frame');
   return { shot: shot.id, t: +(c.t - tl.shotStart[si]).toFixed(2), type: shot.type, line: line?.text, speaker: who ?? line?.speaker, faults, m };
 }
+/** The crowd near the lens a second apart: those who were walking and did not move. */
+(window as any).__cineCrowd = () => { const T = (window as any).__T74, e = T.ui.cinema.cam?.position, out: Record<string, number[]> = {}; if (!e || !T.sim) return out; for (const p of T.sim.peds ?? []) if (Math.hypot(p.x - e.x, p.z - e.z) < 45) out[p.id] = [p.x, p.z, Math.hypot(p.vx ?? 0, p.vz ?? 0)]; return out; };
 (window as any).__cineCheck = () => measure((window as any).__T74);
