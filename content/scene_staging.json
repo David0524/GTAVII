@@ -2580,8 +2580,15 @@
       "script": "dlg.m31_lease",
       "lead": "char.delphine_moore",
       "place": "loc.beauty_shop",
-      "mode": "voice",
-      "people": [],
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.rita_haines",
+          "spot": "on a folding chair in the front row with a pencil",
+          "pose": "sit",
+          "faces": "the player"
+        }
+      ],
       "placeNotEntered": true,
       "cutscene": "cut.m31_the_vote"
     },
@@ -2772,6 +2779,147 @@
           "who": "char.rizo_147",
           "slot": "platform_one",
           "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_reunion",
+      "objective": "o1",
+      "script": "dlg.side_october_reunion",
+      "place": "interior.corwin_lobby",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "slot": "resident_lobby",
+          "pose": "sit",
+          "faces": "player"
+        },
+        {
+          "who": "char.cornelius_ames",
+          "spot": "by the desk near the radio",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.axel_lindgren",
+          "spot": "beside cornelius_ames",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_reunion",
+      "objective": "o1s",
+      "script": "dlg.side_october_reunion",
+      "place": "loc.corwin_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "spot": "in her chair beside the hotel door",
+          "pose": "sit",
+          "faces": "player"
+        },
+        {
+          "who": "char.cornelius_ames",
+          "spot": "by the radio on a box",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.axel_lindgren",
+          "spot": "beside cornelius_ames",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_envelope",
+      "objective": "o1",
+      "script": "dlg.side_october_envelope",
+      "place": "interior.beauty_shop",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.rita_haines",
+          "spot": "between the two old chairs",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.claudette_bijou",
+          "spot": "beside rita_haines with an envelope",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_envelope",
+      "objective": "o1n",
+      "script": "dlg.side_october_envelope",
+      "place": "interior.arden_lobby",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.rita_haines",
+          "slot": "bartender_rita",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.claudette_bijou",
+          "spot": "at the back table with an envelope",
+          "pose": "sit",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_desk",
+      "objective": "o1",
+      "script": "dlg.side_october_desk",
+      "place": "interior.varelas_office",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.eleni_varelas",
+          "slot": "eleni_desk",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_desk",
+      "objective": "o3",
+      "script": "dlg.side_october_corwin_open",
+      "place": "interior.corwin_lobby",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "slot": "resident_lobby",
+          "pose": "sit",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_desk",
+      "objective": "o3s",
+      "script": "dlg.side_october_corwin_sold",
+      "place": "loc.corwin_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "spot": "in her chair beside the hotel door",
+          "pose": "sit",
           "faces": "player"
         }
       ]

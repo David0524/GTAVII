@@ -1,0 +1,42 @@
+{
+  "id": "dlg.side_october_reunion_end",
+  "context": "After the ballgame. The two seamen get their hats.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.cornelius_ames",
+      "emotion": "dry",
+      "text": "Lost by one. Same time next year. Whoever's left picks the place."
+    },
+    {
+      "id": "l2a",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "gentle",
+      "text": "The radio's yours, Mr. Arce. It stays right here. But it's yours.",
+      "requires": {
+        "none": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "!flag.corwin_sold_on"
+    },
+    {
+      "id": "l2b",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "gentle",
+      "text": "Take the radio, Mr. Arce. I won't have it go in a box.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "flag.corwin_sold_on"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "He wanted to make it to October. He was only a chair short."
+    }
+  ]
+}

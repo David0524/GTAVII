@@ -29,18 +29,15 @@
       "framing": "The prow; Nick's sedan parked on the sidewalk; Delphine arriving on foot",
       "blocking": "",
       "beats": [
-        "l1–l2",
-        "l2c",
+        "l1",
         "l2b",
-        "l2d"
+        "l2c"
       ],
-      "durationSec": 20.5,
+      "durationSec": 11,
       "dialogue": [
         "dlg.m32_prow#l1",
-        "dlg.m32_prow#l2",
         "dlg.m32_prow#l2b",
-        "dlg.m32_prow#l2c",
-        "dlg.m32_prow#l2d"
+        "dlg.m32_prow#l2c"
       ],
       "cutOn": "lineEnd",
       "performance": [
@@ -54,7 +51,7 @@
         {
           "who": "char.nick_varelas",
           "face": "tired; a happy kind",
-          "eyes": "on his own car, half on the kerb",
+          "eyes": "on his own car, half on the curb",
           "body": "leans on the fender",
           "lipSync": "full"
         }
@@ -68,24 +65,15 @@
       "framing": "Teddy, where he stood in the first shot of the game",
       "blocking": "",
       "beats": [
-        "l2wa/l2wb/l2wc/l2wd by ending (what became of Wurtz)",
-        "l3a/l3b/l3c/l3d by ending",
-        "l3i",
-        "l3h",
-        "l3g",
-        "l3f",
-        "l3e"
+        "l2wa/l3b/l3c/l2wd by ending",
+        "then the answer: l3e, l3f/l3g/l3h/l3i"
       ],
-      "durationSec": 14.7,
+      "durationSec": 10.5,
       "dialogue": [
         "dlg.m32_prow#l2wa",
-        "dlg.m32_prow#l2wb",
-        "dlg.m32_prow#l2wc",
         "dlg.m32_prow#l2wd",
-        "dlg.m32_prow#l3a",
         "dlg.m32_prow#l3b",
         "dlg.m32_prow#l3c",
-        "dlg.m32_prow#l3d",
         "dlg.m32_prow#l3e",
         "dlg.m32_prow#l3f",
         "dlg.m32_prow#l3g",
@@ -111,12 +99,10 @@
       "framing": "Delphine and Nick",
       "blocking": "",
       "beats": [
-        "l4a/l4b/l4c and l5a/l5b/l5c by resolution",
-        "l4d",
-        "l6b",
-        "l6a"
+        "l4a/l4b/l4c/l4d by resolution",
+        "l5a/l5b/l5c by resolution"
       ],
-      "durationSec": 13.7,
+      "durationSec": 9.5,
       "dialogue": [
         "dlg.m32_prow#l4a",
         "dlg.m32_prow#l4b",
@@ -124,9 +110,7 @@
         "dlg.m32_prow#l4d",
         "dlg.m32_prow#l5a",
         "dlg.m32_prow#l5b",
-        "dlg.m32_prow#l5c",
-        "dlg.m32_prow#l6a",
-        "dlg.m32_prow#l6b"
+        "dlg.m32_prow#l5c"
       ],
       "cutOn": "lineEnd",
       "performance": [
@@ -142,6 +126,38 @@
           "face": "per resolution: warm / firm / ashamed",
           "eyes": "on Teddy",
           "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s4t",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Teddy, hearing what became of the Corwin",
+      "blocking": "",
+      "beats": [
+        "Breath: a second before Teddy speaks",
+        "l5ta/l5tb/l5tc/l5td by the Corwin's fate",
+        "l6a/l6b"
+      ],
+      "durationSec": 10,
+      "dialogue": [
+        "dlg.m32_prow#l5ta",
+        "dlg.m32_prow#l5tb",
+        "dlg.m32_prow#l5tc",
+        "dlg.m32_prow#l5td",
+        "dlg.m32_prow#l6a",
+        "dlg.m32_prow#l6b"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "per the Corwin's fate: moved / dry / quiet / cold",
+          "eyes": "on Nick, then away up Broadway",
+          "body": "still",
           "lipSync": "full"
         }
       ]
@@ -301,14 +317,6 @@
       "Made it. Rule seventeen: always end up",
       "where you started. Count what changed."
     ],
-    "dlg.m32_prow#l2": [
-      "I parked on the sidewalk. A ticket?",
-      "Good. For once I'd like to pay what I owe."
-    ],
-    "dlg.m32_prow#l3a": [
-      "Calloway is moving me somewhere safe till",
-      "the trial. Months. The desk will miss me."
-    ],
     "dlg.m32_prow#l3b": [
       "Sunday paper's out. Page nine's on every",
       "stoop. Lisle's not answering his phone."
@@ -316,10 +324,6 @@
     "dlg.m32_prow#l3c": [
       "Lisle's stool is mine from Monday.",
       "Twelve-forty. Tuna on rye."
-    ],
-    "dlg.m32_prow#l3d": [
-      "It's ashes.",
-      "Nobody gets the Tenderloin. Not even me."
     ],
     "dlg.m32_prow#l4a": [
       "Tina's doing hair Monday.",
@@ -349,7 +353,8 @@
       "Same corner. Same dog. He nodded."
     ],
     "dlg.m32_prow#l7a": [
-      "Walk with me. Downtown, this time."
+      "Walk with me. Downtown. Calloway's got a",
+      "room for me till the trial."
     ],
     "dlg.m32_prow#l7b": [
       "Walk with me. Uptown.",
@@ -398,30 +403,32 @@
       "Carl's been talking to Calloway two weeks.",
       "She ran out of tape."
     ],
-    "dlg.m32_prow#l2d": [
-      "Brannock's men think the film's in locker four-eighteen.",
-      "I left them a photo.",
-      "Of them."
-    ],
     "dlg.m32_prow#l2wa": [
       "Calloway picked up Wurtz an hour ago.",
       "He asked for his lawyer.",
       "It's Lisle."
-    ],
-    "dlg.m32_prow#l2wb": [
-      "Wurtz bought every paper on Eighth Avenue tonight.",
-      "They printed more."
-    ],
-    "dlg.m32_prow#l2wc": [
-      "Wurtz is parked across Fifth.",
-      "He tipped his hat to me.",
-      "I didn't like it."
     ],
     "dlg.m32_prow#l2wd": [
       "Wurtz walks.",
       "No book, no case.",
       "That's what the fire cost.",
       "I know it."
+    ],
+    "dlg.m32_prow#l5ta": [
+      "Two hundred people. I used to count them",
+      "to fall asleep."
+    ],
+    "dlg.m32_prow#l5tb": [
+      "You'll hear about the hot water. From all",
+      "of them. Listen to all of them."
+    ],
+    "dlg.m32_prow#l5tc": [
+      "October first. Somebody should be at the",
+      "desk when the movers come."
+    ],
+    "dlg.m32_prow#l5td": [
+      "I told Lisle forever. You sold it to him",
+      "for forty thousand."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

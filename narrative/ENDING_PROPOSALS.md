@@ -1,6 +1,10 @@
 # The ending missions, read for what each lead wanted, got and lost (24 Dec 2026)
 
-M29 to M32, every line and shot, read on the page and not seen in the game. **Nothing here has been changed yet.** Oversight decides.
+M29 to M32, every line and shot, read on the page and not seen in the game. **Status, later on 24 Dec: oversight said yes to all five and to the mistakes; they are written.** Where the result differs from the proposal:
+- **The vote:** the player first picks which question Delphine puts to the women, and then Rita counts the hands. As first proposed, the player could have overruled their vote.
+- **October:** Delphine is not tipped. The twenty women hand her $55 each, $1,100, the sum that was missing all summer. Nobody writes it down as a debt.
+- **The prow:** Teddy's line on a sold Corwin is different when he keeps the ledger, because he had promised it would stay open.
+- **Built by:** `narrative/tools/october.py` (the three visits), `dlg_act3.py` (M30 to M32). Missions 3 wires the visits.
 
 ## What already lands
 - **Nick** has the best ending. He owns a building he never stood in, walks in, sits beside Odessa and says "Nobody told me there were people in it. Now somebody has." Leave it alone.

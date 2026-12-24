@@ -1,0 +1,42 @@
+{
+  "id": "dlg.side_october_desk_alone",
+  "context": "1 October 1974, morning. The Varelas office after the Corwin was sold on. Eleni has gone. Her desk is bare except for the adding machine, and Nick sits on the wrong side of it. Nobody else in the room.",
+  "lines": [
+    {
+      "id": "l1s",
+      "speaker": "char.nick_varelas",
+      "emotion": "inner",
+      "text": "Forty thousand in. The bank paid, the firm open. I added it twice. It's right.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "flag.corwin_sold_on"
+    },
+    {
+      "id": "l2s",
+      "speaker": "char.nick_varelas",
+      "emotion": "quiet",
+      "text": "The seven sticks. All those years she hit it twice, and I never asked what the noise was.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "flag.corwin_sold_on"
+    },
+    {
+      "id": "l3s",
+      "speaker": "char.nick_varelas",
+      "emotion": "tired",
+      "text": "October first. I told them I'd stand there. So I'll stand there.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "flag.corwin_sold_on"
+    }
+  ]
+}

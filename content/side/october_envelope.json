@@ -1,0 +1,100 @@
+{
+  "id": "mission.side_october_envelope",
+  "kind": "side",
+  "title": "Fifty-Five Apiece",
+  "number": null,
+  "leads": [
+    "char.delphine_moore"
+  ],
+  "acts": [
+    3
+  ],
+  "requires": {
+    "flags": [
+      "flag.epilogue_started"
+    ],
+    "missionsDone": [
+      "mission.labor_day"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "See what the women want at the shop",
+      "script": "dlg.side_october_envelope",
+      "when": {
+        "flag": "flag.delphine_shop"
+      },
+      "place": "interior.beauty_shop"
+    },
+    {
+      "id": "o1n",
+      "type": "dialogue",
+      "text": "See what the women want at the Arden",
+      "script": "dlg.side_october_envelope",
+      "when": {
+        "notFlag": "flag.delphine_shop"
+      },
+      "place": "interior.arden_lobby"
+    },
+    {
+      "id": "o2",
+      "type": "photo",
+      "text": "Take their picture. All of them.",
+      "subject": "char.claudette_bijou",
+      "minScreenFraction": 0.08,
+      "at": "interior.beauty_shop",
+      "note": "Any framing with four faces counts. Nobody poses twice.",
+      "when": {
+        "flag": "flag.delphine_shop"
+      }
+    },
+    {
+      "id": "o2n",
+      "type": "photo",
+      "text": "Take their picture. All of them.",
+      "subject": "char.claudette_bijou",
+      "minScreenFraction": 0.08,
+      "at": "interior.arden_lobby",
+      "note": "Any framing with four faces counts. Nobody poses twice.",
+      "when": {
+        "notFlag": "flag.delphine_shop"
+      }
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Look at them a moment longer",
+      "script": "dlg.side_october_envelope_end",
+      "place": "here"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [],
+  "rewards": {
+    "text": "A photograph for the lead's wall",
+    "money": 0,
+    "payNote": "A visit: no pay.",
+    "setFlags": [
+      "flag.october_delphine"
+    ]
+  },
+  "where": "The shop on W 37th St, or the Arden",
+  "systems": [
+    "flags",
+    "dialogue variants"
+  ],
+  "mobile": "No timers. No fail.",
+  "rank": 102,
+  "slice": false,
+  "twist": "The club gives Delphine what she never lets anybody give her.",
+  "durationMin": 3,
+  "heat": 0,
+  "discoveryNotify": "map",
+  "start": {
+    "type": "auto",
+    "at": "W 37th St & 8th Ave"
+  },
+  "note": "Shown on the map as soon as October begins, unlike other side pieces. Credits roll after the last of the three (flags october_teddy, october_delphine, october_nick)."
+}

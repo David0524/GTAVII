@@ -651,6 +651,39 @@
       ],
       "world": "None. The midnight screening plays with Mrs. Cho in the house.",
       "notes": "Without it, Lou and the lead watch alone."
+    },
+    {
+      "id": "flag.october_teddy",
+      "setBy": [
+        "mission.side_october_reunion"
+      ],
+      "readBy": [
+        "epilogue"
+      ],
+      "world": "None.",
+      "notes": "One October visit done. All three: the credits roll."
+    },
+    {
+      "id": "flag.october_delphine",
+      "setBy": [
+        "mission.side_october_envelope"
+      ],
+      "readBy": [
+        "epilogue"
+      ],
+      "world": "None.",
+      "notes": "One October visit done. All three: the credits roll."
+    },
+    {
+      "id": "flag.october_nick",
+      "setBy": [
+        "mission.side_october_desk"
+      ],
+      "readBy": [
+        "epilogue"
+      ],
+      "world": "None.",
+      "notes": "One October visit done. All three: the credits roll."
     }
   ]
 }
