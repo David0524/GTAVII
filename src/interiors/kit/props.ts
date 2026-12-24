@@ -6,7 +6,7 @@
  */
 import * as S70 from './seventies';
 import { type Kit, type BoxOpts, type V3, F } from './Kit';
-import { M, type Mat, tint, hex } from './materials';
+import { M, Pat, type Mat, tint, hex } from './materials';
 import { seatWear, antimacassar, tableDressing, mismatch, W as WM } from './wear';
 /** the city's incandescent lamp color (linear), the engine's INCANDESCENT_RGB (render/lampLight.ts at d6e07f26): one tungsten white for hero lamps */
 export const TUNGSTEN: [number, number, number] = [1.0, 0.72, 0.42];
@@ -60,10 +60,12 @@ export function chair(k: Kit, f: Frame, mat: Mat = M.wood, seat: Mat = mat) {
   recordFrame(k, 'chair', f, -0.21, -0.21, 0.21, 0.21, 0, 0.9);
   if (k.grade <= 1 && k.wr.chance(k.grade === 0 ? 0.4 : 0.28)) { mat = k.wr.pick([M.wood, M.woodDark, M.woodLight, M.paintGrey]); seat = mismatch(k, mat); }
   const broken = k.wr.chance([0.3, 0.06, 0, 0, 0][k.grade]);
+  if (!k.low) S70.woodChair(k, f, mat, seat === mat || seat.pat === Pat.Wood ? null : seat, broken); else {
   for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) pbox(k, f, lx - 0.02, 0, lz - 0.02, lx + 0.02, 0.45, lz + 0.02, mat, { occlude: false });
   pbox(k, f, -0.23, 0.45, -0.23, 0.23, 0.49, 0.23, seat, { breakable: 'chair' });
   if (broken) pbox(k, f, -0.22, 0.49, 0.19, -0.18, 0.75, 0.23, mat, { occlude: false }); // back snapped off, one upright left
   else pbox(k, f, -0.22, 0.49, 0.19, 0.22, 0.92, 0.23, mat, { occlude: false });
+  }
   if (seat !== mat) seatWear(k, f, -0.2, -0.2, 0.2, 0.2, 0.49);
   k.collider({ c: [f.x, 0.25, f.z], h: [0.22, 0.25, 0.22], yaw: f.yaw, breakable: 'chair' });
 }
@@ -153,7 +155,8 @@ export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
 export function table(k: Kit, f: Frame, w: number, d: number, top: Mat = M.formicaCream, h = 0.75, legs: Mat = M.chrome) {
   pbox(k, f, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2, top, { collide: 'cover', breakable: 'table' });
   tableDressing(k, f, w, d, h);
-  if (w < 0.9 && d < 0.9) { pbox(k, f, -0.035, 0, -0.035, 0.035, h - 0.03, 0.035, legs, { occlude: false }); pbox(k, f, -0.25, 0, -0.25, 0.25, 0.02, 0.25, legs); }
+  if (w < 0.9 && d < 0.9 && !k.low) S70.ironPedestal(k, f, h - 0.03, legs);
+  else if (w < 0.9 && d < 0.9) { pbox(k, f, -0.035, 0, -0.035, 0.035, h - 0.03, 0.035, legs, { occlude: false }); pbox(k, f, -0.25, 0, -0.25, 0.25, 0.02, 0.25, legs); }
   else for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) pbox(k, f, lx * (w / 2 - 0.06) - 0.025, 0, lz * (d / 2 - 0.06) - 0.025, lx * (w / 2 - 0.06) + 0.025, h - 0.03, lz * (d / 2 - 0.06) + 0.025, legs, { occlude: false });
 }
 /** Long counter with a kick plate and an overhanging top; front face toward -z of the frame. */
@@ -171,10 +174,12 @@ export function counter(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
 }
 export function register(k: Kit, f: Frame, y: number) {
   // mechanical cash register: a stepped chrome-and-enamel body with a key bank and pop-up flags
+  if (!k.low) S70.cashRegister(k, f, y); else {
   pbox(k, f, -0.2, y, -0.2, 0.2, y + 0.15, 0.2, M.paintGrey);
   pbox(k, f, -0.18, y + 0.15, -0.05, 0.18, y + 0.35, 0.2, M.chrome);
   pbox(k, f, -0.17, y + 0.15, -0.19, 0.17, y + 0.22, -0.05, M.black);
   pbox(k, f, -0.14, y + 0.35, 0.02, 0.14, y + 0.43, 0.08, M.sign);
+  }
   const [wx, wz] = toWorld(f, 0, 0); k.marker('register', wx, y + 0.3, wz);
 }
 export function payphone(k: Kit, f: Frame, label = 'payphone') {
@@ -379,10 +384,12 @@ export function cigaretteMachine(k: Kit, f: Frame) {
   pbox(k, f, -0.35, 0, -0.26, 0.35, 0.15, -0.25, tint(M.steel, '#6a6a66'), { occlude: false });                    // kick plate
 }
 export function jukebox(k: Kit, f: Frame) {
+  if (!k.low) S70.phonograph(k, f); else {
   pbox(k, f, -0.42, 0, -0.3, 0.42, 1.0, 0.3, M.woodDark, { collide: 'cover' });
   pbox(k, f, -0.42, 1.0, -0.2, 0.42, 1.45, 0.3, M.chrome);
   pbox(k, f, -0.36, 0.6, -0.31, 0.36, 0.95, -0.3, tint(M.neonPink, '#ffb070', { e: 1.2 }), { occlude: false });
   pbox(k, f, -0.3, 1.05, -0.21, 0.3, 1.38, -0.2, M.glass, { glass: true, occlude: false });
+  }
   const [wx, wz] = toWorld(f, 0, -0.5); k.light(wx, 0.9, wz, [1.0, 0.6, 0.35], 0.5, 'neon');
 }
 export function cooler(k: Kit, f: Frame, len: number, o: { h?: number; goods?: 'beer' | 'soda' | 'milk' } = {}) {
@@ -434,7 +441,7 @@ export function consoleTV(k: Kit, f: Frame, on: boolean) {
   B(-0.36, 0.26, -0.262, 0.16, 0.72, -0.25, M.woodDark, 0.03);                                  // bezel
   // CRT face: shallow dome lofted out of the bezel opening (rounded-rectangle rings)
   const ringAt = (s: number, zf: number): V3[] => { const out: V3[] = []; const n = 16; for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, c = Math.cos(t), si = Math.sin(t); const px = -0.1 + Math.sign(c) * Math.pow(Math.abs(c), 0.6) * 0.21 * s, py = 0.49 + Math.sign(si) * Math.pow(Math.abs(si), 0.6) * 0.18 * s; const [wx, wz] = toWorld(f, px, zf); out.push([wx, py, wz]); } return out; };
-  k.loft([ringAt(1, -0.263), ringAt(0.85, -0.278), ringAt(0.5, -0.288)], on ? M.tvGlow : tint(M.glass, '#2a3230'), { capEnd: true, flip: true });
+  k.loft([ringAt(1, -0.263), ringAt(0.85, -0.278), ringAt(0.5, -0.288), ringAt(0.22, -0.291), ringAt(0.01, -0.292)], on ? M.tvGlow : tint(M.glass, '#2a3230'), { capEnd: true, flip: true });
   B(0.2, 0.3, -0.262, 0.46, 0.68, -0.25, tint(M.fabricBrown, '#6a5a40'), 0.01);                // speaker cloth
   for (const ky of [0.62, 0.52]) { const [ax, az] = toWorld(f, 0.33, -0.25), [bx, bz] = toWorld(f, 0.33, -0.285); k.tube([ax, ky, az], [bx, ky, bz], 0.022, M.chrome, 8); }
   if (on) { const [wx, wz] = toWorld(f, -0.05, -0.9); k.light(wx, 0.5, wz, [0.6, 0.75, 1.0], 0.35, 'neon', 2); }
