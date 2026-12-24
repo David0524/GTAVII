@@ -11,13 +11,21 @@ const compare = (a, b) => { const bad = []; if (!b) return ['no game'];
   if (Math.abs(b.minutes - a.minutes) > 6) bad.push(`clock ${a.minutes} → ${b.minutes}`); if (Math.abs((a.hp ?? 0) - (b.hp ?? 0)) > 5) bad.push(`health ${a.hp} → ${b.hp}`);
   if (JSON.stringify(a.route) !== JSON.stringify(b.route)) bad.push(`marker ${a.route} → ${b.route}`); if (!!a.car !== !!b.car) bad.push(`car ${a.car} → ${b.car}`);
   if (b.companion && !(b.companionAt < 15)) bad.push(`companion ${b.companion} at ${b.companionAt} m`); if (!b.active) bad.push('no control'); return bad; };
-(async () => { const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.t74save.json') && x.includes(FILTER)).sort()) { const name = f.replace('.t74save.json', ''), t0 = Date.now(), errs = []; const ctx = await br.newContext({ viewport: { width: 640, height: 360 } }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
-    let row; try { const a = JSON.parse(fs.readFileSync(path.join(dir, name + '.look.json')));
-      const title = async (re) => { await p.goto(url, { waitUntil: 'commit' }); await p.waitForFunction((s) => new RegExp(s).test(document.body?.innerText ?? ''), re, { timeout: 120000, polling: 500 }); };
-      const press = async (t) => { const b = await p.getByText(t, { exact: true }).first().boundingBox({ timeout: 20000 }); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await sleep(1.2); };
-      await title('Profiles & saves'); await press('Profiles & saves'); await press('Slot 1'); const [ch] = await Promise.all([p.waitForEvent('filechooser', { timeout: 20000 }), press('Import')]); await ch.setFiles(path.join(dir, f)); await sleep(2.5);
-      await title('Continue'); await p.keyboard.press('Enter', { delay: 500 }); await p.waitForFunction(() => window.__T74?.screen === 'play' && window.__T74.player.active, null, { timeout: 90000, polling: 500 }); await sleep(5);
-      const b = await p.evaluate(look); await p.screenshot({ path: path.join(shots, name + '.jpg'), type: 'jpeg', quality: 75 }); row = { name, bad: compare(a, b), a, b }; } catch (e) { row = { name, bad: ['FAILED ' + e.message.slice(0, 160)] }; }
-    row.errs = errs; row.s = Math.round((Date.now() - t0) / 1000); fs.appendFileSync(path.join(OUT, 'sweep.jsonl'), JSON.stringify(row) + '\n'); console.log(`${row.bad.length ? 'BAD ' : 'ok  '} ${name} (${row.s} s) ${row.bad.join('; ')} ${errs[0] ?? ''}`); await ctx.close(); }
-  await br.close(); })();
+const sameUrl = (p) => p.goto(url, { waitUntil: 'commit' }), says = (p, re) => p.waitForFunction((s) => new RegExp(s).test(document.body?.innerText ?? ''), re, { timeout: 240000, polling: 500 });
+const press = async (p, t) => { const b = await p.getByText(t, { exact: true }).first().boundingBox({ timeout: 60000 }); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await sleep(1.2); };
+(async () => {
+  const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.env.NODRAW === '1' ? ['--disable-gl-drawing-for-tests'] : [])] }), view = { viewport: { width: 640, height: 360 } }, states = path.join(OUT, 'states'); fs.mkdirSync(states, { recursive: true });
+  const names = fs.readdirSync(dir).filter((x) => x.endsWith('.t74save.json') && x.includes(FILTER)).sort().map((x) => x.replace('.t74save.json', ''));
+  // one title page takes every save in by the menu's Import; its storage is copied after each, so each Continue needs one page load
+  const todo = names.filter((n) => !fs.existsSync(path.join(states, n + '.json')));
+  if (todo.length) { const c = await br.newContext(view), p = await c.newPage(); await sameUrl(p); await says(p, 'Profiles & saves'); await press(p, 'Profiles & saves'); await press(p, 'Slot 1');
+    for (const n of todo) { if (!(await p.getByText('Import', { exact: true }).first().isVisible().catch(() => false))) await press(p, 'Slot 1');
+      const [ch] = await Promise.all([p.waitForEvent('filechooser', { timeout: 60000 }), press(p, 'Import')]); await ch.setFiles(path.join(dir, n + '.t74save.json')); await sleep(3); await c.storageState({ path: path.join(states, n + '.json'), indexedDB: true }); console.log('imported', n); }
+    await c.close(); }
+  for (const name of names) { const t0 = Date.now(), errs = [], ctx = await br.newContext({ ...view, storageState: path.join(states, name + '.json') }), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
+    let row; try { const a = JSON.parse(fs.readFileSync(path.join(dir, name + '.look.json'))); await sameUrl(p); await says(p, 'Continue'); await p.keyboard.press('Enter', { delay: 600 });
+      await p.waitForFunction(() => window.__T74?.screen === 'play' && window.__T74.player.active, null, { timeout: 180000, polling: 500 }); await sleep(5);
+      const b = await p.evaluate(look); await p.screenshot({ path: path.join(shots, name + '.jpg'), type: 'jpeg', quality: 75, timeout: 60000 }); row = { name, bad: compare(a, b), a, b }; } catch (e) { row = { name, bad: ['FAILED ' + e.message.slice(0, 160)] }; }
+    row.errs = errs; row.s = Math.round((Date.now() - t0) / 1000); fs.appendFileSync(path.join(OUT, 'sweep.jsonl'), JSON.stringify(row) + '\n'); console.log(`${row.bad.length ? 'BAD ' : 'ok  '} ${name} (${row.s} s) ${row.bad.join('; ')} ${errs[0] ?? ''}`); await ctx.close().catch(() => {}); }
+  await br.close();
+})();
