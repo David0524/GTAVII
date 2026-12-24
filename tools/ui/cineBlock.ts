@@ -218,7 +218,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const shop: XZ = [-466.6, -415.6], teddyC: Mark = { at: [-465.3, -418.8], second: true }, midC: XZ = [-465.95, -418.6]; // for the money and the palm he has stepped up to her: at his first mark (3.5 m off) no two-shot holds both
     const anna: Mark = { at: [-466.6, -418.4] }, teddy: Mark = { at: [-463.2, -419.4], second: true };
     // the truck at the kerb (prop at -472.6, -423.9, long axis east-west): its east wheel faces the sidewalk at z -423.0
-    const tyre: XZ = [-471.1, -423.0];
+    const tyre: XZ = [-470.86, -423.14]; // seen in the game
     const S = -1 as const; // street side: the palms and the shopfront behind them
     const g = groundY(anna);
     const A = (extra: Record<string, unknown> = {}) => actor(anna, teddy, 'idle_relaxed', 'teddy', extra);
@@ -226,10 +226,16 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const T = (extra: Record<string, unknown> = {}) => actor(teddy, anna, 'idle_relaxed', 'anna', extra);
     // hosing the palms: hands low toward the shopfront, eyes on the work
     const hosing = { props: [{ t: 0, prop: 'hose_nozzle', attach: 'hand_r' }], ik: [{ t: 0, chain: 'hand_r', at: [r2(anna.at[0] - 0.2), r2(g + 0.85), r2(anna.at[1] + 0.55)], blend: 0 }, { t: 0, chain: 'hand_l', at: [r2(anna.at[0] - 0.05), r2(g + 0.95), r2(anna.at[1] + 0.4)], blend: 0 }], look: [{ t: 0, at: [r2(anna.at[0] + 0.9), r2(g + 0.45), r2(anna.at[1] + 0.25)], blend: 0 }] }; // eyes on the hose in front of her: a look at the palms (90° off) turned her face from the street-side lens
-    const letGo = { props: [{ t: 0, prop: 'hose_nozzle', attach: null }], ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0.3 }, { t: 0, chain: 'hand_l', at: null, blend: 0.3 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0.3 }] };
+    const letGo = { props: [{ t: 0, prop: 'hose_nozzle', attach: 'hand_r' }] /* kinked, still in her hand */, ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0.3 }, { t: 0, chain: 'hand_l', at: null, blend: 0.3 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0.3 }] };
+    // the lot between two buildings that Moretti sells from: palms wall it off, buckets of gladiolus before them, the hose through the gap and the stone wet where she works
+    const P = (kind: string, x: number, z: number, state: string, heading = 0) => ({ kind, at: { x, y: r2(g), z }, state, heading });
+    const palms = [[-472.2, -416.6, 2.0], [-471.0, -416.2, 2.4], [-469.9, -416.7, 1.8], [-468.8, -416.1, 2.5], [-467.7, -416.5, 2.1], [-465.2, -416.4, 2.3], [-464.1, -416.0, 2.6], [-463.0, -416.6, 1.9], [-461.9, -416.2, 2.4], [-461.0, -417.4, 2.1], [-460.8, -418.6, 2.5], [-460.9, -419.8, 1.9],
+      [-471.6, -415.0, 2.8], [-469.3, -414.9, 2.7], [-466.9, -414.6, 2.9], [-464.7, -414.7, 2.8], [-462.3, -414.8, 2.7]].map(([x, z, h]) => P('prop:palm', x, z, String(h), r2(x * 1.7)));
+    const buckets = [[-469.4, -417.6, '#b8324a'], [-468.95, -417.45, '#e8dcc8'], [-468.4, -417.65, '#d98a3a'], [-464.9, -417.35, '#c8506a'], [-464.4, -417.55, '#e8dcc8'], [-463.9, -417.4, '#7a3a78'], [-463.3, -417.6, '#b8324a'], [-461.8, -418.1, '#e0b83a']].map(([x, z, c]) => P('prop:flower_bucket', x as number, z as number, c as string, (x as number) * 2));
+    const market = [...palms, ...buckets, P('prop:hose', -466.25, -417.95, ''), P('fx:wet', -465.6, -418.7, '3.8'), P('fx:wet', -470.7, -422.6, '2.2') /* the water pooling under the rim */];
     return {
       film: { grade: 'dawn', exposureEV: 0.7 }, anchor: { x: shop[0], z: shop[1] },
-      props: [{ kind: 'delivery_truck', at: { x: -472.6, z: -423.9 }, heading: r2(Math.PI / 2), state: 'flat' }],
+      props: [{ kind: 'delivery_truck', at: { x: -472.6, z: -423.9 }, heading: r2(Math.PI / 2), state: 'flat' }, ...market],
       cast: { anna: { cast: 'char.anna_moretti', height: 1.66, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // opens on a cut (the act card): from past the truck, the palms walling the sidewalk; Teddy walks in from Sixth
@@ -244,7 +250,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // she kinks the hose and faces him
         s4: { camera: { keys: shot('medium', anna, teddy, S, 45, 3.9) }, actors: { anna: A({ ...letGo, expr: [{ t: 0, name: 'brow_furrow', w: 0.4, blend: 0.3 }] }), teddy: T() } },
         // the slashed tyre, water pooling under the rim
-        s5: { film: { exposureEV: 1.6 }, camera: { keys: fixCam([r2(tyre[0] + 1.4), r2(g + 0.5), r2(tyre[1] + 1.95)], [tyre[0], r2(g + 0.22), tyre[1]], 85, 5.2, [-0.04, -0.02, -0.04]) }, // from the sidewalk, low, onto the flat
+        s5: { film: { exposureEV: 1.6 }, camera: { keys: fixCam([r2(tyre[0] + 1.8), r2(g + 0.7), r2(tyre[1] + 3.85)], [r2(tyre[0] - 0.12), r2(g + 0.24), tyre[1]], 85, 5.2, [-0.06, -0.03, -0.1]) }, // from the sidewalk, low, onto the flat
           actors: { anna: A(letGo), teddy: T() } },
         // the choice: Teddy frame-right, the palms behind him
         // hand-placed 40° off the line: the solver's choice angle put Anna's head in the near frame
@@ -1125,3 +1131,4 @@ const out = { id: `cut.${id}`, format: 't74-cutscene-layout', version: 1, _about
 const file = path.join(ROOT, 'content/cutscenes/layout', `${id}.layout.json`);
 fs.writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
 console.log(`wrote ${path.relative(ROOT, file)}`);
+if (id !== 'm01_opening') { process.argv = [process.argv[0], 'subjects.ts', id]; await import('./subjects'); } // whom each shot is of, from the script
