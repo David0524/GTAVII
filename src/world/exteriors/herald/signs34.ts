@@ -45,9 +45,13 @@ function build(list: { spec: BuildingSpec; set: Set }[]) {
     paint(null, 1);
   };
 }
+/** what each signed shop sells (SHOP_KIND_ID), so that its window agrees with its board: clothing 5, tailor 17, shoes and hats 16, pawn and cameras 14,
+ *  cigars 20, drugstore 23, newsstand 12, diner 8 */
+const TRADE: Record<number, number> = { 2148: 5, 3065: 16, 2938: 5, 603: 5, 547: 17, 2462: 16, 1323: 5, 610: 14, 2529: 14, 1572: 20, 1958: 17, 2599: 5, 2598: 23, 2134: 8, 1518: 17, 455: 17, 454: 16, 3404: 12, 2350: 23 };
 /** one sign part for each group that has signs, drawn and swapped with it */
 export function withSigns(fronts: Record<string, BuildingSpec>, groups: Record<string, string[]>) {
   const F = { ...fronts }, G = { ...groups };
+  for (const [id, sp] of Object.entries(F)) if (/^row\d+$/.test(id) && TRADE[sp.gameId]) F[id] = { ...sp, faces: sp.faces.map((f) => (f.kind === 'street' ? { ...f, trade: f.trade ?? TRADE[sp.gameId] } : f)) };
   for (const [g, ids] of Object.entries(groups)) {
     const list = ids.flatMap((id) => (/^row\d+$/.test(id) && SIGNS[fronts[id].gameId] ? [{ spec: fronts[id], set: SIGNS[fronts[id].gameId] }] : [])); if (!list.length) continue;
     const id = `${g}_signs`, own = fronts[ids[0]], bb = list.map((q) => q.spec.bbox), seat: BuildingSpec['seat'] = own.seat ?? own.faces.flatMap((f) => [f.a, f.b]);
