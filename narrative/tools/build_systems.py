@@ -44,7 +44,7 @@ precincts = {"_note": "Invented precincts covering the playable area (E8). Real 
    "payoffs": [{"if": "flag.nick_flipped", "effect": "Nick's reports here are 'lost' (the Special Prosecutor's protection)"}],
    "honest": ["char.sgt_greer", "char.det_fisk (Internal Affairs; hunts players who bribe too often citywide)"]}],
  "reports": {"note": "Per the CORE_SYSTEMS design: witnesses run to red police call boxes; each precinct keeps reports with descriptions (lead, clothing colours, vehicle). Narrative supplies the text below.",
-             "callBoxColour": "red (period police call boxes on lampposts)"}}
+             "callBoxColour": "red (a box on its own red post, as built)"}}
 precincts["copKilled"] = {"note": "User: 'Fully lethal everywhere'; missions follow the genre (heat only, never a fail or branch).",
  "memory": "The precinct where an officer is killed keeps it: for the rest of the act, its corruptibility drops to 0 for the killer's description (bribes refused), patrol density doubles in its blocks, and the desk sergeant's lines turn cold.",
  "relationships": {"char.teddy_arce/char.pat_kearney": -2, "char.teddy_arce/char.luis_navarro": -2},

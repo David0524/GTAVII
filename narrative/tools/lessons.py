@@ -17,7 +17,7 @@ wait | 10 | a step waits for an hour | mission | Press {use} at the desk to wait
 melee | 11 | somebody hostile within 4 m | gameplay | Press {melee} to punch. | = | Tap to punch. |
 disarm | 12 | a gun is held on the player within 5 m | gameplay | Hold {melee}: a heavy blow frees the gun. | = | Hold to punch hard. It frees the gun. | Stagger them first.
 heavy | 12 | two light blows have landed | gameplay | Hold {melee} for a heavy blow. | = | Hold for a heavy blow. | It opens a guard.
-witness | 13 | a witness sets off for a call box | gameplay | A witness is running for the police call box. | = | = | Red box, lamppost. Stop them or pay them.
+witness | 13 | a witness sets off for a call box | gameplay | A witness is running for the police call box. | = | = | The red box on a post. Stop them or pay them.
 heat | 14 | the police are looking for the player for the first time | gameplay | Get out of their sight. Stay out. | = | = | Corners, doorways, a change of clothes.
 save | 15 | the first mission has ended and its card is gone | ui | The game saves itself as you go. | = | = | Your own copy: pause, System, Saves.
 wound | 16 | bleeding, and no fight for 3 s | gameplay | You're bleeding. Use the gauze: {inventory}. | = | You're bleeding. Use the gauze: Pockets. | No gauze? A hot plate at a diner does it.

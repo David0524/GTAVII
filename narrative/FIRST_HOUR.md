@@ -16,7 +16,7 @@ Built by `narrative/tools/build_first_hour.py`. The words live in `content/ui/le
 | 11 | melee | somebody hostile within 4 m | Press {melee} to punch. | taught, but in a pile of three cards (now fixed in M1) |
 | 12 | disarm | a gun is held on the player within 5 m | Hold {melee}: a heavy blow frees the gun. *Stagger them first.* | taught, in the same pile (fixed) |
 | 12 | heavy | two light blows have landed | Hold {melee} for a heavy blow. *It opens a guard.* | taught, in the same pile (fixed) |
-| 13 | witness | a witness sets off for a call box | A witness is running for the police call box. *Red box, lamppost. Stop them or pay them.* | taught, with two more cards behind it (fixed) |
+| 13 | witness | a witness sets off for a call box | A witness is running for the police call box. *The red box on a post. Stop them or pay them.* | taught, with two more cards behind it (fixed) |
 | 14 | heat | the police are looking for the player for the first time | Get out of their sight. Stay out. *Corners, doorways, a change of clothes.* | taught; the card points at the subway, which cannot be entered |
 | 15 | save | the first mission has ended and its card is gone | The game saves itself as you go. *Your own copy: pause, System, Saves.* | NOT TAUGHT. The game saves itself every 90 s and never says so |
 | 16 | wound | bleeding, and no fight for 3 s | You're bleeding. Use the gauze: {inventory}. *No gauze? A hot plate at a diner does it.* | NOT TAUGHT. Teddy starts with two gauze rolls and is never told (playtest: 'nothing said what to do') |

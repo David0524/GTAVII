@@ -12,7 +12,7 @@ and what a few words mean, and three of those cost the player something.
 |---|---|---|---|
 | 1 | M3, Delroy's rules: "Sixth goes up, Seventh comes down" | That **up** is north, higher numbers, and **down** is south. The whole mission, its two hints ("downtown", "uptown") and half of all later directions rest on it. | One line more, before the rule: "Numbers go up, you're going uptown. Numbers go down, you're going down. That's the city." |
 | 2 | Every objective with a corner: "Broadway & 31st", "34th & Sixth" | That streets run across and avenues run up and down, so two numbers make one exact spot. | The map card's second line, now "The street signs are honest. Mostly.", becomes "Streets run across, avenues up and down. Two names, one corner." The joke moves to a loading tip |
-| 3 | M1, "A witness is running for the call box" | What a call box is. Most will look for a phone booth. | The card: "A witness is running for the police call box." Second line: "The green box on the post. Lean on them, pay them, or let them call." (the color must match the box in the game) |
+| 3 | M1, "A witness is running for the call box" | What a call box is. Most will look for a phone booth. | The card: "A witness is running for the police call box." Second line: "The red box on a post. Lean on them, pay them, or let them call." (the color must match the box in the game) |
 
 ## Costs the story something
 

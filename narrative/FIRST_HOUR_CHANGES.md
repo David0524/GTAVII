@@ -18,7 +18,7 @@
 | M3 o6 | mission.hack o6 `hint` | Eighth runs uptown. Don't try Seventh. | Eighth runs uptown: street numbers climb. |
 | help card | lessons.json map `second` | The street signs are honest. Mostly. | Streets cross avenues. Uptown counts higher. |
 | help card | lessons.json witness `keys` | A witness is running for the call box. | A witness is running for the police call box. |
-| help card | lessons.json witness `second` | Lean on them, pay them, or let them call. | Red box, lamppost. Stop them or pay them. |
+| help card | lessons.json witness `second` | Lean on them, pay them, or let them call. | The red box on a post. Stop them or pay them. |
 
 **Shot lengths and captions.** `cut.m01_opening` s6 is 14.2 s (was 13.4); `cut.m01_offer` s2 is 10.4 s (was 10.0) and s4 14.0 s (was 13.4). The broken captions of
 `m01_prow#l4`, `m01_offer#l1` and `#l4b` are rewritten to match. No other changed line is in a filmed scene. The lengths are reckoned from the text, not from a recording.
