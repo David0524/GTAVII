@@ -45,7 +45,7 @@ export interface Shot {
   // script
   type?: string; lensMm?: number; move?: string; framing?: string; blocking?: string; beats?: string[]; notes?: string;
   // layout
-  camera?: { keys: CamKey[]; /** the authored aim stands: a close that starts on hands is not lifted to the eyes */ free?: boolean; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean };
+  camera?: { keys: CamKey[]; /** the authored aim stands: a close that starts on hands is not lifted to the eyes, and nothing pulls the lens in (checked on film) */ free?: boolean; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean };
   /** Root keys, or a performance track (docs/CUTSCENE_PERFORMANCE.md). */
   actors?: Record<string, ActorValue>;
   dialogue?: (string | { ref: string; t?: number; seconds?: number; /** start this many seconds after the previous line STARTS, over it
@@ -134,7 +134,7 @@ export function validateCutscene(c: Cutscene): string[] {
       keysOf(ks).forEach((k, j) => { if (![k.t, k.x, k.z, k.heading].every(Number.isFinite)) errs.push(`${p}.actors.${a}[${j}]`); });
       if (isTrack(ks)) {
         const q = `${p}.actors.${a}`;
-        for (const k of Object.keys(ks)) if (k !== 'keys' && k !== 'blinks' && !(TRACKS as readonly string[]).includes(k)) errs.push(`${q}.${k}: unknown track`);
+        for (const k of Object.keys(ks)) if (k !== 'keys' && k !== 'blinks' && k !== 'stare' && !(TRACKS as readonly string[]).includes(k)) errs.push(`${q}.${k}: unknown track`);
         const inShot = (k: { t: number }, lane: string, j: number) => { if (!(k.t >= 0 && k.t <= s.durationSec + 1e-6)) errs.push(`${q}.${lane}[${j}].t outside the shot`); };
         const target = (at: unknown, lane: string, j: number) => {
           if (at && typeof at === 'object' && !Array.isArray(at) && 'actor' in at) { const o = (at as { actor: string }).actor; if (c.cast && !(o in c.cast)) errs.push(`${q}.${lane}[${j}] targets ${o}, not in cast`); if (o === a) errs.push(`${q}.${lane}[${j}] targets itself`); }

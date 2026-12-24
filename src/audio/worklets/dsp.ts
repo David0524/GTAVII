@@ -13,7 +13,7 @@ export const dbToGain = (db: number) => Math.pow(10, db / 20);
 /** xorshift32: deterministic, fast, good enough for audio noise and scheduling. */
 export class Rng {
   // State in a typed array: a uint32 above 2^30 is not a small integer to V8, so a plain field boxes it on every draw.
-  private st = new Uint32Array(1);
+  readonly st = new Uint32Array(1);
   constructor(seed: number) { this.st[0] = (seed >>> 0) || 0x9e3779b9; }
   u32() { let x = this.st[0]; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.st[0] = x; return this.st[0]; }
   next() { return this.u32() / 4294967296; }

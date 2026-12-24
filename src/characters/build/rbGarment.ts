@@ -39,7 +39,7 @@ export function loadGarmentData(base: string, id: string): Promise<GarmentAsset>
     p = (async () => {
       const [buf] = await Promise.all([fetch(`${base}${id}.bin`).then((r) => r.arrayBuffer()), formatReady()]);
       const c = readContainer(buf), b = c.blobs, none = null as unknown as THREE.Texture;
-      const g: GarmentAsset = { meta: c.meta, pos: new Float32Array(0), nrm: new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: new Uint8Array(0), sw: new Uint8Array(0), idx: b.get('idx') as Uint16Array,
+      const g: GarmentAsset = { meta: c.meta, pos: new Float32Array(0), nrm: new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: (b.get('sj') as Uint8Array) ?? new Uint8Array(0), sw: (b.get('sw') as Uint8Array) ?? new Uint8Array(0), idx: b.get('idx') as Uint16Array, hung: b.get('hung') as Uint8Array | undefined,
         ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined, role: b.get('role') as Uint8Array | undefined,
         fab: b.get('fab') as Uint8Array | undefined, slot: b.get('slot') as Uint8Array | undefined, vcol: b.get('vcol') as Uint8Array | undefined, idx_l2: b.get('idx_l2') as Uint16Array | undefined, idx_l3: b.get('idx_l3') as Uint16Array | undefined,
         maps: { c: none, n: null, r: null } };
@@ -69,7 +69,7 @@ export function loadGarment(base: string, id: string, o: { quality?: QualityName
       const [cm, nm, rm] = await Promise.all([tex('c', true), has('n') ? tex('n', false) : null, has('r') ? tex('r', false) : null]);
       const mh = c.meta.kind === 'mh';
       return { meta: c.meta, pos: (b.get('pos') as Float32Array) ?? new Float32Array(0), nrm: (b.get('nrm') as Int8Array) ?? new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: (b.get('sj') as Uint8Array) ?? new Uint8Array(0), sw: (b.get('sw') as Uint8Array) ?? new Uint8Array(0), idx: b.get('idx') as Uint16Array,
-        ...(mh ? { ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined, role: b.get('role') as Uint8Array | undefined, fab: b.get('fab') as Uint8Array | undefined, slot: b.get('slot') as Uint8Array | undefined, vcol: b.get('vcol') as Uint8Array | undefined, idx_l2: b.get('idx_l2') as Uint16Array | undefined, idx_l3: b.get('idx_l3') as Uint16Array | undefined } : {}), maps: { c: cm, n: nm, r: rm } };
+        ...(mh ? { hung: b.get('hung') as Uint8Array | undefined, ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined, role: b.get('role') as Uint8Array | undefined, fab: b.get('fab') as Uint8Array | undefined, slot: b.get('slot') as Uint8Array | undefined, vcol: b.get('vcol') as Uint8Array | undefined, idx_l2: b.get('idx_l2') as Uint16Array | undefined, idx_l3: b.get('idx_l3') as Uint16Array | undefined } : {}), maps: { c: cm, n: nm, r: rm } };
     })();
     p.then((g) => READY.set(id, g)).catch(() => undefined);
     cache.set(key, p);
@@ -170,7 +170,8 @@ export function garmentMaterial(g: GarmentAsset) {
       // thin cloth lit from both sides alike: a back face (the inside, seen at a strap's or a hem's edge) took the flipped
       // normal, facing the body, and read as a grey inner face along the edge (Odessa's strap, board 113). The outer
       // normal on both faces, as thin-shell cloth in games is shaded (?clothback0)
-      mm.normalNode = mh && !(typeof location !== 'undefined' && location.search.includes('clothback0')) ? normalize(abs(det).mul(base).sub(grad)).mul(faceDirection) : normalize(abs(det).mul(base).sub(grad));
+      // (not on hung kits: their collars and hems have an inside of their own to see, which the outer normal lit grey-blue from behind)
+      mm.normalNode = mh && !g.hung && !(typeof location !== 'undefined' && location.search.includes('clothback0')) ? normalize(abs(det).mul(base).sub(grad)).mul(faceDirection) : normalize(abs(det).mul(base).sub(grad));
       const folds = cr.mul(pow(ring, float(3))).mul(mask).mul(foldOk);
       const rf = float(1).sub(sel(5).mul(0.45)).sub(sel(3).mul(0.12)).sub(sel(1).mul(0.08));
       mm.roughnessNode = (g.maps.r ? texture(g.maps.r, uvNode()).g : float(0.85)).mul(rf).clamp(0.25, 1);
@@ -236,8 +237,8 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
   geo.setAttribute('normal', new THREE.BufferAttribute(fit.nrm, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(Array.from(g.uv, (x) => x / 65535)), 2));
   // skirt bones (fit.skin): this fit's own weights, with indices past the body joints on the skirt bones
-  geo.setAttribute('skinIndex', new THREE.BufferAttribute(fit.skin ? fit.skin.sj : Uint16Array.from(g.sj), 4));
-  geo.setAttribute('skinWeight', new THREE.BufferAttribute(fit.skin ? fit.skin.sw : new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(fit.skin ? fit.skin.sj : Uint16Array.from(fit.follow?.sj ?? g.sj), 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(fit.skin ? fit.skin.sw : fit.follow ? fit.follow.sw : new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
   // a kit's tie (slot 5) only when the outfit wears one (colour(5) null and no own colours = no tie)
   const noTie = !!(colour && g.slot && !colour(5));
   const I = fit.idx ?? g.idx;

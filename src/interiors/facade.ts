@@ -40,7 +40,7 @@ const HERO_WINDOWS: Record<string, { sill: number; w: number; gap: number }> = {
   'interior.bank_branch': { sill: 0.8, w: 1.5, gap: 0.9 },
 };
 /** Street doors wider than the unit door's record: the arena's 8th Ave entrance (exteriors builds doors, canopy and lettering to this size) */
-export const HERO_DOORS: Record<string, { w: number; h: number; transom: [number, number] }> = { 'interior.penn_station_concourse': { w: 3.6, h: 2.6, transom: [2.68, 3.1] } };
+export const HERO_DOORS: Record<string, { w: number; h: number; transom: [number, number] }> = { 'interior.velvet_moon_lobby': { w: 1.6, h: 2.25, transom: [2.33, 2.7] }, 'interior.penn_station_concourse': { w: 3.6, h: 2.6, transom: [2.68, 3.1] } };
 export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpening[] {
   const sl = sliceUnit(u); if (sl) return sliceOpenings(sl, groundCeiling(fh));
   const H = groundCeiling(fh), era = unitEra(u, year);
@@ -48,6 +48,8 @@ export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpen
   const winTop = Math.min(H - 0.35, 2.9);
   const out: FacadeOpening[] = [];
   if (isCoreKind(u.kind) || u.kind === 'pool_hall' || u.kind === 'gym' || u.kind === 'cinema_lobby' || (u.kind === 'hero' && !SHOP_HEROES.has(u.id))) {
+    // Grand Central, 42nd St: three pairs of bronze doors 4.2 m apart, each under its grille (exteriors' terminal.ts leaves these bays open)
+    if (u.id === 'interior.grand_central_concourse') return [0, -4.2, 4.2].flatMap((q): FacadeOpening[] => [{ s0: dt + q - 1.5, s1: dt + q + 1.5, y0: 0, y1: 2.5, kind: 'door' }, { s0: dt + q - 1.5, s1: dt + q + 1.5, y0: 2.62, y1: 3.6, kind: 'transom' }]);
     const big = HERO_DOORS[u.id]; if (big) return [{ s0: dt - big.w / 2, s1: dt + big.w / 2, y0: 0, y1: big.h, kind: 'door' }, { s0: dt - big.w / 2, s1: dt + big.w / 2, y0: big.transom[0], y1: big.transom[1], kind: 'transom' }];
     const wide = u.kind === 'garage';
     out.push({ s0: dt - dw / 2, s1: dt + dw / 2, y0: 0, y1: wide ? 3.6 : DOOR_H, kind: 'door' });

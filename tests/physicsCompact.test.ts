@@ -39,9 +39,9 @@ test('sync with nowR 0 builds nothing at once; pump compacts, builds, and frees 
   assert.ok(Math.abs(p.ray(3, 5, 3, 0, -1, 0, 10)! - 5) < 1e-3);
 });
 
-test('the chunk under him still on its way: not ready; there and built: ready; one the city does not have is not waited for', async () => {
-  const { Physics } = await import('../src/physics/Physics'), p = await Physics.create(); p.expect([{ key: '0_0', i: 0, j: 0 }, { key: '1_0', i: 1, j: 0 }]);
-  assert.equal(p.readyAround(100, 100, 200), false, 'nothing has come yet'); assert.equal(p.readyAround(-500, 100, 200), true, 'off the map');
-  p.addChunk({ key: '0_0', ox: 100, oz: 100, parts: [new THREE.BoxGeometry(200, 2, 200).translate(0, -1, 0)] }); p.sync(100, 100, 200, 0); for (let k = 0; k < 20; k++) p.pump(8);
-  assert.equal(p.readyAround(100, 100, 200), true, 'the neighbor 100 m off is not waited for'); assert.equal(p.readyAround(199, 100, 200), false, 'he stands on the line of the one that is missing');
+test('a street the map has and that is not loaded yet is not ready: nobody is let go over it', async () => {
+  const { Physics } = await import('../src/physics/Physics'); const p = await Physics.create(); p.expect([{ i: 0, j: 0, key: '0_0' }, { i: 5, j: 0, key: '5_0' }]);
+  assert.equal(p.readyAround(100, 100, 200), false, 'not even asked for'); assert.equal(p.readyAround(-900, 100, 200), true, 'off the map there is nothing to wait for');
+  p.addChunk({ key: '0_0', ox: 100, oz: 100, parts: [new THREE.BoxGeometry(200, 2, 200).translate(0, -1, 0)] }); p.sync(100, 100, 200, 0); assert.equal(p.readyAround(100, 100, 200), false, 'loaded, not built');
+  for (let k = 0; k < 20 && !p.readyAround(100, 100, 200); k++) p.pump(8); assert.equal(p.readyAround(100, 100, 200), true); assert.equal(p.readyAround(1100, 100, 200), false);
 });

@@ -11,7 +11,7 @@ function failed() {
   m.begin(m23, m23.objectives.findIndex((o) => o.id === 'o6')); m.fail('They caught up with you'); assert.equal(m.active, null); return { m, st };
 }
 test('Retry with a street job begun meanwhile', () => {
-  const { m, st } = failed(); assert.equal(m.beginTriggered(purse.id, { x: 5, z: 5 }), true); assert.equal(m.active!.def.id, purse.id);
+  const { m, st } = failed(); assert.equal(m.beginTriggered(purse.id, { x: 5, z: 5 }), false, 'nothing begins by itself behind the card'); m.begin(purse, 0); assert.equal(m.active!.def.id, purse.id);
   assert.equal(m.retry(), true); assert.equal(m.active!.def.id, m23.id); assert.equal(m.current()?.id, 'o5', 'its last checkpoint'); assert.notEqual(st.missions[purse.id], 'active');
 });
 test('Retry with nothing else on is as before', () => { const { m } = failed(); assert.equal(m.retry(), true); assert.equal(m.current()?.id, 'o5'); });

@@ -21,7 +21,7 @@ export function kindOf(type: string | undefined): ShotKind | null {
   return null;
 }
 /** Home lens ranges (mm, 35 mm film). */
-export const LENS: Record<ShotKind, [number, number]> = { wide: [24, 35], medium: [35, 50], ots: [50, 65], mcu: [50, 85], close: [75, 100], insert: [85, 135], choice: [50, 85] };
+export const LENS: Record<ShotKind, [number, number]> = { wide: [24, 35], medium: [35, 50], ots: [50, 65], mcu: [50, 85], close: [60, 100], insert: [85, 135], choice: [50, 85] };
 /** Minimum hold (s). */
 export const MIN_HOLD: Record<ShotKind, number> = { wide: 4, medium: 2.5, ots: 2.5, mcu: 2.5, close: 2.5, insert: 2, choice: 0 };
 /** Vertical field of view (degrees) for a 35 mm-film lens (24 mm gate height); matches Timeline's lens → fov. */
@@ -59,7 +59,7 @@ export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number
     // lens: within the type's home range (a zoom may leave it by up to 1.6x)
     if (k) {
       const [lo, hi] = LENS[k], ls = keys.map((q) => q.lensMm ?? s.lensMm ?? 35);
-      const bad = ls.find((l) => l !== s.lensMm && (l < lo / 1.15 || l > hi * 1.6)); // the lens the script names is the script's call (m25: 28 mm from a back seat)
+      const bad = s.camera?.free ? undefined : ls.find((l) => l !== s.lensMm && (l < lo / 1.15 || l > hi * 1.6)); // the lens the script names is the script's call (m25: 28 mm from a back seat)
       if (bad !== undefined) add('error', 'lens', `${k} at ${bad} mm (home ${lo}–${hi} mm)`);
       if (Math.max(...ls) / Math.min(...ls) > 1.6) add('warn', 'zoom', `zoom ratio ${(Math.max(...ls) / Math.min(...ls)).toFixed(2)}× (max 1.6×)`);
       // holds

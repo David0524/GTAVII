@@ -77,6 +77,6 @@ export function speakerName(castId: string) {
   if (castId.startsWith('npc.')) return roleName(castId);
   const n = NAMES.get(castId); if (!n) return castId.replace(/^char\./, '').split('_')[0].toUpperCase();
   const nick = n.match(/[“"](.+?)[”"]/); if (nick) return nick[1];
-  const parts = n.replace(/^(Sgt|Lt|Det|Mr|Mrs|Ms|Dr)\.?\s+/, '').split(' ');
-  return /^(Sgt|Lt|Det)\./.test(n) ? parts[parts.length - 1] : parts[0];
+  const parts = n.replace(/^(Sgt|Lt|Det|Ptl|Mr|Mrs|Ms|Dr)\.?\s+/, '').split(' ');
+  return /^(Sgt|Lt|Det|Ptl)\./.test(n) ? parts[parts.length - 1] : parts[0];
 }

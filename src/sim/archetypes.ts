@@ -13,6 +13,8 @@ import type { Network } from './network';
 export type Behaviour = 'walker' | 'loiterer' | 'vendor' | 'commuter' | 'driver' | 'beat_cop' | 'worker' | 'critter';
 export type VehicleKind = 'car' | 'cab' | 'truck' | 'bus' | 'police' | 'service' | 'emergency';
 export interface ArchetypeDef {
+  /** only in these weathers ('clear' | 'overcast' | 'rain'); without it: any (narrative) */
+  weather?: string[];
   id: string; behaviour: Behaviour; palette?: string[]; wardrobe?: string; props?: string[];
   schedule?: { from: string; to: string; area?: string; activity?: string }[];
   density?: { day?: number; night?: number }; barks?: string;
@@ -207,11 +209,12 @@ export class AreaResolver {
 
 export function contains(a: Area, x: number, z: number) { return x >= a.minX && x <= a.maxX && z >= a.minZ && z <= a.maxZ; }
 
+const RAIN_ONLY = ['rain'];
 export class ArchetypeRegistry {
   readonly list: ArchetypeRt[] = [];
   readonly warnings: string[] = [];
-  /** raining now (Simulation.step) */
-  rain = false;
+  /** the weather now (Simulation.step) */
+  weather = 'clear';
   constructor(readonly areas: AreaResolver) {}
   register(defs: ArchetypeDef[]) {
     for (const given of defs) {
@@ -241,7 +244,7 @@ export class ArchetypeRegistry {
   }
   /** Spawn weight of an archetype at a place and minute of day. */
   weight(a: ArchetypeRt, x: number, z: number, minute: number): number {
-    if (!this.rain && a.def.id === 'npc.rain_pedestrian') return 0; // (raincoats and bonnets: only when it rains)
+    const w0 = a.def.weather ?? (a.def.id === 'npc.rain_pedestrian' ? RAIN_ONLY : null); if (w0 && !w0.includes(this.weather)) return 0; // (raincoats and bonnets: only when it rains)
     const day = minute >= 6 * 60 && minute < 20 * 60;
     const dens = day ? a.def.density?.day ?? 0.5 : a.def.density?.night ?? 0.2;
     if (!a.windows.length) return dens;

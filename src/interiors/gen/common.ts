@@ -8,7 +8,7 @@ import { type Kit, type Opening, Rng } from '../kit/Kit';
 import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import type { UnitRec } from '../indexFormat';
-import { sliceUnit } from '../slice';
+import { fullShop, sliceUnit } from '../slice';
 import { KINDS, type InteriorKind } from '../catalog';
 import { facadeOpenings, groundCeiling, unitEra } from '../facade';
 import { shipLadder } from './vertical';
@@ -134,10 +134,10 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // adapts to the room, so contrast has to come from albedo: walls a good shade darker, floors a little, as decades of smoke
   // and mopping leave them (the lamps then pool and the corners fall away)
   let ceilS = ceil;
-  if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'pawn') wall = tint(M.plasterGreen, '#b0ab88', { wear: 0.9 });   // the old block pattern read as a game texture
-  if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'beauty') wall = tint(M.plasterCream, '#dcc3a4', { wear: 0.75 });
-  if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'bodega') wall = tint(M.plasterCream, '#cfc09a', { wear: 0.9 });   // painted plaster, decades of grime (the room's reference finish)
-  if (/^b\d+s\d+$/.test(c.unit.id)) {
+  if (fullShop(c.unit) && kind === 'pawn') wall = tint(M.plasterGreen, '#b0ab88', { wear: 0.9 });   // the old block pattern read as a game texture
+  if (fullShop(c.unit) && kind === 'beauty') wall = tint(M.plasterCream, '#dcc3a4', { wear: 0.75 });
+  if (fullShop(c.unit) && kind === 'bodega') wall = tint(M.plasterCream, '#cfc09a', { wear: 0.9 });   // painted plaster, decades of grime (the room's reference finish)
+  if (fullShop(c.unit)) {
     // hero slice shops (oversight, live boards: "flat untextured colour; scuffed lino, pressed tin"): a period floor per kind and
     // a pressed-tin ceiling, the walls and floors a shade down as before
     if (!o.floor) floor = kind === 'beauty' || kind === 'barber' ? M.checkerBW : kind === 'pawn' ? M.planksWorn : kind === 'bodega' || kind === 'deli' ? tint(M.lino, '#a3907a', { wear: 0.8 }) : floor;

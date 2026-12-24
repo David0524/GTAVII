@@ -13,7 +13,7 @@ import { createPlugMaterial } from '../render/PlugMaterial';
 import type { ExteriorHeroes } from './ExteriorHeroes';
 import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor, positionWorld, abs, Discard, If, Fn } from 'three/tsl';
 import { SLICE_SUBWAYS, STAIR } from './exteriors/props';
-import { cutSheet, indoorHoles, type GroundHole } from './groundSink';
+import { cutSheet, type GroundOpening } from './groundSink';
 
 export interface WorldManifest {
   region: { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -141,7 +141,7 @@ export class World {
   }
 
   async load() {
-    const below = fetch(this.base + 'interiors/below.json').then((q) => (q.ok ? q.json() : null)).then(indoorHoles).catch(() => [] as GroundHole[]);
+    const below = fetch(this.base + 'interiors/below.json').then((q) => (q.ok ? q.json() : null)).then((d: { cutouts?: GroundOpening[] } | null) => d?.cutouts ?? []).catch(() => [] as GroundOpening[]);
     const r = await fetch(this.base + 'world.json');
     this.manifest = await r.json();
     const S = this.manifest.chunkSize;
@@ -162,7 +162,7 @@ export class World {
    * data edge), a little below road level. Hides any gap at the modelled-region edge and reads as
    * distant ground; a huge flat plane catches the rest of the horizon.
    */
-  private buildTerrainBase(holes: GroundHole[] = []): THREE.Object3D {
+  private buildTerrainBase(holes: GroundOpening[] = []): THREE.Object3D {
     const g = new THREE.Group(); g.name = 'terrainBase';
     const R = this.manifest.region, pad = 3000, step = terrainLoaded() ? 40 : 1000;
     const x0 = R.minX - pad, z0 = R.minZ - pad, nx = Math.ceil((R.maxX - R.minX + 2 * pad) / step), nz = Math.ceil((R.maxZ - R.minZ + 2 * pad) / step);
@@ -315,6 +315,7 @@ export class World {
     const lod0 = new THREE.Group();
     const b = new THREE.Mesh(toGeometry(m.buildings), this.buildingMat); b.name = 'buildings';
     const g = new THREE.Mesh(toGeometry(m.ground), this.groundMat); g.name = 'ground';
+    b.userData.linkPriority = g.userData.linkPriority = 0.5; // the city before anything standing in it (asyncLinks)
     b.castShadow = b.receiveShadow = true; g.receiveShadow = true;
     const pr = new THREE.Mesh(toGeometry(m.props), this.propMat); pr.name = 'props'; pr.castShadow = true; pr.receiveShadow = true;
     const detail = m.detail.map((d) => { const dm = new THREE.Mesh(toGeometry(d), this.propMat); dm.name = 'detail'; dm.castShadow = true; dm.receiveShadow = true; return dm; });
