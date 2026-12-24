@@ -10,10 +10,10 @@ export const KEEP: [number, number, number, number][] = [[-797, -794, -811, -807
 /** Madison Square Garden (exteriors 2, 24 Dec): the drum, its two marquees and the sawhorses before them */
 export const PLACES: Place[] = [
   { kind: 'foot', x: -788.8, z: -744.4, r: 64.4 },
-  { kind: 'stains', x: -788.8, z: -813, rx: 16, rz: 7.8, n: 80 }, { kind: 'stains', x: -788.8, z: -675.6, rx: 14, rz: 6.6, n: 60 },
+  { kind: 'stains', x: -788.8, z: -813, rx: 24, rz: 10, n: 230 }, { kind: 'stains', x: -788.8, z: -675.6, rx: 20, rz: 7, n: 170 },
   // the way in, between the two booths and out past the ends of the sawhorses
-  { kind: 'stains', x: -788.8, z: -811, rx: 4.6, rz: 4.5, n: 46 }, { kind: 'stains', x: -788.8, z: -677.5, rx: 4.6, rz: 4.5, n: 46 },
-  { kind: 'stains', x: -800, z: -819, rx: 3.5, rz: 5, n: 16 }, { kind: 'stains', x: -777.5, z: -819, rx: 3.5, rz: 5, n: 16 },
+  { kind: 'stains', x: -788.8, z: -811, rx: 4.6, rz: 4.5, n: 110 }, { kind: 'stains', x: -788.8, z: -677.5, rx: 4.6, rz: 4.5, n: 110 },
+  { kind: 'stains', x: -800, z: -819, rx: 3.5, rz: 5, n: 50 }, { kind: 'stains', x: -777.5, z: -819, rx: 3.5, rz: 5, n: 50 },
   { kind: 'line', ax: -797.5, az: -815.5, bx: -780, bz: -815.5 }, { kind: 'line', ax: -797.5, az: -673.35, bx: -780, bz: -673.35 },
 ];
 /** litter baskets for the same places: x, z, yaw (tools/streets/shopWork.ts puts them in the list) */

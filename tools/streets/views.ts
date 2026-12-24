@@ -22,6 +22,8 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   w28_close: { at: [-585, 1.65, -436.4], to: [-588.5, 0.4, -438.8] },  // pails from two meters
   msg_north: { at: [-806, 1.7, -827.5], to: [-788, 1.2, -809] },      // Madison Square Garden's plaza, before the 33rd Street marquee
   msg_south: { at: [-774, 1.7, -668.5], to: [-790, 1.2, -680] },      // the same on 31st Street
+  w35_freight: { at: [-537.99, 1.7, -1156.03], to: [-532.49, 0.2, -1158.82] },   // a freight door of the Garment District
+  w35_scraps: { at: [-531.39, 1.6, -1156.22], to: [-532.99, 0, -1158.62] },    // the sidewalk before it
   gutter_31: { at: [-440, 1.6, -662.8], to: [-446, 0, -661.3] },  // W 31st, looking down into the gutter
   bry_walk: { at: [-262, 1.7, -1498.4], to: [-228, 0.6, -1498] },  // Bryant Park, the north promenade
   bry_south: { at: [-206, 1.7, -1434.4], to: [-240, 0.6, -1434.4] },
