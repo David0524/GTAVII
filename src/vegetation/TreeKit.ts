@@ -32,7 +32,7 @@ function abOpts(o: LodOpts, lod: string): LodOpts {
 }
 export const vegUniforms = {
   time: frameUniform(0), wind: frameUniform(1),
-  sunDir: frameUniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: frameUniform(new THREE.Color(1, 0.95, 0.85)), skyColor: uniform(new THREE.Color(0.6, 0.64, 0.77)),
+  sunDir: frameUniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: frameUniform(new THREE.Color(1, 0.95, 0.85)), skyColor: frameUniform(new THREE.Color(0.6, 0.64, 0.77)),
   /** global foliage multiplier (grade hook; June 1974 summer green) */
   leafTint: frameUniform(new THREE.Color(1, 1, 1)),
   /** tone matches across LODs, measured with tools/vegetation/deltae.py (?lod1tone=r,g,b / ?imptone=r,g,b to tune) */

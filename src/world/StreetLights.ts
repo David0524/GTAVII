@@ -14,7 +14,7 @@
  * caster, plus one draw each for the bowls and the glare. Fixtures switch on in a wave at dusk (per-fixture jitter, shared with the field).
  */
 import * as THREE from 'three/webgpu';
-import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uniform, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
+import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
 import type { StreetRec } from '../ui/Minimap';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { inModelled } from '../shared/geo';

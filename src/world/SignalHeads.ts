@@ -12,7 +12,7 @@
  * re-uploaded only when some state changed.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, vec3, float, select, uniform, fract, texture, uv } from 'three/tsl';
+import { attribute, vec3, float, select, fract, texture, uv } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { SignalHead } from '../sim';

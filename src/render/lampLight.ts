@@ -13,7 +13,7 @@
  * with the same per-fixture jitter as its lens. Cost: 9 texel fetches per fragment, whatever the lamp count.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize, uniform } from 'three/tsl';
+import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, vec2, vec3, ivec2, normalize } from 'three/tsl';
 import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
 import { frameUniform } from './frameUniform';
 
@@ -33,8 +33,8 @@ export const lampUniforms = {
   /** 1 on, 0 skips the whole field (a coherent branch, so the texel fetches really go): ?bench=1's ablation */
   enabled: frameUniform(1),
   /** lamps that hold a real SpotLight (lampSpots.ts), -1 empty, and how far each is faded out of the field */
-  exclId: [uniform(new THREE.Vector4(-1, -1, -1, -1)), uniform(new THREE.Vector4(-1, -1, -1, -1))],
-  exclFade: [uniform(new THREE.Vector4(0, 0, 0, 0)), uniform(new THREE.Vector4(0, 0, 0, 0))],
+  exclId: [frameUniform(new THREE.Vector4(-1, -1, -1, -1)), frameUniform(new THREE.Vector4(-1, -1, -1, -1))],
+  exclFade: [frameUniform(new THREE.Vector4(0, 0, 0, 0)), frameUniform(new THREE.Vector4(0, 0, 0, 0))],
 };
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
