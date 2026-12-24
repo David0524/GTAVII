@@ -177,6 +177,8 @@ export function sliceUnit(u: { id: string; ox: number; oz: number; w: number }):
 export const SLICE_BUILDINGS = new Map(Object.entries(SLICE).map(([hero, h]) => [h.building, hero]));
 
 /** Narrowest and shallowest room each detailed shop fits in (gen/sliceHero.ts, rowShops.ts, rowShops2.ts), measured over the whole index */
-export const FULL_SHOPS: Record<string, [number, number]> = { beauty: [3.6, 9], pawn: [3.6, 9], bodega: [3.6, 9], hardware: [3.6, 9], shoe_repair: [3.6, 9], coffee_shop: [3.6, 9], clothing: [5.01, 10.01], barber: [5.01, 10.01] };
+export const FULL_SHOPS: Record<string, [number, number]> = { beauty: [3.6, 9], pawn: [3.6, 9], bodega: [3.6, 9], deli: [3.6, 6], liquor: [3.4, 2.9], newsstand: [3.4, 4], hardware: [3.6, 9], shoe_repair: [3.6, 9], coffee_shop: [3.6, 9], clothing: [4.2, 9], barber: [3.7, 9] };
 /** Does this shop get the detailed version of its kind? All of them where the room is big enough; the slice's own always */
 export const fullShop = (u: { id: string; kind: string; w: number; d: number }) => { if (/^b\d+s\d+$/.test(u.id)) return true; const m = FULL_SHOPS[u.kind]; return !!m && u.w >= m[0] && u.d >= m[1]; };
+/** clothing stores and barbers are built whole (rowShops2.ts) and dress their own windows; a slice shop too small for that keeps the plain layout */
+export const wholeShop = (u: { id: string; kind: string; w: number; d: number }) => { const m = FULL_SHOPS[u.kind]; return (u.kind === 'clothing' || u.kind === 'barber') && u.w >= m[0] && u.d >= m[1]; };

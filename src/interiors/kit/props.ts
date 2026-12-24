@@ -258,7 +258,7 @@ function goodsColour(r: number, kind: string): Mat {
 }
 
 /** Glass-fronted display case / counter (pawn, deli, bakery), goods inside. */
-export function displayCase(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; goods?: 'jewelry' | 'deli' | 'pastry' | 'watches' | 'candy' | 'cigars'; base?: Mat } = {}) {
+export function displayCase(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; goods?: 'jewelry' | 'deli' | 'pastry' | 'watches' | 'candy' | 'cigars' | 'none'; base?: Mat } = {}) {
   const h = o.h ?? 1.0, d = o.d ?? 0.65, base = o.base ?? M.woodDark;
   pbox(k, f, 0, 0, 0, len, 0.55, d, base, { collide: 'cover' });
   const jewel = (o.goods ?? 'jewelry') === 'jewelry' || o.goods === 'watches';
@@ -273,6 +273,7 @@ export function displayCase(k: Kit, f: Frame, len: number, o: { h?: number; d?: 
   pbox(k, f, 0, 0.58, d - 0.04, len, h, d, base, { occlude: false });
   for (const x of [0, len - 0.03]) pbox(k, f, x, 0.55, 0, x + 0.03, h, d, M.chrome, { occlude: false });
   k.collider({ c: [toWorld(f, len / 2, d / 2)[0], h / 2, toWorld(f, len / 2, d / 2)[1]], h: [len / 2, h / 2, d / 2], yaw: f.yaw, cover: true, breakable: 'glass' });
+  if (o.goods === 'none') return;   // the caller fills it
   const r = k.rng, g = o.goods ?? 'jewelry';
   for (let x = 0.08; x < len - 0.12; x += r.range(0.12, 0.28)) {
     if (g === 'deli') { pbox(k, f, x, 0.58, 0.15, x + 0.22, 0.58 + r.range(0.06, 0.16), 0.5, r.pick([tint(M.paper, '#b0574a'), tint(M.paper, '#c9a27a'), tint(M.paper, '#e8d7b0'), tint(M.paper, '#8a4a3a')])); x += 0.12; }

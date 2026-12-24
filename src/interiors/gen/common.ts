@@ -74,7 +74,7 @@ export function goodsStrips(k: Kit, f: { x: number; z: number; yaw: number }, le
     const nSeg = Math.max(1, Math.ceil((len - 0.04) / (o.from !== undefined ? 1.25 : 2.5))), segW = (len - 0.04) / nSeg;
     for (let sg = 0; sg < nSeg; sg++) {
       const [cx, cz] = P.toWorld(f, 0.02 + segW * (sg + 0.5), o.d * 0.82); const far = o.from !== undefined && cz < o.from;   // real goods stand here when the player is near: the card is their distance level
-      k.artSlot('packaging', cx, y + ch / 2, cz, segW - 0.01, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = /^b\d+s\d+/.test(o.seed) ? `v${(l * 5 + sg * 3) % 7}` : `${o.seed}:${l}:${sg}`; if (a && far) a.when = { lod: 'far' }; }   // slice shops share seven paintings a row (atlas space)
+      k.artSlot('packaging', cx, y + ch / 2, cz, segW - 0.01, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = /^b\d+[su]?\d*/.test(o.seed) ? `v${(l * 5 + sg * 3) % 7}` : `${o.seed}:${l}:${sg}`; if (a && far) a.when = { lod: 'far' }; }   // slice shops share seven paintings a row (atlas space)
     }
     for (let x = 0.15; x < len - 0.1; x += 0.36) {
       const [tx, tz] = P.toWorld(f, x, -0.004), hv = Math.sin(x * 31.7 + l * 7.3 + f.x) * 43758.5; const v = hv - Math.floor(hv);
