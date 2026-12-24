@@ -2,7 +2,7 @@
  * Before / after pictures of story rooms in the real game (High by default), from fixed cameras, day and night, on either graphics system.
  *   node tools/interiors/lookShots.mjs --dist <built game> --out <dir> [--gpu webgl|webgpu] [--times 14:00,22:50] [--cams lobby_in,hall] [--qs a=b] [--probe tools/perf/wgpuProbe.js] [--size 1280x720]
  * Cameras are in the building's own frame (metres: x along the front, y up from its floor, z inward), so a moved lot moves them too.
- * One page per time of day. A WebGPU frame waits for the GPU's earlier work (wgpuProbe.js) and is read from its stand-in canvas.
+ * --list names what the rooms draw. One page per time of day. A WebGPU frame waits for the GPU's earlier work (wgpuProbe.js) and is read from its stand-in canvas.
  */
 import { chromium } from 'playwright';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
@@ -26,11 +26,15 @@ try {
     await page.waitForFunction(() => window.__T74, null); say(time, 'game up');
     await page.evaluate(() => window.__T74.whenIdle()); say(time, 'idle');
     for (const c of CAMS) {
-      const st = await page.evaluate(async ([p, wait]) => {
+      const st = await page.evaluate(async ([p, wait, wantList]) => {
         const t = window.__T74; t.setCamera(...p);
         const until = performance.now() + wait; let n = 0; while (performance.now() < until || n < 12) { await new Promise((q) => requestAnimationFrame(q)); n++; }
-        const i = t.renderer.info.render; return { frames: n, draws: i.drawCalls, tris: i.triangles, backend: t.backend };
-      }, [world(c), +opt('settle', '4000')]);
+        // the rooms' own share of the frame: everything under the interiors' groups (bodies, street and shadows are not in it)
+        let room = 0, roomTris = 0; const undo = [], by = {}; t.scene.traverse((m) => { if (!m.isMesh) return; let g = m; while (g && !/^interior/.test(g.name)) g = g.parent; if (!g) return; const f = m.onAfterRender; undo.push([m, f]);
+          m.onAfterRender = function (...a) { room++; const w = `${g.name}/${m.name || m.parent.name || m.material.type}`; by[w] = (by[w] ?? 0) + 1; const e = m.geometry, n = Math.min(e.drawRange.count, e.index?.count ?? e.attributes.position.count); roomTris += n / 3; return f?.apply(this, a); }; });
+        await new Promise((q) => requestAnimationFrame(q)); await new Promise((q) => requestAnimationFrame(q)); room = roomTris = 0; for (const q in by) delete by[q]; await new Promise((q) => requestAnimationFrame(q)); const r = [room, Math.round(roomTris)]; for (const [m, f] of undo) m.onAfterRender = f;
+        const i = t.renderer.info.render; return { frames: n, roomDraws: r[0], roomTris: r[1], ...(wantList ? { by } : {}), draws: i.drawCalls, tris: i.triangles, backend: t.backend };
+      }, [world(c), +opt('settle', '4000'), A.includes('--list')]);
       const f = path.join(out, `${c.name}_${time.replace(':', '')}_${gpu}.png`);
       if (gpu === 'webgpu') fs.writeFileSync(f, Buffer.from(await page.evaluate(() => window.__wgpu.readCanvas()), 'base64')); else await page.screenshot({ path: f });
       say(time, c.name, JSON.stringify(st));
