@@ -81,8 +81,42 @@ T = [
  ("magazines", "the magazine stand with everything", "W 42nd St & 8th Ave", ["20:00", "01:00"], ANY, None, "Two readers at the all-night newsstand.",
   [("night_reader", W, O, "delighted", "Eleven magazines on trains. Two on worms. And he knows who buys the worms."),
    ("night_reader", M, O, "dignified", "Fishing, madam. It's for fishing.")]),
+ # from building research 2, 24 Dec (docs/research/buildings on claude/building-research-74-west): each talk belongs to a house on that block
+ ("cutdown", "the old houses of Ninth Avenue, some with their top floors taken off (480 Ninth, cut down to one story in the thirties)", "W 37th St & 9th Ave", ["10:00", "17:00"], DRY, None, "Two neighbors looking at a one-story corner that used to be taller.",
+  [("chelsea_resident", W, O, "matter-of-fact", "My aunt lived on three. Then the landlord took off two and three."),
+   ("chelsea_resident", M, A, "startled", "What did she do?"),
+   ("chelsea_resident", W, O, "matter-of-fact", "Moved. But she still points up there and says that's her kitchen.")]),
+ ("sausage", "the pork butcher on the corner", "W 38th St & 9th Ave", ["09:00", "16:00"], ANY, "weekday", "Two shoppers outside the pork butcher's.",
+  [("shopper", W, O, "approving", "He makes the sausage right in the window. So you can trust him."),
+   ("shopper", W, A, "wary", "Do you watch?"),
+   ("shopper", W, O, "firm", "I trust him. I don't watch.")]),
+ ("model", "the house models of Seventh Avenue", "W 38th St & 7th Ave", ["12:00", "14:00"], DRY, "weekday", "A fitting model, forty, and a cutter on their lunch hour.",
+  [("office_lunch_crowd", W, A, "dry", "I've been a perfect ten since 'fifty-eight. They cut the whole line on me."),
+   ("garment_cutter", M, O, "alarmed", "Is that a second sandwich?"),
+   ("office_lunch_crowd", W, A, "serene", "Eat, Sol. By Friday the whole country gets more room.")]),
+ ("yorkroom", "the hotel rooms where coats were sold", "W 36th St & 7th Ave", ["17:30", "20:00"], ANY, "weekday", "Two salesmen outside the old hotel on the corner.",
+  [("garment_cutter", M, O, "practical", "You take a room, the bed goes out, forty coats go in. That's a showroom."),
+   ("garment_cutter", M, A, "puzzled", "So where do you sleep?"),
+   ("garment_cutter", M, O, "content", "On a thirty-eight regular.")]),
+ ("quiet", "a church full of garment workers at noon", "W 37th St & Broadway", ["11:45", "13:30"], ANY, "weekday", "Two sewing machine operators near the church between the lofts.",
+  [("garment_cutter", W, A, "quiet", "I go in at noon. Ten minutes. Nobody's sewing."),
+   ("garment_cutter", W, O, "amused", "You're not even Catholic."),
+   ("garment_cutter", W, A, "quiet", "I sit in the back. It's quiet back there for everybody.")]),
+ ("lot", "the parking lot with a man in a booth", "W 37th St & 9th Ave", ["17:30", "19:30"], DRY, "weekday", "A driver and a friend waiting for a car at the open lot.",
+  [("evening_commuter", M, A, "resigned", "Mine's in the back. He has to move eleven cars. He knows them by first name."),
+   ("evening_commuter", W, A, "curious", "How does he get out of the last one?"),
+   ("evening_commuter", M, A, "admiring", "The window.")]),
+ ("snapshots", "the film laboratory", "W 35th St & 7th Ave", ["17:00", "19:00"], ANY, "weekday", "Two workers from the photo lab going home.",
+  [("office_lunch_crowd", W, A, "tired", "Nine hundred people went to Niagara Falls. I've seen it nine hundred times."),
+   ("office_lunch_crowd", M, A, "hopeful", "Any good ones?"),
+   ("office_lunch_crowd", W, A, "softening", "One. He had his thumb in it. You could tell he was looking at her.")]),
+ ("jobs", "the job agency with cards on the wall", "W 35th St & 7th Ave", ["07:30", "10:30"], ANY, "weekday", "Two people reading the cards outside the employment agency.",
+  [("hk_tenant", M, A, "reading", "Dishwasher, days. Dishwasher, nights. Dishwasher, must be cheerful."),
+   ("hk_tenant", M, O, "considering", "What's cheerful pay?"),
+   ("hk_tenant", M, A, "reading", "Same.")]),
 ]
 DATE_READ = False  # the game doesn't read `date` in a trigger yet: a dated talk gets no trigger until it does (gameplay asked, 24 Dec)
+HOLD = {"quiet", "lot"}  # no trigger until exteriors 5 says the church (126-128 W 37th) and the open lot (W 37th, Ninth to Dyer) stand
 KNOW = re.compile(r"\b(always be|forever|never change|someday|some day|won't last|one day|be gone|last time|goodbye|remember this|fifty years from|these days|gone by)\b", re.I)
 
 
@@ -100,15 +134,16 @@ def build():
             {"id": sid, "context": ctx, "channel": "ambient", "priority": "ambient", "lines": L}, ensure_ascii=False, indent=2) + "\n"
         w = {"flags": [], "time": when, "weather": wx}
         if day: w["date" if day[0] == "1" else "days"] = day
-        if day and day[0] == "1" and not DATE_READ: continue
+        if key in HOLD or day and day[0] == "1" and not DATE_READ:
+            (C / "triggers" / f"street_lost_{key}.json").unlink(missing_ok=True); continue
         out[C / "triggers" / f"street_lost_{key}.json"] = json.dumps(
             {"id": f"trigger.street_lost_{key}", "volume": {"at": at, "radius": 12}, "when": w, "once": False, "cooldownMin": 1440,
              "do": [{"type": "overhear", "script": sid, "at": at, "radius": 12, "falloff": "soft"}]}, ensure_ascii=False, indent=2) + "\n"
     n = sum(len(x[7]) for x in T)
-    md = ["# Lost places: twenty small talks", "", "> Built by `narrative/tools/build_lost_places.py`; don't edit by hand.", "",
+    md = [f"# Lost places: {len(T)} small talks", "", "> Built by `narrative/tools/build_lost_places.py`; don't edit by hand.", "",
           "Things New York has since lost, spoken of by people to whom they are ordinary. Nobody predicts, nobody says goodbye. The player may notice; the game never does.", ""]
     for key, gone, at, when, wx, day, ctx, lines in T:
-        md += [f"## {gone[0].upper() + gone[1:]}", "", f"*{at}, {when[0]} to {when[1]}{', ' + day if day else ''}. {ctx}*", ""] + [f"- {t}" for *_, t in lines] + [""]
+        md += [f"## {gone[0].upper() + gone[1:]}", "", f"*{at}, {when[0]} to {when[1]}{', ' + day if day else ''}. {ctx}{' Switched off: waits for its building.' if key in HOLD else ''}*", ""] + [f"- {t}" for *_, t in lines] + [""]
     out[R / "narrative/LOST_PLACES.md"] = "\n".join(md)
     return out, errs, n
 

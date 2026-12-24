@@ -1,0 +1,44 @@
+{
+  "id": "dlg.amb_next_four_pianos",
+  "context": "The day after 'Four Pianos'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "The man on five got his piano.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_husband",
+      "emotion": "plain",
+      "text": "I know. I also know the song.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "Which song?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l4",
+      "speaker": "npc.stoop_husband",
+      "emotion": "plain",
+      "text": "He's only got the one.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

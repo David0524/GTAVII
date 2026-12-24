@@ -41,7 +41,7 @@ ev("bike_snatch", "Snatch and Pedal", ["E 31st St & Madison Ave", "E 24th St & M
     O("o2", "deliver", "Bag back to its owner", item="item.shopping_bag", to="{spot}", radius=15)],
    {"start": [SHP, "My bag! He took my bag! The bicycle, the bicycle!"],
     "caught": ["npc.bike_snatcher", "Take it! It's just shoes! Who steals shoes? I steal shoes."],
-    "returned": [SHP, "Oh, you darling. Here, for your trouble. Don't argue."],
+    "returned": [SHP, "You darling. Those are my sister's shoes. He'd have had to answer to her. Here, take it."],
     "kept": ["npc.passerby_witness", "Hey! That's not yours either! Somebody get a cop!"]},
    money=0, minutes=3, cooldown=120, reward="Owner's tip $10–30, or keep the bag (pawn $15–40; +1 heat if a witness sees)",
    archetypes=["npc.bike_snatcher", SHP], systems=["chase", "witness system", "traversal markup"],

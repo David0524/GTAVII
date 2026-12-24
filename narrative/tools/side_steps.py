@@ -21,6 +21,7 @@ SET = {
  ("ev_cart_fire", "o3"): {"text": "Smother the fire with the umbrella"},
  ("four_pianos", "o2"): {"text": "The walk-up, W 39th & Eighth", "to": "loc.arden_hotel"},
  ("high_line", "o3"): {"text": "Photograph the train on the trestle"},
+ ("last_train", "o3"): {"who": "npc.subway_rider"}, ("last_train", "o4"): {"text": "Say goodbye at her train"},
  ("locksmith", "o5"): {"text": "Back to Krause Hardware, 31st & Sixth", "to": "W 31st St & 6th Ave"},
  ("night_rate_stunts", "o3"): {"text": "Hit your mark, W 41st & Ninth", "to": "W 41st St & 9th Ave"},
  ("night_rate_stunts", "o4"): {"place": "W 41st St & 9th Ave"},

@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_next_projectionist",
+  "context": "The day after 'The Projectionist's Reels'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "plain",
+      "text": "The Moon ran an old one last night. Midnight. Nobody in it you ever heard of.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "plain",
+      "text": "Any good?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "plain",
+      "text": "There's a waiter. Two lines. Best thing in it.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

@@ -13,6 +13,12 @@
       "speaker": "npc.bank_teller",
       "emotion": "brisk",
       "text": "Company policy. People take it better after supper."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.bank_teller",
+      "emotion": "brisk",
+      "text": "And get a name on each slip. A name. Last week I got 'Who wants to know?'"
     }
   ]
 }

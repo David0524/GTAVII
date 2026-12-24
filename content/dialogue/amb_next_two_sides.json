@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_next_two_sides",
+  "context": "The day after 'Two Sides to the Menu'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_stoop",
+      "emotion": "plain",
+      "text": "The new menu says fired rice.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_husband",
+      "emotion": "plain",
+      "text": "What'd they do to it?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.chelsea_stoop",
+      "emotion": "plain",
+      "text": "Nothing. It's terrific.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

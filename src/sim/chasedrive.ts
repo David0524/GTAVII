@@ -34,7 +34,7 @@ export interface ChaseDrive {
   skill: Skill; temper: number; salt: number; n: number;
   mistake: '' | 'wide' | 'stall' | 'late'; mT: number; nextM: number;
   leaving: boolean; stuck: number; onc: boolean; kerb: boolean; redLink: number; hornT: number;
-  /** backing up: metres left */ back: number; scareT: number; jumpT: number; hitT: number; why: string;
+  /** backing up: metres left */ back: number; scareT: number; /** where it last got anywhere, and how long ago */ hx: number; hz: number; hT: number; jumpT: number; hitT: number; why: string;
   /** 0..1.4: how hard it's trying (agents.ts sets it by the distance) */ pace: number;
   /** nothing to prove: waits at a red like anyone else */ calm: boolean;
   /** hold this far behind this point, matching its speed (a pursuer on someone's tail) */ tail: { x: number; z: number; v: number } | null;
@@ -71,7 +71,7 @@ const linkIndex = (D: ChaseDrive, s: number) => { let i = D.links.length - 1; wh
 /** Take the wheel. */
 export function startChase(S: SimCore, v: Vehicle, level: ChaseLevel, temper: number, salt: number) {
   const D: ChaseDrive = { links: [], pts: [], cum: [], at: [], s: v.s, lat: v.lat, latT: v.lat, vl: 0, planT: 0, vWant: 0, skill: SKILL[level], temper, salt, n: 0,
-    mistake: '', mT: 0, nextM: 0, leaving: false, stuck: 0, onc: false, kerb: false, redLink: -1, hornT: 0, back: 0, scareT: 0, jumpT: 0, hitT: 0, why: '', pace: 1, calm: false, tail: null };
+    mistake: '', mT: 0, nextM: 0, leaving: false, stuck: 0, onc: false, kerb: false, redLink: -1, hornT: 0, back: 0, scareT: 0, hx: 0, hz: 0, hT: 0, jumpT: 0, hitT: 0, why: '', pace: 1, calm: false, tail: null };
   D.nextM = SKILL[level].every * (0.7 + 0.6 * u01(salt, 1));
   push(S, D, v.link); if (S.net.g.links[v.link].kind !== LinkKind.Lane) push(S, D, S.net.g.links[v.link].next[0]);
   occRemoveV(S, v); v.lcFrom = -1; v.lcT = 1; v.state = 'contraflow'; v.chase = D; v.want = v.next = -1;
@@ -80,13 +80,21 @@ export function startChase(S: SimCore, v: Vehicle, level: ChaseLevel, temper: nu
 export function chaseCanTurn(S: SimCore, v: Vehicle): boolean {
   const D = v.chase!; return S.net.g.links[v.link].kind === LinkKind.Lane && S.net.len[v.link] - v.s > 3 + Math.max(0, v.v) * 0.75 && !D.leaving;
 }
+/** A new path only if the car stands on it where it stood: in the middle of a junction there may be no such place, and it jumped 2-3 m to and fro. */
+const old = { links: [] as number[], pts: [] as number[], cum: [] as number[], at: [] as number[], s: 0, lat: 0, latT: 0 };
+const copy = (a: number[], b: number[]) => { a.length = b.length; for (let k = 0; k < b.length; k++) a[k] = b[k]; };
+function keep(D: ChaseDrive) { copy(old.links, D.links); copy(old.pts, D.pts); copy(old.cum, D.cum); copy(old.at, D.at); old.s = D.s; old.lat = D.lat; old.latT = D.latT; }
+function moved(D: ChaseDrive, x: number, z: number): boolean {
+  poseAt(D, D.s, o); if (hyp(o[0] - o[3] * D.lat - x, o[1] + o[2] * D.lat - z) < 0.35) return false;
+  copy(D.links, old.links); copy(D.pts, old.pts); copy(D.cum, old.cum); copy(D.at, old.at); D.s = old.s; D.lat = old.lat; D.latT = old.latT; return true;
+}
 /** The way out of this block (a connector from any of its lanes). */
 export function chaseTurn(S: SimCore, v: Vehicle, conn: number) {
   const D = v.chase!, net = S.net; if (conn < 0 || net.g.links[v.link].kind !== LinkKind.Lane) return;
   const src = S.srcLane[conn]; if (D.links[linkIndex(D, D.s) + 1] === conn && src === v.link) return;
   poseAt(D, D.s, o); const x = o[0] - o[3] * D.lat, z = o[1] + o[2] * D.lat, off = D.latT - D.lat;
-  D.links.length = D.pts.length = D.cum.length = D.at.length = 0; push(S, D, src);
-  project(D, x, z, -1, Infinity, o); D.s = o[0]; D.lat = o[1]; D.latT = D.lat + off;
+  keep(D); D.links.length = D.pts.length = D.cum.length = D.at.length = 0; push(S, D, src);
+  project(D, x, z, -1, Infinity, o); D.s = o[0]; D.lat = o[1]; D.latT = D.lat + off; if (moved(D, x, z)) return;
   push(S, D, conn); push(S, D, net.g.links[conn].next[0]); v.link = src; v.s = D.s;
 }
 /** The corner the one it's after just took: the way through this junction that passes nearest them. Even a few metres into
@@ -97,8 +105,8 @@ export function chaseFollow(S: SimCore, v: Vehicle, tx: number, tz: number): boo
   let best = -1, bd = 4; for (const l of net.groups.get(net.g.links[src].group) ?? []) for (const c of net.g.links[l].next) { const P = net.g.links[c].pts; for (let k = 2; k < P.length; k += 2) { const d = hyp(P[k] - tx, P[k + 1] - tz); if (d < bd) { bd = d; best = c; } } }
   if (best < 0) return false; if (net.g.links[D.links[on ? i : i + 1] ?? best]?.next[0] === net.g.links[best].next[0]) return true;
   const L = S.srcLane[best], off = D.latT - D.lat; poseAt(D, D.s, o); const x = o[0] - o[3] * D.lat, z = o[1] + o[2] * D.lat;
-  D.links.length = D.pts.length = D.cum.length = D.at.length = 0; push(S, D, L); push(S, D, best); push(S, D, net.g.links[best].next[0]);
-  project(D, x, z, -1, Infinity, o); D.s = o[0]; D.lat = o[1]; D.latT = D.lat + off; const j = linkIndex(D, D.s); v.link = D.links[j]; v.s = D.s - D.at[j]; D.planT = 0;
+  keep(D); D.links.length = D.pts.length = D.cum.length = D.at.length = 0; push(S, D, L); push(S, D, best); push(S, D, net.g.links[best].next[0]);
+  project(D, x, z, -1, Infinity, o); D.s = o[0]; D.lat = o[1]; D.latT = D.lat + off; if (moved(D, x, z)) return true; const j = linkIndex(D, D.s); v.link = D.links[j]; v.s = D.s - D.at[j]; D.planT = 0;
   return true;
 }
 /** Back to ordinary driving, as soon as it's in a lane with room. */
@@ -260,6 +268,8 @@ export function stepChase(S: SimCore, v: Vehicle, dt: number) {
   const want = D.mistake === 'stall' ? 0 : D.vWant;
   let nv = want > v.v ? Math.min(want, v.v + K.accel * dt) : Math.max(want, v.v - (D.mistake === 'stall' ? 3 : BRAKE) * dt);
   // shut in: back up a few metres (if nobody's there) to swing out
+  // to and fro behind a wall of cars at a light, getting nowhere: on the horn till they let it out
+  if (hyp(v.x - D.hx, v.z - D.hz) > 5) { D.hx = v.x; D.hz = v.z; D.hT = 0; } else if (!D.leaving && D.pace > 0 && D.why !== 'ped' && (D.hT += dt) > 4) { D.hT = 1.5; D.scareT = 1; }
   if (D.back <= 0 && D.stuck > 0.9 && !D.leaving && D.pace > 0) { const room = D.why === 'ped' ? 0 : clearBehind(S, v, 6) - 0.8; D.back = room > 0.8 ? room : 0; D.stuck = 0; if (D.back) emit(S, v, 'reverse'); else D.scareT = 1; }
   if (D.back > 0) { nv = Math.max(-3.5, Math.min(0, v.v) - 4 * dt); D.back += nv * dt; if (D.back <= 0 || clearBehind(S, v, 1) < 0.7) { D.back = 0; nv = 0; } D.scareT = 1; }
   // steer: sideways speed within what the tyres hold

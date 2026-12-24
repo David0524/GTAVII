@@ -51,7 +51,7 @@ test('enemy AI: morale breaks — the last man surrenders or runs instead of fig
 
 test('a man whose nerve is gone falls back once, not from cover to cover without end (M26: 140 m through the streets)', () => {
   const r = lot(1); for (let z = -40; z > -400; z -= 8) r.g.addCover(`far${z}`, [(z / 8) % 2 ? 4 : -4, 0.55, z], [0.7, 0.55, 0.7], 0, 'wood');
-  r.step(1); const a = r.g.ai.agents.get('e0')!; let falls = 0, was = a.state;
+  r.step(1); const a = r.g.ai.agents.get('e0')!; { const h = r.g.healthSys.state('e0')!; h.hp = h.maxHp * 0.7; } /* (a reason to be afraid) */ let falls = 0, was = a.state;
   r.step(60, 1 / 30, () => { a.morale = 0.24; if (a.state === 'retreat' && was !== 'retreat') falls++; was = a.state; });
   assert.equal(falls, 1); assert.ok(a.state === 'flee' || a.state === 'surrender', a.state);
 });

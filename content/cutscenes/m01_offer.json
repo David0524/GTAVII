@@ -30,7 +30,7 @@
       "beats": [
         "l1–l2"
       ],
-      "durationSec": 10.0,
+      "durationSec": 10.4,
       "dialogue": [
         "dlg.m01_offer#l1",
         "dlg.m01_offer#l2"
@@ -82,7 +82,7 @@
         "l4–l5",
         "l4b"
       ],
-      "durationSec": 13.4,
+      "durationSec": 14.0,
       "dialogue": [
         "dlg.m01_offer#l4",
         "dlg.m01_offer#l4b",
@@ -273,10 +273,9 @@
   ],
   "subtitles": {
     "dlg.m01_offer#l1": [
-      "Here's the thing. People still gotta pay.",
-      "",
-      "But since Knapp,",
-      "no cop touches it by hand."
+      "People still gotta pay.",
+      "But since Knapp, cops tell on cops.",
+      "So no cop touches it by hand."
     ],
     "dlg.m01_offer#l2": [
       "So we need a civilian. Knows every door.",
@@ -320,8 +319,9 @@
       "I'll find you."
     ],
     "dlg.m01_offer#l4b": [
-      "The desk pays you one-twenty. This pays",
-      "that every morning before breakfast."
+      "The desk pays you one-twenty a week.",
+      "This pays that every morning",
+      "before breakfast."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

@@ -3,6 +3,18 @@
   "context": "N4b slice side content.",
   "lines": [
     {
+      "id": "l0a",
+      "speaker": "npc.film_ad",
+      "emotion": "bullhorn",
+      "text": "Who's in the shot? …Again? Ma'am! Ma'am, we're making a picture! …She says so is she."
+    },
+    {
+      "id": "l0b",
+      "speaker": "npc.film_ad",
+      "emotion": "low",
+      "text": "Ten dollars and she'll turn her kitchen light off. Pay her. Everybody pays her."
+    },
+    {
       "id": "l1",
       "speaker": "npc.film_ad",
       "emotion": "bullhorn",

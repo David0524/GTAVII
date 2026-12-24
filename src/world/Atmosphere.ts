@@ -147,6 +147,10 @@ export class Atmosphere {
   }
   /** render/look.ts: fill, bounce and haze without the period warm cast (levels kept, hue only) */
   neutralFill = false;
+  /** HDR look: the sun over the film look's. A white card in the sun against open shade is then 5.4:1 (oversight, 23 Dec) */
+  sunK = 1.5;
+  /** HDR look: how much wider the eye is open by day than the film camera was (oversight, 24 Dec: sunlit sidewalk 180-200 of 255, open shade 75-100) */
+  noonEv = 1.8;
   readonly state: LightState = { sunElevation: 0, night: 0, lightsOn: 0, exposure: 1, blueHour: 0 };
 
   /** Recompute sun, sky, lights and haze from the world clock. Cheap; call every frame. */
@@ -164,7 +168,7 @@ export class Atmosphere {
     // sun / moon light
     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
     if (moonUp > 0.5) this.sun.color.set(0.55, 0.62, 0.85);
-    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * day * (1 - 0.45 * golden);
+    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * (this.neutralFill ? this.sunK : 1) * day * (1 - 0.45 * golden);
     // street bounce from the anti-sun side (moonlight bounces too little to matter): a lower sun lights more wall
     // area across the street (cos el), a higher one more pavement, which the slight upward tilt carries
     const hx = -this.sunDir.x, hz = -this.sunDir.z, hl = Math.hypot(hx, hz) || 1;
@@ -212,7 +216,7 @@ export class Atmosphere {
     this.sun.intensity *= 1 - 0.75 * oc;
     this.bounce.intensity *= 1 - 0.75 * oc;
     this.hemi.intensity *= 1 + 0.33 * oc * day;
-    const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) : 1;
+    const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) * (1 + (this.noonEv - 1) * smooth(15, 35, el)) : 1;
     this.state.exposure *= cloudEv; // a camera (or an eye) opens up under a cloud deck
     this.sky.showSunDisc.value = 1 - this.overcast;
     if (this.hdri) {

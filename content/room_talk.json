@@ -159,6 +159,34 @@
       ]
     },
     {
+      "id": "roomtalk.corwin_lobby_carried",
+      "room": "interior.corwin_lobby",
+      "script": "dlg.room_corwin_lobby_carried",
+      "time": [
+        "00:00",
+        "24:00"
+      ],
+      "after": "flag.arson_stopped",
+      "until": "flag.epilogue_started",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        },
+        {
+          "line": "l3",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        }
+      ]
+    },
+    {
       "id": "roomtalk.corwin_floor11_bathroom",
       "room": "interior.corwin_floor11",
       "script": "dlg.room_corwin_floor11_bathroom",
@@ -569,6 +597,39 @@
           "line": "l2",
           "who": "npc.club_waitress",
           "slot": "public_guest_lobby"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.shamrock_rail_knock",
+      "room": "interior.shamrock_rail",
+      "script": "dlg.room_shamrock_rail_knock",
+      "time": [
+        "00:00",
+        "24:00"
+      ],
+      "after": "flag.act3_started",
+      "until": "flag.epilogue_started",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.hotel_bar_regular",
+          "slot": "public_bar"
+        },
+        {
+          "line": "l2",
+          "who": "npc.barman",
+          "slot": "bartender"
+        },
+        {
+          "line": "l3",
+          "who": "npc.hotel_bar_regular",
+          "slot": "public_bar"
+        },
+        {
+          "line": "l4",
+          "who": "npc.barman",
+          "slot": "bartender"
         }
       ]
     },

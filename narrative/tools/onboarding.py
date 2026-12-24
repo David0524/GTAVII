@@ -45,7 +45,7 @@ WITNESS = {
                              "the sidewalk; its cone sweeps the Corwin's glass. Stay out of the cone until it turns onto 32nd (first heat lesson; "
                              "the engine's 'Lose the police' gate before o8 does the rest)."},
         "lines": {
-            "start": ["char.odessa_pruitt", "Mr. Arce! Lefkowitz is running for the call box!"],
+            "start": ["char.odessa_pruitt", "Mr. Arce! Lefkowitz is running for the police box!"],
             "run": ["npc.sro_resident", "Police! I'm getting the police! In my own lobby!"],
             "intimidate": ["char.teddy_arce", "Go back to bed, Mr. Lefkowitz. Nobody saw anything."],
             "payWitness": ["char.teddy_arce", "Here. Buy yourself new slippers. You were asleep."],

@@ -39,3 +39,10 @@ test('he stands over her chair at arm\'s length: seen past his shoulder from abo
   const her: Talker = { x: 0, y: 0, z: 0, head: 1.12, yaw: 0 }, him: Talker = { x: 0.1, y: 0, z: 0.7, head: 1.6 }, q = talkShot(open, her, him, 1)!; assert.ok(q.over && q.eye.y > 1.6, JSON.stringify(q)); assert.ok(faceSeen(open, her, q.eye, 0));
   const t = ((him.x - q.eye.x) * -q.eye.x + (him.z - q.eye.z) * -q.eye.z) / (q.eye.x ** 2 + q.eye.z ** 2); assert.ok(Math.hypot(q.eye.x * (1 - t) - him.x, q.eye.z * (1 - t) - him.z) > 0.28, 'he is not before her');
 });
+
+test('a seated speaker is looked at over what stands on his desk, and over the next booth\'s back', () => {
+  // the typewriter (1.05 m high) between the two, and booth backs (1.2 m) behind both
+  const wall = (z0: number, z1: number, h: number): Ray => (x, y, z, dx, dy, dz, len) => { let best: number | null = null; for (let k = 0.02; k < len; k += 0.02) { const Z = z + dz * k, Y = y + dy * k, X = x + dx * k; if (Z > z0 && Z < z1 && Y < h && Math.abs(X) < 1) { best = k; break; } } return best; };
+  const boxes = [wall(0.45, 0.8, 1.05), wall(1.75, 1.85, 1.2)], ray: Ray = (...a) => { const r = boxes.map((b) => b(...a)).filter((q): q is number => q !== null); return r.length ? Math.min(...r) : null; };
+  for (const head of [1.15, 1.6]) { const s = talkShot(ray, { x: 0, y: 0, z: 0, head: 1.15, yaw: 0 }, { x: 0, y: 0, z: 1.4, head }, 1); assert.ok(s, `listener at ${head}`); assert.ok(s!.eye.y >= 1.5, `the lens at ${s!.eye.y.toFixed(2)} m`); }
+});

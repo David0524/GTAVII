@@ -1,4 +1,4 @@
-# Lost places: twenty small talks
+# Lost places: 28 small talks
 
 > Built by `narrative/tools/build_lost_places.py`; don't edit by hand.
 
@@ -153,3 +153,67 @@ Things New York has since lost, spoken of by people to whom they are ordinary. N
 
 - Eleven magazines on trains. Two on worms. And he knows who buys the worms.
 - Fishing, madam. It's for fishing.
+
+## The old houses of Ninth Avenue, some with their top floors taken off (480 Ninth, cut down to one story in the thirties)
+
+*W 37th St & 9th Ave, 10:00 to 17:00. Two neighbors looking at a one-story corner that used to be taller.*
+
+- My aunt lived on three. Then the landlord took off two and three.
+- What did she do?
+- Moved. But she still points up there and says that's her kitchen.
+
+## The pork butcher on the corner
+
+*W 38th St & 9th Ave, 09:00 to 16:00, weekday. Two shoppers outside the pork butcher's.*
+
+- He makes the sausage right in the window. So you can trust him.
+- Do you watch?
+- I trust him. I don't watch.
+
+## The house models of Seventh Avenue
+
+*W 38th St & 7th Ave, 12:00 to 14:00, weekday. A fitting model, forty, and a cutter on their lunch hour.*
+
+- I've been a perfect ten since 'fifty-eight. They cut the whole line on me.
+- Is that a second sandwich?
+- Eat, Sol. By Friday the whole country gets more room.
+
+## The hotel rooms where coats were sold
+
+*W 36th St & 7th Ave, 17:30 to 20:00, weekday. Two salesmen outside the old hotel on the corner.*
+
+- You take a room, the bed goes out, forty coats go in. That's a showroom.
+- So where do you sleep?
+- On a thirty-eight regular.
+
+## A church full of garment workers at noon
+
+*W 37th St & Broadway, 11:45 to 13:30, weekday. Two sewing machine operators near the church between the lofts. Switched off: waits for its building.*
+
+- I go in at noon. Ten minutes. Nobody's sewing.
+- You're not even Catholic.
+- I sit in the back. It's quiet back there for everybody.
+
+## The parking lot with a man in a booth
+
+*W 37th St & 9th Ave, 17:30 to 19:30, weekday. A driver and a friend waiting for a car at the open lot. Switched off: waits for its building.*
+
+- Mine's in the back. He has to move eleven cars. He knows them by first name.
+- How does he get out of the last one?
+- The window.
+
+## The film laboratory
+
+*W 35th St & 7th Ave, 17:00 to 19:00, weekday. Two workers from the photo lab going home.*
+
+- Nine hundred people went to Niagara Falls. I've seen it nine hundred times.
+- Any good ones?
+- One. He had his thumb in it. You could tell he was looking at her.
+
+## The job agency with cards on the wall
+
+*W 35th St & 7th Ave, 07:30 to 10:30, weekday. Two people reading the cards outside the employment agency.*
+
+- Dishwasher, days. Dishwasher, nights. Dishwasher, must be cheerful.
+- What's cheerful pay?
+- Same.

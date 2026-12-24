@@ -13,6 +13,12 @@
       "speaker": "npc.hotel_bar_regular",
       "emotion": "low",
       "text": "He's not terrible. He's never been terrible in his life."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "low",
+      "text": "And that table rolls toward Ninth Avenue. Everybody in here knows it. Now you do."
     }
   ]
 }

@@ -2092,7 +2092,7 @@
       ],
       "mission": "mission.side_high_line",
       "title": "Freight on the High Line",
-      "note": "The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block, seen from the end of the block",
+      "note": "The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block",
       "side": true,
       "when": {
         "sideFound": "mission.side_high_line"

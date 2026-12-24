@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-24T07:38:55.914Z",
+  "generated": "2026-12-24T19:00:48.093Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -8,13 +8,13 @@
     "maxVehicles": 150,
     "maxPeds": 400,
     "final": {
-      "vehicles": 149,
+      "vehicles": 141,
       "peds": 400
     },
     "stepMs": {
-      "avg": 1.189,
-      "p95": 2.504,
-      "max": 125.342
+      "avg": 1.458,
+      "p95": 4.501,
+      "max": 136.502
     },
     "failures": {
       "vehOffRoad": 0,
@@ -32,12 +32,12 @@
       "animalOnRoad": 0
     },
     "examples": {},
-    "maxStationarySec": 166.9,
-    "maxStationaryWho": "#707 emergency conflict link 492",
+    "maxStationarySec": 149.5,
+    "maxStationaryWho": "#654 truck conflict link 742",
     "flow": {
-      "minMovingFraction": 0.17,
-      "at": "t565 n150 contra rb0 why{\"drive/red\":27,\"drive/ped\":3,\"drive/queue\":91,\"doubleParked/stopping\":1,\"onScene/queue\":1,\"drive/onScene\":1} heads #2639 cab/drive/ped/ L534(West 42nd Street) s1/245 st93 | #2671 truck/doubleParked/stopping/red L159(West 42nd Street) s60/193 st0 | #3330 service/drive/ped/red L242(West 43rd Street) s189/216 st54 | #3409 emergency/drive/ped/ L536(West 42nd Street) s162/245 st131 | #3748 car/drive/onScene/red L242(West 43rd Street) s136/216 st36 sirens #3409 ambulance/goto/drive/ped L536k0 s162/245 v0.0 st131 wt131 next1521 | #3447 pol/goto/onScene/queue L242k0 s144/216 v0.0 st3 wt3 next1649",
-      "avgMovingFraction": 0.42
+      "minMovingFraction": 0.2,
+      "at": "t172 n148 contra rb0 why{\"incident/queue\":2,\"drive/queue\":84,\"drive/red\":22,\"drive/onScene\":2,\"onScene/stopping\":2,\"drive/actor\":1,\"drive/box\":2,\"drive/ped\":1,\"drive/incident\":1,\"onScene/peds\":1} heads #688 car/drive/onScene/ L37(East 23rd Street) s5/16 st25 | #704 emergency/onScene/stopping/ L738(5th Avenue) s16/62 st0 | #705 emergency/onScene/stopping/ L619(East 23rd Street) s40/84 st0 | #709 car/drive/actor/siren L73(5th Avenue) s14/61 st1 | #714 cab/drive/box/box L542(West 23rd Street) s277/281 st27 | #809 car/drive/box/box L755(West 22nd Street) s276/281 st6 | #822 cab/drive/ped/ L543(West 23rd Street) s256/281 st20 | #889 car/drive/incident/ L544(West 23rd Street) s34/281 st28 sirens #704 fire/goto/onScene/stopping L738k0 s16/62 v0.0 st0 wt0 next1263 | #705 fire/goto/onScene/stopping L619k0 s40/84 v0.0 st0 wt0 next1274 | #1078 ambulance/goto/onScene/peds L37k0 s13/16 v0.0 st3 wt3 next1278",
+      "avgMovingFraction": 0.49
     },
     "hooks": {
       "escorts": 3,
@@ -48,28 +48,28 @@
       "kills": 1,
       "stolen": 1,
       "fire": 2,
-      "cab": 632,
+      "cab": 702,
       "parkRule": "no standing (business day); hydrant"
     },
     "subway": {
       "stations": 15,
       "arrivals": 59,
       "boarded": 4072,
-      "alighted": 20830
+      "alighted": 20034
     },
     "doors": {
       "doors": 40,
-      "entered": 98,
-      "exited": 526
+      "entered": 97,
+      "exited": 513
     },
     "wildlife": {
-      "peakVisible": 232,
-      "startles": 25,
-      "scatters": 16,
+      "peakVisible": 243,
+      "startles": 73,
+      "scatters": 13,
       "feeders": 2,
       "species": {
-        "pigeon": 25,
-        "dog": 2
+        "pigeon": 100,
+        "dog": 1
       }
     },
     "stats": {
@@ -77,90 +77,89 @@
       "wrongWay": 0,
       "vehCollisions": 0,
       "pedHits": 0,
-      "spawnedV": 3053,
-      "despawnedV": 1573,
-      "spawnedP": 2161,
-      "despawnedP": 947,
+      "spawnedV": 3479,
+      "despawnedV": 1837,
+      "spawnedP": 2168,
+      "despawnedP": 957,
       "stuckDespawn": 26,
-      "honks": 112,
-      "hails": 25,
-      "boardings": 6,
-      "dropoffs": 10,
-      "busStops": 2,
-      "doubleParks": 5,
-      "jaywalks": 253,
-      "crossings": 1462,
-      "laneChanges": 836,
-      "bumps": 124
+      "honks": 99,
+      "hails": 15,
+      "boardings": 2,
+      "dropoffs": 11,
+      "busStops": 6,
+      "doubleParks": 6,
+      "jaywalks": 216,
+      "crossings": 1610,
+      "laneChanges": 1000,
+      "bumps": 98
     },
     "stuckWhy": {
-      "queue": 11,
-      "conflict": 2,
-      "box": 5,
-      "peds": 2,
-      "merge": 1,
-      "siren": 5
+      "box": 8,
+      "queue": 10,
+      "conflict": 3,
+      "siren": 4,
+      "peds": 1
     },
     "stuckLog": [
-      "#70@-23,-106 head #7 car drive// next -1 link 60(Broadway) s24/21 @48,84 stop0",
-      "#13@-43,-116 head #966 car drive// next -1 link 60(Broadway) s13/21 @45,73 stop0",
-      "#52@-35,-116 head #966 car drive// next -1 link 60(Broadway) s13/21 @45,73 stop0",
-      "#714@-48,-156 head #714 car drive/conflict/queue next 1904 link 492(Broadway) s28/40 @-48,-156 stop88",
-      "#722@-50,-162 head #722 cab drive//queue next 1904 link 492(Broadway) s22/40 @-50,-162 stop77",
-      "#9@-44,-140 head #9 bus drive/box/box next 1902 link 490(Broadway) s46/54 @-44,-140 stop60",
-      "#641@-44,-143 head #641 truck drive/box/box next 1903 link 491(Broadway) s42/47 @-44,-143 stop60",
-      "#84@27,53 head #718 car drive// next -1 link 60(Broadway) s18/21 @47,78 stop0",
-      "#53@-38,54 head #718 car drive// next -1 link 60(Broadway) s26/21 @49,86 stop0",
-      "#12@-17,31 head #1214 car drive// next -1 link 60(Broadway) s24/21 @48,84 stop0",
-      "#24@-17,24 head #1214 car drive// next -1 link 60(Broadway) s24/21 @48,84 stop0",
-      "#604@-17,17 head #1214 car drive// next -1 link 60(Broadway) s24/21 @48,84 stop0",
-      "#655@-17,10 head #1214 car drive// next -1 link 60(Broadway) s24/21 @48,84 stop0",
-      "#657@-17,2 head #1214 car drive// next -1 link 60(Broadway) s24/21 @48,84 stop0",
-      "#672@-36,-116 head #1261 truck drive/red/red next 1607 link 476(West 23rd Street) s137/281 @-169,-36 stop0",
-      "#1890@-390,-1008 head #2151 car drive/red/red next 1222 link 796(West 35th Street) s111/197 @-505,-992 stop0",
-      "#1375@-309,-911 head #1375 car drive/conflict/conflict next 941 link 9(West 34th Street) s275/280 @-309,-911 stop60",
-      "#1917@-386,-1010 head #2255 cab drive/red/red next 1221 link 796(West 35th Street) s159/197 @-552,-992 stop0",
-      "#1928@-390,-1008 head #1319 car drive/red/red next 1222 link 796(West 35th Street) s146/197 @-540,-992 stop0",
-      "#2001@-389,-1024 head #1997 cab drive/red/red next 1222 link 796(West 35th Street) s138/197 @-532,-992 stop0",
-      "#2214@-397,-1022 head #1997 cab drive/red/red next 1222 link 796(West 35th Street) s142/197 @-536,-992 stop0",
-      "#2301@-400,-1028 head #1997 cab drive/red/red next 1222 link 796(West 35th Street) s150/197 @-544,-992 stop0",
-      "#2217@-395,-1037 head #1997 cab drive/red/red next 1222 link 796(West 35th Street) s158/197 @-552,-992 stop0",
-      "#2290@-398,-1044 head #2539 car drive/red/red next 1222 link 796(West 35th Street) s61/197 @-455,-992 stop0",
-      "#3369@-530,-1554 head #2654 service drive/red/red next 1445 link 534(West 42nd Street) s167/245 @-790,-1553 stop0",
-      "#3371@-614,-1567 head #2639 cab drive//ped next 1446 link 534(West 42nd Street) s1/245 @-623,-1556 stop112"
+      "#583@-45,-144 head #583 truck drive/box/box next 2189 link 559(Broadway) s41/47 @-45,-144 stop60",
+      "#722@-42,-138 head #722 car drive// next 2188 link 558(Broadway) s49/54 @-42,-138 stop82",
+      "#716@-45,-150 head #716 service drive/box/box next 2190 link 560(Broadway) s35/40 @-45,-150 stop60",
+      "#914@-75,-26 head #42 cab drive// next -1 link 131(5th Avenue) s21/30 @-23,84 stop0",
+      "#654@22,-60 head #836 truck drive// next -1 link 493(East 22nd Street) s98/157 @156,53 stop0",
+      "#1380@-388,-1013 head #2244 car drive/red/red next 1414 link 909(West 35th Street) s108/197 @-501,-992 stop0",
+      "#1408@-383,-1011 head #2053 truck doubleParked//stopping next 1413 link 909(West 35th Street) s49/197 @-443,-994 stop0",
+      "#1369@-434,-992 head #1369 truck drive//doubleParked next 1414 link 909(West 35th Street) s40/197 @-434,-992 stop77",
+      "#1429@-427,-991 head #1429 cab drive//queue next 1414 link 909(West 35th Street) s33/197 @-427,-991 stop61",
+      "#2079@-310,-911 head #1388 car drive/red/red next 1138 link 345(West 34th Street) s206/246 @-550,-911 stop0",
+      "#2050@-366,-992 head #2401 cab drive// next 1414 link 909(West 35th Street) s123/197 @-517,-992 stop0",
+      "#1424@-314,-992 head #1961 car drive// next 1414 link 909(West 35th Street) s150/197 @-543,-992 stop0",
+      "#2293@-389,-1024 head #1983 cab drive/red/red next 1413 link 909(West 35th Street) s70/197 @-464,-992 stop0",
+      "#2321@-392,-1031 head #2627 car drive/red/red next 1414 link 909(West 35th Street) s90/197 @-484,-992 stop0",
+      "#2439@-395,-1037 head #1983 cab drive/red/red next 1413 link 909(West 35th Street) s145/197 @-539,-992 stop0",
+      "#2465@-398,-1044 head #2642 truck drive/red/red next 1414 link 909(West 35th Street) s141/197 @-535,-992 stop0",
+      "#2697@-584,-1655 head #3589 truck drive/red/red next 1838 link 251(7th Avenue) s53/59 @-602,-1401 stop8",
+      "#2695@-580,-1652 head #2695 cab drive/box/box next 2294 link 836(Broadway) s53/58 @-580,-1652 stop60",
+      "#3550@-523,-1551 head #3550 car drive//queue next 1439 link 193(West 42nd Street) s174/193 @-523,-1551 stop70",
+      "#3483@-530,-1551 head #3483 car drive/peds/queue next 1439 link 193(West 42nd Street) s181/193 @-530,-1551 stop75",
+      "#3380@-580,-1652 head #3616 cab drive/red/red next 1751 link 655(7th Avenue) s58/62 @-602,-1567 stop36",
+      "#3425@-583,-1651 head #3616 cab drive/red/red next 1751 link 655(7th Avenue) s58/62 @-602,-1567 stop36",
+      "#3507@-584,-1659 head #3616 cab drive/red/red next 1751 link 655(7th Avenue) s58/62 @-602,-1567 stop36",
+      "#3448@-586,-1650 head #3616 cab drive/red/red next 1751 link 655(7th Avenue) s58/62 @-602,-1567 stop37",
+      "#3581@-542,-1480 head #4078 cab drive// next 1831 link 237(West 41st Street) s104/244 @-727,-1464 stop0",
+      "#3590@-544,-1487 head #4078 cab drive// next 1831 link 237(West 41st Street) s104/244 @-727,-1464 stop0"
     ],
     "events": {
-      "subwayExit": 18,
-      "iceCreamChime": 198,
-      "collision": 75,
-      "honk": 112,
-      "jaywalk": 253,
-      "nearMiss": 63,
-      "dodge": 59,
-      "goalReached": 109,
+      "subwayExit": 31,
+      "iceCreamChime": 155,
+      "busStop": 6,
+      "honk": 99,
+      "nearMiss": 92,
+      "goalReached": 107,
+      "collision": 14,
+      "doubleParked": 6,
       "dispatched": 4,
       "cabCalled": 1,
       "trainArriving": 16,
+      "jaywalk": 216,
       "trainDeparted": 16,
-      "busStop": 2,
-      "policeBlocked": 26,
+      "policeBlocked": 20,
+      "responderArrived": 4,
+      "cabReady": 1,
+      "cabDeparted": 1,
+      "dodge": 44,
+      "iceCreamStop": 7,
       "ticketIssued": 1,
-      "hail": 25,
-      "doubleParked": 5,
-      "iceCreamStop": 6,
-      "dropoff": 10,
-      "pickup": 6,
-      "subwayEnter": 1,
-      "escortProgress": 4,
+      "dropoff": 11,
+      "hail": 15,
+      "escortProgress": 2,
+      "pickup": 2,
       "towDispatched": 1,
-      "escortDone": 1,
-      "responderArrived": 1,
       "responderLeft": 1,
       "vehicleTowed": 1,
       "vehicleStolen": 1,
       "policeArrived": 3
     },
-    "hash": "f5228b5e:149/400",
+    "hash": "878cb0dd:141/400",
     "archetypeWarnings": [
       "npc.atlas_thief: unknown area \"Scripted: its stranger encounter only\" (treated as anywhere)",
       "npc.bike_snatcher: unknown area \"Scripted: its random event only\" (treated as anywhere)",
@@ -226,60 +225,62 @@
     "minorsSeen": 0,
     "bumps": {
       "knockdown/annoyed": 39,
-      "knockdown/frightened": 20,
-      "stumble/frightened": 7,
-      "stumble/annoyed": 23,
-      "brush/none": 25,
-      "brush/annoyed": 4,
+      "stumble/annoyed": 17,
+      "stumble/angry": 4,
+      "knockdown/angry": 6,
+      "brush/none": 10,
+      "stumble/frightened": 8,
+      "knockdown/frightened": 11,
       "brush/frightened": 2,
-      "stumble/angry": 4
+      "brush/annoyed": 1
     },
     "ambientLines": {
-      "idle": 4
+      "idle": 3,
+      "brownout": 1
     },
-    "honksNearPerMin": 11.1,
+    "honksNearPerMin": 9.7,
     "honkWhy": {
-      "collision": 13,
-      "nearMiss": 24,
-      "cutOff": 2,
-      "green": 6,
-      "queue": 44,
-      "chain": 5,
-      "peds": 3,
-      "conflict": 2,
-      "rage": 5,
-      "blocked": 1,
-      "gunfire": 3,
-      "ped": 3
+      "cutOff": 1,
+      "nearMiss": 15,
+      "green": 8,
+      "collision": 7,
+      "queue": 47,
+      "onScene": 1,
+      "chain": 6,
+      "threat": 2,
+      "incident": 1,
+      "peds": 1,
+      "rage": 4,
+      "ped": 1,
+      "gunfire": 2,
+      "curb": 1
     },
-    "pedCloseAvg": 0.35,
+    "pedCloseAvg": 0.027,
     "pedCloseWhere": {
-      "-312,-900 e11/11 vendor&vendor": 1000,
-      "-316,-896 e11/11 walk&walk": 5,
-      "-344,-924 e277/277 waitCross&waitCross": 3,
-      "-320,-1012 e162/163 free&vendor": 3,
-      "-344,-1000 e162/162 waitCross&waitCross": 2,
-      "-620,-1560 e327/327 waitCross&waitCross": 2,
-      "-672,-1628 e326/326 walk&walk": 2,
-      "-596,-1472 e102/102 down&walk": 2,
-      "-8,44 e49/49 waitCrossG&waitCross": 1,
-      "20,-20 e46/46 walkG&walkG": 1
+      "-316,-920 e15/15 down&down": 13,
+      "-316,-920 e15/15 getUp&getUp": 11,
+      "-596,-1628 e1062/1062 walk&waitCrossG": 5,
+      "-596,-1628 e1062/1062 walk&walkG": 5,
+      "40,-20 e367/367 waitCross&waitCross": 3,
+      "-344,-920 e208/208 walk&walk": 3,
+      "0,-20 e31/31 vendor&free": 2,
+      "-372,-1000 e1104/1103 walk&walk": 2,
+      "-596,-1640 e533/533 flee&waitCross": 2,
+      "-596,-1628 e1062/1062 waitCross&walkG": 2
     },
     "pedCloseWhy": {
-      "vendor&vendor mid/mid seg1": 1000,
-      "waitCross&waitCross mid/mid seg1": 12,
-      "waitCross&waitCross mid/mid seg0": 6,
-      "waitCross&waitCross mid/mid seg2": 6,
+      "down&down corner/corner seg1": 13,
+      "getUp&getUp corner/corner seg1": 11,
+      "waitCross&walk corner/corner seg2": 8,
+      "waitCross&waitCross mid/mid seg0": 7,
+      "walk&walk corner/corner seg2": 7,
       "walk&walk corner/corner seg1": 5,
-      "free&vendor mid/mid seg1": 3,
-      "walk&walk mid/mid seg2": 3,
-      "walk&walk corner/corner seg2": 3
+      "waitCross&waitCross mid/mid seg2": 5,
+      "flee&flee mid/mid seg0": 4
     },
-    "pedWalkingThrough": 3,
+    "pedWalkingThrough": 1,
     "pedWalkingThroughEx": [
-      "#1437 walk//e11k0s0.83of285d-1lat0.50v0.37/xn-1/(-315.27,-897.49) & #2320 walk//e11k0s0.70of285d-1lat0.39v0.60/xn-1/(-315.40,-897.60) t381.6",
-      "#1437 walk//e11k0s0.79of285d-1lat0.47v0.37/xn-1/(-315.31,-897.52) & #2320 walk//e11k0s0.70of285d-1lat0.40v0.60/xn-1/(-315.40,-897.59) t381.8",
-      "#1437 walk//e11k0s0.73of285d-1lat0.44v0.37/xn-1/(-315.37,-897.55) & #2320 walk//e11k0s0.71of285d-1lat0.40v0.60/xn-1/(-315.39,-897.59) t382.0"
+      "#2877 walk//e1062k1s13.36of14d1lat0.52v0.50/xn-1/(-596.62,-1627.74) & #3014 walk//e1062k1s13.34of14d1lat0.61v0.38/G/xn-1/(-596.71,-1627.76) t532.2"
     ]
   },
   "low": {
@@ -292,9 +293,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.476,
-      "p95": 0.902,
-      "max": 41.245
+      "avg": 0.491,
+      "p95": 0.683,
+      "max": 32.895
     },
     "failures": {
       "vehOffRoad": 0,
@@ -312,12 +313,12 @@
       "animalOnRoad": 0
     },
     "examples": {},
-    "maxStationarySec": 38.5,
-    "maxStationaryWho": "#284 truck red link 378",
+    "maxStationarySec": 37.1,
+    "maxStationaryWho": "#10 car red link 37",
     "flow": {
-      "minMovingFraction": 0.3,
-      "at": "t115 n40 contra rb0 why{\"drive/red\":7,\"drive/queue\":19,\"doubleParked/stopping\":1,\"drive/actor\":1} heads #544 truck/doubleParked/stopping/red L201(West 41st Street) s48/244 st0 | #741 truck/drive/actor/red L155(7th Avenue) s53/61 st10 sirens ",
-      "avgMovingFraction": 0.57
+      "minMovingFraction": 0.23,
+      "at": "t108 n40 contra rb0 why{\"drive/red\":13,\"doubleParked/stopping\":1,\"drive/queue\":14,\"drive/actor\":1,\"drive/box\":1,\"drive/peds\":1} heads #535 truck/doubleParked/stopping/red L605(West 42nd Street) s27/245 st0 | #562 cab/drive/actor/red L190(7th Avenue) s57/61 st24 | #565 cab/drive/box/box L834(Broadway) s55/59 st25 | #737 cab/drive/peds/peds L890(West 43rd Street) s2/3 st6 sirens ",
+      "avgMovingFraction": 0.63
     },
     "hooks": {
       "escorts": 1,
@@ -328,28 +329,27 @@
       "kills": 0,
       "stolen": 0,
       "fire": 2,
-      "cab": 218,
+      "cab": 233,
       "parkRule": "no standing (business day); hydrant"
     },
     "subway": {
       "stations": 15,
       "arrivals": 6,
       "boarded": 137,
-      "alighted": 2564
+      "alighted": 2510
     },
     "doors": {
       "doors": 40,
-      "entered": 2,
-      "exited": 28
+      "entered": 4,
+      "exited": 27
     },
     "wildlife": {
-      "peakVisible": 100,
-      "startles": 2,
-      "scatters": 9,
+      "peakVisible": 105,
+      "startles": 3,
+      "scatters": 4,
       "feeders": 1,
       "species": {
-        "pigeon": 32,
-        "rat": 9
+        "pigeon": 59
       }
     },
     "stats": {
@@ -357,44 +357,44 @@
       "wrongWay": 0,
       "vehCollisions": 0,
       "pedHits": 0,
-      "spawnedV": 542,
-      "despawnedV": 299,
-      "spawnedP": 460,
-      "despawnedP": 100,
+      "spawnedV": 531,
+      "despawnedV": 274,
+      "spawnedP": 468,
+      "despawnedP": 107,
       "stuckDespawn": 0,
-      "honks": 26,
+      "honks": 22,
       "hails": 0,
       "boardings": 0,
       "dropoffs": 0,
-      "busStops": 2,
-      "doubleParks": 2,
-      "jaywalks": 13,
-      "crossings": 65,
-      "laneChanges": 161,
-      "bumps": 10
+      "busStops": 3,
+      "doubleParks": 1,
+      "jaywalks": 16,
+      "crossings": 72,
+      "laneChanges": 147,
+      "bumps": 12
     },
     "stuckWhy": {},
     "stuckLog": [],
     "events": {
-      "nearMiss": 19,
-      "honk": 26,
-      "jaywalk": 13,
-      "iceCreamChime": 2,
-      "collision": 14,
+      "busStop": 3,
+      "nearMiss": 21,
+      "honk": 22,
+      "jaywalk": 16,
       "dispatched": 2,
       "cabCalled": 1,
       "trainArriving": 1,
-      "responderArrived": 2,
+      "collision": 13,
+      "goalReached": 4,
       "trainDeparted": 3,
-      "goalReached": 2,
-      "subwayEnter": 1,
-      "subwayExit": 5,
+      "cabReady": 1,
+      "cabDeparted": 1,
+      "responderArrived": 1,
       "sweeperOut": 2,
-      "doubleParked": 2,
       "ticketIssued": 1,
-      "busStop": 2
+      "subwayExit": 4,
+      "doubleParked": 1
     },
-    "hash": "aacdc20f:40/120",
+    "hash": "6e2a3a9d:40/120",
     "archetypeWarnings": [
       "npc.atlas_thief: unknown area \"Scripted: its stranger encounter only\" (treated as anywhere)",
       "npc.bike_snatcher: unknown area \"Scripted: its random event only\" (treated as anywhere)",
@@ -459,31 +459,25 @@
     ],
     "minorsSeen": 0,
     "bumps": {
-      "stumble/annoyed": 3,
-      "knockdown/annoyed": 3,
-      "brush/none": 1,
-      "knockdown/frightened": 3
+      "knockdown/frightened": 3,
+      "stumble/annoyed": 2,
+      "knockdown/annoyed": 7
     },
     "ambientLines": {
       "idle": 1
     },
-    "honksNearPerMin": 13,
+    "honksNearPerMin": 11,
     "honkWhy": {
-      "nearMiss": 10,
-      "conflict": 1,
-      "green": 1,
+      "nearMiss": 6,
       "queue": 10,
       "cutOff": 1,
+      "green": 2,
       "collision": 1,
       "threat": 2
     },
-    "pedCloseAvg": 0.002,
-    "pedCloseWhere": {
-      "-8,-44 e27/27 waitCrossG&waitCrossG": 1
-    },
-    "pedCloseWhy": {
-      "waitCross&waitCross mid/mid seg0": 1
-    },
+    "pedCloseAvg": 0,
+    "pedCloseWhere": {},
+    "pedCloseWhy": {},
     "pedWalkingThrough": 0,
     "pedWalkingThroughEx": []
   },
@@ -491,92 +485,92 @@
     {
       "label": "rush hour, Herald Square",
       "clock": 1050,
-      "firstUnitSec": 14.5,
-      "worstSec": 15.5,
+      "firstUnitSec": 16.1,
+      "worstSec": 88,
       "perSeed": [
-        14.5,
-        12.1,
-        15.5
+        88,
+        12.5,
+        16.1
       ],
       "arrivals": [
         {
-          "who": "police#696",
-          "t": 14.5
+          "who": "ambulance",
+          "t": 88
+        },
+        {
+          "who": "police#741",
+          "t": 88.9
         },
         {
           "who": "ambulance",
-          "t": 26.3
-        },
-        {
-          "who": "ambulance",
-          "t": 104
+          "t": 96.1
         }
       ]
     },
     {
       "label": "rush hour, 42nd St & 7th Ave",
       "clock": 1050,
-      "firstUnitSec": 15.6,
-      "worstSec": 15.8,
+      "firstUnitSec": 10.2,
+      "worstSec": 32.5,
       "perSeed": [
-        13,
-        15.6,
-        15.8
+        9.6,
+        32.5,
+        10.2
       ],
       "arrivals": [
         {
-          "who": "police#703",
-          "t": 13
+          "who": "police#682",
+          "t": 9.6
         },
         {
           "who": "ambulance",
-          "t": 27.4
+          "t": 113.5
         }
       ]
     },
     {
       "label": "off-peak, Herald Square",
       "clock": 660,
-      "firstUnitSec": 14.5,
-      "worstSec": 15.9,
+      "firstUnitSec": 12,
+      "worstSec": 12.4,
       "perSeed": [
-        15.9,
-        14.5,
-        13.7
+        11.9,
+        12.4,
+        12
       ],
       "arrivals": [
         {
-          "who": "ambulance",
-          "t": 15.9
-        },
-        {
-          "who": "police#656",
-          "t": 18.3
+          "who": "police#579",
+          "t": 11.9
         },
         {
           "who": "ambulance",
-          "t": 100.9
+          "t": 20.3
+        },
+        {
+          "who": "ambulance",
+          "t": 112.8
         }
       ]
     },
     {
       "label": "off-peak, Flatiron",
       "clock": 660,
-      "firstUnitSec": 18.5,
-      "worstSec": 19.9,
+      "firstUnitSec": 18.8,
+      "worstSec": 39.5,
       "perSeed": [
-        18.5,
-        19.9,
-        13.6
+        18.8,
+        18.1,
+        39.5
       ],
       "arrivals": [
         {
-          "who": "police#633",
-          "t": 18.5
+          "who": "police#562",
+          "t": 18.8
         },
         {
           "who": "ambulance",
-          "t": 18.7
+          "t": 113.9
         }
       ]
     }
@@ -589,10 +583,10 @@
         400
       ],
       "clock": 1050,
-      "vehiclesAvg": 36.3,
-      "vehiclesMin": 24,
-      "pedsAvg": 89.4,
-      "pedsMin": 78
+      "vehiclesAvg": 34.7,
+      "vehiclesMin": 28,
+      "pedsAvg": 81.5,
+      "pedsMin": 74
     },
     {
       "label": "High, midday, Times Square",
@@ -601,10 +595,10 @@
         400
       ],
       "clock": 780,
-      "vehiclesAvg": 37.1,
-      "vehiclesMin": 29,
-      "pedsAvg": 125.7,
-      "pedsMin": 111
+      "vehiclesAvg": 31.6,
+      "vehiclesMin": 23,
+      "pedsAvg": 107.9,
+      "pedsMin": 101
     },
     {
       "label": "Low, rush hour, Herald Square",
@@ -613,10 +607,10 @@
         120
       ],
       "clock": 1050,
-      "vehiclesAvg": 16.3,
-      "vehiclesMin": 12,
-      "pedsAvg": 74.8,
-      "pedsMin": 69
+      "vehiclesAvg": 13.3,
+      "vehiclesMin": 8,
+      "pedsAvg": 65.4,
+      "pedsMin": 62
     }
   ],
   "vendors": [
@@ -625,38 +619,36 @@
       "clock": 750,
       "kinds": [
         "monte",
-        "newsstand",
         "nut_roaster",
         "peddler",
         "pretzel_knish",
         "shoeshine"
       ],
-      "maxKindsAtOnce": 6,
+      "maxKindsAtOnce": 5,
       "maxQueue": 3,
-      "maxWatchers": 12,
+      "maxWatchers": 6,
       "vanClash": 0,
       "vanFloor": 0,
-      "count": 13,
+      "count": 9,
       "byKind": {
-        "monte": 2,
         "shoeshine": 1,
-        "peddler": 1,
-        "pretzel_knish": 5,
-        "nut_roaster": 1,
-        "newsstand": 3
+        "peddler": 4,
+        "monte": 1,
+        "nut_roaster": 2,
+        "pretzel_knish": 1
       },
-      "sales": 109,
-      "scatters": 3,
-      "movedOn": 1,
-      "calls": 69,
+      "sales": 82,
+      "scatters": 1,
+      "movedOn": 2,
+      "calls": 54,
       "events": {
-        "vendorSpawned": 17,
-        "vendorCall": 69,
-        "vendorServed": 109,
-        "monteScatter": 3,
-        "vendorGone": 4,
-        "peddlerMovedOn": 1,
-        "litter": 24
+        "vendorSpawned": 12,
+        "vendorCall": 54,
+        "vendorServed": 82,
+        "monteScatter": 1,
+        "vendorGone": 3,
+        "peddlerMovedOn": 2,
+        "litter": 20
       }
     },
     {
@@ -666,35 +658,35 @@
         "fruit_stand",
         "hot_dog",
         "monte",
-        "newsstand",
+        "nut_roaster",
         "peddler",
-        "pretzel_knish",
         "shoeshine"
       ],
-      "maxKindsAtOnce": 7,
+      "maxKindsAtOnce": 6,
       "maxQueue": 5,
-      "maxWatchers": 8,
+      "maxWatchers": 18,
       "vanClash": 0,
       "vanFloor": 0,
-      "count": 11,
+      "count": 13,
       "byKind": {
-        "monte": 2,
-        "shoeshine": 1,
+        "shoeshine": 2,
+        "peddler": 2,
         "fruit_stand": 1,
-        "hot_dog": 2,
-        "pretzel_knish": 2,
-        "newsstand": 1,
-        "peddler": 2
+        "monte": 6,
+        "nut_roaster": 1,
+        "hot_dog": 1
       },
-      "sales": 71,
-      "scatters": 0,
+      "sales": 55,
+      "scatters": 1,
       "movedOn": 0,
-      "calls": 58,
+      "calls": 46,
       "events": {
-        "vendorSpawned": 11,
-        "vendorCall": 58,
-        "vendorServed": 71,
-        "litter": 17
+        "vendorSpawned": 14,
+        "vendorCall": 46,
+        "vendorServed": 55,
+        "litter": 16,
+        "monteScatter": 1,
+        "vendorGone": 1
       }
     },
     {
@@ -710,21 +702,21 @@
       "maxWatchers": 0,
       "vanClash": 0,
       "vanFloor": 0,
-      "count": 14,
+      "count": 13,
       "byKind": {
-        "coffee_van": 10,
-        "fruit_stand": 1,
-        "coffee_cart": 3
+        "coffee_van": 6,
+        "coffee_cart": 6,
+        "fruit_stand": 1
       },
-      "sales": 150,
+      "sales": 135,
       "scatters": 0,
       "movedOn": 0,
-      "calls": 88,
+      "calls": 74,
       "events": {
-        "vendorSpawned": 14,
-        "vendorCall": 88,
-        "vendorServed": 150,
-        "litter": 40
+        "vendorSpawned": 13,
+        "vendorServed": 135,
+        "vendorCall": 74,
+        "litter": 37
       }
     },
     {
@@ -746,230 +738,234 @@
     }
   ],
   "determinism": {
-    "a": "8442c8c8:113/400",
-    "b": "8442c8c8:113/400",
+    "a": "ca73b10a:103/400",
+    "b": "ca73b10a:103/400",
     "equal": true
   },
   "castSpawn": {
-    "pid": 132,
+    "pid": 106,
     "at": {
-      "x": -342.03439500158714,
-      "z": -894.7978859378211,
+      "x": -340.42404001980884,
+      "z": -878.203505912291,
       "cast": "lefkowitz"
     },
     "alive": true,
-    "again": 310,
+    "again": 250,
     "one": 1,
     "gone": true,
     "left": 0
   },
   "handOff": {
     "poseError": 0,
-    "followGap": 2.1
+    "followGap": 2.5
   },
   "wrongWay": {
-    "wallSec": 27.6,
+    "wallSec": 37.7,
     "runs": [
       {
         "run": 0,
-        "legalGap": 45.4,
-        "withWrongWay": 45.4,
-        "wrongWayRuns": 0
+        "legalGap": 399.3,
+        "withWrongWay": 342.9,
+        "wrongWayRuns": 1
       },
       {
         "run": 1,
-        "legalGap": 107.4,
-        "withWrongWay": 107.4,
+        "legalGap": 125,
+        "withWrongWay": 125,
         "wrongWayRuns": 0
       },
       {
         "run": 2,
-        "legalGap": 88.1,
-        "withWrongWay": 88.1,
-        "wrongWayRuns": 0
-      },
-      {
-        "run": 3,
-        "legalGap": 329.3,
-        "withWrongWay": 376.4,
+        "legalGap": 143.1,
+        "withWrongWay": 141.6,
         "wrongWayRuns": 1
       },
       {
+        "run": 3,
+        "legalGap": 285.9,
+        "withWrongWay": 285.9,
+        "wrongWayRuns": 0
+      },
+      {
         "run": 4,
-        "legalGap": 72.3,
-        "withWrongWay": 72.3,
+        "legalGap": 55.7,
+        "withWrongWay": 55.7,
         "wrongWayRuns": 0
       },
       {
         "run": 5,
-        "legalGap": 85.5,
-        "withWrongWay": 85.5,
+        "legalGap": 70.1,
+        "withWrongWay": 70.1,
         "wrongWayRuns": 0
       },
       {
         "run": 6,
-        "legalGap": 222.9,
-        "withWrongWay": 222.9,
+        "legalGap": 243.7,
+        "withWrongWay": 243.7,
         "wrongWayRuns": 0
       },
       {
         "run": 7,
-        "legalGap": 86.3,
-        "withWrongWay": 86.3,
+        "legalGap": 117.2,
+        "withWrongWay": 117.2,
         "wrongWayRuns": 0
       },
       {
         "run": 8,
-        "legalGap": 317.8,
-        "withWrongWay": 293.6,
+        "legalGap": 154.9,
+        "withWrongWay": 151.8,
         "wrongWayRuns": 1
       },
       {
         "run": 9,
-        "legalGap": 332,
-        "withWrongWay": 378.2,
-        "wrongWayRuns": 1
+        "legalGap": 281.7,
+        "withWrongWay": 281.7,
+        "wrongWayRuns": 0
       },
       {
         "run": 10,
-        "legalGap": 151.8,
-        "withWrongWay": 151.8,
+        "legalGap": 58.4,
+        "withWrongWay": 58.4,
         "wrongWayRuns": 0
       },
       {
         "run": 11,
-        "legalGap": 95.6,
-        "withWrongWay": 95.6,
+        "legalGap": 72.4,
+        "withWrongWay": 72.4,
         "wrongWayRuns": 0
       }
     ],
-    "meanGapLegal": 161.2,
-    "meanGapWrongWay": 167,
+    "meanGapLegal": 167.3,
+    "meanGapWrongWay": 162.2,
     "wrongWayRuns": 3,
     "overlaps": 0
   },
   "ram": {
-    "tries": 21,
-    "contacts": 17,
-    "overlaps": 0,
-    "overlapsPerTry": 0
+    "tries": 33,
+    "contacts": 28,
+    "overlaps": 2,
+    "overlapsPerTry": 0.061
   },
   "pigeons": {
     "coopFlights": 2,
-    "bandedSeen": 8,
-    "maxFlightY": 46.3
+    "bandedSeen": 7,
+    "maxFlightY": 46.4
   },
   "fleet": {
     "W 23rd 4h": {
-      "cars": 64,
-      "cabs": 27,
-      "moving": 28,
-      "cabShare": 0.42,
-      "truckShare": 0.02
+      "cars": 60,
+      "cabs": 34,
+      "moving": 61,
+      "cabShare": 0.57,
+      "truckShare": 0
     },
     "W 23rd 13h": {
-      "cars": 128,
-      "cabs": 56,
-      "moving": 55,
-      "cabShare": 0.44,
-      "truckShare": 0.06
-    },
-    "W 23rd 20h": {
-      "cars": 105,
-      "cabs": 48,
-      "moving": 56,
-      "cabShare": 0.46,
-      "truckShare": 0.06
-    },
-    "42nd St 4h": {
-      "cars": 60,
-      "cabs": 22,
-      "moving": 38,
-      "cabShare": 0.36,
-      "truckShare": 0.09
-    },
-    "42nd St 13h": {
-      "cars": 126,
+      "cars": 127,
       "cabs": 38,
-      "moving": 54,
+      "moving": 42,
       "cabShare": 0.3,
       "truckShare": 0.14
     },
-    "42nd St 20h": {
+    "W 23rd 20h": {
       "cars": 105,
-      "cabs": 48,
+      "cabs": 57,
+      "moving": 69,
+      "cabShare": 0.54,
+      "truckShare": 0.03
+    },
+    "42nd St 4h": {
+      "cars": 60,
+      "cabs": 32,
+      "moving": 61,
+      "cabShare": 0.53,
+      "truckShare": 0
+    },
+    "42nd St 13h": {
+      "cars": 119,
+      "cabs": 40,
       "moving": 67,
-      "cabShare": 0.46,
-      "truckShare": 0.07
+      "cabShare": 0.34,
+      "truckShare": 0.12
+    },
+    "42nd St 20h": {
+      "cars": 125,
+      "cabs": 75,
+      "moving": 124,
+      "cabShare": 0.6,
+      "truckShare": 0.01
     },
     "Garment 4h": {
-      "cars": 57,
+      "cars": 50,
       "cabs": 29,
-      "moving": 48,
-      "cabShare": 0.51,
-      "truckShare": 0.08
+      "moving": 54,
+      "cabShare": 0.57,
+      "truckShare": 0
     },
     "Garment 13h": {
-      "cars": 76,
-      "cabs": 23,
-      "moving": 38,
-      "cabShare": 0.3,
-      "truckShare": 0.28
+      "cars": 72,
+      "cabs": 20,
+      "moving": 33,
+      "cabShare": 0.28,
+      "truckShare": 0.36
     },
     "Garment 20h": {
       "cars": 72,
-      "cabs": 41,
-      "moving": 71,
-      "cabShare": 0.56,
-      "truckShare": 0.07
+      "cabs": 43,
+      "moving": 78,
+      "cabShare": 0.59,
+      "truckShare": 0.02
     }
   },
   "stairs": {
-    "up": 3,
+    "up": 8,
     "down": 0,
     "bare": 0,
     "entrances": 2
   },
   "racks": {
-    "started": 10,
-    "delivered": 5,
+    "started": 11,
+    "delivered": 6,
     "left": 0,
-    "inSomeonePct": 3.4,
+    "inSomeonePct": 1.6,
     "inWall": 0,
     "sunday": 0
   },
+  "onTheSpot": {
+    "pct": 0,
+    "samples": 44252
+  },
   "pinch": {
-    "through": 32,
+    "through": 26,
     "longest": 4,
     "offKerb": 0
   },
-  "patrolmen": 3,
+  "patrolmen": 2,
   "hydrants": {
-    "drawn": 970,
-    "sim": 970
+    "drawn": 974,
+    "sim": 974
   },
   "marquees": {
-    "line": 39.6,
-    "about": 34.9,
+    "line": 47.2,
+    "about": 37.9,
     "longest": 8,
     "houses": 9,
-    "tickets": 74,
-    "walkSpeed": 1.17,
+    "tickets": 50,
+    "walkSpeed": 1.09,
     "inside": 0,
     "road": 0,
     "close": 0,
     "byDay": 0
   },
   "cabs": {
-    "share": 0.338,
-    "stopped": 8
+    "share": 0.339,
+    "stopped": 5
   },
   "deliveries": {
-    "starts": 3,
-    "ends": 2,
-    "maxActive": 2,
-    "drivers": 3,
-    "standSamples": 63,
+    "starts": 5,
+    "ends": 5,
+    "maxActive": 3,
+    "drivers": 2,
+    "standSamples": 57,
     "overBlock": 0
   },
   "horse": {
@@ -1004,134 +1000,104 @@
   },
   "directions": {
     "route": {
-      "x": -31.19768238464247,
-      "z": -985.0999809512233,
+      "x": -374.4035556831044,
+      "z": -985.9404257983846,
       "walked": 2
     },
     "done": {
-      "id": 41,
-      "x": -33.837649230319755,
-      "z": -984.2949997590571,
+      "id": 35,
+      "x": -373.6301004096128,
+      "z": -985.7271577256861,
       "steps": 2,
       "walked": 2,
       "type": "directionsDone",
-      "t": 540.5000000001658
+      "t": 142.03333333332785
     },
     "from": {
-      "x": -437.52647408403743,
-      "z": -895.7480247979383
+      "x": -340.00627545942,
+      "z": -861.5699642444848
     },
     "trace": [
-      "walk/-437,-896/e172k0/s155.9of253/d1/v1.07/p549,11,554,235/onRoadfalse/gE235",
-      "walk/-416,-896/e172k0/s177.3of253/d1/v1.07/p549,11,554,235/onRoadfalse/gE235",
-      "walk/-395,-896/e172k0/s198.6of253/d1/v1.07/p549,11,554,235/onRoadfalse/gE235",
-      "walk/-373,-896/e172k0/s219.9of253/d1/v1.07/p549,11,554,235/onRoadfalse/gE235",
-      "walk/-352,-896/e172k0/s241.3of253/d1/v1.07/p549,11,554,235/onRoadfalse/gE235",
-      "waitCross/-342,-898/e172k0/s251.6of253/d1/v0.00/p11,554,235/onRoadfalse/gE235",
-      "waitCross/-342,-899/e172k0/s251.6of253/d1/v0.00/p11,554,235/onRoadfalse/gE235",
-      "walk/-341,-898/e172k0/s252.0of253/d1/v0.60/p11,554,235/onRoadfalse/gE235",
-      "walk/-321,-897/e549k1/s4.8of25/d-1/v1.07/p11,554,235/onRoadtrue/gE235",
-      "walk/-301,-896/e11k0/s15.6of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-280,-896/e11k0/s36.0of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-259,-896/e11k0/s57.4of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-237,-896/e11k0/s78.7of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-217,-896/e11k0/s99.1of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-196,-896/e11k0/s120.5of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-174,-896/e11k0/s141.8of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-173,-896/e11k0/s142.9of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-172,-896/e11k0/s143.9of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-171,-896/e11k0/s145.0of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-170,-896/e11k0/s146.1of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-169,-896/e11k0/s147.1of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-168,-896/e11k0/s148.2of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-167,-896/e11k0/s149.3of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-166,-896/e11k0/s150.3of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-165,-896/e11k0/s151.4of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-153,-896/e11k0/s163.1of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-132,-896/e11k0/s184.5of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-110,-896/e11k0/s205.8of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-89,-896/e11k0/s227.1of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-68,-896/e11k0/s248.4of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "walk/-47,-896/e11k0/s268.9of285/d1/v1.07/p554,235/onRoadfalse/gE235",
-      "waitCross/-32,-897/e11k0/s284.1of285/d1/v0.00/p235/onRoadfalse/gE235",
-      "walk/-30,-903/e554k1/s4.7of23/d1/v1.07/p235/onRoadtrue/gE235",
-      "walk/-31,-923/e235k0/s62.3of65/d-1/v1.07/p/onRoadfalse/gE235",
-      "walk/-34,-943/e235k0/s42.8of65/d-1/v0.60/p/onRoadfalse/gE235",
-      "walk/-34,-964/e235k0/s22.1of65/d-1/v1.07/p/onRoadfalse/gE235"
+      "walk/-340,-862/e266k0/s31.4of68/d1/v1.17/p660,333,546/onRoadfalse/gE546",
+      "walk/-340,-885/e266k0/s54.9of68/d1/v1.17/p660,333,546/onRoadfalse/gE546",
+      "walk/-340,-903/e660k1/s4.6of23/d1/v1.17/p333,546/onRoadtrue/gE546",
+      "walk/-341,-924/e333k0/s61.2of65/d-1/v1.17/p546/onRoadfalse/gE546",
+      "walk/-342,-948/e333k0/s37.8of65/d-1/v1.17/p546/onRoadfalse/gE546",
+      "walk/-342,-971/e333k0/s14.3of65/d-1/v1.17/p546/onRoadfalse/gE546",
+      "walk/-350,-986/e546k0/s6.6of32/d1/v1.17/p/onRoadfalse/gE546",
+      "walk/-373,-986/e546k0/s30.1of32/d1/v1.17/p/onRoadfalse/gE546"
     ]
   },
   "corner": {
     "runs": [
       {
         "seed": 7,
-        "node": 292,
-        "crowdAvg": 11.3,
-        "tightPairsPerSample": 0,
+        "node": 354,
+        "crowdAvg": 37.1,
+        "tightPairsPerSample": 0.77,
         "onPlayer": 0
       },
       {
         "seed": 108,
-        "node": 292,
-        "crowdAvg": 23.3,
-        "tightPairsPerSample": 1.17,
-        "onPlayer": 1
+        "node": 354,
+        "crowdAvg": 27.7,
+        "tightPairsPerSample": 0.73,
+        "onPlayer": 0
       },
       {
         "seed": 209,
-        "node": 292,
-        "crowdAvg": 22.7,
-        "tightPairsPerSample": 0.74,
+        "node": 354,
+        "crowdAvg": 17.9,
+        "tightPairsPerSample": 0.01,
         "onPlayer": 0
       },
       {
         "seed": 310,
-        "node": 292,
-        "crowdAvg": 22.7,
-        "tightPairsPerSample": 0.37,
-        "onPlayer": 2
+        "node": 354,
+        "crowdAvg": 30.2,
+        "tightPairsPerSample": 0.61,
+        "onPlayer": 0
       }
     ],
-    "crowdAvg": 20,
-    "tightPairsPerSample": 0.57,
-    "tightPairsPerPerson": 0.0286,
-    "onPlayerMax": 2,
-    "minPedPed": 0.09,
-    "minPedPlayer": 0.5,
+    "crowdAvg": 28.2,
+    "tightPairsPerSample": 0.53,
+    "tightPairsPerPerson": 0.0187,
+    "onPlayerMax": 0,
+    "minPedPed": 0.1,
+    "minPedPlayer": 0.58,
     "ex": [
-      "waitCross&waitCross 0.10",
-      "waitCross&walk 0.40",
-      "walk&walk 0.29",
-      "walk&walk 0.35"
+      "walk&waitCross 0.33",
+      "walk&waitCross 0.37",
+      "waitCross&walk 0.32",
+      "waitCross&walk 0.31"
     ],
-    "onWho": {
-      "walk": 3
-    }
+    "onWho": {}
   },
   "sidewalkSpread": {
     "sidewalk": {
       "kerbMidBldg": [
-        0.23,
-        0.5,
+        0.21,
+        0.52,
         0.26
       ],
-      "n": 2434
+      "n": 2937
     },
     "crosswalk": {
       "thirds": [
-        0.31,
+        0.36,
         0.43,
-        0.26
+        0.21
       ],
-      "n": 626
+      "n": 551
     },
     "twoWay": [
-      0.45,
-      0.55
+      0.48,
+      0.52
     ],
-    "groupShare": 0.21,
-    "nnMidP10": 0.83,
-    "nnMidP50": 1.44,
-    "pairs": 1676
+    "groupShare": 0.27,
+    "nnMidP10": 0.81,
+    "nnMidP50": 1.45,
+    "pairs": 2126
   },
   "windowNeighbor": {
     "win": {
@@ -1165,13 +1131,13 @@
     "onTime": 3,
     "misses": 0,
     "trainsNow": 7,
-    "maxRiders": 643,
+    "maxRiders": 941,
     "carsOk": true,
     "loads": [
-      "eighth:0:0 507 lf0.47",
-      "eighth:1:0 687 lf0.64",
-      "seventh:0:0 479 lf0.44",
-      "seventh:1:0 964 lf0.89"
+      "eighth:0:0 466 lf0.43",
+      "eighth:1:0 634 lf0.59",
+      "seventh:0:0 589 lf0.55",
+      "seventh:1:0 784 lf0.73"
     ]
   },
   "hooks": {
@@ -1189,23 +1155,23 @@
   },
   "disliked": {
     "at": [
-      -461,
-      -1179
+      -403,
+      -1301
     ],
-    "looked": 19,
-    "aside": 11,
-    "lines": 3,
-    "atOnce": 2
+    "looked": 23,
+    "aside": 18,
+    "lines": 2,
+    "atOnce": 1
   },
   "look": {
-    "wanted": 9,
-    "bad_driving": 1,
-    "bruised": 3,
-    "sharp": 1
+    "wanted": 3,
+    "bad_driving": 4,
+    "bruised": 2,
+    "sharp": 2
   },
   "eyes": {
-    "company": 17069,
-    "atPlayer": 65
+    "company": 20598,
+    "atPlayer": 50
   },
   "bags": {
     "of": 5,
@@ -1216,58 +1182,60 @@
   },
   "memory": {
     "contexts": {
-      "greet_known": 16,
+      "greet_known": 9,
+      "greet": 2,
       "idle": 1,
-      "fear": 4,
-      "antagonize": 1,
+      "fear": 3,
       "last_straw": 1,
+      "antagonize": 1,
       "forgiven": 1
     },
     "robbedRep": -4,
-    "helpedRep": 2.67,
-    "greetings": 23
+    "helpedRep": 2.69,
+    "greetings": 17
   },
   "fares": {
-    "in": 1,
-    "out": 5,
-    "boardings": 1,
-    "dropoffs": 5
+    "in": 0,
+    "out": 6,
+    "boardings": 0,
+    "dropoffs": 6
   },
   "steering": {
-    "sidewaysPct": 1.03,
+    "sidewaysPct": 0.86,
     "slidesStanding": 0,
     "spinsStanding": 0,
-    "cabStops": 6,
-    "byTheKerb": 4,
+    "cabStops": 7,
+    "byTheKerb": 5,
     "besideParkedCars": 1
   },
   "spacing": {
-    "closerThan60cmPct": 0.9,
+    "closerThan60cmPct": 1.2,
     "biggestKnot": 13,
-    "meanSpeed": 1.08,
-    "overlappingPct": 0
+    "meanSpeed": 1.01,
+    "overlappingPct": 0.01
   },
   "incidents": {
     "events": {
-      "roadRage": 4,
       "fenderBender": 1,
+      "roadRage": 2,
       "fenderBenderEnd": 1
     },
     "acts": {
-      "argue": 3,
+      "argue": 2,
       "shove": 1,
       "stagger": 1,
-      "exchangeDetails": 1,
+      "exchangeDetails": 2,
       "walkToCar": 2,
       "enterCar": 2
     },
     "drivers": 2,
     "movedAfter": true,
+    "staged": true,
     "stats": {
       "fenderBenders": 1,
-      "roadRage": 4,
+      "roadRage": 2,
       "hornChains": 0,
-      "chainHonks": 2
+      "chainHonks": 1
     }
   },
   "scenarios": {
@@ -1276,35 +1244,35 @@
       "stoop": 3,
       "cards": 2,
       "hydrant": 1,
-      "drunk": 16
+      "drunk": 8
     },
     "propsSeen": 3,
     "inBuilding": 0,
     "inBuildingEx": [],
-    "onRoad": 0
+    "onRoad": 1
   },
   "worker": {
-    "maxViewError": 0.00007579433219007115,
-    "eventsDirect": 92,
-    "eventsRemote": 92,
+    "maxViewError": 0.00007452924808148964,
+    "eventsDirect": 58,
+    "eventsRemote": 58,
     "parked": [
-      58,
-      58
+      52,
+      52
     ]
   },
   "signalHeads": {
-    "vehicle": 295,
-    "ped": 1016,
-    "junctions": 150
+    "vehicle": 327,
+    "ped": 1172,
+    "junctions": 160
   },
   "streetLife": {
-    "share": 0.189,
-    "met": 13,
-    "stuck": 0.004,
+    "share": 0.171,
+    "met": 19,
+    "stuck": 0.009,
     "road": 0,
     "dryUmb": 0,
-    "shelter": 15,
-    "umbrellas": 0.6,
+    "shelter": 18,
+    "umbrellas": 0.61,
     "both": 0,
     "after": 0
   },
@@ -1317,7 +1285,7 @@
     "lotFronts": 0
   },
   "playTurns": {
-    "samples": 61374,
+    "samples": 47070,
     "snaps": 0,
     "ex": []
   },
@@ -1326,19 +1294,103 @@
     "vehicles": 1
   },
   "cutscene": {
-    "edge": 46,
+    "edge": 57,
     "inLens": 0,
     "onMark": 0,
     "castMoved": 0,
     "snaps": 0,
-    "pauses": 22,
+    "pauses": 29,
     "acts": {
-      "look": 22
+      "look": 27,
+      "windowShop": 2
     },
-    "settledBefore": 161,
-    "settledKept60s": 155,
-    "pedsAfter": 341,
+    "settledBefore": 182,
+    "settledKept60s": 180,
+    "pedsAfter": 340,
     "ex": []
+  },
+  "calledCabs": {
+    "calls": 10,
+    "withinTwoMinutes": 9,
+    "toldNo": 0,
+    "medianSeconds": 45,
+    "late": [
+      "17.5 5th Ave & 34th: 226 s, 4 m off"
+    ]
+  },
+  "reactions": {
+    "shot": {
+      "close": 15,
+      "still": 0,
+      "kinds": {
+        "cower": 7,
+        "flee": 8
+      },
+      "calm": 0,
+      "left30": 0,
+      "left60": 0,
+      "back": 61
+    },
+    "punch": {
+      "seen": [
+        "hit",
+        "hold_face",
+        "back_off",
+        "flee"
+      ],
+      "stared": 9,
+      "stepped": true,
+      "shaken": 288,
+      "memory": "assault",
+      "grudge": 3
+    },
+    "gun": {
+      "up": 5.2,
+      "away": 20.8,
+      "handsUp": 2
+    },
+    "car": {
+      "inWay": 17,
+      "under": 1,
+      "dived": 33
+    },
+    "down": {
+      "most": 7,
+      "knelt": true,
+      "onTop": 0
+    },
+    "rooms": {
+      "station_house_desk": {
+        "near": 8,
+        "calm": 0,
+        "out": 3
+      },
+      "pennington_er": {
+        "near": 8,
+        "calm": 0,
+        "out": 0
+      },
+      "bank_branch": {
+        "near": 17,
+        "calm": 0,
+        "out": 5
+      },
+      "arden_lobby": {
+        "near": 4,
+        "calm": 0,
+        "out": 2
+      },
+      "velvet_moon_lobby": {
+        "near": 29,
+        "calm": 0,
+        "out": 0
+      },
+      "corwin_lobby": {
+        "near": 7,
+        "calm": 0,
+        "out": 0
+      }
+    }
   },
   "missionAgents": {
     "seed 7": {
@@ -1346,278 +1398,22 @@
         {
           "name": "hack o6b: W 42nd & 8th",
           "chased": {
-            "id": 676,
+            "id": 697,
             "added": 1,
             "toRoute": null,
-            "caught": 62.4,
+            "caught": 62.7,
             "far": 17,
-            "ran": 249,
-            "stuckMax": 0,
-            "cornered": 0,
-            "corners": 1,
-            "visible": 1,
-            "off": 0,
-            "d3s": "6 13 14 12 10 13 15 13 15 14 12 9 12 15 16 9 7 9 10 7 7",
-            "hash": 3056310941
-          },
-          "stood": {
-            "far": 128,
-            "stuckMax": 0,
-            "caught": -1
-          }
-        },
-        {
-          "name": "W 34th & 6th",
-          "chased": {
-            "id": 730,
-            "added": 1,
-            "toRoute": null,
-            "caught": 45.7,
-            "far": 18,
-            "ran": 190,
-            "stuckMax": 0,
-            "cornered": 0,
-            "corners": 1,
-            "visible": 1,
-            "off": 0,
-            "d3s": "6 12 13 11 10 13 15 12 15 14 12 10 13 16 16 6",
-            "hash": 3509991994
-          },
-          "stood": {
-            "far": 128,
-            "stuckMax": 0,
-            "caught": -1
-          }
-        },
-        {
-          "name": "23rd & 7th",
-          "chased": {
-            "id": 670,
-            "added": 1,
-            "toRoute": null,
-            "caught": 62.6,
-            "far": 18,
-            "ran": 249,
-            "stuckMax": 0,
-            "cornered": 0,
-            "corners": 1,
-            "visible": 1,
-            "off": 0,
-            "d3s": "6 14 15 13 11 14 15 13 16 15 13 11 14 17 18 11 10 11 11 7 7",
-            "hash": 3202588906
-          },
-          "stood": {
-            "far": 129,
-            "stuckMax": 0,
-            "caught": -1
-          }
-        }
-      ],
-      "o6b": {
-        "chased": {
-          "id": 676,
-          "added": 1,
-          "toRoute": 252,
-          "caught": 66.2,
-          "far": 20,
-          "ran": 264,
-          "stuckMax": 0,
-          "cornered": 0,
-          "corners": 1,
-          "visible": 1,
-          "off": 0,
-          "d3s": "7 15 16 14 11 15 16 14 17 17 15 13 15 18 19 13 12 13 13 10 11 7 4",
-          "hash": 1492255603
-        },
-        "stood": {
-          "far": 265,
-          "nearestTo38th": 56
-        }
-      },
-      "determinism": [
-        2449699731,
-        2449699731
-      ],
-      "car": {
-        "id": 730,
-        "ran": 713,
-        "far": 63,
-        "stuckMax": 2.9,
-        "blocks": 8,
-        "reached": 61.2,
-        "d5s": "14 34 53 63 44 38 23 36 53 9 9 9 9 6 9 9 6 9",
-        "collisions": 0,
-        "pedHits": 0
-      },
-      "levels": {
-        "easy": {
-          "ran": 665,
-          "top": 16.3,
-          "furthest": 26,
-          "within12m": 27,
-          "moments": {
-            "stall": 3,
-            "oncoming": 2,
-            "red": 1,
-            "nearMiss": 1,
-            "wide": 2
-          },
-          "pedHits": 0,
-          "x": -321.89023263319297
-        },
-        "normal": {
-          "ran": 376,
-          "top": 19.4,
-          "furthest": 59,
-          "within12m": 34,
-          "moments": {
-            "oncoming": 2,
-            "stall": 3,
-            "red": 1,
-            "scrape": 1,
-            "reverse": 8
-          },
-          "pedHits": 0,
-          "x": -45.89045975711795
-        },
-        "hard": {
-          "ran": 813,
-          "top": 23.1,
-          "furthest": 93,
-          "within12m": 9,
-          "moments": {
-            "oncoming": 2,
-            "red": 2,
-            "stall": 1,
-            "reverse": 1
-          },
-          "pedHits": 0,
-          "x": -417.780260027758
-        }
-      },
-      "pursuer": {
-        "foot": {
-          "closest": 1.1,
-          "meanAfter15s": 1,
-          "lostAt": 37.2,
-          "ev": [
-            "p:lost"
-          ]
-        },
-        "car": {
-          "closest": 8.9,
-          "meanAfter15s": 11,
-          "lostAt": 85.1,
-          "ev": [
-            "p:lost"
-          ]
-        }
-      },
-      "tail": {
-        "close": {
-          "state": "made",
-          "peak": 1,
-          "ev": [
-            "noticed"
-          ]
-        },
-        "back": {
-          "state": "arrived",
-          "peak": 0,
-          "ev": [
-            "arrived"
-          ]
-        }
-      },
-      "cab": {
-        "jumpedOut": 8.8,
-        "onFoot": 63.2,
-        "doubledBack": 0
-      },
-      "tailCorwin": {
-        "seconds": 238,
-        "walked": 282,
-        "state": "arrived"
-      },
-      "tailBlocked": {
-        "held": 4.2,
-        "state": "arrived",
-        "t": 280,
-        "walked": 357
-      },
-      "tackled0": {
-        "down": 4,
-        "up": 2.4,
-        "v0": 5,
-        "slid": 1.51,
-        "moved": 0,
-        "turned": 0
-      },
-      "tackled1": {
-        "down": 4,
-        "up": 2.4,
-        "v0": 5,
-        "slid": 1.51,
-        "moved": 0,
-        "turned": 0
-      },
-      "driver": {
-        "arrivedAt": 184,
-        "state": "arrived"
-      },
-      "race": {
-        "player at 9 m/s": {
-          "player": 127,
-          "rival": 130,
-          "furthestApart": 41
-        },
-        "player at 6 m/s": {
-          "player": 190,
-          "rival": 191,
-          "furthestApart": 109
-        }
-      },
-      "bodies": {
-        "worst": 0,
-        "steps": 0,
-        "at": ""
-      },
-      "cpu": {
-        "quarryFoot": {
-          "msPerStep": 0.0153,
-          "worst": 0.27
-        },
-        "quarryCar": {
-          "msPerStep": 0.0066,
-          "worst": 0.14
-        },
-        "pursuerFoot": {
-          "msPerStep": 0.004,
-          "worst": 0.04
-        }
-      }
-    },
-    "seed 11": {
-      "foot": [
-        {
-          "name": "hack o6b: W 42nd & 8th",
-          "chased": {
-            "id": 677,
-            "added": 1,
-            "toRoute": null,
-            "caught": 62.5,
-            "far": 18,
             "ran": 251,
             "stuckMax": 0,
             "cornered": 0,
             "corners": 2,
             "visible": 1,
             "off": 0,
-            "d3s": "6 13 14 12 11 14 15 13 16 15 13 11 14 17 18 11 10 12 12 9 10",
-            "hash": 2575178269
+            "d3s": "6 14 14 12 11 14 15 12 15 14 12 10 13 16 17 10 9 11 11 8 9",
+            "hash": 1761993403
           },
           "stood": {
-            "far": 128,
+            "far": 127,
             "stuckMax": 0,
             "caught": -1
           }
@@ -1625,22 +1421,22 @@
         {
           "name": "W 34th & 6th",
           "chased": {
-            "id": 745,
+            "id": 533,
             "added": 1,
             "toRoute": null,
-            "caught": 63.1,
-            "far": 17,
-            "ran": 251,
+            "caught": 64.4,
+            "far": 19,
+            "ran": 259,
             "stuckMax": 0,
             "cornered": 0,
             "corners": 1,
             "visible": 1,
             "off": 0,
-            "d3s": "6 13 14 11 10 13 14 12 15 14 12 10 12 15 16 10 8 10 10 7 8 4",
-            "hash": 149165559
+            "d3s": "6 13 14 12 11 14 16 14 16 16 14 12 15 17 18 12 11 13 13 10 11 7",
+            "hash": 3123800670
           },
           "stood": {
-            "far": 128,
+            "far": 129,
             "stuckMax": 0,
             "caught": -1
           }
@@ -1648,19 +1444,19 @@
         {
           "name": "23rd & 7th",
           "chased": {
-            "id": 684,
+            "id": 515,
             "added": 1,
             "toRoute": null,
-            "caught": 62.4,
+            "caught": 63,
             "far": 19,
-            "ran": 250,
+            "ran": 251,
             "stuckMax": 0,
             "cornered": 0,
             "corners": 1,
             "visible": 1,
             "off": 0,
-            "d3s": "6 14 15 13 12 15 16 14 17 17 14 12 15 18 18 11 10 12 12 9 10",
-            "hash": 311820019
+            "d3s": "6 14 15 13 12 15 16 14 17 16 14 11 13 16 17 11 10 11 12 9 10 4",
+            "hash": 1676031575
           },
           "stood": {
             "far": 130,
@@ -1671,90 +1467,87 @@
       ],
       "o6b": {
         "chased": {
-          "id": 677,
+          "id": 697,
           "added": 1,
-          "toRoute": 253,
-          "caught": 45.3,
-          "far": 16,
-          "ran": 189,
+          "toRoute": 252,
+          "caught": 63.6,
+          "far": 18,
+          "ran": 254,
           "stuckMax": 0,
           "cornered": 0,
           "corners": 2,
           "visible": 1,
           "off": 0,
-          "d3s": "7 15 16 14 10 9 11 8 10 10 7 5 8 10 11 5",
-          "hash": 3354140619
+          "d3s": "7 15 16 13 10 13 14 12 15 15 13 11 13 16 18 11 10 12 12 9 9 5",
+          "hash": 2935567054
         },
         "stood": {
-          "far": 313,
-          "nearestTo38th": 8
+          "far": 311,
+          "nearestTo38th": 11
         }
       },
       "determinism": [
-        1589768283,
-        1589768283
+        900028121,
+        900028121
       ],
       "car": {
-        "id": 745,
-        "ran": 908,
-        "far": 63,
+        "id": 533,
+        "ran": 992,
+        "far": 64,
         "stuckMax": 2.3,
-        "blocks": 11,
-        "reached": 53.4,
-        "d5s": "14 34 52 62 44 41 25 43 50 36 14 8 6 6 9 9 9 19",
+        "blocks": 9,
+        "reached": 31.4,
+        "d5s": "14 34 53 62 34 31 9 9 25 43 52 60 64 25 9 9 11 9",
         "collisions": 0,
         "pedHits": 0
       },
       "levels": {
         "easy": {
-          "ran": 606,
+          "ran": 352,
           "top": 16.3,
           "furthest": 21,
-          "within12m": 35,
+          "within12m": 51,
           "moments": {
-            "stall": 3,
+            "stall": 4,
+            "nearMiss": 3,
             "oncoming": 1,
-            "reverse": 1,
-            "nearMiss": 2,
+            "late": 1,
             "red": 1,
-            "late": 1
+            "reverse": 1
           },
           "pedHits": 0,
-          "x": -276.37294375799246
+          "x": -38.31580321585324
         },
         "normal": {
-          "ran": 706,
+          "ran": 590,
           "top": 19.4,
-          "furthest": 59,
-          "within12m": 16,
+          "furthest": 50,
+          "within12m": 32,
+          "moments": {
+            "oncoming": 1,
+            "reverse": 2,
+            "stall": 2,
+            "red": 1,
+            "crash": 1
+          },
+          "pedHits": 0,
+          "x": -276.00462976527956
+        },
+        "hard": {
+          "ran": 772,
+          "top": 22.2,
+          "furthest": 99,
+          "within12m": 8,
           "moments": {
             "oncoming": 1,
             "red": 1,
-            "late": 1,
-            "scrape": 1,
             "kerb": 1,
-            "stall": 1,
+            "brakes": 1,
             "nearMiss": 1,
-            "reverse": 2
+            "stall": 1
           },
           "pedHits": 0,
-          "x": -325.9369981406084
-        },
-        "hard": {
-          "ran": 849,
-          "top": 23.1,
-          "furthest": 77,
-          "within12m": 9,
-          "moments": {
-            "oncoming": 1,
-            "nearMiss": 2,
-            "red": 2,
-            "scrape": 2,
-            "stall": 1,
-            "kerb": 1
-          },
-          "pedHits": 0,
-          "x": -453.9715135081201
+          "x": -458.04209403631523
         }
       },
       "pursuer": {
@@ -1767,10 +1560,11 @@
           ]
         },
         "car": {
-          "closest": 8.5,
-          "meanAfter15s": 10,
+          "closest": 5.7,
+          "meanAfter15s": 8,
           "lostAt": 85.1,
           "ev": [
+            "me:gone",
             "p:lost"
           ]
         }
@@ -1785,27 +1579,27 @@
         },
         "back": {
           "state": "arrived",
-          "peak": 0,
+          "peak": 0.37,
           "ev": [
             "arrived"
           ]
         }
       },
       "cab": {
-        "jumpedOut": 8.9,
-        "onFoot": 70.5,
+        "jumpedOut": 8.8,
+        "onFoot": 63.2,
         "doubledBack": 0
       },
       "tailCorwin": {
-        "seconds": 234,
-        "walked": 273,
+        "seconds": 251,
+        "walked": 280,
         "state": "arrived"
       },
       "tailBlocked": {
-        "held": 4.1,
+        "held": 3,
         "state": "arrived",
-        "t": 273,
-        "walked": 348
+        "t": 297,
+        "walked": 350
       },
       "tackled0": {
         "down": 4,
@@ -1830,13 +1624,13 @@
       "race": {
         "player at 9 m/s": {
           "player": 127,
-          "rival": 128,
-          "furthestApart": 172
+          "rival": 129,
+          "furthestApart": 49
         },
         "player at 6 m/s": {
           "player": 190,
-          "rival": 193,
-          "furthestApart": 103
+          "rival": 190,
+          "furthestApart": 86
         }
       },
       "bodies": {
@@ -1846,16 +1640,279 @@
       },
       "cpu": {
         "quarryFoot": {
-          "msPerStep": 0.011,
-          "worst": 0.3
+          "msPerStep": 0.0228,
+          "worst": 3.11
         },
         "quarryCar": {
-          "msPerStep": 0.0067,
-          "worst": 0.18
+          "msPerStep": 0.0089,
+          "worst": 0.12
         },
         "pursuerFoot": {
-          "msPerStep": 0.0032,
-          "worst": 0.07
+          "msPerStep": 0.0082,
+          "worst": 0.06
+        }
+      }
+    },
+    "seed 11": {
+      "foot": [
+        {
+          "name": "hack o6b: W 42nd & 8th",
+          "chased": {
+            "id": 682,
+            "added": 1,
+            "toRoute": null,
+            "caught": 63.2,
+            "far": 19,
+            "ran": 255,
+            "stuckMax": 0,
+            "cornered": 0,
+            "corners": 2,
+            "visible": 1,
+            "off": 0,
+            "d3s": "6 14 14 12 11 14 16 14 17 16 14 12 15 18 19 12 11 13 13 10 11 5",
+            "hash": 1364479893
+          },
+          "stood": {
+            "far": 128,
+            "stuckMax": 0,
+            "caught": -1
+          }
+        },
+        {
+          "name": "W 34th & 6th",
+          "chased": {
+            "id": 553,
+            "added": 1,
+            "toRoute": null,
+            "caught": 63.8,
+            "far": 19,
+            "ran": 257,
+            "stuckMax": 0,
+            "cornered": 0,
+            "corners": 1,
+            "visible": 1,
+            "off": 0,
+            "d3s": "6 13 14 12 11 14 15 13 16 15 13 11 14 17 18 11 10 12 12 9 10 6",
+            "hash": 489216755
+          },
+          "stood": {
+            "far": 129,
+            "stuckMax": 0,
+            "caught": -1
+          }
+        },
+        {
+          "name": "23rd & 7th",
+          "chased": {
+            "id": 523,
+            "added": 1,
+            "toRoute": null,
+            "caught": 66.8,
+            "far": 20,
+            "ran": 267,
+            "stuckMax": 0,
+            "cornered": 0,
+            "corners": 1,
+            "visible": 1,
+            "off": 0,
+            "d3s": "6 14 15 13 12 15 16 14 17 16 14 12 15 18 19 12 11 13 14 11 12 8 5",
+            "hash": 2087805412
+          },
+          "stood": {
+            "far": 130,
+            "stuckMax": 0,
+            "caught": -1
+          }
+        }
+      ],
+      "o6b": {
+        "chased": {
+          "id": 682,
+          "added": 1,
+          "toRoute": 252,
+          "caught": 63.9,
+          "far": 18,
+          "ran": 255,
+          "stuckMax": 0,
+          "cornered": 0,
+          "corners": 2,
+          "visible": 1,
+          "off": 0,
+          "d3s": "7 15 16 13 10 13 14 12 15 15 13 11 14 16 17 11 10 12 12 9 10 6",
+          "hash": 3691858645
+        },
+        "stood": {
+          "far": 256,
+          "nearestTo38th": 65
+        }
+      },
+      "determinism": [
+        685980730,
+        685980730
+      ],
+      "car": {
+        "id": 553,
+        "ran": 897,
+        "far": 63,
+        "stuckMax": 0.8,
+        "blocks": 7,
+        "reached": -1,
+        "d5s": "14 34 53 63 41 9 9 10 30 48 56 63 19 9 9 9 9 9",
+        "collisions": 0,
+        "pedHits": 0
+      },
+      "levels": {
+        "easy": {
+          "ran": 556,
+          "top": 16.3,
+          "furthest": 23,
+          "within12m": 38,
+          "moments": {
+            "stall": 2,
+            "oncoming": 1,
+            "red": 1,
+            "late": 1,
+            "nearMiss": 1,
+            "wide": 1,
+            "crash": 1,
+            "reverse": 1
+          },
+          "pedHits": 0,
+          "x": -226.66812428697605
+        },
+        "normal": {
+          "ran": 647,
+          "top": 19.4,
+          "furthest": 47,
+          "within12m": 26,
+          "moments": {
+            "oncoming": 2,
+            "brakes": 1,
+            "reverse": 3,
+            "red": 1,
+            "stall": 1
+          },
+          "pedHits": 0,
+          "x": -317.6082381610418
+        },
+        "hard": {
+          "ran": 700,
+          "top": 23.1,
+          "furthest": 75,
+          "within12m": 20,
+          "moments": {
+            "oncoming": 2,
+            "nearMiss": 4,
+            "red": 1,
+            "brakes": 1,
+            "reverse": 1,
+            "stall": 1,
+            "scrape": 1
+          },
+          "pedHits": 0,
+          "x": -370.25823379020943
+        }
+      },
+      "pursuer": {
+        "foot": {
+          "closest": 1.3,
+          "meanAfter15s": 1,
+          "lostAt": 37.2,
+          "ev": [
+            "p:lost"
+          ]
+        },
+        "car": {
+          "closest": 8.5,
+          "meanAfter15s": 11,
+          "lostAt": 85.1,
+          "ev": [
+            "me:gone",
+            "p:lost"
+          ]
+        }
+      },
+      "tail": {
+        "close": {
+          "state": "made",
+          "peak": 1,
+          "ev": [
+            "noticed"
+          ]
+        },
+        "back": {
+          "state": "arrived",
+          "peak": 0,
+          "ev": [
+            "arrived"
+          ]
+        }
+      },
+      "cab": {
+        "jumpedOut": 8.8,
+        "onFoot": 71.2,
+        "doubledBack": 0
+      },
+      "tailCorwin": {
+        "seconds": 213,
+        "walked": 267,
+        "state": "arrived"
+      },
+      "tailBlocked": {
+        "held": 2.7,
+        "state": "arrived",
+        "t": 285,
+        "walked": 358
+      },
+      "tackled0": {
+        "down": 4,
+        "up": 2.4,
+        "v0": 5,
+        "slid": 1.51,
+        "moved": 0,
+        "turned": 0
+      },
+      "tackled1": {
+        "down": 4,
+        "up": 2.4,
+        "v0": 5,
+        "slid": 1.51,
+        "moved": 0,
+        "turned": 0
+      },
+      "driver": {
+        "arrivedAt": 174,
+        "state": "arrived"
+      },
+      "race": {
+        "player at 9 m/s": {
+          "player": 127,
+          "rival": 129,
+          "furthestApart": 34
+        },
+        "player at 6 m/s": {
+          "player": 190,
+          "rival": 191,
+          "furthestApart": 82
+        }
+      },
+      "bodies": {
+        "worst": 0,
+        "steps": 0,
+        "at": ""
+      },
+      "cpu": {
+        "quarryFoot": {
+          "msPerStep": 0.0115,
+          "worst": 0.26
+        },
+        "quarryCar": {
+          "msPerStep": 0.011,
+          "worst": 0.14
+        },
+        "pursuerFoot": {
+          "msPerStep": 0.0046,
+          "worst": 0.08
         }
       }
     }

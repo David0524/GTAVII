@@ -217,12 +217,6 @@ test('his next scene is in another corner of the room: he is seen where he was u
   slow!(null); await tick(); assert.ok(s.where('char.sam')); assert.equal(gone, 1, 'and only one of him in the end');
 });
 
-test('spoken to out of a car in the traffic lane, 12 m off: he turns to it while the talk is on, and not before (M3: Navarro and Delroy spoke past the cab)', async () => {
-  const r = rig(); r.player.z = 60; r.s.stage([{ who: 'char.a', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(); const b = r.bodies.get('char.a')!.o, p = b.position;
-  Object.assign(r.player, { x: p.x, z: p.z - 12 }); const off = () => { const w = Math.atan2(r.player.x - p.x, r.player.z - p.z) - b.rotation.y; return Math.abs(Math.atan2(Math.sin(w), Math.cos(w))); };
-  await r.tick(20); assert.ok(off() > 1.5, 'nobody turns to every car'); r.s.talk({ by: 'char.a', to: 'char.t', lead: 'char.t' }); await r.tick(20); assert.ok(off() < 0.3, `${off().toFixed(2)} off`);
-});
-
 test('the lead has a seat in a scene that names one: near it, on his floor, and nobody of the scene on it', async () => {
   const r = rig([{ role: 'host', x: 52, y: 1, z: 3, yaw: 1, pose: 'sit', seat: 0.45 }, { role: 'guest', x: 53.7, y: 1, z: 3, yaw: -1, pose: 'sit', seat: 0.46 }, { role: 'bar', x: 52, y: 1, z: 5, yaw: 0 }]);
   Object.assign(r.player, { x: 53, y: 1, z: 4 }); r.w.built = true; assert.equal(r.s.leadSeat('interior.r', 'guest'), null, 'not in the room'); r.w.inside = true;
@@ -231,4 +225,10 @@ test('the lead has a seat in a scene that names one: near it, on his floor, and 
   const two = rig([{ role: 'chair', x: 52, y: 1, z: 3, yaw: 1, pose: 'sit', seat: 0.45 }, { role: 'chair', x: 53, y: 1, z: 3, yaw: 1, pose: 'sit', seat: 0.45 }]); Object.assign(two.player, { x: 52, y: 1, z: 4 }); two.w.built = two.w.inside = true;
   two.s.stage([{ who: 'char.a', slot: 'chair', pose: 'sit' }], { x: 50, z: 0 }, 'interior.r'); await two.tick(); assert.equal(two.s.leadSeat('interior.r', 'chair')!.x, 53, 'the chair beside the one that is taken');
   r.player.y = 5; assert.equal(r.s.leadSeat('interior.r', 'guest'), null, 'a floor up'); r.player.y = 1; r.player.x = 60; assert.equal(r.s.leadSeat('interior.r', 'guest'), null, 'across the room');
+});
+
+test('spoken to out of a car in the traffic lane, 12 m off: he turns to it while the talk is on, and not before (M3: Navarro and Delroy spoke past the cab)', async () => {
+  const r = rig(); r.player.z = 60; r.s.stage([{ who: 'char.a', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(); const b = r.bodies.get('char.a')!.o, p = b.position;
+  Object.assign(r.player, { x: p.x, z: p.z - 12 }); const off = () => { const w = Math.atan2(r.player.x - p.x, r.player.z - p.z) - b.rotation.y; return Math.abs(Math.atan2(Math.sin(w), Math.cos(w))); };
+  await r.tick(20); assert.ok(off() > 1.5, 'nobody turns to every car'); r.s.talk({ by: 'char.a', to: 'char.t', lead: 'char.t' }); await r.tick(20); assert.ok(off() < 0.3, `${off().toFixed(2)} off`);
 });

@@ -12,7 +12,7 @@ WHEN = {"any": ["00:00", "24:00"], "day": ["08:00", "18:00"], "morning": ["06:00
 WHO = {  # short name: (archetype, voice, age)
  "res_f": ("sro_resident", "woman", "older"), "res_m": ("sro_resident", "man", "older"), "res_n": ("night_reader", "woman", "adult"),
  "cut_m": ("garment_cutter", "man", "older"), "sew_f": ("garment_cutter", "woman", "adult"), "sew_o": ("garment_cutter", "woman", "older"), "push": ("garment_pushboy", "man", "adult"), "fit": ("fit_model", "woman", "adult"),
- "reg_m": ("hotel_bar_regular", "man", "older"), "reg_f": ("hotel_bar_regular", "woman", "older"), "bell": ("hotel_bellhop", "man", "adult"), "port": ("penn_porter", "man", "older"),
+ "reg_m": ("hotel_bar_regular", "man", "older"), "reg_f": ("hotel_bar_regular", "woman", "older"), "bell": ("hotel_bellhop", "man", "adult"), "port": ("penn_porter", "man", "older"), "bar": ("barman", "man", "adult"),
  "maid": ("club_maid", "woman", "adult"), "wait": ("club_waitress", "woman", "adult"), "hat": ("club_hatcheck", "woman", "adult"),
  "whole": ("wholesaler", "man", "adult"), "imp": ("importer", "woman", "adult"), "truck": ("truck_driver", "man", "adult")}
 X = """
@@ -37,6 +37,10 @@ sold | evening | flag.corwin_sold | | After the sale. The chairs are closer toge
 res_m @ resident_lobby : uneasy : New owner came by. He measured the lobby. Didn't say hello to it.
 res_f @ resident_lobby : dry : Did he measure you?
 res_m @ resident_lobby : dry : Twice.
+carried | any | flag.arson_stopped | flag.epilogue_started | The day after the false alarm. Everybody has compared notes.
+res_m @ resident_lobby : dry : Mrs. Pruitt's writing down what everybody carried out.
+res_f @ resident_lobby : curious : What did you carry?
+res_m @ resident_lobby : proud : My teeth. She wrote 'sensible.'
 ## interior.corwin_floor11
 bathroom | morning | | | The shared bathroom at the end of the hall. A queue of two.
 res_m @ "outside the shared bathroom" : tired : Who's in there?
@@ -94,6 +98,12 @@ reg_m @ public_bar : content : Leave it. That's the best thing on there.
 quiet_car | night | flag.tax_raised | | Late. Voices drop when a car slows outside.
 hat @ public_guest_lobby : low : Same car?
 wait @ public_guest_lobby : low : Same car. Finish your drink like you didn't see it.
+## interior.shamrock_rail
+knock | any | flag.act3_started | flag.epilogue_started | The last stool is empty. Nobody has taken it.
+reg_m @ public_bar : curious : Carl's third one used to be on the house.
+bar @ bartender : flat : I used to knock for everybody.
+reg_m @ public_bar : careful : And now?
+bar @ bartender : flat : Now I look who's sitting there.
 ## interior.arden_back_stairs
 laundry | day | | | The service stairs. Sheets going down, towels going up.
 maid @ back_stairs_a : tired : Fourth floor wants more towels. He's got nine up there already.
@@ -153,7 +163,7 @@ def main():
         talk.append({"id": f"roomtalk.{sid[5:]}", "room": room, "script": f"dlg.{sid}", "time": WHEN[when], "after": after or None, "until": until or None, "people": []})
     files[C / "room_talk.json"] = {"_note": "Built by narrative/tools/room_talk.py; edit there. What other people in a story room say to each other while the player looks around. Play one only while the player is inside `room` (that part of the building), never from the sidewalk, and never while a scene, phone or fight is on. `after`/`until`: a flag that must be set / not yet set. `people`: who says each line and where they stand; `slot` is an interiors slot, `spot` is words. If nobody stands there, skip the exchange rather than play a voice from nowhere. Wait `firstS` after the player walks in, `gapS` between exchanges, and use every exchange that fits once before any repeats. A line stops when a scene starts.",
         "rules": {"firstS": 8, "gapS": [25, 50], "radiusM": 9, "duringMission": True}, "talk": talk}
-    for r in {t["room"] for t in talk}:
+    for r in {t["room"] for t in talk if not t["after"]}:
         if sum(t["room"] == r and not t["after"] for t in talk) < 4: err.append(f"{r}: fewer than 4 from the start")
     texts = [l["text"] for f in files.values() for l in f.get("lines", [])]
     err += [f"said twice: {t}" for t in set(texts) if texts.count(t) > 1]

@@ -9,6 +9,12 @@
       "text": "You! You drive? Our stunt man quit. Twelve hundred, cash, for the night."
     },
     {
+      "id": "l1b",
+      "speaker": "npc.film_ad",
+      "emotion": "bullhorn",
+      "text": "And mind the woman with the groceries. She lives here. She's been in every take."
+    },
+    {
       "id": "l2",
       "speaker": "npc.film_ad",
       "emotion": "bullhorn",

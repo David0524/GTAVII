@@ -14,7 +14,7 @@ export interface EventTrigger {
   time?: [string, string]; noHeat?: boolean; notDuringMission?: boolean; minActs?: number;
   cooldownMin?: number; group?: string; groupCooldownMin?: number; groupMaxLive?: number; groupMinMFromLast?: number;
   /** narrative's trigger file fields (content/triggers/*.json): fire once ever; story flags all set; weather; the actions */
-  once?: boolean; flags?: string[]; weather?: string[]; /** Saturday and Sunday, or the other five */ days?: 'weekday' | 'weekend'; do?: Record<string, unknown>[];
+  once?: boolean; flags?: string[]; weather?: string[]; /** Saturday and Sunday, or the other five */ days?: 'weekday' | 'weekend'; /** only from this day to that one, both in; the day its hours began on counts */ dates?: [string, string]; do?: Record<string, unknown>[];
   /** real-time floor, minutes of unpaused play: an overheard street conversation never repeats inside it, whatever the
    * day-length setting (oversight/narrative 2026-12-09). Repeatable overhears default to 20. */
   cooldownRealMinMin?: number;
@@ -51,7 +51,7 @@ export function fromContentTrigger(raw: Record<string, any>, resolve: (ref: stri
     id: raw.id, spec: String(doList[0]?.spec ?? doList[0]?.script ?? doList[0]?.type ?? raw.id), spots, radius: Number(v.radius ?? 20),
     time: Array.isArray(w.time) ? [w.time[0], w.time[1]] : undefined, noHeat: !!w.noHeat, notDuringMission: !!w.notDuringMission, minActs: w.minActs,
     cooldownMin: raw.cooldownMin, group: raw.group, groupCooldownMin: raw.groupCooldownMin, groupMaxLive: raw.groupMaxLive, groupMinMFromLast: raw.groupMinMFromLast,
-    once: !!raw.once, flags: Array.isArray(w.flags) ? w.flags : [], weather: Array.isArray(w.weather) ? w.weather : undefined, days: w.days === 'weekday' || w.days === 'weekend' ? w.days : undefined, do: doList,
+    once: !!raw.once, flags: Array.isArray(w.flags) ? w.flags : [], weather: Array.isArray(w.weather) ? w.weather : undefined, days: w.days === 'weekday' || w.days === 'weekend' ? w.days : undefined, dates: typeof w.date === 'string' ? [w.date, w.date] : Array.isArray(w.dateRange) ? [w.dateRange[0], w.dateRange[1]] : undefined, do: doList,
     cooldownRealMinMin: typeof raw.cooldownRealMinMin === 'number' ? raw.cooldownRealMinMin : undefined,
   };
 }
@@ -98,6 +98,7 @@ export class RandomEvents {
       if ((t.minActs ?? 0) > w.act) continue;
       if (!inWindow(w.minutes, t.time)) continue;
       if (t.days && w.date && isWeekend(nightOf(w.date, w.minutes, t.time)) !== (t.days === 'weekend')) continue;
+      if (t.dates && w.date) { const d = nightOf(w.date, w.minutes, t.time).slice(0, 10); if (d < t.dates[0] || d > t.dates[1]) continue; }
       const last = this.lastFired.get(t.id);
       if (last !== undefined && now - last < (t.cooldownMin ?? 0)) continue;
       if (t.group) {

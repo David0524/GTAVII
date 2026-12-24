@@ -472,7 +472,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
     k.portalRect(cell, pc, bayX1, cz1, bayX0, cz1, y0, y0 + 2.45);
     k.room(bayX0, cz1, bayX1, pz1, y0, y0 + H, { floor: tint(M.lino, '#6a5a44'), wall: HALL_WALL, ceiling: M.ceilingPlaster }, { z0: [{ s0: 0, s1: 1.5, y0, y1: y0 + 2.45 }], z1: [{ s0: 0.15, s1: 1.35, y0: y0 + 0.75, y1: y0 + 2.45, depth: 0.25 }] });
     k.portalRect(pc, -1, bayX1 - 0.15, pz1, bayX0 + 0.15, pz1, y0 + 0.75, y0 + 2.45);
-    k.box(bayX0 + 0.15, y0 + 0.75, pz1 + 0.12, bayX1 - 0.15, y0 + 2.45, pz1 + 0.13, M.glass, { glass: true, occlude: false });
+    k.box(bayX0 + 0.15, y0 + 0.75, pz1 + 0.12, bayX1 - 0.15, y0 + 2.45, pz1 + 0.13, M.pane, { glass: true, occlude: false });
     k.box(bayX0 + 0.1, y0 + 0.72, pz1 - 0.2, bayX1 - 0.1, y0 + 0.76, pz1 + 0.1, M.woodDark, { occlude: false });
     k.box((bayX0 + bayX1) / 2 - 0.02, y0 + 0.75, pz1 + 0.1, (bayX0 + bayX1) / 2 + 0.02, y0 + 2.45, pz1 + 0.14, M.enamelCream, { occlude: false });
     k.at(y0, () => P.radiator(k, { x: bayX0 + 0.3, z: pz1 - 0.2, yaw: 0 }, 0.9));
@@ -483,7 +483,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   } else if (bathAndView) {
     const wx = viewAtLeft ? cx0 : L.x1, sgn = viewAtLeft ? 1 : -1;
     k.portalRect(cell, -1, wx, cz0 + 0.2, wx, cz0 + 1.4, y0 + 0.75, y0 + 2.45);
-    k.box(wx - 0.01, y0 + 0.75, cz0 + 0.2, wx + 0.01, y0 + 2.45, cz0 + 1.4, M.glass, { glass: true, occlude: false });
+    k.box(wx - 0.01, y0 + 0.75, cz0 + 0.2, wx + 0.01, y0 + 2.45, cz0 + 1.4, M.pane, { glass: true, occlude: false });
     k.box(wx + sgn * 0.02, y0 + 0.78, cz0 + 0.3, wx + sgn * 0.25, y0 + 0.82, cz0 + 1.3, M.woodDark, { occlude: false });
     k.marker('prop', wx + sgn * 0.6, y0, cz0 + 0.8, 'window to the Empire Estate Building');
     k.marker('wait', wx + sgn * 0.6, y0, cz0 + 0.8, 'the window at the end of the hall');
@@ -551,8 +551,8 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
       // front rooms: door in the z1 wall (runs from x1 to x0), window in z0 (facade); back rooms: door in z0, airshaft window in z1
       const ops = q.front ? { z1: [{ ...roomOps, s0: q.rc[2] - (q.door + 0.45), s1: q.rc[2] - (q.door - 0.45) }], ...(atFacade ? { z0: [win] } : {}) } : { z0: [roomOps], z1: [{ s0: (q.rc[2] - q.rc[0]) - 2.0, s1: (q.rc[2] - q.rc[0]) - 1.0, y0: win.y0, y1: win.y1 }] };
       k.room(q.rc[0], q.rc[1], q.rc[2], q.rc[3], y0, y0 + H, { floor: tint(M.planksWorn, '#4a3424'), wall: r.pick([NICOTINE, tint(M.wallpaper, '#a59a84'), tint(M.plasterGreen, '#969b8e')]), ceiling: M.ceilingPlaster }, ops);
-      if (atFacade) { k.portalRect(rcell, -1, q.rc[0] + win.s0, q.rc[1], q.rc[0] + win.s1, q.rc[1], win.y0, win.y1); k.box(q.rc[0] + win.s0, win.y0, q.rc[1] - 0.02, q.rc[0] + win.s1, win.y1, q.rc[1] - 0.01, M.glass, { glass: true, occlude: false }); }
-      if (!q.front) { const wx0 = q.rc[2] - 2.0, wx1 = q.rc[2] - 1.0; k.portalRect(rcell, -1, wx0, q.rc[3], wx1, q.rc[3], win.y0, win.y1); k.box(wx0, win.y0, q.rc[3] + 0.01, wx1, win.y1, q.rc[3] + 0.02, M.glass, { glass: true, occlude: false }); }   // v5: the airshaft window carries daylight, the night glow and the sun patch
+      if (atFacade) { k.portalRect(rcell, -1, q.rc[0] + win.s0, q.rc[1], q.rc[0] + win.s1, q.rc[1], win.y0, win.y1); k.box(q.rc[0] + win.s0, win.y0, q.rc[1] - 0.02, q.rc[0] + win.s1, win.y1, q.rc[1] - 0.01, M.pane, { glass: true, occlude: false }); }
+      if (!q.front) { const wx0 = q.rc[2] - 2.0, wx1 = q.rc[2] - 1.0; k.portalRect(rcell, -1, wx0, q.rc[3], wx1, q.rc[3], win.y0, win.y1); k.box(wx0, win.y0, q.rc[3] + 0.01, wx1, win.y1, q.rc[3] + 0.02, M.pane, { glass: true, occlude: false }); }   // v5: the airshaft window carries daylight, the night glow and the sun patch
       story!.dress(k, q.rc, y0, q.front ? (atFacade ? { x0: q.rc[0] + win.s0, x1: q.rc[0] + win.s1, sill: win.y0, wall: 'z0' } : undefined) : { x0: q.rc[2] - 2.0, x1: q.rc[2] - 1.0, sill: win.y0, wall: 'z1' });
       sroDress(k, q.rc, y0, H, q.front ? (atFacade ? { x0: q.rc[0] + win.s0, x1: q.rc[0] + win.s1, top: win.y1, z: q.rc[1], nz: 1 } : undefined) : { x0: q.rc[2] - 2.0, x1: q.rc[2] - 1.0, top: win.y1, z: q.rc[3], nz: -1 }, q.front ? { z: q.rc[3], x: q.door } : { z: q.rc[1], x: q.door });
     }
