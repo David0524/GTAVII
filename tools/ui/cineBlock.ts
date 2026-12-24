@@ -112,7 +112,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { teddy: { ...actor(teddy, { at: add(add(teddy.at, up, -2), esb, 2.6) }, 'idle_relaxed', 'mayhew'), clips: [{ t: 0, clip: 'idle_relaxed', loop: true }, { t: 0.6, clip: 'cs.m01.teddy_check_watch', layer: 'upper', blend: 0.3 }] },
             mayhew: actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy', { expr: [{ t: 0, name: 'smirk', w: 0.4, blend: 0.3 }] }) } },
         // s5c "who's buying": over Teddy's shoulder, Mayhew pleased the question came, tapping the notice in his breast pocket
-        s5c: { camera: { free: true, keys: over(55, 5.8, 0) },
+        s5c: { camera: { free: true, keys: [...over(55, 5.0, 0), ...shot('close', teddy, mayhew, S, 65, 1.4).map((k, i) => ({ ...k, t: r2(k.t + 5.02), ...(i ? {} : { ease: 'hold' as const }) }))] /* a cut to Teddy for his answer: it was said with his back to us */ },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew', { look: [{ t: 0.8, at: [r2(mayhew.at[0]), r2(g + 1.4), r2(mayhew.at[1])], blend: 0.3 }] }),
             mayhew: { ...actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy', { expr: [{ t: 0, name: 'smile', w: 0.6, blend: 0.3 }] }), ik: [{ t: 1.0, chain: 'hand_r', at: [r2(mayhew.at[0] - esb[0] * 0.18), r2(g + 1.42), r2(mayhew.at[1] - esb[1] * 0.18)], blend: 0.35 }, { t: 2.4, chain: 'hand_r', at: null, blend: 0.4 }] } } },
         // Mayhew says it to his face, then walks off downtown past him; the camera cranes up after him; hands back
@@ -554,8 +554,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s8b: { camera: { keys: shot('close', teddy, prentiss, S, 85, 4.2, { subjectH: 1.28 }) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 2, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
         // Prentiss leaves; nobody moves until the door closes; then back to play behind the desk
         // from the lobby, over the box on the ledge, down to the street door
-        s9: { camera: { toGameplay: true, keys: fixCam([-282.75, r2(Y + 1.62), -680.35], [-282.35, r2(Y + 1.25), -676.5], 28, 5) },
-          actors: { teddy: T(), odessa: O(), prentiss: { keys: [{ t: 0, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, teddy.at)) }, { t: 2.7, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, teddy.at)) }, { t: 3.3, x: r2(prentiss.at[0] + 0.05), y: Y, z: r2(prentiss.at[1] + 0.5), heading: r2(facing(prentiss.at, door)) }, { t: 5, x: door[0], y: Y, z: r2(door[1] + 0.1), heading: r2(facing(prentiss.at, door)) }], clips: [{ t: 0, clip: 'Idle_Talking_Loop', loop: true }, { t: 2.6, clip: 'Walk_Loop', loop: true, blend: 0.3 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }, { t: 2.9, at: null, blend: 0.4 }], lips: 'auto' } } },
+        s9: { durationSec: 8 /* he says it to Teddy, then turns: he was already walking away in the middle of his line */, camera: { toGameplay: true, keys: fixCam([-282.75, r2(Y + 1.62), -680.35], [-282.35, r2(Y + 1.25), -676.5], 28, 8) },
+          actors: { teddy: T(), odessa: O(), prentiss: { keys: [{ t: 0, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, teddy.at)) }, { t: 5.2, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, teddy.at)) }, { t: 5.7, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, teddy.at)) }, { t: 6.2, x: r2(prentiss.at[0] + 0.05), y: Y, z: r2(prentiss.at[1] + 0.5), heading: r2(facing(prentiss.at, door)) }, { t: 7.8, x: door[0], y: Y, z: r2(door[1] + 0.1), heading: r2(facing(prentiss.at, door)) }], clips: [{ t: 0, clip: 'Idle_Talking_Loop', loop: true }, { t: 5.6, clip: 'Walk_Loop', loop: true, blend: 0.3 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }, { t: 5.4, at: null, blend: 0.4 }], lips: 'auto' } } },
       },
     };
   },
@@ -1055,6 +1055,11 @@ if (!id || !SCENES[id]) { console.error(`usage: cineBlock.ts <${Object.keys(SCEN
  * Rooms that interiors moved whole after the scene was blocked: the blocking keeps the old numbers and the finished layout is
  * turned with the room. `from` a point of the old room, `to` the same point now, `turn` the room's turn (x' = c x - s z).
  */
+/** One face a scene may be taken from further off, on 85; every other close is the same size from 1.3 times nearer, on 65: the
+ *  distance you stand at when you talk to someone (docs/refs/cinematics.md, section 2). */
+const LONG: Record<string, string> = { m01_offer: 's3', m02_shipmate: 's5', m06_payout_table: 's3', m22_the_address: 's3', m25_the_car: 's5', m30_lobby_chair: 's5' };
+type LensKey = { pos: V3; look: V3; lensMm?: number; focusM?: number };
+function nearer(k: LensKey) { if ((k.lensMm ?? 0) < 80) return; const f = 65 / k.lensMm!; k.pos = k.pos.map((v, i) => r2(k.look[i] + (v - k.look[i]) * f)) as V3; k.lensMm = 65; if (k.focusM) k.focusM = r2(k.focusM * f); }
 /** Who holds the other's eye without a break (src/cinematics/gaze.ts): a man leaning on somebody. Everyone else looks away now and then. */
 const STARES: Record<string, string[]> = { m01_opening: ['mayhew'], m01_offer: ['mayhew'], m07_yes: ['mayhew'] };
 const MOVED: Record<string, { from: V3; to: V3; turn: number }> = {
@@ -1080,10 +1085,11 @@ function moveScene<T>(o: T, m: { from: V3; to: V3; turn: number }): T {
 }
 const body = MOVED[id] ? moveScene(SCENES[id](), MOVED[id]) : SCENES[id]();
 { // every walk faces its path and turns at its mark (walks.ts)
-  const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', `${id}.json`), 'utf8')) as { shots: { id: string; durationSec?: number }[] };
+  const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', `${id}.json`), 'utf8')) as { shots: { id: string; type?: string; durationSec?: number }[] };
   for (const [sid, sh] of Object.entries((body as { shots: Record<string, { durationSec?: number; actors?: Record<string, { keys?: Key[] }> }> }).shots)) {
     const dur = sh.durationSec ?? script.shots.find((q) => q.id === sid)?.durationSec ?? 5;
     for (const a of Object.values(sh.actors ?? {})) if (a.keys) a.keys = faceThePath(a.keys, dur);
+    if (sid !== LONG[id] && !/insert/.test(script.shots.find((q) => q.id === sid)?.type ?? '')) for (const k of (sh as { camera?: { keys?: LensKey[] } }).camera?.keys ?? []) nearer(k);
     for (const who of STARES[id] ?? []) { const a = sh.actors?.[who] as { stare?: boolean } | undefined; if (a) a.stare = true; }
   }
   // a hand let go of at the cut, unless the next shot keys it itself; held on for a touch the wide still shows

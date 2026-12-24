@@ -21,7 +21,7 @@ export function kindOf(type: string | undefined): ShotKind | null {
   return null;
 }
 /** Home lens ranges (mm, 35 mm film). */
-export const LENS: Record<ShotKind, [number, number]> = { wide: [24, 35], medium: [35, 50], ots: [50, 65], mcu: [50, 85], close: [75, 100], insert: [85, 135], choice: [50, 85] };
+export const LENS: Record<ShotKind, [number, number]> = { wide: [24, 35], medium: [35, 50], ots: [50, 65], mcu: [50, 85], close: [60, 100], insert: [85, 135], choice: [50, 85] };
 /** Minimum hold (s). */
 export const MIN_HOLD: Record<ShotKind, number> = { wide: 4, medium: 2.5, ots: 2.5, mcu: 2.5, close: 2.5, insert: 2, choice: 0 };
 /** Vertical field of view (degrees) for a 35 mm-film lens (24 mm gate height); matches Timeline's lens → fov. */
