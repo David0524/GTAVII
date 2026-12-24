@@ -71,7 +71,7 @@ export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any;
       out.x.assign(open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.35), 0, 1))));
       // z: how thick the film is (the mirror's strength), 0.35 .. 1: patches a metre or two across, thin in the wheel paths
       out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.75, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.5)).sub(select(o.onRoad, track.mul(0.4), float(0))), 0.35, 1));
-      out.y.assign(step(cover, 0.5).mul(smoothstep(-0.004, 0.011, low.add(w.mul(0.055)).sub(0.056))));
+      out.y.assign(step(cover, 0.5).mul(smoothstep(-0.01, 0.02, low.add(w.mul(0.055)).sub(0.056))));
       // a puddle is its mirror image: without the pass (Low, Medium) it is a pale cut-out, so only a hint of it stays
       out.y.mulAssign(mix(float(0.18), float(1), wetU.ssr));
     });

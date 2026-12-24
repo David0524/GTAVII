@@ -145,7 +145,8 @@ export class WetReflectionNode extends Base {
         const m: any = float(1).sub(color.sample(p).a).toVar();
         If(m.greaterThan(0.02), () => {
           const P: any = getViewPosition(p, depth.sample(p).r, projInv), dir: any = normalize(this.camWorld.mul(vec4(P, 0)).xyz);
-          const sharp: any = sharpOf(m), rough: any = mix(float(0.42), float(0.03), sharp);
+          // (rain keeps standing water moving: its mirror smears almost as wet asphalt's does, or a wall's windows are rows of white dots)
+          const sharp: any = sharpOf(m).mul(mix(float(1), float(0.4), smoothstep(0, 0.4, wetU.rain))).toVar(), rough: any = mix(float(0.42), float(0.03), sharp);
           // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
           // (far standing water is never flat: its mirror softens and weakens towards the grazing angle)
           const graze: any = smoothstep(0.24, 0.05, dir.y.negate()).toVar(), reach: any = mix(float(0.16), mix(float(0.0015), float(0.035), graze), sharp), lod: any = mix(float(2.6), graze.mul(1.8), sharp.sqrt());
