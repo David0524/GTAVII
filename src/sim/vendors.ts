@@ -183,6 +183,14 @@ export class Vendors {
     return this.pins.has(spot);
   }
 
+  /** nobody sets up where people couldn't get by behind him: on a narrow side street the cart and the vendor filled the whole strip, and the corner behind them jammed */
+  private roomToPass(spot: number, k: VendorKind): boolean {
+    const def = VENDOR_KINDS[k]; if (k === 'monte' || k === 'newsstand' || def.kerbside) return true; // (a game that folds up; a fixed stand; a van in the parking lane)
+    const net = this.S.net, e = net.g.spots[spot].edge, E = net.g.walkEdges[e]; if (!E) return true;
+    const pathOff = Math.max(1.0, Math.min(2.4, net.g.roads[E.owner].sidewalk * 0.42)), kl = Math.max(0, pathOff - 0.8); // (as in create)
+    return (E.side > 0 ? net.walkHi[e] : -net.walkLo[e]) + kl - 1 - 0.3 >= 0.6;
+  }
+
   private scan() {
     const S = this.S, f = S.focus, g = S.net.g, R = S.ringP[1];
     // drop vendors far away (they carry on off-screen; we just stop simulating them)
@@ -191,7 +199,7 @@ export class Vendors {
     for (let i = 0; i < g.spots.length; i++) {
       const sp = g.spots[i];
       if (Math.abs(sp.x - f.x) > R || Math.abs(sp.z - f.z) > R || hyp(sp.x - f.x, sp.z - f.z) > R) continue;
-      const k = this.kindFor(i); if (!k) continue;
+      const k = this.kindFor(i); if (!k || !this.roomToPass(i, k)) continue;
       const id = `vendor:${i}`;
       const cl = this.closed.get(i);
       if (cl !== undefined && S.t < cl) continue;

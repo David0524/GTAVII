@@ -262,7 +262,7 @@ export class MissionAgents {
     if (a.stuckT > 1.2) a.shove = 1; else if (a.shove > 0) a.shove -= h;
     if (p.goal) { p.goal.speed = Math.min(a.spec.speed ?? 9, w.state === 'wary' ? 1.9 : TAIL_PACE); p.goal.dash = a.shove > 0 || (p.state === 'waitCross' && p.timer > 10); /* (long enough: over in the first gap) */ p.goal.balked = a.stuckT > 3 ? 2 : a.stuckT > 1.8 ? 1 : 0; }
     const wp = a.spec.route?.[a.leg]; if (!wp) return;
-    if (hyp(wp.x - p.x, wp.z - p.z) < 14 || (p.state === 'hold' && !p.path.length && a.dest === a.leg)) {
+    if (hyp(wp.x - p.x, wp.z - p.z) < 14 || (p.state === 'hold' && !p.path.length && a.dest === a.leg) || (a.stuckT > 12 && hyp(wp.x - p.x, wp.z - p.z) < 25)) { // (or as near as he'll get: a crowd between him and it)
       if (a.leg + 1 < a.spec.route!.length) { a.leg++; a.planT = 0; }
       else if (a.spec.loop) { a.leg = 0; a.planT = 0; }
       else { w.state = 'arrived'; setPedGoal(this.S, p, { kind: 'act', name: 'idle' }); this.say(a, 'arrived'); return; }
