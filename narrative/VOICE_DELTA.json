@@ -798,6 +798,33 @@
    "priority": 5
   },
   {
+   "file": "content/dialogue/amb_street_tower_lights.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "pleased",
+   "speaker": "npc.evening_commuter",
+   "text": "They lit the Empire State again. First time since November.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_tower_lights.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "curious",
+   "speaker": "npc.evening_commuter",
+   "text": "Fuel shortage is over?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_tower_lights.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "wry",
+   "speaker": "npc.evening_commuter",
+   "text": "No. They just missed it.",
+   "priority": 5
+  },
+  {
    "file": "content/dialogue/enc_served_2.json",
    "id": "l2",
    "at": "lines[1]",
@@ -1623,6 +1650,15 @@
    "text": "Eleven years of meetings to get this block quiet. And then you.",
    "priority": 7,
    "pace": 0.93
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[25]",
+   "context": "idle",
+   "emotion": "friendly",
+   "speaker": "npc.office",
+   "text": "My desk faces the Empire State. My chair faces the wall.",
+   "priority": 7
   },
   {
    "file": "content/barks/office.json",
@@ -2953,6 +2989,12 @@
    "id": "lines[66]",
    "speaker": "npc.garment",
    "text": "You! You stole a whole rack of coats! Feld's docking me for it!"
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[25]",
+   "speaker": "npc.office",
+   "text": "Did you see the Empire State lit up last night? Beautiful."
   },
   {
    "file": "content/barks/park.json",

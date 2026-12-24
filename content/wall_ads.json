@@ -21,7 +21,7 @@
       "wall": "west party wall, high",
       "text": [
         "SHUFFLER BEER",
-        "WHEN YOU'RE HAVING MORE THAN YOU SAID"
+        "WALK IT OFF"
       ],
       "look": "Red and cream, a crowded bar tray."
     },
@@ -33,7 +33,7 @@
       "wall": "blank side wall over a low roof",
       "text": [
         "MARLBRAWL",
-        "COME TO WHERE THE FIGHT IS"
+        "SMOKE FIRST. SWING LATER"
       ],
       "look": "A cowboy with a black eye, red and white."
     },
@@ -81,7 +81,7 @@
       "wall": "wall beside a substation",
       "text": [
         "CONFUSED EDISON",
-        "DIG WE MIGHT"
+        "AN HOUR. WE ALWAYS SAY AN HOUR"
       ],
       "look": "Blue and white. After a blackout, someone adds in chalk: WE NOTICED."
     },
@@ -117,7 +117,7 @@
       "wall": "brick over a garage",
       "text": [
         "PEP-UP COLA 5¢",
-        "HITS THE SPOT YOU MISSED"
+        "SLEEP IS FOR TUESDAYS"
       ],
       "look": "1930s blue and red, mostly gone."
     },
@@ -129,7 +129,7 @@
       "wall": "brick above a loading dock",
       "text": [
         "FUMBELS",
-        "MERCY'S DOESN'T TELL US EITHER"
+        "WE DROPPED THE PRICE"
       ],
       "look": "1920s white block capitals on bare brick."
     },
