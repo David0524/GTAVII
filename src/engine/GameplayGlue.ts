@@ -50,6 +50,17 @@ export interface GameplayGlue {
 }
 
 /**
+ * The aim button: with a gun it aims, with his fists or a club it is his guard, up while it is held. Only gameplay's own test scene did that; in the game
+ * nobody could block a blow, and a tire iron to the head took half his health (mission play: M24, Villalba's drivers). Returns what is held now.
+ */
+export function aimOrGuard(g: { pc: { weapon: string }; reg: { weapon(id: string): { class: string } }; setAiming(on: boolean): void; block(on: boolean): void }, held: boolean, was: boolean): boolean {
+  const gun = g.reg.weapon(g.pc.weapon).class !== 'melee';
+  if (held !== was && (gun || !held)) g.setAiming(held);
+  if (held && !gun) g.block(true); else if (was || held) g.block(false); // each frame: a blow of his own opens the guard, and it comes up again after it
+  return held;
+}
+
+/**
  * Gameplay's content (module + narrative JSON) is network-only work: no GPU, a few small parses. Started at
  * boot it loads during the title instead of queueing behind frames after it (headless: ~25 s of waits).
  */
@@ -118,7 +129,7 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
     context() { return g.contextPrompt(); },
     doContext() { g.doContextAction(null); },
     combat(i) {
-      if (i.aim !== aiming) { aiming = i.aim; g.setAiming(i.aim); }
+      aiming = aimOrGuard(g as never, i.aim, aiming);
       if (i.fire !== firing) { firing = i.fire; g.setFiring(i.fire); }
       if (i.reload) g.reload();
       if (i.melee) g.meleeAttack(i.melee === 'heavy' ? 'heavy' : 'light');
