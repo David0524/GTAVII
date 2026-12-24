@@ -5,6 +5,7 @@ import { rng } from './builder';
 import { sharedDecalMaterial, bindTex, bindNum } from './objTex';
 import { busInteriorMaterial, BUS_CABIN } from './busInterior';
 import { brandName, brandLivery, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
+export { fleetLiveryIndex } from '../brands';
 
 /**
  * Period lettering painted on as canvas textures. All text is generic or invented: no real
@@ -457,13 +458,6 @@ export function rollDoor(g: CanvasRenderingContext2D, r: () => number) {
   g.fillText(`TRUCK No. ${100 + Math.floor(r() * 899)}`, 256, 175, 470);
 }
 /** Fleet livery lettering per brand (brands.json names; art notes as listed there). */
-/**
- * The fleet livery a car's box carries (the 'fleet' decal's first draw from its seeded stream): distant
- * instanced trucks look it up in the shared atlas, so a truck keeps its name when it drops to LOD1.
- */
-export function fleetLiveryIndex(seed: number): number {
-  return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
-}
 /** A cab's medallion number (door, fender and roof light all draw it from the same seed): digit, letter, two digits. */
 function medallion(r: () => number) { return `${1 + Math.floor(r() * 9)}${String.fromCharCode(65 + Math.floor(r() * 12))}${Math.floor(10 + r() * 89)}`; }
 /** The middle of a cab's roof light, 256 x 128 px: clear letters in a black face, lit from behind while the cab is free. */

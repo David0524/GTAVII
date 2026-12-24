@@ -4,6 +4,7 @@ import { generate, type GeneratedModel } from './gen/body';
 import { addDamageMorphs, damageMorphSteps, stripDamageMorphs, DMG_P, DMG_N } from './gen/morphs';
 import { GeoBuilder, rng } from './gen/builder';
 import { strHash } from './gen/rng';
+import { FLEET_LIVERIES, fleetLiveryIndex } from './brands';
 import { unpackModel, type PackedModel } from './geoTransfer';
 import type { ModelSpec } from './gen/spec';
 
@@ -104,6 +105,8 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   const paintBase = paint;
   const LIVERY = ['taxi', 'police', 'bus', 'garbage', 'ambulance', 'fire', 'ladder', 'mail', 'icecream'];
   if (!LIVERY.includes(spec.cls)) paint = shadeOf(paintBase, (variant * 2654435761 + strHash(spec.id) * 40503) >>> 0);
+  // a firm that paints its own vans: Moretti's are dark green
+  if (spec.cls === 'van' && FLEET_LIVERIES[fleetLiveryIndex(variant)] === 'brand.moretti_sons_wholesale_florists') paint = 0x1f3d2b;
   if (!wearEnabled) return { seed: variant, paint, paintBase, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 }, interior };
   return { seed: variant, paint, paintBase, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents }, interior };
 }

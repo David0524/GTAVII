@@ -159,7 +159,7 @@ const homestead: ModelSpec = {
   rearBumper: { kind: 'chrome', y: 0.3, h: 0.18, depth: 0.08, wrap: 0.3 },
   trim: { rocker: true, wheelLip: true, windowFrame: 'chrome', doors: true },
   extras: ['roofRack', 'mirrorL', 'antenna'],
-  palette: [C.harvest, C.avocado, C.brown, C.bronze, C.forest, C.tan, C.gold, C.copper, 0xb8a888, C.white],
+  palette: [C.powder, C.avocado, C.brown, C.bronze, C.forest, C.tan, C.burgundy, C.navy, 0xb8a888, C.white], // no yellows or oranges: a row of them at the curb read as cabs
   vinylChance: 0,
   physics: carPhysics({ mass: 2100, frontWeight: 0.52 }),
 };

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MODELS } from '../src/vehicles/models';
-import { getAsset } from '../src/vehicles/assets';
+import { getAsset, variantOf } from '../src/vehicles/assets';
+import { FLEET_LIVERIES, fleetLiveryIndex, fleetVariant } from '../src/vehicles/brands';
 import { doorData, onDoor } from '../src/vehicles/doors';
 import { PASSENGER } from '../src/vehicles/gen/body';
 
@@ -35,4 +36,10 @@ test('a coach opens its front door: two leaves that turn inward together, one do
     const p = d.geo.getAttribute('position'), c = Math.cos(d.turn!), n = Math.sin(d.turn!);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) - d.hinge[0], z = p.getZ(i) - d.hinge[2]; assert.ok(d.hinge[0] + x * c + z * n < d.hinge[0] + 0.06); }
   }
+});
+
+test("a mission's Moretti van: the lettering by name, on the firm's dark green", () => {
+  const v = fleetVariant('moretti'), s = MODELS.find((m) => m.id === 'bandbox')!;
+  assert.equal(FLEET_LIVERIES[fleetLiveryIndex(v)], 'brand.moretti_sons_wholesale_florists');
+  assert.equal(variantOf(s, v).paint, 0x1f3d2b);
 });
