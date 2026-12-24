@@ -12,7 +12,7 @@ export interface ShopLine { id: number; role: string; speaker: string; text: str
 export type Look = 'wanted' | 'bruised' | 'sharp' | 'bad_driving' | null;
 
 const GREET_M = 3.2, HEAR_M = 7, GAP_S = 7, IDLE_S: [number, number] = [16, 34], AGAIN_S = 600, FLOOR_M = 1.8;
-const isStaff = (role: string) => role.startsWith('staff_') || !/^(public_|customer|guest|lobby_wait|moviegoer|member|parishioner|pool_player|boxer|sleeper|resident|browser|buyer|visitor|diner|hotel_guest|waiting|bettor|commuter|traveler)/.test(role);
+export const isStaff = (role: string) => role.startsWith('staff_') || !/^(public_|customer|guest|lobby_wait|moviegoer|member|parishioner|pool_player|boxer|sleeper|resident|browser|buyer|visitor|diner|hotel_guest|waiting|bettor|commuter|traveler)/.test(role);
 /** the role as the lines name it: the sim's staff_cashier is their cashier */
 const plain = (role: string) => role.replace(/^(staff|public)_/, '');
 

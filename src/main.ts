@@ -52,6 +52,7 @@ const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationshi
 /** what the city says the day after (gameplay/meta/cityAnswers.ts) */
 const AFTER_TALK = Object.values(import.meta.glob('/content/after_talk.json', { eager: true, import: 'default' }))[0];
 const ROOMS_FILE = Object.values(import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }))[0];
+const FOOD_FILE = Object.values(import.meta.glob('/content/food.json', { eager: true, import: 'default' }))[0];
 const ROOM_TALK = Object.values(import.meta.glob('/content/room_talk.json', { eager: true, import: 'default' }))[0];
 type Overhear = import('./audio/dialogue/dialogue').DialogueSystem['overhear'];
 const NEXT_DAY = Object.values(import.meta.glob('/content/next_day.json', { eager: true, import: 'default' }))[0];
@@ -70,7 +71,7 @@ import { createCastStage, eyesOver, talkerOf, type StageBody } from './engine/Ca
 import { streetSpots } from './engine/streetSpot';
 import { RoomTalk } from './engine/RoomTalk';
 import { AfterTalk } from './engine/AfterTalk';
-import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
+import { ShopTalk, isStaff, type Bark, type Look } from './engine/ShopTalk';
 import { isDimNight } from './mission/activities';
 import { HERO_CHILDREN } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
@@ -699,6 +700,8 @@ async function main() {
   let storyAct = 1;
   let narrativeState: SaveData['narrative'] = { act: 1, flags: {}, missions: {}, relationships: {} };
   let streetLabel = '';
+  /** one of the nights the lights are low, once the story has had its own */
+  const dimTonight = () => String(narrativeState.missions['mission.brownout'] ?? '').startsWith('done') && isDimNight(worldClock.date, worldClock.minutes);
   /** where he is; in a car the sidewalk beside it (a save loaded in the traffic lane, or a drive that was never saved: quitting on one went a step back) */
   const storeActiveLead = () => { const a = party.active, c = driving?.driving ? driving.car?.v.object.position : null, s = c ? sim?.sidewalkSpot(c.x, c.z) : null; if (s) { a.at = { x: s.x, y: heightAt(s.x, s.z) + SIDEWALK_H, z: s.z, heading: player.heading }; return; } a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
   const saves = await SaveManager.create({
@@ -872,7 +875,7 @@ async function main() {
           overhear: (o) => A()?.dialogue?.overhear?.({ ...o, at: [o.at.x, o.at.y, o.at.z] }), // (audio's places are lists: handed an object, no overheard talk had a place)
           onDialogue: (t, cb) => A()?.dialogue?.on?.(t, cb as never),
         });
-        randomEvents = R; if (NEXT_DAY) x.g.loadNextDay(NEXT_DAY as never, (r) => { const q = M.resolve(r); return q ? [q.x, q.z] : null; });
+        randomEvents = R; if (FOOD_FILE) { x.g.loadFood(FOOD_FILE as never); x.g.shops.sale = (kind, item) => (kind === 'diner' && item === 'item.diner_meal' && dimTonight() ? 0.5 : 1); } if (NEXT_DAY) x.g.loadNextDay(NEXT_DAY as never, (r) => { const q = M.resolve(r); return q ? [q.x, q.z] : null; });
         console.info(`[triggers] ${R.loaded} of ${TRIGGER_FILES.length} trigger files loaded; ${triggered.size} side pieces now start by trigger only`);
         x.g.on('notice', (e: RandomEventNotice) => { if (e.kind === 'randomEvent') guard.run('random event', () => R.onNotice(e)); });
       };
@@ -1540,13 +1543,15 @@ async function main() {
         return it && price !== null ? { id: st.item, name: g.displayName(st.item, it.name), price: price / 100, kind: (itemKind[it.kind] ?? it.kind) as never, size: 'pocket' as const, stock: st.qty < 0 ? undefined : st.qty } : null;
       }).filter((x): x is NonNullable<typeof x> => !!x);
       const open = !d.hours || ((m: number, [a, b]: [string, string]) => { const t = (h: string) => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + (mm || 0); }; return t(a) <= t(b) ? m >= t(a) && m < t(b) : m >= t(a) || m < t(b); })(worldClock.minutes, d.hours);
-      const sc = SHOP_TEXT.get(id);
-      if (sc?.greeting && open && performance.now() - (shopGreeted.get(id) ?? -1e9) > 120_000) {
+      const sc = SHOP_TEXT.get(id), biz = SHOPS_JSON.find((q) => q.id === id)?.biz, known = open && biz && gp ? gp.g.greetedAt(biz) : null, greeting = known ?? sc?.greeting ?? '';
+      // the day's one special at the diners: the plate they sell by another name, and what the counter says of it
+      { const s = d.kind === 'diner' && gp ? gp.g.regulars.special(worldClock.date, { heat: !!gp.g.clock.clock.heatwave, rain: worldClock.weather === 'rain', brownout: dimTonight() }) : null, it = s && items.find((q) => q.id === 'item.diner_meal'); if (it) Object.assign(it, { name: `Today: ${s.dish}`, note: s.say }); }
+      if (greeting && open && performance.now() - (shopGreeted.get(id) ?? -1e9) > 120_000) {
         shopGreeted.set(id, performance.now());
         const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
-        void A?.say?.(`${id}.keeper`, sc.greeting, [body.object.position.x, body.object.position.y + 1.6, body.object.position.z], { subtitle: false })?.catch(() => undefined);
+        void A?.say?.(`${id}.keeper`, greeting, [body.object.position.x, body.object.position.y + 1.6, body.object.position.z], { subtitle: false })?.catch(() => undefined);
       }
-      return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: sc?.keeper ?? '', greeting: sc?.greeting ?? '', items, open };
+      return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: sc?.keeper ?? '', greeting, items, open };
     },
     newspaper: () => null, businesses: () => [], completion: () => [], achievements: () => [],
     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
@@ -2078,6 +2083,7 @@ async function main() {
   let foughtAt = -1e9; const calm = () => performance.now() - foughtAt > 30_000;
   const overhear = (script: string, at: [number, number, number], radius: number) => (audioGlue?.audio as unknown as { dialogue?: { overhear?: Overhear } } | undefined)?.dialogue?.overhear?.({ script, at, radius, falloff: 'soft' }) ?? null;
   const afterTalk = new AfterTalk((AFTER_TALK ?? {}) as never); let afterBound: unknown = null;
+  const KNOWN_IN = new Map(((FOOD_FILE as { regulars?: { places?: { biz: string }[] } } | undefined)?.regulars?.places ?? []).map((p) => [p.biz.replace(/^biz\./, 'interior.'), p.biz])); let knownRoom = '', knownLine: string | null = null;
   const talkShop = (dt: number) => {
     if (gp?.g.inFight) foughtAt = performance.now();
     if (sim && simReady && afterBound !== sim) { afterBound = sim; (sim as unknown as { on(k: string, f: (e: { act: string; cause: string; x: number; z: number }) => void): void }).on('pedReacts', (e) => { if (e.act !== 'tell') return;
@@ -2090,7 +2096,10 @@ async function main() {
     // what they say to each other, where narrative has written it (engine/RoomTalk.ts)
     { const b = missions?.active, q = roomTalk.update(dt, { rooms: insideWhere?.ids ?? [], minutes: worldClock.minutes, busy: !!b?.busy || !!missions?.speaking || !!call.at || !calm() || uiRef.ui?.state !== 'play' || uiRef.ui.covered, onJob: !!b, flag: (f) => !!(narrativeState.flags as Record<string, unknown>)[f], people: sim?.occupants ?? [], me: player.pos });
       if (q) { roomVoice?.stop(); roomVoice = null; } if (q && q !== 'stop') roomVoice = overhear(q.script, q.at, q.radius); }
+    // a place with a room of its own (the Shamrock, Hanyang House): who is behind the counter knows him as he comes in
+    { const id = insideWhere?.ids.find((q) => KNOWN_IN.has(q)) ?? ''; if (id !== knownRoom) { knownRoom = id; knownLine = id && gp ? gp.g.greetedAt(KNOWN_IN.get(id)!) : null; } }
     if (!sim?.occupants.length || !insideWhere || roomTalk.on) return;
+    if (knownLine && !missions?.active?.busy && calm()) { const at = sim.occupants.filter((p) => isStaff(p.role) && Math.abs(p.y - player.pos.y) < 1.6).map((p) => ({ p, d: Math.hypot(p.x - player.pos.x, p.z - player.pos.z) })).sort((a, b) => a.d - b.d)[0]; if (at && at.d < 5) { const text = knownLine; knownLine = null; void (audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined)?.say?.(`npc.occupant.${at.p.role}`, text, [at.p.x, at.p.y + 1.6, at.p.z], { subtitle: false })?.catch(() => undefined); uiEvents.emit('subtitle', { speaker: speakerName(`npc.occupant.${at.p.role}`), text, channel: 'ambient' as never, seconds: Math.max(2, text.length / 14) }); return; } }
     if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
     const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || o?.type === 'wait' || a.busy) || !calm()); // (a wait: the clerk's 'Room's nine dollars' was still up while the stick-up man had his gun on Teddy)
     if (!l) return;
@@ -2251,7 +2260,7 @@ async function main() {
     // brownout is the mission's: nothing is touched while one is running
     if ((dimT -= dt) <= 0) {
       dimT = 1; if (!simTold && sim?.network) { simTold = true; power.tell(); } // (a loaded save switched the zone before the lanes were here)
-      const dim = String(narrativeState.missions['mission.brownout'] ?? '').startsWith('done') && isDimNight(worldClock.date, worldClock.minutes);
+      const dim = dimTonight();
       if (dim !== dimNow && sim && (!missions?.active || missions.active.def.kind === 'side')) { dimNow = dim; sim.setSignalsDark(dim); power.tell(); }
     }
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize, spawnWait ? 0 : 40); syncT = 0.2; }
