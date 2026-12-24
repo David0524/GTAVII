@@ -139,7 +139,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   setStrandLod(opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')));
   // Low: no head of the open world grows hair, so nothing is fetched until a cutscene asks (preloadCine), and those start at a third of the cards
   const hairAtlas = () => loadHairAtlas(base).then(() => undefined, (e) => console.warn('characters: hair atlas', e));
-  if (opts.quality !== 'low') void hairAtlas(); setHairHashed(opts.quality === 'ultra'); setHairLow(opts.quality === 'low');
+  if (opts.quality !== 'low') void hairAtlas(); setHairHashed(opts.quality === 'ultra' || (typeof location !== 'undefined' && location.search.includes('hairhash'))); setHairLow(opts.quality === 'low');
   // every network chain starts at once (engine load-time profiling: the serial awaits each waited
   // behind a frame on slow devices): body + anims, fabric maps, skin strip, head library + lead heads
   const tag = opts.quality === 'low' ? 'lo' : 'hi', tl = new THREE.TextureLoader();

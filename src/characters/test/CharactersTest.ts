@@ -454,7 +454,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     if (cine) { const t = performance.now(); await factory.preloadCine(ids); report.cinePreloadMs = Math.round(performance.now() - t); }
     // &async=1: factory.spawnAsync (staged build); the report lists each build stage's main-thread ms
     for (const id of ids) {
-      const d = { seed: 1, hero: id, cine, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} };
+      const d = { seed: 1, hero: id, cine, overrides: { ...(qp.has('plain') ? { rbHead: false, rbGarment: false } : {}), ...JSON.parse(qp.get('ov') ?? '{}') } }; // &ov={"hat":{..}}: as the leads scene
       const c = qp.has('async') ? await factory.spawnAsync(world, d) : factory.spawn(world, d);
       chars.push(c);
       if (qp.has('async')) { (report.stages ??= {})[id] = (c.stats as { stagesMs?: number[] }).stagesMs; (report.stageTags ??= {})[id] = (c.stats as { stagesTag?: string[] }).stagesTag; }

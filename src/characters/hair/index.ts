@@ -15,7 +15,7 @@ const CAST: Record<string, HairSheet> = {
   // (measured on a portrait: iron grey is a fifth as bright as the skin beside it, its dark hairs a twentieth, its light ones over half)
   'char.nick_varelas': { style: 'back', color: '#262220', grey: 0.52, temples: 0.25, greyColor: '#8f8a85' },
   // the lead's: an early-seventies cut, thick and dark with a wave, parted on his left, the tops of the ears covered
-  'char.teddy_arce': { style: 'parted', color: '#1c1613', grey: 0.02, temples: 0.13, greyColor: '#8f8a84' },
+  'char.teddy_arce': { style: 'parted', color: '#1c1613', grey: 0.02, temples: 0.07, greyColor: '#8f8a84' },
   'char.carl_mayhew': { style: 'combover', color: '#8d7450', grey: 0.42, greyColor: '#b3aba0' },
   'char.bernard_ostrow': { style: 'fringe', color: '#8f8b84', grey: 0.85, greyColor: '#dedad2' },
 };
