@@ -177,3 +177,12 @@ test('a fight breaks out: who stands about gets down, and gets up when it is ove
   const tick = async () => { for (let i = 0; i < 3; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
   s.stage([{ who: 'char.a' }], { x: 8, z: 0 }, null); await tick(); assert.deepEqual(log, []); on = true; await tick(); on = false; await tick(); assert.deepEqual(log, ['cower', '-cower']);
 });
+
+test('the next scene at the same spot: who stays takes his new pose, who is not in it walks away and is gone (M4, Mr. Baek and the driver)', async () => {
+  const r = rig(); Object.assign(r.player, { x: 0, z: 14 }); const let1 = r.s.stage([{ who: 'char.a', pose: 'stand', faces: 'char.b' }, { who: 'char.b', faces: 'char.a' }], { x: 0, z: 0 }, null); await r.tick(4); const b = r.bodies.get('char.b')!.o.position, was = b.clone(), a = r.bodies.get('char.a')! as unknown as { acts?: string[] };
+  let1(); r.s.stage([{ who: 'char.a', pose: 'crouch', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(8); assert.ok(b.distanceTo(was) > 0.5, `he went ${b.distanceTo(was).toFixed(1)} m`); if (a.acts) assert.ok(a.acts.includes('cower'));
+  await r.tick(260); assert.deepEqual(r.s.present, ['char.a']);
+});
+test('on a corner: a few steps down the block, on the player\'s side, not in the middle of those who wait for the light', () => {
+  const d = { road: () => 0, ground: () => 0.15 }, p = sidewalkNear(d, 0, 0, 22, { x: 0, z: 90 })!; assert.ok(Math.abs(Math.hypot(p.x, p.z) - 22) < 0.01 && p.z > 21); assert.equal(sidewalkNear(d, 0, 0)!.x, 0);
+});

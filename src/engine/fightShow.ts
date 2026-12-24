@@ -25,3 +25,9 @@ export function showReload(c: Shown, gun: Gun | null | undefined, was: boolean):
   if (r) void c.play?.('reload', r.perRound ? { loop: true, speed: 1 } : { speed: RELOAD_CLIP / Math.max(0.5, r.dur), blendIn: 0.15 }).catch(() => undefined); else c.stopAct?.('reload');
   return !!r;
 }
+
+/** The club or blade a melee weapon of the rules looks like (no weapon was ever to be seen: the Carriers' man swung a briefcase). */
+export function clubOf(id: string | null | undefined): 'tire_iron' | 'pipe' | 'bat' | 'nightstick' | 'knife' | 'bottle' | null {
+  const m = /(tire_iron|pipe|nightstick|bat|knife|bottle|razor|crowbar|wrench|blackjack|cutter|club)/.exec(id ?? '')?.[1]; if (!m) return null;
+  const like: Record<string, 'knife' | 'tire_iron' | 'nightstick'> = { razor: 'knife', cutter: 'knife', crowbar: 'tire_iron', wrench: 'tire_iron', blackjack: 'nightstick', club: 'nightstick' }; return like[m] ?? (m as 'pipe');
+}

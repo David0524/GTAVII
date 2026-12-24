@@ -6,7 +6,7 @@
  *   thing   somebody stands in a hydrant, a meter, a newsstand, a lamp post
  *   car     somebody stands in a parked car
  *   inside  somebody stands in a wall or in another person
- *   far     the scene is more than 20 m from the place the story names (a corner is some 15 m from the middle of its crossing)
+ *   far     the scene is more than 20 m from the place the story names (32 m from the middle of a crossing: 'on the corner' is a few steps down the block)
  *   apart   nowhere to stand within 3 m of the first of them
  *   lens    from most of the spots where the lead would stand, the camera has no side that shows him
  *   seat    he is to sit, and out of doors nobody is given anything to sit on: he stands
@@ -77,7 +77,7 @@ async function check(m: Def, o: Obj, i: number, st: { place?: string; mode?: str
     bad.clear(); const a0 = (side + 0.5) * Math.PI / 2, px = at.x + Math.sin(a0) * 40, pz = at.z + Math.cos(a0) * 40, pl: V = { x: px, y: heightAt(px, pz) + 0.15, z: pz };
     const turned = new Map<string, THREE.Object3D>(), acts = new Map<string, string>(), stage = createCastStage({ ready: () => true, player: () => pl, inside: () => false, road: (x: number, z: number) => heightAt(x, z), ground, slots: () => [], cellSpot: () => null, streetDoors: () => [], clear: () => true,
       spawn: async (who: string) => ({ object: turned.set(who, new THREE.Object3D()).get(who)!, setDowned() {}, setLocomotion() {}, teleport() {}, update() {}, dispose() {}, act(name: string) { acts.set(who, name); }, lookAt() {}, setSeat() {} }), bind: () => ({ down: false, release() {} }),
-      ...(spots ? { street: spots } : {}), benches: () => benches, lamps: () => lamps } as never);
+      ...(spots ? { street: spots } : {}), benches: () => benches, lamps: () => lamps, crossing: (x: number, z: number) => !!sim.nearestIntersections(x, z, 6, 1).length } as never);
     stage.stage(people, at, null); for (let k = 0; k < 3; k++) { stage.update(0.1); await new Promise((r) => setImmediate(r)); }
     const all = people.map((p) => ({ p, q: stage.where(p.who) as V | null })); for (const a of all) if (!a.q) bad.add(`nobody|${n(a.p.who)} gets no place`);
     const there = all.filter((a): a is { p: Person; q: V } => !!a.q);
@@ -91,7 +91,7 @@ async function check(m: Def, o: Obj, i: number, st: { place?: string; mode?: str
       if (p.pose === 'lean' && acts.get(p.who) !== 'lean_wall') say(`  ${w} is to lean (${p.spot ?? 'no word where'}): no wall near, he stands`); else if (p.pose === 'lean') { const yaw = turned.get(p.who)!.rotation.y, bx = -Math.sin(yaw), bz = -Math.cos(yaw); if (ray(q.x, q.y + 1.1, q.z, bx, 0, bz, 0.6) === null && !carAt({ ...q, x: q.x + bx * 0.4, z: q.z + bz * 0.4 }, cars)) bad.add(`lean|${w} leans on nothing (${p.spot ?? 'no word where'})`); }
     }
     if (there.length) {
-      const far = Math.min(...there.map((a) => Math.hypot(a.q.x - at.x, a.q.z - at.z))); if (far > (people.some((p) => /\bbench\b/i.test(p.spot ?? '')) ? 38 : 20)) bad.add(`far|${Math.round(far)} m from ${at.name}`);
+      const far = Math.min(...there.map((a) => Math.hypot(a.q.x - at.x, a.q.z - at.z))); if (far > (people.some((p) => /\bbench\b/i.test(p.spot ?? '')) ? 38 : sim.nearestIntersections(at.x, at.z, 6, 1).length ? 32 : 20)) bad.add(`far|${Math.round(far)} m from ${at.name}`);
       const from: V[] = []; for (const a of there.slice(0, 1)) for (const r of [1.4, 2, 2.6]) for (let k = 0; k < 16; k++) { const x = a.q.x + Math.sin(k * Math.PI / 8) * r, z = a.q.z + Math.cos(k * Math.PI / 8) * r, y = ground(x, z, a.q.y + 1.8), s = { x, y: y ?? 0, z }; if (y === null || Math.abs(y - a.q.y) > 0.35 || thingAt(s) || carAt(s, cars) || there.some((b) => Math.hypot(b.q.x - x, b.q.z - z) < 0.6)) continue; from.push(s); }
       if (!from.length) bad.add(`apart|nowhere to stand within 3 m of ${n(there[0].p.who)}`);
       else for (const a of there) { const near = from.filter((s) => Math.hypot(s.x - a.q.x, s.z - a.q.z) <= 3.5); if (!near.length) continue; const ok = near.filter((s) => { const g = frameSide(ray, s, a.q, 0); return g.clear && g.arm >= 0.6; }).length; if (ok / near.length < 0.5) bad.add(`lens|${n(a.p.who)} is mostly out of the picture`); }
