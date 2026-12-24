@@ -61,7 +61,7 @@ export class Rain {
       // a 2 mm drop: from ~2 m on it is under a pixel, so the ribbon stays about a pixel wide and gets fainter instead
       const pixel: any = dist.div((cameraProjectionMatrix as any).element(1).y).mul(2).div(screenSize.y), r: any = mix(float(0.0005), float(0.0009), big);
       const w: any = max(r, pixel.mul(0.5));
-      const lamps: any = lampScatter(P, normalize(P.sub(cameraPosition))).mul(1.4);
+      const lamps: any = lampScatter(P, normalize(P.sub(cameraPosition))).mul(0.6);
       lit.assign(vec3(this.ambient as any).mul(0.95).add(lamps));
       alpha.assign(r.div(w).mul(0.44).mul(smoothstep(0.9, 2.4, dist)).mul(smoothstep(13, 3.5, dist)).mul(step(hash(i.add(40503)), wetU.rain)).mul(step(roofAt(P.xz), P.y)));
       at.assign(q.xy);
