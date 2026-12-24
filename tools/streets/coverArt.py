@@ -64,7 +64,7 @@ for x0, dr, ln in ((0.2, 1, 0.34), (0.5, -1, 0.3), (0.74, 1, 0.22)): # forks lea
     q = np.clip((X - x0) / ln, 0, 1); crack_(bend - dr * (X - x0) * 0.9 + 0.0036 * field(7, 1.4, 44), ((X > x0) & (q < 1)) * st(1.0, 0.55, q), 0.55)
 a *= np.abs(cy) < 0.47; save('8_tar', a, np.clip(lum, 0.02, 1), a, 0.9, 0.003, 0.8)
 e = 0.33 + 0.05 * field(2, 1.8, 24) + 0.004 * field(20, 0.7) - r; pit = st(0, 0.05, e); stones = field(30, 0.2, 120); save('9_pothole', 1 - pit + 0.10 * stones * pit, np.clip(0.20 - 0.09 * st(0.0, 0.03, e) * (1 - st(0.05, 0.1, e)) + 0.05 * stones * pit, 0.03, 1), st(-0.03, 0.0, e), 0.7, 0.045, 1.2)
-e = 0.30 + 0.08 * field(2, 1.9, 60) - r * 0.95; run = field(5, 1.0); save('10_stain', np.zeros_like(r), 0.12 + 0.03 * run, st(-0.02, 0.24, e) * (0.62 + 0.08 * run) * st(0.5, 0.42, r), 1.2, 0)
+run = field(5, 1.0)
 h = ring(0.42, 0.49, 0.01) + (1 - st(0.40, 0.41, r)) * (0.35 + 0.5 * (st(0.3, 0.5, np.cos(th * 8)) * (r > 0.12) * (r < 0.36)) + 0.5 * (1 - st(0.08, 0.09, r))); save('11_chute', h, iron(h), 1 - st(0.488, 0.497, r), 0.42, 0.006)
 
 # 12 soot at the foot of a wall: repeats every 2 m along x, the wall at the picture's top (v 1), ragged where it thins out
@@ -94,3 +94,13 @@ a_, l_ = np.zeros((M, M)), np.full((M, M), 0.2)
 for _ in range(34): # an ellipse nipped to a point at both ends, with a midrib
     px, py, t, L_ = rng.random() * M, (0.5 + 0.38 * (rng.random() - 0.5) * 2) * M, rng.random() * np.pi, M * (0.022 + 0.022 * rng.random()); u_, v_ = ((X * M - px) * np.cos(t) + (Y * M - py) * np.sin(t)) / L_, (-(X * M - px) * np.sin(t) + (Y * M - py) * np.cos(t)) / L_; m_ = (np.abs(u_) < 1) & (np.abs(v_) < 0.55 * (1 - u_ ** 2) * (1 + 0.12 * np.sin(u_ * 9 + t))); a_[m_] = 1; l_[m_] = (0.12 + 0.16 * rng.random()) * np.where(np.abs(v_[m_]) < 0.04, 1.35, 1)
 save('18_leaves', a_, np.clip(l_ * (1 + 0.1 * run), 0.03, 1), a_ * 0.95, 1.2, 0.002)
+
+# 10 spilled and tracked: a few overlapping spills with a hard rim that dried darker, drops thrown outward, a trail
+def spill(px, py, R0, k): # signed distance-like height of one spill, ragged by noise that grows outward
+    th_ = np.arctan2(cy - py, cx - px); d_ = np.hypot(cx - px, cy - py); return R0 * (1 + 0.20 * np.sin(3 * th_ + k) + 0.12 * np.sin(7 * th_ + 2 * k)) + 0.012 * field(6, 1.2, 60) - d_
+al = np.zeros_like(r)
+for px, py, R0, k, w in ((-0.05, 0.03, 0.17, 1.1, 0.62), (0.13, -0.09, 0.10, 2.7, 0.5), (-0.20, -0.14, 0.075, 4.2, 0.55), (0.20, 0.17, 0.06, 0.4, 0.5)):
+    e = spill(px, py, R0, k); al = np.maximum(al, w * (0.55 * st(0, 0.006, e) + 0.45 * st(0, 0.004, e) * (1 - st(0.008, 0.02, e))) * (0.8 + 0.14 * field(30, 0.5)))
+drop_ = blobs(120, 0.008, 0.47, 0.35, 0.7); save('10_stain', np.zeros_like(r), 0.12 + 0.02 * run, np.clip(np.maximum(al, drop_ * 0.7), 0, 0.9) * st(0.5, 0.46, np.maximum(np.abs(cx), np.abs(cy))), 1.2, 0)
+# 19 rubber left by a turning tire: the whole mark along x, ribbed, scuffed, fading at both ends
+rib = 0.6 + 0.4 * st(0.12, 0.3, np.abs((Y * 6) % 1 - 0.5)); al = st(0.02, 0.10, Y) * st(0.98, 0.9, Y) * rib * st(0, 0.3, X) * st(1.0, 0.6, X) * np.clip(0.42 + 0.30 * field(3, 0.8) + 0.2 * field(40, 0.3), 0, 0.85); save('19_tire', np.zeros_like(r), 0.06 + 0.01 * run, al, 1, 0)

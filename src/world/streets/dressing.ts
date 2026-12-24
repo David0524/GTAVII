@@ -19,8 +19,8 @@ export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' }
 export interface DecalArrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; decal: Float32Array; index: Uint32Array }
 export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number> }
 /** cover pictures, in the order of tools/streets/coverArt.py */
-export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18 } as const;
-export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves'];
+export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19 } as const;
+export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire'];
 /** facade.x of the curbstones in the ground material: y meters along its stone plus ten times a random number, z meters round the profile from the back of the top, w the stone's own number, over 0.95 a cement repair, < 0 steel-nosed */
 export const CURB_STONE = 11;
 export const CURB_TOP = 0.17;
@@ -183,6 +183,11 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
     for (let t = R() * 60; t < s.L; t += 34 + R() * 60) { const off = (Math.floor(R() * Math.round(s.st.w / lane)) + 0.5) * lane - s.h + (R() < 0.5 ? -0.8 : 0.8), [x, z] = at(t, off), w = 0.5 + R() * 0.45, sp = R() * 6.28; if (!mine(x, z) || !free(x, z, 0.5)) continue; D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w * 0.8, LIFT * 0.9, [0.95, 0.92, 0.87], LAYER.pothole, 0, 1); put('pothole', x, z, 0.4); }
     // oil where cars stand at the curb
     for (const side of [-1, 1]) for (let t = 4 + R() * 5; t < s.L - 4; t += 5.6 + R() * 1.4) { const r = R(), w = 0.5 + R() * 0.8, sp = R() * 6.28, off = side * (s.h - 1.25), [x, z] = at(t, off); if (r > 0.45 || !mine(x, z) || other(t, off, 3)) continue; D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w, LIFT * 0.7, [0.3, 0.3, 0.3], LAYER.stain); counts.oil = (counts.oil ?? 0) + 1; }
+    // rubber where cars turn out of this street round a corner, and where they brake for it
+    for (const side of [-1, 1]) { let was = other(0, side * (s.h - 2.4), 1); for (let t = 0.5; t < s.L; t += 0.5) { const now = other(t, side * (s.h - 2.4), 1); if (now === was) continue; was = now; const go = now ? 1 : -1;
+      for (let k = 0; k < 3; k++) { const r = R(), rad = 5 + R() * 4.5, lane_ = s.h - 1.9 - R() * 1.1, dark = 0.8 + R() * 0.5, half_ = 0.72; if (r > 0.62) continue; const [mx, mz] = at(t, side * lane_); if (!mine(mx, mz)) continue;
+        for (const off of r < 0.3 ? [0] : [-half_, half_]) { const rr = rad + off, n = 8, A = 0.35 + R() * 0.2, B = 1.2 + R() * 0.35, P: [number, number][] = []; for (let q = 0; q <= n; q++) { const a = A + ((B - A) * q) / n; P.push(at(t + go * (rr * Math.sin(a) - 1.5), side * (lane_ + rad - rr * Math.cos(a)))); } if (!P.every(([x, z]) => road(x, z)[0] > 0.4)) continue;
+          for (let q = 0; q < n; q++) { const [ax, az] = P[q], [bx, bz] = P[q + 1], e = Math.hypot(bx - ax, bz - az); D.rect((ax + bx) / 2, (az + bz) / 2, (bx - ax) / e, (bz - az) / e, [[-e / 2, q / n], [e / 2, (q + 1) / n]], [[-0.11, 0], [0.11, 1]], LIFT * 0.55, [dark, dark, dark], LAYER.tire); } counts.tire = (counts.tire ?? 0) + 1; } } } }
     // catch basins, where the gutter reaches the crossing
     for (const side of [-1, 1]) { const off = side * (s.h - 0.31); let was = other(0, off, 6); for (let t = 0.5; t < s.L; t += 0.5) { const now = other(t, off, 6); if (now === was) continue; was = now; const [x, z] = at(t + (now ? -0.6 : 0.6), off); if (mine(x, z) && !built(x, z) && road(x, z, s.st.n)[0] < 0 && free(x, z, 0.5)) { D.stamp(x, z, s.ux, s.uz, 0.95, 0.6, LIFT + 0.004, IRON, LAYER.basin, 0.55); put('basin', x, z, 0.7); } } }
 
