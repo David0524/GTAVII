@@ -1803,6 +1803,12 @@
     "l5": "char.teddy_arce"
    }
   },
+  "dlg.m05_herald": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
   "dlg.m05_mayhew": {
    "to": {
     "l1": "self",
@@ -1815,7 +1821,8 @@
     "l2": "self",
     "l3": "self",
     "l4": "self",
-    "l5": "self"
+    "l5": "self",
+    "l6": "self"
    }
   },
   "dlg.m06_after_fight": {
@@ -2120,13 +2127,20 @@
     "l6": "char.delphine_moore"
    }
   },
+  "dlg.m12_watching": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
   "dlg.m13_earl": {
    "to": {
     "l1": "char.delphine_moore",
     "l2": "char.delphine_moore",
     "l3": "char.earl_poole",
     "l4": "char.delphine_moore",
-    "l5": "char.delphine_moore"
+    "l5": "char.delphine_moore",
+    "l6": "char.delphine_moore"
    }
   },
   "dlg.m13_ricky": {

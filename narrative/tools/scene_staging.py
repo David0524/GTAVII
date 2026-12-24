@@ -31,6 +31,7 @@ ROWS = """
 4 o7 | W 37th St & 7th Ave | augie_lomax: on the corner, stand
 5 o0 | loc.corwin_hotel | bernard_ostrow: by the street door, a camera round his neck, stand
 5 o5 | loc.lisle_luncheonette | -
+5 o5d | W 34th St & 6th Ave | -
 5 o7b | loc.hotel_pennsylvania | -
 6 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; tina_mercado: slot:tina_table, sit
 6 o3 | loc.hotel_pennsylvania | claudette_bijou: at the staff entrance on W 33rd, stand
@@ -60,6 +61,7 @@ ROWS = """
 11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand
 11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
+12 o3b | interior.herald_lunch_counter | -
 12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand
 13 o2 | loc.poole_shine | earl_poole: at his stand under the street lamp, stand
 13 o5 | loc.bryant_park | ricky_vail: beside a west terrace bench, stand

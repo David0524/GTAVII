@@ -135,7 +135,11 @@ S("dlg.m05_recognition", "M5 o5. Through the luncheonette window, telephoto, Lis
   (T, "inner", "I know that face. Not from a notice. From a back seat."),
   (T, "inner", "Carl's car, Thirty-Fifth Street, fall of seventy-one. I kept the motor running."),
   (T, "inner", "He got in the back with a briefcase. He got out without it."),
-  (T, "inner", "H. Lisle, counsel. Okay, counsel. Let's see who you eat with."))
+  (T, "inner", "H. Lisle, counsel. Okay, counsel. Let's see who you eat with."),
+  (T, "inner", "He's paying. He'll go west on Thirty-Fourth. I can beat him to Sixth."))
+S("dlg.m05_herald", "M5 o5d. 34th & Sixth, the lunch crowd. Lisle comes along the block. Teddy's inner voice.",
+  (T, "inner", "There. Gray suit, no hurry. The whole square steps aside for him."),
+  (T, "inner", "Not one look back. Nobody's ever followed him before."))
 # ------------------------------------------------------------------ M6 The Club
 S("dlg.m06_payout_table", "M6 o1. Sunday, the Arden's lobby bar. Rita behind the bar. Four women at the back table.",
   (RIT, "warm", "Sit down, sugar. Nobody makes a good decision standing up."),
