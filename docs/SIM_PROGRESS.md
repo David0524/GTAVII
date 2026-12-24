@@ -2687,3 +2687,72 @@ First unit to an off-peak call by the Flatiron, 60 runs or more each: 65 s at wo
 Still open: in thick traffic about 2-3% of car time is spent stopped partway across, and a car held like that for 8 s still eases over without rolling (roughly 0.4% of car time).
 
 **vs GTA V:** its traffic mostly stops dead for sirens. Here drivers make room by where they are, as New York drivers do.
+
+## Reasons to be somewhere
+
+Before this, 60-94% of the people within 60 m were simply walking through, and 1-4% had stopped for a reason of their own. `src/sim/linger.ts` gives some of the same people one (nobody is added):
+
+- **At the wall:** reading the paper (`act:readPaper`, mostly mornings), smoking (`act:smoke`), leaning and watching the street (`act:lean`).
+- **Waiting for someone** (`act:waitSomeone`), and quite often someone comes: a walker heading their way stops, the two talk (`act:talk`), and they walk on together. Others give up and leave alone.
+- **How many:** 5% at night, 8% in the morning rush, 14% at lunch, 15% in the evening. In view they walk over to the wall; out of view they are simply there.
+- **Where not:** a sidewalk with less than 2 m to walk on, a doorway, a cutscene's shot, within 8 m of an active mission marker.
+
+The crowd renderer already draws all of these by name.
+
+**In the rain** (`setRain(0..1)`, eased by weather): people without an umbrella walk faster and a few jog; some stand in by the shopfronts (`act:shelter`) and go when it eases. Three people in five own
+an umbrella and put it up at their own point (`PedView.umbrella`). Cars drive up to 18% slower. Not done: standing exactly under the awnings (that needs their positions).
+
+**vs RDR2 / GTA V:** RDR2's townspeople each have a day, and GTA V places its loiterers by hand. Ours are passers-by who stop, so it works on every block in the city, but nobody has a whole day of their own yet.
+
+## Smaller things in the same step
+
+- **People hailing a cab stay at the kerb.** Passers-by nudged them inward and they never stepped back, so two or three could wall off a side street. Held-up walkers on W 22nd: 3.1% to 0.7%.
+- **A delivery driver** with an ambulance stuck behind his truck now runs to the cab and pulls off. Before, the truck could leave without him, and the ambulance hit him in the road.
+- **Customers no longer cut through a building's corner** to join a cart's queue.
+- **Feld loft** (interiors): `garment_worker` and `presser`, 08:00-17:30, 18 to 21 of 23 machines worked; within the cap on phones.
+- **`setKerbBlocks`** for things standing in a parking lane (weather's steam stacks): no parking and no pulling in within 4 m.
+- **E 23rd's fenced lot** (building 2814): no doorways, window shopping or deliveries there.
+
+## One minute of 23rd St, filmed
+
+From the south sidewalk at eye height, 14:00, high quality. Cars pull up in line, wait out the red and move off in order; a truck, a bus and an ice-cream truck pass or stop as they should. In the logged
+positions no car within 45 m moved more than 11 degrees off its nose. No cab pulled in to the kerb during that minute, so that move has only been checked in numbers.
+
+## A block that dislikes you shows it (and the tackle, filmed)
+
+- **Talk rate.** An ordinary passer-by speaks one time in twelve (8%), whether the block likes the player, dislikes him or he looks
+  wanted, hurt, dressed up or has just driven badly. Never more than two voices near the player within 4 s. Someone who saw the player
+  do harm speaks at once if it was in the last 20 s, afterwards one time in four.
+- **What the others do.** On a disliked block, or when the player is wanted, people coming his way look, three in four step aside
+  (a metre and a half), and a few cross the street in mid-block well before they meet. Each person once a minute. In 5.5 minutes up and
+  down 23rd: 74-116 looked, 57-94 stepped aside, 0-3 crossed; 11-25 lines in all.
+- **Bumps.** Brushing past someone used to count against the player with the whole block and everyone within 8 m, so an ordinary walk
+  through a rush-hour crowd ended at a reputation of -7 to -22. Now only the person bumped minds. Knocking someone down still counts.
+- **The tackle with a bag, filmed** (browser, small time steps): the bag falls and stays where it lands, she slides, lies flat, gets
+  up. A passer-by no longer stops right up against someone on the ground. She walks off without her bag: open, with crowd.
+- **Seen in the pictures of people standing about:** act names reach the bodies near the camera, but there is no newspaper in the
+  reader's hands yet (crowd), and `lean` leans on air: the walking strip ends 0.3 m or more short of the wall.
+
+**vs GTA V / VI / RDR2:** GTA V's passers-by insult you at random whatever you did; RDR2's remember, and step aside or lower their
+eyes. This is now nearer RDR2: most reactions are seen, few are spoken. Still behind RDR2: no one greets by name, and no one tells
+the next person what you did.
+
+## The game's own people, and real cabs
+
+- **The game had no moving cabs.** `content/npc_archetypes/cab_driver.json` replaces my cab driver and names his prop "cab
+  (vehicle_role.cab)"; the reader wanted exactly "cab", so every cabbie drove a plain car (exteriors found it too). Props are now
+  matched by word ("box truck" gives a truck), and what a game file leaves out stays the built-in's (pace, patience, hailing, vehicle,
+  a driver's share of the traffic).
+- **The gate runs with the game's 110 people files.** Until now it only ever used the built-ins, so crowd figures above this section
+  come from a slightly different crowd. New check: cabs are 12% or more of the traffic at 23rd St and at least three stop in 4 minutes.
+- **Share of moving vehicles that are cabs** (seed 7): 29-41% by day and evening, 42-66% at 4 am, when the total falls from about 130
+  to 60. Never seen moving on their own: bicycles, motorcycles, patrol cars. Trucks are too many on W 23rd at 23:00 (24%).
+- **A bag knocked out of someone's hand** (`sim.bagDropped(pedId, x, z)` from the renderer): back on their feet they step over and
+  pick it up (`act:pickUp`, 1.6 s, then `pedPickedUp`); someone running or on a job leaves it (`pedLeftBag`). `PedView.dropped`.
+- **The 45 ms frame at the first ambulance is 12 ms:** parking slots' unchanging part is worked out a street a step, ahead of time.
+  The street is identical with and without it.
+- **Smaller:** always a delivery somewhere near on a working day; a stray dog keeps off the roadway at corners; `lean` is gone (they
+  leaned on air); rain clothes only in rain.
+
+**vs GTA V / VI / RDR2:** cabs stopping for hailers, blocking a lane and leaving is what makes GTA V's streets feel used; we had it built
+and switched off by a file. Still behind: no patrol cars passing by, no cyclists.

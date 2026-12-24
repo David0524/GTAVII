@@ -413,6 +413,8 @@ export class Driving {
     v.on('destroyed', () => this.emit('destroyed', { vehicleId: v.id }));
   }
 
+  /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
+  talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
   private chase(dt: number, cam: THREE.PerspectiveCamera) {
     const v = this.car!.v, p = v.object.position;
     this.fwd.set(0, 0, -1).applyQuaternion(v.object.quaternion); this.fwd.y = 0; this.fwd.normalize();
@@ -423,7 +425,8 @@ export class Driving {
     const hit = this.d.physics.ray(p.x, roofY, p.z, dx / L, dy / L, dz / L, L, v.body.collider(0) as RAPIER.Collider);
     if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
     const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + 1.1;
-    const k = this.camInit ? 1 - Math.exp(-dt * 6) : 1;
+    if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
+    const k = this.camInit ? 1 - Math.exp(-dt * (this.talk ? 3 : 6)) : 1;
     this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9) : 1); this.camInit = true;
     cam.position.copy(this.camPos); cam.lookAt(this.camLook);
   }

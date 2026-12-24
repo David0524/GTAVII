@@ -3,6 +3,7 @@
  * vertex carries an albedo, a pattern id and a parameter. Colours come from 1970s interiors as
  * photographed and from STYLE_GUIDE §2 (warm, chalky, nothing pristine).
  */
+/** Plain: variant 0 paint on wood and metal, 1 painted plaster (cracks, patches, flakes on High). */
 /** Pattern param convention: integer part = variant, fractional part = scale (0 = pattern default). */
 export const enum Pat {
   Plain = 0, Checker = 1, HexTile = 2, Planks = 3, Linoleum = 4, Terrazzo = 5, Wallpaper = 6, SubwayTile = 7,
@@ -32,10 +33,10 @@ export const M = {
   carpetGreen: m('#3e4a32', Pat.Carpet, 1, 0.5),
   tar: m('#2a2624', Pat.Tar, 0, 0.6),
   // walls
-  plasterCream: m('#cdbf9f', Pat.Plain, 0, 0.45),
-  plasterGreen: m('#8f9a7a', Pat.Plain, 0, 0.5),
-  plasterBlue: m('#8c9aa0', Pat.Plain, 0, 0.5),
-  plasterYellow: m('#c8b273', Pat.Plain, 0, 0.5),
+  plasterCream: m('#cdbf9f', Pat.Plain, 1, 0.45),
+  plasterGreen: m('#8f9a7a', Pat.Plain, 1, 0.5),
+  plasterBlue: m('#8c9aa0', Pat.Plain, 1, 0.5),
+  plasterYellow: m('#c8b273', Pat.Plain, 1, 0.5),
   dadoTenement: m('#c7bc98', Pat.Dado, 0, 0.65), // institutional two-tone: brown-green below, cream above
   dadoHall: m('#cfc4a2', Pat.Dado, 1, 0.55),
   wallpaper: m('#a8906a', Pat.Wallpaper, 0, 0.5),
@@ -52,7 +53,7 @@ export const M = {
   // ceilings
   tin: m('#d4ccb7', Pat.TinCeiling, 0, 0.5),
   acoustic: m('#d6d1c3', Pat.AcousticTile, 0, 0.45),
-  ceilingPlaster: m('#d2c8b0', Pat.Plain, 0, 0.55),
+  ceilingPlaster: m('#d2c8b0', Pat.Plain, 1, 0.55),
   // furniture
   wood: m('#6a4529', Pat.Wood, 0, 0.35),
   woodDark: m('#3e2818', Pat.Wood, 0, 0.35),
