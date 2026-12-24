@@ -20,7 +20,8 @@
    "windows": "Double-hung sash (two-over-two originally), one per bay",
    "cornice": "Wood: flat frieze and brackets, dark",
    "base": "Corner store with signs on both streets (one reads 'GROCERY' in small view)",
-   "architect": "not known"
+   "architect": "not known",
+   "april1973": "painted cream; black iron fire escapes; dark cornice (color photo of April 1973)"
   },
   "sides": "Party walls.",
   "shops1974": [
@@ -47,6 +48,14 @@
     "date": "2020 or 2021",
     "shows": "524 to 536",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:PORT_AUTHORITY_-_NARA_-_549853.jpg",
+    "archive": "US National Archives, Documerica, Dan McCoy",
+    "callNumber": "NARA 549853",
+    "date": "April 1973",
+    "shows": "Color, north along Ninth Avenue from about W 39th: the terminal's west end with its concrete frame, three ramps over the avenue, the houses 524 to 536 Ninth at the right",
+    "rights": "public domain"
    }
   ],
   "records": [
@@ -56,23 +65,16 @@
     "page": "22"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
    "Whether Mabuhay was there in 1974",
    "When it was painted"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays on the avenue, no fire escape. Real: 4 stories, 3 bays, fire escape, bracketed wood cornice.",
+  "verdictWhy": "Game: 3 stories, 2 bays on the avenue, no fire escape. Real: 4 stories, 3 bays, fire escape, bracketed wood cornice. Wall in April 1973: painted cream.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
-  "today": {
-   "wall": "dark gray paint over brick",
-   "trim": "white lintels and sills, black cornice",
-   "note": "Paint is later: pale in the 1980s.",
-   "seenIn": "Image 10, page 76",
-   "light": "overcast day"
-  },
   "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
@@ -95,7 +97,8 @@
    "windows": "Double-hung sash (two-over-two originally), one per bay",
    "cornice": "Wood: flat frieze and brackets, dark",
    "base": "Sign 'ORIENTAL FOOD' over a striped awning",
-   "architect": "not known"
+   "architect": "not known",
+   "april1973": "painted cream; black iron fire escapes; dark cornice (color photo of April 1973)"
   },
   "sides": "Party walls.",
   "shops1974": [
@@ -119,6 +122,14 @@
     "date": "1983-88",
     "shows": "Upper floors, sign and awning",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:PORT_AUTHORITY_-_NARA_-_549853.jpg",
+    "archive": "US National Archives, Documerica, Dan McCoy",
+    "callNumber": "NARA 549853",
+    "date": "April 1973",
+    "shows": "Color, north along Ninth Avenue from about W 39th: the terminal's west end with its concrete frame, three ramps over the avenue, the houses 524 to 536 Ninth at the right",
+    "rights": "public domain"
    }
   ],
   "records": [
@@ -128,14 +139,14 @@
     "page": "22"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "Shop in 1974",
    "When the paint came off or went on",
    "The form puts the fire escape on the north bay of both 524 and 526 and says they connect, which cannot be; the photo shows it on the south bay of 526"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, fire escape. Real: 4 stories, 3 bays, wood cornice.",
+  "verdictWhy": "Game: 3 stories, 2 bays, fire escape. Real: 4 stories, 3 bays, wood cornice. Wall in April 1973: painted cream.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -160,7 +171,8 @@
    "windows": "Double-hung sash (two-over-two originally), one per bay",
    "cornice": "Sheet metal with scrolled brackets and a paneled frieze",
    "base": "White sign reading 'GROCERY' with beer and soda lettering; old metal cornice over the door (form)",
-   "architect": "not known"
+   "architect": "not known",
+   "april1973": "painted cream; black iron fire escapes; dark cornice (color photo of April 1973)"
   },
   "sides": "Party walls.",
   "shops1974": [
@@ -179,6 +191,14 @@
     "date": "1983-88",
     "shows": "Whole front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:PORT_AUTHORITY_-_NARA_-_549853.jpg",
+    "archive": "US National Archives, Documerica, Dan McCoy",
+    "callNumber": "NARA 549853",
+    "date": "April 1973",
+    "shows": "Color, north along Ninth Avenue from about W 39th: the terminal's west end with its concrete frame, three ramps over the avenue, the houses 524 to 536 Ninth at the right",
+    "rights": "public domain"
    }
   ],
   "records": [
@@ -188,12 +208,12 @@
     "page": "23"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "Shop in 1974 (C. Spina Victory pastry shop in 1937)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, buff. Real: 4 stories, 3 bays, fire escape, metal cornice.",
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape, buff. Real: 4 stories, 3 bays, fire escape, metal cornice. Wall in April 1973: painted cream.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -218,7 +238,8 @@
    "windows": "Double-hung sash (two-over-two originally), one per bay",
    "cornice": "Sheet metal with scrolled brackets and a paneled frieze",
    "base": "Wide white sign beginning 'ORIENTAL' over the store",
-   "architect": "not known"
+   "architect": "not known",
+   "april1973": "painted cream; black iron fire escapes; dark cornice (color photo of April 1973)"
   },
   "sides": "Party walls.",
   "shops1974": [
@@ -245,6 +266,14 @@
     "date": "2020 or 2021",
     "shows": "524 to 536",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:PORT_AUTHORITY_-_NARA_-_549853.jpg",
+    "archive": "US National Archives, Documerica, Dan McCoy",
+    "callNumber": "NARA 549853",
+    "date": "April 1973",
+    "shows": "Color, north along Ninth Avenue from about W 39th: the terminal's west end with its concrete frame, three ramps over the avenue, the houses 524 to 536 Ninth at the right",
+    "rights": "public domain"
    }
   ],
   "records": [
@@ -254,22 +283,15 @@
     "page": "23"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
    "Shop in 1974 (New World's Food Market, fruit and vegetables, in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, metal cornice.",
+  "verdictWhy": "Game: 3 stories, 2 bays, no fire escape. Real: 4 stories, 3 bays, fire escape, metal cornice. Wall in April 1973: painted cream.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
-  "today": {
-   "wall": "orange paint over brick",
-   "trim": "black cornice",
-   "note": null,
-   "seenIn": "Image 10, page 76",
-   "light": "overcast day"
-  },
   "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
@@ -292,7 +314,8 @@
    "windows": "Double-hung sash",
    "cornice": "Pressed metal with a table of paired small arches, dentils and egg-and-dart",
    "base": "Two shop signs: one with 'Philippine Food Center', one 'JB FISH'; house door between",
-   "architect": "George Keister"
+   "architect": "George Keister",
+   "april1973": "bare dark red-brown brick, stone trim painted dark; black iron fire escapes; dark cornice (color photo of April 1973)"
   },
   "sides": "Party walls.",
   "shops1974": [
@@ -324,6 +347,14 @@
     "date": "2020 or 2021",
     "shows": "524 to 536",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:PORT_AUTHORITY_-_NARA_-_549853.jpg",
+    "archive": "US National Archives, Documerica, Dan McCoy",
+    "callNumber": "NARA 549853",
+    "date": "April 1973",
+    "shows": "Color, north along Ninth Avenue from about W 39th: the terminal's west end with its concrete frame, three ramps over the avenue, the houses 524 to 536 Ninth at the right",
+    "rights": "public domain"
    }
   ],
   "records": [
@@ -333,22 +364,15 @@
     "page": "23"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
    "Which shops were there in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 2 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice.",
+  "verdictWhy": "Game: 4 stories, 2 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice. Wall in April 1973: bare dark red-brown brick, stone trim painted dark.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
-  "today": {
-   "wall": "orange-red paint over brick",
-   "trim": "the same color; corbelled cornice",
-   "note": null,
-   "seenIn": "Image 10, page 76",
-   "light": "overcast day"
-  },
   "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
@@ -371,7 +395,8 @@
    "windows": "Double-hung sash",
    "cornice": "Pressed metal with a table of paired small arches, dentils and egg-and-dart",
    "base": "Sign 'VICTOR'S MEAT MARKET' (first letter cut off), one shutter down",
-   "architect": "George Keister"
+   "architect": "George Keister",
+   "april1973": "painted cream; black iron fire escapes; dark cornice (color photo of April 1973)"
   },
   "sides": "Party walls.",
   "shops1974": [
@@ -398,6 +423,14 @@
     "date": "2020 or 2021",
     "shows": "524 to 536",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:PORT_AUTHORITY_-_NARA_-_549853.jpg",
+    "archive": "US National Archives, Documerica, Dan McCoy",
+    "callNumber": "NARA 549853",
+    "date": "April 1973",
+    "shows": "Color, north along Ninth Avenue from about W 39th: the terminal's west end with its concrete frame, three ramps over the avenue, the houses 524 to 536 Ninth at the right",
+    "rights": "public domain"
    }
   ],
   "records": [
@@ -407,22 +440,15 @@
     "page": "24"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
    "Shop in 1974 (Pioneer Market or Pane's Sorrento Latticini in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 2 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice.",
+  "verdictWhy": "Game: 4 stories, 2 bays, fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice. Wall in April 1973: painted cream.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
-  "today": {
-   "wall": "dark red paint over brick",
-   "trim": "cream lintels, black cornice",
-   "note": null,
-   "seenIn": "Image 10, page 76",
-   "light": "overcast day"
-  },
   "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {
@@ -445,7 +471,8 @@
    "windows": "Double-hung sash",
    "cornice": "Pressed metal with a table of paired small arches, dentils and egg-and-dart",
    "base": "Shops, too dark to read",
-   "architect": "George Keister"
+   "architect": "George Keister",
+   "april1973": "painted cream; black iron fire escapes; dark cornice (color photo of April 1973)"
   },
   "sides": "Party walls.",
   "shops1974": [],
@@ -466,6 +493,14 @@
     "date": "2020 or 2021",
     "shows": "524 to 536",
     "rights": "not stated; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:PORT_AUTHORITY_-_NARA_-_549853.jpg",
+    "archive": "US National Archives, Documerica, Dan McCoy",
+    "callNumber": "NARA 549853",
+    "date": "April 1973",
+    "shows": "Color, north along Ninth Avenue from about W 39th: the terminal's west end with its concrete frame, three ramps over the avenue, the houses 524 to 536 Ninth at the right",
+    "rights": "public domain"
    }
   ],
   "records": [
@@ -475,22 +510,15 @@
     "page": "25"
    }
   ],
-  "confidence": "B",
+  "confidence": "A",
   "openQuestions": [
    "Shop in 1974 (The Poultry King in 1940)"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Game: 4 stories, 2 bays, no fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice.",
+  "verdictWhy": "Game: 4 stories, 2 bays, no fire escape, plain parapet. Real: 5 stories, 4 bays, fire escape on the middle bays, corbelled metal cornice. Wall in April 1973: painted cream.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer.",
-  "today": {
-   "wall": "tan paint over brick",
-   "trim": "black cornice",
-   "note": null,
-   "seenIn": "Image 10, page 76",
-   "light": "overcast day"
-  },
   "raised": "Still standing; the 1980s photo and the 2021 photo agree on stories, windows and cornice."
  },
  {

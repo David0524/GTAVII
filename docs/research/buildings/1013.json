@@ -1,0 +1,996 @@
+[
+ {
+  "lot": {
+   "1974": "1-1013-34",
+   "today": "1-1013-29"
+  },
+  "gameId": "416, 417",
+  "address": "592-594 Seventh Avenue, just south of W 42nd",
+  "name": null,
+  "built": null,
+  "demolished": "after the 1980s; tower of 2000",
+  "heightM": null,
+  "storeys": "about 11",
+  "footprint": null,
+  "use": "Offices over shops",
+  "front": {
+   "seventhAvenue": "Slim tall block of dark brown brick, about eight rows of single windows over a pale two-story shop front with a yellow sign, and an ornate pale crest of round shapes on the roof edge."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 34",
+    "date": "1983-88",
+    "shows": "Whole front, steep",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact place and width",
+   "Name and year"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has two plain blocks of 3 and 5 floors from W 41st to the corner. Real: a slim tower of about 11 stories stood just south of the low corner.",
+  "grade": 1,
+  "visibility": 0.076,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1013-29",
+   "today": "1-1013-29"
+  },
+  "gameId": 417,
+  "address": "582-584 Seventh Avenue, corner of W 41st",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open car park in the 1980s",
+  "front": {
+   "seventhAvenue": "Fenced car park against high bare walls with the marks of a house that was pulled down."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 29",
+    "date": "1983-88",
+    "shows": "The car park",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": null,
+  "grade": null,
+  "visibility": 0.055,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1013-35",
+   "today": "1-1013-29"
+  },
+  "gameId": 416,
+  "address": "200-204 West 42nd Street, corner of Seventh",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "2 or 3, hidden by signs",
+  "footprint": null,
+  "use": "Snack counters and a bar",
+  "front": {
+   "west42nd": "Nothing of the wall shows. Stacked signs from the shop line to about 15 m: a white picture board on the corner, a yellow one with a hot dog and a white sign on it, a dark one with the slanting neon word PIEL'S, a tall white PIZZA FLORENTINO board with a round red Coca-Cola sign under it. Over the sidewalk one unbroken red neon band: ...RAN, a second name, ...BAR, PIZZA."
+  },
+  "sides": null,
+  "shops1974": [
+   "1973: Pizza Florentino; a bar with red neon; Piel's and Coca-Cola signs"
+  ],
+  "changes": "By 1975 a tall upright Kentucky Fried Chicken sign hung here.",
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/481188",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 481188",
+    "date": "1973 (site caption)",
+    "shows": "Color, west along the street from Seventh: corner signs, New Amsterdam, Candler, the blank wall, Liberty",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/276498",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 276498",
+    "date": "1975 (site caption; Breakout is a film of 1975)",
+    "shows": "Color, west along the street from Seventh",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 35",
+    "date": "1983-88",
+    "shows": "The corner with later signs",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [
+   "Real name for the game: use narrative's names, not Piel's or Coca-Cola"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game shows a painted brick house of 3 floors with a drawn wall. Real in 1973: no wall to be seen, only stacked signs and a red neon band.",
+  "grade": 2,
+  "visibility": 0.076
+ },
+ {
+  "lot": {
+   "1974": "1-1013-37",
+   "today": "1-1013-29"
+  },
+  "gameId": 416,
+  "address": "about 206-212 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shops, a small cinema later",
+  "front": {
+   "west42nd": "Dark, nearly black three-story front with a plain cornice, broad windows on two floors, and in 1973 two long white sign bands, one under the roof and one over the second floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/481188",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 481188",
+    "date": "1973 (site caption)",
+    "shows": "Color, west along the street from Seventh: corner signs, New Amsterdam, Candler, the blank wall, Liberty",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 37",
+    "date": "1983-88",
+    "shows": "Front, steep",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/30/photos/515902",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 515902",
+    "date": "about 1978",
+    "shows": "New Amsterdam from the east, small",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [
+   "Exact numbers",
+   "Shops in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height fits (3 floors). Real: a dark front with two long white sign bands; the game has light painted brick.",
+  "grade": 2,
+  "visibility": 0.076
+ },
+ {
+  "lot": {
+   "1974": "1-1013-39",
+   "today": "1-1013-39"
+  },
+  "gameId": 3239,
+  "address": "214 West 42nd Street",
+  "name": "New Amsterdam Theater",
+  "built": "1902-03",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 10,
+  "footprint": null,
+  "use": "Cinema (no hardcore), offices above mostly empty",
+  "front": {
+   "west42nd": "Very narrow and tall, pale gray limestone. One wide middle bay of three-part windows between plain piers, richer toward a tiled roof with dormers. A tall carved arch behind the sign. The three lowest floors were stripped smooth in 1937.",
+   "eastWall": "Pale side wall high above its neighbor, painted MOVIE STREET OF THE WORLD for BEST and LATEST ENTERTAINMENT!, with two or three small windows cut in it. Still there in 1975.",
+   "sign": "Upright sign about four stories high, cream enamel panels, letters AMSTERDAM one under the other in brown-gold, a square white clock standing on top.",
+   "marquee": "Box with three white boards and black and red letters."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Restored 1995 to 1997.",
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/261626",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 261626",
+    "date": "1972 (site caption; the films shown are of 1972)",
+    "shows": "Color, from the north sidewalk looking southeast: signs of the New Amsterdam, Harris, Liberty, Empire, Roxy, betting shop",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/481188",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 481188",
+    "date": "1973 (site caption)",
+    "shows": "Color, west along the street from Seventh: corner signs, New Amsterdam, Candler, the blank wall, Liberty",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/276498",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 276498",
+    "date": "1975 (site caption; Breakout is a film of 1975)",
+    "shows": "Color, west along the street from Seventh",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 39",
+    "date": "1983-88",
+    "shows": "Front, steep",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/30/photos/515902",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 515902",
+    "date": "about 1978",
+    "shows": "New Amsterdam from the east, small",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Commission report LP-1026, New Amsterdam Theater, 1979",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1026.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Wording of the painted sign for the game: narrative decides"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Shape and height class are right. Missing in the game: the painted east wall, which is what one sees first from Seventh, and the cream upright sign with the clock on top. The stone is pale gray, not green-gray.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1013-40",
+   "today": "1-1013-40"
+  },
+  "gameId": 84,
+  "address": "216 West 42nd Street",
+  "name": "Cine 42 (from 1974)",
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 or 4 high, behind a screen",
+  "footprint": null,
+  "use": "Arcade until 1974, then a small cinema",
+  "front": {
+   "west42nd": "The whole upper front hidden by a flat gray screen; open lattice pattern in about 1978, a plain square grid in the 1980s. Small signs and a marquee below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/30/photos/515902",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 515902",
+    "date": "about 1978",
+    "shows": "New Amsterdam from the east, small",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 40",
+    "date": "1983-88",
+    "shows": "Straight on",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Notes on the street with every source: see 42nd_street_notes.md beside this file",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Opened 24 July 1974, or November 1974: sources disagree. In June it was an arcade or a building site.",
+   "Whether the screen was already up in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Size fits. The game has painted brick with windows; the real front was one blank screen.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1013-41",
+   "today": "1-1013-41"
+  },
+  "gameId": 2876,
+  "address": "218 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 8 high behind the panels (city tax record of today's building: 5)",
+  "footprint": null,
+  "use": "Shop below",
+  "front": {
+   "west42nd": "One tall flat face of tan panels in a square grid, no window at all, between 216 and the Candler Building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 41",
+    "date": "1983-88",
+    "shows": "Straight on",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 40",
+    "date": "1983-88",
+    "shows": "Its edge",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the panels were up in 1974",
+   "House number: the photo caption is cut off"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real in the 1980s: blank tan panels, clearly higher than 216. The game has 5 floors of brick with windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-1013-42",
+   "today": "1-1013-42"
+  },
+  "gameId": "5125, 5126, 5127",
+  "address": "220 West 42nd Street",
+  "name": "Candler Building",
+  "built": "1912-13",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "24 or 25",
+  "footprint": null,
+  "use": "Offices",
+  "front": {
+   "west42nd": "White terracotta and marble gone pale gray. A row of round arches two stories high at the foot with small columns; then plain wall with single windows in strong upright piers; arched windows and a hipped roof at the top.",
+   "sides": "The same white face on the sides above the neighbors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/261626",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 261626",
+    "date": "1972 (site caption; the films shown are of 1972)",
+    "shows": "Color, from the north sidewalk looking southeast: signs of the New Amsterdam, Harris, Liberty, Empire, Roxy, betting shop",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/481188",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 481188",
+    "date": "1973 (site caption)",
+    "shows": "Color, west along the street from Seventh: corner signs, New Amsterdam, Candler, the blank wall, Liberty",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 42",
+    "date": "1983-88",
+    "shows": "The tower from W 41st",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 41",
+    "date": "1983-88",
+    "shows": "Its lower wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Notes on the street with every source: see 42nd_street_notes.md beside this file",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Height in meters: take the city's survey figure for today's building, which is the same shaft"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game stops at 60.6 m and 15 floors; the city record has 25 and the photos show the tower far above its neighbors. The arches at the foot are missing.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1013-45",
+   "today": "1-1013-42"
+  },
+  "gameId": 796,
+  "address": "226 West 42nd Street",
+  "name": "Harris Theater",
+  "built": "1914",
+  "demolished": "inside 1997; front kept",
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Cinema: action films, double bills",
+  "front": {
+   "west42nd": "One narrow white stone front, three parts wide: in the middle a round-arched window three stories high right above the marquee, then two floors of paired windows with small balustrades; at each side a strip of single windows, one a floor; a green metal edge at the roof.",
+   "marquee": "Three-sided, white boards, the name HARRIS in red letters standing on top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/261626",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 261626",
+    "date": "1972 (site caption; the films shown are of 1972)",
+    "shows": "Color, from the north sidewalk looking southeast: signs of the New Amsterdam, Harris, Liberty, Empire, Roxy, betting shop",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 45",
+    "date": "1983-88",
+    "shows": "Straight on, best view",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Notes on the street with every source: see 42nd_street_notes.md beside this file",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Exact width: about 8 to 10 m by the photo"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game's Egyptian gateway stood nowhere on this block. Real: a narrow white stone front with one tall arched window. It also stood right beside the Candler; the game puts the house about 10 to 15 m too far west and draws it 30 m wide.",
+  "grade": 1,
+  "visibility": 0.059
+ },
+ {
+  "lot": {
+   "1974": "1-1013-46",
+   "today": "1-1013-12"
+  },
+  "gameId": 796,
+  "address": "228-232 West 42nd Street",
+  "name": "Playland, with signs of Hubert's Museum",
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 6 high, two rows of windows",
+  "footprint": null,
+  "use": "Penny arcade",
+  "front": {
+   "west42nd": "A great blank pale stucco wall, painted with old lettering (a telephone number), over one row of about twelve small plain windows and a darker second floor of broad windows.",
+   "signs": "One long line over the doors: HUBERTS MUSEUM, PLAYLAND in large letters framed with bulbs, HUBERTS MUSEUM."
+  },
+  "sides": null,
+  "shops1974": [
+   "Playland arcade; Hubert's signs still up in 1977"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/481188",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 481188",
+    "date": "1973 (site caption)",
+    "shows": "Color, west along the street from Seventh: corner signs, New Amsterdam, Candler, the blank wall, Liberty",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2661/photos/505206",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 505206",
+    "date": "1977",
+    "shows": "Playland, Hubert's Museum signs and the Liberty, black and white, straight on",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 46",
+    "date": "1983-88",
+    "shows": "The wall, steep",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "This is the largest plain surface on the south side and the game has a loft front with shops instead. Real: a pale blank wall over a row of small windows, with one long arcade sign.",
+  "grade": 2,
+  "visibility": 0.059
+ },
+ {
+  "lot": {
+   "1974": "1-1013-49",
+   "today": "1-1013-12"
+  },
+  "gameId": null,
+  "address": "234 West 42nd Street",
+  "name": "Liberty Theater",
+  "built": "1904",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 5 high, one bay",
+  "footprint": null,
+  "use": "Cinema: second runs of action films",
+  "front": {
+   "west42nd": "A slot barely wider than its marquee, between the blank wall and the Empire. Above the marquee a framed picture board under a small gable with the name LIBERTY; the old front behind it hardly shows. Three-sided marquee with bulbs along its edges."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "In summer 1972 a tall yellow upright sign with red letters hung here. In the 1973 and 1975 pictures it is gone and the gabled board is there: use the board.",
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/261626",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 261626",
+    "date": "1972 (site caption; the films shown are of 1972)",
+    "shows": "Color, from the north sidewalk looking southeast: signs of the New Amsterdam, Harris, Liberty, Empire, Roxy, betting shop",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/481188",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 481188",
+    "date": "1973 (site caption)",
+    "shows": "Color, west along the street from Seventh: corner signs, New Amsterdam, Candler, the blank wall, Liberty",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/276498",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 276498",
+    "date": "1975 (site caption; Breakout is a film of 1975)",
+    "shows": "Color, west along the street from Seventh",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2661/photos/505206",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 505206",
+    "date": "1977",
+    "shows": "Playland, Hubert's Museum signs and the Liberty, black and white, straight on",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 49",
+    "date": "1983-88",
+    "shows": "Straight on",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Notes on the street with every source: see 42nd_street_notes.md beside this file",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The game has no house for it between the Pharaoh (226) and the Gilded Lyre (236).",
+  "grade": 1,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1013-50",
+   "today": "moved west in 1998"
+  },
+  "gameId": 795,
+  "address": "236-242 West 42nd Street",
+  "name": "Empire Theater",
+  "built": "1912",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 4 high",
+  "footprint": null,
+  "use": "Cinema: second-run films",
+  "front": {
+   "west42nd": "Nearly square front of glazed tile blocks, pale gray with soot in 1972. One arch almost the full width of the middle with a window wall of small panes in it, thick panelled piers at both sides with a carved drop on each, a band of six windows over the arch, a deep cornice.",
+   "marquee": "Wide plain white boards on three sides, right across the arch."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/261626",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 261626",
+    "date": "1972 (site caption; the films shown are of 1972)",
+    "shows": "Color, from the north sidewalk looking southeast: signs of the New Amsterdam, Harris, Liberty, Empire, Roxy, betting shop",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 50",
+    "date": "1983-88",
+    "shows": "Straight on",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 49",
+    "date": "1983-88",
+    "shows": "Its east pier",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Notes on the street with every source: see 42nd_street_notes.md beside this file",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Exact width"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The idea of the front is right. The game draws it 15 m wide; the four house numbers mean about 23 to 25 m. Color: pale gray, not cream.",
+  "grade": 2,
+  "visibility": 0.034
+ },
+ {
+  "lot": {
+   "1974": "1-1013-53",
+   "today": "1-1013-12"
+  },
+  "gameId": 794,
+  "address": "244-248 West 42nd Street",
+  "name": "Roxy Burlesk and Joy 42nd; betting office",
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Burlesque and sex cinema, city betting office, lofts above",
+  "front": {
+   "west42nd": "Six-story loft front of gray-brown brick: in the middle groups of four windows, at each side single windows; a pale stone top floor. The second floor hidden behind a yellow-gold metal grid.",
+   "signs": "On the grid in 1972 four large cut-out painted figures of dancers. Below, a marquee with two tilted boards, ROXY BURLESK in red on yellow and JOY 42ND in blue on white, and at each side a round board: LIVE BURLESK ON STAGE, ADULT MOVIES AND SELECTED SHORTS. West of it a dark sign OFF-TRACK BETTING; red, white and blue bunting in 1972."
+  },
+  "sides": null,
+  "shops1974": [
+   "Roxy Burlesk / Joy 42nd (1971, 1972)",
+   "Off-Track Betting (1971, 1972)"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8429/photos/217147",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 217147",
+    "date": "1971 (site caption)",
+    "shows": "Roxy Burlesk, Joy 42nd and the betting shop, black and white",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/261626",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 261626",
+    "date": "1972 (site caption; the films shown are of 1972)",
+    "shows": "Color, from the north sidewalk looking southeast: signs of the New Amsterdam, Harris, Liberty, Empire, Roxy, betting shop",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 53",
+    "date": "1983-88",
+    "shows": "Straight on, best view",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [
+   "Exact width, about 18 to 20 m"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has an 11-story limestone loft 30 m wide and 46.7 m high. Real: six stories.",
+  "grade": 2,
+  "visibility": 0.078
+ },
+ {
+  "lot": {
+   "1974": "1-1013-55",
+   "today": "1-1013-12"
+  },
+  "gameId": null,
+  "address": "250-252 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "2, dark",
+  "footprint": null,
+  "use": "Bookshop and other shops",
+  "front": {
+   "west42nd": "Low black front with white sign boards; a BOOKS shop next to the Anco in about 1978. The bare side walls of the taller houses stand over it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/2960/photos/367852",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 367852",
+    "date": "1978 to 1979 (Superman on the marquee)",
+    "shows": "The Anco straight on, black and white",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 55",
+    "date": "1983-88",
+    "shows": "Straight on",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Shops in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The game runs its 11-story loft (794) right up to the Anco. Real: a two-story gap in the row.",
+  "grade": 1,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1013-57",
+   "today": "1-1013-57"
+  },
+  "gameId": 813,
+  "address": "254 West 42nd Street",
+  "name": "Anco Theater",
+  "built": "1904, front replaced about 1940",
+  "demolished": "1997",
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Cinema: old films, cheap",
+  "front": {
+   "west42nd": "A windowless box of plain pale stucco.",
+   "marquee": "Large three-sided marquee with chequered edges and bulbs, the letters ANCO on a board standing on top; along the lower edge COOLED BY REFRIGERATION (1978)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/2960/photos/367852",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 367852",
+    "date": "1978 to 1979 (Superman on the marquee)",
+    "shows": "The Anco straight on, black and white",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2960/photos/193641",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 193641",
+    "date": "1978",
+    "shows": "Marquee from the west, along the street",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Notes on the street with every source: see 42nd_street_notes.md beside this file",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Very close: a hacked, painted front. Real: not bricked-up windows and scars but one smooth stucco face with nothing on it.",
+  "grade": 2,
+  "visibility": 0.061
+ },
+ {
+  "lot": {
+   "1974": "1-1013-59",
+   "today": "1-1013-7501"
+  },
+  "gameId": "3963, 3962",
+  "address": "Southeast corner of Eighth Avenue and W 42nd",
+  "name": "Franklin Savings Bank, old building",
+  "built": "1901, enlarged 1926",
+  "demolished": "late 1974 or after: the decision was announced on 5 August 1974",
+  "heightM": null,
+  "storeys": "1 tall hall, about 15 m or more",
+  "footprint": null,
+  "use": "Empty bank",
+  "front": {
+   "corner": "Temple front of pale granite: rows of deep-cut blocks, a door with columns under a small pediment, very tall round-arched windows with bronze grilles on both streets, a heavy cornice with a balustrade. The 1926 part along Eighth has two more great arches and a set-back upper floor with a row of small arches."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "http://daytoninmanhattan.blogspot.com/2013/03/the-lost-franklin-savings-bank-42nd-st.html",
+    "archive": "Daytonian in Manhattan",
+    "callNumber": "pictures in the article",
+    "date": "early 1900s and 1925",
+    "shows": "Both fronts",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/2960/photos/482881",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 482881",
+    "date": "1953 (site caption)",
+    "shows": "At the right edge the bank's great arch, in color: pale gray-tan stone",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Tony Smull, shown by Vintage Everyday",
+    "callNumber": "caption: Eighth Avenue at 41st facing northeast, 1978",
+    "date": "1978",
+    "shows": "The corner is an open car park with painted walls round it",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Tom Miller, The Lost Franklin Savings Bank, citing the New York Times",
+    "link": "http://daytoninmanhattan.blogspot.com/2013/03/the-lost-franklin-savings-bank-42nd-st.html",
+    "page": "web"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "One reader's comment on Cinema Treasures says it went in the 1960s; the newspaper date is the better source. No photo of 1970 to 1974 found."
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a two-story strip on 42nd and a 4-story house on the corner. Real in summer 1974, most likely: the old bank, a granite temple, closed and about to go.",
+  "grade": 1,
+  "visibility": 0.074
+ },
+ {
+  "lot": {
+   "1974": "1-1013-1, 2, 6",
+   "today": "1-1013-7501"
+  },
+  "gameId": "3962, 1310",
+  "address": "622-642 Eighth Avenue, east side toward W 41st",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Rubble and open car park in the 1980s",
+  "front": {
+   "eighthAvenue": "Cleared ground and parked cars, with the back walls of the 42nd Street houses behind."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 1",
+    "date": "1983-88",
+    "shows": "640 Eighth",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 2",
+    "date": "1983-88",
+    "shows": "642 Eighth",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 6",
+    "date": "1983-88",
+    "shows": "Car park",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01013/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1013 lot 12",
+    "date": "1983-88",
+    "shows": "W 41st side, car park",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What stood here in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": null,
+  "grade": null,
+  "visibility": 0.152,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

@@ -1,0 +1,346 @@
+[
+ {
+  "lot": {
+   "1974": "block between W 40th and W 41st, Eighth to Ninth; lot number not found",
+   "today": "the same, joined with 1-1032-29"
+  },
+  "gameId": 3842,
+  "address": "Eighth to Ninth Avenue, W 40th to W 41st",
+  "name": "Port Authority Bus Terminal",
+  "built": "1949-50; parking decks and ramps 1960-63",
+  "demolished": null,
+  "heightM": "19.8 to the old roof (65 ft); decks above it, not measured",
+  "storeys": "4, with open parking decks above",
+  "footprint": "61 by 244 m (200 by 800 ft)",
+  "use": "Bus terminal",
+  "front": {
+   "eighthAvenue": "Golden buff brick in three steps. In front two flat wings, each with one long band of windows; between them a tall curved wall with PORT AUTHORITY BUS TERMINAL in raised metal letters; in its middle a tall white panel with five narrow upright windows and a round clock; a flat canopy over the doors. Shops with awnings in the wings.",
+   "west41st": "A long flat brick wall, 244 m. Upper wall blank; about two thirds up one row of small, wide windows, evenly spaced, the whole length; below them larger openings and doors at the street (aerial photo of the early 1950s). No ornament.",
+   "decks": "Above the brick stand the parking decks of 1960 to 1963: three or four open levels with solid pale concrete edges, on large concrete columns that flare toward the top, standing outside the old walls. Thin lamp posts on the top level. Seen from W 39th through gaps in the block.",
+   "ninthAvenue": "April 1973: plain tan-red brick with two small windows; a tall square concrete post up the wall every bay, joined by concrete beams, carrying the decks; ramps leave above."
+  },
+  "sides": "Three ramps cross Ninth Avenue one over the other: the top one, for cars, has a high smooth concrete edge on a deep steel beam; the two below, for buses, have dark steel beams and open rails. Buses stand on them.",
+  "shops1974": [],
+  "changes": "Work on the wing to W 42nd and the steel lattice front was announced in 1975 and opened in 1979. Nothing of it stood in 1974.",
+  "photos": [
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:PORT_AUTHORITY_-_NARA_-_549853.jpg",
+    "archive": "US National Archives, Documerica, Dan McCoy",
+    "callNumber": "NARA 549853",
+    "date": "April 1973",
+    "shows": "Color, north along Ninth Avenue from about W 39th: the terminal's west end with its concrete frame, three ramps over the avenue, the houses 524 to 536 Ninth at the right",
+    "rights": "public domain"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 14",
+    "date": "1983-88",
+    "shows": "Behind the car park: the decks from W 39th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 28",
+    "date": "1983-88",
+    "shows": "The decks again, with a concrete column down to the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "http://newark-path-manhattan.blogspot.com/2012/09/nj-ny-port-authority-bus-terminal-on_20.html",
+    "archive": "reproduced on the page linked",
+    "callNumber": "",
+    "date": "early 1950s",
+    "shows": "Aerial view: whole roof, Eighth Avenue front and the full W 41st side",
+    "rights": "not stated; study only"
+   },
+   {
+    "link": "https://dev.failedarchitecture.com/?p=6713",
+    "archive": "reproduced on the page linked",
+    "callNumber": "",
+    "date": "early 1950s",
+    "shows": "Color postcards and views of the Eighth Avenue front",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Port Authority Bus Terminal: dates, size, decks, wing of 1979",
+    "link": "https://en.wikipedia.org/wiki/Port_Authority_Bus_Terminal",
+    "page": "web"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Height of the decks",
+   "W 41st side in a photo of the 1970s",
+   "Whether the 1950s front on Eighth was hidden by signs in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game's map outline is the building after 1979, across W 41st to W 42nd. In 1974 it ended at W 41st, and it had parking decks on concrete posts above the brick.",
+  "grade": 1,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1032-29 and others",
+   "today": "1-1032-29"
+  },
+  "gameId": 3842,
+  "address": "Southwest corner of W 42nd and Eighth, W 41st to W 42nd",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 (early 1950s)",
+  "footprint": null,
+  "use": "Shops in old houses in the early 1950s; bought by the Port Authority; later an open car park",
+  "front": {
+   "eighthAvenue, early 1950s": "From W 41st: a three-story brick house, three windows wide, dark cornice; a lower three-story one, three windows, with a RIVAL shoe sign; a white three-story one, six windows; then a low stretch with a large sign board; then more old houses to the corner.",
+   "behind, early 1950s": "A big loft block about eight stories high with a bare pale side wall toward Eighth."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "http://newark-path-manhattan.blogspot.com/2012/09/nj-ny-port-authority-bus-terminal-on_20.html",
+    "archive": "reproduced on the page linked",
+    "callNumber": "",
+    "date": "early 1950s",
+    "shows": "Aerial view, right-hand lower corner",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Jordan Hruska, history of the terminal, quoting the New York Times of 1977: the wing was built on an open parking lot",
+    "link": "http://www.jordanhruska.com/port-authority-terminal-history",
+    "page": "web"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "When the houses went. The city's demolition records or a photo of 1965 to 1975 would settle it."
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has the wing of 1979. What stood on the Eighth Avenue edge in summer 1974 is not proven: old houses in the early 1950s, open car park by the time the wing was begun (1975).",
+  "grade": 1,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1032-48",
+   "today": "1-1032-48"
+  },
+  "gameId": 4472,
+  "address": "330 West 42nd Street",
+  "name": "McGraw-Hill Building",
+  "built": "1931",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 33,
+  "footprint": null,
+  "use": "Offices (sold in late 1974)",
+  "front": {
+   "all": "Blue-green glazed tile in unbroken bands between bands of windows, stepping back several times on the east and west; metal strips at the foot."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos/276498",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 276498",
+    "date": "1975 (site caption; Breakout is a film of 1975)",
+    "shows": "Color, west along the street from Seventh",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 48",
+    "date": "1983-88",
+    "shows": "Lower floors, steep",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [
+   "Letters on the roof in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": null,
+  "today": {
+   "wall": "blue-green tile, darker blue-green at a distance",
+   "trim": "pale window bands",
+   "note": "read from the 1975 color photo",
+   "seenIn": "Cinema Treasures photo 276498",
+   "light": "one picture, gray day"
+  },
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1032-54",
+   "today": "1-1032-54"
+  },
+  "gameId": null,
+  "address": "338-346 West 42nd Street",
+  "name": null,
+  "built": "1951 (city tax record)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "west42nd": "Flat pale concrete or stucco front with wide steel windows in long groups, garage doors at the street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 54",
+    "date": "1983-88",
+    "shows": "From the west",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": null,
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1032-4 to 162",
+   "today": "the same"
+  },
+  "gameId": null,
+  "address": "566-580 Ninth Avenue, W 41st to W 42nd",
+  "name": null,
+  "built": "19th century (the tax record's 1910 is not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shops, flats above",
+  "front": {
+   "ninthAvenue": "One even row of like four-story houses, three windows each, under one dark cornice line. By the 1980s alternately painted white and left dark brick; fire escapes on some."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 4",
+    "date": "1983-88",
+    "shows": "570",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0103.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 103",
+    "date": "1983-88",
+    "shows": "568",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 64",
+    "date": "1983-88",
+    "shows": "572",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 63",
+    "date": "1983-88",
+    "shows": "574",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0162.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 162",
+    "date": "1983-88",
+    "shows": "576",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 61",
+    "date": "1983-88",
+    "shows": "578-580, corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "566 at the corner of W 41st was replaced by a concrete building in 1979"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": null,
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1032-101",
+   "today": "1-1032-101"
+  },
+  "gameId": null,
+  "address": "355 West 41st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "west41st": "Red-orange brick tenement, four windows, iron fire escape in the middle, metal cornice. Beside it a five-story brick loft with wide windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01032/0101.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1032 lot 101",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": null,
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]
