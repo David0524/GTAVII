@@ -26,8 +26,8 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   ventpark: { at: [297, 1.7, -925], to: [297, 3, -955] },
   avenue: { at: [-20, 1.7, -70], to: [-14, 13, -230] },       // up Fifth
   sunset: { at: [-16, 1.7, -31], to: [-90, 12, -31] },        // west down 23rd
-  // the Flatiron from the traffic island north of it, off everyone's path
-  flatiron: { at: [3.5, 1.7, -78], to: [6, 26, 0] },
+  // the Flatiron from inside the park's south-west railing, off everyone's path
+  flatiron: { at: [25.5, 1.75, -63], to: [7, 22, 0] },
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));

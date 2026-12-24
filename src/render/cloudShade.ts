@@ -25,7 +25,7 @@ const sunAt = uniform(new THREE.Vector3(0, 1, 0)), DECK = 900;
  *  what slid over the sun. x how much of the sky behind they hide, y what light comes through, z how much sun disc is left, w their relief.
  *  They fade into the photographed sky some 25 degrees away from the sun. */
 export const cloudAtSun = (d: any): any => Fn(() => {
-  const out: any = vec4(0, 1, 1, 0.5).toVar(), near: any = smoothstep(0.9, 0.985, dot(d, sunAt as any)).mul(smoothstep(0.1, 0.22, (sunAt as any).y)).mul(smoothstep(0.06, 0.16, d.y)).toVar();
+  const out: any = vec4(0, 1, 1, 0.5).toVar(), near: any = smoothstep(0.9, 0.985, dot(d, sunAt as any)).mul(smoothstep(0.26, 0.42, (sunAt as any).y)).mul(smoothstep(0.06, 0.16, d.y)).toVar();
   If((depth as any).greaterThan(0.001).and(near.greaterThan(0.001)), () => {
     const g: any = cameraPosition.xz.add(d.xz.div(max(d.y, 0.06)).sub(slant as any).mul(DECK)).sub(vec2(slant as any).mul(cameraPosition.y)).add(slide as any).toVar();
     let ragged: any = float(0); ([[95, 0.45], [43, 0.28], [19, 0.16], [8.5, 0.09], [4, 0.05]] as const).forEach(([l, a], k) => { ragged = ragged.add((mx_noise_float as any)(g.div(l).add(k * 7.3)).mul(a)); });
