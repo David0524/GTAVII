@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { groundAt } from '../src/render/gi/format';
 import { atlasOf, relight, sampleAtlas } from '../src/render/gi/relight';
 import { LightFile } from '../src/render/gi/unpack';
-import { blend, BOXES, fillBoxes, latticeOf, placeAt, RADIUS, refineWalls, sampleBox, sampleGround, TEX, type Block, type BoxName } from '../src/render/gi/window';
+import { blend, BOXES, fillBoxes, latticeOf, Lead, placeAt, RADIUS, refineWalls, sampleBox, sampleGround, TEX, type Block, type BoxName } from '../src/render/gi/window';
 
 const open = async (f: string, m: number) => { const b = fs.readFileSync(`public/data/gi/${f}`); return LightFile.open(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, m); };
 const block = (f: LightFile): Block => ({ header: f.header, rec: f.rec, ground: f.ground });
@@ -59,8 +59,18 @@ test('a full file blends in: the far box keeps its light, near columns appear by
   for (const [x, z] of [[-40, -30], [10, -60], [60, -90]]) { const a = g(x, z, from), b = g(x, z, full), c = g(x, z, to); assert.ok(Math.abs(Math.log2(a / b)) < 0.6, `coarse walls ${a} against ${b}`); assert.ok(c > Math.min(a, b) * 0.94 && c < Math.max(a, b) * 1.06); assert.ok(Math.abs(sampleBox(to, BOXES.near, x, 1.4, z, [0, 1, 0])[1] - sampleBox(full, BOXES.near, x, 1.4, z, [0, 1, 0])[1]) < 1e-6); }
   assert.equal(to[(((((-40 % 256) + 256) % 256) * TEX.h + TEX.groundNear) * TEX.w + 5) * 4 + 1], 128);
 });
-test('beyond the walls box the 8 m walls agree with the 4 m ones; every box holds its radius with a move under way at 50 km/h', () => {
+test('beyond the walls box the 8 m walls agree with the 4 m ones; every box holds its radius with a move under way', () => {
   const t = new Uint8Array(size); fillBoxes(src, placeAt(0, -40), L, t); const d = pts.map(([x, z]) => Math.log2((sampleBox(t, BOXES.high, x, 24, z, [1, 0, 0])[1] + 0.01) / (sampleBox(t, BOXES.walls, x, 24, z, [1, 0, 0])[1] + 0.01))).sort((a, b) => a - b);
   assert.ok(Math.abs(d[d.length >> 1]) < 0.15, `median ${d[d.length >> 1]} stops`);
-  for (const n of Object.keys(RADIUS) as BoxName[]) assert.ok(RADIUS[n] <= (BOXES[n].dims[0] * BOXES[n].cell[0]) / 2 - 24 - 13 - 2, n);
+  for (const n of Object.keys(RADIUS) as BoxName[]) assert.ok(RADIUS[n] <= (BOXES[n].dims[0] * BOXES[n].cell[0]) / 2 - 54, n);
+});
+test('driving, braking and turning at up to 80 km/h, the boxes always hold what is used of them', () => {
+  const l = new Lead(), dt = 1 / 60, took = Math.round((0.6 + 451 / 7 / 60) * 60); let x = 0, z = 0, place = placeAt(0, 0), next: ReturnType<typeof placeAt> | null = null, left = 0, worst = 1e9; l.move(0, 0, 0);
+  for (let f = 0; f < 60 * 60; f++) { // a minute: up to speed, a hard stop, a right turn, and back
+    const t = f * dt, v = t < 5 ? t * 4.4 : t < 20 ? 22.2 : t < 22 ? 22.2 * (22 - t) / 2 : t < 25 ? 0 : Math.min(22.2, (t - 25) * 4.4), a = t < 30 ? 0 : t < 32 ? ((t - 30) / 2) * Math.PI / 2 : t < 45 ? Math.PI / 2 : Math.PI;
+    x += Math.sin(a) * v * dt; z -= Math.cos(a) * v * dt; assert.equal(l.move(x, z, dt), false);
+    const [ax, az] = l.at(took / 60); if (next) { if (--left <= 0) { place = next; next = null; } } else if (Math.max(Math.abs(ax - (place.near[0] + 128)), Math.abs(az - (place.near[1] + 128))) > 24) { next = placeAt(ax, az); left = took; }
+    const p = next ?? place, o = [Math.max(place.near[0], p.near[0]), Math.max(place.near[1], p.near[1]), Math.min(place.near[0], p.near[0]) + 256, Math.min(place.near[1], p.near[1]) + 256]; worst = Math.min(worst, x - o[0], z - o[1], o[2] - x, o[3] - z);
+  }
+  assert.ok(worst > RADIUS.near, `held only ${worst.toFixed(0)} m`); assert.equal(l.move(x + 500, z, dt), true); assert.deepEqual([l.vx, l.vz], [0, 0]);
 });

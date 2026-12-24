@@ -8,6 +8,7 @@
  * stays inside keeps its texel and its value, and only what came in is new. One extra column and row repeat the first, for the
  * filter. Pure; runs in the worker, and its CPU lookup is the shader's twin.
  */
+import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE } from '../../world/lampField';
 import { fromS8, GROUND_RANGE, groundOf, LAYER_BYTES, SKY_BYTES, sunBlend, type GiGrid, type GiHeader } from './format';
 import { A_MIN, A_STOPS, FADE, type GiLight, type GiRecords } from './relight';
 
@@ -197,7 +198,7 @@ export function nightStops(tex: Uint8Array, at: Place, points: number[][], lamps
   const B = BOXES.near, f = footprint(at, 'near'); let sum = 0, n = 0;
   for (const [x, , z] of points) {
     if (x < f[0] || x > f[2] || z < f[1] || z > f[3]) continue; const g = sampleGround(tex, B, x, z), c = sampleBox(tex, B, x, 0.5, z, [0, 1, 0]); let E = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
-    for (const l of lamps) { const dx = l.x - x, dz = l.z - z, R = l.kind === 2 ? 10 : 20; if (dx * dx + dz * dz > R * R) continue; const h = Math.max(0.5, l.y - g), d2 = dx * dx + dz * dz + h * h, c2 = (h * h) / d2, w = Math.max(0, 1 - (d2 / (R * R)) ** 2) ** 2; E += (k * (l.kind === 2 ? 0.1 * (0.5 + 0.5 * c2) : 0.05 + 0.95 * c2) * Math.sqrt(c2) * w) / d2; }
+    for (const l of lamps) { const dx = l.x - x, dz = l.z - z, R = l.kind === 2 ? INCANDESCENT_RANGE : LAMP_RANGE; if (dx * dx + dz * dz > R * R) continue; const h = Math.max(0.5, l.y - g), d2 = dx * dx + dz * dz + h * h, c2 = (h * h) / d2, w = Math.max(0, 1 - (d2 / (R * R)) ** 2) ** 2; E += (k * (l.kind === 2 ? INCANDESCENT_GAIN * (0.5 + 0.5 * c2) : 0.05 + 0.95 * c2) * Math.sqrt(c2) * w) / d2; }
     sum += Math.log2(Math.max(E, 1e-3)); n++;
   }
   return n ? Math.min(max, Math.max(0, 0.8 * (Math.log2(0.2) - sum / n))) : 0;
@@ -206,7 +207,21 @@ export function nightStops(tex: Uint8Array, at: Place, points: number[][], lamps
 export const footprint = (at: Place, n: BoxName): [number, number, number, number] => { const b = BOXES[n], c = b.cell[0], [i, k] = at[n]; return [(i + 0.5) * c, (k + 0.5) * c, (i + b.dims[0] - 0.5) * c, (k + b.dims[2] - 0.5) * c]; };
 /**
  * How far from the camera (m, along x or z) each box is used, fading over the last FADE_W. It follows the camera and not the box, whose 32 m steps would
- * show; and it stays inside what a box surely holds: half its size less 24 m (a move is asked for) less about 13 m (driven at 50 km/h while it is made).
+ * show; and it stays inside what a box surely holds: half its size less about 52 m, the worst of a simulated minute at 80 km/h
+ * with a hard stop and turns (tests/giWindow.test.ts), the boxes being asked for where the camera will be when they are ready (Lead).
  */
-export const RADIUS: Record<BoxName, number> = { near: 88, walls: 128, far: 216, high: 216 };
+export const RADIUS: Record<BoxName, number> = { near: 74, walls: 112, far: 200, high: 200 };
 export const FADE_W: Record<BoxName, number> = { near: 16, walls: 32, far: 32, high: 32 };
+/** the camera's speed over the last moments, and where it will be when a refill asked for now is up (about `ahead` s from now) */
+export class Lead {
+  private x = NaN; private z = NaN; vx = 0; vz = 0;
+  /** true when it was a jump (a cab ride, a mission start, a save), not a movement */
+  move(x: number, z: number, dt: number): boolean {
+    const dx = x - this.x, dz = z - this.z; this.x = x; this.z = z; if (!(Math.hypot(dx, dz) < JUMP)) { this.vx = this.vz = 0; return Number.isFinite(dx); }
+    if (dt > 0) { const k = 1 - Math.exp(-dt / 0.4), c = (v: number) => Math.min(45, Math.max(-45, v)); this.vx += (c(dx / dt) - this.vx) * k; this.vz += (c(dz / dt) - this.vz) * k; }
+    return false;
+  }
+  at(ahead: number): [number, number] { return [this.x + this.vx * ahead, this.z + this.vz * ahead]; }
+}
+/** further than this in one frame (m) is a jump: 160 km/h is under a metre at 60 frames a second, and under 15 in a stall of a third of a second */
+const JUMP = 40;

@@ -18,7 +18,7 @@ import { exactMinutes } from '../../world/Clock';
 import { lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
 import { A_MIN, A_STOPS, type GiLight } from './relight';
-import { BOXES, eyeStops, FADE_W, footprint, nightStops, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
+import { BOXES, eyeStops, FADE_W, footprint, Lead, nightStops, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
 import { GROUND_MIN, GROUND_RANGE } from './format';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -87,10 +87,13 @@ export class BakedLight {
   private busy = false; private last: GiLight | null = null;
   private place: Place | null = null; private going: Place | null = null; private openBits: Uint8Array | null = null; private nextOpen: Uint8Array | null = null;
   private state = new Map<string, { low?: 'loading' | 'in' | 'failed'; full?: 'loading' | 'in' | 'failed' }>();
+  /** picture rigs that draw a frame a second say how long a frame is meant to last */
+  rigDt = 0;
+  private lead = new Lead(); private clock = 0; private cut = false; private show = 0;
   /** ?gifine=0: boot files only */
   fine = true;
   /** z slices uploaded a frame (each is width × height × 4 B: 50 KB) */
-  slices = 14;
+  slices = 7; // (0.5 ms a frame is PERF's budget; at 7 a refill is up in about 1.1 s at 60 frames a second)
   /** relight when any light has moved by this share of the scene's current level */
   threshold = 0.02;
 
@@ -203,8 +206,10 @@ export class BakedLight {
 
   /** 1: everything loaded is in the picture. Below: a file that arrived is blending in, in STEPS refills, each uploaded a few slices a frame */
   mix = 1; private fresh = false;
+  /** the boot files round the camera are in (or known to be missing) */
+  private blocksIn(): boolean { const e = this.eye.value as THREE.Vector2, m = footprint(this.place!, 'near'); return e.x > m[0] && e.x < m[2] && e.y > m[1] && e.y < m[3] && this.mix === 1 && !this.fresh && !this.blocks.some((b) => dist(b, e.x, e.y) < 216 && this.state.get(b.id)?.low === 'loading'); }
   /** everything near the player is loaded and in the picture (picture rigs wait for it) */
-  get settled(): boolean { return this.stats.ready && this.mix === 1 && !this.fresh && !this.busy && ![...this.state.values()].some((s) => s.low === 'loading' || s.full === 'loading'); }
+  get settled(): boolean { return this.stats.ready && !this.cut && this.show === 1 && this.mix === 1 && !this.fresh && !this.busy && ![...this.state.values()].some((s) => s.low === 'loading' || s.full === 'loading'); }
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
@@ -222,7 +227,7 @@ export class BakedLight {
     if (m.kind === 'ready') { const st = this.state.get(m.id); if (st) st[m.low ? 'low' : 'full'] = 'in'; this.fresh = true; this.stats.unpackMs = m.ms; this.stats.workerMB = m.bytes / 1048576; if (m.low) this.landed(m.id); return; }
     this.sunShare = m.sunShare; this.stats.relights++; this.stats.relightMs = m.ms; this.going = m.place; this.nextOpen = m.open;
     const d = new Uint8Array(m.buffer);
-    if (!this.stats.ready) { this.stats.ready = true; this.tex.image.data = d; this.tex.needsUpdate = true; this.on.value = 1; this.settle(); this.busy = false; return; } // the first one goes up whole, before play
+    if (!this.stats.ready) { this.stats.ready = true; this.tex.image.data = d; this.tex.needsUpdate = true; this.show = 1; this.on.value = 1; this.settle(); this.busy = false; return; } // the first one goes up whole, before play
     // while it goes up only what both places hold is trusted: there old and new are the same light in the same texels
     for (const n of Object.keys(BOXES) as BoxName[]) { const a = footprint(this.place!, n), b = footprint(m.place, n); (this.trust[n].value as THREE.Vector4).set(Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])); }
     this.pending = d; this.z = 0;
@@ -246,14 +251,21 @@ export class BakedLight {
     this.sky.value.copy(h.color).multiplyScalar(h.intensity); this.ground.value.copy(h.groundColor).multiplyScalar(h.intensity);
     this.bounce.value.copy(b.color).multiplyScalar(b.intensity); this.bounceDir.value.copy(b.position).normalize();
     this.dim.value = 1 - Math.min(1, Math.max(0, this.sunShade)) * this.sunShare;
-    if (this.pending) this.upload(renderer);
-    const e = camera.matrixWorld.elements, x = e[12], z = e[14]; (this.eye.value as THREE.Vector2).set(x, z); this.stream(x, z);
+    if (this.pending) this.upload(renderer, this.cut);
+    const e = camera.matrixWorld.elements, x = e[12], z = e[14]; (this.eye.value as THREE.Vector2).set(x, z);
+    const t = performance.now(), dt = this.rigDt || (this.clock ? Math.min(0.5, (t - this.clock) / 1000) : 0); this.clock = t;
+    // A jump far from what the boxes hold: the analytic light at once, on the same frame as the cut; then the new place's light, uploaded in one go
+    // (nobody sees a long frame there) and faded in over half a second
+    if (this.lead.move(x, z, dt) && this.stats.ready && this.place && Math.max(Math.abs(x - (this.place.near[0] + 128)), Math.abs(z - (this.place.near[1] + 128))) > 60) { this.cut = true; this.show = 0; }
+    if (!this.cut && this.show < 1 && this.stats.ready) this.show = Math.min(1, this.show + dt / 0.5); this.on.value = this.show * this.show * (3 - 2 * this.show) * (this.stats.ready ? 1 : 0);
+    this.stream(x, z);
     if (this.busy) return;
-    const L = this.now(), P = this.place!, far = Math.max(Math.abs(x - (P.near[0] + 128)), Math.abs(z - (P.near[1] + 128))); // metres off the boxes' middle
+    const L = this.now(), P = this.place!, [ax, az] = this.lead.at(this.stats.relightMs / 1000 + TEX.d / this.slices / 60), far = Math.max(Math.abs(ax - (P.near[0] + 128)), Math.abs(az - (P.near[1] + 128))); // where the camera will be, off the boxes' middle
     if (!this.stats.ready) { this.fresh = false; this.going = placeAt(x, z); this.request(L, true); return; }
     let start = false; if (this.mix === 1 && this.fresh) { this.fresh = false; this.mix = 0; start = true; }
-    if (this.mix < 1) this.mix = Math.min(1, this.mix + 1 / STEPS); else if (far <= MOVE && this.last && !this.moved(this.last, L)) return;
-    this.going = far > MOVE ? placeAt(x, z) : P; this.request(L, start);
+    if (this.mix < 1) this.mix = this.cut /* nothing to blend from behind a cut */ ? 1 : Math.min(1, this.mix + 1 / STEPS);
+    else if (far <= MOVE && !this.cut && this.last && !this.moved(this.last, L)) return;
+    this.going = far > MOVE ? placeAt(ax, az) : P; this.request(L, start);
   }
   /** every street and park lamp (main.ts), for the eye at night */
   lamps: { x: number; y: number; z: number; kind: number }[] = [];
@@ -275,9 +287,9 @@ export class BakedLight {
   }
   private evWant = 0;
   /** a slab of the pending volume straight into the texture (three only uploads a 3D texture whole: 14 MB in one frame) */
-  private upload(renderer: THREE.WebGPURenderer) {
+  private upload(renderer: THREE.WebGPURenderer, whole = false) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const be = renderer.backend as any, { w, h, d: depth } = TEX, n = Math.min(this.slices, depth - this.z), row = w * h * 4, t0 = performance.now(), data = this.pending!;
+    const be = renderer.backend as any, { w, h, d: depth } = TEX, n = Math.min(whole ? depth : this.slices, depth - this.z), row = w * h * 4, t0 = performance.now(), data = this.pending!;
     const td = be.get(this.tex);
     if (be.isWebGPUBackend) { if (!td.texture) return; be.device.queue.writeTexture({ texture: td.texture, origin: [0, 0, this.z] }, data, { offset: this.z * row, bytesPerRow: w * 4, rowsPerImage: h }, [w, h, n]); }
     else {
@@ -290,6 +302,6 @@ export class BakedLight {
       want.forEach(([k], e) => gl.pixelStorei(k, was[e])); be.state.unbindTexture();
     }
     this.z += n; this.stats.slices += n; this.stats.uploadMs = performance.now() - t0;
-    if (this.z >= depth) { const old = this.tex.image.data as Uint8Array; this.tex.image.data = data; this.spare = old.buffer as ArrayBuffer; this.pending = null; this.settle(); this.busy = false; }
+    if (this.z >= depth) { const old = this.tex.image.data as Uint8Array; this.tex.image.data = data; this.spare = old.buffer as ArrayBuffer; this.pending = null; this.settle(); this.busy = false; if (this.cut && this.blocksIn()) this.cut = false; }
   }
 }

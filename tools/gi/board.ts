@@ -48,6 +48,7 @@ Object.assign(SHOTS, {
   s_flatiron: { label: "Flatiron from the park's corner", from: [21, 1.6, -57], to: [7, 20, 0] },
   s_park: { label: 'Madison Square Park, tree shade', from: [62, 1.7, -92], to: [20, 6, -60] },
   s_avenue: { label: 'up Fifth Ave', from: [-20, 1.7, -70], to: [-14, 13, -230] },
+  s_w31: { label: 'W 31st St between two lamps, looking west', from: [-404, 0.95, -666.4], to: [-444, -0.5, -666.4] }, // streets' camera
   s_above: { label: 'over the square', from: [30, 60, 40], to: [40, 0, -200] },
   edge: { label: 'car and people on the shadow line, Fifth Ave', from: [-13.6, 1.6, -25.4], to: [-18.4, 0.95, -19.4] },
   edge_low: { label: 'the same, 23rd St with a low sun', from: [-44.5, 1.6, -32.2], to: [-34, 1.2, -28.6] },
@@ -117,18 +118,28 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
   if (has('drive')) {
     // Down Fifth at 50 km/h at 21:50, a picture every quarter second. This rig draws about a frame a second, so time is stepped by hand: each picture
     // moves the camera 3.47 m and grants the upload the slices of 15 frames; the worker gets at least the 250 ms it would have.
-    const n = Number(arg('drive', '64')), log: any[] = [], z0 = Number(arg('z', '70')), x0 = Number(arg('x', '-30')); fs.mkdirSync(path.join(OUT, '.drive'), { recursive: true });
-    await page.evaluate(() => { const T = (window as any).__T74; T.worldClock.minutes = 1310; T.gi.slices = 9999; });
+    const n = Number(arg('drive', '64')), kmh = Number(arg('speed', '50')), step = kmh / 3.6 / 4, dir = arg('dir', '.drive'), log: any[] = [], z0 = Number(arg('z', '70')), x0 = Number(arg('x', '-30')); fs.mkdirSync(path.join(OUT, dir), { recursive: true });
+    await page.evaluate((m) => { const T = (window as any).__T74; T.worldClock.minutes = m; T.gi.slices = 9999; T.gi.rigDt = 0.25; }, Number(arg('minutes', '1310')));
     for (let i = 0; i < n; i++) {
       const at = await page.evaluate(async ({ x, z, i }) => {
-        const T = (window as any).__T74, G = T.gi; if (i === 1) G.slices = 14 * 15; T.setCamera(x, 1.6 + T.surfaceAt(x, z), z, 0, 0); await new Promise((r) => setTimeout(r, 250));
+        const T = (window as any).__T74, G = T.gi; if (i === 1) G.slices = 7 * 15; T.setCamera(x, 1.6 + T.surfaceAt(x, z), z, 0, 0); await new Promise((r) => setTimeout(r, 250));
         const f = T.drawnFrames; while (T.drawnFrames < f + (i ? 1 : 6)) await new Promise((r) => setTimeout(r, 20)); const t = G.trust.near.value;
         return { ahead: +(z - t.y).toFixed(1), side: +Math.min(x - t.x, t.z - x).toFixed(1), mix: +G.mix.toFixed(2), up: !!G.pending, fill: Math.round(G.stats.relightMs), blocks: [...G.state].map(([k, v]: any) => `${k}:${v.low ?? '-'}/${v.full ?? '-'}`).join(' ') };
-      }, { x: x0, z: z0 - i * 3.4722, i });
-      log.push({ i, z: +(z0 - i * 3.4722).toFixed(1), ...at }); await page.screenshot({ path: path.join(OUT, '.drive', `${String(i).padStart(3, '0')}.png`) });
+      }, { x: x0, z: z0 - i * step, i });
+      log.push({ i, z: +(z0 - i * step).toFixed(1), ...at }); await page.screenshot({ path: path.join(OUT, dir, `${String(i).padStart(3, '0')}.png`) });
       if (i % 8 === 0) say(`drive ${i}: ${JSON.stringify(log[i])}`);
     }
     fs.writeFileSync(path.join(OUT, `${name}_drive.json`), JSON.stringify(log)); say(`drive done: least street light ahead ${Math.min(...log.slice(1).map((l) => l.ahead))} m, to the side ${Math.min(...log.slice(1).map((l) => l.side))} m`);
+  } else if (has('jump')) {
+    // from a place whose light is not Madison's to 186 Fifth's corner in one frame (a cab ride, a mission start, a save): every picture of the first moments
+    const q = SHOTS.corner, d = q.to.map((v, i) => v - q.from[i]), yaw = (Math.atan2(-d[0], -d[2]) * 180) / Math.PI, pitch = (Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180) / Math.PI;
+    await page.evaluate(async () => { const T = (window as any).__T74, G = T.gi, w = ((globalThis as any).__w = async (n: number) => { const a = T.drawnFrames; while (T.drawnFrames < a + n) await new Promise((r) => setTimeout(r, 10)); }); T.worldClock.minutes = 1310; G.slices = 9999; T.setCamera(-278, 2 + T.surfaceAt(-278, -900), -900, 0, 0); await w(12); while (!T.world.idle || G.busy) await w(2); });
+    say(`jump: away, blocks ${await page.evaluate(() => JSON.stringify([...(window as any).__T74.gi.state]))}`);
+    const log: any[] = []; const t = Date.now();
+    for (let i = 0; i < 14; i++) {
+      log.push(await page.evaluate(async ({ f, yaw, pitch, i, t }) => { const T = (window as any).__T74, G = T.gi, w = (globalThis as any).__w; if (!i) { G.rigDt = 0.1; G.slices = 7; T.setCamera(f[0], f[1] + 0.15 + T.surfaceAt(f[0], f[2]), f[2], yaw, pitch); } await w(1); return { i, wall: Date.now() - t, cut: G.cut, show: +G.show.toFixed(2), on: +G.on.value.toFixed(2), mix: +G.mix.toFixed(2), busy: G.busy, up: !!G.pending, idle: T.world.idle, blocks: [...G.state].map(([k, v]: any) => `${k}:${v.low ?? '-'}/${v.full ?? '-'}`).join(' ') }; }, { f: q.from, yaw, pitch, i, t }));
+      await page.screenshot({ path: path.join(OUT, `.jump_${String(i).padStart(2, '0')}.png`) }); say(`jump ${JSON.stringify(log[i])}`);
+    }
   } else if (has('nudge')) {
     // the camera stands still and the boxes move under it: nothing may change
     for (const [k, S] of [['crossing', 1310], ['crossing', 900], ['corner', 1310]] as [string, number][]) {
