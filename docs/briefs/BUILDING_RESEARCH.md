@@ -21,6 +21,11 @@ File: docs/research/buildings/<block>.json, an array, one entry per building tha
 - No private persons: residents' names in records are left out.
 - Helpers (Sonnet or Haiku) may collect. The chat's lead checks every A and B record of a landmark or corner itself and a random tenth of the rest, and reports the error rate.
 
+## Sources (checked 2026-12-24)
+Usable: 1980s city tax photographs (80snyc.bdon.org, per block and lot), OldNYC, city lot and historic footprint data, landmark reports (s-media.nyc.gov), National Register forms (npgallery.nps.gov), Library of Congress item pages, Wikipedia and Commons pages.
+Not to be used: 1940s.nyc (its robots file bars Claude by name), Museum of the City of New York, the city archive's own site, NYPL Digital Collections, the Buildings Department site and the National Archives catalog (they refuse or bar robots). No detours. Keep a list "to look up by hand" (block, lot, question) instead.
+Before release, for the owner: the 1980s tax photographs belong to the Municipal Archives and may not be used commercially without permission. We only look at them and commit links and our own words; have that confirmed if the game is sold.
+
 ## Handing over
 Per block: the JSON, plus one page docs/research/buildings/<block>.md with the block's list, verdicts, and what must change, worst first. The exteriors chat owning the area builds from it: drawing over the photo, bare geometry beside the photo, materials and wear, shops, neighbors.
 A front counts as final only with a record of confidence A, B or C and a side-by-side with its photo.
