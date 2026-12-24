@@ -52,7 +52,7 @@ export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(
 /**
  * Water on the ground at this fragment: x film (damp and shiny, 0..1), y puddle (standing water), z how thick the film is. n2, n3, n4: the ground material's own noise layers (3 m, 11 cm, 1.1 m), `fine` its near-detail fade.
  */
-export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any; onRoad: any; /** 0..1 the wheel tracks as the dry asphalt draws them (streets): the same two lines dry first */ track: any }): any {
+export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any; onRoad: any; /** 0..1 the wheel tracks as the dry asphalt draws them (streets): the same two lines dry first */ track: any; /** 0..1 joints and gutters, which dry last */ late: any }): any {
   return Fn(() => {
     const out: any = vec3(0, 0, 0).toVar();
     If(wetU.wet.greaterThan(0.001), () => {
@@ -62,13 +62,13 @@ export function groundWater(o: { low: any; n2: any; n3: any; n4: any; fine: any;
       // tyres squeeze the film thin along the wheel paths, spray it aside and dry the two lines long before the rest
       const track: any = o.track;
       // (as height for the film: 0 the gutter .. 1 the crown, which dries first)
-      const h: any = clamp(float(0.3).sub(low.mul(5)).add(o.n2.sub(0.5).mul(0.5)).add(o.n4.sub(0.5).mul(0.35)).add(select(o.onRoad, track.mul(0.34), float(0))), 0, 1.2).toVar();
+      const h: any = clamp(float(0.3).sub(low.mul(5)).add(o.n2.sub(0.5).mul(0.5)).add(o.n4.sub(0.5).mul(0.35)).add(select(o.onRoad, track.mul(0.3), float(0))).sub(o.late.mul(0.4)), 0, 1.2).toVar();
       const w: any = wetU.wet;
       // dry under an awning, a marquee, a scaffold; the edge wanders with the drips and the splash
       const cover: any = shelterAt(xz.add(vec2(o.n4.sub(0.5), o.n2.sub(0.5)).mul(0.9)).add(o.n3.sub(0.5).mul(0.12)), positionWorld.y), open: any = float(1).sub(cover.mul(0.92));
       // while it rains the whole street is damp within seconds, high spots too; the relief decides only what stays wet after
       const falling: any = clamp(w.mul(4), 0, 1).mul(smoothstep(0, 0.25, wetU.rain)).mul(0.65);
-      out.x.assign(open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.35), 0, 1))));
+      out.x.assign(open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.52), 0, 1))));
       // z: how thick the film is (the mirror's strength), 0.35 .. 1: patches a metre or two across, thin in the wheel paths
       out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.75, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.5)).sub(select(o.onRoad, track.mul(0.4), float(0))), 0.35, 1));
       out.y.assign(step(cover, 0.5).mul(smoothstep(-0.004, 0.011, low.add(w.mul(0.055)).sub(0.056))));
