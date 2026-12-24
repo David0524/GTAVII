@@ -1,6 +1,6 @@
 /** Ground lab: the real chunks, ground material and street map under one sun and a plain sky, a few seconds a look.
  *  Not a game picture: for tuning only. Driven by lab-shot.ts through window.lab. */
-import { Kit, frame } from '../../src/world/exteriors/kit'; import { PROP_BUILDERS } from '../../src/world/exteriors/props'; import { WORK_BUILDERS } from '../../src/world/streets/workKit'; import { FLOWER_BUILDERS, floraMaterial } from '../../src/world/streets/flowerKit';
+import { Kit, frame } from '../../src/world/exteriors/kit'; import { ironPaint } from '../../src/world/streets/ironPaint'; import { PROP_BUILDERS } from '../../src/world/exteriors/props'; import { WORK_BUILDERS } from '../../src/world/streets/workKit'; import { FLOWER_BUILDERS, floraMaterial } from '../../src/world/streets/flowerKit';
 import { vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { readChunk } from '../../src/shared/chunkFormat';
@@ -62,8 +62,8 @@ const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 2000);
   },
   /** the given kinds in a row, four seeds each, for a look at the shapes */
   async row(x: number, z: number, kinds: string[]) {
-    const all: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { ...PROP_BUILDERS, ...WORK_BUILDERS, ...FLOWER_BUILDERS }, plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
-    kinds.forEach((t, j) => { for (let s = 0; s < 4; s++) { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); all[t](k, 1, s); for (const a of Object.values(k.finish())) { const g = geo(a as never); g.setAttribute('color', new THREE.BufferAttribute((a as unknown as { color: Float32Array }).color, 3)); const m = new THREE.Mesh(g, plain); m.position.set(x + s * 1.75, heightAt(x + s * 1.75, z + j * 1.7) + 0.15, z + j * 1.7); m.castShadow = m.receiveShadow = true; scene.add(m); } } });
+    const all: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { ...PROP_BUILDERS, ...WORK_BUILDERS, ...FLOWER_BUILDERS }, plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), iron = ironPaint();
+    kinds.forEach((t, j) => { for (let s = 0; s < 4; s++) { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); all[t](k, 1, s); for (const [key, a] of Object.entries(k.finish())) { const g = geo(a as never), q = a as unknown as { color: Float32Array; uv: Float32Array }; g.setAttribute('color', new THREE.BufferAttribute(q.color, 3)); g.setAttribute('uv', new THREE.BufferAttribute(q.uv, 2)); const m = new THREE.Mesh(g, key === 'paint' ? iron : plain); m.position.set(x + s * 1.75, heightAt(x + s * 1.75, z + j * 1.7) + 0.15, z + j * 1.7); m.castShadow = m.receiveShadow = true; scene.add(m); } } });
   },
   async look(at: number[], to: number[], o: { sun?: number[]; k?: number; wet?: number; shade?: boolean; fov?: number } = {}) {
     await around(at[0], at[2]); for (const f of extra) await f(at[0], at[2], scene, fresh.splice(0));
