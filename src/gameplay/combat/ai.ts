@@ -71,6 +71,8 @@ export interface Agent {
   patience?: number;
   /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
   noSurrender?: boolean;
+  /** he has fallen back to cover for want of nerve */
+  fellBack?: boolean;
 }
 export interface CombatTarget { id: string; pos: V3; vel: [number, number]; team: 'player' | 'enemy'; alive: boolean; inCover: boolean; stance: 'stand' | 'crouch' | 'down'; /** footstep noise radius (m) this frame */ noise?: number; /** 0..1 light at their position */ light?: number }
 
@@ -292,8 +294,11 @@ export class CombatAI extends Emitter<AiEvents> {
       this.setState(a, 'flee'); a.firing = false; this.bark(a, 'run', 99); ctx.cover.release(a.id); this.emit('fled', { id: a.id }); return;
     }
     if (m < 0.3 && st !== 'retreat' && a.faction !== 'muscle') {
+      // he has fallen back once and his nerve is no better: he runs, and is out of it. (From cover to cover, each further off, he led the player 140 m
+      // through the streets and the fight had no end: M26 o8b.) The police only fall back.
+      if (a.fellBack && a.faction !== 'police') { this.setState(a, 'flee'); a.firing = false; this.bark(a, 'run', 99); ctx.cover.release(a.id); this.emit('fled', { id: a.id }); return; }
       const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: 'away', maxDist: 22, minThreatDist: dist + 4, reachable: ctx.reachable && ((ax: number, az: number, bx: number, bz: number) => ctx.reachable!(ax, az, bx, bz, a.pos[1])) });
-      if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'retreat'); this.bark(a, 'cease', 8); return; }
+      if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'retreat'); a.fellBack = true; this.bark(a, 'cease', 8); return; }
     }
 
     // --- melee: no gun, out of ammo, or they're right on top of you
