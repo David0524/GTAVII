@@ -8,6 +8,7 @@
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
+ * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
@@ -37,6 +38,9 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   dbg.on('Debugger.paused', (e) => { const k = e.callFrames.slice(0, 16).map((c) => `${c.functionName || '(anon)'}@${c.url.split('/').pop()}:${c.location.lineNumber}:${c.location.columnNumber}`).join(' < '); dbg.send('Debugger.resume').catch(() => {}); fs.appendFileSync(path.join(OUT, 'frozen.txt'), `[${el()}s] ${k}\n`); if (told++ < 6) console.log(`[${el()}s] FROZEN in ${k}`); });
   const alive = async () => { for (;;) { const v = await p.evaluate(() => 1).catch(() => 0); if (v) heard = Date.now(); else if (p.isClosed()) return; await new Promise((r) => setTimeout(r, 1000)); } }; alive();
   dogT = setInterval(() => { const quiet = (Date.now() - heard) / 1000, mb = memory(); if (quiet > 12) { console.log(`[${el()}s] SILENT for ${quiet.toFixed(0)} s, browser ${mb} MB`); dbg.send('Debugger.pause').catch(() => {}); } if (mb > 9500 || quiet > 240) { console.log(`[${el()}s] FAIL ended by the watchdog: silent ${quiet.toFixed(0)} s, browser ${mb} MB`); clearInterval(dogT); browser.close().catch(() => {}); kill(); setTimeout(() => process.exit(1), 1500); } }, 5000);
+  // BOT_MEM=1: every 15 s what the page's memory is made of (script objects, the buffers they hold, the browser's own part), where he is and what is loaded
+  let memT = null; if (process.env.BOT_MEM) { const hp = await p.context().newCDPSession(p), rend = () => { let r = 0; for (const l of execSync('ps -eo rss,args', { maxBuffer: 1 << 26 }).toString().split('\n')) if (/--type=renderer/.test(l)) r += +l.trim().split(/\s+/)[0]; return Math.round(r / 1024); }; let busy = false;
+    memT = setInterval(async () => { const r = rend(); if (busy) { console.log(`  mem [${el()}s] rss ${r} (page does not answer)`); return; } busy = true; try { const h = await hp.send('Runtime.getHeapUsage'), M = (v) => (v === undefined ? null : Math.round(v / 1048576)), w = await p.evaluate(() => { const T = window.__T74, P = T?.driving?.driving ? T.driving.car.v.object.position : T?.player?.pos, i = T?.renderer?.info; return { at: P && [Math.round(P.x), Math.round(P.z)], geo: i?.memory?.geometries, tex: i?.memory?.textures, live: T?.interiors?.live?.size, col: T?.physics?.world?.colliders?.len?.(), noDraw: !!window.__noDraw }; }); console.log(`  mem [${el()}s] rss ${r} heap ${M(h.usedSize)}/${M(h.totalSize)} buffers ${M(h.backingStorageSize)} embedder ${M(h.embedderHeapUsedSize)} ${JSON.stringify(w)}`); } catch {} busy = false; }, 15000); }
   p.on('crash', () => { console.log(`[${el()}s] FAIL the page crashed`); process.exit(1); });
   let starved = 0;
   const ev = async (fn, a) => { let timer; const v = await Promise.race([p.evaluate(fn, a).catch((e) => ({ __err: e.message.slice(0, 200) })), new Promise((r) => { timer = setTimeout(() => r({ __err: 'no answer in 60 s' }), 60000); })]); clearTimeout(timer);
@@ -320,5 +324,5 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
     }
   } catch (e) { await step('bot error', false, String(e).slice(0, 300)).catch(() => {}); }
   const bad = rows.filter((r) => !r.ok); console.log(`[${el()}s] done: ${rows.length - bad.length}/${rows.length} pass; errors in ${rows.filter((r) => r.errors.length).length} rows`);
-  clearInterval(dogT); await browser.close().catch(() => {}); kill(); process.exit(0);
+  clearInterval(dogT); clearInterval(memT); await browser.close().catch(() => {}); kill(); process.exit(0);
 })();
