@@ -21,6 +21,10 @@
  * 23 Dec). So a person's draws are held until every part has linked. An object with
  * `userData.whole` is held the same way, though its parts build one by one like anything else, and `shown(root)` says when it
  * is complete: a hero building replaces its plain shell only then (WebGPU 24 Dec: 200 Fifth with its windows up and no walls). `watchedSkipped` tells the warm pass that a slice isn't done.
+ * All of this is for what isn't ready. An object that has been drawn complete once is remembered with what its shader depends
+ * on (material and version, light set, environment, render target) and goes straight to three from then on: looking up its render object a
+ * second time and walking up to its root on every draw was main-thread time in every frame (PERF 24 Dec).
+ * `?budgetfast=0` goes back to checking every draw, `?buildbudget=0` turns the budget off.
  */
 import type * as THREE from 'three/webgpu';
 import { Object3D as THREE_Object3D } from 'three/webgpu';
@@ -33,12 +37,13 @@ type R = {
   _objects: { get(...a: unknown[]): RO };
   _pipelines?: { isReady(ro: Drawn): boolean };
   _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown };
+  _currentSourceMaterial?: THREE.Material | null;
   _bindings?: { get(ro: object): { initialized?: boolean }; delete(ro: object): unknown; deleteForRender(ro: object): void };
-  _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown };
+  _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown; getCacheKey?(scene: unknown, lights: unknown): unknown };
 };
 export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
 
-export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, view?: THREE.Camera): BuildBudget {
+export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, view?: THREE.Camera, fast = true): BuildBudget {
   const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 }, shown: () => true };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
   // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
@@ -92,16 +97,24 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   if (P) {
     const isReady = P.isReady;
     P.isReady = function (ro) {
-      const ok = isReady.call(P, ro), who = active && (!view || ro.camera === view) ? wholeOf(ro.object) : null;
-      if (!who) return ok;
+      const ok = isReady.call(P, ro); if (ok && okNow.has(ro)) return true;
+      const who = active && (!view || ro.camera === view) ? wholeOf(ro.object) : null;
+      if (!who) { if (ok && active) okNow.add(ro); return ok; }
       if (ok && !noted.has(ro)) { noted.add(ro); linked.add(r._nodes.getForRenderCacheKey(ro)); }
       const st = stateOf(who, () => ok && known(who));
-      if (st.shown) return ok;
+      if (st.shown) { if (ok) okNow.add(ro); return ok; }
       if (!ok) st.all = false;
       waits.add(who); return false;
     };
   }
   if (P) api.shown = (root) => complete.has(root);
+  /** drawn complete before: what its shader was built for, per render target and pass */
+  type Settled = { geometry: unknown; material: unknown; version: number; source: unknown; sourceVersion: number; ctx: unknown; pass: unknown; env: unknown; receive: boolean; key: object };
+  const settled = new WeakMap<object, Settled[]>(), okNow = new WeakSet<object>();
+  let envFrame = -1, envScene: unknown = null, envLights: unknown = null, envKey: unknown = 0;
+  /** the lights, fog and environment a shader is built for: the same for a whole render, so asked once */
+  const envOf = (scene: unknown, lights: unknown) => { if (envFrame !== frameNo || envScene !== scene || envLights !== lights) { envFrame = frameNo; envScene = scene; envLights = lights; envKey = r._nodes.getCacheKey!(scene, lights); } return envKey; };
+  const quick = fast && typeof r._nodes.getCacheKey === 'function';
   const direct = r._renderObjectDirect;
   const noAfter = THREE_Object3D.prototype.onAfterRender, whole = new WeakSet<object>();
   /** every attribute on the GPU, not only those this pass reads (AttributeType VERTEX 1, INDEX 2) */
@@ -116,21 +129,33 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   r._renderObjectDirect = function (...a) {
     const o = a[0] as Hooked; args = a;
     if (o.geometry && o.onAfterRender !== noAfter) uploadWhole(o.geometry);
-    if (!active || o.isQuadMesh || o.name.startsWith('Background') || drawNow(o)) return direct.apply(r, a);
+    if (!active) return direct.apply(r, a);
+    const mine = quick ? settled.get(o) : undefined, src = r._currentSourceMaterial ?? null, shadow = !!view && a[3] !== view;
+    if (mine) for (const q of mine) {
+      if (q.ctx !== r._currentRenderContext || q.material !== a[1] || q.source !== src || q.pass !== a[7]) continue;
+      if (q.version === (a[1] as THREE.Material).version && q.geometry === o.geometry && (src === null || q.sourceVersion === src.version) && q.receive === o.receiveShadow && q.env === envOf(a[2], a[4]) && !a[6]) { if (shadow && waiting.size > 0 && waiting.has(q.key)) return; return direct.apply(r, a); }
+      mine.splice(mine.indexOf(q), 1); break;
+    }
+    if (o.isQuadMesh || o.name.startsWith('Background') || drawNow(o)) return direct.apply(r, a);
     // the arguments three itself passes on (object, material, scene, camera, lights, context, clipping, pass id)
     const ro = r._objects.get(a[0], a[1], a[2], a[3], a[4], r._currentRenderContext, a[6], a[7]);
     const ready = r._nodes.get(ro).nodeBuilderState !== undefined || r._nodes.nodeBuilderCache.has(r._nodes.getForRenderCacheKey(ro)), spent = built > 0 && left <= 0;
-    const who = personOf(o), key = who ?? o, shadow = !!view && a[3] !== view;
+    const who = personOf(o), key = who ?? o;
     if (shadow && waiting.has(key)) return;
     const own = shadow && waiting.size > 0, turn = !next || served || key === next; // `own`: the shadows' own share, not taken from the picture's
     let go = ready || (own ? frameNo % 4 === 0 && !shadowBuilt : !spent && turn);
     if (who) {
       let m = people.get(r._currentRenderContext); if (!m) people.set(r._currentRenderContext, (m = new Map()));
-      const had = m.get(who); if (had === undefined) m.set(who, go); else go = had;
+      const had = m.get(who) ?? (held.get(r._currentRenderContext as object)?.get(who)?.shown || undefined); if (had === undefined) m.set(who, go); else go = had;
     }
     if (!go && P && !shadow) { const w = wholeOf(o); if (w) stateOf(w, () => false).all = false; }
     if (!go) { if (!ready) { api.skipped++; if (api.watch?.has(o)) api.watchedSkipped++; api.stats.deferred++; if (view) { if (!shadow) waits.add(key); const v = score(o, who) + (shadow ? 1e6 : 0); if (v < bestScore) { bestScore = v; best = key; } } } return; }
-    if (ready) return direct.apply(r, a);
+    if (ready) {
+      direct.apply(r, a);
+      // `okNow`: the picture's own answer (linked, and its person or building complete); a shadow has no such rule beyond being linked
+      if (quick && !a[6] && okNow.has(ro)) { const e: Settled = { geometry: o.geometry, material: a[1], version: (a[1] as THREE.Material).version, source: src, sourceVersion: src?.version ?? 0, ctx: r._currentRenderContext, pass: a[7], env: envOf(a[2], a[4]), receive: o.receiveShadow, key }; const l = settled.get(o); if (l) l.push(e); else settled.set(o, [e]); }
+      return;
+    }
     if (own) { shadowBuilt = true; api.stats.builds++; return direct.apply(r, a); }
     if (key === next) served = true;
     const t = now();
