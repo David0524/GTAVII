@@ -10,14 +10,14 @@ def girth(y): p = o.pos[o.used]; return ConvexHull(p[(abs(p[:, 1] - y) < 0.012) 
 nk, ua, el, ha = (J[ji[n]] for n in ('neck_01', 'upperarm_l', 'lowerarm_l', 'hand_l')); hps = nk[1] + 0.028
 chest = max(girth(y) for y in np.arange(ua[1] - 0.16, ua[1] - 0.05, 0.02)); wy = J[ji['spine_02']][1]; waist = girth(wy); hip = girth(J[ji['pelvis']][1])
 # ---- the cut (metres from the shoulder's highest point) ----
-W, WW, HW = (chest + 0.17) / 4, (waist + 0.14) / 4, (hip + 0.15) / 4; sx, sy = ua[0] + 0.024, 0.045; nx = 0.071; ah = -0.25; hem = J[ji['thigh_l']][1] - 0.115 - hps; wl = wy - hps
+W, WW, HW = (chest + 0.155) / 4, (waist + 0.125) / 4, (hip + 0.10) / 4; sx, sy = ua[0] + 0.024, 0.045; nx = 0.071; ah = -0.25; hem = J[ji['thigh_l']][1] - 0.115 - hps; wl = wy - hps
 G = np.array([0.062, -0.062]); B = np.array([-0.022, wl + 0.035]); top_button = np.array([0, B[1] - 0.032]); low_button = top_button - [0, 0.105]
 print('chest', round(chest, 3), 'waist', round(waist, 3), 'hip', round(hip, 3), 'break', round(hps + B[1], 3), 'hem', round(hps + hem, 3))
 def side(k=0.): w_ = WW - k; return np.concatenate([bez((W, ah), (w_ + 0.004, ah * 0.6 + wl * 0.4), (w_, wl)), bez((w_, wl), (w_ + 0.004, wl * 0.6 + hem * 0.4), (HW, hem))[1:]]) # (k: the back taken in at the waist)
 Fa = bez((sx, -sy), (sx - 0.036, ah * 0.5), (sx - 0.026, ah), (W, ah)); Ba = bez((sx, -sy), (sx - 0.016, ah * 0.5), (sx - 0.012, ah - 0.002), (W, ah))
 F = dict(neck=bez(G, (nx - 0.001, -0.03), (nx, 0)), sh=bez((nx, 0), (sx, -sy)), armf=Fa, side=side(), hem=np.concatenate([bez((HW, hem), (0.10, hem - 0.004)), bez((0.10, hem - 0.004), (0.028, hem - 0.004), (0.004, hem + 0.045))[1:]]), edge=bez((0.004, hem + 0.045), (-0.020, low_button[1] - 0.03), (-0.022, low_button[1]), B), roll=bez(B, G + [0.004, -0.10], G))
 Bk = dict(neck=bez((0, -0.018), (nx * 0.72, -0.018), (nx, -0.010), (nx, 0)), sh=bez((nx, 0), (sx, -sy + 0.002)), armb=Ba, side=side(0.02), hem=bez((HW, hem), (0, hem)))
-Lf, Lb = length(Fa), length(Ba); bw, ew, cw = 0.187, 0.168, 0.132; Ls = np.linalg.norm(el - ua) + np.linalg.norm(ha - el) + 0.056
+Lf, Lb = length(Fa), length(Ba); bw, ew, cw = 0.184, 0.152, 0.117; Ls = np.linalg.norm(el - ua) + np.linalg.norm(ha - el) + 0.056
 def cap(H, s): return bez((s * bw, 0), (s * bw * 0.62, 0.0), (s * bw * 0.60, H), (0, H))
 lo, hi = 0.05, 0.24
 for _ in range(40): H = (lo + hi) / 2; lo, hi = (H, hi) if length(cap(H, 1)) * 2 < (Lf + Lb) * 1.045 else (lo, H)
@@ -55,7 +55,7 @@ sew(Fl['sh'], Bc['sh']); sew(Fr['sh'], Bc['sh2']); sew(Fl['side'], Bc['side']); 
 def spot(k, q): m = np.where(panel == k)[0]; return m[np.argsort(np.linalg.norm(flat[m] - q, axis=1))[:4]]
 ff = np.linalg.norm(flat, axis=1) * 0; fx = np.where(panel == 1, -flat[:, 0], flat[:, 0]); front = panel < 2; rl = np.full(len(flat), 9.); rl[front] = cKDTree(np.concatenate([F['roll'], F['edge']])).query(np.c_[fx, flat[:, 1]][front])[0]
 stiff = np.where(panel > 2, 1.2e-4, np.where(front, 3e-5, 8e-5)); stiff[rl < 0.05] = 4e-6; stiff[(panel < 3) & (flat[:, 1] < hem + 0.04)] = 1.5e-5; stiff[(panel > 2) & (flat[:, 1] < cuff + 0.05)] = 2e-5; stiff[(panel < 3) & (flat[:, 1] > -0.13)] = 1.5e-5 # (canvas in the fronts and shoulders, facing along the edges)
-c = Cloth(flat, tri, panel, x0, bend=stiff, stretch=1e-7, rho=0.38, thick=0.0045); c.seams(S); soft = np.where(panel > 2, 6e-3, np.where(front, 7e-5, 5e-4)); soft[(panel < 3) & (flat[:, 1] > -0.14)] = 1.5e-5; soft[rl < 0.06] = 1e-5; c.stays(0.036, soft); c.stays(0.08, np.where(panel > 2, 6e-2, soft * 2))
+c = Cloth(flat, tri, panel, x0, bend=stiff, stretch=1e-7, rho=0.38, thick=0.0045); c.seams(S); soft = np.where(panel > 2, 3e-2, np.where(front, 7e-5, 5e-4)); soft[(panel < 3) & (flat[:, 1] > -0.14)] = 1.5e-5; soft[rl < 0.06] = 1e-5; c.stays(0.036, soft); c.stays(0.08, np.where(panel > 2, 1.0, soft * 2))
 # ---- under it: his body, the shirt, tie and trousers, and the pads ----
 kaw = (np.isin(o.ksj, [ji[n_] for n_ in ji if any(s in n_ for s in ('arm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]) * o.ksw).sum(1)
 kt = o.ktri[np.isin(o.kslot[o.ktri[:, 0]], (1, 2, 5))]; kt = kt[kaw[kt].max(1) < 0.3] # (the shirt's sleeves and cuffs have insides that pushed the coat's sleeve off the arm: there his arm, a little thicker)
