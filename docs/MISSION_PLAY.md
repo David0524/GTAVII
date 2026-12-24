@@ -36,11 +36,11 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 | Mission | Verdict | What is wrong or missing | Record |
 |---|---|---|---|
 | M3 Hack | plays through, **not passed** | Played start to end in one run with quit and Continue in the race; race won and lost; Retry seen. Three looks open: the fare hidden behind Teddy at o6c, Delroy's gray hair through his cap, Navarro's pale trousers | run 7, `m03_r7` |
-| M5 Contact Sheet | **not passed** | The shorter tail (o6) was lost by the bot at a building corner (fixed). The escape (o8) can be won now, seen. Not seen yet: Lisle walking up to Mayhew for the photo (o7) | run 6, `m05_r6`; run 7 plays |
+| M5 Contact Sheet | plays through, **not passed** | Run 7: 15 of 15 steps, no jump, the escape won. The hotel picture was taken before Lisle had reached Mayhew (fixed, not yet seen). Lisle's lunch has no window counter | run 7, `m05_r7`; run 8 plays, with quit and Continue |
 | M6 The Club | plays through, **not passed** | Brannock without shoes, coat and car; Marcus not seen at the service door; Tina inside Brannock (fixed, not yet seen); second answer not played | run 1, `m06_r1` |
 | M7 Yes | plays through, **not passed** | Vic Prentiss (o1) and Kearney (o5) not seen while they talk; answers 2 and 3 not played | run 1, `m07_r1` |
 | M8 Back Stairs | not played | The roof chase cannot be climbed yet; list with engine and interiors since 24 Dec, 11:46 UTC | |
 | M9 Independence Day | **not passed** | The bot fought four gunmen with its fists and lost o8b (its fault; it shoots now); the rest played through | run 1, `m09_r1` |
-| M10 Five A.M. | **not passed** | The race (o2c) could never begin: the game asked for a car class that does not exist (fixed in 2f0ebe23, not yet seen); nothing after it seen | run 1, `m10_r1` |
+| M10 Five A.M. | **not passed** | Run 3: the race is driven for the first time, lost, brawl and the rest follow. The van stood 310 m away and the camera sat inside it (both fixed, not yet seen); a broken van failed the job (narrative asked) | run 3, `m10_r3` |
 | M11 Tax Day | plays through, **not passed** | A side job was in the way at the start; the escape (o4) was very short, 35 m | run 1, `m11_r1` |
-| M12 Lunch Counter | **not passed** | Did not begin: a side job was in the way until the mission's hours were over | run 1, `m12_r1` |
+| M12 Lunch Counter | plays through, **not passed** | Run 2: all steps, with one Retry: Delphine was knocked out on the walk, cause unknown. Calloway's hair (hair chat); camera behind her while she speaks at the curb. The other answer not played | run 2, `m12_r2` |
