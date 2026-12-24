@@ -94,3 +94,37 @@ export function framed(k: Kit, x: number, y: number, z: number, w: number, h: nu
   const W = w / 2, Hh = h / 2, t = 0.035; q(-W, W, Hh - t, Hh, 0.026); q(-W, W, -Hh, -Hh + t, 0.026); q(-W, -W + t, -Hh, Hh, 0.026); q(W - t, W, -Hh, Hh, 0.026); q(-W + t, W - t, Hh - t - 0.008, Hh - t, 0.018); q(-W + t, W - t, -Hh + t, -Hh + t + 0.008, 0.018); q(-W + t, -W + t + 0.008, -Hh + t, Hh - t, 0.018); q(W - t - 0.008, W - t, -Hh + t, Hh - t, 0.018);
   k.artSlot('photo', x + nx * 0.008, y, z + nz * 0.008, w - 2 * t - 0.016, h - 2 * t - 0.016, nx, nz);
 }
+
+/** Box in a piece's frame with eased edges (r) */
+const bev = (k: Kit, f: Fr, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat, r = 0.006, o: { collide?: boolean | 'cover' } = {}) => { const [wx, wz] = at(f, (x0 + x1) / 2, (z0 + z1) / 2); k.bbox(wx, (y0 + y1) / 2, wz, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, f.yaw, m, r, { occlude: !!o.collide, ...o }); };
+const pt = (f: Fr, x: number, y: number, z: number): V3 => { const [wx, wz] = at(f, x, z); return [wx, y, wz]; };
+/** cheap roll that leaves the kit's streams alone */
+const roll = (a: number, b: number) => { const s = Math.sin(a * 91.7 + b * 47.3) * 43758.5453; return s - Math.floor(s); };
+
+/** The desk's key rack: a varnished board of hooks in rows by floor, brass tags with fiber fobs; the keys that are out leave a bare hook. Front = -z */
+export function keyRack(k: Kit, f: Fr, y: number, cols = 10, rows = 6) {
+  const W = cols * 0.075 + 0.05, H = rows * 0.105 + 0.05, wood = tint(M.wood, '#5a3a20'), br = tint(M.chrome, '#a88848'); bev(k, f, -W / 2, y, -0.02, W / 2, y + H, 0, wood);
+  for (const [a, b, c, d] of [[-W / 2 - 0.02, y - 0.02, W / 2 + 0.02, y], [-W / 2 - 0.02, y + H, W / 2 + 0.02, y + H + 0.025], [-W / 2 - 0.02, y, -W / 2, y + H], [W / 2, y, W / 2 + 0.02, y + H]]) bev(k, f, a, b, -0.032, c, d, 0, tint(M.woodDark, '#3a2414'), 0.005);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = -W / 2 + 0.0625 + c * 0.075, yy = y + H - 0.045 - r * 0.105, out = roll(c, r) < 0.34; k.tube(pt(f, x, yy, -0.02), pt(f, x, yy + 0.004, -0.038), 0.0022, br, 4);
+    if (out) continue; const s = (roll(r, c) - 0.5) * 0.012; bev(k, f, x - 0.013 + s, yy - 0.062, -0.034, x + 0.013 + s, yy - 0.024, -0.031, tint(M.fabricBrown, roll(c + 3, r) < 0.5 ? '#7a2a20' : '#4a3a2a'), 0.0015); k.tube(pt(f, x + s, yy - 0.002, -0.034), pt(f, x + s, yy - 0.026, -0.033), 0.0014, br, 4); k.tube(pt(f, x + 0.008, yy - 0.004, -0.036), pt(f, x + 0.012, yy - 0.05, -0.036), 0.0026, br, 4); }
+}
+/** A suitcase standing on its long edge: fiber or cowhide, corner caps, two latches, handle, straps on the older ones. Front = -z */
+export function suitcase(k: Kit, f: Fr, w = 0.62, h = 0.42, d = 0.18, hide: Mat = tint(M.vinylBrown, '#6a4426', { p: 1 }), o: { y?: number; straps?: boolean } = {}) {
+  const y = o.y ?? 0, br = tint(M.chrome, '#a08040'), dk = dark(hide, 0.6), cap = dark(hide, 0.72); bev(k, f, -w / 2, y + 0.004, -d / 2, w / 2, y + h, d / 2, hide, 0.022, { collide: 'cover' }); bev(k, f, -w / 2 - 0.002, y + 0.012, -0.004, w / 2 + 0.002, y + h + 0.002, 0.004, dk, 0.003);   // the seam where it opens
+  for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1]) bev(k, f, sx * w / 2 - (sx > 0 ? 0.05 : -0.003) - (sx > 0 ? 0 : 0.006), y + (sy ? h - 0.05 : 0.001), sz * d / 2 - (sz > 0 ? 0.03 : -0.0) - (sz > 0 ? 0 : 0.004), sx * w / 2 + (sx > 0 ? 0.003 : 0.05), y + (sy ? h + 0.003 : 0.05), sz * d / 2 + (sz > 0 ? 0.004 : 0.03), cap, 0.01);
+  for (const sx of [-1, 1]) { bev(k, f, sx * w * 0.27 - 0.02, y + h - 0.002, -0.022, sx * w * 0.27 + 0.02, y + h + 0.008, 0.022, br, 0.003); if (o.straps) for (const sz of [-1, 1]) bev(k, f, sx * w * 0.27 - 0.016, y + 0.01, sz * (d / 2 + 0.002) - 0.003, sx * w * 0.27 + 0.016, y + h - 0.01, sz * (d / 2 + 0.002) + 0.003, dk, 0.002); }
+  let p = pt(f, -0.07, y + h, 0); for (let i = 1; i <= 8; i++) { const t = i / 8, q = pt(f, -0.07 + 0.14 * t, y + h + Math.sin(t * Math.PI) * 0.035, 0); k.tube(p, q, 0.0085, dk, 7); p = q; }
+}
+/** A wire newspaper rack: three tiers of folded papers leaning back, a tin header. Front = -z */
+export function newsRack(k: Kit, f: Fr) {
+  const wire = tint(M.steel, '#3c3e3a'), w = 0.46; for (const sx of [-1, 1]) { k.tube(pt(f, sx * w / 2, 0, -0.16), pt(f, sx * w / 2, 1.12, 0.12), 0.006, wire, 6); k.tube(pt(f, sx * w / 2, 0, 0.16), pt(f, sx * w / 2, 1.12, 0.12), 0.006, wire, 6); } for (const [y, z] of [[0.05, -0.15], [0.05, 0.158], [1.12, 0.12]]) k.tube(pt(f, -w / 2, y, z), pt(f, w / 2, y, z), 0.005, wire, 6);
+  for (let t = 0; t < 3; t++) { const y = 0.22 + t * 0.29, z = -0.13 + y * 0.25; k.tube(pt(f, -w / 2, y, z - 0.05), pt(f, w / 2, y, z - 0.05), 0.005, wire, 6); k.tube(pt(f, -w / 2, y + 0.07, z - 0.07), pt(f, w / 2, y + 0.07, z - 0.07), 0.004, wire, 6); k.tube(pt(f, -w / 2, y, z + 0.01), pt(f, w / 2, y, z + 0.01), 0.005, wire, 6);
+    const n = 3 + Math.floor(roll(t, 2) * 4); for (let q = 0; q < n; q++) { const s = (roll(q, t) - 0.5) * 0.03, a = pt(f, -0.19 + s, y + 0.004, z - 0.045 + q * 0.009), b = pt(f, 0.19 + s, y + 0.004, z - 0.045 + q * 0.009), c = pt(f, -0.19 + s, y + 0.27, z + 0.03 + q * 0.009), e = pt(f, 0, 0, -1), g = pt(f, 0, 0, 0); k.quad(a, [b[0] - a[0], 0, b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]], [e[0] - g[0], 0.27, e[2] - g[2]].map((v) => v / Math.hypot(1, 0.27)) as V3, tint(M.newsprint, ['#cdc6b2', '#d6cfbb', '#c4bca6'][q % 3]), { tess: 99 }); } }
+  bev(k, f, -w / 2, 1.1, 0.1, w / 2, 1.24, 0.108, tint(M.paintRed, '#8a2a1e'), 0.003); k.collider({ c: [f.x, 0.6, f.z], h: [0.23, 0.6, 0.17], yaw: f.yaw });
+}
+/** A standing ashtray: weighted foot, turned stem, glass-lined bowl with butts */
+export function ashStand(k: Kit, x: number, z: number, metal: Mat = tint(M.chrome, '#8a7a5c')) {
+  const S = 20, ring = (r: number, y: number): V3[] => Array.from({ length: S }, (_, j) => { const a = (j / S) * Math.PI * 2; return [x + Math.cos(a) * r, y, z + Math.sin(a) * r]; });
+  k.loft([[0.13, 0], [0.132, 0.012], [0.11, 0.026], [0.04, 0.04], [0.014, 0.06], [0.012, 0.28], [0.022, 0.3], [0.012, 0.32], [0.012, 0.55], [0.03, 0.57], [0.085, 0.592], [0.1, 0.62], [0.103, 0.626], [0.096, 0.628], [0.07, 0.604], [0.004, 0.6]].map(([r, y]) => ring(r, y)), metal, { metres: true, flip: true });
+  for (let q = 0; q < 5; q++) { const a = q * 1.9, r = 0.03 + roll(q, 1) * 0.03; k.tube([x + Math.cos(a) * r, 0.607, z + Math.sin(a) * r], [x + Math.cos(a + 0.8) * (r + 0.02), 0.613, z + Math.sin(a + 0.8) * (r + 0.02)], 0.0038, tint(M.paper, q % 2 ? '#c8a060' : '#ddd6c6'), 6); }
+}
