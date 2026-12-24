@@ -68,8 +68,7 @@
       "text": "Walk up Broadway with Mayhew",
       "teach": [
         "move",
-        "look",
-        "alt_talk"
+        "look"
       ],
       "place": "loc.flatiron_prow"
     },
@@ -118,9 +117,7 @@
       "tutorial": "melee + disarm (a heavy blow into a staggered gunman knocks the gun out)",
       "note": "Cops among the targets are ordinary killable police (heat only).",
       "teach": [
-        "melee",
-        "heavy",
-        "disarm"
+        "melee"
       ],
       "place": "interior.corwin_lobby"
     },
@@ -188,9 +185,7 @@
       },
       "note": "Gameplay audit fix 1: the police mechanic is played, not told. UI marks the witness and the box (gameplay `witness {kind: 'heading'}`). Intimidate and payWitness are gameplay's verbs, offered on the context button when the player closes in.",
       "teach": [
-        "witness",
-        "sprint",
-        "heat"
+        "witness"
       ],
       "place": "interior.corwin_lobby"
     },

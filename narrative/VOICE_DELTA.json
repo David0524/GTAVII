@@ -508,6 +508,645 @@
    "pace": 1.08
   },
   {
+   "file": "content/dialogue/amb_next_brownout.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.truck_driver",
+   "text": "They were climbing the truck. For ice!",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_brownout.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_husband",
+   "text": "It was ninety-six and dark. I'd have climbed it.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_carbon_copy.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.office_cleaner",
+   "text": "They say nothing's missing up there.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_carbon_copy.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.night_watchman",
+   "text": "Then why'd they change every lock by lunch?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_cold_room.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.fur_worker",
+   "text": "They tried the vault. In shirtsleeves.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_cold_room.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.night_watchman",
+   "text": "July outside, January inside. Nobody plans for that.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_cold_storage.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.truck_driver",
+   "text": "They say a truckload of mink is gone. In July.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_cold_storage.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.fur_worker",
+   "text": "Best time. Nobody misses it till October.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_crash_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.cab_driver",
+   "text": "An hour to go four blocks.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_crash_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.cab_driver",
+   "text": "You charge 'em for the hour?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_crash_1.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.cab_driver",
+   "text": "I charged 'em for the view.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_crash_2.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.deuce_crowd",
+   "text": "You see the wreck?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_crash_2.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.passerby_witness",
+   "text": "See it? I left my car in it.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_dusk_on_broadway.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.sro_resident",
+   "text": "Walked in with a gun. Went out without it.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_dusk_on_broadway.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.passerby_witness",
+   "text": "Who's on nights there?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_dusk_on_broadway.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.sro_resident",
+   "text": "Somebody who stays.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_exposure.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.penn_porter",
+   "text": "I swept up nine shells and a badge clip.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_exposure.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.evening_commuter",
+   "text": "Whose?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_exposure.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.penn_porter",
+   "text": "I push the broom. I don't ask it questions.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_fire_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_husband",
+   "text": "I can still smell it in the curtains.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_fire_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_wife",
+   "text": "That's your cigar.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_fire_2.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.passerby_witness",
+   "text": "Trucks came fast, anyhow.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_fire_2.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.cart_vendor",
+   "text": "They have to. There's three fires a night. They know the way.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_fire_watch.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.sro_resident",
+   "text": "Forty of us on the sidewalk in our nightclothes.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_fire_watch.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.passerby_witness",
+   "text": "Were you scared?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_fire_watch.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.sro_resident",
+   "text": "I was furious. It's a different feeling. It's warmer.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_five_am.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.florist_wholesaler",
+   "text": "I sold more ferns today than all June.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_five_am.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.florist_wholesaler",
+   "text": "They came to buy?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_five_am.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.florist_wholesaler",
+   "text": "They came to look at the hole in the palms.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_flip.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.truck_driver",
+   "text": "Nobody came round for the envelope today.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_flip.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.truck_driver",
+   "text": "So put it in your pocket and don't say it out loud.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_hack.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.cab_driver",
+   "text": "Guy grabs the cash box at Forty-Second and runs.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_hack.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.cab_driver",
+   "text": "They all run. This one got caught.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_hero_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_wife",
+   "text": "Somebody ran the thief down. Gave it all back.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_hero_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_husband",
+   "text": "What'd they want for it?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_hero_1.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_wife",
+   "text": "Nothing. I've been worried all day.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_hero_2.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.cart_vendor",
+   "text": "A thing like that, I'd have given a free frank.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_hero_2.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.passerby_witness",
+   "text": "You?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_hero_2.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.cart_vendor",
+   "text": "I said I would have.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_independence_day.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.passerby_witness",
+   "text": "I thought it was firecrackers.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_independence_day.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_husband",
+   "text": "Firecrackers don't break windows across the street.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_officer_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.passerby_witness",
+   "text": "They shot a cop last night.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_officer_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_husband",
+   "text": "Then stay in. They'll stop anybody with two legs.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_officer_2.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.cab_driver",
+   "text": "I got pulled over four times today.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_officer_2.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.cab_driver",
+   "text": "They're not looking for you.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_officer_2.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.cab_driver",
+   "text": "Tonight they're looking for everybody.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_rewiring.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.sro_resident",
+   "text": "They printed his name right. I checked.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_rewiring.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.passerby_witness",
+   "text": "You knew him?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_rewiring.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.sro_resident",
+   "text": "His ballgame came through my wall for nine years.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shoebox.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.token_clerk",
+   "text": "She went over that turnstile like it owed her money.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shoebox.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.subway_rider",
+   "text": "Did they catch her?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shoebox.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.token_clerk",
+   "text": "Honey, they couldn't catch the local.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shop_robbed_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.cart_vendor",
+   "text": "They hit the store on the corner.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shop_robbed_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.passerby_witness",
+   "text": "Again? They should give the man a punch card.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shop_robbed_2.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.shopper",
+   "text": "They've got a buzzer on the door now.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shop_robbed_2.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.shopper",
+   "text": "I stood there ten minutes. I must look like trouble.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shop_wrecked_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.shopper",
+   "text": "Did you see the shop? Glass to the corner.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shop_wrecked_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_wife",
+   "text": "I saw the owner. Sweeping. Didn't say a word.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shop_wrecked_2.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.lunch_counter_regular",
+   "text": "They broke everything but the register.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_shop_wrecked_2.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.cart_vendor",
+   "text": "The register's the only thing the insurance won't argue about.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_club.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_wife",
+   "text": "Three fellas went down like laundry.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_club.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_husband",
+   "text": "And you saw nothing.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_club.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.stoop_wife",
+   "text": "I saw nothing very clearly.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_ledger_press.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.lunch_counter_regular",
+   "text": "They say there's a book with everybody in it.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_ledger_press.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.cab_driver",
+   "text": "Am I in it?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_ledger_press.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.lunch_counter_regular",
+   "text": "Did you ever own a hotel? Then eat.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_ledger_prosecutor.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.evening_commuter",
+   "text": "Moving truck outside the law office, seven a.m.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_ledger_prosecutor.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.office_cleaner",
+   "text": "I emptied the baskets. It was all confetti.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_march.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "plain",
+   "speaker": "npc.shopper",
+   "text": "I came out for stockings and marched six blocks.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_march.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "plain",
+   "speaker": "npc.shopper",
+   "text": "Did you get the stockings?",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_next_the_march.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "plain",
+   "speaker": "npc.shopper",
+   "text": "I got a sign. I'm keeping it.",
+   "priority": 5
+  },
+  {
    "file": "content/dialogue/amb_street_dq_apostrophe.json",
    "id": "l1",
    "at": "lines[0]",

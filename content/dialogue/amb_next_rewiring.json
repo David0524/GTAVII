@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_next_rewiring",
+  "context": "The day after 'Rewiring'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "plain",
+      "text": "They printed his name right. I checked.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "plain",
+      "text": "You knew him?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.sro_resident",
+      "emotion": "plain",
+      "text": "His ballgame came through my wall for nine years.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}
