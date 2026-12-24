@@ -12,8 +12,10 @@ import { glow, say, type Lod, type P2, type V3 } from './theater';
 const G: MatKey = 'globe', R: MatKey = 'roofkit', IRON: V3 = [0.08, 0.075, 0.07];
 export type Ad = 'crony' | 'kodger' | 'rhinegilt' | 'amity';
 const FIELD: Record<Ad, V3> = { crony: [0.62, 0.5, 0.3], kodger: [0.1, 0.3, 0.32], rhinegilt: [0.5, 0.06, 0.05], amity: [0.2, 0.42, 0.62] };
+/** how strongly the lamps light a point of the board in hand (s, y); everything painted on it takes it */
+export const lamp: { at: ((s: number, y: number) => number) | null } = { at: null };
 /** a flat painted shape, points in board metres from (s, y) */
-export const flat = (k: Kit, s: number, y: number, p: P2[], d: number, c: V3, g = 1) => { paint(c, g); for (const t of earclip(p)) { const [A, B, C] = t.map((i) => p[i]), a = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (Math.abs(a) > 1e-7) k.poly(G, (a > 0 ? [A, B, C] : [A, C, B]).map(([u, v]) => [s + u, y + v, d] as V3), [0, 0, 1]); } };
+export const flat = (k: Kit, s: number, y: number, p: P2[], d: number, c: V3, g = 1) => { paint(c, g); for (const t of earclip(p)) { const [A, B, C] = t.map((i) => p[i]), a = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (Math.abs(a) > 1e-7) { const q = (a > 0 ? [A, B, C] : [A, C, B]).map(([u, v]) => [s + u, y + v, d] as V3); k.poly(G, q, [0, 0, 1], lamp.at ? q.map(([u, v]) => lamp.at!(u, v) * k.grime) : undefined); } } };
 /** a cut-out with its sawn edge: the shape again behind, dark, and struts to the board */
 const cutout = (k: Kit, s: number, y: number, p: P2[], d: number, c: V3) => { flat(k, s, y, p, d, c); const a = p.reduce((n, q, i) => { const r = p[(i + 1) % p.length]; return n + q[0] * r[1] - r[0] * q[1]; }, 0), q = a > 0 ? p : [...p].reverse(); paint([0.12, 0.11, 0.1], 1); q.forEach((u, i) => { const v = q[(i + 1) % q.length], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; k.poly(R, [[s + u[0], y + u[1], d - 0.3], [s + v[0], y + v[1], d - 0.3], [s + v[0], y + v[1], d], [s + u[0], y + u[1], d]], [(v[1] - u[1]) / l, -(v[0] - u[0]) / l, 0]); }); };
 export const oval = (x: number, y: number, a: number, b: number, n: number, t = 0): P2[] => Array.from({ length: n }, (_, i) => { const h = (i / n) * 2 * Math.PI, u = a * Math.cos(h), v = b * Math.sin(h); return [x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)]; });
