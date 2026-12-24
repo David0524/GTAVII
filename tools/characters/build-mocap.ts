@@ -9,6 +9,8 @@ import * as THREE from 'three';
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../../src/characters/rig.ts';
 import { readContainer, formatReady, writeContainer, type BlobFilter } from '../../src/characters/format.ts';
 import { parseBvh } from './lib/bvh.ts';
+import { perform, type Choreo } from './lib/choreo.ts';
+import { KEYED } from './moves-keyed.ts';
 import { glbTake } from './lib/glbTake.ts';
 import { Retargeter, MAP_100STYLE, MAP_ACCAD, MAP_BIPED, BODY_JOINTS, type Take, type Calib } from './lib/retarget.ts';
 
@@ -177,6 +179,15 @@ function standing(name: string, file: string, loop = false): Out {
   console.log(name.padEnd(16), `${((n - 1) / fps).toFixed(1)}s standing, reach ${(short * 100).toFixed(1)} cm, ankles ${((ank.l[0].x - ank.r[0].x) * 100).toFixed(0)} cm apart, left ${((ank.l[0].z - ank.r[0].z) * 100).toFixed(0)} cm ahead, feet turned out ${(['l', 'r'] as const).map((s) => { const v = R.off[JI[`ball_${s}`]].clone().applyQuaternion(W[0][JI[`foot_${s}`]]); return ((Math.atan2(v.x, v.z) * 57.3) * (s === 'l' ? 1 : -1)).toFixed(0); }).join(' and ')}`);
   return { info: { name, src: `Rocketbox ${file}`, duration: (loop ? n : n - 1) / fps, frames: n, fps, loop, speed: 0, travel: [0, 0, 0], contacts: { l: [[0, 1]], r: [[0, 1]] }, natural: true }, rot, pel: pq };
 }
+/** Movements keyed as places (moves-keyed.ts), solved on our body from the calm stance. */
+function keyed(c: Choreo): Out {
+  const RB = new Retargeter(rest, MAP_BIPED), b = glbTake(fs.readFileSync(path.join(BOX, 'm-idle-neutral-01.glb')), 15, 0, 0.2), T = RB.take(b, RB.calibrateAt(b, 0)), v = new THREE.Vector3(0, 0, 1).applyQuaternion(T.world[0][JI.pelvis]), un = new THREE.Quaternion().setFromAxisAngle(YAX, -Math.atan2(v.x, v.z)), base = T.world[0].map((q) => un.clone().multiply(q)); base[0].identity();
+  const F = perform(c, R, base, T.pelvis[0].y), n = F.W.length, fps = c.fps ?? 30, { rot, pq, kneeMax, short } = encode(F.W, F.pel, F.ank), ival: Record<'l' | 'r', [number, number][]> = { l: [], r: [] };
+  for (let f = 0; f < n; f++) pq[f * 3 + 2] = Math.round((F.pel[f].z - R.rest[JI.pelvis].z) * 1e4);
+  for (const s of ['l', 'r'] as const) for (let i = 0; i < n;) { if (!F.down[s][i]) { i++; continue; } let e = i; while (e < n && F.down[s][e]) e++; ival[s].push([i / n, e / n]); i = e; }
+  console.log(c.name.padEnd(16), `${c.duration.toFixed(2)}s keyed, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm (${c.note})`);
+  return { info: { name: c.name, src: 'keyed by hand', duration: c.duration, frames: n, fps, loop: !!c.loop, speed: 0, travel: [0, 0, 0], contacts: ival, natural: true, ...(c.events ? { events: c.events } : {}) }, rot, pel: pq };
+}
 /**
  * A first step: from standing still to the strike of a foot at walking pace. Stored with the way gone at each frame (`dist`), so the game
  * plays it by distance and the planted foot holds at any acceleration.
@@ -244,7 +255,7 @@ const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames),
   loop = (s: Spec) => { if (!s.accad) return strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)); const RA = new Retargeter(rest, MAP_ACCAD); return strides(s, RA.take(bvh(s.accad, s.from, s.to), RA.calibrateAt(bvh(s.stand!), 5))); }, plain = loop(SPECS[0]), mean = plain.W[0].map((_, j) => meanQ(plain.W.map((w) => w[j])));
 for (const s of SPECS) if ((!s.accad || ACCAD) && (!only || only.split(',').includes(s.name))) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); temper(L, s, mean); clips.push(finish(s, L)); }
 if (ACCAD) for (const [n, f] of [['start_a', 'Male1_B1_StandToWalk'], ['start_b', 'Female1_B01_StandToWalk']]) clips.push(firstStep(n, f));
-if (BOX) for (const [n, f] of Object.entries(STAND)) clips.push(standing(`stand_${n}`, f));
+if (BOX) { for (const [n, f] of Object.entries(STAND)) clips.push(standing(`stand_${n}`, f)); for (const c of KEYED) clips.push(keyed(c)); }
 const blobs: Record<string, ArrayBufferView> = {}, filters: Record<string, BlobFilter> = {};
 clips.forEach((c, i) => { blobs[`rot_${i}`] = c.rot; filters[`rot_${i}`] = { kind: 'delta', stride: BODY_JOINTS.length * 4, seg: c.rot.length }; blobs[`pel_${i}`] = c.pel; filters[`pel_${i}`] = { kind: 'delta', stride: 3, seg: c.pel.length }; });
 const bin = writeContainer({ version: 2, source: '100STYLE (Mason, Starke, Komura 2022), CC BY 4.0; ACCAD Open Motion Project (The Ohio State University), CC BY 3.0; Microsoft Rocketbox, MIT; retargeted, looped and cleaned', numJoints: NUM_JOINTS, joints: BODY_JOINTS.map((j) => JOINTS[j].name), restPelvisHeight: R.rest[JI.pelvis].y, legLength: +(R.off[JI.calf_l].length() + R.off[JI.foot_l].length()).toFixed(5), clips: clips.map((c) => c.info) }, blobs, filters);
