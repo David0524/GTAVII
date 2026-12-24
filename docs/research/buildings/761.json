@@ -424,6 +424,14 @@
     "date": "1983-88",
     "shows": "Both shops, the side walls above, the yard behind",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710389f",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "710389f",
+    "date": "1932",
+    "shows": "Ninth Avenue east side south from West 38th Street, 1932",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [
@@ -435,7 +443,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "Shops in 1974"
+   "Shops in 1974",
+   "Changed between 1932 and the 1980s, so the state of 1974 is not certain: A 3-story frame house stands where the 1980s show one story."
   ],
   "verdict": "ok",
   "verdictWhy": "One low shop building, as in the game. The stepped parapet is missing, and the front should hold two shops.",

@@ -259,12 +259,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712176f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "712176f-a",
+    "date": "1927",
+    "shows": "North-east corner of Eighth Avenue and West 34th Street",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Whether the covering was already there in summer 1974"
+   "Whether the covering was already there in summer 1974",
+   "Changed between 1927 and the 1980s, so the state of 1974 is not certain: In 1927 a 4-story row of houses stands here, in the 1980s only 2 stories with blank sign fronts."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has a five-story brick house with a fire escape, invented for an empty lot.",
@@ -300,12 +309,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712176f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "712176f-a",
+    "date": "1927",
+    "shows": "North-east corner of Eighth Avenue and West 34th Street",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Whether the covering was already there in summer 1974"
+   "Whether the covering was already there in summer 1974",
+   "Changed between 1927 and the 1980s, so the state of 1974 is not certain: In 1927 a 4-story row of houses stands here, in the 1980s only 2 stories with blank sign fronts."
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has a four-story brick house with a fire escape. Real: a wide blank two-story store.",

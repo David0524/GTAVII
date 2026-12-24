@@ -116,12 +116,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709767f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709767f-a",
+    "date": "1926",
+    "shows": "Seventh Avenue, west side, north from 35th Street",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Date of the gray front"
+   "Date of the gray front",
+   "Changed between 1926 and the 1980s, so the state of 1974 is not certain: An old 4-story house stands here in 1926, a 6-story flat limestone front in the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game (addressed '470') draws painted brick, 6 stories, a bracketed cornice and a fire escape. Real: a flat gray stone front with strip windows, no fire escape.",

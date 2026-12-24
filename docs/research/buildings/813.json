@@ -166,12 +166,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709777f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709777f-a",
+    "date": "1929",
+    "shows": "South-east corner of Seventh Avenue and West 38th Street, 1929",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Whether the 1951 building already had this black front in 1974"
+   "Whether the 1951 building already had this black front in 1974",
+   "Changed between 1929 and the 1980s, so the state of 1974 is not certain: 2 stories in both, but 1929 shows an arcaded pavilion with a pyramid roof and turret, the 1980s a dark flat glass and metal front."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Real: a low modern black and glass block of two main floors. The game draws 3 floors of brick with punched windows.",

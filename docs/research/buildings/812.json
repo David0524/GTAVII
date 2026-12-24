@@ -325,10 +325,18 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712427f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "712427f-a",
+    "date": "1932",
+    "shows": "124-142 West 37th Street, from Broadway",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "wrong front",
   "verdictWhy": "The game draws 5 floors of painted brick. Real: 6 floors with wide grouped windows.",
@@ -364,6 +372,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712427f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "712427f-a",
+    "date": "1932",
+    "shows": "124-142 West 37th Street, from Broadway",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [
@@ -378,7 +394,7 @@
     "page": null
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "wrong building",
   "verdictWhy": "The game draws a 6-floor brick house with a fire escape where the Church of the Holy Innocents stands.",
@@ -414,10 +430,18 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712427f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "712427f-a",
+    "date": "1932",
+    "shows": "124-142 West 37th Street, from Broadway",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Whether it is the church's rectory"
   ],

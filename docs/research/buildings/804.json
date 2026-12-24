@@ -595,10 +595,26 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711889f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711889f-a",
+    "date": "1940",
+    "shows": "West 28th Street, north side, from Sixth Avenue",
+    "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711887f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711887f-a",
+    "date": "1928",
+    "shows": "103-123 West 28th Street seen from above",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Lot limits between this front and 105"
   ],
@@ -636,6 +652,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711889f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711889f-a",
+    "date": "1940",
+    "shows": "West 28th Street, north side, from Sixth Avenue (looks the same, but only partly or steeply visible)",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
@@ -716,6 +740,22 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709411f-b",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709411f-b",
+    "date": "1939; 1940",
+    "shows": "Sixth Avenue front of the north-west corner at West 28th Street",
+    "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711889f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711889f-a",
+    "date": "1940",
+    "shows": "West 28th Street, north side, from Sixth Avenue",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [
@@ -725,7 +765,7 @@
     "page": "flower district section"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Full height"
   ],

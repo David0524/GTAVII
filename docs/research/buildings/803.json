@@ -234,12 +234,21 @@
     "date": "1983-88",
     "shows": "At the edge of the neighbors' photographs",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711888f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711888f-a",
+    "date": "c. 1920-1933",
+    "shows": "West 28th Street, south side, looking west past the old P.S. 48",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Its own tax photograph was not found"
+   "Its own tax photograph was not found",
+   "Changed between c. 1920-1933 and the 1980s, so the state of 1974 is not certain: Two stories in both, but then a brick front with a stepped gable and two large arches, in the 1980s a white front with one arched window."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Game draws 2 stories in painted brick, 2 bays. Photos of the neighbors show a white front with one large arched window.",
@@ -323,6 +332,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711888f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711888f-a",
+    "date": "c. 1920-1933 (caption reads '1920 c. 1933')",
+    "shows": "West 28th Street, south side, looking west past the old P.S. 48",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [
@@ -337,7 +354,7 @@
     "page": null
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "What the ground floor looked like in 1974"
   ],
@@ -375,10 +392,18 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711888f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711888f-a",
+    "date": "c. 1920-1933",
+    "shows": "West 28th Street, south side, looking west past the old P.S. 48",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "wrong front",
   "verdictWhy": "Game draws 6 stories, 2 bays, painted brick, fire escape. Real: 7 stories, 3 bays, light masonry, no fire escape.",
@@ -1294,6 +1319,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709406f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709406f-a",
+    "date": "1939",
+    "shows": "Sixth Avenue north from West 27th Street, corner building seen from the south (looks the same, but only partly or steeply visible)",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
@@ -1532,6 +1565,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709411f-b",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709411f-b",
+    "date": "1939; 1940",
+    "shows": "807 at the left edge, next to the one-story corner building (looks the same, but only partly or steeply visible)",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
@@ -1571,6 +1612,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709411f-b",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709411f-b",
+    "date": "1939; 1940",
+    "shows": "Sixth Avenue west side at West 28th Street, seen from the east",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [
@@ -1585,7 +1634,7 @@
     "page": "flower district section"
    }
   ],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [
    "Which restaurant occupied it in 1974"
   ],

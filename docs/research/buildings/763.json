@@ -701,6 +701,14 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712580f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "712580f-a",
+    "date": "1930",
+    "shows": "West 39th Street north side, east from about No. 345, 1930",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [
@@ -712,7 +720,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "The study's faded sign reads something like Natural Spring Water"
+   "The study's faded sign reads something like Natural Spring Water",
+   "Changed between 1930 and the 1980s, so the state of 1974 is not certain: Same arched windows, loading door and arched doorway, but 3 stories with a gable in 1930 and 2 stories with a flat roof in the 1980s."
   ],
   "verdict": "missing",
   "verdictWhy": "The game dump has nothing between row2314 and row1828. Real: a 2 story brick building that was still there in 2004.",
@@ -869,6 +878,14 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712580f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "712580f-a",
+    "date": "1930",
+    "shows": "West 39th Street north side, east from about No. 345, 1930 (looks the same, but only partly or steeply visible)",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
@@ -1069,12 +1086,21 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710172f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "710172f-a",
+    "date": "1929",
+    "shows": "Eighth Avenue west side north from 39th Street, 1929",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Check the game at this spot before adding"
+   "Check the game at this spot before adding",
+   "Changed between 1929 and the 1980s, so the state of 1974 is not certain: A 4 to 5 story corner house in 1929, a 2-story building in the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The map has a building of 8.0 m here, without a front of its own yet. Height fits. Needs: one unbroken band of white framed windows under a dark plain wall, shops below, round the corner.",
@@ -1151,12 +1177,21 @@
     "date": "1983-88",
     "shows": "Street front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711362f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711362f-a",
+    "date": "1935",
+    "shows": "Eighth Avenue west side north between 39th and 40th Streets, 1935",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Which shops were there in 1974"
+   "Which shops were there in 1974",
+   "Changed between 1935 and the 1980s, so the state of 1974 is not certain: Old 3 to 4 story houses stand toward 40th Street in 1935, a 2-story building in the 1980s."
   ],
   "verdict": "wrong front",
   "verdictWhy": "The map has a building of 8.7 m here, without a front of its own yet. Height fits. Needs: a pale front with wide dark windows between thin posts, shops below.",

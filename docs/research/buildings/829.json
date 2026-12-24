@@ -105,6 +105,14 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709407f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709407f-a",
+    "date": "1928; 1939; 1940",
+    "shows": "Sixth Avenue east side north of West 27th Street (looks the same, but only partly or steeply visible)",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
@@ -144,10 +152,18 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709407f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709407f-a",
+    "date": "1928; 1939; 1940",
+    "shows": "Sixth Avenue east side north of West 27th Street",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "wrong building",
   "verdictWhy": "Game draws a 4-story, 5-bay brick house with a fire escape. Real: a 2-story white terracotta front.",
@@ -669,10 +685,18 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711886f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711886f-a",
+    "date": "1932",
+    "shows": "26-50 West 28th Street, south side, from Broadway",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
-  "confidence": "C",
+  "confidence": "B",
   "openQuestions": [],
   "verdict": "wrong front",
   "verdictWhy": "4 stories as in the game, but 3 bays under a mansard, not 2 bays under a parapet.",
@@ -708,12 +732,21 @@
     "date": "1983-88",
     "shows": "Front",
     "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711886f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "711886f-a",
+    "date": "1932",
+    "shows": "26-50 West 28th Street, south side, from Broadway",
+    "rights": "rights as stated by the library, not checked; study only"
    }
   ],
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Original use and whether it was so in 1974"
+   "Original use and whether it was so in 1974",
+   "Changed between 1932 and the 1980s, so the state of 1974 is not certain: The round-arched center door is the same, but in 1932 three tall arched windows and a gable with a round window stand above it, where the 1980s show a blank paneled wall."
   ],
   "verdict": "wrong front",
   "verdictWhy": "Game draws a 3-story painted brick front with windows. Real: a white stone front with a blank upper wall.",

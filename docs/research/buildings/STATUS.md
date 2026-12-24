@@ -27,7 +27,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [755](755.md) | Eighth to Ninth Avenue, W 31st to W 33rd: whole block | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [757](757.md) | Eighth to Ninth Avenue, W 33rd to W 34th: whole block | 7 | 0 | 2 | 5 | 0 | 0 | 6 | 0 |
 | [758](758.md) | Eighth to Ninth Avenue, W 34th to W 35th: the avenues and W 34th | 9 | 0 | 4 | 5 | 0 | 0 | 8 | 0 |
-| [759](759.md) | Ninth to Eighth Avenue, W 35th to W 36th: whole block | 34 | 0 | 6 | 25 | 3 | 0 | 26 | 0 |
+| [759](759.md) | Ninth to Eighth Avenue, W 35th to W 36th: whole block | 34 | 0 | 8 | 23 | 3 | 0 | 26 | 0 |
 | [760](760.md) | Ninth to Eighth Avenue, W 36th to W 37th: whole block | 29 | 0 | 6 | 23 | 0 | 0 | 19 | 0 |
 | [761](761.md) | Ninth to Eighth Avenue, W 37th to W 38th: whole block | 25 | 0 | 6 | 19 | 0 | 0 | 16 | 0 |
 | [762](762.md) | Ninth to Eighth Avenue, W 38th to W 39th: whole block | 28 | 0 | 6 | 20 | 0 | 2 | 20 | 0 |
@@ -49,8 +49,8 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [789](789.md) | Seventh to Eighth Avenue, W 39th to W 40th: whole block | 23 | 0 | 7 | 15 | 1 | 0 | 10 | 0 |
 | [797](797.md) | Sixth to Seventh Avenue, W 21st to W 22nd: whole block | 27 | 0 | 3 | 20 | 4 | 0 | 5 | 0 |
 | [800](800.md) | Sixth to Seventh Avenue, W 24th to W 25th: whole block | 34 | 0 | 0 | 33 | 1 | 0 | 4 | 0 |
-| [803](803.md) | Sixth to Seventh Avenue, W 27th to W 28th (flower market, south side): whole block | 39 | 0 | 0 | 39 | 0 | 0 | 31 | 0 |
-| [804](804.md) | Sixth to Seventh Avenue, W 28th to W 29th (flower market, north side): whole block | 38 | 0 | 0 | 37 | 1 | 0 | 28 | 0 |
+| [803](803.md) | Sixth to Seventh Avenue, W 27th to W 28th (flower market, south side): whole block | 39 | 0 | 3 | 36 | 0 | 0 | 31 | 0 |
+| [804](804.md) | Sixth to Seventh Avenue, W 28th to W 29th (flower market, north side): whole block | 38 | 0 | 2 | 35 | 1 | 0 | 28 | 0 |
 | [805](805.md) | Sixth to Seventh Avenue, W 29th to W 30th: whole block | 20 | 0 | 3 | 17 | 0 | 0 | 16 | 0 |
 | [806](806.md) | Sixth to Seventh Avenue, W 30th to W 31st: whole block | 19 | 0 | 4 | 15 | 0 | 0 | 14 | 0 |
 | [807](807.md) | Sixth to Seventh Avenue, W 31st to W 32nd: whole block | 18 | 0 | 5 | 12 | 1 | 0 | 15 | 0 |
@@ -58,12 +58,12 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: Seventh, W 34th, part of W 33rd | 20 | 0 | 1 | 19 | 0 | 0 | 18 | 0 |
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: Seventh Avenue side | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [811](811.md) | Broadway to Seventh Avenue, W 35th to W 36th: whole block west of Broadway | 13 | 0 | 2 | 11 | 0 | 0 | 6 | 0 |
-| [812](812.md) | Broadway to Seventh Avenue, W 36th to W 37th: whole block west of Broadway | 15 | 0 | 3 | 9 | 2 | 1 | 7 | 0 |
+| [812](812.md) | Broadway to Seventh Avenue, W 36th to W 37th: whole block west of Broadway | 15 | 0 | 6 | 6 | 2 | 1 | 7 | 0 |
 | [813](813.md) | Seventh Avenue to Broadway, W 37th to W 38th: the avenues | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
 | [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: whole block | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: whole block | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
-| [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: whole block | 26 | 0 | 0 | 26 | 0 | 0 | 19 | 0 |
-| **All** | | **1062** | 35 | 136 | 849 | 26 | 16 | 452 | 0 |
+| [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: whole block | 26 | 0 | 2 | 24 | 0 | 0 | 19 | 0 |
+| **All** | | **1062** | 35 | 148 | 837 | 26 | 16 | 452 | 0 |
 
 ## Checked by the lead
 
