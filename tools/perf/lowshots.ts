@@ -5,7 +5,7 @@ const TY: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascri
 const srv = http.createServer((q, r) => { const f = path.join(D, decodeURIComponent(new URL(q.url!, 'http://x').pathname)), p = f.endsWith('/') ? f + 'index.html' : f; if (!p.startsWith(D) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': TY[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
 await new Promise<void>((r) => srv.listen(0, r)); const base = `http://localhost:${(srv.address() as { port: number }).port}`; await loadTerrain(`${base}/data/terrain.bin`);
 // x, z, height above the ground, yaw, pitch: across the avenue, down at the sidewalk, along the street
-const V: [string, number, number, number, number, number][] = [['avenue', -29, -42, 1.7, -98, -6], ['sidewalk', -29, -100, 1.7, 0, -28], ['street', -100, -42, 1.7, -90, -4]];
+const V: [string, number, number, number, number, number][] = [['avenue', -29, -42, 1.7, -98, -6], ['sidewalk', -29, -100, 1.7, 0, -28], ['street', -100, -42, 1.7, -90, -4], ['above', -29, -70, 14, -20, -42]];
 for (const v of o.v.split(';')) { const i = v.indexOf('='), name = v.slice(0, i), q = v.slice(i + 1);
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), pg = await b.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); pg.setDefaultTimeout(600_000);
   await pg.addInitScript('globalThis.__name=(f)=>f;Element.prototype.requestPointerLock=function(){return Promise.resolve()};');
