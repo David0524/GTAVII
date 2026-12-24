@@ -22,6 +22,16 @@ The user's rule: old film settles which cut, modern photographs settle how hair 
 | `white_studio.jpg` | [jsc2015e107904](https://images-assets.nasa.gov/image/jsc2015e107904/jsc2015e107904~orig.jpg), 2015, Bill Stafford | white hair combed back, lit from behind: the outline glows, single hairs stand off it |
 | `sandy_studio.jpg` | [MSFC-20171120-1701420](https://images-assets.nasa.gov/image/MSFC-20171120-1701420/MSFC-20171120-1701420~orig.jpg), 2017, Emmett Given | thinning sandy hair: skin between the locks, no edge anywhere |
 | `black_daylight.jpg` | [jsc2017e067113](https://images-assets.nasa.gov/image/jsc2017e067113/jsc2017e067113~orig.jpg), 2017, Robert Markowitz | thick black hair in daylight: a soft broad sheen, skin showing through over the last centimetre |
+Measured (linear brightness of the hair as a share of the forehead beside it; darkest tenth / middle / lightest tenth):
+| | photograph | ours on board H1, noon |
+|---|---|---|
+| iron grey | 0.05 / 0.21 / 0.59 | Nick 0.55 / 0.77 / 0.98: far too bright and flat, changed after H2 |
+| black, straight | 0.02 / 0.03 / 0.12 | (Teddy not measured yet) |
+| black, coils | 0.01 / 0.02 / 0.05, red 1.5 times green | Mi-sook 0.01 / 0.02 / 0.05, red 1.1 times green: right depth, too neutral |
+| white | 1.03 / 1.37 / 1.68 | (Ostrow not measured yet) |
+At 22:30 the hair is no brighter against the skin than at noon (Nick 0.87 against 0.77) and takes the lamp's green: mostly the lamp, not the hair.
+The photographs are studio or bright daylight with their own tone curve, so these are guides, not exact targets.
+
 What they taught: strands differ from their neighbours down to the pixel; every outline has a haze of single hairs a few mm deep; hairlines thin
 out over about 10 mm. All three are now in `material.ts` and `styles.ts` (streaks, `haze`, `edge`).
 

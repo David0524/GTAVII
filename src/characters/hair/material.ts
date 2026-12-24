@@ -51,7 +51,7 @@ class GroomLighting extends (THREE as any).PhysicalLightingModel {
   /** the sky and the room in the strands: a soft sheen on the top layer, so black hair keeps its form in shade; it dims with them */
   indirect(builder: any) {
     super.indirect(builder); const m = builder.material as GroomMaterial, { irradiance, reflectedLight } = builder.context;
-    const nv: N = (normalView as N).dot(positionViewDirection).abs().clamp(0, 1), along = (m.strandNode as N).dot(positionViewDirection), sheen = float(1).sub(along.mul(along)).mul(float(1).sub(nv).mul(0.012).add(0.011));
+    const nv: N = (normalView as N).dot(positionViewDirection).abs().clamp(0, 1), along = (m.strandNode as N).dot(positionViewDirection), sheen = float(1).sub(along.mul(along)).mul(float(1).sub(nv).mul(0.02).add(0.012)).mul((m.coilNode as N).mul(-0.45).add(1));
     reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(sheen).mul(m.fibreNode).mul(m.depthNode2.mul(m.depthNode2)).mul(m.shineNode.mul(0.5).add(0.8)));
   }
 }
@@ -99,7 +99,7 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   // which threw away every part-covered edge. A mask drops the empty texels; shadows keep the solid part
   m.alphaTest = 0; m.alphaToCoverage = true; (m as N).maskNode = a0.greaterThan(0.02); (m as N).maskShadowNode = a0.greaterThan(0.4);
   // ---- colour: strand tone, locks a shade apart, darker at the root and deep inside, single grey strands
-  const id = t.b.add(streak.mul(0.3)).clamp(0, 1), w = mip.mul(0.14).add(0.05), temple = smoothstep(0.045, 0.062, P.x.mul(POS_SCALE).abs()).mul(smoothstep(0.05, 0.012, P.y.mul(POS_SCALE))).mul(smoothstep(-0.035, 0.015, P.z.mul(POS_SCALE))), g = uL.x.add(uL.w.mul(temple)).clamp(0, 1) as N, gk = smoothstep(g.oneMinus().sub(w), g.oneMinus().add(w), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
+  const id = t.b.add(streak.mul(0.42)).clamp(0, 1), w = mip.mul(0.14).add(0.05), temple = smoothstep(0.045, 0.062, P.x.mul(POS_SCALE).abs()).mul(smoothstep(0.05, 0.012, P.y.mul(POS_SCALE))).mul(smoothstep(-0.035, 0.015, P.z.mul(POS_SCALE))), g = uL.x.add(uL.w.mul(temple)).clamp(0, 1) as N, gk = smoothstep(g.oneMinus().sub(w), g.oneMinus().add(w), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
   const grey = select(cap, g, gk) as N, body = mix(uC, uG.mul(mix(0.9, 1.08, fract(id.mul(7.3)))), grey);
   // light hair carries light from strand to strand and fills its own shadows: the paler, the less any of this shows
   const pale: N = (mix(uC, uG, uL.x) as N).dot(vec3(0.3, 0.6, 0.1)).mul(2.6).clamp(0, 0.8), toneP = mix(tone, float(0.6), pale.mul(0.2)), underP = mix(under, float(0.95), pale.mul(0.72)), lock = fract(sin(rnd.mul(91.7)).mul(437.5)).sub(0.5).mul(mix(0.26, 0.04, pale.mul(1.25))).add(1), rooty = mix(pale.mul(0.45).add(0.62), float(1), smoothstep(0, 0.35, along));

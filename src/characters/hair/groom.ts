@@ -62,7 +62,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
     const E = detail > 0.5 ? 36 : speck ? 6 : far ? 11 : 16, R = detail > 0.5 ? 60 : speck ? 10 : far ? 18 : 28, id = new Int32Array((E + 1) * (R + 1)).fill(-1), cov: number[] = [];
     for (let e = 0; e <= E; e++) for (let a = 0; a <= R; a++) {
       const el = Math.PI / 2 - (e / E) * 2.62, az = (a / R) * 2 * Math.PI, d: V3 = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], s = spot(d);
-      const cv = s.inside > (far ? -8 : -4) ? clamp(st.cap(s)) * (far ? smooth(-7, 5, s.inside) : smooth(1 + 3 * field(d, 14, 3), 17 + 3 * field(d, 22, 5), s.inside)) : 0;
+      const cv = s.inside > (far ? -8 : -4) ? clamp(st.cap(s)) * (far ? smooth(-7, 5, s.inside) : smooth(5 + 3 * field(d, 14, 3), 21 + 3 * field(d, 22, 5), s.inside)) : 0;
       cov[e * (R + 1) + a] = cv; if (s.inside < -14) continue;
       id[e * (R + 1) + a] = P.length / 3; const p = sc.point(d, ((st.capH ?? 0.9) + hi * 1.05 * (st.vol?.(s) ?? 1)) * mm), n = sc.normal(d), f = norm(mad(st.flow(s, sc), n, -dot(st.flow(s, sc), n)));
       P.push(...p); Nn.push(...n); T.push(...f); { const pt = !far && st.part && d[1] > 0 ? toPart(d, st.part) : null; UV.push(pt ? clamp(0.5 + pt.mm / 100) : 1, pt ? pt.along : 0); } A.push(cv, 0, 0.5, 1);
