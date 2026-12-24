@@ -3,7 +3,8 @@
 **Build: `claude/integration-74` at e6944e2c** (light step with night lift and bloom), `?look=hdr&gi=1`, High, WebGL2, all 24 spots, 24 December 2026.
 Before: 20190963, same spots. The bar and the six checks are in `docs/briefs/PHOTOREAL_STANDARD.md` on `claude/awesome-keller-i9tmmu`.
 
-**Nothing passes yet: 8 partly, 11 fail, 1 not judged.** Before it was 5, 14 and 1.
+**By spot, out of 24: 0 pass, 13 partly, 11 fail, 0 not judged.** By kind of thing, out of 20: 0 pass, 8 partly, 11 fail, 1 not judged (before: 0, 5, 14, 1).
+The two counts differ because one picture shows many kinds of things.
 
 - Checks 5 (motion) and 6 (budget) are not judged for any kind: no film exists, and this machine can't measure frame time. No kind can
   pass until they are. Integration measured Low about 23% slower than 9.4 on the step before this one, so this build is for pictures only.
@@ -11,6 +12,37 @@ Before: 20190963, same spots. The bar and the six checks are in `docs/briefs/PHO
 - **partly**: right path, named faults open. **fail**: would be spotted at once as computer-made.
 
 Pictures: [spots 1 to 12](spots_e6944e2c_1.jpg), [spots 13 to 24](spots_e6944e2c_2.jpg), [close crops](spots_e6944e2c_close.jpg).
+
+## By spot
+
+| Spot | Verdict | Why |
+|---|---|---|
+| street_noon | **partly** | light right; woven sidewalk, blurred glass |
+| shops_noon | **fail** | shop hidden by its glass, sheet of hair, skin-tight suit |
+| wall_close | **fail** | brown blocks over every shop window |
+| ground_close | **partly** | truck cab and the man convince; sidewalk does not |
+| taxi_shade | **partly** | shade right; paint too even |
+| props_close | **fail** | rust confetti, packed crowd, sheet of hair |
+| face_shade | **fail** | face and collar |
+| park_noon | **partly** | trunks and light good; shade too dark |
+| diner_day | **fail** | one tile everywhere, one person |
+| herald_noon | **partly** | street and light good; opaque car windows |
+| avenue_noon | **partly** | depth good; hair and glass in front |
+| rain_night | **partly** | best of the set; lamp glare, plain car fronts |
+| shops_night | **partly** | neon and sidewalk good; empty shop |
+| park_night | **fail** | black ground |
+| bar_night | **fail** | glowing red brick, slab tables |
+| truck_golden | **partly** | low sun good, too little gold; molded car |
+| flatiron_golden | **partly** | building good; flat walls |
+| face_sun | **fail** | helmet hair, plastic skin |
+| pair | **fail** | dark face sinks into shade, clothes |
+| car_sun | **partly** | the sedan; simple road |
+| horse | **fail** | clay coat |
+| crowd | **fail** | faces, clothes, crouching woman |
+| street_rain | **partly** | wet street good; dotted reflections |
+| dusk | **partly** | sky and windows good; molded cars |
+
+## By kind of thing
 
 | Kind | Verdict | Before | Four lights | Three distances | Beside a photo | Picture | What gives it away now | Modern photo for comparison |
 |---|---|---|---|---|---|---|---|---|
