@@ -8,6 +8,7 @@
  */
 import { fract, frameFor, glassRGB, opening, wallWithHoles, LOD, type BuildingSpec } from './facade';
 import type { Kit, MatKey } from './kit';
+import { letters } from './props';
 
 type P2 = [number, number];
 export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
@@ -69,18 +70,45 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
     const q = h(100 + i * 37 + c * 7); k.rgb = glassRGB(q < (kind === 'curtain' ? 0.2 : 0.13), fract(q * 91.7), ww / 2, kind !== 'curtain' && fract(q * 13.1) < 0.45 ? wh * (0.35 + fract(q * 5.3) * 0.5) : 99, kind === 'curtain' ? 0 : wh);
     const s = margin + (c + 0.5) * bw; k.uvMap = (s2, yy) => [s2 - s, yy - y]; k.wall('glass', s - ww / 2, s + ww / 2, y, y + wh, d); k.rgb = null; k.uvMap = null;
   };
+  const soot = (a: number, b: number, y: number, len: number, str: number) => { if (b - a < 0.15 || len < 0.2) return; k.rgb = [str, b - a, fract(a * 0.37 + y * 0.11)]; k.uvMap = (s, yy) => [(s - a) / (b - a), (y - yy) / len]; k.wall('streak', a, b, y - len, y, 0.006); k.rgb = null; k.uvMap = null; };
   // the wall itself
   let yl = y0; k.grime = 0.95;
   if (ground && !small && kind !== 'curtain' && LOD < 2) {
-    // ground storey: rusticated, tall arched windows and doors, then two storeys of real openings
-    const g = st * 1.55, holes = Array.from({ length: Math.max(1, Math.floor(nb / 2)) }, (_, c) => { const N = Math.max(1, Math.floor(nb / 2)), s = margin + ((c + 0.5) * (L - 2 * margin)) / N, r = Math.min(1.25, (L / N) * 0.28); return { s0: s - r, s1: s + r, y0: 0.35, y1: g - r - 0.9, arch: true }; });
-    k.wall('limestone', 0, L, y0, 0.0); wallWithHoles(k, 'limestone', 0, L, 0, g, holes);
-    holes.forEach((o, c) => { k.grime = 0.9; opening(k, o, 0.42, 'limestone', { lit: h(c) < 0.5, seed: h(c + 9), blind: 0, ac: false, streak: 0 }, 0); });
-    k.grime = 0.85; k.box('limestone', 0, L, g, g + 0.45, 0, 0.28, ['back'], 0.95, 0.5); yl = g;
+    // ground storey: rusticated blocks on a polished granite plinth, tall arched windows, bronze doors in the middle arches; then storeys of
+    // real openings, block-jointed too up to DEEP
+    const RU: MatKey = 'limestone', g = st * 1.55, N = Math.max(1, Math.floor(nb / 2)), mid = L > 9 ? Math.floor(N / 2) : -1, door = (c: number) => c === mid || (L > 60 && (c === 1 || c === N - 2));
+    const holes = Array.from({ length: N }, (_, c) => { const s = margin + ((c + 0.5) * (L - 2 * margin)) / N, r = Math.min(1.25, (L / N) * 0.28); return { s0: s - r, s1: s + r, y0: door(c) ? 0.02 : 1.0, y1: g - r - 0.9, arch: true }; });
+    k.wall(RU, 0, L, y0, 0.0); wallWithHoles(k, RU, 0, L, 0, g, holes);
+    holes.forEach((o, c) => {
+      const s = (o.s0 + o.s1) / 2, r = (o.s1 - o.s0) / 2;
+      k.grime = 0.9; opening(k, o, 0.42, RU, { lit: door(c) || h(c) < 0.5, seed: h(c + 9), blind: 0, ac: false, streak: 0 }, 0);
+      // the arch: a smooth moulding round it and a keystone
+      const M = 10, arc = (q: number): [number, number, number][] => [[s - q, o.y0, 0.06], ...Array.from({ length: M + 1 }, (_, v) => [s - q * Math.cos((v / M) * Math.PI), o.y1 + q * Math.sin((v / M) * Math.PI), 0.06] as [number, number, number]), [s + q, o.y0, 0.06]];
+      k.grime = 0.92; k.strip(LIME, arc(r), arc(r + 0.26)); k.grime = 0.6; k.strip(LIME, arc(r + 0.26), arc(r + 0.26).map(([a, b]) => [a, b, 0] as [number, number, number]));
+      k.grime = 0.95; k.box(LIME, s - 0.2, s + 0.2, o.y1 + r - 0.06, o.y1 + r + 0.55, 0, 0.16, ['back'], 1, 0.6);
+      if (door(c)) { // a pair of bronze doors under a glazed fan, lanterns either side
+        const D: MatKey = 'sash', B: [number, number, number] = [0.85, 0.62, 0.4], d0 = -0.38, d1 = -0.3, top2 = Math.min(o.y1 - 0.1, 2.75); k.col = B; k.grime = 0.9;
+        for (const [a, b] of [[o.s0, o.s0 + 0.12], [s - 0.09, s + 0.09], [o.s1 - 0.12, o.s1]]) k.box(D, a, b, 0, top2, d0, d1, ['back', 'top', 'bottom']);
+        k.box(D, o.s0, o.s1, top2, top2 + 0.22, d0, d1 + 0.05, ['back']); k.box(D, o.s0, o.s1, 0, 0.42, d0, d1, ['back', 'bottom']); k.box(D, o.s0, o.s1, o.y1 - 0.05, o.y1 + 0.05, d0, d1, ['back']);
+        k.col = [2.2, 1.6, 0.75]; k.box(D, s - r * 0.62, s - 0.16, 1.02, 1.07, d1, d1 + 0.06, ['back']); k.box(D, s + 0.16, s + r * 0.62, 1.02, 1.07, d1, d1 + 0.06, ['back']); k.col = null;
+        k.box('stone', o.s0 - 0.3, o.s1 + 0.3, -0.5, 0.1, -0.42, 0.34, ['back', 'bottom'], 0.9, 0.6);
+        for (const q of [-1, 1]) { const x = s + q * (r + 0.72); k.col = [0.05, 0.045, 0.035]; k.bar('paint', [x, 2.5, 0], [x, 2.62, 0.3], 0.05); k.lathe('paint', [x, 2.98, 0.32], [0, 1, 0], [[0.17, 0], [0.12, 0.09], [0.02, 0.2]], 8, [true, false]); k.col = [1, 0.85, 0.6]; k.cyl('globe', x, 0.32, 2.55, 2.98, 0.12, 0.15, 8); k.col = null; }
+      }
+    });
+    // plinth, broken at the doors; a string course over the arches
+    let ps = 0; const plinth = (a: number, b: number) => { if (b - a > 0.1) { k.grime = 0.8; k.col = [0.42, 0.42, 0.44]; k.box('stone', a, b, -0.6, 0.86, 0, 0.12, ['back', 'bottom'], 1, 0.7); k.col = null; } };
+    holes.forEach((o, c) => { if (door(c)) { plinth(ps, o.s0 - 0.3); ps = o.s1 + 0.3; } }); plinth(ps, L);
+    k.grime = 0.9; k.box(LIME, 0, L, g, g + 0.45, 0, 0.3, ['back'], 1, 0.45); k.box(LIME, 0, L, g - 0.16, g, 0, 0.12, ['back'], 0.7, 0.5); yl = g;
     for (let i = Math.ceil(g / st + 0.1); i <= last && i * st < DEEP; i++) {
       const y1 = (i + 1) * st, hs = Array.from({ length: nb }, (_, c) => { const s = margin + (c + 0.5) * bw; return { s0: s - ww / 2, s1: s + ww / 2, y0: i * st + sill, y1: i * st + sill + wh, arch: false }; });
-      k.grime = 0.95; wallWithHoles(k, wall, 0, L, yl, y1, hs); hs.forEach((o, c) => { const q = h(100 + i * 37 + c * 7); k.grime = 0.9; opening(k, o, 0.28, wall, { lit: q < 0.13, seed: fract(q * 91.7), blind: fract(q * 13.1) < 0.45 ? 0.4 : 0, ac: fract(q * 7.7) < 0.1, streak: 0 }, i * st); }); yl = y1;
+      k.grime = 0.95; wallWithHoles(k, RU, 0, L, yl, y1, hs); yl = y1;
+      hs.forEach((o, c) => { const q = h(100 + i * 37 + c * 7); k.grime = 0.9; opening(k, o, 0.28, RU, { lit: q < 0.13, seed: fract(q * 91.7), blind: fract(q * 13.1) < 0.45 ? 0.4 : 0, ac: fract(q * 7.7) < 0.1, streak: 0 }, i * st);
+        k.grime = 0.95; k.box(LIME, o.s0 - 0.12, o.s1 + 0.12, o.y0 - 0.16, o.y0, 0, 0.13, ['back'], 1, 0.4); soot(o.s0 - 0.1, o.s1 + 0.1, o.y0 - 0.16, Math.min(1.5, o.y0 - 0.16 - (i * st - (st - sill - wh))), 0.55 + q * 0.4); }); // rain washes the sill's dirt down
     }
+    // a belt closing the jointed base, and the soot each ledge keeps dry under it
+    k.grime = 0.9; k.box(LIME, 0, L, yl - 0.05, yl + 0.4, 0, 0.26, ['back'], 1, 0.45);
+    for (let c = 0; c <= N; c++) { const a = c ? holes[c - 1].s1 + 0.28 : 0, b = c < N ? holes[c].s0 - 0.28 : L; soot(a, b, g - 0.16, 3.2, 0.95); }
+    if (kind === 'campanile' && Math.abs(w.a[0] - w.b[0]) < 1 && w.a[0] < 152) { k.col = [0.1, 0.085, 0.06]; letters(k, 'paint', 'MEGAPOLITAN LIFE', L / 2, g + 0.72, 0, 0.72, 0.05, LOD, 0.16); k.col = null; } // cut over the Madison Avenue doors (content/landmarks.json)
   }
   if (kind === 'curtain') k.col = [0.045, 0.036, 0.028]; // bronze-anodized aluminium
   k.grime = 1; k.wall(wall, 0, L, yl, top);
@@ -122,18 +150,25 @@ function campanileTop(k: Kit, ring: P2[], y: number, oy: number) {
   k.col = [1, 0.82, 0.5]; k.cyl('globe', 0, 0, y2 + 12.5, y2 + 14.2, 0.94, 0.94, 8); k.col = null; // the lantern
 }
 
-/** a clock four storeys tall, plain-faced (content/brands.json: "the clock faces plain"), its hands at ten past ten */
+/** a clock four storeys tall, plain-faced (content/brands.json: "the clock faces plain"). The hands tell the game's time: every vertex sits on
+ *  the pivot, uv = its offset from there at twelve o'clock (across, along), red = 1 for the hour hand (nodes.ts 'clockhand') */
 function clock(k: Kit, s: number, y: number, r: number) {
   const n = LOD === 2 ? 20 : 40, ring = (q: number, d: number): [number, number, number][] => Array.from({ length: n + 1 }, (_, i) => [s + Math.cos((i / n) * Math.PI * 2) * q, y + Math.sin((i / n) * Math.PI * 2) * q, d]);
-  k.grime = 0.8; k.strip('stone', ring(r + 0.55, 0.36), ring(r, 0.44)); k.strip('stone', ring(r + 0.55, 0.0), ring(r + 0.55, 0.36));
-  k.col = [0.6, 0.56, 0.46]; k.strip('globe', ring(r, 0.42), ring(0.05, 0.42)); k.col = [0.03, 0.03, 0.032]; k.grime = 1;
+  k.grime = 0.8; k.strip('stone', ring(r + 0.55, 0.5), ring(r, 0.6)); k.strip('stone', ring(r + 0.55, 0.0), ring(r + 0.55, 0.5));
+  k.rgb = [0, 1, 0]; k.uvMap = () => [0, 0]; k.strip('clockhand', ring(r, 0.5), ring(0.05, 0.5)); k.rgb = null; k.uvMap = null; k.col = [0.03, 0.03, 0.032]; k.grime = 1;
   const bar = (a: number, r0: number, r1: number, w: number, d: number) => { const c = Math.sin(a), e = Math.cos(a); k.poly('paint', [[s + c * r0 - e * w, y + e * r0 + c * w, d], [s + c * r0 + e * w, y + e * r0 - c * w, d], [s + c * r1 + e * w, y + e * r1 - c * w, d], [s + c * r1 - e * w, y + e * r1 + c * w, d]], [0, 0, 1]); };
-  for (let i = 0; i < 12; i++) bar((i / 12) * Math.PI * 2, r * 0.76, r * 0.93, i % 3 ? 0.09 : 0.17, 0.45);
-  bar((10.17 / 12) * Math.PI * 2, -r * 0.12, r * 0.52, 0.15, 0.47); bar((10 / 60) * Math.PI * 2, -r * 0.15, r * 0.82, 0.1, 0.49); k.col = null;
+  for (let i = 0; i < 12; i++) bar((i / 12) * Math.PI * 2, r * 0.76, r * 0.93, i % 3 ? 0.11 : 0.2, 0.56);
+  const hand = (hour: number, tail: number, tip: number, w: number, d: number) => {
+    const pts: [number, number][] = [[-w * 0.6, -tail], [w * 0.6, -tail], [w, tip * 0.12], [w * 0.8, tip * 0.8], [0, tip], [-w * 0.8, tip * 0.8], [-w, tip * 0.12]]; let i = 0;
+    k.rgb = [hour, 0, 0]; k.uvMap = () => pts[i++]; k.poly('clockhand', pts.map(() => [s, y, d] as [number, number, number]), [0, 0, 1]); k.rgb = null; k.uvMap = null;
+  };
+  hand(1, r * 0.14, r * 0.56, 0.24, 0.62); hand(0, r * 0.18, r * 0.86, 0.16, 0.68);
+  k.lathe('paint', [s, y, 0.5], [0, 0, 1], [[0.3, 0], [0.3, 0.2], [0.05, 0.24]], 10, [false, true]); k.col = null; // the hub
 }
 
 export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
   const S = spec.mass!; let n = 0;
+  k.heightGrime = (y) => (y < 2.4 ? 0.7 + 0.125 * Math.max(0, y) : 1); // the street's splash and hands
   for (const m of S.masses) {
     for (const w of massWalls(S.masses, m)) {
       k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; massWall(k, w, m.h, m.kind, { ...S, storey: m.storey ?? S.storey, bay: m.bay ?? S.bay }, n++);
@@ -142,7 +177,7 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
         k.resetState(); clock(k, L / 2, 104, 4.05);
         const y = m.h - 13; k.grime = 0.8; k.box(LIME, -0.6, L + 0.6, y - 1.1, y, 0, 1.1, ['back'], 1, 0.5); // the balcony it stands on
         k.grime = 0.55; k.wall(LIME, 0.4, L - 0.4, y, y + 9, 0.34); const c = 5, bw = (L - 2) / c;
-        for (let i = 0; i < c; i++) { const s0 = 1 + i * bw + 0.55, s1 = 1 + (i + 1) * bw - 0.55, r = (s1 - s0) / 2, sm = (s0 + s1) / 2; k.col = [0.2, 0.22, 0.28]; k.grime = 1; k.wall('sash', s0, s1, y, y + 6.2, 0.352); const N = 8; k.strip('sash', Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2, 0.352] as [number, number, number]), Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2 + r * Math.sin((j / N) * Math.PI), 0.352] as [number, number, number])); k.col = null; }
+        for (let i = 0; i < c; i++) { const s0 = 1 + i * bw + 0.55, s1 = 1 + (i + 1) * bw - 0.55, r = (s1 - s0) / 2, sm = (s0 + s1) / 2; k.col = [0.2, 0.22, 0.28]; k.grime = 1; k.wall('sash', s0, s1, y, y + 6.2, 0.42); const N = 8; k.strip('sash', Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2, 0.42] as [number, number, number]), Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2 + r * Math.sin((j / N) * Math.PI), 0.42] as [number, number, number])); k.col = null; }
         if (LOD < 2) for (let i = 0; i <= c; i++) { const s = 1 + i * bw; k.grime = 0.95; k.box(LIME, s - 0.5, s + 0.5, y, y + 9, 0.34, 0.75, ['back', 'bottom']); }
         k.grime = 0.85; k.box(LIME, -1, L + 1, m.h - 0.6, m.h + 0.7, 0, 1.3, ['back'], 1, 0.5);
       }
@@ -151,4 +186,5 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
     for (const t of earclip(m.ring)) { const q = t.map((i) => [m.ring[i][0], oy + m.h, m.ring[i][1]] as [number, number, number]); const up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; k.worldPoly('roof', up ? q : [q[0], q[2], q[1]], [0, 1, 0]); }
     if (m.kind === 'campanile') campanileTop(k, m.ring, m.h, oy);
   }
+  k.heightGrime = null;
 }
