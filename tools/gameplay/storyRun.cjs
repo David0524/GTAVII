@@ -381,6 +381,9 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
               if ((await L.where()).in) { const x = await L.goOut(); notes += x.ok ? 'out after him; ' : `(the way out: ${x.why}) `; } let q = null; for (let i = 0; i < 6 && !(await left()); i++) { q = await him(); if (!q || q.__err || q.d < 9) break; await L.walkTo({ x: q.x, z: q.z }, { radius: 7, budget: 8, stop: left }); }
               q = await him(); if (q && !q.__err && !(await left())) { await face(q.x, q.z); await sleep(400); await shot(`${name} him`); notes += `he is ${q.who ?? 'somebody'}, ${q.d.toFixed(0)} m off; `; } else notes += 'NO PICTURE of him; '; }
             for (const w = Date.now(); Date.now() - w < 600000 && (await gameT()) - wit < 60 && !(await left());) await sleep(3000); notes += `${((await gameT()) - wit).toFixed(0)} game s, nobody stopped him; `; }
+          // in the building, and the words send him to another floor: the elevator, or the stairs, to the room the next step names
+          if (PLAY && s.type === 'enter_interior' && !(await left())) { await sleep(1500); const up = await ev(() => { const m = window.__T74.missions, a = m.active, o = a?.def.objectives[a.idx], room = o && [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')), c = room && m.roomNext(a, room), q = c && m.host.cellSpot(room, c), P = window.__T74.player.pos; return q && Math.abs(q.y - P.y) > 2.5 ? q : null; });
+            if (up && !up.__err) { const r = await L.ride(up.y); notes += `; "${(await state()).hud}": ${r.ok ? `${r.note ?? 'rode'}` : `(${r.why})`}`; } }
           if (s.type === 'wait' && !PLAY && !(await left())) await shot(`${name} waiting`);
           await until(s.type === 'wait' ? 120 : 45, async () => { if (s.type === 'wait') await tap('Enter'); }); const q = await state(); notes += `HUD "${q.hud}"`;
           if (!(await left()) && T?.at) { await jump(T.at, room); await until(30); notes += '; then JUMPED on the spot'; }
