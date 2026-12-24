@@ -15,6 +15,7 @@ const { ExteriorHeroes } = await import('../src/world/ExteriorHeroes');
 const { HERO_GROUPS } = await import('../src/world/exteriors/buildings');
 const [A, B] = Object.keys(HERO_GROUPS);
 
+const tri = () => ({ position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), normal: new Float32Array(9), uv: new Float32Array(6), color: new Float32Array(9).fill(1), index: new Uint32Array([0, 1, 2]) });
 const arrays = () => ({ brick: { position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), normal: new Float32Array(9), uv: new Float32Array(6), color: new Float32Array(9).fill(1), index: new Uint32Array([0, 1, 2]) } });
 const result = (id: string, detail = false) => ({ ok: true, kind: 'hero', id, detail, arrays: arrays(), stats: { tris: 1, ms: 1, oy: 0 } });
 const soon = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setTimeout(r, 5)); };
@@ -80,4 +81,27 @@ test("Ultra's close-up replaces the building only once it is complete", async ()
   assert.ok(near.visible, 'offered for drawing'); assert.equal(runs(t.sets()[0]), 3, 'the building behind it stays');
   t.whole.add(near); t.step(cam); assert.ok(near.visible); assert.equal(t.sets()[0].children[0].visible, false, 'then it takes over');
   t.step({ x: cam.x + 500, z: cam.z }); assert.equal(t.sets()[0].children[0].visible, true);
+});
+
+const part = (g: THREE.Object3D, key: string) => g.children.find((o) => o.userData.key === key) as THREE.Mesh;
+test('nothing is uploaded again while nothing changes, and one building switching sends only its own materials', async () => {
+  const t = setup(false); let show = true;
+  t.h.chunkFull('c', [A]); reply({ ...result(A), arrays: { brick: tri() } }); t.h.chunkFull('d', [B]); reply({ ...result(B), arrays: { stone: tri() } }); await soon();
+  const step = () => t.h.update((k) => k === 'c' || show, { x: 1e4, z: 1e4 }); step();
+  const set = t.sets()[0], brick = part(set, 'brick').geometry.index!, stone = part(set, 'stone').geometry.index!, v0 = [brick.version, stone.version];
+  for (let i = 0; i < 5; i++) step();
+  assert.deepEqual([brick.version, stone.version], v0);
+  show = false; step(); assert.equal(part(set, 'stone').visible, false); assert.equal(brick.version, v0[0]);
+  show = true; step(); assert.equal(part(set, 'stone').visible, true); assert.equal(part(set, 'stone').geometry.drawRange.count, 3); assert.equal(brick.version, v0[0], 'the other building was left alone');
+});
+
+test('light pools: off by day, on at night, also in a set that has just taken over', async () => {
+  const t = setup(true), light = (t.h as unknown as { host: { lightsOn: { value: number } } }).host.lightsOn; light.value = 1;
+  t.h.chunkFull('c', [A]); reply({ ...result(A), arrays: { brick: tri(), spill: tri() } }); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon(); t.step();
+  assert.equal(part(t.sets()[0], 'spill').visible, true);
+  t.h.chunkFull('d', [B]); reply({ ...result(B), arrays: { brick: tri(), spill: tri() } }); await soon(); t.step();
+  assert.equal(part(t.sets()[1], 'spill').visible, false, 'not twice while both sets stand');
+  t.whole.add(t.sets()[1]); t.step(); await soon(); t.step();
+  assert.equal(t.sets().length, 1); assert.equal(part(t.sets()[0], 'spill').visible, true);
+  light.value = 0; t.step(); assert.equal(part(t.sets()[0], 'spill').visible, false); light.value = 1; t.step(); assert.equal(part(t.sets()[0], 'spill').visible, true);
 });

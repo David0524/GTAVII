@@ -86,7 +86,7 @@ import { groundSkyView } from './render/GroundMaterial';
 import { wetU, WetMap } from './render/wetness';
 import { weather, updateWeather, saveWeather, loadWeather, weatherParams, type WeatherSave } from './world/weather';
 import { Rain } from './world/Rain';
-import { wetWall } from './render/wetSurfaces';
+import { wetFloor, wetWall } from './render/wetSurfaces';
 import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
@@ -106,9 +106,12 @@ import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
-import { applyLook, isLook, type LookName } from './render/look';
+import { lookLevels, applyLook, isLook, type LookName } from './render/look';
 import { BakedLight, bakedWeight } from './render/gi/BakedLight';
 import { setBakedWeight } from './vegetation/gi';
+import { wantsBake } from './render/gi/wantsBake';
+import { setWetFloor, setWetSource } from './vegetation/wet';
+import { warmLead } from './engine/warmLead';
 import { Simulation, type ArchetypeDef } from './sim';
 import { DIMS as VEHICLE_DIMS } from './sim/traffic';
 import { ContactShade, type Mover } from './render/gi/ContactShade';
@@ -180,7 +183,7 @@ async function main() {
   });
   // request 27: the run seed (sim + gameplay), carried on every bug report as __T74.seed; ?seed= to replay one
   const runSeed = Number(params.get('seed') ?? 1974) >>> 0;
-  const adaptOn = params.get('adapt') === '1' || params.get('adapt') === '2'; // ?adapt=1 (2: the sky left out): eye adaptation from the baked light, at most a stop (render/gi)
+  const adaptMode = () => params.get('adapt') ?? (lookLevels.adapt ? '2' : '0'), adaptOn = () => adaptMode() === '1' || adaptMode() === '2'; // ?adapt=1 (2: the sky left out): eye adaptation from the baked light, at most a stop (render/gi)
   const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
   const trackGpu = (params.get('hud') === '1' || params.get('gpu') === '1' || params.has('bench')) && params.get('gpu') !== '0';
 
@@ -224,17 +227,18 @@ async function main() {
 
   // baked indirect light (docs/BAKED_GI.md): replaces the sky fill and street bounce round Madison Square. Loaded before the
   // world's materials are made. ?gi=0, Low (unless ?gi=1) or a missing bake: the old lights stay
-  const giWanted = params.get('gi') === '1'; // off until engine turns on the HDR look: the bake was tuned with look=hdr only
+  const giWanted = wantsBake(params, quality.name === 'low'); // off in today's look: the bake was tuned with look=hdr only
   const [physics, , gi] = await Promise.all([Physics.create(), loadTerrain(), giWanted ? BakedLight.load(`${import.meta.env.BASE_URL}data/gi/madison.low.bin`, atmosphere) : null]);
   const contact = gi && params.get('contact') !== '0' ? new ContactShade() : null; if (contact) scene.add(contact.mesh);
   if (gi && params.get('gifine') !== '0') void gi.loadFine(`${import.meta.env.BASE_URL}data/gi/madison.bin`); // the world waits for the small file only; the full one blends in when it is there
+  setWetSource(() => ({ wet: weather.wet, rain: weather.rain })); setWetFloor(wetFloor); // the park gets wet by the street's own state, and its paths mirror; before the park loads
   if (gi) { atmosphere.useBaked(gi.light); setBakedWeight(bakedWeight); /* vegetation drops its own stand-ins for sky light inside the block */ loadReport.mark(`baked light: ${gi.stats.downloadMB.toFixed(1)} MB, ${gi.stats.gpuMB.toFixed(0)} MB on the GPU, unpacked in ${gi.stats.unpackMs.toFixed(0)} ms`); }
   loadReport.mark('physics+terrain');
   const world = new World(quality);
   // interiors hookup: facades cut at doors and storefronts, plugs fill them until an interior streams in; ?cuts=0 off
   world.interiorCuts = params.get('cuts') !== '0';
   if (world.interiorCuts) facadeUniforms.storeScale.value = 0; // the shops' light comes from the plugs and interiors
-  await world.load();
+  await world.load(); physics.expect(world.manifest.chunks);
   loadReport.mark('manifest');
   scene.add(world.root);
   // PBR step 2: material-library detail on the ground (asphalt, sidewalk) and facades (brick, brownstone, terra cotta, cast iron, tar roofs); streams in behind the title, ?pbr=0 off
@@ -448,7 +452,7 @@ async function main() {
   const vehEuler = new THREE.Euler();
   let beatPosts = false;
   const crowdFeed: NonNullable<typeof sim>['peds'][number][] = []; // street peds + interior occupants (their pose: sit/lie floor-root anchors), one array reused per frame
-  afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
+  afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then(async (f) => {
     chars = f;
     f.setShadowWarm?.(queueShadowWarm); // characters cb13781b: new bodies, near-ring Characters (incl. LOD 0 upgrades), crowd template meshes
     // shared warm-up (render/warmup.ts): characters spawn one of each material variant into the warm group
@@ -466,8 +470,8 @@ async function main() {
     // stalled one frame for ~20 s headless (getProgramParameter) and held every other loader behind it.
     // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
     const warm = new THREE.Group();
-    const probe = f.spawn(warm, { seed: 74, hero: party.activeId });
     if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
+    const probe = await warmLead(f, warm, party.activeId);
     let disposeWarm: (() => void) | null = null, warmDone = false;
     // a warm-up that resolves after the 15 s race is disposed when it lands (it built a hidden Teddy, Delphine, pool heads
     // and a beat cop that nothing released: heap held all session)
@@ -486,6 +490,8 @@ async function main() {
       loadReport.mark('characters');
     });
   }).catch((e) => { charactersFailed(); loadReport.mark('characters-failed'); console.warn('characters', e); });
+  /** seconds of play the player has been held for the street to load */
+  let streetWait = 0;
   const simActors = [{ id: 'player', x: 0, z: 0, vx: 0, vz: 0, radius: 0.4, kind: 'player' as const }];
 
   // ---------------------------------------------------------------- input
@@ -1857,8 +1863,8 @@ async function main() {
     setStreetLightsOn(light.lightsOn);
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
     updateStreetLightShadows(streetLights, camera.position);
-    const eye = gi && adaptOn ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
-    if (params.get('adapt') === '2') atmosphere.eye = eye;
+    const eye = gi && adaptOn() ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
+    atmosphere.eye = adaptMode() === '2' ? eye : 1;
     renderer.toneMappingExposure = light.exposure * expMul * eye;
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
@@ -1872,7 +1878,17 @@ async function main() {
     const spawnWait = !player.active && !driving?.driving;
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize, spawnWait ? 0 : 40); syncT = 0.2; }
     physics.pump(spawnWait ? 8 : 4);
-    if (!player.active && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) { player.active = true; }
+    if (!player.active) {
+      const ready = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize);
+      // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
+      if (ui.state === 'play' && !driving?.driving) streetWait += dt;
+      const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
+      if (ready || lost) {
+        player.active = true;
+        // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
+        const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
+      }
+    } else streetWait = 0;
     if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
