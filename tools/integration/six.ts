@@ -22,12 +22,19 @@ export const SPOTS: Record<string, { at: V3; to: V3 }> = {
   park: { at: [62, 1.7, -92], to: [20, 6, -60] },              // Madison Square's trees and lawn
   avenue: { at: [-20, 1.7, -70], to: [-14, 13, -230] },        // up Fifth: distance, far cars, skyline
   above: { at: [30, 60, 40], to: [40, 0, -200] },              // over the square: far detail, shadows, roofs
+  // the same views from the sidewalk or plaza, 1.4 m clear of the road, so no vehicle can stand on the camera: use these for new sets
+  // (the four above stand in the road; they stay for comparing with older sets). --spots=walk takes all six
+  w23rd: { at: [-29, 1.7, -42], to: [-75, 5, -31] },
+  wshops: { at: [-90, 1.7, -42], to: [-104, 2.2, -45.6] },
+  wflatiron: { at: [28, 1.6, -60], to: [7, 20, 0] },
+  wavenue: { at: [-29, 1.7, -70], to: [-18, 13, -230] },
 };
 const STATES: Record<string, [string, string]> = { noon: ['13:00', 'clear'], golden: ['19:15', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
 const [W, H] = (opt.size ?? '960x540').split('x').map(Number);
-const spots = (opt.spots ?? Object.keys(SPOTS).join(',')).split(','), states = (opt.states ?? 'noon,golden,night,rain').split(',');
+const ROAD = ['23rd', 'shops', 'flatiron', 'park', 'avenue', 'above'], WALK = ['w23rd', 'wshops', 'wflatiron', 'park', 'wavenue', 'above'];
+const spots = opt.spots === 'walk' ? WALK : (opt.spots ?? ROAD.join(',')).split(','), states = (opt.states ?? 'noon,golden,night,rain').split(',');
 fs.mkdirSync(OUT, { recursive: true });
 const T0 = Date.now(), say = (m: string) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0).padStart(4)} s] ${m}`);
 
