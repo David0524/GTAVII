@@ -21,7 +21,11 @@ Everything below has to land in one merge. Any part alone leaves holes, double w
 **Open requests to engine**
 - **The General Post Office's steps** (`herald/postoffice.ts`) stand on the sidewalk in front of the building line, 87 m long and about 10 m deep: x from
   -909.3 to about -899, z from -786.8 to -699.7, rising 4.7 m over the base to the portico's floor, with solid blocks at both ends (about 2.5 m wide).
-  There is no collider there yet: until there is, people walk through them. A ramp is enough. The walk between the steps and the curb stays about 10 m wide.
+  There is no collider there yet: until there is, people walk through them. Asked of engine on 2026-12-24, in world meters:
+  - ramp: z -786.8 to -699.7, from x -899.05, y -2.70 (foot) up to x -908.35, y 2.89 (top); floor behind it to x -912.85 at y 2.89;
+  - cheek blocks: z -699.7 to -697.1 and -788.9 to -786.8, top y 2.89 from x -909.25 to -904.0, then y 0.54 to x -898.75;
+  - 20 columns, radius 0.75, on x -909.25, the first at z -701.88, then every 4.355 m northward.
+ The walk between the steps and the curb stays about 10 m wide.
 
 ## The Garden's lobby light
 
