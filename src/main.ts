@@ -2234,14 +2234,16 @@ async function main() {
     if (cover.on && driving?.driving && ((physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize) && nearStreet.done()) || (streetWait += dt) > 30)) { nearMark('after a jump'); nearStreet.end(); cover.lift(); streetWait = 0; }
     if (!player.active && !floorWait) {
       // in play the street is also drawn first (a load, a respawn, a fast trip); in a car it streams in ahead as ever
-      const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving, ready = solid && (!wait || nearStreet.done()); if (ready && wait) nearMark(cover.on ? 'after a jump' : 'before control');
+      const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving;
+      // a save made indoors stands on the room's floor, which comes after the street's: released early he fell through to the ground below
+      // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
+      const landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (solid && (landT += dt) > 4);
+      // (the street is asked last: its yes counts once, asked again it starts over)
+      const ready = solid && landed && (!wait || nearStreet.done()); if (ready && wait) nearMark(cover.on ? 'after a jump' : 'before control');
       // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
       if (ui.state === 'play' && !driving?.driving) streetWait += dt;
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
-      // a save made indoors stands on the room's floor, which comes after the street's: released early he fell through to the ground below
-      // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
-      const landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (ready && (landT += dt) > 4);
-      if ((ready && landed) || lost) {
+      if (ready || lost) {
         player.active = true; landY = null; nearStreet.end(); cover.lift();
         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
