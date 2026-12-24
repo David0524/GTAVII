@@ -49,6 +49,10 @@ turns every street face away draws its LOD2 from 25 m (`?heroaway=0`).
 `enamels` (each shop its own paint), `quiet`, `trade` (every bay one kind), `shopKind` (the same, but doors keep theirs), `freight` (steel doors; `freightOpen`: open on a hall), `named` (the bay has its own painted name), `lots[].plain`, `lit` (lit
 windows by storey), `marginB`, `mansard.open`, `cut` (an outline of any shape), `seat`.
 
+**Window cards** (KIT 1.4): `content/window_cards.json` is narrative's list; `tools/exteriors/winsigns.py` draws 144 of them (12 x 12 on a 2048 sheet)
+and writes `windowCards.ts`. `cardAt()` in facade.ts picks by shop kind and by place along the street, so a building never shows one card twice.
+To change a card, change the JSON and run the tool; do not edit the sheet or `windowCards.ts`.
+
 ## Shadows
 
 A front does not cast from its walls. The worker asks the kit for three light casters, positions only and seen from both sides:
@@ -62,6 +66,8 @@ from `faces` and `roofH`, and the tower is gone. Its builder is then called with
 - **iron**: simplified fire escapes, for houses farther than about 28 m.
 - **near**: the window reveals and the real ironwork, for houses within about 28 m of the camera, house by house. `iron` and `relief` go in by themselves.
   Anything thin of yours that should throw a shadow up close goes in the material `iron`.
+
+A front stops casting once the camera is 145 m + 4 x its height from its box, and starts again at 120 m + 4 x its height (KIT 1.4), whichever way the camera looks.
 
 `?heroshadow=full` is the old way, to compare. If engine exports
 `SHADOW_NEAR_LAYER` and `SHADOW_FAR_LAYER` from render/warmup, `near` goes only into the nearest cascade and `iron` only into the others; without them all
