@@ -21,6 +21,18 @@
       "text": "Cutting table sold. He owes us severance. He left a note. One word. 'Ponce.'"
     },
     {
+      "id": "l3a",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "quiet",
+      "text": "Walter cooked for ships. He'd say this rice needs salt."
+    },
+    {
+      "id": "l3b",
+      "speaker": "char.carmen_arce",
+      "emotion": "gentle",
+      "text": "It does need salt. Somebody pass it."
+    },
+    {
       "id": "l4",
       "speaker": "char.vic_prentiss",
       "emotion": "friendly",

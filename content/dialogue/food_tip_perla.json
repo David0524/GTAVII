@@ -1,0 +1,26 @@
+{
+  "id": "dlg.food_tip_perla",
+  "context": "W 37th St & 7th Ave. Two people talk about lunch; the player can hear where it is.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "certain",
+      "text": "Twenty-Fifth and Eighth. Ropa vieja and fried rice, one plate."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "doubtful",
+      "text": "Is it Cuban or Chinese?"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.garment_cutter",
+      "emotion": "certain",
+      "text": "It's two o'clock and I'm still thinking about it. That's what it is."
+    }
+  ]
+}

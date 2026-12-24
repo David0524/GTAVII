@@ -1,0 +1,20 @@
+{
+  "id": "dlg.food_talk_fork",
+  "context": "W 32nd St & Broadway. Two people pass, talking about food.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.importer",
+      "emotion": "amused",
+      "text": "Somebody came in and ate a pretzel with a knife and fork."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.importer",
+      "emotion": "certain",
+      "text": "Connecticut."
+    }
+  ]
+}

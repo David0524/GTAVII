@@ -1,0 +1,51 @@
+{
+  "id": "dlg.side_night_owl_special_2",
+  "context": "The Penny Lantern. Walter Dunphy, a clipboard, a hat a size too big.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.walter_dunphy",
+      "emotion": "official",
+      "text": "Evening. What's that color? Is that a color?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.walter_dunphy",
+      "emotion": "official",
+      "text": "Fifty dollars, and on paper it's the cleanest kitchen in the city."
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Ask to see his badge.",
+          "goto": "l_badge"
+        },
+        {
+          "text": "Offer him the special.",
+          "goto": "l_eat"
+        }
+      ]
+    },
+    {
+      "id": "l_badge",
+      "speaker": "char.walter_dunphy",
+      "emotion": "caught",
+      "text": "My badge? It's being cleaned. I'll come back.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_eat",
+      "speaker": "char.walter_dunphy",
+      "emotion": "afraid",
+      "text": "You want me to eat that? …I'll come back.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_end",
+      "speaker": "npc.cab_driver",
+      "emotion": "dry",
+      "text": "What kind of inspector goes home on foot?"
+    }
+  ]
+}

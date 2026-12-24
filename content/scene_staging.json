@@ -2853,6 +2853,48 @@
       ]
     },
     {
+      "mission": "mission.side_the_pot",
+      "objective": "o2",
+      "script": "dlg.side_the_pot_2",
+      "place": "interior.corwin_lobby",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "slot": "resident_lobby",
+          "pose": "sit",
+          "faces": "player"
+        },
+        {
+          "who": "char.inez_rivera",
+          "spot": "beside odessa_pruitt with a bag of sewing",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_the_pot",
+      "objective": "o3",
+      "script": "dlg.side_the_pot_3",
+      "place": "loc.baek_wholesale",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.jung_ho_baek",
+          "spot": "in his shop doorway",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.mi_sook_baek",
+          "spot": "just inside the door with the pot",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
       "mission": "mission.side_october_reunion",
       "objective": "o1",
       "script": "dlg.side_october_reunion",

@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_night_owl_special_3",
+  "context": "W 26th St & 9th Ave. Dunphy under a street light, the hat in his hands.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.walter_dunphy",
+      "emotion": "deflated",
+      "text": "All right. I sold aprons. They let me go in May."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.walter_dunphy",
+      "emotion": "ashamed",
+      "text": "He fed me a whole month on credit. That's how I know about the kitchen."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.walter_dunphy",
+      "emotion": "quiet",
+      "text": "Here's his money. Tell him the eggs are all right. The eggs were always all right."
+    }
+  ]
+}

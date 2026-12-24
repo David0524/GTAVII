@@ -1,0 +1,26 @@
+{
+  "id": "dlg.food_tip_pastrami",
+  "context": "E 42nd St & Vanderbilt Ave. Two people talk about lunch; the player can hear where it is.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.gc_commuter",
+      "emotion": "certain",
+      "text": "Zelnick's, on Thirty-Eighth. The pastrami. Don't ask for it lean."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.gc_commuter",
+      "emotion": "doubtful",
+      "text": "Why, what happens?"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.gc_commuter",
+      "emotion": "certain",
+      "text": "Nothing happens. He just looks at you."
+    }
+  ]
+}
