@@ -11,6 +11,7 @@ import { decodeIndex, type WireIndex } from '../../src/interiors/indexFormat';
 import { buildInterior } from '../../src/interiors/build';
 import { readChunk } from '../../src/shared/chunkFormat';
 import type { CutsFile } from '../../src/interiors/wallCuts';
+import { SLICE, SLICE_OWN } from '../../src/interiors/slice';
 const ROOT = path.resolve(import.meta.dirname, '../..'), D = path.join(ROOT, 'public/data'), FILE = path.join(D, 'interiors/cuts.json');
 type Shell = { id: number; rings: number[][] };
 const idx = decodeIndex(JSON.parse(fs.readFileSync(path.join(D, 'interiors/index.json'), 'utf8')) as WireIndex, () => undefined), chunks = new Map<string, Shell[]>();
@@ -21,6 +22,7 @@ const inRing = (r: number[], x: number, z: number) => { let c = false; const n =
 const SIDE = 0.3, MIN = 0.3, r2 = (v: number) => Math.round(v * 100) / 100;
 /** can the wall be seen from outdoors there (a yard or the street on one side)? */
 const open = (W: number[], t: number, near: Shell[]) => { const x = W[0] + (W[2] - W[0]) * t, z = W[1] + (W[3] - W[1]) * t, l = Math.hypot(W[2] - W[0], W[3] - W[1]), nx = (W[3] - W[1]) / l, nz = -(W[2] - W[0]) / l; return [0.4, -0.4].some((o) => !near.some((s) => inRing(s.rings[0], x + nx * o, z + nz * o))); };
+const fitted = new Set(Object.entries(SLICE).filter(([h]) => !SLICE_OWN.has(h)).flatMap(([, h]) => h.units.map((q) => q.id)));
 const out: CutsFile = { v: 1, b: {} }, say: string[] = [];
 for (const b of idx.buildings) for (const u of b.units) {
   if (u.kind !== 'hero') continue;   // (the Madison Square rooms too: exteriors' fronts replace the shell to look at, but physics keeps it: the prow's cigar store could not be entered)
@@ -41,6 +43,12 @@ for (const b of idx.buildings) for (const u of b.units) {
   }
   for (const [k, v] of found) { const id = k.split(':')[0]; (out.b[id] ??= []).push(v); say.push(`${u.id} (b${b.id}): wall of b${id}, ${Math.hypot(v[2] - v[0], v[3] - v[1]).toFixed(1)} m from ${v[0]}, ${v[1]} to ${v[2]}, ${v[3]}, y ${v[4]} to ${v[5]}${v[6] ? ', seen from outdoors' : ''}`); }
 }
+// shops fitted to exteriors' fronts (liveBays.json): the front's plane is not always the old shell's, so where that wall, or a jog in it, crosses the
+// street door it gives way there (tools/interiors/doorsOpen.ts finds them; those doors may not move)
+for (const b of idx.buildings) for (const u of b.units) { if (!fitted.has(u.id)) continue; const own = chunk(b.i, b.j).find((q) => q.id === b.id); if (!own) continue; const h = u.door.w / 2 + 0.12, lo = [u.door.t - h, -0.35], hi = [u.door.t + h, 1.7];
+  for (const r of own.rings) { const n = r.length / 2; for (let k = 0; k < n; k++) { const m = (k + 1) % n, W = [r[2 * k], r[2 * k + 1], r[2 * m], r[2 * m + 1]], L = (x: number, z: number) => { const dx = x - u.ox, dz = z - u.oz; return [dx * u.ux + dz * u.uz, dx * u.nx + dz * u.nz]; }, a = L(W[0], W[1]), e = L(W[2], W[3]); let t0 = 0, t1 = 1;
+    for (const q of [0, 1]) { const d = e[q] - a[q]; if (Math.abs(d) < 1e-6) { if (a[q] < lo[q] || a[q] > hi[q]) t1 = -1; continue; } const p0 = (lo[q] - a[q]) / d, p1 = (hi[q] - a[q]) / d; t0 = Math.max(t0, Math.min(p0, p1)); t1 = Math.min(t1, Math.max(p0, p1)); }
+    if ((t1 - t0) * Math.hypot(e[0] - a[0], e[1] - a[1]) < 0.1) continue; const P = (t: number) => [r2(W[0] + (W[2] - W[0]) * t), r2(W[1] + (W[3] - W[1]) * t)], q = [...P(t0), ...P(t1), r2(u.y - 0.3), r2(u.y + 2.3), u.id] as CutsFile['b'][string][number]; (out.b[b.id] ??= []).push(q); say.push(`${u.id} (b${b.id}): door through its own wall at ${q[0]}, ${q[1]}`); } } }
 const text = JSON.stringify(out) + '\n';
 if (process.argv.includes('--list')) console.log(say.join('\n'));
 if (process.argv.includes('--check')) { const ok = fs.existsSync(FILE) && fs.readFileSync(FILE, 'utf8') === text; console.log(ok ? 'cuts.json is up to date' : 'cuts.json is out of date: run tools/interiors/bakeCuts.ts'); process.exit(ok ? 0 : 1); }
