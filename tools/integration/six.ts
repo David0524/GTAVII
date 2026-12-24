@@ -89,7 +89,7 @@ try {
     while (!ok && Date.now() < end) await page.waitForTimeout(500);
     for (let quiet = 0, last = -1; ok && quiet < 4;) {
       if (Date.now() > end) return false;
-      const [f, busy] = await page.evaluate('[__T74.drawnFrames, (globalThis.__wgpu ? __wgpu.async.filter((x) => x[2] === -1).length : 0) + (__T74.builds?.skipped ?? 0)]') as [number, number];
+      const [f, busy] = await page.evaluate('[__T74.drawnFrames, (globalThis.__wgpu ? __wgpu.async.filter((x) => x[2] === -1).length : 0) + (__T74.builds?.skipped ?? 0) + (__T74.interiors?.stats?.pending ?? 0)]') as [number, number];
       if (busy) quiet = 0; else if (f !== last) quiet++; last = f; await page.waitForTimeout(300);
     }
     return ok;
