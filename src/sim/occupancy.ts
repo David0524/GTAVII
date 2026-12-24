@@ -18,6 +18,7 @@
  * line (the head goes up to a free window, the rest shuffle forward, a newcomer joins at the back when nobody's
  * looking); staff with `walk` make rounds (a nurse visiting the bays) and come back.
  */
+import { empty } from './geom';
 
 export type OccPose = 'stand' | 'sit' | 'lie' | 'lean' | 'queue';
 /** One slot in world space. yaw: FACING = (sin yaw, cos yaw), the interiors convention. */
@@ -25,6 +26,8 @@ export interface OccSlot {
   id: string; role: string; x: number; y: number; z: number; yaw: number;
   pose?: OccPose; line?: string; order?: number; serves?: string; prio?: 1 | 2 | 3; hours?: [string, string];
   tag?: string; walk?: string[]; booth?: boolean;
+  /** pose 'sit': seat height above y (y is the floor at the seat; interiors 2f140621). Passed through, never added to y. */
+  seat?: number;
 }
 /** An occupant for the crowd renderer (the AgentView fields) plus what the slot says about them. yaw: sim/ped
  *  convention, forward = (-sin yaw, -cos yaw). */
@@ -35,13 +38,24 @@ export interface OccupantView {
   order: number;
   /** inside an enclosed kiosk whose collider covers them: no collision */
   booth: boolean;
+  /** seated: seat height above y (y stays the floor: the seated clip's root) */
+  seat?: number;
 }
 export type OccTier = 'low' | 'medium' | 'high';
 export const OCC_BUDGET: Record<OccTier, number> = { low: 10, medium: 20, high: 40 };
 
+/** what a traveller holds (characters' carry ids; a suitcase id is asked of characters: the briefcase stands in) */
+const TRAVELER_BAGS = ['briefcase', 'newspaper', 'briefcase', ''];
 const ID_BASE = 0x40000000; // (street peds count up from 1: no clash)
 /** roles with no staff_/public_/resident_ prefix that are still generic people (older interiors roles) */
-const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', 'soda_jerk', 'resident', 'clerk', 'bartender', 'waiter', 'cook', 'patron', 'diner']);
+const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', 'soda_jerk', 'resident', 'clerk', 'bartender', 'waiter', 'cook', 'patron', 'diner',
+  // the Madison Square slice (interiors' madison.ts): the Toy Center lobby's guard and its passing buyers / commuters,
+  // the cigar store's browsers at the magazine rack
+  'guard', 'commuter', 'browser', 'buyer', 'visitor',
+  // Penn concourse (interiors' M09 slots): travellers on the benches and in the LIRR line, the ticket clerks serving it
+  'traveler', 'ticket_clerk']);
+/** generic roles that are the public (filled by the hour), not staff (always there on shift) */
+const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler/;
 /** never people: vehicles, the ambulance at the kerb (gameplay/sim traffic places those) */
 const NOT_PEOPLE = /^(vehicle_|ambulance)/;
 /** words that would describe a child: such a role is never filled (adults only) */
@@ -91,26 +105,34 @@ export function residentSlot(slots: readonly OccSlot[], role: string, minute: nu
   }
   return best;
 }
-const isStaff = (role: string) => /^staff_/.test(role) || GENERIC_RESIDENT.test(role) || (GENERIC.has(role) && !/customer|patron|diner/.test(role));
+const isStaff = (role: string) => /^staff_/.test(role) || GENERIC_RESIDENT.test(role) || (GENERIC.has(role) && !GENERIC_PUBLIC.test(role));
 
 /**
  * How full a public role is at this hour (0..1). weekday: 0 = Sunday ... 5 = Friday (payday). The shapes:
- * ER waiting ~60% in the evening, 30% at 4 am; the bank queue longest at lunch and on a Friday; the precinct busiest
+ * Public roles fill 40-70% at their peak (interiors: every slot full reads as capacity, not use). ER waiting 65% in
+ * the evening, 30% at 4 am; the bank queue 55% at lunch and 70% on a Friday (payday), 30% otherwise; the precinct busiest
  * at night; the cinema by its showings; bars in the evening.
  */
 export function fillFraction(role: string, minute: number, weekday: number): number {
   const h = (((minute % 1440) + 1440) % 1440) / 60, night = h >= 20 || h < 4;
   switch (role) {
-    case 'public_patient_waiting': return h < 6 ? 0.3 : h < 12 ? 0.4 : h < 18 ? 0.5 : 0.6;
-    case 'public_patient_bed': return 0.75;
+    case 'public_patient_waiting': return h < 6 ? 0.3 : h < 12 ? 0.4 : h < 18 ? 0.5 : h < 24 ? 0.65 : 0.4; // (evenings: the peak, never every chair)
+    case 'public_patient_bed': return 0.65;
     case 'public_relative': return h >= 7 && h < 23 ? 0.6 : 0.15; // (only beside an occupied bed; see below)
-    case 'public_customer_queue': { const f = h >= 11.5 && h < 14 ? 0.9 : 0.45; return Math.min(1, f * (weekday === 5 ? 1.3 : 1)); }
-    case 'public_customer_desk': return 0.6;
-    case 'public_queue': return night ? 0.6 : 0.3;
+    case 'public_customer_queue': { const f = h >= 11.5 && h < 14 ? 0.55 : 0.3; return Math.min(0.7, f * (weekday === 5 ? 1.27 : 1)); } // (payday lunch: 70% of the line, the rest of the week 30-55%; interiors: a full line reads as capacity)
+    case 'public_customer_desk': return h >= 11.5 && h < 14 ? 0.6 : 0.4;
+    case 'public_queue': return night ? 0.55 : 0.3;
     case 'public_complainant': return night ? 0.55 : 0.3;
-    case 'public_detainee': return night ? 0.6 : 0.3;
+    case 'public_detainee': return night ? 0.55 : 0.3;
     case 'public_guest_lobby': return h >= 7 && h < 23 ? 0.4 : 0.1;
-    case 'public_bar': return h >= 17 || h < 2 ? 0.6 : h >= 11 ? 0.25 : 0.05;
+    case 'public_bar': return h >= 20 || h < 1 ? 0.7 : h >= 17 || h < 2 ? 0.55 : h >= 11 ? 0.25 : 0.05;
+    // the Madison slice's small rooms (oversight): 0-2 at the telegraph counter (3 slots), 1-2 at the cigar store's rack,
+    // 0-3 buyers through the Toy Center lobby (4 slots), busiest at lunch
+    case 'customer': return h >= 11.5 && h < 14 ? 0.5 : h >= 9 && h < 18 ? 0.35 : 0.2;
+    case 'browser': return h >= 11.5 && h < 14 || h >= 16.5 && h < 19 ? 0.75 : 0.55;
+    case 'commuter': case 'buyer': case 'visitor': return h >= 11.5 && h < 14 ? 0.5 : h >= 9 && h < 18 ? 0.35 : 0.1;
+    // Penn's waiting room by the hour: rush hours busy, late night a few seated and sleeping (22:40 in M09), never empty
+    case 'traveler': return h >= 7 && h < 9.5 || h >= 16.5 && h < 19 ? 0.65 : h >= 6 && h < 22 ? 0.45 : 0.3;
     case 'public_audience': return h >= 19 ? 0.35 : h >= 17 ? 0.2 : h >= 13 ? 0.12 : h < 1 ? 0.15 : 0;
     default: return 0.4;
   }
@@ -118,6 +140,7 @@ export function fillFraction(role: string, minute: number, weekday: number): num
 /** Adult archetype for a role: uniformed police roles wear the beat cop's uniform; everyone else gets an
  *  occupant archetype the crowd renderer can give its own templates ('npc.occupant.<role>'), general clothes until it does. */
 export function archetypeFor(role: string): string {
+  if (role === 'traveler') return 'npc.commuter'; // (interiors: the commuter with luggage)
   if (/^staff_(desk_sergeant|officer_desk|holding_guard|property_clerk)$/.test(role)) return 'npc.beat_cop';
   return `npc.occupant.${role}`;
 }
@@ -162,7 +185,7 @@ export class InteriorOccupancy {
    */
   update(dt: number, minute: number, weekday: number, cam: { x: number; y?: number; z: number; dx?: number; dz?: number } | null) {
     this.t += dt;
-    this.views.length = 0;
+    empty(this.views);
     for (const H of this.heroes.values()) {
       const hourKey = Math.floor(minute / 60);
       if (hourKey !== H.hourKey) { H.hourKey = hourKey; this.refill(H, minute, weekday, cam); }
@@ -171,8 +194,8 @@ export class InteriorOccupancy {
       this.pick(H, cam);
       for (const p of H.people.values()) if (p.shown) {
         const s = p.slot;
-        this.views.push({ id: p.id, archetype: archetypeFor(s.role), variant: p.variant, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, state: p.state, carry: '',
-          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order });
+        this.views.push({ id: p.id, archetype: archetypeFor(s.role), variant: p.variant, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, state: p.state, carry: s.role === 'traveler' ? TRAVELER_BAGS[strHash(s.id) % TRAVELER_BAGS.length] : '',
+          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order, seat: s.seat });
       }
     }
   }

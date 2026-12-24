@@ -108,11 +108,11 @@ The renderer alone will not get there.
 | Piece | What "photoreal" needs | Owner |
 |---|---|---|
 | **Street materials**: brick (4–6 variants including sooty and painted), brownstone, limestone, cast iron, granite kerb, asphalt (dry, wet, patched), concrete sidewalk, manhole and grate metal, glass | CC0 photoscanned PBR from **Poly Haven and ambientCG only**, credits logged in `docs/CREDITS`. 2k albedo/normal/ORM, height for parallax where the slope is shallow (kerbs, cobbles, brick at grazing angles). Masked dirt, soot streaks and wetness layered in the shader (we keep the procedural *variation*, not the procedural *texture*). | **engine** (facade, ground, props pipeline); content choice reviewed by oversight |
-| **Facade geometry** | The slice's eight buildings get real depth: window reveals as geometry (today parallax), cornices, sills, fire escapes as modelled kits. A slice-only "hero block" path in the world build. | **engine** (world build) |
-| **Props**: hydrants, mailboxes, newsstands, lamps, signs, trash cans, phone booths | glTF kits with photoscanned CC0 materials. Several exist in kit geometry. | engine (street props), interiors (shopfront kits) |
+| **Facade geometry** | The slice's eight buildings get real depth: window reveals as geometry (today parallax), cornices, sills, fire escapes as modelled kits. A slice-only "hero block" path in the world build. | **exteriors** (geometry, as data + a pure builder in `src/world/exteriors/`), **engine** (the hook in `meshBuilder.buildChunk`, worker-side) |
+| **Props**: hydrants, mailboxes, newsstands, lamps, signs, trash cans, phone booths | glTF kits with photoscanned CC0 materials. Several exist in kit geometry. | **exteriors** (street prop kits), interiors (shopfront kits), engine (placement colliders) |
 | **Interiors** (slice: ~97 procedural units at 23rd/5th/Broadway; section in `docs/interiors/ULTRA_INTERIORS.md`) | 2048 CC0 masters, a sparse per-slot KTX2 layer table (requested on install), 192 MB cap for interior surfaces; lightmap atlas at 4–6 cm/texel; one shadowed lamp per resident cell; Ultra bevels | **interiors** |
 | **Interiors visible from the street** | Lit storefront interiors behind glass, photoscanned surfaces. The glTF-prop interior lighting bug (ENGINE_REQUESTS 9) has to be fixed first: props must take the interior bake/probes, not the city sun. | **interiors** (content), **engine** (request 9) |
-| **Vehicles** | Car paint with clearcoat and flakes, chrome, rubber, glass; photoscanned interior materials; wet-road response | **vehicles** |
+| **Vehicles** | Car paint with clearcoat and flakes, chrome, rubber, glass; photoscanned interior materials; wet-road response (section in `docs/plans/ultra_vehicles.md`) | **vehicles** |
 | **Characters** | Section 5 | **characters** |
 | **Signs and neon** | Emissive tubes with real geometry plus bloom; period-correct invented brands only (NAMING.md) | **engine** (Storefronts) and narrative (names) |
 | **Sky and weather** | HDRI skies for dusk and night (CC0, Poly Haven), rain and wet-dry transition for the slice | **engine** |
@@ -218,11 +218,13 @@ After U3, the user decides whether to roll the look out citywide (a content scal
 
 | Stream | Owns in this plan |
 |---|---|
-| engine | tier selection, benchmark, budget and ladder; TAA/upscale; SSR/wet; GTAO/contact; probe GI and reflection probes; clustered shadowed lights; volumetrics; cascades; filmic camera and grade; SSS pass and MRT; OIT/dither; texture pipeline (KTX2/Basis tiers, streamer); street and facade materials and the hero-block geometry; skies; ENGINE_REQUESTS 9 |
+| engine | tier selection, benchmark, budget and ladder; TAA/upscale; SSR/wet; GTAO/contact; probe GI and reflection probes; clustered shadowed lights; volumetrics; cascades; filmic camera and grade; SSS pass and MRT; OIT/dither; texture pipeline (KTX2/Basis tiers, streamer); FacadeMaterial/GroundMaterial shaders and the hero-block hook; sign board mapping (Storefronts); skies; ENGINE_REQUESTS 9 |
 | characters | skin profiles, heads, eyes, hair cards, cloth, facial animation and visemes |
 | interiors | interior photoscanned sets, storefront interiors, interior props (lit by request 9's probes) |
-| vehicles | car paint, chrome, glass, interiors, wet response |
+| vehicles | car paint, chrome, glass, interiors, wet response; hero ring and LOD ladder (`docs/plans/ultra_vehicles.md`) |
+| exteriors | street and facade CC0 material sets (content/materials.json, docs/CREDITS), the slice's eight hero-block facades (reveals, cornices, sills, fire escapes), street prop kits; files requests in ENGINE_REQUESTS.md, does not edit `src/render/**` or `src/engine/**` |
+| perf | frame-time measurement and hitch hunting on real GPUs; evidence-backed requests to owners |
 | UI | Settings > Graphics (Auto/Low/High/Ultra and Advanced), benchmark notice |
-| narrative | invented period brand names for signs (NAMING.md) |
+| narrative | invented period brand names for signs (NAMING.md) and the sign/landmark/vendor art (art/signs, art/landmarks, art/vendors) |
 | audio | no new work required for the slice |
 | oversight | material choices review, boards sign-off, the user's GPU, the citywide go/no-go |

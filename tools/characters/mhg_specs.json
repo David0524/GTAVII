@@ -1323,5 +1323,106 @@
     ]
    }
   ]
+ },
+ {
+  "id": "mh_uniform_patrol",
+  "pieces": [
+   {
+    "dir": "elvs_male_shirt_tie_tucked1",
+    "recolor": [
+     {
+      "where": "cloth",
+      "target": "#b0a080",
+      "keep": 0.9,
+      "fillGutter": true
+     }
+    ],
+    "fabric": "poplin",
+    "slot": 1,
+    "slotUV": [
+     {
+      "slot": 5,
+      "uv": [
+       [
+        0.52,
+        0.74,
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "fabricUV": [
+     {
+      "fabric": "poly",
+      "uv": [
+       [
+        0.52,
+        0.74,
+        1,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "dir": "toigo_male_suit_tie_and_jacket",
+    "keepUV": [
+     [
+      0.3,
+      0,
+      0.49,
+      0.56
+     ],
+     [
+      0.53,
+      0.44,
+      0.73,
+      1.0
+     ]
+    ],
+    "recolor": [
+     {
+      "where": [
+       [
+        0.3,
+        0,
+        0.49,
+        0.56
+       ],
+       [
+        0.53,
+        0.44,
+        0.73,
+        1.0
+       ]
+      ],
+      "target": "#5a3d2a",
+      "keep": 0.25
+     }
+    ],
+    "fabric": "twill",
+    "slotUV": [
+     {
+      "slot": 2,
+      "uv": [
+       [
+        0.3,
+        0,
+        0.49,
+        0.56
+       ],
+       [
+        0.53,
+        0.44,
+        0.73,
+        1.0
+       ]
+      ]
+     }
+    ]
+   }
+  ]
  }
 ]

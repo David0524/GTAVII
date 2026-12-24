@@ -52,7 +52,8 @@ export interface PhoneView {
   /** a booth (a dime a call) or the lead's own phone (free) */
   where: 'booth' | 'own'; place?: string; /** cents (10), 0 at the lead's own phone */ dime: number;
   /** wanted: the booth is a glass box; "Not now." */ wanted: boolean; /** after 01:00: most don't answer */ late: boolean;
-  channel: { id: 'desk' | 'service' | 'office'; name: string; number: string; waiting: number };
+  /** null when the lead has no channel (content not loaded, or none written) */
+  channel: { id: 'desk' | 'service' | 'office'; name: string; number: string; waiting: number } | null;
   contacts: PhoneContact[];
 }
 export interface PhoneResult { answered: boolean; text: string; ok: boolean }
@@ -173,6 +174,11 @@ export interface ActorHost {
   props?(): string[];
   /** World position of a joint, for look and IK targets. */
   joint?(id: string, joint: string): [number, number, number] | null;
+  /** Before the first frame: load the cast's cutscene (hero) detail (characters preloadCine), so the speaking cast draw at
+   *  High on every tier (oversight). */
+  preload?(castIds: string[]): Promise<void>;
+  /** After the scene, once its bodies are gone or handed off: drop that detail again (characters releaseCine). */
+  release?(): void;
 }
 /**
  * The film pipeline under a cutscene (RENDER_TARGET_GTA6 film row, engine + UI). Cinematics calls set() every frame
@@ -261,7 +267,7 @@ export interface UiHost {
   vendorBuy?(vendor: string, good: string): boolean;
   /** After New game / Continue: whether the lead and the speaking cast of the opening have their meshes (engine's gate).
    *  UI holds the black until ready, with a period card if it takes a moment. Absent = ready. */
-  castReady?(): { ready: boolean; progress?: number };
+  castReady?(): { ready: boolean; progress?: number; /** the factory or the spawn failed: go ahead */ failed?: boolean };
   /** The phone (gameplay): absent = no booths yet. */
   phone?: { view(): PhoneView | null; call(contact: string, call: string): PhoneResult; callIn(): { slips: PhoneSlip[]; text?: string }; slips(): PhoneSlip[] };
   newspaper(): NewsIssue | null;
@@ -287,7 +293,14 @@ export interface UiHost {
   witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
   /** The set of the cutscene playing now, each frame (engine 506672a1 accepted): ambient pedestrians inside the set's
    *  radius or the camera-to-subject corridor are hidden (not despawned) so strangers don't stand in a scene; null clears. */
-  cutsceneSet?(set: { center: { x: number; z: number }; radius: number; corridor: [[number, number, number], [number, number, number]] } | null): void;
+  cutsceneSet?(set: { center: { x: number; z: number }; radius: number; corridor: [[number, number, number], [number, number, number]];
+    /** crowd 'marks' (a populated interior, oversight P1): people are hidden only within markRadius of the cast's marks
+     *  (where each actor stands this frame) or in the corridor; seated, lying, booth and queue occupants only in the
+     *  corridor or right on a mark. center/radius still hold traffic. Unset: everyone inside radius, as before. */
+    crowd?: 'marks'; marks?: { x: number; z: number }[]; markRadius?: number } | null): void;
+  /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_crullers: the bakery box on
+   *  the Corwin desk ledge); null clears them at the end. Transient: never written to the save. */
+  cutsceneFlags?(flags: string[] | null): void;
   /** Set dressing for the cutscene playing now (engine 5ce60b10 accepted): placed at play, cleared at the end. */
   cutsceneProps?(props: import('../cinematics/schema').CutsceneProp[]): void;
   clearCutsceneProps?(): void;
@@ -336,6 +349,13 @@ export interface UiHost {
   /** Front-end hooks the engine implements: start a new game / continue the latest save. */
   newGame?(): void | Promise<void>;
   continueGame?(): Promise<boolean>;
+  /** The Graphics page (oversight 9.3, engine's tier ladder): what is running right now. Settings keys the engine reads:
+   *  qualityPreset ('auto' | tier), resolutionScale (0.5-1), motionBlur (bool), filmGrain (0 | 1), fpsCap, brightness. */
+  graphics?(): GraphicsView;
+  /** The on-device bench (engine/debug/Bench.ts) as a run the player starts from Settings; the UI draws the panel. */
+  benchmark?: { start(): void; state(): BenchView | null };
+  /** Engine's device-loss hook (lost WebGL context / WebGPU device): the UI shows the 'picture went out' card, saves, reloads. */
+  onGraphicsLost?(cb: (info: { reason?: string }) => void): void;
   /** Context button prompts for the HUD strip: [action, label]. */
   prompts?(): [import('../input/Input').ButtonAction, string][];
   /** What pressing jump would do right now (engine climb/vault detection; MOVEMENT.md), with the edge's world point.
@@ -413,3 +433,23 @@ export interface TouchHost {
   configure?(c: { fireMode: 'auto' | 'tap' | 'button'; aimAssist: 'off' | 'low' | 'standard' | 'strong'; gyro: 'off' | 'aim' | 'always';
     steerAssist: boolean; steerAssistStrength: number; autoAccelerate: boolean }): void;
 }
+
+/** What the renderer is doing now, for the Graphics page header. */
+export interface GraphicsView {
+  /** the tier running ('auto' resolved) */
+  tier: 'low' | 'medium' | 'high' | 'ultra';
+  /** the player left it on Automatic; `autoStep` is where AutoQuality's ladder stands (0 = the tier as chosen) */
+  auto: boolean;
+  autoStep?: { level: number; of: number; name: string };
+  /** render resolution: the drawing buffer and its scale against the screen */
+  width: number; height: number; scale: number;
+  backend: 'webgpu' | 'webgl';
+  adapter?: string;
+  /** a change made on this page that only takes hold after a restart (e.g. the tier on WebGPU) */
+  restartToApply?: boolean;
+  /** the settings keys the engine honors today (the rest say "Takes effect in a later update") */
+  applies: string[];
+}
+/** A bench run: `step` "post stack off" etc, i of n; `report` is the text to paste back once done. */
+export interface BenchView { running: boolean; done: boolean; i: number; n: number; step?: string; report?: string;
+  rows?: { name: string; p50: number; p95: number }[] }

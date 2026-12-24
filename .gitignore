@@ -40,4 +40,26 @@ tools/audio/kokoro/node_modules/
 shots/beats/
 shots/shop/
 shots/phone/
+shots/minimap/
+shots/open/
+shots/weapon/
+shots/cards/
+shots/cards/
+shots/radio/
+shots/period/
+shots/bw/
+shots/picout/
+shots/gfx/
+shots/mm/
 tools/exteriors/scratch/
+
+# vegetation masters (tools/vegetation/masters.py output; CC0 sources re-downloadable)
+tools/vegetation/masters/
+tools/vegetation/src/
+shots/gfxreal/
+shots/cover/
+shots/cardbusy/
+shots/perf/
+tools/gi/out/
+shots/gi/.*
+shots/gi/gpu*

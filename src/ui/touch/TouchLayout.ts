@@ -12,6 +12,7 @@
  * Movement, look, jump and the pedals go through Input (pad and keyboard untouched); the rest goes to
  * UiHost.touch. Layout edits (move, resize per element per state) live in settings.touchLayout.
  */
+import { setClass } from '../util';
 import { TRAVERSAL_VERB, type UiHost, type TouchMode } from '../../shared/uiHost';
 import type { Input } from '../../input/Input';
 import { settings } from '../../settings/Settings';
@@ -361,10 +362,11 @@ export class TouchLayout {
         if (l.id === locked) { lp = p; continue; }
         const d = Math.hypot(p.x - innerWidth / 2, p.y - innerHeight / 2); if (d < bd) { bd = d; best = { x: p.x, y: p.y, id: l.id }; }
       }
-      const show = (p: { x: number; y: number }, isLocked: boolean) => { const m = this.marks[n++]; m.style.transform = `translate(${p.x}px, ${p.y}px)`; m.classList.add('on'); m.classList.toggle('locked', isLocked); m.classList.toggle('cand', !isLocked); };
+      // only what changed is written (the ten marks rewrote their classes every frame: 600 mutations a second on a phone)
+      const show = (p: { x: number; y: number }, isLocked: boolean) => { const m = this.marks[n++], t = `translate(${p.x}px, ${p.y}px)`; if (m.style.transform !== t) m.style.transform = t; setClass(m, 'on', true); setClass(m, 'locked', isLocked); setClass(m, 'cand', !isLocked); };
       if (lp) show(lp, true); else if (best) show(best, false);
     }
-    for (let i = n; i < this.marks.length; i++) this.marks[i].classList.remove('on');
+    for (let i = n; i < this.marks.length; i++) setClass(this.marks[i], 'on', false);
   }
 
   // ------------------------------------------------------------------ settings and layout

@@ -405,6 +405,267 @@
    },
    "source": "https://polyhaven.com/a/kloofendal_overcast_puresky",
    "licence": "CC0 1.0"
+  },
+  "belfast_sunset_puresky": {
+   "id": "belfast_sunset_puresky",
+   "file": "belfast_sunset_puresky.jpg",
+   "scale": 16.79011,
+   "mean": [
+    1.07122,
+    1.04627,
+    1.47902
+   ],
+   "zenith": [
+    0.85674,
+    0.94802,
+    1.47768
+   ],
+   "horizon": [
+    4.78931,
+    2.62917,
+    1.18935
+   ],
+   "sun": {
+    "found": false,
+    "el": 2.55,
+    "u": 0.60303,
+    "az": 217.18,
+    "peakOverRing": 15.0
+   },
+   "source": "https://polyhaven.com/a/belfast_sunset_puresky",
+   "licence": "CC0 1.0"
+  },
+  "kloppenheim_06_puresky": {
+   "id": "kloppenheim_06_puresky",
+   "file": "kloppenheim_06_puresky.jpg",
+   "scale": 5.11889,
+   "mean": [
+    0.65776,
+    0.82693,
+    1.10522
+   ],
+   "zenith": [
+    0.21131,
+    0.33667,
+    0.57902
+   ],
+   "horizon": [
+    1.06536,
+    0.80553,
+    0.67883
+   ],
+   "sun": {
+    "found": false,
+    "el": 7.65,
+    "u": 0.60742,
+    "az": 218.76,
+    "peakOverRing": 6.0
+   },
+   "source": "https://polyhaven.com/a/kloppenheim_06_puresky",
+   "licence": "CC0 1.0"
+  },
+  "sunflowers_puresky": {
+   "id": "sunflowers_puresky",
+   "file": "sunflowers_puresky.jpg",
+   "scale": 2.23326,
+   "mean": [
+    0.39707,
+    0.4367,
+    0.4406
+   ],
+   "zenith": [
+    0.11013,
+    0.15404,
+    0.19666
+   ],
+   "horizon": [
+    0.44293,
+    0.48231,
+    0.432
+   ],
+   "sun": {
+    "found": true,
+    "el": 42.98,
+    "u": 0.6001,
+    "az": 216.12,
+    "peakOverRing": 16810.8
+   },
+   "source": "https://polyhaven.com/a/sunflowers_puresky",
+   "licence": "CC0 1.0"
+  },
+  "kloofendal_48d_partly_cloudy_puresky": {
+   "id": "kloofendal_48d_partly_cloudy_puresky",
+   "file": "kloofendal_48d_partly_cloudy_puresky.jpg",
+   "scale": 2.76668,
+   "mean": [
+    0.36368,
+    0.42889,
+    0.63869
+   ],
+   "zenith": [
+    0.1538,
+    0.20809,
+    0.35489
+   ],
+   "horizon": [
+    0.42422,
+    0.45687,
+    0.55226
+   ],
+   "sun": {
+    "found": true,
+    "el": 47.9,
+    "u": 0.59473,
+    "az": 214.19,
+    "peakOverRing": 25096.8
+   },
+   "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+   "licence": "CC0 1.0"
+  },
+  "hilly_terrain_01_puresky": {
+   "id": "hilly_terrain_01_puresky",
+   "file": "hilly_terrain_01_puresky.jpg",
+   "scale": 4.09935,
+   "mean": [
+    0.46533,
+    0.66323,
+    0.79332
+   ],
+   "zenith": [
+    0.15295,
+    0.29412,
+    0.42469
+   ],
+   "horizon": [
+    1.17096,
+    1.02598,
+    0.72415
+   ],
+   "sun": {
+    "found": true,
+    "el": 11.34,
+    "u": 0.59961,
+    "az": 215.95,
+    "peakOverRing": 2100.3
+   },
+   "source": "https://polyhaven.com/a/hilly_terrain_01_puresky",
+   "licence": "CC0 1.0"
+  },
+  "quarry_04_puresky": {
+   "id": "quarry_04_puresky",
+   "file": "quarry_04_puresky.jpg",
+   "scale": 4.85045,
+   "mean": [
+    0.67098,
+    0.95741,
+    1.32783
+   ],
+   "zenith": [
+    0.23777,
+    0.44466,
+    0.77691
+   ],
+   "horizon": [
+    0.70978,
+    0.82853,
+    0.90172
+   ],
+   "sun": {
+    "found": false,
+    "el": 5.54,
+    "u": 0.6001,
+    "az": 216.12,
+    "peakOverRing": 24.4
+   },
+   "source": "https://polyhaven.com/a/quarry_04_puresky",
+   "licence": "CC0 1.0"
+  },
+  "evening_road_01_puresky": {
+   "id": "evening_road_01_puresky",
+   "file": "evening_road_01_puresky.jpg",
+   "scale": 7.71095,
+   "mean": [
+    0.86527,
+    1.07113,
+    1.27163
+   ],
+   "zenith": [
+    0.16301,
+    0.37687,
+    0.6642
+   ],
+   "horizon": [
+    0.7949,
+    0.89836,
+    0.90349
+   ],
+   "sun": {
+    "found": false,
+    "el": 12.39,
+    "u": 0.60107,
+    "az": 216.47,
+    "peakOverRing": 5.1
+   },
+   "source": "https://polyhaven.com/a/evening_road_01_puresky",
+   "licence": "CC0 1.0"
+  },
+  "table_mountain_1_puresky": {
+   "id": "table_mountain_1_puresky",
+   "file": "table_mountain_1_puresky.jpg",
+   "scale": 1.53853,
+   "mean": [
+    0.14454,
+    0.16454,
+    0.22186
+   ],
+   "zenith": [
+    0.0665,
+    0.0768,
+    0.10912
+   ],
+   "horizon": [
+    0.43039,
+    0.49862,
+    0.48434
+   ],
+   "sun": {
+    "found": true,
+    "el": 12.74,
+    "u": 0.6377,
+    "az": 229.66,
+    "peakOverRing": 15398.9
+   },
+   "source": "https://polyhaven.com/a/table_mountain_1_puresky",
+   "licence": "CC0 1.0"
+  },
+  "kloofendal_38d_partly_cloudy_puresky": {
+   "id": "kloofendal_38d_partly_cloudy_puresky",
+   "file": "kloofendal_38d_partly_cloudy_puresky.jpg",
+   "scale": 2.95471,
+   "mean": [
+    0.35474,
+    0.39623,
+    0.46828
+   ],
+   "zenith": [
+    0.07605,
+    0.10932,
+    0.17453
+   ],
+   "horizon": [
+    0.36727,
+    0.39977,
+    0.4227
+   ],
+   "sun": {
+    "found": true,
+    "el": 37.88,
+    "u": 0.6001,
+    "az": 216.12,
+    "peakOverRing": 4940.0
+   },
+   "source": "https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky",
+   "licence": "CC0 1.0"
   }
  },
  "sets": {
@@ -479,6 +740,70 @@
    {
     "id": "kloofendal_overcast_puresky",
     "el": 45,
+    "side": "any"
+   }
+  ],
+  "broken": [
+   {
+    "id": "qwantani_night_puresky",
+    "el": -18,
+    "side": "any"
+   },
+   {
+    "id": "belfast_sunset_puresky",
+    "el": -5,
+    "side": "any"
+   },
+   {
+    "id": "kloppenheim_06_puresky",
+    "el": 3,
+    "side": "any"
+   },
+   {
+    "id": "table_mountain_1_puresky",
+    "el": 12,
+    "side": "any"
+   },
+   {
+    "id": "sunflowers_puresky",
+    "el": 28,
+    "side": "any"
+   },
+   {
+    "id": "kloofendal_48d_partly_cloudy_puresky",
+    "el": 62,
+    "side": "any"
+   }
+  ],
+  "high": [
+   {
+    "id": "qwantani_night_puresky",
+    "el": -18,
+    "side": "any"
+   },
+   {
+    "id": "qwantani_dusk_1_puresky",
+    "el": -4,
+    "side": "any"
+   },
+   {
+    "id": "hilly_terrain_01_puresky",
+    "el": 5,
+    "side": "any"
+   },
+   {
+    "id": "quarry_04_puresky",
+    "el": 14,
+    "side": "any"
+   },
+   {
+    "id": "evening_road_01_puresky",
+    "el": 26,
+    "side": "any"
+   },
+   {
+    "id": "kloofendal_38d_partly_cloudy_puresky",
+    "el": 52,
     "side": "any"
    }
   ]

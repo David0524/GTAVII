@@ -15,6 +15,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+
+/** reference pairs for garments whose .mhclo has none (from toigo_basic_tucked_t-shirt.mhclo, CC0) */
+const DEFAULT_SCALES = { x_scale: [5399, 11998, 1.434], y_scale: [791, 881, 2.4098], z_scale: [962, 5320, 2.0001] } as const;
+/** CC-BY assets with no version stated, accepted one by one (see the gate below) */
+const UNVERSIONED_CC_BY: Record<string, { sha256: string; licence: string }> = {
+  // Elvaerwyn, "Elvs Male Shirt w/tie tucked1", MakeHuman community repository nid 1799
+  elvs_male_shirt_tie_tucked1: { sha256: '3dd4b9f0c132435bc3431efb89c844030a538e8c2f06ef6ff575ef7d420a68dc', licence: 'CC-BY (version unstated; source: MakeHuman community repository, nid 1799)' },
+};
 import { writeContainer } from '../../src/characters/format.ts';
 import { JOINTS, LANDMARKS } from '../../src/characters/rig.ts';
 import { parseObj } from './lib/io.ts';
@@ -54,12 +63,21 @@ function loadPiece(pc: Piece): Loaded {
   const text = fs.readFileSync(path.join(dir, clo), 'utf8').split('\n');
   const head = (k: string) => text.find((l) => l.startsWith(k + ' '))?.split(/\s+/).slice(1);
   const licence = text.find((l) => l.startsWith('# license'))!.slice(10).trim(), author = text.find((l) => l.startsWith('# author'))!.slice(9).trim();
-  if (!/^(CC0|CC BY [34]\.0)$/.test(licence)) throw new Error(`${pc.dir}: licence ${licence} not allowed`);
+  // exact-asset allowlist (oversight 2026-12-10): CC-BY from the MakeHuman community repository with no version stated
+  // (header and repository metadata both say only CC-BY). Accepted per asset, by file hash, never as a general rule; each
+  // is attributed as modified in docs/licenses/ASSETS.md and CREDITS-MakeHuman.md (meeting CC BY 3.0 and 4.0 terms)
+  const sha = createHash('sha256').update(fs.readFileSync(path.join(dir, clo))).digest('hex');
+  const allowed = UNVERSIONED_CC_BY[pc.dir];
+  const licenceOut = allowed && allowed.sha256 === sha ? allowed.licence : licence;
+  if (!(allowed && allowed.sha256 === sha) && !/^(CC0|CC BY [34]\.0)$/.test(licence)) throw new Error(`${pc.dir}: licence ${licence} not allowed`);
   if (head('basemesh')?.[0] !== 'hm08') throw new Error(`${pc.dir}: not hm08`);
   // x_scale v1 v2 dist; older MakeClothes files give shear_x v1 v2 c1 c2 (the pair's reference coordinates): dist = |c1 - c2|
   const sc = (k: string) => {
     const h = head(k); if (h) return [C(+h[0]), C(+h[1]), +h[2] * 0.1]; // ref distance dm → m
-    const sh = head(k.replace('_scale', '').replace(/^(.)/, 'shear_$1'))!;
+    const sh = head(k.replace('_scale', '').replace(/^(.)/, 'shear_$1'));
+    // neither (an older export with unscaled offsets: Elvaerwyn's shirt): the torso reference pairs of a CC0 shirt bound to the
+    // same hm08 mesh (toigo_basic_tucked_t-shirt), so the offsets follow the body's measurements like the other kits'
+    if (!sh) { const r = DEFAULT_SCALES[k as keyof typeof DEFAULT_SCALES]; return [C(r[0]), C(r[1]), r[2] * 0.1]; }
     return [C(+sh[0]), C(+sh[1]), Math.abs(+sh[2] - +sh[3]) * 0.1];
   };
   const scales = [sc('x_scale'), sc('y_scale'), sc('z_scale')];
@@ -118,7 +136,7 @@ function loadPiece(pc: Piece): Loaded {
   const slot = src.map((_, i) => pc.slotUV?.find((f) => inR(f.uv, uv[i * 2], uv[i * 2 + 1]))?.slot ?? pc.slot ?? 3);
   // rest positions (MakeHuman units, dm) of the split vertices: for the crowd LOD simplification only
   const rest = src.flatMap((v) => [obj.v[v * 3] * 0.1, obj.v[v * 3 + 1] * 0.1, obj.v[v * 3 + 2] * 0.1]);
-  const out: Loaded = { rest, slot, fab, role, ref: [], w: [], off: [], uv, idx, hide: hidden, scales, licence, author, dir: pc.dir, maps: {}, dropped };
+  const out: Loaded = { rest, slot, fab, role, ref: [], w: [], off: [], uv, idx, hide: hidden, scales, licence: licenceOut, author, dir: pc.dir, maps: {}, dropped };
   for (const s2 of src) for (let a = 0; a < 3; a++) { out.ref.push(ref[s2 * 3 + a]); out.w.push(w[s2 * 3 + a]); out.off.push(off[s2 * 3 + a]); }
   const mat = fs.readFileSync(path.join(dir, head('material')![0]), 'utf8');
   const texOf = (k: string) => { const t = mat.match(new RegExp(`^${k}\\s+(\\S+)`, 'm'))?.[1]; return t ? path.join(dir, path.basename(t)) : undefined; };

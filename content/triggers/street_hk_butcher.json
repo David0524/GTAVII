@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_hk_butcher",
+  "volume": {
+    "at": "W 45th St & 9th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "18:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_hk_butcher",
+      "at": "W 45th St & 9th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

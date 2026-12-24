@@ -2504,3 +2504,360 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - Neither change alters the day render much. Measured down three columns through the neck, the head's neck is within a few grey levels of our own neck at the same spot (head hidden), and our throat is just as dark there. The "patch" reads from the light jagged flaps where the head's neck stands outside ours at the sides, and from the speckled dissolve edge (present with flat grey skin too: geometry and alpha, not texture).
   - Seam tests: 8 pass, 2 todo. Mei-lin's open tone ΔE went from 7.91 to 8.43 (not enforced).
   - Next: the side flaps and the dissolve speckle.
+- **Edge dissolve** (c6694b48): the head's edge now dissolves over 8 mm instead of 4. The speckled necklace at the front is gone. 12 mm read best but took Mei-lin's open seam ΔE to 10.2; 8 mm holds it at 8.96, under oversight's limit of 9.
+- **Deep-skin form** (e3c7792c; default 0.5 in the next commit): a broader, warm-neutral wrap (1, 0.8, 0.66) weighted to dark albedo. Light is carried past the shadow line on deep skin, as subsurface scattering does, so Odessa's shade side keeps soft form instead of going flat.
+  - Light skin: Marjorie at 3/4 differs in only 116 pixels by more than 4 levels (noise round the brows and hair).
+  - Seam tests unchanged: 8 pass, 2 todo, Mei-lin ΔE 8.96. `?deepwrap=` compares (0 = off).
+- **Orange night faces**: not the skin sheen. With `?nightrim0`, Mei-lin's face at 22:30 goes from (38.1, 22.9, 15.6) to (37.2, 22.1, 14.7). The orange is the atmosphere's warm night key, which fits 1974 sodium street lamps.
+- **Crowd readiness** (d7436aed, 29652644): `readiness()` / `whenReady('street' | 'pool')` on the crowd renderer (also `object.userData.crowdReady`), so engine can gate the scene reveal.
+  - Before its first templates bake, the crowd drew nothing: sim's empty W 22nd frame.
+  - Each family's first template now leads the bake.
+- **Strap edge** (bd24d596): thin MakeHuman cloth is now lit with the outer normal on both faces.
+  - The inside of Odessa's strap, seen along its edge over the shoulder, took the flipped normal facing the body and read as a grey cut edge. It now reads as continuous white cloth.
+  - Marjorie's jacket and collar are unchanged by eye (1,632 pixels differ by >6 levels, at garment edges).
+  - Seam tests: 8 pass, 2 todo. `?clothback0` compares.
+- **Side flaps (minor, left)**: at the sides the stitched band follows our neck into the trapezius, so it faces up and catches more light. With the 8 mm dissolve they read mostly through their dithered outline.
+- **Odessa's nape**: the hair shell ends in a light blunt strip at the nape. Goes to the layered-card hair pass with Mei-lin's dark hair blob.
+
+## Wardrobe-shape pass (board 115)
+
+- **Bellhop vs usher.**
+  - Bellhop: waist-length jacket, double row of brass buttons, gold piping at the hem, and his own box cap with a gold band on the skull top. The woman's pillbox placement sank into a pool head's curls, which is why board 112 showed no cap.
+  - Usher: a longer jacket with dark satin lapels open over the shirt, and a larger bow tie (`OuterDesc.trim`).
+- **Trims on outer garments.** Buttons and hem piping now raycast the jacket's own built triangles (slot 3) and take the skin of the nearest vertex of the hit.
+  - Placed on the draped torso profile, they lay 4-6 cm inside a jacket's front at the bust and never showed, for every jacket's buttons, not only the new trim.
+- **Trousers.** Uniform and work trousers are straight-legged (flare capped at 3 mm). Civilians keep the existing distribution: about 1 in 4 under 35 in flares.
+- **Doctor and patient.**
+  - The doctor's coat is buttoned; the lapels' V shows shirt and tie.
+  - The ward patient's gown follows the thighs. A skirt hangs as if standing, so on a lying patient it stood up as a sheet.
+- **Nurse waist.** A self-fabric waistband now covers the bodice/skirt join. Raising the skirt's top had no effect, because the skirt helper ends at the waist.
+- **Still open.**
+  - Faceting of the nurse's bodice and the doctor's coat at the bust: occupants build at LOD 1, a coarse garment mesh.
+  - The doctor's lapel edge is jagged.
+  - The way to soft modelled uniforms is the CC0 kit path, as for the cast.
+
+## spawnAsync v2 and the seam's skin weights (December)
+
+- **Assemble in the worker** (7e57a45d). Odessa headless main-thread stages: 0.1 / 5.9 / 74 / 171 / 1.1 ms, from 685 / 9 / 82 / 167 / 1.4.
+- **Finer stages.** Head and hair are split into neck samplers, head, MakeHuman hair fit, its conform, its mesh, the cap, and the wisps.
+- **Our card hair is no longer built and thrown away.** It was conformed and then discarded whenever MakeHuman hair replaced it: −70 ms.
+- **Odessa now:** 0.3 / 7.7 / 3.8 / 88 / 45 / 25 / 17 / 25 / 22 / 1.2 ms. That is 6 stages still over 8 ms (head 88, hair fit 45), so the next step is the worker.
+- **Strand texture race.** `hairStrandsReady()` is now awaited by the factory load. Before, a sync spawn drew the hairline wisps and Rocketbox strands before the texture had loaded: untextured on its first frames, a pop-in. The boards since 111 show the wisps that way. Sync and async renders are now identical (max diff 1).
+- **Seed-dependent open edges.** The idle phase comes from Math.random, seeded in tests (&rseed=). Skipping our hair shifted it, and an Odessa head edge opened.
+  - On the committed code, before this change: 2 of 5 seeds (full cast), 3 of 6 (Odessa alone).
+  - Cause: the band's bottom edge was skinned to neck_01 alone, over our skin weighted neck_01/spine.
+  - Fix: the band now eases to our skin's own weights at the hit point (barycentric; on the cut neck, the nearest skin vertex). ?nobodyskin gives the old behaviour.
+  - Now 1 of 5 and 1 of 6 (seed 5: one 10 mm edge from 1 of 8 cameras).
+- **Neck-seam suite:** 8 pass, 0 fail, 2 todo. Mei-lin's ΔE moved 8.96 → 9.87; still a todo.
+
+### Time-sliced build (spawnAsync ≤ ~8 ms per main-thread task)
+
+- **How it works.** The long builders are generators that yield after SLICE_MS of work (3 ms; `?slicems=`). `src/characters/slice.ts` holds the helper; sync `spawn()` runs them straight through (`runToEnd`).
+- **Sliced builders:**
+  - headMesh and headWithHairMesh;
+  - conformHairTo;
+  - fitGarment for MakeHuman assets (with pushOff and layerPass);
+  - mhHairMesh, garmentMesh and hairSkinnedMesh (strand tangents);
+  - scalp cap and wisps;
+  - packVertexBuffers.
+- **Stage tags.** `stats.stagesTag` names the step behind each slice; the cast scene with `&async=1` reports it as `report.stageTags`.
+- **Real savings along the way:**
+  - fit.map/ringY were called 5× per head vertex; now once (~30 ms);
+  - neck ray-casts use 4 mm height slices;
+  - three's computeTangents is replaced by fastTangents: bit-identical (tests/fast-tangents.test.ts), 26 → ~10 ms on a head;
+  - strandTangents no longer allocates two arrays per triangle: the near strand LOD took ~220 ms;
+  - the conform's scalp coverage is skipped where it's unused.
+- **Measured, headless in this container (SwiftShader; JS on the CPU):**
+  - Odessa alone: 45–50 slices, max 7.6–9.2 ms over 3 runs (was one 685 ms task).
+  - The default 9-character lineup building at once: about 640 slices; p50 3.1, p95 6.5, p99 12, max 24–47 ms. The max moves run to run and looks like GC pauses with 9 builds and the worker going.
+- **Render check.** Sync spawn equals spawnAsync across the whole lineup (max pixel diff 1).
+- **Tests:** npm test 32 pass, 0 fail, 2 todo.
+
+## Buzz cut on the body's own scalp (board 121)
+
+- **What changed:** the buzz shell is now built from the body's head-part triangles and normals. Before, it used MakeHuman's hair helper, a bowl that stood off the skull and showed below a police cap's band at the back as a flap (board 120). It is still cut at the hairline field and flattened above the hat band. `?oldbuzz` restores the old shell.
+- **Strand coordinates:** they run around the head's x axis, so the atan2 wrap points down into the neck. With the old around-y mapping, triangles that crossed the wrap at the back interpolated the whole circle and showed as a strip.
+- **Cost:** Low is flat. On the crowd bench (n=400, quality=low) paired runs gave identical tris (94,220 and 93,922) and a CPU median of 0.3–0.4 ms either way. On High the mid ring is +3.0k tris (+0.9% of the frame).
+- **Open:** seen from the front, the top of a grey buzz still reads as flat grey. The solid root layer plus the grazing fade of the outer layers cause it, and the old shell did the same.
+
+## Kit stripes, the guard's tie, trouser seams (board 122)
+
+- **Sleeve, shoulder and trouser-seam stripes:** the cause was the pattern anti-aliasing in `garmentMaterial`. It faded every pattern id below 4.5 toward 0.5, solid cloth (id 1) included. The pattern coordinates switch from x to z by normal.x, so on sleeves and side seams they jump across a pixel. There a solid garment took half the pattern's second colour, which is black for a solid. Now a solid fades to 0. This affected every kit garment, not just the uniform.
+- **The guard's tie:** the kit's low-frequency vertex shading divides by the slot's mean luminance. The tie's UV box is mostly atlas background, so the ratio lifted the charcoal tie up to 1.8×. Slot 5 now takes no kit shading.
+- **Polyester sheen:** it now takes the cloth's own colour (`?sheenwhite` restores the old untinted sheen).
+- **Ruled out on the way:** shadows (studio light A/B), back faces (front-side render), the bump and normal path, the kit's colour, normal and roughness maps, and vcol.
+
+## Women police and guards on the patrol kit (board 123)
+
+- **What changed:** `uniformKit` now gives women the same `mh_uniform_patrol` kit, with `drape: 1`. MakeHuman clothes follow the body's shape targets, and the front drape makes the shirt hang from the bust instead of shrink-wrapping it. `?nouniformkitw` keeps our procedural pieces for comparison.
+- **The search:** the CC0/CC-BY packs already fetched (shirts 01–03, dresses 01) hold no collared blouse. Their women's tops are peasant, lace-up, tank and crop tops. No new asset was added, so the licence log is unchanged.
+- **Duty belt fixes:**
+  - The 1.4× radius cap now applies only at the sides, where the sleeves hang. A draped shirt stood past it at the front and showed through the band.
+  - Shirt and tie vertices are now sampled 3 cm past the band. The shirt's coarse rows crossed the band unsampled.
+
+## Shirt tucked under the duty belt (board 124)
+
+- **The tuck:** below the band, the shirt's torso vertices now sit 6 mm inside the trousers. The trousers' radius is taken per angle and per 1 cm of height, and the narrowest value from that height up to the band is used. This applies in the front and back sectors only, because the sleeves hang at the sides. `?notuck` compares.
+- **Band height:** it now comes from the trousers' front and back sectors. The suit's kept sleeve fragment at the sides had lifted the 98th percentile, which put the belt about 3 cm above a heavier man's waistband.
+- **Open:** a small chip of shirt at the band's top edge on the heavier man.
+
+## Buzz cut as stubble over the scalp (board 125)
+
+Oversight's note on board 121: the grey buzz read as a solid painted cap. Buzz shells now use their own mode (m1.w = 5):
+- **Dots:** stubble dots with skin between them, placed in rest-pose 3D position. The strand uv had no usable u on the sides of the head, so dots placed in uv smeared into streaks. Dot frequency is capped so a dot is never under about 1.4 px. Sub-pixel dots had averaged back into a flat cap.
+- **Tone per dot:** about 20% base colour, 50% mid grey (0.16 linear), 30% near-white (0.45 linear), weighted toward the base colour as the grey amount drops.
+- **Layers:** outer layers draw about 45% of the dots at any height. The generic threshold rises with h and left none at h = 1.
+- **Root layer:** it sits at a 1.2 mm floor. At 15% of the thickness it was 0.4 mm off the skin's own triangles, lost the depth test, and never drew. With one layer (LOD 1+) that layer is now the root; before, LOD 1 had no root at all.
+- **Hairline:** density fades over the last 12.5 mm inside the hairline. Temple recession is at least 0.3.
+- **Shadows:** hair shells now receive shadows, so the cap's brim shadows the hair (`?hairnorecv` turns it off).
+- **Flags:** `?oldbuzzlook` compares with the old look. `?forcehair=<style>` puts every generated person in one style, for look checks.
+- **Cost:** triangle counts are unchanged. TSL's `select` evaluates both branches, so the buzz noise (one 3D noise plus a hash) runs on every hair-shell pixel.
+
+## Patrol collar and knot (board 126)
+
+- **Knot:** it was centred on the single highest tie vertex, which sat to one side, so it landed beside the kit's own knot as a dark block. It is now centred on the mean x of the tie's top 2 cm.
+- **Collar points:** they take the outfit colour ×1.1 to match the kit shirt's shading lift. They sit 5.5 mm off the shirt, using the highest of their corner and mid-edge samples. At 3.5 mm the shirt poked through each point as a V.
+
+## Generated faces at conversation range (board 127)
+
+- **Cause of the faceting:** not split normals. The skin uses the seam-welded LOD 0 normals at every LOD, and the facets stay with flat colour, without bump and without the skin lighting. It was the near ring's LOD 1 (a 7k-triangle body) seen at portrait range.
+- **Promotion:** street peds of the near ring are now promoted to LOD 0 within 4 m of the camera (`?nearlod0r=`). The worker rebuilds them with the same seed and head, and the result swaps in place. This shares the occupants' LOD 0 cap: 6 on High/Ultra, 0 on Low/Medium.
+- **Crowd bench (High, n=400):** 5 upgrades, 366.6k vs 329.3k tris (+11%), CPU unchanged (single runs). `stats.nearUpgrades` counts promotions.
+- **Open:** the MakeHuman base face stays coarse at 1 m. The near ring prefers Rocketbox or ICT heads when one matches.
+
+## Patrol cap (board 128)
+
+The cap is a 1970s bell crown (`?oldcap` compares):
+- **Fit:** worn 1.4 cm lower, so the visor sits over the eyes.
+- **Band:** a 4.4 cm black ribbed mohair band.
+- **Crown:** navy wool with a fine twill and a little sheen. It flares early to about 1.2× into a shallow flat top with the front lifted. It is stretched above the band only to clear the skull, and tipped with the band. The untipped crown had left a gap at the front that showed its lit inside as a copper arc.
+- **Trim:** patent visor and chin strap (roughness 0.1), nickel buttons, and a nickel cap shield on the band.
+
+## Silhouettes at 20 m and a perf note (board 129)
+
+- **Build ranges:** shoulder-distance and V-shape targets are re-centred narrower (men −0.08, women −0.18) at 0.72× the spread. Muscle is capped at 0.8 for men and 0.72 for women. `?oldbuild` compares.
+- **Measured:** shoulder width over height went from 0.231–0.297 to 0.228–0.294 (3 seeds × 6 figures). The widest figures are heavy builds from the weight tail, and that range is kept. The kit adds about 4% width.
+- **Perf (software rendering, 36 hatless buzz officers at about 20 m):** with hair shadows off, the buzz look costs nothing measurable. Hair receiving shadows adds about 3 ms in software, most likely per-vertex. A GPU measurement is needed.
+- **Duty fitness:** police and guards have their weight capped at the draw's 90th percentile for their age (`dutyFit`, `?oldbuild` turns it off). The cap fires on 10.5% of 2,000 seeds. It is applied in Character, the build worker and crowd templates. In the 3 × 6 line-ups at 20 m none of the figures was over the cap.
+
+## Eyes (board 130)
+
+- **Iris:** fibres at two scales, a warm collarette, crypts and a limbal ring, all in a brighter base.
+- **Sclera:** veins and pink toward the corners, with the caruncle at the inner corner. The visible opening spans only about ±0.2 in height and r up to about 1.35, which the shading is now calibrated to.
+- **Lid contact shadow:** across the top of the eye, and lightly under the lower lid.
+- **Catch-light:** `SkinNodeMaterial.eyeCatchNode` adds a soft window in the mirror direction, scaled by irradiance, so it dims at night. `?eyecatch=k` sets the strength and `?oldeye` compares.
+- **Eye data:** the eye builder passes up and toward-the-nose in m1.y/m1.z.
+- **Peaked cap:** it now sits 0.4 cm lower rather than 1.4 cm; at 1.4 cm the visor hid a low-browed face's eyes at eye level. Hair under a peaked cap is rooted up to 2 cm above the brow.
+
+## Skin shading (board 131)
+
+- **Pores:** cellular pits over a fine grain. The old noise bumps read as orange peel up close.
+- **Forehead lines:** uneven, phase-warped, broken grooves at 60% strength. The old even sine read as painted stripes.
+- **T-zone:** roughness down to 0.44 there. Its mask is carried as the skin-detail coordinate's fraction (×0.9), which is continuous and interpolates.
+- **Eyelids:** a pink, darker tint, from skin's free 4th m0 value.
+- **Encoding lesson:** two masks packed into one fraction decoded wrong between vertices and drew triangular patches.
+- `?oldskin` compares.
+
+## Hair options and scanned-head coverage (board 132)
+
+- **Hair modes at about 1 m on a shag:**
+  - Cards read as sheets.
+  - Shells only (`?nocards`) read as a streaked wig.
+  - Strands on NPCs (`?npcstrands`) read best, but the 6-character scene heap went from 242 to 497 MB and the build from 1.1 to 2.1 s. Not shipped.
+  - The proposal is MakeHuman CC0 hair meshes on near NPCs, waiting on oversight.
+- **Scanned heads:** 23 of 52 supporting cast get one (5 baked ICT identities, 18 Rocketbox pool faces); 29 fall back to the generated head. In the near ring, 5 of 8 on High and 6 of 10 on Ultra get one.
+- **Tooling:** `shot.ts --logs N` prints more than 30 log lines. The first count was cut off at 30.
+
+## Moustache, mouth landmark, afro hairline (board 133)
+
+- **Mouth landmark:** `faceFrame` now finds the lip seam from the lips' own surfaces. Just inside closed lips, the upper lip's underside faces down and the lower lip's top faces up. The seam is the most forward such pair on the midline, searched from 0.28 eye-distances under the nose tip (the nostrils pair up the same way, further forward).
+  - **Nose base:** the lowest down-facing midline point at least 6 mm above the seam (new `FaceFrame.noseBase`).
+  - **Why:** the old window (0.62 eye-distances under the tip) sat low on most faces and on the nose on others. The midline profile alone can't find the lips on this mesh (they stand 1–2 mm proud, about the noise), and the teeth helpers sit about 1 cm above the lips.
+  - **Over 1,000 faces:** the seam is found on all of them and the nose base on 99.5%. Eye-to-seam (at 64 mm between the eyes) is p10 61 / median 72 / p90 83 mm, against the old median 79 and p99 106 mm. 70% of faces moved by more than 5 mm.
+  - **Comparison:** `?oldmouth`.
+- **Moustache:** the region now runs from just over the seam up to the nose base, so it drapes over the upper lip's edge. Moustache shells start at h 0.35 and beards at 0.1, because the h = 0 root layer is solid and read as a black slab. Density thins over the region's edge.
+- **Afro hairline:** there were two causes. Every natural-hair head (106 in 1,000) had the notch.
+  - **The (1 − fr) term:** the front cut switched on a (1 − fr) × 2 cm term at fr 0.35, and foreheads cross fr 0.35 right at the hairline, which gave a 13 mm tongue with square sides. The term now blends in over fr 0.25–0.45, and natural hair takes none of it (its temple arc is in fringeY). The same fix is applied in `scalpField`.
+  - **The grid:** the afro grid drew whole cells or none, so the edge stepped about 1 cm at a time at the temples. Its triangles are now clipped at the hairline's zero crossing, and the hairline is evaluated at the smoothed scalp point.
+  - **Comparison:** `?oldafroedge`.
+- **Side effect:** hair cards cut their side lengths at the mouth height, which is now about 8 mm higher on average.
+- **Open:** a flat, diagonal sideburn point remains at the afro's ear edge in 3/4 view.
+
+## Sim yaw convention, KTX2 mip release (perf)
+
+- **Yaw:** the sim's PedView and OccupantView yaw has forward = (−sin, −cos); ours is (sin, cos). The factory's crowd renderer now adds π, through `simYaw: true` on CrowdRenderer, at three places: the near ring's heading, the instanced yaw and the cart offset. Standing figures (occupants, kerb waiters, vendors, benches) were drawn facing backwards (sim report). Our own test scenes keep (sin, cos).
+- **KTX2 mips:** `releaseAfterUpload` was fixed in two ways.
+  - **Installed once per texture:** a repeat call wrapped the hook in a new closure, the chain perf saw.
+  - **Garment maps upload at preload** (`renderer.initTexture`). Every kit is preloaded so outfits can switch synchronously, but a map only uploaded, and dropped its mips, when something wearing it was drawn.
+  - **Occupants scene:** 51 maps hooked; 0 released before, 48 released now (`?lazyupload` gives the old behaviour: 3).
+  - **Heads:** not uploaded early, because their colour space is set after loading. They load on demand anyway.
+  - **Counters:** `globalThis.__charTexRelease` (hooked, released, repeats), also in the test report's `texRelease`.
+
+## Catch-light follows the light (board 134)
+
+- **Shape:** the fixed hard disc is now a soft window, wider than tall. It is a rounded rectangle (superellipse, p = 4) around the dominant light's mirror direction, and its edge fades over half its size.
+- **Direction:** `updateCatchLight` runs per frame from our character meshes and the baked heads' onBeforeRender. It aims at the brightest directional light when that light is on the viewer's side, pulled at most 60% away from the sky above the camera. The direction is clamped inside the lids' opening (y ≤ 0.06).
+- **Size and gain:** a sun window is smaller and slightly brighter; a sky window is broader.
+- **Strength:** about half of before. Measured as linear luminance above 0.3 summed over seed 12's eye band: 91 against 182. The on-screen peak is 227 against 241, with 7 pixels over 200 against a 64-pixel saturated disc.
+- **Comparison and tuning:** `?oldcatch` gives the old disc; `?eyecatch=k` sets the strength.
+- **Open:** deep-set or heavily lidded eyes show only a faint glint. There is no reflection of nearby lamps at night.
+
+## MakeHuman CC0 hair on near NPCs, hair shading, hats (board 135)
+
+- **Near NPCs:** a generated head at LOD 0–1 whose style has an authored MakeHuman CC0 hair now draws that hair. It is fitted to the body like the garment kits; no conform is needed, because our head is MakeHuman's. Our hair keeps only facial hair, brows and lashes (`assemble` option `noScalpHair`, `Assembled.scalpless`).
+  - **Loading:** hairs load on first need (`build/hairMap.ts`). The first near ped with a style starts the load and keeps our hair until it's ready.
+  - **Crowd path:** the near ring's worker drops our scalp only when the main thread already has that hair loaded (`mhHairs` in the build message).
+  - **Afro:** the full afro keeps our volume shells, because afro01 is a close crop.
+  - **Comparison:** `?oldnpchair`.
+- **Textures:** KTX2 ETC1S with alpha at 512/1024/2048, about 2.7 MB of GPU memory at 2048, against about 21 MB for the RGBA WebP master. These are derived CC0 files, logged in ASSETS.md.
+- **Shading** (`?oldmh` gives the board-132 material):
+  - **Highlights:** Kajiya-Kay with two shifted lobes from the scene's key light (`keyDirView`, set by `updateCatchLight`). The strand direction is the card bitangent in view space, and a shift texture jitters each strand's highlight.
+  - **Colour:** relative to each texture's own mean. The masters' means run from 0.004 to 0.35, and the fixed 0.12 made a blonde read brown.
+  - **Root to tip:** the `hdepth` attribute (distance off the scalp, from `strandDepth`) gives darker roots and lighter ends.
+  - **Breakup:** a per-strand tone, and the alpha breaks into strands on the silhouette.
+- **Hats:**
+  - `pressUnderHat` presses the authored hair under a hat's crown. The hat is found in the body mesh as the cloth skinned wholly to the head joint.
+  - A small hat placed for our fuller hair (pillbox, bellhop's cap) comes down onto the hair's top, at most 3 cm.
+  - Albertine's black shape on board 132 was her pillbox, swallowed by the hair's volume (`?nohatpress`).
+- **Cost:**
+  - **Build:** the 10-person occupants scene builds in 1.89 s against 1.72 s, synchronous on SwiftShader. In the engine the assemble runs in the worker, and the fit is sliced.
+  - **Triangles:** 124k → 100k.
+- **Open:**
+  - **Styles:** only ten authored styles, so several of ours map to the nearest (for example, a feathered cut gets a bob).
+  - **Shadow:** no hair self-shadow map.
+  - **Albertine:** a temple step remains on her grey hair.
+
+## Ultra strands for the leads, measured (board 136)
+
+- **Setup:** the three leads spawned through the worker path on Ultra, GC before the reading, precise heap.
+- **Result:** the heap is 104.3 MB with strands off and 555.8 MB with them on, so +452 MB against oversight's 150 MB bar.
+  - **All of it is Nick:** his slick style builds 950k strand triangles. Teddy (side part) and Delphine (short afro, authored hair) get no strand LOD.
+  - **Build time:** 2.98 s against 0.58 s. The strands are generated in the worker; the extra 2.4 s is main-thread meshing, sliced (worst slice 40 ms).
+- **Changed:** strands are now Ultra-only (`setStrandLod`, cast-worker init). Before, heroes had them on Medium and High too. `?nostrands` turns them off on Ultra.
+- **Path to the budget (not done; waiting on oversight):** an estimated 80–120 MB for Nick, from three changes:
+  - a compact strand vertex (about 60 B against about 160 B);
+  - CPU arrays released after upload;
+  - about 60% of the strand density on the slick style.
+- **Tooling:** the test report now gives `strandTris` and `strandMB` per person, and `heapMB` on the async cast path. `SHOT_MEM=1` turns on precise memory in `shot.ts`.
+- **Found:** Nick's cards show his Rocketbox head's dark painted hair through the gaps. High now shows this.
+- **Nick's cards on High (follow-up):** the dark areas were the root shell under his slick (pomade) cards. It was darkened ×0.55 as a "shadowed root layer", which under light hair read as holes. The root darkening (both the pomade and the plain path) now scales down with the light-hair factor, and the painted scalp under grey cards is lighter. The holes are now mid grey, but still flat where the cards are sparse. `?oldscalp` compares.
+
+## Crowd faces: facets, mouth rest, skin speckle (oversight boards 133/135, items a–c)
+
+- **Faceted heads (a):** (generated heads only: a substituted head brings its own face, and the mixed-LOD seam opened edges at its stitch, which tests/neck-seam caught on Odessa)
+  - **Cause:** assemble draws the body one index LOD coarser than the character's LOD, so a near pedestrian at LOD 1 took the body's LOD 2. That decimation made the low-poly jaw, cheek and nose, and most of the mouth's wedge.
+  - **Fix:** the head and neck now take the next finer index LOD, chosen by majority part, with the seam at the neck base under collars (`?oldheadlod` compares).
+  - **Cost:** about +2.1k triangles per near pedestrian (7.8k → 9.9k).
+- **Mouth (b):** the base mesh rests with its corners turned down, so every face read as the same frown.
+  - The corners are lifted by `mouth-angles-up` +0.45, less 0.2 by 90 years. Upper lip volume +0.2, lower +0.15.
+  - These are offsets on the drawn values, so every other feature stays the same per seed (`?oldmouthrest`).
+- **Skin speckle (c):**
+  - **Cause:** the CC0 skin strip's tiles carry pixel-level noise. Its luminance at 1.8× contrast read as speckle (seed 12's chin).
+  - **Fix:** it is now sampled two mips softer at 1.4×. The fine relief is the regional procedural pores in the bump.
+  - **Other noise:** freckles, stubble and age spots fade to their average coverage as the pixel footprint grows (`?oldspeckle`).
+  - **Open:** no CC0 scanned pore normal or cavity map is in the repository yet.
+- **Engine report (hair CPU release):** `releaseAfterFirstDraw` emptied the arrays but left their counts, so later bounds came out NaN. Bounds are now computed first and the counts zeroed. Draws read the index, and hair still draws after 2 s.
+- **ICT bakes:** the 28 new cast identities and Carl were baked from `tools/characters/ict_cast29.py` candidates (specs in `ict_leads.json`). They are not reviewed or boarded yet; that waits until items (a)–(h) are done, per oversight.
+  - **Already seen:** Carl shows the ICT neck stitch fragments at his jaw in 3/4 view.
+- **Moustache (d):**
+  - Three sparser layers at LOD 1 (density 0.8), finer vertical strands (2,400 per metre), and an edge feathered over half the region. The bottom edge sits 3.5 mm over the seam (`?oldmoustache`).
+  - **Open:** still shell strands, not strand-textured cards.
+- **Glasses (e):** rims now have 40/32/16 segments at LOD 0/1/2+ (12 at LOD 1 read as 12-sided).
+- **Seed 9's grey disc (f):** her glasses rim lay over the side-swept fringe of the authored bob, which hangs over one eye. Both bobs and short03 do this, so with spectacles they map to long01 (women) or short02 (men), which keep the eyes clear. `?npcmh=<id>` forces one authored hair on every near NPC, for tests.
+- **Seed 12's hairline (g):** the grey brim under the authored front was our scalp tint, shaped for our own hairline. Under authored hair it now stays 3 cm inside that line. The authored hairline's alpha also breaks into strands over its first 15 mm (`frontFeather`, the `hfeather` attribute).
+- **Board:** 138.
+
+## Near-ring cloth (oversight item h; board 139)
+
+- **Cause:** procedural garments at the near ring's LOD 1 were cut from the body's LOD 3. Coats shredded into flaps, and lapels and ties into shards.
+- **Fix:** LOD 1 now cuts from the body's LOD 2, as LOD 0 does, and drapes the same way (120 Taubin passes, shoulder caps, chest shave). `?oldclothlod` compares.
+- **Sleeves:** now draped to just above a pinned wrist, with up to 6 mm shaved (`?armdrape0`).
+- **Cost:** +3k triangles per near pedestrian. Crowd templates are unchanged.
+- **Open:**
+  - **Women's jackets:** no shave on a bust, so seed 4's bellhop prints abdominals.
+  - **Trousers:** legs aren't draped, so thighs show.
+  - **Next for cloth:** a bust-safe lower shave, a trouser leg drape, and crease normals at near range.
+
+## Board 140: occupants on High, moustache cards, afro holes
+
+- **Occupants P1 (High/Ultra invisible):** not a High-only gate.
+  - Measured in a local merge (engine, interiors, exteriors and characters), SwiftShader, cigar store camera.
+  - On High the character factory comes up about 96 s after `whenIdle()`: first crowd template at idle+100 s, load mark `characters` at 150.7 s, idle at 47 s.
+  - A capture at idle+6 s has no crowd at all. Low is in time.
+  - Once the crowd is up, all 7 occupants draw on High.
+  - Our fix: an occupant's class template jumps the bake queue. All 7 wear their own templates at 10 templates ready (was about 76 of 80). Flag: `?oldoccorder`.
+  - Rigs should wait for `scene.getObjectByName('crowd').userData.crowdWhenReady('pool')`.
+- **Moustache:** strand cards in the scalp hair's colour and card texture, with soft card alpha.
+  - 520 cards at LOD 0, 300 at LOD 1, combed down and out, roots and tips kept above the lip seam.
+  - Applies to moustache and moustache-with-sideburns; beard, goatee and horseshoe stay shells. Flag: `?mousshell`.
+  - Open: at LOD 1 the philtrum stays bare (reads as a parted moustache).
+- **Afro holes:** sky showing through the shell stack at its edge-on sides; not texture bleed (the strand maps are data).
+  - Coily shells keep coverage to 0.55 h (was 0.75 h).
+  - The graze fade now applies only when nearly edge-on (0.02–0.14). Flag: `?oldcoily`.
+- **Warning cleanup:** "unknown body modifier eyes/lr-eye-eyefold-up" no longer logs at Low.
+  - body_low.bin drops local targets that don't move its vertices, so the key has no effect there.
+
+## Board 141: the 29 ICT cast identities at 85 mm
+
+- Columns: our generated head (`?genhead`), ICT front, ICT 3/4. The p85 camera now aims at the face, 7 cm in front of the head's centre; at 3/4 the face had left the frame (`?oldp85`).
+- **Neck-stitch fragments** show on 27 of 29.
+  - Clean in these views: Jung-ho Baek, Marty Fence. Near clean: Rita Haines.
+  - Worst: Gus Wilkie, Gordon Whitlock.
+  - Next fix for these heads: blend the stitch band's colour and push the ICT ring under the collar line.
+- **Card hair on ICT scalps:** dark blotches at the crown on grey and light hair.
+- **Eyes:** parallax iris, wet cornea and film eye light are already in. Not done: cornea refraction as such, and a separate tear line on the lower lid.
+- **Pore/cavity map:** none passes the gate and downloads without an account (ambientCG and Poly Haven have no skin set; Sketchfab's CC0 set needs a login).
+- **Ours, from board 140:** on white-haired generated heads the moustache cards read as white flakes (Walter Hollis, Ezekiel Barber).
+
+## Board 142: ICT neck stitch
+
+- **Cause, found with `?neckdbg`:** the shards were mostly our own body.
+  - Our chin underside (head part) stayed under the ICT seam ring where it rises under a short-necked head's chin, carrying the face's stubble mask and the hidden jaw's normals.
+  - NECK_DROP stretched only the bottom 6 mm, which made a sawtooth.
+  - The bake's level neck cut, 125 mm under the eyes, ended the ICT throat at the chin, leaving a hard "chin strap" edge.
+- **Fixes:**
+  - In e18a224f: our head part is culled under ICT heads, with plain neck masks on what remains; level neck normals under the ring; the trimmed edge snaps smooth.
+  - In this commit: the 29 are rebaked with `neckCut` 0.15.
+- **Result:** fragments on 10 of 29 (was 27).
+  - Worst left: Jimmy Brannock, Janos Tibor.
+  - Seven more show a thin light dotted line at the dither dissolve.
+  - Seam check: 11 of 29 at 0. The tested cast is unchanged.
+  - The 0-of-29 gate is not met, and the 50 mm in-game shot is still to take.
+- **Tried and dropped:** a sleeve, a neck cap, a skin skirt, a tapered drop, and a jaw-underside exemption.
+
+## Board 157 follow-up: the dark strip above the ICT neck seam (cause found, fixed: board 166)
+
+- **Cause:** the neck's lowest rows fall outside the painted maps, where the packed roughness reads 0. The head material
+  takes roughness below 0.1 for an eyeball (`eyeP`): luminance capped at `SCLERA_MAX`, skin lighting off. `?ictdbg=eye`
+  paints exactly the strip. The cap runs after `?flatskin` and none of the A/Bs below touched it, so none moved the strip.
+- **Fix:** no eyes in the neck band (`hfade`). `?eyeneck`: before. The notched outline (Delphine) was separate: the
+  head's 10 mm drop taken over 8 mm; now over 14 mm (`?dropstep`: before).
+- **Open:** teeth where Delphine's neck meets the shoulders; Mayhew's nape (our body's skin in front of the head's).
+
+The investigation as it stood while parked:
+
+
+- **What it is:** on Nora, Ruth and Mayhew (and likely every ICT cast head), a uniform strip about 1.5 cm tall at the
+  bottom of the head's own neck, with a jagged top edge, just above the seam. Measured 2-7 px above versus 2-4 px below the
+  seam at the 50 mm 3/4 (tools/characters/neck-backfaces.ts view): our neck below is 11-14 L lighter even with flat albedo on
+  both sides (`?flatskin`: Nora 14.3, Mayhew 12.7, Ruth 14.3; studio light, no `atmo`: Nora 11.4). With real albedo Nora's
+  step is dE 19.8 (the gate's tone criterion, dE > 6, fails it).
+- **It is the head mesh:** `?neckdbg` shows the strip as solid head (magenta); hiding the head (`?nohead`) shows the
+  jacket's inside collar there (our neck is cut below the strip).
+- **Ruled out, each by A/B (all reverted):**
+  - the colour ramp toward the body tone over the band (longer ramp);
+  - the normal map blended to the vertex normal over the band; `?nrmview` shows smooth normals across the seam;
+  - skin weight forced to 1 over the band (moved ~26 px of the frame, not the strip);
+  - translucency off (`?trans0`), SSS width 0;
+  - the head casting shadows (`?hshadow0`) and receiving them;
+  - back faces (`?rbfront`: unchanged);
+  - the edge dissolve (opt-in, off: the head is opaque there);
+  - the body's skin sheen (0.04) given to the head too.
+  None moved the measured step at all (to two decimals), although each changed the frame elsewhere.
+- **A measurement caveat found on the way:** headless shots run on WebGL2, which draws no character shadows. Every
+  headless seam number is shadowless. The head never received shadows while the body did; fixed in 40ee9db9d
+  (`?hrecv0` for the old flag), and a GPU-path still is requested from engine.
+- **Still to try:** zero each packed-map channel (cavity G, roughness R, SSS B) one at a time and compare the bake's UV
+  island edge at the neck with the strip's jagged top (oversight's bet: a baked occlusion mask stopping short); and check
+  that the measured columns are the ones the eye sees (the step metric holding to two decimals through material changes
+  could also mean its rows sit in a region those changes don't reach).

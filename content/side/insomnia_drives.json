@@ -15,7 +15,7 @@
       "id": "o1",
       "type": "enter_vehicle",
       "text": "Into Nick's car at night",
-      "vehicle": "vehicle_role.sedan"
+      "vehicle": "vehicle_role.nick_sedan"
     },
     {
       "id": "o2",

@@ -25,10 +25,13 @@ export class PlayerController {
   private kcc: RAPIER.KinematicCharacterController;
   /** Feet position: current and previous fixed step (for interpolation). */
   readonly pos = { x: 0, y: 0, z: 0 };
+  /** how far the drawn feet sit below pos on a slope (see update); renderPos subtracts it */
+  footDrop = 0;
   private prev = { x: 0, y: 0, z: 0 };
   readonly vel = { x: 0, y: 0, z: 0 };
   heading = 0; // yaw: 0 = facing -Z
-  grounded = false;
+  /** true until a physics step says otherwise: a player waiting for its ground stood there in the falling pose */
+  grounded = true;
   mode: LocoMode = 'run';
   private airTime = 0;
   private climb: { t: number; dur: number; from: [number, number, number]; to: [number, number, number] } | null = null;
@@ -48,13 +51,13 @@ export class PlayerController {
     this.kcc.setMaxSlopeClimbAngle((50 * Math.PI) / 180);
     this.kcc.setMinSlopeSlideAngle((60 * Math.PI) / 180);
     this.kcc.setSlideEnabled(true);
-    Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos);
+    Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
     this.heading = heading;
   }
 
   teleport(x: number, y: number, z: number, heading = this.heading) {
-    Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos);
-    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null;
+    Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
+    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null; this.grounded = true; this.airTime = 0;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
     this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
   }
@@ -68,6 +71,17 @@ export class PlayerController {
     this.heading = yaw; this.stats.lunges++;
   }
 
+  /** a guided walk in progress (door "Go in", oversight 9.4): waypoints left, seconds left, best distance so far */
+  private guide: { pts: { x: number; z: number }[]; t: number; best: number; stall: number } | null = null;
+  /** Walk the lead through `pts` (feet x/z) at a brisk walk, through the character controller (walls and bodies still
+   *  stop it). The player's own stick takes over at once; it gives up after `maxT` s or 0.8 s without progress. */
+  guideTo(pts: { x: number; z: number }[], maxT = 3) {
+    if (!pts.length || this.climb) return;
+    this.guide = { pts: pts.slice(), t: maxT, best: Infinity, stall: 0 };
+  }
+  cancelGuide() { this.guide = null; }
+  get guided() { return this.guide !== null; }
+
   /** Fixed-step update. camYaw orients stick/keys relative to the camera. */
   /** sneaking (crouch toggle): slow, quiet; sprint stands up */
   crouched = false;
@@ -80,9 +94,21 @@ export class PlayerController {
     // desired planar velocity
     const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
     let dx = fx * input.move.y + rx * input.move.x, dz = fz * input.move.y + rz * input.move.x;
-    const mag = Math.min(1, Math.hypot(dx, dz));
+    let mag = Math.min(1, Math.hypot(dx, dz));
+    if (this.guide) {
+      const g = this.guide;
+      if (mag > 0.3 || (g.t -= h) <= 0) this.guide = null;
+      else {
+        let p = g.pts[0], d = Math.hypot(p.x - this.pos.x, p.z - this.pos.z);
+        if (d < 0.25) { g.pts.shift(); g.best = Infinity; g.stall = 0; if (!g.pts.length) { this.guide = null; } else { p = g.pts[0]; d = Math.hypot(p.x - this.pos.x, p.z - this.pos.z); } }
+        if (this.guide) {
+          if (d < g.best - 0.02) { g.best = d; g.stall = 0; } else if ((g.stall += h) > 0.8) this.guide = null;
+          if (this.guide) { dx = p.x - this.pos.x; dz = p.z - this.pos.z; mag = Math.min(0.55, d * 1.5 + 0.2); jumpPressed = false; }
+        }
+      }
+    }
     if (mag > 1e-3) { const L = Math.hypot(dx, dz); dx /= L; dz /= L; }
-    const sprint = input.isHeld('sprint') && mag > 0.3;
+    const sprint = !this.guide && input.isHeld('sprint') && mag > 0.3;
     if (sprint) this.crouched = false;
     this.mode = sprint ? 'sprint' : this.crouched ? 'crouch' : mag > 0.6 ? 'run' : 'walk';
     const speed = mag < 1e-3 ? 0 : sprint ? SPEED.sprint : this.crouched ? SPEED.walk * 0.6 * Math.max(0.5, mag) : mag > 0.6 ? SPEED.run : SPEED.walk * Math.max(0.4, mag / 0.6);
@@ -96,7 +122,7 @@ export class PlayerController {
       if (!this.tryClimb()) { this.vel.y = JUMP_V; this.grounded = false; this.airTime = COYOTE; this.stats.jumps++; }
       else return;
     }
-    this.vel.y = this.grounded && this.vel.y <= 0 ? -1.5 : this.vel.y - GRAVITY * h;
+    this.vel.y = this.grounded && this.vel.y <= 0 ? -0.3 : this.vel.y - GRAVITY * h; // small: snap-to-ground holds the feet; -1.5 projected onto a 36° stair ramp cancelled a walk up it
 
     // move with collision
     const want = { x: this.vel.x * h, y: this.vel.y * h, z: this.vel.z * h };
@@ -105,6 +131,17 @@ export class PlayerController {
     this.kcc.computeColliderMovement(this.collider, { x: want.x + sx, y: want.y, z: want.z + sz });
     const m = this.kcc.computedMovement();
     this.grounded = this.kcc.computedGrounded();
+    // on a slope the capsule's round bottom touches uphill of its centre, so the point under the centre (pos) rides
+    // r (1 / cos a - 1) above the surface: 7.7 cm on the 36 deg subway stair ramp (gameplay's descent run). The drawn feet
+    // drop by that much on the ground normal (pos and the physics are untouched)
+    // the surface straight under the centre (a ray, so a kerb edge, whose road below is flat, gives no drop)
+    let ny = 1;
+    if (this.grounded || this.airTime < 0.25) {
+      const g = this.physics.rayDownNormal(this.pos.x + m.x, this.pos.y + m.y + 0.05, this.pos.z + m.z, 0.35, this.collider);
+      if (g && g.ny > 0.5 && g.d < 0.25) ny = g.ny; // near the surface only (not mid-jump over a slope)
+    }
+    const drop = Math.min(0.15, CAPSULE.radius * (1 / ny - 1));
+    this.footDrop += (drop - this.footDrop) * Math.min(1, h * 15);
     if (this.vel.y > 0 && m.y < want.y * 0.5) this.vel.y = 0; // bumped head
     if (this.grounded) this.airTime = 0; else this.airTime += h;
     // wall stop: kill velocity into obstacles so we don't keep pushing
@@ -167,7 +204,7 @@ export class PlayerController {
 
   /** Interpolated feet position for rendering. */
   renderPos(alpha: number) {
-    return { x: this.prev.x + (this.pos.x - this.prev.x) * alpha, y: this.prev.y + (this.pos.y - this.prev.y) * alpha, z: this.prev.z + (this.pos.z - this.prev.z) * alpha };
+    return { x: this.prev.x + (this.pos.x - this.prev.x) * alpha, y: this.prev.y + (this.pos.y - this.prev.y) * alpha - this.footDrop, z: this.prev.z + (this.pos.z - this.prev.z) * alpha };
   }
 
   loco(): LocoState {

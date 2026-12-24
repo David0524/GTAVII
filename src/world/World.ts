@@ -6,11 +6,14 @@ import { heightAt, terrainLoaded } from '../shared/terrain';
 import { CHUNK_SIZE } from '../shared/geo';
 import { createFacadeMaterial } from '../render/FacadeMaterial';
 import { createGroundMaterial } from '../render/GroundMaterial';
+import { additiveLight } from '../render/additive';
 import { loadReport } from '../engine/debug/LoadReport';
 import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
 import { createPlugMaterial } from '../render/PlugMaterial';
-import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor } from 'three/tsl';
+import type { ExteriorHeroes } from './ExteriorHeroes';
+import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor, positionWorld, abs, Discard, If, Fn } from 'three/tsl';
+import { SLICE_SUBWAYS, STAIR } from './exteriors/props';
 
 export interface WorldManifest {
   region: { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -39,10 +42,11 @@ type ChunkState = {
   full?: boolean;
   /** a ready shell chunk re-requested from the worker to become full */
   upgrading?: boolean;
+  /** exteriors heroes cut out of this chunk's lod0: it draws its (uncut) lod1 shell until they are installed */
+  heroCut?: string[];
 };
 
 /** Attributes physics rebuilds chunk colliders from (Physics.build, on every return within its radius) */
-const PHYSICS_KEEP = new Set(['position']);
 
 function toGeometry(m: MeshArrays): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
@@ -80,7 +84,7 @@ export class World {
   readonly propMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
   /** Storefront spill on the sidewalk: additive, warm, radial falloff from the door; on with the street lights. */
   readonly spillMat = (() => {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(m);
     const d = length(sub(uv(), vec2(0.5, 0.0)).mul(vec2(1.0, 0.85)));
     m.colorNode = vertexColor().mul(float(1).sub(smoothstep(0.0, 0.9, d)).pow(1.6)).mul(streetLightUniforms.lightsOn).mul(0.55);
     return m;
@@ -95,6 +99,8 @@ export class World {
     m.colorNode = vec3(0.06, 0.05, 0.04).add(vertexColor().mul(bulb).mul(on).mul(float(1.4).add(chase.mul(1.2))));
     return m;
   })();
+  /** Exteriors hero-block hook (ExteriorHeroes, set before the first update): chunks cut the heroes' shells out. */
+  heroes: ExteriorHeroes | null = null;
   /** Interiors hookup: cut facades at doors and storefronts (set before the first update). */
   interiorCuts = false;
   readonly plugMat = createPlugMaterial();
@@ -119,7 +125,7 @@ export class World {
   }
   /** Debug/bench: mesh names to hide in every chunk ('buildings' | 'ground' | 'props' | 'lod1'). */
   readonly debugHide = new Set<string>();
-  stats = { ready: 0, lod0: 0, lod1: 0, loading: 0, parseMsTotal: 0, failed: 0, cpuFreedMB: 0, full: 0, upgrades: 0, downgrades: 0 };
+  stats = { ready: 0, lod0: 0, lod1: 0, loading: 0, parseMsTotal: 0, failed: 0, cpuFreedMB: 0, cpuUploadedMB: 0, full: 0, upgrades: 0, downgrades: 0 };
   /**
    * Memory (oversight batch 8: 546 MB of typed arrays at minute 1 on Low, ~330 MB of it lod0 meshes of chunks in the
    * lod1 ring that never draw lod0). A chunk keeps its lod0 meshes only within fullRadius (at least lod0Radius; the
@@ -167,7 +173,18 @@ export class World {
     }
     geo.computeVertexNormals(); geo.computeBoundingSphere();
     const mat = new THREE.MeshStandardMaterial({ color: 0x1a1816, roughness: 1 });
-    g.add(new THREE.Mesh(geo, mat));
+    // the BMT stair wells (exteriors 7b) go down through it: no base under their rects, or it lids the stairs at -0.35
+    const baseMat = new THREE.MeshStandardNodeMaterial({ color: 0x1a1816, roughness: 1 });
+    baseMat.colorNode = Fn(() => {
+      for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+        const dx = positionWorld.x.sub(sx), dz = positionWorld.z.sub(sz), c = Math.cos(yaw), s = Math.sin(yaw);
+        const lx = dx.mul(c).sub(dz.mul(s)), lz = dx.mul(s).add(dz.mul(c));
+        If(abs(lx).lessThan(STAIR.width / 2).and(abs(lz).lessThan(STAIR.length / 2)), () => { Discard(); });
+      }
+      const k = new THREE.Color(0x1a1816); // linear, as `color` would be
+      return vec3(k.r, k.g, k.b);
+    })();
+    g.add(new THREE.Mesh(geo, baseMat));
     const far = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), mat);
     far.position.y = -12; far.name = 'farGround';
     g.add(far);
@@ -192,7 +209,10 @@ export class World {
         if (target === -1 && d > lod1Radius * 1.25) { this.unload(c); continue; }
         if (!c.full && !c.upgrading && d <= fullR + World.FULL_HYST / 2) { c.upgrading = true; upgrade.push({ key: c.key, d }); }
         else if (c.full && d > fullR + World.FULL_HYST) this.toShell(c);
-        this.setLod(c, c.full ? target : target === 0 ? 1 : target);
+        // a chunk whose lod0 has heroes cut out keeps its lod1 shell (the building whole) until they are installed: no hole
+        // while a hero's textures load (25-60 s at boot on the flatiron board), none at all if one fails
+        const heroWait = target === 0 && !!c.heroCut?.length && !!this.heroes && c.heroCut.some((id) => !this.heroes!.heroIds.has(id));
+        this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
         if (c.props) c.props.visible = d <= this.quality.propsRadius;
         if (c.detail) for (let q = 0; q < 4; q++) { // quadrant boxes: 100 m, centred +-50 m from the chunk centre
           const qx = c.cx + (q & 1 ? 50 : -50), qz = c.cz + (q & 2 ? 50 : -50);
@@ -204,6 +224,7 @@ export class World {
         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
       }
     }
+    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos);
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
     upgrade.sort((a, b) => a.d - b.d);
@@ -222,6 +243,13 @@ export class World {
       c.group.traverse((o) => { if (o.name === 'buildings' || o.name === 'ground') o.visible = true; });
       c.lod = -1 as -1 | 0 | 1; if (c.lod0) c.lod0.visible = false; if (c.lod1) c.lod1.visible = false;
     }
+  }
+
+  /** What is drawn of the city within r of (x, z): changes when a chunk there streams, changes detail or gets its hero building */
+  stamp(x: number, z: number, r: number): string {
+    const S = this.manifest.chunkSize; let k = '';
+    for (const c of this.chunks.values()) if (Math.abs(x - c.cx) < S / 2 + r && Math.abs(z - c.cz) < S / 2 + r) k += `${c.key}${c.status === 'ready' ? c.lod : '-'}${c.full ? 'f' : ''}${c.heroCut?.filter((id) => this.heroes?.heroIds.has(id)).length ?? ''};`;
+    return k;
   }
 
   /** True once every chunk the current camera wants is resident. */
@@ -245,7 +273,7 @@ export class World {
       const key = this.queue.shift()!;
       this.busy[k]++; this.pendingCount++;
       const c = this.chunks.get(key)!;
-      const req: ChunkRequest = { key, url: new URL(`${this.base}chunks/${key}.bin`, location.href).href, terrainUrl: new URL(`${this.base}terrain.bin`, location.href).href, chunkSize: this.manifest.chunkSize, i: c.info.i, j: c.info.j, interiorsUrl: this.interiorCuts ? new URL(`${this.base}interiors/index.json`, location.href).href : undefined };
+      const req: ChunkRequest = { key, url: new URL(`${this.base}chunks/${key}.bin`, location.href).href, terrainUrl: new URL(`${this.base}terrain.bin`, location.href).href, chunkSize: this.manifest.chunkSize, i: c.info.i, j: c.info.j, interiorsUrl: this.interiorCuts ? new URL(`${this.base}interiors/index.json`, location.href).href : undefined, heroCuts: this.heroes?.cuts };
       this.workers[k].postMessage(req);
     }
   }
@@ -255,7 +283,7 @@ export class World {
     if (!msg.ok) { console.warn('chunk failed', msg.key, msg.error); this.stats.failed++; const c = this.chunks.get(msg.key); if (c?.upgrading) c.upgrading = false; else if (c) c.status = 'idle'; this.pump(); return; }
     this.stats.parseMsTotal += msg.parseMs;
     const t0 = performance.now();
-    this.install(msg.mesh);
+    this.install(msg.mesh, msg.heroes, msg.heroShell);
     loadReport.chunkReady(msg.parseMs, performance.now() - t0);
     this.pump();
   }
@@ -275,7 +303,7 @@ export class World {
     return out;
   }
 
-  private install(m: ChunkMeshes) {
+  private install(m: ChunkMeshes, heroes?: string[], heroShell?: { position: Float32Array; index: Uint32Array } | null) {
     const c = this.chunks.get(m.key);
     if (!c) return;
     const upgrading = !!c.upgrading && c.status === 'ready';
@@ -291,6 +319,7 @@ export class World {
     const lod0 = new THREE.Group();
     const b = new THREE.Mesh(toGeometry(m.buildings), this.buildingMat); b.name = 'buildings';
     const g = new THREE.Mesh(toGeometry(m.ground), this.groundMat); g.name = 'ground';
+    b.userData.linkPriority = g.userData.linkPriority = 0.5; // the city before anything standing in it (asyncLinks)
     b.castShadow = b.receiveShadow = true; g.receiveShadow = true;
     const pr = new THREE.Mesh(toGeometry(m.props), this.propMat); pr.name = 'props'; pr.castShadow = true; pr.receiveShadow = true;
     const detail = m.detail.map((d) => { const dm = new THREE.Mesh(toGeometry(d), this.propMat); dm.name = 'detail'; dm.castShadow = true; dm.receiveShadow = true; return dm; });
@@ -319,7 +348,12 @@ export class World {
     group.userData = { chunk: m.key, stats: m.stats };
     this.root.add(group);
     if (!upgrading) this.stats.ready++;
-    for (const cb of this.onChunkReady) cb({ key: m.key, ox: c.cx, oz: c.cz, parts: [b.geometry, g.geometry, pr.geometry] }); // detail props get no colliders (AC units, fire escapes)
+    // exteriors heroes: their shells were cut from the drawn meshes; physics keeps colliding with them (never drawn)
+    const parts = [b.geometry, g.geometry, pr.geometry];
+    if (heroShell?.index.length) { const hs = new THREE.BufferGeometry(); hs.setAttribute('position', new THREE.BufferAttribute(heroShell.position, 3)); hs.setIndex(new THREE.BufferAttribute(heroShell.index, 1)); parts.push(hs); }
+    c.heroCut = heroes?.length && this.heroes ? heroes.slice() : undefined;
+    if (heroes?.length) this.heroes?.chunkFull(m.key, heroes);
+    for (const cb of this.onChunkReady) cb({ key: m.key, ox: c.cx, oz: c.cz, parts }); // detail props get no colliders (AC units, fire escapes)
   }
 
   /**
@@ -329,26 +363,51 @@ export class World {
    * first so culling never reads them again). The parts physics builds colliders from keep position and index.
    * Plugs are dynamic (storefront cut-outs rewrite their positions) and are never released.
    */
-  releaseUploaded(isUploaded: (a: THREE.BufferAttribute) => boolean) {
-    let freed = 0;
+  /** The renderer's attribute store, for chunk meshes no draw uploads: hidden lod (a near chunk's lod1, a far chunk's
+   *  lod0) and attributes the material never reads. Without it their CPU arrays stayed held until unload (perf
+   *  2026-12-10: world/chunk# 80.6 MB retained on Low). destroy frees a buffer no draw registered with three's geometry
+   *  bookkeeping (Geometries only frees what it saw drawn). */
+  gpu?: { upload(a: THREE.BufferAttribute, index: boolean): void; destroy(a: THREE.BufferAttribute): void };
+  private disposeGeo(g: THREE.BufferGeometry) {
+    if (this.gpu) { for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) this.gpu.destroy(a); if (g.index) this.gpu.destroy(g.index); }
+    g.userData.disposedByWorld = true; // heapSnap MESHQ: tells a disposed chunk geometry from one never disposed
+    g.dispose();
+  }
+
+  /** A chunk mesh leaving for good: its geometry, then a 'dispose' event on the mesh itself. three's RenderObject only
+   *  resets on a geometry dispose; it is freed on the object's (or material's) dispose, and until then the scene's
+   *  LightsNode 'dispose' listener holds it and the mesh (PERF heap 2026-12-10: detached ground 39 RO, plugs 30 RO). */
+  private disposeMesh(m: THREE.Mesh) {
+    this.disposeGeo(m.geometry);
+    (m as unknown as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' });
+  }
+
+  releaseUploaded(isUploaded: (a: THREE.BufferAttribute) => boolean, uploadBudget = 4 << 20) {
+    let freed = 0, uploaded = 0;
     for (const c of this.chunks.values()) {
       if (!c.holdCpu?.length) continue;
       const physicsParts = new Set<THREE.BufferGeometry>([c.lod0!.getObjectByName('buildings'), c.lod0!.getObjectByName('ground'), c.props].map((m) => (m as THREE.Mesh | undefined)?.geometry).filter(Boolean) as THREE.BufferGeometry[]);
       c.holdCpu = c.holdCpu.filter((m) => {
         const g = m.geometry, attrs = Object.values(g.attributes) as THREE.BufferAttribute[];
-        if (!attrs.every(isUploaded) || (g.index && !isUploaded(g.index))) return true; // not drawn yet (lod1 until it's far)
+        // physics builds its compact collision copy from these (Physics.compact, within pump's budget); until it has, the
+        // whole mesh waits here (perf P0 2026-12-10: the kept position + index arrays were 28-39 MB on Low)
+        if (physicsParts.has(g) && !g.userData.physicsCopied) return true;
+        if (!attrs.every(isUploaded) || (g.index && !isUploaded(g.index))) {
+          // not drawn (a hidden lod, or an attribute the material never reads): upload it ourselves, a few MB a second
+          if (!this.gpu || uploaded >= uploadBudget) return true;
+          for (const a of attrs) if (!isUploaded(a)) { this.gpu.upload(a, false); uploaded += a.array.byteLength; }
+          if (g.index && !isUploaded(g.index)) { this.gpu.upload(g.index, true); uploaded += g.index.array.byteLength; }
+        }
         if (!g.boundingSphere) g.computeBoundingSphere();
         if (!g.boundingBox) g.computeBoundingBox();
-        const keep = physicsParts.has(g);
-        for (const [name, a] of Object.entries(g.attributes) as [string, THREE.BufferAttribute][]) {
-          if (keep && PHYSICS_KEEP.has(name)) continue;
+        for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) {
           freed += a.array.byteLength; a.array = new (a.array.constructor as Float32ArrayConstructor)(0);
         }
-        if (g.index && !keep) { freed += g.index.array.byteLength; g.index.array = new (g.index.array.constructor as Uint32ArrayConstructor)(0); }
+        if (g.index) { freed += g.index.array.byteLength; g.index.array = new (g.index.array.constructor as Uint32ArrayConstructor)(0); }
         return false;
       });
     }
-    this.stats.cpuFreedMB += freed / 1048576;
+    this.stats.cpuFreedMB += freed / 1048576; this.stats.cpuUploadedMB += uploaded / 1048576;
     return freed;
   }
 
@@ -369,19 +428,20 @@ export class World {
   /** Full → shell: free the lod0 meshes and the physics parts; the lod1 shell stays drawn. */
   private toShell(c: ChunkState) {
     if (!c.lod0) return;
-    c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     c.lod0.clear();
     for (const [id, k] of this.unitChunk) if (k === c.key) this.unitChunk.delete(id);
-    Object.assign(c, { props: undefined, detail: undefined, plugs: undefined, full: false, lod: -1 });
+    Object.assign(c, { props: undefined, detail: undefined, plugs: undefined, full: false, lod: -1, heroCut: undefined });
     if (c.holdCpu) c.holdCpu = c.holdCpu.filter((m) => m === c.lod1);
     this.stats.downgrades++;
+    this.heroes?.chunkGone(c.key);
     for (const cb of this.onChunkUnload) cb(c.key); // physics drops the chunk's collider source
   }
 
   /** Before an upgrade re-installs the chunk: remove the old shell group (its lod1 is rebuilt from the message). */
   private dropGroup(c: ChunkState) {
     if (!c.group) return;
-    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     this.root.remove(c.group);
     for (const cb of this.onChunkUnload) cb(c.key);
   }
@@ -395,10 +455,11 @@ export class World {
 
   private unload(c: ChunkState) {
     if (!c.group) return;
-    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     this.root.remove(c.group);
-    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined });
+    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined, heroCut: undefined });
     this.stats.ready--;
+    this.heroes?.chunkGone(c.key);
     for (const cb of this.onChunkUnload) cb(c.key);
   }
 }

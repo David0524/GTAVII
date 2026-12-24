@@ -50,3 +50,31 @@ Files: `public/textures/sky/<id>.jpg` (2048x512) and `public/textures/sky/index.
 | kloppenheim_01_puresky | overcast | 1 (any) | https://polyhaven.com/a/kloppenheim_01_puresky |
 | overcast_soil_puresky | overcast | 20 (any) | https://polyhaven.com/a/overcast_soil_puresky |
 | kloofendal_overcast_puresky | overcast | 45 (any) | https://polyhaven.com/a/kloofendal_overcast_puresky |
+| belfast_sunset_puresky | broken | -5 (any) | https://polyhaven.com/a/belfast_sunset_puresky |
+| kloppenheim_06_puresky | broken | 3 (any) | https://polyhaven.com/a/kloppenheim_06_puresky |
+| table_mountain_1_puresky | broken | 12 (any) | https://polyhaven.com/a/table_mountain_1_puresky |
+| kloofendal_38d_partly_cloudy_puresky | high | 52 (any) | https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky |
+| sunflowers_puresky | broken | 28 (any) | https://polyhaven.com/a/sunflowers_puresky |
+| kloofendal_48d_partly_cloudy_puresky | broken | 62 (any) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
+| hilly_terrain_01_puresky | high | 5 (any) | https://polyhaven.com/a/hilly_terrain_01_puresky |
+| quarry_04_puresky | high | 14 (any) | https://polyhaven.com/a/quarry_04_puresky |
+| evening_road_01_puresky | high | 26 (any) | https://polyhaven.com/a/evening_road_01_puresky |
+
+## Vegetation: leaf and bark scans (vegetation request 2, 2026-12-10; full record in `docs/CREDITS.md` § Vegetation)
+Files: `public/vegetation/tex/` (KTX2). Masters are rebuilt by `tools/vegetation/masters.py` and are not in git.
+- **Licence:** CC0 1.0 (https://docs.ambientcg.com/license/): no attribution required; credited here anyway.
+- **Assets** (ambientCG, 2K-JPG, fetched 2026-12-10):
+
+| Asset | URL | Used for |
+|---|---|---|
+| LeafSet010 | https://ambientcg.com/a/LeafSet010 | London plane leaves |
+| LeafSet014 | https://ambientcg.com/a/LeafSet014 | American elm leaves |
+| LeafSet002 | https://ambientcg.com/a/LeafSet002 | honey locust leaflets |
+| LeafSet016 | https://ambientcg.com/a/LeafSet016 | pin oak leaves |
+| Bark009 | https://ambientcg.com/a/Bark009 | London plane bark |
+| Bark001 | https://ambientcg.com/a/Bark001 | elm bark |
+| Bark006 | https://ambientcg.com/a/Bark006 | honey locust bark |
+| Bark004 | https://ambientcg.com/a/Bark004 | pin oak bark |
+
+- **Edits:** leaves cut from the sheets, composed into 2×2 cluster atlases and graded; bark graded and resized;
+  all encoded to KTX2. Tree geometry is our own (procedural space colonisation), not a third-party asset.

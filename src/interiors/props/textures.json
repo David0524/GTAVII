@@ -99,6 +99,26 @@
   },
   "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
  },
+ "terrazzo_lobby": {
+  "files": [
+   "textures/interiors/terrazzo_lobby/albedo.jpg",
+   "textures/interiors/terrazzo_lobby/normal.jpg",
+   "textures/interiors/terrazzo_lobby/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Terrazzo019M",
+  "assetId": "Terrazzo019M",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.65,
+  "metresPerTileFrom": "asset metadata",
+  "note": "period lobby terrazzo: warm beige matrix, large marble chips, low contrast (oversight mad_v5)",
+  "bytes": 598339,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
  "linoleum": {
   "files": [
    "textures/interiors/linoleum/albedo.jpg",
