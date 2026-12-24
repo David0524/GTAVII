@@ -132,6 +132,9 @@ let HEADS: HeadStyle = 'frame', WALL: MatKey = 'brick';
 /** above this (m over the sidewalk) a window is only ever seen from far below: its reveal, drawn sash, sill and air conditioner stay; the sill's top,
  *  soot decals, paper signs, box fans and carved surrounds go, and the wall is one strip under a row of windows and one over it */
 const HIGH_Y = 25;
+/** above this High draws a storey as the far version does, its panes flush: nobody but Ultra's close-up stands nearer than this to it, and a tower's
+ *  upper half was most of its triangles */
+const FLUSH_Y = 60;
 let HIGH = false;
 
 /** Wall plane with rectangular / round-arched holes, between y0 and y1, s0..s1. Holes must not overlap. */
@@ -751,6 +754,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     const edges = Array.from({ length: n + 1 }, (_, i) => margin + i * bw);
     const centers = edges.slice(0, -1).map((e) => e + bw / 2);
     let y = 0; let topHoles: Hole[] = [];
+    const faceLod = LOD;
     for (let fi = 0; fi < spec.floors.length; fi++) {
       k.resetState();
       const f = spec.floors[fi], y0 = y, y1 = y + f.h; y = y1;
@@ -789,6 +793,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         }
       }
       topHoles = hs;
+      LOD = faceLod === 1 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > FLUSH_Y ? 2 : faceLod;
       const WM: MatKey = f.mat ?? 'brick'; WALL = WM; HIGH = LOD < 2 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > HIGH_Y;
       const dress = (): WinDress => ({ lit: rand() < 0.21, seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.26, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0, floor: fi });
       // oriel bays: their openings move out onto the oriel's front; the main wall behind is solid
@@ -848,7 +853,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         }
       }
     }
-    HIGH = false;
+    HIGH = false; LOD = faceLod;
     // rain wash under the cornice: a broad soot band down the top floor
     // (on the piers between the top floor's openings only: a decal over a hole would film the glass)
     {

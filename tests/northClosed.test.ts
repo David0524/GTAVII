@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { gaps } from '../tools/exteriors/closed';
 import { buildHeroBuilding } from '../src/world/exteriors/facade';
 import { HERO_BUILDINGS } from '../src/world/exteriors/buildings';
-import { DEUCE } from '../src/world/exteriors/north/deuce';
+import { DEUCE } from '../src/world/exteriors/midtown42/deuce';
 import { EXT_MATS } from '../src/world/exteriors/materials';
 import type { Arrays, MatKey } from '../src/world/exteriors/kit';
 

@@ -1,7 +1,7 @@
 /**
  * What a 42nd Street movie house hangs on its front in 1974: a marquee with a lit letter board on every side and bulbs along its edges and
  * underneath, a blade sign up the wall, glazed doors between poster cases. Signs light themselves (the 'globe' set comes up with the street lamps);
- * nothing here is a light object. The board's words are data (north/bills.ts), so a story can change them.
+ * nothing here is a light object. The board's words are data (bills.ts), so a story can change them.
  *
  * Local frame as everywhere in the kit: s along the wall, y up, d out over the sidewalk.
  */
@@ -55,13 +55,13 @@ export function wash(k: Kit, gaps: P2[], from: number, to: number, d: number, po
 
 export interface Marquee {
   s0: number; s1: number; /** how far it reaches over the sidewalk */ out: number; /** width of its front edge: as wide as the marquee makes a box, narrower a wedge */ nose: number;
-  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[];
+  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number;
 }
 /** the marquee; returns its underside for baked lighting */
 export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   const c = (M.s0 + M.s1) / 2, y0 = M.y, yb = y0 + 0.34, yt = yb + M.board, y1 = yt + 0.3, plan: P2[] = [[M.s0, 0], [c - M.nose / 2, M.out], [c + M.nose / 2, M.out], [M.s1, 0]];
   if (Math.abs(M.nose - (M.s1 - M.s0)) < 0.2) { plan[1][0] = M.s0; plan[2][0] = M.s1; }
-  glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], 1);
+  glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], M.bright ?? 1.5);
   // underside: a pressed-metal ceiling full of bulbs, the metal round them lit by them
   const at = (q: number, e: number): P2 => { const l = [plan[0][0] + (plan[1][0] - plan[0][0]) * e, M.out * e], r = [plan[3][0] + (plan[2][0] - plan[3][0]) * e, M.out * e]; return [l[0] + (r[0] - l[0]) * q, l[1]]; };
   paint([0.34, 0.25, 0.135], 1); k.poly('globe', [...plan].reverse().map(([s, d]) => [s, y0 + 0.05, d] as V3), [0, -1, 0]);

@@ -1,6 +1,6 @@
 /** The lit signs of 42nd Street as rectangles for the light bake: npx tsx tools/exteriors/north_lights.ts > lights.json
  *  { x, y, z, u, v, n, rgb } in world metres; made by building the signs, so it always matches what is drawn. */
-import fs from 'node:fs'; import { signLights } from '../../src/world/exteriors/north/deuce'; import { heightAt, loadTerrain } from '../../src/shared/terrain';
+import fs from 'node:fs'; import { signLights } from '../../src/world/exteriors/midtown42/deuce'; import { heightAt, loadTerrain } from '../../src/shared/terrain';
 const real = globalThis.fetch; globalThis.fetch = (async (u: string) => (String(u).startsWith('file:') ? new Response(fs.readFileSync(new URL(u))) : real(u))) as typeof fetch;
 await loadTerrain(new URL('../../public/data/terrain.bin', import.meta.url).href);
 const list = signLights((h) => h.seat!.reduce((n, [x, z]) => n + heightAt(x, z), 0) / h.seat!.length + 0.15 /* the kerb, as heroBase.ts */), f = (v: number) => +v.toFixed(3);
