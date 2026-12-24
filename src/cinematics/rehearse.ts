@@ -1,0 +1,44 @@
+/**
+ * Before a scene's first picture, still behind black or the card, its own camera goes through the first seconds and waits at each stop until
+ * all it sees there is really drawn (oversight 24 Dec: New game opened from above Madison Square on plain boxes, with cars as dark plates on
+ * the road). Being there is what makes the city come: blocks and fronts stream by the camera, and shaders are built for what is in the picture.
+ * Counted in drawn pictures as well as seconds: on a slow machine 20 s are a handful of pictures, in which nothing can be ready.
+ */
+export interface RehearsalHost {
+  /** what this view still lacks, by name; empty: all drawn */ missing(): string[];
+  /** pictures drawn so far */ frames(): number;
+  now?(): number;
+}
+/** seconds between stops; pictures at one stop at most; the same for all stops together; seconds at most */
+export const STOP_EVERY = 1.5, STOP_FRAMES = 120, ALL_FRAMES = 480, MAX_MS = 90_000;
+/** scenes worth it, with the seconds to go through; the others stop at the player's own view, if they start from it, and at their first framing (CinematicPlayer) */
+export const REHEARSED: Record<string, number> = { m01_opening: 9 };
+
+export class Rehearsal {
+  /** the stops in scene time: through the seconds, then the first picture again */ readonly stops: number[];
+  /** what was still missing where it had to go on, by stop */ readonly left: { at: number; missing: string[] }[] = [];
+  private i = 0; private from: number; private first: number; private t0: number;
+  constructor(seconds: number, private h: RehearsalHost, private maxMs = MAX_MS) {
+    this.stops = []; for (let t = 0; t < seconds; t += STOP_EVERY) this.stops.push(t); this.stops.push(Math.max(0, seconds - 0.05), 0);
+    this.first = this.from = h.frames(); this.t0 = this.now();
+  }
+  private now() { return this.h.now?.() ?? performance.now(); }
+  get progress() { return this.i / this.stops.length; }
+  get frames() { return this.h.frames() - this.first; }
+  get seconds() { return (this.now() - this.t0) / 1000; }
+  /** the scene time to show now; null: it may begin. Call it as often as you like, it counts drawn pictures */
+  next(): number | null {
+    if (this.i >= this.stops.length) return null;
+    const n = this.h.frames() - this.from;
+    // the picture before the last one may still be from the stop before
+    if (n >= 2) {
+      const missing = this.h.missing(), over = this.now() - this.t0 >= this.maxMs || this.frames >= ALL_FRAMES;
+      if (!missing.length || n >= STOP_FRAMES || over) {
+        if (missing.length) this.left.push({ at: this.stops[this.i], missing });
+        this.i = over ? this.stops.length : this.i + 1; this.from = this.h.frames();
+        if (this.i >= this.stops.length) return null;
+      }
+    }
+    return this.stops[this.i];
+  }
+}

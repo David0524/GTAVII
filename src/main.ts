@@ -127,6 +127,7 @@ import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, DEFAULT_LOOK, isLook, type LookName } from './render/look';
 import { warmLead } from './engine/warmLead';
 import { HOLD_MS, NearStreet } from './engine/nearStreet';
+import { FirstPicture } from './engine/firstPicture';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
@@ -565,6 +566,7 @@ async function main() {
   const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, holdMs: params.has('nearhold') ? Number(params.get('nearhold')) * 1000 : HOLD_MS,
     people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
+  const firstPicture = new FirstPicture({ scene, camera, budget: builds });
   const nearMark = (why: string) => { const n = nearStreet.last; loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
   const ROOM_CARD_MS = 30_000; let roomT0 = 0;
   const floorUnder = (y: number) => physics.ray(player.pos.x, y + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null;
@@ -1384,6 +1386,7 @@ async function main() {
   /** seconds the player has been held for the street to be built */
   const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = camHold ? 'photo' : 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
   let cineActors: ReturnType<typeof charactersActors> | null = null;
+  let cineRoomId = ''; const cineRoom = () => { const L = cineRoomId ? (interiors as unknown as { live?: Map<string, { group: THREE.Object3D }> } | null)?.live?.get(cineRoomId) : null; return L ? [L.group] : []; };
   let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
   // cutscene set (UI 86ade5ac): ambient peds inside the scene's radius or the camera-to-subject corridor (1.5 m wide)
   // are not drawn while it plays; they stay in the sim and keep walking, so the street is alive behind the cast
@@ -1449,6 +1452,11 @@ async function main() {
     cutsceneCast: (ids) => castBodies.hide(ids),
     // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
     sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
+    // a scene's picture: the room it is in, its cars, props and people and the street round the lens, each drawn whole once (engine/firstPicture.ts), and the fronts that still show their plain shell
+    viewMissing: (own) => [...(world.idle ? [] : ['blocks still loading']), ...((world as { shellsNear?(x: number, z: number, m: number): string[] }).shellsNear?.(camera.position.x, camera.position.z, Infinity) ?? []),
+      ...firstPicture.missing([...own, ...cineRoom(), ...cineProps.map((c) => (c as unknown as { object?: THREE.Object3D }).object)], !(cineInterior && !!interiors?.inside(camera.position.x, camera.position.y, camera.position.z)))],
+    viewDone: () => firstPicture.end(),
+    drawnFrames: () => drawnFrames,
     pendingLinks: () => links.pending(), pendingCast: () => links.castPending(),
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
@@ -1631,7 +1639,7 @@ async function main() {
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
-    cutsceneInterior: async (id) => { cineInterior = !!id; if (id && interiors) await interiors.ensure(id); },
+    cutsceneInterior: async (id) => { cineInterior = !!id; cineRoomId = id ?? ''; if (id && interiors) await interiors.ensure(id); },
     indoors: (x, y, z) => { const q = interiors?.inside(x, y, z); return q ? `${q.interiorId}|${q.cell}` : null; },
     cameraRay: (o, d, max) => physics.world.castRay(new RAPIER.Ray({ x: o[0], y: o[1], z: o[2] }, { x: d[0], y: d[1], z: d[2] }), max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(G.PLAYER, G.WORLD))?.timeOfImpact ?? null,
     // cutscenes play the real cast through UI's adapter once the characters factory is up (capsule stand-ins before)
