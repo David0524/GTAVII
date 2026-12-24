@@ -18,7 +18,7 @@ import { hazeTint } from './haze';
 import { cloudAtSun } from './cloudShade';
 import { flashSky } from './flash';
 
-interface Keyframe { id: string; file: string; scale: number; mean: number[]; horizon: number[]; sun: { found: boolean; u: number } }
+interface Keyframe { id: string; file: string; scale: number; mean: number[]; horizon: number[]; away?: number[]; toward?: number[]; sun: { found: boolean; u: number } }
 interface SetEntry { id: string; el: number; side: 'am' | 'pm' | 'any' }
 interface Index { keyframes: Record<string, Keyframe>; sets: Record<string, SetEntry[]> }
 
@@ -57,6 +57,9 @@ export class HdriSky {
   dirty = false;
   /** linear horizon colour of the current blend (fog follows it) */
   readonly horizon = new THREE.Color();
+  /** the horizon's light away from the sun and towards it, over its mean (tools/textures/skyRim.py): haze.ts colours the air with them */
+  readonly rimAway = new THREE.Color(1, 1, 1);
+  readonly rimToward = new THREE.Color(1, 1, 1);
   /** what is shown, for the smoke/perf readout */
   readonly info = { a: '', b: '', t: 0, gainA: 1, gainB: 1, target: 0 };
   enabled = true;
@@ -169,6 +172,10 @@ export class HdriSky {
     if (this.amount.value > this.maxAmount) this.amount.value = this.maxAmount;
     this.mesh.visible = this.amount.value > 0;
     this.horizon.setRGB(ka.horizon[0] * ga, ka.horizon[1] * ga, ka.horizon[2] * ga).lerp(new THREE.Color(kb.horizon[0] * gb, kb.horizon[1] * gb, kb.horizon[2] * gb), t);
+    for (const [out, side] of [[this.rimAway, 'away'], [this.rimToward, 'toward']] as const) {
+      const of = (i: number) => ((ka[side] ?? ka.horizon)[i] * ga * (1 - t) + (kb[side] ?? kb.horizon)[i] * gb * t) / Math.max(1e-6, ka.horizon[i] * ga * (1 - t) + kb.horizon[i] * gb * t);
+      out.setRGB(of(0), of(1), of(2));
+    }
     this.ground.value.copy(this.horizon).multiply(new THREE.Color(0.55, 0.45, 0.36));
     // our sun: visible while above the horizon (the photograph's own was removed)
     const vis = Math.min(1, Math.max(0, (sunEl + 0.6) / 1.2));
