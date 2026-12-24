@@ -99,7 +99,7 @@ export async function runInteriorsTest() {
     const cp = params.get('cam')?.split(',').map(Number) ?? [0, 1.6, 9, 0, 0];
     camera.position.set(cp[0], cp[1], cp[2]); camera.rotation.set(THREE.MathUtils.degToRad(cp[4] ?? 0), THREE.MathUtils.degToRad(cp[3] ?? 0), 0, 'YXZ');
     renderer.setAnimationLoop(() => { renderer.render(scene, camera); hud.textContent = `shoprooms kinds ${kinds.join(',')} open ${open}`; });
-    debug.ready = true; (debug as Record<string, unknown>).gallery = { label: 'shoprooms' }; return;
+    debug.whenIdle = () => new Promise((ok) => setTimeout(ok, 1500)); debug.ready = true; (debug as Record<string, unknown>).gallery = { label: 'shoprooms' }; return;
   }
   // ------------------------------------------------------------------ gallery mode: one interior, no city
   const galleryKind = params.get('gallery');
