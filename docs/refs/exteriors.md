@@ -182,6 +182,7 @@ Other leads and notes (not counted):
 | USGS laser survey NY_NewYorkCity (tools/exteriors/lidar_heights.py) | recent | public domain | Height and outline of every step |
 | Library of Congress, view of the entrance, https://www.loc.gov/pictures/item/2019632902/ | May 11, 1939 | check on the item page | Found, not yet compared: only a thumbnail opened from here |
 | CityPass, https://www.citypass.com/articles/new-york/empire-state-building-worlds-famous-office-building | web | study only | Floodlights relit July 3, 1974 (secondary; as reported by a search, page not opened) |
+| Cavacopedia, https://cavac.at/cavacopedia/Empire_State_Building | web | study only | Lights off from November 1973 to July 1974 because of the energy crisis (secondary; as reported by a search, page not opened). It agrees with the line above; no newspaper of 1973 or 1974 found yet |
 | Baruch College, https://www.baruch.cuny.edu/nycdata/uniquely_nyc/esb-lighting.htm | web | study only | Floodlights and their colors over the years (search result; page not opened) |
 
 | Carol M. Highsmith, "Empire State Building looms above Manhattan", https://www.loc.gov/pictures/item/2011630650/ | 1980 or later | Highsmith Archive, no known restrictions (confirm on the item page before shipping anything) | Pale sunlit stone, dark strips, dark mast with bright wings |
