@@ -59,5 +59,6 @@ Made from scans of real food, changed by us (plates removed, recolored, thinned,
 |---|---|---|---|
 | Pastrami on rye | "Michael's Deli Reuben Sandwich" (sketchfab.com/3d-models/michaels-deli-reuben-sandwich-3cdb5b9a81b24cc18e414166b955d79c) | michaelkanyongolo | CC-BY 4.0 (creativecommons.org/licenses/by/4.0) |
 | Rye toast on the eggs plate | "Sliced Bread" (sketchfab.com, model 5e8f3d6175d24aab97266f0cad5f1b7f) | SmallpolyArt | CC-BY 4.0 |
+| Sirloin for two | "Florence Steak - Fiorentina bistecca" (sketchfab.com/3d-models/florence-steak-fiorentina-bistecca-969285ae788c41cd914387cecf088708) | Shahriar Shahrabi | CC-BY 4.0 |
 
 Eggs, home fries and all plates are our own.

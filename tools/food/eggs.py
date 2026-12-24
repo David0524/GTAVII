@@ -29,7 +29,7 @@ for _ in range(150):
     r = rng.uniform(.0004, .0017) ; q = np.hypot(X - x, Y - y) / r; b = np.clip(1 - q * q, 0, 1); h += b ** .5 * r * .32; bub = np.maximum(bub, np.exp(-((q - 1) / .22) ** 2) * .7)
 col = np.ones((N, N, 3)) * C(243, 240, 229); col = L(col, C(228, 224, 206), .6 * smooth(.006, .0015, dist)); col = L(col, C(250, 248, 241), alb * .8); col *= (1 - .05 * n3 - .05 * n2)[..., None]
 br = smooth(.0052, .0006, dist + (n2 - .5) * .006) * smooth(.36, .66, n1 + .25 * (n3 - .5)); col = L(col, C(206, 150, 78), np.clip(br * 1.1, 0, .85)); col = L(col, C(118, 62, 24), np.clip((br - .55) * 2.0, 0, .9) * (.4 + .6 * n3)); col = L(col, C(196, 178, 140), bub * .5)
-yc = L(np.ones((N, N, 3)) * C(249, 170, 28), C(240, 138, 12), smooth(.3, .8, n1)); yc = L(yc, C(250, 214, 140), veil * .34); col = L(col, yc, yolk)
+yc = L(np.ones((N, N, 3)) * C(250, 164, 14), C(238, 128, 4), smooth(.3, .8, n1)); yc = L(yc, C(250, 206, 120), veil * .24); col = L(col, yc, yolk)
 pep = np.zeros((N, N))
 for _ in range(95): x, y = rng.normal(0, .024, 2); r = rng.uniform(.00016, .00045); pep = np.maximum(pep, (np.hypot((X - x) * rng.uniform(.7, 1.3), Y - y) < r) * rng.uniform(.6, 1))
 col = L(col, C(44, 34, 28), pep); inside = e > 0; col = fill_gaps(col, inside); save_png(f'{out}/eggs.png', col)
@@ -157,7 +157,7 @@ fryv = lambda o: sample(fry[..., None], uvs(o))
 # ---------------------------------------------------------------- the plate
 def scene(m_egg, t_bread, t_spud):
     eg, x, y = eggs(m_egg); hv = halves(t_bread); sp = decimated(hi, t_spud); return eg, x, y, hv, sp
-E0, x0, y0, H0, SP0 = scene(150, 60, 30000); tree = bvh([E0, *H0, SP0]); fulls = [full_normals(q) for q in (E0, *H0, SP0)]
+E0, x0, y0, H0, SP0 = scene(150, 60, 30000); tree = bvh([E0, *H0, SP0]); fulls = [full_normals(E0), full_normals(H0[0]), full_normals(H0[1]), full_normals(SP0, 7)]
 pl = plate_picture(512, tree, [(.1085, .1125, (.10, .27, .19)), (.1145, .1155, (.10, .27, .19))], 8, [((.56, .34, .14), 40, .0006, .045, -.02, .03), ((.42, .25, .12), 26, .0007, .0, .05, .03)]); save_png(f'{out}/plate_eggs.png', pl)
 def food(m_egg, t_bread, t_spud):
     eg, x, y, hv, sp = scene(m_egg, t_bread, t_spud); w, s = egg_props(x, y); P = co(hv[0]); o = [arrays(eg, (0, .5, .25), tree, w, s, full=fulls[0])]

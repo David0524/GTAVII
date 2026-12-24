@@ -20,12 +20,17 @@ def new_mesh(name, V, F, UV=None):
         l = m.uv_layers.new(name='UVMap'); li = np.empty(len(m.loops), int); m.loops.foreach_get('vertex_index', li); l.data.foreach_set('uv', np.asarray(UV, float)[li].ravel())
     o = bpy.data.objects.new(name, m); bpy.context.scene.collection.objects.link(o); m.shade_smooth(); return o
 
-def load_scan(path):
+def load_scan(path, part=None):
     """one object in world space with its first picture (float RGB, bottom row first)"""
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=path); ms = [o for o in set(bpy.data.objects) - before if o.type == 'MESH']
     for o in ms:
         w = o.matrix_world.copy(); o.parent = None; o.data.transform(w); o.matrix_world.identity()
-    o = max(ms, key=lambda q: len(q.data.polygons)); weld(o); im = [i for i in bpy.data.images if i.size[0]][0]
+    if part:                                       # several pieces: (join those whose name has `part`, hand the others back)
+        mine = [q for q in ms if part in q.name]; rest = [q for q in ms if q not in mine]
+        with bpy.context.temp_override(active_object=mine[0], object=mine[0], selected_editable_objects=mine, selected_objects=mine): bpy.ops.object.join()
+        o = mine[0]
+    else: o = max(ms, key=lambda q: len(q.data.polygons)); rest = []
+    weld(o); im = [i for i in bpy.data.images if i.size[0]][0]; load_scan.rest = rest
     return o, np.array(im.pixels[:], np.float32).reshape(im.size[1], im.size[0], -1)[:, :, :3]
 
 def weld(o, d=1e-6):
@@ -55,6 +60,13 @@ def drop_islands(o, least):
                     if w not in seen: seen.add(w); st.append(w); isl.append(w)
         if len(isl) < least: kill += isl
     bmesh.ops.delete(b, geom=kill, context='VERTS'); b.to_mesh(o.data); b.free(); o.data.update()
+
+def seat(o, prof=None, reach=.011):
+    """open edges left by taking the scan's plate away go down onto ours, so no slice hangs over it on ragged teeth"""
+    e = {}
+    for p in o.data.polygons:
+        for k in p.edge_keys: e[k] = e.get(k, 0) + 1
+    b = np.unique([v for k, n in e.items() if n == 1 for v in k]).astype(int); V = co(o); z = plate_z(np.hypot(V[b, 0], V[b, 1]), prof or RESTAURANT); low = V[b, 2] - z < reach; V[b[low], 2] = np.minimum(V[b[low], 2], z[low] - .0012); set_co(o, V)
 
 def decimated(o, tris):
     d = o.copy(); d.data = o.data.copy(); bpy.context.scene.collection.objects.link(d); n = sum(len(p.vertices) - 2 for p in d.data.polygons)

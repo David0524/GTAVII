@@ -1,6 +1,6 @@
 """Puts dish pictures on one sheet: pack.py bake_dir public/food. Same tile places as the dish scripts use."""
 import sys, os; from PIL import Image
-SHEETS = {'counter': [('pastrami', 0, 0, 1024), ('plate_pastrami', 1024, 0, 512), ('plate_eggs', 1024, 512, 512), ('eggs', 0, 1024, 512), ('rye', 512, 1024, 512), ('homefries', 0, 1536, 512)]}
+SHEETS = {'counter': [('pastrami', 0, 0, 1024), ('plate_pastrami', 1024, 0, 512), ('plate_eggs', 1024, 512, 512), ('eggs', 0, 1024, 512), ('rye', 512, 1024, 512), ('homefries', 0, 1536, 512), ('sirloin', 1024, 1024, 1024), ('plate_sirloin', 1536, 0, 512)]}
 src, out = sys.argv[1:3]
 for name, tiles in SHEETS.items():
     s = Image.new('RGB', (2048, 2048), (128, 110, 90))
