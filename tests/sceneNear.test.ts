@@ -120,3 +120,11 @@ test('a scene watched from afar: who stands behind the one that was followed sta
     rt.begin(d); at.length = 0; rt.active!.idx = idx; rt.heldAgent = held; (rt as unknown as { staged: unknown }).staged = null; rt.bringPeople(rt.active); return at; };
   assert.deepEqual(run(16, 0, null), [], 'he is still walking'); assert.deepEqual(run(16, 1, 'char.teddy_arce'), [[17.5, 0]]); assert.equal(run(undefined, 1, 'char.teddy_arce')[0]?.[0] === 17.5, false, 'only where the scene is watched');
 });
+
+test('who stands aside in a scene is not whom he has come up to (M23: Brannock on the station stairs, the token clerk below)', async () => {
+  const p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }, st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }; let said = 0;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => st, objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.clerk', text: 'Thirty-five cents.' }] }), say: async () => { said++; }, stage: () => () => {},
+    staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.clerk' }, { who: 'char.watcher', aside: true }] }), stagedAt: (w: string) => ({ x: w === 'char.clerk' ? 13 : 1, y: 0, z: 0 }) } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); rt.begin(def); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
+  await run(20); assert.equal(said, 0); p.x = 11; await run(2); assert.equal(said, 1);
+});

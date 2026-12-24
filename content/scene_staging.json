@@ -2015,7 +2015,8 @@
           "who": "char.jimmy_brannock",
           "slot": "street_stair_landing",
           "pose": "stand",
-          "faces": "player"
+          "faces": "player",
+          "aside": true
         }
       ]
     },
