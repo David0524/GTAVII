@@ -1,0 +1,17 @@
+{
+  "_note": "Mission vehicle roles (engine 35c6b2cd: placed parked at the objective's place or the mission start, bound to the objective). class = the vehicles model class; model = the exact model id in src/vehicles/models.ts (engine: prefer it over a variant index); livery is passed through once vehicles expose one. content.py checks every vehicle_role.* used in content has a row here.",
+  "roles": {
+    "vehicle_role.cab": { "class": "taxi", "model": "fareway", "livery": "checkmate", "note": "Delroy's cab (M3, the cab shift, cab fares): a Checkmate Gambit Cab, yellow with the knight roundel" },
+    "vehicle_role.nick_sedan": { "class": "sedan", "model": "promenade", "livery": "black", "note": "Nick Varelas's car: Valmonde Promenade formal sedan, black, kept clean by the garage" },
+    "vehicle_role.sedan": { "class": "sedan", "model": "bancroft", "note": "Any plain sedan (chop list, hill races)" },
+    "vehicle_role.unmarked_sedan": { "class": "sedan", "model": "bancroft", "livery": "unmarked", "note": "Detectives' unmarked car: plain dark Bancroft, blackwall tires, a spotlight by the driver's mirror" },
+    "vehicle_role.box_truck": { "class": "boxtruck", "model": "b60", "note": "Cold-storage and surcharge jobs: Interstellar B-60 van-body truck" },
+    "vehicle_role.ice_truck": { "class": "boxtruck", "model": "b60", "livery": "ice", "note": "Brownout ice truck: the B-60 with an insulated white body, ICE on the side" },
+    "vehicle_role.flower_truck": { "class": "boxtruck", "model": "stakebed", "livery": "moretti", "note": "Moretti's flower truck: B-60 stake bed, buckets of cut flowers" },
+    "vehicle_role.news_truck": { "class": "stepvan", "model": "walkin", "livery": "daily_ticker", "note": "Newspaper bundle truck (bulldog run): Walk-In step van in Daily Ticker colors" },
+    "vehicle_role.van": { "class": "van", "model": "bandbox", "note": "Delivery van at Penn (Bulldog Scoop): Bandbox panel van" },
+    "vehicle_role.ice_cream_truck": { "class": "icecream", "model": "scoop", "note": "Soft-serve truck" },
+    "vehicle_role.fire_engine": { "class": "fire", "model": "pumper", "note": "Fire company pumper (Fire Watch)" },
+    "vehicle_role.picture_car": { "class": "coupe", "model": "tiverton", "livery": "picture_car", "note": "The film shoot's hero car (night-rate stunts): a Tiverton hardtop with a fresh paint job" }
+  }
+}

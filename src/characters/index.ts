@@ -194,6 +194,9 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // ---- cine LOD (oversight, approved): a cutscene's cast in shot at hero detail on every tier. On Low that is a second hero
   // pipeline, loaded only when a cutscene asks (preloadCine): the full body (kits, authored hair, card hair and the ICT neck
   // stitch all key on its vertex ids; body_low renumbers them), heads with 1024 KTX2 maps, kits at 1K KTX2. ?nocine: off
+  // the cine pipeline's maps on Low: the 512 tiers (9.4 Low texture gate, PERF on fe5e9c27: at 1024 the cutscene cast's
+  // heads, kits and hair put Low ~10 MB over its budget). ?cinetex=medium: the 1024 tiers
+  const CINE_TEX = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('cinetex') === 'medium' ? 'medium' : 'low') as 'low' | 'medium';
   const lowCine = opts.quality === 'low' && !(typeof location !== 'undefined' && location.search.includes('nocine'));
   const CINE_LOD = typeof location !== 'undefined' && /[?&]cinelod=\d/.test(location.search) ? +new URLSearchParams(location.search).get('cinelod')! : 1;
   type CineCore = { body: BodyModel; heads: HeadLibrary; ktx2: Awaited<typeof ktx2P>; rbg: { garments: { id: string; ktx2?: string[] }[] } };
@@ -201,7 +204,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const cineHeads = new Map<string, { asset: HeadAsset; tint?: [number, number, number]; ourHair: boolean } | null>(), cineReady = new Set<string>(), cineWarned = new Set<string>();
   const cineCore = () => (cineCoreP ??= (async () => {
     const ktx2 = opts.renderer ? await ktx2Loader(opts.renderer).catch((e) => { console.warn('characters: cine KTX2 unavailable', e); return null; }) : null;
-    const [b, lib, rbg] = await Promise.all([BodyModel.load(base + 'body.bin'), new HeadLibrary(base + 'rb/', ktx2, ktx2 && opts.renderer ? (b: string) => loadTexture(opts.renderer!, b, { quality: 'medium' }) : null).init(), fetch(base + 'rbg/index.json').then((r) => r.json() as Promise<CineCore['rbg']>).catch(() => ({ garments: [] }) as CineCore['rbg'])]);
+    const [b, lib, rbg] = await Promise.all([BodyModel.load(base + 'body.bin'), new HeadLibrary(base + 'rb/', ktx2, ktx2 && opts.renderer ? (b: string) => loadTexture(opts.renderer!, b, { quality: CINE_TEX }) : null).init(), fetch(base + 'rbg/index.json').then((r) => r.json() as Promise<CineCore['rbg']>).catch(() => ({ garments: [] }) as CineCore['rbg'])]);
     cineBody = b;
     return { body: b, heads: lib, ktx2, rbg };
   })());
@@ -228,10 +231,10 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const jobs: Promise<unknown>[] = [];
       // their kit (the outfit they're spawned in) at 1K KTX2
       const kit = b.outfit.modelled?.id;
-      if (kit) jobs.push(loadGarment(base + 'rbg/', kit, { quality: 'medium', renderer, ktx2: rbg.garments.find((g) => g.id === kit)?.ktx2 }).catch((e) => console.warn('characters: cine kit', kit, e)));
+      if (kit) jobs.push(loadGarment(base + 'rbg/', kit, { quality: CINE_TEX, renderer, ktx2: rbg.garments.find((g) => g.id === kit)?.ktx2 }).catch((e) => console.warn('characters: cine kit', kit, e)));
       // their authored card hair, for their own baked head
       const mh = own && !lead ? mhHairFor(b.appearance.hair.style, b.appearance.sex < 0.5, !!b.outfit?.glasses) : null;
-      if (mh) jobs.push(loadGarment(base + 'rbh/', mh, { quality: 'medium', renderer, ktx2: ['c'] }).catch((e) => console.warn('characters: cine hair', mh, e)));
+      if (mh) jobs.push(loadGarment(base + 'rbh/', mh, { quality: CINE_TEX, renderer, ktx2: ['c'] }).catch((e) => console.warn('characters: cine hair', mh, e)));
       await Promise.all(jobs);
       cineReady.add(id);
     }));

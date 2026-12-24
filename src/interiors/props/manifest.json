@@ -1,0 +1,969 @@
+{
+ "kitchen_chair": {
+  "file": "models/interiors/kitchen_chair.glb",
+  "source": "https://polyhaven.com/a/painted_wooden_chair_02",
+  "name": "Painted Wooden Chair 02",
+  "tris": 1246,
+  "bounds": [
+   -0.335,
+   0,
+   -0.363,
+   0.305,
+   1.264,
+   0.299
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Kirill Sannikov"
+  ],
+  "note": "ladder-back kitchen chair, chipped paint",
+  "bytes": 207636
+ },
+ "kitchen_chair_b": {
+  "file": "models/interiors/kitchen_chair_b.glb",
+  "source": "https://polyhaven.com/a/painted_wooden_chair_01",
+  "name": "Painted Wooden Chair 01",
+  "tris": 724,
+  "bounds": [
+   -0.217,
+   -0.001,
+   -0.301,
+   0.214,
+   0.956,
+   0.239
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "note": "slat-back chair, peeling (mismatched sets)",
+  "bytes": 179152
+ },
+ "kitchen_table": {
+  "file": "models/interiors/kitchen_table.glb",
+  "source": "https://polyhaven.com/a/painted_wooden_table",
+  "name": "Painted Wooden Table",
+  "tris": 600,
+  "bounds": [
+   -1.203,
+   0,
+   -0.571,
+   1.202,
+   0.958,
+   0.566
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Kirill Sannikov"
+  ],
+  "note": "painted trestle table",
+  "bytes": 140024
+ },
+ "cloth_table": {
+  "file": "models/interiors/cloth_table.glb",
+  "source": "https://polyhaven.com/a/dining_table",
+  "name": "Dining Table",
+  "tris": 1048,
+  "bounds": [
+   -1.133,
+   -0.004,
+   -0.678,
+   1.123,
+   0.873,
+   0.712
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Aron Łyczek"
+  ],
+  "note": "table with a gingham cloth",
+  "bytes": 206656
+ },
+ "kitchen_cabinet": {
+  "file": "models/interiors/kitchen_cabinet.glb",
+  "source": "https://polyhaven.com/a/painted_wooden_cabinet",
+  "name": "Painted Wooden Cabinet",
+  "tris": 2227,
+  "bounds": [
+   -0.595,
+   0,
+   -0.282,
+   0.6,
+   1.181,
+   0.334
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Kirill Sannikov"
+  ],
+  "note": "enamelled kitchen cabinet",
+  "bytes": 232680
+ },
+ "club_sofa": {
+  "file": "models/interiors/club_sofa.glb",
+  "source": "https://polyhaven.com/a/sofa_02",
+  "name": "Sofa 02",
+  "tris": 2728,
+  "bounds": [
+   -0.903,
+   0,
+   -0.478,
+   0.904,
+   0.71,
+   0.34
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Kirill Sannikov"
+  ],
+  "note": "tufted leather loveseat (lobby/club)",
+  "bytes": 193172
+ },
+ "parlour_armchair": {
+  "file": "models/interiors/parlour_armchair.glb",
+  "source": "https://polyhaven.com/a/ArmChair_01",
+  "name": "Arm Chair 01",
+  "tris": 5626,
+  "bounds": [
+   -0.424,
+   0,
+   -0.417,
+   0.424,
+   1.065,
+   0.348
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Kirill Sannikov"
+  ],
+  "note": "bergere armchair (old parlour)",
+  "bytes": 309600
+ },
+ "settle_bench": {
+  "file": "models/interiors/settle_bench.glb",
+  "source": "https://polyhaven.com/a/painted_wooden_bench",
+  "name": "Painted Wooden Bench",
+  "tris": 630,
+  "bounds": [
+   -0.576,
+   0,
+   -0.254,
+   0.589,
+   0.889,
+   0.243
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Kirill Sannikov"
+  ],
+  "note": "high-back settle bench",
+  "bytes": 155360
+ },
+ "cafe_table": {
+  "file": "models/interiors/cafe_table.glb",
+  "source": "https://polyhaven.com/a/round_wooden_table_01",
+  "name": "Round Wooden Table 01",
+  "tris": 8640,
+  "bounds": [
+   -0.7,
+   -0.001,
+   -0.7,
+   0.7,
+   1.004,
+   0.7
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "note": "pedestal cafe table",
+  "bytes": 338328
+ },
+ "bar_stool": {
+  "file": "models/interiors/bar_stool.glb",
+  "source": "https://polyhaven.com/a/metal_stool_01",
+  "name": "Metal Stool 01",
+  "tris": 8334,
+  "bounds": [
+   -0.176,
+   0,
+   -0.177,
+   0.176,
+   0.883,
+   0.177
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "note": "wood-top ring stool",
+  "bytes": 373940
+ },
+ "steel_desk": {
+  "file": "models/interiors/steel_desk.glb",
+  "source": "https://polyhaven.com/a/metal_office_desk",
+  "name": "Metal Office Desk",
+  "tris": 6898,
+  "bounds": [
+   -1,
+   0,
+   -0.469,
+   1,
+   0.788,
+   0.478
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "note": "grey steel tanker desk",
+  "bytes": 353848
+ },
+ "steel_rack": {
+  "file": "models/interiors/steel_rack.glb",
+  "source": "https://polyhaven.com/a/worn_metal_rack",
+  "name": "Worn Metal Rack",
+  "tris": 6372,
+  "bounds": [
+   -0.46,
+   0,
+   -0.3,
+   0.455,
+   1.9,
+   0.3
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Luca B"
+  ],
+  "note": "green painted steel shelving",
+  "bytes": 401484
+ },
+ "barber_chair": {
+  "file": "models/interiors/barber_chair.glb",
+  "source": "https://polyhaven.com/a/BarberShopChair_01",
+  "name": "Barber Shop Chair 01",
+  "tris": 4280,
+  "bounds": [
+   -0.394,
+   0,
+   -0.442,
+   0.363,
+   1.489,
+   0.886
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Fernando Quinn"
+  ],
+  "note": "tufted leather barber chair",
+  "bytes": 462600
+ },
+ "bulb_socket": {
+  "file": "models/interiors/bulb_socket.glb",
+  "source": "https://polyhaven.com/a/pull_chain_light_socket",
+  "name": "Pull Chain Light Socket",
+  "tris": 10902,
+  "bounds": [
+   -0.055,
+   -0.165,
+   -0.055,
+   0.055,
+   0,
+   0.055
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Josh Dean"
+  ],
+  "note": "porcelain pull-chain socket",
+  "bytes": 445148
+ },
+ "bulb": {
+  "file": "models/interiors/bulb.glb",
+  "source": "https://polyhaven.com/a/lightbulb_01",
+  "name": "Lightbulb 01",
+  "tris": 4372,
+  "bounds": [
+   -0.03,
+   -0.017,
+   -0.03,
+   0.03,
+   0.083,
+   0.03
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Josh Dean"
+  ],
+  "note": "clear filament bulb",
+  "bytes": 285392
+ },
+ "enamel_pendant": {
+  "file": "models/interiors/enamel_pendant.glb",
+  "source": "https://polyhaven.com/a/hanging_industrial_lamp",
+  "name": "Hanging Industrial Lamp",
+  "tris": 9530,
+  "bounds": [
+   -0.275,
+   -1.34,
+   -0.275,
+   0.275,
+   0.015,
+   0.275
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "note": "enamel warehouse pendant",
+  "bytes": 555200
+ },
+ "suitcase": {
+  "file": "models/interiors/suitcase.glb",
+  "source": "https://polyhaven.com/a/vintage_suitcase",
+  "name": "Vintage Suitcase",
+  "tris": 16474,
+  "bounds": [
+   -0.803,
+   0,
+   -0.129,
+   0.805,
+   0.568,
+   0.11
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Maximilian Schuster"
+  ],
+  "note": "hard suitcase (check sticker text)",
+  "bytes": 736996
+ },
+ "toolbox": {
+  "file": "models/interiors/toolbox.glb",
+  "source": "https://polyhaven.com/a/metal_toolbox",
+  "name": "Metal Toolbox",
+  "tris": 14228,
+  "bounds": [
+   -0.2,
+   0,
+   -0.179,
+   0.2,
+   0.347,
+   0.114
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Mateusz Sadek"
+  ],
+  "note": "steel toolbox",
+  "bytes": 629416
+ },
+ "old_tyre": {
+  "file": "models/interiors/old_tyre.glb",
+  "source": "https://polyhaven.com/a/old_tyre",
+  "name": "Old Tire",
+  "tris": 2880,
+  "bounds": [
+   -0.3,
+   -0.3,
+   -0.083,
+   0.3,
+   0.3,
+   0.082
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "MP"
+  ],
+  "note": "worn bias-ply tyre (garage stacks)",
+  "bytes": 243796
+ },
+ "oil_drum": {
+  "file": "models/interiors/oil_drum.glb",
+  "source": "https://polyhaven.com/a/barrel_03",
+  "name": "Barrel 03",
+  "tris": 1473,
+  "bounds": [
+   -0.317,
+   0,
+   -0.319,
+   0.317,
+   0.93,
+   0.319
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Serhii Khromov"
+  ],
+  "note": "steel 55-gallon drum",
+  "bytes": 192308
+ },
+ "jerrycan": {
+  "file": "models/interiors/jerrycan.glb",
+  "source": "https://polyhaven.com/a/metal_jerrycan_green",
+  "name": "Metal Jerrycan Green",
+  "tris": 9636,
+  "bounds": [
+   -0.202,
+   0,
+   -0.085,
+   0.172,
+   0.501,
+   0.085
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "note": "steel jerrycan",
+  "bytes": 466948
+ },
+ "bench_vice": {
+  "file": "models/interiors/bench_vice.glb",
+  "source": "https://polyhaven.com/a/bench_vice_01",
+  "name": "Bench Vice 01",
+  "tris": 2864,
+  "bounds": [
+   -0.1,
+   -0.086,
+   -0.181,
+   0.1,
+   0.2,
+   0.214
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Yann Kervran",
+   "Antanas Kep"
+  ],
+  "note": "bench vice",
+  "bytes": 314192
+ },
+ "tool_chest": {
+  "file": "models/interiors/tool_chest.glb",
+  "source": "https://polyhaven.com/a/metal_tool_chest",
+  "name": "Metal Tool Chest",
+  "tris": 14576,
+  "bounds": [
+   -0.369,
+   0.001,
+   -0.197,
+   0.316,
+   0.653,
+   0.21
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Yann Kervran",
+   "John Hutcheson"
+  ],
+  "note": "rolling steel tool chest",
+  "bytes": 590944
+ },
+ "ladder": {
+  "file": "models/interiors/ladder.glb",
+  "source": "https://polyhaven.com/a/wooden_ladder_02",
+  "name": "Wooden Ladder 02",
+  "tris": 6126,
+  "bounds": [
+   -0.537,
+   -0.002,
+   -0.312,
+   0.452,
+   1.721,
+   0.306
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "JN_3DPRINTINGNERD"
+  ],
+  "note": "wooden step ladder (hardware)",
+  "bytes": 326352
+ },
+ "oil_tin": {
+  "file": "models/interiors/oil_tin.glb",
+  "source": "https://polyhaven.com/a/oil_tin",
+  "name": "Oil Tin",
+  "tris": 2834,
+  "bounds": [
+   -0.067,
+   -0.001,
+   -0.078,
+   0.048,
+   0.205,
+   0.076
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Niklas"
+  ],
+  "note": "oil tin (hardware, garage)",
+  "bytes": 222684
+ },
+ "wooden_crate": {
+  "file": "models/interiors/wooden_crate.glb",
+  "source": "https://polyhaven.com/a/wooden_crate_01",
+  "name": "Wooden Crate 01",
+  "tris": 6576,
+  "bounds": [
+   -0.413,
+   -0.008,
+   -0.196,
+   0.413,
+   0.342,
+   0.213
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "note": "slatted wooden crate (docks, transit)",
+  "bytes": 345500
+ },
+ "potted_plant": {
+  "file": "models/interiors/potted_plant.glb",
+  "source": "https://polyhaven.com/a/potted_plant_04",
+  "name": "Potted Plant 04",
+  "tris": 6097,
+  "bounds": [
+   -0.084,
+   0,
+   -0.084,
+   0.084,
+   0.268,
+   0.101
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "note": "potted house plant, alpha-card leaves (6k tris)",
+  "bytes": 421328
+ },
+ "calathea": {
+  "file": "models/interiors/calathea.glb",
+  "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+  "name": "Calathea Orbifolia 01",
+  "tris": 16688,
+  "bounds": [
+   -0.294,
+   -0.008,
+   -0.315,
+   0.307,
+   0.416,
+   0.21
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "note": "calathea leaf crown, alpha-card leaves (5.9k tris), seated in a kit pot",
+  "bytes": 529100
+ },
+ "fern": {
+  "file": "models/interiors/fern.glb",
+  "source": "https://polyhaven.com/a/fern_02",
+  "name": "Fern 02",
+  "tris": 6232,
+  "bounds": [
+   -0.528,
+   -0.031,
+   -0.422,
+   0.462,
+   0.397,
+   0.472
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "note": "Boston-fern-style crown, alpha-card fronds (2.4k tris), on a kit plant stand",
+  "bytes": 266116
+ },
+ "fern_small": {
+  "file": "models/interiors/fern_small.glb",
+  "source": "https://polyhaven.com/a/fern_02",
+  "name": "Fern 02",
+  "tris": 6232,
+  "bounds": [
+   -0.298,
+   -0.029,
+   -0.311,
+   0.254,
+   0.258,
+   0.302
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "note": "small fern crown (0.8k tris) for sills and desks",
+  "bytes": 266076
+ },
+ "cash_register": {
+  "file": "models/interiors/cash_register.glb",
+  "source": "https://polyhaven.com/a/CashRegister_01",
+  "name": "Cash Register 01",
+  "tris": 9927,
+  "bounds": [
+   -0.225,
+   0.002,
+   -0.173,
+   0.375,
+   0.624,
+   0.451
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Joe Seabuhr"
+  ],
+  "note": "brass-and-steel cash register (cigar store, telegraph office)",
+  "bytes": 582192
+ },
+ "wall_clock": {
+  "file": "models/interiors/wall_clock.glb",
+  "source": "https://polyhaven.com/a/wall_clock",
+  "name": "Wall Clock",
+  "tris": 3658,
+  "bounds": [
+   -0.16,
+   -0.16,
+   0,
+   0.16,
+   0.16,
+   0.047
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "PierreB3D"
+  ],
+  "note": "round office wall clock",
+  "bytes": 269292
+ },
+ "lighter": {
+  "file": "models/interiors/lighter.glb",
+  "source": "https://polyhaven.com/a/vintage_lighter",
+  "name": "Vintage Lighter",
+  "tris": 3366,
+  "bounds": [
+   -0.062,
+   -0.029,
+   -0.007,
+   0.02,
+   0.038,
+   0.007
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Slinc"
+  ],
+  "note": "table lighter on the cigar counter",
+  "bytes": 311648
+ },
+ "notepads": {
+  "file": "models/interiors/notepads.glb",
+  "source": "https://polyhaven.com/a/office_notepads",
+  "name": "Office Notepads",
+  "tris": 666,
+  "bounds": [
+   -0.555,
+   0,
+   -0.331,
+   0.548,
+   0.022,
+   0.329
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "note": "pads of blank forms (telegram blanks)",
+  "bytes": 96028
+ },
+ "stationery": {
+  "file": "models/interiors/stationery.glb",
+  "source": "https://polyhaven.com/a/stationery_supplies",
+  "name": "Stationery Supplies",
+  "tris": 4412,
+  "bounds": [
+   -0.163,
+   -0.074,
+   -0.042,
+   0.139,
+   0.091,
+   0.042
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Mateusz Sadek"
+  ],
+  "note": "pens, clips and pads on a clerk desk",
+  "bytes": 276252
+ },
+ "stapler": {
+  "file": "models/interiors/stapler.glb",
+  "source": "https://polyhaven.com/a/vintage_stapler",
+  "name": "Vintage Stapler",
+  "tris": 4370,
+  "bounds": [
+   -0.098,
+   -0.013,
+   -0.024,
+   0.11,
+   0.082,
+   0.024
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Mateusz Sadek"
+  ],
+  "note": "desk stapler",
+  "bytes": 330372
+ },
+ "display_shelves": {
+  "file": "models/interiors/display_shelves.glb",
+  "source": "https://polyhaven.com/a/wooden_display_shelves_01",
+  "name": "Wooden Display Shelves 01",
+  "tris": 3174,
+  "bounds": [
+   -0.186,
+   0,
+   -0.539,
+   0.186,
+   1.557,
+   0.539
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "note": "wooden display shelving (showroom, shop)",
+  "bytes": 213496
+ },
+ "wooden_drawer": {
+  "file": "models/interiors/wooden_drawer.glb",
+  "source": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+  "name": "Vintage Wooden Drawer 01",
+  "tris": 5184,
+  "bounds": [
+   -0.858,
+   -0.001,
+   -0.44,
+   0.858,
+   1.09,
+   0.567
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "note": "small chest of drawers (form cabinet)",
+  "bytes": 369936
+ },
+ "toy_duck": {
+  "file": "models/interiors/toy_duck.glb",
+  "source": "https://polyhaven.com/a/rubber_duck_toy",
+  "name": "Rubber Duck Toy",
+  "tris": 4288,
+  "bounds": [
+   -0.107,
+   0,
+   -0.146,
+   0.107,
+   0.285,
+   0.154
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Plat251"
+  ],
+  "note": "rubber duck (toy showroom)",
+  "bytes": 161920
+ },
+ "toy_elephant": {
+  "file": "models/interiors/toy_elephant.glb",
+  "source": "https://polyhaven.com/a/carved_wooden_elephant",
+  "name": "Carved Wooden Elephant",
+  "tris": 2752,
+  "bounds": [
+   -0.062,
+   -0.001,
+   -0.025,
+   0.048,
+   0.096,
+   0.033
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Greg Zaal"
+  ],
+  "note": "carved wooden elephant (toy showroom)",
+  "bytes": 211056
+ },
+ "baseball": {
+  "file": "models/interiors/baseball.glb",
+  "source": "https://polyhaven.com/a/baseball_01",
+  "name": "Baseball 01",
+  "tris": 2712,
+  "bounds": [
+   -0.037,
+   -0.038,
+   -0.038,
+   0.037,
+   0.038,
+   0.038
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "note": "baseball (sporting toys)",
+  "bytes": 501652
+ },
+ "baseball_bat": {
+  "file": "models/interiors/baseball_bat.glb",
+  "source": "https://polyhaven.com/a/baseball_bat",
+  "name": "Baseball Bat",
+  "tris": 2672,
+  "bounds": [
+   -0.032,
+   -0.254,
+   -0.032,
+   0.032,
+   0.659,
+   0.031
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Enrique Martín"
+  ],
+  "note": "baseball bat (sporting toys)",
+  "bytes": 187168
+ },
+ "football": {
+  "file": "models/interiors/football.glb",
+  "source": "https://polyhaven.com/a/american_football",
+  "name": "American Football",
+  "tris": 4480,
+  "bounds": [
+   -0.226,
+   -0.129,
+   -0.13,
+   0.227,
+   0.126,
+   0.126
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Riley Queen"
+  ],
+  "note": "football (sporting toys)",
+  "bytes": 334624
+ },
+ "ukulele": {
+  "file": "models/interiors/ukulele.glb",
+  "source": "https://polyhaven.com/a/Ukulele_01",
+  "name": "Ukulele 01",
+  "tris": 8912,
+  "bounds": [
+   -0.089,
+   0,
+   -0.022,
+   0.089,
+   0.527,
+   0.029
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Joseph Burgan"
+  ],
+  "note": "ukulele (toy and novelty showroom)",
+  "bytes": 469140
+ },
+ "picture_frame": {
+  "file": "models/interiors/picture_frame.glb",
+  "source": "https://polyhaven.com/a/fancy_picture_frame_01",
+  "name": "Fancy Picture Frame 01",
+  "tris": 938,
+  "bounds": [
+   -0.302,
+   -0.232,
+   0.002,
+   0.302,
+   0.232,
+   0.022
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "note": "gilt picture frame",
+  "bytes": 212828
+ },
+ "magnifier": {
+  "file": "models/interiors/magnifier.glb",
+  "source": "https://polyhaven.com/a/magnifying_glass_01",
+  "name": "Magnifying Glass 01",
+  "tris": 7240,
+  "bounds": [
+   -0.066,
+   0,
+   -0.013,
+   0.066,
+   0.272,
+   0.013
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Nazar Borodavka"
+  ],
+  "note": "magnifying glass on a desk",
+  "bytes": 269180
+ },
+ "clipboard": {
+  "file": "models/interiors/clipboard.glb",
+  "source": "https://polyhaven.com/a/clipboard",
+  "name": "Clipboard",
+  "tris": 6176,
+  "bounds": [
+   -0.114,
+   -0.003,
+   -0.178,
+   0.114,
+   0.039,
+   0.159
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "ProgrammerOnCoffee"
+  ],
+  "note": "clipboard with papers",
+  "bytes": 293484
+ },
+ "postcards": {
+  "file": "models/interiors/postcards.glb",
+  "source": "https://polyhaven.com/a/postcard_set_01",
+  "name": "Postcard Set 01",
+  "tris": 2720,
+  "bounds": [
+   -0.083,
+   -0.272,
+   0.22,
+   0.593,
+   0.273,
+   0.22
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock",
+   "Jurita Burger"
+  ],
+  "note": "postcards in a rack (newsstand, cigar store)",
+  "bytes": 209420
+ }
+}

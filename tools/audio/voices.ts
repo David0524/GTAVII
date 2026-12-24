@@ -1,0 +1,502 @@
+/**
+ * npm run audio:voices — render every narrative line to speech, offline, with eSpeak NG.
+ *
+ * Why eSpeak NG (user decision 2026-11-26: "free methods; generate speech locally"):
+ *  - it is a formant synthesiser: no recorded human voice inside, so no real person's voice is
+ *    imitated (brief rule), and no dataset licence questions (neural TTS voices are trained on
+ *    real speakers with mixed licences);
+ *  - it runs only here, at build time; the game ships the rendered audio, not the GPL program.
+ *
+ * Input: the narrative content tree (default public/content, a local copy of the narrative branch's
+ * content/; pass --content DIR). Output: public/audio/voice/<key>.{webm,m4a} + manifest.json, where
+ * key = fnv64(speaker|emotion|text) — the runtime computes the same key, so a line whose text changes
+ * simply falls back to the placeholder voice until re-rendered, and unchanged lines never churn.
+ *
+ * Casting: tools/audio/casting.json (committed, editable) overrides the automatic casting, which
+ * reads the pronouns the narrative's own cast descriptions use (never names) and the age.
+ */
+import { type CallLine, slotName, speakersFor, splitCall, slotEmotion } from '../../src/audio/dialogue/routeCalls';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import ffmpegPath from 'ffmpeg-static';
+import EspeakModule from '@echogarden/espeak-ng-emscripten';
+import { tmpdir } from 'node:os';
+import { join, basename } from 'node:path';
+import { voiceKey, castVoice, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
+import { measure, truePeak } from './loudness';
+import { dispatchVocab, templateFragments } from '../../src/audio/dialogue/dispatchText';
+
+const args = process.argv.slice(2);
+const opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
+/** --engine espeak (default) | kokoro (Kokoro-82M, a separate voice set in public/audio/voice_kokoro, behind the runtime flag). */
+const ENGINE = opt('engine', 'espeak') as 'espeak' | 'kokoro';
+const CONTENT = opt('content', 'public/content'), OUT = ENGINE === 'kokoro' ? 'public/audio/voice_kokoro' : 'public/audio/voice', JOBS = +opt('jobs', ENGINE === 'kokoro' ? '3' : '4');
+/** Renders live here keyed by hash; Vercel's build cache restores node_modules/.cache between builds. */
+const CACHE = opt('cache', ENGINE === 'kokoro' ? 'node_modules/.cache/t74-voices-kokoro' : 'node_modules/.cache/t74-voices');
+/** --soft (the deploy build): never fail the build; anything not rendered plays the placeholder voice. */
+const SOFT = args.includes('--soft');
+const bail = (msg: string): never => { if (SOFT) { console.warn(`[audio:voices] ${msg}; continuing without (re-)rendered speech (placeholder voice)`); process.exit(0); } console.error(msg); process.exit(1); };
+/** Per-line loudness: Kokoro lines at -18 LUFS with a -1 dBTP limiter (oversight); the runtime trims by the manifest's targetLufs. */
+const TARGET_LUFS = ENGINE === 'kokoro' ? -18 : -20;
+
+// eSpeak NG compiled to WASM (npm, GPL-3.0) and a static ffmpeg (npm, GPL-3.0): build-time tools only, so this
+// runs on any Node build host (Vercel included) without apt. Neither is imported by game code or shipped.
+let espeak: any;
+try { espeak = new ((await (EspeakModule as any)()) as any).eSpeakNGWorker(); } catch (e) { bail(`eSpeak WASM failed to load: ${e}`); }
+const FFMPEG = ffmpegPath as unknown as string;
+if (!FFMPEG || !existsSync(FFMPEG)) bail('ffmpeg-static has no binary for this platform');
+const SR_TTS: number = espeak.get_samplerate();
+/** Voice banks: sample rate, the longest bank (s) and the silence between lines (s). */
+const BANK_SR = 16000, BANK_MAX = 360, BANK_GAP = 0.15; // 360 s for both sets (oversight: keep headroom under 400 files with both shipping)
+import { BANK_MARK_AT, BANK_LEAD, bankMarker } from '../../src/audio/dialogue/bankMarker';
+const VOL_DB: Record<string, number> = { soft: -3, medium: 0, loud: 2 };
+/** Dispatch fragment order inside a register (0 template words, then 1 one-word fills, then 2 the rest). */
+const DISPATCH_RANK = new Map<string, number>();
+if (!existsSync(CONTENT)) bail(`no narrative content at ${CONTENT}`);
+mkdirSync(OUT, { recursive: true }); mkdirSync(CACHE, { recursive: true });
+
+// ------------------------------------------------------------------ casting
+const castFiles = ['leads', 'principals', 'secondary'].map((f) => join(CONTENT, 'cast', `${f}.json`)).filter(existsSync);
+// Side-quest and service casts ({ characters: [...] }) too, so their age and pronouns cast them.
+const castLists = (f: string): any[] => { const d = JSON.parse(readFileSync(f, 'utf8')); return Array.isArray(d) ? d : d.characters ?? []; };
+for (const f of ['cast_side', 'cast_service'].map((x) => join(CONTENT, `${x}.json`))) if (existsSync(f)) castFiles.push(f);
+const cast = new Map<string, { age?: number; pron: 'he' | 'she' | 'they' | null }>();
+for (const f of castFiles) for (const c of castLists(f)) {
+  const text = Object.values(c).filter((v) => typeof v === 'string').join(' ').toLowerCase();
+  const n = (re: RegExp) => (text.match(re) ?? []).length;
+  const he = n(/\b(he|him|his|himself)\b/g), she = n(/\b(she|her|hers|herself)\b/g), they = n(/\b(themself|themselves)\b/g);
+  // Only a clear majority counts (descriptions mention other people too); otherwise neutral casting.
+  const pron = they > 0 ? 'they' : he > she * 2 && he >= 2 ? 'he' : she > he * 2 && she >= 2 ? 'she' : null;
+  cast.set(c.id, { age: c.age, pron });
+}
+// NPC archetypes (content/npc_archetypes/*.json, speakers npc.<name>): age from the description ("(71)", "(adult, 50s)");
+// pronouns from the archetype's explicit `pronouns` field (narrative a75e35a6: he / she / mixed = a crowd, neutral spread),
+// else only when the description's own are unambiguous (one or more of one kind, none of the other).
+const mixed = new Set<string>();
+if (existsSync(join(CONTENT, 'npc_archetypes'))) for (const f of readdirSync(join(CONTENT, 'npc_archetypes')).filter((x) => x.endsWith('.json'))) {
+  const a = JSON.parse(readFileSync(join(CONTENT, 'npc_archetypes', f), 'utf8')); if (!a.id || cast.has(a.id)) continue;
+  const text = [a.wardrobe, a.note, a.description].filter((v) => typeof v === 'string').join(' ');
+  const m = text.match(/\((\d{2})\)/) ?? text.match(/\b(\d)0s\b/); const age = m ? (m[1].length === 2 ? +m[1] : +m[1] * 10 + 5) : undefined;
+  const t = text.toLowerCase(), he = (t.match(/\b(he|him|his|himself)\b/g) ?? []).length, she = (t.match(/\b(she|her|hers|herself)\b/g) ?? []).length;
+  if (a.pronouns === 'mixed') mixed.add(a.id);
+  const explicit = a.pronouns === 'he' || a.pronouns === 'she' ? a.pronouns : a.pronouns === 'mixed' ? null : undefined;
+  cast.set(a.id, { age, pron: explicit !== undefined ? explicit : he > 0 && she === 0 ? 'he' : she > 0 && he === 0 ? 'she' : null });
+}
+const overrides: Record<string, Partial<VoiceCast>> = existsSync('tools/audio/casting.json') ? JSON.parse(readFileSync('tools/audio/casting.json', 'utf8')).speakers ?? {} : {};
+// Aliases (casting.json): one person under two speaker ids (a shop keeper who is also a side-quest character) speaks
+// with one voice.
+const aliases: Record<string, string> = existsSync('tools/audio/casting.json') ? JSON.parse(readFileSync('tools/audio/casting.json', 'utf8')).aliases ?? {} : {};
+/**
+ * A 'mixed' archetype is a crowd (narrative's pronouns field): each line gets one of six voices, three men and three
+ * women, picked by the line's text, so a pool's lines come from different people rather than one actor.
+ */
+const castOfLine = (speaker: string, text: string, sex?: 'man' | 'woman'): VoiceCast => {
+  const s = aliases[speaker] ?? speaker; if (overrides[s]) return castOf(speaker);
+  // Not a crowd: the speaker's own voice, unless a line's hint contradicts a cast without fixed pronouns (a bark pool's
+  // neutral voice): then that pool's voice of the hinted sex.
+  if (!mixed.has(s)) { const pron = cast.get(s)?.pron; if (!sex || pron === 'he' || pron === 'she') return castOf(speaker); return castVoice(`${s}~${sex}`, { age: cast.get(s)?.age, pron: sex === 'man' ? 'he' : 'she' }); }
+  // A line's own `voice` hint (narrative 44340bc4: "my wife" / "my husband") picks from that half of the six.
+  let x = 2166136261; for (let i = 0; i < text.length; i++) x = Math.imul(x ^ text.charCodeAt(i), 16777619) >>> 0; const k = sex ? (x % 3) * 2 + (sex === 'woman' ? 1 : 0) : x % 6;
+  return castVoice(`${s}~${k}`, { age: cast.get(s)?.age, pron: k % 2 ? 'she' : 'he' });
+};
+/** The second person of an exchange: same pronouns and age as the archetype, a different variant and pitch from its first. */
+const castOfB = (j: Job): VoiceCast => { const a = castOfLine(j.speaker, `${j.speaker}#a`, j.sex), s = aliases[j.speaker] ?? j.speaker; let b = castVoice(`${s}#b`, cast.get(s)); if (b.variant === a.variant) b = { ...b, variant: castVoice(`${s}#b2`, cast.get(s)).variant, pitch: b.pitch + 8 }; return b; };
+/** Tagged exchange lines (voice/age/part): sex and age from the tags, a fixed voice per part, part b never part a's voice. */
+const AGE_N: Record<string, number> = { young: 25, adult: 42, older: 68 };
+const castTagged = (j: Job): VoiceCast => {
+  const s = aliases[j.speaker] ?? j.speaker, info = cast.get(s), pron = j.sex ? (j.sex === 'man' ? 'he' : 'she') : info?.pron ?? null, age = j.ageTag ? AGE_N[j.ageTag] : info?.age;
+  const v = (part: string) => castVoice(`${s}#${part}`, { age, pron });
+  let c = v(j.role ?? 'a'); if (j.role === 'b' && (j.aSex ?? j.sex) === j.sex) { const a = v('a'); if (a.variant === c.variant) c = { ...v('b2'), pitch: c.pitch + 8 }; }
+  return c;
+};
+const castOf = (speaker: string): VoiceCast => { const s = aliases[speaker] ?? speaker; return { ...castVoice(s, cast.get(s)), ...overrides[s] }; };
+
+// ------------------------------------------------------------------ lines
+interface Job { speaker: string; emotion: string; text: string; key: string; refs: string[]; sex?: 'man' | 'woman'; /** 'a'/'b': the two people of an overheard exchange between two of the same archetype (each with a fixed voice). */ role?: 'a' | 'b'; /** Line tags (narrative 649c5a2c): age band, and part a's sex in the same exchange (so part b is cast apart from it). */ ageTag?: 'young' | 'adult' | 'older'; aSex?: 'man' | 'woman' }
+const jobs = new Map<string, Job>();
+const TWO_VOICE = new Set(['road_rage', 'fender_bender']);
+const add = (speaker: string, emotion: string | undefined, text: string, ref: string, sex?: 'man' | 'woman', role?: 'a' | 'b') => {
+  if (!text?.trim()) return; const em = emotion ?? 'neutral'; const key = voiceKey(speaker, em, text);
+  const j = jobs.get(key); if (j) j.refs.push(ref); else jobs.set(key, { speaker, emotion: em, text, key, refs: [ref], sex, role });
+};
+for (const f of readdirSync(join(CONTENT, 'dialogue')).filter((x) => x.endsWith('.json'))) {
+  const d = JSON.parse(readFileSync(join(CONTENT, 'dialogue', f), 'utf8'));
+  if (d.voiced === false) continue; // subtitle-only scripts (narrative: phone calls, call_*.json): no render, no files
+  // Overheard exchanges (channel 'ambient', narrative 0eac1126) between two of the same archetype: consecutive lines by
+  // the same npc.* speaker are two people taking turns (A, B, A...), so the B lines get that archetype's second voice.
+  // The key stays speaker|emotion|text, so the runtime finds them unchanged; only the casting differs.
+  const ls = (d.lines ?? []).filter((l: any) => l.text && l.speaker && l.voiced !== false);
+  const pair = d.channel === 'ambient' && ls.some((l: any, i: number) => i > 0 && l.speaker.startsWith('npc.') && l.speaker === ls[i - 1].speaker);
+  let prev = '', turn = 0;
+  // Explicit tags win (voice man/woman, age young/adult/older, part a/b); the alternation rule is the fallback.
+  const sexOf = (x: any) => (x.voice === 'man' || x.voice === 'woman' ? x.voice : undefined);
+  const aSex = sexOf(ls.find((x: any) => x.part === 'a') ?? {});
+  for (const l of ls) {
+    turn = pair && l.speaker === prev ? 1 - turn : 0; prev = l.speaker;
+    const role = l.part === 'a' || l.part === 'b' ? l.part : pair && ls.filter((x: any) => x.speaker === l.speaker).length > 1 ? (turn ? 'b' : 'a') : undefined;
+    add(l.speaker, l.emotion, l.text, `${d.id}/${l.id}`, sexOf(l), role);
+    const jj = jobs.get(voiceKey(l.speaker, l.emotion ?? 'neutral', l.text)); if (jj) { if (l.age === 'young' || l.age === 'adult' || l.age === 'older') jj.ageTag = l.age; if (aSex) jj.aSex = aSex; }
+  }
+}
+for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.json'))) {
+  const d = JSON.parse(readFileSync(join(CONTENT, 'barks', f), 'utf8')); const pool = f.replace(/\.json$/, '');
+  // Templated lines ({street}, {description}...) are dispatch radio: they're stitched from fragments below, never rendered whole.
+  // A pool may name its own speaker (narrative's PA: "speaker": "pa.grand_central"); otherwise it's the archetype `npc.<pool>`.
+  const poolSpk = typeof d.speaker === 'string' && d.speaker ? d.speaker : `npc.${pool}`;
+  for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(poolSpk, l.emotion, l.text, `barks.${pool}:${l.context}`, l.voice === 'man' || l.voice === 'woman' ? l.voice : undefined);
+  // Pools where two people trade lines (an argument between drivers) also get a second voice, `npc.<pool>.b`.
+  if (TWO_VOICE.has(pool)) for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}.b`, l.emotion, l.text, `barks.${pool}:${l.context}`);
+}
+// Mission witnesses (objectives[].witness.lines: { key: [speaker, text] }), keyed `<mission id>/witness.<key>`.
+if (existsSync(join(CONTENT, 'missions'))) for (const f of readdirSync(join(CONTENT, 'missions')).filter((x) => x.endsWith('.json'))) {
+  const m = JSON.parse(readFileSync(join(CONTENT, 'missions', f), 'utf8'));
+  for (const o of m.objectives ?? []) for (const [k, v] of Object.entries(o.witness?.lines ?? {})) { const [speaker, text] = v as [string, string]; if (speaker && text) add(speaker, undefined, text, `${m.id ?? f}/witness.${k}`); }
+}
+// Shop keepers' greetings (content/shops.json), speaker `<shop id>.keeper`. Keepers have no cast entry: neutral casting,
+// unless the keeper text itself carries a title (Mrs./Miss/Mr.); first names are never used to guess.
+if (existsSync(join(CONTENT, 'shops.json'))) for (const sh of JSON.parse(readFileSync(join(CONTENT, 'shops.json'), 'utf8')).shops ?? []) {
+  if (!sh.greeting) continue; const spk = `${sh.id}.keeper`; const k = String(sh.keeper ?? '');
+  const pron = /\b(Mrs|Miss|Ms)\.?\s/.test(k) ? 'she' : /\bMr\.?\s/.test(k) ? 'he' : null; if (pron && !cast.has(spk)) cast.set(spk, { pron });
+  add(spk, undefined, sh.greeting, `${sh.id}/greeting`);
+}
+// Side-quest and random-event specs (content/side/*.json): [speaker, text] pairs under any `lines` (keyed), `overheard`
+// or `barks` (lists), keyed `<file>/<path>`.
+if (existsSync(join(CONTENT, 'side'))) for (const f of readdirSync(join(CONTENT, 'side')).filter((x) => x.endsWith('.json'))) {
+  const walk = (o: any, path: string): void => {
+    if (Array.isArray(o)) { o.forEach((v, i) => walk(v, `${path}[${i}]`)); return; } if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      const pair = (x: any, ref: string) => { if (Array.isArray(x) && x.length >= 2 && typeof x[0] === 'string' && typeof x[1] === 'string' && /^(npc|char)\./.test(x[0])) add(x[0], undefined, x[1], ref); };
+      if (k === 'lines' && v && typeof v === 'object' && !Array.isArray(v)) for (const [kk, x] of Object.entries(v)) pair(x, `side/${f}${path}.${kk}`);
+      else if ((k === 'overheard' || k === 'barks') && Array.isArray(v)) v.forEach((x, i) => pair(x, `side/${f}${path}.${k}[${i}]`));
+      else walk(v, `${path}.${k}`);
+    }
+  };
+  walk(JSON.parse(readFileSync(join(CONTENT, 'side', f), 'utf8')), '');
+}
+// Hollis's postcards (voice-over in his voice, warm: an old cook remembering).
+{ const pf = join(CONTENT, 'collectibles', 'hollis_postcards.json'); if (existsSync(pf)) for (const c of JSON.parse(readFileSync(pf, 'utf8')).spots ?? []) if (c.line && c.speaker) add(c.speaker, 'warm', c.line, c.id); }
+// Route call-outs (src/audio/dialogue/routeCalls.ts): per speaker, each template's text around its slot and every
+// street/avenue name as the UI words it; the runtime joins them. The whole templated lines are never rendered.
+{
+  const rf = join(CONTENT, 'barks', 'route_calls.json'), sf = 'public/data/streets.json';
+  if (existsSync(rf)) {
+    const rc = JSON.parse(readFileSync(rf, 'utf8')); const lines: CallLine[] = rc.lines ?? []; const table: Record<string, string> = rc.voiceByPassenger ?? {};
+    const names = existsSync(sf) ? [...new Set([...readFileSync(sf, 'utf8').matchAll(/"n":"([^"]+)"/g)].map((m) => m[1]).filter(Boolean))] : [];
+    const slots = { street: [...new Set(names.filter((n) => !/Avenue|Broadway/.test(n)).map(slotName))], avenue: [...new Set(names.filter((n) => /Avenue|Broadway/.test(n)).map(slotName))] };
+    for (const ctx of new Set(lines.map((l) => l.context))) for (const spk of speakersFor(ctx, table)) {
+      for (const l of lines.filter((x) => x.context === ctx)) {
+        const sp = splitCall(l.text);
+        if (!sp) { if (!/[{}]/.test(l.text)) add(spk, l.emotion, l.text, `route.${ctx}`); continue; } // untemplated lines whole
+        for (const part of sp.parts) if (part) add(spk, l.emotion, part, `route.${ctx}.part`);
+      }
+      const em = slotEmotion(ctx, lines); for (const n of [...slots.street, ...slots.avenue]) add(spk, em, n, `route.${ctx}.slot`);
+    }
+  }
+}
+// Police dispatch fragments (src/audio/dialogue/dispatchText.ts): Central in two registers, the radio cars in one.
+{
+  const streets = existsSync('public/data/streets.json') ? [...new Set((JSON.parse(readFileSync('public/data/streets.json', 'utf8')) as { n: string }[]).map((x) => x.n))] : [];
+  const pf = join(CONTENT, 'police', 'precincts.json'); const precincts = existsSync(pf) ? (JSON.parse(readFileSync(pf, 'utf8')).precincts ?? []).map((x: { name: string }) => x.name) : [];
+  const templates: string[] = [];
+  const slots: string[] = [];
+  for (const f of ['police_radio', 'cop_killed']) {
+    const bf = join(CONTENT, 'barks', `${f}.json`); if (!existsSync(bf)) continue;
+    const d = JSON.parse(readFileSync(bf, 'utf8'));
+    for (const l of d.lines ?? []) if (f === 'police_radio' || l.context === 'radio') templates.push(l.text);
+    // Narrative's slot vocabularies (audio.slots): lists are rendered as-is; prose descriptions are covered by the map/number vocab.
+    for (const v of Object.values(d.audio?.slots ?? {})) if (Array.isArray(v)) slots.push(...(v as string[]));
+  }
+  const vocab = dispatchVocab({ streets, precincts, templates, slots });
+  // Bank packing (voice-reload-check: a call's fragments spanned ~2 of a speaker's 5 banks): what the call templates say
+  // themselves first, then one-word fills (numbers, the phonetic alphabet), then the rest (streets, precincts).
+  { const tf = templateFragments(templates); for (const f of [...tf, ...tf.flatMap((x) => x.split(' '))]) if (f && f !== ',') DISPATCH_RANK.set(f, 0); }
+  // Four registers: Central calm/urgent, the cars calm/urgent (urgent also serves 'breathless' foot pursuits).
+  for (const v of vocab) for (const [sp, em] of [['dispatch.central', 'flat'], ['dispatch.central', 'urgent'], ['dispatch.car', 'flat'], ['dispatch.car', 'urgent']]) add(sp, em, v, 'dispatch');
+  // The sergeant (narrative's `voice: sergeant`, older and slower) only says his own lines: render just their fragments and words.
+  const pr = join(CONTENT, 'barks', 'police_radio.json');
+  if (existsSync(pr)) { const sg = (JSON.parse(readFileSync(pr, 'utf8')).lines ?? []).filter((l: { voice?: string }) => l.voice === 'sergeant').map((l: { text: string }) => l.text); const frags = templateFragments(sg); for (const f of new Set([...frags, ...frags.flatMap((x) => x.split(' '))])) if (f && f !== ',') add('dispatch.sergeant', 'flat', f, 'dispatch'); }
+  console.log(`dispatch vocabulary: ${vocab.length} fragments x 4 voice registers`);
+}
+if (existsSync(join(CONTENT, 'radio.json'))) {
+  for (const s of JSON.parse(readFileSync(join(CONTENT, 'radio.json'), 'utf8')).stations ?? []) (s.patter ?? []).forEach((p: { text: string }, i: number) => add(`dj.${s.id}`, 'radio', p.text, `${s.id}.p${i}`));
+}
+
+// ------------------------------------------------------------------ language runs
+// Spanish and Greek greetings in the lines (¡Hola!, ¡Cuidado!, cariño, Kaliméra...) are read natively: the line is cut into
+// runs and foreign runs use eSpeak's Spanish voice (same variant, pitch and rate). Greek written in Latin letters reads
+// closest with the Spanish letter rules (ka-li-MÉ-ra). Names stay English unless listed (János is Hungarian: left alone).
+const ES_WORDS = new Set(['hola', 'oye', 'mijo', 'mija', 'gracias', 'vamos', 'vámonos', 'mira', 'cuidado', 'despacio', 'ay', 'dios', 'mío', 'señor', 'señora', 'doña', 'don', 'bueno', 'buenos', 'buenas', 'días', 'noches', 'tardes', 'claro', 'cariño', 'oops', 'inés', 'kaliméra', 'kalimera', 'yiasou', 'yasou', 'opa', 'efharisto']);
+export function langRuns(text: string): { lang: 'en' | 'es'; text: string }[] {
+  const out: { lang: 'en' | 'es'; text: string }[] = [];
+  // Inside ¡...! / ¿...? everything is Spanish; elsewhere word by word.
+  for (const tok of text.split(/(\s+)/)) {
+    const w = tok.toLowerCase().replace(/[^a-zñáéíóúü]/g, '');
+    const inBang = out.length && out[out.length - 1].lang === 'es' && /^[¡¿]/.test(out[out.length - 1].text.trim()) && !/[!?]$/.test(out[out.length - 1].text.trim());
+    const es = /^\s+$/.test(tok) ? (out.length ? out[out.length - 1].lang === 'es' : false) : (/[¡¿ñáéíóúü]/i.test(tok) && w !== 'jános') || ES_WORDS.has(w) || !!inBang;
+    const lang = es ? 'es' : 'en';
+    if (out.length && out[out.length - 1].lang === lang) out[out.length - 1].text += tok; else out.push({ lang, text: tok });
+  }
+  return out.map((r) => ({ lang: r.lang, text: r.text })).filter((r) => r.text.trim());
+}
+
+// English words eSpeak stresses wrong, respelled for the English voice only (checked against its IPA, tools/audio/voices.ts
+// has no ear): Kastoria is stressed the Greek way, on the last syllable (narrative: kas-to-RYAH; eSpeak reads
+// "Kastoryá" as k-ae-s-t-aw-r-ih-'AA).
+const RESPELL: [RegExp, string][] = [[/\bKastoria\b/g, 'Kastoryá']];
+const respell = (t: string) => RESPELL.reduce((a, [re, to]) => a.replace(re, to), t);
+
+/**
+ * The film inside the film (dlg.side_screening, narrative e485ab91): the actors on the Velvet Moon's screen in
+ * 'Pier Seventeen' (1949) sound like 1949 optical film sound in a 450-seat house: band-limited to ~300-3,400 Hz
+ * (two biquads each side), a light hiss ~36 dB under the speech, and the house's early reflections plus a short tail.
+ */
+const FILM_1949 = new Set(['char.harold_cho', 'char.pier17_detective']);
+function film1949(x: Float32Array, sr: number, seed: string): Float32Array {
+  const bq = (type: 'hp' | 'lp', f: number) => { const w = 2 * Math.PI * f / sr, c = Math.cos(w), a = Math.sin(w) / (2 * 0.707); const b0 = type === 'lp' ? (1 - c) / 2 : (1 + c) / 2, b1 = type === 'lp' ? 1 - c : -(1 + c); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const a0 = 1 + a; return (v: number) => { const o = (b0 * v + b1 * x1 + b0 * x2 - (-2 * c) * y1 - (1 - a) * y2) / a0; x2 = x1; x1 = v; y2 = y1; y1 = o; return o; }; };
+  const tail = Math.round(sr * 0.9), n = x.length + tail, y = new Float32Array(n); const f = [bq('hp', 300), bq('hp', 300), bq('lp', 3400), bq('lp', 3400)];
+  for (let i = 0; i < n; i++) { let v = i < x.length ? x[i] : 0; for (const q of f) v = q(v); y[i] = v; }
+  let e = 0; for (const v of y) e += v * v; const rms = Math.sqrt(e / Math.max(1, x.length));
+  let h = 0; for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0; const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0) / 4294967296) * 2 - 1;
+  const hissLp = bq('lp', 6000), hissHp = bq('hp', 2000); const out = new Float32Array(n);
+  const taps: [number, number][] = [[0.031, 0.32], [0.047, 0.26], [0.069, 0.2], [0.093, 0.15], [0.121, 0.11]];
+  // Late field: four damped feedback combs (Schroeder), RT60 0.9 s, ~12 dB under the direct sound, after 140 ms.
+  const rt = 0.9, pre = Math.round(0.14 * sr), combs = [0.0297, 0.0371, 0.0411, 0.0437].map((d) => { const L = Math.round(d * sr); return { L, buf: new Float32Array(L), i: 0, g: 10 ** (-3 * d / rt), lp: 0 }; });
+  for (let i = 0; i < n; i++) {
+    let v = y[i]; for (const [d, g] of taps) { const k = i - Math.round(d * sr); if (k >= 0) v += g * y[k]; }
+    const inp = i >= pre ? y[i - pre] : 0; let late = 0;
+    for (const c of combs) { const o = c.buf[c.i]; c.lp = o * 0.6 + c.lp * 0.4; c.buf[c.i] = inp + c.lp * c.g; c.i = (c.i + 1) % c.L; late += o; }
+    out[i] = v + late * 0.06 + hissHp(hissLp(rnd())) * rms * 0.016;
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ render
+const EMO: Record<string, [number, number, string]> = { // rate %, pitch %, volume
+  flat: [0, -4, 'medium'], wry: [-3, 2, 'medium'], warm: [-5, 3, 'medium'], dry: [0, -3, 'medium'], inner: [-10, -4, 'soft'], low: [-10, -10, 'soft'],
+  cold: [-5, -8, 'medium'], tired: [-15, -10, 'soft'], friendly: [5, 8, 'medium'], annoyed: [8, 5, 'loud'], weary: [-12, -8, 'soft'], quiet: [-8, -5, 'soft'],
+  angry: [12, 12, 'loud'], brisk: [15, 2, 'medium'], proud: [0, 5, 'loud'], worried: [8, 10, 'medium'], gruff: [-5, -12, 'loud'], formal: [-5, 0, 'medium'],
+  smug: [-5, 3, 'medium'], cocky: [8, 6, 'loud'], cool: [-5, -4, 'medium'], urgent: [20, 10, 'loud'], easy: [-5, 0, 'medium'], charming: [0, 6, 'medium'],
+  alarmed: [15, 15, 'loud'], crisp: [10, 2, 'medium'], soft: [-10, -2, 'soft'], serious: [-5, -6, 'medium'], grave: [-12, -10, 'medium'], startled: [15, 15, 'loud'],
+  alert: [10, 5, 'medium'], panicked: [25, 20, 'loud'], sad: [-15, -8, 'soft'], cheerful: [10, 12, 'medium'], impatient: [15, 6, 'loud'], radio: [5, 4, 'loud'],
+};
+function run(cmd: string, a: string[]): Promise<void> {
+  return new Promise((res, rej) => { const p = spawn(cmd, a, { stdio: ['ignore', 'ignore', 'pipe'] }); let e = ''; p.stderr.on('data', (d) => (e += d)); p.on('close', (c) => (c === 0 ? res() : rej(new Error(`${cmd} ${c}: ${e.slice(0, 300)}`)))); });
+}
+function writeWav(path: string, x: Float32Array, sr: number) {
+  const b = Buffer.alloc(44 + x.length * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + x.length * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(x.length * 2, 40);
+  for (let i = 0; i < x.length; i++) b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767))), 44 + i * 2); writeFileSync(path, b);
+}
+
+const manifestPath = join(OUT, 'manifest.json'), cacheIndex = join(CACHE, 'index.json');
+let old: { files: Record<string, any> } = { files: {} };
+try { if (existsSync(cacheIndex)) old = JSON.parse(readFileSync(cacheIndex, 'utf8')); } catch { /* cold cache */ }
+let failed = 0;
+const files: Record<string, { dur: number; speaker: string; emotion: string; voice: string; bank?: string; off?: number }> = {};
+let done = 0, skipped = 0; const t0 = Date.now();
+async function render(j: Job) {
+  try { if (ENGINE === 'kokoro') await renderKokoro(j); else await renderOne(j); } catch (e) { failed++; if (!SOFT) throw e; console.warn(`[audio:voices] ${j.key} (${j.speaker}) failed: ${String(e).slice(0, 200)}`); }
+}
+async function renderOne(j: Job) {
+  const flac = join(CACHE, `${j.key}.flac`); const c = j.ageTag || (j.role && j.sex) ? castTagged(j) : j.role === 'b' ? castOfB(j) : j.role === 'a' ? castOfLine(j.speaker, `${j.speaker}#a`, j.sex) : castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
+  const runs = langRuns(j.text), mixed = runs.some((r) => r.lang === 'es');
+  const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}${film ? ' +film1949' : ''}${RESPELL.some(([re]) => re.test(j.text)) ? ' +respell1' : ''}`;
+  if (old.files[j.key]?.voice === voiceStr && existsSync(flac)) { files[j.key] = { dur: old.files[j.key].dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr }; skipped++; return; }
+  const [rate, pitch, vol] = EMO[j.emotion] ?? [0, 0, 'medium'];
+  const tmp2 = join(tmpdir(), `t74v-${j.key}-n.wav`);
+  // Emotion as rate/pitch offsets (synthesis is synchronous; ffmpeg encodes run in parallel below).
+  const parts: Int16Array[] = [];
+  for (const r of mixed ? runs : [{ lang: 'en' as const, text: j.text }]) {
+    espeak.set_voice(`${r.lang === 'es' ? 'es' : 'en-us'}+${c.variant}`); espeak.set_rate(Math.round(c.speed * (1 + rate / 100))); espeak.set_pitch(Math.max(0, Math.min(99, Math.round(c.pitch * (1 + pitch / 100)))));
+    espeak.synthesize(r.lang === 'en' ? respell(r.text) : r.text, (d: Int16Array) => { if (d) parts.push(d); return 0; });
+  }
+  const x = new Float32Array(parts.reduce((s2, p2) => s2 + p2.length, 0)); { let o = 0; for (const p2 of parts) { for (let i = 0; i < p2.length; i++) x[o + i] = p2[i] / 32768; o += p2.length; } }
+  const sr = SR_TTS;
+  // Trim leading/trailing silence, gentle high-pass, and normalise every line to the same loudness.
+  let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < 0.004) a++; while (b > a && Math.abs(x[b]) < 0.004) b--;
+  const pad = Math.round(sr * 0.04); let y: Float32Array = x.slice(Math.max(0, a - pad), Math.min(x.length, b + pad));
+  let hp = 0, prev = 0; const k = Math.exp(-2 * Math.PI * 90 / sr); for (let i = 0; i < y.length; i++) { const v = y[i]; hp = k * (hp + v - prev); prev = v; y[i] = hp; }
+  if (film) { const z = film1949(y, sr, j.key); y = z; }
+  const m = measure(resampleTo48(y, sr), resampleTo48(y, sr), 48000); const g = isFinite(m.integrated) ? Math.pow(10, (TARGET_LUFS + (VOL_DB[vol] ?? 0) - m.integrated) / 20) : 1;
+  let peak = 0; for (let i = 0; i < y.length; i++) { y[i] *= g; peak = Math.max(peak, Math.abs(y[i])); } if (peak > 0.9) for (let i = 0; i < y.length; i++) y[i] *= 0.9 / peak;
+  writeWav(tmp2, y, sr);
+  // The cache keeps each line lossless (FLAC, 16 kHz): banks are encoded once from it, never from an encoded line.
+  await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp2, '-ar', String(BANK_SR), '-c:a', 'flac', '-sample_fmt', 's16', '-map_metadata', '-1', flac]);
+  rmSync(tmp2);
+  files[j.key] = { dur: +(y.length / sr).toFixed(3), speaker: j.speaker, emotion: j.emotion, voice: voiceStr };
+  if (++done % 50 === 0) console.log(`${done} rendered, ${skipped} unchanged (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+}
+/** Linear-interpolation upsample, only for loudness measurement of speech. */
+function resampleTo48(x: Float32Array, sr: number) { const n = Math.floor(x.length * 48000 / sr), y = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i * sr / 48000, k = Math.floor(t), f = t - k; y[i] = (x[k] ?? 0) * (1 - f) + (x[k + 1] ?? 0) * f; } return y; }
+
+// ------------------------------------------------------------------ Kokoro (--engine kokoro)
+type KVoice = { voice: string; speed: number; pitch: number; from: string };
+const KCAST = JSON.parse(readFileSync('tools/audio/kokoro/cast.json', 'utf8'));
+const kh = (t: string) => { let x = 2166136261; for (let i = 0; i < t.length; i++) x = Math.imul(x ^ t.charCodeAt(i), 16777619) >>> 0; return x; };
+const kUsed = new Set(Object.values(KCAST.characters).map((c: any) => `${c.voice}|${c.pitch}`));
+const K_MEN = [['am_michael', 1], ['am_fenrir', 1], ['am_puck', 1], ['am_michael', -2], ['am_fenrir', -2], ['am_puck', 2], ['am_michael', 2], ['am_fenrir', 2], ['am_puck', -2], ['am_michael', -1], ['am_puck', -1]].filter(([v, p]) => !kUsed.has(`${v}|${p}`)) as [string, number][];
+const K_WOMEN = [['af_heart', 0], ['af_bella', 0], ['af_nicole', 0], ['af_kore', 0], ['af_aoede', 0], ['af_heart', -1], ['af_bella', 1], ['af_nicole', -1], ['af_kore', 1], ['af_aoede', -1]].filter(([v, p]) => !kUsed.has(`${v}|${p}`)) as [string, number][];
+/** One fixed stock voice per named character (cast table, else pronouns and age); crowds and bark pools per line. */
+function kokoroCast(j: Job): KVoice {
+  const s = aliases[j.speaker] ?? j.speaker, c = KCAST.characters[s]; if (c) return { voice: c.voice, speed: c.speed, pitch: c.pitch, from: 'cast table' };
+  const d = KCAST.dispatch[s]; if (d) return { voice: d.voice, speed: d.speed, pitch: d.pitch, from: 'dispatch' };
+  if (j.ageTag || (j.role && j.sex)) { // tagged exchange lines: crowd table by sex and age, one fixed voice per part
+    const sx = j.sex ?? (cast.get(s)?.pron === 'she' ? 'woman' : cast.get(s)?.pron === 'he' ? 'man' : (kh(`${s}#${j.role ?? 'a'}|s`) % 2 ? 'woman' : 'man')), list = sx === 'man' ? K_MEN : K_WOMEN;
+    let idx = kh(`${s}#${j.role ?? 'a'}`) % list.length; if (j.role === 'b' && (j.aSex ?? sx) === sx && idx === kh(`${s}#a`) % list.length) idx = (idx + 1) % list.length;
+    const [voice, pitch] = list[idx], age = j.ageTag ?? 'adult';
+    return { voice, pitch: pitch + (age === 'older' ? -1 : age === 'young' ? 1 : 0), speed: age === 'older' ? 0.94 : age === 'young' ? 1.04 : 1, from: `tags (${sx}, ${age}, part ${j.role ?? '-'})` };
+  }
+  const info = cast.get(s), pron = info?.pron;
+  if (!mixed.has(s) && (pron === 'he' || pron === 'she')) {
+    const list = pron === 'he' ? K_MEN : K_WOMEN, [voice, pitch] = list[(kh(s) + (j.role === 'b' ? 1 + (kh(s + '#b') % (list.length - 1)) : 0)) % list.length], age = info?.age ?? 40;
+    return { voice, pitch: pitch + (age >= 60 ? -1 : 0), speed: age >= 60 ? 0.94 : age <= 25 ? 1.04 : 1, from: `pronouns (${pron}), age ${info?.age ?? '?'}` };
+  }
+  const seed = j.role ? `${s}#${j.role}` : j.text, sex = j.sex ?? (kh(seed + '|s') % 2 ? 'woman' : 'man'), list = sex === 'man' ? K_MEN : K_WOMEN;
+  let idx = kh(j.role ? s : j.text) % list.length; if (j.role === 'b') { const aSex = j.sex ?? (kh(`${s}#a|s`) % 2 ? 'woman' : 'man'); if (aSex === sex) idx = (idx + 1 + (kh(s + '#b') % (list.length - 1))) % list.length; }
+  const [voice, pitch] = list[idx];
+  return { voice, pitch, speed: 1, from: `crowd, per line${j.sex ? ' (line hint)' : ''}` };
+}
+const KWORKER = 'tools/audio/kokoro/worker.mjs';
+const kWorkers: { send: (job: object) => Promise<any> }[] = [];
+if (ENGINE === 'kokoro') {
+  if (!existsSync('tools/audio/kokoro/node_modules/kokoro-js')) bail('Kokoro tool not installed: cd tools/audio/kokoro && npm install');
+  for (let w = 0; w < JOBS; w++) {
+    const p = spawn(process.execPath, [KWORKER], { stdio: ['pipe', 'pipe', 'inherit'] }); let buf = ''; const waiting = new Map<string, (v: any) => void>(); let ready!: () => void; const isReady = new Promise<void>((res) => (ready = res));
+    p.stdout.on('data', (d: Buffer) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); let m: any; try { m = JSON.parse(l); } catch { continue; } if (m.ready) ready(); else if (m.fatal) bail(m.fatal); else waiting.get(m.id)?.(m); } });
+    kWorkers.push({ send: async (job: any) => { await isReady; return new Promise((res) => { waiting.set(job.id, res); p.stdin.write(JSON.stringify(job) + '\n'); }); } });
+  }
+}
+let kNext = 0;
+/** True-peak limiter: lookahead gain reduction so the line's true peak is <= ceil dBTP (checked by measure()). */
+function tpLimit(x: Float32Array, sr: number, ceilDb = -1, tp = (v: Float32Array) => measure(resampleTo48(v, sr), resampleTo48(v, sr), 48000).truePeak): Float32Array {
+  for (let it = 0; it < 6; it++) {
+    if (tp(x) <= ceilDb) break;
+    const c = 10 ** ((ceilDb - 0.5 - it * 0.5) / 20), la = Math.round(0.003 * sr), rel = Math.exp(-1 / (0.06 * sr)), need = new Float32Array(x.length);
+    for (let i = 0; i < x.length; i++) need[i] = Math.min(1, c / Math.max(1e-9, Math.abs(x[i])));
+    let env = 1; for (let i = 0; i < x.length; i++) { let g = 1; for (let k = i; k < Math.min(x.length, i + la); k++) if (need[k] < g) g = need[k]; env = g < env ? g : env + (g - env) * (1 - rel); x[i] *= env; }
+  }
+  return x;
+}
+/** True peak at the rate that ships: the 16 kHz/16-bit FLAC is re-read and limited there (-1.5 dBTP target; the check
+ *  measures through ffmpeg's resampler, which finds inter-sample peaks the 24 kHz pass can't see). kokoro-check found
+ *  -0.74 dBTP after the +2 dB loud-emotion level. Returns true if the file changed. */
+async function peak16(flac: string): Promise<boolean> {
+  const f = join(tmpdir(), `t74k-pk-${basename(flac)}.f32`); await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', flac, '-f', 'f32le', '-ac', '1', '-ar', String(BANK_SR), f]);
+  const b = readFileSync(f); rmSync(f); const x = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4).slice();
+  const tp16 = (v: Float32Array) => 20 * Math.log10(truePeak(v) + 1e-12); // 4x sinc on the 16 kHz samples themselves
+  if (tp16(x) <= -1.5) return false;
+  const y = tpLimit(x, BANK_SR, -1.5, tp16), tmp = join(tmpdir(), `t74k-pk-${basename(flac)}.wav`); writeWav(tmp, y, BANK_SR);
+  await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-c:a', 'flac', '-sample_fmt', 's16', '-map_metadata', '-1', flac]); rmSync(tmp); return true;
+}
+let peakFixed = 0;
+async function renderKokoro(j: Job) {
+  const flac = join(CACHE, `${j.key}.flac`), c = kokoroCast(j), emo = KCAST.emotion[j.emotion] ?? {}, film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
+  // Level per emotion as eSpeak has it (soft -3, loud +2: voice-level-check found tired +3 dB, panicked/gruff -2 dB vs
+  // eSpeak), unless the Kokoro emotion table sets its own.
+  const speed = +(c.speed * (emo.speed ?? 1)).toFixed(3), st = +(c.pitch + (emo.st ?? 0)).toFixed(2), db = emo.db ?? (VOL_DB[EMO[j.emotion]?.[2] ?? 'medium'] ?? 0);
+  const voiceStr = `kokoro ${c.voice} s${speed} p${st} g${db}${emo.dry ? ' dry' : ''}${film ? ' +film1949' : ''} lex${kh(readFileSync('tools/audio/kokoro/lexicon.json', 'utf8')).toString(16)} v1`;
+  // Resumable: a sidecar next to each finished line records what it was rendered with (a killed run loses no work).
+  const side = join(CACHE, `${j.key}.json`); const prev = old.files[j.key] ?? (existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : null);
+  if (prev?.voice === voiceStr && existsSync(flac)) {
+    const sd = existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : { ...prev }; if (!sd.tp16) { if (await peak16(flac)) peakFixed++; sd.tp16 = true; writeFileSync(side, JSON.stringify(sd)); }
+    files[j.key] = { dur: prev.dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr, ...(emo.dry ? { dry: true } : {}) } as any; skipped++; return; }
+  const raw = join(tmpdir(), `t74k-${j.key}.f32`); const w = kWorkers[kNext++ % kWorkers.length];
+  const res = await w.send({ id: j.key, text: j.text, voice: c.voice, speed, out: raw }); if (!res.ok) throw new Error(`kokoro: ${res.error}`);
+  const rb = readFileSync(raw); rmSync(raw); let y: Float32Array = new Float32Array(rb.buffer, rb.byteOffset, rb.byteLength / 4).slice(); let sr = res.sampleRate as number;
+  if (st) { const a = join(tmpdir(), `t74k-${j.key}-a.wav`), b = join(tmpdir(), `t74k-${j.key}-b.f32`); writeWav(a, y, sr); const k = 2 ** (st / 12);
+    await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', a, '-af', `asetrate=${Math.round(sr * k)},aresample=${sr},atempo=${(1 / k).toFixed(5)}`, '-f', 'f32le', '-ac', '1', '-ar', String(sr), b]);
+    const bb = readFileSync(b); y = new Float32Array(bb.buffer, bb.byteOffset, bb.byteLength / 4).slice(); rmSync(a); rmSync(b); }
+  { let hp = 0, prev = 0; const k = Math.exp(-2 * Math.PI * 90 / sr); for (let i = 0; i < y.length; i++) { const v = y[i]; hp = k * (hp + v - prev); prev = v; y[i] = hp; } }
+  if (film) y = film1949(y, sr, j.key);
+  const m = measure(resampleTo48(y, sr), resampleTo48(y, sr), 48000); const g = isFinite(m.integrated) ? 10 ** ((TARGET_LUFS + db - m.integrated) / 20) : 1; for (let i = 0; i < y.length; i++) y[i] *= g;
+  y = tpLimit(y, sr, -1);
+  const tmp = join(tmpdir(), `t74k-${j.key}.wav`); writeWav(tmp, y, sr);
+  await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-ar', String(BANK_SR), '-c:a', 'flac', '-sample_fmt', 's16', '-map_metadata', '-1', flac]); rmSync(tmp);
+  if (await peak16(flac)) peakFixed++;
+  files[j.key] = { dur: +(y.length / sr).toFixed(3), speaker: j.speaker, emotion: j.emotion, voice: voiceStr, ...(emo.dry ? { dry: true } : {}) } as any; writeFileSync(side, JSON.stringify({ ...files[j.key], tp16: true }));
+  kStats.n++; if (res.lexiconHits?.length) kStats.lex += 1;
+  if (++done % 50 === 0) console.log(`${done} rendered, ${skipped} unchanged (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+}
+const kStats = { n: 0, lex: 0 };
+const KMODEL = 'tools/audio/kokoro/node_modules/@huggingface/transformers/.cache/onnx-community/Kokoro-82M-v1.0-ONNX/onnx/model.onnx';
+const KOKORO_ENGINE = ENGINE !== 'kokoro' ? '' : `Kokoro-82M v1.0 (hexgrad/Kokoro-82M, Apache-2.0 weights; model card: trained on permissive/non-copyrighted audio incl. synthetic audio from closed commercial TTS), ONNX onnx-community/Kokoro-82M-v1.0-ONNX fp32 model.onnx sha256 ${existsSync(KMODEL) ? createHash('sha256').update(readFileSync(KMODEL)).digest('hex') : 'unknown'}, run by kokoro-js 1.2.1 (Apache-2.0); stock voice packs only (${[...new Set([...Object.values(KCAST.characters).map((c: any) => c.voice), ...K_MEN.map((v) => v[0]), ...K_WOMEN.map((v) => v[0]), ...Object.values(KCAST.dispatch).map((c: any) => c.voice)])].sort().join(', ')}), no cloning; lexicon tools/audio/kokoro/lexicon.json; rendered ${new Date().toISOString().slice(0, 10)}`;
+
+const queue = [...jobs.values()];
+await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await render(queue.shift()!); }));
+// ------------------------------------------------------------------ banks
+// One file per line was 14,000+ files in dist (Vercel's deploy limit is 15,000; and thousands of small requests on a
+// phone). Lines are packed into banks: one Opus/WebM and one AAC file each, at most BANK_MAX seconds, plus an index
+// (bank, offset, duration per line) in manifest.json. Families keep what plays together in the same bank: missions in
+// order, the other scenes, bark pools in order, each dispatch register, the route callers, the rest. The runtime loads a
+// bank on demand and slices lines out (src/audio/dialogue/voiceLibrary.ts). Each bank records the onset of its first
+// line, so the runtime can measure each decoder's lead-in (AAC priming) and align offsets to it.
+const dispatchRank = (j: Job) => DISPATCH_RANK.get(j.text) ?? (/\s/.test(j.text) ? 2 : 1);
+const familyOf = (j: Job) => { const r = j.refs[0] ?? ''; if (j.speaker.startsWith('dispatch.')) return `dispatch.${j.speaker.split('.')[1]}`; if (r.startsWith('route')) return 'route'; if (r.startsWith('barks.')) return 'barks'; if (/^dlg\.m\d/.test(r)) return 'mission'; if (r.startsWith('dlg.')) return 'scenes'; return 'misc'; };
+const fnv = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; return h.toString(16).padStart(8, '0'); };
+function decodeF32(path: string): Promise<Float32Array> {
+  return new Promise((res, rej) => { const p = spawn(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', String(BANK_SR), '-'], { stdio: ['ignore', 'pipe', 'pipe'] }); const out: Buffer[] = []; let e = '';
+    p.stdout.on('data', (d: Buffer) => out.push(d)); p.stderr.on('data', (d) => (e += d)); p.on('close', (c) => { if (c) return rej(new Error(e.slice(0, 200))); const b = Buffer.concat(out); res(new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4).slice()); }); });
+}
+const banksOld: Record<string, { onset: number; dur: number; offs: Record<string, [number, number]> }> = (() => { try { return JSON.parse(readFileSync(join(CACHE, 'banks.json'), 'utf8')); } catch { return {}; } })();
+const banks: Record<string, { opus: string; aac: string; dur: number; onset: number; lines: number; bytesOpus: number; bytesAac: number }> = {};
+const bankCache: typeof banksOld = {};
+{
+  const fam = new Map<string, Job[]>(); for (const j of jobs.values()) if (files[j.key]) { const f = familyOf(j); if (!fam.has(f)) fam.set(f, []); fam.get(f)!.push(j); }
+  const plan: { id: string; jobs: Job[] }[] = [];
+  for (const [f, js] of [...fam].sort((a, b) => a[0].localeCompare(b[0]))) {
+    // Dispatch: one register (Central/car x calm/urgent) per run of banks, its most-used fragments first, so a call (one
+    // register) mostly needs one bank. Everything else: by script/pool, so a scene's or a pool's lines share a bank.
+    if (f.startsWith('dispatch.')) js.sort((a, b) => a.emotion.localeCompare(b.emotion) || dispatchRank(a) - dispatchRank(b) || a.key.localeCompare(b.key));
+    else js.sort((a, b) => (a.refs[0] ?? '').localeCompare(b.refs[0] ?? '') || a.key.localeCompare(b.key));
+    let cur: Job[] = [], acc = 0, n = 0;
+    for (const j of js) { const d = files[j.key].dur + BANK_GAP; if (cur.length && acc + d > BANK_MAX) { plan.push({ id: `${f}.${n++}`, jobs: cur }); cur = []; acc = 0; } cur.push(j); acc += d; }
+    if (cur.length) plan.push({ id: `${f}.${n++}`, jobs: cur });
+  }
+  let built = 0;
+  for (const b of plan) {
+    const name = `${b.id}-${fnv('m1|' + (ENGINE === 'kokoro' ? 'tp16|' : '') + (b.id.startsWith('dispatch.') ? 'rank1|' : '') /* Kokoro lines re-limited at 16 kHz (peak16) */ + b.jobs.map((j) => `${j.key}:${files[j.key].voice}`).join('|'))}`, webm = join(OUT, `${name}.webm`), m4a = join(OUT, `${name}.m4a`);
+    let meta = banksOld[name];
+    if (!meta || !existsSync(webm) || !existsSync(m4a)) {
+      const parts = await Promise.all(b.jobs.map((j) => decodeF32(join(CACHE, `${j.key}.flac`)))); const gap = Math.round(BANK_GAP * BANK_SR);
+      // A sync marker in the lead-in (never inside a slice): the runtime finds it by cross-correlation and measures the
+      // decoder's lead-in to the sample (AAC priming, Opus pre-skip).
+      const lead = Math.round(BANK_LEAD * BANK_SR), total = parts.reduce((s2, p2) => s2 + p2.length + gap, lead), x = new Float32Array(total); const offs: Record<string, [number, number]> = {}; let o = lead;
+      x.set(bankMarker(BANK_SR), Math.round(BANK_MARK_AT * BANK_SR));
+      b.jobs.forEach((j, i) => { x.set(parts[i], o); offs[j.key] = [+(o / BANK_SR).toFixed(4), +(parts[i].length / BANK_SR).toFixed(4)]; o += parts[i].length + gap; });
+      const wav = join(tmpdir(), `t74bank-${name}.wav`); writeWav(wav, x, BANK_SR);
+      await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-c:a', 'libopus', '-b:a', '16k', '-application', 'voip', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', webm]);
+      await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-c:a', 'aac', '-b:a', '20k', '-movflags', '+faststart', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', m4a]);
+      rmSync(wav); meta = { onset: BANK_MARK_AT, dur: +(total / BANK_SR).toFixed(3), offs }; built++;
+    }
+    bankCache[name] = meta;
+    banks[name] = { opus: `${OUT.replace(/^public\//, '')}/${name}.webm`, aac: `${OUT.replace(/^public\//, '')}/${name}.m4a`, dur: meta.dur, onset: meta.onset, lines: b.jobs.length, bytesOpus: statSync(webm).size, bytesAac: statSync(m4a).size };
+    for (const j of b.jobs) { const [off, d] = meta.offs[j.key]; files[j.key].bank = name; files[j.key].off = off; files[j.key].dur = d; }
+  }
+  writeFileSync(join(CACHE, 'banks.json'), JSON.stringify(bankCache));
+  console.log(`${plan.length} banks (${built} built, ${plan.length - built} unchanged)`);
+}
+// Publish: only the banks and the manifest; drop per-line files and banks no line refers to any more.
+{ const keep = new Set(Object.keys(banks).flatMap((n) => [`${n}.webm`, `${n}.m4a`]));
+  for (const f of readdirSync(OUT)) if (f !== 'manifest.json' && !keep.has(f)) rmSync(join(OUT, f));
+  for (const f of readdirSync(CACHE)) { const key = f.replace(/\.(webm|m4a|flac|json)$/, ''); if (f !== 'index.json' && f !== 'banks.json' && f !== 'texts.json' && (!files[key] || !/\.(flac|json)$/.test(f))) rmSync(join(CACHE, f)); } }
+writeFileSync(cacheIndex, JSON.stringify({ files }));
+writeFileSync(join(CACHE, 'texts.json'), JSON.stringify(Object.fromEntries([...jobs.values()].filter((j) => files[j.key]).map((j) => [j.key, j.text])))); // tests (kokoro-check pauses)
+const castTable: Record<string, VoiceCast & { from: string }> = {};
+for (const j of jobs.values()) if (ENGINE === 'kokoro') { const k = kokoroCast(j); if (!k.from.startsWith('crowd') && !castTable[j.speaker]) (castTable as any)[j.speaker] = k; } else if (!castTable[j.speaker]) castTable[j.speaker] = { ...castOf(j.speaker), from: overrides[j.speaker] ? 'override' : mixed.has(aliases[j.speaker] ?? j.speaker) ? 'mixed crowd (pronouns field): six voices, one per line by text' : cast.get(j.speaker)?.pron ? `cast pronouns (${cast.get(j.speaker)!.pron}), age ${cast.get(j.speaker)!.age ?? '?'}` : 'neutral spread (no cast entry)' };
+const totals = { dur: Object.values(files).reduce((s2, f) => s2 + f.dur, 0), opus: Object.values(banks).reduce((s2, b) => s2 + b.bytesOpus, 0), aac: Object.values(banks).reduce((s2, b) => s2 + b.bytesAac, 0), banks: Object.keys(banks).length };
+writeFileSync(manifestPath, JSON.stringify({ engine: ENGINE === 'kokoro' ? KOKORO_ENGINE : 'eSpeak NG (Emscripten/WASM build @echogarden/espeak-ng-emscripten 0.3.5, formant synthesis), rendered at build time by tools/audio/voices.ts', targetLufs: TARGET_LUFS, totals, cast: castTable, banks, files }, null, 1) + '\n');
+if (peakFixed) console.log(`${peakFixed} Kokoro lines limited again at 16 kHz (true peak > -1.5 dBTP there)`);
+console.log(`${jobs.size} lines in ${totals.banks} banks (${done} rendered, ${skipped} from cache, ${failed} failed): ${(totals.dur / 60).toFixed(1)} min, opus ${(totals.opus / 1048576).toFixed(1)} MB, aac ${(totals.aac / 1048576).toFixed(1)} MB`);
+
+// Per-file provenance table (docs/AUDIO_SOURCES_VOICES.md), regenerated with the renders: only by the audio stream's own
+// run (npm run audio:voices), never by the deploy build (--soft), so builds on other branches leave the tree clean.
+if (!SOFT) {
+  const rows = [ENGINE === 'kokoro' ? '# Voice files (Kokoro set, public/audio/voice_kokoro): provenance, one row per line' : '# Voice files: provenance, one row per line', '', ...(ENGINE === 'kokoro' ? [`**Engine:** ${KOKORO_ENGINE}.`, '', 'Loudness: each line -18 LUFS (inner thoughts -21), true peak <= -1 dBTP; pauses >= 300 ms at sentence ends, 450 ms after an ellipsis, 140 ms at clause commas.', ''] : ['> A second set of every line, rendered with **Kokoro-82M** (Apache-2.0 weights; stock voices only, no cloning), ships in `public/audio/voice_kokoro/` behind `?voice=kokoro` until approved. Model hash, licence, training-data note, cast and settings: `docs/AUDIO_SOURCES_VOICES_KOKORO.md` and docs/licenses/ASSETS.md.', '']),
+    `Every file in \`public/audio/voice/\` is rendered by \`tools/audio/voices.ts\` from the narrative team's text (\`content/\` on \`claude/sharp-maxwell-jnb6hr\`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR \`.webm\`; AAC-LC 20 kb/s at 16 kHz \`.m4a\`). Last render: ${new Date().toISOString().slice(0, 10)}. Generated; do not edit by hand.`, '',
+    `Totals: ${Object.keys(files).length} lines in ${totals.banks} banks (\`public/audio/voice/<bank>.{webm,m4a}\`), ${(totals.dur / 60).toFixed(1)} min, Opus ${(totals.opus / 1048576).toFixed(1)} MB, AAC ${(totals.aac / 1048576).toFixed(1)} MB.`, '',
+    '| Key | Bank | Speaker | Emotion | eSpeak voice | Seconds |', '|---|---|---|---|---|---|'];
+  for (const [k, f] of Object.entries(files).sort((a, b) => (a[1].speaker + a[0]).localeCompare(b[1].speaker + b[0]))) rows.push(`| ${k} | ${f.bank ?? ''} | ${f.speaker} | ${f.emotion} | ${f.voice} | ${f.dur.toFixed(2)} |`);
+  writeFileSync(ENGINE === 'kokoro' ? 'docs/AUDIO_SOURCES_VOICES_KOKORO.md' : 'docs/AUDIO_SOURCES_VOICES.md', rows.join('\n') + '\n');
+}
+// Kokoro workers keep running until told to stop.
+if (ENGINE === 'kokoro') process.exit(failed && !SOFT ? 1 : 0);

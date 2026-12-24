@@ -1,0 +1,214 @@
+{
+ "summary": {
+  "speedMs": 13,
+  "minutes": 4,
+  "runs": 6,
+  "carsPerRun": 4,
+  "pursuitStarted": "6/6",
+  "gotAway": "5/6",
+  "medianGetAwayS": 56,
+  "meanSeenShare": 0.16,
+  "totalIntercepts": 9,
+  "gpMsPerFrame": 0.68,
+  "pedsStruck": 6,
+  "meanTailM": 96,
+  "wrongWayRuns": 0,
+  "limits": "player car is kinematic (ignores traffic, lights, collisions and pedestrians, so it runs some down and the chase escalates; never slows to turn); police cars drive the sim lane graph"
+ },
+ "results": [
+  {
+   "run": 0,
+   "start": [
+    -20,
+    -51
+   ],
+   "pursuitAt": 0,
+   "seenShare": 0.14,
+   "intercepts": 1,
+   "closest": 0,
+   "meanTailM": 97,
+   "wrongWay": 0,
+   "wrongWaySavedM": 0,
+   "deadEnds": 0,
+   "gotAwayAt": 51.6,
+   "finalPhase": "searching",
+   "phases": [
+    "pursuit",
+    "searching",
+    "none",
+    "cooling",
+    "lost",
+    "searching"
+   ],
+   "maxUnits": 10,
+   "roles": {
+    "tail": 566,
+    "search": 204
+   },
+   "gpMsPerFrame": 0.64,
+   "reports": 1,
+   "pedsStruck": 1
+  },
+  {
+   "run": 1,
+   "start": [
+    120,
+    -200
+   ],
+   "pursuitAt": 0,
+   "seenShare": 0.25,
+   "intercepts": 3,
+   "closest": 0,
+   "meanTailM": 100,
+   "wrongWay": 0,
+   "wrongWaySavedM": 0,
+   "deadEnds": 0,
+   "gotAwayAt": null,
+   "finalPhase": "pursuit",
+   "phases": [
+    "pursuit",
+    "searching",
+    "lost",
+    "searching",
+    "cooling",
+    "pursuit"
+   ],
+   "maxUnits": 17,
+   "roles": {
+    "tail": 700,
+    "search": 463,
+    "ram": 216,
+    "cutoff": 624,
+    "foot": 276
+   },
+   "gpMsPerFrame": 0.73,
+   "reports": 3,
+   "pedsStruck": 3
+  },
+  {
+   "run": 2,
+   "start": [
+    -150,
+    80
+   ],
+   "pursuitAt": 0,
+   "seenShare": 0.16,
+   "intercepts": 1,
+   "closest": 3,
+   "meanTailM": 97,
+   "wrongWay": 0,
+   "wrongWaySavedM": 0,
+   "deadEnds": 1,
+   "gotAwayAt": 56.2,
+   "finalPhase": "none",
+   "phases": [
+    "pursuit",
+    "searching",
+    "none"
+   ],
+   "maxUnits": 10,
+   "roles": {
+    "tail": 634,
+    "search": 282
+   },
+   "gpMsPerFrame": 0.67,
+   "reports": 0,
+   "pedsStruck": 0
+  },
+  {
+   "run": 3,
+   "start": [
+    60,
+    150
+   ],
+   "pursuitAt": 0,
+   "seenShare": 0.16,
+   "intercepts": 1,
+   "closest": 3,
+   "meanTailM": 104,
+   "wrongWay": 0,
+   "wrongWaySavedM": 0,
+   "deadEnds": 1,
+   "gotAwayAt": 56,
+   "finalPhase": "none",
+   "phases": [
+    "pursuit",
+    "searching",
+    "none"
+   ],
+   "maxUnits": 10,
+   "roles": {
+    "tail": 630,
+    "search": 274
+   },
+   "gpMsPerFrame": 0.67,
+   "reports": 0,
+   "pedsStruck": 0
+  },
+  {
+   "run": 4,
+   "start": [
+    -260,
+    -120
+   ],
+   "pursuitAt": 0,
+   "seenShare": 0.12,
+   "intercepts": 2,
+   "closest": 0,
+   "meanTailM": 86,
+   "wrongWay": 0,
+   "wrongWaySavedM": 0,
+   "deadEnds": 0,
+   "gotAwayAt": 159.1,
+   "finalPhase": "searching",
+   "phases": [
+    "pursuit",
+    "lost",
+    "searching",
+    "pursuit",
+    "lost",
+    "searching"
+   ],
+   "maxUnits": 11,
+   "roles": {
+    "tail": 328,
+    "search": 700,
+    "ram": 200,
+    "cutoff": 340
+   },
+   "gpMsPerFrame": 0.68,
+   "reports": 1,
+   "pedsStruck": 2
+  },
+  {
+   "run": 5,
+   "start": [
+    200,
+    40
+   ],
+   "pursuitAt": 0,
+   "seenShare": 0.14,
+   "intercepts": 1,
+   "closest": 3,
+   "meanTailM": 93,
+   "wrongWay": 0,
+   "wrongWaySavedM": 0,
+   "deadEnds": 1,
+   "gotAwayAt": 51.8,
+   "finalPhase": "none",
+   "phases": [
+    "pursuit",
+    "searching",
+    "none"
+   ],
+   "maxUnits": 10,
+   "roles": {
+    "tail": 546,
+    "search": 275
+   },
+   "gpMsPerFrame": 0.7,
+   "reports": 0,
+   "pedsStruck": 0
+  }
+ ]
+}

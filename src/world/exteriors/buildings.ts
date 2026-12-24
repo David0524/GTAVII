@@ -1,0 +1,220 @@
+/**
+ * The slice's hero buildings (docs/plans/exteriors_slice.md §1). World coordinates come from the game's own footprints
+ * (public/data/chunks), heights from NYC footprint LiDAR; storey heights and facade grammar from period and
+ * public-domain sources listed in the plan. Only board 1's building is specified so far.
+ */
+import { facesFromRing, type BuildingSpec } from './facade';
+import { ROW_FRONTS } from './rowFronts';
+import { MET_NORTH } from './metlife';
+import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
+import { rowSpec, type RowPrev } from './rowKit';
+import { LOT_RING } from './lot';
+
+export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
+  /** Western Union Telegraph Building, 186 Fifth Ave (SW corner of 5th Ave and 23rd St), Henry J. Hardenbergh, 1883–84.
+   *  Red pressed brick with stone and terracotta trim, 6 floors + slate mansard with gabled dormers (7 storeys).
+   *  Footprint 30.5 m on 23rd St × 8.7 m on Fifth (game id 3742, LiDAR roof 31.1 m above the road). */
+  wu186: {
+    id: 'wu186', name: 'Western Union Building', address: '186 Fifth Avenue', gameId: 3742,
+    bbox: [-63.29, -32.72, -16.3, -7.59],
+    floors: [
+      { kind: 'shop', h: 5.2, courseAbove: 0.32 },
+      { kind: 'arched', h: 4.2, sill: 0.8, head: 3.75, w: 1.5, courseAbove: 0.2 },
+      { kind: 'paired', h: 4.0, sill: 0.7, head: 3.35, panels: true },
+      { kind: 'paired', h: 3.8, sill: 0.7, head: 3.2 },
+      { kind: 'paired', h: 3.8, sill: 0.7, head: 3.2, courseAbove: 0.2 },
+      { kind: 'arched', h: 3.9, sill: 0.6, head: 3.45, w: 1.3, panels: true },
+    ],
+    cornice: { h: 1.5, proj: 0.62 },
+    mansard: { h: 4.4, inset: 1.8, dormers: true },
+    roofH: 30.8,
+    reveal: 0.24,
+    billboard: { face: 0, s: 15, w: 10 },
+    wallAd: { face: 2 },
+    faces: [
+      // 23rd St (north), from the Fifth Ave corner west to the party wall
+      { a: [-32.74, -16.3], b: [-63.27, -16.3], kind: 'street', bay: 3.75, margin: 0.85, hipA: true },
+      // Fifth Ave (east), from the south party wall north to the corner; fire escape on the south bay
+      { a: [-32.73, -7.6], b: [-32.74, -16.3], kind: 'street', bay: 3.6, margin: 0.75, hipB: true, fireEscape: { bays: [0], fromFloor: 1 } },
+      // west party wall over No. 669's roof (21 m)
+      { a: [-63.27, -16.3], b: [-63.25, -7.59], kind: 'party', from: 20.8 },
+    ],
+  },
+};
+/** Flatiron footprint from the game's chunk data (id 436), split into the tower and the one-storey 1902 "cowcatcher"
+ *  shop at the north tip. Reversed from the chunk order so face normals point out. */
+const FLAT_RAW: [number, number][] = [[-3.02,-8.58],[-2.8,-8.8],[-3.05,-15.8],[-2.95,-16.01],[-2.8,-16.19],[-2.61,-16.32],[-2.39,-16.39],[-2.15,-16.4],[-1.92,-16.35],[-1.72,-16.23],[-1.56,-16.06],[0.95,-9.84],[1.12,-9.81],[1.6,-9.64],[2.05,-9.42],[3.42,-7.92],[3.62,-7.46],[24.84,42.41],[24.88,42.82],[24.86,43.24],[24.77,43.65],[24.63,44.04],[24.42,44.41],[24.17,44.74],[23.86,45.04],[23.52,45.28],[23.17,45.45],[22.74,45.6],[22.33,45.67],[21.91,45.68],[21.15,45.68],[-0.91,45.57],[-1.39,45.46],[-1.84,45.3],[-2.27,45.07],[-2.67,44.79],[-3.02,44.45],[-3.33,44.08],[-3.59,43.66],[-3.78,43.22],[-3.92,42.75],[-3.99,42.27],[-4,41.78],[-3.93,-6.8],[-3.79,-7.29],[-3.59,-7.75],[-3.33,-8.18]];
+/** Hero footprint override: the game footprint's tower ends in a 6.7 m flat north face (the shell is extruded over the
+ *  one-storey prow shop too). The real prow is about 2 m wide and rounded: carry the Fifth Ave and Broadway fronts
+ *  north to a 1 m-radius nose over the tip of the lot. Original order, reversed below. */
+const FLAT_NOSE: [number, number][] = (() => {
+  const C: [number, number] = [-2.3, -15.2], r = 1.0, arc: [number, number][] = [];
+  for (let i = 0; i <= 8; i++) { const a = Math.PI + (Math.PI * i) / 8; arc.push([+(C[0] + r * Math.cos(a)).toFixed(3), +(C[1] + r * Math.sin(a)).toFixed(3)]); }
+  return [[-3.95, -10.0], ...arc, [2.54, -10.0]];
+})();
+const FLAT_TOWER = [...FLAT_RAW.slice(16, 44), ...FLAT_NOSE].reverse() as [number, number][];
+/** the 1905 penthouse: the tower ring pulled toward its centroid (~1.6 m in on the long fronts), on the roof */
+const FLAT_PH = (() => {
+  const c = FLAT_TOWER.reduce((a, p) => [a[0] + p[0] / FLAT_TOWER.length, a[1] + p[1] / FLAT_TOWER.length], [0, 0]);
+  return FLAT_TOWER.map(([x, z]) => [+(c[0] + (x - c[0]) * 0.8).toFixed(3), +(c[1] + (z - c[1]) * 0.86).toFixed(3)] as [number, number]);
+})();
+const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
+
+/** Flatiron Building, 175 Fifth Ave (D. H. Burnham & Co., 1902): rusticated limestone base (ground + 3), a buff glazed
+ *  terracotta shaft with shallow oriel bays, an arcaded capital and attic under a deep terracotta cornice. The 1905
+ *  penthouse is not modelled yet (the roof stops at the cornice, ~82 m; LiDAR 91.5 m). */
+HERO_BUILDINGS.flatiron = {
+  id: 'flatiron', name: 'Flatiron Building', address: '175 Fifth Avenue', gameId: 436,
+  tint: { limestone: [0.8, 0.83, 0.88] }, // the base a step darker and cooler than the glazed shaft: rough stone holds more soot
+  bbox: [-4.6, 25.5, -17.0, 46.3],
+  floors: [
+    { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: 'limestone' },
+    { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
+    { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
+    { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3, courseAbove: 0.45, trim: 'limestone' },
+    // banding: a thin sill moulding every storey, a heavy belt course every third
+    ...Array.from({ length: 12 }, (_, i) => ({ kind: 'paired' as const, h: 3.85, mat: 'terracotta_buff' as const, surround: false, oriel: true, w: 0.95, sill: 0.75, head: 3.1, courseAbove: i % 3 === 2 ? 0.42 : 0.12, trim: 'terracotta_buff' as const })),
+    { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5, courseAbove: 0.3, trim: 'terracotta_buff' },
+    { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5 },
+    { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5, courseAbove: 0.35, trim: 'terracotta_buff' },
+    { kind: 'single', h: 3.4, mat: 'terracotta_buff', surround: false, w: 0.8, sill: 0.8, head: 2.6 },
+  ],
+  cornice: { h: 2.6, proj: 1.3, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
+  roofH: 81.7, reveal: 0.3, orielDepth: 0.85,
+  piers: { fromFloor: 4, toFloor: 15, mat: 'terracotta_buff', w: 0.42, proj: 0.14 },
+  roof: FLAT_TOWER,
+  faces: facesFromRing(FLAT_TOWER, { minStreet: 3, bay: 3.6, margin: 0.6, oriels: (len) => (len > 30 ? Array.from({ length: 20 }, (_, i) => i).filter((i) => i % 3 === 1) : []) }),
+};
+/** The 1905 penthouse (22nd storey), set back on the roof. */
+HERO_BUILDINGS.flatiron_ph = {
+  id: 'flatiron_ph', name: 'Flatiron penthouse', address: '175 Fifth Avenue (roof)', gameId: 436,
+  bbox: [-4.6, 25.5, -17.0, 46.3], base: 81.7,
+  floors: [{ kind: 'single', h: 4.4, mat: 'terracotta_buff', surround: false, w: 0.9, sill: 0.9, head: 3.4 }],
+  cornice: { h: 0.9, proj: 0.35, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
+  roofH: 5.3, reveal: 0.18, roof: FLAT_PH,
+  faces: facesFromRing(FLAT_PH, { minStreet: 3, bay: 3.2, margin: 0.6 }),
+};
+/** Fifth Avenue Building (by 1974 the International Toy Center), 200 Fifth Ave, Maynicke & Franke, 1909. Only the
+ *  23rd St and Fifth Ave fronts are hero geometry: the block is a U around a light court, and the shell keeps the roof
+ *  and court walls. Facade grammar is PLAUSIBLE (marked in the plan): a three-storey rusticated limestone base, a smooth
+ *  limestone shaft with surrounds, an arcaded top storey, attic and a deep cornice. Game id 4914 (LiDAR 61 m). */
+HERO_BUILDINGS.f200 = {
+  id: 'f200', name: 'Fifth Avenue Building (Toy Center)', address: '200 Fifth Avenue', gameId: 4914,
+  bbox: [-105.2, -32.4, -87.4, -45.9], collapse: 'faces',
+  floors: [
+    { kind: 'shop', h: 5.5, mat: 'limestone', courseAbove: 0.3 },
+    { kind: 'paired', h: 4.1, mat: 'limestone', w: 1.0, sill: 0.8, head: 3.3 },
+    { kind: 'paired', h: 4.1, mat: 'limestone', w: 1.0, sill: 0.8, head: 3.3, courseAbove: 0.45, trim: 'limestone_smooth' },
+    ...Array.from({ length: 10 }, (_, i) => ({ kind: 'paired' as const, h: 3.75, mat: 'limestone_smooth' as const, w: 0.95, sill: 0.75, head: 3.05, ...(i === 9 ? { courseAbove: 0.35 } : {}) })),
+    { kind: 'arched', h: 4.0, mat: 'limestone_smooth', w: 1.35, sill: 0.7, head: 3.5 },
+    { kind: 'single', h: 3.6, mat: 'limestone_smooth', w: 0.85, sill: 0.8, head: 2.7 },
+  ],
+  cornice: { h: 2.0, proj: 1.1, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'stone' },
+  roofH: 60.8, reveal: 0.24,
+  piers: { fromFloor: 3, toFloor: 12, mat: 'limestone_smooth', w: 0.36, proj: 0.08 },
+  faces: [
+    // 23rd St (south) from the west end to the Fifth Ave corner; Fifth Ave (east) from the corner north
+    { a: [-105.13, -45.96], b: [-32.44, -46.01], kind: 'street', bay: 3.7, margin: 0.9, hipB: true },
+    { a: [-32.44, -46.01], b: [-32.59, -87.35], kind: 'street', bay: 3.7, margin: 0.9, hipA: true },
+    // the Broadway front (the block's NE diagonal) and the 24th St front: in the canonical wedge view's framing
+    { a: [-32.59, -87.35], b: [-39.92, -106.68], kind: 'street', bay: 3.6, margin: 0.8, minLod: 1 },
+    { a: [-39.92, -106.68], b: [-121.0, -106.04], kind: 'street', bay: 3.7, margin: 0.9, minLod: 1 },
+  ],
+};
+
+/** 1107 Broadway (Toy Center North; the block between 24th and 25th west of Broadway), game id 4354, LiDAR 68 m.
+ *  Outside the eight, a MASSING pass only (oversight: it frames the canonical wedge shot): limestone base, a smooth
+ *  limestone shaft with piers, an arcaded top and cornice. Facade grammar PLAUSIBLE; street fronts only. */
+HERO_BUILDINGS.b1107 = {
+  id: 'b1107', name: '1107 Broadway', address: '1107 Broadway', gameId: 4354,
+  bbox: [-106.4, -51, -169.3, -126.5], collapse: 'faces', minLod: 1,
+  floors: [
+    { kind: 'shop', h: 5.0, mat: 'limestone', courseAbove: 0.3 },
+    { kind: 'paired', h: 4.0, mat: 'limestone', w: 1.0, sill: 0.8, head: 3.2, courseAbove: 0.4, trim: 'limestone_smooth' },
+    ...Array.from({ length: 13 }, (_, i) => ({ kind: 'paired' as const, h: 3.8, mat: 'limestone_smooth' as const, w: 0.95, sill: 0.75, head: 3.05, ...(i === 12 ? { courseAbove: 0.35 } : {}) })),
+    { kind: 'arched', h: 4.0, mat: 'limestone_smooth', w: 1.3, sill: 0.7, head: 3.5 },
+    { kind: 'single', h: 3.4, mat: 'limestone_smooth', w: 0.85, sill: 0.8, head: 2.6 },
+  ],
+  cornice: { h: 2.0, proj: 1.0, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'stone' },
+  roofH: 67.8, reveal: 0.24,
+  piers: { fromFloor: 2, toFloor: 14, mat: 'limestone_smooth', w: 0.36, proj: 0.08 },
+  faces: [
+    { a: [-106.32, -126.49], b: [-54.16, -126.52], kind: 'street', bay: 3.7, margin: 0.9 },
+    { a: [-54.16, -126.52], b: [-51.0, -131.47], kind: 'street', bay: 2.8, margin: 0.4 },
+    { a: [-51.0, -131.47], b: [-67.06, -169.3], kind: 'street', bay: 3.6, margin: 0.8 },
+    { a: [-67.06, -169.3], b: [-99.66, -169.28], kind: 'street', bay: 3.7, margin: 0.9 },
+  ],
+};
+
+/** The five-storey walk-up west of the Western Union on 23rd St (game id 669; 1859 by PLUTO, 21 m LiDAR), in frame on the
+ *  slice's key views (oversight 17 Dec: the generic shell beside the heroes broke the bar). No period photo of this lot is
+ *  in references/: grammar PLAUSIBLE for an 1850s Italianate brownstone front turned commercial by 1974 (weathered,
+ *  spalled brownstone, stone lintels and sills, a bracketed cornice, a cast-iron shopfront, a fire escape). Street front
+ *  only ('faces' collapse): its party walls to the Western Union (31 m) and No. 1197 (22 m) stay the shell's. */
+HERO_BUILDINGS.w23_669 = {
+  id: 'w23_669', name: 'Walk-up west of the Western Union', address: 'West 23rd Street (west of Fifth)', gameId: 669,
+  bbox: [-73.61, -63.2, -16.29, 8.61], collapse: 'faces',
+  floors: [
+    { kind: 'shop', h: 4.6, mat: 'brownstone', courseAbove: 0.25 },
+    { kind: 'single', h: 4.2, mat: 'brownstone', w: 1.05, sill: 0.75, head: 3.2, trim: 'stone' },
+    { kind: 'single', h: 3.9, mat: 'brownstone', w: 1.0, sill: 0.75, head: 2.95, trim: 'stone' },
+    { kind: 'single', h: 3.7, mat: 'brownstone', w: 0.95, sill: 0.75, head: 2.8, trim: 'stone' },
+    { kind: 'single', h: 3.5, mat: 'brownstone', w: 0.9, sill: 0.7, head: 2.6, trim: 'stone' },
+  ],
+  cornice: { h: 1.1, proj: 0.7 },
+  roofH: 21.0, reveal: 0.2,
+  faces: [
+    { a: [-63.29, -16.29], b: [-73.61, -16.29], kind: 'street', bay: 2.5, margin: 0.4, fireEscape: { bays: [1, 2], fromFloor: 1 } },
+  ],
+};
+
+/** Ordinary fronts from the row kit, each row one hero group (houses in street order: neighbours differ). Not in: 2814 and 2815, the
+ *  1966 fire site, an empty lot in 1974 (docs/plans/exteriors_slice.md) */
+export const ROWS: Record<string, number[]> = {
+  w23s: [1197, 2442, 3587, 1923, 3409], // W 23rd St south side, west from No. 14
+  w23s2: [3651, 3242, 1462],
+  w23n: [3715, 3272, 3782], // north side, west of 200 Fifth
+  fifth: [3665, 3367, 3554, 1395, 1172, 3751, 490], // Fifth Ave south of 186, and W 22nd round the corner
+  e23: [2105, 1830, 2790, 1350, 357], // E 23rd St south side, east of the fire site
+  e22: [2833, 1865],
+  bway: [2560, 4000, 3001, 3714], // Broadway and W 24th
+  // the streets behind, seen past the block's own corners (tools/exteriors/rowrank.ts)
+  fifthw: [3983, 3109, 744, 793, 3458, 2450], // Fifth Ave west side, W 22nd down to W 20th
+  fifthe: [3549, 3245, 1776, 1736], // Fifth Ave east side, E 22nd down to E 20th
+  bways: [1359, 2356], // Broadway below 22nd
+  w23w: [2395, 3905], // W 23rd toward Sixth
+  fifthn: [2034, 1659, 3468, 3304, 1260], // Fifth Ave and Broadway above 25th
+  e26: [3990, 2789, 3410, 36], // the north side of the square
+  mad: [3687, 2870], // Madison Ave
+};
+for (const ids of Object.values(ROWS)) {
+  let prev: RowPrev | undefined;
+  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id)!; const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
+}
+
+/** The 1966 fire site: an empty lot in 1974 (lot.ts). The stand-in building's drawn shell is cut by its footprint box */
+HERO_BUILDINGS.lot2814 = { id: 'lot2814', name: 'E 23rd St fire site', address: '', gameId: 2814, bbox: [47.1, 95.2, -15.1, 15.36], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 0.1, reveal: 0, faces: [], roof: LOT_RING.slice(0, -1), lot: 'firesite' };
+
+/** Met Life on the square's east side: the north building; the south block (rebuilt plain in the 1950s) with the 1909 tower; and 41 Madison,
+ *  bronze glass, brand new in 1974 (mass.ts). `roof` is the outline the shell cut and the base height go by. */
+const rect = (x0: number, x1: number, z0: number, z1: number): [number, number][] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+const landmark = (id: string, name: string, address: string, gameId: number, b: [number, number, number, number], mass: BuildingSpec['mass']) => {
+  HERO_BUILDINGS[id] = { id, name, address, gameId, bbox: b, floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: Math.max(...mass!.masses.map((m) => m.h)), reveal: 0, faces: [], roof: rect(...b), mass };
+};
+landmark('metnorth', 'Megapolitan Life, north building', '11 Madison Avenue', 4693, [148.5, 277, -184.6, -125.2], { storey: 3.9, bay: 3.3, seed: 11, masses: MET_NORTH.map(([h, ring]) => ({ h, ring, kind: 'deco' })) });
+landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Avenue', 4211, [148.7, 278.3, -106.8, -46.4], { storey: 3.95, bay: 3.5, seed: 5, masses: [
+  { h: 52, kind: 'office', ring: [[149, -83.9], [174.7, -84.1], [174.5, -106.6], [277.9, -106.6], [278.1, -46.7], [149.2, -46.5]] },
+  { h: 142, kind: 'campanile', storey: 3.75, bay: 2.65, ring: [[174.5, -106.6], [174.7, -84.1], [149, -83.9], [148.8, -106.4]] },
+] });
+landmark('mad41', '41 Madison Avenue', '41 Madison Avenue', 4223, [154.3, 211.1, -252.7, -233.5], { storey: 4.1, bay: 1.55, seed: 41, masses: [{ h: 170, kind: 'curtain', ring: [[154.6, -252.4], [210.8, -252.5], [210.9, -233.7], [154.6, -233.6]] }, { h: 176, kind: 'curtain', ring: [[166, -249.5], [198, -249.5], [198, -236.5], [166, -236.5]] }] });
+
+/** the other areas' fronts (areas.ts): their own data files, in the same lists */
+Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
+
+/** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
+ *  footprint pass: with the nose override the tower now covers the lot's tip. */
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])), ...AREA_GROUPS };
+void FLAT_CC;
+
+/** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
+export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21, lot2814: 15.2, metnorth: 60, metsouth: 150, mad41: 176, ...Object.fromEntries(ROW_FRONTS.map((f) => [`row${f.id}`, f.h])) }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane

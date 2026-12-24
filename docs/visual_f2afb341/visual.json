@@ -1,0 +1,147 @@
+{
+ "results": [
+  {
+   "id": "V1",
+   "what": "the player's body",
+   "pass": true,
+   "bodies": [
+    {
+     "name": "character:char.teddy_arce:74",
+     "d": 0
+    }
+   ],
+   "shot": "V1.jpg"
+  },
+  {
+   "id": "V2",
+   "what": "pedestrians drawn (crowd)",
+   "pass": true,
+   "drawn": 204,
+   "simPedsWithin60m": 179,
+   "shot": "V2.jpg"
+  },
+  {
+   "id": "V3",
+   "what": "M2 movers drawn where they fight",
+   "pass": true,
+   "fighters": [
+    {
+     "id": "obj.o4b.67.0.0",
+     "at": [
+      -2.7,
+      0,
+      -18
+     ],
+     "bodies": [
+      {
+       "name": "character:npc.prentiss_mover:58200",
+       "d": 0
+      }
+     ]
+    },
+    {
+     "id": "obj.o4b.67.0.1",
+     "at": [
+      -0.3,
+      0,
+      -14.2
+     ],
+     "bodies": [
+      {
+       "name": "character:npc.prentiss_mover:35819",
+       "d": 0
+      }
+     ]
+    }
+   ],
+   "at": [
+    -2.679280616926042,
+    -0.0005145916093725273,
+    -17.951666743768236
+   ],
+   "shot": "V3.jpg"
+  },
+  {
+   "id": "V4",
+   "what": "M1 gunman drawn, gun in hand",
+   "pass": true,
+   "bodies": [
+    {
+     "name": "character:npc.stickup_man:92253",
+     "d": 0
+    }
+   ],
+   "gunInHand": "weapon.pistol",
+   "gameplayGun": "weapon.boone_22_parlor",
+   "at": [
+    -2.1505819531016868,
+    -0.048914878595984396,
+    -28.400193976640274
+   ],
+   "shot": "V4.jpg"
+  },
+  {
+   "id": "V7",
+   "what": "a disarmed gun lies drawn where gameplay drops it",
+   "pass": false,
+   "dropped": {
+    "id": "drop.obj.o7.83.0.0.83",
+    "weapon": "weapon.boone_22_parlor",
+    "x": -1.1505819531016868,
+    "z": -28.400193976640274,
+    "faction": "hood"
+   },
+   "drawnNear": [],
+   "shot": "V7.jpg"
+  },
+  {
+   "id": "brawl:185",
+   "what": "a brawler (taken over from the crowd) drawn",
+   "started": true,
+   "pass": true,
+   "bodies": [
+    {
+     "name": "character:ped:62017",
+     "d": 0
+    },
+    {
+     "name": "character:ped:313873507",
+     "d": 0.02
+    },
+    {
+     "name": "character:ped:3860223214",
+     "d": 1.42
+    },
+    {
+     "name": "character:ped:4230664209",
+     "d": 0.93
+    }
+   ],
+   "at": [
+    -1.6387322926969647,
+    0.1536304480888225,
+    -20.176191099703676
+   ],
+   "shot": "V5.jpg"
+  },
+  {
+   "id": "cop1",
+   "what": "a foot patrolman drawn",
+   "at": [
+    3.8494180468983132,
+    0,
+    -19.400193976640274
+   ],
+   "pass": true,
+   "bodies": [
+    {
+     "name": "character:npc.beat_cop:44332",
+     "d": 0
+    }
+   ],
+   "state": "post",
+   "shot": "V6.jpg"
+  }
+ ],
+ "pageErrors": []
+}

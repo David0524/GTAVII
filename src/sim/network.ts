@@ -1,0 +1,255 @@
+/**
+ * Runtime view of the lane graph: cached arc lengths, signal timing, adjacency, spatial lookups.
+ */
+import { cumLengths, sampleAt } from './geom';
+import { JuncFlag, LinkKind, RoadFlag, WalkKind, type LaneGraph } from './laneFormat';
+
+export const enum Sig { Green = 0, Yellow = 1, Red = 2, None = 3 }
+
+export class Network {
+  readonly cum: Float32Array[];
+  readonly len: Float32Array;
+  /** Lane link ids per road (all directions). */
+  readonly roadLanes: number[][];
+  /** Lane link ids per lane group, index = laneIndex. */
+  readonly groups = new Map<number, number[]>();
+  /** Walk adjacency: per node, list of [edge, otherNode]. */
+  readonly walkAdj: [number, number][][];
+  readonly walkLen: Float32Array;
+  /** each walk edge's walking band in lat (edge frame): sidewalks reach from near the kerb to near the buildings */
+  readonly walkLo: Float32Array; readonly walkHi: Float32Array;
+  readonly walkCum: Float32Array[];
+  /** Junction phase start times within the cycle. */
+  private phaseStart: number[][];
+  /** Lane ids per spatial cell (25 m), from lane sample points. */
+  private laneCells = new Map<number, number[]>();
+  private walkCells = new Map<number, number[]>();
+  readonly laneIds: number[] = [];
+  readonly sidewalkIds: number[] = [];
+  readonly crosswalkOfJunctionArm = new Map<number, number>();
+  /** Incoming lanes (that end) at junction j via arm k: key j*16+k. */
+  readonly approachLanes = new Map<number, number[]>();
+
+  constructor(readonly g: LaneGraph) {
+    this.cum = g.links.map((l) => cumLengths(l.pts));
+    this.len = new Float32Array(this.cum.map((c) => c[c.length - 1] || 0.01));
+    this.roadLanes = g.roads.map(() => []);
+    g.links.forEach((l, i) => {
+      if (l.kind !== LinkKind.Lane) return;
+      this.laneIds.push(i);
+      this.roadLanes[l.owner].push(i);
+      const grp = this.groups.get(l.group) ?? []; grp[l.laneIndex] = i; this.groups.set(l.group, grp);
+      const key = l.endJ * 16 + l.endArm;
+      (this.approachLanes.get(key) ?? this.approachLanes.set(key, []).get(key)!).push(i);
+      const c = this.cum[i], o = [0, 0, 0, 0];
+      for (let s = 0; s <= c[c.length - 1]; s += 10) { sampleAt(l.pts, c, s, o); this.addCell(this.laneCells, o[0], o[1], i); }
+    });
+    for (const [k, grp] of this.groups) this.groups.set(k, grp.filter((x) => x !== undefined)); // (a lane the pipeline dropped leaves a hole: kerbside to centre, in order)
+    this.walkAdj = g.walkNodes.map(() => []);
+    this.walkCum = g.walkEdges.map((e) => cumLengths(e.pts));
+    this.walkLen = new Float32Array(this.walkCum.map((c) => c[c.length - 1] || 0.01));
+    this.walkLo = new Float32Array(g.walkEdges.length); this.walkHi = new Float32Array(g.walkEdges.length);
+    g.walkEdges.forEach((e, i) => {
+      // the kerb is on lat sign -side; old files (no kerbW/bldgW) keep the symmetric band
+      const kw = e.kind === WalkKind.Sidewalk && e.side ? e.kerbW ?? e.half : e.half, bw = e.kind === WalkKind.Sidewalk && e.side ? e.bldgW ?? e.half : e.half;
+      if (e.side > 0) { this.walkLo[i] = -kw; this.walkHi[i] = bw; } else { this.walkLo[i] = -bw; this.walkHi[i] = kw; }
+    });
+    g.walkEdges.forEach((e, i) => {
+      this.walkAdj[e.a].push([i, e.b]); this.walkAdj[e.b].push([i, e.a]);
+      if (e.kind === WalkKind.Sidewalk) {
+        this.sidewalkIds.push(i);
+        const c = this.walkCum[i], o = [0, 0, 0, 0];
+        for (let s = 0; s <= c[c.length - 1]; s += 8) { sampleAt(e.pts, c, s, o); this.addCell(this.walkCells, o[0], o[1], i); }
+      } else this.crosswalkOfJunctionArm.set(e.owner * 16 + e.arm, i);
+    });
+    this.phaseStart = g.junctions.map((j) => { let t = 0; return j.phases.map((p) => { const s = t; t += p.green + p.yellow + p.allRed; return s; }); });
+    this.coordinateShortLinks();
+  }
+
+  /**
+   * Closely spaced signals (a lane under 8 m between two signalled junctions: Flatiron, where Broadway and Fifth
+   * merge between 23rd and 24th, and three others): the downstream arm's green follows the upstream phases that feed
+   * the short lane. The pipeline's offsets ignored this, so a car let in on green had no room past the next line and
+   * waited in the box (Broadway at Flatiron got ~6 s of each 90 s cycle and queued back past 25th). Fed by one
+   * phase: start with it (plus a second to cross). Fed by two: centre the downstream green on their changeover, so each
+   * gets about half. Idempotent (offsets are written onto the graph's junctions; upstream ones are settled first).
+   */
+  private coordinateShortLinks() {
+    const g = this.g, J = g.junctions;
+    const pairs: { u: number; d: number; arm: number; feed: Set<number> }[] = [];
+    const key = new Map<string, (typeof pairs)[number]>();
+    g.links.forEach((L, l) => {
+      if (L.kind !== LinkKind.Lane || this.len[l] > 8 || L.startJ < 0 || L.endJ < 0 || L.startJ === L.endJ) return;
+      if (!this.isSignalled(L.startJ) || !this.isSignalled(L.endJ) || J[L.startJ].cycle !== J[L.endJ].cycle) return;
+      const k = L.startJ + '>' + L.endJ + ':' + L.endArm;
+      let pr = key.get(k); if (!pr) { pr = { u: L.startJ, d: L.endJ, arm: L.endArm, feed: new Set() }; key.set(k, pr); pairs.push(pr); }
+    });
+    if (!pairs.length) return;
+    // which upstream phases feed each short lane: the stop-line phase of every lane whose connector leads into it
+    g.links.forEach((L) => {
+      if (L.kind !== LinkKind.Lane || L.endJ < 0) return;
+      for (const c of L.next) { const out = g.links[c].next[0]; if (out === undefined) continue; const O = g.links[out];
+        const pr = key.get(O.startJ + '>' + O.endJ + ':' + O.endArm); if (!pr || pr.u !== L.endJ || this.len[out] > 8) continue;
+        const ph = J[L.endJ].arms[L.endArm].phase; if (ph >= 0) pr.feed.add(ph); }
+    });
+    const done = new Set<number>();
+    for (let pass = 0; pass < 4; pass++) for (const pr of pairs) {
+      if (done.has(pr.d) || !pr.feed.size) continue;
+      if (pairs.some((q) => q.d === pr.u && !done.has(q.u) && q.u !== pr.d && !done.has(pr.u) && pass < 3)) continue; // settle the upstream junction first
+      const U = J[pr.u], D = J[pr.d], pd = D.arms[pr.arm].phase; if (pd < 0) continue;
+      const fs = [...pr.feed].sort((a, b) => a - b);
+      let start: number;
+      if (fs.length === 1) start = U.offset + this.phaseStart[pr.u][fs[0]] + 1;
+      else { // the changeover into a fed phase from another fed phase
+        const n = U.phases.length; let f2 = fs[1];
+        for (const f of fs) if (pr.feed.has((f + n - 1) % n)) { f2 = f; break; }
+        start = U.offset + this.phaseStart[pr.u][f2] - D.phases[pd].green / 2 + 1;
+      }
+      D.offset = (((start - this.phaseStart[pr.d][pd]) % D.cycle) + D.cycle) % D.cycle;
+      done.add(pr.d);
+    }
+  }
+
+  private addCell(m: Map<number, number[]>, x: number, z: number, id: number) {
+    const k = cellKey(x, z, 25); const l = m.get(k) ?? m.set(k, []).get(k)!;
+    if (l[l.length - 1] !== id) l.push(id);
+  }
+  lanesNear(x: number, z: number, r: number, out: Set<number>) { cellsAround(this.laneCells, x, z, r, 25, out); return out; }
+  sidewalksNear(x: number, z: number, r: number, out: Set<number>) { cellsAround(this.walkCells, x, z, r, 25, out); return out; }
+
+  /** Junctions whose signals are unpowered (brownout): treated as all-way stops. */
+  readonly dark = new Set<number>();
+  isSignal(j: number) { return j >= 0 && (this.g.junctions[j].flags & JuncFlag.Signal) !== 0 && !this.dark.has(j); }
+  /** Has signal hardware (even if currently dark from a brownout). */
+  isSignalled(j: number) { return j >= 0 && (this.g.junctions[j].flags & JuncFlag.Signal) !== 0; }
+
+  /** Signal state for a phase at time t (s). */
+  phaseState(j: number, phase: number, t: number): Sig {
+    const J = this.g.junctions[j];
+    if (!(J.flags & JuncFlag.Signal) || phase < 0) return Sig.None;
+    const tau = (((t - J.offset) % J.cycle) + J.cycle) % J.cycle;
+    const st = this.phaseStart[j][phase], p = J.phases[phase];
+    const d = tau - st;
+    if (d >= 0 && d < p.green) return Sig.Green;
+    if (d >= p.green && d < p.green + p.yellow) return Sig.Yellow;
+    return Sig.Red;
+  }
+  /** Seconds until this phase next turns green (0 if green now). */
+  timeToGreen(j: number, phase: number, t: number): number {
+    const J = this.g.junctions[j];
+    const tau = (((t - J.offset) % J.cycle) + J.cycle) % J.cycle;
+    const st = this.phaseStart[j][phase], p = J.phases[phase];
+    const d = tau - st;
+    if (d >= 0 && d < p.green) return 0;
+    return ((st - tau) % J.cycle + J.cycle) % J.cycle;
+  }
+  /** Signal state governing the stop line at the end of lane `l`. */
+  laneSignal(l: number, t: number): Sig {
+    const L = this.g.links[l];
+    if (L.endJ < 0 || !this.isSignal(L.endJ)) return Sig.None;
+    return this.phaseState(L.endJ, this.g.junctions[L.endJ].arms[L.endArm].phase, t);
+  }
+  /** laneSignal at clock.t (the clock is an object: a number argument is boxed when the call isn't inlined, and the
+   *  hot loops ask this for every car) */
+  laneSignalAt(l: number, clock: { t: number }): Sig { return this.laneSignal(l, clock.t); }
+  /** walkAllowed at clock.t, crossing time in NQ[0] (numbers through scratch, not arguments) */
+  walkAllowedQ(j: number, arm: number, clock: { t: number }): boolean { return this.walkAllowed(j, arm, clock.t, NQ[0]); }
+  /** Pedestrian signal for the crosswalk across arm k of junction j: may a ped START crossing now, given crossing time? */
+  walkAllowed(j: number, arm: number, t: number, crossTime: number): boolean {
+    if (!this.isSignal(j)) return true;
+    const ph = this.g.junctions[j].arms[arm].phase;
+    if (ph < 0) return true;
+    if (this.phaseState(j, ph, t) !== Sig.Red) return false;
+    // Turning traffic from other phases yields; just make sure we finish before our arm turns green.
+    return this.timeToGreen(j, ph, t) >= crossTime + 2;
+  }
+
+  /** Seconds since this arm's crossing went red for traffic (its walk began), at clock.t; 0 if not red now. */
+  walkElapsed(j: number, arm: number, clock: { t: number }): number {
+    const J = this.g.junctions[j], ph = J.arms[arm].phase; if (ph < 0) return 0;
+    const t = clock.t; if (this.phaseState(j, ph, t) !== Sig.Red) return 0;
+    const p = J.phases[ph];
+    return J.cycle - p.green - p.yellow - this.timeToGreen(j, ph, t);
+  }
+  roadName(r: number) { return this.g.names[this.g.roads[r].name]; }
+  isAvenue(r: number) { return (this.g.roads[r].flags & RoadFlag.Avenue) !== 0; }
+}
+
+export function cellKey(x: number, z: number, cs: number) { return ((Math.floor(x / cs) + 2048) << 12) | (Math.floor(z / cs) + 2048); }
+export function cellsAround(m: Map<number, number[]>, x: number, z: number, r: number, cs: number, out: Set<number>) {
+  const i0 = Math.floor((x - r) / cs), i1 = Math.floor((x + r) / cs), j0 = Math.floor((z - r) / cs), j1 = Math.floor((z + r) / cs);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const l = m.get(((i + 2048) << 12) | (j + 2048)); if (l) for (const v of l) out.add(v); }
+}
+
+/** (x, z, r) for AgentGrid.cellsNearQ */
+/** walking speed the pedestrian signals are timed for (m/s; the Walk sign shows while there's time to cross at it) */
+export const PED_SPEED = 1.3;
+/** scratch for walkAllowedQ: [crossing time] */
+export const NQ = new Float64Array(1);
+export const GQ = new Float64Array(3);
+
+/** Uniform grid of agent indices rebuilt every step. */
+export class AgentGrid {
+  // Cells over a fixed box around the city; points outside clamp to its border cells, so queries stay correct (callers
+  // filter by distance). Held in typed arrays (perf, 10 Dec: the old flat array of per-cell JS arrays was 1.3M slots
+  // per 4 m grid, about 12 MB on the Low heap): adds go into a pending list, and the first query after a change sorts
+  // them by cell (counting sort, insertion order kept within a cell) into `ids`, behind an open-addressed cell table.
+  private static X0 = -2600; private static Z0 = -3200; private static SPAN = 4600;
+  private n: number;
+  private pk = new Int32Array(256); private pv = new Int32Array(256); private m = 0; private dirty = false;
+  private hk = new Int32Array(0); private mask = -1;
+  /** per table slot: first index into `ids` and how many */
+  readonly start: Int32Array = new Int32Array(0); readonly count: Int32Array = new Int32Array(0);
+  private cur = new Int32Array(0); private slotOf = new Int32Array(256);
+  /** agent ids sorted by cell */
+  ids = new Int32Array(256);
+  constructor(readonly cs: number) { this.n = Math.ceil(AgentGrid.SPAN / cs); }
+  private ix(v: number, o: number) { const i = Math.floor((v - o) / this.cs); return i < 0 ? 0 : i >= this.n ? this.n - 1 : i; }
+  clear() { this.m = 0; this.dirty = true; }
+  /** add with (x, z) in GQ (numbers passed to a call that isn't inlined are boxed: the grids are rebuilt every step) */
+  addQ(id: number) {
+    if (this.m === this.pk.length) { const k2 = new Int32Array(this.m * 2); k2.set(this.pk); this.pk = k2; const v2 = new Int32Array(this.m * 2); v2.set(this.pv); this.pv = v2; }
+    this.pk[this.m] = this.ix(GQ[0], AgentGrid.X0) * this.n + this.ix(GQ[1], AgentGrid.Z0); this.pv[this.m++] = id; this.dirty = true;
+  }
+  add(x: number, z: number, id: number) {
+    if (this.m === this.pk.length) { const k2 = new Int32Array(this.m * 2); k2.set(this.pk); this.pk = k2; const v2 = new Int32Array(this.m * 2); v2.set(this.pv); this.pv = v2; }
+    this.pk[this.m] = this.ix(x, AgentGrid.X0) * this.n + this.ix(z, AgentGrid.Z0); this.pv[this.m++] = id; this.dirty = true;
+  }
+  private slot(k: number): number { const mask = this.mask, hk = this.hk; let h = Math.imul(k, 0x9e3779b1) >>> 0 & mask; while (hk[h] !== k) { if (hk[h] === -1) return -1; h = (h + 1) & mask; } return h; }
+  private build() {
+    this.dirty = false;
+    const m = this.m; let size = 64; while (size < m * 2) size *= 2;
+    if (size > this.hk.length) { this.hk = new Int32Array(size); (this as any).start = new Int32Array(size); (this as any).count = new Int32Array(size); this.cur = new Int32Array(size); }
+    if (m > this.ids.length) { let c = this.ids.length; while (c < m) c *= 2; this.ids = new Int32Array(c); this.slotOf = new Int32Array(c); }
+    const hk = this.hk, cnt = this.count, st = this.start, cur = this.cur, so = this.slotOf, pk = this.pk;
+    size = hk.length; this.mask = size - 1; hk.fill(-1); cnt.fill(0);
+    for (let i = 0; i < m; i++) {
+      const k = pk[i]; let h = Math.imul(k, 0x9e3779b1) >>> 0 & this.mask;
+      while (hk[h] !== k && hk[h] !== -1) h = (h + 1) & this.mask;
+      hk[h] = k; cnt[h]++; so[i] = h;
+    }
+    let a = 0; for (let h = 0; h < size; h++) { st[h] = a; cur[h] = a; a += cnt[h]; }
+    for (let i = 0; i < m; i++) this.ids[cur[so[i]]++] = this.pv[i];
+  }
+  /** The non-empty cells within r of (x, z), as table slots into `out` (reused); returns how many. Read a slot's
+   *  agents as ids[start[slot] .. start[slot] + count[slot]). */
+  cellsNear(x: number, z: number, r: number, out: number[]): number { GQ[0] = x; GQ[1] = z; GQ[2] = r; return this.cellsNearQ(out); }
+  /** cellsNear with (x, z, r) in GQ: a double passed to a call that isn't inlined is boxed (allocated) each time,
+   *  one written to a Float64Array isn't (the hot loops call this) */
+  cellsNearQ(out: number[]): number {
+    const x = GQ[0], z = GQ[1], r = GQ[2];
+    if (this.dirty) this.build();
+    if (!this.m) return 0;
+    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n;
+    let c = 0;
+    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const h = this.slot(row + j); if (h >= 0) out[c++] = h; } }
+    return c;
+  }
+  query(x: number, z: number, r: number, cb: (id: number) => void) {
+    if (this.dirty) this.build();
+    if (!this.m) return;
+    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n;
+    const st = this.start, cnt = this.count;
+    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const h = this.slot(row + j); if (h < 0) continue; const ids = this.ids; for (let t = st[h], e = t + cnt[h]; t < e; t++) cb(ids[t]); } }
+  }
+}

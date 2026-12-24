@@ -1,0 +1,25 @@
+{
+  "id": "npc.pickpocket",
+  "behaviour": "walker",
+  "palette": [
+    "#696969",
+    "#F5F5DC"
+  ],
+  "wardrobe": "Pickpocket (40s): a good jacket, a folded newspaper over one hand, very polite.",
+  "props": [],
+  "schedule": [
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Scripted: its random event only",
+      "activity": "scripted"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Random event (narrative/tools/build_events.py)."
+}

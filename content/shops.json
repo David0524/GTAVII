@@ -1,0 +1,317 @@
+{
+  "_note": "Shops and 1974 prices (narrative content; Gameplay builds the shop flow). Prices are plausible for mid-1974 New York.",
+  "shops": [
+    {
+      "id": "shop.royal_cafeteria",
+      "biz": "biz.royal_cafeteria",
+      "type": "diner",
+      "sells": [
+        "item.coffee",
+        "item.pie",
+        "item.diner_meal"
+      ],
+      "keeper": "Hector at the steam table",
+      "greeting": "Tray's on the left, hon. Coffee's on the house if you don't complain."
+    },
+    {
+      "id": "shop.fifth_ave_luncheonette",
+      "biz": "biz.fifth_ave_luncheonette",
+      "type": "diner",
+      "sells": [
+        "item.coffee",
+        "item.diner_meal"
+      ],
+      "menu": [
+        "Tuna on rye 85¢",
+        "Egg cream 35¢"
+      ],
+      "keeper": "Mrs. Halloran",
+      "greeting": "Sit anywhere that isn't sticky. Tuna's fresh. Fresh-ish."
+    },
+    {
+      "id": "shop.penny_lantern",
+      "biz": "biz.penny_lantern",
+      "type": "diner",
+      "sells": [
+        "item.coffee",
+        "item.diner_meal"
+      ],
+      "keeper": "Stavros",
+      "greeting": "Night owl special till four. Eggs any way, as long as it's scrambled."
+    },
+    {
+      "id": "shop.baxter_lowe_menswear",
+      "biz": "biz.baxter_lowe",
+      "type": "clothing",
+      "sells": [
+        "suit $65",
+        "sport coat $38",
+        "shirt $8",
+        "slacks $14",
+        "shoes $25",
+        "hat $12",
+        "raincoat $30"
+      ],
+      "note": "Wardrobe changes defeat descriptions (CORE_SYSTEMS).",
+      "keeper": "Mr. Feeney, menswear",
+      "greeting": "Sir looks like a forty-two long who's been wearing a forty."
+    },
+    {
+      "id": "shop.eighth_ave_outlet",
+      "name": "Eighth Avenue Clothing Outlet",
+      "at": "8th Ave & W 36th St",
+      "type": "clothing",
+      "sells": [
+        "windbreaker $9",
+        "jeans $11",
+        "T-shirt $3",
+        "sneakers $12",
+        "wig $15",
+        "sunglasses $5"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Rudy",
+      "greeting": "Everything on the rack is a bargain. Some of it was even made this year."
+    },
+    {
+      "id": "shop.eighth_ave_loan",
+      "biz": "biz.pawn_8th",
+      "type": "pawn",
+      "sells": [
+        "item.boone_22_parlor",
+        "watches",
+        "radios",
+        "item.film_pack"
+      ],
+      "buys": [
+        "watches",
+        "jewelry",
+        "radios",
+        "cameras"
+      ],
+      "keeper": "Marty Shapiro",
+      "greeting": "Buying or selling? Either way, I'm the one who sets the price."
+    },
+    {
+      "id": "shop.krause_hardware",
+      "biz": "biz.krause",
+      "type": "hardware",
+      "sells": [
+        "item.crowbar",
+        "item.tire_iron",
+        "item.candles",
+        "flashlight $3",
+        "bolt cutters $9",
+        "fan $16"
+      ],
+      "keeper": "Otto Krause",
+      "greeting": "Ja, ja. Tell me what's broken. Everything in this city is broken."
+    },
+    {
+      "id": "shop.newsstand_herald",
+      "name": "Herald Square newsstand (sidewalk kiosk)",
+      "at": "W 34th St & Broadway",
+      "type": "newsstand",
+      "sells": [
+        "item.newspaper",
+        "item.cigarettes",
+        "street map 50¢",
+        "chewing gum 10¢"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Mickey",
+      "greeting": "Paper's fifteen cents. Directions are free, and wrong."
+    },
+    {
+      "id": "shop.drugstore_34",
+      "name": "All-night drugstore",
+      "at": "W 34th St & 7th Ave",
+      "type": "drugstore",
+      "sells": [
+        "item.first_aid",
+        "item.aspirin",
+        "item.film_pack"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Mr. Ruiz, pharmacist",
+      "greeting": "Aspirin, bandages, film. Whatever happened, I didn't see it."
+    },
+    {
+      "id": "shop.liquor_9th",
+      "name": "Ninth Avenue Wines & Liquors",
+      "at": "W 38th St & 9th Ave",
+      "type": "liquor",
+      "sells": [
+        "bottle of rye $4.50",
+        "bottle of wine $2.50",
+        "item.ice"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Danny",
+      "greeting": "Ice in the back, rye on the shelf. Cash only, no long stories."
+    },
+    {
+      "id": "shop.gun_shop_38",
+      "name": "Wexler Sporting Arms (licensed)",
+      "at": "W 38th St & 8th Ave",
+      "type": "guns",
+      "sells": [
+        "item.revolver_service",
+        "item.ferrante_12_farmhand",
+        "item.hartwell_30_longshot",
+        "ammo"
+      ],
+      "check": "batch-checked (multi-name query; weak). Re-check individually and USPTO before ship",
+      "note": "A licensed dealer; New York's strict permit law is flavor (a permit card is needed).",
+      "keeper": "Mr. Wexler",
+      "greeting": "Permit card first, please. Then we talk like gentlemen."
+    },
+    {
+      "id": "shop.newsstand_herald_mezz",
+      "name": "Herald Square station newsstand",
+      "at": "interior.herald_sq_station",
+      "type": "newsstand",
+      "sells": [
+        "item.newspaper",
+        "item.cigarettes",
+        "candy bar 15¢",
+        "chewing gum 10¢"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Sal",
+      "greeting": "Paper, gum, a candy bar. Tokens are at the booth, don't ask me."
+    },
+    {
+      "id": "shop.token_booth_herald",
+      "name": "Herald Square token booth",
+      "at": "interior.herald_sq_station",
+      "type": "token_booth",
+      "sells": [
+        "item.subway_token"
+      ],
+      "check": "generic/descriptive; low risk",
+      "note": "Tokens only, 35¢; the clerk makes change and nothing else.",
+      "keeper": "the token clerk",
+      "greeting": "Thirty-five cents. Exact change makes my night."
+    },
+    {
+      "id": "shop.pennsylvania_cigar",
+      "name": "Hotel Pennsylvania cigar counter",
+      "at": "loc.hotel_pennsylvania",
+      "type": "newsstand",
+      "sells": [
+        "item.cigarettes",
+        "item.newspaper",
+        "cigar 25¢",
+        "pipe tobacco 60¢",
+        "chewing gum 10¢"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Mr. Abelson",
+      "greeting": "Cigars on the left, papers on the right, opinions behind the counter."
+    },
+    {
+      "id": "shop.penn_concourse_news",
+      "name": "Penn Station concourse newsstand",
+      "at": "interior.penn_station_concourse",
+      "type": "newsstand",
+      "sells": [
+        "item.newspaper",
+        "item.cigarettes",
+        "magazine 60¢",
+        "candy bar 15¢",
+        "street map 50¢"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Lou",
+      "greeting": "Train's in nine minutes. Buy a paper, it's a long nine minutes."
+    },
+    {
+      "id": "shop.penn_8th_news",
+      "name": "Penn Station Eighth Avenue newsstand",
+      "at": "interior.penn_station_concourse",
+      "cell": "penn_8th_ave_entrance",
+      "type": "newsstand",
+      "sells": [
+        "item.newspaper",
+        "item.cigarettes",
+        "candy bar 15¢"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Benny",
+      "greeting": "Paper? Candy? Last chance before the A train."
+    },
+    {
+      "id": "shop.token_booth_penn",
+      "name": "Penn Station IND token booth",
+      "at": "interior.penn_station_concourse",
+      "type": "token_booth",
+      "sells": [
+        "item.subway_token"
+      ],
+      "check": "generic/descriptive; low risk",
+      "note": "On the IND mezzanine above the platform; tokens only, 35¢.",
+      "keeper": "the token clerk",
+      "greeting": "One token or two? Thirty-five each, no bills over five."
+    },
+    {
+      "id": "shop.penn_coffee",
+      "name": "Penn Station concourse coffee shop",
+      "at": "interior.penn_station_concourse",
+      "type": "diner",
+      "sells": [
+        "item.coffee",
+        "item.pie",
+        "cruller 20¢",
+        "ham on a roll 95¢"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Gloria",
+      "greeting": "Coffee's hot, crullers are yesterday's. Sit or stand, the same price."
+    },
+    {
+      "id": "shop.penn_nadine_franks",
+      "name": "Nadine's hot dogs",
+      "at": "interior.penn_station_concourse",
+      "type": "food_counter",
+      "sells": [
+        "hot dog 45¢",
+        "orange drink 25¢",
+        "knish 40¢"
+      ],
+      "check": "generic/descriptive; low risk",
+      "keeper": "Nadine",
+      "greeting": "Mustard, onions, both? Decide before the eight-ten leaves."
+    },
+    {
+      "id": "shop.arden_lobby_bar",
+      "name": "Arden lobby bar",
+      "at": "interior.arden_lobby",
+      "type": "bar",
+      "sells": [
+        "item.beer",
+        "item.whiskey",
+        "highball $1.25"
+      ],
+      "check": "generic/descriptive; low risk",
+      "note": "Rita Haines's bar (cast); story scenes use it too, so it stays open outside missions only.",
+      "keeper": "Rita Haines",
+      "greeting": "What'll it be? And don't say 'surprise me.' Nothing surprises me."
+    },
+    {
+      "id": "shop.velvet_moon_concession",
+      "name": "Velvet Moon concession stand",
+      "at": "interior.velvet_moon_lobby",
+      "type": "concession",
+      "sells": [
+        "popcorn 35¢",
+        "soda 30¢",
+        "candy bar 25¢"
+      ],
+      "check": "generic/descriptive; low risk",
+      "note": "Grindhouse markup: a dime over the street.",
+      "keeper": "Earlene",
+      "greeting": "Popcorn's fresh as Tuesday. The picture's older."
+    }
+  ]
+}

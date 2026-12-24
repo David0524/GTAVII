@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_high_line_2",
+  "context": "Back at the foot of the ladder. Pryce holds the camera like a hymnal.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.rail_buff",
+      "emotion": "moved",
+      "text": "Look at her. Three boxcars and a caboose. They'll tear it down someday. Not today."
+    }
+  ]
+}
