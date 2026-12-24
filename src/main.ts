@@ -49,6 +49,7 @@ import { ExteriorHeroes } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
+import { createCastPeds } from './engine/CastPeds';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, type StageBody } from './engine/CastStage';
@@ -409,6 +410,7 @@ async function main() {
   // Pedestrians: the characters crowd renderer, fed from sim.peds (created with the factory).
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
   let combatants: ReturnType<typeof createCombatantBodies> | null = null;
+  let castPeds: ReturnType<typeof createCastPeds> | null = null;
   /** The walkable surface at (x, z): kerb top on a sidewalk, asphalt in the road. `heightAt + SIDEWALK_H` put things
    *  15 cm in the air over every road. A short ray from just above the kerb, under awnings and car roofs. */
   const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
@@ -2306,6 +2308,9 @@ async function main() {
     }
     prof.mark('missions+companions+parked');
     guard.run('combatants', () => combatants?.update(dt));
+    // the mission's named man out on the street is drawn as himself (engine/CastPeds.ts), not as a passer-by
+    if (!castPeds && chars && sim && simReady) castPeds = createCastPeds({ build: (who, signal) => castBody(who, 11, signal), player: () => player.pos, elsewhere: (who) => castStage.where(who) !== null });
+    if (castPeds && sim) guard.run('cast peds', () => castPeds!.update(dt, sim!.peds, cutSet ? (p) => inCutSet(p.x, p.z) : undefined));
     if (!gunFx && gp) { gunFx = createGunplayFx({ lights: fxLights, scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel }); const fx = gunFx; registerWarmup('gunplay-fx', (g) => fx.warmup(g)); }
     guard.run('gun fx', () => gunFx?.update(dt));
     guard.run('face light', () => ui.cinema.lightFaces(fxLights, renderer.toneMappingExposure)); // cutscenes light faces with the idle pool
@@ -2313,7 +2318,7 @@ async function main() {
     guard.run('ground items', () => groundItems?.update());
     guard.run('burden', () => carryLoad(playing ? dt : 0));
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z)) crowdFeed.push(a as never); for (const a of sim.peds) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     prof.mark('combat bodies+fx+crowd');
     checkSize(); // no layout read per frame: DPR only, plus a 2 s off-frame size probe
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
