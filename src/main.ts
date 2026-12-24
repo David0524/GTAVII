@@ -92,6 +92,7 @@ import { Steam } from './render/Steam';
 import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } from './render/cloudShade';
 import { cloudCover, cloudsFor, hazeAt, mistAt, type Clouds } from './world/air';
 import { attachHaze, updateHaze } from './render/haze';
+import { STEAM_VENTS } from './world/steamVents';
 import { mirrorSky } from './render/WetReflections';
 import { registerSection } from './save/schema';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
@@ -347,6 +348,7 @@ async function main() {
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
     sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles()]);
+    (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));
   // AI traffic: visual-only instanced cars fed from sim.vehicles. Real headlight spots only on High/Ultra:

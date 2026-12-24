@@ -1,6 +1,6 @@
 # Weather and baked light: one branch for engine
 
-`claude/weather-74` holds engine d8ce430f, `claude/baked-light-74` at dce12af6 (with vegetation 83bb74aa and exteriors' fronts in it) and all
+`claude/weather-74` holds engine 654e2fa9, `claude/baked-light-74` at dc332c0f (with vegetation 83bb74aa and exteriors' fronts in it) and all
 of weather. The five conflicts are solved on it. What it draws: `docs/WEATHER.md`.
 
 ## What was decided in the merge
@@ -22,8 +22,8 @@ of weather. The five conflicts are solved on it. What it draws: `docs/WEATHER.md
 ## For engine to do
 - Street lamps: 170 is agreed by baked light, weather and oversight, and is what this branch has.
 - Audio request 29, once audio's branch is in: `audio.setSteamVents(STEAM_VENTS, steamAmount)` next to `followWeather`.
-- Sim: no parked car within about 4 m of the two stacks in `STEAM_VENTS`.
+- Sim (`claude/nice-sagan-2jh4m2` at 4de0c3f8): `setRain` and `setKerbBlocks` are already called here, as optional calls; they work once sim is in.
 - The pictures use `?look=hdr&sun=1.5&daylook=1&adapt=2`; which of these become the default is engine's and baked light's decision.
 
 ## Not measured
-GPU times (PERF has the list). How often a passing cloud makes the baked light remix.
+GPU times (PERF has the list).
