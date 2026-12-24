@@ -50,7 +50,7 @@ const MID_ERR = typeof location !== 'undefined' && location.search.includes('mid
 const FAR_TRIS = typeof location !== 'undefined' && location.search.includes('fartris=') ? +new URLSearchParams(location.search).get('fartris')! : 300;
 import { CROWD_KITS } from '../wardrobe/kits';
 import { shadowWarm } from '../render/shadowWarm';
-import { readyGarmentData } from '../build/rbGarment';
+import { ensureKits, readyGarment, readyGarmentData } from '../build/rbGarment';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
 import type { ArchetypeRegistry } from '../archetypes';
 import { releaseMesh, releaseObject } from '../render/release';
@@ -318,6 +318,8 @@ export class CrowdRenderer {
   private registry: ArchetypeRegistry | null;
   private nearLod: number;
   private kits = false;
+  /** near people's draped clothes as meshes of their own, with maps (?flatkits: merged into the body, shape only) */
+  private cloth = !(typeof location !== 'undefined' && location.search.includes('flatkits'));
 
   private planArch: (string | undefined)[] = [];
   private planCache = new Map<string, number[]>();
@@ -520,7 +522,7 @@ export class CrowdRenderer {
     const post = (head: HeadAsset | null) => {
       if (this.agents.get(id0) !== st || !st.pending || st.req !== req) return; // left the ring, or asked again meanwhile
       st.head = head; st.pendingAt = performance.now();
-      this.worker!.postMessage({ type: 'build', id: OLD_NEAR_ID ? a.id : id0, seed, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+      this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: OLD_NEAR_ID ? a.id : id0, seed, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
     if (!this.heads) { post(null); return; }
     const used = new Set<string>();
@@ -550,6 +552,11 @@ export class CrowdRenderer {
       return;
     }
     if (m.type !== 'built') return;
+    // draped clothes are drawn with their own maps: they load first (the body came without any clothes in it)
+    if (m.outfit?.modelled && !readyGarment(m.outfit.modelled.id)) {
+      if (m.kitAsked) { this.cloth = false; const s = this.agents.get(m.id); if (s) { s.pending = false; s.upgrading = false; s.retryAt = performance.now() + 5000; } console.warn(`characters: near ring: kit ${m.outfit.modelled.id} did not load; clothes without maps from now on`); return; }
+      m.kitAsked = true; void ensureKits([m.outfit.modelled.id]).then(() => this.onWorker(m)); return;
+    }
     // the authored hair for this style starts loading now: the next near ped with it gets it (build/hairMap.ts)
     if (NPC_MH_HAIR && m.appearance) { const hid = mhHairFor(m.appearance.hair.style, m.appearance.sex < 0.5, !!m.outfit?.glasses); if (hid) requestMhHair(hid); }
     const st = this.agents.get(m.id);
@@ -714,7 +721,7 @@ export class CrowdRenderer {
             if (n0 < max0) {
               st.upgrading = true;
               const head = st.head;
-              this.worker!.postMessage({ type: 'build', id: a.id, seed: st.seed, archetype: a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+              this.worker!.postMessage({ type: 'build', cloth: this.cloth, id: a.id, seed: st.seed, archetype: a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
             }
           }
           st.near.object.position.set(a.x, a.y, a.z);

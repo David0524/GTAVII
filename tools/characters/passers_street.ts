@@ -31,18 +31,18 @@ const shoot = async (path: string) => {
 };
 const ids = arg('ids', '1,2,3').split(','), views = arg('views', 'front,side,back').split(','), mv = +arg('move', '0'), rt = +arg('right', '0');
 const at = await page.evaluate(async ([ids, mv, rt]) => {
-  const T = (window as any).__T74, p = T.player.pos ?? T.player.position, h = (T.player.heading ?? 0) as number, f = T.characters ?? T.factory, out: number[][] = []; T.player.teleport(p.x, p.y + 0.5, p.z); await new Promise((r) => setTimeout(r, 6000));
+  const T = (window as any).__T74; while (!T.chars) await new Promise((r) => setTimeout(r, 500)); const p = T.player.pos ?? T.player.position, h = (T.player.heading ?? 0) as number, f = T.chars, out: number[][] = []; T.player.teleport(p.x, p.y + 0.5, p.z); await new Promise((r) => setTimeout(r, 6000));
   const y = p.y, cx = p.x - Math.sin(h) * (2.5 + mv) + Math.cos(h) * rt, cz = p.z - Math.cos(h) * (2.5 + mv) - Math.sin(h) * rt, chars: any[] = [];
   for (let i = 0; i < ids.length; i++) {
-    const d = (i - (ids.length - 1) / 2) * 1.6, c = await f.spawnAsync(T.scene, /^char/.test(ids[i]) ? { seed: 1, hero: ids[i] } : { seed: +ids[i] }); c.object.position.set(cx + Math.cos(h) * d, y, cz - Math.sin(h) * d); c.object.rotation.y = h; chars.push(c); out.push([c.object.position.x, y, c.object.position.z, h]);
+    const d = (i - (ids.length - 1) / 2) * 1.6, c = await f.spawnAsync(T.scene, /^char/.test(ids[i]) ? { seed: 1, hero: ids[i] } : { seed: +ids[i] }); { const X = cx + Math.cos(h) * d, Z = cz - Math.sin(h) * d, g = T.surfaceAt?.(X, Z, y + 1); c.object.position.set(X, typeof g === 'number' ? g : g?.y ?? y, Z); } c.object.rotation.y = h; chars.push(c); out.push([c.object.position.x, c.object.position.y, c.object.position.z, h]);
   }
-  let t = performance.now(); const tick = () => { const n = performance.now(), dt = Math.min(0.1, (n - t) / 1000); t = n; for (const c of chars) { c.setLocomotion?.({ speed: 0, gait: 'idle' }); c.update(dt); } requestAnimationFrame(tick); }; tick(); return out;
+  (window as any).__passers = chars; let t = performance.now(); const tick = () => { const n = performance.now(), dt = Math.min(0.1, (n - t) / 1000); t = n; for (const c of chars) { c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: h, mode: 'walk' }); c.update(dt); } requestAnimationFrame(tick); }; tick(); return out;
 }, [ids, mv, rt] as [string[], number, number]);
 console.log(JSON.stringify(at)); await page.waitForTimeout(+arg('stand', '15000'));
 const A: Record<string, [number, number, number]> = { front: [0, 2.9, 1.05], side: [90, 2.9, 1.05], back: [180, 2.9, 1.05], quarter: [35, 2.9, 1.05], close: [20, 1.15, 1.42] };
 for (let i = 0; i < ids.length; i++) for (const v of views) {
   const [a, d, up] = A[v], [x, y, z, h] = at[i], k = h + (a * Math.PI) / 180; // (seen along the way it faces: the camera looks back at it)
   // the others stand aside for a side view
-  await page.evaluate(([X, Y, Z, yaw]) => (window as any).__T74.setCamera(X, Y, Z, yaw, 0), [x + Math.sin(k) * d, y + up, z + Math.cos(k) * d, (k * 180) / Math.PI]); await page.waitForTimeout(+arg('wait', '5000')); await shoot(`${out}_${ids[i]}_${v}.png`);
+  await page.evaluate(([X, Y, Z, yaw, n]) => { (window as any).__passers.forEach((c: any, j: number) => { c.object.visible = j === n; }); (window as any).__T74.setCamera(X, Y, Z, yaw, 0); }, [x + Math.sin(k) * d, y + up, z + Math.cos(k) * d, (k * 180) / Math.PI, i]); await page.waitForTimeout(+arg('wait', '5000')); await shoot(`${out}_${ids[i]}_${v}.png`);
 }
 console.log('done'); await browser.close(); kill(); process.exit(0);

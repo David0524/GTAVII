@@ -405,7 +405,7 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       const h = jp('thigh_l'), cl = jp('clavicle_r'), ua = jp('upperarm_r');
       const col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
       const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
-      const clothOff = 0.017 + (ctx.outfit.outer ? 0.014 : 0), AZ = 0.72, by = h[1] + 0.05, bag = tr.at(by, AZ, clothOff + 0.034);
+      const clothOff = 0.017 + (ctx.outfit.outer ? 0.014 : 0), AZ = 0.5, by = h[1] + 0.05, bag = tr.at(by, AZ, clothOff + 0.034);
       bagModel(mb, bag, [Math.cos(AZ), 0, -Math.sin(AZ)], [0, 1, 0], [Math.sin(AZ), 0, Math.cos(AZ)], 0.1, 0.075, 0.03, col, JI.pelvis, { flap: col, lod: ctx.lod });
       // the strap: a loop from the bag up across the chest, over the shoulder and down the back, drawn taut and kept outside the clothed torso
       const top: V3 = [(cl[0] + ua[0]) / 2, ua[1] + 0.096, ua[2] - 0.015], N = ctx.lod === 0 ? 48 : 20, M = N >> 1, ty = by + 0.075;
@@ -418,6 +418,7 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       for (let k = 0; k < 240; k++) for (let i = 1; i < N; i++) {
         if (i === M) continue; const p = path[i], q = path[i - 1], r = path[i + 1];
         for (let c = 0; c < 3; c++) p[c] = (q[c] + r[c]) / 2;
+        { const u = (N - i) / (N - M); if (i > M && u > 0.25) p[2] = Math.min(p[2], tr.center[1] - 0.03); } // (its back half stays behind her: drawn taut it slipped round to the front)
         if (p[1] > ua[1] + 0.03) continue; // (up there the torso's map runs into the neck)
         const dx = p[0] - tr.center[0], dz = p[2] - tr.center[1], s = tr.at(p[1], Math.atan2(dx, dz), clothOff), R = Math.hypot(s[0] - tr.center[0], s[2] - tr.center[1]), d = Math.hypot(dx, dz);
         if (d < R) { p[0] = s[0]; p[2] = s[2]; }

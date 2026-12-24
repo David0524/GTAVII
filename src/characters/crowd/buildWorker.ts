@@ -88,11 +88,16 @@ self.onmessage = async (e: MessageEvent) => {
       const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? outfit.tie : null;
       return f ? lin(f.color) : null;
     } } } : {};
+    // a kit near the camera is a mesh of its own with its folds and weave (the Character fits it, as it does the leads'); merged into the body's
+    // mesh it kept only its shape: clay (the look critic, integration's review). m.cloth: the tier draws them so
+    const own = !!(kc && kg && m.cloth && m.lod <= 1);
+    if (own) outfit.modelled = { id: kc!.id, keep: kc!.keep, style: kc!.style } as never;
+    const worn = own ? { mhHide: kg!.hide, hung: !!kg!.hung, openNeck: kg!.meta.hang !== undefined, keepSlots: kc!.keep, keepShape: true } : kit;
     // (near-ring peds: card hair only, no strand LOD: perf, High heap). A generated head whose style has an authored hair the
     // main thread has loaded (m.mhHairs): ours keeps facial hair, brows and lashes, the Character adds the authored scalp
     const hid = mhHairFor(appearance.hair.style, appearance.sex < 0.5, !!outfit.glasses), mh = !fit && m.lod <= 1 && !!hid && (m.mhHairs ?? []).includes(hid);
     const mho = mh ? { noScalpHair: true, keepShape: true } : {};
-    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.01 /* as Character's ICT_BAND */, neckPull: { ringR: fit.ringR, axis: fit.neckAxis } } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, ...mho, noStrands: true });
+    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...worn, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.01 /* as Character's ICT_BAND */, neckPull: { ringR: fit.ringR, axis: fit.neckAxis } } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...worn, ...mho, noStrands: true });
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     const head = fit ? { joints: Float32Array.from(shape.joints), neck: neckProfileData(asm.fitBody?.pos ?? shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) } : null;

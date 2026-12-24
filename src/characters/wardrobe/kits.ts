@@ -10,7 +10,10 @@ import { lin } from '../build/garments';
 
 export interface KitChoice { id: string; keep: number[]; style: GarmentStyle }
 /** every kit the crowd may use (the factory preloads their geometry) */
-export const CROWD_KITS = ['mh_uniform_patrol', 'mh_nick_suit', 'mh_teddy_suit', 'mh_teddy_sportcoat', 'mh_teddy_shirtsleeves', 'mh_delphine_dress', 'mh_delphine_coat', 'mh_delphine_suit', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks', 'mh_women_jacket_skirt', 'mh_women_knit_jacket_skirt'];
+export const CROWD_KITS = ['mh_uniform_patrol', 'mh_delphine_suit', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks',
+  // draped (hungKit)
+  'mh_teddy_khaki', 'mh_nick_navy', ...['longshirt', 'longshirt_tie', 'rolled', 'shirt_tie', 'shirt_out', 'bowtie', 'polo', 'tee', 'sportcoat', 'blouson', 'cardigan', 'smock', 'overcoat',
+    'blouse_slacks', 'blouse_skirt', 'shift', 'shirtwaist', 'cardigan_dress', 'cardigan_skirt', 'wsuit', 'wcoat', 'wcoat_slacks', 'wsmock', 'wsmock_slacks'].map((k) => `mh_h_${k}`)];
 
 /**
  * Uniform kits (docs/plans/characters_uniform_kits.md, police and guard first): the shirt-and-trousers kits (CC0 Toigo /
@@ -61,7 +64,7 @@ export function hungKit(o: Outfit, sex: number): KitChoice | null {
 }
 /** knits and tops cut close stay on their own kits; blouses, day dresses and plain dresses are draped (tools/characters/drape/women.py) */
 function hungWomen(o: Outfit): KitChoice | null {
-  const kit = (id: string, skirt = 1): KitChoice => ({ id, keep: [], style: skirt ? { skirt } : {} });
+  const kit = (id: string, skirt = 1): KitChoice => ({ id, keep: [], style: skirt ? { skirt } : { flare: Math.max(0.012, o.bottom.flare) } }); // (slacks open to the hem as the outfit says, and clear the instep)
   // ?hungw=<kit>: every woman in it (fit on many builds)
   const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hungw') : null; if (want) return kit(want, /slacks/.test(want) ? 0 : 1);
   const outer = o.outer?.kind, legs = o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans', skirted = o.dress || o.bottom.kind === 'skirt';
@@ -71,7 +74,7 @@ function hungWomen(o: Outfit): KitChoice | null {
   if ((outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') && skirted) return kit('mh_h_wsuit');
   if (outer) return null;
   if (o.dress) return o.top.kind === 'dressShirt' || o.top.collar === 'spread' ? kit('mh_h_shirtwaist') : kit('mh_h_shift');
-  if (!['blouse', 'dressShirt', 'printShirt', 'workShirt', 'shell'].includes(o.top.kind)) return null;
+  if (!['blouse', 'dressShirt', 'printShirt', 'workShirt', 'shell', 'knitPolo', 'tee'].includes(o.top.kind)) return null; // (polos and tees too: their old separates had a mottled skirt to the ankle, where in 1973 none of 12 counted reached the calf: crowd)
   if (o.bottom.kind === 'skirt') return kit('mh_h_blouse_skirt');
   return o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans' ? kit('mh_h_blouse_slacks', 0) : null;
 }
