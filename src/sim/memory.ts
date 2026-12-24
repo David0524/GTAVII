@@ -60,7 +60,7 @@ export class Memory {
     const S = this.S, b = this.blockAt(x, z);
     if (b >= 0) {
       const m = this.blocks.get(b) ?? { score: 0, t: S.t, last: kind, lastT: S.t };
-      m.score = this.decayed(m) + (kind === 'bumped' ? 0 : WEIGHT[kind]); // (brushing past people on a packed sidewalk is between the two of them, not the block's business) m.t = S.t; m.last = kind; m.lastT = S.t;
+      m.score = this.decayed(m) + (kind === 'bumped' ? 0 : WEIGHT[kind]); m.t = S.t; m.last = kind; m.lastT = S.t; // (brushing past people on a packed sidewalk is between the two of them, not the block's business)
       this.blocks.set(b, m);
     }
     const r = opts.witnessR ?? WITNESS_R[kind];
