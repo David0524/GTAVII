@@ -61,4 +61,8 @@ export function measure(T: any): Sample {
 }
 /** The crowd near the lens a second apart: those who were walking and did not move. */
 (window as any).__cineCrowd = () => { const T = (window as any).__T74, e = T.ui.cinema.cam?.position, out: Record<string, number[]> = {}; if (!e || !T.sim) return out; for (const p of T.sim.peds ?? []) if (Math.hypot(p.x - e.x, p.z - e.z) < 45) out[p.id] = [p.x, p.z, Math.hypot(p.vx ?? 0, p.vz ?? 0)]; return out; };
+/** The speaker's mouth over the last moments of play: how far its shapes travel (characters' faceWeights). null: a head that can't move yet. */
+(window as any).__cineMouth = () => { const T = (window as any).__T74, c = T.ui.cinema, tl = c.tl, l = tl.lines.find((q: any) => q.t0 <= c.t && c.t < q.t1), cast = c.scene.cast ?? {}; if (!l?.speakerId) return undefined;
+  const id = tl.actorIds.find((q: string) => q === l.speakerId || cast[q]?.cast === l.speakerId); if (!id) return undefined; const w = c.host.actors.body?.(id)?.faceWeights as Record<string, number> | null | undefined; if (!w) return null;
+  return ['jawOpen', 'mouthFunnel', 'mouthPucker', 'mouthLowerDown_L', 'mouthPress_L'].reduce((n, k) => n + (w[k] ?? 0), 0); };
 (window as any).__cineCheck = () => measure((window as any).__T74);

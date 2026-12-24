@@ -109,6 +109,8 @@ const part = cast.startsWith('npc.') ? partOf(cast, [...live.values()].map((q) =
       if (jw) { try { const q = jw.call(a.ch, name, v); if (Number.isFinite(q.y)) return [q.x, q.y, q.z]; } catch { /* no such bone */ } }
       const p = a.ch.object.position; return [p.x, p.y + 1.62, p.z];
     },
+    /** the body itself (the check rig reads its face) */
+    body(id: string) { return live.get(id)?.ch ?? null; },
     skin(id) { return (live.get(id)?.ch as unknown as { appearance?: { skin?: { tone?: string } } } | undefined)?.appearance?.skin?.tone; },
     update(dt) { for (const a of live.values()) a.ch.update(dt); },
     /** Debug (capture rig): where each cast body is and whether it has anything to draw. */

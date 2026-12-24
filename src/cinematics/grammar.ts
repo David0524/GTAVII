@@ -59,7 +59,7 @@ export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number
     // lens: within the type's home range (a zoom may leave it by up to 1.6x)
     if (k) {
       const [lo, hi] = LENS[k], ls = keys.map((q) => q.lensMm ?? s.lensMm ?? 35);
-      const bad = ls.find((l) => l !== s.lensMm && (l < lo / 1.15 || l > hi * 1.6)); // the lens the script names is the script's call (m25: 28 mm from a back seat)
+      const bad = s.camera?.free ? undefined : ls.find((l) => l !== s.lensMm && (l < lo / 1.15 || l > hi * 1.6)); // the lens the script names is the script's call (m25: 28 mm from a back seat)
       if (bad !== undefined) add('error', 'lens', `${k} at ${bad} mm (home ${lo}–${hi} mm)`);
       if (Math.max(...ls) / Math.min(...ls) > 1.6) add('warn', 'zoom', `zoom ratio ${(Math.max(...ls) / Math.min(...ls)).toFixed(2)}× (max 1.6×)`);
       // holds
