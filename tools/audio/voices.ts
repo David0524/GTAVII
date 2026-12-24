@@ -48,7 +48,7 @@ const FFMPEG = ffmpegPath as unknown as string;
 if (!FFMPEG || !existsSync(FFMPEG)) bail('ffmpeg-static has no binary for this platform');
 const SR_TTS: number = espeak.get_samplerate();
 /** Voice banks: sample rate, the longest bank (s) and the silence between lines (s). */
-const BANK_SR = 16000, BANK_MAX = 360, BANK_GAP = 0.15; // 360 s for both sets (oversight: keep headroom under 400 files with both shipping)
+const BANK_SR = 16000, BANK_MAX = 380, BANK_GAP = 0.15; // 380 s for both sets (oversight: keep headroom under 400 files with both shipping)
 import { BANK_MARK_AT, BANK_LEAD, bankMarker } from '../../src/audio/dialogue/bankMarker';
 const VOL_DB: Record<string, number> = { soft: -3, medium: 0, loud: 2 };
 /** Dispatch fragment order inside a register (0 template words, then 1 one-word fills, then 2 the rest). */

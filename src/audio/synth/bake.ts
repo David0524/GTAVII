@@ -61,6 +61,29 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     for (let k = 0; k < 4; k++) modal(o, sr, r, r.range(0.25, 0.9), [[r.range(1800, 4000), 0.02, r.range(0.04, 0.12)]], 0.0005);
     return fadeOut(normalize(o, 0.8), sr);
   } },
+  // Fights (world/fights.ts). A punch is a dull thing: weight and cloth, with a little skin on top.
+  /** To the body: ribs and a jacket. */
+  'fight.body': { variants: 6, dur: 0.32, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.32, sr), lp = new OnePole(r.range(480, 700), sr), bp = new Biquad().set('bp', r.range(900, 1300), 0.8, sr); for (let i = 0; i < o.length; i++) { const t = i / sr, n = r.bi(); o[i] = lp.lp(n) * Math.min(1, t / 0.002) * Math.exp(-t / 0.022) * 2.6 + bp.run(n) * Math.exp(-t / 0.009) * 0.5; }
+    modal(o, sr, r, 0, [[r.range(72, 100), 0.05, 0.9], [r.range(150, 200), 0.03, 0.5]], 0.004); cloth(r, o, sr, 0.01, 0.16, 0.35); return fadeOut(normalize(o, 0.85), sr);
+  } },
+  /** To the head: harder, shorter, knuckles on bone. */
+  'fight.head': { variants: 6, dur: 0.24, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.24, sr), bp = new Biquad().set('bp', r.range(1500, 2100), 0.9, sr), lp = new OnePole(800, sr); for (let i = 0; i < o.length; i++) { const t = i / sr, n = r.bi(); o[i] = bp.run(n) * Math.exp(-t / 0.007) * 1.5 + lp.lp(n) * Math.min(1, t / 0.001) * Math.exp(-t / 0.014) * 1.9; }
+    modal(o, sr, r, 0, [[r.range(110, 150), 0.03, 0.7], [r.range(420, 560), 0.014, 0.6], [r.range(950, 1200), 0.008, 0.35]], 0.0015); return fadeOut(normalize(o, 0.85), sr);
+  } },
+  /** Caught on the forearms: a slap of sleeve, no weight behind it. */
+  'fight.block': { variants: 4, dur: 0.26, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.26, sr); hit(o, sr, r, 0, 0.8, 1300); modal(o, sr, r, 0, [[r.range(180, 240), 0.02, 0.5]], 0.002); cloth(r, o, sr, 0, 0.2, 1.1); return fadeOut(normalize(o, 0.7), sr);
+  } },
+  /** An arm through the air: soft, more felt than heard. */
+  'fight.swing': { variants: 5, dur: 0.24, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.24, sr), bp = new Biquad(), pk = r.range(0.09, 0.12); for (let i = 0; i < o.length; i++) { const t = i / sr, e = Math.exp(-(((t - pk) / 0.035) ** 2)); if (i % 32 === 0) bp.set('bp', 320 + 620 * e, 1.1, sr); o[i] = bp.run(r.bi()) * e; } return fadeOut(normalize(o, 0.5), sr);
+  } },
+  /** Two fists in a coat: the seams take it. */
+  'fight.grab': { variants: 4, dur: 0.55, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.55, sr); hit(o, sr, r, 0, 0.45, 1000); hit(o, sr, r, r.range(0.05, 0.09), 0.35, 1100); cloth(r, o, sr, 0, 0.24, 1.5); cloth(r, o, sr, 0.2, 0.32, 1.1); return fadeOut(normalize(o, 0.65), sr);
+  } },
   // Crashes, in layers mixed by how hard (vehicles/carEvents.ts): the shells meeting, the sheet metal folding, what comes loose.
   /** Two car bodies (or one and a wall) meeting: a deep, short thud with the panels' boom behind it. */
   'crash.thud': { variants: 4, dur: 0.9, bake: (s, sr) => {

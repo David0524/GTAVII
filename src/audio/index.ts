@@ -36,6 +36,7 @@ import { DialogueSystem, runAudioSleepers, type Script } from './dialogue/dialog
 import { VoiceLibrary } from './dialogue/voiceLibrary';
 import { GrandCentral } from './world/grandCentral';
 import { FootChase } from './world/chase';
+import { Fights } from './world/fights';
 import { Dogs } from './world/dogs';
 import { Rng } from './worklets/dsp';
 import { readChunk, type ChunkData } from '../shared/chunkFormat';
@@ -154,6 +155,7 @@ export class AudioSystem {
     const radio = new RadioSystem(env, stations);
     const dlg = new DialogueSystem(env, this.baseUrl); dlg.contentEnabled = this.useContent;
     env.whisperingArch = () => !!this.grandCentral?.whispering;
+    this.fights = new Fights(env, (x, z, open) => this.hydrant(x, z, open));
     this.chase = new FootChase(env, () => dlg.sceneHold(0.3)); if (this.gpBound) this.bindChase(this.gpBound);
     this.grandCentral = new GrandCentral(env, (pool, c, at, far) => dlg.barkFrom(pool, c, at, 'pa.grand_central', false, undefined, far ? 'pa_far' : 'pa'),
       (text, at, far) => dlg.bark(text, at, 'pa.grand_central', false, 'flat', null, far ? 'pa_far' : 'pa'), () => { void this.voiceLib?.preloadSpeakers(['pa.grand_central']); });
@@ -537,9 +539,9 @@ export class AudioSystem {
 
   /** Footstep from the characters' animation events (player or NPC). */
   footstep(e: Parameters<Footsteps['footstep']>[0]) { this.footsteps?.footstep(e); if (e.who === 'player') this.chase?.step(!!e.run); }
-  private chaseBound = false;
+  private chaseBound = false; private fights: Fights | null = null;
   private bindChase(gp: { on(type: string, cb: (e: any) => void): void }) {
-    if (!this.chase || this.chaseBound) return; this.chaseBound = true; this.chase.bindGameplay(gp);
+    if (!this.chase || this.chaseBound) return; this.chaseBound = true; this.chase.bindGameplay(gp); this.fights?.bindGameplay(gp);
     // Delphine's instant camera on a cop (gameplay's notice): the click and the print coming out.
     gp.on('notice', (e: { kind?: string }) => { if (e?.kind === 'evidencePhoto' || e?.kind === 'photoNothing') this.camera('instant'); });
   }
@@ -639,7 +641,7 @@ export class AudioSystem {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
       canyon: this.canyon?.state, hooves: this.hoofCount, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
-      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, dogs: this.dogs ? { ...this.dogs.stats } : null, chase: this.chase ? { ...this.chase.stats } : null, roomTone: this.roomTone ? { ...this.roomTone.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
+      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, dogs: this.dogs ? { ...this.dogs.stats } : null, chase: this.chase ? { ...this.chase.stats } : null, fights: this.fights ? { ...this.fights.stats } : null, roomTone: this.roomTone ? { ...this.roomTone.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };
   }

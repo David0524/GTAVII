@@ -1649,6 +1649,18 @@ The vehicles stream already reported all of this; audio used three of its events
 
 Not done: tyre noise by road surface. The game doesn't tell audio what is under the wheels (engine request 30).
 
+## Fights and broken street furniture (24 December)
+
+Gameplay reported every punch, block, grab, slam, fall and broken bottle, and audio played none of them. New:
+`world/fights.ts`, tested by `fights-check`, clip `shots/audio/fights.ogg` (2 m in front of the camera, home theatre).
+
+- A punch is mostly a thud under cloth: -37 dB to the body, -30 for a heavy, -45 blocked. Heads are harder and shorter.
+  The swing's air is 15 dB under the blow and arrives with it.
+- Bats, pipes, bottles and knives each sound unlike a fist; a body into a wall, a car, wood or glass sounds like it.
+- Broken street furniture (shop windows, phone booths, meters, trash cans, newsstands, mailboxes) is heard, and a broken
+  hydrant's jet starts and stops with gameplay's `geyser`.
+- No voices: grunts are left to gameplay's barks. Nobody has listened to it yet.
+
 ## Known issues / next
 - Steam vents, crowd umbrellas and awning cover wait for a call from the game (engine requests 28 and 29).
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
