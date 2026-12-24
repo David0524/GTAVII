@@ -44,6 +44,6 @@ Every camera stands on a sidewalk, a crossing, a path or a roof with a way up, i
 | A doorway looking out | a new place: No. 14's shop was laid out anew; asked interiors for their best one | 5 |
 | A taxi at the curb | W 23rd north curb about -98, -20, 14:00, seed 1974 | 1, 2, 4 |
 | A busy sidewalk at eye level | -52, -42.5 or -27, 48, 12:00 | 1, 2, 3 |
-| A wide skyline | Met Life over the park's trees with Fifth Avenue's traffic in front: -28.8, -84, 18:45 (`met1845`), or from 184 Fifth's roof (its fire escape and ladder go up there) | 1, 7 |
+| A wide skyline | Met Life over the park's trees with Fifth Avenue's traffic in front: -28.8, -74, 18:45 (`met1845`), or from 184 Fifth's roof (its fire escape and ladder go up there) | 1, 7 |
 
 Penn Station's Seventh Avenue stair railings wait for engine to cut the ground there; they are not in any of the eight views.
