@@ -28,10 +28,12 @@ const staging = new Map((fs.existsSync(path.join(W, 'content/scene_staging.json'
 const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss,comm,args', { maxBuffer: 1 << 24 }).toString().split('\n')) { const m = l.trim().match(/^(\d+)\s+(\S+)\s+(.*)$/); if (!m || !/chrom/i.test(m[2])) continue; const k = m[3].match(/--type=([a-z-]+)/)?.[1] ?? 'browser'; by[k] = (by[k] ?? 0) + Number(m[1]) / 1024; } return Math.round(Object.values(by).reduce((a, b) => a + b, 0)); } catch { return null; } };
 
 (async () => {
-  const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true });
+  // (two servers begun in the same second: one of them died, twice, and the run waited 90 s for nobody)
+  let up = false; const serve = () => { const q = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true }); q.on('exit', (c) => { if (!up) { console.log(`the server ended (${c}) before it answered; begun again`); setTimeout(() => { srv = serve(); }, 1500); } }); return q; };
+  let srv = serve();
   const kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
   const BASE = `http://localhost:${PORT}/`;
-  for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
+  for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) { up = true; break; } } catch {} await new Promise((r) => setTimeout(r, 1000)); }
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), cdp = await p.context().newCDPSession(p);
   let errs = []; p.on('pageerror', (e) => errs.push(`page: ${e.message.slice(0, 200)}`)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); else if (/^\[(mission|stage|agents|combat)\]/.test(m.text())) errs.push(`warn ${m.text().slice(0, 200)}`); });
