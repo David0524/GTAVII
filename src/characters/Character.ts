@@ -1223,7 +1223,7 @@ export class Character {
     releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
     for (const m of this.meshes) releaseMesh(m);
-    this.skeleton.dispose();
+    this.skeleton?.dispose();
     this.object.removeFromParent();
     this.listeners = {};
     void _m4;
