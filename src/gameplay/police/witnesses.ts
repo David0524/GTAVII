@@ -205,10 +205,28 @@ export class Witnesses extends Emitter<WitnessEvents> {
     const w: Witness = { ped, perp, crimes: new Set([id]), kinds: [...o.kinds], kindIds: o.kinds.map(() => id), desc, saw: true, lastSeen: [o.perp.pos[0], o.perp.pos[2]], lastSeenT: this.time, crimeAt: o.at,
       state: 'shock', t: 0, nerve: o.nerve ?? 0.8, target: null, shockFor: 0, fleeFor: 0, attempts: 0 };
     this.list.set(ped, w);
-    const pt = o.to ? this.points.get(o.to) : undefined;
+    let pt = o.to ? this.points.get(o.to) : undefined;
+    // no named point: a mission witness goes for a street call box (content: "the red police call box"), the
+    // nearest one whose straight path keeps 6 m clear of the perp, so the chase is a run and not a walk past him
+    if (!pt) {
+      // a box he can walk to in about the content's 25 s (55 m at a fast walk); wider only when there is none
+      // passes: near and clear of the perp, near even if he must pass him (still a chase), then far and clear
+      for (const [maxD, clear] of [[55, true], [55, false], [250, true], [250, false]] as const) {
+        let best: ReportPoint | undefined, bestD = Infinity;
+        for (const r of this.points.values()) {
+          if (r.broken || r.kind !== 'callbox') continue;
+          const dd = Math.hypot(r.x - p.x, r.z - p.z);
+          if (dd < 6 || dd > maxD) continue;
+          if (clear && segPointDist(p.x, p.z, r.x, r.z, o.perp.pos[0], o.perp.pos[2]) < 6) continue;
+          if (dd < bestD) { bestD = dd; best = r; }
+        }
+        if (best) { pt = best; break; }
+      }
+    }
     if (pt && !pt.broken) {
       w.target = { kind: pt.kind, id: pt.id, x: pt.x, z: pt.z }; w.state = 'toReport';
-      this.port.command(ped, { type: 'goto', x: pt.x, z: pt.z, pace: 'walk' });
+      // slippers: he can't run, but he won't wait for the light either (fh15: stood at the curb 14 m from the box until the timeout)
+      this.port.command(ped, { type: 'goto', x: pt.x, z: pt.z, pace: 'walk', urgent: true });
       this.emit('heading', { ped, to: pt.kind, id: pt.id, x: pt.x, z: pt.z });
     } else this.route(w, p);
     return w;

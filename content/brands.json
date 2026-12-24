@@ -8,7 +8,7 @@
       "category": "department store",
       "similarity": 0.75,
       "joke": "'Mercy's: have mercy on your wallet.' Every Saturday is a sale; every sale is a stampede.",
-      "art": "Red, bold slab-serif caps; a red eight-point starburst sale tag, never the five-point star. Rooftop letters with bulb outlines.",
+      "art": "Red, bold slab-serif caps; a red price ticket (arrow end, punched hole), never a star or any radial burst (the starburst read as Macy's star: Images001 fail). Rooftop letters with bulb outlines.",
       "status": "revised (was Lacy's, a one-letter swap: oversight 2 Dec)",
       "ids": [
         "biz.baxter_lowe",
@@ -24,7 +24,7 @@
       "category": "airline",
       "similarity": 0.75,
       "joke": "Jet-age goodwill: 'Pan Amity: we're friendly at 30,000 feet.'",
-      "art": "Deep sky blue and white; a meridian globe with one swept wing, never a plain banded sphere.",
+      "art": "Teal and cream; an open teal ring with one swept cream wing through it and an orange star at the tip. Never a globe, sphere or filled blue circle (the meridian globe read as Pan Am's: Images001 fail).",
       "status": "in use",
       "ids": []
     },
@@ -122,7 +122,8 @@
       "art": "Black and yellow; telegram-office lettering; two hands shaking over a lightning bolt.",
       "status": "revised (was Western Onion, a one-letter swap; before that Atlas Wire)",
       "ids": [
-        "biz.gc_atlas_wire"
+        "biz.gc_atlas_wire",
+        "int.mad.telegraph_sign"
       ],
       "livery": "Wire home. They'll forgive you."
     },
@@ -152,6 +153,195 @@
       "ids": [
         "biz.evening_dispatch"
       ]
+    },
+    {
+      "id": "brand.unanimous_cigar",
+      "real": "United Cigar Stores (the chain's Flatiron prow store)",
+      "name": "Unanimous Cigar Stores",
+      "category": "cigar store chain",
+      "similarity": 0.7,
+      "joke": "'Unanimous: everybody agrees on a good cigar.'",
+      "art": "Gold-leaf serif caps on black glass; a small seal of two crossed cigars, not the real shield.",
+      "status": "in use (interiors, Flatiron prow)",
+      "ids": [
+        "int.mad.prow_cigar_sign"
+      ]
+    },
+    {
+      "id": "brand.ambletrak",
+      "real": "Amtrak (National Railroad Passenger Corp., 1971)",
+      "name": "Ambletrak",
+      "category": "intercity passenger railroad",
+      "similarity": 0.7,
+      "joke": "'Ambletrak: we'll get you there. Eventually.'",
+      "art": "Red, white and blue arrow-ish mark drawn fresh: a single chevron, never the real 'pointless arrow'.",
+      "status": "in use (interiors Penn m09; replaces AMTRAX, a one-letter swap)",
+      "ids": []
+    },
+    {
+      "id": "brand.long_isle_railway",
+      "real": "Long Island Rail Road (LIRR)",
+      "name": "Long Isle Railway",
+      "category": "commuter railroad",
+      "similarity": 0.75,
+      "joke": "'Long Isle Railway: it's a long way to the Isle.' Boards abbreviate LI RWY.",
+      "art": "Plain sans caps on dark enamel; no MTA or LIRR keystone.",
+      "status": "in use (interiors Penn m09)",
+      "ids": []
+    },
+    {
+      "id": "brand.metroflyer",
+      "real": "Metroliner (Penn Central/Amtrak high-speed service)",
+      "name": "Metroflyer",
+      "category": "train service name",
+      "similarity": 0.7,
+      "joke": "",
+      "art": "Lettering only.",
+      "status": "in use (interiors Penn m09)",
+      "ids": []
+    },
+    {
+      "id": "brand.penn_continental",
+      "real": "Penn Central Transportation (bankrupt 1970)",
+      "name": "Penn Continental",
+      "category": "railroad (Grand Central, the West Side Yard)",
+      "similarity": 0.7,
+      "joke": "'Penn Continental: going broke in two directions.'",
+      "art": "PC-style worm logo avoided: interlocked P and C letters are out; a plain stencil wordmark.",
+      "status": "available (Grand Central signage if any; place names stay real)",
+      "ids": []
+    },
+    {
+      "id": "brand.standard_electrotime",
+      "real": "Standard Electric Time Co. (station clocks)",
+      "name": "Standard Electro-Time",
+      "category": "clock maker",
+      "similarity": 0.75,
+      "joke": "",
+      "art": "Small maker's name on the dial.",
+      "status": "in use (interiors Penn clock)",
+      "ids": []
+    },
+    {
+      "id": "brand.old_crony",
+      "real": "Old Crow (Kentucky bourbon)",
+      "name": "Old Crony",
+      "category": "bourbon whiskey",
+      "similarity": 0.7,
+      "joke": "'Old Crony: the friend who never leaves.'",
+      "art": "Black label, a seated old gent in a frock coat; no crow.",
+      "status": "in use (interiors goods atlas; replaces OLD CROWBAR, which contains the whole real mark)",
+      "ids": []
+    },
+    {
+      "id": "brand.glenfuddle",
+      "real": "Glenfiddich (single malt Scotch)",
+      "name": "Glenfuddle",
+      "category": "Scotch whisky",
+      "similarity": 0.7,
+      "joke": "",
+      "art": "Triangular bottle allowed; a stag is out, a heron instead.",
+      "status": "in use (interiors goods atlas)",
+      "ids": []
+    },
+    {
+      "id": "brand.del_vista",
+      "real": "Del Monte (canned fruit and vegetables)",
+      "name": "Del Vista",
+      "category": "canned goods",
+      "similarity": 0.7,
+      "joke": "",
+      "art": "Red shield-free label; a small hillside vista.",
+      "status": "in use (interiors goods atlas)",
+      "ids": []
+    },
+    {
+      "id": "brand.bustle_brogues",
+      "real": "Buster Brown (children's shoes)",
+      "name": "Bustle Brogues",
+      "category": "shoe store",
+      "similarity": 0.7,
+      "joke": "",
+      "art": "Lettering only; no boy-and-dog mascot.",
+      "status": "in use (interiors goods atlas)",
+      "ids": []
+    },
+    {
+      "id": "brand.ketchwell",
+      "real": "(condiments: original)",
+      "name": "Ketchwell",
+      "category": "ketchup",
+      "similarity": null,
+      "joke": "",
+      "art": "No keystone label.",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.emberly",
+      "real": "(marshmallows: original)",
+      "name": "Emberly",
+      "category": "marshmallows / camp foods",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original (replaces CAMPFIRE, a real marshmallow brand)",
+      "ids": []
+    },
+    {
+      "id": "brand.corn_crunchies",
+      "real": "(cereal: original)",
+      "name": "Corn Crunchies",
+      "category": "breakfast cereal",
+      "similarity": null,
+      "joke": "",
+      "art": "No captain mascot.",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.zephyrtone",
+      "real": "(radios/TV: original)",
+      "name": "Zephyrtone",
+      "category": "radios and televisions",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.radiolux",
+      "real": "(radios: original)",
+      "name": "Radiolux",
+      "category": "radios",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.snapwell",
+      "real": "(cameras: original)",
+      "name": "Snapwell",
+      "category": "cameras and film",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.fleetshoe",
+      "real": "(shoes: original)",
+      "name": "Fleetshoe",
+      "category": "shoes",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
     },
     {
       "id": "brand.lucky_quarter",
@@ -259,13 +449,24 @@
       "livery": "The pause that never ends"
     },
     {
+      "id": "brand.tv_glued",
+      "real": "TV Guide",
+      "name": "TV Glued",
+      "category": "magazine (weekly TV listings)",
+      "similarity": 0.75,
+      "joke": "'TV Glued: what's on, and why you're still on the couch.'",
+      "art": "Digest-size weekly, 25 cents. Logo is black rounded letters inside a drawn TV-screen outline on a mustard-yellow cover; never a red box logo, never a white-on-red nameplate.",
+      "status": "available",
+      "ids": []
+    },
+    {
       "id": "brand.pep_up",
       "real": "Pepsi-Cola",
       "name": "Pep-Up Cola",
       "category": "soda",
       "similarity": 0.7,
       "joke": "'Pep-Up: for the generation that's still awake.'",
-      "art": "Red, white and blue split circle with a lightning stripe.",
+      "art": "Orange-and-cream sunburst bottle cap with a white lightning stripe; clear glass bottle, orange painted label, 'EST. 1931'. Never red-white-blue, never a split circle, never a red bottle or a script logo (3 Dec trademark check).",
       "status": "available",
       "ids": []
     },
@@ -323,7 +524,9 @@
       "joke": "'Nadine's Infamous: the frank they talk about.'",
       "art": "Green and yellow sign, drawn fresh.",
       "status": "available",
-      "ids": []
+      "ids": [
+        "shop.penn_nadine_franks"
+      ]
     },
     {
       "id": "brand.hoarder_hart",
@@ -1082,9 +1285,9 @@
       ]
     },
     {
-      "id": "brand.herald_square_newsstand",
+      "id": "brand.herald_square_newsstand_sidewalk_kiosk",
       "real": "(original)",
-      "name": "Herald Square newsstand",
+      "name": "Herald Square newsstand (sidewalk kiosk)",
       "category": "newsstand",
       "similarity": null,
       "joke": "",
@@ -1131,6 +1334,123 @@
       "status": "original",
       "ids": [
         "shop.gun_shop_38"
+      ]
+    },
+    {
+      "id": "brand.herald_square_station_newsstand",
+      "real": "(original)",
+      "name": "Herald Square station newsstand",
+      "category": "newsstand",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.newsstand_herald_mezz"
+      ]
+    },
+    {
+      "id": "brand.herald_square_token_booth",
+      "real": "(original)",
+      "name": "Herald Square token booth",
+      "category": "token_booth",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.token_booth_herald"
+      ]
+    },
+    {
+      "id": "brand.hotel_pennsylvania_cigar_counter",
+      "real": "(original)",
+      "name": "Hotel Pennsylvania cigar counter",
+      "category": "newsstand",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.pennsylvania_cigar"
+      ]
+    },
+    {
+      "id": "brand.penn_station_concourse_newsstand",
+      "real": "(original)",
+      "name": "Penn Station concourse newsstand",
+      "category": "newsstand",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.penn_concourse_news"
+      ]
+    },
+    {
+      "id": "brand.penn_station_eighth_avenue_newsstand",
+      "real": "(original)",
+      "name": "Penn Station Eighth Avenue newsstand",
+      "category": "newsstand",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.penn_8th_news"
+      ]
+    },
+    {
+      "id": "brand.penn_station_ind_token_booth",
+      "real": "(original)",
+      "name": "Penn Station IND token booth",
+      "category": "token_booth",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.token_booth_penn"
+      ]
+    },
+    {
+      "id": "brand.penn_station_concourse_coffee_shop",
+      "real": "(original)",
+      "name": "Penn Station concourse coffee shop",
+      "category": "diner",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.penn_coffee"
+      ]
+    },
+    {
+      "id": "brand.arden_lobby_bar",
+      "real": "(original)",
+      "name": "Arden lobby bar",
+      "category": "bar",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.arden_lobby_bar"
+      ]
+    },
+    {
+      "id": "brand.velvet_moon_concession_stand",
+      "real": "(original)",
+      "name": "Velvet Moon concession stand",
+      "category": "concession",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.velvet_moon_concession"
       ]
     },
     {
@@ -1198,6 +1518,396 @@
       "art": "",
       "status": "original",
       "ids": []
+    },
+    {
+      "id": "brand.manhattan_now",
+      "real": "(original)",
+      "name": "Manhattan Now",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.prize_fight",
+      "real": "(original)",
+      "name": "Prize Fight",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.tele_week",
+      "real": "(original)",
+      "name": "Tele-Week",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.the_picture_monthly",
+      "real": "(original)",
+      "name": "The Picture Monthly",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.gotham_nights",
+      "real": "(original)",
+      "name": "Gotham Nights",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.speed_spark",
+      "real": "(original)",
+      "name": "Speed & Spark",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.casebook_detective",
+      "real": "(original)",
+      "name": "Casebook Detective",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.good_hearth",
+      "real": "(original)",
+      "name": "Good Hearth",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.screen_whispers",
+      "real": "(original)",
+      "name": "Screen Whispers",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.ballpark",
+      "real": "(original)",
+      "name": "Ballpark",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.stargazer",
+      "real": "(original)",
+      "name": "Stargazer",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.the_saturday_courier",
+      "real": "(original)",
+      "name": "The Saturday Courier",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.shop_bench",
+      "real": "(original)",
+      "name": "Shop & Bench",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.rod_creel",
+      "real": "(original)",
+      "name": "Rod & Creel",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.true_confidences",
+      "real": "(original)",
+      "name": "True Confidences",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.nest_egg",
+      "real": "(original)",
+      "name": "Nest Egg",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.gloss",
+      "real": "(original)",
+      "name": "Gloss",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.mechanix_monthly",
+      "real": "(original)",
+      "name": "Mechanix Monthly",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.brightwell_novelty_co",
+      "real": "(original)",
+      "name": "Brightwell Novelty Co.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.cottontail_plush_co",
+      "real": "(original)",
+      "name": "Cottontail Plush Co.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.gemini_model_rockets",
+      "real": "(original)",
+      "name": "Gemini Model Rockets",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.maple_leaf_doll_corp",
+      "real": "(original)",
+      "name": "Maple Leaf Doll Corp.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.merriweather_dolls",
+      "real": "(original)",
+      "name": "Merriweather Dolls",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.paragon_puzzle_co",
+      "real": "(original)",
+      "name": "Paragon Puzzle Co.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.halyard_sporting_goods",
+      "real": "(original)",
+      "name": "Halyard Sporting Goods",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.pinwheel_games",
+      "real": "(original)",
+      "name": "Pinwheel Games",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.ridgeway_hobby_kits",
+      "real": "(original)",
+      "name": "Ridgeway Hobby Kits",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.starling_trains_inc",
+      "real": "(original)",
+      "name": "Starling Trains Inc.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.pewter_drum_toys",
+      "real": "(original)",
+      "name": "Pewter Drum Toys",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
+    },
+    {
+      "id": "brand.whirligig_mfg_co",
+      "real": "(original)",
+      "name": "Whirligig Mfg. Co.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.dir_toy"
+      ]
     },
     {
       "id": "brand.hartwell_arms",
@@ -1333,11 +2043,22 @@
       "Komodo Color",
       "Western Reunion",
       "The Daily Ticker",
+      "Unanimous Cigar Stores",
+      "Ambletrak",
+      "Long Isle Railway",
+      "Metroflyer",
+      "Penn Continental",
+      "Standard Electro-Time",
+      "Old Crony",
+      "Glenfuddle",
+      "Del Vista",
+      "Bustle Brogues",
       "Harlan-Davies Motor Co.",
       "Trumpet Motorcycles",
       "Swindle Cycle Co.",
       "Interstellar Harvester",
       "Cola-Coma",
+      "TV Glued",
       "Pep-Up Cola",
       "Marlbrawl",
       "Ghoul Menthols",

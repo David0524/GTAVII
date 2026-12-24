@@ -119,3 +119,42 @@ test('enter_interior matches the room, not any interior within 60 m (M2 "11th fl
   assert.equal(run.rt.inInterior('interior.corwin_floor11', { ...at(), interior: null }), false, 'outdoors');
   assert.equal(run.rt.inInterior('interior.corwin_floor11', at()), true, 'host without where: old rule');
 });
+
+test('an auto side piece waits while a main mission talk start is available at the same spot (gameplay dr3)', () => {
+  const spot = [...placeRecs.keys()][0];
+  const mainM = { id: 'mission.t_main', title: 'Main', act: 1, start: { type: 'talk', who: 'char.giver', at: spot }, objectives: [{ id: 'o1', type: 'goto', at: spot, text: 'x' }] } as unknown as MissionDef;
+  const sideM = normalizeSide({ id: 'mission.t_side', title: 'Side', kind: 'side', where: spot, objectives: [{ id: 'o1', type: 'goto', at: spot, text: 'x' }] } as unknown as MissionDef);
+  const run = (withMain: boolean) => {
+    const st: NarrativeState = { act: 1, flags: {}, missions: withMain ? {} : { 'mission.t_main': 'done' }, relationships: {} };
+    const at = places.resolve(spot)!;
+    const host = { player: () => ({ x: at.x, z: at.z, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 720, date: '1974-06-21' }), state: () => st,
+      loadDialogue: async () => null, say: async () => {}, choose: async () => '0', objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {}, placeGiver: () => () => {} } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, places, new Map([[mainM.id, mainM], [sideM.id, sideM]]), interiors, placeRecs);
+    rt.update(1);
+    return rt.active?.def.id ?? null;
+  };
+  assert.equal(run(true), null, 'side piece must not start while the main giver is available there');
+  assert.equal(run(false), 'mission.t_side', 'with the main mission done, the side piece starts');
+});
+
+test('enter_vehicle with a vehicle role passes only in the placed car (gameplay dr3: M3 any car passed)', async () => {
+  const m = missions.get('mission.hack')!;
+  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
+  const p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, vehicleId: null as string | null, interior: null as string | null };
+  const placed: string[] = [], released: string[] = [];
+  const host = { player: () => p, clock: () => ({ minutes: 20 * 60, date: '1974-06-24' }), state: () => st,
+    loadDialogue: async () => null, say: async () => {}, choose: async () => '0', objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {},
+    placeMissionVehicle: (role: string) => { placed.push(role); return 'veh.cab1'; }, releaseMissionVehicle: (role: string) => { released.push(role); } } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, placeRecs);
+  rt.begin(m);
+  assert.deepEqual(placed, ['vehicle_role.cab']);
+  const idx = m.objectives.findIndex((o) => o.type === 'enter_vehicle');
+  await new Promise((r) => setTimeout(r, 10)); // o1's dialogue (none here) settles
+  rt.active!.idx = idx; rt.active!.busy = false;
+  p.inCar = true; p.vehicleId = 'veh.other'; rt.update(1);
+  assert.equal(rt.active!.idx, idx, 'another car does not pass');
+  p.vehicleId = 'veh.cab1'; rt.update(1); await new Promise((r) => setTimeout(r, 0)); rt.update(1);
+  assert.ok(rt.active!.idx > idx, 'the placed cab passes');
+  rt.abandon();
+  assert.deepEqual(released, ['vehicle_role.cab']);
+});

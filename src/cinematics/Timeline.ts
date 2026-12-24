@@ -51,6 +51,8 @@ export class Timeline {
       let cursor = 0.3;
       for (const d of s.dialogue ?? []) {
         const ref = typeof d === 'string' ? d : d.ref;
+        // the choice a hold asks is listed with its lines (narrative's scripts), but it's the choice list, not a subtitle
+        if (s.waitFor === 'choice' && ref === s.choices) continue;
         const line = dialogue(ref);
         const text = line?.text ?? `[${ref}]`;
         const voiced = line ? voiceDur(line.speaker, text, line.emotion) : undefined;

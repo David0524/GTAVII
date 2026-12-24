@@ -175,6 +175,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   };
   const camYaw = () => ev(() => { const T = window.__T74, d = new T.camera.position.constructor(); T.camera.getWorldDirection(d); return Math.atan2(d.x, d.z); });
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  // game seconds (gameplay's clock): waits that mean game time must not use the wall clock (WebGL here runs ~2 fps)
+  const gameT = () => ev(() => window.__T74.gameplay?.g?.time ?? performance.now() / 1000).catch(() => 0);
   const pos = () => ev(() => { const P = window.__T74.player.pos; return [P.x, P.z]; });
   const lock = async () => { if (!(await ev(() => !!document.pointerLockElement))) { await p.mouse.click(640, 360); await sleep(300); } };
   const tap = async (k, ms = 120) => { await p.keyboard.down(k); await sleep(ms); await p.keyboard.up(k); };
@@ -211,7 +213,36 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const route = () => ev(() => { const r = window.__T74.ui?.model?.route; return r ? r.pts : null; });
 
   // walk (or drive) to a point: follow the minimap route if there is one, else head straight; unstick by side-stepping
+  // drive (fh6 'Pick up the fare': walking keys in a cab went 91 m short in 300 s): hold W, steer with A/D toward
+  // the route's next point by the car's heading taken from its own motion; learn which key turns which way; back
+  // out and turn when stuck. Returns like goTo.
+  const driveTo = async (target, radius, budgetS) => {
+    const until = Date.now() + budgetS * 1000; let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLog = 0, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
+    await p.keyboard.down('w');
+    try {
+      while (Date.now() < until) {
+        await sleep(250);
+        const [x, z] = await pos(); const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
+        if (d <= radius) return { ok: true, d, drove: true, d0: +d0.toFixed(0), secs: Math.round((Date.now() - until) / 1000 + budgetS) };
+        const pts = await route().catch(() => null); let aim = target;
+        if (Array.isArray(pts) && pts.length > 1) { const nxt = pts.find((q) => Math.hypot(q[0] - x, q[1] - z) > 12); if (nxt) aim = nxt; }
+        const vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / 0.25; prev = [x, z];
+        if (sp < 0.4) { if (++stuck >= 8) { stuck = 0; await p.keyboard.up('w'); await p.keyboard.down('s'); await p.keyboard.down(flip > 0 ? 'a' : 'd'); await sleep(1400); await p.keyboard.up('s'); await p.keyboard.up('a'); await p.keyboard.up('d'); await p.keyboard.down('w'); } continue; }
+        stuck = 0;
+        const err = wrap(Math.atan2(aim[0] - x, aim[1] - z) - Math.atan2(vx, vz));
+        // which key reduces the error: if the last correction made it worse, the mapping is the other way round
+        if (lastErr !== null && lastKey && Math.abs(err) > Math.abs(lastErr) + 0.15 && Math.abs(lastErr) > 0.3) flip = -flip;
+        await p.keyboard.up('a'); await p.keyboard.up('d'); lastKey = null;
+        if (Math.abs(err) > 0.12) { lastKey = (err * flip > 0) ? 'a' : 'd'; await p.keyboard.down(lastKey); }
+        lastErr = err;
+        if (Date.now() - tLog > 5000) { tLog = Date.now(); trace.push({ x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), err: +err.toFixed(2), flip, key: lastKey, routed: aim !== target }); }
+      }
+      try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, trace }, null, 1)); } catch {}
+      return { ok: false, d: best, drove: true, stuck, d0: +d0.toFixed(0), trace: trace.slice(0, 6) };
+    } finally { for (const k of ['w', 's', 'a', 'd']) await p.keyboard.up(k).catch(() => {}); }
+  };
   const goTo = async (target, radius, budgetS, label) => {
+    if (await ev(() => !!window.__T74.driving?.driving || !!window.__T74.gameplay?.g?.pc?.vehicle).catch(() => false)) return driveTo(target, Math.max(radius, 6), budgetS);
     const legAt = (await objective())?.leg ?? 0;
     const until = Date.now() + budgetS * 1000;
     let last = await pos(), lastT = Date.now(), stuck = 0, best = Infinity;
@@ -265,9 +296,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const fight = async (seconds) => { // face the nearest hostile and swing / fire
     const until = Date.now() + seconds * 1000;
     const F = fightLog = { swings: 0, shots: 0, minDist: Infinity, hostiles0: null, hpStart: null, hpEnd: null, myHp: null, lastDist: null, y: null };
-    const probe = () => ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g) return null; const ts = (g.aimTargets?.() ?? []).filter((x) => x.hostile && x.alive); const hp = ts.map((t) => Math.round(g.healthSys?.state?.(t.id)?.hp ?? -1)); const me = g.healthSys?.state?.(g.player?.id); return { n: ts.length, hp, dy: ts[0] ? +(ts[0].chest[1] - 1.2 - P.y).toFixed(2) : null, myHp: me ? Math.round(me.hp) : null }; });
-    { const p0 = await probe(); F.hostiles0 = p0?.n ?? null; F.hpStart = p0?.hp ?? null; }
-    const done = async (r) => { const p1 = await probe(); F.hpEnd = p1?.hp ?? null; F.myHp = p1?.myHp ?? null; F.y = p1?.dy ?? null; if (!Number.isFinite(F.minDist)) F.minDist = null; else F.minDist = +F.minDist.toFixed(2); return r; };
+    const probe = () => ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g) return null; const ts = (g.aimTargets?.() ?? []).filter((x) => x.hostile && x.alive); const hp = ts.map((t) => Math.round(g.healthSys?.state?.(t.id)?.hp ?? -1)); const me = g.healthSys?.state?.(g.player?.id); const who = ts.map((t) => { const a = g.ai?.agents?.get?.(t.id); return { id: t.id, st: a?.state ?? null, morale: a ? +a.morale.toFixed(2) : null, d: +Math.hypot(t.chest[0] - P.x, t.chest[2] - P.z).toFixed(1), mission: !!a?.mission || !!a?.squad?.startsWith?.('mission') }; }); return { n: ts.length, hp, who, dy: ts[0] ? +(ts[0].chest[1] - 1.2 - P.y).toFixed(2) : null, myHp: me ? Math.round(me.hp) : null }; });
+    { const p0 = await probe(); F.hostiles0 = p0?.n ?? null; F.hpStart = p0?.hp ?? null; F.whoStart = p0?.who ?? null; }
+    const done = async (r) => { const p1 = await probe(); F.hpEnd = p1?.hp ?? null; F.whoEnd = p1?.who ?? null; F.myHp = p1?.myHp ?? null; F.y = p1?.dy ?? null; if (!Number.isFinite(F.minDist)) F.minDist = null; else F.minDist = +F.minDist.toFixed(2); return r; };
     while (Date.now() < until) {
       await handleModals(); await lock();
       const t = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; const ts = (g?.aimTargets?.() ?? []).filter((x) => x.hostile && x.alive); ts.sort((a, b) => Math.hypot(a.chest[0] - P.x, a.chest[2] - P.z) - Math.hypot(b.chest[0] - P.x, b.chest[2] - P.z)); return ts[0] ? [ts[0].chest[0], ts[0].chest[2], ts.length] : null; });
@@ -306,7 +337,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       if (prev && prev.y - cur.y > 2.5) { let ins = null; try { ins = T.interiors?.inside?.(prev.x, prev.y, prev.z)?.interiorId ?? null; } catch {} window.__falls.push({ t: +(performance.now() / 1000).toFixed(1), from: [prev.x, prev.y, prev.z], to: [cur.x, cur.y, cur.z], insideAtFrom: ins, elevBusy: !!T.elevators?.busy }); }
       prev = cur; }, 250); }
     const dp = A?.dialogue?.play?.bind(A.dialogue); if (dp && !A.dialogue.__w) { A.dialogue.__w = true; A.dialogue.play = (script, line) => { const rec = window.__sayOpen; const t0 = performance.now() / 1000; const r = dp(script, line); if (rec) { rec.voice = r ? 'clip' : 'none'; Promise.resolve(r).then(() => { rec.audioS = +(performance.now() / 1000 - t0).toFixed(2); }); } return r; }; }
-    const hn = A?.vehicles?.horn?.bind(A.vehicles); if (hn && !A.vehicles.__w) { A.vehicles.__w = true; A.vehicles.horn = (...a) => { window.__horns.push(+(performance.now() / 1000).toFixed(2)); return hn(...a); }; }
+    const hn = A?.vehicles?.horn?.bind(A.vehicles); if (hn && !A.vehicles.__w) { A.vehicles.__w = true; A.vehicles.horn = (...a) => { const r = hn(...a); window.__hornCalls = (window.__hornCalls ?? 0) + 1; if (r !== false) { const t = +(performance.now() / 1000).toFixed(2); if (a[4]?.force) (window.__hornsForced ??= []).push(t); else window.__horns.push(t); } return r; }; } // audio d12f0124: only horns that sounded (horn() returns false when gated/deferred; a deferred one comes back through horn() when it sounds); forced = scripted
     if (m && !m.__failWrapped && typeof m.fail === 'function') { m.__failWrapped = true; window.__fails = window.__fails ?? []; const f = m.fail.bind(m); m.fail = (reason) => { const a = m.active; const g = window.__T74.gameplay?.g; window.__fails.push({ t: +(performance.now() / 1000).toFixed(1), mission: a?.def.id ?? null, objective: a ? `${a.idx}:${a.def.objectives[a.idx]?.id ?? ''}` : null, reason: String(reason), hp: g?.healthSys?.state?.(g.player?.id)?.hp ?? null, phase: g?.policeSys?.phase?.(g.player?.id) ?? null }); return f(reason); }; }
     if (!m || m.__linesWrapped) return !!m; m.__linesWrapped = true; window.__lines = []; const h = m.host;
     const ob = () => { const a = m.active; return a ? `${a.def.id}#${a.idx}` : null; };
@@ -340,14 +371,26 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const titled = await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
   await wrapLines();
   await sleep(2500);
-  await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}`);
+  await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}; contextLost ${JSON.stringify(await ev(() => window.__T74?.contextLost ?? null).catch(() => null))}`);
   await p.getByText('New game', { exact: true }).first().click().catch(() => {});
   await sleep(3000);
   await step('intro scene', (await screen()) === 'cutscene' || (await screen()) === 'play', 'New game clicked');
   await handleModals();
   const inPlay = await p.waitForFunction(() => window.__T74.screen === 'play', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
   await lock();
-  await step('in play', inPlay, `pointer lock ${await ev(() => !!document.pointerLockElement)}`);
+  // engine f0202f49: where New game -> play spent its time (castReady factory/lead/heads/crowd, ui card/cutscene/play)
+  const loadMarks = await ev(() => { const T = window.__T74; let cr = null; try { cr = T.castReady?.(); } catch {} return { castReady: cr, marks: T.load?.marks ?? null, text: (() => { try { return T.load?.text?.() ?? null; } catch { return null; } })() }; }).catch(() => null);
+  try { fs.writeFileSync(path.join(OUT, 'load_marks.json'), JSON.stringify(loadMarks, null, 1)); } catch {}
+  await step('in play', inPlay, `pointer lock ${await ev(() => !!document.pointerLockElement)}; load ${JSON.stringify(loadMarks?.marks ?? null).slice(0, 600)}`);
+  // BOT_SCENARIO=drive: straight to Delroy's cab job ('Pick up the fare': the driving objectives), by debug
+  if (process.env.BOT_SCENARIO === 'drive') {
+    const r = await ev(() => { const m = window.__T74.missions, d = m.missions.get('mission.hack'); if (!d) return { ok: false, why: 'no mission.hack' };
+      const ref = d.start?.marker ?? d.start?.at ?? null; let at = null; try { at = ref ? m.resolve?.(ref) ?? m.where?.(ref) : null; } catch {}
+      if (at) window.__T74.player.teleport(at.x, (at.y ?? 0) + 0.5, at.z, window.__T74.player.heading ?? 0);
+      m.begin(d, 0); return { ok: true, ref, at: at ? [Math.round(at.x), Math.round(at.z)] : null, active: m.active?.def.id ?? null }; });
+    await sleep(3000);
+    await step('drive scenario: mission.hack begun by debug', !!r?.ok, `${JSON.stringify(r)} (bot fallback, not a player action)`, { owner: 'bot fallback' });
+  }
   // the first minute: nobody should be after a man who has done nothing
   await p.keyboard.down('w'); await sleep(15000); await p.keyboard.up('w');
   const wanted = await ev(() => { const g = window.__T74.gameplay?.g; const v = g?.searchView?.() ?? null; const reps = (g?.policeSys?.reports ?? []).map((r) => `${r.kinds.join('+')} (${r.precinct}, heat ${r.heat.toFixed(1)})`); const cc = g?.concealment?.(); return v && { phase: v.phase, tier: v.tierName, reps, gunShows: cc?.visible ?? [], tempF: g?.pc?.tempF }; });
@@ -383,7 +426,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), r = b.d / 2 + 0.7, sx = b.x + fx * r, sz = b.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z);
         if (!best || d < best.d) best = { id: b.id, stand: [sx, sz], d, from, to, label: b.stops[to].label, fromY: b.stops[from].y, toY: b.stops[to].y, n: b.stops.length }; }
       return best; }, [y, label]);
-    if (!bank) return { ok: false, notes: `no elevator bank${label != null ? ` with a stop '${label}'` : ''} in this interior` };
+    if (!bank) { const seen = await ev(() => { const T = window.__T74, P = T.player.pos; let ins = null; try { ins = T.interiors?.inside?.(P.x, P.y + 1, P.z)?.interiorId ?? null; } catch {} return { at: [+P.x.toFixed(1), +P.y.toFixed(1), +P.z.toFixed(1)], inside: ins, banks: (T.elevators?.d?.banks?.() ?? []).map((b) => ({ id: b.id, stops: b.stops.map((s) => String(s.label)) })) }; });
+      return { ok: false, notes: `no elevator bank${label != null ? ` with a stop '${label}'` : ''} in this interior (${JSON.stringify(seen)})` }; }
     if (bank.from === bank.to) return { ok: true, notes: `already on the bed's floor (${bank.label})` };
     const g = await goTo(bank.stand, 0.6, 60, null);
     let prompt = null;
@@ -434,6 +478,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       how = ride.notes;
       if (ride.ok) {
         const r0 = await goTo([b[0], b[2]], 0.9, 90, null);
+        // last metre in short taps (at ~2 fps a held W stops short or overshoots; fh15 stopped 2.4 m away)
+        for (let k = 0; k < 16; k++) { const [x, z] = await pos(); const dd = Math.hypot(b[0] - x, b[2] - z); if (dd <= 0.8) break; const err = wrap(Math.atan2(b[0] - x, b[2] - z) - await camYaw()); if (Math.abs(err) > 0.08) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(Math.min(600, 150 + dd * 150)); await p.keyboard.up('w'); await sleep(400); }
         const restLog = []; for (let k = 0; k < 10 && !atBed; k++) { await sleep(400); const r = await ev(() => window.__T74.rest ?? null); const [x, z] = await pos(); restLog.push(`${Math.hypot(b[0] - x, b[2] - z).toFixed(1)}m:${r?.prompt ?? '-'}${r?.atHome ? '' : '(not home)'}`); if (r?.prompt === 'Sleep') atBed = { b, r, played: true }; else if (Math.hypot(b[0] - x, b[2] - z) > 1.0) { const err = wrap(Math.atan2(b[0] - x, b[2] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(200); await p.keyboard.up('w'); } else if (Math.hypot(b[0] - x, b[2] - z) < 0.5) { /* on top of the bed: step back off it, as a player stands beside it */ await p.keyboard.down('s'); await sleep(300); await p.keyboard.up('s'); } }
         how += `; at the bed: ${restLog.join(' ')}`;
         if (!atBed) how += `; why (engine's ask): ${await ev(() => { const T = window.__T74, P = T.player.pos, I = T.interiors; return JSON.stringify({ lead: T.party?.activeId ?? null, falls: (window.__falls ?? []).slice(-3), at: [P.x, P.y, P.z].map((v) => +v.toFixed(2)), live: [...(I?.live?.keys?.() ?? [])], inside: I?.inside?.(P.x, P.y + 1, P.z) ?? null, beds: (I?.markers?.('interior.corwin_lobby') ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z].map((v) => +v.toFixed(2))), rest: T.rest ?? null }); })}`;
@@ -445,12 +491,17 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const r = await ev(() => window.__T74.rest ?? null);
       if (r?.prompt === 'Sleep') { atBed = { b, r, played: false }; break; }
     }
-    notes += `; ${beds.beds.length} bed(s) in ${beds.inside}; ${how}; ${atBed ? `'Sleep' offered at ${atBed.b[3] || 'a bed'}${atBed.played ? ' (played: elevator and walk)' : ' (placed by debug after the ride failed)'}` : 'no bed offered Sleep'}`;
+    notes += `; ${beds.beds.length} bed(s) in ${beds.inside}; ${how}; ${atBed ? `'Sleep' offered at ${atBed.b[3] || 'a bed'}${atBed.played ? ' (played: elevator and walk)' : ' (placed by debug: the walk to the bed fell short)'}` : 'no bed offered Sleep'}`;
     if (!atBed) return { ok: false, target, notes, owner: 'engine (rest prompt / home)' };
     const before = await ev(() => { const c = window.__T74.missions.host.clock(); return `${c.date} ${c.minutes}`; });
     let nights = 0, after = null;
     while (nights < 3) {
     nights++;
+    // a player told "not tonight" waits it out (fh12: police searching after Lefkowitz's call); the bot logs the
+    // bed's own reason (restRefusal) and waits up to 5 min for the search to end before asking again
+    { const w0 = Date.now(); let ref = await ev(() => window.__T74.gameplay?.g?.restRefusal?.() ?? (window.__T74.gameplay?.g?.canSleep?.() ? { why: window.__T74.gameplay.g.canSleep(), line: '(no restRefusal on this build)' } : null));
+      if (ref) { notes += `; bed refused: ${ref.why} "${ref.line}"${ref.untilS ? ` (~${ref.untilS} s)` : ''}`; const gw0 = await gameT(); while (ref && ref.why === 'police' && (await gameT()) - gw0 < 300 && Date.now() - w0 < 1800000) { await sleep(5000); ref = await ev(() => { const G = window.__T74.gameplay?.g; return G?.canSleep?.() ? { why: G.canSleep() } : null; }); }
+        notes += ref ? `; still refused after ${Math.round((await gameT()) - gw0)} s game (${Math.round((Date.now() - w0) / 1000)} s real; ${ref.why})` : `; waited ${Math.round((await gameT()) - gw0)} s game (${Math.round((Date.now() - w0) / 1000)} s real), then the bed allowed it`; } }
     await tap('e'); await sleep(1500);
     const menu = await ev(() => !!document.querySelector('.u-sleep .ts-go') || !!document.querySelector('.u-sleep'));
     if (!menu) return { ok: false, target, notes: `${notes}; E opened no sleep menu (screen ${await screen()})`, owner: 'ui+engine (SleepMenu)' };
@@ -462,8 +513,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       await sleep(150);
     }
     notes += `; menu set to ${shown}`;
+    // what gameplay's sleep() was asked and answered (fh8: 'sleep to 9:00 PM' moved the clock 17 min)
+    await ev(() => { const G = window.__T74.gameplay?.g; if (G && !G.__sleepW) { G.__sleepW = true; const f = G.sleep.bind(G); window.__sleeps = []; G.sleep = (h, o) => { const before = { g: G.clock.clock.minutes, day: G.clock.clock.day, w: window.__T74.missions?.host?.clock?.()?.minutes }; const r = f(h, o); window.__sleeps.push({ h, before, r, after: { g: G.clock.clock.minutes, day: G.clock.clock.day, w: window.__T74.missions?.host?.clock?.()?.minutes }, why: G.canSleep?.() }); return r; }; } });
     await ev(() => document.querySelector('.u-sleep .ts-go')?.click());
     await sleep(4500); await handleModals();
+    notes += `; sleep() calls ${JSON.stringify(await ev(() => (window.__sleeps ?? []).slice(-1)))}`;
+    // fh9: sleep() was never called, so the rest action refused first: which rule, and the police picture
+    notes += `; canSleep ${JSON.stringify(await ev(() => { const G = window.__T74.gameplay?.g; if (!G) return null; const id = G.player?.id; return { why: G.canSleep(), inMission: !!G.clock?.inMission, phase: id ? G.policeSys.phase(id) : null, reports: G.policeSys.reports.map((r) => ({ heat: +r.heat.toFixed(2), kinds: r.kinds, via: r.via ?? null, since: Math.round(r.sinceSighting ?? -1) })), atHome: !!G.pc?.atHome, toast: [...document.querySelectorAll('.u-note, .u-toast, [class*=toast]')].map((e) => e.textContent.trim()).filter(Boolean).slice(-2) }; }))}`;
     after = await ev((id) => { const T = window.__T74, m = T.missions, c = m.host.clock(); return { date: c.date, minutes: c.minutes, status: m.status(id), active: m.active?.def.id ?? null }; }, next.id);
     notes += `; night ${nights}: → ${after.date} ${Math.floor(after.minutes / 60)}:${String(Math.floor(after.minutes % 60)).padStart(2, '0')}, ${next.id} ${after.active === next.id ? 'active' : after.status}`;
     // the window is dated (M3 from 24 June): another night if the date hasn't come yet
@@ -498,6 +554,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     if (o.start) {
       // walk to the giver / start marker, then talk
       if (!o.target) { await step(`M${num} start`, false, `no start location for ${o.mission}`); break; }
+      // a start inside a building (Night Desk: the Corwin lobby): in through its door as a player would, not a
+      // straight line into the wall (fh14: '16 m short', then a debug teleport left him outside for M2.2)
+      { const startRef = await ev((id) => { const d = window.__T74.missions.missions.get(id); const r = d?.start?.marker ?? d?.start?.at ?? null; return r && /^interior\./.test(r) ? r.split(':')[0] : null; }, o.mission);
+        const inThere = startRef ? await ev((ref) => { const T = window.__T74, P = T.player.pos; try { return T.interiors?.inside?.(P.x, P.y + 1, P.z)?.interiorId === ref; } catch { return false; } }, startRef) : true;
+        if (startRef && !inThere) { const w = await walkInThrough(startRef); await step(`M${num} start: into ${startRef}`, /inside/.test(w) && !/not inside/.test(w), w); } }
       const r = await goTo(o.target, 5, 240, null);
       let notes = `walked to start (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
       if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; }
@@ -595,6 +656,22 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
           // why not inside: is the interior streamed in (live), and does inside() hit 2 m past the door line?
           if (!ok) notes += `; interiors ${JSON.stringify(await ev(([d, ref]) => { const T = window.__T74, I = T.interiors, P = T.player.pos; if (!I) return { interiors: null }; const L = Math.hypot(d[0] - P.x, d[1] - P.z) || 1, x = d[0] + (d[0] - P.x) / L * 2, z = d[1] + (d[1] - P.z) / L * 2; const live = [...(I.live?.keys?.() ?? [])]; return { live: live.length, refLive: live.some((k) => k === ref || k.includes(String(ref).replace(/^interior\./, ''))), at2m: I.inside?.(x, P.y, z)?.interiorId ?? null, liveIds: live.slice(0, 6) }; }, [door, o.ref]))}`;
           if (!ok) {
+            // interiors 7a11eedc asks: where exactly he stops, what is in front of him, and whether it's a frame stall
+            const stall = await (async () => {
+              const track = [];
+              await p.keyboard.down('w');
+              for (let k = 0; k < 10; k++) { await sleep(250); track.push(await ev(() => { const T = window.__T74, P = T.player.pos; return [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), Math.round(performance.now())]; })); }
+              await p.keyboard.up('w');
+              const ahead = await ev((d) => { const T = window.__T74, P = T.player.pos, g = T.gameplay?.g; const dx = d[0] - P.x, dz = d[1] - P.z, L = Math.hypot(dx, dz) || 1; const dir = [dx / L, 0, dz / L];
+                const hits = [0.3, 1.0, 1.7].map((h) => { const r = g?.world?.ray?.([P.x, P.y + h, P.z], dir, 2.5); return r ? { h, t: +r.t.toFixed(2), id: r.id, material: r.material } : { h, t: null }; });
+                const rap = T.physics?.castRay ? (() => { try { return T.physics.castRay([P.x, P.y + 1, P.z], dir, 2.5); } catch (e) { return String(e).slice(0, 60); } })() : 'no physics ray on __T74';
+                return { at: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2)], door: d, toDoorM: +L.toFixed(2), gameplayRay: hits, physicsRay: rap }; }, door);
+              const moved = track.length > 1 ? +Math.hypot(track.at(-1)[0] - track[0][0], track.at(-1)[2] - track[0][2]).toFixed(2) : null;
+              const doorState = await ev((ref) => { try { return window.__T74.interiors?.doorState?.(ref) ?? 'no doorState on this build'; } catch (e) { return String(e).slice(0, 80); } }, o.ref ?? 'interior.corwin_lobby');
+              return { ...ahead, doorState, pushedForwardFor: '2.5 s', movedM: moved, track };
+            })();
+            notes += `; stall ${JSON.stringify(stall)}`;
+            try { fs.writeFileSync(path.join(OUT, `door_stall_${o.idx}.json`), JSON.stringify(stall, null, 1)); } catch {}
             // blocked at the threshold (no door-open in the binding, 2026-12-09): FAIL logged by this step; carry on 1 m inside by debug
             await step(`${o.mission} door blocked`, false, `${notes}; walked into the doorway and stopped short`, { owner: 'interiors+engine (door cannot be opened)' });
             await ev((d) => { const T = window.__T74, P = T.player.pos, L = Math.hypot(d[0] - P.x, d[1] - P.z) || 1; T.player.teleport(d[0] + (d[0] - P.x) / L * 1.0, P.y, d[1] + (d[1] - P.z) / L * 1.0, T.player.heading ?? 0); }, door);
@@ -607,13 +684,16 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       }
       case 'wait': { for (let i = 0; i < 20 && (await objective())?.idx === o.idx; i++) { await handleModals(); await tap('Enter'); await sleep(1500); } break; }
       default: {
-        if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
+        if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})${r.drove ? `; drove from ${r.d0} m; trace ${JSON.stringify(r.trace ?? [])}` : ""}`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
         else if (o.witness) {
           // a witness chase (M1 o7b): the bot plays "let him call" and waits for the runtime to resolve it (gameplay request 29; timeout = called)
-          const t0 = Date.now(); let moved = false;
-          while (Date.now() - t0 < (o.witness.timeoutS + 15) * 1000 && !moved) { await sleep(2000); moved = (await objective())?.idx !== o.idx; }
+          const t0 = Date.now(); let moved = false; const wtrace = [];
+          const wsnap = () => ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g) return null; const mw = [...(g.missionWits ?? new Map()).entries()].map(([k, m]) => { const q = g.port?.ped?.(m.ped); const w = g.witnesses?.list?.get?.(m.ped); return { k, ped: m.ped, out: m.outcome, t: +m.t.toFixed(1), st: w?.state ?? null, to: w?.target ? [w.target.kind, w.target.id, +w.target.x.toFixed(1), +w.target.z.toFixed(1)] : null, at: q ? [+q.x.toFixed(1), +q.z.toFixed(1)] : null, dLead: q ? +Math.hypot(q.x - P.x, q.z - P.z).toFixed(1) : null }; }); const pts = [...(g.witnesses?.points?.values?.() ?? [])]; const kinds = {}; for (const r of pts) kinds[r.kind] = (kinds[r.kind] ?? 0) + 1; const boxes = pts.filter((r) => r.kind === 'callbox' && !r.broken).map((r) => Math.hypot(r.x - P.x, r.z - P.z)).sort((a, b) => a - b).slice(0, 3).map((d) => +d.toFixed(0)); return { points: pts.length, kinds, nearestBoxesM: boxes, mw }; });
+          const g0 = await gameT(); const tmo = await ev(() => { const g = window.__T74.gameplay?.g; const k = [...(g?.missionWits?.keys?.() ?? [])].pop(); return k ? g.missionWitnessInfo(k)?.timeoutS ?? null : null; }).catch(() => null);
+          while ((await gameT()) - g0 < (tmo ?? o.witness.timeoutS) + 15 && Date.now() - t0 < 900000 && !moved) { await sleep(2000); moved = (await objective())?.idx !== o.idx; if (wtrace.length < 60) wtrace.push(await wsnap().catch(() => null)); }
+          try { fs.writeFileSync(path.join(OUT, 'witness_trace.json'), JSON.stringify(wtrace, null, 1)); } catch {}
           const fl = await ev(() => { const f = window.__T74.missions?.host?.state?.()?.flags ?? {}; return Object.keys(f).filter((k) => /witness/.test(k) && f[k]); });
-          notes = `witness: let him call; ${moved ? `resolved in ${((Date.now() - t0) / 1000).toFixed(0)} s` : 'did not resolve'}; flags ${fl.join(',') || 'none'}`; ok = moved;
+          notes = `witness: let him call; first ${JSON.stringify(wtrace[0])}; last ${JSON.stringify(wtrace.at(-1))}; ${moved ? `resolved in ${((Date.now() - t0) / 1000).toFixed(0)} s real, ${((await gameT()) - g0).toFixed(0)} s game` : 'did not resolve'}; flags ${fl.join(',') || 'none'}`; ok = moved;
         }
         else { await sleep(4000); notes = 'no target: waited'; }
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
@@ -654,11 +734,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   clearInterval(diagTimer);
   try { await drainLines(true); } catch {}
   try {
-    const horns = await ev(() => window.__horns ?? []);
+    const horns = await ev(() => window.__horns ?? []); try { fs.writeFileSync(path.join(OUT, 'horns.json'), JSON.stringify({ traffic: horns, forced: await ev(() => window.__hornsForced ?? []) })); } catch {} const hornsForced = await ev(() => window.__hornsForced ?? []); const hornCalls = await ev(() => window.__hornCalls ?? 0);
     const rows = fs.readFileSync(linesFile, 'utf8').trim().split('\n').filter(Boolean).map((x) => JSON.parse(x)).filter((r) => r.text !== undefined);
     const late = rows.filter((r) => r.audioS != null && r.heldS != null && r.heldS - r.audioS > 1);
     const hornHit = rows.filter((r) => Array.isArray(horns) && horns.some((h) => h >= r.t && h <= r.t + (r.heldS ?? 3)));
-    md.push('', `Dialogue (lines.jsonl): ${rows.length} lines, ${rows.filter((r) => r.voice === 'clip').length} voiced; held over 1 s past the clip's end: ${late.length}${late.length ? ` (${late.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId} +${(r.heldS - r.audioS).toFixed(1)} s`).join(', ')})` : ''}; never ended: ${rows.filter((r) => r.heldS == null).length}; overlapping a horn: ${hornHit.length}${hornHit.length ? ` (${hornHit.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId}`).join(', ')})` : ''}; horns heard: ${Array.isArray(horns) ? horns.length : '?'}.`);
+    md.push('', `Dialogue (lines.jsonl): ${rows.length} lines, ${rows.filter((r) => r.voice === 'clip').length} voiced; held over 1 s past the clip's end: ${late.length}${late.length ? ` (${late.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId} +${(r.heldS - r.audioS).toFixed(1)} s`).join(', ')})` : ''}; never ended: ${rows.filter((r) => r.heldS == null).length}; overlapping a horn: ${hornHit.length}${hornHit.length ? ` (${hornHit.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId}`).join(', ')})` : ''}; horns sounded: ${Array.isArray(horns) ? horns.length : '?'} traffic + ${hornsForced.length} forced/scripted, of ${hornCalls} horn() calls; traffic horn onsets while a line is spoken (clip + 0.5 s, audio's hold window): ${horns.filter((h) => rows.some((r) => h >= r.t && h <= r.t + (r.audioS ?? r.heldS ?? 3) + 0.5)).length} (target 0); while its subtitle is still up after the clip: ${horns.filter((h) => !rows.some((r) => h >= r.t && h <= r.t + (r.audioS ?? r.heldS ?? 3) + 0.5) && rows.some((r) => h >= r.t && h <= r.t + (r.heldS ?? 3))).length}; forced during a line: ${hornsForced.filter((h) => rows.some((r) => h >= r.t && h <= r.t + (r.heldS ?? 3))).length}.`);
     // oversight batch 9 gate: after a choice only the chosen branch plays (narrative pass13: every branch played in file order)
     try {
       const all = fs.readFileSync(linesFile, 'utf8').trim().split('\n').filter(Boolean).map((x) => JSON.parse(x));
@@ -697,7 +777,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   }
   { let sha = '?'; try { sha = require('child_process').execSync('git rev-parse --short=8 HEAD', { cwd: W }).toString().trim(); } catch {}
     const honoured = await ev(() => { const q = new URLSearchParams(location.search); return { seed: window.__T74?.seed ?? null, fixed: window.__T74?.fixedStep ?? false, q: q.get('seed') }; }).catch(() => ({}));
+    const lost = await ev(() => window.__T74?.contextLost ?? null).catch(() => null);
+    // oversight: a run whose renderer died is not evidence of what a player sees: it fails, whatever else passed
+    if (lost) { steps.push({ step: 'renderer alive', pass: false, objectivePass: false, t: +el().toFixed(0), shot: null, notes: `__T74.contextLost ${JSON.stringify(lost)}`, issues: [{ owner: 'environment/engine', what: 'renderer lost' }] }); log(`FAIL renderer alive ${JSON.stringify(lost)}`); }
+    md.unshift(`renderer: ${BACKEND}${lost ? ` LOST at ${lost.at ?? '?'} (${lost.reason ?? '?'}): logic-only run, frames and draw-gated marks are not evidence` : ' alive for the whole run'}`);
     md.unshift(`seed=${SEED} build=${sha} step=${honoured?.fixed ? 'fixed' : 'real'} seedHonoured=${honoured?.seed === SEED ? 'yes' : 'no (sim 1974, gameplay 0x1974 hard-coded)'} scenario=${process.env.BOT_SCENARIO ?? 'firstHour'}`, ''); }
+  try { md.push('', `Context lost (engine a5fd66a9, __T74.contextLost): ${JSON.stringify(await ev(() => window.__T74?.contextLost ?? null))}`); } catch {}
+  try { const mw = await ev(() => { const g = window.__T74.gameplay?.g; return g?.missionWitnessInfo ? [...(g.missionWits?.keys?.() ?? [])].map((k) => ({ k, ...g.missionWitnessInfo(k) })) : null; }); md.push('', `Mission witnesses (request 29): ${mw === null ? 'gameplay has no missionWitnessInfo' : mw.length ? mw.map((w) => `${w.k}: ${w.outcome} (${w.why ?? '-'}) after ${w.t} s, started ${w.startDist ?? '?'} m from the lead, ped ${w.ped}`).join('; ') : 'none enlisted'}`); } catch {}
   try { const falls = await ev(() => window.__falls ?? []); md.push('', `Falls over 2.5 m (250 ms samples): ${falls.length}${falls.length ? ' — ' + falls.slice(0, 8).map((f) => `t${f.t} y ${f.from[1]}→${f.to[1]} at (${f.from[0]}, ${f.from[2]}) in ${f.insideAtFrom ?? 'outside'}${f.elevBusy ? ' [elevator busy]' : ''}`).join('; ') : ''}`); } catch {}
   fs.writeFileSync(path.join(OUT, 'steps.md'), md.join('\n') + '\n');
   const cells = steps.filter((s) => s.shot).map((s, i) => `<figure class="${s.pass ? 'ok' : 'bad'}"><img src="file://${path.resolve(OUT, s.shot)}"><figcaption><b>${i + 1}. ${s.pass ? 'PASS' : 'FAIL'}</b> ${s.step.replace(/</g, '&lt;')}</figcaption></figure>`).join('');

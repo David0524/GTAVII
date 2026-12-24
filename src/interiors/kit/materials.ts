@@ -8,7 +8,7 @@ export const enum Pat {
   Plain = 0, Checker = 1, HexTile = 2, Planks = 3, Linoleum = 4, Terrazzo = 5, Wallpaper = 6, SubwayTile = 7,
   Dado = 8, TinCeiling = 9, Brick = 10, Paneling = 11, AcousticTile = 12, Chrome = 13, Vinyl = 14, Formica = 15,
   Emissive = 16, Mirror = 17, Baize = 18, Tar = 19, GlassBlock = 20, Lettering = 21, Carpet = 22, Concrete = 23,
-  Fabric = 24, Paper = 25, Wood = 26, Film = 27, Beam = 28, Glint = 29, Wear = 30, Puddle = 31, Smoke = 32, Plastic = 33, SunPatch = 34, Peel = 35, NeonWash = 36,
+  Fabric = 24, Paper = 25, Wood = 26, Film = 27, Beam = 28, Glint = 29, Wear = 30, Puddle = 31, Smoke = 32, Plastic = 33, SunPatch = 34, Peel = 35, NeonWash = 36, Halo = 37,
 }
 export type RGB = [number, number, number];
 export interface Mat { c: RGB; pat: Pat; p?: number; wear?: number; e?: number }
@@ -43,6 +43,7 @@ export const M = {
   subway: m('#e0d9c8', Pat.SubwayTile, 0, 0.45),
   brick: m('#7a3b2c', Pat.Brick, 0, 0.5),
   brickPainted: m('#b9ab8c', Pat.Brick, 1, 0.5),
+  ashlar: m('#b8a688', Pat.Brick, 2, 0.4),   // dressed stone blocks 1.2 x 0.6 m (Grand Central's cast Caen stone)
   paneling: m('#5b3e26', Pat.Paneling, 0, 0.3),
   panelingLight: m('#8a6a44', Pat.Paneling, 1, 0.3),
   marble: m('#cfc3ad', Pat.Terrazzo, 2, 0.25),

@@ -3,7 +3,7 @@
  * cheap nlerp blending keep the per-character cost to a few microseconds per joint).
  * A Pose is local joint rotations (x,y,z,w per joint) + the pelvis offset from the root.
  */
-import { readContainer, formatReady } from '../format';
+import { readContainer, readContainerAsync, formatReady } from '../format';
 import { NUM_JOINTS } from '../rig';
 
 export interface ClipInfo {
@@ -45,8 +45,17 @@ export class AnimLibrary {
     if (!r.ok) throw new Error(`characters: ${url} ${r.status}`);
     const lib = new AnimLibrary();
     await formatReady();
-    lib.addContainer(await r.arrayBuffer());
+    await lib.addContainerAsync(await r.arrayBuffer());
     return lib;
+  }
+
+  /** addContainer, decoded in ~8 ms slices across tasks (perf: one 396 ms task at load). */
+  async addContainerAsync(buf: ArrayBuffer) {
+    const c = await readContainerAsync(buf);
+    this.restPelvisHeight = c.meta.restPelvisHeight;
+    (c.meta.clips as ClipInfo[]).forEach((info, i) => {
+      this.add({ info, rot: c.blobs.get(`rot_${i}`) as Int16Array, pelvis: c.blobs.get(`pel_${i}`) as Float32Array, mask: null });
+    });
   }
 
   /** Callers must have awaited formatReady() (load() does). */
@@ -111,7 +120,7 @@ export function normalizePose(p: Pose, totalWeight = 1) {
   const q = p.q;
   for (let j = 0; j < NUM_JOINTS; j++) {
     const o = j * 4;
-    const l = Math.hypot(q[o], q[o + 1], q[o + 2], q[o + 3]);
+    const l = Math.sqrt(q[o] * q[o] + q[o + 1] * q[o + 1] + q[o + 2] * q[o + 2] + q[o + 3] * q[o + 3]);
     if (l < 1e-8) { q[o] = q[o + 1] = q[o + 2] = 0; q[o + 3] = 1; }
     else { q[o] /= l; q[o + 1] /= l; q[o + 2] /= l; q[o + 3] /= l; }
   }
@@ -127,7 +136,7 @@ export function blendPose(a: Pose, b: Pose, t: number, out: Pose, mask: Uint8Arr
     let bx = b.q[o], by = b.q[o + 1], bz = b.q[o + 2], bw = b.q[o + 3];
     if (a.q[o] * bx + a.q[o + 1] * by + a.q[o + 2] * bz + a.q[o + 3] * bw < 0) { bx = -bx; by = -by; bz = -bz; bw = -bw; }
     const x = a.q[o] + (bx - a.q[o]) * tt, y = a.q[o + 1] + (by - a.q[o + 1]) * tt, z = a.q[o + 2] + (bz - a.q[o + 2]) * tt, w = a.q[o + 3] + (bw - a.q[o + 3]) * tt;
-    const l = Math.hypot(x, y, z, w) || 1;
+    const l = Math.sqrt(x * x + y * y + z * z + w * w) || 1;
     out.q[o] = x / l; out.q[o + 1] = y / l; out.q[o + 2] = z / l; out.q[o + 3] = w / l;
   }
   for (let k = 0; k < 3; k++) out.pelvis[k] = a.pelvis[k] + (b.pelvis[k] - a.pelvis[k]) * t;

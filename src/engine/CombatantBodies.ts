@@ -35,7 +35,7 @@ interface PoliceLike {
   healthSys: { state(id: string): { dead?: boolean } | undefined };
   mirror?: { agentOf?: Map<string, number> } | null;
 }
-interface FactoryLike { spawn(scene: THREE.Object3D, desc: CharacterDesc): Character }
+interface FactoryLike { spawn(scene: THREE.Object3D, desc: CharacterDesc): Character; spawnAsync?(scene: THREE.Object3D, desc: CharacterDesc, o: { signal: AbortSignal }): Promise<Character> }
 
 /** Most bodies at once (the gameplay quality budget caps combatants too; this is a safety net). */
 const MAX = 24;
@@ -57,6 +57,26 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
   const P = g as unknown as PoliceLike;
   const fwd = new THREE.Vector3();
   const aimAt = new THREE.Vector3();
+  /** Staged builds (characters 57488be1: spawnAsync time-sliced, <= ~8 ms tasks) instead of a ~150-450 ms spawn inside
+   *  the frame. The id has no body until its build lands (a police unit's crowd ped keeps standing in meanwhile); a
+   *  build whose agent left is aborted (the factory disposes it). Older factories: the sync spawn. */
+  const building = new Map<string, AbortController>(), built = new Map<string, Character>();
+  const acquire = (id: string, desc: CharacterDesc): Character | null => {
+    const done = built.get(id); if (done) { built.delete(id); return done; }
+    if (!o.factory.spawnAsync) return o.factory.spawn(group, desc);
+    if (building.has(id)) return null;
+    const ac = new AbortController(); building.set(id, ac);
+    o.factory.spawnAsync(group, desc, { signal: ac.signal }).then((c) => {
+      if (building.get(id) !== ac) { c.dispose(); return; }
+      building.delete(id); built.set(id, c);
+    }).catch(() => { if (building.get(id) === ac) building.delete(id); });
+    return null;
+  };
+  /** drop builds (and landed, unclaimed bodies) for ids no longer wanted this frame */
+  const release = (wanted: (id: string) => boolean) => {
+    for (const [id, ac] of building) if (!wanted(id)) { building.delete(id); ac.abort(); }
+    for (const [id, c] of built) if (!wanted(id)) { built.delete(id); c.dispose(); }
+  };
 
   /** The objective wave spec this agent came from (`${squad}.${wave}.${i}`), for its archetype / named character. */
   const descFor = (a: AgentLike): CharacterDesc => {
@@ -95,7 +115,8 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
       seen.add(u.id);
       let b = cops.get(u.id);
       if (!b) {
-        const c = o.factory.spawn(group, { seed: hashSeed(u.id), archetype: 'npc.beat_cop' });
+        const c = acquire(u.id, { seed: hashSeed(u.id), archetype: 'npc.beat_cop' });
+        if (!c) continue;
         (c as unknown as { setWeapon?(k: string | null): void }).setWeapon?.('revolver'); // service revolver, holstered on the right hip
         b = { c, weapon: null, melee: 'idle', downed: null, drawn: false }; cops.set(u.id, b);
       }
@@ -118,6 +139,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
       if (foot && ped !== undefined) hiddenPeds.add(ped);
     }
     for (const [id, b] of cops) if (!seen.has(id)) { b.c.dispose(); cops.delete(id); }
+    return seen;
   }
 
   return {
@@ -132,7 +154,8 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
         if (!b && cops.has(a.id)) { b = cops.get(a.id)!; cops.delete(a.id); b.weapon = b.drawn ? 'weapon.service' : null; bodies.set(a.id, b); } // the cop on the street goes to the fight
         if (!b) {
           if (bodies.size >= MAX) continue;
-          const c = o.factory.spawn(group, descFor(a));
+          const c = acquire(a.id, descFor(a));
+          if (!c) continue;
           b = { c, weapon: null, melee: 'idle', downed: null }; bodies.set(a.id, b);
         }
         const c = b.c;
@@ -160,11 +183,12 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
         c.update(dt);
       }
       for (const [id, b] of bodies) if (!seen.has(id)) { b.c.dispose(); bodies.delete(id); }
-      updateCops(dt);
+      const copsSeen = updateCops(dt);
+      release((id) => seen.has(id) || !!copsSeen?.has(id));
     },
     /** sim ped ids whose crowd instance a police Character stands in for (filter them out of the crowd) */
     hiddenPeds: hiddenPeds as ReadonlySet<number>,
     get copCount() { return cops.size; },
-    dispose() { for (const b of [...bodies.values(), ...cops.values()]) b.c.dispose(); bodies.clear(); cops.clear(); group.removeFromParent(); },
+    dispose() { release(() => false); for (const b of [...bodies.values(), ...cops.values()]) b.c.dispose(); bodies.clear(); cops.clear(); group.removeFromParent(); },
   };
 }

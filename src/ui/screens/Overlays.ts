@@ -11,11 +11,13 @@ import { hydrateItemArt } from '../itemArt';
 import type { UiHost, ShopView, ItemView, DialogueChoice } from '../host/types';
 import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
+import { PendingAnswer } from '../pendingAnswer';
 import { Modal } from './Modal';
 import { settings } from '../../settings/Settings';
 import { icon, type IconName } from '../icons';
 import { esc, money } from '../util';
 import { itemName } from '../itemName';
+import { weaponGlyph, weaponClass, weaponShort } from '../weaponGlyphs';
 
 /** At a counter the shop's own name counts as a place word too (itemName.ts). */
 export const counterName = (item: string, shop: string) => itemName(item, shop);
@@ -190,7 +192,9 @@ export class WeaponSelect extends Modal {
     this.opts = [null, ...weapons];
     // the ring always shows its slots (GTA: an empty wheel is still a wheel), so bare hands alone is one lit slot of six
     const n = Math.max(this.opts.length, MIN_SLOTS), small = Math.min(innerWidth, innerHeight);
-    const R = Math.round(Math.min(250, small * 0.42)), r0 = this.r0 = Math.round(R * 0.54), gap = n > 1 ? 0.035 : 0;
+    // never over the caption band (oversight: on a phone the wheel sat on Teddy's line): at most (height - 80) / 2, and on a
+    // short screen it sets from the top (CSS .ws-wheel.short) so it ends above the subtitles
+    const R = Math.round(Math.min(250, small * 0.42, (innerHeight - 80) / 2)), r0 = this.r0 = Math.round(R * 0.54), gap = n > 1 ? 0.035 : 0;
     const P = (r: number, a: number) => `${(R + Math.sin(a) * r).toFixed(1)} ${(R - Math.cos(a) * r).toFixed(1)}`;
     const seg = (i: number) => {
       const a0 = ((i - 0.5) / n) * Math.PI * 2 + gap, a1 = ((i + 0.5) / n) * Math.PI * 2 - gap, big = a1 - a0 > Math.PI ? 1 : 0;
@@ -198,7 +202,7 @@ export class WeaponSelect extends Modal {
       return n === 1 ? `M ${P(R - 2, 0)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, Math.PI)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, 0)} Z M ${P(r0, 0)} A ${r0} ${r0} 0 1 0 ${P(r0, Math.PI)} A ${r0} ${r0} 0 1 0 ${P(r0, 0)} Z`
         : `M ${P(r0, a0)} L ${P(R - 2, a0)} A ${R - 2} ${R - 2} 0 ${big} 1 ${P(R - 2, a1)} L ${P(r0, a1)} A ${r0} ${r0} 0 ${big} 0 ${P(r0, a0)} Z`;
     };
-    this.root.innerHTML = `<div class="ws-wheel" style="--R:${R}px;--r0:${r0}px">
+    this.root.innerHTML = `<div class="ws-wheel${innerHeight < 560 ? ' short' : ''}" style="--R:${R}px;--r0:${r0}px">
       <svg class="ws-svg" width="${R * 2}" height="${R * 2}" viewBox="0 0 ${R * 2} ${R * 2}">
         <defs><linearGradient id="wsChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ee"/><stop offset=".45" stop-color="#8d8a84"/><stop offset=".55" stop-color="#c9c6c0"/><stop offset="1" stop-color="#5e5b56"/></linearGradient>
           <radialGradient id="wsEnamel" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1b1714"/><stop offset="1" stop-color="#0d0b0a"/></radialGradient></defs>
@@ -213,7 +217,8 @@ export class WeaponSelect extends Modal {
       const b = document.createElement('button');
       b.className = `ws-slot${w && w.equipped || (!w && !weapons.some((x) => x.equipped)) ? ' eq' : ''}`;
       b.style.setProperty('--x', `${(Math.sin(a) * rm).toFixed(1)}px`); b.style.setProperty('--y', `${(-Math.cos(a) * rm).toFixed(1)}px`);
-      b.innerHTML = `<span class="art">${w ? icon('weapon', 64) : `${icon('fist', 64)}<span class="hands">Hands</span>`}</span>${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
+      // each class its own printed silhouette and its short name under it (oversight: three slots read as the same pistol)
+      b.innerHTML = `<span class="art">${w ? weaponGlyph(weaponClass(w.id, w.name), 64) : `${icon('fist', 64)}<span class="hands">Hands</span>`}</span>${w ? `<span class="wn">${esc(weaponShort(itemName(w.name), w.id))}</span>` : ''}${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
       b.setAttribute('aria-label', w ? w.name : 'Bare hands');
       if (w) hydrateItemArt(this.host, b.querySelector<HTMLElement>('.art')!, w.id);
       wheel.appendChild(b);
@@ -226,7 +231,9 @@ export class WeaponSelect extends Modal {
 }
 
 export class Choices extends Modal {
-  private resolve: ((id: string) => void) | null = null;
+  // the caller waiting on this menu: answered once, with the pick, or null when the menu is superseded or hidden
+  private answer = new PendingAnswer<string>();
+  private keys: ((e: KeyboardEvent) => void) | null = null;
   private timer = 0; private total = 0; private defaultId = '';
   private armed = ''; // a weighty choice waiting for its second press
   constructor(input: Input) { super(input, 'u-choices'); }
@@ -238,10 +245,10 @@ export class Choices extends Modal {
   ask(choices: DialogueChoice[], resolve: (id: string) => void, opts: { prompt?: string; speaker?: string; line?: string; seconds?: number; defaultId?: string } = {}) {
     if (choices.length > 4) console.warn('More than four choices (narrative rule): truncating');
     const cs = choices.slice(0, 4);
-    this.resolve = resolve; this.armed = '';
+    // a newer ask replaces an open menu: its caller hears null (engine, gameplay fh24), then this one waits
+    this.show(); this.answer.set(resolve as (id: string | null) => void); this.armed = '';
     this.total = this.timer = opts.seconds && !settings.get('skipTimers') ? Math.max(6, opts.seconds) : 0;
     this.defaultId = opts.defaultId ?? cs[cs.length - 1].id;
-    this.show();
     const said = opts.line ? `<blockquote class="ch-said">${opts.speaker ? `<span class="a-label">${esc(opts.speaker)}</span>` : ''}<p class="a-voice">${esc(opts.line)}</p></blockquote>` : '';
     this.root.innerHTML = `<div class="ch-wrap">${said}${opts.prompt ? `<div class="ch-prompt">${esc(opts.prompt)}</div>` : ''}<div class="ch-list"></div>${this.total ? '<div class="ch-fuse"><i></i></div>' : ''}</div>`;
     const list = this.root.querySelector('.ch-list')!, items: NavItem[] = [];
@@ -264,9 +271,12 @@ export class Choices extends Modal {
     });
     this.setNav(items);
     const keys = (e: KeyboardEvent) => { const n = +e.key; if (n >= 1 && n <= cs.length && this.open) { this.nav.focus(n - 1); choose(cs[n - 1], items[n - 1].el); } };
-    window.addEventListener('keydown', keys); this.onClose = () => window.removeEventListener('keydown', keys);
+    this.dropKeys(); this.keys = keys; window.addEventListener('keydown', keys);
   }
-  private pick(id: string) { const r = this.resolve; this.resolve = null; this.hide(); r?.(id); }
+  private dropKeys() { if (this.keys) { window.removeEventListener('keydown', this.keys); this.keys = null; } }
+  private pick(id: string) { const a = this.answer; this.answer = new PendingAnswer<string>(); this.hide(); a.settle(id); }
+  /** Hidden without a pick (a screen opened over it, or anything else): the caller hears null, never waits forever. */
+  hide(silent = false) { super.hide(silent); this.dropKeys(); this.answer.settle(null); }
   update(dt: number) {
     if (!this.open) return;
     if (this.total) { this.timer -= dt; (this.root.querySelector('.ch-fuse i') as HTMLElement).style.width = `${Math.max(0, this.timer / this.total) * 100}%`; if (this.timer <= 0) { this.pick(this.defaultId); return; } }

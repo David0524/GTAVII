@@ -22,11 +22,20 @@ export function vertexBufferCount(geo: THREE.BufferGeometry): number {
   return seen.size;
 }
 
+const tight = (done: unknown, max: number) => typeof done === 'number' && done <= max;
+
+/** Buffers an object binds beyond its geometry's: an InstancedMesh its matrices, its colours and, where a pass writes
+ *  velocity (Ultra), last frame's matrices. (23 Dec: 9 buffers on Ultra, pipeline refused.) */
+export function objectVertexBuffers(o: THREE.Object3D, velocity: boolean): number {
+  const im = o as THREE.InstancedMesh;
+  return im.isInstancedMesh ? 1 + (im.instanceColor ? 1 : 0) + (velocity ? 1 : 0) : 0;
+}
+
 /** Interleave the plain Float32 per-vertex attributes of `geo` when it binds more than `max` buffers. Returns true if changed. */
 export function packVertexBuffers(geo: THREE.BufferGeometry, max = 8): boolean {
   const ud = geo.userData as Record<string, unknown>;
-  if (ud[PACKED]) return false;
-  ud[PACKED] = true;
+  if (tight(ud[PACKED], max)) return false; // already checked against a limit at least this tight
+  ud[PACKED] = max;
   if (vertexBufferCount(geo) <= max) return false;
   const names: string[] = [];
   let stride = 0, count = -1;
@@ -52,7 +61,7 @@ export function packVertexBuffers(geo: THREE.BufferGeometry, max = 8): boolean {
 }
 
 /** Install the guard on the renderer (both backends). Returns a stats object. */
-export function installVertexBufferGuard(renderer: THREE.WebGPURenderer) {
+export function installVertexBufferGuard(renderer: THREE.WebGPURenderer, velocity = false) {
   const stats = { packed: 0, max: 8 };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const backend = renderer.backend as any;
@@ -66,9 +75,10 @@ export function installVertexBufferGuard(renderer: THREE.WebGPURenderer) {
   const orig = r.renderObject.bind(r);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   r.renderObject = (object: THREE.Object3D, scene: THREE.Scene, camera: THREE.Camera, geometry: THREE.BufferGeometry, ...rest: any[]) => {
-    if (geometry && !(geometry.userData as Record<string, unknown>)[PACKED] && packVertexBuffers(geometry, stats.max)) {
+    const max = stats.max - objectVertexBuffers(object, velocity);
+    if (geometry && !tight((geometry.userData as Record<string, unknown>)[PACKED], max) && packVertexBuffers(geometry, max)) {
       stats.packed++;
-      if (stats.packed <= 3) console.info(`[render] interleaved a ${object.name || object.type} geometry to fit ${stats.max} vertex buffers`);
+      if (stats.packed <= 3) console.info(`[render] interleaved a ${object.name || object.type} geometry to fit ${max} vertex buffers`);
     }
     return orig(object, scene, camera, geometry, ...rest);
   };

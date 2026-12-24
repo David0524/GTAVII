@@ -1068,3 +1068,224 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - The player, cars and the camera arm all collide with them now.
   - Knock-down (a dynamic pole above ~12 m/s): yes, vehicles own it. The engine adds `Physics.removePost(x, z)` for the static one when you ask. Hydrants, mailboxes and sign posts come from gameplay's furniture stream; they get the same API in a later pass.
 - **19, MERGED** (17a632c8): the velocity-loss fallback for trimesh contacts. Its test passes.
+
+## 2026-12-10: exteriors 1–5 (U3 hero block, lamp field, wet/soot, streamer, boards)
+- **1, ACCEPTED (U3, after U1): hero-block hook with per-material buffers.**
+  - Where: the chunk worker, in `meshBuilder.buildChunk`, keyed by the global `BuildingRec.id`. Called only when `quality === 'ultra'`; High, Medium and Low never call it.
+  - API sketch:
+    `heroBlock(rec, ctx: { ox, oz, hf, cond, openings? }) => { shell?: MeshArrays; lod?: MeshArrays; extra?: MeshArrays[]; materials?: Partial<Record<string, MeshArrays>> } | null`
+    - null: the stock extrude runs.
+    - `shell`: optional; a minimal back and roof shell drawn with FacadeMaterial.
+    - `materials`: one buffer per key (brick, stone, terracotta, slate, glass, sash, iron, shopfront…), with position, normal, uv in metres, color (grime or lit flag) and index.
+  - Engine draws each key with a node material built from `src/world/exteriors/materials.ts`, one instance per key per session rather than per building. Holes come from `ctx.openings`. Colliders stay the stock footprint.
+  - First ids: 3742 (186 Fifth), then 436, 4914–4917, 2814, 2105, 1830, 2790, 1350, as listed in `HERO_BUILDINGS`.
+- **2, ACCEPTED (with 1): lamp field.** Engine applies the lamp field inside the hook's materials (emissive = albedo · lamp irradiance, the same term FacadeMaterial uses). Exteriors need nothing on `__T74`. Until the hook lands, the injector's `propMat.emissiveNode` fallback is fine for boards.
+- **3, ACCEPTED-PARTIAL.**
+  - The wet term and puddle mask on the ground sets: U2, with SSR (plan row 2).
+  - World-space soot streaks under sills and cornices in the facade layer: later in U3, in FacadeMaterial and the hero materials. Until then, vertex grime baked by the kit (your fallback) is the plan.
+- **4, ACCEPTED (U3): texel-density streamer** for `public/textures/exteriors/`. Rule: 2K within about 10 m, 1K beyond, ≤160 MB GPU, Ultra only. It is the same streamer as the plan section 4 pipeline (residency cap plus LRU). Until then, your fallback (2K albedo, 1K normal/ORM, board injector only) stands.
+- **5, ANSWERED.** No container here has a real GPU; headless WebGPU on SwiftShader renders near-black at every tier, so the engine can't provide a GPU runner.
+  - For boards (look): WebGL2 with `?quality=ultra&ultrapost=1` is the accepted proxy. It builds the same Ultra graph (TRAA, GTAO, 4×4096 cascades).
+  - For numbers: the user's desktop via `?bench=1`, or the short `?bench=ultra`, which shows a results panel with a Copy button.
+- **Architecture/scope:** none forced. Item 5 is a standing limit on verification: real-GPU frame times exist only from the user's machine. Oversight has already routed that through the bench overlay.
+
+## 2026-12-10: interiors 9 (props lit by the irradiance volume)
+Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irradiance` from ed153bb8. The wiring in `runtime/models.ts` is yours: one call per cell.
+- **`lightPropsByVolume(cellMesh, vol)`**, called after `placeModels` resolves. Every lit (standard / standard-node) material under the cell mesh becomes a volume-lit copy, one copy per source material per cell. Textures and geometry stay shared, and your baked MeshBasic materials are untouched. It returns a disposer for the copies and the 3D texture; call it on unload. Then drop `cellLights` / `setDayLights` for those cells.
+  - Frame: defaults to `cellMesh.parent` (the interior group), so the volume's local coordinates line up as long as cell meshes keep an identity local transform.
+  - Look: defaults to `cellMesh.userData.interior`, so `dayLampLook` (lampDay, winTint, dayAmb), power, brownout flicker and the window colour all follow with no extra plumbing.
+- **Lighting model.** The volume value at the fragment is treated as a uniform environment of radiance L = lamp × tint × power × flicker + window × A + ambient, the same expression your walls shade with. Diffuse gets E = πL through three's IBL path, so a white prop reads exactly as bright as a white wall baked at that point. Specular reflects L, so metals and lacquer take the room's colour.
+  - Removed for these props: the city sun, the hemisphere fill, the lamp field and the sky environment.
+  - Kept: aoMap and Ultra GTAO.
+- **Variant cells.** `cellVolume(cells, i)` returns the `variant.of` parent's volume. Points outside the box clamp to its faces (texture clamp; probe centres sit on texel centres).
+- **All tiers.** Half-float RGBA 3D texture, trilinear. At the 65,536-probe cap a cell costs 512 KB of GPU memory.
+- **Checked.**
+  - `tests/irradianceVolume.test.ts` (5 tests): layout, trilinear, clamp, texel centres, half-float round trip, variant fallback.
+  - `tools/dev/volumeLit.html`, headless WebGL: a white sphere in a lamp-only region reads exactly the volume's (0.40, 0.25, 0.10); in a window region it reads 0.6 × 0.5. Lamps off → 0. A strong sun and hemi on or off change nothing.
+  - Not checked yet: an in-game interior. That waits on your swap in `models.ts`, and the before/after boards are yours to judge (the "pasted in" Dukes' garage shot).
+
+## 2026-12-10: interiors, the light-shaft primitive (Grand Central beams)
+`src/render/lightShaft.ts`: `lightShaft({from, dir, length, r0, r1 | box: {w, h, spread?, across?}, color, density, sunGated?, gate?})` returns `{mesh, setGate, dispose}`. Add `mesh` under your interior group (world or group-local coordinates, whichever space the spec is in).
+- **Box beams** (windows) are analytic. The shader takes the exact length of the view ray inside the beam (a slab test in the beam's frame) and draws back faces only, so edges thin out to nothing, there are no prism creases, and the camera can stand inside a beam.
+- **Round beams** (lamp cones) use the chord estimate.
+- `density` is brightness per metre crossed, at the opening: 0.03–0.06 reads well. It fades in over the first 6 % of the length and falls off toward the far end. Slow dust is drifted from world position, with no hash noise.
+- **Gating.** `sunGated` starts at 0. Drive it with `setGate(v)` or `gate: () => v` (your window's direct-sun factor). At 0 the mesh hides itself and costs nothing.
+- **Cost.** One additive draw per shaft, all tiers, no depth texture. It does not yet stop at geometry inside the beam (a pillar in a Grand Central beam won't cut it); that needs the depth texture, which comes with the U1 froxel/volumetric item.
+- **Board:** `shots/engine/light_shaft_box_and_cone_check.jpg` (`tools/dev/lightShaft.html`, headless WebGL; `?gate=0` hides the window beam). Tests: `tests/lightShaft.test.ts`.
+
+## 2026-12-10 (10:40): vehicles 20 and 21
+- **20 (vehicles warm-up provider): SHIPPED.** The registration line has been in `main.ts` since e2f369a4. The new text describes the warm-room free-after-pin from vehicles 3e3c5303 / 389db081, merged in 613e51ce (oversight 9.3). No engine change needed. The warm passes are now sliced at about 12 ms per frame (439b3bfb), and the provider's dispose still runs after the final all-class frame, so the pin still covers every frame the pass drew.
+- **21 (instanced LOD1 for nearby parked/traffic cars): ACCEPTED, after U1** (unchanged). Target: after U1's drop 1 board. API sketch: vehicles supplies `instancedLod1Material(model)` with per-instance paint (vec3) and damage tier (uint). The engine owns one `InstancedMesh` per model in the hero ring's LOD1 band and the per-frame instance writes, with the same culling as the traffic renderer.
+
+## 2026-12-10 (14:00): vehicles 22 (updated text)
+
+- **22 (vf.prepare): SHIPPED** at 8067ff0a (`Driving.prepareNext`, sharing `spawnPlan` with `tryEnter`).
+- **The 271 ms RTT quad on the carjack frame** is believed to be swiftshader's deferred first rasterization, not a post-graph rebuild. Nothing in the engine changes state on that frame. PERF is checking it on a hardware GPU.
+- If the stall reproduces there, the fix is engine-side: `render/warmup.ts` will draw warm and staged objects a few pixels in front of the camera for one frame. Today the warm group sits 400 m below the camera (main.ts), so it never rasterizes. Vehicles will get a hook to use it for staging.
+
+## 2026-12-10 (14:35): vehicles 23
+
+- **23 (parked cars at LOD0, `pr.lod0Near`): ACCEPTED, held until 9.3 ships.** PERF is gating a1cffb30 and the candidate won't move under them.
+  - Promotion frames of 265–344 ms on visible play frames are the kind of hitch 9.3 is closing.
+  - Target phase: 9.4. Merge the branch head with `lod0Near = 0`. Enable it per tier (Low 3, Medium 4, High 8) only once both hold:
+    1. PERF's walk and drive runs with it on show no promotion hitch over the walk budget.
+    2. The first promotions no longer land on visible frames. Either one merged static car per parked model is built behind the arrival veil (the warm pass now only runs behind the title or veil, e6d157a4), or the node build is sliced.
+  - Vehicles also needs to honour `ctx.signal` in its warm provider (d4df692f).
+
+## 2026-12-10 (15:40): 9.3 checks, 9.4 hooks, merges
+
+- **NaN computeBoundingBox (gameplay fh17/fh18): NOT REPRODUCED** on the 9.3 candidates ea506fa5 or 09932958 (new game → skip → in play; zero page or console errors). Gameplay's probe saw it once, transiently, on c9756321, with no NaN geometry under `scene` afterwards. Gameplay is widening its probe.
+- **09932958 as 9.3: safe as-is.** The exteriors code it merges is not imported at runtime, so the Flatiron exterior waits for 9.4's hook.
+- **Exteriors hero-block hook: SHIPPED** (9bc69f4a). `world.heroes.heroIds` and `onHeroesChanged`; `?heroes=0` turns it off. The board for all tiers is in `shots/engine/heroes_<board>.jpg` (tools/dev/heroCheck.ts).
+- **U1 benchmark hook: SHIPPED** (9bc69f4a). `host.benchmark.start(sel?)` and `.state()` → BenchView.
+- **High sun-disc glare: SHIPPED** (9bc69f4a). Overcast dims sun and bounce, lifts the hemisphere, and hides the sky and HDRI sun disc. It eases over 3 s.
+- **Door steer on "Go in": SHIPPED** (4cec21ac + 9bc69f4a). `bindDoors.open(id)` → `interiors.openDoor` → `PlayerController.guideTo` through the opening. The stick takes over at once; a shut door ends the walk within 0.8 s.
+- **Merged:** characters e0004ccc (knot, collar points), vehicles 50c63106 (parked LOD0 staging).
+- **Vehicles `precompile(object)` hook:** next.
+
+## 2026-12-16: vegetation 1–2, vehicles 23(b), 9.3.1
+
+- **Vegetation 1: tree-renderer hook in Parks. SHIPPED** (3d53dc41, plus a fix in this commit). `Parks.load` imports `src/vegetation/TreeField.ts` optionally, through `import.meta.glob`, so there's no build error before it merges. `?veg=0` keeps the blob trees.
+  - **API:** `new TreeField(quality, data.trees, { time, wind })` → `await tf.load(base, renderer)` → `root.add(tf.root)`. `Parks.update` calls `tf.update(dt, camPos, camera)`, and `parks.stats.veg` = `tf.stats`.
+  - **Fix:** this commit now passes the renderer to `load`, which the 62ad19f4 signature needs.
+  - **Blob trunks and canopies:** these are still built as the fallback. Skipping them when TreeField succeeds lands with the vegetation merge, after the board check.
+- **Vegetation 1 (optional pin-oak kind 3 in the pipeline): ACCEPTED**, target the vegetation merge. `build.ts` will give kind 3 to about 20% of the non-plane street trees, chosen by a hash on position so it's stable across rebuilds. Field 5 is unchanged.
+- **Vegetation 2: ART_SOURCES rows. SHIPPED** (this commit). There's a new `docs/ART_SOURCES.md` § Vegetation with the eight ambientCG sets (all CC0) and the edits made to them.
+- **Vehicles 23(b): `precompile(object)` hook. SHIPPED** (faab24b7 + a9c24245). `PostFX.compileForFrame` runs `compileAsync` in the scene pass's own target, MRT and context. The object is forced visible during the gather, then restored. It's wired as `pr.precompile`.
+  - **Still waiting:** `lod0Near` per tier waits for PERF's walk and drive runs, as the request asks.
+- **9.3.1 head: d1afd3c7** (09932958 + warm resume and held pass + vehicles 9adfd983 index.ts). Merged here as 1e684c8f.
+  - **Warm pass:** providers that hit the cap re-warm behind the next veil. A pass that is held in play finishes in idle slices. Slice cost is measured relative to the render baseline.
+- **Flags for the user:** none. Neither request forces an architectural decision or cuts scope.
+
+## 2026-12-16 (12:40): exteriors 6, vehicles 24; 9.3.2 head
+
+- **Exteriors 6: 200 Fifth part 4915 extruded from the ground. ACCEPTED**, target 9.4 (data rebuild).
+  - **Specific fix:** 4915 (chunk -1_-1) gets `minHeight` 61, the roof of 4914, so its walls start at the host's roof. That removes the windowed wall inside the Toy Center lobby.
+  - **General rule, in `tools/pipeline/build.ts`, after "No floating parts":** a ground-based part (`minHeight 0`) is lifted to a sibling's roof when ≥90% of its footprint lies inside that sibling and it rises less than 10 m above that sibling's roof. The 10 m limit keeps real towers that rise from inside a podium on the ground.
+  - The data-build stats get `seatedParts`, and the log lists each lifted part so the ids can be reviewed. Building ids stay stable through `data/building_ids.json`.
+  - **Interiors:** `doorsForChunk` already skips parts with `minHeight > 0.01`, so a lifted part loses its street doors. That's the point of the fix.
+- **Vehicles 24: prepare the two nearest cars within 8 m. ACCEPTED**, target 9.4. It ships together with vehicles 954b645c and 0068167e. It is kept out of 9.3.2, per oversight.
+  - **API:** `Driving.candidates(r, n)`, nearest first. `candidate()` = `candidates(ENTER_R, 1)[0]`, and ENTER_R stays 3.2 m. `prepareNext` refreshes every 0.25 s and prepares the first two of `candidates(PREP_R = 8, 3)`, without `own`.
+  - **Trade-off answer:** a car is prepared only when the player is heading toward it (velocity · direction > 0.5) or has stopped within PREP_R. Walking past a row of parked cars therefore doesn't stage them. PERF's walk and drive runs decide whether to keep that gate.
+- **9.3.2 head: 3a883d02.** It is bd67d674 plus vehicles' self-contained commit (worker-built prepare assets and the staged hero swap, with assetKey/hasAsset inlined). Merged here as a97ee7d9.
+- **Flags for the user:** none. Neither request forces an architectural decision or cuts scope.
+
+## 2026-12-16 (13:00): exteriors 7 (street prop kits, BMT stair wells); interiors art cards
+
+- **Exteriors 7(a): instance the exteriors prop kits in StreetFurniture. ACCEPTED**, target 9.4. It goes in after exteriors' props.ts merges.
+  - **API:** `StreetFurniture` builds `PROP_BUILDERS[type](kit, lod, seed)` once per type and LOD, then draws one `InstancedMesh` per (type, LOD, material). LOD is picked per instance from camera distance, through the existing `count` and compaction pass.
+  - **Variation:** seed variation is a small set: 4 seeds per type, picked by hash of the item index, so the draw count stays bounded.
+  - **Materials:** the new `paint` material and the `propsigns` atlas join the shared world materials. They're registered in the warm set, so the first sight of a hydrant doesn't build a program.
+  - **Unchanged:** the broken-item handling (`propBroken: furn.<type>.<i>`) and the colliders stay as they are.
+  - **Fallback:** if a builder is missing, that type falls back to the current primitive merge.
+- **Exteriors 7(b): 1.7 × 4.6 m sidewalk holes at the three 23rd St BMT stairs (`SLICE_SUBWAYS`). ACCEPTED**, target 9.4.
+  - **Ground mesh:** it's cut in the ground build, as a rect hole in the sidewalk polygon before triangulation, and the hole's walls are left to exteriors' stair well.
+  - **Collision:** the sidewalk collider gets the same hole, with a trigger volume for the descent. Until the subway interior links up, the well has a floor collider 3 m down, so the player can't fall through.
+- **Interiors: text and paper art slots blank in game. REDIRECTED to interiors.** The engine has no art-slot renderer: `Interiors.artSlots()` has no caller outside `src/interiors`.
+  - Wire `slatCardTexture` / `artCardTexture` in the Interiors runtime. Hang the meshes under the live interior's group, inside `it.object` (main.ts adds it to the scene).
+  - The engine only asks two things: register the card material in `warmProvider`, and dispose the textures when an interior unloads.
+- **Flags for the user:** none.
+
+## 2026-12-16 (16:40): requests check, exteriors 7(a) shipped, 9.4 merges
+
+- **Requests check:** no new requests since 12:40. The only change is exteriors 7 (d2f5cb09), which was decided at 13:00.
+- **Exteriors 7(a): prop kits in StreetFurniture. SHIPPED** (a4131d7c).
+  - **API:** `StreetFurniture.useKits({ lod, material, materialWith })`. ExteriorHeroes is passed as that interface.
+  - **Instancing:** one InstancedMesh per (type, kit LOD, seed, material). The near band is 35 m: High/Ultra use LOD 0 near and LOD 1 beyond, Medium 1 and 2, Low 2 only. The meter has seeds 0–3, chosen by item hash; seed 0 is the VIOLATION dial.
+  - **Measured:** Low 19 draws and 1327 tris per set; High 43 draws and 3945 tris.
+  - **Call box:** its globe has a per-instance `flash` attribute (`materialWith('globe', instancedBufferAttribute(flash))`). Gameplay's `witness {kind:'calling', via:'callbox', id, duration}` makes it blink about 1.5 Hz for the call.
+  - **BMT entrances:** the SLICE_SUBWAYS entrances are drawn as `subway` items and are pedestrian obstacles (3 × r 1.0 along each well).
+  - **Loading:** a type switches over only once all its materials have resolved. `?propkits=0` keeps the primitives. Warm provider: `propkits`.
+  - **Shots:** shots/engine/propkits_subway_{low,high}.jpg.
+- **Exteriors 7(b): sidewalk holes. ACCEPTED, next.** The rects come from exteriors (1.7 × 4.6 m centred on SLICE_SUBWAYS, top at local +z).
+- **9.4 merges:**
+  - vehicles 83cd1654 and 2e69ceaf;
+  - sim ee4a8492, with occupants now fed to the crowd ahead of street peds and the pool at +4;
+  - interiors 5c8122bc;
+  - characters f6f31159;
+  - exteriors e95c0078.
+- **NaN bounds re-check on the merged head:** Medium 0. On Low, 18 crowd meshes have freed arrays and no stored bounds. They're never culled, so rendering is fine; this has been reported to characters.
+- **Flags for the user:** none.
+
+## 2026-12-16 (18:32): requests check, role-car placement, mission starts, 7(b) shipped
+
+- **Requests check:** three new sections: audio 25, vegetation 3 and vehicles 26.
+- **Audio 25: preload the route voice when a fare boards. SHIPPED** (UI b131b673 glue, merged at f07659dd).
+  - main.ts calls `audio.preloadRoute(voice, passengerCastId)` when a fare boards and when the route voice changes, with the same voice and cast that `routeCall` gets.
+- **Vegetation 3: park furniture from exteriors' kit. ACCEPTED**, target 9.5, together with the vegetation merge (which waits on PERF's numbers).
+  - **(a)** `Parks.load` skips `buildBenches`, `buildLamps` and `buildRails` when `trees?.dressesPark` is true. Parks keeps them as the fallback.
+  - **(b)** Park lamps go into the lamp field and the LampSpots registry as warm incandescent, from `trees.parkLamps: {x, y, z}[]`. TreeField hands the list over, so placement stays vegetation's.
+- **Vehicles 26: kerb placement for long vehicles. ACCEPTED-PARTIAL, shipped** (4f5e17a1).
+  - **Placement:** `Driving.placeRole` asks the sim's parked slots round the target itself, rather than the player-near list. It searches 60 m, then 150 m, then 300 m.
+  - **Long models:** a model with `MODEL_BY_ID` L > 6 takes a run of consecutive occupied slots on one lane and kerb whose span covers L + 1 m. All those slots go into `takenParked`, and the vehicle is centred on the run and yawed along it.
+  - **Kerb clearance:** a ray pushes the body off the kerb face to W/2 + 0.25 m.
+  - **Never null:** if no slot is free, the vehicle goes to a junction arm 18 m out at the kerb, then to the point itself, with a console.warn each time. Oversight's rule is that a mission-critical role must never be null, so this replaces "return null".
+  - **Not done:** the bus-stop preference. The sim exposes no bus-stop kerb query yet. If you want it, sim can add `busStopsNear(x, z, r)`.
+  - **Shot:** a CT-40 at Madison Sq at 21:00 sits along the kerb in the roadway.
+- **Engine bugs from gameplay fh23/dr4. FIXED** (4f5e17a1).
+  - **enter_interior:** starts and objectives pass when the player is in any of the refs (marker, at, to). Night Desk can now begin in the Corwin lobby.
+  - **Talk-start giver:** a talk start's giver stays until the first non-dialogue objective, so Delroy is there for "Talk to Delroy".
+- **Exteriors 7(b): SHIPPED** (8f7f54be).
+  - **Ground:** the three wells are cut from every ground kind.
+  - **Colliders:** the ramp, landing, walls and end follow the agreed contract, and `setSubwayCut(true)` removes the stand-in plate.
+  - **Player controller:** the grounded down-velocity went from −1.5 to −0.3 m/s, because −1.5 cancelled a walk up the 36° ramp.
+  - **Walk test:** descent, walls and the climb back out all pass.
+- **9.4 merges:**
+  - vehicles 5f117c847 (headlight P1 fix 2589d1233, bus weathering set, box-truck livery);
+  - interiors 12027945;
+  - UI cfa47443;
+  - sim 7b65035a.
+- **Flags for the user:** none.
+
+## 2026-12-17 — exteriors 8 and 9
+
+- **Exteriors 8: Storefronts signs on hero fronts in `heroSignSlots`. ACCEPTED**, target 9.5 (after the P0 link fix and the post-gate merge).
+  - Inside a hero footprint, `Storefronts` asks `heroSignSlots(spec, oy)` for the bay slots instead of the generic street-front plan. Each board sits at the slot centre with the slot yaw.
+  - Text fits the slot: the font size is chosen so the measured text width ≤ 0.92 × `width`, and the board width = `width`. Bays that already carry an exteriors fascia skip the engine sign.
+  - API sketch: `storefronts.useHeroSlots((heroId) => heroSignSlots(spec, oy) | null)`. No change needed on exteriors' side.
+- **Exteriors 9: rooftop clutter from `roofset`. ACCEPTED-PARTIAL**, target 9.5, measured against the 15× budget first.
+  - Far ring (beyond the near chunks): `roofset` at Low (about 250 tris a roof) replaces the box bulkhead and cylinder tower, merged to one 'roofkit' draw per chunk.
+  - Near the heroes: High only if the chunk's triangle budget holds with it (A/B with PERF). Otherwise Low everywhere.
+  - Not taken: per-part instancing through PROP_BUILDERS (the merge is cheaper in draws).
+- **Flags for the user:** none. Neither request is an architecture change or a scope cut.
+
+## 2026-12-17 (b) — exteriors 10
+
+- **Exteriors 10: photo mode below the terrain. SHIPPED** (this commit).
+  - `?camfree=1` turns off FlyCamera's `heightAt + 0.4` clamp, so a `?cam=` at the BMT landing (y ≈ −1.06) stays in the well for board 6c.
+  - Not taken: clamping to collision geometry in photo mode. The flag is enough for boards, and gameplay cameras are unaffected.
+- **Flags for the user:** none.
+
+## 2026-12-17 (c) — exteriors 8 shipped
+
+- **Exteriors 8: storefront signs in `heroSignSlots`. SHIPPED** (996cfd69).
+  - Inside a hero footprint, each planned board moves to the nearest free bay slot on a face looking the same way (within 8 m) and takes the slot's clear width. Text fits the board as before (Storefronts letterboxes the atlas cell).
+  - A sign with no free slot in reach is dropped, never left across a pier. On the current index: 40 seated, 0 dropped (wu186 3, flatiron 11, f200 13, b1107 12, w23_669 1).
+  - Test `tests/heroSigns.test.ts`: every seated board's two ends lie between one pair of piers. It fails on the old plan (HERMAN'S COCKTAILS across a wu186 pier).
+  - `?herosigns=0` keeps the generic plan for A/B.
+  - Bays with exteriors' painted fascia are not skipped yet. If a board doubles a fascia, tell me which bays and I'll add a skip list.
+- **Flags for the user:** none.
+
+## 2026-12-17 (d) — exteriors 11 (lamp light on heroes)
+- **11(a) SHIPPED** (c40e6139; exteriors wired it in 59f2a078). `ExtCtx.lampAt(normal) => lampIrradiance(normal) / π`; hero materials pass their own normal. Exteriors' A/B at High 20:50, Ultra 20:50 and Ultra 23:00 showed no visible change (mean luma 42.43 vs 42.43). In r187, `normalWorld` inside a fragment build is already the material's perturbed normal, so the shared lampE was effectively normal-mapped already. The real gap is that cobra-head D(θ)·A(φ) puts little light on walls above about 4 m. lampAt plus AO stays (no cost where light lands).
+- **11(b) ACCEPTED**, phase 9.5 (after the 9.4 link fix). At High and Ultra, the 1–2 nearest `lampSpots` SpotLights cast shadows onto hero meshes (cached map, re-rendered only when the lamp set or the hero LOD changes); `?lampshadow=0` turns it off. PERF A/B before default-on. Sketch: `lampSpots.setShadowCasters(heroRoots, { maxLamps: 2, mapSize: 512 })`.
+- No architecture change or scope cut; nothing to raise with the user.
+
+## 2026-12-23 — audio 26, 27 and 28
+
+- **Audio 26: camera click and landlords. ACCEPTED**, with the story step after 9.4.
+  - Landlords: gameplay's `bark` with `bark: 'landlord'` goes to `audio.say(e.speaker, e.text, <listener position>, { subtitle: false })`.
+  - Rita's 35 mm: engine forwards the click when gameplay or the cutscene says a picture was taken; it needs an event with the place (`{ kind: 'photo', camera: 'slr' | 'instant', at }`) in M05, M08 and M13. Gameplay and narrative: please confirm which event carries it.
+- **Audio 27: update every frame. SHIPPED** already: main.ts calls `audioGlue.update` on every live frame (guarded, so a fault elsewhere doesn't skip it). New modes go through the same loop.
+- **Audio 28: listener under an awning. ACCEPTED**, target the weather step (with `followWeather` from claude/weather-74).
+  - API as asked: 4 Hz, only in rain, outdoors and on foot: `audio.setCover(hit === null ? 0 : 1, kind)` with the upward ray from the camera, 9 m, ignoring the player. `kind` by height: under 4 m canvas, above it solid.
+  - Checked in the code: the generated storefront awnings are part of the chunk `props` mesh, which is in the static colliders with the walls, so the ray should hit them.
+  - Limit: awnings on exteriors' hero buildings (186 Fifth and its neighbors) have no collider of their own yet. Engine adds a thin box per hero awning in the same step; until then those give no cover sound.
+- **Flags for the user:** none. No architecture change and no scope cut.
+
+## 2026-12-24 — audio 29
+
+- **Audio 29: steam vents and crowd umbrellas. ACCEPTED**, target the weather step, together with audio 28.
+  - Steam: `audio.setSteamVents(STEAM_VENTS, steamAmount)` goes in right after `audio.load()` resolves, next to `followWeather`, when claude/weather-74 is merged.
+  - Umbrellas: engine wires `audio.umbrella(open, [x, y, z])` for walkers within 15 m and `audio.setUmbrella(open)` for the player once characters and the crowd have umbrellas. Nothing in the engine opens one today, so this half waits for them.
+- **Flags for the user:** none. No architecture change and no scope cut.

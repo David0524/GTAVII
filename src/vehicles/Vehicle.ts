@@ -5,19 +5,23 @@ import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
-import { heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
+import { followStreet } from './gen/reflectEnv';
+import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, type HeroDetail, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
-import { createMaterialSet, DENT_SLOTS, type MaterialSet, type Quality } from './gen/materials';
+import { createMaterialSet, sharesMaterials, DENT_SLOTS, type MaterialSet, type Quality } from './gen/materials';
 import { buildDecals, drawPlate, drawHornBadge } from './gen/decals';
+import { bindTex, bindNum, linkObj, sharedBadgeMaterial, sharedPlateMaterial, sharedHolesMaterial, sharedShadowMaterial, sharedBeaconMaterial } from './gen/objTex';
 import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
-import { ZONES, type Zone } from './gen/morphs';
+import { ZONES, type Zone, DMG_P } from './gen/morphs';
 import { SLOTS, partialNormals, pw } from './gen/builder';
-import { TRUCK_CAB } from './gen/body';
+import { TRUCK_CAB, PASSENGER } from './gen/body';
 import { FadeLOD } from './fadeLod';
+import { OneMesh, VEH_ONE } from './oneMesh';
+import { SignSheet, signsOf } from './signSheet';
 import { shardsFor } from './shards';
-import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
+import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, rearPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
 import {
   type TrimTier, type Condition, type Upgrade, type Components, type Security, type Trunk, type TrunkItem, type GlassPane,
@@ -74,6 +78,11 @@ export interface VehicleInit {
   save?: VehicleSave;
   /** Start with the engine running (default true; parked traffic should pass false). */
   running?: boolean;
+  /**
+   * Shader warm-up only: the asset's damage morphs are not baked (nor held); call useMorphProxies() so the panels
+   * draw with the morphed programs anyway. Never drive or damage such a car.
+   */
+  warm?: boolean;
 }
 
 /** LOD switch distances (m) per quality. */
@@ -121,6 +130,17 @@ const MAX_HOLES = 48;
 const MAX_SCUFFS = 64;
 let scuffMat: THREE.MeshStandardNodeMaterial | null = null;
 /** Scuffs: grey-white scratch streaks and a dark rubber smear, drawn once on a canvas (shared). */
+/** One fire light per scene, in it from the start (intensity 0): the nearest burning car borrows it. */
+const FIRE_HOSTS = new WeakMap<THREE.Object3D, { light: THREE.PointLight; owner: Vehicle | null }>();
+const _fireP = new THREE.Vector3();
+export function addFireLight(scene: THREE.Object3D) {
+  if (FIRE_HOSTS.has(scene)) return;
+  const light = new THREE.PointLight(0xff7a2a, 0, 12, 2);
+  light.name = 'vehicle-fire-light';
+  scene.add(light);
+  FIRE_HOSTS.set(scene, { light, owner: null });
+}
+
 function scuffMaterial() {
   if (scuffMat) return scuffMat;
   const c = document.createElement('canvas'); c.width = 256; c.height = 96;
@@ -134,25 +154,81 @@ function scuffMaterial() {
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   scuffMat = new THREE.MeshStandardNodeMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  scuffMat.userData.pinBuilds = true; // one for every car: built in the warm-up, kept (not again at the first scrape in play)
   return scuffMat;
 }
 const smoothstep01 = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
+/**
+ * A dentable copy of a shared part: its own position/normal, every other attribute (uv, the damage zone targets)
+ * shared. Dents never touch the zone targets, so the copy costs only the two arrays it changes.
+ */
+function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const c = new THREE.BufferGeometry();
+  for (const [n, a] of Object.entries(g.attributes)) c.setAttribute(n, n === 'position' || n === 'normal' ? (a as THREE.BufferAttribute).clone() : a);
+  c.setIndex(g.index);
+  for (const gr of g.groups) c.addGroup(gr.start, gr.count, gr.materialIndex);
+  if (g.boundingBox) c.boundingBox = g.boundingBox.clone();
+  if (g.boundingSphere) c.boundingSphere = g.boundingSphere.clone();
+  return c;
+}
+
 /** How many cars besides the player get the hero mesh, per quality (phones: the player only). */
-export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 3 };
+/** Render objects a hero-swap stand-in batch switches on per call (a multi-material mesh counts one per group). */
+const HERO_STAGE_BUDGET = 2;
+export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
+const streetSun = new WeakMap<THREE.Object3D, THREE.DirectionalLight>();
+const STREET_RAYS = groups(0xffff, G.WORLD);
+let streetRay: RAPIER.Ray | null = null;
+/** The reflections follow the street the camera is in (gen/reflectEnv followStreet), read off the city's collision. */
+function streetReflections(car: Vehicle, cam: THREE.Vector3) {
+  if (car.quality !== 'high' && car.quality !== 'ultra') return;
+  const world = car.physics.world, ray = (streetRay ??= new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }));
+  let sun = streetSun.get(car.scene) ?? null;
+  if (!sun) { car.scene.traverse((o) => { const l = o as THREE.DirectionalLight; if (l.isDirectionalLight && l.intensity > (sun?.intensity ?? 0)) sun = l; }); if (sun) streetSun.set(car.scene, sun); }
+  followStreet((ox, oy, oz, dx, dy, dz, max) => {
+    ray.origin.x = ox; ray.origin.y = oy; ray.origin.z = oz; ray.dir.x = dx; ray.dir.y = dy; ray.dir.z = dz;
+    const h = world.castRayAndGetNormal(ray, max, false, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, STREET_RAYS);
+    return h ? { d: h.timeOfImpact, nx: h.normal.x, ny: h.normal.y, nz: h.normal.z } : null;
+  }, cam, sun);
+}
+/** `?vehstep=0`: hero meshes at full density out to 30 m, as before the distance steps. */
+const HERO_STEP = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehstep') !== '0'; } catch { return true; } })();
+/**
+ * The hero mesh a car wants at `d` metres from the camera, with hysteresis on what it has. Measured on the reference
+ * taxi (Ultra, 16 px block p99 dE76): full to standard density 2.3 at 6 m; hero to LOD0 4.3 at 14 m.
+ */
+export function heroStep(d: number, has: HeroDetail | null): HeroDetail | null {
+  if (d < (has === 'near' ? 7 : 6)) return 'near';
+  return d < (has ? 17 : 15) ? 'mid' : null;
+}
 /**
  * Give the hero mesh to the player car (priority via isPlayer) and the nearest `n` others within
  * 30 m, with hysteresis (a car leaves the ring past 38 m or when it drops two places).
  */
 export function updateHeroRing(cars: readonly Vehicle[], cam: THREE.Vector3, n: number) {
+  if (cars.length) streetReflections(cars[0], cam);
   // hero meshes come from a worker (setHero returns false until ready); swapping one costs a
   // geometry upload, so promote at most one car per call
   let budget = 1;
   const ranked = cars.filter((c) => !c.isPlayer).map((c) => ({ c, d: c.object.position.distanceTo(cam) })).sort((a, b) => a.d - b.d);
-  for (const c of cars) if (c.isPlayer && !c.isHero && budget > 0 && c.setHero(true)) budget--;
+  if (HERO_STEP) {
+    // the player's car and the nearest n, by distance: full mesh beside the camera, standard density to ~15 m, LOD0 beyond
+    const player = cars.filter((c) => c.isPlayer).map((c) => ({ c, d: c.object.position.distanceTo(cam) }));
+    [...player, ...ranked].forEach(({ c, d }, i) => {
+      const rank = i - player.length;
+      const want = rank >= (c.isHero ? n + 1 : n) ? null : heroStep(d, c.isHero ? c.heroDetail : null);
+      if (!want) { if (c.isHero || c.heroStaging) c.setHero(false); return; }
+      if (c.isHero && c.heroDetail === want) return;
+      if (budget > 0 && (c.setHero(true, false, want) || c.heroStaging)) budget--;
+    });
+    return;
+  }
+  for (const c of cars) if (c.isPlayer && !c.isHero && budget > 0 && (c.setHero(true) || c.heroStaging)) budget--;
   ranked.forEach(({ c, d }, i) => {
     if (c.isHero) { if (d > 38 || i >= n + 1) c.setHero(false); }
-    else if (d < 30 && i < n && budget > 0 && c.setHero(true)) budget--;
+    else if (d < 30 && i < n && budget > 0 && (c.setHero(true) || c.heroStaging)) budget--;
+    else if (c.heroStaging && !(d < 30 && i < n)) c.setHero(false);
   });
 }
 
@@ -196,14 +272,22 @@ export class Vehicle implements Lightable {
   private bodyMesh: THREE.Mesh;
   private hoodPivot: THREE.Group | null = null;
   private hoodAngle = 0;
+  /** Draws the detailed car's parts as one mesh (null with `?vehone=0`). */
+  private one: OneMesh | null = null;
+  private one1: OneMesh | null = null;
+  private signs: SignSheet | null = null;
   private wheelObjs: { lod: THREE.LOD; pivot: THREE.Object3D; spin: THREE.Object3D }[] = [];
   private beaconMat: THREE.MeshStandardNodeMaterial | null = null;
+  private beaconMesh: THREE.Mesh | null = null;
   private beaconLocal: THREE.Vector3 | null = null;
   private candBeacon = { pos: new THREE.Vector3(), color: 0xff2010, angle: 0 };
   private streaks: THREE.Mesh[] = [];
   private decals: ReturnType<typeof buildDecals>;
   private plateMeshes: THREE.Mesh[] = [];
   private plateTex: THREE.CanvasTexture | null = null;
+  private plateMat: THREE.Material | null = null;
+  /** Decals, plates, badge, holes, beacon and contact shadow draw with gen/objTex's shared materials (share tiers). */
+  private sharedOneOffs: boolean;
   private holes: THREE.InstancedMesh;
   private holeN = 0;
   private smoke: Emitter; private fire: Emitter; private sparks: Emitter; private fireLight: THREE.PointLight | null = null;
@@ -223,7 +307,7 @@ export class Vehicle implements Lightable {
   // ---- ground: contact shadow + cheap light pools, laid on the road under the wheels
   private ground = new THREE.Group();
   private shadowMesh: THREE.Mesh;
-  private shadowMat: THREE.MeshBasicNodeMaterial;
+  private shadowMat: THREE.MeshBasicNodeMaterial | null;
   private headPool: THREE.Mesh;
   private rearPool: THREE.Mesh;
   private groundY = 0; private rideH = -1;
@@ -243,6 +327,8 @@ export class Vehicle implements Lightable {
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
     const spec = asset.spec;
+    this.holdsAsset = !init.warm;
+    if (this.holdsAsset) holdAsset(asset); // physics cars can be damaged: their panels get the zone morphs (baked once per asset, freed with the last car)
     const save = init.save;
     this.id = save?.id ?? init.id ?? `veh${nextId++}`;
     this.modelId = spec.id;
@@ -259,14 +345,17 @@ export class Vehicle implements Lightable {
     this.engine.on((type, info) => this.emit('engine', { vehicleId: this.id, type, temp: info?.temp ?? this.engine.temp } satisfies EngineEvent));
 
     const passenger = ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls);
-    const cabGlass = passenger || (TRUCK_CAB.has(spec.cls) && !!spec.trim.doors); // trucks with a modelled cab
+    const cabGlass = passenger || (TRUCK_CAB.has(spec.cls) && !!spec.trim.doors) || spec.cls === 'bus'; // trucks with a modelled cab; a coach's riders card
     const SEATS = [0x5a4632, 0x6a1e1e, 0x1f2a44, 0x2a2a2a, 0x8a7350, 0x3a4a2a];
+    this.sharedOneOffs = sharesMaterials(quality);
     this.mats = createMaterialSet(quality, {
       paint: save?.paint ?? variant.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: variant.metallic, vinyl: variant.vinylColor, dirt: save?.dirt ?? variant.dirt,
       seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec), seed: variant.seed },
-      cabin: cabGlass ? { driver: spec.seats.driver, belt: spec.beltY, floor: spec.sillY + 0.06, heavy: spec.cls === 'taxi' ? 1 : spec.cls === 'police' ? 0.8 : 0.3 } : undefined,
+      cabin: cabGlass ? { driver: spec.seats.driver, belt: spec.beltY, floor: spec.sillY + 0.06, heavy: spec.cls === 'taxi' ? 1 : spec.cls === 'police' ? 0.8 : 0.3, partZ: spec.cls === 'taxi' ? spec.seats.driver[2] + 0.34 : undefined } : undefined,
+      share: true, // cars of one material structure draw with one set (no node builds for a new car): see bind below
     });
+    this.mats.bind(this.object); // every mesh under the car root draws with this car's values
     // dome lamp position (cabin cars): under the roof, between the pillars
     if (cabGlass) this.domeLocal = new THREE.Vector3(0, spec.gh.roofY - 0.12, (spec.gh.sA1 + spec.gh.sC1) / 2 - sMid(spec));
     // distant LODs have no cabin: they keep opaque glass
@@ -323,13 +412,14 @@ export class Vehicle implements Lightable {
       // the maker's emblem on the horn pad (turns with the wheel)
       const maker = spec.displayName.split(' ')[0];
       const bt = new THREE.CanvasTexture(drawHornBadge(maker)); bt.colorSpace = THREE.SRGBColorSpace;
-      const bm = new THREE.MeshStandardNodeMaterial({ map: bt, roughness: 0.35, metalness: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const bm = this.sharedOneOffs ? sharedBadgeMaterial() : new THREE.MeshStandardNodeMaterial({ map: bt, roughness: 0.35, metalness: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       const badge = new THREE.Mesh(new THREE.CircleGeometry(0.044, 32), bm);
+      if (this.sharedOneOffs) bindTex(badge, bt);
       const ax = new THREE.Vector3(...st.axis).normalize();
       badge.position.copy(ax).multiplyScalar(0.0165);
       badge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ax);
       this.steerPivot.add(badge);
-      this.hornBadge = { tex: bt, mat: bm, geo: badge.geometry };
+      this.hornBadge = { tex: bt, mat: this.sharedOneOffs ? null : bm, geo: badge.geometry };
     }
     g0.doors.forEach((d, i) => {
       const pivot = new THREE.Group();
@@ -365,11 +455,11 @@ export class Vehicle implements Lightable {
       }
       for (const d of this.dentLog) this.applyDent(d);
     }
-    this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
+    this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other', this.sharedOneOffs, quality === 'high' || quality === 'ultra', save?.paint ?? variant.paint);
     lod0.add(this.decals.group);
     // LOD1 shares the decal meshes (liveries, cab roundels, stripes): no livery pop at the swap
     const decals1 = new THREE.Group();
-    for (const dm of this.decals.group.children) decals1.add(dm.clone());
+    for (const dm of this.decals.group.children) { const c = dm.clone(); linkObj(c, dm); decals1.add(c); }
     // lettering painted on a door (cab roundels, fare cards) rides on that door when it opens
     for (const dm of [...this.decals.group.children]) {
       const p = dm.position;
@@ -380,27 +470,31 @@ export class Vehicle implements Lightable {
       g0.beacon.computeBoundingBox();
       const bb = g0.beacon.boundingBox!;
       this.beaconLocal = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y + 0.05, (bb.min.z + bb.max.z) / 2);
-      this.beaconMat = new THREE.MeshStandardNodeMaterial({ color: 0x8a0e0a, emissive: 0xff2010, emissiveIntensity: 0.1, roughness: 0.2 });
-      const arr = this.mats.array.map((m) => (m === this.mats.bySlot.taillamp ? this.beaconMat! : m));
-      lod0.add(new THREE.Mesh(g0.beacon, arr));
+      const bmat = this.sharedOneOffs ? sharedBeaconMaterial() : (this.beaconMat = new THREE.MeshStandardNodeMaterial({ color: 0x8a0e0a, emissive: 0xff2010, emissiveIntensity: 0.1, roughness: 0.2 }));
+      const arr = this.mats.array.map((m) => (m === this.mats.bySlot.taillamp ? bmat : m));
+      this.beaconMesh = new THREE.Mesh(g0.beacon, arr);
+      lod0.add(this.beaconMesh);
     }
     // plates (visible, swappable)
     {
       const commercial = !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls);
       this.plateTex = new THREE.CanvasTexture(drawPlate(this.plate, { commercial }));
       this.plateTex.colorSpace = THREE.SRGBColorSpace; this.plateTex.anisotropy = 4;
-      const pm = new THREE.MeshStandardNodeMaterial({ map: this.plateTex, roughness: 0.45, metalness: 0.2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const pm = this.sharedOneOffs ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: this.plateTex, roughness: 0.45, metalness: 0.2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      if (!this.sharedOneOffs) this.plateMat = pm;
       for (const p of g0.plates) {
         const m = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), pm);
         m.position.set(...p.pos);
         m.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]);
         m.name = 'plate';
-        lod0.add(m); this.plateMeshes.push(m);
+        if (this.sharedOneOffs) bindTex(m, this.plateTex);
+        (p.pos[2] < 0 && this.parts.bumperF ? this.parts.bumperF.holder : lod0).add(m); this.plateMeshes.push(m); // the front one is bolted to the bumper
+        m.userData.rest = m.position.clone();
       }
     }
     // bullet holes (instanced dark discs in body space)
-    this.holes = new THREE.InstancedMesh(new THREE.CircleGeometry(0.012, 6), new THREE.MeshBasicNodeMaterial({ color: 0x0c0a09, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), MAX_HOLES);
-    this.holes.count = 0; this.holes.frustumCulled = false;
+    this.holes = new THREE.InstancedMesh(new THREE.CircleGeometry(0.012, 6), this.sharedOneOffs ? sharedHolesMaterial() : new THREE.MeshBasicNodeMaterial({ color: 0x0c0a09, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), MAX_HOLES);
+    this.holes.count = 0; this.holes.frustumCulled = false; this.holes.visible = false;
     lod0.add(this.holes);
     // ---- LOD1 / LOD2
     const lod1 = new THREE.Mesh(g1.body, opaque);
@@ -415,14 +509,15 @@ export class Vehicle implements Lightable {
 
     // ---- ground contact shadow + light pools
     {
-      const fp = { halfW: g0.halfW, minZ: g0.minZ, maxZ: g0.maxZ, wheels: g0.wheels.map((w) => ({ x: w.x, z: w.z, r: w.r, w: w.dual ? spec.tireW * 2 + 0.04 : spec.tireW })) };
+      const fp = { halfW: g0.halfW, minZ: g0.minZ, maxZ: g0.maxZ, wheels: g0.wheels.map((w) => ({ x: w.x, z: w.z, r: w.r, w: w.dual ? spec.tireW * 2 + 0.04 : spec.tireW })), lift: floorLift(spec) };
       const bake = shadowBake(spec.id, fp);
-      this.shadowMat = shadowMaterial(bake.tex);
-      this.shadowMesh = new THREE.Mesh(groundPlane(bake.w, bake.l, bake.cz), this.shadowMat);
+      this.shadowMat = this.sharedOneOffs ? null : shadowMaterial(bake.tex);
+      this.shadowMesh = new THREE.Mesh(groundPlane(bake.w, bake.l, bake.cz), this.shadowMat ?? sharedShadowMaterial());
+      if (this.sharedOneOffs) bindTex(this.shadowMesh, bake.tex);
       this.shadowMesh.renderOrder = -1; this.shadowMesh.name = 'contact-shadow';
       const gm = groundLightMats();
       this.headPool = new THREE.Mesh(headPoolGeometry(g0.minZ, g0.halfW), gm.head);
-      this.rearPool = new THREE.Mesh(groundPlane(g0.halfW * 2 + 1.6, 2.6, g0.maxZ + 0.6), gm.tail);
+      this.rearPool = new THREE.Mesh(rearPoolGeometry(g0.maxZ, g0.halfW), gm.tail);
       this.headPool.visible = this.rearPool.visible = false;
       this.ground.name = 'vehicle-ground';
       this.ground.add(this.shadowMesh, this.headPool, this.rearPool);
@@ -457,6 +552,26 @@ export class Vehicle implements Lightable {
       pivot.position.set(w.x, w.y, w.z);
       this.object.add(pivot);
       this.wheelObjs.push({ lod: wl, pivot, spin });
+    }
+
+    // ---- one mesh for the detailed car (oneMesh.ts): the part meshes above stop drawing, their state still rules
+    if (VEH_ONE) {
+      const parts = new Map<string, THREE.Mesh>([['body', this.bodyMesh]]);
+      for (const [n, p] of Object.entries(this.parts)) if (p) parts.set(n, p.mesh);
+      if (this.steerMesh) parts.set('steering', this.steerMesh);
+      this.wheelObjs.forEach((o, i) => { (o.lod as FadeLOD).anchor = this.lod; o.lod.levels[0].object.children.forEach((m, k) => parts.set(`wheel${i}.${k}`, m as THREE.Mesh)); });
+      this.one = new OneMesh(this.object, lod0, parts, this.mats.joined);
+      this.one.setZones(this.dmgW);
+      this.one.setModel(g0);
+      this.one.setPanel(this.mismatchPart);
+      if (this.sharedOneOffs) this.signs = SignSheet.make(this.object, [lod0, lod1], signsOf(this.object));
+      if (this.signs) decals1.removeFromParent(); // the sheet serves both levels
+      // LOD1: the same, with its opaque glass
+      const parts1 = new Map<string, THREE.Mesh>([['body', lod1]]);
+      this.wheelObjs.forEach((o, i) => o.lod.levels[1].object.children.forEach((m, k) => parts1.set(`wheel${i}.${k}`, m as THREE.Mesh)));
+      const J = this.mats.joined, gi = SLOTS.indexOf('glass');
+      this.one1 = new OneMesh(this.object, lod1, parts1, this.mats.joinedFar ?? { ...J, bins: J.bins.map((b, i) => (SLOTS[i % SLOTS.length].startsWith('glass') ? J.bins[gi] : b)) });
+      this.one1.setModel(g1); this.one1.mesh.name = 'car-lod1';
     }
 
     // ---- effects in world space
@@ -789,7 +904,15 @@ export class Vehicle implements Lightable {
     this.engine.cooling = TRIM[this.trim].cooling * (this.upgrades.includes('policeEngine') ? 1.2 : 1);
   }
   /** Body-shop respray (plates and the reported description stay the same). null = factory paint. */
-  respray(hex: number | null) { this.paint = hex; this.mats.setPaint(hex ?? this.variant.paint); if (this.mismatchPart) { this.mismatchPart.material = this.mats.array; this.mismatchPart = null; } }
+  /** Warm-up (share tiers): draw the set's replacement-panel paint on one panel, so its program is built before play. */
+  warmMismatch() {
+    if (this.mismatchPart) return;
+    const p = this.doors.length ? this.parts[this.doors[0].name] : this.parts.hood;
+    if (!p) return;
+    const arr = this.mats.array.slice(); arr[SLOTS.indexOf('paint')] = this.mats.extraPaint(this.variant.paint);
+    p.mesh.material = arr; this.mismatchPart = p.mesh; this.one?.setPanel(p.mesh);
+  }
+  respray(hex: number | null) { this.paint = hex; this.mats.setPaint(hex ?? this.variant.paint); if (this.mismatchPart) { this.mismatchPart.material = this.mats.array; this.mismatchPart = null; this.one?.setPanel(null); } }
   /** Garage service: new shocks/tyres/brakes etc. Pass the parts to renew (default all wear items). */
   service(parts: (keyof Omit<Condition, 'mileage' | 'tyreType'>)[] = ['shocks', 'tyres', 'alignment', 'brakes', 'engine', 'radiator', 'battery']) {
     for (const p of parts) (this.condition as unknown as Record<string, number>)[p] = 0;
@@ -894,7 +1017,7 @@ export class Vehicle implements Lightable {
     const m = new THREE.Matrix4().lookAt(new THREE.Vector3(), n, new THREE.Vector3(0, 1, 0));
     m.setPosition(lp.x + n.x * 0.004, lp.y + n.y * 0.004, lp.z + n.z * 0.004);
     this.holes.setMatrixAt(i, m);
-    this.holes.count = Math.min(MAX_HOLES, this.holeN);
+    this.holes.count = Math.min(MAX_HOLES, this.holeN); this.holes.visible = true;
     this.holes.instanceMatrix.needsUpdate = true;
   }
 
@@ -942,10 +1065,11 @@ export class Vehicle implements Lightable {
     this.engine.coolant = 1;
     this.mats.u.burnt.value = 0; this.mats.u.cracked.value = 0;
     this.chipSlots = []; this.syncChips();
-    this.holes.count = 0; this.holeN = 0;
+    this.holes.count = 0; this.holeN = 0; this.holes.visible = false;
     this.dropDentGeo(true);
     this.dentLog.length = 0;
     this.dentJobs.length = 0; deforming.delete(this);
+    this.one?.setModel(this.hero ?? this.asset.lod0);
     this.roofCrushed = 0;
     this.smoke.clear(); this.fire.clear();
     this.pendingDent = null;
@@ -953,13 +1077,31 @@ export class Vehicle implements Lightable {
     this.refreshDamage();
   }
 
+  /** Plates go where the metal behind them has gone: crumple zones and dents both. */
+  private placePlates() {
+    const g = this.hero ?? this.asset.lod0;
+    for (const pm of this.plateMeshes) {
+      const front = pm.position.z < 0 && !!g.bumperF, src = front ? g.bumperF! : g.body, mesh = front ? this.parts.bumperF?.mesh : this.bodyMesh, r = pm.userData.rest as THREE.Vector3;
+      if (!mesh) continue;
+      const rest = src.getAttribute('position');
+      if (pm.userData.on !== src) {
+        let best = Infinity;
+        for (let i = 0; i < rest.count; i++) { const d = (rest.getX(i) - r.x) ** 2 + (rest.getY(i) - r.y) ** 2 + (rest.getZ(i) - r.z) ** 2; if (d < best) { best = d; pm.userData.at = i; } }
+        pm.userData.on = src;
+      }
+      const i = pm.userData.at as number, now = mesh.geometry.getAttribute('position'), w = this.dmgW;
+      pm.position.set(now.getX(i) - rest.getX(i), now.getY(i) - rest.getY(i), now.getZ(i) - rest.getZ(i)).add(r);
+      DMG_P.forEach((n, k) => { const a = src.getAttribute(n), q = w.getComponent(k); if (a && q) pm.position.add(_v.set(a.getX(i), a.getY(i), a.getZ(i)).multiplyScalar(q)); });
+    }
+  }
+  private dentsDone() { deforming.delete(this); this.one?.setModel(this.hero ?? this.asset.lod0); this.placePlates(); } // (a hero swap shows once its dents are on)
   private refreshDamage(silent = false) {
-    const infl = this.bodyMesh.morphTargetInfluences!;
+    // zone weights, read per mesh by the materials' damage node (gen/materials damagePosition); one vector, every panel
     const look = (z: Zone) => Math.max(0, this.zones[z] - this.poleRelief[z]);
-    ZONES.forEach((z, i) => { infl[i] = look(z); });
+    this.dmgW.set(look(ZONES[0]), look(ZONES[1]), look(ZONES[2]), look(ZONES[3]));
     const hood = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
-    if (hood?.morphTargetInfluences) ZONES.forEach((z, i) => { hood.morphTargetInfluences![i] = look(z); });
-    for (const name of ['bumperF', 'bumperR', 'trunk', ...this.doors.map((d) => d.name)]) { const m = this.parts[name]?.mesh; if (m?.morphTargetInfluences) ZONES.forEach((z, i) => { m.morphTargetInfluences![i] = look(z); }); }
+    for (const m of [this.bodyMesh, hood, ...['bumperF', 'bumperR', 'trunk', ...this.doors.map((d) => d.name)].map((n) => this.parts[n]?.mesh)]) if (m) m.userData.dmgW = this.dmgW;
+    this.placePlates();
     this.physics.wheels.forEach((w, i) => { w.flat = this.components.tyresFlat[i]; });
     const prev = this.stage;
     if (this.stage !== 'destroyed') {
@@ -973,6 +1115,7 @@ export class Vehicle implements Lightable {
   private tunedAt = handlingVersion();
   update(dt: number) {
     if (this.tunedAt !== handlingVersion()) { this.tunedAt = handlingVersion(); this.retune(); }
+    if (this.heroStageOld && --this.heroStageOld.frames <= 0) this.retireStage();
     const t0 = performance.now();
     this.t += dt;
     const ph = this.physics;
@@ -1222,7 +1365,8 @@ export class Vehicle implements Lightable {
     const lift = Math.max(0, t.y - this.groundY - Math.max(0, this.rideH));
     const up = _v2.set(0, 1, 0).applyQuaternion(this.object.quaternion);
     const upright = THREE.MathUtils.clamp((up.y - 0.3) / 0.5, 0, 1);
-    this.shadowMat.opacity = Math.max(0, 1 - lift / 2.2) * (0.35 + 0.65 * upright);
+    const shOp = Math.max(0, 1 - lift / 2.2) * (0.35 + 0.65 * upright);
+    if (this.shadowMat) this.shadowMat.opacity = shOp; else bindNum(this.shadowMesh, 'objOpacity', shOp);
     // basis: up = ground normal, forward = body -Z projected onto the ground
     const f = _v.set(0, 0, -1).applyQuaternion(this.object.quaternion);
     f.addScaledVector(_n, -f.dot(_n));
@@ -1264,11 +1408,11 @@ export class Vehicle implements Lightable {
       if (hs.length) y = hs.reduce((a, p) => a + p[1], 0) / hs.length;
       // just ahead of the bumper, so the car's own nose doesn't shadow the beam
       this.object.localToWorld(this.candHead.pos.set(0, y + 0.05, g.minZ - 0.4));
-      this.object.localToWorld(this.candHead.target.set(0.7, y - 1.0, g.minZ - 14)); // a touch to the kerb (right)
+      this.object.localToWorld(this.candHead.target.set(1.0, y - 0.45, g.minZ - 20)); // down the road, a touch to the kerb (right)
       c.head = this.candHead;
     } else c.head = null;
     if (brake || tail || reverse) {
-      this.object.localToWorld(this.candRear.pos.set(0, 0.55, g.maxZ + 0.35));
+      this.object.localToWorld(this.candRear.pos.set(0, 0.8, g.maxZ + 0.6));
       this.candRear.brake = brake; this.candRear.reverse = reverse;
       c.rear = this.candRear;
     } else c.rear = null;
@@ -1386,16 +1530,16 @@ export class Vehicle implements Lightable {
   private ensureDentGeo() {
     if (!this.dentGeo) {
       const base = this.baseGeo();
-      const body = base.body.clone();
+      const body = dentCopy(base.body);
       this.bodyMesh.geometry = body;
       let hood: THREE.BufferGeometry | null = null;
       const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
-      if (hm && base.hood) { hood = base.hood.clone(); hm.geometry = hood; }
+      if (hm && base.hood) { hood = dentCopy(base.hood); hm.geometry = hood; }
       const extra = new Map<string, THREE.BufferGeometry>();
       for (const name of [...this.doors.map((d) => d.name), 'trunk', 'bumperF', 'bumperR']) {
         const p = this.parts[name];
         if (!p) continue;
-        const c = p.mesh.geometry.clone(); p.mesh.geometry = c; extra.set(name, c);
+        const c = dentCopy(p.mesh.geometry); p.mesh.geometry = c; extra.set(name, c);
       }
       this.dentGeo = { body, hood, extra };
     }
@@ -1528,7 +1672,19 @@ export class Vehicle implements Lightable {
     if (j.stage === 1) { j.moved = this.displaceDent(j.op); j.stage = 2; return; }
     this.fixDentNormals(j.moved!);
     this.dentJobs.shift();
-    if (!this.dentJobs.length) deforming.delete(this);
+    if (!this.dentJobs.length) this.dentsDone();
+  }
+  /**
+   * Run one stage of the queued dents now, outside the per-frame deform slots (a prepared spawn applies its spawn-time
+   * dings before it is drawn, so the dented copies are what gets built). Returns true while dents remain.
+   */
+  stepDents(): boolean {
+    const j = this.dentJobs[0];
+    if (!j) return false;
+    if (j.stage === 0) { this.ensureDentGeo(); j.stage = 1; }
+    else if (j.stage === 1) { j.moved = this.displaceDent(j.op); j.stage = 2; }
+    else { this.fixDentNormals(j.moved!); this.dentJobs.shift(); if (!this.dentJobs.length) this.dentsDone(); }
+    return this.dentJobs.length > 0;
   }
   /** Cars mid-deformation right now (capped by DEFORM_SLOTS). */
   static get deformingNow() { return deforming.size; }
@@ -1538,24 +1694,31 @@ export class Vehicle implements Lightable {
   // ============================================================ hero detail (player + near ring)
   private hero: GeneratedModel | null = null;
   get isHero() { return !!this.hero; }
+  /** Which hero mesh it has, when it has one. */
+  heroDetail: HeroDetail = 'near';
   /**
    * Swap LOD0 to the hero mesh (smooth curvature, 48-segment wheels with tread geometry, ~40k
    * tris) or back. Dents are replayed on the new mesh. Use updateHeroRing() rather than calling
    * this directly.
    */
-  setHero(on: boolean): boolean {
-    if (on === !!this.hero) return true;
+  setHero(on: boolean, now = false, detail: HeroDetail = 'near'): boolean {
+    if (on === !!this.hero && (!on || this.heroDetail === detail)) { if (this.heroStage) this.endHeroStage(); return true; }
+    const old = this.hero;
     if (on) {
       // never generate on the frame: use the mesh only once the worker has delivered it
-      const ready = heroModelIfReady(this.asset.spec, this.variant);
-      if (!ready) { void requestHeroModel(this.asset.spec, this.variant).catch(() => undefined); return false; }
-      this.hero = ready;
-    } else this.hero = null;
+      const ready = heroModelIfReady(this.asset.spec, this.variant, detail);
+      if (!ready) { void requestHeroModel(this.asset.spec, this.variant, detail).catch(() => undefined); return false; }
+      // and never build its render objects on the frame either: stand-ins draw it first, a batch per call
+      if (!now && !this.stageHero(ready)) return false;
+      holdHero(ready);
+      this.endHeroStage();
+      this.hero = ready; this.heroDetail = detail;
+    } else { if (this.heroStage) this.endHeroStage(); this.hero = null; }
     // gap grime and cavity occlusion (physical tiers, hero cars): one field per model, built off the frame
     this.cavUnsub?.(); this.cavUnsub = null;
     if (this.hero && this.quality !== 'low') {
       const l0 = this.asset.lod0;
-      this.cavUnsub = requestCavity(this.asset, () => [l0.body, l0.hood, l0.bumperF, l0.bumperR, l0.trunkLid?.geo, ...l0.doors.map((d) => d.geo)], (f) => { if (!this.disposed) this.mats.setCavity(f); });
+      this.cavUnsub = requestCavity(this.asset, () => [l0.body, l0.hood, l0.bumperF, l0.bumperR, l0.trunkLid?.geo, ...l0.doors.map((d) => d.geo)], (f) => { if (!this.disposed) this.mats.setCavity(f, PASSENGER.has(this.asset.spec.cls) ? 1 : 0.35 /* a slab side's seams grew wide black blotches */); });
     } else this.mats.setCavity(null);
     const g = this.hero ?? this.asset.lod0;
     this.dropDentGeo(false); // the new detail level's meshes go on just below
@@ -1575,17 +1738,94 @@ export class Vehicle implements Lightable {
     // re-apply the dents to the new mesh through the same frame-spread queue (a swap mid-pile-up must not
     // replay every dent in one frame)
     this.dentJobs = this.dentLog.map((op) => ({ op, stage: 0, moved: null }));
+    if (this.one) { if (this.dentJobs.length) this.one.waiting = true; else this.one.setModel(g); }
     if (!this.dentJobs.length) deforming.delete(this);
     this.refreshDamage(true);
+    if (old) releaseHero(old); // after the swap: our meshes are off it
     return true;
+  }
+  /** Each mesh setHero re-points, with the geometry it gets from `g`. */
+  private lod0Swaps(g: GeneratedModel): [THREE.Mesh, THREE.BufferGeometry][] {
+    const out: [THREE.Mesh, THREE.BufferGeometry][] = [[this.bodyMesh, g.body]];
+    const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
+    if (hm && g.hood) out.push([hm, g.hood]);
+    for (const name of ['bumperF', 'bumperR'] as const) { const p = this.parts[name], ng = g[name]; if (p && ng) out.push([p.mesh, ng]); }
+    this.doors.forEach((d, i) => { const p = this.parts[d.name], ng = g.doors[i]?.geo; if (p && ng) out.push([p.mesh, ng]); });
+    if (this.steerMesh && g.steering) out.push([this.steerMesh, g.steering.geo]);
+    { const p = this.parts.trunk; if (p && g.trunkLid) out.push([p.mesh, g.trunkLid.geo]); }
+    this.wheelObjs.forEach((o, i) => {
+      const w = this.asset.lod0.wheels[i];
+      o.lod.levels[0].object.traverse((m) => { if ((m as THREE.Mesh).isMesh) out.push([m as THREE.Mesh, w.side > 0 ? g.wheelR : g.wheelL]); });
+    });
+    return out;
+  }
+  /**
+   * Hero swap staging. three builds a node graph per new material + geometry layout (morph targets by id) the first
+   * time it draws one, and caches it while any render object uses it: the swap re-points ~40 meshes at new
+   * geometries, which was 0.2-0.4 s in one frame on Low (perf's car-enter, the player's car a second after the
+   * carjack). Stand-ins (the car's own materials on the hero geometries) draw 400 m below a few per call; the swap
+   * then finds every graph built. They stay (hidden) a few frames after it, until the car's own meshes hold them.
+   */
+  private heroStage: { model: GeneratedModel; group: THREE.Group; queue: THREE.Mesh[]; settle: number } | null = null;
+  private heroStageOld: { group: THREE.Group; frames: number } | null = null;
+  /** A hero swap is being staged (updateHeroRing stages one car at a time). */
+  get heroStaging() { return !!this.heroStage; }
+  private stageHero(g: GeneratedModel): boolean {
+    if (this.one) return true; // the joined hero mesh has the same layout and materials: nothing to build
+    let s = this.heroStage;
+    if (s && s.model !== g) { this.endHeroStage(); s = null; }
+    if (!s) {
+      const parent = this.object.parent; if (!parent) return true;
+      const group = new THREE.Group(); group.name = 'hero-stage'; group.userData.mv = this.object.userData.mv;
+      group.position.copy(this.object.position); group.position.y -= 400; group.quaternion.copy(this.object.quaternion);
+      const queue: THREE.Mesh[] = [];
+      for (const [m, geo] of this.lod0Swaps(g)) {
+        if (m.geometry === geo) continue;
+        const sm = new THREE.Mesh(geo, m.material);
+        sm.receiveShadow = m.receiveShadow; sm.castShadow = false; sm.frustumCulled = false; sm.visible = false;
+        sm.updateMorphTargets(); group.add(sm); queue.push(sm);
+      }
+      parent.add(group); group.updateMatrixWorld(true);
+      holdHero(g);
+      s = this.heroStage = { model: g, group, queue, settle: 2 };
+    }
+    let n = 0;
+    while (s.queue.length && n < HERO_STAGE_BUDGET) { const m = s.queue.shift()!; m.visible = true; n += Math.max(1, m.geometry.groups.length || 1); }
+    if (n) return false; // that batch draws on the next frame
+    return --s.settle <= 0;
+  }
+  private endHeroStage() {
+    const s = this.heroStage; if (!s) return;
+    this.heroStage = null;
+    releaseHero(s.model);
+    this.retireStage();
+    for (const m of s.group.children) m.visible = false;
+    this.heroStageOld = { group: s.group, frames: 3 };
+  }
+  private retireStage() {
+    const o = this.heroStageOld; if (!o) return;
+    this.heroStageOld = null;
+    o.group.removeFromParent();
+    for (const m of o.group.children) m.dispatchEvent({ type: 'dispose' } as never); // three drops their render objects (geometry and materials are the car's)
   }
   /** Start building this car's hero mesh in the background (e.g. at spawn for the player). */
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
+  /** Damage zone weights (front, rear, left, right), shared by every panel mesh's userData.dmgW. */
+  private dmgW = new THREE.Vector4();
   private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean }[] = [];
   private mismatchPart: THREE.Mesh | null = null;
-  private hornBadge: { tex: THREE.Texture; mat: THREE.Material; geo: THREE.BufferGeometry } | null = null;
+  private hornBadge: { tex: THREE.Texture; mat: THREE.Material | null; geo: THREE.BufferGeometry } | null = null;
 
   // ============================================================ detachable parts (hood, bumpers)
+  private holdsAsset = false;
+  /** Warm-up only (VehicleInit.warm): every damage-morphed panel drawn with a stand-in of its layout (morphProxy). */
+  useMorphProxies(proxy: (g: THREE.BufferGeometry) => THREE.BufferGeometry) {
+    // every mesh drawing one of the asset's morphed panels (body, hood, bumpers, doors, deck lid), wherever it hangs
+    const l = this.asset.lod0;
+    const panels = new Set([l.body, l.hood, l.bumperF, l.bumperR, l.trunkLid?.geo, ...l.doors.map((d) => d.geo)].filter(Boolean));
+    this.one?.useProxy();
+    this.object.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.layers.mask && panels.has(m.geometry)) { m.geometry = proxy(m.geometry); m.updateMorphTargets(); } });
+  }
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
   /** Doors (LOD0 passenger cars): open amount 0..1 (1 = ~70°), animated toward `target`. */
   private doors: { name: string; side: 1 | -1; z0: number; z1: number; pivot: THREE.Group; angle: number; vel: number; target: number }[] = [];
@@ -1616,8 +1856,11 @@ export class Vehicle implements Lightable {
     const c = bb.getCenter(new THREE.Vector3()), half = bb.getSize(new THREE.Vector3()).multiplyScalar(0.5);
     // debris copy in world space (the car's own mesh just hides, so repair() is trivial)
     const debris = new THREE.Mesh(geo, this.mats.array);
-    debris.morphTargetInfluences = mesh.morphTargetInfluences ? [...mesh.morphTargetInfluences] : undefined;
-    debris.castShadow = true;
+    debris.userData.mv = this.object.userData.mv; // drawn outside the car root: its values go with it
+    debris.userData.dmgW = (mesh.userData.dmgW as THREE.Vector4 | undefined)?.clone(); // keeps the crumple it had
+    // the part's own shadow flags: receiveShadow is in three's build key, so a mismatch built the panel's materials
+    // again as it fell off (perf Low drive)
+    debris.castShadow = true; debris.receiveShadow = mesh.receiveShadow;
     mesh.matrixWorld.decompose(debris.position, debris.quaternion, debris.scale);
     mesh.visible = false;
     // the plate rides on its bumper
@@ -1830,7 +2073,9 @@ export class Vehicle implements Lightable {
     const wp = o.pivot.getWorldPosition(new THREE.Vector3());
     const g = this.asset.lod0;
     const debris = new THREE.Mesh(w.side > 0 ? g.wheelR : g.wheelL, this.mats.wheelArray);
+    debris.userData.mv = this.object.userData.mv;
     debris.position.copy(wp); debris.quaternion.copy(this.object.quaternion); debris.castShadow = true;
+    o.lod.levels[0].object.traverse((m) => { if ((m as THREE.Mesh).isMesh) debris.receiveShadow = m.receiveShadow; }); // the wheel's own (build key)
     this.scene.add(debris);
     const lv = this.physics.body.linvel();
     const out = _v4.set(w.side, 0, 0).applyQuaternion(this.object.quaternion);
@@ -1871,27 +2116,28 @@ export class Vehicle implements Lightable {
 
   private updateLightsAndFx(dt: number) {
     const ph = this.physics;
-    const m = this.mats.bySlot;
+    const L = this.mats.lamps;
     const c = this.components;
     const alive = this.stage !== 'destroyed';
     const blink = Math.floor(this.t * 1.6) % 2 === 0;
-    (m.headlamp as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && !c.headlamps && this.lights.head ? 1.6 : 0;
-    (m.headlamp as THREE.MeshStandardNodeMaterial).color.setHex(c.headlamps ? 0x2a2a28 : 0xd8dcdc);
+    L.headlamp.value = alive && !c.headlamps && this.lights.head ? 1.6 : 0;
+    this.mats.headColor.value.setHex(c.headlamps ? 0x2a2a28 : 0xd8dcdc);
     const brake = alive && this.brakeLight;
-    (m.taillamp as THREE.MeshStandardNodeMaterial).emissiveIntensity = c.taillamps || !alive ? 0 : brake ? 2.4 : this.lights.head ? 0.3 : 0;
-    (m.indicator as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.lights.hazard && blink ? 3 : 0;
-    (m.reverse as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && ph.reverse ? 2 : 0;
+    L.taillamp.value = c.taillamps || !alive ? 0 : brake ? 2.4 : this.lights.head ? 0.3 : 0;
+    L.indicator.value = alive && this.lights.hazard && blink ? 3 : 0;
+    L.reverse.value = alive && ph.reverse ? 2 : 0;
     // instrument lighting rides the headlamp switch (with the ignition on); the dome lamp, a door
     const dash = alive && this.lights.head && this.engine.running ? 1 : 0;
-    (m.gauge as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 0.55;
-    (m.needle as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 1.4;
-    (m.dome as THREE.MeshStandardNodeMaterial).emissiveIntensity = this.domeOn ? 2.2 : 0;
-    (m.meter as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.engine.running ? 1.3 : 0;
+    L.gauge.value = dash * 0.55;
+    L.needle.value = dash * 1.4;
+    L.dome.value = this.domeOn ? 2.2 : 0;
+    L.meter.value = alive && this.engine.running ? 1.3 : 0;
     // lit signs (a cab's roof light, a bus destination) are on whenever the engine runs or the lamps are on
-    for (const l of this.decals.lit) (l as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && (this.lights.head || this.engine.running) ? 1.2 : 0;
-    if (this.beaconMat) {
+    this.decals.setLit(alive && (this.lights.head || this.engine.running));
+    if (this.beaconMesh) {
       const phase = (this.t * 2.4) % 1;
-      this.beaconMat.emissiveIntensity = alive && this.lights.beacon ? (phase < 0.35 ? 6 : 0.3) : 0.05;
+      const k = alive && this.lights.beacon ? (phase < 0.35 ? 6 : 0.3) : 0.05;
+      if (this.beaconMat) this.beaconMat.emissiveIntensity = k; else bindNum(this.beaconMesh, 'objEmis', k);
     }
 
     // hood: pops above 45% front damage, flutters with the body's vertical motion
@@ -1921,9 +2167,18 @@ export class Vehicle implements Lightable {
     const burning = this.stage === 'burning';
     this.fire.update(dt, bay, burning ? 28 : 0, vel);
     if (burning) {
-      if (!this.fireLight) { this.fireLight = new THREE.PointLight(0xff7a2a, 0, 12, 2); this.object.add(this.fireLight); }
-      this.fireLight.position.set(0, g.height * 0.7, g.minZ + 0.9);
-      this.fireLight.intensity = 30 + Math.sin(this.t * 31) * 8 + Math.sin(this.t * 13) * 6;
+      // the scene's shared fire light (warm-up adds it, so no light joins the scene mid-game: that relinks every
+      // material in view); without one, the car's own light as before
+      const host = FIRE_HOSTS.get(this.scene);
+      if (host && (!host.owner || host.owner === this || host.owner.disposed || host.owner.stage !== 'burning')) host.owner = this;
+      if (host?.owner === this) {
+        host.light.position.copy(this.object.localToWorld(_fireP.set(0, g.height * 0.7, g.minZ + 0.9)));
+        host.light.intensity = 30 + Math.sin(this.t * 31) * 8 + Math.sin(this.t * 13) * 6;
+      } else if (!host) {
+        if (!this.fireLight) { this.fireLight = new THREE.PointLight(0xff7a2a, 0, 12, 2); this.object.add(this.fireLight); }
+        this.fireLight.position.set(0, g.height * 0.7, g.minZ + 0.9);
+        this.fireLight.intensity = 30 + Math.sin(this.t * 31) * 8 + Math.sin(this.t * 13) * 6;
+      }
       this.burnT += dt;
       this.mats.u.burnt.value = Math.min(1, this.burnT / 10);
       this.engine.running = false;
@@ -1932,7 +2187,11 @@ export class Vehicle implements Lightable {
         this.emit('destroyed', { vehicleId: this.id, modelId: this.modelId, position: this.object.position.clone(), source: this.lastSource });
         this.emit('damage', { damage: this.damage, stage: this.stage, zones: { ...this.zones }, source: this.lastSource } satisfies DamageEvent);
       }
-    } else if (this.fireLight) { this.fireLight.removeFromParent(); this.fireLight.dispose(); this.fireLight = null; }
+    } else {
+      const host = FIRE_HOSTS.get(this.scene);
+      if (host?.owner === this) { host.owner = null; host.light.intensity = 0; }
+      if (this.fireLight) { this.fireLight.removeFromParent(); this.fireLight.dispose(); this.fireLight = null; }
+    }
   }
 
   /** Teleport (tests / respawn). */
@@ -1981,8 +2240,16 @@ export class Vehicle implements Lightable {
     b.setRotation({ x: s.pose.qx, y: s.pose.qy, z: s.pose.qz, w: s.pose.qw }, true);
   }
 
-  dispose() {
+  /**
+   * keepGpu: detach and free the physics but keep materials and geometry alive. three destroys a shader program
+   * when its last material goes, so the factory's warm-up cars keep theirs and later cars find the programs linked.
+   */
+  dispose(keepGpu = false) {
     this.disposed = true;
+    if (this.heroStage) this.endHeroStage();
+    this.retireStage();
+    const fire = FIRE_HOSTS.get(this.scene);
+    if (fire?.owner === this) { fire.owner = null; fire.light.intensity = 0; }
     this.cavUnsub?.(); this.cavUnsub = null;
     deforming.delete(this);
     for (const c of this.physics.colliders) OWNER.delete(c.handle);
@@ -1990,20 +2257,28 @@ export class Vehicle implements Lightable {
     this.ground.removeFromParent();
     shardsFor(this.scene).release(this);
     for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
-    this.shadowMesh.geometry.dispose(); this.shadowMat.dispose();
+    for (const m of this.streaks) m.removeFromParent();
+    // drop three's render objects for every mesh of ours now (a removed mesh's stay until GC, holding its node
+    // graphs and bindings), then let go of the shared asset and hero meshes
+    this.object.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
+    this.ground.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
+    const releaseShared = () => { if (this.hero) { releaseHero(this.hero); this.hero = null; } if (this.holdsAsset) { this.holdsAsset = false; releaseAsset(this.asset); } };
+    if (keepGpu) { this.one?.dispose(); this.one1?.dispose(); releaseShared(); this.physics.dispose(); this.listeners.clear(); return; }
+    this.shadowMesh.geometry.dispose(); this.shadowMat?.dispose();
     this.headPool.geometry.dispose(); this.rearPool.geometry.dispose();
     this.dropDentGeo(false);
+    this.one?.dispose(); this.one1?.dispose(); this.signs?.dispose();
     this.smoke.dispose(); this.fire.dispose(); this.sparks.dispose();
     this.decals.dispose();
     this.mats.dispose();
     this.beaconMat?.dispose();
-    if (this.hornBadge) { this.hornBadge.tex.dispose(); this.hornBadge.mat.dispose(); this.hornBadge.geo.dispose(); }
+    if (this.hornBadge) { this.hornBadge.tex.dispose(); this.hornBadge.mat?.dispose(); this.hornBadge.geo.dispose(); }
     this.scuffs.geometry.dispose();
     this.setCbWhip(false);
-    for (const m of this.streaks) m.removeFromParent();
-    this.plateTex?.dispose();
+    this.plateTex?.dispose(); this.plateMat?.dispose();
     for (const p of this.plateMeshes) p.geometry.dispose();
-    this.holes.geometry.dispose(); (this.holes.material as THREE.Material).dispose();
+    this.holes.geometry.dispose(); if (!this.sharedOneOffs) (this.holes.material as THREE.Material).dispose();
+    releaseShared();
     this.physics.dispose();
     this.listeners.clear();
   }

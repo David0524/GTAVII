@@ -1,8 +1,13 @@
 import * as THREE from 'three/webgpu';
 import { MODEL_BY_ID } from './models';
-import { getAsset, variantOf } from './assets';
-import { createMaterialSet, type Quality } from './gen/materials';
+import { getAsset, variantOf, type Variant } from './assets';
+import type { GeneratedModel } from './gen/body';
+import type { ModelSpec } from './gen/spec';
+import { createMaterialSet, sharesMaterials, type Quality } from './gen/materials';
+import { bindTex, sharedPlateMaterial } from './gen/objTex';
 import { wearShape } from './wearShape';
+import { fixedMeshes, VEH_ONE } from './oneMesh';
+import { SignSheet, signsOf } from './signSheet';
 import { buildDecals } from './gen/decals';
 import { drawPlate } from './gen/decals';
 
@@ -27,28 +32,67 @@ export interface StaticCarOptions {
   dirt?: number;
   onGround?: boolean;
   quality?: Quality;
+  /** Draw with the tier's shared material sets (parked promotions: a car costs no node builds once its structure is warm). */
+  share?: boolean;
   /**
    * Flat tyres (slashed or shot): indices into the model's wheels (0 front-left, 1 front-right, then the
    * rear axle(s) the same way; `extents.wheels` lists them). The tyre squashes under the rim, the rim comes
    * down to about a sidewall's height off the road and the body settles onto that corner.
    */
   flat?: number[];
+  /**
+   * One mesh for the panels and one for the wheels, each geometry grouped by material (about 12 draw calls instead of
+   * ~25; parked cars promoted to LOD0). Hood closed, wheels on, no flats: those options are ignored.
+   */
+  merged?: boolean;
+  /** Paint override (hex), e.g. a showroom car in the colour the set calls for. */
+  paint?: number;
+  /** A new car on display: no dirt, no age or rust, no plates (the dealer's floor, interiors' Penn Station plinth). */
+  showroom?: boolean;
 }
 
+/** A static car's material options (the share key's input: tests check the warm-up covers every structure). */
+export function staticSetOptions(spec: ModelSpec, v: Variant, g: GeneratedModel, dirt?: number) {
+  return {
+    paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: dirt ?? v.dirt,
+    seeThroughGlass: true, wear: { age: v.wear.age, rust: v.wear.rust, shape: wearShape(g, spec) },
+  } as const;
+}
 export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions = {}) {
   const spec = MODEL_BY_ID.get(modelId);
   if (!spec) throw new Error(`unknown vehicle model ${modelId}`);
   const v = variantOf(spec, o.variant ?? 0);
   const g = getAsset(spec, v).lod0;
-  const mats = createMaterialSet(o.quality ?? 'high', {
-    paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: o.dirt ?? v.dirt,
-    seeThroughGlass: true, wear: { age: v.wear.age, rust: v.wear.rust, shape: wearShape(g, spec) },
-  });
+  const base = staticSetOptions(spec, v, g, o.showroom ? 0 : o.dirt);
+  const setOpts = o.showroom || o.paint !== undefined
+    ? { ...base, paint: o.paint ?? base.paint, metallic: o.showroom ? true : base.metallic, wear: o.showroom ? { ...base.wear, age: 0, rust: 0 } : base.wear }
+    : base;
+  const mats = createMaterialSet(o.quality ?? 'high', { ...setOpts, share: o.share && !o.showroom && o.paint === undefined });
   const root = new THREE.Group();
   root.name = `static-car:${modelId}`;
   const car = new THREE.Group();
   root.add(car);
   const mesh = (geo: THREE.BufferGeometry | null, arr = mats.array) => { if (!geo) return null; const m = new THREE.Mesh(geo, arr); m.castShadow = true; m.receiveShadow = true; car.add(m); return m; };
+  const own: { dispose(): void }[] = [];
+  if (o.merged && VEH_ONE) { // the detailed cars' own mesh and shaders (oneMesh.ts)
+    const f = fixedMeshes(g, mats.joined, spec.tireW + 0.04);
+    car.add(f.mesh, f.shadow); own.push(f);
+    return { ...finish(scene, root, car, spec, g, v, pose, o, mats, own), steer: f.steer };
+  }
+  if (o.merged) {
+    const panels = [g.body, g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, g.hood, ...g.doors.map((d) => d.geo)]
+      .filter((x): x is THREE.BufferGeometry => !!x).map((geo) => ({ geo }));
+    const body = mergeByMaterial(panels, mats.array.length); own.push(body); mesh(body);
+    const T = new THREE.Matrix4(), wheelParts: { geo: THREE.BufferGeometry; m: THREE.Matrix4 }[] = [];
+    for (const w of g.wheels) {
+      const src = w.side > 0 ? g.wheelR : g.wheelL;
+      wheelParts.push({ geo: src, m: T.clone().makeTranslation(w.x, w.y, w.z) });
+      if (w.dual) wheelParts.push({ geo: src, m: T.clone().makeTranslation(w.x - w.side * (spec.tireW + 0.04), w.y, w.z) });
+    }
+    const wheels = mergeByMaterial(wheelParts, mats.wheelArray.length); own.push(wheels);
+    const wm = new THREE.Mesh(wheels, mats.wheelArray); wm.castShadow = true; car.add(wm);
+    return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+  }
   mesh(g.body);
   for (const geo of [g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, ...g.doors.map((d) => d.geo)]) mesh(geo);
   if (g.hood) {
@@ -93,29 +137,90 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
     car.add(m);
     if (w.dual) { const m2 = m.clone(); m2.position.x -= w.side * (spec.tireW + 0.04); car.add(m2); }
   }
+  return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+}
+
+function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[]) {
   // lettering and plates
-  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
+  const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
+  mats.bind(root); // shared sets: this car's values (no-op for its own set)
+  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other', shared, (o.quality ?? 'high') === 'high' || o.quality === 'ultra', o.paint ?? v.paint);
   car.add(decals.group);
   const plateTex = new THREE.CanvasTexture(drawPlate('', { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
   plateTex.colorSpace = THREE.SRGBColorSpace;
-  const plateMat = new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
+  const plateMat = shared ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
   const plateGeos: THREE.BufferGeometry[] = [];
-  for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); car.add(pm); }
+  if (!o.showroom) for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); if (shared) bindTex(pm, plateTex); car.add(pm); }
+  const sheet = shared && o.merged && VEH_ONE ? SignSheet.make(root, [car], signsOf(car)) : null;
   // the model's origin is the ground under it; the body's underside sits at sillY - 0.08
   const underside = spec.sillY - 0.08;
   root.position.set(pose.x, o.onGround ? pose.y : pose.y - underside, pose.z);
   root.rotation.y = pose.yaw;
   scene.add(root);
   return {
+    /** Turns the front wheels (merged cars only). */
+    steer: undefined as ((angle: number) => void) | undefined,
     object: root,
     /** For the interiors' own bookkeeping: the generated local extents. */
     extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside, wheels: g.wheels.map((w, i) => ({ index: i, x: w.x, z: w.z, side: w.side, front: w.z < 0 })) },
     dispose() {
       root.removeFromParent();
-      decals.dispose(); mats.dispose(); plateTex.dispose(); plateMat.dispose(); for (const pg of plateGeos) pg.dispose();
+      root.traverse((c) => c.dispatchEvent({ type: 'dispose' } as never));
+      decals.dispose(); mats.dispose(); plateTex.dispose(); if (!shared) plateMat.dispose(); for (const pg of plateGeos) pg.dispose();
+      for (const x of own) x.dispose();
+      sheet?.dispose();
       car.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.geometry.type === 'CylinderGeometry' || m.geometry.userData.flatTyre)) m.geometry.dispose(); });
     },
   };
+}
+
+/**
+ * Concatenate geometries (optionally transformed) into one, with one draw group per material index: the attributes
+ * all of them share (morph targets dropped), indices binned by each source group's material.
+ */
+export function mergeByMaterial(parts: { geo: THREE.BufferGeometry; m?: THREE.Matrix4 }[], nMats: number): THREE.BufferGeometry {
+  // (static cars never crumple: the damage zone attributes stay out)
+  const names = parts.map((p) => Object.keys(p.geo.attributes)).reduce((a, b) => a.filter((n) => b.includes(n))).filter((n) => !n.startsWith('dmg'));
+  const total = parts.reduce((a, p) => a + p.geo.getAttribute('position').count, 0);
+  const out = new THREE.BufferGeometry();
+  const nm = new THREE.Matrix3(), v = new THREE.Vector3();
+  for (const name of names) {
+    const first = parts[0].geo.getAttribute(name) as THREE.BufferAttribute;
+    const size = first.itemSize, arr = new Float32Array(total * size);
+    let o = 0;
+    for (const p of parts) {
+      const a = p.geo.getAttribute(name) as THREE.BufferAttribute;
+      const kind = name === 'position' ? 1 : name === 'normal' || name === 'tangent' ? 2 : 0;
+      if (p.m && kind) nm.getNormalMatrix(p.m);
+      for (let i = 0; i < a.count; i++) {
+        if (p.m && kind && size >= 3) {
+          v.set(a.getX(i), a.getY(i), a.getZ(i));
+          if (kind === 1) v.applyMatrix4(p.m); else v.applyMatrix3(nm).normalize();
+          arr[(o + i) * size] = v.x; arr[(o + i) * size + 1] = v.y; arr[(o + i) * size + 2] = v.z;
+          if (size === 4) arr[(o + i) * size + 3] = a.getW(i);
+        } else for (let c = 0; c < size; c++) arr[(o + i) * size + c] = a.getComponent(i, c);
+      }
+      o += a.count;
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, size, first.normalized));
+  }
+  const bins: number[][] = Array.from({ length: nMats }, () => []);
+  let base = 0;
+  for (const p of parts) {
+    const idx = p.geo.index, n = p.geo.getAttribute('position').count;
+    const groups = p.geo.groups.length ? p.geo.groups : [{ start: 0, count: idx ? idx.count : n, materialIndex: 0 }];
+    for (const gr of groups) {
+      const bin = bins[Math.min(nMats - 1, gr.materialIndex ?? 0)];
+      for (let k = gr.start; k < gr.start + gr.count; k++) bin.push((idx ? idx.getX(k) : k) + base);
+    }
+    base += n;
+  }
+  const index = new Uint32Array(bins.reduce((a, b) => a + b.length, 0));
+  let at = 0;
+  bins.forEach((b, mi) => { if (!b.length) return; index.set(b, at); out.addGroup(at, b.length, mi); at += b.length; });
+  out.setIndex(new THREE.BufferAttribute(index, 1));
+  out.computeBoundingSphere(); out.computeBoundingBox();
+  return out;
 }
 
 /** How much of the sidewall a flat gives up at the contact patch (the hub drops by this x sidewall height). */

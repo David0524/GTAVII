@@ -39,7 +39,7 @@ if (!base) {
 const ppid0 = process.ppid;
 setInterval(() => { if (process.ppid !== ppid0 || process.ppid === 1) { console.error('shot: parent gone'); process.exit(1); } }, 2000).unref();
 setTimeout(() => { console.error('shot: hard time limit'); process.exit(1); }, +arg('limit', '1800000')).unref();
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.env.SHOT_GC ? ['--js-flags=--expose-gc'] : []), ...(process.env.SHOT_MEM ? ['--enable-precise-memory-info'] : [])] });
 try {
   for (let i = 0; i < urls.length; i++) {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
@@ -56,7 +56,7 @@ try {
     const report = await page.evaluate(() => (window as any).__CHAR?.report ?? null);
     if (report) fs.writeFileSync(out.replace(/\.(png|jpe?g)$/, '.json'), JSON.stringify(report, null, 2));
     console.log('shot', out, report ? JSON.stringify(report).slice(0, 400) : '');
-    for (const l of logs.filter((l) => !/\[(debug|log)\]/.test(l) || /CHAR/.test(l)).slice(0, 30)) console.log('  ', l);
+    for (const l of logs.filter((l) => !/\[(debug|log)\]/.test(l) || /CHAR/.test(l)).slice(0, +arg('logs', '30'))) console.log('  ', l);
     await page.close();
   }
 } finally {

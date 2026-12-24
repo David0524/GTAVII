@@ -18,6 +18,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
+import { SHADOW_ONLY_LAYER } from './warmup';
 
 const _dir = new THREE.Vector3();
 
@@ -31,7 +32,7 @@ export class CachedCSM extends CSMShadowNode {
   private cascadeCache: { x: number; z: number; dir: THREE.Vector3; pos: THREE.Vector3; tgt: THREE.Vector3; valid: boolean; age: number }[] = [];
 
   /** Force the far cascades to re-render next frame (time skip, teleport, interior exit). */
-  invalidate() { for (const c of this.cascadeCache) c.valid = false; }
+  invalidate() { for (const c of this.cascadeCache) if (c) c.valid = false; } // sparse: cascade 0 is never cached
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   override updateBefore(builder: any): boolean | undefined {
@@ -40,6 +41,8 @@ export class CachedCSM extends CSMShadowNode {
     const self = this as any;
     const cam: THREE.Camera | null = self.camera, light: THREE.DirectionalLight = self.light;
     if (!cam || !self.lights?.length) return undefined;
+    // every cascade sees layer 0 and the shadow-only layer from its first frame (vehicles' LOD2 casters rely on it)
+    for (const l of self.lights as THREE.DirectionalLight[]) { const cl = l.shadow.camera.layers; if (!cl.isEnabled(SHADOW_ONLY_LAYER)) { cl.enable(0); cl.enable(SHADOW_ONLY_LAYER); } }
     this.stats.frames++;
     const far = Math.min((cam as THREE.PerspectiveCamera).far ?? this.maxFar, this.maxFar);
     _dir.subVectors(light.target.position, light.position).normalize();

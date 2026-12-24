@@ -109,7 +109,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
   sim.on('pedBumped', (e) => { const k = `${e.kind}/${e.response}`; bumpKinds[k] = (bumpKinds[k] ?? 0) + 1; });
   const ambientCtx: Record<string, number> = {}; sim.on('pedGreets', (e) => { if (e.ambient) ambientCtx[e.context] = (ambientCtx[e.context] ?? 0) + 1; });
   let honksNear = 0; const honkWhy: Record<string, number> = {}; sim.on('honk', (e) => { const f0 = FOCI[fi]; if (Math.hypot(e.x - f0.x, e.z - f0.z) < 120) { honksNear++; honkWhy[e.reason] = (honkWhy[e.reason] ?? 0) + 1; } });
-  let fi = 0, actorSeg = -1, walkE = -1, carL = -1, carS = 0;
+  let fi = 0, actorSeg = -1, walkE = -1, carL = -1, carL0 = -1, carS = 0;
   for (let k = 0; k < steps; k++) {
     const t = k * SIM_DT;
     const seg = Math.floor(t / (opts.seconds / FOCI.length));
@@ -173,7 +173,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     if (k === 0 || seg !== actorSeg) {
       actorSeg = seg;
       walkE = net.sidewalkIds.reduce((b, e) => { const p = g.walkEdges[e].pts; const d = Math.hypot(p[0] - f.x, p[1] - f.z); return d < b[1] && net.walkLen[e] > 40 ? [e, d] : b; }, [-1, Infinity])[0];
-      carL = net.laneIds.reduce((b, l) => { const p = g.links[l].pts; const d = Math.hypot(p[0] - f.x, p[1] - f.z); return d < b[1] && net.len[l] > 40 ? [l, d] : b; }, [-1, Infinity])[0]; carS = 0;
+      carL = net.laneIds.reduce((b, l) => { const p = g.links[l].pts; const d = Math.hypot(p[0] - f.x, p[1] - f.z); return d < b[1] && net.len[l] > 40 ? [l, d] : b; }, [-1, Infinity])[0]; carS = 0; carL0 = carL;
     }
     // the player walks, then sprints, along a nearby sidewalk (bump reactions: brush, stumble, knockdown)
     const pSpeed = Math.floor(t / 15) % 2 ? 6.0 : 1.4;
@@ -181,8 +181,11 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     const wl = net.walkLen[walkE], ws = playerDist % (2 * wl), wsp = ws < wl ? ws : 2 * wl - ws;
     sampleAt(g.walkEdges[walkE].pts, net.walkCum[walkE], wsp, o);
     const pdir = ws < wl ? 1 : -1, px = o[0], pz = o[1], pvx = o[2] * pSpeed * pdir, pvz = o[3] * pSpeed * pdir;
-    carS += 8 * SIM_DT;
-    while (carS > net.len[carL]) { carS -= net.len[carL]; const L = g.links[carL]; carL = L.kind === LinkKind.Lane ? L.next[k % L.next.length] : L.next[0]; }
+    // (stops at a red or yellow at the end of its lane, as a driver would: a ghost car running the lights through
+    //  cross traffic floods the horn count with near misses that are the test's own doing)
+    const carHold = g.links[carL].kind === LinkKind.Lane && net.len[carL] - carS < 3 && net.laneSignal(carL, sim.time) !== 0 && net.laneSignal(carL, sim.time) !== 3;
+    if (!carHold) carS += 8 * SIM_DT;
+    while (carS > net.len[carL]) { carS -= net.len[carL]; const L = g.links[carL]; if (!L.next.length) { carL = carL0; carS = 0; break; } carL = L.kind === LinkKind.Lane ? L.next[k % L.next.length] : L.next[0]; } // (an exit lane off the playable edge: start over)
     sampleAt(g.links[carL].pts, net.cum[carL], carS, o);
     sim.setExternalActors([
       { id: 'player', x: px, z: pz, vx: pvx, vz: pvz, radius: 0.4, kind: 'player' },
@@ -201,9 +204,13 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     for (const v of vehicles) {
       const L = g.links[v.link];
       // roadway + lane band
-      if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link}`);
+      if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link} s${v.s.toFixed(1)} lat${v.lat.toFixed(2)}/${v.latTarget.toFixed(2)} st ${v.state} v${v.v.toFixed(1)} lc${v.lcT.toFixed(2)} by ${v.blockedBy} why ${v.why}`);
       if (v.state === 'contraflow' || v.state === 'ramming') continue; // a siren pursuit's wrong-way run / PIT run is off the lane graph on purpose (overlaps still checked)
       const pr = projectOnPoly(L.pts, v.x, v.z);
+      if (!L.next.length && v.s > net.len[v.link]) { // past the end of an exit lane, carrying straight on out: lateral distance from the last segment, extended
+        const n = L.pts.length, ax = L.pts[n - 4], az = L.pts[n - 3], bx = L.pts[n - 2], bz = L.pts[n - 1], sl = Math.hypot(bx - ax, bz - az) || 1;
+        pr.d = Math.abs(((v.x - ax) * (bz - az) - (v.z - az) * (bx - ax)) / sl);
+      }
       // (long vehicles: the pose is the chord between axle points ±0.35 len, which cuts inside the lane line where
       //  the path bends between links)
       const tol = L.width / 2 + Math.abs(v.lat) + (v.lcT < 1 ? L.width : 0) + 0.6 + (v.len > 9 ? 0.8 : 0);
@@ -235,7 +242,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       const A = vehicles[a], B = vehicles[b];
       const dx = B.x - A.x, dz = B.z - A.z;
       if (dx * dx + dz * dz > 100) continue;
-      if (obbOverlap(A, B, 0.3)) note('vehOverlap', `#${A.id} ${A.kind}/${A.state}/L${A.link}(${g.links[A.link].kind})s${A.s.toFixed(1)}/lat${A.lat.toFixed(1)}/lc${A.lcT.toFixed(2)}from${A.lcFrom} v${A.v.toFixed(1)} & #${B.id} ${B.kind}/${B.state}/L${B.link}(${g.links[B.link].kind})s${B.s.toFixed(1)}/lat${B.lat.toFixed(1)}/lc${B.lcT.toFixed(2)}from${B.lcFrom} v${B.v.toFixed(1)} at ${A.x.toFixed(1)},${A.z.toFixed(1)}`);
+      if (obbOverlap(A, B, 0.3)) note('vehOverlap', `#${A.id} ${A.kind}/${A.state}/L${A.link}(${g.links[A.link].kind})s${A.s.toFixed(1)}/lat${A.lat.toFixed(1)}/lc${A.lcT.toFixed(2)}from${A.lcFrom} v${A.v.toFixed(1)} & #${B.id} ${B.kind}/${B.state}/L${B.link}(${g.links[B.link].kind})s${B.s.toFixed(1)}/lat${B.lat.toFixed(1)}/lc${B.lcT.toFixed(2)}from${B.lcFrom} v${B.v.toFixed(1)} at ${A.x.toFixed(1)},${A.z.toFixed(1)} copB ${B.cop ? JSON.stringify({ siren: B.cop.siren, mode: B.cop.mode, lt: B.latTarget, by: B.blockedBy, prev: B.prevLink }) : '-'} copA ${A.cop ? JSON.stringify({ siren: A.cop.siren, mode: A.cop.mode, lt: A.latTarget }) : '-'}`);
     }
     if (vehicles.length > 20) { const frac = moving / vehicles.length; if (frac < minMovingFrac) { minMovingFrac = frac; minMovingAt = `t${sim.time.toFixed(0)} n${vehicles.length} contra${vehicles.filter((w) => w.state === 'contraflow').map((w) => `#${w.id}v${w.v.toFixed(1)}st${(w as any).contra?.stuck?.toFixed(0)}`).join(',')} rb${vehicles.filter((w) => w.state === 'roadblock').length} why${JSON.stringify(vehicles.filter((w) => w.v < 0.5).reduce((o: any, w) => { const k = `${w.state}/${w.why}`; o[k] = (o[k] ?? 0) + 1; return o; }, {}))} heads ${vehicles.filter((w) => w.v < 0.5 && w.why !== 'queue' && w.why !== 'red').slice(0, 8).map((w) => `#${w.id} ${w.kind}/${w.state}/${w.why}/${w.blockedBy} L${w.link}(${net.roadName(g.links[w.link].owner)}) s${w.s.toFixed(0)}/${net.len[w.link].toFixed(0)} st${w.stopT.toFixed(0)}`).join(' | ')} sirens ${vehicles.filter((w) => w.cop?.siren).map((w) => `#${w.id} ${w.cop!.role ?? 'pol'}/${w.cop!.mode}/${w.state}/${w.why} L${w.link}k${g.links[w.link].kind} s${w.s.toFixed(0)}/${net.len[w.link].toFixed(0)} v${w.v.toFixed(1)} st${w.stopT.toFixed(0)} wt${w.waitT.toFixed(0)} next${w.next}`).join(' | ')}`; } movingSum += frac; flowSamples++; }
     // people never walk through each other (characters' crowd): moving pairs never closer than 0.2 m (half a body), and
@@ -247,7 +254,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
         const dx = A.x - B.x, dz = A.z - B.z; if (dx * dx + dz * dz >= 0.0625) continue;
         sepClose++;
         { const end = (p: typeof A) => (g.walkEdges[p.edge] && Math.min(p.s, net.walkLen[p.edge] - p.s) < 1 ? 'corner' : 'mid'); const k2 = `${[A.state, B.state].sort().join('&')} ${[end(A), end(B)].sort().join('/')} seg${Math.floor(k * SIM_DT / (opts.seconds / FOCI.length))}`; sepWhy[k2] = (sepWhy[k2] ?? 0) + 1; const k3 = `${Math.round(A.x / 4) * 4},${Math.round(A.z / 4) * 4} e${A.edge}/${B.edge} ${A.state}${A.mate !== undefined || A.mates ? 'G' : ''}&${B.state}${B.mate !== undefined || B.mates ? 'G' : ''}`; sepWhere[k3] = (sepWhere[k3] ?? 0) + 1; }
-        if (A.v > 0.3 && B.v > 0.3 && dx * dx + dz * dz < 0.04) { sepMoving++; if (sepMovingEx.length < 4) sepMovingEx.push(`#${A.id} ${A.state}/${A.then}/jay${+A.jaywalking}/to${A.tx.toFixed(1)},${A.tz.toFixed(1)}/e${A.toEdge}s${A.toS.toFixed(1)} & #${B.id} ${B.state}/${B.then} ${Math.hypot(dx, dz).toFixed(2)} m at ${A.x.toFixed(1)},${A.z.toFixed(1)}`); }
+        if (A.v > 0.3 && B.v > 0.3 && dx * dx + dz * dz < 0.04) { sepMoving++; if (sepMovingEx.length < 12) { const d = (P: typeof A) => `#${P.id} ${P.state}/${P.then}/e${P.edge}k${g.walkEdges[P.edge]?.kind}s${P.s.toFixed(2)}of${net.walkLen[P.edge]?.toFixed(0)}d${P.dir}lat${P.lat.toFixed(2)}v${P.v.toFixed(2)}${P.onRoad ? '/road' : ''}${P.mate !== undefined || P.mates ? '/G' : ''}/xn${P.crossNext}/(${P.x.toFixed(2)},${P.z.toFixed(2)})`; sepMovingEx.push(`${d(A)} & ${d(B)} t${sim.time.toFixed(1)}`); } }
         if (false) note('pedOverlap', `#${A.id} ${A.state} & #${B.id} ${B.state} ${Math.hypot(dx, dz).toFixed(2)} m apart, both walking, at ${A.x.toFixed(1)},${A.z.toFixed(1)}`);
       }
     }
@@ -272,7 +279,9 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       for (const { species, a, ground } of W.animals) {
         if (!ground) continue;
         if (inBuilding.has(a.x, a.z)) note('animalInBuilding', `${species} #${a.id} ${a.state} at ${a.x.toFixed(1)},${a.z.toFixed(1)}`);
-        if (onRoad.has(a.x, a.z)) note('animalOnRoad', `${species} #${a.id} ${a.state} at ${a.x.toFixed(1)},${a.z.toFixed(1)}`);
+        const own = (a as any).owner !== undefined ? sim.peds.find((q) => q.id === (a as any).owner) : undefined;
+        if (own && Math.hypot(own.x - a.x, own.z - a.z) < 3) continue; // (on the leash: it treads the owner's own track, over the crosswalk with them)
+        if (onRoad.has(a.x, a.z)) note('animalOnRoad', `${species} #${a.id} ${a.state} at ${a.x.toFixed(1)},${a.z.toFixed(1)}${own ? ` owner #${own.id} ${own.state} road${own.onRoad} at ${own.x.toFixed(1)},${own.z.toFixed(1)} ${own.state}` : ''}`);
       }
     }
     for (const id of [...still.keys()]) if (!vehicles.some((v) => v.id === id)) still.delete(id);
@@ -419,12 +428,31 @@ async function main() {
     const kinds = Object.keys(full.bumps);
     if (!kinds.some((k) => k.startsWith('brush')) || !kinds.some((k) => k.startsWith('stumble') || k.startsWith('knockdown'))) problems.push(`bump reactions missing: ${JSON.stringify(full.bumps)}`);
   }
+  // scripted cast spawn (engine M1.7's witness): exact pose, cast id on the view, never culled, despawn by script id
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const f = FOCI[1];
+    for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
+    const ref = sim.debugAgents().peds.find((p) => p.state === 'walk' && sim.network.g.walkEdges[p.edge].kind === 0)!;
+    const x = ref.x, z = ref.z;
+    const pid = sim.spawnPedAt(x, z, { id: 'witness', castId: 'lefkowitz', facing: 0.7, after: 'ambient' });
+    sim.update(SIM_DT, f);
+    const v0 = sim.peds.find((p) => p.id === pid); const at = v0 ? { x: v0.x, z: v0.z, cast: v0.cast } : null;
+    for (let k = 0; k < 60 / SIM_DT; k++) { sim.setView(f.x + 400, f.z, 1, 0); sim.update(SIM_DT, { x: f.x + 60, z: f.z }); } // (camera elsewhere: culls run)
+    const alive = sim.scriptedPed('witness') === pid;
+    const again = sim.spawnPedAt(x, z, { id: 'witness', castId: 'lefkowitz' }); sim.update(SIM_DT, f);
+    const one = sim.peds.filter((p) => p.cast === 'lefkowitz').length;
+    const gone = sim.despawnPedById('witness'); sim.update(SIM_DT, f);
+    const left = sim.peds.filter((p) => p.cast === 'lefkowitz').length;
+    report.castSpawn = { pid, at, alive, again, one, gone, left };
+    if (pid < 0 || !at || Math.hypot(at.x - x, at.z - z) > 0.3 || at.cast !== 'lefkowitz' || !alive || one !== 1 || !gone || left !== 0) problems.push(`castSpawn: ${JSON.stringify(report.castSpawn)}`);
+  }
   // cutscene hand-off: the live companion appears at exactly the cutscene's last pose and follows
   {
     const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
-    const ref = sim.debugAgents().peds.find((p) => p.state === 'walk');
+    const ref = sim.debugAgents().peds.find((p) => p.state === 'walk' && sim.network.g.walkEdges[p.edge].kind === 0 && sim.network.walkLen[p.edge] >= 30); // (on a sidewalk: the player waits along the same one)
     if (ref) {
       const pose = { x: ref.x, z: ref.z, yaw: 1.2 };
       const id = sim.handOff({ id: 'test', cast: 'npc.commuter', ...pose, after: 'companion' });
@@ -444,25 +472,30 @@ async function main() {
   // wrong-way runs in siren pursuits: the same chases with and without; the tail must close up and nothing may overlap
   {
     const chase = async (allow: boolean, run: number, goalKind: 'pursue' | 'ram' = 'pursue') => {
-      const sim = new Simulation({ seed: SEED + run, maxVehicles: 120, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60 + 30);
+      // (PIT: light traffic, so the run tests the manoeuvre and not whether the unit got through the queues)
+      const sim = new Simulation({ seed: SEED + run, maxVehicles: goalKind === 'ram' ? 20 : 120, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60 + 30);
       sim.debugAgents().core.allowContraflow = allow;
       const net = sim.network, g = net.g;
       const starts = [[-20, -51], [120, -200], [-150, 80], [-260, -120], [-380, -915], [-605, -1548]];
       const [sx, sz] = starts[run % starts.length];
       let carL = -1, bd = Infinity;
       for (const l of net.laneIds) { const L = g.links[l]; if (net.len[l] < 90) continue; const d = Math.hypot(L.pts[0] - sx, L.pts[1] - sz); if (d < bd) { bd = d; carL = l; } }
-      let carS = 50, turn = run * 7919; const o = [0, 0, 0, 0];
+      let carS = 50, turn = run * 7919, tv = goalKind === 'ram' ? 0 : 11; const o = [0, 0, 0, 0]; // (PIT: he pulls away from a standstill with the unit right behind, as off a light)
       for (let k = 0; k < 8 / SIM_DT; k++) { sampleAt(g.links[carL].pts, net.cum[carL], carS, o); sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: 0, vz: 0, radius: 1.2, kind: 'vehicle' }]); sim.update(SIM_DT, { x: o[0], z: o[1] }); }
-      const b = [0, 0, 0, 0]; sampleAt(g.links[carL].pts, net.cum[carL], carS - 35, b);
+      const b = [0, 0, 0, 0]; sampleAt(g.links[carL].pts, net.cum[carL], carS - (goalKind === 'ram' ? 14 : 35), b);
       const id = sim.spawnPolice({ kind: 'car', x: b[0], z: b[1], siren: true }); if (id < 0) return null;
       sim.setPoliceGoal(id, { kind: goalKind, target: 'player' });
       let sum = 0, n = 0, runs = 0, overlaps = 0, rams = 0, ramTries = 0;
       sim.on('policeWrongWay', () => runs++); sim.on('policeRam', () => rams++); sim.on('policeRamStart', () => ramTries++);
       for (let k = 0; k < 120 / SIM_DT; k++) {
-        carS += 11 * SIM_DT;
+        // (the target stops at a red or yellow at its lane end like a driver: a ghost running every light at 11 m/s
+        //  leaves the unit hundreds of metres back, and the test then measures luck)
+        const hold = g.links[carL].kind === LinkKind.Lane && net.len[carL] - carS < 3 && net.laneSignal(carL, sim.time) !== 0 && net.laneSignal(carL, sim.time) !== 3;
+        tv = hold ? 0 : Math.min(11, tv + 3 * SIM_DT); // (pulls away from the line at 3 m/s², not 0-40 km/h in a frame)
+        carS += tv * SIM_DT;
         while (carS > net.len[carL]) { carS -= net.len[carL]; const L = g.links[carL]; const c = L.kind === LinkKind.Lane ? L.next[(turn = (turn * 1103515245 + 12345) >>> 0) % L.next.length] : L.next[0]; if (c === undefined) { carS = net.len[carL]; break; } carL = c; }
         sampleAt(g.links[carL].pts, net.cum[carL], carS, o);
-        sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: o[2] * 11, vz: o[3] * 11, radius: 1.2, kind: 'vehicle' }]);
+        sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: o[2] * tv, vz: o[3] * tv, radius: 1.2, kind: 'vehicle' }]);
         sim.setView(o[0], o[1], o[2], o[3]); sim.update(SIM_DT, { x: o[0], z: o[1] });
         const pc = sim.debugAgents().vehicles.find((v) => v.id === sim.police.find((q) => q.id === id)?.agentId) ?? sim.debugAgents().vehicles.find((v) => v.cop?.id === id);
         if (pc && k > 20 / SIM_DT) { sum += Math.hypot(pc.x - o[0], pc.z - o[1]); n++; }
@@ -497,6 +530,27 @@ async function main() {
     }
     report.pigeons = { coopFlights: flights, bandedSeen: banded, maxFlightY: +maxAlt.toFixed(1) };
     if (!flights || !banded) problems.push(`pigeons: ${JSON.stringify(report.pigeons)}`);
+  }
+  // delivery stops (docs/DELIVERY_STOPS.md): Madison Square at 10:00. Trucks double-park at shopfronts, drivers wheel
+  // hand trucks to the door and back, the per-block and per-tier caps hold
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(10 * 60);
+    const C = (sim as any).core, f = { x: -2, z: -20 };
+    let starts = 0, ends = 0, maxAct = 0, atDoor = 0, overBlock = 0; const drivers = new Set<number>();
+    sim.on('deliveryStart' as any, () => starts++); sim.on('deliveryEnd' as any, () => ends++);
+    for (let k = 0; k < 360 / SIM_DT; k++) {
+      sim.setView(f.x, f.z, 0, -1); sim.update(SIM_DT, f);
+      if (k % 30) continue;
+      const ds = sim.deliveries(); maxAct = Math.max(maxAct, ds.length);
+      const per = new Map<number, number>();
+      for (const d of ds) {
+        const v = C.vehicles.find((w: any) => w.id === d.v); if (!v) continue; const L = C.net.g.links[v.link];
+        const n = (per.get(L.group) ?? 0) + 1; per.set(L.group, n); if (n > (L.laneCount <= 2 ? 1 : 2)) overBlock++;
+        if (d.ped >= 0) { drivers.add(d.ped); const p = C.pedById.get(d.ped); if (p?.state === 'deliver') atDoor++; }
+      }
+    }
+    report.deliveries = { starts, ends, maxActive: maxAct, drivers: drivers.size, standSamples: atDoor, overBlock };
+    if (!starts || !drivers.size || !atDoor || overBlock || maxAct > 8) problems.push(`deliveries: ${JSON.stringify(report.deliveries)}`);
   }
   // a loose horse: spooks from someone running at it, comes to a sugar lure, can be led; never into a building
   {
@@ -644,7 +698,7 @@ async function main() {
     const c = { x: (A.minX + A.maxX) / 2, z: (A.minZ + A.maxZ) / 2 }, eye = { x: c.x - 60, z: c.z };
     let crowd = 0;
     for (let k = 0; k < 40 / SIM_DT; k++) { sim.setView(eye.x, eye.z, -1, 0); sim.update(SIM_DT, eye); if (k % 30 === 0) crowd = Math.max(crowd, sim.peds.filter((q) => q.archetype === 'npc.tourist').length); }
-    const vend = sim.vendorViews[0]; let closedOk = true;
+    const vend = sim.vendorViews[0] && { id: sim.vendorViews[0].id }; let closedOk = true; // (views are reused objects: copy the id now, or after the close it reads as whichever vendor took its slot)
     if (vend) { sim.vendorClosedDays(vend.id, 2); for (let k = 0; k < 20 / SIM_DT; k++) sim.update(SIM_DT, eye); closedOk = !sim.vendorViews.some((v) => v.id === vend.id); }
     report.narrativeEvents = { touristCrowds: sim.scenarioStats.tourists ?? 0, tourists: crowd, closedVendor: vend?.id ?? null, closedOk };
     if (!report.narrativeEvents.touristCrowds || crowd < 4 || !closedOk) problems.push(`narrative events: ${JSON.stringify(report.narrativeEvents)}`);
@@ -855,6 +909,41 @@ async function main() {
     report.heroDoors = { doors: doors.length, blocked };
     if (doors.length < 20) problems.push(`hero doors: only ${doors.length} found in interiors/index.json`);
     if (blocked) problems.push(`parked cars in front of hero doors: ${blocked} (${ex.slice(0, 3).join('; ')})`);
+  }
+  { // cutscene (oversight): the sim ticks on round the cutscene's anchor; the settled crowd stays (no respawn); cast
+    // actors untouched; ambient walkers off the marks and never in the lens corridor
+    const sim = new Simulation({ seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(15 * 60);
+    const f = { x: -2.15, z: -19.4 }, S = sim.debugAgents().core, g = sim.network.g, net = sim.network;
+    for (let k = 0; k < 30 / SIM_DT; k++) { sim.setView(f.x, f.z, 0.26, -0.97); sim.update(SIM_DT, f); }
+    // the lens across the busiest sidewalk within 40 m (camera on one side, the subject across it), a mark beside it
+    const busy = new Map<number, number>(); for (const p of S.peds) if (p.alive && p.state === 'walk' && g.walkEdges[p.edge].kind === 0 && Math.hypot(p.x - f.x, p.z - f.z) < 40 && net.walkLen[p.edge] > 30) busy.set(p.edge, (busy.get(p.edge) ?? 0) + 1);
+    const edge = [...busy].sort((a, b) => b[1] - a[1])[0][0], E = g.walkEdges[edge];
+    const o = [0, 0, 0, 0]; sampleAt(E.pts, net.walkCum[edge], net.walkLen[edge] / 2, o);
+    const nx = -o[3], nz = o[2], lens = [{ ax: o[0] + nx * 7, az: o[1] + nz * 7, bx: o[0] - nx * 7, bz: o[1] - nz * 7, half: 1.5 }];
+    const mark = { x: o[0] + o[2] * 6, z: o[1] + o[3] * 6, r: 0.6 };
+    const pid = sim.spawnPedAt(mark.x, mark.z, { id: 'cut_actor', castId: 'lefkowitz', facing: 0 });
+    const anchor = { x: o[0], z: o[1] };
+    const before = new Set(S.peds.filter((p) => p.alive && Math.hypot(p.x - anchor.x, p.z - anchor.z) < 60).map((p) => p.id));
+    sim.setCutscene({ anchor, marks: [mark], lens });
+    let inLens = 0, onMark = 0, turned = 0, castMoved = 0; const ex: string[] = [];
+    const cast0 = S.peds.find((p) => p.id === pid)!; const c0 = { x: cast0.x, z: cast0.z };
+    for (let k = 0; k < 60 / SIM_DT; k++) {
+      sim.setView(lens[0].ax, lens[0].az, -nx, -nz); sim.update(SIM_DT, { x: f.x + 90, z: f.z }); // (the player off elsewhere: the anchor holds the world)
+      if (k % 3) continue;
+      for (const p of S.peds) {
+        if (!p.alive || p.castId || p.onRoad) continue;
+        const ux = lens[0].bx - lens[0].ax, uz = lens[0].bz - lens[0].az, t = Math.max(0, Math.min(1, ((p.x - lens[0].ax) * ux + (p.z - lens[0].az) * uz) / (ux * ux + uz * uz)));
+        if (Math.hypot(p.x - lens[0].ax - ux * t, p.z - lens[0].az - uz * t) < lens[0].half - 0.05) { inLens++; if (ex.length < 3) ex.push(`#${p.id} ${p.state} (${p.x.toFixed(1)},${p.z.toFixed(1)})`); }
+        if (Math.hypot(p.x - mark.x, p.z - mark.z) < mark.r) onMark++;
+      }
+      const c = S.peds.find((p) => p.id === pid); if (!c || Math.hypot(c.x - c0.x, c.z - c0.z) > 0.05) castMoved++;
+    }
+    const kept = S.peds.filter((p) => p.alive && before.has(p.id)).length;
+    sim.setCutscene(null);
+    turned = S.peds.filter((p) => p.alive && !p.castId).length;
+    report.cutscene = { edge, inLens, onMark, castMoved, settledBefore: before.size, settledKept60s: kept, pedsAfter: turned, ex };
+    // (in 60 s some of the settled walk on out of 60 m by themselves: a respawn would keep none)
+    if (inLens || onMark || castMoved || kept < before.size * 0.3 || turned < 150) problems.push(`cutscene: ${JSON.stringify(report.cutscene)}`);
   }
   { // hero interior occupancy (tools/sim/occupancy.ts: budget, prio-1 always, queues, hours, adults only, no overlaps)
     const occ = runOccupancyTest(SEED, () => {});

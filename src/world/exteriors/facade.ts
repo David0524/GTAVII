@@ -19,7 +19,8 @@ import { buildMasses, massShadow, type MassSpec } from './mass';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
 
 export type HeadStyle = 'frame' | 'lintel' | 'hood' | 'brick';
-export type FloorKind = 'shop' | 'arched' | 'paired' | 'single';
+/** 'triple': three sashes between two piers on slim mullions, the 1920s loft's own window */
+export type FloorKind = 'shop' | 'arched' | 'paired' | 'triple' | 'single';
 export interface FloorSpec {
   kind: FloorKind; h: number; sill?: number; head?: number; w?: number; panels?: boolean; courseAbove?: number;
   /** wall material of this storey (default brick); trim and courses stay stone unless `trim` says otherwise */
@@ -49,8 +50,12 @@ export interface FaceSpec {
   trade?: number;
   /** shop storey: one store holds the whole front; every window without a door of its own shows this kind (SHOP_KIND_ID) */
   shopKind?: number;
+  /** shop storey: these bays (by index) carry a name board of the area's own: no stock board, no planned sign */
+  named?: number[];
   /** shop storey: these bays (by index) are freight entrances, level with the sidewalk: steel doors, no glass, no shop sign or awning */
   freight?: number[];
+  /** of those, the ones standing open on a bare dark hall */
+  freightOpen?: number[];
   /** mansard hips at the start / end corner (street corner) */
   hipA?: boolean; hipB?: boolean;
   /** party walls: exposed from this height (the neighbour's roof) */
@@ -111,12 +116,17 @@ export interface BuildingSpec {
   mass?: MassSpec;
   /** a landmark front the grammar can't say: its own builder draws everything, with the kit's walls, openings and glass (FacadeTools).
    *  `faces` still lists the street walls: the shell's cut and its distance box come from them */
-  build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, distant?: boolean) => void;
-  /** a landmark seen across the city: `build` also has a very light version (its last argument) that stands at any distance, wherever the building
+  build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'distant' | 'flood') => void;
+  /** a landmark seen across the city: `build` also has a very light version (its last argument, 'distant') that stands at any distance, wherever the building
    *  itself is not drawn; the plain far shell inside its outline is cut */
   distant?: boolean;
-  /** a sign or a tower the plain far version can't stand for: its LOD2 is kept past 260 m (far.ts); for things under 2.5k triangles */
+  /** `build` draws its own version for past 260 m too (its last argument 'distant'; far.ts takes it), without standing at any distance: a building whose
+   *  outline from afar is not its street faces */
+  ownFar?: boolean;
+  /** keeps its LOD 2 past 260 m: a sign or slab tower whose face is more than windows, light enough as it is */
   keepFar?: boolean;
+  /** and a floodlit layer ('flood'): lit surfaces standing a little proud of the walls, shown after dusk only when the host says so */
+  flood?: boolean;
   /** its stand-in for the far shadow cascades ('shadow' buffer, with opts.shadowProxy): behind the deepest lit surface, closed at the corners,
    *  the true outline at the cornices. The roof and the back are the shell's, which goes on casting */
   proxy?: (k: Kit, oy: number, t: FacadeTools) => void;
@@ -142,7 +152,7 @@ export function frameFor(f: FaceSpec, oy: number) {
   return { fr: frame(f.a[0], oy, f.a[1], tx, tz, -tz, tx), L };
 }
 
-export interface Hole { s0: number; s1: number; y0: number; y1: number; arch: boolean }
+export interface Hole { s0: number; s1: number; y0: number; y1: number; arch: boolean; /** one of several sashes in one opening: 'reveal' draws the opening's own depth, 'pane' the sash and glass alone */ part?: 'reveal' | 'pane' }
 
 /** Level of detail for the current build (set by buildHeroBuilding):
  *  0 Ultra: everything; 1 High: reveals + glass, piers, oriels, courses, cornice without modillions, no sashes / AC /
@@ -215,10 +225,11 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
     k.rgb = null; k.uvMap = null; return;
   }
   const inset = depth, back = inset + 0.05; // glass plane; the reveal runs 1 cm past the glass (it stopped 4 cm short of it: slits of sky beside every window)
+  const r = (h.s1 - h.s0) / 2, cx = h.s0 + r;
+  if (h.part !== 'pane') {
   // jambs: darker toward the back (contact occlusion the GTAO pass refines)
   k.poly(wallMat, [[h.s0, h.y0, 0], [h.s0, h.y0, -back], [h.s0, h.y1, -back], [h.s0, h.y1, 0]], [1, 0, 0], [g0 * 0.8, g0 * 0.35, g0 * 0.35, g0 * 0.8]);
   k.poly(wallMat, [[h.s1, h.y0, -back], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -back]], [-1, 0, 0], [g0 * 0.35, g0 * 0.8, g0 * 0.8, g0 * 0.35]);
-  const r = (h.s1 - h.s0) / 2, cx = h.s0 + r;
   if (!h.arch) {
     k.poly(wallMat, [[h.s0, h.y1, 0], [h.s0, h.y1, -back], [h.s1, h.y1, -back], [h.s1, h.y1, 0]], [0, -1, 0], [g0 * 0.45, g0 * 0.25, g0 * 0.25, g0 * 0.45]);
   } else {
@@ -228,6 +239,8 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
   }
   // sill bed (the stone sill sits on top, outside)
   k.poly('stone', [[h.s0, h.y0, -back], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, -back]], [0, 1, 0], g0 * 0.8);
+  }
+  if (h.part === 'reveal') return;
   // sash: outer frame, meeting rail (1-over-1 double hung, 1880s), glass behind
   const fd = -inset + 0.02, ft = 0.07, fz = 0.05;
   const top = h.y1;
@@ -250,7 +263,7 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
   const halfW = r - fo, gy0 = ac && G === 0 ? mid + 0.035 : h.y0 + fo; // (past the near tier the pane runs down behind the cabinet, which has no side panels there)
   const blindBottom = win.blind > 0 ? (top - fo - gy0) * (1 - win.blind) : 99;
   k.rgb = glassRGB(win.lit, win.seed, halfW, blindBottom, G === 1 ? h.y1 - h.y0 + (h.arch ? halfW : 0) : 0); k.uvMap = (s, y) => [s - cx, y - gy0];
-  const tuck = fo ? 0.03 : 0; // the pane's edge sits behind its frame, or the 1 cm between them opens at a slant
+  const tuck = fo ? 0.03 : 0.002; // the pane's edge sits behind its frame, or the 1 cm between them opens at a slant; at High 2 mm past the reveal, or float rounding leaves a hairline of sky
   k.wall('glass', h.s0 + fo - tuck, h.s1 - fo + tuck, gy0 - tuck, top - fo + (h.arch ? 0 : tuck), fd - fz - 0.01);
   if (h.arch) {
     const N = 10, arc: [number, number, number][] = [], base: [number, number, number][] = [];
@@ -470,6 +483,9 @@ const LETTER_ROW: Record<number, number> = { 6: 0, 8: 0, 16: 1, 23: 2, 17: 3 };
 /** blade and wall-sign tiles (signs2 atlas row 2, eight across: 0 BAR 1 HOTEL 2 LOANS 3 SHOES 4 DRUGS 5 LUNCH 6 CLEANERS 7 DELI) by the
  *  trade of the shop below; other trades hang none. Bays with no known shop take one by position */
 const BLADE_BY_KIND: Record<number, number> = { 1: 0, 14: 2, 16: 3, 23: 4, 6: 5, 8: 5, 17: 6, 10: 6, 7: 7, 4: 7 };
+/** the boards and blades one building already shows: nobody hangs LUNCH three times on one front */
+let HUNG = new Set<string>();
+const once = (k: string): boolean => (HUNG.has(k) ? false : (HUNG.add(k), true));
 const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefined => { const kd = SLICE_KIND.get(`${spec.id}:${fI}:${i}`); return kd ? BLADE_BY_KIND[kd] : [5, 1, 4, 0, 6, 7, 3][(i * 3 + fI) % 7]; };
 /** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
  *  4 Krause Hardware 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
@@ -479,6 +495,8 @@ const CARDS_BY_KIND: Record<number, number[]> = { 1: [8, 0], 2: [5, 0], 3: [4, 5
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
 let ENAMELS: [number, number, number][] | null = null; // the building's `enamels`, likewise
 let QUIET: [number, number] | null = null; // the face's `quiet` stretch, while its shop storey is built
+let NAMED: number[] = [];
+let OPEN: number[] = [];
 let FREIGHT: number[] = []; // the face's `freight` bays, while its shop storey is built
 /** a freight entrance from pier to pier: a roll-down door or a pair of steel leaves 22 cm deep, iron guards on the corners the trucks and racks
  *  scrape, a worn steel sill level with the sidewalk */
@@ -488,10 +506,19 @@ function freightBay(k: Kit, a: number, b: number, h: number, i: number, pierMat:
   const y0 = terrainLoaded() ? Math.max(-1.6, Math.min(1.2, heightAt(k.f.ox + k.f.tx * m0 + k.f.nx * 0.4, k.f.oz + k.f.tz * m0 + k.f.nz * 0.4) + 0.15 - k.f.oy)) : 0, F = Math.min(-0.5, y0 - 0.5);
   if (LOD === 2) { k.col = [2.4, 2.4, 2.3]; k.grime = 0.8; k.wall('iron', a - 0.01, b + 0.01, F, top + 0.01, 0.02); k.col = null; return; } // (Low and the far version never load the gate's slats)
   k.poly(pierMat, [[a, F, 0], [a, F, D], [a, top, D], [a, top, 0]], [1, 0, 0], 0.5); k.poly(pierMat, [[b, F, D], [b, F, 0], [b, top, 0], [b, top, D]], [-1, 0, 0], 0.5); k.poly(pierMat, [[a, top, 0], [a, top, D], [b, top, D], [b, top, 0]], [0, -1, 0], 0.35);
-  k.grime = 0.55; k.box('iron', a, b, F, y0 + 0.012, D - 0.02, 0.03, ['back', 'bottom', 'left', 'right']);
-  if (roll) { k.grime = 0.8; k.wall('gate', a, b, y0, top, D); k.grime = 0.6; k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.box('iron', a, b, y0 + 0.012, y0 + 0.13, D, D + 0.05, ['back']); for (const [p, q] of [[a, a + 0.07], [b - 0.07, b]]) k.box('iron', p, q, y0, top - 0.34, D, D + 0.08, ['back']); }
+  k.grime = 0.55; k.col = [0.13, 0.12, 0.11]; k.box('roofkit', a, b, F, y0 + 0.012, D - 0.02, 0.03, ['back', 'bottom', 'left', 'right']); k.col = null; // (plain: the iron set's flakes stretched into bright slivers along the sill)
+  if (OPEN.includes(i)) { // open for the racks: a bare hall 2 m deep, whitewash gone gray, a concrete floor, the freight elevator's gate shut at the back; a tube light, unlit by day's measure
+    const B = -2.05, E = D + 0.012; k.col = [0.42, 0.42, 0.4]; k.poly('roofkit', [[a, y0, E], [a, y0, B], [a, top, B], [a, top, E]], [1, 0, 0], [0.5, 0.16, 0.12, 0.36]); k.poly('roofkit', [[b, y0, B], [b, y0, E], [b, top, E], [b, top, B]], [-1, 0, 0], [0.16, 0.5, 0.36, 0.12]);
+    k.poly('roofkit', [[a, top, E], [a, top, B], [b, top, B], [b, top, E]], [0, -1, 0], [0.22, 0.08, 0.08, 0.22]); k.col = null; const lie = (q: number) => (terrainLoaded() ? Math.max(y0 - 0.12, Math.min(y0 + 0.12, heightAt(k.f.ox + k.f.tx * q + k.f.nx * 0.2, k.f.oz + k.f.tz * q + k.f.nz * 0.2) + 0.15 - k.f.oy)) : y0) + 0.014, ya = lie(a), yb = lie(b);
+    k.poly('stone', [[a, ya, B], [a, ya, E + 0.24], [b, yb, E + 0.24], [b, yb, B]], [0, 1, 0], [0.18, 0.55, 0.55, 0.18]); // the floor lies with the sidewalk across the door, or its uphill end comes in as a wedge
+    k.col = [0.2, 0.2, 0.19]; k.wall('roofkit', a - 0.02, b + 0.02, y0 - 0.02, top + 0.02, B + 0.01, [0.2, 0.2, 0.12, 0.12]); k.col = [0.12, 0.12, 0.12]; const c = m0, q = Math.min(0.95, (b - a) / 2 - 0.2); k.wall('roofkit', c - q, c + q, y0, y0 + 2.4, B + 0.02, [0.35, 0.35, 0.3, 0.3]); k.col = [0.9, 0.95, 0.9]; k.box('roofkit', c - 0.6, c + 0.6, top - 0.2, top - 0.14, -1.3, -1.22, [], 0.9, 0.9); k.col = null; k.grime = 0.6;
+    // cartons along one wall, waiting for the elevator: out of the way of the racks
+    for (const [z0, z1, h0, h1] of [[-1.95, -1.5, 0, 0.42], [-1.45, -1.02, 0, 0.36], [-1.9, -1.52, 0.42, 0.74]]) { const w = 0.46 + h0 * 0.1; k.col = h0 ? [0.31, 0.21, 0.12] : [0.36, 0.25, 0.14]; k.box('roofkit', b - 0.05 - w, b - 0.05, y0 + h0, y0 + h1, z0, z1, ['back', 'right', 'bottom'], 0.7, 0.5); k.col = [0.46, 0.33, 0.17]; k.box('roofkit', b - 0.08 - w * 0.55, b - 0.08 - w * 0.42, y0 + h1 - 0.1, y0 + h1 + 0.003, z0, z1 + 0.003, ['back', 'left', 'right', 'bottom'], 0.7, 0.7); } k.col = null;
+    if (roll) { k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.grime = 0.8; k.wall('gate', a, b, top - 0.52, top - 0.33, D + 0.02); for (const [p, r] of [[a, a + 0.07], [b - 0.07, b]]) { k.grime = 0.6; k.box('iron', p, r, y0, top - 0.34, D, D + 0.08, ['back']); } }
+    else { k.col = [0.1, 0.102, 0.1]; for (const [p, r] of [[a + 0.01, a + 0.06], [b - 0.06, b - 0.01]]) k.box('paint', p, r, y0 + 0.03, Math.min(top - 0.3, y0 + 3), -1.6, D, [], 0.75, 0.55); k.col = null; } // the leaves, folded back against the walls
+  } else if (roll) { k.grime = 0.8; k.wall('gate', a, b, y0, top, D); k.grime = 0.6; k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.box('iron', a, b, y0 + 0.012, y0 + 0.13, D, D + 0.05, ['back']); for (const [p, q] of [[a, a + 0.07], [b - 0.07, b]]) k.box('iron', p, q, y0, top - 0.34, D, D + 0.08, ['back']); }
   else { // two steel leaves, dented panels, strap hinges and a kick plate
-    const C: [number, number, number][] = [[0.075, 0.095, 0.085], [0.12, 0.045, 0.035], [0.13, 0.135, 0.14]], m = (a + b) / 2, lh = Math.min(top - 0.3, y0 + 3.0); k.col = C[(i + Math.round(h * 10)) % 3]; k.grime = 0.85; k.wall('paint', a, b, y0, top, D, [0.6, 0.6, 0.95, 0.95]);
+    const C: [number, number, number][] = [[0.085, 0.088, 0.09], [0.12, 0.122, 0.12], [0.075, 0.09, 0.082]], m = (a + b) / 2, lh = Math.min(top - 0.3, y0 + 3.0); k.col = C[(i + Math.round(h * 10)) % 3]; k.grime = 0.85; k.wall('paint', a, b, y0, top, D, [0.6, 0.6, 0.95, 0.95]);
     for (const [p, q] of [[a + 0.06, m - 0.015], [m + 0.015, b - 0.06]]) { k.grime = 0.9; k.box('paint', p, q, y0 + 0.05, lh, D, D + 0.05, ['back'], 1, 0.6); k.box('paint', p + 0.14, q - 0.14, y0 + (lh - y0) * 0.55, lh - 0.16, D + 0.05, D + 0.07, ['back'], 0.9, 0.75); }
     k.col = null; k.grime = 0.6; k.box('iron', a + 0.06, b - 0.06, y0 + 0.05, y0 + 0.36, D + 0.05, D + 0.06, ['back']); k.box('iron', a, b, lh, lh + 0.1, D, D + 0.09, ['back']); k.bar('iron', [m - 0.09, y0 + 1.0, D + 0.11], [m - 0.09, y0 + 1.35, D + 0.11], 0.03); k.bar('iron', [m + 0.09, y0 + 1.0, D + 0.11], [m + 0.09, y0 + 1.35, D + 0.11], 0.03);
   }
@@ -512,10 +539,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     const fk = entries?.[i]?.kindId ?? 0, fRows = fk ? FASCIA_BY_KIND[fk] ?? [] : [0, 2, 3, 4, 5, 6, 7]; // (row 1, Chock Full o' Nerves, hangs once on the block: CHAIN)
     const board = entries?.[i]?.board;
     const quiet = !!QUIET && b > QUIET[0] && a < QUIET[1];
-    if (!quiet && (board !== undefined || (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3))) {
-      const row = board ?? fRows[(i * 3 + Math.round(L * 13)) % fRows.length], fy0 = h - 0.93, fy1 = h - 0.15;
-      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
-      k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null;
+    if (!quiet && !NAMED.includes(i) && (board !== undefined || (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3))) {
+      const j0 = (i * 3 + Math.round(L * 13)) % Math.max(1, fRows.length), row = board ?? [...fRows.slice(j0), ...fRows.slice(0, j0)].find((r) => !HUNG.has(`f${r}`)), fy0 = h - 0.93, fy1 = h - 0.15;
+      if (row !== undefined) { HUNG.add(`f${row}`); k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
+      k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null; }
     }
     if (LOD === 2) {
       const lit2 = quiet || ((i + phase) * 7) % 3 !== 1; // as the higher tiers: two bays in three open
@@ -540,7 +567,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.grime = 0.5; k.wall('shopfront', a - 0.1, b + 0.1, h - 1.08, h - 0.8, glassD - 0.03); k.grime = 0.6; // the head above the glass (it stops 5 cm under the soffit)
     // the recess floor: a stone threshold at the level of the shop's own floor (one front, but each shop on its own ground: engine
     // cuts the pavement to that floor, and its bright panel stood up in front of the bulkheads), its riser down past the pavement
-    const thr = Math.max(-0.45, Math.min(0.5, floors?.[i] ?? 0)) + 0.015;
+    const walk = (q: number) => heightAt(k.f.ox + k.f.tx * q + k.f.nx * 0.15, k.f.oz + k.f.tz * q + k.f.nz * 0.15) + 0.15 - k.f.oy; // the sidewalk before this bay
+    // (a door keeps its shop's floor; under a show window, or with no unit behind, level with the higher end of the sidewalk, or the pavement
+    // comes up through it in bright slivers)
+    const own = floors?.[i] ?? null, high = terrainLoaded() ? Math.max(walk(a), walk(b)) : 0, thr = Math.max(-0.45, Math.min(0.5, own === null ? high : Ed ? own : Math.max(own, high))) + 0.015;
     if (Ed && thr < 0) { k.grime = 0.5; k.box('sash', Ed.s - Ed.w / 2 - 0.06, Ed.s + Ed.w / 2 + 0.06, thr - 0.05, 0.01, glassD - 0.03, glassD + 0.03, []); k.grime = 0.6; }
     k.box('stone', a, b, -0.9, thr, glassD - 0.06, 0.02, ['back', 'bottom', 'left', 'right'], 0.55, 0.45);
     // plate glass + transom; mullion in wide bays. A bay with an interiors unit behind gets clear glass (their room shows);
@@ -671,9 +701,18 @@ export function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec[
   k.resetState();
   if (w.fill) { const F = spec.floors, s = F[0]; k.grime = 0.8; k.wall(s.mat ?? 'brick_paint', 0, L, -0.5, s.h); k.grime = 0.92; k.wall(F[1]?.mat ?? s.mat ?? 'brick', 0, L, s.h, top); return; }
   k.f = { ...k.f, ox: k.f.ox + k.f.nx * 0.05, oz: k.f.oz + k.f.nz * 0.05 };
-  // plain red-brown common brick, a third of them sooted brown-gray (the sooty set's 1 m tile showed as a grid at this size); one tone a wall (k.col), so a row of them doesn't read as one
-  const soot = (spec.gameId ?? 0) % 3 === 0, M: MatKey = 'brick', tone = 0.75 + h(8) * 0.4, C: [number, number, number] = soot ? [tone * 0.62, tone * 0.72, tone * 0.78] : [tone, tone * 0.97, tone * 0.92];
-  k.col = C; k.wall(M, 0, L, y0, top, 0, [0.92, 0.92, 0.8, 0.8]); k.col = null;
+  // common brick, muted as the modern photographs show it (docs/refs/exteriors.md): red-brown, gray-brown, tan, near-gray, by drawn reflectance over the
+  // set's own clean color; one tone a wall, so a row of them doesn't read as one
+  const M: MatKey = 'brick_soot', TONES: [number, number, number][] = [[0.235, 0.14, 0.1], [0.2, 0.145, 0.115], [0.27, 0.2, 0.15], [0.175, 0.145, 0.122], [0.225, 0.165, 0.132], [0.215, 0.125, 0.092]], T0 = TONES[Math.floor(h(8) * TONES.length)], v0 = 0.9 + h(9) * 0.22, C: [number, number, number] = [(T0[0] * v0) / 0.27, (T0[1] * v0) / 0.215, (T0[2] * v0) / 0.175]; // (the sooty set, even and near neutral: the red set's few dark bricks turned blue under a muted tint and drew a plaid)
+  k.col = C;
+  if (LOD === 2 || L < 6 || H < 6) k.wall(M, 0, L, y0, top, 0, [0.92, 0.92, 0.8, 0.8]);
+  else { // seventy years on one wall: broad uneven soot, darker under the coping and along the edges, never a flat field that shows the brick's own tile
+    const nx = Math.min(9, Math.round(L / 4)), ny = Math.min(12, Math.round((top - y0) / 4.5)), g = (i: number, j: number) => { const e = j === ny ? 0.8 : j === ny - 1 ? 0.92 : 1, c = i === 0 || i === nx ? 0.94 : 1; return (0.76 + 0.3 * h(200 + i * 17 + j * 5.3)) * e * c; };
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) k.wall(M, (L * i) / nx, (L * (i + 1)) / nx, y0 + ((top - y0) * j) / ny, y0 + ((top - y0) * (j + 1)) / ny, 0, [g(i, j), g(i + 1, j), g(i + 1, j + 1), g(i, j + 1)]);
+    // where the wall was mended: a paler or darker patch of newer brick
+    if (L > 9 && H > 9) for (let q = 0; q < 2; q++) if (h(300 + q) < 0.7) { const pw = 1.2 + h(310 + q) * 2.6, ph = 1 + h(320 + q) * 3.2, a = 0.6 + h(330 + q) * (L - pw - 1.2), b = Math.max(y0, w.from) + 1 + h(340 + q) * Math.max(0.1, H - ph - 2.5), u = h(350 + q) < 0.5 ? 0.7 : 1.28; k.col = [C[0] * u, C[1] * (u * 1.03), C[2] * (u * 1.05)]; k.wall(M, a, a + pw, b, b + ph, 0.006); k.col = C; }
+  }
+  k.col = null;
   k.grime = 0.75; k.box(h(1) < 0.5 ? 'stone' : 'terracotta', -0.05, L + 0.05, top, top + 0.16, -0.3, 0.05, ['back'], 0.9, 0.5);
   if (L < 4 || H < 3.5 || w.plain) return;
   // the painted sign first: windows keep off it
@@ -712,18 +751,18 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   clearGlass?: boolean;
   /** also emit the 'shadow' proxy buffer (opt-in: draw it shadow-only, and stop the detailed meshes casting) */
   shadowProxy?: boolean;
-  /** the landmark's version for any distance (BuildingSpec.distant) */
-  distant?: boolean;
+  /** only the landmark's version for any distance, or its floodlit layer (BuildingSpec.distant, flood) */
+  part?: 'distant' | 'flood';
   /** also emit 'relief': the wall planes round every opening, as a caster for the nearest fronts */
   relief?: boolean;
 } = {}): BuildResult {
   const k = new Kit();
-  LOD = opts.lod ?? 0; RELIEF = !!opts.relief;
+  LOD = opts.lod ?? 0; RELIEF = !!opts.relief; HUNG = new Set();
   const oy = oy0 + (spec.base ?? 0) + (spec.lift ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); if (opts.shadowProxy) massShadow(k, spec, oy); return { kit: k, holes: 0 }; }
-  if (spec.build) { spec.build(k, oy, LOD, TOOLS, opts.distant); k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
+  if (spec.build) { spec.build(k, oy, LOD, TOOLS, opts.part); if (opts.part) { k.resetState(); return { kit: k, holes: 0 }; } k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);
@@ -829,7 +868,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           const kindId = face.trade ?? (known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind)); prevKind = kindId;
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
-        QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? [];
+        QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? []; NAMED = face.named ?? []; OPEN = face.freightOpen ?? [];
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.265, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.265, L, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]);
@@ -838,7 +877,10 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const hs: Hole[] = [];
       const sill = y0 + (f.sill ?? 0.75), head = y0 + (f.head ?? f.h - 0.7);
       for (const c of centers) {
-        if (f.kind === 'paired') {
+        if (f.kind === 'triple') {
+          const w = f.w ?? 0.95, st = w + 0.12;
+          for (const j of [-1, 0, 1]) hs.push({ s0: c + j * st - w / 2, s1: c + j * st + w / 2, y0: sill, y1: head, arch: false });
+        } else if (f.kind === 'paired') {
           const w = f.w ?? 0.92, gap = 0.42;
           hs.push({ s0: c - gap / 2 - w, s1: c - gap / 2, y0: sill, y1: head, arch: false }, { s0: c + gap / 2, s1: c + gap / 2 + w, y0: sill, y1: head, arch: false });
         } else if (f.kind === 'arched') {
@@ -857,13 +899,17 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const mainHoles = hs.filter((h) => !inOriel(h));
       // grime: darker at the floor's top under the projecting course, lighter mid-wall
       k.grime = 0.92;
-      wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : mainHoles);
+      // the loft's triple window past the nearest version: one wide opening, its slim mullions back at the sash
+      const wide = f.kind === 'triple' && LOD === 1, spans: Hole[] = wide ? Array.from({ length: mainHoles.length / 3 }, (_, i) => ({ ...mainHoles[i * 3], s1: mainHoles[i * 3 + 2].s1, part: 'reveal' as const })) : mainHoles;
+      wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : spans);
+      if (wide) spans.forEach((h, i) => { k.grime = 0.9; opening(k, h, spec.reveal, WM, { lit: false, seed: 0, blind: 0, ac: false, streak: 0 }, y0); for (const j of [0, 1]) { k.grime = 0.6; k.wall(WM, mainHoles[i * 3 + j].s1 - 0.025, mainHoles[i * 3 + j + 1].s0 + 0.025, h.y0 - 0.01, h.y1 + 0.01, -spec.reveal - 0.03); } k.box(f.trim ?? WM, h.s0 - 0.06, h.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, HIGH ? ['back', 'top', 'left', 'right'] : ['back'], 1.0, 0.35); });
       // soot caught under a belt course and washed down from it (glazed shafts only: on rough stone the pier runs carry it)
       const belt = (s0: number, s1: number) => { if (LOD === 2 || !fi || f.surround !== false || (f.courseAbove ?? 0) < 0.28) return;
         const dh = Math.min(1.1, f.h - (f.head ?? f.h - 0.7) + 0.25); k.rgb = [0.9, s1 - s0, (fi * 0.37 + s0 * 0.11) % 1]; k.uvMap = (s2, y) => [(s2 - s0) / (s1 - s0), (y1 - y) / dh]; k.wall('streak', s0, s1, y1 - dh, y1, 0.004); k.rgb = null; k.uvMap = null; };
       belt(0, L);
       for (const h of mainHoles) {
-        k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(), y0);
+        k.grime = 0.9; opening(k, wide ? { ...h, part: 'pane' } : h, spec.reveal, WM, dress(), y0);
+        if (wide) { holes++; continue; }
         if (f.surround !== false) surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
         else if (LOD < 2) {
           // terracotta shafts: no applied surround, but every window keeps a projecting sill (a light top catching the sky
@@ -955,7 +1001,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       for (let i = 1; i < edges.length - 1; i++) {
         const odd = i % 2 === 1;
         if (spec.blades ? !spec.blades.length || i !== 1 + (spec.phase ?? 0) % Math.max(1, edges.length - 2) : odd && (i + fIdx) % 3 !== 2) continue;
-        const t = spec.blades ? spec.blades[0] : bladeTile(spec, fIdx, i); if (t === undefined) continue;
+        const t = spec.blades ? spec.blades[0] : bladeTile(spec, fIdx, i); if (t === undefined || !once(`b${t}`)) continue;
         const c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
         k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
         k.rgb = [1, 1, 1];
@@ -974,7 +1020,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
       for (let i = 1; i < edges.length - 1; i += 2) {
         if ((i + fIdx) % 3 === 2) continue;
-        const t = bladeTile(spec, fIdx, i - 1); if (t === undefined) continue;
+        const t = bladeTile(spec, fIdx, i - 1); if (t === undefined || !once(`b${t}`)) continue;
         const c = edges[i], w = 0.62, y0p = sh + 0.45, y1p = sh + 3.2;
         k.grime = 0.75; k.rgb = null; k.uvMap = (s2, y) => [t / 8 + ((s2 - (c - w / 2)) / w) * 0.125, 0.25 + ((y - y0p) / (y1p - y0p)) * 0.25];
         k.wall('signs', c - w / 2, c + w / 2, y0p, y1p, 0.012); k.uvMap = null;
@@ -1082,7 +1128,7 @@ export function heroSignSlots(spec: BuildingSpec, oy: number) {
     const { fr, L } = frameFor(face, oy), e = shopEdges(face, L);
     for (let i = 0; i + 1 < e.length; i++) {
       const s = (e[i] + e[i + 1]) / 2, bw = e[i + 1] - e[i], d = 0.17;
-      if (bw < 2 || face.freight?.includes(i)) continue; // a stair or freight door, not a shop
+      if (bw < 2 || face.freight?.includes(i) || face.named?.includes(i) || (face.quiet && e[i + 1] > face.quiet[0] + 0.1 && e[i] < face.quiet[1] - 0.1)) continue; // a stair or freight door, or a front that carries no name
       out.push({ x: fr.ox + fr.tx * s + fr.nx * d, y: oy + shop.h - 0.54, z: fr.oz + fr.tz * s + fr.nz * d, yaw: Math.atan2(fr.nx, fr.nz), width: bw - 0.55 - 0.1, height: 0.8, face: fi });
     }
   });

@@ -1,0 +1,1 @@
+{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":46970,"1024":124973,"2048":417676},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/vegetation/masters/leaf_pinoak_albedo.png","size":[2048,2048]}

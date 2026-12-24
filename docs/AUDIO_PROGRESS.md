@@ -1219,6 +1219,231 @@ the newest bank and any bank a slice is reading are never evicted. Slices are co
   - Result: highest true peak −1.50 dBTP; every line within 0.71 LU of its intended level.
   - `kokoro-check` now reads each line's intended level from the `g<dB>` in its voice string.
 
+## Horns under scene lines (user P0, oversight batch 9 gate, 2026-12-10)
+Gameplay's batch 8 capture had 11 of 62 lines overlapping a horn (107 horns in 30 min around Herald Square, M1 escort).
+- **Deferral.** While a scene, mission or phone line is loading, speaking or being read, plus 0.5 s after (wall clock), traffic horns at any distance are queued, not started.
+  - The queue keeps the newest 3; anything older than 6 s when the line ends is dropped.
+  - Held horns are released one per frame through the normal gate.
+  - Scripted horns (`force`, the mission's own timing) are never held; they're counted in `hornsForcedInLine`.
+- **Ambient cap.** Within 40 m, at most one horn per 20 s outside scenes. Beyond 60 m, horns use a soft variant: a short tap, 5 dB down.
+- **Duck.** The street (horns, sirens, traffic) holds −12 dB under any line. It reaches −10.8 dB about 55 ms after the voice starts, inside the 150 ms asked for.
+- **Release stagger** (gameplay fh6: 7 of 39 lines got a honk exactly at the line's end + 0.5 s). Held horns now go out a random 0.5–2.5 s after the hold lifts, one at a time. A held horn asked for more than 3 s before its release is dropped. horn-line-check G: no release before 0.95 s after a line ends.
+- **`tools/audio/horn-line-check.ts`.** A real AudioContext, 12 lines, and 85 horn requests a minute at 10–80 m (about 40× the capture's rate).
+  - Gameplay's metric on horns that sounded: 0 of 12 lines.
+  - Released after lines: 27–36. Nearby horns at least 20 s apart. Duck worst 56 ms.
+  - Gameplay's wrapper counts every `horn()` call, gated or not. It should count only calls that return true.
+- **horn-check part A had become timing-dependent.** Its duck read anywhere from 0.3 to 15.6 dB from run to run, for two reasons:
+  - An offline render doesn't wait for a line's bank, so the line started whenever the download finished. The harness now preloads `line:`/`say:` banks.
+  - An ambient bark also keys the line duck, so it ducked the no-line reference too. There's a new `ambientBarks: false` render option.
+  - Now it reads 15.6 / 15.5 dB, deterministically.
+- **Voice bank tiers.** That investigation showed the 16 MB budget let loading-screen bark loads evict a mission's preloaded bank.
+  - Scene/mission banks (`preload`, scene lines and their look-ahead) are now tier 1. Bark, dispatch and overheard banks are tier 0 and are evicted first.
+  - `voice-cache-check` F: a scene bank survives 3 bark-bank loads.
+  - D: between lines, resident ≤ 16 MB; while a slice is being copied, the budget plus the one bank being read.
+  - The soak also caught an `evict()` crash on a key evicted earlier in the same pass. It counted as a load failure and switched the codec to AAC. Fixed.
+
+## Fewer voice bank reloads (oversight: bank-aware variant choice, 2026-12-10)
+`tools/audio/voice-reload-check.ts` measures a seeded 10-minute taxi shift through the real code paths, on both voice sets:
+- 30 barks from 4 street pools (`barkFrom`, the real shuffle bags);
+- a police-radio call every minute (`sayPool` + `transmit`, fragments stitched from the dispatch banks);
+- the M1 offer scene.
+
+| | eSpeak loads | Kokoro loads |
+|---|---|---|
+| before | 52 | 49 |
+| + harvest | 38 | 39 |
+| + dispatch packing | 26 | 31 |
+| + 16-bit line cache | **24 (−54%)** | **26 (−47%)** |
+
+No bark fell back to the placeholder voice, and every dispatch fragment was voiced. Memory budgets are unchanged (banks 16 MB, lines 6 MB).
+
+**A selector alone couldn't halve reloads.** A bark pool's variants already share a bank, so reloads come from switching *between* pools, and the NPC picks the pool. One dispatch call's fragments spanned about 2 banks whichever template was chosen. What worked instead:
+- **Harvest.** While a bank is loaded anyway, the line cache takes:
+  - the pool's next shuffle-bag picks: 3 in this context and 1 each in idle/greet/player_running/collision/horn, for both voices of the archetype. `ShuffleBags.peek` keeps the no-repeat order intact.
+  - up to 40 lines from that bank requested twice or more (dispatch fragments, numbers, sign-offs).
+- **Dispatch packing.** Each register (Central/car × calm/urgent) gets its own run of banks: the call templates' own words first, then one-word fills (numbers, the phonetic alphabet), then streets. This took dispatch from 22 to 10 loads.
+- **Line cache stored as 16-bit.** That's twice the capacity in the same 6 MB (~196 s of speech). Playback builds the float buffer. A 10 MB float cache measured the same 23/25, so the line cache was the limit.
+- `voice-cache-check` part E (random keys) is kept for the budget comparison. It doesn't model selection.
+
+## Audio's memory share (PERF: 662 MB JS heap on Low against a 400 MB budget, 2026-12-10)
+Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-check.ts`: the real AudioSystem on Low, Herald Square at rush hour, 90 s of play with lines, barks and dispatch, headless Chromium on Linux.
+
+**Audio's own data**, steady → peak:
+
+| Owner | Steady | Peak | Notes |
+|---|---|---|---|
+| Asset bank (float) | 33.2 MB | 33.2 | 19.4 MB of it always resident (traffic, steps, guns) |
+| Noise tables | 2.1 | 2.1 | |
+| Voice banks (16-bit) | 10.9 | 21.9 | the peak is a bark slice being copied while a scene bank is resident |
+| Voice line cache (16-bit) | 4.0 | 4.0 | |
+| Engine grains, IRs | 0 | 0 | none on Low |
+| **Total** | **50.1** | **61.1** | |
+
+- The asset bank is over its 23 MB Low budget by design: resident families and groups wanted at the current position are never evicted.
+- V8 JS heap: +6.8 MB. Audio is not a meaningful part of a 662 MB JS heap.
+
+**Renderer allocators**, after forced GCs:
+
+| Pool | Before | After |
+|---|---|---|
+| ArrayBuffer partition | +62.5 MB | +59.0 MB |
+| Blink buffer partition | +27.4 | +13.4 |
+| malloc | +44.3 | +9.7 |
+| Worker isolates | +13.4 | +4.6 |
+| V8 main heap | +8.5 | +8.7 |
+
+**Chromium resident memory**:
+- All processes: +250 MB (peak +304) → **+199 MB (peak +238)**.
+- Renderer: +177 → +127 MB.
+- Chrome's audio-service process is +61 MB of that. It's the output stream, and differs on iOS.
+
+**Cuts, none audible:**
+1. **No HRTF database on Low.** Low has `hrtf: 0`, but prewarm made an HRTF panner anyway and the HRTF latency was measured anyway. The database is about 46 MB of malloc and buffer partition held for the page's life. Now skipped where no HRTF voice can play.
+2. **Workers retire after 15 s idle.** The bake worker and the bank-pack worker are each a V8 isolate. They come back on the next job. Worker isolates went from 13.4 to 4.6 MB.
+3. **At most 3 families load at once**, so decode and bake transients don't pile up while warming a district. Warm-up went from +112 to +58 MB of renderer, together with 1 and 2. Decoding recordings straight at their kept rate was tried and reverted: it saved about 11 MB but moved the puddle recording 1.8 dB off its synthesis match (realism-check H).
+4. **Sample rates stay as they are.** HF=1 shows 62 families at ≥ 32 kHz. Only 0.8 MB of them have nothing above 12 kHz (< −45 dB): guns, steps, glass, UI and paper all use the band.
+
+## Main-thread allocation churn (PERF: modal() 30.7 MB per route under the physics step, 2026-12-16)
+PERF's measure, reproduced in `tools/audio/audio-memory-check.ts` section 1b: V8's sampling heap profiler on the main isolate, objects already collected included, from before the AudioSystem exists to the end of 90 s at Herald Square on Low with the mock sim (40 cars, 120 pedestrians). Audio's share is every sample with a `/src/audio/` frame on its stack; the mock sim is excluded. `PROFILE_DETAIL=1` also splits each function's bytes by the builtin that allocated them.
+
+**Bakes are off the main thread.** The modal() bakes PERF saw were bakes asked for before init, or while no worker existed, and those baked inline. Now every bake goes to the worker (it respawns after its idle retirement). Inline bakes fell to 0, with 249 baked in the worker.
+
+**Why per-frame code allocated:**
+- *Tiering.* At 60 updates/s, over 90 s, the per-frame functions mostly sit in Maglev, V8's mid tier, and re-optimise there after each deopt (`--trace-opt`: 54 Maglev compiles of `update` methods, few reach TurboFan). At that tier a float that crosses a call or a generic store is boxed on the heap.
+- *`Math.hypot` is never inlined.* Node 22 microbench: about 80 B per call even in TurboFan, against 0 for `Math.sqrt(a*a + b*b)`.
+- *Array destructuring* (`const [x, , z] = pos`) goes through the iterator protocol, which allocates below TurboFan.
+- *`Array.prototype.sort`* copies into a scratch store on each call.
+
+**Changes** (behaviour identical; checked where stated):
+- `core/hyp.ts`: `hyp`/`hyp3` replace all 58 `Math.hypot` calls in audio.
+- Destructuring removed from per-frame paths: the listener position in vehicles, voices, ambience, vendors and dogs; the hour curves in cityMap and grandCentral; the manhole cells; the engine map walk.
+- The voice manager ranks voices with a stable insertion sort, the same order as `sort(byScore)`.
+- `Rng` keeps its state in a `Uint32Array(1)`: a uint32 above 2^30 is not a small integer to V8, so every draw boxed. The sequences are identical (checked over 100k draws for 7 seeds).
+- Ambience:
+  - The rain weights object, the recording key strings and the `Set` are reused; the `toFixed` string is gone; the literal arrays are hoisted.
+  - Tried and reverted: skipping `setTargetAtTime` when the target hasn't changed. Chrome rendered the curve differently enough to move the synthesis umbrella 0.3 dB (realism-check E: +0.8 dB against ≥ 1).
+- Vehicles: the top-K engines in scratch arrays; no per-frame closure; in-place velocity and position.
+- Footsteps: the top-K in scratch arrays.
+- Canyon analysis reuses its side arrays and ray objects. The median uses an in-place insertion sort, so there is no copy and no closures. gunfire's save/restore deep-copies the rays now.
+- Geometry at load:
+  - Edges go into typed arrays sized up front, with no per-edge closures.
+  - Street crossings come from an x-sorted sweep instead of all pairs, then are visited in all-pairs order. Output is bit-identical: all nine arrays and 379 intersections. It runs 3.4× faster (205 → 62 ms).
+  - Foreshadow solves each corner once.
+
+**Result** (sampled allocation, load + 90 s):
+
+| | Audio | Page total | Notes |
+|---|---|---|---|
+| Before | 395 MB | 604 MB | a run with the mock sim excluded: 383 of 595 |
+| After | 206 MB | 408 MB | final run, with the setParam skip reverted |
+
+Top audio functions after the changes: ambience `events` 23.8 MB, vehicles `update` 20.9, ambience `update` 17.4, foreshadow corners 10.5 (load), voices `update` 9.3, `applyParams` 7.5, ambience `place` 7.3 (load), canyon `analyze` 7.0.
+
+**What's left is not reachable from audio alone.** About 2/3 of what remains is boxed doubles in per-frame code at the Maglev tier. Reaching ≤ 20 MB per route needs one of two things:
+- the functions reach TurboFan and stay there (in a longer session they do; the 90 s harness is short); or
+- the scheduling code runs less often (ambience events and beds at 20 Hz instead of per frame). That changes event timelines, so it needs a listening pass first.
+
+The browser's own V8 flags are not ours to set.
+
+## The four failing checks (oversight, after eb533227, 2026-12-16)
+All four failed identically at 9cc285fb, before the churn work.
+
+- **footstep:** the chain-link climb had drifted to 11.1 dB over the loudest surface (pass 3..10). The fence and climb trims are ×0.7 (0.126 and 0.35); it now measures 8.3 dB.
+- **route:** a call waits at most 0.8 s for its fragments. The cab driver's bank wasn't resident on his first call, so that call fell back to the placeholder, and was silent in the measured window. New `audio.preloadRoute(voice, passenger?)` is for the UI to call when a fare boards (ENGINE_REQUESTS 25); route-check now does what the UI would. Result: 5/5 stitched, every call audible.
+- **gun:** both failures were the detector, not the timing.
+  - The listener-side canyon early reflections put discrete taps 0.5–4.5 ms before two magnum echoes, inside the detector's background window. The check now renders dry (new harness option `dry`, which mutes the reverb return).
+  - One service echo is scheduled 3.7 ms after another. An arrival inside the 4.5 ms background window of an earlier one is now not scored (the rule was 1.5 ms).
+  - Result: 24/24 found, 0/21 false positives in the control.
+- **vehicle:**
+  - i6_worn, 3,500 rpm full load: the hybrid was +3.3 dB over the all-synth engine. Its recording grows with load more than the synthesis does, so `GRAIN_MIX.fk` takes that back (gain × 1 − fk·load², fk 0.7 for i6_worn only). It now measures +0.3 dB; idle +1.1, half load +0.5.
+  - v8_big idle: the hybrid was steadier than the synthesis (0.44 vs 0.71 dB cycle to cycle). Re-timed grains slowed below the recording's own rate replay it in order. Each 8 pulses now get a ±25% level from their own generator, only when slowed. It now measures 0.81 dB; v8_small 0.67, i6_worn 1.17, all under the 2 dB pump limit.
+- **realism E:** now 22 s measured from 4 s (was 14 s from 2 s), at the same +1.1 dB. Under a 4-core CPU burn it still reads +1.1 (−28.0 vs −29.1), so the one flaky run couldn't be reproduced.
+
+## Grand Central: the Main Concourse and the main waiting room (interiors Phase 2 c546f410, 2026-12-10)
+`src/audio/world/grandCentral.ts` runs while the interior id is the concourse or the waiting room.
+- **Crowd by the terminal's day.** The walla follows the rushes:
+  - crowd bed −37.1 dB at 8:30 a.m., −39.9 at noon, −36.6 at 5:40 p.m., −47.4 at 11:30 p.m.;
+  - silent while the terminal is closed, 1:30–5:30 a.m. (content hours).
+- **Footsteps on marble.** Heels and soles from 3–30 m all round, at a rate set by the crowd: 355 in 40 s at the evening rush, 95 late.
+- **The split-flap departures board.** Cascades when it turns over, every 45–120 s (more at the rush), with single rows between. It sounds from one place high over the passage, anchored as you walk in.
+- **The PA.** The chime, then an announcement through a horn-loudspeaker chain (new `pa` speaker filter) high in the vault. Never subtitled, never information.
+  - The words are narrative's copy (`content/barks/pa_grand_central.json`, b7f65615 + b792e7f0): 14 lines in contexts boarding, late and night, chosen by the hour, with invented train names (the Westchester Dart, the Greenwich Clipper, the Stamford Owl).
+  - Rendered in both voice sets as speaker `pa.grand_central`. Kokoro: one announcer, am_puck at −3 st and ×0.95 (cast.json). eSpeak's hash-cast voice is en-us+f4.
+  - The renderer now honours a pool-level `"speaker"`.
+  - grand-central-check D: announcements play rendered, none on the placeholder voice.
+  - The generic lines remain only as a fallback if the pool is missing.
+- **The waiting room** is 5.1 dB under the concourse at the same hour: fewer steps, a smaller crowd, papers and coats. The concourse's PA and board come through the passage, low-passed (`pa_far`).
+- **Acoustics: new reverb profiles**, calibrated by measurement because the FDN's rt60 is a control value. Measured mid-band T20 (500 Hz–2 kHz, Schroeder, a marble step 10 m off):
+  - `gc_concourse`: 5.9 s;
+  - `gc_waiting`: 2.8 s;
+  - the street outside: 0.3 s.
+- **Deep interior.** While in Grand Central the street is another 14 dB down, with the exterior low-pass halved (`setExterior(amount, deep)`).
+- **`tools/audio/grand-central-check.ts`** (A tails, B the day, C the waiting room) writes `shots/audio/grand_central.ogg`: the concourse at the rush, the waiting room, the concourse late.
+- **Found on the way: `cutDialogue()` during loading** waited for the line's voice bank to finish, 0.76–0.85 s against a 0.8 s limit. Script and bank loads now race the cut: 0.30 s.
+- **Needs from other teams:**
+  - interiors: name the waiting-room cell `interior.grand_central_waiting_room`. Today it's `gc_waiting_room`, so the engine passes the concourse id there.
+  - narrative: PA copy (done, b7f65615).
+
+## Dogs on the leash (sim's dog walkers, oversight 2026-12-10)
+`src/audio/world/dogs.ts` reads sim's wildlife views (species `dog`, `leashedTo` its walker).
+- **Recordings:** CC0 only, each page's licence read: five barks from four dogs (`rec.dog.bark`) and a collar shaken twice (`rec.dog.tags`). Rows are in `docs/licenses/ASSETS.md`; licence-check passes. Built with the new `field-recordings.ts --build <dir> --only rec.dog`, which leaves the other families alone. 374 audio files.
+- **Tags:** jingle every 0.6–1.2 s from a walking dog within 12 m.
+- **Barks:** about one per dog per 90 s within 60 m, now and then a double. One bark at a time, at least 8 s apart. Each dog keeps one voice. Sim's `dogBark` replaces the guess when it's sent (requested).
+- **Never indoors.** The 'dogs' group loads when the first dog is within 80 m.
+- **`tools/audio/dog-check.ts`:** recordings load. A dog circling at 6 m: 57 jingles in 54 s. 1 guessed bark. The 100 m dog is ignored. Sim barks are voiced; none indoors.
+
+## Madison Square slice interiors (interiors' gen/heroes/madison.ts, 2026-12-10)
+Hero recipes keyed by the cell ids interiors uses; the engine passes them.
+- **`interior.mad_telegraph`, the telegraph office at 186 Fifth.**
+  - A teleprinter behind the counter, a machine rather than a typist: messages of 5–25 s at about 10 characters a second, a carriage-return thump about every 7 s of printing, and its small bell at a message's end.
+  - Also: fluorescent hum, the motor's low drone, two voices, the counter bell, forms, the door.
+  - Reverb `telegraph` (tall plaster room).
+- **`interior.mad_toy_center`, the lobby of 200 Fifth.** Terrazzo heels that ring, both elevator banks' chimes and doors, a guard's murmur, the door. Reverb `toy_lobby` (terrazzo, marble, bronze).
+- **`interior.mad_prow_cigar`, the cigar store in the Flatiron's prow.** The fan, one voice at the counter, the register, the bell on the door, magazines. Reverb `cigar_store` (a narrow wedge lined with cases and stock: dead).
+- **`tools/audio/slice-rooms-check.ts`:**
+  - Mid-band T30 of a key tick in the room: cigar store 0.45 s, telegraph office 1.09 s, Toy Center lobby 2.32 s.
+  - Retuned after interiors gave the real rooms. A first pass at 0.12 / 0.69 / 1.85 s was drier than Sabine allows for these volumes and materials, even furnished. Targets and estimates are in `canyon.ts`.
+  - The teleprinter prints 172 characters in 2 messages per minute.
+  - Writes `shots/audio/madison_interiors.ogg`.
+- **New offline-harness event `room:<family>`:** a one-shot in the listener's room, the way room tone plays them. Harness one-shots are otherwise treated as outdoor sources heard from inside, so they don't measure a room.
+
+## Audio CPU: half the cost on every tier (docs/perf/x15-plans/audio.md, 2026-12-23)
+**Result.** Audio threads, share of one core, live context, Herald Square at rush hour (`tools/audio/cpu-live.ts`, CPU time per thread from /proc):
+
+| Tier | Before | After |
+|---|---|---|
+| High | 0.514 | 0.25 |
+| High, W 29th St at 3 a.m. | 0.253 | 0.16 |
+| Low | 0.365 | 0.18 |
+| Medium | 0.462 | 0.23 |
+| Ultra | 0.551 | 0.28 |
+
+The target was 0.15 on High at rush hour. It isn't met.
+
+**Correction to the plan.** The plan said muting every voice changes nothing, so the graph must be computing inaudible sound. That test was wrong: the harness's mute is a gain of 0 applied behind the voice manager, which already drops voices under -68 dB. Measured properly (`cpu-table.ts`, every processor timed), worklet output is almost never silent. The waste was in sub-chains at level 0, in the DSP itself, and in per-block overhead.
+
+**What changed:**
+1. **Sub-chains at level 0 leave the graph** (0.476 -> 0.391 on the render thread, 10 s offline). An AI car's cabin and wet-spray paths, a parked car's road noise, a subway grating with no train. `core/perf.ts` Branch: unhooked after 1 s at 0. Switch: `audio.setCulling(false)`. Output is identical.
+2. **DSP.** Engines, traffic, early reflections, reverb, duckers and limiter are the same sound, computed cheaper. Null test against the old code: engines -134 dB, reverb -106 dB, early reflections -182 dB, duckers and limiter bit-exact. Two things draw their random numbers in a new order and match statistically (12 seeds): the crowd (2.9x cheaper, voices synthesised at half rate) and the traffic bed (3x cheaper).
+3. **512-sample render blocks** where the browser has `renderSizeHint` (128 elsewhere). Base latency 10.0 -> 11.6 ms. Switch: `new AudioSystem({ renderSize: 128 })` or the preset's `renderSize`.
+4. **Filters update once per block**, not per sample.
+
+**No audible change** (`perf-ab.ts`, old checkout against new; clips in shots/audio/perf_ab/): four scenes within 0.45 LU, bands within 0.7 dB from 63 Hz to 8 kHz over 40-60 s, except 14 kHz where a crowd is present (-0.6 to -1.2 dB). No new clicks.
+
+**What's left** is sound that is really playing: about 0.0025 of a core per voice in native nodes, 0.1 in DSP. Reaching 0.15 means fewer voices or engines on High, which is audible, so it isn't done.
+
+**Found on the way:**
+- Each car's recorded engine layer now starts at its own point in the firing cycle. Started together with the synthesis, a whole class sat up to 3 dB loud or quiet.
+- Lift-off pops no longer depend on the frame rate.
+- `preloadRoute` also loads the street names.
+
+## Frozen screen: audio fades out and comes back (user report, 2026-12-23)
+- **Cause.** The audio thread keeps playing while the game's thread is stuck, with every engine, horn and bed held at its last value: a full-level drone for as long as the freeze lasts (the check's control, -13.7 dBFS).
+- **Fix.** The last node (the limiter) watches a heartbeat from the game's audio update. After 1 s without one it fades to silence over 0.4 s, and back over 0.3 s when updates return. Switch: `audio.setStallGuard(false)`.
+- **Suspends** (menus, hidden tab) now fade 15 ms out and 30 ms in instead of cutting.
+- **`tools/audio/stall-check.ts`**, main thread blocked for real: 1 s, untouched; 5 s and 30 s, silent (-120 dBFS) from 1.7 s in and back at level; 50 suspend/resume cycles, no click above the scene's own.
+- **Limits.** A story line playing when a freeze starts runs on unheard and isn't repeated. What froze the screen is the engine's to find.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

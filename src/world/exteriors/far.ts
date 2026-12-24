@@ -28,6 +28,7 @@ export function buildFar(spec: BuildingSpec, oy0: number): Partial<Record<MatKey
     const bw = (L - 2 * m) / Math.max(1, bays), off = 64 * face; k.col = c; k.grime = 1; k.uvMap = (s, y) => [off + (s - m) / bw, v0 + ((y - y0) / (y1 - y0)) * (v1 - v0)]; k.wall(F, 0, L, y0, y1, d); k.uvMap = null; };
   const blank = () => { k.uvMap = () => [0, -5]; };
   const flat = (pts: [number, number][], y: number, c: V3) => { for (const t of earclip(pts)) { const q = t.map((i) => [pts[i][0], y, pts[i][1]] as V3), up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; k.farRoof(up ? q : [q[0], q[2], q[1]], c); } };
+  if (spec.build && (spec.distant || spec.ownFar)) return buildHeroBuilding(spec, oy0, { lod: 2, night: true, part: 'distant' }).kit.finish(); // (its faces are only its foot)
   if (spec.keepFar) return buildHeroBuilding(spec, oy0, { night: true, lod: 2 }).kit.finish();
   if (spec.lot) return {}; // (the fire site is low walls and weeds: its own LOD2 is as light)
   if (spec.mass) {

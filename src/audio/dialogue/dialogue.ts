@@ -22,7 +22,10 @@ import type { Vec3 } from '../config';
 import { syllableScript, speakerVoice, readingTime, type SpeakerVoice } from './voice';
 import { hash } from '../vehicles/vehicles';
 import type { VoiceLibrary } from './voiceLibrary';
+import { hyp } from '../core/hyp';
 
+/** A street pool's contexts heard most (the harvest takes the next pick of each while the pool's bank is loaded). */
+const HARVEST_CONTEXTS = ['idle', 'greet', 'player_running', 'collision', 'horn'];
 /** `voiced: false` (a script or one line): subtitle only, by design (narrative's phone calls): no voice, not even the placeholder. */
 export interface Line { id: string; speaker?: string; emotion?: string; text?: string; if?: string; choices?: unknown[]; voiced?: boolean }
 export interface Script { id: string; lines: Line[]; voiced?: boolean }
@@ -62,7 +65,7 @@ export class DialogueSystem {
   }
 
   /** Build the voice for one line. Returns the voice, its duration and a way to cut it. */
-  private speak(line: Line, o: { at?: Vec3 | (() => Vec3); unkeyed: boolean; filter?: 'phone' | 'radio'; gain?: number; onDone: () => void }, buf: AudioBuffer | null = null) {
+  private speak(line: Line, o: { at?: Vec3 | (() => Vec3); unkeyed: boolean; filter?: 'phone' | 'radio' | 'pa' | 'pa_far'; gain?: number; onDone: () => void }, buf: AudioBuffer | null = null) {
     const speaker = line.speaker ?? 'unknown'; const sv = speakerVoice(speaker, this.speakers);
     const ph = syllableScript(line.text ?? '', line.emotion, sv); const script = ph.script;
     const duration = buf ? buf.duration : ph.duration;
@@ -99,20 +102,25 @@ export class DialogueSystem {
   /** Scene dialogue. Resolves when the line is done and has been on screen long enough to read. */
   async play(scriptId: string, lineId: string, at?: Vec3, opts: { filter?: 'phone' | 'radio'; channel?: Channel } = {}): Promise<void> {
     // Registered from the first moment, so a cut() while the script or the bank is still loading cancels this line too.
-    let cancelled = false; const early = () => { cancelled = true; }; this.loadingLines.add(early); this.sceneStarted();
-    try { return await this.playLine(scriptId, lineId, at, opts, () => cancelled); } finally { this.loadingLines.delete(early); this.sceneMaybeEnded(); }
+    // A cut while the script or the bank is loading settles at once: the loads race this (they finish in the background).
+    let cancelled = false, wake = () => {}; const cut = new Promise<null>((r) => { wake = () => r(null); }); const early = () => { cancelled = true; wake(); }; this.loadingLines.add(early); this.sceneStarted();
+    try { return await this.playLine(scriptId, lineId, at, opts, () => cancelled, cut); } finally { this.loadingLines.delete(early); this.sceneMaybeEnded(); }
   }
   /** A scene or phone line is playing or loading (overheard conversations hold their next line). */
   private sceneBusy() { return this.pending.size + this.loadingLines.size > 0; }
+  /** A scene, mission or phone line is loading, speaking or being read, or ended less than `tailS` ago (wall clock, so a
+   *  frozen audio clock can't hold it open). Horns near the player wait for this (oversight P0: no horn onset under a line). */
+  sceneHold(tailS = 0.5) { return this.sceneBusy() || performance.now() - this.sceneEndedAt < tailS * 1000; }
+  private sceneEndedAt = -1e9;
   /** A scene line starting: an overheard line already speaking ducks 12 dB, or is cut (trailing ellipsis) when the listener is further than half its radius away. */
   private sceneStarted() {
     for (const e of this.overheard) { const v = e.voice; if (!v || v.stopped) continue; if (this.dist(e.at) > e.radius / 2) { e.cutReq = true; this.stats.overheardCut++; } else if (!e.ducked) { e.ducked = true; v.setGain(v.gain * 0.25); this.stats.overheardDucked++; } }
   }
   /** The scene went quiet: ducked overheard lines come back up. */
-  private sceneMaybeEnded() { if (this.sceneBusy()) return; for (const e of this.overheard) { if (e.ducked && e.voice && !e.voice.stopped) e.voice.setGain(e.voice.gain * 4); e.ducked = false; } }
+  private sceneMaybeEnded() { if (this.sceneBusy()) return; this.sceneEndedAt = performance.now(); for (const e of this.overheard) { if (e.ducked && e.voice && !e.voice.stopped) e.voice.setGain(e.voice.gain * 4); e.ducked = false; } }
   private loadingLines = new Set<() => void>();
-  private async playLine(scriptId: string, lineId: string, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }, cancelled: () => boolean): Promise<void> {
-    const s = await this.script(scriptId); if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
+  private async playLine(scriptId: string, lineId: string, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }, cancelled: () => boolean, cut: Promise<null> = new Promise(() => {})): Promise<void> {
+    const s = await Promise.race([this.script(scriptId), cut]); if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     const line = s?.lines.find((l) => l.id === lineId) ?? { id: lineId, speaker: 'unknown', text: `[missing line ${scriptId}/${lineId}]` };
     if (!line.text) return;
     this.stats.lines++;
@@ -127,7 +135,7 @@ export class DialogueSystem {
         this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
       });
     }
-    const buf = this.lib ? await this.lib.get(line.speaker ?? '', line.emotion, line.text, 2) : null;
+    const buf = this.lib ? await Promise.race([this.lib.get(line.speaker ?? '', line.emotion, line.text, 2, 1), cut]) : null; // tier 1: a scene's bank outranks barks
     if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     if (s && this.lib) { const i = s.lines.indexOf(line as Line); if (i >= 0) this.lib.prefetch(s.lines.slice(i + 1, i + 4)); }
     // Every line settles, whatever happens to the audio: the voice ending (plus reading time), a wall-clock watchdog
@@ -156,7 +164,7 @@ export class DialogueSystem {
     this.overheard.push(entry);
     const run = async () => {
       const s = await this.script(o.script); if (!s) return;
-      this.lib?.prefetch(s.lines);
+      this.lib?.prefetch(s.lines, 0); // overheard: street chatter, tier 0
       do {
         for (const line of s.lines) {
           if (cancelled) return; if (!line.text) continue;
@@ -202,24 +210,33 @@ export class DialogueSystem {
     return p;
   }
   /** A random line of `context` from a bark pool, spoken at `at` (no-op if the pool or context is missing). */
-  async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[]): Promise<boolean> {
+  /** Tests: false silences ambient barks (vendors, crowd, horns' opinions...) so a measurement has a clean baseline. */
+  ambientBarks = true;
+  async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[], filter?: 'pa' | 'pa_far'): Promise<boolean> {
+    if (!this.ambientBarks) return false;
     const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? ""))) ?? [];
     if (!lines.length) return false;
     // No-repeat shuffle bag per (pool, context, emotion filter): every line once before any repeats (narrative's BARK_PASS).
-    const l = lines[this.bags.draw(`${pool}|${context}|${emotions?.join(',') ?? ''}`, lines.length, lines.map((x) => x.text).join('\u0001'), this.env.rng)];
-    const buf = this.lib ? await this.lib.get(speaker, l.emotion, l.text, 0.8) : null; // a bark that comes late is worse than a placeholder
-    this.bark(l.text, at, speaker, subtitle, l.emotion, buf); this.stats.barks++;
+    const bagKey = (c: string) => `${pool}|${c}|${emotions?.join(',') ?? ''}`, sigOf = (ls: typeof lines) => ls.map((x) => x.text).join('\u0001');
+    const l = lines[this.bags.draw(bagKey(context), lines.length, sigOf(lines), this.env.rng)];
+    // While this bark's bank is loaded: the next picks this pool will make (this context's next 3; the next of its other
+    // common contexts), both voices of the archetype, go into the line cache, so they don't load the bank again.
+    const also: { speaker: string; emotion?: string; text?: string }[] = []; const base = speaker.replace(/\.b$/, '');
+    const take = (c: string, k: number) => { const ls = p!.lines.filter((x) => x.context === c && (!emotions || emotions.includes(x.emotion ?? ''))); if (!ls.length) return; for (const i of this.bags.peek(bagKey(c), ls.length, sigOf(ls), this.env.rng, k)) for (const sp of [base, `${base}.b`]) also.push({ speaker: sp, emotion: ls[i].emotion, text: ls[i].text }); };
+    if (this.lib) { take(context, 3); for (const c of HARVEST_CONTEXTS) if (c !== context) take(c, 1); }
+    const buf = this.lib ? await this.lib.get(speaker, l.emotion, l.text, 0.8, 0, also) : null; // a bark that comes late is worse than a placeholder
+    this.bark(l.text, at, speaker, subtitle, l.emotion, buf, filter); this.stats.barks++;
     return true;
   }
 
   /** NPC bark: short positional line (archetype barks come from the narrative's barks files). */
-  bark(text: string, at: Vec3 | (() => Vec3), speaker = 'npc', subtitle = false, emotion = 'neutral', buf: AudioBuffer | null = null) {
+  bark(text: string, at: Vec3 | (() => Vec3), speaker = 'npc', subtitle = false, emotion = 'neutral', buf: AudioBuffer | null = null, filter?: 'pa' | 'pa_far') {
     const line: Line = { id: `bark${++lineSerial}`, speaker, text, emotion };
-    const { duration } = this.speak(line, { at, unkeyed: true, gain: 0.9, onDone: () => {} }, buf);
+    const { duration } = this.speak(line, { at, unkeyed: true, gain: 0.9, filter, onDone: () => {} }, buf);
     if (subtitle) this.fire('subtitle', { id: line.id, speaker, text, duration: Math.max(duration, readingTime(text)), channel: 'ambient', overheard: true, at: typeof at === 'function' ? at() : at });
   }
 
-  private dist(p: Vec3) { const l = this.env.vm.listener.position; return Math.hypot(p[0] - l[0], p[2] - l[2]); }
+  private dist(p: Vec3) { const l = this.env.vm.listener.position; return hyp(p[0] - l[0], p[2] - l[2]); }
   /** Stop every scene line now (skip, preempt, a cutscene ending): each pending play() resolves, subtitles end as cut. */
   cut() { for (const c of [...this.loadingLines]) c(); for (const f of [...this.pending]) f(true, 'cut'); }
   private pending = new Set<(cut: boolean, why: string) => void>();
@@ -241,9 +258,12 @@ const waiters: { until: number; res: () => void; ctx: BaseAudioContext }[] = [];
 export function runAudioSleepers(ctx: BaseAudioContext) { for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].ctx === ctx && ctx.currentTime >= waiters[i].until) { const w = waiters[i]; waiters.splice(i, 1); w.res(); } }
 
 /** Speaker treatment: none, a 1974 telephone (carbon mic, 300-3400 Hz, grit) or a radio speaker. */
-function speakerChain(ctx: BaseAudioContext, filter: 'phone' | 'radio' | undefined, nodes: AudioNode[]): AudioNode[] {
+function speakerChain(ctx: BaseAudioContext, filter: 'phone' | 'radio' | 'pa' | 'pa_far' | undefined, nodes: AudioNode[]): AudioNode[] {
   if (!filter) return [];
   const f = (type: BiquadFilterType, hz: number, q = 0.7, g = 0) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = hz; b.Q.value = q; b.gain.value = g; nodes.push(b); return b; };
   const sh = ctx.createWaveShaper(); const c = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 3) / Math.tanh(3); } sh.curve = c; nodes.push(sh);
+  // 'pa': a 1970s re-entrant horn loudspeaker high in a hall (narrow band, a 2 kHz horn peak, driven a little hard);
+  // 'pa_far': the same heard through a passage from the next room.
+  if (filter === 'pa' || filter === 'pa_far') return [f('highpass', 380, 0.9), f('lowpass', filter === 'pa' ? 4200 : 1600, 0.9), f('peaking', 2100, 1.6, 6), sh];
   return filter === 'phone' ? [f('highpass', 320, 0.9), f('lowpass', 3300, 1.1), f('peaking', 1800, 1.4, 7), sh] : [f('highpass', 180), f('lowpass', 4500), f('peaking', 1200, 1, 4), sh];
 }

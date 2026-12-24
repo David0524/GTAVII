@@ -150,7 +150,7 @@ export function dressKrause(k: Kit, b: Box) {
     k.collider({ c: [b[3] - 0.75, 1.2, b[2] + 0.7], h: [0.5, 1.2, 0.35], yaw: 0, cover: false });
     const rx = b[0] + 0.4, rz = b[2] + 1.2;
     for (let q = 0; q < lowN(k, 8); q++) { const z = rz + q * 0.12; k.tube([rx, 0.05, z], [rx + 0.12, 1.55, z], 0.014, M.woodLight, 4); bb(k, { x: rx, z, yaw: 0 }, -0.12, 0.0, -0.02, 0.12, 0.25, 0.02, q % 2 ? M.steel : tint(M.steel, '#5a5a52'), 0.004); }
-    const px = b[0] + W / 2 + 0.8, pz = b[2] + 1.6; let lvl = 0;                      // paint-can pyramid on a pallet
+    const px = b[0] + W / 2 + 0.8, pz = b[2] + 2.1; let lvl = 0;                      // paint-can pyramid on a pallet (behind the doorway: validator doorway rule)
     for (let n = 4; n > 0; n--, lvl++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) k.cyl(px + (i - (n - 1) / 2) * 0.2, 0.1 + lvl * 0.19, pz + (j - (n - 1) / 2) * 0.2, 0.085, 0.18, tint(M.steel, k.wr.pick(['#b8b8b0', '#c8c0a8'])), 10);
     D.pallet(k, px, 0, pz, 0, false);
     for (let q = 0; q < 6; q++) k.model('oil_tin', b[0] + 1.2 + q * 0.14, 1.05, b[5] - 2.6, k.wr.range(0, 6.28));   // oil tins on the counter end
@@ -242,7 +242,7 @@ export function dressTaxi(k: Kit, b: Box) {
     // lockers along the x0 wall past the forms rack, a coffee urn on a cart
     for (let q = 0; q < 5; q++) { const z = b[2] + 3.2 + q * 0.42; bb(k, { x: b[0] + 0.25, z, yaw: -Math.PI / 2 }, -0.2, 0, -0.22, 0.2, 1.85, 0.22, tint(M.paintGrey, '#5a6a5a', { wear: 0.6 }), 0.01, { collide: q === 0 ? 'cover' : undefined }); for (let v = 0; v < 3; v++) k.box(b[0] + 0.46, 1.4 + v * 0.04, z - 0.12, b[0] + 0.47, 1.42 + v * 0.04, z + 0.12, tint(M.black, '#2a2a28'), { occlude: false }); }
     k.collider({ c: [b[0] + 0.25, 0.92, b[2] + 3.2 + 0.84], h: [0.22, 0.92, 1.05], yaw: 0, cover: true });
-    const ux = b[0] + W * 0.5, uz = b[2] + 1.0;
+    const ux = b[3] - 0.5, uz = b[2] + 3.0;   // the water cooler against the right wall (it stood in the doorway)
     bb(k, { x: ux, z: uz, yaw: 0 }, -0.35, 0, -0.25, 0.35, 0.8, 0.25, M.steel, 0.02, { collide: 'cover' });
     k.cyl(ux - 0.12, 0.8, uz, 0.13, 0.42, M.chrome, 12); k.cyl(ux - 0.12, 1.22, uz, 0.06, 0.05, M.black, 8);
     for (let q = 0; q < 6; q++) k.cyl(ux + 0.12 + (q % 3) * 0.07, 0.8 + Math.floor(q / 3) * 0.1, uz - 0.05, 0.03, 0.09, M.enamelWhite, 8);

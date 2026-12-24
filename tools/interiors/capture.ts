@@ -130,7 +130,7 @@ async function main() {
       fs.writeFileSync(path.join(ROOT, 'docs/interiors/tierC_cost_swiftshader.json'), JSON.stringify({ note: 'SwiftShader software GL in a headless container, 1280x720. Relative only, not GPU ms.', cam: a, ...out }, null, 1));
     });
   } else if (mode === 'url') {
-    await withPage(async (page) => { const r = await shot(page, a, path.resolve(ROOT, b)); console.log(r); });
+    await withPage(async (page) => { const r = await shot(page, a, path.resolve(ROOT, b), +opt("settle", "600")); console.log(r); });
   }
 }
 main().catch((e) => { console.error(e); process.exit(1); });

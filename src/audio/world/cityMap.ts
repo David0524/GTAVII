@@ -4,6 +4,7 @@
  * density. All curves are hour-of-day tables, interpolated, documented in AUDIO_PROGRESS.md.
  */
 import type { StreetRec } from '../acoustics/geometry';
+import { hyp } from '../core/hyp';
 
 export const AVENUES = ['8th Avenue', '7th Avenue', '6th Avenue', '5th Avenue', 'Madison Avenue', 'Park Avenue South', 'Lexington Avenue', '3rd Avenue'] as const;
 
@@ -40,7 +41,7 @@ export class CityMap {
   /** Soft rectangle membership: 1 inside, fading to 0 over `edge` metres. */
   private rect(x: number, z: number, x0: number, x1: number, z0: number, z1: number, edge = 40) {
     const dx = Math.max(Math.min(x0, x1) - x, 0, x - Math.max(x0, x1)), dz = Math.max(Math.min(z0, z1) - z, 0, z - Math.max(z0, z1));
-    return Math.max(0, 1 - Math.hypot(dx, dz) / edge);
+    return Math.max(0, 1 - hyp(dx, dz) / edge);
   }
 
   districts(x: number, z: number) {
@@ -51,7 +52,7 @@ export class CityMap {
       flower: this.rect(x, z, A['7th Avenue'], A['6th Avenue'], this.z(28) + 25, this.z(28) - 25, 40),
       eighth: this.rect(x, z, A['8th Avenue'] - 45, A['8th Avenue'] + 45, this.z(35), this.z(45), 50),
       deuce: this.rect(x, z, A['8th Avenue'], A['7th Avenue'], this.z(42) + 30, this.z(42) - 30, 50),
-      herald: Math.max(0, 1 - Math.hypot(x - (A['6th Avenue'] - 15), z - this.z(34)) / 160),
+      herald: Math.max(0, 1 - hyp(x - (A['6th Avenue'] - 15), z - this.z(34)) / 160),
     };
   }
 }
@@ -59,7 +60,7 @@ export class CityMap {
 /** Piecewise-linear table over hours (0..24). */
 export function curve(table: [number, number][], h: number): number {
   h = ((h % 24) + 24) % 24;
-  for (let i = 1; i < table.length; i++) if (h <= table[i][0]) { const [h0, v0] = table[i - 1], [h1, v1] = table[i]; return v0 + (v1 - v0) * (h - h0) / Math.max(1e-6, h1 - h0); }
+  for (let i = 1; i < table.length; i++) if (h <= table[i][0]) { const a = table[i - 1], b = table[i], h0 = a[0], v0 = a[1], h1 = b[0], v1 = b[1]; return v0 + (v1 - v0) * (h - h0) / Math.max(1e-6, h1 - h0); }
   return table[table.length - 1][1];
 }
 export const CURVE = {
