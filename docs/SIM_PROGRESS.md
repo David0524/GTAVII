@@ -2863,9 +2863,9 @@ five hours of the day, four seeds, the caller looking up and down the street.
 
 | | Before | Now |
 |---|---|---|
-| At a curb within two minutes | 0 of 5 (gameplay's test) | **186 of 200 (93%)** |
+| At a curb within two minutes | 0 of 5 (gameplay's test) | **188 of 200 (94%)** |
 | Usual wait | about 2.5 to 4 min | about 40 s |
-| Late (over two minutes) | 5 of 5 | 14 of 200; 2 of them had not come after four |
+| Late (over two minutes) | 5 of 5 | 12 of 200; 1 of them had not come after four |
 | Waits for the caller | 90 s | 90 s, then `cabGaveUp`; another can be called |
 
 - **What was wrong:** the cab was sent to the caller's block, not to a lane by the curb; it changed out of the curb lane for its next
@@ -2873,7 +2873,8 @@ five hours of the day, four seeds, the caller looking up and down the street.
 - **How it comes now:** the nearest free cab that can really get there, else one from round the corner, out of the caller's sight. It
   picks any curb the caller can walk to (within 45 m), their own first, and gets the lights and the queues into the estimate.
   Held up where nobody sees it, it comes by a quicker way.
-- **An honest no:** `callCab` returns -1 when no cab could be there in about two minutes. None of the 200 calls needed it.
+- **An honest no:** `callCab` returns -1 when no cab could be there in about three minutes. None of the 200 calls needed it; before the
+  slower cab was allowed to set out, a call at the Corwin at 17:30 got a no in about 7% of all seconds.
 - **Still late:** where the queue for the light doesn't move for minutes (Madison Square, W 34th at Fifth). That is the traffic itself.
 
 **vs GTA V / VI / RDR2:** from memory, not measured. GTA V's called cab also comes within a minute or so and appears out of sight;
@@ -2884,3 +2885,24 @@ ours has to get through real queues and lights, and so is sometimes late, as cab
 - **A bystander steps in.** On security cameras somebody does in about nine of ten street conflicts (docs/refs/behavior.md); ours only
   stared. Now the steadiest one near goes up to the two, talks, and then has a word with the one who was hit.
 - **Horns:** a row of cars no longer blares one after another at the same person in the road; one blast in four seconds.
+
+## Pershing Square and Vanderbilt Avenue drive (24 Dec 2026)
+
+`lanes.bin` and `busstops.json` rebuilt on streets' new corners (f5ab3ee14). The old lanes tool would have dropped Park Avenue's east side
+road and E 42nd St westbound from Lexington to Madison: a chain of blocks that starts at the edge of the map was pruned block by block.
+It now keeps a chain when cars can drive from the edge into the network (`enter()` in tools/pipeline/lanes.ts).
+
+| Cars in five minutes, seed 7 | Noon | 17:30 |
+|---|---|---|
+| Vanderbilt, 42nd to 43rd | 15 | 28 |
+| Park's west side road | 20 | 24 |
+| Park's east side road | 10 | 9 |
+| E 42nd St | 76 | 80 |
+
+- **Someone on the ground:** the ring round them keeps its places when people push from behind (one ended up standing on the man), and
+  if nobody has knelt after ten seconds the boldest of those standing there does.
+- **The test** of cabs stopping at 23rd St watches for twelve minutes instead of four, at the same required rate (three in four minutes):
+  the same street gave 2 in one four-minute stretch and 24 in twelve minutes.
+
+**vs GTA V / VI / RDR2:** nothing new to compare: these streets now simply carry traffic like the others. From memory, GTA V's bystanders
+film or call for help beside a body; ours gather and one kneels, which fits 1974.

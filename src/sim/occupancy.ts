@@ -19,6 +19,7 @@
  * looking); staff with `walk` make rounds (a nurse visiting the bays) and come back.
  */
 import { empty } from './geom';
+import type { OtherGun } from './react';
 import { roomArchetype, roomFraction } from './districts';
 
 export type OccPose = 'stand' | 'sit' | 'lie' | 'lean' | 'queue';
@@ -197,10 +198,10 @@ interface Person {
   /** queue: the order place they're at now (shuffles down as the head is served); -1 = at a window */
   order: number; window?: string; shown: boolean; leaveWhenHidden: boolean;
   /** a scare (a shot, a gun, a punch): its beat, when it ends, what it's from; running for the door */
-  scare: '' | 'flinch' | 'down' | 'up' | 'hit' | 'stare' | 'back'; scareT: number; sx: number; sz: number; run: boolean; startT: number; nerve: number;
+  scare: '' | 'flinch' | 'down' | 'up' | 'hit' | 'stare' | 'back' | 'help'; scareT: number; sx: number; sz: number; run: boolean; startT: number; nerve: number; /** went up to two who were fighting: not again before this */ helpT: number;
 }
 interface Line { id: string; places: OccSlot[]; servers: OccSlot[]; t: number; busy: Map<string, number>; target: number }
-interface Hero { id: string; exits: { x: number; z: number }[]; slots: OccSlot[]; byId: Map<string, OccSlot>; people: Map<string, Person>; lines: Map<string, Line>; hourKey: number; /** nobody new, and the lines stand still, until then */ quietT: number }
+interface Hero { id: string; exits: { x: number; z: number }[]; slots: OccSlot[]; byId: Map<string, OccSlot>; people: Map<string, Person>; lines: Map<string, Line>; hourKey: number; /** nobody new, and the lines stand still, until then */ quietT: number; /** a fight in here: blows in the last while, when the last one landed, who has called for help */ blows: number; blowT: number; called: boolean }
 
 export class InteriorOccupancy {
   private heroes = new Map<string, Hero>();
@@ -218,7 +219,7 @@ export class InteriorOccupancy {
     const lines = new Map<string, Line>();
     for (const s of slots) if (s.line) { const L: Line = lines.get(s.line) ?? { id: s.line, places: [], servers: [], t: 0, busy: new Map(), target: 0 }; L.places.push(s); lines.set(s.line, L); }
     for (const L of lines.values()) { L.places.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); L.servers = slots.filter((s) => s.serves === L.id); }
-    this.heroes.set(interior, { id: interior, exits, slots, byId, people: new Map(), lines, hourKey: -1, quietT: -1 });
+    this.heroes.set(interior, { id: interior, exits, slots, byId, people: new Map(), lines, hourKey: -1, quietT: -1, blows: 0, blowT: -1e9, called: false });
   }
   /** A named resident's slot now (see residentSlot), in the hero's world-space slots; null if not shown or out. */
   residentAt(interior: string, role: string, minute: number): OccSlot | null { const H = this.heroes.get(interior); return H ? residentSlot(H.slots, role, minute) : null; }
@@ -228,7 +229,9 @@ export class InteriorOccupancy {
   /** `pedReacts` for audio and narrative */
   onReact: ((id: number, act: string, cause: string, x: number, z: number, archetype: string) => void) | null = null;
   private gun = { drawn: false, aiming: false, yaw: 0 };
-  readonly reacted = { flinched: 0, ran: 0, hid: 0, froze: 0, hit: 0, stared: 0 };
+  readonly reacted = { flinched: 0, ran: 0, hid: 0, froze: 0, hit: 0, stared: 0, helped: 0, called: 0 };
+  /** guns in other people's hands (react.ts keeps the list) */
+  others: ReadonlyMap<string, OtherGun> | null = null;
   /** is (x, z) in one of the rooms shown: within reach of someone's place there, on that floor? */
   inside(x: number, z: number, y?: number): boolean {
     for (const H of this.heroes.values()) for (const s of H.slots) if (Math.hypot(s.x - x, s.z - z) < 5 && (y === undefined || Math.abs(s.y - y) < 2.5)) return true;
@@ -257,18 +260,52 @@ export class InteriorOccupancy {
     for (const H of this.heroes.values()) for (const p of H.people.values()) if (p.id === id) {
       this.reacted.hit++; p.startT = this.t; this.fright(p, 'hit', 2.2, x, z); this.face(p); H.quietT = Math.max(H.quietT, this.t + 40);
       this.onReact?.(p.id, p.nerve > 0.5 ? 'shout' : 'gasp', 'punch', p.x, p.z, archetypeFor(p.slot.role));
-      for (const q of H.people.values()) if (q !== p && !q.scare && !q.run && q.slot.pose !== 'lie' && Math.hypot(q.x - x, q.z - z) < 12 && Math.abs(q.y - p.y) < 2) { this.reacted.stared++; this.fright(q, 'stare', 3 + 5 * q.nerve, x, z); }
+      this.fight(x, z, p.y, p.x, p.z, p.id);
       return true;
     }
     return false;
   }
+  /**
+   * A blow landed: (x, z) is where one of the two stands, (x2, z2) the other. Everyone near looks up; the timid ones close by
+   * get out of the way or out of the door, more of them with every blow; the steadiest one standing goes up to the two and
+   * talks; whoever runs the place calls for help at the second blow.
+   */
+  fight(x: number, z: number, y: number | undefined, x2 = x, z2 = z, victim = -1) {
+    const mx = (x + x2) / 2, mz = (z + z2) / 2;
+    for (const H of this.heroes.values()) {
+      let near = false, shouted = false, help: Person | null = null, hb = 0.55, staff: Person | null = null, sd = 25;
+      for (const q of H.people.values()) {
+        const d = Math.hypot(q.x - mx, q.z - mz); if (q.id === victim || d > 25 || (y !== undefined && Math.abs(q.y - y) > 2)) continue;
+        near = true; if (q.slot.pose === 'lie' || q.run || q.leaveWhenHidden) continue;
+        if (isStaff(q.slot.role) && d < sd && q.scare !== 'down' && q.scare !== 'up') { sd = d; staff = q; }
+        if (d > 12) continue;
+        if (d < 5) q.startT = this.t;
+        if (q.scare === 'stare') { q.scareT = Math.max(q.scareT, this.t + 2 + 2 * q.nerve); q.sx = mx; q.sz = mz; }
+        else if (q.scare) continue;
+        else { this.reacted.stared++; this.fright(q, 'stare', 3 + 5 * q.nerve, mx, mz); if (!shouted && q.nerve > 0.5 && this.t - H.blowT > 4) { shouted = true; this.onReact?.(q.id, 'shout', 'punch', q.x, q.z, archetypeFor(q.slot.role)); } }
+        // too close: those with little nerve go, the first blow frightens the few, the fourth all but the bold
+        if (d < 6 && q.nerve < 0.15 + 0.12 * Math.min(4, H.blows) && !isStaff(q.slot.role) && this.exitFrom(H, q, mx, mz)) { this.reacted.ran++; q.scare = ''; q.sx = mx; q.sz = mz; this.leave(H, q); q.run = true; continue; }
+        if (d > 1.6 && d < 7 && q.slot.pose !== 'sit' && !q.slot.booth && !(isStaff(q.slot.role) && q.slot.serves) && this.t > q.helpT && q.nerve > hb) { hb = q.nerve; help = q; }
+      }
+      if (!near) continue;
+      H.blows = this.t - H.blowT > 25 ? 1 : H.blows + 1; if (H.blows === 1) H.called = false; H.blowT = this.t; H.quietT = Math.max(H.quietT, this.t + 40);
+      const h = help as Person | null, s = staff as Person | null;
+      if (h && ![...H.people.values()].some((q) => q.scare === 'help')) {
+        const d = Math.hypot(h.x - mx, h.z - mz), k = 1.25 / d; h.helpT = this.t + 40; this.reacted.helped++;
+        this.fright(h, 'help', d / 1.4 + 6, mx, mz); h.tx = mx + (h.x - mx) * k; h.tz = mz + (h.z - mz) * k; h.ty = h.y; h.next = undefined;
+      }
+      if (s && H.blows >= 2 && !H.called) { H.called = true; this.reacted.called++; this.onReact?.(s.id, 'callHelp', 'punch', s.x, s.z, archetypeFor(s.slot.role)); }
+    }
+  }
+  /** is there a street door to run to that isn't past the trouble? */
+  private exitFrom(H: Hero, p: Person, x: number, z: number): boolean { return H.exits.some((e) => Math.hypot(e.x - p.x, e.z - p.z) < 22 && Math.hypot(e.x - x, e.z - z) > 3); }
   setGun(drawn: boolean, aiming: boolean, yaw?: number) { this.gun.drawn = drawn; this.gun.aiming = aiming; if (Number.isFinite(yaw)) this.gun.yaw = yaw!; }
-  private gunStep(H: Hero, cam: { x: number; y?: number; z: number } | null) {
-    if (!cam) return; const fx = -Math.sin(this.gun.yaw), fz = -Math.cos(this.gun.yaw);
+  private gunStep(H: Hero, gun: { aiming: boolean; yaw: number }, cam: { x: number; y?: number; z: number } | null) {
+    if (!cam) return; const fx = -Math.sin(gun.yaw), fz = -Math.cos(gun.yaw);
     for (const p of H.people.values()) {
       if (p.run || p.slot.pose === 'lie' || (cam.y !== undefined && Math.abs(cam.y - p.y) > 3.5)) continue;
       const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz); if (d > 16 || d < 0.2) continue;
-      const aimed = this.gun.aiming && (dx * fx + dz * fz) / d > (d < 4 ? 0.9 : 0.98);
+      const aimed = gun.aiming && (dx * fx + dz * fz) / d > (d < 4 ? 0.9 : 0.98);
       if (aimed && p.scare === 'up') { p.scareT = Math.max(p.scareT, this.t + 1.5); continue; }
       if (p.scare) continue;
       const sees = (Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz) / d > 0; if (!aimed && !sees) continue;
@@ -280,6 +317,12 @@ export class InteriorOccupancy {
   private scared(H: Hero, p: Person, dt: number): boolean {
     p.speed = 0;
     if (this.t < p.scareT) {
+      if (p.scare === 'help') { // up to the two of them, a hand out, and talks
+        const dx = (p.tx ?? p.x) - p.x, dz = (p.tz ?? p.z) - p.z, d = Math.hypot(dx, dz);
+        if (d > 0.08) { const st = Math.min(d, 1.4 * dt); p.x += dx / d * st; p.z += dz / d * st; p.yaw = Math.atan2(-dx, -dz); p.speed = 1.4; p.state = 'walk'; }
+        else { p.tx = p.tz = undefined; this.face(p); p.state = 'act:argue'; }
+        return true;
+      }
       if (p.scare === 'flinch') p.state = 'act:flinch';
       else if (p.scare === 'down') p.state = 'act:cower';
       else if (p.scare === 'up') { p.state = 'act:hands_up'; this.face(p); }
@@ -288,8 +331,9 @@ export class InteriorOccupancy {
       return true;
     }
     const was = p.scare; p.scare = '';
-    if (was === 'stare') { this.back(p); return false; }
-    const near = H.exits.some((e) => Math.hypot(e.x - p.x, e.z - p.z) < 22 && Math.hypot(e.x - p.sx, e.z - p.sz) > 3), staff = isStaff(p.slot.role);
+    if (was === 'help') p.tx = p.tz = undefined;
+    if (was === 'stare' || was === 'help') { this.back(p); return false; }
+    const near = this.exitFrom(H, p, p.sx, p.sz), staff = isStaff(p.slot.role);
     // whoever runs the place gets down behind it; the rest make for the street if there's a door near and the gun isn't in it
     if (was !== 'down' && was !== 'hit' && (staff || !near || (p.nerve < 0.35 && Math.hypot(p.x - p.sx, p.z - p.sz) > 3))) { this.reacted.hid++; this.fright(p, 'down', (staff ? 14 : 8) + 14 * u01(hash(p.variant, 41)), p.sx, p.sz); return true; }
     if (near && (!staff || was === 'hit')) { this.reacted.ran++; this.leave(H, p); p.run = true; return false; }
@@ -315,7 +359,8 @@ export class InteriorOccupancy {
       const hourKey = Math.floor(minute / 60);
       if (hourKey !== H.hourKey && this.t > H.quietT) { H.hourKey = hourKey; this.refill(H, minute, weekday, cam); }
       if (this.t > H.quietT) this.stepLines(H, dt, cam);
-      if (this.gun.drawn) this.gunStep(H, cam);
+      if (this.gun.drawn) this.gunStep(H, this.gun, cam);
+      if (this.others) for (const o of this.others.values()) this.gunStep(H, o, o);
       for (const p of H.people.values()) if (!p.scare || !this.scared(H, p, dt)) this.move(H, p, dt, cam);
       this.pick(H, cam);
       for (const p of H.people.values()) if (p.shown) {
@@ -373,7 +418,7 @@ export class InteriorOccupancy {
     }
   }
   private person(s: OccSlot, variant: number): Person {
-    const p: Person = { id: ID_BASE + (strHash(s.id) % 0x3fffffff), slot: s, variant, x: s.x, y: s.y, z: s.z, yaw: s.yaw + Math.PI, speed: 0, state: poseState(s), dwell: 10 + 25 * u01(hash(variant, 3)), order: s.order ?? -1, shown: false, leaveWhenHidden: false, scare: '', scareT: 0, sx: 0, sz: 0, run: false, startT: -1e9, nerve: u01(hash(variant, 17)) };
+    const p: Person = { id: ID_BASE + (strHash(s.id) % 0x3fffffff), slot: s, variant, x: s.x, y: s.y, z: s.z, yaw: s.yaw + Math.PI, speed: 0, state: poseState(s), dwell: 10 + 25 * u01(hash(variant, 3)), order: s.order ?? -1, shown: false, leaveWhenHidden: false, scare: '', scareT: 0, sx: 0, sz: 0, run: false, helpT: -1e9, startT: -1e9, nerve: u01(hash(variant, 17)) };
     return p;
   }
 

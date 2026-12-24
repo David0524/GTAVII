@@ -106,7 +106,18 @@ Flowers: loose bunches in pails, one kind each, newspaper cones, gladioli; a lin
 Street lamps: 188 of 2,108 stood in another street's roadway; 167 moved along their curb, 21 are gone. 124 meters and hydrants stand clear of a lamp.
 Furniture draws (`streets/propPool.ts`): one pooled draw a material within 70 m, two for everything beyond, one shadow caster. At four crowded places at most 13 meshes in the
 picture and 4 in the shadow (`tests/propPool.test.ts`), sign poles and blades besides. Main-thread time not measured here.
-Dirt by kind of block (`dirtOf` in `streets/dressing.ts`): 42nd and Eighth worst, Fifth to Park thin. The Garden's paving: repoured squares, gum, truck tracks. Neither seen in the game yet.
+Dirt by kind of block (`dirtOf` in `streets/dressing.ts`): 42nd and Eighth worst, Fifth to Park thin. The Garden's paving: repoured squares, gum, truck tracks. Seen in the game: 42nd at noon and at night, Eighth at noon.
+
+Ash cans (`streets/canKit.ts`): six states by seed, dented and out of round, brown at the foot, four with a house number daubed on, two lidded, three overfull, one half empty.
+Cartons (`cartonKit.ts`): stencils drawn as strokes on the board as it is folded (USE NO HOOKS, THIS SIDE UP; no maker), tape over the top and down the ends, knocked-in corners.
+A newsstand on Broadway below W 31st.
+High drew the middle model of every piece of furniture even at arm's length; it now draws the full one within 12 m (`KIT_CLOSE`), Ultra within 24 m as before, Low never.
+
+Newsstand covers (`covers` in `papers.py`): narrative's 12 take the places of Ballpark, Stargazer, Rod & Creel, Home & Hearth, Car & Road, TV Glued, True Precinct,
+Gadgets, Money Talk, City Living, Screen Gossip and Atoms & You when they arrive; the other 12 stay. No people on any of them.
+Newsstand: bills pasted on the back and sides (some torn), the city's permit plate, front pages and magazine covers printed from the game's own pictures
+(`tools/exteriors/papers.py`), stacks turned to the customer, a lamp whose light falls on what hangs there after dusk. Same texture size, no new draw.
+Cost of High's full models, street furniture at four crossings: 0 to 2,062 triangles more, no draw more (`furnitureCost.ts`; `?nearprops=0` turns it off).
 
 ## Tools
 

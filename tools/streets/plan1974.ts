@@ -10,22 +10,48 @@ import { ByteWriter, GroundKind, PaintKind, readChunk, TAG_GRND, TAG_PNT, writeC
 import { bufferLines, difference, intersect, union } from '../pipeline/clip';
 
 type P = [number, number]; type Poly = P[][];
-interface Street { n: string; c: string; w: number; o: number; p: number[] }
+interface Street { n: string; c: string; w: number; o: number; p: number[]; /** no room to park (sim's lanes) */ np?: 1 }
 export interface Patch {
   /** center lines to add, paved to their width; `bare`: without the usual dashes and crosswalks */ streets: (Street & { bare?: boolean })[];
   /** paint read off a photograph: dashes along a line, or solid lines `w` wide */ dashes?: P[][]; lines?: { w: number; at: P[] }[];
   /** today's center lines to take out: name and first point */ drop?: [string, number, number][];
   /** roadway that goes back to sidewalk, before anything is paved */ close?: Poly[];
+  /** strips that together cover the open asphalt, for the ground's looks (src/world/streets/roadFields.ts) */ fields?: { w: number; p: number[]; x?: 1 }[];
+  /** furniture that would stand in the new roadway: from x, z to x, z */ moves?: [number, number, number, number][];
   /** where today's paint goes */ wipe?: Poly[];
+  /** today's park beds and paths that were plain sidewalk; what public/data/parks.json has there goes too */ flat?: Poly[];
   /** open asphalt besides the streets' own strips */ pave?: Poly[];
   /** kept as sidewalk inside the new roadway */ islands?: Poly[];
 }
 const box = (x0: number, z0: number, x1: number, z1: number): Poly => [[[x0, z0], [x1, z0], [x1, z1], [x0, z1]]];
+/** a curb corner rounded off: `len` m back from the corner along both curbs */
+const corner = (c: P, a: P, b: P, len: number): Poly => { const A: P = [c[0] + a[0] * len, c[1] + a[1] * len], B: P = [c[0] + b[0] * len, c[1] + b[1] * len]; return [[c, ...Array.from({ length: 7 }, (_, i): P => { const t = i / 6, u = 1 - t; return [u * u * A[0] + 2 * u * t * c[0] + t * t * B[0], u * u * A[1] + 2 * u * t * c[1] + t * t * B[1]]; })]]; };
 /** where Fifth and W 24th meet: Broadway passes through the same point, so that the sim makes one crossing of it */
 const CROSS: P = [-18.6, -116.1];
 export const PATCHES: Record<string, Patch> = {
   // beside the Garden, Seventh to Eighth: from the end of the block to the east to the start of the one to the west, one-way west
   w33: { streets: [{ n: 'West 33rd Street', c: 'residential', w: 10.4, o: 1, p: [-605.3, -824.5, -879.3, -823.5] }] },
+  // Pershing Square: Park Avenue's two side roads run on beside the viaduct from 41st to 42nd (plazas since 2013 and 2019), and Vanderbilt from 42nd to 43rd (closed
+  // 2016). Lines and widths after the city's aerial photo of 1996: both side roads continue the block to the south. Vanderbilt northbound: so in 2014, not known for 1974.
+  pershing: {
+    flat: [box(268, -1541, 313, -1468), box(212, -1622, 228, -1570)],
+    // at 40th today's map has five small junctions in one crossing, each with its own crosswalks: one set in their place
+    wipe: [box(262, -1402, 313, -1366)],
+    lines: [[[271.9, -1398.6], [303.6, -1398.6]], [[271.9, -1395.6], [303.6, -1395.6]], [[273.4, -1378.8], [303.8, -1378.8]], [[273.4, -1375.8], [303.8, -1375.8]], [[268.6, -1392.8], [268.6, -1382.4]], [[265.6, -1392.8], [265.6, -1382.4]], [[306.6, -1392.6], [306.6, -1382.2]], [[309.6, -1392.6], [309.6, -1382.2]]].map((at) => ({ w: 0.3, at: at as P[] })),
+    streets: [
+      { n: 'Park Avenue', c: 'primary', w: 10, o: 1, p: [274.4, -1547.7, 276.6, -1464.8] }, { n: 'Park Avenue', c: 'primary', w: 9, o: 1, p: [298.5, -1464.8, 299.4, -1532, 301.2, -1547.9] },
+      { n: 'Vanderbilt Avenue', c: 'unclassified', w: 10, o: 1, p: [219.8, -1547.5, 219.9, -1641.5] },
+    ],
+  },
+  // Times Square's east side, 44th to 45th: today's center line runs Broadway into the houses. East curb traced from the aerial of 1996 (cars stand along it);
+  // GUESSED: that it was the same in 1974. The strip between it and the house line is sidewalk, about 8 m.
+  timessq: {
+    drop: [['Broadway', -595.5, -1786.1]],
+    close: [[[[-586.5, -1727], [-590.5, -1740], [-594, -1755], [-596.5, -1772], [-598.5, -1787], [-583, -1787], [-576, -1727]]]],
+    streets: [{ n: 'Broadway', c: 'secondary', w: 12, o: 1, p: [-608, -1794, -604.6, -1784, -602.5, -1772, -600, -1755, -596.5, -1740, -592.5, -1721.5], bare: true }],
+    wipe: [[[[-598.2, -1786], [-598.2, -1729], [-583, -1729], [-583, -1786]]]], dashes: [[[-601.5, -1776], [-599.8, -1754], [-594.5, -1732]]],
+    lines: [{ w: 0.3, at: [[-598.6, -1783.2], [-598, -1783.2]] }, { w: 0.3, at: [[-598.6, -1780], [-597.5, -1780]] }],
+  },
   // Madison Square as it was before 2008. Curbs traced from the city's aerial photo of 1996, laid over this map by its coordinates (Worth Square's lawn falls
   // on ours to 1 m). SEEN: the two islands above 23rd stand in a photograph of 1979. GUESSED: that they stood in 1974; paint kept to dashes, plain crosswalks
   // and the lines that close on the islands' noses, without 1996's chevrons and ladder bars.
@@ -33,15 +59,17 @@ export const PATCHES: Record<string, Patch> = {
     drop: [['Broadway', -18.6, -144.9], ['', -18.2, -251], ['', -11, -201.7], ['', -10.9, -194.1], ['West 25th Street', -10.9, -194.1], ['Broadway', -8.6, -125.8], ['Broadway', -4, -116.9], ['Broadway', 4.4, -103.4]],
     close: [box(-80, -188.8, 40, -41.2), box(-10, -262, 6, -188.8)],
     wipe: [box(-30, -262, -8, -222)],
+    fields: [{ w: 12, p: [-15.3, -188.5, -12, -160, -9.2, -141, -2.8, -123.5, 3.6, -99, 12.8, -72, 21.3, -46, 22, -44] }, { w: 12, p: [-41.2, -133.8, -29.4, -114, -25, -103.5, -21.6, -90] }, { w: 16, p: [-31, -139, -14, -128], x: 1 }, { w: 22, p: [-26, -122, -12, -120], x: 1 }, { w: 13, p: [-14, -126, -5, -96, 5, -60] }, { w: 10, p: [-20, -100, -14, -60] }, { w: 5, p: [-10.6, -96, -10.6, -44] }, { w: 6, p: [-36, -144, -28, -144] }, { w: 5, p: [-25, -41.4, 27, -41.4] }],
+    moves: [[-27.57, -125.18, -47.6, -131.3], [-28.59, -124.03, -52.6, -141.6], [-28.8, -126.75, -53, -120.2], [-28.93, -122.35, -45.4, -122.9], [-27.95, -108.95, -36, -108.6], [-27.3, -128.38, -36.2, -148.4], [-28.32, -122.74, -46.6, -122.6], [12.51, -42.01, -5.5, -44.2]],
     streets: [
       { n: 'Broadway', c: 'secondary', w: 13, o: 1, p: [-67.4, -194, -55.5, -168, -39.5, -132, ...CROSS], bare: true },
       { n: 'Broadway', c: 'secondary', w: 13, o: 1, p: [...CROSS, -8, -104, -1.5, -95], bare: true },
-      { n: 'Broadway', c: 'secondary', w: 8.8, o: 1, p: [-1.5, -95, 8.3, -45, 25.4, -31.8], bare: true },
-      { n: 'Broadway', c: 'secondary', w: 9.2, o: 1, p: [-1.5, -95, 8.7, -87, 22.6, -45, 25.4, -31.8], bare: true },
+      { n: 'Broadway', c: 'secondary', w: 8.8, o: 1, p: [-1.5, -95, 8.3, -45, 25.4, -31.8], bare: true, np: 1 },
+      { n: 'Broadway', c: 'secondary', w: 9.2, o: 1, p: [-1.5, -95, 8.7, -87, 22.6, -45, 25.4, -31.8], bare: true, np: 1 },
     ],
     pave: [
-      [[[-46.4, -130.7], [-33.5, -109], [-27.1, -92], [-27.1, -39.8], [29, -39.8], [27, -48], [18.5, -74], [9.3, -101], [3, -125], [-3.6, -143], [-6, -160], [-9.3, -187], [-10, -189], [-27.1, -189], [-27.1, -147.2], [-38, -147.6], [-39.9, -150.6], [-42.5, -153]]],
-      box(-81, -121.1, -27, -110.7),
+      [[[-46.4, -130.7], [-34.6, -110.9], [-32.6, -107], [-30.4, -101.5], [-28.7, -96], [-27.6, -91], [-27.1, -86], [-27.1, -39.8], [29, -39.8], [27, -48], [18.5, -74], [9.3, -101], [3, -125], [-3.6, -143], [-6, -160], [-9.3, -187], [-10, -189], [-27.1, -189], [-27.1, -147.2], [-38, -147.6], [-39.9, -150.6], [-42.5, -153]]],
+      box(-81, -121.3, -27, -110.9), corner([-40.8, -121.3], [-1, 0], [-0.51, -0.86], 3.2), corner([-34.6, -110.9], [-1, 0], [0.46, 0.89], 3.2),
     ],
     islands: [
       [[[-54.3, -181.5], [-52, -186], [-46, -188.7], [-26.4, -188.7], [-25, -185], [-25, -150.5], [-26, -148], [-28.4, -146.9], [-35.7, -146.9], [-38.2, -148], [-39.6, -150.4]]],
@@ -51,7 +79,8 @@ export const PATCHES: Record<string, Patch> = {
     lines: [
       { w: 0.15, at: [[-13, -114], [-8.4, -88.5]] }, { w: 0.15, at: [[-13, -114], [-6.6, -88.8]] }, { w: 0.15, at: [[-3.4, -109], [1.9, -87.5]] }, { w: 0.15, at: [[-3.4, -109], [4.3, -87.5]] },
       ...[-45.9, -42.9].flatMap((z) => [[-27.1, -9], [3.2, 12.4], [16.6, 27.6]].map(([a, b]) => ({ w: 0.3, at: [[a, z], [b, z]] as P[] }))),
-      ...[0, 3].flatMap((o) => [{ w: 0.3, at: [[-24.6, -143.6 + o], [-3.4 + o * 0.35, -143.6 + o]] as P[] }, { w: 0.3, at: [[-45.6 + o * 0.35, -129.4 + o], [-29.5, -128.6 + o]] as P[] }]),
+      // from W 24th over Worth Square's south end to the park. GUESSED: in 1996 both crossings lay 5 to 15 m further south and met on striped asphalt
+      ...[0, 3].flatMap((o) => [{ w: 0.3, at: [[-24.8, -151.2 + o], [-4.9 + o * 0.3, -151.2 + o]] as P[] }, { w: 0.3, at: [[-52.6 + o * 0.45, -145.2 + o * 0.9], [-40.6 + o * 0.55, -151 + o * 0.9]] as P[] }]),
     ],
   },
 };
@@ -96,21 +125,25 @@ export function splice(old: Uint8Array, ground: WGround[], paint: WPaint[], i: n
 const round = (l?: Poly[]) => l?.map((p) => p.map((r) => (r.reduce((a, q, i) => { const o = r[(i + r.length - 1) % r.length]; return a + o[0] * q[1] - q[0] * o[1]; }, 0) < 0 ? [...r].reverse() : r)));
 
 export function apply(given: Patch, dir = 'public/data') {
-  const patch: Patch = { ...given, close: round(given.close), pave: round(given.pave), islands: round(given.islands), wipe: round(given.wipe) };
+  const patch: Patch = { ...given, close: round(given.close), pave: round(given.pave), islands: round(given.islands), flat: round(given.flat), wipe: round(given.wipe) };
   const file = `${dir}/streets.json`, streets = JSON.parse(fs.readFileSync(file, 'utf8')) as Street[], world = JSON.parse(fs.readFileSync(`${dir}/world.json`, 'utf8')), S = world.chunkSize as number;
   const add = patch.streets.filter((s) => !streets.some((q) => q.n === s.n && String(q.p) === String(s.p))), lines = patch.streets.map((s) => ({ half: s.w / 2, pts: s.p.flatMap((_, i) => (i % 2 ? [] : [[s.p[i], s.p[i + 1]] as P])) }));
   const drop = (q: Street) => !!patch.drop?.some(([n, x, z]) => q.n === n && Math.hypot(q.p[0] - x, q.p[1] - z) < 0.2), kept = streets.filter((q) => !drop(q)), close = patch.close ?? [];
-  const laid = union([...bufferLines(lines), ...(patch.pave ?? [])]), strip = patch.islands?.length ? difference(laid, patch.islands) : laid, touched = patch.close || patch.pave ? union([...bufferClose([...(patch.pave ?? []), ...close]), ...(patch.wipe ?? [])]) : [], strokes = add.length ? [...paintOf(add, kept), ...drawn(patch)] : [], chunks = new Map<string, Uint8Array>(); let paved = 0;
+  const laid = union([...bufferLines(lines), ...(patch.pave ?? [])]), strip = patch.islands?.length ? difference(laid, patch.islands) : laid, touched = patch.close || patch.pave || patch.wipe ? union([...bufferClose([...(patch.pave ?? []), ...close]), ...(patch.wipe ?? [])]) : [], strokes = add.length ? [...paintOf(add, kept), ...drawn(patch)] : [], chunks = new Map<string, Uint8Array>(); let paved = 0;
   for (const c of world.chunks as { key: string; i: number; j: number }[]) {
-    const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S, h = S / 2, square: Poly = [[[ox - h, oz - h], [ox + h, oz - h], [ox + h, oz + h], [ox - h, oz + h]]], here = intersect(strip, [square]), shut = close.length ? intersect(close, [square]) : [], isles = patch.islands?.length ? intersect(patch.islands, [square]) : []; if (!here.length && !shut.length) continue;
+    const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S, h = S / 2, square: Poly = [[[ox - h, oz - h], [ox + h, oz - h], [ox + h, oz + h], [ox - h, oz + h]]], here = intersect(strip, [square]), shut = close.length ? intersect(close, [square]) : [], isles = patch.islands?.length ? intersect(patch.islands, [square]) : [], flat = patch.flat?.length ? intersect(patch.flat, [square]) : [], rub = patch.wipe?.length ? intersect(patch.wipe, [square]) : []; if (!here.length && !shut.length && !flat.length && !rub.length) continue;
     const bytes = new Uint8Array(fs.readFileSync(`${dir}/chunks/${c.key}.bin`)), d = readChunk(bytes.buffer.slice(0)), polys = (kind: number): Poly[] => d.ground.filter((g) => g.kind === kind).map((g) => g.rings.map((r) => Array.from({ length: r.length / 2 }, (_, k) => [r[2 * k] + ox, r[2 * k + 1] + oz] as P)));
     const under = intersect(d.buildings.filter((b) => b.minHeight < 3).map((b) => b.rings.map((r) => Array.from({ length: r.length / 2 }, (_, k) => [r[2 * k] + ox, r[2 * k + 1] + oz] as P))), here); if (total(under) > 0.5) throw new Error(`${c.key}: ${total(under).toFixed(1)} m2 of building in the new roadway`);
-    const old = polys(GroundKind.Road), open = shut.length || isles.length ? difference(old, [...shut, ...isles]) : old, road = union([...open, ...here]), more = total(difference(road, old)) + total(difference(old, road)), freed = shut.length || isles.length ? difference(intersect(old, [...shut, ...isles]), here) : []; const mine = strokes.filter((s) => { const x = (s.pts[0][0] + s.pts[1][0]) / 2 - ox, z = (s.pts[0][1] + s.pts[1][1]) / 2 - oz; return x >= -h && x < h && z >= -h && z < h; }); if (more < 0.5 && !mine.length) continue; paved += more;
-    const ground: WGround[] = []; for (const kind of [GroundKind.Road, GroundKind.Sidewalk, GroundKind.Park, GroundKind.Plaza, GroundKind.Lot]) for (const p of kind === GroundKind.Road ? road : kind === GroundKind.Sidewalk && freed.length ? union([...difference(polys(kind), here), ...freed]) : difference(polys(kind), here)) if (area(p) > 0.05) ground.push({ kind, rings: p.map((r) => r.map(([x, z]) => [x - ox, z - oz] as P)) });
+    const old = polys(GroundKind.Road), open = shut.length || isles.length ? difference(old, [...shut, ...isles]) : old, road = union([...open, ...here]), more = total(difference(road, old)) + total(difference(old, road)), beds = flat.length ? intersect([...polys(GroundKind.Park), ...polys(GroundKind.Plaza)], flat) : [], freed = shut.length || isles.length || beds.length ? difference([...intersect(old, [...shut, ...isles]), ...beds], here) : []; const mine = strokes.filter((s) => { const x = (s.pts[0][0] + s.pts[1][0]) / 2 - ox, z = (s.pts[0][1] + s.pts[1][1]) / 2 - oz; return x >= -h && x < h && z >= -h && z < h; }); if (more < 0.5 && !mine.length && total(beds) < 0.5 && !(add.length && rub.length)) continue; paved += more;
+    const ground: WGround[] = []; for (const kind of [GroundKind.Road, GroundKind.Sidewalk, GroundKind.Park, GroundKind.Plaza, GroundKind.Lot]) for (const p of kind === GroundKind.Road ? road : kind === GroundKind.Sidewalk && freed.length ? union([...difference(polys(kind), here), ...freed]) : difference(polys(kind), flat.length && (kind === GroundKind.Park || kind === GroundKind.Plaza) ? [...here, ...flat] : here)) if (area(p) > 0.05) ground.push({ kind, rings: p.map((r) => r.map(([x, z]) => [x - ox, z - oz] as P)) });
     const paint: WPaint[] = [...d.paint.filter((q) => { const n = q.pts.length; return !touched.length || !within([(q.pts[0] + q.pts[n - 2]) / 2 + ox, (q.pts[1] + q.pts[n - 1]) / 2 + oz], touched); }).map((q) => ({ kind: q.kind, width: q.width, pts: Array.from({ length: q.pts.length / 2 }, (_, k) => [q.pts[2 * k], q.pts[2 * k + 1]] as P) })), ...mine.map((q) => ({ ...q, pts: q.pts.map(([x, z]) => [x - ox, z - oz] as P) }))];
     chunks.set(c.key, splice(bytes, ground, paint, c.i, c.j));
   }
-  return { add, streets: [...kept, ...add.map(({ n, c, w, o, p }) => ({ n, c, w, o, p }))], chunks, paved, strokes: strokes.length, write() { fs.writeFileSync(file, JSON.stringify(this.streets)); for (const [k, b] of chunks) fs.writeFileSync(`${dir}/chunks/${k}.bin`, b); } };
+  const fields = () => `/** GENERATED by tools/streets/plan1974.ts: open asphalt wider than its streets' strips, and the raised islands in it. For the ground's looks, curbs, dirt and lamps; routes and lanes know nothing of it. */\nexport const FIELDS: { w: number; p: number[]; x?: 1 /** traffic crosses here every way: no wheel tracks */ }[] = ${JSON.stringify(patch.fields)};\nexport const ISLANDS: number[][] = ${JSON.stringify((patch.islands ?? []).map((p) => p[0].flat()))};\n`;
+  return { add, streets: [...kept, ...add.map(({ n, c, w, o, p, np }) => ({ n, c, w, o, p, ...(np ? { np } : {}) }))], chunks, paved, strokes: strokes.length, write() { if (patch.flat) { const F = `${dir}/parks.json`, k = JSON.parse(fs.readFileSync(F, 'utf8')) as Record<string, unknown>; for (const n of ['trees', 'benches', 'lamps']) k[n] = (k[n] as number[][]).filter((q) => !within([q[0], q[1]], patch.flat!));
+      k.rails = (k.rails as number[][]).map((q) => within([(q[0] + q[2]) / 2, (q[1] + q[3]) / 2], patch.flat!) ? [q[0], q[1], q[0], q[1]] : q); /* blank in place, no length: vegetation's railsides.bin and hedges count them */ fs.writeFileSync(F, JSON.stringify(k)); }
+    if (patch.moves) { const F = `${dir}/furniture.json`, f = JSON.parse(fs.readFileSync(F, 'utf8')) as { items: [string, number, number, number][]; signals: number[][]; signs: number[][] }; for (const [a, b, x, z] of patch.moves) { for (const q of f.items) if (Math.hypot(q[1] - a, q[2] - b) < 0.05) { q[1] = x; q[2] = z; } for (const q of [...f.signals, ...f.signs]) if (Math.hypot(q[0] - a, q[1] - b) < 0.05) { q[0] = x; q[1] = z; } } fs.writeFileSync(F, JSON.stringify(f)); }
+    if (patch.fields) fs.writeFileSync('src/world/streets/roadFields.ts', fields()); fs.writeFileSync(file, JSON.stringify(this.streets)); for (const [k, b] of chunks) fs.writeFileSync(`${dir}/chunks/${k}.bin`, b); } };
 }
 
 if (process.argv[1]?.endsWith('plan1974.ts')) {

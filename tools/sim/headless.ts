@@ -646,13 +646,13 @@ async function main() {
     sim.setClock(14 * 60); for (let k = 0; k < 20 / SIM_DT; k++) sim.update(SIM_DT, f); report.marquees.byDay = sim.marquees.standing.reduce((a, h) => a + h.line + h.about, 0);
     const m = report.marquees; if (m.line < 10 || m.about < 20 || longest > 8 || houses.size < 5 || m.tickets < 5 || m.walkSpeed < 0.8 || inside || road || close || m.byDay) problems.push(`marquees: ${JSON.stringify(m)}`);
   }
-  // yellow cabs, with the game's own people: a good share of the traffic at 23rd St, and they stop for fares
+  // yellow cabs, with the game's own people: a good share of the traffic at 23rd St, and they stop for fares (at least three in four minutes, watched for twelve: 17 to 38 over six seeds, but as few as 2 in one lucky or unlucky four)
   {
     const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = { x: -78, z: -20.3 }, C = (sim as any).core; const stops = new Set<number>(); let share = 0, n = 0;
-    for (let k = 0; k < 240 / SIM_DT; k++) { sim.setView(f.x, f.z, -0.9, -0.4); sim.update(SIM_DT, f); if (k % 30 === 0) { let c = 0; for (const v of C.vehicles) if (v.kind === 'cab') { c++; if (v.state === 'curb') stops.add(v.id); } share += c / Math.max(1, C.vehicles.length); n++; } }
+    for (let k = 0; k < 720 / SIM_DT; k++) { sim.setView(f.x, f.z, -0.9, -0.4); sim.update(SIM_DT, f); if (k % 30 === 0) { let c = 0; for (const v of C.vehicles) if (v.kind === 'cab') { c++; if (v.state === 'curb') stops.add(v.id); } share += c / Math.max(1, C.vehicles.length); n++; } }
     report.cabs = { share: +(share / n).toFixed(3), stopped: stops.size };
-    if (report.cabs.share < 0.12 || stops.size < 3) problems.push(`cabs: ${JSON.stringify(report.cabs)}`);
+    if (report.cabs.share < 0.12 || stops.size < 9) problems.push(`cabs: ${JSON.stringify(report.cabs)}`);
   }
   // delivery stops (docs/DELIVERY_STOPS.md): Madison Square at 10:00. Trucks double-park at shopfronts, drivers wheel
   // hand trucks to the door and back, the per-block and per-tier caps hold

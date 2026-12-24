@@ -67,6 +67,11 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
     run(40, () => { let n = 0; for (const p of C.peds) if (p.rk === 'gather' && p.state === 'act') { n++; if (p.actName === 'kneel') knelt = true; if (Math.hypot(p.x - who.x, p.z - who.z) < 0.45) in_++; } most = Math.max(most, n); });
     report.down = { most, knelt, onTop: in_ }; check(most >= 3 && knelt, `reactions: ${most} gathered round a man on the ground${knelt ? '' : ', nobody knelt'}`); check(in_ === 0, `reactions: someone stood on the man on the ground`);
   }
+  { // two of a mission's people box on the sidewalk, then one has a gun on somebody
+    const { s, C, at, who, run } = await start(), yaw = () => Math.atan2(-(who.x - at.x), -(who.z - at.z)); const x = who.x + 1.5, z = who.z + 1.5; for (let k = 0; k < 4; k++) { s.emit({ type: 'punch', x, z, byPlayer: false }); run(1.2); }
+    const stared = C.react.stats.stared; let up = 0; run(8, () => { s.emit({ type: 'gun', by: 'gunman', x: at.x, z: at.z, drawn: true, aiming: true, yaw: yaw() }); if (doing(who) === 'hands_up') up += DT; }); s.emit({ type: 'gun', by: 'gunman', x: 0, z: 0, drawn: false });
+    report.others = { stared, up: +up.toFixed(1) }; check(stared >= 3, `reactions: ${stared} looked while two others boxed`); check(up > 0.8 || who.state === 'flee', `reactions: someone else's gun on them: ${who.state}`);
+  }
   { // three shots in every hero's rooms
     const FIX = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/hero_slots.json'), 'utf8')) as Record<string, { exits: { x: number; z: number }[]; slots: OccSlot[] }>, rooms: Record<string, unknown> = {};
     for (const [id, F] of Object.entries(FIX)) {
@@ -78,6 +83,22 @@ export async function runReactionsTest(seed = 1974): Promise<{ fail: string[]; r
       check(calm.length === 0, `reactions: ${id}: ${calm.length} of ${near.length} people went on as before after three shots (${calm[0]?.state})`);
     }
     report.rooms = rooms;
+    // two others box in the room, then one of them pulls a gun: nobody goes on as before (playtest's Corwin lobby)
+    const fights: Record<string, unknown> = {}; let helped = 0, called = 0, ran = 0;
+    for (const [id, F] of Object.entries(FIX)) {
+      const min = 5 * 1440 + 13 * 60, setup = () => { const O = new InteriorOccupancy(seed); O.tier = 'high'; O.show(id, F.slots, F.exits); O.update(0.1, min, 5, null); return O; };
+      let O = setup(); const v = O.views.filter((q) => q.pose !== 'lie'); if (v.length < 3) continue; const c = v[0], cam = { x: c.x + 3, y: c.y + 1.6, z: c.z, dx: -1, dz: 0 }, x = c.x + 1.8, z = c.z + 0.6;
+      const near = (P: InteriorOccupancy, r: number) => P.views.filter((q) => q.pose !== 'lie' && Math.hypot(q.x - x, q.z - z) < r && Math.abs(q.y - c.y) < 1.9), calmOf = (l: ReturnType<typeof near>) => l.filter((q) => !/^act:/.test(q.state) && q.state !== 'flee' && q.state !== 'walk'), before = near(O, 10).length;
+      O.fight(x, z, c.y, x + 1, z); O.update(0.1, min, 5, cam); const first = calmOf(near(O, 10));
+      for (let k = 0; k < 6; k++) { for (let j = 0; j < 14; j++) O.update(0.1, min, 5, cam); O.fight(x, z, c.y, x + 1, z); }
+      helped += O.reacted.helped; called += O.reacted.called; ran += O.reacted.ran; check(first.length === 0, `reactions: ${id}: ${first.length} of ${before} went on as before while two others boxed (${first[0]?.state})`);
+      for (let j = 0; j < 900; j++) O.update(0.1, min, 5, cam); const still = O.views.filter((q) => /^act:(argue|stare)$/.test(q.state)); check(still.length === 0, `reactions: ${id}: ${still.length} still stare a minute and a half after the fight`);
+      O = setup(); O.others = new Map([['gunman', { ped: -1, aiming: false, yaw: Math.PI / 2, x, y: c.y, z, until: 1e9 }]]); let up = 0; const seen = new Set(near(O, 10).filter((q) => (-Math.sin(q.yaw) * (x - q.x) - Math.cos(q.yaw) * (z - q.z)) / Math.hypot(x - q.x, z - q.z) > 0.05 && Math.hypot(x - q.x, z - q.z) > 0.3).map((q) => q.id)), did = new Set<number>();
+      for (let j = 0; j < 60; j++) { O.update(0.1, min, 5, cam); for (const q of O.views) if (/^act:(hands_up|cower)$|^flee$/.test(q.state)) did.add(q.id); } for (const q of seen) if (did.has(q)) up++;
+      check(up === seen.size, `reactions: ${id}: a man waves a gun and ${seen.size - up} of ${seen.size} who look at him go on as before`);
+      fights[id.replace('interior.', '')] = { before, helped: O.reacted.helped, saw: seen.size, up };
+    }
+    report.fights = { helped, called, ran, rooms: fights }; check(helped >= 2 && called >= 3, `reactions: in all the rooms ${helped} stepped in and ${called} called for help while two boxed`);
   }
   return { fail, report };
 }

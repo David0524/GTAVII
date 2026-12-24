@@ -20,6 +20,18 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   cover_near: { at: [-20.4, 1.3, -65.0], to: [-21.42, 0, -66.7] },  // a manhole cover on Fifth from a step away
   w28_market: { at: [-556, 1.65, -436.2], to: [-546, 0.6, -439.6] },   // the flower market, north side, 4:00 to 9:30
   w28_close: { at: [-585, 1.65, -436.4], to: [-588.5, 0.4, -438.8] },  // pails from two meters
+  deuce: { at: [-690, 1.7, -1535.6], to: [-702, 0.5, -1537] },        // 42nd between Seventh and Eighth, the dirtiest block
+  eighth: { at: [-869.5, 1.7, -1420], to: [-870.5, 0.5, -1431] },     // Eighth Avenue by the bus terminal
+  can_23: { at: [-91.7, 1.55, -43.0], to: [-93.9, 0.45, -40.5] },        // an ash can at the curb, W 23rd
+  cartons_23: { at: [-86.6, 1.55, -43.2], to: [-84.5, 0.3, -40.5] },     // cartons put out, W 23rd
+  stand_bway: { at: [-236.2, 1.7, -655], to: [-232.6, 1.1, -646.5] },  // the newsstand on Broadway below W 31st
+  pershing: { at: [270.5, 1.7, -1458], to: [277.5, 3.5, -1530] },         // Park Avenue's west side road beside the viaduct, from E 41st to Grand Central
+  vanderbilt: { at: [213.2, 1.7, -1551], to: [220.6, 2.5, -1610] },      // Vanderbilt Avenue from E 42nd
+  stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
+  vander_drive: { at: [221.5, 1.5, -1552], to: [220, 1.4, -1610] },      // driving up Vanderbilt
+  pershing_n: { at: [298, 1.5, -1549], to: [298.6, 1.2, -1480] },         // down the east side road from E 42nd
+  worth_south: { at: [-31, 1.7, -153], to: [-6, 6, -40] },           // from Worth Square south over the crossing to the Flatiron
+  park_west: { at: [6, 1.7, -119], to: [-22, 4, -60] },              // the same from the park's west walk
   msg_north: { at: [-806, 1.7, -827.5], to: [-788, 1.2, -809] },      // Madison Square Garden's plaza, before the 33rd Street marquee
   msg_33rd: { at: [-770, 1.7, -831.3], to: [-800, 2.2, -815] },       // the same from across W 33rd Street, once it is a street again
   msg_33drive: { at: [-640, 1.5, -826], to: [-700, 1.6, -824] },     // driving west along the Garden

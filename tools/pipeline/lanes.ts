@@ -744,13 +744,18 @@ const EDGE_EXIT = 60;
     let kept = 0; for (const g of strip) if (out.has(g) && inn.has(g)) { gAlive[g] = true; kept++; if (ends.has(g)) exitGroup.add(g); }
     if (outer === 0) log(`Times Square: ${strip.length} blocks of lanes, ${kept} kept (${ends.size} lead off the edge)`);
   }
-  for (let rep = 0; rep < 3; rep++) for (let g = 0; g < G; g++) {
-    if (gAlive[g]) continue;
-    const first = links[groupLanes[g][0]].pts;
-    if (edgeDistance(first[0], first[1]) > (annex(first[0], first[1]) ? 45 : 25)) continue;
-    if (!groupLanes[g].some((l) => links[l].next.some((c) => gAlive[tgtGroup(c)]))) continue;
-    gAlive[g] = true; entries++;
-  }
+  // (a street cut into several blocks by a new corner, E 42nd St at Vanderbilt and Park: blocks further in count too, if cars from an
+  // edge can get to them and on into the kept network)
+  const enter = () => {
+    const nexts = (g: number) => groupLanes[g].flatMap((l) => links[l].next.map((c) => tgtGroup(c))), dead = [...Array(G).keys()].filter((g) => !gAlive[g] && groupLanes[g].length), D = new Set(dead);
+    const inn = new Set(dead.filter((g) => { const p = links[groupLanes[g][0]].pts; return edgeDistance(p[0], p[1]) <= (annex(p[0], p[1]) ? 45 : 25); })), out = new Set<number>();
+    for (let more = true; more;) { more = false; for (const g of dead) {
+      if (!out.has(g) && nexts(g).some((t) => gAlive[t] || out.has(t))) { out.add(g); more = true; }
+      if (inn.has(g)) for (const t of nexts(g)) if (D.has(t) && !inn.has(t)) { inn.add(t); more = true; }
+    } }
+    for (const g of dead) if (inn.has(g) && out.has(g)) { gAlive[g] = true; entries++; }
+  };
+  enter();
   // exits off the playable edge anywhere (not only the annex): the blocks along the edge would otherwise all be pruned
   // as a sink (W 22nd St between 6th and 5th Ave, 5th Ave below 23rd, E 22nd: the street in front of the Madison Sq
   // spawn had no traffic at all); then the groups that feed them, reached from the kept network
@@ -770,6 +775,7 @@ const EDGE_EXIT = 60;
       gAlive[g] = true; feeders++;
     }
   }
+  enter(); // (into the blocks that lead off the edge, too)
   if (outer === 0) log(`edge exits feeders revived: ${feeders}`);
   if (outer === 0) log(`edge entries revived: ${entries}; annex exits: ${exitsN}`);
   // exits for every lane of a surviving group; a group where some lane can't get one is dropped and we re-prune

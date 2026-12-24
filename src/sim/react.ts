@@ -6,7 +6,7 @@
  *    curious people stop at a distance. Drivers near it brake or put their foot down.
  *  - A punch: the person hit holds the face, then shouts, backs off, runs, or squares up; shaken for minutes, tells
  *    someone, remembers the player. People round about step back, stop and stare; one shouts.
- *  - A gun in the player's hand: whoever sees it backs off and goes; whoever it is pointed at puts their hands up.
+ *  - A gun in the player's hand, or in anyone else's: whoever sees it backs off and goes; whoever it is pointed at puts their hands up.
  *  - A car on the sidewalk: they jump aside, stare after it, and one yells.
  *  - Someone lying on the ground: passers-by gather, one kneels.
  *
@@ -25,6 +25,8 @@ import { goFree, reproject, placeOnEdge, spawnPedNear, inSolid } from './peds';
 /** somewhere people keep away from: walkers turn back at its edge, nobody new appears inside */
 export interface Scare { x: number; z: number; r: number; t0: number; until: number; heads: number }
 /** someone lying on the ground */
+/** a gun in someone's hand who isn't the player */
+export interface OtherGun { ped: number; aiming: boolean; yaw: number; x: number; y?: number; z: number; until: number }
 export interface Lying { id: number; x: number; z: number; t0: number; until: number; n: number; kneeler: number; asked: number }
 interface Startled { v: Vehicle; until: number; mul: number | undefined }
 
@@ -159,7 +161,12 @@ export class Reactions {
       const again = p.rk === 'hit'; p.rk = 'hit'; p.rp = again && p.rp > 0 ? 4 : 0; // (hit twice: no more talking)
       this.beat(p, 'hit', 0.9, x, z); this.say(p, 'gasp', 'punch');
     }
-    if (!byPlayer) return true;
+    this.fight(x, z, p); void byPlayer; // (they'd stop for any two people fighting)
+    return true;
+  }
+  /** a blow has landed at (x, z), on `p` if it's one of ours (else a mission's person, or two of them): whoever is near stops, backs off, shouts; one steps in */
+  fight(x: number, z: number, p: Ped | null = null) {
+    const S = this.S;
     let shouted = false, help: Ped | null = null, hb = 98;
     S.pGrid.query(x, z, 13, (i) => {
       const q = S.peds[i]; if (!q || q === p || owned(q) || stallKeeper(q) || q.onRoad || q.goal || q.rk || q.state === 'flee' || q.state === 'act' || q.state === 'free') return;
@@ -170,8 +177,7 @@ export class Reactions {
       if (!shouted && q.nerve > 0.55 && d > 2.5) { shouted = true; q.rp = 1; }
       if (d < 3) { q.startT = S.t; this.beat(q, 'back_off', S.rng.range(0.9, 1.6), x, z); } else this.beat(q, 'stare', S.rng.range(2.5, 7), x, z);
     });
-    this.stepIn(help, p, x, z);
-    return true;
+    if (p) this.stepIn(help, p, x, z);
   }
   /** one of the bystanders goes up to the two of them, a hand out, and talks (nine in ten real assaults: docs/refs/behavior.md) */
   private stepIn(q: Ped | null, p: Ped, x: number, z: number) {
@@ -199,12 +205,26 @@ export class Reactions {
   // ------------------------------------------------------------------ a gun in the player's hand
   /** Gameplay, whenever it changes and while aiming: is a gun in his hand, is it up, and where does it point. */
   setGun(g: { drawn: boolean; aiming?: boolean; yaw?: number } | null) { this.gun.drawn = !!g?.drawn; this.gun.aiming = !!g?.aiming; if (Number.isFinite(g?.yaw)) this.gun.yaw = g!.yaw!; }
+  /** guns in other people's hands (a mission's man, a robber, a policeman off his beat), by who holds them; occupancy.ts reads the same list */
+  readonly others = new Map<string, OtherGun>();
+  setOtherGun(by: string, g: { drawn: boolean; aiming?: boolean; yaw?: number; x: number; y?: number; z: number }) {
+    if (!g.drawn) { this.others.delete(by); return; } if (!Number.isFinite(g.x) || !Number.isFinite(g.z)) return;
+    const o = this.others.get(by), yaw = Number.isFinite(g.yaw) ? g.yaw! : o?.yaw ?? 0;
+    this.others.set(by, { ped: /^ped:\d+$/.test(by) ? +by.slice(4) : -1, aiming: !!g.aiming, yaw, x: g.x, y: g.y, z: g.z, until: this.S.t + 60 });
+  }
   private gunStep() {
-    const S = this.S, g = this.gun; if (!g.drawn) return;
-    const pl = S.actors.find((a) => a.kind === 'player'); if (!pl || pl.radius > 1.2) return;
+    const S = this.S, pl = this.gun.drawn ? S.actors.find((a) => a.kind === 'player') : undefined;
+    if (pl && pl.radius <= 1.2) this.gunSeen(this.gun, pl, -1);
+    for (const [by, o] of this.others) {
+      const h = o.ped >= 0 ? S.pedById.get(o.ped) : undefined; if (h) { if (!h.alive) { this.others.delete(by); continue; } o.x = h.x; o.z = h.z; if (!o.aiming) o.yaw = h.yaw; }
+      if (S.t > o.until) this.others.delete(by); else this.gunSeen(o, o, o.ped);
+    }
+  }
+  private gunSeen(g: { aiming: boolean; yaw: number }, pl: { x: number; z: number }, holder: number) {
+    const S = this.S;
     const fx = -Math.sin(g.yaw), fz = -Math.cos(g.yaw);
     S.pGrid.query(pl.x, pl.z, 24, (i) => {
-      const p = S.peds[i]; if (!p || owned(p) || stallKeeper(p) || (p.goal && p.goal.kind !== 'act') || p.onRoad) return;
+      const p = S.peds[i]; if (!p || p.id === holder || owned(p) || stallKeeper(p) || (p.goal && p.goal.kind !== 'act') || p.onRoad) return;
       const dx = pl.x - p.x, dz = pl.z - p.z, d = hyp(dx, dz); if (d > 24 || d < 0.2) return;
       const aimed = g.aiming && d < 18 && (-dx * fx - dz * fz) / d > (d < 4 ? 0.9 : 0.985);
       if (aimed) {
@@ -262,7 +282,14 @@ export class Reactions {
     if (S.t - L.t0 < 2.5) return;
     for (const s of this.scares) if (hyp(s.x - L.x, s.z - L.z) < s.r && S.t < s.until - 45) return; // (not while the shooting's fresh)
     let n = 0; for (const p of S.peds) if (p.rk === 'gather' && p.rq === L.id) n++;
-    L.n = n; if (n >= 7) return;
+    L.n = n;
+    // nobody down beside them after ten seconds (all too timid, or the one who was on the way got scared off): the boldest of those standing there
+    if (L.kneeler >= 0) { const k = S.pedById.get(L.kneeler); if (!k || !k.alive || k.rk !== 'gather' || k.rq !== L.id) L.kneeler = -1; }
+    if (L.kneeler < 0 && n > 0 && S.t - L.t0 > 10) {
+      let b: Ped | null = null; for (const q of S.peds) if (q.rk === 'gather' && q.rq === L.id && q.rp === 0 && q.state === 'act' && (!b || q.nerve > b.nerve)) b = q;
+      const at = b && this.ringSpot(b, L, true); if (b && at) { b.rp = 1; L.kneeler = b.id; b.actName = ''; goFree(b, at[0], at[1], 'react'); return; }
+    }
+    if (n >= 7) return;
     let best: Ped | null = null, bd = 14;
     S.pGrid.query(L.x, L.z, 14, (i) => {
       const p = S.peds[i]; if (!p || owned(p) || p.id === L.id || p.goal || p.rk || p.vendor || p.onRoad || p.state !== 'walk' || S.t < p.gunT || p.shakenT > S.t + 200) return;

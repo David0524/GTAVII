@@ -864,26 +864,32 @@ export class Simulation {
   /** The engine's word for what the street sees (src/engine/streetSees.ts). Plain shots come through `emit` ('gunfire'); here a shot only counts for whom it hit. */
   street(e: { kind: 'shot' | 'blow' | 'gunOut' | 'gunAway'; by?: string; byPlayer?: boolean; x: number; y?: number; z: number; victim?: string; down?: boolean; killed?: boolean }): void {
     if (!this.core?.react) return;
-    if (e.kind === 'gunOut' || e.kind === 'gunAway') { this.emit({ type: 'gun', x: e.x, z: e.z, drawn: e.kind === 'gunOut' }); return; }
-    const id = e.victim?.startsWith('ped:') ? +e.victim.slice(4) : NaN; if (!Number.isInteger(id) || e.killed) return; // (the dead: kill())
+    if (e.kind === 'gunOut' || e.kind === 'gunAway') { this.emit({ type: 'gun', x: e.x, y: e.y, z: e.z, drawn: e.kind === 'gunOut', by: e.byPlayer || !e.by || e.by === 'player' ? undefined : e.by }); return; }
+    const id = e.victim?.startsWith('ped:') ? +e.victim.slice(4) : NaN; if (e.killed) return; // (the dead: kill())
+    if (!Number.isInteger(id)) { if (e.kind === 'blow') this.emit({ type: 'punch', x: e.x, y: e.y, z: e.z, byPlayer: !!e.byPlayer }); return; }
     if (e.down) { const p = this.core.pedById.get(id); this.emit({ type: 'personDown', pedId: id, x: p?.x ?? e.x, z: p?.z ?? e.z, seconds: 25 }); }
     else if (e.kind === 'blow') this.emit({ type: 'punch', pedId: id, x: e.x, z: e.z, byPlayer: !!e.byPlayer });
   }
   /**
    * What happens in the street (react.ts answers it): `gunfire` {x, z, y?, loudness?, indoors?}, `punch` {pedId, x, z: where the attacker stands,
-   * byPlayer} (pedId may be an occupant's id), `gun` {drawn, aiming?, yaw?} whenever it changes and while aiming (x, z unused), `personDown`
+   * byPlayer} (pedId may be an occupant's id; left out for a mission's own people: those near still stop and stare), `gun` {drawn, aiming?,
+   * yaw?} whenever it changes and while aiming (x, z unused); with `by` ('ped:12', an agent's id) it's someone else's gun, at (x, y?, z):
+   * send it again as they move, it lapses after a minute, `personDown`
    * {pedId, x, z, seconds?} / `personUp` {pedId} for anyone lying on the ground that the sim doesn't already have as dead.
    */
-  emit(event: { type: 'threat' | 'blockLane' | 'closeStreet' | 'gunfire' | 'punch' | 'gun' | 'personDown' | 'personUp'; x: number; z: number; y?: number; radius?: number; until?: number; loudness?: number; byPlayer?: boolean; indoors?: boolean; pedId?: number; seconds?: number; drawn?: boolean; aiming?: boolean; yaw?: number }): void {
+  emit(event: { type: 'threat' | 'blockLane' | 'closeStreet' | 'gunfire' | 'punch' | 'gun' | 'personDown' | 'personUp'; x: number; z: number; y?: number; radius?: number; until?: number; loudness?: number; byPlayer?: boolean; indoors?: boolean; pedId?: number; seconds?: number; drawn?: boolean; aiming?: boolean; yaw?: number; by?: string }): void {
     const S = this.core, net = this.net, R = S.react!;
+    if (event.type === 'gun' && event.by && event.by !== 'player') { R.setOtherGun(event.by, { drawn: !!event.drawn, aiming: event.aiming, yaw: event.yaw, x: event.x, y: event.y, z: event.z }); return; }
     if (event.type === 'gun') { R.setGun({ drawn: !!event.drawn, aiming: event.aiming, yaw: event.yaw }); this.occ?.setGun(!!event.drawn, !!event.aiming, event.yaw); return; }
     if (event.type === 'personUp') { R.up(event.pedId ?? -1); return; }
     if (!Number.isFinite(event.x) || !Number.isFinite(event.z)) return;
     if (event.type === 'personDown') { R.down(event.pedId ?? -1, event.x, event.z, event.seconds); return; }
     if (event.type === 'punch') {
-      if (event.pedId === undefined) return;
+      if (event.pedId === undefined) { R.fight(event.x, event.z); this.occ?.fight(event.x, event.z, event.y); return; }
       if (event.byPlayer !== false && S.pedById.has(event.pedId)) this.memory.remember('assault', event.x, event.z, { pedId: event.pedId });
-      if (!R.punch(event.pedId, event.x, event.z, event.byPlayer !== false)) this.occ?.punch(event.pedId, event.x, event.z);
+      if (!R.punch(event.pedId, event.x, event.z, event.byPlayer !== false) && !this.occ?.punch(event.pedId, event.x, event.z)) {
+        const v = S.pedById.get(event.pedId); R.fight(event.x, event.z, v ?? null); this.occ?.fight(event.x, event.z, event.y, v?.x, v?.z); // (a mission's person: the bystanders' half)
+      }
       return;
     }
     if (event.byPlayer && (event.type === 'gunfire' || event.type === 'threat')) this.memory.remember(event.type === 'gunfire' ? 'gunfire' : 'assault', event.x, event.z, event.type === 'gunfire' ? { witnessR: Math.min(120, (event.loudness ?? event.radius ?? 120) * 0.6) } : {});
@@ -1222,7 +1228,7 @@ export class Simulation {
   interiorHidden(interiorId: string): void { this.occ?.hide(interiorId); }
   private rooms(): InteriorOccupancy {
     if (this.occ) return this.occ;
-    const S = this.core, o = this.occ = new InteriorOccupancy(this.opts.seed >>> 0);
+    const S = this.core, o = this.occ = new InteriorOccupancy(this.opts.seed >>> 0); o.others = S.react!.others;
     o.onReact = (id, act, cause, x, z, archetype) => S.react!.tellAll(id, act, cause, x, z, archetype, true);
     o.onFled = (x, z, fx, fz, id) => S.react!.outOf(x, z, fx, fz, S.reg.list.find((a) => a.def.id === id) ?? S.reg.pick((a) => a.behaviour === 'commuter' || a.behaviour === 'walker', x, z, S.minute, 0.4) ?? null);
     return o;

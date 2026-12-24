@@ -8,6 +8,8 @@
  * Everything sits behind a branch on a uniform: a dry street runs the old ground shader plus one compare.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { FIELDS, ISLANDS } from '../world/streets/roadFields';
+import { islandDistance } from '../world/streets/islands';
 import * as THREE from 'three/webgpu';
 import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, mix, normalize, positionWorld, pow, select, smoothstep, step, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
@@ -133,7 +135,7 @@ export class WetMap {
   }
   private start(x: number, z: number) {
     const ox = Math.round(x) - WET_SPAN / 2, oz = Math.round(z) - WET_SPAN / 2, segs: number[][] = [];
-    for (const s of this.streets) {
+    for (const s of [...this.streets, ...(FIELDS as StreetRec[])]) {
       if ((s as StreetRec & { g?: number }).g) continue; // viaducts and tunnels
       // one direction a street record, end to end: flags laid along a bend segment by segment would fan out
       const a = Math.atan2(s.p[s.p.length - 1] - s.p[1], s.p[s.p.length - 2] - s.p[0]), turn = a - Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
@@ -141,7 +143,7 @@ export class WetMap {
       for (let k = 2; k < s.p.length; k += 2) {
         const [ax, az, bx, bz] = [s.p[k - 2], s.p[k - 1], s.p[k], s.p[k + 1]];
         if (Math.max(ax, bx) + r < ox || Math.min(ax, bx) - r > ox + WET_SPAN || Math.max(az, bz) + r < oz || Math.min(az, bz) - r > oz + WET_SPAN) continue;
-        segs.push([ax, az, bx, bz, h, turn, lane]);
+        segs.push([ax, az, bx, bz, h, turn, lane, (s as { x?: number }).x ?? 0]);
       }
     }
     this.kerb.fill(-KERB_OUT); this.near.fill(0xffff); this.cross.fill(0); this.job = { ox, oz, base: heightAt(x, z), segs, seg: 0, row: 0 }; this.cx = Math.round(x); this.cz = Math.round(z);
@@ -157,13 +159,14 @@ export class WetMap {
         const x = j.ox + (i + 0.5) * C, z = j.oz + (k + 0.5) * C, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / L2));
         const d = h - Math.hypot(x - ax - dx * t, z - az - dz * t), o = k * N + i; const was = this.near[o];
         if (d > 0 && this.kerb[o] > 0 && was !== 0xffff) { const q = j.segs[was], L = Math.sqrt(L2 * ((q[2] - q[0]) ** 2 + (q[3] - q[1]) ** 2)) || 1; if (Math.abs(dx * (q[2] - q[0]) + dz * (q[3] - q[1])) < 0.8 * L) this.cross[o] = 1; }
+        if (d > 0 && j.segs[me][7]) this.cross[o] = 1;
         if (d > this.kerb[o]) { this.kerb[o] = d; this.near[o] = me; }
       }
       return false;
     }
     const half = THREE.DataUtils.toHalfFloat, end = Math.min(N, j.row + 8);
     for (; j.row < end; j.row++) for (let i = 0; i < N; i++) {
-      const o = j.row * N + i, d = this.kerb[o];
+      const o = j.row * N + i, d = Math.max(-KERB_OUT, Math.min(this.kerb[o], ISLANDS.length ? islandDistance(j.ox + (i + 0.5) * C, j.oz + (j.row + 0.5) * C, KERB_OUT + 8) : 99));
       this.next[o * 4] = half(encodeKerb(d));
       const sg = j.segs[this.near[o]]; this.next[o * 4 + 2] = sg ? half(sg[5]) : 0; this.next[o * 4 + 3] = half(sg ? (this.cross[o] ? -sg[6] : sg[6]) : 3.5);
       this.next[o * 4 + 1] = half(heightAt(j.ox + (i + 0.5) * C, j.oz + (j.row + 0.5) * C) + (d < 0 ? CURB_HEIGHT : 0) - j.base);
