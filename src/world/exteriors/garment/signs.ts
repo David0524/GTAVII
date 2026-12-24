@@ -1,6 +1,6 @@
 /** The trade's names on Seventh Avenue (narrative's content/signs_garment.json): firms on boards across the spandrels of the floors they rent, and
  *  whole walls painted for one firm over the low roofs. The kit's own alphabet as flat triangles; no texture, no new material. */
-import type { BuildingSpec, FacadeTools } from '../facade';
+import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
 import type { Kit } from '../kit';
 import { GLYPHS } from '../glyphs';
 
@@ -29,4 +29,16 @@ export function signs(id: string, of: BuildingSpec, boards: FloorSign[], walls: 
         k.col = soot(g.ink); k.grime = 0.95; const size = g.lines.map((_, i) => [1, 0.62, 0.34][i] ?? 0.3), u = (g.h * 0.86) / size.reduce((p, q) => p + q * 1.42, 0); let y = g.y + g.h * 0.93; // the painter's last line is his joke, small
         g.lines.forEach((l, i) => { const h = size[i] * u; y -= h; if (lod < 2 || i < 2) line(k, l, g.s, y, D + 0.012, h, g.w * 0.9); y -= h * 0.42; });
       } k.resetState(); } };
+}
+/** a closed shop: brown paper taped over the inside of the window and the door's glass, FOR LEASE soaped across it */
+export function papered(id: string, of: BuildingSpec, f: FaceSpec, bay: number, edges: number[]): BuildingSpec {
+  const h = of.floors[0].h, a = edges[bay] + 0.29, b = edges[bay + 1] - 0.29, door = f.doors?.find((d) => d.s > a && d.s < b), D = -0.335;
+  return { id, name: 'papered shop window', address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], blades: [], seat: of.seat ?? of.faces.flatMap((q) => [q.a, q.b]),
+    build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
+      k.f = t.frameFor(f.a, f.b, oy).fr; k.resetState(); const top = h - 1.78, d0 = door ? door.s - door.w / 2 - 0.08 : b, d1 = door ? door.s + door.w / 2 + 0.08 : b, d = lod === 2 ? 0.03 : D;
+      const sheet = (s0: number, s1: number, y0: number, y1: number) => { const n = Math.max(1, Math.round((s1 - s0) / 0.9)), w = (s1 - s0) / n; for (let i = 0; i < n; i++) { const q = wear(i, Math.round(s0 * 3), 7), v = 0.8 + q * 0.25; k.col = [0.33 * v, 0.235 * v, 0.14 * v]; k.wall('roofkit', s0 + i * w + 0.01, s0 + (i + 1) * w - 0.01, y0, y1 - (lod < 2 ? (1 - q) * 0.25 : 0), d + (i % 2) * 0.004, [0.85, 0.95, 1, 0.9]); } };
+      const spans = [[a, Math.min(d0, b)], [d1, b]].filter(([p, q]) => q - p > 0.35); for (const [p, q] of spans) sheet(p + 0.03, q - 0.03, 0.57, top); if (door && lod < 2) sheet(door.s - door.w / 2 + 0.12, door.s + door.w / 2 - 0.12, 0.95, Math.min(2.1, top));
+      const wide = spans.sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0]; if (wide && lod < 2) { k.col = [0.6, 0.6, 0.57]; const m = (wide[0] + wide[1]) / 2, w = wide[1] - wide[0] - 0.3; line(k, 'FOR', m, 1.75, D + 0.012, 0.36, w); line(k, 'LEASE', m, 1.25, D + 0.012, 0.36, w); }
+      k.resetState();
+    } };
 }

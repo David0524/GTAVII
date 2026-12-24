@@ -2,12 +2,13 @@
  *  setbacks.ts (measured steps), the rest the row kit over fronts.ts; one hero group a building or a short run of street. */
 import type { BuildingSpec } from '../facade';
 import { rowSpec, type RowPrev } from '../rowKit';
+import type { RowFront } from '../rowFronts';
 import { shopEdges } from '../facade';
 import { brickTint, setbackSpecs, type SetbackStyle } from '../setback';
 import { GARMENT_FRONTS } from './fronts';
 import { GARMENT_SETBACKS } from './setbacks';
 import { GARMENT_ROWS } from './rows';
-import { signs, type FloorSign, type TradeWall } from './signs';
+import { papered, signs, type FloorSign, type TradeWall } from './signs';
 
 /** what a building's own pictures or records say; everything else is seeded */
 const STYLE: Record<number, SetbackStyle> = {
@@ -38,6 +39,15 @@ const WALLS: { id: number; near: [number, number]; y: number; w: number; h: numb
   { id: 2112, near: [-622, -1040], y: 31, w: 13.5, h: 13, at: 0.5, lines: ['LUSTGARDEN', 'COATS', 'MADE IN JULY. THINK ABOUT IT'], ground: [0.05, 0.06, 0.12], ink: [0.55, 0.51, 0.41], faded: true },
   { id: 2840, near: [-623, -1347], y: 37, w: 19, h: 14, at: 0.36, lines: ['DUCHESS OF CANARSIE', 'ROBES · HOUSECOATS'], ground: [0.16, 0.04, 0.035], ink: [0.56, 0.52, 0.42], faded: true },
 ];
+/** street doors of the story rooms, where interiors built them (1f8221b0): building -> [x, z, width]. They win over the index's shop doors in their way */
+const STORY_DOORS: Record<number, [number, number, number][]> = { 294: [[-760.58, -1140.92, 1.6]], 2842: [[-708.9, -1159.29, 1.6], [-714.1, -1159.29, 0.95]], 1896: [[-671.9, -1080.74, 1.6]] };
+/** No. 221 W 37th: the closed beauty shop, 5 m wide beside the hotel stair. Papered over until the lease, no name on it */
+const BEAUTY = { id: 2842, shop: [-711.4, -706.4] as const };
+function withStory(f0: RowFront): RowFront {
+  const list = STORY_DOORS[f0.id]; if (!list) return f0;
+  return { ...f0, faces: f0.faces.map((q) => { const L = Math.hypot(q[2] - q[0], q[3] - q[1]), t = [(q[2] - q[0]) / L, (q[3] - q[1]) / L], mine = list.map(([x, z, w]) => ({ w, s: (x - q[0]) * t[0] + (z - q[1]) * t[1], off: Math.abs((x - q[0]) * t[1] - (z - q[1]) * t[0]) })).filter((d) => d.off < 0.8 && d.s > 0 && d.s < L);
+    return mine.length ? [q[0], q[1], q[2], q[3], [...(f0.id === BEAUTY.id ? [] : q[4].filter((d) => !mine.some((m) => Math.abs(m.s - d[0]) < 2.6))), ...mine.map((m) => [+m.s.toFixed(2), m.w, 0])]] : q; }) as RowFront['faces'] };
+}
 /** freight entrances for sim's racks and trucks, level with the sidewalk; tools/exteriors/garment_bays.ts writes content/exteriors/loading_bays.json from this list */
 export interface LoadingBay { id: string; gameId: number; x: number; z: number; yaw: number; width: number; floor: number; building: string; quiet?: string }
 export const LOADING_BAYS: LoadingBay[] = [];
@@ -74,9 +84,14 @@ export const AREA_BUILDINGS: Record<string, BuildingSpec> = {}, AREA_GROUPS: Rec
 for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of ids) {
-    const f = GARMENT_FRONTS.find((q) => q.id === id), s = GARMENT_SETBACKS.find((q) => q.id === id);
+    const f0 = GARMENT_FRONTS.find((q) => q.id === id), f = f0 && withStory(f0), s = GARMENT_SETBACKS.find((q) => q.id === id);
     if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); if (g) r.specs.push(g); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
-    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; dress(r.spec, row.length); AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); freight(id, [r.spec], f.address); const g = trade(id, [r.spec]); if (g) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
+    else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; dress(r.spec, row.length);
+      if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
+        const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
+        const at = (x: number) => Math.abs(x - q.a[0]), e = [0.3, at(BEAUTY.shop[0]) , at(BEAUTY.shop[1]), L - 0.3].sort((m, n) => m - n).filter((v, i, l) => !i || v - l[i - 1] > 1); q.shopEdges = e.map((v) => +v.toFixed(2)); q.quiet = [Math.min(s0, s1), Math.max(s0, s1)]; q.doors = q.doors?.map((d) => ({ ...d, kindId: d.w < 1.2 ? 13 : undefined })); r.spec.blades = [];
+        const p = papered('gs2842', r.spec, q, e.findIndex((v, i) => Math.abs((v + (e[i + 1] ?? 99)) / 2 - (s0 + s1) / 2) < 0.6), e); AREA_BUILDINGS[p.id] = p; row.push(p.id);
+      } AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); freight(id, [r.spec], f.address); const g = trade(id, [r.spec]); if (g) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
   }
   if (row.length) AREA_GROUPS[run] = row;
 }
