@@ -47,6 +47,10 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   chelseafront: { at: [-705, 1.7, -44], to: [-705, 21, -16] },     // the same, straight on
   chelseaplate: { at: [-672, 23, -47], to: [-703, 23, -15] },      // where the Wurts Bros. photographer of the 1920s stood
   chelseadoor: { at: [-690, 1.7, -23.5], to: [-706, 4, -15] },     // the porch and the shops from the same sidewalk
+  chelsearow: { at: [-800, 1.7, -43], to: [-742, 11, -15] },       // the hotel's western neighbors, back to the hotel
+  perla: { at: [-866.8, 1.6, -162.6], to: [-861.6, 1.55, -158.7] }, // La Perla's window, Eighth Avenue at No. 288
+  perlaout: { at: [-863.1, 1.3, -159.5], to: [-900, 7, -166] },    // from its middle stool, turned round to the avenue
+  perlarow: { at: [-890, 1.7, -152], to: [-862, 6.5, -170] },      // Nos. 286 to 294 from across the avenue
   chw23w: { at: [-628, 1.7, -43], to: [-760, 12, -22] },           // W 23rd west from Seventh, south side
   chw23e: { at: [-838, 1.7, -43], to: [-700, 12, -22] },           // W 23rd east from Eighth, south side
   chw23n: { at: [-628, 1.7, -19], to: [-760, 12, -46] },           // W 23rd west from Seventh, north side

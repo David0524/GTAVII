@@ -1,7 +1,9 @@
 /** Small helpers shared by Chelsea's hand-made fronts: windows, balconies of cast flowers, arches, blocks. Local coords as in kit.ts: s along the wall,
  *  y up, d out. */
 import type { FacadeTools } from '../facade';
+import { GLYPHS } from '../glyphs';
 import type { Frame, Kit, MatKey } from '../kit';
+import { letters } from '../props';
 
 export type P2 = [number, number]; export type V3 = [number, number, number]; export type Lod = 0 | 1 | 2;
 export const OUT: V3 = [0, 0, 1];
@@ -76,7 +78,7 @@ export function flowerRail(a: P2, b: P2, y: number, h = 1.08) {
   if (L === 2) { K.wall('iron', 0, len, y + h - 0.12, y + h, 0); K.wall('iron', 0, len, y, y + 0.12, 0); for (let i = 0; i < n * 2; i++) K.wall('iron', (i + 0.32) * W / 2, (i + 0.68) * W / 2, y + 0.12, y + h - 0.12, 0); K.f = f0; return; }
   K.box('iron', 0, len, y + h - 0.07, y + h, -0.035, 0.035, ['left', 'right', 'bottom', 'back']); K.wall('iron', 0, len, y + 0.03, y + 0.09, 0); K.wall('iron', 0, len, y + h - 0.17, y + h - 0.14, 0);
   for (let i = 0; i <= n; i++) K.wall('iron', Math.max(0, i * W - 0.025), Math.min(len, i * W + 0.025), y, y + h, 0.004);
-  const star = (s: number, q: number, r: number) => { const m = L ? 6 : 10; K.poly('wire', Array.from({ length: m }, (_, e): V3 => [s + r * (L || e % 2 ? 1 : 0.72) * Math.cos((e * 2 * Math.PI) / m), q + r * (L || e % 2 ? 1 : 0.72) * Math.sin((e * 2 * Math.PI) / m), 0]), OUT); };
+  const star = (s: number, q: number, r: number) => { const m = L ? 8 : 12; K.poly('wire', Array.from({ length: m }, (_, e): V3 => [s + r * (e % 2 ? 1 : 0.7) * Math.cos((e * 2 * Math.PI) / m), q + r * (e % 2 ? 1 : 0.7) * Math.sin((e * 2 * Math.PI) / m), 0]), OUT); };
   const line = (s0: number, y0: number, s1: number, y1: number, t: number) => { const l = Math.hypot(s1 - s0, y1 - y0), u = (-(y1 - y0) / l) * t / 2, v = ((s1 - s0) / l) * t / 2; K.poly('wire', [[s0 - u, y0 - v, 0], [s1 - u, y1 - v, 0], [s1 + u, y1 + v, 0], [s0 + u, y0 + v, 0]], OUT); };
   const leaf = (s: number, q: number, dx: number, dy: number, w: number) => { const l = Math.hypot(dx, dy), u = (-dy / l) * w, v = (dx / l) * w; K.poly('wire', [[s, q, 0], [s + dx * 0.45 - u, q + dy * 0.45 - v, 0], [s + dx, q + dy, 0], [s + dx * 0.45 + u, q + dy * 0.45 + v, 0]], OUT); };
   const y0 = y + 0.09, H = h - 0.25;
@@ -106,4 +108,9 @@ export function chimney(a: number, b: number, d0: number, d1: number, y0: number
   if (L === 2) return; const f0 = K.f;
   for (const [p, q] of [[[a, d1], [b, d1]], [[b, d1], [b, d0]], [[a, d0], [a, d1]]] as [P2, P2][]) { const { fr, len } = sub(f0, p, q); K.f = fr; const n = Math.max(1, Math.round(len / 0.75)); for (let i = 0; i < n; i++) { const c = ((i + 0.5) * len) / n; K.grime = 0.38; K.wall('brick', c - 0.1, c + 0.1, Math.max(y0 + 1.6, y1 - 7), y1 - 1.7, 0.012); } }
   K.f = f0; K.grime = 1;
+}
+
+/** sign letters that never run off their board: `h` tall, smaller if the line is wider than `wide` */
+export function fit(k: Kit, m: MatKey, text: string, s: number, y: number, d: number, h: number, wide: number, lod: Lod, track = 0.12) {
+  const w = [...text].reduce((n, c) => n + (c === ' ' ? 330 : GLYPHS[c]?.[0] ?? 0) / 1000 + track, -track) * h, q = Math.min(1, wide / w); letters(k, m, text, s, y + (h * (1 - q)) / 2, d, h * q, 0.012, lod, track);
 }
