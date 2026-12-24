@@ -51,7 +51,7 @@ function order(s: number, round: boolean, proj: number, fluted = false) {
 /** the awning over a door: a quarter dome of dark canvas on hoops, a scalloped edge (Landmarks photograph of the Fifth Avenue doors) */
 function canopy(c: number, w: number, d0: number) {
   const n = L === 2 ? 4 : L ? 8 : 12, m = L === 2 ? 2 : 4, r = w / 2, y0 = 3.55, h = 2.0, out = 2.3, M: MatKey = L === 2 ? 'paint' : 'awning', at = (i: number, j: number): V3 => { const u = Math.PI * (1 - i / n), v = (j / m) * (Math.PI / 2); return [c + r * Math.cos(u) * Math.cos(v), y0 + h * Math.sin(v), d0 + out * Math.sin(u) * Math.cos(v)]; };
-  K.rgb = [0.022, 0.06, 0.033]; K.uvMap = (q) => [q * 0.02, 0];
+  K.rgb = [0.022, 0.06, 0.033]; K.uvMap = () => [0.08, 0.2];
   for (let j = 0; j < m; j++) { const A = Array.from({ length: n + 1 }, (_, i) => at(i, j)), B = Array.from({ length: n + 1 }, (_, i) => at(i, j + 1)); K.strip(M, A, B); if (L < 2) K.strip(M, B, A); }
   const e = Array.from({ length: n + 1 }, (_, i) => at(i, 0)); K.strip(M, e.map((q, i) => [q[0], q[1] - (i % 2 ? 0.3 : 0.2), q[2]] as V3), e); if (L < 2) K.strip(M, e, e.map((q, i) => [q[0], q[1] - (i % 2 ? 0.3 : 0.2), q[2]] as V3)); K.rgb = null; K.uvMap = null;
 }
@@ -72,7 +72,7 @@ function run(S: Side, i0: number, i1: number, oy: number) {
     triple(h, D, Y.up, Y.spring); lunette(c, Y.spring, hw, d); if (L < 2) { paint(SASH, 1); K.box('sash', h.s0, h.s1, Y.spring - 0.09, Y.spring + 0.09, d, d + 0.13, ['back', 'left', 'right']); for (const q of [-0.23, 0.23]) K.box('sash', c + q * 2 * hw - 0.08, c + q * 2 * hw + 0.08, Y.spring, Y.spring + hw * 0.86, d, d + 0.1, ['back', 'top', 'bottom']); K.col = null; K.grime = 0.95; K.box(LIME, c - 0.25, c + 0.25, Y.spring + hw - 0.1, Y.arch, 0, 0.22, ['back'], 1, 0.7); }
     if (door) canopy(c, bw - 1.1, proj(i) + 0.3);
     else if (show) { // the awning, let down over the window
-      const w = hw + 0.1, y = 5.75, out = 1.45, drop = 1.35; const M: MatKey = L === 2 ? 'paint' : 'awning'; K.rgb = [0.02, 0.055, 0.03]; K.uvMap = (q) => [q * 0.02, 0]; K.strip(M, [[c - w, y, 0.05], [c + w, y, 0.05]], [[c - w, y - drop, out], [c + w, y - drop, out]], true); if (L < 2) K.strip(M, [[c - w, y - drop, out], [c + w, y - drop, out]], [[c - w, y - drop, 0.05], [c + w, y - drop, 0.05]], true); K.wall(M, c - w, c + w, y - drop - 0.24, y - drop, out); K.rgb = null; K.uvMap = null; }
+      const w = hw + 0.1, y = 5.75, out = 1.45, drop = 1.35; const M: MatKey = L === 2 ? 'paint' : 'awning'; K.rgb = [0.02, 0.055, 0.03]; K.uvMap = () => [0.08, 0.2]; K.strip(M, [[c - w, y, 0.05], [c + w, y, 0.05]], [[c - w, y - drop, out], [c + w, y - drop, out]], true); if (L < 2) K.strip(M, [[c - w, y - drop, out], [c + w, y - drop, out]], [[c - w, y - drop, 0.05], [c + w, y - drop, 0.05]], true); K.wall(M, c - w, c + w, y - drop - 0.24, y - drop, out); K.rgb = null; K.uvMap = null; }
     K.rgb = [0.9, hw, 0]; K.uvMap = (s, _y, dd) => [s - c, dd]; if (show) T.pavePool(K, c - hw - 1.6, c + hw + 1.6, 0.02, 3.4); K.rgb = null; K.uvMap = null;
   });
   if (L < 2 && S.doors.length) for (const i of S.round ? [S.doors[0], S.doors[2] + 1] : [S.doors[0]]) if (i >= i0 && i <= i1) { paint([0.23, 0.155, 0.07], 1); const x = i * bw, d = 1.02 + 0.7 * (S.portico ? 1 : 0); letters(K, 'roofkit', 'B ALDERMAN', x, 1.02, d, 0.13, 0.015, 2, 0.12); letters(K, 'roofkit', '& CO', x, 0.8, d, 0.13, 0.015, 2, 0.12); K.col = null; } // small capitals on the pedestals beside the doors
