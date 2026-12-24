@@ -9,7 +9,7 @@ Shared by PERF (measures, claude/perf-74) and 15X (builds, claude/fifteen-x-74).
 
 | budget | start -> today | with everything below | 15x? |
 |---|---|---|---|
-| main thread | about 1.0x (M: 18.9 -> 19.1 ms) | about 2.5-3x (E) | no |
+| main thread | about 1.0x (M: 18.9 -> 19.1 ms) | about 2-2.7x (E) | no |
 | graphics work (software figure) | about 1.7x (M, one unpaired run each: 1,672 -> 986 ms) | U, no real card | U |
 | download to first play | 1.06x (M: 131 -> 124 MB) | U | no |
 
@@ -36,11 +36,11 @@ The shadow pass is inside the draws above: about 15% of the loop, of it about 1 
 | 1. vehicles' new cars (21167d513) | 2.8 | **M** on ae5183510 (5.1 -> 2.3); not merged. The whole loop fell more, not explained |
 | 2. merge the city into few draws | up to 5, likely 3-4 | **E**; the ceiling is M. Nobody has started |
 | 3. crowd: shared draws and shadow bodies (58416a8b7) | 1-2 | **E**; about 1.8 ms of crowd shadow draws is M |
-| 4. static patch in three (skip refresh of unchanged objects) | 1.9 alone, less after step 2 | **M** in a night view; works on what is left unmerged |
+| 4. skip the refresh of unchanged objects (**15X has it now,** installed from our own code, nothing patched in three) | 1.9 in a still view; **probably less in play** | **M** with a still camera and the sim off. 15X, first trial on foot (High, WebGPU, 1ac8279, four short pairs): about 5% of render time, buffer writes 3,200 -> 1,050 a frame. Waiting for a commit and a switch |
 | 5. sim in a worker | up to 1.3 | **E** |
 | 6. halation skipped in the HDR look (28 -> 16 passes) | 0.1-0.3 | passes **M**, ms **E** |
 | 7. window plugs, 318 KB a frame | U | upload **M**, ms **U** |
-| **sum** | **about 11-13 of 19.1** | leaves 6-8 ms: **2.5-3x** |
+| **sum** | **about 10-12 of 19.1** | leaves 7-9 ms: **2-2.7x** |
 
 **Why it stops there:** with nothing in the scene at all, the loop still takes about 6 ms (M: 8.5, 5.6, 6.0). 15x would be 1.3 ms.
 
@@ -75,8 +75,8 @@ The shadow pass is inside the draws above: about 15% of the loop, of it about 1 
 
 ## The three steps that bring most, after what is already built
 1. **Merge the city's draws.** Up to 5 ms of 19, both backends.
-2. **Draw in a worker,** or build draw lists on the card. The only known way past about 3x on the main thread.
+2. **Draw in a worker,** or build draw lists on the card. The only known way past about 2.7x on the main thread.
 3. **A real-card profile.** Without it the graphics budget is guesswork, and it is **U** whether desktop players are held back by the card or by the main thread.
 
 ## Tested and dropped
-Render bundles (break shop glass, no culling inside), fixed matrices (no gain), a patch in three for instance tables (vehicles' fix covers it), one shared blur (halation is off in the HDR look).
+Render bundles as one recording per block (break shop glass, no culling inside; 15X, from reading three: bundles run after everything else in the pass, see-through parts included, and it is now trying one recorded command per draw instead), fixed matrices (no gain), a patch in three for instance tables (vehicles' fix covers it), one shared blur (halation is off in the HDR look).
