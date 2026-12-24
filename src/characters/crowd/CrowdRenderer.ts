@@ -11,6 +11,7 @@
  * the same face + outfit + colour combination never appears twice. Walk cycles are played at
  * speed / bakedSpeed of the nearest baked stride, so feet don't slide at crowd speeds.
  */
+import { roomLitCrowd } from '../render/roomPeople';
 import * as THREE from 'three/webgpu';
 import type { BodyModel } from '../body/BodyModel';
 import type { AnimLibrary } from '../anim/AnimLibrary';
@@ -281,8 +282,8 @@ export class CrowdRenderer {
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
-    this.material = crowdMaterial(this.atlas);
-    this.materialFar = crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) });
+    this.material = roomLitCrowd(crowdMaterial(this.atlas));
+    this.materialFar = roomLitCrowd(crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) }));
     // warm-up stand-ins: one degenerate triangle per crowd material, with a template's exact vertex layout, so the engine's
     // warm pass (src/render/warmup.ts) links both programs (and the mid one's shadow variant) at title. Before, they linked at the
     // crowd's first draw: 2 x 1.7 s main-thread stalls in perf's High intro trace. Removed when the first template lands
@@ -385,7 +386,7 @@ export class CrowdRenderer {
       pool.people.forEach((_, k) => { this.poolIdx.set(gen[k], k); this.poolTpl[k] = gen[k]; }); this.pool = pool;
       this.planArch = []; this.planCache.clear();
       this.poolWait = false; // (the templates only need to know who they are)
-      await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! });
+      await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = roomLitCrowd(crowdMaterial(this.atlas, { baked: pool.texture! }));
       if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); this.batch = new CrowdBatch(this.max, 3 + sum('verts'), 3 + sum('tris') * 3, crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); this.object.add(this.batch); shadowWarm(this.batch); }
       // everyone's shadow comes from a few simple bodies on the engine's shadow-only layer: a sixth of the triangles, six draws a pass
       if (this.batch && pool.shadows.length && !FULL_SHADOWS) {

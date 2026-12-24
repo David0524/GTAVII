@@ -60,6 +60,9 @@ shots/gfxreal/
 shots/cover/
 shots/cardbusy/
 shots/perf/
+tools/gi/out/
+shots/gi/.*
+shots/gi/gpu*
 shots/cine/luma/
 shots/ui/scenes*/
 shots/ui/subaudit/

@@ -1,0 +1,147 @@
+/**
+ * Draws the sim's pigeons (vegetation stream, 2026-12-24). The sim (src/sim/wildlife.ts) decides where each bird is and whether it
+ * pecks, walks, flies or perches; this gives it a body: head held still and thrust forward at every step, pecks in short bursts,
+ * looks round between them, wings that clap up hard at take-off, then row and glide, brake with the body upright to land.
+ *
+ *   const pigeons = new Pigeons(quality); scene.add(pigeons.root);   each frame: pigeons.sync(sim.wildlife, dt, camera);
+ *
+ * One material and one instanced draw per distance: up to 9 m, 32 m, 130 m (Low 5 / 18 / 70). Nothing is drawn, and nothing costs,
+ * while no bird is near. References: docs/refs/wildlife.md. ?nopigeons turns it off.
+ */
+import * as THREE from 'three/webgpu';
+import { Fn, abs, attribute, cos, dot, float, max, mix, mx_noise_float, normalLocal, normalView, normalize, positionView, sin, smoothstep, step, varyingProperty, vec3, vec4 } from 'three/tsl';
+import { applyLampLight } from '../render/lampLight';
+import type { QualityName } from '../render/textureTiers';
+import { pigeonGeometry } from './pigeonMesh';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export interface AnimalView { id: number; species: string; x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number; banded?: boolean }
+const REACH: Record<QualityName, [number, number, number]> = { ultra: [12, 40, 160], high: [9, 32, 130], medium: [7, 25, 100], low: [5, 18, 70] };
+const CAP = 160, STEP_M = 0.095; // birds per distance; ground covered per step (one head bob each)
+
+/** what we remember of a bird between frames */
+interface Bird { seen: number; fly: number; peck: number; walk: number; flap: number; amp: number; pitch: number; bank: number; look: number; lookTo: number; timer: number; bout: number; yaw: number; y: number; air: number; seed: number }
+const ease = (a: number, b: number, rate: number, dt: number) => a + (b - a) * (1 - Math.exp(-rate * dt));
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const hash = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+
+/** the head keeps its place in the world while the body walks on under it, then darts ahead: offset in metres, -1..1 over a step */
+export const bob = (phase: number) => { const f = phase - Math.floor(phase), H = 0.7; if (f < H) return 1 - (2 * f) / H; const t = (f - H) / (1 - H); return -1 + 2 * t * t * (3 - 2 * t); };
+
+export class Pigeons {
+  readonly root = new THREE.Group();
+  private meshes: THREE.Mesh<THREE.InstancedBufferGeometry>[] = []; private bufs: THREE.InstancedInterleavedBuffer[] = [];
+  private birds = new Map<number, Bird>(); private frame = 0; private reach: [number, number, number];
+  private off = typeof location !== 'undefined' && location.search.includes('nopigeons');
+  constructor(quality: QualityName) {
+    this.root.name = 'wildlife:pigeons'; this.reach = REACH[quality]; if (this.off) return;
+    const mat = material();
+    for (const lv of [0, 1, 2] as const) {
+      // one interleaved buffer for everything a bird has: 6 per-vertex buffers and this one (WebGPU promises 8)
+      const g = new THREE.InstancedBufferGeometry().copy(pigeonGeometry(quality === 'low' && lv === 0 ? 1 : lv) as never) as THREE.InstancedBufferGeometry, ib = new THREE.InstancedInterleavedBuffer(new Float32Array(CAP * 20), 20);
+      ib.setUsage(THREE.DynamicDrawUsage); for (let k = 0; k < 5; k++) g.setAttribute(`iBird${k}`, new THREE.InterleavedBufferAttribute(ib, 4, k * 4)); g.instanceCount = 0;
+      const im = new THREE.Mesh(g, mat); im.visible = false; im.frustumCulled = false; im.castShadow = lv < 2 && quality !== 'low'; im.receiveShadow = true; im.name = `wildlife:pigeons:${lv}`;
+      this.meshes.push(im); this.bufs.push(ib); this.root.add(im);
+    }
+  }
+  get count() { return this.meshes.reduce((n, m) => n + m.geometry.instanceCount, 0); }
+
+  sync(views: readonly AnimalView[], dt: number, cam: THREE.Vector3) {
+    if (this.off) return; const n = [0, 0, 0]; this.frame++;
+    for (const v of views) {
+      if (v.species !== 'pigeon') continue;
+      const d = Math.hypot(v.x - cam.x, v.y - cam.y, v.z - cam.z), lv = d < this.reach[0] ? 0 : d < this.reach[1] ? 1 : 2; if (d > this.reach[2] || n[lv] >= CAP) continue;
+      const b = this.step(v, dt), o = n[lv]++ * 20, a = this.bufs[lv].array as Float32Array, walking = Math.min(1, v.speed / 0.2) * (1 - b.fly);
+      // flight 0..1, wing stroke (rad), its phase, head bob (m) · peck 0..1, step phase, head turn, walking 0..1 · morph, seed, band, tail spread · place, yaw · pitch, bank
+      a.set([b.fly, b.amp, b.flap % (Math.PI * 2), bob(b.walk) * 0.021 * Math.min(1, v.speed / 0.25) * (1 - b.fly), b.peck, b.walk % 2, b.look, walking, morph(v.variant, b.seed), b.seed, v.banded ? 1 : 0, b.fly * Math.min(1, Math.max(0.25, b.pitch * 1.6)), v.x, v.y, v.z, b.yaw, b.pitch, b.bank, 0, 0], o);
+    }
+    this.meshes.forEach((im, lv) => { im.geometry.instanceCount = n[lv]; im.visible = n[lv] > 0; if (n[lv]) this.bufs[lv].needsUpdate = true; });
+    if (this.frame % 240 === 0) for (const [id, b] of this.birds) if (this.frame - b.seen > 240) this.birds.delete(id);
+  }
+
+  private step(v: AnimalView, dt: number): Bird {
+    let b = this.birds.get(v.id);
+    if (!b) { const seed = hash(v.id + 0.37); b = { seen: 0, fly: v.state === 'fly' ? 1 : 0, peck: 0, walk: seed * 9, flap: seed * 6, amp: 0, pitch: 0, bank: 0, look: 0, lookTo: 0, timer: seed, bout: 0, yaw: v.yaw, y: v.y, air: 0, seed }; this.birds.set(v.id, b); }
+    b.seen = this.frame; const h = Math.min(dt, 0.1); if (h <= 0) return b;
+    const flying = v.state === 'fly' && v.speed > 0.05, climb = (v.y - b.y) / h; b.y = v.y;
+    const turn = wrap(v.yaw - b.yaw); b.yaw += turn * (1 - Math.exp(-(flying ? 9 : 12) * h));
+    if (flying) {
+      b.air += h; b.fly = ease(b.fly, 1, 14, h); b.peck = ease(b.peck, 0, 20, h); b.look = ease(b.look, 0, 8, h);
+      // clapping, near-vertical strokes for the first second and a half and to brake; rowing in level flight, with short glides
+      const work = Math.min(1, Math.max(0, 1.3 - b.air * 0.7, climb * 0.35)), brake = climb < -0.8 && v.speed < 7 ? 1 : 0;
+      const glide = !work && !brake && Math.sin(b.air * 1.9 + b.seed * 40) > 0.45, hz = work > 0.3 ? 9 : brake ? 8 : 6;
+      b.flap += h * hz * Math.PI * 2; b.amp = ease(b.amp, glide ? 0.06 : work > 0.3 ? 1.15 : brake ? 0.95 : 0.7, 7, h);
+      b.pitch = ease(b.pitch, work * 0.6 + brake * 0.75, 6, h); b.bank = ease(b.bank, Math.max(-0.75, Math.min(0.75, turn * 1.6)), 5, h);
+      return b;
+    }
+    b.air = 0; b.fly = ease(b.fly, 0, 7, h); b.amp = ease(b.amp, 0, 9, h); b.flap += h * 8 * Math.PI * 2 * b.fly; b.pitch = ease(b.pitch, 0, 7, h); b.bank = ease(b.bank, 0, 7, h);
+    if (v.speed > 0.04) { b.walk += (v.speed * h) / STEP_M; b.peck = ease(b.peck, 0, 16, h); b.look = ease(b.look, 0, 10, h); b.timer = 0.1; return b; }
+    // on the spot: bursts of two to five pecks, and quick looks round in between (perched birds only look)
+    b.timer -= h;
+    if (b.bout > 0) { // one peck: down in 0.09 s, up in 0.16 s
+      const T = 0.34, t = T - b.timer; b.peck = t < 0.09 ? t / 0.09 : Math.max(0, 1 - (t - 0.12) / 0.16); if (b.timer <= 0) { b.bout--; b.timer = b.bout ? T : 0.3 + hash(b.walk + this.frame) * 1.1; }
+    } else { b.peck = ease(b.peck, 0, 14, h); if (b.timer <= 0) { const r = hash(v.id * 3.1 + this.frame); if (v.state === 'peck' && r < 0.62) { b.bout = 2 + Math.floor(r * 6); b.timer = 0.34; b.lookTo = 0; } else { b.lookTo = (hash(r * 91) - 0.5) * 2.2; b.timer = 0.4 + r * 1.3; } } }
+    b.look = ease(b.look, b.bout ? 0 : b.lookTo, 18, h); return b;
+  }
+}
+
+/** street flocks: mostly blue-gray with two wing bars, many checkered, some near black, a few rust or pied (observed mix, not counted) */
+const morph = (variant: number, seed: number) => { const r = hash(variant * 7.7 + seed * 13); return r < 0.44 ? 0 : r < 0.74 ? 1 : r < 0.86 ? 2 : r < 0.93 ? 3 : 4; };
+
+function material() {
+  const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, metalness: 0 });
+  const vP = varyingProperty('vec3', 'vBirdP') as any, vS = varyingProperty('vec3', 'vBirdS') as any, vQ = varyingProperty('vec4', 'vBirdQ') as any, vI = varyingProperty('vec4', 'vBirdI') as any;
+  const rx = (p: any, o: any, a: any) => { const y = p.y.sub(o.y), z = p.z.sub(o.z), c = cos(a), s = sin(a); return vec3(p.x, o.y.add(y.mul(c).sub(z.mul(s))), o.z.add(y.mul(s).add(z.mul(c)))); };
+  const ry = (p: any, oz: number, a: any) => { const z = p.z.sub(oz), c = cos(a), s = sin(a); return vec3(p.x.mul(c).add(z.mul(s)), p.y, float(oz).add(z.mul(c).sub(p.x.mul(s)))); };
+  const rz = (p: any, a: any) => { const c = cos(a), q = sin(a); return vec3(p.x.mul(c).sub(p.y.mul(q)), p.x.mul(q).add(p.y.mul(c)), p.z); };
+  m.positionNode = Fn(() => {
+    const A = attribute('iBird0', 'vec4') as any, Bv = attribute('iBird1', 'vec4') as any, C = attribute('iBird2', 'vec4') as any, part = attribute('aPart', 'vec4') as any, skin = attribute('aSkin', 'vec3') as any;
+    const p0 = attribute('position', 'vec3') as any, p1 = attribute('pos2', 'vec3') as any, n0 = attribute('normal', 'vec3') as any, n1 = attribute('nrm2', 'vec3') as any;
+    const fly = A.x, neck = part.x, u = abs(part.y), side = part.y.sign(), isWing = step(0.0005, u), leg = part.z, isLeg = abs(leg), tail = part.w;
+    const open = max(isWing.mul(fly), tail.greaterThan(0.005).select(C.w, float(0)));
+    const p = mix(p0, p1, open).toVar() as any, n = mix(n0, n1, open).toVar() as any;
+    // wings: the stroke swings from the shoulder, the hand trailing the arm by a quarter beat and bending on the way up
+    const a = sin(A.z.sub(u.mul(1.1))).mul(A.y).mul(u.mul(0.45).add(0.7)).add(0.16).mul(isWing).mul(fly).mul(side), ox = side.mul(0.03), oy = 0.153;
+    const wx = p.x.sub(ox) as any, wy = p.y.sub(oy) as any, ca = cos(a) as any, sa = sin(a) as any, w = vec3(ox.add(wx.mul(ca).sub(wy.mul(sa))), wx.mul(sa).add(wy.mul(ca)).add(oy) as any, p.z);
+    p.assign(mix(p, w, isWing)); n.assign(mix(n, vec3(n.x.mul(ca).sub(n.y.mul(sa)), n.x.mul(sa).add(n.y.mul(ca)) as any, n.z), isWing));
+    // legs: swing about the hip, one half a cycle behind the other; the foot lifts on the way forward; tucked back in flight
+    const ph = Bv.y.mul(Math.PI).add(leg.mul(Math.PI / 2)), sw = sin(ph).mul(0.62).mul(Bv.w).add(fly.mul(1.75)).mul(isLeg), hip = vec3(0, 0.078, 0.004);
+    const lifted = rx(p, hip, sw.negate()).add(vec3(0, (cos(ph) as any).max(0).mul(0.013).mul(Bv.w).mul(smoothstep(0.075, 0.02, p.y)), 0)); p.assign(mix(p, lifted, isLeg));
+    // peck: the body tips over the legs, the neck folds down to the ground
+    const tip = Bv.x.mul(0.62).mul(float(1).sub(isLeg)), nk = neck.mul(Bv.x.mul(1.25).add(fly.mul(0.75)));
+    p.assign(rx(p, vec3(0, 0.15, -0.058), nk.negate())); n.assign(rx(n, vec3(0, 0, 0), nk.negate()));
+    p.assign(rx(p, vec3(0, 0.085, 0), tip.negate())); n.assign(rx(n, vec3(0, 0, 0), tip.negate()));
+    // head: turns on the neck; held back or thrust forward with each step
+    const tn = smoothstep(0.5, 1, neck).mul(Bv.z); p.assign(ry(p, -0.08, tn)); n.assign(ry(n, 0, tn)); p.addAssign(vec3(0, 0, A.w.mul(neck).negate()));
+    vP.assign(p0); vS.assign(skin); vQ.assign(vec4(neck, u, tail, fly)); vI.assign(C);
+    // level out for flight, then into the world: roll and pitch about the breast, yaw, place
+    const T = attribute('iBird3', 'vec4') as any, R = attribute('iBird4', 'vec4') as any, o = vec3(0, 0.12, 0), lie = R.x.sub(fly.mul(0.28)), turn = (q: any) => ry(rx(rz(q, R.y), vec3(0, 0, 0), lie), 0, T.w);
+    normalLocal.assign(normalize(turn(n)));
+    return turn(p.sub(o)).add(o).add(T.xyz);
+  })();
+  return finish(m, vP, vS, vQ, vI);
+}
+
+function finish(m: THREE.MeshStandardNodeMaterial, vP: any, vS: any, vQ: any, vI: any) {
+  const morphN = vI.x, seed = vI.y, u = vS.y, v = vS.z, wing = step(0.0005, vQ.y), tail = step(0.005, vQ.z), neck = vQ.x, is = (k: number) => step(abs(morphN.sub(k)), 0.5), mt = (k: number) => step(abs(vS.x.sub(k)), 0.5);
+  const fine = mx_noise_float(vP.mul(150).add(seed.mul(31))), blot = mx_noise_float(vP.mul(vec3(46, 46, 30)).add(seed.mul(57)));
+  // blue-gray bird: slate body, paler shield, two black bars across the inner wing, pale rump, dark-ended tail, dark hands
+  const slate = vec3(0.11, 0.122, 0.143), shield = vec3(0.225, 0.24, 0.262), dark = vec3(0.028, 0.028, 0.032);
+  // spread, the bars run along the inner wing's hind edge; folded, the same feathers stack up and the bars cross the wing
+  const across = vP.z.add(vP.y.sub(0.12).mul(0.55)).sub(0.012).div(0.11), place = mix(across, v.add(u.mul(0.12)), vQ.w), inner = mix(float(1), smoothstep(0.62, 0.5, u), vQ.w);
+  const bar = (c: number, w: number) => smoothstep(w, w * 0.6, abs(place.sub(c).add(fine.mul(0.02)))).mul(inner).mul(mix(smoothstep(0.02, 0.2, v), float(1), vQ.w));
+  const hand = mix(smoothstep(0.72, 0.86, u), smoothstep(0.55, 0.78, u).mul(smoothstep(0.05, 0.3, v)), vQ.w), check = smoothstep(0.02, 0.16, blot).mul(smoothstep(0.66, 0.5, u));
+  const wingCol = mix(mix(shield, dark, max(bar(0.27, 0.1), bar(0.68, 0.1)).add(is(1).mul(check).mul(0.85)).min(1)), dark, hand.mul(0.9));
+  const back = smoothstep(0.03, 0.06, vP.z).mul(smoothstep(0.1, 0.115, vP.y)).mul(float(1).sub(tail)), tailCol = mix(slate.mul(1.15), dark, smoothstep(0.62, 0.8, vQ.z));
+  const plumage = mix(mix(mix(slate, vec3(0.42, 0.43, 0.44), back.mul(0.75)), wingCol, wing), tailCol, tail);
+  const spread = mix(vec3(0.03, 0.031, 0.036), vec3(0.05, 0.052, 0.058), wing), rust = mix(vec3(0.12, 0.066, 0.05), vec3(0.24, 0.175, 0.14), wing.mul(float(1).sub(max(bar(0.27, 0.1), bar(0.68, 0.1))))), pied = smoothstep(-0.02, 0.05, mx_noise_float(vP.mul(17).add(seed.mul(77))));
+  let col: any = mix(plumage, spread, is(2)); col = mix(col, rust, is(3)); col = mix(col, vec3(0.6, 0.59, 0.56), is(4).mul(pied));
+  // the neck's sheen: green turning to purple with the angle it is seen at
+  const nv = abs(dot(normalize(normalView as any), normalize(positionView))), sheen = mix(vec3(0.115, 0.045, 0.1), vec3(0.035, 0.088, 0.058), smoothstep(0.3, 0.8, nv.add(fine.mul(0.2)).add(smoothstep(0.16, 0.21, vP.y).mul(0.3)).sub(0.12))), collar = smoothstep(0.12, 0.35, neck).mul(smoothstep(0.98, 0.8, neck)).mul(float(1).sub(wing));
+  col = mix(col, sheen, collar.mul(0.72).mul(float(1).sub(is(4).mul(pied).mul(0.8)))); col = mix(col, col.mul(0.72), smoothstep(0.9, 1, neck));
+  col = col.mul(fine.mul(0.16).add(1)).mul(smoothstep(0.02, 0.12, vP.y).mul(0.3).add(0.75)); // barbs; the belly in its own shade
+  col = mix(col, vec3(0.05, 0.045, 0.045), mt(1)); col = mix(col, vec3(0.6, 0.57, 0.53), mt(2)); col = mix(col, mix(vec3(0.006), vec3(0.55, 0.16, 0.03), smoothstep(0.42, 0.55, vS.y)), mt(3));
+  const band = vI.z.mul(smoothstep(0.004, 0.002, abs(vP.y.sub(0.024)))).mul(step(vP.x, 0)); col = mix(col, mix(vec3(0.33, 0.085, 0.07), vec3(0.03, 0.2, 0.5), band), mt(4));
+  m.colorNode = col; m.roughnessNode = mix(mix(float(0.78), float(0.42), collar), float(0.12), mt(3));
+  applyLampLight(m as never); return m;
+}
