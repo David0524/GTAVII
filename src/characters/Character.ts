@@ -899,7 +899,7 @@ export class Character {
 
   /** desc.overrides: shallow per-slot outfit overrides; they survive wardrobe changes */
   private applyOutfitOverrides() {
-    if (this.desc.overrides) for (const [k, v] of Object.entries(this.desc.overrides)) if (k in this.outfit && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair' && k !== 'rbGarment') {
+    if (this.desc.overrides) for (const [k, v] of Object.entries(this.desc.overrides)) if ((k in this.outfit || k === 'modelled') && k !== 'hair' && k !== 'rbHead' && k !== 'skinTone' && k !== 'headTint' && k !== 'ourHair' && k !== 'rbGarment') {
       const cur = (this.outfit as unknown as Record<string, unknown>)[k];
       (this.outfit as unknown as Record<string, unknown>)[k] = v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' ? { ...cur, ...v } : v;
     }
