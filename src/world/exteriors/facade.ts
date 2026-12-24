@@ -468,6 +468,9 @@ const LETTER_ROW: Record<number, number> = { 6: 0, 8: 0, 16: 1, 23: 2, 17: 3 };
 /** blade and wall-sign tiles (signs2 atlas row 2, eight across: 0 BAR 1 HOTEL 2 LOANS 3 SHOES 4 DRUGS 5 LUNCH 6 CLEANERS 7 DELI) by the
  *  trade of the shop below; other trades hang none. Bays with no known shop take one by position */
 const BLADE_BY_KIND: Record<number, number> = { 1: 0, 14: 2, 16: 3, 23: 4, 6: 5, 8: 5, 17: 6, 10: 6, 7: 7, 4: 7 };
+/** the boards and blades one building already shows: nobody hangs LUNCH three times on one front */
+let HUNG = new Set<string>();
+const once = (k: string): boolean => (HUNG.has(k) ? false : (HUNG.add(k), true));
 const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefined => { const kd = SLICE_KIND.get(`${spec.id}:${fI}:${i}`); return kd ? BLADE_BY_KIND[kd] : [5, 1, 4, 0, 6, 7, 3][(i * 3 + fI) % 7]; };
 /** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
  *  4 Krause Hardware 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
@@ -511,9 +514,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     const board = entries?.[i]?.board;
     const quiet = !!QUIET && b > QUIET[0] && a < QUIET[1];
     if (!quiet && (board !== undefined || (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3))) {
-      const row = board ?? fRows[(i * 3 + Math.round(L * 13)) % fRows.length], fy0 = h - 0.93, fy1 = h - 0.15;
-      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
-      k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null;
+      const j0 = (i * 3 + Math.round(L * 13)) % Math.max(1, fRows.length), row = board ?? [...fRows.slice(j0), ...fRows.slice(0, j0)].find((r) => !HUNG.has(`f${r}`)), fy0 = h - 0.93, fy1 = h - 0.15;
+      if (row !== undefined) { HUNG.add(`f${row}`); k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
+      k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null; }
     }
     if (LOD === 2) {
       const lit2 = quiet || ((i + phase) * 7) % 3 !== 1; // as the higher tiers: two bays in three open
@@ -716,7 +719,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   relief?: boolean;
 } = {}): BuildResult {
   const k = new Kit();
-  LOD = opts.lod ?? 0; RELIEF = !!opts.relief;
+  LOD = opts.lod ?? 0; RELIEF = !!opts.relief; HUNG = new Set();
   const oy = oy0 + (spec.base ?? 0) + (spec.lift ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
@@ -953,7 +956,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       for (let i = 1; i < edges.length - 1; i++) {
         const odd = i % 2 === 1;
         if (spec.blades ? !spec.blades.length || i !== 1 + (spec.phase ?? 0) % Math.max(1, edges.length - 2) : odd && (i + fIdx) % 3 !== 2) continue;
-        const t = spec.blades ? spec.blades[0] : bladeTile(spec, fIdx, i); if (t === undefined) continue;
+        const t = spec.blades ? spec.blades[0] : bladeTile(spec, fIdx, i); if (t === undefined || !once(`b${t}`)) continue;
         const c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
         k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
         k.rgb = [1, 1, 1];
@@ -972,7 +975,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
       for (let i = 1; i < edges.length - 1; i += 2) {
         if ((i + fIdx) % 3 === 2) continue;
-        const t = bladeTile(spec, fIdx, i - 1); if (t === undefined) continue;
+        const t = bladeTile(spec, fIdx, i - 1); if (t === undefined || !once(`b${t}`)) continue;
         const c = edges[i], w = 0.62, y0p = sh + 0.45, y1p = sh + 3.2;
         k.grime = 0.75; k.rgb = null; k.uvMap = (s2, y) => [t / 8 + ((s2 - (c - w / 2)) / w) * 0.125, 0.25 + ((y - y0p) / (y1p - y0p)) * 0.25];
         k.wall('signs', c - w / 2, c + w / 2, y0p, y1p, 0.012); k.uvMap = null;
