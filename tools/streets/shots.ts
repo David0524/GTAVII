@@ -1,5 +1,6 @@
 /** Street boards in the running game (High by default). Waits run on a tiny picture; each shot is then taken at full size.
  *    npx tsx tools/streets/shots.ts <dist> <out> view@HH:MM@weather,... [--gpu] [--tier=high] [--size=1280x720] [--q=extra&params]
+ *  --look='look=hdr&gi=1' takes the light the build itself sets (integration's builds since 24 Dec).
  *  --gpu = WebGPU, each frame waiting for earlier GPU work (wgpuProbe.js); default WebGL2.
  *  <out>/<name>.json holds draws, triangles, buffer and texture counts and draws by object name for that picture. */
 import { chromium } from 'playwright'; import fs from 'node:fs'; import { serve } from './serve';
@@ -22,7 +23,7 @@ try {
   if (gpu) await p.addInitScript({ path: 'tools/streets/wgpuProbe.js' });
   const states = list.split(',');
   const [v0, t0, w0] = states[0].split('@');
-  await p.goto(`${srv.base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${t0 ?? '12:30'}&timescale=0&weather=${w0 ?? 'clear'}&seed=1974&autoq=0&adaptive=0&warm=0&look=hdr&sun=1.5&daylook=1&adapt=2&gi=1&sound=0&cam=${poseOf(v0)}${opt.q ? '&' + opt.q : ''}`);
+  await p.goto(`${srv.base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${t0 ?? '12:30'}&timescale=0&weather=${w0 ?? 'clear'}&seed=1974&autoq=0&adaptive=0&warm=0&${opt.look ?? 'look=hdr&sun=1.5&daylook=1&adapt=2&gi=1'}&sound=0&cam=${poseOf(v0)}${opt.q ? '&' + opt.q : ''}`);
   await p.waitForFunction('window.__T74');
   await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
   await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`);
