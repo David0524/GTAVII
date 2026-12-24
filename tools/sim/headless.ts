@@ -21,7 +21,7 @@ import { RemoteSimulation, serveSimulation, portPair } from '../../src/sim/remot
 import { Simulation, SIM_DT, heroDoorsFromIndex } from '../../src/sim/index.ts';
 import { readChunk, GroundKind } from '../../src/shared/chunkFormat.ts';
 import { CHUNK_SIZE } from '../../src/shared/geo.ts';
-import { edgeDistance } from '../../src/shared/bounds.ts';
+import { simEdge as edgeDistance } from '../../src/sim/simBounds.ts';
 import { pointInPolygon, projectOnPoly, sampleAt } from '../../src/sim/geom.ts';
 /** SIM_HZ=20: the whole gate at Low's proposed 20 Hz step (perf's 15x lever 4) */
 const SIM_HZ = +(process.env.SIM_HZ ?? 30);

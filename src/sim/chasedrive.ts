@@ -80,13 +80,21 @@ export function startChase(S: SimCore, v: Vehicle, level: ChaseLevel, temper: nu
 export function chaseCanTurn(S: SimCore, v: Vehicle): boolean {
   const D = v.chase!; return S.net.g.links[v.link].kind === LinkKind.Lane && S.net.len[v.link] - v.s > 3 + Math.max(0, v.v) * 0.75 && !D.leaving;
 }
+/** A new path only if the car stands on it where it stood: in the middle of a junction there may be no such place, and it jumped 2-3 m to and fro. */
+const old = { links: [] as number[], pts: [] as number[], cum: [] as number[], at: [] as number[], s: 0, lat: 0, latT: 0 };
+const copy = (a: number[], b: number[]) => { a.length = b.length; for (let k = 0; k < b.length; k++) a[k] = b[k]; };
+function keep(D: ChaseDrive) { copy(old.links, D.links); copy(old.pts, D.pts); copy(old.cum, D.cum); copy(old.at, D.at); old.s = D.s; old.lat = D.lat; old.latT = D.latT; }
+function moved(D: ChaseDrive, x: number, z: number): boolean {
+  poseAt(D, D.s, o); if (hyp(o[0] - o[3] * D.lat - x, o[1] + o[2] * D.lat - z) < 0.35) return false;
+  copy(D.links, old.links); copy(D.pts, old.pts); copy(D.cum, old.cum); copy(D.at, old.at); D.s = old.s; D.lat = old.lat; D.latT = old.latT; return true;
+}
 /** The way out of this block (a connector from any of its lanes). */
 export function chaseTurn(S: SimCore, v: Vehicle, conn: number) {
   const D = v.chase!, net = S.net; if (conn < 0 || net.g.links[v.link].kind !== LinkKind.Lane) return;
   const src = S.srcLane[conn]; if (D.links[linkIndex(D, D.s) + 1] === conn && src === v.link) return;
   poseAt(D, D.s, o); const x = o[0] - o[3] * D.lat, z = o[1] + o[2] * D.lat, off = D.latT - D.lat;
-  D.links.length = D.pts.length = D.cum.length = D.at.length = 0; push(S, D, src);
-  project(D, x, z, -1, Infinity, o); D.s = o[0]; D.lat = o[1]; D.latT = D.lat + off;
+  keep(D); D.links.length = D.pts.length = D.cum.length = D.at.length = 0; push(S, D, src);
+  project(D, x, z, -1, Infinity, o); D.s = o[0]; D.lat = o[1]; D.latT = D.lat + off; if (moved(D, x, z)) return;
   push(S, D, conn); push(S, D, net.g.links[conn].next[0]); v.link = src; v.s = D.s;
 }
 /** The corner the one it's after just took: the way through this junction that passes nearest them. Even a few metres into
@@ -97,8 +105,8 @@ export function chaseFollow(S: SimCore, v: Vehicle, tx: number, tz: number): boo
   let best = -1, bd = 4; for (const l of net.groups.get(net.g.links[src].group) ?? []) for (const c of net.g.links[l].next) { const P = net.g.links[c].pts; for (let k = 2; k < P.length; k += 2) { const d = hyp(P[k] - tx, P[k + 1] - tz); if (d < bd) { bd = d; best = c; } } }
   if (best < 0) return false; if (net.g.links[D.links[on ? i : i + 1] ?? best]?.next[0] === net.g.links[best].next[0]) return true;
   const L = S.srcLane[best], off = D.latT - D.lat; poseAt(D, D.s, o); const x = o[0] - o[3] * D.lat, z = o[1] + o[2] * D.lat;
-  D.links.length = D.pts.length = D.cum.length = D.at.length = 0; push(S, D, L); push(S, D, best); push(S, D, net.g.links[best].next[0]);
-  project(D, x, z, -1, Infinity, o); D.s = o[0]; D.lat = o[1]; D.latT = D.lat + off; const j = linkIndex(D, D.s); v.link = D.links[j]; v.s = D.s - D.at[j]; D.planT = 0;
+  keep(D); D.links.length = D.pts.length = D.cum.length = D.at.length = 0; push(S, D, L); push(S, D, best); push(S, D, net.g.links[best].next[0]);
+  project(D, x, z, -1, Infinity, o); D.s = o[0]; D.lat = o[1]; D.latT = D.lat + off; if (moved(D, x, z)) return true; const j = linkIndex(D, D.s); v.link = D.links[j]; v.s = D.s - D.at[j]; D.planT = 0;
   return true;
 }
 /** Back to ordinary driving, as soon as it's in a lane with room. */

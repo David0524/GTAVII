@@ -197,7 +197,7 @@ export interface Stats {
 
 export interface SimCore {
   net: Network; rng: Rng; reg: ArchetypeRegistry;
-  t: number; minute: number; weather: 'clear' | 'overcast' | 'rain'; /** how hard it's raining, 0..1 (0.7: ordinary rain) */ rain: number;
+  t: number; minute: number; /** 0 = Sunday (Simulation.setDay) */ dow: number; weather: 'clear' | 'overcast' | 'rain'; /** how hard it's raining, 0..1 (0.7: ordinary rain) */ rain: number;
   vehicles: Vehicle[]; peds: Ped[];
   occ: Vehicle[][]; occDirty: number[];
   pGrid: AgentGrid; vGrid: AgentGrid;
