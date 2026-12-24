@@ -36,6 +36,7 @@ test('out of the elevator into a corridor: the lens looks along it, not from ins
   const doors = rays([[-9, 0.6, 9, 1], [-9, -1.2, 9, -0.9]]), y = arrivalYaw(doors, O, 0); // he faces -z, the doors 0.6 m behind him, the far wall 0.9 m before him
   const arm = doors(0, 0, 0, Math.sin(y), 0, Math.cos(y), 3) ?? 3; assert.ok(arm > 1.7, `arm ${arm} at ${y.toFixed(2)}`); assert.ok(Math.abs(y) < 2.1);
   assert.equal(arrivalYaw(rays([]), O, 0.7), 0.7, 'in the open: the way he faces');
+  const post = rays([[-1.3, 1.6, -0.5, 2.4]]), q = arrivalYaw(post, O, 0); assert.ok(Math.abs(q) > 0.1 && Math.abs(q) < 1.3, `a column beside the lens: turned ${q}`);
 });
 
 test('somebody speaks to him in his car: the camera has the speaker in clear sight, near enough to know him, and the car is not in between', async () => {

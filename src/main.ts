@@ -562,7 +562,7 @@ async function main() {
     return { ready, progress: Math.min(1, progress) };
   };
   let standInSeen = false, standInPhotoHidden = false;
-  let lastUiState: string | null = null;
+  let lastUiState: string | null = null, handOver = '';
   /** spawnAsync (characters a66c3eba): the build runs in stages, each its own task, instead of one ~190 ms frame; the
    *  character joins the scene only when complete. Older factories: the sync spawn. Aborting disposes a build in flight. */
   type Spawned = Awaited<ReturnType<CharacterFactory['spawnAsync']>>;
@@ -2106,6 +2106,10 @@ async function main() {
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
+    // where the film will hand over: the lens of play is put there now, so that a last shot can land on it (a post stood in the first picture of the game)
+    if (ui.state === 'cutscene' && mode === 'onfoot' && !driving?.driving && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) {
+      const key = `${player.pos.x.toFixed(1)},${player.pos.z.toFixed(1)},${player.heading.toFixed(1)}`; if (key !== handOver) { handOver = key; orbit.snap(player.pos, arrivalYaw(aroundHim, player.pos, player.heading)); orbit.update(1 / 60, player.pos, { ...player.loco(), aiming: false }); }
+    } else if (ui.state !== 'cutscene') handOver = '';
     if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
     lastUiState = ui.state;
     // the stand-in capsule must never be on screen in play (castReady holds the card); report it once if it is
