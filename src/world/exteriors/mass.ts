@@ -13,7 +13,9 @@ import { letters } from './props';
 type P2 = [number, number];
 export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
-export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** blocks another front draws: they only hide the walls against them */ others?: Mass[] }
+export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** blocks another front draws: they only hide the walls against them */ others?: Mass[]; /** share of lit windows after dark (0.13 if not given; 0.2 for curtain walls); near 0 for a closed building */ lit?: number }
+/** the building in hand's own share of lit windows */
+let LATE: number | undefined;
 
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const area = (r: P2[]) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
@@ -67,7 +69,7 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
   const ww = kind === 'curtain' ? bw - 0.12 : kind === 'deco' ? Math.min(1.45, bw * 0.5) : kind === 'campanile' ? Math.min(1.15, bw * 0.62) : Math.min(2.1, bw * 0.6), sill = kind === 'curtain' ? 0.75 : 0.85, wh = kind === 'curtain' ? st - 0.85 : kind === 'office' ? 2.2 : 1.95;
   const first = Math.ceil((w.from + 0.2) / st), last = Math.floor((top - 0.9) / st) - 1; // whole storeys between the roofs
   const small = L < 1.8, glass = (i: number, c: number, y: number, d: number) => { // one pane, its room packed as everywhere
-    const q = h(100 + i * 37 + c * 7); k.rgb = glassRGB(q < (kind === 'curtain' ? 0.2 : 0.13), fract(q * 91.7), ww / 2, kind !== 'curtain' && fract(q * 13.1) < 0.45 ? wh * (0.35 + fract(q * 5.3) * 0.5) : 99, kind === 'curtain' ? 0 : wh);
+    const q = h(100 + i * 37 + c * 7); k.rgb = glassRGB(q < (LATE ?? (kind === 'curtain' ? 0.2 : 0.13)), fract(q * 91.7), ww / 2, kind !== 'curtain' && fract(q * 13.1) < 0.45 ? wh * (0.35 + fract(q * 5.3) * 0.5) : 99, kind === 'curtain' ? 0 : wh);
     const s = margin + (c + 0.5) * bw; k.uvMap = (s2, yy) => [s2 - s, yy - y]; k.wall('glass', s - ww / 2, s + ww / 2, y, y + wh, d); k.rgb = null; k.uvMap = null;
   };
   const soot = (a: number, b: number, y: number, len: number, str: number) => { if (b - a < 0.15 || len < 0.2) return; k.rgb = [str, b - a, fract(a * 0.37 + y * 0.11)]; k.uvMap = (s, yy) => [(s - a) / (b - a), (y - yy) / len]; k.wall('streak', a, b, y - len, y, 0.006); k.rgb = null; k.uvMap = null; };
@@ -102,7 +104,7 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
     for (let i = Math.ceil(g / st + 0.1); i <= last && i * st < DEEP; i++) {
       const y1 = (i + 1) * st, hs = Array.from({ length: nb }, (_, c) => { const s = margin + (c + 0.5) * bw; return { s0: s - ww / 2, s1: s + ww / 2, y0: i * st + sill, y1: i * st + sill + wh, arch: false }; });
       k.grime = 0.95; wallWithHoles(k, RU, 0, L, yl, y1, hs); yl = y1;
-      hs.forEach((o, c) => { const q = h(100 + i * 37 + c * 7); k.grime = 0.9; opening(k, o, 0.28, RU, { lit: q < 0.13, seed: fract(q * 91.7), blind: fract(q * 13.1) < 0.45 ? 0.4 : 0, ac: fract(q * 7.7) < 0.1, streak: 0 }, i * st);
+      hs.forEach((o, c) => { const q = h(100 + i * 37 + c * 7); k.grime = 0.9; opening(k, o, 0.28, RU, { lit: q < (LATE ?? 0.13), seed: fract(q * 91.7), blind: fract(q * 13.1) < 0.45 ? 0.4 : 0, ac: fract(q * 7.7) < 0.1, streak: 0 }, i * st);
         k.grime = 0.95; k.box(LIME, o.s0 - 0.12, o.s1 + 0.12, o.y0 - 0.16, o.y0, 0, 0.13, ['back'], 1, 0.4); soot(o.s0 - 0.1, o.s1 + 0.1, o.y0 - 0.16, Math.min(1.5, o.y0 - 0.16 - (i * st - (st - sill - wh))), 0.55 + q * 0.4); }); // rain washes the sill's dirt down
     }
     // a belt closing the jointed base, and the soot each ledge keeps dry under it
@@ -177,7 +179,7 @@ export function loggiaAndClock(k: Kit, L: number, top: number, lod: 0 | 1 | 2) {
 }
 
 export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
-  const S = spec.mass!; let n = 0;
+  const S = spec.mass!; let n = 0; LATE = S.lit;
   k.heightGrime = (y) => (y < 2.4 ? 0.7 + 0.125 * Math.max(0, y) : 1); // the street's splash and hands
   for (const m of S.masses) {
     for (const w0 of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
