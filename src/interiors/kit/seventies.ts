@@ -5,7 +5,7 @@
  */
 import PAPERS from '../../../content/room_papers.json';
 import type { Kit } from './Kit';
-import { M, tint, type Mat } from './materials';
+import { M, Pat, tint, type Mat } from './materials';
 type V3 = [number, number, number];
 export interface Fr { x: number; z: number; yaw: number }
 const at = (f: Fr, x: number, z: number): [number, number] => { const c = Math.cos(f.yaw), s = Math.sin(f.yaw); return [f.x + x * c + z * s, f.z - x * s + z * c]; };
@@ -61,11 +61,12 @@ export function shadeLamp(k: Kit, x: number, y: number, z: number, glaze: Mat, l
 
 /** A banker's lamp: weighted brass foot, a stem with a pull chain, a trough of green cased glass, white inside. Glass runs along z */
 export function bankersLamp(k: Kit, x: number, y: number, z: number, toward: 1 | -1, lit = 1) {
-  const br = tint(M.chrome, '#a88450'), L = 0.155, N = 9, ring = (r: number, yy: number): V3[] => Array.from({ length: 18 }, (_, j) => { const a = (j / 18) * Math.PI * 2; return [x + Math.cos(a) * r, yy, z + Math.sin(a) * r * 1.3]; });
+  const br = tint(M.chrome, '#a88450'), L = 0.155, N = 22, CASED: Mat = { ...tint(M.glass, '#3f9a5c'), pat: Pat.Bottle, p: 0 },   // green glass over white: dark and glossy from outside
+    ring = (r: number, yy: number): V3[] => Array.from({ length: 18 }, (_, j) => { const a = (j / 18) * Math.PI * 2; return [x + Math.cos(a) * r, yy, z + Math.sin(a) * r * 1.3]; });
   k.loft([ring(0.072, y), ring(0.074, y + 0.012), ring(0.05, y + 0.024), ring(0.018, y + 0.034), ring(0.008, y + 0.06)], br, { metres: true, flip: true }); k.tube([x, y + 0.05, z], [x, y + 0.3, z], 0.007, br, 8); k.tube([x, y + 0.29, z - 0.07], [x, y + 0.29, z + 0.07], 0.006, br, 6);
   const cx = x + toward * 0.035, cy = y + 0.235, prof = (R0: number) => Array.from({ length: N + 1 }, (_, i): [number, number] => { const a = Math.PI * (0.02 + 0.8 * (i / N)); return [cx + toward * Math.cos(a) * R0, cy + Math.sin(a) * R0 * 0.95]; });
-  for (const [R0, m, out] of [[0.078, tint(M.bulb, '#2f7a48', { e: 0.42 * lit }), 1], [0.0745, tint(M.bulb, '#fff0d0', { e: 1.5 * lit }), -1]] as [number, Mat, number][]) { const p = prof(R0); k.surface(N, 1, (i, j) => [p[i][0], p[i][1], z - L + j * 2 * L], [cx, out > 0 ? y + 2 : cy - 0.01, z], m); }
-  for (const s of [-1, 1]) { const p = prof(0.078); for (let i = 0; i < N; i++) k.surface(1, 1, (a, b) => (b ? [cx, cy + 0.004, z + s * L] : [p[i + a][0], p[i + a][1], z + s * L]), [cx, cy, z + s * 2], tint(M.bulb, '#2f7a48', { e: 0.3 * lit })); }
+  for (const [R0, m, out] of [[0.078, CASED, 1], [0.0745, tint(M.bulb, '#fff0d0', { e: 1.5 * lit }), -1]] as [number, Mat, number][]) { const p = prof(R0); k.surface(N, 8, (i, j) => { const t = (j / 8) * 2 - 1, e = 1 - 0.1 * Math.pow(Math.abs(t), 6); return [cx + (p[i][0] - cx) * e, cy + (p[i][1] - cy) * e, z + t * L]; }, [cx, out > 0 ? y + 2 : cy - 0.01, z], m); }
+  for (const s of [-1, 1]) { const p = prof(0.0702); for (let i = 0; i < N; i++) k.surface(1, 1, (a, b) => (b ? [cx, cy + 0.004, z + s * L] : [p[i + a][0], p[i + a][1], z + s * L]), [cx, cy, z + s * 2], CASED); }
   k.tube([x + toward * 0.02, y + 0.23, z + 0.05], [x + toward * 0.02, y + 0.17, z + 0.05], 0.0015, br, 4); k.tube([x + toward * 0.02, y + 0.17, z + 0.05], [x + toward * 0.02, y + 0.16, z + 0.05], 0.004, br, 6);
 }
 
