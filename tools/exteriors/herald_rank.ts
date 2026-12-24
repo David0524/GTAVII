@@ -1,12 +1,12 @@
 /** Which plain buildings does a player in the Herald Square and Penn area see most? rowrank.ts's method over this area's walks.
- *    npx tsx tools/exteriors/herald_rank.ts [count] [walk,walk…]   score = roughly the solid angle a building's walls fill, summed over eye points */
+ *    [WALKS=other_area.json] npx tsx tools/exteriors/herald_rank.ts [count] [walk,walk…]   score = roughly the solid angle a building's walls fill, summed over eye points */
 import fs from 'node:fs'; import { readChunk } from '../../src/shared/chunkFormat'; import { HERO_BUILDINGS } from '../../src/world/exteriors/buildings';
 const HERO = new Set(Object.values(HERO_BUILDINGS).map((b) => b.gameId)), N = +(process.argv[2] ?? 60), only = process.argv[3]?.split(',');
 const dir = 'public/data/chunks/', D = fs.readdirSync(dir).filter((f) => /^-?\d+_-?\d+\.bin$/.test(f)).map((f) => { const u = fs.readFileSync(dir + f); return readChunk(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer); }).filter((d) => d.i >= -7 && d.i <= 1 && d.j >= -7 && d.j <= 0);
 export const B = D.flatMap((d) => d.buildings.filter((b) => b.minHeight < 3).map((b) => ({ id: b.id, h: b.height, year: b.year, style: b.style, w: Array.from(b.rings[0], (v, i) => v + ((i % 2 ? d.j : d.i) + 0.5) * 200) })));
 const G = D.flatMap((d) => d.ground.map((g) => ({ k: g.kind as number, w: Array.from(g.rings[0], (v, i) => v + ((i % 2 ? d.j : d.i) + 0.5) * 200) })));
 /** [x0, z0, x1, z1, eye points, weight]: both sidewalks and the crossings; weights follow the missions (shoebox, hack, the march, lunch counter, Penn) */
-const WALKS: Record<string, number[][]> = {
+const WALKS: Record<string, number[][]> = process.env.WALKS ? JSON.parse(fs.readFileSync(process.env.WALKS, 'utf8')) : {
   herald: [[-352, -985, -350, -835, 9, 3], [-306, -985, -308, -835, 9, 3], [-345, -921, -300, -894, 4, 3], [-330, -870, -330, -850, 2, 3]],
   w34: [[-360, -921, -590, -921, 12, 2], [-360, -894, -590, -894, 12, 2], [-620, -921, -865, -921, 9, 1.5], [-620, -894, -865, -894, 9, 1.5]],
   penn: [[-618, -985, -618, -640, 14, 2.5], [-593, -985, -593, -640, 14, 2.5], [-891, -920, -891, -640, 8, 1.5], [-868, -920, -868, -640, 8, 1.5], [-620, -833, -860, -833, 7, 1.2], [-620, -656, -860, -656, 7, 1.2], [-590, -745, -360, -745, 7, 1]],
