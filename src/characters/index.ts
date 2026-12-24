@@ -172,8 +172,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     if (opts.eagerHeads) await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(leadHead(n)); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
     return { heads, leadHeads };
   })();
-  // modelled garment kits (Medium: the half-size textures; Low keeps our pieces). Up front: the crowd kits' geometry only
-  // (crowd templates and near peds draw them vertex-coloured). The textured kits load on demand (build/rbGarment.ts
+  // modelled garment kits (Medium: the half-size textures; Low keeps our pieces). Nothing up front: the crowd's worker
+  // fetches each kit's shape when the first person who wears it is built (build/kitShape.ts). The textured kits load on demand (build/rbGarment.ts
   // requestKit/ensureKits): when a lead or cast member is loaded (ensureCastHeads), before a spawnAsync build, or on a
   // build's first ask. All 14 were loaded and uploaded at init, ~95 MB of compressed maps on High (9.4 texture blocker).
   // Kits no character draws stay loaded up to a tier-sized pool, then are evicted (least recently released first).
@@ -184,7 +184,6 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const [ix, ktx2] = await Promise.all([ixP, ktx2P]);
       return loadGarment(base + 'rbg/', id, { quality: opts.quality, renderer: ktx2 && opts.renderer ? opts.renderer : undefined, ktx2: ix.garments.find((g) => g.id === id)?.ktx2 });
     }, opts.eagerHeads ? Infinity : KIT_POOL[opts.quality] ?? 4); // (test pages: every kit stays)
-    await Promise.all(CROWD_KITS.map((id) => loadGarmentData(base + 'rbg/', id).catch((e) => console.warn('characters: kit', id, e))));
     // test pages keep the old up-front load
     if (opts.eagerHeads) await ensureKits([...CROWD_KITS, ...Object.values(HEROES).flatMap((f) => Object.values(f().wardrobeSets ?? {}).map((set) => set(1).modelled?.id))]);
   })();

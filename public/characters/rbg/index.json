@@ -582,8 +582,8 @@
    "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_slacks",
    "kind": "mh",
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 278172,
-   "tris": 6394,
+   "bytes": 276264,
+   "tris": 6236,
    "ktx2": [
     "c",
     "n",

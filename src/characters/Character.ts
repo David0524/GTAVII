@@ -4,6 +4,7 @@
  * Position is owned by the engine (Rapier controller): set `object.position` each frame and
  * call setLocomotion() with the controller's velocity; the character turns to `heading`.
  */
+import type { Look } from './render/perObject';
 import { dutyBelt } from './build/dutyBelt';
 import { shellCardsSteps } from './build/shellCards';
 import { stageTag, tag } from './slice';
@@ -885,7 +886,7 @@ export class Character {
     if (this.desc.cine && this.faceOn && this.faceFor !== this.faceOn.mesh) this.setFace(this.faceActor?.input ?? {});
     if (this.faceActor && this.faceRig && this.faceFor === this.faceOn?.mesh) {
       const w = this.faceActor.update(dt, [this.bones[JI.eye_l], this.bones[JI.eye_r]]); this.faceRig.set(w);
-      const o = (this.faceOn!.mesh.material as THREE.Material).userData.mouthOpen as { value: number } | undefined; if (o) o.value = Math.min(1, Math.max(0, ((w.jawOpen ?? 0) + 0.5 * ((w.mouthLowerDown_L ?? 0) + (w.mouthUpperUp_L ?? 0)) + 0.35 * (w.mouthFunnel ?? 0) + 0.3 * Math.max(0, (w.mouthSmile_L ?? 0) - 0.4) - 0.04) / 0.16)); // how far the lips part: the light the teeth get
+      const o = this.faceOn!.mesh.userData.look as Look | undefined; if (o) o.mouth = Math.min(1, Math.max(0, ((w.jawOpen ?? 0) + 0.5 * ((w.mouthLowerDown_L ?? 0) + (w.mouthUpperUp_L ?? 0)) + 0.35 * (w.mouthFunnel ?? 0) + 0.3 * Math.max(0, (w.mouthSmile_L ?? 0) - 0.4) - 0.04) / 0.16)); // how far the lips part: the light the teeth get
     }
   }
   /**

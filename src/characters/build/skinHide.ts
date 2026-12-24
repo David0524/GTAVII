@@ -113,6 +113,15 @@ let c = 0; for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz],
       const gap = wrist ? WRIST_GAP : COLLAR_GAP, d = inmost(x, y, z, N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); if (d < gap || (wrist && y < hands[2][1] + 0.1 && d < 0.045)) deep.set(v, (wrist && y < hands[2][1] + 0.1 ? 0.022 : Math.min(wrist ? 0.03 : 0.02, gap - d)) * (wrist ? 1 : Math.min(1, (nj + 0.045 - y) / 0.03, kit!.seam ? (kit!.seam(x, z) - 0.02 - y) / 0.02 : 1)));
     }
     for (const [v, d] of deep) for (let k = 0; k < 3; k++) main.position[v * 3 + k] -= N[v * 3 + k] * d;
+    // inside the cuff the wrist keeps to the forearm, as the cuff does: a bent hand pushed its heel through the sleeve
+    for (const [s, fore, hand] of [[0, JI.lowerarm_l, JI.hand_l], [1, JI.lowerarm_r, JI.hand_r]] as const) {
+      const h = hands[s], f = [joints[fore * 3], joints[fore * 3 + 1] + up, joints[fore * 3 + 2]], L = Math.hypot(h[0] - f[0], h[1] - f[1], h[2] - f[2]), D = [0, 1, 2].map((k) => (h[k] - f[k]) / L);
+      for (const v of deep.keys()) {
+        const t = (P[v * 3] - h[0]) * D[0] + (P[v * 3 + 1] - h[1]) * D[1] + (P[v * 3 + 2] - h[2]) * D[2]; if (Math.abs(t) > 0.08 || Math.hypot(P[v * 3] - h[0], P[v * 3 + 1] - h[1], P[v * 3 + 2] - h[2]) > 0.09) continue;
+        const k = Math.min(1, Math.max(0, (0.055 - t) / 0.025)), J = main.skinIndex, W = main.skinWeight; let a = -1, b = -1; for (let c = 0; c < 4; c++) { if (J[v * 4 + c] === hand && W[v * 4 + c]) a = c; if (J[v * 4 + c] === fore) b = c; }
+        if (a < 0 || !k) continue; if (b < 0) { b = [0, 1, 2, 3].find((c) => !W[v * 4 + c]) ?? -1; if (b < 0) continue; J[v * 4 + b] = fore; } const w = W[v * 4 + a] * k; W[v * 4 + a] -= w; W[v * 4 + b] += w;
+      }
+    }
   }
   for (const v of tuck) for (let k = 0; k < 3; k++) main.position[v * 3 + k] -= N[v * 3 + k] * 0.022;
   // what is covered and still drawn moves with its cover, so no pose brings it through (garmentFit.ts mixWeights)

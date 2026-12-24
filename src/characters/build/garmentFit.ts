@@ -2,6 +2,7 @@
  * Modelled-garment fitting, pure math (no three.js): runs on the main thread, in workers and in Node
  * tools. See build/rbGarment.ts for loading and drawing.
  */
+import { cuffsToForearm, roundCuffs } from './cuffs';
 import { SLICE_MS, runToEnd, tag } from '../slice';
 import { JOINT_INDEX as JI, JOINTS } from '../rig';
 
@@ -257,6 +258,7 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
     Q[v * 3 + ax] = x;
   } }
   if (g.hung) {
+    if (!OLD_CUFFS) { cuffsToForearm(g); roundCuffs(g, Q, body.joints); }
     // the kits are cut with straight trousers; a wider leg opens from the knee to the hem (the reach of LEG and the cut above)
     const open = ((style.flare ?? 0.003) - 0.003 + (style.legEase ?? 0)) * 0.68;
     if (open > 1e-4 && !style.skirt) for (const [calf, foot] of [[JI.calf_l, JI.foot_l], [JI.calf_r, JI.foot_r]]) {
@@ -616,7 +618,7 @@ export function mixWeights(sj: Uint8Array | Uint16Array, sw: Float32Array, v: nu
   for (let e = 0; e < 3; e++) for (let c = 0; c < 4; c++) { const w = srcW[tri[e] * 4 + c] * scale * at[e] * k; if (w > 0) m.set(srcJ[tri[e] * 4 + c], (m.get(srcJ[tri[e] * 4 + c]) ?? 0) + w); }
   const top = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), tot = top.reduce((a, x) => a + x[1], 0) || 1; for (let c = 0; c < 4; c++) { sj[v * 4 + c] = top[c]?.[0] ?? 0; sw[v * 4 + c] = (top[c]?.[1] ?? 0) / tot; }
 }
-const NONE: number[] = [];
+const NONE: number[] = [], OLD_CUFFS = typeof location !== 'undefined' && location.search.includes('oldcuffs');
 
 /** Layering across a kit's pieces (waist and hips, below maxY): where a piece was under another in the source (smaller binding offset than the
  *  nearest vertex of a different tint slot within 2.5 cm) but this body's fit put it outside, push it back in along the body

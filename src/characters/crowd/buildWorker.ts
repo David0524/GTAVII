@@ -16,17 +16,20 @@ import { lin } from '../build/garments';
 import type { GarmentAsset } from '../build/garmentFit';
 import { AnimLibrary } from '../anim/AnimLibrary';
 import { registerAuthored } from '../anim/authored';
-import { computeTemplate } from './templateBuild';
+import { kitShape, loadKitShape } from '../build/kitShape';
+import { computeTemplate, templateKit } from './templateBuild';
 import { prepareLod } from './lodPrep';
 
-/** modelled garment kits (geometry only) posted once by the main thread ({type:'kits'}) */
-const kits = new Map<string, GarmentAsset>();
+/** where the clothing kits lie ({type:'kits', base}); each one's shape is fetched here when the first person who wears it is built. Null: no kits (Low) */
+let kitBase: string | null = null;
+/** the kit's shape, loaded if need be; undefined: none, or its load failed (that person is dressed in our own pieces) */
+const kitOf = async (id: string | null | undefined, soon: boolean): Promise<GarmentAsset | undefined> => (!id || !kitBase ? undefined : kitShape(id) ?? await loadKitShape(kitBase, id, soon ? 'high' : 'low').catch((e) => { console.warn('characters: kit', id, e); return undefined; }));
 
 let model: BodyModel | null = null, initError: string | null = null;
 let lib: AnimLibrary | null = null;
 self.onmessage = async (e: MessageEvent) => {
   const m = e.data;
-  if (m.type === 'kits') { for (const g of m.kits as GarmentAsset[]) kits.set(g.meta.id, g); return; }
+  if (m.type === 'kits') { kitBase = m.base; return; }
   if (m.type === 'init') { if (m.strands === false) setStrandLod(false); if (m.cards === false) setCardHair(false); try { model = await BodyModel.load(m.url); } catch (err) { initError = `body model: ${(err as Error)?.message ?? err}`; return; } (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
   if (m.type === 'anims') {
     try {
@@ -38,8 +41,8 @@ self.onmessage = async (e: MessageEvent) => {
   if (m.type === 'template') {
     // wait for the body and the animation library (messages may arrive before they finish loading)
     while (!model || !lib) await new Promise((r) => setTimeout(r, 20));
-    const t0 = performance.now();
-    const result = computeTemplate(model, lib, m.spec, (id) => kits.get(id));
+    const kit = await kitOf(templateKit(m.spec), !!m.soon), t0 = performance.now();
+    const result = computeTemplate(model, lib, m.spec, () => kit);
     // merge the hair and simplify here, off the main thread (lodPrep)
     let simplified = 0;
     if (m.lodp) for (let k = 0; k < result.lods.length; k++) {
@@ -81,7 +84,7 @@ self.onmessage = async (e: MessageEvent) => {
     const shape = model.evaluate({ ...appearance.body, ...(m.head ? { headOwn: 1 } : {}), stature: appearance.stature });
     // a Rocketbox or ICT head (near ring, Medium+; ICT: packed, our neck kept, see Character.build): assemble headless and return what the main thread needs to fit it
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
-    const kc = kits.size ? kitFor(outfit, appearance.sex, m.seed) : null, kg = kc ? kits.get(kc.id) : undefined;
+    const kc = kitBase ? kitFor(outfit, appearance.sex, m.seed) : null, kg = await kitOf(kc?.id, true);
     const kit = kc && kg ? { kit: { g: kg, lod: m.lod, keep: kc.keep, style: kc.style, colour: (slot: number): [number, number, number] | null => {
       const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? outfit.tie : null;
       return f ? lin(f.color) : null;

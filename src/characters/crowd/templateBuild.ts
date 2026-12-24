@@ -18,6 +18,12 @@ import type { GarmentAsset } from '../build/garmentFit';
 
 export interface TemplateSpec { i: number; seed: number; kind: string; ctx: Record<string, unknown>; police: boolean; actions: number; kits: boolean }
 
+/** the kit this template's clothes need, so it can be loaded before computeTemplate asks for it */
+export function templateKit(s: TemplateSpec): string | null {
+  if (!s.kits) return null; const a = generateAppearance(s.seed, s.police ? { minAge: 24, maxAge: 55 } : {});
+  return kitFor(generateOutfit(s.seed ^ 0x5bd1e995, { sex: a.sex, age: a.age, ...(s.ctx as object) }), a.sex, s.seed)?.id ?? null;
+}
+
 export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSpec, kitData: (id: string) => GarmentAsset | undefined) {
   const app0 = generateAppearance(s.seed, s.police ? { minAge: 24, maxAge: 55 } : {});
   const outfit = generateOutfit(s.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, ...(s.ctx as object) }), appearance = dutyFit(app0, outfit.uniform);
