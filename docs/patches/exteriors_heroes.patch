@@ -1,500 +1,433 @@
+diff --git a/src/main.ts b/src/main.ts
+index 5004cca44..dbcc18802 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1977,7 +1977,7 @@ async function main() {
+     prof.mark('player+physics+gameplay');
+     director.update(dt);
+     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
+-    world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position);
++    world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position, camera);
+     // drop chunk vertex arrays three.js keeps after upload (World.releaseUploaded; ~250 MB at minute 1 on Low)
+     if ((releaseT -= dt) <= 0) { releaseT = 1; const A = (renderer as unknown as { _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown } })._attributes;
+       // hidden lods and unread attributes: uploaded here (AttributeType VERTEX 1 / INDEX 2), so their CPU copies go too
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index a301fef14..d4d2e266b 100644
+index 720a67fd8..84788f3de 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
-@@ -15,7 +15,11 @@ import * as THREE from 'three/webgpu';
- import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
- import { EXT_MATS, extAtlas } from './exteriors/materials';
- import { buildExtMaterial } from './exteriors/nodes';
-+import { mergeHeroes, type MergedHeroes } from './exteriors/heroMerge';
- import type { Arrays, MatKey } from './exteriors/kit';
-+import { placedGroups, buildPlacedProps } from './exteriors/props';
-+import { heightAt, loadTerrain } from '../shared/terrain';
-+import { facadeUniforms } from '../render/FacadeMaterial';
+@@ -21,13 +21,17 @@ import { placedGroups, buildPlacedProps } from './exteriors/props';
+ import { heightAt, loadTerrain } from '../shared/terrain';
+ import { facadeUniforms } from '../render/FacadeMaterial';
  import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
- import { SHADOW_ONLY_LAYER } from '../render/warmup';
+-import { SHADOW_ONLY_LAYER } from '../render/warmup';
++import * as LAYERS from '../render/warmup';
  import type { HeroCut, Rect } from './heroCut';
-@@ -36,9 +40,9 @@ export interface HeroHost {
-   base: string; // data/ url base
- }
+-import type { HeroJob, HeroResult } from './heroWorker';
++import type { CastArrays, HeroCast, HeroJob, HeroResult } from './heroWorker';
+ import { loadReport } from '../engine/debug/LoadReport';
+ import { WALLS, wetWall } from '../render/wetSurfaces';
  
--/** hero parts that cast nothing (exteriors 2026-12-23): glass and lettering; printed faces flush on a wall or on a solid
-+/** hero parts that cast nothing (exteriors 2026-12-23): clear glass and lettering (opaque panes cast, or the sun comes out the other side); printed faces flush on a wall or on a solid
-  *  box that casts (fascia, signs, papers); 12 mm louvres and comb wires under a shadow texel (wire, spikes) */
--const NO_CAST = new Set<string>(['glass', 'shopglass', 'clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
-+const NO_CAST = new Set<string>(['clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes', 'clockhand']);
- 
- /** The slice's road-dressing box (exteriors' board rig), world x0, x1, z0, z1. */
- export const ROAD_BBOX: [number, number, number, number] = [-130, 175, -135, 75];
-@@ -49,15 +53,31 @@ export function heroCuts(): HeroCut[] {
-   const out: HeroCut[] = [];
-   for (const [id, parts] of Object.entries(HERO_GROUPS)) {
-     const spec = HERO_BUILDINGS[parts[0]]; if (!spec) continue;
-+    // a row (exteriors' ROWS) is several houses side by side: cut every ground-level part's walls, not only the first's
-+    const fs = parts.filter((p) => !HERO_BUILDINGS[p].base).flatMap((p) => HERO_BUILDINGS[p].faces);
+ /* eslint-disable @typescript-eslint/no-explicit-any */
++const { SHADOW_ONLY_LAYER } = LAYERS;
++/** engine's split shadow layers (after 9.4): the nearest cascade sees the first, the ones beyond the second. Without them the casters stay on
++ *  SHADOW_ONLY_LAYER and every cascade sees all of them, which is cheap enough too */
++const NEAR_LAYER = (LAYERS as Record<string, unknown>).SHADOW_NEAR_LAYER as number | undefined, FAR_LAYER = (LAYERS as Record<string, unknown>).SHADOW_FAR_LAYER as number | undefined;
+ export interface HeroHost {
+   lod: 0 | 1 | 2;
+   /** the tier's KTX2 picker (render/Textures) */
+@@ -62,7 +66,10 @@ export function heroCuts(): HeroCut[] {
      const bb = parts.map((p) => HERO_BUILDINGS[p].bbox).reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])]);
--    const faces = (grow: number): Rect[] => spec.faces.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - grow, Math.max(f.a[0], f.b[0]) + grow, Math.min(f.a[1], f.b[1]) - grow, Math.max(f.a[1], f.b[1]) + grow]);
-+    const faces = (grow: number): Rect[] => fs.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - grow, Math.max(f.a[0], f.b[0]) + grow, Math.min(f.a[1], f.b[1]) - grow, Math.max(f.a[1], f.b[1]) + grow]);
+     const faces = (grow: number): Rect[] => fs.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - grow, Math.max(f.a[0], f.b[0]) + grow, Math.min(f.a[1], f.b[1]) - grow, Math.max(f.a[1], f.b[1]) + grow]);
      const byFaces = spec.collapse === 'faces';
-     out.push({ id, rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
+-    out.push({ id, rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
++    const polys = parts.flatMap((p) => HERO_BUILDINGS[p].cut ?? []);
++    // bare side walls: the shell's own fire escapes there stay behind otherwise. Over a neighbour's roof the strip is thinner, to spare his front
++    const side = parts.flatMap((p) => HERO_BUILDINGS[p].lots ?? []).filter((w) => !w.fill && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 3).map((w): Rect => { const g = w.from ? 1.4 : 1.6; return [Math.min(w.a[0], w.b[0]) - g, Math.max(w.a[0], w.b[0]) + g, Math.min(w.a[1], w.b[1]) - g, Math.max(w.a[1], w.b[1]) + g]; });
++    out.push({ id, ...(polys.length ? { polys } : {}), rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? [...faces(1.6), ...side] : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
    }
    return out;
  }
- 
--interface Installed { id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
-+/** One draw per material across all heroes (exteriors, 9.5). Ultra too: every hero stands in the merged LOD1, and only the ones near the
-+ *  camera (NEAR_ON) get their LOD0 built and shown in its place, so a block of 35 fronts doesn't draw every sash. ?heromerge=0 turns it
-+ *  all off (A/B). */
-+const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.search).get('heromerge')?.startsWith('0');
+@@ -77,11 +84,22 @@ const NEAR_ON = 35, NEAR_OFF = 42, NEAR_DROP = 90;
+ /** past FAR_ON a hero draws its LOD2 (flat windows with the lit flag, no reveals: about a twelfth of the triangles), back to the tier's LOD
+  *  under FAR_OFF. Low stands in LOD2 throughout. */
+ const FAR_ON = 90, FAR_OFF = 78;
++/** past MILE_ON a hero is a few quads in one material for every front in the city (exteriors far.ts), on all tiers: chunks hold their cut shells
++ *  to 700-1000 m, so four areas' fronts would otherwise all stand in LOD2 behind the houses in view */
++const MILE_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('heromile') === '0' ? Infinity : 260, MILE_OFF = 235; // (?heromile=0: A/B)
 +
-+/** m from the camera to a hero's footprint box: Ultra's LOD0 shows under ON, goes back to LOD1 over OFF, is freed over DROP */
-+const NEAR_ON = 35, NEAR_OFF = 42, NEAR_DROP = 90;
-+/** past FAR_ON a hero draws its LOD2 (flat windows with the lit flag, no reveals: about a twelfth of the triangles), back to the tier's LOD
-+ *  under FAR_OFF. Low stands in LOD2 throughout. */
-+const FAR_ON = 90, FAR_OFF = 78;
++/** Shadows come from three light casters a hero (heroWorker HeroCast), not from its walls: 600 k triangles for sixty fronts were cast into every
++ *  cascade. The houses (not the whole row) within CAST_NEAR cast their window reliefs and real ironwork too, the others simplified fire escapes. ?heroshadow=full: the old way (A/B) */
++const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchParams(location.search).get('heroshadow') !== 'full'), CAST_NEAR = 26, CAST_FAR = 30;
++/** a caster whose parts (houses) come and go with the distance: index runs [start, count, x0, x1, z0, z1] */
++interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, or the others */ want: 'near' | 'far' }
 +
-+/** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
-+const POOLS = new Set<string>(['spill', 'pavespill']);
-+
-+interface Installed { far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
++const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(location.search).get('herobehind') === '1';
  
- export class ExteriorHeroes {
-   readonly heroIds = new Set<string>();
-@@ -67,6 +87,11 @@ export class ExteriorHeroes {
-   private worker: Worker;
-   private mats = new Map<MatKey, Promise<THREE.Material>>();
-   private road: THREE.Group | null = null;
-+  /** exteriors' placed groups: one-off fronts outside the slice (Penn Station's 8th Ave doors) and the curb's trash, each shown with its
-+   *  chunk's lod0 */
-+  private fronts: { group: THREE.Group; key: string; box: THREE.Box3; far: number }[] = [];
-+  private merged: { group: THREE.Group; parts: Map<MatKey, MergedHeroes>; shown: string } | null = null;
-+  private building: Promise<void> = Promise.resolve(); private nextBuild: Promise<void> | null = null; private frame = 0;
-   stats = { built: 0, tris: 0, failed: 0 };
+ /** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
+ const POOLS = new Set<string>(['spill', 'pavespill']);
  
-   constructor(private host: HeroHost) {
-@@ -77,6 +102,16 @@ export class ExteriorHeroes {
-     // draws its lod1 shell until the hero is installed (World), so the wait is visible as lower detail
-     for (const key of Object.keys(EXT_MATS) as MatKey[]) if (!(host.lod === 2 && key === 'roadgrime')) void this.material(key).catch(() => undefined);
-     this.worker.postMessage({ kind: 'road', lod: host.lod, terrainUrl, streetsUrl: new URL(`${host.base}streets.json`, location.href).href, bbox: ROAD_BBOX } satisfies HeroJob);
-+    void this.placeFronts().catch((e) => console.warn('exteriors fronts', e));
-+  }
-+
-+  private async placeFronts() {
-+    await loadTerrain();
-+    for (const p of placedGroups(heightAt)) {
-+      const group = await this.meshes(`exteriors_${p.id}`, buildPlacedProps(p.items, this.host.lod).finish(), false);
-+      group.visible = false; this.host.parent.add(group);
-+      this.fronts.push({ group, key: p.key, box: new THREE.Box3().setFromObject(group), far: p.far });
-+    }
-   }
+-interface Installed { /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
++interface Installed { behind?: boolean; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
  
-   /** Warm-up provider (render/warmup): one small quad per exteriors material at this LOD, so a hero coming into view
-@@ -109,7 +144,7 @@ export class ExteriorHeroes {
-       h.chunks.add(key); h.gone = false;
-       if (!h.group && !h.building) {
-         h.building = true;
--        this.worker.postMessage({ kind: 'hero', id, lod: this.host.lod, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob);
-+        this.post(id, this.standLod);
-       }
-     }
-   }
-@@ -124,15 +159,97 @@ export class ExteriorHeroes {
+ interface MergedSet { group: THREE.Group; parts: Map<MatKey, MergedHeroes>; shown: string }
+ 
+@@ -115,6 +133,7 @@ export class ExteriorHeroes {
+   private async placeFronts() {
+     await loadTerrain();
+     for (const p of placedGroups(heightAt)) {
++      if (p.id.startsWith('clutter_')) continue; // the curb's trash is streets' for the whole map (data/curbtrash.json, StreetFurniture)
+       const group = await this.meshes(`exteriors_${p.id}`, buildPlacedProps(p.items, this.host.lod).finish(), false);
+       group.visible = false; this.host.parent.add(group);
+       this.fronts.push({ group, key: p.key, box: new THREE.Box3().setFromObject(group), far: p.far });
+@@ -166,8 +185,8 @@ export class ExteriorHeroes {
    }
  
    /** Per frame: a hero shows while one of its chunks draws lod0. */
--  update(lod0: (key: string) => boolean) {
-+  update(lod0: (key: string) => boolean, cam?: { x: number; z: number }) {
-+    this.frame++;
-     for (const h of this.heroes.values()) if (h.group) h.group.visible = [...h.chunks].some(lod0);
-+    for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
-+    if (cam) this.updateNear(cam);
-+    this.showMerged();
-+    // (the mesh, not the material: the warm-up still has to link these programs by day)
-+    const lit = (this.host.lightsOn?.value ?? 1) > 0.002;
-+    for (const g of [this.merged?.group, ...[...this.heroes.values()].flatMap((h) => [h.group, h.near])]) if (g?.visible)
-+      for (const o of g.children as THREE.Mesh[]) if (POOLS.has(o.userData.key)) o.visible = lit && o.geometry.drawRange.count > 0;
-+  }
-+
-+  private get merging() { return MERGE; }
-+  /** the LOD every hero stands at (Ultra's near ones get LOD0 on top) */
-+  private get standLod(): 0 | 1 | 2 { return this.host.lod === 0 && MERGE ? 1 : this.host.lod; }
-+  private boxOf(id: string): Rect {
-+    const bs = (HERO_GROUPS[id] ?? [id]).map((p) => HERO_BUILDINGS[p].bbox);
-+    return bs.reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])] as Rect, bs[0] as Rect);
-+  }
-+  /** which heroes draw their LOD2 and, on Ultra, their LOD0 */
-+  private updateNear(cam: { x: number; z: number }) {
-+    if (!MERGE) return;
+-  update(lod0: (key: string) => boolean, cam?: { x: number; z: number }) {
+-    this.frame++;
++  update(lod0: (key: string) => boolean, cam?: { x: number; z: number }, eye?: THREE.Camera) {
++    this.frame++; this.updateBehind(eye);
+     this.settle();
+     for (const h of this.heroes.values()) {
+       if (!h.group) continue;
+@@ -196,14 +215,30 @@ export class ExteriorHeroes {
+     const bs = (HERO_GROUPS[id] ?? [id]).map((p) => HERO_BUILDINGS[p].bbox);
+     return bs.reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])] as Rect, bs[0] as Rect);
+   }
++  /** The merged meshes span the block, so nothing culls a front in them: leave out the ones behind the camera. Wide of the picture's edge (100 degrees
++   *  off the line of sight), so that it is looked at again only after a turn of 20 degrees or 3 m, and the index buffers are rewritten seldom. The
++   *  shadow casters are meshes of their own and stay. ?herobehind=1 draws them all (A/B) */
++  private look = { x: NaN, z: NaN, fx: 0, fz: 0, n: -1 };
++  private updateBehind(eye?: THREE.Camera) {
++    if (!eye || !MERGE || DRAW_BEHIND) return;
++    const e = eye.matrixWorld.elements, L = this.look, x = e[12], z = e[14], fl = Math.hypot(e[8], e[10]), fx = -e[8] / (fl || 1), fz = -e[10] / (fl || 1), level = fl > 0.75; // (looking steeply up or down, everything round the camera can show)
++    if (L.n === this.heroes.size && Math.hypot(x - L.x, z - L.z) < 3 && (level ? fx * L.fx + fz * L.fz > 0.94 : !L.fx && !L.fz)) return;
++    Object.assign(L, { x, z, fx: level ? fx : 0, fz: level ? fz : 0, n: this.heroes.size });
 +    for (const h of this.heroes.values()) {
-+      if (!h.group || !h.arrays) continue;
-+      const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
-+      h.farShown = !!h.far && d > (h.farShown ? FAR_OFF : FAR_ON);
-+      for (const o of h.group.children) o.visible = !!o.userData.far === h.farShown;
-+      if (this.host.lod !== 0) continue;
-+      if (d < NEAR_ON && !h.near && !h.nearBuilding) { h.nearBuilding = true; this.post(h.id, 0, true); }
-+      if (d > NEAR_DROP && h.near) { this.free(h.near); this.host.parent.remove(h.near); h.near = null; }
-+      h.nearShown = !!h.near && h.group.visible && d < (h.nearShown ? NEAR_OFF : NEAR_ON);
-+      if (h.near) h.near.visible = h.nearShown;
++      const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - x, 0, x - b[1]), Math.max(b[2] - z, 0, z - b[3]));
++      h.behind = level && d > 12 && [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].every(([px, pz]) => (px - x) * fx + (pz - z) * fz < -0.17 * Math.hypot(px - x, pz - z));
 +    }
 +  }
-+  private post(id: string, lod: 0 | 1 | 2, detail = false) { this.worker.postMessage({ kind: 'hero', id, lod, detail, far: MERGE && !detail && lod < 2, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob); }
-+  /** the merged meshes draw the visible heroes' index runs; written only when that set changes */
-+  private showMerged() {
-+    const M = this.merged; if (!M) return;
-+    const ids = new Set<string>(); for (const h of this.heroes.values()) if (h.group?.visible && h.arrays && !h.nearShown) ids.add(h.farShown ? `${h.id}~far` : h.id);
-+    const key = [...ids].sort().join(); if (key === M.shown) return;
-+    M.shown = key;
-+    const done = new Map<MergedHeroes, Partial<Record<MatKey, Uint32Array>>>();
-+    for (const o of M.group.children as THREE.Mesh[]) {
-+      const k = o.userData.key as MatKey, m = M.parts.get(k)!; let idx = done.get(m); if (!idx) done.set(m, (idx = m.indexFor(ids)));
-+      const run = idx[k]!, a = o.geometry.index!;
-+      (a.array as Uint32Array).set(run); a.needsUpdate = true; o.geometry.setDrawRange(0, run.length); o.visible = run.length > 0;
-+    }
-+  }
-+  /** Builds the merged meshes from every installed hero (at an install or a removal). One build at a time; calls made while it runs share
-+   *  the next one, so a row of fronts streaming in costs a build or two, not one each. */
-+  private rebuild(): Promise<void> {
-+    return (this.nextBuild ??= this.building.then(() => { this.nextBuild = null; return (this.building = this.buildMerged()); }));
-+  }
-+  /** until the next drawn frame (a hidden tab draws none: 100 ms) */
-+  private nextFrame(): Promise<void> {
-+    const f = this.frame; return new Promise((res) => { const t0 = performance.now(), look = () => (this.frame !== f || performance.now() - t0 > 100 ? res() : void setTimeout(look, 4)); look(); });
-+  }
-+  /** About 6 ms or 4 MB of materials a frame (all at once for the first set, behind the loading screen or a bare street): merging all of them took 50-70 ms in one go, and the buffers went up to the GPU together. Each new mesh waits
-+   *  beside the old set, drawing nothing (its buffers go up), and the sets change over in one frame at the end. */
-+  private async buildMerged(): Promise<void> {
-+    const src = new Map<string, Partial<Record<MatKey, Arrays>>>();
-+    for (const h of this.heroes.values()) if (h.group && h.arrays) { src.set(h.id, h.arrays); if (h.far) src.set(`${h.id}~far`, h.far); }
-+    const lod = this.standLod, group = new THREE.Group(), parts = new Map<MatKey, MergedHeroes>(); group.name = 'exteriors_merged'; this.host.parent.add(group);
-+    // (Low folds small trims into other materials, so its set, a tenth of the size, is merged whole)
-+    const steps = lod === 2 ? [src] : [...new Set([...src.values()].flatMap((a) => Object.keys(a) as MatKey[]))].map((k) => new Map([...src].flatMap(([id, a]) => (a[k] ? [[id, { [k]: a[k] }] as [string, Partial<Record<MatKey, Arrays>>]] : []))));
-+    const pace = !!this.merged; let t0 = performance.now(), bytes = 0;
-+    for (const step of steps) {
-+      const m = mergeHeroes(step, lod);
-+      for (const a of Object.values(m.arrays)) bytes += a!.position.byteLength * 2 + a!.uv.byteLength + a!.color.byteLength + a!.index.byteLength;
-+      // (the meshes own the index they rewrite; indexFor reads the full one)
-+      const own = Object.fromEntries(Object.entries(m.arrays).map(([k, a]) => [k, { ...a, index: a!.index.slice() }])) as Partial<Record<MatKey, Arrays>>;
-+      const g = await this.meshes('step', own, false, false);
-+      for (const o of [...g.children] as THREE.Mesh[]) { parts.set(o.userData.key as MatKey, m); o.geometry.setDrawRange(0, 0); o.frustumCulled = false; group.add(o); }
-+      if (pace && (performance.now() - t0 > 6 || bytes > 4e6)) { await this.nextFrame(); t0 = performance.now(); bytes = 0; }
-+    }
-+    for (const o of group.children as THREE.Mesh[]) o.frustumCulled = true;
-+    const old = this.merged; this.merged = { group, parts, shown: '\0' };
-+    this.showMerged();
-+    if (old) { this.host.parent.remove(old.group); this.free(old.group); }
-+  }
-+  private free(g: THREE.Group) {
-+    g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); (m as unknown as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' }); });
+   /** which heroes draw their LOD2 and, on Ultra, their LOD0 */
+   private updateNear(cam: { x: number; z: number }) {
+     if (!MERGE) return;
+     for (const h of this.heroes.values()) {
+       if (!h.group || !h.arrays) continue;
+       const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
+-      h.farShown = !!h.far && d > (h.farShown ? FAR_OFF : FAR_ON);
+-      for (const o of h.group.children) o.visible = !!o.userData.far === h.farShown;
++      h.mileShown = !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
++      h.farShown = !!h.far && !h.mileShown && d > (h.farShown ? FAR_OFF : FAR_ON);
++      if (LIGHT_CAST) { for (const c of h.byPart ?? []) this.writeParts(c, cam, CAST_NEAR, CAST_FAR); }
++      else { const now = h.mileShown ? 2 : h.farShown ? 1 : 0; for (const o of h.group.children) o.visible = (o.userData.far ?? 0) === now; }
+       if (this.host.lod !== 0) continue;
+       if (d < NEAR_ON && !h.near && !h.nearBuilding) { h.nearBuilding = true; this.post(h.id, 0, true); }
+       if (d > NEAR_DROP && h.near) { this.free(h.near); this.host.parent.remove(h.near); h.near = null; h.nearReady = false; h.nearWait = 0; }
+@@ -215,7 +250,7 @@ export class ExteriorHeroes {
+       if (h.near && h.nearReady) h.near.visible = h.nearShown;
+     }
    }
- 
-   private remove(h: Installed) {
-     const g = h.group!; h.group = null;
--    g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); (m as unknown as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' }); });
-+    this.free(g);
-     this.host.parent.remove(g);
-     this.heroes.delete(h.id);
-+    if (h.near) { this.free(h.near); this.host.parent.remove(h.near); h.near = null; }
-+    if (h.arrays) { this.showMerged(); void this.rebuild(); }
-     if (this.heroIds.delete(h.id)) this.changed();
-   }
- 
-@@ -149,7 +266,7 @@ export class ExteriorHeroes {
-   }
-   /** the material context for exteriors' buildExtMaterial (lampAt rides along for ExtCtx.lampAt, request 11a) */
-   private ctx(extra: { flash?: unknown }) {
--    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, lampAt: this.host.lampAt, simpleGlass: this.host.lod === 2, ...extra };
-+    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, simpleGlass: this.host.lod === 2, ...extra };
+-  private post(id: string, lod: 0 | 1 | 2, detail = false) { this.worker.postMessage({ kind: 'hero', id, lod, detail, far: MERGE && !detail && lod < 2, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob); }
++  private post(id: string, lod: 0 | 1 | 2, detail = false) { this.worker.postMessage({ kind: 'hero', id, lod, detail, far: MERGE && !detail && lod < 2, mile: MERGE && !detail, cast: LIGHT_CAST && !detail, terrainUrl: new URL(`${this.host.base}terrain.bin`, location.href).href, seed: 7 } satisfies HeroJob); }
+   /** The next merged set waits here for the build budget: it is drawn, but held back until every part's program has linked. The set before
+    *  it stands until then, and the heroes that come with it (`ids`) count as installed only then: their chunks keep the plain shell. */
+   private settle() {
+@@ -237,7 +272,7 @@ export class ExteriorHeroes {
+   private showMerged() { if (this.merged) this.draw(this.merged); }
+   /** a merged set draws the visible heroes' index runs, and `also` these; written only when that changes */
+   private draw(M: MergedSet, also?: ReadonlySet<string>) {
+-    const ids = new Set<string>(); for (const h of this.heroes.values()) if ((h.group?.visible || also?.has(h.id)) && h.arrays && !h.nearShown) ids.add(h.farShown ? `${h.id}~far` : h.id);
++    const ids = new Set<string>(); for (const h of this.heroes.values()) if (((h.group?.visible && !h.behind) || also?.has(h.id)) && h.arrays && !h.nearShown) ids.add(h.mileShown ? `${h.id}~mile` : h.farShown ? `${h.id}~far` : h.id);
+     const key = [...ids].sort().join(); if (key === M.shown) return;
+     M.shown = key;
+     const done = new Map<MergedHeroes, Partial<Record<MatKey, Uint32Array>>>();
+@@ -262,7 +297,7 @@ export class ExteriorHeroes {
+    *  beside the old set, drawing nothing (its buffers go up), and the sets change over in one frame at the end. */
+   private async buildMerged(): Promise<void> {
+     const src = new Map<string, Partial<Record<MatKey, Arrays>>>();
+-    for (const h of this.heroes.values()) if (h.group && h.arrays) { src.set(h.id, h.arrays); if (h.far) src.set(`${h.id}~far`, h.far); }
++    for (const h of this.heroes.values()) if (h.group && h.arrays) { src.set(h.id, h.arrays); if (h.far) src.set(`${h.id}~far`, h.far); if (h.mile) src.set(`${h.id}~mile`, h.mile); }
+     const lod = this.standLod, group = new THREE.Group(), parts = new Map<MatKey, MergedHeroes>(); group.name = 'exteriors_merged'; this.host.parent.add(group);
+     // (Low folds small trims into other materials, so its set, a tenth of the size, is merged whole)
+     const steps = lod === 2 ? [src] : [...new Set([...src.values()].flatMap((a) => Object.keys(a) as MatKey[]))].map((k) => new Map([...src].flatMap(([id, a]) => (a[k] ? [[id, { [k]: a[k] }] as [string, Partial<Record<MatKey, Arrays>>]] : []))));
+@@ -311,6 +346,13 @@ export class ExteriorHeroes {
+     const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, simpleGlass: this.host.lod === 2, ...extra };
      return c as Parameters<typeof buildExtMaterial>[3];
    }
++  /** a set that can't load must not hold its whole block back behind the old walls: say so once, and draw it plain (decals: not at all) */
++  private plain(key: MatKey, e: unknown) {
++    const def = EXT_MATS[key], file = def.png ?? def.set ?? key; this.stats.failed++;
++    console.error(`exteriors: ${file} did not load (material '${key}'); its walls are drawn plain. Is public/${file} in this build?`, e);
++    const t = (r: number, g: number, b: number, a: number, srgb = false) => { const d = new THREE.DataTexture(new Uint8Array([r, g, b, a]), 1, 1); if (srgb) d.colorSpace = THREE.SRGBColorSpace; d.wrapS = d.wrapT = THREE.RepeatWrapping; d.needsUpdate = true; return d; };
++    return def.png ? { albedo: t(128, 122, 112, 0, true), normal: null, orm: null } : { albedo: t(150, 140, 126, 255, true), normal: t(128, 128, 255, 255), orm: t(255, 205, 0, 255) };
++  }
    /** The tier's kit LOD (Ultra 0, High/Medium 1, Low 2). */
-@@ -168,7 +285,7 @@ export class ExteriorHeroes {
-     return p;
-   }
- 
--  private async meshes(name: string, arrays: Partial<Record<MatKey, Arrays>>, road: boolean): Promise<THREE.Group> {
-+  private async meshes(name: string, arrays: Partial<Record<MatKey, Arrays>>, road: boolean, casters = true): Promise<THREE.Group> {
-     const group = new THREE.Group(); group.name = name;
-     for (const [key, a] of Object.entries(arrays) as [MatKey, Arrays][]) {
-       const g = new THREE.BufferGeometry();
-@@ -178,7 +295,7 @@ export class ExteriorHeroes {
-       g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
-       g.setIndex(new THREE.BufferAttribute(a.index, 1));
-       g.computeBoundingSphere(); g.computeBoundingBox();
--      const mesh = new THREE.Mesh(g, await this.material(key)); mesh.name = `ext_${key}`;
-+      const mesh = new THREE.Mesh(g, await this.material(key)); mesh.name = `ext_${key}`; mesh.userData.key = key;
-       mesh.receiveShadow = true;
-       if (road) mesh.renderOrder = 2;
-       else {
-@@ -188,12 +305,13 @@ export class ExteriorHeroes {
-       }
-       group.add(mesh);
-     }
--    if (!road) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m))) { c.name = 'ext_caster'; group.add(c); }
-+    if (!road && !casters) for (const o of group.children as THREE.Mesh[]) { if (solidCaster(o.material as THREE.Material)) o.castShadow = false; } // the per-hero casters cast
-+    if (!road && casters) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m))) { c.name = 'ext_caster'; group.add(c); }
+   get lod() { return this.host.lod; }
+   material(key: MatKey): Promise<THREE.Material> {
+@@ -318,8 +360,9 @@ export class ExteriorHeroes {
+     if (!p) {
+       const def = EXT_MATS[key], tex = (b: string) => this.host.loadTexture(b);
+       p = (async () => {
+-        const maps = def.png ? { albedo: await (extAtlas(def, (b) => this.host.loadTexture(b)) ?? (async () => { const t = await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}${def.png}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })()), normal: null, orm: null }
++        const load = async () => def.png ? { albedo: await (extAtlas(def, (b) => this.host.loadTexture(b)) ?? (async () => { const t = await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}${def.png}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })()), normal: null, orm: null }
+           : def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
++        const maps = await load().catch((e) => this.plain(key, e));
+         const m = buildExtMaterial(THREE, def, maps, this.ctx({})) as THREE.Material;
+         return WALLS[key] ? wetWall(m, { ...WALLS[key], glow: true }) : m; // rain on the fronts (weather)
+       })();
+@@ -353,6 +396,40 @@ export class ExteriorHeroes {
      return group;
    }
  
-   private async onResult(r: HeroResult) {
--    if (!r.ok) { console.warn('exteriors hero', r.id, r.error); this.stats.failed++; const h = this.heroes.get(r.id); if (h) h.building = false; return; }
-+    if (!r.ok) { console.warn('exteriors hero', r.id, r.error); this.stats.failed++; const h = this.heroes.get(r.id); if (h && !r.detail) h.building = false; return; } // (a failed close-up leaves LOD1 standing)
-     if (r.kind === 'road') {
-       this.road = await this.meshes('exteriors_road', r.arrays, true);
-       this.host.parent.add(this.road);
-@@ -201,11 +319,28 @@ export class ExteriorHeroes {
-       return;
-     }
-     const h = this.heroes.get(r.id); if (!h) return;
-+    if (r.detail) { // Ultra's close-up: draws only; the LOD1 casters keep casting
-+      const near = await this.meshes(`exteriors_${r.id}_near`, r.arrays, false, false); h.nearBuilding = false;
-+      if (h.gone || !h.group || this.heroes.get(r.id) !== h) { this.free(near); return; }
-+      near.visible = false; h.near = near; this.host.parent.add(near);
-+      return;
++  /** the light casters: two-sided, so no sun comes through a front lit from behind */
++  private caster(a: CastArrays, layers: (number | undefined)[]): THREE.Mesh {
++    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a.position, 3)); g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere(); g.computeBoundingBox();
++    const m = new THREE.Mesh(g, casterMaterial(THREE.DoubleSide)); m.name = 'ext_caster'; m.castShadow = true; m.receiveShadow = false;
++    if (NEAR_LAYER === undefined || FAR_LAYER === undefined) m.layers.set(SHADOW_ONLY_LAYER); else { m.layers.set(layers[0]!); for (const l of layers) m.layers.enable(l!); }
++    return m;
++  }
++  private byPart(mesh: THREE.Mesh, a: CastArrays, want: ByPart['want']): ByPart {
++    mesh.geometry.index!.setUsage(THREE.DynamicDrawUsage); mesh.geometry.setDrawRange(0, 0); mesh.visible = false;
++    return { mesh, full: a.index.slice(), parts: a.parts!, on: new Uint8Array(a.parts!.length / 6).fill(2), want };
++  }
++  private casters(name: string, cast: HeroCast): { group: THREE.Group; byPart: ByPart[] } {
++    const group = new THREE.Group(), byPart: ByPart[] = []; group.name = name;
++    for (const [k, a] of Object.entries(cast) as [keyof HeroCast, CastArrays | undefined][]) {
++      if (!a) continue;
++      const m = this.caster(a, k === 'near' ? [NEAR_LAYER] : k === 'iron' ? [FAR_LAYER] : [NEAR_LAYER, FAR_LAYER]); group.add(m);
++      // (with one layer for every cascade a house casts either its real ironwork or the simple one)
++      if (a.parts && (k === 'near' || NEAR_LAYER === undefined)) byPart.push(this.byPart(m, a, k === 'near' ? 'near' : 'far'));
 +    }
++    return { group, byPart };
++  }
++  /** draws the runs of the parts nearer than `on` (or, for 'far', of the others), written only when one of them changes sides */
++  private writeParts(c: ByPart, cam: { x: number; z: number }, on: number, off: number) {
++    const P = c.parts, n = c.on.length; let moved = false;
++    for (let i = 0; i < n; i++) {
++      const o = i * 6, d = Math.hypot(Math.max(P[o + 2] - cam.x, 0, cam.x - P[o + 3]), Math.max(P[o + 4] - cam.z, 0, cam.z - P[o + 5])), now = d < (c.on[i] === 1 ? off : on) ? 1 : 0;
++      if (now !== c.on[i]) { c.on[i] = now; moved = true; }
++    }
++    if (!moved) return;
++    const ix = c.mesh.geometry.index!, out = ix.array as Uint32Array; let k = 0;
++    for (let i = 0; i < n; i++) if ((c.on[i] === 1) === (c.want === 'near')) { out.set(c.full.subarray(P[i * 6], P[i * 6] + P[i * 6 + 1]), k); k += P[i * 6 + 1]; }
++    ix.needsUpdate = true; c.mesh.geometry.setDrawRange(0, k); c.mesh.visible = k > 0;
++  }
++
+   private async onResult(r: HeroResult) {
+     if (!r.ok) { console.warn('exteriors hero', r.id, r.error); this.stats.failed++; const h = this.heroes.get(r.id); if (h && !r.detail) h.building = false; return; } // (a failed close-up leaves LOD1 standing)
+     if (r.kind === 'road') {
+@@ -371,19 +448,20 @@ export class ExteriorHeroes {
+     }
      h.building = false;
      if (h.gone) { this.heroes.delete(r.id); return; } // its chunks left while it was building
-     const group = await this.meshes(`exteriors_${r.id}`, r.arrays, false);
+-    const group = await this.meshes(`exteriors_${r.id}`, r.arrays, false);
++    const light = r.cast && this.casters(`exteriors_${r.id}`, r.cast), group = light ? light.group : await this.meshes(`exteriors_${r.id}`, r.arrays, false); h.byPart = light?.byPart;
      if (h.gone || this.heroes.get(r.id) !== h) { group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); return; }
-     group.visible = false; // update() shows it with its chunks' lod0
-+    if (this.merging) {
-+      // only the shadow casters stay per hero (each culls on its own in the cascades)
-+      for (const o of [...group.children] as THREE.Mesh[]) if (o.name !== 'ext_caster') { group.remove(o); o.geometry.dispose(); }
-+      if (r.far) { // and a far hero casts from its LOD2
-+        const g2 = await this.meshes('far', Object.fromEntries(Object.entries(r.far).map(([k, a]) => [k, { ...a }])) as typeof r.far, false);
-+        for (const o of [...g2.children] as THREE.Mesh[]) if (o.name === 'ext_caster') { o.userData.far = true; o.visible = false; group.add(o); } else o.geometry.dispose();
-+        if (h.gone || this.heroes.get(r.id) !== h) { this.free(group); return; }
-+      }
-+      h.arrays = r.arrays; h.far = r.far; h.group = group; await this.rebuild();
-+      if (h.gone || h.group !== group) return;
-+    }
-     h.group = group; this.host.parent.add(group);
-     this.stats.built++; this.stats.tris += r.stats.tris;
-     group.userData = { hero: r.id, tris: r.stats.tris, lod: this.host.lod, oy: r.stats.oy };
-diff --git a/src/world/StreetFurniture.ts b/src/world/StreetFurniture.ts
-index 0d44bba07..20d594337 100644
---- a/src/world/StreetFurniture.ts
-+++ b/src/world/StreetFurniture.ts
-@@ -54,8 +54,9 @@ export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<T
- interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
- /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
- const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3] };
--/** Beyond this the next coarser kit LOD draws (High/Ultra 0 → 1, Medium 1 → 2; Low draws 2 only). */
--const KIT_NEAR = 35;
-+/** Where each kit LOD ends (m): the tier's own up close, the next to KIT_MID, the coarsest beyond (Low draws 2 only). A meter or hydrant
-+ *  past KIT_MID is a few pixels wide and hundreds stand in range. */
-+const KIT_NEAR = 24, KIT_MID = 70;
- const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[((i * 2654435761) >>> 0) % s.length] : 0; };
- 
- interface FurnitureData { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] }
-@@ -134,7 +135,7 @@ export class StreetFurniture {
-    */
-   async useKits(mats: KitMaterials) {
-     if (!this.data) return;
--    const base = mats.lod, lods = base === 2 ? [2] : [base, base + 1] as number[];
-+    const base = mats.lod, lods = base === 2 ? [2] : base === 1 ? [1, 2] : [0, 1, 2];
-     setSubwayCut(true); // the pipeline cut the wells out of the ground (exteriors 7(b)): no stand-in plate over them
-     SLICE_SUBWAYS.forEach(([x, z, yaw]) => this.data.items.push(['subway', x, z, yaw]));
-     const byType = new Map<string, [number, number, number, number][]>();
-@@ -310,14 +311,15 @@ export class StreetFurniture {
-       mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
+     group.visible = !!this.host.shown && !MERGE; // update() shows it with its chunks' lod0
+     if (this.host.shown) { h.pending = 0; if (!MERGE) group.traverse((o) => { o.frustumCulled = false; }); }
+     if (this.merging) {
+       // only the shadow casters stay per hero (each culls on its own in the cascades)
+       for (const o of [...group.children] as THREE.Mesh[]) if (o.name !== 'ext_caster') { group.remove(o); o.geometry.dispose(); }
+-      if (r.far) { // and a far hero casts from its LOD2
+-        const g2 = await this.meshes('far', Object.fromEntries(Object.entries(r.far).map(([k, a]) => [k, { ...a }])) as typeof r.far, false);
+-        for (const o of [...g2.children] as THREE.Mesh[]) if (o.name === 'ext_caster') { o.userData.far = true; o.visible = false; group.add(o); } else o.geometry.dispose();
++      for (const [arr, far] of [[r.far, 1], [r.mile, 2]] as const) { // (?heroshadow=full) a far hero casts from what it draws
++        if (!arr || r.cast) continue;
++        const g2 = await this.meshes('far', Object.fromEntries(Object.entries(arr).map(([k, a]) => [k, { ...a }])) as typeof r.far & object, false);
++        for (const o of [...g2.children] as THREE.Mesh[]) if (o.name === 'ext_caster') { o.userData.far = far; o.visible = false; group.add(o); } else o.geometry.dispose();
+         if (h.gone || this.heroes.get(r.id) !== h) { this.free(group); return; }
+       }
+-      h.arrays = r.arrays; h.far = r.far; h.group = group; await this.rebuild();
++      h.arrays = r.arrays; h.far = r.far; h.mile = r.mile; h.group = group; await this.rebuild();
+       if (h.gone || h.group !== group) return;
      }
-     for (const d of this.kitDraws) {
--      const pts = this.kitPts.get(d.type)!, mesh = d.mesh, near = d.lod === this.kitLod0(), only = this.kitLod0() === 2;
-+      const pts = this.kitPts.get(d.type)!, mesh = d.mesh, base = this.kitLod0(), only = base === 2;
-       let n = 0;
-       for (const [x, z, yaw, i] of pts) {
-         if (this.broken.has(i)) continue;
-         const dx = x - cam.x, dz = z - cam.z;
-         if (Math.abs(dx) > R || Math.abs(dz) > R) continue;
-         if (seedOf(d.type, i) !== d.seed) continue;
--        if (!only && (dx * dx + dz * dz < KIT_NEAR * KIT_NEAR) !== near) continue;
-+        const d2 = dx * dx + dz * dz; // the band this instance is in, as a kit LOD
-+        if (!only && (d2 < KIT_NEAR * KIT_NEAR ? base : base === 0 && d2 < KIT_MID * KIT_MID ? 1 : 2) !== d.lod) continue;
-         this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, heightAt(x, z) + CURB_HEIGHT, z); this.m.compose(this.p, this.q, this.one); mesh.setMatrixAt(n, this.m);
-         if (d.flash) d.flash.setX(n, 1);
-         this.kitSlot.set(d, this.kitSlot.get(d) ?? []); (this.kitSlot.get(d)!)[n] = i;
+     h.group = group; this.host.parent.add(group);
 diff --git a/src/world/World.ts b/src/world/World.ts
-index acbeb9ae3..1babf8595 100644
+index 76ac6f2be..f2288f5be 100644
 --- a/src/world/World.ts
 +++ b/src/world/World.ts
-@@ -223,7 +223,7 @@ export class World {
+@@ -192,7 +192,8 @@ export class World {
+   }
+ 
+   /** Called every frame (cheap): decide desired LOD per chunk, enqueue loads, swap visibility. */
+-  update(camPos: THREE.Vector3) {
++  /** `eye`: the camera itself, where camPos is the player's */
++  update(camPos: THREE.Vector3, eye?: THREE.Camera) {
+     const { lod0Radius, lod1Radius } = this.quality;
+     const S = this.manifest.chunkSize;
+     const want: { key: string; d: number }[] = [], upgrade: { key: string; d: number }[] = [];
+@@ -224,7 +225,7 @@ export class World {
          if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
        }
      }
--    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0);
-+    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos);
+-    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos);
++    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos, eye);
      want.sort((a, b) => a.d - b.d);
      for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
      upgrade.sort((a, b) => a.d - b.d);
-diff --git a/src/world/heroBase.ts b/src/world/heroBase.ts
-index be0a8459d..743f7ff6d 100644
---- a/src/world/heroBase.ts
-+++ b/src/world/heroBase.ts
-@@ -5,6 +5,6 @@ const SIDEWALK_H = 0.15; // meshBuilder's kerb height
- /** The ground under a hero: the mean terrain height over its footprint corners (meshBuilder seats a shell's roof on
-  *  the same mean), plus the kerb. Shared by the hero worker (the build) and the main thread (sign slots). */
- export function heroBaseY(spec: BuildingSpec): number {
--  const pts: [number, number][] = spec.roof ? [...spec.roof] : spec.faces.flatMap((f) => [f.a, f.b]);
-+  const pts: [number, number][] = spec.seat ? [...spec.seat] : spec.roof ? [...spec.roof] : spec.faces.flatMap((f) => [f.a, f.b]);
-   return pts.reduce((a, p) => a + heightAt(p[0], p[1]), 0) / Math.max(1, pts.length) + SIDEWALK_H;
- }
 diff --git a/src/world/heroCut.ts b/src/world/heroCut.ts
-index de510da50..746f8d9df 100644
+index 746f8d9df..7624c0304 100644
 --- a/src/world/heroCut.ts
 +++ b/src/world/heroCut.ts
-@@ -20,15 +20,14 @@ const E = 0.06; // m: a corner on the rect's edge counts as inside
- export function cutMesh(m: MeshArrays, rects: Rect[]): { m: MeshArrays; removed: number[] } {
-   const P = m.position, I = m.index, removed: number[] = [];
-   if (!rects.length || !I.length) return { m, removed };
--  const n = P.length / 3, inside = new Uint8Array(n);
--  for (let v = 0; v < n; v++) {
--    const x = P[v * 3], z = P[v * 3 + 2];
--    for (const r of rects) if (x > r[0] - E && x < r[1] + E && z > r[2] - E && z < r[3] + E) { inside[v] = 1; break; }
--  }
-+  const n = P.length / 3, inside = new Uint8Array(n), isIn = (v: number, r: Rect) => { const x = P[v * 3], z = P[v * 3 + 2]; return x > r[0] - E && x < r[1] + E && z > r[2] - E && z < r[3] + E; };
-+  for (let v = 0; v < n; v++) if (rects.some((r) => isIn(v, r))) inside[v] = 1;
-+  // all three in the SAME rect: a return wall between two fronts (each end in the other's rect) stays, and so does a roof on four fronts
-+  const cut = (a: number, b: number, c: number) => rects.some((r) => isIn(a, r) && isIn(b, r) && isIn(c, r));
-   const keep: number[] = [];
-   for (let t = 0; t < I.length; t += 3) {
-     const a = I[t], b = I[t + 1], c = I[t + 2];
--    if (inside[a] && inside[b] && inside[c]) removed.push(a, b, c); else keep.push(a, b, c);
-+    if (inside[a] && inside[b] && inside[c] && cut(a, b, c)) removed.push(a, b, c); else keep.push(a, b, c);
-   }
-   if (!removed.length) return { m, removed };
+@@ -10,7 +10,9 @@
+ import type { ChunkMeshes, MeshArrays } from './meshBuilder';
+ 
+ export type Rect = [number, number, number, number];
+-export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[] }
++/** an outline of any shape (x, z, x, z …) whose whole shell goes, walls and roofs, up to height h */
++export interface CutPoly { ring: number[]; h: number }
++export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; polys?: CutPoly[] }
+ /** the shell triangles a cut removed, for physics only */
+ export interface CutShell { position: Float32Array; index: Uint32Array }
+ 
+@@ -33,6 +35,34 @@ export function cutMesh(m: MeshArrays, rects: Rect[]): { m: MeshArrays; removed:
    return { m: { ...m, index: new Uint32Array(keep) }, removed };
-@@ -56,7 +55,7 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
+ }
+ 
++/** The same for outlines: a roof triangle goes when its middle lies inside, a wall when both its ends stand on or in the outline and it looks
++ *  out of it (a neighbor's wall on the shared lot line looks in, and stays). */
++export function cutPolys(m: MeshArrays, polys: CutPoly[]): { m: MeshArrays; removed: number[] } {
++  const P = m.position, I = m.index, keep: number[] = [], removed: number[] = []; if (!polys.length || !I.length) return { m, removed };
++  const inside = (r: number[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
++  const edge = (r: number[], x: number, z: number) => { let d = 1e9; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const ex = r[i] - r[j], ez = r[i + 1] - r[j + 1], u = Math.max(0, Math.min(1, ((x - r[j]) * ex + (z - r[j + 1]) * ez) / (ex * ex + ez * ez || 1))); d = Math.min(d, Math.hypot(x - r[j] - ex * u, z - r[j + 1] - ez * u)); } return d; };
++  const box = polys.map((p) => { const x = p.ring.filter((_, i) => !(i % 2)), z = p.ring.filter((_, i) => i % 2); return [Math.min(...x) - 0.2, Math.max(...x) + 0.2, Math.min(...z) - 0.2, Math.max(...z) + 0.2]; });
++  for (let t = 0; t < I.length; t += 3) {
++    const v = [I[t], I[t + 1], I[t + 2]], x = v.map((q) => P[q * 3]), y = v.map((q) => P[q * 3 + 1]), z = v.map((q) => P[q * 3 + 2]);
++    const plan = Math.abs((x[1] - x[0]) * (z[2] - z[0]) - (x[2] - x[0]) * (z[1] - z[0])) / 2, mx = (x[0] + x[1] + x[2]) / 3, mz = (z[0] + z[1] + z[2]) / 3;
++    const cut = polys.some((p, k) => { const b = box[k]; if (!x.every((q, i) => q > b[0] && q < b[1] && z[i] > b[2] && z[i] < b[3])) return false;
++      if (plan > 0.05) return inside(p.ring, mx, mz);
++      const nx = m.normal[v[0] * 3], nz = m.normal[v[0] * 3 + 2]; if (edge(p.ring, mx, mz) < 0.12 && inside(p.ring, mx + nx * 0.3, mz + nz * 0.3)) return false; // it looks into the outline: the neighbor's
++      return Math.max(...y) - Math.min(...y) < p.h + 4 && x.every((q, i) => inside(p.ring, q, z[i]) || edge(p.ring, q, z[i]) < 0.12) && (inside(p.ring, mx, mz) || edge(p.ring, mx, mz) < 0.12); });
++    (cut ? removed : keep).push(v[0], v[1], v[2]);
++  }
++  return removed.length ? { m: { ...m, index: new Uint32Array(keep) }, removed } : { m, removed };
++}
++
++/** Drops the triangles whose middle lies inside one of the outlines or within `reach` of its walls. */
++function cutNear(m: MeshArrays, rings: number[][], reach: number): MeshArrays {
++  if (!rings.length || !m.index.length) return m; const P = m.position, I = m.index, keep: number[] = [];
++  const box = rings.map((r) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); } return [x0 - reach, x1 + reach, z0 - reach, z1 + reach]; });
++  const near = (r: number[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const ex = r[i] - r[j], ez = r[i + 1] - r[j + 1], u = Math.max(0, Math.min(1, ((x - r[j]) * ex + (z - r[j + 1]) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - r[j] - ex * u, z - r[j + 1] - ez * u) < reach) return true; if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; } return c; };
++  for (let t = 0; t < I.length; t += 3) { const x = (P[I[t] * 3] + P[I[t + 1] * 3] + P[I[t + 2] * 3]) / 3, z = (P[I[t] * 3 + 2] + P[I[t + 1] * 3 + 2] + P[I[t + 2] * 3 + 2]) / 3; if (!box.some((b, k) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && near(rings[k], x, z))) keep.push(I[t], I[t + 1], I[t + 2]); }
++  return keep.length === I.length ? m : { ...m, index: new Uint32Array(keep) };
++}
++
+ /** A compact copy (positions of the used vertices only) of the triangles `idx` of m. */
+ function compact(m: MeshArrays, idx: number[]): CutShell {
+   const map = new Map<number, number>(), pos: number[] = [], out = new Uint32Array(idx.length);
+@@ -53,13 +83,15 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
+   const mine = cuts.filter((c) => c.rects.some((r) => hits(local(r))) || c.detailRects.some((r) => hits(local(r))));
+   if (!mine.length) return { heroes: [], shell: null };
    const rects = mine.flatMap((c) => c.rects.map(local)), detailRects = mine.flatMap((c) => c.detailRects.map(local));
-   const b = cutMesh(mesh.buildings, rects);
+-  const b = cutMesh(mesh.buildings, rects);
++  const c = cutPolys(mesh.buildings, mine.flatMap((q) => (q.polys ?? []).map((p) => ({ h: p.h, ring: p.ring.map((v, i) => v - (i % 2 ? oz : ox)) }))));
++  const b = cutMesh(c.m, rects); b.removed.push(...c.removed);
    mesh.buildings = b.m;
--  mesh.props = cutMesh(mesh.props, rects).m;
-+  mesh.props = cutMesh(mesh.props, detailRects).m; // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
+   mesh.props = cutMesh(mesh.props, detailRects).m; // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
    mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched
    mesh.spill = cutMesh(mesh.spill, rects).m;
    mesh.marquee = cutMesh(mesh.marquee, rects).m;
+-  mesh.detail = mesh.detail.map((d) => cutMesh(d, detailRects).m);
++  const outlines = mine.flatMap((q) => (q.polys ?? []).map((p) => p.ring.map((v, i) => v - (i % 2 ? oz : ox))));
++  mesh.detail = mesh.detail.map((d) => cutNear(cutMesh(d, detailRects).m, outlines, 1.2)); // sills, air conditioners and pipes hung on side walls too
+   const w = mesh.windows, keepW: number[] = [];
+   for (let k = 0; k < w.length; k += 6) {
+     const x = w[k], z = w[k + 2];
 diff --git a/src/world/heroWorker.ts b/src/world/heroWorker.ts
-index efe292337..d47f99fe4 100644
+index d47f99fe4..5b559dd0a 100644
 --- a/src/world/heroWorker.ts
 +++ b/src/world/heroWorker.ts
-@@ -14,11 +14,11 @@ import { loadTerrain, heightAt } from '../shared/terrain';
+@@ -7,6 +7,7 @@
+  */
+ import { buildHeroBuilding, type BayEntry } from './exteriors/facade';
+ import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
++import { buildFar } from './exteriors/far';
+ import { buildRoadDressing, type Street } from './exteriors/road';
+ import type { Arrays, MatKey } from './exteriors/kit';
+ import { sliceBays } from '../interiors/slice';
+@@ -14,10 +15,13 @@ import { loadTerrain, heightAt } from '../shared/terrain';
  import { heroBaseY } from './heroBase';
  
  export type HeroJob =
--  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number }
-+  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean }
+-  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean }
++  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean; /** and the few quads drawn past MILE_ON (exteriors far.ts) */ mile?: boolean; /** and the light shadow casters */ cast?: boolean }
    | { kind: 'road'; lod: 0 | 1 | 2; terrainUrl: string; streetsUrl: string; bbox: [number, number, number, number] };
++/** a caster: positions only. stand = the closed shell, always; iron = simplified fire escapes, for houses farther off; near = window reliefs and the real ironwork */
++export interface CastArrays { position: Float32Array; index: Uint32Array; /** six numbers a part: index start, index count, x0, x1, z0, z1 */ parts?: Float32Array }
++export interface HeroCast { stand?: CastArrays; iron?: CastArrays; near?: CastArrays }
  export type HeroResult =
--  | { ok: true; kind: 'hero' | 'road'; id: string; arrays: Partial<Record<MatKey, Arrays>>; stats: { tris: number; ms: number; oy?: number } }
--  | { ok: false; kind: 'hero' | 'road'; id: string; error: string };
-+  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; stats: { tris: number; ms: number; oy?: number } }
-+  | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; error: string };
+-  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; stats: { tris: number; ms: number; oy?: number } }
++  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; mile?: Partial<Record<MatKey, Arrays>>; cast?: HeroCast; stats: { tris: number; ms: number; oy?: number } }
+   | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; error: string };
  
  function merge(parts: Partial<Record<MatKey, Arrays>>[]): Partial<Record<MatKey, Arrays>> {
-   const out: Partial<Record<MatKey, Arrays>> = {};
-@@ -36,24 +36,26 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
+@@ -36,15 +40,32 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
    const job = ev.data, id = job.kind === 'hero' ? job.id : 'road', t0 = performance.now();
    try {
      await loadTerrain(job.terrainUrl);
--    let arrays: Partial<Record<MatKey, Arrays>>, oy: number | undefined;
-+    let arrays: Partial<Record<MatKey, Arrays>>, far: Partial<Record<MatKey, Arrays>> | undefined, oy: number | undefined;
+-    let arrays: Partial<Record<MatKey, Arrays>>, far: Partial<Record<MatKey, Arrays>> | undefined, oy: number | undefined;
++    let arrays: Partial<Record<MatKey, Arrays>>, far: Partial<Record<MatKey, Arrays>> | undefined, mile: Partial<Record<MatKey, Arrays>> | undefined, cast: HeroCast | undefined, oy: number | undefined;
      if (job.kind === 'hero') {
        const ids = HERO_GROUPS[job.id] ?? [job.id];
        oy = heroBaseY(HERO_BUILDINGS[ids[0]]); // a group shares one base (the penthouse sits on the tower's roof via spec.base)
--      arrays = merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy!, {
--        night: true, seed: job.seed, lod: job.lod, clearGlass: true,
-+      const build = (lod: 0 | 1 | 2) => merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
-+        night: true, seed: job.seed, lod, clearGlass: true,
+-      const build = (lod: 0 | 1 | 2) => merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
+-        night: true, seed: job.seed, lod, clearGlass: true,
++      const build = (lod: 0 | 1 | 2, cast = false) => ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
++        night: true, seed: job.seed, lod, clearGlass: true, shadowProxy: cast, relief: cast,
          bays: (f: number) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } },
-       }).kit.finish()));
-+      arrays = build(job.lod); if (job.far) far = build(2);
+-      }).kit.finish()));
+-      arrays = build(job.lod); if (job.far) far = build(2);
++      }).kit.finish());
++      const parts = build(job.lod, !!job.cast);
++      if (job.cast) { // three light casters in place of every wall (exteriors facade.ts): a part that has no stand-in casts from its very-far walls
++        const pos = (l: (Arrays | undefined)[][]): CastArrays | undefined => { // one list a house
++          const q = l.flat().filter((a): a is Arrays => !!a?.index.length); if (!q.length) return undefined;
++          const p = new Float32Array(q.reduce((n, a) => n + a.position.length, 0)), x = new Uint32Array(q.reduce((n, a) => n + a.index.length, 0)), runs: number[] = []; let v = 0, k = 0;
++          for (const house of l) {
++            const k0 = k; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
++            for (const a of house) if (a?.index.length) { p.set(a.position, v * 3); for (const t of a.index) x[k++] = t + v; v += a.position.length / 3; for (let i = 0; i < a.position.length; i += 3) { x0 = Math.min(x0, a.position[i]); x1 = Math.max(x1, a.position[i]); z0 = Math.min(z0, a.position[i + 2]); z1 = Math.max(z1, a.position[i + 2]); } }
++            if (k > k0) runs.push(k0, k - k0, x0, x1, z0, z1);
++          }
++          return { position: p, index: x, parts: new Float32Array(runs) };
++        };
++        const stand = parts.map((p, i) => { const s = HERO_BUILDINGS[ids[i]]; return s.lot ? Object.entries(p).filter(([k]) => /brick|stone|plaster|paint|shopfront/.test(k)).map(([, a]) => a) : [p.shadow ?? buildFar(s, s.base ? oy! : heroBaseY(s)).farwall, p.awning]; });
++        cast = { stand: pos(stand), iron: pos(parts.map((p) => [p.shadowiron])), near: pos(parts.map((p) => [p.relief, p.iron])) };
++        for (const p of parts) { delete p.shadow; delete p.shadowiron; delete p.relief; }
++      }
++      arrays = merge(parts); if (job.far) far = merge(build(2));
++      if (job.mile) { mile = merge(ids.map((pid) => buildFar(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid])))); if (!Object.keys(mile).length) mile = undefined; }
      } else {
        const streets = (await (await fetch(job.streetsUrl)).json()) as Street[];
        arrays = buildRoadDressing(streets, heightAt, job.bbox).finish();
-       if (job.lod === 2) delete arrays.roadgrime; // exteriors: gutters skipped at Low
+@@ -52,8 +73,9 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
      }
      let tris = 0; const bufs: ArrayBuffer[] = [];
--    for (const a of Object.values(arrays) as Arrays[]) { tris += a.index.length / 3; bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
--    const msg: HeroResult = { ok: true, kind: job.kind, id, arrays, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
-+    for (const a of Object.values(arrays) as Arrays[]) tris += a.index.length / 3;
-+    for (const a of [...Object.values(arrays), ...Object.values(far ?? {})] as Arrays[]) { bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
-+    const msg: HeroResult = { ok: true, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, arrays, far, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
+     for (const a of Object.values(arrays) as Arrays[]) tris += a.index.length / 3;
+-    for (const a of [...Object.values(arrays), ...Object.values(far ?? {})] as Arrays[]) { bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
+-    const msg: HeroResult = { ok: true, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, arrays, far, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
++    for (const a of [...Object.values(arrays), ...Object.values(far ?? {}), ...Object.values(mile ?? {})] as Arrays[]) { bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
++    for (const c of Object.values(cast ?? {}) as (CastArrays | undefined)[]) if (c) bufs.push(c.position.buffer as ArrayBuffer, c.index.buffer as ArrayBuffer);
++    const msg: HeroResult = { ok: true, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, arrays, far, mile, cast, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
      (self as unknown as Worker).postMessage(msg, bufs);
    } catch (e) {
--    (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, error: String(e) } satisfies HeroResult);
-+    (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, error: String(e) } satisfies HeroResult);
-   }
- };
-diff --git a/tests/heroCut.test.ts b/tests/heroCut.test.ts
-index f9a39feee..5653aab52 100644
---- a/tests/heroCut.test.ts
-+++ b/tests/heroCut.test.ts
-@@ -7,6 +7,8 @@ import { applyHeroCuts, cutMesh } from '../src/world/heroCut';
- import { heroCuts } from '../src/world/ExteriorHeroes';
- import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../src/world/exteriors/buildings';
- import { setTerrainData, heightAt } from '../src/shared/terrain';
-+import { heroBaseY } from '../src/world/heroBase';
-+import { splitMassing } from './massing';
- 
- // Exteriors hero-block hook (oversight 9.4): the chunk worker cuts each hero's procedural shell, props, plugs and
- // detail out of the drawn chunk meshes, and hands the cut shell triangles back for physics.
-@@ -17,7 +19,7 @@ const chunkAt = (x: number, z: number) => {
-   const i = Math.floor(x / S), j = Math.floor(z / S), key = `${i}_${j}`;
-   const data = readChunk(fs.readFileSync(`public/data/chunks/${key}.bin`).buffer as ArrayBuffer);
-   const ox = (i + 0.5) * S, oz = (j + 0.5) * S;
--  return { data, ox, oz, mesh: () => buildChunk(data, S, (x2, z2) => heightAt(ox + x2, oz + z2), ox, { oz }) };
-+  return { data, ox, oz, mesh: () => buildChunk(splitMassing(data, S), S, (x2, z2) => heightAt(ox + x2, oz + z2), ox, { oz }) };
- };
- const tris = (m: { index: Uint32Array }) => m.index.length / 3;
- 
-@@ -28,9 +30,18 @@ test('cutMesh drops only triangles with every corner inside a rect', () => {
-   assert.deepEqual(r.removed, [0, 1, 2]);
- });
- 
--for (const id of Object.keys(HERO_GROUPS)) test(`hero ${id}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {
--  const spec = HERO_BUILDINGS[HERO_GROUPS[id][0]], cut = heroCuts().find((c) => c.id === id)!;
--  const [x0, x1, z0, z1] = spec.bbox, { data, ox, oz, mesh } = chunkAt((x0 + x1) / 2, (z0 + z1) / 2);
-+// a group is one building, a tower and its penthouse (a part with base), or a row of houses (exteriors' ROWS), whose houses can lie in
-+// different chunks: each ground-level part is checked in the chunk that holds it
-+const chunkOf = (gameId: number, [x0, x1, z0, z1]: number[]) => {
-+  for (const x of [(x0 + x1) / 2, x0 - 5, x1 + 5]) for (const z of [(z0 + z1) / 2, z0 - 5, z1 + 5, z0 - 40, z1 + 40]) { try { const c = chunkAt(x, z); if (c.data.buildings.some((b) => b.id === gameId)) return c; } catch { /* no such chunk */ } }
-+  return null;
-+};
-+const boxOf = (r: [number, number][]) => [Math.min(...r.map((p) => p[0])), Math.max(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[1]))];
-+for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.filter((q, k) => !k || !HERO_BUILDINGS[q].base)) test(`hero ${part === id ? id : `${id}/${part}`}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {
-+  const spec = HERO_BUILDINGS[part], cut = heroCuts().find((c) => c.id === id)!;
-+  const at = chunkOf(spec.gameId, spec.seat ? boxOf(spec.seat) : spec.bbox); // (one face of a block-wide store: its record lies with the whole outline)
-+  assert.ok(at, `game id ${spec.gameId} is in a chunk by its box`);
-+  const { data, ox, oz, mesh } = at;
-   const rec = data.buildings.find((b) => b.id === spec.gameId);
-   assert.ok(rec, `game id ${spec.gameId} is in chunk ${data.i}_${data.j}`);
-   const plain = mesh(), m = mesh();
-@@ -45,9 +56,9 @@ for (const id of Object.keys(HERO_GROUPS)) test(`hero ${id}: its shell is cut fr
-   // base: the worker's mean ground over the hero footprint + kerb, against the shell's own mean ground under its ring
-   // (meshBuilder: roof = mean ground + height) and exteriors' board rule (shell top - LiDAR height + 0.15)
-   const ring = rec!.rings[0]; let g = 0; for (let k = 0; k < ring.length; k += 2) g += heightAt(ox + ring[k], oz + ring[k + 1]); g /= ring.length / 2;
--  const pts: [number, number][] = spec.roof ? [...spec.roof] : spec.faces.flatMap((f) => [f.a, f.b]);
--  const oy = pts.reduce((a, p) => a + heightAt(p[0], p[1]), 0) / pts.length + 0.15;
--  const board = g + rec!.height - SHELL_HEIGHT[id] + 0.15;
--  assert.ok(Math.abs(oy - (g + 0.15)) < 0.15, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
--  console.log(`# ${id}: cut ${tris(r.shell!)} shell tris; base ${oy.toFixed(2)} m, shell ground + kerb ${(g + 0.15).toFixed(2)}, board rule ${board.toFixed(2)} (rec height ${rec!.height.toFixed(1)}, LiDAR ${SHELL_HEIGHT[id]})`);
-+  const oy = heroBaseY(spec); // the rule the worker builds by
-+  const board = g + rec!.height - SHELL_HEIGHT[part] + 0.15;
-+  const tol = spec.mass ? 0.6 : parts.length > 1 && !spec.roof && spec.collapse === 'faces' ? 0.5 : 0.15; // a row front stands on the pavement along its own face; a deep lot on a slope has another mean; a landmark's block-wide outline likewise
-+  assert.ok(Math.abs(oy - (g + 0.15)) < tol, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
-+  console.log(`# ${id}: cut ${tris(r.shell!)} shell tris; base ${oy.toFixed(2)} m, shell ground + kerb ${(g + 0.15).toFixed(2)}, board rule ${board.toFixed(2)} (rec height ${rec!.height.toFixed(1)}, LiDAR ${SHELL_HEIGHT[part]})`);
- });
-diff --git a/tests/heroSigns.test.ts b/tests/heroSigns.test.ts
-index aeb17e372..c8e8dbfe5 100644
---- a/tests/heroSigns.test.ts
-+++ b/tests/heroSigns.test.ts
-@@ -20,7 +20,9 @@ test('hero storefront signs are seated in bay slots, one per slot, within the pi
-   for (const h of heroes) {
-     if (!h.slots.length) continue;
-     const spec = HERO_BUILDINGS[h.id], bays = heroBays(spec, heroBaseY(spec));
--    const inside = r.signs.filter((s) => s.x >= h.bbox[0] - 1 && s.x <= h.bbox[1] + 1 && s.z >= h.bbox[2] - 1 && s.z <= h.bbox[3] + 1);
-+    // the hero that seats a sign is the first whose box holds it (seatHeroSigns): an L-shaped lot's box also covers its neighbours' fronts
-+    const inBox = (s: { x: number; z: number }, q: typeof h) => s.x >= q.bbox[0] - 1 && s.x <= q.bbox[1] + 1 && s.z >= q.bbox[2] - 1 && s.z <= q.bbox[3] + 1;
-+    const inside = r.signs.filter((s) => heroes.find((q) => q.slots.length && inBox(s, q)) === h);
-     for (const s of inside) {
-       const k = `${s.x.toFixed(3)},${s.z.toFixed(3)}`;
-       assert.ok(!slotKeys.has(k), `${h.id}: two signs in one slot at ${k}`); slotKeys.add(k);
+     (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, error: String(e) } satisfies HeroResult);
+diff --git a/tests/garmentCut.test.ts b/tests/garmentCut.test.ts
+new file mode 100644
+index 000000000..660ebd4ef
+--- /dev/null
++++ b/tests/garmentCut.test.ts
+@@ -0,0 +1,14 @@
++// nothing of a neighbour's shell may go with ours, and nothing of ours may stay
++import fs from 'node:fs'; import { test } from 'node:test'; import assert from 'node:assert/strict';
++import { readChunk } from '../src/shared/chunkFormat'; import { buildChunk } from '../src/world/meshBuilder'; import { cutPolys } from '../src/world/heroCut'; import { heroCuts } from '../src/world/ExteriorHeroes'; import { setTerrainData, heightAt } from '../src/shared/terrain'; import { HERO_BUILDINGS, HERO_GROUPS } from '../src/world/exteriors/buildings';
++setTerrainData(fs.readFileSync('public/data/terrain.bin').buffer as ArrayBuffer); const S = 200;
++for (const c of heroCuts().filter((q) => q.polys)) test(c.id, () => {
++  const id = HERO_BUILDINGS[HERO_GROUPS[c.id][0]].gameId; let seen = 0;
++  for (let i = -4; i <= -2; i++) for (let j = -7; j <= -5; j++) { const data = readChunk(fs.readFileSync(`public/data/chunks/${i}_${j}.bin`).buffer as ArrayBuffer); if (!data.buildings.some((b) => b.id === id)) continue; const ox = (i + .5) * S, oz = (j + .5) * S;
++    const mk = (keep: (b: any) => boolean) => buildChunk({ ...data, buildings: data.buildings.filter(keep) }, S, (x, z) => heightAt(ox + x, oz + z), ox, { oz } as any).buildings;
++    const polys = c.polys!.map((p) => ({ h: p.h, ring: p.ring.map((v, k) => v - (k % 2 ? oz : ox)) })), up = (m: any, r: number[]) => { let n = 0; for (let t = 0; t < r.length; t += 3) { const [a, b, d] = [r[t], r[t + 1], r[t + 2]].map((q) => [m.position[q * 3], m.position[q * 3 + 2]]); if (Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (b[1] - a[1])) > 2) n++; } return n; };
++    const own = mk((b) => b.id === id), others = mk((b) => b.id !== id), a = cutPolys(own, polys), o = cutPolys(others, polys);
++    seen++; console.log(`# ${c.id} own cut ${a.removed.length / 3} of ${own.index.length / 3}; neighbours' roofs cut ${up(others, o.removed)}, walls on the lot line ${o.removed.length / 3 - up(others, o.removed)}`);
++    assert.equal(up(others, o.removed), 0); assert.ok(a.removed.length > 0.8 * own.index.length, 'most of the shell goes'); }
++  assert.ok(seen);
++});

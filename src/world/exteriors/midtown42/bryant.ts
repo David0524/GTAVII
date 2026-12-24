@@ -9,6 +9,7 @@ import { letters } from '../props';
 import { begin, paint, rnd } from '../herald/mercys';
 import { tower } from '../herald/west';
 import { AEOLIAN, FIVE_HUNDRED, SALMON, SIXTH_CORNER } from './towerParts';
+import { roof, standIn } from './shadows';
 import type { Lod, P2, V3 } from './theater';
 
 const LS: MatKey = 'limestone_smooth', R: MatKey = 'roofkit';
@@ -58,7 +59,10 @@ function grace(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   k.rgb = [0.07, 0.07, 0.068]; k.worldPoly(R, [[GX0, oy + GH, GN], [GX0, oy + GH, GS], [GX1, oy + GH, GS], [GX1, oy + GH, GN]], [0, 1, 0]); k.rgb = null; k.resetState();
 }
 const graceSpec: BuildingSpec = { id: 'grace', name: 'Grace Building', address: '41 West 42nd Street', gameId: 4290, bbox: [GX0 - 0.2, GX1 + 0.2, -1622.3, -1563.6], floors: [{ kind: 'single', h: GH }], cornice: { h: 0, proj: 0 }, roofH: GH, reveal: 0.4, tint: {}, ownSigns: true, seat: [[-220, -1564]],
-  faces: [{ a: [GX0, -1564], b: [GX1, -1564], kind: 'street' }, { a: [GX1, -1622], b: [GX0, -1622], kind: 'street' }], build: grace };
+  faces: [{ a: [GX0, -1564], b: [GX1, -1564], kind: 'street' }, { a: [GX1, -1622], b: [GX0, -1622], kind: 'street' }], build: grace, keepFar: true,
+  proxy: (k, oy, t) => { const S = 'shadow' as const, ys = [0, 12, 28, 46, CURVE]; for (const [A, B] of [[[GX0, GS], [GX1, GS]], [[GX1, GN], [GX0, GN]]] as [P2, P2][]) { const { fr, L } = t.frameFor(A, B, oy); k.f = fr; for (let i = 0; i < 4; i++) k.poly(S, [[0, ys[i], sweep(ys[i]) - 0.8], [L, ys[i], sweep(ys[i]) - 0.8], [L, ys[i + 1], sweep(ys[i + 1]) - 0.8], [0, ys[i + 1], sweep(ys[i + 1]) - 0.8]], [0, 0, 1]); k.wall(S, 0, L, CURVE, GH, -0.8); }
+    for (const [A, B] of [[[GX0, GN], [GX0, GS]], [[GX1, GS], [GX1, GN]]] as [P2, P2][]) { const { fr, L } = t.frameFor(A, B, oy); k.f = fr; for (let i = 0; i < 4; i++) { const a = sweep(ys[i]) - 0.8, b = sweep(ys[i + 1]) - 0.8; k.poly(S, [[-a, ys[i], -0.3], [L + a, ys[i], -0.3], [L + b, ys[i + 1], -0.3], [-b, ys[i + 1], -0.3]], [0, 0, 1]); } k.wall(S, 0.8, L - 0.8, CURVE, GH, -0.3); }
+    roof(k, oy, [[GX0, GS], [GX1, GS], [GX1, GN], [GX0, GN]], GH - 0.1); } };
 
 // ---------------------------------------------------------------- the glass bank at 510 Fifth Avenue (1954)
 const BANK: [P2, P2][] = [[[-39, -1595.2], [-39.2, -1625.4]], [[-39.2, -1625.4], [-76.9, -1625.3]]], ALU: V3 = [0.42, 0.43, 0.44], BH = 23.4;
@@ -70,6 +74,7 @@ function bank(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     k.box(R, 0, L, BH - 0.9, BH + 0.1, -0.4, 0.14, ['bottom', 'back'], 1, 0.8); k.wall(R, 0, L, BH - 0.96, BH - 0.4, D + 0.01); if (!i) { const c = L - 9; paint([0.12, 0.12, 0.13], 1); k.box(R, c - 1.9, c + 1.9, 0.3, 3.1, D, 0.02, ['back']); paint(ALU, 1); for (const q of [-1.9, -0.95, 0, 0.95, 1.8]) k.box(R, c + q, c + q + 0.1, 0.05, 3.1, 0.02, 0.09, ['back']); if (lod < 2) { paint([0.1, 0.1, 0.11], 1); letters(k, R, '510', c, 3.4, 0.06, 0.55, 0.03, 2, 0.15); } } k.resetState(); });
 }
 const bankSpec: BuildingSpec = { id: 'glass_bank', name: '510 Fifth Avenue', address: '510 Fifth Avenue', gameId: 1820, bbox: [-77, -38.9, -1625.5, -1595], collapse: 'faces', floors: [{ kind: 'single', h: BH }], cornice: { h: 0, proj: 0 }, roofH: BH, reveal: 0.1, tint: {}, ownSigns: true, seat: [[-39, -1610]], faces: BANK.map(([a, b]) => ({ a, b, kind: 'street' as const })), build: bank };
+bankSpec.proxy = standIn(bankSpec, 0.14);
 
 const list = [...TOWERS.flat(), graceSpec, bankSpec];
 export const BRYANT: Record<string, BuildingSpec> = Object.fromEntries(list.map((s) => [s.id, s]));

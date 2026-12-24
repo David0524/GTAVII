@@ -10,6 +10,7 @@ import { letters } from '../props';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
 import { ashlar, body, type Clear } from './carve';
 import { column, runs } from './terminal';
+import { walls } from './shadows';
 import type { Lod, P2, V3 } from './theater';
 
 const M: MatKey = 'limestone_smooth', FOOT = -3, R: MatKey = 'roofkit';
@@ -106,6 +107,11 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     k.resetState();
   });
 }
+const shadow: NonNullable<BuildingSpec['proxy']> = (k, oy, t) => {
+  const S = 'shadow' as const, up = oy + LIFT; for (const s of SIDES) walls(k, up, t, [s], FOOT, s.kind === 'park' ? 35 : Y.top, 1);
+  { const { fr, L } = t.frameFor(SIDES[2].a, SIDES[2].b, up); k.f = fr; k.box(S, 0, L, Y.ent, Y.cornice, -0.5, 2.6, ['back']); k.box(S, 0.3, L - 0.3, Y.cornice, 24.5, -1.3, 0.4, ['bottom']); for (const q of [-1.5, -0.5, 0.5, 1.5]) { const e = Math.min(L - 1.75, Math.max(1.75, L / 2 + q * 8.7)); k.box(S, e - 1.7, e + 1.7, FOOT, 2.6, 0, 1.75, ['back', 'bottom']); for (const o of [-0.85, 0.85]) k.box(S, e + o - 0.5, e + o + 0.5, 2.6, Y.ent, 0.4, 1.4, ['top', 'bottom']); } }
+  { const { fr, L } = t.frameFor([TX, -1410.9], [TX, -1524.2], oy); k.f = fr; const c = 55.3; for (const [p, q] of [[0, c - STEP_HALF], [c + STEP_HALF, L]]) k.box(S, p, q, -0.5, LIFT + 1, -0.35, 0, ['bottom']); k.wall(S, c - STEP_HALF, c + STEP_HALF, -0.5, LIFT, 0); for (const e of [-1, 1]) { const s = c + e * (STEP_HALF + 1.4); k.box(S, s - 1.35, s + 1.35, -0.5, 2.5, -1.85, 3.65, ['bottom']); k.box(S, s - 0.7, s + 0.7, 2.5, 3.6, -1.6, 3.2, ['bottom']); k.box(S, s - 0.85, s + 0.85, 3.3, 5.5, 1.2, 2.9, ['bottom']); } }
+};
 export const LIBRARY: BuildingSpec = { id: 'public_library', name: 'The Public Library', address: 'Fifth Avenue at 42nd Street', gameId: 5110, bbox: [-149.3, -47, -1525, -1410], collapse: 'faces', floors: [{ kind: 'single', h: Y.top }], cornice: { h: 0, proj: 0 }, roofH: Y.top, reveal: 0.4,
-  tint: { limestone_smooth: [0.72, 0.73, 0.72] }, seat: [[-62.5, -1466]], ownSigns: true, faces: SIDES.map(({ a, b }) => ({ a, b, kind: 'street' as const })), build };
+  tint: { limestone_smooth: [0.72, 0.73, 0.72] }, seat: [[-62.5, -1466]], ownSigns: true, faces: SIDES.map(({ a, b }) => ({ a, b, kind: 'street' as const })), build, proxy: shadow };
 export const LIBRARY_GROUPS: Record<string, string[]> = { public_library: ['public_library'] };

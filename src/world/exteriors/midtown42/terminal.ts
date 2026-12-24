@@ -9,6 +9,7 @@ import { clock } from '../mass';
 import { letters } from '../props';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
 import { ashlar, body, type Clear } from './carve';
+import { roof, walls } from './shadows';
 import { say, shopSign, INK, RED_LETTER, type Lod, type P2, type V3 } from './theater';
 
 const M: MatKey = 'limestone_smooth', FOOT = -1.6;
@@ -55,7 +56,7 @@ function papers(k: Kit, piers: number[], leaf: number, lod: Lod) {
 function sculpture(k: Kit, c: number, y0: number, lod: Lod) {
   const f = k.f, D = 0.4, R: MatKey = 'roofkit', PALE: V3 = [0.46, 0.44, 0.395], n = lod === 2 ? 5 : lod ? 8 : 14, sub = lod === 2 ? 1 : lod ? 2 : 4; k.f = { ...f, ox: f.ox + f.nx * D, oz: f.oz + f.nz * D }; paint(CARVED, 1);
   k.box(R, c - 9, c + 9, y0, y0 + 1.3, -3, 0.9, ['bottom'], 1, 0.6); k.box(R, c - 8.2, c + 8.2, y0 + 1.3, y0 + 2.4, -2.6, 0.6, ['bottom'], 1, 0.6); k.box(R, c - 2.75, c + 2.75, y0 + 2.4, y0 + 8.0, -2.4, 0.1, ['bottom'], 1, 0.6); k.box(R, c - 3.1, c + 3.1, y0 + 7.8, y0 + 8.4, -2.6, 0.35, [], 1, 0.5);
-  if (lod < 2) { k.f = { ...f, ox: f.ox + f.nx * 0.1, oz: f.oz + f.nz * 0.1 }; clock(k, c, y0 + 5.2, 2.0); k.f = { ...f, ox: f.ox + f.nx * D, oz: f.oz + f.nz * D }; k.rgb = null; k.uvMap = null; }
+  if (lod < 2) { k.f = { ...f, ox: f.ox + f.nx * 0.1, oz: f.oz + f.nz * 0.1 }; clock(k, c, y0 + 5.2, 2.0, lod); k.f = { ...f, ox: f.ox + f.nx * D, oz: f.oz + f.nz * D }; k.rgb = null; k.uvMap = null; }
   const B = (X: (v: number) => number, y: number, p: number[][], g = 1) => { paint(PALE, g); body(k, R, p.map((v) => [X(v[0]), y + v[1], v[2], v[3], v[4] ?? v[3]]), n, sub); };
   { const X = (v: number) => c + v, y = y0 + 8.4, m = (p: number[][], g = 1) => B(X, y, p, g); // Mercury: weight on his left leg, right arm flung out, the cloak off one shoulder
     m([[0.55, 0.1, 0.15, 0.34, 0.5], [0.5, 1.0, -0.1, 0.27], [0.5, 1.75, -0.12, 0.38], [0.42, 2.3, -0.05, 0.36], [0.3, 3.5, -0.1, 0.55], [0.2, 4.1, -0.15, 0.62]]); m([[-1.15, 0.15, 0.1, 0.28, 0.5], [-1.0, 1.0, -0.15, 0.25], [-0.9, 1.8, 0, 0.36], [-0.75, 2.4, 0.22, 0.36], [-0.45, 3.5, 0.1, 0.54], [-0.25, 4.1, -0.1, 0.6]], 0.95);
@@ -124,5 +125,12 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     const quad: V3[] = [at(a, y0), at(b, y0), at(q, Y.ridge), at(p, Y.ridge)], e1 = [quad[1][0] - quad[0][0], 0, quad[1][2] - quad[0][2]], e2 = [quad[2][0] - quad[0][0], quad[2][1] - quad[0][1], quad[2][2] - quad[0][2]], cy = e1[2] * e2[0] - e1[0] * e2[2]; k.rgb = [0.13, 0.17, 0.145]; k.worldPoly('roofkit', cy > 0 ? quad : quad.reverse(), N); k.rgb = null; });
   k.rgb = [0.09, 0.09, 0.085]; const flat = [B[0], B[1], [B[1][0], B[4][1]] as P2, [B[0][0], B[4][1]] as P2]; k.worldPoly('roofkit', flat.map((p) => at(p, Y.ridge)), up); k.rgb = null; k.resetState();
 }
-export const TERMINAL: BuildingSpec = { id: 'grand_central', name: 'Grand Central Terminal', address: '89 East 42nd Street', gameId: 3960, bbox: [W0 - 0.2, W1 + 0.2, ZN - 0.2, ZS + 0.2], floors: [{ kind: 'single', h: Y.cornice }], cornice: { h: 0, proj: 0 }, roofH: Y.attic, reveal: 0.4, tint: { limestone_smooth: [0.74, 0.72, 0.66] }, seat: [[287.2, ZS]], ownSigns: true, faces: RING.map(([a, b]) => ({ a, b, kind: 'street' as const })), build };
+/** what casts its shadow: walls, the columns with what they carry, the attic and roof, the clock group */
+const shadow: NonNullable<BuildingSpec['proxy']> = (k, oy, t) => {
+  walls(k, oy, t, RING.map(([a, b]) => ({ a, b })), FOOT, Y.cornice, 1.9); const S = 'shadow' as const, { fr, L } = t.frameFor(RING[0][0], RING[0][1], oy), c = L / 2; k.f = fr; k.box(S, c - 29, c + 29, Y.ent, 29.6, -0.5, 2.2, ['back']); k.box(S, 0, L, 31, Y.cornice, 0, 2.9, ['back']);
+  for (const q of [-26.1, -8.7, 8.7, 26.1]) { k.box(S, c + q - 2.9, c + q + 2.9, Y.deck, Y.sill, 0, 2.4, ['back']); for (const e of [-1.5, 1.5]) k.box(S, c + q + e - 0.8, c + q + e + 0.8, Y.sill, Y.ent, 0.45, 2.05, ['top', 'bottom']); }
+  k.box(S, c - 12.7, c + 12.7, 3.75, 4.25, 0, 3.3, ['back']); k.box(S, c - 7.4, c + 7.4, Y.cornice, Y.cornice + 5.5, -1.4, 0.4, ['bottom']); k.box(S, c - 2.7, c + 2.7, Y.cornice, Y.cornice + 8.4, -2, 0.5, ['bottom']); k.box(S, c - 1, c + 1, Y.cornice + 8.4, Y.cornice + 16.8, -0.7, 0.3, ['bottom']);
+  const I = 2.6, A: P2[] = [[X0 + I, ZS - I], [X1 - I, ZS - I], [X1 - I, ZN + I], [X0 + I, ZN + I]]; A.forEach((a, i) => { const b = A[(i + 1) % 4], q = t.frameFor(a, b, oy); k.f = q.fr; k.wall(S, 0, q.L, Y.cornice - 0.5, Y.attic, 0); }); roof(k, oy, A, Y.attic); roof(k, oy, [[W0, ZS], [W1, ZS], [W1, ZN], [W0, ZN]], Y.cornice - 0.4);
+};
+export const TERMINAL: BuildingSpec = { id: 'grand_central', name: 'Grand Central Terminal', address: '89 East 42nd Street', gameId: 3960, bbox: [W0 - 0.2, W1 + 0.2, ZN - 0.2, ZS + 0.2], floors: [{ kind: 'single', h: Y.cornice }], cornice: { h: 0, proj: 0 }, roofH: Y.attic, reveal: 0.4, tint: { limestone_smooth: [0.74, 0.72, 0.66] }, seat: [[287.2, ZS]], ownSigns: true, faces: RING.map(([a, b]) => ({ a, b, kind: 'street' as const })), build, proxy: shadow };
 export const TERMINAL_GROUPS: Record<string, string[]> = { grand_central: ['grand_central'] };
