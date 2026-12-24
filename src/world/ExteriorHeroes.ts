@@ -130,11 +130,9 @@ export class ExteriorHeroes {
   constructor(private host: HeroHost) {
     this.worker = new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' });
     this.worker.onmessage = (ev: MessageEvent<HeroResult>) => { void this.onResult(ev.data); };
-    const terrainUrl = new URL(`${host.base}terrain.bin`, location.href).href;
     // the materials (and their textures) start loading now, not when the first hero's arrays arrive: a hero's chunk
     // draws its lod1 shell until the hero is installed (World), so the wait is visible as lower detail
     for (const key of Object.keys(EXT_MATS) as MatKey[]) if (!(host.lod === 2 && key === 'roadgrime')) void this.material(key).catch(() => undefined);
-    this.worker.postMessage({ kind: 'road', lod: host.lod, terrainUrl, streetsUrl: new URL(`${host.base}streets.json`, location.href).href, bbox: ROAD_BBOX } satisfies HeroJob);
     void this.placeFronts().catch((e) => console.warn('exteriors fronts', e));
   }
 
@@ -223,7 +221,7 @@ export class ExteriorHeroes {
   /** the LOD every hero stands at (Ultra's near ones get LOD0 on top) */
   private get standLod(): 0 | 1 | 2 { return this.host.lod === 0 && MERGE ? 1 : this.host.lod; }
   private frontsOf(id: string): number[][] {
-    return (HERO_GROUPS[id] ?? []).flatMap((q) => HERO_BUILDINGS[q].faces).filter((f) => f.kind === 'street' && (f.minLod ?? 0) < 2).map((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) || 1; return [f.a[0], f.a[1], -(f.b[1] - f.a[1]) / L, (f.b[0] - f.a[0]) / L, L]; }).filter((f) => f[4] > 1.5);
+    return (HERO_GROUPS[id] ?? []).filter((q) => !HERO_BUILDINGS[q].lift).flatMap((q) => HERO_BUILDINGS[q].faces).filter((f) => f.kind === 'street' && (f.minLod ?? 0) < 2).map((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) || 1; return [f.a[0], f.a[1], -(f.b[1] - f.a[1]) / L, (f.b[0] - f.a[0]) / L, L]; }).filter((f) => f[4] > 1.5);
   }
   private boxOf(id: string): Rect {
     const bs = (HERO_GROUPS[id] ?? [id]).map((p) => HERO_BUILDINGS[p].bbox);
@@ -270,7 +268,8 @@ export class ExteriorHeroes {
     this.draw(N.set, N.ids);
     // (all of them gone again: nothing to wait for, and the sets behind this one must not wait either)
     const wanted = [...N.ids].some((id) => this.heroes.get(id)?.pending !== undefined);
-    if (wanted && !this.host.shown!(N.set.group) && ++N.frames < 600) return;
+    // (with nobody new in it the set before still stands for the rest: freed before this one had ever been drawn, whole materials were missing after a jump)
+    if ((wanted || this.heroIds.size) && !this.host.shown!(N.set.group) && ++N.frames < 600) return;
     this.next = null; this.swap(N.set);
     let any = false;
     for (const id of N.ids) { const h = this.heroes.get(id); if (h?.group && h.arrays && h.pending !== undefined) { h.pending = undefined; this.heroIds.add(id); any = true; } }
@@ -349,7 +348,7 @@ export class ExteriorHeroes {
     for (const h of this.heroes.values()) if (h.group && h.arrays) { src.set(h.id, h.arrays); if (h.far) src.set(`${h.id}~far`, h.far); if (h.mile) src.set(`${h.id}~mile`, h.mile); }
     const set = await this.mergedSet(src, this.standLod, 'exteriors_merged', !!this.merged), group = set.group;
     const ids = new Set([...this.heroes.values()].filter((h) => h.pending !== undefined && src.has(h.id)).map((h) => h.id));
-    if (!ids.size) { this.swap(set); return; } // nothing new to wait for (or no build budget)
+    if (!this.host.shown || (!ids.size && !this.heroIds.size)) { this.swap(set); return; } // (no build budget, or nobody left)
     group.userData.whole = true;
     await new Promise<void>((done) => { this.next = { set, ids, frames: 0, done }; });
   }
