@@ -16,9 +16,7 @@ const EYE_FRINGE = new Set(['bob01', 'bob02', 'short03']);
 function mhHairForStyle(style: HairStyle, female: boolean): string | null {
   const ov = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('npcmh') : null; if (ov) return ov; // (test: one authored hair for every near NPC)
   switch (style) {
-    // (bob02's fringe hangs over one eye too: the street crowd's bake. The short bob goes to the swept-back set, the longer two loose)
-    case 'bob': return female ? 'short01' : 'bob02';
-    case 'pageboy': case 'flip': return female ? 'long01' : 'bob02';
+    case 'bob': case 'pageboy': case 'flip': return 'bob02';
     case 'longStraight': case 'centerPart': return 'long01';
     case 'ponytail': return 'ponytail01';
     case 'braid': return 'braid01';

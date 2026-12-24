@@ -22,7 +22,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Read the week's chalk list",
-      "script": "dlg.side_chop_list_1"
+      "script": "dlg.side_chop_list_1",
+      "place": "interior.dukes_garage"
     },
     {
       "id": "o3",
@@ -35,7 +36,8 @@
       "id": "o4",
       "type": "enter_vehicle",
       "text": "Take the car",
-      "vehicle": "vehicle_role.sedan"
+      "vehicle": "vehicle_role.sedan",
+      "place": "W 33rd St & 8th Ave"
     },
     {
       "id": "o5",
@@ -44,6 +46,13 @@
       "to": "W 36th St & 9th Ave",
       "item": "item.vehicle",
       "radius": 20
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Collect from the Dukes",
+      "script": "dlg.side_chop_list_2",
+      "place": "interior.dukes_garage"
     }
   ],
   "fail": [],

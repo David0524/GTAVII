@@ -76,11 +76,6 @@ export interface ModelSpec {
    *  hip: a rear-quarter swell over the rear wheel ('coke bottle'): centre s, half-length, amount.
    */
   shape?: { tuck?: number; round?: number; tumble?: number; peak?: number; hip?: { s: number; w: number; amount: number } };
-  /**
-   * A reference car: the character line's height (its widest point) and the hood and deck shut line across the car
-   * (fraction of the half-width). Its side profile holds at every LOD; the close-up detail (gen/photo.ts) is on hero meshes.
-   */
-  photo?: { line: number; seam: number };
   archGap: number;
   skirts?: boolean;
   hood: [number, number] | null;

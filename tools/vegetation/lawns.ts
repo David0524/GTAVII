@@ -61,36 +61,6 @@ for (const p of parks) {
   const head = Buffer.alloc(12); head.writeFloatLE(minX, 0); head.writeFloatLE(minZ, 4); head.writeUInt16LE(w, 8); head.writeUInt16LE(h, 10);
   parts.push(head, Buffer.from(mask)); wparts.push(head, Buffer.from(walk)); n++;
 }
-// path ground between the lawns' boxes: small pockets of plaza hemmed in by walks and lawns were left as bare engine ground,
-// straight-edged pale strips across the paving (2026-12-23). Open plazas and forecourts stay as they are
-const cover = new Map<string, 1 | 2>(), key = (x: number, z: number) => `${x},${z}`;
-for (const [list, v] of [[parts, 1], [wparts, 2]] as const) for (let k = 0; k < list.length; k += 2) {
-  const hd = list[k], m = list[k + 1], x0 = hd.readFloatLE(0), z0 = hd.readFloatLE(4), w = hd.readUInt16LE(8), h = hd.readUInt16LE(10);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (m[j * w + i]) cover.set(key(x0 + i, z0 + j), v);
-}
-const plazas = cuts.filter((q) => !(q as { bld?: boolean }).bld), blds = cuts.filter((q) => (q as { bld?: boolean }).bld), done = new Set<string>(); let extra = 0, xcells = 0;
-const bare = (x: number, z: number) => !cover.has(key(x, z)) && plazas.some((q) => inside(q, x + 0.5, z + 0.5)) && !blds.some((q) => inside(q, x + 0.5, z + 0.5)) && !parks.some((q) => inside(q, x + 0.5, z + 0.5) && (q.maxX - q.minX) * (q.maxZ - q.minZ) < 6);
-for (const k0 of [...cover.keys()]) {
-  if (cover.get(k0) !== 2) continue;
-  const [kx, kz] = k0.split(',').map(Number);
-  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    const sx = kx + dx, sz = kz + dz; if (cover.has(key(sx, sz)) || done.has(key(sx, sz)) || !bare(sx, sz)) continue;
-    const cells2: [number, number][] = [], q: [number, number][] = [[sx, sz]]; done.add(key(sx, sz)); let hem = 0, open = 0;
-    while (q.length) {
-      const [x, z] = q.pop()!; cells2.push([x, z]);
-      for (const [ex, ez] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = x + ex, nz = z + ez, nk = key(nx, nz);
-        if (cover.has(nk)) hem++; else if (done.has(nk)) continue; else if (cells2.length < 600 && bare(nx, nz)) { done.add(nk); q.push([nx, nz]); } else open++;
-      }
-    }
-    if (cells2.length >= 600 || hem < (hem + open) * 0.75) continue;
-    const xs = cells2.map((c) => c[0]), zs = cells2.map((c) => c[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), w = Math.max(...xs) - x0 + 1, h = Math.max(...zs) - z0 + 1, m = Buffer.alloc(w * h);
-    for (const [x, z] of cells2) m[(z - z0) * w + x - x0] = 255;
-    const head = Buffer.alloc(12); head.writeFloatLE(x0, 0); head.writeFloatLE(z0, 4); head.writeUInt16LE(w, 8); head.writeUInt16LE(h, 10);
-    parts.push(head, Buffer.alloc(w * h)); wparts.push(head, m); n++; extra++; xcells += cells2.length;
-  }
-}
-console.log(`pockets between the boxes: ${extra}, ${xcells} m2`);
 const cnt = Buffer.alloc(4); cnt.writeUInt32LE(n, 0);
 const out = Buffer.concat([cnt, ...parts]);
 fs.writeFileSync(path.join(ROOT, 'public/vegetation/lawns.bin'), out);

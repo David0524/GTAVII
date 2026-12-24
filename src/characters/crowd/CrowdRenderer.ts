@@ -29,7 +29,7 @@ export function paletteIndex(u: number, avoid = -1): number {
   if (k === avoid) k = (k + 5) % base;
   return Math.min(n - 1, k);
 }
-import { headLive, stitched, tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
+import { tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
 import { Character, type GroundFn } from '../Character';
@@ -238,11 +238,7 @@ export class CrowdRenderer {
   private readyWaiters: { level: 'street' | 'pool'; res: () => void }[] = [];
   private flushReady() { if (!this.readyWaiters.length) return; const r = this.readiness(); this.readyWaiters = this.readyWaiters.filter((w) => (r[w.level] ? (w.res(), false) : true)); }
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  /** the engine's FrameProfile.mark (x15 crowd probe): setAgents charges 'crowd:plan' (per-agent distances and rings),
-   *  'crowd:agents' (near/mid/far per agent, near-ring Character updates included: their share is stats.nearMs) and
-   *  'crowd:upload' (instance buffers). Mark the frame's previous section just before setAgents. */
-  profMark: ((name: string) => void) | null = null;
-  readonly stats = { nearFailed: 0, nearRetries: 0, finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
@@ -520,7 +516,7 @@ export class CrowdRenderer {
     const post = (head: HeadAsset | null) => {
       if (this.agents.get(id0) !== st || !st.pending || st.req !== req) return; // left the ring, or asked again meanwhile
       st.head = head; st.pendingAt = performance.now();
-      this.worker!.postMessage({ type: 'build', id: OLD_NEAR_ID ? a.id : id0, seed, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+      this.worker!.postMessage({ type: 'build', id: OLD_NEAR_ID ? a.id : id0, seed, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
     if (!this.heads) { post(null); return; }
     const used = new Set<string>();
@@ -553,7 +549,6 @@ export class CrowdRenderer {
     // the authored hair for this style starts loading now: the next near ped with it gets it (build/hairMap.ts)
     if (NPC_MH_HAIR && m.appearance) { const hid = mhHairFor(m.appearance.hair.style, m.appearance.sex < 0.5, !!m.outfit?.glasses); if (hid) requestMhHair(hid); }
     const st = this.agents.get(m.id);
-    if (st?.upgrading && m.head && st.head && !headLive(st.head)) { st.upgrading = false; return; }
     if (st?.upgrading) {
       // the LOD 0 rebuild of a near ped: it replaces the LOD 1 character in place (the next setAgents positions it and
       // replays its action); dropped if the ped left the near ring meanwhile
@@ -570,14 +565,12 @@ export class CrowdRenderer {
       return;
     }
     if (!st || !st.pending) return;
-    // its head was evicted and released while the body was in the worker (it was assembled headless for it): build again
-    if (m.head && st.head && !headLive(st.head)) { st.pending = false; st.head = null; st.headId = null; this.stats.headRebuilds++; return; }
     st.pending = false;
     const head = m.head && st.head ? st.head : null;
     const overrides = head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined;
     const ch = new Character(this.body, this.lib, { seed: m.appearance.seed, overrides }, { lod: st.nearLod ?? this.nearLod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
     ch.setGround(this.getGround());
-    st.near = ch;
+    st.near = ch; st.nearAction = undefined; // (a new body has been told nothing: one built a second time stood in the sofa it should sit in)
     this.object.add(ch.object); shadowWarm(ch.object);
     this.stats.nearBuilds++;
   }
@@ -687,7 +680,7 @@ export class CrowdRenderer {
       st.d = d;
       if (d <= this.q.nearR) nearCands.push(st);
     }
-    const tP1 = performance.now(); this.profMark?.('crowd:plan');
+    const tP1 = performance.now();
     // (sorted in place, by distance; ties keep list order as before. Per-frame Set and candidate objects gone: setAgents p95)
     nearCands.sort((x, y) => x.d! - y.d!);
     for (let k = 0; k < Math.min(this.q.near, nearCands.length); k++) nearCands[k].nearFrame = frame;
@@ -714,7 +707,7 @@ export class CrowdRenderer {
             if (n0 < max0) {
               st.upgrading = true;
               const head = st.head;
-              this.worker!.postMessage({ type: 'build', id: a.id, seed: st.seed, archetype: a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+              this.worker!.postMessage({ type: 'build', id: a.id, seed: st.seed, archetype: a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
             }
           }
           st.near.object.position.set(a.x, a.y, a.z);
@@ -775,7 +768,7 @@ export class CrowdRenderer {
         this.carts.setMatrixAt(carts++, this.cartM);
       }
     }
-    const tP2 = performance.now(); this.profMark?.('crowd:agents');
+    const tP2 = performance.now();
     this.carts.count = carts; this.carts.instanceMatrix.needsUpdate = true;
     let draws = carts ? 1 : 0, tris = 0, midTris = 0, farTris = 0;
     for (const t of ready) for (const l of t.lods) {
@@ -789,7 +782,6 @@ export class CrowdRenderer {
     for (const st of this.agents.values()) if (st.near) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
     const heads: Record<string, number> = {};
     for (const s of this.agents.values()) if (s.near) { const k = s.headId ? (s.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1; }
-    this.profMark?.('crowd:upload');
     Object.assign(this.stats, { cpuMs: performance.now() - t0, near, mid, far, culled, draws, tris, nearHeads: heads, instDraws, nearDraws, nearTris, shadowDraws, midTris, farTris, simplified: this.simplified, nearMs, p1Ms: tP1 - t0, p2Ms: tP2 - tP1, p3Ms: performance.now() - tP2 });
   }
 

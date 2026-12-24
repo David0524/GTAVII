@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The model with one shoe",
-      "script": "dlg.enc_lost_shoe_1"
+      "script": "dlg.enc_lost_shoe_1",
+      "place": "W 37th St & 6th Ave"
     },
     {
       "id": "o2",

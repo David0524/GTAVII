@@ -59,7 +59,7 @@ def poly_area(P):
 
 
 out = {}
-for sp in ['plane', 'elm', 'locust', 'pinoak', 'privet']:
+for sp in ['plane', 'elm', 'locust', 'pinoak']:
     a = np.asarray(Image.open(os.path.join(HERE, 'masters', f'leaf_{sp}_albedo.png')).convert('RGBA'))[..., 3]
     H, W = a.shape; ch, cw = H // 2, W // 2
     out[sp] = {}

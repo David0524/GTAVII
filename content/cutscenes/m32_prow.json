@@ -29,12 +29,16 @@
       "framing": "The prow; Nick's sedan parked on the sidewalk; Delphine arriving on foot",
       "blocking": "",
       "beats": [
-        "l1–l2"
+        "l1–l2",
+        "l2c",
+        "l2b"
       ],
-      "durationSec": 10.0,
+      "durationSec": 15.5,
       "dialogue": [
         "dlg.m32_prow#l1",
-        "dlg.m32_prow#l2"
+        "dlg.m32_prow#l2",
+        "dlg.m32_prow#l2b",
+        "dlg.m32_prow#l2c"
       ],
       "cutOn": "lineEnd",
       "performance": [
@@ -62,14 +66,24 @@
       "framing": "Teddy, where he stood in the first shot of the game",
       "blocking": "",
       "beats": [
-        "l3a/l3b/l3c/l3d by ending"
+        "l3a/l3b/l3c/l3d by ending",
+        "l3i",
+        "l3h",
+        "l3g",
+        "l3f",
+        "l3e"
       ],
-      "durationSec": 5.2,
+      "durationSec": 10.2,
       "dialogue": [
         "dlg.m32_prow#l3a",
         "dlg.m32_prow#l3b",
         "dlg.m32_prow#l3c",
-        "dlg.m32_prow#l3d"
+        "dlg.m32_prow#l3d",
+        "dlg.m32_prow#l3e",
+        "dlg.m32_prow#l3f",
+        "dlg.m32_prow#l3g",
+        "dlg.m32_prow#l3h",
+        "dlg.m32_prow#l3i"
       ],
       "cutOn": "lineEnd",
       "performance": [
@@ -90,16 +104,22 @@
       "framing": "Delphine and Nick",
       "blocking": "",
       "beats": [
-        "l4a/l4b/l4c and l5a/l5b/l5c by resolution"
+        "l4a/l4b/l4c and l5a/l5b/l5c by resolution",
+        "l4d",
+        "l6b",
+        "l6a"
       ],
-      "durationSec": 9.7,
+      "durationSec": 13.7,
       "dialogue": [
         "dlg.m32_prow#l4a",
         "dlg.m32_prow#l4b",
         "dlg.m32_prow#l4c",
+        "dlg.m32_prow#l4d",
         "dlg.m32_prow#l5a",
         "dlg.m32_prow#l5b",
-        "dlg.m32_prow#l5c"
+        "dlg.m32_prow#l5c",
+        "dlg.m32_prow#l6a",
+        "dlg.m32_prow#l6b"
       ],
       "cutOn": "lineEnd",
       "performance": [
@@ -319,8 +339,7 @@
       "I'll stand in the lobby. A debt is a debt."
     ],
     "dlg.m32_prow#l3": [
-      "Dusk on Broadway. Same corner.",
-      "Long enough now the dogs know me by name."
+      "Same corner. Same dog. He nodded."
     ],
     "dlg.m32_prow#l7a": [
       "Walk with me. Downtown, this time."
@@ -336,6 +355,41 @@
     "dlg.m32_prow#l7d": [
       "Delroy's cab line is forty deep tonight.",
       "I'll take a shift. Goodnight."
+    ],
+    "dlg.m32_prow#l2b": [
+      "Eighteen thousand.",
+      "Three ways. Go on, count it."
+    ],
+    "dlg.m32_prow#l2c": [
+      "No."
+    ],
+    "dlg.m32_prow#l3e": [
+      "They'll ask you about the car, my friend."
+    ],
+    "dlg.m32_prow#l3f": [
+      "I know. I've been practicing."
+    ],
+    "dlg.m32_prow#l3g": [
+      "They spelled my name right. I bought six."
+    ],
+    "dlg.m32_prow#l3h": [
+      "And who comes to my table Sundays,",
+      "Teddy? You?"
+    ],
+    "dlg.m32_prow#l3i": [
+      "Forty pages. I'd have made prints."
+    ],
+    "dlg.m32_prow#l4d": [
+      "No shop. Two ledgers, one pot. Mrs.",
+      "Baek already found a mistake in mine."
+    ],
+    "dlg.m32_prow#l6a": [
+      "Carl called from Florida.",
+      "Collect. He hates fish."
+    ],
+    "dlg.m32_prow#l6b": [
+      "Carl's been talking to Calloway two weeks.",
+      "She ran out of tape."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

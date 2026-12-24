@@ -20,14 +20,15 @@ const E = 0.06; // m: a corner on the rect's edge counts as inside
 export function cutMesh(m: MeshArrays, rects: Rect[]): { m: MeshArrays; removed: number[] } {
   const P = m.position, I = m.index, removed: number[] = [];
   if (!rects.length || !I.length) return { m, removed };
-  const n = P.length / 3, inside = new Uint8Array(n), isIn = (v: number, r: Rect) => { const x = P[v * 3], z = P[v * 3 + 2]; return x > r[0] - E && x < r[1] + E && z > r[2] - E && z < r[3] + E; };
-  for (let v = 0; v < n; v++) if (rects.some((r) => isIn(v, r))) inside[v] = 1;
-  // all three in the SAME rect: a return wall between two fronts (each end in the other's rect) stays, and so does a roof on four fronts
-  const cut = (a: number, b: number, c: number) => rects.some((r) => isIn(a, r) && isIn(b, r) && isIn(c, r));
+  const n = P.length / 3, inside = new Uint8Array(n);
+  for (let v = 0; v < n; v++) {
+    const x = P[v * 3], z = P[v * 3 + 2];
+    for (const r of rects) if (x > r[0] - E && x < r[1] + E && z > r[2] - E && z < r[3] + E) { inside[v] = 1; break; }
+  }
   const keep: number[] = [];
   for (let t = 0; t < I.length; t += 3) {
     const a = I[t], b = I[t + 1], c = I[t + 2];
-    if (inside[a] && inside[b] && inside[c] && cut(a, b, c)) removed.push(a, b, c); else keep.push(a, b, c);
+    if (inside[a] && inside[b] && inside[c]) removed.push(a, b, c); else keep.push(a, b, c);
   }
   if (!removed.length) return { m, removed };
   return { m: { ...m, index: new Uint32Array(keep) }, removed };
@@ -55,7 +56,7 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
   const rects = mine.flatMap((c) => c.rects.map(local)), detailRects = mine.flatMap((c) => c.detailRects.map(local));
   const b = cutMesh(mesh.buildings, rects);
   mesh.buildings = b.m;
-  mesh.props = cutMesh(mesh.props, detailRects).m; // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
+  mesh.props = cutMesh(mesh.props, rects).m;
   mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched
   mesh.spill = cutMesh(mesh.spill, rects).m;
   mesh.marquee = cutMesh(mesh.marquee, rects).m;

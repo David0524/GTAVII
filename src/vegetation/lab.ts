@@ -1,17 +1,13 @@
 /**
  * Vegetation lab (veglab.html): species turntables and groves under a sun/sky rig, for boards and budgets.
  *   ?species=plane|elm|locust|pinoak|all  ?mode=single|grove  ?quality=low|medium|high|ultra  ?webgl=1
- *   ?eye=<m from the axis>,<pitch deg>[,<azimuth deg>[,<eye height>]]: standing at the tree  ?tone=agx (the HDR look's curve)
  *   ?sun=<elevation deg>  ?az=<deg>  ?view=close|mid|far|<orbit deg>  ?wind=<0..3>  ?lod=0|1 (single: force a LOD)
  * window.__veg = { ready, stats } for the capture tool (tools/vegetation/boards.ts).
  */
-import { ViewSet } from './view';
 import * as THREE from 'three/webgpu';
 import { TreeField, TREE_LOD } from './TreeField';
 import { vegUniforms } from './TreeKit';
 import { SPECIES } from './gen/species';
-import { Shrubs } from './Shrubs';
-import { loadTexture } from '../render/Textures';
 import type { QualityName } from '../render/textureTiers';
 
 const P = new URLSearchParams(location.search);
@@ -25,11 +21,10 @@ if (P.get('lod') === '1') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0, l
 if (P.get('lod') === '0') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 5000 };
 if (P.get('lod') === 'imp') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0, lod1: 0 }; // impostors only (tone checks)
 
-let links = 0; { const G = WebGL2RenderingContext.prototype, l = G.linkProgram; G.linkProgram = function (p) { links++; l.call(this, p); }; } // programs ever compiled (the bake's are freed again)
 const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: P.has('webgl') });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = P.get('tone') === 'agx' ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = quality !== 'low'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 await renderer.init();
@@ -64,12 +59,6 @@ else for (let x = -60; x <= 60; x += 11) for (let z = -60; z <= 60; z += 11) { c
 const field = new TreeField({ name: quality }, trees);
 await field.load(import.meta.env.BASE_URL, renderer);
 scene.add(field.root);
-let hedge: Shrubs | null = null; // ?hedge: a run of the park's hedges along z = 0 (the park is far from the lab's origin: shifted here)
-if (P.has('hedge')) {
-  const lt = (p: string) => loadTexture(renderer, p, { quality }); hedge = new Shrubs(quality);
-  hedge.build([[50, -100, 62, -100], [62, -100, 74, -100]], await lt('vegetation/tex/leaf_privet_albedo'), (_x, z) => z > -100, [], await lt('vegetation/tex/ground_dirt_albedo'));
-  hedge.root.position.set(-62, 0, 100); scene.add(hedge.root); field.root.visible = P.get('hedge') === 'trees';
-}
 if (P.get('vegdbg')?.startsWith('atlas') && field.impostors) {
   // debug: show the impostor atlas full-screen (2D overlay camera)
   const a = field.impostors.atlases.albedo!;
@@ -88,7 +77,6 @@ const camH = view === 'close' ? 1.7 : view === 'far' ? 3 : mode === 'grove' ? 1.
 const look = new THREE.Vector3(0, view === 'close' ? H * 0.55 : view === 'far' ? H * 0.4 : H * 0.5, 0);
 const placeCam = (a: number) => { const r = THREE.MathUtils.degToRad(a); camera.position.set(Math.sin(r) * dist, camH, Math.cos(r) * dist); camera.lookAt(look); };
 placeCam(orbit);
-if (P.has('eye')) { const [d, pt = 0, az2 = 0, h = 1.65] = P.get('eye')!.split(',').map(Number), a = THREE.MathUtils.degToRad(az2); camera.position.set(Math.sin(a) * d, h, Math.cos(a) * d); camera.rotation.set(THREE.MathUtils.degToRad(pt), a, 0, 'YXZ'); }
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
 const hud = document.getElementById('hud')!;
@@ -99,11 +87,10 @@ renderer.setAnimationLoop(() => {
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (Number.isFinite(spin)) { spin += dt * 10; placeCam(spin); }
   field.update(dt, camera.position);
-  hedge?.update(dt, camera.position.clone().add(new THREE.Vector3(62, 0, -100)), new ViewSet());
   renderer.render(scene, camera);
   frames++; acc += dt; if (acc > 1) { ft = (acc / frames) * 1000; frames = 0; acc = 0; }
   const info = renderer.info.render as unknown as { calls?: number; drawCalls?: number; triangles?: number };
-  const st = { ...field.stats, frameMs: +ft.toFixed(1), rendererCalls: info.drawCalls ?? info.calls, rendererTris: info.triangles, programs: (renderer.info as unknown as { memory: { programs?: number } }).memory.programs, links };
+  const st = { ...field.stats, frameMs: +ft.toFixed(1), rendererCalls: info.drawCalls ?? info.calls, rendererTris: info.triangles };
   w.__veg.stats = st; w.__veg.ms = ft;
   if (frames > 3 && !w.__veg.ready) w.__veg.ready = true;
   if (!P.has('nohud')) hud.textContent = `${quality} ${renderer.backend.constructor.name}\n${JSON.stringify(st, null, 1)}`;

@@ -33,6 +33,9 @@
     "dateRange": [
       "1974-07-04",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.back_stairs"
     ]
   },
   "start": {
@@ -52,26 +55,29 @@
       "id": "o2",
       "type": "dialogue",
       "script": "dlg.m09_earl",
-      "text": "Collect from Earl Poole"
+      "text": "Collect from Earl Poole",
+      "place": "loc.poole_shine"
     },
     {
       "id": "o3",
       "type": "enter_interior",
       "marker": "interior.royal_cafeteria",
-      "text": "Next: Royal Cafeteria, Eighth & 40th"
+      "text": "Next: Royal Cafeteria, Eighth & 41st"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "script": "dlg.m09_envelope",
-      "text": "Collect from the woman in oxblood"
+      "text": "Collect from the woman in oxblood",
+      "place": "interior.royal_cafeteria"
     },
     {
       "id": "o5",
       "type": "switch_to",
       "character": "char.delphine_moore",
       "cut": "transition",
-      "text": "(Delphine)"
+      "text": "Switch to Delphine",
+      "at": "8th Ave & W 41st St, east side"
     },
     {
       "id": "o6",
@@ -88,20 +94,23 @@
         "graceSpots": 1,
         "first": "Teddy half-turns; Delphine ducks into a doorway (a warning, the meter resets).",
         "second": "spotted fail: Teddy sees her. Retry from the mid-checkpoint."
-      }
+      },
+      "to": "8th Ave & W 35th St"
     },
     {
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m09_ambush",
-      "text": "Lonnie's men, 35th & Eighth"
+      "text": "Watch Teddy and the man in the doorway",
+      "place": "8th Ave & W 35th St"
     },
     {
       "id": "o8",
       "type": "switch_to",
       "character": "char.teddy_arce",
       "cut": "hard",
-      "text": "(Teddy)"
+      "text": "Switch to Teddy",
+      "at": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o8b",
@@ -114,7 +123,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's crew opens fire on Eighth Ave",
+      "text": "Shoot back at Lonnie's crew, Eighth Ave",
       "weapons": [
         "item.revolver_service"
       ],
@@ -127,7 +136,8 @@
       "teach": [
         "lock_on",
         "cover"
-      ]
+      ],
+      "place": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o9",
@@ -144,7 +154,7 @@
       "traversal": [
         {
           "move": "car_hood",
-          "at": "a double-parked Checkmate cab on Eighth Ave at 34th",
+          "at": "a double-parked Stalemate cab on Eighth Ave at 34th",
           "marker": "tv.8th_34_cab"
         },
         {
@@ -171,14 +181,16 @@
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
-      "checkpointAfterMarker": "tv.8th_33_newsstand"
+      "checkpointAfterMarker": "tv.8th_33_newsstand",
+      "place": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o10",
       "type": "dialogue",
       "script": "dlg.m09_concourse",
       "text": "Catch your breath with Delphine",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.penn_station_concourse"
     }
   ],
   "fail": [
@@ -229,7 +241,7 @@
       "char.teddy_arce": 2000,
       "char.delphine_moore": 600
     },
-    "payNote": "Teddy's cut of the holiday envelopes; Delphine keeps what Lonnie's crew dropped."
+    "payNote": "Mayhew's holiday rate; Delphine keeps the roll one of Lonnie's boys dropped."
   },
   "npcs": [
     "char.earl_poole",

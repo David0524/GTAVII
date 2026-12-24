@@ -69,7 +69,7 @@ export function genCorwin(c: GenCtx) {
   k.box(cx + 0.1, 1.05, cz0 + 0.5, cx + 0.32, 1.15, cz0 + 0.72, M.black); // desk phone
   k.box(cx - 0.35, 1.05, cz0 + 0.9, cx - 0.05, 1.08, cz0 + 1.3, tint(M.paper, '#7a2a24')); // register book
   k.cyl(cx - 0.25, 1.05, cz1 - 0.6, 0.05, 0.05, tint(M.chrome, '#b08a4a'), 8); // bell
-  k.slot('staff_desk_clerk', (cx + x1) / 2, 0, (cz0 + cz1) / 2, Math.PI / 2, { prio: 1, tag: 'reading' });
+  k.slot('staff_desk_clerk', (cx + x1) / 2, 0, (cz0 + cz1) / 2, -Math.PI / 2, { prio: 1, tag: 'reading' });
   k.marker('shop', cx - 1.2, 0, (cz0 + cz1) / 2, 'front desk (rooms by the week)');
   k.marker('register', cx + 0.3, 1.1, cz1 - 0.6, 'cash drawer');
   k.marker('payphone', cx + 0.2, 1.1, cz0 + 0.6, 'desk phone');
@@ -324,6 +324,19 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   grime(k, cx0, cz0, L.x1, cz0, 0, 1, y0, y0 + H, 5); grime(k, L.x1, cz1, cx0, cz1, 0, -1, y0, y0 + H, 5);
   k.artSlot('notice', dx0 + 1.6, y0 + 1.55, cz1 - 0.006, 0.28, 0.36, 0, -1, undefined, undefined, 'int.corwin_notice_rules');       // HOUSE RULES (narrative copy)
   k.artSlot('notice', (cx0 + L.x1) / 2 - 1.5, y0 + 1.5, cz0 + 0.006, 0.3, 0.22, 0, 1, undefined, undefined, 'int.corwin_notice_bath');   // BATH ON THIS FLOOR (narrative copy)
+  // M2 (narrative 3c748339): Mr. Hollis's worn armchair, out in the hall by his door for the breeze, back to the wall on the
+  // blind side of the door (the way past stays 0.75 m). It stays for the whole game, also after he dies in M19
+  { const h = rooms.find((q) => q.front && q.label === `${floorLabel}12`);
+    const wr = k.wr as unknown as { s: number }, s0 = wr.s;   // the chair's wear rolls are its own: the rooms after it keep theirs
+    if (h && open.some((o) => o.label === h.label)) {
+      const ax = h.door - 1.02, az = cz0 + 0.46, FAB = tint(M.fabricBrown, '#8a6a48'), BARE = tint(M.fabricBrown, '#a07c56'), up: [number, number, number] = [0, 1, 0];
+      k.at(y0, () => P.armchair(k, { x: ax, z: az, yaw: Math.PI }, FAB));
+      for (const s of [-1, 1]) k.quad([ax + s * 0.335 - 0.035, y0 + 0.676, az + 0.08], [0.07, 0, 0], [0, 0, 0.2], up, BARE, { tess: 99 });   // arms rubbed to the weave
+      k.quad([ax - 0.17, y0 + 0.485, az - 0.08], [0.33, 0, 0], [0, 0, 0.3], up, tint(M.fabricBrown, '#70543a'), { tess: 99 });
+      // the two men who try to carry it off (M2): one at each side of it, facing it; empty unless a scene fills them
+      for (const [n, e] of [['mover_one', -1], ['mover_two', 1]] as [string, number][]) k.slot(n, ax + e * 0.78, y0, az + 0.3, -e * Math.PI / 2);
+    }
+    wr.s = s0; }
   // doors and rooms
   for (const q of rooms) {
     const story = open.find((o) => o.label === q.label);
@@ -435,16 +448,17 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
   k.marker('burglary', x1 - 0.55, y0, z0 + 0.6, `${who}'s dresser`);
   k.slot(`resident_${who.toLowerCase()}`, x0 + 1.8, y0, z1 - 1.2, Math.PI);
   if (who === 'Hollis') {
+    k.slot('hollis_bed', x0 + 0.86, y0, z0 + 1.3, Math.PI / 2, { pose: 'sit', seat: 0.5 });   // on the edge of his bed, facing the room (M2 o4); empty unless a scene fills it
     P.tableRadio(k, x1 - 0.62, y0 + 0.95, z0 + 0.3, Math.PI); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio");
-    // UI M2 s4 (narrative: "a seaman's chest, postcards pinned round the mirror"): a mirror over the dresser, a ring of
-    // postcards from ports tucked into its frame (pictures on the faces), one fallen to the dresser top
-    const mx = x1 - 0.55, my = y0 + 1.15, mw = 0.5, mh = 0.6, wz = z0 + 0.034;
-    P.mirror(k, { x: mx, z: z0 + 0.03, yaw: Math.PI }, mw, mh, my);
+    // UI M2 s4 (narrative 3c748339: postcards pinned to the wall, no mirror): two loose rows over the dresser, a few askew,
+    // a gap where one has come down onto the dresser top
+    const mx = x1 - 0.55, my = y0 + 1.22, wz = z0 + 0.012;
     const PIC = ['#4a7aa8', '#c8963a', '#3a7a5a', '#b84a3a', '#5a8ab8', '#d8b860', '#6a5a8a'];
-    const cards: [number, number][] = [[-0.3, 0.5], [-0.32, 0.3], [-0.28, 0.08], [0.3, 0.55], [0.31, 0.22], [-0.12, 0.64], [0.14, 0.66], [0.27, -0.02]];
+    const cards: [number, number][] = [[-0.36, 0.42], [-0.19, 0.45], [-0.02, 0.41], [0.15, 0.46], [0.32, 0.42], [-0.33, 0.24], [-0.17, 0.27], [0.17, 0.25], [0.34, 0.22], [-0.24, 0.07], [-0.06, 0.09], [0.24, 0.05]];
     cards.forEach(([dx, dy], q) => { if (k.low && q % 2) return; const cx2 = mx + dx, cy = my + dy, wide = q % 3 !== 1, hw = wide ? 0.07 : 0.045, hh = wide ? 0.045 : 0.07;
       k.box(cx2 - hw, cy - hh, wz, cx2 + hw, cy + hh, wz + 0.002, tint(M.paper, '#ece0c4'), { occlude: false });
-      k.box(cx2 - hw + 0.008, cy - hh + 0.008, wz + 0.002, cx2 + hw - 0.008, cy + hh - 0.008, wz + 0.003, tint(M.paper, PIC[q % PIC.length]), { occlude: false }); });
+      k.box(cx2 - hw + 0.008, cy - hh + 0.008, wz + 0.002, cx2 + hw - 0.008, cy + hh - 0.008, wz + 0.003, tint(M.paper, PIC[q % PIC.length]), { occlude: false });
+      if (!k.low) k.box(cx2 - 0.004, cy + hh - 0.014, wz + 0.003, cx2 + 0.004, cy + hh - 0.006, wz + 0.008, tint(M.paintRed, '#c83028'), { occlude: false }); });   // the pin
     k.box(mx + 0.12, y0 + 0.951, z0 + 0.12, mx + 0.26, y0 + 0.953, z0 + 0.21, tint(M.paper, '#ece0c4'), { occlude: false });
   }
 }

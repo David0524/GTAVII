@@ -23,9 +23,3 @@ describe('analytic sky (CPU Preetham, the HDRI level reference)', () => {
     assert.ok(zen[2] / zen[0] > o[2] / o[0]);
   });
 });
-
-it('sunTint: noon is near white, a low sun turns gold then orange, never bluer than it was', async () => {
-  const { sunTint } = await import('../src/world/skyModel'); let last = 1;
-  const noon = sunTint(69).slice(), seven = sunTint(14.6).slice(); assert.ok(noon[2] > 0.84); assert.ok(Math.abs(seven[1] - 0.8) < 0.02 && Math.abs(seven[2] - 0.5) < 0.02);
-  for (const el of [80, 60, 40, 25, 15, 10, 6, 3, 0, -3]) { const b = sunTint(el)[2]; assert.ok(b <= last + 1e-9 && b > 0.1); last = b; }
-});

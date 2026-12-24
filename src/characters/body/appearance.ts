@@ -90,55 +90,21 @@ export function matureFace(l: Record<string, number>) {
   lo('nose/nose-scale-vert-incr', 0.1); hi('nose/nose-point-up', 0.05); lo('nose/nose-scale-depth-incr', 0);
   lo('chin/chin-prominent-incr', 0.12); lo('chin/chin-height-incr', 0.12); lo('chin/chin-jaw-drop-incr', 0.08);
   hi('head/head-scale-horiz-incr', -0.2); lo('head/head-scale-vert-incr', 0.15); hi('chin/chin-width-incr', -0.1); lo('head/head-oval', 0.25);
-  // (the first woman of the adults gallery: a full, wide face over a tiny pointed chin, tall round eyes)
-  hi('head/head-fat-incr', 0); lo('chin/chin-width-incr', -0.35); hi('eyes/lr-eye-height2-incr', 0.1); hi('cheek/lr-cheek-volume-incr', -0.2); hi('head/head-scale-horiz-incr', -0.25);
 }
 
 /** youngest shape anyone is built on: the 25-year-old target alone reads as a teenager on a wide or short face (age itself is unchanged) */
 const FACE_AGE = 33, MATURE_TO = 36;
 export interface AppearanceOpts { sex?: number; age?: number; minAge?: number; maxAge?: number; overrides?: Partial<Appearance> }
 
-/**
- * An adult's head is a seventh to an eighth of the height. One in eight street people of any age came out under 6.7 heads tall, down
- * to 5.7, a child's proportion (tools/characters/adult-shape.ts): a short body shape scaled up to its stature takes its large
- * head along, and a tall head and forehead add to it. Those ends of the ranges are held in; so are the low eyes and small
- * chin that went with them. Street people only; the draws are untouched.
- */
-function adultHead(macro: { height: number }, l: Record<string, number>) {
-  const hi = (k: string, v: number) => { if ((l[k] ?? 0) > v) l[k] = v; }, lo = (k: string, v: number) => { if ((l[k] ?? 0) < v) l[k] = v; };
-  macro.height = 0.45 + Math.max(0, macro.height - 0.1) * 0.5625; // 0.1..0.9 onto 0.45..0.9: the order of the draws kept
-  hi('head/head-scale-vert-incr', 0.08); lo('head/head-scale-vert-incr', -0.2); hi('forehead/forehead-scale-vert-incr', 0.1);
-  lo('chin/chin-height-incr', -0.12); hi('head/head-scale-horiz-incr', 0.15); hi('head/head-round', 0.3);
-}
-const OLD_HEAVY = typeof location !== 'undefined' && location.search.includes('oldheavy');
-/**
- * Where a heavier body carries it. MakeHuman's weight target swells everything alike: ballooning thighs, puffed upper arms and
- * wide padded shoulders under an ordinary waist (oversight on the first street view). Above a weight of 0.5 it moves to where
- * people do carry it: men to the belly and the depth of the trunk, women to the belly and hips, less of it on the arms and legs.
- */
-function carryWeight(locals: Record<string, number>, weight: number, male: boolean) {
-  const h = Math.min(1, Math.max(0, (weight - 0.5) / 0.35)); if (!h) return;
-  const add = (k: string, v: number) => { locals[k] = Math.max(-1, Math.min(1, (locals[k] ?? 0) + v * h)); };
-  add('armslegs/lr-upperarm-fat-incr', male ? -0.7 : -0.5); add('measure/measure-upperarm-circ-incr', -0.3); add('armslegs/lr-upperarm-shoulder-muscle-incr', -0.5);
-  add('armslegs/lr-upperleg-fat-incr', male ? -0.8 : -0.45); add('measure/measure-thigh-circ-incr', male ? -0.5 : -0.3);
-  add('measure/measure-shoulder-dist-incr', -0.25);
-  add('stomach/stomach-tone-incr', male ? -0.7 : -0.4); add('measure/measure-waist-circ-incr', male ? 0.3 : 0.15); add('torso/torso-scale-depth-incr', male ? 0.25 : 0.1);
-  if (male) { add('measure/measure-hips-circ-incr', -0.35); add('buttocks/buttocks-volume-incr', -0.3); }
-}
-/** seeds that still read young after the limits: never built, wherever a seed comes from (oversight, the adults gallery) */
-/** nobody is built shorter (oversight on board 177: a small figure in a big coat can read as young from afar) */
-export const MIN_STATURE = 1.52;
-const SEED_OUT = new Set([1736347352]);
 export function generateAppearance(seed: number, opts: AppearanceOpts = {}): Appearance {
-  if (SEED_OUT.has(seed >>> 0)) seed = (seed ^ 0x9e3779b9) >>> 0;
   const rng = new Rng(seed);
   const r = { body: rng.fork(1), face: rng.fork(2), skin: rng.fork(3), hair: rng.fork(4) };
   const sex = opts.sex ?? (rng.chance(0.6) ? 1 : 0); // weekday avenue mix (doc §5.1)
   // ages on a 1974 Manhattan street: mostly 20s to 50s (oversight, sim's 20:50 kerb shot: 5 of 7 white-haired). The old mix
   // (18-35 40%, 36-59 40%, 60-86 20%, uniform) put 35% of people at 50+ and 7 of the first 32 crowd templates at 78-83.
-  // Now 25-32 30% (18-29 before nobody was under 25), 30-44 35%, 45-59 25%, 60-78 10%. ?oldages: the old mix
+  // Now 18-29 30%, 30-44 35%, 45-59 25%, 60-78 10%. ?oldages: the old mix
   const OLD_AGES = typeof location !== 'undefined' && location.search.includes('oldages');
-  const AGE_MIX: [[number, number], number][] = OLD_AGES ? [[[18, 35], 40], [[36, 59], 40], [[60, 86], 20]] : [[[MIN_ADULT_AGE, 32], 30], [[30, 44], 35], [[45, 59], 25], [[60, 78], 10]];
+  const AGE_MIX: [[number, number], number][] = OLD_AGES ? [[[18, 35], 40], [[36, 59], 40], [[60, 86], 20]] : [[[18, 29], 30], [[30, 44], 35], [[45, 59], 25], [[60, 78], 10]];
   const age = opts.age ?? Math.round(rng.weighted<[number, number]>(AGE_MIX).reduce((a, b) => a + rng.next() * (b - a)));
   // adults only: callers can narrow the range but never go below MIN_ADULT_AGE
   const fin = (v: number | undefined, d: number) => (v !== undefined && Number.isFinite(v) ? v : d); // NaN / missing bounds never leak through
@@ -152,7 +118,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   const muscle = Math.min(typeof location !== 'undefined' && location.search.includes('oldbuild') ? 1 : male ? 0.8 : 0.72, r.body.normal(male ? 0.52 : 0.42, 0.12, 0.1, 0.9) - ageW * 0.1);
   const anc = bg.anc.map((a) => Math.max(0.01, a + r.body.normal(0, 0.12))) as [number, number, number];
   const macro = { ...DEFAULT_MACRO, sex, age: clampAge, weight, muscle, height: r.body.normal(0.5, 0.15, 0.1, 0.9), proportions: r.body.normal(0.55, 0.12, 0.3, 0.85), african: anc[0], asian: anc[1], caucasian: anc[2] };
-  const stature = Math.max(MIN_STATURE, (male ? r.body.normal(1.755, 0.07, 1.55, 1.98) : r.body.normal(1.625, 0.065, 1.5, 1.82)) - ageW * 0.03);
+  const stature = (male ? r.body.normal(1.755, 0.07, 1.55, 1.98) : r.body.normal(1.625, 0.065, 1.5, 1.82)) - ageW * 0.03;
   const locals: Record<string, number> = {};
   const L = (k: string, sd: number, rr = r.face) => { locals[k] = rr.normal(0, sd, -1, 1); };
   // face (moderate ranges for everyone)
@@ -194,9 +160,6 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
     locals['breast/breast-volume-vert-up'] = 0.6; locals['breast/breast-trans-up'] = 0.4;
     locals['torso/torso-muscle-pectoral-incr'] = -Math.max(0, 0.4 - muscle * 0.3);
   }
-  if (opts.sex === undefined) adultHead(macro, locals);
-  // street people only (the cast's bodies are approved as they are: they pass a sex)
-  if (opts.sex === undefined && !OLD_HEAVY) carryWeight(locals, weight, male);
   if (clampAge > 55) { locals['head/head-age-incr'] = (clampAge - 55) / 35 * 0.8; locals['neck/neck-double-incr'] = weight > 0.55 ? r.body.range(0, 0.5) : 0; }
 
   // --- skin ---
@@ -232,9 +195,6 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
         ? r.hair.weighted<HairStyle>([['bob', 25], ['shag', 15], ['flip', 15], ['setCurls', 15], ['longStraight', coily ? 1 : 10], ['afroShort', coily ? 25 : 0], ['updo', 10], ['pageboy', coily ? 0 : 10], ['pixie', 6], ['pressedCurl', coily ? 20 : 0]])
         : r.hair.weighted<HairStyle>([['setCurls', 70], ['bob', 12], ['updo', 10], ['afroShort', coily ? 15 : 0], ['pressedCurl', coily ? 35 : 0], ['pixie', 4]]);
   }
-  // no ponytails or braids on the street's women: on a small build in a dress they read as a girl (the street crowd's seed
-  // 866882170). The draw stays, so everyone else keeps theirs
-  if (!male && opts.sex === undefined && (style === 'ponytail' || style === 'braid')) style = coily ? 'afroShort' : 'longStraight';
   const baseHair = r.hair.weighted(bg.hairCols);
   const recession = male ? Math.max(0, (clampAge - 25) / 50 * r.hair.range(0, 1.4)) : 0;
   const hair: HairDesc = {
@@ -246,7 +206,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   };
   // facial hair (men 20–50: moustache 30%, sideburns 30%, beard 5%; doc §5.6)
   let facialHair: FacialHair = 'none';
-  if (male) {
+  if (male && clampAge >= 18) {
     const p = clampAge <= 50 ? 1 : 0.5;
     facialHair = r.hair.weighted<FacialHair>([['none', 40], ['moustache', 18 * p], ['moustacheSideburns', 12 * p], ['sideburns', 18 * p], ['horseshoe', 4 * p], ['beard', 5 * p], ['goatee', 2 * p], ['stubble', 10]]);
   }
@@ -258,7 +218,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
     ...opts.overrides,
   };
   // overrides can't make anyone younger than an adult either (age and the body's macro age)
-  out.age = Math.max(MIN_ADULT_AGE, out.age); out.stature = Math.max(MIN_STATURE, out.stature);
+  out.age = Math.max(MIN_ADULT_AGE, out.age);
   out.body = { ...out.body, macro: { ...out.body.macro, age: Math.max(FACE_AGE, out.body.macro.age) } };
   return out;
 }

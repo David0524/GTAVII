@@ -22,8 +22,6 @@ export function propIds(words: string[] = []): string[] {
   return [...out];
 }
 
-export { personSeed } from './persons';
-
 export class ArchetypeRegistry {
   private map = new Map<string, ArchetypeDef>();
   register(defs: ArchetypeDef[]) { for (const d of defs) this.map.set(d.id, d); }

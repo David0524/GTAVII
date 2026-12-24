@@ -1,6 +1,6 @@
 > **2 Dec 2026, brands.json is now the only source for badges and liveries** (docs/briefs/NAMING.md).
 > Trucks and the bus are badged **Ostrander** (the full-line maker in brands.json) instead of Halloran or Corrigan.
-> The Fareway is the **Stalemate Gambit Cab** (Stalemate Cab). The Halloran, Corrigan and Garrity names below are retired.
+> The Fareway is the **Checkmate Gambit Cab** (Checkmate Cab). The Halloran, Corrigan and Garrity names below are retired.
 
 # Vehicle registry: Tenderloin '74
 

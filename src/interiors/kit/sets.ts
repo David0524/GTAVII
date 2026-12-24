@@ -15,7 +15,7 @@ import * as D from './dress';
 
 export type Box = [number, number, number, number, number, number];
 /** Ambient parody brands for posters and ads (content/brands.json, narrative 81c98073); real places keep real names. */
-export const AMBIENT = ['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.shafter', 'brand.rhinegilt', 'brand.nadines', 'brand.hoarder_hart', 'brand.chock_nerves', 'brand.ny_tomes', 'brand.mercys', 'brand.gambles', 'brand.pan_amity', 'brand.komodo_color'];
+export const AMBIENT = ['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.shafter', 'brand.rhinegilt', 'brand.nadines', 'brand.hoarder_hart', 'brand.chock_nerves', 'brand.ny_tomes', 'brand.mercys', 'brand.fumbels', 'brand.pan_amity', 'brand.komodo_color'];
 export type SetKind = 'office' | 'shop' | 'bar' | 'workshop' | 'residential' | 'transit';
 const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : n);
 
@@ -24,6 +24,7 @@ export function freeAt(k: Kit, b: Box, x: number, z: number, r: number): boolean
   if (x - r < b[0] + 0.02 || x + r > b[3] - 0.02 || z - r < b[2] + 0.02 || z + r > b[5] - 0.02) return false;
   // the street door's path (validator doorway rule): the leaf's width plus a 0.35 m capsule margin each side, 1.3 m deep
   for (const d of k.doors) {
+    if (/:back$/.test(d.id)) { const ux = Math.cos(d.yaw), uz = -Math.sin(d.yaw), dx = x - d.hinge[0] - ux * d.w / 2, dz = z - d.hinge[2] - uz * d.w / 2; if (Math.abs(dx * ux + dz * uz) < d.w / 2 + 0.2 + r && Math.abs(dz * ux - dx * uz) < 0.9 + r) return false; continue; }   // the way into the back room
     if (!d.street) continue;
     const ux = Math.cos(d.yaw), uz = -Math.sin(d.yaw), mx = d.hinge[0] + ux * d.w / 2, mz = d.hinge[2] + uz * d.w / 2;
     const dx = x - mx, dz = z - mz, along = Math.abs(dx * ux + dz * uz), across = Math.abs(-dx * uz + dz * ux);

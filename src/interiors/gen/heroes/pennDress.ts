@@ -363,11 +363,11 @@ const PENN_MAGS = ['MANHATTAN NOW|The Disco Boom|Where the Nights Go', 'PRIZE FI
 const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING DISPATCH|TRANSIT STRIKE TALK', 'DAILY TICKER|KNICKS DROP 3RD', 'MANHATTAN TOMES|FORD ON INFLATION', 'THE EVENING DISPATCH|HEAT WAVE ENDS', 'DAILY TICKER|GARDEN FIGHT: K.O.'];
 /** Copy for the parody brands' posters and fascia signs: [display name, tag line, poster graphic]. Invented brands only. */
 const BRAND_COPY: Record<string, [string, string, string]> = {
-  cola_coma: ['COLA-COMA', 'The pause that sedates', 'bottle'], pep_up: ['PEP-UP', 'Get up and go-go', 'bottle'], marlbrawl: ['MARLBRAWL', 'Come to where the fight is', 'chevron'],
-  ghoul: ['GHOUL', 'Put a ghoul in your tank', 'chevron'], shafter: ['SHUFFLER BEER', "For when you're having more than you should", 'bottle'], rhinegilt: ['RHINEGILT', 'Extra dry. Extra gilt.', 'bottle'],
-  nadines: ["NADINE'S", 'Infamous hot dogs · since 1931', 'frank'], hoarder_hart: ['HOARDER HART', 'Everything. Twice.', 'sun'], chock_nerves: ['CHOCK NERVES', 'Heavenly coffee for frayed nerves', 'cup'],
-  ny_tomes: ['THE MANHATTAN TOMES', 'All the news that fits', 'chevron'], mercys: ["MERCY'S", "The world's largest store, give or take", 'sun'], gambles: ['GAMBLES', 'Nobody bets bigger', 'sun'],
-  pan_amity: ['PAN AMITY', "The world's most experienced luggage", 'plane'], komodo_color: ['KOMODO COLOR', 'It bites the light', 'sun'],
+  cola_coma: ['COLA-COMA', 'Wake up later', 'bottle'], pep_up: ['PEP-UP', 'Get up and go-go', 'bottle'], marlbrawl: ['MARLBRAWL', 'Smoke first. Swing later.', 'chevron'],
+  ghoul: ['GHOUL', "Colder than you'll ever be", 'chevron'], shafter: ['SHUFFLER BEER', 'Walk it off', 'bottle'], rhinegilt: ['RHINEGILT', 'So dry the glass asks for water', 'bottle'],
+  nadines: ["NADINE'S", 'Infamous hot dogs · since 1931', 'frank'], hoarder_hart: ['HOARDER & HART', 'Nickels in, pie out', 'pie'], chock_nerves: ["CHOCK FULL O' NERVES", 'Sit down. If you can.', 'cup'],
+  ny_tomes: ['THE MANHATTAN TOMES', "Yesterday's news, first thing tomorrow", 'chevron'], mercys: ["MERCY'S", 'Have mercy on your wallet', 'ticket'], fumbels: ['FUMBELS', 'We dropped the price', 'awning'],
+  pan_amity: ['PAN AMITY', "We'll get along up there", 'plane'], komodo_color: ['KODGER COLOR', 'Your memories, slightly faded', 'oldman'],
   the_commuter_s_counter: ["THE COMMUTER'S COUNTER", 'Coffee · donuts · papers', 'cup'], mr_lucky_s_lunch: ["MR. LUCKY'S LUNCH", 'Hot lunch all day', 'frank'],
 };
 const PENN_SIGNS: Record<string, string> = {

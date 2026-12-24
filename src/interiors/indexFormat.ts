@@ -66,6 +66,8 @@ export interface IndexFile {
  *   unit = [kindIdx, ox, oz, angleU, w, d, doorT, doorW, recess, y, street, flags, seed]
  *   flags: 1 avenue, 2 locked, 4 inward normal is +90deg from u (else -90deg), 8 roof access
  */
+/** heroes whose street door keeps hours (the others are open whenever a scene needs them): Abend works 10:00 to 02:00 */
+export const HERO_HOURS: Record<string, [string, string]> = { 'interior.abend_bail': ['10:00', '02:00'] };
 export interface WireIndex { v: 2; streets: string[]; kinds: string[]; districts: string[]; coverage: Record<string, number>; b: unknown[][] }
 const r2 = (v: number, p = 100) => Math.round(v * p) / p;
 export function encodeIndex(f: IndexFile, kindHours: (k: string) => [string, string] | undefined): WireIndex {
@@ -75,12 +77,15 @@ export function encodeIndex(f: IndexFile, kindHours: (k: string) => [string, str
   const di = (k: string) => { let i = districts.indexOf(k); if (i < 0) { i = districts.length; districts.push(k); } return i; };
   const b = f.buildings.map((x) => [x.id, x.i, x.j, x.use, x.style, x.year, x.floors, r2(x.fh), r2(x.top), r2(x.gAvg), di(x.district), x.roof ? 1 : 0, x.address ?? '',
     x.frontage.flatMap((e) => [r2(e[0], 10), r2(e[1], 10), r2(e[2], 10), r2(e[3], 10), e[4]]),
-    x.units.map((u, k) => {
+    x.units.map((u) => {
       const left = Math.abs(u.nx - -u.uz) < 0.01 && Math.abs(u.nz - u.ux) < 0.01; // n = (-uz, ux) is +90deg
-      return [ki(u.kind), r2(u.ox), r2(u.oz), r2(Math.atan2(u.uz, u.ux), 10000), r2(u.w), r2(u.d), r2(u.door.t), r2(u.door.w), r2(u.door.recess), r2(u.y), u.street, (u.avenue ? 1 : 0) | (u.locked ? 2 : 0) | (left ? 4 : 0) | (u.roofAccess ? 8 : 0), u.seed, u.hero ?? '', r2(u.ringU ?? 0), u.ringDir ?? 1, ...(u.id !== (u.hero ?? (k === 0 && isCoreKind(u.kind) ? `b${x.id}` : `b${x.id}u${k}`)) ? [u.id] : [])];   // [16]: an id the decoder can't derive (the slice units' b<id>s<n>)
+      return [ki(u.kind), r2(u.ox), r2(u.oz), r2(Math.atan2(u.uz, u.ux), 10000), r2(u.w), r2(u.d), r2(u.door.t), r2(u.door.w), r2(u.door.recess), r2(u.y), u.street, (u.avenue ? 1 : 0) | (u.locked ? 2 : 0) | (left ? 4 : 0) | (u.roofAccess ? 8 : 0), u.seed, u.hero ?? '', r2(u.ringU ?? 0), u.ringDir ?? 1];
     }), x.cond, x.facadeDoors.map((d) => [r2(d.x), r2(d.z), r2(d.y), r2(d.yaw, 1000), r2(d.w), r2(d.h), d.style, d.street, r2(d.rise), d.via ?? 0])]);
   return { v: 2, streets: f.streets, kinds, districts, coverage: f.coverage, b };
 }
+/** unit flag: taken out because a story room fills its space (tools/interiors/clearHeroes.ts); the record holds its place in the ids */
+export const GONE = 16;
+export const unitId = (building: number, raw: readonly unknown[], kinds: readonly string[], k: number) => raw[13] ? raw[13] as string : k === 0 && isCoreKind(kinds[raw[0] as number]) ? `b${building}` : `b${building}u${k}`;
 export function decodeIndex(w: WireIndex, kindHours: (k: string) => [string, string] | undefined): IndexFile {
   const buildings: BuildingIdx[] = w.b.map((a) => {
     const [id, i, j, use, style, year, floors, fh, top, gAvg, d, roof, address, fr, us, cond, fd] = a as [number, number, number, number, number, number, number, number, number, number, number, number, string, number[], number[][], number, unknown[][]];
@@ -89,9 +94,9 @@ export function decodeIndex(w: WireIndex, kindHours: (k: string) => [string, str
     const units: UnitRec[] = us.map((u, k) => {
       const kind = w.kinds[u[0]] as UnitRec['kind'];
       const ux = Math.cos(u[3]), uz = Math.sin(u[3]); const left = (u[11] & 4) !== 0;
-      return { id: u[16] ? (u[16] as unknown as string) : u[13] ? (u[13] as unknown as string) : k === 0 && isCoreKind(kind) ? `b${id}` : `b${id}u${k}`, kind, ox: u[1], oz: u[2], ux, uz, nx: left ? -uz : uz, nz: left ? ux : -ux, w: u[4], d: u[5],
-        door: { t: u[6], w: u[7], recess: u[8] }, y: u[9], street: u[10], avenue: (u[11] & 1) !== 0, locked: (u[11] & 2) !== 0, roofAccess: (u[11] & 8) !== 0, seed: u[12], ...(u[13] ? { hero: u[13] as unknown as string } : {}), ringU: (u[14] as number) ?? 0, ringDir: (u[15] as number) ?? 1, hours: kindHours(kind) };
-    });
+      return { id: unitId(id, u, w.kinds, k), kind, ox: u[1], oz: u[2], ux, uz, nx: left ? -uz : uz, nz: left ? ux : -ux, w: u[4], d: u[5],
+        door: { t: u[6], w: u[7], recess: u[8] }, y: u[9], street: u[10], avenue: (u[11] & 1) !== 0, locked: (u[11] & 2) !== 0, roofAccess: (u[11] & 8) !== 0, seed: u[12], ...(u[13] ? { hero: u[13] as unknown as string } : {}), ringU: (u[14] as number) ?? 0, ringDir: (u[15] as number) ?? 1, hours: HERO_HOURS[u[13] as unknown as string] ?? kindHours(kind) };
+    }).filter((_, k) => !(us[k][11] & GONE));
     const facadeDoors: FacadeDoor[] = (fd ?? []).map((q) => ({ x: q[0] as number, z: q[1] as number, y: q[2] as number, yaw: q[3] as number, w: q[4] as number, h: q[5] as number, style: q[6] as DoorStyle, street: q[7] as number, rise: q[8] as number, ...(q[9] ? { via: q[9] as number } : {}) }));
     return { id, i, j, use, style, year, floors, fh, top, gAvg, cond: cond ?? 2, facadeDoors, district: w.districts[d], roof: roof === 1, units, frontage, ...(address ? { address } : {}) };
   });

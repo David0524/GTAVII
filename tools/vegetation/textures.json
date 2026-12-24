@@ -118,20 +118,5 @@
   "src": "tools/vegetation/masters/litter_nr.png",
   "out": "public/vegetation/tex/litter_nr",
   "kind": "data"
- },
- {
-  "src": "tools/vegetation/masters/flowers_albedo.png",
-  "out": "public/vegetation/tex/flowers_albedo",
-  "kind": "color"
- },
- {
-  "src": "tools/vegetation/masters/ivy_albedo.png",
-  "out": "public/vegetation/tex/ivy_albedo",
-  "kind": "color"
- },
- {
-  "src": "tools/vegetation/masters/leaf_privet_albedo.png",
-  "out": "public/vegetation/tex/leaf_privet_albedo",
-  "kind": "color"
  }
 ]

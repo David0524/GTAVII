@@ -261,46 +261,32 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
     // chain trimmed where it gets thinner than half the LOD's floor (twigs vanish into the leaves)
     let end = ids.length; while (end > 2 && nodes[ids[end - 1]].r < lod.minR * 0.5) end--;
     ids = ids.slice(0, end);
-    // trunk and scaffold limbs are seen from 1-2 m at eye level: rounder than the thin limbs (LOD0 only)
-    const seg = Math.max(lod.minSeg, Math.min(lod.hullK === 6 && r0 > 0.16 ? 16 : lod.maxSeg, Math.ceil(r0 * lod.segPerM)));
-    // radii along the chain, smoothed where a limb leaves it (the pipe model drops the radius in one step at a fork, which
-    // read as a capped pipe), plus a branch collar: a limb swells into its parent over about one parent radius
-    const rad = ids.map((i, k) => (k === 0 && ids.length > 1 && ch.level > 0 ? nodes[ids[1]].r * 1.05 : nodes[i].r));
-    for (let pass = 0; pass < 2; pass++) for (let k = 1, prev = rad[0]; k + 1 < rad.length; k++) { const c = rad[k]; rad[k] = Math.max(c, (prev + 2 * c + rad[k + 1]) / 4); prev = c; } // only ever thicker: the parent keeps its girth at the fork
-    if (ch.level > 0) {
-      const R = nodes[ids[0]].r, room = Math.max(0, Math.min(R * 0.78, rad[0] * 1.7) - rad[0]);
-      for (let k = 0, d = 0; k < rad.length; k++) { if (k > 0) d += len(sub(nodes[ids[k]].p, nodes[ids[k - 1]].p)); rad[k] += room * Math.exp(-d / Math.max(0.12, R * 1.1)); }
-    }
+    const seg = Math.max(lod.minSeg, Math.min(lod.maxSeg, Math.ceil(r0 * lod.segPerM)));
     const pa = ch.primary >= 0 ? pivotOf(ch.primary) : null, pb = ch.level >= 2 ? pivotOf(c) : pa;
     // parallel transport frames
     let t0 = norm(sub(nodes[ids[1]].p, nodes[ids[0]].p));
     let nrm = norm(cross(t0, Math.abs(t0[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
-    // one repeat count per limb: recounting it at every ring sheared the bark wherever the girth changed (the root flare)
-    const uRep = Math.max(1, Math.round(2 * Math.PI * r0 * sp.barkU * 2)) / 2;
     const ringStart: number[] = [];
     let vAcc = 0;
-    // thick limbs rise out of their parent from below: two rings inside it, along ITS axis, then the limb curves away (the
-    // first ring sat at the fork, and its open end showed through)
-    const par = nodes[ids[0]], nose = ch.level > 0 && par.parent >= 0 && lod.hullK === 6 && r0 > 0.06 ? 2 : 0;
-    const axis = nose ? norm(sub(par.p, nodes[par.parent].p)) : t0;
-    if (nose) { t0 = axis; nrm = norm(sub(nrm, mul(axis, dot(nrm, axis)))); }
-    for (let k = -nose; k < ids.length; k++) {
-      const n = k < 0 ? { ...par, p: sub(par.p, mul(axis, Math.min(par.r * 1.5, len(sub(par.p, nodes[par.parent].p))) * (k === -2 ? 1 : 0.5))) } : nodes[ids[k]];
-      const t = k < 0 ? axis : k < ids.length - 1 ? norm(sub(nodes[ids[k + 1]].p, n.p)) : t0;
+    for (let k = 0; k < ids.length; k++) {
+      const n = nodes[ids[k]];
+      const t = k < ids.length - 1 ? norm(sub(nodes[ids[k + 1]].p, n.p)) : t0;
       const tt = norm(add(t0, t));
       // rotate the normal into the new tangent's plane
       nrm = norm(sub(nrm, mul(tt, dot(nrm, tt))));
       const bin = cross(tt, nrm);
-      let r = k < 0 ? Math.min(rad[0], par.r * 0.7) * (k === -2 ? 0.5 : 0.9) : rad[k];
-      if (ch.level === 0) r *= 1 + 0.8 * Math.exp(-n.p[1] / 0.4); // root flare (eye-level pass: stronger)
+      // radius: the joint ring uses the child's radius (no bulge); root flare near the ground
+      let r = k === 0 && ids.length > 1 && ch.level > 0 ? nodes[ids[1]].r * 1.05 : n.r;
+      if (ch.level === 0) r *= 1 + 0.55 * Math.exp(-n.p[1] / 0.45);
       // a limb cut short by the LOD tapers to a point instead of ending in a flat stub
       if (k === ids.length - 1 && n.children.length && ch.level > 0) r *= 0.15;
       if (k > 0) vAcc += len(sub(n.p, nodes[ids[k - 1]].p));
       ringStart.push(bark.pos.length / 3);
+      const circ = 2 * Math.PI * r, uRep = Math.max(1, Math.round(circ * sp.barkU * 2)) / 2;
       for (let s = 0; s <= seg; s++) {
         const a = (s / seg) * Math.PI * 2;
         // trunk buttress lobes near the base and gentle bark lumpiness
-        const lob = ch.level === 0 ? 1 + 0.28 * Math.exp(-n.p[1] / 0.5) * (Math.pow(Math.max(0, Math.sin(a * 5 + 1.3)), 3) - 0.2) + 0.03 * Math.sin(a * 11) : 1; // buttress roots
+        const lob = ch.level === 0 ? 1 + 0.12 * Math.exp(-n.p[1] / 0.7) * Math.sin(a * 5 + 1.3) : 1;
         const dir: V3 = add(mul(nrm, Math.cos(a)), mul(bin, Math.sin(a)));
         const p = add(n.p, mul(dir, r * lob));
         const wA = pa ? [pa[0], pa[1], pa[2], chains[ch.primary].phase] : [p[0], p[1], p[2], 0];
@@ -311,9 +297,7 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
     }
     for (let k = 0; k + 1 < ringStart.length; k++) for (let s = 0; s < seg; s++) {
       const a = ringStart[k] + s, b = ringStart[k + 1] + s;
-      // counter-clockwise from outside: rings run nrm -> bin = tt x nrm, so (along, around) points inward (it was wound that
-      // way until 2026-12-23: the GPU culled the near wall and drew the far wall's inside, lit from the wrong side)
-      bark.idx.push(a, a + 1, b, a + 1, b + 1, b); barkTris += 2;
+      bark.idx.push(a, b, a + 1, a + 1, b, b + 1); barkTris += 2;
     }
   }
 

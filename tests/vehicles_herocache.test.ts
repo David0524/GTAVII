@@ -19,16 +19,3 @@ test('unshown hero meshes are evicted past the tier budget, shown ones stay', as
   assert.deepEqual(heroCacheSize(), { cached: 3, idle: 3 }, 'released: it joins the LRU, the oldest leaves');
   assert.ok(heroModelIfReady(specs[0], variantOf(specs[0], 0)) === shown, 'most recent stays');
 });
-
-// PERF 15x: High also caps the unshown heroes' bytes at 64 MB (buses are ~4x a coupe); the count cap stays as a ceiling.
-test('High caps unshown hero bytes at 64 MB', async () => {
-  const { getHeroModel, heroCacheSize, heroIdleBytesNow, setVehicleCacheBudget, variantOf } = await import('../src/vehicles/assets');
-  const { MODELS } = await import('../src/vehicles/models');
-  setVehicleCacheBudget('high');
-  const specs = MODELS.filter((m) => ['sedan', 'coupe', 'compact', 'wagon', 'taxi', 'bus'].includes(m.cls)).slice(0, 8);
-  for (const s of specs) getHeroModel(s, variantOf(s, 1));
-  const { idle } = heroCacheSize();
-  assert.ok(heroIdleBytesNow() <= 64 * 1024 * 1024, `idle hero bytes ${(heroIdleBytesNow() / 1048576).toFixed(1)} MB within 64 MB`);
-  assert.ok(idle >= 3 && idle < 8, `byte cap binds before the count cap (${idle} kept)`);
-  setVehicleCacheBudget('low');
-});

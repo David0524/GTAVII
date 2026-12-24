@@ -92,7 +92,7 @@ self.onmessage = async (e: MessageEvent) => {
     // main thread has loaded (m.mhHairs): ours keeps facial hair, brows and lashes, the Character adds the authored scalp
     const hid = mhHairFor(appearance.hair.style, appearance.sex < 0.5, !!outfit.glasses), mh = !fit && m.lod <= 1 && !!hid && (m.mhHairs ?? []).includes(hid);
     const mho = mh ? { noScalpHair: true, keepShape: true } : {};
-    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.01 /* as Character's ICT_BAND */ } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, ...mho, noStrands: true });
+    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.022 } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, ...mho, noStrands: true });
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     const head = fit ? { joints: Float32Array.from(shape.joints), neck: neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) } : null;

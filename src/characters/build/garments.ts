@@ -31,8 +31,6 @@ export interface PieceSpec {
   /** Per-vertex extra dirt (hem dust) 0..1. */
   dust?: (k: number) => number;
   sweat?: (k: number) => number;
-  /** Per-vertex extra wear (faded cloth) 0..1. */
-  wear?: (k: number) => number;
   /** Margin inside the cut used when hiding body skin (m). */
   hideMargin?: number;
   /** Extra displacement in rest space. */
@@ -78,8 +76,6 @@ export interface GarmentCtx {
   model: BodyModel; shape: BodyShape; F: Fields; outfit: Outfit; lod: number;
   /** Men: the drape may shave small convex chest detail (never on a bust). */
   male?: boolean;
-  /** a kit replaces the top and the jacket: our own cloth's drape is not worked out (it was a fifth of a near person's build, thrown away) */
-  noDrape?: boolean;
 }
 
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -125,7 +121,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   // Their base surface is a Taubin-smoothed copy of the torso (close LODs only; arms stay exact so cuffs cut cleanly).
   // Smoothing may only move cloth outwards (bridge hollows); convex shapes stay, so the shell
   // never sinks inside the body and skin can't show through.
-  const drape = ctx.lod <= 2 && !ctx.noDrape ? (() => {
+  const drape = ctx.lod <= 2 ? (() => {
     // at LOD 0 the shoulder caps (upper arm, armS < 0.45) are draped too: on the 7k body the sleeve head followed the deltoid
     // and the doctor's, guard's and bellhop's shoulders bulged like padded armour (oversight on board 116; ?shoulderdrape0)
     // (LOD 1 drapes as LOD 0 does now that it is cut from the same body LOD: on it the finer body printed its muscles through)
@@ -290,9 +286,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
     // Full-length trousers don't follow the foot: below the calf the leg becomes a straight tube
     // continuing the shin, cut by a hem plane that sits low at the heel and breaks on the shoe's vamp.
     const full = b.kind !== 'shorts' && b.length >= 2.0;
-    // (what the offsets below add at the hem; the tube narrows to the cut's own hem: jeans and trousers under coats were 37 cm across, 42 flared)
-    const legFit = OLD_CUT ? b.fit : Math.min(b.fit, 0.012), hemAdd = 0.006 + legFit + 0.012 + 0.004 + b.flare * 0.6, size = Math.min(1.08, Math.max(0.84, (Y0(ctx, 'calf_l') - Y0(ctx, 'foot_l')) / 0.42));
-    const tube = full ? trouserTube(ctx, OLD_CUT ? 0 : (0.076 + b.flare * 0.68) * size - hemAdd) : null;
+    const tube = full ? trouserTube(ctx) : null;
     const backY = 0.075 - (b.length - 2.0) * 0.28, frontY = backY + 0.038;
     const hemField: Field = full ? (k) => {
       if (!isLeg(k)) return isArm(k) || isHead(k) ? -1 : 1;
@@ -304,22 +298,14 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       surface: 'helper-tights', fabric: b.fabric, hem: 0.005, hides: true, slot: 2, basePos: tube?.pos, baseNormal: tube?.nrm, skin: tube?.skin,
       fields: [below(waistTop), noArms, hemField],
       offset: (k) => {
-        const base = 0.006 + b.fit + (full ? (legFit - b.fit) * (isLeg(k) ? smooth(0.5, 1, F.legS[k]) : 0) : 0) + (full && !OLD_LEG && isLeg(k) ? 0.012 * smooth(0.4, 0.95, F.legS[k]) : 0); // (eased at the knee: skin-tight there, the leg pinched above its flare)
+        const base = 0.006 + b.fit;
         if (!isLeg(k)) return base + (Y(k) < y.hip ? 0.004 : 0);
         const s = F.legS[k];
-        // (full length: the tube below is straight already, so the flare opens evenly from the knee; ramped over the lower shin
-        // it bulged out above the ankle like a bell on every pair of jeans)
         // straight from the knee, flaring over the lower shin to the hem (a 1974 bell-bottom); the old ramp from the knee
         // (smooth 1.0→2.05, ^1.4) widened the whole calf into a balloon (oversight)
-        return base + 0.004 * smooth(0, 0.3, s) + (full && !OLD_LEG ? b.flare * 0.6 * Math.min(1, Math.max(0, (s - 1.05) / 0.95)) : b.flare * Math.pow(smooth(1.35, 2.05, s), 2.2)) + (b.kind === 'shorts' ? 0.01 : 0);
+        return base + 0.004 * smooth(0, 0.3, s) + b.flare * Math.pow(smooth(1.35, 2.05, s), 2.2) + (b.kind === 'shorts' ? 0.01 : 0);
       },
       dust: (k) => (isLeg(k) ? smooth(1.6, 2.1, F.legS[k]) : 0),
-      // jeans fade where they rub: the fronts of the thighs, the knees, the seat and the hem
-      wear: b.kind !== 'jeans' ? undefined : (k) => {
-        const s = F.legS[k], nz = F.normals.get('body')![k * 3 + 2], front = smooth(0.25, 0.9, nz), back = smooth(0.35, 0.9, -nz);
-        if (!isLeg(k)) return back * 0.3 * smooth(y.waist, y.hip, Y(k));
-        return front * (0.45 * smooth(0.05, 0.3, s) * (1 - smooth(0.75, 0.95, s)) + 0.5 * Math.exp(-(((s - 1.02) / 0.13) ** 2))) + back * 0.3 * (1 - smooth(0.1, 0.4, s)) + 0.35 * smooth(1.93, 2.02, s);
-      },
       sweat: (k) => (F.part[k] === PART.torso ? sweatMask(k) * 0.4 : 0),
     });
   }
@@ -413,16 +399,12 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
 }
 
 /** Lower trouser legs as straight tubes continuing the shin (positions for leg vertices below mid-calf). */
-const OLD_CUT = typeof location !== 'undefined' && location.search.includes('oldcut');
-const Y0 = (ctx: GarmentCtx, j: string) => ctx.shape.joints[JI[j] * 3 + 1];
-/** hemR: the tube's radius at the hem (m; 0: as wide as at the knee), never tighter than the ankle */
-function trouserTube(ctx: GarmentCtx, hemR = 0): { pos: Map<number, [number, number, number]>; nrm: Map<number, [number, number, number]>; fwd: Map<number, number>; skin: (k: number, js: number[], ws: number[], w: number) => boolean } {
+function trouserTube(ctx: GarmentCtx): { pos: Map<number, [number, number, number]>; nrm: Map<number, [number, number, number]>; fwd: Map<number, number>; skin: (k: number, js: number[], ws: number[], w: number) => boolean } {
   const { F, shape } = ctx;
   const P = shape.pos, J = shape.joints;
   const pos = new Map<number, [number, number, number]>(), fwd = new Map<number, number>(), nrm = new Map<number, [number, number, number]>();
   const Nb = F.normals.get('body')!;
   const calfJ = new Map<number, number>();
-  const S0 = OLD_LEG ? 1.66 : 0.92, S1 = OLD_LEG ? 1.8 : 1.3;
   for (const side of ['l', 'r'] as const) {
     const part = side === 'l' ? PART.legL : PART.legR;
     const A = [J[JI[`calf_${side}`] * 3], J[JI[`calf_${side}`] * 3 + 1], J[JI[`calf_${side}`] * 3 + 2]];
@@ -432,27 +414,24 @@ function trouserTube(ctx: GarmentCtx, hemR = 0): { pos: Map<number, [number, num
     const loc = (k: number) => { const d = [P[k * 3] - A[0], P[k * 3 + 1] - A[1], P[k * 3 + 2] - A[2]]; const t = d[0] * u[0] + d[1] * u[1] + d[2] * u[2]; const r = [d[0] - u[0] * t, d[1] - u[1] * t, d[2] - u[2] * t]; return { t, r }; };
     // shin radius just above where the tube starts (the tube never gets narrower than the ankle bones)
     // (the ankle term uses a percentile just above the ankle bones: the heel would make every leg a bell)
-    let R0 = 0, n0 = 0, Rk = 0, nk = 0; const ra: number[] = [];
+    let R0 = 0, n0 = 0; const ra: number[] = [];
     for (let k = 0; k < F.n; k++) {
       if (F.part[k] !== part) continue;
       const s = F.legS[k];
-      if (s > 1.0 && s < 1.12) { Rk += Math.hypot(...loc(k).r); nk++; }
       if (s > 1.62 && s < 1.7) { R0 += Math.hypot(...loc(k).r); n0++; }
       if (s > 1.84 && s < 1.93) ra.push(Math.hypot(...loc(k).r));
     }
     ra.sort((a, b) => a - b);
     const Ra = ra.length ? ra[Math.floor(ra.length * 0.85)] : 0;
     R0 = Math.max(n0 ? R0 / n0 : 0.05, Ra + 0.003);
-    // a straight leg falls from the knee: as wide at the hem as at the knee, never following the calf in and out
-    Rk = nk ? Rk / nk : R0; const Rh = OLD_LEG ? R0 : hemR > 0 ? Math.max((ra[ra.length >> 1] ?? 0.04) + 0.004, hemR) /* (the median: the 85th percentile caught the heel, 6-9 cm, and made every leg a bell) */ : Math.max(R0, Rk);
     for (let k = 0; k < F.n; k++) {
-      if (F.part[k] !== part || F.legS[k] < S0) continue;
+      if (F.part[k] !== part || F.legS[k] < 1.66) continue;
       const { t, r } = loc(k);
       let rl = Math.hypot(r[0], r[1], r[2]);
       let dir = rl > 1e-5 ? r.map((v) => v / rl) : [0, 0, 1];
       // foot vertices ahead of the ankle: wrap onto the tube's front
-      if (F.legS[k] > 2.0) { dir = [dir[0] * 0.4, 0, dir[2] * 0.4 + 0.6]; const l = Math.hypot(dir[0], dir[1], dir[2]) || 1; dir = dir.map((v) => v / l); rl = Rh; }
-      const w = Math.min(1, Math.max(0, (F.legS[k] - S0) / (S1 - S0)));
+      if (F.legS[k] > 2.0) { dir = [dir[0] * 0.4, 0, dir[2] * 0.4 + 0.6]; const l = Math.hypot(dir[0], dir[1], dir[2]) || 1; dir = dir.map((v) => v / l); rl = R0; }
+      const w = Math.min(1, Math.max(0, (F.legS[k] - 1.66) / 0.14));
       const ww = w * w * (3 - 2 * w);
       const tt = Math.min(t, al + 0.03);
       // cloth, not a rubber tube: a pressed crease front and back, soft uneven vertical folds,
@@ -465,8 +444,7 @@ function trouserTube(ctx: GarmentCtx, hemR = 0): { pos: Map<number, [number, num
       const folds = 0.0028 * Math.sin(phi * 3 + seedF + tt * 9) * Math.sin(tt * 14 + seedF * 2) + 0.0018 * Math.sin(phi * 5 - tt * 21 + seedF);
       const hemT = Math.max(0, Math.min(1, (tt - (al - 0.07)) / 0.07));
       const brk = 0.006 * hemT * Math.max(0, Math.cos(phi)) * (0.5 + 0.5 * Math.sin(tt * 110 + seedF));
-      const Rt = OLD_LEG ? R0 : Math.max(Rk + (Rh - Rk) * Math.min(1, Math.max(0, F.legS[k] - 1)), F.legS[k] < 1.9 ? rl : 0);
-      const rr = rl + (Rt + (crease + folds + brk) * Math.min(1, R0 / 0.05) - rl) * ww;
+      const rr = rl + (R0 + (crease + folds + brk) * Math.min(1, R0 / 0.05) - rl) * ww;
       const q: [number, number, number] = [A[0] + u[0] * tt + dir[0] * rr, A[1] + u[1] * tt + dir[1] * rr, A[2] + u[2] * tt + dir[2] * rr];
       // keep the original position where blending hasn't started
       pos.set(k, [P[k * 3] + (q[0] - P[k * 3]) * ww, P[k * 3 + 1] + (q[1] - P[k * 3 + 1]) * ww, P[k * 3 + 2] + (q[2] - P[k * 3 + 2]) * ww]);
@@ -844,16 +822,6 @@ const GLOD0 = typeof location !== 'undefined' && location.search.includes('glod0
 export function garmentBodyLod(lod: number) { return lod === 0 ? GLOD0 : lod === 1 && !OLD_CLOTH_LOD ? 2 : Math.min(4, lod + 2); } // (LOD 1 on the body's LOD 3 read as crumpled, faceted shells in the near ring: oversight on board 135; ?oldclothlod)
 const OLD_CLOTH_LOD = typeof location !== 'undefined' && location.search.includes('oldclothlod');
 
-/** ?oldjeans: our own trouser legs as they were (the calf's shape down to the shin, then a bell) */
-const OLD_LEG = typeof location !== 'undefined' && location.search.includes('oldjeans');
-/** Denim's second colour carries its side seams instead (render/materials.ts pattern 11): how far in front of or behind the
- *  leg's axis a point is, and whether it is on a leg at all. */
-export function denimSeam(J: ArrayLike<number>, q: ArrayLike<number>): [number, number, number] {
-  const s = q[0] >= J[JI.pelvis * 3] ? 'l' : 'r', H = JI[`thigh_${s}`] * 3, K = JI[`calf_${s}`] * 3, A = JI[`foot_${s}`] * 3, y = q[1];
-  const [a, b] = y > J[K + 1] ? [H, K] : [K, A], t = Math.min(1.2, Math.max(0, (J[a + 1] - y) / Math.max(1e-3, J[a + 1] - J[b + 1])));
-  const on = Math.min(1, Math.max(0, (J[H + 1] + 0.06 - y) / 0.03));
-  return [Math.min(1, Math.max(0, 0.5 + 6 * (q[2] - J[a + 2] - (J[b + 2] - J[a + 2]) * t))), on, 0];
-}
 /** Emits one clipped piece into the builder; returns the fields used for hiding body skin. */
 export function emitPiece(ctx: GarmentCtx, mb: MeshBuilder, p: PieceSpec) {
   const { model, shape, F } = ctx;
@@ -888,7 +856,7 @@ export function emitPiece(ctx: GarmentCtx, mb: MeshBuilder, p: PieceSpec) {
   const resolve = (v: { ids: number[]; w: number[] }, extraOff: number) => {
     const pos = [0, 0, 0];
     js.length = 0; ws.length = 0;
-    let dust = 0, sweat = 0, wear = 0;
+    let dust = 0, sweat = 0;
     for (let i = 0; i < v.ids.length; i++) {
       const k = v.ids[i], w = v.w[i];
       const o = offOf(k) + extraOff;
@@ -899,13 +867,10 @@ export function emitPiece(ctx: GarmentCtx, mb: MeshBuilder, p: PieceSpec) {
       if (!p.skin?.(k, js, ws, w)) for (let c = 0; c < 4; c++) { const ww = model.skinW[k * 4 + c]; if (ww) { js.push(model.skinJ[k * 4 + c]); ws.push((ww / 255) * w); } }
       if (p.dust) dust += p.dust(k) * w;
       if (p.sweat) sweat += p.sweat(k) * w;
-      if (p.wear) wear += p.wear(k) * w;
     }
     mergeSkin(js, ws, sj, sw);
     const m = fabricMat(p.fabric, p.kind ?? KIND.cloth, sweat);
     m.m1[2] = Math.min(1, p.fabric.dirt * (0.5 + dust) + dust * 0.25);
-    if (p.fabric.pattern === 'denim') m.cB = denimSeam(J, pos);
-    if (wear > 0) m.m1[1] = Math.min(1, m.m1[1] + wear);
     return mb.vertex(pos, null, sj, sw, m, p.kind === undefined || p.kind === KIND.cloth ? folds(pos) : [0, 0]);
   };
   const map = res.verts.map((v) => resolve(v, 0));

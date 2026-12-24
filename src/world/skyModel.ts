@@ -53,13 +53,3 @@ export function hemisphereMean(sample: (dx: number, dy: number, dz: number, out:
 }
 
 export const luminance = (c: ArrayLike<number>) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
-
-/**
- * Direct sunlight's colour (linear, red = 1) with the sun `el` degrees up: noon's slightly warm white, reddened by the extra
- * air it crosses (Kasten-Young air mass; a hazy 1974 summer's extinction, less red than green than blue). 19:00 in June, 15
- * deg up: (1, 0.80, 0.50). Held below 10 air masses, about 5 deg, so the last light stays orange and not pure red.
- */
-export function sunTint(el: number, out: [number, number, number] = [0, 0, 0]): [number, number, number] {
-  const e = Math.max(0.5, el), m = Math.min(10, 1 / (Math.sin((e * Math.PI) / 180) + 0.50572 * Math.pow(e + 6.07995, -1.6364))) - 1.07;
-  out[0] = 1; out[1] = 0.95 * Math.exp(-0.06 * Math.max(0, m)); out[2] = 0.86 * Math.exp(-0.19 * Math.max(0, m)); return out;
-}

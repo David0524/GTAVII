@@ -437,10 +437,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     if (mousCards && !mousOff) {
       // roots scattered by area over the moustache mask (its weight thins them toward the edges)
       const rng = new Rng((app.seed ^ 0x6d6f7573) >>> 0);
-      // light (grey, white, blond) hair: 0.55x the width at 1.8x the count, so the cards read as fine strands; at full width
-      // white cards over dark skin read as flakes (board 141: Walter Hollis, Ezekiel Barber)
-      const hc0 = lin(app.hair.color), lum0 = 0.3 * hc0[0] + 0.6 * hc0[1] + 0.1 * hc0[2], lt = sm(0.12, 0.35, lum0 + (0.45 - lum0) * app.hair.grey);
-      const N = Math.round((lod === 0 ? 520 : 300) * (1 + 0.8 * lt)), L0 = 0.0075 * s, W = (lod === 0 ? 0.0034 : 0.0042) * s * (1 - 0.45 * lt), segs = lod === 0 ? 3 : 2;
+      const N = lod === 0 ? 520 : 300, L0 = 0.0075 * s, W = (lod === 0 ? 0.0034 : 0.0042) * s, segs = lod === 0 ? 3 : 2;
       const col = lin(app.hair.color), tip = col.map((x) => Math.min(1, x * 1.15 + 0.01)) as [number, number, number];
       const tris: number[] = [], wts: number[] = [];
       let total = 0;

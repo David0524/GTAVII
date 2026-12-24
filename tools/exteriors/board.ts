@@ -10,7 +10,7 @@
  * the replaced building is collapsed in the chunk mesh (debug only, never shipped). See docs/plans/exteriors_slice.md.
  */
 import { chromium, type Page } from 'playwright';
-import { spawn, execFileSync, execSync } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
@@ -22,8 +22,7 @@ const boardId = arg('board', 'wu_facade');
 const forceWebGL = args.includes('--webgl');
 const noHero = args.includes('--no-hero');
 /** --hook: the build already has engine's hero-block hook (a local merge with the engine branch): don't inject heroes or
- *  road dressing or props: the game places its own (until 2026-12-23 this injected the street props again, with curb trash the game
- *  did not have) */
+ *  road dressing, only the street props (not in the hook yet) */
 const useHook = args.includes('--hook');
 /** --only low:23:00 (one frame; repeatable as a comma list), --q interiors=0 (extra URL params), --tag split (output suffix): split tests */
 const onlyArg = arg('only', ''), extraQ = Object.fromEntries(arg('q', '').split('&').filter(Boolean).map((kv) => kv.split('=') as [string, string])), tag = arg('tag', '');
@@ -75,7 +74,7 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
       try { await page.waitForFunction(`(() => { const ids = window.__T74.world.heroes?.heroIds; return !!ids && ${need}.every((i) => ids.has(i)); })()`, null, { timeout: 420000, polling: 1000 }); }
       catch { console.warn(`[board] ${q.quality} ${q.time}: heroes still missing after 7 min (have ${await page.evaluate('[...(window.__T74.world.heroes?.heroIds ?? [])].join()')})`); }
     }
-    heroStats = useHook ? await page.evaluate(`(async () => ({ hook: true, heroes: [...(window.__T74.world.heroes?.heroIds ?? [])], props: "placed by the game" }))()`) : await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}, ${board.clearGlass ? 'true' : 'false'}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); const props = await window.__EXT.installProps(${lodN}); return { ...r, road, props }; })()`);
+    heroStats = useHook ? await page.evaluate(`(async () => ({ hook: true, heroes: [...(window.__T74.world.heroes?.heroIds ?? [])], props: await window.__EXT.installProps(${lodN}) }))()`) : await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}, ${board.clearGlass ? 'true' : 'false'}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); const props = await window.__EXT.installProps(${lodN}); return { ...r, road, props }; })()`);
     await page.waitForTimeout(1500); // KTX2 transcode + first frames
   }
   await page.evaluate(() => (window as any).__T74.frames.reset());
@@ -84,15 +83,10 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
     const t = (window as any).__T74; const s = t.frames.summary(); const i = t.renderer.info.render;
     return { backend: t.backend, quality: t.quality, avg: s.avg, p95: s.p95, drawCalls: i.drawCalls, triangles: i.triangles, gpuMem: t.renderer.info.memory };
   });
-  // renderer.info is one frame, and some frames carry a periodic extra pass (the 15:00 'spike': draws and tris 2x with
-  // the scene unchanged, 61766d36): sample 5 frames, report the median, keep min/max (a string: tsx's __name helper)
-  const fr = (await page.evaluate(`new Promise((res) => { const out = []; const t = window.__T74; const st = () => { const i = t.renderer.info.render; out.push([i.drawCalls, i.triangles]); if (out.length < 5) requestAnimationFrame(st); else res(out); }; requestAnimationFrame(st); })`)) as [number, number][];
-  const med = (k: 0 | 1) => fr.map((f) => f[k]).sort((x, y) => x - y)[2];
-  Object.assign(stats, { drawCalls: med(0), triangles: med(1), frames5: { draws: [Math.min(...fr.map((f) => f[0])), Math.max(...fr.map((f) => f[0]))], tris: [Math.min(...fr.map((f) => f[1])), Math.max(...fr.map((f) => f[1]))] } });
   // ?probe (env PROBE=1): a per-owner breakdown for perf questions: visible meshes, tris, shadow casters grouped by the
   // scene's top-level children, plus every shadow-casting light (oversight 17 Dec: High at night heavier than Ultra)
   if (process.env.PROBE) {
-    const probeJs = `(() => {
+    (stats as any).probe = await page.evaluate(`(() => {
       const T = window.__T74, sc = T.scene, owners = {}, lights = [];
       const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
       sc.traverse((o) => {
@@ -105,24 +99,8 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
         e.meshes++; e.tris += n * inst; if (o.castShadow) { e.casters++; e.casterTris += n * inst; }
       });
       const top = Object.entries(owners).sort((a, b) => b[1].tris - a[1].tris).slice(0, 25).map(([k, v]) => ({ owner: k, ...v, tris: Math.round(v.tris), casterTris: Math.round(v.casterTris) }));
-      const aq = T.autoq; const autoq = aq ? { level: aq.level, name: aq.levels && aq.levels[aq.level] ? aq.levels[aq.level].name : null } : null; // engine: autoq rungs differ per tier in localStorage
-      const links = T.links ? { pending: T.links.pending(), mode: T.links.stats.mode, started: T.links.stats.started, done: T.links.stats.done } : null; // engine async links (oversight WS9): a capture with links pending can skip draws
-      return { lights, owners: top, info: { ...T.renderer.info.render }, passes: T.tier && T.tier.passes, autoq, links };
-    })()`;
-    (stats as any).probe = await page.evaluate(probeJs);
-    // PROBE_LOOP=N: N more captures a few seconds apart with the sim running (oversight: how often a draw spike happens,
-    // and which owner causes it). Each keeps renderer.info and the per-owner totals.
-    const nLoop = Number(process.env.PROBE_LOOP ?? 0);
-    if (nLoop > 0) {
-      const loop: unknown[] = [];
-      for (let k = 0; k < nLoop; k++) {
-        await page.waitForTimeout(Number(process.env.PROBE_GAP_MS ?? 3000));
-        const p: any = await page.evaluate(probeJs);
-        loop.push({ k, t: Date.now(), autoq: p.autoq, links: p.links, drawCalls: p.info.drawCalls, triangles: p.info.triangles, owners: p.owners.map((o: any) => ({ owner: o.owner, meshes: o.meshes, tris: o.tris, casters: o.casters })) });
-        console.log(`[probe] ${k} draws ${p.info.drawCalls} tris ${p.info.triangles} autoq ${JSON.stringify(p.autoq)} links ${JSON.stringify(p.links)}`);
-      }
-      (stats as any).probeLoop = loop;
-    }
+      return { lights, owners: top, info: { ...T.renderer.info.render }, passes: T.tier && T.tier.passes };
+    })()`);
   }
   // hide every overlay (subtitles, prompts, minimap canvas): keep only the largest canvas, the 3D view
   await page.evaluate(() => {
@@ -135,19 +113,10 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   return { ...stats, hero: heroStats };
 }
 
-let serverPid = 0; let distInfo = '';
+let serverPid = 0;
 const stopServer = () => { try { if (serverPid) process.kill(-serverPid, 'SIGTERM'); } catch { /* gone */ } };
 process.on('exit', stopServer);
 async function main() {
-  // the app is served by `vite preview` from dist/: rebuild it whenever src/ or public/ is newer (a stale dist served the
-  // morning's engine + exteriors to every --hook board from 09:49 to 19:50 on 2026-12-17: hero code changes never showed)
-  {
-    const dist = path.join(ROOT, 'dist/index.html');
-    const stale = !fs.existsSync(dist) || execSync(`find src public index.html -newer dist/index.html -print -quit`, { cwd: ROOT }).toString().trim() !== '';
-    if (stale && process.env.NOBUILD !== '1') { console.log('[board] dist stale: vite build'); execSync('npx vite build --logLevel error', { cwd: ROOT, stdio: 'inherit' }); }
-    distInfo = `dist ${fs.statSync(dist).mtime.toISOString().slice(0, 16).replace('T', ' ')}Z, tree ${execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim()}`;
-    console.log('[board] serving', distInfo);
-  }
   const injector = noHero ? null : bundleInjector();
   const port = await new Promise<number>((res) => { const srv = net.createServer(); srv.listen(0, () => { const p = (srv.address() as net.AddressInfo).port; srv.close(() => res(p)); }); });
   const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore', detached: true });
@@ -163,19 +132,18 @@ async function main() {
   const tiles: { file: string; label: string }[] = []; const report: unknown[] = [];
   for (const time of board.times) for (const tier of ['low', 'high', 'ultra'] as const) {
     if (onlyArg && !onlyArg.split(',').includes(`${tier}:${time}`)) continue;
-    const q: Record<string, string> = { ...extraQ, quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, asynclink: extraQ.asynclink ?? '0', // engine async-links P0: a still could skip draws whose pipeline isn't linked yet (oversight WS9); --q asynclink=loop for the A/B
-       ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
+    const q: Record<string, string> = { ...extraQ, quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
     const file = path.join(SCRATCH, `${boardId}${tag ? '_' + tag : ''}_${tier}_${time.replace(':', '')}.jpg`);
     const s = await shot(page, port, q, true, injector, file, board.weather?.[time]); // hero on every tier: Ultra LOD0, High LOD1, Low LOD2
     report.push({ tier, time, ...s });
-    tiles.push({ file, label: `${tier.toUpperCase()}  ${time}${board.weather?.[time] ? ' ' + board.weather[time] : ''}  ${s.backend}  ${s.avg.toFixed(0)} ms avg  ${(s.triangles / 1e6).toFixed(2)} M tris  ${s.drawCalls} draws (5-frame median${(s as any).frames5 && (s as any).frames5.draws[1] > (s as any).frames5.draws[0] * 1.3 ? `, max ${(s as any).frames5.draws[1]}` : ''})` });
+    tiles.push({ file, label: `${tier.toUpperCase()}  ${time}${board.weather?.[time] ? ' ' + board.weather[time] : ''}  ${s.backend}  ${s.avg.toFixed(0)} ms avg  ${(s.triangles / 1e6).toFixed(2)} M tris  ${s.drawCalls} draws` });
     console.log(tier, time, s.backend, `avg ${s.avg.toFixed(1)} ms`, `draws ${s.drawCalls}`, `tris ${s.triangles}`, JSON.stringify(s.hero));
   }
   await browser.close();
   try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ }
   // compose: rows = times, cols = HIGH | ULTRA
   const outFile = path.join(tag ? SCRATCH : OUT, `${boardId}${tag ? '_' + tag : ''}.jpg`);
-  execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, `${board.title}   [${distInfo}]`, JSON.stringify(tiles), ...(board.ref ? [path.join(ROOT, board.ref), board.refCaption ?? ''] : [])], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: '3' } });
+  execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, board.title, JSON.stringify(tiles), ...(board.ref ? [path.join(ROOT, board.ref), board.refCaption ?? ''] : [])], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: '3' } });
   fs.writeFileSync(path.join(tag ? SCRATCH : OUT, `${boardId}${tag ? '_' + tag : ''}.json`), JSON.stringify({ board: boardId, cam, date: new Date().toISOString(), forceWebGL, views: report, logs: logs.slice(0, 80) }, null, 2));
   console.log('board →', path.relative(ROOT, outFile));
 }

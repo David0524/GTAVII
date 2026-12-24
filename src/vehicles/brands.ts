@@ -13,7 +13,7 @@ try {
 } catch { content = null; }
 
 const FALLBACK: BrandEntry[] = [
-  { id: 'brand.checkmate_cab', name: 'Stalemate Cab', category: 'taxi maker', livery: "Nobody's moving, Mac" },
+  { id: 'brand.checkmate_cab', name: 'Checkmate Cab', category: 'taxi maker', livery: 'Your move, Mac' },
   { id: 'brand.ostrander', name: 'Ostrander Motor Car Co.', category: 'carmaker' },
   { id: 'brand.delacorte', name: 'Valmonde', category: 'carmaker' },
   { id: 'brand.whitcomb', name: 'Whitcomb', category: 'carmaker' },
@@ -32,10 +32,10 @@ const FALLBACK: BrandEntry[] = [
   { id: 'brand.kaplowitz_hangers', name: 'Kaplowitz Hangers', category: 'Hanger supply' },
   { id: 'brand.pinsky_bros_notions', name: 'Pinsky Bros. Notions', category: 'Notions wholesaler' },
   { id: 'brand.dorfman_dye_works', name: 'Dorfman Dye Works', category: 'Dye house' },
-  { id: 'brand.cola_coma', name: 'Cola-Coma', category: 'soda', livery: 'Wake up later' },
-  { id: 'brand.shafter', name: 'Shuffler Beer', category: 'beer', livery: 'Have another. Then another.' },
-  { id: 'brand.daily_ticker', name: 'The Daily Ticker', category: 'morning tabloid', livery: 'All the pictures. Some of the facts.' },
-  { id: 'brand.komodo_color', name: 'Kodger Color', category: 'film and cameras', livery: 'Your memories, slightly faded' },
+  { id: 'brand.cola_coma', name: 'Cola-Coma', category: 'soda', livery: 'The pause that never ends' },
+  { id: 'brand.shafter', name: 'Shuffler Beer', category: 'beer', livery: 'Shuffle home happy.' },
+  { id: 'brand.daily_ticker', name: 'The Daily Ticker', category: 'morning tabloid', livery: "New York's Picture-Taking Paper" },
+  { id: 'brand.komodo_color', name: 'Komodo Color', category: 'film and cameras', livery: 'Capture the city before it bites' },
   { id: 'brand.western_reunion', name: 'Western Reunion', category: 'telegrams and money orders', livery: "Wire home. They'll forgive you." },
 ];
 const ALL = content?.brands ?? FALLBACK;

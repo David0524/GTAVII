@@ -4,11 +4,7 @@
  * in one task per template (perf's High intro trace: CrowdRenderer worker onmessage 198 ms).
  */
 import { MeshoptSimplifier } from 'meshoptimizer';
-import { KIND, type GeoArrays } from '../build/MeshBuilder';
-import { JOINT_INDEX as JI } from '../rig';
-
-/** the head's share of a mid-ring person's triangles, simplified on its own with the face's colours and normals held */
-export const HEAD_TRIS = 650;
+import type { GeoArrays } from '../build/MeshBuilder';
 
 export interface LodParams { mid: number; far: number; err: number }
 
@@ -18,19 +14,6 @@ export async function prepareLod(main: GeoArrays, hair: GeoArrays | null, target
   if (targetTris > 0 && g.index.length / 3 > targetTris * 1.2) {
     await MeshoptSimplifier.ready;
     const idx = Uint32Array.from(g.index), far = targetTris === p.far;
-    if (!far) {
-      // people read by their faces: by position alone the simplifier spent as much on a shirt's folds and flattened eyes, mouth and jaw
-      const head: number[] = [], rest: number[] = [];
-      const isHead = (v: number) => { const k = g.m1[v * 4]; if (k !== KIND.skin && k !== KIND.eye && k !== KIND.teeth) return false; let b = 0; for (let c = 1; c < 4; c++) if (g.skinWeight[v * 4 + c] > g.skinWeight[v * 4 + b]) b = c; return g.skinIndex[v * 4 + b] === JI.Head; };
-      for (let i = 0; i < idx.length; i += 3) (isHead(idx[i]) && isHead(idx[i + 1]) && isHead(idx[i + 2]) ? head : rest).push(idx[i], idx[i + 1], idx[i + 2]);
-      if (head.length > HEAD_TRIS * 3) {
-        const n = g.vertexCount, A = new Float32Array(n * 10);
-        for (const v of head) { for (let c = 0; c < 3; c++) { A[v * 10 + c] = g.normal[v * 3 + c]; A[v * 10 + 7 + c] = g.cA[v * 3 + c]; } for (let c = 0; c < 4; c++) A[v * 10 + 3 + c] = g.m0[v * 4 + c]; }
-        const [h] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(head), g.position, 3, A, 10, [0.25, 0.25, 0.25, 0.6, 0.6, 0.2, 0.2, 0.4, 0.4, 0.4], null, HEAD_TRIS * 3, 1, ['LockBorder']);
-        const [b] = MeshoptSimplifier.simplify(Uint32Array.from(rest), g.position, 3, Math.max(900, targetTris - h.length / 3) * 3, p.err, ['LockBorder']);
-        const all = new Uint32Array(h.length + b.length); all.set(h); all.set(b, h.length); g.index = all; g.triangleCount = all.length / 3; return { g, simplified: true };
-      }
-    }
     let [out] = far ? MeshoptSimplifier.simplify(idx, g.position, 3, targetTris * 3, 0.05, ['Permissive']) : MeshoptSimplifier.simplify(idx, g.position, 3, targetTris * 3, p.err, ['LockBorder']);
     if (far && out.length / 3 > targetTris * 1.5) [out] = MeshoptSimplifier.simplifySloppy(idx, g.position, 3, null, targetTris * 3, 0.2);
     if (out.length >= 3) { g.index = out; g.triangleCount = out.length / 3; return { g, simplified: true }; }

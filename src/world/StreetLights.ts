@@ -21,7 +21,6 @@ import { inModelled } from '../shared/geo';
 import type { Lamp } from './lampField';
 import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from '../render/lampLight';
 import { SHADOW_ONLY_LAYER } from '../render/warmup';
-import { additiveLight } from '../render/additive';
 
 export const streetLightUniforms = { lightsOn: uniform(0) };
 
@@ -144,7 +143,7 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   // lamps still read as points of light down the avenue
   const glareGeo = new THREE.PlaneGeometry(1, 1);
   const gPos = attribute('glarePos', 'vec3');
-  const glareMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(glareMat);
+  const glareMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const view = cameraViewMatrix.mul(vec4(gPos, 1));
   const dist = max(view.z.negate(), 0.1);
   const size = float(1.6).add(dist.mul(0.012));

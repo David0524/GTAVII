@@ -13,10 +13,7 @@
  * The same sphere is what Atmosphere.updateEnvironment captures into the PMREM, so reflections and IBL follow it.
  */
 import * as THREE from 'three/webgpu';
-import { uniform, texture, positionLocal, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, min, dot, pow, PI } from 'three/tsl';
-import { hazeTint } from './haze';
-import { cloudAtSun } from './cloudShade';
-import { flashSky } from './flash';
+import { uniform, texture, positionLocal, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, dot, pow, PI } from 'three/tsl';
 
 interface Keyframe { id: string; file: string; scale: number; mean: number[]; horizon: number[]; sun: { found: boolean; u: number } }
 interface SetEntry { id: string; el: number; side: 'am' | 'pm' | 'any' }
@@ -30,8 +27,6 @@ export class HdriSky {
   readonly mesh: THREE.Mesh;
   /** 0 = analytic sky only, 1 = photograph only (eased in as textures arrive) */
   readonly amount = uniform(0);
-  /** the brightest a cloud before the sun gets in its middle, in the sky's own units (its aureole is far brighter) */
-  readonly cloudLight = uniform(1);
   private readonly gainA = uniform(1);
   private readonly gainB = uniform(1);
   private readonly offA = uniform(0);
@@ -44,8 +39,6 @@ export class HdriSky {
   readonly haze = uniform(new THREE.Color(0.5, 0.5, 0.5));
   /** ceiling on `amount` (Atmosphere lowers it at twilight and night, where the analytic sky's colour shows through) */
   maxAmount = 1;
-  /** the photographs of a dry day: 'clear', or weather's 'high' and 'broken' (world/air.ts). Nights are the same picture in all */
-  clouds: 'clear' | 'high' | 'broken' = 'clear';
   readonly sunDir = uniform(new THREE.Vector3(0, 1, 0));
   readonly sunDisc = uniform(new THREE.Color(0, 0, 0));
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
@@ -65,53 +58,40 @@ export class HdriSky {
 
   /** `dir`: a subfolder of the keyframe images; Low loads the 1024x256 set in low/ (tools/textures/sky_low.py) */
   constructor(private base: string, private dir = '') {
-    // two, never one: three merges texture nodes that hold the same texture when a material is compiled, and the sky then
-    // shows one photograph for both halves of every later cross-fade (a game begun at noon had no afternoon clouds)
-    const blank = () => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; };
-    const none = this.none = blank();
+    const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+    blank.needsUpdate = true;
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, fog: false });
-    this.nodeA = texture(blank()); this.nodeB = texture(none);
-    const { rgb, band } = this.radiance(normalize(positionLocal), true);
-    m.colorNode = rgb;
-    m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Background sky'; // 'Background…': buildBudget never puts it off
-    this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
-    this.mesh.visible = false;
-    void fetch(`${base}index.json`).then((r) => r.json()).then((j: Index) => { this.index = j; }).catch((e) => console.warn('[sky] index', e));
-  }
-  /** the sky's light along `d` (world, unit). `seen`: as it is drawn, with the disc and the chroma put back for the film grade;
-   *  without, for a mirror (the wet street): the photograph's own colour. */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  radiance(d: any, seen: boolean): { rgb: any; band: any } {
+    const d = normalize(positionLocal);
     const up = max(d.y, 0.0);
     // row 0 of the image is the zenith, its last row the horizon; textures load flipY, so v = 1 at the zenith
     const v = clamp(float(1).sub(acos(up).div(PI.mul(0.5))), 0.002, 0.998);
     const phi = atan(d.z, d.x).div(PI.mul(2)); // the bake's own convention: column u <-> atan2(z, x) / 2pi
+    this.nodeA = texture(blank); this.nodeB = texture(blank);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sA = pow((this.nodeA as any).sample(vec2(phi.add(this.offA), v)).level(0).rgb, vec3(2.2)).mul(this.gainA);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sB = pow((this.nodeB as any).sample(vec2(phi.add(this.offB), v)).level(0).rgb, vec3(2.2)).mul(this.gainB);
     const mixed = mix(sA, sB, this.t);
     // the film grade (warm, slightly desaturated) greys a photographed sky; give the chroma back before it
-    const skyCol = seen ? mix(vec3(dot(mixed, vec3(0.2126, 0.7152, 0.0722))), mixed, this.saturation) : mixed;
+    const skyCol = mix(vec3(dot(mixed, vec3(0.2126, 0.7152, 0.0722))), mixed, this.saturation);
     // below the horizon: the horizon colour fading to a warm street bounce over ~6 deg (only the IBL capture sees it)
     const below = smoothstep(0.0, -0.1, d.y);
     // fogged towers reach ~5 deg at the fog's far end; e-fold 3.4 deg. Below the horizon it is all haze
     const band: any = max(d.y, 0.0).div(-0.06).exp().mul(this.hazeK as any);
-    const still: any = mix(mix(skyCol, vec3(this.ground as any), below), vec3(this.haze as any).mul(hazeTint(d)), band).toVar();
-    const col = still.add(flashSky(d, clamp(dot(still, vec3(0.2126, 0.7152, 0.0722)).div(max(this.cloudLight as any, 1e-5)), 0.15, 2))); // lightning in the clouds
+    const col = mix(mix(skyCol, vec3(this.ground as any), below), vec3(this.haze as any), band);
     // our sun disc (0.27 deg radius, soft 0.05 deg edge) and a tight glow for bloom to pick up
     const cosT = dot(d, normalize(vec3(this.sunDir)));
     const disc = smoothstep(0.99998, 0.999992, cosT);
     const glow = pow(max(cosT, 0.0), 2000.0).mul(0.04);
-    if (!seen) return { rgb: col, band };
-    // the cloud that shades the street stands before the sun, lit through where it is thin
-    const cl: any = cloudAtSun(d).toVar(), L: any = min(dot(col, vec3(0.2126, 0.7152, 0.0722)), this.cloudLight as any), glare: any = smoothstep(0.93, 1, cosT).pow(2);
-    const cloud = vec3(0.975, 0.99, 1.01).mul(L).mul(cl.w.mul(0.3).add(0.52).add(cl.y.mul(glare.mul(1.5).add(0.55))));
-    return { rgb: mix(col, cloud, cl.x.mul(band.oneMinus())).add(vec3(this.sunDisc as any).mul(disc.add(glow)).mul(cl.z)), band };
+    m.colorNode = col.add(vec3(this.sunDisc as any).mul(disc.add(glow)));
+    m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Background sky'; // 'Background…': buildBudget never puts it off
+    this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+    void fetch(`${base}index.json`).then((r) => r.json()).then((j: Index) => { this.index = j; }).catch((e) => console.warn('[sky] index', e));
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private nodeA: any; private nodeB: any; private none: THREE.Texture;
+  private nodeA: any; private nodeB: any;
 
   private get(id: string): THREE.Texture | null {
     const c = this.cache.get(id);
@@ -127,13 +107,11 @@ export class HdriSky {
     return null;
   }
 
-  /** Pick and weight the keyframes. `analyticMean` is the analytic sky's cosine-weighted mean (linear rgb). `lit`, `litK`: under
-   *  cloud, the mean the sky must have to give the light it does give, and how far to go there (the analytic sky is always a
-   *  clear one: at 18:00 the deck showed 2 to 3 times brighter than the light it put on the street, which looked black). */
-  update(weather: 'clear' | 'overcast' | 'rain', sunEl: number, morning: boolean, sunAzPhi: number, analyticMean: number[], exposure: number, sunColor: THREE.Color, dt: number, lit = 0, litK = 0) {
+  /** Pick and weight the keyframes. `analyticMean` is the analytic sky's cosine-weighted mean (linear rgb). */
+  update(weather: 'clear' | 'overcast' | 'rain', sunEl: number, morning: boolean, sunAzPhi: number, analyticMean: number[], exposure: number, sunColor: THREE.Color, dt: number) {
     const ix = this.index;
     if (!ix || !this.enabled) { this.mesh.visible = false; return; }
-    const set = ix.sets[weather === 'clear' ? this.clouds : 'overcast'] ?? ix.sets.clear;
+    const set = ix.sets[weather === 'clear' ? 'clear' : 'overcast'] ?? ix.sets.clear;
     const side = morning ? 'am' : 'pm';
     const cands = set.filter((k) => k.side === 'any' || k.side === side).sort((a, b) => a.el - b.el);
     let a = cands[0], b = cands[0], t = 0;
@@ -151,16 +129,15 @@ export class HdriSky {
     for (const [id, tx] of this.cache) if (!keep.has(id) && tx !== 'loading' && id !== this.curA && id !== this.curB) { tx.dispose(); this.cache.delete(id); }
     const ready = !!(ta && tb);
     if (ready && (this.curA !== a.id || this.curB !== b.id)) {
-      this.nodeA.value = ta; this.nodeB.value = tb === ta ? this.none : tb; /* (t is 0 then) */ this.curA = a.id; this.curB = b.id; this.dirty = true;
+      this.nodeA.value = ta; this.nodeB.value = tb; this.curA = a.id; this.curB = b.id; this.dirty = true;
     }
     // level: the analytic sky's mean, but soft-limited once exposed (x / (1 + x / knee)). The analytic noon sky is
     // several stops hotter than its twilight and blooms the whole frame white; a photographed noon sky reads blue.
     const x = lum(analyticMean) * exposure;
-    const clear = x / (1 + x / this.knee) / exposure, target = Math.max(1e-5, clear + (lit - clear) * litK);
+    const target = Math.max(1e-5, x / (1 + x / this.knee) / exposure);
     const ka = ix.keyframes[a.id], kb = ix.keyframes[b.id];
     const ga = target / Math.max(1e-6, lum(ka.mean)), gb = target / Math.max(1e-6, lum(kb.mean));
     this.gainA.value = ga * ka.scale; this.gainB.value = gb * kb.scale; this.t.value = t;
-    this.cloudLight.value = target * 1.5;
     // rotate: sample column = our direction's column - our sun's column + the photograph's sun column
     const su = sunAzPhi / (Math.PI * 2);
     this.offA.value = (ka.sun.found ? ka.sun.u : DEFAULT_SUN_U) - su;

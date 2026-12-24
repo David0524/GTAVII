@@ -6,7 +6,6 @@ import { heightAt, terrainLoaded } from '../shared/terrain';
 import { CHUNK_SIZE } from '../shared/geo';
 import { createFacadeMaterial } from '../render/FacadeMaterial';
 import { createGroundMaterial } from '../render/GroundMaterial';
-import { additiveLight } from '../render/additive';
 import { loadReport } from '../engine/debug/LoadReport';
 import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
@@ -84,7 +83,7 @@ export class World {
   readonly propMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
   /** Storefront spill on the sidewalk: additive, warm, radial falloff from the door; on with the street lights. */
   readonly spillMat = (() => {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(m);
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const d = length(sub(uv(), vec2(0.5, 0.0)).mul(vec2(1.0, 0.85)));
     m.colorNode = vertexColor().mul(float(1).sub(smoothstep(0.0, 0.9, d)).pow(1.6)).mul(streetLightUniforms.lightsOn).mul(0.55);
     return m;
@@ -224,7 +223,7 @@ export class World {
         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
       }
     }
-    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos);
+    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0);
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
     upgrade.sort((a, b) => a.d - b.d);
@@ -243,13 +242,6 @@ export class World {
       c.group.traverse((o) => { if (o.name === 'buildings' || o.name === 'ground') o.visible = true; });
       c.lod = -1 as -1 | 0 | 1; if (c.lod0) c.lod0.visible = false; if (c.lod1) c.lod1.visible = false;
     }
-  }
-
-  /** What is drawn of the city within r of (x, z): changes when a chunk there streams, changes detail or gets its hero building */
-  stamp(x: number, z: number, r: number): string {
-    const S = this.manifest.chunkSize; let k = '';
-    for (const c of this.chunks.values()) if (Math.abs(x - c.cx) < S / 2 + r && Math.abs(z - c.cz) < S / 2 + r) k += `${c.key}${c.status === 'ready' ? c.lod : '-'}${c.full ? 'f' : ''}${c.heroCut?.filter((id) => this.heroes?.heroIds.has(id)).length ?? ''};`;
-    return k;
   }
 
   /** True once every chunk the current camera wants is resident. */

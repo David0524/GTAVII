@@ -5,7 +5,6 @@
  * drawn object: a texture node's value is set per render object, and three gives every render object its own
  * texture binding (objectGroup), so cars never see each other's lettering.
  */
-import { shadeInHaze } from '../../render/additive';
 import * as THREE from 'three/webgpu';
 import { texture, uniform, vec4, float, color } from 'three/tsl';
 
@@ -18,9 +17,6 @@ const src = (o: THREE.Object3D) => alias.get(o) ?? o;
 export function linkObj(copy: THREE.Object3D, original: THREE.Object3D) { alias.set(copy, src(original)); }
 /** The texture `o` draws with (not in userData: Object3D.clone JSON-copies userData). */
 export function bindTex(o: THREE.Object3D, t: THREE.Texture) { texOf.set(o, t); }
-/** The texture bound to `o`, and whether `o` is a copy that draws with another mesh's (linkObj). */
-export const boundTex = (o: THREE.Object3D) => texOf.get(o);
-export const isLinked = (o: THREE.Object3D) => alias.has(o);
 /** Per-object numbers (emissive level, opacity) live in userData, which clone copies (plain numbers). */
 export function bindNum(o: THREE.Object3D, key: 'objEmis' | 'objOpacity', v: number) { o.userData[key] = v; }
 
@@ -51,7 +47,7 @@ function once<T extends THREE.Material>(key: string, f: () => T): T {
 /** Decal lettering: `emissive` decals (lit signs) are opaque and glow by the mesh's objEmis; the rest blend. */
 export function sharedDecalMaterial(emissive: boolean) {
   return once(emissive ? 'decal-lit' : 'decal', () => {
-    const m = new THREE.MeshStandardNodeMaterial({ transparent: !emissive, roughness: emissive ? 0.5 : 0.4, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
+    const m = new THREE.MeshStandardNodeMaterial({ transparent: !emissive, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
     const t = objTexture();
     m.colorNode = t;
     if (emissive) m.emissiveNode = t.rgb.mul(objNum('objEmis', 0));
@@ -78,7 +74,7 @@ export function sharedHolesMaterial() {
 /** The baked contact shadow: black, alpha from the mesh's own bake times its objOpacity (lift, roll). */
 export function sharedShadowMaterial() {
   return once('shadow', () => {
-    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     m.colorNode = vec4(0, 0, 0, objTexture().a);
     m.opacityNode = float(objNum('objOpacity', 1));
     return m;

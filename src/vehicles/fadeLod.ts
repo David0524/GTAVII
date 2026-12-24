@@ -28,15 +28,13 @@ export class FadeLOD extends THREE.LOD {
   /** A gap between updates longer than this (s) is a camera cut / paused frame: switch instantly. */
   static cutGap = 0.25;
   private lastT = -1;
-  /** Measure distance from this object instead (a car's wheels switch with its body, never a step apart). */
-  anchor: THREE.Object3D | null = null;
 
   override update(camera: THREE.Camera) {
     const levels = this.levels;
     if (levels.length < 2) return;
     if (FadeLOD.viewCamera ? camera !== FadeLOD.viewCamera : (camera as THREE.OrthographicCamera).isOrthographicCamera) return;
     _a.setFromMatrixPosition(camera.matrixWorld);
-    _b.setFromMatrixPosition((this.anchor ?? this).matrixWorld);
+    _b.setFromMatrixPosition(this.matrixWorld);
     const dist = _a.distanceTo(_b) / ((camera as THREE.PerspectiveCamera).zoom ?? 1);
     let target = Math.min(this.cur, levels.length - 1);
     while (target + 1 < levels.length && dist >= levels[target + 1].distance * (1 + this.band)) target++;

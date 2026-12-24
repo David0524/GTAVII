@@ -1,0 +1,272 @@
+{
+ "checkout": "/tmp/claude-0/-home-user-GTAVII/5ef03908-20b3-5505-86bb-5f4433e43b45/scratchpad/eng934",
+ "query": "webgl=1&seed=1974",
+ "cardHeldS": 180.8,
+ "rows": [
+  {
+   "i": 0,
+   "file": "burst_00.jpg",
+   "wallS": 11.2,
+   "lum": 0,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": true
+  },
+  {
+   "i": 1,
+   "file": "burst_01.jpg",
+   "wallS": 17.7,
+   "lum": 0,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": true
+  },
+  {
+   "i": 2,
+   "file": "burst_02.jpg",
+   "wallS": 24.8,
+   "lum": 14.5,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 3,
+   "file": "burst_03.jpg",
+   "wallS": 40.1,
+   "lum": 27.2,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 4,
+   "file": "burst_04.jpg",
+   "wallS": 49.2,
+   "lum": 42.8,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 5,
+   "file": "burst_05.jpg",
+   "wallS": 56.1,
+   "lum": 42.7,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 6,
+   "file": "burst_06.jpg",
+   "wallS": 61.1,
+   "lum": 45.8,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 7,
+   "file": "burst_07.jpg",
+   "wallS": 68.8,
+   "lum": 42.4,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 8,
+   "file": "burst_08.jpg",
+   "wallS": 77.2,
+   "lum": 41.7,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 9,
+   "file": "burst_09.jpg",
+   "wallS": 85.5,
+   "lum": 40.7,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 10,
+   "file": "burst_10.jpg",
+   "wallS": 93.1,
+   "lum": 40.7,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 11,
+   "file": "burst_11.jpg",
+   "wallS": 101,
+   "lum": 40.4,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 12,
+   "file": "burst_12.jpg",
+   "wallS": 108.9,
+   "lum": 40.4,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 13,
+   "file": "burst_13.jpg",
+   "wallS": 116.5,
+   "lum": 40,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 14,
+   "file": "burst_14.jpg",
+   "wallS": 124.9,
+   "lum": 39.9,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 15,
+   "file": "burst_15.jpg",
+   "wallS": 141.9,
+   "lum": 39.6,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 16,
+   "file": "burst_16.jpg",
+   "wallS": 151.1,
+   "lum": 38.1,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 17,
+   "file": "burst_17.jpg",
+   "wallS": 161.4,
+   "lum": 37.1,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 18,
+   "file": "burst_18.jpg",
+   "wallS": 170.8,
+   "lum": 35,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 19,
+   "file": "burst_19.jpg",
+   "wallS": 180,
+   "lum": 34.7,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 20,
+   "file": "burst_20.jpg",
+   "wallS": 189.6,
+   "lum": 34.2,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 21,
+   "file": "burst_21.jpg",
+   "wallS": 199.2,
+   "lum": 33.2,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 22,
+   "file": "burst_22.jpg",
+   "wallS": 209.8,
+   "lum": 32.7,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 23,
+   "file": "burst_23.jpg",
+   "wallS": 221.5,
+   "lum": 37.8,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  },
+  {
+   "i": 24,
+   "file": "burst_24.jpg",
+   "wallS": 231.1,
+   "lum": 39.2,
+   "screen": "cutscene",
+   "quality": "high",
+   "gameT": 0,
+   "veil": false
+  }
+ ],
+ "marks": [
+  "ui:title @1.5s",
+  "first-frame @2.2s",
+  "new-game @28.7s",
+  "castReady:crowd @28.7s",
+  "castReady:factory @97.0s",
+  "castReady:cast-heads @113.8s",
+  "castReady:lead-built @176.3s",
+  "castReady:lead-drawn @181.2s",
+  "castReady:warm-capped at 12 s (arrival 82/215 classes) @196.3s",
+  "castReady:ready @196.3s",
+  "cutscene @206.4s",
+  "ui:cutscene @206.4s"
+ ],
+ "errs": []
+}

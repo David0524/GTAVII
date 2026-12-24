@@ -4,11 +4,6 @@
  * public-domain sources listed in the plan. Only board 1's building is specified so far.
  */
 import { facesFromRing, type BuildingSpec } from './facade';
-import { ROW_FRONTS } from './rowFronts';
-import { MET_NORTH } from './metlife';
-import { AREA_BUILDINGS, AREA_GROUPS } from './areas';
-import { rowSpec, type RowPrev } from './rowKit';
-import { LOT_RING } from './lot';
 
 export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
   /** Western Union Telegraph Building, 186 Fifth Ave (SW corner of 5th Ave and 23rd St), Henry J. Hardenbergh, 1883–84.
@@ -65,7 +60,6 @@ const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
  *  penthouse is not modelled yet (the roof stops at the cornice, ~82 m; LiDAR 91.5 m). */
 HERO_BUILDINGS.flatiron = {
   id: 'flatiron', name: 'Flatiron Building', address: '175 Fifth Avenue', gameId: 436,
-  tint: { limestone: [0.8, 0.83, 0.88] }, // the base a step darker and cooler than the glazed shaft: rough stone holds more soot
   bbox: [-4.6, 25.5, -17.0, 46.3],
   floors: [
     { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: 'limestone' },
@@ -168,53 +162,10 @@ HERO_BUILDINGS.w23_669 = {
   ],
 };
 
-/** Ordinary fronts from the row kit, each row one hero group (houses in street order: neighbours differ). Not in: 2814 and 2815, the
- *  1966 fire site, an empty lot in 1974 (docs/plans/exteriors_slice.md) */
-export const ROWS: Record<string, number[]> = {
-  w23s: [1197, 2442, 3587, 1923, 3409], // W 23rd St south side, west from No. 14
-  w23s2: [3651, 3242, 1462],
-  w23n: [3715, 3272, 3782], // north side, west of 200 Fifth
-  fifth: [3665, 3367, 3554, 1395, 1172, 3751, 490], // Fifth Ave south of 186, and W 22nd round the corner
-  e23: [2105, 1830, 2790, 1350, 357], // E 23rd St south side, east of the fire site
-  e22: [2833, 1865],
-  bway: [2560, 4000, 3001, 3714], // Broadway and W 24th
-  // the streets behind, seen past the block's own corners (tools/exteriors/rowrank.ts)
-  fifthw: [3983, 3109, 744, 793, 3458, 2450], // Fifth Ave west side, W 22nd down to W 20th
-  fifthe: [3549, 3245, 1776, 1736], // Fifth Ave east side, E 22nd down to E 20th
-  bways: [1359, 2356], // Broadway below 22nd
-  w23w: [2395, 3905], // W 23rd toward Sixth
-  fifthn: [2034, 1659, 3468, 3304, 1260], // Fifth Ave and Broadway above 25th
-  e26: [3990, 2789, 3410, 36], // the north side of the square
-  mad: [3687, 2870], // Madison Ave
-};
-for (const ids of Object.values(ROWS)) {
-  let prev: RowPrev | undefined;
-  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id)!; const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
-}
-
-/** The 1966 fire site: an empty lot in 1974 (lot.ts). The stand-in building's drawn shell is cut by its footprint box */
-HERO_BUILDINGS.lot2814 = { id: 'lot2814', name: 'E 23rd St fire site', address: '', gameId: 2814, bbox: [47.1, 95.2, -15.1, 15.36], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 0.1, reveal: 0, faces: [], roof: LOT_RING.slice(0, -1), lot: 'firesite' };
-
-/** Met Life on the square's east side: the north building; the south block (rebuilt plain in the 1950s) with the 1909 tower; and 41 Madison,
- *  bronze glass, brand new in 1974 (mass.ts). `roof` is the outline the shell cut and the base height go by. */
-const rect = (x0: number, x1: number, z0: number, z1: number): [number, number][] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-const landmark = (id: string, name: string, address: string, gameId: number, b: [number, number, number, number], mass: BuildingSpec['mass']) => {
-  HERO_BUILDINGS[id] = { id, name, address, gameId, bbox: b, floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: Math.max(...mass!.masses.map((m) => m.h)), reveal: 0, faces: [], roof: rect(...b), mass };
-};
-landmark('metnorth', 'Megapolitan Life, north building', '11 Madison Avenue', 4693, [148.5, 277, -184.6, -125.2], { storey: 3.9, bay: 3.3, seed: 11, masses: MET_NORTH.map(([h, ring]) => ({ h, ring, kind: 'deco' })) });
-landmark('metsouth', 'Megapolitan Life Tower and south building', '1 Madison Avenue', 4211, [148.7, 278.3, -106.8, -46.4], { storey: 3.95, bay: 3.5, seed: 5, masses: [
-  { h: 52, kind: 'office', ring: [[149, -83.9], [174.7, -84.1], [174.5, -106.6], [277.9, -106.6], [278.1, -46.7], [149.2, -46.5]] },
-  { h: 142, kind: 'campanile', storey: 3.75, bay: 2.65, ring: [[174.5, -106.6], [174.7, -84.1], [149, -83.9], [148.8, -106.4]] },
-] });
-landmark('mad41', '41 Madison Avenue', '41 Madison Avenue', 4223, [154.3, 211.1, -252.7, -233.5], { storey: 4.1, bay: 1.55, seed: 41, masses: [{ h: 170, kind: 'curtain', ring: [[154.6, -252.4], [210.8, -252.5], [210.9, -233.7], [154.6, -233.6]] }, { h: 176, kind: 'curtain', ring: [[166, -249.5], [198, -249.5], [198, -236.5], [166, -236.5]] }] });
-
-/** the other areas' fronts (areas.ts): their own data files, in the same lists */
-Object.assign(HERO_BUILDINGS, AREA_BUILDINGS);
-
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'], lot2814: ['lot2814'], metnorth: ['metnorth'], metsouth: ['metsouth'], mad41: ['mad41'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])), ...AREA_GROUPS };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'] };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
-export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21, lot2814: 15.2, metnorth: 60, metsouth: 150, mad41: 176, ...Object.fromEntries(ROW_FRONTS.map((f) => [`row${f.id}`, f.h])) }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
+export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21 }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane

@@ -18,7 +18,7 @@ for (const s of args) {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   page.setDefaultTimeout(600000);
   await page.addInitScript(() => { (window as any).__name = (f: unknown) => f; }); // tsx's name helper inside evaluate
-  await page.goto(`http://localhost:${port}/?webgl=1&fresh=1&title=0&hud=0&minimap=0&camrel=1&timescale=0&autoq=0&${q}`, { timeout: 180000 });
+  await page.goto(`http://localhost:${port}/?webgl=1&fresh=1&title=0&hud=0&minimap=0&camrel=1&timescale=0&${q}`, { timeout: 180000 });
   await page.waitForFunction(() => (window as any).__T74, null, { timeout: 300000, polling: 1000 });
   await page.evaluate(() => (window as any).__T74.whenIdle());
   await page.waitForFunction(() => { let f: any = null; (window as any).__T74.scene.traverse((o: any) => { if (o.userData?.field) f = o.userData.field; }); return !f || f.complete; }, null, { timeout: 120000, polling: 1000 });

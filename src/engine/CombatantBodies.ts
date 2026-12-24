@@ -15,6 +15,7 @@
  * Heading: gameplay yaw is the engine convention (forward = (-sin h, -cos h)); a Character's rest pose faces +Z, so its
  * heading is yaw + π (main.ts faceOffset).
  */
+import { npcSeed } from './npcSeed';
 import * as THREE from 'three/webgpu';
 import type { Character, CharacterDesc } from '../characters/Character';
 import { applyHit, applyPose, type GameplayHit } from '../characters/gameplayHooks';
@@ -22,7 +23,7 @@ import { applyHit, applyPose, type GameplayHit } from '../characters/gameplayHoo
 interface AgentLike {
   id: string; faction: string; squad: string; pos: [number, number, number]; yaw: number; vel: [number, number];
   gun: { def: { id: string } } | null; state: string; stance: 'stand' | 'crouch' | 'down'; target: string | null;
-  firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
+  gaveUpFor?: number; firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
 }
 interface GameplayLike {
   ai: { agents: Map<string, AgentLike> };
@@ -84,7 +85,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
     if (C && a.squad === C.squad) {
       const m = /\.(\d+)\.(\d+)$/.exec(a.id), t = m ? C.waves[+m[1]]?.[+m[2]] : C.waves.flat().find((w) => w.character === a.id);
       if (t?.character) return { seed: hashSeed(a.id), hero: t.character };
-      if (t?.archetype) return { seed: hashSeed(a.id), archetype: t.archetype };
+      if (t?.archetype) return { seed: npcSeed(t.archetype, hashSeed(a.id)), archetype: t.archetype };
     }
     if (a.faction === 'police' || a.faction === 'corrupt_cop') return { seed: hashSeed(a.id), archetype: 'npc.beat_cop' };
     return { seed: hashSeed(a.id) };
@@ -179,7 +180,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
         // down states
         const downed = !a.alive || a.knockedOut ? 'lie' : a.wounded ? 'crawl' : ms === 'down' ? 'lie' : null;
         if (downed !== b.downed) { b.downed = downed; c.setDowned(downed as 'lie' | 'crawl' | null); }
-        applyPose(c, a.alive && a.state === 'surrender' ? 'handsUp' : a.alive && a.state === 'flee' && speed < 0.2 ? 'cower' : 'idle');
+        applyPose(c, a.alive && a.state === 'surrender' ? ((a.gaveUpFor ?? 0) > 3.5 ? 'cower' : 'handsUp') : a.alive && a.state === 'flee' && speed < 0.2 ? 'cower' : 'idle');
         c.update(dt);
       }
       for (const [id, b] of bodies) if (!seen.has(id)) { b.c.dispose(); bodies.delete(id); }

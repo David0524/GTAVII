@@ -53,8 +53,11 @@ precincts["copKilled"] = {"note": "User: 'Fully lethal everywhere'; missions fol
 W("police/precincts.json", precincts)
 
 # ------------------------------------------------------------------ service characters (tier 'service': lighter sheets)
+SHE = {"char.sgt_greer", "char.maureen_kehoe", "char.ida_lorne"}   # every service character has pronouns: casting reads them
+
+
 def svc(id, name, age, role, at, schedule, samples, visual, edges=(), note=""):
-    return {"id": id, "tier": "service", "name": name, "age": age, "role": role, "at": at, "schedule": schedule,
+    return {"id": id, "tier": "service", "name": name, "pronouns": "she" if id in SHE else "he", "age": age, "role": role, "at": at, "schedule": schedule,
             "speech": {"samples": samples}, "visual": visual, "edges": list(edges), "note": note}
 
 
@@ -240,7 +243,7 @@ W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for
   {"id": "econ.chop_shop", "who": "The Dyer Avenue Dukes' chop shop", "where": "W 36th St & 9th Ave (garage)", "pays": "$100–600 per car on the weekly list", "note": "Car theft is Gameplay's system; narrative gives the list and the owner, 'Cuffs' Delaney (invented)."},
   {"id": "econ.numbers", "who": "char.earl_poole", "where": "loc.poole_shine", "pays": "runner pay $10 a day; the street number is the last three digits of the track handle printed in the paper (no legal daily number until 1980)", "links": "activity.numbers_slips"},
   {"id": "econ.otb", "name": "OTB parlor (invented branch: 'Eighth Avenue Teletrack')", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
-  {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 41st St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
+  {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 40th St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
   {"id": "econ.fight_cards", "where": "Madison Square Garden (invented fighters)", "pays": "bets; Teddy can work the door", "fighters": ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]},
   {"id": "econ.businesses_for_sale", "items": [
      {"name": "Hanyang House (half share)", "price": 4000, "income": "$60/week", "trouble": "Kallis's men want a cut; a health inspector wants a 'tip'"},
@@ -350,7 +353,7 @@ pool("barks.cop_killed", "Consequences of killing a police officer (user: 'Fully
  ("radio", "cold", "All precincts: shooter of a police officer. Description follows. Use extreme caution."),
  ("radio", "grave", "Central to all cars: a moment of silence on the air for car one-four. …Back to work."),
  ("teddy", "shaken", "(Teddy) I wore that uniform. Eight years. God forgive me."),
- ("teddy", "hollow", "(Teddy) Some kid from Bay Ridge. He had a mother. Everybody's got a mother."),
+ ("teddy", "hollow", "(Teddy) Some guy from Bay Ridge. He had a mother. Everybody's got a mother."),
  ("teddy", "cold", "(Teddy) Kearney will hear about this before I'm off the block."),
  ("teddy_nonlethal", "relieved", "(Teddy) Down, not dead. Cuffs on his own wrist. He'll go home tonight."),
  ("teddy_nonlethal", "dry", "(Teddy) Old habits. You don't shoot a man you'd have bought coffee for."),

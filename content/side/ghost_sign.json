@@ -16,28 +16,31 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The painter on the rope stage",
-      "script": "dlg.enc_ghost_sign_1"
+      "script": "dlg.enc_ghost_sign_1",
+      "place": "W 25th St & 6th Ave"
     },
     {
       "id": "o2",
       "type": "wait",
       "text": "Keep watch while Augie paints",
-      "seconds": 45,
+      "seconds": 20,
       "watch": {
         "event": "a radio car turns onto 25th",
         "prompt": "whistle (context button)",
         "at": [
-          15,
-          35
+          6,
+          13
         ],
         "onMissed": "Augie freezes on the rope; the car's spotlight sweeps past him. Comic, never a fail."
-      }
+      },
+      "place": "W 25th St & 6th Ave"
     },
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "The wall, done",
-      "script": "dlg.enc_ghost_sign_2"
+      "text": "Talk to the painter about the wall",
+      "script": "dlg.enc_ghost_sign_2",
+      "place": "W 25th St & 6th Ave"
     }
   ],
   "fail": [],

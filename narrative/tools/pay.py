@@ -13,34 +13,34 @@ PAY = {
  "mission.dusk_on_broadway": ({}, [], "Exception: Teddy refuses the offer. Nothing is paid."),
  "mission.night_desk": ({T: 120}, [], "A week's wages at the night desk, in an envelope from Prentiss."),
  "mission.hack": ({T: 380}, [], "Delroy's cab: fares and tips, after Delroy's cut."),
- "mission.surcharge": ({T: 450}, [], "Feld's day rate, plus what Augie slips him to keep quiet."),
- "mission.contact_sheet": ({T: 500}, [], "Navarro pays for the prints of Lisle."),
- "mission.the_club": ({D: 450}, [], "Delphine's own week. The club's pot isn't hers and is never counted as income."),
+ "mission.surcharge": ({T: 450}, [], "Feld pays $400 for the two deliveries; Augie slips him $50 to see nothing."),
+ "mission.contact_sheet": ({T: 500}, [], "The Dispatch pays for the picture of Lisle and Mayhew together (Bernard set it up)."),
+ "mission.the_club": ({D: 450}, [], "Delphine's own week, after Brannock's fifty. The club's pot isn't hers and is never counted as income."),
  "mission.yes": ({T: 500}, [{"flag": "flag.mayhew_saw_photo", "lead": T, "money": 500, "why": "Mayhew pays more to make the photograph go away"}],
-                 "Mayhew's first week and the start-up cash for the round. The dialogue's '$200 a week' is the salary; the rest is float to keep."),
- "mission.back_stairs": ({D: 600}, [], "Delphine sells a print of Brannock collecting to a scandal sheet, with no name attached."),
- "mission.independence_day": ({T: 2000, D: 600}, [], "Teddy's cut of the holiday envelopes; Delphine keeps what Lonnie's crew dropped."),
- "mission.five_am": ({T: 1500}, [], "The bagman's skim on the dawn collections."),
+                 "Half of Mayhew's first $1,000 week, in advance."),
+ "mission.back_stairs": ({D: 600}, [], "The girls pass a hat for film."),
+ "mission.independence_day": ({T: 2000, D: 600}, [], "Mayhew's holiday rate; Delphine keeps the roll one of Lonnie's boys dropped."),
+ "mission.five_am": ({T: 1500}, [], "What Mayhew pays Teddy for the dawn round."),
  "mission.tax_day": ({D: 1000}, [], "Bauer's fee for keeping his name out of it."),
  "mission.lunch_counter": ({}, [{"flag": "flag.branch_a_wire", "lead": T, "money": 1000, "why": "Calloway's witness expenses"}],
                            "No pay unless Teddy wears the wire (Branch A)."),
- "mission.contact_prints": ({D: 1200}, [], "Ricky's leak is paid for; Earl's ledger copies are sold to the Dispatch's morgue."),
+ "mission.contact_prints": ({D: 1200}, [], "Earl pays for Brannock's face: cheaper than going on paying Brannock."),
  "mission.cold_room": ({T: 2000}, [], "Fur District collections: the biggest week of the round."),
- "mission.brownout": ({}, [], "Exception: Nick runs up a $6,000 debt for the ice trucks, the favours and Teddy's envelope. He is asset-rich and cash-poor (that's M16's squeeze). The debt is repaid automatically from his next income (M18)."),
- "mission.margin_call": ({N: 4000}, [], "Kallis's bridge money, with strings that M24 pulls."),
- "mission.the_lease": ({D: 1500}, [], "Nick's agent's goodwill deposit for the W 37th St shop, if Delphine signs."),
- "mission.cold_storage": ({N: 25000, T: 5000, D: 3500}, [],
-                          "THE HEIST. Nick's insurance claim on the 'missing' coats; Teddy's cut as the collector who saw it; Delphine's price for the negatives."),
+ "mission.brownout": ({}, [], "Exception: Nick runs up a $6,000 debt for the ice trucks, the favours and Teddy's envelope. He is asset-rich and cash-poor (that's M16's squeeze). The debt comes out of his M18 pay."),
+ "mission.margin_call": ({N: 4000}, [], "The first of Lisle's bridge loan."),
+ "mission.the_lease": ({D: 1500}, [], "Nick pays for what Lonnie's boys did to the shop."),
+ "mission.cold_storage": ({N: 19000, T: 5000, D: 3500}, [],
+                          "THE HEIST. Nick's $25,000 insurance claim on the 'missing' coats, less the $6,000 he owes from M15; Teddy's cut as the collector who saw it; Nick buys Delphine's negatives. She keeps the prints."),
  "mission.rewiring": ({}, [], "Exception: grief. Nothing is paid."),
  "mission.partners_meeting": ({N: 6000}, [], "Lisle's 'fee' for Nick's name on every hotel: the dirtiest money in the game."),
  "mission.carbon_copy": ({T: 2500, N: 1500}, [{"flag": "flag.branch_a_burned", "lead": T, "money": 2500, "why": "the stolen ledger's cash drawer"}],
-                         "Mayhew's last envelope to Teddy; Nick's kickback from Marjorie's carbons."),
- "mission.the_address": ({T: 2000, D: 1500, N: 3000}, [], "Resignation night panic: Mayhew's grab bag, the club's emergency fee, Nick's liquidated furs."),
- "mission.shoebox": ({D: 4000}, [], "Delphine's fee for carrying the club money underground. The club's $18,000 is moved, not earned."),
- "mission.flip": ({N: 8000}, [], "Calloway's deal and Augie's buy-out of the trucking contract."),
+                         "Mayhew's last envelope to Teddy; Lisle's August fee to Nick, paid over dinner."),
+ "mission.the_address": ({T: 2000, D: 1500, N: 3000}, [], "Resignation night panic: Mayhew's hush money, the club's rainy-day jar for getting Tina away, Bauer buying a fur for cash."),
+ "mission.shoebox": ({D: 4000}, [], "The club votes Delphine $4,000 for seven years of counting. The club's $18,000 is moved, not earned."),
+ "mission.flip": ({N: 8000}, [], "Augie gives back what he skimmed off Nick's coats."),
  "mission.the_car": ({}, [], "Exception: the truth about 1971. Nothing is paid."),
- "mission.fire_watch": ({T: 2000, D: 1500}, [], "The tenants' collection and the Corwin's fire insurer's reward."),
- "mission.exposure": ({D: 6500, N: 3000}, [], "Wurtz's locker cash. Delphine found it, so she takes the larger share."),
+ "mission.fire_watch": ({T: 2000, D: 1500}, [], "The firebug's pay, taken from Prentiss: Teddy's share and Delphine's."),
+ "mission.exposure": ({D: 6500, N: 3000}, [], "Wurtz's locker cash. Delphine found it, so she takes the larger share; Nick bought the key."),
  "mission.the_march": ({}, [], "Exception: the march. Nothing is paid."),
  "mission.the_ledger": ({}, [
      {"flag": "flag.ledger_to_prosecutor", "lead": T, "money": 7500, "why": "witness relocation stipend"},
@@ -55,11 +55,10 @@ PAY = {
      "The Corwin's fate sets Nick's payout."),
  "mission.lease": ({D: 4000}, [{"flag": "flag.delphine_shop", "lead": D, "money": -3000, "why": "the shop's first quarter's rent"}],
                    "The club's count settles and Delphine's share is paid out."),
- "mission.labor_day": ({T: 6000, D: 6000, N: 6000}, [], "THE FINALE. The last load: an even split, as promised at the prow."),
+ "mission.labor_day": ({T: 6000, D: 6000, N: 6000}, [], "THE FINALE. The $18,000 left from July, split three ways at the prow."),
 }
 
 
-DEBT = {"mission.brownout": {"lead": N, "amount": 6000, "owedTo": "the ice-house men and Wurtz's unit", "repay": "automatic from the lead's next income; loan model per Gameplay"}}
 
 
 def apply_one(m):
@@ -73,8 +72,7 @@ def apply_one(m):
     if cond: r["moneyIf"] = cond
     else: r.pop("moneyIf", None)
     r["payNote"] = note
-    if m["id"] in DEBT: r["debt"] = DEBT[m["id"]]
-    else: r.pop("debt", None)
+    r.pop("debt", None)   # M15's $6,000 is taken out of Nick's M18 pay; there is no lender (Gameplay, 23 Dec)
 
 
 def totals():

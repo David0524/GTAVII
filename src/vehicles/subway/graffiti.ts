@@ -31,8 +31,8 @@ function makeTag(r: () => number): string {
 const tag = (r: () => number) => (TAGS ? TAGS[Math.floor(r() * TAGS.length)] : makeTag(r));
 
 const PAINT = ['#e33a2c', '#f08a24', '#f5d03a', '#8cc63e', '#3fa9e0', '#7b4bb3', '#f2f2ee', '#e85aa0', '#2c8f6e', '#c9c9c4'];
-const FONT = '"T74 Heros Cn", Impact, "Arial Black", sans-serif';
-const HAND = '"T74 Cursor", "Comic Sans MS", cursive';
+const FONT = '"League Gothic", Impact, "Arial Black", sans-serif';
+const HAND = '"Courier Prime", "Comic Sans MS", cursive';
 
 function pick<T>(a: T[], r: () => number) { return a[Math.floor(r() * a.length)]; }
 
@@ -144,7 +144,7 @@ export function paintCarCards(w: number, h: number, seed: number): HTMLCanvasEle
   const cw = 260;
   for (let x = 0; x < w; x += cw) {
     g.fillStyle = pick(['#f0e6c8', '#d84a2c', '#2c4a7a', '#f5d03a', '#ffffff', '#3a6a3a'], r); g.fillRect(x + 4, 4, cw - 8, h - 8);
-    g.fillStyle = '#111'; g.font = `600 ${Math.floor(h * 0.22)}px "Libre Franklin", Helvetica, sans-serif`; g.textBaseline = 'middle';
+    g.fillStyle = '#111'; g.font = `600 ${Math.floor(h * 0.22)}px Archivo, Helvetica, sans-serif`; g.textBaseline = 'middle';
     const ad = pick(ADS, r).split(' ');
     let line = '', y = h * 0.3;
     for (const word of ad) { if (g.measureText(line + word).width > cw - 24) { g.fillText(line, x + 12, y); line = ''; y += h * 0.27; } line += word + ' '; }

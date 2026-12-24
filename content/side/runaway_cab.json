@@ -23,7 +23,8 @@
           "Stop that cab! There's nobody in it!"
         ]
       ],
-      "note": "An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 10th Ave traffic."
+      "note": "An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 10th Ave traffic.",
+      "place": "W 33rd St & 10th Ave"
     },
     {
       "id": "o2",
@@ -35,8 +36,9 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "The night mechanic",
-      "script": "dlg.enc_runaway_cab_1"
+      "text": "Talk to the night mechanic",
+      "script": "dlg.enc_runaway_cab_1",
+      "place": "W 33rd St & 10th Ave"
     }
   ],
   "fail": [],

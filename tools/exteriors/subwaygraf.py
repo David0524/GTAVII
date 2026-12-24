@@ -364,7 +364,7 @@ NAMES = ['TOBA', 'ZANO', 'RUDI', 'MOKA', 'PELO', 'DAXI', 'BIZO', 'TUKA', 'NEVA',
          'SUKI', 'TAZO', 'BEBO', 'KOJI', 'MAVO', 'LUPO', 'YOMO', 'DRAX', 'SKEE', 'PAZO', 'TREB', 'COLO', 'NIKO', 'FRAZ', 'OZZO', 'WILO', 'HAKA', 'JUBO']
 NAMES = [n for n in NAMES if not n.endswith('7')]
 COLS = {'black': [(24, 23, 24), (34, 30, 28)], 'brown': [(64, 44, 32), (78, 54, 38)], 'navy': [(26, 34, 62), (32, 42, 74)],
-        'red': [(150, 60, 52), (136, 54, 48)], 'orange': [(196, 140, 74), (184, 128, 66)], 'purple': [(92, 70, 100), (80, 64, 92)], 'silver': [(146, 149, 152), (132, 136, 140)], 'blue': [(46, 72, 132), (54, 82, 142)]}
+        'red': [(150, 60, 52), (136, 54, 48)], 'orange': [(196, 140, 74), (184, 128, 66)], 'purple': [(92, 70, 100), (80, 64, 92)], 'silver': [(150, 152, 154), (136, 139, 142)]}
 COLW = {'red': 4, 'silver': 2, 'orange': 2, 'purple': 2}
 def pickcol(rng, wts):
     r = rng.random() * sum(wts.values())
@@ -423,7 +423,7 @@ def mk_tag(rng, name, H, kind, col, ang, faded=False, big=False, thin=True):
         tile.putalpha(tile.getchannel('A').filter(ImageFilter.GaussianBlur(bl)).point(lambda v: min(255, int(v * 1.35))))
     if faded:
         a = tile.getchannel('A'); a1 = a.filter(ImageFilter.GaussianBlur(rng.uniform(.9, 1.7))); a2 = ImageChops.offset(a1, rng.randint(-3, 3), rng.randint(2, 5))
-        a = ImageChops.lighter(a1.point(lambda v: int(v * .85)), a2.point(lambda v: int(v * .5))); f = rng.uniform(.15, .3)
+        a = ImageChops.lighter(a1.point(lambda v: int(v * .85)), a2.point(lambda v: int(v * .5))); f = rng.uniform(.2, .35)
         grey = tuple(int(c * .45 + g * .55) for c, g in zip(col, (156, 150, 142))); tile = Image.new('RGBA', tile.size, grey + (0,)); tile.putalpha(a.point(lambda v: int(min(255, v * f * 1.2))))
     return tile
 def throwup(rng, name, H, col, fillc, rad):
@@ -453,14 +453,14 @@ def band(seed, wts, ncl, n_small, n_faded, large, throws, fat, grime, n_clouds):
     ctrs = [((i + .5) * BW / ncl + rng.uniform(-45, 45), rng.uniform(85, 175)) for i in range(ncl)]
     def spot(sx=60, sy=46):
         c = rng.choice(ctrs); return c[0] + rng.gauss(0, sx), min(222, max(34, c[1] + rng.gauss(0, sy)))
-    mix = dict(wts)
+    mix = dict(wts); mix['red'] = 5
     for _ in range(n_clouds):  # light outlined bubble clouds, as on the reference wall
         cx, cy = spot(); rx = rng.uniform(26, 44); ry = rng.uniform(13, 22)
         t = paint(cloud(rx + 8, ry + 8, rx, ry, rng), (int(rx * 2 + 16), int(ry * 2 + 16)), 'marker', (150, 152, 160), 1.6, rng, press=.3)
         t.putalpha(t.getchannel('A').point(lambda v: int(v * .5))); place(T, t, cx, cy)
     for i in range(n_faded):  # half-buffed ghosts: alpha .2-.35, greyed, smeared
         c, k = pickcol(rng, mix); cx, cy = spot(60, 44) if i % 4 else (rng.uniform(0, BW), rng.uniform(40, 215))
-        place(T, mk_tag(rng, a_name(rng), rng.triangular(15, 45, 24), rng.choice(['marker', 'marker', 'marker', 'spray']), c, rng.uniform(-14, 14), faded=True), cx, cy)
+        place(T, mk_tag(rng, a_name(rng), rng.triangular(18, 62, 30), rng.choice(['marker', 'marker', 'spray']), c, rng.uniform(-14, 14), faded=True), cx, cy)
     for name, H, c, fc, rad, ci in throws:  # big throw-ups, each sitting in a cluster
         place(T, throwup(rng, name, H, c, fc, rad), ctrs[ci][0], ctrs[ci][1])
     for name, H, kind, c, ci, ang, thin in fat:
@@ -469,26 +469,22 @@ def band(seed, wts, ncl, n_small, n_faded, large, throws, fat, grime, n_clouds):
         place(T, mk_tag(rng, name, H, 'marker', c, ang), ctrs[ci][0], ctrs[ci][1] - 10)
     for i in range(n_small):  # varied sizes: tiny, medium, a few bigger
         c, k = pickcol(rng, mix); r = rng.random()
-        H = rng.uniform(15, 24) if r < .62 else rng.uniform(25, 35) if r < .96 else rng.uniform(36, 42)
+        H = rng.uniform(18, 27) if r < .6 else rng.uniform(30, 44) if r < .93 else rng.uniform(50, 60)
         cx, cy = spot() if rng.random() < .88 else (rng.uniform(0, BW), rng.uniform(30, 225))
-        place(T, mk_tag(rng, a_name(rng), H, 'spray' if rng.random() < .1 else 'marker', c, rng.uniform(-16, 16)), cx, cy)
+        place(T, mk_tag(rng, a_name(rng), H, 'spray' if (k == 'red' or rng.random() < .1) else 'marker', c, rng.uniform(-16, 16)), cx, cy)
     Gm = Image.new('L', (BW, BH), 0)
     for kd, n in grime: Gm = ImageChops.lighter(Gm, grime_chunk(rng, n, kd, ctrs))
     U = Image.new('RGBA', (BW, BH), (72, 60, 48, 0)); U.putalpha(Gm); U.alpha_composite(T)
     k = Image.new('L', (BW, BH), 0); ImageDraw.Draw(k).rectangle([0, 6, BW - 1, BH - 1 - 6], fill=255); U.putalpha(ImageChops.multiply(U.getchannel('A'), k))
     return U
 RED = (150, 60, 52); SILV = (176, 178, 176)
-MIXA = {'black': 30, 'brown': 20, 'silver': 20, 'red': 15, 'blue': 15}
-MIXB = {'black': 28, 'brown': 22, 'silver': 20, 'red': 14, 'blue': 16}
-# v3 (oversight on 6b: still well short of DOCUMERICA 548271): ~1.8x the small tags, more ghosts, three or four large
-# loopy handstyles per band and one bold drippy spray piece (red / black) sitting in the tag mass, not alone as a sticker
-BLK = (28, 28, 30)
-bandA = band(1973, MIXA, 6, 62, 26, [('SKEE 4', 52, BLK, 0, -3), ('TOBA 133', 46, RED, 3, 5), ('MOKA', 50, (30, 38, 70), 4, -6)],
-             [('KRUZ', 58, RED, (150, 60, 52), 9, 2)], [('ZANO', 74, 'spray', RED, 5, -4, True)],
-             [('blob', 2), ('streak', 3), ('wipe', 1)], 2)
-bandB = band(4417, MIXB, 6, 60, 28, [('NOBU 61', 50, (30, 38, 70), 3, 4), ('RUDI II', 48, BLK, 0, -5), ('GRIZ 7', 44, RED, 5, 3)],
-             [('VADO', 56, SILV, (110, 112, 112), 9, 2)], [('DAXI', 70, 'spray', BLK, 1, 3, True)],
-             [('blob', 2), ('streak', 3), ('wipe', 1)], 2)
+bandA = band(1973, {'black': 45, 'navy': 30, 'brown': 25}, 5, 20, 10,
+             [('SKEE 4', 70, (28, 28, 30), 0, -3)], [('KRUZ', 78, RED, (150, 60, 52), 12, 2), ('ZIPA', 52, SILV, (120, 122, 122), 8, 4)], [],
+             [('blob', 2), ('streak', 2), ('wipe', 2)], 2)
+bandB = band(4417, {'black': 38, 'navy': 30, 'brown': 32}, 5, 18, 12,
+             [('NOBU 61', 66, (30, 38, 70), 3, 4), ('TIMO', 56, (66, 46, 34), 0, -5)], [('VADO', 74, SILV, (110, 112, 112), 11, 2)],
+             [('BAKO', 56, 'spray', (28, 27, 28), 1, 3, False)],
+             [('blob', 3), ('streak', 2), ('wipe', 2)], 2)
 img = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
 for i, c in enumerate(cells):
     img.alpha_composite(c, ((i % 4) * 256, (i // 4) * 256))

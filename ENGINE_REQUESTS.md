@@ -507,14 +507,3 @@ Request: in the props.ts roof pass, replace the box bulkhead and cylinder water 
 
 ## From exteriors: 10. Let photo mode go below the terrain (board 6c, from the subway landing)
 `FlyCamera` clamps the camera to `heightAt + 0.4` (src/camera/FlyCamera.ts:37), so a `?cam=` inside the BMT stair well (landing, y ≈ −1.06 m) pops up to street level. Request: skip the clamp in photo mode when `?camfree=1` is set, or inside a `setSubwayCut` rect.
-
-## From exteriors: 11. Street-lamp light on heroes: use the normal-mapped normal, and shadow it near the camera (oversight: facades read flat at night)
-Hero materials receive `lampE = world.propMat.emissiveNode` and add `albedo · lampE` to their emissive. As I read `src/render/lampLight.ts`, `lampIrradiance(normal = normalWorld)` is called once, for propMat, with the default `normalWorld`. That is the geometric normal, so the brick and brownstone normal maps (normalScale 1.2 on brick) never modulate the lamp term. It is also unshadowed, so cornices, lintels and sills cast nothing onto the wall below. At 20:50 and 23:00, boards 1b and 5d (6073bfa0) show walk-up walls lit evenly, with no relief catching the lamps.
-
-The reveals, sills, lintels and courses are real geometry at LOD0/1 already: `opening()` and `surround()` in facade.ts, with reveal depths of 0.1–0.25 m.
-
-Request:
-- (a) Give `ExtCtx` a function, for example `lampAt(normal)`, that returns `lampIrradiance(normal)`, so each hero material can pass its perturbed normal. The texel fetches stay the same; it only adds the normal-map read per call site.
-- (b) For the 1–2 lamps that already hold a real SpotLight (`lampSpots.ts`), let that spot cast shadows onto the hero meshes at High and Ultra. That gives the cornices and sills under the nearest lamp their shadow.
-
-Measure first: if (a) costs too much on mobile, gate it to Ultra.

@@ -5,7 +5,6 @@
  * jaw/eyes → head).
  */
 import { JOINTS, NUM_JOINTS, crowdJoint } from '../rig';
-import { bakeSkirt, type SkirtRig } from '../build/skirtRig';
 import { Animator, type Personality } from '../anim/Animator';
 import type { AnimLibrary } from '../anim/AnimLibrary';
 
@@ -80,7 +79,7 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
  * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
  * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
 export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up', 'lie_bed']);
-export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }, skirt: SkirtRig | null = null): Baked {
+export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }): Baked {
   const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
   const keep = (name: string) => {
     if (!subset || CORE_CLIPS.has(name) || !optional.includes(name)) return true;
@@ -114,9 +113,7 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
     const n = Math.max(2, Math.round(seconds * fps));
     const step = seconds / n;
     for (let f = 0; f < n; f++) {
-      const fr = skinFrame(an.pose.q, an.pose.pelvis, restOff, restJoints);
-      if (skirt) bakeSkirt(fr, CROWD_INDEX, skirt, restJoints);
-      frames.push(fr);
+      frames.push(skinFrame(an.pose.q, an.pose.pelvis, restOff, restJoints));
       const sub = Math.max(1, Math.round(step / dt));
       for (let k = 0; k < sub; k++) { an.setLocomotion({ velocity: [0, 0, speed], grounded: true, heading: 0, mode: 'walk' }, step / sub); an.update(step / sub); }
     }

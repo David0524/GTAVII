@@ -14,53 +14,27 @@
  * Glass vertex colour packing (facade.ts glassRGB): r = lit (≥ 0.5) + seed, g = pane half width (m), b = blind bottom (m) / 3;
  * glass uv = metres from the pane's bottom centre.
  */
-import { bakedWeight } from '../../render/gi/BakedLight';
 import { shopRoomNode } from '../../interiors/windowRooms';
-import { streetStrip, streetStripWidth } from '../../interiors/goodsAtlas';
 import type { ExtMat } from './materials';
-import { additiveLight } from '../../render/additive';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
 
 export interface ExtMaps { albedo: N; normal: N; orm: N }
-/** the sky a pane reflects, by day and by night: neutral (an overcast sky is grey, a touch blue), not a film cast. The day
- *  value was a mauve (0.2, 0.16, 0.26) matched to faded 1970s slides; the user's direction: content from the photos, colour
- *  from the light (and engine's neutral HDR chain) */
-const SKY_DAY = [0.2, 0.21, 0.235] as const, SKY_NIGHT = [0.018, 0.022, 0.04] as const;
-/** see the 'clear' glass branch: the stand-in room held over the live units until oversight passed them (2026-12-23) */
-export const CLEAR_HOLDS_ROOM = false;
-/** debug / kill switches (page URL only; absent in workers and Node): ?glasstrace=0 the flat day tint instead of the
- *  street reflection on clear shop glass; ?clearhold=0 the live units behind it; ?lampat=0 the shared lamp term (11a A/B) */
-const urlFlag = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
-export interface ExtCtx { lampE: N; lightsOn: N; /** the game clock, minutes since midnight (engine facadeUniforms.minutes): the tower clock's hands */ minutes?: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
+export interface ExtCtx { lampE: N; lightsOn: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
 /** screen-space derivative if the TSL build has it (thin lines that stay a pixel wide at distance), else 0 */
 const fwidthSafe = (T: any, x: any): any => (T.fwidth ? T.fwidth(x) : T.float(0));
 
 export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx): any {
   const T = THREE.TSL;
-  const { uniform, vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash: hashU, positionWorld, cameraPosition, normalWorld } = T;
+  const { vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash: hashU, positionWorld, cameraPosition, normalWorld } = T;
   // three's TSL hash casts its seed to uint, so every negative seed collapses to one value: world-space noise went flat
   // west of x=0 / north of z=0 (the park bench showed no wear in-game). Mirror negatives into a positive range; positive
   // seeds are unchanged, so existing patterns stay put
   const hash = (x: N): N => hashU(select(x.lessThan(0), x.negate().add(65536.5), x));
   const vc: N = vertexColor();
-  // per-material numbers go in as uniforms, never as literals: materials of one family then generate the same shader text
-  // and share one program (PERF 9.4: Low linked 122 programs for this table)
-  const K = (v: number): N => uniform(v), K3 = (v: readonly number[]): N => uniform(new THREE.Vector3(v[0], v[1], v[2]));
   const side = def.doubleSide ? THREE.DoubleSide : THREE.FrontSide;
-
-  if (def.kind === 'clockhand') {
-    // mass.ts clock(): the vertex is the pivot, uv its place on the hand at twelve o'clock; four faces' hands in one draw
-    const m = new THREE.MeshStandardNodeMaterial({ side: THREE.FrontSide }), min: N = ctx.minutes ?? uniform(610);
-    const a: N = min.div(mix(float(60), float(720), step(0.5, vc.r))).mul(Math.PI * 2), n: N = T.normalLocal, right: N = vec3(n.z, 0, n.x.negate());
-    const x: N = uv().x, y: N = uv().y, c: N = T.cos(a), sn: N = sin(a);
-    m.positionNode = T.positionLocal.add(right.mul(y.mul(sn).add(x.mul(c)))).add(vec3(0, 1, 0).mul(y.mul(c).sub(x.mul(sn))));
-    // green = 1: the opal dial itself (uv 0, so it stays put), white by day, lit from behind after dusk but dim enough to read the hands
-    m.colorNode = mix(K3(def.color ?? [0.03, 0.03, 0.03]), vec3(0.74, 0.71, 0.63), vc.g); m.emissiveNode = vec3(1, 0.86, 0.6).mul(vc.g).mul(ctx.lightsOn).mul(0.3); m.roughnessNode = K(def.roughness ?? 0.45); m.metalnessNode = float(0);
-    return m;
-  }
 
   if (def.kind === 'streak') {
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
@@ -73,7 +47,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const top: N = float(1).sub(v).pow(0.6);
     const edges: N = smoothstep(0, 0.12, u).mul(smoothstep(1, 0.88, u));
     const fine: N = hash(floor(u.mul(width).mul(40)).add(floor(v.mul(30)).mul(3.7))).mul(0.25).add(0.75);
-    m.colorNode = K3(def.color ?? [0.03, 0.026, 0.022]).mul(mix(float(1), float(0.12), ctx.lightsOn)); // unlit film: at its day value it outshone the brick after dark (pale streaks)
+    m.colorNode = vec3(...(def.color ?? [0.03, 0.026, 0.022]));
     m.opacityNode = clamp(strength.mul(dens).mul(fall).mul(top).mul(edges).mul(fine).mul(0.9), 0, 0.9);
     return m;
   }
@@ -85,53 +59,18 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const room: any = buildExtMaterial(THREE, { ...def, kind: 'shop', color: [0, 0, 0], roughness: 0.06, litEmissive: [1.0, 0.8, 0.55], room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } }, null, ctx);
     room.transparent = true; room.depthWrite = false;
     const dist: N = positionWorld.sub(cameraPosition).length();
-    // interiors (2026-12-17): the live units dress the side and back walls, the first metre behind the glass is empty
-    // and their GLB props hide beyond 20 m, so from 8-25 m the street saw a bare back wall. Until interiors' window
-    // displays land, hold the interior-mapped room (goods, lamp strip, lit after dusk) at every distance; set
-    // CLEAR_HOLDS_ROOM false to go back to the 32-45 m fade to the live unit.
-    const holds = CLEAR_HOLDS_ROOM && !ctx.simpleGlass && urlFlag('clearhold') !== '0'; // Low has no mapped room to hold: it drew a flat slab over the live unit
-    const far: N = holds ? float(1) : smoothstep(32, 45, dist);
+    const far: N = smoothstep(32, 45, dist);
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
-    const sky: N = mix(vec3(...SKY_DAY), vec3(...SKY_NIGHT), ctx.lightsOn);
+    const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
     // by day the plate glass mostly mirrors the street (the facades across, the pavement): a shop seen from outside in
     // daylight is a dim room behind a reflection, not a lit white box. Night: only the Fresnel sky.
     const day: N = float(1).sub(ctx.lightsOn);
-    // (oversight, live boards: "glass reads as no glass") the street reflected in the plate glass: the reflected ray meets
-    // the facades across the street, read from interiors' pre-blurred, mipmapped street strip (120 m of varied fronts,
-    // shopfronts and parked cars: the image their shop glass uses, so neighbouring windows agree). The strip coordinate
-    // is world metres along the facade, so one street runs on through a row of shops and slides as the camera walks.
-    // One fetch. Low, a held room (whose own glass reflects) and ?glasstrace=0 skip it.
-    const strip = !holds && !ctx.simpleGlass && urlFlag('glasstrace') !== '0' ? streetStrip() : null;
-    let reflD: N = vec3(0.09, 0.09, 0.095);
-    if (strip) {
-      const Nh: N = normalize(vec3(normalWorld.x, 0, normalWorld.z)), vn: N = dot(V, Nh);
-      const R: N = V.sub(Nh.mul(vn.mul(2))), front: N = max(abs(vn), 0.08), tF: N = float(30).div(front); // 23rd St, wall to wall
-      const h: N = uv().y.add(0.55);                                       // glass uv y = metres above the 0.55 m bulkhead
-      const fy: N = h.add(R.y.mul(tF)), along: N = dot(positionWorld.add(R.mul(tF)), vec3(Nh.z, 0, Nh.x.negate()));
-      const px: N = dist.add(tF).mul(0.0012 * 17).log2().add(1 + Math.log2(streetStripWidth() / 2048)).max(0);
-      // drawn plate glass is never flat: each pane bends the image its own slow way, so the windows across don't line up
-      const pane: N = step(0, uv().x); // either side of the centre mullion (glass uv x = metres from the bay's middle)
-      const bend: N = sin(h.mul(2.7).add(pane.mul(1.7)).add(sin(along.mul(0.31)).mul(1.3))), bendY: N = sin(along.mul(0.55).add(pane.mul(2.3)));
-      const tone: N = sin(along.mul(0.23)).mul(sin(along.mul(0.071).add(1.3))).mul(0.3).add(0.8); // one front in sun, the next in shade
-      const far22: N = texture(strip, vec2(along.add(bend.mul(0.2)).div(120), fy.add(bendY.mul(0.13)).div(30).clamp(0.002, 0.998))).level(px).rgb.mul(tone).toVar();
-      const mute = (c: N): N => mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.6); // the strip's drawn walls are stronger colours than sooty brick: they read mustard in the glass
-      const gx: N = h.div(max(R.y.negate(), 0.02)).mul(front);             // metres out where a falling ray lands
-      const ground: N = mix(vec3(0.07, 0.068, 0.064), vec3(0.035, 0.035, 0.037), smoothstep(4.5, 6.5, gx)); // pavement in the building's own shade, road: dark enough that the window goods show through
-      reflD = mix(mix(ground, mute(far22), smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(15, 21, fy));
-    }
-    // a grimy film: vertical run-down streaks and broad blotches
-    const along2: N = positionWorld.x.add(positionWorld.z);
-    const dirt: N = sin(along2.mul(23).add(sin(along2.mul(7.3)).mul(3))).mul(0.5).add(0.5).mul(0.03).add(sin(along2.mul(2.1).add(positionWorld.y.mul(1.7))).mul(0.02)).add(0.04);
-    // day: the street dominates and the room shows where the reflection is dark; night: the lit room, a faint sheen
-    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt)), day);
-    const reflY: N = dot(reflD, vec3(0.3, 0.59, 0.11));
-    // the pane's two faces reflect ~8% head-on, rising to all of it at grazing: half the old strength head-on (oversight,
-    // live boards: "a pale sheet pasted over the top third"), the old strength from about 65 degrees off
-    const cosV: N = abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))));
-    const graze: N = smoothstep(0.95, 0.4, cosV).mul(0.55).add(0.45);
+    const facadesX: N = vec3(0.11, 0.1, 0.095).mul(sin(positionWorld.x.add(positionWorld.z).mul(1.7)).mul(0.12).add(0.88));
+    const reflD: N = mix(vec3(0.06, 0.055, 0.05), mix(facadesX, sky, smoothstep(0.2, 0.55, V.y.negate())), smoothstep(-0.12, 0.05, V.y.negate()));
+    const near: N = mix(sky.mul(F), reflD, day.mul(0.85));
     room.emissiveNode = mix(near, room.emissiveNode, far);
-    room.opacityNode = mix(clamp(F.mul(0.85).add(dirt).add(mix(float(0.03), reflY.mul(2.2).add(0.18).min(0.75).mul(graze), day)), 0, 1), float(1), far);
+    room.opacityNode = mix(clamp(F.mul(0.85).add(mix(float(0.1), float(0.42), day)), 0, 1), float(1), far);
     return room;
   }
   if (def.kind === 'spikes') {
@@ -140,8 +79,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const sp = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
     const u: N = uv().x, v: N = clamp(uv().y, 0, 1);
     const wire: N = smoothstep(0.5, 0.42, abs(fract(u.mul(16)).sub(0.5)).mul(float(1).add(v.mul(1.5)).mul(4)));
-    sp.colorNode = K3(def.color ?? [0.22, 0.22, 0.21]); sp.roughnessNode = K(def.roughness ?? 0.35); sp.metalnessNode = K(def.metalness ?? 0.8);
-    sp.opacityNode = wire; sp.emissiveNode = K3(def.color ?? [0.22, 0.22, 0.21]).mul(ctx.lampE);
+    sp.colorNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])); sp.roughnessNode = float(def.roughness ?? 0.35); sp.metalnessNode = float(def.metalness ?? 0.8);
+    sp.opacityNode = wire; sp.emissiveNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])).mul(ctx.lampE);
     return sp;
   }
   if (def.kind === 'hoopcard') {
@@ -152,8 +91,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const ring = (o: number): N => { const c: N = floor(u.div(0.3)).add(o).mul(0.3).add(0.3); return abs(vec2(u.sub(c), v).length().sub(0.3)); };
     const d: N = min(min(ring(-1), ring(0)), ring(1));
     const tw: N = fwidthSafe(T, u).mul(0.75).add(0.006);
-    hc.colorNode = K3(def.color ?? [0.03, 0.03, 0.03]); hc.roughnessNode = K(def.roughness ?? 0.6); hc.metalnessNode = float(0.3);
-    hc.opacityNode = smoothstep(tw.mul(1.6), tw, d); hc.emissiveNode = K3(def.color ?? [0.03, 0.03, 0.03]).mul(ctx.lampE);
+    hc.colorNode = vec3(...(def.color ?? [0.03, 0.03, 0.03])); hc.roughnessNode = float(def.roughness ?? 0.6); hc.metalnessNode = float(0.3);
+    hc.opacityNode = smoothstep(tw.mul(1.6), tw, d); hc.emissiveNode = vec3(...(def.color ?? [0.03, 0.03, 0.03])).mul(ctx.lampE);
     return hc;
   }
   if (def.kind === 'walkgrime') {
@@ -168,7 +107,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const gum: N = step(0.965, hash(cell)).mul(smoothstep(0.09, 0.05, vec2(fract(u.mul(6)).sub(0.5), fract(v.mul(6)).sub(0.5)).length())).mul(0.7);
     const blot: N = smoothstep(0.55, 0.95, hash(floor(u.mul(0.7)).add(floor(v.mul(0.9)).mul(13.1)))).mul(hash(floor(u.mul(3.1)).add(floor(v.mul(2.7)).mul(7.9))).mul(0.25)).mul(0.9);
     const kerbW: N = smoothstep(0.5, 0, v).mul(0.45);
-    w.colorNode = K3(def.color ?? [0.03, 0.028, 0.026]);
+    w.colorNode = vec3(...(def.color ?? [0.03, 0.028, 0.026]));
     w.opacityNode = clamp(max(max(jU, jV), max(gum, max(blot, kerbW))), 0, 0.85);
     return w;
   }
@@ -177,7 +116,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     g.polygonOffset = true; g.polygonOffsetFactor = -3; g.polygonOffsetUnits = -3;
     const across: N = clamp(uv().y, 0, 1), along: N = uv().x;
     const blot: N = hash(floor(along.mul(1.7))).mul(0.5).add(0.5).mul(hash(floor(along.mul(6.3)).add(floor(across.mul(5)).mul(11.1))).mul(0.35).add(0.65));
-    g.colorNode = K3(def.color ?? [0.025, 0.022, 0.02]);
+    g.colorNode = vec3(...(def.color ?? [0.025, 0.022, 0.02]));
     g.opacityNode = clamp(vc.r.mul(pow(float(1).sub(across), 1.6)).mul(blot).mul(0.6), 0, 0.8);
     return g;
   }
@@ -189,10 +128,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const edge: N = smoothstep(0, float(0.08).add(n1.mul(0.12)), across).mul(smoothstep(1, float(0.92).sub(n1.mul(0.12)), across));
     const grain: N = hash(floor(along.mul(18)).add(floor(across.mul(9)).mul(7.7)).add(seed.mul(13))).mul(0.25).add(0.85);
     // photoscanned patch surface (PH road_damaged) in world metres when the set is loaded; tone = vc.r vs the road
-    const scan: N = maps ? texture(maps.albedo, positionWorld.xz.div(K(def.tile))).rgb.mul(0.55) : K3(def.color ?? [0.1, 0.098, 0.095]);
+    const scan: N = maps ? texture(maps.albedo, positionWorld.xz.div(def.tile)).rgb.mul(0.55) : vec3(...(def.color ?? [0.1, 0.098, 0.095]));
     const alb: N = scan.mul(vc.r).mul(grain);
-    pm.colorNode = alb; pm.roughnessNode = K(def.roughness ?? 0.85).sub(tram.mul(0.1)); pm.metalnessNode = float(0);
-    if (maps) pm.normalNode = normalMap(texture(maps.normal, positionWorld.xz.div(K(def.tile))));
+    pm.colorNode = alb; pm.roughnessNode = float(def.roughness ?? 0.85).sub(tram.mul(0.1)); pm.metalnessNode = float(0);
+    if (maps) pm.normalNode = normalMap(texture(maps.normal, positionWorld.xz.div(def.tile)));
     pm.opacityNode = edge.mul(float(0.92));
     pm.emissiveNode = alb.mul(ctx.lampE);
     return pm;
@@ -203,26 +142,18 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const p2: N = uv(), r: N = p2.length();
     const waffle: N = step(0.5, fract(p2.x.mul(5))).add(step(0.5, fract(p2.y.mul(5)))).mod(2);
     const rim: N = smoothstep(0.82, 0.88, r);
-    const alb: N = K3(def.color ?? [0.07, 0.065, 0.06]).mul(float(0.75).add(waffle.mul(0.35)).mul(float(1).sub(rim.mul(0.4)))).mul(vc.r.mul(0.5).add(0.6));
-    mm.colorNode = alb; mm.roughnessNode = float(0.35).add(waffle.mul(0.3)); mm.metalnessNode = K(def.metalness ?? 0.55);
+    const alb: N = vec3(...(def.color ?? [0.07, 0.065, 0.06])).mul(float(0.75).add(waffle.mul(0.35)).mul(float(1).sub(rim.mul(0.4)))).mul(vc.r.mul(0.5).add(0.6));
+    mm.colorNode = alb; mm.roughnessNode = float(0.35).add(waffle.mul(0.3)); mm.metalnessNode = float(def.metalness ?? 0.55);
     mm.emissiveNode = alb.mul(ctx.lampE);
     return mm;
   }
   const m = new THREE.MeshStandardNodeMaterial({ side });
-  // the double-hung sash where no geometry draws it (High, Medium, Low: pane height packed, 0 on Ultra): stiles, rails and the meeting
-  // rail, a pixel-wide soft edge; painted once for the whole house, so few colours
-  const sashMask = (px: N, py: N, hw: N, H: N): N => {
-    const fw: N = fwidthSafe(T, px).add(0.004), e: N = min(hw.sub(abs(px)), min(py.sub(0.02), H.sub(py))), rail: N = abs(py.sub(H.mul(0.52)));
-    return max(smoothstep(fw.add(0.065), float(0.065).sub(fw.mul(0.5)), e), smoothstep(fw.add(0.03), float(0.03).sub(fw.mul(0.5)), rail)).mul(step(0.01, H));
-  };
-  const sashShade = (py: N, H: N): N => float(1).sub(smoothstep(0.14, 0.0, H.mul(0.52).sub(0.03).sub(py)).mul(step(py, H.mul(0.52))).mul(0.55).mul(step(0.01, H))); // the upper sash stands proud: a shadow on the lower
-  const sashColour = (seed: N): N => { const p: N = fract(seed.mul(3.7)); return mix(mix(vec3(0.38, 0.35, 0.29), vec3(0.12, 0.085, 0.06), step(0.5, p)), vec3(0.09, 0.11, 0.09), step(0.82, p)); };
 
   if ((def.kind === 'window' || def.kind === 'shop') && ctx.simpleGlass) {
     const lit: N = step(0.5, vc.r), seed: N = vc.r.sub(lit.mul(0.5)).div(0.49);
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
-    const sky: N = mix(vec3(...SKY_DAY), vec3(...SKY_NIGHT), ctx.lightsOn);
+    const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
     m.colorNode = vec3(0.02, 0.02, 0.02); m.roughnessNode = float(0.1); m.metalnessNode = float(0);
     // Low has no room trace: a flat lit pane reads as a white panel under the night iris, so it's dimmer than the traced
     // rooms (0.22 windows, 0.12 shops), and shops get shelf bands and a darker floor so a 4 m bay isn't one flat block
@@ -236,19 +167,18 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const paneDay: N = vec3(0.02, 0.02, 0.022).mul(fract(seed.mul(13.7)).mul(0.8).add(0.6));
     let pane: N = temp.mul(lit).mul(ctx.lightsOn).mul(isShopS ? 0.12 : 0.22).mul(bands).mul(seed.mul(0.5).add(0.75)).add(paneDay);
     if (!isShopS) {
-      const blindY: N = fract(vc.b).mul(6), inBlind: N = step(blindY, uv().y);
+      const blindY: N = vc.b.mul(3), inBlind: N = step(blindY, uv().y);
       const bk: N = fract(seed.mul(3.1));
       const blindC: N = mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk));
       const blindE: N = blindC.mul(lit.mul(ctx.lightsOn).mul(temp).mul(0.1).add(vec3(0.035, 0.035, 0.035).mul(float(1).sub(ctx.lightsOn.mul(0.85)))));
       pane = mix(pane, blindE, inBlind);
     }
-    if (!isShopS) { const hN: N = floor(vc.b).div(20), sm: N = sashMask(uv().x, uv().y, vc.g, hN), sc: N = sashColour(seed); m.colorNode = mix(m.colorNode, sc, sm); pane = pane.mul(float(1).sub(sm)); }
     m.emissiveNode = mix(pane, sky, F);
     return m;
   }
   if (def.kind === 'window' || def.kind === 'shop') {
     const room = def.room!;
-    const lit: N = step(0.5, vc.r), seed: N = vc.r.sub(lit.mul(0.5)).div(0.49), halfW: N = vc.g, blindY: N = fract(vc.b).mul(6), paneH: N = floor(vc.b).div(20);
+    const lit: N = step(0.5, vc.r), seed: N = vc.r.sub(lit.mul(0.5)).div(0.49), halfW: N = vc.g, blindY: N = vc.b.mul(3);
     // tangent frame from the (horizontal) wall normal: t = up × n keeps (t, up, n) right-handed like the kit's (s, y, d)
     const n: N = normalize(vec3(normalWorld.x, 0, normalWorld.z));
     const t: N = normalize(cross(vec3(0, 1, 0), n));
@@ -284,24 +214,21 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // most rooms incandescent (~2700 K), some fluorescent (~4000 K), a few lit only by a flickering TV
     const lx: N = hx, ly: N = hy.sub(room.ceil - 0.25), lz: N = hz.sub(room.depth * 0.45);
     const d2: N = lx.mul(lx).add(ly.mul(ly)).add(lz.mul(lz));
-    const kind: N = fract(seed.mul(37.13)), bright: N = fract(seed.mul(91.7)).pow(2).mul(1.45).add(0.12); // one bulb in the back room, or every lamp on: most windows are dim, a few bright
-    const incand: N = K3(def.litEmissive ?? [1, 0.7, 0.4]);
+    const kind: N = fract(seed.mul(37.13)), bright: N = fract(seed.mul(91.7)).mul(0.8).add(0.55);
+    const incand: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4]));
     const fluor: N = vec3(0.86, 0.93, 1.0); // cool-white tubes, not blue: the prow shop read as a cold glowing pillar
     const tvFl: N = sin(T.time.mul(11).add(seed.mul(50))).mul(sin(T.time.mul(2.7).add(seed.mul(9)))).mul(0.4).add(0.6);
-    const tv: N = vec3(0.35, 0.5, 1.0).mul(tvFl).mul(0.9);
-    const isTV: N = isShop ? float(0) : step(0.86, kind), isFl: N = isShop ? step(0.5, kind) : step(0.64, kind).mul(float(1).sub(isTV));
+    const tv: N = vec3(0.35, 0.5, 1.0).mul(tvFl).mul(0.45);
+    const isTV: N = isShop ? float(0) : step(0.9, kind), isFl: N = isShop ? step(0.5, kind) : step(0.72, kind).mul(float(1).sub(isTV));
     const warm: N = mix(mix(incand, fluor, isFl), tv, isTV).mul(bright);
     // by day the room lights read weak against the street (and most are off): scale with the lights wave
-    const Ein: N = warm.mul(float(isShop ? 1.2 : 1.3).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.04), float(1), ctx.lightsOn)); // by day a lit room barely shows from the street
+    const Ein: N = warm.mul(float(isShop ? 1.2 : 1.3).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.12), float(1), ctx.lightsOn));
     const Eamb: N = vec3(0.05, 0.052, 0.058).mul(float(1).sub(ctx.lightsOn.mul(0.95))); // daylight through the window, gone at night
     let interior: N = albedoR.mul(Ein.add(Eamb));
     if (isShop) {
       // street-level shops: interiors' shared shop room (src/interiors/windowRooms.ts shopRoomNode): stocked shelving,
-      // a counter, lamp strip, by shop kind; a shop that's shut keeps its window lights at 30% (1974 stores left the display lit after closing: the night street read the goods, not black glass)
-      // (vertex blue: fraction 0.5 + kindId / 64, integer part the glass top in 5 cm steps); we add grime and Fresnel
-      interior = shopRoomNode({ px, py, view: normalize(vec3(vx, vy, vz.negate())), halfW, seed, kind: fract(vc.b).sub(0.5).mul(64).max(0), sill: float(0), top: max(floor(vc.b).div(20), float(1.2)), lit: lit.mul(0.7).add(0.3).mul(mix(float(0.15), float(1), ctx.lightsOn)), daylight: float(1).sub(ctx.lightsOn) });
-      // after dark a lit shop reads brighter than the road under a lamp (oversight: 1.5 to 2x): the goods and walls come up, the tubes stay
-      const lum: N = dot(interior, vec3(0.3, 0.59, 0.11)); interior = interior.mul(mix(float(1), mix(float(1.6), float(1), smoothstep(0.7, 2.2, lum)), ctx.lightsOn));
+      // a counter, lamp strip, by shop kind (vertex blue: fraction 0.5 + kindId / 64, integer part the glass top in 5 cm steps); we add grime and Fresnel
+      interior = shopRoomNode({ px, py, view: normalize(vec3(vx, vy, vz.negate())), halfW, seed, kind: fract(vc.b).sub(0.5).mul(64).max(0), sill: float(0), top: max(floor(vc.b).div(20), float(1.2)), lit: lit.mul(mix(float(0.15), float(1), ctx.lightsOn)), daylight: float(1).sub(ctx.lightsOn) });
     }
     if (!isShop) {
       // a table lamp's shade against the back wall in some lit rooms (bright, warm)
@@ -322,8 +249,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const bk: N = fract(seed.mul(3.1));
     const blindBase: N = mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk));
     const blindC: N = blindBase.mul(select(seed.greaterThan(0.6), float(0.85).add(step(0.5, fract(py.mul(20))).mul(0.15)), float(1)));
-    const litW: N = lit.mul(mix(float(0.2), float(1), ctx.lightsOn)); // drawn shades and curtains: a lamp behind them hardly shows at noon
-    const blindE: N = blindC.mul(litW.mul(warm).mul(0.36).add(Eamb.mul(4)));
+    const blindE: N = blindC.mul(lit.mul(warm).mul(0.55).add(Eamb.mul(2)));
     const crook: N = px.div(max(halfW, 0.2)).mul(fract(seed.mul(11.3)).sub(0.5).mul(0.16)).mul(step(0.7, fract(seed.mul(4.7))));
     const inBlind: N = step(blindY.add(crook), py);
     // curtains (a plane 8 cm in): none, side drapes, a cafe curtain across the lower pane, sheer nets, or newspaper
@@ -332,49 +258,32 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const fab: N = fract(seed.mul(13.7));
     const curtBase: N = mix(mix(mix(vec3(0.42, 0.12, 0.08), vec3(0.5, 0.4, 0.18), step(0.2, fab)), mix(vec3(0.22, 0.3, 0.38), vec3(0.55, 0.5, 0.42), step(0.6, fab)), step(0.4, fab)), vec3(0.3, 0.42, 0.22), step(0.85, fab));
     const curtC: N = curtBase.mul(sin(cx.mul(38)).mul(0.18).add(0.82));
-    const curtE: N = curtC.mul(litW.mul(warm).mul(0.45).add(Eamb.mul(4)));
+    const curtE: N = curtC.mul(lit.mul(warm).mul(0.45).add(Eamb.mul(2)));
     const side: N = step(halfW.mul(0.62), abs(cx)).mul(step(0.45, ck)).mul(step(ck, 0.65));
     const cafe: N = step(py, 0.72).mul(step(0.65, ck)).mul(step(ck, 0.78));
     const inCurt: N = max(side, cafe);
     const net: N = step(0.78, ck).mul(step(ck, 0.9));
-    const netC: N = vec3(0.78, 0.77, 0.72).mul(sin(cx.mul(90)).mul(0.06).add(0.94)).mul(litW.mul(warm).mul(0.35).add(Eamb.mul(4)));
+    const netC: N = vec3(0.78, 0.77, 0.72).mul(sin(cx.mul(90)).mul(0.06).add(0.94)).mul(lit.mul(warm).mul(0.35).add(Eamb.mul(2)));
     const newsp: N = step(0.965, ck);
-    const paperC: N = vec3(0.55, 0.53, 0.48).mul(step(0.5, fract(py.mul(9).add(step(0.5, fract(px.mul(2.2))).mul(0.5)))).mul(0.18).add(0.72)).mul(litW.mul(warm).mul(0.25).add(Eamb.mul(4)));
+    const paperC: N = vec3(0.55, 0.53, 0.48).mul(step(0.5, fract(py.mul(9).add(step(0.5, fract(px.mul(2.2))).mul(0.5)))).mul(0.18).add(0.72)).mul(lit.mul(warm).mul(0.25).add(Eamb.mul(2.5)));
     if (!isShop) interior = mix(mix(mix(mix(interior, netC, net.mul(0.7)), curtE, inCurt), paperC, newsp), blindE, inBlind);
     // Fresnel reflection: sky above the horizon (dusk violet → night blue with the lights wave), dark street below
     const cosT: N = clamp(vz.negate(), 0, 1);
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(cosT), 5)));
-    const sky: N = mix(vec3(...SKY_DAY), vec3(...SKY_NIGHT), ctx.lightsOn);
+    const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
     const street: N = vec3(0.02, 0.018, 0.016).add(ctx.lightsOn.mul(0.03));
-    let refl: N = mix(street, sky, smoothstep(-0.05, 0.25, vy.negate()));
-    if (!isShop) {
-      // what a window across a 1974 street shows: the houses opposite and, above their roofs, a sky far brighter than any room behind
-      // it. Old sashes never hang true: each pane tips a little its own way, so one catches sky and the next brick
-      const tipU: N = fract(seed.mul(29.3)).sub(0.5), tipV: N = fract(seed.mul(53.9)).sub(0.5), front: N = max(vz.negate(), 0.08), tF: N = float(26).div(front);
-      const fy: N = positionWorld.y.add(vy.mul(tF)).add(tipV.mul(tF).mul(0.12)).add(sin(py.mul(3.1).add(seed.mul(40))).mul(0.5));
-      const al: N = dot(positionWorld, t).add(vx.mul(tF)).add(tipU.mul(tF).mul(0.14)).add(sin(px.mul(4.3).add(py.mul(1.9)).add(seed.mul(70))).mul(0.35));
-      const strip = streetStrip(), dW: N = positionWorld.sub(cameraPosition).length();
-      const over: N = strip ? texture(strip, vec2(al.div(120), fy.div(30).clamp(0.002, 0.998))).level(dW.add(tF).mul(0.0012 * 17).log2().add(1 + Math.log2(streetStripWidth() / 2048)).max(0)).rgb.mul(1.3) : street;
-      const daySky: N = vec3(...SKY_DAY).mul(mix(float(3), float(4.2), smoothstep(12, 60, fy)));
-      const dayR: N = mix(mix(street, over, smoothstep(-0.5, 0.5, fy)), daySky, smoothstep(13, 19, fy.add(sin(al.mul(0.4)).mul(2.5))));
-      refl = mix(dayR, refl, ctx.lightsOn);
-    }
+    const refl: N = mix(street, sky, smoothstep(-0.05, 0.25, vy.negate()));
     // 1974 window grime: a grey film, heavier toward the bottom of the pane
     const dirt: N = float(0.12).add(smoothstep(0.6, 0, py).mul(0.12));
     m.colorNode = vec3(0.02, 0.02, 0.02);
-    m.roughnessNode = K(def.roughness ?? 0.08);
+    m.roughnessNode = float(def.roughness ?? 0.08);
     m.metalnessNode = float(0);
     // cavity: the pane darkens toward the sash (occlusion in the reveal, reads without sun)
     const cav: N = smoothstep(0, 0.14, min(halfW.sub(abs(px)), py)).mul(0.45).add(0.55);
     // shops: shopRoomNode already carries the glass reflection (the street mirrored, fresnel-weighted): no second layer,
     // and a lighter dirt film so it reads (oversight: the day reflection was missing on the shop glass)
-    const glassOut: N = isShop ? interior : mix(interior, refl, isShop ? F : F.add(0.05).min(1)); // two faces of old glass: ~9% head-on
+    const glassOut: N = isShop ? interior : mix(interior, refl, F);
     m.emissiveNode = mix(glassOut, vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), isShop ? dirt.mul(0.5) : dirt).mul(isShop ? cav.mul(0.5).add(0.5) : cav);
-    if (!isShop) {
-      const sash: N = sashMask(px, py, halfW, paneH), sc: N = sashColour(seed);
-      m.colorNode = mix(m.colorNode, sc, sash); m.roughnessNode = mix(m.roughnessNode, float(0.6), sash);
-      m.emissiveNode = mix(m.emissiveNode.mul(sashShade(py, paneH)), sc.mul(ctx.lampAt ? ctx.lampAt(normalWorld) : float(0)), sash);
-    }
     return m;
   }
 
@@ -384,7 +293,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const t: N = texture(maps.albedo, uv());
     const dm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
     dm.polygonOffset = true; dm.polygonOffsetFactor = -2; dm.polygonOffsetUnits = -2;
-    dm.colorNode = t.rgb.mul(vc); dm.opacityNode = t.a; dm.roughnessNode = K(def.roughness ?? 0.5); dm.metalnessNode = float(0);
+    dm.colorNode = t.rgb.mul(vc); dm.opacityNode = t.a; dm.roughnessNode = float(def.roughness ?? 0.5); dm.metalnessNode = float(0);
     dm.emissiveNode = t.rgb.mul(vc).mul(vec3(1.0, 0.74, 0.45)).mul(mix(float(0.03), float(0.2), ctx.lightsOn)).add(t.rgb.mul(ctx.lampE));
     return dm;
   }
@@ -392,24 +301,24 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // steel pipe handrail: the top polished bright by hands, the underside dull and dark
     const rm = new THREE.MeshStandardNodeMaterial({ side });
     const top: N = smoothstep(0.1, 0.75, normalWorld.y);
-    rm.colorNode = vc.mul(mix(float(0.55), float(1.25), top)); rm.metalnessNode = K(def.metalness ?? 0.9); rm.roughnessNode = mix(float(0.6), float(0.16), top);
+    rm.colorNode = vc.mul(mix(float(0.55), float(1.25), top)); rm.metalnessNode = float(def.metalness ?? 0.9); rm.roughnessNode = mix(float(0.6), float(0.16), top);
     rm.emissiveNode = vc.mul(vec3(1.0, 0.74, 0.45)).mul(top.mul(0.5).add(0.2)).mul(mix(float(0.02), float(0.15), ctx.lightsOn)).add(vc.mul(ctx.lampE));
     return rm;
   }
   if (def.kind === 'halo') {
     // a caged bulb's glow on the tile round it: additive, inverse-square-ish, after dusk (faint by day)
-    const hm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(hm);
+    const hm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     hm.polygonOffset = true; hm.polygonOffsetFactor = -3; hm.polygonOffsetUnits = -3;
     const q: N = uv().length();
     const g: N = float(1).div(q.div(0.07).pow(2).add(1)).sub(0.02).max(0).mul(smoothstep(0.45, 0.3, q));
-    hm.colorNode = K3(def.color ?? [1, 0.74, 0.45]).mul(g).mul(vc.r).mul(mix(float(0.05), float(0.6), ctx.lightsOn));
+    hm.colorNode = vec3(...(def.color ?? [1, 0.74, 0.45])).mul(g).mul(vc.r).mul(mix(float(0.05), float(0.6), ctx.lightsOn));
     return hm;
   }
   if (def.kind === 'lettering' && maps) {
     const t: N = texture(maps.albedo, uv());
     const lm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
     lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;
-    lm.colorNode = t.rgb; lm.opacityNode = t.a; lm.roughnessNode = K(def.roughness ?? 0.35); lm.metalnessNode = K(def.metalness ?? 0.6);
+    lm.colorNode = t.rgb; lm.opacityNode = t.a; lm.roughnessNode = float(def.roughness ?? 0.35); lm.metalnessNode = float(def.metalness ?? 0.6);
     // gold leaf reads on dark glass: lamp light + a lift from the shop light behind at night + a little sky glint by day
     lm.emissiveNode = def.png?.includes('signs2') ? t.rgb.mul(ctx.lampE) : t.rgb.mul(ctx.lampE).add(t.rgb.mul(ctx.lightsOn.mul(0.35).add(0.06)));
     if (def.png?.includes('signs2')) { lm.metalnessNode = float(0); lm.roughnessNode = float(0.9); }
@@ -421,7 +330,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // instancing multiplies a per-instance `flash` (the alarm box during a call) into the glow; 1 when absent
     const g = new THREE.MeshStandardNodeMaterial({ side });
     const flash: N = ctx.flash ?? float(1);
-    g.colorNode = vc.mul(0.6); g.roughnessNode = K(def.roughness ?? 0.15); g.metalnessNode = float(0);
+    g.colorNode = vc.mul(0.6); g.roughnessNode = float(def.roughness ?? 0.15); g.metalnessNode = float(0);
     g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
@@ -431,10 +340,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const nm = new THREE.MeshStandardNodeMaterial({ side });
     const xw: N = abs(uv().x); // box uv = kit-local s on the top and front faces: across the stair, 0 mid-flight (wells are baked in world space)
     const pol: N = smoothstep(0.85, 0.2, xw);
-    // dull steel, brighter where polished. (The metalness and roughness lines had been swallowed by this comment since
-    // the nosing landed: the strips rendered as matte dielectric and never caught the bulbs.)
-    nm.colorNode = vc.mul(pol.mul(0.35).add(0.55));
-    nm.metalnessNode = K(def.metalness ?? 0.85); nm.roughnessNode = mix(float(0.5), float(0.18), pol);
+    nm.colorNode = vc.mul(pol.mul(0.35).add(0.45)); // dull steel, brighter where polished nm.metalnessNode = float(def.metalness ?? 0.85); nm.roughnessNode = mix(float(0.55), float(0.22), pol);
     nm.emissiveNode = vc.mul(vec3(1.0, 0.74, 0.45)).mul(pol.mul(0.6).add(0.4)).mul(mix(float(0.006), float(0.045), ctx.lightsOn)).add(vc.mul(ctx.lampE)); // a faint catch of the bulbs, not an emitter (Low read them as LED strips)
     return nm;
   }
@@ -454,24 +360,20 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // a lit shop window's light thrown on the pavement (additive, after dusk; no shadowed light): uv = (s from the bay
     // centre, metres out from the glass); vertex colour r = strength, g = half width of the glass, b = cool (fluorescent) mix.
     // The pool widens and fades out from the glass, with a soft dark band for the bulkhead's shadow right at the foot
-    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(sp);
+    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     sp.polygonOffset = true; sp.polygonOffsetFactor = -4; sp.polygonOffsetUnits = -4;
     const u: N = abs(uv().x), dz: N = uv().y.max(0);
-    // one pool per window: as wide as the glass at the foot, spreading and softening with distance (the lamps hang inside, above the
-    // glass), the bulkhead's shadow at the foot, the centre mullion's (wide bays only) widening until it washes out
-    const g: N = vc.g, pen: N = dz.mul(0.28).add(0.12);
-    const across: N = smoothstep(g.add(dz.mul(0.3)).add(pen), g.add(dz.mul(0.3)).sub(pen), u); // zero by g + 2.1, inside the quad's g + 2.2
-    const mull: N = float(1).sub(smoothstep(dz.mul(0.09).add(0.1), 0.0, u).mul(step(1.2, g)).mul(smoothstep(2.6, 0.2, dz)).mul(0.55));
-    const along: N = float(1).div(dz.div(1.3).pow(2).add(1)).mul(smoothstep(3.35, 1.0, dz)).mul(smoothstep(0.02, 0.5, dz));
+    const edge: N = vc.g.add(dz.mul(0.45));
+    const across: N = smoothstep(edge.add(0.6), edge.sub(0.25), u);
+    const along: N = float(1).div(dz.div(1.5).pow(2).add(1)).mul(smoothstep(3.4, 2.2, dz)).mul(smoothstep(0.05, 0.45, dz).mul(0.65).add(0.35));
     const col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b);
-    const scale: N = uniform(1); sp.userData.poolScale = scale; // (baked lighting turns this down when its shop light lands; per bay it is vertex red)
-    sp.colorNode = col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul(scale).mul(mix(float(1), float(0.25), bakedWeight())); // (the bake throws the windows' light itself; a quarter stays for the crisp foot of it)
+    sp.colorNode = col.mul(across.mul(along)).mul(vc.r).mul(ctx.lightsOn.mul(0.16));
     return sp;
   }
   if (def.kind === 'spill') {
     // window-light spill on the wall round a lit window: an additive warm glow, uv = (s, y) from the window centre in
     // units of its half size (vertex colour g, b), brightest at the reveal and gone ~0.7 m out; only after dusk
-    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(sp);
+    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     sp.polygonOffset = true; sp.polygonOffsetFactor = -2; sp.polygonOffsetUnits = -2;
     const q: N = vec2(abs(uv().x).sub(vc.g).max(0), abs(uv().y).sub(vc.b).max(0)).length();
     sp.colorNode = vec3(1.0, 0.62, 0.3).mul(smoothstep(0.75, 0.0, q)).mul(vc.r).mul(ctx.lightsOn.mul(0.09));
@@ -538,7 +440,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // window neon: additive glass tubes; the alpha is the tube (and its halo), the vertex colour the gas. Faint by day
     // (unlit tube glass and a weak glow against the daylight), full at night with the street lights wave
     const a: N = texture(maps.albedo, uv()).a;
-    const nm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); additiveLight(nm);
+    const nm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     nm.colorNode = vc.mul(a).mul(mix(float(0.25), float(2.4), ctx.lightsOn));
     return nm;
   }
@@ -546,7 +448,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // a plain printed atlas (papers, magazines): uv chosen per face by the builder, vertex colour = grime
     const pm2 = new THREE.MeshStandardNodeMaterial({ side });
     const t: N = texture(maps.albedo, uv()).rgb;
-    pm2.colorNode = t.mul(vc); pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
+    pm2.colorNode = t.mul(vc); pm2.roughnessNode = float(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
     pm2.emissiveNode = t.mul(vc).mul(ctx.lampE);
     return pm2;
   }
@@ -564,7 +466,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const tear: N = step(0.93, hash(floor(u.div(0.32)).add(17.3))).mul(seam).mul(step(fract(v.mul(0.7).add(hash(floor(u.div(0.32))))), 0.35));
     const alb: N = mix(mix(vc, vec3(0.7, 0.66, 0.56), stripe), vec3(0.78, 0.74, 0.66), fade).mul(float(1).sub(under.mul(0.4))).mul(float(1).sub(stainW));
     const am = new THREE.MeshStandardNodeMaterial({ side, alphaTest: 0.5 });
-    am.colorNode = alb; am.roughnessNode = K(def.roughness ?? 0.9); am.metalnessNode = float(0);
+    am.colorNode = alb; am.roughnessNode = float(def.roughness ?? 0.9); am.metalnessNode = float(0);
     am.opacityNode = float(1).sub(tear);
     am.emissiveNode = alb.mul(ctx.lampE);
     return am;
@@ -589,7 +491,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const wood: N = mix(vec3(0.13, 0.127, 0.115), vec3(0.19, 0.185, 0.168), grain) /* silver-grey weathered oak, ~sRGB 112,110,104 (cool, low chroma) */.mul(wn(q.mul(vec2(2, 9))).mul(0.3).add(0.75));
     const paintC: N = vc.mul(grain.mul(0.2).add(0.68)); // grain shows through the paint film; the green kept darker than the old flat bench
     const alb: N = mix(paintC, wood, bare);
-    m.colorNode = alb; m.roughnessNode = mix(K(def.roughness ?? 0.55), float(0.85), bare); m.metalnessNode = float(0);
+    m.colorNode = alb; m.roughnessNode = mix(float(def.roughness ?? 0.55), float(0.85), bare); m.metalnessNode = float(0);
     m.emissiveNode = alb.mul(ctx.lampE);
     return m;
   }
@@ -603,20 +505,20 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     };
     const q: N = uv().add(vec2(positionWorld.x.mul(0.37), positionWorld.z.mul(0.53)));
     const n: N = vn(q.mul(9)).mul(0.6).add(vn(q.mul(31)).mul(0.4));
-    const nearP: N = smoothstep(16, 5, positionWorld.sub(cameraPosition).length()); // chips are a close-up detail: past a street's width they turned into white specks over the whole front
-    const chip: N = smoothstep(0.78, 0.81, n).mul(nearP), primer: N = smoothstep(0.72, 0.75, n).mul(nearP).sub(chip); // sparser: the light steel payphone read as dalmatian spots (board 5b)
+    const chip: N = smoothstep(0.78, 0.81, n), primer: N = smoothstep(0.72, 0.75, n).sub(chip); // sparser: the light steel payphone read as dalmatian spots (board 5b)
     const rust: N = mix(vec3(0.17, 0.075, 0.035), vec3(0.09, 0.05, 0.035), vn(q.mul(55)));
     const film: N = vn(q.mul(2.5)).mul(0.25).add(0.75);
     const alb: N = mix(mix(vc.mul(film), vec3(0.32, 0.3, 0.27), primer.mul(0.7)), rust, chip);
-    m.colorNode = alb; m.roughnessNode = mix(K(def.roughness ?? 0.5), float(0.88), max(chip, primer));
-    m.metalnessNode = K(def.metalness ?? 0.1); m.emissiveNode = alb.mul(ctx.lampE);
+    m.colorNode = alb; m.roughnessNode = mix(float(def.roughness ?? 0.5), float(0.88), max(chip, primer));
+    m.metalnessNode = float(def.metalness ?? 0.1); m.emissiveNode = alb.mul(ctx.lampE);
     return m;
   }
   if (maps) {
-    const uvT: N = uv().div(K(def.tile));
-    let alb: N = texture(maps.albedo, uvT).rgb.mul(K3(def.tint ?? [1, 1, 1]));
+    const uvT: N = uv().div(def.tile);
+    const tint = def.tint ?? [1, 1, 1];
+    let alb: N = texture(maps.albedo, uvT).rgb.mul(vec3(...tint));
     const orm: N = texture(maps.orm, uvT);
-    let rough: N = clamp(orm.g.mul(K(def.roughness !== undefined ? 0 : def.roughMul ?? 1)).add(K(def.roughness ?? 0)), K(def.enamel ? 0.4 : 0.05), 1); // a fixed roughness = the map times 0, plus it
+    let rough: N = def.roughness !== undefined ? float(def.roughness) : clamp(orm.g.mul(def.roughMul ?? 1), 0.05, 1);
     if (def.kind === 'rustic') {
       // rusticated ashlar: deep horizontal channels every 0.55 m, vertical joints every 1.2 m (staggered), shaded dark
       const v: N = uv().y, cv: N = fract(v.div(0.55)), course: N = floor(v.div(0.55));
@@ -628,46 +530,30 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const rib: N = smoothstep(0.0, 0.25, fract(uv().y.div(0.075))).mul(smoothstep(1.0, 0.75, fract(uv().y.div(0.075))));
       alb = alb.mul(rib.mul(0.35).add(0.65)); rough = rough.mul(rib.mul(0.3).add(0.7));
     }
-    let worn: N = float(1); // enamel: 1 where its paint has failed
     if (def.weather) {
       // 1974 weathering at facade scale (reads at 30–80 m, where the brick texture has mipped to one flat colour):
       // soot blotches a few metres across, rain-washed vertical streaks (lighter runs and darker drips), and a tone that
       // drifts storey by storey (repointing, cleaning, a painted-over sign); world-space so it runs across the quads
       const wn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)); const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
       const hz: N = positionWorld.x.add(positionWorld.z), y: N = positionWorld.y;
-      if (def.enamel) {
-        // painted sheet metal: the set's big chips every 1.5 m read as one blotch stamped on every fascia; sound paint (the set's average)
-        // nearly everywhere, the chipped texture only in a few worn places
-        const sound: N = texture(maps.albedo, uvT).level(float(12)).rgb.mul(K3(def.tint ?? [1, 1, 1]));
-        worn = smoothstep(0.7, 0.84, wn(vec2(hz.mul(0.9).add(31), y.mul(1.3)))).toVar();
-        alb = mix(sound.mul(wn(vec2(hz.mul(9), y.mul(9))).mul(0.12).add(0.94)), alb, worn); }
       const blot: N = wn(vec2(hz.mul(0.22), y.mul(0.3))).mul(0.6).add(wn(vec2(hz.mul(0.7), y.mul(0.9))).mul(0.4));
       const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.07))).sub(0.5);
       const storey: N = hash(floor(y.div(3.4)).add(floor(hz.mul(0.05)).mul(13.0))).sub(0.5);
       const wf: N = float(1).add(blot.sub(0.5).mul(-0.5)).add(streaks.mul(0.32)).add(storey.mul(0.22));
-      alb = alb.mul(mix(float(1), clamp(wf, 0.5, 1.35), K(def.weather)));
-      // soot settles in patches and takes the colour with it: the same wall runs from its own red to a grey-brown
-      const grey: N = smoothstep(0.42, 0.8, wn(vec2(hz.mul(0.35).add(7.1), y.mul(0.22))).mul(0.6).add(wn(vec2(hz.mul(1.7), y.mul(1.1).add(3.3))).mul(0.4)));
-      alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))).mul(vec3(0.86, 0.78, 0.7)), grey.mul(K(def.weather)).mul(0.6));
+      alb = alb.mul(mix(float(1), clamp(wf, 0.5, 1.35), def.weather));
     }
     m.colorNode = alb.mul(vc);
-    // (sound enamel is smooth: the set's peeling relief showed as the same patch under every shop window)
-    m.normalNode = normalMap(texture(maps.normal, uvT), vec2(K(def.normalScale ?? 1)).mul(def.enamel && def.weather ? worn.mul(0.85).add(0.15) : 1));
-    m.roughnessNode = def.enamel && def.weather ? mix(float(0.48), rough, worn) : rough;
-    m.metalnessNode = max(K(def.metalness ?? 0), orm.b.mul(K(def.enamel ? 0 : 1))); // enamel: the map's bare-metal chips lose their diffuse (black by day) and glint (white speckle)
+    m.normalNode = normalMap(texture(maps.normal, uvT), vec2(def.normalScale ?? 1, def.normalScale ?? 1));
+    m.roughnessNode = rough;
+    m.metalnessNode = max(float(def.metalness ?? 0), orm.b);
     m.aoNode = orm.r;
     // + a faint sodium bounce at night: the lamp field covers the pools; this is the general warm wash street lighting
     // leaves on 1974 masonry above them (the 23:00 facades read dead dark without it)
-    // street lamps: with engine's lampAt, the normal-mapped normal (r187: normalWorld in the fragment is the material's
-    // perturbed normal) and the texture AO, so mortar joints, spalls and courses catch and shade the lamp light the way
-    // the sun's do (emissive skips aoNode); the old shared lampE as a fallback
-    const lampT: N = ctx.lampAt && urlFlag('lampat') !== '0' ? vc.mul(ctx.lampAt(normalWorld)).mul(orm.r) : ctx.lampE;
-    // (not in the baked block: the bake has the lamps' real bounce, strongest low down and fading upward)
-    m.emissiveNode = alb.mul(lampT).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)).mul(orm.r).mul((float(1) as N).sub(bakedWeight())));
+    m.emissiveNode = alb.mul(ctx.lampE).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)));
     return m;
   }
-  const alb: N = K3(def.color ?? [0.5, 0.5, 0.5]);
-  m.colorNode = alb.mul(vc); m.roughnessNode = K(def.roughness ?? 0.6); m.metalnessNode = K(def.metalness ?? 0);
+  const alb: N = vec3(...(def.color ?? [0.5, 0.5, 0.5]));
+  m.colorNode = alb.mul(vc); m.roughnessNode = float(def.roughness ?? 0.6); m.metalnessNode = float(def.metalness ?? 0);
   m.emissiveNode = alb.mul(ctx.lampE);
   return m;
 }
