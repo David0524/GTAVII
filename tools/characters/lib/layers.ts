@@ -32,7 +32,7 @@ export async function init(fs: { readFileSync(f: string): Buffer }) {
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
   body = new BodyModel(rd('public/characters/body.bin')); lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 }
-export interface Through { pose: string; pair: string; n: number; worst: number; y: number }
+export interface Through { pose: string; pair: string; n: number; worst: number; y: number; /** where at rest, and the bone it hangs on */ at?: number[]; joint?: number }
 /** seed: a street person; or a lead's name */
 export async function layers(who: number | string, lod = 1): Promise<{ who: string; covered: number; out: Through[] }> {
   let a, o, kc: { id: string; keep: number[]; style: object } | null;
@@ -76,7 +76,7 @@ export async function layers(who: number | string, lod = 1): Promise<{ who: stri
     for (const h of cov) {
       const A = I[h.i], B = I[h.i + 1], C = I[h.i + 2]; at(h.v); at(A); at(B); at(C); const e1 = [0, 1, 2].map((k) => Q[B * 3 + k] - Q[A * 3 + k]), e2 = [0, 1, 2].map((k) => Q[C * 3 + k] - Q[A * 3 + k]);
       const g = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], l = Math.hypot(...g) || 1, d = [0, 1, 2].reduce((s, k) => s + (Q[h.v * 3 + k] - (Q[A * 3 + k] + e1[k] * h.u + e2[k] * h.w)) * g[k] / l, 0) * h.out;
-      if (d < 0.003) continue; const pair = `${NAME[layer[h.v]]} through ${NAME[layer[A]]}`, x = by.get(pair) ?? { pose: name, pair, n: 0, worst: 0, y: 0 }; x.n++; if (d > x.worst) { x.worst = d; x.y = P[h.v * 3 + 1]; } by.set(pair, x);
+      if (d < 0.003) continue; const pair = `${NAME[layer[h.v]]} through ${NAME[layer[A]]}`, x = by.get(pair) ?? { pose: name, pair, n: 0, worst: 0, y: 0 }; x.n++; if (d > x.worst) { x.worst = d; x.y = P[h.v * 3 + 1]; x.at = [P[h.v * 3], P[h.v * 3 + 1], P[h.v * 3 + 2]].map((q) => +q.toFixed(3)); x.joint = M.skinIndex[h.v * 4] as number; } by.set(pair, x);
     }
     out.push(...by.values());
   };

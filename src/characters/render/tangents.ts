@@ -43,6 +43,8 @@ export function* fastTangentsSteps(geo: THREE.BufferGeometry): Generator<void, v
     // Gram-Schmidt: t - n (n . t), normalised (divideScalar(len || 1) = multiplyScalar(1 / s))
     const d = nx * tx + ny * ty + nz * tz;
     let ox = tx - nx * d, oy = ty - ny * d, oz = tz - nz * d;
+    // (no texture direction here: any direction square to the normal; one of no length shades pure black)
+    if (ox * ox + oy * oy + oz * oz < 1e-20) { if (Math.abs(nx) < 0.8) { ox = 1 - nx * nx; oy = -ny * nx; oz = -nz * nx; } else { ox = -nx * nz; oy = -ny * nz; oz = 1 - nz * nz; } }
     const inv = 1 / (Math.sqrt(ox * ox + oy * oy + oz * oz) || 1);
     ox *= inv; oy *= inv; oz *= inv;
     // handedness: (n x t) . tan2

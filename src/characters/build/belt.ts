@@ -20,10 +20,12 @@ export function beltParts(g: GarmentAsset): Uint8Array | null {
   if (slot && fab && g.hung) {
     const n = slot.length, par = Int32Array.from({ length: n }, (_, i) => i), find = (i: number) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
     for (let i = 0; i < idx.length; i += 3) if (slot[idx[i]] === 4) for (const e of [1, 2]) par[find(idx[i])] = find(idx[i + e]);
-    const c = new Map<number, [number, number, number]>(); // vertices, uv span
-    for (let v = 0; v < n; v++) if (slot[v] === 4 && fab[v] === 5) { const r = find(v), m = c.get(r); if (!m) c.set(r, [1, uv[v * 2], uv[v * 2]]); else { m[0]++; m[1] = Math.min(m[1], uv[v * 2]); m[2] = Math.max(m[2], uv[v * 2]); } }
+    const c = new Map<number, number[]>(); // vertices, uv box
+    for (let v = 0; v < n; v++) if (slot[v] === 4 && fab[v] === 5) { const r = find(v), x = uv[v * 2], y = uv[v * 2 + 1], m = c.get(r); if (!m) c.set(r, [1, x, x, y, y]); else { m[0]++; m[1] = Math.min(m[1], x); m[2] = Math.max(m[2], x); m[3] = Math.min(m[3], y); m[4] = Math.max(m[4], y); } }
+    // (under a coat most of the band was taken out, and what is left is in pieces: those lie in the wide pieces' strip of the atlas)
+    const wide = [...c.values()].filter((m) => m[2] - m[1] > 5000), box = wide.length ? [Math.min(...wide.map((m) => m[1])) - 400, Math.max(...wide.map((m) => m[2])) + 400, Math.min(...wide.map((m) => m[3])) - 900, Math.max(...wide.map((m) => m[4])) + 900] : null;
     const parts = new Uint8Array(n); let any = false;
-    for (let v = 0; v < n; v++) if (slot[v] === 4 && fab[v] === 5) { const m = c.get(find(v))!; parts[v] = m[2] - m[1] > 5000 ? 1 : m[0] === 3 ? 2 : 0; any ||= parts[v] > 0; }
+    for (let v = 0; v < n; v++) if (slot[v] === 4 && fab[v] === 5) { const m = c.get(find(v))!; parts[v] = box && m[1] >= box[0] && m[2] <= box[1] && m[3] >= box[2] && m[4] <= box[3] ? 1 : m[0] === 3 ? 2 : 0; any ||= parts[v] > 0; }
     if (any) out = parts;
   }
   PARTS.set(g, out);
@@ -40,6 +42,13 @@ export function beltLook(o: Outfit): BeltLook | null {
   if (!b) return { band: lin(o.bottom.fabric.color), cloth: 2, buckle: null, size: [1, 1] };
   const l = luma(b.color), k = parseInt(b.color.slice(1), 16) % 5, c = lin(b.color); // (the dyed colour differs per person: a steady draw)
   return { band: c, cloth: 0, buckle: k === 0 ? [c[0] * COVERED, c[1] * COVERED, c[2] * COVERED] : lin(k < 3 === l < 50 ? STEEL : BRASS), size: k === 1 ? [0.62, 0.92] : [0.74, 0.9] };
+}
+
+/** belt parts not drawn: no buckle on a beltless waist; under a woman's closed jacket, coat or smock none at all (the slacks' belt stood through
+ *  the jacket in black slits). The coat's own belt is cloth, slot 3, with a buckle of its own. */
+export function beltHidden(g: GarmentAsset, look: BeltLook): (part: number) => boolean {
+  const id = g.meta.id, all = /mh_h_(wsuit|wsmock)/.test(id), band = all || /mh_h_wcoat/.test(id);
+  return (part) => (part === 1 ? band : part === 2 ? all || (!look.buckle && !band) : false);
 }
 
 /** the buckle drawn in to the look's size, in place */
