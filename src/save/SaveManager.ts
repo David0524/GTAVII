@@ -73,6 +73,10 @@ export class SaveManager {
     if (this.lastAuto >= this.autosaveEverySec) { this.lastAuto = 0; void this.autosave('interval'); }
   }
 
+  /** Something worth keeping has just happened (a new step of a job): the next autosave comes after `sec` of play on foot, not at the end of the
+   *  90 s. A closing page starts a save it seldom finishes: quitting M13 after its fight went four steps back */
+  soon(sec = 2) { this.lastAuto = Math.max(this.lastAuto, this.autosaveEverySec - sec); }
+
   private build(): SaveData {
     const sections: Record<string, SectionBlob> = { ...this.carried };
     const ver = new Map(registeredSections().map((d) => [d.name, d.version]));

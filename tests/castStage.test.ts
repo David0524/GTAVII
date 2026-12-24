@@ -211,3 +211,8 @@ test('his next scene is in another corner of the room: he is seen where he was u
   const go = s.stage([{ who: 'char.sam' }], { x: 0, z: 0 }, 'interior.r'); await tick(); assert.ok(s.where('char.sam')); s.stage([{ who: 'char.sam' }], { x: 20, z: 0 }, 'interior.r'); go(); await tick(); assert.ok(s.where('char.sam'), 'still there'); assert.equal(gone, 0);
   slow!(null); await tick(); assert.ok(s.where('char.sam')); assert.equal(gone, 1, 'and only one of him in the end');
 });
+
+test('whoever stands in a scene is in the way of the lead; who sits, or is on another floor, is not', async () => {
+  const r = rig(); r.player.z = 20; r.s.stage([{ who: 'char.a' }], { x: 0, z: 0 }, null); await r.tick(); const p = r.bodies.get('char.a')!.o.position;
+  assert.equal(r.s.standing({ x: p.x + 1, y: p.y, z: p.z }, 4).length, 1); assert.equal(r.s.standing({ x: p.x + 1, y: p.y + 4, z: p.z }, 4).length, 0); assert.equal(r.s.standing({ x: p.x + 9, y: p.y, z: p.z }, 4).length, 0);
+});

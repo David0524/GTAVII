@@ -43,6 +43,8 @@ export interface MissionGlueDeps {
   payLead?: MissionHost['payLead']; fightSpots?: MissionHost['fightSpots']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
   /** play the cutscene that stands in for a dialogue objective (UI) */
   scene?: MissionHost['scene'];
+  /** a step has begun: an autosave soon */
+  saveSoon?: () => void;
   waitTo: (hhmm: string) => void;
   audioPlay?: (script: string, lineId: string) => Promise<void> | undefined;
   /** rendered clip length (audio voiceDuration), caps the wait on a voice that never settles */
@@ -202,7 +204,8 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     // retry (gameplay request 20): gameplay owns when a save is safe; the runtime just reports
     checkpoint: () => (d.gameplay() as unknown as { checkpoint?(): void } | null)?.checkpoint?.(),
     clearCheckpoint: () => (d.gameplay() as unknown as { clearCheckpoint?(): void } | null)?.clearCheckpoint?.(),
-    stepCheckpoint: (k) => (d.gameplay() as unknown as { stepCheckpoint?(k: string): void } | null)?.stepCheckpoint?.(k),
+    putAway: () => (d.gameplay() as unknown as { putAway?(): void } | null)?.putAway?.(),
+    stepCheckpoint: (k) => { (d.gameplay() as unknown as { stepCheckpoint?(k: string): void } | null)?.stepCheckpoint?.(k); d.saveSoon?.(); },
     retryStep: (k) => (d.gameplay() as unknown as { retryStep?(k: string): boolean } | null)?.retryStep?.(k) ?? false,
     midCheckpoint: (o, t) => {
       const g = d.gameplay() as unknown as { midCheckpoint?(o: unknown, t: number, pose: unknown): void; heat?(): { level?: number }; hud?(): { hp: number; maxHp: number } | null } | null;

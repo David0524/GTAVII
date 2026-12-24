@@ -43,14 +43,22 @@
       "type": "dialogue",
       "text": "Talk to Kallis at the head table",
       "script": "dlg.m15_ballroom",
-      "marker": "interior.pennsylvania_ballroom"
+      "marker": "interior.pennsylvania_ballroom",
+      "power": {
+        "zone": "m15",
+        "state": "dim"
+      }
     },
     {
       "id": "o2",
       "type": "enter_vehicle",
       "text": "Get to your car on Seventh Ave",
       "vehicle": "vehicle_role.nick_sedan",
-      "place": "7th Ave & W 33rd St"
+      "place": "7th Ave & W 33rd St",
+      "power": {
+        "zone": "m15",
+        "state": "off"
+      }
     },
     {
       "id": "o3",

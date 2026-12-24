@@ -51,9 +51,12 @@ export interface MissionDef {
 export interface Effects { setFlags?: string[]; setRelationships?: Record<string, number>; /** the same, as objectives and rewards write it */ relationships?: Record<string, number>; items?: string[] }
 /** A chase whose quarry is a witness heading to report (M1 o7b): it resolves to exactly one outcome. */
 export interface WitnessSpec { name?: string; from?: string; to?: string; resolve?: string[]; timeoutS?: number; onStopped?: { setFlags?: string[] }; onCalled?: { setFlags?: string[]; heat?: number } }
+export interface Power { zone: string | { x0: number; z0: number; x1: number; z1: number }; state: 'off' | 'on' | 'dim' }
 export interface Objective { /** where it happens when no marker, to or at says so: a room, a place, a corner, or 'here' (wherever the player is) */ place?: string; /** the part of that building, by interiors' cell name */ room?: string; witness?: WitnessSpec; /** a thing carried, handed over at the end of it */ item?: string; /** jobs: the clock it is paid by */ timeLimitSec?: number; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
   /** systemic objectives run by a host system (gameplay's horse: herd, a `wait` with `calm`, an `escort` of an npc) */
   herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
+  /** the lights of those blocks from this step on, until the job ends or a later step says otherwise (engine's zones) */
+  power?: Power;
   fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string;
   /** enter_vehicle: the mission's car ('vehicle_role.cab'), placed parked at `at` (or the start) when the mission begins */
   vehicle?: string;
@@ -218,6 +221,10 @@ export interface MissionHost {
   rhythmState?(): 'done' | 'playing' | null;
   /** the people of a scene, brought before the player gets there; the return lets them go once he is away */
   stage?(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void;
+  /** a scene begins: what he has in his hand goes away (he talked to Mayhew with the gun out, and the street called the police on him) */
+  putAway?(): void;
+  /** the street's electricity: off, dim or on in a zone (engine). It stays so, in saves too, until it is told otherwise */
+  power?(zone: Power['zone'], state: Power['state'], seconds?: number): void;
   /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
   staging?(missionId: string, objectiveId: string): SceneStaging | null;
   /** whom a line is said to: a cast id, 'player', 'other', 'all', 'self', 'phone' (content/talk_eyes.json) */
@@ -544,6 +551,7 @@ export class MissionRuntime {
     this.ended(a.def.id, 'abandoned');
   }
   private ended(id: string, how: 'passed' | 'failed' | 'abandoned') {
+    this.lightsBack();
     this.letPeopleGo(); this.host.photoEnd?.(); this.heldAgent = null; this.host.agentEnd?.('ambient');
     this.relocated = null;
     for (const id of this.sceneCars) this.host.sceneCarGone?.(id); this.sceneCars.clear();
@@ -677,8 +685,27 @@ export class MissionRuntime {
       const rec = this.placeRecs.get(loc); if (!rec) continue;
       this.host.discover(loc, rec.discovery?.notify ?? 'silent', m.id);
     }
+    // from the middle: the lights as the steps before left them. A loaded save has them already and is not told again
+    this.litTo = fromObjective > 0 || this.resuming ? fromObjective : -1;
+    if (this.litTo >= 0) this.setPower(this.powerAt(m, fromObjective), !this.resuming);
     this.enter();
   }
+
+  /** what this job did to the lights: they come back on when it ends, however it ends */
+  private dark: Power['zone'] | null = null;
+  private setPower(w: Power | undefined, tell = true) { if (!w) return; if (tell) this.host.power?.(w.zone, w.state); this.dark = w.state === 'on' ? null : w.zone; }
+  private lightsBack() { if (this.dark) this.host.power?.(this.dark, 'on'); this.dark = null; }
+  /** how the lights stand when a job is taken up again at step `idx` */
+  private powerAt(m: MissionDef, idx: number) { return m.objectives.slice(0, idx + 1).filter((o) => o.power && this.applies(o)).at(-1)?.power; }
+  /** a step only some players see (a flag, an earlier choice) */
+  private applies(o: Objective) {
+    const st = this.host.state();
+    return !(o.if && !st.flags[o.if]) && objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} });
+  }
+
+  private resuming = false;
+  /** up to this step the lights are set already */
+  private litTo = -1;
 
   private current() { const a = this.active!; return a.def.objectives[a.idx]; }
 
@@ -691,14 +718,13 @@ export class MissionRuntime {
   private enter() {
     const a = this.active!, o = this.current();
     if (!o) { this.finish(true); return; }
+    if (o.power && a.idx > this.litTo && this.applies(o)) this.setPower(o.power); // before the step is saved: its save has the street as it is
     { const p = this.host.player(); if (this.stood.id !== a.def.id) this.stood = { id: a.def.id, at: new Map() }; 
       // (a step first reached after a retry counts as well: it had no place to come back to)
       if (p.y !== undefined && (!this.retrying || !this.stood.at.has(a.idx))) { { const c = this.host.clock(); this.stood.at.set(a.idx, { x: p.x, y: p.y, z: p.z, clock: { date: c.date, minutes: c.minutes } }); } this.host.stepCheckpoint?.(`${a.def.id}#${a.idx}`); } }
     // conditional objectives: only when the flag is set
     const st = this.host.state();
-    if (o.if && !st.flags[o.if]) { a.idx++; this.enter(); return; }
-    // gameplay runtime `when` (flags / dialogue choices)
-    if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
+    if (!this.applies(o)) { a.idx++; this.enter(); return; } // and gameplay's `when` (flags / dialogue choices)
     this.outOfCar = false;
     a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false; a.spawnT = undefined; a.spawnTries = 0; a.anchor = undefined; a.said = undefined;
     a.photoLive = false; a.met = false; a.thought = false; a.from = undefined; a.wasNear = false; a.chase = undefined; a.chaseT = undefined; a.hudT = 0;
@@ -835,7 +861,7 @@ export class MissionRuntime {
   }
   private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
     this.facing = (this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who][0] : null) ?? this.heldWho ?? this.companionWho;
-    a.busy = true; const idx = a.idx;
+    a.busy = true; const idx = a.idx; this.host.putAway?.();
     void this.playScene(script, a, o.id).then(() => { this.facing = null; this.voice = null; if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
   }
 
@@ -1460,6 +1486,7 @@ export class MissionRuntime {
    *  the save's own mission on the next scan. */
   loaded(d: SavedMission | null | undefined) {
     this.saved = d ?? null; this.checkT = 0; this.lastFailed = null; this.resumeAt = null; this.retrying = false; this.failsAt = null; this.skipTo = null;
+    this.dark = null; // the loaded save has its own lights: the job that is dropped here must not switch them on
     if (this.active) { const st = this.host.state().missions, id = this.active.def.id, was = st[id]; this.abandon(); if (was === undefined) delete st[id]; else st[id] = was; }
   }
   /** A mission the state calls active with nothing running it came from a save. It could never start again (only
@@ -1471,7 +1498,7 @@ export class MissionRuntime {
       if (st[m.id] !== 'active') continue;
       if (m.kind === 'side') { st[m.id] = 'available'; continue; }
       const k = s?.id === m.id ? m.objectives.findIndex((o) => o.id === s.objective) : 0;
-      this.begin(m, Math.max(0, k));
+      this.resuming = s?.id === m.id && k >= 0; try { this.begin(m, Math.max(0, k)); } finally { this.resuming = false; }
       const act = this.active as MissionRuntime['active'], o = act && act.idx === k ? this.current() : null; // begin() may step over a conditional objective
       if (act && o && s?.id === m.id) {
         act.t = s.elapsed;

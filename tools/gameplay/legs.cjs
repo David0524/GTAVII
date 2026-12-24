@@ -201,6 +201,12 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null 
     finally { for (const k of [...held]) await set(k, false); const h = await ev(() => { const v = window.__T74.driving?.car?.v; return v ? { ...v.components } : null; }); if (h && hits0) console.log('  trace drive end', JSON.stringify({ before: hits0, after: h })); }
   };
 
+  /** The gun goes back under the coat, by the wheel: Tab held, the pointer at the top slot (bare hands), Tab let go. */
+  const putAway = async () => {
+    const armed = () => ev(() => window.__T74.gameplay.g.pc.weapon !== 'weapon.fists'); if ((await armed()) !== true) return null;
+    const v = p.viewportSize(); await p.keyboard.down('Tab'); await sleep(700); await p.mouse.move(v.width / 2, v.height / 2 - 20); await p.mouse.move(v.width / 2, v.height / 2 - 150, { steps: 4 }); await sleep(500); await p.keyboard.up('Tab'); await sleep(700);
+    return (await armed()) ? 'the gun is STILL OUT' : 'put away';
+  };
   /** A fist fight: up to the nearest of them and V until nobody is standing. */
   const aim = () => ev(() => { Object.assign(window.__pilot, { on: true, target: window.__foe, radius: 0.1, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: false, pts: null, street: null }); });
   const fight = async ({ budget = 150, stop, snap } = {}) => {
@@ -215,7 +221,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null 
     const mouse = async (on) => { if (on === held) return; held = on; if (on) { await ev(() => { const c = [...document.querySelectorAll('canvas')].sort((u, v) => v.clientWidth * v.clientHeight - u.clientWidth * u.clientHeight)[0]; Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => c }); }); await btn('mousedown', 2); } else { await btn('mouseup', 0); await btn('mouseup', 2); await ev(() => { delete document.pointerLockElement; }); } };
     const done = async (r) => ({ ...r, s: Math.round((await gameT()) - g0), blows, shots, hp, log: await ev(() => window.__blows?.list.join(' | ')) });
     try { while ((await gameT()) - g0 < budget) {
-      if (await stop()) return done({ ok: true });
+      if (await stop()) { await mouse(false); const away = await putAway(); return done({ ok: true, away }); }
       const q = await ev(() => { const T = window.__T74, f = window.__foe(), P = T.player.pos, h = T.gameplay.g.hud(); if (!f) return { d: null, hp: Math.round(h.hp) }; const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz) || 1e-6, L = Math.hypot(d, f.y - P.y); return { d, hp: Math.round(h.hp), gun: h.loaded !== null, loaded: h.loaded ?? 0, reserve: h.reserve ?? 0, busy: !!h.reloading, sees: d < 3 || T.physics.ray(P.x, P.y + 1.5, P.z, dx / L, (f.y - P.y) / L, dz / L, Math.max(0.1, L - 1.2), T.player.collider) === null }; });
       if (!q || q.__err) continue; hp = q.hp; const d = q.d; if (d === null) { await sleep(300); continue; }
       if (snap && !seen && blows + shots >= 2) { seen = true; await snap(); continue; } // when it is on: nobody stands still for his picture with two men on him

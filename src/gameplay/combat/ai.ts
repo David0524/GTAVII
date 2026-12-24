@@ -458,24 +458,30 @@ export class CombatAI extends Emitter<AiEvents> {
       }
     }
     // separation from squadmates
+    const ownX = dirx, ownZ = dirz;
     for (const b of this.agents.values()) {
       if (b === a || !b.alive) continue;
       const sx = a.pos[0] - b.pos[0], sz = a.pos[2] - b.pos[2], sd = Math.hypot(sx, sz);
       if (sd < 0.9 && sd > 1e-3) { dirx += (sx / sd) * 0.5; dirz += (sz / sd) * 0.5; }
     }
-    const L = Math.hypot(dirx, dirz) || 1;
     const step = Math.min(d, speed * dt);
-    a.vel = [(dirx / L) * speed, (dirz / L) * speed];
-    a.pos[0] += (dirx / L) * step; a.pos[2] += (dirz / L) * step;
     // the floor under him, not the street: a downward ray from his hip finds a hotel floor 46 m up (first-hour bot:
     // M2's movers on the Corwin's 11th floor were snapped to street level, 45 m below Teddy, and every swing missed);
-    // with nothing close below, the street ground if it's near, else he keeps his height
-    { const down = ctx.world.ray([a.pos[0], a.pos[1] + 1.0, a.pos[2]], [0, -1, 0], 2.5); const g = ctx.world.ground(a.pos[0], a.pos[2]);
-      a.pos[1] = down ? a.pos[1] + 1.0 - down.t : Math.abs(g - a.pos[1]) < 1.5 ? g : a.pos[1]; }
+    // with nothing close below, the street ground if it's near, else he keeps his height. What is higher than a stair is no
+    // floor to walk on to: his squad pushed a guard of M21 sideways onto a desk, and he fought on from up there
+    const floor = (x: number, z: number) => { const down = ctx.world.ray([x, a.pos[1] + 1.0, z], [0, -1, 0], 2.5), g = ctx.world.ground(x, z); return down ? a.pos[1] + 1.0 - down.t : Math.abs(g - a.pos[1]) < 1.5 ? g : a.pos[1]; };
+    let moved = false;
+    for (const [ux, uz] of ownX === dirx && ownZ === dirz ? [[dirx, dirz]] : [[dirx, dirz], [ownX, ownZ]]) {
+      const L = Math.hypot(ux, uz) || 1, x = a.pos[0] + (ux / L) * step, z = a.pos[2] + (uz / L) * step, y = floor(x, z); if (y - a.pos[1] > STEP_UP) continue;
+      a.vel = [(ux / L) * speed, (uz / L) * speed]; a.pos[0] = x; a.pos[1] = y; a.pos[2] = z; dirx = ux; dirz = uz; moved = true; break;
+    }
+    if (!moved) a.vel = [0, 0];
     const want = Math.atan2(-dirx, -dirz);
     a.yaw += wrapAngle(want - a.yaw) * Math.min(1, dt * 8);
     return false;
   }
 }
+/** m: a stair or a curb, not a desk */
+const STEP_UP = 0.45;
 function nearestT(a: Agent, ts: CombatTarget[]) { return ts.reduce((p, c) => (Math.hypot(c.pos[0] - a.pos[0], c.pos[2] - a.pos[2]) < Math.hypot(p.pos[0] - a.pos[0], p.pos[2] - a.pos[2]) ? c : p)); }
 const now = () => (globalThis.performance ? globalThis.performance.now() : Date.now());
