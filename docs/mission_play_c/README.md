@@ -79,3 +79,31 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
   - **Retry did nothing**, in runs 9 and 10: a small street job had begun by itself behind the Failed card, and Retry refuses while any job runs. This can happen after any
     failed mission. Patch c10, with a test that fails without it; not yet seen in the game.
 - M24 run 7: the bot had walked into a tailor's shop on W 30th by its open door and did not find out again (so did the runs before it). Bot changed.
+
+## Fights as the story writes them (24 December, tools/gameplay/missionFights.ts, open floor, no cover, 12 tries each)
+
+Before c12 every step with `weapons` began with fists: item.revolver_service was looked up as weapon.service, which no item carries. M7 gave one cartridge for the revolver, not a box.
+
+```
+before c12
+M14 o4b [firefight, normal] teddy_arce with fists against 3 stickup_man: stands: lasts 5 s; plain: 0% won, lost in 5 s; guarded: 0% won, lost in 5 s
+M18 o6 [firefight, normal] teddy_arce with fists against 4 carrier_muscle: stands: lasts 8 s; plain: 25% won in 19 s, lost in 8 s; guarded: 8% won in 44 s, lost in 17 s
+M27 o7b [survive, hard] delphine_moore with fists against 5 plainclothes, 75 s: stands: lasts 2 s; plain: 0% won, lost in 2 s; guarded: 0% won, lost in 2 s
+M26 o8b [firefight, hard] teddy_arce with fists against 1 hired_firebug + 2 stickup_man: stands: lasts 5 s; plain: 0% won, lost in 5 s; guarded: 0% won, lost in 5 s
+M24 o5b [firefight, hard] nick_varelas with fists against 6 carrier_muscle: stands: lasts 5 s; plain: 0% won, lost in 5 s; guarded: 0% won, lost in 6 s
+M32 o4 [survive, hard] delphine_moore with fists against 3 plainclothes + 2 lisle_driver, 75 s: stands: lasts 2 s; plain: 0% won, lost in 2 s; guarded: 0% won, lost in 2 s
+M31 o2b [melee, hard] delphine_moore with fists against 1 lonnie_gage: stands: lasts 13 s; plain: 100% won in 9 s; guarded: 100% won in 9 s
+M29 o2b [firefight, hard] teddy_arce with fists against 2 plainclothes + 2 lisle_driver: stands: lasts 3 s; plain: 0% won, lost in 3 s; guarded: 0% won, lost in 3 s
+M28 o2b [defend, hard] teddy_arce with fists against 6 prentiss_mover: stands: lasts 8 s; plain: 25% won in 29 s, lost in 9 s; guarded: 0% won, lost in 16 s
+
+after c12
+M14 o4b [firefight, normal] teddy_arce with revolver_service (6 in it, 18 more) against 3 stickup_man: stands: lasts 5 s (1 of 12 over by themselves); plain: 83% won in 3 s, lost in 3 s; guarded: 83% won in 3 s, lost in 3 s
+M18 o6 [firefight, normal] teddy_arce with revolver_service (6 in it, 18 more) against 4 carrier_muscle: stands: lasts 8 s; plain: 83% won in 7 s, lost in 10 s; guarded: 83% won in 7 s, lost in 10 s
+M26 o8b [firefight, hard] teddy_arce with revolver_service (6 in it, 18 more) against 1 hired_firebug + 2 stickup_man: stands: lasts 5 s; plain: 92% won in 3 s, lost in 2 s; guarded: 92% won in 3 s, lost in 2 s
+M28 o2b [defend, hard] teddy_arce with fists against 6 prentiss_mover: stands: lasts 5 s; plain: 0% won, lost in 9 s; guarded: 42% won in 26 s, lost in 7 s
+M27 o7b [survive, hard] delphine_moore with mercer_38_pocketbook (5 in it, 20 more) against 5 plainclothes, 75 s: stands: lasts 2 s; plain: 0% won, lost in 2 s; guarded: 0% won, lost in 2 s
+M24 o5b [firefight, hard] nick_varelas with fists against 6 carrier_muscle: stands: lasts 5 s; plain: 0% won, lost in 5 s; guarded: 0% won, lost in 6 s
+M32 o4 [survive, hard] delphine_moore with fists against 3 plainclothes + 2 lisle_driver, 75 s: stands: lasts 2 s; plain: 0% won, lost in 2 s; guarded: 0% won, lost in 2 s
+M31 o2b [melee, hard] delphine_moore with straight_razor against 1 lonnie_gage: stands: lasts 13 s; plain: 100% won in 5 s; guarded: 100% won in 5 s
+M29 o2b [firefight, hard] teddy_arce with revolver_service (6 in it, 18 more) against 2 plainclothes + 2 lisle_driver: stands: lasts 3 s; plain: 0% won, lost in 4 s; guarded: 0% won, lost in 4 s
+```
