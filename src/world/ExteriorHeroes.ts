@@ -189,7 +189,7 @@ export class ExteriorHeroes {
       }
       group.add(mesh);
     }
-    if (!road) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m))) { c.name = 'ext_caster'; group.add(c); }
+    if (!road) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m), true)) { c.name = 'ext_caster'; group.add(c); }
     return group;
   }
 
