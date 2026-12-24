@@ -97,10 +97,10 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     k.f = { ox, oy: fr.oy, oz, tx: -sd * fr.nx, tz: -sd * fr.nz, nx: sd * fr.tx, nz: sd * fr.tz };
     paint(ENAMEL, 0.95); k.wall('roofkit', 0, w, y0, y1, 0);
     // a border tube, dead along the bottom third
-    for (const [a, b, c, d, on] of [[0.07, w - 0.07, y1 - 0.12, y1 - 0.07, 1], [0.07, 0.12, y0 + 6.5, y1 - 0.07, 1], [w - 0.12, w - 0.07, y0 + 6.5, y1 - 0.07, 1], [0.07, 0.12, y0 + 0.07, y0 + 6.5, 0], [w - 0.12, w - 0.07, y0 + 0.07, y0 + 6.5, 0], [0.07, w - 0.07, y0 + 0.07, y0 + 0.12, 0]]) { paint(on ? RED : DEAD, 1); if (on) k.uvMap = () => [0, 3500]; k.wall(on ? 'globe' : 'roofkit', a, b, c, d, 0.03); k.uvMap = null; }
+    for (const [a, b, c, d, on] of [[0.07, w - 0.07, y1 - 0.12, y1 - 0.07, 1], [0.07, 0.12, y0 + 6.5, y1 - 0.07, 1], [w - 0.12, w - 0.07, y0 + 6.5, y1 - 0.07, 1], [0.07, 0.12, y0 + 0.07, y0 + 6.5, 0], [w - 0.12, w - 0.07, y0 + 0.07, y0 + 6.5, 0], [0.07, w - 0.07, y0 + 0.07, y0 + 0.12, 0]]) { paint(on ? RED : DEAD, 1); if (on) k.uvMap = () => [0, 6500]; k.wall(on ? 'globe' : 'roofkit', a, b, c, d, 0.03); k.uvMap = null; }
     // painted sheet-metal letters, the neon standing off them; the dead three have lost most of their glass
-    WORD.forEach(([ch, on], i) => { const y = y1 - 0.45 - (i + 1) * pitch + (pitch - lh) / 2; if (ch === ' ') return; paint(on ? [0.62, 0.05, 0.028] : DEAD, 1); if (on) k.uvMap = () => [0, 4500]; letters(k, on ? 'globe' : 'roofkit', ch, w / 2, y, 0.02, lh, 0.05, lod ? 2 : 0); k.uvMap = null;
-      if (on) { paint([1.25, 0.3, 0.16], 1); k.uvMap = () => [0, 3500]; line(k, ch, w / 2, y + 0.06, 0.1, lh - 0.12, w, 0.1, 'globe'); k.uvMap = null; } });
+    WORD.forEach(([ch, on], i) => { const y = y1 - 0.45 - (i + 1) * pitch + (pitch - lh) / 2; if (ch === ' ') return; paint(on ? [0.62, 0.05, 0.028] : DEAD, 1); if (on) k.uvMap = () => [0, 7500]; letters(k, on ? 'globe' : 'roofkit', ch, w / 2, y, 0.02, lh, 0.05, lod ? 2 : 0); k.uvMap = null;
+      if (on) { paint([1.25, 0.3, 0.16], 1); k.uvMap = () => [0, 6500]; line(k, ch, w / 2, y + 0.06, 0.1, lh - 0.12, w, 0.1, 'globe'); k.uvMap = null; } });
   }
   k.f = fr; k.resetState();
   if (lod < 2) for (let y = y0 + 1; y < y1; y += 4.56) { k.grime = 0.75; k.bar('iron', [S, y, 0], [S, y, di], 0.09); for (const e of [-1.1, 1.1]) k.bar('iron', [S + e, y + 0.9, 0], [S, y, dq * 0.7], 0.03); }

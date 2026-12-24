@@ -7,7 +7,7 @@
 import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { letters } from '../props';
-import { mansard, roofOf, tower, type P2 } from './roofs';
+import { mansard, roofOf, shadowOf, tower, type P2 } from './roofs';
 import { strokes, strokeWidth } from '../herald/strokes';
 
 const A: P2 = [-280.8, -780.31], B: P2 = [-271.14, -756.53], C: P2 = [-268.54, -754.14], D: P2 = [-232.87, -754.15], E: P2 = [-243.11, -814.09], F: P2 = [-263.28, -814.09];
@@ -31,7 +31,7 @@ const main: BuildingSpec = {
   faces: [face(A, B, { bay: 4.0, shopBay: 4.2, doors: [door(4.27, 17), door(12.83, 11), door(21.39, 7)] }), face(B, C, { bay: 2.6, margin: 0.45, shopBay: 3.4 }), face(C, D, { bay: 3.8, shopBay: 4.4, doors: [door(7.81, 13, 1.6), door(17.7, 11), door(27.56, 7), door(34.75, 4)] }), face(E, F, { bay: 3.7, shopBay: 4.4, doors: [door(3.36, 12), door(10.09, 7), door(19.25, 8)] })],
   lots: LOT.map((a, i) => ({ a, b: LOT[(i + 1) % LOT.length], from: [0, 0, 0, 46, 10, 10, 0, 46, 46, 46, 46, 46, 46][i] })).filter((_, i) => ![0, 1, 2, 6].includes(i)),
 };
-const top: BuildingSpec = { id: 'tl_martingale_top', name: 'Hotel Martingale, roof and signs', address: main.address, gameId: 3690, bbox: main.bbox, seat: LOT, tint: main.tint, floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [], roofH: TOP + 5,
+const top: BuildingSpec & { build: NonNullable<BuildingSpec['build']> } = { id: 'tl_martingale_top', name: 'Hotel Martingale, roof and signs', address: main.address, gameId: 3690, bbox: main.bbox, seat: LOT, tint: main.tint, floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [], roofH: TOP + 5,
   build: (k, oy, lod, t) => {
     const y0 = WALL + CORN, run = [A, B, C, D], q = mansard(k, oy, lod, t, run, y0, MANS, 1.7, { every: 3.9, rows: 2, w: 2.0, tall: 2.6, skip: (e) => e === 1 }), r = mansard(k, oy, lod, t, [E, F], y0, MANS, 1.7, { every: 3.7, rows: 2, w: 2.0, tall: 2.6 });
     const L = (a: P2, b: P2) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -48,5 +48,6 @@ const top: BuildingSpec = { id: 'tl_martingale_top', name: 'Hotel Martingale, ro
     { const T = 'HOTEL MARTINGALE', w = strokeWidth(T, h - 0.2), wide = 25.5; k.col = [0.95, 0.12, 0.06]; k.uvMap = () => [0, 2500]; strokes(T, h - 0.2, 0.09, (c) => k.poly('globe', c.map(([u, v]) => [m + (u - w / 2) * (wide / w), y + 0.1 + v, d + 0.16] as [number, number, number]), [0, 0, 1])); k.uvMap = null; }
     k.resetState(); k.grime = 0.8; if (lod < 2) { for (const yy of [y - 0.1, y + h + 0.1]) k.bar('iron', [m - 13.5, yy, d - 0.06], [m + 13.5, yy, d - 0.06], 0.09); for (let s = m - 13; s <= m + 13; s += 3.25) { k.bar('iron', [s, TOP - 0.2, d - 0.06], [s, y + h + 0.1, d - 0.06], 0.08); k.bar('iron', [s, TOP - 0.2, d - 2], [s, y + h * 0.8, d - 0.08], 0.06); } }
   } };
+top.proxy = shadowOf(top.build);
 export const MARTINGALE: BuildingSpec[] = [main, top];
 export const MARTINGALE_GROUPS: Record<string, string[]> = { tl_martingale: ['tl_martingale', 'tl_martingale_top'] };

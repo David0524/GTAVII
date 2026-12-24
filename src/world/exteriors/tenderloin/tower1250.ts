@@ -7,7 +7,7 @@
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { roofOf, type P2 } from './roofs';
+import { blockShadow, roofOf, type P2 } from './roofs';
 
 export const BASE_H = 43, TOWER_H = 141;
 /** the lot, walls facing out; the notch at the 32nd St corner is where the slab reaches the ground */
@@ -45,6 +45,6 @@ const slab: BuildingSpec = { ...none, id: 'tl_1250_slab', name: '1250 Broadway, 
     finWall(k, oy, lod, t, SLAB[0], SLAB[1], FOOT_H, BASE_H, 5); k.resetState(); k.grime = 0.9; k.wall(DARK, 0, t.frameFor(SLAB[0], SLAB[1], oy).L, -0.5, FOOT_H, 0);
     SLAB.forEach((a, i) => finWall(k, oy, lod, t, a, SLAB[(i + 1) % 4], BASE_H, TOWER_H, 31 + i * 7));
     k.resetState(); roofOf(k, LOT, oy + BASE_H); roofOf(k, SLAB, oy + TOWER_H);
-  } };
+  }, proxy: (k, oy, t) => { blockShadow(k, t, oy, LOT, FOOT_H, BASE_H); blockShadow(k, t, oy, SLAB, 0, TOWER_H); } };
 export const TOWER1250: BuildingSpec[] = [base, slab];
 export const TOWER1250_GROUPS: Record<string, string[]> = { tl_1250: ['tl_1250', 'tl_1250_slab'] };

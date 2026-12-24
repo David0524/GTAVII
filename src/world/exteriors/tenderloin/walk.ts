@@ -9,7 +9,7 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { corniceJoint, cresting, mansard, roofOf, tower, type Lod, type P2, type V3 } from './roofs';
+import { corniceJoint, cresting, mansard, roofOf, shadowOf, tower, type Lod, type P2, type V3 } from './roofs';
 import { drawSign, line } from './signs';
 
 const LIME: MatKey = 'limestone_smooth';
@@ -20,7 +20,7 @@ const round = (p: P2[]): FaceSpec[] => p.slice(0, -1).map((a, i) => ({ a, b: p[i
 const door = (s: number, kindId: number, w = 0.95) => ({ s, w, kindId });
 type Build = NonNullable<BuildingSpec['build']>;
 /** `cut`: a round corner's own segments, listed as street walls: the shell cutter only follows those, and left the old corner standing */
-const part = (id: string, of: BuildingSpec, roofH: number, build: Build, cut: P2[] = []): BuildingSpec => ({ ...none, faces: cut.slice(0, -1).map((a, i) => ({ a, b: cut[i + 1], kind: 'street' as const })), id, name: `${of.name}, top and signs`, address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: of.collapse, seat: of.seat, tint: of.tint, roofH, build });
+const part = (id: string, of: BuildingSpec, roofH: number, build: Build, cut: P2[] = []): BuildingSpec => ({ ...none, faces: cut.slice(0, -1).map((a, i) => ({ a, b: cut[i + 1], kind: 'street' as const })), id, name: `${of.name}, top and signs`, address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: of.collapse, seat: of.seat, tint: of.tint, roofH, build, proxy: shadowOf(build) });
 /** a sheet-metal blade with its letters stacked, standing out from a front at s */
 function blade(k: Kit, t: FacadeTools, oy: number, lod: Lod, a: P2, b: P2, s: number, y0: number, y1: number, word: string, ground: V3, ink: V3, wide = 1.35) {
   const { fr } = t.frameFor(a, b, oy), d0 = 0.5, d1 = d0 + wide, n = word.length, pitch = (y1 - y0 - 0.6) / n; k.f = fr; k.resetState(); k.col = ground; k.box('roofkit', s - 0.13, s + 0.13, y0, y1, d0, d1, ['left', 'right'], 0.95, 0.8);

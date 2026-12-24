@@ -1,7 +1,7 @@
 /** Roof pieces this area's corner buildings share: flat tar, a mitred slate mansard, its dormers, steep towers, a ribbed dome. World outlines are
  *  given the way faces run (the street on the outer side, normal (-tz, tx)). */
-import type { FacadeTools } from '../facade';
-import type { Kit, MatKey } from '../kit';
+import type { BuildingSpec, FacadeTools } from '../facade';
+import { Kit, type MatKey } from '../kit';
 import { earclip } from '../mass';
 
 export type P2 = [number, number]; export type V3 = [number, number, number]; export type Lod = 0 | 1 | 2;
@@ -43,4 +43,15 @@ export function corniceJoint(k: Kit, oy: number, p: P2, y: number, h: number, pr
 export function cresting(k: Kit, s0: number, s1: number, y: number, d: number, lod: Lod) {
   if (lod === 2) return; k.resetState(); k.grime = 0.7; k.bar('iron', [s0, y + 0.12, d], [s1, y + 0.12, d], 0.04); k.bar('iron', [s0, y + 0.5, d], [s1, y + 0.5, d], 0.03);
   const n = Math.max(1, Math.round((s1 - s0) / 0.4)); for (let i = 0; i <= n; i++) { const s = s0 + ((s1 - s0) * i) / n; k.bar('iron', [s, y, d], [s, y + 0.78, d], 0.025); }
+}
+/** a hand-built part's shadow: the big closed shapes of its own simple version (LOD2), so shape and shadow cannot drift apart. `least` in square metres a triangle */
+export const shadowOf = (build: NonNullable<BuildingSpec['build']>, least = 1.2): NonNullable<BuildingSpec['proxy']> => (k, oy, t) => {
+  const own = new Kit(); build(own, oy, 2, t); const A = own.finish();
+  for (const m of Object.keys(A) as MatKey[]) { if (m === 'glass' || m === 'globe') continue; const { position: P, index: I } = A[m]!; const v = (i: number): V3 => [P[I[i] * 3], P[I[i] * 3 + 1], P[I[i] * 3 + 2]];
+    for (let i = 0; i < I.length; i += 3) { const a = v(i), b = v(i + 1), c = v(i + 2), u: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w: V3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n: V3 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n); if (l / 2 >= least) k.worldPoly('shadow', [a, b, c], [n[0] / l, n[1] / l, n[2] / l]); } }
+};
+/** a block's shadow: an outline's walls, a hand's breadth behind the skin, and its roof */
+export function blockShadow(k: Kit, t: FacadeTools, oy: number, r: P2[], y0: number, y1: number, open: number[] = []) {
+  r.forEach((a, i) => { if (open.includes(i)) return; const q = t.frameFor(a, r[(i + 1) % r.length], oy); k.f = q.fr; k.wall('shadow', 0, q.L, y0, y1, -0.15); });
+  for (const e of earclip(r)) k.worldPoly('shadow', e.map((i): V3 => [r[i][0], oy + y1 - 0.05, r[i][1]]), [0, 1, 0]);
 }
