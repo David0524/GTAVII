@@ -175,7 +175,8 @@ export function pbrArrayLayer(ids: string[]) {
       // the full arrays later, beside the first ones, a layer's one map a frame; shown once complete (fineTextures.ts). Same
       // format and layer count, so no material or pipeline changes
       if (lib.quality !== 'low') queueFine({ url: `materials/${ids.join('+')}`, load: async () => {
-        const all: MaterialSet[] = []; for (const id of ids) all.push(await lib.fresh(id));
+        // the street's two sets together, the walls' five one after the other
+        const all: MaterialSet[] = ids.length <= 2 ? await Promise.all(ids.map((id) => lib.fresh(id))) : []; if (!all.length) for (const id of ids) all.push(await lib.fresh(id));
         const maps: Map3[] = ['albedo', 'normal', 'orm'], b = {} as Record<Map3, THREE.CompressedArrayTexture>;
         const steps = maps.flatMap((m) => ids.map((_, k) => () => {
           const grow = b[m] ??= emptyArray(all.map((s) => s[m])); if (!k) grow.name = `matlib:${m}[${n}]`;

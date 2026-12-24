@@ -12,6 +12,7 @@ const srv = await startServer(path.resolve(arg('dist', 'dist')), { mbit: 0, rttM
 const b = await chromium.launch({ args: [`--ignore-certificate-errors-spki-list=${srv.spki}`, ...(GPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])] });
 const page = await b.newPage({ viewport: { width: SH ? 640 : 256, height: SH ? 360 : 144 } }); page.setDefaultTimeout(280_000);
 await page.addInitScript('globalThis.__name = (f) => f;'); if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
+await page.addInitScript({ path: path.join(import.meta.dirname, 'texCount.js') });
 const errs: string[] = []; page.on('console', (m) => { if (m.type() === 'error' || /GL_INVALID|WebGL:|wgpu/.test(m.text())) errs.push(m.text().slice(0, 200)); }); page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
 const T0 = Date.now(), say = (m: string) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)} s] ${m}`);
 // the stream is held (its files wait) until the scene has settled, so before and after differ only by the textures
@@ -24,7 +25,7 @@ await page.waitForFunction(() => (window as any).__T74?.interiors);
 await page.evaluate(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 90_000))])); say('idle');
 await page.waitForTimeout(3000);
 const state = () => page.evaluate(() => { const T = (window as any).__T74, R = T.renderer, i = R.info, B = R.backend, W = (window as any).__wgpu;
-  return { textures: i.memory.textures, textureMB: +((i.memory.texturesSize ?? 0) / 1048576).toFixed(1), pipelines: R._pipelines?.caches?.size ?? null, programs: R._pipelines ? R._pipelines.programs.fragment.size : null, gpuPipelines: W ? W.sync.length + W.async.length : null, backend: B.isWebGPUBackend ? 'webgpu' : 'webgl2', fine: { ...T.fineTextures } }; });
+  return { textures: i.memory.textures, textureMB: +(window as any).__tex.mb().toFixed(1), peakMB: +(window as any).__tex.peak().toFixed(1), pipelines: R._pipelines?.caches?.size ?? null, programs: R._pipelines ? R._pipelines.programs.fragment.size : null, gpuPipelines: W ? W.sync.length + W.async.length : null, backend: B.isWebGPUBackend ? 'webgpu' : 'webgl2', fine: { ...T.fineTextures } }; });
 const shot = (n: string) => (SH ? page.screenshot({ path: path.join(SH, n) }) : null); if (SH) fs.mkdirSync(SH, { recursive: true });
 console.log('before', JSON.stringify(await state())); await shot('first.png');
 const dist = await page.evaluate(() => { const T = (window as any).__T74, out: Record<string, number> = {}, P = { x: -1.7, y: 1, z: -20 };
@@ -32,6 +33,11 @@ const dist = await page.evaluate(() => { const T = (window as any).__T74, out: R
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) + e[12] - P.x, y = p.getY(i) + e[13] - P.y, z = p.getZ(i) + e[14] - P.z, d = x * x + y * y + z * z; if (d < m) m = d; } out[o.name] = Math.min(out[o.name] ?? 1e9, +Math.sqrt(m).toFixed(1)); });
   return Object.entries(out).sort((a, b) => a[1] - b[1]); });
 console.log('nearest m', JSON.stringify(dist)); say('stream opened'); open();
-await page.waitForFunction(() => { const f = (window as any).__T74.fineTextures; return f.queued > 0 && f.done + f.broken >= f.queued; }); await page.waitForTimeout(1500); say('all in');
+for (let k = 0, last = -1, still = 0; still < 20; k++) {
+  const f = await page.evaluate(() => (window as any).__T74.fineTextures); if (f.queued > 0 && f.done + f.broken >= f.queued) break;
+  still = f.done === last ? still + 1 : 0; last = f.done; if (k % 4 === 0) say(`${JSON.stringify(f)} waiting files ${srv.hits.filter((h) => !h.done).length}`); await page.waitForTimeout(5000);
+}
+await page.waitForTimeout(1500); say('all in');
 console.log('after ', JSON.stringify(await state())); await shot('full.png');
+console.log('biggest', (await page.evaluate(() => (window as any).__tex.big(12))).join(' | '));
 console.log('errors', errs.length, errs.slice(0, 4)); await b.close(); srv.stop(); process.exit(0);

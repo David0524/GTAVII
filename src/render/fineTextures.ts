@@ -1,6 +1,6 @@
 /**
  * The second half of a texture's download (tools/load/first.ts cuts the first): Textures.ts shows a texture from its small
- * first file and hands it over here; the full file is fetched later, two at a time and at low network priority, and takes
+ * first file and hands it over here; the full file is fetched later, at low network priority, and takes
  * its place in the same texture object, one upload step a frame. The first file is the full file's own small mip levels, so a
  * surface far enough away to sample those does not change at all when the full one arrives.
  * Nothing is fetched before startFineTextures() (the menu is up: from then on the network is free).
@@ -24,7 +24,8 @@ const START_M: [string, number][] = [
 ];
 export const startDistance = (url: string) => START_M.find(([p]) => url.startsWith(p))?.[1] ?? 60;
 
-const AT_ONCE = 2;
+/** near ones six at a time (each waits for a free main thread between its steps: two at a time left the link idle), the rest two */
+const NEAR_AT_ONCE = 6, AT_ONCE = 2;
 type Queued = FineJob & { order: number; tries: number; due: number };
 let queue: Queued[] = [], active = 0, started = false, waiting: (() => void)[] = [], timer: ReturnType<typeof setTimeout> | null = null;
 /** stepMs: the longest step's time on the main thread (the upload calls) */
@@ -49,16 +50,17 @@ export function onNearFine(f: () => void) { nearDone.push(f); }
 const settle = () => { if (!active && !queue.length && !ready.length) for (const r of waiting.splice(0)) r(); };
 const pump = () => {
   if (timer) { clearTimeout(timer); timer = null; }
-  while (started && active < AT_ONCE) {
+  while (started && active < NEAR_AT_ONCE) {
     const now = Date.now(); let k = -1;
     for (let i = 0; i < queue.length; i++) if (queue[i].due <= now && (k < 0 || queue[i].order < queue[k].order)) k = i;
-    if (k < 0) break;
+    if (k < 0 || (active >= AT_ONCE && queue[k].order > NEAR_M)) break;
     const [job] = queue.splice(k, 1); active++;
     job.load().then((steps) => { ready.push({ steps, next: 0, url: job.url, near: job.order <= NEAR_M }); if (!ticking) { ticking = true; nextFrame(tick); } },
       () => { fineStats.retried++; job.due = Date.now() + Math.min(60_000, retryMs * 2 ** job.tries++); queue.push(job); })
       .finally(() => { active--; pump(); settle(); });
   }
-  if (started && active < AT_ONCE && queue.length) timer = setTimeout(pump, Math.max(1, Math.min(...queue.map((q) => q.due)) - Date.now()));
+  // wake for the next retry (a file that is due but held back by the limits goes when an active one ends)
+  const later = queue.filter((q) => q.due > Date.now()); if (started && later.length) timer = setTimeout(pump, Math.max(1, Math.min(...later.map((q) => q.due)) - Date.now()));
 };
 if (typeof window !== 'undefined') window.addEventListener?.('online', () => { for (const q of queue) q.due = 0; pump(); });
 export function queueFine(job: FineJob) { const order = job.order ?? startDistance(job.url); if (order <= NEAR_M) fineStats.nearLeft++;

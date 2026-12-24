@@ -47,8 +47,8 @@ const rig = (retry = 1) => {
   } }); };
   return { r, job };
 };
-test('full files: none before the start, two at a time in order, one upload step a frame', async () => {
-  const { r, job } = rig(); job('car', 2); job('wall', 0, { steps: 3 }); job('tree', 1); job('ground', -1);
+test('full files: none before the start, far ones two at a time, one upload step a frame', async () => {
+  const { r, job } = rig(); job('car', 22); job('wall', 20, { steps: 3 }); job('tree', 21); job('ground', 16);
   await new Promise((f) => setTimeout(f, 5)); assert.deepEqual(r.order, []);
   startFineTextures(); await fineSettled();
   assert.deepEqual(r.order, ['ground', 'wall', 'tree', 'car']); assert.equal(r.up.length, 6); assert.equal(r.most, 1); assert.ok(r.frames >= 6); assert.equal(r.mostLoading, 2);
@@ -77,4 +77,8 @@ test('full files come nearest first, and the near ones say when they are all in'
   assert.equal(fineStats.nearLeft, 2); startFineTextures(); await fineSettled();
   assert.deepEqual(r.order, ['materials/asphalt_road+sidewalk', 'textures/exteriors/brick_painted/orm', 'materials/brick_tenement+brownstone', 'vegetation/tex/bark_elm_normal', 'textures/exteriors/slate_roof/normal']);
   assert.ok(near >= 2); assert.equal(fineStats.nearLeft, 0);
+});
+test('near files come six at a time', async () => {
+  const { r, job } = rig(); for (let k = 0; k < 9; k++) job(`near${k}`, 5); job('far', 40); startFineTextures(); await fineSettled();
+  assert.equal(r.mostLoading, 6); assert.equal(r.order.at(-1), 'far'); assert.equal(r.up.length, 10);
 });
