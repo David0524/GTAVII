@@ -11,17 +11,23 @@ import { Stagecraft, type V3 } from '../stage';
 
 const BRONZE: V3 = [0.12, 0.085, 0.045], BRASS: V3 = [0.55, 0.38, 0.14], CREAM: V3 = [0.82, 0.63, 0.41], DARK: V3 = [0.09, 0.065, 0.05], WOOD: V3 = [0.24, 0.12, 0.06], RED: V3 = [0.14, 0.035, 0.03];
 
+/** interiors' walk-in lobby (interior.mcalpin_lobby, claude/interiors-herald b1edfdfee) stands behind the doors: true in the merge that brings its index.
+ *  It draws the doors itself, but only near the player: from farther off a pane and posts just behind its own keep the entrance from being a hole */
+export const LOBBY_LIVE = false;
+
 /** `a`..`b` along the wall, the shop storey's height `top` */
 export function hotelEntrance(k: Kit, a: number, b: number, top: number, lod: 0 | 1 | 2, t: FacadeTools) {
   const c = (a + b) / 2, M: MatKey = 'limestone_smooth', H = 3.7, D = -0.45, o0 = a + 0.75, o1 = b - 0.75, w = o1 - o0;
   const ground = (s: number) => { if (!terrainLoaded()) return 0; const p = k.w(s, 0, 0.3); return Math.max(-0.7, Math.min(0.7, heightAt(p[0], p[2]) + 0.15 - p[1])); };
-  const y0 = ground(c) + 0.02;
+  const y0 = ground(c) + 0.02, low = lod === 2;
   k.resetState(); k.grime = 0.95;
   // marble piers and lintel round the opening
   k.box(M, a - 0.02, o0, -0.8, top, D, 0.1, ['back', 'bottom']); k.box(M, o1, b + 0.02, -0.8, top, D, 0.1, ['back', 'bottom']); k.box(M, o0, o1, H, top, D, 0.1, ['back', 'left', 'right'], 1, 0.5);
   k.wall(M, o0, o1, -0.8, y0, 0.0); k.poly(M, [[o0, y0, D - 0.2], [o0, y0, 0], [o1, y0, 0], [o1, y0, D - 0.2]], [0, 1, 0], 0.8);
+  if (LOBBY_LIVE) { const g0 = D + 0.02, n = 5, pw = w / n, TR = y0 + 2.45; k.resetState(); k.col = BRONZE; for (let i = 0; i <= n; i++) k.wall('roofkit', Math.max(o0, o0 + i * pw - 0.04), Math.min(o1, o0 + i * pw + 0.04), y0, H, g0 + 0.008); k.wall('roofkit', o0, o1, TR + 0.02, TR + 0.12, g0 + 0.008);
+    k.col = null; k.rgb = t.shopRGB(true, 0.37, w / 2, 13, H - y0); k.uvMap = (s, v) => [s - c, v - y0]; k.wall(low ? 'shopglass' : 'clearglass', o0, o1, y0, H, g0); k.resetState(); return; }
   // the lobby
-  const B = -9.4, L0 = o0 - 1.6, L1 = o1 + 1.6, top2 = H + 0.35, F = D - 0.06, W = L1 - L0, st = new Stagecraft(k, { s0: L0, s1: L1, y0, y1: top2, d0: F, d1: B }), low = lod === 2;
+  const B = -9.4, L0 = o0 - 1.6, L1 = o1 + 1.6, top2 = H + 0.35, F = D - 0.06, W = L1 - L0, st = new Stagecraft(k, { s0: L0, s1: L1, y0, y1: top2, d0: F, d1: B });
   st.fill = 0.24; for (const z of [-2.4, -5.0, -7.7]) for (const x of [-0.31, 0, 0.31]) st.spots.push({ p: [c + x * W, top2 + 0.6, z], to: [c + x * W, y0, z], e: x ? 3.4 : 5 });
   st.spots.push({ p: [c, top2 - 0.3, -6.2], to: [c, y0 + 1.6, B], e: 5 });
   const nx = low ? 6 : 14, nz = low ? 6 : 16;
