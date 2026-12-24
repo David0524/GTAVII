@@ -93,7 +93,7 @@ street = {"_note": "Graffiti tags (invented writers; real 1970s writers' tags av
    {"title": "TENANTS' MEETING — CORWIN LOBBY — SUNDAY 7 P.M. — BRING A CHAIR", "acts": [1, 2, 3], "where": "Corwin, Broadway SROs"},
    {"title": "THE LOCAL — OPERATORS' MEETING — SEVERANCE IS A RIGHT", "acts": [2, 3], "where": "Garment District lampposts"},
    {"title": "OPEN CALL! KETTLE & CRANE PICTURES SEEKS 'NEW YORK FACES' FOR NIGHT RATE", "acts": [1, 2], "where": "Hell's Kitchen, 8th Ave"},
-   {"title": "VELVET MOON: 'FIST OF THE PAPER TIGER' · 'HOUSE OF THE WAX SAINT' · 'THUNDER OF THE SILVER FIST'", "acts": [1, 2, 3], "where": "W 42nd St marquee and one-sheets",
+   {"title": "VELVET MOON: 'FIST OF THE PAPER TIGER' · 'HOUSE OF THE WAX SAINT' · 'THUNDER OF SILVER FIST'", "acts": [1, 2, 3], "where": "W 42nd St marquee and one-sheets",
     "note": "Invented grindhouse titles. The engine rotates triple bills weekly."},
    {"title": "MADISON SQUARE GARDEN — FRIDAY: 'IRON' EDDIE MALLORY vs. BENNY 'THE BELL' OKORO — 10 ROUNDS", "acts": [1, 2], "where": "Penn Station, 8th Ave", "note": "Invented boxers."},
    {"title": "BLOCK PARTY — W 46TH ST — SAT & SUN — BAND, RAFFLE, FAN PRIZE", "acts": [1, 2, 3], "where": "Hell's Kitchen (matches the boundaries blocker)"},

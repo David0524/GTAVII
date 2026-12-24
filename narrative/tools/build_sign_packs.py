@@ -97,39 +97,77 @@ fur_workers_lunch|Skinners' Lunch|lunch counter|7th-8th|SKINNERS' LUNCH · SOUP 
 
 # title | poster line | genre | theater
 FILMS = '''
-THE WIDOW OF WEEHAWKEN|She buried three husbands. The fourth is digging.|horror|cormorant
+FIST OF THE PAPER TIGER|Fold him once and he folds you twice.|kung fu|velvet_moon
+HOUSE OF THE WAX SAINT|Pray she doesn't melt.|horror|velvet_moon
+THUNDER OF SILVER FIST|You hear it after it hits you.|kung fu|velvet_moon
+THE LODGER FROM MALMO|He came for a week. He stayed for the sauna.|foreign|pharaoh
+SHERIFF OF PARAMUS|The law ends at the mall.|western|new_rotterdam
+WIDOW OF WEEHAWKEN|She buried three husbands. The fourth is digging.|horror|daphne
 SEVEN FISTS OVER HOBOKEN|One ferry. Seven fists. No refunds.|kung fu|cormorant
-THE THING IN THE GOWANUS|They dumped it there in '38. It remembers.|monster|cormorant
-THE ONE-LUNG BOXER OF NYACK|He can't breathe. Neither will they.|kung fu|velvet_moon
-THE THIRTY-SEVENTH BUCKET|Thirty-six buckets made him strong. This one's personal.|kung fu|velvet_moon
-DRAGON MEETS THE DENTIST|Open wide. Fight dirty.|kung fu|velvet_moon
-THE CRAWLING LAUNDRY|You left it too long.|monster|velvet_moon
+THING IN THE GOWANUS|They dumped it there in '38. It remembers.|monster|cormorant
+ONE-LUNG BOXER OF NYACK|He can't breathe. Neither will they.|kung fu|spare
+THE 37TH BUCKET|Thirty-six buckets made him strong. This one's personal.|kung fu|madrigal
+DRAGON MEETS DENTIST|Open wide. Fight dirty.|kung fu|madrigal
+THE CRAWLING LAUNDRY|You left it too long.|monster|daphne
 DEATH TAKES THE LOCAL|Next stop: nobody.|thriller|gilded_lyre
 BIG LEON PAYS THE RENT|They wanted it on the first. He brought it on the roof.|action|gilded_lyre
 COP WITH TWO BADGES|One was real. Neither was clean.|crime|gilded_lyre
-TURNPIKE NUNS|Exact change. No mercy.|biker|gilded_lyre
-HELL HAS NO HUBCAPS|He went to Newark for parts. He came back in them.|car chase|pharaoh
-RENALDO COLLECTS|God forgives. Renaldo has a list.|western|pharaoh
-A COFFIN FULL OF LIRA|Everybody digs for something.|western|pharaoh
-THE TOLL COLLECTOR WANTS BLOOD|Fifty cents. Or else.|thriller|pharaoh
+TURNPIKE NUNS|Exact change. No mercy.|biker|new_rotterdam
+HELL HAS NO HUBCAPS|He went to Newark for parts. He came back in them.|car chase|little_valor
+RENALDO COLLECTS|God forgives. Renaldo has a list.|western|little_valor
+A COFFIN FULL OF LIRA|Everybody digs for something.|western|little_valor
+THE TOLL COLLECTOR|Fifty cents. Or else.|thriller|new_rotterdam
 SWEDISH FILING CLERKS|They put everything in order. Slowly.|foreign|pharaoh
-STOCKHOLM NIGHT SCHOOL FOR ADULTS|The class nobody cuts.|foreign|pharaoh
+STOCKHOLM NIGHT SCHOOL|The class nobody cuts.|foreign|pharaoh
 THE MUMMY'S LANDLORD|Three thousand years behind on the rent.|horror|comet
-THE BRAIN THAT WOULDN'T MOVE OUT|It pays nothing. It wants everything.|horror|comet
+BRAIN WON'T MOVE OUT|It pays nothing. It wants everything.|horror|palisade
 GRAVEDIGGERS LOCAL 12|On strike. And now so are the dead.|horror|comet
-VAMPIRES OF ATLANTIC CITY|The house always drinks.|horror|comet
-THE GIANT CLAM OF SHEEPSHEAD BAY|It opened. Brooklyn closed.|monster|comet
-MANTIS KNEE, COBRA ELBOW|Two masters. Four joints. One bus station.|kung fu|cormorant
-THE ACCOUNTANT WITH ONE FIST|He was good with figures. He broke most of them.|kung fu|cormorant
-MOTORCYCLE WIDOWS OF YONKERS|They got the insurance. They bought the bikes.|biker|gilded_lyre
+ATLANTIC CITY VAMPIRES|The house always drinks.|horror|comet
+THE GIANT CLAM|It opened. Brooklyn closed.|monster|palisade
+MANTIS KNEE COBRA ELBOW|Two masters. Four joints. One bus station.|kung fu|cormorant
+ACCOUNTANT WITH ONE FIST|He was good with figures. He broke most of them.|kung fu|palisade
+MOTORCYCLE WIDOWS|They got the insurance. They bought the bikes.|biker|ballyhoo
 '''
-# theater | marquee face, rows | small board
+# theater | marquee face (at most 24 characters a row: capitals, digits, ' & - . only) | small board
 MARQUEES = '''
-velvet_moon|THE THIRTY-SEVENTH BUCKET/DRAGON MEETS THE DENTIST/THE CRAWLING LAUNDRY|3 FEATURES · CONTINUOUS · $1
-cormorant|SEVEN FISTS OVER HOBOKEN/THE THING IN THE GOWANUS/MANTIS KNEE, COBRA ELBOW|KUNG FU · HORROR · CONTINUOUS
-gilded_lyre|BIG LEON PAYS THE RENT/DEATH TAKES THE LOCAL|2 HITS · AIR COOLED
-pharaoh|HELL HAS NO HUBCAPS/SWEDISH FILING CLERKS|24 HRS · 99¢ · NO ONE UNDER 18
-comet|THE MUMMY'S LANDLORD/VAMPIRES OF ATLANTIC CITY/GRAVEDIGGERS LOCAL 12|LATE SHOW · 3 FEATURES
+velvet_moon|FIST OF THE PAPER TIGER/HOUSE OF THE WAX SAINT/THUNDER OF SILVER FIST|3 FEATURES · CONTINUOUS · $1
+cormorant|SEVEN FISTS OVER HOBOKEN/THING IN THE GOWANUS/MANTIS KNEE COBRA ELBOW|KUNG FU · HORROR · CONTINUOUS
+gilded_lyre|BIG LEON PAYS THE RENT/DEATH TAKES THE LOCAL/COP WITH TWO BADGES|2 HITS · AIR COOLED
+pharaoh|SWEDISH FILING CLERKS/STOCKHOLM NIGHT SCHOOL/THE LODGER FROM MALMO|24 HRS · 99¢ · NO ONE UNDER 18
+comet|THE MUMMY'S LANDLORD/ATLANTIC CITY VAMPIRES/GRAVEDIGGERS LOCAL 12|LATE SHOW · 3 FEATURES
+ballyhoo|HOT ASPHALT/SWITCHYARD/MOTORCYCLE WIDOWS|FIRST RUN · SECOND THOUGHTS
+little_valor|HELL HAS NO HUBCAPS/RENALDO COLLECTS/A COFFIN FULL OF LIRA|ACTION · WESTERNS · ALL SEATS $1
+madrigal|THE BRASS FIST/THE 37TH BUCKET/DRAGON MEETS DENTIST|3 KUNG FU HITS · CONTINUOUS
+daphne|BLOOD MOON OVER BAYONNE/WIDOW OF WEEHAWKEN/THE CRAWLING LAUNDRY|3 HORROR HITS · NURSE ON DUTY
+new_rotterdam|SHERIFF OF PARAMUS/TURNPIKE NUNS/THE TOLL COLLECTOR|BALCONY OPEN · MOSTLY
+palisade|THE GIANT CLAM/BRAIN WON'T MOVE OUT/ACCOUNTANT WITH ONE FIST|3 FEATURES · SLEEP AT OWN RISK
+'''
+# six more houses: id | name | sign | where
+HOUSES = '''
+ballyhoo|The Ballyhoo|BALLYHOO|north side, corner of 7th Ave (plain 1930s front)
+little_valor|The Little Valor|LITTLE VALOR|north side, no. 207 (narrow)
+madrigal|The Madrigal|MADRIGAL|north side, no. 213 (narrow)
+daphne|The Daphne|DAPHNE|north side, nos. 215 to 223, sharing the limestone front with The Cormorant
+new_rotterdam|The New Rotterdam|NEW ROTTERDAM|south side, no. 214 (grand 1903 house)
+palisade|The Palisade|PALISADE|south side, no. 254, near 8th Ave
+'''
+# side.marquee_letters: the message the player picks | menu text | rows
+MESSAGES = '''
+live_here|"We live here"|WE LIVE HERE/THIS IS NOT A DETOUR
+mother|"Call your mother"|CALL YOUR MOTHER/THEN COME IN
+for_rent|"City for rent"|FOR RENT/ONE CITY/SOME WATER DAMAGE
+clock|"The clock is wrong"|THE CLOCK IS WRONG/THE BEER IS COLD
+heat|"Hot out, cool in"|HOT OUT THERE/LESS HOT IN HERE/WE ARE NOT MONSTERS
+thief|"To the thief"|TO THE THIEF/YOU MISSED AN APOSTROPHE/IT'S HERE
+myrna|"Let Myrna pick"|MYRNA WAS RIGHT/ABOUT EVERYTHING/SINCE 1944
+blank|"Leave it blank"|.
+'''
+# buildings on 42nd St and Fifth Ave: real | in game | sign | note
+STORES = '''
+Hotel Commodore, E 42nd St|Hotel Commodore|HOTEL COMMODORE|place name kept; the hotel closed in 1976 and no longer trades
+Lord and Taylor, 424 Fifth Ave|Lordling & Tailor|LORDLING & TAILOR|motto: Clothes above your station
+Arnold Constable, Fifth Ave at 40th St|Arnold Cummerbund|ARNOLD CUMMERBUND & CO.|still open in summer 1974 on the lower floors, a public library branch above; window card: OLDEST STORE IN TOWN. ASK THE CARPET
+Horn and Hardart, W 42nd St|Hoarder & Hart|HOARDER & HART|existing brand.hoarder_hart
 '''
 # id | name | kind | sign | window lines
 DEUCE = '''
@@ -229,8 +267,14 @@ for r in rows(SHOPS, 7):
     # the painted name is the display name; keep them the same
     shops.append(dict(id='shopsign.' + re.sub(r'[^a-z0-9]+', '_', name.lower()).strip('_'), name=name, trade=trade, street=street, block=block,
                       storefront=front, wallSign=wall.split('/'), style=style))
-films = [dict(id='film.' + re.sub(r'[^a-z0-9]+', '_', t.lower().replace("'", '')).strip('_'), title=t, posterLine=p, genre=g, theater='biz.' + th) for t, p, g, th in rows(FILMS, 4)]
-marq = [dict(theater='biz.' + t, face=f.split('/'), board=b) for t, f, b in rows(MARQUEES, 3)]
+OLD = {'velvet_moon', 'cormorant', 'gilded_lyre', 'pharaoh', 'comet'}
+theater = lambda t: None if t == 'spare' else ('biz.' if t in OLD else 'house.') + t
+POSTER_ONLY = {'HOT ASPHALT', 'SWITCHYARD', 'THE BRASS FIST', 'BLOOD MOON OVER BAYONNE'}  # finished one-sheets exist
+films = [dict(id='film.' + re.sub(r'[^a-z0-9]+', '_', t.lower().replace("'", '')).strip('_'), title=t, posterLine=p, genre=g, theater=theater(th)) for t, p, g, th in rows(FILMS, 4)]
+marq = [dict(theater=theater(t), face=f.split('/'), board=b) for t, f, b in rows(MARQUEES, 3)]
+houses = [dict(id='house.' + i, name=n, sign=g, where=w) for i, n, g, w in rows(HOUSES, 4)]
+messages = [dict(id='marqueeMessage.' + i, choice=c.strip('"'), rows=[] if r == '.' else r.split('/')) for i, c, r in rows(MESSAGES, 3)]
+stores = [dict(real=r, name=n, sign=g, note=w) for r, n, g, w in rows(STORES, 4)]
 deuce = [dict(id='shopsign.' + i, name=n, kind=k, sign=s, window=w.split('/')) for i, n, k, s, w in rows(DEUCE, 5)]
 papers = []
 for i, room, kind, where, size, text, when, hand in rows(PAPERS, 8):
@@ -239,7 +283,7 @@ for i, room, kind, where, size, text, when, hand in rows(PAPERS, 8):
 
 OUT = {
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
- 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, marquees=marq, storefronts=deuce),
+ 'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
  'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the rooms of M1 to M6. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
 }
 err = []
@@ -257,8 +301,11 @@ for s in shops:
     if key not in re.sub(r'[^A-Z]', '', s['storefront'].upper()): err.append(f"name not on storefront: {s['name']} / {s['storefront']}")
 for m in marq:
     for f in m['face']:
-        if f not in {x['title'] for x in films}: err.append(f'marquee title unknown: {f}')
-        if len(f) > 28: err.append(f'marquee long: {f}')
+        if f not in {x['title'] for x in films} | POSTER_ONLY: err.append(f'marquee title unknown: {f}')
+faces = [f for m in marq for f in m['face']]
+err += [f'marquee row will not fit: {f}' for f in faces + [r for m in messages for r in m['rows']] if len(f) > 24 or re.search(r"[^A-Z0-9'&. -]", f)]
+err += [f'on two marquees: {f}' for f in set(faces) if faces.count(f) > 1]
+err += [f"menu text long: {m['choice']}" for m in messages if len(m['choice']) > 40]
 rooms = {x['id'] for x in load('content/interiors.json')['interiors']}
 places = json.dumps(load('content/places.json')) + json.dumps(load('content/landmarks.json'))
 for p in papers:
@@ -266,7 +313,7 @@ for p in papers:
     err += [f"paper line long: {l}" for l in p['text'] if len(l) > 44]
     err += [f'two lines run together: {l}' for l in p['text'] if re.search(r'\d/\d', l) and not re.search(r'1/5|6/26/74', l)]
 for e in err: print('  !', e)
-print(f'sign packs: {len(shops)} street names, {len(films)} films, {len(marq)} marquees, {len(deuce)} Deuce storefronts, {len(papers)} papers; {len(err)} errors')
+print(f'sign packs: {len(shops)} street names, {len(films)} films, {len(marq)} marquees, {len(houses)} new houses, {len(messages)} messages, {len(deuce)} Deuce storefronts, {len(papers)} papers; {len(err)} errors')
 if '--check' not in sys.argv and not err:
     for f, d in OUT.items():
         with open(os.path.join(ROOT, 'content', f), 'w') as h: json.dump(d, h, ensure_ascii=False, indent=2); h.write('\n')

@@ -53,3 +53,12 @@ Building, Hotel Chelsea, Hotel Pennsylvania, Madison Square Garden, Grand Centra
 | 1250 Broadway | **1250**, the number only | An address, not a name |
 
 The Corwin has 11 stories, matching the built hotel. Its sign reads HOTEL CORWIN with E, L and R dead: "HOT  CO WIN".
+
+## R3. 42nd Street and Fifth Avenue stores (24 Dec 2026)
+
+| Real | In game | Why |
+|---|---|---|
+| Hotel Commodore, E 42nd St | **Hotel Commodore** | A place; closed in 1976 and no longer trades |
+| Lord & Taylor, 424 Fifth Ave | **Lordling & Tailor** | The name is still a live retail brand |
+| Arnold Constable, Fifth Ave at 40th St | **Arnold Cummerbund & Co.** | A company name; the store was open until March 1975 |
+| Horn & Hardart, W 42nd St | **Hoarder & Hart** | Already ruled (brands.json) |
