@@ -318,6 +318,8 @@ const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && 
  *  vehicle_destroyed: lostCar. essential_died: castDied. timer: outOfTime. spotted: sneaking (main.ts) photographs (photograph) and tails (pursue), as target_lost and caught. tests/missionGate.test.ts holds content to this list. */
 /** a fight or a scene whose people can't be placed: how often to try again, and for how long before the job is called off */
 /** a body takes a while to build on a slow machine: a photo waits this long for its people */
+/** so long the one who was followed has to reach the other before the picture may be taken without that */
+const MEET_S = 60;
 const PHOTO_GIVE_UP_S = 45;
 /** how near a street scene's people the player has to be for it to begin (m) */
 const TALK_M = { foot: 3.2, car: 11, room: 3 } as const; // (6.5 on foot: Mr. Baek talked from behind two passers-by)
@@ -1006,15 +1008,16 @@ export class MissionRuntime {
    * Two men in one picture, and one of them was followed here: he stops where the tail ends, short of the other (M5: Lisle on one corner, Mayhew on
    * the other, 26 m apart, and no picture held both). So he goes up to him, as he came to do.
    */
-  private meet(a: NonNullable<MissionRuntime['active']>, o: Objective) {
-    const me = this.heldAgent; if (!me || a.met || !o.with || (me !== o.with && me !== o.subject)) return;
-    const at = this.host.stagedAt?.(me === o.with ? o.subject! : o.with), s = this.host.agentState?.(); if (!at || !s || s === 'failed') return;
-    const dx = s.x - at.x, dz = s.z - at.z, d = Math.hypot(dx, dz); a.met = d < 3 || !!this.host.agentWalk?.(at.x + (dx / d) * 1.4, at.z + (dz / d) * 1.4);
+  private meet(a: NonNullable<MissionRuntime['active']>, o: Objective): boolean {
+    const me = this.heldAgent; if (!me || !o.with || (me !== o.with && me !== o.subject)) return true;
+    const at = this.host.stagedAt?.(me === o.with ? o.subject! : o.with), s = this.host.agentState?.(); if (!this.host.agentWalk || !s || s === 'failed') return true; if (!at) return false;
+    const dx = s.x - at.x, dz = s.z - at.z, d = Math.hypot(dx, dz); if (d < 4) return true;
+    a.met ||= !!this.host.agentWalk(at.x + (dx / d) * 1.4, at.z + (dz / d) * 1.4); return false;
   }
   /** A photo objective: done when the picture is taken. Its people can't be brought: called off, as a fight is. An optional
    *  one the player walks away from is let go, without what the picture would have brought. */
   private photograph(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number }) {
-    this.meet(a, o);
+    if (!this.meet(a, o) && a.t < MEET_S) return; // the picture is of the two together: no shutter while he is still on his way across the avenue
     if (!a.photoLive) {
       if (a.spawnT === undefined || this.retryDue(a)) {
         a.spawnT ??= a.t + SPAWN_RETRY_S;
