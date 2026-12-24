@@ -540,6 +540,8 @@ async function main() {
     people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
   const nearMark = (why: string) => { const n = nearStreet.last; loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
+  const ROOM_CARD_MS = 30_000; let roomT0 = 0;
+  const floorUnder = (y: number) => physics.ray(player.pos.x, y + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null;
   const castReady = () => {
     const built = !!chars && !(body instanceof StandInBody), lead = built && leadCompiled;
     castMark('factory', !!chars); castMark('lead-built', built); castMark('lead-drawn', lead); castMark('cast-heads', castHeads);
@@ -568,7 +570,10 @@ async function main() {
     if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
     if (lead) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
     const ready0 = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
-    const ready = ready0 && nearStreet.done(); if (ready) nearMark('at the card');
+    // a save made upstairs or in a cellar: the card stays until that room is there (M17, M22: Continue in Nick's office opened on the bare city, seventy meters up). 30 s at most
+    const upstairs = landY !== null && Math.abs(landY - surfaceAt(player.pos.x, player.pos.z)) > 1.5;
+    if (!upstairs || !ready0) roomT0 = now; const roomed = !upstairs || floorUnder(landY!) || now - roomT0 > ROOM_CARD_MS;
+    const ready = ready0 && roomed && nearStreet.done(); if (ready) nearMark('at the card');
     if (!castPollT0) castPollT0 = now;
     if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold (load, respawn) gets its own budget
     else if (now - castLogT > 5000) {
@@ -2215,7 +2220,7 @@ async function main() {
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
       // a save made indoors stands on the room's floor, which comes after the street's: released early he fell through to the ground below
       // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
-      const landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (ready && (landT += dt) > 4);
+      const landed = landY === null || floorUnder(landY) || (ready && (landT += dt) > 4);
       if ((ready && landed) || lost) {
         // saved under the street, with no floor there (a save from when he could sink into it): on top of it, or he is stuck in the ground for good
         const g = player.pos, sunk = landY !== null && landT > 4 && !interiors?.inside(g.x, g.y, g.z) && g.y < surfaceAt(g.x, g.z) - 0.4; if (sunk) { player.teleport(g.x, surfaceAt(g.x, g.z) + 0.02, g.z, player.heading); orbit.snap(player.pos, player.heading); }
