@@ -3,6 +3,7 @@
  * props per actor, resolved at any time t into an ActorFrame. Pure and deterministic (no three.js, no DOM),
  * so the ?cine= tool scrubs to the same pose every time, and unit-tested.
  */
+import { act, nodAt } from './acting';
 import type { ActorKey, V3 } from './schema';
 
 export type Layer = 'full' | 'upper' | 'additive';
@@ -60,10 +61,14 @@ type Abs<T> = T & { abs: number };
 interface Collected {
   clips: Abs<ClipKey>[]; look: Abs<LookKey>[]; ik: Abs<IkKey>[]; expr: Abs<ExprKey>[]; props: Abs<PropKey>[];
   visemes: Abs<VisemeKey>[]; blinks: boolean; any: boolean;
+  /** acting.ts, line by line: its own expression lane, the times the eyes are on the listener, the nods */
+  act: Abs<ExprKey>[]; up: { from: number; to: number; who: string }[]; nods: [number, number][];
 }
 
-export interface SpokenLine { t0: number; t1: number; ref: string; text: string; speakerId?: string; shot: string }
+export interface SpokenLine { t0: number; t1: number; ref: string; text: string; speakerId?: string; shot: string; emotion?: string }
 
+/** ?noacting: only what the scenes key by hand */
+const NO_ACT = typeof location !== 'undefined' && location.search.includes('noacting');
 /**
  * Collects every actor's tracks across shots in absolute time (blocking and performance carry over cuts, like
  * the root keys), then resolves frames. `lipsync(ref)` returns a line's viseme file ([t, v, w] from line start)
@@ -90,16 +95,23 @@ export class Performance {
             const vs = lipsync(l.ref) ?? estimateVisemes(l.text, l.t1 - l.t0);
             for (const [t, vv, w] of vs) c.visemes.push({ t, v: vv, w, abs: l.t0 + t });
             c.visemes.push({ t: l.t1 - l.t0, v: 'sil', w: 1, abs: l.t1 });
+            if (NO_ACT) continue;
+            const A = act(l.text, l.emotion, l.t1 - l.t0, vs.filter((k, i) => k[1] === 'sil' && i > 0 && i < vs.length - 1).map((k) => k[0]));
+            for (const [t, name, w, blend] of A.expr) c.act.push({ t, name, w, blend, abs: l.t0 + t } as Abs<ExprKey>);
+            for (const [t, d] of A.nod) c.nods.push([l.t0 + t, d]);
+            // who it is said to: whoever speaks next in this scene, else whoever spoke before
+            const li = lines.indexOf(l), other = [...lines.slice(li + 1), ...lines.slice(0, li).reverse()].find((q) => q.speakerId && !speaks(id, q)), who = other && Object.keys(s.actors ?? {}).find((k) => k !== id && speaks(k, other));
+            if (who) for (const [from, to] of A.up) c.up.push({ from: l.t0 + from, to: l.t0 + to, who });
           }
         }
       }
     });
-    for (const c of this.by.values()) for (const k of ['clips', 'look', 'ik', 'expr', 'props', 'visemes'] as const) (c[k] as { abs: number }[]).sort((a, b) => a.abs - b.abs);
+    for (const c of this.by.values()) for (const k of ['clips', 'look', 'ik', 'expr', 'props', 'visemes', 'act'] as const) (c[k] as { abs: number }[]).sort((a, b) => a.abs - b.abs);
   }
 
   private get(id: string): Collected {
     let c = this.by.get(id);
-    if (!c) this.by.set(id, (c = { clips: [], look: [], ik: [], expr: [], props: [], visemes: [], blinks: true, any: false }));
+    if (!c) this.by.set(id, (c = { clips: [], look: [], ik: [], expr: [], props: [], visemes: [], blinks: true, any: false, act: [], up: [], nods: [] }));
     return c;
   }
 
@@ -108,20 +120,34 @@ export class Performance {
   /** Keys per lane for the tool's timeline. */
   lanes(id: string) { const c = this.by.get(id); return c ? { clips: c.clips, look: c.look, ik: c.ik, expr: c.expr, props: c.props, lips: c.visemes } : null; }
 
+  /** the keyed look; when that is a fixed point (the work in hand), the eyes come up to the listener for the phrases meant for them */
+  private look(c: Collected, id: string, t: number, world: PerfWorld): ActorFrame['look'] {
+    const r = resolveAim(c.look, t, (k) => resolveTarget(k.at, t, id, world)); if (!r.at) return r;
+    let i = -1; for (let j = 0; j < c.look.length && c.look[j].abs <= t; j++) i = j;
+    if (i >= 0 && Array.isArray(c.look[i].at)) for (const u of c.up) {
+      const w = Math.min(1, Math.max(0, (t - u.from) / 0.16), Math.max(0, (u.to + 0.22 - t) / 0.22)); if (!(w > 0) || t < u.from) continue;
+      const p = resolveTarget({ actor: u.who }, t, id, world); if (p) { const e = w * w * (3 - 2 * w); r.at = [0, 1, 2].map((a) => r.at![a] + (p[a] - r.at![a]) * e) as V3; r.weight = Math.max(r.weight, e); } break;
+    }
+    const n = r.weight > 0.98 ? nodAt(c.nods, t) : 0; if (n) r.at = [r.at[0], r.at[1] - n * Math.hypot(...[0, 2].map((a) => r.at![a] - (world.rootOf(id, t)?.[a ? 'z' : 'x'] ?? r.at![a]))) / 0.6, r.at[2]]; return r;
+  }
+
   frame(id: string, t: number, root: ActorFrame['root'], world: PerfWorld): ActorFrame {
     const c = this.get(id);
     return {
       root,
       clips: resolveClips(c.clips, t, world),
-      look: resolveAim(c.look, t, (k) => resolveTarget(k.at, t, id, world)),
+      look: this.look(c, id, t, world),
       ik: resolveIk(c.ik, t, id, world),
-      expr: resolveExpr(c.expr, t),
+      expr: over(resolveExpr(c.expr, t), resolveExpr(c.act, t)),
       visemes: resolveVisemes(c.visemes, t),
       props: resolveProps(c.props, t),
       blinks: c.blinks,
     };
   }
 }
+
+/** the hand-keyed face and the acted one: the stronger of the two for each expression */
+function over(a: Record<string, number>, b: Record<string, number>): Record<string, number> { for (const k in b) a[k] = Math.max(a[k] ?? 0, b[k]); return a; }
 
 const ramp = (t: number, abs: number, blend = 0.3) => (blend <= 0 ? (t >= abs ? 1 : 0) : Math.min(1, Math.max(0, (t - abs) / blend)));
 
