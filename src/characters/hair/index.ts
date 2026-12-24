@@ -63,7 +63,7 @@ function mesh2(m: THREE.SkinnedMesh, o: HairOpts): THREE.SkinnedMesh {
 export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts): Generator<void, { meshes: THREE.SkinnedMesh[]; view: (renderer: unknown, camera: THREE.Camera) => void }> {
   const sc = new Scalp(head); yield;
   const st = STYLES[sheet.style](); if (sheet.front) st.front = (st.front ?? 0) + sheet.front;
-  const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3() };
+  const look: HairLook = { color: lin(sheet.color), greyColor: lin(sheet.greyColor ?? '#b4b0aa'), look: new THREE.Vector4(sheet.grey ?? 0, sheet.shine ?? st.shine, st.coil, sheet.temples ?? 0), sway: new THREE.Vector3(), turn: new THREE.Vector3(), pivot: new THREE.Vector3() };
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
   for (const detail of low ? DETAIL_LOW : DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }
   // shadows never come from the close-up hair: the 3 m version casts them, from far off the far one
@@ -71,17 +71,25 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
   let level = only ? +only : 0; const show = () => { meshes.forEach((m, i) => { m.visible = i === level; }); caster[0].visible = level < 2; caster[1].visible = level >= 2; }; show();
   // the tips trail the head: a damped spring on where the head bone was, in the mesh's own axes
   const bone = o.skeleton.bones[o.headJ], now = new THREE.Vector3(), lag = new THREE.Vector3(), vel = new THREE.Vector3(), f = new THREE.Vector3(), inv = new THREE.Matrix4(), max = (st.sway ?? 0) / 1000; let t0 = -1;
+  // turning: a second damped spring on which way the head faces (about 2 swings a second, dying out in one or two)
+  const qN = new THREE.Quaternion(), qL = new THREE.Quaternion(), dq = new THREE.Quaternion(), om = new THREE.Vector3(), er = new THREE.Vector3(), ax = new THREE.Vector3(), TK = 170, TC = 9.5;
+  const angle = (a: THREE.Quaternion, b: THREE.Quaternion, out: THREE.Vector3) => { dq.copy(a).multiply(ax2.copy(b).invert()); if (dq.w < 0) dq.set(-dq.x, -dq.y, -dq.z, -dq.w); const h = Math.hypot(dq.x, dq.y, dq.z), k = h > 1e-7 ? (2 * Math.atan2(h, dq.w)) / h : 2; return out.set(dq.x * k, dq.y * k, dq.z * k); }, ax2 = new THREE.Quaternion();
   const view = (renderer: unknown, camera: THREE.Camera) => {
     const cam = camera as THREE.PerspectiveCamera; if (!cam.isPerspectiveCamera) return; // (shadow cameras)
     const t = clock(), dt = Math.min(0.05, t - t0); if (dt < 0.002) return;
     now.setFromMatrixPosition(bone.matrixWorld);
     const h = (renderer as { domElement?: HTMLCanvasElement }).domElement?.height || 1080, mpp = (now.distanceTo(f.setFromMatrixPosition(cam.matrixWorld)) * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / (h * (cam.zoom || 1));
     if (!only) { const want = mpp < SWITCH[0] ? 0 : mpp < SWITCH[1] ? 1 : mpp < SWITCH[2] ? 2 : 3, edge = SWITCH[want > level ? want - 1 : want]; if (want !== level && Math.abs(mpp - edge) > edge * 0.08) { level = want; show(); } }
-    if (!max || level >= 2) { t0 = t; return; }
-    if (t0 < 0 || t - t0 > 0.4 || lag.distanceTo(now) > 0.5) { lag.copy(now); vel.set(0, 0, 0); }
-    else for (let k = 0; k < 2; k++) { const s = dt / 2; f.copy(now).sub(lag).multiplyScalar(420).addScaledVector(vel, -16); vel.addScaledVector(f, s); lag.addScaledVector(vel, s); }
+    qN.setFromRotationMatrix(bone.matrixWorld);
+    if (!max || level >= 2) { t0 = t; qL.copy(qN); om.set(0, 0, 0); look.sway.set(0, 0, 0); look.turn.set(0, 0, 0); return; }
+    if (t0 < 0 || t - t0 > 0.4 || lag.distanceTo(now) > 0.5) { lag.copy(now); vel.set(0, 0, 0); qL.copy(qN); om.set(0, 0, 0); }
+    else for (let k = 0; k < 4; k++) { const s = dt / 4; f.copy(now).sub(lag).multiplyScalar(420).addScaledVector(vel, -16); vel.addScaledVector(f, s); lag.addScaledVector(vel, s);
+      angle(qN, qL, er); om.addScaledVector(er, TK * s).addScaledVector(om, -TC * s); const w = om.length() * s; if (w > 1e-6) qL.premultiply(dq.setFromAxisAngle(ax.copy(om).normalize(), w)); }
     t0 = t; f.copy(lag).sub(now).multiplyScalar(0.35); const l = f.length(); if (l > max) f.multiplyScalar(max / l);
     look.sway.copy(f).transformDirection(inv.copy(meshes[0].matrixWorld).invert()).multiplyScalar(Math.min(l, max));
+    // the hair is behind the head by `er`: that arc, at 10 cm from the neck's axis, no longer than the cut allows
+    angle(qL, qN, er); const arc = er.length() * 0.1; if (arc > max) er.multiplyScalar(max / arc);
+    const e1 = er.length(); look.turn.copy(er); if (e1 > 1e-6) look.turn.transformDirection(inv).multiplyScalar(e1); look.pivot.copy(now).applyMatrix4(inv);
   };
   return { meshes: [...meshes, ...caster], view };
 }

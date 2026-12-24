@@ -10,7 +10,7 @@ import { Scalp, type V3, type Hairline, sub, dot, cross, norm, mad, clamp, smoot
 export interface Part { x: number; back: number }
 /** the nearest point of a parting, and how far off it a spot is, mm (signed: + on the broad side) */
 export function toPart(d: V3, p: Part): { q: V3; mm: number; along: number } {
-  const z = clamp(d[2], p.back, 0.86), x = p.x * (1 + 0.05 * Math.sin(z * 5 + 1) + 0.012 * Math.sin(z * 31)), y = Math.sqrt(Math.max(0.05, 1 - x * x - z * z)), q = norm([x, y, z]), a = Math.acos(clamp(dot(q, d), -1, 1)) * 88;
+  const z = clamp(d[2], p.back, 0.86), x = p.x * (1 + 0.05 * Math.sin(z * 5 + 1) + 0.02 * Math.sin(z * 13 + 2) + 0.012 * Math.sin(z * 31)), y = Math.sqrt(Math.max(0.05, 1 - x * x - z * z)), q = norm([x, y, z]), a = Math.acos(clamp(dot(q, d), -1, 1)) * 88;
   return { q, mm: a * (d[0] < q[0] === p.x > 0 ? 1 : -1), along: clamp((d[2] - p.back) / 0.12) };
 }
 export interface Spot { d: V3; /** mm inside the hairline */ inside: number; /** degrees from the front */ az: number; /** mm above the eyes */ up: number; /** 0..1 */ rnd: number }
@@ -24,11 +24,12 @@ export interface Layer {
   /** 0 deep in the hair .. 1 its surface: shading */ depth?: [number, number]; /** tips drop toward the head, 0..1 */ tuck?: number; /** lies over the ear */ over?: boolean;
   /** roots spread this far (mm) outside the hairline */ edge?: number;
   /** kept however far away the detail drops */ core?: boolean;
-  /** fine single hairs (the hairline): part cover instead of a cut-out edge */ soft?: boolean; /** half as strong: the haze */ faint?: boolean;
+  /** fine single hairs (the hairline): part cover instead of a cut-out edge */ soft?: boolean; /** half as strong: the haze */ faint?: boolean; /** thins toward the edge: lighter hairs nearer the skin */ rim?: boolean;
 }
 export interface Style {
   line: Hairline; /** raises (+) or lowers the whole front, mm */ front?: number;
   /** comb direction at a spot (any vector: it is laid onto the scalp) */ flow: (s: Spot, sc: Scalp) => V3;
+  /** where the haircut's own edge is, mm inside it, if not the hairline (a bald crown's rim) */ bound?: (s: Spot) => number;
   /** height multiplier over the head */ vol?: (s: Spot) => number; /** length multiplier */ len?: (s: Spot) => number;
   /** scalp tone's cover, 0..1 */ cap: (s: Spot) => number; capH?: number;
   part?: Part; layers: Layer[]; /** 0 dry .. 1 pomade */ shine: number; /** 0 straight .. 1 tight coil: the highlight breaks up */ coil: number; /** how far the tips may trail the head, mm */ sway?: number;
@@ -62,7 +63,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
     const E = detail > 0.5 ? 36 : speck ? 6 : far ? 11 : 16, R = detail > 0.5 ? 60 : speck ? 10 : far ? 18 : 28, id = new Int32Array((E + 1) * (R + 1)).fill(-1), cov: number[] = [];
     for (let e = 0; e <= E; e++) for (let a = 0; a <= R; a++) {
       const el = Math.PI / 2 - (e / E) * 2.62, az = (a / R) * 2 * Math.PI, d: V3 = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], s = spot(d);
-      const cv = s.inside > (far ? -8 : -4) ? clamp(st.cap(s)) * (far ? smooth(-7, 5, s.inside) : smooth(5 + 3 * field(d, 14, 3), 21 + 3 * field(d, 22, 5), s.inside)) : 0;
+      const cv = s.inside > (far ? -8 : -4) ? clamp(st.cap(s)) * (far ? smooth(-7, 5, s.inside) : 1 - (1 - smooth(1 + 3 * field(d, 14, 3), 31 + 3 * field(d, 22, 5), st.bound ? Math.min(s.inside, st.bound(s)) : s.inside)) ** 2) : 0;
       cov[e * (R + 1) + a] = cv; if (s.inside < -14) continue;
       id[e * (R + 1) + a] = P.length / 3; const p = sc.point(d, ((st.capH ?? 0.9) + hi * 1.05 * (st.vol?.(s) ?? 1)) * mm), n = sc.normal(d), f = norm(mad(st.flow(s, sc), n, -dot(st.flow(s, sc), n)));
       P.push(...p); Nn.push(...n); T.push(...f); { const pt = !far && st.part && d[1] > 0 ? toPart(d, st.part) : null; UV.push(pt ? clamp(0.5 + pt.mm / 100) : 1, pt ? pt.along : 0); } A.push(cv, 0, 0.5, 1);
@@ -80,10 +81,12 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       const y = 1 - (k + rnd()) / n * 1.82, rr = Math.sqrt(Math.max(0, 1 - y * y)), g = k * 2.399963 + turn; const j = 1.6 / Math.sqrt(n);
       const d0 = norm([Math.cos(g) * rr + (rnd() - 0.5) * j, y + (rnd() - 0.5) * j, Math.sin(g) * rr + (rnd() - 0.5) * j]), s = spot(d0); s.rnd = rnd();
       if (s.inside < -(L.edge ?? 0) + 2.2 * field(d0, 16, 7) || (L.where && rnd() > L.where(s))) continue;
-      const len = rg(L.len) * (st.len?.(s) ?? 1), H = rg(L.h) * (st.vol?.(s) ?? 1), w = rg(L.w) * wide * mm, tile = L.tiles[Math.floor(rnd() * L.tiles.length)], cr = rnd(), dep = rg(L.depth ?? [0.5, 1]);
+      const len = rg(L.len) * (st.len?.(s) ?? 1), H = rg(L.h) * (st.vol?.(s) ?? 1), edge0 = st.bound ? Math.min(s.inside, st.bound(s)) : s.inside,
+        // locks grow narrower toward the edge: no block of hair starts there
+        w = rg(L.w) * wide * mm * (L.soft ? 1 : 0.42 + 0.58 * smooth(6, 26, edge0)), tile = L.tiles[Math.floor(rnd() * L.tiles.length)], cr = rnd(), dep = rg(L.depth ?? [0.5, 1]);
       // the comb direction, turned a little for this card (a slow drift neighbours share, and its own)
-      const drift = (L.jit ?? 0.12) * (1.1 * field(d0, 7, 11) + 0.9 * (rnd() - 0.5) * 2), past = L.past ?? 4, stand = L.stand ?? 0;
-      let p = sc.point(d0, 0.3 * mm, L.over), sN = segs, step = (len / segs) * mm; const pts: V3[] = [p], nor: V3[] = [], tan: V3[] = []; let dir: V3 | null = null;
+      const drift = (L.jit ?? 0.12) * (1.1 * field(d0, 7, 11) + 0.9 * (rnd() - 0.5) * 2), past = L.past ?? 4, stand = L.stand ?? 0, lie = L.soft ? (st.capH ?? 0.9) + 0.25 : 0.3; // (single hairs lie over the scalp's tone, root and all)
+      let p = sc.point(d0, lie * mm, L.over), sN = segs, step = (len / segs) * mm; const pts: V3[] = [p], nor: V3[] = [], tan: V3[] = []; let dir: V3 | null = null;
       for (let i = 0; i < sN; i++) {
         const d = sc.dir(p), rHere = sc.r(d, L.over), q = spot(d), N = sc.normal(d, L.over); let f = st.flow(q, sc); f = norm(mad(f, N, -dot(f, N)));
         const c = Math.cos(drift), sn = Math.sin(drift), x = cross(N, f); f = norm([f[0] * c + x[0] * sn, f[1] * c + x[1] * sn, f[2] * c + x[2] * sn]);
@@ -91,7 +94,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
         nor.push(N); tan.push(f);
         if (stand > 0) { const up = stand * (1 - 0.35 * t1); p = mad(p, norm([f[0] * (1 - up) + N[0] * up, f[1] * (1 - up) + N[1] * up, f[2] * (1 - up) + N[2] * up]), step); }
         else {
-          const m = mad(p, f, step), dm = sc.dir(m), hh = H * smooth(0, 0.32, t1) * (1 - (L.tuck ?? 0.35) * t1 * t1) + 0.4;
+          const m = mad(p, f, step), dm = sc.dir(m), hh = H * smooth(0, 0.32, t1) * (1 - (L.tuck ?? 0.35) * t1 * t1) + lie + 0.1;
           // it ends where the haircut does
           if (sc.inside(dm) < -past && i >= 1) { sN = i; break; }
           // over the rim of an ear it bridges the step, as hair does, instead of folding down it
@@ -103,6 +106,10 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       const M = pts.length, base = P.length / 3, roll = (rnd() - 0.5) * 0.7, col = tile % 8, row = tile >> 3, flip = rnd() < 0.5;
       // the cropped tiles are short strands all over: a short card takes a piece in proportion, not the whole length squeezed
       const span = tile >= 14 ? clamp(len * mm / w / 4, 0.05, 1) : 1, v0 = (1 - span) * rnd();
+      // how a card meets the skin. Single hairs: 0.2 (strong) .. 0.4 (faint), weaker the nearer the edge. Locks: 0 .. 0.1, how far their roots
+      // break up into single hairs (near the edge or a parting no lock starts whole)
+      const ed = edge0, pt = st.part && d0[1] > 0 ? toPart(d0, st.part) : null, pm = pt ? lerp(99, Math.abs(pt.mm), pt.along) : 99;
+      const mark = L.soft ? 0.4 - 0.2 * (L.faint ? 0.45 : L.rim ? 0.35 + 0.65 * smooth(-3, 15, Math.min(ed, pm + 9)) : 1) : 0.1 * Math.max(smooth(30, 12, ed), smooth(14, 3, pm));
       const R0 = L.ring ? rg(L.ring.r) * mm : 0, turns = L.ring ? len / rg(L.ring.pitch) : 0, ph0 = L.ring ? rnd() * 6.283 : 0, hand = rnd() < 0.5 ? -1 : 1;
       const wph = L.wave ? field(d0, 5, 23) * 3 : 0, cs: V3[] = [], ns: V3[] = [];
       for (let i = 0; i < M; i++) {
@@ -118,7 +125,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
         const hw = w * 0.5 * (0.72 + 0.28 * smooth(0, 0.2, t)) * (1 - 0.45 * t * t), V0 = sc.dir(cs[i]);
         // lit as part of a rounded lock on a rounded head, not as a flat card
         N = norm(mad(N, V0, stand > 0.3 ? 2.2 : R0 ? 0.55 : 2));
-        for (const e of [-1, 1]) { P.push(...mad(cs[i], S, hw * e)); Nn.push(...norm(mad(N, S, (R0 ? 0.42 : 0.2) * e))); T.push(...F); const u = (flip ? -e : e) * 0.47 + 0.5; UV.push((col + u) / 8, 1 - (row + clamp(v0 + span * t, 0.004, 0.992)) / 2); A.push(t, dep, cr, L.soft ? (L.faint ? 0.35 : 0.25) : 0); }
+        for (const e of [-1, 1]) { P.push(...mad(cs[i], S, hw * e)); Nn.push(...norm(mad(N, S, (R0 ? 0.42 : 0.2) * e))); T.push(...F); const u = (flip ? -e : e) * 0.47 + 0.5; UV.push((col + u) / 8, 1 - (row + clamp(v0 + span * t, 0.004, 0.992)) / 2); A.push(t, dep, cr, mark); }
         if (i) { const b = base + i * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); }
       }
       card++;

@@ -78,9 +78,21 @@ async function shot(o: any) {
   return res;
 }
 /** one frame of tools/hair/film.ts: the person in play since /shot walks toward the lens, stops and looks round, on the film's clock */
-async function film(o: { i: number; t: number; dt: number; file: string }) {
-  await page.evaluate(async (o) => {
+async function film(o: { i: number; t: number; dt: number; file: string; shake?: boolean; still?: boolean }) {
+  const lag = await page.evaluate(async (o) => {
     const W = window as any, T = W.T, A = T.host.actors, F = W.__film, V = 1.25, t = o.t, ch = A.body?.('face');
+    if (o.shake) {
+      // a head shaken "no": the head bone turned 32 degrees either way, 1.4 times a second, from 0.4 s to 2.6 s, then still
+      const yaw = Math.atan2(F.dir[0], F.dir[1]), [x, , z] = F.at, hy = F.head[1], amp = Math.min(1, Math.max(0, (t - 0.4) * 5)) * Math.min(1, Math.max(0, (2.6 - t) * 8)), a = amp * 0.56 * Math.sin((t - 0.4) * 1.4 * 2 * Math.PI);
+      ch.object.position.set(x, F.at[1], z); ch.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' }); ch.lookAt(new T.THREE.Vector3(x + F.dir[0] * 3, hy, z + F.dir[1] * 3)); W.__filmTime = t; ch.update(o.dt);
+      let hair: any; ch.object.traverse((m: any) => { if (m.name === 'hairGroom') hair = m; }); const bone = hair.skeleton.bones.find((b: any) => /head/i.test(b.name)); ch.object.updateMatrixWorld(true);
+      const up = new T.THREE.Vector3(0, 1, 0).applyQuaternion(bone.parent.getWorldQuaternion(new T.THREE.Quaternion()).invert()); bone.quaternion.premultiply(new T.THREE.Quaternion().setFromAxisAngle(up, a)); ch.object.updateMatrixWorld(true);
+      const ca = yaw + 0.3; W.__fov = 18; T.camera.updateProjectionMatrix(); T.setCamera(x + F.dir[0] * 0.08 + Math.sin(ca) * 1.3, hy + 0.07, z + F.dir[1] * 0.08 + Math.cos(ca) * 1.3, (ca * 180) / Math.PI, 0); await W.frames(1);
+      // how far the tips are from where the head alone would carry them, mm (the vertex shader's own sum, over the top layers' tips)
+      const L = hair.userData.hair, P = hair.geometry.attributes.position, H = hair.geometry.attributes.hA, p = new T.THREE.Vector3(), all: number[] = []; if (o.still) { L.sway.set(0, 0, 0); L.turn.set(0, 0, 0); }
+      for (let v = 0; v < P.count; v += 3) { if (H.getX(v) < 0.95 || H.getW(v) > 0.12) continue; hair.getVertexPosition(v, p); const d = L.turn.clone().cross(p.sub(L.pivot)).add(L.sway).multiplyScalar(H.getY(v) * 0.75 + 0.25); all.push(d.length() * 1000); }
+      all.sort((q, w) => q - w); return { deg: +((a * 180) / Math.PI).toFixed(1), mid: +(all[all.length >> 1] ?? 0).toFixed(1), max: +(all[all.length - 1] ?? 0).toFixed(1), visible: hair.visible };
+    }
     const gone = t < 4 ? V * t : V * (4 + Math.min(0.5, t - 4) * (1 - Math.min(0.5, t - 4))), v = t < 4 ? V : Math.max(0, V * (1 - (t - 4) / 0.5));
     // it starts 5 m back and ends on the mark; the lens stays 1.5 m before the face, a little to one side
     const total = V * 4.25, k = gone - total, x = F.at[0] + F.dir[0] * k, z = F.at[2] + F.dir[1] * k, yaw = Math.atan2(F.dir[0], F.dir[1]);
@@ -90,7 +102,7 @@ async function film(o: { i: number; t: number; dt: number; file: string }) {
     const ca = yaw + 0.55, cx = x + F.dir[0] * 0.08 + Math.sin(ca) * 1.45, cz = z + F.dir[1] * 0.08 + Math.cos(ca) * 1.45; W.__fov = 22; T.camera.updateProjectionMatrix();
     T.setCamera(cx, hy + 0.05, cz, (ca * 180) / Math.PI, 0); await W.frames(1);
   }, o);
-  await page.screenshot({ path: o.file, type: 'jpeg', quality: 92, timeout: 300000 }); return 'ok';
+  await page.screenshot({ path: o.file, type: 'jpeg', quality: 92, timeout: 300000 }); return lag ?? 'ok';
 }
 let q: Promise<unknown> = Promise.resolve();
 http.createServer((req, rs) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { q = q.then(async () => {

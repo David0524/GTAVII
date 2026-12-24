@@ -1,8 +1,8 @@
 """The hair atlas every groom shares (our own procedural work, no source images).
     python3 -I tools/hair/atlas.py public/characters/hair_atlas.webp [preview.png]
 1024 x 1024, 8 columns x 2 rows of 128 x 512 tiles, root at the top, tip at the bottom:
-  row 0  0-1 dense straight, 2-3 medium, 4 sparse, 5 fine short wisps, 6-7 locks that gather to a point
-  row 1  0-1 dense tight coils, 2-3 open coil tufts, 4-5 loose curl, 6-7 cropped hair (short strands all over)
+  row 0  0-1 dense straight, 2-3 medium, 4 sparse, 5 separate tapering hairs (the hairline), 6-7 locks that gather to a point
+  row 1  0-1 dense tight coils, 2-3 open coil tufts, 4-5 loose curl, 6 cropped hair (short strands all over), 7 separate small curls
 R per-strand tone, G depth inside the card (0 underneath .. 1 on top), B a second per-strand random (grey strands, highlight
 shift), A coverage. RGB is spread under the empty texels so the mips stay clean. Drawn at 4x and box-filtered.
 """
@@ -78,6 +78,26 @@ def coil(count, rad, pitch, w=(.8, 1.5), edge=1.0, frizz=1.0):
         for m, dz in ((~f, -.12), (f, .05)): stroke(t, xs[m], np.clip(ys[m], 0, H), wd[m] * .5, z + dz, tone, idn)
     return t
 
+def singles(count=7):
+    """the hairline: a few hairs a card, never a comb: each with its own length, lean and curve, thick at the root and
+    drawn out to nothing"""
+    t = tile()
+    for k in range(count):
+        x0 = (k + .5 + rng.uniform(-.38, .38)) / count * W * .8 + W * .1; y0 = rng.uniform(0, 230); L = rng.uniform(210, 480); y1 = min(H - 4, y0 + L)
+        n = int((y1 - y0) * 2); v = np.linspace(0, 1, n); lean = rng.normal(0, 15); bend = rng.normal(0, 12)
+        xs = np.clip(x0 + lean * v + bend * v ** 2, 5, W - 5)
+        stroke(t, xs, y0 + (y1 - y0) * v, rng.uniform(2.5, 3.8) * (1 - v) ** .75 * np.minimum(1, v * 12 + .5) * .5, .5 + .4 * k / count, rng.beta(2.2, 2.2), rng.uniform())
+    return t
+
+def curls(count=34):
+    """the hairline of coiled hair: separate small curls, half a turn to one and a half, drawn to the scale of the card (not stretched)"""
+    t = tile()
+    for k in range(count):
+        x0, y0 = rng.uniform(16, W - 16), (k + rng.uniform(0, 1)) / count * H; r0 = rng.uniform(7, 14); turns = rng.uniform(.5, 1.5); d = rng.choice([-1, 1]); n = int(turns * 6.283 * r0 * 2.5)
+        v = np.linspace(0, 1, n); a = rng.uniform(0, 6.28) + d * turns * 6.283 * v; rr = r0 * (1 - .55 * v)
+        stroke(t, x0 + rr * np.cos(a) + rng.normal(0, 6) * v, np.clip(y0 + rr * np.sin(a) + rng.normal(0, 6) * v, 0, H - 4), rng.uniform(2.2, 3.4) * (1 - .8 * v) * .5, k / count, rng.beta(2.2, 2.2), rng.uniform())
+    return t
+
 def crop():
     t = tile()
     for k in range(1500):
@@ -86,9 +106,9 @@ def crop():
     return t
 
 JOBS = [[(straight, (300,), dict(w=(.9, 1.8), base=.35)), (straight, (300,), dict(w=(.9, 1.8), amp=(.5, 3.2), base=.35, clumps=7)), (straight, (150,), dict(lo=.4, clumps=6, w=(.9, 1.6))), (straight, (130,), dict(lo=.4, amp=(.6, 3.6), clumps=5, w=(.9, 1.6))),
-         (straight, (16,), dict(w=(1, 1.7), lo=.45, amp=(1, 6), clumps=8)), (straight, (44,), dict(w=(.8, 1.4), lo=.25, amp=(.3, 2), clumps=11)), (straight, (210,), dict(gather=.86, lo=.7, base=.2)), (straight, (150,), dict(gather=.95, lo=.6, amp=(.5, 4), clumps=6))],
+         (straight, (16,), dict(w=(1, 1.7), lo=.45, amp=(1, 6), clumps=8)), (singles, (), {}), (straight, (210,), dict(gather=.86, lo=.7, base=.2)), (straight, (150,), dict(gather=.95, lo=.6, amp=(.5, 4), clumps=6))],
         [(coil, (60, (7, 14), (15, 26)), dict(w=(1.6, 2.8))), (coil, (60, (6, 12), (13, 22)), dict(w=(1.5, 2.6))), (coil, (20, (8, 16), (16, 30)), dict(w=(1.5, 2.6))), (coil, (12, (9, 18), (18, 34)), dict(w=(1.4, 2.4))),
-         (coil, (80, (7, 14), (60, 110)), dict(edge=.6, frizz=.35, w=(1.2, 2.2))), (coil, (34, (8, 16), (60, 120)), dict(edge=.7, frizz=.4, w=(1.2, 2.2))), (crop, (), {}), (crop, (), {})]]
+         (coil, (80, (7, 14), (60, 110)), dict(edge=.6, frizz=.35, w=(1.2, 2.2))), (coil, (34, (8, 16), (60, 120)), dict(edge=.7, frizz=.4, w=(1.2, 2.2))), (crop, (), {}), (curls, (), {})]]
 
 def finish(t):
     f = lambda m: m.reshape(H, SS, W, SS).mean((1, 3))
