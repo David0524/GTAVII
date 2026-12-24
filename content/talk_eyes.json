@@ -2243,6 +2243,7 @@
   "dlg.m07_yes": {
    "to": {
     "l1": "char.teddy_arce",
+    "l1b": "char.teddy_arce",
     "l2": "char.carl_mayhew",
     "l3": "char.teddy_arce",
     "l_photo": "char.carl_mayhew",
@@ -2257,6 +2258,7 @@
   "dlg.m08_rita": {
    "to": {
     "l1": "char.delphine_moore",
+    "l1b": "char.delphine_moore",
     "l2": "char.rita_haines",
     "l3": "char.rita_haines",
     "l4": "char.jimmy_brannock",
@@ -2424,11 +2426,14 @@
     "l1": "char.teddy_arce",
     "l2": "char.ruth_calloway",
     "l3": "char.teddy_arce",
+    "l3b": "char.ruth_calloway",
     "l4": "char.teddy_arce",
     "l5": "char.teddy_arce",
+    "l5b": "char.teddy_arce",
     "l6": "char.teddy_arce",
     "l7": "char.ruth_calloway",
     "l8": "char.teddy_arce",
+    "l8b": "char.teddy_arce",
     "l_wire": "char.ruth_calloway",
     "l_wire2": "char.teddy_arce",
     "l_burn": "char.ruth_calloway",
@@ -2480,6 +2485,7 @@
     "l2": "char.ricky_vail",
     "l3": "char.delphine_moore",
     "l4": "char.ricky_vail",
+    "l4b": "char.delphine_moore",
     "l5": "char.delphine_moore"
    }
   },
@@ -2621,7 +2627,9 @@
     "l2": "char.gordon_whitlock",
     "l3": "char.nick_varelas",
     "l4": "char.nick_varelas",
-    "l5": "char.gordon_whitlock"
+    "l5": "char.gordon_whitlock",
+    "l6": "char.nick_varelas",
+    "l7": "char.gordon_whitlock"
    }
   },
   "dlg.m17_agent": {
@@ -2783,6 +2791,7 @@
     "l1": "char.marjorie_kell",
     "l2": "char.marjorie_kell",
     "l3": "char.nick_varelas",
+    "l3b": "char.nick_varelas",
     "l4": "char.nick_varelas",
     "l5": "char.marjorie_kell",
     "l6": "char.nick_varelas"
@@ -2925,6 +2934,7 @@
     "l1b": "char.teddy_arce",
     "l2b": "char.carl_mayhew",
     "l0": "char.teddy_arce",
+    "l0b": "char.carl_mayhew",
     "l1": "char.teddy_arce",
     "l2": "char.carl_mayhew"
    }
@@ -2982,6 +2992,7 @@
     "l2": "char.augie_lomax",
     "l3": "char.nick_varelas",
     "l4": "char.nick_varelas",
+    "l4a": "char.nick_varelas",
     "l4b": "char.nick_varelas",
     "l5": "char.augie_lomax",
     "l6": "char.nick_varelas",
@@ -3053,6 +3064,8 @@
     "l1": "all",
     "l1b": "npc.firefighter",
     "l2": "all",
+    "l2b": "char.odessa_pruitt",
+    "l2c": "self",
     "l3": "char.teddy_arce",
     "l3b": "char.teddy_arce",
     "l4": "phone",

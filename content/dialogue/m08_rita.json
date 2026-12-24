@@ -9,6 +9,12 @@
       "text": "Sugar, you've been on that stool an hour. Haven't you?"
     },
     {
+      "id": "l1b",
+      "speaker": "char.rita_haines",
+      "emotion": "calm",
+      "text": "Your ashtray's full and your egg's half gone. Look at the mess you made."
+    },
+    {
       "id": "l2",
       "speaker": "char.delphine_moore",
       "emotion": "breathless",

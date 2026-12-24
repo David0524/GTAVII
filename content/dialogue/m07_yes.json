@@ -9,6 +9,12 @@
       "text": "Kid. Sit. Knew you'd come. Nobody says no in July."
     },
     {
+      "id": "l1b",
+      "speaker": "char.carl_mayhew",
+      "emotion": "warm",
+      "text": "Hear that knock? Every third one's on the house. That's church, kid."
+    },
+    {
       "id": "l2",
       "speaker": "char.teddy_arce",
       "emotion": "flat",

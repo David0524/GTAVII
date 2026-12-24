@@ -1,0 +1,26 @@
+{
+  "id": "npc.counterwoman",
+  "behaviour": "loiterer",
+  "palette": [
+    "#E8A0A8",
+    "#FFFFFF"
+  ],
+  "wardrobe": "Adult, 50s: a pink counter uniform, white apron, a pencil in her hair, a coffee pot in one hand.",
+  "props": [],
+  "schedule": [
+    {
+      "from": "09:00",
+      "to": "20:00",
+      "area": "The lunch counter at Mercy's",
+      "activity": "socialize"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Side-activity speaker (N5).",
+  "pronouns": "she"
+}

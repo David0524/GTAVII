@@ -126,6 +126,7 @@ a("npc.wholesaler_gate", "vendor", ["#8B4513", "#F5DEB3"], "Shirt sleeves and ve
 for pid, desc, area, pal in [("npc.club_maid", "Hotel chambermaid's grey uniform and apron; a cardigan after work.", "Hotel Pennsylvania", ["#808080", "#FFFFFF"]),
                              ("npc.club_hatcheck", "Black dress, white collar, a hat-check stub book.", "W 40th St supper clubs", ["#000000", "#FFFFFF"]),
                              ("npc.chop_house_waiter", "Adult, 50s: white jacket, black bow tie, a long apron, a towel over one arm.", "The Iron Gate Chop House", ["#FFFFFF", "#000000"]),
+                             ("npc.counterwoman", "Adult, 50s: a pink counter uniform, white apron, a pencil in her hair, a coffee pot in one hand.", "The lunch counter at Mercy's", ["#E8A0A8", "#FFFFFF"]),
                              ("npc.kafeneio_widow", "Black dress and cardigan, worry beads, a handbag held in both hands.", "Kafeneio Kastoria", ["#000000", "#696969"]),
                              ("npc.parish_priest", "Clerical black, a straw hat, a roof-fund envelope.", "The church on W 31st St", ["#000000", "#FFFFFF"])]:
     a(pid, "loiterer", pal, desc, [], s(("09:00", "20:00", area, "socialize")), 0.0, 0.0, None, scripted=True, note="Side-activity speaker (N5).")
@@ -259,7 +260,7 @@ PRONOUNS = {
            "fashion_photographer", "laundry_customer", "mug_victim", "parish_priest", "plumber_visitor", "proposer",
            "rail_buff", "rental_agent", "served_man", "show_groom", "sign_painter", "stickup_man", "stoop_husband",
            "ticker_editor", "off_duty_cop", "cab_fare_businessman", "firefighter", "penn_porter", "hotel_bellhop", "gc_redcap"],
-    "she": ["chess_shill", "club_hatcheck", "club_maid", "club_newcomer", "club_waitress", "fit_model", "importer",
+    "she": ["chess_shill", "club_hatcheck", "club_maid", "club_newcomer", "club_waitress", "counterwoman", "fit_model", "importer",
             "kafeneio_widow", "laundry_swapper", "librarian", "milliner", "photo_assistant", "process_server", "stoop_wife",
             "film_ad", "first_ad", "window_neighbor"],
     "mixed": ["arcade_patron", "bank_teller", "beat_cop", "brownout_crowd", "cab_driver", "cab_fare_night_worker",

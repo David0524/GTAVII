@@ -105,7 +105,7 @@ F.update({
  "served": [("sign", "Phone booth by the courthouse steps, E 27th St", "A business card wedged in the booth: 'G. PINSKY · PAPERS SERVED · DISCREET'", "engine", "That lady with the envelopes is back. Every barber on Madison's hiding somebody.")],
  "tin_birds": [("prop", "Importers' storefronts, E 31st St", "A window full of wind-up tin birds on wire perches; one still chirping", "interiors", None)],
  "overdue": [("sign", "The library's back steps, E 41st St", "A typed notice in a glass case: 'RARE ATLASES MAY NOT LEAVE THE MAP ROOM'", "engine", None)],
- "strobe_kit": [("sign", "Loft door, W 23rd St & 6th Ave", "A card taped over a buzzer: 'LAZLO STUDIO · 5TH FL · NO DELIVERIES DURING SHOOTS'", "engine", None)],
+ "strobe_kit": [("sign", "Loft door, W 22nd St & 6th Ave", "A card taped over a buzzer: 'LAZLO STUDIO · 5TH FL · NO DELIVERIES DURING SHOOTS'", "engine", None)],
  "ghost_sign": [("sign", "Party wall over the lot, W 25th St & 6th Ave", "The faded ghost of a 1928 wall ad: THOM'S SHOE POLISH, barely readable", "engine", "See that old wall ad? The old fella painted that before the Crash. Still talks about it.")],
  "hat_wind": [("prop", "Millinery showroom windows, W 39th St", "Hats on wooden heads in a row of windows; one head bare", "interiors", None)],
  "lost_shoe": [("sign", "Freight elevator gate, W 37th St & 7th Ave", "A stencilled plate on the gate: 'FREIGHT ONLY · GATE STICKS · LIFT HARD'", "interiors", None)],

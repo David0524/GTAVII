@@ -122,11 +122,14 @@ S("dlg.m12_calloway", "M12 o2. Herald Square lunch counter. Calloway two stools 
   (CAL, "crisp", "Mr. Arce. I've watched you walk past my car four times. Tuna or egg salad?"),
   (T, "flat", "You're the woman in the parked car on Fifth."),
   (CAL, "crisp", "Ruth Calloway. Special Prosecutor's office. Don't look around. Eat."),
+  L("l3b", "npc.counterwoman", "brisk", "He can't eat, hon, he hasn't ordered. Tuna down, hold the lecture!"),
   (CAL, "crisp", "You collect for Carl Mayhew. Mayhew collects for a lieutenant. Who collects for a lawyer."),
   (CAL, "crisp", "I'm not asking you to be brave, Mr. Arce. I'm asking you to be audible."),
+  L("l5b", "npc.counterwoman", "warm", "Coffee? Don't get up. You weren't going to."),
   (CAL, "crisp", "Wear a wire on your rounds. Your record goes away. And I protect you."),
   (T, "flat", "Protect me how long?"),
   (CAL, "evasive", "As long as it takes."),
+  L("l8b", "npc.counterwoman", "dry", "That's what they told me about this job. Pickle?"),
   C(ch("Wear the wire.", "l_wire", confirm="This choice can't be undone.",
        setFlags=["flag.branch_a_wire"], setRelationships=r((T, CAL, 2), (T, NAV, 1))),
     ch("Burn it. I'm not a rat.", "l_burn", confirm="This choice can't be undone.",
@@ -163,6 +166,7 @@ S("dlg.m13_ricky", "M13 o5. Bryant Park, west terrace, rain on the leaves. Ricky
   (D, "gentle", "Who do you talk to, Ricky? Names. One at a time. I'll keep the count."),
   (RIC, "jittery", "The big one. Sneakers. He wants to know where the women keep their money."),
   (D, "cold", "And you told him. Lord, Ricky."),
+  L("l4b", RIC, "jittery", "See the library? Cleaners do the top row last. It goes dark, he comes."),
   (RIC, "ashamed", "Not yet. I'm not a rat. I'm a guy with a calendar. Here comes his boss now. Hide."))
 S("dlg.m13_rita_prints", "M13 o8. Rita's bar after close. Prints laid out on the bar under a lamp.",
   (RIT, "low", "Brannock with his hand out. Wurtz with the park dealer. You've got a file, sugar."),
@@ -240,7 +244,9 @@ S("dlg.m16_whitlock", "M16 o2. Ashgrove Trust, corner office. Whitlock taps a pe
   (N, "charming", "Gordon. Love is seasonal. Fur is seasonal. October, you'll love me again."),
   (WHI, "smooth", "We're not calling the loan. We're inviting it home. By September."),
   (WHI, "cool", "And Nick? Someone suggested your vault is… popular collateral. Rumors."),
-  (N, "cold", "Rumors from a man in a white suit, I'd guess."))
+  (N, "cold", "Rumors from a man in a white suit, I'd guess."),
+  L("l6", WHI, "smooth", "Take a toaster on your way out. They're for new accounts, but take one."),
+  L("l7", N, "dry", "I come for bread, Gordon. You give me the toaster."))
 S("dlg.m16_kallis", "M16 o4. Kallis Fur Salon. Kallis pours two coffees. Neither drinks.",
   (KAL, "courtly", "Niko. I offer you a fair price. Fair for July."),
   (N, "proud", "You want my firm for the price of a winter coat."),
@@ -394,6 +400,7 @@ S("dlg.m20_marjorie", "M20 o4. After the meeting. Marjorie leaves the ledger ope
   (N, "inner", "My name. My name. My name. Howard writes a beautiful hand."),
   (N, "inner", "And the first page. October 1971. 'Consideration, case 71-4402. C.M.'"),
   (MAR, "flat", "Mr. Lisle is in conference. Mr. Lisle is always in conference."),
+  L("l3b", MAR, "flat", "I put his letters in that mail chute every day at five. I watch them fall."),
   (MAR, "low", "I typed every word of it, Mr. Varelas. Nobody ever asks the typist."),
   (N, "quiet", "Miss Kell. I'm asking."),
   (MAR, "low", "Carbons. Nothing in this office happens only once. Good afternoon."))
