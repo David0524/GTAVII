@@ -141,3 +141,11 @@ Software figures, not a real card. High is well under a quarter. Ultra's graphic
 ## Where the main thread started: 6d3aa28f, the build the 15x goal was set on (High, WebGPU, base-6d3-webgpu)
 Loop 18.9 / 17.2 / 16.9 ms in the three views (start 14:00, 22:00, Herald Sq), against 19.1 / 16.6 / 14.8 on 6037f1df and 15.8 / 13.4 / 10.5 with vehicles' new cars (means of two runs). **So on High the main thread is about where it started, and vehicles' cars are the first clear step down.** Different runs, not interleaved; spread up to a third.
 
+
+## Page memory on long trips (mission play, M3, 12-24): no leak in the game found so far
+a368d8d9, WebGL2, Low, dpr 0.5, SwiftShader. Mission play saw the page process climb by about 2 GB and fall again, twice followed by a standstill, while its bot skipped drawing.
+- **Laps of the map (5.6 km, 25 m/s, garbage collected at the same corner), normal drawing:** page 1,008 / 942 / 1,125 MB after laps 1-3, JS heap 77 / 80 / 81, textures 112 each time, peak while moving 1.3-1.5 GB. No climb.
+- **The same laps with drawing skipped:** page 994 / 1,146 / 1,154 MB, geometries, textures and programs level, peak 1.2-1.5 GB. JS heap 94 / 112 / 128 MB, +17 a lap: about 1.1 KB for each of 14,700 frames, which is the size of PERF's own frame log. laps.ts now empties the log first; to be confirmed in the next laps.
+- **Walking without a stop, drawing skipped:** at most 1.3 GB with the HUD on, its canvases off, the HUD hidden, or the sound off. The HUD is not the cause by itself.
+- **Mission play's own finding:** with the page's root element hidden it stays at 1.4-1.6 GB; with the page visible the Compositor thread is the busiest. So the memory sits in showing the page, which here is done in software.
+- Open: what allocates it (storymem-m3: its bot, with Chromium's breakdown by allocator); High on both backends (laps-mp-gl, laps-mp-gpu).
