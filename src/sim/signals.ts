@@ -7,7 +7,7 @@
  *
  *  - `signalHeads()` is static (call once after load): one vehicle head per signalised approach arm and
  *    one pedestrian head at each end of each signalised crosswalk.
- *  - `signalStates(out)` fills a Uint8Array, one byte per head, each frame (pure function of sim time,
+ *  - `signalStates(out)` fills a Uint8Array, one byte per head, each frame (a function of sim time only,
  *    so it can't drift from what the cars do). Brownouts (`setSignalPower`) read as dark.
  */
 import { hyp } from './geom';
@@ -87,16 +87,59 @@ export function buildSignalHeads(net: Network): SignalHead[] {
   return out;
 }
 
-export function writeSignalStates(net: Network, heads: SignalHead[], t: number, out: Uint8Array) {
-  const g = net.g;
-  for (const h of heads) {
-    if (!net.isSignal(h.junction)) { out[h.index] = SignalState.Dark; continue; }
-    const ph = g.junctions[h.junction].arms[h.arm].phase;
-    const s = net.phaseState(h.junction, ph, t);
-    if (h.kind === 'vehicle') { out[h.index] = s === Sig.Green ? SignalState.Green : s === Sig.Yellow ? SignalState.Yellow : SignalState.Red; continue; }
-    if (s !== Sig.Red) { out[h.index] = SignalState.DontWalk; continue; }
-    const cw = net.crosswalkOfJunctionArm.get(h.junction * 16 + h.arm)!;
-    const cross = net.walkLen[cw] / PED_SPEED;
-    out[h.index] = net.timeToGreen(h.junction, ph, t) >= cross + 2 ? SignalState.Walk : SignalState.DontWalkFlash;
+function headState(net: Network, h: SignalHead, t: number): SignalState {
+  if (!net.isSignal(h.junction)) return SignalState.Dark;
+  const ph = net.g.junctions[h.junction].arms[h.arm].phase;
+  const s = net.phaseState(h.junction, ph, t);
+  if (h.kind === 'vehicle') return s === Sig.Green ? SignalState.Green : s === Sig.Yellow ? SignalState.Yellow : SignalState.Red;
+  if (s !== Sig.Red) return SignalState.DontWalk;
+  return net.timeToGreen(h.junction, ph, t) >= clearance(net, h) ? SignalState.Walk : SignalState.DontWalkFlash;
+}
+/** seconds to green a walker needs to start across: the crossing plus 2 s */
+const clearance = (net: Network, h: SignalHead) => net.walkLen[net.crosswalkOfJunctionArm.get(h.junction * 16 + h.arm)!] / PED_SPEED + 2;
+
+/**
+ * Writes the state of every head, one byte each at its index. Between two changes of a junction's lights its heads keep
+ * their bytes, so each junction is worked out again only when its next change is due, when a brownout changes the dark
+ * set, or when time goes back. Around a change (within EPS, where rounding decides which side t falls on) it is worked
+ * out every call, so the bytes are always those of a full pass.
+ */
+export class SignalWriter {
+  private readonly state: Uint8Array;
+  private readonly groups: { heads: SignalHead[]; until: number }[] = [];
+  private t = NaN; private version = -1;
+  /** the earliest `until` of all groups */
+  private due = -Infinity;
+  constructor(readonly net: Network, heads: readonly SignalHead[]) {
+    const byJ = new Map<number, SignalHead[]>(); let n = 0;
+    for (const h of heads) { n = Math.max(n, h.index + 1); const l = byJ.get(h.junction); if (l) l.push(h); else byJ.set(h.junction, [h]); }
+    this.state = new Uint8Array(n);
+    for (const hs of byJ.values()) this.groups.push({ heads: hs, until: -Infinity });
+  }
+  /** `out` holds at least one byte per head. */
+  write(t: number, out: Uint8Array) {
+    const net = this.net, version = net.dark.version;
+    const all = version !== this.version || !(t >= this.t);
+    if (all || !(t < this.due)) {
+      const eps = Math.max(1e-6, Math.abs(t) * 1e-12);
+      let due = Infinity;
+      for (const g of this.groups) {
+        if (all || !(t < g.until)) this.refresh(g, t, eps);
+        if (!(g.until >= due)) due = g.until;
+      }
+      this.due = due; this.version = version;
+    }
+    this.t = t;
+    out.set(this.state);
+  }
+  private refresh(g: { heads: SignalHead[]; until: number }, t: number, eps: number) {
+    const net = this.net; let left = Infinity;
+    for (const h of g.heads) {
+      this.state[h.index] = headState(net, h, t);
+      if (!net.isSignal(h.junction)) continue; // dark until the dark set changes
+      const ph = net.g.junctions[h.junction].arms[h.arm].phase; if (ph < 0) continue; // no phase: never changes
+      left = Math.min(left, net.steadyFor(h.junction, ph, t, eps, h.kind === 'ped' ? clearance(net, h) : undefined));
+    }
+    g.until = left > 0 ? t + left - eps : t;
   }
 }
