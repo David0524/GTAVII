@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_lost_automat",
+  "volume": {
+    "at": "5th Ave & W 42nd St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:30",
+      "14:30"
+    ],
+    "weather": [
+      "any"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_lost_automat",
+      "at": "5th Ave & W 42nd St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

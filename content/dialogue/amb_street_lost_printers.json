@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_printers",
+  "context": "Two newspaper printers going home before light.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "proud",
+      "text": "I read upside down and backward. Thirty years. My wife hides the mail.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.truck_driver",
+      "emotion": "amused",
+      "text": "What's it do to a menu?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.truck_driver",
+      "emotion": "dry",
+      "text": "I can tell you what the next table ordered.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

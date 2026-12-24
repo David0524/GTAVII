@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_doublebill",
+  "context": "Two regulars under a marquee.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.arcade_patron",
+      "emotion": "scholarly",
+      "text": "Cupids on the ceiling. Gold leaf. Two karate pictures and a seat with no arm.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.arcade_patron",
+      "emotion": "agreeable",
+      "text": "I sit under the one with the harp. I feel he's following the story.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

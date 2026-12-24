@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_lost_towers",
+  "volume": {
+    "at": "7th Ave & W 28th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "18:30",
+      "21:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_lost_towers",
+      "at": "7th Ave & W 28th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

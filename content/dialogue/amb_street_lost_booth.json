@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_booth",
+  "context": "One man in a phone booth, one woman waiting in the rain.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.rain_pedestrian",
+      "emotion": "loud",
+      "text": "Mister! Are you talking or are you standing?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.rain_pedestrian",
+      "emotion": "honest",
+      "text": "I hung up ten minutes ago. It has a little seat. It has a light.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}
