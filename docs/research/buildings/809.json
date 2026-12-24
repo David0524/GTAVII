@@ -357,7 +357,7 @@
    "Whether the covering was already there in summer 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws brick with a fire escape. Real: a metal screen.",
+  "verdictWhy": "The game draws brick with a fire escape. Real in the 1980s: a metal screen. In the 1940 photo of No. 128 this was still an old brick front with three windows a floor, so the screen came between 1940 and the 1980s.",
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
@@ -369,39 +369,57 @@
   },
   "gameId": 603,
   "address": "128 West 34th Street",
-  "name": null,
+  "name": "A.S. Beck",
   "built": "1900 (city tax record, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": "5 (city tax record; the covering hides the floors)",
+  "storeys": "about 5 behind a front without windows",
   "footprint": null,
-  "use": "Store",
+  "use": "A.S. Beck shoe store",
   "front": {
-   "west34th": "Pale square panels with a grid of thin joints, ghost letters of an older sign at the top, a black sign band."
+   "west34th": "Blank front of pale square panels with thin joints. At the top the name A.S. BECK in tall thin capitals the full width, gold today; under it three round studs, a short ribbed ledge and a middle field of upright strips. Below in 1940 a dark sign band with the name again over the show windows."
   },
   "sides": null,
-  "shops1974": [],
-  "changes": "Shop signs in the 1980s photo: Miracle; ghost sign A.S. Beck (shoes).",
+  "shops1974": [
+   {
+    "what": "A.S. Beck, shoes",
+    "year": "here in 1940 and until 1982",
+    "source": "Ephemeral New York, quoting the Queens Chronicle"
+   }
+  ],
+  "changes": "Shop signs in the 1980s photo: Miracle (the ghost letters above still read A.S. Beck).",
   "photos": [
+   {
+    "link": "https://ephemeralnewyork.wordpress.com/2024/05/20/a-ghost-shoe-store-sign-keeps-art-deco-alive-on-bustling-34th-street/",
+    "archive": "Ephemeral New York (article, with a city tax photograph)",
+    "callNumber": null,
+    "date": "about 1940 and 2024",
+    "shows": "The whole front twice, in 1940 between its neighbors 126 and 130, and today in color",
+    "rights": "tax photograph: City of New York; new photo: the author; study only"
+   },
    {
     "link": "https://80snyc.bdon.org/photos/1/00809/0061.jpg",
     "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
     "callNumber": "Manhattan block 809 lot 61",
     "date": "1983-88",
-    "shows": "Front",
+    "shows": "Front, 1980s",
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "records": [],
-  "confidence": "C",
+  "records": [
+   {
+    "what": "The same article, quoting the Queens Chronicle (2015): the store opposite Macy's was the last and closed in 1982",
+    "link": "https://ephemeralnewyork.wordpress.com/2024/05/20/a-ghost-shoe-store-sign-keeps-art-deco-alive-on-bustling-34th-street/"
+   }
+  ],
+  "confidence": "B",
   "openQuestions": [
-   "Was A.S. Beck still here in 1974"
+   "The lower sign and show windows in 1974"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game draws painted brick with a fire escape. Real: a blank panel front. The A.S. Beck letters look older than the 1980s sign, so that store may well be the one of 1974.",
+  "verdictWhy": "The game draws painted brick with a fire escape. Real: a windowless Art Deco panel front with the store's name at the top.",
   "grade": 2,
-  "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+  "visibility": null
  },
  {
   "lot": {
