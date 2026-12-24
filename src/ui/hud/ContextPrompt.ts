@@ -33,7 +33,7 @@ function currentUse(h: UiHost): PromptView | null {
   const ni = h.interactable?.();
   if (ni !== undefined) {
     if (!ni) return null;
-    const key = ((ni as { key?: string }).key ?? ni.keyAction ?? 'use') as ButtonAction; // 'use' (E) or 'vehicle' (F), per verb
+    const key = (ni.keyAction ?? (ni as { key?: string }).key ?? 'use') as ButtonAction; // 'use' (E) or 'vehicle' (F), per verb
     return { kind: ni.verb, label: ni.label, key, alt: ni.alt ? { kind: ni.alt.verb, label: ni.alt.label } : undefined, at: ni.worldPos ? { x: ni.worldPos[0], y: ni.worldPos[1], z: ni.worldPos[2] } : undefined };
   }
   const c = (h.touch?.context?.() ?? null) as TouchContext | null;
