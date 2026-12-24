@@ -325,6 +325,16 @@
       "context": "bad_driving",
       "emotion": "flat",
       "text": "I got your plate. I collect them."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Easy. I'm on the job. Think about what that means."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Nobody told me about this one. Nobody tells me anything."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
