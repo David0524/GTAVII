@@ -41,7 +41,7 @@ export function genVarelasCo(c: GenCtx) {
   });
   k.at(0, () => { P.desk(k, { x: u.w - PARTY - 1.2, z: WALL_T + 1.4, yaw: Math.PI / 2 }, 1.2, 0.6, M.steel); P.fileCabinet(k, { x: u.w - PARTY - 0.35, z: WALL_T + 2.8, yaw: Math.PI / 2 }); });
   // dock clutter: pallets of cartons, crates, the platform scale, litter
-  k.at(0, () => { D.pallet(k, x0 + 1.2, 0, WALL_T + 3.2, 0.1); D.pallet(k, x0 + 2.6, 0, WALL_T + 3.4, -0.05); D.pallet(k, x0 + 1.4, 0, WALL_T + 4.6, 0.2, false); D.crate(k, x0 + 4.2, 0, WALL_T + 3.6); D.crate(k, x0 + 4.3, 0.48, WALL_T + 3.6, 0.5); D.platformScale(k, { x: u.w - PARTY - 2.6, z: WALL_T + 3.4, yaw: 0 }); D.timeClock(k, { x: u.w - PARTY - 0.02, z: WALL_T + 4.6, yaw: Math.PI / 2 }); D.fireBuckets(k, { x: x0 + 0.02, z: zl - 1.6, yaw: -Math.PI / 2 }, 3); });
+  k.at(0, () => { D.pallet(k, x0 + 1.2, 0, WALL_T + 3.2, 0.1); D.pallet(k, x0 + 2.6, 0, WALL_T + 3.4, -0.05); D.pallet(k, x0 + 1.4, 0, WALL_T + 4.6, 0.2, false); D.crate(k, x0 + 4.2, 0, WALL_T + 3.6); D.crate(k, x0 + 4.3, 0.48, WALL_T + 3.6, 0.5); D.platformScale(k, { x: u.w - PARTY - 2.6, z: WALL_T + 3.4, yaw: 0 }); D.timeClock(k, { x: u.w - PARTY - 0.02, z: WALL_T + 4.6, yaw: Math.PI / 2 }, false); D.fireBuckets(k, { x: x0 + 0.02, z: zl - 1.6, yaw: -Math.PI / 2 }, 3); });
   D.litter(k, x0 + 0.3, WALL_T + 0.3, u.w - PARTY - 0.3, zl - 0.3, 0, 18);
   D.ceilingPipes(k, x0, WALL_T, u.w - PARTY, zl, H);
   k.slot('receiving_clerk', u.w - PARTY - 1.7, 0, WALL_T + 1.4, Math.PI / 2);
