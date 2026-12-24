@@ -18,7 +18,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
 
-export interface LeanDraw { on: boolean; stats: { full: number; medium: number; none: number; epochs: number }; why: Record<string, number> | null; verify: ((ro: Any) => void) | null; off(): void;
+export interface LeanDraw { on: boolean; /** false: DynamicDrawUsage data goes up at every draw, as in three. True once audit() has cleared every writer */ trustVersions: boolean;
+  /** set to a Map to look for arrays that changed while their version did not: name -> times */ audit: Map<string, number> | null;
+  stats: { full: number; medium: number; none: number; epochs: number }; why: Record<string, number> | null; verify: ((ro: Any) => void) | null; off(): void;
   /** updates a render object's values; true = its updateAfter nodes must run */
   prepare(ro: Any): boolean;
   /** a fault: say so once and hand every later draw back to three */
@@ -28,7 +30,7 @@ interface Lean {
   render: number; epoch: number; noneOk: boolean; after: boolean;
   own: Any[]; shared: Any[]; before: Any[]; beforeShared: Any[]; mat: string[][]; globals: Any[] | null; snap: (number | number[] | Float32Array | null | unknown)[];
 }
-interface Rec { state: Any; epoch: number; dispose: number; m: Float64Array; mat: unknown[]; attrs: Any[]; geo: number; tex: Any[]; groups: Any[]; inst: number; count: number; colorV: number }
+interface Rec { state: Any; epoch: number; dispose: number; m: Float64Array; mat: unknown[]; attrs: Any[]; geo: number; tex: Any[]; groups: Any[]; inst: number; count: number; colorV: number; dynamic: boolean }
 
 const read = (o: Any, path: string[]) => { for (let i = 0; i < path.length; i++) o = o?.[path[i]]; return o; };
 /** a comparable copy of a uniform value; textures and other objects compare by identity */
@@ -46,6 +48,7 @@ const same = (a: Any, v: Any): boolean => {
   if (typeof v.toArray === 'function') { const b = v.toArray(); for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return true; }
   return a === v;
 };
+const isDynamic = (a: Any): boolean => (a.isInterleavedBufferAttribute ? a.data.usage : a.usage) === 35048;
 const versionOf = (a: Any): number => (a.isInterleavedBufferAttribute ? a.data.version : a.version);
 
 /** the three release these overrides were written against (tests/leanInternals.test.ts holds the source files' hashes) */
@@ -60,7 +63,7 @@ export function leanFault(R: Any, revision: string): string | null {
 }
 
 export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
-  const R = renderer, L: LeanDraw = { on: true, stats: { full: 0, medium: 0, none: 0, epochs: 0 }, why: null, verify: null, off: () => undefined, prepare: () => true, fault: null, fail: (e) => { if (L.fault === null) { L.fault = String((e as Error)?.stack ?? e).slice(0, 600); console.warn('[lean] off after a fault, three draws everything:', e); } L.on = false; }, drawn: null };
+  const R = renderer, L: LeanDraw = { on: true, trustVersions: false, audit: null, stats: { full: 0, medium: 0, none: 0, epochs: 0 }, why: null, verify: null, off: () => undefined, prepare: () => true, fault: null, fail: (e) => { if (L.fault === null) { L.fault = String((e as Error)?.stack ?? e).slice(0, 600); console.warn('[lean] off after a fault, three draws everything:', e); } L.on = false; }, drawn: null };
   const matrixNodes = new Set<Any>([TSL.modelNormalMatrix, TSL.modelWorldMatrixInverse].filter(Boolean));
   const leanOf = new WeakMap<Any, Lean>(), recOf = new WeakMap<Any, Rec>();
 
@@ -107,15 +110,27 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
     let r = recOf.get(ro); const o = ro.object, attrs = ro.getAttributes(), groups = ro.getBindings();
     if (!r || r.groups !== groups || r.state !== state) {
       const tex: Any[] = []; for (const g of groups) for (const b of g.bindings) if ((b.isSampledTexture || b.isSampler) && b.groupNode?.shared !== true) tex.push(b);
-      r = { state, epoch: 0, dispose: 0, m: new Float64Array(16), mat: [], attrs, geo: 0, tex, groups, inst: -1, count: 0, colorV: -1 }; recOf.set(ro, r);
+      r = { state, epoch: 0, dispose: 0, m: new Float64Array(16), mat: [], attrs, geo: 0, tex, groups, inst: -1, count: 0, colorV: -1, dynamic: false }; recOf.set(ro, r);
     }
-    r.epoch = S.epoch; r.dispose = R._attributes.disposeVersion; r.m.set(o.matrixWorld.elements); r.attrs = attrs; r.geo = geoVersion(ro, attrs);
+    r.epoch = S.epoch; r.dispose = R._attributes.disposeVersion; r.m.set(o.matrixWorld.elements); r.attrs = attrs; r.geo = geoVersion(ro, attrs); r.dynamic = attrs.some(isDynamic) || (o.isInstancedMesh === true && (isDynamic(o.instanceMatrix) || (o.instanceColor && isDynamic(o.instanceColor))));
     for (let i = 0; i < S.mat.length; i++) { const v = read(ro.material, S.mat[i]); if (!same(r.mat[i], v) || r.mat.length <= i) r.mat[i] = copy(v); }
     if (o.isInstancedMesh) { r.inst = o.instanceMatrix.version; r.count = o.count; r.colorV = o.instanceColor ? o.instanceColor.version : -1; }
+  };
+  const seen = new WeakMap<Any, [number, number]>();
+  /** an array that changed although its version did not would be missed once versions are trusted */
+  const audit = (ro: Any) => {
+    const o = ro.object, look = (n: string, a: Any) => {
+      const q = a?.isInterleavedBufferAttribute ? a.data : a, arr = q?.array; if (!arr?.length) return;
+      const w = new Uint32Array(arr.buffer, arr.byteOffset, arr.byteLength >> 2); let h = w.length; for (let i = 0; i < w.length; i++) h = Math.imul(h ^ w[i], 16777619);
+      const p = seen.get(q); if (p && p[0] === q.version && p[1] !== h) { let t = o; while (t.parent && !t.parent.isScene) t = t.parent; const k = `${t.name}/${o.name}:${n}`; L.audit!.set(k, (L.audit!.get(k) ?? 0) + 1); } seen.set(q, [q.version, h]);
+    };
+    for (const k in o.geometry.attributes) look(k, o.geometry.attributes[k]); if (o.isInstancedMesh) { look('instanceMatrix', o.instanceMatrix); look('instanceColor', o.instanceColor); }
   };
   const why = (k: string) => { if (L.why) L.why[k] = (L.why[k] ?? 0) + 1; return false; };
   const unchanged = (ro: Any, r: Rec, S: Lean): boolean => {
     if (!S.noneOk) return why('own unknown: ' + ro.material.type + ':' + ro.object.name.slice(0, 20) + (ro.object.isSkinnedMesh ? ' skinned' : ''));
+    if (L.audit) audit(ro);
+    if (r.dynamic && !L.trustVersions) return why('dynamic data');
     const o = ro.object, e = o.matrixWorld.elements, m = r.m;
     for (let i = 12; i < 16; i++) if (m[i] !== e[i]) return why('moved');
     for (let i = 0; i < 12; i++) if (m[i] !== e[i]) return why('moved');
@@ -147,7 +162,7 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
     if (!fresh && (r.epoch === S.epoch ? unchanged(ro, r, S) : why('epoch'))) { L.stats.none++; if (L.verify) L.verify(ro); return S.after; }
     const frame = nodes.getNodeFrameForRender(ro);
     if (S.before.length) { for (const n of S.before) frame.updateBeforeNode(n); nodes.getNodeFrameForRender(ro); }
-    if (fresh || r.dispose !== R._attributes.disposeVersion || ro.getAttributes() !== r.attrs || geoVersion(ro, r.attrs) !== r.geo) R._geometries.updateForRender(ro);
+    if (fresh || r.dispose !== R._attributes.disposeVersion || ro.getAttributes() !== r.attrs || (r.dynamic && !L.trustVersions) || geoVersion(ro, r.attrs) !== r.geo) R._geometries.updateForRender(ro);
     for (const n of S.own) frame.updateNode(n);
     if (fresh) { bindings.updateForRender(ro); L.stats.full++; } else { L.stats.medium++; for (const g of G) if (g.bindings[0]?.groupNode?.shared !== true) bindings._update(g, G); }
     record(ro, state, S);
@@ -175,7 +190,7 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
   // an attribute goes up when its version moved
   const at = R._attributes, au = at.update;
   at.update = function (a: Any, type: Any) {
-    if (L.on && a.usage === 35048) { const q = a.isInterleavedBufferAttribute ? a.data : a, d = this.has(q) ? this.get(q) : undefined; if (d && d.version !== undefined && d.version >= q.version) return; }
+    if (L.on && L.trustVersions && a.usage === 35048) { const q = a.isInterleavedBufferAttribute ? a.data : a, d = this.has(q) ? this.get(q) : undefined; if (d && d.version !== undefined && d.version >= q.version) return; }
     return au.call(this, a, type);
   };
   L.off = () => { delete R._renderObjectDirect; if (bu) delete bu.updateBinding; delete at.update; };
