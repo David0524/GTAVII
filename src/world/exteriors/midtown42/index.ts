@@ -7,7 +7,7 @@ import { NORTH_ROWS } from './rows';
 import { NORTH_ROWS_2 } from './rows2';
 import { NORTH_ROWS_3 } from './rows3';
 import { NORTH_ROWS_4 } from './rows4';
-import { SQUARE_IDS, squareSigns } from './square';
+import { booth, SQUARE_IDS, squareSigns } from './square';
 import { GIANTS } from './giants';
 import { BRYANT, BRYANT_GROUPS } from './bryant';
 import { LOFT, LOFT_GROUPS, LOFT_IDS } from './lofts';
@@ -34,9 +34,9 @@ const SIGNS = new Map(ROWS.map((s) => [s.id, rowSigns(s)]).filter((q): q is [str
 const HOUSES: Record<string, BuildingSpec> = { ...DEUCE, ...TOWERS, grand_central: TERMINAL, public_library: LIBRARY, ...PARK, ...FIFTH, ...BRYANT, ...EAST, ...LOFT, ...MODERN, ...CORNER, ...GIANTS, ...Object.fromEntries([...ROWS, ...SIGNS.values()].map((s) => [s.id, s])) };
 /** Times Square's signs hang on the houses above and join their groups */
 const SQUARE = squareSigns((g) => HOUSES[g === 'chemical' ? 'chemical_north' : g]);
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...HOUSES, ...SQUARE };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...HOUSES, ...SQUARE, ticket_booth: booth };
 for (const s of [...Object.values(DEUCE), ...Object.values(TOWERS), ...Object.values(PARK), ...Object.values(FIFTH)]) if (s.build && !s.proxy && s.faces.length) { s.proxy = standIn(s); if (s.id === 'pan_amity') s.keepFar = true; } // (signs alone cast next to nothing)
-export const AREA_GROUPS: Record<string, string[]> = { ...DEUCE_GROUPS, ...TOWER_GROUPS, ...TERMINAL_GROUPS, ...LIBRARY_GROUPS, ...PARK_GROUPS, ...FIFTH_GROUPS, ...BRYANT_GROUPS, ...EAST_GROUPS, ...LOFT_GROUPS, ...MODERN_GROUPS, ...CORNER_GROUPS, ...Object.fromEntries(ROWS.map((s) => [s.id, [s.id, ...(SIGNS.has(s.id) ? [SIGNS.get(s.id)!.id] : [])]])) };
+export const AREA_GROUPS: Record<string, string[]> = { ...DEUCE_GROUPS, ...TOWER_GROUPS, ...TERMINAL_GROUPS, ...LIBRARY_GROUPS, ...PARK_GROUPS, ...FIFTH_GROUPS, ...BRYANT_GROUPS, ...EAST_GROUPS, ...LOFT_GROUPS, ...MODERN_GROUPS, ...CORNER_GROUPS, ticket_booth: ['ticket_booth'], ...Object.fromEntries(ROWS.map((s) => [s.id, [s.id, ...(SIGNS.has(s.id) ? [SIGNS.get(s.id)!.id] : [])]])) };
 for (const [g, id] of SQUARE_IDS) if (SQUARE[id]) AREA_GROUPS[g] = [...AREA_GROUPS[g], id];
 /** every lit sign on 42nd Street for the light bake: marquees, blades, shop boxes; `oy`: the house's ground height, as the loader seats it */
-export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => [...Object.values(DEUCE), ...SIGNS.values(), ...Object.values(GIANTS), ...Object.values(SQUARE), TOWERS.chemical_tower, TOWERS.chemical_north, TERMINAL, PARK.commodore_signs].flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));
+export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => [...Object.values(DEUCE), ...SIGNS.values(), ...Object.values(GIANTS), ...Object.values(SQUARE), booth, TOWERS.chemical_tower, TOWERS.chemical_north, TERMINAL, PARK.commodore_signs].flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));
