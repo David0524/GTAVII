@@ -57,13 +57,22 @@ export function arrivalYaw(ray: Ray, p: P, heading: number): number {
   }
   return best;
 }
-/** `yaw`: where the camera is now (the nearer side wins a draw); `bad`: sides already tried and jammed */
-export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly number[] = []): Side {
-  const dx = at.x - p.x, dz = at.z - p.z, to = Math.atan2(-dx, -dz), want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / (Math.hypot(dx, dz) || 1)))), s = Math.atan2(Math.sin(to - yaw), Math.cos(to - yaw)) > 0 ? -1 : 1;
+/** how far apart the lead and the other stand in the picture (tangent; to the right is plus), by a lens `r` behind the lead and `sh` over his right
+ *  shoulder that looks `k` past the other */
+export const apartBy = (L: number, k: number, sh: number, r = 2.8) => (L * Math.sin(k) - sh) / (r + L * Math.cos(k)) + sh / r;
+/** apart enough that neither covers the other: half of each of them, and a hand between */
+const APART = 0.2;
+/** `yaw`: where the camera is now (the nearer side wins a draw); `bad`: sides already tried and jammed; `sh`: the camera's place over his shoulder (m,
+ *  right plus). Turned to the shoulder's own side the two part; to the other one the shoulder takes back what the turn gives, and the speaker stood
+ *  straight behind the lead for the whole talk (M17: Tina, the rental agent). */
+export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly number[] = [], sh = 0): Side {
+  const dx = at.x - p.x, dz = at.z - p.z, to = Math.atan2(-dx, -dz), L = Math.hypot(dx, dz) || 1, near = Math.atan2(Math.sin(to - yaw), Math.cos(to - yaw)) > 0 ? -1 : 1, s = Math.abs(sh) > 0.15 ? Math.sign(sh) : near;
+  // no farther round than it takes: a man across the street needs less than one at arm's length
+  const least = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / L))), want = (sg: number) => { if (!sh) return least; let k = least; while (k < 1.1 && sg * apartBy(L, sg * k, sh) < APART) k += 0.05; return k; };
   let best: Side | null = null, top = -1;
-  for (const k of [s * want, -s * want, s * 1.15, -s * 1.15, s * 1.6, -s * 1.6]) {
+  for (const k of [s * want(s), -s * want(-s), s * 1.15, -s * 1.15, s * 1.6, -s * 1.6]) {
     if (bad.some((b) => Math.abs(b - k) < 0.2)) continue; const q = look(ray, p, at, to, k), score = q.arm + (q.clear ? 2 : 0) + (q.arm < 1.3 || !q.clear ? 0 : (q.whole ? 0.6 : 0) + (q.lead ? 0.6 : 0));
     if (score > top + 0.4) { top = score; best = q; } if (q.whole && q.lead && q.arm >= 2.4) break;
   }
-  return best ?? look(ray, p, at, to, s * want);
+  return best ?? look(ray, p, at, to, s * want(s));
 }

@@ -207,7 +207,7 @@ async function main() {
   // interiors hookup: facades cut at doors and storefronts, plugs fill them until an interior streams in; ?cuts=0 off
   world.interiorCuts = params.get('cuts') !== '0';
   if (world.interiorCuts) facadeUniforms.storeScale.value = 0; // the shops' light comes from the plugs and interiors
-  await world.load();
+  await world.load(); physics.expect(world.manifest.chunks);
   loadReport.mark('manifest');
   scene.add(world.root);
   // PBR step 2: material-library detail on the ground (asphalt, sidewalk) and facades (brick, brownstone, terra cotta, cast iron, tar roofs); streams in behind the title, ?pbr=0 off
@@ -1274,6 +1274,8 @@ async function main() {
     return r?.line ? (r.untilS ? `${r.line} Give it a few minutes.` : r.line) : CANT_REST[why] ?? 'Not now';
   };
   let floorWait: { y: number; t: number } | null = null;
+  /** seconds the player has been held for the street to be built */
+  let streetWait = 0;
   const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = camHold ? 'photo' : 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
   let cineActors: ReturnType<typeof charactersActors> | null = null;
   let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
@@ -1490,7 +1492,7 @@ async function main() {
     sleepInfo: () => {
       const why = gp?.g.canSleep() ?? null, bed = restSpot?.kind === 'bed';
       const can = !why || (!bed && why === 'notHome');
-      return { canSleep: can, reason: can ? undefined : restLine(why!), bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: worldClock.nextPinnedDate };
+      return { canSleep: can, reason: can ? undefined : restLine(why!), bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: missions?.pinnedDate(false) ?? worldClock.nextPinnedDate };
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
@@ -1690,7 +1692,7 @@ async function main() {
         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
         hit: () => tackling.hit,
       }),
-      switchLead: async (lead, to, cut) => {
+      switchLead: async (lead, to, cut, room) => {
         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
         const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -1698,6 +1700,9 @@ async function main() {
           if (cut !== 'hard') await wait(550);
           const ok = changeLead(lead, to);
           for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
+          // the story has him in a room: at his own place there, once it is built (Nick was shown out on 30th Street a second after he had sat at his desk)
+          if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 8000; t += 100) await wait(100);
+            if (q) { player.teleport(q.x, q.y + 0.05, q.z, q.yaw); placeAt(); floorWait = { y: q.y, t: 0 }; for (let t = 0; !player.active && t < 10_000; t += 100) await wait(100); } else console.warn(`[mission] ${lead} has no place in ${room}: he stays at its door`); }
           return ok;
         } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
       },
@@ -1843,9 +1848,13 @@ async function main() {
     const at = seen ?? whereIs(who!); if (!at) return;
     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
+    orbit.talking = L < (insideWhere ? 12 : 7); // (a talk in the street begins from 6.5 m)
     // (in a room across it too: Dwayne spoke from six metres off, and Teddy was a head behind a bolt of cloth)
-    orbit.talking = L < (insideWhere ? 12 : 6); player.heading = turn(player.heading, to, 3);
-    if (orbit.sinceLooked < (at === call.at || at === desk.at && missions?.active?.def.objectives[missions.active.idx]?.type === 'wait' ? 0.4 : 2)) return; // (the wait at the desk is over in two seconds)
+    player.heading = turn(player.heading, to, 3); // (it stood behind that comment, on its line, and nobody turned to whom he talked with)
+    // whoever speaks is straight behind the lead's back: round to him at once, not when the player has let go of the camera for two seconds (M13: Ricky's
+    // whole first line came out of Delphine's coat)
+    const covered = L > 1.5 && Math.abs(Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw))) < 0.16;
+    if (orbit.sinceLooked < (covered || at === call.at || at === desk.at && missions?.active?.def.objectives[missions.active.idx]?.type === 'wait' ? 0.4 : 2)) return; // (the wait at the desk is over in two seconds)
     // far enough round that a man at arm's length stands beside him in the picture and not behind him; on the side, and as far round, as there is
     // room for the lens (against the lobby wall it showed the sofa next to her)
     if (framed.who !== (who ?? 'glance')) { framed.bad.length = 0; framed.tight = 0; }
@@ -1853,10 +1862,10 @@ async function main() {
     framed.tight = orbit.debug.arm < 1.3 && Math.abs(Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw))) < 0.2 ? framed.tight + dt : 0;
     if (framed.tight > 0.6 && framed.bad.length < 5) { framed.bad.push(framed.k); framed.tight = 0; framed.t = 0; }
     if (framed.who !== (who ?? 'glance') || (framed.t -= dt) <= 0) {
-      const best = at === call.at ? phoneSide(aroundHim, player.pos, at).k : frameSide(aroundHim, player.pos, at, orbit.yaw, framed.bad).k;
+      const best = at === call.at ? phoneSide(aroundHim, player.pos, at).k : frameSide(aroundHim, player.pos, at, orbit.yaw, framed.bad, orbit.shoulder).k;
       Object.assign(framed, { who: who ?? 'glance', t: framed.bad.length ? 1e9 : 2, k: best });
     }
-    const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.12) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8);
+    const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.05) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8); // (stopped 0.12 short, half of the turn was missing)
   };
   /** what he delivers is in his hands, and the man he follows with a rack pushes it (engine/Burden.ts) */
   let burden: ReturnType<typeof createBurden> | null = null, loadingShown = false;
@@ -2023,7 +2032,11 @@ async function main() {
     physics.pump(spawnWait ? 8 : 4);
     // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
     if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
-    if (!player.active && !floorWait && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) { player.active = true; }
+    if (!player.active && !floorWait) {
+      // a chunk that never comes (a lost download) may not hold him for ever
+      streetWait += dt; const ready = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize); if (!ready && streetWait > 30) console.warn('[player] the street did not load in 30 s; let go without it');
+      if (ready || streetWait > 30) player.active = true;
+    } else streetWait = 0;
     if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
@@ -2174,7 +2187,7 @@ async function main() {
     }
     prof.mark('interiors');
     if (missions && playing && !frozen) guard.run('missions', () => {
-      missions!.update(dt); const w = missions!.roomWanted, unit = w ? HERO_CHILDREN[w] ?? w : null; if (interiors) interiors.openFor = unit; if (gp?.g) gp.g.doorHeldOpen = unit;
+      missions!.update(dt); const w = missions!.roomWanted, unit = w ? HERO_CHILDREN[w] ?? w : null; if (interiors) { interiors.openFor = unit; interiors.openRoom = w; } if (gp?.g) gp.g.doorHeldOpen = unit;
       frameSpeaker(dt);
     });
     if (playing && !frozen && (shopT += dt) >= 0.25) { const t = shopT; shopT = 0; guard.run('shop talk', () => talkShop(t)); }
