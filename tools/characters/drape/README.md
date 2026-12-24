@@ -11,3 +11,5 @@
 Vertices marked `hung` keep the shape they are bound with (garmentFit.ts); slots: 1 top, 2 bottom, 3 outer, 4 keeps the texture's own colour (belt, buttons), 5 tie.
 
 Trousers: `trousers.py DIR tr.npz 7` (DIR exported with `--q oldrest`, standing square), then `trousers_kit.py tr.npz DIR trp.npz`; `TROUSERS=trp.npz shirt_kit.py ...` puts them in a kit. All pieces of one kit must be hung on the same export.
+
+Coats: `jacket.py DIR out.npz 7 <cut>` (cuts.py: suit, sportcoat, blouson, cardigan, smock, overcoat), `jacket_kit.py DIR out.npz <kit id>`, both with `TROUSERS=trp.npz`. DIR is exported with the kit whose shirt shows (`--kit mh_nick_suit` shirt front and tie, `--kit mh_teddy_khaki` open-necked shirt and belt). Outfits wear them with `style: { skirt: 1 }`: the hem swings on the skirt bones.

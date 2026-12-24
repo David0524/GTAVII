@@ -7,7 +7,7 @@ from common import *; from cloth import Cloth
 from scipy.spatial import cKDTree, ConvexHull
 from cuts import CUTS
 cut = CUTS[sys.argv[4] if len(sys.argv) > 4 else 'suit']
-d, out = sys.argv[1], sys.argv[2]; h = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else 0.01; o = Lead(d); J, ji = o.J, o.ji; idle = o.M['idle']
+d, out = sys.argv[1], sys.argv[2]; h = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else 0.01; o = Lead(d); import os; os.environ.get('TROUSERS') and o.wear_trousers(os.environ['TROUSERS']); J, ji = o.J, o.ji; idle = o.M['idle']
 arm = np.isin(o.sj, [ji[n] for n in ji if any(s in n for s in ('arm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]); aw = (arm * o.sw).sum(1)
 def girth(y): p = o.pos[o.used]; return ConvexHull(p[(abs(p[:, 1] - y) < 0.012) & (aw[o.used] < 0.3)][:, [0, 2]]).area
 nk, ua, el, ha = (J[ji[n]] for n in ('neck_01', 'upperarm_l', 'lowerarm_l', 'hand_l')); hps = nk[1] + 0.028
