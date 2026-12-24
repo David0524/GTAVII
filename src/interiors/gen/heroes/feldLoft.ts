@@ -51,7 +51,7 @@ function shopChair(k: Kit, x: number, z: number, yaw: number, m: Mat, o: { cushi
   rail(0.765, 0.885, 0.217, 0.034, 0.009, m); if (!k.low) rail(0.6, 0.655, 0.19, 0.03, 0.008, m, 0.172);
   if (o.cushion) k.loft([ring(0.47, 0.86), ring(0.492, 0.99), ring(0.515, 0.93), ring(0.527, 0.62), ring(0.522, 0.08)], o.cushion);
   if (o.coat) { const c = o.coat, n = k.low ? 3 : 6, R = (q: number) => h2(o.seed, q + 60);   // a cardigan thrown over the back, hanging in folds front and behind
-    for (const s of [-1, 1]) k.surface(n, 3, (i, j) => { const u = i / n * 2 - 1, v = j / 3, zc = 0.232 + 0.034 * (1 - u * u) + 0.01; const slump = (R(1) - 0.5) * 0.16; return W(u * (0.165 - 0.03 * v + 0.05 * Math.abs(u) * v) + (R(i) - 0.5) * 0.03 + slump * (0.4 + v * 0.3), 0.905 - v * (s < 0 ? 0.15 + R(i + 5) * 0.05 : 0.33 + R(i + 9) * 0.13 + Math.abs(u) * 0.07), zc + s * (0.006 + 0.022 * Math.min(1, v * 2) + Math.sin(i * 2.3 + o.seed) * 0.021 * v)); }, W(0, 0.7, s * 3), c); }
+    for (const s of [-1, 1]) k.surface(n, 3, (i, j) => { const u = i / n * 2 - 1, v = j / 3, zc = 0.232 + 0.034 * (1 - u * u) + 0.01; const slump = (R(1) - 0.5) * 0.16; return W(u * (0.165 - 0.03 * v + 0.05 * Math.abs(u) * v) + (R(i) - 0.5) * 0.03 + slump * (0.4 + v * 0.3), 0.905 - v * (s < 0 ? 0.15 + R(i + 5) * 0.05 : 0.33 + R(i + 9) * 0.13 + Math.abs(u) * 0.07), zc + s * (0.024 + 0.012 * Math.min(1, v * 2) + Math.sin(i * 2.3 + o.seed) * 0.021 * v)); }, W(0, 0.7, s * 3), c); }
 }
 
 /** One operator's place on a shared bench. (x, z) is the bench edge at the operator, yaw as for furniture: local -z toward the bench.
