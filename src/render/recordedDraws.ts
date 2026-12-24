@@ -17,9 +17,9 @@ import type { LeanDraw } from './leanDraw';
 type Any = any;
 
 interface Rec { /** face side the pass's shared override material had for this object */ side: number; flags: Any[]; dyn: Any; ctx: Any; ro: Any; object: Any; entry: Entry; material: Any; matV: number; over: Any; geometry: Any; count: number; inst: number; start: number; range: number; receive: boolean; lights: Any; pipeline: Any; gpu: Any; groups: Any[]; attrs: Any; buffers: Any[]; dispose: number; bundle: Any; info: number[]; dead: boolean }
-interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec>; /** what this part was last really drawn with, by pass: its shader is built */ drew: Map<Any, { m: Any; v: number; g: Any }>; seen: number; /** the person or detailed building this part belongs to: drawn whole or not at all */ unit: Unit | null }
+interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec>; /** what this part was last really drawn with, by pass: its shader is built */ drew: Map<Any, { m: Any; v: number; g: Any }>; /** the spheres the cached bounds came from, and values that tell if one was recomputed in place */ cull: Any; sort: Any; cr: number; cx: number; sr: number; sx: number; seen: number; /** the person or detailed building this part belongs to: drawn whole or not at all */ unit: Unit | null }
 interface Unit { root: Any; pass: number; broken: boolean }
-interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis: Uint8Array; /** last seen position, quaternion, scale and a sample of the world matrix */ trs: Float64Array; moved: Uint8Array; /** 1: has its own updateMatrixWorld (skinned mesh, camera); 2: below such a node */ own: Uint8Array; entries: Entry[]; other: { object: Any; node: number; group: Any }[] }
+interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis: Uint8Array; /** last seen position, quaternion, scale and a sample of the world matrix */ trs: Float64Array; moved: Uint8Array; /** 1: has its own updateMatrixWorld (skinned mesh, camera); 2: below such a node */ own: Uint8Array; /** goes up when a node's world matrix is recomputed */ stamp: Uint32Array; /** per entry: world bounds for culling (x y z r), world centre for sorting (x y z) */ box: Float64Array; /** per entry: the stamp the bounds were made at, 0 = none */ at: Uint32Array; entries: Entry[]; other: { object: Any; node: number; group: Any }[] }
 
 export interface RecordedDraws { on: boolean; /** take every top-level object of a scene drawn with it, not only those added */ all: boolean; /** flat matrix updates */ matrices: boolean; /** engine's build budget: has this held-back building been shown whole? */ shown: (root: THREE.Object3D) => boolean; stats: { replayed: number; normal: number; recorded: number; late: number }; why: Record<string, number> | null; add(root: THREE.Object3D): void; off(): void }
 
@@ -29,7 +29,7 @@ const NO_CALL = THREE.Object3D.prototype as Any;
 export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDraws {
   const R = renderer, B = R.backend, gpu = B.isWebGPUBackend === true;
   const flats = new WeakMap<Any, Flat>(), entryOf = new WeakMap<Any, Entry>();
-  const D: RecordedDraws = { on: true, all: true, matrices: true, shown: () => true, stats: { replayed: 0, normal: 0, recorded: 0, late: 0 }, why: null, add: (root) => { if (flats.has(root)) return; const f: Flat = { root, dirty: true, nodes: [], parent: [], vis: new Uint8Array(0), trs: new Float64Array(0), moved: new Uint8Array(0), own: new Uint8Array(0), entries: [], other: [] }; flats.set(root, f);
+  const D: RecordedDraws = { on: true, all: true, matrices: true, shown: () => true, stats: { replayed: 0, normal: 0, recorded: 0, late: 0 }, why: null, add: (root) => { if (flats.has(root)) return; const f: Flat = { root, dirty: true, nodes: [], parent: [], vis: new Uint8Array(0), trs: new Float64Array(0), moved: new Uint8Array(0), own: new Uint8Array(0), stamp: new Uint32Array(0), box: new Float64Array(0), at: new Uint32Array(0), entries: [], other: [] }; flats.set(root, f);
     if ((root as Any).updateMatrixWorld === plain) root.updateMatrixWorld = function (force?: boolean) { if (!D.on || !D.matrices) return plain.call(this, force); if (f.dirty) build(f); matrices(f, force === true); }; }, off: () => undefined };
   const no = (k: string) => { if (D.why) D.why[k] = (D.why[k] ?? 0) + 1; return false; };
   let budget = 0, frame = -1, passes = 0;
@@ -45,10 +45,10 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
       const ix = f.nodes.length; f.nodes.push(o); f.parent.push(up); mark.set(o, f);
       o.addEventListener('childadded', onTree); o.addEventListener('childremoved', onTree);
       if (o.isGroup) group = o;
-      if (o.isMesh || o.isLine || o.isPoints) { let e = entryOf.get(o); if (!e) entryOf.set(o, e = { object: o, node: ix, group, recs: new Map(), drew: new Map(), seen: 0, unit: null }); e.node = ix; e.group = group; e.unit = unit; f.entries.push(e); }
+      if (o.isMesh || o.isLine || o.isPoints) { let e = entryOf.get(o); if (!e) entryOf.set(o, e = { object: o, node: ix, group, recs: new Map(), drew: new Map(), cull: null, sort: null, cr: 0, cx: 0, sr: 0, sx: 0, seen: 0, unit: null }); e.node = ix; e.group = group; e.unit = unit; f.entries.push(e); }
       for (const c of o.children) walk(c, ix, group, unit);
     };
-    walk(f.root, -1, null, null); const n = f.nodes.length; f.vis = new Uint8Array(n); f.moved = new Uint8Array(n); f.trs = new Float64Array(n * 14).fill(NaN); f.own = new Uint8Array(n); f.dirty = false;
+    walk(f.root, -1, null, null); const n = f.nodes.length; f.vis = new Uint8Array(n); f.moved = new Uint8Array(n); f.trs = new Float64Array(n * 14).fill(NaN); f.own = new Uint8Array(n); f.stamp = new Uint32Array(n).fill(1); f.box = new Float64Array(f.entries.length * 7); f.at = new Uint32Array(f.entries.length); f.dirty = false;
     for (let i = 0; i < n; i++) f.own[i] = f.parent[i] >= 0 && f.own[f.parent[i]] ? 2 : f.nodes[i] !== f.root && f.nodes[i].updateMatrixWorld !== plain ? 1 : 0;
   };
   /** three's updateMatrixWorld for a flattened tree: same results, but a node whose position, rotation, scale and parent
@@ -59,11 +59,11 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     for (let i = 0, k = 0; i < nodes.length; i++, k += 14) {
       const o = nodes[i], up = parent[i] < 0 ? force : moved[parent[i]] === 1;
       if (own[i] === 2) continue;
-      if (own[i] === 1) { o.updateMatrixWorld(up); continue; }
+      if (own[i] === 1) { o.updateMatrixWorld(up); continue; } // (its bounds are made afresh every pass)
       const p = o.position, q = o.quaternion, s = o.scale, e = o.matrixWorld.elements; let ch = up || o.matrixWorldNeedsUpdate;
       if (!ch && o.matrixAutoUpdate) ch = trs[k] !== p.x || trs[k + 1] !== p.y || trs[k + 2] !== p.z || trs[k + 3] !== q._x || trs[k + 4] !== q._y || trs[k + 5] !== q._z || trs[k + 6] !== q._w || trs[k + 7] !== s.x || trs[k + 8] !== s.y || trs[k + 9] !== s.z || o.pivot !== null;
       if (!ch) ch = trs[k + 10] !== e[0] || trs[k + 11] !== e[12] || trs[k + 12] !== e[13] || trs[k + 13] !== e[14];
-      moved[i] = ch ? 1 : 0; if (!ch) continue;
+      moved[i] = ch ? 1 : 0; if (!ch) continue; f.stamp[i]++;
       if (o.matrixAutoUpdate) o.updateMatrix();
       if (o.matrixWorldAutoUpdate === true) { const P = parent[i] < 0 ? top : nodes[parent[i]]; if (P) o.matrixWorld.multiplyMatrices(P.matrixWorld, o.matrix); else o.matrixWorld.copy(o.matrix); }
       o.matrixWorldNeedsUpdate = false;
@@ -86,7 +86,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     return true;
   };
 
-  const base = THREE.StandardDrawingPipeline.prototype as Any, _v = new THREE.Vector4();
+  const base = THREE.StandardDrawingPipeline.prototype as Any, _v = new THREE.Vector4(), _s = new THREE.Sphere(), _planes = new Float64Array(24), PLAIN_CULL = (THREE.Mesh.prototype as Any).intersectsFrustum;
   class Lane extends THREE.StandardDrawingPipeline {
     scene: Any = null;
     /** three's own list and order; items are pooled, so the tag is always written */
@@ -105,15 +105,34 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
       // a group's renderOrder only counts when the group itself is on the camera's layers, as in three
       const orderOf = (g: Any) => (g && g.layers.test(layers) ? g.renderOrder : 0);
       for (const x of f.other) if (x.node < 0 || vis[x.node]) base.project.call(this, x.object, camera, x.group ? orderOf(x.group) : groupOrder, list, clip);
+      const { own, stamp, box, at } = f, E = P.elements, F = _planes; for (let i = 0; i < 6; i++) { const q = frustum.planes[i], n = q.normal; F[i * 4] = n.x; F[i * 4 + 1] = n.y; F[i * 4 + 2] = n.z; F[i * 4 + 3] = q.constant; }
       const pass = ++passes, mine = list.opaque.length;
       for (let i = 0; i < entries.length; i++) {
         const e = entries[i], o = e.object, unit = e.unit; if (unit && unit.pass !== pass) { unit.pass = pass; unit.broken = false; }
         if (vis[e.node] === 0 || !o.layers.test(layers)) continue;
         if (shadow && !o.castShadow) continue; // three's shadow pass skips these at draw time
-        if (o.frustumCulled && !o.intersectsFrustum(frustum)) continue;
-        const m = o.material, g = o.geometry, order = e.group ? orderOf(e.group) : groupOrder;
-        if (g.boundingSphere === null) g.computeBoundingSphere();
-        _v.copy(g.boundingSphere.center as Any).applyMatrix4(o.matrixWorld).applyMatrix4(P);
+        const m = o.material, g = o.geometry, order = e.group ? orderOf(e.group) : groupOrder, k = i * 7;
+        if (o.intersectsFrustum !== PLAIN_CULL) { // its own culling rule: ask it, as three does
+          if (o.frustumCulled && !o.intersectsFrustum(frustum)) continue;
+          if (g.boundingSphere === null) g.computeBoundingSphere();
+          _v.copy(g.boundingSphere.center as Any).applyMatrix4(o.matrixWorld).applyMatrix4(P);
+        } else {
+          // world bounds are kept until the object's matrix or its spheres change; the sums are three's, term for term
+          let cs = o.boundingSphere; if (cs === null && o.frustumCulled) { o.computeBoundingSphere(); cs = o.boundingSphere; }
+          if (g.boundingSphere === null) g.computeBoundingSphere();
+          const ss = g.boundingSphere; if (!cs) cs = ss;
+          const st = own[e.node] === 0 && D.matrices ? stamp[e.node] : 0;
+          if (st === 0 || at[i] !== st || e.cull !== cs || e.cr !== cs.radius || e.cx !== cs.center.x || e.sort !== ss || e.sr !== ss.radius || e.sx !== ss.center.x) {
+            _s.copy(cs).applyMatrix4(o.matrixWorld); box[k] = _s.center.x; box[k + 1] = _s.center.y; box[k + 2] = _s.center.z; box[k + 3] = _s.radius;
+            _v.copy(ss.center).applyMatrix4(o.matrixWorld); box[k + 4] = _v.x; box[k + 5] = _v.y; box[k + 6] = _v.z; // (world matrices are affine: w stays 1)
+            at[i] = st; e.cull = cs; e.cr = cs.radius; e.cx = cs.center.x; e.sort = ss; e.sr = ss.radius; e.sx = ss.center.x;
+          }
+          if (o.frustumCulled) {
+            const x = box[k], y = box[k + 1], z = box[k + 2], nr = -box[k + 3];
+            if (F[0] * x + F[1] * y + F[2] * z + F[3] < nr || F[4] * x + F[5] * y + F[6] * z + F[7] < nr || F[8] * x + F[9] * y + F[10] * z + F[11] < nr || F[12] * x + F[13] * y + F[14] * z + F[15] < nr || F[16] * x + F[17] * y + F[18] * z + F[19] < nr || F[20] * x + F[21] * y + F[22] * z + F[23] < nr) continue;
+          }
+          _v.z = E[2] * box[k + 4] + E[6] * box[k + 5] + E[10] * box[k + 6] + E[14] * 1;
+        }
         if (Array.isArray(m)) { if (unit) unit.broken = true; for (const q of g.groups) { const gm = m[q.materialIndex]; if (gm?.visible) (this as Any).pushRenderItem(list, o, g, gm, order, _v.z, q, clip); } continue; }
         if (!m.visible) continue;
         const r = e.recs.get(over ?? ctx);
