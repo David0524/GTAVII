@@ -2260,8 +2260,9 @@ async function main() {
           if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot?.kind === 'wait' && missions?.active) restSpot = null; /* nobody waits an hour in the middle of a job; the chair by the Arden's door took E from the door (M23) */ if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
           // a shop's door on foot, out of a job's way (board 16): "Go in" opens its counter (shops.json, all 11)
           // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
-          const ctr = !elevPrompt && !inCar && !missions?.active && ins ? nearestCounter(mk as never, player.pos) : null;
-          shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
+          const mayShop = !gp?.g.inFight && (!missions || missions.maySpare());
+          const ctr = !elevPrompt && !inCar && mayShop && ins ? nearestCounter(mk as never, player.pos) : null;
+          shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && mayShop ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
           if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
           if (talkOn) { elevPrompt = null; restSpot = null; shopSpot = null; } // nothing to press while he is spoken to
         }

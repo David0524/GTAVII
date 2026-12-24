@@ -64,6 +64,8 @@ export function inWindow(minutes: number, w?: [string, string]) {
   return a <= b ? m >= a && m < b : m >= a || m < b;
 }
 
+/** the day a window past midnight began: Saturday 22:00 to 02:00 is Saturday's still at one o'clock */
+const nightOf = (date: string, minutes: number, w?: [string, string]) => (w && hm(w[0]) > hm(w[1]) && minutes < hm(w[1]) ? new Date(Date.parse(`${date.slice(0, 10)}T12:00:00Z`) - 86_400_000).toISOString() : date);
 export const isWeekend = (date: string) => { const d = new Date(`${date.slice(0, 10)}T12:00:00Z`).getUTCDay(); return d === 0 || d === 6; };
 
 export class RandomEvents {
@@ -95,7 +97,7 @@ export class RandomEvents {
       if (t.noHeat && w.heat) continue;
       if ((t.minActs ?? 0) > w.act) continue;
       if (!inWindow(w.minutes, t.time)) continue;
-      if (t.days && w.date && isWeekend(w.date) !== (t.days === 'weekend')) continue;
+      if (t.days && w.date && isWeekend(nightOf(w.date, w.minutes, t.time)) !== (t.days === 'weekend')) continue;
       const last = this.lastFired.get(t.id);
       if (last !== undefined && now - last < (t.cooldownMin ?? 0)) continue;
       if (t.group) {

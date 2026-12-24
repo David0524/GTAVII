@@ -32,6 +32,7 @@ test('the police look for what the lead has on: his own clothes by the act, boug
 test('office talk is for the working week', () => {
   const E = new RandomEvents(), t = fromContentTrigger({ id: 'trigger.a', volume: { at: 'x', radius: 12 }, when: { days: 'weekday' }, do: [{ type: 'overhear' }] }, () => [0, 0])!; E.load([t]);
   const w = { x: 0, z: 0, minutes: 600, day: 3, heat: false, inMission: false, act: 1 }; assert.equal(E.tick({ ...w, date: '1974-06-22' }), null, 'a Saturday'); assert.ok(E.tick({ ...w, date: '1974-06-24' }), 'a Monday');
+  const N = new RandomEvents(); N.load([{ ...t, days: 'weekend', time: ['22:00', '02:00'] }]); assert.ok(N.tick({ ...w, minutes: 60, date: '1974-06-24' }), 'Sunday night, one o\'clock'); assert.equal(new RandomEvents().tick({ ...w, date: '1974-06-24' }), null);
 });
 test('an officer who sees him strike the first blow of a story fight calls it an assault; one who comes later does not', () => {
   const go = (theySwing: boolean) => { const r = rig('char.teddy_arce', { armed: false }), M = r.g.melee as unknown as { emit(k: string, e: object): void }; r.g.beginCombatObjective({ id: 'x', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 1 }] } as never, [0, 0, 0]);

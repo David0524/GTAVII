@@ -30,3 +30,8 @@ test('he has just walked up, his hand still on the camera: the shot comes all th
   const c = createTalkCuts(), place = (w: string) => (w === 'a' ? A : B); let looked = 0.05, on = 0;
   for (let i = 0; i < 40; i++) { looked += 0.05; if (c.update(0.05, looked, 'a', 'b', place, open, () => [])) on++; } assert.equal(on, 40);
 });
+test('one sits and one stands: never him alone with the other’s headless body beside him; and he turns his head on his chair', () => {
+  const sits: Talker = { x: 0, y: 0, z: 0, head: 1.15, yaw: 1.4 }, stands: Talker = { x: 0.35, y: 0, z: 0.9, head: 1.6 };
+  const q = talkShot(open, sits, stands, 1)!; assert.ok(q); const vx = -q.eye.x, vz = -q.eye.z, wx = stands.x - q.eye.x, wz = stands.z - q.eye.z, off = Math.abs(Math.atan2(wx * vz - wz * vx, wx * vx + wz * vz));
+  assert.ok(q.over || off > 0.6 || (1.72 - q.eye.y) / Math.hypot(wx, wz) < 0.32, JSON.stringify(q)); assert.ok(talkShot(open, { ...sits, yaw: 2.6 }, stands, 1), 'turned away on his chair: his head comes round');
+});
