@@ -52,6 +52,17 @@ CAST = [
  svc("char.ezekiel_barber", "Ezekiel “Zeke” Moss", 72, "Barber on W 38th St; lets Tina practise after hours", "Moss Barbers, W 38th St & 8th Ave",
      ["Chair's yours after eight. Don't cut anybody I like.", "Forty years of heads. Every one tells you something.", "Hair's patient, miss. People ain't."],
      "White smock, half-glasses, scissors in his breast pocket like a pen"),
+ # food stories (build_food.py)
+ dict(svc("char.artie_quill", "Artie Quill", 62, "Counterman at the Concourse Oyster Room for thirty-one years", "Grand Central lower level, until 31 July",
+     ["Thirty-one years. One man, every Wednesday.", "It was always good. Eat."], "White jacket gone soft with washing, a towel over one shoulder, burn marks on both wrists", note="The Last Pan Roast."), pronouns="he"),
+ dict(svc("char.franklin_pell", "Franklin Pell", 71, "Retired train conductor; the end stool", "Bryant Park, a bench by the library",
+     ["Is my tie straight?", "A man doesn't sit there and order water."], "Pressed gray suit from 1955, polished shoes, a railroad watch", note="The Last Pan Roast. His pension shrank after the railroad's bankruptcy (1970)."), pronouns="he"),
+ dict(svc("char.noh_bok_soon", "Noh Bok-soon", 55, "Cook at Hanyang House", "Hanyang House, the kitchen",
+     ["Dark flour. If it's white, it's a lie.", "Later. There are four more tables."], "Small, strong forearms, white apron, hair tied under a cotton scarf", note="Buckwheat. Left Pyongyang in December 1950. Called Mrs. Noh."), pronouns="she"),
+ dict(svc("char.takis_lekas", "Takis Lekas", 54, "Owner and cook of the Penny Lantern", "The Penny Lantern, W 23rd St & 9th Ave",
+     ["Don't ask what's in it. I stopped asking.", "Tomorrow I clean the grill."], "Paper hat, mustache, an apron with a history", note="Night Owl Special."), pronouns="he"),
+ dict(svc("char.walter_dunphy", "Walter Dunphy", 49, "Laid-off apron salesman playing a health inspector", "Ninth Avenue, after midnight",
+     ["What's that color? Is that a color?", "The eggs were always all right."], "A hat a size too big, a clipboard with nothing on it, worn cuffs", note="Night Owl Special."), pronouns="he"),
  svc("char.otto_krause", "Otto Krause", 64, "Hardware store owner; sends Teddy on lock call-outs", "Krause Hardware, 6th Ave & W 31st St",
      ["Lady on Twenty-Seventh locked out. Dead husband's place. Be gentle.", "You want a key made or a door opened? Opening's extra.", "Fans in stock. Sold out by noon. Every day."],
      "Brown shop coat, a pencil, a ring of key blanks on his belt"),
@@ -76,7 +87,7 @@ def ch(*opts):
         out.append(d)
     return {"id": "c1", "choices": out}
 
-CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective", "char.cornelius_ames", "char.axel_lindgren"))
+CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective", "char.cornelius_ames", "char.axel_lindgren", "char.artie_quill", "char.franklin_pell", "char.noh_bok_soon", "char.takis_lekas", "char.walter_dunphy"))
 HAROLD, DET = "char.harold_cho", "char.pier17_detective"
 s("dlg.side_cardiac_fare_1", "Encounter: a woman flags the cab; her husband Artie (adult, a print-shop foreman) is having a heart attack.",
   ("npc.cab_fare_night_worker", "strained", "Pennington General. Now. Not in a minute. Now. It's his heart."),
@@ -149,8 +160,8 @@ s("dlg.side_chop_list_2", "Back at the Dukes' garage. The man at the chalkboard 
   ("npc.stickup_man", "horrified", "That's Duke's car. That's Duke's own car. He's on the phone right now, reporting it."),
   ("npc.stickup_man", "low", "He put it on the list himself. Insurance. He forgot to tell us where he parks."),
   ("npc.stickup_man", "impressed", "Six thousand for the night. And he says bring back the hat that was on the seat."))
-s("dlg.side_coop_thief_1", "Hallisey's roof. He looks into the box the thief dropped.",
-  ("char.ignatz_hallisey", "tender", "You ran four roofs for the Admiral? He flew home an hour ago. He's asleep."),
+s("dlg.side_coop_thief_1", "W 29th St & 8th Ave. Hallisey has come down to the street. He looks into the box the thief dropped.",
+  ("char.ignatz_hallisey", "tender", "You ran all that way for the Admiral? He flew home an hour ago. He's asleep."),
   ("char.ignatz_hallisey", "wry", "This one's a street pigeon. The man stole a pigeon nobody owns."),
   ("char.ignatz_hallisey", "warm", "Seventy-five, for your knees. And Sunday, bet on the Admiral. He's had his exercise."))
 s("dlg.side_locksmith_3", "Back at Krause Hardware (Teddy).",

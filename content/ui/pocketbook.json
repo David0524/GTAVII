@@ -1172,7 +1172,7 @@
       "mission": "mission.lunch_counter",
       "title": "Lunch Counter",
       "giver": "char.ruth_calloway",
-      "at": "loc.herald_sq_store",
+      "at": "loc.corwin_hotel",
       "note": "Herald Square lunch counter, 12:30. R.C.?",
       "done": "Decided. The counter knows what I said.",
       "when": {
@@ -1603,6 +1603,22 @@
       }
     },
     {
+      "id": "pb.side.side_buckwheat",
+      "books": [
+        "any"
+      ],
+      "mission": "mission.side_buckwheat",
+      "title": "Buckwheat",
+      "note": "Hanyang House, W 32nd St",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_buckwheat"
+      },
+      "strike": {
+        "missionDone": "mission.side_buckwheat"
+      }
+    },
+    {
       "id": "pb.side.side_bulldog_scoop",
       "books": [
         "char.teddy_arce"
@@ -1754,7 +1770,7 @@
       ],
       "mission": "mission.side_coop_thief",
       "title": "Who Took the Champion?",
-      "note": "Roofs over W 29th St",
+      "note": "W 29th St & 8th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_coop_thief"
@@ -2151,6 +2167,22 @@
       }
     },
     {
+      "id": "pb.side.side_last_pan_roast",
+      "books": [
+        "any"
+      ],
+      "mission": "mission.side_last_pan_roast",
+      "title": "The Last Pan Roast",
+      "note": "The Oyster Room, Grand Central lower level",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_last_pan_roast"
+      },
+      "strike": {
+        "missionDone": "mission.side_last_pan_roast"
+      }
+    },
+    {
       "id": "pb.side.side_last_train",
       "books": [
         "any"
@@ -2247,6 +2279,22 @@
       }
     },
     {
+      "id": "pb.side.side_night_owl_special",
+      "books": [
+        "any"
+      ],
+      "mission": "mission.side_night_owl_special",
+      "title": "Night Owl Special",
+      "note": "The Penny Lantern, W 23rd St & 9th Ave",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_night_owl_special"
+      },
+      "strike": {
+        "missionDone": "mission.side_night_owl_special"
+      }
+    },
+    {
       "id": "pb.side.side_night_rate_stunts",
       "books": [
         "any"
@@ -2277,6 +2325,54 @@
       },
       "strike": {
         "missionDone": "mission.side_numbers_runner"
+      }
+    },
+    {
+      "id": "pb.side.side_october_desk",
+      "books": [
+        "char.nick_varelas"
+      ],
+      "mission": "mission.side_october_desk",
+      "title": "The Heavy One",
+      "note": "The Varelas office, then the Corwin",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_october_desk"
+      },
+      "strike": {
+        "missionDone": "mission.side_october_desk"
+      }
+    },
+    {
+      "id": "pb.side.side_october_envelope",
+      "books": [
+        "char.delphine_moore"
+      ],
+      "mission": "mission.side_october_envelope",
+      "title": "Fifty-Five Apiece",
+      "note": "The shop on W 37th St, or the Arden",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_october_envelope"
+      },
+      "strike": {
+        "missionDone": "mission.side_october_envelope"
+      }
+    },
+    {
+      "id": "pb.side.side_october_reunion",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "mission": "mission.side_october_reunion",
+      "title": "The Reunion",
+      "note": "The Corwin, W 31st St",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_october_reunion"
+      },
+      "strike": {
+        "missionDone": "mission.side_october_reunion"
       }
     },
     {
@@ -2709,6 +2805,22 @@
       },
       "strike": {
         "missionDone": "mission.side_the_lost_husband"
+      }
+    },
+    {
+      "id": "pb.side.side_the_pot",
+      "books": [
+        "char.teddy_arce"
+      ],
+      "mission": "mission.side_the_pot",
+      "title": "The Pot",
+      "note": "Penn South, the Corwin and W 29th St",
+      "side": true,
+      "when": {
+        "sideFound": "mission.side_the_pot"
+      },
+      "strike": {
+        "missionDone": "mission.side_the_pot"
       }
     },
     {

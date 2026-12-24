@@ -346,7 +346,7 @@ export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted',
 const PLACEHOLDER = new Set(['combat', 'photo']); // photo is live when the host has photoBegin; combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
+  active: { def: MissionDef; idx: number; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean; at?: () => { x: number; y: number; z: number } | null }>();
   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
   checkT = 0;
@@ -740,7 +740,7 @@ export class MissionRuntime {
     if (!this.applies(o)) { a.idx++; this.enter(); return; } // and gameplay's `when` (flags / dialogue choices)
     this.outOfCar = false;
     a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false; a.spawnT = undefined; a.spawnTries = 0; a.anchor = undefined; a.said = undefined;
-    a.photoLive = false; a.met = false; a.wasNear = false; a.chase = undefined; a.chaseT = undefined; a.hudT = 0;
+    a.photoLive = false; a.met = 0; a.thought = false; a.from = undefined; a.wasNear = false; a.chase = undefined; a.chaseT = undefined; a.hudT = 0;
     this.setCompanion(this.companionFor(a.def, a.idx));
     this.bringPeople(a);
     if (o.type !== 'dialogue') this.releaseHeldGiver();
@@ -906,7 +906,15 @@ export class MissionRuntime {
     // brought like anyone else, but not while he is still being followed: M5's Lisle took a cab, never stood at the hotel, and the picture failed every time
     const after = O.slice(a.idx, Math.max(a.idx, i - 1)).filter((x) => x.type === 'chase' || x.type === 'follow').map((x) => x.target), due = o.type === 'photo' ? [o.subject, o.with] : (st?.people ?? []).map((q) => q.who);
     if (this.host.agentBegin && after.some((w) => w && due.includes(w))) return;
-    const place = [o.at, o.marker, o.place, st?.place].find((r) => this.where(r)) ?? (o.place === 'here' ? undefined : this.placeBefore(a.def, i)), at = this.where(place) ?? this.host.player();
+    const place = [o.at, o.marker, o.place, st?.place].find((r) => this.where(r)) ?? (o.place === 'here' ? undefined : this.placeBefore(a.def, i)); let at: { x: number; z: number } = this.where(place) ?? this.host.player();
+    // a scene watched from afar, in which somebody stands 'behind' the one who was followed here: behind him, wherever he stopped, and so not before he has
+    // (M9: Lonnie stood at the corner itself, at Delphine's elbow, and told his boys what he was up to)
+    const shadow = st?.watch ? (st.people ?? []).find((q) => { const w = /\bbehind (\w+)/.exec(q.spot ?? '')?.[1]; return !!w && O[i - 1]?.type === 'follow' && !!O[i - 1].target?.endsWith(`.${w}`); }) : undefined;
+    if (shadow && this.host.agentState) {
+      if (a.idx < i) return;
+      const s = this.heldAgent ? this.host.agentState() : null, me = this.host.player();
+      if (s && s !== 'failed') { const dx = s.x - me.x, dz = s.z - me.z, d = Math.hypot(dx, dz) || 1; at = { x: s.x + dx / d * 3.5, z: s.z + dz / d * 3.5 }; }
+    }
     const go = (speakers: string[]) => {
       if (this.active !== a || this.staged?.key === key) return;
       const lead = leadAt(a.def, i) ?? this.host.player().lead, who = this.companionFor(a.def, i);
@@ -920,6 +928,8 @@ export class MissionRuntime {
         const id = this.host.sceneCar?.({ id: key, vclass: st.car.vclass ?? 'sedan', model: st.car.model, x: at.x, z: at.z, ...(st.car.paint ? { paint: parseInt(st.car.paint.slice(1), 16) } : {}) });
         if (id) { this.sceneCars.add(key); for (const [w, seat] of Object.entries(st.car.seats ?? {})) this.host.seatInCar?.(w, key, seat); }
       }
+      // nobody is there twice: who waits hereabouts with a job of his own to offer belongs to the scene now (M10: two Mrs. Baeks at the shop door)
+      for (const [id, g] of [...this.givers]) if (g.who && list.some((q) => q.who === g.who)) { g.remove(); this.givers.delete(id); }
       if (list.length) this.staged = { key, who: new Set(list.map((p) => p.who)), release: this.host.stage!(list, { x: at.x, z: at.z }, place?.startsWith('interior.') ? place : null, o.room) };
     };
     if (o.type === 'photo' || st?.people || !o.script) go([]);
@@ -979,6 +989,11 @@ export class MissionRuntime {
     if (!s) { this.fail('lost'); return true; } // he was here and is no more: run over, shot, gone
     a.chaseT = (a.chaseT ?? 0) + dt;
     if ((a.hudT = (a.hudT ?? 0) - dt) <= 0) { a.hudT = 1; const mark = c.kind === 'race' || c.kind === 'shake' ? c.dest ?? refuge(c) : s; this.host.objective({ text: o.text ?? '', target: mark ? { x: mark.x, z: mark.z } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }); }
+    // on a long walk behind somebody a thought on the way, once, when he has come so far; nobody stops for it (M12, M5)
+    if (c.kind === 'tail' && !a.thought && o.dialogue?.length && !o.route?.length) {
+      a.from ??= { x: s.x, z: s.z }; const all = c.dest ? Math.hypot(c.dest.x - a.from.x, c.dest.z - a.from.z) : 0, left = c.dest ? Math.hypot(c.dest.x - s.x, c.dest.z - s.z) : 0;
+      if (all > 40 && 1 - left / all >= Number((o.midCheckpoint as { atProgress?: number } | undefined)?.atProgress ?? 0.5)) { a.thought = true; void this.runDialogue(o.dialogue[0], a); }
+    }
     const end = judgeChase(c, o, s, p, a.chaseT, minds);
     if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); a.lostRace = true; } }
     else if (end === 'done') {
@@ -1061,7 +1076,8 @@ export class MissionRuntime {
     const me = this.heldAgent; if (!me || !o.with || (me !== o.with && me !== o.subject)) return true;
     const at = this.host.stagedAt?.(me === o.with ? o.subject! : o.with), s = this.host.agentState?.(); if (!this.host.agentWalk || !s || s === 'failed') return true; if (!at) return false;
     const dx = s.x - at.x, dz = s.z - at.z, d = Math.hypot(dx, dz); if (d < 4) return true;
-    a.met ||= !!this.host.agentWalk(at.x + (dx / d) * 1.4, at.z + (dz / d) * 1.4); return false;
+    const leg = d < 14 ? 2 : 1; // the sidewalks' way first, and once more when he is close: then straight up to him
+    if ((a.met ?? 0) < leg && this.host.agentWalk(at.x + (dx / d) * 1.4, at.z + (dz / d) * 1.4)) a.met = leg; return false;
   }
   /** A photo objective: done when the picture is taken. Its people can't be brought: called off, as a fight is. An optional
    *  one the player walks away from is let go, without what the picture would have brought. */

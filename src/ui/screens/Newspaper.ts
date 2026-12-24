@@ -19,12 +19,14 @@ type Page = 'front' | 'inside' | 'classifieds';
 export class Newspaper implements Tab {
   id = 'paper'; label = 'PAPER';
   el = document.createElement('div');
-  hint = 'Tap an ad to add it to your map';
+  hint = '';
   private page: Page = 'front';
   private digits = [1, 7, 4];
   private setNav: (i: NavItem[], keep?: boolean) => void = () => {};
   onToast?: (t: string) => void;
 
+  /** the paper of the day, put together from narrative's pages when the host has none of its own (news/edition.ts) */
+  today: () => ReturnType<UiHost['newspaper']> = () => null;
   constructor(private host: UiHost, private model: MapModel, private playerNews?: PlayerNews) { this.el.className = 'u-scroll u-paperwrap np-a'; }
   open(setNav: (items: NavItem[], keep?: boolean) => void) { this.setNav = setNav; this.render(); }
 
@@ -37,14 +39,14 @@ export class Newspaper implements Tab {
   private mark(placeId?: string) { return this.onMap(placeId) ? '<i class="np-onmap">On your map</i>' : ''; }
 
   private render() {
-    const n = this.playerNews ? this.playerNews.merge(this.host.newspaper()) : this.host.newspaper(); // the week's stories, plus the news he made
+    const paper = this.host.newspaper() ?? this.today(), n = this.playerNews ? this.playerNews.merge(paper) : paper; // the week's stories, plus the news he made
     const items: NavItem[] = [];
     if (!n) { this.el.innerHTML = '<p class="np-none"><b class="a-voice">No paper today.</b><span>Newsstands open at 5 AM.</span></p>'; this.setNav([]); return; }
     const ads = this.host.classifieds?.() ?? [];
     const PAGES: [Page, string, string, string][] = [
       ['front', 'A1', 'Front page', n.headline.charAt(0) + n.headline.slice(1).toLowerCase()],
       ['inside', 'B6', 'Results & the number', `Yesterday's number ${n.number.digits.replace(/\s/g, '')}`],
-      ['classifieds', 'C2', 'Classifieds', `${ads.length} ads today`],
+      ...(ads.length ? [['classifieds', 'C2', 'Classifieds', `${ads.length} ads today`] as [Page, string, string, string]] : []),
     ];
     const rail = `<aside class="np-rail"><div class="np-ident"><span class="a-label">${esc(n.masthead)}</span><small>${esc(n.date)}</small></div>
       <nav class="np-pages">${PAGES.map(([p, no, l, sub]) => `<button data-p="${p}" class="${this.page === p ? 'on' : ''}"><i>${no}</i><b>${l}</b><small>${esc(sub)}</small></button>`).join('')}</nav>
@@ -53,10 +55,10 @@ export class Newspaper implements Tab {
     if (this.page === 'front') {
       sheet = `<article class="np-sheet">
         <header class="np-mast"><div class="ear l">${esc(n.edition)}<br>${esc(n.price)}</div><h1>${esc(n.masthead)}</h1><div class="ear r">NEW YORK'S PICTURE<br>NEWSPAPER</div></header>
-        <div class="np-dateline"><span>${esc(n.date)}</span><span>WEATHER: HOT, HUMID · HIGH 94</span><span>${esc(n.price)} IN CITY LIMITS</span></div>
+        <div class="np-dateline"><span>${esc(n.date)}</span><span>WEATHER: ${esc(n.weather ?? 'HOT, HUMID · HIGH 94')}</span><span>${esc(n.price)} IN CITY LIMITS</span></div>
         <h2 class="np-head">${esc(n.headline)}</h2><div class="np-deck">${esc(n.deck)}</div>
-        <div class="np-cols">${n.stories.map((s) => `<section><h3>${esc(s.head)}</h3><p>${esc(s.body)}</p></section>`).join('')}
-          <section class="np-ads"><h3>CLASSIFIED</h3>${n.ads.map((a, i) => `<button class="np-ad${this.onMap(a.placeId) ? ' known' : ''}" data-i="${i}">${esc(a.text)}${this.mark(a.placeId)}</button>`).join('')}</section></div>
+        <div class="np-cols">${n.stories.map((s) => `<section${s.body ? '' : ' class="brief"'}><h3>${esc(s.head)}</h3>${s.body ? `<p>${esc(s.body)}</p>` : ''}</section>`).join('')}
+          ${n.ads.length ? '<section class="np-ads"><h3>CLASSIFIED</h3>' : ''}${n.ads.map((a, i) => `<button class="np-ad${this.onMap(a.placeId) ? ' known' : ''}" data-i="${i}">${esc(a.text)}${this.mark(a.placeId)}</button>`).join('')}${n.ads.length ? '</section>' : ''}</div>
       </article>`;
     } else if (this.page === 'classifieds') {
       const cols: [ClassifiedAd['kind'], string][] = [['car', 'Cars'], ['room', 'Rooms'], ['job', 'Help wanted'], ['misc', 'Misc']];
@@ -68,9 +70,9 @@ export class Newspaper implements Tab {
         <div class="np-cols two"><section><h3>AT THE TRACK</h3><table class="np-table">${n.races.map((r) => `<tr><td>${esc(r.track)} · ${r.race}th</td><td><b>${esc(r.winner)}</b></td><td>${esc(r.odds)}</td></tr>`).join('')}</table>
           <h3 style="margin-top:18px">YESTERDAY'S HANDLE</h3><p class="np-small">Everybody on the block knows the number comes off the last three digits of the ${esc(n.number.source.replace(/^last three digits of the /, ''))}. Nobody prints it as such.</p>
           <div class="np-number"><span>${esc(n.number.date)}</span><b>${esc(n.number.digits)}</b></div></section>
-        <section class="np-mimeo"><div class="mimeo-h">WANTED THIS WEEK</div><div class="mimeo-sub">(don't ask, don't bring it hot past Tuesday)</div>
+        ${n.fight ? `<section><h3>AT THE GARDEN</h3><p class="np-small">${esc(n.fight.replace(/^Garden: /, ''))}</p></section>` : ''}${n.chopList.length ? `<section class="np-mimeo"><div class="mimeo-h">WANTED THIS WEEK</div><div class="mimeo-sub">(don't ask, don't bring it hot past Tuesday)</div>
           <table>${n.chopList.map((c) => `<tr><td>${esc(c.cls)}</td><td>${esc(c.colour)}</td><td>${esc(c.condition)}</td><td>${money(c.pays, false)}</td></tr>`).join('')}</table>
-          <div class="mimeo-foot">— S.</div></section></div></article>`;
+          <div class="mimeo-foot">— S.</div></section>` : ''}</div></article>`;
     }
     this.el.innerHTML = `${rail}<div class="np-desk">${sheet}</div>`;
     const side = this.el.querySelector('.np-side') as HTMLElement;
@@ -79,7 +81,7 @@ export class Newspaper implements Tab {
     const count = (known: number, of: number, what: string) => `<div class="np-count"><b class="a-num">${known}<small> / ${of}</small></b><span>${what}</span></div>`;
     if (this.page === 'front') {
       const placed = n.ads.filter((a) => a.placeId);
-      side.innerHTML = `${count(placed.filter((a) => this.onMap(a.placeId)).length, placed.length, 'ads with an address on your map')}<p>Pick an ad to add the place to your map.</p>`;
+      side.innerHTML = placed.length ? `${count(placed.filter((a) => this.onMap(a.placeId)).length, placed.length, 'ads with an address on your map')}<p>Pick an ad to add the place to your map.</p>` : '';
       this.el.querySelectorAll<HTMLElement>('.np-ad').forEach((b) => {
         const a = n.ads[+b.dataset.i!];
         items.push({ el: b, activate: () => { if (!a.placeId) return; this.addToMap(a.placeId); this.render(); } });

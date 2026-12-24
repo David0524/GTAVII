@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_the_pot_4",
+  "context": "Carmen's kitchen. The pot back on its burner. She runs a thumb around the inside.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carmen_arce",
+      "emotion": "suspicious",
+      "text": "Somebody scrubbed it. And somebody fixed it after. Who?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "warm",
+      "text": "A lady on Twenty-Ninth. She says the crust is for family. And you share it."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.carmen_arce",
+      "emotion": "interested",
+      "text": "She said that? Bring her Sunday. With her own spoon."
+    }
+  ]
+}

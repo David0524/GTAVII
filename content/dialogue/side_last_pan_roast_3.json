@@ -1,0 +1,42 @@
+{
+  "id": "dlg.side_last_pan_roast_3",
+  "context": "The Oyster Room. Mr. Pell on the end stool. Artie lights the last burner.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.franklin_pell",
+      "emotion": "formal",
+      "text": "Artie. What do I owe you?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.artie_quill",
+      "emotion": "careful",
+      "text": "What did you pay the first time?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.franklin_pell",
+      "emotion": "remembering",
+      "text": "Ninety cents. Nineteen forty-three."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.artie_quill",
+      "emotion": "firm",
+      "text": "Then it's ninety cents."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.franklin_pell",
+      "emotion": "quiet",
+      "text": "It's good, Artie."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.artie_quill",
+      "emotion": "quiet",
+      "text": "It was always good. Eat. Nobody gets up till four."
+    }
+  ]
+}

@@ -140,14 +140,15 @@ test('a two-wheeler is never offered: taking one threw, and it had already left 
 
 test("a scene's car (M25): not to be taken, the player rides in it without controls and gets out on his side", () => {
   const seats: unknown[] = [], player = { pos: { x: 0, y: 0, z: 0 }, active: true, solid: true, collider: { setEnabled(v: boolean) { player.solid = v; } }, teleport(x: number, y: number, z: number) { Object.assign(player.pos, { x, y, z }); } };
-  const spawned: { id: string; pose: { x: number; z: number; yaw: number } }[] = [];
-  const factory = { resolve: () => ({ modelId: 'bancroft' }), spawn: (_w: unknown, _s: unknown, id: string, pose: { x: number; y: number; z: number; yaw: number }) => { spawned.push({ id, pose }); const v = veh('veh.1', pose.x, { setParked: () => {}, on: () => {}, dispose: () => {}, seatPose: (q: string) => new THREE.Matrix4().makeTranslation(pose.x + (q === 'driver' ? -0.4 : 0.4), 0.6, pose.z), entryPoints: () => ({ doors: [{ seat: 'driver', door: new THREE.Vector3(pose.x - 1.6, 0, pose.z) }, { seat: 'passenger', door: new THREE.Vector3(pose.x + 1.6, 0, pose.z) }] }) }); (v as unknown as { object: THREE.Object3D }).object.position.z = pose.z; return v; } };
+  const drawn: boolean[] = [], spawned: { id: string; pose: { x: number; z: number; yaw: number } }[] = [];
+  const factory = { resolve: () => ({ modelId: 'bancroft' }), spawn: (_w: unknown, _s: unknown, id: string, pose: { x: number; y: number; z: number; yaw: number }) => { spawned.push({ id, pose }); const v = veh('veh.1', pose.x, { setParked: () => {}, setDrawn: (on: boolean) => { drawn.push(on); }, on: () => {}, dispose: () => {}, seatPose: (q: string) => new THREE.Matrix4().makeTranslation(pose.x + (q === 'driver' ? -0.4 : 0.4), 0.6, pose.z), entryPoints: () => ({ doors: [{ seat: 'driver', door: new THREE.Vector3(pose.x - 1.6, 0, pose.z) }, { seat: 'passenger', door: new THREE.Vector3(pose.x + 1.6, 0, pose.z) }] }) }); (v as unknown as { object: THREE.Object3D }).object.position.z = pose.z; return v; } };
   const d = new Driving({ input: { isTouch: false }, player, physics: { world: null, ray: () => null }, scene: null, factory, sim: { vehicles: [], parkedCars: () => [{ x: 5, z: 2 }] }, parked: () => [], seat: (m: unknown) => seats.push(m), gameplay: () => null } as never);
   assert.ok(d.sceneCar('m25', 'sedan', 5, 2, { yaw: 1.57 })); assert.deepEqual([spawned[0].pose.x, spawned[0].pose.z, spawned[0].pose.yaw], [5, 2, 1.57]);
   assert.equal(d.takenParked.size, 1, "the sim's own car on that spot is not drawn through it");
   Object.assign(player.pos, { x: 4, z: 2 }); assert.equal(d.nearestCar(), null, 'nobody is offered it');
   assert.ok(d.scenePose('m25', 'driver')); assert.equal(d.scenePose('other', 'driver'), null);
   { const e = d.scenePose('m25', 'driver')!.elements; assert.ok(e[10] < -0.99 && Math.abs(e[12] - 4.6) < 1e-6, 'he looks where the car goes (cars face -Z, people +Z), in his own seat'); }
+  d.hideSceneCars(true); d.hideSceneCars(false); assert.deepEqual(drawn, [false, true], 'out of a film of its own, shadow and all, and back');
   assert.equal(d.ride('other'), false); assert.equal(d.ride('m25'), true); assert.ok(d.driving && !d.car && !player.solid && !player.active);
   assert.equal(d.useInCar(), 'moving', 'no way out by himself'); assert.ok(d.driving);
   const out = d.getOut()!; assert.ok(out.x > 5, 'the passenger side'); assert.ok(!d.driving && player.solid); assert.equal(seats.at(-1), null);
@@ -164,4 +165,18 @@ test('a job\'s car stands where its step says, not where the job began (M10: Mor
     }
   }
   assert.ok(n > 8, `${n} cars looked at`);
+});
+
+test('the camera behind a car: a sedan as ever, a van, a truck and a bus from outside, also when a wall stands right behind them (M10)', async () => {
+  const { chaseEye } = await import('../src/engine/Driving');
+  assert.deepEqual([chaseEye({ top: 1.4, half: 2.6 }, 0).back, chaseEye({ top: 1.4, half: 2.6 }, 0).up, chaseEye({ top: 1.4, half: 2.6 }, 0).roof], [6.2, 2.3, 1.6]);
+  for (const [name, top, half] of [['van', 2.0, 2.43], ['box truck', 3.2, 4], ['bus', 3.0, 6.1], ['cab with its sign', 1.65, 2.7]] as const) for (const speed of [0, 15]) {
+    const e = chaseEye({ top, half }, speed); assert.ok(e.back > half + 2, `${name}: ${e.back} m back`); assert.ok(e.roof > top && e.up > e.roof, `${name}: the way back begins over the roof and rises`);
+  }
+});
+
+test('a talk out of the car: the lens closes in on who speaks, and is as it was afterwards, and at once when he gets out in the middle of it (M10: Mr. Baek a hand high)', () => {
+  const d = new Driving({ input: { isTouch: false }, player: { pos: { x: 0, z: 0 } }, sim: null, parked: () => [] } as never), cam = { fov: 60, updateProjectionMatrix() {} } as never as import('three').PerspectiveCamera;
+  d.lens(cam, 0.1, false); assert.equal(cam.fov, 60); for (let i = 0; i < 40; i++) d.lens(cam, 0.1, true); assert.equal(cam.fov, 30); for (let i = 0; i < 40; i++) d.lens(cam, 0.1, false); assert.equal(cam.fov, 60);
+  d.lens(cam, 0.1, true); assert.ok(cam.fov < 60); d.lens(cam, 0, false); assert.equal(cam.fov, 60); cam.fov = 72; d.lens(cam, 0.1, false); assert.equal(cam.fov, 72, 'the player\'s own setting is left alone');
 });

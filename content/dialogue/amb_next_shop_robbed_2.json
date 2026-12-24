@@ -6,21 +6,30 @@
   "lines": [
     {
       "id": "l1",
-      "speaker": "npc.shopper",
+      "speaker": "npc.cart_vendor",
       "emotion": "plain",
-      "text": "They've got a buzzer on the door now.",
-      "voice": "woman",
+      "text": "You hear? They're robbing carts now.",
+      "voice": "man",
       "age": "adult",
       "part": "a"
     },
     {
       "id": "l2",
-      "speaker": "npc.shopper",
+      "speaker": "npc.passerby_witness",
       "emotion": "plain",
-      "text": "I stood there ten minutes. I must look like trouble.",
-      "voice": "woman",
+      "text": "What do they get?",
+      "voice": "man",
       "age": "adult",
       "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.cart_vendor",
+      "emotion": "plain",
+      "text": "Quarters. And they have to run with them.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
     }
   ]
 }

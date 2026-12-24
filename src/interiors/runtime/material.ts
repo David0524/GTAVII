@@ -18,11 +18,11 @@ import {
   atan, sign,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
-import { lmTextures } from './lightmaps';
+import { lightBlocks, lmTextures } from './lightmaps';
 import { LM_RANGE, LM_WIN } from '../bake';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
-export interface InteriorLook { /** its light is traced: daylight at full strength (daylight.ts) */ traced?: boolean; /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
+export interface InteriorLook { /** a television that is on, in the world: the middle of its screen (w = 1), and where it faces */ tv?: THREE.Vector4; tvDir?: THREE.Vector3; /** its light is traced: daylight at full strength (daylight.ts) */ traced?: boolean; /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
   /** direct sun for window sun patches: xyz = interior-local direction toward the sun, w = strength 0..1 (0 = none) */
   sun?: THREE.Vector4 }
 
@@ -641,7 +641,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
     const uv2 = attribute('uv2', 'vec2'), lay = uniform(-1).onObjectUpdate(({ object }) => (object?.userData.lmLayer as number | undefined) ?? -1);
     const { lamp: lmLamp, win: lmWin } = lmTextures();
     const L = texture(lmLamp, uv2).depth(max(lay, float(0))), Wq = texture(lmWin, uv2).depth(max(lay, float(0))), Wn = Wq.r;
-    const lm = vec4(L.rgb.mul(L.a).mul(LM_RANGE), Wn.mul(Wn).mul(LM_WIN));
+    const lm = vec4(lightBlocks() ? L.rgb : L.rgb.mul(L.a).mul(LM_RANGE), Wn.mul(Wn).mul(LM_WIN));
     along = select(lay.greaterThanEqual(0).and(uv2.x.greaterThanEqual(0)), Wq.gb.mul(2).sub(1), vec2(0));
     light = select(lay.greaterThanEqual(0).and(uv2.x.greaterThanEqual(0)), lm, lightAttr);
   }
@@ -683,7 +683,12 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
     const specCol = select(metalU, albedo.mul(1.6), vec3(0.95, 0.93, 0.9));
     ultraSheen = select(lay.greaterThanEqual(0), lamp.add(win.mul(light.w)).mul(specCol).mul(fresU.mul(gloss).mul(str)).mul(float(1).sub(pat.z.mul(0.6))), vec3(0));
   }
-  const lit = lit0.add(lamp.add(win.mul(light.w)).mul(polish).mul(vec3(0.95, 0.92, 0.86))).add(mirrorAdd).add(ultraSheen);
+  // the television's light (High and Ultra): falls off with distance, on what faces it, brighter and darker with the picture's cuts (tvPic below)
+  let tvLit: N = vec3(0);
+  if (o.ultra || o.lightmap) { const NO_TV = new THREE.Vector4(), Z = new THREE.Vector3(0, 0, 1), tvP = uniform(new THREE.Vector4()).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.tv ?? NO_TV) as N, tvD = uniform(new THREE.Vector3(0, 0, 1)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.tvDir ?? Z) as N;
+    tvLit = (Fn(() => { const r = vec3(0).toVar(); If(tvP.w.greaterThan(0.5), () => { const to = tvP.xyz.sub(positionWorld), d2 = dot(to, to), L = to.div(sqrt(d2.max(1e-4))), cut = floor(time.div(3.7)), shot = h21(vec2(cut, 3.1)).mul(0.8).add(0.45), move = noise2(vec2(time.mul(2.3), cut)).mul(0.5).add(0.7);
+      r.assign(vec3(0.62, 0.78, 1).mul(max(dot(normalWorld, L), float(0))).mul(max(dot(L.negate(), tvD), float(0))).mul(shot).mul(move).mul(7).div(d2.add(0.3))); }); return r; }) as N)().mul(lampPower).mul(albedo); }
+  const lit = lit0.add(tvLit).add(lamp.add(win.mul(light.w)).mul(polish).mul(vec3(0.95, 0.92, 0.86))).add(mirrorAdd).add(ultraSheen);
   // a lit paper shade (variant 5): hottest round the bulb, falling off to the rims, the weave of the parchment and its seam showing
   const shadeV = attribute('uv', 'vec2'), glowS = exp(shadeV.y.sub(0.11).div(0.085).pow(2).negate()).mul(0.95).add(0.3).mul((Fn(() => noise2(shadeV.mul(vec2(260, 34))).mul(0.12).add(noise2(shadeV.mul(9)).mul(0.14)).add(0.87)))()).mul(float(1).sub(smoothstep(0.004, 0.0015, abs(shadeV.x.sub(0.31))).mul(0.3)));
   // a television that is on (variant 3): gray shapes in shots cut every few seconds, a bright studio, a dark scene, scan lines, a roll now and then
@@ -786,9 +791,9 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const wEnds = smoothstep(0, wHw.mul(1.2), uvG.x).mul(smoothstep(0, wHw.mul(1.2), wLen.sub(uvG.x)));
   const wAmt = exp(wAcross.mul(wAcross).mul(-1.6)).mul(wEnds).mul(smoothstep(0.1, 0.62, nMid.mul(0.7).add(nLo.mul(0.5))));
   const wGraze = float(1).sub(gvy).pow(3);
-  const wearOp = wAmt.mul(float(0.46).add(wGraze.mul(0.4)));
+  const wearOp = wAmt.mul(smoothstep(1, 0.55, abs(uvG.y.div(wHw)))).mul(float(0.34).add(wGraze.mul(0.14)));   // gone before the card's own edge (a stripe with straight sides in a narrow bar), and thin enough that a checkered floor still shows through (look critic 19)
   // pat.z > 0.5: buffed rather than worn (Penn m09: "lighter patches near the doors"): a pale polished tone, same soft edges
-  const wearCol = mix(vec3(0.26, 0.245, 0.215), vec3(0.74, 0.71, 0.64), step(0.5, patG.z)).mul(litG);
+  const wearCol = mix(vec3(0.26, 0.245, 0.215), vec3(0.74, 0.71, 0.64), step(0.5, patG.z)).mul(attribute('color', 'vec3')).mul(litG);
   // 31 puddle: uv in metres from its centre (radius in pat.y); a noisy, wandering outline; dark water with a sharp
   // fresnel reflection of the lit room (low roughness), a thin wet darkening ring at the edge
   const isPud = floor(patG.x.add(0.5)).equal(31);

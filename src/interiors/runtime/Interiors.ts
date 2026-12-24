@@ -20,7 +20,7 @@ import { acquireCardTexture, releaseCardTexture, isLitSign, warmGoods, paperFont
 import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial } from './cardAtlas';
 import { goodsTexCap } from '../goodsAtlas';
 import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, darkLook, houseLights, HOUSE_UP, viewAdapt, viewInside, roomLevel } from './material';
-import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
+import { allocLightmap, freeLightmap, lightBlocks, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean;
@@ -178,10 +178,11 @@ export class Interiors {
     // 2. unload far ones (never the one we're in)
     const inside = this.inside(player.x, player.y, player.z);
     // viewer adaptation: looking in from the daytime street, the rooms sit darker than the street (eye adapted to daylight);
-    // inside, or at night, they read at their own level. Eased over ~1 s so walking through a door doesn't pop
+    // inside they read at their own level; from the dark street a lit room is the brightest thing there is (baked lighting measured a
+    // loan shop at a third of the sidewalk its own window lights). Eased over ~1 s so walking through a door doesn't pop
     { const m = clock.minutes, day = Math.max(0, Math.min(1, (Math.min(m - 5 * 60, 20 * 60 - m)) / 90));
       const cam = this.camera ? this.camera.getWorldPosition(this.tmpPl) : null, inCam = cam ? this.inside(cam.x, cam.y - 0.9, cam.z) : inside;
-      const target = inCam ? 1 : 1 - 0.55 * day, cut = !cam || this.lastCam.distanceToSquared(cam) > 9, ease = cut ? 1 : Math.min(1, dt * 2.5); if (cam) this.lastCam.copy(cam);   // a cut to another place: no easing, or every cut pumps
+      const target = inCam ? 1 : 1 - 0.55 * day + 1.6 * (1 - day), cut = !cam || this.lastCam.distanceToSquared(cam) > 9, ease = cut ? 1 : Math.min(1, dt * 2.5); if (cam) this.lastCam.copy(cam);   // a cut to another place: no easing, or every cut pumps
       viewAdapt.value += (target - viewAdapt.value) * ease;
       const traced = inCam && this.live.get(inCam.interiorId)?.look.traced ? 1 : 0; viewInside.value += (traced - viewInside.value) * ease; }
     // 9.5 near card page (Low): the unit the camera is inside gets its paper cards at full size; ?intNear=0 turns it off
@@ -250,6 +251,13 @@ export class Interiors {
    * direction toward it, at this hour and power. False outside every loaded room and where a cell has no probes; `out` is then left alone.
    * No memory and no allocation: easing, and snapping on a cut, are the caller's.
    */
+  /** The room a world point is in, as a box in its own frame, and its light at local points (the crowd reads whole rooms: characters/render/roomVolume.ts). Null outdoors. */
+  roomRound(x: number, y: number, z: number): { key: string; box: CellOut['box']; inv: THREE.Matrix4; light(x: number, y: number, z: number, out: PersonLight): void } | null {
+    const p = this.tmpLit; let bL: Live | null = null, bC = -1, bs = Infinity;
+    for (const L of this.live.values()) { p.set(x, y, z).applyMatrix4(L.inv); const hit = pickCell(L.built.cells, [p.x, p.y, p.z]); if (hit && hit.score < bs) { const i = L.built.cells.indexOf(hit.cell as CellOut); if (L.built.cells[i]?.irradiance) { bL = L; bC = i; bs = hit.score; } } }
+    if (!bL) return null; const L = bL, c = L.built.cells[bC], look = L.cells[bC].opaque.userData.interior as InteriorLook;
+    return { key: `${L.id}/${bC}`, box: c.box, inv: L.inv, light: (a, b, d, out) => { lightInVolume(c.irradiance!, a, b, d, look, out); softLimit(out); const k = roomLevel.value * viewAdapt.value; for (const q of [out.fillUp, out.fillDown, out.key]) for (let i = 0; i < 3; i++) q[i] *= k; } };
+  }
   lightAt(x: number, y: number, z: number, out: PersonLight): boolean {
     const p = this.tmpLit; let bL: Live | null = null, bC = -1, bs = Infinity;
     for (const L of this.live.values()) { p.set(x, y, z).applyMatrix4(L.inv); const hit = pickCell(L.built.cells, [p.x, p.y, p.z]); if (hit && hit.score < bs) { const i = L.built.cells.indexOf(hit.cell as CellOut); if (L.built.cells[i]?.irradiance) { bL = L; bC = i; bs = hit.score; } } }
@@ -470,7 +478,7 @@ export class Interiors {
       const { b, u } = e;
       const msg: WorkerReq = {
         seq, chunkUrl: new URL(`${this.base}chunks/${b.i}_${b.j}.bin`, location.href).href,
-        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, deferLightmap: this.ultra, street: this.index.streets[u.street] ?? '', ...(this.collect[u.id] ? { collectibles: this.collect[u.id] } : {}), ...(this.tells[u.id] ? { tells: this.tells[u.id] } : {}) },
+        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, deferLightmap: this.ultra, lightBlocks: lightBlocks(), street: this.index.streets[u.street] ?? '', ...(this.collect[u.id] ? { collectibles: this.collect[u.id] } : {}), ...(this.tells[u.id] ? { tells: this.tells[u.id] } : {}) },
       };
       this.workers[k].postMessage(msg);
     }
@@ -515,7 +523,7 @@ export class Interiors {
     return new Promise((resolve, reject) => {
       const seq = ++this.seq; this.ext.set(seq, { resolve, reject });
       const msg = { seq, chunkUrl: new URL(`${this.base}chunks/${b.i}_${b.j}.bin`, location.href).href,
-        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: extra.cond ?? b.cond }, quality, street: this.index.streets[u.street] ?? '', ...(extra.debug ? { debug: true } : {}) } } as WorkerReq;
+        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: extra.cond ?? b.cond }, quality, lightBlocks: lightBlocks(), street: this.index.streets[u.street] ?? '', ...(extra.debug ? { debug: true } : {}) } } as WorkerReq;
       const k = this.busy.findIndex((x) => !x); this.workers[k >= 0 ? k : 0].postMessage(msg);
     });
   }
@@ -561,6 +569,7 @@ export class Interiors {
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.ux, 0, f.uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.nx, 0, f.nz)).setPosition(f.ox, f.oy, f.oz);
     const group = new THREE.Group(); group.name = `interior_${id}`; group.matrixAutoUpdate = false; group.matrix.copy(m); group.matrixWorldNeedsUpdate = true;
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
+    if (built.tv) { const t = built.tv, p = new THREE.Vector3(t[0], t[1], t[2]).applyMatrix4(m); look.tv = new THREE.Vector4(p.x, p.y, p.z, 1); look.tvDir = new THREE.Vector3(t[3], 0, t[4]).transformDirection(m); }
     const scrLook = screenLook(look);   // screen-lit cells: the window channel carries the switched screen spill
     let modelsLoading = !!(this.opts.propModels && built.models?.length); const hold = () => modelsLoading;   // keep CPU arrays until the prop models have read the cell meshes
     const sunMat = built.cells.some((c) => c.sun) ? (this.sunMat ??= createSunMaterial()) : null;   // shared: the furniture boxes ride on each sun mesh (userData.sunBoxes)

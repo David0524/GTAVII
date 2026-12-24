@@ -40,6 +40,7 @@ test('three people by a corner full of things: each on free sidewalk, none in an
   const things = [[8, -1.7], [9.2, -1.2], [6.8, -1.2], [8, 1.5], [9.3, 0.4]].map(([x, z]) => ({ x, z, r: 0.4 })), r = rig([WALL], things), spots = streetSpots(rayIn([WALL]), () => things);
   r.s.stage([{ who: 'char.a' }, { who: 'char.b' }, { who: 'char.c' }], { x: 8, z: 0 }, null); await r.tick(); const at = [...r.bodies.values()].map((b) => b.o.position); assert.equal(at.length, 3);
   at.forEach((p, i) => { assert.equal(p.y, 0.15); assert.ok(!spots.taken(p), `${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); for (const q of at.slice(i + 1)) assert.ok(p.distanceTo(q) > 0.75); });
+  for (const p of at) assert.ok(r.s.somebodyAt({ x: p.x + 0.4, y: p.y, z: p.z }), 'nobody is set down in him'); assert.ok(!r.s.somebodyAt({ x: at[0].x, y: 9, z: at[0].z }) && !r.s.somebodyAt({ x: 8, y: 0.15, z: 20 }));
 });
 test('who leans leans on the wall; with no wall he stands', async () => {
   const r = rig([WALL], []); r.s.stage([{ who: 'char.a', pose: 'lean' }], { x: 8, z: 0 }, null); await r.tick(); const b = r.bodies.get('char.a')!; assert.ok(Math.abs(b.o.position.x - 9.7) < 0.05); assert.ok(Math.sin(b.o.rotation.y) < -0.99); assert.deepEqual(b.acts, ['lean_wall']);

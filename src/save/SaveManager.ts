@@ -70,12 +70,14 @@ export class SaveManager {
   tick(dt: number) {
     this.playtime += dt;
     this.lastAuto += dt;
+    if (this.soonT > 0 && (this.soonT -= dt) <= 0) { this.lastAuto = 0; void this.autosave('step'); }
     if (this.lastAuto >= this.autosaveEverySec) { this.lastAuto = 0; void this.autosave('interval'); }
   }
 
-  /** Something worth keeping has just happened (a new step of a job): the next autosave comes after `sec` of play on foot, not at the end of the
-   *  90 s. A closing page starts a save it seldom finishes: quitting M13 after its fight went four steps back */
-  soon(sec = 2) { this.lastAuto = Math.max(this.lastAuto, this.autosaveEverySec - sec); }
+  private soonT = 0;
+  /** a new step of a job: saved in a second and a half of play, not at the next 90 s. Whoever closed the page early in M25's third step was back in its first
+   *  (the save as the page goes away is not always written) */
+  soon() { this.soonT = 1.5; }
 
   private build(): SaveData {
     const sections: Record<string, SectionBlob> = { ...this.carried };

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.food_tip_papaya",
+  "context": "W 42nd St & 7th Ave. Two people talk about lunch; the player can hear where it is.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.arcade_patron",
+      "emotion": "certain",
+      "text": "Two franks and a papaya at Mr. Lucky's. Under a dollar."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.arcade_patron",
+      "emotion": "doubtful",
+      "text": "What's papaya?"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.arcade_patron",
+      "emotion": "certain",
+      "text": "It's what you have with the franks."
+    }
+  ]
+}

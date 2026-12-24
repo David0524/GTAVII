@@ -15,6 +15,18 @@
       "text": "Detective Brannock missed his train. I didn't."
     },
     {
+      "id": "l0c",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "firm",
+      "text": "Soup first. Ox bones, all night on the fire. Then you talk."
+    },
+    {
+      "id": "l0d",
+      "speaker": "char.delphine_moore",
+      "emotion": "quiet",
+      "text": "I didn't know I was shaking."
+    },
+    {
       "id": "l1",
       "speaker": "char.mi_sook_baek",
       "emotion": "sharp",
