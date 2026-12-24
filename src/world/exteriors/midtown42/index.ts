@@ -2,6 +2,7 @@
 import { buildHeroBuilding, type BuildingSpec } from '../facade';
 import { rowSpec, type RowPrev } from '../rowKit';
 import { DEUCE, DEUCE_GROUPS } from './deuce';
+import type { RowFront } from '../rowFronts';
 import { NORTH_ROWS } from './rows';
 import { NORTH_ROWS_2 } from './rows2';
 import { NORTH_ROWS_3 } from './rows3';
@@ -22,8 +23,10 @@ import { collectLights, type SignLight } from './theater';
 // (813 and 1971 are the Palisade and the Ballyhoo; 3239 keeps its W 41st St back beside the New Rotterdam's front)
 /** side walls that run on in one line over the same roof, as one wall (the footprint has a point wherever a neighbour's corner touches it) */
 const joined = (lots: number[][]): number[][] => lots.reduce<number[][]>((o, w) => { const p = o[o.length - 1]; if (p && Math.abs(p[4] - w[4]) < 1 && Math.hypot(p[2] - w[0], p[3] - w[1]) < 0.05) { const u = [p[2] - p[0], p[3] - p[1]], v = [w[2] - w[0], w[3] - w[1]], c = (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])); if (c > 0.9995) { o[o.length - 1] = [p[0], p[1], w[2], w[3], p[4]]; return o; } } o.push(w); return o; }, []);
+/** the round north end of the wedge between Broadway and the side street (3910), in four flats with a window each */
+const NOSE: [number, number][] = [[-550.19, -1625.12], [-554.07, -1623.63], [-556.6, -1620.91], [-557.76, -1617.38], [-557.79, -1615.89]];
 let prev: RowPrev | undefined;
-const ROWS = [...NORTH_ROWS, ...NORTH_ROWS_2, ...NORTH_ROWS_3].filter((f) => f.id !== 813 && f.id !== 1971 && !LOFT_IDS.has(f.id)).map((f) => (f.id === 3239 ? { ...f, faces: f.faces.slice(1), lots: f.lots.filter((w) => w[1] > -1503) } : f)).map((f) => ({ ...f, lots: joined(f.lots) })).map((f) => { const r = rowSpec(f, prev); prev = r; return r.spec; });
+const ROWS = [...NORTH_ROWS, ...NORTH_ROWS_2, ...NORTH_ROWS_3].filter((f) => f.id !== 813 && f.id !== 1971 && !LOFT_IDS.has(f.id)).map((f) => (f.id === 3239 ? { ...f, faces: f.faces.slice(1), lots: f.lots.filter((w) => w[1] > -1503) } : f)).map((f) => (f.id === 3910 ? { ...f, faces: [...NOSE.slice(0, -1).map((p, i): RowFront['faces'][number] => [...p, ...NOSE[i + 1], i === 2 ? [[2, 0.95, 12]] : []]), ...f.faces], lots: f.lots.slice(-1), fills: [] } : f)).map((f) => ({ ...f, lots: joined(f.lots) })).map((f) => { const r = rowSpec(f, prev); prev = r; return r.spec; });
 const SIGNS = new Map(ROWS.map((s) => [s.id, rowSigns(s)]).filter((q): q is [string, BuildingSpec] => !!q[1]));
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...DEUCE, ...TOWERS, grand_central: TERMINAL, public_library: LIBRARY, ...PARK, ...FIFTH, ...BRYANT, ...EAST, ...LOFT, ...MODERN, ...GIANTS, ...Object.fromEntries([...ROWS, ...SIGNS.values()].map((s) => [s.id, s])) };
 for (const s of [...Object.values(DEUCE), ...Object.values(TOWERS), ...Object.values(PARK), ...Object.values(FIFTH)]) if (s.build && !s.proxy && s.faces.length) { s.proxy = standIn(s); if (s.id === 'pan_amity') s.keepFar = true; } // (signs alone cast next to nothing)
