@@ -32,6 +32,8 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   pershing_n: { at: [298, 1.5, -1549], to: [298.6, 1.2, -1480] },         // down the east side road from E 42nd
   corwin_e: { at: [-279, 1.7, -672.9], to: [-263, 0.2, -673.2] },       // out of the Corwin's door, toward Broadway
   corwin_w: { at: [-285.5, 1.7, -672.9], to: [-302, 0.2, -673.2] },     // the same, toward Sixth
+  plaza_1411: { at: [-511.5, 1.7, -1319], to: [-524, 0.4, -1340] },     // 1411 Broadway's plaza from its corner on W 39th
+  bway_31: { at: [-240, 1.7, -650], to: [-215, 0.6, -590] },         // down Broadway from W 31st, along the straight curb
   worth_south: { at: [-31, 1.7, -153], to: [-6, 6, -40] },           // from Worth Square south over the crossing to the Flatiron
   park_west: { at: [6, 1.7, -119], to: [-22, 4, -60] },              // the same from the park's west walk
   msg_north: { at: [-806, 1.7, -827.5], to: [-788, 1.2, -809] },      // Madison Square Garden's plaza, before the 33rd Street marquee
