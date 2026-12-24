@@ -1,0 +1,1430 @@
+[
+ {
+  "lot": "1-00849-0001",
+  "lotToday": null,
+  "bin": [
+   "1016195"
+  ],
+  "gameId": [
+   2096
+  ],
+  "address": "135 Fifth Avenue, NE corner of E 20th St",
+  "name": "Century Bank building",
+  "built": "1898-1899",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 38.3,
+  "storeys": 10,
+  "footprint": "as in the game",
+  "use": "bank below, lofts",
+  "front": "Brick and limestone corner building, 3 bays on Fifth and 8 on E 20th St: heavily banded stone piers on a tall base, a bank front at the street; six middle floors with stone quoins; two light top floors, stone balustrade at the roof.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0002",
+  "lotToday": null,
+  "bin": [
+   "1016196"
+  ],
+  "gameId": [
+   1501
+  ],
+  "address": "137 Fifth Avenue",
+  "name": null,
+  "built": "1902",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 46,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Narrow limestone tower of one wide bay with paired windows on each floor between piers; two-storey shop base with slim columns; three-storey top under a projecting metal cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 2",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Front in shadow and dark in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0003",
+  "lotToday": null,
+  "bin": [
+   "1016197"
+  ],
+  "gameId": [
+   3294
+  ],
+  "address": "139 Fifth Avenue",
+  "name": "Corndiac Building",
+  "built": "1893-1894",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 25.2,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Light buff brick, 4 bays: two-storey dark framed shop base; a small metal balcony at the fourth floor; round-arched windows on the sixth; dark projecting bracketed cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 3",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0006",
+  "lotToday": null,
+  "bin": [
+   "1016198"
+  ],
+  "gameId": [
+   3311
+  ],
+  "address": "5 East 20th Street",
+  "name": null,
+  "built": "c. 1849-1851, front 1901",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 10.4,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "shop and restaurant",
+  "front": "Small painted brick front, dark: three windows on the third floor, the middle one with a little balcony, columns and a canopy-like head; a wide second-floor window between two narrow ones; metal cornice; glass shop front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 6",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign over the ground floor, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0009",
+  "lotToday": null,
+  "bin": [
+   "1016200"
+  ],
+  "gameId": [
+   3218
+  ],
+  "address": "11 East 20th Street",
+  "name": null,
+  "built": "c. 1852-1853, shop front 1900",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 10.8,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow white painted brick front: 3 windows with bracketed heads on the third floor under a dark cornice, a row of four tall windows on the second, shop front below; a flag or banner hanging out.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0010",
+  "lotToday": null,
+  "bin": [
+   "1080762"
+  ],
+  "gameId": [
+   4252,
+   4253
+  ],
+  "address": "903-907 Broadway, NW corner of E 20th St",
+  "name": "Warren Building (McKim, Mead & White)",
+  "built": "1890-1891",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 31.8,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "stores, lofts and offices",
+  "front": "Seven-storey Renaissance block of light brick, marble and terracotta with a narrow cut corner: two-storey marble base with large arches and pedimented windows, four floors of windows with stone surrounds, a top floor of small square windows under a deep cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 10",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign at the corner: a cafe, name not fully legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0010",
+  "lotToday": null,
+  "bin": [
+   "1080763"
+  ],
+  "gameId": [
+   51
+  ],
+  "address": "909 Broadway",
+  "name": null,
+  "built": "1843 or later",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 10.7,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "909 Broadway",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Not clearly seen in the lot 10 or lot 68 photographs. Report: three storeys, brick painted blue, wide second-floor bay window, 3 small windows above, metal cornice.",
+   "Report says 3 storeys, records and game 2 (about 10.5 m)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0010",
+  "lotToday": null,
+  "bin": [
+   "1080764"
+  ],
+  "gameId": [
+   2305
+  ],
+  "address": "911 Broadway",
+  "name": null,
+  "built": "1830s or later",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 10.4,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Small dark painted brick house next to No. 913: wide second-floor window, small third-floor windows, a shop sign below. Only its edge is visible.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 68",
+    "date": "c. 1982-1987",
+    "shows": "left edge: part of No. 911",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Report: painted blue, three storeys; records and game give 2.",
+   "Seen only at the left edge of the lot 68 photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0016",
+  "lotToday": null,
+  "bin": [
+   "1016201"
+  ],
+  "gameId": [
+   878
+  ],
+  "address": "902-910 Broadway, NE corner of E 20th St",
+  "name": null,
+  "built": "1912-1913",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 83.6,
+  "storeys": 20,
+  "footprint": "as in the game",
+  "use": "offices, lofts",
+  "front": "Very big tan brick block with a regular grid of windows, 5 bays each on Broadway and E 20th St: three-storey limestone base with tall arched openings, long plain shaft, five-storey top with brick pilasters.",
+  "sides": "A narrower wing runs through to 18-20 East 21st Street.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0020",
+  "lotToday": null,
+  "bin": [
+   "1016202"
+  ],
+  "gameId": [
+   3609
+  ],
+  "address": "23 East 20th Street",
+  "name": null,
+  "built": "1899-1901",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 32.1,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Very narrow limestone and light brick front: a projecting bay at the second floor, bands of four windows between slim pilasters on the middle floors, round-arched windows at the top; a black fire escape covers the whole front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "sharp color view of the whole front, with Nos. 25 and 15-21",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0021",
+  "lotToday": null,
+  "bin": [
+   "1016203"
+  ],
+  "gameId": [
+   3579
+  ],
+  "address": "25 East 20th Street",
+  "name": null,
+  "built": "c. 1842-1844, shop front 1889",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 15.7,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "house with shop front",
+  "front": "Red-brown painted brick house: two upper floors of 3 windows under a brick cornice, over a two-storey dark wooden shop front with a three-sided second-floor bay window.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 21",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Game: 5 floors, 15.7 m; photograph and report show 4."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0022",
+  "lotToday": null,
+  "bin": [
+   "1016204"
+  ],
+  "gameId": [
+   3329
+  ],
+  "address": "27 East 20th Street",
+  "name": null,
+  "built": "c. 1845-1847, bay 1885",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 14,
+  "storeys": "3 above a basement",
+  "footprint": "as in the game",
+  "use": "house with bay-window shop front",
+  "front": "Painted brick Greek Revival house: third floor of 3 windows under a dark wooden cornice; a three-sided bay rising through the lower storeys on the left; on the right a high stoop with a rounded canopy over the door.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s awning over the basement entrance, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0023",
+  "lotToday": null,
+  "bin": [
+   "1016205"
+  ],
+  "gameId": [
+   629
+  ],
+  "address": "29 East 20th Street",
+  "name": null,
+  "built": "1837-1838, new front 1959",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 13.3,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "apartments, shop below",
+  "front": "Plain tan brick veneer front, 3 small windows on each of three upper floors, flat top without cornice; shop front below. Matches No. 31 as one wide front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": "Front rebuilt 1959: this is the 1974 front.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0024",
+  "lotToday": null,
+  "bin": [
+   "1016206"
+  ],
+  "gameId": [
+   3798
+  ],
+  "address": "31 East 20th Street",
+  "name": null,
+  "built": "1844-1845, new front 1959",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 13.3,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "apartments, shop below",
+  "front": "Twin of No. 29: plain tan brick veneer, 3 small windows on each of three upper floors, flat top; shop front below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": "Front rebuilt 1959: this is the 1974 front.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0025",
+  "lotToday": null,
+  "bin": [
+   "1016207"
+  ],
+  "gameId": [
+   3627
+  ],
+  "address": "33 East 20th Street",
+  "name": null,
+  "built": "c. 1845-1847, shop front 1908",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 16.9,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "house with shop front",
+  "front": "Light gray-blue painted brick: two upper floors with 3 windows across under a plain dark cornice, over a two-storey dark shop front with a wide second-floor window.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Records give 5 floors (16.9 m); photograph, report and game show 4."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0026",
+  "lotToday": null,
+  "bin": [
+   "1016208"
+  ],
+  "gameId": [
+   3321
+  ],
+  "address": "35-37 East 20th Street",
+  "name": null,
+  "built": "1897-1899",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 32,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "store and offices",
+  "front": "Light limestone front, 4 bays: two-storey base with a tall central window group and entrances at both sides; four floors of banded stone with single end and paired middle windows; two top floors with round arches and pilasters; bare parapet, cornice gone.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0029",
+  "lotToday": null,
+  "bin": [
+   "1016209"
+  ],
+  "gameId": [
+   3237
+  ],
+  "address": "41 East 20th Street",
+  "name": null,
+  "built": "c. 1849-1851, front 1908",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 12.3,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "shops and offices",
+  "front": "Low converted stable: two brick piers framing two upper floors of dark wood-and-metal window walls, flat dark cornice, shop front with sign bands.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs across the second floor and over the shop, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0030",
+  "lotToday": null,
+  "bin": [
+   "1016210"
+  ],
+  "gameId": [
+   2792
+  ],
+  "address": "43 East 20th Street",
+  "name": null,
+  "built": "1899-1901",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 33.2,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Narrow limestone and brick front: two-storey base, four floors of four windows divided by metal pilasters under a segmental arch, two top floors with round arches, no cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": "Parapet removed 1977 (report): in 1974 the top parapet was still there.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 30",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s red awning at the shop front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0031",
+  "lotToday": null,
+  "bin": [
+   "1016211"
+  ],
+  "gameId": [
+   733
+  ],
+  "address": "45-47 East 20th Street",
+  "name": null,
+  "built": "1911",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 46.5,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Light limestone neo-Gothic loft, 3 bays of triple windows between carved piers, railings at the window bays; two-storey metal-and-wood storefront; top floor with carved tympana and pinnacled balustrade.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 31",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The lower floors are in deep shadow."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0048",
+  "lotToday": null,
+  "bin": [
+   "1016215"
+  ],
+  "gameId": [
+   3582
+  ],
+  "address": "46 East 21st Street",
+  "name": null,
+  "built": "c. 1848, shop front 1920",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 18.2,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "house with shop front",
+  "front": "Light stuccoed house: 3 bays on three upper floors, small square windows at the top, six-over-six style sash below, plain dark cornice; two-storey shop front with a hanging sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0049",
+  "lotToday": null,
+  "bin": [
+   "1016216"
+  ],
+  "gameId": [
+   3323
+  ],
+  "address": "44 East 21st Street",
+  "name": null,
+  "built": "c. 1848",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 18.3,
+  "storeys": "4 above a basement",
+  "footprint": "as in the game",
+  "use": "house with shop",
+  "front": "Light stuccoed Greek Revival house, 3 bays, the same height and cornice as No. 46: stoop with iron railings up to a framed doorway, a square show window beside it, shop in the basement.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0050",
+  "lotToday": null,
+  "bin": [
+   "1016217"
+  ],
+  "gameId": [
+   3620
+  ],
+  "address": "42 East 21st Street",
+  "name": null,
+  "built": "c. 1847, storefront 1908-1909",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 18.2,
+  "storeys": "4 above a basement",
+  "footprint": "as in the game",
+  "use": "offices or shop",
+  "front": "Brownstone house: two upper floors of 3 windows with framed surrounds under a wooden cornice, over a tall dark cast-iron storefront; stoop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 50",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Game: 6 floors, 18.2 m; photograph and report show 4 above a basement.",
+   "Lower floors very dark in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0052",
+  "lotToday": null,
+  "bin": [
+   "1016219"
+  ],
+  "gameId": [
+   2197
+  ],
+  "address": "38 East 21st Street",
+  "name": "St. Cloud Building",
+  "built": "1903-1904",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 29.2,
+  "storeys": 9,
+  "footprint": "as in the game",
+  "use": "store and offices",
+  "front": "Narrow light brick and limestone front: two-storey base with a wide segmental arch at the second floor, five-floor shaft and two-storey top, three-part windows, dark metal cornice; a fire escape runs down the front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 52",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The report does not mention the fire escape; it is plain in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0053",
+  "lotToday": null,
+  "bin": [
+   "1084663"
+  ],
+  "gameId": [
+   331
+  ],
+  "address": "34-36 East 21st Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "as in the game",
+  "use": "parking lot",
+  "front": "Open paved parking lot with rows of cars, closed on three sides by the side and rear walls of the neighbors; light painted wall on the right.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 53",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "history of the parking lot",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The city footprint (18 m2) is the booth, which is hidden behind vans in the photograph. Build it as a hut, not a 3-storey house."
+  ],
+  "verdict": "should not exist",
+  "why": "The game has a 3-storey 10 m building (game 331) on the small footprint of the attendant's booth. The photograph shows an open parking lot; the report says a lot since 1959 with only a small booth at its north-west corner."
+ },
+ {
+  "lot": "1-00849-0055",
+  "lotToday": null,
+  "bin": [
+   "1016220"
+  ],
+  "gameId": [
+   3541
+  ],
+  "address": "30-32 East 21st Street",
+  "name": "Fischer Building",
+  "built": "1897-1898",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 40.5,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "store and lofts",
+  "front": "Brick and limestone loft, 4 bays: banded three-storey stone base with a two-storey cast-iron storefront, arched windows grouped above, pilasters in the top two floors, deep metal cornice; fire escape at the east edge; bare east side wall.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 55",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Report: 8 storeys; records and game 9 floors (40.5 m).",
+   "Dark photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0057",
+  "lotToday": null,
+  "bin": [
+   "1016221"
+  ],
+  "gameId": [
+   3768
+  ],
+  "address": "28 East 21st Street",
+  "name": null,
+  "built": "c. 1849-1850",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 21,
+  "storeys": "4 above a basement",
+  "footprint": "as in the game",
+  "use": "house, apartments",
+  "front": "Italianate house of light stuccoed stone, 3 bays: banded ground floor with three round-arched openings and a stoop; tall second-floor windows with triangular and curved pediments; two plainer floors above; bracketed cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 57",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Game: 7 floors at 21 m; photograph and report show 4 above a basement. Records say altered 2012: a later rooftop addition may explain the height."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0060",
+  "lotToday": null,
+  "bin": [
+   "1016223"
+  ],
+  "gameId": [
+   3602
+  ],
+  "address": "22 East 21st Street",
+  "name": null,
+  "built": "1902",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 26.1,
+  "storeys": "7 and an attic",
+  "footprint": "as in the game",
+  "use": "store and offices",
+  "front": "Narrow brick and limestone front: framed second-floor window group, four floors of four-window bands between light brick end piers, a top floor under a dark projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 60",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign over the ground floor, not fully legible.",
+   "Records and game: 8 floors."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0063",
+  "lotToday": null,
+  "bin": [
+   "1016224"
+  ],
+  "gameId": [
+   3691
+  ],
+  "address": "912-920 Broadway, SE corner of E 21st St",
+  "name": null,
+  "built": "1916-1917",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 65.6,
+  "storeys": "16 (district report); 17 in the records",
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Tall dark brick loft, 5 bays on Broadway and 4 on E 21st St, on a three-storey light stone colonnade base; a cornice line near the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys cannot be counted in the dark upper part."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0068",
+  "lotToday": null,
+  "bin": [
+   "1016225"
+  ],
+  "gameId": [
+   3351
+  ],
+  "address": "913 Broadway",
+  "name": null,
+  "built": "1874, cut down to two storeys 1934",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 10.3,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "store",
+  "front": "Two-storey remnant: second floor of old cast iron with slim columns, flat arches and wide dark windows under a light parapet; plain stuccoed ground floor with a pointed doorway and a small sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 68",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Report (1989) says the metal windows and ground floor are recent: their 1974 state is not proven."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-0070",
+  "lotToday": null,
+  "bin": [
+   "1016226"
+  ],
+  "gameId": [
+   2356
+  ],
+  "address": "915-919 Broadway, SW corner of E 21st St",
+  "name": "Broadway Building",
+  "built": "1925-1926",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 77,
+  "storeys": 20,
+  "footprint": "as in the game",
+  "use": "offices, lofts and shops",
+  "front": "Big limestone and brick block with setbacks: light three-storey base with wide show windows, brick midsection with paired and grouped windows, arcaded floors and stepped-back top storeys; corner entrance with a Tudor arch.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 70",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-7501",
+  "lotToday": null,
+  "bin": [
+   "1016228"
+  ],
+  "gameId": [
+   2818
+  ],
+  "address": "39 East 20th Street",
+  "name": null,
+  "built": "1906-1907",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 43.3,
+  "storeys": 11,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Narrow limestone and brick front: two-storey stone base, then brick piers framing bands of five windows on each floor. Only its edge is visible.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "right edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only as a strip at the right edge of the lot 26 photograph; description mostly from the report."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-7502",
+  "lotToday": null,
+  "bin": [
+   "1068277"
+  ],
+  "gameId": [
+   4004
+  ],
+  "address": "7-9 East 20th Street",
+  "name": null,
+  "built": "1907",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 45.4,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Limestone, beige brick and terracotta loft: stone base with a two-storey glazed storefront; five central window bands grouped under a very tall arch, end bays with single windows, deep metal cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "left edge: base of No. 7-9",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Only the lower floors show, at the edges of the lot 6 and lot 9 photographs; the upper design is from the report."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-7503",
+  "lotToday": null,
+  "bin": [
+   "1085465"
+  ],
+  "gameId": [
+   3986
+  ],
+  "address": "40 East 21st Street",
+  "name": null,
+  "built": "1906-1907",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 39.6,
+  "storeys": 11,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": "Narrow brick and limestone loft: brick piers framing spans of four windows with metal spandrels, bracketed metal cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 50",
+    "date": "c. 1982-1987",
+    "shows": "right edge: upper floors",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at the right edge of the lot 50 photograph, where it looks dark red with light window frames."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-7504",
+  "lotToday": null,
+  "bin": [
+   "1016213"
+  ],
+  "gameId": [
+   873
+  ],
+  "address": "48-52 East 21st Street (also 49 East 20th Street), 260 Park Avenue South, SW corner of E 21st St",
+  "name": null,
+  "built": "1910-1911",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 54.3,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "lofts",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "48-52 East 21st Street",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No usable photograph. Report: tan brick on a three-storey limestone base, 5 bays on E 21st St, limestone top floor with arches and a cornice.",
+   "The one city footprint (1630 m2) reaches Park Avenue South and is much wider than the report's 75 ft building: it may take in a second building outside the district. Check."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-7505",
+  "lotToday": null,
+  "bin": [
+   "1016227"
+  ],
+  "gameId": [
+   1736
+  ],
+  "address": "141-147 Fifth Avenue, SE corner of E 21st St",
+  "name": null,
+  "built": "1896-1900",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 50.3,
+  "storeys": "11 and 12, with a corner dome (district report); 15 in the records",
+  "footprint": "as in the game",
+  "use": "lofts, shops below",
+  "front": "Ornate limestone and white brick loft, 5 bays on Fifth, with columns grouped over several floors and strong cornices; a rounded corner at E 21st St topped by a domed drum. Only its south edge is visible.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 3",
+    "date": "c. 1982-1987",
+    "shows": "left edge: part of the south bays",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen only at the left edge of the lot 3 photograph; description from the report.",
+   "Records and game: 15 floors at 50.3 m; report: 11 and 12 storeys plus the dome. A 2006 alteration may account for it; the game may show a flat 15-floor box with no dome."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-7506",
+  "lotToday": null,
+  "bin": [
+   "1016222"
+  ],
+  "gameId": [
+   3999
+  ],
+  "address": "24-26 East 21st Street",
+  "name": "Gramercy Building",
+  "built": "1903-1904",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 30.2,
+  "storeys": 9,
+  "footprint": "as in the game",
+  "use": "store and offices",
+  "front": "Tan brick and limestone: two-storey banded stone base with a broken-pediment central doorway, three segmental arches at the third floor, four brick floors, two-storey top with pilasters and a metal cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00849/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 849 lot 57",
+    "date": "c. 1982-1987",
+    "shows": "right: lower floors beside No. 28",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Only part of the front shows, beside No. 28 and No. 22."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00849-7508",
+  "lotToday": null,
+  "bin": [
+   "1016212"
+  ],
+  "gameId": [
+   266
+  ],
+  "address": "254 Park Avenue South, NW corner of E 20th St",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 50.5,
+  "storeys": null,
+  "footprint": "as in the game",
+  "use": "lofts, offices",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph, and outside the district report. Records: built 1913, 13 floors, 50.5 m; altered 1979 and 2010, so the front in 1974 is unknown."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

@@ -228,14 +228,26 @@
   },
   "39": {
    "address": "282-284 Fifth Avenue, NW corner of W 30th St",
-   "storeys": "8 (record)",
+   "storeys": 8,
    "use": "apartment hotel or apartments, shops below",
-   "front": "Very dark brick and stone Romanesque Revival block with rows of windows, projecting courses, a steep mansard with dormers; awnings over the shops.",
+   "front": "Philadelphia brick, brownstone and cast iron. Fifth Avenue 2 bays, W 30th Street 7 bays. A two-storey base with a cast-iron column, rusticated stone piers and round-arched openings, the main entrance at the west end under an arch carved 'Wilbraham'. Floors 3-5 have windows grouped between tall stone half-columns; floors 6-8 end in a mansard with dormers; cornices between the parts; four tall brick-and-stone chimneys on 30th Street. Wood one-over-one and single-pane sash.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "name": "The Wilbraham",
    "built": "1888-1890",
-   "builtSource": "landmark building database (LPC)"
+   "builtSource": "landmark report LP-2153",
+   "sides": "West wall: brick, partly painted, top two storeys and water tank seen over the neighbor. Small set-back penthouse (1890-91 and 1934-35).",
+   "changes": "1934-35: interior conversion, penthouse extended. Undated: a fire escape on the middle of the 30th Street front, new shop windows and sign bands, the mansard slate and cresting replaced by standing-seam copper.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2153.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2153",
+     "callNumber": "LP-2153",
+     "date": "2004",
+     "shows": "description of the Fifth Avenue, W 30th Street and west walls; photographs by Carl Forster",
+     "rights": "City report; reference only"
+    }
+   ]
   },
   "41": {
    "address": "286-288 Fifth Avenue",
@@ -302,14 +314,29 @@
   },
   "49": {
    "address": "4-10 West 31st Street",
-   "storeys": "13 (record)",
+   "storeys": "12 (report); 13 (record)",
    "use": "hotel",
-   "front": "Beaux-Arts hotel, dark in shade: rusticated stone base of several floors, brick shaft with stacked projecting stone window surrounds and balconies, ornate top with mansard and dormers.",
+   "front": "Beaux-Arts hotel, 6 bays of pink brick and limestone: two lower floors of rusticated limestone with a big round-arched central entrance, a shield and cherubs over it, and small rounded stoops to side doors; stone balconets and carved heads at the 2nd floor; rounded metal oriel windows in the two middle bays from the 3rd to the 7th floor; carved stone window surrounds and cartouches; a projecting copper cornice over the 9th floor and a deep mansard with two rows of dormers.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "name": "Hotel Wolcott",
    "built": "1902-1904",
-   "builtSource": "landmark building database (LPC)"
+   "builtSource": "landmark report LP-2423",
+   "sides": "Plain brick side walls with few windows above the neighbors; light courts to east and west (H-shaped plan).",
+   "changes": "Undated (do not copy unless confirmed): new ground-floor doors and marquee, copper balconies added in front of most windows, windows replaced, mansard recovered in standing-seam copper and the roof ridge trim removed.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2423.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2423",
+     "callNumber": "LP-2423",
+     "date": "2011",
+     "shows": "description of the street front and side walls; photographs of 2011",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Storeys: the report gives 12, the record 13."
+   ]
   },
   "53": {
    "address": "12 West 31st Street",
@@ -346,17 +373,28 @@
   },
   "66": {
    "address": "1226-1238 Broadway, SE corner of W 31st St",
-   "storeys": "8 with mansard (tax record 12)",
+   "storeys": "8: shops, five storeys, two-level mansard (tax record 12)",
    "use": "former hotel, shops below",
-   "front": "Stone Second Empire hotel with a rounded corner, many tall windows in rows between pilasters, two-level dark mansard with dormers and a peaked corner pavilion; dark shop fronts with signs.",
-   "confidence": "C",
+   "front": "Light marble front, stained, with corner strips of banded stone at the bays and the cut-off corner. Five storeys of tall windows between thin ledges: 2nd and 3rd square-headed, with columned and pedimented groups in the middle and corner bays, 4th and 5th with flat arches, 6th round-arched; deep dark bracketed cornice; dark slate mansard with round and arched dormers and tall square pavilions at the corner and the middle. Street floor rebuilt: flat panels, shops with large signs.",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "open": [
-    "Storeys: about 8 including the mansard in the photograph; the tax record says 12."
+    "Signs in the 1970s photograph: \"Clark Apartments\" (tall upright, twice), \"Lucky International Co.\", \"Direct Importers\", \"Men's Wear\", \"Tall & Big Men\"; behind it \"Hadson Hotel\" painted on a side wall. Exact year not printed, so not certain for 1974."
    ],
    "name": "Grand Hotel",
    "built": "1868",
-   "builtSource": "landmark building database (LPC)"
+   "builtSource": "landmark building database (LPC)",
+   "sides": "Tall upright signs on both fronts.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1041.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1041",
+     "callNumber": "LP-1041",
+     "date": "1970s, not later than September 1979",
+     "shows": "black and white photograph of both fronts from the corner, sharp, with signs and the Hadson Hotel behind",
+     "rights": "City report; reference only"
+    }
+   ]
   },
   "76": {
    "address": "54 West 31st Street",

@@ -1,0 +1,659 @@
+{
+ "intro": "Fifth to Sixth Avenue, W 20th to W 21st St: 36 entries, mostly tall 1900s lofts, the Church of the Holy Communion group and old houses with shop fronts; 33 are seen at least in part in 1980s photographs. The game has invented buildings on two parking lots (W 21st and W 20th St), and wrong ones for two low garages and a one-storey taxpayer.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  45,
+  7506,
+  59,
+  51,
+  61,
+  7502,
+  31
+ ],
+ "seen": {
+  "1#1": {
+   "address": "656-662 Sixth Avenue, NE corner of W 20th St",
+   "storeys": null,
+   "use": "church",
+   "front": "Gothic Revival church of rough dark brown stone: steep gabled front on the avenue with a round rose window over a small peaked entrance porch; square tower with a crenellated top and tall pointed louvred openings at the corner; iron fence, shrubs and large trees.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080658"
+   ],
+   "name": "Church of the Holy Communion",
+   "built": "1844-1853",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "A church: storey count does not apply. The game has a 7-floor 1844 tenement mass of 20.9 m here (game 592): give it the gabled nave and the corner tower, not floors.",
+    "District report: a church until 1975, so in use as a church in 1974. The photograph is later."
+   ]
+  },
+  "1#2": {
+   "address": "656-662 Sixth Avenue, north part of the church group",
+   "storeys": 3,
+   "use": "church sisters' house",
+   "front": "Three storeys of dark stone or brick behind a narrow square tower with a crenellated top; paired small windows, pointed ones on the third floor, a steep gable and a gabled entrance porch.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080657"
+   ],
+   "name": "Sisters' House, Church of the Holy Communion",
+   "built": "c. 1854",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "1#3": {
+   "address": "656-662 Sixth Avenue, parish house behind the garden on W 20th St",
+   "storeys": 3,
+   "use": "church parish house",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080659"
+   ],
+   "name": "Parish House, Church of the Holy Communion",
+   "built": "before 1853",
+   "builtSource": "LPC Ladies' Mile district report",
+   "photos1980s": false,
+   "open": [
+    "Not visible in the lot 1 or lot 8 photographs. District report: three storeys, four bays, brownstone, four peaked gables at the third floor, leaded windows."
+   ]
+  },
+  "8": {
+   "address": "47 West 20th Street",
+   "storeys": 3,
+   "use": "church rectory",
+   "front": "Town house of rough gray-brown stone in irregular blocks under a steep roof: central gabled bay with paired pointed windows on top and a small gabled entrance porch with wooden doors; rectangular windows with hood mouldings; an angled bay window on the garden side; hedge and tree.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Rectory, Church of the Holy Communion",
+   "built": "c. 1844-1853",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "9": {
+   "address": "37-45 West 20th Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Wide dark red brick loft, 5 bays, with light stone trim: tall base with light stone piers and shop fronts, grid of grouped double-hung windows above, two-storey top under a heavy projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1909-1910",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Steep, dark view: the 12 storeys agree with the report and records but cannot be counted exactly."
+   ]
+  },
+  "15": {
+   "address": "27-33 West 20th Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Buff brick loft, 5 bays of triple windows: two-storey base of heavily banded stone piers under a stone cornice; brick piers banded like stone above; another cornice near the top and a projecting metal cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Brogan Building",
+   "built": "1907-1908",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Seen steeply; storeys from report and records."
+   ]
+  },
+  "23": {
+   "address": "17 West 20th Street",
+   "storeys": 6,
+   "use": "lofts, offices",
+   "front": "Brick front in a plain early 20th-century style, wider than a row house: two wide tripartite metal windows on each of the second and third floors, rows of one-over-one windows on the fourth to sixth, no cornice; two shop fronts with signs at the street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1852, new front and sixth storey 1920",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The front is dark in the photograph and partly hidden by a truck; brick color not readable."
+   ]
+  },
+  "29": {
+   "address": "7 West 20th Street",
+   "storeys": 5,
+   "use": "shop and restaurant, floors above",
+   "front": "Narrow stuccoed gray row house: 3 bays of double-hung windows on the third to fifth floors, smallest at the top, bracketed cornice; a two-storey shop front projecting to the sidewalk, with a parapet with openings above a wide second-floor window.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1850-1851, shop front 1919",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "1980s sign: \"Italian Hero Sandwiches\".",
+    "The lot 30 photograph shows the same house in a sharper view."
+   ]
+  },
+  "30": {
+   "address": "5 West 20th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Painted light stone front, 3 bays: round-arched windows with carved shell and garland heads on the third and fourth floors, smaller arched windows on the fifth, dark bracketed cornice; a dark two-storey wooden shop front projecting below, with a wide band of second-floor windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1852, shop front 1904",
+   "builtSource": "LPC Ladies' Mile district report",
+   "shows": "sharp color view of Nos. 5 and 7 and the flank of the neighbors"
+  },
+  "31": {
+   "address": "154-158 Fifth Avenue, NW corner of W 20th St",
+   "storeys": 12,
+   "use": "offices, shops below",
+   "front": "Light gray limestone office block: three-storey base with a very large round-arched entrance on Fifth Avenue; above it piers rising into tall round arches over grouped windows (3 bays on Fifth, 6 on W 20th St); a short top floor, then a steep roof with tall gabled dormers.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Presbyterian Building",
+   "built": "1894-1895",
+   "builtSource": "LPC Ladies' Mile district report",
+   "sides": "W 20th St front repeats the Fifth Avenue design, 6 bays.",
+   "open": [
+    "The report calls it twelve storeys, the records give 13.5 and the game 14 floors (61.8 m). Check that the game shows the arcade and the pitched roof and not 14 flat floors."
+   ]
+  },
+  "45#1": {
+   "address": "4-10 West 21st Street",
+   "storeys": 0,
+   "use": "parking lot",
+   "front": "Open parking lot full of cars, level with the sidewalk; at the back bare brick party walls and the rears of the W 20th St buildings; a large yellow parking sign high on the right.",
+   "confidence": "B",
+   "verdict": "should not exist",
+   "noRecord": true,
+   "gameIds": [
+    317
+   ],
+   "why": "The game has an invented 5-storey tenement of 18.7 m and 871 m2 here. The 1980s photograph and the district report show a parking lot.",
+   "open": [
+    "District report (1989): parking lot with a one-storey taxpayer at the west end, built 1931, replacing four row houses. So open in 1974; the taxpayer is the separate entry 45#2."
+   ],
+   "shows": "parking lot from W 21st St",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "history of the parking lot",
+     "rights": "City report; reference only"
+    }
+   ]
+  },
+  "45#2": {
+   "address": "10 West 21st Street, west end of the parking lot",
+   "storeys": 1,
+   "use": "taxpayer (one-storey commercial)",
+   "front": "Low one-storey painted building along the west edge of the parking lot: light side wall with dark door openings and posted signs facing the cars.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1015501"
+   ],
+   "noRecord": true,
+   "outline": [
+    [
+     -107.2,
+     157.5
+    ],
+    [
+     -107.2,
+     140.7
+    ],
+    [
+     -99.5,
+     140.7
+    ],
+    [
+     -99.5,
+     157.5
+    ],
+    [
+     -107.2,
+     157.5
+    ]
+   ],
+   "outlineFrom": "city footprint record BIN 1015501",
+   "built": "1931",
+   "builtSource": "LPC Ladies' Mile district report",
+   "why": "The game has part of an invented 5-storey tenement (game 317, removed by entry 45#1). Here stood a one-storey brick taxpayer beside the parking lot.",
+   "open": [
+    "lot.ts marks this footprint \"1974: no\" (built 2005, gone 2005); the district report and the photograph contradict that date.",
+    "Brick by the report; the visible wall looks painted light. Its street front is barely in the picture."
+   ],
+   "shows": "side of the taxpayer at the right edge of the parking lot"
+  },
+  "49": {
+   "address": "12-14 West 21st Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Buff brick loft, two-storey painted stone base; above it one wide central bay of four windows between narrow end bays, decorative iron grilles across the middle windows, a cartouche high up, three top floors and a plain parapet with no cornice. Bare side wall to the east.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1907",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Storeys from report and records; the steep view does not allow an exact count."
+   ]
+  },
+  "51": {
+   "address": "16 West 21st Street",
+   "storeys": 2,
+   "use": "garage",
+   "front": "Plain brown-red brick garage: a very tall ribbed blue-gray roll-down door on the right, a small door with one window and an air conditioner above it on the left; flat brick parapet; bare side walls of the neighbors above.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "built": "1942",
+   "builtSource": "LPC Ladies' Mile district report",
+   "why": "The game has an invented 2-storey low commercial block of 8.2 m (game 2371). The real building was a narrow two-storey brick garage with one very tall door.",
+   "open": [
+    "The city record gives only 4.9 m; in the photograph the parapet looks higher, about the height of the neighbor's two-storey base."
+   ]
+  },
+  "52": {
+   "address": "18-20 West 21st Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Buff brick loft with stone trim: banded stone end piers on a two-storey base with large show windows, brick piers with paired and single windows above, arched windows at the top, cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1906-1907",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The report says twelve storeys, the records and game 11. The photograph is too dark and steep to decide."
+   ]
+  },
+  "54": {
+   "address": "22-28 West 21st Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Wide buff brick loft with terracotta trim, 5 bays: three-storey base of tall banded piers around large iron-framed show windows; full-height piers with triple windows above, arches at the ninth floor, cornices near and at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1908",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "58": {
+   "address": "30-32 West 21st Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Light buff brick loft, twin of No. 12-14: painted two-storey stone base, wide central bay of four windows with dark iron grilles from the fourth to the ninth floor, single windows at the ends, plain parapet without cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1907",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "A 2014 filing raised it from 12 to 15 storeys; show 12."
+   ]
+  },
+  "59": {
+   "address": "34 West 21st Street",
+   "storeys": 4,
+   "use": "garage",
+   "front": "Narrow low building beside No. 30-32: ground floor with a garage door and side door at the street, the blank light wall above set back from the building line.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    4068
+   ],
+   "outline": [
+    [
+     -190.4,
+     140.9
+    ],
+    [
+     -190.4,
+     160.1
+    ],
+    [
+     -195.4,
+     160.0
+    ],
+    [
+     -195.5,
+     140.9
+    ],
+    [
+     -190.4,
+     140.9
+    ]
+   ],
+   "outlineFrom": "footprint of today's building on the same ground; depth of the old garage not verified",
+   "built": "c. 1950",
+   "builtSource": "LPC Ladies' Mile district report",
+   "why": "The game has an invented 4-storey tenement with windows (game 4068). Here stood a four-storey brick garage, set back above the ground floor.",
+   "open": [
+    "Not in lot.ts for 1974 (its footprint is the 2023 building). District report: narrow four-storey brick garage, on the tax lot of No. 30-32.",
+    "No photograph of its own; only partly seen at the right edge of the lot 58 photograph."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00822/0058.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 822 lot 58",
+     "date": "c. 1982-1987",
+     "shows": "right edge: the set-back garage",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "61": {
+   "address": "36 West 21st Street",
+   "storeys": 4,
+   "use": "shop, light manufacturing",
+   "front": "Very narrow brick front: on each of three upper floors one wide tripartite window with transoms; bands of patterned light and dark brick between the floors; stepped, patterned brick parapet; glass shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1855, new front 1924",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The photograph and report show 4 storeys; records and game give 5 floors (16.3 m).",
+    "1980s sign at the second floor, not legible."
+   ]
+  },
+  "62": {
+   "address": "38-44 West 21st Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Buff brick and limestone grid: two-storey stone base with a wide central storefront; above, four wide bays of dark iron-framed windows grouped in two-storey tiers; two top floors and a cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1908",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "66": {
+   "address": "46 West 21st Street",
+   "storeys": 5,
+   "use": "lofts, offices",
+   "front": "Narrow light-painted front with large metal-framed windows and spandrel panels between end piers; black fire escape down the left (east) side; bracketed metal cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1860, new front 1912",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "67": {
+   "address": "48-50 West 21st Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Brick loft with stone trim: three-storey banded stone base, large arched window at the second floor; brick piers with a wide central bay of four windows and end bays ending in arches at the ninth floor; cornices above the tenth and twelfth.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Mercantile Building",
+   "built": "1907-1908",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Very dark photograph; brick color not readable."
+   ]
+  },
+  "69": {
+   "address": "52 West 21st Street",
+   "storeys": 5,
+   "use": "lofts, shop below",
+   "front": "Very narrow front: red-brown brick veneer over the two lower storeys with small awning windows; three upper floors each with one wide metal pivoting window between slim piers; plain low parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1862, new front 1911",
+   "builtSource": "LPC Ladies' Mile district report",
+   "changes": "Lower two storeys faced in brick 1957 (report): already so in 1974."
+  },
+  "70": {
+   "address": "54-62 West 21st Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Very wide dark brick loft, 5 bays: three-storey stone base (painted white by the report) with broad piers and wide show windows; brick piers with triple windows above; two top floors and a cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1909-1910",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The photograph is dark and the base hidden by trucks; the white base is from the report."
+   ]
+  },
+  "75": {
+   "address": "64 West 21st Street",
+   "storeys": 5,
+   "use": "row house with showrooms, later photo studios",
+   "front": "Brown brick row house top: two upper floors of 3 small windows under a shallow cornice; below them a three-storey front projecting to the sidewalk, with a wide third-floor show window, panelled second floor and wooden doors.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1850-1851, projecting front 1901",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The game also has a 5 m2 sliver (game 5586) near here with no record under it."
+   ]
+  },
+  "76": {
+   "address": "670-672 Sixth Avenue, SE corner of W 21st St",
+   "storeys": 2,
+   "use": "union meeting hall",
+   "front": "Flat modern two-storey box clad in white glass panels with black glass strips at both ends; a band of windows on the upper floor, a raised white parapet, and a ground floor of black glass with a double door in the middle.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1851-1852, rebuilt with this front 1962-1963",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "A large \"70\" on the front.",
+    "Present in this form in 1974 by the report (new storey and front 1962-1963)."
+   ]
+  },
+  "78": {
+   "address": "668 Sixth Avenue",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "White painted brick: wide three-part windows on the third and fourth floors, a multi-pane show window across the second, shallow cornice; black fire escape zigzagging down the front; shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1850-1851",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "1980s shop: a food store with a lettered awning, not legible."
+   ]
+  },
+  "79": {
+   "address": "666 Sixth Avenue",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "White painted brick row house, 2 windows on each of the third and fourth floors with dark lintels, a low dark pediment-shaped parapet; wide multi-pane show window across the second floor; shop front with an awning.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1850-1851",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "80": {
+   "address": "664 Sixth Avenue",
+   "storeys": 4,
+   "use": "shop, floors above",
+   "front": "Row house painted blue-gray: 2 windows with white lintels on the third and fourth floors, shallow cornice; white-framed multi-pane bay across the second floor; black fire escape; dark shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1850",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "7501": {
+   "address": "11 West 20th Street",
+   "storeys": 9,
+   "use": "lofts",
+   "front": "Narrow stone front with a rusticated three-storey base, square windows with keystones above, arched windows near the top and a bracketed cornice. Only a sliver is visible.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1901",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Seen only as a narrow strip at the left edge of the lot 30 photograph; most of the description is from the district report."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00822/0030.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 822 lot 30",
+     "date": "c. 1982-1987",
+     "shows": "left edge: part of the upper front",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7502": {
+   "address": "35 West 20th Street",
+   "storeys": "4 above a basement",
+   "use": "lofts",
+   "front": "Converted house with a dark brick front: large four-part pivoting metal windows filling the upper floors between brick piers, metal cornice, shop fronts below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1858, new front 1909",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The game has 6 floors at 18.3 m; report and records give 4 storeys (with a basement).",
+    "Seen only obliquely and dark at the right edge of the lot 9 photograph."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00822/0009.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 822 lot 9",
+     "date": "c. 1982-1987",
+     "shows": "right edge, oblique",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7503": {
+   "address": "9 West 20th Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Narrow tall red-brown brick loft with stone trim: a slightly bowed central bay of metal windows between single side windows, stone top floors and cornice. Bare brick side wall with faded painted signs to the east.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1907-1908",
+   "builtSource": "LPC Ladies' Mile district report",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00822/0030.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 822 lot 30",
+     "date": "c. 1982-1987",
+     "shows": "left: the upper front and east side wall",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7504": {
+   "address": "13-15 West 20th Street",
+   "storeys": "9 (district report); 11 in the records today",
+   "use": "lofts",
+   "front": "Light brick loft banded to look like stone, three bays of three windows; single windows between wide piers; stone base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1905-1906",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Report (1989): nine storeys with a parapet where the cornice was. Records and game: 11 floors, 40.9 m, after a 2005-2006 alteration. Possibly two floors were added after 1974; not proven, as the top is cut off in the photograph."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00822/0023.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 822 lot 23",
+     "date": "c. 1982-1987",
+     "shows": "right half: the lower nine or so floors",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7506#1": {
+   "address": "21-25 West 20th Street",
+   "storeys": 7,
+   "use": "parking garage",
+   "front": "Plain tan brick garage with large metal-framed multi-pane windows in a regular grid, three bays; roll-down vehicle doors at the street; stepped parapet, no cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1015492"
+   ],
+   "built": "1926-1927",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The report says seven storeys; the game has 8 floors at 33.2 m.",
+    "No photograph of its own; seen obliquely at the right of the lot 15 photograph."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00822/0015.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 822 lot 15",
+     "date": "c. 1982-1987",
+     "shows": "right: the garage front, oblique",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7506#2": {
+   "address": "19 West 20th Street",
+   "storeys": 0,
+   "use": "parking lot",
+   "front": null,
+   "confidence": "B",
+   "verdict": "should not exist",
+   "bins": [
+    "1089879"
+   ],
+   "noRecord": true,
+   "gameIds": [
+    3449
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "house demolished 1940; parking lot in 1989",
+     "rights": "City report; reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "history of the parking lot",
+     "rights": "City report; reference only"
+    }
+   ],
+   "why": "The game has an invented 6-storey tenement of 22.2 m (game 3449). The district report shows a parking lot here since 1940.",
+   "open": [
+    "No photograph. 1974 rests on the report: demolished 1940, still a parking lot in 1989."
+   ]
+  },
+  "7507": {
+   "address": "160 Fifth Avenue, SW corner of W 21st St",
+   "storeys": 9,
+   "use": "offices, showrooms, shops below",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "name": "Mohawk Building",
+   "built": "1891-1892",
+   "builtSource": "LPC Ladies' Mile district report",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "description of the Mohawk Building",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "No photograph on disk. District report: nine storeys, red brick with sandstone trim, painted light gray."
+   ]
+  }
+ }
+}

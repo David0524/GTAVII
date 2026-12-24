@@ -397,16 +397,16 @@
   "address": "38 East 37th Street (48 Park Avenue), SW corner of E 37th St",
   "name": "Union League Club",
   "built": "1929-1931",
-  "builtSource": "landmark building database (LPC)",
+  "builtSource": "landmark report LP-2389",
   "demolished": null,
   "heightM": 52.3,
-  "storeys": "12 (record; about 9 rows of windows, some very tall)",
+  "storeys": "9 (report summary); 12 (record)",
   "footprint": "as in the game",
   "use": "club house",
-  "front": "Red brick with light stone trim: a rusticated stone ground floor, round-headed and very tall windows in the middle floors, several stone cornice bands, a loggia-like floor of windows between stone piers near the top, stone corner strips.",
-  "sides": null,
+  "front": "Neo-classical clubhouse: granite base, red brick with carved limestone quoins, cornices and pilasters. On 37th Street a rounded, double-height entrance pavilion, very tall Palladian windows in inset arches on the second floor, a pediment with a cartouche at the 5th floor and a setback with an iron balustrade at the 6th. A continuous cornice divides the massive lower floors from the U-shaped upper floors with simple one-over-one windows. Park Avenue has a second entrance with a carved lintel; original wood window frames.",
+  "sides": "South and west walls: red brick and limestone, partly visible; two red brick chimneys on the roof.",
   "shops1974": [],
-  "changes": null,
+  "changes": "The report finds few exterior changes since 1931. After 1974 (do not copy): cell phone equipment at the 5th and 8th floors, blue awning, green ducts on the south wall.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00866/0042.jpg",
@@ -415,10 +415,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2389.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2389",
+    "callNumber": "LP-2389",
+    "date": "2011",
+    "shows": "description of all fronts; photographs of 2011",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "Storeys: the report's summary says 9 (its history also says 11), the record 12."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

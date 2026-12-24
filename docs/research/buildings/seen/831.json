@@ -118,16 +118,30 @@
   },
   "20": {
    "address": "1200-1202 Broadway, NE corner of W 29th St",
-   "storeys": 8,
+   "storeys": "8 with the two-level mansard and its attic",
    "use": "hotel building turned to offices and flats, shops below",
-   "front": "Second Empire cast-iron front painted very dark: stacked colonnettes and deep cornices at every floor, wide windows with light frames, a round-arched centre bay, a tall mansard roof with ornate dormers, the corner angled.",
-   "confidence": "C",
+   "front": "Cast iron, painted very dark and streaked with rust and peeling paint, darker than every neighbor. Above the shops four full storeys, each with its own ledge, paired half-columns between the bays, wide three-part windows, a narrow arched or pedimented window in the middle bay. Heavy ledge, then a two-level mansard in patterned slate with wide window groups, tall chimneys and small round dormers; cut-off corner with a curved tower roof, big round clock under a pair of windows, iron cresting on top. Second-storey corner on Broadway covered by a plain modern sheet front.",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "built": "1869-1871",
    "builtSource": "landmark record (LPC)",
    "name": "Gilsey House",
    "open": [
-    "Use is not visible in the photograph."
+    "Use is not visible in the photograph.",
+    "1970s signs in the photograph: \"Emak Coated Fabrics Corp.\" on the corner, \"Haber Inte...\" on the building across W 29th. Exact year not printed.",
+    "Color of the dark paint: the photograph is black and white."
+   ],
+   "shops1974": [],
+   "changes": "By 1979 the corner shop and the storey above it were covered with plain dark panels and glass.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1039.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1039",
+     "callNumber": "LP-1039",
+     "date": "1970s, not later than September 1979",
+     "shows": "black and white photograph from the SW across Broadway, whole corner, sharp; the Hotel Breslin sign at the right",
+     "rights": "City report; reference only"
+    }
    ]
   },
   "26": {

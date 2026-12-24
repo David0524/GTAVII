@@ -339,9 +339,17 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1046.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1046",
+    "callNumber": "LP-1046",
+    "date": "1970s, not later than September 1979",
+    "shows": "black and white photograph of the tower with its full spire and the E 35th St side",
+    "rights": "City report; reference only"
    }
   ],
-  "confidence": "C",
+  "confidence": "A",
   "openQuestions": [
    "The top of the spire is outside the photograph."
   ],

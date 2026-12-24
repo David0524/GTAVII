@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { gameBuildings, overlap, area, type P } from './lib.ts';
 const dir = 'docs/research/buildings/masses/', want = process.argv.slice(2), game = gameBuildings(); let bad = 0;
 for (const f of fs.readdirSync(dir).filter((x) => /^\d+\.json$/.test(x) && (!want.length || want.includes(x.slice(0, -5))))) {
-  const B = JSON.parse(fs.readFileSync(dir + f, 'utf8')).buildings.map((b: any) => ({ ...b, poly: [b.parts[0].ring] as P[][] })), gone = new Set(B.flatMap((b: any) => b.replaces));
+  const B = JSON.parse(fs.readFileSync(dir + f, 'utf8')).buildings.map((b: any) => ({ ...b, poly: [b.parts[0].ring] as P[][] })), gone = new Set([...B.flatMap((b: any) => b.replaces), ...(JSON.parse(fs.readFileSync(dir + f, 'utf8')).remove ?? []).map((r: any) => r.id)]);
   const say = (t: string) => { bad++; console.log(f, t); };
   B.forEach((a: any, i: number) => { B.slice(i + 1).forEach((b: any) => { const o = overlap(a.poly, b.poly); if (o > 4) say(`${a.lot} ${a.address} and ${b.lot} ${b.address} overlap by ${o.toFixed(0)} m2`); });
     for (const g of game) if (!gone.has(g.id)) { const o = overlap(a.poly, g.poly); if (o > 6) say(`${a.lot} ${a.address} stands ${o.toFixed(0)} m2 into game ${g.id}${g.standIn ? ' (stand-in, not listed as replaced)' : ''}`); } });

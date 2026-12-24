@@ -105,13 +105,23 @@
    "storeys": "1 tall storey (church), with a tower",
    "use": "church",
    "front": "Dark brownstone Gothic Revival church: a steep gable with a large pointed window toward Madison Avenue, a square tower at the corner with a spire cut off by the picture, and a long side wall on E 35th St with a row of windows under a sloping roof; low planting behind a fence.",
-   "confidence": "C",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "name": "Church of the Incarnation",
    "built": "1864, altered 1882",
    "builtSource": "landmark building database (LPC)",
    "open": [
     "The top of the spire is outside the photograph."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1046.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1046",
+     "callNumber": "LP-1046",
+     "date": "1970s, not later than September 1979",
+     "shows": "black and white photograph of the tower with its full spire and the E 35th St side",
+     "rights": "City report; reference only"
+    }
    ]
   },
   "24": {

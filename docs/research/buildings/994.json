@@ -179,9 +179,7 @@
  {
   "lot": "1-00994-0033",
   "lotToday": null,
-  "bin": [
-   "1084382"
-  ],
+  "bin": [],
   "gameId": [
    3989,
    4173,
@@ -193,10 +191,10 @@
   "name": "New York Telephone building",
   "built": "about 1972 to 1974",
   "builtSource": "tax record 1972",
-  "demolished": 2006,
+  "demolished": null,
   "heightM": null,
   "storeys": 41,
-  "footprint": "as in the game",
+  "footprint": "not known",
   "use": "offices, telephone company",
   "front": "Tall slab with light vertical strips and dark glass between them, blank light end walls.",
   "sides": null,
@@ -376,18 +374,16 @@
  {
   "lot": "1-00994-0049",
   "lotToday": null,
-  "bin": [
-   "1000000"
-  ],
+  "bin": [],
   "gameId": [],
   "address": "138-140 West 42nd Street",
   "name": null,
   "built": null,
   "builtSource": null,
-  "demolished": 2007,
-  "heightM": 6.1,
+  "demolished": null,
+  "heightM": null,
   "storeys": 0,
-  "footprint": "as in the game",
+  "footprint": "not known",
   "use": "empty lot",
   "front": "Open fenced ground with rubble and snow.",
   "sides": null,

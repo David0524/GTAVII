@@ -1306,16 +1306,16 @@
   "address": "89-95 Madison Avenue, SE corner of E 29th St",
   "name": "The Emmet Building",
   "built": "1911-1912",
-  "builtSource": "landmark record (LPC)",
+  "builtSource": "landmark report LP-2603",
   "demolished": null,
   "heightM": 65.9,
   "storeys": 16,
   "footprint": "as in the game",
   "use": "offices",
-  "front": "Light limestone and terracotta skyscraper: tall continuous piers with dark window strips, richly ornamented arched top floors and heavy crowning cornice, stone base with large columns and openings.",
-  "sides": "E 29th St side the same system.",
+  "front": "Nearly square tower, on each street two heavy corner bays framing three lighter bays of four windows. A three-storey base of limestone with wide-spaced Corinthian columns of green marble striped with limestone and cast-iron spandrels; a ten-storey shaft of terra cotta with unbroken piers and recessed metal spandrels; a richly ornamented five-storey top with a tall arcade, a red brick attic and a steep mansard with stepped dormers, originally red tile. Six projecting cornices; metal one-over-one windows.",
+  "sides": "The E 29th Street front repeats the Madison Avenue system.",
   "shops1974": [],
-  "changes": null,
+  "changes": "Undated (do not copy unless confirmed): mansard roof covering and top terra-cotta cornice replaced, the Madison Avenue corner shop entrance and the building doors replaced, a projecting shop vestibule removed.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00858/0058.jpg",
@@ -1324,6 +1324,14 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2603.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2603",
+    "callNumber": "LP-2603",
+    "date": "2018",
+    "shows": "description of both street fronts; recent photographs",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",
@@ -1450,17 +1458,17 @@
   ],
   "address": "15-17 East 28th Street (Hotel Seville, western part)",
   "name": "Hotel Seville",
-  "built": "1901-1907 (two campaigns)",
-  "builtSource": "landmark record (LPC)",
+  "built": "1906-1907 (annex by Charles T. Mott)",
+  "builtSource": "landmark report LP-2602",
   "demolished": null,
   "heightM": 39.4,
-  "storeys": 10,
+  "storeys": "11 (report, annex); 10 before",
   "footprint": "as in the game",
   "use": "hotel",
-  "front": "Seen from behind across the empty lot: a tan brick wall with rows of round-headed and square windows.",
-  "sides": "West side wall: tan brick, many windows.",
+  "front": "The annex runs through the block, 3 bays on each street: red brick with limestone trim and projecting metal window bays (rounded on 29th Street, angled on 28th) beside one row of square-headed windows. On 29th Street it continues the corner hotel's striped limestone and brick base with tall arched windows, and has a one-storey crown with a metal dentil cornice. The 28th Street front is shorter and plainer.",
+  "sides": "West side wall: many windows; the report gives red brick with three rows of angled metal bays (painted later), the 1980s photograph reads as tan.",
   "shops1974": [],
-  "changes": null,
+  "changes": "1906-07: annex added to the hotel of 1901-04. After 1974: 1987 upgrade and renaming (Carlton); 2005-2010 rehabilitation. Undated: windows replaced with one-over-one aluminum, brick painted, the 28th Street first two floors rebuilt.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00858/0008.jpg",
@@ -1469,11 +1477,20 @@
     "date": "c. 1982-1987",
     "shows": "west side wall, behind the empty lot",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2602.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2602",
+    "callNumber": "LP-2602",
+    "date": "2018",
+    "shows": "description of the 1907 annex fronts on E 28th and E 29th Streets and its west wall",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "Street front not photographed; landmark record: Beaux-Arts red brick and limestone."
+   "Street front not photographed; landmark record: Beaux-Arts red brick and limestone.",
+   "Storeys: the report gives the annex 11, this entry had 10."
   ],
   "verdict": "mass ok, front not compared",
   "why": null
@@ -1490,20 +1507,30 @@
   "address": "90-94 Madison Avenue, SW corner of E 29th St (Hotel Seville)",
   "name": "Hotel Seville",
   "built": "1901-1904",
-  "builtSource": "landmark record (LPC)",
+  "builtSource": "landmark report LP-2602",
   "demolished": null,
   "heightM": 46.3,
-  "storeys": "14 (records)",
+  "storeys": "12 plus penthouse (report); 14 (records)",
   "footprint": "as in the game",
   "use": "hotel",
-  "front": null,
-  "sides": null,
+  "front": "Beaux-Arts hotel with a cut-off corner, 4 bays on Madison Avenue: a granite basement and three-storey base banded in limestone and red brick, with tall arched first-floor windows and balconies. Above, seven floors alternating red brick bays with cream stone window surrounds and bowed metal window bays, large oval cartouches between bays at the base. A two-storey crown of red brick under a deep metal cornice on blocks, with a balustrade on the roof; multi-light casements at floors 2, 3 and the top, one-over-one sash elsewhere.",
+  "sides": "Rear walls of red brick seen from Madison Avenue: two wings of 3 window bays with flat stone lintels.",
   "shops1974": [],
-  "changes": null,
-  "photos": [],
+  "changes": "After 1974: 1987 upgrade; 2004-05 three-storey extension to the south on Madison Avenue (not there in 1974); 2016-17 new entrance canopy. Undated: aluminum windows, new first-floor glazing, a corner entrance with a canopy, brick at the rear painted.",
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2602.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2602",
+    "callNumber": "LP-2602",
+    "date": "2018",
+    "shows": "description of the corner hotel; view of the entrance c. 1917, photographs of 2018",
+    "rights": "City report; reference only"
+   }
+  ],
   "confidence": "D",
   "openQuestions": [
-   "No photograph; landmark record: Beaux-Arts red brick and limestone."
+   "No photograph; landmark record: Beaux-Arts red brick and limestone.",
+   "Storeys: the report gives 12 plus a penthouse, the records 14."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

@@ -393,16 +393,16 @@
   "address": "275 Madison Avenue, SE corner of E 40th St",
   "name": "275 Madison Avenue Building",
   "built": "1930-1931",
-  "builtSource": "landmark database (LPC)",
+  "builtSource": "landmark report LP-2286",
   "demolished": null,
   "heightM": 155.2,
   "storeys": 43,
   "footprint": "as in the game",
   "use": "offices",
-  "front": "Art Deco setback skyscraper: white brick shaft with continuous dark vertical window strips between light piers, many stepped setbacks and a slender upper tower; dark base (black granite by the landmark record).",
-  "sides": null,
+  "front": "A three-storey base of polished black granite with tall openings holding silver-colored metal windows with faceted mullions and Art Deco spandrel panels, a band of small windows on the 3rd floor with pale granite ornament, a clock over the Madison Avenue entrance. Above, a setback tower: continuous white brick piers and dark window bands with black terra-cotta spandrels, originally three-over-three windows; 14 bays on 40th Street and 6 on Madison at the 4th floor, a narrow upper tower ending in a flat crown with notched corners and black-and-white chevrons.",
+  "sides": "East wall: flat white brick, almost plain, with some windows, stepping back. South wall of the upper tower: white brick with black vertical stripes and windows.",
   "shops1974": [],
-  "changes": null,
+  "changes": "1933 to at least 1961: Johns-Manville a tenant (lettered at the 40th Street entrance, date of removal not given). After 1974: the two-storey glass penthouse, from 2004 a green glass canopy and changed Madison Avenue entrance, from 2008 new one-over-one windows.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00869/0054.jpg",
@@ -411,6 +411,14 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2286.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2286",
+    "callNumber": "LP-2286",
+    "date": "2009",
+    "shows": "description of base and tower, all sides; historic and recent photographs",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",

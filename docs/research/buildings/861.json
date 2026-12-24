@@ -761,17 +761,17 @@
   ],
   "address": "34-36 East 32nd Street",
   "name": "St. Louis Hotel (later Hotel Grand Union)",
-  "built": 1905,
-  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "built": "1903-1905",
+  "builtSource": "landmark report LP-2533",
   "demolished": null,
   "heightM": 34.5,
-  "storeys": "10 (records); about 10 counted",
+  "storeys": "9 1/2 (report); 10 (records and count)",
   "footprint": "as in the game",
   "use": "hotel",
-  "front": "Beaux-Arts hotel: base of banded light stone about three storeys high with a canopy over the entrance, a red brick shaft with two stacks of projecting bay windows and light stone trim, and a richly ornamented top with cornices and crest.",
-  "sides": null,
+  "front": "3 bays: a two-storey rusticated limestone base with three large round-arched openings, a fixed marquee on chains over the middle entrance and a modillion cornice. Six storeys of red brick, the two outer bays with projecting three-part windows framed in stone and copper spandrels, paired windows in the middle bay; a banded brick 8th storey under a simple copper cornice; a two-storey slate mansard with copper dormers.",
+  "sides": "West side: plain brick wall with plain windows on the top two storeys, where the neighbor sets back.",
   "shops1974": [],
-  "changes": null,
+  "changes": "Undated (do not copy unless confirmed): windows replaced, lighted name sign over the marquee, awning over the east entrance, ramp and gates.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00861/0054.jpg",
@@ -780,6 +780,14 @@
     "date": "c. 1982-1987",
     "shows": "the hotel, filed under lot 54",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2533.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2533",
+    "callNumber": "LP-2533",
+    "date": "2013",
+    "shows": "description of the front and west side; photographs of 2006",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",

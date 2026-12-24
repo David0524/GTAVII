@@ -418,14 +418,28 @@
   },
   "29": {
    "address": "2 Park Avenue",
-   "storeys": "25 (records); not all countable",
+   "storeys": "28 with three-storey penthouse and bulkhead (report); 25 (records)",
    "use": "offices, shops below",
-   "front": "Large Art Deco block of tan-brown brick with close vertical window rows, setting back to a tower; tall base with large openings.",
+   "front": "Art Deco, 9 bays on Park Avenue: a granite water table and light tan stone base with tall double-height shop openings and a deep central entrance with bronze doors; a second storey of large display windows in cast-iron frames. Above, tan brick: narrow windows in groups of four between sharp triangular piers that run unbroken to the 17th floor, woven-pattern brick spandrels, and terra-cotta panels in green, blue, yellow, red and ochre at the 16th-17th floors and on the set-back upper part (floors 18-25), with a recessed penthouse.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "name": "2 Park Avenue Building",
    "open": [
     "Dark picture: the terra cotta colors of the top cannot be seen."
+   ],
+   "built": "1926-1928",
+   "sides": "E 32nd and E 33rd Street fronts repeat the system, with lower west wings that set back above the 11th floor; garage and service doors on 32nd Street. West wall: plain brick with windows.",
+   "changes": "After 1974 or undated (do not copy): blue terra-cotta band above the 3rd floor (not original), blue-painted one-over-one replacement windows, modern glass-and-metal shop fronts.",
+   "builtSource": "landmark report LP-2186",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2186.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2186",
+     "callNumber": "LP-2186",
+     "date": "2006",
+     "shows": "description of all fronts; historic photographs by Carl Forster and renderings",
+     "rights": "City report; reference only"
+    }
    ]
   },
   "45": {

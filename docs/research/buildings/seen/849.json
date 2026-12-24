@@ -1,0 +1,584 @@
+{
+ "intro": "Fifth Avenue to Park Avenue South, E 20th to E 21st St: 37 entries, 34 seen at least in part in 1980s photographs, from 1840s houses with shop fronts to lofts of 20 storeys. Nearly all masses stand; the parking lot at No. 34-36 East 21st Street has a three-storey building in the game, and several small houses are too tall there.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  53
+ ],
+ "seen": {
+  "1": {
+   "address": "135 Fifth Avenue, NE corner of E 20th St",
+   "storeys": 10,
+   "use": "bank below, lofts",
+   "front": "Brick and limestone corner building, 3 bays on Fifth and 8 on E 20th St: heavily banded stone piers on a tall base, a bank front at the street; six middle floors with stone quoins; two light top floors, stone balustrade at the roof.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Century Bank building",
+   "built": "1898-1899",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "2": {
+   "address": "137 Fifth Avenue",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Narrow limestone tower of one wide bay with paired windows on each floor between piers; two-storey shop base with slim columns; three-storey top under a projecting metal cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1902",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Front in shadow and dark in the photograph."
+   ]
+  },
+  "3": {
+   "address": "139 Fifth Avenue",
+   "storeys": 6,
+   "use": "offices, shop below",
+   "front": "Light buff brick, 4 bays: two-storey dark framed shop base; a small metal balcony at the fourth floor; round-arched windows on the sixth; dark projecting bracketed cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Corndiac Building",
+   "built": "1893-1894",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "6": {
+   "address": "5 East 20th Street",
+   "storeys": 3,
+   "use": "shop and restaurant",
+   "front": "Small painted brick front, dark: three windows on the third floor, the middle one with a little balcony, columns and a canopy-like head; a wide second-floor window between two narrow ones; metal cornice; glass shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1849-1851, front 1901",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "1980s sign over the ground floor, not legible."
+   ]
+  },
+  "9": {
+   "address": "11 East 20th Street",
+   "storeys": 3,
+   "use": "shop, floors above",
+   "front": "Narrow white painted brick front: 3 windows with bracketed heads on the third floor under a dark cornice, a row of four tall windows on the second, shop front below; a flag or banner hanging out.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1852-1853, shop front 1900",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "10#1": {
+   "address": "903-907 Broadway, NW corner of E 20th St",
+   "storeys": 7,
+   "use": "stores, lofts and offices",
+   "front": "Seven-storey Renaissance block of light brick, marble and terracotta with a narrow cut corner: two-storey marble base with large arches and pedimented windows, four floors of windows with stone surrounds, a top floor of small square windows under a deep cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080762"
+   ],
+   "name": "Warren Building (McKim, Mead & White)",
+   "built": "1890-1891",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "1980s sign at the corner: a cafe, name not fully legible."
+   ]
+  },
+  "10#2": {
+   "address": "909 Broadway",
+   "storeys": 3,
+   "use": "shop, floors above",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080763"
+   ],
+   "built": "1843 or later",
+   "builtSource": "LPC Ladies' Mile district report",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "909 Broadway",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Not clearly seen in the lot 10 or lot 68 photographs. Report: three storeys, brick painted blue, wide second-floor bay window, 3 small windows above, metal cornice.",
+    "Report says 3 storeys, records and game 2 (about 10.5 m)."
+   ]
+  },
+  "10#3": {
+   "address": "911 Broadway",
+   "storeys": 3,
+   "use": "shop, floors above",
+   "front": "Small dark painted brick house next to No. 913: wide second-floor window, small third-floor windows, a shop sign below. Only its edge is visible.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080764"
+   ],
+   "built": "1830s or later",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Report: painted blue, three storeys; records and game give 2.",
+    "Seen only at the left edge of the lot 68 photograph."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00849/0068.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 849 lot 68",
+     "date": "c. 1982-1987",
+     "shows": "left edge: part of No. 911",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "16": {
+   "address": "902-910 Broadway, NE corner of E 20th St",
+   "storeys": 20,
+   "use": "offices, lofts",
+   "front": "Very big tan brick block with a regular grid of windows, 5 bays each on Broadway and E 20th St: three-storey limestone base with tall arched openings, long plain shaft, five-storey top with brick pilasters.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1912-1913",
+   "builtSource": "LPC Ladies' Mile district report",
+   "sides": "A narrower wing runs through to 18-20 East 21st Street."
+  },
+  "20": {
+   "address": "23 East 20th Street",
+   "storeys": 8,
+   "use": "lofts",
+   "front": "Very narrow limestone and light brick front: a projecting bay at the second floor, bands of four windows between slim pilasters on the middle floors, round-arched windows at the top; a black fire escape covers the whole front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1899-1901",
+   "builtSource": "LPC Ladies' Mile district report",
+   "shows": "sharp color view of the whole front, with Nos. 25 and 15-21"
+  },
+  "21": {
+   "address": "25 East 20th Street",
+   "storeys": 4,
+   "use": "house with shop front",
+   "front": "Red-brown painted brick house: two upper floors of 3 windows under a brick cornice, over a two-storey dark wooden shop front with a three-sided second-floor bay window.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1842-1844, shop front 1889",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Game: 5 floors, 15.7 m; photograph and report show 4."
+   ]
+  },
+  "22": {
+   "address": "27 East 20th Street",
+   "storeys": "3 above a basement",
+   "use": "house with bay-window shop front",
+   "front": "Painted brick Greek Revival house: third floor of 3 windows under a dark wooden cornice; a three-sided bay rising through the lower storeys on the left; on the right a high stoop with a rounded canopy over the door.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1845-1847, bay 1885",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "1980s awning over the basement entrance, not legible."
+   ]
+  },
+  "23": {
+   "address": "29 East 20th Street",
+   "storeys": 4,
+   "use": "apartments, shop below",
+   "front": "Plain tan brick veneer front, 3 small windows on each of three upper floors, flat top without cornice; shop front below. Matches No. 31 as one wide front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1837-1838, new front 1959",
+   "builtSource": "LPC Ladies' Mile district report",
+   "changes": "Front rebuilt 1959: this is the 1974 front."
+  },
+  "24": {
+   "address": "31 East 20th Street",
+   "storeys": 4,
+   "use": "apartments, shop below",
+   "front": "Twin of No. 29: plain tan brick veneer, 3 small windows on each of three upper floors, flat top; shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1844-1845, new front 1959",
+   "builtSource": "LPC Ladies' Mile district report",
+   "changes": "Front rebuilt 1959: this is the 1974 front."
+  },
+  "25": {
+   "address": "33 East 20th Street",
+   "storeys": 4,
+   "use": "house with shop front",
+   "front": "Light gray-blue painted brick: two upper floors with 3 windows across under a plain dark cornice, over a two-storey dark shop front with a wide second-floor window.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1845-1847, shop front 1908",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Records give 5 floors (16.9 m); photograph, report and game show 4."
+   ]
+  },
+  "26": {
+   "address": "35-37 East 20th Street",
+   "storeys": 8,
+   "use": "store and offices",
+   "front": "Light limestone front, 4 bays: two-storey base with a tall central window group and entrances at both sides; four floors of banded stone with single end and paired middle windows; two top floors with round arches and pilasters; bare parapet, cornice gone.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1897-1899",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "29": {
+   "address": "41 East 20th Street",
+   "storeys": 3,
+   "use": "shops and offices",
+   "front": "Low converted stable: two brick piers framing two upper floors of dark wood-and-metal window walls, flat dark cornice, shop front with sign bands.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1849-1851, front 1908",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "1980s signs across the second floor and over the shop, not legible."
+   ]
+  },
+  "30": {
+   "address": "43 East 20th Street",
+   "storeys": 8,
+   "use": "lofts",
+   "front": "Narrow limestone and brick front: two-storey base, four floors of four windows divided by metal pilasters under a segmental arch, two top floors with round arches, no cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1899-1901",
+   "builtSource": "LPC Ladies' Mile district report",
+   "changes": "Parapet removed 1977 (report): in 1974 the top parapet was still there.",
+   "open": [
+    "1980s red awning at the shop front."
+   ]
+  },
+  "31": {
+   "address": "45-47 East 20th Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Light limestone neo-Gothic loft, 3 bays of triple windows between carved piers, railings at the window bays; two-storey metal-and-wood storefront; top floor with carved tympana and pinnacled balustrade.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1911",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The lower floors are in deep shadow."
+   ]
+  },
+  "48": {
+   "address": "46 East 21st Street",
+   "storeys": 5,
+   "use": "house with shop front",
+   "front": "Light stuccoed house: 3 bays on three upper floors, small square windows at the top, six-over-six style sash below, plain dark cornice; two-storey shop front with a hanging sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1848, shop front 1920",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "49": {
+   "address": "44 East 21st Street",
+   "storeys": "4 above a basement",
+   "use": "house with shop",
+   "front": "Light stuccoed Greek Revival house, 3 bays, the same height and cornice as No. 46: stoop with iron railings up to a framed doorway, a square show window beside it, shop in the basement.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1848",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "50": {
+   "address": "42 East 21st Street",
+   "storeys": "4 above a basement",
+   "use": "offices or shop",
+   "front": "Brownstone house: two upper floors of 3 windows with framed surrounds under a wooden cornice, over a tall dark cast-iron storefront; stoop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1847, storefront 1908-1909",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Game: 6 floors, 18.2 m; photograph and report show 4 above a basement.",
+    "Lower floors very dark in the photograph."
+   ]
+  },
+  "52": {
+   "address": "38 East 21st Street",
+   "storeys": 9,
+   "use": "store and offices",
+   "front": "Narrow light brick and limestone front: two-storey base with a wide segmental arch at the second floor, five-floor shaft and two-storey top, three-part windows, dark metal cornice; a fire escape runs down the front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "St. Cloud Building",
+   "built": "1903-1904",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "The report does not mention the fire escape; it is plain in the photograph."
+   ]
+  },
+  "53": {
+   "address": "34-36 East 21st Street",
+   "storeys": 0,
+   "use": "parking lot",
+   "front": "Open paved parking lot with rows of cars, closed on three sides by the side and rear walls of the neighbors; light painted wall on the right.",
+   "confidence": "B",
+   "verdict": "should not exist",
+   "gameIds": [
+    331
+   ],
+   "why": "The game has a 3-storey 10 m building (game 331) on the small footprint of the attendant's booth. The photograph shows an open parking lot; the report says a lot since 1959 with only a small booth at its north-west corner.",
+   "open": [
+    "The city footprint (18 m2) is the booth, which is hidden behind vans in the photograph. Build it as a hut, not a 3-storey house."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "history of the parking lot",
+     "rights": "City report; reference only"
+    }
+   ]
+  },
+  "55": {
+   "address": "30-32 East 21st Street",
+   "storeys": 8,
+   "use": "store and lofts",
+   "front": "Brick and limestone loft, 4 bays: banded three-storey stone base with a two-storey cast-iron storefront, arched windows grouped above, pilasters in the top two floors, deep metal cornice; fire escape at the east edge; bare east side wall.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Fischer Building",
+   "built": "1897-1898",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Report: 8 storeys; records and game 9 floors (40.5 m).",
+    "Dark photograph."
+   ]
+  },
+  "57": {
+   "address": "28 East 21st Street",
+   "storeys": "4 above a basement",
+   "use": "house, apartments",
+   "front": "Italianate house of light stuccoed stone, 3 bays: banded ground floor with three round-arched openings and a stoop; tall second-floor windows with triangular and curved pediments; two plainer floors above; bracketed cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "c. 1849-1850",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Game: 7 floors at 21 m; photograph and report show 4 above a basement. Records say altered 2012: a later rooftop addition may explain the height."
+   ]
+  },
+  "60": {
+   "address": "22 East 21st Street",
+   "storeys": "7 and an attic",
+   "use": "store and offices",
+   "front": "Narrow brick and limestone front: framed second-floor window group, four floors of four-window bands between light brick end piers, a top floor under a dark projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1902",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "1980s sign over the ground floor, not fully legible.",
+    "Records and game: 8 floors."
+   ]
+  },
+  "63": {
+   "address": "912-920 Broadway, SE corner of E 21st St",
+   "storeys": "16 (district report); 17 in the records",
+   "use": "lofts",
+   "front": "Tall dark brick loft, 5 bays on Broadway and 4 on E 21st St, on a three-storey light stone colonnade base; a cornice line near the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1916-1917",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Storeys cannot be counted in the dark upper part."
+   ]
+  },
+  "68": {
+   "address": "913 Broadway",
+   "storeys": 2,
+   "use": "store",
+   "front": "Two-storey remnant: second floor of old cast iron with slim columns, flat arches and wide dark windows under a light parapet; plain stuccoed ground floor with a pointed doorway and a small sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1874, cut down to two storeys 1934",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Report (1989) says the metal windows and ground floor are recent: their 1974 state is not proven."
+   ]
+  },
+  "70": {
+   "address": "915-919 Broadway, SW corner of E 21st St",
+   "storeys": 20,
+   "use": "offices, lofts and shops",
+   "front": "Big limestone and brick block with setbacks: light three-storey base with wide show windows, brick midsection with paired and grouped windows, arcaded floors and stepped-back top storeys; corner entrance with a Tudor arch.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Broadway Building",
+   "built": "1925-1926",
+   "builtSource": "LPC Ladies' Mile district report"
+  },
+  "7501": {
+   "address": "39 East 20th Street",
+   "storeys": 11,
+   "use": "lofts",
+   "front": "Narrow limestone and brick front: two-storey stone base, then brick piers framing bands of five windows on each floor. Only its edge is visible.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1906-1907",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Seen only as a strip at the right edge of the lot 26 photograph; description mostly from the report."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00849/0026.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 849 lot 26",
+     "date": "c. 1982-1987",
+     "shows": "right edge",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7502": {
+   "address": "7-9 East 20th Street",
+   "storeys": 12,
+   "use": "lofts",
+   "front": "Limestone, beige brick and terracotta loft: stone base with a two-storey glazed storefront; five central window bands grouped under a very tall arch, end bays with single windows, deep metal cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1907",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Only the lower floors show, at the edges of the lot 6 and lot 9 photographs; the upper design is from the report."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00849/0009.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 849 lot 9",
+     "date": "c. 1982-1987",
+     "shows": "left edge: base of No. 7-9",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7503": {
+   "address": "40 East 21st Street",
+   "storeys": 11,
+   "use": "lofts",
+   "front": "Narrow brick and limestone loft: brick piers framing spans of four windows with metal spandrels, bracketed metal cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1906-1907",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Seen only at the right edge of the lot 50 photograph, where it looks dark red with light window frames."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00849/0050.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 849 lot 50",
+     "date": "c. 1982-1987",
+     "shows": "right edge: upper floors",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7504": {
+   "address": "48-52 East 21st Street (also 49 East 20th Street), 260 Park Avenue South, SW corner of E 21st St",
+   "storeys": 12,
+   "use": "lofts",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "built": "1910-1911",
+   "builtSource": "LPC Ladies' Mile district report",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1609",
+     "callNumber": "LP-1609",
+     "date": "1989",
+     "shows": "48-52 East 21st Street",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "No usable photograph. Report: tan brick on a three-storey limestone base, 5 bays on E 21st St, limestone top floor with arches and a cornice.",
+    "The one city footprint (1630 m2) reaches Park Avenue South and is much wider than the report's 75 ft building: it may take in a second building outside the district. Check."
+   ]
+  },
+  "7505": {
+   "address": "141-147 Fifth Avenue, SE corner of E 21st St",
+   "storeys": "11 and 12, with a corner dome (district report); 15 in the records",
+   "use": "lofts, shops below",
+   "front": "Ornate limestone and white brick loft, 5 bays on Fifth, with columns grouped over several floors and strong cornices; a rounded corner at E 21st St topped by a domed drum. Only its south edge is visible.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1896-1900",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Seen only at the left edge of the lot 3 photograph; description from the report.",
+    "Records and game: 15 floors at 50.3 m; report: 11 and 12 storeys plus the dome. A 2006 alteration may account for it; the game may show a flat 15-floor box with no dome."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00849/0003.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 849 lot 3",
+     "date": "c. 1982-1987",
+     "shows": "left edge: part of the south bays",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7506": {
+   "address": "24-26 East 21st Street",
+   "storeys": 9,
+   "use": "store and offices",
+   "front": "Tan brick and limestone: two-storey banded stone base with a broken-pediment central doorway, three segmental arches at the third floor, four brick floors, two-storey top with pilasters and a metal cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Gramercy Building",
+   "built": "1903-1904",
+   "builtSource": "LPC Ladies' Mile district report",
+   "open": [
+    "Only part of the front shows, beside No. 28 and No. 22."
+   ],
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00849/0057.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 849 lot 57",
+     "date": "c. 1982-1987",
+     "shows": "right: lower floors beside No. 28",
+     "rights": "City of New York; reference only"
+    }
+   ]
+  },
+  "7508": {
+   "address": "254 Park Avenue South, NW corner of E 20th St",
+   "storeys": null,
+   "use": "lofts, offices",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph, and outside the district report. Records: built 1913, 13 floors, 50.5 m; altered 1979 and 2010, so the front in 1974 is unknown."
+   ]
+  }
+ }
+}

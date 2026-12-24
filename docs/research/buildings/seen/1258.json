@@ -74,16 +74,29 @@
   },
   "34": {
    "address": "500 Fifth Avenue, NW corner of W 42nd St",
-   "storeys": 58,
+   "storeys": "59 (report); 58 (records)",
    "use": "offices, shops below",
-   "front": "Art Deco tower of light buff stone and brick with continuous vertical window strips: broad lower blocks stepping back in several stages to a slim shaft with a rounded-looking top.",
+   "front": "Art Deco tower of limestone, terra cotta and buff brick. Three commercial storeys of large show windows in multi-pane metal sash between channelled limestone piers, over shop fronts with a patinated metal cornice; a black granite and limestone entrance pylon on Fifth Avenue with gilded palmettos and a relief. Above, paired and triple windows between projecting piers, dark gray spandrels reading as unbroken vertical stripes, setbacks on Fifth Avenue at floors 18, 22 and 25 and on 42nd Street at 23, 28 and 34, and pleated chevron cresting at the tops.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "name": "500 Fifth Avenue",
    "built": "1929-1931",
-   "builtSource": "landmark record (LPC), Shreve, Lamb & Harmon",
+   "builtSource": "landmark report LP-2427",
    "open": [
-    "Storeys are the record's; the photograph shows the tower from far off and the street front only in part."
+    "Storeys are the record's; the photograph shows the tower from far off and the street front only in part.",
+    "Storeys: the report's summary says 59, the records 58."
+   ],
+   "sides": "North (rear) wall: buff brick with three unbroken dark terra-cotta stripes. West side partly seen from the street. A light court opens on 42nd Street from the 8th floor.",
+   "changes": "After 1974 or undated (do not copy): new ground-floor shop infill, many plate-glass show windows (mostly on Fifth), metal replacement windows above the 4th floor, louvers.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2427.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2427",
+     "callNumber": "LP-2427",
+     "date": "2010",
+     "shows": "description of the Fifth Avenue, 42nd Street, west and north fronts; photographs of 2010",
+     "rights": "City report; reference only"
+    }
    ]
   },
   "40": {

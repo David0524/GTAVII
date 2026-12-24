@@ -960,16 +960,16 @@
   "address": "36 East 38th Street",
   "name": "Middleton S. and Emilie Neilson Burrill House",
   "built": "about 1862, new front 1902-1903",
-  "builtSource": "LPC landmark record",
+  "builtSource": "landmark report LP-2326",
   "demolished": null,
   "heightM": 20.6,
-  "storeys": 6,
+  "storeys": "4 1/2 (report); 6 before (basement, four floors, dormers counted)",
   "footprint": "as in the game",
   "use": "apartments",
-  "front": "Beaux-Arts house: rusticated light stone lower floors with three round-arched openings and a curved stoop, a balcony, two floors of red-brown brick with stone pediments, a cornice and three round-topped dormers.",
-  "sides": null,
+  "front": "3 bays: a rusticated limestone basement with a built-out entrance of rusticated concrete (fluted pilasters, carved lintel) and a curved granite stoop with iron railings; a heavily rusticated limestone first floor with arched openings and a balcony with iron rail; a second stone balcony on big scrolled brackets; two floors of Philadelphia brick with limestone window surrounds, pediments on the lower; a bracketed stone cornice with a copper balustrade, and a copper mansard with three arched dormers.",
+  "sides": "Rear: brick, 3 bays, with a two-storey wing; party walls rise above the neighbors.",
   "shops1974": [],
-  "changes": null,
+  "changes": "1946-49: converted to apartments, basement entrance built out. Undated: several windows replaced. A set-back fifth floor at the rear is a later addition (no date given).",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/00867/0045.jpg",
@@ -978,11 +978,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2326.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2326",
+    "callNumber": "LP-2326",
+    "date": "2010",
+    "shows": "description of the front and rear; history of the alterations",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",
   "openQuestions": [
-   "Counted: basement, four floors and a dormer floor; records give 4."
+   "Counted: basement, four floors and a dormer floor; records give 4.",
+   "Storeys: the report gives 4 1/2, this entry counted 6, the records 4."
   ],
   "verdict": "mass ok, front not compared",
   "why": null

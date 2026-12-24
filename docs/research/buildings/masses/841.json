@@ -50,6 +50,131 @@
  ],
  "buildings": [
   {
+   "building": 900111,
+   "new": true,
+   "replaces": [
+    4246,
+    4247,
+    4248
+   ],
+   "lot": "841/49",
+   "name": "S. H. Kress store",
+   "address": "Fifth Avenue, NW corner of W 39th St",
+   "built": "mid-1930s",
+   "storeys": "8, and a set back block behind",
+   "confidence": "C",
+   "outlineFrom": "ASSUMED: widths shared out from the photograph over the 44.6 m between W 39th St and the Knox Building; depth assumed",
+   "heightFrom": "estimate from a photograph, measured against the Knox Building",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 37,
+     "ring": [
+      [
+       -94,
+       -1342.8
+      ],
+      [
+       -37.8,
+       -1342.8
+      ],
+      [
+       -37.8,
+       -1316.8
+      ],
+      [
+       -94,
+       -1316.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900109,
+   "new": true,
+   "replaces": [
+    4246
+   ],
+   "lot": "841/49",
+   "name": null,
+   "address": "Fifth Avenue between W 39th and W 40th St, next to the Kress store (number probably 446 or 448, not certain)",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "ASSUMED: widths shared out from the photograph over the 44.6 m between W 39th St and the Knox Building; depth assumed",
+   "heightFrom": "estimate from a photograph, measured against the Knox Building",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 29,
+     "ring": [
+      [
+       -68,
+       -1352.5
+      ],
+      [
+       -37.8,
+       -1352.5
+      ],
+      [
+       -37.8,
+       -1342.8
+      ],
+      [
+       -68,
+       -1342.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900110,
+   "new": true,
+   "replaces": [
+    4246
+   ],
+   "lot": "841/49",
+   "name": null,
+   "address": "Fifth Avenue between W 39th and W 40th St, next to the Knox Building",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "ASSUMED: widths shared out from the photograph over the 44.6 m between W 39th St and the Knox Building; depth assumed",
+   "heightFrom": "estimate from a photograph, measured against the Knox Building",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22,
+     "ring": [
+      [
+       -68,
+       -1361.3
+      ],
+      [
+       -37.8,
+       -1361.3
+      ],
+      [
+       -37.8,
+       -1352.5
+      ],
+      [
+       -68,
+       -1352.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "building": 3941,
    "new": false,
    "replaces": [

@@ -1,0 +1,604 @@
+[
+ {
+  "lot": "1-01298-0004",
+  "lotToday": [
+   41
+  ],
+  "bin": [
+   "1036169"
+  ],
+  "gameId": [
+   5745,
+   5746
+  ],
+  "address": "158 East 44th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2000,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1036169",
+    "areaM2": 250,
+    "outline": [
+     [
+      558,
+      -1681.5
+     ],
+     [
+      552,
+      -1681.5
+     ],
+     [
+      552,
+      -1674.9
+     ],
+     [
+      545.6,
+      -1674.9
+     ],
+     [
+      545.6,
+      -1674.9
+     ],
+     [
+      543.8,
+      -1674.9
+     ],
+     [
+      543.8,
+      -1684.1
+     ],
+     [
+      550.3,
+      -1684.2
+     ],
+     [
+      550.2,
+      -1704.6
+     ],
+     [
+      558,
+      -1704.6
+     ],
+     [
+      558,
+      -1693
+     ],
+     [
+      558,
+      -1686.7
+     ],
+     [
+      558,
+      -1681.5
+     ]
+    ]
+   }
+  ],
+  "use": "walk-up with offices or lofts",
+  "front": "Plain painted front, gray-tan, 5 storeys: three small square windows on the top floor, four narrow windows on each floor below, flat parapet without cornice; bare painted side wall to the east with a sign board.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 41",
+    "date": "c. 1982-1987",
+    "shows": "street front of the old lot 41, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Photograph filed under the old lot 41 (the record's lot is 4). Lot taken as No. 158 from its place in the pictures and the 1999 demolition filing.",
+   "The filing gives 5 storeys, 25 ft; 25 ft is too low for the 5 storeys seen.",
+   "Built date not in the records.",
+   "1980s sign on the side wall: \"Income Tax\"."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented tenements of 5 and 4 floors (15 to 19 m) on this ground. The real house was 5 storeys, plain and gray-tan, about 25 ft wide on 44th St and 30 m deep."
+ },
+ {
+  "lot": "1-01298-0004",
+  "lotToday": [
+   41
+  ],
+  "bin": [
+   "1036170"
+  ],
+  "gameId": [
+   5745,
+   5744,
+   5743
+  ],
+  "address": "150-156 East 44th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2000,
+  "heightM": 19.8,
+  "storeys": "5 counted at No. 152 (6 in the demolition filing); No. 150 is 3 in the filing",
+  "footprint": [
+   {
+    "bin": "1036170",
+    "areaM2": 543,
+    "outline": [
+     [
+      526.9,
+      -1688.9
+     ],
+     [
+      523,
+      -1688.8
+     ],
+     [
+      523,
+      -1705.1
+     ],
+     [
+      526.9,
+      -1705.1
+     ],
+     [
+      531,
+      -1705.1
+     ],
+     [
+      531,
+      -1705.7
+     ],
+     [
+      550.2,
+      -1705.7
+     ],
+     [
+      550.2,
+      -1704.6
+     ],
+     [
+      550.3,
+      -1684.2
+     ],
+     [
+      543.8,
+      -1684.1
+     ],
+     [
+      531.1,
+      -1684.1
+     ],
+     [
+      531,
+      -1688.9
+     ],
+     [
+      526.9,
+      -1688.9
+     ]
+    ]
+   }
+  ],
+  "use": "lofts or institution, shop floor dark",
+  "front": "No. 152: tall old front of dark brown brick or stone with rows of round-arched windows between piers, stone band courses, a central gable above the top row; dark ground floor. Much taller storeys than the plain house at No. 158.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "Nos. 148-156 East 44th Street seen obliquely from the east, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Photograph filed under the old lot 42 (captioned 148-56; the record's lot is 4).",
+   "No. 150 (3 storeys, 30 ft in the 1999 demolition filing) cannot be made out for certain.",
+   "Height 19.8 m is the filing's 65 ft for No. 152.",
+   "Built date not in the records."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings of 5 to 10 floors (19 to 36 m) here. The real front was an old dark arched-window building of about 20 m.",
+  "noMass": "One outline covers two buildings: the 6-storey No. 152 and the 3-storey No. 150."
+ },
+ {
+  "lot": "1-01298-0028",
+  "lotToday": null,
+  "bin": [
+   "1036163"
+  ],
+  "gameId": [
+   5816
+  ],
+  "address": "143 East 43rd Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.8,
+  "storeys": null,
+  "footprint": "as in the game",
+  "use": "church",
+  "front": "Red brick church with light stone trim: gabled front with one very large round-arched window over arched doorways, a tall square tower on the east side with narrow lancet windows in vertical recesses.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys do not apply to the church hall; the game has a 4-floor civic block of 19.8 m, and the gable and tower look taller than that. Compare the roofline.",
+   "The record says altered 1989; the photograph is taken as the state before that."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01298-0033",
+  "lotToday": null,
+  "bin": [
+   "1080446"
+  ],
+  "gameId": [
+   5789
+  ],
+  "address": "684 Third Avenue, NW corner of E 43rd St",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.5,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "walk-up, flats over shops",
+  "front": "Painted brick corner tenement, light on the Third Ave end with 4 windows and a black fire escape, dark along the long E 43rd St side; large painted advertisement on the south wall near the corner; dark cornice; shop with a red awning-like sign band wrapping the corner.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a delicatessen and pizza shop."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01298-0034",
+  "lotToday": null,
+  "bin": [
+   "1036164"
+  ],
+  "gameId": [
+   5754
+  ],
+  "address": "686-688 Third Avenue",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.1,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "walk-up, flats over shops",
+  "front": "White painted tenement, about 8 windows across, with pedimented hoods over some windows and a band course above the second floor; two black fire escapes; heavy dark cornice; dark shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Burger King\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01298-0036",
+  "lotToday": null,
+  "bin": [
+   "1036165"
+  ],
+  "gameId": [
+   5791
+  ],
+  "address": "690 Third Avenue",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "walk-up, flats over shops",
+  "front": "Cream painted tenement, 4 windows across, a black fire escape with slanting stairs over the middle two; flat top without a visible cornice; shop front with small awnings.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 36",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is nearly a twin of No. 692's; the division between the two is read from the fire escapes."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01298-0037",
+  "lotToday": null,
+  "bin": [
+   "1036166"
+  ],
+  "gameId": [
+   5774
+  ],
+  "address": "694 Third Avenue",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "walk-up, flats over shops",
+  "front": "Plain light painted brick, 3 bays of small windows, no cornice or fire escape visible; shop floor with a white sign band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 37",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Small in the photograph; detail is weak."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01298-0038",
+  "lotToday": null,
+  "bin": [
+   "1036167"
+  ],
+  "gameId": [
+   5755
+  ],
+  "address": "696 Third Avenue",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "walk-up, flats over shop",
+  "front": "Tan-brown brick tenement, 3 bays of double-hung windows with light lintels, black fire escape down the middle, dark bracketed cornice; delicatessen front with a white letter sign and a vertical blade sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 38",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Delicatessen\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01298-0040",
+  "lotToday": null,
+  "bin": [
+   "1036168"
+  ],
+  "gameId": [
+   5797
+  ],
+  "address": "700 Third Avenue, SW corner of E 44th St",
+  "name": null,
+  "built": 1964,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 3.8,
+  "storeys": 1,
+  "footprint": "as in the game",
+  "use": "row of small shops",
+  "front": "One-storey taxpayer wrapping the corner: deep sign fascias in gray and yellow, awnings, glass shop fronts; the tan brick side wall of the tenement rises behind.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 40",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: \"Sabra II\" ladies' shoes, \"Italian Gourmet\" deli.",
+   "The record dates it 1964."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01298-0045",
+  "lotToday": null,
+  "bin": [
+   "1036171"
+  ],
+  "gameId": [
+   5756
+  ],
+  "address": "144 East 44th Street",
+  "name": null,
+  "built": 1960,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 30.1,
+  "storeys": "7 counted; 8 in the record",
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "1960s office block: continuous ribbon windows alternating with flat white or light bands on all upper floors, a solid white end wall, shop floor at street level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys: about 7 can be counted in the steep view; the record says 8 and the game has 8 floors.",
+   "The record gives an alteration in 1990, after the photograph; the front shown is the earlier one.",
+   "1980s sign: \"Duane Reade\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01298-0127",
+  "lotToday": null,
+  "bin": [
+   "1036172"
+  ],
+  "gameId": [
+   5796
+  ],
+  "address": "141 East 43rd Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "parish or convent house",
+  "front": "Narrow Gothic front of light gray stone: two arched openings at the ground with a small white statue, two floors of paired rectangular windows, a steep gable with three small windows and a cross; a flag on a pole.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0127.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 127",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01298-0136",
+  "lotToday": null,
+  "bin": [
+   "1036173"
+  ],
+  "gameId": [
+   5775
+  ],
+  "address": "692 Third Avenue",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "walk-up, flats over shops",
+  "front": "Light painted tenement, pale pink in the photograph, 4 windows across, small iron balconies on one column of windows, plain parapet; shop floor with a white sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01298/0136.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1298 lot 136",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Malcolm & ...\", not fully legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

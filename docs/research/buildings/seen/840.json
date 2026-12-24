@@ -180,14 +180,23 @@
    "address": "15-17 West 38th Street (Barbey Building)",
    "storeys": 12,
    "use": "offices and lofts, shops below",
-   "front": "Red-brown brick and red terra cotta Renaissance Revival front, a grid of windows in a long shaft, two-storey base with large windows, top floors and cornice washed out; side wall to the west.",
+   "front": "Red brick frame and red terra cotta: a grid of windows in three bays (3 windows in each side bay, 4 in the middle), one-over-one, with thin bundled rods between them and oval-patterned spandrels. Ground floor of red marble with bronze fittings, an arched recessed entrance between two shops; a slightly taller second floor with fluted pilasters. The top ends in an arched parapet with scrolls, urns, a ram's head and the date in large Roman numerals.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "name": "Barbey Building",
    "built": "1908-1909",
-   "builtSource": "landmark building database (LPC), Delano & Aldrich",
-   "open": [
-    "Top of the building is overexposed."
+   "builtSource": "landmark report LP-2687",
+   "sides": "Plain red brick with single windows: on the east above the 6th floor, on the west above the 4th. Rear: the same windows at floors 8 to 11 and extra-tall ones on the 12th; water tank, bulkhead and fire escape on the roof and rear.",
+   "changes": "Undated (the report does not say whether before 1974): second-floor windows replaced, two corner urns taken off the parapet, some side windows filled in, west wall coated below the 7th floor. After 1974: after 2019 the ground floor was reclad with new shop fronts.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2687.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2687",
+     "callNumber": "LP-2687",
+     "date": "2025",
+     "shows": "description of the front, side and rear walls; historic view c. 1908 and recent photographs",
+     "rights": "City report; reference only"
+    }
    ]
   },
   "34": {

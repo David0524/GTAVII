@@ -536,16 +536,16 @@
   "address": "50 Vanderbilt Avenue, NW corner of E 44th St",
   "name": "Yale Club of New York City",
   "built": "1913-1915",
-  "builtSource": "landmark database (LPC)",
+  "builtSource": "landmark report LP-2579",
   "demolished": null,
   "heightM": 95.2,
   "storeys": 22,
   "footprint": "as in the game",
   "use": "club house",
-  "front": "Light stone base of several storeys with round-arched windows at the street and tall windows above a cornice, a plain tall shaft of single windows in light brick or stone, and a top with a deep cornice.",
-  "sides": null,
+  "front": "A base of Indiana limestone over granite with arched and rectangular multi-pane wood windows, bronze grilles, a copper awning on poles at the Vanderbilt Avenue door and a stone balustrade; a tall shaft of tan brick; top floors of glazed terra cotta with stone balconies at the 18th floor, under a large projecting stone and copper cornice on both streets.",
+  "sides": "West wall: red brick without windows, with limestone and terra-cotta returns, partly seen from Madison Avenue. Above the 2nd floor an L-shaped plan with a light court to the northwest; copper solarium and elevator bulkheads on the roof.",
   "shops1974": [],
-  "changes": null,
+  "changes": "After 1974 or undated (do not copy): revolving bronze doors and transom (c. 1975-94), c. 1994 rails and wider front step, aluminum windows on floors 7 to 19, louvers, shop fronts on E 44th Street.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/01279/0028.jpg",
@@ -554,12 +554,18 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2579.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2579",
+    "callNumber": "LP-2579",
+    "date": "2016",
+    "shows": "description of both street fronts, roof, west wall and light court; photographs of 2016",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",
-  "openQuestions": [
-   "Storeys not counted."
-  ],
+  "openQuestions": [],
   "verdict": "mass ok, front not compared",
   "why": null
  },

@@ -221,12 +221,29 @@
   },
   "60": {
    "address": "181-183 Madison Avenue, SE corner of E 34th St",
-   "storeys": "17 (records); about 17 counted",
+   "storeys": "18 with the 1953 top floor (report); 17 (records)",
    "use": "offices, shops below",
-   "front": "Tall block of light brick with a dense regular grid of windows, setting back at the top, over a dark stone base with tall arched openings several storeys high.",
+   "front": "Warren & Wetmore: a three-storey base faced in granite with very large display windows in continuous ornamental iron and bronze frames (Edgar Brandt) and a bronze entrance with a large transom. Above, narrow pinkish brick: continuous piers with recessed basket-pattern brick spandrels in varied colors from the 5th to the 15th floor, terra-cotta ornament at the 4th and 15th, a broad ornate terra-cotta cornice, then two set-back floors with terra-cotta window surrounds. One-over-one metal windows, painted red at the time of the report. 5 bays on Madison Avenue.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
-   "name": "Madison Belmont Building"
+   "name": "Madison Belmont Building",
+   "built": "1924-1925",
+   "sides": "E 33rd Street: a narrower 3-bay pinkish brick front with service doors. Recessed west and south walls: plain dark brick with paired windows.",
+   "changes": "1953: a plain, set-back 18th floor added. Undated: red panels between the 1st and 2nd floor windows (later addition), Madison Avenue shop door replaced.",
+   "builtSource": "landmark report LP-2425",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2425.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2425",
+     "callNumber": "LP-2425",
+     "date": "2011",
+     "shows": "description of the three street fronts; photographs of 2011",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Storeys: the report gives 18 including a set-back floor of 1953, the records 17."
+   ]
   },
   "62": {
    "address": "179 Madison Avenue",

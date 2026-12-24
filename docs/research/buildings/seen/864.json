@@ -237,13 +237,23 @@
    "storeys": "4 seen (tax record 5)",
    "use": "club house",
    "front": "Red and gray brick neo-Georgian house: two stacked white wooden bow windows with small panes on the second and third floors, a floor of windows above them behind a small balustrade, cornice; white columns at the entrance.",
-   "confidence": "C",
+   "confidence": "A",
    "verdict": "mass ok, front not compared",
    "name": "Collectors Club Building (former Thomas B. Clarke house)",
    "built": "1901-1902",
    "builtSource": "landmark building database (LPC)",
    "open": [
     "A basement or half floor may be hidden behind the parked vehicles: 4 levels are seen, the record says 5."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1047.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1047",
+     "callNumber": "LP-1047",
+     "date": "1970s, not later than September 1979",
+     "shows": "black and white photograph of the whole front",
+     "rights": "City report; reference only"
+    }
    ]
   },
   "7501": {

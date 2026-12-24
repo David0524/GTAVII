@@ -181,17 +181,28 @@
   },
   "47": {
    "address": "12 West 44th Street",
-   "storeys": "12 (records)",
+   "storeys": 12,
    "use": "hotel",
-   "front": null,
+   "front": "Beaux-Arts hotel: two-storey rusticated limestone base with a round-arched entrance, big cartouche and brackets, and a balustraded second-floor balcony; red brick above, framed by stone quoins, with vertical stacks of angular copper-clad oriel windows from the 3rd to the 8th floor; arched, grouped windows at the 9th under a huge bracketed copper cornice with a metal railing; a stone and copper crown and a curving slate mansard with three large arched dormers. H-shaped plan with two light courts.",
    "confidence": "D",
    "verdict": "mass ok, front not compared",
    "photos1980s": false,
    "name": "Hotel Mansfield",
-   "built": "1901-1902, Renwick, Aspinwall & Owen",
-   "builtSource": "landmark building database (LPC)",
+   "built": "1901-1902",
+   "builtSource": "landmark report LP-2517",
    "open": [
     "The 1980s photograph of this lot is only a 30-pixel-wide sliver and shows nothing usable. The landmark record names red brick and rusticated limestone, Beaux-Arts."
+   ],
+   "changes": "Undated (do not copy unless confirmed): a first-floor window made into a second entrance, replacement doors and sash, lamps and up-lights on the front.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2517.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2517",
+     "callNumber": "LP-2517",
+     "date": "2012",
+     "shows": "description of the street front; photographs of 2009 and 2012",
+     "rights": "City report; reference only"
+    }
    ]
   },
   "48": {
@@ -210,14 +221,31 @@
   },
   "54": {
    "address": "30-32 West 44th Street",
-   "storeys": "14 (records); about 11 window levels can be made out",
+   "storeys": "11 in 1974; 14 since 1992-94",
    "use": "club house",
-   "front": "Tall narrow Beaux-Arts front of 3 bays: rusticated limestone base of two storeys with a tall central window over the door, a small-windowed level under a cornice with a central balcony, a red-brown brick shaft with paired small windows and round medallions near the top, and a heavy bracketed cornice.",
-   "confidence": "C",
-   "verdict": "mass ok, front not compared",
-   "name": "Yale Club of New York City (now Penn Club)",
-   "built": "1900-1901, Tracy & Swartwout",
-   "builtSource": "landmark building database (LPC)"
+   "front": "Beaux-Arts front 50 feet wide: a two-storey, three-bay base of rusticated light limestone with granite steps and iron railings, a tall multi-pane window between Ionic half-columns over the door, and a toothed cornice. A four-bay shaft of red brick (Flemish bond) with one-over-one windows, pale keystones, pedimented outer windows and a central balcony at the 3rd floor, two bracketed balconies at the 7th. A small 9th floor under a wide bracketed copper cornice, a 10th with a big arched window and cartouche, and a copper mansard. In the 1979 photograph: a slanting flagpole at the middle and many window air conditioners.",
+   "confidence": "A",
+   "verdict": "wrong front",
+   "name": "Yale Club of New York City (later Penn Club)",
+   "built": "1900-1901",
+   "builtSource": "landmark report LP-2379",
+   "sides": "Rear: plain red brick, the upper part seen from W 43rd Street.",
+   "changes": "c. 1939-47: the Yale shield cartouche over the door removed. Altered before 1979: the eastern basement doorway. After 1974: 1992-94 three set-back storeys added on top (12th to 14th), sidewalk awning, lamps and curved rails, flagpoles, basement openings joined to the first floor. The added floors must not be built for 1974.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2379.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2379",
+     "callNumber": "LP-2379",
+     "date": "1979",
+     "shows": "black and white photograph of 1979, whole front, sharp; description of 2010",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Storeys: 11 in 1974 (report and 1979 photograph), 14 in the records after the 1992-94 addition; check the game height."
+   ],
+   "noMass": "The outline is right; only the top three set back storeys must go. Height of 1974 not recorded, about 46 m by subtracting three storeys.",
+   "why": "The game has the height of today, 56.4 m with 14 storeys. Three set back storeys were added in 1992-94. In 1974 the front ended with the copper mansard and the big arched window."
   },
   "117": {
    "address": "35 West 43rd Street",

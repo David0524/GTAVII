@@ -1,0 +1,267 @@
+{
+ "intro": "New York Public Library and Bryant Park: 13 records. **The game has three invented buildings in the open park, one of them 11 storeys high.** They must go. The park in 1974, from the city report of that November: raised above the street behind a granite wall with cast and wrought iron railings, balustrades along the terrace; a sunken lawn in the middle; on each side two flagstone walks under rows of plane trees, four rows in all, with ivy beds and benches; at the Sixth Avenue end a pink granite fountain with a shallow basin in a large pool; toward the library a stepped terrace of gray flagstone and red brick with the Bryant statue under a stone arch, two big urns; bronze lamps with thin fluted shafts; a statue of Andrada in a square cut at the NW corner.",
+ "checkedBy": "a helper; the research lead checked the corners, the wrong and missing buildings that have a photograph, and at least a tenth of the rest",
+ "worst": [
+  2,
+  1
+ ],
+ "seen": {
+  "1#1": {
+   "address": "476 Fifth Avenue, west side between W 40th and W 42nd St",
+   "name": "New York Public Library",
+   "storeys": null,
+   "use": "public library",
+   "front": "White marble Beaux-Arts front, long and low among towers: central entrance with tall columns under a plain high attic, wings with a row of tall round-arched windows and small square windows above, columned end pavilions with pediments; a raised terrace with a balustrade and bare trees in front, a flagpole, a red banner at the entrance.",
+   "built": "1898-1911",
+   "builtSource": "landmark record (Carrère & Hastings)",
+   "bins": [
+    "1034194"
+   ],
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys are not countable as on an ordinary block; record height 38.2 m, the game has 11 parts of 15 to 35 m.",
+    "Only the Fifth Avenue front is seen, obliquely; the W 40th St, W 42nd St and park (west) fronts are not in the photograph.",
+    "The record's year 1940 is wrong against the landmark record.",
+    "A small structure on the Fifth Avenue side cannot be separated from the trees and cars."
+   ]
+  },
+  "1#2": {
+   "address": "Bryant Park, W 42nd St side, west of the library",
+   "storeys": 1,
+   "use": "former public restroom",
+   "front": "One of two small stone kiosks set into the outer wall at the west end of the library terrace, by Carrere & Hastings: the street side has round garlanded windows under flat arches; a carved band of garlands and bull's heads runs round all four sides.",
+   "bins": [
+    "1090520"
+   ],
+   "confidence": "A",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "That this footprint is one of the two kiosks of the report follows from its place in the park wall."
+   ],
+   "name": "Bryant Park public restroom",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/0879.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-0879",
+     "callNumber": "LP-0879",
+     "date": "November 12, 1974",
+     "shows": "description of the whole park as it was in 1974, no pictures",
+     "rights": "City report; reference only"
+    }
+   ]
+  },
+  "1#3": {
+   "address": "Bryant Park, W 40th St side, west of the library",
+   "storeys": 1,
+   "use": "former public restroom",
+   "front": "One of two small stone kiosks set into the outer wall at the west end of the library terrace, by Carrere & Hastings: the street side has round garlanded windows under flat arches; a carved band of garlands and bull's heads runs round all four sides.",
+   "bins": [
+    "1090909"
+   ],
+   "confidence": "A",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "That this footprint is one of the two kiosks of the report follows from its place in the park wall."
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/0879.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-0879",
+     "callNumber": "LP-0879",
+     "date": "November 12, 1974",
+     "shows": "description of the whole park as it was in 1974, no pictures",
+     "rights": "City report; reference only"
+    }
+   ]
+  },
+  "1#4": {
+   "address": "Bryant Park, rear (west) side of the library, southern half",
+   "storeys": null,
+   "use": "terrace structure or low building",
+   "front": null,
+   "bins": [
+    "1089784"
+   ],
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "Not seen in any photograph on disk: front, material and even the storey count (taken as 1) are unconfirmed.",
+    "The record dates it 1940 and gives no height; 437 m2. The game has 2 floors, 10 m. What it is, and whether it stood above the terrace in 1974, is unknown."
+   ]
+  },
+  "2#1": {
+   "address": "Bryant Park, north-west part, near Sixth Avenue and W 42nd St",
+   "storeys": 1,
+   "use": "small park structure (kiosk, stair or monument base; not known)",
+   "front": null,
+   "bins": [
+    "1091077"
+   ],
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "Not seen in any photograph on disk: front, material and even the storey count (taken as 1) are unconfirmed.",
+    "Record: 34 m2, 4.6 m high. The lot 2 photograph shows bare trees and a dark box-like structure near the sidewalk that cannot be matched to a footprint."
+   ]
+  },
+  "2#2": {
+   "address": "Bryant Park, north-west corner, Sixth Avenue at W 42nd St",
+   "storeys": 1,
+   "use": "small park structure (kiosk, stair or monument base; not known)",
+   "front": null,
+   "bins": [
+    "1090910"
+   ],
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "Not seen in any photograph on disk: front, material and even the storey count (taken as 1) are unconfirmed.",
+    "Record: 34 m2, 4.6 m high. The lot 2 photograph shows bare trees and a dark box-like structure near the sidewalk that cannot be matched to a footprint."
+   ]
+  },
+  "2#3": {
+   "address": "Bryant Park, west side, northern half",
+   "storeys": 1,
+   "use": "small park structure (kiosk, stair or monument base; not known)",
+   "front": null,
+   "bins": [
+    "1091076"
+   ],
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "Not seen in any photograph on disk: front, material and even the storey count (taken as 1) are unconfirmed.",
+    "Record: 19 m2, 4 m high. The lot 2 photograph shows bare trees and a dark box-like structure near the sidewalk that cannot be matched to a footprint."
+   ]
+  },
+  "2#4": {
+   "address": "Bryant Park, west side, middle",
+   "storeys": 1,
+   "use": "small park structure (kiosk, stair or monument base; not known)",
+   "front": null,
+   "bins": [
+    "1091075"
+   ],
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "Not seen in any photograph on disk: front, material and even the storey count (taken as 1) are unconfirmed.",
+    "Record: 75 m2, 3 m high. The lot 2 photograph shows bare trees and a dark box-like structure near the sidewalk that cannot be matched to a footprint."
+   ]
+  },
+  "2#5": {
+   "address": "Bryant Park, west side, southern half",
+   "storeys": 1,
+   "use": "small park structure (kiosk, stair or monument base; not known)",
+   "front": null,
+   "bins": [
+    "1091074"
+   ],
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "Not seen in any photograph on disk: front, material and even the storey count (taken as 1) are unconfirmed.",
+    "Record: 19 m2, 4 m high. The lot 2 photograph shows bare trees and a dark box-like structure near the sidewalk that cannot be matched to a footprint."
+   ]
+  },
+  "2#6": {
+   "address": "Bryant Park, south-west corner, Sixth Avenue at W 40th St",
+   "storeys": 1,
+   "use": "small park structure (kiosk, stair or monument base; not known)",
+   "front": null,
+   "bins": [
+    "1085593"
+   ],
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "Not seen in any photograph on disk: front, material and even the storey count (taken as 1) are unconfirmed.",
+    "Record: 27 m2, 3.4 m high. The lot 2 photograph shows bare trees and a dark box-like structure near the sidewalk that cannot be matched to a footprint."
+   ]
+  },
+  "2#7": {
+   "address": "Bryant Park, W 40th St side",
+   "storeys": 1,
+   "use": "small park structure (kiosk, stair or monument base; not known)",
+   "front": null,
+   "bins": [
+    "1090172"
+   ],
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "Not seen in any photograph on disk: front, material and even the storey count (taken as 1) are unconfirmed.",
+    "Record: 14 m2, 2.7 m high. The lot 2 photograph shows bare trees and a dark box-like structure near the sidewalk that cannot be matched to a footprint."
+   ]
+  },
+  "1#5": {
+   "address": "Bryant Park, W 42nd St side behind the library",
+   "storeys": 0,
+   "use": "park",
+   "front": null,
+   "confidence": "A",
+   "verdict": "should not exist",
+   "noRecord": true,
+   "gameIds": [
+    4081,
+    4082
+   ],
+   "bins": [
+    "1090168",
+    "1090169"
+   ],
+   "photos1980s": false,
+   "why": "The game has invented buildings of 7 and 4 floors (26 and 15 m) in the park. The records have only two 3 m kiosks of 1995 on this ground. The city's park report of November 1974 describes open terrace, walks and lawn, and no such building.",
+   "open": [],
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/0879.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-0879",
+     "callNumber": "LP-0879",
+     "date": "November 12, 1974",
+     "shows": "description of the whole park as it was in 1974, no pictures",
+     "rights": "City report; reference only"
+    }
+   ]
+  },
+  "2#8": {
+   "address": "Bryant Park, south side towards W 40th St",
+   "storeys": 0,
+   "use": "park",
+   "front": null,
+   "confidence": "A",
+   "verdict": "should not exist",
+   "noRecord": true,
+   "gameIds": [
+    4083
+   ],
+   "bins": [
+    "1090173"
+   ],
+   "photos1980s": false,
+   "why": "The game has an invented 11-storey loft of 40 m standing in Bryant Park. The records have only a 4.6 m kiosk of 2000 on this ground. The city's park report of November 1974 describes open terrace, walks and lawn, and no such building.",
+   "open": [],
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/0879.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-0879",
+     "callNumber": "LP-0879",
+     "date": "November 12, 1974",
+     "shows": "description of the whole park as it was in 1974, no pictures",
+     "rights": "City report; reference only"
+    }
+   ]
+  }
+ }
+}

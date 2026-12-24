@@ -106,14 +106,29 @@
   },
   "26": {
    "address": "29-33 East 29th Street / 30 East 30th Street",
-   "storeys": 13,
+   "storeys": "12 (report); 13 before",
    "use": "women's hotel",
-   "front": "Dark (in shade) with projecting cornice; landmark record: rusticated limestone and tan brick, Renaissance Revival, Robert W. Gibson.",
+   "front": "Two nearly identical street fronts, 7 bays on E 30th Street: a tall rusticated limestone ground storey and second floor under a bracketed cornice; tan brick above with rusticated brick corners, terra-cotta window surrounds, three-part Palladian windows in the middle bays, stone balconies with iron rails and a cornice at the 9th floor; terra-cotta panels near the top and a broad overhanging cornice with dentils and brackets. E 30th Street has one central entrance between shop fronts; E 29th Street a raised basement and a columned, pedimented entrance at each end, up steps.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "name": "Martha Washington Hotel",
    "built": "1901-1903",
-   "builtSource": "landmark building database (LPC)"
+   "builtSource": "landmark report LP-2428",
+   "sides": "West side wall: plain brick with windows and a light shaft, seen above the 3-storey neighbor.",
+   "changes": "Undated or later (do not copy): base painted, steel entrance awning on poles, new shop fronts and retractable awnings, windows changed throughout, metal sheeting on the upper west wall.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2428.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2428",
+     "callNumber": "LP-2428",
+     "date": "2012",
+     "shows": "description of both street fronts and the west side; historic photograph and recent photographs",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Storeys: the report gives 12, this entry had 13."
+   ]
   },
   "30": {
    "address": "35 East 29th Street",

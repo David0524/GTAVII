@@ -539,18 +539,18 @@
    3711
   ],
   "address": "18 East 41st Street",
-  "name": null,
+  "name": "18 East 41st Street",
   "built": "1912-1914",
-  "builtSource": "landmark database (LPC)",
+  "builtSource": "landmark report LP-2581",
   "demolished": null,
   "heightM": 81.1,
-  "storeys": 22,
+  "storeys": "21 (report); 22 before",
   "footprint": "as in the game",
   "use": "offices",
-  "front": "White terracotta neo-Gothic tower: narrow continuous piers with small windows between them running up the whole shaft, a base of tall glazed bays.",
-  "sides": null,
+  "front": "Neo-Gothic office tower 50 feet wide without setbacks: thick and thin piers of white glazed terra cotta running up the front, beige spandrels with blue details; the top three floors, with three windows per bay, carry sculpted frames with grid patterns, pointed arches and angled projections, originally under a large pediment. Double-hung windows. In 1974 the ground floor had plain glass-and-aluminum shop panels of 1958.",
+  "sides": "East and west walls, seen above the neighbors: brownish brick, white terra cotta along the north edge and around the 18th-floor windows, three-over-three steel windows. Rear: brownish brick with white quoins. The building is nearly freestanding.",
   "shops1974": [],
-  "changes": null,
+  "changes": "1958: original shop front and entrances replaced by glass-and-aluminum panels. After 1974: roof pediment removed (possibly 1980s), c. 1990 blue, white and beige cast-concrete base and six pointed arch windows at the 2nd floor, c. 2001 new shop front, 2008 cast-stone repairs.",
   "photos": [
    {
     "link": "https://80snyc.bdon.org/photos/1/01275/0061.jpg",
@@ -559,10 +559,20 @@
     "date": "c. 1982-1987",
     "shows": "street front, color",
     "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2581.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-2581",
+    "callNumber": "LP-2581",
+    "date": "2016",
+    "shows": "description of all four fronts; photographs of 2016",
+    "rights": "City report; reference only"
    }
   ],
   "confidence": "C",
-  "openQuestions": [],
+  "openQuestions": [
+   "Storeys: the report gives 21, this entry had 22."
+  ],
   "verdict": "mass ok, front not compared",
   "why": null
  },

@@ -1,0 +1,1589 @@
+[
+ {
+  "lot": "1-00823-0001",
+  "lotToday": null,
+  "bin": [
+   "1015518"
+  ],
+  "gameId": [
+   2554
+  ],
+  "address": "676 Sixth Avenue with 59 West 21st Street, NE corner of W 21st St",
+  "name": null,
+  "built": "1900, altered 1963 (59 West 21st: 1861, altered 1963)",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 9,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "store, former converted dwelling",
+  "front": "Low white-painted brick building, 2 storeys: at the corner a large ground-floor window in a square grid of yellow frames wrapping both streets, above it big corner windows between thin iron pilasters; along W 21st St a row of small double-hung windows, a small fire escape at the east end and a lamp-studded arrow sign. A setback roof structure with a railing shows on top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "One footprint record covers No. 676 Sixth Avenue and the two-storey No. 59 West 21st Street, joined to it (district report).",
+   "1980s sign: \"... around the clock\", with an arrow of lamps.",
+   "District report: the multi-pane corner window was recent in 1989; the 1974 ground floor is unknown."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null,
+  "noMass": "One record covers two joined houses."
+ },
+ {
+  "lot": "1-00823-0002",
+  "lotToday": null,
+  "bin": [
+   "1015519"
+  ],
+  "gameId": [
+   3500
+  ],
+  "address": "678-680 Sixth Avenue",
+  "name": null,
+  "built": "1870",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 19.2,
+  "storeys": "5 (No. 678) and 4 (No. 680)",
+  "footprint": "as in the game",
+  "use": "shops and service entrances below, floors above",
+  "front": "No. 678: orange-brown painted brick, 3 bays of double-hung windows with stone surrounds, a wide multi-part window on the second floor, round-arched windows on the fifth, green bracketed cornice, dark ground floor under a metal cornice. No. 680 (seen at the edge of No. 682's photograph, to the north): darker red-brown, 4 storeys with a cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 2",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The footprint record (440 m2, about 15 m of avenue front) covers both Nos. 678 and 680; the game has one 6-storey building of 19.2 m.",
+   "No. 680 is only partly seen. District report: former hotel, painted Ohio stone, 4 window openings per floor, fire escape on the two southern bays; a different look from No. 678."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null,
+  "noMass": "One record covers two buildings of different height (678 and 680)."
+ },
+ {
+  "lot": "1-00823-0004",
+  "lotToday": null,
+  "bin": [
+   "1015521"
+  ],
+  "gameId": [
+   3337
+  ],
+  "address": "682 Sixth Avenue",
+  "name": "Hall Building",
+  "built": "1897",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 31.9,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Very narrow front of stone and buff brick, gray-looking: two-storey base with a wide shop front and a broad arched-head second-floor window under a name frieze, four floors of 4 windows between brick piers, then a lighter two-storey top of 4 narrow bays between columns under a green bracketed cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 4",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign over the shop: \"... Inc.\", first word not fully legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0006",
+  "lotToday": null,
+  "bin": [
+   "1015522"
+  ],
+  "gameId": [
+   3566
+  ],
+  "address": "57 West 21st Street",
+  "name": null,
+  "built": "1851, front of 1964",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 8.8,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "shop and office, former dwelling or stable",
+  "front": "Plain tan-brown brick, 2 storeys: ground floor with a dark doorway on the left, a shop window and a side door; a wide sign band; above, one long band of metal windows; flat top with a line of brick.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 6",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Ace Pump Co\", pumps and air compressors."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0009",
+  "lotToday": null,
+  "bin": [
+   "1015523"
+  ],
+  "gameId": [
+   3696
+  ],
+  "address": "53-55 West 21st Street",
+  "name": null,
+  "built": "1901-1902",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 23.1,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Light buff brick and stone, 3 bays: a second storey of continuous windows under a heavy light cornice, three floors of paired windows between tall piers with a small pediment over the middle third-floor bay, a top floor of small windows under a dark projecting bracketed cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 7 floors; the photograph and report show 6.",
+   "1980s sign: \"Design World\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0010",
+  "lotToday": null,
+  "bin": [
+   "1015524"
+  ],
+  "gameId": [
+   3324
+  ],
+  "address": "45-51 West 21st Street",
+  "name": null,
+  "built": "1902",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 23.2,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Wide dark brick front with light stone trim, many windows in regular bays, iron-framed shop floor, projecting cornice. The photograph is very dark and steep and shows little detail.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 10",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "District report: red brick with white classical stone ornament, two matching halves of 55 ft. Colors and bay count cannot be checked in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0016",
+  "lotToday": [
+   17
+  ],
+  "bin": [
+   "1015526"
+  ],
+  "gameId": [
+   3825,
+   3824
+  ],
+  "address": "41 West 21st Street",
+  "name": null,
+  "built": "1948",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": 2006,
+  "heightM": 4.5,
+  "storeys": 1,
+  "footprint": [
+   {
+    "bin": "1015526",
+    "areaM2": 271,
+    "outline": [
+     [
+      -213.4,
+      92.7
+     ],
+     [
+      -213.2,
+      117.9
+     ],
+     [
+      -209.9,
+      117.9
+     ],
+     [
+      -209.8,
+      122.2
+     ],
+     [
+      -221.6,
+      122.2
+     ],
+     [
+      -222.2,
+      94.2
+     ],
+     [
+      -222.3,
+      92.7
+     ],
+     [
+      -213.4,
+      92.7
+     ]
+    ]
+   }
+  ],
+  "use": "garage and plumbing shop",
+  "front": "One-storey taxpayer of buff brick: wide garage door opening on the left, a shop window with a painted name in the middle, door at the right, high plain brick wall above with a stone coping.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Bauman Plumbing Corp.\"",
+   "Height taken as 4.5 m from the photograph; the 2006 demolition filing says 1 storey, 12 ft."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings here, mainly a 10-storey loft of 36 m. The real building was a one-storey brick garage, about 4 to 5 m."
+ },
+ {
+  "lot": "1-00823-0017",
+  "lotToday": [
+   17
+  ],
+  "bin": [],
+  "gameId": [
+   3823
+  ],
+  "address": "35-39 West 21st Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "not known",
+  "use": "parking lot",
+  "front": "Open parking lot with cars, running back between the dark side walls of the neighbors; a painted board fence with signs on the left, a tree on the right.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 17",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "parking lot, dated 1965",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "District report: parking lot, 1965, 75 ft wide; so open in 1974. A parking lot of 1966 at No. 38 West 22nd Street behind it is also reported.",
+   "Game buildings 3824 and 3825 are listed with No. 41 (lot 16), whose replacement covers only that lot; their parts on this lot must go too.",
+   "The 15-storey building here today is of 2007."
+  ],
+  "verdict": "should not exist",
+  "why": "The game has invented low and 10-storey buildings on this ground (3823 here; 3824 and 3825 also run onto it). The photograph shows a parking lot, and the district report dates it to 1965."
+ },
+ {
+  "lot": "1-00823-0024",
+  "lotToday": null,
+  "bin": [
+   "1015530"
+  ],
+  "gameId": [
+   2468
+  ],
+  "address": "19-27 West 21st Street",
+  "name": "Spero Building",
+  "built": "1907-1908",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 46.7,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Wide Art Nouveau loft of limestone and buff brick, looking dark here: tall piers running up to a fringed skyline, a base with arched openings and projecting display windows, steel windows in three broad centre bays with narrow end bays.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is steep and in shadow; material, ornament and the 12 storeys are from the report and the record."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0029",
+  "lotToday": null,
+  "bin": [
+   "1015531"
+  ],
+  "gameId": [
+   1807
+  ],
+  "address": "15-17 West 21st Street (runs through to 16-18 West 22nd Street)",
+  "name": null,
+  "built": "1910",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 45.9,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "White or very light terracotta and stone grid: two-storey base with a cornice, then plain piers and wide dark windows in 4 bays up to the top, flat skyline; the long east side wall is white with many small windows, exposed beside the parking lot.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Park\" on the parking lot side.",
+   "The W 22nd St front is not photographed (report: virtually identical)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0031",
+  "lotToday": [
+   7507
+  ],
+  "bin": [],
+  "gameId": [
+   3461,
+   3462
+  ],
+  "address": "7-13 West 21st Street (through to 6-14 West 22nd Street)",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "not known",
+  "use": "parking lot",
+  "front": "Open parking lot running through the whole block to W 22nd St, with many cars, one raised on a stacker, and a \"Park\" sign on the west side.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 31",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "parking lot through the block",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "District report heads this entry 1926 and calls it a fenced parking lot; whether it was already open in summer 1974 is not proven by a photograph of that time, though nothing on disk says a building stood there.",
+   "The building here today is of 2014-2017."
+  ],
+  "verdict": "should not exist",
+  "why": "The game has an invented 14-storey loft (50 m) and a 6-storey tenement here. The photograph and the district report show a through-block parking lot."
+ },
+ {
+  "lot": "1-00823-0035",
+  "lotToday": null,
+  "bin": [
+   "1015533"
+  ],
+  "gameId": [
+   55
+  ],
+  "address": "5 West 21st Street",
+  "name": null,
+  "built": "1851, extension 1919",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 17.6,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop below, floors above, former dwelling",
+  "front": "Narrow dark brown-painted house: a two-storey front extension to the building line with a shop, a band of windows and brick trim at its top; three floors above with 3 windows each, small ones on the fifth, under a damaged cornice; black fire escape down the front. Bare dark side wall on the west.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0041",
+  "lotToday": null,
+  "bin": [
+   "1015535"
+  ],
+  "gameId": [
+   793
+  ],
+  "address": "164 Fifth Avenue",
+  "name": null,
+  "built": "1918, altered 1941",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 19.6,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "lodge building (Knights of Pythias), offices",
+  "front": "White or light stone front, one wide bay between pilasters: ground floor walled up in stone with one door and a small slot window, a large metal-framed window with diamond grid on the second floor, a band of four casements on the third, a frieze lettered \"Knights of Pythias\", then three windows on the fourth under a stone parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 41",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0042",
+  "lotToday": null,
+  "bin": [
+   "1015536"
+  ],
+  "gameId": [
+   744
+  ],
+  "address": "166 Fifth Avenue",
+  "name": null,
+  "built": "1899-1900",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 23.6,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Narrow light stone and buff brick front, 3 bays between carved pilasters on floors 2 to 4, three arched windows on the fifth under a cornice, then a tall two-storey stepped Northern Renaissance gable with urns, scrolls and a shell crest, a metal mansard behind.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Andrews\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0043",
+  "lotToday": null,
+  "bin": [
+   "1015537"
+  ],
+  "gameId": [
+   3109
+  ],
+  "address": "168 Fifth Avenue",
+  "name": "Gertner Building",
+  "built": "1851 houses, new front 1921",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 21.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops below, offices and lofts",
+  "front": "Wide light flat commercial front of two halves: shop fronts, a second floor with a continuous band of windows under a thin cornice, three floors of grouped windows between slim piers, a small raised gable in the middle of the parapet.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 43",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "A 2003 filing raised \"5 storeys, 40 ft\" to 6 storeys, 69 ft. The record height (21.4 m, about 70 ft) matches the raised figure, but 40 ft is too low for the 5 tall storeys in the photograph, which reach about the fifth floor of No. 166. Height left as recorded; check.",
+   "District report: yellow brick and limestone."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0047",
+  "lotToday": null,
+  "bin": [
+   "1015539"
+  ],
+  "gameId": [
+   3628
+  ],
+  "address": "4 West 22nd Street",
+  "name": null,
+  "built": "1903",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 43.2,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Very narrow Beaux-Arts loft of light terracotta and brick: two-storey base with one big arch, a third floor of 3 windows under a cornice, floors of 3 windows with ornamented spandrels, a top of tall piers with the cornice gone. Huge blank side wall on the west, exposed beside the parking lot.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 47",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0055",
+  "lotToday": null,
+  "bin": [
+   "1015540"
+  ],
+  "gameId": [
+   1271
+  ],
+  "address": "20-26 West 22nd Street",
+  "name": "Taylor Building",
+  "built": "1910-1911",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 61.3,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Tall wide white brick loft with stone and terracotta trim: rusticated two-storey stone base, stone third floor, long shaft of regular windows with rusticated end piers, ornamented top floors under a dark projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 55",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0059",
+  "lotToday": null,
+  "bin": [
+   "1015541"
+  ],
+  "gameId": [
+   3801
+  ],
+  "address": "28-30 West 22nd Street",
+  "name": null,
+  "built": "1904-1905",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 23.3,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "White stone front with wide three-part windows: two-storey base with a central arched doorway and display windows, three floors alike under a cornice, a sixth floor under a bracketed metal cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 59",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0061",
+  "lotToday": null,
+  "bin": [
+   "1015542"
+  ],
+  "gameId": [
+   3413
+  ],
+  "address": "32 West 22nd Street",
+  "name": null,
+  "built": "1904-1905",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 23.3,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "White stone grid, 3 bays of large dark windows: two-storey base with big scrolled brackets under a cornice, four floors alike with sills on small brackets; the cornice is hardly visible at this angle.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 61",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s shop front is a plain shutter and metal panels."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0062",
+  "lotToday": null,
+  "bin": [
+   "1015543"
+  ],
+  "gameId": [
+   3630
+  ],
+  "address": "34 West 22nd Street",
+  "name": null,
+  "built": "1898-1899",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 21.8,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Narrow front with a wide greenish metal and glass window on each of five upper floors, the second floor's with canted sides, thin stone or brick edges, a stone doorway and boarded shop front below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "A banner or flag hangs on a pole over the entrance; lettering not legible.",
+   "District report: stone and buff brick; the top cornice is not clear in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0063",
+  "lotToday": null,
+  "bin": [
+   "1015544"
+  ],
+  "gameId": [
+   1768
+  ],
+  "address": "36 West 22nd Street",
+  "name": null,
+  "built": "1903",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 23.4,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Narrow light stone front, 2 bays of paired windows, iron fire escape from the seventh floor to the second across the front, bracketed cornice; bare dark side wall on the west.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"J.R. Imports\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0065",
+  "lotToday": null,
+  "bin": [
+   "1015545"
+  ],
+  "gameId": [
+   3599
+  ],
+  "address": "40-42 West 22nd Street",
+  "name": null,
+  "built": "1909-1910",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 45.7,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Light stone and buff brick loft: three-storey base framed in heavy stone with tall metal-framed windows, a cornice, then many floors of single and grouped double-hung windows, green copper cornice; dark side walls exposed on both sides.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 65",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Steep view; the storey count is not fully readable and is taken from the report and record."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0068",
+  "lotToday": null,
+  "bin": [
+   "1015547"
+  ],
+  "gameId": [
+   3596
+  ],
+  "address": "46 West 22nd Street",
+  "name": null,
+  "built": "1850, mansard 1872, extension 1907",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 16.9,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops below, floors above, former dwelling",
+  "front": "Brownstone house looking gray: a two-storey front extension with a shop, big yellow sign and a band of six windows; third and fourth floors of 3 windows each; cornice; dark mansard with two dormers on top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 68",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a yellow board, words not fully legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0069",
+  "lotToday": null,
+  "bin": [
+   "1015548"
+  ],
+  "gameId": [
+   3624
+  ],
+  "address": "48 West 22nd Street",
+  "name": null,
+  "built": "1903-1904",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 21.4,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Narrow light front, one bay: a big carved segmental arch framing the second floor, four floors of three windows between light piers with green-gray spandrels, large scroll brackets and a green bracketed cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0070",
+  "lotToday": null,
+  "bin": [
+   "1015549"
+  ],
+  "gameId": [
+   3635
+  ],
+  "address": "50 West 22nd Street",
+  "name": null,
+  "built": "1851, altered 1888",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 13.6,
+  "storeys": "3 and a raised basement",
+  "footprint": "as in the game",
+  "use": "rowhouse with a shop",
+  "front": "White-painted brownstone rowhouse, 3 windows on each upper floor, dark bracketed cornice; stoop up to a doorway on the left, a two-part projecting display window on the right over a shuttered basement shop; black fire escape across the upper floors.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 70",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game counts 4 floors (basement included)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0072",
+  "lotToday": null,
+  "bin": [
+   "1015551"
+  ],
+  "gameId": [
+   1875
+  ],
+  "address": "54 West 22nd Street",
+  "name": null,
+  "built": "1896-1897",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 21.3,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Narrow Beaux-Arts front of stone and painted brick: ground floor with three arched openings in ornamented iron, two bays of paired windows on floors 2 to 5, four small arched windows on the sixth, bracketed cornice; a heavy iron fire escape covers much of the front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 72",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs across the second floor, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0073",
+  "lotToday": null,
+  "bin": [
+   "1015552"
+  ],
+  "gameId": [
+   3365
+  ],
+  "address": "56-58 West 22nd Street",
+  "name": null,
+  "built": "1907-1908",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 45.7,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": "Stone and buff brick loft, 5 windows across: dark three-storey base with stone piers, a plain shaft of single windows, a cornice on big brackets above the tenth floor, two top floors under a heavy metal cornice. Mostly in shadow.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 73",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0075",
+  "lotToday": null,
+  "bin": [
+   "1015553"
+  ],
+  "gameId": [
+   1371
+  ],
+  "address": "60 West 22nd Street",
+  "name": null,
+  "built": "1853, front of 1891",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 13.6,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shop below, floors above, former dwelling",
+  "front": "Narrow white-painted front: three upper floors each with a wide three-part window, cream metal cornice with end brackets, shop front with a dark canopy.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 75",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0076",
+  "lotToday": null,
+  "bin": [
+   "1015554"
+  ],
+  "gameId": [
+   3235
+  ],
+  "address": "62 West 22nd Street",
+  "name": null,
+  "built": "1849",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 8.2,
+  "storeys": 2,
+  "footprint": "as in the game",
+  "use": "shop below and above, former dwelling",
+  "front": "Small 2-storey front: white flat panel around one large metal-framed glass window with transoms on the second floor, a sign band and a shop below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 76",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "District report: reflective metal panels on the second floor, recent in 1989; the 1974 front is unknown.",
+   "1980s signs, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0079",
+  "lotToday": null,
+  "bin": [
+   "1015555"
+  ],
+  "gameId": [
+   3590
+  ],
+  "address": "688-692 Sixth Avenue (with 64-66 West 22nd Street), SE corner of W 22nd St",
+  "name": null,
+  "built": "1862, new front 1915",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 10.1,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "shops below, floors above",
+  "front": "Buff-tan brick on both streets, two upper floors of metal windows set singly and in groups with brick headers, stepped crenellated parapet with a raised centre; dark shop-front band wrapping the corner.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0079.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 79",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Pizza\" and others.",
+   "District report: shop fronts and aluminum windows were recent in 1989."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0082",
+  "lotToday": null,
+  "bin": [
+   "1015556"
+  ],
+  "gameId": [
+   3703
+  ],
+  "address": "686 Sixth Avenue",
+  "name": null,
+  "built": "1847, front of 1912",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 9.8,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "hardware shop below, floors above, former dwelling",
+  "front": "Painted brick and metal front, one wide bay: two upper floors of large three-part windows with transoms in green-gray metal, bracketed cornice with swags; shop front below a wide white sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0082.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 82",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Holmer Hardware\" (first word partly legible)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-0083",
+  "lotToday": null,
+  "bin": [
+   "1015557"
+  ],
+  "gameId": [
+   3553
+  ],
+  "address": "684 Sixth Avenue",
+  "name": null,
+  "built": "1847, front of 1905",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 10.2,
+  "storeys": 3,
+  "footprint": "as in the game",
+  "use": "restaurant below, floors above, former dwelling",
+  "front": "Dark brown brick and metal front: two upper floors of large multi-part windows divided by slim metal pilasters, a metal entablature and parapet on top; shop front with a wide sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00823/0083.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 823 lot 83",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Chong Lee Express Chinese Food\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-7501",
+  "lotToday": null,
+  "bin": [
+   "1015525"
+  ],
+  "gameId": [
+   3994
+  ],
+  "address": "43 West 21st Street",
+  "name": null,
+  "built": "1910",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 17.7,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "written description of the building",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of this lot on disk. District report (1989), not checked against a picture: neo-Renaissance, buff brick piers with stone banding, a wide second-floor window, two bays of paired windows on the third and fourth floors, fire escape on the west, bracketed metal cornice.",
+   "The game has 5 floors at 17.7 m; the report has 4 storeys. The lot was altered in 1998, perhaps by adding a floor.",
+   "A thin slice shows at the left edge of the No. 41 photograph: red-painted ground floor, a window with an air conditioner above."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-7502",
+  "lotToday": null,
+  "bin": [
+   "1015538"
+  ],
+  "gameId": [
+   3983
+  ],
+  "address": "170 Fifth Avenue (2 West 22nd Street), SW corner of W 22nd St",
+  "name": "Sohmer Building",
+  "built": "1897-1898",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 54.3,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "written description of the building",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of this lot on disk. District report (1989), not checked against a picture: Beaux-Arts, stone and painted brick, 29 ft on Fifth and 120 ft on W 22nd St, double-height rusticated piers and an octagonal dome on a two-storey base crowning the Fifth Avenue front.",
+   "The game has 13 floors at 54.3 m; the report says 12 storeys plus the dome, which the height may include."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-7503",
+  "lotToday": null,
+  "bin": [
+   "1015528"
+  ],
+  "gameId": [
+   3984
+  ],
+  "address": "31-33 West 21st Street",
+  "name": null,
+  "built": "1907",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 46.3,
+  "storeys": 11,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "written description of the building",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of this lot on disk. District report (1989), not checked against a picture: Beaux-Arts: three-storey stone base, red brick above with projecting angled bay windows on floors 4 to 9, rusticated stone top two floors, cornice removed.",
+   "A 1999 filing raised the height from 124 to 136 ft at 11 storeys; the record height is 46.3 m. Check the height."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-7504",
+  "lotToday": null,
+  "bin": [
+   "1087505"
+  ],
+  "gameId": [
+   4021
+  ],
+  "address": "44 West 22nd Street",
+  "name": null,
+  "built": "1851, front of 1893",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 19.8,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "converted dwelling, shop and lofts",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "written description of the building",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of this lot on disk. District report (1989), not checked against a picture: sheet-metal Beaux-Arts front: double-height pilasters around a shop and second floor, rusticated metal piers on floors 3 and 4, a small balustraded balcony at the fourth, paired columns at the fifth, crested cornice.",
+   "The game has 6 floors at 19.8 m; the report has 5 storeys. The lot was altered in 2005."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-7505",
+  "lotToday": null,
+  "bin": [
+   "1015550"
+  ],
+  "gameId": [
+   239
+  ],
+  "address": "52 West 22nd Street",
+  "name": null,
+  "built": "1851, altered 1887",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 13.8,
+  "storeys": "3 and a raised basement",
+  "footprint": "as in the game",
+  "use": "altered rowhouse",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "written description of the building",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of this lot on disk. District report (1989), not checked against a picture: painted brownstone, 3 windows on floors 2 and 3 closed with metal plates, stoop and classical doorway, projecting wood display window on the west, fire escape on the east, bracketed cornice.",
+   "A slice shows at the right edge of the No. 50 photograph: orange-brown painted brick or stone with a black fire escape."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-7506",
+  "lotToday": null,
+  "bin": [
+   "1015534"
+  ],
+  "gameId": [
+   3458
+  ],
+  "address": "162 Fifth Avenue (1-3 West 21st Street), NW corner of W 21st St",
+  "name": "Union Exchange Bank building",
+  "built": "1903",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 46,
+  "storeys": 11,
+  "footprint": "as in the game",
+  "use": "store and loft, former bank",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "written description of the building",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of this lot on disk. District report (1989), not checked against a picture: Beaux-Arts, stone, white brick and terracotta, large pilasters, heavy stone and brick banding and a bold metal cornice, 64 ft on Fifth Avenue and 145 ft on W 21st St.",
+   "The game has 12 floors at 46 m; the report and a 2016 filing give 11 storeys, 150 ft (46 m), so the height agrees and the floor count does not. The tax record's year 1930 is wrong against the report's 1903.",
+   "Part of its white west wall shows at the right of the No. 5 West 21st Street photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00823-7508",
+  "lotToday": null,
+  "bin": [
+   "1015529"
+  ],
+  "gameId": [
+   3659
+  ],
+  "address": "29 West 21st Street",
+  "name": null,
+  "built": "1909",
+  "builtSource": "LPC Ladies' Mile district report",
+  "demolished": null,
+  "heightM": 19.8,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "store and loft",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1609.pdf",
+    "archive": "NYC Landmarks Preservation Commission, LP-1609",
+    "callNumber": "LP-1609",
+    "date": "1989",
+    "shows": "written description of the building",
+    "rights": "City report; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of this lot on disk. District report (1989), not checked against a picture: metal and buff brick, 25 ft wide; floors 2 to 6 are bands of three windows between brick piers, slightly recessed, with metal spandrels; keystone and brick arch at the sixth; modillioned metal cornice on big end brackets; decorative ironwork at the ground floor."
+  ],
+  "verdict": "wrong front",
+  "why": "The game has 7 floors at 22.7 m. The building was 6 storeys, 65 ft (19.8 m), until a 2008 filing added a floor."
+ }
+]

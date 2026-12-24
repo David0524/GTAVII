@@ -312,9 +312,9 @@
   },
   "52": {
    "address": "34-36 East 32nd Street",
-   "storeys": "10 (records); about 10 counted",
+   "storeys": "9 1/2 (report); 10 (records and count)",
    "use": "hotel",
-   "front": "Beaux-Arts hotel: base of banded light stone about three storeys high with a canopy over the entrance, a red brick shaft with two stacks of projecting bay windows and light stone trim, and a richly ornamented top with cornices and crest.",
+   "front": "3 bays: a two-storey rusticated limestone base with three large round-arched openings, a fixed marquee on chains over the middle entrance and a modillion cornice. Six storeys of red brick, the two outer bays with projecting three-part windows framed in stone and copper spandrels, paired windows in the middle bay; a banded brick 8th storey under a simple copper cornice; a two-storey slate mansard with copper dormers.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
    "name": "St. Louis Hotel (later Hotel Grand Union)",
@@ -327,11 +327,23 @@
      "date": "c. 1982-1987",
      "shows": "the hotel, filed under lot 54",
      "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2533.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2533",
+     "callNumber": "LP-2533",
+     "date": "2013",
+     "shows": "description of the front and west side; photographs of 2006",
+     "rights": "City report; reference only"
     }
    ],
    "open": [
     "The photographs of lots 52 and 54 are aimed at each other's buildings."
-   ]
+   ],
+   "built": "1903-1905",
+   "sides": "West side: plain brick wall with plain windows on the top two storeys, where the neighbor sets back.",
+   "changes": "Undated (do not copy unless confirmed): windows replaced, lighted name sign over the marquee, awning over the east entrance, ramp and gates.",
+   "builtSource": "landmark report LP-2533"
   },
   "54": {
    "address": "32 East 32nd Street",
