@@ -8,11 +8,13 @@
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
+ * BOT_DRAW_MS (1500): how often a frame is drawn while he travels (1e9: never).
  * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
  * BOT_SAVE=file: a save written by startSaves.cjs is put in the browser's store and the title's Continue is pressed; the way to the first mission
  *   is walked (the save stands on the day of the job, 'Go there now' on the card already pressed).
- * BOT_PICK="part of an answer|part of another": the answers to give where they are offered (else the first open one).
+ * BOT_PICK="part of an answer|part of another": the answers to give where they are offered (else the first open one). A number: at every choice that
+ *   open answer (or the last there is).
  * BOT_IDLE=o6b: at that step he does nothing the first time, so that it fails; the card's Retry is then pressed, and what came back is written down.
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
@@ -36,7 +38,7 @@ const memory = () => { try { return Math.round(mine().filter((q) => /chrom/i.tes
   for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) { up = true; break; } } catch {} await new Promise((r) => setTimeout(r, 1000)); }
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), cdp = await p.context().newCDPSession(p);
-  let errs = []; p.on('pageerror', (e) => errs.push(`page: ${e.message.slice(0, 200)}`)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); else if (/^\[(mission|stage|agents|combat)\]/.test(m.text())) errs.push(`warn ${m.text().slice(0, 200)}`); });
+  let errs = []; p.on('pageerror', (e) => errs.push(`page: ${e.message.slice(0, 200)}`)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); else if (/^\[(mission|stage|agents|combat|characters)\]|^characters/.test(m.text())) errs.push(`warn ${m.text().slice(0, 200)}`); if (m.type() === 'warning' || m.type() === 'error') fs.appendFileSync(path.join(OUT, 'console.txt'), `[${Math.round(process.uptime())}s] ${m.type()} ${m.text().slice(0, 400).replace(/\n/g, ' ')}\n`); });
   const t0 = Date.now(), el = () => Math.round((Date.now() - t0) / 1000), deadline = t0 + Number(CAP) * 60000, sleep = (ms) => p.waitForTimeout(ms);
   // a page that does not answer is asked, by the debugger, what it is doing (frozen.txt, and the log), and a run that eats the machine's memory
   // is ended while it can still say so: M3's first run froze at Penn Station, was killed at 14 GB, and its log said nothing
@@ -54,7 +56,7 @@ const memory = () => { try { return Math.round(mine().filter((q) => /chrom/i.tes
   const rows = []; let n = 0;
   // Drawing takes most of a frame here, and nobody looks while the bot waits: the picture is left out then (the game, its clock, people,
   // physics and scripts all run on; only postfx.render is skipped) and comes back for every photograph of the screen and every key press that aims
-  const draw = (on) => ev((v) => { const f = window.__T74.postfx; if (!f) return false; if (!f.__real) { f.__real = f.render; f.render = function (...a) { return window.__noDraw ? undefined : f.__real.apply(f, a); }; } window.__noDraw = !v; return true; }, on);
+  const draw = (on) => ev((v) => { const f = window.__T74.postfx; if (!f) return false; if (!f.__real) { f.__real = f.render; f.render = function (...a) { const t = performance.now(); if (window.__noDraw && t - (window.__drawn ?? 0) < (window.__drawEvery ?? 1500)) return undefined; window.__drawn = t; return f.__real.apply(f, a); }; } window.__noDraw = !v; return true; }, on);
   const shot = async (name) => { await draw(true); await sleep(1800); const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 }).catch(() => null); if (!r) { await draw(false); return null; } const f = `${String(++n).padStart(3, '0')}_${name.replace(/[^a-z0-9]+/gi, '_').slice(0, 48)}.jpg`; fs.writeFileSync(path.join(OUT, f), Buffer.from(r.data, 'base64'));
     // indoors, who is in the picture and what each of them is sitting or standing on (people were seen sitting on air)
     const who = await ev(() => { const T = window.__T74, P = T.player.pos, I = T.interiors, n = I?.inside(P.x, P.y, P.z); if (!n) return null; const near = (x, y, z) => Math.hypot(x - P.x, z - P.z) < 10 && Math.abs(y - P.y) < 2.5, floor = (x, y, z) => { const d = T.physics.ray(x, y + 1.2, z, 0, -1, 0, 3); return d === null ? null : +(y + 1.2 - d - P.y).toFixed(2); };
@@ -156,7 +158,7 @@ const memory = () => { try { return Math.round(mine().filter((q) => /chrom/i.tes
     }
     await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}`, { timeout: 180000 });
     await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 2000 });
-    await p.evaluate((w) => { window.__pick = (B) => { const open = (b) => b.getAttribute('aria-disabled') !== 'true', k = B.findIndex((b) => open(b) && w.some((q) => b.textContent.toLowerCase().includes(q))); return k >= 0 ? k : B.findIndex(open); }; }, (process.env.BOT_PICK ?? '').toLowerCase().split('|').filter(Boolean));
+    await p.evaluate((w) => { window.__pick = (B) => { const open = (b) => b.getAttribute('aria-disabled') !== 'true', nth = w.length === 1 && /^\d+$/.test(w[0]) ? +w[0] : 0; if (nth) { const o = B.map((b, i) => (open(b) ? i : -1)).filter((i) => i >= 0); return o[Math.min(o.length, nth) - 1] ?? -1; } const k = B.findIndex((b) => open(b) && w.some((q) => b.textContent.toLowerCase().includes(q))); return k >= 0 ? k : B.findIndex(open); }; }, (process.env.BOT_PICK ?? '').toLowerCase().split('|').filter(Boolean));
     const START = SAVE ? 'continue' : 'new game';
     await p.waitForFunction((t) => [...document.querySelectorAll('button')].some((x) => x.textContent.trim().toLowerCase().startsWith(t)), START, { timeout: 600000, polling: 1000 }).catch(() => {});
     await ev((t) => { [...document.querySelectorAll('button')].find((x) => x.textContent.trim().toLowerCase().startsWith(t))?.click(); }, START);
@@ -171,6 +173,8 @@ const memory = () => { try { return Math.round(mine().filter((q) => /chrom/i.tes
         if (g !== null && T.physics.readyAround(x, z, T.world.manifest.chunkSize) && ++n > 2) { window.__carY = g + 0.8; v.setPose({ x, y: g + 0.8, z, yaw }); window.__carHeld = false; return; }
         v.setPose({ x, y: y0 + 1, z, yaw }); requestAnimationFrame(f); }; f(); }; });
     await p.mouse.click(640, 360); await sleep(1500);
+    // on the way one frame in 1.5 s is drawn all the same: with none for minutes the page's memory grew to 6 GB and it stood still (perf is testing it)
+    await ev((n) => { window.__drawEvery = n; }, Number(process.env.BOT_DRAW_MS ?? 1500));
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
     await step(SAVE ? 'Continue to play' : 'New Game to play', (await state())?.screen === 'play', `${SAVE ? `save "${SAVE.label}" (${path.basename(process.env.BOT_SAVE)}); ` : ''}debug handles ${JSON.stringify(has)}`);
 

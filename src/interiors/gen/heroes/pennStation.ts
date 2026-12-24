@@ -146,7 +146,7 @@ function genPennStationBody(c: GenCtx) {
     if (t1 - t0 < 1.2) continue;   // m09: the Amtrak run has no room on this frontage (it drew a negative-width sign)
     k.at(yC, () => G.bb(k, { x: (t0 + t1) / 2, z: mz0 + 0.4, yaw: 0 }, -(t1 - t0) / 2, 0, -0.35, (t1 - t0) / 2, 1.05, 0.35, tint(M.formicaCream, '#b8ae96'), 0.02, { collide: 'cover' }));
     k.box(t0, yC + 1.05, mz0 + 0.74, t1, yC + 2.3, mz0 + 0.76, M.glass, { glass: true, occlude: false });
-    for (let x = t0 + 0.6; x < t1; x += 1.6) { for (let q = 0; q < 8; q += k.low ? 2 : 1) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, M.steel, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, Math.PI, art.includes('lirr') ? { serves: 'penn_lirr' } : {}); }
+    for (let x = t0 + 0.6; x < t1; x += 1.6) { for (let q = 0; q < 8; q += k.low ? 2 : 1) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, M.steel, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, 0, art.includes('lirr') ? { serves: 'penn_lirr' } : {}); }
     k.box(t0, yC + 2.3, mz0 + 0.02, t1, yC + 2.75, mz0 + 0.8, tint(M.steel, '#3a3a36'), { collide: true });
     // m09 (oversight: "a blank band reads as greybox"): the whole fascia is lettered, the operator over the middle windows
     // and route boards over the rest, one lit panel per pair of windows
@@ -240,7 +240,7 @@ function genPennStationBody(c: GenCtx) {
   const ibx = bx + 7, ibz = bz - 4;
   k.at(yC, () => { k.cyl(ibx, 0, ibz, 1.3, 1.05, tint(M.formicaCream, '#b8a888'), 16, { collide: true }); k.cyl(ibx, 1.05, ibz, 1.35, 0.05, M.chrome, 16); k.cyl(ibx, 1.1, ibz, 0.05, 1.3, M.chrome, 6); k.cyl(ibx, 2.4, ibz, 0.6, 0.35, tint(M.enamelWhite, '#e8e4d8'), 12); });
   k.artSlot('sign', ibx, yC + 2.58, ibz - 0.61, 1.0, 0.25, 0, -1, undefined, undefined, 'int.penn_information');
-  k.slot('info_clerk', ibx, yC, ibz, 0, { booth: true, prio: 1 }); k.marker('service', ibx, yC, ibz - 1.7, 'information booth');
+  k.slot('info_clerk', ibx, yC, ibz, Math.PI, { booth: true, prio: 1 }); k.marker('service', ibx, yC, ibz - 1.7, 'information booth');
   for (const [t0, t1] of [[mx0 + 1.0, jx0 - 1.8], [jx1 + 1.8, mx1 - 6.0]] as [number, number][]) for (let x = t0 + 0.6; x < t1; x += 1.6) for (const dz of [1.4, 2.6]) { k.cyl(x - 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x - 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.cyl(x + 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x + 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.box(x - 0.4, yC + 0.85, mz0 + dz - 0.015, x + 0.4, yC + 0.92, mz0 + dz + 0.015, tint(M.fabricRust, '#7a1a1a'), { occlude: false }); }
   for (let q = 0; q < 4; q++) { const cx = r.range(mx0 + 4, mx1 - 8), cz = r.range(mz0 + 8, mz1 - 10); k.at(yC, () => { G.bb(k, { x: cx, z: cz, yaw: r.range(0, 3) }, -0.5, 0.35, -0.9, 0.5, 0.42, 0.9, tint(M.steel, '#5a5a52'), 0.01, { collide: 'cover' }); for (const [lx, lz] of [[-0.4, -0.8], [0.4, -0.8], [-0.4, 0.8], [0.4, 0.8]]) k.cyl(cx + lx, 0, cz + lz, 0.08, 0.35, M.rubber, 8); if (r.chance(0.6)) G.bb(k, { x: cx, z: cz + 0.2, yaw: 0 }, -0.35, 0.42, -0.25, 0.35, 0.82, 0.25, tint(M.vinylBrown, r.pick(['#4a2a1a', '#2a3a4a', '#6a5a3a'])), 0.04); }); }
   for (let x = mx0 + 7; x < mx1 - 3; x += 16) for (let z = mz0 + 9; z < mz1 - 4; z += 18) k.at(yC, () => P.trashCan(k, x + 0.7, z));

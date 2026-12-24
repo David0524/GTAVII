@@ -90,6 +90,12 @@ export function dayLampLook(base: InteriorLook, lampDay: number, o: { winTint?: 
     ...(o.dayAmb ? { ambient: { get: () => base.ambient + o.dayAmb! * d(), enumerable: true } } : {}),
   }) as InteriorLook;
 }
+/** The look of a cell a scene can turn dark (CellOut.darkWhen): lamps nearly out and the marked lights on their own channel. */
+export function darkLook(base: InteriorLook, on: () => boolean, spill: [number, number, number]): InteriorLook {
+  const c = new THREE.Color(), k = new THREE.Color(...spill);
+  return Object.create(base, { lampPower: { get: () => base.lampPower * (on() ? DARK_LAMPS : 1), enumerable: true }, window: { get: () => (on() ? c.copy(k) : c.setRGB(0, 0, 0)), enumerable: true } }) as InteriorLook;
+}
+export const DARK_LAMPS = 0.04;
 /** House lights for screen-lit cells: 1 = the show (dim), HOUSE_UP when the house lights are up. */
 export const HOUSE_UP = 3.4;
 const HOUSE_WARM = new THREE.Color(1.0, 0.86, 0.66);
