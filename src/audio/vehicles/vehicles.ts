@@ -18,7 +18,7 @@ import { VehicleLights, type TrafficVehicleView } from '../../shared/traffic';
 import { CLASS_ENGINE, ENGINE_PROFILES } from '../worklets/engineProfile';
 import type { EngineGrains, GrainSource } from './engineGrains';
 import { RAIN_SHARE, recRainGain } from '../world/rainRec';
-import { HORN_KINDS, bufferSource, brakeSource, cabinSource, engineSource, hornSource, sirenSource, skidSource, workletSource, type BrakeHandle, type CabinHandle, type EngineHandle, type SkidHandle } from '../synth/live';
+import { HORN_KINDS, driftSource, brakeSource, cabinSource, engineSource, hornSource, sirenSource, skidSource, workletSource, type BrakeHandle, type CabinHandle, type EngineHandle, type SkidHandle } from '../synth/live';
 /** Traffic horns wait for scene lines at any distance; within HORN_NEAR they're capped at one per 20 s; beyond HORN_SOFT they're the soft variant. */
 const HORN_NEAR = 40, HORN_SOFT = 60;
 import { Rng } from '../worklets/dsp';
@@ -147,7 +147,7 @@ export class VehicleAudio {
     if (c.rain) { c.rain.holder.node?.parameters.get('intensity')!.setTargetAtTime(rain, this.env.ctx.currentTime, 0.5); if (rain <= 0.01) { c.rain.v.stop(1.5); c.rain = undefined; } }
     // The recorded roof (CC0, rain on a car roof from inside) takes RAIN_SHARE of the roof's power; the synthesis the rest.
     { const buf = this.env.recordings && rain > 0.01 ? this.env.bank.get('rec.rain.carroof', 0) : null;
-      if (buf && !c.recRain) c.recRain = this.env.vm.play({ name: 'cabin.rrain', bus: 'sfx', category: 'weather', priority: 5, loop: true, gain: 0, own: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
+      if (buf && !c.recRain) c.recRain = this.env.vm.play({ name: 'cabin.rrain', bus: 'sfx', category: 'weather', priority: 5, loop: true, gain: 0, own: true, build: (ctx) => driftSource(ctx, buf) });
       if (c.recRain && (!buf || rain <= 0.01)) { c.recRain.stop(1.5); c.recRain = undefined; }
       const share = this.rainRecSolo ? 1 : RAIN_SHARE;
       c.recRain?.setGain(recRainGain('roof', 1, rain, share));

@@ -19,7 +19,7 @@ import { RoomTone } from './world/roomTone';
 import { AssetBank, GROUPS, RESIDENT_GROUPS } from './assets/bank';
 import { EngineGrains } from './vehicles/engineGrains';
 import { ROUTE_DEFAULT_SPEAKER, matchCall, slotEmotion, slotName, speakersFor, splitCall, type CallLine } from './dialogue/routeCalls';
-import { makeNoise, noiseBytes, bufferSource, type Noise } from './synth/live';
+import { makeNoise, noiseBytes, bufferSource, tickDrifts, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './world/ambience';
 import { VehicleAudio, type AttachedVehicle, type SimLike } from './vehicles/vehicles';
@@ -268,7 +268,7 @@ export class AudioSystem {
     this.ambience?.update(dt); lap('ambience');
     this.vehicles.update(dt); lap('vehicles');
     this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.chase?.update(dt); this.dogs?.update(dt); this.vendors.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
-    this.vm.update(listener, dt); lap('voices');
+    this.vm.update(listener, dt); tickDrifts(env.ctx); lap('voices');
     const ms = performance.now() - t0;
     this.timing.updateMs = ms; this.timing.updateMaxMs = Math.max(this.timing.updateMaxMs, ms); this.timing.frames++; this.timing.sumMs += ms;
     if (this.timing.samples.length < 20000) this.timing.samples.push(ms);

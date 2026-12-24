@@ -23,7 +23,7 @@ import { Subway, type Grating } from './subway';
 import { CURVE, curve } from './cityMap';
 import { Style } from '../../shared/chunkFormat';
 import { PoiKind } from '../../shared/chunkFormat';
-import { type WindHandle, downspoutSource, drainSource, hydrantSource, type FlowHandle, bufferSource, gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
+import { type WindHandle, downspoutSource, drainSource, hydrantSource, type FlowHandle, driftSource, gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import { RecBlend } from './recBlend';
 import { RAIN_SURFACES, RAIN_SHARE, RAIN_P, CLOTH_K, recRainGain, rainHush } from './rainRec';
@@ -41,7 +41,6 @@ const RAIN_BED_KEYS = RAIN_SURFACES.map((s) => `rrain.${s}`), RAIN_REC_FAMS = RA
 
 /** The Flatiron Building's north tip (world origin: src/shared/geo.ts). */
 const FLATIRON = [0, 0] as const;
-const CHESS_HOURS: [number, number][] = [[0, 0], [8, 0], [9.5, 1], [18.5, 1], [20, 0], [24, 0]];
 const JAY_HOURS: [number, number][] = [[0, 0], [6, 0.4], [9, 1], [12, 0.6], [18, 0.3], [24, 0]];
 /** The Flatiron corner wind, one knob: `strength` scales every term (gust depth and speed, the earlier whistle, the wind
  *  bed, buffeting; 0 = off, 1 = as heard in shots/audio/madison_ab.ogg), `radius` is how far from the prow it reaches (m). */
@@ -91,6 +90,7 @@ export class Ambience {
   /** Sim-driven slice events (sim 4cf290e6): a gust at the prow (walkers brace for the same seconds), occupied benches. */
   private simGust = { until: -1, k: 0 }; private simGusts = false; private gustKick = false; private benches = new Map<number, { x: number; z: number }>();
   bindSim(sim: { on(type: string, cb: (e: any) => void): void }) {
+    this.sim = sim as typeof this.sim;
     sim.on('windGust', (e: { strength?: number; seconds?: number }) => { this.simGusts = true; this.simGust = { until: this.env.ctx.currentTime + Math.max(1, e.seconds ?? 4), k: Math.max(0, Math.min(1, e.strength ?? 0.7)) }; this.gustKick = true; this.stats.events.simGust = (this.stats.events.simGust ?? 0) + 1; });
     sim.on('benchSit', (e: { id: number; x: number; z: number }) => { this.benches.set(e.id, { x: e.x, z: e.z }); });
     sim.on('benchLeave', (e: { id: number }) => { this.benches.delete(e.id); });
@@ -212,7 +212,6 @@ export class Ambience {
   /** A bird call: recorded (level-matched) or synthesized, see RecBlend. */
   private bird(fam: string, o: Parameters<Env['oneShot']>[1] = {}) { const p = this.blend.pick(fam); return this.env.oneShot(p.fam, { ...o, gain: (o?.gain ?? 1) * p.gain }); }
 
-  private dist2Park() { const __p1 = this.env.vm.listener.position, x = __p1[0], z = __p1[2], p = this.nearestPark(); return hyp(p.x - x, p.z - z); }
   /** Memoised per listener position (PERF: called from several per-frame position callbacks, it allocated ~30 MB a
    *  route); no park at all: a scratch point 300 m east, reused. */
   private nearestPark(): { x: number; z: number } {
@@ -247,7 +246,7 @@ export class Ambience {
     };
     for (const k of Object.keys(want)) {
       let b = this.beds[k];
-      if (!b && want[k] > 0.01) { const buf = this.env.bank.get(fam[k]); if (!buf) continue; b = this.beds[k] = { v: this.env.vm.play({ name: `bed.${k}`, bus: 'ambience', category: 'crowd', /* a dock of trucks, a row of doorways, a line of trees: line sources, the crowd curve */ priority: 3, loop: true, gain: 0, at: at[k], occlude: false, wet: 1.2, build: (ctx) => bufferSource(ctx, buf, { loop: true }) }) }; }
+      if (!b && want[k] > 0.01) { const buf = this.env.bank.get(fam[k]); if (!buf) continue; b = this.beds[k] = { v: this.env.vm.play({ name: `bed.${k}`, bus: 'ambience', category: 'crowd', /* a dock of trucks, a row of doorways, a line of trees: line sources, the crowd curve */ priority: 3, loop: true, gain: 0, at: at[k], occlude: false, wet: 1.2, build: (ctx) => driftSource(ctx, buf) }) }; }
       b?.v.setGain(want[k]);
     }
     this.mixState.idle = +want.idle.toFixed(3); this.mixState.arcade = +want.arcade.toFixed(3); this.mixState.leaves = +want.leaves.toFixed(3);
@@ -292,7 +291,7 @@ export class Ambience {
     let b = this.beds[key]; if (b) return b;
     const buf = this.env.bank.get(fam, 0); if (!buf) return null;
     // Head-locked and unoccluded: a city-wide wash and a canopy over the listener's head have no single position.
-    b = this.beds[key] = { v: this.env.vm.play({ name: `bed.${key}`, bus: 'ambience', category, priority, loop: true, gain: 0, build: (ctx) => bufferSource(ctx, buf, { loop: true }) }) };
+    b = this.beds[key] = { v: this.env.vm.play({ name: `bed.${key}`, bus: 'ambience', category, priority, loop: true, gain: 0, build: (ctx) => driftSource(ctx, buf) }) };
     return b;
   }
   /** Bed weights for the ambience check (what the district beds are doing right now). */
@@ -439,33 +438,37 @@ export class Ambience {
     const r3 = this.rng3, r = this.rng; this.rng = r3; let at: Vec3; try { at = this.around(d0, d1, r3.range(y0, y1)); } finally { this.rng = r; }
     this.env.oneShot(p.fam, { category: 'animal', gain: gain * p.gain, at, rate: r3.range(0.97, 1.03) });
   }
+  private sim: { vehicles?: readonly unknown[]; peds?: readonly unknown[]; deliveries?: () => readonly { v: number; ped: number; phase: number }[] } | null = null;
+  private workT = 0; private truckAt: [number, number] | null = null; private garbageAt: [number, number] | null = null; private cartOf: { x: number; y?: number; z: number; speed: number } | null = null;
+  /** The nearest delivery truck being unloaded (90 m), hand truck being wheeled (30 m) and standing garbage truck (120 m). */
+  private findWork(lx: number, lz: number) {
+    this.truckAt = this.garbageAt = null; this.cartOf = null; const S = this.sim; if (!S?.vehicles) return;
+    const open = S.deliveries?.().filter((d) => d.phase === 2) ?? []; let dt = 90, dg = 120;
+    for (const v of S.vehicles as { id: number; x: number; z: number; speed: number; vclass?: string }[]) {
+      const garbage = v.vclass === 'garbage'; if (!garbage && !open.some((d) => d.v === v.id)) continue; const d = hyp(v.x - lx, v.z - lz);
+      if (garbage) { if (v.speed < 0.5 && d < dg) { dg = d; this.garbageAt = [v.x, v.z]; } } else if (d < dt) { dt = d; this.truckAt = [v.x, v.z]; }
+    }
+    if (open.length) for (const q of (S.peds ?? []) as { id: number; x: number; y?: number; z: number; speed: number; carry?: string }[]) if (/hand_truck/.test(q.carry ?? '') && hyp(q.x - lx, q.z - lz) < 30 && open.some((d) => d.ped === q.id)) { this.cartOf = q; break; }
+  }
   private events(dt: number) {
     const env = this.env, m = this.mix, h = env.clock.hour, wd = env.clock.weekday;
     const __p6 = env.vm.listener.position, lx = __p6[0], lz = __p6[2];
     // Distant sirens travelling the grid; the corner diffraction does the "bouncing off the canyons".
     if (this.every('siren', curve(CURVE.sirens, h) / 70, dt)) this.siren();
-    // Garment District: carts, dock plates, rack wheels, on working weekdays.
-    const garment = (m.garment + m.fur * 0.6) * curve(CURVE.garment, h) * (wd >= 1 && wd <= 5 ? 1 : wd === 6 ? 0.3 : 0);
-    if (garment > 0.05) {
-      if (this.every('cart', garment * 0.6, dt)) {
-        const c = env.canyon.state, s = this.rng.next() < 0.5 ? -1 : 1, d = Math.max(3, Math.min(s < 0 ? c.dL : c.dR, 12) - 2), along = this.rng.range(-30, 30);
-        const p0: Vec3 = [lx - c.az * d * s + c.ax * along, 0.5, lz + c.ax * d * s + c.az * along]; const v = 1.4 * (this.rng.next() < 0.5 ? -1 : 1);
-        const t0 = env.ctx.currentTime;
-        env.oneShot('cart.rattle', { category: 'emitter', gain: 2.0, at: () => { const t = env.ctx.currentTime - t0; return [p0[0] + c.ax * v * t, 0.5, p0[2] + c.az * v * t]; } });
-      }
-      if (this.every('dock', garment * 0.1, dt)) env.oneShot('dock.bang', { category: 'impact', gain: 1.6, at: this.around(25, 90, 1) });
-    }
-    if (this.every('jackhammer', (h > 7.5 && h < 16.5 && wd >= 1 && wd <= 5 ? 1 : 0) * 0.025, dt)) {
-      const p = this.around(80, 220, 0.5); for (let k = 0; k < 4; k++) setTimeoutAudio(env, k * 3.6, () => env.oneShot('jackhammer', { category: 'impact', gain: 0.45, at: p }));
-    }
+    // Street work, only where the player can see it done (oversight 2026-12-24: no sound without a visible cause): a
+    // delivery in progress bangs its tailgate, its hand truck rattles once the driver has one, and the compactor runs on
+    // a garbage truck that is standing. (Carts, dock plates, a jackhammer and chess players used to be drawn at random
+    // points round the listener, with nothing there.)
+    if ((this.workT -= dt) <= 0) { this.workT = 0.5; this.findWork(lx, lz); }
+    if (this.truckAt && this.every('dock', 1 / 14, dt)) env.oneShot('dock.bang', { category: 'impact', gain: 1.2, at: [this.truckAt[0], gh(this.truckAt[0], this.truckAt[1]) + 1, this.truckAt[1]] });
+    if (this.cartOf && this.cartOf.speed > 0.3 && this.every('cart', 0.7, dt)) { const q = this.cartOf; env.oneShot('cart.rattle', { category: 'emitter', gain: 1.4, at: () => [q.x, (q.y ?? gh(q.x, q.z)) + 0.4, q.z] }); }
+    if (this.garbageAt && this.every('garbage', 1 / 25, dt)) env.oneShot('truck.compactor', { category: 'vehicle', gain: 0.75, at: [this.garbageAt[0], gh(this.garbageAt[0], this.garbageAt[1]) + 1.2, this.garbageAt[1]] });
     // Birds: sparrows and starlings in the parks, pigeons on ledges everywhere by day.
     const day = curve(CURVE.birds, h) * (env.weather.kind === 'rain' ? 0.15 : 1);
     if (this.every('sparrow', day * (0.15 + m.park * 1.8), dt)) this.bird(this.rng.next() < 0.75 ? 'bird.sparrow' : 'bird.starling', { category: 'animal', gain: 0.45, at: this.around(8, 40, this.rng.range(3, 9)), rate: this.rng.range(0.92, 1.08) });
     if (this.every('pigeon', (1 - curve(CURVE.dark, h)) * 0.06 * (env.weather.kind === 'rain' ? 0.3 : 1), dt)) this.bird('bird.pigeon', { category: 'animal', gain: 0.35, at: this.around(6, 25, this.rng.range(5, 14)) });
-    // Park tables: chess pieces set down and clocks punched; pigeons breaking into flight.
-    { const pd = curve(CHESS_HOURS, h) * (env.weather.kind === 'rain' ? 0 : 1) * Math.max(0, 1 - this.dist2Park() / 120);
-      if (this.every('chess', pd * 0.5, dt)) { const p = this.nearestPark(), a = this.rng2.next() * 6.28, r = this.rng2.range(2, 12); const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; env.oneShot('chess.clack', { category: 'emitter', gain: 0.6, at: [x, gh(x, z) + 0.8, z], rate: this.rng2.range(0.95, 1.05) }); }
-      if (this.every('flutter', day * (0.01 + m.park * 0.06), dt)) env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.5, at: this.around2(6, 30, this.rng2.range(0.5, 3)) }); }
+    // Pigeons breaking into flight.
+    if (this.every('flutter', day * (0.01 + m.park * 0.06), dt)) env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.5, at: this.around2(6, 30, this.rng2.range(0.5, 3)) });
     // Dawn chorus (late spring / summer): robins and doves start before first light, strongest in the parks' trees.
     const chorus = curve(CURVE.chorus, h) * (env.weather.kind === 'rain' ? 0.2 : 1);
     if (this.every('robin', chorus * (0.08 + m.park * 1.4), dt)) this.bird('bird.robin', { category: 'animal', gain: 0.4, at: this.around2(10, 55, this.rng2.range(4, 12)), rate: this.rng2.range(0.94, 1.06) });
@@ -491,8 +494,6 @@ export class Ambience {
     if (this.every('aircraft', (h > 6 && h < 23 ? 0.0035 : 0.0008), dt)) {
       const dur = 38; env.vm.play({ name: 'aircraft', bus: 'ambience', category: 'bed', priority: 2, duration: dur, gain: 0.25, build: (ctx) => aircraftSource(ctx, env.noise, dur) });
     }
-    // Sanitation trucks before dawn.
-    if (this.every('garbage', (h > 4 && h < 7.5 ? 0.012 : 0), dt)) env.oneShot('truck.compactor', { category: 'vehicle', gain: 0.75, at: this.around(30, 120, 1.2) });
     // Thunder (visual flash first: the engine gets 'lightning' with the delay to the thunder).
     if (this.autoThunder && env.weather.kind === 'rain' && this.every('thunder', 0.025 * env.weather.rain, dt)) {
       this.thunder(this.rng.next() < 0.3 ? this.rng.range(400, 1200) : this.rng.range(2500, 7000));
@@ -647,9 +648,11 @@ export class Ambience {
     // in June is people on benches, not an empty park); a winter evening is already dark, so the tail goes with it.
     const parkEve = this.slice ? curve(CURVE_3, h) * (1 - 0.6 * m.night) : 0;
     const parkDay = Math.max(curve(CURVE_4, h), parkEve) * this.parkDry;
-    this.beds.parkTalk.v.setGain(parkDay * 0.55); this.setParam('parkTalk', 'density', 0.5); this.setParam('parkTalk', 'excite', 0.35); this.setParam('parkTalk', 'gain', 1);
+    // With the game's sim there, only people who are sitting there talk.
+    const sitters = this.sim?.deliveries ? Math.min(1, this.benchNear(lx, lz).n / 4) : 1;
+    this.beds.parkTalk.v.setGain(parkDay * 0.55 * sitters); this.setParam('parkTalk', 'density', 0.5); this.setParam('parkTalk', 'excite', 0.35); this.setParam('parkTalk', 'gain', 1);
     // The sim's occupied benches, when it sends them (sitters near you, talk at the nearest); else the clock's guess.
-    const bn = this.benches.size || this.simGusts ? this.benchNear(lx, lz).n : -1;
+    const bn = this.sim?.deliveries || this.benches.size || this.simGusts ? this.benchNear(lx, lz).n : -1;
     this.beds.bench.v.setGain(bn >= 0 ? Math.min(1, bn / 3) * 0.4 * this.parkDry : parkDay * Math.max(0, m.park - 0.4) / 0.6 * 0.4); this.setParam('bench', 'density', 0.8); this.setParam('bench', 'excite', 0.15); this.setParam('bench', 'gain', 1);
     // Rain and its surfaces; after the rain, drips off fire escapes and AC units for minutes.
     const rain = env.weather.rain;

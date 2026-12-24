@@ -1588,6 +1588,29 @@ The two horns of a pair are now two sources; they used to share one distortion s
 tones that no real pair makes. Each is 1 to 4 dB quieter than it was at 10 m. Trucks and buses are unchanged. The match is
 by measurement; nobody has listened.
 
+## The mix at 23rd and Fifth, four times of day (24 December)
+
+`mix-check`: one minute each, standing at the Flatiron's prow, home theatre profile, three scene lines per minute. The
+traffic and walkers are the test's stand-ins, not the game's sim. Clip: `shots/audio/mix_23rd.ogg` (12 s of each).
+
+| | Noon | Rush hour | 9:50 p.m., rain | 3 a.m. |
+|---|---|---|---|---|
+| Loudness without the lines (LUFS) | -24.0 | -23.8 | -26.2 | -33.6 |
+| With them | -21.4 | -21.3 | -22.6 | -23.1 |
+| True peak (dBTP) | -1.5 | -1.5 | -1.5 | -1.7 |
+| Speech index, worst line (0.45 is fair, pass 0.6) | 0.94 | 0.91 | 0.96 | 1.00 |
+| Most it repeats itself (pass 0.15) | 0.05 | 0.05 | 0.05 | 0.04 |
+
+- **Loops, found and fixed.** The city roar and wind ran on 2.5 s noise loops and the recorded beds on 5 to 9 s ones; at
+  3 a.m. the street matched itself 0.40 to 0.49. These beds now play random, crossfaded pieces of the same buffers
+  (`Drift` in `synth/live.ts`): no more memory, about 0.006 of a core more on the 3 a.m. street.
+- **Sounds with nothing to make them, removed.** A jackhammer, hand carts, dock bangs, a garbage compactor and chess
+  players were drawn at random points round the listener. Now a tailgate bangs only at a delivery in progress, a cart
+  rattles only when the sim's driver has a hand truck (he carries a box today, so never yet), the compactor runs on a
+  standing garbage truck, and the jackhammer and chess are gone. Park talk needs people on the benches.
+- **Still heard without being seen**, as in any city: far sirens (600 m), planes, a freight train, ship horns, thunder,
+  church bells, and birds, whose calls aren't tied to a visible bird.
+
 ## Known issues / next
 - Steam vents, crowd umbrellas and awning cover wait for a call from the game (engine requests 28 and 29).
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.

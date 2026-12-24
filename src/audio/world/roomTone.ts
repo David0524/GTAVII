@@ -7,7 +7,7 @@
  */
 import type { Env } from '../env';
 import type { Voice, SourceGraph } from '../core/voices';
-import { bufferSource, acUnitSource, humSource, windSource, gratingSource, workletSource, type GratingHandle } from '../synth/live';
+import { driftSource, acUnitSource, humSource, windSource, gratingSource, workletSource, type GratingHandle } from '../synth/live';
 import type { RadioSystem } from '../radio/radio';
 import { Rng } from '../worklets/dsp';
 import { recipeFor, type Recipe, type Layer, type Season } from './roomRecipes';
@@ -87,7 +87,7 @@ export class RoomTone {
     const fam = (this.id && BED_BY[this.id]) || BED_BY[this.kind] || 'rec.room', buf = this.env.bank.get(fam, 0) ?? this.env.bank.get('rec.room', 0); if (!buf) return;
     this.airUnder = fam !== 'rec.room' && this.env.bank.has(fam) ? BED_UNDER : AIR_UNDER;
     { const x = buf.getChannelData(0); let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i]; this.airMs = e / x.length; } this.airK = 0;
-    this.air = this.env.vm.play({ name: `room.air`, bus: 'ambience', category: 'bed', priority: 5, loop: true, gain: 0, room: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
+    this.air = this.env.vm.play({ name: `room.air`, bus: 'ambience', category: 'bed', priority: 5, loop: true, gain: 0, room: true, build: (ctx) => driftSource(ctx, buf) });
   }
 
   private start(kind: string): Voice | null {

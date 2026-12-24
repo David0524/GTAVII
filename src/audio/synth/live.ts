@@ -29,6 +29,36 @@ export function makeNoise(ctx: BaseAudioContext): Noise {
 }
 export const noiseBytes = (n: Noise) => Object.values(n).reduce((s, b: AudioBuffer) => s + b.length * 4, 0);
 
+/**
+ * A bed that never comes round again: pieces of one buffer from random points, each crossfaded into the next, each at a slightly
+ * different speed (8% for noise, 1.5% for recordings), in place of a plain loop (the noise tables are 2.5 s long and the recorded beds 5 to 9 s: on a 3 a.m. street the ear finds the
+ * pattern; tools/audio/mix-check.ts C). Pieces are scheduled LOOK_S ahead by tickDrifts(), from AudioSystem.update.
+ */
+const LOOK_S = 3, FADE_IN = new Float32Array(33), FADE_OUT = new Float32Array(33);
+for (let i = 0; i < 33; i++) { FADE_IN[i] = Math.sin(i / 32 * Math.PI / 2); FADE_OUT[i] = Math.cos(i / 32 * Math.PI / 2); }
+const drifts = new Set<Drift>(); let driftSeed = 1;
+class Drift {
+  out: GainNode; private next = -1; private end = Infinity; private live: { s: AudioBufferSourceNode; g: GainNode; until: number }[] = []; private rng = new Rng(7919 * driftSeed++);
+  constructor(readonly ctx: BaseAudioContext, private buf: AudioBuffer, private rate: number, private vary = 0.08) { this.out = ctx.createGain(); }
+  start(when: number) { this.next = Math.max(when, this.ctx.currentTime); drifts.add(this); this.tick(); }
+  tick() {
+    const now = this.ctx.currentTime, D = this.buf.duration / this.rate, fade = Math.min(0.4, D * 0.12);
+    while (this.live.length && this.live[0].until < now) { const o = this.live.shift()!; o.s.disconnect(); o.g.disconnect(); }
+    if (this.next < 0) return; if (this.next < now) this.next = now; // (a stall longer than LOOK_S)
+    while (this.next < now + LOOK_S && this.next < this.end) {
+      const len = D * this.rng.range(0.55, 0.92), v = 1 + this.vary * this.rng.bi(), s = this.ctx.createBufferSource(), g = this.ctx.createGain(), t = this.next;
+      s.buffer = this.buf; s.loop = true; s.playbackRate.value = this.rate * v; g.gain.value = 0; g.gain.setValueCurveAtTime(FADE_IN, t, fade); g.gain.setValueCurveAtTime(FADE_OUT, t + len - fade, fade);
+      s.connect(g).connect(this.out); s.start(t, this.rng.next() * this.buf.duration); s.stop(t + len); this.live.push({ s, g, until: t + len + 0.1 }); this.next = t + len - fade;
+    }
+  }
+  stop(when: number) { this.end = when; for (const o of this.live) try { o.s.stop(when); } catch { /* */ } }
+  dispose() { drifts.delete(this); for (const o of this.live) { try { o.s.stop(); } catch { /* */ } o.s.disconnect(); o.g.disconnect(); } this.live = []; this.out.disconnect(); }
+}
+/** Keep every drifting bed scheduled ahead (call each update). */
+export function tickDrifts(ctx: BaseAudioContext) { for (const d of drifts) if (d.ctx === ctx) d.tick(); }
+/** A recorded bed, drifting (see Drift). */
+export function driftSource(ctx: BaseAudioContext, buf: AudioBuffer, rate = 1): SourceGraph { const g = new Graph(ctx); g.drift(buf, rate, 0.015).connect(g.output); return g; }
+
 class Graph implements SourceGraph {
   output: GainNode;
   srcs: AudioScheduledSourceNode[] = []; nodes: AudioNode[] = []; worklets: AudioWorkletNode[] = [];
@@ -39,12 +69,16 @@ class Graph implements SourceGraph {
   gain(v = 1) { const g = this.ctx.createGain(); g.gain.value = v; this.nodes.push(g); return g; }
   filter(type: BiquadFilterType, f: number, q = 0.7, gainDb = 0) { const b = this.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = gainDb; kRate(b); this.nodes.push(b); return b; }
   loop(buf: AudioBuffer, rate = 1) { const s = this.ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate; this.srcs.push(s); return s; }
+  /** Like loop(), but the pattern never repeats. */
+  drift(buf: AudioBuffer, rate = 1, vary?: number) { const d = new Drift(this.ctx, buf, rate, vary); this.drifts.push(d); return d.out; }
+  private drifts: Drift[] = [];
   osc(type: OscillatorType | PeriodicWave, f: number) { const o = this.ctx.createOscillator(); if (type instanceof PeriodicWave) o.setPeriodicWave(type); else o.type = type; o.frequency.value = f; this.srcs.push(o); return o; }
   shaper(k: number) { const w = this.ctx.createWaveShaper(); const c = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = (i / 512 - 1) * k; c[i] = Math.tanh(x) / Math.tanh(k); } w.curve = c; this.nodes.push(w); return w; }
   worklet(name: string, opts: AudioWorkletNodeOptions) { const w = new AudioWorkletNode(this.ctx, name, opts); this.worklets.push(w); return w; }
-  start(when: number, offset: number) { for (const s of this.srcs) { if (s instanceof AudioBufferSourceNode && s.buffer) s.start(when, s.loop ? offset % s.buffer.duration : offset); else s.start(when); } }
-  stop(when: number) { for (const s of this.srcs) try { s.stop(when); } catch { /* */ } for (const w of this.worklets) w.port.postMessage('stop'); }
+  start(when: number, offset: number) { for (const d of this.drifts) d.start(when); for (const s of this.srcs) { if (s instanceof AudioBufferSourceNode && s.buffer) s.start(when, s.loop ? offset % s.buffer.duration : offset); else s.start(when); } }
+  stop(when: number) { for (const d of this.drifts) d.stop(when); for (const s of this.srcs) try { s.stop(when); } catch { /* */ } for (const w of this.worklets) w.port.postMessage('stop'); }
   dispose() {
+    for (const d of this.drifts) d.dispose(); this.drifts = [];
     for (const s of this.srcs) { try { s.stop(); } catch { /* not started */ } try { s.disconnect(); } catch { /* */ } }
     for (const n of this.nodes) try { n.disconnect(); } catch { /* */ }
     for (const w of this.worklets) { try { w.port.postMessage('stop'); w.disconnect(); } catch { /* */ } w.port.onmessage = null; }
@@ -309,8 +343,8 @@ export function drainSource(ctx: BaseAudioContext, noise: Noise, seed: number): 
 /** An opened fire hydrant: a high-pressure jet hissing and a heavy sheet of water slapping the street. */
 export function hydrantSource(ctx: BaseAudioContext, noise: Noise, seed: number): FlowHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
-  const j = g.loop(noise.white, 1), jh = g.filter('highpass', 2500, 0.7), jg = g.gain(0); j.connect(jh).connect(jg).connect(g.output);
-  const w = g.loop(noise.pink, 0.9 + r.next() * 0.2), wb = g.filter('bandpass', 700, 0.6), wm = g.gain(1), wg = g.gain(0); w.connect(wb).connect(wm).connect(wg).connect(g.output);
+  const j = g.drift(noise.white, 1), jh = g.filter('highpass', 2500, 0.7), jg = g.gain(0); j.connect(jh).connect(jg).connect(g.output);
+  const w = g.drift(noise.pink, 0.9 + r.next() * 0.2), wb = g.filter('bandpass', 700, 0.6), wm = g.gain(1), wg = g.gain(0); w.connect(wb).connect(wm).connect(wg).connect(g.output);
   const s = g.loop(noise.brown, 10 + r.next() * 4), sgn = g.gain(0.5); s.connect(sgn).connect(wm.gain); // the sheet breaking up
   const h = g as unknown as FlowHandle;
   h.set = (f) => { const t = ctx.currentTime, x = Math.max(0, Math.min(1, f)); jg.gain.setTargetAtTime(0.35 * x, t, 0.3); wg.gain.setTargetAtTime(0.8 * x, t, 0.3); };
@@ -322,12 +356,12 @@ export interface GratingHandle extends SourceGraph { set(rumble: number, air: nu
 /** Subway ventilation grating: rumble from below, the air push ahead of a train, flange squeal. */
 export function gratingSource(ctx: BaseAudioContext, noise: Noise, seed: number): GratingHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
-  const b = g.loop(noise.brown, 0.9 + r.next() * 0.2); const lp = g.filter('lowpass', 160, 0.9); const res = g.filter('peaking', 55 + r.next() * 15, 2, 8); const rg = g.gain(0);
+  const b = g.drift(noise.brown, 0.9 + r.next() * 0.2); const lp = g.filter('lowpass', 160, 0.9); const res = g.filter('peaking', 55 + r.next() * 15, 2, 8); const rg = g.gain(0);
   b.connect(lp).connect(res).connect(rg);
   // Rail joints: amplitude flutter on the rumble.
   const clack = g.osc('square', 4.5 + r.next()); const cg = g.gain(0); clack.connect(cg).connect(rg.gain);
-  const p = g.loop(noise.pink, 1); const abp = g.filter('bandpass', 380, 0.6); const ag = g.gain(0); p.connect(abp).connect(ag);
-  const w = g.loop(noise.white2); const sbp = g.filter('bandpass', 2900 + r.next() * 700, 14); const so = g.osc('sine', 3100 + r.next() * 500); const sg = g.gain(0);
+  const p = g.drift(noise.pink, 1); const abp = g.filter('bandpass', 380, 0.6); const ag = g.gain(0); p.connect(abp).connect(ag);
+  const w = g.drift(noise.white2); const sbp = g.filter('bandpass', 2900 + r.next() * 700, 14); const so = g.osc('sine', 3100 + r.next() * 500); const sg = g.gain(0);
   w.connect(sbp).connect(sg); so.connect(sg);
   const bR = new Branch(ctx, rg, g.output, 1.6), bA = new Branch(ctx, ag, g.output, 1.6), bS = new Branch(ctx, sg, g.output); // no train under the street: nothing to render
   const h = g as unknown as GratingHandle;
@@ -346,9 +380,9 @@ export function gratingSource(ctx: BaseAudioContext, noise: Noise, seed: number)
  */
 export function steamSource(ctx: BaseAudioContext, noise: Noise, seed: number, stack = false) {
   const g = new Graph(ctx); const r = new Rng(seed);
-  const low = g.loop(noise.brown, 0.95 + r.next() * 0.1), llp = g.filter('lowpass', 170, 0.7), lp1 = g.filter('peaking', stack ? 118 : 90 + r.next() * 30, stack ? 5 : 1.5, stack ? 10 : 5), lg0 = g.gain(stack ? 0.45 : 0.6);
+  const low = g.drift(noise.brown, 0.95 + r.next() * 0.1), llp = g.filter('lowpass', 170, 0.7), lp1 = g.filter('peaking', stack ? 118 : 90 + r.next() * 30, stack ? 5 : 1.5, stack ? 10 : 5), lg0 = g.gain(stack ? 0.45 : 0.6);
   low.connect(llp).connect(lp1).connect(lg0).connect(g.output);
-  const n = g.loop(noise.pink, 0.95 + r.next() * 0.1); const hp = g.filter('highpass', 900, 0.7); const bp = g.filter('peaking', 2600 + r.next() * 800, 0.8, 4), soft = g.filter('lowpass', 6500, 0.5); const out = g.gain(0.6);
+  const n = g.drift(noise.pink, 0.95 + r.next() * 0.1); const hp = g.filter('highpass', 900, 0.7); const bp = g.filter('peaking', 2600 + r.next() * 800, 0.8, 4), soft = g.filter('lowpass', 6500, 0.5); const out = g.gain(0.6);
   const lfo = g.osc('sine', 0.21 + r.next() * 0.2); const lg = g.gain(0.18); lfo.connect(lg).connect(out.gain);
   n.connect(hp).connect(bp).connect(soft).connect(out).connect(g.output);
   return g;
@@ -384,8 +418,8 @@ export function roarSource(ctx: BaseAudioContext, noise: Noise): RoarHandle {
   const g = new Graph(ctx);
   const merger = ctx.createChannelMerger(2); g.nodes.push(merger);
   const chan = (buf: AudioBuffer, pbuf: AudioBuffer, ch: number, rate: number) => {
-    const b = g.loop(buf, rate); const lp = g.filter('lowpass', 220, 0.6); const bg = g.gain(1.2);
-    const p = g.loop(pbuf, rate * 1.01); const plp = g.filter('lowpass', 800, 0.5); const php = g.filter('highpass', 120, 0.5); const pg = g.gain(0.7);
+    const b = g.drift(buf, rate); const lp = g.filter('lowpass', 220, 0.6); const bg = g.gain(1.2);
+    const p = g.drift(pbuf, rate * 1.01); const plp = g.filter('lowpass', 800, 0.5); const php = g.filter('highpass', 120, 0.5); const pg = g.gain(0.7);
     b.connect(lp).connect(bg).connect(merger, 0, ch); p.connect(plp).connect(php).connect(pg).connect(merger, 0, ch);
     return { plp, pg };
   };
@@ -405,14 +439,14 @@ export interface WindHandle extends SourceGraph { set(gust: number, whistle: num
  */
 export function windSource(ctx: BaseAudioContext, noise: Noise, seed: number): WindHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
-  const n = g.loop(noise.pink, 0.8); const bp = g.filter('bandpass', 350, 0.5); const out = g.gain(0.25);
+  const n = g.drift(noise.pink, 0.8); const bp = g.filter('bandpass', 350, 0.5); const out = g.gain(0.25);
   n.connect(bp).connect(out).connect(g.output);
   const w = g.loop(noise.white2, 1), wb = g.filter('bandpass', 700 + r.next() * 300, 12), wg = g.gain(0); w.connect(wb).connect(wg).connect(g.output);
   const f0 = wb.frequency.value;
   const h = g as unknown as WindHandle;
   // Buffeting: the low, irregular pressure thump of a downdraft wrapping a corner (felt as much as heard); only where
   // the ambience says so (the Flatiron's prow). Pink noise under 140 Hz, gated by the gust.
-  const bn = g.loop(noise.pink, 0.5), bl = g.filter('lowpass', 140, 0.7), bg = g.gain(0); bn.connect(bl).connect(bg).connect(g.output);
+  const bn = g.drift(noise.pink, 0.5), bl = g.filter('lowpass', 140, 0.7), bg = g.gain(0); bn.connect(bl).connect(bg).connect(g.output);
   h.set = (gust, whistle, buffet = 0) => { const t = ctx.currentTime, x = Math.max(0, gust); out.gain.setTargetAtTime(0.25 * x, t, 0.25); bg.gain.setTargetAtTime(0.45 * buffet * Math.max(0, x - 0.7) ** 1.5, t, 0.08); bp.frequency.setTargetAtTime(250 + 220 * x, t, 0.3); wg.gain.setTargetAtTime(0.5 * Math.max(0, whistle), t, 0.2); wb.frequency.setTargetAtTime(f0 * (0.85 + 0.25 * x), t, 0.3); };
   return h;
 }
