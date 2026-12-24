@@ -35,6 +35,14 @@ true_confidences | newsstands, beauty shops | 1024x1365 | TRUE CONFIDENCES / I M
 nest_egg | newsstands, the bank | 1024x1365 | NEST EGG / INFLATION: HIDE A BIGGER MATTRESS / JULY 1974 · 75¢ | One worried egg in a nest made of dollar-green paper strips, white background.
 gloss | newsstands, beauty shops, showrooms | 1024x1365 | GLOSS / THE LONG COAT IS BACK. SO IS THE BILL / JULY 1974 · $1.00 | An elegant long camel coat and gloves with nobody in them, on bright red.
 wingnut_monthly | newsstands, garages | 1024x1365 | WINGNUT MONTHLY / YOUR FLYING CAR: ANY DAY NOW / JULY 1974 · 60¢ | A cheerful finned car with a propeller over a suburb, bright blue sky.
+cornice | newsstands | 1024x1365 | CORNICE / GUESS WHAT THEY TORE DOWN / JULY 1974 · $1.25 | An empty lot like a missing tooth between two richly carved old New York buildings, drawn in fine ink with flat ocher and blue.
+counter_stool | newsstands, lunch counters | 1024x1365 | COUNTER & STOOL / NEW YORK'S 50 BEST ARGUMENTS OVER LUNCH / JULY 1974 · 60¢ | A pastrami sandwich as tall as the skyline behind it, a pickle leaning on it like a tired man, mustard yellow.
+""")
+rows("front", "streets", "art/fronts", """
+ticker_egg | newsstands, front row | 1024x1024 | THE DAILY TICKER / NEW YORK, SUMMER 1974 · 15¢ / COP FRIES EGG ON HOOD / THEN HE EATS THE EVIDENCE | A tabloid: the paper's name in white slanted capitals on a dark red band, an enormous black headline, and below it a drawing of a fried egg on the hood of a plain sedan with a roof light.
+tomes_debt | newsstands, front row | 1024x1024 | The Manhattan Tomes / NEW YORK, SUMMER 1974 · 15¢ / CITY FINDS NEW DEBT / WHILE LOOKING FOR CHANGE | A sober broadsheet: the paper's name in plain bold serif letters between two thin rules, a serif headline, and a small ink drawing of a turned-out trouser pocket with one coin.
+ticker_pigeon | newsstands, front row | 1024x1024 | THE DAILY TICKER / NEW YORK, SUMMER 1974 · 15¢ / PIGEON STOPS B TRAIN / 900 LATE. BIRD ON TIME | A tabloid: the paper's name in white slanted capitals on a dark red band, an enormous black headline, and below it a drawing of a proud pigeon standing on a subway platform's edge.
+dispatch_heat | newsstands, front row | 1024x1024 | Manhattan Evening Dispatch / NEW YORK, SUMMER 1974 · 15¢ / HEAT: NO END SEEN / ICE MEN ASKED TO PRAY FOR US | A broadsheet: the paper's name in wide bold serif letters, a serif headline, and an ink drawing of a melting water tower on a roof.
 """)
 rows("poster", "exteriors", "art/posters", """
 fight_blank | pasted in rows on hoardings, Penn Station, 8th Ave; the game prints the two names | 1024x1536 | FRIDAY · TEN ROUNDS / vs. / MADISON SQUARE GARDEN | A boxing poster in red and black on yellow stock. The first line is at the top and the last line at the bottom. The middle is two wide EMPTY yellow bands, one above and one below the small word "vs."; leave both bands completely empty.
@@ -135,3 +143,6 @@ USED.update({f"poster.{n}": f"{_P}bills slot {i}" for i, n in enumerate("wrestli
 USED.update({f"ghost.{n}": _W + str(i) for i, n in enumerate("cigars harness corsets ice_coal".split(), 9)})
 _U = "tools/exteriors/upperletters.py -> signs/upperletters.png, tile "
 USED.update({f"gold.{n}": _U + str(i) for i, n in enumerate("furs_remodeled buttons patterns furriers_supplies artificial_flowers dentist novelties dance_studio".split(), 1)})
+# streets' newsstand (oversight, 24 Dec): it repeated eight covers; its four front pages carried story headlines from the first day
+USED.update({f"front.{n}": f"{_P}front pages slot {i}" for i, n in enumerate("ticker_egg tomes_debt ticker_pigeon dispatch_heat".split(), 1)})
+USED.update({f"cover.{n}": f"{_P}covers slot {i} (new)" for i, n in enumerate("cornice counter_stool ballpark nest_egg rod_creel stargazer gotham_nights wingnut_monthly saturday_courier picture_monthly true_confidences shop_bench".split(), 9)})

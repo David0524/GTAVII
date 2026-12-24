@@ -1785,6 +1785,28 @@
       ]
     },
     {
+      "id": "brand.cornice",
+      "real": "(original)",
+      "name": "Cornice",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
+      "id": "brand.counter_stool",
+      "real": "(original)",
+      "name": "Counter & Stool",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": []
+    },
+    {
       "id": "brand.mechanix_monthly",
       "real": "(original)",
       "name": "Wingnut Monthly",
