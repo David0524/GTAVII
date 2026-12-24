@@ -27,15 +27,18 @@ const lead = arg('lead', 'teddy'), args_ = (k: string) => process.argv.includes(
 if (lead !== 'teddy') { console.log(JSON.stringify(await page.evaluate((id) => (window as any).__T74.host.act({ kind: 'switchLead', lead: id }), arg('leadId', 'char.nick_varelas')))); await page.waitForTimeout(+arg('swap', '20000')); }
 // (at the spawn he can stand 15 cm inside the pavement until something moves him: set him down on it)
 await page.evaluate(([X, Y, Z]) => { const T = (window as any).__T74; T.player.teleport(X, Y + 0.5, Z); }, [x, y, z]); await page.waitForTimeout(12000);
+// --walk: walking on his own keys under the game's own camera (a free camera stops the player): away from it, toward it, across it
+if (args_('walk')) {
+  for (const [name, key] of [['walk_away', 'KeyW'], ['walk_front', 'KeyS'], ['walk_side', 'KeyD']] as const) {
+    const at = () => page.evaluate(() => { const q = (window as any).__T74.player.pos; return [q.x, q.y, q.z]; }), p0 = await at(); await page.keyboard.down(key); await page.waitForTimeout(+arg('hold', '6000'));
+    for (const k of [0, 1]) { await page.screenshot({ path: `${out}_${lead}_${name}${k}.png`, timeout: 300000 }); await page.waitForTimeout(350); }
+    const p1 = await at(); await page.keyboard.up(key); console.log(name, 'went', Math.hypot(p1[0] - p0[0], p1[2] - p0[2]).toFixed(2), 'm'); await page.waitForTimeout(2500);
+  }
+  await browser.close(); kill(); process.exit(0);
+}
 for (const [name, a, d] of spots) {
   const h = ((r.heading ?? 0) as number) + (a * Math.PI) / 180, cx = x + Math.sin(h) * d + Math.cos((r.heading ?? 0) as number) * 0.47, cz = z + Math.cos(h) * d - Math.sin((r.heading ?? 0) as number) * 0.47;
   await page.evaluate(([X, Y, Z, yaw]) => (window as any).__T74.setCamera(X, Y, Z, yaw, -3), [cx, y + 1.15, cz, (h * 180) / Math.PI]); await page.waitForTimeout(6000);
   await page.screenshot({ path: `${out}_${lead}_${name}.png`, timeout: 300000 }); console.log(name);
-}
-// walking: his own keys held, seen from in front and from the side
-if (!args_('nowalk')) for (const [name, a] of [['walk', 150], ['walkside', 90]] as const) {
-  await page.keyboard.down('KeyW'); await page.waitForTimeout(1500);
-  await page.evaluate(([A, d]) => { const W = window as any, T = W.__T74; W.__follow = true; const f = () => { if (!W.__follow) return; const q = T.player, h = (q.heading ?? 0) + A; T.setCamera(q.pos.x + Math.sin(h) * d, q.pos.y + 0.95, q.pos.z + Math.cos(h) * d, (h * 180) / Math.PI, -3); requestAnimationFrame(f); }; f(); }, [(a * Math.PI) / 180, D]); await page.waitForTimeout(4000);
-  await page.screenshot({ path: `${out}_${lead}_${name}.png`, timeout: 300000 }); console.log(name); await page.evaluate(() => { (window as any).__follow = false; }); await page.keyboard.up('KeyW'); await page.waitForTimeout(1500);
 }
 await browser.close(); kill(); process.exit(0);

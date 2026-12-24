@@ -546,7 +546,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   } else if (scene === 'leads') {
     const act = num('act', 1);
     // review shots: each lead in their own idle (relaxed weight shift, hands behind, hands in pockets)
-    const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_pockets' };
+    const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_relaxed' };
     // wset=a,b,c: a wardrobe set per lead (ours or gameplay's named sets, e.g. teddy.desk,delphine.day,nick.suit)
     const wsets = qp.get('wset')?.split(',');
     // &cine=1: cutscene detail (factory.preloadCine, then { cine: true }): on Low the full body, 1024 heads, kits, card hair
