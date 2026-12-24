@@ -125,6 +125,8 @@ export interface BuildingSpec {
   ownFar?: boolean;
   /** keeps its LOD 2 past 260 m: a sign or slab tower whose face is more than windows, light enough as it is */
   keepFar?: boolean;
+  /** the area hangs its own names: none of the kit's painted stock boards */
+  ownBoards?: boolean;
   /** Ultra: real sashes on windows whose sill is lower than this, m over the street (11) */
   sashTo?: number;
   /** and a floodlit layer ('flood'): lit surfaces standing a little proud of the walls, shown after dusk only when the host says so */
@@ -168,7 +170,7 @@ const HIGH_Y = 25;
  *  upper half was most of its triangles */
 const FLUSH_Y = 60;
 let HIGH = false;
-let SASH_TO = 11;
+let SASH_TO = 11, OWN_BOARDS = false;
 /** also lay the wall planes round the openings into 'relief' (2 cm in): what throws the shadow inside a window's reveal */
 let RELIEF = false;
 
@@ -570,7 +572,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     const fk = entries?.[i]?.kindId ?? 0, fRows = fk ? FASCIA_BY_KIND[fk] ?? [] : [0, 2, 3, 4, 5, 6, 7]; // (row 1, Chock Full o' Nerves, hangs once on the block: CHAIN)
     const board = entries?.[i]?.board;
     const quiet = !!QUIET && b > QUIET[0] && a < QUIET[1];
-    if (!quiet && !NAMED.includes(i) && (board !== undefined || (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3))) {
+    if (!quiet && !OWN_BOARDS && !NAMED.includes(i) && (board !== undefined || (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3))) {
       const j0 = (i * 3 + Math.round(L * 13)) % Math.max(1, fRows.length), row = board ?? [...fRows.slice(j0), ...fRows.slice(0, j0)].find((r) => !HUNG.has(`f${r}`)), fy0 = h - 0.93, fy1 = h - 0.15;
       if (row !== undefined) { HUNG.add(`f${row}`); k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
       k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null; }
@@ -817,7 +819,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     }
   }
   for (const face of spec.faces) {
-    SASH_TO = spec.sashTo ?? 11;
+    SASH_TO = spec.sashTo ?? 11; OWN_BOARDS = !!spec.ownBoards;
     k.resetState();
     LOD = Math.max(lod0, spec.minLod ?? 0, face.minLod ?? 0) as 0 | 1 | 2;
     const { fr, L } = frameFor(face, oy); k.f = fr;

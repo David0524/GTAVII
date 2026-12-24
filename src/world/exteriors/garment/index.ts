@@ -10,6 +10,8 @@ import { GARMENT_SETBACKS } from './setbacks';
 import { GARMENT_ROWS } from './rows';
 import { ARDEN, roofThings } from './arden';
 import { tradeWindows } from './windows';
+import { NEIGHBORS, type Beat } from './neighbors';
+import { BAY_KINDS } from '../bayFloors';
 import { papered, signs, type Blade, type FloorSign, type TradeWall } from './signs';
 
 /** what a building's own pictures or records say; everything else is seeded */
@@ -91,6 +93,8 @@ function clearDoors(id: number, parts: BuildingSpec[]) {
     const to = i === 0 ? s - need : i === e.length - 1 ? s + need : e[i] < s ? s - need : s + need; if (to < 0.28 || to > L - 0.28) continue; e[i] = +to.toFixed(2); f.shopEdges = e;
   }
 }
+/** where each of narrative's plain shops hangs */
+export const HUNG: { name: string; at: { x: number; z: number; on: string }[] }[] = [];
 /** which way a front looks: north, south, east or west */
 const facing = (a: readonly number[], b: readonly number[]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; return Math.abs(nx) > 0.7 ? (nx > 0 ? 'e' : 'w') : nz > 0 ? 's' : 'n'; };
 const sides = (p: BuildingSpec): [string, FaceSpec[]][] => { const m = new Map<string, FaceSpec[]>(); for (const f of p.faces) if (f.kind === 'street') { const w = facing(f.a, f.b); m.set(w, [...(m.get(w) ?? []), f]); } return [...m]; };
@@ -220,6 +224,25 @@ export const SLITS: { a: [number, number]; b: [number, number]; top: number; ids
         for (const e of [0.15, l - 0.15]) { const p: [number, number, number][] = [[e, -1.5, 0], [e, -1.5, 0.06], [e, q.top, 0.06], [e, q.top, 0]]; k.poly('brick', p, [-1, 0, 0]); k.poly('brick', [...p].reverse(), [1, 0, 0]); } } /* (along the wall the eye slips between the two planes) */, proxy: () => { /* hidden behind both walls */ } };
     AREA_GROUPS[group].push(id);
   });
+}
+
+/** narrative's plain shops between the named ones, over goods of their own trade. Runs before the sides are split; bayFloors.ts knows a side by its own id */
+{
+  const hung = NEIGHBORS.map((): { x: number; z: number; on: string }[] => []), order = (q: string) => [...q].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  const fronts = Object.entries(AREA_GROUPS).flatMap(([group, ids]) => ids.map((id) => ({ group, id, p: AREA_BUILDINGS[id] }))).filter(({ p }) => !p.lift && p.floors[0].kind === 'shop'); for (const { p } of fronts) p.ownBoards = true;
+  for (const { group, id, p } of fronts.sort((a, b) => order(a.id) - order(b.id))) {
+    const boards = new Map<string, FloorSign[]>(), first = sides(p)[0]?.[0]; p.faces.forEach((f, fi) => {
+      const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]); if (f.kind !== 'street' || L < 5 || p.gameId === BEAUTY.id) return; const w = facing(f.a, f.b), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L], mx = (f.a[0] + f.b[0]) / 2, e = shopEdges(f, L);
+      const beat: Beat = w === 'n' || w === 's' ? 'side' : mx > -400 ? '6' : mx > -760 ? '7' : mx > -1000 ? '8' : '9', on = beat === 'side' ? `side${Math.round(f.a[1] / 39)}` : `${beat}${mx > -570 && mx < -400 ? 'b' : ''}`; // (Broadway has the list of Seventh, once more)
+      const at = (AREA_BUILDINGS[id].faces.length === p.faces.length ? sides(p).find(([v]) => v === w)?.[1] ?? [] : []).indexOf(f), kinds = BAY_KINDS[`${first === w ? id : `${id}_${w}`}:${first === w ? p.faces.filter((q) => q.kind !== 'street').length + at : at}`] ?? BAY_KINDS[`${id}:${fi}`];
+      for (let i = 0; i + 1 < e.length; i++) {
+        const bw = e[i + 1] - e[i], s = (e[i] + e[i + 1]) / 2, x = f.a[0] + t[0] * s, z = f.a[1] + t[1] * s; if (bw < 2.6 || f.freight?.includes(i) || f.named?.some((q) => Math.abs(q - i) < 2) || (f.quiet && e[i + 1] > f.quiet[0] + 0.1 && e[i] < f.quiet[1] - 0.1) || (f.doors ?? []).some((d) => d.kindId === 13 && d.s > e[i] && d.s < e[i + 1])) continue;
+        const kind = kinds?.[i] ?? 0, fit = NEIGHBORS.map((q, n) => ({ q, n })).filter(({ q, n }) => q[0] === beat && q[2].includes(kind) && hung[n].every((h) => Math.hypot(h.x - x, h.z - z) > 240 && (beat === 'side' || h.on !== on))).sort((a, b) => hung[a.n].length - hung[b.n].length || ((a.n * 7 + i) % 41) - ((b.n * 7 + i) % 41))[0]; if (!fit) continue;
+        hung[fit.n].push({ x, z, on }); f.named = [...(f.named ?? []), i]; const l = boards.get(w) ?? []; l.push({ a: f.a, b: f.b, s, y: p.floors[0].h - 0.95, w: bw - 0.4, h: 0.82, text: fit.q[1], look: fit.q[3] }); boards.set(w, l);
+      } });
+    for (const [w, l] of boards) { const q = signs(`gs_n${id}_${w}`, p, l, []); SIDE.set(q.id, w); AREA_BUILDINGS[q.id] = q; AREA_GROUPS[group].push(q.id); }
+  }
+  HUNG.push(...hung.map((h, n) => ({ name: NEIGHBORS[n][1], at: h })));
 }
 
 /** A building through the block shows a front on two streets: each side is a group of its own, so that the one on the next street takes its far version
