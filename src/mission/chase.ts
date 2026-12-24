@@ -21,8 +21,8 @@ export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe
 // shake: he runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
 const START = { catch: 12, tail: 18, shake: 28, shakeCar: 45, race: 12 } as const;
 /** An escape on foot, how fast he runs by the job's difficulty (m/s). The player does 6 for the 5 to 9 s his wind lasts and 3.4 after that; one who ran
- *  5.4 without ever tiring had everybody within twenty seconds (tools/gameplay/escapeProbe.ts) */
-export const ESCAPE_RUN: Record<'easy' | 'normal' | 'hard', number> = { easy: 4.2, normal: 4.6, hard: 5 };
+ *  5.4 without ever tiring had everybody within twenty seconds (tools/gameplay/escapeProbe.ts); 4.6 had one who weaves between parked cars (M5 run 9) */
+export const ESCAPE_RUN: Record<'easy' | 'normal' | 'hard', number> = { easy: 4.1, normal: 4.4, hard: 4.9 };
 /** a safe place this near at the start is shut to him, until he has got this far from it */
 const SHUT_M = 35, REOPEN_M = 60;
 /** an escape on foot: this near for CHASE.caughtSec and they have him */
