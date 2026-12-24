@@ -72,7 +72,7 @@ function mcalpinBase(): BuildingSpec {
   const r = MC_BASE, faces: FaceSpec[] = r.slice(0, -1).map((a, i) => ({ a, b: r[i + 1], kind: 'street', bay: 4.6, margin: 0.907, shopBay: 4.2, hipA: true, hipB: true, doors: mcDoors[i] ?? [] }));
   return { id: 'mcalpin_base', name: 'Hotel McAlpin, base', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(r), collapse: 'faces', seat: MC_BASE,
     floors: [{ kind: 'shop', h: 4.7, mat: 'limestone_smooth', courseAbove: 0.3, trim: 'limestone_smooth' }, { kind: 'arched', h: 5.7, mat: 'limestone', w: 2.4, sill: 0.4, head: 5.0, trim: 'limestone_smooth', courseAbove: 0.3 }, { kind: 'single', h: 3.2, mat: 'limestone', w: 1.4, sill: 0.8, head: 2.65, trim: 'limestone_smooth', courseAbove: 0.35 }],
-    cornice: { h: 0.6, proj: 0.45, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, roofH: 14.2, reveal: 0.34, tint: MC_TINT, faces, blades: [2], phase: 2 };
+    cornice: { h: 0.6, proj: 0.45, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, roofH: 14.2, roof: outward(MC_BASE), reveal: 0.34, tint: MC_TINT, faces, blades: [2], phase: 2 };
 }
 function mcalpinShaft(): BuildingSpec {
   const faces = facesFromRing(outward(MC_SHAFT), { minStreet: 2, bay: 4.1, margin: 0.7 }), H = 87 - 14.2 - 1.9, n = 19, h = H / n;
