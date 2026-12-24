@@ -64,6 +64,6 @@ function geometryOf(m: Merged) {
 
 /** the soft dark a plate leaves on the table under it: one quad a dish, one draw for the set */
 function shadows(placed: readonly Placed[], dish: readonly Dish[]) {
-  const pos: number[] = [], uv: number[] = [], ix: number[] = []; placed.forEach((p, i) => { const r = dish[i].foot * 1.27; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(p.x + a * r, p.y + 0.0012, p.z + b * r); uv.push(a, b); } const o = i * 4; ix.push(o, o + 2, o + 1, o, o + 3, o + 2); });
+  const pos: number[] = [], uv: number[] = [], ix: number[] = []; placed.forEach((p, i) => { const [mx, mz, hx, hz] = dish[i].foot, c = Math.cos(p.yaw), k = Math.sin(p.yaw), out = 0.27 * Math.min(hx, hz); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = mx + a * (hx + out), z = mz + b * (hz + out); pos.push(p.x + x * c + z * k, p.y + 0.0012, p.z - x * k + z * c); uv.push(a, b); } const o = i * 4; ix.push(o, o + 2, o + 1, o, o + 3, o + 2); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, shadowMaterial()); m.name = 'food_shade'; m.renderOrder = 1; m.matrixAutoUpdate = false; return m;
 }

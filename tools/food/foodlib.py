@@ -68,6 +68,13 @@ def seat(o, prof=None, reach=.011):
         for k in p.edge_keys: e[k] = e.get(k, 0) + 1
     b = np.unique([v for k, n in e.items() if n == 1 for v in k]).astype(int); V = co(o); z = plate_z(np.hypot(V[b, 0], V[b, 1]), prof or RESTAURANT); low = V[b, 2] - z < reach; V[b[low], 2] = np.minimum(V[b[low], 2], z[low] - .0012); set_co(o, V)
 
+def face_out(o, up=False):
+    """every piece faces outward (closed shapes, piece by piece) or, for a skin seen from above, upward"""
+    import bmesh
+    b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    if up and sum(f.normal.z * f.calc_area() for f in b.faces) < 0: bmesh.ops.reverse_faces(b, faces=b.faces)
+    b.to_mesh(o.data); b.free(); o.data.update(); return o
+
 def decimated(o, tris):
     d = o.copy(); d.data = o.data.copy(); bpy.context.scene.collection.objects.link(d); n = sum(len(p.vertices) - 2 for p in d.data.polygons)
     if n > tris:
