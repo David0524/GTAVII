@@ -23,8 +23,8 @@ export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' }
 export interface DecalArrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; decal: Float32Array; index: Uint32Array }
 export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number>; /** the manhole covers, x, z pairs in world meters (streets/covers.ts) */ covers: Float32Array }
 /** cover pictures, in the order of tools/streets/coverArt.py */
-export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20, cloth: 21 } as const;
-export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift', '21_cloth'];
+export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20, cloth: 21, handbills: 22 } as const;
+export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift', '21_cloth', '22_handbills'];
 /** facade.x of the curbstones in the ground material: y meters along its stone plus ten times a random number, z meters round the profile from the back of the top, w the stone's own number, over 0.95 a cement repair, < 0 steel-nosed */
 export const CURB_STONE = 11;
 export const CURB_TOP = 0.17;
@@ -92,6 +92,10 @@ class Decals {
 
 /** paper on pale concrete: white cups, dark wrappers, brown bags, handbills on colored stock (reflectance over the drawn picture's own) */
 const PAPER: RGB[] = [[1.75, 1.72, 1.62], [1.6, 1.55, 1.4], [0.38, 0.36, 0.34], [0.95, 0.68, 0.42], [1.25, 0.34, 0.28], [0.4, 0.56, 0.98], [1.6, 1.3, 0.5], [0.5, 0.5, 0.48]];
+
+/** pieces of the paper picture (tools/streets/handbillArt.py): its place there (u0, v0, u1, v1; the picture is 1.2 m), tints, and how many of a hundred */
+const NEWS: RGB[] = [[1.12, 1.06, 0.92], [0.95, 0.88, 0.72], [1.0, 0.97, 0.9]], BILL: RGB[] = [[1.15, 1.12, 1.05], [1.2, 0.72, 0.74], [1.2, 1.05, 0.42], [0.72, 1.02, 0.7], [0.75, 0.9, 1.15], [1.15, 1.12, 1.05]], PLAIN: RGB[] = [[1.1, 1.08, 1.04], [1.05, 0.98, 0.88]];
+const LEAVES: [number, number, number, number, RGB[], number][] = [[0, 0.05, 0.5, 0.45, NEWS, 13], [0.48, 0, 0.775, 0.37, NEWS, 13], [0.7, 0.21, 1, 0.51, NEWS, 11], [0.03, 0.5, 0.22, 0.75, BILL, 13], [0.28, 0.5, 0.47, 0.75, BILL, 11], [0.51, 0.5, 0.735, 0.74, BILL, 9], [0.79, 0.53, 0.99, 0.72, PLAIN, 10], [0.03, 0.76, 0.24, 0.95, PLAIN, 6], [0.28, 0.76, 0.46, 0.97, BILL, 7], [0.52, 0.745, 0.73, 0.995, [[1.05, 0.82, 0.58]], 5], [0.75, 0.755, 0.99, 0.98, PLAIN, 5]];
 
 /** what a season's cutting tables throw out: solid colors, prints on cream, denim, mustard, rust, bottle green (over the picture's own gray) */
 const CLOTH: RGB[] = [[1.5, 0.3, 0.26], [0.42, 0.6, 1.25], [1.7, 1.66, 1.5], [1.65, 1.15, 0.28], [0.3, 0.62, 0.36], [1.45, 0.72, 0.84], [0.34, 0.33, 0.36], [1.2, 0.52, 0.2], [0.5, 0.95, 1.05]];
@@ -274,17 +278,20 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   for (const p of PLACES) {
     const R = seq(strHash(`${p.kind}${'ax' in p ? p.ax + p.az : 'x0' in p ? p.x0 + p.z0 : p.x + p.z}`)), ok = (x: number, z: number) => mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.25) && !KEEP.some(([x0, x1, z0, z1]) => x + ox > x0 && x + ox < x1 && z + oz > z0 && z + oz < z1);
     const bit = (x: number, z: number, lift: number) => { const g = R(), k = g < 0.14 ? 1 : g < 0.42 ? 0 : g < 0.72 ? 2 : 3, t = R() * 6.28, w = 0.1375 * (0.9 + R() * 0.3), c = PAPER[Math.floor(R() * PAPER.length)], v = 0.85 + R() * 0.25, a = R() < 0.5, b = R() < 0.5; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, (k + +a) / 4], [w, (k + +!a) / 4]], [[-w * 2, +b], [w * 2, +!b]], lift, [c[0] * v, c[1] * v, c[2] * v], LAYER.scraps); counts.places = (counts.places ?? 0) + 1; };
+    const leaf = (x: number, z: number) => { let q = R() * 100, i = 0; while (i < LEAVES.length - 1 && (q -= LEAVES[i][5]) > 0) i++; const [u0, v0, u1, v1, tints] = LEAVES[i], t = R() * 6.28, w = (u1 - u0) * 0.6, h = (v1 - v0) * 0.6, c = tints[Math.floor(R() * tints.length)], v = 0.7 + R() * 0.35; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, u0], [w, u1]], [[-h, 1 - v0], [h, 1 - v1]] /* the picture's top row is v 1 */, LIFT * 1.2, [c[0] * v, c[1] * v, c[2] * v], LAYER.handbills); counts.places = (counts.places ?? 0) + 1; };
     if (p.kind === 'stains') for (let k = 0; k < p.n; k++) {
       const a = R() * 6.28, d = Math.pow(R(), 0.7), x = p.x - ox + Math.cos(a) * d * p.rx, z = p.z - oz + Math.sin(a) * d * p.rz, t = R() * 6.28, q = R(), w = 1 + R() * R() * 2.6, v = 0.5 + R() * 0.45; if (!ok(x, z)) continue;
       if (q < 0.45) D.stamp(x, z, Math.cos(t), Math.sin(t), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); else for (const o of [0, 0.3]) { const e = t + o * 5, u = x + o * Math.cos(t), y = z + o * Math.sin(t); if (o === 0 || ok(u, y)) D.stamp(u, y, Math.cos(e), Math.sin(e), w * (1.25 - o), w * (1.25 - o), LIFT * (0.4 + o * 0.4), [v, v * 0.94, v * 0.86], q < 0.85 ? LAYER.stain : LAYER.drips); } // spilled on again and again
       if (R() < 0.6) bit(x + R() - 0.5, z + R() - 0.5, LIFT); counts.places = (counts.places ?? 0) + 1;
     }
     else if (p.kind === 'worn') {
-      const w = p.x1 - p.x0, h = p.z1 - p.z0, many = (each: number) => Math.round((w * h) / each), at = (): V2 => [p.x0 - ox + R() * w, p.z0 - oz + R() * h];
+      if (p.x1 - ox < -half || p.x0 - ox > half || p.z1 - oz < -half || p.z0 - oz > half) continue; const filth = p.filth ?? 1, w = p.x1 - p.x0, h = p.z1 - p.z0, many = (each: number) => Math.round((w * h) / each), at = (): V2 => [p.x0 - ox + R() * w, p.z0 - oz + R() * h];
       for (let k = many(30); k > 0; k--) { const [x, z] = at(), a = 1.52 * (R() < 0.7 ? 1 : 2), b = 1.52 * (R() < 0.8 ? 1 : 2), v = R() < 0.55 ? 1.12 + R() * 0.28 : 0.68 + R() * 0.18, q = R(), t = R() < 0.5; if (ok(x, z) && ok(x - a / 2, z - b / 2) && ok(x + a / 2, z + b / 2)) { D.patch(x, z, t ? 1 : 0, t ? 0 : 1, t ? a : b, t ? b : a, LIFT * 0.4, [v, v * (0.97 + q * 0.03), v * (0.93 + q * 0.06)], R() < 0.7 ? LAYER.patchSawn : LAYER.patchWorn); counts.places = (counts.places ?? 0) + 1; } }
-      for (let k = many(17); k > 0; k--) { const [x, z] = at(), t = R() * 6.28; if (ok(x, z)) D.stamp(x, z, Math.cos(t), Math.sin(t), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); }
-      for (let k = many(22); k > 0; k--) { const [x, z] = at(); bit(x, z, LIFT); }
-      for (let k = Math.max(1, many(420)); k > 0; k--) { const [x, z] = at(), t = (w > h ? 0 : Math.PI / 2) + (R() - 0.5) * 0.35, c = Math.cos(t), s = Math.sin(t), l = 4 + R() * 7, v = 1 + R() * 0.5; // where the show's trucks and the sweeper turn
+      for (let k = many(17 / filth); k > 0; k--) { const [x, z] = at(), t = R() * 6.28; if (ok(x, z)) D.stamp(x, z, Math.cos(t), Math.sin(t), 1.2, 1.2, LIFT * 0.7, [1, 1, 1], LAYER.gum); }
+      if (filth > 1) for (let k = many(26 / filth); k > 0; k--) { const [x, z] = at(), t = R() * 6.28, d = 0.7 + R() * R() * 1.8, v = 0.3 + R() * 0.5; if (ok(x, z)) { D.stamp(x, z, Math.cos(t), Math.sin(t), d, d * (0.5 + R() * 0.5), LIFT * (0.4 + R() * 0.2), [v, v * 0.93, v * 0.84], R() < 0.75 ? LAYER.stain : LAYER.drips); counts.places = (counts.places ?? 0) + 1; } }
+      // papers gather at the wall and the curb, fewer where the feet go
+      for (let k = many(filth > 1 ? 1.7 / filth : 22); k > 0; k--) { let [x, z] = at(); if (filth > 1 && R() < 0.6) { const e = R() * R() * 0.9, s = R() < 0.5; if (w > h) z = (s ? p.z0 + e : p.z1 - e) - oz; else x = (s ? p.x0 + e : p.x1 - e) - ox; } if (filth > 1 && k % 3) leaf(x, z); else bit(x, z, LIFT); }
+      for (let k = filth > 1 ? 0 : Math.max(1, many(420)); k > 0; k--) { const [x, z] = at(), t = (w > h ? 0 : Math.PI / 2) + (R() - 0.5) * 0.35, c = Math.cos(t), s = Math.sin(t), l = 4 + R() * 7, v = 1 + R() * 0.5; // where the show's trucks and the sweeper turn
         for (const o of [-0.8, 0.8]) for (let u = -l / 2; u < l / 2; u += 1.1) { const a = x + c * (u + 0.55) - s * o, b = z + s * (u + 0.55) + c * o; if (ok(a, b)) D.rect(a, b, c, s, [[-0.55, (u + l / 2) / l], [0.55, (u + l / 2 + 1.1) / l]], [[-0.11, 0], [0.11, 1]], LIFT * 0.55, [v, v, v], LAYER.tire); } }
     }
     else if (p.kind === 'damp') for (let k = 0; k < p.n; k++) { const u = (k + R()) / p.n, x = p.ax - ox + (p.bx - p.ax) * u, z = p.az - oz + (p.bz - p.az) * u + (R() - 0.5) * p.w, t = R() * 6.28, d = 1.3 + R() * 1.5, v = 0.3 + R() * 0.3; if (ok(x, z)) { D.stamp(x, z, Math.cos(t), Math.sin(t), d, d * (0.6 + R() * 0.4), LIFT * 0.45, [v, v, v], LAYER.stain); counts.places = (counts.places ?? 0) + 1; } }
