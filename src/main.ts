@@ -34,7 +34,7 @@ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './en
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
-import { frameSide, inFull } from './engine/sceneFrame';
+import { arrivalYaw, frameSide, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
@@ -1752,13 +1752,45 @@ async function main() {
     const key = `${a!.def.id}#${a!.idx}`; if (desk.key !== key) { desk.key = key; desk.at = castStage.deskAt(room); }
     return desk.at && Math.hypot(desk.at.x - player.pos.x, desk.at.z - player.pos.z) < 4 ? desk.at : null;
   };
+  const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider);
+  /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
+  type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
+  const call = { key: '', at: null as { x: number; y: number; z: number } | null, t: 0, who: null as Caller | null };
+  /** the telephone nearest to him in the rooms that are up, on his floor (interiors mark every one: 'payphone') */
+  const phoneBy = (r: number) => {
+    let best: { x: number; y: number; z: number } | null = null, bd = r;
+    for (const L of (interiors as unknown as { live?: Map<string, { matrix: THREE.Matrix4; built: { markers?: { type: string; x: number; y: number; z: number }[] } }> } | null)?.live?.values() ?? []) for (const m of L.built.markers ?? []) {
+      if (m.type !== 'payphone') continue; const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix), d = Math.hypot(v.x - player.pos.x, v.z - player.pos.z); if (Math.abs(v.y - player.pos.y - 0.6) < 1.4 && d < bd) { bd = d; best = { x: v.x, y: v.y, z: v.z }; }
+    }
+    return best;
+  };
+  const onCall = (dt: number) => {
+    const a = missions?.active, o = a?.def.objectives[a.idx], on = !!o && a!.busy && o.type === 'dialogue' && /\bphone\b/i.test(o.text ?? '') && !missions!.scenePartner && !driving?.driving && uiRef.ui?.state === 'play', key = on ? `${a!.def.id}#${a!.idx}` : '';
+    if (key !== call.key) {
+      if (call.who) { call.who.stopAct?.('phone'); call.who.attachProp?.(null, 'hand_r'); call.who = null; }
+      call.key = key; call.t = 0; call.at = on ? phoneBy(6) : null; orbit.calling = !!call.at;
+      if (call.at) { // up to it, on the side he comes from and can stand on: open floor at arm's length
+        const q = call.at, from = Math.atan2(player.pos.x - q.x, player.pos.z - q.z); let to: { x: number; z: number } | null = null;
+        for (const r of [0.6, 0.75, 0.95]) for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6]) {
+          if (to) break; const x = q.x + Math.sin(from + k) * r, z = q.z + Math.cos(from + k) * r, down = physics.ray(x, player.pos.y + 1, z, 0, -1, 0, 1.6, player.collider), dx = x - player.pos.x, dz = z - player.pos.z, L = Math.hypot(dx, dz);
+          if (down !== null && Math.abs(1 - down) < 0.12 && [0.25, -0.25].every((e) => { const g = physics.ray(x + e, player.pos.y + 1, z + e, 0, -1, 0, 1.6, player.collider); return g !== null && Math.abs(1 - g) < 0.12; }) && (L < 0.3 || physics.ray(player.pos.x, player.pos.y + 0.6, player.pos.z, dx / L, 0, dz / L, L, player.collider) === null)) to = { x, z };
+        }
+        if (to && Math.hypot(to.x - player.pos.x, to.z - player.pos.z) > 0.25) player.guideTo([to], 4);
+      }
+    }
+    if (!call.at || call.who) return;
+    if ((call.t += dt) > 0.3 && !player.guided) { const w = body as unknown as Caller; call.who = w; w.act?.('phone'); w.attachProp?.('phone_handset', 'hand_r', RECEIVER.at, RECEIVER.turn); }
+  };
+  /** the receiver in his fist, one end at the ear and the other at the mouth in the 'phone' act (measured on the body, tests/phoneCall.test.ts) */
+  const RECEIVER = { at: [0.022, 0.045, -0.012], turn: [0.3, -0.9, 0.7] } as const;
   const frameSpeaker = (dt: number) => {
-    const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : atDesk(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
+    onCall(dt);
+    const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? castStage.where(who!) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? null; if (!at) return;
-    const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < 0.5 || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
+    const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
     orbit.talking = L < 6; player.heading = turn(player.heading, to, 3);
-    if (orbit.sinceLooked < (at === desk.at && missions?.active?.def.objectives[missions.active.idx]?.type === 'wait' ? 0.4 : 2)) return; // (the wait at the desk is over in two seconds)
+    if (orbit.sinceLooked < (at === call.at || at === desk.at && missions?.active?.def.objectives[missions.active.idx]?.type === 'wait' ? 0.4 : 2)) return; // (the wait at the desk is over in two seconds)
     // far enough round that a man at arm's length stands beside him in the picture and not behind him; on the side, and as far round, as there is
     // room for the lens (against the lobby wall it showed the sofa next to her)
     if (framed.who !== (who ?? 'glance')) { framed.bad.length = 0; framed.tight = 0; }
@@ -1766,7 +1798,7 @@ async function main() {
     framed.tight = orbit.debug.arm < 1.3 && Math.abs(Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw))) < 0.2 ? framed.tight + dt : 0;
     if (framed.tight > 0.6 && framed.bad.length < 5) { framed.bad.push(framed.k); framed.tight = 0; framed.t = 0; }
     if (framed.who !== (who ?? 'glance') || (framed.t -= dt) <= 0) {
-      const best = frameSide((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at, orbit.yaw, framed.bad).k;
+      const best = at === call.at ? phoneSide(aroundHim, player.pos, at).k : frameSide(aroundHim, player.pos, at, orbit.yaw, framed.bad).k;
       Object.assign(framed, { who: who ?? 'glance', t: framed.bad.length ? 1e9 : 2, k: best });
     }
     const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.12) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8);
@@ -1779,7 +1811,7 @@ async function main() {
     if (driving?.driving) return;
     if (!sim?.occupants.length || !insideWhere) return;
     if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
-    const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || a.busy));
+    const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || o?.type === 'wait' || a.busy)); // (a wait: the clerk's 'Room's nine dollars' was still up while the stick-up man had his gun on Teddy)
     if (!l) return;
     const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean; emotion?: string }): Promise<void> } | undefined;
     if (A?.say) void A.say(l.speaker, l.text, l.at, { subtitle: false, emotion: l.emotion }).catch(() => undefined);
@@ -1805,7 +1837,7 @@ async function main() {
       return ins ? elevatorBanks(interiors, ins.interiorId, (f) => !!(narrativeState.flags as Record<string, unknown>)[f]) : [];
     },
     player: () => player.pos,
-    teleport: (x, y, z, h) => { player.teleport(x, y, z, h); orbit.snap(player.pos, h); },
+    teleport: (x, y, z, h) => { player.teleport(x, y, z, h); orbit.snap(player.pos, arrivalYaw(aroundHim, player.pos, h)); }, // (he came out with the car's doors at his back, the lens in his neck: he was not in his own picture)
     freeze: (f) => { elevFrozen = f; },
     fade: (a) => { elevFade.style.opacity = String(a); },
     choose: (prompt, choices) => new Promise((resolve) => uiEvents.emit('choices', { prompt, choices, resolve })),

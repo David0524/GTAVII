@@ -36,3 +36,10 @@ test('who is in the way: a man on his feet is, one who is down is not', () => {
   const a = [...r.g.ai.agents.values()][0]; const p = r.g.actors.get(r.g.player!.id)!.pos(); a.pos = [p[0] + 1, p[1], p[2]];
   assert.equal(r.g.inTheWay().length, 1); a.knockedOut = true; assert.equal(r.g.inTheWay().length, 0); a.knockedOut = false; a.pos[1] = p[1] + 4; assert.equal(r.g.inTheWay().length, 0);
 });
+
+test('with a man on him there is no telephone and no stranger to talk to, and a booth on the street is none for the floor above', () => {
+  const r = rig('char.teddy_arce', { armed: false }), p = r.g.actors.get(r.g.player!.id)!.pos(); r.g.addReportPoint({ id: 'booth', kind: 'payphone', x: p[0] + 1, z: p[2], broken: false });
+  assert.equal(r.g.contextAction()?.kind, 'usePhone');
+  r.g.beginCombatObjective({ id: 'o', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [2, 0, 0]); r.step(0.5);
+  assert.notEqual(r.g.contextAction()?.kind, 'usePhone'); for (const a of r.g.ai.agents.values()) a.knockedOut = true; r.step(0.1); assert.equal(r.g.contextAction()?.kind, 'usePhone', 'when it is over');
+});
