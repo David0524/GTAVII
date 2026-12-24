@@ -49,7 +49,7 @@ export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; lo
   die: { clip: 'Death01', layer: 'full' }, sit: { clip: 'Sitting_Idle_Loop', layer: 'full', loop: true }, sit_talk: { clip: 'Sitting_Talking_Loop', layer: 'full', loop: true },
   interact: { clip: 'Interact', layer: 'upper' }, pickup: { clip: 'PickUp_Table', layer: 'full' }, phone: { clip: 'Idle_TalkingPhone_Loop', layer: 'upper', loop: true },
   nod: { clip: 'Yes', layer: 'upper' }, shake_head: { clip: 'Idle_No_Loop', layer: 'upper' }, fold_arms: { clip: 'Idle_FoldArms_Loop', layer: 'upper', loop: true },
-  drink: { clip: 'Consume', layer: 'upper' }, push_cart: { clip: 'Push_Loop', layer: 'full', loop: true }, carry: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true },
+  drink: { clip: 'Consume', layer: 'upper' }, push_cart: { clip: 'Push_Loop', layer: 'full', loop: true }, push_rack: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true }, carry: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true },
   drive: { clip: 'Driving_Loop', layer: 'full', loop: true }, kneel_fix: { clip: 'Fixing_Kneeling', layer: 'full', loop: true }, throw: { clip: 'OverhandThrow', layer: 'upper' },
   wave_off: { clip: 'wave_off', layer: 'upper', loop: true }, hands_up: { clip: 'hands_up', layer: 'upper', loop: true }, flag_down: { clip: 'flag_down', layer: 'upper', loop: true }, block_impact: { clip: 'block_impact', layer: 'upper' }, disarm: { clip: 'disarm_body', layer: 'full' }, disarmed: { clip: 'disarmed_body', layer: 'full' }, wave_off_bullhorn: { clip: 'wave_off_bullhorn', layer: 'upper', loop: true },
   // street vendors (sim triggers: docs/SIM_PROGRESS.md "Street vendors")

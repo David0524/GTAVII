@@ -1504,6 +1504,13 @@ export class Gameplay {
   coverState() { const c = this.pc.cover; if (!c) return null; return { height: c.height === 'high' ? 'high' as const : 'low' as const, side: c.edge === -1 ? 'left' as const : 'right' as const, peek: this.pc.peek, blind: this.pc.blind, point: c.id, normal: [c.nx, c.nz] as [number, number] }; }
   setBlindFire(on: boolean) { this.pc.blind = on; }
   surrender(on: boolean) { this.pc.surrendered = on; }
+  /** A job's load in his hands (engine/Burden.ts): a rack counts as a crate, no sprint and no fence. False: he has let go of it, for a fight or a body. */
+  storyLoad(kind: 'bag' | 'crate' | null): boolean {
+    const p = this.player?.position(), ok = !!kind && !!p && !this.fightOn(p) && this.pc.carrying !== 'body' && !this.pc.vehicle && !this.pc.cuffed;
+    const now = ok ? kind : null; if (now !== this.loaded) { if (this.pc.carrying === (this.loaded ?? 'none') || (now && this.pc.carrying === 'none')) this.pc.carrying = now ?? 'none'; this.loaded = now; }
+    return ok;
+  }
+  private loaded: 'bag' | 'crate' | null = null;
   setContext(c: Partial<Pick<PlayerCombatState, 'vehicle' | 'indoors' | 'subway' | 'atHome' | 'device' | 'assist' | 'speed' | 'sprinting' | 'tempF' | 'raining' | 'unlimitedSprint' | 'vehicleYaw' | 'crouch' | 'indoorsPublic' | 'hiding' | 'alley' | 'fireMode' | 'gyro' | 'carrying' | 'cuffed'>>) { if (c.crouch) this.teach.did('crouch'); Object.assign(this.pc, c); if (c.gyro) this.pc.assist = 'off'; }
   /** Take the gun and rounds off a downed enemy within reach. Guns come in random condition and tier. */
   loot(): { weapon: string | null; rounds: number } | null {
