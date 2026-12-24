@@ -801,6 +801,13 @@ function at(name: string, type: 'float' | 'vec2' | 'vec3'): any {
 const VEH_MERGE = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmerge') !== '0'; } catch { return true; } })();
 /** High and Ultra: paint and glass of the traffic's near level mirror the street panorama as the close cars do (`?vehmirror=0` for the painted-on one). */
 const MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmirror') !== '0'; } catch { return true; } })();
+/**
+ * One of two looks per pixel, `k` 0 or 1 over a whole triangle: a branch, so a pixel pays for its own look only. As a
+ * mix every pixel of the merged mesh ran paint, trim and lamps, about 11 noises and 5 texture reads against 4 and none
+ * before the merge. Same picture (texture gradients hold: a triangle never straddles). `?vehbranch=0` mixes as before.
+ */
+const BRANCH = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehbranch') !== '0'; } catch { return true; } })();
+const pick = (off: any, on: any, k: any): any => (BRANCH ? select(k.greaterThan(0.5), on, off) : mix(off, on, k)); // eslint-disable-line @typescript-eslint/no-explicit-any
 function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false): THREE.Material {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   PACKED = true;
@@ -811,11 +818,11 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false): THREE.M
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.4, metalness: 0.1 });
   const seg: any = at('seg', 'float');
   const isF: any = (step(float(0.5), seg) as any).mul(step(seg, float(1.5))), isL: any = step(float(1.5), seg);
-  m.colorNode = mix(mix(a.colorNode, f.colorNode, isF), vec3(0, 0, 0), isL);
-  m.roughnessNode = mix(mix(a.roughnessNode, f.roughnessNode, isF), float(0.2), isL);
-  m.metalnessNode = mix(mix(a.metalnessNode, f.metalnessNode, isF), float(0), isL);
+  m.colorNode = pick(pick(a.colorNode, f.colorNode, isF), vec3(0, 0, 0), isL);
+  m.roughnessNode = pick(pick(a.roughnessNode, f.roughnessNode, isF), float(0.2), isL);
+  m.metalnessNode = pick(pick(a.metalnessNode, f.metalnessNode, isF), float(0), isL);
   m.aoNode = lod1AO();
-  let glow: any = (f.emissiveNode as any).mul(isF);
+  let glow: any = pick(vec3(0, 0, 0), f.emissiveNode, isF);
   if (mirrored) {
     // one read for both: paint under its lacquer (duller with dirt and age; vinyl has none; truck enamel a fifth), glass sharp.
     // The weights are the close cars' (gen/materials)
@@ -825,7 +832,7 @@ function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false): THREE.M
     const seen: any = streetMirror(mix(up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).add(gl));
     if (seen) glow = glow.add(seen);
   }
-  m.emissiveNode = mix(glow, l.colorNode, isL);
+  m.emissiveNode = pick(glow, l.colorNode, isL);
   const fa: any = attribute('instFade', 'float');
   (m as any).maskNode = (interleavedGradientNoise(screenCoordinate.xy) as any).lessThan(mix(fa.max(0), fa.abs(), isL.mul(movingU)));
   if (INST) (m as any).positionNode = carPosition;
@@ -1059,7 +1066,7 @@ function skinned(col: any, half: boolean): any {
   const onSide: any = van.max(step(float(BOX_UV[1] - 0.002), uv.y)).mul(step(float(0.5), lay));
   const t: any = texture(skinAtlas(half, (g) => rollDoor(g, seeded(5))), vec2(mix(uv.x, moved, onSide), uv.y).clamp(0.001, 0.999));
   const inside: any = (step(float(x0), uv.x) as any).mul(step(uv.x, float(x1))).mul(step(float(y0), uv.y)).mul(step(uv.y, float(y1)));
-  return mix(col, t.rgb, t.a.mul(step(float(-0.5), vb.x)).mul(mix(float(1), inside, van)));
+  return pick(col, mix(col, t.rgb, t.a.mul(step(float(-0.5), vb.x)).mul(mix(float(1), inside, van))), step(float(-0.5), vb.x));
 }
 /** A van's lettering on its own paint: the fleet atlas's slot, in cream on dark paint as gen/decals draws it. */
 function vanLetters(col: any, luma: any, half: boolean): any {
@@ -1068,7 +1075,7 @@ function vanLetters(col: any, luma: any, half: boolean): any {
   const on: any = (step(float(0), u.x) as any).mul(step(u.x, float(1))).mul(step(float(0), u.y)).mul(step(u.y, float(1))).mul(step(float(-0.5), li));
   const t: any = texture(fleetAtlas(half), vec2(u.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(u.y.clamp(0.01, 0.99)) as any).div(N)));
   const cream: any = mix(vec3(0.82, 0.74, 0.51), vec3(0.01, 0.009, 0.006), step(float(0.5), t.g));
-  return mix(col, mix(t.rgb, cream, step(luma, float(DARK_PAINT))), t.a.mul(on));
+  return pick(col, mix(col, mix(t.rgb, cream, step(luma, float(DARK_PAINT))), t.a.mul(on)), step(float(VAN_U - 0.5), vb.x));
 }
 
 function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
@@ -1095,7 +1102,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const rib: any = (smoothstep(float(0.06), float(0.0), rf) as any).add(smoothstep(float(0.94), float(1.0), rf));
   const ribLit: any = (smoothstep(float(0.06), float(0.1), rf) as any).mul(smoothstep(float(0.16), float(0.1), rf));
   const ribK: any = mix(float(1), float(1).sub(rib.mul(0.45)).add(ribLit.mul(0.12)), side);
-  const base: any = mix((attribute('color', 'vec3') as any).mul(mix(float(1), woodTint, wood)).mul(ribK), vec3(0.42, 0.42, 0.4), bars);
+  const base: any = mix((attribute('color', 'vec3') as any).mul(pick(float(1), woodTint, wood)).mul(ribK), vec3(0.42, 0.42, 0.4), bars);
   // a box truck's fleet livery from the shared atlas: 'livUV' maps the box-side panel onto the LOD0 decal's rect
   // (outside it, or on any other part, it is -1), 'instLivery' picks the slot (-1 none); canvas rows run top-down
   const lu: any = at('livUV', 'vec2'), li: any = liveryOf(at('instLivery', 'float'));
@@ -1139,8 +1146,8 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const tr: any = (vec2(lu.x.sub(TIRE_UV), lu.y.sub(TIRE_UV)) as any).length();
   const ring: any = (smoothstep(float(0.64), float(0.67), tr) as any).mul(smoothstep(float(0.9), float(0.87), tr)).mul(rubber)
     .mul(step(float(0.3), (nrmC().x as any).mul(p.x.sign()))).mul(step(li, float(-1.5)));
-  const body: any = mix(roadGrime(mix(base, vec3(0.62, 0.6, 0.56), ring).mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
-  m.colorNode = believable(skinned(mix(body, lt.rgb, lt.a.mul(inR)), halfAtlas)); // the box truck's load box (paint2) and its doors
+  const body: any = pick(roadGrime(mix(base, vec3(0.62, 0.6, 0.56), ring).mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
+  m.colorNode = believable(skinned(pick(body, mix(body, lt.rgb, lt.a.mul(inR)), step(float(0), lu.x).mul(step(lu.x, float(1.01)))), halfAtlas)); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2).add(rubber.mul(0.28));
   // a cab's roof sign lit from inside (the merged mesh carries the instance's sign color; ?vehmerge=0 keeps it unlit)
   if (PACKED) {
