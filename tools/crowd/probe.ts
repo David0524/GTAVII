@@ -161,6 +161,18 @@ async function main() {
       info[which + cm].drawsSeen = [...D]; info[which + cm].trisSeen = [...TR]; TR.sort((a, b) => a - b); info[which + cm].trisMedian = TR[TR.length >> 1]; D.sort((a, b) => a - b); info[which + cm].drawsMedian = D[D.length >> 1];
       console.log(quality, which + cm, 'draws (median)', D[D.length >> 1], JSON.stringify(D), 'tris (median)', TR[TR.length >> 1], JSON.stringify(TR.map((t) => +(t / 1e6).toFixed(2))), 'shadow bodies', info[which + cm].crowd.shadowShapes, info[which + cm].crowd.shadowTris, 'crowd mid', info[which + cm].crowd.mid, 'instDraws', info[which + cm].crowd.instDraws, 'midTris', info[which + cm].crowd.midTris, 'shadowDraws', info[which + cm].crowd.shadowDraws, 'shapes', info[which + cm].crowd.batchShapes, 'cpu', info[which + cm].crowd.cpuMs.toFixed(2));
     }
+      // nobody goes missing: the same moment without the crowd. Whoever changes the picture with the old bodies must change it with the new ones
+      if (args.includes('--ab') && !args.includes('--newonly')) {
+        await page.evaluate(() => { (window as any).__T74.scene.traverse((o: any) => { if (o.userData?.crowd) { o.visible = false; (window as any).__hid = o; } }); }); await frames(wgpu ? 3 : 8); await snap(path.join(out, `${quality}_none${cm}.png`));
+        await page.evaluate(() => { (window as any).__hid.visible = true; });
+        const names = args.includes('--shadowab') ? ['full', 'new'] : ['old', 'new'], b64 = (n: string) => fs.readFileSync(path.join(out, `${quality}_${n}${cm}.png`)).toString('base64');
+        const gone = await page.evaluate(async ([none, a, b, people]: any) => {
+          const px = async (s: string) => { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + s)).blob()), c = new OffscreenCanvas(im.width, im.height), x = c.getContext('2d')!; x.drawImage(im, 0, 0); return x.getImageData(0, 0, im.width, im.height); };
+          const [N, A, B] = [await px(none), await px(a), await px(b)], share = (I: ImageData, p: any) => { const h = (p.y1 - p.y0) * N.height, cx = p.x * N.width, x0 = Math.max(0, Math.round(cx - h * 0.1)), x1 = Math.min(N.width, Math.round(cx + h * 0.1) + 1), y0 = Math.max(0, Math.round(p.y0 * N.height)), y1 = Math.min(N.height, Math.round(p.y1 * N.height)); let n = 0, t = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = (y * N.width + x) * 4; t++; if (Math.abs(I.data[k] - N.data[k]) + Math.abs(I.data[k + 1] - N.data[k + 1]) + Math.abs(I.data[k + 2] - N.data[k + 2]) > 24) n++; } return t ? n / t : 0; };
+          const seen = people.filter((p: any) => p.x > 0.01 && p.x < 0.99).map((p: any) => ({ id: p.id, d: p.d, seed: p.seed, old: +share(A, p).toFixed(2), now: +share(B, p).toFixed(2) })); return { looked: people.length, seen: seen.filter((p: any) => p.old > 0.15).length, missing: seen.filter((p: any) => p.old > 0.15 && p.now < 0.4 * p.old) };
+        }, [b64('none'), b64(names[0]), b64(names[1]), info['new' + cm].people]); info['missing' + cm] = gone; const c0 = info[names[0] + cm].crowd, c1 = info['new' + cm].crowd;
+        console.log(quality, 'camera', cm || 'a', `people within 45 m in view ${gone.looked}, visible with ${names[0]} bodies ${gone.seen}, missing with new ones ${gone.missing.length}`, JSON.stringify(gone.missing), `| drawn mid/far/near/culled/overflow ${[c0, c1].map((c: any) => [c.mid, c.far, c.near, c.culled, c.overflow].join('/')).join(' -> ')}`);
+      }
     }
     await gpuReport();
     fs.writeFileSync(path.join(out, `${quality}_ab.json`), JSON.stringify({ url: q.toString(), info, logs: logs.slice(0, 60) })); console.log(logs.filter((l) => !/GL Driver|deprec|renamed|removed/.test(l)).slice(0, 10).join('\n')); await browser.close(); process.exit(0);
