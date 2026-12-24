@@ -124,7 +124,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null 
     if (!same) {
       if (o.in) { const x = await goOut(); if (!x.ok) return x; note += x.note ?? ''; }
       const door = await ev((r) => { const w = window.__T74.missions.where(r); return w ? { x: w.x, z: w.z } : null; }, ref); if (!door) return { ok: false, why: 'no door known' };
-      const w = await walkTo(door, { radius: 1.1, ...opts }); path += w.path ?? 0; s += w.s ?? 0; if (!w.ok) return { ...w, why: `to the door: ${w.why}` };
+      const w = await walkTo(door, { radius: 1.1, ...opts }); path += w.path ?? 0; s += w.s ?? 0; if (!w.ok) return { ...w, why: `to the door: ${w.why}` }; if (w.early) return { ok: true, early: true, path, s, note: 'dropped, the step was over; ' };
       let act = null; for (let i = 0; i < 8 && act !== 'door'; i++) { act = await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null); if (act !== 'door') await sleep(500); }
       const label = await ev(() => window.__T74.gameplay.g.contextAction()?.label ?? null); await tap('KeyE'); for (let i = 0; i < 16 && !(await where()).in; i++) await sleep(500);
       if (!(await where()).in) { const inn = await ev((id) => window.__T74.interiors.streetDoors(id)[0] ?? null, parent); if (inn) await walkTo({ x: inn.x, z: inn.z }, { radius: 0.6, budget: 25, run: false, route: false }); }

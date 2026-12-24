@@ -151,10 +151,14 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     // the game's clock stands: a card or a screen has come up while he walked, and a player would see it and answer it
     stopped: async (why) => { const s = await ev(() => ({ screen: window.__T74.screen, elevator: window.__T74.elevators?.state ?? null, active: window.__T74.player.active, shown: [...document.querySelectorAll('[class*=u-],[class*=ts-]')].filter((e) => e.children.length < 3 && e.textContent.trim() && e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0').map((e) => e.textContent.trim().slice(0, 60)).slice(0, 14) })); console.log(`[${el()}s] CLOCK STANDS while he walks (${why}): ${JSON.stringify(s)}`); await shot('the clock stands'); await modals(); } });
   /** on the way to a step's place: by his own legs or the cab where he plays, else (or when that fails) by a jump that is written down */
+  let errand = null;
   const travel = async (at, room, off, radius, stop, run = true) => {
     if (PLAY) {
+      // the errand is dropped when somebody else has taken the lead since this step was read, or the job is lost (M26: Delphine was walked to Teddy's hotel)
+      const over = async () => { const q = await state(); return (await ev(() => { const m = window.__T74.missions; return !!m.lastFailed && !m.active; })) === true || (!!errand && q.idx !== errand.idx && !!q.lead && q.lead !== errand.lead); };
+      if (await over()) return 'nothing to walk to, the step was over; ';
       const w = await L.where(); let r, how = '';
-      if (room) { r = await L.goIn(room, { stop: async () => (await ev(() => { const m = window.__T74.missions; return !!m.lastFailed && !m.active; })) === true }); how = 'WALKED in'; }
+      if (room) { r = await L.goIn(room, { stop: over }); how = 'WALKED in'; }
       else if (w.car) { const keys = (process.env.BOT_KEYS ?? '').split(',').includes((await state()).id); r = await L[keys ? 'driveKeys' : 'drive']({ x: at[0], z: at[1] }, { radius: Math.max(5, radius - 3), stop }); how = keys ? `DRIVEN with the keys (backed out ${r.backs ?? 0} times)` : 'AI-DRIVEN'; }
       else if (w.in && /subway|local|train/i.test((await state()).hud ?? '') && (await ev(() => window.__T74.gameplay.g.contextAction()?.label ?? '')) === 'Take the train') {
         // off the platform by train: E, and the stop nearest to where he is going, from the game's own list
@@ -232,7 +236,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
       if (process.env.BOT_AT) { const w = await ev(([mid, at]) => { const m = window.__T74.missions, d = m.active.def, i = d.objectives.findIndex((o) => o.id === at), prev = d.objectives[i - 1]; m.begin(d, i); const q = prev && m.where(prev.route?.at(-1) ?? prev.to ?? prev.at ?? prev.marker ?? prev.place ?? ''); return q ? [q.x, q.z] : null; }, [id, process.env.BOT_AT]); if (Array.isArray(w)) await jump(w); await sleep(4000); await step(`M${num}.${process.env.BOT_AT} started here`, true, 'JUMPED: BOT_AT, not a played mission'); s = await state(); }
       const tries = {}; let end = null, quitDone = false, lastIdx = null, idled = false;
       while (Date.now() < deadline) {
-        s = await state();
+        s = await state(); errand = s && { idx: s.idx, lead: s.lead };
         // a step that was over before he could do anything in it is a fault of the story (M5's escape was won as it began, and the record said nothing)
         { const O = await ev((mid) => window.__T74.missions.missions.get(mid)?.objectives.map((o) => [o.id, o.type, o.text]) ?? [], id), now = s.mission === id ? s.idx : String((await ev((mid) => window.__T74.missions.host.state().missions[mid], id))).startsWith('done') ? O.length : -1;
           if (lastIdx !== null && now > lastIdx + 1) for (let k = lastIdx + 1; k < now; k++) if (!['switch_to', 'wait'].includes(O[k]?.[1]) && !rows.some((q) => q.step.startsWith(`M${num}.${O[k][0]} `))) await step(`M${num}.${O[k][0]} ${O[k][1]}: ${O[k][2] ?? ''}`, false, 'OVER BEFORE HE COULD PLAY IT'); if (now >= 0) lastIdx = now; }
