@@ -192,3 +192,29 @@ export function phonograph(k: Kit, f: Fr) {
     k.quad(at2(-0.375, 0, 0.012), dir(0.75, 0, 0), dir(0, 0.34, 0.268), n, M.glass, { glass: true, tess: 99 }); for (const sx of [-1, 1]) k.tube(at2(sx * 0.378, -0.02, 0.01), at2(sx * 0.378, 1.03, 0.01), 0.011, CH, 7); k.tube(at2(-0.378, 1.02, 0.01), at2(0.378, 1.02, 0.01), 0.011, CH, 7); k.tube(at2(-0.378, -0.02, 0.012), at2(0.378, -0.02, 0.012), 0.012, CH, 7); }
   bb(-0.4, 0.97, 0.0, 0.4, 1.33, 0.3, WOOD, 0.012, { occlude: true }); bb(-0.405, 1.325, -0.01, 0.405, 1.36, 0.3, CH, 0.012);
 }
+
+/** A hand extinguisher on its wall bracket (floor y 0, wall behind at local +z = 0): domed red shell, valve and lever, hose and horn, rating label, inspection tag */
+export function extinguisher(k: Kit, f: Fr) {
+  const p = (x: number, y: number, z: number): V3 => { const [wx, wz] = at(f, x, z); return [wx, y, wz]; }, bb = boxes(k, f), RED = tint(M.paintRed, '#a31f18', { wear: 0.5 }), BLK = tint(M.black, '#1b1916'), CH = tint(M.chrome, '#b0a998'), [cx, cz] = at(f, 0, -0.105);
+  const ring = (r: number, y: number): V3[] => Array.from({ length: 20 }, (_, j) => { const a = (j / 20) * Math.PI * 2; return [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]; });
+  k.loft([[0.066, 0.85], [0.078, 0.858], [0.079, 0.87], [0.079, 1.27], [0.074, 1.3], [0.058, 1.327], [0.034, 1.343], [0.022, 1.347]].map(([r, y]) => ring(r, y)), RED, { metres: true, flip: true });
+  k.cyl(cx, 1.34, cz, 0.021, 0.035, CH, 12); bb(-0.022, 1.37, -0.13, 0.022, 1.405, -0.08, CH, 0.006); bb(-0.012, 1.405, -0.2, 0.012, 1.417, -0.075, BLK, 0.004); bb(-0.011, 1.38, -0.19, 0.011, 1.389, -0.12, BLK, 0.003); k.tube(p(-0.02, 1.397, -0.1), p(0.03, 1.397, -0.1), 0.0025, CH, 5);
+  const H: V3[] = [[0.02, 1.385, -0.105], [0.075, 1.375, -0.11], [0.105, 1.32, -0.115], [0.108, 1.2, -0.118], [0.104, 1.08, -0.12], [0.098, 1.02, -0.122]]; for (let i = 0; i + 1 < H.length; i++) k.tube(p(...H[i]), p(...H[i + 1]), 0.0085, BLK, 8); k.tube(p(0.098, 1.03, -0.122), p(0.092, 0.9, -0.126), 0.016, BLK, 10);
+  bb(-0.095, 1.21, -0.115, 0.095, 1.235, -0.003, tint(M.steel, '#77756b'), 0.003); bb(-0.03, 1.02, -0.012, 0.03, 1.3, 0, tint(M.steel, '#77756b'), 0.003);
+  // the label wraps the front third; the tag hangs on a wire from the valve
+  { const n = 6, A = (i: number) => -0.62 + (1.24 * i) / n; for (const [y0, y1, m] of [[1.0, 1.17, tint(M.paper, '#d9cfae')], [1.135, 1.16, BLK], [1.01, 1.03, tint(M.paper, '#8c2a20')]] as [number, number, Mat][]) for (let i = 0; i < n; i++) { const r = m === BLK || y1 < 1.05 ? 0.0806 : 0.0799, a = p(Math.sin(A(i)) * r, y0, -0.105 - Math.cos(A(i)) * r), b = p(Math.sin(A(i + 1)) * r, y0, -0.105 - Math.cos(A(i + 1)) * r), mid = p(Math.sin((A(i) + A(i + 1)) / 2), 0, -Math.cos((A(i) + A(i + 1)) / 2)), o = p(0, 0, 0); k.quad(a, [b[0] - a[0], 0, b[2] - a[2]], [0, y1 - y0, 0], [mid[0] - o[0], 0, mid[2] - o[2]], m, { tess: 99 }); } }
+  k.tube(p(-0.018, 1.38, -0.12), p(-0.05, 1.33, -0.175), 0.0012, CH, 4); bb(-0.075, 1.235, -0.181, -0.03, 1.33, -0.179, tint(M.paper, '#e0c98a'), 0.0005);
+}
+
+/** Two sliding hoistway doors of the 1920s in a molded metal frame: sunk panels, a bead round each, a worn sill, the call plate and the floor lamp over them */
+export function hoistwayDoors(k: Kit, f: Fr, w: number, h: number, mat: Mat, indicator: boolean, frame: Mat) {
+  const bb = boxes(k, f), p = (x: number, y: number, z: number): V3 => { const [wx, wz] = at(f, x, z); return [wx, y, wz]; }, deep = dark(mat, 0.6), bead = tint(mat, mat.c.map((q) => Math.min(1, q * 1.35)) as [number, number, number]), BR = tint(M.chrome, '#a8864a');
+  bb(-w / 2 - 0.15, 0, -0.05, w / 2 + 0.15, h + 0.18, 0, frame, 0.008); for (const s of [-1, 1]) bb(s * (w / 2 + 0.035) - 0.03, 0, -0.078, s * (w / 2 + 0.035) + 0.03, h + 0.05, -0.045, mat, 0.012); bb(-w / 2 - 0.065, h, -0.078, w / 2 + 0.065, h + 0.06, -0.045, mat, 0.012);
+  for (const s of [-1, 1]) { const x0 = s < 0 ? -w / 2 : 0.003, x1 = s < 0 ? -0.001 : w / 2, m = 0.085; bb(x0, 0.006, -0.06, x1, h, -0.05, mat, 0.003);
+    for (const [a, b] of [[0.14, h * 0.4], [h * 0.4 + 0.1, h - 0.13]]) { bb(x0 + m, a, -0.0625, x1 - m, b, -0.0595, deep, 0.001); bb(x0 + m + 0.035, a + 0.035, -0.066, x1 - m - 0.035, b - 0.035, -0.061, mat, 0.004);
+      for (const [xa, ya, xb, yb] of [[x0 + m, a, x1 - m, a], [x0 + m, b, x1 - m, b], [x0 + m, a, x0 + m, b], [x1 - m, a, x1 - m, b]]) k.tube(p(xa, ya, -0.0625), p(xb, yb, -0.0625), 0.006, bead, 6); }
+    bb(x0 + 0.004, 0.012, -0.0625, x1 - 0.004, 0.1, -0.059, BR, 0.001); }
+  k.tube(p(0.001, 0.01, -0.0605), p(0.001, h, -0.0605), 0.0035, tint(M.black, '#1a1712'), 4); bb(-w / 2 - 0.02, 0, -0.13, w / 2 + 0.02, 0.008, -0.05, tint(M.chrome, '#8a8272', { wear: 0.8 }), 0.002); for (const z of [-0.075, -0.095, -0.115]) bb(-w / 2, 0.0078, z - 0.003, w / 2, 0.0092, z + 0.003, deep, 0.0004);
+  if (indicator) { bb(-0.35, h + 0.22, -0.045, 0.35, h + 0.4, 0.02, BR, 0.01); bb(-0.3, h + 0.25, -0.05, 0.3, h + 0.37, -0.043, tint(M.bulb, '#ffb060', { e: 0.8 }), 0.003); for (const x of [-0.1, 0.1]) bb(x - 0.005, h + 0.25, -0.054, x + 0.005, h + 0.37, -0.046, BR, 0.001); }
+  bb(w / 2 + 0.235, 1.02, -0.035, w / 2 + 0.345, 1.28, 0.02, BR, 0.006); for (const y of [1.19, 1.11]) { k.tube(p(w / 2 + 0.29, y, -0.034), p(w / 2 + 0.29, y, -0.044), 0.017, tint(M.black, '#1d1a16'), 14); k.tube(p(w / 2 + 0.29, y, -0.044), p(w / 2 + 0.29, y, -0.047), 0.011, tint(M.enamelWhite, '#d6cdb2'), 12); }
+}

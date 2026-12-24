@@ -237,7 +237,7 @@ export function genCorwin(c: GenCtx) {
     // v3 (ref 552647: the one strong pool is the lit table): a green enamel pendant low over it, its tight pool on the top
     k.cyl(tx, 1.86, tz, 0.006, H - 1.86, M.black, 4, { top: false }); k.cyl(tx, 1.7, tz, 0.26, 0.16, tint(M.enamelWhite, '#2e5a3a'), 16, { r1: 0.05 });
     k.cyl(tx, 1.69, tz, 0.24, 0.006, tint(M.bulb, '#ffe0a8', { e: 1.6 }), 16);
-    k.light(tx, 1.62, tz, P.TUNGSTEN, 4.0, 'shade', undefined, 3, true);
+    k.light(tx, 1.62, tz, P.TUNGSTEN, 1.9, 'shade', undefined, 3, true);
     chair(tx + 0.62, tz, -1, 0); chair(tx, tz - 0.68, 0, 1);
     k.slot('resident_tenant', tx + 0.62, 0, tz, -Math.PI / 2, { pose: 'sit', seat: 0.46, tag: 'reading', prio: 2 });
     // step 4: the residents' cork board over the table (ref 552647's papered wall): a framed board, notices pinned askew
@@ -428,6 +428,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
       k.at(y0, () => {
         if (kind === 0) P.radiator(k, { x: gx, z: wz + side * 0.12, yaw }, Math.min(1.0, g1 - g0 - 0.2));
         else if (kind === 2) { k.box(gx - 0.3, 1.0, Math.min(fz, fz + side * 0.2), gx + 0.3, 1.8, Math.max(fz, fz + side * 0.2), tint(M.paintRed, '#a82a20'), { occlude: false }); k.box(gx - 0.26, 1.04, Math.min(wz + side * 0.22, wz + side * 0.225), gx + 0.26, 1.76, Math.max(wz + side * 0.22, wz + side * 0.225), tint(M.glass, '#c8d0c8'), { glass: true, occlude: false }); k.tube([gx, 1.4, wz + side * 0.05], [gx, 1.4, wz + side * 0.18], 0.2, tint(M.paintRed, '#c8b890'), 14); }
+        else if (kind === 3 && !k.low) S70.extinguisher(k, { x: gx, z: wz, yaw });
         else if (kind === 3) { k.cyl(gx, 0.85, wz + side * 0.1, 0.08, 0.48, tint(M.paintRed, '#b02018'), 10); k.cyl(gx, 1.33, wz + side * 0.1, 0.03, 0.08, M.black, 6); k.box(gx - 0.05, 1.1, Math.min(fz, fz + side * 0.02), gx + 0.05, 1.2, Math.max(fz, fz + side * 0.02), M.steel, { occlude: false }); }
         else if (kind === 4) { k.cyl(gx, 0, wz + side * 0.25, 0.13, 0.04, M.steel, 10); k.cyl(gx, 0.04, wz + side * 0.25, 0.04, 0.6, M.steel, 8); k.cyl(gx, 0.64, wz + side * 0.25, 0.14, 0.05, M.steel, 12, { r1: 0.11 }); }
         else if (kind === 5) P.foldingChair(k, { x: gx, z: wz + side * 0.35, yaw });

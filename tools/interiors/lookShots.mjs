@@ -33,7 +33,7 @@ try {
         let room = 0, roomTris = 0; const undo = [], by = {}; t.scene.traverse((m) => { if (!m.isMesh) return; let g = m; while (g && !/^interior/.test(g.name)) g = g.parent; if (!g) return; const f = m.onAfterRender; undo.push([m, f]);
           m.onAfterRender = function (...a) { room++; const w = `${g.name}/${m.name || m.parent.name || m.material.type}`; by[w] = (by[w] ?? 0) + 1; const e = m.geometry, n = Math.min(e.drawRange.count, e.index?.count ?? e.attributes.position.count); roomTris += n / 3; return f?.apply(this, a); }; });
         await new Promise((q) => requestAnimationFrame(q)); await new Promise((q) => requestAnimationFrame(q)); room = roomTris = 0; for (const q in by) delete by[q]; await new Promise((q) => requestAnimationFrame(q)); const r = [room, Math.round(roomTris)]; for (const [m, f] of undo) m.onAfterRender = f;
-        const i = t.renderer.info.render; return { frames: n, roomDraws: r[0], roomTris: r[1], ...(wantList ? { by } : {}), draws: i.drawCalls, tris: i.triangles, backend: t.backend };
+        const i = t.renderer.info.render; return { frames: n, roomDraws: r[0], roomTris: r[1], ...(wantList ? { by } : {}), draws: i.drawCalls, tris: i.triangles, backend: t.backend, ...(window.__roomPeople ? { people: window.__roomPeople } : {}) };
       }, [world(c), +opt('settle', '4000'), A.includes('--list')]);
       const f = path.join(out, `${c.name}_${time.replace(':', '')}_${gpu}.png`);
       if (gpu === 'webgpu') fs.writeFileSync(f, Buffer.from(await page.evaluate(() => window.__wgpu.readCanvas()), 'base64')); else await page.screenshot({ path: f });
