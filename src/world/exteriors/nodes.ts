@@ -388,15 +388,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const glassOut: N = isShop ? interior : mix(interior, refl, F.mul(2).div(F.add(1))); // two faces of glass: 8% head-on
     m.emissiveNode = mix(glassOut, vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), isShop ? dirt.mul(0.5) : dirt).mul(isShop ? cav.mul(0.5).add(0.5) : cav);
     if (!isShop) {
+      // painted over: a washroom, a stockroom, a floor nobody rents; the lower sash more often than both. House paint on glass, brushed, in the wall's own light
+      const pk: N = fract(seed.mul(83.1)), over: N = step(pk, 0.05).mul(max(step(py, paneH.mul(0.52)), step(pk, 0.015))).mul(step(0.01, paneH));
+      const coat: N = mix(mix(vec3(0.36, 0.35, 0.3), vec3(0.16, 0.21, 0.17), step(0.35, fract(pk.mul(191)))), vec3(0.2, 0.2, 0.2), step(0.7, fract(pk.mul(191)))).mul(sin(px.mul(41).add(sin(py.mul(3)).mul(2))).mul(0.03).add(0.97));
+      if (m.aoNode) m.aoNode = max(m.aoNode, over);
+      m.colorNode = mix(m.colorNode, coat, over); m.roughnessNode = mix(m.roughnessNode, float(0.55), over); m.emissiveNode = mix(m.emissiveNode, coat.mul(ctx.lampAt ? ctx.lampAt(normalWorld) : float(0)).add(refl.mul(F).mul(ctx.lightsOn)), over);
       const sash: N = sashMask(px, py, halfW, paneH, sashLift(seed, paneH)), sc: N = sashColour(seed);
       if (m.aoNode) m.aoNode = max(m.aoNode, sash);
       m.colorNode = mix(m.colorNode, sc, sash); m.roughnessNode = mix(m.roughnessNode, float(0.6), sash);
       m.emissiveNode = mix(m.emissiveNode.mul(sashShade(py, paneH)), sc.mul(ctx.lampAt ? ctx.lampAt(normalWorld) : float(0)), sash);
-      // painted over: a washroom, a stockroom, a floor nobody rents; the lower sash more often than both. House paint on glass, brushed, in the wall's own light
-      const pk: N = fract(seed.mul(83.1)), over: N = step(pk, 0.05).mul(max(step(py, paneH.mul(0.52)), step(pk, 0.015))).mul(step(0.01, paneH)).mul(float(1).sub(sash));
-      const coat: N = mix(mix(vec3(0.36, 0.35, 0.3), vec3(0.16, 0.21, 0.17), step(0.35, fract(pk.mul(191)))), vec3(0.2, 0.2, 0.2), step(0.7, fract(pk.mul(191)))).mul(sin(px.mul(41).add(sin(py.mul(3)).mul(2))).mul(0.03).add(0.97));
-      if (m.aoNode) m.aoNode = max(m.aoNode, over);
-      m.colorNode = mix(m.colorNode, coat, over); m.roughnessNode = mix(m.roughnessNode, float(0.55), over); m.emissiveNode = mix(m.emissiveNode, coat.mul(ctx.lampAt ? ctx.lampAt(normalWorld) : float(0)), over);
       // the window stands 20 cm back in the wall: head and jamb throw a hard shadow on frame, shade and paint (casters of the reveals reach 30 m only)
       if (ctx.sunDir) {
         const S: N = ctx.sunDir, sn: N = max(dot(S, n), 0.04), sx2: N = px.add(dot(S, t).mul(0.2).div(sn)), sy2: N = py.add(S.y.mul(0.2).div(sn)), soft: N = fwidthSafe(T, px).add(0.004);
