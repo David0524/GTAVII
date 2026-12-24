@@ -92,7 +92,7 @@ export class Animator {
   private speed = 0; private vx = 0; private vz = 0; private phase = 0; private strafePhase = 0; private turnPhase = 0;
   private heading = 0; private turnRate = 0; private accel = 0; private lateralAcc = 0; private grounded = true; private mode: LocoMode = 'walk';
   /** the captured walk this person has (-1: the stock walk), the stride of its loop they are on, and how much of it shows */
-  private walk = -1; private lap = 0; private natural = 0; private armSwing = 1;
+  private walk = -1; private run = -1; private lap = 0; private natural = 0; private armSwing = 1;
   /** the first step out of a stand (start_a, start_b): which clip, mirrored or not, the way gone and the time in it */
   private rawFwd = 0; private first: { clip: number; flip: boolean; d: number; t: number } | null = null; private stood = 1; private lead = 0; private starts: number[] = [];
   /** what was left over of the last pose when a captured clip handed on to the next: it fades out over HAND_ON seconds */
@@ -166,6 +166,7 @@ export class Animator {
     this.idleClip = p.heat > 0.7 && p.age > 30 ? this.c.idle_heat : this.c.idle_relaxed;
     clearAcc(this.neutral); this.lib.accumulate(this.c.idle_relaxed, 0, 1, this.neutral); normalizePose(this.neutral);
     this.walk = pickWalk(lib, p); this.lap = Math.floor(trait(p, 1) * 16); this.armSwing = 0.8 + 0.4 * trait(p, 2);
+    { const r = [`run_${p.sex ?? 'm'}1`, `run_${p.sex ?? 'm'}2`].map((n) => lib.byName.get(n) ?? -1).filter((i) => i >= 0); this.run = this.walk < 0 || !r.length ? -1 : r[Math.floor(trait(p, 5) * r.length)]; }
     this.starts = this.walk < 0 ? [] : ['start_a', 'start_b'].map((n) => lib.byName.get(n) ?? -1).filter((i) => i >= 0);
     if (this.walk >= 0 && p.rest?.shift) {
       const S = p.sex ?? 'm', L = (re: RegExp) => lib.clips.map((c, i) => (re.test(c.info.name) ? i : -1)).filter((i) => i >= 0); this.calm = L(new RegExp(`^stand_${S}_calm`)); this.acts = L(new RegExp(`^stand_${S}_(?!calm)`));
@@ -253,7 +254,9 @@ export class Animator {
   cadence(v: number, crouch = false) {
     const wRun = sm(2.0, 2.7, v), legs = Math.sqrt(this.pelvisScale), wi = this.walk >= 0 && !crouch ? this.lib.clips[this.walk].info : null;
     const cWalk = wi ? ((wi.cycles ?? 1) / wi.duration) * Math.sqrt(Math.max(0.2, v) / (wi.speed * this.legScale)) / Math.sqrt(this.p.stride) : (0.55 + 0.27 * v) / this.p.stride / legs;
-    return Math.max(0.35, ((1 - wRun) * cWalk + wRun * (1.25 + 0.04 * v) / this.p.stride / legs) * (crouch ? 0.8 : 1));
+    // (runners keep nearly the same step rate and lengthen the stride)
+    const ri = this.run >= 0 && !crouch ? this.lib.clips[this.run].info : null, cRun = ri ? (1 / ri.duration) * Math.pow(Math.max(1.5, v) / (ri.speed * this.legScale), 0.25) / Math.sqrt(this.p.stride) : (1.25 + 0.04 * v) / this.p.stride / legs;
+    return Math.max(0.35, ((1 - wRun) * cWalk + wRun * cRun) * (crouch ? 0.8 : 1));
   }
   /** strides a second as played now (a walk past its longest step quickens instead) */
   get cadenceNow() { return this.cadence(Math.abs(this.vz), this.mode === 'crouch') * this.cadenceBoost; }
@@ -277,10 +280,13 @@ export class Animator {
     const wRun = sm(2.0, 2.7, fwdAbs), wSprint = sm(5.0, 6.0, fwdAbs);
     const wWalk = 1 - wRun;
     const wJog = wRun * (1 - wSprint);
-    const uw = this.uprightW; uw.walk = moveW * wWalk * (crouch || this.walk >= 0 ? 0 : 1); uw.jog = moveW * wJog * (crouch ? 0 : 1); uw.sprint = moveW * wSprint * (crouch ? 0 : 1);
+    // (the corrections belong to the stock gaits, and to the keyed full-body actions done on the move, which were keyed with them on)
+    let keyed = 0; for (const a of this.actions) if (a.layer === 'full' && !lib.clips[a.clip].info.natural) keyed = Math.max(keyed, a.w);
+    const uw = this.uprightW, cw = crouch ? 0 : this.walk >= 0 ? keyed : 1, cr = crouch ? 0 : this.run >= 0 ? keyed : 1; uw.walk = moveW * wWalk * cw; uw.jog = moveW * wJog * cr; uw.sprint = moveW * wSprint * cr;
     // cadence (cycles/s) from human gait data: walking ≈ 0.55 + 0.27 v, running ≈ 1.25 + 0.04 v
     const wi = this.walk >= 0 && !crouch ? lib.clips[this.walk].info : null, wc = wi?.cycles ?? 1;
-    this.natural = wi ? moveW * wWalk : 0;
+    const ri = this.run >= 0 && wi ? lib.clips[this.run].info : null;
+    this.natural = wi ? moveW * (ri ? 1 : wWalk) : 0;
     const cps = this.cadence(fwdAbs, crouch);
     // --- the first step: out of a stand, forward, at a walk; played by the way gone, not by time
     if (this.first) {
@@ -305,7 +311,8 @@ export class Animator {
     const own = wi ? (wi.speed * wi.duration / wc) * this.legScale : 1;
     let kStride = (fwdAbs / cps) / Math.max(0.2, clipStride);
     // past the comfortable amplitude, people take faster steps rather than longer ones
-    const reach = wi ? (wRun > 0.5 ? kStride / 1.3 : fwdAbs / cps / own / 1.45) : kStride / 1.3;
+    const kRun = ri ? fwdAbs / cps / (ri.speed * ri.duration * this.legScale) : 0;
+    const reach = wi ? (wRun > 0.5 ? (ri ? kRun / 1.28 : kStride / 1.3) : fwdAbs / cps / own / 1.45) : kStride / 1.3;
     if (reach > 1) { this.cadenceBoost = reach; kStride = Math.min(kStride, 1.3); } else this.cadenceBoost = 1;
     kStride = Math.max(0.25, kStride);
     const kWalk = Math.max(0.25, Math.min(1.45, fwdAbs / cps / this.cadenceBoost / own));
@@ -330,10 +337,13 @@ export class Animator {
       if (crouch) lib.accumulate(this.c.Crouch_Fwd_Loop, this.phase * lib.clips[this.c.Crouch_Fwd_Loop].info.duration, 1, this.tmp);
       else {
         if (wWalk > 0 && !wi) lib.accumulate(walkClip, this.phase * lib.clips[walkClip].info.duration, wWalk, this.tmp);
-        if (wJog > 0) lib.accumulate(this.c.Jog_Fwd_Loop, this.phase * lib.clips[this.c.Jog_Fwd_Loop].info.duration, wJog, this.tmp);
-        if (wSprint > 0) lib.accumulate(this.c.Sprint_Loop, this.phase * lib.clips[this.c.Sprint_Loop].info.duration, wSprint, this.tmp);
+        if (wJog > 0 && !ri) lib.accumulate(this.c.Jog_Fwd_Loop, this.phase * lib.clips[this.c.Jog_Fwd_Loop].info.duration, wJog, this.tmp);
+        if (wSprint > 0 && !ri) lib.accumulate(this.c.Sprint_Loop, this.phase * lib.clips[this.c.Sprint_Loop].info.duration, wSprint, this.tmp);
       }
-      if (crouch || !wi || wRun > 0) {
+      if (ri && wRun > 0) {
+        lib.accumulate(this.run, this.phase * ri.duration, 1, this.tmp); normalizePose(this.tmp);
+        this.absPelvis(this.tmp, this.run); this.stepOut(this.tmp, Math.max(0.3, Math.min(1.28, kRun / this.cadenceBoost)), this.run);
+      } else if (crouch || !wi || wRun > 0) {
         normalizePose(this.tmp, wi ? wRun : 1);
         this.absPelvis(this.tmp, crouch ? this.c.Crouch_Fwd_Loop : this.c.Jog_Fwd_Loop);
         this.warp(this.tmp, kStride);
@@ -342,7 +352,7 @@ export class Animator {
         const w = this.tmp2; clearAcc(w);
         if (this.first) this.playFirst(w); else {
           lib.accumulate(this.walk, ((this.lap % wc) + this.phase) / wc * wi.duration, 1, w); normalizePose(w);
-          this.absPelvis(w, this.walk); this.stepOut(w, kWalk);
+          this.absPelvis(w, this.walk); this.stepOut(w, kWalk, this.walk);
           this.handOn(w, dt);
         }
         this.lastWalk.copy(w);
@@ -363,7 +373,7 @@ export class Animator {
     normalizePose(out);
     // footsteps from the locomotion phase
     if (moveW > 0.3 && this.grounded) {
-      const ci = crouch ? this.c.Crouch_Fwd_Loop : wWalk >= 0.5 ? walkClip : wSprint > 0.5 ? this.c.Sprint_Loop : this.c.Jog_Fwd_Loop;
+      const ci = crouch ? this.c.Crouch_Fwd_Loop : wWalk >= 0.5 ? walkClip : ri ? this.run : wSprint > 0.5 ? this.c.Sprint_Loop : this.c.Jog_Fwd_Loop;
       if (wi && wWalk >= 0.5) {
         if (this.first) {
           const F = this.first, c = lib.clips[F.clip].info, x = F.t / c.duration, L = F.flip ? c.contacts.r : c.contacts.l, R = F.flip ? c.contacts.l : c.contacts.r;
@@ -693,14 +703,14 @@ export class Animator {
    * A captured walk at another pace: the ankles go k times as far fore and aft and the legs are solved to them, so the planted foot still
    * moves at exactly the ground's speed and the knees keep their own bend. The hips come down where a longer step needs it.
    */
-  private stepOut(p: Pose, k: number) {
-    const m = this.lib.mean(this.walk), ka = Math.min(1.35, Math.max(0.5, k)) * this.armSwing;
+  private stepOut(p: Pose, k: number, ci: number) {
+    const lift = ci === this.run ? Math.min(1, Math.pow(k, 1.6)) : Math.sqrt(k), m = this.lib.mean(ci), ka = Math.min(1.35, Math.max(0.5, k)) * this.armSwing;
     for (let i = 0; i < WARP_ARMS.length; i++) extrapolate(m.q, p.q, WARP_ARMS[i], ka);
     if (!this.restJoints || Math.abs(k - 1) < 0.01) return;
     this.fkLegs(p); const z0 = this.restPelvis[2]; let drop = 0;
     for (let i = 0; i < 2; i++) {
       const th = i ? JI.thigh_r : JI.thigh_l, ca = i ? JI.calf_r : JI.calf_l, fo = i ? JI.foot_r : JI.foot_l, T = FT[i], rest = this.restJoints[fo * 3 + 1];
-      T[0] = FP[fo * 3]; T[1] = FP[fo * 3 + 1]; T[2] = z0 + (FP[fo * 3 + 2] - z0) * k; if (T[1] > rest) T[1] = rest + (T[1] - rest) * Math.sqrt(k);
+      T[0] = FP[fo * 3]; T[1] = FP[fo * 3 + 1]; T[2] = z0 + (FP[fo * 3 + 2] - z0) * k; if (T[1] > rest) T[1] = rest + (T[1] - rest) * lift;
       for (let c = 0; c < 4; c++) T[3 + c] = FQ[fo * 4 + c];
       const len = legLen(th, ca, fo) - KNEE_SOFT * 0.6, dx = T[0] - FP[th * 3], dz = T[2] - FP[th * 3 + 2], h2 = len * len - dx * dx - dz * dz;
       drop = Math.max(drop, FP[th * 3 + 1] - T[1] - Math.sqrt(Math.max(0.01, h2)));

@@ -8,7 +8,7 @@ test('captured walks: planted feet hold, no joint snaps, from a stand to a walk 
   const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored'), { Character } = await import('../src/characters/Character'), { formatReady } = await import('../src/characters/format'), { JOINT_INDEX: JI } = await import('../src/characters/rig');
   await formatReady(); const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
   const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
-  const walks = lib.clips.filter((c) => c.info.natural && c.info.loop).map((c) => c.info.name); assert.ok(walks.length >= 12, `${walks.length} walks`);
+  const walks = lib.clips.filter((c) => c.info.natural && c.info.loop && c.info.name.startsWith('walk_')).map((c) => c.info.name); assert.ok(walks.length >= 12, `${walks.length} walks`);
   const DT = 1 / 60, c = new Character(body, lib, { seed: 5 } as never, { lod: 3 } as never); c.setGround(() => ({ y: 0, surface: 'concrete' }));
   const names = ['thigh_l', 'calf_l', 'thigh_r', 'calf_r', 'spine_02', 'upperarm_l', 'upperarm_r'], bones = (c as never as { bones: { quaternion: InstanceType<typeof THREE.Quaternion> }[] }).bones; let z = 0;
   for (const w of walks) {

@@ -21,6 +21,8 @@ export interface Spec {
   /** The performer plays every style to the hilt. How much of its stance to keep (trunk and head; carriage of the arms; their swing), 1 = all, against the neutral walk. */
   posture?: number; carriage?: number; swing?: number;
   /** trunk and arms from this style over the legs of `style` */ upper?: string;
+  /** only these frames of the ACCAD take */ from?: number; to?: number;
+  /** an ACCAD take instead of a style (run straight ahead), and the take that shows the same performer standing */ accad?: string; stand?: string;
 }
 const SPECS: Spec[] = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'moves.json'), 'utf8'));
 
@@ -32,11 +34,11 @@ const TAKES = ['BR', 'BW', 'FR', 'FW', 'ID', 'SR', 'SW', 'TR1', 'TR2', 'TR3'];
 const read = (style: string, take: string) => { const i = TAKES.indexOf(take) * 2, c = cuts.get(style)!; return parseBvh(fs.readFileSync(path.join(SRC, `${style}_${take}.bvh`), 'utf8'), c[i], c[i + 1], 60 / FPS); };
 
 /** heel strikes and lift-offs: the foot is down while ankle and ball are both slow or the ball is low and still */
-export function contacts(T: Take, s: 'l' | 'r'): boolean[] {
+export function contacts(T: Take, s: 'l' | 'r', run = false): boolean[] {
   const a = T.ankle[s], b = T.ball[s], n = T.frames, ground = rest[JI[`foot_${s}`]][1], bl = rest[JI[`ball_${s}`]][1], on: boolean[] = [];
   for (let f = 0; f < n; f++) {
     const p = Math.max(0, f - 1), q = Math.min(n - 1, f + 1), dt = (q - p) * T.dt, va = Math.hypot(a[q].x - a[p].x, a[q].z - a[p].z) / dt, vb = Math.hypot(b[q].x - b[p].x, b[q].z - b[p].z) / dt;
-    on.push((a[f].y < ground + 0.045 && va < 0.45) || (b[f].y < bl + 0.03 && vb < 0.35));
+    on.push((a[f].y < ground + 0.045 && va < (run ? 1.3 : 0.45)) || (b[f].y < bl + 0.03 && vb < (run ? 1.3 : 0.35)));
   }
   // no blinks shorter than 3 frames either way
   for (const val of [true, false]) for (let f = 0; f < n;) { if (on[f] !== val) { f++; continue; } let e = f; while (e < n && on[e] === val) e++; if (e - f < 3 && f > 0 && e < n) for (let i = f; i < e; i++) on[i] = !val; f = e; }
@@ -58,8 +60,12 @@ interface Loop { W: THREE.Quaternion[][]; pel: THREE.Vector3[]; ank: Record<'l' 
 interface Out { info: Record<string, unknown>; rot: Int16Array; pel: Int16Array }
 /** The line walked: the pelvis path with the sway smoothed out, its direction, and the way gone along it. The studio is small, so the
  *  performer keeps curving; seen from this line every stride is a straight one. */
-function pathOf(T: Take) {
+function pathOf(T: Take, straight = false) {
   const sig = 0.32 / T.dt, r = Math.ceil(sig * 2.5), n = T.frames, x = new Float64Array(n), z = new Float64Array(n), h = new Float64Array(n), s = new Float64Array(n);
+  if (straight) { // a short run down the studio: one line, one speed
+    const e = Math.min(6, n >> 2), m = (from: number, k: 'x' | 'z') => { let q = 0; for (let f = 0; f < e; f++) q += T.pelvis[from + f][k] / e; return q; }, x0 = m(0, 'x'), z0 = m(0, 'z'), dx = (m(n - e, 'x') - x0) / (n - e), dz = (m(n - e, 'z') - z0) / (n - e);
+    for (let f = 0; f < n; f++) { const t = f - (e - 1) / 2; x[f] = x0 + dx * t; z[f] = z0 + dz * t; h[f] = Math.atan2(dx, dz); s[f] = f * Math.hypot(dx, dz); } return { x, z, h, s };
+  }
   for (let f = 0; f < n; f++) { let w = 0; for (let k = -r; k <= r; k++) { const g = Math.min(n - 1, Math.max(0, f + k)), q = Math.exp(-(k * k) / (2 * sig * sig)); x[f] += T.pelvis[g].x * q; z[f] += T.pelvis[g].z * q; w += q; } x[f] /= w; z[f] /= w; }
   for (let f = 0; f < n; f++) { const p = Math.max(0, f - 2), q = Math.min(n - 1, f + 2), a = Math.atan2(x[q] - x[p], z[q] - z[p]); h[f] = f ? h[f - 1] + wrap(a - h[f - 1]) : a; s[f] = f ? s[f - 1] + Math.hypot(x[f] - x[f - 1], z[f] - z[f - 1]) : 0; }
   return { x, z, h, s };
@@ -67,7 +73,7 @@ function pathOf(T: Take) {
 const YAX = new THREE.Vector3(0, 1, 0), ease = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 interface Seg { W: THREE.Quaternion[][]; pel: THREE.Vector3[]; ank: Record<'l' | 'r', THREE.Vector3[]> }
 function strides(spec: Spec, T: Take): Loop {
-  const on = { l: contacts(T, 'l'), r: contacts(T, 'r') }, L = strikes(on.l), path = pathOf(T), h = path.h, K = spec.cycles ?? 4;
+  const run = !!spec.accad, on = { l: contacts(T, 'l', run), r: contacts(T, 'r', run) }, L = strikes(on.l), path = pathOf(T, run), h = path.h, K = spec.cycles ?? 4;
   const cand: { a: number; b: number; e: number; v: number; bend: number }[] = [];
   // (a slow walker turns more within one stride: the limit is let out until there is a choice)
   for (const most of [0.5, 0.75, 1.1]) if (cand.length < 2 * K) for (let i = (cand.length = 0); i + 1 < L.length; i++) {
@@ -75,6 +81,7 @@ function strides(spec: Spec, T: Take): Loop {
     const v = (path.s[b] - path.s[a]) / ((b - a) * T.dt), bend = hi - lo; if (bend > most || v < 0.15) continue;
     cand.push({ a, b, v, bend, e: poseDist(T, a, h[a], b, h[b]) + 0.5 * poseDist(T, a - 2, h[a - 2], b - 2, h[b - 2]) + 0.5 * poseDist(T, a + 2, h[a + 2], b + 2, h[b + 2]) + bend * 0.8 + Math.abs(v - spec.speed) * 0.8 });
   }
+  if (process.env.DBG) console.log(spec.name, 'strikes', L.join(' '), 'usable', cand.length);
   if (cand.length < K) throw new Error(`${spec.name}: only ${cand.length} usable strides`);
   // the straightest, best closed stride at the pace asked for leads; the others are the ones that start and end most like it
   cand.sort((p, q) => p.e - q.e); const lead = cand[0], len = lead.b - lead.a;
@@ -107,7 +114,7 @@ function strides(spec: Spec, T: Take): Loop {
   }
   let sway = 0, surge = 0; for (const p of pel) { sway += p.x / n; surge += p.z / n; } for (const p of [...pel, ...ank.l, ...ank.r]) { p.x -= sway; p.z -= surge; }
   const at = (s: 'l' | 'r', f: number) => { const c = pick[Math.floor(f / m)]; return on[s][Math.round(c.a + ((c.b - c.a) * (f % m)) / m)]; }, down = (s: 'l' | 'r') => Array.from({ length: n }, (_, f) => at(s, f));
-  return { W, pel, ank, on: { l: down('l'), r: down('r') }, m, N, v, note: `seam ${worst.toFixed(2)} (${K} of ${cand.length} strides)`, src: `${spec.style}_${spec.take ?? 'FW'} ${pick.map((c) => `${c.a}-${c.b}`).join(' ')}` };
+  return { W, pel, ank, on: { l: down('l'), r: down('r') }, m, N, v, note: `seam ${worst.toFixed(2)} (${K} of ${cand.length} strides)`, src: `${spec.accad ? `ACCAD ${spec.accad}` : `100STYLE ${spec.style}_${spec.take ?? 'FW'}`} ${pick.map((c) => `${c.a}-${c.b}`).join(' ')}` };
 }
 const TR = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map((n) => JI[n]), AR = ['l', 'r'].flatMap((s) => ['clavicle', 'upperarm', 'lowerarm', 'hand'].map((n) => JI[`${n}_${s}`]));
 const meanQ = (qs: THREE.Quaternion[]) => { const a = new THREE.Vector4(); for (const c of qs) { const k = c.dot(qs[0]) < 0 ? -1 : 1; a.x += c.x * k; a.y += c.y * k; a.z += c.z * k; a.w += c.w * k; } return new THREE.Quaternion(a.x, a.y, a.z, a.w).normalize(); };
@@ -211,11 +218,12 @@ function finish(spec: Spec, L: Loop): Out {
   const { rot, pq, kneeMax, short } = encode(W, pel, ank);
   const dur = n / FPS, spm = (2 * N) / dur * 60;
   console.log(spec.name.padEnd(16), `${dur.toFixed(2)}s ${speed.toFixed(2)} m/s ${spm.toFixed(0)} steps/min, stride ${(dist / N).toFixed(2)} m, ${L.note}, foot slide before cleaning ${(slid / Math.max(1, slidN) * 100).toFixed(1)} cm/s, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm, contacts l${ival.l.length} r${ival.r.length}`);
-  return { info: { name: spec.name, src: `100STYLE ${L.src}${spec.upper ? `, upper body ${spec.upper}` : ''}`, duration: dur, frames: n, fps: FPS, loop: true, speed: +speed.toFixed(3), travel: [0, 0, +dist.toFixed(3)], contacts: ival, cycles: N, natural: true, ...(spec.arms ? { arms: spec.arms } : {}) }, rot, pel: pq };
+  return { info: { name: spec.name, src: `${L.src}${spec.upper ? `, upper body ${spec.upper}` : ''}`, duration: dur, frames: n, fps: FPS, loop: true, speed: +speed.toFixed(3), travel: [0, 0, +dist.toFixed(3)], contacts: ival, cycles: N, natural: true, ...(spec.arms ? { arms: spec.arms } : {}) }, rot, pel: pq };
 }
 
-const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames), clips: Out[] = [], loop = (s: Spec) => strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)), plain = loop(SPECS[0]), mean = plain.W[0].map((_, j) => meanQ(plain.W.map((w) => w[j])));
-for (const s of SPECS) if (!only || only.split(',').includes(s.name)) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); temper(L, s, mean); clips.push(finish(s, L)); }
+const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames), clips: Out[] = [], bvh = (f: string, from = 0, to = Infinity) => parseBvh(fs.readFileSync(path.join(ACCAD, `${f}.bvh`), 'utf8'), from, to),
+  loop = (s: Spec) => { if (!s.accad) return strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)); const RA = new Retargeter(rest, MAP_ACCAD); return strides(s, RA.take(bvh(s.accad, s.from, s.to), RA.calibrateAt(bvh(s.stand!), 5))); }, plain = loop(SPECS[0]), mean = plain.W[0].map((_, j) => meanQ(plain.W.map((w) => w[j])));
+for (const s of SPECS) if ((!s.accad || ACCAD) && (!only || only.split(',').includes(s.name))) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); temper(L, s, mean); clips.push(finish(s, L)); }
 if (ACCAD) for (const [n, f] of [['start_a', 'Male1_B1_StandToWalk'], ['start_b', 'Female1_B01_StandToWalk']]) clips.push(firstStep(n, f));
 if (BOX) for (const [n, f] of Object.entries(STAND)) clips.push(standing(`stand_${n}`, f));
 const blobs: Record<string, ArrayBufferView> = {}, filters: Record<string, BlobFilter> = {};
