@@ -836,7 +836,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const c = m.cargo?.[0];
     if (c && c.kind === 'tank') for (const sx of [1, -1]) decals.push({ kind: 'tanker', pos: [sx * (c.hw + 0.012), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2)], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: (c.s1 - c.s0) * 0.15 });
     if (c && c.kind !== 'flatbed' && c.kind !== 'tank') for (const sx of [1, -1]) {
-      if (m.cls === 'garbage') decals.push({ kind: 'operator', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - 0.6)], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: 0.5 });
+      if (m.cls === 'garbage') decals.push({ kind: 'operator', pos: [sx * (c.hw + 0.058), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - 0.6)], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: 0.5 });
     }
     // the box's rear: a roll-up door (slats, a pull handle, the stencilled no-riders line)
     if (c && c.kind === 'box') decals.push({ kind: 'rollDoor', pos: [0, (c.y0 + c.y1) / 2 - 0.05, Z(c.s1) + 0.012], normal: [0, 0, 1], w: c.hw * 2 - 0.16, h: c.y1 - c.y0 - 0.2 });
@@ -1726,7 +1726,7 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
   const run = (j0: number, j1: number, slot: Slot) => b.grid(rows.map((r) => { const o: V3[] = []; for (let j = j0; j <= j1; j++) o.push(r[j % r.length]); return o; }), slot, { inside });
   run(0, 1, c.slot); run(1, 6, c.slot); run(6, 7, c.slot); run(7, 8, 'under');
   b.cap(rows[0], c.slot, [0, 0, -1]);
-  b.cap(rows[rows.length - 1], c.kind === 'packer' ? 'interior' : c.slot, [0, 0, 1]);
+  if (c.kind === 'packer') packerRear(b, c, Z, rows[rows.length - 1], lod); else b.cap(rows[rows.length - 1], c.slot, [0, 0, 1]);
   const ribs = lod === 0 ? c.ribs ?? 0 : 0;
   for (let i = 1; i < ribs; i++) {
     const s = lerp(c.s0 + 0.1, c.kind === 'packer' ? c.s1 - 1.5 : c.s1 - 0.1, i / ribs);
@@ -1767,9 +1767,61 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
     if (!rollUp) for (const sx of [-1, 1]) b.box('chrome', sx * 0.25, (c.y0 + c.y1) / 2, Z(c.s1) + 0.02, 0.03, c.y1 - c.y0 - 0.25, 0.03);
     b.box('trim', 0, c.y0 + 0.05, Z(c.s1) + 0.05, c.hw * 2, 0.1, 0.12);
   } else {
-    // hopper lip and the packer blade guide rails
+    // hopper lip, the cylinders that drive the packer blade, and a flat board over the ribs for the lettering
     b.box('trim', 0, c.y0 - 0.32, Z(c.s1) - 0.05, c.hw * 2, 0.12, 0.2);
-    for (const sx of [-1, 1]) b.box('trim', sx * (c.hw + 0.03), c.y0 + 0.6, Z(c.s1 - 0.9), 0.06, 1.4, 0.12, 0, 0.35);
+    const n = lod === 0 ? 10 : 5;
+    for (const sx of [-1, 1]) {
+      const x = sx * (c.hw + 0.075), a: V3 = [x, c.y1 - 0.2, Z(c.s1 - 1.25)], e: V3 = [x, c.y0 + 0.1, Z(c.s1 - 0.62)], m2: V3 = [x, lerp(a[1], e[1], 0.62), lerp(a[2], e[2], 0.62)];
+      b.tubePath('trim', [a, m2], 0.055, n); b.tubePath('chrome', [m2, e], 0.03, n);
+      for (const p of [a, e]) b.box('trim', x - sx * 0.03, p[1], p[2], 0.1, 0.14, 0.14);
+      b.box(c.slot, sx * (c.hw + 0.03), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - 0.6), 0.05, 0.62, (c.s1 - c.s0) * 0.62);
+    }
+  }
+}
+
+/**
+ * The back of a rear loader: a loading sill, the open hopper (about 1.5 cubic yards, the least a 20-yard body carries by the
+ * federal specification) with the packer blade behind it, the riding steps and their grab rails. No photograph in the repo yet.
+ */
+function packerRear(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, end: V3[], lod: 0 | 1) {
+  const ys = end.map((p) => p[1]), yb = Math.min(...ys), yt = Math.max(...ys), z = Z(c.s1), hw = c.hw * 1.01, jamb = 0.13;
+  const y0 = yb + 0.42, y1 = Math.min(y0 + 1.15, yt - 0.35), ix = hw - jamb;
+  b.box(c.slot, 0, (y1 + yt) / 2, z - 0.02, hw * 2, yt - y1, 0.04);                       // tailgate above the opening
+  b.box(c.slot, 0, (yb + y0) / 2, z - 0.02, hw * 2, y0 - yb, 0.04);                       // and below it, where the lamps sit
+  b.box('trim', 0, y0, z + 0.005, hw * 2, 0.07, 0.12);                                    // worn loading sill
+  b.box('trim', 0, y1, z - 0.02, ix * 2, 0.06, 0.08);
+  for (const sx of [-1, 1]) {
+    b.box(c.slot, sx * (hw - jamb / 2), (y0 + y1) / 2, z - 0.02, jamb, y1 - y0, 0.04);
+    b.box('trim', sx * (ix + 0.01), (y0 + y1) / 2, z - 0.5, 0.02, y1 - y0 + 0.3, 1.0);    // hopper sides
+  }
+  // tray: down from the sill, round, and up to the blade
+  const tray: [number, number][] = [[0, y0], [-0.12, y0 - 0.16], [-0.38, y0 - 0.27], [-0.66, y0 - 0.2], [-0.88, y0 + 0.02], [-0.96, y0 + 0.22]];
+  b.grid(tray.map(([dz, y]) => [[-ix, y, z + dz] as V3, [ix, y, z + dz] as V3]), 'trim', { inside: [0, y0 - 2, z - 0.45], facing: [0, 1, 0.2] });
+  // blade: a plate leaning over the tray, two stiffeners and a hard edge
+  const blade = Math.atan2(0.42, y1 - y0 - 0.1), by = (y0 + 0.16 + y1 + 0.06) / 2, bz = z - 0.72, bl = Math.hypot(0.42, y1 - y0 - 0.1);
+  b.box(c.slot, 0, by, bz, ix * 2 - 0.04, bl, 0.04, 0, blade);
+  b.box('chrome', 0, y0 + 0.17, z - 0.9, ix * 2 - 0.04, 0.07, 0.05, 0, blade);
+  if (lod === 1) return;
+  for (const x of [-0.62, 0, 0.62]) b.box(c.slot, x, by, bz + 0.045, 0.06, bl - 0.12, 0.06, 0, blade);
+  for (const y of [lerp(y1, yt, 0.35), lerp(y1, yt, 0.75)]) b.box(c.slot, 0, y, z + 0.02, hw * 2 - 0.1, 0.07, 0.05);
+  // what is in it: a few tied bags against the sill
+  for (const [x, dz, r, k] of [[-0.6, -0.3, 0.27, 0.8], [-0.12, -0.42, 0.31, 0.72], [0.42, -0.34, 0.28, 0.85], [0.74, -0.56, 0.24, 0.9]] as const) {
+    const bag = new THREE.IcosahedronGeometry(r, 3), bp = bag.getAttribute('position');
+    for (let i = 0; i < bp.count; i++) { // lumps from what is inside, gathers up to the knot
+      const X = bp.getX(i) / r, Y = bp.getY(i) / r, W = bp.getZ(i) / r, f2 = 1 + 0.09 * Math.sin(X * 5 + x * 9) * Math.sin(W * 4.3 + 1) + 0.05 * Math.sin(Y * 7 + X * 3) + (Y > 0.2 ? 0.05 * Y * Math.cos(Math.atan2(W, X) * 9) : 0);
+      bp.setXYZ(i, bp.getX(i) * f2, bp.getY(i) * f2, bp.getZ(i) * f2);
+    }
+    bag.computeVertexNormals();
+    b.add('rubber', bag.scale(1, k, 0.9), new THREE.Matrix4().makeTranslation(x, y0 - 0.2 + r * k, z + dz));
+    b.add('rubber', new THREE.ConeGeometry(0.05, 0.12, 7), new THREE.Matrix4().makeTranslation(x, y0 - 0.17 + r * k * 2, z + dz));
+  }
+  for (const sx of [-1, 1]) {
+    // riding step on two hangers, and the rail to hold
+    const x = sx * (hw - 0.24), sy = Math.max(0.42, yb - 0.38);
+    b.box('satin', x, sy, z + 0.12, 0.44, 0.035, 0.3);
+    for (const d of [-0.2, 0.2]) b.box('trim', x + d, (sy + yb) / 2, z + 0.0, 0.03, yb - sy, 0.04);
+    const g = sx * (hw - jamb / 2);
+    b.tubePath('chrome', [[g, y0 + 0.12, z], [g, y0 + 0.14, z + 0.09], [g, y1 + 0.2, z + 0.09], [g, y1 + 0.22, z]], 0.015, 6);
   }
 }
 

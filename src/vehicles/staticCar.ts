@@ -144,7 +144,7 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
   // lettering and plates
   const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
   mats.bind(root); // shared sets: this car's values (no-op for its own set)
-  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other', shared, (o.quality ?? 'high') === 'high' || o.quality === 'ultra', o.paint ?? v.paint);
+  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' || spec.cls === 'ladder' ? spec.cls : 'other', shared, (o.quality ?? 'high') === 'high' || o.quality === 'ultra', o.paint ?? v.paint);
   car.add(decals.group);
   const plateTex = new THREE.CanvasTexture(drawPlate('', { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
   plateTex.colorSpace = THREE.SRGBColorSpace;

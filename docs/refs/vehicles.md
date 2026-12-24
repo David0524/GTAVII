@@ -54,3 +54,9 @@ The tin medallion on the hood follows 549859 and 554293 (links in the table abov
 - Footage of braking dive, body roll and rebound.
 - Factory sizes and paint charts. Low-beam, tail-lamp and stop-lamp candela from 1970s SAE tables (the 5 to 8 cd tail value in the
   code came from integration's note, not from a source we have read).
+
+### Garbage truck (b80), 2026-12-24
+
+Hopper of at least 1.5 cubic yards on a 20-yard body: a federal truck specification, as quoted in a web search summary; the
+page itself was not opened, so confirm it. Tailgate, blade, steps and rails are built without a photograph. Commons answered
+429 again today. Photographs of a 1970s rear loader, a pumper and a ladder truck are still open.

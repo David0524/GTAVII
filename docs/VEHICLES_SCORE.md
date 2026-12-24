@@ -13,13 +13,13 @@ Checks: docs/briefs/PHOTOREAL_STANDARD.md. **yes** = seen and right, **part** = 
 | bancroft_patrol | ? | part: lot | part | ? | ? | ? |
 | ct40 bus | ? as the subject; seen in traffic | part: lot | part: riders are flat cards | ? | ? | ? |
 | stakebed, tanker, scoop, van_coffee, hauler, medic, courier | ? | part: lot | part | ? | ? | ? |
-| b80 garbage truck | ? | part: lot | **no**: blank back, lettering broken over the ribs | ? | ? | ? |
-| pumper, ladder | ? | part: lot | **no**: bare red boxes, no pump panel, hoses, lockers or tail lamps to speak of; the ladder truck says ENGINE | ? | ? | ? |
+| b80 garbage truck | ? | part: lot | part: open hopper, blade, steps and a lettering board built after this table's pictures, without a photo reference | ? | ? | ? |
+| pumper, ladder | ? | part: lot | **no**: bare red boxes, no pump panel, hoses or lockers | ? | ? | ? |
 
 No model passes all six. "Lot" pictures (all 22, front, rear and from above, day and night) are from build 73c26af60.
 
 ## Order of work
 
 1. What fills the street: taxi, sedans, bus, box truck, vans. Missing for all: rain, golden hour, WebGPU, Ultra, film, a modern photo beside each, drivers.
-2. b80: the hopper and packer at the back, lettering between the ribs.
+2. b80: check the new back against a photograph.
 3. pumper and ladder: rebuild the bodies from photographs (none in the repo yet, see docs/refs/vehicles.md).

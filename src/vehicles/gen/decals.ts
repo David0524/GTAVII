@@ -213,7 +213,7 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       g.beginPath(); g.moveTo(256, 18); g.lineTo(470, 70); g.lineTo(440, 180); g.lineTo(256, 240); g.lineTo(72, 180); g.lineTo(42, 70); g.closePath(); g.stroke();
       g.fillStyle = '#e8d49a'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = `600 42px ${GROT}`; g.fillText('FIRE DEPT.', 256, 95);
-      g.font = `96px ${GOTHIC}`; g.fillText(`ENGINE ${10 + Math.floor(r() * 80)}`, 256, 168);
+      g.font = `96px ${GOTHIC}`; g.fillText(`${seed < 0 ? 'LADDER' : 'ENGINE'} ${10 + Math.floor(r() * 80)}`, 256, 168, 300); // a negative seed is a ladder company
       return { c, emissive: false };
     }
     case 'boxSide': case 'vanSide': {
@@ -695,13 +695,13 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number, o
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */
-export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other', shared = false, deepCabin = false, paint = 0xffffff): { group: THREE.Group; setLit(on: boolean, cab?: { roof: boolean; offDuty: boolean }): void; dispose(): void } {
+export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'ladder' | 'other', shared = false, deepCabin = false, paint = 0xffffff): { group: THREE.Group; setLit(on: boolean, cab?: { roof: boolean; offDuty: boolean }): void; dispose(): void } {
   const group = new THREE.Group();
   group.name = 'decals';
   const pc = new THREE.Color(paint), onDark = pc.r * 0.299 + pc.g * 0.587 + pc.b * 0.114 < DARK_PAINT;
   const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Mesh[] = [], geos: THREE.BufferGeometry[] = [];
   for (const a of anchors) {
-    const s = a.kind === 'operator' ? (opKind === 'bus' ? 1 : 0) : a.kind === 'riders' && a.normal[0] < 0 ? seed + 7 : seed; // each side its own riders
+    const s = a.kind === 'operator' ? (opKind === 'bus' ? 1 : 0) : a.kind === 'fireDept' && opKind === 'ladder' ? -1 - seed : a.kind === 'riders' && a.normal[0] < 0 ? seed + 7 : seed; // each side its own riders
     const deep = deepCabin && a.kind === 'riders'; // High/Ultra cabin in depth (its own material, shared sets or not): no flat card to paint
     const { c, emissive } = deep ? { c: canvas(1, 1), emissive: true } : draw(a.kind, s, onDark && a.kind === 'vanSide');
     const tex = new THREE.CanvasTexture(c);
