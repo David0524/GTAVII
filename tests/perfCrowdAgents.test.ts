@@ -9,6 +9,7 @@ import * as THREE from 'three/webgpu';
 import { CrowdRenderer } from '../src/characters/crowd/CrowdRenderer';
 import { TurnGate } from '../src/characters/crowd/nearPick';
 import { hash2 } from '../src/characters/util/rng';
+import { personSeed } from '../src/characters/persons';
 
 const rand = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const ARCH = ['npc.commuter', 'npc.beat_cop', 'worker_handcart', 'vendor', 'npc.tourist'];
@@ -79,7 +80,7 @@ test('setAgents reports and requests what the original walks did', () => {
       for (const m of batch.values()) {
         requests++; const st = c.r.agents.get(m.id), at = list.find((a) => a.id === m.id)!;
         assert.equal(m.seed, st.seed);
-        const tries = [0, 1, 2, 3, 4, 5].map((k) => hash2(at.variant, 0xc0ffee + k * 7919)), k = tries.indexOf(m.seed);
+        const tries = [0, 1, 2, 3, 4, 5].map((k) => hash2(at.variant, 0xc0ffee + k * 7919)), k = tries.findIndex((q) => q === m.seed || personSeed(at.archetype, q) === m.seed); // (a kind with bodies of its own keeps them after the re-roll)
         assert.ok(k >= 0); if (k > 0) varied++;
       }
       for (const id of [...c.r.agents.keys()]) if (s.R() < 0.3) land(c, id as number);
