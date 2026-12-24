@@ -313,7 +313,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     // it with the magnifier, Odessa on the lobby sofa pulled round, Teddy at the end of the counter
     const table: XZ = [-283.1, -678.85], top = r2(Y + 1.05); // on the desk window's counter shelf (x -283.37..-282.82, top 1.87), clear of the bell
     const bernard: Mark = { at: [-282.45, -678.85], y: Y }, odessa: Mark = { at: [-278.9, -678.3], y: Y, second: true }, teddy: Mark = { at: [-282.4, -679.75], y: Y, second: true };
-    const page: V3 = [table[0], top, table[1]];
+    const page: V3 = [r2(table[0] + 0.15), top, table[1]]; // on the lobby side of the cage: a bar stood across the open page
     const S = 1 as const;
     const B = (extra: Record<string, unknown> = {}) => actor(bernard, { at: table }, 'idle_relaxed', null, extra);
     const O = (extra: Record<string, unknown> = {}) => actor(odessa, bernard, 'Sitting_Idle_Loop', null, extra);
@@ -333,7 +333,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { bernard: B(reading), odessa: O(), teddy: T() } },
         // Bernard lowers the glass and takes off his reading spectacles
         // he turns from the counter to her: the lens on the street-door side of the pair, past the lobby column
-        s3: { camera: { keys: fixCam([-281.6, r2(Y + 1.55), -677.1], [bernard.at[0], r2(Y + 1.6), bernard.at[1]], 45, 4.6, [0.04, 0, 0]) }, actors: { bernard: actor(bernard, odessa, 'idle_relaxed', 'odessa', { expr: [{ t: 0.6, name: 'brow_furrow', w: 0.35, blend: 0.4 }] }), odessa: O(), teddy: T() } },
+        s3: { camera: { keys: fixCam([-280.95, r2(Y + 1.55), -677.55], [r2(bernard.at[0] + 0.02), r2(Y + 1.55), r2(bernard.at[1] - 0.25)], 45, 4.6, [0.04, 0, 0]) }, actors: { bernard: actor(bernard, odessa, 'idle_relaxed', 'odessa', { expr: [{ t: 0.6, name: 'brow_furrow', w: 0.35, blend: 0.4 }] }), odessa: O(), teddy: T() } },
         // Odessa, upright, hands folded on her bag
         s4: { camera: { keys: shot('close', odessa, bernard, S, 85, 4.9, { subjectH: 1.22 }) }, actors: { bernard: B(), odessa: O({ look: [{ t: 0, at: { actor: 'bernard' }, blend: 0 }], expr: [{ t: 0, name: 'lip_press', w: 0.4, blend: 0 }] }), teddy: T() } },
         // Teddy, looking at the table, not at them
@@ -388,9 +388,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       cast: { nick: { cast: 'char.nick_varelas', height: 1.8 }, odessa: { cast: 'char.odessa_pruitt', height: 1.75 } },
       shots: {
         // midday: the radio on the desk, the two armchairs by the window; Nick in a good suit crossing to the empty chair
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-284.0, r2(Y + 1.75), -683.5], look: [mid[0], r2(Y + 1.0), mid[1]], lensMm: 24, focusM: 7, fStop: 4 },
-          { t: 6, pos: [-283.7, r2(Y + 1.75), -683.1], look: [mid[0], r2(Y + 1.0), mid[1]], lensMm: 24, focusM: 7, fStop: 4, ease: 'linear' }] },
-          actors: { odessa: sit(odessa), nick: { keys: [{ t: 0, x: -282.2, y: Y, z: -681.2, heading: r2(facing([-282.2, -681.2], nick.at)) }, { t: 4.4, x: nick.at[0], y: Y, z: r2(nick.at[1] - 0.6), heading: r2(facing(nick.at, [nick.at[0], street[1]])) }, { t: 5.2, x: nick.at[0], y: Y, z: nick.at[1], heading: r2(facing(nick.at, [nick.at[0], street[1]])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 4.6, clip: 'Sitting_Idle_Loop', blend: 0.5, loop: true }] } } },
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-281.55, r2(Y + 1.8), -681.9], look: [mid[0], r2(Y + 1.0), mid[1]], lensMm: 24, focusM: 7, fStop: 4 },
+          { t: 6, pos: [-281.4, r2(Y + 1.75), -681.6], look: [mid[0], r2(Y + 1.0), mid[1]], lensMm: 24, focusM: 7, fStop: 4, ease: 'linear' }] },
+          actors: { odessa: sit(odessa), nick: { keys: [{ t: 0, x: -282.4, y: Y, z: -679.4, heading: r2(facing([-282.4, -679.4], nick.at)) }, { t: 4.4, x: nick.at[0], y: Y, z: r2(nick.at[1] - 0.6), heading: r2(facing(nick.at, [nick.at[0], street[1]])) }, { t: 5.2, x: nick.at[0], y: Y, z: nick.at[1], heading: r2(facing(nick.at, [nick.at[0], street[1]])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 4.6, clip: 'Sitting_Idle_Loop', blend: 0.5, loop: true }] } } },
         // side by side, facing the street, not each other: from the window, both faces
         s2: { camera: { keys: [{ t: 0, pos: [r2(mid[0] + 0.25), r2(Y + 1.2), -675.4], look: [mid[0], r2(Y + 1.1), mid[1]], lensMm: 40, focusM: 2.2, fStop: 2.8 }, { t: 7.8, pos: [r2(mid[0] + 0.25), r2(Y + 1.2), -675.6], look: [mid[0], r2(Y + 1.1), mid[1]], lensMm: 40, focusM: 2.0, fStop: 2.8, ease: 'linear' }] },
           actors: { odessa: sit(odessa), nick: sit(nick) } },
@@ -399,7 +399,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s4: { camera: { keys: [{ t: 0, pos: [r2(odessa.at[0] + 0.3), r2(Y + 1.18), -676.0], look: [odessa.at[0], r2(Y + 1.15), odessa.at[1]], lensMm: 85, focusM: 1.6, fStop: 2.8 }] },
           actors: { odessa: sit(odessa, { look: [{ t: 0, at: [odessa.at[0], r2(Y + 1.4), street[1]], blend: 0 }, { t: 1.0, at: { actor: 'nick' }, blend: 0.8 }] }), nick: sit(nick) } },
         // the choice: Nick's hands on his knees
-        s5: { camera: { keys: [{ t: 0, pos: [r2(nick.at[0] + 0.45), r2(Y + 0.85), r2(nick.at[1] + 0.9)], look: [nick.at[0], r2(Y + 0.55), r2(nick.at[1] + 0.25)], lensMm: 50, focusM: 1.0, fStop: 2.8 }] }, actors: { odessa: sit(odessa), nick: sit(nick) } },
+        s5: { camera: { keys: [{ t: 0, pos: [r2(nick.at[0] - 0.5), r2(Y + 1.15), r2(nick.at[1] + 1.05)], look: [r2(nick.at[0] - 0.1), r2(Y + 0.6), r2(nick.at[1] + 0.25)], lensMm: 50, focusM: 1.0, fStop: 2.8 }] }, actors: { odessa: sit(odessa), nick: sit(nick) } },
         // the three answers, the same two-shot from the window
         s6a: { camera: { keys: [{ t: 0, pos: [r2(mid[0] + 0.25), r2(Y + 1.35), -675.2], look: [mid[0], r2(Y + 1.3), mid[1]], lensMm: 40, focusM: 2.4, fStop: 2.8 }] },
           actors: { odessa: sit(odessa), nick: { keys: [{ t: 0, x: nick.at[0], y: Y, z: nick.at[1], heading: r2(facing(nick.at, [nick.at[0], street[1]])) }], clips: [{ t: 0, clip: 'Sitting_Idle_Loop', loop: true }, { t: 1.2, clip: 'idle_relaxed', blend: 0.6, loop: true }], look: [{ t: 0, at: { actor: 'odessa' }, blend: 0.4 }] } } },
@@ -408,7 +408,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s6c: { camera: { keys: [{ t: 0, pos: [r2(mid[0] + 0.25), r2(Y + 1.2), -675.4], look: [mid[0], r2(Y + 1.1), mid[1]], lensMm: 40, focusM: 2.2, fStop: 2.8 }] },
           actors: { odessa: sit(odessa, { ik: [{ t: 1.2, chain: 'hand_l', at: [r2(nick.at[0] - 0.2), r2(Y + 0.85), r2(nick.at[1] + 0.05)], blend: 0.5 }], look: [{ t: 1.0, at: { actor: 'nick' }, blend: 0.6 }] }), nick: sit(nick) } },
         // the lobby from above: the two chairs, the residents; then back to play
-        s7: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-283.6, r2(Y + 3.4), -684.2], look: [mid[0], r2(Y + 0.8), mid[1]], lensMm: 28, focusM: 8, fStop: 4 }, { t: 3, pos: [-283.4, r2(Y + 3.5), -684.0], look: [mid[0], r2(Y + 0.8), mid[1]], lensMm: 28, focusM: 8, fStop: 4, ease: 'linear' }, { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
+        s7: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-281.3, r2(Y + 2.15), -681.1], look: [mid[0], r2(Y + 0.8), mid[1]], lensMm: 28, focusM: 8, fStop: 4 }, { t: 3, pos: [-281.35, r2(Y + 2.35), -681.2], look: [mid[0], r2(Y + 0.8), mid[1]], lensMm: 28, focusM: 8, fStop: 4, ease: 'linear' }, { t: 4, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { odessa: sit(odessa), nick: sit(nick) } },
       },
     };
@@ -435,7 +435,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       cast: { delphine: { cast: 'char.delphine_moore', height: 1.7 }, misook: { cast: 'char.mi_sook_baek', height: 1.6 } },
       shots: {
         // the closed shop from the back: chairs and the dryer under dust sheets, FOR LEASE on the papered glass; Delphine at the front
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-842.1, r2(Y + 1.7), -1129.8], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 9, fStop: 4 },
+        s1: { camera: { free: true, fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.2, pos: [-842.1, r2(Y + 1.7), -1129.8], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 9, fStop: 4 },
           { t: 6, pos: [-842.2, r2(Y + 1.66), -1130.4], look: [del.at[0], r2(Y + 1.2), del.at[1]], lensMm: 28, focusM: 8.6, fStop: 4, ease: 'linear' }] },
           actors: { delphine: D(), misook: M() } },
         // the key on its string in her palm
@@ -474,7 +474,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const Dl = (extra: Record<string, unknown> = {}) => actor(del, nick, 'idle_relaxed', null, extra);
     const pairMid: XZ = [(nick.at[0] + del.at[0]) / 2, (nick.at[1] + del.at[1]) / 2];
     return {
-      film: { grade: 'dusk', bloom: 1.3, flare: 0.6, halation: 0.8 }, anchor: { x: teddy.at[0], z: teddy.at[1] },
+      film: { grade: 'dusk', exposureEV: 0.5, bloom: 1.3, flare: 0.6, halation: 0.8 }, anchor: { x: teddy.at[0], z: teddy.at[1] },
       props: [{ kind: 'sedan', at: { x: -5.5, z: -24.5 }, heading: r2(Math.PI * 0.1) }],
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, nick: { cast: 'char.nick_varelas', height: 1.8 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
       shots: {
@@ -484,13 +484,13 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { teddy: T(), nick: N(), delphine: Dl() } },
         // the prow: Nick's sedan on the sidewalk, Delphine arriving on foot
         // she counts it, holds a second, and says no (narrative: the point of the scene; the second is inside the clip)
-        s2: { dialogueTiming: { 'dlg.m32_prow#l2c': { beat: 1 } }, camera: { keys: [{ t: 0, pos: [6.5, r2(g + 1.65), -33.5], look: [-3.4, r2(g + 1.3), -20.6], lensMm: 28, focusM: 16, fStop: 4 }, { t: 10, pos: [6.2, r2(g + 1.65), -33.0], look: [-3.6, r2(g + 1.3), -20.9], lensMm: 28, focusM: 15, fStop: 4, ease: 'linear' }] },
+        s2: { dialogueTiming: { 'dlg.m32_prow#l2c': { beat: 1 } }, camera: { keys: [{ t: 0, pos: [6.5, r2(g + 1.65), -33.5], look: [-3.4, r2(g + 1.3), -20.6], lensMm: 28, focusM: 16, fStop: 4 }, { t: 6.5, pos: [-2.5, r2(g + 1.62), -28.2], look: [-3.7, r2(g + 1.32), -21], lensMm: 32, focusM: 6.5, fStop: 4, ease: 'inOut' }, { t: 14, pos: [-2.55, r2(g + 1.6), -27.8], look: [-3.75, r2(g + 1.34), -21], lensMm: 32, focusM: 6.2, fStop: 4, ease: 'linear' } /* in to the three of them as she reaches them: they said it all sixteen metres off */] },
           actors: { teddy: T(), nick: N(), delphine: { keys: [{ t: 0, x: 8.0, z: -15.0, heading: r2(facing([8, -15], del.at)) }, { t: 7.5, x: del.at[0], z: del.at[1], heading: r2(facing(del.at, nick.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 7.3, clip: 'idle_relaxed', blend: 0.4, loop: true }] } } },
         // Teddy, where he stood in the first shot of the game (the opening's close, mirrored)
         s3: { camera: { keys: [{ t: 0, pos: [-1.35, r2(g + 1.62), -24.6], look: [teddy.at[0], r2(g + 1.58), teddy.at[1]], lensMm: 85, focusM: 5.2, fStop: 2.8 }, { t: 5.2, pos: [-1.3, r2(g + 1.6), -24.3], look: [teddy.at[0], r2(g + 1.56), teddy.at[1]], lensMm: 85, focusM: 4.9, fStop: 2.8, ease: 'linear' }] },
           actors: { teddy: T(), nick: N(), delphine: Dl() } },
         // Delphine and Nick
-        s4: { camera: { keys: shot('medium', { at: pairMid }, nick, S, 50, 9.7, { cover: 1.8, height: 1.5 }) }, actors: { teddy: T(), nick: N({ look: [{ t: 0, at: { actor: 'delphine' }, blend: 0 }] }), delphine: Dl({ look: [{ t: 0, at: { actor: 'nick' }, blend: 0 }] }) } },
+        s4: { camera: { keys: shot('medium', { at: pairMid }, nick, S, 50, 9.7, { cover: 1.9, height: 1.5 }).map((k) => { const f = norm([k.look[0] - k.pos[0], k.look[2] - k.pos[2]]); return { ...k, look: [r2(k.look[0] + f[1] * 0.55), k.look[1], r2(k.look[2] - f[0] * 0.55)] as V3 }; }) }, actors: { teddy: T(), nick: N({ look: [{ t: 0, at: { actor: 'delphine' }, blend: 0 }] }), delphine: Dl({ look: [{ t: 0, at: { actor: 'nick' }, blend: 0 }] }) } },
         // Teddy: "like a fire hydrant", the line from the opening
         s5: { camera: { keys: shot('medium', teddy, nick, S, 40, 5.2, { push: 0.15 }) }, actors: { teddy: T({ expr: [{ t: 0.6, name: 'smirk', w: 0.3, blend: 0.4 }] }), nick: N(), delphine: Dl() } },
         // the final move (Public: Teddy walks uptown, as at the start); the camera stays, he gets small; fade, credits
