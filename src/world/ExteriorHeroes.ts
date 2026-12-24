@@ -22,6 +22,7 @@ import { heightAt, loadTerrain } from '../shared/terrain';
 import { facadeUniforms } from '../render/FacadeMaterial';
 import { exactMinutes, sunPosition, worldClock } from './Clock';
 import { compassToWorld } from './Atmosphere';
+import { powerAt } from './PowerGrid';
 import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
 import * as LAYERS from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
@@ -406,7 +407,7 @@ export class ExteriorHeroes {
   }
   /** the material context for exteriors' buildExtMaterial (lampAt rides along for ExtCtx.lampAt, request 11a) */
   private ctx(extra: { flash?: unknown }) {
-    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, sunDir: SUN, simpleGlass: this.host.lod === 2, ...extra };
+    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, power: powerAt(), sunDir: SUN, simpleGlass: this.host.lod === 2, ...extra };
     return c as Parameters<typeof buildExtMaterial>[3];
   }
   /** a set that can't load must not hold its whole block back behind the old walls: say so once, and draw it plain (decals: not at all) */

@@ -56,6 +56,15 @@ To change a card, change the JSON and run the tool; do not edit the sheet or `wi
 **A room built into the front** (a lobby, a dressed window) shows through at any distance if its pane's red is raised by 2: `k.rgb = t.shopRGB(...); k.rgb[0] += 2`.
 Other clear panes fade to the stocked room between 32 and 45 m, because interiors' rooms are not there yet.
 
+## Walls and glass from afar (KIT 1.4)
+
+- Brick and stone don't fade to a flat average. Past 22 m the wall is laid piece by piece in the shader (`grain`, `grainAmp`, `mean` in materials.ts), with a real
+  wall's measured spread. `blocks` draws the joints of terra cotta and smooth limestone. Give a tone with `tint`, not with a texture of your own.
+- Panes come in three kinds: bare and near black, a shade or curtain lit by the scene, one in five flashing sky. Pass every window its own seed.
+- **Blackouts:** `ctx.power` (engine's `powerAt()`, 1 on, 0 off). The kit's windows, shops, neon, marquees, lettering, light pools and `globe` lamps follow it. A light you
+  make in a material of your own must be multiplied by `ctx.power` too. One lit window in four keeps a candle.
+- Judge a wall on the bench first: `npx tsx tools/exteriors/wall/wall.ts <folder> 40,80,150 <material>` (`NIGHT=1`, `POWER=0`), then in the game.
+
 ## Shadows
 
 A front does not cast from its walls. The worker asks the kit for three light casters, positions only and seen from both sides:
