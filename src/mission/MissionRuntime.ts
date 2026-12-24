@@ -18,7 +18,7 @@
  */
 import { linePlays, lineIf, meets, type Requires, type WalkState } from './dialogueWalk';
 import { peopleFor, speakersOf, type SceneStaging, type StagePerson } from './staging';
-import { judgeChase, planChase, refuge, type AgentSpec, type AgentState, type Chase } from './chase';
+import { ESCAPE_RUN, judgeChase, planChase, refuge, type AgentSpec, type AgentState, type Chase } from './chase';
 import type { Places, PlaceRec } from './places';
 import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
 import { buildShift, isDimNight, LATE_SHARE, specialEditions, type ActivityDef } from './activities';
@@ -861,7 +861,7 @@ export class MissionRuntime {
     if (!this.host.agentBegin || o.witness) return false;
     const minds = !!o.onSpotted || !!a.def.fail?.some((f) => f.type === 'spotted' && (!f.by || f.by === o.target));
     const level = this.levelOf(a.def); // the first act forgives, the last does not
-    const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; return c; };
+    const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; if (c?.kind === 'shake' && c.spec.body === 'foot') c.spec.speed = ESCAPE_RUN[level]; return c; };
     // it is out on the street and he is still in the building (nine floors up in Feld's loft, and Dwayne was lost in half a minute): it sets off
     // when he comes out, with the marker on the door. A build that never says he is out gives it five minutes
     const inn = a.chase === undefined ? this.host.player() : null; if (inn?.interior && (a.heldT = (a.heldT ?? 0) + dt) < 300) {

@@ -25,7 +25,7 @@ import type { CopState, Ped, SimCore, Vehicle } from './state';
 import { hyp, projectOnPoly, sampleAt } from './geom';
 import { LinkKind, Turn, WalkKind } from './laneFormat';
 import type { VehicleClass } from '../shared/traffic';
-import { agentRunAt, agentWalk, dashClear, despawnPed, setPedGoal, spawnPedNear } from './peds';
+import { agentRunAt, agentWalk, dashClear, despawnPed, setPedGoal, sidewalkAt, spawnPedNear } from './peds';
 import { despawnVehicle, honk, makeVehicle } from './traffic';
 import { vehDensity } from './state';
 import { chaseCanTurn, chaseFollow, chaseTurn, endChase, startChase, type ChaseLevel } from './chasedrive';
@@ -98,14 +98,19 @@ export class MissionAgents {
     let p: Ped | null = null, v: Vehicle | null = null;
     if (spec.body === 'foot') {
       const arch = S.reg.list.find((a) => a.def.id === (spec.archetype ?? spec.cast)) ?? S.reg.list.find((a) => a.behaviour === 'walker');
-      p = arch ? spawnPedNear(S, spec.x, spec.z, arch, 60) : null;
+      // a pursuer: as far off as he was asked for. The sidewalk nearest to that point can be much nearer to the one he is after (M5 at the Pennsylvania:
+      // 19 m instead of 28), so he comes from another side then
+      const t0 = spec.role === 'pursuer' ? this.where(spec.target ?? 'player') : null; let at = { x: spec.x, z: spec.z };
+      if (t0) { const vx = spec.x - t0.x, vz = spec.z - t0.z, L = hyp(vx, vz); let best = -1;
+        for (const k of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) { const c = Math.cos(k), s = Math.sin(k), x = t0.x + vx * c - vz * s, z = t0.z + vx * s + vz * c, q = sidewalkAt(S, x, z, 60); if (!q) continue; const d = hyp(q[0] - t0.x, q[1] - t0.z); if (d > best) { best = d; at = { x, z }; } if (d >= L * 0.9) break; } }
+      p = arch ? spawnPedNear(S, at.x, at.z, arch, 60) : null;
       if (!p) return this.fail(spec, 'no sidewalk within 60 m');
       if (spec.cast) p.castId = spec.cast;
       if (spec.variant !== undefined) p.variant = spec.variant;
       p.scriptId = spec.id;
       // from where the caller put him (a cab door), onto the sidewalk
       const e = S.net.g.walkEdges[p.edge]; sampleAt(e.pts, S.net.walkCum[p.edge], p.s, tmp);
-      if (hyp(tmp[0] - spec.x, tmp[1] - spec.z) < 12) { p.x = p.px = spec.x; p.z = p.pz = spec.z; }
+      if (!t0 && hyp(tmp[0] - spec.x, tmp[1] - spec.z) < 12) { p.x = p.px = spec.x; p.z = p.pz = spec.z; }
       agentWalk(S, p, [], p.dir, 1.4);
       if (hyp(tmp[0] - p.x, tmp[1] - p.z) > 1) { p.state = 'free'; p.then = 'attach'; p.toEdge = p.edge; p.toS = p.s; p.tx = tmp[0]; p.tz = tmp[1]; }
     } else {

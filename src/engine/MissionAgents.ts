@@ -26,7 +26,7 @@ export function createMissionAgents(sim: AgentSim | null, vclass: (role: string)
       if (marked) tackle?.on(null); marked = false; quarry = s.role === 'quarry' && s.body === 'foot';
       who = s.who; failed = gone = false; n++; // a new handle each time: a late word about the last one is not about this one
       const role = s.who.startsWith('vehicle_role.');
-      sim.startAgent!({ id: `${ID}${n}`, role: s.role, body: s.body, ...(s.race ? { race: true } : {}), ...(s.level ? { level: s.level } : {}), x: s.x, z: s.z, route: s.route, ...(s.noticeM === 0 ? { oblivious: true, noticeM: 0.01 } : { noticeM: s.noticeM }), // oblivious: sim cd626033 on; the tiny reach is for one before it
+      sim.startAgent!({ id: `${ID}${n}`, role: s.role, body: s.body, ...(s.race ? { race: true } : {}), ...(s.level ? { level: s.level } : {}), ...(s.speed ? { speed: s.speed } : {}), x: s.x, z: s.z, route: s.route, ...(s.noticeM === 0 ? { oblivious: true, noticeM: 0.01 } : { noticeM: s.noticeM }), // oblivious: sim cd626033 on; the tiny reach is for one before it
         ...(s.body === 'car' ? { vclass: role ? vclass(s.who) : /cab/.test(s.who) ? 'taxi' : /truck/.test(s.who) ? 'truck' : 'sedan' } : { cast: s.who }) });
     },
     state() { if (!who) return null; if (failed) return 'failed'; if (gone) return null; const v = view(); if (!v || !quarry || !tackle) return v;
