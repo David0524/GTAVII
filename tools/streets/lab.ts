@@ -42,8 +42,8 @@ const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 2000);
     const c = new THREE.OrthographicCamera(-5, 5, 3, -3, 0.1, 50), rt = new THREE.RenderTarget(1000, 600, { type: THREE.FloatType, colorSpace: THREE.NoColorSpace }); c.position.set(x, heightAt(x, z) + 20, z); c.up.set(0, 0, -1); c.lookAt(x, 0, z);
     renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(rt); renderer.render(scene, c); const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, 1000, 600)) as Float32Array; renderer.setRenderTarget(null); renderer.toneMapping = THREE.AgXToneMapping; for (const m of meshes) m.material = ground;
     const s = [0, 0, 0]; let n = 0; for (let k = 0; k + 3 < px.length; k += 4) { if (px[k + 3] < 0.5) continue; for (let q = 0; q < 3; q++) s[q] += px[k + q]; n++; } const [r, g, b] = s.map((v) => (v / n) * 100);
-    const rb: number[] = []; for (let k = 0; k + 3 < px.length; k += 4) if (px[k + 3] >= 0.5) rb.push(px[k] / Math.max(px[k + 2], 1e-4)); rb.sort((a, b) => a - b); const q = (f: number) => rb[Math.floor(f * (rb.length - 1))];
-    return { rbMid: q(0.5), rbHigh: q(0.95), r, g, b, y: 0.2126 * r + 0.7152 * g + 0.0722 * b };
+    const rb: number[] = []; for (let k = 0; k + 3 < px.length; k += 4) if (px[k + 3] >= 0.5) rb.push(px[k] / Math.max(px[k + 2], 1e-4)); rb.sort((a, b) => a - b); const lum: number[] = []; for (let j = 0; j < 60; j++) for (let i = 0; i < 100; i++) { let t = 0; for (let v = 0; v < 10; v++) for (let u = 0; u < 10; u++) { const k = ((j * 10 + v) * 1000 + i * 10 + u) * 4; t += 0.2126 * px[k] + 0.7152 * px[k + 1] + 0.0722 * px[k + 2]; } lum.push(t); } lum.sort((a, b) => a - b); const q = (f: number) => rb[Math.floor(f * (rb.length - 1))];
+    return { lo: lum[600], hi: lum[5400], rbMid: q(0.5), rbHigh: q(0.95), r, g, b, y: 0.2126 * r + 0.7152 * g + 0.0722 * b };
   },
   async look(at: number[], to: number[], o: { sun?: number[]; k?: number; wet?: number; shade?: boolean; fov?: number } = {}) {
     await around(at[0], at[2]); for (const f of extra) await f(at[0], at[2], scene, fresh.splice(0));

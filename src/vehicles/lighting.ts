@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { additiveLight, shadeInHaze } from '../render/additive';
+import { additiveLight, shadeInHaze, glowInHaze } from '../render/additive';
 import { lightLeft } from '../render/haze';
 import { onGround } from './groundQuad';
 import { setCabinDaylight, type Quality } from './gen/materials';
@@ -167,9 +167,9 @@ const REAR_L = 4, REAR_UNDER = 0.35;
 export function rearPoolGeometry(maxZ: number, halfW: number) { const q = rearPoolQuad(maxZ, halfW); return groundPlane(q.w, q.l, q.cz); }
 export function rearPoolQuad(maxZ: number, halfW: number) { return { w: halfW > 0.5 ? halfW * 2 + 1.6 : 1.1, l: REAR_L, cz: maxZ - REAR_UNDER + REAR_L / 2 }; }
 export function additiveMaterial(tex: THREE.Texture, col: number): THREE.MeshBasicNodeMaterial {
-  return additiveLight(onGround(new THREE.MeshBasicNodeMaterial({
+  return glowInHaze(additiveLight(onGround(new THREE.MeshBasicNodeMaterial({
     color: col, map: tex, transparent: true, depthWrite: false, fog: false,
-  })));
+  }))));
 }
 /**
  * A light pool that lights what's under it instead of adding a glow on top: result = dst × (1 + pool).

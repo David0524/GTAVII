@@ -27,7 +27,17 @@
     "peakOverRing": 116512.1
    },
    "source": "https://polyhaven.com/a/qwantani_noon_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.2262,
+    0.24854,
+    0.29471
+   ],
+   "toward": [
+    0.58108,
+    0.63634,
+    0.65096
+   ]
   },
   "qwantani_night_puresky": {
    "id": "qwantani_night_puresky",
@@ -56,7 +66,17 @@
     "peakOverRing": 8.1
    },
    "source": "https://polyhaven.com/a/qwantani_night_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.42334,
+    0.53108,
+    0.53495
+   ],
+   "toward": [
+    5.29155,
+    7.08109,
+    7.13263
+   ]
   },
   "qwantani_dawn_puresky": {
    "id": "qwantani_dawn_puresky",
@@ -85,7 +105,17 @@
     "peakOverRing": 2.3
    },
    "source": "https://polyhaven.com/a/qwantani_dawn_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.50874,
+    0.51486,
+    0.71664
+   ],
+   "toward": [
+    2.92683,
+    2.54977,
+    2.24379
+   ]
   },
   "qwantani_sunrise_puresky": {
    "id": "qwantani_sunrise_puresky",
@@ -114,7 +144,17 @@
     "peakOverRing": 50.3
    },
    "source": "https://polyhaven.com/a/qwantani_sunrise_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.68606,
+    0.63588,
+    0.73269
+   ],
+   "toward": [
+    3.97808,
+    2.96209,
+    2.38045
+   ]
   },
   "qwantani_morning_puresky": {
    "id": "qwantani_morning_puresky",
@@ -143,7 +183,17 @@
     "peakOverRing": 15977.2
    },
    "source": "https://polyhaven.com/a/qwantani_morning_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.33751,
+    0.3565,
+    0.37393
+   ],
+   "toward": [
+    2.50239,
+    2.42394,
+    2.11371
+   ]
   },
   "qwantani_mid_morning_puresky": {
    "id": "qwantani_mid_morning_puresky",
@@ -172,7 +222,17 @@
     "peakOverRing": 50017.1
    },
    "source": "https://polyhaven.com/a/qwantani_mid_morning_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.24678,
+    0.25863,
+    0.29354
+   ],
+   "toward": [
+    1.02117,
+    1.06767,
+    1.05639
+   ]
   },
   "qwantani_late_afternoon_puresky": {
    "id": "qwantani_late_afternoon_puresky",
@@ -201,7 +261,17 @@
     "peakOverRing": 13271.8
    },
    "source": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.35489,
+    0.39313,
+    0.43334
+   ],
+   "toward": [
+    2.14723,
+    1.89057,
+    1.47383
+   ]
   },
   "qwantani_sunset_puresky": {
    "id": "qwantani_sunset_puresky",
@@ -230,7 +300,17 @@
     "peakOverRing": 2572.1
    },
    "source": "https://polyhaven.com/a/qwantani_sunset_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    1.05895,
+    0.89957,
+    0.77786
+   ],
+   "toward": [
+    5.03609,
+    3.80682,
+    2.39341
+   ]
   },
   "qwantani_dusk_1_puresky": {
    "id": "qwantani_dusk_1_puresky",
@@ -259,7 +339,17 @@
     "peakOverRing": 1.8
    },
    "source": "https://polyhaven.com/a/qwantani_dusk_1_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.49213,
+    0.58901,
+    0.76965
+   ],
+   "toward": [
+    0.89449,
+    0.91606,
+    0.9984
+   ]
   },
   "qwantani_dusk_2_puresky": {
    "id": "qwantani_dusk_2_puresky",
@@ -288,7 +378,17 @@
     "peakOverRing": 1.7
    },
    "source": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.32496,
+    0.32915,
+    0.55865
+   ],
+   "toward": [
+    2.52363,
+    1.49171,
+    1.45874
+   ]
   },
   "kloppenheim_07_puresky": {
    "id": "kloppenheim_07_puresky",
@@ -317,7 +417,17 @@
     "peakOverRing": 12.2
    },
    "source": "https://polyhaven.com/a/kloppenheim_07_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.23606,
+    0.22682,
+    0.22802
+   ],
+   "toward": [
+    0.60334,
+    0.57797,
+    0.5602
+   ]
   },
   "kloppenheim_01_puresky": {
    "id": "kloppenheim_01_puresky",
@@ -346,7 +456,17 @@
     "peakOverRing": 12.1
    },
    "source": "https://polyhaven.com/a/kloppenheim_01_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.19886,
+    0.28254,
+    0.45278
+   ],
+   "toward": [
+    1.91194,
+    1.65341,
+    1.54128
+   ]
   },
   "overcast_soil_puresky": {
    "id": "overcast_soil_puresky",
@@ -375,7 +495,17 @@
     "peakOverRing": 3.2
    },
    "source": "https://polyhaven.com/a/overcast_soil_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.84302,
+    0.76216,
+    0.68643
+   ],
+   "toward": [
+    0.7876,
+    0.71218,
+    0.63271
+   ]
   },
   "kloofendal_overcast_puresky": {
    "id": "kloofendal_overcast_puresky",
@@ -404,7 +534,17 @@
     "peakOverRing": 3.4
    },
    "source": "https://polyhaven.com/a/kloofendal_overcast_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.60811,
+    0.62824,
+    0.69138
+   ],
+   "toward": [
+    0.74683,
+    0.81168,
+    0.90101
+   ]
   },
   "belfast_sunset_puresky": {
    "id": "belfast_sunset_puresky",
@@ -433,7 +573,17 @@
     "peakOverRing": 15.0
    },
    "source": "https://polyhaven.com/a/belfast_sunset_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    1.17108,
+    0.63716,
+    0.33813
+   ],
+   "toward": [
+    14.40346,
+    7.92223,
+    3.45117
+   ]
   },
   "kloppenheim_06_puresky": {
    "id": "kloppenheim_06_puresky",
@@ -462,7 +612,17 @@
     "peakOverRing": 6.0
    },
    "source": "https://polyhaven.com/a/kloppenheim_06_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.69304,
+    0.65355,
+    0.66468
+   ],
+   "toward": [
+    2.05467,
+    1.20937,
+    0.71642
+   ]
   },
   "sunflowers_puresky": {
    "id": "sunflowers_puresky",
@@ -491,7 +651,17 @@
     "peakOverRing": 16810.8
    },
    "source": "https://polyhaven.com/a/sunflowers_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.32874,
+    0.3817,
+    0.36479
+   ],
+   "toward": [
+    0.74634,
+    0.74965,
+    0.61058
+   ]
   },
   "kloofendal_48d_partly_cloudy_puresky": {
    "id": "kloofendal_48d_partly_cloudy_puresky",
@@ -520,7 +690,17 @@
     "peakOverRing": 25096.8
    },
    "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.29578,
+    0.30464,
+    0.3705
+   ],
+   "toward": [
+    0.7655,
+    0.86138,
+    1.03522
+   ]
   },
   "hilly_terrain_01_puresky": {
    "id": "hilly_terrain_01_puresky",
@@ -549,7 +729,17 @@
     "peakOverRing": 2100.3
    },
    "source": "https://polyhaven.com/a/hilly_terrain_01_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.56239,
+    0.6256,
+    0.57883
+   ],
+   "toward": [
+    2.78801,
+    2.08986,
+    1.11028
+   ]
   },
   "quarry_04_puresky": {
    "id": "quarry_04_puresky",
@@ -578,7 +768,17 @@
     "peakOverRing": 24.4
    },
    "source": "https://polyhaven.com/a/quarry_04_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.43335,
+    0.6387,
+    0.80388
+   ],
+   "toward": [
+    1.44429,
+    1.33294,
+    1.1617
+   ]
   },
   "evening_road_01_puresky": {
    "id": "evening_road_01_puresky",
@@ -607,7 +807,17 @@
     "peakOverRing": 5.1
    },
    "source": "https://polyhaven.com/a/evening_road_01_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.63415,
+    0.76717,
+    0.83071
+   ],
+   "toward": [
+    1.22203,
+    1.24696,
+    1.09687
+   ]
   },
   "table_mountain_1_puresky": {
    "id": "table_mountain_1_puresky",
@@ -636,7 +846,17 @@
     "peakOverRing": 15398.9
    },
    "source": "https://polyhaven.com/a/table_mountain_1_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.21566,
+    0.2976,
+    0.35682
+   ],
+   "toward": [
+    1.00095,
+    1.03275,
+    0.82317
+   ]
   },
   "kloofendal_38d_partly_cloudy_puresky": {
    "id": "kloofendal_38d_partly_cloudy_puresky",
@@ -665,7 +885,17 @@
     "peakOverRing": 4940.0
    },
    "source": "https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky",
-   "licence": "CC0 1.0"
+   "licence": "CC0 1.0",
+   "away": [
+    0.26917,
+    0.28354,
+    0.29987
+   ],
+   "toward": [
+    0.62794,
+    0.70861,
+    0.74909
+   ]
   }
  },
  "sets": {

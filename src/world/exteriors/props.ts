@@ -492,7 +492,7 @@ export function stairClearance(x: number, z: number): number {
 
 /** The galvanized steel garbage can of the 1970s curb: ribbed, two side handles, a domed lid (sometimes off, leaning). */
 export function trashcan(k: Kit, lod: 0 | 1 | 2, seed = 0) {
-  const seg = lod === 2 ? 6 : lod === 1 ? 10 : 14, G: [number, number, number] = [0.42, 0.43, 0.41];
+  const seg = lod === 2 ? 6 : lod === 1 ? 18 : 22, G: [number, number, number] = [0.42, 0.43, 0.41];
   k.col = G; k.grime = 0.7;
   const prof: [number, number][] = [[0.24, 0], [0.25, 0.02]];
   if (lod < 2) for (const y of [0.18, 0.38, 0.58]) prof.push([0.25, y - 0.02], [0.26, y], [0.25, y + 0.02]);

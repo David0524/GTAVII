@@ -102,10 +102,12 @@ export function createGroundMaterial(): GroundMaterial {
   const crack: any = (clamp as any)((select as any)(isRoad, max(net, (feat.g as any).mul(smoothstep(0.42, 0.55, big.r) as any)).mul(float(1).sub(bare) as any), select(isLot, net, max(feat.g, feat.r.mul(0.7)).mul(broken).mul(isWalk))), 0, 1).toVar();
   const gum: any = smoothstep(0.25, 0.7, spots).mul(0.45).add(spots.mul(0.4)).mul(isWalk).mul(smoothstep(0.56, 0.78, mid.g)).mul(0.8).toVar(); // the thick of it lies at doors and stops, as pictures
 
-  // ---- dry color. Mid tones are the baked light's too (tools/gi/scene.mts GROUND): asphalt 8.3%, sidewalk 29.7%
-  const roadTone: any = mix(float(1.04), float(0.9), smoothA).mul(float(0.93).add(big.r.mul(0.14))).mul(float(0.95).add(n2.mul(0.1)));
-  const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(0.42))), vec3(0.118, 0.117, 0.114), bare.mul(0.8))
-    .mul(float(1).sub(oil.mul(0.4))).mul(float(1).sub(drips.mul(0.4)))
+  // ---- dry color, measured with tools/streets/albedo.ts: old open asphalt 11-13%, its wheel tracks to 15%, the tighter newer mix 8-10% (docs/refs/streets.md), sidewalk 30%
+  // how old a stretch looks changes over many meters; the mask that joins the two photographs is far too sharp for it
+  const newer: any = smoothstep(0.34, 0.66, big.g.mul(0.75).add(mid.g.mul(0.25)));
+  const roadTone: any = mix(float(1.34), float(0.96), newer).mul(float(0.93).add(big.r.mul(0.14))).mul(float(0.95).add(n2.mul(0.1)));
+  const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(0.22))), vec3(0.118, 0.117, 0.114), bare.mul(0.8))
+    .mul(float(1).sub(oil.mul(0.24))).mul(float(1).sub(drips.mul(0.4)))
     .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any)).toVar();
   // dirt lies in the pores and along the joints and thins out over a hand's width: a hard edge on soft noise reads as camouflage
   const pores: any = clamp(float(1.15).sub(height.mul(1.1)), 0.25, 1);
@@ -169,8 +171,8 @@ export function createGroundMaterial(): GroundMaterial {
   const glint: any = Fn(() => {
     const g: any = vec3(0).toVar();
     If(wetU.wet.greaterThan(0.001).and(lampUniforms.on.greaterThan(0.01)).and(water.x.greaterThan(0.01)), () => {
-      const cell: any = vec2(x, z).mul(70), a: any = hash(cell.x.floor().add(cell.y.floor().mul(311)).add(20000)).mul(6.2832), k: any = hash(cell.y.floor().add(cell.x.floor().mul(173)).add(9000)).pow(3).mul(0.75).mul(smoothstep(0.03, 0.008, px)) /* most stones lie flat, a few stand up and catch the lamp */;
-      const bumps: any = vec2(nd.x, nd.y.negate()).mul(near).mul(0.7).add(vec2(a.cos(), a.sin()).mul(k)).add(vec2(n2.sub(0.5), n4.sub(0.5)).mul(0.05));
+      const cell: any = vec2(x, z).mul(70), a: any = hash(cell.x.floor().add(cell.y.floor().mul(311)).add(20000)).mul(6.2832), k: any = hash(cell.y.floor().add(cell.x.floor().mul(173)).add(9000)).pow(3).mul(0.35).mul(smoothstep(0.03, 0.008, px)) /* most stones lie flat, a few stand up and catch the lamp */;
+      const bumps: any = vec2(nd.x, nd.y.negate()).mul(near).mul(0.25).add(vec2(a.cos(), a.sin()).mul(k)).add(vec2(n2.sub(0.5), n4.sub(0.5)).mul(0.05));
       const V: any = normalize(cameraPosition.sub(p)), n: any = normalize(vec3(bumps.x, 1, bumps.y));
       g.assign(min(lampGlint(n, V, mix(float(0.46), float(0.36), water.z)), vec3(4)).mul(water.x).mul(water.z).mul(float(1).sub(water.y.mul(mix(float(0.5), float(1), wetU.ssr)))));
     });

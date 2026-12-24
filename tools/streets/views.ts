@@ -14,6 +14,10 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   her_walk: { at: [-317.5, 1.7, -836], to: [-317.5, 0, -850] },
   shops_23: { at: [-90, 1.7, -36], to: [-104, 1.7, -45.6] },      // integration's rain board, W 23rd
   shops_foot: { at: [-92, 1.7, -41.5], to: [-101, 0, -43.5] },   // the same sidewalk, looking down
+  bway_e: { at: [-123.6, 1.7, -361.5], to: [-130, 0.6, -383] },   // Broadway above W 27th, east side: goods by the shop doors
+  bway_w: { at: [-139.8, 1.7, -361.5], to: [-150, 0.6, -385] },   // the same, west side
+  sq_walk: { at: [60, 1.7, -84], to: [74, 1, -108] },             // an inner walk of Madison Square, for its lamps at night
+  gutter_31: { at: [-440, 1.6, -662.8], to: [-446, 0, -661.3] },  // W 31st, looking down into the gutter
   bry_walk: { at: [-262, 1.7, -1498.4], to: [-228, 0.6, -1498] },  // Bryant Park, the north promenade
   bry_south: { at: [-206, 1.7, -1434.4], to: [-240, 0.6, -1434.4] },
   w42_road: { at: [-420, 1.25, -1549.5], to: [-470, 0, -1549.5] },

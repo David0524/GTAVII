@@ -15,7 +15,8 @@ import { attribute, float, mix, vec3, fract, step, uniform, uv, texture, vec2, s
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
-import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
+import { PROP_BUILDERS as PROPS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
+import { WORK, WORK_BUILDERS, workPosts } from './streets/workKit';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
 import { mergeCasters, mergePositions } from '../render/shadowCaster';
@@ -77,9 +78,10 @@ export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<T
  *  when its seed and its distance band match. */
 interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
-const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], bags: [0, 1], cartons: [0, 1] };
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], bags: [0, 1], cartons: [0, 1], stack: [0, 1, 3], handtruck: [0, 1] };
 /** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
-const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2 }, TRASH_R = 130;
+const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries(Object.entries(WORK).map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
+const PROP_BUILDERS = { ...PROPS, ...WORK_BUILDERS };
 /** Where each kit LOD ends (m): the tier's own up close, the next to KIT_MID, the coarsest beyond (Low draws 2 only). A meter or hydrant
  *  past KIT_MID is a few pixels wide and hundreds stand in range. */
 const KIT_NEAR = 24, KIT_MID = 70;
@@ -140,7 +142,9 @@ export class StreetFurniture {
   async load(url: string) {
     this.data = await (await fetch(url)).json();
     // after the furniture proper: gameplay's ids are places in that list. Drawn once the kits are in (useKits)
-    await fetch(url.replace('furniture.json', 'curbtrash.json')).then((r) => r.json()).then((t: [string, number, number, number][]) => { this.data.items.push(...t); }).catch((e) => console.warn('curb trash', e));
+    // and what the wholesale trade stacks by its doors (tools/streets/shopWork.ts)
+    const more = await Promise.all(['curbtrash.json', 'shopwork.json'].map((f) => fetch(url.replace('furniture.json', f)).then((r) => r.json()).catch((e) => { console.warn(f, e); return []; }))) as [string, number, number, number][][];
+    for (const t of more) this.data.items.push(...t);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
     const byType = new Map<string, [number, number, number, number][]>();
     this.data.items.forEach(([type, x, z, yaw], i) => (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]));
@@ -243,6 +247,9 @@ export class StreetFurniture {
     for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
     return out;
   }
+
+  /** the heavy goods by the shop doors, as posts for the physics */
+  solids() { return workPosts(this.data?.items ?? [], (x, z) => heightAt(x, z) + CURB_HEIGHT); }
 
   /** what leaves its mark on the sidewalk: hydrants run rust, bus stops collect gum */
   marks(): { x: number; z: number; kind: 'hydrant' | 'busstop' }[] { return (this.data?.items ?? []).flatMap(([type, x, z]) => (type === 'hydrant' || type === 'busstop' ? [{ x, z, kind: type as 'hydrant' | 'busstop' }] : [])); }

@@ -70,6 +70,19 @@ Bryant Park: 208 benches and 48 lamps in rows (`tools/streets/bryantPark.ts`), n
 
 Known: W 31st at 23:00 is nearly black between lamps. Not measured: GPU time, main-thread time, load time.
 
+## The smudges, and lighter streets (board 05, build 0ce405a1c)
+
+The gray blotches on the flags came from cutting soft noise at a narrow threshold. Dirt now sits in the pores and along the joints and fades over a hand's
+width; expansion joints every 20 ft; no pale band beside the joints in rain. Lamps, signals and signs past 250 to 700 m are not drawn.
+Triangles a frame of streets' own objects before that last step, before and after the rebuild: Madison 1,404,000 to 530,000, W 31st 1,237,000 to 456,000; draws 77 to 85 and 67 to 66.
+WebGPU, High: Madison and W 31st at noon, no errors (4af6a30dc). On the software GPU the shaders take 8 to 13 minutes; not measured on a real one.
+Open shade: the concrete is neutral (red/blue 1.05), the picture is not (0.75 on 42nd Street, noon): the light's, with baked light.
+
+After 0ce405a1c, not in board 05: asphalt by age (old lanes 11 to 13%, wheel tracks to about 15%, newer 8 to 10%), a drift of litter in the gutters, shop goods on
+Broadway W 27th to W 32nd (`tools/streets/shopWork.ts`), 18 lamps on Madison Square's inner walks (`squareLamps.ts`; their places are our choice), pieces moved
+where sim saw people stuck. References: `docs/refs/streets.md`; most photos there have not been looked at yet.
+Not measured: GPU time, main-thread time, load time. Shop goods stop people and cars; bags, cans and cartons at the curb do not.
+
 ## Tools
 
 `tools/streets/shots.ts` real game pictures (WebGL2, `--gpu` WebGPU) · `lab-shot.ts` a look at the ground in seconds, not a game picture · `albedo.ts`
