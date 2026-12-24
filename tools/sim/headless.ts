@@ -37,6 +37,10 @@ const MINUTES = +arg('minutes', '10');
 const SEED = +arg('seed', '1974');
 
 { const tb = fs.readFileSync(path.join(DATA, 'terrain.bin')); setTerrainData(tb.buffer.slice(tb.byteOffset, tb.byteOffset + tb.byteLength)); } // engine E-response to sim request 6
+/** The people the game itself loads over the built-ins (src/main.ts). The gate runs with them: without, it missed that every cabbie
+ *  in the game drove a plain car. */
+const PEOPLE = path.join(path.dirname(new URL(import.meta.url).pathname), '../../content/npc_archetypes');
+const GAME_PEOPLE = fs.readdirSync(PEOPLE).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(path.join(PEOPLE, n), 'utf8')));
 const fetchBinary = async (p: string) => { const b = fs.readFileSync(path.join(DATA, p)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 
 // ------------------------------------------------------------------ ground polygons
@@ -70,6 +74,9 @@ const inBuilding = new Idx(bld), onRoad = new Idx(road);
 // ------------------------------------------------------------------ tour
 /** The user's rule: no child characters anywhere. */
 const CHILD = /child|kid|boy|girl|minor|teen|youth|infant|baby|schoolchild/i;
+/** A trade's name for a grown worker, read and checked by hand: the garment racks' pushers. The id only: what they wear is still checked. */
+const JOB_TITLE = new Set(['npc.garment_pushboy']);
+const childId = (id: string) => !JOB_TITLE.has(id) && CHILD.test(id);
 
 const FOCI = [
   { name: 'Flatiron spawn', x: world.spawn.x, z: world.spawn.z },
@@ -87,7 +94,7 @@ function hashState(sim: Simulation): string {
 }
 
 async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number; checks: boolean; label: string; clock?: number; day?: number }) {
-  const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: opts.maxVehicles, maxPeds: opts.maxPeds, fetchBinary });
+  const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: opts.maxVehicles, maxPeds: opts.maxPeds, fetchBinary });
   await sim.load();
   sim.setClock(opts.clock ?? 17 * 60 + 30);
   if (opts.day !== undefined) sim.setDay(opts.day);
@@ -268,7 +275,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       if (obbOverlap(v, c, 0.3)) note('vehHitsParked', `#${v.id} ${v.kind}/${v.state}/L${v.link}s${v.s.toFixed(1)}/lat${v.lat.toFixed(1)}/${v.stopKind} v${v.v.toFixed(1)} & parked ${c.vclass} lane ${c.lane} s${c.s.toFixed(1)} at ${c.x.toFixed(1)},${c.z.toFixed(1)}`);
     }
     for (const p of peds) {
-      if (inBuilding.has(p.x, p.z)) note('pedInBuilding', `#${p.id} ${p.state} at ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
+      if (inBuilding.has(p.x, p.z)) note('pedInBuilding', `#${p.id} ${p.state} ${(sim.debugAgents().core.pedById.get(p.id) as unknown as { then?: string })?.then ?? ''} at ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
       if (!p.onRoad && onRoad.has(p.x, p.z)) note('pedOffSidewalk', `#${p.id} ${p.state} edge ${p.edge}(k${g.walkEdges[p.edge].kind} s${p.s.toFixed(1)}/${net.walkLen[p.edge].toFixed(1)} lat${p.lat.toFixed(2)}/${g.walkEdges[p.edge].half.toFixed(2)}) at ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
       for (const v of vehicles) {
         const dx = p.x - v.x, dz = p.z - v.z; if (dx * dx + dz * dz > 49) continue;
@@ -297,14 +304,14 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     stepMs: { avg: +avg.toFixed(3), p95: +times[Math.floor(times.length * 0.95)].toFixed(3), max: +times[times.length - 1].toFixed(3) },
     failures: fail, examples, maxStationarySec: +maxStill.toFixed(1), maxStationaryWho: maxStillWho,
     flow: { minMovingFraction: +minMovingFrac.toFixed(2), at: minMovingAt, avgMovingFraction: flowSamples ? +(movingSum / flowSamples).toFixed(2) : 0 },
-    hooks, subway: sim.debugSubway(), doors: sim.debugDoors(), wildlife: (() => { const W = sim.debugWildlife(); const sp: Record<string, number> = {}; for (const x of W.animals) sp[x.species] = (sp[x.species] ?? 0) + 1; return { peakVisible: wildPeak, startles: W.startles, scatters: W.scatters, feeders: W.feeders, species: sp }; })(), stats: { ...sim.stats }, stuckWhy: sim.stuckWhy, stuckLog: sim.stuckLog, events, hash: hashState(sim), archetypeWarnings: sim.archetypeWarnings, minorsSeen: sim.peds.filter((p) => CHILD.test(p.archetype)).length, bumps: bumpKinds, ambientLines: ambientCtx, honksNearPerMin: +(honksNear / (opts.seconds / 60)).toFixed(1), honkWhy, pedCloseAvg: +(sepClose / Math.max(1, sepSamples)).toFixed(3), pedCloseWhere: Object.fromEntries(Object.entries(sepWhere).sort((a, b) => b[1] - a[1]).slice(0, 10)), pedCloseWhy: Object.fromEntries(Object.entries(sepWhy).sort((a, b) => b[1] - a[1]).slice(0, 8)), pedWalkingThrough: sepMoving, pedWalkingThroughEx: sepMovingEx,
+    hooks, subway: sim.debugSubway(), doors: sim.debugDoors(), wildlife: (() => { const W = sim.debugWildlife(); const sp: Record<string, number> = {}; for (const x of W.animals) sp[x.species] = (sp[x.species] ?? 0) + 1; return { peakVisible: wildPeak, startles: W.startles, scatters: W.scatters, feeders: W.feeders, species: sp }; })(), stats: { ...sim.stats }, stuckWhy: sim.stuckWhy, stuckLog: sim.stuckLog, events, hash: hashState(sim), archetypeWarnings: sim.archetypeWarnings, minorsSeen: sim.peds.filter((p) => childId(p.archetype)).length, bumps: bumpKinds, ambientLines: ambientCtx, honksNearPerMin: +(honksNear / (opts.seconds / 60)).toFixed(1), honkWhy, pedCloseAvg: +(sepClose / Math.max(1, sepSamples)).toFixed(3), pedCloseWhere: Object.fromEntries(Object.entries(sepWhere).sort((a, b) => b[1] - a[1]).slice(0, 10)), pedCloseWhy: Object.fromEntries(Object.entries(sepWhy).sort((a, b) => b[1] - a[1]).slice(0, 8)), pedWalkingThrough: sepMoving, pedWalkingThroughEx: sepMovingEx,
   };
 }
 
 /** Response time: siren units dispatched to a scene; seconds until the first one is on scene. */
 /** Near-camera density (VISUAL_BAR "Life": a street must never look empty): agents within 60 m, camera turning slowly. */
 async function densityRun(clock: number, where: { x: number; z: number }, preset: [number, number], label: string) {
-  const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: preset[0], maxPeds: preset[1], fetchBinary });
+  const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: preset[0], maxPeds: preset[1], fetchBinary });
   await sim.load(); sim.setClock(clock);
   let nv = 0, np = 0, minV = 1e9, minP = 1e9, n = 0;
   for (let k = 0; k < 150 / SIM_DT; k++) {
@@ -321,7 +328,7 @@ async function densityRun(clock: number, where: { x: number; z: number }, preset
 
 /** Street vendors (STREET_VENDORS.md): types by place and hour, queues and sales, monte crowds and scatters. */
 async function vendorRun(clock: number, where: { x: number; z: number }, label: string) {
-  const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary });
+  const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary });
   await sim.load(); sim.setClock(clock);
   const ev: Record<string, number> = {};
   for (const t of ['vendorSpawned', 'vendorGone', 'vendorServed', 'vendorCall', 'litter', 'monteScatter', 'peddlerMovedOn']) sim.on(t as any, () => { ev[t] = (ev[t] ?? 0) + 1; });
@@ -342,7 +349,7 @@ async function vendorRun(clock: number, where: { x: number; z: number }, label: 
 }
 
 async function responseRun(clock: number, where: { x: number; z: number }, label: string, seed = SEED) {
-  const sim = new Simulation({ simHz: SIM_HZ, seed, maxVehicles: 150, maxPeds: 400, fetchBinary });
+  const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed, maxVehicles: 150, maxPeds: 400, fetchBinary });
   await sim.load(); sim.setClock(clock);
   const arrivals: { who: string; t: number }[] = [];
   let t0 = -1;
@@ -429,7 +436,7 @@ async function main() {
   }
   // police arrival is asserted by the dedicated response-time runs below
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
     const ix = sim.nearestIntersections(-380, -915, 150);
     if (ix.length < 3 || !ix.every((q) => q.streets.length >= 2)) problems.push(`nearestIntersections: ${JSON.stringify(ix.slice(0, 3))}`);
     const st = sim.subwayStations();
@@ -441,7 +448,7 @@ async function main() {
   }
   // scripted cast spawn (engine M1.7's witness): exact pose, cast id on the view, never culled, despawn by script id
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
     const ref = sim.debugAgents().peds.find((p) => p.state === 'walk' && sim.network.g.walkEdges[p.edge].kind === 0)!;
@@ -460,7 +467,7 @@ async function main() {
   }
   // cutscene hand-off: the live companion appears at exactly the cutscene's last pose and follows
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
     const ref = sim.debugAgents().peds.find((p) => p.state === 'walk' && sim.network.g.walkEdges[p.edge].kind === 0 && sim.network.walkLen[p.edge] >= 30); // (on a sidewalk: the player waits along the same one)
@@ -484,7 +491,7 @@ async function main() {
   {
     const chase = async (allow: boolean, run: number, goalKind: 'pursue' | 'ram' = 'pursue') => {
       // (PIT: light traffic, so the run tests the manoeuvre and not whether the unit got through the queues)
-      const sim = new Simulation({ simHz: SIM_HZ, seed: SEED + run, maxVehicles: goalKind === 'ram' ? 20 : 120, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60 + 30);
+      const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED + run, maxVehicles: goalKind === 'ram' ? 20 : 120, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60 + 30);
       sim.debugAgents().core.allowContraflow = allow;
       const net = sim.network, g = net.g;
       const starts = [[-20, -51], [120, -200], [-150, 80], [-260, -120], [-380, -915], [-605, -1548]];
@@ -528,7 +535,7 @@ async function main() {
     if (!wrongWays || overlaps || after > before * 1.06) problems.push(`wrong-way pursuit: ${JSON.stringify(report.wrongWay)}`);
     // PIT: the same chases with a `ram` goal: contacts happen, nothing else is hit
     let rams = 0, tries = 0, rOver = 0;
-    for (let run = 0; run < 12; run++) { const r = await chase(true, run, 'ram'); if (r) { rams += r.rams; tries += r.ramTries; rOver += r.overlaps; } } // (12 chases: a rate over ~20 attempts, not 9)
+    for (let run = 0; run < 18; run++) { const r = await chase(true, run, 'ram'); if (r) { rams += r.rams; tries += r.ramTries; rOver += r.overlaps; } } // (18 chases: a rate over ~20 attempts, not 11)
     // overlaps are sampled every 15th step of six 120 s chases: a bystander clipped at one sample is a rate, not a count
     // (one seed's single sample flipped 0 -> 1 with an unrelated walker change). Held to one sample in ten ram attempts.
     report.ram = { tries, contacts: rams, overlaps: rOver, overlapsPerTry: +(rOver / Math.max(1, tries)).toFixed(3) };
@@ -536,7 +543,7 @@ async function main() {
   }
   // pigeons: coop flocks flown over the roofs in the morning; banded birds on the West Side 29th-38th (foreshadow)
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(7 * 60 + 30);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(7 * 60 + 30);
     const f = FOCI[1];
     let flights = 0, banded = 0, maxAlt = 0;
     sim.on('coopFlight', () => flights++);
@@ -547,10 +554,18 @@ async function main() {
     report.pigeons = { coopFlights: flights, bandedSeen: banded, maxFlightY: +maxAlt.toFixed(1) };
     if (!flights || !banded) problems.push(`pigeons: ${JSON.stringify(report.pigeons)}`);
   }
+  // yellow cabs, with the game's own people: a good share of the traffic at 23rd St, and they stop for fares
+  {
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const f = { x: -78, z: -20.3 }, C = (sim as any).core; const stops = new Set<number>(); let share = 0, n = 0;
+    for (let k = 0; k < 240 / SIM_DT; k++) { sim.setView(f.x, f.z, -0.9, -0.4); sim.update(SIM_DT, f); if (k % 30 === 0) { let c = 0; for (const v of C.vehicles) if (v.kind === 'cab') { c++; if (v.state === 'curb') stops.add(v.id); } share += c / Math.max(1, C.vehicles.length); n++; } }
+    report.cabs = { share: +(share / n).toFixed(3), stopped: stops.size };
+    if (report.cabs.share < 0.12 || stops.size < 3) problems.push(`cabs: ${JSON.stringify(report.cabs)}`);
+  }
   // delivery stops (docs/DELIVERY_STOPS.md): Madison Square at 10:00. Trucks double-park at shopfronts, drivers wheel
   // hand trucks to the door and back, the per-block and per-tier caps hold
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(10 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(10 * 60);
     const C = (sim as any).core, f = { x: -2, z: -20 };
     let starts = 0, ends = 0, maxAct = 0, atDoor = 0, overBlock = 0; const drivers = new Set<number>();
     sim.on('deliveryStart' as any, () => starts++); sim.on('deliveryEnd' as any, () => ends++);
@@ -570,7 +585,7 @@ async function main() {
   }
   // a loose horse: spooks from someone running at it, comes to a sugar lure, can be led; never into a building
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(11 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(11 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 30; k++) sim.update(SIM_DT, f);
     // on a sidewalk near the focus
@@ -603,7 +618,7 @@ async function main() {
   }
   // "Which Way's Up?": a passer-by walks the directions given (straight 1, left 1) and gets there
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(11 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(11 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 30; k++) sim.update(SIM_DT, f);
     let res: any = null, done: any = null, who = -1;
@@ -623,7 +638,7 @@ async function main() {
   {
     const runs: unknown[] = []; let samples = 0, tight = 0, crowd = 0, onPlayerMax = 0, minPl = Infinity, minPP = Infinity; const ex: string[] = []; const onWho: Record<string, number> = {};
     for (const sd of [SEED, SEED + 101, SEED + 202, SEED + 303]) {
-      const sim = new Simulation({ simHz: SIM_HZ, seed: sd, maxVehicles: 120, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(17 * 60 + 30);
+      const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: sd, maxVehicles: 120, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(17 * 60 + 30);
       const f = FOCI[1], net = sim.network, g = net.g;
       for (let k = 0; k < 20 / SIM_DT; k++) { sim.setView(f.x, f.z, 0, -1); sim.update(SIM_DT, f); }
       // the corner node with the most crosswalks nearest the focus
@@ -656,7 +671,7 @@ async function main() {
   // the new-game spawn camera (Madison Square, evening): walkers spread over the whole sidewalk (kerb, middle, shop
   // windows; two-way; couples abreast), keep their personal space mid-block, and cross as a spread group, not one file
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(18 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(18 * 60);
     const f = { x: -2.15, z: -19.4 }, net = sim.network, g = net.g, S = sim.debugAgents().core;
     const sw = new Array(3).fill(0), cw = new Array(3).fill(0), nnMid: number[] = []; let pairs = 0, groups = 0, dirs = [0, 0];
     for (let k = 0; k < 60 / SIM_DT; k++) {
@@ -685,7 +700,7 @@ async function main() {
   }
   // narrative's window_neighbor: leans out of the window facing the event (engine's windowsNear), doorway without one
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 20, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(19 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 20, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(19 * 60);
     const f = FOCI[1]; for (let k = 0; k < 30; k++) sim.update(SIM_DT, f);
     const ev = { x: f.x, z: f.z };
     // yaw faces out: forward is (-sin yaw, -cos yaw). One facing the event on floor 3, one facing away, one on the ground floor
@@ -709,7 +724,7 @@ async function main() {
   }
   // narrative's events: a tourist crowd at the Empire State corner by day; a burnt-out cart stays away
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const A = sim.debugAgents().core.reg.areas.resolve('West 34th Street & 5th Avenue')!;
     const c = { x: (A.minX + A.maxX) / 2, z: (A.minZ + A.maxZ) / 2 }, eye = { x: c.x - 60, z: c.z };
     let crowd = 0;
@@ -721,7 +736,7 @@ async function main() {
   }
   // RIZO 147: a painted train runs its line on the timetable and is at each station when paintTrain said
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 20, fetchBinary }); await sim.load(); sim.setClock(15 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 20, fetchBinary }); await sim.load(); sim.setClock(15 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 30; k++) sim.update(SIM_DT, f);
     const plan = sim.paintTrain('sixth', 'uptown', 'art.rizo147', 4);
@@ -740,7 +755,7 @@ async function main() {
   }
   // gameplay hooks (P1): memoryKinds, unknown kinds ignored, look-at act, race pace, citywide brownout
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
     const bad: string[] = [];
@@ -766,7 +781,7 @@ async function main() {
     }
     // a cutoff car: goto {block} parks across the lanes on arrival
     {
-      const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+      const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 40, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
       for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
       const pid = sim.spawnPolice({ kind: 'car', x: f.x, z: f.z + 40, siren: true });
       if (pid >= 0) {
@@ -781,7 +796,7 @@ async function main() {
   }
   // NPC memory and greetings: a favour is recalled by the people who saw it; a robbery sours the block
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 120, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 120, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 90; k++) sim.update(SIM_DT, f);
     const ctx: Record<string, number> = {}; let badPool = 0;
@@ -815,19 +830,34 @@ async function main() {
     }
     // how the player looks, walking through a crowd as thick as the game's: remarks from people near and facing them, one at a time, none in a scene
     {
-      const s2 = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 300, fetchBinary }); await s2.load(); s2.setClock(14 * 60); const look: Record<string, number> = {}; let last = -1e9, bad = '', T = 0, quiet = false, eyes = 0, atMe = 0, solo = 0; const remarked = new Map<number, number>();
+      const s2 = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 300, fetchBinary }); await s2.load(); s2.setClock(14 * 60); const look: Record<string, number> = {}; let last = -1e9, bad = '', T = 0, quiet = false, eyes = 0, atMe = 0, solo = 0; const remarked = new Map<number, number>();
       for (let k = 0; k < 900; k++) s2.update(SIM_DT, f);
       const w = s2.debugAgents().peds.filter((p) => p.state === 'walk'), busy = (p: { x: number; z: number }) => w.filter((q) => Math.hypot(q.x - p.x, q.z - p.z) < 20).length, b2 = w.reduce((m, p) => (busy(p) > busy(m) ? p : m), w[0]), me = { x: b2.x, z: b2.z };
       s2.on('pedGreets', (e) => { if (quiet) bad = 'talked over a scene'; if (!e.look) return; look[e.context] = (look[e.context] ?? 0) + 1; const q = s2.debugAgents().peds.find((x) => x.id === e.id)!, dx = me.x - q.x, dz = me.z - q.z, d = Math.hypot(dx, dz);
         if (T - last < 11.9) bad = `two ${(T - last).toFixed(1)} s apart`; if (d > 5.3) bad = `${d.toFixed(1)} m off`; if ((-Math.sin(q.yaw) * dx - Math.cos(q.yaw) * dz) / d < 0.45) bad = 'facing away'; if (e.context === 'wanted' && /beat_cop|plainclothes/.test(e.pool)) bad = 'a policeman gossiping'; last = T; remarked.set(e.id, T); });
-      const run = (secs: number) => { for (let k = 0; k < secs / SIM_DT; k++) { const q = s2.debugAgents().peds.find((p) => p.id === b2.id); if (q) { me.x = q.x + 1.5; me.z = q.z; } s2.setExternalActors([{ id: 'player', x: me.x, z: me.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); s2.update(SIM_DT, me); T += SIM_DT;
+      let still = false; const run = (secs: number) => { for (let k = 0; k < secs / SIM_DT; k++) { const q = s2.debugAgents().peds.find((p) => p.id === b2.id); if (q && !still) { me.x = q.x + 1.5; me.z = q.z; } s2.setExternalActors([{ id: 'player', x: me.x, z: me.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); s2.update(SIM_DT, me); T += SIM_DT;
         if (k % 15 === 0) for (const p of s2.peds) { const t = remarked.get(p.id), on = !Number.isNaN(p.lookX); // where people look: at me as they remark, at their company as they talk
           if (t !== undefined && T - t > 0.1 && T - t < 2.3 && Math.hypot(p.lookX - me.x, p.lookZ - me.z) < 0.01) atMe++; else if (t !== undefined && T - t > 0.1 && T - t < 2.3) bad = 'a remark without a look';
           if (on && p.groupId && Math.hypot(p.lookX - p.x, p.lookZ - p.z) < 4.5) eyes++; else if (on && !p.groupId && Math.hypot(p.lookX - me.x, p.lookZ - me.z) > 0.01) solo++; } } };
 // (keeps pace with one of them)
-      for (const l of ['wanted', 'bad_driving', 'bruised', 'sharp'] as const) { s2.setPlayerLook(l); run(90); }
+      for (const l of ['wanted', 'bad_driving', 'bruised', 'sharp'] as const) { s2.setPlayerLook(l); run(240); } // (one passer-by in twelve speaks)
       quiet = true; s2.setPlayerLook('wanted', true); run(60);
+      // a block that dislikes the player shows it more than it says it, and never more than two talk at once; brushing past people doesn't sour a block
+      quiet = false; s2.setPlayerLook(null); const lines: number[] = []; s2.on('pedGreets', () => lines.push(T)); const M = (s2 as unknown as { memory: { shunned: Record<string, number> } }).memory, before = { ...M.shunned }, rep0 = s2.reputation(me.x, me.z).score;
+      for (let k = 0; k < 6; k++) s2.remember('bumped', me.x, me.z); const repB = s2.reputation(me.x, me.z).score; still = true; { const w = s2.debugAgents().peds.filter((p) => p.state === 'walk' && p.s > 15), c = w.reduce((m, p) => (busy(p) > busy(m) ? p : m), w[0]); me.x = c.x; me.z = c.z; } for (let k = 0; k < 5; k++) s2.remember('theft', me.x, me.z, { witnessR: 0.1 }); run(120);
+      const sh = { looked: M.shunned.look - before.look, aside: M.shunned.aside - before.aside, lines: lines.length, atOnce: Math.max(0, ...lines.map((t) => lines.filter((u) => u <= t && u > t - 3.9).length)) }; report.disliked = sh;
+      if (sh.looked < 5 || sh.aside < 3 || sh.lines > sh.looked || sh.atOnce > 2 || Math.abs(repB - rep0) > 0.1) problems.push(`disliked block: ${JSON.stringify({ ...sh, rep0, repB })}`);
       report.look = look; report.eyes = { company: eyes, atPlayer: atMe }; if (!eyes || !atMe || solo) problems.push(`where people look: ${JSON.stringify({ eyes, atMe, solo })}`); if (bad) problems.push(`remarks on the player: ${bad}`); if (!look.wanted || Object.keys(look).length < 3) problems.push(`remarks on the player: too few ${JSON.stringify(look)}`);
+    }
+    // a bag knocked out of someone's hand: back on their feet they step over and pick it up
+    {
+      const s3 = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 20, maxPeds: 150, fetchBinary }); await s3.load(); s3.setClock(14 * 60); for (let k = 0; k < 150; k++) s3.update(SIM_DT, f);
+      const w = s3.debugAgents().peds.filter((p) => p.state === 'walk' && !p.cop2 && !p.onRoad).slice(0, 5), got = new Set<number>(), left = new Set<number>(); let seen = 0;
+      s3.on('pedPickedUp', (e) => got.add(e.id)); s3.on('pedLeftBag', (e) => left.add(e.id));
+      for (const p of w) { s3.setGoal(p.id, { act: 'tackled' } as never); s3.bagDropped(p.id, p.x - Math.sin(p.yaw) * 1.3, p.z - Math.cos(p.yaw) * 1.3); }
+      for (let k = 0; k < 25 / SIM_DT; k++) { s3.update(SIM_DT, f); if (k === 30) seen = s3.peds.filter((p) => p.dropped).length; }
+      report.bags = { of: w.length, seen, picked: got.size, left: left.size, open: s3.peds.filter((p) => p.dropped).length };
+      if (w.length < 4 || seen !== w.length || got.size < 1 || got.size + left.size < w.length - 1 || report.bags.open) problems.push(`dropped bags: ${JSON.stringify(report.bags)}`);
     }
     report.memory = { contexts: ctx, robbedRep: rep.score, helpedRep: sim.reputation(helpedAt.x, helpedAt.z).score, greetings: sim.greetings };
     if (!ctx.greet_known) problems.push(`memory: nobody recalled the favour ${JSON.stringify(ctx)}`);
@@ -836,7 +866,7 @@ async function main() {
     if (badPool) problems.push(`memory: ${badPool} greetings without a bark pool`);
   }
   { // cars point where they go (lane changes, pulling in and out), nothing slides sideways while it stands, and cabs stop by the kerb
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 300, fetchBinary }); await sim.load(); sim.setClock(14 * 60); const g = sim.debugAgents().core.net.g, at = { x: -92, z: -30 }, prev = new Map<number, { x: number; z: number; yaw: number; still: number }>(), stops = new Set<string>(); let moving = 0, crab = 0, slides = 0, spins = 0, cabs = 0, near = 0, beside = 0;
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 300, fetchBinary }); await sim.load(); sim.setClock(14 * 60); const g = sim.debugAgents().core.net.g, at = { x: -92, z: -30 }, prev = new Map<number, { x: number; z: number; yaw: number; still: number }>(), stops = new Set<string>(); let moving = 0, crab = 0, slides = 0, spins = 0, cabs = 0, near = 0, beside = 0;
     for (let k = 0; k < 300 / SIM_DT; k++) {
       sim.setView(at.x + 25, at.z, -1, 0, 60); sim.update(SIM_DT, at); if (k * SIM_DT < 40) continue;
       const D = new Map(sim.debugAgents().vehicles.map((v) => [v.id, v]));
@@ -852,7 +882,7 @@ async function main() {
     if (crab / moving > 0.02 || slides || spins || cabs < 5 || near < (cabs - beside) * 0.7) problems.push(`steering: ${JSON.stringify(report.steering)}`);
   }
   { // room between people at a busy corner (23rd & 5th, 500 people): walkers 0.6 m apart but for couples and a moment's squeeze, no crush at the corners
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 80, maxPeds: 500, fetchBinary }); await sim.load(); sim.setClock(14 * 60); const at = { x: 2, z: -14 }; let n = 0, close = 0, knot = 0, speed = 0, on = 0, wn = 0; const over = new Map<string, number>(); // pairs of bodies overlapping (under 0.45 m) and for how long
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 80, maxPeds: 500, fetchBinary }); await sim.load(); sim.setClock(14 * 60); const at = { x: 2, z: -14 }; let n = 0, close = 0, knot = 0, speed = 0, on = 0, wn = 0; const over = new Map<string, number>(); // pairs of bodies overlapping (under 0.45 m) and for how long
     for (let k = 0; k < 180 / SIM_DT; k++) {
       sim.setView(at.x, at.z + 20, 0, -1, 85); sim.update(SIM_DT, at); if (k * SIM_DT < 60) continue;
       if (k % 3 === 0) { const A = sim.debugAgents().peds.filter((p) => p.alive && p.state !== 'hold' && Math.hypot(p.x - at.x, p.z - at.z) < 60), seen = new Set<string>(), hit = new Set<number>();
@@ -868,7 +898,7 @@ async function main() {
   }
   // ambient traffic incidents: a fender-bender plays out (drivers out, argue, back in, cars drive on), horn chains, road rage
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(17 * 60 + 30);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(17 * 60 + 30);
     const f = FOCI[1];
     sim.setIncidentRate(25);
     const ev: Record<string, number> = {}; const acts: Record<string, number> = {}; let drivers = 0; let pair: number[] = [];
@@ -891,14 +921,14 @@ async function main() {
   {
     const seen: Record<string, number> = {}; let inBld = 0, onRoadAct = 0, childSeen = 0, propsSeen = 0; const inBldEx: string[] = [];
     for (const [minute, temp] of [[8 * 60, 70], [15 * 60 + 30, 92], [23 * 60 + 30, 70]] as const) {
-      const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 60, maxPeds: 200, fetchBinary }); await sim.load(); sim.setClock(minute); sim.setTemperature(temp);
+      const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 60, maxPeds: 200, fetchBinary }); await sim.load(); sim.setClock(minute); sim.setTemperature(temp);
       const f = FOCI[1];
       for (let k = 0; k < 90 / SIM_DT; k++) {
         sim.setView(f.x, f.z, 0, -1, 75, 60); sim.update(SIM_DT, f);
         if (k % 60 === 0) for (const p of sim.peds) if (p.state.startsWith('act:') || p.state === 'drunk') {
           if (inBuilding.has(p.x, p.z)) { inBld++; if (inBldEx.length < 3) inBldEx.push(`${p.state} ${p.x.toFixed(1)},${p.z.toFixed(1)}`); }
           if (p.state !== 'drunk' && p.onRoad && !p.state.startsWith('act:inspect') && !p.state.startsWith('act:argue')) onRoadAct++;
-          if (CHILD.test(p.archetype)) childSeen++;
+          if (childId(p.archetype)) childSeen++;
         }
         if (k % 60 === 0) propsSeen = Math.max(propsSeen, sim.scenarioViews.filter((v) => v.prop).length);
       }
@@ -913,7 +943,7 @@ async function main() {
   if (full.pedCloseAvg > 1.0) problems.push(`people standing inside each other: ${full.pedCloseAvg} pairs closer than 0.25 m per sample`);
   // worker-ready: the same sim behind a message port (in-memory here) gives the same views as the direct one
   {
-    const opts = { seed: SEED, maxVehicles: 60, maxPeds: 120, fetchBinary };
+    const opts = { archetypes: GAME_PEOPLE, seed: SEED, maxVehicles: 60, maxPeds: 120, fetchBinary };
     const direct = new Simulation(opts); await direct.load(); direct.setClock(12 * 60);
     const [hostPort, clientPort] = portPair();
     serveSimulation(hostPort, (o: any) => new Simulation(o));
@@ -932,8 +962,8 @@ async function main() {
   }
   // adults only: no child archetype may exist in the spawn tables, and none may appear in the street
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
-    const kids = sim.debugAgents().core.reg.list.filter((a) => CHILD.test(a.def.id) || CHILD.test(a.def.wardrobe ?? '') || (a.def as any).age !== undefined);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
+    const kids = sim.debugAgents().core.reg.list.filter((a) => childId(a.def.id) || CHILD.test(a.def.wardrobe ?? '') || (a.def as any).age !== undefined);
     if (kids.length) problems.push(`child archetypes present: ${kids.map((a) => a.def.id).join(', ')}`);
     if (full.minorsSeen) problems.push(`child pedestrians in the street: ${full.minorsSeen}`);
   }
@@ -952,7 +982,7 @@ async function main() {
     if (d.vehiclesAvg < needV || d.pedsAvg < needP) problems.push(`street too empty (${d.label}): ${d.vehiclesAvg} vehicles, ${d.pedsAvg} peds within 60 m (need ${needV}/${needP})`);
   }
   {
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
     const H = sim.signalHeads(); const st = sim.signalStates();
     const veh = H.filter((h) => h.kind === 'vehicle').length, ped = H.length - veh;
     if (veh < 200 || ped < 400 || st.length !== H.length || ![...st].some((x) => x === 3) || ![...st].some((x) => x === 6)) problems.push(`signal heads: ${veh} vehicle, ${ped} ped`);
@@ -961,8 +991,20 @@ async function main() {
   if (!full.doors.entered || !full.doors.exited) problems.push(`door traffic inactive: ${JSON.stringify(full.doors)}`);
   if (!full.subway.stations || !full.events.trainArriving) problems.push(`subway inactive: ${JSON.stringify(full.subway)}`);
   if (full.wildlife.peakVisible === 0 || full.wildlife.startles === 0) problems.push(`wildlife inactive: ${JSON.stringify(full.wildlife)}`);
+  { // reasons to be somewhere (linger.ts): people at the wall reading, smoking, waiting, and met; the street still flows round them; then rain
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 60, maxPeds: 500, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const at = { x: -120, z: 60 }, L = (sim as unknown as { linger: { met: number; started: Record<string, number> } }).linger, here = () => sim.debugAgents().peds.filter((p) => p.alive && Math.hypot(p.x - at.x, p.z - at.z) < 60);
+    const KIND = /^(readPaper|smoke|lean|waitSomeone|talk)$/; let n = 0, on = 0, walk = 0, stuck = 0, road = 0, dryUmb = 0;
+    const go = (secs: number, f?: () => void) => { for (let k = 0; k < secs / SIM_DT; k++) { sim.setView(at.x, at.z, -1, 0); sim.update(SIM_DT, at); if (f && k % 30 === 0) f(); } };
+    go(30); go(210, () => { for (const p of here()) { n++; if (p.state === 'act' && KIND.test(p.actName)) { on++; if (p.onRoad) road++; } else if (p.state === 'walk') { walk++; if (p.jamT > 3) stuck++; } } for (const p of sim.peds) if (p.umbrella) dryUmb++; });
+    const met = L.met; sim.setWeather('rain'); sim.setRain(0.7); go(90);
+    const shelter = sim.debugAgents().peds.filter((p) => p.actName === 'shelter').length, up = sim.peds.filter((p) => p.umbrella).length / Math.max(1, sim.peds.length), both = sim.debugAgents().peds.filter((p) => p.actName === 'shelter' && p.umb < 0.7).length;
+    sim.setWeather('overcast'); sim.setRain(0); go(15); const after = sim.debugAgents().peds.filter((p) => p.actName === 'shelter').length + sim.peds.filter((p) => p.umbrella).length;
+    const r = { share: +(on / n).toFixed(3), met, stuck: +(stuck / walk).toFixed(3), road, dryUmb, shelter, umbrellas: +up.toFixed(2), both, after }; report.streetLife = r;
+    if (r.share < 0.06 || r.share > 0.25 || met < 3 || r.stuck > 0.06 || road || dryUmb || shelter < 3 || up < 0.4 || up > 0.75 || both || after) problems.push(`street life: ${JSON.stringify(r)}`);
+  }
   { // hero doors: the kerb in front of each kept clear (gameplay: the Corwin's door was walled off by a parked car)
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
     const doors = heroDoorsFromIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/interiors/index.json'), 'utf8')));
     let blocked = 0; const ex: string[] = [];
     for (const h of [9, 14, 22]) { sim.setClock(h * 60); for (const d of doors) for (const c of sim.parkedCars(d.x, d.z, 15)) {
@@ -972,10 +1014,16 @@ async function main() {
     report.heroDoors = { doors: doors.length, blocked };
     if (doors.length < 20) problems.push(`hero doors: only ${doors.length} found in interiors/index.json`);
     if (blocked) problems.push(`parked cars in front of hero doors: ${blocked} (${ex.slice(0, 3).join('; ')})`);
+    // weather's steam stacks stand in the parking lane: no car within 4 m either side; and the fenced lot on E 23rd has no shopfronts to use
+    const stacks = [{ x: -58, z: -24.2 }, { x: -338.6, z: -948 }]; let near = 0; sim.setKerbBlocks(stacks);
+    for (const h of [3, 14, 22]) { sim.setClock(h * 60); for (const b of stacks) for (const c of sim.parkedCars(b.x, b.z, 15)) { const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw), dx = c.x - b.x, dz = c.z - b.z; if (Math.abs(dx * fz - dz * fx) < 3 && Math.abs(dx * fx + dz * fz) < c.len / 2 + 3.9) near++; } }
+    const C = sim.debugAgents().core, open = C.net.g.spots.filter((q, i) => q.kind <= 1 && q.x > 47 && q.x < 95 && q.z > -21 && q.z < 15 && C.spotOwner[i] < 0).length;
+    report.kerbBlocks = { near, lotFronts: open };
+    if (near || open) problems.push(`kerb blocks / fenced lot: ${JSON.stringify(report.kerbBlocks)}`);
   }
   { // in play (oversight): no walker in view near the camera turns half round in one step (a shop window, a stop, a
     // step back onto the sidewalk: they turn to the way on at up to 7 rad/s)
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = { x: -2.15, z: -19.4 }, S = sim.debugAgents().core, v = { dx: 0.26, dz: -0.97 };
     const yaw0 = new Map<number, number>(), st0 = new Map<number, string>(); let snaps = 0, seen = 0; const ex: string[] = [];
     // one object shape (hidden class) per agent type, all run (oversight, after 3da4e6e2): a field set after spawn in a
@@ -1005,7 +1053,7 @@ async function main() {
   }
   { // cutscene (oversight): the sim ticks on round the cutscene's anchor; the settled crowd stays (no respawn); cast
     // actors untouched; ambient walkers off the marks and never in the lens corridor
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(15 * 60);
+    const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(15 * 60);
     const f = { x: -2.15, z: -19.4 }, S = sim.debugAgents().core, g = sim.network.g, net = sim.network;
     for (let k = 0; k < 30 / SIM_DT; k++) { sim.setView(f.x, f.z, 0.26, -0.97); sim.update(SIM_DT, f); }
     // the lens across the busiest sidewalk within 40 m (camera on one side, the subject across it), a mark beside it
