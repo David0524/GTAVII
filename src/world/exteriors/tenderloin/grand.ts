@@ -48,7 +48,7 @@ function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
     const q = t.frameFor(a, b, oy), y0 = WALL_H + CORN, y1 = y0 + h, i = 1.15; k.f = q.fr; k.resetState(); k.grime = 0.9;
     k.strip('slate', [[s0, y0, 0.12], [s1, y0, 0.12]], [[s0 + i, y1, -i], [s1 - i, y1, -i]]); k.strip('slate', [[s0, y0, -4.4], [s0, y0, 0.12]], [[s0 + i, y1, -4.4 + i], [s0 + i, y1, -i]]); k.strip('slate', [[s1, y0, 0.12], [s1, y0, -4.4]], [[s1 - i, y1, -i], [s1 - i, y1, -4.4 + i]]);
     k.strip('slate', [[s1, y0, -4.4], [s0, y0, -4.4]], [[s1 - i, y1, -4.4 + i], [s0 + i, y1, -4.4 + i]]);
-    k.grime = 0.8; k.box('slate', s0 + i - 0.2, s1 - i + 0.2, y1 - 0.1, y1 + 0.45, -4.4 + i - 0.2, -i + 0.2, ['bottom']);
+    k.grime = 0.8; k.box('roof', s0 + i - 0.2, s1 - i + 0.2, y1 - 0.1, y1 + 0.45, -4.4 + i - 0.2, -i + 0.2, []);
     if (lod === 2) return; const m = (s0 + s1) / 2, dy = y0 + 0.5; // the dormer: a dark hood on posts over one tall window
     k.grime = 0.8; k.box('paint', m - 0.85, m + 0.85, dy, dy + 3.1, -1.6, 0.2, ['back', 'bottom']); k.box('paint', m - 1.05, m + 1.05, dy + 3.1, dy + 3.4, -1.7, 0.42, ['back'], 0.9, 0.4);
     k.rgb = t.glassRGB(false, 0.4, 0.5, 1.2, 2.3); k.uvMap = (s, v) => [s - m, v - dy - 0.4]; k.wall('glass', m - 0.5, m + 0.5, dy + 0.4, dy + 2.7, 0.212); k.rgb = null; k.uvMap = null;
@@ -61,8 +61,8 @@ function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
     k.f = f; k.resetState(); if (lod < 2) for (const y of [y0 + 1, (y0 + y1) / 2, y1 - 1]) { k.grime = 0.7; k.bar('iron', [s, y, 0], [s, y, d0], 0.07); k.bar('iron', [s - 0.9, y + 0.8, 0], [s, y, d1 * 0.8], 0.03); k.bar('iron', [s + 0.9, y + 0.8, 0], [s, y, d1 * 0.8], 0.03); }
   }
   const NAVY: [number, number, number] = [0.03, 0.04, 0.1], BONE: [number, number, number] = [0.52, 0.5, 0.42];
-  drawSign(k, oy, lod, t, { a: E1, b: N0, s: 32, y: 3.75, w: 5.9, h: 1.3, lines: ['TRANSIENT · WEEKLY'], style: 'board', ground: NAVY, ink: BONE });
-  drawSign(k, oy, lod, t, { a: W0, b: W1, s: 3.4, y: 3.75, w: 6.4, h: 1.5, lines: ['IMPORTERS', 'WHOLESALE ONLY'], style: 'board', ground: BONE, ink: [0.26, 0.03, 0.025] });
+  drawSign(k, oy, lod, t, { a: E1, b: N0, s: 27.5, y: 4.42, w: 5.6, h: 0.98, lines: ['TRANSIENT · WEEKLY'], style: 'board', ground: NAVY, ink: BONE });
+  drawSign(k, oy, lod, t, { a: W0, b: W1, s: 3.6, y: 4.42, w: 6.4, h: 1.0, lines: ['IMPORTERS'], style: 'board', ground: BONE, ink: [0.26, 0.03, 0.025] });
   k.resetState(); k.grime = 0.8; for (const tr of earclip(RING)) { const q = tr.map((i) => [RING[i][0], oy + TOP - 0.4, RING[i][1]] as [number, number, number]), up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; void up; k.worldPoly('roof', (up ? q : [q[0], q[2], q[1]]).map(([x, y, z]) => [-211 + (x + 211) * 0.88, y, -642 + (z + 642) * 0.88] as [number, number, number]), [0, 1, 0]); }
 }
 const none = { floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[] };
