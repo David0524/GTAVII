@@ -70,11 +70,15 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
   /** three reads material values (colour, map, opacity) through one shared node each, which keeps the last material it looked
    *  at. A shader build takes the texture's kind from there. three refreshes the node at every draw, we don't, so a build
    *  could see another material's texture and leave out the sampler (WGSL error in the 30-minute run, a tail lamp's map):
-   *  point the nodes at the material the shader is for. Draws are unaffected: they compare texture by texture */
+   *  point the nodes at the material the shader is for. Draws are unaffected: they compare texture by texture.
+   *  compileAsync builds in slices with frames drawn in between, which move the nodes on: point them back at every resume */
   const materialRefs = new Set<Any>();
   const forBuild = (ro: Any) => { for (const n of materialRefs) { const v = read(ro.material, n.properties); if (v !== undefined && v !== null) { n.reference = ro.material; n.updateValue(); } } };
   const nm = R._nodes, build = nm.getForRender;
-  if (typeof build === 'function') nm.getForRender = function (ro: Any, ...r: Any[]) { if (L.on && ro?.material && this.get(ro).nodeBuilderState === undefined) forBuild(ro); return build.call(this, ro, ...r); };
+  if (typeof build === 'function') nm.getForRender = function (ro: Any, pause: Any = null, ...r: Any[]) {
+    if (!L.on || !ro?.material || this.get(ro).nodeBuilderState !== undefined) return build.call(this, ro, pause, ...r);
+    forBuild(ro); return build.call(this, ro, pause === null ? null : async (...a: Any[]) => { const v = await pause(...a); forBuild(ro); return v; }, ...r);
+  };
 
   const classify = (state: Any): Lean => {
     const S: Lean = { render: -1, epoch: 0, noneOk: true, after: state.updateAfterNodes.length > 0, own: [], shared: [], before: [], beforeShared: [], mat: [], globals: null, snap: [] };
