@@ -21,7 +21,7 @@
     {
       "id": "o2",
       "type": "goto",
-      "text": "Look over Hanyang House, W 35th",
+      "text": "Look over Hanyang House, W 32nd",
       "to": "loc.korean_restaurant",
       "radius": 20
     },

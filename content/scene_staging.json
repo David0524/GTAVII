@@ -1498,8 +1498,7 @@
           "pose": "stand",
           "faces": "player"
         }
-      ],
-      "placeNotEntered": true
+      ]
     },
     {
       "mission": "mission.rewiring",
@@ -1614,6 +1613,23 @@
           "who": "char.marjorie_kell",
           "slot": "marjorie",
           "pose": "sit",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.partners_meeting",
+      "number": 20,
+      "objective": "o5a",
+      "script": "dlg.m20_waiter",
+      "lead": "char.nick_varelas",
+      "place": "interior.iron_gate",
+      "mode": "live",
+      "people": [
+        {
+          "who": "npc.chop_house_waiter",
+          "spot": "beside Nick's table with the empty plate",
+          "pose": "stand",
           "faces": "player"
         }
       ]
@@ -2486,6 +2502,36 @@
           "pose": "sit",
           "faces": "player",
           "if": "flag.tina_stays && !flag.club_count_settled"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.lease",
+      "number": 31,
+      "objective": "o2a",
+      "script": "dlg.m31_twenty",
+      "lead": "char.delphine_moore",
+      "place": "loc.beauty_shop",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.lonnie_gage",
+          "spot": "in the shop doorway",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "npc.lonnie_crew",
+          "spot": "two men beside him",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.claudette_bijou",
+          "spot": "comes round the corner behind the player with the club's women",
+          "pose": "stand",
+          "faces": "lonnie_gage"
         }
       ],
       "placeNotEntered": true

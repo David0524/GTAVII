@@ -72,7 +72,7 @@ L("dlg.enc_served_1", "E 27th St, by the courthouse steps. A process server with
   (GLO, "brisk", "Hand him this. Say his name. Say 'you've been served.' Then walk. Don't run."))
 L("dlg.enc_served_2", "The barbershop on E 28th St. Herbert Lasko under a hot towel.",
   (LAS, "muffled", "Me? Herbert Lasko? Never heard of him. Who? Oh, for crying out loud."),
-  (LAS, "resigned", "Finish the shave, Gus. If I'm going to court, I'm going smooth."))
+  (LAS, "resigned", "Finish the shave, Morrie. If I'm going to court, I'm going smooth."))
 enc("served", "You've Been Served", "E 27th St & Madison Ave", ["09:00", "17:00"], [
     O("o1", "dialogue", "The process server's problem", script="dlg.enc_served_1"),
     O("o2", "goto", "The barbershop, E 28th & Madison", to="E 28th St & Madison Ave", radius=8),
@@ -148,7 +148,7 @@ L("dlg.enc_ghost_sign_2", "The wall is bright again: THOM'S SHOE POLISH · A SHI
   (AUG, "satisfied", "There. Thom's is back. Nobody's sold that polish since Hoover. Doesn't matter."))
 enc("ghost_sign", "Ghost Sign", "W 25th St & 6th Ave", ["21:00", "03:00"], [
     O("o1", "dialogue", "The painter on the rope stage", script="dlg.enc_ghost_sign_1"),
-    O("o2", "wait", "Keep watch while Augie paints", seconds=20,
+    O("o2", "wait", "Keep watch while he paints", seconds=20,
       watch={"event": "a radio car turns onto 25th", "prompt": "whistle (context button)", "at": [6, 13],
              "onMissed": "Augie freezes on the rope; the car's spotlight sweeps past him. Comic, never a fail."}),
     O("o3", "dialogue", "Talk to the painter about the wall", script="dlg.enc_ghost_sign_2")],
@@ -189,7 +189,8 @@ enc("lost_shoe", "Four Minutes to the Showing", "W 37th St & 6th Ave", ["09:00",
     O("o1", "dialogue", "The model with one shoe", script="dlg.enc_lost_shoe_1"),
     O("o2", "goto", "The freight elevator, 37th & 7th", to="W 37th St & 7th Ave", radius=10, pickup="item.showroom_shoe"),
     O("o3", "deliver", "Shoe to the seventh-floor showroom", item="item.showroom_shoe", to="W 37th St & 6th Ave", radius=8,
-      softTimerS=240, note="Soft timer: late still pays $5 and a different line is not needed; she just runs in.")],
+      softTimerS=240, note="Soft timer: late still pays $5 and a different line is not needed; she just runs in."),
+    O("o4", "dialogue", "Give the model her shoe", script="dlg.enc_lost_shoe_2")],
     money=10, minutes=4, reward="$10 ($5 if late)", archetypes=[CAR], where="Garment showrooms, W 37th St, 6th–7th Aves",
     systems=["garment district crowds", "freight elevators"], fills="W 36th–38th St between 6th and 7th",
     mobile="Soft timer only changes the pay.")
@@ -358,7 +359,7 @@ ITEMS = [("item.summons", "A summons in a manila envelope"), ("item.tin_bird", "
 # The first 9 close the single-block gaps the strangers leave; the rest go to the thinnest blocks. Walter Hollis,
 # galley cook, Baltimore, 1918-64 (content/cast/secondary.json). One sentence of his voice per card; the last answers 'shipmate'.
 PC = [
- ("W 43rd St, 7th–8th Ave", "In the used-paperback bin outside a newsstand", "Liverpool", 1918, "Eighteen and seasick. Cook says I've got the hands for bread. Mama, I'm a baker now."),
+ ("W 43rd St, 7th–8th Ave", "In the used-paperback bin outside a newsstand", "Liverpool", 1918, "Shipped out and seasick. Cook says I've got the hands for bread. Mama, I'm a baker now."),
  ("E 44th St, 5th–Madison Ave", "In a hotel lobby's writing desk, under the blotter", "Marseille", 1921, "They put garlic in everything here. Now I put garlic in everything. Sorry, crew."),
  ("W 40th St, 7th–8th Ave", "Behind the brushes at a shoeshine stand by the bus terminal", "Buenos Aires", 1923, "Danced a tango with a lady twice my size. Lost a shoe. Kept the memory. Fair trade."),
  ("W 36th St, 9th–10th Ave", "Under a pawnshop's glass counter, with the old watches", "Yokohama", 1926, "The whole town's new since the quake. Folks here bow to the cook. I could get used to it."),

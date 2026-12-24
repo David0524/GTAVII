@@ -192,7 +192,7 @@
     {
       "context": "greet",
       "emotion": "sly",
-      "text": "If Feld asks, you didn't see me sitting down."
+      "text": "If the boss asks, you didn't see me sitting down."
     },
     {
       "context": "greet",
@@ -338,7 +338,7 @@
     {
       "context": "greet_known",
       "emotion": "angry",
-      "text": "You! You stole a whole rack of coats! Feld's docking me for it!",
+      "text": "You! You stole a whole rack of coats! The boss is docking me for it!",
       "recall": "robbed"
     },
     {

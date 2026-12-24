@@ -44,10 +44,10 @@ CAST = [
      ["Fight night. I need a door man who knows a fake ticket and a real drunk.", "Mallory's a bum. Okoro's a poet. Bet the poet.", "Ten bucks and a ringside folding chair. Don't sit on it."],
      "Camel coat over a sweat-stained shirt, a cigar the size of a candle"),
  svc("char.ezekiel_barber", "Ezekiel “Zeke” Moss", 72, "Barber on W 38th St; lets Tina practise after hours", "Moss Barbers, W 38th St & 8th Ave",
-     ["Chair's yours after eight. Don't cut anybody I like.", "Forty years of heads. Every one tells you something.", "Hair's patient, young lady. People ain't."],
+     ["Chair's yours after eight. Don't cut anybody I like.", "Forty years of heads. Every one tells you something.", "Hair's patient, miss. People ain't."],
      "White smock, half-glasses, scissors in his breast pocket like a pen"),
  svc("char.otto_krause", "Otto Krause", 64, "Hardware store owner; sends Teddy on lock call-outs", "Krause Hardware, 6th Ave & W 31st St",
-     ["Lady on Thirty-Fourth locked out. Dead husband's place. Be gentle.", "You want a key made or a door opened? Opening's extra.", "Fans in stock. Sold out by noon. Every day."],
+     ["Lady on Twenty-Seventh locked out. Dead husband's place. Be gentle.", "You want a key made or a door opened? Opening's extra.", "Fans in stock. Sold out by noon. Every day."],
      "Brown shop coat, a pencil, a ring of key blanks on his belt"),
 ]
 import build_cast_side  # noqa: E402  (full sheets live in content/cast/side.json; drop them here so no id is defined twice)
@@ -89,30 +89,30 @@ s("dlg.side_brownout_relief_2", "The block thanks the helper.", ("npc.brownout_c
 s("dlg.side_bryant_brawl_1", "Bryant Park benches at dusk; two men over one bench.", ("npc.park_sleeper", "angry", "That's my bench! Since nineteen sixty-nine!"), ("npc.park_sleeper", "angry", "Benches don't have owners! It's a park!"))
 s("dlg.side_bryant_brawl_2", "The crowd decides.", ("npc.night_reader", "dry", "Split the bench. Half each. Solomon would be proud. Solomon would be tired."))
 s("dlg.side_bulldog_scoop_1", "Before dawn at the paper's loading dock (Teddy).", ("npc.truck_driver", "gruff", "Bulldog edition. Six stands. The other paper's truck leaves the same minute."), (T, "dry", "Then I leave the minute before."))
-s("dlg.side_bulldog_scoop_2", "At the bureau after the run (Teddy).", ("char.nora_finch", "rapid", "You beat the Dispatch truck to Herald Square? By how much?"), (T, "flat", "A cup of coffee and a red light."))
+s("dlg.side_bulldog_scoop_2", "At the bureau after the run (Teddy).", ("char.nora_finch", "rapid", "You beat the Ticker truck to Herald Square? By how much?"), (T, "flat", "A cup of coffee and a red light."))
 s("dlg.side_buyers_banquet_1", "Nick's briefing before the buyers' banquet (Nick).", (N, "expansive", "Ohio at table four, Chicago at table two. Never seat Chicago near Ohio."), ("char.eleni_varelas", "dry", "And Kallis's man is a waiter tonight. I saw his shoes."))
 s("dlg.side_buyers_banquet_2", "Seating the buyers (Nick).", ("npc.trade_dinner_guest", "pleased", "Varelas! A window seat. You remembered I like the view of the Garden."), (N, "charming", "I remember everything about my buyers. Especially the size of their orders."))
 s("dlg.side_buyers_banquet_3", "Catching the saboteur (Nick).", ("npc.hotel_bellhop", "caught", "It's just salt, Mr. Varelas! Salt in the champagne. Mr. Kallis said it was a joke!"), (N, "cold", "Tell Mr. Kallis the joke is on his account now. Out."))
 s("dlg.side_chop_list_1", "The Dukes' garage on W 36th. A chalkboard of wanted cars.", ("npc.stickup_man", "flat", "List's on the board. Color, make, condition. No cabs. Cabbies are family."), ("npc.stickup_man", "wry", "And no doctors' cars. Bad luck. We tried once."))
-s("dlg.side_club_crisis_1", "A club member's emergency (Delphine).", ("npc.club_waitress", "panicked", "Del, the landlord changed my lock. Mama's inside. She can't do stairs. My rent's paid!"), (D, "steady", "Rule one: I count everything. Including landlords. Show me the receipt."))
+s("dlg.side_club_crisis_1", "A club member's emergency (Delphine).", ("npc.club_waitress", "panicked", "Del, the landlord changed my lock. Mama's inside. She can't do stairs. My rent's paid!"), (D, "steady", "Rule two: I count everything. Including landlords. Show me the receipt."))
 s("dlg.side_club_crisis_2", "Settled (Delphine).", ("npc.club_waitress", "relieved", "You got it open. How did you— Never mind. Thank you. Sunday I pay double."), (D, "warm", "Sunday you pay five. Like everybody. That's the point."))
 s("dlg.side_club_ious_1", "Delphine finds the IOUs of women who left the city.", (D, "inner", "Six IOUs. Six women who went home, or somewhere. They paid in. Nobody paid out."), (D, "inner", "Money orders, then. Philadelphia, Wilmington, San Juan. Rule twenty-two: finish the count."))
 s("dlg.side_collections_marked_1", "Calloway marks bills for the collection rounds (Teddy, wire branch).", ("char.ruth_calloway", "crisp", "These twenties are marked. Swap them into two envelopes. Which two is your call."), (T, "flat", "And if they find out?"), ("char.ruth_calloway", "dry", "Then you'll be very convincing about how surprised you are."))
 s("dlg.side_collections_marked_2", "A stop's quiet scene (Teddy).", ("char.anna_moretti", "tired", "Here. Same as always. You look like you're carrying more than envelopes, collector."), (T, "quiet", "Just the usual, Mrs. Moretti."))
 s("dlg.side_collections_marked_3", "Reporting back (Teddy).", ("char.ruth_calloway", "satisfied", "Two marked envelopes went into Mayhew's glove box. They'll come out somewhere interesting."))
-s("dlg.side_corner_pocket_1", "Corner Pocket Billiards, smoke and green felt.", ("npc.arcade_patron", "smooth", "Friendly game? Five a rack. I'm terrible. Ask anybody."), ("npc.hotel_bar_regular", "low", "He's not terrible. He's never been terrible in his life."))
-s("dlg.side_corner_pocket_2", "Settling up.", ("npc.arcade_patron", "sour", "Okay. Okay. You're not terrible either. Pay you Friday."))
-s("dlg.side_desk_requests_1", "The Corwin desk bell (Teddy).", ("npc.sro_resident", "apologetic", "Mr. Arce, I'm sorry, it's late. It's my pills. The drugstore on Thirty-Fourth."), (T, "warm", "Write it down. I'll be back before you're asleep."))
+s("dlg.side_corner_pocket_1", "Corner Pocket Billiards, smoke and green felt.", ("npc.arcade_patron", "smooth", "Friendly game? A hundred a rack. I'm terrible. Ask anybody."), ("npc.hotel_bar_regular", "low", "He's not terrible. He's never been terrible in his life."))
+s("dlg.side_corner_pocket_2", "Settling up.", ("npc.arcade_patron", "sour", "Okay. Okay. You're not terrible either. Eight hundred. Don't come back."))
+s("dlg.side_desk_requests_1", "The Corwin desk bell (Teddy).", ("npc.sro_resident", "apologetic", "Mr. Arce, I'm sorry, it's late. It's my pills. The drugstore on Eighth."), (T, "warm", "Write it down. I'll be back before you're asleep."))
 s("dlg.side_desk_requests_2", "Back at the resident's door (Teddy).", ("npc.sro_resident", "grateful", "You're a good boy. Your mother raised you. Tell her I said."))
 s("dlg.side_fence_wants_1", "Marty's back room.", (MAR, "flat", "This week I want a radio, a camera, and a fur. Don't ask about the fur."), (MAR, "dry", "I don't buy from cops, drunks, or people who cry. You're none of those. Today."))
 s("dlg.side_fence_wants_2", "Paying out.", (MAR, "flat", "Thirty percent. Forty if it's clean. It isn't. Thirty."))
 s("dlg.side_fight_door_1", "The Garden's back corridor.", (KIT, "rasping", "Fight night. I need a door man who knows a fake ticket and a real drunk."), (KIT, "wry", "Ten bucks and a ringside folding chair. Don't sit on it."))
 s("dlg.side_fight_door_2", "At the door.", ("npc.holiday_stroller", "drunk", "This ticket's real, pal! I printed it myself!"), ("npc.holiday_stroller", "drunk", "Okay, okay. I'm going. I'll watch through the window. There's no window?"))
-s("dlg.side_fight_door_3", "Ringside (Nick).", (N, "excited", "Okoro to win in six. A poet with a left hook. Put me down for fifty."), (KIT, "rasping", "Mr. Varelas! Fifty on the poet! Now that's a man who reads."))
+s("dlg.side_fight_door_3", "Ringside (Nick).", (N, "excited", "Okoro to win in six. A poet with a left hook. Put me down for five hundred."), (KIT, "rasping", "Mr. Varelas! Five hundred on the poet! Now that's a man who reads."))
 s("dlg.side_fire_escape_gardens_1", "Moretti's wager about fire-escape tomatoes.", ("char.anna_moretti", "loud", "Every fire escape on the West Side has a tomato plant. Photograph the best fifteen."), ("char.anna_moretti", "proud", "Mine's on Twenty-Eighth. It's the best. Don't argue. Photograph it anyway."))
 s("dlg.side_fire_escape_gardens_2", "Judging the shots.", ("char.anna_moretti", "grudging", "Hm. Number nine's better than mine. Whose is it? …Carmen Arce. Of course it is."))
 s("dlg.side_four_pianos_1", "The Tibors' truck on W 35th St: János, the father, and his son Laci.", (JAN, "practical", "Four pianos, one old man, one son, one rope. You see the problem."), (JAN, "practical", "Up five flights. The piano doesn't care. Neither should you. Lift on 'three'."))
-s("dlg.side_four_pianos_2", "Paid on the landing.", (JAN, "breathless", "Laci, the corner! …Ah. Good. Twenty-five dollars. And our phone number, for next time."))
+s("dlg.side_four_pianos_2", "Paid on the landing.", (JAN, "breathless", "Laci, the corner! …Ah. Good. Four hundred, the whole job. And our phone number."))
 s("dlg.side_garden_runaway_1", "The Garden's stable ramp, W 31st St. A snapped lead rope on the cobbles.",
   ("npc.show_groom", "panicked", "She's gone! Duchess! Snapped her rope on the ramp and went up Seventh!"),
   ("npc.show_groom", "panicked", "Don't chase her. Chase a horse and she runs to Albany. Get ahead of her."),
@@ -125,7 +125,7 @@ s("dlg.side_garment_rush_1", "37th & Seventh, morning gridlock.", ("char.dwayne_
 s("dlg.side_garment_rush_2", "Pay at the loft door.", ("char.dwayne_little", "impressed", "Under seven minutes. Through that? Okay. You're not a used-to-be. You're a might-be."))
 s("dlg.side_hack_license_1", "Taxi-licence bureau, a clerk behind three inches of glass (Teddy).", ("npc.bank_teller", "flat", "Seven forms. Form A needs Form C. Form C needs a doctor. The doctor needs Form A."), (T, "dry", "So nobody gets a license."), ("npc.bank_teller", "flat", "Somebody does. Usually on Thursdays."))
 s("dlg.side_hack_license_2", "Kehoe's office (Teddy).", ("char.maureen_kehoe", "brisk", "Seven forms, stamped, in order. You did it straight. I'm almost proud. Sign here."))
-s("dlg.side_hill_races_1", "The cabbies' bet at the Iron Gate's back door.", ("npc.cab_driver", "cocky", "Your fancy sedan against my hack. Madison and Thirtieth. Uphill. Twenty bucks."), ("npc.cab_driver", "easy", "Wrong way on a one-way, you lose. That's the only rule. That's the whole city."))
+s("dlg.side_hill_races_1", "The cabbies' bet at the Iron Gate's back door.", ("npc.cab_driver", "cocky", "Your fancy sedan against my hack. The whole garage chipped in. Five thousand."), ("npc.cab_driver", "easy", "Wrong way on a one-way, you lose. That's the only rule. That's the whole city."))
 s("dlg.side_hill_races_2", "Settling up at the finish.", ("npc.cab_driver", "sour", "Okay. You know the hill. Who taught you the hill?"))
 s("dlg.side_hydrant_war_1", "A hot side street near Ninth: an open hydrant, a cop, a block.", ("npc.beat_cop", "weary", "Hydrant's gotta close. Water pressure's down on the whole block. Fire code."), ("npc.penn_south_neighbor", "pleading", "It's a hundred degrees, officer. Let the block cool off an hour. Just an hour."))
 s("dlg.side_hydrant_war_2", "Settled.", ("npc.beat_cop", "relenting", "Spray cap on, pressure's fine, everybody's happy. Even me. Barely."))
@@ -133,7 +133,7 @@ s("dlg.side_insomnia_drives_1", "Nick, alone in the sedan at 2 a.m. (Nick).", (N
 s("dlg.side_insomnia_drives_2", "Nick finds the place (Nick).", (N, "inner", "Still here. Different sign, same door. The doorman's son is the doorman now. Good."))
 s("dlg.side_last_train_1", "A tipsy office worker on the platform at 1 a.m.", ("npc.subway_rider", "tipsy", "Is this the last train? To Twenty-Third? I can't miss it. My cat has opinions."))
 s("dlg.side_last_train_2", "Her stop.", ("npc.subway_rider", "grateful", "Twenty-Third! Thank you. Here's my card. I'm a secretary. I know everybody's secrets."))
-s("dlg.side_locksmith_1", "Krause Hardware (Teddy).", (OTT, "gentle", "Lady on Thirty-Fourth locked out. Dead husband's place. Be gentle."), (T, "quiet", "I'm always gentle with doors."))
+s("dlg.side_locksmith_1", "Krause Hardware (Teddy).", (OTT, "gentle", "Lady on Twenty-Seventh locked out. Dead husband's place. Be gentle."), (T, "quiet", "I'm always gentle with doors."))
 def L_(sp, em, tx, i, rq): return {"id": i, "speaker": sp, "emotion": em, "text": tx, "requires": rq}
 MET_FLAGS = ["flag.corwin_sold_on", "flag.corwin_kept", "flag.corwin_to_council"]   # Nick has been inside (M30)
 NO_ = {"none": MET_FLAGS}
@@ -181,7 +181,7 @@ s("dlg.side_lost_tourists_1", "A couple from Ohio with a folded map, Herald Squa
   {"id": "l_r", "speaker": "npc.cab_fare_tourist", "emotion": "happy", "text": "Two blocks up, east side of Fifth. Thank you! New Yorkers are nice!", "goto": "l_e"},
   {"id": "l_u", "speaker": "npc.cab_fare_tourist", "emotion": "startled", "text": "Oh! Oh, there it is. It's right there. I feel foolish. Thank you.", "goto": "l_e"},
   {"id": "l_w", "speaker": "npc.cab_fare_tourist", "emotion": "doubtful", "text": "Any one? Okay… we'll write to the paper about this.", "goto": "l_e"},
-  {"id": "l_e", "speaker": "npc.cab_fare_tourist", "emotion": "warm", "text": "Harold, say thank you to the nice… person."})
+  {"id": "l_e", "speaker": "npc.cab_fare_tourist", "emotion": "warm", "text": "Norman, say thank you to the nice… person."})
 s("dlg.side_lost_tourists_2", "Their thanks.", ("npc.cab_fare_tourist", "warm", "Here's a dollar. Don't argue, my wife says. My wife's in charge of dollars."))
 s("dlg.side_marquee_letters_1", "The Velvet Moon box office.", (MYR, "indignant", "Somebody stole my marquee letters. The whole alphabet."), (MYR, "dry", "Find my letters and I'll put up whatever you want. Within reason. My reason."))
 s("dlg.side_marquee_letters_2", "Handing back the first letters.", (MYR, "pleased", "An R, an O and a K. You could spell 'ROCK'. You could spell 'KORO'. I'll take them."))
@@ -191,19 +191,19 @@ s("dlg.side_monte_1", "A cardboard box on 42nd St. A crowd. A dealer with fast h
   {"id": "l_s", "speaker": "npc.deuce_crowd", "emotion": "angry", "text": "Hey! That guy works for him! The one in the hat! He wins every time!", "goto": "l_e"},
   {"id": "l_w", "speaker": "npc.deuce_crowd", "emotion": "dry", "text": "Smart. Smartest one here today.", "goto": "l_e"},
   {"id": "l_e", "speaker": "npc.deuce_crowd", "emotion": "fast", "text": "Cops! Box up, box up, see you on Forty-First!"})
-s("dlg.side_monte_2", "Aftermath.", ("npc.deuce_crowd", "wry", "Monte's never about the cards, pal. It's about who's standing next to you."))
+s("dlg.side_monte_2", "Aftermath.", ("npc.deuce_crowd", "wry", "He ran and left his roll. Seven hundred. Monte's about who's standing next to you."))
 s("dlg.side_numbers_runner_1", "Earl's stand at 9 a.m.", ("char.earl_poole", "slow", "Slips from the barber, the newsstand, the candy store. Back by noon. Walk, don't run."), ("char.earl_poole", "slow", "Running looks like news. Walking looks like a Tuesday."))
 s("dlg.side_old_beat_1", "Kearney at the station-house desk (Teddy).", ("char.pat_kearney", "low", "Eddie Duffy's in the back. Forty, and somebody took him in for directing traffic."), ("char.pat_kearney", "low", "I can't walk him out in uniform. You can walk him home. Go past his old man's corner."))
 s("dlg.side_old_beat_2", "The favour's story (Teddy).", ("char.pat_kearney", "quiet", "His father had this corner in '49. Never took a dime. Died poor. Eddie kept the cap."))
 s("dlg.side_otb_tips_1", "A fare whispers a tip.", ("npc.cab_fare_businessman", "low", "Fourth race at Belmar. Brass Token. Don't ask how I know. Don't tell your mother."))
-s("dlg.side_otb_tips_2", "The Teletrack window.", ("npc.bank_teller", "flat", "Brass Token, fourth race, win. Ten dollars. Good luck. Nobody here has had any."))
+s("dlg.side_otb_tips_2", "The Teletrack window.", ("npc.bank_teller", "flat", "Brass Token, fourth race, win. Good luck. Nobody here has had any."))
 s("dlg.side_otb_tips_3", "Where the tip came from.", ("npc.hotel_bar_regular", "low", "Brass Token was fixed, friend. The lieutenant needs a boat motor. Everybody knew but you."))
 s("dlg.side_own_business_1", "The sale terms.", ("char.mi_sook_baek", "sharp", "Half of Hanyang House. Four thousand. You keep the books honest or you keep nothing."))
 s("dlg.side_own_business_2", "Signing.", ("char.jung_ho_baek", "dry", "Partners. Now two of us are optimists. Statistically very rare."))
 s("dlg.side_passage_shops_1", "The shuttered gate in the old passage (Teddy).", (T, "inner", "Corwin master key. Doesn't fit. The old station key from the footlocker. …It fits."))
 s("dlg.side_passage_shops_2", "A dead shoeshine stand behind the gate (Teddy).", (T, "inner", "A customer list from forty-eight. Names, shoe sizes, tips. A whole city, polished."))
 s("dlg.side_practice_chair_1", "Moss Barbers after eight (Delphine).", (ZEK, "kind", "Chair's yours after eight. Don't cut anybody I like."), ("char.tina_mercado", "excited", "Del! A real chair! With a pump! Sit. Trust me. Don't look."))
-s("dlg.side_practice_chair_2", "The regulars talk while Tina works (Delphine).", ("npc.hotel_bar_regular", "chatty", "Forty years I've come here. Never once a lady barber. I like it. Don't tell my wife."), (ZEK, "dry", "Hair's patient, young lady. People ain't. You'll do fine."))
+s("dlg.side_practice_chair_2", "The regulars talk while Tina works (Delphine).", ("npc.hotel_bar_regular", "chatty", "Forty years I've come here. Never once a lady barber. I like it. Don't tell my wife."), (ZEK, "dry", "Hair's patient, miss. People ain't. You'll do fine."))
 s("dlg.side_projectionist_1", "The Velvet Moon booth.", (LOU, "wistful", "Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them."), (LOU, "wistful", "Bring me a reel, I'll show you a city that's gone."))
 s("dlg.side_rent_day_1", "Nick's rent list (Nick).", ("char.eleni_varelas", "dry", "Twenty-Ninth has a burst pipe. The Corwin paid on time. Be ashamed of both."), (N, "tired", "The pipe first. A pipe doesn't lie about what it wants."))
 s("dlg.side_rent_day_2", "The burst pipe (Nick).", ("npc.sro_resident", "angry", "Water in my bedroom, Mr. Owner! My bed is a boat!"), (N, "humble", "Then tonight you sleep at my expense, at the Pennsylvania. Tomorrow, a plumber."))
@@ -239,7 +239,7 @@ s("dlg.side_screening", "The Velvet Moon at midnight. The house is empty but for
   {"id": "l_solo2", "speaker": "char.lou_ferraro", "emotion": "gentle", "text": "That waiter. Cho. Nice fella. Two lines. Good lines. His widow still comes in.", "if": "!flag.harold_on_screen"})
 s("dlg.side_three_am_phone_1", "The payphone at W 33rd & 8th rings at 3 a.m.", ("npc.office_cleaner", "whisper", "(Payphone) Thirty-Sixth and Ninth. A gray truck. Look at the dashboard. Don't call back."))
 s("dlg.side_wanted_1971_1", "A faded poster in a station-house corridor (Teddy).", (T, "inner", "Nineteen seventy-one. I remember these faces. I remember the week they went up."))
-s("dlg.side_wanted_1971_2", "The first poster (Teddy).", (T, "inner", "'Wanted: assault, W 35th St, October.' The trucker. The case Lisle made go away."))
+s("dlg.side_wanted_1971_2", "The first poster (Teddy).", (T, "inner", "'Wanted: assault, W 35th St, October.' A trucker. The case went away. I never asked how."))
 s("dlg.side_water_tank_radio_1", "Chalk on a rooftop near W 36th & Ninth.", ("npc.night_reader", "curious", "Somebody chalks the roofs at night. Arrows, numbers, all toward the tank on Thirty-Sixth."))
 s("dlg.side_water_tank_radio_2", "The man in the tank.", ("npc.park_sleeper", "serene", "Best view in Manhattan, and dry. Mostly. I watch the block. The block doesn't watch back."), ("npc.park_sleeper", "serene", "Want to know who goes in Lisle's back door at night? Sit. Have some tea. It's cold."))
 s("dlg.side_weather_prophet_1", "Herald Square, the man with the barometer.", (OBA, "booming", "The glass is falling, friend. The glass never lies. People lie."), (OBA, "conspiratorial", "Bring me readings from three roof gauges and I'll tell you which blocks go dark."))
@@ -255,7 +255,7 @@ s("dlg.side_whispering_corner_1", "Grand Central, the information booth under th
   (WF, "low", "I've never seen her face. That was the arrangement. Three Thursdays now, nothing."),
   (WF, "precise", "She mentioned a switchboard once. And a cane she hated. That's all I have."))
 s("dlg.side_whispering_corner_2", "A rooming house on E 41st St. Ida Lorne, ankle in plaster, by the window.",
-  (IL, "sharp", "Walter sent you? Walter doesn't send people. Walter answers questions."),
+  (IL, "sharp", "Leonard sent you? Leonard doesn't send people. Leonard answers questions."),
   (IL, "softer", "Broken ankle. Six weeks of stairs I can't do. Tell him the ankle, not the age."),
   (IL, "dry", "Better: stand in my corner Thursday and say it for me. You'll do it badly. Good."))
 s("dlg.side_whispering_corner_3", "Thursday, 17:40, the whispering arches. The player faces the tile in Ida's corner and delivers her message (shown as text, not voiced).",
