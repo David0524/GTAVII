@@ -22,4 +22,4 @@ export const PLACES: Place[] = [
   { kind: 'damp', ax: -592, az: -438.2, bx: -345, bz: -438.2, w: 2.2, n: 150 }, { kind: 'damp', ax: -592, az: -421.9, bx: -345, bz: -421.9, w: 2.2, n: 150 },
 ];
 /** litter baskets for the same places: x, z, yaw (tools/streets/shopWork.ts puts them in the list) */
-export const BASKETS: [number, number, number][] = [[-809, -820.5, 0.3], [-768.5, -820.5, 1.1], [-811, -674.6, 2.0], [-766.5, -674.6, 0.7]];
+export const BASKETS: [number, number, number][] = [[-809, -817.9, 0.3], [-768.5, -817.9, 1.1], [-811, -674.6, 2.0], [-766.5, -674.6, 0.7]];
