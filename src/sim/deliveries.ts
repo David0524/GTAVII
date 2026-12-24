@@ -62,6 +62,8 @@ export function deliveryRate(minute: number): number {
   if (minute >= 19 * 60 && minute < 21 * 60 + 30) return 0.04;
   return 0;
 }
+/** nobody unloading anywhere near: on a working day there's always one somewhere */
+export function noDeliveries(S: SimCore): boolean { return list(S).length === 0; }
 export function deliveryCap(S: SimCore): number { return S.maxVehicles <= 110 ? 3 : 8; }
 
 const tmp = [0, 0, 0, 0];

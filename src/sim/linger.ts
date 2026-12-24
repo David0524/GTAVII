@@ -17,7 +17,7 @@ import { hyp, sampleAt } from './geom';
 import { bandAt, BAND, goFree, inCut, inSolid, joinUp, ordinaryWalker, reproject } from './peds';
 
 const R = 90, SPACING = 5, WALK_ROOM = 2.0;
-const NAMES = new Set(['readPaper', 'smoke', 'lean', 'waitSomeone', 'shelter', 'talk']);
+const NAMES = new Set(['readPaper', 'smoke', 'waitSomeone', 'shelter', 'talk']);
 interface Rec { id: number; name: string; dur: number; /** since when, on the spot */ t0: number; yaw: number; /** who they were waiting for */ friend: number; /** when they turn up, at the earliest (after they've given up: they don't) */ meetT: number; /** the one who came */ came?: boolean }
 const tmp = [0, 0, 0, 0];
 
@@ -109,7 +109,7 @@ export class Linger {
     if (!this.spotFor(p, hidden ? 0 : S.rng.range(1.5, 4))) return false;
     if (wet && !this.byShop(p.edge, this.ox, this.oz)) return false;
     const h = S.minute / 60, u = S.rng.next();
-    const paper = h >= 6 && h < 20 ? (h < 10 ? 0.4 : 0.22) : 0, name = wet ? 'shelter' : u < paper ? 'readPaper' : u < paper + 0.24 ? 'smoke' : u < paper + 0.42 ? 'lean' : 'waitSomeone';
+    const paper = h >= 6 && h < 20 ? (h < 10 ? 0.4 : 0.22) : 0, name = wet ? 'shelter' : u < paper ? 'readPaper' : u < paper + 0.32 ? 'smoke' : 'waitSomeone';
     const dur = name === 'shelter' ? S.rng.range(60, 240) : name === 'smoke' ? S.rng.range(25, 70) : name === 'waitSomeone' ? S.rng.range(35, 110) : S.rng.range(25, 90);
     const r: Rec = { id: p.id, name, dur, t0: S.t, yaw: this.oyaw + S.rng.range(-0.35, 0.35), friend: -1, meetT: S.t + S.rng.range(12, 120) };
     this.recs.set(p.id, r); this.started[name] = (this.started[name] ?? 0) + 1;

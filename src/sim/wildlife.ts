@@ -441,7 +441,8 @@ export class Wildlife {
       }
       const E = net.g.walkEdges[d.edge];
       sampleAt(E.pts, net.walkCum[d.edge], Math.max(0, Math.min(net.walkLen[d.edge], d.s)), tmp4);
-      d.x = tmp4[0] - tmp4[3] * d.lat; d.z = tmp4[1] + tmp4[2] * d.lat; d.y = groundY(d.x, d.z);
+      const tap = Math.max(0.1, Math.min(d.s, net.walkLen[d.edge] - d.s) * 0.6), lat = Math.max(-tap, Math.min(tap, d.lat)); // (the kerb rounds the corner: in to the path there, as walkers do)
+      d.x = tmp4[0] - tmp4[3] * lat; d.z = tmp4[1] + tmp4[2] * lat; d.y = groundY(d.x, d.z);
       d.yaw = Math.atan2(-tmp4[2] * d.dir, -tmp4[3] * d.dir);
     }
   }

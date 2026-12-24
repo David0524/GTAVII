@@ -210,14 +210,21 @@ export function contains(a: Area, x: number, z: number) { return x >= a.minX && 
 export class ArchetypeRegistry {
   readonly list: ArchetypeRt[] = [];
   readonly warnings: string[] = [];
+  /** raining now (Simulation.step) */
+  rain = false;
   constructor(readonly areas: AreaResolver) {}
   register(defs: ArchetypeDef[]) {
-    for (const d of defs) {
+    for (const given of defs) {
+      // The game's own files (content/npc_archetypes) carry the same ids as some built-ins and say who these people are;
+      // what they leave out (how fast, how patient, whether they hail cabs, what they drive) stays the built-in's. A
+      // driver's share of the traffic is the sim's to tune, so that stays too.
+      const old = this.list.find((a) => a.def.id === given?.id)?.def;
+      const d: ArchetypeDef = old ? { ...given, params: { ...old.params, ...given.params }, vehicle: given.vehicle ?? old.vehicle, vclass: given.vclass ?? old.vclass, density: old.behaviour === 'driver' ? old.density : given.density } : given;
       const errs = validateArchetype(d);
       if (errs.length) { this.warnings.push(...errs); continue; }
       const behaviour = d.behaviour;
       const vehicle: VehicleKind | null = behaviour !== 'driver' ? null
-        : d.vehicle ?? ((['cab', 'truck', 'bus'] as VehicleKind[]).find((k) => d.props?.includes(k)) ?? 'car');
+        : d.vehicle ?? ((['cab', 'truck', 'bus'] as VehicleKind[]).find((k) => d.props?.some((q) => new RegExp(`\\b${k}\\b`).test(q))) ?? 'car'); // ("box truck", "cab (vehicle_role.cab)")
       const windows = (d.schedule ?? []).map((w) => {
         const area = this.areas.resolve(w.area);
         if (w.area && !area) this.warnings.push(`${d.id}: unknown area "${w.area}" (treated as anywhere)`);
@@ -234,6 +241,7 @@ export class ArchetypeRegistry {
   }
   /** Spawn weight of an archetype at a place and minute of day. */
   weight(a: ArchetypeRt, x: number, z: number, minute: number): number {
+    if (!this.rain && a.def.id === 'npc.rain_pedestrian') return 0; // (raincoats and bonnets: only when it rains)
     const day = minute >= 6 * 60 && minute < 20 * 60;
     const dens = day ? a.def.density?.day ?? 0.5 : a.def.density?.night ?? 0.2;
     if (!a.windows.length) return dens;

@@ -1394,6 +1394,7 @@ function stepFree(S: SimCore, p: Ped, every: number) {
     else if (then === 'feed') { p.state = 'feed'; p.timer = S.rng.range(240, 600); }
     else if (then === 'bench') S.benchArrived?.(p);
     else if (then === 'linger') S.lingerArrived?.(p);
+    else if (then === 'bag') { /* bags.ts sees to them this same step */ }
     else if (then === 'deliver') S.deliveryArrived?.(p);
     else if (then === 'queue' || then === 'watch') { p.state = then; p.timer = then === 'queue' ? S.rng.range(60, 150) : S.rng.range(25, 80); } // at a street vendor (vendors.ts)
     else if (then === 'waitBus') { p.state = 'waitBus'; p.timer = S.rng.range(60, 240); p.yaw = g.spots[p.spot].heading; }

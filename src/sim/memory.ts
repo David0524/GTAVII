@@ -42,6 +42,8 @@ const SOUR_CHANCE = 0.25;
 const LINE_S = 4, VOICES = 2;
 /** The pools with lines for it (narrative); everyone else says a passer-by's. Police on the beat don't gossip about a wanted man. */
 const LOOK_POOLS = new Set(['beat_cop', 'cab_driver', 'chelsea', 'commuter', 'deuce', 'garment', 'hells_kitchen', 'neighbor', 'office', 'park', 'passerby', 'plainclothes', 'shopper', 'sro', 'street_tough', 'strip', 'truck_driver', 'wholesaler'].map((n) => `barks.${n}`));
+/** pools without lines for a block that has it in for the player (narrative): those people say a passer-by's */
+const NO_SOUR = new Set(['barks.vendor_calls', 'barks.grand_central', 'barks.stunt_ad']);
 const POLICE_POOLS = new Set(['barks.beat_cop', 'barks.plainclothes']);
 
 interface BlockMem { score: number; t: number; last: MemKind; lastT: number }
@@ -228,7 +230,8 @@ export class Memory {
         S.emit('pedConfronts', { id: p.id, act: 'shove', target: 'player', x: p.x, z: p.z, archetype: p.arch.def.id });
         this.setGrudge(p, 2); // got it off his chest, for now
       }
-      p.eyesT = S.t + 2.5; S.emit('pedGreets', { grudge, recallTag, id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
+      p.eyesT = S.t + 2.5; const own = p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`;
+      S.emit('pedGreets', { grudge, recallTag, id: p.id, pool: (context === 'fear' || context === 'complain') && NO_SOUR.has(own) ? 'barks.passerby' : own, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
     });
     void dt;
   }

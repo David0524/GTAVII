@@ -2736,3 +2736,23 @@ positions no car within 45 m moved more than 11 degrees off its nose. No cab pul
 **vs GTA V / VI / RDR2:** GTA V's passers-by insult you at random whatever you did; RDR2's remember, and step aside or lower their
 eyes. This is now nearer RDR2: most reactions are seen, few are spoken. Still behind RDR2: no one greets by name, and no one tells
 the next person what you did.
+
+## The game's own people, and real cabs
+
+- **The game had no moving cabs.** `content/npc_archetypes/cab_driver.json` replaces my cab driver and names his prop "cab
+  (vehicle_role.cab)"; the reader wanted exactly "cab", so every cabbie drove a plain car (exteriors found it too). Props are now
+  matched by word ("box truck" gives a truck), and what a game file leaves out stays the built-in's (pace, patience, hailing, vehicle,
+  a driver's share of the traffic).
+- **The gate runs with the game's 110 people files.** Until now it only ever used the built-ins, so crowd figures above this section
+  come from a slightly different crowd. New check: cabs are 12% or more of the traffic at 23rd St and at least three stop in 4 minutes.
+- **Share of moving vehicles that are cabs** (seed 7): 29-41% by day and evening, 42-66% at 4 am, when the total falls from about 130
+  to 60. Never seen moving on their own: bicycles, motorcycles, patrol cars. Trucks are too many on W 23rd at 23:00 (24%).
+- **A bag knocked out of someone's hand** (`sim.bagDropped(pedId, x, z)` from the renderer): back on their feet they step over and
+  pick it up (`act:pickUp`, 1.6 s, then `pedPickedUp`); someone running or on a job leaves it (`pedLeftBag`). `PedView.dropped`.
+- **The 45 ms frame at the first ambulance is 12 ms:** parking slots' unchanging part is worked out a street a step, ahead of time.
+  The street is identical with and without it.
+- **Smaller:** always a delivery somewhere near on a working day; a stray dog keeps off the roadway at corners; `lean` is gone (they
+  leaned on air); rain clothes only in rain.
+
+**vs GTA V / VI / RDR2:** cabs stopping for hailers, blocking a lane and leaving is what makes GTA V's streets feel used; we had it built
+and switched off by a file. Still behind: no patrol cars passing by, no cyclists.

@@ -17,7 +17,7 @@ import { edgeDistance, EDGE } from '../shared/bounds';
 import { policeConnector, policeVehicleTick } from './police';
 import { stepContraflow, stepRam } from './contraflow';
 import { stepChase } from './chasedrive';
-import { deliveryArrived, deliveryEnded, deliveryRate, hurryDriver, tryDelivery } from './deliveries';
+import { deliveryArrived, deliveryEnded, deliveryRate, hurryDriver, noDeliveries, tryDelivery } from './deliveries';
 import { destConnector, rideBehaviour, rideStopStarted, rideTurnCallout, responderLeave, serviceBehaviour, serviceStopStarted } from './service';
 
 /** Body length/width by shared vehicle class (src/shared/traffic.ts). */
@@ -927,7 +927,7 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
   // a delivery stop near the camera (deliveries.ts): a shopfront ahead on the kerb side, the driver and his hand truck
   if (v.kind === 'truck' && !v.dvDone && v.state === 'drive' && v.stopLink < 0 && v.vclass !== 'garbage' && L.kind === LinkKind.Lane && L.laneIndex === 0 && !(L.flags & LinkFlag.BusStop)
     && v.lcT >= 1 && (v.x - S.focus.x) ** 2 + (v.z - S.focus.z) ** 2 < 90000) {
-    const r = deliveryRate(S.minute);
+    const r = deliveryRate(S.minute) * (noDeliveries(S) ? 6 : 1); // (none about: the next truck that can, does)
     if (r > 0 && S.rng.chance(r * dt)) tryDelivery(S, v, L);
   }
   // double-parked delivery truck (further out: a plain timed stop)
