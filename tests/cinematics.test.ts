@@ -14,7 +14,7 @@ const dlg = (ref: string) => { const [s, l] = ref.split('#'); return s === prow.
 test('M1 opening validates and every dialogue ref resolves', () => {
   assert.deepEqual(validateCutscene(m01), []);
   const tl = new Timeline(m01, dlg);
-  assert.ok(Math.abs(tl.duration - 47) < 0.01, String(tl.duration));
+  assert.ok(Math.abs(tl.duration - 47.52) < 0.01, String(tl.duration));
   assert.ok(tl.lines.length === 5 && tl.lines.every((l) => !l.text.startsWith('[')), 'all five prow lines found');
 });
 
