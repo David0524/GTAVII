@@ -44,11 +44,15 @@ const PICK = { 'dlg.m04_baek_envelope': 'flag.teddy_stepped_in_baek', 'dlg.m07_y
           if (l.choices) { const flag = o.script === 'dlg.m12_calloway' ? (wire ? 'flag.branch_a_wire' : 'flag.branch_a_burned') : wire ? PICK[o.script] : null; const c = (flag && l.choices.find((q) => q.setFlags?.includes(flag))) ?? l.choices.find((q) => !q.setFlags?.length && !q.if) ?? l.choices[0]; m.apply(`${o.script}#${l.id ?? k}`, c); log.push(c.text); } }
         if (o.onComplete) m.apply(`${o.id} done`, o.onComplete); }
       const leads = d.objectives.filter((o) => o.type === 'switch_to').map((o) => o.character ?? o.target), lead = leads.at(-1) ?? d.playAs; if (T.party.activeId !== lead) await m.host.switchLead(lead, null, 'hard');
-      const last = [...d.objectives].reverse().map((o) => m.where(o.place ?? o.to ?? o.at ?? o.marker ?? '')).find(Boolean); if (last) { T.player.teleport(last.x, T.player.pos.y + 1.5, last.z, 0); T.player.active = false; }
+      const last = [...d.objectives].reverse().map((o) => m.where(o.place ?? o.to ?? o.at ?? o.marker ?? '')).find(Boolean); if (last) { T.player.teleport(last.x, T.player.pos.y + 1.5, last.z, 0); T.player.active = false; } // (stood on the ground below, once there is ground)
       m.active.idx = d.objectives.length; m.finish(true); for (let i = 0; i < 200 && !T.player.active; i++) await wait(100);
-      return { id: d.id, lead, log, at: last && [Math.round(last.x), Math.round(last.z)], stands: T.player.active };
+      // on the sidewalk's own height: the lowest floor under the sky there, looked for until the street is built. (Stored in mid-air, Teddy was put waist-deep in 31st Street)
+      let y = null; const w0 = performance.now(); while (y === null && performance.now() - w0 < 90000) { T.player.active = false; let top = 60; for (let k = 0; k < 8; k++) { const h = T.physics.ray(T.player.pos.x, top, T.player.pos.z, 0, -1, 0, 90, T.player.collider); if (h === null) break; y = top - h; top = y - 0.4; } if (y === null) await wait(100); }
+      if (y !== null) { T.player.teleport(T.player.pos.x, y + 0.1, T.player.pos.z, 0); for (let i = 0; i < 100 && !T.player.active; i++) await wait(100); await wait(1200); }
+      const under = T.physics.ray(T.player.pos.x, T.player.pos.y + 0.5, T.player.pos.z, 0, -1, 0, 3, T.player.collider);
+      return { id: d.id, lead, log, at: last && [Math.round(last.x), Math.round(last.z)], waited: Math.round((performance.now() - w0) / 1000), stands: T.player.active, y: +T.player.pos.y.toFixed(2), overGround: under === null ? 'NO GROUND' : +(under - 0.5).toFixed(2) };
     }, [n, wire, PICK]);
-    console.log(`M${n}`, JSON.stringify(got)); for (let i = 0; i < 6 && (await p.evaluate(() => window.__T74.screen)) !== 'play'; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(500); }
+    console.log(`M${n}`, JSON.stringify(got)); if (got.overGround === 'NO GROUND' || !got.stands) { console.log('FAIL he does not stand on anything'); process.exit(1); } for (let i = 0; i < 6 && (await p.evaluate(() => window.__T74.screen)) !== 'play'; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(500); }
     if (n + 1 < Number(FROM)) continue;
     // written by the game itself, as it does when the page is left; then read back out of the browser's store
     await p.waitForTimeout(1500); await p.evaluate(() => { const m = window.__T74.missions, st = m.host.state().missions; if (m.active) m.abandon(); for (const k in st) if (st[k] === 'active') st[k] = 'available'; const T = window.__T74, g = m.storyGap(); if (g) { T.worldClock.date = g.date; T.worldClock.minutes = g.minutes; } }); await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await p.waitForTimeout(1500);
