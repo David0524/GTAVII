@@ -658,7 +658,7 @@ export class Ambience {
       // Condensate dripping off AC units onto the sidewalk below.
       else if (e.kind === 'ac' && env.live && (e.dripT = (e.dripT ?? this.rng.range(1, 6)) - dt) <= 0) {
         e.dripT = this.rng.range(2.5, 9);
-        env.oneShot('drip', { category: 'emitter', gain: 0.5, at: [e.x + (e.nx ?? 0) * 0.3, 0.16, e.z + (e.nz ?? 0) * 0.3], rate: this.rng.range(0.9, 1.1) });
+        const L = env.vm.listener.position; if (hyp(e.x - L[0], e.z - L[2]) < 16) env.oneShot('drip', { category: 'emitter', gain: 0.5, at: [e.x + (e.nx ?? 0) * 0.3, gh(e.x, e.z) + 0.16, e.z + (e.nz ?? 0) * 0.3], rate: this.rng.range(0.9, 1.1) }); // nobody hears a drop across the street
       }
     }
     tp = this.lap('emitters', tp);
