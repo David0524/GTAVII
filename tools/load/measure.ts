@@ -1,7 +1,7 @@
 /**
  * --bytes: what is downloaded only, in about a minute: small picture, shader warm-up off. Its times mean nothing.
  * From a cold cache to first control, in the real order: title, New game, opening cutscene (skipped), play.
- * --max=30: exit 1 when more than that many MB are waited for before first control (the check for a merge).
+ * --max=30 (or auto: Low 22, the others 30): exit 1 when more than that many MB are waited for before first control (the check for a merge).
  * --then=<dist>: afterwards the same player comes back, to that build (the same one, or a newer one), as far as the menu.
  * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
  *   npx tsx tools/load/measure.ts --quality=high --backend=webgl|webgpu --mbit=100 [--dist=dist] [--out=file.json] [--qs=]
@@ -55,9 +55,14 @@ try {
   fs.writeFileSync(OUT, JSON.stringify({ quality: Q, asked: BACK, backend, mbit: MBIT, nav: nav - origin, marks, rows, errors }));
   const sum: Record<string, number> = {}; for (const r of rows) sum[r.phase] = (sum[r.phase] ?? 0) + r.wire;
   console.log(JSON.stringify({ quality: Q, backend, mbit: MBIT, menuS: +((at('ui:title') - origin) / 1000).toFixed(1), titleS: +((at('title-ready') - origin) / 1000).toFixed(1), clickToPlayS: +((at('playable') - at('new-game')) / 1000).toFixed(1), MB: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / 1e6).toFixed(1)])), waitedMB: +(rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), firstControlMB: +(rows.filter((r) => r.phase !== 'after').reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), requests: rows.length, notFound: rows.filter((r) => r.status === 404).length, errors: errors.length }));
+  for (const [k] of marks) if (/^near-street/.test(k)) console.log(k.slice(0, 400));
   console.log('phases', JSON.stringify(await page.evaluate(() => (window as any).__phases)));
-  const waited = rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6, max = +arg('max', '0');
-  if (max) { const ok = waited <= max; if (!ok) code = 1; console.log(`${ok ? 'PASS' : 'FAIL'} waited for before first control: ${waited.toFixed(1)} MB (limit ${max})`); }
+  const waited = rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6, max = arg('max', '0') === 'auto' ? { low: 22 }[Q] ?? 30 : +arg('max', '0');
+  if (max) { const ok = waited <= max; if (!ok) code = 1; console.log(`${ok ? 'PASS' : 'FAIL'} waited for before first control: ${waited.toFixed(1)} MB (limit ${max})`);
+    if (!ok) { // by owner's folder, and the largest files
+      const mine = rows.filter((r) => r.phase !== 'after' && !r.behind), by: Record<string, number> = {}; for (const r of mine) { const d = r.path.split('/').slice(1, -1), k = /^(textures|characters|data|models)$/.test(d[0]) ? d.slice(0, 2).join('/') : d[0] || 'page'; by[k] = (by[k] ?? 0) + r.wire; }
+      console.log('MB by folder: ' + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / 1e6).toFixed(2)}`).join(', ')); console.log('largest files:'); for (const r of [...mine].sort((a, b) => b.wire - a.wire).slice(0, 10)) console.log(`  ${(r.wire / 1e6).toFixed(2)} ${r.path}`);
+    } }
   const then = arg('then', '');
   if (then) {
     await page.waitForFunction(() => { const f = (window as any).__T74?.fineTextures; return !f || (f.queued > 0 && f.done + f.broken >= f.queued); }).catch(() => undefined);
