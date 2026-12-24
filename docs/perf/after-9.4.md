@@ -150,3 +150,10 @@ a368d8d9, WebGL2, Low, dpr 0.5, SwiftShader. Mission play saw the page process c
 - **Walking without a stop, drawing skipped:** at most 1.3 GB with the HUD on, its canvases off, the HUD hidden, or the sound off. The HUD is not the cause by itself.
 - **Mission play's own finding:** with the page's root element hidden it stays at 1.4-1.6 GB; with the page visible the Compositor thread is the busiest. So the memory sits in showing the page, which here is done in software.
 - Open: what allocates it (storymem-m3: its bot, with Chromium's breakdown by allocator); High on both backends (laps-mp-gl, laps-mp-gpu).
+
+### What fills the page: mouse events of a locked, unmoved mouse (12-24)
+- **Memory breakdown (mission play's bot, a368d8d9, page at 2.5 GB; storymem-m3):** 704,000 `PointerEvent` and 661,000 of their init objects, 410 of the 418 MB of live browser objects, in a browser-object heap grown to 1.25 GB.
+- **On and off (hudmem-mouse-draw, Low, normal drawing, 45 s each):** no mouse on the page 0.9-1.1 GB and no events; after one click, which locks the mouse, 1.4-1.6 GB, 318 raw mouse events a second without any movement, single events carrying up to 97,000 earlier ones; lock given back: no events, and the browser objects fall from 407 to 21 MB.
+- **With drawing skipped (hudmem-mouse-skip): the page stopped answering right after the click,** 1.6 -> 3.1 GB in 45 s, the browser process 370 -> 818 MB.
+- The probe listens for raw mouse events, which mission play's bot does not, so its figures are higher than the bot's.
+- **Open: does it happen in a real browser window?** All of this is the headless browser. The game in a window under Xvfb did not finish loading. `lockprobe.ts` asks the same without the game.
