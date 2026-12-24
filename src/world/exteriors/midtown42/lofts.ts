@@ -15,7 +15,7 @@ const LOOKS: [MatKey, V3, MatKey][] = [[LS, [0.78, 0.75, 0.67], LS], ['brick', [
 /** in walking order, so that a look repeats only eight houses on */
 const ORDER = LOFTS.map((p) => p[0]).sort((a, b) => { const z = (id: number) => { const r = LOFTS.find((p) => p[0] === id)![2]; return r[0][1] * 3 + r[0][0]; }; return z(a) - z(b); });
 const built = LOFTS.map((part) => {
-  const [id, h] = part, row = NORTH_ROWS_2.find((r) => r.id === id)!, n = ORDER.indexOf(id), [wall, tint, stone] = LOOKS[n % 8], q = (id * 0.618) % 1, storey = 3.65 + q * 0.5, bay = 2.55 + ((id * 0.367) % 1) * 1.0;
+  const [id, h] = part, row = NORTH_ROWS_2.find((r) => r.id === id)!, n = ORDER.indexOf(id), [wall, tint, stone] = LOOKS[n % 8], q = Math.round(((id * 0.618) % 1) * 10) / 10, storey = 3.65 + q * 0.5, bay = 2.55 + ((id * 0.367) % 1) * 1.0;
   const base: FloorSpec[] = [{ kind: q < 0.6 ? 'arched' : 'paired', h: 4.6 + q, mat: stone, trim: LS, w: q < 0.6 ? 2.2 : 1.2, sill: 0.6, head: 4 + q, surround: false, courseAbove: 0.35 }, ...(h > 50 ? [{ kind: 'paired', h: storey, mat: stone, trim: LS, w: 1.05, sill: 0.8, head: storey - 0.7, surround: false, courseAbove: 0.3 } as FloorSpec] : [])];
   const longest = Math.max(...row.faces.map((f) => Math.hypot(f[2] - f[0], f[3] - f[1])));
   return tower({ id: `loft${id}`, name: row.address || `Loft ${id}`, address: row.address, parts: [part], gameId: id, storey, bay, wall, tint, seed: id, base, deep: true, crown: 0.7 + q * 0.7, blank: 'brick_soot',
