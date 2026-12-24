@@ -24,6 +24,7 @@ import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './head
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
+import { hairMeshSteps, hairSheet } from './hair';
 import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
@@ -356,13 +357,15 @@ export class Character {
     // packed (ICT) heads draw on their own; with the sheet's hair (the cast's own identities) our hair is conformed to the
     // head's scalp and drawn beside it (the merged head+hair draw reads Rocketbox textures only)
     const packedRB = !!(rb && (rb.meta as { packed?: boolean }).packed);
-    const sepHair = !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
-    const merge = !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
+    // grown hair (hair/index.ts): on this head's own scalp, in place of every older path
+    const grown = rb && this.rbFit ? hairSheet(this.desc.hero) : null;
+    const sepHair = !grown && !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
+    const merge = !grown && !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     // a skirt drawn in the body's own mesh (the near ring's kits and our pieces): on skirt bones of its own (build/skirtRig.ts)
     this.skirt?.skeleton.dispose(); this.skirt = null;
     const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near') : null;
     if (rig) { const pj = JI.pelvis * 3, J = this.asm.joints, pv = rig.skin.pivot; this.skirt = new SkirtBones(bones, skeleton, [pv[0] - J[pj], pv[1] - J[pj + 1], pv[2] - J[pj + 2]], rig.skin, 0, rig.slots, rig.low); }
-    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
+    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, grown || merge || sepHair ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
     this.skirtSeat = rig ? { rig, geo: main.geometry, sit: false, hung: { j: new Uint16Array(rig.seated.j.length), w: new Float32Array(rig.seated.w.length) } } : null;
     let hair = hair0;
     // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
@@ -433,7 +436,7 @@ export class Character {
       }
       P.needsUpdate = true;
     }
-    const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
+    const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, bareScalp: !!grown, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
     else if (rb && this.rbFit) {
@@ -446,6 +449,13 @@ export class Character {
       // opened the seam test's low cameras). Stitch gate: "our skin in the head's band". OPT-IN (?underhead) until measured on the gate and the seam test
       if (packedRB && neckS && typeof location !== 'undefined' && location.search.includes('underhead')) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
       yield; // (the head)
+      if (grown) {
+        tag('grown hair');
+        const F = this.rbFit, up = this.asm.lift, L = rb.meta.landmarks, eye = (F.map(L.LEye[0], L.LEye[1], L.LEye[2])[1] + F.map(L.REye[0], L.REye[1], L.REye[2])[1]) / 2 + up, hc = F.map(L.Head[0], L.Head[1], L.Head[2]);
+        const gm = yield* hairMeshSteps({ pos: hm.geometry.attributes.position.array, idx: rb.idx, skinIdx: rb.meta.skinIdx, kind: rb.kind, hairW: rb.hair, eyeY: eye, centre: [hc[0], hc[1] + up, hc[2]] }, grown,
+          { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: JI.Head, neckJ: JI.neck_01, press: this.outfit.hat ? (p) => { pressUnderHat(p, this.asm.main, JI.Head, KIND.cloth); } : undefined });
+        this.meshes.push(gm); this.asm.hairNear = null;
+      }
       if (sepHair) {
         const hp = hm.geometry.attributes.position.array as Float32Array;
         // authored card hair (MakeHuman CC0, build/mhHair.ts) where the style has one and it is loaded: fitted to our
@@ -504,7 +514,7 @@ export class Character {
       };
     }
     // heads that carry their own scalp-hair weights (ICT) grow the hair from their own scalp
-    if (rb && this.rbFit && !merge && !sepHair && rb.hair) { tag('scalp hair'); const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
+    if (rb && this.rbFit && !grown && !merge && !sepHair && rb.hair) { tag('scalp hair'); const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
     yield; // (hair)
     tag('garments');
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own

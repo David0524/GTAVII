@@ -20,6 +20,7 @@ import { setMhHairLoader, NPC_MH_HAIR } from './build/hairMap';
 import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
+import { loadHairAtlas, setHairHashed } from './hair';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
 import { registerAuthored } from './anim/authored';
@@ -126,6 +127,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // Low: no card hair, the shells alone (?lowcards keeps them)
   setCardHair(opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')));
   setStrandLod(opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')));
+  void loadHairAtlas(base).catch((e) => console.warn('characters: hair atlas', e)); setHairHashed(opts.quality === 'ultra');
   // every network chain starts at once (engine load-time profiling: the serial awaits each waited
   // behind a frame on slow devices): body + anims, fabric maps, skin strip, head library + lead heads
   const tag = opts.quality === 'low' ? 'lo' : 'hi', tl = new THREE.TextureLoader();

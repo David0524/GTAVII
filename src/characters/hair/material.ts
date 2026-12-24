@@ -1,0 +1,101 @@
+/**
+ * One material for every groom (groom.ts) and one atlas (tools/hair/atlas.py). A head's colour, grey, shine and curl are
+ * per-object uniforms (mesh.userData.hair), so all hair in the game is one program.
+ *
+ * Light: per lamp, a white highlight off the strand's surface shifted toward the root, a second one through the strand,
+ * tinted by the hair and shifted toward the tip, light passing through from behind, and light scattered round the whole
+ * head of hair; all of it dimmed by how much hair lies between the point and the lamp. The white highlight is dimmed the
+ * most (black hair at night was grey: its highlight at grazing angles outshone the hair several times, whatever stood
+ * behind it).
+ * Edges: alpha to coverage where the frame has samples (High and below), dithered so four samples read as more steps;
+ * hashed alpha under Ultra's temporal AA (setHairHashed).
+ */
+import * as THREE from 'three/webgpu';
+import {
+  attribute, texture, uv, uniform, float, vec2, vec3, vec4, mix, smoothstep, exp, sqrt, asin, cos, abs, max, pow, fwidth, log2, fract, sin, dot, normalize, select,
+  normalView, normalViewGeometry, positionViewDirection, positionGeometry, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float,
+} from 'three/tsl';
+
+type N = any;
+const Q2PI = Math.sqrt(2 * Math.PI);
+const gauss = (B: N, x: N) => exp(x.mul(x).div(B.mul(B).mul(-2))).div(B.mul(Q2PI));
+const fres = (c: N) => float(1).sub(c).clamp(0, 1).pow(5).mul(1 - 0.046).add(0.046);
+
+export interface HairLook { color: THREE.Vector3; greyColor: THREE.Vector3; /** grey share, shine 0..1, coil 0..1, share of grey kept to the temples */ look: THREE.Vector4 }
+const DEF: HairLook = { color: new THREE.Vector3(0.05, 0.03, 0.02), greyColor: new THREE.Vector3(0.42, 0.41, 0.39), look: new THREE.Vector4(0, 0.3, 0, 0) };
+const of = (o: any): HairLook => o?.userData?.hair ?? DEF;
+
+class GroomLighting extends (THREE as any).PhysicalLightingModel {
+  direct({ lightDirection: L, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any) {
+    const m = builder.material as GroomMaterial, V = positionViewDirection, T: N = m.strandNode, base: N = diffuseColor.rgb.clamp(0.0015, 1), Nv = normalViewGeometry;
+    const coil: N = m.coilNode, shine: N = m.shineNode, depth: N = m.depthNode2, lum = base.dot(vec3(0.3, 0.6, 0.1));
+    const sinL = T.dot(L).clamp(-1, 1), sinV = T.dot(V).clamp(-1, 1), thD = cos(abs(asin(sinV).sub(asin(sinL))).mul(0.5)).max(0.05);
+    const Lp = L.sub(T.mul(sinL)), Vp = V.sub(T.mul(sinV)), cosPhi = Lp.dot(Vp).div(sqrt(Lp.dot(Lp).mul(Vp.dot(Vp))).add(1e-4)).clamp(-1, 1), half = sqrt(cosPhi.mul(0.5).add(0.5).clamp(0, 1));
+    const B: N = m.widthNode, sh: N = m.shiftNode, sum = sinL.add(sinV);
+    const R = gauss(B.mul(1.41).mul(thD), sum.add(0.07).add(sh)).mul(half.mul(0.25)).mul(fres(sqrt(L.dot(V).mul(0.5).add(0.5).clamp(0, 1))).min(0.35));
+    const TRT = vec3(gauss(B.mul(2), sum.sub(0.14).add(sh)).mul(exp(cosPhi.mul(17).sub(16.78))).mul(0.045)).mul(base.pow(float(0.6).div(thD)));
+    const TT = vec3(gauss(B, sum.sub(0.035)).mul(exp(cosPhi.mul(-3.65).sub(3.98))).mul(0.9)).mul(base.pow(float(0.7).div(thD)));
+    // how much hair the light has crossed: round the head from the lamp, and down from the surface
+    const face = Nv.dot(L), behind = face.mul(-1).add(0.15).clamp(0, 1), cross = depth.oneMinus().mul(1.15).add(behind.mul(3.2));
+    const shade = exp(cross.negate()), soft = mix(shade, exp(cross.mul(-0.45)), lum.mul(1.6).clamp(0, 1));
+    const wrap = face.add(0.35).div(1.35).clamp(0, 1), kk = sqrt(float(1).sub(sinL.mul(sinL)).clamp(0, 1));
+    const diff = base.mul(mix(wrap, kk.mul(wrap.sqrt()), coil.oneMinus().mul(0.55))).div(Math.PI).add(base.mul(sqrt(base)).mul(wrap).mul(0.45 / Math.PI));
+    reflectedLight.directDiffuse.addAssign(diff.mul(lightColor).mul(soft));
+    const lit = smoothstep(-0.1, 0.45, face).mul(shade);
+    reflectedLight.directSpecular.addAssign(vec3(R).mul(shine.mul(1.5).add(0.45)).mul(lit).add(TRT.mul(lit).mul(shine.add(0.8))).add(TT.mul(depth).mul(coil.mul(-0.7).add(1)).mul(0.8)).mul(lightColor).mul(m.fibreNode));
+  }
+  /** the sky and the room in the strands: a soft sheen on the top layer, so black hair keeps its form in shade; it dims with them */
+  indirect(builder: any) {
+    super.indirect(builder); const m = builder.material as GroomMaterial, { irradiance, reflectedLight } = builder.context;
+    const nv: N = (normalView as N).dot(positionViewDirection).abs().clamp(0, 1), along = (m.strandNode as N).dot(positionViewDirection), sheen = float(1).sub(along.mul(along)).mul(float(1).sub(nv).mul(0.012).add(0.011));
+    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(sheen).mul(m.fibreNode).mul(m.depthNode2.mul(m.depthNode2)).mul(m.shineNode.mul(0.5).add(0.8)));
+  }
+}
+class GroomMaterial extends THREE.MeshPhysicalNodeMaterial {
+  strandNode: N; coilNode: N; shineNode: N; depthNode2: N; widthNode: N; shiftNode: N; fibreNode: N;
+  setupLightingModel(): any { return new (GroomLighting as any)(); }
+}
+
+let mat: GroomMaterial | null = null, atlas: THREE.Texture | null = null, atlasP: Promise<THREE.Texture> | null = null;
+const holder = () => { if (!atlas) { atlas = new THREE.DataTexture(new Uint8Array([128, 200, 128, 255]), 1, 1); atlas.needsUpdate = true; } return atlas; };
+/** the atlas, once; heads of hair built before it lands show it as soon as it does */
+export function loadHairAtlas(base: string): Promise<THREE.Texture> {
+  return (atlasP ??= new THREE.TextureLoader().loadAsync(`${base}hair/atlas.webp`).then((t) => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.name = 'hair:atlas'; atlas = t; if (mapNode) mapNode.value = t; return t; }));
+}
+let mapNode: N = null;
+
+export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
+  if (mat) return mat;
+  const m = new GroomMaterial({ side: THREE.DoubleSide }) as GroomMaterial;
+  const uC = uniform(new THREE.Vector3()).onObjectUpdate(({ object }: any) => of(object).color) as N, uG = uniform(new THREE.Vector3()).onObjectUpdate(({ object }: any) => of(object).greyColor) as N, uL = uniform(new THREE.Vector4()).onObjectUpdate(({ object }: any) => of(object).look) as N;
+  const A = attribute('hA', 'vec4') as N, along = A.x, dep = A.y, rnd = A.z, cap = A.w.greaterThan(0.5), P = positionGeometry;
+  mapNode = texture(holder(), uv()); const t: N = mapNode, mip = max(float(0), log2(max(fwidth(uv().x), fwidth(uv().y)).mul(1024)));
+  const tone = mix(t.r, float(0.5), mip.mul(0.12).clamp(0, 0.5)), under = t.g;
+  // ---- cover. Strands thinner than a pixel average out in the mips: the cut-off falls with them so far hair keeps its mass
+  const raw = t.a.mul(mip.mul(0.22).add(1)), cut = mix(float(0.42), float(0.3), mip.mul(0.3).clamp(0, 1));
+  const sharp = raw.sub(cut).div(max(fwidth(raw), 0.12)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.25).clamp(0, 1), mip.sub(0.6).mul(0.45).clamp(0, 0.7)).mul(smoothstep(1.0, 0.86, along));
+  const fuzz = mx_noise_float(P.mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), scalp = smoothstep(0.0, 1.0, along.mul(1.55).sub(fuzz.mul(0.55)));
+  const ign = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))))), a0 = select(cap, scalp, card) as N;
+  m.opacityNode = a0.add(ign.sub(0.5).mul(0.24).mul(a0.mul(a0.oneMinus()).mul(4).clamp(0, 1))).clamp(0, 1);
+  m.alphaTest = 0.06; m.alphaToCoverage = true;
+  // ---- colour: strand tone, locks a shade apart, darker at the root and deep inside, single grey strands
+  const id = t.b, w = mip.mul(0.14).add(0.05), g = uL.x, gk = smoothstep(g.oneMinus().sub(w), g.oneMinus().add(w), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
+  const grey = select(cap, g, gk) as N, body = mix(uC, uG.mul(mix(0.78, 1.12, fract(id.mul(7.3)))), grey);
+  const pale: N = (body as N).dot(vec3(0.3, 0.6, 0.1)).mul(2.2).clamp(0, 0.7), lock = fract(sin(rnd.mul(91.7)).mul(437.5)).sub(0.5).mul(mix(0.26, 0.09, pale.mul(1.4))).add(1), rooty = mix(float(0.62), float(1), smoothstep(0, 0.35, along));
+  const deepen = mix(mix(float(0.42), float(1.08), dep), float(1), pale.mul(0.55));
+  m.colorNode = body.mul(select(cap, float(0.55).add(pale.mul(0.3)), tone.mul(0.8).add(0.6).mul(under.mul(0.4).add(0.68)).mul(lock).mul(rooty).mul(deepen)) as N);
+  m.roughness = 0.75; m.metalness = 0; m.specularIntensity = 0.15;
+  (m as any).aoNode = select(cap, float(0.5), mix(float(0.4), float(1), dep).mul(under.mul(0.35).add(0.65)));
+  // ---- the light's inputs
+  const Tv = normalize(modelViewMatrix.mul(vec4(tangentLocal as N, 0)).xyz), side = normalize((normalView as N).cross(Tv));
+  m.coilNode = uL.z; m.shineNode = uL.y;
+  // each strand's highlight sits a little off its neighbour's; coils point every way at once
+  m.strandNode = normalize(Tv.add(side.mul(id.sub(0.5).mul(mix(0.16, 1.5, uL.z)))).add((normalView as N).mul(tone.sub(0.5).mul(mix(0.1, 0.9, uL.z)))));
+  m.shiftNode = id.sub(0.5).mul(0.16);
+  m.widthNode = mix(mix(float(0.19), float(0.125), uL.y), float(0.42), uL.z).add(g.mul(0.03));
+  m.depthNode2 = select(cap, float(0.05), dep.mul(0.75).add(along.mul(0.2)).add(under.mul(0.12)).clamp(0, 1));
+  m.fibreNode = select(cap, float(0.12), under.mul(0.7).add(0.3)); void pow;
+  return (mat = m);
+}
+/** Ultra draws without samples under a temporal AA: noise that changes each frame resolves there, coverage can't */
+export function setHairHashed(on: boolean) { const m = groomMaterial(); if ((m as any).alphaHash === on) return; (m as any).alphaHash = on; m.alphaToCoverage = !on; m.needsUpdate = true; }

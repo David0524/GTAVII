@@ -270,6 +270,7 @@ export async function runCharactersTest() {
         return { hero: c.desc.hero, ...r };
       });
     }
+    (globalThis as any).__charLab = { THREE, renderer, world, camera, draw: () => draw(), chars: lineupChars }; // tools/hair/lab.ts: more views of the same scene
     draw(); // warm-up (shader compile)
     for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); draw(); frameMs.push(performance.now() - t0); }
     report.renderMsSoftware = frameMs;
