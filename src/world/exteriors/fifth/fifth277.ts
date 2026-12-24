@@ -41,6 +41,8 @@ export function shop(a: number, b: number, top: number, door: number | null, kin
   paint([0.25, 0.24, 0.22], 0.7); K.poly(P(), [[d0, f + 0.02, D + 0.02], [d1, f + 0.02, D + 0.02], [d1, f + 0.02, B], [d0, f + 0.02, B]], [0, 1, 0]); K.wall(P(), d0, d1, -0.8, f + 0.02, D + 0.02); K.poly(P(), [[d0, h + 0.1, B], [d1, h + 0.1, B], [d1, h + 0.1, D], [d0, h + 0.1, D]], [0, -1, 0], 0.4);
   goods(d0, d1, f + 0.02, h + 0.1, B, kind, seed, m, hw); paint(frame, 1); for (const x of [d0 + 0.05, d1 - 0.05]) K.box(P(), x - 0.05, x + 0.05, f, h + 0.1, B, B + 0.06, ['back']); K.box(P(), d0, d1, f, f + 0.28, B, B + 0.05, ['back']); K.box(P(), d0, d1, h, h + 0.1, B, B + 0.06, ['back']); K.box(P(), d0 + 0.16, d0 + 0.2, f + 0.9, f + 1.3, B + 0.05, B + 0.11, ['back']);
 }
+/** a run of soot on a wall, `w` wide, from y down `h` */
+export const run = (c: number, w: number, y: number, h: number, d: number, dark: number) => { K.rgb = [dark, w, rnd()]; K.uvMap = (s, v) => [(s - c + w / 2) / w, (y - v) / h]; K.wall('streak', c - w / 2, c + w / 2, y - h, y, d); K.rgb = null; K.uvMap = null; };
 /** a canvas awning: a slope and a valance in the second color */
 export function awning(a: number, b: number, y: number, out: number, c: V3, edge: V3) {
   const M: MatKey = L === 2 ? 'paint' : 'awning', at: () => P2 = () => [0.08, 0.2]; K.grime = 1; K.uvMap = at; K.rgb = c; const z = 0.06, y1 = y - 0.5;
@@ -122,6 +124,8 @@ function no277() {
     // the frame is three plain steps, the outermost turning into the ledge at its head
     for (const [e, d] of [[0.66, 0.1], [0.34, 0.06]] as P2[]) { paint(WHITE, 1); K.box(LIME, s0 - e, s0 - e + 0.2, Y0, Y1 + e, 0, d, ['back', 'bottom'], 1, 1); K.box(LIME, s1 + e - 0.2, s1 + e, Y0, Y1 + e, 0, d, ['back', 'bottom'], 1, 1); K.box(LIME, s0 - e + 0.2, s1 + e - 0.2, Y1 + e - 0.2, Y1 + e, 0, d, ['back', 'left', 'right'], 1, 0.7); }
     K.box(LIME, -0.02, len + 0.02, HEAD - 0.4, HEAD, 0, 0.24, ['back'], 1, 0.6); K.box(LIME, len / 2 - 0.2, len / 2 + 0.2, HEAD - 0.66, HEAD - 0.06, 0, 0.32, ['back'], 1, 0.7); // (a boss at the middle of the ledge)
+    // rain runs: from under the ledge down both piers, from the frame's head, and below the lowest sill
+    for (const [p, q] of [[0.05, 0.62], [len - 0.6, len - 0.05]] as P2[]) for (let i = 0; i < 4; i++) { const w = 0.16 + rnd() * 0.3, c = p + w / 2 + rnd() * (q - p - w), y = i < 2 ? HEAD - 0.42 : 6 + rnd() * 9; run(c, w, y, 1.6 + rnd() * 3, 0.007, 0.24 + rnd() * 0.24); } for (let i = 0; i < 5; i++) { const w = 0.3 + rnd() * 0.6; run(0.8 + rnd() * (len - 1.6), w, HEAD - 0.42, 0.5 + rnd() * 0.45, 0.007, 0.3 + rnd() * 0.2); }
     paint(WHITE, 0.72); for (let y = Y0 + 0.4; y < Y1; y += 0.62) for (const [p, q] of [[0.02, s0 - 0.68], [s1 + 0.68, len - 0.02]] as P2[]) if (q - p > 0.1) K.wall(LIME, p, q, y, y + 0.025, 0.004); // (joints of the glazed blocks)
   }
   const plan: P2[] = L === 2 ? [[s0, 0.01], [s1, 0.01]] : [[s0, D], [s0 + 1.15, -0.1], [s1 - 1.15, -0.1], [s1, D]], base = K.f;

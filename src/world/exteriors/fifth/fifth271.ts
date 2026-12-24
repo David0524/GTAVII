@@ -29,7 +29,7 @@ function windows(h: House, len: number, k: Kit, t: FacadeTools, L: Lod) {
 }
 
 const HOUSES: House[] = [
-  { id: 'fifth275', gameId: 494, address: '275 Fifth Avenue', x: -4.44, z0: -556.32, z1: -549.08, h: 16.9, shell: 18.3, ring: [26.08, -556.33, 26.11, -549.1, -4.42, -549.07, -4.31, -556.3], seed: 275, wall: [1.0, 1.12, 0.98], far: [0.27, 0.19, 0.115], from: 7.7, sills: [8.6, 11.5, 14.3], wh: 1.55, ww: 1.0, at: [0.19, 0.51, 0.83], frame: WOOD, surround: true, cornice: 'none',
+  { id: 'fifth275', gameId: 494, address: '275 Fifth Avenue', x: -4.44, z0: -556.32, z1: -549.08, h: 16.9, shell: 18.3, ring: [26.08, -556.33, 26.11, -549.1, -4.42, -549.07, -4.31, -556.3], seed: 275, wall: [0.66, 0.79, 0.8], far: [0.18, 0.13, 0.085], from: 7.7, sills: [8.6, 11.5, 14.3], wh: 1.55, ww: 1.0, at: [0.19, 0.51, 0.83], frame: WOOD, surround: true, cornice: 'none',
     low: (h, len, k, L) => { // one wide window upstairs, the board, the shop
       k.col = h.wall; k.grime = 0.9; k.wall(BRICK, 0, len, 6.95, h.from); k.wall(BRICK, 0, 0.55, -0.8, 6.95); k.wall(BRICK, len - 0.55, len, -0.8, 6.95); k.col = null; const xs = [0.55, 0.55 + (len - 1.1) * 0.33, 0.55 + (len - 1.1) * 0.67, len - 0.55], d = L === 2 ? 0.01 : -0.15; for (let i = 0; i < 3; i++) pane(xs[i], xs[i + 1], 4.95, 6.95, d, 0.3);
       paint(METAL, 1.1); if (L < 2) { for (const x of xs) k.box('roofkit', x - 0.06, x + 0.06, 4.95, 6.95, d, d + 0.17, ['back', 'top', 'bottom']); k.box('roofkit', 0.55, len - 0.55, 6.86, 7.02, d, 0.05, ['back']); } paint([0.16, 0.05, 0.035], 1); k.box(P(), 0.3, len - 0.3, 3.55, 4.95, L === 2 ? 0 : -0.15, 0.13, ['back'], 1, 0.75);
