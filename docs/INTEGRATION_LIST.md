@@ -52,7 +52,8 @@ loading's patch is in.
 |---|---|---|
 | UI: rest of the opening set, help cards, newspaper, credits | d993dd5f6 | after the stack; clashes in src/main.ts |
 | streets: ash cans, cartons, newsstand | 76bd4a608 | merged locally after hair + faces; High's cost not measured |
-| characters, then new walks (one step after Herald) | characters-74, movement-74 e2de8f818 or later | one green sha with the neck fix 46b16141c; heavy walk switched off |
+| sim (traffic and people), with its lanes and bus stops | b2e3cbbe0 | after Herald, before characters; main thread to be timed on its own against 9.4 |
+| characters, then new walks (one step after sim) | characters-74, movement-74 e2de8f818 or later | one green sha with the neck fix 46b16141c; heavy walk switched off |
 | crowd release | not named | after the walks; the owner names a sha |
 | full clear air | not named | weather names a sha |
 | near streets ready before the opening | loading 93721177d | engine and loading agree on one commit |
