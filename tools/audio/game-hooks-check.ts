@@ -6,7 +6,8 @@
  *  3. storm: every strike the game draws is one thunder, distance / 343 s later, and audio adds none of its own;
  *  4. cover: under a real awning in the rain the cover reads 1, in the open street 0;
  *  5. car: its door is heard as it opens and as it shuts, and the brake pedal reaches audio;
- *  6. doors: interiors' onDoor reaches audio (skipped, and said so, until interiors have it).
+ *  6. doors: a real door is heard as it opens and as it shuts;
+ *  7. the road: streets' Belgian block and manhole covers, and the flower market, are there.
  */
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -68,6 +69,16 @@ try {
     return { entered: false, near: near.length };
   });
   console.log(`5. car: ${JSON.stringify(v)}`); if (!v.entered) fail('no car to get into'); else { if (v.heard !== 2) fail('the car door is not heard once each way'); if (!(v.brake! > 0.5)) fail('the brake pedal does not reach audio'); }
-  const od = await page.evaluate(() => !!(window as any).__T74.interiors?.onDoor); console.log(`6. doors: ${od ? 'interiors report them' : 'not yet: interiors have no onDoor'}`);
+  // 6 a real door: ask interiors to hold one open (as gameplay does); it opens and, 8 s later, shuts
+  const dr = await page.evaluate(async () => {
+    const T = (window as any).__T74, A = T.audio, w = (ms: number) => new Promise((r) => setTimeout(r, ms)), said: string[] = [], d0 = A.door.bind(A); T.driving.tryExit(); A.door = (x: string, at: number[], o: any) => { said.push(`${x} ${o.material} ${at.every(Number.isFinite)}`); d0(x, at, o); };
+    const it = T.interiors; for (let k = 0; k < 40 && ![...it.live.values()].some((L: any) => L.doors.length); k++) await w(1000);
+    const all = [...it.live.values()].flatMap((L: any) => L.doors.map((d: any) => d)).filter((d: any) => !d.locked && !/b$/.test(d.out.id)), d = all[0]; if (!d) return { said, live: it.live.size };
+    const ok = it.openDoor(d.out.id); await w(11_000); return { id: d.out.id, ok, said };
+  });
+  console.log(`6. doors: ${JSON.stringify(dr)}`); if (!dr.id) fail('no unlocked door near the start'); else if (dr.said.map((x: string) => x.split(' ')[0]).join() !== 'open,close' || dr.said.some((x: string) => !x.endsWith('true'))) fail('the door is not heard once each way');
+  // 7 the road, its covers and the market
+  const rd = await page.evaluate(() => { const T = (window as any).__T74, V = T.audio.debug.vehicles, P = T.player.pos; let n = 0, block = 0; for (let x = -200; x <= 200; x += 2) for (let z = -200; z <= 200; z += 2) { n++; if (V.blocksAt?.(P.x + x, P.z + z) > 0.5) block++; } return { block: block / n, covers: V.coversNear?.(P.x, P.z, 120).length ?? -1, loose: V.manholes.length, market: !!T.audio.trade?.market }; });
+  console.log(`7. road: ${(rd.block * 100).toFixed(1)}% Belgian block round the start; ${rd.covers} covers within 120 m, ${rd.loose} of them loose and near; market ${rd.market}`); if (!(rd.block > 0.001 && rd.block < 0.3)) fail('no road surface'); if (!(rd.covers > 0)) fail('no covers'); if (!rd.market) fail('no market');
 } finally { await browser.close(); stop(); }
 console.log(fails ? `game hooks check FAILED (${fails})` : 'game hooks check passed'); process.exit(fails ? 1 : 0);

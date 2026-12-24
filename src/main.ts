@@ -118,7 +118,7 @@ import { windiness } from './world/gusts';
 import { STEAM_VENTS } from './world/steamVents';
 import { Lightning } from './render/Lightning';
 import { storm, stormy, updateStorm } from './world/storm';
-import { coverOf, type DoorSound } from './engine/audioHooks';
+import { coverOf } from './engine/audioHooks';
 import { mirrorSky } from './render/WetReflections';
 import { registerSection } from './save/schema';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
@@ -779,7 +779,7 @@ async function main() {
     // hero interior occupancy (sim 8f27893b, interiors 58edfceb): the sim staffs and fills a built hero from its slots
     // and leaves by its street doors; the crowd renderer draws occupants with the street peds
     sim?.setInteriorTier(quality.name === 'low' ? 'low' : quality.name === 'medium' ? 'medium' : 'high');
-    (it as unknown as { onDoor?: Set<(e: DoorSound) => void> }).onDoor?.add((e) => audioGlue?.door(e)); // audio 31, once interiors report their doors
+    it.onDoor.add((e) => audioGlue?.door(e)); // audio 31
     it.onBuilt.add((id) => { try { sim?.interiorShown(id, it.slots(id) as never, it.streetDoors(id)); } catch (e) { guard.report('occupancy', e); } });
     it.onUnloaded.add((id) => sim?.interiorHidden(id));
     it.onBuilt.add((id, b) => { world.setInteriorLive(id, true); unitsByBuild.set(id, [...new Set(b.cells.flatMap((c) => (c.unit ? [c.unit] : [])))]); });

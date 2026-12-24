@@ -13,7 +13,10 @@ import type { Simulation } from '../sim';
 import { weather } from '../world/weather';
 import { storm } from '../world/storm';
 import { STEAM_VENTS, steamAmount } from '../world/steamVents';
-import type { DoorSound } from './audioHooks';
+import { blockShowing, loadRoadNoise } from '../world/streets/surface';
+import { coversNear } from '../world/streets/covers';
+import { marketOpen } from '../world/streets/flowerKit';
+import type { DoorSound } from '../interiors/runtime/Interiors';
 
 export interface AudioGlue {
   audio: AudioSystem;
@@ -34,7 +37,10 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
   audio.followWeather(weather);
   let loaded = false;
   audio.whenReady().then(() => audio.load({ streets: o.streets })).then(() => { loaded = true; if (o.sim) audio.bindSim(o.sim as never); applyVolumes();
-      audio.followStorm(storm); audio.setSteamVents(STEAM_VENTS, steamAmount); if (o.gust) audio.followWind(o.gust); }) // audio 29 and weather 2030c136: the strikes, plumes and gusts one sees
+      audio.followStorm(storm); audio.setSteamVents(STEAM_VENTS, steamAmount); if (o.gust) audio.followWind(o.gust);
+      // audio 32 and 34: what the tyres roll on, the covers one sees, W 28th Street's flower market
+      audio.setManholes(coversNear); void loadRoadNoise(`${import.meta.env.BASE_URL}data/roadnoise.bin`).then(() => audio.setRoadBlocks(blockShowing)).catch((e) => console.warn('road surface', e));
+      audio.setMarket({ rows: [[-592, -438.2, -345, -438.2], [-592, -421.9, -345, -421.9]], open: marketOpen }); }) // audio 29 and weather 2030c136: the strikes, plumes and gusts one sees
     .catch((e) => console.warn('audio', e));
   const applyVolumes = () => {
     const s = settings;
@@ -67,6 +73,7 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
     interior(kind, roomVolume, id) { if (loaded) audio.setInterior(kind, { ...(roomVolume ? { roomVolume } : {}), ...(id ? { id } : {}) } as never); },
     footstep(e) { if (loaded) audio.footstep({ position: [e.position.x, e.position.y, e.position.z], surface: e.surface, run: e.speed > 3, who: 'player' }); },
     cover(c) { if (loaded) audio.setCover(c.amount, c.kind); },
-    door(e) { if (loaded) audio.door(e.action, e.at, { material: e.material, old: e.old, bell: e.bell }); },
+    // interiors tell of a closing door as it starts to swing; the sound is the leaf meeting its frame (2.4 a second)
+    door(e) { if (!loaded) return; const shut = () => audio.door(e.action, [e.at.x, e.at.y, e.at.z], { material: e.material, old: e.old, bell: e.bell }); if (e.action === 'close') audio.after(0.4, shut); else shut(); },
   };
 }
