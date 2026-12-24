@@ -25,6 +25,12 @@ CAST = [
  svc("char.marty_fence", "Marty Glass", 55, "Fence with a weekly want list", "Back room behind a radio-repair shop, W 39th St & 9th Ave",
      ["This week I want a radio, a camera, and a fur. Don't ask about the fur.", "Thirty percent. Forty if it's clean. Nothing's clean.", "I don't buy from cops, drunks, or people who cry."],
      "Cardigan, jeweller's loupe on a cord, a radio always half-assembled on the counter"),
+ svc("char.cornelius_ames", "Cornelius Ames", 76, "Retired bosun; sailed with Walter Hollis and wrote him letters", "The Corwin, October only",
+     ["Bosun, thirty-one years. I still count heads.", "Walt cooked. We complained. That's a ship.", "It was his turn to pick the place."],
+     "Navy blazer with one button replaced, a cap he takes off indoors, a cane he denies needing", note="He writes the letter in dlg.act_desk_letter. The Reunion (October)."),
+ svc("char.axel_lindgren", "Axel Lindgren", 73, "Retired deckhand; the bosun's friend and the other half of the reunion", "The Corwin, October only",
+     ["Nine of us in 'sixty-eight.", "He's the bosun. I just carry the sandwiches.", "We always lose this one."],
+     "Tall, stooped, a good brown jacket too wide for him now, hands scarred by rope", note="The Reunion (October)."),
  svc("char.lou_ferraro", "Lou Ferraro", 66, "Projectionist on the Deuce; lost the reels of 'Pier Seventeen' (1949)", "The Velvet Moon projection booth",
      ["Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them.", "Every grindhouse on the Deuce has had one. Some still do.", "Bring me a reel, I'll show you a city that's gone."],
      "Thick glasses, a cardigan with burn holes, smells of acetate"),
@@ -70,7 +76,7 @@ def ch(*opts):
         out.append(d)
     return {"id": "c1", "choices": out}
 
-CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective"))
+CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective", "char.cornelius_ames", "char.axel_lindgren"))
 HAROLD, DET = "char.harold_cho", "char.pier17_detective"
 s("dlg.side_cardiac_fare_1", "Encounter: a woman flags the cab; her husband Artie (adult, a print-shop foreman) is having a heart attack.",
   ("npc.cab_fare_night_worker", "strained", "Pennington General. Now. Not in a minute. Now. It's his heart."),

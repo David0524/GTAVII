@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_next_hero_1",
+  "context": "The day after, near where it happened.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "Somebody ran the thief down. Gave it all back.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_husband",
+      "emotion": "plain",
+      "text": "What'd they want for it?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "Nothing. I've been worried all day.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

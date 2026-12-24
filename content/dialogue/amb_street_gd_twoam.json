@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_gd_twoam",
+  "context": "A watchman and a truck driver by a dark dock.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "tired",
+      "text": "Eleven hours from the mill. Where do I put four tons of corduroy?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_watchman",
+      "emotion": "dry",
+      "text": "In the truck. We open at seven. Corduroy keeps.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

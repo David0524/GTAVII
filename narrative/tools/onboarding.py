@@ -16,9 +16,10 @@ VERBS = {"move", "sprint", "look", "talk", "alt_talk", "wait", "melee", "heavy",
          "heat", "enter_car", "drive", "follow", "crouch", "photo", "lock_on", "cover"}
 
 # mission key -> {objective id: [verbs]}
+# one at a time: heavy, disarm, sprint, alt_talk and heat come from gameplay at the moment they are needed (24 Dec)
 TEACH = {
-    "dusk_on_broadway": {"o1": ["talk"], "o2": ["move", "look", "alt_talk"], "o6": ["wait"],
-                         "o7": ["melee", "heavy", "disarm"], "o7b": ["witness", "sprint", "heat"]},
+    "dusk_on_broadway": {"o1": ["talk"], "o2": ["move", "look"], "o6": ["wait"],
+                         "o7": ["melee"], "o7b": ["witness"]},
     "hack": {"o2": ["enter_car"], "o3": ["drive"]},
     "surcharge": {"o2": ["follow"]},
     "contact_sheet": {"o3": ["crouch"], "o4": ["photo"]},

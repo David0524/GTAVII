@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_seoul_star_dozen",
+  "context": "Two buyers at the wholesale counter.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "hopeful",
+      "text": "I only need three.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.importer",
+      "emotion": "dry",
+      "text": "The sign says a dozen. You need twelve. You just don't know nine of them yet.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_ms_wind",
+  "context": "Two people at the point of the narrow building, holding hats.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "nostalgic",
+      "text": "Cops used to chase men off this corner. They came to watch the wind.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "dry",
+      "text": "I remember. I used to charge my husband a nickel.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

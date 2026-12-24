@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_carbon_copy",
+  "context": "The day after 'Carbon Copy'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_cleaner",
+      "emotion": "plain",
+      "text": "They say nothing's missing up there.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_watchman",
+      "emotion": "plain",
+      "text": "Then why'd they change every lock by lunch?",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

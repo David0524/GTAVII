@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_hp_windows",
+  "context": "Two store workers waiting for the staff door.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.bank_teller",
+      "emotion": "wry",
+      "text": "It's July and I'm dressing the window in wool. I sweat just pinning it.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.bank_teller",
+      "emotion": "dry",
+      "text": "The dummies get the fan. I asked. The dummies get the fan.",
+      "voice": "woman",
+      "age": "young",
+      "part": "b"
+    }
+  ]
+}

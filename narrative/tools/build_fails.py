@@ -160,10 +160,6 @@ carbon_copy o9
 F npc.night_watchman apologetic: Sorry, pal. It's this or the unemployment line.
 F npc.lisle_driver cold: Mr. Lisle keeps copies too. Of people.
 R t dry: Freight stairs. Why's it always freight stairs?
-shoebox o6
-F d breathless: Dark as a landlord's heart, and I still got seen.
-F char.jimmy_brannock flat: I can hear your heels, sweetheart.
-R d focused: Shoes off. Hand on the wall. Count the doors.
 shoebox o7
 F char.jimmy_brannock flat: All those fifties. That's what you were worth.
 F char.jimmy_brannock tired: Should've paid the fifty, sweetheart.
@@ -275,6 +271,12 @@ R npc.librarian mortified: He's resting by the hydrant. Please hurry. Gently.
 side_passage_shops o3
 F t disgusted: Beaten by rats. I'm not telling Ma. I'm not telling anybody.
 R t grim: Same rats. I think that one remembers me.
+side_october_envelope o2
+F char.rita_haines amused: That's the ceiling, sugar. We're lower.
+R char.claudette_bijou patient: Everybody sit back down. She wants it right.
+side_october_envelope o2n
+F char.claudette_bijou dry: You got my elbow, Delphine. It's a good elbow.
+R char.rita_haines warm: Squeeze in, ladies. The bar can wait.
 side_photo_night_desk o3
 F npc.beat_cop flat: Tape's up, lady. Show's over. Buy a paper.
 R npc.ticker_editor barking: The other paper's car is on Seventh! Beat 'em!

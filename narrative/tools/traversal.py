@@ -52,14 +52,6 @@ ROUTES = {
      b("turnstile_vault", "the IND turnstiles. Vault (fare evasion: +1 heat if a transit cop sees) or pay the 35¢ token and lose three seconds", "tv.herald_turnstiles",
        "Both work. It's the player's choice of risk; neither is a fail.")],
    "barks": "barks.traversal"},
- ("mission.shoebox", "o6"): {
-   "route": [
-     b("vault", "a fallen 'PASSAGE CLOSED' sawhorse at the 33rd St gate", "tv.passage_gate"),
-     b("climb", "over a heap of dumped display fixtures from the shuttered shops", "tv.passage_fixtures"),
-     b("crowd_push", "through a sleeping-bag row by the dead lights (walk; don't run anyone over)", "tv.passage_sleepers", "Running here is a choice with a reputation cost."),
-     b("cellar_doors", "a steel service door at the far end, onto Penn's platform", "tv.passage_hatch")],
-   "checkpointAfter": "tv.passage_fixtures",
-   "barks": "barks.traversal"},
 }
 
 INSERTS = {

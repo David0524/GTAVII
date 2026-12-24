@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_seoul_star_wigs",
+  "context": "A row of wig stands, all facing the door.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.importer",
+      "emotion": "amused",
+      "text": "Which one's the best seller?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.wholesaler",
+      "emotion": "certain",
+      "text": "The one in the window. Every week somebody wants to be her.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

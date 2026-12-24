@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_tl_bandstand",
+  "volume": {
+    "at": "W 30th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "22:00",
+      "01:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tl_bandstand",
+      "at": "W 30th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

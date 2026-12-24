@@ -944,31 +944,6 @@
     }
    ]
   },
-  "mission.shoebox#o6": {
-   "kind": "evade",
-   "fail": [
-    {
-     "id": "f1",
-     "speaker": "char.delphine_moore",
-     "emotion": "breathless",
-     "text": "Dark as a landlord's heart, and I still got seen."
-    },
-    {
-     "id": "f2",
-     "speaker": "char.jimmy_brannock",
-     "emotion": "flat",
-     "text": "I can hear your heels, sweetheart."
-    }
-   ],
-   "retry": [
-    {
-     "id": "r1",
-     "speaker": "char.delphine_moore",
-     "emotion": "focused",
-     "text": "Shoes off. Hand on the wall. Count the doors."
-    }
-   ]
-  },
   "mission.shoebox#o7": {
    "kind": "combat",
    "fail": [
@@ -1665,6 +1640,44 @@
      "speaker": "char.teddy_arce",
      "emotion": "grim",
      "text": "Same rats. I think that one remembers me."
+    }
+   ]
+  },
+  "mission.side_october_envelope#o2": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.rita_haines",
+     "emotion": "amused",
+     "text": "That's the ceiling, sugar. We're lower."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.claudette_bijou",
+     "emotion": "patient",
+     "text": "Everybody sit back down. She wants it right."
+    }
+   ]
+  },
+  "mission.side_october_envelope#o2n": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.claudette_bijou",
+     "emotion": "dry",
+     "text": "You got my elbow, Delphine. It's a good elbow."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.rita_haines",
+     "emotion": "warm",
+     "text": "Squeeze in, ladies. The bar can wait."
     }
    ]
   },

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_back_stairs_boiler",
+  "context": "The boiler knocks below.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.penn_porter",
+      "emotion": "uneasy",
+      "text": "Boiler's knocking again.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.club_maid",
+      "emotion": "dry",
+      "text": "Don't let it in.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

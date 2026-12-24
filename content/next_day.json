@@ -1,0 +1,313 @@
+{
+  "_note": "Built by narrative/tools/city_answers.py; edit there. What the city says the day after. Paper: the item joins the front page from 05:00 the morning after the mission or deed, for three days; a mission's item before a deed's; at most two deeds. Talk: from 06:00 the next morning, for three days, once each, only on the street and never during a scene. A mission's talk is at `at`; a deed's is within 150 m of where it happened (its place must be stored), one exchange of the two. `requires` is a flag that must be set.",
+  "missions": [
+    {
+      "mission": "mission.dusk_on_broadway",
+      "item": {
+        "head": "Clerk stops hotel holdup",
+        "body": "An armed man walked into a W 31st St hotel Friday night and left without the cash drawer or his dignity. The night clerk, new on the job, gave no interview. A resident in slippers gave several."
+      },
+      "talk": {
+        "script": "dlg.amb_next_dusk_on_broadway",
+        "at": "W 31st St & Broadway",
+        "time": [
+          "08:00",
+          "20:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.hack",
+      "item": {
+        "head": "Fare flees cab, doesn't get far",
+        "body": "A cab driver's stolen cash box was back in his cab within minutes Monday after a chase on foot near W 41st St. The hackie declined to press charges. 'He looked worse than the box,' he said."
+      },
+      "talk": {
+        "script": "dlg.amb_next_hack",
+        "at": "loc.penn_hack_stand",
+        "time": [
+          "08:00",
+          "23:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.the_club",
+      "item": {
+        "head": "Scuffle on Eighth, no complaints",
+        "body": "Residents near W 38th St reported a sidewalk brawl Sunday night. Patrolmen found one shoe, one cap and no one who had seen anything. The shoe was a left."
+      },
+      "talk": {
+        "script": "dlg.amb_next_the_club",
+        "at": "W 38th St & 8th Ave",
+        "time": [
+          "17:00",
+          "02:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.independence_day",
+      "item": {
+        "head": "Holiday shots on Eighth Avenue",
+        "body": "Gunfire broke out on Eighth Avenue Thursday as the river fireworks began. Two men were seen running toward Penn Station. Many who heard it took it for the holiday."
+      },
+      "talk": {
+        "script": "dlg.amb_next_independence_day",
+        "at": "W 38th St & 8th Ave",
+        "time": [
+          "09:00",
+          "23:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.five_am",
+      "item": {
+        "head": "Fight among the flowers",
+        "body": "Wholesalers opened Monday to overturned buckets and trampled palms on W 28th St. A stolen cash box was returned before breakfast. No one would say by whom."
+      },
+      "talk": {
+        "script": "dlg.amb_next_five_am",
+        "at": "W 28th St & 6th Ave",
+        "time": [
+          "05:00",
+          "14:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.cold_room",
+      "item": {
+        "head": "Holdup crew routed at fur vault",
+        "body": "A crew that tried a W 30th St cold-storage vault Thursday fled with nothing. The owners would not discuss it. 'It was thirty-eight degrees in there,' a neighbor said. 'They were underdressed.'"
+      },
+      "talk": {
+        "script": "dlg.amb_next_cold_room",
+        "at": "W 30th St & 7th Ave",
+        "time": [
+          "08:00",
+          "19:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.brownout",
+      "item": {
+        "head": "Ice truck beats looters",
+        "body": "While the lights were out Friday, one truck of block ice made it from W 37th St to the fur vaults with half the avenue climbing on it. A dockhand called it 'the slowest getaway in New York.'"
+      },
+      "talk": {
+        "script": "dlg.amb_next_brownout",
+        "at": "W 37th St & 9th Ave",
+        "time": [
+          "08:00",
+          "20:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.cold_storage",
+      "item": {
+        "head": "Shots over a truck of furs",
+        "body": "Gunmen went after a furrier's truck on W 30th St Friday. The load is listed as lost. The insurer has asked for a list of the coats. A long list, by all accounts."
+      },
+      "talk": {
+        "script": "dlg.amb_next_cold_storage",
+        "at": "W 30th St & 7th Ave",
+        "time": [
+          "08:00",
+          "20:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.rewiring",
+      "item": {
+        "head": "Walter Hollis, 74",
+        "body": "Walter Hollis, a merchant seaman and a resident of W 31st St for many years, died Monday during a power cut in his building. Neighbors sat with one another through the night. The radio in the lobby was his."
+      },
+      "talk": {
+        "script": "dlg.amb_next_rewiring",
+        "at": "W 31st St & Broadway",
+        "time": [
+          "08:00",
+          "22:00"
+        ]
+      },
+      "requires": "flag.hollis_dead"
+    },
+    {
+      "mission": "mission.carbon_copy",
+      "item": {
+        "head": "Noise on a Fifth Avenue stair",
+        "body": "Guards at a Fifth Avenue office building reported a struggle on the freight stairs Tuesday night. The tenant, a law firm, said nothing was missing. It said so three times."
+      },
+      "talk": {
+        "script": "dlg.amb_next_carbon_copy",
+        "at": "5th Ave & W 36th St",
+        "time": [
+          "08:00",
+          "20:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.shoebox",
+      "item": {
+        "head": "Chase below Herald Square",
+        "body": "A woman ran from two men through the shut passage under 33rd St on Monday, riders said. She got away. The Transit people say the passage is closed. The rats say otherwise."
+      },
+      "talk": {
+        "script": "dlg.amb_next_shoebox",
+        "at": "W 34th St & 6th Ave",
+        "time": [
+          "07:00",
+          "23:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.flip",
+      "item": {
+        "head": "Truckers brawl at a W 38th St garage",
+        "body": "Men with tire irons met at a W 38th St truck garage Wednesday and several left on foot, slowly. The combine that runs the garage called it 'a scheduling matter.'"
+      },
+      "talk": {
+        "script": "dlg.amb_next_flip",
+        "at": "W 38th St & 9th Ave",
+        "time": [
+          "08:00",
+          "20:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.fire_watch",
+      "item": {
+        "head": "Tenants catch their own fire",
+        "body": "Residents of a W 31st St hotel smelled gasoline in the small hours, got everybody out, and saw a man with cans run for the roofs. He did not run far enough. No resident was hurt. The residents have gone back to bed."
+      },
+      "talk": {
+        "script": "dlg.amb_next_fire_watch",
+        "at": "W 31st St & 6th Ave",
+        "time": [
+          "08:00",
+          "23:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.exposure",
+      "item": {
+        "head": "Shots among the lockers",
+        "body": "Commuters at Penn Station's Eighth Avenue lockers hit the floor Thursday in a gunfight that some said involved plainclothes police. The department is looking into it. A porter said the department was in it."
+      },
+      "talk": {
+        "script": "dlg.amb_next_exposure",
+        "at": "8th Ave & W 33rd St",
+        "time": [
+          "08:00",
+          "23:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.the_march",
+      "item": {
+        "head": "They filled Broadway",
+        "body": "Hotel tenants, garment workers and florists walked up Broadway to Herald Square on Friday, slowly, because the oldest set the pace. Men who tried to stop them could not find the end of the line."
+      },
+      "talk": {
+        "script": "dlg.amb_next_the_march",
+        "at": "W 34th St & Broadway",
+        "time": [
+          "08:00",
+          "22:00"
+        ]
+      }
+    },
+    {
+      "mission": "mission.the_ledger",
+      "item": {
+        "head": "The reporter has a book",
+        "body": "The Ticker has a ledger. Names, sums, addresses, in a lawyer's own hand. This paper is checking every line, and several people have called to ask which lines."
+      },
+      "talk": {
+        "script": "dlg.amb_next_the_ledger_press",
+        "at": "W 31st St & 8th Ave",
+        "time": [
+          "08:00",
+          "23:00"
+        ]
+      },
+      "requires": "flag.ledger_to_press"
+    },
+    {
+      "mission": "mission.the_ledger",
+      "item": {
+        "head": "Prosecutor takes in papers",
+        "body": "The Special Prosecutor's office received 'a volume of interest' this week. It would not say from whom. Two lawyers on Fifth Avenue have left for the Cape, early."
+      },
+      "talk": {
+        "script": "dlg.amb_next_the_ledger_prosecutor",
+        "at": "5th Ave & W 33rd St",
+        "time": [
+          "08:00",
+          "20:00"
+        ]
+      },
+      "requires": "flag.ledger_to_prosecutor"
+    }
+  ],
+  "deeds": [
+    {
+      "deed": "officer",
+      "items": "news_templates.json#officer",
+      "talk": [
+        "dlg.amb_next_officer_1",
+        "dlg.amb_next_officer_2"
+      ]
+    },
+    {
+      "deed": "shop_wrecked",
+      "items": "news_templates.json#shop_wrecked",
+      "talk": [
+        "dlg.amb_next_shop_wrecked_1",
+        "dlg.amb_next_shop_wrecked_2"
+      ]
+    },
+    {
+      "deed": "shop_robbed",
+      "items": "news_templates.json#shop_robbed",
+      "talk": [
+        "dlg.amb_next_shop_robbed_1",
+        "dlg.amb_next_shop_robbed_2"
+      ]
+    },
+    {
+      "deed": "hero",
+      "items": "news_templates.json#hero",
+      "talk": [
+        "dlg.amb_next_hero_1",
+        "dlg.amb_next_hero_2"
+      ]
+    },
+    {
+      "deed": "fire",
+      "items": "news_templates.json#fire",
+      "talk": [
+        "dlg.amb_next_fire_1",
+        "dlg.amb_next_fire_2"
+      ]
+    },
+    {
+      "deed": "crash",
+      "items": "news_templates.json#crash",
+      "talk": [
+        "dlg.amb_next_crash_1",
+        "dlg.amb_next_crash_2"
+      ]
+    }
+  ]
+}

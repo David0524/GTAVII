@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_tl_gates",
+  "volume": {
+    "at": "W 29th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "07:00",
+      "09:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tl_gates",
+      "at": "W 29th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

@@ -375,7 +375,7 @@
       "headline": "PROSECUTOR WIDENS HOTEL PROBE",
       "subhead": "Witness to testify; lawyer's office sealed",
       "items": [
-        "Labor Day: running fight ends at the Flatiron",
+        "Labor Day: stores shut Monday, beaches full",
         "Lieutenant suspended pending inquiry",
         "Hotel tenants: 'We'll believe it in court'",
         "Labor Day traffic"
@@ -414,7 +414,7 @@
       "headline": "THE LEDGER",
       "subhead": "Twenty hotels, a lieutenant's boat and a lawyer who never touched cash",
       "items": [
-        "Labor Day: running fight ends at the Flatiron",
+        "Labor Day: stores shut Monday, beaches full",
         "Page nine: the Corwin, in their own words",
         "Plainclothes unit disbanded",
         "Editor's note on a family conflict, disclosed"
@@ -453,7 +453,7 @@
       "headline": "HEAT WAVE BREAKS",
       "subhead": "A quiet end to a long summer",
       "items": [
-        "Labor Day: running fight ends at the Flatiron",
+        "Labor Day: stores shut Monday, beaches full",
         "Lunch-counter regular takes new stool, waitresses note",
         "Hotel probe 'stalls'",
         "Labor Day traffic"
@@ -492,14 +492,57 @@
       "headline": "HOTELS SOLD FOR 'CONVERSION'",
       "subhead": "Investors close on Broadway portfolio",
       "items": [
-        "Labor Day: running fight ends at the Flatiron",
+        "Labor Day: stores shut Monday, beaches full",
         "Tenants given thirty days",
         "Boiler fire at W 31st St hotel, no injuries",
         "Labor Day traffic"
       ],
       "requires": {
         "all": [
+          "flag.ledger_burned",
+          "flag.corwin_sold_on"
+        ]
+      },
+      "missionRefs": [
+        "M32"
+      ],
+      "economy": {
+        "trackHandle": "Belmar Downs handle: $1,316,045",
+        "streetNumber": "045",
+        "streetNumberNote": "No legal daily number existed in 1974 (New York's began in 1980). The numbers game used the last three digits of the track handle printed in the paper; the State Lottery existed separately.",
+        "raceResults": "Belmar Downs (invented): Tar Beach wins the third at 8-1",
+        "fightCard": "Garden: Benny 'The Bell' Okoro vs 'Iron' Eddie Mallory",
+        "prices": {
+          "subway": "35¢",
+          "paper": "15¢",
+          "coffee": "20¢",
+          "rye_bottle": "$4.50"
+        },
+        "classifieds": "cars.json listings; businesses for sale (economy.json); rooms by the week"
+      }
+    },
+    {
+      "id": "news.w11_ledger_burned_corwin_open",
+      "week": 11,
+      "dateRange": [
+        "1974-08-30",
+        "1974-09-02"
+      ],
+      "masthead": "biz.evening_dispatch",
+      "headline": "HOTELS SOLD FOR 'CONVERSION'",
+      "subhead": "Investors close on nineteen Broadway hotels; one stays out",
+      "items": [
+        "Labor Day: stores shut Monday, beaches full",
+        "Tenants at nineteen hotels given thirty days",
+        "Boiler fire at W 31st St hotel, no injuries; building not in sale",
+        "Labor Day traffic"
+      ],
+      "requires": {
+        "all": [
           "flag.ledger_burned"
+        ],
+        "none": [
+          "flag.corwin_sold_on"
         ]
       },
       "missionRefs": [
@@ -532,8 +575,9 @@
       "subhead": "Mayor's plan: cuts, freezes, and 'shared sacrifice'",
       "items": [
         "Furs back in season on 30th St",
-        "Corwin Hotel: see page 3",
-        "Subway fare 'safe through winter'"
+        "Hotel Corwin: see page 3",
+        "Subway fare 'safe through winter'",
+        "Labor Day chase to the Flatiron: police still have several stories"
       ],
       "realBackground": [
         "the budget gap reported from Oct 1974 [S3]"

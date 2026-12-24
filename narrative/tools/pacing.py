@@ -40,14 +40,14 @@ CHECKPOINTS = {"surcharge": ["o4", "o5b"], "contact_sheet": ["o4", "o7", "o8"], 
 CURVE = {
  ("the_address", "o6b"): {"getaway": {"startHeat": 2, "pursuers": "Lonnie's crew, four of them: on foot with bottles and a nightstick, then in a car",
     "note": "Act 3 variety and curve (audit): the crowd brawl is traded for a harder getaway. Delroy drives, Delphine fights off the door."}},
- ("shoebox", "o6"): {"breakDistanceM": 90},
  ("shoebox", "o7"): {"weapons": ["item.nightstick"], "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only)."},
- ("exposure", "o7b"): {"targets": [{"archetype": "npc.plainclothes", "count": 5}], "weapons": ["item.revolver_service"], "durationSec": 75},
+ ("exposure", "o7b"): {"waves": [1, 1, 1, 1], "targets": [{"archetype": "npc.plainclothes", "count": 4}], "weapons": ["item.revolver_service"], "durationSec": 75},
  ("lease", "o2b"): {"targets": [{"character": "char.lonnie_gage"}],
     "text": "Fight Lonnie. His men went home.", "note": "The surprise (24 Dec): the player expects three; the club walks up in o2a and his two men leave. Lonnie alone. Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
- ("flip", "o5b"): {"mode": "melee", "waves": [2, 2], "targets": [{"archetype": "npc.carrier_muscle", "count": 4}]},
+ ("flip", "o5b"): {"mode": "melee", "waves": [2, 1], "targets": [{"archetype": "npc.carrier_muscle", "count": 3}]},
  ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: somebody called in the fight", "note": "Act 3 curve: the drive home is a getaway."}},
- ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 4}], "waves": [2, 2]},
+ ("labor_day", "o4"): {"waves": [1, 1, 1, 1], "targets": [{"archetype": "npc.plainclothes", "count": 3}, {"archetype": "npc.lisle_driver", "count": 1}]},
+ ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 3}], "waves": [2, 1]},
  ("the_car", "o3"): {"timeLimitSec": 150, "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."},
 }
 

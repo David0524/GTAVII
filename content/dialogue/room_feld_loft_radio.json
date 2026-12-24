@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_feld_loft_radio",
+  "context": "An argument about the shop radio.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "firm",
+      "text": "Leave it on the bolero.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "teasing",
+      "text": "An hour of bolero. I'm stitching in the rain with a broken heart.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

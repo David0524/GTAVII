@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_ms_toys",
+  "volume": {
+    "at": "5th Ave & W 24th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "10:00",
+      "17:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_ms_toys",
+      "at": "5th Ave & W 24th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}
