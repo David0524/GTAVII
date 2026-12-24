@@ -13,8 +13,8 @@ import { softReach, KNEE_SOFT } from './reach';
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
-export interface AnimEvent { type: 'footstep' | 'contact' | 'hail'; foot?: 'l' | 'r'; data?: any; speed?: number }
-export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
+export interface AnimEvent { type: 'footstep' | 'contact' | 'hail' | 'stroke' | 'reload'; foot?: 'l' | 'r'; data?: any; speed?: number }
+export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** what the hands carry ('bag': in the left hand): no walks with the hands put away */ carry?: '' | 'bag' | 'thing'; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
 
 interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ hold?: boolean; linger?: boolean }
 
@@ -35,6 +35,8 @@ const OLD_STANCE = typeof location !== 'undefined' && location.search.includes('
 export const GAIT_CLIP = /^(Walk|Walk_Formal|Walk_Carry|Jog_Fwd|Sprint)_Loop$/;
 const OLD_GAIT = typeof location !== 'undefined' && location.search.includes('oldgait');
 
+/** keyed whole-body movements with steps of their own */
+const STEPS = /^(fight_(punch|kick|shove)|hit_(head_(front|side)|belly|from_behind))/;
 /** down on the ground, on the way there or up again: the body's weight is not on planted feet, and one passes into the next without
  *  the standing pose showing through between them */
 const GROUND = /^(fall_down|fall_run|down|down_prone|get_up|get_up_prone)$/;
@@ -110,8 +112,10 @@ export class Animator {
   setHands(l: 'relaxed' | 'grip' | 'pinch', r: 'relaxed' | 'grip' | 'pinch') { this.hands = { l, r }; this.buildHandPose(); }
   /** Rest joint positions (character space) for anatomically correct finger curl axes. */
   restJoints: Float32Array | null = null;
-  private buildHandPose() {
-    const p = this.handPose; p.identity();
+  private fistPose = new Pose();
+  private buildHandPose() { this.shapeHands(this.handPose, this.hands); this.shapeHands(this.fistPose, { l: 'grip', r: 'grip' }); }
+  private shapeHands(p: Pose, hands: Record<'l' | 'r', 'relaxed' | 'grip' | 'pinch'>) {
+    p.identity();
     const RJ = this.restJoints;
     const D = Math.PI / 180;
     const put = (j: number, ax: number[], deg: number) => {
@@ -119,7 +123,7 @@ export class Animator {
       p.q.set([ax[0] * s2, ax[1] * s2, ax[2] * s2, Math.cos(a)], j * 4);
     };
     for (const side of ['l', 'r'] as const) {
-      const shape = handShape(side, this.hands[side]);
+      const shape = handShape(side, hands[side]);
       if (!RJ) continue;
       const jp = (n: string) => { const j = JI[n]; return [RJ[j * 3], RJ[j * 3 + 1], RJ[j * 3 + 2]]; };
       const sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -208,7 +212,7 @@ export class Animator {
   setIdle(name: string) { const i = this.lib.byName.get(name); if (i !== undefined) { this.idleClip = i; this.idleName = name; } }
 
   /** standing on its feet with the legs free (no locomotion, no full-body action): Character's turn stepper places the feet */
-  get standing() { return this.speed < 0.06 && this.grounded && !this.actions.some((a) => a.layer === 'full' && a.w > 0.05 && !(this.marks && GAIT_CLIP.test(a.name))); }
+  get standing() { return this.speed < 0.06 && this.grounded && !this.actions.some((a) => a.layer === 'full' && a.w > 0.05 && a.name !== 'fight_guard' && !(this.marks && GAIT_CLIP.test(a.name))); } // (into a guard he steps, as on a turn)
   /** the root is walked along marks (Character sets it): gait clips give way to the locomotion layer, a carry keeps its arms */
   marks = false; private marksW = 0;
   /** smoothed heading rate (rad/s, + = toward +yaw) */
@@ -237,25 +241,35 @@ export class Animator {
     return use.length ? use[Math.floor(this.roll() * use.length)] : 0;
   }
   /** hold: stays on its last frame until replaced or stopped. over: the action before stays until this one covers it (seat to seat, with no standing body between). */
-  play(name: string, opts: { loop?: boolean; blendIn?: number; speed?: number; hold?: boolean; over?: boolean } = {}): Promise<void> {
+  play(name: string, opts: { loop?: boolean; blendIn?: number; speed?: number; hold?: boolean; over?: boolean; /** start this far into the clip (s) */ at?: number; /** another layer than the clip's own: a stance that needs the whole body, on the arms alone while walking */ layer?: 'full' | 'upper' } = {}): Promise<void> {
     const said = this.spoken(name); if (said) { for (const a of this.actions) if (a.layer === 'upper') { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; } return new Promise<void>((resolve) => { this.actions.push({ name, clip: said, t: this.roll() * 10, w: 0, target: 1, loop: opts.loop ?? true, layer: 'upper', resolve, speed: opts.speed ?? 1, blendIn: opts.blendIn ?? 0.4 } as Action); }); }
     const emo = name.startsWith('talk:') ? (this.lib.byName.has(name) ? name : 'talk:neutral') : null;
     const def = emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask || this.lib.clips[this.lib.get(name)].info.upper ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) || (!!this.lib.clips[this.lib.get(name)].info.upper && this.lib.clips[this.lib.get(name)].info.loop) } : null); // (a clip masked to the upper body plays over the walk or idle: Mayhew's wave replaced his walk)
     if (!def) return Promise.reject(new Error(`characters: unknown action ${name}`));
+    const layer = opts.layer ?? def.layer;
     // replace any action on the same layer
-    for (const a of this.actions) if (a.layer === def.layer) { if (def.layer === 'full' && a.target > 0 && (opts.over || (GROUND.test(a.name) && GROUND.test(name)))) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
+    for (const a of this.actions) if (a.layer === layer) { if ((layer === 'full' || opts.over) && a.target > 0 && (opts.over || (GROUND.test(a.name) && GROUND.test(name)))) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
     return new Promise<void>((resolve) => {
-      const a: Action = { name, clip: this.lib.get(def.clip), t: 0, w: 0, target: 1, loop: opts.loop ?? def.loop ?? false, layer: def.layer, resolve, speed: opts.speed ?? 1 };
+      const a: Action = { name, clip: name === 'get_up_prone' ? this.rise(def.clip) : this.lib.get(def.clip), t: opts.at ?? 0, w: 0, target: 1, loop: opts.loop ?? def.loop ?? false, layer, resolve, speed: opts.speed ?? 1 };
+      // (the missions and the sim give a man 2.3 s to get up; filmed people took 2.4 to 3.3)
+      if (name === 'get_up_prone') a.speed *= Math.max(1, Math.min(1.35, this.lib.clips[a.clip].info.duration / 2.45));
       (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
       this.actions.push(a);
       if (a.loop) { /* looping actions resolve when replaced or stopped */ }
     });
   }
+  /** up off the ground the way people were filmed doing it: over a knee with a hand on the thigh when heavy or old, the hands walked back, or straight up over all fours */
+  private rise(old: string) { const p = this.p, n = p.age > 50 || (p.girth ?? 0) > 0.06 ? 'b' : p.sex === 'f' ? 'c' : 'a'; return this.lib.byName.get(`rise_prone_${n}`) ?? this.lib.get(old); }
   stop(layer?: 'full' | 'upper') { for (const a of this.actions) if (!layer || a.layer === layer) { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; } }
   /** the action currently playing (fading in or held) on a layer, or null */
   playing(layer: 'full' | 'upper') { for (let i = this.actions.length - 1; i >= 0; i--) { const a = this.actions[i]; if (a.layer === layer && a.target > 0) return a.name; } return null; }
   /** the hips of the standing or walking body, before any action */
   readonly ownPelvis = [0, 0, 0];
+  /** glances while walking (off for whoever is told where to look) */
+  glances = true;
+  private glance = { t: -1.5, len: 1, yaw: 0, nod: 0, side: 1 };
+  /** how far a reload has the arms (0..1) */
+  get reloadW() { let w = 0; for (const a of this.actions) if (a.layer === 'upper' && a.name.startsWith('reload')) w = Math.max(w, Math.min(1, a.w)); return w; }
   /** how far the full-body actions cover the standing or walking body (0..1) */
   get fullWeight() { let r = 1; for (const a of this.actions) if (a.layer === 'full') r *= 1 - Math.min(1, a.w); return 1 - r; }
   /** falling, lying or getting up (GROUND) */
@@ -425,6 +439,17 @@ export class Animator {
     if (!this.grounded) { this.airTime += dt; blendInto(out, this.sampleAbs(this.c.Jump_Loop, this.airTime), sm(0, 0.15, this.airTime)); this.planted.l = this.planted.r = false; }
     else this.airTime = 0;
 
+    // a bag steadies the arm it hangs from: it hardly swings (it flew up to the chest in front and behind)
+    if (this.p.carry === 'bag' && this.walk >= 0 && moveW > 0.01) { const m = this.lib.mean(this.walk); for (const j of [JI.upperarm_l, JI.lowerarm_l]) slerpJoint(out, m, j, 0.7 * moveW); }
+    // walkers look about: every few seconds a glance to a window, the traffic or somebody passing, the head going 15 to 45 degrees and coming back, the chest a little with it
+    if (this.p.rest?.shift && this.glances) {
+      const g = this.glance; g.t += dt; if (g.t > g.len) { g.t = -(2.5 + 6 * this.roll()); g.len = 0.95 + 1.1 * this.roll(); const side = this.roll() < 0.62 ? g.side : -g.side; g.side = side; g.yaw = side * (0.26 + 0.52 * this.roll() ** 1.5); g.nod = -0.05 + 0.16 * this.roll(); }
+      let free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w); const k = g.t > 0 ? sm(0, 0.38, g.t) * (1 - sm(g.len - 0.45, g.len, g.t)) * free * moveW * (1 - sm(2.6, 3.6, Math.abs(this.vz))) : 0;
+      if (k > 0.002) { rotLocal(out, JI.spine_03, 0, g.yaw * 0.12 * k, 0); rotLocal(out, JI.neck_01, 0, g.yaw * 0.4 * k, 0); rotLocal(out, JI.Head, g.nod * k, g.yaw * 0.48 * k, 0); }
+    }
+    // the head carried back over the shoulders, the face kept level: the base body was sculpted with it 3 cm ahead of them
+    rotLocal(out, JI.neck_01, -NECK_BACK, 0, 0); rotLocal(out, JI.Head, NECK_BACK, 0, 0);
+
     // --- actions --------------------------------------------------------------------------------
     this.marksW += ((this.marks ? 1 : 0) - this.marksW) * Math.min(1, dt * 10);
     for (let k = 0; k < 3; k++) this.ownPelvis[k] = out.pelvis[k];
@@ -442,6 +467,8 @@ export class Animator {
         const tt = a.loop ? a.t % clip.info.duration : a.t, pt = a.loop ? prevT % clip.info.duration : prevT;
         if (pt <= e.t && tt > e.t) this.events.push({ type: e.type as AnimEvent['type'], data: e.data, foot: e.data?.foot });
       }
+      // a movement written down foot by foot says itself which foot stands (both counted as planted, and a kick never left the ground)
+      if (a.layer === 'full' && a.w > 0.5 && a.target > 0 && clip.info.natural && this.grounded && STEPS.test(a.name)) { const x = Math.min(1, a.t / clip.info.duration), c = clip.info.contacts; this.planted.l = inContact(c.l, x); this.planted.r = inContact(c.r, x); }
       const p = this.sampleAbs(a.clip, a.t);
       if (this.marksW > 0.001 && a.layer === 'full' && GAIT_CLIP.test(a.name)) {
         if (this.marksW < 0.999) blendInto(out, p, a.w * (1 - this.marksW), null);
@@ -464,8 +491,10 @@ export class Animator {
     const gn = this.gun;
     gn.readyW += ((gn.ready ? 1 : 0) - gn.readyW) * Math.min(1, dt * 10);
     gn.aimW += ((gn.aim ? 1 : 0) - gn.aimW) * Math.min(1, dt * 14);
+    // (a reload has the hands to itself: the ready pose lay over it whole, and no reload was ever seen)
+    const hands = 1 - this.reloadW;
     if (this.c.Pistol_Idle_Loop >= 0 && gn.readyW > 0.01 && !gn.long) {
-      blendInto(out, this.sampleAbs(this.c.Pistol_Idle_Loop, this.time), gn.readyW * (1 - gn.aimW), this.gunMask);
+      blendInto(out, this.sampleAbs(this.c.Pistol_Idle_Loop, this.time), gn.readyW * (1 - gn.aimW) * hands, this.gunMask);
     }
     if (this.c.Pistol_Aim_Neutral >= 0 && gn.aimW > 0.01) {
       const p = this.gunBuf, pt = Math.max(-1, Math.min(1, gn.pitch));
@@ -474,7 +503,7 @@ export class Animator {
       lib.accumulate(this.c.Pistol_Aim_Neutral, 0.2, 1 - wo, p);
       if (wo > 0.001) lib.accumulate(other, 0.2, wo, p);
       normalizePose(p);
-      blendInto(out, p, gn.aimW, this.gunMask);
+      blendInto(out, p, gn.aimW * hands, this.gunMask);
     }
 
     // --- hands: the stock clips clench fists; hold relaxed or gripping hands instead, except
@@ -482,6 +511,8 @@ export class Animator {
     const handFree = this.actions.some((a) => a.w > 0.05 && /hail|wave|argue|talk|throw|punch/i.test(a.name));
     const hw = handFree ? 0 : 0.9;
     if (hw > 0) blendInto(out, this.handPose, hw, FINGER_MASK);
+    // fists while he fights (not for a shove), and round a bar
+    let fist = 0; for (const a of this.actions) if (/^(fight_(guard|punch|kick)|work_(rack|cart|truck))/.test(a.name)) fist = Math.max(fist, Math.min(1, a.w)); if (fist > 0.01) blendInto(out, this.fistPose, fist, FINGER_MASK);
 
     // --- posture additives ----------------------------------------------------------------------
     const breathe = Math.sin(this.time * 1.7) * 0.012;
@@ -596,7 +627,7 @@ export class Animator {
     let W = side;
     if (r?.shift) { const T = 11 + ((seed >> 4) % 10), u = this.time / T + ((seed >> 8) % 7) / 7, k = Math.floor(u), f = (u - k) * T, now = (k & 1 ? -1 : 1) * side; W = -now + 2 * now * sm(0, 1.5, f); }
     this.fkLegs(out); const sp = this.restPelvis[1] / 0.93, foot: number[][] = [];
-    for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3], FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.075 : -0.03) * amt * sp, FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * (s === lead ? 0.12 : 0.04) * amt]); }
+    for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3], FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.055 : -0.05) * amt * sp, FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * (s === lead ? 0.12 : 0.04) * amt]); }
     const roll = 0.1 * W * amt; out.pelvis[0] += 0.05 * W * amt * sp; out.pelvis[1] -= 0.013 * amt * sp;
     rotLocal(out, JI.pelvis, 0, 0.05 * lead * -amt, roll); rotLocal(out, JI.spine_01, 0, 0, -roll * 0.6); rotLocal(out, JI.spine_02, 0, 0.03 * lead * amt, -roll * 0.45); rotLocal(out, JI.spine_03, 0, 0.02 * lead * amt, -roll * 0.3); rotLocal(out, JI.neck_01, 0, 0, roll * 0.3);
     rotLocal(out, JI.upperarm_l, 0.05 * lead * amt, 0, 0); rotLocal(out, JI.upperarm_r, -0.05 * lead * amt, 0, 0); // (the arms not in one line either)
@@ -670,16 +701,18 @@ export class Animator {
     let w = this.grounded && !crouch ? (1 - moveW) * (still && !this.stands ? 1 : 0) + Math.max(0, moveW - gait.jog - gait.sprint - this.natural) : 0;
     // (the shoulders' lift goes with every way of standing or walking, posed hands or not)
     let l = this.grounded && !crouch ? 1 - moveW * Math.min(1, gait.sprint) : 0, free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w);
-    w *= free; l *= free; this.hangW += (w - this.hangW) * 0.25; this.liftW += (l - this.liftW) * 0.25; w = this.hangW; if (w < 0.01 && this.liftW < 0.01) return;
+    w *= free; l *= free; this.hangW += (w - this.hangW) * 0.25; this.liftW += (l - this.liftW) * 0.25; w = this.hangW;
+    // a bag in the left hand is carried clear of a skirt (it hung through the cloth on the captured walks and stands)
+    const clear = this.p.skirt && this.p.carry === 'bag' && this.grounded ? free : 0; if (w < 0.01 && this.liftW < 0.01 && clear < 0.01) return;
     for (let i = 0; i < 4; i++) QT[i] = out.q[JI.pelvis * 4 + i];
     for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) mulQ(QT, QT, 0, out.q, j * 4);
     for (const s of [1, -1]) {
       const cl = s > 0 ? JI.clavicle_l : JI.clavicle_r, up = s > 0 ? JI.upperarm_l : JI.upperarm_r, lo = s > 0 ? JI.lowerarm_l : JI.lowerarm_r, ha = s > 0 ? JI.hand_l : JI.hand_r;
       // (the collarbones let down a little: raised, they put the shoulders level with the chin; oversight on board 184)
-      rotLocal(out, cl, 0, 0, s * ARM_HANG.lift * this.liftW); if (w < 0.01) continue; mulQ(QP, QT, 0, out.q, cl * 4);
-      for (const [j, child, want] of [[up, lo, ARM_HANG.upper + girth * 0.6], [lo, ha, ARM_HANG.fore + girth * 0.3]] as const) {
+      rotLocal(out, cl, 0, 0, s * ARM_HANG.lift * this.liftW); const bag = s > 0 ? clear : 0; if (w < 0.01 && bag < 0.01) continue; mulQ(QP, QT, 0, out.q, cl * 4);
+      for (const [j, child, want, off] of [[up, lo, ARM_HANG.upper + girth * 0.6, 0.27], [lo, ha, ARM_HANG.fore + girth * 0.3, 0.16]] as const) {
         mulQ(QC, QP, 0, out.q, j * 4); rotV(VD, QC, J[child * 3] - J[j * 3], J[child * 3 + 1] - J[j * 3 + 1], J[child * 3 + 2] - J[j * 3 + 2]);
-        const side = Math.atan2(VD[0] * s, Math.max(0.02, -VD[1])), d = (want - side) * w * s; // (+ = away from the body)
+        const side = Math.atan2(VD[0] * s, Math.max(0.02, -VD[1])), own = (want - side) * w, d = (own + Math.max(0, off + girth * 0.4 - side - own) * bag) * s; // (+ = away from the body)
         // turned about the body's forward axis: local' = parent^-1 . Rz(d) . parent . local
         const c = Math.cos(d / 2), n = Math.sin(d / 2); rotV(VD, [-QP[0], -QP[1], -QP[2], QP[3]], 0, 0, 1);
         QR[0] = VD[0] * n; QR[1] = VD[1] * n; QR[2] = VD[2] * n; QR[3] = c;
@@ -739,7 +772,7 @@ export class Animator {
     const lift = ci === this.run ? Math.min(1, Math.pow(k, 1.6)) : Math.sqrt(k), m = this.lib.mean(ci), ka = Math.min(1.35, Math.max(0.5, k)) * this.armSwing;
     for (let i = 0; i < WARP_ARMS.length; i++) extrapolate(m.q, p.q, WARP_ARMS[i], ka);
     if (!this.restJoints || Math.abs(k - 1) < 0.01) return;
-    this.fkLegs(p); const z0 = this.restPelvis[2]; let drop = 0;
+    this.fkLegs(p); const z0 = this.restPelvis[2]; let drop = 0, rise = 1;
     for (let i = 0; i < 2; i++) {
       const th = i ? JI.thigh_r : JI.thigh_l, ca = i ? JI.calf_r : JI.calf_l, fo = i ? JI.foot_r : JI.foot_l, T = FT[i], rest = this.restJoints[fo * 3 + 1];
       T[0] = FP[fo * 3]; T[1] = FP[fo * 3 + 1]; T[2] = z0 + (FP[fo * 3 + 2] - z0) * k; if (T[1] > rest) T[1] = rest + (T[1] - rest) * lift;
@@ -749,8 +782,10 @@ export class Animator {
       // the foot behind comes up on its toes before the hips go down for it
       if (need > 0 && dz < 0) { const up = 0.07 * this.legScale * (1 - Math.exp(-need / (0.07 * this.legScale))); T[1] += up; need -= up; }
       drop = Math.max(drop, need);
+      // on a shorter step the hips dip less: as high as either leg, bent as filmed, now carries them (kept at the long step's dip, the knee was bent 25 degrees on landing)
+      const hy = FP[th * 3 + 1] - FP[fo * 3 + 1], ez = FP[fo * 3 + 2] - FP[th * 3 + 2]; rise = Math.min(rise, T[1] + Math.sqrt(Math.max(0.01, hy * hy + ez * ez - dz * dz)) - FP[th * 3 + 1]);
     }
-    p.pelvis[1] -= drop;
+    p.pelvis[1] += k < 1 && ci !== this.run && drop <= 0 ? Math.max(0, rise) : -drop;
     for (let i = 0; i < 2; i++) this.placeFoot(p, i ? 'r' : 'l', FT[i]);
   }
   /** Solves a leg so that its ankle is at T[0..2] with the foot turned as T[3..6] (body frame); the knee bends in its own plane. */
@@ -813,6 +848,11 @@ function qMul(A: Float32Array, i: number, B: Float32Array, j: number, out: Float
 const _mirrorQ = new Float32Array(NUM_JOINTS * 4);
 function strideOf(lib: AnimLibrary, ci: number) { return lib.clips[ci].info.speed * lib.clips[ci].info.duration; }
 function inContact(iv: [number, number][], ph: number) { for (let i = 0; i < iv.length; i++) if ((ph >= iv[i][0] && ph <= iv[i][1]) || ph + 1 <= iv[i][1]) return true; return false; }
+/** degrees the neck is drawn back in every pose (tools/characters/posture.ts). ?oldneck */
+const NECK_BACK = typeof location !== 'undefined' && location.search.includes('oldneck') ? 0 : 0.14;
+function slerpJoint(out: Pose, p: Pose, j: number, w: number) {
+  const o = j * 4, d = out.q[o] * p.q[o] + out.q[o + 1] * p.q[o + 1] + out.q[o + 2] * p.q[o + 2] + out.q[o + 3] * p.q[o + 3] < 0 ? -w : w; let L = 0; for (let k = 0; k < 4; k++) { const q = (out.q[o + k] = out.q[o + k] * (1 - w) + p.q[o + k] * d); L += q * q; } L = Math.sqrt(L) || 1; for (let k = 0; k < 4; k++) out.q[o + k] /= L;
+}
 function addWeighted(acc: Pose, p: Pose, w: number) {
   for (let j = 0; j < NUM_JOINTS; j++) {
     const o = j * 4;
