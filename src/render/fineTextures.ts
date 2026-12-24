@@ -29,7 +29,7 @@ const NEAR_AT_ONCE = 6, AT_ONCE = 2;
 type Queued = FineJob & { order: number; tries: number; due: number };
 let queue: Queued[] = [], active = 0, started = false, waiting: (() => void)[] = [], timer: ReturnType<typeof setTimeout> | null = null;
 /** stepMs: the longest step's time on the main thread (the upload calls) */
-export const fineStats = { queued: 0, /** still to come of what stands within NEAR_M of the start */ nearLeft: 0, done: 0, retried: 0, broken: 0, stepMs: 0 };
+export const fineStats = { queued: 0, /** still to come of what stands within NEAR_M of the start */ nearLeft: 0, done: 0, retried: 0, broken: 0, stepMs: 0, /** which that was */ slowest: '' };
 let nextFrame: (cb: () => void) => void = (cb) => (typeof requestAnimationFrame === 'undefined' ? setTimeout(cb, 0) : requestAnimationFrame(() => cb()));
 let retryMs = 2000;
 /** upload steps leave here one a frame, a job's in a row */
@@ -40,7 +40,7 @@ const tick = () => {
     const t = performance.now();
     try { j.steps[j.next++]?.(); if (j.next >= j.steps.length) { ready.shift(); fineStats.done++; } } catch (e) { ready.shift(); fineStats.broken++; console.warn(`[textures] ${j.url}`, e); }
     if (ready[0] !== j && j.near && !--fineStats.nearLeft) nearDone.splice(0).forEach((f) => f());
-    fineStats.stepMs = Math.max(fineStats.stepMs, performance.now() - t);
+    const ms = performance.now() - t; if (ms > fineStats.stepMs) { fineStats.stepMs = ms; fineStats.slowest = `${j.url} #${j.next}`; }
   }
   if (ready.length) nextFrame(tick); else { ticking = false; settle(); }
 };
@@ -70,4 +70,4 @@ export function startFineTextures() { if (typeof location !== 'undefined' && /[?
 /** Every full texture asked for so far is in place (screenshots, tests). */
 export function fineSettled(): Promise<void> { return new Promise((r) => { waiting.push(r); settle(); }); }
 /** tests */
-export function resetFine(frame?: typeof nextFrame, retry = 2000) { if (timer) clearTimeout(timer); timer = null; queue = []; active = 0; started = false; waiting = []; ready.length = 0; ticking = false; retryMs = retry; Object.assign(fineStats, { queued: 0, nearLeft: 0, done: 0, retried: 0, broken: 0, stepMs: 0 }); if (frame) nextFrame = frame; }
+export function resetFine(frame?: typeof nextFrame, retry = 2000) { if (timer) clearTimeout(timer); timer = null; queue = []; active = 0; started = false; waiting = []; ready.length = 0; ticking = false; retryMs = retry; Object.assign(fineStats, { queued: 0, nearLeft: 0, done: 0, retried: 0, broken: 0, stepMs: 0, slowest: '' }); if (frame) nextFrame = frame; }

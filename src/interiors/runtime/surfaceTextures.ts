@@ -74,15 +74,19 @@ export function loadSurfaceTextures(base: string, size: 256 | 512 | 1024 = 512):
     const files = (Array.isArray(e.files) ? Object.fromEntries(e.files.map((f) => [f.replace(/\.\w+$/, '').split('/').pop()!, f])) : e.files) as Record<string, string>;
     return ['albedo', 'normal', 'orm'].map((k) => (files[k] ? `${base}textures/interiors/${name}/${tier}${files[k].split('/').pop()}` : null)) as SlotJob['urls'];
   };
-  const put = (k: number, r: SlotLayers) => {
+  const put = (k: number, r: Omit<SlotLayers, 'detail'> & { detail: Uint8Array | null }) => {
     if (r.albedo) (albedoArray.image.data as Uint8Array).set(r.albedo, k * layer);
-    (detailArray.image.data as Uint8Array).set(r.detail, k * layer);
+    if (r.detail) (detailArray.image.data as Uint8Array).set(r.detail, k * layer);
     (meanTex.image.data as Uint8Array).set([...r.mean, 255], k * 4);
   };
   // perf memory round (10 Dec): drop the CPU copy once the GPU has it and nothing re-uploads these arrays any more
   const up = new Set<THREE.Texture>(); let last = false;
   for (const t of [albedoArray, detailArray]) t.onUpdate = () => { up.add(t); if (last) { (t.image as { data: Uint8Array | null }).data = null; t.onUpdate = null; } };
-  const release = () => { last = true; worker?.terminate(); worker = null; };
+  const release = () => {
+    last = true; worker?.terminate(); worker = null;
+    // an array whose last upload is already done gets no further onUpdate: its copy goes here
+    for (const t of [albedoArray, detailArray]) if (up.has(t) && !t.layerUpdates.size) { (t.image as { data: Uint8Array | null }).data = null; t.onUpdate = null; }
+  };
 
   loading = (async () => {
     await Promise.all(SLOTS.map(async (name, k) => { const r = await slot({ size: px, urls: urls(name, '512/') }, false); if (r) put(k, r); }));   // 256 (phones) downsamples the 512 files
@@ -93,13 +97,9 @@ export function loadSurfaceTextures(base: string, size: 256 | 512 | 1024 = 512):
     SLOTS.forEach((name, k) => queueFine({ url: `textures/interiors/${name}`, load: async () => {
       const r = await slot({ size: px, urls: urls(name, '') }, true);
       if (!r) throw new Error('a map did not arrive');
-      return [() => {
-        put(k, r);
-        if (--left === 0) release();
-        // an array not on the GPU yet goes up whole at its first draw: a layer update then would leave the others empty.
-        for (const t of [albedoArray, detailArray]) if (up.has(t)) { t.addLayerUpdate(k); t.needsUpdate = true; }
-        meanTex.needsUpdate = true;
-      }];
+      // an array not on the GPU yet goes up whole at its first draw: a layer update then would leave the others empty
+      const send = (t: THREE.DataArrayTexture) => { if (up.has(t)) { t.addLayerUpdate(k); t.needsUpdate = true; } };
+      return [() => { put(k, { ...r, detail: null }); send(albedoArray); meanTex.needsUpdate = true; }, () => { put(k, { ...r, albedo: null }); send(detailArray); if (--left === 0) release(); }];
     } }));
   })();
   return loading;

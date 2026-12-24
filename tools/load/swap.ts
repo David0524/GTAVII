@@ -20,7 +20,7 @@ let open!: () => void; const gate = new Promise<void>((r) => { open = r; });
 const firsts = JSON.parse(fs.readFileSync(path.resolve(arg('dist', 'dist'), 'textures/first.json'), 'utf8')) as Record<string, { f?: number }>;
 await page.route(/\.\d+\.ktx2$/, async (r) => { const m = /^\/(.+)\.\d+\.ktx2$/.exec(new URL(r.request().url()).pathname); if (m && firsts[m[1]]?.f) await gate; await r.continue(); });
 await page.route(/\/textures\/interiors\/[^/]+\/\w+\.jpg$/, async (r) => { await gate; await r.continue(); });
-await page.goto(`${srv.url}?quality=${arg('quality', 'high')}${GPU ? '' : '&webgl=1'}&seed=1974&time=13:00&timescale=0&autoq=0&adaptive=0&hud=0&sim=0&sound=0&warm=0&cam=-1.7,1.75,-16.5,-5,-4`);
+await page.goto(`${srv.url}?quality=${arg('quality', 'high')}${GPU ? '' : '&webgl=1'}&seed=1974&time=13:00&timescale=0&autoq=0&adaptive=0&hud=0&sim=0&sound=0&warm=0&cam=-1.7,1.75,-16.5,-5,-4${arg('qs', '')}`);
 await page.waitForFunction(() => (window as any).__T74?.interiors);
 await page.evaluate(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 90_000))])); say('idle');
 await page.waitForTimeout(3000);
@@ -37,6 +37,7 @@ console.log('nearest m', JSON.stringify(dist)); say('stream opened'); open();
 const look = (pitch: number) => page.evaluate((p) => (window as any).__T74.fly.set(-1.7, 1.75, -16.5, (-5 * Math.PI) / 180, p), pitch); await look(1.5);
 for (let k = 0, last = -1, still = 0; still < 20; k++) {
   const f = await page.evaluate(() => (window as any).__T74.fineTextures); if (f.queued > 0 && f.done + f.broken >= f.queued) break;
+  if (/finetex=0/.test(arg('qs', '')) && k > 10) break; // the control: same waits and looks, no full textures
   still = f.done === last ? still + 1 : 0; last = f.done; if (k % 4 === 0) say(`${JSON.stringify(f)} waiting files ${srv.hits.filter((h) => !h.done).length}`); await page.waitForTimeout(5000);
 }
 await look((-4 * Math.PI) / 180); await page.waitForTimeout(12_000); say('all in');
