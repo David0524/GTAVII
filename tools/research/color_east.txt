@@ -19,3 +19,10 @@ stewart|2185/i-009.jpg|sidewalk=0.42,0.745,0.5,0.76;base cladding=0.42,0.42,0.5,
 stewart|2185/i-008.jpg|sidewalk=0.45,0.89,0.6,0.905;base cladding=0.62,0.54,0.72,0.565
 emmet|2603/i-003.jpg|sidewalk=0.68,0.845,0.8,0.855;terracotta=0.86,0.55,0.875,0.7
 emmet|2603/i-005.jpg|sidewalk=0.56,0.83,0.6,0.838;terracotta=0.49,0.65,0.52,0.75
+unionleague|2389/i-003.jpg|limestone=0.225,0.15,0.27,0.3;red brick=0.31,0.12,0.38,0.3
+unionleague|2389/i-005.jpg|limestone=0.735,0.22,0.77,0.32;red brick=0.63,0.18,0.7,0.35
+stlouis|2533/i-001.jpg|limestone=0.51,0.355,0.56,0.365;red brick=0.45,0.42,0.48,0.5;b2=0.44,0.63,0.47,0.67
+stlouis|2533/i-003.jpg|limestone=0.38,0.15,0.46,0.16;red brick=0.51,0.1,0.55,0.2
+seville|2602/i-005.jpg|limestone=0.303,0.22,0.314,0.33;red brick=0.278,0.242,0.296,0.25
+seville|2602/i-007.jpg|window frame=0.365,0.445,0.405,0.45;red brick=0.42,0.4,0.45,0.5
+mansfield|2517/i-001.jpg|limestone base=0.43,0.725,0.47,0.735;red brick=0.6,0.65,0.64,0.67
