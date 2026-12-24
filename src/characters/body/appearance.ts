@@ -257,6 +257,13 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
     gait: { stride: r.body.normal(1, 0.06, 0.85, 1.15) * (clampAge > 65 ? 0.85 : 1), swing: r.body.normal(1, 0.2, 0.5, 1.5), bounce: r.body.normal(1, 0.2, 0.6, 1.4), speed: r.body.normal(1, 0.08, 0.75, 1.2) * (clampAge > 65 ? 0.8 : 1) },
     ...opts.overrides,
   };
+  // street people: a soft bob without grey, or long loose hair on somebody small or clean-shaven, makes a grown person read as a teenager
+  // (adult.ts, whose rules these are). They get a grown-up's cut and stay who they are: refusing them left the street grey-haired
+  if (opts.sex === undefined && !opts.overrides?.hair) {
+    const h = out.hair, long = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/.test(h.style), k = (seed >>> 5) % 8, w = (macro as { weight?: number }).weight ?? 0.5;
+    if (!male && ((/^(bob|pageboy|pixie|shag)$/.test(h.style) && clampAge < 62 && h.grey < 0.4) || (long && clampAge < 45 && (stature < 1.66 || w < 0.38)))) out.hair = { ...h, style: coily ? (k < 4 ? 'afroShort' : 'pressedCurl') : k < 4 ? 'updo' : 'setCurls' };
+    else if (male && long && clampAge < 45 && !/moustache|beard|goatee|horseshoe/i.test(facialHair)) out.hair = { ...h, style: coily ? 'afroShort' : k < 3 ? 'sidePart' : k < 7 ? 'short' : 'slick' };
+  }
   // overrides can't make anyone younger than an adult either (age and the body's macro age)
   out.age = Math.max(MIN_ADULT_AGE, out.age); out.stature = Math.max(MIN_STATURE, out.stature);
   out.body = { ...out.body, macro: { ...out.body.macro, age: Math.max(FACE_AGE, out.body.macro.age) } };

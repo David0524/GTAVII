@@ -62,6 +62,7 @@ import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
 import { seatLift } from '../anim/seated';
+import { castRoom, farthest, roomRole, TWIN_R } from './casting';
 import { adultSeed, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
@@ -164,7 +165,7 @@ interface Template {
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
   lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number; /** freeOld: its geometry is gone */ freed?: boolean }[];
 }
-interface AgentState { /** camera distance this frame */ d?: number; /** the last frame it was in view, nearer than a dot */ seen?: number; /** the frame it was in the near ring */ nearFrame?: number;
+interface AgentState { /** camera distance this frame */ d?: number; /** the last frame it was in view, nearer than a dot */ seen?: number; /** nothing fit to be drawn as yet */ hide?: boolean; /** the frame it was in the near ring */ nearFrame?: number;
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
@@ -217,11 +218,11 @@ const MORE_PEOPLE = { low: 0, medium: 14, high: 46, ultra: 114 } as const, // 44
 /** columns of ATLAS_ROWS frames for so many bodies: about 810 frames each (their own captured walk, the core clips, a share of the rest) */
 export const atlasCols = (bodies: number) => Math.ceil((bodies * 830) / ATLAS_ROWS) + 1;
 /** two copies of one baked person are kept this far apart when the pool allows (m) */
-const COPY_R = 60, FACE_R = 25, TWIN_R = 25;
+
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
 const FAMILY_JOB: Record<string, string> = { police: 'npc.beat_cop', worker: 'npc.worker_handcart', vendor: 'npc.cart_vendor' };
-const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter|delivery/.test(arch) && !/night_worker|strip_worker/.test(arch) ? 'worker' : 'general'); // (a cab fare's night worker and a strip worker are not garment workers: sim)
+const familyOf = (arch: string) => (roomRole(arch) ? 'general' : /cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter|delivery/.test(arch) && !/night_worker|strip_worker/.test(arch) ? 'worker' : 'general'); // (a cab fare's night worker and a strip worker are not garment workers: sim)
 
 export class CrowdRenderer {
   readonly object = new THREE.Group();
@@ -377,6 +378,7 @@ export class CrowdRenderer {
 
   private planArch: (string | undefined)[] = [];
   private planCache = new Map<string, number[]>();
+  private looks: ReturnType<CrowdRenderer['personOf']>[] | null = null;
   /** Template index for an agent over the full plan: its archetype's templates, else its family's, else general. */
   private wantedTemplate(a: AgentView): number {
     let ids = this.planCache.get(a.archetype);
@@ -391,10 +393,14 @@ export class CrowdRenderer {
       const fam = familyOf(a.archetype);
       // baked people with this very job; else those with the family's usual one (a mounted officer looks like a beat cop, not a template)
       const jobs = (job?: string) => (job ? this.plan.map((_, i) => i).filter((i) => this.personOf(i)?.job === job) : []), own = jobs(a.archetype.startsWith('npc.') ? a.archetype : `npc.${a.archetype}`), usual = own.length ? own : jobs(FAMILY_JOB[fam]);
-      ids = usual.length ? usual : byA.length ? byA : templatesOf(this.plan, fam);
-      if (!ids.length) ids = templatesOf(this.plan, 'general');
+      // (nobody in a job's clothes plays anyone else)
+      const plain = (l: number[]) => l.filter((i) => !this.personOf(i)?.job);
+      ids = usual.length ? usual : byA.length ? byA : plain(templatesOf(this.plan, fam));
+      if (!ids.length) ids = plain(templatesOf(this.plan, 'general'));
       this.planCache.set(a.archetype, ids);
     }
+    // people in a room fit what they do there (casting.ts); the classes in uniform have their own bodies above
+    const role = this.pool && roomRole(a.archetype); if (role && !occupantClass(a.archetype) && !this.personOf(ids[0])?.job) { const l = castRoom(role, a.variant, this.looks ??= this.plan.map((_, i) => this.personOf(i))); if (l.length) ids = l; }
     const k0 = hash2(a.variant, 0x51) % ids.length;
     return this.pool && ids.some((i) => this.poolIdx.has(i)) ? this.farthestCopy(a, ids, k0) : ids[k0];
   }
@@ -419,7 +425,7 @@ export class CrowdRenderer {
   /** the baked ring as one object; ?crowdbatch=0: one instanced draw per body (both exist with ?crowdbatch=both, for boards) */
   private batch: CrowdBatch | null = null;
   batchOn = !(typeof location !== 'undefined' && location.search.includes('crowdbatch=0'));
-  private personOf(i: number) { const k = this.poolIdx.get(i); return k === undefined ? null : this.pool!.people[k]; }
+  private personOf(i: number): BakedPool['people'][0] | null { const k = this.poolIdx.get(i); return k === undefined ? null : this.pool!.people[k]; }
   private async loadPool(base: string, pictures: Promise<PictureLoader | null>) {
     this.poolWait = true;
     try {
@@ -429,7 +435,8 @@ export class CrowdRenderer {
       const spare = gen.length - pool.people.filter((p) => !p.job).length; if (spare > 0) gen.length -= spare;
       pool.people.forEach((p, k) => { if (k < gen.length && !p.job) return; gen[k] = this.plan.length; this.toBuild.push(this.plan.length); this.plan.push({ kind: p.job ? familyOf(p.job) : 'general', archetype: p.job, bare: true }); });
       pool.people.forEach((_, k) => { this.poolIdx.set(gen[k], k); this.poolTpl[k] = gen[k]; }); this.pool = pool;
-      this.planArch = []; this.planCache.clear();
+      this.planArch = []; this.planCache.clear(); this.looks = null;
+      for (const st of this.agents.values()) st.want = undefined; // (who stands for whom is decided over the people who are there now)
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! });
       if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [1, 2, 3, 4].map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[c - 1]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1); } this.object.add(this.batch); shadowWarm(this.batch); }
@@ -502,15 +509,8 @@ export class CrowdRenderer {
   private farthestCopy(a: AgentView, all: number[], k0: number): number {
     // a kind with a sex and an age range takes only pool people who fit it (any, if none does: the near ring then builds its own)
     const fit = KIND[a.archetype.replace(/^npc\./, '')] ? all.filter((i) => this.fits(a.archetype, this.personOf(i))) : all, ids = fit.length ? fit : all;
-    const near = new Map<number, number>(), faces = new Map<string, number>();
-    for (const [id, s] of this.agents) {
-      if (s.want === undefined || id === a.id) continue; const p = this.lastPos.get(id); if (!p) continue; const d = Math.hypot(p[0] - a.x, p[1] - a.z), q = near.get(s.want); if (q === undefined || d < q) near.set(s.want, d);
-      const h = this.personOf(s.want)?.headId; if (h && d < (faces.get(h) ?? Infinity)) faces.set(h, d);
-    }
-    let best = ids[k0], bd = -1;
-    // nobody with the same scanned face within FACE_R either: such a copy counts as nearer than it is, so an unlike person further down wins
-    for (let k = 0; k < ids.length; k++) { const i = ids[(k0 + k) % ids.length], h = this.personOf(i)?.headId, f = h ? faces.get(h) ?? Infinity : Infinity, d = Math.min(near.get(i) ?? Infinity, f < FACE_R ? f * COPY_R / FACE_R : Infinity); if (d > COPY_R) return i; if (d > bd) { bd = d; best = i; } }
-    return best;
+    const others = function* (this: CrowdRenderer) { for (const [id, s] of this.agents) { const p = this.lastPos.get(id); if (p && s.want !== undefined && id !== a.id) yield { x: p[0], z: p[1], y: s.y ?? a.y, want: s.want }; } };
+    return farthest(ids, k0, a.x, a.y, a.z, others.call(this), (i) => this.personOf(i)?.headId);
   }
 
   private twinAt = 0;
@@ -877,7 +877,7 @@ export class CrowdRenderer {
       for (const t of this.ready) { const k = t.bucket, lim = t.lods[0].freed ? 0 : t.kind === 'general' ? MID_GENERAL : 2; const b = this.midSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.midSet.set(k, b); } }
       for (const t of this.ready) { const k = t.bucket, lim = t.lods[1].freed ? 0 : t.kind === 'general' ? FAR_GENERAL : 1; const b = this.farSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.farSet.set(k, b); } }
       this.byFamily.clear(); this.byArch.clear();
-      for (const t of this.ready) { const k = t.kind; if (t.archetype?.includes('occupant.')) continue; if (!this.byFamily.has(k)) this.byFamily.set(k, []); this.byFamily.get(k)!.push(t); }
+      for (const t of this.ready) { const k = t.kind; if (t.archetype?.includes('occupant.') || (t.outfit.uniform && k === 'general')) continue; if (!this.byFamily.has(k)) this.byFamily.set(k, []); this.byFamily.get(k)!.push(t); }
       for (const t of this.ready) if (t.archetype) { if (!this.byArch.has(t.archetype)) this.byArch.set(t.archetype, []); this.byArch.get(t.archetype)!.push(t); }
     }
     const ready = this.ready, byFamily = this.byFamily, byArch = this.byArch;
@@ -897,18 +897,19 @@ export class CrowdRenderer {
       // the template this agent is meant to wear, chosen over the whole PLAN (stable while the pool fills from the worker);
       // until it is built the agent borrows a ready one of its archetype/family, then switches once (it stayed on the
       // borrowed one before: with worker builds the whole street wore the first few templates)
-      const want = st?.want ?? this.wantedTemplate(a);
+      const want = st?.want ?? this.wantedTemplate(a); if (st) st.want = want;
       // an interior occupant whose class template is still queued (built last: High queues ~70 before them) has it moved
       // to the head of the queue, once: a room's staff read in their work dress seconds after the pool starts, not minutes
       if (!this.templates[want] && !this.bumped.has(want) && a.archetype.includes('occupant.') && !OLD_OCC_ORDER) {
         this.bumped.add(want); const qi = this.toBuild.indexOf(want); if (qi > 0) { this.toBuild.splice(qi, 1); this.toBuild.unshift(want); }
       }
       if (!st || st.tpl !== want || !this.templates[st.tpl]) {
-        const own = byArch.get(a.archetype) ?? byArch.get(`npc.${a.archetype}`) ?? [];
-        const fam = own.length ? own : byFamily.get(familyOf(a.archetype)) ?? byFamily.get('general') ?? ready;
-        const tpl = this.templates[want] ?? fam[hash2(a.variant, 0x51) % fam.length];
-        if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false, want }; this.agents.set(a.id, st); }
-        if (!this.templates[st.tpl] || (st.tpl !== want && this.templates[want])) st.tpl = tpl.index;
+        // until their own body is in they borrow one: of the same work, else a passer-by's. Never a uniform (policemen are built among the
+        // first: they sat at the machines of a sewing loft). With nothing fit to lend they are not drawn yet
+        const own = byArch.get(a.archetype) ?? byArch.get(`npc.${a.archetype}`) ?? [], lend = own.length ? own : byFamily.get(familyOf(a.archetype)) ?? byFamily.get('general') ?? [], hide = !this.templates[want] && !lend.length;
+        const tpl = this.templates[want] ?? (lend.length ? lend[hash2(a.variant, 0x51) % lend.length] : ready[0]);
+        if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false, want, hide }; this.agents.set(a.id, st); }
+        if (!this.templates[st.tpl] || (st.tpl !== want && this.templates[want]) || (st.hide && !hide)) st.tpl = tpl.index; st.hide = hide;
       }
       st.frame = frame;
       // knocked down (tackled, shot, bumped): the sim only says 'down'; the fall is ours to play, once
@@ -989,7 +990,7 @@ export class CrowdRenderer {
       } else if (st.near && st.keepFrame === frame) { st.near.object.visible = false; kept++; } // its slot went to someone more visible: the body waits, hidden, and the mid body draws
       else if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; st.upgrading = false; }
       st.pending = st.pending && isNear;
-      if (!visible || d > this.q.farR) { culled++; continue; }
+      if (!visible || d > this.q.farR || st.hide) { culled++; continue; }
       // --- instanced: pick a baked clip from state and speed ---
       const ci = this.pickClip(T, a, st);
       const c = T.clips[ci];
