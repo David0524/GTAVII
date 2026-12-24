@@ -107,7 +107,7 @@ export function createGroundMaterial(): GroundMaterial {
   const newer: any = smoothstep(0.34, 0.66, big.g.mul(0.75).add(mid.g.mul(0.25)));
   const roadTone: any = mix(float(1.34), float(0.96), newer).mul(float(0.93).add(big.r.mul(0.14))).mul(float(0.95).add(n2.mul(0.1)));
   const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(0.22))), vec3(0.118, 0.117, 0.114), bare.mul(0.8))
-    .mul(float(1).sub(oil.mul(0.4))).mul(float(1).sub(drips.mul(0.4)))
+    .mul(float(1).sub(oil.mul(0.24))).mul(float(1).sub(drips.mul(0.4)))
     .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any)).toVar();
   // dirt lies in the pores and along the joints and thins out over a hand's width: a hard edge on soft noise reads as camouflage
   const pores: any = clamp(float(1.15).sub(height.mul(1.1)), 0.25, 1);

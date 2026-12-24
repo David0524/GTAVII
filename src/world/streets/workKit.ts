@@ -26,10 +26,10 @@ export function stack(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   k.col = null; k.grime = 1;
 }
 
-/** burlap bales, two on the ground and one across them, each with three turns of rope */
+/** burlap bales, two on the ground and one across them, each with two turns of rope */
 export function bales(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   const n = 2 + (seed % 2), one = (x: number, y: number, w: number, t: number, d: number, c: number) => {
-    k.col = [0.3 * c, 0.245 * c, 0.165 * c]; k.grime = 1;
+    k.col = [0.2 * c, 0.15 * c, 0.09 * c]; k.grime = 1;
     const e = 0.05; // the edges pulled round by the rope
     k.box('roofkit', x - w, x + w, y + e, y + t - e, -d, d, lod === 2 ? ['bottom'] : ['top', 'bottom'], 1, 0.7);
     if (lod === 2) { k.box('roofkit', x - w + e, x + w - e, y, y + t, -d + e, d - e, ['bottom'], 1, 0.7); return; }
@@ -37,9 +37,9 @@ export function bales(k: Kit, lod: 0 | 1 | 2, seed = 0) {
     for (const s of [-1, 1]) k.poly('roofkit', [[x + s * w, y + t - e, -d], [x + s * w, y + t - e, d], [x + s * (w - e), y + t, d - e], [x + s * (w - e), y + t, -d + e]], [s * 0.7, 0.7, 0]);
     k.poly('roofkit', [[x - w + e, y + t, d - e], [x + w - e, y + t, d - e], [x + w - e, y + t, -d + e], [x - w + e, y + t, -d + e]], [0, 1, 0]);
     k.box('roofkit', x - w + e, x + w - e, y, y + e, -d + e, d - e, ['top', 'bottom'], 0.7, 0.6);
-    k.col = [0.4, 0.33, 0.21]; for (const q of [-0.55, 0, 0.55]) k.box('roofkit', x + q * w - 0.009, x + q * w + 0.009, y + 0.01, y + t + 0.008, -d - 0.008, d + 0.008, ['bottom'], 1, 0.8);
+    k.col = [0.27, 0.21, 0.13]; for (const q of [-0.5, 0.48]) k.box('roofkit', x + q * w - 0.009, x + q * w + 0.009, y + 0.01, y + t + 0.008, -d - 0.008, d + 0.008, ['bottom'], 1, 0.8);
   };
-  one(-0.4, 0, 0.37, 0.42, 0.235, 0.95); one(0.4, 0, 0.38, 0.39, 0.23, 1.08); if (n > 2) one(0.03, 0.4, 0.38, 0.4, 0.225, 1);
+  one(-0.43, 0, 0.35, 0.44, 0.235, 0.85); one(0.41, 0, 0.37, 0.36, 0.21, 1.2); if (n > 2) one(-0.2, 0.44, 0.36, 0.37, 0.2, 1.02);
   k.col = null; k.grime = 1;
 }
 
@@ -62,4 +62,9 @@ export function handtruck(k: Kit, lod: 0 | 1 | 2, seed = 0) {
 
 /** half length along the wall, depth to the street (m), and the walkers' circle */
 export const WORK: Record<string, { half: number; deep: number; r: number }> = { stack: { half: 0.65, deep: 0.46, r: 0.55 }, bales: { half: 0.8, deep: 0.48, r: 0.6 }, handtruck: { half: 0.3, deep: 0.5, r: 0.3 } };
+/** what a person or a car bumps into: upright posts inside the goods (Physics.addPosts). The curb's bags, cans and cartons have none: a car pushes those aside */
+export function workPosts(items: readonly (readonly [string, number, number, number, ...unknown[]])[], ground: (x: number, z: number) => number): { x: number; y: number; z: number; r: number; h: number }[] {
+  const P: Record<string, [number[], number, number]> = { stack: [[-0.36, 0, 0.36], 0.21, 0.95], bales: [[-0.52, 0, 0.52], 0.23, 0.6], handtruck: [[0], 0.22, 1.2] };
+  return items.flatMap(([t, x, z, yaw]) => { const p = P[t]; return p ? p[0].map((s) => { const a = x + Math.cos(yaw) * s, b = z - Math.sin(yaw) * s; return { x: a, y: ground(a, b), z: b, r: p[1], h: p[2] }; }) : []; });
+}
 export const WORK_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { stack, bales, handtruck };

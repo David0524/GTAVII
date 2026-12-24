@@ -16,7 +16,7 @@ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
 import { PROP_BUILDERS as PROPS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
-import { WORK, WORK_BUILDERS } from './streets/workKit';
+import { WORK, WORK_BUILDERS, workPosts } from './streets/workKit';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
 import { mergeCasters, mergePositions } from '../render/shadowCaster';
@@ -246,6 +246,9 @@ export class StreetFurniture {
     for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
     return out;
   }
+
+  /** the heavy goods by the shop doors, as posts for the physics */
+  solids() { return workPosts(this.data?.items ?? [], (x, z) => heightAt(x, z) + CURB_HEIGHT); }
 
   /** what leaves its mark on the sidewalk: hydrants run rust, bus stops collect gum */
   marks(): { x: number; z: number; kind: 'hydrant' | 'busstop' }[] { return (this.data?.items ?? []).flatMap(([type, x, z]) => (type === 'hydrant' || type === 'busstop' ? [{ x, z, kind: type as 'hydrant' | 'busstop' }] : [])); }

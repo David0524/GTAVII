@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Kit, frame } from '../src/world/exteriors/kit';
-import { WORK, WORK_BUILDERS } from '../src/world/streets/workKit';
+import { WORK, WORK_BUILDERS, workPosts } from '../src/world/streets/workKit';
 import { foldFar } from '../src/world/StreetFurniture';
 
 const make = (t: string, lod: 0 | 1 | 2, seed: number) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); WORK_BUILDERS[t](k, lod, seed); return k.finish(); };
@@ -27,4 +27,11 @@ test('placed goods: known kinds, none in another, the Corwin door clear', () => 
     assert.ok(WORK[t] || t === 'trashcan' || t === 'bundles', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
     for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > 0.55, `${t} ${x},${z} in ${u}`);
   });
+});
+
+test('goods are solid where they stand, turned with them, and light trash is not', () => {
+  const at = workPosts([['stack', 10, 20, Math.PI / 2], ['bales', 0, 0, 0], ['bags', 5, 5, 0]], () => 1);
+  assert.equal(at.length, 6); // three posts each, none for the bags
+  // a kit's x axis turned by yaw a quarter turn runs along z
+  assert.ok(at.slice(0, 3).every((p) => Math.abs(p.x - 10) < 1e-9 && Math.abs(p.z - 20) <= 0.361)); assert.ok(at.every((p) => p.y === 1 && p.r + 0.02 < 0.27));
 });
