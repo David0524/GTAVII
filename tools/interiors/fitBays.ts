@@ -32,7 +32,7 @@ function deep(q: Rect, r: V[], others: Rect[], cap: number) { let d = 0; for (le
 const DEEP: Record<string, number> = { diner: 18, bar: 18, laundromat: 18, office_lobby: 18, tenement: 16, loft: 14 }, ANY = ['newsstand', 'deli', 'tailor', 'barber', 'bodega', 'liquor', 'coffee_shop', 'shoe_repair', 'hardware', 'laundromat'];
 /** doors where the shop on the sign does not fit behind them (building:meters along the face) */
 const ODD = new Set(['2006:9', '2005:4', '1438:15']);
-const live: Record<string, SliceHero> = {}; let made = 0, halls = 0, off = 0, none = 0, tight = 0; const lost: string[] = [];
+const live: Record<string, SliceHero> = {}; let made = 0, halls = 0, off = 0, none = 0, tight = 0, nostreet = 0, away = 0; const lost: string[] = [];
 for (const list of process.argv.slice(2)) for (const f of (JSON.parse(fs.readFileSync(list, 'utf8')) as { fronts: Front[] }).fronts) {
   const b = byId.get(f.building); if (!b || live[f.id]) { if (!b) lost.push(`${f.id} (${f.building})`); continue; }
   const units = b[14] as U[], old = units.filter((u) => u[0] !== kindIx('hero') && !((u[11] as number) & GONE)), heroes = units.filter((u) => u[13] && !((u[11] as number) & GONE)), rg = ring(b);
@@ -51,8 +51,12 @@ for (const list of process.argv.slice(2)) for (const f of (JSON.parse(fs.readFil
       own[i] = door.length; door.push({ i, s: d.s, w: d.w, h: d.h, kind }); }
     // a bay without a door is the show window of the shop beside it (a hall keeps its one bay)
     for (let k = 0; k < nb; k++) for (let i = 0; i < nb; i++) if (own[i] === null) for (const j of [i - 1, i + 1]) { const o = own[j]; if (o !== null && o !== undefined && o >= 0 && !isCoreKind(door[o].kind)) { const span = own.reduce<number>((m, v, q) => m + (v === o ? P[q + 1] - P[q] : 0), 0) + P[i + 1] - P[i]; if (span < 13) { own[i] = o; break; } } }
-    if (!door.length) continue; const near0 = old.concat(heroes).find((u) => Math.abs(((u[1] as number) - face.a[0]) * tz - ((u[2] as number) - face.a[1]) * tx) < 1.5 && Math.abs(Math.cos(u[3] as number) * tx + Math.sin(u[3] as number) * tz) > 0.9), F = b[13] as number[]; let st = near0 ? near0[10] as number : -1;
-    if (st < 0) for (let k = 0; k < F.length; k += 5) { const ex = F[k + 2] - F[k], ez = F[k + 3] - F[k + 1], l = Math.hypot(ex, ez) || 1; if (Math.abs((ex * tz - ez * tx) / l) < 0.2 && Math.abs((F[k] - face.a[0]) * tz - (F[k + 1] - face.a[1]) * tx) < 3) st = F[k + 4]; } if (st < 0) st = F[4] ?? 0;
+    // the towers' street fronts lie in several records: a front that is not its building's own wall is left painted
+    { const q = (p: V) => Math.min(...rg.map((A, k) => { const B = rg[(k + 1) % rg.length], ex = B[0] - A[0], ez = B[1] - A[1], l2 = ex * ex + ez * ez || 1, t = Math.max(0, Math.min(1, ((p[0] - A[0]) * ex + (p[1] - A[1]) * ez) / l2)); return Math.hypot(p[0] - A[0] - ex * t, p[1] - A[1] - ez * t); })); if (Math.max(q(face.a), q(face.b)) > 3) { away++; continue; } }
+    if (!door.length) continue; const near0 = old.concat(heroes).find((u) => Math.abs(((u[1] as number) - face.a[0]) * tz - ((u[2] as number) - face.a[1]) * tx) < 1.5 && Math.abs(Math.cos(u[3] as number) * tx + Math.sin(u[3] as number) * tz) > 0.9), mx = (face.a[0] + face.b[0]) / 2, mz = (face.a[1] + face.b[1]) / 2; let st = near0 ? near0[10] as number : -1, bs = 45;
+    // no old unit on this front: the street of the nearest frontage in line with it
+    if (st < 0) for (const o of I.b as unknown[][]) { const F = o[13] as number[]; for (let k = 0; k < F.length; k += 5) { const ex = F[k + 2] - F[k], ez = F[k + 3] - F[k + 1], l = Math.hypot(ex, ez) || 1; if (Math.abs((ex * tz - ez * tx) / l) > 0.12 || Math.abs((F[k] - face.a[0]) * tz - (F[k + 1] - face.a[1]) * tx) > 4) continue; const m = Math.hypot((F[k] + F[k + 2]) / 2 - mx, (F[k + 1] + F[k + 3]) / 2 - mz); if (m < bs) { bs = m; st = F[k + 4]; } } }
+    if (st < 0) { nostreet++; continue; }
     h.faces[fi] = { a: face.a, b: face.b, margin: P[0], bay: 0, street: I.streets[st], edges: P, head: f.glass.head, doorH: 2.25 };
     const spans = door.map((d, k) => { let i0 = d.i, i1 = d.i; while (own[i0 - 1] === k) i0--; while (own[i1 + 1] === k) i1++; return { k, from: i0 === 0 ? -1 : i0, to: i1 === nb - 1 ? nb : i1, s0: i0 === 0 ? 0 : P[i0], s1: i1 === nb - 1 ? L : P[i1 + 1], moved: false }; }).sort((p, q) => p.s0 - q.s0);
     // room to walk in beside the door, and a hall wide enough for its stair: the next shop gives up what is missing
@@ -81,4 +85,4 @@ for (const list of process.argv.slice(2)) for (const f of (JSON.parse(fs.readFil
 }
 fs.writeFileSync(OUT, JSON.stringify(live)); fs.writeFileSync(FILE, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : ''));
 for (const h of Object.values(live)) for (const fc of Object.values(h.faces)) { fc.a = [r2(fc.a[0]), r2(fc.a[1])]; fc.b = [r2(fc.b[0]), r2(fc.b[1])]; }
-console.log(`${Object.keys(live).length} fronts: ${made} shops and ${halls} halls behind their doors, ${off} old units taken out, ${tight} doors without room for one, ${none} fronts without any${lost.length ? `; not in the index: ${lost.join(', ')}` : ''}`);
+console.log(`${Object.keys(live).length} fronts: ${made} shops and ${halls} halls behind their doors, ${off} old units taken out, ${tight} doors without room for one, ${none} fronts without any, ${away} not on their building's wall, ${nostreet} without a street${lost.length ? `; not in the index: ${lost.join(', ')}` : ''}`);

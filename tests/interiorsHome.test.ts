@@ -4,6 +4,7 @@
  * the bed spot picks Teddy's room over every overlapping unit; the Corwin streams first from the bed and the ground-floor
  * shops cannot take its live slot; every unit's cells stay within its own floors (single-storey shops never reach up).
  */
+import { isCoreKind } from '../src/interiors/indexFormat';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,8 +47,8 @@ test('streaming: the Corwin first from the bed; the ground-floor shops cannot ta
     if (u.id === 'interior.corwin_lobby') assert.equal(r, -1, 'the hero the player stands in ranks first');
     else assert.ok(r >= 30, `${u.id} (${u.kind}) ranks ${r} up on 9: it must stay out of the live set`);
   }
-  // and at street level by the laundromat's door the laundromat streams normally
-  const lm = builds.find((q) => q.u.id === 'b1385u4')!.u;
+  // and at street level by a shop's door the shop streams normally
+  const lm = builds.find((q) => q.u.kind !== 'hero' && !isCoreKind(q.u.kind))!.u;
   const dx = lm.ox + lm.ux * lm.door.t, dz = lm.oz + lm.uz * lm.door.t;
   assert.ok(streamRank(lm, corwinB, { x: dx, y: lm.y, z: dz }, 1) < 30);
 });
