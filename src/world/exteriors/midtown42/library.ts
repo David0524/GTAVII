@@ -9,6 +9,7 @@ import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
 import { ashlar, body, soil, type Clear } from './carve';
+import { LION, LION_NEAR } from './lionMesh';
 import { column, runs } from './terminal';
 import { walls } from './shadows';
 import type { Lod, P2, V3 } from './theater';
@@ -24,21 +25,23 @@ const SIDES: Side[] = [
   { a: [-62.5, -1480.1], b: [-69, -1480.2], kind: 'cheek' }, { a: [-69, -1480.2], b: [-69.1, -1524.2], kind: 'wing' }, { a: [-69.1, -1524.2], b: [-148.5, -1524.1], kind: 'street' },
   { a: [-148.5, -1524.1], b: [-148.6, -1513.7], kind: 'step' }, { a: [-148.6, -1513.7], b: [-148.3, -1416.5], kind: 'park' }, { a: [-148.3, -1416.5], b: [-148.4, -1410.9], kind: 'step' }, { a: [-148.4, -1410.9], b: [-68.6, -1410.9], kind: 'street' }];
 
-/** a marble lion lying on its high plinth, looking along the frame's normal; about 4 m long, its plinth 5 m. A box from far off */
-function lion(k: Kit, s: number, d: number, lod: Lod) {
-  const y = 2.5, z = 1.32, HL = 2.75, HW = 1.35; paint(null, 0.95); k.box(M, s - HW, s + HW, -0.6, y, d - HL, d + HL, ['bottom'], 1, 0.7); if (lod === 2) { paint(MARBLE, 1); k.box(R, s - 0.75, s + 0.75, y, y + 2.4, d - 2.2, d + 1.9, ['bottom']); return; }
+/** a carved solid from tools/exteriors/lion.py, unpacked once */
+interface Stone { p: Int16Array; n: Int8Array; a: Uint8Array; t: Uint16Array }
+const unpack = (m: { p: string; n: string; a: string; t: string }): Stone => { const b = (v: string) => Uint8Array.from(atob(v), (c) => c.charCodeAt(0)).buffer; return { p: new Int16Array(b(m.p)), n: new Int8Array(b(m.n)), a: new Uint8Array(b(m.a)), t: new Uint16Array(b(m.t)) }; };
+let near: Stone | undefined, plain: Stone | undefined;
+const PINK: V3 = [0.5, 0.435, 0.39];
+/** a marble lion lying on its high plinth, looking along the frame's normal; about 4.7 m long, its plinth 5.5 m. The two are mirror images, `m` = 1 or -1. A box from far off */
+function lion(k: Kit, s: number, d: number, lod: Lod, m: number) {
+  const y = 2.5, z = 1.36, HL = 2.75, HW = 1.35; paint(null, 0.95); k.box(M, s - HW, s + HW, -0.6, y, d - HL, d + HL, ['bottom'], 1, 0.7); if (lod === 2) { paint(PINK, 0.8); k.box(R, s - 0.42, s + 0.42, y, y + 1.25, d - 2.1, d + 1.1, ['bottom']); k.box(R, s - 0.33, s + 0.33, y + 1.25, y + 2.6, d + 0.05, d + 1.15, ['bottom']); return; }
   k.box(M, s - HW - 0.16, s + HW + 0.16, y - 0.22, y, d - HL - 0.16, d + HL + 0.16, [], 1, 0.6); k.box(M, s - HW - 0.14, s + HW + 0.14, -0.6, 0.45, d - HL - 0.14, d + HL + 0.14, ['bottom'], 0.9, 0.6);
-  const L = (p: number[][], g = 1, m = lod ? 10 : 16, sub = lod ? 2 : 4) => { paint(MARBLE, g); body(k, R, p.map(([a, b, c, e, o]) => [s + o * z, y + b * z, d + a * z, c * z, e * z]), m, sub, y); }; // [d, y, half width, half height, s]
-  L([[-1.95, 0.52, 0.38, 0.4, 0], [-1.5, 0.62, 0.6, 0.6, 0], [-0.8, 0.62, 0.5, 0.52, 0], [-0.1, 0.72, 0.47, 0.58, 0], [0.4, 0.95, 0.52, 0.76, 0], [0.75, 1.02, 0.44, 0.72, 0]], 0.92); // haunch, flank, chest
-  L([[-0.1, 1.2, 0.5, 0.56, 0], [0.35, 1.4, 0.68, 0.8, 0], [0.8, 1.54, 0.66, 0.76, 0], [1.08, 1.6, 0.5, 0.57, 0]], 0.5); // the mane: a dark core under rings of thin locks combed back, each with its own bend
-  for (const [b, r0, r1, w, m, th] of [[1.12, 0.42, 0.62, 0.42, lod ? 14 : 20, 0.085], [0.82, 0.6, 0.73, 0.5, lod ? 14 : 22, 0.1], [0.42, 0.68, 0.72, 0.6, lod ? 13 : 20, 0.1]]) for (let e = 0; e < m; e++) {
-    const h = ((e + (b < 1 && b > 0.5 ? 0.5 : 0) + rnd() * 0.35) / m) * 2 * Math.PI, turn = (rnd() - 0.5) * 0.3, len = w * (0.85 + rnd() * 0.35), P = (r: number, g: number, x: number, t: number) => [x, 1.5 + (x - 0.8) * 0.3 + Math.cos(h + g) * r * 1.1 - 0.05 * (b - x), t, t * 0.8, Math.sin(h + g) * r];
-    L([P(r0, 0, b, th * 0.7), P((r0 + r1) / 2 + 0.05, turn * 0.5, b - len * 0.3, th * 1.25), P(r1 + 0.03, turn, b - len * 0.7, th), P(r1 - 0.02, turn * 0.6, b - len, th * 0.25)], 0.78 + rnd() * 0.22, lod ? 5 : 7, lod ? 1 : 3); }
-  L([[0.84, 1.2, 0.4, 0.3, 0], [0.92, 0.7, 0.32, 0.24, 0], [0.96, 0.2, 0.2, 0.16, 0]], 0.62); for (let e = 0; e < (lod ? 7 : 11); e++) { const m = lod ? 7 : 11, q = (e + 0.5) / m - 0.5, x = q * 0.78, y0 = 1.24 - Math.abs(q) * 0.2 - (e % 2) * 0.16, n = 0.55 + rnd() * 0.3; L([[1.12 - Math.abs(q) * 0.2, y0, 0.06, 0.05, x], [1.2 - Math.abs(q) * 0.3, y0 - n * 0.35, 0.1, 0.08, x * 0.95], [1.2 - Math.abs(q) * 0.3, y0 - n * 0.75, 0.08, 0.06, x * 0.8], [1.16 - Math.abs(q) * 0.25, y0 - n, 0.02, 0.02, x * 0.72]], 0.8 + rnd() * 0.2, lod ? 5 : 7, lod ? 1 : 3); } // the beard of the mane on the chest, locks hanging
-  L([[1.0, 1.72, 0.38, 0.42, 0], [1.26, 1.76, 0.35, 0.37, 0], [1.44, 1.7, 0.25, 0.27, 0]]); L([[1.4, 1.68, 0.15, 0.15, 0], [1.6, 1.62, 0.12, 0.11, 0], [1.76, 1.57, 0.13, 0.07, 0]]); L([[1.4, 1.52, 0.25, 0.18, 0], [1.66, 1.48, 0.21, 0.15, 0]]); for (const q of [-1, 1]) L([[1.3, 1.95, 0.13, 0.08, q * 0.2], [1.46, 1.9, 0.1, 0.07, q * 0.17]], 1, lod ? 6 : 8, 2); /* the bridge of the nose, heavy brows */ L([[1.3, 1.33, 0.24, 0.12, 0], [1.6, 1.3, 0.18, 0.09, 0]], 0.8); // skull and brow, broad muzzle, jaw
-  for (const q of [-1, 1]) { L([[0.45, 0.42, 0.24, 0.42, q * 0.46], [0.9, 0.24, 0.18, 0.22, q * 0.45], [1.6, 0.17, 0.16, 0.16, q * 0.44], [1.85, 0.16, 0.21, 0.16, q * 0.44], [2.02, 0.12, 0.18, 0.11, q * 0.44]]); L([[-1.7, 0.5, 0.2, 0.42, q * 0.48], [-1.3, 0.5, 0.26, 0.48, q * 0.56], [-0.8, 0.32, 0.22, 0.3, q * 0.62]], 0.95); L([[-0.95, 0.13, 0.13, 0.12, q * 0.72], [-0.3, 0.12, 0.13, 0.11, q * 0.72], [-0.05, 0.11, 0.16, 0.1, q * 0.72]]); // forelegs and paws, thighs, hind feet
-    L([[1.0, 2.1, 0.13, 0.14, q * 0.4], [1.06, 2.22, 0.09, 0.09, q * 0.43]], 0.9, 6, 1); paint([0.1, 0.095, 0.085], 1); const e = 1.5; k.box(R, s + z * (q * 0.17 - 0.055), s + z * (q * 0.17 + 0.055), y + 1.76 * z, y + 1.81 * z, d + (e - 0.1) * z, d + (e + 0.11) * z, ['back']); }
-  paint([0.1, 0.095, 0.085], 1); k.box(R, s - 0.1 * z, s + 0.1 * z, y + 1.6 * z, y + 1.67 * z, d + 1.6 * z, d + 1.83 * z, ['back']); k.box(R, s - 0.19 * z, s + 0.19 * z, y + 1.385 * z, y + 1.415 * z, d + 1.5 * z, d + 1.76 * z, ['back']); L([[-1.75, 0.2, 0.08, 0.09, 0.2], [-1.6, 0.14, 0.09, 0.09, 0.7], [-1.0, 0.12, 0.08, 0.08, 0.98], [-0.6, 0.12, 0.11, 0.1, 0.95]], 0.95, 6);
+  paint(PINK, 0.8); k.box(R, s - 1.0, s + 1.0, y, y + 0.16, d - 2.7, d + 2.08, ['bottom'], 1, 0.75); // the slab it is cut from: its paws reach over the edge
+  const g = lod ? (plain ??= unpack(LION)) : (near ??= unpack(LION_NEAR)), B = k.buf(R), v0 = B.vc, q = z / 8000, Y = y + 0.16;
+  for (let i = 0; i < g.p.length; i += 3) { const X = g.p[i] * q, H = g.p[i + 1] * q, Z = g.p[i + 2] * q * m, n: V3 = [(g.n[i + 2] / 127) * m, g.n[i + 1] / 127, g.n[i] / 127], open = g.a[i / 3] / 255;
+    // rain keeps the tops pale, soot stays in the folds and underneath; the marble's own pink comes and goes in clouds
+    const wash = 0.62 + 0.38 * Math.max(0, n[1] * 0.8 + 0.35), c = (0.2 + 0.8 * open) * wash, vein = 0.5 + 0.5 * Math.sin(X * 3.1 + H * 4.7 + Math.sin(Z * 5 + X * 2)), w = k.w(s + Z, Y + H, d + X);
+    B.p.push(...w); B.n.push(...k.wd(...n)); B.uv.push(X, H); B.c.push(PINK[0] * c * (0.96 + vein * 0.1), PINK[1] * c * (1.02 - vein * 0.05), PINK[2] * c * (1.04 - vein * 0.1)); }
+  for (let i = 0; i < g.t.length; i += 3) B.idx.push(v0 + g.t[i], v0 + g.t[i + (m > 0 ? 1 : 2)], v0 + g.t[i + (m > 0 ? 2 : 1)]);
+  paint(null, 1);
 }
 const LIFT = TERRACE_SOLID ? RISE : 0;
 function terrace(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
@@ -50,7 +53,7 @@ function terrace(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   // the steps, worn pale in the middle
   const h = STEP; if (lod === 2) { const D = RISERS * RUN, F = H - RISERS * h, l = Math.hypot(D, H - F); paint(null, 0.75); k.poly(M, [[a, F, D], [b, F, D], [b, H, 0], [a, H, 0]], [0, D / l, (H - F) / l]); } else for (let i = 0; i < RISERS; i++) { const y1 = H - i * h, d = i * RUN; paint(null, 0.55); k.wall(M, a, b, y1 - h, y1, d); for (const [p, q, g] of [[a, c - 9, 0.8], [c - 9, c + 9, 0.98], [c + 9, b, 0.8]]) { paint(null, g); k.poly(M, [[p, y1 - h, d + RUN], [q, y1 - h, d + RUN], [q, y1 - h, d], [p, y1 - h, d]], [0, 1, 0]); } }
   paint(null, 0.6); k.wall(M, a, b, -0.8, H - RISERS * h, RISERS * RUN);
-  for (const e of [-1, 1]) { lion(k, c + e * (STEP_HALF + 1.4), 0.9, lod);
+  for (const e of [-1, 1]) { lion(k, c + e * (STEP_HALF + 1.4), 0.9, lod, e);
     const p = c + e * 30, d = -3.2; paint(null, 0.95); k.box(M, p - 1.1, p + 1.1, H, H + 0.9, d - 1.1, d + 1.1, ['bottom'], 1, 0.7); paint([0.16, 0.15, 0.09], 1); k.lathe(R, [p, H + 0.9, d], [0, 1, 0], [[0.95, 0], [0.9, 0.25], [0.55, 0.5], [0.62, 1.1], [0.4, 1.7], [0.42, 2.3], [0.16, 2.6]], lod ? 8 : 14, [false, false]); paint([0.42, 0.42, 0.4], 1); k.lathe(R, [p, H + 3.4, d], [0, 1, 0], [[0.13, 0], [0.06, 18.5]], 6, [false, false]); paint([0.5, 0.38, 0.14], 1); k.lathe(R, [p, H + 21.9, d], [0, 1, 0], [[0.02, 0], [0.2, 0.2], [0.02, 0.4]], 8, [false, false]); // flagpoles on cast bronze feet
     for (const [s, q] of [[c + e * 23.5, -1.3], [e < 0 ? 1.6 : L - 1.6, -1.3]]) { paint(null, 0.95); k.box(M, s - 0.6, s + 0.6, H, H + 1.3, q - 0.6, q + 0.6, ['bottom'], 1, 0.7); paint(MARBLE, 0.92); k.lathe(R, [s, H + 1.3, q], [0, 1, 0], [[0.42, 0], [0.24, 0.16], [0.3, 0.35], [0.75, 0.85], [0.68, 1.2], [0.9, 1.42], [0.8, 1.45]], lod ? 8 : 16, [false, true]); } // urns
     // a fountain against the wall beside the porch: a niche, a seated figure, a basin with a lip
