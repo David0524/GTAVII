@@ -24,7 +24,7 @@ PAY = {
  "mission.tax_day": ({D: 1000}, [], "Bauer's fee for keeping his name out of it."),
  "mission.lunch_counter": ({}, [{"flag": "flag.branch_a_wire", "lead": T, "money": 1000, "why": "Calloway's witness expenses"}],
                            "No pay unless Teddy wears the wire (Branch A)."),
- "mission.contact_prints": ({D: 1200}, [], "Earl pays for Brannock's face: cheaper than going on paying Brannock."),
+ "mission.contact_prints": ({D: 1200}, [], "Earl pays for Brannock's face or Wurtz's: cheaper than going on paying them."),
  "mission.cold_room": ({T: 2000}, [], "Fur District collections: the biggest week of the round."),
  "mission.brownout": ({}, [], "Exception: Nick runs up a $6,000 debt for the ice trucks, the favours and Teddy's envelope. He is asset-rich and cash-poor (that's M16's squeeze). The debt comes out of his M18 pay."),
  "mission.margin_call": ({N: 4000}, [], "The first of Lisle's bridge loan."),

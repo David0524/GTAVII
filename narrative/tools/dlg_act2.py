@@ -146,7 +146,7 @@ S("dlg.m13_earl", "M13 o2. Earl's stand in the rain under an awning. He opens a 
   (EAR, "slow", "Thirty years I've written down who I pay. Dates. Amounts. Badge numbers."),
   (D, "careful", "Why show me, Earl? Nobody gives a woman anything free on this corner."),
   (EAR, "slow", "State's got a lottery and I'm still here. I want to be here when they're not."),
-  (EAR, "slow", "Brannock comes at eleven. Get his face, twelve hundred. Cheaper than paying him."))
+  (EAR, "slow", "Brannock's due any minute. His face or his lieutenant's, twelve hundred. Beats paying."))
 S("dlg.m13_ricky", "M13 o5. Bryant Park, west terrace, rain on the leaves. Ricky shakes.",
   (RIC, "jittery", "Fifteen to life, man. For a bag. So yeah, I talk to cops. You would too."),
   (D, "gentle", "Who do you talk to, Ricky? Names. One at a time. I'll keep the count."),
@@ -154,8 +154,8 @@ S("dlg.m13_ricky", "M13 o5. Bryant Park, west terrace, rain on the leaves. Ricky
   (D, "cold", "And you told him. Lord, Ricky."),
   (RIC, "ashamed", "Not yet. I'm not a rat. I'm a guy with a calendar. He's coming now. Hide."))
 S("dlg.m13_rita_prints", "M13 o8. Rita's bar after close. Prints laid out on the bar under a lamp.",
-  (RIT, "low", "Brannock taking. Wurtz with the park dealer. Brannock again. You've got a file, sugar."),
-  (D, "tired", "Three pictures. Three men who'd lose everything if I mailed them anywhere."),
+  (RIT, "low", "Brannock with his hand out. Wurtz with the park dealer. You've got a file, sugar."),
+  (D, "tired", "Three faces. Three men who'd lose everything if I mailed these anywhere."),
   (RIT, "warning", "Or three men who'd make you disappear first. Mail them nowhere. Yet."),
   (D, "dry", "Rule nine: a picture you've never shown is worth more than one you have."))
 # ---------------- M14 Cold Room

@@ -11,6 +11,36 @@
  ],
  "voice": [
   {
+   "file": "content/dialogue/m13_earl.json",
+   "id": "l5",
+   "at": "lines[4]",
+   "emotion": "slow",
+   "speaker": "char.earl_poole",
+   "text": "Brannock's due any minute. His face or his lieutenant's, twelve hundred. Beats paying.",
+   "priority": 4,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m13_rita_prints.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "low",
+   "speaker": "char.rita_haines",
+   "text": "Brannock with his hand out. Wurtz with the park dealer. You've got a file, sugar.",
+   "priority": 4,
+   "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m13_rita_prints.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "tired",
+   "speaker": "char.delphine_moore",
+   "text": "Three faces. Three men who'd lose everything if I mailed these anywhere.",
+   "priority": 4,
+   "pace": 0.93
+  },
+  {
    "file": "content/barks/beat_cop.json",
    "id": "lines[53]",
    "context": "player_running",
@@ -1782,6 +1812,24 @@
    "id": "lines[27]",
    "speaker": "npc.park",
    "text": "Under the library arch. Me and six strangers and one opinion: rain stinks."
+  },
+  {
+   "file": "content/dialogue/m13_earl.json",
+   "id": "l5",
+   "speaker": "char.earl_poole",
+   "text": "Brannock comes at eleven. Get his face, twelve hundred. Cheaper than paying him."
+  },
+  {
+   "file": "content/dialogue/m13_rita_prints.json",
+   "id": "l1",
+   "speaker": "char.rita_haines",
+   "text": "Brannock taking. Wurtz with the park dealer. Brannock again. You've got a file, sugar."
+  },
+  {
+   "file": "content/dialogue/m13_rita_prints.json",
+   "id": "l2",
+   "speaker": "char.delphine_moore",
+   "text": "Three pictures. Three men who'd lose everything if I mailed them anywhere."
   }
  ]
 }
