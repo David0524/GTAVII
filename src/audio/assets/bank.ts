@@ -18,6 +18,8 @@ export const GROUPS: Record<string, string[]> = {
   interior: ['step.carpet', 'step.lino', 'monitor.beep', 'radiator.knock', 'flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
   /** Racks and hand trucks, theatre fronts, the flower market: wanted when one is near (world/trade.ts). */
   trade: ['trade.roll', 'trade.rack', 'trade.truck', 'trade.marquee', 'trade.neon', 'trade.pail', 'trade.pour', 'trade.snip'],
+  /** Small wonders that are only heard (world/wonders.ts): wanted near one. */
+  wonders: ['wonder.bell', 'wonder.handbell', 'wonder.buttons', 'wonder.sewing', 'wonder.fan', 'wonder.sax.wrong', 'wonder.sax.right'],
   garment: ['cart.rattle', 'dock.bang', 'jackhammer', 'truck.compactor'],
   district: ['bed.idle', 'bed.arcade', 'bed.leaves'],
   /** Horses (hansom cabs, mounted police): wanted while one is bound to audio. */

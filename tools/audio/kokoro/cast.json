@@ -2,6 +2,16 @@
  "_doc": "Kokoro cast table (oversight 2026-12-09): one fixed stock voice and settings per named character. pitch is in semitones, applied after synthesis (a variation of the stock voice, never an imitation of anyone). Crowd speakers (bark pools) use the 'crowd' list, picked per line. Named characters not listed here get a fixed voice from their cast pronouns and age (tools/audio/voices.ts kokoroCast), recorded in public/audio/voice_kokoro/manifest.json 'cast' and docs/AUDIO_SOURCES_VOICES.md.",
  "model": "onnx-community/Kokoro-82M-v1.0-ONNX (hexgrad/Kokoro-82M v1.0, Apache-2.0), kokoro-js 1.2.1, fp32",
  "characters": {
+  "char.ramon_achon": {
+   "voice": "am_onyx",
+   "speed": 0.96,
+   "pitch": 1
+  },
+  "char.royce_tackett": {
+   "voice": "am_puck",
+   "speed": 0.98,
+   "pitch": -3
+  },
   "char.axel_lindgren": {
    "voice": "am_onyx",
    "speed": 0.92,
