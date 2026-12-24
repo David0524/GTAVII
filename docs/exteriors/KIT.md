@@ -44,7 +44,7 @@ the bare engine: merge your branch into integration's, then apply it. It leaves 
 
 ## Shop storeys
 
-`enamels` (each shop its own paint), `quiet`, `trade` (every bay one kind), `shopKind` (the same, but doors keep theirs), `freight` (steel doors), `lots[].plain`, `lit` (lit
+`enamels` (each shop its own paint), `quiet`, `trade` (every bay one kind), `shopKind` (the same, but doors keep theirs), `freight` (steel doors; `freightOpen`: open on a hall), `named` (the bay has its own painted name), `lots[].plain`, `lit` (lit
 windows by storey), `marginB`, `mansard.open`, `cut` (an outline of any shape), `seat`.
 
 ## Shadows
