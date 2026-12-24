@@ -9,6 +9,7 @@ import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { archRing, band, begin, inset, paint, rnd, showWindows, spread, storey, type Front, type Group } from './mercys';
 import { farFlat } from './farFlat';
+import { hotelEntrance } from './lobby';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -69,11 +70,21 @@ const MC_SHAFT: P2[] = ([[-255.11, -889.76], [-255.05, -877.64], [-263.16, -877.
 const outward = (r: P2[]): P2[] => { let a = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a > 0 ? [...r].reverse() : r; };
 const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: [0.98, 1.16, 0.98] /* orange brick, forty summers of soot: about 14% */, terracotta_buff: [0.74, 0.76, 0.84], limestone: [0.84, 0.82, 0.78], limestone_smooth: [0.82, 0.8, 0.76], stone: [0.95, 1.05, 1.2], shopfront: [0.7, 0.6, 0.5] };
 const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 9 }, { s: 12.9, w: 0.95, kindId: 11 }, { s: 27.56, w: 1.6, kindId: 13 }, { s: 41.3, w: 0.95, kindId: 4 }, { s: 45.5, w: 0.95, kindId: 6 }, { s: 54.2, w: 0.95, kindId: 11 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
+/** the shop storey's bays on W 34th St. (4.22 m); two of them are the hotel's own entrance (lobby.ts) */
+const SHOP_W = (60.89 - 1.814) / 14, ENT0 = 0.907 + 5 * SHOP_W + 0.28, ENT1 = 0.907 + 7 * SHOP_W - 0.28, ENTC = (ENT0 + ENT1) / 2;
+const mcCorn = { h: 0.3, proj: 0.16, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' } as BuildingSpec['cornice'];
 function mcalpinBase(): BuildingSpec {
-  const r = MC_BASE, faces: FaceSpec[] = r.slice(0, -1).map((a, i) => ({ a, b: r[i + 1], kind: 'street', bay: 4.6, margin: 0.907, shopBay: 4.2, hipA: true, hipB: true, doors: mcDoors[i] ?? [] }));
-  return { id: 'mcalpin_base', name: 'Hotel McAlpin, base', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(r), collapse: 'faces', seat: MC_BASE,
-    floors: [{ kind: 'shop', h: 4.7, mat: 'limestone_smooth', courseAbove: 0.3, trim: 'limestone_smooth' }, { kind: 'arched', h: 5.7, mat: 'limestone', w: 2.4, sill: 0.4, head: 5.0, trim: 'limestone_smooth', courseAbove: 0.3 }, { kind: 'single', h: 3.2, mat: 'limestone', w: 1.4, sill: 0.8, head: 2.65, trim: 'limestone_smooth', courseAbove: 0.35 }],
-    cornice: { h: 0.6, proj: 0.45, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, roofH: 14.2, roof: outward(MC_BASE), reveal: 0.34, tint: MC_TINT, faces, blades: [2], phase: 2 };
+  const r = MC_BASE, face = (i: number): FaceSpec => ({ a: r[i], b: r[i + 1], kind: 'street', shopBay: 4.2, margin: 0.907, hipA: true, hipB: true, doors: mcDoors[i] ?? [] });
+  const L = Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]), at = (s: number): P2 => [r[0][0] + ((r[1][0] - r[0][0]) * s) / L, r[0][1] + ((r[1][1] - r[0][1]) * s) / L], D = mcDoors[0];
+  const east: FaceSpec = { ...face(0), b: at(ENT0), hipB: false, shopEdges: [0, 1, 2, 3, 4, 5].map((i) => 0.907 + i * SHOP_W), doors: D.filter((d) => d.s < ENT0) };
+  const west: FaceSpec = { ...face(0), a: at(ENT1), hipA: false, shopEdges: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => 0.28 + i * SHOP_W), doors: D.filter((d) => d.s > ENT1).map((d) => ({ ...d, s: d.s - ENT1 })) };
+  return { id: 'mcalpin_base', name: 'Hotel McAlpin, shops', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(r), collapse: 'faces', seat: MC_BASE, floors: [{ kind: 'shop', h: 4.7, mat: 'limestone_smooth', trim: 'limestone_smooth' }], cornice: mcCorn, roofH: 5, reveal: 0.34, tint: MC_TINT, faces: [east, face(1), face(2), face(3), face(4), west], blades: [2], phase: 2 };
+}
+function mcalpinMid(): BuildingSpec {
+  const r = MC_BASE, faces: FaceSpec[] = r.slice(0, -1).map((a, i) => ({ a, b: r[i + 1], kind: 'street', bay: 4.6, margin: 0.907, hipA: true, hipB: true }));
+  return { id: 'mcalpin_mid', name: 'Hotel McAlpin, base', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(r), collapse: 'faces', seat: MC_BASE, lift: 4.7,
+    floors: [{ kind: 'arched', h: 5.7, mat: 'limestone', w: 2.4, sill: 0.4, head: 5.0, trim: 'limestone_smooth', courseAbove: 0.3 }, { kind: 'single', h: 3.2, mat: 'limestone', w: 1.4, sill: 0.8, head: 2.65, trim: 'limestone_smooth', courseAbove: 0.35 }],
+    cornice: { h: 0.6, proj: 0.45, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, roofH: 9.5, roof: outward(MC_BASE), reveal: 0.34, tint: MC_TINT, faces, blades: [], lit: [0.6, 0.35] };
 }
 /** the far version's own colors: the mean reflectance of the tinted sets */
 const FAR_STONE: V3 = [0.4, 0.37, 0.31], FAR_BRICK: V3 = [0.2, 0.1, 0.055];
@@ -166,7 +177,9 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       for (const s0 of [a, z - 0.24]) { k.box(M, s0, s0 + 0.24, 10.9, 11.5, 0.33, 0.57, ['top', 'bottom', 'back'], 0.95, 0.8); k.box(M, s0 + 0.02, s0 + 0.22, 10.3, 10.72, 0, 0.42, ['back', 'top'], 0.9, 0.6); }
       for (let g = 0; g < 7; g++) { const x = a + 0.42 + g * 0.243; k.box(M, x - 0.055, x + 0.055, 10.9, 11.5, 0.38, 0.5, ['top', 'bottom', 'back'], 0.85, 0.7); } }
   }
-  const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = 27.6; k.box('roofkit', c - 3.6, c + 3.6, 3.75, 4.35, 0, 3.4, ['back'], 1, 0.6); paint([0.42, 0.31, 0.13], 1); letters(k, 'roofkit', 'HOTEL MCALPIN', c, 3.88, 3.405, 0.34, 0.03, lod ? 2 : 0, 0.12); paint(null, 1);
+  const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); paint([0.09, 0.066, 0.04], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
+  if (lod < 2) for (let i = 0; i < 6; i++) for (const d of [0.9, 2.4]) { paint([1, 0.86, 0.6], 1); const s0 = c - 3.25 + i * 1.3; k.lathe('globe', [s0, 3.85, d], [0, -1, 0], [[0.13, 0], [0.12, 0.05], [0, 0.09]], 8, [false, false]); }
+  paint([0.42, 0.31, 0.13], 1); letters(k, 'roofkit', 'HOTEL MCALPIN', c, 3.98, 3.405, 0.34, 0.03, lod ? 2 : 0, 0.12); paint(null, 1);
 }
 
 // ---------------------------------------------------------------- the Marbridge building
@@ -182,6 +195,6 @@ function marbridge(): BuildingSpec {
 
 const kr = KP.slice(0, -1).map((a, i): BuildingSpec => ({ id: `krumpettes_${i}`, name: "Krumpette's", address: '1311 Broadway', gameId: 4380, bbox: bboxOf([a, KP[i + 1]]), collapse: 'faces', floors: [{ kind: 'single', h: 41 }], cornice: { h: 0, proj: 0 }, roofH: 42, reveal: 0.3, tint: { limestone_smooth: [0.9, 0.92, 0.96] }, seat: KP, ownSigns: true, faces: [{ a, b: KP[i + 1], kind: 'street' }], build: krumpettes(i), proxy: krumpettesShadow(i) }));
 const mcSigns: BuildingSpec = { id: 'mcalpin_signs', name: 'Hotel McAlpin, signs', address: '', gameId: 5652, bbox: bboxOf([MC_BASE[1], MC_BASE[2]]), collapse: 'faces', floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: 17, reveal: 0, seat: MC_BASE, faces: [], build: mcalpinSigns,
-  proxy: (k, oy, t) => { k.f = t.frameFor(MC_BASE[1], MC_BASE[2], oy).fr; k.box('shadow', 2.95, 3.45, 16.55, 43.95, 0.55, 2.65, []); k.f = t.frameFor(MC_BASE[0], MC_BASE[1], oy).fr; k.box('shadow', 24.05, 31.15, 3.8, 4.3, 0, 3.35, []); } };
-export const SQUARE: Record<string, BuildingSpec> = Object.fromEntries([...kr, mcalpinBase(), mcalpinShaft(), mcSigns, marbridge()].map((s) => [s.id, s]));
-export const SQUARE_GROUPS: Record<string, string[]> = { krumpettes_s: ['krumpettes_0', 'krumpettes_1'], krumpettes_e: ['krumpettes_2', 'krumpettes_3'], krumpettes_n: ['krumpettes_4', 'krumpettes_5', 'krumpettes_6'], mcalpin: ['mcalpin_base', 'mcalpin_signs'], mcalpin_shaft: ['mcalpin_shaft'], marbridge: ['marbridge'] };
+  proxy: (k, oy, t) => { k.f = t.frameFor(MC_BASE[1], MC_BASE[2], oy).fr; k.box('shadow', 2.95, 3.45, 16.55, 43.95, 0.55, 2.65, []); k.f = t.frameFor(MC_BASE[0], MC_BASE[1], oy).fr; k.box('shadow', ENTC - 3.85, ENTC + 3.85, 3.9, 4.4, 0, 3.35, []); } };
+export const SQUARE: Record<string, BuildingSpec> = Object.fromEntries([...kr, mcalpinBase(), mcalpinMid(), mcalpinShaft(), mcSigns, marbridge()].map((s) => [s.id, s]));
+export const SQUARE_GROUPS: Record<string, string[]> = { krumpettes_s: ['krumpettes_0', 'krumpettes_1'], krumpettes_e: ['krumpettes_2', 'krumpettes_3'], krumpettes_n: ['krumpettes_4', 'krumpettes_5', 'krumpettes_6'], mcalpin: ['mcalpin_base', 'mcalpin_mid', 'mcalpin_signs'], mcalpin_shaft: ['mcalpin_shaft'], marbridge: ['marbridge'] };

@@ -1,0 +1,69 @@
+/**
+ * The Hotel McAlpin's own entrance on W 34th St.: three pairs of bronze doors under a glazed transom, and the lobby behind them, really there
+ * (12 m wide on the plans, 9 m of it seen from the sidewalk): checkered marble, columns, a coffered ceiling, the desk with its key rack, a
+ * brass chandelier. Its light is baked at the vertices, like the show windows' (stage.ts). A design of our own: no photograph of the 1974
+ * lobby was found, only that it was marble with a coffered ceiling in 1912.
+ */
+import type { FacadeTools } from '../facade';
+import type { Kit, MatKey } from '../kit';
+import { heightAt, terrainLoaded } from '../../../shared/terrain';
+import { Stagecraft, type V3 } from '../stage';
+
+const BRONZE: V3 = [0.12, 0.085, 0.045], BRASS: V3 = [0.55, 0.38, 0.14], CREAM: V3 = [0.82, 0.63, 0.41], DARK: V3 = [0.09, 0.065, 0.05], WOOD: V3 = [0.24, 0.12, 0.06], RED: V3 = [0.34, 0.035, 0.03];
+
+/** `a`..`b` along the wall, the shop storey's height `top` */
+export function hotelEntrance(k: Kit, a: number, b: number, top: number, lod: 0 | 1 | 2, t: FacadeTools) {
+  const c = (a + b) / 2, M: MatKey = 'limestone_smooth', H = 3.7, D = -0.45, o0 = a + 0.75, o1 = b - 0.75, w = o1 - o0;
+  const ground = (s: number) => { if (!terrainLoaded()) return 0; const p = k.w(s, 0, 0.3); return Math.max(-0.7, Math.min(0.7, heightAt(p[0], p[2]) + 0.15 - p[1])); };
+  const y0 = ground(c) + 0.02;
+  k.resetState(); k.grime = 0.95;
+  // marble piers and lintel round the opening
+  k.box(M, a - 0.02, o0, -0.8, top, D, 0.1, ['back', 'bottom']); k.box(M, o1, b + 0.02, -0.8, top, D, 0.1, ['back', 'bottom']); k.box(M, o0, o1, H, top, D, 0.1, ['back', 'left', 'right'], 1, 0.5);
+  k.wall(M, o0, o1, -0.8, y0, 0.0); k.poly(M, [[o0, y0, D - 0.2], [o0, y0, 0], [o1, y0, 0], [o1, y0, D - 0.2]], [0, 1, 0], 0.8);
+  // the lobby
+  const B = -9.4, L0 = o0 - 1.6, L1 = o1 + 1.6, top2 = H + 0.35, F = D - 0.06, W = L1 - L0, st = new Stagecraft(k, { s0: L0, s1: L1, y0, y1: top2, d0: F, d1: B }), low = lod === 2;
+  st.fill = 0.5; for (const z of [-2.4, -5.0, -7.7]) for (const x of [-0.31, 0, 0.31]) st.spots.push({ p: [c + x * W, top2 + 0.6, z], to: [c + x * W, y0, z], e: x ? 3.4 : 5 });
+  st.spots.push({ p: [c, top2 - 0.3, -6.2], to: [c, y0 + 1.6, B], e: 5 });
+  const nx = low ? 6 : 14, nz = low ? 6 : 16;
+  st.sheet([L0, y0, F], [W, 0, 0], [0, 0, B - F], nx, nz, (u, v) => { const X = (u - 0.5) * W, run = Math.abs(X) < 1.1; return run ? RED : (Math.floor(u * nx) + Math.floor(v * nz)) % 2 ? [0.5, 0.46, 0.38] : [0.13, 0.12, 0.11]; });
+  const wall = (_u: number, v: number): V3 => (v < 0.3 ? WOOD : v < 0.36 ? [0.3, 0.2, 0.09] : CREAM);
+  st.sheet([L0, y0, B], [W, 0, 0], [0, top2 - y0, 0], low ? 4 : 10, low ? 4 : 12, wall); st.sheet([L0, y0, F], [0, 0, B - F], [0, top2 - y0, 0], low ? 3 : 7, low ? 4 : 12, wall); st.sheet([L1, y0, B], [0, 0, F - B], [0, top2 - y0, 0], low ? 3 : 7, low ? 4 : 12, wall);
+  // a coffered ceiling, lamplit from below: each coffer's field warm, the beams between them nearer the light
+  st.fill = 1.1; st.sheet([L0, top2, B], [W, 0, 0], [0, 0, F - B], low ? 4 : 7, low ? 4 : 7, [0.62, 0.48, 0.3]);
+  if (!low) for (let i = 1; i < 7; i++) { const z = B + ((F - B) * i) / 7, s = L0 + (W * i) / 7; st.block(L0, L1, top2 - 0.22, top2, z - 0.12, z + 0.12, [0.42, 0.35, 0.25]); st.face([[L0, top2 - 0.22, z - 0.12], [L1, top2 - 0.22, z - 0.12], [L1, top2 - 0.22, z + 0.12], [L0, top2 - 0.22, z + 0.12]], [0, -1, 0], [0.5, 0.42, 0.29]); st.face([[s - 0.1, top2 - 0.2, B], [s + 0.1, top2 - 0.2, B], [s + 0.1, top2 - 0.2, F], [s - 0.1, top2 - 0.2, F]], [0, -1, 0], [0.46, 0.38, 0.27]); }
+  st.fill = 0.5;
+  // four marble columns
+  const post = (s: number, z: number, r: number, c0: V3, y = y0, h = top2 - y0 - 0.2) => { if (!low) st.tube([[s, y, z], [s, y + 0.25, z], [s, y + 0.27, z], [s, y + h - 0.3, z], [s, y + h - 0.05, z], [s, y + h, z]], [r * 1.35, r * 1.35, r, r * 0.92, r * 1.4, r * 1.45], (_, j) => (j < 1 ? DARK : j > 2 ? [0.6, 0.44, 0.2] : c0), 10, { gloss: 0.05 }); else st.block(s - r, s + r, y, y + h, z - r, z + r, c0); };
+  for (const z of [-3.4, -6.6]) for (const x of [-1, 1]) post(c + x * W * 0.27, z, 0.24, [0.5, 0.36, 0.26]);
+  // the desk across the back, its marble top, the key rack behind, a clock over it
+  st.block(c - 2.9, c + 2.9, y0, y0 + 1.08, B + 0.9, B + 1.5, WOOD); st.block(c - 3.0, c + 3.0, y0 + 1.08, y0 + 1.14, B + 0.85, B + 1.58, [0.55, 0.5, 0.42], 0.04);
+  st.block(c - 2.3, c + 2.3, y0 + 1.2, y0 + 2.75, B, B + 0.16, [0.16, 0.08, 0.04]);
+  if (!low) {
+    for (let i = 0; i < 6; i++) st.block(c - 2.75 + i * 0.95, c - 2.05 + i * 0.95, y0 + 0.2, y0 + 0.92, B + 1.5, B + 1.53, [0.3, 0.16, 0.08]);
+    for (let r = 0; r < 7; r++) for (let q = 0; q < 22; q++) { const s = c - 2.2 + q * 0.2, y = y0 + 1.27 + r * 0.205, h = (q * 7 + r * 13) % 11; st.face([[s, y, B + 0.17], [s + 0.165, y, B + 0.17], [s + 0.165, y + 0.17, B + 0.17], [s, y + 0.17, B + 0.17]], [0, 0, 1], [0.05, 0.03, 0.02]); if (h < 5) st.face([[s + 0.03, y + 0.01, B + 0.18], [s + 0.11, y + 0.01, B + 0.18], [s + 0.12, y + 0.12, B + 0.18], [s + 0.04, y + 0.12, B + 0.18]], [0, 0, 1], h < 2 ? BRASS : [0.62, 0.58, 0.48]); }
+    const disc = (s: number, y: number, z: number, r: number, col: V3) => st.face(Array.from({ length: 16 }, (_, i): V3 => [s + r * Math.cos((i * Math.PI) / 8), y + r * Math.sin((i * Math.PI) / 8), z]), [0, 0, 1], col);
+    disc(c, y0 + 3.15, B + 0.05, 0.3, BRASS); disc(c, y0 + 3.15, B + 0.06, 0.25, [0.8, 0.76, 0.64]); st.face([[c - 0.012, y0 + 3.15, B + 0.07], [c + 0.012, y0 + 3.15, B + 0.07], [c + 0.012, y0 + 3.35, B + 0.07], [c - 0.012, y0 + 3.35, B + 0.07]], [0, 0, 1], DARK); st.face([[c, y0 + 3.135, B + 0.07], [c + 0.14, y0 + 3.135, B + 0.07], [c + 0.14, y0 + 3.165, B + 0.07], [c, y0 + 3.165, B + 0.07]], [0, 0, 1], DARK);
+    // two armchairs and an ash stand each side of the runner
+    for (const x of [-1, 1]) for (const z of [-4.4, -5.6]) { const s = c + x * W * 0.36, q = 0.36, col: V3 = [0.32, 0.13, 0.07]; st.block(s - q, s + q, y0 + 0.12, y0 + 0.44, z - 0.34, z + 0.34, col); st.block(s - q, s + q, y0 + 0.4, y0 + 0.92, z - 0.42, z - 0.24, col); for (const e of [-1, 1]) st.block(s + e * q - 0.08, s + e * q + 0.08, y0 + 0.12, y0 + 0.64, z - 0.36, z + 0.34, col); }
+    // potted palms by the front columns
+    for (const x of [-1, 1]) { const s = c + x * W * 0.4, z = -2.2; st.tube([[s, y0, z], [s, y0 + 0.45, z], [s, y0 + 0.5, z], [s, y0 + 0.5, z]], [0.17, 0.25, 0.26, 0], BRASS, 10, { gloss: 0.05 });
+      for (let i = 0; i < 11; i++) { const g = i * 2.4, l = 0.55 + (i % 3) * 0.16, r = 1.0 + (i % 4) * 0.17, X = Math.cos(g), Z = Math.sin(g) * 0.7, p = (v: number, e: number): V3 => [s + X * l * v + e * Z * 0.09, y0 + 0.5 + r * Math.sin(v * 2.3) * 1.05, z + Z * l * v - e * X * 0.09]; st.surf(2, 5, (u, v) => p(v, (u * 2 - 1) * Math.sin(Math.PI * (0.12 + v * 0.88))), [0.07, 0.15, 0.045], { both: true }); } }
+    // the chandelier: a brass ring of twelve lit globes
+    const cy = top2 - 1.0, cz = -4.6; k.resetState(); st.tube([[c, top2, cz], [c, cy, cz]], [0.02, 0.02], BRASS, 5);
+    for (let i = 0; i < 12; i++) { const g = (i * Math.PI) / 6, s = c + 0.7 * Math.cos(g), z = cz + 0.7 * Math.sin(g), g2 = g + Math.PI / 6; st.tube([[s, cy, z], [c + 0.7 * Math.cos(g2), cy, cz + 0.7 * Math.sin(g2)]], [0.025, 0.025], [0.9, 0.62, 0.24], 5); k.rgb = null; k.col = [1.35, 1.12, 0.74]; k.lathe('globe', [s, cy + 0.02, z], [0, 1, 0], [[0.02, 0], [0.09, 0.08], [0.09, 0.14], [0, 0.22]], 7, [false, false]); k.col = null; }
+  }
+  // the front: bronze posts, a transom, three pairs of doors with push bars, plate glass
+  const d = D, TR = y0 + 2.45, n = 5, pw = w / n; k.resetState(); k.col = BRONZE;
+  if (low) { k.box('roofkit', o0, o1, TR, TR + 0.12, d, d + 0.08, ['back']); for (let i = 0; i <= n; i++) k.box('roofkit', o0 + i * pw - 0.05, o0 + i * pw + 0.05, y0, H, d, d + 0.08, ['back']); k.resetState(); return; }
+  k.box('roofkit', o0, o1, TR, TR + 0.14, d - 0.05, d + 0.08, ['left', 'right']); k.box('roofkit', o0, o1, H - 0.12, H, d - 0.05, d + 0.08, ['left', 'right', 'top']);
+  for (let i = 0; i <= n; i++) { const s = o0 + i * pw; k.box('roofkit', Math.max(o0, s - 0.05), Math.min(o1, s + 0.05), y0, H, d - 0.05, d + 0.08, ['bottom', 'top']); }
+  for (let i = 0; i < n; i++) {
+    const s0 = o0 + i * pw + 0.05, s1 = o0 + (i + 1) * pw - 0.05, m = (s0 + s1) / 2; k.col = BRONZE;
+    if (i > 0 && i < n - 1) for (const [p, q, e] of [[s0, m - 0.006, 1], [m + 0.006, s1, -1]]) { // a pair of leaves
+      k.box('roofkit', p, q, y0 + 0.01, y0 + 0.28, d - 0.02, d + 0.03, ['bottom']); k.box('roofkit', p, q, TR - 0.1, TR, d - 0.02, d + 0.03, ['top']); for (const [u, v] of [[p, p + 0.075], [q - 0.075, q]]) k.box('roofkit', u, v, y0 + 0.28, TR - 0.1, d - 0.02, d + 0.03, ['top', 'bottom']);
+      k.col = BRASS; k.bar('roofkit', [p + 0.06, y0 + 1.05, d + 0.08], [q - 0.06, y0 + 1.05, d + 0.08], 0.035); const h = e > 0 ? q - 0.04 : p + 0.04; k.bar('roofkit', [h, y0 + 0.95, d + 0.07], [h, y0 + 1.4, d + 0.07], 0.03); k.col = BRONZE; }
+    else k.box('roofkit', s0, s1, y0, y0 + 0.45, d - 0.02, d + 0.05, ['bottom', 'left', 'right']);
+    for (const [y, z] of [[y0, TR + 0.02], [TR + 0.12, H - 0.1]]) { k.col = null; k.rgb = t.shopRGB(true, 0.37, (s1 - s0) / 2, 13, z - y); k.uvMap = (s, v) => [s - m, v - y]; k.wall('clearglass', s0 - 0.02, s1 + 0.02, y, z, d); k.rgb = null; k.uvMap = null; }
+  }
+  k.resetState();
+}
