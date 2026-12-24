@@ -11,7 +11,7 @@ index dbcc18802..cd0d0d9d0 100644
    const storeActiveLead = () => { const a = party.active; a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
    registerSection<WeatherSave | null>({ name: 'weather', version: 1, migrations: {}, empty: () => null });
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index 1b4bc4f34..39e3ff075 100644
+index 1b4bc4f34..5871e045b 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
 @@ -69,7 +69,7 @@ export function heroCuts(): HeroCut[] {
@@ -60,7 +60,15 @@ index 1b4bc4f34..39e3ff075 100644
      if (cam) this.updateNear(cam);
      for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.nearReady ? 32 : 0) | (h.mileShown ? 64 : 0) | (h.behind ? 128 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
      this.showMerged();
-@@ -491,6 +500,7 @@ export class ExteriorHeroes {
+@@ -484,13 +493,14 @@ export class ExteriorHeroes {
+   }
+ 
+   private async onResult(r: HeroResult) {
+-    if (!r.ok) { console.warn('exteriors hero', r.id, r.error); this.stats.failed++; const h = this.heroes.get(r.id); if (h && !r.detail) h.building = false; return; } // (a failed close-up leaves LOD1 standing)
++    if (!r.ok) { console.warn('exteriors hero', r.id, r.part ?? '', r.error); this.stats.failed++; const h = this.heroes.get(r.id); if (h && !r.detail && !r.part) h.building = false; return; } // (a failed close-up leaves LOD1 standing; a failed far version or floodlight is not the building itself)
+     if (r.kind === 'road') {
+       this.road = await this.meshes('exteriors_road', r.arrays, true);
+       this.host.parent.add(this.road);
        loadReport.mark(`exteriors road dressing: ${r.stats.tris} tris, ${this.road.children.length} draws, ${r.stats.ms} ms in the worker`);
        return;
      }
@@ -90,10 +98,10 @@ index fd7fa0e57..43dc0c801 100644
    mesh.props = cutNear(cutMesh(mesh.props, detailRects).m, outlines, 1.2); // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
    mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched
 diff --git a/src/world/heroWorker.ts b/src/world/heroWorker.ts
-index 5b559dd0a..35cc09e63 100644
+index 5b559dd0a..fc995b8df 100644
 --- a/src/world/heroWorker.ts
 +++ b/src/world/heroWorker.ts
-@@ -15,13 +15,13 @@ import { loadTerrain, heightAt } from '../shared/terrain';
+@@ -15,14 +15,14 @@ import { loadTerrain, heightAt } from '../shared/terrain';
  import { heroBaseY } from './heroBase';
  
  export type HeroJob =
@@ -105,10 +113,12 @@ index 5b559dd0a..35cc09e63 100644
  export interface HeroCast { stand?: CastArrays; iron?: CastArrays; near?: CastArrays }
  export type HeroResult =
 -  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; mile?: Partial<Record<MatKey, Arrays>>; cast?: HeroCast; stats: { tris: number; ms: number; oy?: number } }
+-  | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; error: string };
 +  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; part?: 'distant' | 'flood'; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; mile?: Partial<Record<MatKey, Arrays>>; cast?: HeroCast; stats: { tris: number; ms: number; oy?: number } }
-   | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; error: string };
++  | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; part?: 'distant' | 'flood'; error: string };
  
  function merge(parts: Partial<Record<MatKey, Arrays>>[]): Partial<Record<MatKey, Arrays>> {
+   const out: Partial<Record<MatKey, Arrays>> = {};
 @@ -45,7 +45,7 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
        const ids = HERO_GROUPS[job.id] ?? [job.id];
        oy = heroBaseY(HERO_BUILDINGS[ids[0]]); // a group shares one base (the penthouse sits on the tower's roof via spec.base)
@@ -118,7 +128,7 @@ index 5b559dd0a..35cc09e63 100644
          bays: (f: number) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } },
        }).kit.finish());
        const parts = build(job.lod, !!job.cast);
-@@ -75,7 +75,7 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
+@@ -75,9 +75,9 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
      for (const a of Object.values(arrays) as Arrays[]) tris += a.index.length / 3;
      for (const a of [...Object.values(arrays), ...Object.values(far ?? {}), ...Object.values(mile ?? {})] as Arrays[]) { bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
      for (const c of Object.values(cast ?? {}) as (CastArrays | undefined)[]) if (c) bufs.push(c.position.buffer as ArrayBuffer, c.index.buffer as ArrayBuffer);
@@ -126,7 +136,10 @@ index 5b559dd0a..35cc09e63 100644
 +    const msg: HeroResult = { ok: true, kind: job.kind, id, part: job.kind === 'hero' ? job.part : undefined, detail: job.kind === 'hero' && job.detail, arrays, far, mile, cast, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
      (self as unknown as Worker).postMessage(msg, bufs);
    } catch (e) {
-     (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, error: String(e) } satisfies HeroResult);
+-    (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, error: String(e) } satisfies HeroResult);
++    (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, part: job.kind === 'hero' ? job.part : undefined, error: String(e) } satisfies HeroResult);
+   }
+ };
 diff --git a/tests/heroCut.test.ts b/tests/heroCut.test.ts
 index 33a2b36e8..ca1f9c03c 100644
 --- a/tests/heroCut.test.ts
