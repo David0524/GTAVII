@@ -144,6 +144,26 @@ and feet. **Cause:** one noise threshold for every object (`src/world/exteriors/
 
 59% of the picture is pure black, and the lawn has no detail at all. Someone standing there would see paths and trunks.
 
+## Daytime light numbers, settled
+
+Measured on integration 867c1bf6, 13:00, clear, `?look=hdr&gi=1`, High, WebGL2, one frozen street, the same pixels in every picture.
+Values are brightness of 255 on screen. Lift is the shade lift, adaptation the most the eye may open in sunshine.
+
+| | target | lift 0.7, +1 stop (before) | **lift 0.7, +0.3** | lift 0.35, +0.3 | lift 0, +0.3 |
+|---|---|---|---|---|---|
+| sunlit asphalt, W 23rd | 110-140 | 140 | **129** | 129 | 129 |
+| sunlit asphalt, Broadway | 110-140 | 125 | **125** | 124 | 124 |
+| sunlit sidewalk, Fifth / Broadway / W 31st / 23rd | 180-200 | 180 / 176 / 179 / 204 | **180 / 176 / 179 / 196** | same | same |
+| sidewalk in shade, W 23rd | 50-70 | 70 | **63** | 59 | 55 |
+| paving under trees, park | 50-70 | 34 | **32** | 27 | 21 |
+
+**The set: shade lift 0.7 (knee 0.03) day and night, adaptation at most +0.3 stops in sunshine, noon exposure x1.8 at high sun, sun 1.5.**
+Patch for the adaptation: [day-adaptation.patch](patches/day-adaptation.patch). It leaves cloud at the old 1.6 stops; that was not measured.
+Shade under trees is still about half as bright as it should be. That is missing in the baked light, not in the lift. My Fifth Avenue view had no
+measurable patch of sunlit asphalt, so the 162 reported there by the streets chat is explained but not re-measured.
+
+![columns as in the table](day_levels.jpg)
+
 ## Second step for the HDR look: night and bloom
 
 Patch: [night-lift-bloom.patch](patches/night-lift-bloom.patch), on top of integration's light step b19252a1.
