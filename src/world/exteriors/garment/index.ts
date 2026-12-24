@@ -54,7 +54,9 @@ function withStory(f0: RowFront): RowFront {
     return mine.length ? [q[0], q[1], q[2], q[3], [...(f0.id === BEAUTY.id ? [] : q[4].filter((d) => !mine.some((m) => Math.abs(m.s - d[0]) < 2.6))), ...mine.map((m) => [+m.s.toFixed(2), m.w, 0])]] : q; }) as RowFront['faces'] };
 }
 /** freight entrances for sim's racks and trucks, level with the sidewalk; tools/exteriors/garment_bays.ts writes content/exteriors/loading_bays.json from this list */
-export interface LoadingBay { id: string; gameId: number; x: number; z: number; yaw: number; width: number; floor: number; building: string; quiet?: string }
+/** the doors sim's racks use, standing open (sim, Dec 24) */
+const OPEN = new Set(['bay_3163_1', 'bay_3163_2', 'bay_1406_1', 'bay_2221_1', 'bay_2377_1', 'bay_1489_1', 'bay_2693_1', 'bay_1190_2', 'bay_1190_3', 'bay_1896_1']);
+export interface LoadingBay { open?: boolean; id: string; gameId: number; x: number; z: number; yaw: number; width: number; floor: number; building: string; quiet?: string }
 export const LOADING_BAYS: LoadingBay[] = [];
 /** crosstown lofts that get none: story fronts whose doors are still being settled, and houses too narrow */
 const NO_FREIGHT = new Set([2842, 2029, 507, 2652, 1711]);
@@ -67,7 +69,7 @@ function freight(id: number, parts: BuildingSpec[], address: string) {
     const e = shopEdges(f, L), free = e.slice(0, -1).map((_, i) => i).filter((i) => e[i + 1] - e[i] > 2.9 && !(f.doors ?? []).some((d) => d.s > e[i] - 0.4 && d.s < e[i + 1] + 0.4) && i > 0 && i < e.length - 2 || (i === 0 && f === p.faces[p.faces.length - 1] && !(f.doors ?? []).some((d) => d.s < e[1] + 0.4)));
     // away from the avenue's corner; a long front has two side by side where it can
     const nearAv = (i: number) => { const x = f.a[0] + t[0] * (e[i] + e[i + 1]) / 2; return Math.min(Math.abs(x + 607), Math.abs(x + 881)); }, pick = free.sort((i, j) => nearAv(j) - nearAv(i)).slice(0, L > 40 ? 2 : 1); if (FREIGHT_AT[id]) pick.splice(0, 9, ...FREIGHT_AT[id]); if (!pick.length) continue;
-    f.freight = pick; for (const i of pick) { const s = (e[i] + e[i + 1]) / 2, nx = -t[1], nz = t[0]; LOADING_BAYS.push({ id: `bay_${id}_${LOADING_BAYS.filter((q) => q.gameId === id).length + 1}`, gameId: id, x: +(f.a[0] + t[0] * s).toFixed(2), z: +(f.a[1] + t[1] * s).toFixed(2), yaw: +Math.atan2(-nx, -nz).toFixed(4), width: +(e[i + 1] - e[i] - 0.55).toFixed(2), floor: 0, building: address }); }
+    f.freight = pick; for (const i of pick) { const s = (e[i] + e[i + 1]) / 2, nx = -t[1], nz = t[0]; LOADING_BAYS.push({ id: `bay_${id}_${LOADING_BAYS.filter((q) => q.gameId === id).length + 1}`, gameId: id, x: +(f.a[0] + t[0] * s).toFixed(2), z: +(f.a[1] + t[1] * s).toFixed(2), yaw: +Math.atan2(-nx, -nz).toFixed(4), width: +(e[i + 1] - e[i] - 0.55).toFixed(2), floor: 0, building: address }); const last = LOADING_BAYS[LOADING_BAYS.length - 1]; if (OPEN.has(last.id)) { last.open = true; f.freightOpen = [...(f.freightOpen ?? []), i]; } }
   }
 }
 /** no pier in front of a story door: the one in its way moves aside */

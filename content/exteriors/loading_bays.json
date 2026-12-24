@@ -436,6 +436,7 @@
    "width": 3.64,
    "floor": 0,
    "building": "498 7 AVENUE",
+   "open": true,
    "clear": 4
   },
   {
@@ -504,6 +505,7 @@
    "width": 3.78,
    "floor": 0,
    "building": "500 7 AVENUE",
+   "open": true,
    "clear": 4
   },
   {
@@ -515,6 +517,7 @@
    "width": 3.78,
    "floor": 0,
    "building": "500 7 AVENUE",
+   "open": true,
    "clear": 4
   },
   {
@@ -582,6 +585,7 @@
    "width": 3.87,
    "floor": 0,
    "building": "247 WEST 37 STREET",
+   "open": true,
    "clear": 4
   },
   {
@@ -593,6 +597,7 @@
    "width": 3.87,
    "floor": 0,
    "building": "247 WEST 37 STREET",
+   "open": true,
    "clear": 4
   },
   {
@@ -604,6 +609,7 @@
    "width": 3.11,
    "floor": 0,
    "building": "241 WEST 37 STREET",
+   "open": true,
    "clear": 4
   },
   {
@@ -615,6 +621,7 @@
    "width": 3.06,
    "floor": 0,
    "building": "237 WEST 37 STREET",
+   "open": true,
    "clear": 4
   },
   {
@@ -626,6 +633,7 @@
    "width": 3.65,
    "floor": 0,
    "building": "225 WEST 37 STREET",
+   "open": true,
    "clear": 4
   },
   {
@@ -637,6 +645,7 @@
    "width": 3.94,
    "floor": 0,
    "building": "252 WEST 37 STREET",
+   "open": true,
    "clear": 4
   },
   {
@@ -659,6 +668,7 @@
    "width": 3.43,
    "floor": 0,
    "building": "226 WEST 37 STREET",
+   "open": true,
    "clear": 2.3,
    "blockedBy": "meter"
   },
