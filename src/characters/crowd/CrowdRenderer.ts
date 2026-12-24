@@ -990,7 +990,7 @@ export class CrowdRenderer {
       const i = idx(st.prone && st.oneShot.action === 'fall_down' ? 'fall_run' : VENDOR_ONE_SHOTS[st.oneShot.action].crowd);
       if (i >= 0) { if (i !== st.clip) st.clip = i; st.phase = Math.min(0.999, (this.clock - st.oneShot.start) / T.clips[i].cycle); return i; }
     } else if (st.oneShot) st.oneShot = null;
-    const va = st.hold ? { crowd: HOLD_CROWD[st.hold], near: st.hold } : a.id === this.pusher && a.speed > 0.15 && !/^down|get_?up|stumble/i.test(a.state) ? { crowd: 'push', near: 'push_rack' } : stateAction(T.kind, a);
+    const va = st.hold ? { crowd: HOLD_CROWD[st.hold], near: st.hold } : stateAction(T.kind, a);  // (this.pusher walks: the baked 'push' bends a man double, as if at a stalled car)
     if (va?.crowd && idx(va.crowd) >= 0) name = onTheirFront(va.crowd, st.prone);
     else if (a.speed > 0.15 && !/sit|lean|cower/.test(s)) {
       name = a.speed < 1.05 ? 'walk_slow' : a.speed < 1.55 ? 'walk' : a.speed < 2.4 ? 'walk_brisk' : a.speed < 4.8 ? 'run' : 'sprint';
