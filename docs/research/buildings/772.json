@@ -31,12 +31,14 @@
    {
     "what": "El Quijote, Spanish restaurant, west of the entrance",
     "year": "since 1955, still there",
-    "source": "Wikipedia; National Register form 2026 (photo of 1964)"
+    "source": "Wikipedia; National Register form 2026 (photo of 1964)",
+    "game": "LA QUIJADA (narrative)"
    },
    {
     "what": "Vacuum cleaner repair shop in one ground-floor space",
     "year": "not dated",
-    "source": "National Register form 2026, photo caption"
+    "source": "National Register form 2026, photo caption",
+    "game": "VACUUM CLEANERS REPAIRED (narrative)"
    }
   ],
   "changes": "Between the 1920s plate and 1974: the neon sign (1949); shop fronts altered in mid-century. After 1974: brick and balconies repaired 1990 and 2011-22; shop fronts 216-220 rebuilt; sign letters replaced 2024. The form's authors compared the front with the city's 1966 photographs and found it much the same.",
@@ -93,5 +95,485 @@
   ],
   "verdict": "wrong front",
   "verdictWhy": "Right place, height and depth, but the game draws a flat beige slab with even windows, no balconies, gables, chimneys, roof or sign."
+ },
+ {
+  "lot": {
+   "1974": "1-772-47",
+   "today": "1-772-47"
+  },
+  "gameId": 1212,
+  "address": "204 West 23rd Street / Seventh Avenue, SW corner",
+  "name": null,
+  "built": 1920,
+  "demolished": null,
+  "heightM": 25.3,
+  "heightSource": "city footprint data",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shops, offices",
+  "front": {
+   "material": "Pale stone or terra cotta blocks, horizontal joints, sooty",
+   "layout": "On W 23rd three storeys: a high ground floor under a wide pointed (ogee) arch with a sign in it, a storey of large square-headed windows between broad piers, a flat cornice with a parapet"
+  },
+  "sides": "Free corner at Seventh Avenue; the avenue side is not in the picture.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 47",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height before 2015: about 14 m by the photo, to be measured",
+   "The Seventh Avenue side",
+   "Date of the pointed arch",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a six-storey office front of 25.3 m; the photo shows three high storeys. The surveyed 25.3 m is today's (altered 2015)."
+ },
+ {
+  "lot": {
+   "1974": "1-772-52",
+   "today": "1-772-52"
+  },
+  "gameId": 713,
+  "address": "206 West 23rd Street",
+  "name": null,
+  "built": 1920,
+  "demolished": null,
+  "heightM": 17.9,
+  "heightSource": "city footprint data",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shop or restaurant",
+  "front": {
+   "material": "Upper wall covered with plain light panels, no windows",
+   "layout": "A blank box over an open ground floor with a deep flat canopy and a shield-shaped sign on a bracket"
+  },
+  "sides": "Low; the side of No. 208 shows above it.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 52",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "What stood behind the panels, and whether they were up in 1974: not known",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a five-storey tenement; the photo shows a blank two- or three-storey front, lower than the surveyed 17.9 m."
+ },
+ {
+  "lot": {
+   "1974": "1-772-56",
+   "today": "1-772-56"
+  },
+  "gameId": 2676,
+  "address": "208-214 West 23rd Street",
+  "name": null,
+  "built": 1927,
+  "demolished": null,
+  "heightM": 60.6,
+  "heightSource": "city footprint data",
+  "storeys": 18,
+  "footprint": null,
+  "use": "Apartments or hotel over shops; an older five-storey building in the same photo at its east side",
+  "front": {
+   "material": "Buff brick over a pale stone base (2022 and 2025 photographs of the hotel next door)",
+   "layout": "Even rows of paired windows; stone panels with figures over the entrance; setbacks at the top, a dark corner shaft"
+  },
+  "sides": "East side open over No. 206 with a painted or bare wall.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 56",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The 1980s photo is filed as No. 214 but shows a dark five-storey loft with wide window bands: which lot is it?",
+   "Marquee in 1974",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a red-brown loft with wide windows; the real one is a buff brick tower with pairs of narrow windows.",
+  "photosNote": "Also at the left edge of the National Register form's pictures of 2025 and the 1920s (see lot 64)"
+ },
+ {
+  "lot": {
+   "1974": "1-772-66",
+   "today": "1-772-66"
+  },
+  "gameId": 2123,
+  "address": "236-238 West 23rd Street",
+  "name": null,
+  "built": 1920,
+  "demolished": null,
+  "heightM": 18.5,
+  "heightSource": "city footprint data",
+  "storeys": 1,
+  "footprint": null,
+  "use": "Synagogue in a former church",
+  "front": {
+   "material": "Cream-painted stucco or stone",
+   "layout": "Three parts: a middle gable with one tall round-headed window over the door, lower wings with battlements and a narrow round-headed window each; small segment-headed windows at the foot"
+  },
+  "sides": "Lower than both neighbors: the hotel's side wall shows above.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 66",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Paint color in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a gray four-storey block with even windows.",
+  "photosNote": "Also in the National Register form's pictures: gable and pinnacles in the 1920s plate, the same cream front in 2022 and 2025. So before and after agree."
+ },
+ {
+  "lot": {
+   "1974": "1-772-67",
+   "today": "1-772-67"
+  },
+  "gameId": 800,
+  "address": "240-242 West 23rd Street",
+  "name": null,
+  "built": 1920,
+  "demolished": null,
+  "heightM": 28.9,
+  "heightSource": "city footprint data",
+  "storeys": 8,
+  "footprint": null,
+  "use": "Lofts over a shop",
+  "front": {
+   "material": "Dark front, probably cast iron and brick, painted dark (gray-green in 2022 and 2025)",
+   "layout": "Eight storeys, three bays of coupled wide sash per storey between slim piers, a band under every storey, small finials on the parapet, no cornice in the 1980s"
+  },
+  "sides": "East wall bare over the synagogue, brick and stucco.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 67",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Which storeys are iron",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height and storeys right; the game's front has two-window bays and heavy fire escapes."
+ },
+ {
+  "lot": {
+   "1974": "1-772-69",
+   "today": "1-772-69"
+  },
+  "gameId": 1231,
+  "address": "244-246 West 23rd Street",
+  "name": null,
+  "built": 1900,
+  "demolished": null,
+  "heightM": 28.6,
+  "heightSource": "city footprint data",
+  "storeys": 7,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "material": "Brick with pale terra cotta or stone dressing",
+   "layout": "Four bays. Storey 2 a full-width showroom floor under a cornice; 3 and 4 square-headed pairs; 5 under round arches, a pale band; 6 square; 7 a row of round arches; a deep plain metal cornice"
+  },
+  "sides": "Higher than No. 248.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 69",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Brick color",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has a nine-storey tenement: storeys too many, no arches."
+ },
+ {
+  "lot": {
+   "1974": "1-772-71",
+   "today": "1-772-71"
+  },
+  "gameId": 1730,
+  "address": "248 West 23rd Street",
+  "name": null,
+  "built": 1920,
+  "demolished": null,
+  "heightM": 26.1,
+  "heightSource": "city footprint data",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Lofts over a shop",
+  "front": {
+   "material": "Iron and glass front, painted pale",
+   "layout": "Six storeys, one wide window band a storey; fire escape over the whole width with ladders falling to the right; metal cornice"
+  },
+  "sides": "West wall bare above No. 250, plastered pale.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 71",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Paint in 1974",
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has eight storeys and a plain tenement front."
+ },
+ {
+  "lot": {
+   "1974": "1-772-72",
+   "today": "1-772-72"
+  },
+  "gameId": 4094,
+  "address": "250-252 West 23rd Street",
+  "name": null,
+  "built": 1948,
+  "demolished": 2025,
+  "heightM": 18.3,
+  "heightSource": "city footprint data",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Hall or bank: a windowless front with one great opening",
+  "front": {
+   "material": "Smooth gray stone or concrete panels",
+   "layout": "A flat wall without cornice; right of the middle one tall recessed opening with a glazed wall in it, a small framed sign at the left"
+  },
+  "sides": "Lower than No. 248.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 72",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use in 1974: not known",
+   "Records say altered 1973: is this front of that year?"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has an invented five-storey tenement (stand-in)."
+ },
+ {
+  "lot": {
+   "1974": "1-772-74",
+   "today": "1-772-74"
+  },
+  "gameId": 4110,
+  "address": "254 West 23rd Street",
+  "name": null,
+  "built": 1920,
+  "demolished": 2025,
+  "heightM": 14.3,
+  "heightSource": "city footprint data",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop below, rooms above",
+  "front": {
+   "material": "Brown brick, stone hoods, cream-painted showroom storey",
+   "layout": "Three bays; storeys 3 and 4 sash windows under bracketed hoods, dark metal cornice; storey 2 one wide window of five panes in a cream frame"
+  },
+  "sides": "Party walls.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 74",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Year: the hoods look like the 1860s or 70s, records say 1920"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has an invented one-storey shop (stand-in)."
+ },
+ {
+  "lot": {
+   "1974": "1-772-75",
+   "today": "1-772-75"
+  },
+  "gameId": 4108,
+  "address": "256-262 West 23rd Street",
+  "name": null,
+  "built": 1900,
+  "demolished": 2025,
+  "heightM": 20.0,
+  "heightSource": "city footprint data",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Row of old houses joined behind shops and a showroom floor",
+  "front": {
+   "material": "Gray-painted brick",
+   "layout": "Two parts, the west one a little higher: three storeys of single windows in uneven widths, some boarded, no cornice; under them a dark continuous showroom storey and shop fronts"
+  },
+  "sides": "The lot reaches through to W 22nd.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 75",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "How many of the shops were open in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a cast-iron loft."
+ },
+ {
+  "lot": {
+   "1974": "1-772-79",
+   "today": "1-772-79"
+  },
+  "gameId": 2625,
+  "address": "264 West 23rd Street",
+  "name": null,
+  "built": 1910,
+  "demolished": null,
+  "heightM": 18.2,
+  "heightSource": "city footprint data",
+  "storeys": 5,
+  "footprint": null,
+  "use": "House over a shop",
+  "front": {
+   "material": "Gray-painted brick or brownstone",
+   "layout": "Three bays, five storeys, segment-headed windows with small sills, flat metal cornice; shop with a red signboard in the 1980s, house door at the left"
+  },
+  "sides": "Party walls.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0079.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 79",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Storeys and height right; the game's windows and cornice are a guess."
+ },
+ {
+  "lot": {
+   "1974": "1-772-80",
+   "today": "1-772-80"
+  },
+  "gameId": 95,
+  "address": "266 West 23rd Street",
+  "name": null,
+  "built": 1920,
+  "demolished": null,
+  "heightM": 16.5,
+  "heightSource": "city footprint data",
+  "storeys": 5,
+  "footprint": null,
+  "use": "House over two shop storeys",
+  "front": {
+   "material": "White-painted brick",
+   "layout": "Three bays of square-headed sash on storeys 3 to 5, a wide four-part window on storey 2, a heavy dark metal cornice"
+  },
+  "sides": "West wall against No. 254 Eighth Avenue, rough dark brick.",
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0080.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 80",
+    "date": "1983-88",
+    "shows": "The W 23rd Street front, small and dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Storeys right; no showroom window, wrong color."
  }
 ]
