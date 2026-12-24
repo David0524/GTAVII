@@ -1,0 +1,974 @@
+[
+ {
+  "lot": {
+   "1974": "1-789-1",
+   "today": "1-789-1"
+  },
+  "gameId": 586,
+  "address": "600-604 Eighth Avenue, corner of W 39th",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 12 (counted roughly; city record 12)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "eighthAvenue": "Tan-gray masonry loft: two to three story base with large openings and a cornice; above it, windows in upright rows between piers; flat top with a small parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1989.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "A 12-floor loft in both.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-4",
+   "today": "1-789-4"
+  },
+  "gameId": 497,
+  "address": "606 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5 (counted in the photo)",
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "eighthAvenue": "Pale painted tenement, about four windows wide, front fire escape down the middle, a cornice with a row of round ornaments."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1989.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 floors, pale, about 4 windows a floor. The game draws 4 floors, 2 bays, dark brick (fire escape agrees).",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-5",
+   "today": "1-789-5"
+  },
+  "gameId": 3021,
+  "address": "608 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 (counted in the photo)",
+  "footprint": null,
+  "use": "Old house over a pawn or loan shop",
+  "front": {
+   "eighthAvenue": "Dark red brick, three plain windows a floor with pale sills and lintels, flat parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The 1980s loan shop sign is not dated to 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 4 floors of red brick, 3 windows a floor. The game draws 3 floors, 2 bays.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-7",
+   "today": "1-789-7"
+  },
+  "gameId": 2548,
+  "address": "269-271 West 39th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5 (counted in the photo; city record 7)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west39th": "White-clad front with two wide ribbon windows on each floor, a stepped parapet carrying a name."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Front in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The 1980s front is white with ribbon windows, against the game's 6-floor brick house with a fire escape. The city record shows work in 2007 and a building of 1927, and the date of the white cladding is unknown.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-9",
+   "today": "1-789-9"
+  },
+  "gameId": 2094,
+  "address": "257-267 West 39th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west39th": "Wide dark loft with close piers and many grouped windows, a taller base; in deep shadow in the photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "Too dark to judge. Game: 16 floors with setbacks; city record 16.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-14",
+   "today": "1-789-14"
+  },
+  "gameId": 640,
+  "address": "251-255 West 39th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "17 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west39th": "Loft with pale stone piers framing wide bays, a tall base of large openings."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 14",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Colour of the upper wall"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Setback loft of the right height (game 18 levels, city record 17).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-21",
+   "today": "1-789-21"
+  },
+  "gameId": 1978,
+  "address": "231-249 West 39th Street",
+  "name": null,
+  "built": "1911 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west39th": "Very wide loft with continuous piers and grouped windows, dark in the photo, two-story base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1989.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 21",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "Too dark to judge. Game: 12 floors, 15 bays; city record 12.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-27",
+   "today": "1-789-27"
+  },
+  "gameId": 1403,
+  "address": "225-229 West 39th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west39th": "Loft with continuous upright piers and dark spandrels, grouped windows, a framed base with a tall entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1990.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 27",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "A 12-floor loft in both.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-30",
+   "today": "1-789-30"
+  },
+  "gameId": 484,
+  "address": "205-219 West 39th Street",
+  "name": "Gilbert Building (1922 caption)",
+  "built": "about 1922 (OldNYC caption: newly erected)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photos)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west39th": "Tall loft with a pale base of three to four floors, a shaft of narrow upright piers and windows, setbacks at the top. In the 1980s photo it is in deep shadow."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 30",
+    "date": "1983-88",
+    "shows": "Dark, from below",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712576f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712576f-a",
+    "date": "about 1922",
+    "shows": "The new building at W 39th, with St. Chrysostom's Chapel still at the Seventh Avenue corner",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "A setback loft of about 16 floors in both.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-789-36",
+   "today": "1-789-36"
+  },
+  "gameId": 2840,
+  "address": "548-550 Seventh Avenue, corner of W 39th",
+  "name": null,
+  "built": "1924 (city tax record; a 1922 caption says the chapel on the site was shortly to be replaced)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "23 (1922 caption announces a 23-story loft; city record 23; not counted)",
+  "footprint": null,
+  "use": "Showrooms and lofts over shops",
+  "front": {
+   "seventhAvenue": "Pale tan-gray setback building: stone base of about four floors with a cornice; a tall shaft of regular windows between slim piers; near the top a row of round-arched windows under an ornamented cornice, then setbacks.",
+   "west39th": "Same design."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 36",
+    "date": "1983-88",
+    "shows": "Corner and both fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709779f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709779f-a",
+    "date": "1930",
+    "shows": "Seventh Avenue from 40th looking south, the arcaded stepped top in the right foreground",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "The 1930 identification is by position"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height fits (game 24 floors). The game paints floors 4 to 16 near black; the real front is pale, with arched windows near the top.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-789-40",
+   "today": "1-789-40"
+  },
+  "gameId": 1770,
+  "address": "552-554 Seventh Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "6 (counted in the photo; city record 7)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "seventhAvenue": "Plain pale masonry loft, five windows across on each upper floor, a belt course over the second floor, shallow cornice, two shop fronts. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1983.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 40",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 6 floors, pale, 5 windows a floor, no fire escape. The game draws 5 floors of dark brick with a fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-42",
+   "today": "1-789-42"
+  },
+  "gameId": 960,
+  "address": "556 Seventh Avenue",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 (counted in the photo)",
+  "footprint": null,
+  "use": "Shops",
+  "front": {
+   "seventhAvenue": "Small modern white-panelled commercial front with dark windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Altered 1976 (city record); the white panel front in the 1980s photo is taken to date from then.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 42",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Front in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The city record shows the front altered in 1976, so the 1980s photo is not evidence for 1974. The game draws 3 floors of brick.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-789-43",
+   "today": "1-789-43"
+  },
+  "gameId": 545,
+  "address": "558 Seventh Avenue, corner of W 40th",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 (counted in the photo)",
+  "footprint": null,
+  "use": "Shops with offices or signs above",
+  "front": {
+   "seventhAvenue": "Low corner block: two upper floors as ribbons of windows between pale bands and thin posts, billboards on the roof and sides, shops below.",
+   "west40th": "The long side with the same window bands."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 43",
+    "date": "1983-88",
+    "shows": "Corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Signs and front in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Three floors in both. The game draws separate windows in plain terracotta; the real block has continuous window bands in a pale frame and large signs.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-44",
+   "today": "1-789-44"
+  },
+  "gameId": 956,
+  "address": "202 West 40th Street",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 15 (counted roughly; city record 15)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west40th": "Narrow tan setback tower on a pale base: upright piers, small windows, round-arched windows on upper floors, stepped crown."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1982.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712684f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712684f-a",
+    "date": "about 1924",
+    "shows": "South side of W 40th from No. 252 to No. 200",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Narrow tall loft in both (game 14 floors).",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-789-52",
+   "today": "1-789-52"
+  },
+  "gameId": 944,
+  "address": "218-232 West 40th Street",
+  "name": null,
+  "built": "1923 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west40th": "Loft with a two-story base, continuous piers and grouped windows, setbacks and small gables at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1985.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 52",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712684f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712684f-a",
+    "date": "about 1924",
+    "shows": "South side of W 40th from No. 252 to No. 200",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Setback loft of the right height (game 13 floors, city record 12).",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-789-60",
+   "today": "1-789-60"
+  },
+  "gameId": 2763,
+  "address": "236-238 West 40th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 (counted in the photo)",
+  "footprint": null,
+  "use": "Old commercial house",
+  "front": {
+   "west40th": "Pale brick, a fine old front: three tall round-arched windows on the second floor, six small arched windows on the third, a heavy bracketed cornice; dark shop front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1961.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 60",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Three floors in both. The game draws 4 plain windows a floor under a parapet; the real front has arched windows and a bracketed cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-62",
+   "today": "1-789-62"
+  },
+  "gameId": 1016,
+  "address": "240-248 West 40th Street",
+  "name": "Printing Press Building (1924 caption)",
+  "built": "between 1920 and about 1924 (OldNYC caption)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 14 (counted roughly; city record 12)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west40th": "Wide loft with a tall framed base of two to three floors, upright piers and grouped windows, stepped top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712684f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712684f-a",
+    "date": "about 1924",
+    "shows": "South side of W 40th from No. 252 to No. 200",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Setback loft of about 14 floors in both.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-789-67",
+   "today": "1-789-67"
+  },
+  "gameId": 842,
+  "address": "250 West 40th Street",
+  "name": null,
+  "built": "about 1924 (OldNYC caption: new)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "14 (1924 caption; city record 14; not counted)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west40th": "Narrow tall tan brick loft rising well above its neighbours, windows in rows, stepped crown."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712684f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712684f-a",
+    "date": "about 1924",
+    "shows": "South side of W 40th from No. 252 to No. 200",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "The 1980s frame takes in several buildings; match by height and position"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Tall narrow loft in both (game 13 floors).",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-789-69",
+   "today": "1-789-69"
+  },
+  "gameId": "371, 372",
+  "address": "252-262 West 40th Street",
+  "name": null,
+  "built": "not known (the lot's year is today's hotel)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 4 (counted in the 1924 photo and the 1980s photos)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west40th": "Low row of pale loft fronts, wide grouped windows between flat piers, heavy projecting cornice, shops with signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 69",
+    "date": "1983-88",
+    "shows": "Along the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 67",
+    "date": "1983-88",
+    "shows": "Foreground right: the low pale loft next to No. 250",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712684f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "712684f-a",
+    "date": "about 1924",
+    "shows": "South side of W 40th from No. 252 to No. 200",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Exact lot division in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: about 4 floors of pale lofts with wide windows and a cornice. The game draws a 7-floor house and a 5-floor brick tenement with a fire escape.",
+  "grade": 2,
+  "visibility": 0.015
+ },
+ {
+  "lot": {
+   "1974": "1-789-75",
+   "today": "1-789-75"
+  },
+  "gameId": 992,
+  "address": "264-268 West 40th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "20 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west40th": "Tall gray-tan setback tower with continuous upright piers and many windows, stepping back to a crown."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1989.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Tall setback tower in both (game 20 levels, city record 20).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-78",
+   "today": "1-789-78"
+  },
+  "gameId": 1711,
+  "address": "618 Eighth Avenue, corner of W 40th",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5 (counted in the photo)",
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "eighthAvenue": "Red brick corner tenement with a dark bracketed cornice and fire escape.",
+   "west40th": "Long side of the same red brick with stone trim and a second fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 78",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 floors. The game draws 4 floors of dark brick, though fire escapes and cornice agree.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-79",
+   "today": "1-789-79"
+  },
+  "gameId": 64,
+  "address": "612-616 Eighth Avenue",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 (counted in the photo)",
+  "footprint": null,
+  "use": "Shops with two floors of business rooms",
+  "front": {
+   "eighthAvenue": "Wide pale terracotta or brick front, three big window bays on two upper floors, a decorated parapet, fire escape in the middle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs in the 1980s photo are not dated to 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0079.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 79",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 8.4 m here, without a front of its own yet. Real: three stories, about 11 to 12 m: pale brick, three very wide windows a floor, a band of carved ornament at the top, a fire escape in the middle.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-789-82",
+   "today": "1-789-82"
+  },
+  "gameId": 26,
+  "address": "610 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 (counted in the photo)",
+  "footprint": null,
+  "use": "Bar with rooms above",
+  "front": {
+   "eighthAvenue": "Narrow front with green panels and two window groups on each upper floor, a large bar sign across the top and an upright BAR sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The 1980s sign reads O'Donnell's Bar, Emerald; not dated to 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00789/0082.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 789 lot 82",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether this bar was there in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 3 floors. The game draws 2 floors of painted brick.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

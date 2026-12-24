@@ -4,7 +4,7 @@
    "1974": "1-1013-34",
    "today": "1-1013-29"
   },
-  "gameId": "416, 417",
+  "gameId": 416,
   "address": "592-594 Seventh Avenue, just south of W 42nd",
   "name": null,
   "built": null,
@@ -36,7 +36,7 @@
    "Name and year"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game has two plain blocks of 3 and 5 floors from W 41st to the corner. Real: a slim tower of about 11 stories stood just south of the low corner.",
+  "verdictWhy": "The map has one plain block of 15.2 m from the corner down to W 42nd's back lots. Real: a slim tower of about 11 stories stood just south of the low corner.",
   "grade": 1,
   "visibility": 0.076,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -388,7 +388,7 @@
    "1974": "1-1013-42",
    "today": "1-1013-42"
   },
-  "gameId": "5125, 5126, 5127",
+  "gameId": "5125, 5126, 5127, 5128",
   "address": "220 West 42nd Street",
   "name": "Candler Building",
   "built": "1912-13",
@@ -446,12 +446,10 @@
    }
   ],
   "confidence": "A",
-  "openQuestions": [
-   "Height in meters: take the city's survey figure for today's building, which is the same shaft"
-  ],
-  "verdict": "wrong front",
-  "verdictWhy": "The game stops at 60.6 m and 15 floors; the city record has 25 and the photos show the tower far above its neighbors. The arches at the foot are missing.",
-  "grade": 2,
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Height fits: the map's tower reaches 103.9 m. Check that the row of two-story round arches at the foot is there.",
+  "grade": 3,
   "visibility": null
  },
  {
@@ -571,7 +569,7 @@
    "1974": "1-1013-49",
    "today": "1-1013-12"
   },
-  "gameId": null,
+  "gameId": 796,
   "address": "234 West 42nd Street",
   "name": "Liberty Theater",
   "built": "1904",
@@ -637,10 +635,10 @@
   ],
   "confidence": "A",
   "openQuestions": [],
-  "verdict": "missing",
-  "verdictWhy": "The game has no house for it between the Pharaoh (226) and the Gilded Lyre (236).",
+  "verdict": "wrong building",
+  "verdictWhy": "No house of its own: the Pharaoh (796) runs from 9 m west of the Candler to the Gilded Lyre and covers it.",
   "grade": 1,
-  "visibility": null
+  "visibility": 0.059
  },
  {
   "lot": {
@@ -770,7 +768,7 @@
    "1974": "1-1013-55",
    "today": "1-1013-12"
   },
-  "gameId": null,
+  "gameId": 794,
   "address": "250-252 West 42nd Street",
   "name": null,
   "built": null,
@@ -808,10 +806,10 @@
   "openQuestions": [
    "Shops in 1974"
   ],
-  "verdict": "missing",
-  "verdictWhy": "The game runs its 11-story loft (794) right up to the Anco. Real: a two-story gap in the row.",
+  "verdict": "wrong building",
+  "verdictWhy": "Covered by the west end of the 46.7 m loft (794). Real: a two-story gap in the row.",
   "grade": 1,
-  "visibility": null
+  "visibility": 0.078
  },
  {
   "lot": {

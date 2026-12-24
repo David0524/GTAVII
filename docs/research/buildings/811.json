@@ -74,7 +74,7 @@
    "1974": "1-811-9",
    "today": "1-811-9"
   },
-  "gameId": null,
+  "gameId": 1996,
   "address": "155 West 35th Street",
   "name": null,
   "built": "1920 (city tax record, not checked)",
@@ -104,9 +104,9 @@
   "openQuestions": [
    "Height of what stood here; only the door and signs show"
   ],
-  "verdict": "missing",
-  "verdictWhy": "The game has nothing in this narrow gap between the Arsenal Building and 147.",
-  "grade": 1,
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 3.8 m here, without a front of its own yet. One story fits.",
+  "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },

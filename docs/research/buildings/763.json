@@ -885,7 +885,7 @@
    "1974": "1-763-21 (tax lot in the 1980s photo)",
    "today": "1-763-7502"
   },
-  "gameId": null,
+  "gameId": 227,
   "address": "325-327 West 39th Street",
   "name": null,
   "built": null,
@@ -915,9 +915,9 @@
   "openQuestions": [
    "Old lot 21 is matched to today's condominium lot by address and position"
   ],
-  "verdict": "missing",
-  "verdictWhy": "The game has a gap between row2 and sb1778 where this loft stood.",
-  "grade": 1,
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 47.5 m here, without a front of its own yet. Height fits a dark loft of 12 floors or more.",
+  "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
@@ -1046,7 +1046,7 @@
    "1974": "1-763-34",
    "today": "1-763-34"
   },
-  "gameId": null,
+  "gameId": 1344,
   "address": "601-607 Eighth Avenue, corner of W 39th",
   "name": null,
   "built": "1935 (city tax record, not checked)",
@@ -1076,9 +1076,9 @@
   "openQuestions": [
    "Check the game at this spot before adding"
   ],
-  "verdict": "missing",
-  "verdictWhy": "No building found in the game dump on this stretch of Eighth Avenue between W 39th and W 40th. Real: a 2 story corner building of shops.",
-  "grade": 1,
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 8.0 m here, without a front of its own yet. Height fits. Needs: one unbroken band of white framed windows under a dark plain wall, shops below, round the corner.",
+  "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
@@ -1087,7 +1087,7 @@
    "1974": "1-763-38",
    "today": "1-763-38"
   },
-  "gameId": null,
+  "gameId": 2631,
   "address": "611 Eighth Avenue",
   "name": null,
   "built": "1940 (city tax record, not checked)",
@@ -1117,9 +1117,9 @@
   "openQuestions": [
    "Which shop was there in 1974"
   ],
-  "verdict": "missing",
-  "verdictWhy": "No building found in the game dump on this stretch of Eighth Avenue between W 39th and W 40th. Real: a low one story store.",
-  "grade": 1,
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 6.7 m here, without a front of its own yet. Height fits. Needs: an open shop under one big sign wall.",
+  "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
@@ -1128,7 +1128,7 @@
    "1974": "1-763-42",
    "today": "1-763-42"
   },
-  "gameId": null,
+  "gameId": 2653,
   "address": "613-617 Eighth Avenue, corner of W 40th",
   "name": null,
   "built": "1952 (city tax record, not checked)",
@@ -1158,9 +1158,9 @@
   "openQuestions": [
    "Which shops were there in 1974"
   ],
-  "verdict": "missing",
-  "verdictWhy": "No building found in the game dump on this stretch of Eighth Avenue between W 39th and W 40th. Real: a 2 story corner building.",
-  "grade": 1,
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 8.7 m here, without a front of its own yet. Height fits. Needs: a pale front with wide dark windows between thin posts, shops below.",
+  "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
@@ -1365,7 +1365,7 @@
    "1974": "1-763-49",
    "today": "1-763-49"
   },
-  "gameId": null,
+  "gameId": 2251,
   "address": "314-324 West 40th Street",
   "name": null,
   "built": "1947 (city tax record, not checked)",
@@ -1393,11 +1393,11 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [],
-  "verdict": "missing",
-  "verdictWhy": "No game building found on this W 40th front. Real: a 5 story brick building about 45 m wide.",
-  "grade": 1,
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 27.7 m here, without a front of its own yet. Real: five stories, about 20 m, with bands of factory windows, blank west wall.",
+  "grade": 2,
   "visibility": null,
-  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
  },
  {
   "lot": {
@@ -1525,7 +1525,7 @@
    "1974": "1-763-65",
    "today": "1-763-65"
   },
-  "gameId": null,
+  "gameId": 3809,
   "address": "342-344 West 40th Street",
   "name": null,
   "built": null,
@@ -1553,10 +1553,10 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [],
-  "verdict": "missing",
-  "verdictWhy": "No game building found at this spot (row1431 and row1430 lie to the west). Real: a 6 story loft.",
-  "grade": 1,
-  "visibility": null,
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 4.7 m here, without a front of its own yet. Real: a six-story loft.",
+  "grade": 2,
+  "visibility": 0.003,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
