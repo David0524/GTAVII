@@ -29,7 +29,9 @@ await withServer(async (base) => {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, acceptDownloads: true });
   const page = await ctx.newPage();
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(`${base}/?title=0&quality=high&cine=${id}`);
+  // the scene's own clock (?time=HH:MM from the script): nothing else sets it outside a mission
+  const sceneTime = (() => { try { return (JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', id + '.json'), 'utf8')) as { time?: string }).time; } catch { return undefined; } })();
+  await page.goto(`${base}/?title=0&quality=high&cine=${id}${sceneTime ? `&time=${sceneTime}` : ''}`);
   await page.waitForFunction(() => (window as any).__CINE?.scene, null, { timeout: 240_000 });
   await page.evaluate((i) => { try { localStorage.removeItem(`t74.cine.${i}`); } catch { /* */ } }, id);
   await page.evaluate(() => (window as any).__T74.whenIdle());

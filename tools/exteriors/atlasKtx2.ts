@@ -19,7 +19,7 @@ const TMP = path.join(ROOT, 'tools/exteriors/scratch'); fs.mkdirSync(TMP, { recu
 const force = process.argv.includes('--force');
 /** name → codec */
 const ATLASES: Record<string, 'uastc' | 'etc1s'> = {
-  signs2: 'uastc', propsigns: 'uastc', fascia: 'uastc', winsigns: 'uastc', neon: 'uastc', upperletters: 'uastc', lettering: 'uastc',
+  signs2: 'uastc', wallads: 'uastc', propsigns: 'uastc', fascia: 'uastc', winsigns: 'uastc', neon: 'uastc', upperletters: 'uastc', lettering: 'uastc',
   subwaygraf: 'etc1s', papers: 'etc1s',
 };
 const TIERS = [512, 1024];

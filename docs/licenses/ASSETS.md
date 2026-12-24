@@ -136,6 +136,7 @@ Each file was converted to greyscale, resized to 512² and re-encoded as JPEG (q
 | leather_r.jpg | Leather026 | Roughness | CC0 1.0 | vinyl and seat roughness |
 | metal_r.jpg | [Metal009](https://ambientcg.com/view?id=Metal009) | Roughness | CC0 1.0 | chrome wear in the roughness |
 | grime.jpg | [SurfaceImperfections003](https://ambientcg.com/view?id=SurfaceImperfections003) | Color | CC0 1.0 | dirt and rain-streak mask on paint and glass |
+| rust.jpg (also tex2k/) | [PaintedMetal008](https://ambientcg.com/view?id=PaintedMetal008) | Displacement (2K-JPG) | CC0 1.0 | rust chip field: the chips (relief below the paint) as a signed distance, 0.5 on the edge, plus the scan's pitting; added 2026-12-17 (licence re-checked at https://docs.ambientcg.com/license/) |
 
 Optional credit (CC0 needs none): "Created using Rubber004, Leather026, Metal009 and
 SurfaceImperfections003 from ambientCG.com, licensed under CC0 1.0 Universal."
@@ -216,6 +217,7 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | MakeHuman community clothes, women's everyday kits (2026-12-03): Toigo (MRT) `toigo_basic_tucked_t-shirt`, `toigo_wool_pants`, `toigo_long_full_skirt`, `toigo_fisherman_sweater` | CC0 | each .mhclo header "# author MRT / # license CC0" (read 2026-12-03). Rejected by the build's licence gate: `elvs_ruffle_sleeve_peasant_blouse_1` ("# license CC-by", no version) | `mh_women_top_slacks`, `mh_women_top_skirt`, `mh_women_knit_slacks` (tools/characters/mhg_specs.json) |
 | MakeHuman community clothes, women's jacket + skirt (2026-12-03): Toigo (MRT) `toigo_female_suit` (suits01: jacket, blouse, pencil skirt, cameo brooch) | CC0 | .mhclo header "# author MRT / # license CC0" (read 2026-12-03) | `mh_women_jacket_skirt`, `mh_women_knit_jacket_skirt` (tools/characters/mhg_specs.json) |
 | Microsoft Rocketbox mocap (Assets/Animations, `all_animations_max_motextr_static`) | MIT | same repo LICENSE.md; notice in `public/characters/rbg/LICENSE-Rocketbox.md` | ambient clips `rb_*` in `public/characters/anims.bin` (tools/characters/build-anims.ts), adult clips only |
+| Salon portrait prints (`public/textures/interiors/salon/portraits.webp`) | MIT (derived from Microsoft Rocketbox) | derived work: renders of eight Rocketbox pool heads, graded as faded 1974 prints by `tools/interiors/salon_prints.py`; same notice, `public/characters/rb/LICENSE-Rocketbox.md` | framed prints in the beauty salons. Heads: Female_Adult_01, 04, 05, 13, 14, 17, Female_Party_01, Male_Adult_04 (none worn by a named character) |
 
 ### Approved to adopt (passes the gate)
 

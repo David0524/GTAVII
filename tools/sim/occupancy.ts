@@ -46,6 +46,16 @@ export function runOccupancyTest(seed = 1974, log = console.log): { fail: string
     return { O, views: O.views, maxShown, overlap, served };
   };
 
+  { // the Feld loft's sewing floor (interiors 0eb50053): most machines worked in the day, nobody at night, the story's people left to the story, the cap kept on phones
+    const HRS: [string, string] = ['08:00', '17:30'], slots: OccSlot[] = [];
+    for (let i = 0; i < 23; i++) slots.push({ id: `w${i}`, role: 'garment_worker', x: (i % 8) * 1.3, y: 0, z: Math.floor(i / 8) * 2.75, yaw: 0, pose: 'sit', seat: 0.5, hours: HRS, tag: 'sewing' } as OccSlot);
+    for (const [k, role] of ['cutter', 'presser', 'sam_feld', 'carmen_machine', 'dwayne_freight'].entries()) slots.push({ id: role, role, x: 14, y: 0, z: k * 2, yaw: 0, ...(k < 2 ? { hours: HRS } : {}) } as OccSlot);
+    const n = (hh: string, tier: OccTier) => { const O = new InteriorOccupancy(seed); O.tier = tier; O.show('interior.feld_loft', slots, [{ x: 16, z: 0 }]); for (let t = 0; t < 20; t += 0.5) O.update(0.5, at(hh) + t / 60, MON, null); return O.views; };
+    const day = n('11:00', 'high'), sew = day.filter((v) => v.role === 'garment_worker').length, low = n('11:00', 'low').length, late = n('21:00', 'high').length;
+    report['feld_loft'] = { sewing: sew, day: day.length, low, late };
+    check(sew >= 16 && sew <= 23 && day.some((v) => v.role === 'cutter') && day.some((v) => v.role === 'presser') && !day.some((v) => /feld|carmen|dwayne/.test(v.role)) && low <= OCC_BUDGET.low && late === 0, `feld loft: ${JSON.stringify(report['feld_loft'])}`);
+  }
+
   for (const id of Object.keys(FIX)) {
     const slots = FIX[id].slots, prio1 = slots.filter((s) => s.prio === 1 && isPersonRole(s.role));
     for (const tier of ['low', 'high'] as OccTier[]) for (const [hh, wd] of [['04:00', MON], ['12:30', FRI], ['20:30', MON]] as [string, number][]) {
@@ -110,6 +120,27 @@ export function runOccupancyTest(seed = 1974, log = console.log): { fail: string
     check(!r.views.some((v) => /odessa|hollis/.test(v.role)), 'corwin: a story resident filled'); }
   log('occupancy', JSON.stringify(report));
   if (fail.length) log('occupancy FAIL', fail.slice(0, 20));
+  // ordinary shops, lobbies, halls (fixtures/unit_slots.json: two of each kind and the rooms with one-off roles, interiors 9d8b0f4c on): the staff are at
+  // their posts in opening hours, nobody there out of them, no story character given a stand-in, roots exactly as laid
+  { const U: { kind: string; id: string; slots: OccSlot[] }[] = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/unit_slots.json'), 'utf8'));
+    for (const r of ['nick_desk', 'eleni_desk', 'augustus_kitt', 'resident_nick', 'gus', 'bartender_rita', 'bondsman', 'carmen_table', 'carmen_guest', 'carmen_visitor', 'carmen_stove']) check(!isPersonRole(r), `story character ${r} filled by a stand-in`);
+    for (const r of ['counterman', 'beautician', 'customer_counter', 'waitress', 'priest']) check(isPersonRole(r), `${r}: never filled`);
+    const POST = /^(counterman|beautician|waitress|desk_clerk|salesman|cashier|concession|cobbler|tailor|attendant|rack_man|cigar_stand|doorman|starter|dispatcher|mutuel_clerk|token_clerk|lobby_desk|cutter|receiving_clerk|priest|speaker|shopkeeper|barber|bartender)$/;
+    const sum: Record<string, number> = {};
+    for (const [hh, wd] of [['04:00', MON], ['08:30', 0], ['10:00', 0], ['12:30', FRI], ['20:30', MON]] as [string, number][]) for (const tier of ['low', 'high'] as OccTier[]) for (const u of U) {
+      const O = new InteriorOccupancy(seed); O.tier = tier; O.show(u.id, u.slots, []);
+      const c = u.slots.reduce((m, q) => [m[0] + q.x / u.slots.length, m[1] + q.z / u.slots.length], [0, 0]);
+      for (let t = 0; t < 10; t += 0.5) O.update(0.5, at(hh) + t / 60, wd, { x: c[0], y: u.slots[0].y + 1.6, z: c[1] - 3, dx: 0, dz: 1 });
+      const V = O.views, key = `${u.kind} ${u.id} ${tier} ${hh}`;
+      if (tier === 'high') sum[`${wd === 0 ? 'Sun ' : ''}${hh}`] = (sum[`${wd === 0 ? 'Sun ' : ''}${hh}`] ?? 0) + V.length;
+      check(V.length <= OCC_BUDGET[tier], `${key}: over budget`);
+      for (const q of u.slots) if (POST.test(q.role)) { const on = inHours(hoursOf(q), at(hh)), there = V.some((v) => v.slot === q.id); check(on === there, `${key}: ${q.role} ${there ? 'there out of hours' : 'missing'}`); }
+      for (const v of V) { const q = u.slots.find((w) => w.id === v.slot)!; check(v.x === q.x && v.y === q.y && v.z === q.z && v.seat === q.seat, `${key}: ${v.role} moved off its slot`); check(isPersonRole(v.role) && !CHILD_WORDS.test(v.archetype), `${key}: ${v.role} filled`); }
+      for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) if (Math.abs(V[i].y - V[j].y) < 1 && Math.hypot(V[i].x - V[j].x, V[i].z - V[j].z) < 0.35) check(false, `${key}: ${V[i].role} inside ${V[j].role}`);
+    }
+    { const roof = U.find((u) => u.slots.some((q) => q.role === 'sunbather')); let dry = 0, wet = 0; if (roof) for (let sd = 0; sd < 12; sd++) for (const rain of [false, true]) { const O = new InteriorOccupancy(seed + sd); O.tier = 'high'; O.wet = rain; O.show(roof.id, roof.slots, []); O.update(0.5, at('13:00'), 0, { x: roof.slots[0].x, y: roof.slots[0].y, z: roof.slots[0].z }); const n = O.views.filter((v) => v.role === 'sunbather').length; if (rain) wet += n; else dry += n; }
+      check(dry > 0 && wet === 0, `sunbathers: ${dry} on dry days, ${wet} in the rain`); }
+    report[`people in ${U.length} ordinary units`] = sum; }
   return { fail, report };
 }
 

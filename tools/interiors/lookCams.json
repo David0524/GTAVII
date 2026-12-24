@@ -1,0 +1,6 @@
+[
+  { "name": "lobby_in", "at": [2.1, 1.65, 1.5], "yaw": 4, "pitch": -5 },
+  { "name": "lobby_out", "at": [2.7, 1.65, 11.9], "yaw": 186, "pitch": -5 },
+  { "name": "hall11", "at": [4.4, 46.99, 11.85], "yaw": 270, "pitch": -5 },
+  { "name": "teddy", "at": [-4.5, 37.95, 4.1], "yaw": 214, "pitch": -14 }
+]

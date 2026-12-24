@@ -6,6 +6,7 @@
 import { readChunk } from '../shared/chunkFormat';
 import { buildInterior, buildInteriorDeferred, transferables, type BuildRequest, type LightmapJob } from './build';
 import type { Lightmap } from './bake';
+import { applyRoomLight, hasRoomLight } from './roomLight';
 
 export interface WorkerReq { seq: number; req: Omit<BuildRequest, 'ring'>; chunkUrl: string | null }
 export type WorkerRes = { seq: number; ok: true; built: ReturnType<typeof buildInterior>; ms: number } | { seq: number; ok: false; error: string }
@@ -27,12 +28,22 @@ function footprints(url: string, i: number, j: number) {
   return p;
 }
 
+/** the traced light of a story room (roomLight.ts), next to the chunks; null when it cannot be had */
+async function roomLight(chunkUrl: string, id: string): Promise<ArrayBuffer | null> {
+  try { const r = await fetch(new URL(`../interiors/light/${id}.bin.gz`, chunkUrl)); if (!r.ok || !r.body) return null; const a = await r.arrayBuffer(), h = new Uint8Array(a, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : a; } catch { return null; }   // (a server may have unpacked it already)
+}
+
 self.onmessage = async (ev: MessageEvent<WorkerReq>) => {
   const { seq, req, chunkUrl } = ev.data;
   try {
     const t0 = performance.now();
     let ring: number[] | null = null;
     if (chunkUrl) { const m = /(-?\d+)_(-?\d+)\.bin/.exec(chunkUrl)!; ring = (await footprints(chunkUrl, +m[1], +m[2])).get(req.building.id) ?? null; }
+    if (chunkUrl && hasRoomLight(req.unit.id, req.quality)) {
+      const file = await roomLight(chunkUrl, req.unit.id), built = file ? buildInterior({ ...req, ring, noBake: true, charts: true }) : null;
+      if (built && applyRoomLight(built, file!)) { for (const c of built.cells) delete c.opaque.charts; (self as unknown as Worker).postMessage({ seq, ok: true, built, ms: performance.now() - t0 } satisfies WorkerRes, transferables(built) as Transferable[]); return; }
+      console.warn('interior light failed: stale or missing file for', req.unit.id);
+    }
     const { built, job } = req.deferLightmap ? buildInteriorDeferred({ ...req, ring }) : { built: buildInterior({ ...req, ring }), job: null };
     const msg: WorkerRes = { seq, ok: true, built, ms: performance.now() - t0 };
     (self as unknown as Worker).postMessage(msg, transferables(built) as Transferable[]);

@@ -33,17 +33,24 @@ export function ambulanceSpan(u: UnitRec): [number, number] | null {
   return (right ? s0 > dt + dw / 2 + 2.0 : s1 < dt - dw / 2 - 2.0) ? [s0, s1] : null;
 }
 
+/** story rooms that are shops: display windows either side of the door, like any shop */
+export const SHOP_HEROES = new Set(['interior.seoul_star', 'interior.kafeneio', 'interior.lucky_quarter']);
 const HERO_WINDOWS: Record<string, { sill: number; w: number; gap: number }> = {
   'interior.station_house_desk': { sill: 0.95, w: 1.2, gap: 1.0 },
   'interior.bank_branch': { sill: 0.8, w: 1.5, gap: 0.9 },
 };
+/** Street doors wider than the unit door's record: the arena's 8th Ave entrance (exteriors builds doors, canopy and lettering to this size) */
+export const HERO_DOORS: Record<string, { w: number; h: number; transom: [number, number] }> = { 'interior.velvet_moon_lobby': { w: 1.6, h: 2.25, transom: [2.33, 2.7] }, 'interior.penn_station_concourse': { w: 3.6, h: 2.6, transom: [2.68, 3.1] } };
 export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpening[] {
   const sl = sliceUnit(u); if (sl) return sliceOpenings(sl, groundCeiling(fh));
   const H = groundCeiling(fh), era = unitEra(u, year);
   const dt = u.door.t, dw = u.door.w, recess = u.door.recess;
   const winTop = Math.min(H - 0.35, 2.9);
   const out: FacadeOpening[] = [];
-  if (isCoreKind(u.kind) || u.kind === 'pool_hall' || u.kind === 'gym' || u.kind === 'cinema_lobby' || u.kind === 'hero') {
+  if (isCoreKind(u.kind) || u.kind === 'pool_hall' || u.kind === 'gym' || u.kind === 'cinema_lobby' || (u.kind === 'hero' && !SHOP_HEROES.has(u.id))) {
+    // Grand Central, 42nd St: three pairs of bronze doors 4.2 m apart, each under its grille (exteriors' terminal.ts leaves these bays open)
+    if (u.id === 'interior.grand_central_concourse') return [0, -4.2, 4.2].flatMap((q): FacadeOpening[] => [{ s0: dt + q - 1.5, s1: dt + q + 1.5, y0: 0, y1: 2.5, kind: 'door' }, { s0: dt + q - 1.5, s1: dt + q + 1.5, y0: 2.62, y1: 3.6, kind: 'transom' }]);
+    const big = HERO_DOORS[u.id]; if (big) return [{ s0: dt - big.w / 2, s1: dt + big.w / 2, y0: 0, y1: big.h, kind: 'door' }, { s0: dt - big.w / 2, s1: dt + big.w / 2, y0: big.transom[0], y1: big.transom[1], kind: 'transom' }];
     const wide = u.kind === 'garage';
     out.push({ s0: dt - dw / 2, s1: dt + dw / 2, y0: 0, y1: wide ? 3.6 : DOOR_H, kind: 'door' });
     if (!wide && winTop - DOOR_H > 0.4) out.push({ s0: dt - dw / 2, s1: dt + dw / 2, y0: DOOR_H + 0.08, y1: winTop, kind: 'transom' });
@@ -73,8 +80,8 @@ export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpen
 /** Madison Square slice units (slice.ts): glass in every bay between the exteriors' piers (0.55 m wide, a 0.55 m bulkhead),
  *  the door centred in its bay with a transom over it and glass either side when the bay leaves room. */
 function sliceOpenings(sl: NonNullable<ReturnType<typeof sliceUnit>>, H: number): FacadeOpening[] {
-  const e = bayEdges(sl.face), out: FacadeOpening[] = [], top = Math.min(H - 0.3, 3.6), PIER = 0.275;
-  const dh = sl.doorW > 1.2 ? 2.6 : 2.3, d0 = sl.doorS - sl.doorW / 2, d1 = sl.doorS + sl.doorW / 2;
+  const e = bayEdges(sl.face), out: FacadeOpening[] = [], top = Math.min(H - 0.3, sl.face.head ?? 3.6), PIER = 0.275;
+  const dh = sl.face.doorH ?? (sl.doorW > 1.2 ? 2.6 : 2.3), d0 = sl.doorS - sl.doorW / 2, d1 = sl.doorS + sl.doorW / 2;
   for (let i = Math.max(0, sl.def.from); i <= Math.min(e.length - 2, sl.def.to); i++) {
     const q0 = +(sl.s1 - e[i + 1] + PIER).toFixed(3), q1 = +(sl.s1 - e[i] - PIER).toFixed(3);
     if (i === sl.def.door) {
@@ -84,5 +91,6 @@ function sliceOpenings(sl: NonNullable<ReturnType<typeof sliceUnit>>, H: number)
       if (q1 - d1 - 0.12 >= 0.6) out.push({ s0: d1 + 0.12, s1: q1, y0: 0.55, y1: top, kind: 'window' });
     } else out.push({ s0: q0, s1: q1, y0: 0.55, y1: top, kind: 'window' });
   }
-  return out.sort((p, q) => p.s0 - q.s0);
+  const W = sl.s1 - sl.s0; if (sl.def.span) for (const o of out) if (o.kind === 'window') { o.s0 = Math.max(o.s0, 0.25); o.s1 = Math.min(o.s1, W - 0.25); }   // a neighbor's hall took a little of the bay
+  return out.filter((o) => o.s1 - o.s0 > 0.3).sort((p, q) => p.s0 - q.s0);
 }

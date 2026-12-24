@@ -14,7 +14,7 @@
 import { hyp } from './geom';
 import { SpotKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
-import { pedDensity } from './state';
+import { pedDensity, stairDrawn, stairUsable } from './state';
 
 /** Trunk lines by the avenue their stations sit under (editable; narrative verifies 1974 service). */
 export const LINES: { key: string; name: string; avenue: RegExp; speed: number }[] = [
@@ -99,6 +99,7 @@ export class Subway {
       if (into) { into.entrances.push(...c.entrances); const k = into.entrances.length; into.x = into.entrances.reduce((a, e) => a + e.x, 0) / k; into.z = into.entrances.reduce((a, e) => a + e.z, 0) / k; }
       else merged.push({ ...c, id: merged.length, line, lineName: L.name, name: canon.name, crossStreet: canon.st, complex: canon.complex, contentId: canon.contentId, entrances: [...c.entrances] });
     }
+    for (const m of merged) if (m.entrances.some((e) => stairDrawn(e.x, e.z))) m.entrances = m.entrances.filter((e) => stairDrawn(e.x, e.z)); // (where the street shows the stairs, only those)
     this.stations.length = 0; this.stations.push(...merged);
     // order along each line (downtown = larger z)
     for (const L of LINES) this.stations.filter((s) => s.line === L.key).sort((a, b) => b.z - a.z).forEach((s, i) => { s.order = i; });
@@ -269,7 +270,7 @@ export class Subway {
       const ex = this.exits[xi];
       if (ex.n <= 0 || S.t - ex.t < 20) continue;
       if (S.rng.chance(dt * Math.max(0.6, ex.n / Math.max(4, 40 - (S.t - ex.t)))) && S.peds.length < S.maxPeds) {
-        const st = this.stations[ex.st], e = st.entrances[S.rng.int(st.entrances.length)];
+        const st = this.stations[ex.st], e0 = st.entrances[S.rng.int(st.entrances.length)], e = stairUsable(S, e0.x, e0.z) ? e0 : st.entrances.find((q) => stairUsable(S, q.x, q.z)); if (!e) continue; // (nobody rises out of plain sidewalk in view)
         // the top of the stairs is packed: they wait below a moment (no pile-up at the corner)
         qPeds = S.peds; qx = e.x; qz = e.z; qNear = 0; S.pGrid.query(e.x, e.z, 3, nearCb);
         if (qNear >= 5) { ex.t = Math.max(ex.t, S.t - 36); continue; } // (keeps the batch alive a few more seconds)

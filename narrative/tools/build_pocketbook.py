@@ -139,7 +139,7 @@ J = {
  2: ("t", "Night desk, the Corwin. Sale notice on the board. Read it twice.", "Met the floors. Prentiss came by. Hollis on 11 is a friend."),
  3: ("t", "Delroy's cab tonight, Penn line. Three fares, one-ways only.", "Three fares. Navarro waved me through Herald Square."),
  4: ("t", "Day job for Feld. Racks on Seventh, 8 a.m.", "Racks moved. Saw the envelope at Baek's. Augie knows me."),
- 5: ("t", "Tail the lunch, 12:20. Bring the camera. Find the face.", "Found him. Lisle. Then Mayhew in the Pennsylvania lobby."),
+ 5: ("t", "Tail the lunch, 12:40. Bring the camera. Find the face.", "Found him. Lisle. Then Mayhew in the Pennsylvania lobby."),
  6: ("d", "Payout night at Rita's. 1. Count. 2. Count again. 3. Claudette's turn.", "Paid out $98. Brannock raised the tax."),
  7: ("t", "Vacate notices on every door. Dinner at Mamá's, 7. Then Kearney.", "Said yes. Shamrock Rail. Don't tell Mamá."),
  8: ("d", "Brannock's car, 8th & 38th. Get the picture. Rule: no flash twice.", "One print. One flash too many. Out the back stairs."),

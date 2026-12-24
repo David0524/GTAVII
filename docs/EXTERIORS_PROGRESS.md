@@ -146,3 +146,9 @@ Oversight accepted prow_plaza and wu_facade as steps, not as meeting the bar: ag
 - blade signs on every third pier.
 
 **Rig fix:** under the engine hook, the board now waits for every hero group in shot. Before this fix a frame could be captured before the Flatiron finished building; earlier hook boards have frames like that.
+
+## Perf baseline for the 15× target (2026-12-17, oversight)
+wu_facade board camera, HIGH 21:50, autoq=0, asynclink=0, 5-frame median, WebGL2 on SwiftShader, engine c40e6139 + exteriors
+93ff2267 (local merge): **1349 draws, 10.06 M tris** (`shots/exteriors/wu_facade_high_2150_check.jpg`).
+For reference, same rig: 5d Ultra 15:00 2424 draws / 18.1 M tris; 6b Ultra 15:00 528 draws median, with a periodic pass to
+1392 one frame in five (engine's list). Per-owner scene totals are about a third of the frame tris; the rest is passes.
