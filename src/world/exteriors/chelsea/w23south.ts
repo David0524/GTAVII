@@ -6,12 +6,12 @@ import type { MatKey } from '../kit';
 import { begin, OUT, paint, ring, wallWith, win, type P2, type V3, type Win } from './parts';
 
 /** real reflectances turned into multipliers on the painted-brick set (rowKit.ts does the same) */
-const onBrick = (c: V3): V3 => [c[0] / 0.095, c[1] / 0.105, c[2] / 0.08];
+export const onBrick = (c: V3): V3 => [c[0] / 0.095, c[1] / 0.105, c[2] / 0.08];
 const Z = -15.76;
 const street = (x0: number, x1: number, n: number, o: Partial<FaceSpec> = {}, z = Z): FaceSpec => { const L = Math.abs(x1 - x0), margin = 0.35; return { a: [x0, z], b: [x1, z], kind: 'street', margin, bay: (L - 2 * margin) / n, shopBay: L < 9 ? (L - 2 * margin) / 2 : 3.7, ...o }; };
-const up = (n: number, f: FloorSpec): FloorSpec[] => Array.from({ length: n }, () => ({ ...f }));
+export const up = (n: number, f: FloorSpec): FloorSpec[] => Array.from({ length: n }, () => ({ ...f }));
 interface House { id: number; name: string; faces: FaceSpec[]; floors: FloorSpec[]; h: number; cornice: BuildingSpec['cornice']; crown: BuildingSpec['crown']; heads?: BuildingSpec['heads']; tint: BuildingSpec['tint']; lots?: BuildingSpec['lots']; more?: Partial<BuildingSpec> }
-const house = (q: House): BuildingSpec => {
+export const house = (q: House): BuildingSpec => {
   const xs = q.faces.flatMap((f) => [f.a[0], f.b[0]]), zs = q.faces.flatMap((f) => [f.a[1], f.b[1]]);
   return { id: `ch${q.id}`, name: q.name, address: q.name, gameId: q.id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: q.floors, cornice: q.cornice, crown: q.crown, heads: q.heads ?? 'lintel', tint: q.tint, roofH: q.h, reveal: 0.22, faces: q.faces, blades: [], phase: q.id % 6, lots: q.lots, ...q.more };
 };

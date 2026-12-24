@@ -20,7 +20,7 @@ const CORN = 29.75, TOP = 30.7, EAVE = 37.2, RIDGE = 43.3;
 const PAIRS = [1.165, 2.695, 4.665, 6.195, 8.135, 9.665, 11.635, 13.165];
 const IRON: V3 = [0.036, 0.04, 0.04], ATTIC: V3 = [0.125, 0.14, 0.145], RED: V3 = [0.33, 0.028, 0.02], BONE: V3 = [0.62, 0.57, 0.45];
 /** brick against stone as in the pictures of 2022 and 2025 (0.37 : 0.08 : 0.08 of the stone), the stone at about two thirds of today's: fifty years less cleaning */
-const TINT: BuildingSpec['tint'] = { brick: [0.62, 0.26, 0.25], stone: [3.0, 2.95, 2.85], terracotta: [0.5, 0.32, 0.32], slate: [1.05, 1.05, 1.1], wire: [0.8, 0.8, 0.8] };
+const TINT: BuildingSpec['tint'] = { brick: [0.6, 0.31, 0.29], stone: [3.0, 2.95, 2.85], terracotta: [0.5, 0.32, 0.32], slate: [1.05, 1.05, 1.1], wire: [0.8, 0.8, 0.8] };
 
 const lintel = (k: Kit, l: Lod, a: number, b: number, y: number, d: number) => { if (l < 2) { paint(null, 0.92); k.box('stone', a, b, y, y + 0.3, d, d + 0.035, ['back', 'left', 'right'], 1, 0.7); } };
 const door = (c: number, n: number, w = 1.02): Win => ({ c, w, y0: F(n) + 0.02, y1: F(n) + 2.86, door: true });
@@ -166,7 +166,7 @@ function street(k: Kit, l: Lod, t: FacadeTools) {
   const w2 = [-2.55, -0.85, 0.85, 2.55].map((e): Win => ({ c: MC + e, w: 1.05, y0: F2 + 0.35, y1: F2 + 2.1, rise: 0.45 })); paint(IRON, 0.8); wallWith('paint', M0, M1, F2, F(3), w2, 0.35); for (const q of w2) win(q, 'paint', 0.35, 0.2, 0.5); k.poly('paint', [[M0, F2, -1], [M0, F2, 0.35], [M0, F(3), 0.35], [M0, F(3), -1]], [-1, 0, 0], 0.7); k.poly('paint', [[M1, F2, 0.35], [M1, F2, -1], [M1, F(3), -1], [M1, F(3), 0.35]], [1, 0, 0], 0.7);
   for (const s of [M0 + 0.42, MC - 1.7, MC + 1.7, M1 - 0.42]) cluster(s, PORCH - 0.5, F2 - 0.55, F(3) - 0.55, 0); paint(IRON, 1); k.box('paint', M0 - 0.05, M1 + 0.05, F(3) - 0.55, F(3) - 0.15, 0, PORCH + 0.1, ['back', 'top'], 1, 0.35); balcony(M0 - 0.4, M1 + 0.4, F(3), 0, PORCH + 0.95);
   // narrative's names: the vacuum cleaner man, and LA QUIJADA in script (its neon: an italic of the slab letters until a script is drawn) over its trade
-  for (const [i, text, bg, ink, h] of [[1, 'VACUUM CLEANERS REPAIRED', [0.03, 0.06, 0.13], [0.62, 0.58, 0.46], 0.27], [3, 'SPANISH RESTAURANT · PAELLA · LOBSTER', [0.05, 0.02, 0.016], [0.6, 0.47, 0.2], 0.15]] as [number, string, V3, V3, number][]) {
+  for (const [i, text, bg, ink, h] of [[1, 'VACUUM CLEANERS REPAIRED', [0.03, 0.06, 0.13], [0.62, 0.58, 0.46], 0.235], [3, 'SPANISH RESTAURANT · PAELLA · LOBSTER', [0.05, 0.02, 0.016], [0.6, 0.47, 0.2], 0.15]] as [number, string, V3, V3, number][]) {
     const [a, b] = SHOPS[i], c = (a + b) / 2, food = i === 3; k.resetState(); paint(bg, 0.9); k.box('paint', a + 0.35, b - 0.35, H - 0.95, H - 0.04, 0.1, 0.24, ['back'], 1, 0.7); paint(ink, 1); letters(k, plain(), text, c, food ? H - 0.88 : H - 0.63, 0.242, h, 0.012, l === 0 ? 1 : 2, 0.12);
     if (food) for (const [mat, d, col, uv] of [[plain(), 0.245, [0.42, 0.05, 0.035], 0], ['globe', 0.285, [1.7, 0.14, 0.07], 2500]] as [MatKey, number, V3, number][]) { paint(col, 1); if (uv) k.uvMap = () => [0, uv]; letters(k, mat, 'LA QUIJADA', c, H - 0.6, d, uv ? 0.42 : 0.46, 0.012, 2, uv ? 0.145 : 0.08); k.uvMap = null; }
   }

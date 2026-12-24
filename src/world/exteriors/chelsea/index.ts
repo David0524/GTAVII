@@ -1,8 +1,9 @@
 /** Chelsea, W 21st to W 27th from Sixth Avenue west (exteriors 7): this area's fronts, merged into the shared lists by ../areas.ts. Border and order of work:
  *  docs/exteriors/CHELSEA.md. A front goes in here only with its record in docs/research/buildings. */
 import type { BuildingSpec } from '../facade';
+import { EIGHTH, EIGHTH_GROUPS } from './eighth';
 import { HOTEL_CHELSEA, HOTEL_GROUPS } from './hotel';
 import { W23_SOUTH, W23_SOUTH_GROUPS } from './w23south';
 
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([HOTEL_CHELSEA, ...W23_SOUTH].map((s) => [s.id, s]));
-export const AREA_GROUPS: Record<string, string[]> = { ...HOTEL_GROUPS, ...W23_SOUTH_GROUPS };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([HOTEL_CHELSEA, ...W23_SOUTH, ...EIGHTH].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...HOTEL_GROUPS, ...W23_SOUTH_GROUPS, ...EIGHTH_GROUPS };
