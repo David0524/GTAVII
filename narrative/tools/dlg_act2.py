@@ -91,7 +91,7 @@ S("dlg.m11_rounds", "M11 o1. Rita's bar, afternoon. Delphine sets out her day.",
   (D, "brisk", "Then we move it today, while he watches the wrong door. Every dollar, counted twice."),
   (RIT, "dry", "Where to? Under the bed? Under my bed?"),
   (D, "brisk", "Boiler room. Marcus's boiler room. Nobody steals from a boiler."),
-  (RIT, "warm", "Collect the Royal first. Tina's always late. Today, be early."))
+  (RIT, "warm", "It's under my bar. Take it. And collect the Royal first. Tina's always late."))
 S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.",
   (TIN, "funny", "Del! Rule twelve: there is no rule twelve. I'm tired of rules."),
   (D, "quiet", "Two weeks behind, Tina. That isn't like you. Look at me."),

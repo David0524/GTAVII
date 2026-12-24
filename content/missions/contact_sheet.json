@@ -160,6 +160,13 @@
       },
       "note": "Curve (audit): the early spike gets a generous tail: 60 m to break, 180 s fallback.",
       "place": "loc.hotel_pennsylvania"
+    },
+    {
+      "id": "o9",
+      "type": "dialogue",
+      "text": "Catch your breath, Herald Square",
+      "script": "dlg.m05_close",
+      "place": "loc.herald_sq_store"
     }
   ],
   "fail": [

@@ -33,6 +33,7 @@ ROWS = """
 5 o5 | loc.lisle_luncheonette | -
 5 o5d | W 34th St & 6th Ave | -
 5 o7b | loc.hotel_pennsylvania | -
+5 o9 | loc.herald_sq_store | -
 6 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; tina_mercado: slot:tina_table, sit
 6 o3 | loc.hotel_pennsylvania | claudette_bijou: at the staff entrance on W 33rd, stand
 6 o5 | 8th Ave & W 38th St | jimmy_brannock: beside his car at the curb, stand; lonnie_gage: against the car, lean
@@ -170,7 +171,8 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 
 
 # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
-EXTRA = {(18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}}}
+EXTRA = {(18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
+         (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
 
 
 def placed(people, lines, w, errs):

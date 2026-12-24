@@ -1734,6 +1734,14 @@
     "l7": "char.delroy_tate"
    }
   },
+  "dlg.m03_fare": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "npc.fare_runner",
+    "l3": "char.teddy_arce",
+    "l4": "npc.fare_runner"
+   }
+  },
   "dlg.m03_navarro": {
    "to": {
     "l1": "char.teddy_arce",
@@ -1809,6 +1817,11 @@
     "l5": "char.teddy_arce"
    }
   },
+  "dlg.m05_close": {
+   "to": {
+    "l1": "self"
+   }
+  },
   "dlg.m05_herald": {
    "to": {
     "l1": "self",
@@ -1875,7 +1888,8 @@
     "l_pay": "char.jimmy_brannock",
     "l_read": "char.jimmy_brannock",
     "l_read2": "char.delphine_moore",
-    "l_end": "char.delphine_moore"
+    "l_end": "char.delphine_moore",
+    "l_end2": "char.delphine_moore"
    }
   },
   "dlg.m07_carmen": {

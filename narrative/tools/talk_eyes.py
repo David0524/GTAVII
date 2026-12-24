@@ -15,7 +15,7 @@ m04_baek_envelope: jung hector hector hector teddy hector teddy
 m04_brawl_after: teddy teddy jung teddy
 m04_feld: teddy sam teddy teddy teddy dwayne teddy
 m06_payout_table: delphine all all delphine tina delphine tina
-m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine
+m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine delphine
 m07_dinner_sideways: teddy teddy carmen all teddy carmen all
 m07_notices: teddy teddy teddy vic teddy
 m08_rita: delphine rita rita jimmy delphine jimmy delphine delphine

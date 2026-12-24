@@ -58,6 +58,12 @@
       "speaker": "char.lonnie_gage",
       "emotion": "smooth",
       "text": "Everybody on this avenue works for somebody. You just don't know who."
+    },
+    {
+      "id": "l_end2",
+      "speaker": "char.lonnie_gage",
+      "emotion": "cold",
+      "text": "That was Jimmy's. The rest of the roll is mine. Get her bag, fellas."
     }
   ]
 }
