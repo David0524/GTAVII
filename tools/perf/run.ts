@@ -438,6 +438,8 @@ try {
 
 // ------------------------------------------------------------ collect
 await ev(() => (window as any).__perf?.popinEnd?.()).catch(() => {});
+// the headless shell floods a page whose mouse is locked with events (lockprobe.ts): record it, a locked run is not valid
+notes.pointerLocked = String(await ev(() => !!document.pointerLockElement).catch(() => 'unknown'));
 const data = await Promise.race([new Promise<Record<string, unknown>>((res) => setTimeout(() => res({ frames: [], phases: [], hung: true }), 30000)), ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, wgpu: (globalThis as any).__wgpu, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; })]);
 const meta = { build: buildInfo, sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), glErrors: glErr, consoleNotes: consoleNote.slice(0, 60), phases: PHASES };
 fs.writeFileSync(path.join(OUT, 'probe.json'), JSON.stringify({ meta, ...data }));
