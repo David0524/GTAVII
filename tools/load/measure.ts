@@ -1,0 +1,50 @@
+/**
+ * --bytes: what is downloaded only, in about a minute: small picture, shader warm-up off. Its times mean nothing.
+ * From a cold cache to first control, in the real order: title, New game, opening cutscene (skipped), play.
+ * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
+ *   npx tsx tools/load/measure.ts --quality=high --backend=webgl|webgpu --mbit=100 [--dist=dist] [--out=file.json] [--qs=]
+ */
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { startServer, type Hit } from './server';
+
+const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
+const Q = arg('quality', 'high'), BACK = arg('backend', 'webgl'), MBIT = +arg('mbit', '100'), DIST = path.resolve(arg('dist', 'dist')), BYTES = process.argv.includes('--bytes'), QS = arg('qs', '') + (BYTES ? '&warm=0&warmcard=0' : '');
+const OUT = arg('out', `load-${Q}-${BACK}-${MBIT}.json`), LIMIT = +arg('limit', '1500') * 1000;
+const srv = await startServer(DIST, { mbit: MBIT, rttMs: +arg('rtt', '20') });
+const gpu = ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist'];
+// a fresh profile on disk, as a first-time player has: Playwright's default context caches in memory only, with a small limit
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'loadprofile-'));
+const browser = await chromium.launchPersistentContext(profile, { viewport: BYTES ? { width: 256, height: 144 } : { width: 640, height: 360 }, args: [`--ignore-certificate-errors-spki-list=${srv.spki}`, '--autoplay-policy=no-user-gesture-required', ...(BACK === 'webgpu' ? gpu : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])] });
+const errors: string[] = [], t00 = Date.now(), say = (m: string) => console.error(`[${((Date.now() - t00) / 1000).toFixed(0)} s] ${m}`);
+let code = 0;
+try {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(LIMIT);
+  await page.addInitScript('globalThis.__name = (f) => f;');
+  if (BACK === 'webgpu') await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
+  page.on('pageerror', (e) => errors.push('page: ' + String(e).slice(0, 300)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+  const nav = Date.now();
+  await page.goto(`${srv.url}?quality=${Q}&seed=1974&autoq=0&adaptive=0${BACK === 'webgl' ? '&webgl=1' : ''}${QS}`, { waitUntil: 'commit' });
+  const origin = await page.evaluate(() => performance.timeOrigin);
+  const has = (n: string) => page.evaluate((n) => ((window as any).__T74?.load?.marks ?? []).some(([k]: [string]) => k === n), n);
+  const until = async (n: string[], during?: () => Promise<void>) => { const t = Date.now(); for (;;) { for (const k of n) if (await has(k)) { say(`${k}`); return k; } if (Date.now() - t > LIMIT) throw new Error(`no ${n.join('/')} in ${LIMIT / 1000} s`); await (during ? during() : page.waitForTimeout(250)); } };
+  await until(['title-ready']);
+  await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim().startsWith('New game'))!.click());
+  if (await until(['cutscene', 'playable']) === 'cutscene') await until(['playable'], async () => { await page.keyboard.down('Enter'); await page.waitForTimeout(3000); await page.keyboard.up('Enter'); await page.waitForTimeout(300); });
+  await page.waitForTimeout(+arg('after', BYTES ? '5' : '20') * 1000);
+  const marks = (await page.evaluate(() => (window as any).__T74.load.marks)) as [string, number][];
+  const backend = await page.evaluate(() => { const b = (window as any).__T74.renderer?.backend; return b?.isWebGPUBackend ? 'webgpu' : 'webgl2'; });
+  const at = (n: string) => { const m = marks.find(([k]) => k === n); return m ? origin + m[1] : Infinity; };
+  const cuts: [string, number][] = [['title', at('title-ready')], ['menu', at('new-game')], ['card', at('cutscene')], ['opening', at('playable')], ['after', Infinity]];
+  const phase = (h: Hit) => cuts.find(([, t]) => (h.t1 || Date.now()) <= t)![0];
+  const rows = srv.hits.map((h) => ({ ...h, t0: h.t0 - origin, t1: (h.t1 || Date.now()) - origin, phase: phase(h) }));
+  const shot = OUT.replace(/\.json$/, '.png'); await page.screenshot({ path: shot, timeout: 120_000 }).catch((e) => errors.push('shot ' + String(e).slice(0, 80)));
+  fs.writeFileSync(OUT, JSON.stringify({ quality: Q, asked: BACK, backend, mbit: MBIT, nav: nav - origin, marks, rows, errors }));
+  const sum: Record<string, number> = {}; for (const r of rows) sum[r.phase] = (sum[r.phase] ?? 0) + r.wire;
+  console.log(JSON.stringify({ quality: Q, backend, mbit: MBIT, titleS: +((at('title-ready') - origin) / 1000).toFixed(1), clickToPlayS: +((at('playable') - at('new-game')) / 1000).toFixed(1), MB: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / 1e6).toFixed(1)])), firstControlMB: +(rows.filter((r) => r.phase !== 'after').reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), requests: rows.length, notFound: rows.filter((r) => r.status === 404).length, errors: errors.length }));
+} catch (e) { code = 1; console.error('FAILED', e, errors.slice(0, 5)); fs.writeFileSync(OUT + '.failed', JSON.stringify({ rows: srv.hits, errors })); }
+await browser.close(); srv.stop(); fs.rmSync(profile, { recursive: true, force: true }); process.exit(code);
