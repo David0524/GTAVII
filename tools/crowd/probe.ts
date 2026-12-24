@@ -184,7 +184,7 @@ async function main() {
     // (the template bodies the pool replaces go one a frame too)
     if (args.includes('--newonly')) await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.oldFreed >= c.poolIdx.size) return true; c.joinPool(); return false; }, null, { polling: 100, timeout: 900000 });
     // the same frozen street twice: old mid bodies, baked ones (not with ?crowdbake=0). The near limit is 0, so everyone is a mid body
-    await page.waitForFunction(() => { const c = (window as any).__crowd; return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 1000, timeout: 900000 });
+    await page.waitForFunction(() => { const c = (window as any).__crowd; return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 1000, timeout: 2400000 });
     // WebGPU: every pipeline asked for has been built (an object whose pipeline is pending draws nothing)
     if (wgpu) await page.waitForFunction(() => { const w = (window as any).__wgpu; return performance.now() > 60000 && w.async.every((a: any) => a[2] !== -1); }, null, { polling: 1000, timeout: 240000 }).catch(() => console.log('pipelines still pending'));
     await page.evaluate(() => { const T = (window as any).__T74, c = (window as any).__crowd; T.freeze(true); c.frozen = true; c.q = { ...c.q, near: +(new URLSearchParams(location.search).get('abnear') ?? 0) }; for (const e of document.body.querySelectorAll('*')) if (!e.querySelector('canvas') && e.tagName !== 'CANVAS' && e.tagName !== 'SCRIPT') (e as HTMLElement).style.visibility = 'hidden'; });

@@ -16,7 +16,7 @@ men before 1784 height 1.751 short 15% slight 22% heavy 11% | 25-29 19% 30-44 46
 men after 1784 height 1.753 short 12% slight 11% heavy 12% | 25-29 8% 30-44 47% 45-59 33% 60+ 13% | skin light/mid/dark 29% 44% 27%
 ```
 
-- **Who plays whom** is decided in `crowd/casting.ts`: job clothes only in that job, people in a room fit the work, copies kept apart by where they will be in 24 seconds. `npx tsx tools/crowd/castcheck.ts` runs it over 50 real rooms, a made-up sewing loft and 20 simulated street spots (80 views), without pictures. With 167 people (Ultra) all pass; with 90 (High) 2 of 80 street views fail (one pair 2.5 m apart, one view with three repeats); with 44 (Medium) many do.
+- **Who plays whom** is decided in `crowd/casting.ts`: job clothes only in that job, people in a room fit the work, copies kept apart by where they will be in 24 seconds. `npx tsx tools/crowd/castcheck.ts` runs it over 50 real rooms, a made-up sewing loft and 20 simulated street spots (80 views), without pictures. With 167 people (Ultra) and with 90 (High) all pass; with 44 (Medium) many views have repeats.
 - **Walks.** The captured walks are off (`?newwalk` shows them) until their posture is corrected. Walks are made when the game starts, so nothing is baked again.
 - **Sitting.** Six ways (`anim/seated.ts`), solved for each body, at the seat's own height; in a skirt ankles crossed or one leg over the other. Bags are put away while seated.
 - **The walk table** was too wide for a graphics card with 90 people's captured walks and the whole crowd vanished: 4096 rows now, held by tests/crowd-atlas.test.ts.

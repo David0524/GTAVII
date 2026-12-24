@@ -6,8 +6,9 @@
  */
 import { generateAppearance, type Appearance } from './appearance';
 
-/** scanned heads the crowd does not use: a blonde ponytail, on whoever wears it (seen from behind in a skirt: integration, W 23rd) */
-export const YOUNG_HEADS = ['Female_Adult_01'];
+/** scanned heads the crowd does not use: a blonde ponytail, on whoever wears it (seen from behind in a skirt: integration, W 23rd);
+ *  a cropped man with a smooth face (the Corwin's sofa: faces) */
+export const YOUNG_HEADS = ['Female_Adult_01', 'Male_Adult_11'];
 /** cuts that read young on a small or slight person */
 const YOUNG_HAIR = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/;
 /** why not, or null: clearly an adult at a glance */
