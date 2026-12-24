@@ -1058,7 +1058,7 @@
     "speech": {
       "pattern": "Precise, gruff, German turns of phrase; never wastes a word.",
       "samples": [
-        "Lady on Thirty-Fourth locked out. Dead husband's place. Be gentle.",
+        "Lady on Twenty-Seventh locked out. Dead husband's place. Be gentle.",
         "You want a key made or a door opened? Opening's extra.",
         "Fans in stock. Sold out by noon. Every day."
       ]
@@ -1235,7 +1235,7 @@
   {
     "id": "char.walter_feeney",
     "tier": "side",
-    "name": "Walter Feeney",
+    "name": "Leonard Feeney",
     "age": 63,
     "born": 1911,
     "pronouns": "he",

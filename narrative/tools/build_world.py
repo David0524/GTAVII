@@ -176,7 +176,7 @@ week(7, "1974-08-02", "1974-08-08", TK, "CAPITAL ON THE BRINK", "Washington wait
 week(8, "1974-08-09", "1974-08-15", TK, "PRESIDENT RESIGNS", "Historic noon hand-over; Times Square crowds listened all night",
      ["'Who's next?' Panic in the precincts as probes widen", "Trucking combine 'for sale', sources say", "Calm at the Corwin: residents keep their radio on"],
      real=["the resignation, effective at noon on 9 Aug 1974 [S16]; never named"])
-week(9, "1974-08-16", "1974-08-22", DS, "FALSE ALARM EMPTIES 31ST ST HOTEL", "Tenants walked out by neighbours; 'someone wanted us out', says committee",
+week(9, "1974-08-16", "1974-08-22", DS, "FALSE ALARM EMPTIES 31ST ST HOTEL", "Tenants walked out by neighbors; 'someone wanted us out', says committee",
      ["Fur insurance claim questioned", "Plainclothes unit 'reviewing procedures'", "Rain at last"])
 week(10, "1974-08-23", "1974-08-29", TK, "TENANTS MARCH ON HERALD SQ", "Hotel residents, garment workers and florists fill Broadway",
      ["'Who owns the Tenderloin?' signs everywhere", "Store owners close for an hour 'in sympathy'", "Owner of Corwin seen at Herald Square"])

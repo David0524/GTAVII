@@ -125,6 +125,7 @@ a("npc.wholesaler_gate", "vendor", ["#8B4513", "#F5DEB3"], "Shirt sleeves and ve
 
 for pid, desc, area, pal in [("npc.club_maid", "Hotel chambermaid's grey uniform and apron; a cardigan after work.", "Hotel Pennsylvania", ["#808080", "#FFFFFF"]),
                              ("npc.club_hatcheck", "Black dress, white collar, a hat-check stub book.", "W 40th St supper clubs", ["#000000", "#FFFFFF"]),
+                             ("npc.chop_house_waiter", "Adult, 50s: white jacket, black bow tie, a long apron, a towel over one arm.", "The Iron Gate Chop House", ["#FFFFFF", "#000000"]),
                              ("npc.kafeneio_widow", "Black dress and cardigan, worry beads, a handbag held in both hands.", "Kafeneio Kastoria", ["#000000", "#696969"]),
                              ("npc.parish_priest", "Clerical black, a straw hat, a roof-fund envelope.", "The church on W 31st St", ["#000000", "#FFFFFF"])]:
     a(pid, "loiterer", pal, desc, [], s(("09:00", "20:00", area, "socialize")), 0.0, 0.0, None, scripted=True, note="Side-activity speaker (N5).")
@@ -254,7 +255,7 @@ for x in A:
 # Voice pronouns for audio casting (promised to audio, 3 Dec 2026): audio pins a voice from explicit pronouns and
 # never infers from names. "mixed" = a crowd archetype; vary the voice per line.
 PRONOUNS = {
-    "he": ["atlas_thief", "butcher", "cab_mechanic", "cartoonist", "chess_hustler", "doorman", "fare_runner",
+    "he": ["atlas_thief", "chop_house_waiter", "butcher", "cab_mechanic", "cartoonist", "chess_hustler", "doorman", "fare_runner",
            "fashion_photographer", "laundry_customer", "mug_victim", "parish_priest", "plumber_visitor", "proposer",
            "rail_buff", "rental_agent", "served_man", "show_groom", "sign_painter", "stickup_man", "stoop_husband",
            "ticker_editor", "off_duty_cop", "cab_fare_businessman", "firefighter", "penn_porter", "hotel_bellhop", "gc_redcap"],

@@ -36,7 +36,7 @@ Horn & Hardart|Automat|Chock full o'Nuts|Nedick's|Orange Julius|Schrafft's|Zum Z
 Nathan's|Sabrett|Carvel|Good Humor|Mister Softee|Dunkin|McDonald's|Burger King|White Castle|Howard Johnson|Sbarro|
 Kentucky Fried|Hershey|Wrigley|Tootsie|Life Savers|Gristede's|Gristedes|A&P|Food Fair|Daitch|Key Food|Red Apple|
 Kodak|Polaroid|Nikon|Canon|Leica|Sony|RCA|Zenith|Motorola|Panasonic|Magnavox|Philco|Westinghouse|General Electric|
-IBM|Xerox|AT&T|Bell Telephone|Ma Bell|Western Union|Con Ed|Consolidated Edison|Texaco|Mobil|Esso|Exxon|Shell Oil|Gulf Oil|
+IBM|Xerox|AT&T|Bell Telephone|Ma Bell|Western Union|Con Ed|Con Edison|Consolidated Edison|Texaco|Mobil|Esso|Exxon|Shell Oil|Gulf Oil|
 Sunoco|Getty|Amoco|Citgo|Ford|Chevrolet|Chevy|Cadillac|Buick|Pontiac|Oldsmobile|Plymouth|Dodge|Chrysler|AMC|Volkswagen|
 Toyota|Datsun|Checker|Harley-Davidson|Schwinn|Greyhound|Trailways|Hertz|Avis|Pan Am|TWA|Eastern Air Lines|Chase Manhattan|
 Citibank|First National City|Chemical Bank|Manufacturers Hanover|Bowery Savings|Dime Savings|Emigrant Savings|

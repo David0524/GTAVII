@@ -52,7 +52,7 @@ M = {
  "garment": [
   ("greet_known", None, "cocky", "Hey, it's the guy who keeps walking into my racks."),
   ("greet_known", "helped", "grateful", "You pushed my rack all the way to Thirty-Eighth. You want a job?"),
-  ("greet_known", "robbed", "angry", "You! You stole a whole rack of coats! Feld's docking me for it!"),
+  ("greet_known", "robbed", "angry", "You! You stole a whole rack of coats! The boss is docking me for it!"),
   ("antagonize", None, "annoyed", "Watch it! These dresses cost more than your shoes!"),
   ("antagonize", "violence", "cold", "After what you did on Seventh, nobody's pushing anything near you."),
   ("fear", "violence", "scared", "Take the rack! Take it! It's all yours, it's polyester!"),

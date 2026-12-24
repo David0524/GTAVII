@@ -15,7 +15,7 @@ GROW = {
   ("greet", "proud", "Coming through with the fall line! In July! That's fashion!"),
   ("greet", "wry", "You know a good tailor? I am one. Never mind."),
   ("greet", "tired", "Lunch at eleven, back at eleven-oh-five. Glamorous life."),
-  ("greet", "sly", "If Feld asks, you didn't see me sitting down."),
+  ("greet", "sly", "If the boss asks, you didn't see me sitting down."),
   ("greet", "friendly", "Buttons, zippers, thread. Thirty-Eighth has everything but sleep."),
   ("greet", "wry", "Hot one. The steam press is hotter. Enjoy your air."),
   ("player_running", "annoyed", "Around the racks, not through 'em! Through is a felony!"),

@@ -142,7 +142,7 @@ S("dlg.m06_payout_table", "M6 o1. Sunday, the Arden's lobby bar. Rita behind the
   (D, "brisk", "Rule one: I don't hold money I can't count. Rule two: I count everything."),
   (D, "brisk", "Twenty of us, five a week. Every Sunday, one of us gets the pot. Tonight, Claudette."),
   (TIN, "funny", "Del, that cop's so cheap he tips in subway tokens. I'm short this week."),
-  (D, "noticing", "Two dollars short, and powder on your cheek in July. Who did that, honey?"),
+  (D, "noticing", "Two dollars short, and powder on your cheek in this heat. Who did that, honey?"),
   (TIN, "deflecting", "The door. The door did it. Big mean door. Can we do the money?"),
   (D, "brisk", "We do the money. Then we talk about the door."))
 S("dlg.m06_claudette", "M6 o3. Hotel Pennsylvania staff entrance, W 33rd St. Claudette in her uniform.",
@@ -255,7 +255,7 @@ S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Firewo
   (T, "breathless", "They came for the envelopes. Your fifty's in here."),
   (D, "breathless", "Lonnie wants your job, Brannock wants you weak. Two men, one of you. Congratulations."),
   {"id": "l2b", "speaker": D, "emotion": "wry", "text": "One of his boys dropped a roll. Six hundred. He's welcome to come and ask me for it."},
-  {"id": "l3", "speaker": D, "emotion": "dry", "text": "I followed you seven blocks. I wanted to see where my fifty sleeps."},
+  {"id": "l3", "speaker": D, "emotion": "dry", "text": "I followed you six blocks. I wanted to see where my fifty sleeps."},
   {"id": "l4", "speaker": T, "emotion": "dry", "text": "Now you know. Thirty-First and Eighth, in a sergeant's glove box."},
   {"id": "l4b", "speaker": T, "emotion": "flat", "text": "He's paying two thousand for tonight. I should've asked why so much."},
   C(ch("Give her back her fifty.", "l_give", setFlags=["flag.teddy_returned_tax"], setRelationships=rel(T, D, 2)),
@@ -292,7 +292,7 @@ S("dlg.m04_brawl_after", "M4 o5c. The Carriers' men are gone. Baek is down among
 S("dlg.m06_after_fight", "M6 o5c. W 38th St. Lonnie's boys are on the pavement. Delphine counts the envelope.",
   (D, "breathless", "Rule three: when they see you, you're already gone. Three and a half: unless they grab."),
   (TIN, "awed", "Del. You cut his sleeve off. His whole sleeve."),
-  (D, "brisk", "Four-fifty, still here. My whole week, after his fifty. Walk me home, Tina."))
+  (D, "brisk", "Four-fifty, still here. My whole week, after his fifty. Walk me back, Tina."))
 S("dlg.m07_revolver", "M7 o8. The Shamrock Rail, after the yes. Mayhew slides a paper bag along the bar.",
   (MAY, "low", "Your old service piece. I kept it when they took your shield. Kept it oiled."),
   (T, "cold", "I gave that up, Carl."),

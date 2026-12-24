@@ -203,7 +203,7 @@ pool("barks.sro", True, "Residents of SRO hotels (the Corwin and others): elderl
  ("player_running", "worried", "Is there a fire? Is it us?"),
  ("player_running", "wry", "Running. I remember running. Nineteen-forty, roughly."),
  ("player_vehicle", "alarmed", "Get that car off the curb! Old people live here!"),
- ("brownout", "worried", "Power's out. Somebody check on Mr. Hollis."),
+ ("brownout", "worried", "Power's out. Somebody check the eleventh floor."),
  ("brownout", "wry", "Dark again. At least the roaches can't see us."),
  ("night", "lonely", "Can't sleep. Nobody can sleep. We all sit in the lobby."),
  ("night", "warm", "Night desk keeps the lights on. Thank God for the night desk."),
