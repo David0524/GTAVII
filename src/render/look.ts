@@ -6,7 +6,7 @@
  *   - the warm haze, sky fill and street bounce (hue only, luminance kept);
  *   - the sky fades into the haze at the horizon (film keeps the hard edge it shipped with);
  *   - colours pushed the other way so they would survive the grade: sky chroma ×1.3, mercury lamps pre-cooled.
- * Levels (exposure, lamp power) are not changed here. Not covered: the lens colour baked into the street-lamp glare
+ * Sun, exposure and eye adaptation: lookLevels below. Lamp power is not changed here. Not covered: the lens colour baked into the street-lamp glare
  * sprites, and the cutscenes' own grades (UI's film controls), which still apply on top.
  */
 import * as THREE from 'three/webgpu';
@@ -24,6 +24,10 @@ const LOOKS = {
   hdr: { post: NEUTRAL, tone: THREE.AgXToneMapping, punch: { pow: 1.2, sat: 1.25 } },
   'hdr-neutral': { post: NEUTRAL, tone: THREE.NeutralToneMapping, punch: null },
 } as const;
+/** the light the HDR look is seen in: the levels the baked light was tuned for, and the exposure that goes with them (oversight
+ *  2026-12-24, docs/look/CRITIQUE.md). The film look keeps the shipped ones. ?sun=, ?exp= and ?adapt= still win. */
+const Q = new URLSearchParams(location.search);
+export const lookLevels = { exposure: 1, adapt: false };
 export type LookName = keyof typeof LOOKS;
 export const isLook = (n: string | null): n is LookName => !!n && Object.hasOwn(LOOKS, n);
 
@@ -31,6 +35,8 @@ export function applyLook(name: LookName, postfx: PostFX, atmosphere: Atmosphere
   const l = LOOKS[name], film = name === 'film';
   postfx.setBase(l.post, l.tone, l.punch);
   atmosphere.neutralFill = !film;
+  if (!Q.has('sun')) atmosphere.sunK = film ? 1 : 1.5;
+  lookLevels.exposure = film ? 1 : 1.6; lookLevels.adapt = !film;
   if (atmosphere.hdri) { atmosphere.hdri.saturation.value = film ? 1.3 : 1; atmosphere.hdri.hazeK.value = film ? 0 : 1; }
   MERCURY_RGB.copy(film ? MERCURY_FILM : MERCURY_TRUE);
 }

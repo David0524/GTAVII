@@ -13,7 +13,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import {
+import { toneMappingExposure,
   pass, renderOutput, uniform, vec3, vec4, float, luminance, mix, smoothstep, clamp, screenUV, screenSize, hash,
   length, sub, vec2, Fn, max, min, abs, mrt, output, normalView, velocity, builtinAOContext,
 } from 'three/tsl';
@@ -37,6 +37,9 @@ export const postUniforms = {
   vignette: uniform(0.12),
   grain: uniform(0.035),
   frame: uniform(0),
+  /** the eye's own adjustment to shade (HDR look): how much more of the darkest light is let through, and the exposed scene
+   *  luminance where that has halved. Open shade and sunlit street are seen at once, as they are by someone standing there */
+  shadeLift: uniform(0), shadeKnee: uniform(0.03),
   bloomStrength: uniform(0.38),
   midTint: uniform(new THREE.Color(1.12, 0.95, 0.86)), // rose-brown mids (target #794d44)
   halation: uniform(0.55),
@@ -58,10 +61,13 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
   neon: { tint: [1.06, 0.9, 1.1], contrast: 1.08 },
 };
 
-/** ?daylook=1 (test switch, off by default; oversight 2026-12-23, engine owns the real change after 9.4): the sky stays out of
+/** part of the HDR look since 2026-12-24 (?daylook=0 without it, =1 with the film look too): the sky stays out of
  *  the glow (it laid a blue veil over every shaded front), halation is not built at strength 0, and the HDR look's extra
  *  contrast is halved */
-const DAYLOOK = typeof location !== 'undefined' && new URLSearchParams(location.search).get('daylook') === '1';
+const DAY = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('daylook') : null;
+
+/** HDR look: how strongly the eye opens into shade by day (?shadelift=<k> for A/B) */
+const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
 
 export class PostFX {
   readonly post: THREE.PostProcessing;
@@ -164,10 +170,12 @@ export class PostFX {
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
     let glowIn: any = vec4(min(vec4(color).rgb, vec3(3.0)), 1);
     // the sky writes no depth: what is still at the far plane is sky
-    if (DAYLOOK) { glowIn = glowIn.mul(this.scenePass.getTextureNode('depth').r.lessThan(0.9999999).select(float(1), float(0))); if (this.base.halation === 0) withHalation = false; }
+    if (DAY === '1' || (this.punch && DAY !== '0')) { glowIn = glowIn.mul(this.scenePass.getTextureNode('depth').r.lessThan(0.9999999).select(float(1), float(0))); if (this.base.halation === 0) withHalation = false; }
     if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
     if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
+    // a few instructions in the pass that runs anyway: no texture, no pass
+    if (this.punch) { const x: any = (luminance(hdr.rgb) as any).mul(P.exposure).mul(toneMappingExposure).div(P.shadeKnee); hdr = vec4(hdr.rgb.mul(float(1).add((P.shadeLift as any).div(x.mul(x).add(1)))), 1); }
     let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), 1)); // renderer tone mapping (ACES filmic) + sRGB
     if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
 
@@ -216,6 +224,7 @@ export class PostFX {
     if (this.bloomNode?.threshold) this.bloomNode.threshold.value = 1.2 - 0.85 * night;
     this.applyFilm();
     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
+    P.shadeLift.value = SHADE_LIFT * (1 - night); // at night the lamps are the picture: weather and streets own those levels
     P.coolDesat.value = 0.58 + 0.37 * k;
     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
   }
@@ -228,7 +237,7 @@ export class PostFX {
   private punch: { pow: number; sat: number } | null = null;
   /** the time-of-day bases the film multipliers scale, and the tone curve (render/look.ts). Rebuilds the graph. */
   setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null) {
-    this.punch = punch && DAYLOOK ? { pow: 1 + (punch.pow - 1) / 2, sat: punch.sat } : punch;
+    this.punch = punch && DAY !== '0' ? { pow: 1 + (punch.pow - 1) / 2, sat: punch.sat } : punch;
     postUniforms.gradeAmount.value = b.grade; Object.assign(this.base, b); this.applyFilm();
     this.renderer.toneMapping = tone;
     this.build(this.glow.bloom, this.glow.halation);

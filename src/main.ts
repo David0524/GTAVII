@@ -106,9 +106,10 @@ import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
-import { applyLook, isLook, type LookName } from './render/look';
+import { lookLevels, applyLook, isLook, type LookName } from './render/look';
 import { BakedLight, bakedWeight } from './render/gi/BakedLight';
 import { setBakedWeight } from './vegetation/gi';
+import { wantsBake } from './render/gi/wantsBake';
 import { setWetFloor, setWetSource } from './vegetation/wet';
 import { warmLead } from './engine/warmLead';
 import { Simulation, type ArchetypeDef } from './sim';
@@ -182,8 +183,8 @@ async function main() {
   });
   // request 27: the run seed (sim + gameplay), carried on every bug report as __T74.seed; ?seed= to replay one
   const runSeed = Number(params.get('seed') ?? 1974) >>> 0;
-  const adaptOn = params.get('adapt') === '1' || params.get('adapt') === '2'; // ?adapt=1 (2: the sky left out): eye adaptation from the baked light, at most a stop (render/gi)
-  const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
+  const adaptMode = () => params.get('adapt') ?? (lookLevels.adapt ? '2' : '0'), adaptOn = () => adaptMode() === '1' || adaptMode() === '2'; // ?adapt=1 (2: the sky left out): eye adaptation from the baked light, at most a stop (render/gi)
+  const expMul = () => Number(params.get('exp') ?? lookLevels.exposure) || 1; // ?exp=: exposure multiplier for look A/B
   const trackGpu = (params.get('hud') === '1' || params.get('gpu') === '1' || params.has('bench')) && params.get('gpu') !== '0';
 
   const scene = new THREE.Scene();
@@ -226,7 +227,7 @@ async function main() {
 
   // baked indirect light (docs/BAKED_GI.md): replaces the sky fill and street bounce round Madison Square. Loaded before the
   // world's materials are made. ?gi=0, Low (unless ?gi=1) or a missing bake: the old lights stay
-  const giWanted = params.get('gi') === '1'; // off until engine turns on the HDR look: the bake was tuned with look=hdr only
+  const giWanted = wantsBake(params, quality.name === 'low'); // off in today's look: the bake was tuned with look=hdr only
   const [physics, , gi] = await Promise.all([Physics.create(), loadTerrain(), giWanted ? BakedLight.load(`${import.meta.env.BASE_URL}data/gi/madison.low.bin`, atmosphere) : null]);
   const contact = gi && params.get('contact') !== '0' ? new ContactShade() : null; if (contact) scene.add(contact.mesh);
   if (gi && params.get('gifine') !== '0') void gi.loadFine(`${import.meta.env.BASE_URL}data/gi/madison.bin`); // the world waits for the small file only; the full one blends in when it is there
@@ -1862,9 +1863,9 @@ async function main() {
     setStreetLightsOn(light.lightsOn);
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
     updateStreetLightShadows(streetLights, camera.position);
-    const eye = gi && adaptOn ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
-    if (params.get('adapt') === '2') atmosphere.eye = eye;
-    renderer.toneMappingExposure = light.exposure * expMul * eye;
+    const eye = gi && adaptOn() ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
+    atmosphere.eye = adaptMode() === '2' ? eye : 1;
+    renderer.toneMappingExposure = light.exposure * expMul() * eye;
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
     postfx?.setTimeOfDay(light.night, light.blueHour);
