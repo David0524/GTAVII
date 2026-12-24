@@ -89,7 +89,7 @@ High, WebGPU, on foot at 14:00, GPU work dropped. "Now" is with `?recorded=1`, o
 |---|---|---|---|---|
 | draw preparation | 10.0 M (14.7 without) | 5-6 E | vehicles' new cars; people replayed; dynamic data sent only when changed, once audited | none if the exact picture test holds |
 | matrices, inside the above | 1.0 M | 0.5 E | bones only where the pose changed | none |
-| sim | 1.3 M | 0.2-0.7 E | its worker exists but isn't wired; needs signals, parked cars and car take-over over messages | medium: answers a frame late, affects carjacking and hits |
+| sim | 1.3 M | about 1.0 E | the grid lookup (`cellsNearQ`, about a quarter of it, M in one profile); sim owns it | none if the visiting order stays the same |
 | crowd logic and bodies | 1.3 M | 0.8 E | far people's choices at 10 Hz; building new people in slices | low; walking and near bodies stay every frame |
 | player, physics, gameplay | 0.8 M | 0.6 E | distance checks first (merged, not timed) | none intended |
 | input and UI | 0.5 M | 0.3 E | no repeated layout reads (merged, not timed) | none intended; needs a look in a browser |
@@ -107,6 +107,9 @@ From the 18.9 ms where the goal was set (another build and run, so only roughly 
 | shadows | 5-12% of software graphics work on High, 32% on Ultra (M, PERF) | U | static maps cached, moving things in a map of their own | medium: stepping edges, stale shadows |
 | triangles | 3.9-4.1 M M | about 3 M E | merged cars, merged fronts, simpler lamp posts far off | low, switching must not pop |
 | pixels: overdraw and resolution | U | possibly the largest | render smaller, rebuild with a temporal upscaler | highest: shimmer and softness; only with pictures in motion |
+
+### Sim in a worker: decided against, 12-24 (sim, oversight, 15X)
+It would save an estimated 0.6-1.1 ms and touches every place gameplay asks the sim something. Taking a car, hits, knock-downs and boarding a cab need an answer in the same frame. Decided from the last snapshot, the worker would keep driving a car the player has just taken for a frame or two, and might give it a fare, a ticket or a tow; each case would need its own undo and test. Copying results out is only 0.13 of 1.58 ms (M, one profile), so there is little to win there either. Don't start it again without a new reason; if it is wanted, sim builds it.
 
 ### Drawing in a worker: written option, no trial now
 **Trigger:** draw preparation is still above half the frame on real desktops after the steps above, and a real-card profile shows the main thread, not the card, holding the frame back. **Cost:** every system that writes the scene needs a message layer, and input reaches the screen about one frame later (E).
