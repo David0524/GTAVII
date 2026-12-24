@@ -15,6 +15,7 @@ export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
 export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** 'deco' walls with relief: the panes lie back between full piers and a band at every floor */ deep?: boolean; /** a cornice this far out (m) in place of the plain parapet */ crown?: number; /** walls that aren't on `fronts` are bare lot-line walls of this brick, with a few windows */ blank?: MatKey; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** the share of lit windows after dark (absent: 0.13, offices 0.2) */ lit?: number; /** blocks another front draws: they only hide the walls against them */ others?: Mass[] }
 
+let LATE: number | undefined;
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const area = (r: P2[]) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
 
