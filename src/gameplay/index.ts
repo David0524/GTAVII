@@ -577,8 +577,13 @@ export class Gameplay {
     // the player's weapons for this fight (narrative item ids); the first melee one is in hand for a melee fight
     const lead = this.player.lead; let inHand: string | null = null;
     for (const it of o.weapons ?? []) {
-      const wid = this.reg.weapons.has(it) ? it : ITEM_WEAPON[it]; if (!wid || !this.reg.weapons.has(wid)) continue;
+      // the item's own weapon first: ITEM_WEAPON's names are placeholders no item of the story's catalogue carries, so he
+      // was handed nothing and every gunfight began with his fists (mission play: M26 o8b)
+      const wid = this.weaponForItem(it)?.id; if (!wid) continue;
       const item = this.reg.itemForWeapon(wid); if (item && !this.inv.has(lead, item.id)) this.inv.give(lead, item.id);
+      // and a gun the step counts on is one he can fire: loaded, with three more loads in his pocket
+      const w = this.reg.weapon(wid), l = this.inv.ensure(lead);
+      if (w.class !== 'melee' && w.ammo && this.inv.weapons(lead).includes(wid)) { const mag = w.magazine ?? 6, short = mag * 3 - this.inv.count(lead, w.ammo); if (!l.loaded.get(wid)) { l.loaded.set(wid, mag); this.guns.delete(wid); } if (short > 0) this.inv.give(lead, w.ammo, short); }
       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
     }
     if (inHand) this.equip(inHand);

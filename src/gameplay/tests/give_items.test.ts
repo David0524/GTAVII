@@ -38,3 +38,12 @@ test('any id form resolves: the canon id, the old placeholder (item.snub), the w
   assert.ok(!g.reg.items.has('weapon.ray_gun'));
   assert.ok(g.giveItem(lead, 'item.sugar_sack', 1), 'a quest prop the catalogue lacks is still registered');
 });
+
+test('a gunfight the story hands him a gun for: it is in his hand, loaded, with rounds to spare, and fires', () => {
+  const lead = 'char.teddy_arce';
+  for (const own of [false, true]) {
+    const g = game(); if (own) { g.giveItem(lead, 'item.revolver_service', 1); g.giveItem(lead, 'item.ammo_38', 1); } // as M7 gave it: empty, one round
+    g.beginCombatObjective({ id: 'o8b', mode: 'firefight', targets: [{ archetype: 'npc.stickup_man', count: 1 }], weapons: ['item.revolver_service'] } as never, [0, 0, 0]);
+    assert.equal(g.pc.weapon, 'weapon.revolver_service'); assert.equal(g.currentGun()?.loaded, 6); assert.ok(g.inv.reserve(lead, 'weapon.revolver_service') >= 18);
+  }
+});
