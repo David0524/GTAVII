@@ -202,7 +202,7 @@ async function main() {
   if (params.has('bounce')) atmosphere.bounceK = Number(params.get('bounce')) || 0; // ?bounce=0: the street-bounce fill off, for A/B
   // sky IBL: opt-in until verified against the look target; ?env=<intensity> (the raw sky is ~20x brighter than the fill)
   if (params.get('sky') !== 'analytic') { atmosphere.enableHdri(`${import.meta.env.BASE_URL}textures/sky/`, quality.name === 'low' && params.get('texcap') !== '0' ? 'low/' : ''); if (params.has('skyknee')) atmosphere.hdri!.knee = Number(params.get('skyknee')); } // ?sky=analytic: the old sky, for A/B
-  if (params.get('air') !== '0') attachHaze(scene);
+  if (params.get('air') !== '0') attachHaze(scene, quality.name !== 'low');
   if (atmosphere.hdri) { const h = atmosphere.hdri; mirrorSky.at = (d) => ({ rgb: h.radiance(d, false).rgb, amount: h.amount }); }
   atmosphere.envEnabled = params.has('env') && params.get('env') !== '0';
   if (atmosphere.envEnabled) atmosphere.envIntensity = Number(params.get('env')) || 0.05;
@@ -1811,7 +1811,7 @@ async function main() {
       { const gentle = !!settings.get('reduceFlashing'); updateStorm(weather.enabled ? dt : 0, worldClock.date, wetU.rain.value as number, gentle); lightning.update(camera.position, !insideKind, gentle); }
       rainOutside += ((insideKind ? 0 : 1) - rainOutside) * Math.min(1, dt * 6);
       if (atmosphere.hdri?.mesh.visible) (wetU.sky.value as THREE.Color).copy(atmosphere.hdri.horizon); else (wetU.sky.value as THREE.Color).copy(fog.color);
-      if (storm.flash > 0) { const c = wetU.sky.value as THREE.Color, f = storm.flash * 1.5; c.r += 0.78 * f; c.g += 0.86 * f; c.b += f; } // drops, steam and the street's own sheen catch it
+      if (storm.flash > 0) { const c = wetU.sky.value as THREE.Color, f = storm.flash * 0.8; c.r += 0.78 * f; c.g += 0.86 * f; c.b += f; } // drops, steam and the street's own sheen catch it
       if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; wetMap.update(camera.position.x, camera.position.z, frameCount < 2); }
       if (wet > 0 && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));
       if (wet > 0 && wetU.ssr.value > 0) streetGlow.update(dt, camera, storefronts.list, lightsOnLevel, light.lightsOn);

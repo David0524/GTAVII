@@ -156,8 +156,8 @@ export class Steam {
     const amount = steamAmount(w.minutes, w.wet, w.rain), breeze = 0.75 + 0.35 * Math.sin(this.gust * 0.31) + 0.2 * Math.sin(this.gust * 0.83 + 1.7);
     (sunC.value as THREE.Color).copy(w.sun.color).multiplyScalar(w.sun.intensity * 0.2); (sunD.value as THREE.Vector3).copy(w.sunDir);
     seen.forEach(({ v, i, d }, k) => {
-      const stack = v.kind === 'stack', H = (stack ? 8 : 7) * (0.7 + 0.45 * amount) * (0.8 + 0.2 * v.strength), y = this.ground[i] + (stack ? STACK_H - 0.1 : 0);
-      at[k].set(v.x, y, v.z, 0.34); shape[k].set(w.wind.x * breeze * 4.2, w.wind.y * breeze * 4.2, H, amount * amount * v.strength * (stack ? 3 : 2.7) * Math.min(1, (RANGE - d) / 15));
+      const stack = v.kind === 'stack', own = Math.abs(Math.sin(v.x * 3.7 + v.z * 1.9)), puff = 0.62 + 0.38 * Math.sin(this.gust * (0.19 + 0.13 * own) + own * 40) + 0.16 * Math.sin(this.gust * (0.9 + 0.5 * own) + own * 11), H = (stack ? 8 : 7) * (0.7 + 0.45 * amount) * (0.42 + 0.62 * v.strength) * (0.86 + 0.2 * puff), y = this.ground[i] + (stack ? STACK_H - 0.1 : 0);
+      at[k].set(v.x, y, v.z, stack ? 0.3 : 0.2 + 0.2 * v.strength); shape[k].set((w.wind.x * (0.75 + 0.6 * own) - w.wind.y * (own - 0.5) * 0.9) * breeze * 4.2, (w.wind.y * (0.75 + 0.6 * own) + w.wind.x * (own - 0.5) * 0.9) * breeze * 4.2, H, amount * amount * v.strength ** 1.4 * Math.max(0.12, puff) * (stack ? 3 : 2.7) * Math.min(1, (RANGE - d) / 15));
       const L = this.light[i]; if (L.t < 0 || time.value - L.t > 0.12 || time.value < L.t) { L.t = time.value; this.lightAt(v.x, y + 1.6, v.z, w, L.c, L.d);
         const up = w.sunDir.y > 0.02 && w.sun.intensity > 0, foot = up && !w.sunBlocked(v.x, y + 1.2, v.z) ? 1 : 0, head = up && !w.sunBlocked(v.x + w.wind.x * 1.6, y + H * 0.75, v.z + w.wind.y * 1.6) ? 1 : 0;
         if (L.foot < 0) { L.foot = foot; L.head = head; } else { L.foot += (foot - L.foot) * 0.15; L.head += (head - L.head) * 0.15; } }
