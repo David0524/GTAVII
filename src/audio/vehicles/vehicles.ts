@@ -477,7 +477,7 @@ export class VehicleAudio {
         this.vehicleEvents(v, now, dt);
         if (d < 35) this.tyreSplash(v.x, gh(v.x, v.z) + 0.2, v.z, v.speed, dt);
       }
-      for (const e of this.engines.values()) { let kept = false; for (let i = 0; i < nc && !kept; i++) kept = cV[i].id === e.id; if (!kept || now - e.seen > 0.5) { e.voice.stop(0.4); e.siren?.stop(0.4); this.engines.delete(e.id); } }
+      for (const e of this.engines.values()) { let kept = false; for (let i = 0; i < nc && !kept; i++) kept = cV[i].id === e.id; if (!kept) { e.voice.stop(0.4); e.siren?.stop(0.4); this.engines.delete(e.id); } }
       for (let ci = 0; ci < nc; ci++) { const v = cV[ci];
         let e = this.engines.get(v.id);
         if (!e) {
