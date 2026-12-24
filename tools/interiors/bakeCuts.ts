@@ -23,7 +23,7 @@ const SIDE = 0.3, MIN = 0.3, r2 = (v: number) => Math.round(v * 100) / 100;
 const open = (W: number[], t: number, near: Shell[]) => { const x = W[0] + (W[2] - W[0]) * t, z = W[1] + (W[3] - W[1]) * t, l = Math.hypot(W[2] - W[0], W[3] - W[1]), nx = (W[3] - W[1]) / l, nz = -(W[2] - W[0]) / l; return [0.4, -0.4].some((o) => !near.some((s) => inRing(s.rings[0], x + nx * o, z + nz * o))); };
 const out: CutsFile = { v: 1, b: {} }, say: string[] = [];
 for (const b of idx.buildings) for (const u of b.units) {
-  if (u.kind !== 'hero' || /^interior\.mad_/.test(u.id)) continue;   // (the Madison Square rooms sit in exteriors' own modelled buildings)
+  if (u.kind !== 'hero') continue;   // (the Madison Square rooms too: exteriors' fronts replace the shell to look at, but physics keeps it: the prow's cigar store could not be entered)
   const near = [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((c) => chunk(b.i + a, b.j + c))), own = near.find((q) => q.id === b.id);
   const B = buildInterior({ unit: u, building: b, quality: 'low', ring: own?.rings[0] ?? null, street: '', noBake: true } as unknown as Parameters<typeof buildInterior>[0]);
   const found = new Map<string, CutsFile['b'][string][number]>();
