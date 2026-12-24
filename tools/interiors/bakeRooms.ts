@@ -1,6 +1,8 @@
 /**
  * Traces the light of a story room and writes public/data/interiors/light/<unit id>.bin.gz (format and loading: src/interiors/roomLight.ts).
- *   node --import tsx tools/interiors/bakeRooms.ts <unit id> [--texel 0.05] [--rays 256] [--draft] [--threads 4] [--only lobby,floor11]
+ *   node --import tsx tools/interiors/bakeRooms.ts <unit id> [--texel 0.05] [--rays 256] [--draft] [--threads 4] [--only lobby,floor11] [--raw <file>]
+ * --raw writes the lamp layer before it is packed, for measuring texture formats: float32 RGB, width x height, no header, rows from v = 0;
+ * nothing else is written then.
  * Lamps, windows and the street door light the room directly with soft shadows; three bounces carry the color of floor and walls on. Run it
  * again after any change to the room's geometry, colors or lamps: a file made for other geometry is ignored by the game.
  */
@@ -77,6 +79,7 @@ for (let k = 0; k < 3; k++) { await pass({ mode: 'bounce', rays: k === 2 ? rays 
 for (const w of W) void w.terminate(); { const d = direct.slice(); smooth(d, 1, 0.35); for (let i = 0; i < tot.length; i++) tot[i] = d[i] + bou[i]; }
 
 // --- write
+{ const i = A.indexOf('--raw'); if (i >= 0) { const f = new Float32Array(at.W * at.H * 3); at.charts.forEach((q, c) => { for (let y = -1; y <= q.th; y++) for (let x = -1; x <= q.tw; x++) { const k = (base[c] + Math.min(q.th - 1, Math.max(0, y)) * q.tw + Math.min(q.tw - 1, Math.max(0, x))) * 4; f.set([tot[k], tot[k + 1], tot[k + 2]], ((q.y + y) * at.W + q.x + x) * 3); } }); fs.writeFileSync(A[i + 1], f); let m = 0; for (const v of f) m = Math.max(m, v); say(`raw lamp layer ${at.W} x ${at.H}, brightest ${m.toFixed(2)}`); process.exit(0); } }
 const TT = at.W * at.H, nv = meshes.reduce((s, m) => s + m.light.length / 4, 0), np = vols.reduce((s, v) => s + v.dims[0] * v.dims[1] * v.dims[2], 0), body = new Uint8Array(TT * 8 + (nv + np) * 5 + np * 8), five = new Uint8Array(5);
 at.charts.forEach((q, i) => { const ch = B.cells[q.cell].opaque.charts!, un = (o: number) => { const l = Math.hypot(ch[q.k + o], ch[q.k + o + 1], ch[q.k + o + 2]); return [ch[q.k + o] / l, ch[q.k + o + 1] / l, ch[q.k + o + 2] / l]; }, U = un(3), V = un(6); for (let y = -1; y <= q.th; y++) for (let x = -1; x <= q.tw; x++) { const k = (base[i] + Math.min(q.th - 1, Math.max(0, y)) * q.tw + Math.min(q.tw - 1, Math.max(0, x))) * 4, o = (q.y + y) * at.W + q.x + x; encodeRgbm(tot[k], tot[k + 1], tot[k + 2], tot[k + 3], five, 0); body.set(five.subarray(0, 4), o * 4); const s = k / 4 * 6, f = 1 / (0.3 * tot[k] + 0.59 * tot[k + 1] + 0.11 * tot[k + 2] + tot[k + 3] + 1e-4), e = (A: number[]) => Math.round(127.5 + 127.5 * Math.max(-1, Math.min(1, f * ((dir[s] + dir[s + 3]) * A[0] + (dir[s + 1] + dir[s + 4]) * A[1] + (dir[s + 2] + dir[s + 5]) * A[2])))); body[TT * 4 + o * 4] = five[4]; body[TT * 4 + o * 4 + 1] = e(U); body[TT * 4 + o * 4 + 2] = e(V); body[TT * 4 + o * 4 + 3] = 255; } });
 let o = TT * 8; meshes.forEach((_m, k) => { for (let v = 0; v < vsite[k].length; v++, o += 5) { const s = vsite[k][v] * 4; if (s >= 0) encodeRgbm(tot[s], tot[s + 1], tot[s + 2], tot[s + 3], body, o); } });
