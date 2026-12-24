@@ -121,3 +121,9 @@ test('foot cops tire in a long chase and radio for help', () => {
   assert.ok(cop.stamina.exhausted || cop.calledBackup, 'he tired');
   assert.ok(radios.some((t) => t.includes('need assistance')), 'and called it in');
 });
+
+test('a skill always comes to the end of what it has learned: a bit of a sprint too small to divide froze the game', () => {
+  const r = new Rng(74), s = { stamina: 0, strength: 0, shooting: 0, driving: 0, stealth: 0, lockwork: 0 };
+  for (let i = 0; i < 100_000; i++) { s.stamina = r.next() * 99; const was = s.stamina, got = learn(s, 'sprintSecond', (0.5 + r.next()) / 60); assert.ok(got > 0 && s.stamina === was + got || Math.abs(s.stamina - was - got) < 1e-12); }
+  s.stamina = 99.9; learn(s, 'sprintSecond', 1e6); assert.equal(s.stamina, 100); s.shooting = 0; learn(s, 'shotHit', 50); assert.ok(s.shooting > 4 && s.shooting < 6, `several points in one go: ${s.shooting}`);
+});

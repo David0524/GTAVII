@@ -21,3 +21,13 @@ test('Retry asks for the step\'s own save; a step first reached after a retry ha
   rt.begin(def); p.x = 10; await until(1); assert.deepEqual(saved, ['m#0', 'm#1']); fail(); Object.assign(now, { minutes: 243, date: '1974-06-23' }); /* six hours in the hospital */ assert.ok(rt.retry()); assert.deepEqual(now, { minutes: 1290, date: '1974-06-22' }, 'and the hour'); assert.deepEqual(asked, ['m#1']); assert.deepEqual(saved, ['m#0', 'm#1'], 'the save of that step is kept as it was');
   p.x = 20; await until(2); assert.deepEqual(saved, ['m#0', 'm#1', 'm#2']); p.x = 99; fail(); assert.ok(rt.retry()); assert.deepEqual(asked, ['m#1', 'm#2']); assert.deepEqual(back, [10, 20]);
 });
+
+test('a wait for an hour: asked before it, over at once when he comes late, still asked half a day before', async () => {
+  for (const [minutes, asks] of [[1330, 1], [1395, 0], [120, 0], [600, 1]] as const) {
+    const def = { id: 'm', title: 'M', start: { type: 'auto' }, objectives: [{ id: 'a', type: 'wait', until: '23:00', text: 'a' }, { id: 'b', type: 'wait', seconds: 90, text: 'b' }] } as unknown as MissionDef; let n = 0;
+    const p = { x: 5, y: 0, z: 5, lead: 'char.teddy_arce', inCar: false, interior: null };
+    const host = { player: () => p, clock: () => ({ minutes, date: '1974-07-17' }), state: () => ({ act: 2, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, waitTo() {}, askWait: () => { n++; return new Promise(() => {}); } } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); rt.begin(def); for (let t = 0; t < 10; t++) { rt.update(0.5); await new Promise((r) => setImmediate(r)); }
+    assert.equal(n, asks, `at ${minutes}`); assert.equal(rt.active?.idx, asks ? 0 : 1, `at ${minutes}`);
+  }
+});

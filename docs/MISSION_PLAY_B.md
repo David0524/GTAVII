@@ -16,6 +16,17 @@ and at the hour of the next one, as after "Go there now" on the game's card. `wi
 Indoor scenes 124 of 124, street scenes 133 of 135 (none of the two in M13 to M22). Fight check: M14 o4b 1 start of 216 with no way between; M21 o9 28 of 1320 where the
 player stands 0.47 m up (on furniture, it seems) and the opponent on the floor. The other fights clean.
 
+## Changed in shared code on this branch (for gameplay to take)
+
+| Where | What | Seen in play |
+|---|---|---|
+| `gameplay/player/skills.ts` learn() | an endless loop: the rest of a gain shrank by rounding to 5e-324, whose share of a point is 0. 464 of 200,000 sprint frames never ended. It is where M15's first run stood still, by the debugger (`updatePlayer`) | not yet |
+| `engine/CastStage.ts` | people in a street scene turn to the player as he comes up | not yet |
+| `engine/CastStage.ts`, `world/Parks.ts`, `main.ts` | a scene whose `spot` names a bench is at a park bench near a lamp | not yet |
+| `mission/MissionRuntime.ts` | a wait for an hour that is up to six hours past is over at once, not a day long (M13, and M26 by its hours) | not yet |
+
+On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes are looked at on Medium.
+
 ## Missions
 
 | Mission | State |
