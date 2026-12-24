@@ -8,6 +8,7 @@
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
+ * BOT_PICK=2: at every choice the second open answer (or the last there is), for the other branches.
  * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
@@ -81,7 +82,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     await draw(false);
     while (Date.now() - w0 < 1500000) {
       v = await see(); if (!v || v.__err) break; last = v; id = v.id ?? id;
-      { const open = await ev(() => { const c = document.querySelector('.u-choices'); return !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; }); if (open >= 0) { spoken({ film: v.id, choice: await picked(open) }); await tap(String(open + 1)); await sleep(500); await tap(String(open + 1)); await sleep(700); continue; } }
+      { const open = await ev(() => { const c = document.querySelector('.u-choices'); return !!c && getComputedStyle(c).display !== 'none' ? ((q) => q[Math.min(q.length, window.__pick ?? 1) - 1] ?? -1)([...c.querySelectorAll('.ch-btn')].map((b, i) => (b.getAttribute('aria-disabled') !== 'true' ? i : -1)).filter((i) => i >= 0)) : -1; }); if (open >= 0) { spoken({ film: v.id, choice: await picked(open) }); await tap(String(open + 1)); await sleep(500); await tap(String(open + 1)); await sleep(700); continue; } }
       if (v.line && v.line !== said) { said = v.line; spoken({ film: v.id, shot: v.sid, text: v.line }); }
       if (v.id && v.i >= 0 && !got.has(v.sid) && v.t > v.from + Math.min(2.2, (v.to - v.from) * 0.45)) { got.add(v.sid); await ev(() => { window.__T74.ui.cinema.paused = true; }); await shot(`M${missionNum(st0.mission)} ${st0.id ?? ''} scene ${v.id} ${v.sid}`); await ev(() => { window.__T74.ui.cinema.paused = false; }); await draw(false); }
       await sleep(150);
@@ -91,7 +92,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
   const missionNum = (id) => { for (const f of fs.readdirSync(path.join(W, 'content/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(W, 'content/missions', f), 'utf8')); if (m.id === id) return m.number; } return 1; };
   let opening = Number(FROM) > 1; // M1's film before a run that does not play M1: held Enter, as a player who has seen it
   const modals = async () => { for (let i = 0; i < 8; i++) {
-    const s = await ev(() => { const c = document.querySelector('.u-choices'), open = !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; return { screen: window.__T74.screen, open, card: !!document.querySelector('.u-mcard.on') }; });
+    const s = await ev(() => { const c = document.querySelector('.u-choices'), open = !!c && getComputedStyle(c).display !== 'none' ? ((q) => q[Math.min(q.length, window.__pick ?? 1) - 1] ?? -1)([...c.querySelectorAll('.ch-btn')].map((b, i) => (b.getAttribute('aria-disabled') !== 'true' ? i : -1)).filter((i) => i >= 0)) : -1; return { screen: window.__T74.screen, open, card: !!document.querySelector('.u-mcard.on') }; });
     if (s?.open >= 0) { await lines(); spoken({ choice: await picked(s.open) }); await tap(String(s.open + 1)); await sleep(500); await tap(String(s.open + 1)); await sleep(900); continue; }
     if (s?.screen === 'cutscene' && PLAY && !opening) { await watch(); continue; }
     if (s?.screen === 'cutscene') { await p.keyboard.down('Enter'); await sleep(2500); await p.keyboard.up('Enter'); await sleep(500); continue; }
@@ -158,6 +159,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
         if (g !== null && T.physics.readyAround(x, z, T.world.manifest.chunkSize) && ++n > 2) { window.__carY = g + 0.8; v.setPose({ x, y: g + 0.8, z, yaw }); window.__carHeld = false; return; }
         v.setPose({ x, y: y0 + 1, z, yaw }); requestAnimationFrame(f); }; f(); }; });
     await p.mouse.click(640, 360); await sleep(1500);
+    if (process.env.BOT_PICK) await ev((n) => { window.__pick = n; }, Number(process.env.BOT_PICK));
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
     await step('New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
 
