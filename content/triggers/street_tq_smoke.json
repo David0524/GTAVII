@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_tq_smoke",
+  "volume": {
+    "at": "W 44th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "10:00",
+      "17:00"
+    ],
+    "weather": [
+      "clear"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tq_smoke",
+      "at": "W 44th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

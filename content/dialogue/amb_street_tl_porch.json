@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_tl_porch",
+  "context": "Hotel residents on chairs by the door, before the heat.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "bright",
+      "text": "I read the obituaries first. If I'm not in it, I have an egg.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "dry",
+      "text": "And if you are?",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.sro_resident",
+      "emotion": "bright",
+      "text": "Then I'm not paying for the egg.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

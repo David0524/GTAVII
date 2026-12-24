@@ -61,7 +61,7 @@ ROWS = """
 11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
 12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand
-13 o2 | loc.poole_shine | earl_poole: under the awning, stand
+13 o2 | loc.poole_shine | earl_poole: at his stand under the street lamp, stand
 13 o5 | loc.bryant_park | ricky_vail: beside a west terrace bench, stand
 13 o8 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
 14 o0 | loc.corwin_hotel | carl_mayhew: by the street door, lean

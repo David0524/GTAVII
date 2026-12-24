@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_gd_wetsilk",
+  "context": "Two pushboys under a loading door, a rack in plastic.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_pushboy",
+      "emotion": "impatient",
+      "text": "It's half a block. We could run it.",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_pushboy",
+      "emotion": "wise",
+      "text": "I ran it once. In fifty-eight. I'm still paying for a bridesmaid.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

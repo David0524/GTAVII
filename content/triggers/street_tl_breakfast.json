@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_tl_breakfast",
+  "volume": {
+    "at": "W 28th St & 7th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "02:00",
+      "05:00"
+    ],
+    "weather": [
+      "any"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tl_breakfast",
+      "at": "W 28th St & 7th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

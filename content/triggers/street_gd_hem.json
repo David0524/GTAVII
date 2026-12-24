@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_gd_hem",
+  "volume": {
+    "at": "W 36th St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "12:00",
+      "14:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_gd_hem",
+      "at": "W 36th St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

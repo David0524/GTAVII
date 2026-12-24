@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_fm_lions",
+  "context": "Office workers eating on the library steps.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "content",
+      "text": "I sit under the left lion. The right one gets the pigeons.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "grave",
+      "text": "I've been here six years. I'm still under the right one. There's a list.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

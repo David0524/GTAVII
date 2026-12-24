@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_hp_escalator",
+  "context": "Two shoppers, out of the heat for a minute.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "pleased",
+      "text": "I don't buy. I ride the wooden escalator to nine and come down cool.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "amused",
+      "text": "My mother did that all through the war.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

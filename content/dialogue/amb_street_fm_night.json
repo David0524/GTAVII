@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_fm_night",
+  "context": "Two office cleaners at a bus stop.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_cleaner",
+      "emotion": "amused",
+      "text": "The boss on nineteen has a drawer that's nothing but birthday candles.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_cleaner",
+      "emotion": "gentle",
+      "text": "Somebody has to be the one who remembers.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

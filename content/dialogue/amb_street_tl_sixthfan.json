@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tl_sixthfan",
+  "context": "Two hotel residents under an open window.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "hot",
+      "text": "I put my shirts in the icebox. Two minutes of heaven every morning.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "practical",
+      "text": "I put my feet in it.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

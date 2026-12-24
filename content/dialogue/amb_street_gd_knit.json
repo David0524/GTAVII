@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_gd_knit",
+  "context": "Salesmen standing in the sun, talking shop.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "confident",
+      "text": "Double knit is forever. You can't wrinkle it. You can't kill it.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.wholesaler",
+      "emotion": "worried",
+      "text": "That's what scares me. Who buys a second one?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

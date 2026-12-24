@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_fm_memo",
+  "context": "Two advertising people walking fast.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "pained",
+      "text": "Eleven of us wrote one word this morning. One word. For soup.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "curious",
+      "text": "What was the word?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "pained",
+      "text": "'Soup.' The client loved it.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

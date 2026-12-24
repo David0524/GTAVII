@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_tq_halfprice",
+  "volume": {
+    "at": "W 46th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "14:00",
+      "19:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tq_halfprice",
+      "at": "W 46th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

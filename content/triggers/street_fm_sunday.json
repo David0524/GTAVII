@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_fm_sunday",
+  "volume": {
+    "at": "5th Ave & W 36th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "09:00",
+      "14:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekend"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_fm_sunday",
+      "at": "5th Ave & W 36th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

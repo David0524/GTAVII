@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_fm_typist",
+  "volume": {
+    "at": "5th Ave & W 40th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "17:00",
+      "19:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_fm_typist",
+      "at": "5th Ave & W 40th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}
