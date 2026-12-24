@@ -2006,6 +2006,12 @@
     "l1": "self"
    }
   },
+  "dlg.m05_follow": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
   "dlg.m05_herald": {
    "to": {
     "l1": "self",

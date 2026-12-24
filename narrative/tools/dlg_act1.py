@@ -321,6 +321,9 @@ S("dlg.m05_bernard", "M5 o0. Outside the Corwin, mid-morning. Bernard has a came
   (BER, "wry", "I called and asked. Nobody suspects a man with manners."),
   (BER, "dry", "My brother's wedding camera. The Dispatch pays five hundred for the right two faces."),
   (BER, "grave", "We know who bought us. Go see who he eats with."))
+S("dlg.m05_follow", "M5 o6, past half way, 34th & Seventh. Teddy behind Lisle. It plays while they walk. Teddy's inner voice.",
+  (T, "inner", "He could take a cab. He could buy the cab. He walks like he's pricing the block."),
+  (T, "inner", "The hotel, then. And he's already had his lunch."))
 S("dlg.m05_mayhew", "M5 o7b. Hotel Pennsylvania, through the lens. Teddy's inner voice.",
   (T, "inner", "Carl. Buying lunch for the man who bought my hotel."),
   (T, "inner", "He offered me the job the same night the notice went up. That's not luck. That's Carl."))
