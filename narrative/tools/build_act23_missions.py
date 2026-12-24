@@ -95,6 +95,7 @@ M.append(mission(13, "mission.contact_prints", "Contact Prints", 2, 5, D, "1974-
   "char.earl_poole", [
    O("o1", "goto", "Earl's stand, 42nd & Seventh", to="loc.poole_shine", radius=15),
    O("o2", "dialogue", "Talk to Earl at his stand", script="dlg.m13_earl"),
+   O("o2w", "wait", "Wait near Earl's stand until 11 p.m.", until="23:00", place="loc.poole_shine"),   # over at once after eleven
    O("o3", "photo", "Photograph Brannock at Earl's stand", subject="char.jimmy_brannock", minScreenFraction=0.06, optional=True,
      onComplete={"items": ["item.print_brannock_2"]}),
    O("o4", "goto", "Find Ricky, Bryant Park west terrace", to="loc.bryant_park", radius=30),

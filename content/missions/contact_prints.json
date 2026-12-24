@@ -53,6 +53,13 @@
       "place": "loc.poole_shine"
     },
     {
+      "id": "o2w",
+      "type": "wait",
+      "until": "23:00",
+      "text": "Wait near Earl's stand until 11 p.m.",
+      "place": "loc.poole_shine"
+    },
+    {
       "id": "o3",
       "type": "photo",
       "text": "Photograph Brannock at Earl's stand",
