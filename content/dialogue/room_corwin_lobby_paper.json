@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_lobby_paper",
+  "context": "After the notices. A paper passed from chair to chair.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "low",
+      "text": "Thirty days, it says. I've had colds longer than that.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_reader",
+      "emotion": "firm",
+      "text": "Don't sign it. Don't even dust it.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

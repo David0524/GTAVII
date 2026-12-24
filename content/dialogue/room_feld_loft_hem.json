@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_feld_loft_hem",
+  "context": "A fit model on a box, pins all round her.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fit_model",
+      "emotion": "still",
+      "text": "You stuck me.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "gentle",
+      "text": "I stuck the hem. You were behind it.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

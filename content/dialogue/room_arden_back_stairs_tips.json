@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_back_stairs_tips",
+  "context": "Counting tips on the stairs after closing.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.club_waitress",
+      "emotion": "pleased",
+      "text": "Thirty-one dollars and a subway token.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.club_hatcheck",
+      "emotion": "amused",
+      "text": "Keep the token. That one's a sincere man.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

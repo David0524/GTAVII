@@ -1424,9 +1424,28 @@
       "script": "dlg.m18_delphine",
       "lead": "char.delphine_moore",
       "place": "loc.varelas_loft",
-      "mode": "voice",
-      "people": [],
-      "placeNotEntered": true
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.nick_varelas",
+          "spot": "by the green sedan with an envelope",
+          "pose": "stand",
+          "faces": "char.dennis_wurtz"
+        },
+        {
+          "who": "char.dennis_wurtz",
+          "spot": "at the curb by his green sedan",
+          "pose": "stand",
+          "faces": "char.nick_varelas"
+        }
+      ],
+      "placeNotEntered": true,
+      "watch": 16,
+      "car": {
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#2f4a35"
+      }
     },
     {
       "mission": "mission.cold_storage",

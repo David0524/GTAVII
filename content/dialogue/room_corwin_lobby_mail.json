@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_lobby_mail",
+  "context": "Mail time. One envelope between two people.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "hopeful",
+      "text": "Anything from the pension?",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "wry",
+      "text": "A carpet sale. In Yonkers. For the carpet you don't have.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}
