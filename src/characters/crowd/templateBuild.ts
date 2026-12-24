@@ -6,6 +6,7 @@
 import type { BodyModel } from '../body/BodyModel';
 import type { AnimLibrary } from '../anim/AnimLibrary';
 import { generateAppearance, dutyFit } from '../body/appearance';
+import { seatOf } from '../anim/seated';
 import { generateOutfit } from '../wardrobe/outfit';
 import { assemble } from '../build/assemble';
 import { kitFor } from '../wardrobe/kits';
@@ -23,7 +24,7 @@ export interface TemplateSpec { i: number; seed: number; kind: string; ctx: Reco
 export const crowdSwing = (swing: number) => Math.min(0.85, 0.3 + 0.42 * swing);
 
 export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSpec, kitData: (id: string) => GarmentAsset | undefined) {
-  const app0 = generateAppearance(s.seed, s.police ? { minAge: 24, maxAge: 55 } : {});
+  const app0 = generateAppearance(s.seed, s.police ? { minAge: 25, maxAge: 55 } : {});
   const outfit = generateOutfit(s.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, ...(s.ctx as object) }), appearance = dutyFit(app0, outfit.uniform);
   const shape = body.evaluate({ ...appearance.body, stature: appearance.stature });
   const kc = s.kits ? kitFor(outfit, appearance.sex, s.seed) : null, kg = kc ? kitData(kc.id) : undefined;
@@ -37,8 +38,9 @@ export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSp
   // skirts on baked skirt bones: the leg weights let every stepping knee through the cloth
   const rig = outfit.bottom.kind === 'skirt' && !OLD_SKIRT ? rigSkirt(lod2.main, lod2.joints, 'crowd') : null;
   if (rig && lod3) rigSkirt(lod3.main, lod3.joints, 'crowd');
-  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, s.kind, { index: s.i, extra: s.actions }, rig);
-  return { appearance, outfit, kit: !!(kc && kg),
+  const seat = seatOf(s.seed, outfit.bottom.kind === 'skirt');
+  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, s.kind, { index: s.i, extra: s.actions }, rig, seat);
+  return { appearance, outfit, seat, kit: !!(kc && kg),
     /** where the right fist closes, at rest (umbrella.ts) */
     grip: [0, 1, 2].map((c) => lod2.joints[JI.hand_r * 3 + c] * 0.35 + lod2.joints[JI.middle_01_r * 3 + c] * 0.65) as [number, number, number],
     /** the walk atlas's skirt bones are in use (rigSkirt): hip height and waist centre, for the baked body's own skirt */

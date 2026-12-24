@@ -61,6 +61,7 @@ import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/h
 import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
+import { seatLift } from '../anim/seated';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
 
@@ -69,7 +70,7 @@ export interface AgentView {
   /** sim PedView.carry: what the ped holds ('frank', 'pretzel', 'coffee', 'newspaper', ...); '' or undefined = nothing */
   carry?: string;
   /** sim occupancy (OccView.pose): 'lie' on a bed, 'sit', 'stand', ... (street peds: undefined) */
-  pose?: string;
+  pose?: string; /** pose 'sit': the seat's top above y (m) */ seat?: number;
   /** sim PedView: the spot they look at (NaN: nothing in particular) */
   lookX?: number; lookZ?: number;
   /** sim PedView: an umbrella up */
@@ -116,6 +117,8 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
     if (moving && /vendor|cart|push|arriv|clos/.test(s + arch) && /cart|vendor|grocer|news|flower/.test(arch)) return { crowd: 'push', near: 'push_cart' };
     if (!moving && /monte_dealer/.test(arch)) return { crowd: 'deal', near: 'deal_cards' };
   }
+  // on a chair or a bench: the person's own way of sitting (the near name is completed from the template: does())
+  if (a.pose === 'sit' && !bump && /^(bench|idle|act:sitstoop)$/.test(s)) return { crowd: 'sit', near: 'seat' };
   // in bed (occupancy pose 'lie': its state is 'down'): the bed pose, not knocked down on the pavement
   if (a.pose === 'lie' && (/^down/.test(s) || s === 'idle')) return { crowd: 'lie_bed', near: 'lie_bed' };
   // bumps (sim MOVEMENT states): these win over everything else
@@ -130,7 +133,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
     const ACT: Record<string, { crowd: string; near: string }> = {
       inspect: { crowd: 'inspect', near: 'inspect' }, argue: { crowd: 'argue', near: 'argue' }, shove: { crowd: 'shove', near: 'shove' },
       stagger: { crowd: 'stumble', near: 'stumble' }, exchangedetails: { crowd: 'details', near: 'exchange_details' },
-      sitstoop: { crowd: 'sit', near: 'sit_stoop' }, playcards: { crowd: 'cards', near: 'play_cards' }, watch: { crowd: 'watch', near: 'watch' },
+      sitstoop: { crowd: 'stoop', near: 'sit_stoop' }, playcards: { crowd: 'cards', near: 'play_cards' }, watch: { crowd: 'watch', near: 'watch' },
       cooloff: { crowd: 'cooloff', near: 'cooloff' }, slumped: { crowd: 'slumped', near: 'slumped' }, sweep: { crowd: 'sweep', near: 'sweep' },
       pickup: { crowd: 'pick_up', near: 'pick_up' }, smoke: { crowd: 'smoke', near: 'smoke' }, talk: { crowd: 'talk', near: 'talk:neutral' }, // (readPaper: when there is a paper to hold; lean: sim has no distance to the wall)
     };
@@ -151,16 +154,16 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
 /** What someone with a bag in the right hand does: nobody smokes or hails with a briefcase before their face (they stand); under an umbrella, eating
  *  or drinking the bag is put away (`tuck`) */
 const RIGHT_BAG = new Set(['briefcase', 'shoppingBag', 'paperBag', 'umbrella']);
-export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip)$/.test(crowd) ? 'tuck' : null);
+export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip|sit|stoop)$/.test(crowd) ? 'tuck' : null);
 
 interface Template {
   /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number; /** the baked body holds something */ holds?: boolean; /** in the right hand: a bag */ bag?: boolean; /** its body in the shadow batch, and how much taller or shorter it is */ shadow?: number; shadowScale?: number;
   archetype?: string;
-  index: number; appearance: Appearance; outfit: Outfit; kind: string;
+  index: number; appearance: Appearance; outfit: Outfit; kind: string; /** how they sit (anim/seated.ts SEATS) */ seat: number;
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
   lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number; /** freeOld: its geometry is gone */ freed?: boolean }[];
 }
-interface AgentState { /** camera distance this frame */ d?: number; /** the frame it was in the near ring */ nearFrame?: number;
+interface AgentState { /** camera distance this frame */ d?: number; /** the last frame it was in view, nearer than a dot */ seen?: number; /** the frame it was in the near ring */ nearFrame?: number;
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
@@ -210,8 +213,10 @@ const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes
  *  body is ever built for them, and they join when both are in */
 const MORE_PEOPLE = { low: 0, medium: 14, high: 46, ultra: 114 } as const, // 44, 90 and 167 in all (oversight, 2026-12-24)
    PEOPLE = qn('crowdpeople', 0);
+/** columns of ATLAS_ROWS frames for so many bodies: about 810 frames each (their own captured walk, the core clips, a share of the rest) */
+export const atlasCols = (bodies: number) => Math.ceil((bodies * 830) / ATLAS_ROWS) + 1;
 /** two copies of one baked person are kept this far apart when the pool allows (m) */
-const COPY_R = 60, FACE_R = 25;
+const COPY_R = 60, FACE_R = 25, TWIN_R = 25;
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
 const FAMILY_JOB: Record<string, string> = { police: 'npc.beat_cop', worker: 'npc.worker_handcart', vendor: 'npc.cart_vendor' };
@@ -283,7 +288,7 @@ export class CrowdRenderer {
    *  'crowd:agents' (near/mid/far per agent, near-ring Character updates included: their share is stats.nearMs) and
    *  'crowd:upload' (instance buffers). Mark the frame's previous section just before setAgents. */
   profMark: ((name: string) => void) | null = null;
-  readonly stats = { finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { /** twins parted (partTwins) */ parted: 0, finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** three's KTX2 loader, for the baked pool's pictures */ pictures?: Promise<PictureLoader | null>; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
@@ -298,7 +303,7 @@ export class CrowdRenderer {
     const occN = Object.keys(OCCUPANT_CLASS_ROLE).length * (opts.quality === 'low' ? 1 : 2);
     const base = Math.round(this.q.templates * FAMILIES[3].share), pool = CROWD_BAKE && opts.quality !== 'low' && typeof Worker !== 'undefined', more = !pool ? 0 : PEOPLE ? Math.max(0, PEOPLE - base) : MORE_PEOPLE[opts.quality];
     this.poolWant = base + more;
-    const cols = Math.ceil(((this.q.templates + occN + (pool ? more + JOBS_MAX : 0)) * 800) / ATLAS_ROWS) + 1;
+    const cols = atlasCols(this.q.templates + occN + (pool ? more + JOBS_MAX : 0));
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
@@ -401,7 +406,7 @@ export class CrowdRenderer {
   /** open umbrellas in the batch, by cloth; where each template's fist is in each frame of its umbrella clips; the atlas's one frame at rest */
   private umbrellas: number[] = []; private grips = new Map<number, { f0: number; xyz: Float32Array }>(); private restFrame = -1;
   private umbrellaAt(id: number, x: number, y: number, z: number) { const s = this.umbrellas; if (s.length) this.batch!.push(s[hash2(id, 0x0b) % s.length], x, y, z, (hash2(id, 7) % 628) / 100, this.restFrame, this.restFrame, 0, 1); }
-  private does(T: Template, a: AgentView) { const r = stateAction(T.kind, a); return r && withBag(r.crowd, !!T.bag) === 'no' ? null : r; }
+  private does(T: Template, a: AgentView) { const r = stateAction(T.kind, a); return r && withBag(r.crowd, !!T.bag) === 'no' ? null : r?.near === 'seat' ? { crowd: r.crowd, near: `seat_${T.seat}` } : r; }
   private umbrellaOf(a: AgentView, T: Template, f0: number, f1: number, t: number) {
     const g = this.grips.get(T.index); if (!g) return; const at = (f: number, c: number) => g.xyz[(T.frameBase + f - g.f0) * 3 + c], m = (c: number) => at(f0, c) + (at(f1, c) - at(f0, c)) * t, w = a.yaw + this.yawOff, s = Math.sin(w), k = Math.cos(w), x = m(0), z = m(2);
     this.umbrellaAt(a.id, a.x + x * k + z * s, a.y + m(1), a.z + z * k - x * s);
@@ -498,13 +503,28 @@ export class CrowdRenderer {
     const fit = KIND[a.archetype.replace(/^npc\./, '')] ? all.filter((i) => this.fits(a.archetype, this.personOf(i))) : all, ids = fit.length ? fit : all;
     const near = new Map<number, number>(), faces = new Map<string, number>();
     for (const [id, s] of this.agents) {
-      if (s.want === undefined) continue; const p = this.lastPos.get(id); if (!p) continue; const d = Math.hypot(p[0] - a.x, p[1] - a.z), q = near.get(s.want); if (q === undefined || d < q) near.set(s.want, d);
+      if (s.want === undefined || id === a.id) continue; const p = this.lastPos.get(id); if (!p) continue; const d = Math.hypot(p[0] - a.x, p[1] - a.z), q = near.get(s.want); if (q === undefined || d < q) near.set(s.want, d);
       const h = this.personOf(s.want)?.headId; if (h && d < (faces.get(h) ?? Infinity)) faces.set(h, d);
     }
     let best = ids[k0], bd = -1;
     // nobody with the same scanned face within FACE_R either: such a copy counts as nearer than it is, so an unlike person further down wins
     for (let k = 0; k < ids.length; k++) { const i = ids[(k0 + k) % ids.length], h = this.personOf(i)?.headId, f = h ? faces.get(h) ?? Infinity : Infinity, d = Math.min(near.get(i) ?? Infinity, f < FACE_R ? f * COPY_R / FACE_R : Infinity); if (d > COPY_R) return i; if (d > bd) { bd = d; best = i; } }
     return best;
+  }
+
+  private twinAt = 0;
+  /** People walk, so two copies of one person can meet. Whoever of them nobody can see (out of view a few seconds, or a dot down the street) is
+   *  someone else when next seen. A few are looked at each frame, at most one changes. */
+  private partTwins(list: readonly AgentView[], frame: number) {
+    if (!this.pool || !this.poolIdx.size || !this.cameraSet || !list.length) return;
+    for (let k = 0; k < Math.min(8, list.length); k++) {
+      const a = list[this.twinAt++ % list.length], st = this.agents.get(a.id); if (!st || st.want === undefined || st.near || st.pending || st.dropped || a.pose || !this.poolIdx.has(st.want)) continue;
+      if (frame - (st.seen ?? -1e9) < 180) continue;
+      const me = this.personOf(st.want); if (!me || writtenPerson(a.archetype)) continue;
+      let twin = false; for (const [id, s] of this.agents) { if (id === a.id || s.want === undefined || Math.abs(s.lastX - a.x) > TWIN_R || Math.abs(s.lastZ - a.z) > TWIN_R) continue; if (s.want === st.want || (me.headId && this.personOf(s.want)?.headId === me.headId)) { twin = true; break; } }
+      if (!twin) continue;
+      const w = this.wantedTemplate(a); if (w !== st.want && this.templates[w]) { st.want = w; st.kOk = false; st.seed = undefined; this.stats.parted++; } return;
+    }
   }
 
   /** The template plan entry: seed, archetype, outfit context (main thread: the archetype registry lives here). */
@@ -566,7 +586,7 @@ export class CrowdRenderer {
     }
     const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
     const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
-    const T: Template = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, bag: r.outfit.props.some((p) => RIGHT_BAG.has(p)), kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
+    const T: Template = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, bag: r.outfit.props.some((p) => RIGHT_BAG.has(p)), seat: r.seat, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
     if (sp.bare) this.waiting.set(sp.i, T); else this.templates[sp.i] = T;
     if (r.skirt && this.poolIdx.has(sp.i)) this.skirts.set(sp.i, r.skirt); // (joinPool gives the template its baked body)
     this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
@@ -922,7 +942,7 @@ export class CrowdRenderer {
       const d = st.d!, isNear = st.nearFrame === frame;
       // one frustum test per agent (it ran twice for every agent not culled by distance)
       sphere.center.set(a.x, a.y + 0.9, a.z);
-      const visible = !cam || frustum.intersectsSphere(sphere);
+      const visible = !cam || frustum.intersectsSphere(sphere); if (visible && d < 90) st.seen = frame;
       if (!isNear && (!st.near || st.keepFrame === frame) && (d > this.q.farR || (cam && !visible))) { culled++; st.pending = false; if (st.near) { st.near.object.visible = false; kept++; } continue; }
       // --- near ring: full character ---
       if (isNear) {
@@ -942,7 +962,7 @@ export class CrowdRenderer {
               this.worker!.postMessage({ type: 'build', id: a.id, seed: st.seed, archetype: st.arch ?? a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
             }
           }
-          st.near.object.position.set(a.x, a.y, a.z);
+          st.near.object.position.set(a.x, a.y + seatLift(a), a.z);
           st.near.setLocomotion({ velocity: [st.vx, 0, st.vz], grounded: true, heading: a.yaw + this.yawOff, mode: a.speed > 4 ? 'sprint' : a.speed > 2.2 ? 'run' : 'walk' });
           // continuous vendor/customer states (one-shots are started by trigger())
           // falling: the fall plays out before the lying pose takes over
@@ -952,7 +972,7 @@ export class CrowdRenderer {
             if (st.nearAction) st.near.animator.stop();
             if (want) void st.near.animator.play(want, { loop: !want.startsWith('get_up') && want !== 'pick_up', blendIn: want === 'get_up_prone' ? 0.2 : 0.3 }).catch(() => {});
             st.nearAction = want;
-            st.near.holdProp(propFor(want, a.carry)); if (T.bag && !st.dropped) st.near.setCarried(!/^(umbrella|eat_walk|sip_walk)$/.test(want));
+            st.near.holdProp(propFor(want, a.carry)); if (T.bag && !st.dropped) st.near.setCarried(!/^(umbrella|eat_walk|sip_walk|sit_stoop|seat_\d)$/.test(want));
           }
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
           // the head turns to whoever the sim says (not lying down, falling or getting up)
@@ -972,7 +992,7 @@ export class CrowdRenderer {
       const c = T.clips[ci];
       if (c.speed > 0) st.phase += (dt * (a.speed / c.speed)) / c.cycle; else st.phase += dt / c.cycle;
       st.phase = c.loop ? st.phase - Math.floor(st.phase) : Math.min(1, st.phase); // (once: it stays at its end)
-      const isMid = d <= this.q.midR;
+      const isMid = d <= this.q.midR, ay = a.y + seatLift(a);
       // far: a silhouette stand-in plays the same clip (by name) at the same phase; the palette keeps the variety
       const inBatch = isMid && this.bakedOn && this.batchOn && T.shape !== undefined, own = inBatch || (isMid && this.bakedOn && !!T.baked); // baked: the person's own body, no stand-in
       const TD = own ? T : isMid ? this.midOf(T, a.variant >>> 0) : this.farOf(T, a.variant >>> 0);
@@ -981,7 +1001,7 @@ export class CrowdRenderer {
       const off = TD.clipOff[cD];
       const fp = cc.loop ? st.phase * cc.frames : Math.min(st.phase, 1) * (cc.frames - 1), f0 = Math.floor(fp) % cc.frames, f1 = cc.loop ? (f0 + 1) % cc.frames : Math.min(f0 + 1, cc.frames - 1);
       if (inBatch) {
-        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
+        if (this.batch!.push(T.shape!, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, ay, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
         continue;
       }
       let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
@@ -1001,7 +1021,7 @@ export class CrowdRenderer {
         st.colTpl = T.index;
       }
       const o = i * 4, A0 = lod.attrs[0].array as Float32Array, A1 = lod.attrs[1].array as Float32Array, A2 = lod.attrs[2].array as Float32Array, A3 = lod.attrs[3].array as Float32Array, col = st.col;
-      A0[o] = a.x; A0[o + 1] = a.y; A0[o + 2] = a.z; A0[o + 3] = a.yaw + this.yawOff;
+      A0[o] = a.x; A0[o + 1] = ay; A0[o + 2] = a.z; A0[o + 3] = a.yaw + this.yawOff;
       A1[o] = TD.frameBase + off + f0; A1[o + 1] = TD.frameBase + off + f1; A1[o + 2] = fp - Math.floor(fp); A1[o + 3] = col[8];
       A2[o] = col[0]; A2[o + 1] = col[1]; A2[o + 2] = col[2]; A2[o + 3] = col[3];
       A3[o] = col[4]; A3[o + 1] = col[5]; A3[o + 2] = col[6]; A3[o + 3] = 0;
@@ -1013,6 +1033,7 @@ export class CrowdRenderer {
         this.carts.setMatrixAt(carts++, this.cartM);
       }
     }
+    this.partTwins(list, frame);
     const tP2 = performance.now(); this.profMark?.('crowd:agents');
     this.carts.count = carts; this.carts.instanceMatrix.needsUpdate = true;
     let draws = carts ? 1 : 0, tris = 0, midTris = 0, farTris = 0;
@@ -1055,7 +1076,7 @@ export class CrowdRenderer {
       name = a.speed < 1.05 ? 'walk_slow' : a.speed < 1.55 ? 'walk' : a.speed < 2.4 ? 'walk_brisk' : a.speed < 4.8 ? 'run' : 'sprint';
       if (T.kind === 'worker' && a.speed < 2.2 && /cart|push|work|deliver/.test(s + a.archetype)) name = 'push';
     } else {
-      const map: [RegExp, string][] = [[/argu|fight|shout/, 'argue'], [/talk|chat|convers/, 'talk'], [/smok/, 'smoke'], [/read|paper/, 'read'], [/sit|stoop|bench/, 'sit'], [/lean|loiter|wait/, (a.variant & 1) ? 'lean' : 'idle'],
+      const map: [RegExp, string][] = [[/argu|fight|shout/, 'argue'], [/talk|chat|convers/, 'talk'], [/smok/, 'smoke'], [/read|paper/, 'read'], [/stoop/, 'stoop'], [/sit|bench/, 'sit'], [/lean|loiter|wait/, (a.variant & 1) ? 'lean' : 'idle'],
         [/hail|cab|taxi/, 'hail'], [/cower|panic|hide/, 'cower'], [/rubber|watch|gawk|look/, 'rubberneck'], [/wave|turn_back|block|barric/, 'wave_off'], [/push|cart/, 'push']];
       name = map.find(([r, n]) => r.test(s) && withBag(n, !!T.bag) !== 'no')?.[1] ?? ((a.variant % 4 === 0) ? 'idle_heat' : 'idle');
     }

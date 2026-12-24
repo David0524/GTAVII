@@ -4,6 +4,7 @@
  * actions (full body / upper body), posture additives (heat slump, age stoop, breathing) and
  * lean into acceleration and turns. Root motion is never used: position belongs to the engine.
  */
+import { SEATS, sitDown } from './seated';
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../rig';
 import { AnimLibrary, Pose, clearAcc, normalizePose, type Clip } from './AnimLibrary';
 import { MASKS, handShape } from './authored';
@@ -47,7 +48,7 @@ export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; lo
   vendor: { clip: 'vendor_work', layer: 'upper', loop: true }, flinch: { clip: 'flinch', layer: 'full' }, cower: { clip: 'cower', layer: 'full', loop: true },
   rubberneck: { clip: 'rubberneck', layer: 'full', loop: true }, stumble: { clip: 'stumble', layer: 'full' }, jump: { clip: 'Jump_Start', layer: 'full' },
   land: { clip: 'Jump_Land', layer: 'full' }, hit: { clip: 'Hit_Chest', layer: 'full' }, hit_head: { clip: 'Hit_Head', layer: 'full' }, knockback: { clip: 'Hit_Knockback', layer: 'full' },
-  die: { clip: 'Death01', layer: 'full' }, sit: { clip: 'Sitting_Idle_Loop', layer: 'full', loop: true }, sit_talk: { clip: 'Sitting_Talking_Loop', layer: 'full', loop: true },
+  die: { clip: 'Death01', layer: 'full' }, ...Object.fromEntries(SEATS.map((_, k) => [`seat_${k}`, { clip: `seat_${k}`, layer: 'full' as const, loop: true }])), sit: { clip: 'Sitting_Idle_Loop', layer: 'full', loop: true }, sit_talk: { clip: 'Sitting_Talking_Loop', layer: 'full', loop: true },
   interact: { clip: 'Interact', layer: 'upper' }, pickup: { clip: 'PickUp_Table', layer: 'full' }, phone: { clip: 'Idle_TalkingPhone_Loop', layer: 'upper', loop: true },
   nod: { clip: 'Yes', layer: 'upper' }, shake_head: { clip: 'Idle_No_Loop', layer: 'upper' }, fold_arms: { clip: 'Idle_FoldArms_Loop', layer: 'upper', loop: true },
   drink: { clip: 'Consume', layer: 'upper' }, push_cart: { clip: 'Push_Loop', layer: 'full', loop: true }, carry: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true },
@@ -470,6 +471,7 @@ export class Animator {
     }
     if (!OLD_ARMS && this.restJoints) this.hangArms(out, moveW, crouch, g);
     if (!OLD_FLOOR && this.restJoints) this.keepOnFloor(out);
+    if (this.restJoints) for (const a of this.actions) if (a.w > 0.01 && a.name.startsWith('seat_')) sitDown(out.q, out.pelvis, this.restJoints, +a.name.slice(5), Math.min(1, a.w));
   }
   private stanceW = 1; private restW = 1; private turnW = 0;
 

@@ -29,7 +29,8 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'argue', kind: 'action', action: 'argue', seconds: 2.4, fps: 15 },
   { name: 'smoke', kind: 'action', action: 'smoke', seconds: 7, fps: 10 },
   { name: 'read', kind: 'action', action: 'read_paper', seconds: 6, fps: 10 },
-  { name: 'sit', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 8 },
+  { name: 'sit', kind: 'action', action: 'seat', seconds: 8, fps: 4 }, // on a chair or a bench, each their own way (anim/seated.ts)
+  { name: 'stoop', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 4 },
   { name: 'lean', kind: 'action', action: 'lean_wall', seconds: 6, fps: 8 },
   { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 15 },
   { name: 'cower', kind: 'action', action: 'cower', seconds: 2, fps: 12 },
@@ -87,8 +88,8 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
 /** Baked for every template: idles, locomotion, talk, cower and the knock-down chain. The other actions are spread over
  * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
  * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
-export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up', 'fall_run', 'down_prone', 'get_up_prone', 'lie_bed', 'sit', 'walk_umb', 'idle_umb', 'pick_up']); // (sit: templates without it drew seated people standing in their chairs, half the Hotel Corwin's lobby: gameplay)
-export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }, skirt: SkirtRig | null = null): Baked {
+export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up', 'fall_run', 'down_prone', 'get_up_prone', 'lie_bed', 'sit', 'stoop', 'walk_umb', 'idle_umb', 'pick_up']); // (sit: templates without it drew seated people standing in their chairs, half the Hotel Corwin's lobby: gameplay)
+export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }, skirt: SkirtRig | null = null, seat = 0): Baked {
   const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
   const keep = (name: string) => {
     if (!subset || CORE_CLIPS.has(name) || !optional.includes(name)) return true;
@@ -116,7 +117,7 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
       seconds = 1 / cps;
     } else {
       for (let i = 0; i < 30; i++) { an.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }, dt); an.update(dt); }
-      if (def.action) void an.play(def.action, { loop: true, blendIn: 0.01 }).catch(() => {});
+      if (def.action) void an.play(def.action === 'seat' ? `seat_${seat}` : def.action, { loop: true, blendIn: 0.01 }).catch(() => {});
       // (a loop settles first; a fall is wanted from its first frame: started a third of a second in and looped, it ended standing.
       // Played as a loop but never past its end: a single play fades back to standing over its last 0.2 s)
       if (def.once) { for (const q of (an as unknown as { actions: { w: number }[] }).actions) q.w = 1; an.update(1e-3); } else for (let i = 0; i < 20; i++) an.update(dt);

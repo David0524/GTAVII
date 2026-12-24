@@ -10,7 +10,9 @@ import { NB } from './bake';
 import { EMPTY_HANDS, PEOPLE_ROW } from './crowdBatch';
 import { TINTS } from './umbrella';
 
-export const ATLAS_ROWS = 1024;
+/** frames per column block of the walk atlas. A graphics card refuses a texture wider or taller than its limit (8192 is what every one can do),
+ *  and with it every body in the crowd: tests/crowd-atlas.test.ts holds the largest tier under that */
+export const ATLAS_ROWS = 4096;
 /** Clothing colours of 1974 Manhattan (sRGB; three converts): muted earth tones, navy, denim, greys; the last four are
  * saturated accents, picked under 10% in all (CrowdRenderer.paletteIndex). */
 export const CROWD_PALETTE = ['#2c3a55', '#5a3e2b', '#a88a62', '#b8902a', '#5b6034', '#8e4a2a', '#d8ccb0', '#44597a', '#6e6c68', '#34322f', '#b0885a', '#6a2a2e', '#2f4a36', '#c4b494', '#556066', '#3e2a22',

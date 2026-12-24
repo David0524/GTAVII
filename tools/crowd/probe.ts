@@ -39,6 +39,14 @@ async function main() {
   // nothing is presented in this container, so nothing holds the game to the software GPU's pace: frames queued up for minutes
   // and a read-back waited behind them all. Each frame now waits for the last one's GPU work, as a presenting browser does
   if (wgpu) await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf(() => { const d = (window as any).__wgpu?.dev; if (d) void d.queue.onSubmittedWorkDone().then(() => cb(performance.now())); else cb(performance.now()); }); });
+  // --film secs: the game's own street at play speed. Once everyone is in, the page's clock is stepped by hand (24 a second), one picture a step
+  const film = +arg('film', '0'), FPS = 24;
+  if (film) await page.addInitScript(() => {
+    const now = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window), W = window as any; let t: number | null = null, id = 1e6; const q = new Map<number, FrameRequestCallback>();
+    performance.now = () => t ?? now(); window.requestAnimationFrame = (cb) => { const k = ++id; q.set(k, cb); if (t === null) raf(() => { if (t !== null) return; const f = q.get(k); q.delete(k); f?.(now()); }); return k; };
+    const cancel = window.cancelAnimationFrame.bind(window); window.cancelAnimationFrame = (k) => { if (!q.delete(k)) cancel(k); };
+    W.__clock = { hold: () => { t = now(); }, step: (ms: number) => new Promise<void>((r) => raf(() => { t! += ms; const l = [...q.values()]; q.clear(); for (const f of l) f(t!); r(); })) };
+  });
   const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', autoq: '0', time: arg('time', '17:30'), ...(wgpu ? {} : { webgl: '1' }),
     ...(args.includes('--at') ? { at: arg('at', '') } : {}), ...(args.includes('--cam') ? { cam: arg('cam', ''), camrel: '1' } : {}), ...((args.includes('--ab') && !args.includes('--newonly')) || args.includes('--cpu') ? { crowdkeep: '1' } : {}), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
   if (args.includes('--log')) page.on('console', (m) => console.log(m.type(), m.text().slice(0, 220))), page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 300)));
@@ -108,6 +116,19 @@ async function main() {
   await page.evaluate(() => { const r = (window as any).__rec; r.t0 = performance.now(); r.updates = 0; r.by = {}; r.bad = []; r.cpu = []; });
   const snap = async (f: string) => { if (wgpu) fs.writeFileSync(f, Buffer.from(await page.evaluate(() => (window as any).__wgpu.readCanvas()), 'base64')); else await page.screenshot({ path: f }); };
   const gpuReport = async () => { if (!wgpu) return; const r = await page.evaluate(() => { const w = (window as any).__wgpu; return { errors: w.errorCount, first: w.errors.slice(0, 4), failed: w.failed.map((f: any) => `${f.label}: ${f.message.slice(0, 260)}`), lost: w.lost, stage: w.interStage }; }); console.log('WEBGPU', JSON.stringify(r)); };
+  if (film) {
+    await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 100, timeout: 900000 });
+    await page.addStyleTag({ content: 'body *{visibility:hidden!important} #app > canvas:first-of-type{visibility:visible!important}' });
+    console.log('film', el()); await page.evaluate(() => (window as any).__clock.hold());
+    const step = () => page.evaluate((ms) => (window as any).__clock.step(ms), 1000 / FPS), n = Math.round(film * FPS), trk: any[] = [];
+    for (let k = -FPS * 2; k < n; k++) { // (two seconds first: near bodies are built, eyes and heads settle)
+      await step(); if (k < 0) { await page.waitForTimeout(60); continue; }
+      await page.screenshot({ path: path.join(out, `f${String(k).padStart(4, '0')}.png`), timeout: 600000 });
+      trk.push(await page.evaluate(() => { const c = (window as any).__crowd, r: any[] = []; for (const [id, s] of c.agents) { if (!(s.d <= 45)) continue; const a = c.lastPos.get(id); c.sphere.center.set(a[0], (s.y ?? 0) + 0.9, a[1]); if (c.frustum.intersectsSphere(c.sphere)) r.push([id, s.near ? 1 : 0, +a[0].toFixed(3), +a[1].toFixed(3), +s.d.toFixed(1), s.tpl, +(s.phase ?? -1).toFixed?.(3)]); } return r; }));
+      if (k % 48 === 0) console.log('frame', k, el());
+    }
+    fs.writeFileSync(path.join(out, 'track.json'), JSON.stringify(trk)); console.log('filmed', n, el()); console.log(logs.filter((l) => !/GL Driver|deprec|renamed|removed/.test(l)).slice(0, 8).join('\n')); await browser.close(); process.exit(0);
+  }
   // --acts: the real game's street held still, and four of its people directed: near and at 20-30 m, one knocked down running and one
   // walking; a near one looks at the camera and away. The crowd's clock is stepped by hand (1/30 s), a picture at each listed moment
   // --line acts | jobs: a frozen street with a row of people doing each thing 5.5 m from the camera and again 13 m away, or with everyone who has a job; pictures half a second apart
@@ -161,7 +182,7 @@ async function main() {
     await page.evaluate(() => { const c = (window as any).__crowd, t = setInterval(() => { if (c.poolIdx.size && c.stats.bakedReady >= c.poolIdx.size) clearInterval(t); // (joinPool frees the old bodies after this)
       else c.joinPool?.(); }, 100); });
     // (the template bodies the pool replaces go one a frame too)
-    if (args.includes('--newonly')) await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.oldFreed >= c.poolIdx.size) return true; c.joinPool(); return false; }, null, { polling: 100, timeout: 120000 });
+    if (args.includes('--newonly')) await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.oldFreed >= c.poolIdx.size) return true; c.joinPool(); return false; }, null, { polling: 100, timeout: 900000 });
     // the same frozen street twice: old mid bodies, baked ones (not with ?crowdbake=0). The near limit is 0, so everyone is a mid body
     await page.waitForFunction(() => { const c = (window as any).__crowd; return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 1000, timeout: 900000 });
     // WebGPU: every pipeline asked for has been built (an object whose pipeline is pending draws nothing)
@@ -185,7 +206,7 @@ async function main() {
       info[which + cm] = await page.evaluate(() => { const c = (window as any).__crowd, i = (window as any).__T74.renderer.info.render, P: any[] = []; for (const [id, s] of c.agents) { if (!(s.d <= 45)) continue; const T = c.templates[s.tpl], a = c.lastPos.get(id); c.sphere.center.set(a[0], (s.y ?? 0) + 0.9, a[1]); if (!c.frustum.intersectsSphere(c.sphere)) continue; const top = c.sphere.center.clone().setY((s.y ?? 0) + 1.85).project(c.camera), bot = c.sphere.center.clone().setY(s.y ?? 0).project(c.camera); P.push({ id, wx: +a[0].toFixed(2), wz: +a[1].toFixed(2), d: +s.d.toFixed(1), x: (top.x + 1) / 2, y0: (1 - top.y) / 2, y1: (1 - bot.y) / 2, baked: !!T?.baked, seed: c.personOf(s.tpl)?.seed ?? null, state: s.kState, speed: s.kBand, arch: (window as any).__rec.arch?.get(id) ?? '', kind: T?.kind }); } return { people: P.sort((a, b) => a.d - b.d), draws: i.drawCalls, tris: i.triangles, crowd: { ...c.stats }, pool: c.poolIdx.size }; });
       info[which + cm].drawsSeen = [...D]; info[which + cm].trisSeen = [...TR]; TR.sort((a, b) => a - b); info[which + cm].trisMedian = TR[TR.length >> 1]; D.sort((a, b) => a - b); info[which + cm].drawsMedian = D[D.length >> 1];
       // twins: two copies of one person, or two people with one face, within 25 m of each other among everyone on the street
-      info[which + cm].twins = await page.evaluate(() => { const c = (window as any).__crowd, L: any[] = []; for (const [id, st] of c.agents) { const p = c.lastPos.get(id), who = c.personOf(st.tpl); if (p && who && st.d < 170) L.push({ x: p[0], z: p[1], i: who.i, h: who.headId }); } let same = 0, face = 0, near = Infinity; for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const d = Math.hypot(L[a].x - L[b].x, L[a].z - L[b].z); if (L[a].i === L[b].i) { near = Math.min(near, d); if (d < 25) same++; } else if (L[a].h && L[a].h === L[b].h && d < 25) face++; } return { people: L.length, different: new Set(L.map((q) => q.i)).size, same, face, nearest: +near.toFixed(1) }; }); if (which === 'new') console.log(quality, 'twins within 25 m', JSON.stringify(info[which + cm].twins));
+      info[which + cm].twins = await page.evaluate(() => { const c = (window as any).__crowd, L: any[] = []; for (const [id, st] of c.agents) { const p = c.lastPos.get(id), who = c.personOf(st.tpl); if (p && who && st.d < 170) { c.sphere.center.set(p[0], (st.y ?? 0) + 0.9, p[1]); L.push({ x: p[0], z: p[1], i: who.i, h: who.headId, v: st.d < 60 && c.frustum.intersectsSphere(c.sphere), a: (window as any).__rec.arch?.get(id) }); } } let same = 0, face = 0, near = Infinity, seenSame = 0, seenFace = 0; const pairs: any[] = []; for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const d = Math.hypot(L[a].x - L[b].x, L[a].z - L[b].z); if (L[a].i === L[b].i) { near = Math.min(near, d); if (d < 25) { same++; if (L[a].v && L[b].v) seenSame++; pairs.push([+d.toFixed(1), L[a].i, L[a].a, L[b].a]); } } else if (L[a].h && L[a].h === L[b].h && d < 25) { face++; if (L[a].v && L[b].v) seenFace++; } } return { people: L.length, different: new Set(L.map((q) => q.i)).size, same, face, inOnePicture: [seenSame, seenFace], nearest: +near.toFixed(1), parted: c.stats.parted, worst: pairs.sort((p, q) => p[0] - q[0]).slice(0, 12) }; }); if (which === 'new') console.log(quality, 'twins within 25 m', JSON.stringify(info[which + cm].twins));
       console.log(quality, which + cm, 'draws (median)', D[D.length >> 1], JSON.stringify(D), 'tris (median)', TR[TR.length >> 1], JSON.stringify(TR.map((t) => +(t / 1e6).toFixed(2))), 'shadow bodies', info[which + cm].crowd.shadowShapes, info[which + cm].crowd.shadowTris, 'crowd mid', info[which + cm].crowd.mid, 'instDraws', info[which + cm].crowd.instDraws, 'midTris', info[which + cm].crowd.midTris, 'shadowDraws', info[which + cm].crowd.shadowDraws, 'shapes', info[which + cm].crowd.batchShapes, 'cpu', info[which + cm].crowd.cpuMs.toFixed(2));
     }
       // nobody goes missing: the same moment without the crowd. Whoever changes the picture with the old bodies must change it with the new ones

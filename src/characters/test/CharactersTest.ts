@@ -573,7 +573,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   // solo=i: only that one is shown (boards of one lead in a lineup scene)
   if (qp.has('solo')) chars.forEach((c, i) => { c.object.visible = i === num('solo', 0); });
   // &clip=Sitting_Idle_Loop: every character plays this full-body clip (UI cinematics' seated actors)
-  if (qp.get('clip')) for (const c of chars) void c.play(qp.get('clip')!, { loop: true, blendIn: 0.01 }).catch(() => {});
+  if (qp.get('clip')) for (const [i, c] of chars.entries()) void c.play(qp.get('clip')!.split(',')[i % qp.get('clip')!.split(',').length], { loop: true, blendIn: 0.01 }).catch(() => {});
   // &seatrow=1: a theatre seat at each character (cushion 0.45 m, back 0.95 m, 0.25 m behind the seat point)
   if (qp.has('seatrow')) for (const c of chars) {
     const mat = new THREE.MeshStandardNodeMaterial({ color: 0x6a2428, roughness: 0.8 });

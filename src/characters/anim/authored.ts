@@ -8,6 +8,7 @@
  * the left arm, −Z the right). Keys are interpolated with smooth (cubic Hermite) easing.
  */
 import { NUM_JOINTS, JOINT_INDEX as JI, JOINTS } from '../rig';
+import { SEATS } from './seated';
 import type { AnimLibrary, Clip, ClipInfo } from './AnimLibrary';
 
 type Euler = [number, number, number];
@@ -214,6 +215,13 @@ export function authoredClips(): ClipDef[] {
       upperarm_l: [-30, 20, 10], upperarm_r: [-30, -20, -10], lowerarm_l: [0, -60, 10], lowerarm_r: [0, 60, -10] }),
     keys: [{ t: 0, j: {}, pelvis: [0, -0.5, -0.08] }, { t: 3, j: { neck_01: [0, 12, 0], spine_03: [2, 0, 0] }, pelvis: [0, -0.5, -0.08] }],
     contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
+  // on a chair or a bench (seated.ts places the legs, arms and hips): breath, and the head going round now and then
+  SEATS.forEach((S, k) => {
+    const [x, y, z] = S.spine, [a, b, c] = S.neck, g = k % 2 ? 1 : -1, move = (breath: number, nod: number, look: number) => ({ j: { spine_01: [breath * 0.4, 0, 0], spine_02: [breath * 0.35, 0, 0], spine_03: [breath * 0.5, 0, 0], neck_01: [nod / 2, look / 2, 0], Head: [nod / 2, look / 2, 0] } as Record<string, Euler>, pelvis: [0, -0.4, -0.08] as Euler });
+    defs.push({ name: `seat_${k}`, duration: 8, loop: true, contacts: { l: [[0, 1]], r: [[0, 1]] },
+      base: merge(R, { spine_01: [x * 0.4, y * 0.4, z * 0.5], spine_02: [x * 0.35, y * 0.35, z * 0.5], spine_03: [x * 0.25, y * 0.25, 0], neck_01: [a * 0.6, b / 2, c / 2], Head: [a * 0.4, b / 2, c / 2] }),
+      keys: [{ t: 0, ...move(0, 0, 0) }, { t: 2, ...move(0.8, 1, 5 * g) }, { t: 3.6, ...move(0, -1, 14 * g) }, { t: 5.4, ...move(0.8, 4, -4 * g) }, { t: 8, ...move(0, 0, 0) }] });
   });
   defs.push({
     name: 'vendor_work', duration: 4, loop: true, mask: MASKS.upper, base: R,
