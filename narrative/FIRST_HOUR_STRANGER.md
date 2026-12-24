@@ -1,7 +1,7 @@
 # The first hour, read by a stranger
 
 24 Dec 2026. Missions 1 to 4 read as text, with the walk talks, the fares, the objectives, hints, help cards, loading tips and next-day items, by somebody who has never been
-to New York and wasn't alive in 1974. Not played. Everything here is a proposal; no line has been changed.
+to New York and wasn't alive in 1974. Not played. All nine points were approved and done the same day: `FIRST_HOUR_CHANGES.md`.
 
 **What holds up:** who Teddy is, who Mayhew is, what is being offered, what is happening to the hotel. A stranger follows the story. What they don't follow is where they are
 and what a few words mean, and three of those cost the player something.

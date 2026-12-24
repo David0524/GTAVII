@@ -188,7 +188,7 @@ Things New York has since lost, spoken of by people to whom they are ordinary. N
 
 ## A church full of garment workers at noon
 
-*W 37th St & Broadway, 11:45 to 13:30, weekday. Two sewing machine operators near the church between the lofts.*
+*W 37th St & Broadway, 11:45 to 13:30, weekday. Two sewing machine operators near the church between the lofts. Switched off: waits for its building.*
 
 - I go in at noon. Ten minutes. Nobody's sewing.
 - You're not even Catholic.
@@ -196,7 +196,7 @@ Things New York has since lost, spoken of by people to whom they are ordinary. N
 
 ## The parking lot with a man in a booth
 
-*W 37th St & 9th Ave, 17:30 to 19:30, weekday. A driver and a friend waiting for a car at the open lot.*
+*W 37th St & 9th Ave, 17:30 to 19:30, weekday. A driver and a friend waiting for a car at the open lot. Switched off: waits for its building.*
 
 - Mine's in the back. He has to move eleven cars. He knows them by first name.
 - How does he get out of the last one?

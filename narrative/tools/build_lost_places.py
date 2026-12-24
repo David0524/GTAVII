@@ -116,6 +116,7 @@ T = [
    ("hk_tenant", M, A, "reading", "Same.")]),
 ]
 DATE_READ = False  # the game doesn't read `date` in a trigger yet: a dated talk gets no trigger until it does (gameplay asked, 24 Dec)
+HOLD = {"quiet", "lot"}  # no trigger until exteriors 5 says the church (126-128 W 37th) and the open lot (W 37th, Ninth to Dyer) stand
 KNOW = re.compile(r"\b(always be|forever|never change|someday|some day|won't last|one day|be gone|last time|goodbye|remember this|fifty years from|these days|gone by)\b", re.I)
 
 
@@ -133,7 +134,8 @@ def build():
             {"id": sid, "context": ctx, "channel": "ambient", "priority": "ambient", "lines": L}, ensure_ascii=False, indent=2) + "\n"
         w = {"flags": [], "time": when, "weather": wx}
         if day: w["date" if day[0] == "1" else "days"] = day
-        if day and day[0] == "1" and not DATE_READ: continue
+        if key in HOLD or day and day[0] == "1" and not DATE_READ:
+            (C / "triggers" / f"street_lost_{key}.json").unlink(missing_ok=True); continue
         out[C / "triggers" / f"street_lost_{key}.json"] = json.dumps(
             {"id": f"trigger.street_lost_{key}", "volume": {"at": at, "radius": 12}, "when": w, "once": False, "cooldownMin": 1440,
              "do": [{"type": "overhear", "script": sid, "at": at, "radius": 12, "falloff": "soft"}]}, ensure_ascii=False, indent=2) + "\n"
@@ -141,7 +143,7 @@ def build():
     md = [f"# Lost places: {len(T)} small talks", "", "> Built by `narrative/tools/build_lost_places.py`; don't edit by hand.", "",
           "Things New York has since lost, spoken of by people to whom they are ordinary. Nobody predicts, nobody says goodbye. The player may notice; the game never does.", ""]
     for key, gone, at, when, wx, day, ctx, lines in T:
-        md += [f"## {gone[0].upper() + gone[1:]}", "", f"*{at}, {when[0]} to {when[1]}{', ' + day if day else ''}. {ctx}*", ""] + [f"- {t}" for *_, t in lines] + [""]
+        md += [f"## {gone[0].upper() + gone[1:]}", "", f"*{at}, {when[0]} to {when[1]}{', ' + day if day else ''}. {ctx}{' Switched off: waits for its building.' if key in HOLD else ''}*", ""] + [f"- {t}" for *_, t in lines] + [""]
     out[R / "narrative/LOST_PLACES.md"] = "\n".join(md)
     return out, errs, n
 
