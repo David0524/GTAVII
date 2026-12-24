@@ -1241,6 +1241,7 @@ async function main() {
   /** what a scene's people may not stand in: gathered when the signal heads are up, else with the map's own poles */
   let sidewalkThings: { x: number; z: number; r: number }[] | null = null;
   const thingsOnSidewalk = () => { if (sidewalkThings) return sidewalkThings; const heads = signals as SignalHeads | null, list = [...furniture.obstacles(!heads, true), ...(heads?.obstacles() ?? [])]; if (heads) sidewalkThings = list; return list; };
+  const street = streetSpots((x, y, z, dx, dy, dz, len) => physics.ray(x, y, z, dx, dy, dz, len, player.collider), thingsOnSidewalk);
   const castStage = createCastStage({
     ready: () => !!chars,
     spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
@@ -1254,7 +1255,7 @@ async function main() {
     inside: (room) => !!insideWhere?.ids.includes(room),
     player: () => player.pos, road: (x, z) => heightAt(x, z),
     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
-    street: streetSpots((x, y, z, dx, dy, dz, len) => physics.ray(x, y, z, dx, dy, dz, len, player.collider), thingsOnSidewalk),
+    street,
     benches: () => parks.benches, lamps: () => outdoorLamps,
   });
   /** the man a mission has the player chasing, for gameplay's tackle */
@@ -1678,7 +1679,8 @@ async function main() {
       // one wallet (gameplay request 16): mission pay goes to gameplay's inventory, which every shop/bribe spends
       money: () => gp?.g.inv.ensure(party.activeId).money ?? 0,
       payLead,
-      giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+      // cartridges are counted by the round and handed over by the box ("box of 50"): the revolver of M7 came with one
+      giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; const d = g.reg.item(item); g.inv.give(party.activeId, item, d.kind === 'ammo' ? d.rounds ?? 1 : 1); return true; },
       setDate: (date) => { worldClock.date = date; },
       setWeather: (w) => { worldClock.weather = w; },
       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
@@ -1695,6 +1697,8 @@ async function main() {
           if (cut !== 'hard') await wait(550);
           const ok = changeLead(lead, to);
           for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
+          // a place's mark is its door, in the line of the front: he was set down between the jambs, the camera in the wall behind him (M26 o6, the Corwin)
+          if (ok && to && player.active) { const p = player.pos, out = (q: { x: number; y: number; z: number }) => !interiors?.inside(q.x, q.y + 0.1, q.z) && physics.ray(q.x, q.y + 1.8, q.z, 0, 1, 0, 60, player.collider) === null; const q = street.open({ x: p.x, y: p.y, z: p.z }, out); if (q) { player.teleport(q.x, q.y, q.z, party.active.at.heading); Object.assign(party.active.at, q); } }
           return ok;
         } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
       },
