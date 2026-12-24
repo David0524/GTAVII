@@ -81,9 +81,9 @@ ROWS = """
 17 o0 | loc.arden_hotel | tina_mercado: by the door with a coffee, lean
 17 o2 | loc.beauty_shop | npc.rental_agent: at the shop door, stand
 17 o4 | interior.varelas_office | nick_varelas: slot:nick_desk, sit
-17 o6 | interior.varelas_office | eleni_varelas: at her glass office door, stand
+17 o6 | interior.varelas_office | eleni_varelas: slot:eleni_desk, stand
 17 o8 | interior.beauty_shop | delphine_moore: between the two old chairs, stand
-18 o1 | interior.varelas_office | eleni_varelas: across the desk, sit; yiannis_doukas: beside her with the lantern, stand
+18 o1 | interior.varelas_office | eleni_varelas: slot:eleni_desk, sit; yiannis_doukas: beside her with the lantern, stand
 18 o5 | loc.varelas_loft | jimmy_brannock: at the dock, stand
 18 o6b | loc.varelas_loft | yiannis_doukas: at the dock with a lantern, stand
 18 o7b | loc.varelas_loft | -
@@ -135,14 +135,14 @@ ROWS = """
 29 o1 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
 29 o2 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
 29 o4 | by branch | ruth_calloway: driver's seat of her car at Fifth & 36th, sit; nora_finch: at a Shamrock Rail table, sit; odessa_pruitt: beside nora_finch, sit; howard_lisle: slot:nick_varelas, sit; gus_wilkie: beside the Corwin boiler, stand
-30 o1 | interior.varelas_office | eleni_varelas: by the door in her traveling suit, stand
+30 o1 | interior.varelas_office | eleni_varelas: slot:eleni_desk, stand
 30 o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with a pen, stand
 30 o6 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
 31 o1 | interior.arden_lobby | claudette_bijou: at the back table, sit; rita_haines: slot:bartender_rita, stand; tina_mercado: at the back table, sit
 31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage
 31 o3 | loc.beauty_shop | -
 31 o4 | interior.hanyang_house | mi_sook_baek: across the back-room table, sit
-32 o0 | interior.varelas_office | eleni_varelas: in the office doorway, stand
+32 o0 | interior.varelas_office | eleni_varelas: slot:eleni_desk, stand
 32 o8 | loc.flatiron_prow | delphine_moore: at the prow railing, lean, faces Broadway; nick_varelas: beside delphine_moore, stand, faces Broadway
 """
 # side pieces whose rooms have named places: <side file> <objective> | <place> | <people>. Others: the game places the speakers.

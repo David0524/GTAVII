@@ -77,9 +77,9 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M17 o0 | loc.arden_hotel | tina_mercado: by the door with a coffee, lean |  |
 | M17 o2 | loc.beauty_shop | rental_agent: at the shop door, stand |  |
 | M17 o4 | interior.varelas_office | nick_varelas: slot `nick_desk`, sit | cut.m17_two_bankers |
-| M17 o6 | interior.varelas_office | eleni_varelas: at her glass office door, stand |  |
+| M17 o6 | interior.varelas_office | eleni_varelas: slot `eleni_desk`, stand |  |
 | M17 o8 | interior.beauty_shop † | delphine_moore: between the two old chairs, stand |  |
-| M18 o1 | interior.varelas_office † | eleni_varelas: across the desk, sit; yiannis_doukas: beside her with the lantern, stand |  |
+| M18 o1 | interior.varelas_office † | eleni_varelas: slot `eleni_desk`, sit; yiannis_doukas: beside her with the lantern, stand |  |
 | M18 o5 | loc.varelas_loft | jimmy_brannock: at the dock, stand |  |
 | M18 o6b | loc.varelas_loft | yiannis_doukas: at the dock with a lantern, stand |  |
 | M18 o7b | loc.varelas_loft | nobody |  |
@@ -131,14 +131,14 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M29 o1 | interior.corwin_lobby † | bernard_ostrow: at the lobby table, sit |  |
 | M29 o2 | interior.corwin_lobby † | bernard_ostrow: at the lobby table, sit | cut.m29_the_choice |
 | M29 o4 | by branch | ruth_calloway: driver's seat of her car at Fifth & 36th, sit; nora_finch: at a Shamrock Rail table, sit (only if flag.ledger_to_press); odessa_pruitt: beside nora_finch, sit (only if flag.ledger_to_press); howard_lisle: slot `nick_varelas`, sit (only if flag.ledger_kept); gus_wilkie: beside the Corwin boiler, stand (only if flag.ledger_burned) |  |
-| M30 o1 | interior.varelas_office † | eleni_varelas: by the door in her traveling suit, stand |  |
+| M30 o1 | interior.varelas_office † | eleni_varelas: slot `eleni_desk`, stand |  |
 | M30 o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with a pen, stand |  |
 | M30 o6 | interior.corwin_lobby | odessa_pruitt: slot `resident_lobby`, sit | cut.m30_lobby_chair |
 | M31 o1 | interior.arden_lobby † | claudette_bijou: at the back table, sit; rita_haines: slot `bartender_rita`, stand; tina_mercado: at the back table, sit (only if flag.tina_stays && !flag.club_count_settled) |  |
 | M31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage |  |
 | M31 o3 | loc.beauty_shop | nobody | cut.m31_the_vote |
 | M31 o4 | interior.hanyang_house † | mi_sook_baek: across the back-room table, sit |  |
-| M32 o0 | interior.varelas_office † | eleni_varelas: in the office doorway, stand | voice only: teddy_arce |
+| M32 o0 | interior.varelas_office † | eleni_varelas: slot `eleni_desk`, stand | voice only: teddy_arce |
 | M32 o8 | loc.flatiron_prow | delphine_moore: at the prow railing, lean, faces Broadway; nick_varelas: beside delphine_moore, stand, faces Broadway | cut.m32_prow |
 | side_projectionist o1 | interior.velvet_moon_auditorium | lou_ferraro: slot `house_lou`, stand |  |
 | side_projectionist o6 | interior.velvet_moon_auditorium | lou_ferraro: slot `house_lou`, stand; albertine_cho: slot `house_albertine`, stand (only if flag.harold_on_screen) | voice only: harold_cho, pier17_detective |

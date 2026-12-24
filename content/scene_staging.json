@@ -1333,7 +1333,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "at her glass office door",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
@@ -1368,7 +1368,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "across the desk",
+          "slot": "eleni_desk",
           "pose": "sit",
           "faces": "player"
         },
@@ -2444,7 +2444,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "by the door in her traveling suit",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
@@ -2595,7 +2595,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "in the office doorway",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
