@@ -1,0 +1,432 @@
+[
+ {
+  "lot": {
+   "1974": "1-761-1",
+   "today": "1-761-1"
+  },
+  "gameId": 863,
+  "address": "484 Ninth Avenue / 357-361 West 37th Street",
+  "name": null,
+  "built": 1886,
+  "demolished": null,
+  "heightM": 20.1,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Old-law tenement over ground-floor stores; house door on W 37th",
+  "front": {
+   "ninthAvenue": "Red brick with sandstone trim (the trim painted pale by the 1980s). Four bays of single windows. The two outer bays step slightly forward, with rough quoins and bracketed hoods on floors 2 to 4; flat lintels on the two middle bays. Stone sill and lintel bands right across floors 2 and 3, brick panels under the windows. Floor 5: square windows under flat segmental arches. Fire escape on the two middle bays.",
+   "west37th": "The long side, about 29 m. Seven window bays between two slightly projecting brick chimneys with corbels and vertical ribs, blind panels at the west end, the same pale bands running round the corner. A second fire escape about two thirds of the way back.",
+   "windows": "Double-hung sash, one opening per bay",
+   "cornice": "Pressed metal: brackets, swags and starbursts in the frieze, dentils above; dark in the 1980s photo",
+   "base": "Cast-iron piers with flutes and rosettes, a pale band over the shops",
+   "architect": "Thom & Wilson"
+  },
+  "sides": "Twin of 486 (same architect and year). A dark cornice line and plants on the roof show in the 1980s photo.",
+  "shops1974": [
+   {
+    "what": "L. Di Stasi, latticini (fresh cheese), in the Ninth Avenue shop",
+    "year": "named in 1940 and 1977",
+    "source": "National Register form"
+   }
+  ],
+  "changes": "A wide picture window on the second floor of the W 37th side, next to the corner, is there in the 1980s; when it was cut is unknown. The shop fronts were rebuilt in 1990 or later.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 1",
+    "date": "1983-88",
+    "shows": "The whole W 37th side, the corner, part of the Ninth Avenue front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "14-15"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Corner shop tenant in 1974",
+   "Whether the second-floor picture window was there in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a gray limestone loft: 2 bays of paired windows, no fire escape, a plain parapet. Real: a red brick tenement, 4 bays, fire escapes on both streets, a metal cornice. Year in our data 1920, really 1886."
+ },
+ {
+  "lot": {
+   "1974": "1-761-2",
+   "today": "1-761-2"
+  },
+  "gameId": 2889,
+  "address": "486 Ninth Avenue",
+  "name": null,
+  "built": 1886,
+  "demolished": null,
+  "heightM": 17.6,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Old-law tenement over two stores, house door between them",
+  "front": {
+   "ninthAvenue": "The same design as the avenue front of 484: red brick, sandstone trim (painted pale by the 1980s), four bays, the outer two forward with quoins and bracketed hoods, bands across floors 2 and 3, flat arches over floor 5. Fire escape on the two middle bays, straight ladders falling to the right.",
+   "windows": "Double-hung sash, one opening per bay",
+   "cornice": "Pressed metal with a deep frieze, weathered gray-green in the 1980s photo",
+   "base": "Two small shops with a dark house door between them",
+   "architect": "Thom & Wilson"
+  },
+  "sides": "Party walls both sides.",
+  "shops1974": [
+   {
+    "what": "Empire Coffee and Tea Company",
+    "year": "there in 1971 and 1977; sign in the 1980s photo reads coffee, tea, candy",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "Second shop in the 1980s sold hardware (yellow sign); not dated.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 2",
+    "date": "1983-88",
+    "shows": "Whole front with both shops",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "15"
+   },
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "96"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tenant of the second shop in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 2 bays, no fire escape, a plain parapet. Real: 4 bays, fire escape, metal cornice, and it must match 484 beside it. Year in our data 1940, really 1886."
+ },
+ {
+  "lot": {
+   "1974": "1-761-3",
+   "today": "1-761-3"
+  },
+  "gameId": 4017,
+  "address": "488 Ninth Avenue",
+  "name": "Manganaro Grosseria Italiana",
+  "built": 1869,
+  "demolished": null,
+  "heightM": 16.8,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": "Front house, a one-story link (built between 1930 and 1955) and a four-story rear house of about 1869. In the game: 4017 in front, 2801 behind (12.9 m).",
+  "use": "Tenement over one grocery and lunch counter",
+  "front": {
+   "ninthAvenue": "Red brick, painted pale by the 1980s, with painted stone trim. Four bays of single windows, tall on floor 2 and shorter going up; projecting molded lintels, sills on small brackets. Fire escape on the two middle bays, straight ladders falling to the right.",
+   "windows": "Two-over-two double-hung sash",
+   "cornice": "Pressed metal: scrolled leaf brackets, small blocks, paneled frieze",
+   "base": "One wide shop: center entrance set back, tall show windows with small opening lights above, recessed cast-iron piers, pressed-metal cornice with flowers; house door beside it",
+   "architect": "not known"
+  },
+  "sides": "Party walls both sides.",
+  "shops1974": [
+   {
+    "what": "Manganaro Grosseria Italiana. Sign in the 1980s: white capitals on dark blue, the width of the shop",
+    "year": "in business here 1893 to 2011 or 2012",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "The big neon blade sign seen today is later.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 3",
+    "date": "1983-88",
+    "shows": "Front from the cornice to the shop, left bay cut off",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710389f",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "710389f",
+    "date": "1932",
+    "shows": "The row looking south from W 38th under the elevated line: 500, the old frame house at 498, 496 with its heavy cornice, then 494, 492 and 488 as one long light front of five stories",
+    "rights": "rights as stated by the library, not checked; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "15-16"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "When the brick was painted",
+   "Which end the house door stands at"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 4 stories, 3 bays and an arched top floor in sooty brick. Real: 5 stories, 4 bays, flat window heads, pale paint, one shop the full width."
+ },
+ {
+  "lot": {
+   "1974": "1-761-4 and 1-761-67",
+   "today": "1-761-4"
+  },
+  "gameId": 22,
+  "address": "492 and 494 Ninth Avenue",
+  "name": "two houses",
+  "built": 1869,
+  "demolished": null,
+  "heightM": 17.1,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": "Two houses of about 7.4 m each, one-story extensions behind. Joined into one dwelling only in 1988.",
+  "use": "Two tenements over stores",
+  "front": {
+   "ninthAvenue": "Two like fronts side by side, 4 bays each. Red brick with stone trim; by the 1980s 492 was painted cream and 494 was not: the paint stops in a straight line at the party wall. Projecting molded flat lintels, sills on small brackets. Each house has its own fire escape on its two middle bays, with open stair treads, not ladders.",
+   "windows": "Double-hung sash, one opening per bay",
+   "cornice": "The same pressed-metal cornice twice: brackets, small blocks, paneled frieze",
+   "base": "Shops with fluted cast-iron columns behind later fronts",
+   "architect": "John J. Burchell"
+  },
+  "sides": "Party walls both sides.",
+  "shops1974": [
+   {
+    "what": "492: Manganaro's Hero-Boy, sandwich shop, by 1977 at the latest. Press histories say it opened here in 1955 or 1956; the National Register form names a plumbing and electrical supply shop (Steets) in 1940 and says the shops of 1972 stayed on for a time.",
+    "year": "1955 to 1977, sources disagree",
+    "source": "National Register form; Commercial Observer and Wikipedia, read as search summaries only"
+   },
+   {
+    "what": "494: DiPalo's latticini in 1940 and perhaps after 1972; also Luigi's Butcher",
+    "year": "1940, 1972",
+    "source": "National Register form"
+   }
+  ],
+  "changes": "Bought by the owners of the sandwich shop in 1972.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 4",
+    "date": "1983-88",
+    "shows": "492 whole, a strip of 494; red and white awning, sign HERO-BOY",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710389f",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "710389f",
+    "date": "1932",
+    "shows": "The row looking south from W 38th under the elevated line: 500, the old frame house at 498, 496 with its heavy cornice, then 494, 492 and 488 as one long light front of five stories",
+    "rights": "rights as stated by the library, not checked; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "16-17"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Hero-Boy at 492 in summer 1974 is likely, not proven",
+   "When 492 was painted cream"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws one house 14.7 m wide with 6 bays, 4 stories and an arched top floor. Real: two houses, 4 bays each, 5 stories, flat window heads, two fire escapes."
+ },
+ {
+  "lot": {
+   "1974": "1-761-66",
+   "today": "1-761-66"
+  },
+  "gameId": 2994,
+  "address": "496 Ninth Avenue",
+  "name": null,
+  "built": "between 1867 and 1885, probably before 1879",
+  "demolished": null,
+  "heightM": 17.6,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over a store",
+  "front": {
+   "ninthAvenue": "Bare red-brown brick, stone trim. Four bays of single windows, projecting molded lintels, sills on small brackets. Fire escape on the two middle bays, straight ladders falling to the left.",
+   "windows": "Double-hung sash, one opening per bay",
+   "cornice": "A deep dark-green metal cornice that stands higher than its neighbors. There in 1932 and in the 1980s, gone today: it belongs in 1974.",
+   "base": "One shop with a wide white sign band"
+  },
+  "sides": "The north side is a bare brick wall, seen over the one-story shop at 498.",
+  "shops1974": [
+   {
+    "what": "Butcher or grocery likely: Kern's (pork) in 1940, Vinnie's Market in the 1980s photo",
+    "year": "1974 itself not documented",
+    "source": "National Register form; 1980s tax photograph"
+   }
+  ],
+  "changes": "Cornice lost after the 1980s, replaced by a stucco parapet.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 66",
+    "date": "1983-88",
+    "shows": "Whole front with cornice and shop",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710389f",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "710389f",
+    "date": "1932",
+    "shows": "The row looking south from W 38th under the elevated line: 500, the old frame house at 498, 496 with its heavy cornice, then 494, 492 and 488 as one long light front of five stories",
+    "rights": "rights as stated by the library, not checked; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "17"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Shop in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 4 stories, 3 bays and a plain parapet. Real: 5 stories, 4 bays, a deep cornice."
+ },
+ {
+  "lot": {
+   "1974": "1-761-65",
+   "today": "1-761-65"
+  },
+  "gameId": 2281,
+  "address": "498 Ninth Avenue",
+  "name": null,
+  "built": 1940,
+  "demolished": null,
+  "heightM": 4.0,
+  "heightSource": "city footprint data, today",
+  "storeys": 1,
+  "footprint": null,
+  "use": "Two shops",
+  "front": {
+   "ninthAvenue": "One story of red brick with a stepped parapet capped in red tile; by the 1980s a white sign band covered it across both shops.",
+   "windows": "Two shop windows with awnings",
+   "cornice": "none",
+   "base": "-",
+   "architect": "Irving Kirshenblit"
+  },
+  "sides": "Low between two tall neighbors: the bare side walls of 496 and 500 stand over it, one dark, one patched red, and rear houses show behind.",
+  "shops1974": [
+   {
+    "what": "Fish market and a small restaurant in the 1980s photo",
+    "year": "1974 not documented",
+    "source": "1980s tax photograph"
+   }
+  ],
+  "changes": "Replaced a three-story frame house still there in 1932.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 65",
+    "date": "1983-88",
+    "shows": "Both shops, the side walls above, the yard behind",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "17"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Shops in 1974"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "One low shop building, as in the game. The stepped parapet is missing, and the front should hold two shops."
+ },
+ {
+  "lot": {
+   "1974": "1-761-64",
+   "today": "1-761-64"
+  },
+  "gameId": 3804,
+  "address": "500 Ninth Avenue / 355-357 West 38th Street",
+  "name": null,
+  "built": 1872,
+  "demolished": null,
+  "heightM": 16.8,
+  "heightSource": "city footprint data, today",
+  "storeys": 5,
+  "footprint": "Built as three houses, one on the corner and two on W 38th",
+  "use": "Tenements over stores",
+  "front": {
+   "ninthAvenue": "Brick, painted gray by the 1980s. Four bays; molded hoods with a flat curve over every window, sills on small brackets.",
+   "west38th": "The same, 14 bays, three fire escapes; the western one has basket railings with a circle in the middle.",
+   "windows": "Double-hung sash, one opening per bay",
+   "cornice": "Metal, small brackets, running round the corner",
+   "base": "Shops with sign bands on both streets"
+  },
+  "sides": "South wall bare over 498.",
+  "shops1974": [
+   {
+    "what": "Esposito's, Italian pork butcher, corner shop",
+    "year": "in business here from 1932 to at least 2021",
+    "source": "National Register form"
+   }
+  ],
+  "changes": "Second-floor windows on the avenue were altered before 1932. White panels round the corner shop, probably mid-century.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 64",
+    "date": "1983-88",
+    "shows": "W 38th side with about ten bays, two fire escapes, part of the shops",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710389f",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "710389f",
+    "date": "1932",
+    "shows": "The row looking south from W 38th under the elevated line: 500, the old frame house at 498, 496 with its heavy cornice, then 494, 492 and 488 as one long light front of five stories",
+    "rights": "rights as stated by the library, not checked; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021), text only",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "17-18"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "When the brick was painted gray"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 4 stories, 10 bays and no fire escape on W 38th, 2 bays on the avenue, plain windows with an arched top floor. Real: 5 stories, 14 bays with three fire escapes on W 38th, 4 bays on the avenue, a curved hood over every window."
+ }
+]
