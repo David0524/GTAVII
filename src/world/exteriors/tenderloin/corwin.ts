@@ -52,7 +52,7 @@ const sixth: BuildingSpec = { ...base('tl_corwin_6', 'Hotel Corwin, Sixth Avenue
 const WORD: [string, boolean][] = [['H', true], ['O', true], ['T', true], ['E', false], ['L', false], [' ', false], ['C', true], ['O', true], ['R', false], ['W', true], ['I', true], ['N', true]];
 const RED: V3 = [0.95, 0.09, 0.05], ENAMEL: V3 = [0.055, 0.05, 0.048], DEAD: V3 = [0.2, 0.17, 0.15];
 /** where the sign hangs: on the pier west of Teddy's window, metres from A; out from the wall between IN and OUT, from Y0 up to Y1 */
-export const SIGN = { s: 1.97 + 2.45 * 9, y0: 14.2, y1: 40.6, in: 0.45, out: 2.35 }; // x = -273.2, against the west jamb of Teddy's window (9F)
+export const SIGN = { s: 1.97 + 2.45 * 9, y0: 12.6, y1: 40.6, in: 0.45, out: 2.35 }; // x = -273.2, against the west jamb of Teddy's window (9F)
 
 function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const { fr } = t.frameFor(A, B, oy), paint = (c: V3 | null, g = 1) => { k.col = c; k.grime = g; };

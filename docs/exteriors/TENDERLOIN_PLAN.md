@@ -37,24 +37,28 @@ Compared with the USGS laser survey (`tools/exteriors/lidar_check.py`, 110 highe
 the old Grand Hotel, which is 31 m over half its footprint and about 46 m at its top level. 25 lesser ones disagree, some because the site
 has been cleared since. The low buildings facing the Corwin (3978 to 3980) are gone from the survey, so they need another source.
 
-## Weight at High
+## Weight at High (corrected Dec 24)
 
-Estimated facade triangles from the kit's generic fronts, before the named buildings are built:
+The first version of this page promised 158k to 263k triangles a view from skipping fronts turned away from the camera. **That was wrong:** a run
+of houses also has blank side walls, so almost none can be skipped. Estimates from the built geometry, all three areas and all my runs in,
+within 700 m:
 
-| View | Grouped by block, as today | Grouped by street face | And skipping faces turned away | Inside the camera's view |
-|---|---|---|---|---|
-| Corwin, from the call box | 584k | 377k | 263k | 86k |
-| Broadway and 28th | 413k | 367k | 237k | 95k |
-| Broadway and 29th | 449k | 340k | 236k | 67k |
-| Broadway and 30th | 460k | 329k | 220k | 69k |
-| Flower market | 295k | 246k | 158k | 63k |
-| Sixth and 31st | 640k | 356k | 240k | 65k |
-| W 32nd | 400k | 312k | 184k | 92k |
+| View | As the loader works today | Turned-away runs skipped | Only runs a sight line reaches |
+|---|---|---|---|
+| Corwin | 591k | 569k | 377k |
+| Broadway and 28th | 577k | 557k | 358k |
+| Broadway and 29th | 565k | 548k | 334k |
+| Broadway and 30th | 542k | 533k | 314k |
+| Sixth and 31st | 554k | 513k | 285k |
+| Broadway and 33rd | 452k | 441k | 304k |
+| Broadway and 27th | 523k | 511k | 312k |
 
-- **What this needs:** my data lists each building's fronts by the street they face (data only), and the loader skips a front whose plane faces away
-  from the camera (a small patch to the first chat's `exteriors_heroes.patch`).
-- These counts leave out neighboring areas' fronts, which share the same 300k. **Broadway at 33rd and at 27th must be measured with all three areas in.**
-- Targets: 300k High, 325k Ultra, 35 facade draws, 3k caster triangles. No new material, program or texture. Ultra, draws and casters aren't measured yet.
+- **The 300k target is not met.** A baked table of which runs each stretch of sidewalk can see saves about a third to a half; it covers eye level
+  only, so roofs and high cameras need the full set. Leaving out runs behind the camera would do the rest, at the cost of rewriting the shared index as the
+  player turns. That is a choice for the first chat and PERF.
+- **Shadow casters:** 250k to 290k triangles in the local build against a target of 3k. The light stand-ins exist for street fronts but engine doesn't use them yet.
+- Measured in the local build with the Corwin's block only: 276k to 314k exteriors triangles a view on High. Ultra isn't measured.
+- No new material, program or texture so far.
 
 ## Order
 
