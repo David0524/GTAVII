@@ -12,8 +12,10 @@ import type { HeightFn, MeshArrays } from '../meshBuilder';
 import type { Span } from '../openings';
 import { KEEP, PLACES } from './places';
 import { FREIGHT } from './freightDoors';
+import { FIELDS } from './roadFields';
+import { islandDistance } from './islands';
 
-export interface DressStreet { n?: string; w: number; p: number[]; g?: number }
+export interface DressStreet { n?: string; w: number; p: number[]; g?: number; /** open asphalt, no street of its own */ field?: boolean }
 export interface Avoid { x: number; z: number; r: number }
 /** things that stain the sidewalk round them */
 export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' }
@@ -161,9 +163,9 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   const put = (what: string, x: number, z: number, r: number) => { if (what === 'manhole') covers.push(x + ox, z + oz); counts[what] = (counts[what] ?? 0) + 1; taken.push({ x, z, r }); };
   // street segments near this chunk, chunk-local
   const segs: { ax: number; az: number; ux: number; uz: number; L: number; h: number; st: DressStreet; first: boolean }[] = [];
-  for (const st of o.streets) { if (st.g) continue; for (let k = 2; k < st.p.length; k += 2) { const ax = st.p[k - 2] - ox, az = st.p[k - 1] - oz, bx = st.p[k] - ox, bz = st.p[k + 1] - oz, m = half + 24; if (Math.max(ax, bx) < -m || Math.min(ax, bx) > m || Math.max(az, bz) < -m || Math.min(az, bz) > m) continue; const L = Math.hypot(bx - ax, bz - az); if (L < 0.5) continue; segs.push({ ax, az, ux: (bx - ax) / L, uz: (bz - az) / L, L, h: st.w / 2, st, first: k === 2 }); } }
+  for (const st of [...o.streets, ...FIELDS.map((f) => ({ ...f, n: '', field: true }))] as DressStreet[]) { if (st.g) continue; for (let k = 2; k < st.p.length; k += 2) { const ax = st.p[k - 2] - ox, az = st.p[k - 1] - oz, bx = st.p[k] - ox, bz = st.p[k + 1] - oz, m = half + 24; if (Math.max(ax, bx) < -m || Math.min(ax, bx) > m || Math.max(az, bz) < -m || Math.min(az, bz) > m) continue; const L = Math.hypot(bx - ax, bz - az); if (L < 0.5) continue; segs.push({ ax, az, ux: (bx - ax) / L, uz: (bz - az) / L, L, h: st.w / 2, st, first: k === 2 }); } }
   /** distance inside the roadway (+) of any street but `not`; and that street's width */
-  const road = (x: number, z: number, not?: string): [number, number] => { let d = -99, w = -1; for (const s of segs) { if (not !== undefined && s.st.n === not) continue; const t = Math.min(s.L, Math.max(0, (x - s.ax) * s.ux + (z - s.az) * s.uz)), e = s.h - Math.hypot(x - s.ax - s.ux * t, z - s.az - s.uz * t); if (e > d) { d = e; w = s.st.w; } } return [d, w]; };
+  const road = (x: number, z: number, not?: string): [number, number] => { let d = -99, w = -1; for (const s of segs) { if (not !== undefined && s.st.n === not) continue; const t = Math.min(s.L, Math.max(0, (x - s.ax) * s.ux + (z - s.az) * s.uz)), e = s.h - Math.hypot(x - s.ax - s.ux * t, z - s.az - s.uz * t); if (e > d) { d = e; w = s.st.w; } } return [Math.min(d, islandDistance(x + ox, z + oz)), w]; };
   const curb = curbs(data, half, hf, ox, oz, surf, (x, z) => { const [d, w] = road(x - ox, z - oz); return d > 0.15 ? w : -1; }, counts);
   const slabs = data.ground.filter((g) => g.kind === GroundKind.Sidewalk || g.kind === GroundKind.Plaza), onWalk = (x: number, z: number) => slabs.some((g) => inRing(x, z, g.rings[0]) && !g.rings.slice(1).some((r) => inRing(x, z, r)));
   const bb = data.buildings.map((b) => { const r = b.rings[0]; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < r.length; k += 2) { x0 = Math.min(x0, r[k]); x1 = Math.max(x1, r[k]); z0 = Math.min(z0, r[k + 1]); z1 = Math.max(z1, r[k + 1]); } return [x0, x1, z0, z1]; });
@@ -172,7 +174,7 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   // ---- the roadway. Under 23rd Street's steam the covers are vented, where weather's plumes come up
   for (const v of o.vents ?? []) { const x = v.x - ox, z = v.z - oz; if (mine(x, z)) { D.stamp(x, z, 1, 0, 0.84, 0.84, LIFT + 0.004, IRON, LAYER.vented, 0.55); put('manhole', x, z, 0.6); } }
   for (const s of segs) {
-    const nx = -s.uz, nz = s.ux, R = seq(strHash(`${s.st.n ?? ''}|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)), S = strHash(s.st.n ?? ''), at = (t: number, off: number): V2 => [s.ax + s.ux * t + nx * off, s.az + s.uz * t + nz * off];
+    if (s.st.field) continue; const nx = -s.uz, nz = s.ux, R = seq(strHash(`${s.st.n ?? ''}|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)), S = strHash(s.st.n ?? ''), at = (t: number, off: number): V2 => [s.ax + s.ux * t + nx * off, s.az + s.uz * t + nz * off];
     const dirt = (t: number) => dirtOf(s.ax + s.ux * t + ox, s.az + s.uz * t + oz), lane = s.st.w / Math.max(2, Math.round(s.st.w / 3.5)), tone = (): RGB => { const k = R(), v = k < 0.4 ? 0.19 + R() * 0.1 : k < 0.75 ? 0.29 + R() * 0.1 : 0.4 + R() * 0.13; return [v * 0.92, v * 0.9, v * 0.875]; };
     // a repair is outlined in tar, worn into the road without an edge, or sawn out square; never the same kind twice running
     const KINDS = [LAYER.patchWorn, LAYER.patchSawn, LAYER.patchWorn, LAYER.patch, LAYER.patchSawn]; let last = -1;
