@@ -135,6 +135,9 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
   await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(4); const ok2 = await settle(60_000);
   // the clock's eye adaptation and Ultra's temporal filter need some frames
   await frames(TIER === 'ultra' ? 10 : 2);
+  // the game may take its camera back (a story scene, a new game): never save a picture from somewhere else
+  const here = () => page.evaluate(([x, z]) => { const T = (window as any).__T74, c = T.camera.position; return T.mode === 'photo' && Math.hypot(c.x - x, c.z - z) < 0.3; }, [SPOTS[n].at[0], SPOTS[n].at[2]]);
+  if (!(await here())) { say(`${n}${tag}: the game had moved the camera; placed again`); await place(n); await frames(6); await settle(60_000); if (!(await here())) throw new Error('the camera does not stay at the spot'); }
   const f = path.join(OUT, `${n}${tag}.png`);
   if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64')); else await page.screenshot({ path: f, timeout: 240_000 });
   const info = await page.evaluate(() => { const T = (window as any).__T74, r = T.renderer.info; return { clock: T.worldClock.minutes, weather: T.worldClock.weather, rain: T.weather.rain, wet: T.weather.wet, sun: T.atmosphere.state?.sunElevation ?? null, exposure: T.renderer.toneMappingExposure, gi: T.gi ? { mix: T.gi.mix } : null, draws: r.render.drawCalls, tris: r.render.triangles, frameErrors: T.frameGuard?.total ?? 0 }; });
