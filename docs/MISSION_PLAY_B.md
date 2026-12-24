@@ -23,7 +23,7 @@ player stands 0.47 m up (on furniture, it seems) and the opponent on the floor. 
 | `gameplay/player/skills.ts` learn() | an endless loop: the rest of a gain shrank by rounding to 5e-324, whose share of a point is 0. 464 of 200,000 sprint frames never ended. It is where M15's first run stood still, by the debugger (`updatePlayer`) | not yet |
 | `engine/CastStage.ts` | people in a street scene turn to the player as he comes up | not yet |
 | `engine/CastStage.ts`, `world/Parks.ts`, `main.ts` | a scene whose `spot` names a bench is at a park bench near a lamp | not yet |
-| `mission/MissionRuntime.ts` | a wait for an hour that is up to six hours past is over at once, not a day long (M13, and M26 by its hours) | not yet |
+| `mission/MissionRuntime.ts` | a wait for an hour that is up to six hours past is over at once, not a day long (M26 by its hours) | not yet |
 
 On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes are looked at on Medium.
 
@@ -42,6 +42,6 @@ On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes ar
 3. o6: in the framed picture Ricky is behind Delphine.
 4. Police radio: "Central, we lost contact. a male, on foot." about Delphine (src/ui/hud/radio.ts:22 says it whenever there is no description).
 5. The labels of the witnesses' payphones lie over each other, and a red square stays at the picture's lower edge all through the talks.
-6. o2 to o3: "Brannock comes at eleven", and he is there at once, soon after ten.
+6. o2 to o3: "Brannock comes at eleven", and he was there at once, soon after ten. Settled in the words by narrative (02c58ec5e), and so is Rita's count of the photos.
 The search itself was the bot's doing: it ran into people on the way (reckless, then assault).
 Branches of a choice: none in M13. A failure with Retry: not done yet.
