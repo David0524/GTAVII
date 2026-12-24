@@ -235,7 +235,7 @@ export class WeaponRig {
       const eye = worldPos(this.bones[JI.Head], new THREE.Vector3()).addScaledVector(UP, 0.03);
       this.aimTarget = (this.aimTarget ?? new THREE.Vector3()).copy(eye).addScaledVector(f, 20 * Math.cos(this.aimPitch)).addScaledVector(UP, 20 * Math.sin(this.aimPitch));
     }
-    const aiming = drawn && !!this.aimTarget;
+    const reload = this.animator.reloadW, aiming = drawn && !!this.aimTarget && !/^reload/.test(this.animator.playing('upper') ?? '');
     this.animator.gun.aim = aiming;
     this.aimW += ((aiming ? 1 : 0) - this.aimW) * Math.min(1, dt * 12);
     this.readyW += ((drawn ? 1 : 0) - this.readyW) * Math.min(1, dt * 10);
@@ -251,7 +251,7 @@ export class WeaponRig {
     {
       const rq = this.root.getWorldQuaternion(new THREE.Quaternion());
       const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(rq), right = new THREE.Vector3().crossVectors(UP, fwd).negate();
-      const uw = drawn ? Math.max(this.aimW, this.readyW * 0.8) : 0;
+      const uw = drawn ? Math.max(this.aimW, this.readyW * 0.8) * (1 - reload) : 0;
       if (uw > 0.01) {
     // upright: GTA/RDR aim stances keep the chest up over the hips (the pistol clips and a crouch
     // both fold the torso forward). Bring the spine_01 -> neck line to ~6 degrees forward of vertical.
@@ -274,7 +274,7 @@ export class WeaponRig {
       rotateWorld(this.bones[JI.spine_02], ax, -this.coverLean * 0.14);
       rotateWorld(this.bones[JI.spine_03], ax, -this.coverLean * 0.1);
     }
-    const poseW = long ? this.readyW : this.aimW; // handguns at low-ready ride the pistol idle clip
+    const poseW = long ? this.readyW * (1 - reload) : this.aimW; // handguns at low-ready ride the pistol idle clip
     if (poseW < 0.01 || !drawn) return;
     const rootQ = this.root.getWorldQuaternion(new THREE.Quaternion());
     const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(rootQ), right = new THREE.Vector3().crossVectors(UP, fwd).negate();

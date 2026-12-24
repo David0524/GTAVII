@@ -13,7 +13,7 @@ import { softReach, KNEE_SOFT } from './reach';
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
-export interface AnimEvent { type: 'footstep' | 'contact' | 'hail'; foot?: 'l' | 'r'; data?: any; speed?: number }
+export interface AnimEvent { type: 'footstep' | 'contact' | 'hail' | 'stroke' | 'reload'; foot?: 'l' | 'r'; data?: any; speed?: number }
 export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** what the hands carry ('bag': in the left hand): no walks with the hands put away */ carry?: '' | 'bag' | 'thing'; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
 
 interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ hold?: boolean; linger?: boolean }
@@ -243,7 +243,7 @@ export class Animator {
     const def = emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask || this.lib.clips[this.lib.get(name)].info.upper ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) || (!!this.lib.clips[this.lib.get(name)].info.upper && this.lib.clips[this.lib.get(name)].info.loop) } : null); // (a clip masked to the upper body plays over the walk or idle: Mayhew's wave replaced his walk)
     if (!def) return Promise.reject(new Error(`characters: unknown action ${name}`));
     // replace any action on the same layer
-    for (const a of this.actions) if (a.layer === def.layer) { if (def.layer === 'full' && a.target > 0 && (opts.over || (GROUND.test(a.name) && GROUND.test(name)))) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
+    for (const a of this.actions) if (a.layer === def.layer) { if ((def.layer === 'full' || opts.over) && a.target > 0 && (opts.over || (GROUND.test(a.name) && GROUND.test(name)))) a.linger = true; a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }
     return new Promise<void>((resolve) => {
       const a: Action = { name, clip: this.lib.get(def.clip), t: 0, w: 0, target: 1, loop: opts.loop ?? def.loop ?? false, layer: def.layer, resolve, speed: opts.speed ?? 1 };
       (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
@@ -256,6 +256,8 @@ export class Animator {
   playing(layer: 'full' | 'upper') { for (let i = this.actions.length - 1; i >= 0; i--) { const a = this.actions[i]; if (a.layer === layer && a.target > 0) return a.name; } return null; }
   /** the hips of the standing or walking body, before any action */
   readonly ownPelvis = [0, 0, 0];
+  /** how far a reload has the arms (0..1) */
+  get reloadW() { let w = 0; for (const a of this.actions) if (a.layer === 'upper' && a.name.startsWith('reload')) w = Math.max(w, Math.min(1, a.w)); return w; }
   /** how far the full-body actions cover the standing or walking body (0..1) */
   get fullWeight() { let r = 1; for (const a of this.actions) if (a.layer === 'full') r *= 1 - Math.min(1, a.w); return 1 - r; }
   /** falling, lying or getting up (GROUND) */
@@ -464,8 +466,10 @@ export class Animator {
     const gn = this.gun;
     gn.readyW += ((gn.ready ? 1 : 0) - gn.readyW) * Math.min(1, dt * 10);
     gn.aimW += ((gn.aim ? 1 : 0) - gn.aimW) * Math.min(1, dt * 14);
+    // (a reload has the hands to itself: the ready pose lay over it whole, and no reload was ever seen)
+    const hands = 1 - this.reloadW;
     if (this.c.Pistol_Idle_Loop >= 0 && gn.readyW > 0.01 && !gn.long) {
-      blendInto(out, this.sampleAbs(this.c.Pistol_Idle_Loop, this.time), gn.readyW * (1 - gn.aimW), this.gunMask);
+      blendInto(out, this.sampleAbs(this.c.Pistol_Idle_Loop, this.time), gn.readyW * (1 - gn.aimW) * hands, this.gunMask);
     }
     if (this.c.Pistol_Aim_Neutral >= 0 && gn.aimW > 0.01) {
       const p = this.gunBuf, pt = Math.max(-1, Math.min(1, gn.pitch));
@@ -474,7 +478,7 @@ export class Animator {
       lib.accumulate(this.c.Pistol_Aim_Neutral, 0.2, 1 - wo, p);
       if (wo > 0.001) lib.accumulate(other, 0.2, wo, p);
       normalizePose(p);
-      blendInto(out, p, gn.aimW, this.gunMask);
+      blendInto(out, p, gn.aimW * hands, this.gunMask);
     }
 
     // --- hands: the stock clips clench fists; hold relaxed or gripping hands instead, except

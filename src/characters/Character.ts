@@ -645,8 +645,26 @@ export class Character {
   melee(kind: 'light' | 'heavy' = 'light') { return this.animator.play(kind === 'heavy' ? 'punch_heavy' : 'punch_light'); }
   /** A shot: recoil, and a 'shot' event { muzzle, dir } (ballistics and FX are the caller's). False if not drawn. */
   fire() { return this.wrig?.fire() ?? false; }
-  /** Reload clip (upper body). */
-  reload() { return this.animator.play('reload'); }
+  /**
+   * Reload, upper body. A revolver: cylinder out, cases struck out, loaded, closed, with a 'reload' event { step: 'open' | 'eject' | 'round' | 'load' | 'close' } at each.
+   * `seconds`: how long the rules give it (a speedloader takes 4 s in life). `rounds`: loose ones, two from the pocket at a time, about 0.9 s each: six take 7.5 s
+   * (stopReload after any of them keeps what is in). Other guns: the magazine clip.
+   */
+  async reload(opts: { seconds?: number; rounds?: number } = {}) {
+    if (!/revolver|snub/.test(this.wrig?.def?.kind ?? '') || !this.lib.byName.has('reload_loader')) return this.animator.play('reload');
+    if (!opts.rounds) return this.animator.play('reload_loader', { speed: 4 / (opts.seconds ?? 2.6), blendIn: 0.36 });
+    const pairs = Math.ceil(opts.rounds / 2), speed = opts.seconds ? (1.45 + pairs * 1.7 + 0.95) / opts.seconds : 1;
+    void this.animator.play('reload_open', { speed, hold: true, blendIn: 0.36 }); this.reloadLeft = 1.45 / speed; this.reloadPlan = { speed, pairs };
+  }
+  /** Enough rounds: close the cylinder now. */
+  stopReload() { if (this.reloadPlan) { this.reloadPlan.pairs = 0; this.reloadLeft = Math.min(this.reloadLeft, 0.05); } }
+  private reloadLeft = 0; private reloadPlan: { speed: number; pairs: number } | null = null;
+  private reloadStep(dt: number) {
+    const R = this.reloadPlan; if (!R) return; if (!/^reload/.test(this.animator.playing('upper') ?? '')) { this.reloadPlan = null; return; } // something else took the hands
+    this.reloadLeft -= dt; if (this.reloadLeft > 0) return;
+    if (R.pairs > 0) { void this.animator.play('reload_rounds', { speed: R.speed, loop: true, over: true, blendIn: 0.1 }); this.reloadLeft = (R.pairs * 1.7) / R.speed; R.pairs = 0; }
+    else { void this.animator.play('reload_close', { speed: R.speed, over: true, blendIn: 0.1 }); this.reloadPlan = null; }
+  }
   /** Muzzle position and barrel direction in world space, or null when no gun is in hand. */
   muzzle(pos?: THREE.Vector3, dir?: THREE.Vector3) { return this.wrig?.muzzle(pos, dir) ?? null; }
   /** In cover (low: crouched until aiming; high: leans out to `side` when aiming), or null. */
@@ -1020,6 +1038,7 @@ export class Character {
     this.stepOff += this.stepVel * dt;
     this.stairT = Math.max(0, this.stairT - dt / 0.9);
     this.animator.stair = this.stairT * this.stairSign;
+    this.reloadStep(dt);
     this.animator.update(dt);
     // apply pose
     const pose = this.animator.pose;
@@ -1072,7 +1091,8 @@ export class Character {
       } else if (e.type === 'contact') {
         const hand = e.data?.hand === 'l' ? 'hand_l' : 'hand_r';
         this.emit('contact', { type: 'contact', hand: e.data?.hand, what: e.data?.what, position: worldPos(this.bones[JI[hand]], new THREE.Vector3()), character: this } satisfies ContactEvent);
-      } else if (e.type === 'hail') this.emit('hail', { type: 'hail', character: this, position: this.object.position.clone() });
+      } else if (e.type === 'reload' || e.type === 'stroke') this.emit(e.type, { type: e.type, ...e.data, position: worldPos(this.bones[JI[e.data?.hand === 'l' ? 'hand_l' : 'hand_r']], new THREE.Vector3()), character: this });
+      else if (e.type === 'hail') this.emit('hail', { type: 'hail', character: this, position: this.object.position.clone() });
     }
     for (const d of this.dropped) if (!d.rest) stepDropped(d, dt, this.ground);
     this.lastUpdateMs = performance.now() - t0;

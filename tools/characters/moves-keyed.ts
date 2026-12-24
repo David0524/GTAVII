@@ -76,8 +76,35 @@ const rear = (keys: PoseKey[], T: number): PoseKey[] => {
     if (sat && k.rh) o.rh = REAR.rh; if (k.t === (sat && k.lh ? k.t : -1) && k.lh !== 'hang' && k.lh && k.lh.at[0] < 0.3) o.lh = REAR.lh; return o;
   });
 };
+/**
+ * Reloading a revolver, on a standing body (docs/refs/movement-keyed.md, section 8: at belt height, head bowed to the hands, elbows in, the head up again before the gun).
+ * The gun stays in the right hand, where the game hangs it, and the left does the work. Pieces for loose rounds (open, two rounds at a time as often as needed, close)
+ * and one whole with a speedloader, 4 s.
+ */
+const EB: [number, number, number] = [0.55, -0.8, -0.35], ER: [number, number, number] = [-0.55, -0.8, -0.35];
+const READY: HandKey = { at: [-0.13, 1.16, 0.33], elbow: ER, turn: 0 }, OPENED: HandKey = { at: [-0.06, 1.06, 0.29], elbow: ER, turn: -25 }, POCKET: HandKey = { at: [0.22, 0.89, -0.03], elbow: [0.6, -0.2, -0.8] }, FEED: HandKey = { at: [0.03, 1.13, 0.31], elbow: EB, turn: 25 };
+const opening: PoseKey[] = [
+  { t: 0, chest: [0, 0, 0], head: [0, 0, 0], rh: READY, lh: 'hang' }, { t: 0.35, chest: [5, 4, 0], head: [18, 2, 0], rh: { at: [-0.05, 1.09, 0.3], elbow: ER, turn: 5 }, lh: { at: [0.07, 1.06, 0.31], elbow: EB, turn: 10 } },
+  { t: 0.58, rh: { at: [-0.05, 1.1, 0.3], elbow: ER, turn: 10 }, lh: { at: [0.02, 1.09, 0.32], elbow: EB, turn: 30 } }, { t: 0.84, chest: [4, 3, 0], head: [22, 2, 0], rh: { at: [-0.05, 1.15, 0.28], elbow: ER, turn: 45 }, lh: { at: [0.03, 1.24, 0.3], elbow: EB, turn: 40 } },
+  { t: 0.95, rh: { at: [-0.05, 1.145, 0.28], elbow: ER, turn: 45 }, lh: { at: [0.0, 1.17, 0.29], elbow: EB, turn: 40 } }, { t: 1.08, rh: { at: [-0.05, 1.14, 0.285], elbow: ER, turn: 40 }, lh: { at: [0.02, 1.19, 0.29], elbow: EB, turn: 35 } },
+  { t: 1.45, chest: [6, 5, 3], head: [22, 0, 0], rh: OPENED, lh: POCKET },
+];
+const shutting = (t: number): PoseKey[] => [
+  { t: t + 0.3, chest: [5, 3, 0], head: [20, 2, 0], rh: { at: [-0.05, 1.09, 0.3], elbow: ER, turn: 0 }, lh: { at: [0.05, 1.08, 0.31], elbow: EB, turn: 10 } }, { t: t + 0.42, head: [12, 1, 0], rh: { at: [-0.06, 1.1, 0.3], elbow: ER, turn: 5 }, lh: { at: [0.0, 1.1, 0.31], elbow: EB, turn: 20 } },
+  { t: t + 0.95, chest: [0, 0, 0], head: [0, 0, 0], rh: READY, lh: 'hang' }];
+const RELOADS: Choreo[] = [
+  { name: 'reload_open', duration: 1.45, mask: 'upper', events: [{ t: 0.55, type: 'reload', data: { step: 'open' } }, { t: 0.95, type: 'reload', data: { step: 'eject' } }], note: 'cylinder out, muzzle up, the cases struck out, the hand to the pocket', keys: opening },
+  { name: 'reload_rounds', duration: 1.7, loop: true, mask: 'upper', events: [{ t: 0.72, type: 'reload', data: { step: 'round' } }, { t: 1.08, type: 'reload', data: { step: 'round' } }], note: 'two loose rounds from the pocket into the cylinder; again until it is full', keys: [
+    { t: 0, chest: [6, 5, 3], head: [22, 0, 0], rh: OPENED, lh: POCKET }, { t: 0.16, lh: { at: [0.22, 0.9, -0.02], elbow: [0.6, -0.2, -0.8] } }, { t: 0.55, chest: [6, 2, 0], head: [25, 3, 0], lh: FEED }, { t: 0.72, lh: { at: [0.0, 1.1, 0.31], elbow: EB, turn: 30 } },
+    { t: 0.9, rh: { at: [-0.055, 1.065, 0.29], elbow: ER, turn: -14 }, lh: { at: [0.03, 1.125, 0.31], elbow: EB, turn: 18 } }, { t: 1.08, chest: [6, 2, 0], head: [25, 3, 0], lh: { at: [0.0, 1.1, 0.31], elbow: EB, turn: 32 } }, { t: 1.24, rh: { at: [-0.055, 1.065, 0.29], elbow: ER, turn: -14 }, lh: { at: [0.06, 1.12, 0.3], elbow: EB, turn: 10 } }, { t: 1.7, chest: [6, 5, 3], head: [22, 0, 0], rh: OPENED, lh: POCKET }] },
+  { name: 'reload_close', duration: 0.95, mask: 'upper', events: [{ t: 0.4, type: 'reload', data: { step: 'close' } }], note: 'cylinder home, the head up, then the gun', keys: [{ t: 0, chest: [6, 5, 3], head: [22, 0, 0], rh: OPENED, lh: POCKET }, ...shutting(0)] },
+  { name: 'reload_loader', duration: 4.0, mask: 'upper', events: [{ t: 0.55, type: 'reload', data: { step: 'open' } }, { t: 0.95, type: 'reload', data: { step: 'eject' } }, { t: 2.45, type: 'reload', data: { step: 'load' } }, { t: 3.45, type: 'reload', data: { step: 'close' } }], note: 'the whole of it with a speedloader', keys: [
+    ...opening, { t: 1.7, lh: { at: [0.22, 0.9, -0.02], elbow: [0.6, -0.2, -0.8] } }, { t: 2.12, chest: [6, 2, 0], head: [25, 3, 0], rh: OPENED, lh: { at: [0.03, 1.17, 0.31], elbow: EB, turn: 15 } }, { t: 2.45, lh: { at: [0.0, 1.1, 0.31], elbow: EB, turn: 30 } }, { t: 2.68, lh: { at: [0.0, 1.1, 0.31], elbow: EB, turn: 65 } },
+    { t: 2.9, head: [24, 3, 0], rh: OPENED, lh: { at: [0.07, 1.16, 0.33], elbow: EB, turn: 30 } }, ...shutting(3.05)] },
+];
 export const KEYED: Choreo[] = [
   ...GESTURES,
+  ...RELOADS,
   { name: 'car_enter_l', duration: 1.95, step: 0.14, keys: DRIVER_IN, note: 'driver, door on the left' },
   { name: 'car_enter_r', duration: 1.95, step: 0.14, keys: mirror(DRIVER_IN), note: 'front seat, door on the right' },
   { name: 'car_exit_l', duration: 1.45, step: 0.14, keys: DRIVER_OUT, note: 'out again, left' },
