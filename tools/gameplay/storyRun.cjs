@@ -32,7 +32,8 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
   const kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
   const BASE = `http://localhost:${PORT}/`;
   for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // the full browser, headless: Playwright's small headless shell floods a page whose mouse is locked with 115,000 mouse events a second (perf, 24 Dec); it was slow and grew to gigabytes
+  const browser = await chromium.launch({ channel: process.env.BOT_SHELL ? undefined : 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), cdp = await p.context().newCDPSession(p);
   let errs = []; p.on('pageerror', (e) => errs.push(`page: ${e.message.slice(0, 200)}`)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); else if (/^\[(mission|stage|agents|combat|characters)\]|^characters/.test(m.text())) errs.push(`warn ${m.text().slice(0, 200)}`); if (m.type() === 'warning' || m.type() === 'error') fs.appendFileSync(path.join(OUT, 'console.txt'), `[${Math.round(process.uptime())}s] ${m.type()} ${m.text().slice(0, 400).replace(/\n/g, ' ')}\n`); });
   const t0 = Date.now(), el = () => Math.round((Date.now() - t0) / 1000), deadline = t0 + Number(CAP) * 60000, sleep = (ms) => p.waitForTimeout(ms);
