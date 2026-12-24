@@ -30,6 +30,8 @@ import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type Stor
 import { PhoneDirectory, SlipBox, CallLines, fillSlip, whyNotText, DIME_CENTS, type Slip, type CallContext, type CantCall } from './meta/phoneDirectory';
 import { RandomEvents, NEW_GAME_GRACE_MIN, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
+import { eaten } from './items/edible';
+import type { GunState } from './items/guns';
 import { BLADE, FIGHT, FAIR_START_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
@@ -1564,6 +1566,7 @@ export class Gameplay {
   loot(): { weapon: string | null; rounds: number } | null {
     if (!this.player) return null;
     const p = this.player.position(), lead = this.player.lead;
+    { const q = this.looseAt(p); if (q && this.inv.give(lead, q.item, q.qty) > 0) { this.loose.splice(this.loose.indexOf(q), 1); const w = this.reg.items.get(q.item)?.weapon; if (w && q.gun) this.inv.ensure(lead).guns.set(w, q.gun); this.emit('pickup', { kind: 'item', item: q.item, qty: q.qty, at: [q.x, p[1], q.z], cents: 0 }); return { weapon: w ?? null, rounds: 0 }; } }
     { const i = this.droppedGuns.findIndex((d) => Math.hypot(d.x - p[0], d.z - p[2]) < 2);
       if (i >= 0) { const d = this.droppedGuns.splice(i, 1)[0], item = this.reg.itemForWeapon(d.weapon);
         if (item) { const state = lootGun(this.rng, d.faction), inv = this.inv.ensure(lead); if (this.inv.give(lead, item.id) > 0) inv.guns.set(d.weapon, state); }
@@ -1951,17 +1954,40 @@ export class Gameplay {
   }
   /** Eat/drink/bandage. Diners heal and stop bleeding when eaten at the counter. */
   /** Whether using it does something. Tokens, film, candles and a dime are 'consumable' too, but other verbs spend those. */
-  usable(itemId: string) { const d = this.reg.items.get(itemId); return !!d && (d.kind === 'armor' || (d.kind === 'consumable' && !!(d.heal || d.stopsBleeding || DRINK[itemId]))); }
+  usable(itemId: string) { return this.useRefusal(itemId) === null; }
+  /** why using it does nothing now, in words; null: it does something. ('' : it is no thing to use) */
+  useRefusal(itemId: string): string | null {
+    const d = this.reg.items.get(itemId); if (!d) return ''; if (d.kind === 'armor') return null; if (d.kind !== 'consumable' && d.kind !== 'misc') return '';
+    if (d.stopsBleeding) { const h = this.player ? this.healthSys.state(this.player.id) : null; return h && h.hp >= h.maxHp - 0.5 && !h.bleeds.length ? 'You\'re not hurt.' : null; }
+    return d.heal || DRINK[itemId] || (d.kind === 'misc' ? d.price > 0 : true) && eaten(d.name) ? null : '';
+  }
   use(itemId: string) {
     if (!this.player) return false;
     const def = this.reg.items.get(itemId); if (!def) return false;
     const lead = this.player.lead;
     if (def.kind === 'armor') { if (!this.inv.take(lead, itemId)) return false; this.healthSys.setArmor(this.player.id, def.armor ?? 0); this.inv.ensure(lead).armor = def.armor ?? 0; this.emit('notice', { kind: 'vest' }); return true; }
-    if (def.kind !== 'consumable' || !this.inv.take(lead, itemId)) return false;
+    if (!this.usable(itemId) || !this.inv.take(lead, itemId)) return false;
+    const ate = def.stopsBleeding || DRINK[itemId] ? null : eaten(def.name);
+    if (ate) { const li = this.inv.ensure(lead); if (ate.intox) li.intox = Math.min(1, li.intox + ate.intox); if (ate.stamina) li.stamina.value = Math.max(0, Math.min(li.stamina.max, li.stamina.value + ate.stamina)); if (def.heal || ate.heal) this.healthSys.treat(this.player.id, { heal: def.heal ?? ate.heal ?? 0, stopBleeding: false, wearRelief: 0 }); this.emit('notice', { kind: ate.intox ? 'drink' : 'ate', how: ate.how, item: itemId, intox: li.intox }); return true; }
     if (DRINK[itemId]) { const li = this.inv.ensure(lead); li.intox = Math.min(1, li.intox + DRINK[itemId]); this.emit('notice', { kind: 'drink', intox: li.intox }); return true; }
     this.healthSys.treat(this.player.id, { heal: def.heal ?? 0, stopBleeding: !!def.stopsBleeding, wearRelief: def.stopsBleeding ? (itemId === 'item.blue_plate' ? 0.5 : 0.3) : 0 });
     return true;
   }
+  /** what he has put down himself, where it lies */
+  readonly loose: { id: string; item: string; qty: number; x: number; z: number; gun?: GunState }[] = [];
+  private looseN = 0;
+  /** Put down one of a thing (all of a kind of rounds), at his feet; a gun keeps its state. What a job may still ask for stays with him: a word why. */
+  drop(itemId: string): { ok: true } | { ok: false; text: string } {
+    const d = this.reg.items.get(itemId); if (!this.player || !d || !this.inv.has(this.player.lead, itemId)) return { ok: false, text: 'You don\'t have that.' };
+    if (d.kind === 'key' || d.kind === 'evidence' || (d.kind === 'misc' && !d.price)) return { ok: false, text: 'Better hold on to that.' };
+    const lead = this.player.lead, qty = d.kind === 'ammo' ? this.inv.count(lead, itemId) : 1, li = this.inv.ensure(lead), gun = d.weapon ? li.guns.get(d.weapon) : undefined, p = this.player.position(), n = this.looseN++;
+    if (d.weapon && this.pc.weapon === d.weapon && this.inv.count(lead, itemId) <= 1) this.equip('weapon.fists'); if (!this.inv.take(lead, itemId, qty)) return { ok: false, text: 'Not possible' };
+    const a = n * 2.4; this.loose.push({ id: `loose.${n}`, item: itemId, qty, x: p[0] + Math.sin(a) * 0.5, z: p[2] + Math.cos(a) * 0.5, ...(gun ? { gun: { ...gun } } : {}) }); if (this.loose.length > 30) this.loose.shift();
+    return { ok: true };
+  }
+  private looseAt(p: ArrayLike<number>) { return this.loose.find((q) => Math.hypot(q.x - p[0], q.z - p[2]) < 1.4) ?? null; }
+  /** its name without the box it was sold in */
+  looseName(itemId: string) { const d = this.reg.items.get(itemId); return d?.weapon ? this.shortName(d.weapon) : (d?.name ?? itemId).replace(/\s*\((box|pack|invented)[^)]*\)/i, '').replace(/^./, (c) => c.toLowerCase()); }
   /** Diner counter: buy and eat in one go. */
   eatAt(shop: string, itemId: string) { if (!this.player) return false; const r = this.shops.buy(this.player.lead, shop, itemId); return r.ok && this.use(itemId); }
   changeOutfit(outfit: string, justBought = false) { return this.player ? this.wardrobe.change(this.player.lead, outfit, { atHome: this.pc.atHome, justBought }) : false; }
@@ -2384,6 +2410,7 @@ export class Gameplay {
     { const b = this.bodies.nearest(p[0], p[2], 1.6); if (b && this.pc.carrying === 'none' && !(this.ai.agents.get(b.id)?.gun && !this.ai.agents.get(b.id)?.looted)) return { kind: 'carryBody', label: 'Carry', target: b.id }; }
     for (const a of this.ai.agents.values()) if (!a.alive && a.gun && !a.looted && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 2.5) return { kind: 'pickUp', label: `Pick up ${this.shortName(a.gun.def.id)}`, target: a.id };
     for (const d of this.droppedGuns) if (Math.hypot(d.x - p[0], d.z - p[2]) < 2) return { kind: 'pickUp', label: `Pick up ${this.shortName(d.weapon)}`, target: d.id };
+    { const q = this.looseAt(p); if (q) return { kind: 'pickUp', label: `Pick up ${this.looseName(q.item)}`, target: q.id }; }
     for (const a of this.ai.agents.values()) if (this.ai.unaware(a.id) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 1.4) return { kind: 'takedown', label: 'Takedown', target: a.id };
     const ring = this.phones.pending.find((c) => c.ringing); if (ring) { const ph = this.phones.phones.get(ring.ringing!); if (ph && Math.hypot(ph.x - p[0], ph.z - p[2]) < 3) return { kind: 'answerPhone', label: 'Answer', target: ph.id }; }
     if (!this.externalDriving) for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3) { const m = this.cars.methods(c.id, this.player.lead); if (m.length) return { kind: 'enterVehicle', label: m[0] === 'keys' || m[0] === 'unlocked' ? 'Get in' : m[0] === 'carjack' ? 'Carjack' : 'Steal car', target: c.id }; }
@@ -2461,6 +2488,7 @@ export class Gameplay {
     const a = this.ai.agents.get(target); if (a) return [a.pos[0], a.pos[1] + (a.alive ? 1.7 : 0.3), a.pos[2]];
     const car = this.cars.cars.get(target); if (car) return p3(car.x, car.z, 1.4);
     const dg = this.droppedGuns.find((d) => d.id === target); if (dg) return p3(dg.x, dg.z, 0.2);
+    const lo = this.loose.find((d) => d.id === target); if (lo) return p3(lo.x, lo.z, 0.2);
     const ph = this.phones.phones.get(target); if (ph) return p3(ph.x, ph.z, 1.5);
     const pr = this.props.list.get(target); if (pr) return p3(pr.x, pr.z, 0.8);
     const f = this.fire.fires.get(target); if (f) return p3(f.x, f.z, 1);
