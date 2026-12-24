@@ -93,6 +93,8 @@ import { attachCloudShade, blockShade, slide as cloudSlide, updateCloudShade } f
 import { cloudCover, cloudsFor, hazeAt, mistAt, type Clouds } from './world/air';
 import { attachHaze, updateHaze } from './render/haze';
 import { STEAM_VENTS } from './world/steamVents';
+import { Lightning } from './render/Lightning';
+import { storm, stormy, updateStorm } from './world/storm';
 import { mirrorSky } from './render/WetReflections';
 import { registerSection } from './save/schema';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
@@ -256,7 +258,7 @@ async function main() {
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
   setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps]));
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
-  const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object);
+  const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
   weatherParams(params);
   const steam = new Steam(streetLights.userData.lamps, quality.name === 'low' ? 1 : quality.name === 'medium' ? 2 : 4), steamCars: { x: number; y: number; z: number; yaw: number; speed: number }[] = []; steam.enabled = params.get('steam') !== '0';
   const sunRay = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }), sunBlocked = (x: number, y: number, z: number) => { Object.assign(sunRay.origin, { x, y, z }); const d = atmosphere.lightDir; Object.assign(sunRay.dir, { x: d.x, y: d.y, z: d.z }); return !!physics.world.castRay(sunRay, 400, true, RAPIER.QueryFilterFlags.ONLY_FIXED); };
@@ -1144,7 +1146,7 @@ async function main() {
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && links.pending() === 0 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
   };
-  Object.assign(debug, { weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
+  Object.assign(debug, { weather, worldClock, setTime, wetMap, rain, shelter, streetGlow, steam, atmosphere, storm, cloudSlide: cloudSlide.value }); // boards switch the hour and the weather in one page
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
   (debug as Record<string, unknown>).gi = gi; (debug as Record<string, unknown>).contact = contact; (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
@@ -1801,8 +1803,11 @@ async function main() {
     guard.run('weather', () => {
       const wet = weather.enabled ? weather.wet : 0, fog = scene.fog as THREE.Fog;
       wetU.wet.value = wet; wetU.rain.value = weather.enabled ? weather.rain : 0;
+      if (storm.pinned || stormy(worldClock.date)) weather.intensity = 1; else if (weather.intensity === 1) weather.intensity = 0.7;
+      { const gentle = !!settings.get('reduceFlashing'); updateStorm(weather.enabled ? dt : 0, worldClock.date, wetU.rain.value as number, gentle); lightning.update(camera.position, !insideKind, gentle); }
       rainOutside += ((insideKind ? 0 : 1) - rainOutside) * Math.min(1, dt * 6);
       if (atmosphere.hdri?.mesh.visible) (wetU.sky.value as THREE.Color).copy(atmosphere.hdri.horizon); else (wetU.sky.value as THREE.Color).copy(fog.color);
+      if (storm.flash > 0) { const c = wetU.sky.value as THREE.Color, f = storm.flash * 1.5; c.r += 0.78 * f; c.g += 0.86 * f; c.b += f; } // drops, steam and the street's own sheen catch it
       if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; }
       wetMap.update(camera.position.x, camera.position.z, frameCount < 2); // the dry ground reads it too
       if (wet > 0 && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));

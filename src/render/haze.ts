@@ -7,6 +7,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
+import { flashLight } from './flash';
 import { cameraPosition, cameraWorldMatrix, dot, float, fog, max, mix, normalize, positionView, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
 
 const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(0, 1, 0)), warm = uniform(0), mist = uniform(0), floor = uniform(0);
@@ -27,7 +28,7 @@ export function attachHaze(scene: THREE.Scene): void {
 }
 /** per frame, after Atmosphere.update() */
 export function updateHaze(f: THREE.Fog, perMetre: number, mistiness: number, groundY: number, sunDir: THREE.Vector3, sunEl: number): void {
-  (color.value as THREE.Color).copy(f.color); thick.value = perMetre; mist.value = 0.2 * mistiness; floor.value = groundY; (sun.value as THREE.Vector3).copy(sunDir);
+  { const c = color.value as THREE.Color, l = flashLight.value as THREE.Color; c.copy(f.color); c.r += l.r * 0.06; c.g += l.g * 0.06; c.b += l.b * 0.06; } thick.value = perMetre; mist.value = 0.2 * mistiness; floor.value = groundY; (sun.value as THREE.Vector3).copy(sunDir);
   warm.value = Math.min(1, Math.max(0, (sunEl + 2) / 5)) * (0.12 + 0.88 * Math.min(1, Math.max(0, 1 - (sunEl - 8) / 30)));
   f.near = 0; f.far = 1.3 / perMetre; // for whoever still reads the linear range
 }
