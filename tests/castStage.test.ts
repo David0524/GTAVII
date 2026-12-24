@@ -1,8 +1,9 @@
 /** The people of a scene in the world: when they come, where they stand, when they go. */
 import { test } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { benchNear, underLamp, createCastStage, holdUpSpot, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { benchNear, underLamp, TIED, createCastStage, holdUpSpot, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
 import { peopleFor } from '../src/mission/staging';
 
 /** as the real Character has it: his own heading is written over object.rotation at every update (nobody in a scene ever turned to the player for that) */
@@ -240,4 +241,10 @@ test('a talk at night is held under a street lamp: 2 to 4 m from it, the light o
     spawn: async () => { o = new THREE.Object3D(); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
     s.stage([{ who: 'char.a', spot }], { x: 8, z: 0 }, null); for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } const p = o!.position; return Math.hypot(p.x - lamp.x, p.z - lamp.z); };
   assert.ok(await at(true, 'at the curb') < 5.8, 'at night'); assert.ok(await at(false, 'at the curb') > 12, 'by day'); assert.ok(await at(true, 'in his shop doorway') > 12, 'at his door');
+});
+
+test('who is drawn to a lamp at night, over the whole story: only people who are not tied to a car, a door, a telephone or the player', () => {
+  const S = (JSON.parse(fs.readFileSync('content/scene_staging.json', 'utf8')) as { scenes: { number?: number; objective: string; place?: string; mode?: string; cutscene?: string; car?: unknown; people?: { spot?: string }[] }[] }).scenes;
+  const free = S.filter((e) => e.number && !e.place?.startsWith('interior.') && e.people?.length && e.mode !== 'voice' && !e.cutscene && e.people.every((p) => !!p.spot && !TIED.test(p.spot))).map((e) => `M${e.number} ${e.objective}`);
+  assert.deepEqual(free, ['M3 o5', 'M3 o8', 'M4 o7', 'M9 o2', 'M13 o2']);
 });

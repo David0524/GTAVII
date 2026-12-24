@@ -99,7 +99,7 @@ export function underLamp<T extends { x: number; z: number }>(lamp: { x: number;
   return best && top < 40 ? best : null;
 }
 /** a place he is tied to by content: the lamp does not draw him away from it */
-const TIED = /\b(door|doorway|shop|store|stoop|booth|desk|bench|stool|counter|platform)\b/i;
+export const TIED = /\b(sedan|door|doors|doorway|shop|store|stoop|booth|desk|bench|stool|counter|platform|dock|marquee|entrance|payphone|telephone|banner|crowd|player|in (his|her) way|(beside|against) (his|her|a|the) \w+)\b/i;
 
 /** the bench a scene is told to be at ('beside a west terrace bench'): one near the place and, first of all, near a lamp, so that he is seen at night */
 export function benchNear(benches: readonly { x: number; z: number }[], lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 36): { x: number; z: number; lamp: { x: number; z: number } | null } | null {
