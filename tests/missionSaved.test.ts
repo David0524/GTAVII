@@ -1,0 +1,60 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { Places, type PlaceRec } from '../src/mission/places';
+import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
+
+// Playtest: quit during M1, press Continue, and the story was gone. The save said 'active', nothing ran it, and only an
+// 'available' mission can begin.
+const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const placeRecs = new Map((read('content/places.json').places as PlaceRec[]).map((p) => [p.id, p]));
+const places = new Places(read('public/data/streets.json'), placeRecs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
+const m1 = read('content/missions/dusk_on_broadway.json') as MissionDef;
+const make = (missions: Record<string, string>, minutes = 23 * 60, defs = [m1]) => {
+  const st = { act: 1, flags: {}, missions, relationships: {} } as NarrativeState, text: (string | null)[] = [];
+  const host: MissionHost = {
+    player: () => ({ x: 900, z: 900, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes, date: '1974-06-21' }), state: () => st, waitTo: () => {},
+    loadDialogue: async () => null, say: async () => {}, choose: async () => '0', objective: (o) => { text.push(o?.text ?? null); }, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {},
+  };
+  return { st, text, rt: new MissionRuntime(host, places, new Map(defs.map((m) => [m.id, m])), read('content/interiors.json').interiors, placeRecs) };
+};
+const escort = m1.objectives.findIndex((o) => o.type === 'escort');
+
+test('a save made in M1 goes on at its objective, even past the hours it may start in', () => {
+  const a = make({}); a.rt.begin(m1, escort); a.rt.active!.t = 12;
+  const saved = structuredClone(a.rt.capture()), state = structuredClone(a.st.missions);
+  const b = make(state); b.rt.loaded(saved); b.rt.update(1);
+  assert.equal(b.rt.active?.def.id, m1.id); assert.equal(b.rt.active?.idx, escort); assert.equal(b.rt.active?.t, 12);
+});
+
+test('an older save, with no word of the objective, starts the mission again', () => {
+  const b = make({ [m1.id]: 'active' }); b.rt.loaded(null); b.rt.update(1);
+  assert.equal(b.rt.active?.def.id, m1.id); assert.equal(b.rt.active?.idx, 0);
+});
+
+test('loading a free-play save during a mission drops the mission and leaves the save as it was', () => {
+  const b = make({}); b.rt.begin(m1, escort);
+  b.st.missions = { [m1.id]: 'done' }; b.rt.loaded(null); b.rt.update(1);
+  assert.equal(b.rt.active, null); assert.equal(b.st.missions[m1.id], 'done'); assert.equal(b.rt.capture(), null);
+});
+
+test('a side piece saved half way is offered again, not resumed', () => {
+  const side = { ...m1, id: 'mission.side_x', kind: 'side' } as MissionDef;
+  const b = make({ [side.id]: 'active' }, 23 * 60, [side]); b.rt.loaded(null); b.rt.update(1);
+  assert.equal(b.rt.active, null); assert.notEqual(b.st.missions[side.id], 'active');
+});
+
+test('the walk goes on to the corner it had reached, not back to the first', () => {
+  const a = make({}); a.rt.begin(m1, escort); a.rt.active!.leg = 3;
+  const b = make({ [m1.id]: 'active' }); b.rt.loaded(a.rt.capture()); b.rt.update(1);
+  assert.equal(b.rt.active?.leg, 3);
+});
+
+test('every objective of M1 and M2 comes back as itself', () => {
+  const m2 = fs.readdirSync('content/missions').map((f) => read('content/missions/' + f) as MissionDef).find((m) => m.id === 'mission.night_desk')!;
+  for (const m of [m1, m2]) m.objectives.forEach((o, i) => {
+    const a = make({}, 23 * 60, [m]); a.rt.begin(m, i); const at = a.rt.active!.idx, saved = structuredClone(a.rt.capture());
+    const b = make(structuredClone(a.st.missions), 23 * 60, [m]); b.rt.loaded(saved); b.rt.update(1);
+    assert.equal(b.rt.active?.def.id, m.id, `${m.id} ${o.id}`); assert.equal(b.rt.active?.idx, at, `${m.id} ${o.id}`);
+  });
+});

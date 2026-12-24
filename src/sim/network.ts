@@ -45,6 +45,7 @@ export class Network {
       for (let s = 0; s <= c[c.length - 1]; s += 10) { sampleAt(l.pts, c, s, o); this.addCell(this.laneCells, o[0], o[1], i); }
     });
     for (const [k, grp] of this.groups) this.groups.set(k, grp.filter((x) => x !== undefined)); // (a lane the pipeline dropped leaves a hole: kerbside to centre, in order)
+    for (const e of g.walkEdges) if (e.kind === WalkKind.Crosswalk && e.half === Math.fround(1.2)) e.half = 1.5; // (as painted: the lines are 3 m apart, tools/pipeline/build.ts)
     this.walkAdj = g.walkNodes.map(() => []);
     this.walkCum = g.walkEdges.map((e) => cumLengths(e.pts));
     this.walkLen = new Float32Array(this.walkCum.map((c) => c[c.length - 1] || 0.01));
@@ -198,6 +199,8 @@ export class AgentGrid {
   private n: number;
   private pk = new Int32Array(256); private pv = new Int32Array(256); private m = 0; private dirty = false;
   private hk = new Int32Array(0); private mask = -1;
+  /** a cell's home slot: the low bits of its row and column side by side, so neighbours never share one (only cells hundreds of metres apart do) and a row's slots are worked out once */
+  private jb = 0; private jm = 0;
   /** per table slot: first index into `ids` and how many */
   readonly start: Int32Array = new Int32Array(0); readonly count: Int32Array = new Int32Array(0);
   private cur = new Int32Array(0); private slotOf = new Int32Array(256);
@@ -209,23 +212,23 @@ export class AgentGrid {
   /** add with (x, z) in GQ (numbers passed to a call that isn't inlined are boxed: the grids are rebuilt every step) */
   addQ(id: number) {
     if (this.m === this.pk.length) { const k2 = new Int32Array(this.m * 2); k2.set(this.pk); this.pk = k2; const v2 = new Int32Array(this.m * 2); v2.set(this.pv); this.pv = v2; }
-    this.pk[this.m] = this.ix(GQ[0], AgentGrid.X0) * this.n + this.ix(GQ[1], AgentGrid.Z0); this.pv[this.m++] = id; this.dirty = true;
+    this.pk[this.m] = this.ix(GQ[0], AgentGrid.X0) << 13 | this.ix(GQ[1], AgentGrid.Z0); this.pv[this.m++] = id; this.dirty = true;
   }
   add(x: number, z: number, id: number) {
     if (this.m === this.pk.length) { const k2 = new Int32Array(this.m * 2); k2.set(this.pk); this.pk = k2; const v2 = new Int32Array(this.m * 2); v2.set(this.pv); this.pv = v2; }
-    this.pk[this.m] = this.ix(x, AgentGrid.X0) * this.n + this.ix(z, AgentGrid.Z0); this.pv[this.m++] = id; this.dirty = true;
+    this.pk[this.m] = this.ix(x, AgentGrid.X0) << 13 | this.ix(z, AgentGrid.Z0); this.pv[this.m++] = id; this.dirty = true;
   }
-  private slot(k: number): number { const mask = this.mask, hk = this.hk; let h = Math.imul(k, 0x9e3779b1) >>> 0 & mask; while (hk[h] !== k) { if (hk[h] === -1) return -1; h = (h + 1) & mask; } return h; }
+private probe(k: number, h: number): number { const mask = this.mask, hk = this.hk; do { h = (h + 1) & mask; if (hk[h] === k) return h; } while (hk[h] !== -1); return -1; }
   private build() {
     this.dirty = false;
-    const m = this.m; let size = 64; while (size < m * 2) size *= 2;
+    const m = this.m; let size = 1024; while (size < m * 2) size *= 2;
     if (size > this.hk.length) { this.hk = new Int32Array(size); (this as any).start = new Int32Array(size); (this as any).count = new Int32Array(size); this.cur = new Int32Array(size); }
     if (m > this.ids.length) { let c = this.ids.length; while (c < m) c *= 2; this.ids = new Int32Array(c); this.slotOf = new Int32Array(c); }
     const hk = this.hk, cnt = this.count, st = this.start, cur = this.cur, so = this.slotOf, pk = this.pk;
-    size = hk.length; this.mask = size - 1; hk.fill(-1); cnt.fill(0);
+    size = hk.length; this.mask = size - 1; const mask = this.mask, jb = this.jb = (31 - Math.clz32(size)) >> 1, jm = this.jm = (1 << jb) - 1; hk.fill(-1); cnt.fill(0);
     for (let i = 0; i < m; i++) {
-      const k = pk[i]; let h = Math.imul(k, 0x9e3779b1) >>> 0 & this.mask;
-      while (hk[h] !== k && hk[h] !== -1) h = (h + 1) & this.mask;
+      const k = pk[i]; let h = ((k >>> 13) << jb | (k & jm)) & mask;
+      while (hk[h] !== k && hk[h] !== -1) h = (h + 1) & mask;
       hk[h] = k; cnt[h]++; so[i] = h;
     }
     let a = 0; for (let h = 0; h < size; h++) { st[h] = a; cur[h] = a; a += cnt[h]; }
@@ -240,16 +243,18 @@ export class AgentGrid {
     const x = GQ[0], z = GQ[1], r = GQ[2];
     if (this.dirty) this.build();
     if (!this.m) return 0;
-    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n;
+    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0);
     let c = 0;
-    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const h = this.slot(row + j); if (h >= 0) out[c++] = h; } }
+    const hk = this.hk, mask = this.mask, jb = this.jb, jm = this.jm;
+    for (let i = i0; i <= i1; i++) { const row = i << 13, hr = i << jb; for (let j = j0; j <= j1; j++) { let h = (hr | (j & jm)) & mask; const q = hk[h]; if (q === -1) continue; if (q !== (row | j)) { h = this.probe(row | j, h); if (h < 0) continue; } out[c++] = h; } }
     return c;
   }
   query(x: number, z: number, r: number, cb: (id: number) => void) {
     if (this.dirty) this.build();
     if (!this.m) return;
-    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n;
+    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0);
     const st = this.start, cnt = this.count;
-    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const h = this.slot(row + j); if (h < 0) continue; const ids = this.ids; for (let t = st[h], e = t + cnt[h]; t < e; t++) cb(ids[t]); } }
+    const hk = this.hk, mask = this.mask, jb = this.jb, jm = this.jm;
+    for (let i = i0; i <= i1; i++) { const row = i << 13, hr = i << jb; for (let j = j0; j <= j1; j++) { let h = (hr | (j & jm)) & mask; if (hk[h] === -1) continue; if (hk[h] !== (row | j)) { h = this.probe(row | j, h); if (h < 0) continue; } const ids = this.ids; for (let t = st[h], e = t + cnt[h]; t < e; t++) cb(ids[t]); } }
   }
 }

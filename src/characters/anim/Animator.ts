@@ -64,7 +64,7 @@ export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; lo
   die: { clip: 'Death01', layer: 'full' }, sit: { clip: 'Sitting_Idle_Loop', layer: 'full', loop: true }, sit_talk: { clip: 'Sitting_Talking_Loop', layer: 'full', loop: true },
   interact: { clip: 'Interact', layer: 'upper' }, pickup: { clip: 'PickUp_Table', layer: 'full' }, phone: { clip: 'Idle_TalkingPhone_Loop', layer: 'upper', loop: true },
   nod: { clip: 'Yes', layer: 'upper' }, shake_head: { clip: 'Idle_No_Loop', layer: 'upper' }, fold_arms: { clip: 'Idle_FoldArms_Loop', layer: 'upper', loop: true },
-  drink: { clip: 'Consume', layer: 'upper' }, push_cart: { clip: 'Push_Loop', layer: 'full', loop: true }, carry: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true },
+  drink: { clip: 'Consume', layer: 'upper' }, push_cart: { clip: 'Push_Loop', layer: 'full', loop: true }, push_rack: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true }, carry: { clip: 'Walk_Carry_Loop', layer: 'upper', loop: true },
   drive: { clip: 'Driving_Loop', layer: 'full', loop: true }, kneel_fix: { clip: 'Fixing_Kneeling', layer: 'full', loop: true }, throw: { clip: 'OverhandThrow', layer: 'upper' },
   wave_off: { clip: 'wave_off', layer: 'upper', loop: true }, hands_up: { clip: 'hands_up', layer: 'upper', loop: true }, flag_down: { clip: 'flag_down', layer: 'upper', loop: true }, block_impact: { clip: 'block_impact', layer: 'upper' }, disarm: { clip: 'disarm_body', layer: 'full' }, disarmed: { clip: 'disarmed_body', layer: 'full' }, wave_off_bullhorn: { clip: 'wave_off_bullhorn', layer: 'upper', loop: true },
   // street vendors (sim triggers: docs/SIM_PROGRESS.md "Street vendors")
@@ -542,6 +542,8 @@ export class Animator {
     // a free hand hangs a little toward its palm while walking (captured hands are flat gloves: ours stood back 5 to 12 degrees)
     { let free = moveW * (1 - Math.max(this.gun.readyW, this.gun.aimW)); for (const a of this.actions) free *= 1 - Math.min(1, a.w); const h = free * WRIST_IN / 2; if (h > 0.002 && this.walk >= 0) for (const s of ['l', 'r'] as const) if (this.hands[s] === 'relaxed') { const a = this.wrist[s], j = s === 'l' ? JI.hand_l : JI.hand_r, n = Math.sin(h); QI[0] = a[0] * n; QI[1] = a[1] * n; QI[2] = a[2] * n; QI[3] = Math.cos(h); mulQ(QC, out.q, j * 4, QI, 0); for (let c = 0; c < 4; c++) out.q[j * 4 + c] = QC[c]; } }
     // fists while he fights (not for a shove), and round a bar
+    // the shoulder goes behind a jab (the clip throws it with the arm alone)
+    for (const a of this.actions) if (a.name === 'punch_light') { const w = Math.min(1, a.w) * sm(0.04, 0.18, a.t) * (1 - sm(0.26, 0.5, a.t)); if (w > 0.002) rotLocal(out, JI.spine_03, 0, -0.13 * w, 0); }
     let fist = 0; for (const a of this.actions) if (/^(fight_(guard|punch|kick)|work_(rack|cart|truck)|ladder_hold)/.test(a.name)) fist = Math.max(fist, Math.min(1, a.w)); if (fist > 0.01) blendInto(out, this.fistPose, fist, FINGER_MASK);
 
     // --- posture additives ----------------------------------------------------------------------

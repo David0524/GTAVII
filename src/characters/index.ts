@@ -20,6 +20,7 @@ import { setMhHairLoader, NPC_MH_HAIR } from './build/hairMap';
 import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
+import { hairSheet, loadHairAtlas, setHairHashed, setHairLow } from './hair';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
 import { registerAuthored } from './anim/authored';
@@ -33,7 +34,7 @@ import { cutFor, faceHairFor } from './face/cuts';
 import { loadGroom, readyGroom } from './face/groom';
 import { loadFaceShapes } from './face/FaceRig';
 import type { Appearance } from './body/appearance';
-import { HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
+import { headLive, HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
 export { CAST_PROPS, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 export type { ArchetypeDef } from './archetypes';
@@ -120,8 +121,8 @@ export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string
   await Promise.all(jobs);
 }
 
-/** Nick wears the cast's common head type, which can speak (oversight on board F3, 24 Dec; ?oldnick: his photo head). Teddy since 24 Dec, the same:
- *  ?oldteddy shows the photo head he wore before. */
+/** Nick wears the cast's common head type, which can speak (oversight on board F3, 24 Dec; ?oldnick: his photo head). Teddy too, with his new hair (oversight
+ *  on boards F5 and F6; ?oldteddy: his photo head). */
 const LQ = typeof location !== 'undefined' ? location.search : '';
 const ICT_LEADS: Record<string, string> = { ...(LQ.includes('oldnick') ? {} : { nick: 'lead_nick_ict_a' }), ...(LQ.includes('oldteddy') ? {} : { teddy: 'lead_teddy_ict_a' }) };
 export const leadHead = (lead: string) => ICT_LEADS[lead] ?? `lead_${lead}`;
@@ -136,6 +137,9 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // Low: no card hair, the shells alone (?lowcards keeps them)
   setCardHair(opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')));
   setStrandLod(opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')));
+  // Low: no head of the open world grows hair, so nothing is fetched until a cutscene asks (preloadCine), and those start at a third of the cards
+  const hairAtlas = () => loadHairAtlas(base).then(() => undefined, (e) => console.warn('characters: hair atlas', e));
+  if (opts.quality !== 'low') void hairAtlas(); setHairHashed(opts.quality === 'ultra' || (typeof location !== 'undefined' && location.search.includes('hairhash'))); setHairLow(opts.quality === 'low');
   // every network chain starts at once (engine load-time profiling: the serial awaits each waited
   // behind a frame on slow devices): body + anims, fabric maps, skin strip, head library + lead heads
   const tag = opts.quality === 'low' ? 'lo' : 'hi', tl = new THREE.TextureLoader();
@@ -227,11 +231,14 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const preloadCine = async (ids: readonly string[]) => {
     // other tiers: the members' own heads (loaded on demand since 9.4); Low: the cine pipeline below
     if (!lowCine) return ensureCastHeads(ids);
-    const { heads: lib, ktx2, rbg } = await cineCore();
+    if (ids.some((id) => hairSheet(id))) await hairAtlas();
+    const coreP = cineCore(), { heads: lib, ktx2, rbg } = await coreP;
     const renderer = ktx2 && opts.renderer ? opts.renderer : undefined;
     const ownHair = new Set(lib.index.filter((h) => h.ownHair).map((h) => h.id));
     await Promise.all(ids.map(async (id) => {
-      if (cineReady.has(id)) return;
+      // (ready with a head that has been let go since is not ready: every later ask got the same dead one, and Teddy kept a stranger's through M9's scene)
+      const had = cineHeads.get(id); if (cineReady.has(id) && !(had && !headLive(had.asset))) return;
+      cineReady.delete(id); cineHeads.delete(id);
       const b = HEROES[id]?.() ?? (cast.has(id) ? castBuild(cast.get(id)!) : null);
       if (!b) { console.warn(`characters: preloadCine: unknown cast ${id}`); return; }
       const lead = leadOf(id);
@@ -240,6 +247,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const hid = own ?? lib.pick(b.appearance, ownHair) ?? lib.pick(b.appearance, ownHair, true);
       const asset = hid ? await lib.load(lib.lod1(hid)).catch((e) => { console.warn('characters: cine head', hid, e); return null; }) : null;
       const packed = !!(asset?.meta as { packed?: boolean } | undefined)?.packed;
+      if (cineCoreP !== coreP || (asset && !headLive(asset))) return; // (the cutscene pipeline was let go while this loaded: its heads go with it)
       if (hid && !asset) return; // (not ready: the next preload, or headLater, tries again)
       cineHeads.set(id, !asset ? null : lead ? { asset, tint: tintFor(asset, b.appearance.skin.tone, 0.45, 2.6), ourHair: !lib.lead(leadHead(lead))?.ownHair }
         : { asset, tint: own ? tintFor(asset, b.appearance.skin.tone, 0.45, 2.6) : tintFor(asset, b.appearance.skin.tone), ourHair: !!own || (!packed && !asset.hair) });
@@ -251,7 +259,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const mh = own && !lead ? mhHairFor(b.appearance.hair.style, b.appearance.sex < 0.5, !!b.outfit?.glasses) : null;
       if (mh) jobs.push(loadGarment(base + 'rbh/', mh, { quality: CINE_TEX, renderer, ktx2: ['c'] }).catch((e) => console.warn('characters: cine hair', mh, e)));
       await Promise.all(jobs);
-      cineReady.add(id);
+      if (cineCoreP === coreP) cineReady.add(id);
     }));
   };
   // the build worker for spawnAsync (the crowd's buildWorker, its own instance): assembles cast bodies off the main thread
@@ -287,7 +295,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   };
   /** cast id -> its picked head (registerCast), loaded on demand */
   /** a person's cut and what it is laid on (face/groom.ts), before the build reads them; near detail only */
-  const loadCut = async (id: string, app: Appearance) => { if (opts.quality === 'low') return; const want = [cutFor(id, app)?.cut, ...(faceHairFor(id, app)?.grow ?? [])].filter((x): x is string => !!x); if (want.length) await Promise.all([...want.map((x) => loadGroom(base, x)), loadFaceShapes(base + 'rb/')]).catch((e) => console.warn('[characters] cut', id, e)); };
+  const loadCut = async (id: string, app: Appearance) => { if (opts.quality === 'low') return; const want = [hairSheet(id) ? undefined : cutFor(id, app)?.cut, ...(faceHairFor(id, app)?.grow ?? [])].filter((x): x is string => !!x); if (want.length) await Promise.all([...want.map((x) => loadGroom(base, x)), loadFaceShapes(base + 'rb/')]).catch((e) => console.warn('[characters] cut', id, e)); };
   const castPick = new Map<string, { id: string; own: boolean } | null>(), castLoads = new Map<string, Promise<void>>(), headWarned = new Set<string>();
   /** Loads the heads (and the cast's authored hair) of these leads and cast members, once each; spawnAsync awaits it, and
    *  sync spawns (cutscenes) should be preceded by it (ActorHost.preload) */
@@ -395,7 +403,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!(await r.ch.buildAsync(o?.signal, r.cine ? undefined : remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
       r.finish(); return r.ch;
     },
-    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
+    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, pictures: ktx2P, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
     registerArchetypes(defs) { archetypes.register(defs); },
     registerCast(entries) {
       for (const e of entries) cast.set(e.id, e);

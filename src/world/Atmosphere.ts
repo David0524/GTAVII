@@ -2,11 +2,11 @@ import * as THREE from 'three/webgpu';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CachedCSM } from '../render/CachedCSM';
 import { HdriSky } from '../render/HdriSky';
-import { preetham, hemisphereMean, sunTint } from './skyModel';
+import { preetham, hemisphereMean, sunTint, clearSkyFill, duskSky } from './skyModel';
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
-import { SHADOW_ONLY_LAYER } from '../render/warmup';
+import { sunShadowLayers } from '../render/warmup';
 
 /** World-space direction for a true-compass azimuth (deg, clockwise from north) and elevation (deg). */
 export function compassToWorld(azimuthDeg: number, elevationDeg: number, out = new THREE.Vector3()) {
@@ -107,14 +107,15 @@ export class Atmosphere {
   }
   private analyticMean = [0, 0, 0];
   private meanAge = 1e9;
+  /** mean brightness of the analytic sky alone, and of the twilight dome at 1 */
+  private bareMean = 0; private domeMean = 0;
   private lastFrame = 0;
   /** 0 clear .. 1 overcast/rain, eased (update) */
   overcast = 0;
   private weatherT = 0;
   /** the analytic sky + twilight dome, cosine-weighted over the upper hemisphere (what the photographs are levelled to) */
-  private measureAnalytic() {
+  private measureAnalytic(tw = this.twilight.amount.value as number) {
     const s = this.sunDir, p = { turbidity: this.sky.turbidity.value as number, rayleigh: this.sky.rayleigh.value as number, mieCoefficient: this.sky.mieCoefficient.value as number, mieDirectionalG: this.sky.mieDirectionalG.value as number };
-    const tw = this.twilight.amount.value as number;
     const shx = Math.hypot(s.x, s.z) || 1;
     hemisphereMean((dx, dy, dz, out) => {
       preetham(dx, dy, dz, s.x, s.y, s.z, p, out);
@@ -142,7 +143,7 @@ export class Atmosphere {
     const cam = sh.camera as THREE.OrthographicCamera;
     cam.left = -80; cam.right = 80; cam.top = 80; cam.bottom = -80; cam.near = 10; cam.far = 1200;
     sh.bias = -0.0004; sh.normalBias = 0.6;
-    cam.layers.enable(0); cam.layers.enable(SHADOW_ONLY_LAYER); // the single map sees shadow-only casters too
+    sunShadowLayers(cam.layers, true); // the single map sees shadow-only casters too
     if (cascades > 1) {
       const csm = new CachedCSM(this.sun, { cascades, maxFar, mode: 'practical', lightMargin: 250 });
       csm.fade = true;
@@ -203,6 +204,7 @@ export class Atmosphere {
     // blue hour: the twilight sky is still a big, bright, blue light source; golden hour: low sun, but the
     // whole midsummer sky still lights the canyons (D at 19:30 measured p50 25 against 50..80)
     this.hemi.intensity += 1.1 * blue + 1.4 * golden * day;
+    if (nf) { const f = clearSkyFill(el); this.hemi.color.setRGB(...f.rgb); this.hemi.intensity = f.level * (this.envEnabled ? 0.7 : 1); }
     // sky dome
     // (Tried higher turbidity/mie for a hazier noon: this sky model turns a saturated deep blue instead. Kept.)
     this.sky.turbidity.value = 6 + 4 * golden;
@@ -258,12 +260,18 @@ export class Atmosphere {
     if (this.hdri) {
       const now = performance.now(), dt = this.lastFrame ? Math.min(0.1, (now - this.lastFrame) / 1000) : 0;
       this.lastFrame = now;
-      if (++this.meanAge > 15) { this.meanAge = 0; this.measureAnalytic(); }
+      const dusk = duskSky(el), seen = (this.state.exposure / cloudEv) * this.eye;
+      if (++this.meanAge > 15) {
+        this.meanAge = 0; this.measureAnalytic(1); const full = lumOf(this.tmp.a.setRGB(this.analyticMean[0], this.analyticMean[1], this.analyticMean[2])); this.measureAnalytic(0);
+        this.bareMean = lumOf(this.tmp.a.setRGB(this.analyticMean[0], this.analyticMean[1], this.analyticMean[2])); this.domeMean = full - this.bareMean; this.measureAnalytic();
+      }
+      // the twilight dome makes up what the analytic sky lacks of the evening's level, no more (skyModel.duskSky)
+      if (dusk.hold > 0 && this.domeMean > 0) this.twilight.amount.value += (Math.max(0, dusk.level / seen - this.bareMean) / this.domeMean - this.twilight.amount.value) * dusk.hold;
       this.hdri.sunDir.value.copy(this.sunDir);
       // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * smooth(-1, 10, el);
-      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, (this.state.exposure / cloudEv) * this.eye, this.sun.color, dt, cloudOpen / this.eye, cloudW); // the sky brightens with the opened exposure
+      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, seen, this.sun.color, dt, cloudW > 0 ? cloudOpen / this.eye : dusk.level / seen, Math.max(cloudW, dusk.hold)); // the sky brightens with the opened exposure
       this.hdri.sunDisc.value.multiplyScalar(1 - this.overcast); // the photographed overcast has no sun; ours goes with it
       const k = this.hdri.mesh.visible ? (this.hdri.amount.value as number) : 0;
       // the photographs carry their own twilight; the additive dome would double it

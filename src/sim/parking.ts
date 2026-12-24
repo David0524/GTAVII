@@ -33,6 +33,9 @@ export interface ParkedCar { id: string; x: number; z: number; since: number; ti
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const tmp = [0, 0, 0, 0];
 
+const hydCell = (a: number, b: number) => (a + 5000) * 10007 + (b + 5000);
+export interface KerbPlace { k: ReturnType<Parking['kerb']>; major: boolean; bus: boolean; hydrant: boolean; corner: boolean }
+
 export class Parking {
   dow = 5; // 1974-06-21 was a Friday
   readonly cars = new Map<string, ParkedCar>();
@@ -42,7 +45,8 @@ export class Parking {
   constructor(private S: SimCore) {}
 
   /** Kerb (sidewalk edge) nearest a point: road, side, arc position. */
-  private kerb(x: number, z: number) {
+  /** the kerb beside (x, z) */
+  kerb(x: number, z: number) {
     const net = this.S.net;
     let best = -1, bd = 25, bs = 0;
     for (const e of net.sidewalksNear(x, z, 25, new Set())) { const p = projectOnPoly(net.g.walkEdges[e].pts, x, z); if (p.d < bd) { bd = p.d; best = e; bs = p.s; } }
@@ -65,9 +69,18 @@ export class Parking {
   reserve(id: string, x: number, z: number, r: number) { this.reserved.set(id, { x, z, r }); this.onReserve?.(); }
   release(id: string) { if (this.reserved.delete(id)) this.onReserve?.(); }
   onReserve?: () => void;
-  /** Hydrants along a kerb: one every ~70 m, deterministic. Positions are on the kerb edge of the sidewalk. */
+  /** The hydrants, where they are drawn (furniture.json: one source for the picture, gameplay's props and this). Without the file: made up, one every ~70 m of kerb. */
+  private hydrants: Map<number, { x: number; z: number }[]> | null = null;
+  setHydrants(list: { x: number; z: number }[] | null) {
+    if (!list || !list.length) { this.hydrants = null; return; }
+    this.hydrants = new Map(); for (const h of list) { const k = hydCell(Math.floor(h.x / 40), Math.floor(h.z / 40)); const c = this.hydrants.get(k); if (c) c.push(h); else this.hydrants.set(k, [h]); }
+  }
   hydrantsNear(x: number, z: number, r: number): { x: number; z: number }[] {
     const net = this.S.net, out: { x: number; z: number }[] = [];
+    if (this.hydrants) {
+      for (let a = Math.floor((x - r) / 40); a <= Math.floor((x + r) / 40); a++) for (let b = Math.floor((z - r) / 40); b <= Math.floor((z + r) / 40); b++) for (const h of this.hydrants.get(hydCell(a, b)) ?? []) if (hyp(h.x - x, h.z - z) <= r) out.push(h);
+      return out;
+    }
     for (const e of net.sidewalksNear(x, z, r + 10, new Set())) {
       const E = net.g.walkEdges[e], L = net.walkLen[e];
       const start = 8 + (hash2(E.pts[0], E.pts[1]) % 50);
@@ -81,23 +94,29 @@ export class Parking {
     return out;
   }
 
-  rule(x: number, z: number, minute = this.S.minute, dow = this.dow): ParkingRule {
-    const S = this.S, net = S.net;
-    const k = this.kerb(x, z);
+  /** What never changes about a spot at the kerb (the slow part of `rule`: kept per parking slot by parked.ts). */
+  place(x: number, z: number): KerbPlace {
+    const S = this.S, net = S.net, k = this.kerb(x, z);
+    if (!k) return { k: null, major: false, bus: false, hydrant: false, corner: false };
+    return { k, major: net.isAvenue(k.road) || /^(East|West) (14th|23rd|34th|42nd|57th) Street$/.test(net.roadName(k.road)),
+      bus: net.g.busStops.some((bs) => { const sp = net.g.spots[bs.spot]; return hyp(sp.x - x, sp.z - z) < 15; }), hydrant: this.hydrantsNear(x, z, 4.6).length > 0,
+      corner: k.s < 6 || k.s > net.walkLen[k.edge] - 6 };
+  }
+  rule(x: number, z: number, minute = this.S.minute, dow = this.dow, place = this.place(x, z)): ParkingRule {
+    const net = this.S.net, k = place.k;
     if (!k) return { allowed: false, towAway: false, fine: 'none', reasons: ['not at a curb'], street: '', road: -1, side: 0, cleaning: null };
     const reasons: string[] = []; let tow = false, major = false;
     const weekday = dow >= 1 && dow <= 5;
     // Midtown business district: avenues and the major crosstown streets are "No Standing" through the business
     // day (1970s signs: "No Standing 7 AM - 7 PM Except Trucks Loading"); side streets park solid. This also keeps
     // the emergency corridors (siren gutter runs) open by day.
-    const majorRoad = net.isAvenue(k.road) || /^(East|West) (14th|23rd|34th|42nd|57th) Street$/.test(net.roadName(k.road));
-    if (majorRoad && weekday && minute >= 7 * 60 && minute < 19 * 60) { reasons.push('no standing (business day)'); tow = true; }
+    if (place.major && weekday && minute >= 7 * 60 && minute < 19 * 60) { reasons.push('no standing (business day)'); tow = true; }
     const cl = this.cleaning(k.road, k.side);
     if (cl && cl.days.includes(dow) && minute >= cl.from && minute < cl.to) reasons.push(`street cleaning ${cl.days.map((d) => DAY[d]).join('/')} ${hhmm(cl.from)}-${hhmm(cl.to)}`);
-    for (const bs of S.net.g.busStops) { const sp = S.net.g.spots[bs.spot]; if (hyp(sp.x - x, sp.z - z) < 15) { reasons.push('no standing (bus stop)'); tow = true; major = true; break; } }
-    if (this.hydrantsNear(x, z, 4.6).length) { reasons.push('hydrant'); tow = true; major = true; }
+    if (place.bus) { reasons.push('no standing (bus stop)'); tow = true; major = true; }
+    if (place.hydrant) { reasons.push('hydrant'); tow = true; major = true; }
     for (const r of this.reserved.values()) if (hyp(r.x - x, r.z - z) < r.r) { reasons.push('taken (vendor)'); break; }
-    if (k.s < 6 || k.s > net.walkLen[k.edge] - 6) reasons.push('no standing (corner)'); // sidewalk edges end at the corners
+    if (place.corner) reasons.push('no standing (corner)'); // sidewalk edges end at the corners
     return { allowed: reasons.length === 0, towAway: tow, fine: reasons.length === 0 ? 'none' : major || tow ? 'major' : 'minor', reasons, street: net.roadName(k.road), road: k.road, side: k.side, cleaning: cl };
   }
 

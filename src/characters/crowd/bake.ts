@@ -17,9 +17,9 @@ export const NB = CROWD_JOINTS.length;
 export interface BakeClip { name: string; frames: number; fps: number; loop: boolean; speed: number; cycle: number }
 /** The crowd animation set. speed = ground speed the cycle was baked at (m/s); cycle = seconds per loop. */
 /** only: bake for these template kinds only (vendor work clips stay out of everyone else's atlas). overlay: an upper-body action layered on a move cycle. */
-export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?: number; action?: string; seconds?: number; fps?: number; only?: string[]; overlay?: string }[] = [
-  { name: 'idle', kind: 'idle', seconds: 6, fps: 12 },
-  { name: 'idle_heat', kind: 'action', action: 'idle_heat', seconds: 5, fps: 12 },
+export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?: number; action?: string; seconds?: number; fps?: number; only?: string[]; overlay?: string; /** plays from its first frame to its last and stays there */ once?: boolean }[] = [
+  { name: 'idle', kind: 'idle', seconds: 6, fps: 10 },
+  { name: 'idle_heat', kind: 'action', action: 'idle_heat', seconds: 5, fps: 10 },
   { name: 'walk_slow', kind: 'move', speed: 0.8, fps: 24 },
   { name: 'walk', kind: 'move', speed: 1.3, fps: 24 },
   { name: 'walk_brisk', kind: 'move', speed: 1.75, fps: 24 },
@@ -29,7 +29,7 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'argue', kind: 'action', action: 'argue', seconds: 2.4, fps: 15 },
   { name: 'smoke', kind: 'action', action: 'smoke', seconds: 7, fps: 10 },
   { name: 'read', kind: 'action', action: 'read_paper', seconds: 6, fps: 10 },
-  { name: 'sit', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 8 },
+  { name: 'sit', kind: 'action', action: 'sit_stoop', seconds: 6, fps: 5 },
   { name: 'lean', kind: 'action', action: 'lean_wall', seconds: 6, fps: 8 },
   { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 15 },
   { name: 'cower', kind: 'action', action: 'cower', seconds: 2, fps: 12 },
@@ -52,12 +52,16 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'walk_eat', kind: 'move', speed: 1.2, fps: 20, overlay: 'eat_walk' },
   { name: 'walk_sip', kind: 'move', speed: 1.2, fps: 20, overlay: 'sip_walk' },
   // bumps (sim MOVEMENT): stumble, knocked down, lying, getting up, angry
-  { name: 'stumble', kind: 'action', action: 'stumble', seconds: 1.1, fps: 15 },
-  { name: 'fall', kind: 'action', action: 'fall_down', seconds: 0.9, fps: 15 },
-  { name: 'down', kind: 'action', action: 'down', seconds: 3, fps: 6 },
+  { name: 'stumble', kind: 'action', action: 'stumble', seconds: 1.1, fps: 15, once: true },
+  { name: 'fall', kind: 'action', action: 'fall_down', seconds: 0.9, fps: 15, once: true },
+  { name: 'down', kind: 'action', action: 'down', seconds: 3, fps: 3 },
+  // brought down on the run (characters' tackle): onto the front, up over hands and knees. The renderer blends between frames, so these are few
+  { name: 'fall_run', kind: 'action', action: 'fall_run', seconds: 0.85, fps: 14, once: true },
+  { name: 'down_prone', kind: 'action', action: 'down_prone', seconds: 2.6, fps: 3 },
+  { name: 'get_up_prone', kind: 'action', action: 'get_up_prone', seconds: 2.3, fps: 8, once: true },
   // in bed (sim occupancy pose 'lie': ER and ward patients)
-  { name: 'lie_bed', kind: 'action', action: 'lie_bed', seconds: 4, fps: 6 },
-  { name: 'get_up', kind: 'action', action: 'get_up', seconds: 2.4, fps: 12 },
+  { name: 'lie_bed', kind: 'action', action: 'lie_bed', seconds: 4, fps: 3 },
+  { name: 'get_up', kind: 'action', action: 'get_up', seconds: 2.4, fps: 9, once: true },
   // sim incidents (fender-bender acts) and ambient scenarios (act:<name>), drunk walkers
   { name: 'inspect', kind: 'action', action: 'inspect', seconds: 4, fps: 8 },
   { name: 'shove', kind: 'action', action: 'shove', seconds: 1.8, fps: 15 },
@@ -67,7 +71,7 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'slumped', kind: 'action', action: 'slumped', seconds: 6, fps: 6 },
   { name: 'sweep', kind: 'action', action: 'sweep', seconds: 2.2, fps: 12 },
   { name: 'walk_drunk', kind: 'move', speed: 0.9, fps: 20, overlay: 'drunk_sway' },
-  { name: 'toss', kind: 'action', action: 'toss_wrapper', seconds: 1.3, fps: 15 },
+  { name: 'toss', kind: 'action', action: 'toss_wrapper', seconds: 1.3, fps: 15, once: true },
   { name: 'shine_customer', kind: 'action', action: 'shine_customer', seconds: 6, fps: 6 },
   // street vendors' work (vendor templates only)
   { name: 'shuffle', kind: 'action', action: 'monte_shuffle', seconds: 1.6, fps: 15, only: ['vendor'] },
@@ -89,7 +93,7 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
 /** Baked for every template: idles, locomotion, talk, cower and the knock-down chain. The other actions are spread over
  * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
  * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
-export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'flinch', 'hands_up', 'walk_back', 'stumble', 'fall', 'down', 'get_up', 'lie_bed']);
+export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'flinch', 'hands_up', 'walk_back', 'stumble', 'fall', 'down', 'get_up', 'fall_run', 'down_prone', 'get_up_prone', 'lie_bed', 'sit']); // (sit: templates without it drew seated people standing in their chairs, half the Hotel Corwin's lobby: gameplay)
 export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }, skirt: SkirtRig | null = null): Baked {
   const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
   const keep = (name: string) => {
@@ -119,10 +123,12 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
     } else {
       for (let i = 0; i < 30; i++) { an.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }, dt); an.update(dt); }
       if (def.action) void an.play(def.action, { loop: true, blendIn: 0.01 }).catch(() => {});
-      for (let i = 0; i < (def.action && reactsOnce(def.action) ? 1 : 20); i++) an.update(dt); // (a start or a jump is baked from its first moment)
+      // (a loop settles first; a fall is wanted from its first frame: started a third of a second in and looped, it ended standing.
+      // Played as a loop but never past its end: a single play fades back to standing over its last 0.2 s)
+      if (def.once) { for (const q of (an as unknown as { actions: { w: number }[] }).actions) q.w = 1; an.update(1e-3); } else for (let i = 0; i < (def.action && reactsOnce(def.action) ? 1 : 20); i++) an.update(dt); // (a start or a jump is baked from its first moment)
     }
     const n = Math.max(2, Math.round(seconds * fps));
-    const step = seconds / n;
+    const step = def.once ? (seconds - 0.06) / (n - 1) : seconds / n;
     for (let f = 0; f < n; f++) {
       const fr = skinFrame(an.pose.q, an.pose.pelvis, restOff, restJoints);
       if (skirt) bakeSkirt(fr, CROWD_INDEX, skirt, restJoints);
@@ -130,7 +136,7 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
       const sub = Math.max(1, Math.round(step / dt));
       for (let k = 0; k < sub; k++) { an.setLocomotion({ velocity: [0, 0, speed], grounded: true, heading: 0, mode: 'walk' }, step / sub); an.update(step / sub); }
     }
-    clips.push({ name: def.name, frames: n, fps: n / seconds, loop: true, speed, cycle: seconds });
+    clips.push({ name: def.name, frames: n, fps: n / seconds, loop: !def.once, speed, cycle: seconds });
   }
   const per = NB * 12;
   const data = new Float32Array(frames.length * per);
