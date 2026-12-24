@@ -1794,7 +1794,8 @@
     "l1": "char.teddy_arce",
     "l2": "char.teddy_arce",
     "l3": "char.jung_ho_baek",
-    "l4": "char.teddy_arce"
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce"
    }
   },
   "dlg.m04_feld": {
@@ -2116,7 +2117,8 @@
     "l3": "char.delphine_moore",
     "l4": "char.tina_mercado",
     "l5": "char.delphine_moore",
-    "l6": "char.lonnie_gage"
+    "l6": "char.lonnie_gage",
+    "l7": "self"
    }
   },
   "dlg.m12_calloway": {
@@ -2145,6 +2147,11 @@
     "l4": "char.delphine_moore",
     "l5": "char.ruth_calloway",
     "l6": "char.delphine_moore"
+   }
+  },
+  "dlg.m12_note": {
+   "to": {
+    "l1": "self"
    }
   },
   "dlg.m12_watching": {
