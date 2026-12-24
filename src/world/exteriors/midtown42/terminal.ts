@@ -27,6 +27,17 @@ function column(k: Kit, s: number, d: number, y0: number, y1: number, r: number,
   k.box(M, s - r * 1.5, s + r * 1.5, y1 - 0.65, y1, d - r * 1.5, d + r * 1.5, ['top'], 0.95, 0.6);
   if (!lod) for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a); if (q < -0.3) continue; paint(null, 0.45); k.bar(M, [s + c * r * 1.0, y0 + 1.5, d + q * r * 1.0], [s + c * r * 0.885, y1 - 3.3, d + q * r * 0.885], 0.07); } // the flutes' shadows
 }
+/** the iron and wired-glass canopy over the doors: a shallow box hung on rods, its glass lit from inside at night; low enough to pass under the roadway's deck */
+function canopy(k: Kit, c: number, lod: Lod) {
+  const w = 12.7, out = 3.3, y0 = 3.75, y1 = 4.25; paint(BRONZE, 1); k.box('roofkit', c - w, c + w, y0, y1, 0, out, ['back', 'bottom'], 1, 0.8);
+  if (lod === 2) { k.poly('roofkit', [[c - w, y0, 0], [c + w, y0, 0], [c + w, y0, out], [c - w, y0, out]], [0, -1, 0]); return; }
+  const n = 11, q = (2 * w) / n, bar = 0.09; // the underside: iron ribs, a pane of dusty glass between each two
+  for (let j = 0; j < n; j++) { const a = c - w + j * q, b = a + q; paint(rnd() < 0.12 ? [0.16, 0.12, 0.07] : [0.8, 0.62, 0.38], 0.8 + rnd() * 0.3); k.poly('globe', [[a + bar, y0, 0.12], [b - bar, y0, 0.12], [b - bar, y0, out - 0.14], [a + bar, y0, out - 0.14]], [0, -1, 0]); }
+  paint(BRONZE, 0.7); for (let j = 0; j <= n; j++) { const a = c - w + j * q; k.poly('roofkit', [[Math.max(c - w, a - bar), y0, 0.12], [Math.min(c + w, a + bar), y0, 0.12], [Math.min(c + w, a + bar), y0, out - 0.14], [Math.max(c - w, a - bar), y0, out - 0.14]], [0, -1, 0]); }
+  for (const [z0, z1] of [[0, 0.12], [out - 0.14, out]]) k.poly('roofkit', [[c - w, y0, z0], [c + w, y0, z0], [c + w, y0, z1], [c - w, y0, z1]], [0, -1, 0]);
+  paint(BRONZE, 1); for (let j = 1; j < n; j += 2) { const a = c - w + (j + 0.5) * q; k.bar('roofkit', [a, y1, out - 0.3], [a, 6.3, 0.02], 0.06); }
+  paint([0.5, 0.42, 0.26], 1); const f = k.f; k.f = { ...f, ox: f.ox + f.nx * (out + 0.01), oz: f.oz + f.nz * (out + 0.01) }; for (const e of [-7.4, 0, 7.4]) letters(k, 'roofkit', e ? 'TO ALL TRAINS' : 'GRAND CENTRAL', c + e, y0 + 0.13, 0, 0.26, 0.01, 2, 0.24); k.f = f; paint(null, 1);
+}
 /** the clock group: Mercury standing, Hercules and Minerva seated either side, eagles' wings behind, on a stepped base */
 function sculpture(k: Kit, c: number, y0: number, lod: Lod) {
   const f = k.f, D = 0.4; k.f = { ...f, ox: f.ox + f.nx * D, oz: f.oz + f.nz * D }; paint(CARVED, 1); const R: MatKey = 'roofkit', n = lod ? 7 : 12;
@@ -54,6 +65,7 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       for (let j = 0; j < n; j++) { const p = d0 + j * (dw + 0.36) + 0.15, q = p + dw + 0.06, m = (p + q) / 2; k.rgb = t.glassRGB(true, rnd(), dw / 2, 99, 3.2); k.uvMap = (s, y) => [s - m, y]; k.wall('glass', p, q, 0, 3.6, D); k.rgb = null; k.uvMap = null; paint(null, 0.7); k.wall(M, p, q, 3.55, 5.2, D + 0.01); k.wall(M, p, q, FOOT, 0.06, D + 0.01);
         if (lod < 2) { paint(BRONZE, 1); for (const [x0, x1, y0, y1] of [[p, p + 0.12, 0, 3.55], [q - 0.12, q, 0, 3.55], [m - 0.06, m + 0.06, 0, 2.4], [p, q, 2.35, 2.55], [p, q, 0, 0.35], [p, q, 3.4, 3.58]]) k.box('roofkit', x0, x1, y0, y1, D, D + 0.08, ['back']); } }
       if (lod < 2) { paint(null, 0.4); k.poly(M, [[d0, 5.2, 0], [d0, 5.2, D], [d0 + n * (dw + 0.36), 5.2, D], [d0 + n * (dw + 0.36), 5.2, 0]], [0, -1, 0]); }
+      canopy(k, c, lod);
       paint(null, 0.85); band(M, len, 5.2, Y.deck, 0.35);
       // the window storey: three arches, the end pavilions
       const A = [-17.4, 0, 17.4].map((q): Group => ({ c: c + q, w: 10.4, n: 5, y0: Y.sill, y1: Y.arch, arch: true })), ends = [4.4, 9.2, len - 9.2, len - 4.4].flatMap((q): Group[] => [{ c: q, w: 2.0, n: 1, y0: 9.4, y1: 14.6 }]), hi = ends.map((g): Group => ({ ...g, y0: 17.6, y1: 21.6 }));
