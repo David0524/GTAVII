@@ -8,6 +8,7 @@
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
+ * BOT_KEYS=o3,o7: in these steps he drives himself, with W, A, S and D, not the sim's driver.
  * BOT_QUIT=o4: the page is closed in that step, opened again, and he goes on with Continue on the title (a mission passes only if that works).
  * BOT_DRAW_MS (5000): how often a frame is drawn while he travels (1e9: never).
  * BOT_PICK=2: at every choice the second open answer (or the last there is), for the other branches.
@@ -137,7 +138,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     if (PLAY) {
       const w = await L.where(); let r, how = '';
       if (room) { r = await L.goIn(room, { stop: null }); how = 'WALKED in'; }
-      else if (w.car) { r = await L.drive({ x: at[0], z: at[1] }, { radius: Math.max(5, radius - 3), stop }); how = 'AI-DRIVEN'; }
+      else if (w.car) { const keys = (process.env.BOT_KEYS ?? '').split(',').includes((await state()).id); r = await L[keys ? 'driveKeys' : 'drive']({ x: at[0], z: at[1] }, { radius: Math.max(5, radius - 3), stop }); how = keys ? `DRIVEN with the keys (backed out ${r.backs ?? 0} times)` : 'AI-DRIVEN'; }
       else { r = w.in ? await L.goOut() : { ok: true }; if (r.ok) r = await L.walkTo({ x: at[0], z: at[1] }, { radius: Math.max(2, radius - 4), stop, run }); how = 'WALKED'; }
       if (r.ok) return `${how} ${r.path ?? 0} m in ${r.s ?? 0} game s; ${r.note ?? ''}`;
       const j = await jump(at, room, off); return `SKIPPED the way there (${r.why}${r.path ? `, after ${r.path} m` : ''}), JUMPED${room ? ` (${j})` : ''}; `;
