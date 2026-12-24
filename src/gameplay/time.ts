@@ -52,8 +52,9 @@ export class TimeKeeper extends Emitter<TimeEvents> {
   /** Advance the clock by `hours` and tell the world. Returns the advanced minutes. */
   advance(hours: number, how: TimeEvents['timeAdvanced']['how']) {
     const from = { ...this.clock };
-    let m = this.clock.minutes + Math.round(hours * 60);
-    while (m >= 24 * 60) { m -= 24 * 60; this.clock.day++; }
+    // nobody sleeps longer than a year: rent, reports and shops count the days one by one, and never got to the end of an endless span
+    hours = Number.isFinite(hours) ? Math.max(-24, Math.min(366 * 24, hours)) : 0;
+    const all = this.clock.minutes + Math.round(hours * 60), days = Math.max(0, Math.floor(all / (24 * 60))), m = all - days * 24 * 60; this.clock.day += days;
     this.clock.minutes = m;
     this.emit('timeAdvanced', { hours, fromDay: from.day, fromMinutes: from.minutes, toDay: this.clock.day, toMinutes: m, how });
     return Math.round(hours * 60);

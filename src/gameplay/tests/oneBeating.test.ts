@@ -21,3 +21,9 @@ test('no prompt while somebody of the story speaks to him', () => {
   const r = rig(); const g = r.g as unknown as { contextAction(): unknown; cover: { near: () => object } }; g.cover.near = () => ({});
   assert.ok(g.contextAction(), 'cover is offered'); r.g.setStory({ talking: true }); assert.equal(g.contextAction(), null); r.g.setStory({ talking: false }); assert.ok(g.contextAction());
 });
+
+test('fists knock a man out and do not kill him: no homicide after the vault fight (M14), nor in M1', () => {
+  const r = rig(); r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 3], 0); const a = [...r.g.ai.agents.values()][0], seen: string[] = [], crime = r.g.crime.bind(r.g);
+  r.g.crime = ((k: string, o: never) => { seen.push(k); return crime(k as never, o); }) as never; const hit = (n: number) => { for (let i = 0; i < n; i++) (r.g.melee as unknown as { emit(k: string, e: object): void }).emit('hit', { attacker: r.g.suspect()!.id, target: a.id, damage: 30, region: 'torso', kind: 'light', blocked: false, counter: false, push: [0, 1] }); };
+  hit(12); assert.equal(a.alive, true); assert.equal(a.knockedOut, true); assert.ok(seen.length && seen.every((k) => k === 'assault'), seen.join()); r.step(1); assert.equal(r.g.combatObjectiveState()?.done, true, 'the fight is won');
+});
