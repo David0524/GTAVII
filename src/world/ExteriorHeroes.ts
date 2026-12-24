@@ -94,12 +94,13 @@ const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchPar
 /** a caster whose parts (houses) come and go with the distance: index runs [start, count, x0, x1, z0, z1] */
 interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, or the others */ want: 'near' | 'far' }
 
+const AWAY = typeof location === 'undefined' || new URLSearchParams(location.search).get('heroaway') !== '0'; // (?heroaway=0: A/B)
 const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(location.search).get('herobehind') === '1';
 
 /** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
 const POOLS = new Set<string>(['spill', 'pavespill']);
 
-interface Installed { behind?: boolean; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+interface Installed { behind?: boolean; /** its street fronts, [x, z, nx, nz] of each */ fronts?: number[][]; mile?: Partial<Record<MatKey, Arrays>>; mileShown?: boolean; /** the light casters that are written by the part (nearCasters) */ byPart?: ByPart[]; /** frames spent waiting for its programs; undefined once installed */ pending?: number; /** what it drew as last frame (rev) */ was?: number; /** Ultra's close-up: complete, and frames waited */ nearReady?: boolean; nearWait?: number; far?: Partial<Record<MatKey, Arrays>>; farShown?: boolean; near?: THREE.Group | null; nearShown?: boolean; nearBuilding?: boolean; box?: Rect; arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
 
 const anyLod0 = (chunks: ReadonlySet<string>, lod0: (key: string) => boolean) => { for (const k of chunks) if (lod0(k)) return true; return false; };
 const startsWith = (a: Uint32Array, b: Uint32Array) => { for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false; return true; };
@@ -204,7 +205,7 @@ export class ExteriorHeroes {
     }
     for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
     if (cam) this.updateNear(cam);
-    for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.near?.visible ? 32 : 0) | (h.behind ? 64 : 0) | (h.mileShown ? 128 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
+    for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.near?.visible ? 32 : 0) | (h.mileShown ? 64 : 0) | (h.behind ? 128 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
     this.showMerged();
     // (the mesh, not the material: the warm-up still has to link these programs by day)
     const lit = (this.host.lightsOn?.value ?? 1) > 0.002;
@@ -217,6 +218,9 @@ export class ExteriorHeroes {
   private get merging() { return MERGE; }
   /** the LOD every hero stands at (Ultra's near ones get LOD0 on top) */
   private get standLod(): 0 | 1 | 2 { return this.host.lod === 0 && MERGE ? 1 : this.host.lod; }
+  private frontsOf(id: string): number[][] {
+    return (HERO_GROUPS[id] ?? []).flatMap((q) => HERO_BUILDINGS[q].faces).filter((f) => f.kind === 'street' && (f.minLod ?? 0) < 2).map((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) || 1; return [f.a[0], f.a[1], -(f.b[1] - f.a[1]) / L, (f.b[0] - f.a[0]) / L, L]; }).filter((f) => f[4] > 1.5);
+  }
   private boxOf(id: string): Rect {
     const bs = (HERO_GROUPS[id] ?? [id]).map((p) => HERO_BUILDINGS[p].bbox);
     return bs.reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])] as Rect, bs[0] as Rect);
@@ -242,7 +246,9 @@ export class ExteriorHeroes {
       if (!h.group || !h.arrays) continue;
       const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
       h.mileShown = !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
-      h.farShown = !!h.far && !h.mileShown && d > (h.farShown ? FAR_OFF : FAR_ON);
+      // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m
+      const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
+      h.farShown = !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
       if (LIGHT_CAST) { for (const c of h.byPart ?? []) this.writeParts(c, cam, CAST_NEAR, CAST_FAR); }
       else { const now = h.mileShown ? 2 : h.farShown ? 1 : 0; for (const o of h.group.children) o.visible = (o.userData.far ?? 0) === now; }
       if (this.host.lod !== 0) continue;

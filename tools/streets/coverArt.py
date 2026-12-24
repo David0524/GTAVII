@@ -82,6 +82,38 @@ gm = blobs(46, 0.0125, 0.46, 0.55, 0.75); save('14_gum', gm * 0.4, np.clip(0.075
 # 15 worn patch: no outline, edges feathered into the old road, sagging in the middle. 16 sawn patch: straight edges, a hairline joint, one side lipped with tar
 wob = 0.030 * field(2, 1.7, 30) + 0.006 * field(12, 0.9); e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) + wob - 0.02; body = st(0.0, 0.075, e); save('15_patch_worn', 1 - 0.8 * st(0.0, 0.28, e), np.clip(0.30 + 0.05 * wear + 0.02 * grit + 0.05 * st(0.1, 0.0, e), 0.05, 1), body * (0.80 + 0.08 * field(4, 1.0)), 1.6, 0.014, 3)
 e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) - 0.006 + 0.0012 * field(8, 1.0); joint = st(0, 0.003, e) * (1 - st(0.005, 0.009, e)); side = st(0.012, 0.0, np.abs(0.5 + cx + 0.0 - 0.012 - 0.007 * wave(2, 40, 0.9).T)) ; save('16_patch_sawn', 1 - joint - 0.5 * st(0.0, 0.22, e), np.clip(0.30 + 0.028 * wear + 0.025 * grit - 0.24 * np.maximum(joint, side), 0.04, 1), np.maximum(st(0, 0.004, e) * 0.95, side * 0.9), 1.6, 0.010, 1.0)
+def gutter_trash():
+    """17: four separate groups side by side, each 0.275 x 0.55 m (dressing.ts deals them out), real sizes: a torn newspaper sheet, a flattened cup, cigarette packs, crumpled wrappers, caps, butts, crumbs.
+    No lettering. Its own dice, so that the other pictures stay as they are."""
+    g = np.random.default_rng(1974); W_, D_ = 1.1, 0.55; U, V = X * W_, Y * D_
+    def noise(lo, slope, hi=300): a = np.fft.ifft2(np.fft.fft2(g.normal(size=(M, M))) * np.where((F >= lo) & (F < hi), np.maximum(F, 1) ** -slope, 0)).real; return a / a.std()
+    edge, fold, crush = noise(7, 1.7, 90), np.abs(noise(5, 1.4, 60)), np.abs(noise(16, 1.0, 160)); H, L, A = np.zeros((M, M)), np.full((M, M), 0.2), np.zeros((M, M))
+    def lay(x, y, t, w, d, tone, height, ragged=0.004, taper=0.0, tex=None, round_=False):
+        a, b = (U - x) * np.cos(t) + (V - y) * np.sin(t), -(U - x) * np.sin(t) + (V - y) * np.cos(t); hw = w / 2 * (1 + taper * b / d)
+        e = (1 - np.hypot(a / (w / 2), b / (d / 2))) * min(w, d) / 2 if round_ else np.minimum(hw - np.abs(a), d / 2 - np.abs(b)); m = e + ragged * edge > 0
+        L[m] = (tone * (1 + 0 * a) if tex is None else tone * tex(a, b))[m] * 1.0; H[m] = height[m] if isinstance(height, np.ndarray) else height; A[m] = 1
+    r_ = lambda a, b: a + (b - a) * g.random()
+    # crumbs, sand and shredded paper under everything, thickest along the middle
+    dust = noise(3, 0.9, 200) + 1.2 * noise(60, 0.1) - 0.5 - np.abs(V - 0.27) * 7; A = np.maximum(A, 0.55 * st(0.7, 1.7, dust)); L = np.where(A > 0, 0.15, L)
+    for _ in range(30): lay(r_(0.03, 0.245) + 0.275 * g.integers(4), r_(0.12, 0.43), r_(0, 3.1), r_(0.006, 0.02), r_(0.005, 0.013), r_(0.16, 0.5), 0.3, 0.003)
+    sheet = lambda a, b: (0.86 + 0.14 * (fold < 0.75)) * np.where((np.abs(((b + 0.5) / 0.0052) % 1 - 0.5) < 0.23) & (np.abs(((a + 0.5) / 0.047) % 1 - 0.5) < 0.43) & (edge > -1.4), 0.74, 1.0) # gray columns, no letters
+    lay(0.4125, 0.27, 0.35, 0.19, 0.15, 0.4, 0.25 + 0.3 * np.clip(fold, 0, 2), 0.007, 0, sheet)
+    lay(0.665, 0.32, 0.9, 0.082, 0.10, 0.5, 0.45 + 0.25 * np.clip(crush, 0, 2), 0.0015, 0.28, lambda a, b: np.where(np.abs(b - 0.008) < 0.012, 0.42, 1.0) * (0.85 + 0.12 * np.clip(crush, 0, 1.5))) # cup trodden flat, a band round it
+    for x, y, t, tone in ((0.14, 0.24, 0.3, 0.47), (0.94, 0.40, 2.2, 0.2)): lay(x, y, t, 0.056, 0.086, tone, 0.4 + 0.2 * np.clip(crush, 0, 2), 0.0012, 0, lambda a, b: np.where(b > 0.018, 0.62, 1.0) * (0.85 + 0.15 * np.clip(crush, 0, 1.4))) # cigarette packs
+    for x, y, w, tone in ((0.75, 0.17, 0.06, 0.48), (0.99, 0.23, 0.065, 0.44), (0.21, 0.36, 0.045, 0.3), (0.07, 0.38, 0.05, 0.52)): lay(x, y, r_(0, 3), w, w * r_(0.65, 0.95), tone, 0.6 + 0.4 * np.clip(crush, 0, 2), 0.005, 0, lambda a, b: 0.62 + 0.38 * np.clip(crush, 0, 1.6), True) # crumpled
+    for x, y in ((0.45, 0.42), (0.61, 0.20), (0.11, 0.14)): lay(x, y, 0, 0.028, 0.028, 0.28, 0.5, 0.0006, 0, lambda a, b: 0.6 + 0.4 * (np.hypot(a, b) < 0.0105), True) # bottle caps
+    for _ in range(24): lay(r_(0, 1) * 0.205 + 0.035 + 0.275 * g.integers(4), np.clip(0.28 + 0.07 * g.normal(), 0.05, 0.5), r_(0, 3.1), r_(0.026, 0.048), 0.0078, 0.5, 0.35, 0.0007, 0, lambda a, b: np.where(a > 0.006, 0.55, 1.0)) # butts, the filter end tan
+    q_ = (X * 4) % 1; fade = st(0, 0.05, np.minimum(q_, 1 - q_)) * st(0, 0.03, np.minimum(Y, 1 - Y)); save('17_scraps', H * (A > 0.9), np.clip(L * (0.95 + 0.04 * rust), 0.03, 0.62), A * 0.97 * fade, 1.1, 0.004, 0.7)
+    # 20: what drifts against the curb, 2.2 x 0.55 m, the curb at the top edge (V = 0): sand and street dirt thinning out into the road, then butts, crumbs, splinters, bits of leaf
+    W_ = 2.2; U = X * W_; H, L, A = np.zeros((M, M)), np.full((M, M), 0.13), np.zeros((M, M)); reach = 0.17 + 0.05 * noise(2, 1.2, 20)
+    sand = st(0.9, 0.0, V / np.clip(reach, 0.06, 1)); grain_ = noise(90, 0.0, 400); A = np.clip(sand * (0.62 + 0.2 * noise(10, 0.8)) + 0.22 * sand * grain_, 0, 0.85); L = 0.12 + 0.035 * noise(6, 0.8) + 0.05 * np.clip(grain_, -1, 2)
+    down = lambda: min(0.5, 0.012 + abs(g.normal()) * 0.13)
+    for _ in range(190): lay(r_(0.03, 2.17), down(), r_(0, 3.1), r_(0.006, 0.022), r_(0.004, 0.012), (0.12, 0.17, 0.3, 0.5)[g.integers(4)], 0.3, 0.003)
+    for _ in range(26): lay(r_(0.05, 2.15), down(), r_(0, 3.1), r_(0.03, 0.07), r_(0.018, 0.035), r_(0.1, 0.2), 0.3 + 0.3 * np.clip(crush, 0, 1.5), 0.005, 0, lambda a, b: 0.75 + 0.25 * (np.abs(b) > 0.0015), True) # dead leaves
+    for _ in range(46): lay(r_(0.04, 2.16), down(), g.normal() * 0.6, r_(0.026, 0.048), 0.0078, 0.5, 0.35, 0.0007, 0, lambda a, b: np.where(a > 0.006, 0.55, 1.0))
+    for _ in range(12): lay(r_(0.05, 2.15), down(), r_(0, 3), r_(0.03, 0.065), r_(0.02, 0.04), r_(0.26, 0.5), 0.5 + 0.4 * np.clip(crush, 0, 2), 0.004, 0, lambda a, b: 0.65 + 0.35 * np.clip(crush, 0, 1.6))
+    for _ in range(4): lay(r_(0.05, 2.15), down(), r_(-0.3, 0.3), r_(0.08, 0.13), 0.0035, 0.33, 0.4, 0.0005) # ice cream sticks
+    save('20_drift', H * (A > 0.9), np.clip(L, 0.03, 0.6), A * 0.97 * st(0, 0.05, np.minimum(X, 1 - X)) * st(1, 0.95, Y), 2.2, 0.004, 0.7)
 # 17 trodden paper, matchbooks and butts   18 leaves gone flat and brown
 def scraps(n, w, h_, tones):
     a_, l_ = np.zeros((M, M)), np.full((M, M), 0.3)
@@ -89,7 +121,7 @@ def scraps(n, w, h_, tones):
         px, py, t, ww, hh, tone = rng.random() * M, (0.5 + 0.4 * (rng.random() - 0.5) * 2) * M, rng.random() * np.pi, w * M * (0.5 + rng.random()), h_ * M * (0.5 + rng.random()), rng.choice(tones); u_, v_ = (X * M - px) * np.cos(t) + (Y * M - py) * np.sin(t), -(X * M - px) * np.sin(t) + (Y * M - py) * np.cos(t)
         near_ = (np.abs(u_) < ww) & (np.abs(v_) < hh); m_ = near_ & (np.maximum(np.abs(u_) / ww, np.abs(v_) / hh) < 0.86 + 0.09 * tear); a_[m_] = 1; l_[m_] = tone * (0.82 + 0.1 * run[m_] + 0.12 * np.sign(u_[m_] - ww * (rng.random() - 0.5)))
     return a_, l_
-tear = field(18, 0.6, 160); a1, l1 = scraps(9, 0.045, 0.032, [0.42, 0.34, 0.5, 0.26]); a2, l2 = scraps(34, 0.014, 0.0035, [0.5, 0.36, 0.3]); save('17_scraps', np.maximum(a1, a2), np.clip(np.where(a2 > 0, l2, l1), 0.04, 0.6), np.maximum(a1, a2) * 0.96, 1.4, 0.002)
+tear = field(18, 0.6, 160); a1, l1 = scraps(9, 0.045, 0.032, [0.42, 0.34, 0.5, 0.26]); a2, l2 = scraps(34, 0.014, 0.0035, [0.5, 0.36, 0.3]); gutter_trash()
 a_, l_ = np.zeros((M, M)), np.full((M, M), 0.2)
 for _ in range(34): # an ellipse nipped to a point at both ends, with a midrib
     px, py, t, L_ = rng.random() * M, (0.5 + 0.38 * (rng.random() - 0.5) * 2) * M, rng.random() * np.pi, M * (0.022 + 0.022 * rng.random()); u_, v_ = ((X * M - px) * np.cos(t) + (Y * M - py) * np.sin(t)) / L_, (-(X * M - px) * np.sin(t) + (Y * M - py) * np.cos(t)) / L_; m_ = (np.abs(u_) < 1) & (np.abs(v_) < 0.55 * (1 - u_ ** 2) * (1 + 0.12 * np.sin(u_ * 9 + t))); a_[m_] = 1; l_[m_] = (0.12 + 0.16 * rng.random()) * np.where(np.abs(v_[m_]) < 0.04, 1.35, 1)

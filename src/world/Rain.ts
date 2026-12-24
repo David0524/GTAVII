@@ -1,6 +1,6 @@
 /**
  * Falling rain (weather, 2026-12-23): three draws while it rains, one (the drips) while the street is still soaked, else none.
- *   drops     each instance is one drop, drawn as the short streak it leaves during the shutter (1/110 s), wrapped in a
+ *   drops     each instance is one drop, drawn as the short streak it leaves during the shutter (1/60 s), wrapped in a
  *             box round the camera. A drop is a lens: it shows the light around it, so at night a streak is dark until it
  *             falls through a street lamp's light.
  *   splashes  one small crown per hit, on the ground (WetMap's height), over in a tenth of a second.
@@ -19,7 +19,7 @@ import type { QualitySettings } from '../engine/quality';
 const DROPS: Record<QualitySettings['name'], number> = { low: 2500, medium: 12000, high: 30000, ultra: 42000 };
 const SPLASHES: Record<QualitySettings['name'], number> = { low: 0, medium: 700, high: 2400, ultra: 4000 };
 const DRIPS: Record<QualitySettings['name'], number> = { low: 0, medium: 2000, high: 6000, ultra: 9000 };
-const SHUTTER = 1 / 110;
+const SHUTTER = 1 / 60; // the eye's, not a camera's: long and faint
 
 function quads(n: number) {
   const g = new THREE.InstancedBufferGeometry();
@@ -61,9 +61,9 @@ export class Rain {
       // a 2 mm drop: from ~2 m on it is under a pixel, so the ribbon stays about a pixel wide and gets fainter instead
       const pixel: any = dist.div((cameraProjectionMatrix as any).element(1).y).mul(2).div(screenSize.y), r: any = mix(float(0.0005), float(0.0009), big);
       const w: any = max(r, pixel.mul(0.5));
-      const lamps: any = lampScatter(P, normalize(P.sub(cameraPosition))).mul(0.55);
-      lit.assign(vec3(this.ambient as any).mul(0.6).add(lamps));
-      alpha.assign(r.div(w).mul(0.5).mul(smoothstep(0.9, 2.4, dist)).mul(smoothstep(13, 3.5, dist)).mul(step(hash(i.add(40503)), wetU.rain)).mul(step(roofAt(P.xz), P.y)));
+      const lamps: any = lampScatter(P, normalize(P.sub(cameraPosition))).mul(0.6);
+      lit.assign(vec3(this.ambient as any).mul(0.95).add(lamps));
+      alpha.assign(r.div(w).mul(0.44).mul(smoothstep(0.9, 2.4, dist)).mul(smoothstep(13, 3.5, dist)).mul(step(hash(i.add(40503)), wetU.rain)).mul(step(roofAt(P.xz), P.y)));
       at.assign(q.xy);
       return (cameraProjectionMatrix as any).mul((cameraViewMatrix as any).mul(vec4(P.add(side.mul(q.x).mul(w)).add(v.mul(q.y.mul(SHUTTER))), 1)));
     })();
