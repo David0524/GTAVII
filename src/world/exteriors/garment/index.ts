@@ -216,9 +216,13 @@ export const SLITS: { a: [number, number]; b: [number, number]; top: number; ids
  *  while a player walks this one (docs/patches/fronts_facing_away.patch). The first side keeps the roof, the lot walls and the cut of the old shell. */
 for (const [group, ids] of Object.entries(AREA_GROUPS)) {
   if (group === 'g_arden_wing') continue; const more: Record<string, string[]> = {}, put = (w: string, id: string) => (more[w] ??= []).push(id); let main = '';
+  // only sides with a front on the sidewalk; rear walls over courts stay with the first
+  const ground = new Set(ids.map((id) => AREA_BUILDINGS[id]).filter((p) => !p.lift && p.floors[0].kind === 'shop').flatMap((p) => sides(p).map(([w]) => w)));
   const keep = ids.filter((id) => {
-    const p = AREA_BUILDINGS[id], own = SIDE.get(id); if (own) { if (main && own !== main) { put(own, id); return false; } return true; }
-    const s = sides(p); if (!s.length) return true; if (!main) main = s[0][0]; if (s.length < 2 && s[0][0] === main) return true;
+    const p = AREA_BUILDINGS[id], own = SIDE.get(id); if (own) { if (main && own !== main && ground.has(own)) { put(own, id); return false; } return true; }
+    const s0 = sides(p); if (!s0.length) return true; if (!main) main = s0.find(([w]) => ground.has(w))?.[0] ?? s0[0][0];
+    const stay = s0.filter(([w]) => w === main || !ground.has(w)), go = s0.filter(([w]) => w !== main && ground.has(w)); if (!go.length) return true;
+    const s: [string, FaceSpec[]][] = [...(stay.length ? [[main, stay.flatMap(([, f]) => f)] as [string, FaceSpec[]]] : []), ...go];
     const first = s.find(([w]) => w === main) ?? s[0], seat = p.seat ?? p.faces.flatMap((f) => [f.a, f.b]), rest = p.faces.filter((f) => f.kind !== 'street');
     for (const [w, faces] of s) if (w !== first[0]) { const q: BuildingSpec = { ...p, id: `${id}_${w}`, faces, lots: [], roof: undefined, cut: undefined, blades: [], seat }; AREA_BUILDINGS[q.id] = q; put(w, q.id); }
     if (s.length > 1) AREA_BUILDINGS[id] = { ...p, faces: [...rest, ...first[1]], seat }; if (first[0] !== main) { put(first[0], id); return false; } return true;
