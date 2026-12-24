@@ -500,6 +500,96 @@
       "context": "bad_driving",
       "emotion": "alarmed",
       "text": "Off the walk! Some of us don't jump anymore!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Eleven floors, one elevator, and you had to find ME!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "I been knocked down by better than you! In better hotels!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "That's my bad side! They're both my bad side!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Slow down. Nothing up there's worth it. I've been up there."
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Whoa! Easy! I'm mostly plaster!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Can't sleep either, huh? Doesn't mean you walk on me."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Bathroom's the other way. There's a line."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "dry",
+      "text": "Night clerk'll hear about this. He'll do nothing, but he'll hear."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "It's raining in the hall. It's raining OUTSIDE too?"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Knee told me Tuesday. Nobody asks the knee."
+    },
+    {
+      "context": "rain",
+      "emotion": "cheerful",
+      "text": "Good night for a roof. If we had one."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Seen worse. North Atlantic, '42. This is a drip."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! Behind the radiator! It's not hot! It's NEVER hot!"
+    },
+    {
+      "context": "gun",
+      "emotion": "dry",
+      "text": "I'm seventy-one. Get in line behind the landlord."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I got four dollars and a hot plate! You can have the hot plate!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Seen that before. Sit down slow. Look bored."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Hey! We got enough trouble with the rent!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "They'll do anything to get us out of this building."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

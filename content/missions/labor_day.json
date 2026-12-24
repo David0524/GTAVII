@@ -90,7 +90,10 @@
       "nonLethalAllowed": true,
       "text": "Fight Brannock's men in the concourse",
       "durationSec": 75,
-      "note": "Converted from the evade (20-min cap): fight through, then out on Seventh. Cops among the targets are ordinary killable police (heat only).",
+      "note": "Delphine has the snub-nose from M27. Converted from the evade (20-min cap): fight through, then out on Seventh. Cops among the targets are ordinary killable police (heat only).",
+      "weapons": [
+        "item.mercer_38_pocketbook"
+      ],
       "place": "interior.penn_station_concourse"
     },
     {

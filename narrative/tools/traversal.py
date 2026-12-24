@@ -57,7 +57,7 @@ ROUTES = {
      b("vault", "a fallen 'PASSAGE CLOSED' sawhorse at the 33rd St gate", "tv.passage_gate"),
      b("climb", "over a heap of dumped display fixtures from the shuttered shops", "tv.passage_fixtures"),
      b("crowd_push", "through a sleeping-bag row by the dead lights (walk; don't run anyone over)", "tv.passage_sleepers", "Running here is a choice with a reputation cost."),
-     b("cellar_doors", "a service hatch into the Penn IND mezzanine", "tv.passage_hatch")],
+     b("cellar_doors", "a steel service door at the far end, onto Penn's platform", "tv.passage_hatch")],
    "checkpointAfter": "tv.passage_fixtures",
    "barks": "barks.traversal"},
 }

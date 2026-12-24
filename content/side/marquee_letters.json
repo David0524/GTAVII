@@ -20,12 +20,6 @@
       "place": "interior.velvet_moon_lobby"
     },
     {
-      "id": "o2",
-      "type": "enter_interior",
-      "text": "Check the marquee lobby",
-      "marker": "interior.velvet_moon_lobby"
-    },
-    {
       "id": "o3",
       "type": "goto",
       "text": "A glint in the alley, W 42nd",

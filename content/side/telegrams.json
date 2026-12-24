@@ -20,13 +20,6 @@
       "place": "interior.telegraph_office"
     },
     {
-      "id": "o2",
-      "type": "goto",
-      "text": "Get to the office, W 34th & 8th",
-      "to": "W 34th St & 8th Ave",
-      "radius": 20
-    },
-    {
       "id": "o3",
       "type": "deliver",
       "text": "Telegram to W 28th & 7th",

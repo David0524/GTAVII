@@ -33,7 +33,7 @@ WITNESS = {
     "witness": {
         "name": "Mr. Lefkowitz",
         "from": "interior.corwin_lobby",
-        "to": "the red police call box, Broadway & W 31st St",
+        "to": "Broadway & W 31st St",
         "head": "about 15 m start; walks fast, can't run (slippers). Reaches the box in about 25 s.",
         "resolve": ["catch", "intimidate", "payWitness", "let_go"],
         "onStopped": {"setFlags": ["flag.m01_witness_stopped"],

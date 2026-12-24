@@ -315,6 +315,126 @@
       "context": "complain",
       "emotion": "weary",
       "text": "Eleven years of meetings to get this block quiet. And then you."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "I'm telling the whole building! I'm starting with four!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "That was my good foot!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "You were raised in a hallway!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Hold the door, then hit me with it, why don't you."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Look up once in a while. We're all down here."
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Oh, my heart! I only have the one!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "My keys! Don't move. I heard them land."
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Goodness! You're worse than the elevator!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "It's after ten. Bump quieter."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Two in the morning, and it's Grand Central in here."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "concerned",
+      "text": "Are you all right? You walk like nobody's waiting up."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Pots out! It's the ceiling's turn!"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Super says the roof's fixed. My bed says otherwise."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Close the airshaft window. That's not all rain."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Hot water at last. From the wrong direction."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! In the hall! There's a GUN in the HALL!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Chain on. Light off. Not a word."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Not the lobby! I just did the lobby!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I'll call the super! He won't come, but I'll call!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Please. People live here. That's all we do here."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "That's the front step! We SIT there!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "Now who's going to fix that railing? Nobody! That's who!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "No heat, no hot water, and now traffic."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Get back from the curb! It isn't a curb anymore!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

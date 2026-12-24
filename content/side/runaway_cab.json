@@ -24,12 +24,12 @@
         ]
       ],
       "note": "An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 10th Ave traffic.",
-      "place": "W 33rd St & 10th Ave"
+      "place": "W 31st St & 10th Ave"
     },
     {
       "id": "o2",
       "type": "deliver",
-      "text": "Drive it back into the garage",
+      "text": "Drive it to the garage, 33rd & Tenth",
       "to": "W 33rd St & 10th Ave",
       "radius": 8
     },
@@ -73,6 +73,6 @@
   "discoveryNotify": "silent",
   "start": {
     "type": "auto",
-    "at": "W 33rd St & 10th Ave"
+    "at": "W 31st St & 10th Ave"
   }
 }

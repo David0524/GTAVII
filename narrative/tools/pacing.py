@@ -22,7 +22,7 @@ MID = {  # (mission, objective): (atProgress, where)
  ("tax_day", "o4"): (0.5, "W 42nd St & 8th Ave"), ("tax_day", "o6"): (0.5, "8th Ave & W 40th St"),
  ("independence_day", "o6"): (0.5, "8th Ave & W 38th St"),
  ("fire_watch", "o8"): (0.5, "W 31st St & Broadway"),
- ("contact_sheet", "o3"): (0.5, "5th Ave & W 36th St"), ("contact_sheet", "o6"): (0.5, "W 36th St & 6th Ave"),
+ ("contact_sheet", "o3"): (0.5, "5th Ave & W 36th St"), ("contact_sheet", "o6"): (0.5, "W 34th St & 6th Ave"),
  ("contact_sheet", "o8"): (0.5, "W 33rd St & 7th Ave"),
  ("shoebox", "o9"): (0.5, "W 26th St & 7th Ave"),
  ("hack", "o6b"): (0.5, "8th Ave & W 38th St"),
@@ -45,9 +45,9 @@ CURVE = {
  ("exposure", "o7b"): {"targets": [{"archetype": "npc.plainclothes", "count": 5}], "weapons": ["item.revolver_service"], "durationSec": 75},
  ("lease", "o2b"): {"targets": [{"character": "char.lonnie_gage"}],
     "text": "Fight Lonnie. His men went home.", "note": "The surprise (24 Dec): the player expects three; the club walks up in o2a and his two men leave. Lonnie alone. Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
- ("flip", "o5b"): {"targets": [{"archetype": "npc.carrier_muscle", "count": 6}]},
- ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: they heard the shooting", "note": "Act 3 curve: the drive home is a getaway."}},
- ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 6}], "waves": [3, 3]},
+ ("flip", "o5b"): {"mode": "melee", "waves": [2, 2], "targets": [{"archetype": "npc.carrier_muscle", "count": 4}]},
+ ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: somebody called in the fight", "note": "Act 3 curve: the drive home is a getaway."}},
+ ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 4}], "waves": [2, 2]},
  ("the_car", "o3"): {"timeLimitSec": 150, "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."},
 }
 

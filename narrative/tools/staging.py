@@ -34,7 +34,7 @@ OFFSTAGE = {
 FOLLOW_TO = {   # where the person being followed is going
     ("surcharge", "o2"): "W 36th St & 7th Ave",
     ("contact_sheet", "o3"): "loc.lisle_luncheonette",
-    ("contact_sheet", "o6"): "W 34th St & 6th Ave",          # he takes a cab from here (o6b); on foot to 33rd & Seventh was too long
+    ("contact_sheet", "o6"): "loc.hotel_pennsylvania",          # on foot all the way (gameplay, 24 Dec: he cannot be seen taking a cab)
     ("independence_day", "o6"): "8th Ave & W 35th St",
     ("lunch_counter", "o5"): "loc.calloway_car",
     ("fire_watch", "o8"): "W 31st St & 5th Ave",             # Prentiss's parked car (o9)
@@ -90,7 +90,6 @@ DIALOGUE_MARKER = {
 # Scenes added in the player read-through (23 Dec): (mission, before this objective) -> objective.
 INSERT = {
     ("contact_sheet", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Bernard outside the Corwin", "script": "dlg.m05_bernard"},
-    ("contact_sheet", "o7"): {"id": "o6b", "type": "goto", "text": "He hailed a cab: the Pennsylvania, 33rd", "to": "loc.hotel_pennsylvania", "radius": 30},
     ("contact_sheet", "o8"): {"id": "o7b", "type": "dialogue", "text": "See who Lisle came to meet", "script": "dlg.m05_mayhew"},
     ("five_am", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Mayhew outside the Corwin", "script": "dlg.m10_mayhew"},
     ("cold_room", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Mayhew outside the Corwin", "script": "dlg.m14_mayhew_list"},
@@ -113,7 +112,7 @@ INSERT = {
     ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Tina outside the Arden", "script": "dlg.m08_tina"},
 }
 TEXT = {
-    ("contact_sheet", "o6"): "Tail Lisle down to Herald Square",
+    ("contact_sheet", "o6"): "Tail Lisle to the Pennsylvania, 33rd",
     ("the_club", "o3"): "Hand Claudette her turn",
     ("the_club", "o5b"): "Fight off Lonnie's boys",
     ("five_am", "o2c"): "Beat the Carriers to Sixth Avenue",

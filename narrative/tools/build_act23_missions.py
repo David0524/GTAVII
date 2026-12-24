@@ -509,7 +509,7 @@ for m in M:
      O("o3", "enter_interior", "Down into Herald Square station", marker="interior.herald_sq_station"),
      O("o4", "dialogue", "Buy a token at the booth", script="dlg.m23_token_booth"),
      O("o5", "enter_interior", "Into the old 33rd Street passage", marker="interior.passage_33rd"),
-     O("o6", "evade", "Lose them in the dark passage", **{"from": ["char.jimmy_brannock", "npc.plainclothes"]}, breakDistanceM=60,
+     O("o6", "evade", "Lose them: the door to Penn's platform", **{"from": ["char.jimmy_brannock", "npc.plainclothes"]}, breakDistanceM=60,
        safeZones=["interior.penn_ind_platform"], hazards=["rats (swarm, startle)", "flooded section", "dead lights"],
        fallback="goto interior.penn_ind_platform with timeLimitSec 150"),
      CB("o7", "melee", "Fight Brannock on the platform", [{"character": "char.jimmy_brannock", "lethal": False}], weapons=["item.straight_razor"],

@@ -19,13 +19,6 @@
       "place": "interior.moss_barbers"
     },
     {
-      "id": "o2",
-      "type": "goto",
-      "text": "The barbershop, W 38th & 8th",
-      "to": "W 38th St & 8th Ave",
-      "radius": 20
-    },
-    {
       "id": "o3",
       "type": "rhythm",
       "text": "Cut, wash and set, rhythm",
@@ -58,7 +51,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o2"
+    "o3"
   ],
   "rewards": {
     "text": "Tina +1; the epilogue shop's first customers",

@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Every invented business and product name on one page, for a lawyer to read before release -> narrative/NAMES_FOR_COUNSEL.md.
+Built from content/brands.json and the sign packs, so it is never out of date. Rerun after adding a name."""
+import json
+from pathlib import Path
+R = Path(__file__).resolve().parents[2]; C = R / "content"
+J = lambda f: json.loads((C / f).read_text())
+B = J("brands.json"); L = B["brands"]
+par = [b for b in L if b["similarity"] is not None]; orig = [b for b in L if b["similarity"] is None]
+notes = {n["id"]: n["note"] for n in B["trademarkCheck"]["registrationNotes"]}
+FIRST = {  # narrative's own worry list: closest in look or sound, or in a trade whose owner is known to watch it
+ "Chock Full o' Nerves": "shares its first three words with the real name", "Hoarder & Hart Automat": "same rhythm, one half nearly the same",
+ "Cola-Coma": "the real word reversed; a famous mark", "Pep-Up Cola": "same first syllable, same product", "Marlbrawl": "same first syllable; tobacco",
+ "TV Glued": "same first word, same product", "Harlan-Davies Motor Co.": "same shape of name, same product", "Mercy's": "rhymes, on the real store's own corner",
+ "The Manhattan Tomes": "a live newspaper", "Choose Manhattan Bank": "shares 'Manhattan Bank' with the real name", "Confused Edison": "shares 'Edison'; a live utility",
+ "New Yawk Life": "shares 'Life'; a live insurer", "Megapolitan Life": "shares 'politan Life'; a live insurer", "Trumpet Motorcycles": "same product, similar sound"}
+import string
+T = lambda s: string.capwords(s)  # str.title() breaks "Won't"
+o = ["# Invented names, for a lawyer to read before release", "",
+ "*Working list from the narrative team, not legal advice. \"Why it should be safe\" is our reasoning. Our checks were quick web searches; nobody has searched the trademark registers thoroughly.*", "",
+ f"**Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the {len(FIRST)} rows marked ▲, then the real places at the end.", "",
+ f"## 1. Parodies of real companies ({len(par)})", "", "Why these should be safe: each jokes on the real name in different words, does not contain it whole, and has its own artwork.", "", "| Our name | Plays on | Used for | What to look at |", "|---|---|---|---|"]
+for b in sorted(par, key=lambda b: (b["name"] not in FIRST, b["name"])):
+    risk = FIRST.get(b["name"]); n = notes.get(b["id"], "")
+    o.append(f"| {'▲ ' if risk else ''}{b['name']} | {b['real']} | {b['category']} | {risk[0].upper() + risk[1:] + '. ' if risk else ''}{n} |".replace("  ", " "))
+groups = {}
+for b in orig: groups.setdefault("Newsstand magazines" if "magazine" in b["category"] else "Toys and games" if any(w in b["category"] for w in ("toy", "doll", "puzzle", "train", "game", "rocket", "hobby", "plush", "novelt")) else "Makers and products" if not any(i.startswith("biz.") for i in b["ids"]) else "Shops, hotels, theaters, firms", []).append(b["name"])
+o += ["", f"## 2. Names made up from nothing ({len(orig)})", "", "None was written to refer to a real business. Why they should be safe: they are invented surnames or plain descriptive words. One can still match a real firm by chance, so each needs a register search. Good Hearth, True Confidences and Tele-Week are the nearest in feel to real magazine titles.", ""]
+o += [f"- **{g}:** {', '.join(sorted(n)).rstrip('.')}." for g, n in groups.items()]
+g, d, f, t = (J(f"signs_{x}.json") for x in ("garment", "deuce", "fifth", "tenderloin"))
+nm = lambda xs: ", ".join(sorted({x.get("name") or T(x.get("sign")) for x in xs}))
+sec = [("Garment District shops", g["shops"]), ("Fifth Avenue shops", f["shops"]), ("Shops from W 27th to W 33rd", t["shops"]), ("42nd Street shops", d["storefronts"]), ("42nd Street theaters", d["houses"])]
+o += ["", f"## 3. Shop signs and films ({sum(len(x) for _, x in sec) + len(d['films'])})", "", "Seen on storefronts only. Why they should be safe: made-up surnames, or jokes on a trade. The New Rotterdam and The Little Valor nod to two real theaters on the street. Checked in bulk against our own list of real marks, not one by one.", ""]
+o += [f"- **{k} ({len(x)}):** {nm(x)}." for k, x in sec]
+o += [f"- **Films ({len(d['films'])}):** {', '.join(sorted(T(x['title']) for x in d['films']))}."]
+real = [l["name"] for l in J("landmarks.json")["landmarks"] if l["name"] == l["real"]]
+o += ["", "## 4. Real names we kept on purpose", "", f"Buildings and places, kept as part of the 1974 street: {', '.join(real)}, and Hotel Commodore. **Please check these too:** some owners license their building's name or picture, the Empire State Building and Madison Square Garden above all.", ""]
+(R / "narrative" / "NAMES_FOR_COUNSEL.md").write_text("\n".join(o)); miss = set(FIRST) - {b["name"] for b in par}
+print(f"names page: {len(par)} parodies, {len(orig)} originals, {sum(len(x) for _, x in sec)} signs, {len(d['films'])} films; not found: {miss or 'none'}")

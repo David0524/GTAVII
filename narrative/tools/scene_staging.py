@@ -152,7 +152,6 @@ projectionist o6 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou
 the_lost_husband o4 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand
 the_lost_husband o7 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand; albertine_cho: slot:house_albertine, stand
 four_pianos o5 | interior.arden_back_stairs | janos_tibor: slot:back_stairs_a, stand
-tar_beach o5 | interior.arden_back_stairs | npc.hotel_bar_regular: slot:back_stairs_a, stand
 platform_dip o4 | interior.penn_ind_platform | npc.subway_rider: slot:platform_one, stand
 rizo_147 o5 | interior.penn_ind_platform | rizo_147: slot:platform_one, stand
 """

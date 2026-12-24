@@ -13,14 +13,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "The shout from the doorway",
-      "to": "W 40th St & 8th Ave",
-      "radius": 25,
-      "note": "Two men have a third backed into a shop doorway, one with a straight razor low at his side (no cutting is ever shown)."
-    },
-    {
       "id": "o2",
       "type": "combat",
       "text": "Break up the mugging",
@@ -48,7 +40,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o1"
+    "o2"
   ],
   "rewards": {
     "text": "The man's thanks and $20; ignoring it costs nothing",
