@@ -1,0 +1,118 @@
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index e66e7ce7..4bb4f152 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -3013,6 +3013,17 @@ export class Gameplay {
+   sanctioned = false;
+   /** the ring: an amateur bout ends in a knockout, never a death */
+   private ringOpponent: string | null = null;
++  /** The men of a fight who are on their feet near the player: the engine does not let him walk through them. Not those down, crawling or held. */
++  inTheWay(): { x: number; z: number }[] {
++    const out: { x: number; z: number }[] = []; if (!this.player) return out; const p = this.actors.get(this.player.id)?.pos(); if (!p) return out;
++    for (const a of this.ai.agents.values()) {
++      if (!a.alive || a.knockedOut || a.wounded || a.faction === 'muscle' || Math.abs(a.pos[0] - p[0]) > 3 || Math.abs(a.pos[2] - p[2]) > 3 || Math.abs(a.pos[1] - p[1]) > 1.2) continue;
++      const s = this.melee.fighters.get(a.id)?.state; if (s === 'down' || s === 'grappled') continue;
++      out.push({ x: a.pos[0], z: a.pos[2] });
++    }
++    return out;
++  }
++
+   /** Takedown from behind on an unaware enemy within 1.4 m: a blade kills, anything else knocks out. */
+   takedown(): { id: string; lethal: boolean } | null {
+     if (!this.player) return null;
+diff --git a/src/main.ts b/src/main.ts
+index 8d4c4560..edb440ec 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1932,6 +1932,7 @@ async function main() {
+       // paused: world frozen, camera holds
+     } else if (mode === 'onfoot') {
+       const inCar = !!driving?.driving;
++      player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
+       physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+       const rp = player.renderPos(physics.alpha);
+       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
+diff --git a/src/player/PlayerController.ts b/src/player/PlayerController.ts
+index 906bef12..ac21da40 100644
+--- a/src/player/PlayerController.ts
++++ b/src/player/PlayerController.ts
+@@ -22,7 +22,24 @@ const JUMP_V = 4.6, GRAVITY = 9.81, COYOTE = 0.12;
+ export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
+ export interface LocoState { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode; climbing: boolean }
+ 
++/** how near two standing people's middles come: chest to chest, neither inside the other */
++export const BODY_GAP = 0.7;
++/** A step (dx, dz) from (x, z) that does not go into anybody of `people`: the part of it towards a man at arm's length is taken off, so it slides
++ *  round him; somebody already inside him is eased apart by up to `ease` m. */
++export function aroundPeople(x: number, z: number, dx: number, dz: number, people: readonly { x: number; z: number }[], ease = 0, gap = BODY_GAP): [number, number] {
++  for (const p of people) {
++    const ox = x - p.x, oz = z - p.z, d = Math.hypot(ox, oz); if (d > gap + Math.hypot(dx, dz)) continue;
++    const nx = d > 1e-3 ? ox / d : 1, nz = d > 1e-3 ? oz / d : 0;
++    const after = Math.hypot(ox + dx, oz + dz); if (after >= gap || after > d + ease) continue; // clear of him, or coming away
++    const towards = dx * nx + dz * nz, want = d >= gap ? gap - d : Math.min(ease, gap - d); // along the line from him to here
++    if (towards < want) { dx += nx * (want - towards); dz += nz * (want - towards); }
++  }
++  return [dx, dz];
++}
++
+ export class PlayerController {
++  /** who stands in his way (the men of a fight: gameplay `inTheWay`), set by the frame; passers-by step round him themselves */
++  people: readonly { x: number; z: number }[] = [];
+   readonly body: RAPIER.RigidBody;
+   readonly collider: RAPIER.Collider;
+   private kcc: RAPIER.KinematicCharacterController;
+@@ -142,7 +159,9 @@ export class PlayerController {
+     const want = { x: this.vel.x * h * climb, y: this.vel.y * h, z: this.vel.z * h * climb };
+     let sx = 0, sz = 0;
+     if (this.step) { const k = Math.min(h, this.step.t); sx = this.step.vx * k; sz = this.step.vz * k; if ((this.step.t -= h) <= 0) this.step = null; }
+-    this.kcc.computeColliderMovement(this.collider, { x: want.x + sx, y: want.y, z: want.z + sz });
++    let gx = want.x + sx, gz = want.z + sz;
++    if (this.people.length) [gx, gz] = aroundPeople(this.pos.x, this.pos.z, gx, gz, this.people, 1.5 * h);
++    this.kcc.computeColliderMovement(this.collider, { x: gx, y: want.y, z: gz });
+     const m = this.kcc.computedMovement();
+     this.grounded = this.kcc.computedGrounded();
+     // on a slope the capsule's round bottom touches uphill of its centre, so the point under the centre (pos) rides
+diff --git a/tests/peopleInTheWay.test.ts b/tests/peopleInTheWay.test.ts
+new file mode 100644
+index 00000000..f14384a1
+--- /dev/null
++++ b/tests/peopleInTheWay.test.ts
+@@ -0,0 +1,38 @@
++// The men of a fight stop the player: run pl17's picture of the stick-up showed the robber's back coming out of Teddy's shirt.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import RAPIER from '../src/shared/rapier';
++import { Physics } from '../src/physics/Physics';
++import { PlayerController, BODY_GAP, aroundPeople } from '../src/player/PlayerController';
++import { GROUPS } from '../src/shared/physicsGroups';
++import { rig } from '../src/gameplay/tests/harness';
++import type { Input } from '../src/input/Input';
++
++const stick = (y: number) => ({ move: { x: 0, y }, isHeld: () => false }) as unknown as Input;
++const floor = async () => { const ph = await Physics.create(); ph.world.createCollider(RAPIER.ColliderDesc.cuboid(20, 0.5, 20).setTranslation(0, -0.5, 0).setCollisionGroups(GROUPS.world)); ph.world.step(); return ph; };
++const near = (p: PlayerController, q: { x: number; z: number }) => Math.hypot(p.pos.x - q.x, p.pos.z - q.z);
++
++test('running straight at a man stops at arm\'s length, from any side', async () => {
++  for (const off of [0, 0.1, 0.3]) {
++    const ph = await floor(), p = new PlayerController(ph, off, 0.05, 3, 0), man = { x: 0, z: 0 }; p.active = true; p.people = [man]; let least = 9;
++    for (let k = 0; k < 180; k++) { p.fixedUpdate(1 / 60, stick(1), 0, false); ph.world.step(); least = Math.min(least, near(p, man)); }
++    assert.ok(least > BODY_GAP - 0.03, `${off}: ${least.toFixed(2)} m`);
++    if (off === 0.3) assert.ok(p.pos.z < -1, `slides round him: z ${p.pos.z.toFixed(2)}`);
++  }
++});
++
++test('somebody already inside him is eased apart, never into a wall, and walking away is free', async () => {
++  const ph = await floor(), p = new PlayerController(ph, 0.1, 0.05, 0, 0), man = { x: 0, z: 0 }; p.active = true; p.people = [man];
++  for (let k = 0; k < 60; k++) { p.fixedUpdate(1 / 60, stick(0), 0, false); ph.world.step(); }
++  assert.ok(near(p, man) > BODY_GAP - 0.05, `${near(p, man).toFixed(2)} m`);
++  const w = await floor(); w.world.createCollider(RAPIER.ColliderDesc.cuboid(0.2, 2, 5).setTranslation(0.7, 1, 0).setCollisionGroups(GROUPS.world)); w.world.step();
++  const q = new PlayerController(w, 0.1, 0.05, 0, 0); q.active = true; q.people = [man]; for (let k = 0; k < 60; k++) { q.fixedUpdate(1 / 60, stick(0), 0, false); w.world.step(); }
++  assert.ok(q.pos.x < 0.5, `through the wall: x ${q.pos.x.toFixed(2)}`);
++  assert.deepEqual(aroundPeople(0, 0.5, 0, 0.1, [man], 0.025), [0, 0.1]);
++});
++
++test('who is in the way: a man on his feet is, one who is down is not', () => {
++  const r = rig('char.teddy_arce', { armed: false }); r.g.beginCombatObjective({ id: 'o', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [2, 0, 0]);
++  const a = [...r.g.ai.agents.values()][0]; const p = r.g.actors.get(r.g.player!.id)!.pos(); a.pos = [p[0] + 1, p[1], p[2]];
++  assert.equal(r.g.inTheWay().length, 1); a.knockedOut = true; assert.equal(r.g.inTheWay().length, 0); a.knockedOut = false; a.pos[1] = p[1] + 4; assert.equal(r.g.inTheWay().length, 0);
++});

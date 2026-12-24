@@ -801,3 +801,9 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 
 - `fightCheck.ts`, `cameraCheck.ts` and the new `shellCheck.ts` built interiors without the building's outline, so upper floors had a layout that does not exist in play (room 1112 stood 20 m off). They now take it from `ringOf.ts`. The figures under 75 and 76 are measured again and corrected. `sceneCheck.ts` was already right.
 - `shellCheck.ts` looks for a building's own walls standing inside the 35 story rooms: 8 rooms without interiors' wall cuts, none with them.
+
+## 2026-12-24: 82. The men of a fight are solid
+
+- **`82_men_are_solid.patch`:** the player cannot walk into a man of a fight who is on his feet. He stops 0.7 m from his middle or slides round him; someone already inside is eased apart. Walls still come first. Men who are down, crawling, held, or on the player's side do not block. Seen in run pl17, picture 026: the robber's back came out of Teddy's shirt.
+- It covers the men of fights only, not passers-by or the people of a scene.
+- **Checked:** 880 tests, 874 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
