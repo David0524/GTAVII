@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
+import { planes } from './tools/load/planes';
 import { rapierWasm } from './tools/load/rapierWasm';
 
 export default defineConfig({
-  plugins: [rapierWasm()],
+  plugins: [rapierWasm(), planes()],
   server: { port: 5173, host: true },
   build: {
     target: 'es2022', chunkSizeWarningLimit: 2500,

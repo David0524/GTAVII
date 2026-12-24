@@ -11,6 +11,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import ffmpegPath from 'ffmpeg-static';
 import { read, write, type KTX2Container } from 'ktx-parse';
 
 /** px of the first file by folder; the first match wins. Faces and garments are seen close up in the opening: not split. */
@@ -38,7 +40,22 @@ export function firstLevels(c: KTX2Container, px: number): KTX2Container | null 
   return { ...c, pixelWidth: Math.max(1, c.pixelWidth >> drop), pixelHeight: Math.max(1, c.pixelHeight >> drop), levelCount: c.levels.length - drop, levels: c.levels.slice(drop), globalData: g ? { ...g, imageDescs: g.imageDescs.slice(drop) } : g };
 }
 
-export function buildFirst(pub: string) {
+/** Rooms' surface maps (interiors/runtime/surfaceTextures.ts) travel as JPEG: a 256 px copy of each 512 one to start from, 5 MB -> 1.3 on
+ *  Ultra. Seen from the street, 5 m off and more, 256 texels a metre are all a 1440p picture shows; the 1024 ones follow. */
+export function buildRoomFirst(pub: string, ffmpeg: string | null) {
+  const dir = path.join(pub, 'textures/interiors'), slots: string[] = []; if (!ffmpeg || !fs.existsSync(dir)) return slots;
+  for (const slot of fs.readdirSync(dir)) {
+    const from = path.join(dir, slot, '512'); if (!fs.existsSync(from)) continue; const to = path.join(dir, slot, '256'); fs.mkdirSync(to, { recursive: true }); let ok = true;
+    for (const f of fs.readdirSync(from).filter((x) => x.endsWith('.jpg'))) {
+      const a = path.join(from, f), b = path.join(to, f); if (fs.existsSync(b) && fs.statSync(b).mtimeMs >= fs.statSync(a).mtimeMs) continue;
+      try { execFileSync(ffmpeg, ['-v', 'error', '-y', '-i', a, '-vf', 'scale=256:256:flags=area', '-q:v', '3', b]); } catch { ok = false; fs.rmSync(b, { force: true }); }
+    }
+    if (ok) slots.push(slot);
+  }
+  return slots;
+}
+
+export function buildFirst(pub: string, rooms: string[] = []) {
   const bases: Record<string, { k: string; t: number[]; f?: number; l?: number }> = {}; let from = 0, to = 0, n = 0;
   const walk = (dir: string) => {
     for (const e of fs.readdirSync(path.join(pub, dir), { withFileTypes: true })) {
@@ -64,11 +81,12 @@ export function buildFirst(pub: string) {
     }
   };
   for (const d of ['textures', 'vegetation', 'vehicles', 'characters']) if (fs.existsSync(path.join(pub, d))) walk(d);
+  for (const slot of rooms) bases[`textures/interiors/${slot}`] = { k: 'color', t: [], f: 256 };
   fs.writeFileSync(path.join(pub, 'textures/first.json'), JSON.stringify(bases));
   return { n, from, to, bases: Object.keys(bases).length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
-  const i = process.argv.indexOf('--public'), r = buildFirst(path.resolve(i > 0 ? process.argv[i + 1] : path.join(import.meta.dirname, '../../public')));
-  console.log(`[first] ${r.n} first files, ${(r.from / 1e6).toFixed(1)} -> ${(r.to / 1e6).toFixed(1)} MB; ${r.bases} textures listed`);
+  const i = process.argv.indexOf('--public'), pub = path.resolve(i > 0 ? process.argv[i + 1] : path.join(import.meta.dirname, '../../public')), rooms = buildRoomFirst(pub, ffmpegPath as unknown as string | null), r = buildFirst(pub, rooms);
+  console.log(`[first] ${r.n} first files, ${(r.from / 1e6).toFixed(1)} -> ${(r.to / 1e6).toFixed(1)} MB; ${r.bases} textures listed, ${rooms.length} rooms' materials at 256`);
 }

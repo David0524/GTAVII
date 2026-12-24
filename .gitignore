@@ -64,4 +64,5 @@ shots/perf/
 # tools/load/first.ts (build step)
 *.first.ktx2
 *.low.ktx2
+/public/textures/interiors/*/256/
 /public/textures/first.json

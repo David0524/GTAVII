@@ -22,9 +22,11 @@ const START_M: [string, number][] = [
   ['materials/asphalt_road', 1], ['textures/exteriors/asphalt_patched/', 3.7], ['textures/exteriors/limestone_ashlar/', 3.9], ['textures/exteriors/brick_painted/', 5], ['textures/exteriors/stone_trim/', 5.6],
   ['textures/materials/cast_iron_painted/', 5.7], ['textures/exteriors/signs/winsigns', 5.8], ['textures/exteriors/signs/fascia', 6.5], ['textures/exteriors/iron_black/', 6.6], ['textures/exteriors/signs/upperletters', 9.8],
   ['textures/exteriors/signs/signs2', 12.5], ['textures/exteriors/signs/neon', 12.6], ['textures/exteriors/signs/', 14],
-  ['vehicles/', 15.5], ['characters/', 16], ['textures/exteriors/terracotta_glazed_buff/', 17.2], ['materials/', 20], ['vegetation/', 25], ['textures/exteriors/brick_red_pressed/', 31.5], ['textures/interiors/', 32],
+  ['textures/interiors/', 15.2], ['vehicles/', 15.5], ['characters/', 16], ['textures/exteriors/terracotta_glazed_buff/', 17.2], ['materials/', 20], ['vegetation/', 25], ['textures/exteriors/brick_red_pressed/', 31.5],
 ];
-export const startDistance = (url: string) => START_M.find(([p]) => url.startsWith(p))?.[1] ?? 60;
+/** seen from above only: after everything else, but they do come (a rooftop chase, the camera over the roofs) */
+const LAST = ['textures/materials/tar_roof/', 'textures/exteriors/slate_roof/'];
+export const startDistance = (url: string) => (LAST.some((p) => url.startsWith(p)) ? 1000 : null) ?? START_M.find(([p]) => url.startsWith(p))?.[1] ?? 60;
 
 /** near ones six at a time (each waits for a free main thread between its steps: two at a time left the link idle), the rest two */
 const NEAR_AT_ONCE = 6, AT_ONCE = 2;

@@ -44,7 +44,7 @@ export function ktx2Name(url: string): string { const p = url.split('?')[0].spli
 type Listed = { k: TextureKind; t: number[]; f?: number; /** a cut of the 512 file for Low */ l?: number };
 let listP: Promise<Record<string, Listed> | null> | null = null;
 const list = () => listP ??= typeof location !== 'undefined' && /[?&]firsttex=0/.test(location.search) ? Promise.resolve(null)
-  : fetch(`${import.meta.env.BASE_URL}textures/first.json`).then((r) => (r.ok && /json/.test(r.headers.get('content-type') ?? '') ? r.json() : null)).catch(() => null);
+  : fetch(`${import.meta.env?.BASE_URL ?? '/'}textures/first.json`).then((r) => (r.ok && /json/.test(r.headers.get('content-type') ?? '') ? r.json() : null)).catch(() => null);
 
 /** does this texture (path from BASE_URL) have a small first file? Not in dev without the build step, nor with ?firsttex=0 */
 export const hasFirst = async (base: string) => !!(await list())?.[base]?.f;

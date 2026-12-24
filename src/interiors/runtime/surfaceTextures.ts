@@ -11,6 +11,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { queueFine } from '../../render/fineTextures';
+import { hasFirst } from '../../render/Textures';
 import { loadSlot, type RoomMap, type SlotBlocks, type SlotJob, type SlotLayers } from './surfacePack';
 import { roomSet, roomsCompressed, setRoomLayers } from './roomTextures';
 import baseManifest from '../props/textures.json';
@@ -64,11 +65,14 @@ const slotUrls = (base: string, name: string, tier: string) => {
 };
 const setMean = (k: number, m: number[]) => { (meanTex.image.data as Uint8Array).set([m[0], m[1], m[2], 255], k * 4); meanTex.needsUpdate = true; };
 
-/** The compressed arrays (roomTextures.ts): from the 512 files first, the 1024 ones beside them, one map of one slot a frame, shown together. */
+/** what a slot starts from when 1024 is to follow: its 256 copies where the build made them (tools/load/first.ts), else the 512 maps */
+const startTier = async (name: string, px: number) => (px > 512 && await hasFirst(`textures/interiors/${name}`) ? '256/' : '512/');
+
+/** The compressed arrays (roomTextures.ts): from small files first, the 1024 ones beside them, one map of one slot a frame, shown together. */
 async function loadCompressed(base: string, px: number) {
-  const maps: RoomMap[] = ['albedo', 'relief', 'wear'], first = roomSet(Math.min(px, 512));
+  const maps: RoomMap[] = ['albedo', 'relief', 'wear'], tiers = await Promise.all(SLOTS.map((n) => startTier(n, px))), size = tiers.every((t) => t === '256/') ? 256 : Math.min(px, 512), first = roomSet(size);
   await Promise.all(SLOTS.map(async (name, k) => {
-    const r = await slot({ size: Math.min(px, 512), urls: slotUrls(base, name, '512/'), bc: true }, false) as SlotBlocks | null; if (!r) return;
+    const r = await slot({ size, urls: slotUrls(base, name, tiers[k]), bc: true }, false) as SlotBlocks | null; if (!r) return;
     for (const m of maps) first.put(k, m, r); setMean(k, r.mean);
   }));
   first.show(); texturesReady = true;
@@ -84,7 +88,7 @@ async function loadCompressed(base: string, px: number) {
  * Load every slot into the arrays. Safe to call more than once; the first call picks the size: 1024 (desktop High/Ultra)
  * or 512 (Low/Medium, phones). Files follow the engine library layout (albedo, normal GL, orm R=AO G=rough B=metal); the
  * interim detail array packs normal.xy, AO and roughness for the unlit material (surfacePack.ts, in a worker).
- * At 1024 the 512 files fill the arrays first (5 MB instead of 18), and the 1024 ones take their place slot by slot once
+ * At 1024 small files fill the arrays first (256, or the 512 ones without the build step), and the 1024 ones take their place slot by slot once
  * the engine lets full textures come (render/fineTextures.ts), one slot's two layers a frame.
  */
 let loading: Promise<void> | null = null;
@@ -113,7 +117,7 @@ export function loadSurfaceTextures(base: string, size: 256 | 512 | 1024 = 512):
   };
 
   loading = (async () => {
-    await Promise.all(SLOTS.map(async (name, k) => { const r = await slot({ size: px, urls: urls(name, '512/') }, false) as SlotLayers | null; if (r) put(k, r); }));   // 256 (phones) downsamples the 512 files
+    await Promise.all(SLOTS.map(async (name, k) => { const r = await slot({ size: px, urls: urls(name, await startTier(name, px)) }, false) as SlotLayers | null; if (r) put(k, r); }));   // 256 (phones) downsamples the 512 files
     if (px <= 512) release();
     albedoArray.needsUpdate = true; detailArray.needsUpdate = true; meanTex.needsUpdate = true; texturesReady = true;
     if (px <= 512) return;

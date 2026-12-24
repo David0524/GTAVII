@@ -23,11 +23,12 @@ test('compressed only where both formats exist', async () => {
   assert.equal(R.useCompressedRooms({ initTexture, hasFeature: () => false, backend: { isWebGPUBackend: true } }), false);
   G.location = { search: '?roombc=0', href: 'http://x/' }; assert.equal(R.useCompressedRooms(gl('EXT_texture_compression_bptc', 'EXT_texture_compression_rgtc')), false);
 });
-test('512 first, then 1024 shown at once, no page copies left', { timeout: 110_000 }, async () => {
+test('256 first, then 1024 shown at once, no page copies left', { timeout: 110_000 }, async () => {
   G.location = { search: '', href: 'http://x/' };
   G.OffscreenCanvas = class { constructor(public w: number, public h: number) {} getContext() { let v = 0; return { drawImage: (b: { v: number }) => { v = b.v; }, getImageData: () => ({ data: px(this.w, v) }) }; } };
   G.createImageBitmap = async (b: { v: number }) => ({ v: b.v, close() {} });
-  G.fetch = async (u: string) => ({ ok: true, blob: async () => ({ v: /\/512\//.test(u) ? 50 : 200 }) });
+  const asked: string[] = [];
+  G.fetch = async (u: string) => /first\.json$/.test(u) ? { ok: true, headers: new Headers({ 'content-type': 'application/json' }), json: async () => new Proxy({}, { get: () => ({ k: 'color', t: [], f: 256 }) }) } : (asked.push(u), { ok: true, blob: async () => ({ v: /\/256\//.test(u) ? 50 : 200 }) });
   const R = await import('../src/interiors/runtime/roomTextures'), M = await import('../src/interiors/runtime/surfaceTextures'), sent: string[] = []; let inFrame = 0, most = 0;
   assert.equal(R.useCompressedRooms({ hasFeature: () => true, backend: { isWebGPUBackend: true }, initTexture(t: THREE.CompressedArrayTexture) { sent.push(`${t.name} ${t.mipmaps[0].width} ${[...t.layerUpdates]}`); most = Math.max(most, ++inFrame); t.clearLayerUpdates(); } }), true);
   M.SLOTS.splice(3); // three slots are enough here
@@ -35,7 +36,7 @@ test('512 first, then 1024 shown at once, no page copies left', { timeout: 110_0
   const loading = M.loadSurfaceTextures('/', 1024), { uv } = await import('three/tsl');
   R.roomColour(M.albedoArray, uv(), 0); R.roomDetail(M.detailArray, uv(), 0);
   await loading; const now = () => R.roomsShown()!; const first = now();
-  assert.equal(first.albedo.image.width, 512); assert.equal(sent.length, 9); assert.equal(first.albedo.mipmaps.length, 0); let gone = 0; first.albedo.addEventListener('dispose', () => { gone++; });
+  assert.equal(first.albedo.image.width, 256); assert.equal(asked.length, 9); assert.ok(asked.every((u) => /\/256\//.test(u))); assert.equal(sent.length, 9); assert.equal(first.albedo.mipmaps.length, 0); let gone = 0; first.albedo.addEventListener('dispose', () => { gone++; });
   inFrame = most = 0; startFineTextures(); await fineSettled(); const full = now();
   assert.equal(full.albedo.image.width, 1024); assert.equal(sent.length, 18); assert.equal(most, 1, 'one upload a frame'); assert.equal(gone, 1); assert.equal(fineStats.broken, 0);
   assert.equal(full.wear.mipmaps.length, 0); assert.deepEqual([...(M.meanTex.image.data as Uint8Array).slice(0, 4)], [200, 200, 200, 255]);
