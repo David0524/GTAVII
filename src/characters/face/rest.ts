@@ -33,7 +33,7 @@ const R: Record<string, Rest> = {
   pier17_detective: { mix: { eyeBlink_: 0.16, browDown_: 0.12, mouthSmile_L: 0.06 } }, harold_cho: { mix: { mouthSmile_: 0.34, cheekSquint_: 0.18, eyeSquint_: 0.1, mouthDimple_: 0.1 } }, albertine_cho: { mix: { mouthPress_: 0.13, eyeSquint_: 0.08 }, blink: 0.75 }, // rarely smiles but means it
 };
 /** ICT holds its eyes wide open: at rest the upper lid lies over the top of the iris (docs/refs/faces.md), the lower one a little up */
-const LIDS: Mix = { eyeBlink_: 0.17, eyeSquint_: 0.06 };
+const LIDS: Mix = { eyeBlink_: 0.09, eyeSquint_: 0.04, mouthSmile_: 0.11 };
 for (const r of [...Object.values(R).map((q) => q.mix), AT_EASE]) for (const k in LIDS) r[k] = Math.min(0.42, (r[k] ?? 0) + LIDS[k]);
 /** ?samerest: everyone at the bare neutral */
 export function restOf(hero: string | undefined): Rest { return typeof location !== 'undefined' && location.search.includes('samerest') ? { mix: {} } : R[(hero ?? '').replace(/^char\./, '')] ?? { mix: AT_EASE }; }

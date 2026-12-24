@@ -808,7 +808,10 @@ export class Character {
   private faceActor: FaceActor | null = null; faceRig: FaceRig | null = null;
   private faceLayer(dt: number) {
     if (this.desc.cine && this.faceOn && this.faceFor !== this.faceOn.mesh) this.setFace(this.faceActor?.input ?? {});
-    if (this.faceActor && this.faceRig && this.faceFor === this.faceOn?.mesh) this.faceRig.set(this.faceActor.update(dt, [this.bones[JI.eye_l], this.bones[JI.eye_r]]));
+    if (this.faceActor && this.faceRig && this.faceFor === this.faceOn?.mesh) {
+      const w = this.faceActor.update(dt, [this.bones[JI.eye_l], this.bones[JI.eye_r]]); this.faceRig.set(w);
+      const o = (this.faceOn!.mesh.material as THREE.Material).userData.mouthOpen as { value: number } | undefined; if (o) o.value = Math.min(1, Math.max(0, ((w.jawOpen ?? 0) + 0.5 * ((w.mouthLowerDown_L ?? 0) + (w.mouthUpperUp_L ?? 0)) + 0.35 * (w.mouthFunnel ?? 0) + 0.3 * Math.max(0, (w.mouthSmile_L ?? 0) - 0.4) - 0.04) / 0.16)); // how far the lips part: the light the teeth get
+    }
   }
   lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; }
   /** Hand IK target in world space; weight blends from the animated hand (0) to the target (1). */

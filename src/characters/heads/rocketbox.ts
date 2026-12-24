@@ -979,8 +979,9 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // inside the mouth it is dark: the lips shade the gums, the tongue's place and, less, the teeth (the maps' lower middle cells; lit
   // as if in the open they glowed orange behind a talking mouth). ?openmouth
   if (packed && !(typeof location !== 'undefined' && location.search.includes('openmouth'))) {
+    const mouthOpen = uniform(0); (m.userData as { mouthOpen?: { value: number } }).mouthOpen = mouthOpen as unknown as { value: number };
     const row = step(0.25, uv().y).mul(step(uv().y, 0.5)), gum = row.mul(step(0.5, uv().x)).mul(step(uv().x, 0.75)), tooth = row.mul(step(0.25, uv().x)).mul(step(uv().x, 0.5));
-    m.colorNode = (m.colorNode as any).mul(mix(vec3(1), vec3(0.2, 0.17, 0.17), gum)).mul(mix(float(1), float(0.5), tooth));
+    m.colorNode = (m.colorNode as any).mul(mix(vec3(1), vec3(0.2, 0.17, 0.17), gum)).mul(mix(float(1), mix(float(0.05), float(0.5), mouthOpen), tooth)); // (behind closed lips the teeth are in the dark: they drew a pale line along everyone's mouth)
     // where the lips meet they shade each other: that line stood lit from end to end, a bright thread across every closed mouth (the face
     // cell's v 0.464 above, 0.397 below at the middle, together at the corners: ict_tex.py). ?litlips
     if (!(typeof location !== 'undefined' && location.search.includes('litlips'))) {

@@ -339,7 +339,7 @@ if len(k):
     if not SK_: col[k] *= shade[:, None]
 
 # --- height field -> normals -----------------------------------------------------------------
-H = np.zeros(N); RELIEF = float(job.get('relief', 0.85))
+H = np.zeros(N); RELIEF = float(job.get('relief', 1.0))
 pores = vnoise(p * 1100) ; pores2 = vnoise(p * 1700 + 5)
 poreDen = (0.55 + 0.6 * np.maximum(noseM, cheekM * 0.8) + 0.2 * blob(u, v, 0.5, 0.86, 0.2, 0.05)) * (1 - lipM) * (1 - 0.7 * eyeM) * (1 - hairM) * skinMask
 H -= poreDen * (np.where(isF, 0.35, 1.0) if SK_ else 1.0) * (0.9 * np.maximum(0, pores - 0.62) + 0.35 * np.maximum(0, pores2 - 0.6))

@@ -21,6 +21,6 @@ for k, c in {'teddy_ict_a': 0.137, 'nick_ict_a': 0.137, 'delphine': 0.137, 'cast
 # age that shows in the form: folds beside the mouth, hollows under the eyes (women past 40 read far too young without them)
 for k, (n, u) in {'eleni_varelas': (1.5, 1.5), 'mei_lin_chow': (1.4, 1.3), 'marjorie_kell': (1.2, 1.1), 'odessa_pruitt': (1.8, 1.7), 'albertine_cho': (1.8, 1.7), 'myrna_pelletier': (1.6, 1.5), 'rita_haines': (1.0, 1.0)}.items():
     L['cast_' + k]['sculpt'] = {**(L['cast_' + k].get('sculpt') or {}), 'naso': n, 'undereye': u}
-L['teddy_ict_a']['sculpt'] = {**L['teddy_ict_a']['sculpt'], 'neck': 0.3, 'naso': 0.3, 'undereye': 0.5}; L['teddy_ict_a']['stubble'] = 0.45
+L['teddy_ict_a']['sculpt'] = {**L['teddy_ict_a']['sculpt'], 'neck': 0.3, 'naso': 0.3, 'undereye': 0.5}; L['teddy_ict_a']['stubble'] = 0.65
 out = json.dumps(L, indent=ind, ensure_ascii=False)
 open(F + '.new', 'w').write(out); os.replace(F + '.new', F)
