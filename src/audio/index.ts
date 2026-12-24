@@ -88,6 +88,12 @@ export class AudioSystem {
    */
   setCover(amount: number, kind: 'canvas' | 'solid' = 'canvas') { this.coverTarget = Math.max(0, Math.min(1, amount || 0)); if (this.env && this.coverTarget > 0) this.env.coverKind = kind; }
   private coverTarget = 0;
+  /** How much Belgian block shows through the road at x, z, 0..1 (streets' `blockShowing`): tyres drum on it, the trim rattles, skids chatter. */
+  setRoadBlocks(at: ((x: number, z: number) => number) | null) { this.roadBlocks = at; if (this.vehicles) this.vehicles.blocksAt = at; }
+  /** The manhole covers one sees round a point (streets' `coversNear`): one in four is loose and clanks under a wheel. */
+  setManholes(near: ((x: number, z: number, r: number) => { x: number; z: number }[]) | null) { this.covers = near; if (this.vehicles) this.vehicles.coversNear = near; }
+  private covers: ((x: number, z: number, r: number) => { x: number; z: number }[]) | null = null;
+  private roadBlocks: ((x: number, z: number) => number) | null = null;
   /** Player-car engines: recorded CC0 grains blended with the synthesis (true) or synthesis only. */
   set hybridEngines(on: boolean) { if (this.vehicles) this.vehicles.hybrid = on; }
   private footsteps: Footsteps | null = null;
@@ -229,7 +235,7 @@ export class AudioSystem {
     if (this.gpBound) this.gunfire.bindGameplay(this.gpBound); // bound before load: combat events start now
     this.vendors.groundFn = heightAt; this.crowd.ground = heightAt;
     this.roomTone = new RoomTone(this.env, this.radio.system);
-    this.ambience.start(); this.vehicles.start();
+    this.vehicles.blocksAt = this.roadBlocks; this.vehicles.coversNear = this.covers; this.ambience.start(); this.vehicles.start();
     if (this.sim) { this.vehicles.bindSim(this.sim); this.ambience?.bindSim(this.sim); this.dogs?.bindSim(this.sim as never); this.roomTone?.bindSim(this.sim); }
     this.loaded = true;
     this.loadStats.loadMs = performance.now() - t0;

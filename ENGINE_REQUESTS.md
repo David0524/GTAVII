@@ -508,6 +508,12 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Cars:** `audio.door('open' | 'close', at, { material: 'car' })` when someone gets in or out.
 - **Footsteps:** nothing needed. `setGround` can go on saying `'concrete'`; audio takes that as "unknown" and looks the surface up.
 
+## From audio: 32. Road surface and manhole covers, once claude/streets-74 is in
+- **What:** in `src/engine/AudioGlue.ts`, after `audio.load()` resolves, two calls (streets 7e2555b64 and 2e4d149b7; neither file imports three.js):
+  - `loadRoadNoise(base + 'data/roadnoise.bin').then(() => audio.setRoadBlocks(blockShowing))` from `src/world/streets/surface.ts`: tyres drum on the Belgian block one sees, for the player's car and the nearest traffic.
+  - `audio.setManholes(coversNear)` from `src/world/streets/covers.ts`: loose covers clank where there is one.
+- **Until then:** asphalt everywhere, and covers clank at places audio made up, where nobody sees one.
+
 ## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
 - **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
 - **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):

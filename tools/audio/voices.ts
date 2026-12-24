@@ -562,7 +562,9 @@ const bankCache: typeof banksOld = {};
   { const len = (b: { jobs: Job[] }) => b.jobs.reduce((t, j) => t + files[j.key].dur + BANK_GAP, 0), tails = plan.filter((b) => len(b) < BANK_MAX * 0.9).sort((a, b) => len(b) - len(a) || a.id.localeCompare(b.id)), bins: { t: number; from: typeof plan }[] = [];
     for (const b of tails) { const t = len(b), bin = bins.find((x) => x.t + t <= BANK_MAX); if (bin) { bin.t += t; bin.from.push(b); } else bins.push({ t, from: [b] }); }
     let k = 0; for (const x of bins) if (x.from.length > 1) { for (const b of x.from) plan.splice(plan.indexOf(b), 1); plan.push({ id: `tails.${k++}`, jobs: x.from.flatMap((b) => b.jobs) }); } }
-  let built = 0;
+  let built = 0, firmer = 0;
+  /** The loudest gap between two lines after AAC, dB under the quieter of them (as voice-bank-check part D). At 20 kb/s the odd one smears. */
+  const smear = async (m4a: string, offs: Record<string, [number, number]>) => { const x = await decodeF32(m4a), L = (a: number, d: number) => { const i0 = Math.max(0, Math.round(a * BANK_SR)), i1 = Math.min(x.length, Math.round((a + d) * BANK_SR)); let e = 0; for (let i = i0; i < i1; i++) e += x[i] * x[i]; return 10 * Math.log10(e / Math.max(1, i1 - i0) + 1e-14); }, o = Object.values(offs).sort((p, q) => p[0] - q[0]); let w = -99; for (let i = 1; i < o.length; i++) { const g0 = o[i - 1][0] + o[i - 1][1], g1 = o[i][0]; if (g1 - g0 >= 0.1) w = Math.max(w, L((g0 + g1) / 2 - 0.025, 0.05) - Math.min(L(...o[i - 1]), L(...o[i]))); } return w; };
   for (const b of plan) {
     const name = `${b.id}-${fnv('m1|' + (ENGINE === 'kokoro' ? 'tp16|' : '') + (b.id.startsWith('dispatch.') ? 'rank1|' : '') /* Kokoro lines re-limited at 16 kHz (peak16) */ + b.jobs.map((j) => `${j.key}:${files[j.key].voice}`).join('|'))}`, webm = join(OUT, `${name}.webm`), m4a = join(OUT, `${name}.m4a`);
     let meta = banksOld[name];
@@ -576,6 +578,7 @@ const bankCache: typeof banksOld = {};
       const wav = join(tmpdir(), `t74bank-${name}.wav`); writeWav(wav, x, BANK_SR);
       await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-c:a', 'libopus', '-b:a', '16k', '-application', 'voip', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', webm]);
       await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-c:a', 'aac', '-b:a', '20k', '-movflags', '+faststart', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', m4a]);
+      for (const rate of ['28k', '36k']) { if (await smear(m4a, offs) <= -33) break; firmer++; await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-c:a', 'aac', '-b:a', rate, '-movflags', '+faststart', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', m4a]); }
       rmSync(wav); meta = { onset: BANK_MARK_AT, dur: +(total / BANK_SR).toFixed(3), offs }; built++;
     }
     bankCache[name] = meta;
@@ -583,7 +586,7 @@ const bankCache: typeof banksOld = {};
     for (const j of b.jobs) { const [off, d] = meta.offs[j.key]; files[j.key].bank = name; files[j.key].off = off; files[j.key].dur = d; }
   }
   writeFileSync(join(CACHE, 'banks.json'), JSON.stringify(bankCache));
-  console.log(`${plan.length} banks (${built} built, ${plan.length - built} unchanged)`);
+  console.log(`${plan.length} banks (${built} built, ${plan.length - built} unchanged${firmer ? `; ${firmer} AAC re-encoded at a higher rate for clean gaps` : ''})`);
 }
 // Publish: only the banks and the manifest; drop per-line files and banks no line refers to any more.
 { const keep = new Set(Object.keys(banks).flatMap((n) => [`${n}.webm`, `${n}.m4a`]));

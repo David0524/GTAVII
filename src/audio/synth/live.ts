@@ -101,6 +101,8 @@ export interface EngineHandle extends SourceGraph {
   set(rpm: number, load: number, speed: number, wet: number): void;
   /** 0 = heard from outside, 1 = from the driver's seat: through the firewall (low, boomy) and the floor (road boom). */
   setCabin(a: number): void;
+  /** Belgian block under the tyres, 0 asphalt .. 1 all block: a drumming that rises in pitch with speed. */
+  setBlocks(k: number): void;
   /** Hybrid: add the class's recorded engine (CC0 grains) under the synthesis; null = procedural only. */
   setGrains(src: { data: Float32Array; marks: Float32Array; f0: number; cyl: number; strokes: number } | null, trim?: number): void;
   readonly hybrid: boolean;
@@ -113,6 +115,8 @@ export const ENGINE_DEBUG = { layer: 'both' as 'both' | 'synth' | 'grains' };
 /** `cut`: how much of the synthesis gives way to the recording (0.5 unless set). `lump`: the idle's unevenness from cycle
  *  to cycle (0.25 unless set; the worn six's recording is uneven enough by itself). */
 export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number; fk?: number; cut?: number; lump?: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.52, k: 0.5, tilt: 9, cut: 0.1 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6, fk: 0.7, lump: 0.12 } };
+/** Belgian block: metres between joints along the road, and the drumming's level. */
+const BLOCK = 0.13, BLOCK_GAIN = 1.75;
 export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: string, seed: number, gain = 1): EngineHandle {
   // (seed also seeds the grain player)
   const g = new Graph(ctx);
@@ -121,16 +125,20 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   // Synthesis (and, in the hybrid, the recorded layer) sum here, then go out directly or through the cabin.
   const sum = g.gain(1), wsyn = g.gain(1); w.connect(wsyn).connect(sum);
   const eg = g.gain(gain * 0.9); sum.connect(eg);
-  let cab = 0, sp = 0, wt = 0, on = 1; // on: 0 once the revs are gone (switched off, stalled): the synthesis never idles below half its idle speed
+  let cab = 0, sp = 0, wt = 0, blk = 0, on = 1; // on: 0 once the revs are gone (switched off, stalled): the synthesis never idles below half its idle speed
   // Tyre/road roar and wet spray: dominate above ~40 km/h.
   const road = g.loop(noise.pink, 1); const rlp = g.filter('lowpass', 500, 0.5); const rg = g.gain(0); road.connect(rlp).connect(rg);
   const spray = g.loop(noise.white, 1); const sbp = g.filter('bandpass', 4500, 0.6); const sg = g.gain(0); spray.connect(sbp).connect(sg);
   // Cabin path: the firewall passes the low end and the body booms; the floor carries road boom, not tyre hiss.
   const fw = g.filter('lowpass', 380, 0.7), fw2 = g.filter('lowpass', 650, 0.6), boom = g.filter('peaking', 95, 1.4, 6), cg = g.gain(0); sum.connect(fw).connect(fw2).connect(boom).connect(cg);
   const rb = g.filter('lowpass', 140, 0.9), rbp = g.filter('peaking', 45, 1.5, 6), rbg = g.gain(0); road.connect(rb).connect(rbp).connect(rbg);
+  // Belgian block: the tyre drops into a joint every BLOCK metres, so the road drums at speed / BLOCK (77 Hz at 10 m/s), with
+  // the harder slap an octave and a half up. Outside it is the loudest thing a car does at 30 km/h; inside it comes through the floor.
+  const kb = g.filter('bandpass', 60, 2.2), kh = g.filter('bandpass', 170, 0.8), khg = g.gain(0.4), ks = g.gain(1), kg = g.gain(0), kc = g.filter('lowpass', 160, 0.7), kcg = g.gain(0);
+  road.connect(kb).connect(ks); road.connect(kh).connect(khg).connect(ks); ks.connect(kg); ks.connect(kc).connect(kcg);
   // Each path joins the output only while it's heard: an AI car never uses the cabin paths, a dry road has no spray.
-  const bEng = new Branch(ctx, eg, g.output), bRoad = new Branch(ctx, rg, g.output), bSpray = new Branch(ctx, sg, g.output), bCab = new Branch(ctx, cg, g.output), bBoom = new Branch(ctx, rbg, g.output);
-  const hook = () => { const v = Math.min(sp / 25, 1.4); bEng.want(cab < 1 && on > 0); bRoad.want(v > 0.02); bSpray.want(wt * v > 1e-3); bCab.want(cab > 0 && on > 0); bBoom.want(cab > 0 && v > 0.02); };
+  const bEng = new Branch(ctx, eg, g.output), bRoad = new Branch(ctx, rg, g.output), bSpray = new Branch(ctx, sg, g.output), bCab = new Branch(ctx, cg, g.output), bBoom = new Branch(ctx, rbg, g.output), bBlk = new Branch(ctx, kg, g.output), bBlkIn = new Branch(ctx, kcg, g.output);
+  const hook = () => { const v = Math.min(sp / 25, 1.4); bEng.want(cab < 1 && on > 0); bRoad.want(v > 0.02); bSpray.want(wt * v > 1e-3); bCab.want(cab > 0 && on > 0); bBoom.want(cab > 0 && v > 0.02); bBlk.want(blk > 0 && v > 0.02 && cab < 1); bBlkIn.want(blk > 0 && v > 0.02 && cab > 0); };
   const rpm = w.parameters.get('rpm')!, load = w.parameters.get('load')!, pitch = w.parameters.get('pitch')!;
   w.parameters.get('gain')!.value = 1;
   g.pitchFn = (p) => { pitch.value = p; road.playbackRate.value = p; };
@@ -140,6 +148,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
     eg.gain.setTargetAtTime(gain * 0.9 * (1 - cab) * on, t, 0.08); cg.gain.setTargetAtTime(gain * 1.25 * cab * on, t, 0.08);
     rg.gain.setTargetAtTime(v * v * 0.35 * (1 - 0.85 * cab), t, 0.1); rbg.gain.setTargetAtTime(v * v * 0.6 * cab, t, 0.1);
     sg.gain.setTargetAtTime(wt * v * 0.09 * (1 - 0.7 * cab), t, 0.1);
+    { const b = blk * v ** 0.85; kg.gain.setTargetAtTime(b * BLOCK_GAIN * (1 - cab), t, 0.06); kcg.gain.setTargetAtTime(b * BLOCK_GAIN * 0.9 * cab, t, 0.06); if (blk > 0) { const f = Math.max(18, sp / BLOCK); kb.frequency.setTargetAtTime(f, t, 0.1); kh.frequency.setTargetAtTime(f * 2.8, t, 0.1); } }
   };
   // Hybrid: recorded pulses re-timed to the rpm, brighter and louder with load (the recording is a free-revving
   // engine), fading back toward the synthesis far above the recording's own rpm where re-timing stops sounding real.
@@ -182,6 +191,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
     if (Math.abs(speed - sp) > 0.2 || wet !== wt || Math.abs(run - on) > 0.02 || (run !== on && (run === 0 || run === 1))) { sp = speed; wt = wet; on = run; mix(); }
     hook();
   };
+  h.setBlocks = (k) => { k = k > 0.02 ? Math.min(1, k) : 0; if (Math.abs(k - blk) > 0.05 || (k === 0 && blk > 0)) { blk = k; mix(); hook(); } };
   h.setCabin = (a) => { a = Math.max(0, Math.min(1, a)); if (a !== cab) { cab = a; mix(); hook(); } };
   hook();
   return h;

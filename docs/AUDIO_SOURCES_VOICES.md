@@ -4,7 +4,7 @@
 
 Every file in `public/audio/voice/` is rendered by `tools/audio/voices.ts` from the narrative team's text (`content/` on `claude/sharp-maxwell-jnb6hr`) with **eSpeak NG 1.51** (formant synthesis, no recorded voice; the program is GPL-3 but its audio output carries no licence obligation). Licence of the files: the project's own. Edits: silence trim, 90 Hz high-pass, loudness normalised to −20 LUFS, encoded with ffmpeg (Opus 16 kb/s VBR `.webm`; AAC-LC 20 kb/s at 16 kHz `.m4a`). Last render: 2026-12-24. Generated; do not edit by hand.
 
-Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 min, Opus 39.2 MB, AAC 67.9 MB.
+Totals: 8486 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.4 min, Opus 39.1 MB, AAC 68.4 MB.
 
 | Key | Bank | Speaker | Emotion | eSpeak voice | Seconds |
 |---|---|---|---|---|---|
@@ -22,10 +22,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 27483f9f396c7a7c | scenes.4-45636150 | char.anna_moretti | proud | wasm en-us+klatt2 p61 s162 | 5.23 |
 | 3dbbdd562947190d | mission.8-a00d1398 | char.anna_moretti | loud | wasm en-us+klatt2 p61 s162 ~angry | 4.00 |
 | 526090089164b3d1 | mission.3-d1891fef | char.anna_moretti | cold | wasm en-us+klatt2 p61 s162 | 4.04 |
-| 5a84dce47c6c346b | misc.2-23f794d8 | char.anna_moretti | unimpressed | wasm en-us+klatt2 p61 s162 | 3.04 |
-| 60cf8fe05d6c9117 | misc.2-23f794d8 | char.anna_moretti | brisk | wasm en-us+klatt2 p61 s162 | 2.70 |
-| 6f34459d4bdff054 | misc.2-23f794d8 | char.anna_moretti | brisk | wasm en-us+klatt2 p61 s162 | 2.92 |
-| ab8abe943b1cc899 | misc.2-23f794d8 | char.anna_moretti | stern | wasm en-us+klatt2 p61 s162 ~cold | 3.97 |
+| 5a84dce47c6c346b | misc.2-e1a364fa | char.anna_moretti | unimpressed | wasm en-us+klatt2 p61 s162 | 3.04 |
+| 60cf8fe05d6c9117 | misc.2-e1a364fa | char.anna_moretti | brisk | wasm en-us+klatt2 p61 s162 | 2.70 |
+| 6f34459d4bdff054 | misc.2-e1a364fa | char.anna_moretti | brisk | wasm en-us+klatt2 p61 s162 | 2.92 |
+| ab8abe943b1cc899 | misc.2-e1a364fa | char.anna_moretti | stern | wasm en-us+klatt2 p61 s162 ~cold | 3.97 |
 | b9e1288cce1c6a65 | scenes.4-45636150 | char.anna_moretti | tired | wasm en-us+klatt2 p61 s162 | 6.43 |
 | bc6bdf4142f6f5fe | mission.3-d1891fef | char.anna_moretti | angry | wasm en-us+klatt2 p61 s162 | 5.51 |
 | c26fd81a02e96381 | scenes.0-8b2c0794 | char.anna_moretti | loud | wasm en-us+klatt2 p61 s162 ~angry | 4.04 |
@@ -47,7 +47,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | fa4259a950786c4c | mission.5-199b6a1e | char.augie_lomax | gruff | wasm en-us+m6 p30 s153 | 5.53 |
 | 3574054b41c1f106 | scenes.4-45636150 | char.augustus_kitt | rasping | wasm en-us+m1 p30 s152 ~gruff | 5.22 |
 | 3dfc701b53ac5b92 | scenes.4-45636150 | char.augustus_kitt | rasping | wasm en-us+m1 p30 s152 ~gruff | 5.54 |
-| 6a8a493a761adb3d | misc.2-23f794d8 | char.augustus_kitt | dry | wasm en-us+m1 p30 s152 | 3.75 |
+| 6a8a493a761adb3d | misc.2-e1a364fa | char.augustus_kitt | dry | wasm en-us+m1 p30 s152 | 3.75 |
 | 975cd3d9643bbb04 | scenes.4-45636150 | char.augustus_kitt | wry | wasm en-us+m1 p30 s152 | 4.31 |
 | 0778b0e64a4d37bd | mission.9-f2fbed50 | char.bernard_ostrow | precise | wasm en-us+m6 p31 s151 ~crisp | 4.72 |
 | 0a0de2e5f56eba34 | mission.6-b9149fa5 | char.bernard_ostrow | dry | wasm en-us+m6 p31 s151 | 3.57 |
@@ -83,7 +83,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 555981f8ead89337 | scenes.6-31ee33c3 | char.bondsman_rizzo | gruff | wasm en-us+m3 p39 s166 | 6.05 |
 | 6a5839908cf023ef | scenes.6-31ee33c3 | char.bondsman_rizzo | gruff | wasm en-us+m3 p39 s166 | 2.67 |
 | 825218a1b583bb9e | scenes.6-31ee33c3 | char.bondsman_rizzo | dry | wasm en-us+m3 p39 s166 | 6.19 |
-| 84802087103fbd44 | misc.2-23f794d8 | char.bondsman_rizzo | weary | wasm en-us+m3 p39 s166 | 3.77 |
+| 84802087103fbd44 | misc.2-e1a364fa | char.bondsman_rizzo | weary | wasm en-us+m3 p39 s166 | 3.77 |
 | 01f17d346e06631d | mission.0-3529b18d | char.carl_mayhew | nostalgic | wasm en-us+m4 p38 s165 ~sad | 5.66 |
 | 0bdd1e17ccf58fae | mission.4-ceda71b2 | char.carl_mayhew | cold | wasm en-us+m4 p38 s165 | 4.77 |
 | 17c26c3a4ce2b5d1 | mission.0-3529b18d | char.carl_mayhew | wry | wasm en-us+m4 p38 s165 | 5.57 |
@@ -168,22 +168,22 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 007b91fe01d14487 | route.0-b96b6c70 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 1.50 |
 | 00b67b847680ed6d | barks.16-8e537dad | char.delphine_moore | dry | wasm en-us+f4 p66 s172 +dir | 3.19 |
 | 00ec9ec7d44002d6 | mission.9-f2fbed50 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.99 |
-| 010656fd159bfbb2 | misc.1-c5c2f91b | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.26 |
-| 025e028797650b56 | misc.1-c5c2f91b | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.41 |
+| 010656fd159bfbb2 | misc.1-2e80ebb1 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.26 |
+| 025e028797650b56 | misc.1-2e80ebb1 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.41 |
 | 02b5d15fb406f6de | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.90 |
-| 032e9b5188262ce6 | misc.1-c5c2f91b | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 2.60 |
-| 03d95db93f3d79b8 | misc.2-23f794d8 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 2.81 |
+| 032e9b5188262ce6 | misc.1-2e80ebb1 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 2.60 |
+| 03d95db93f3d79b8 | misc.2-e1a364fa | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 2.81 |
 | 0450200dc51a2124 | tails.2-ee45628e | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 1.20 |
-| 0528368b8efbdce0 | misc.2-23f794d8 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.77 |
+| 0528368b8efbdce0 | misc.2-e1a364fa | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.77 |
 | 07a30bc35e8d96ea | mission.2-3959e5b7 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 0.80 |
 | 089a41bbc47f6ec8 | misc.0-a3eb058d | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 3.30 |
-| 0b2e90108829e17f | misc.2-23f794d8 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.81 |
-| 0b45c4dea29e4163 | misc.2-23f794d8 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 1.94 |
+| 0b2e90108829e17f | misc.2-e1a364fa | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.81 |
+| 0b45c4dea29e4163 | misc.2-e1a364fa | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 1.94 |
 | 0bb27c7459f59549 | mission.5-199b6a1e | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 3.44 |
 | 0cce2033a57ace4e | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | 0cd3a61bbf1c7600 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.90 |
 | 0fb0d147484200bc | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
-| 1121cf6cdfae0029 | misc.1-c5c2f91b | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.60 |
+| 1121cf6cdfae0029 | misc.1-2e80ebb1 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.60 |
 | 11c5169f9075da1c | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | 11f4cbf3ff476394 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 11f6fb8b2a488820 | barks.16-8e537dad | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 +dir | 3.20 |
@@ -194,10 +194,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 17a17a5d0e89f98a | mission.7-2c7feb91 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 4.41 |
 | 17edaff1c08a3fe8 | mission.3-d1891fef | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 3.96 |
 | 194a398c7ee8f493 | mission.4-ceda71b2 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.12 |
-| 1968568ece3f7c7b | misc.1-c5c2f91b | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.69 |
-| 1ac561df074ee79a | misc.1-c5c2f91b | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.97 |
+| 1968568ece3f7c7b | misc.1-2e80ebb1 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.69 |
+| 1ac561df074ee79a | misc.1-2e80ebb1 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.97 |
 | 1c0ecc735a72f718 | mission.5-199b6a1e | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 1.78 |
-| 1ca35849d5aa0e70 | misc.2-23f794d8 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 2.23 |
+| 1ca35849d5aa0e70 | misc.2-e1a364fa | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 2.23 |
 | 1d51d021de604ce8 | scenes.4-45636150 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.02 |
 | 1d8642e8c61d602d | tails.2-ee45628e | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.61 |
 | 1dbbd1e251190a8b | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
@@ -205,7 +205,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 1f266e6386354b1e | mission.7-2c7feb91 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 6.74 |
 | 20578e3388e6ce18 | mission.5-199b6a1e | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.18 |
 | 22d2389e82421815 | mission.7-2c7feb91 | char.delphine_moore | radio | wasm en-us+f4 p66 s172 +dir | 5.21 |
-| 23eaa9cd0257f8e8 | misc.2-23f794d8 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.03 |
+| 23eaa9cd0257f8e8 | misc.2-e1a364fa | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.03 |
 | 246304c5765bf668 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 25e71cbf3cc4db1c | mission.2-3959e5b7 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.45 |
 | 2602b77dfc901406 | barks.16-8e537dad | char.delphine_moore | miserable | wasm en-us+f4 p66 s172 ~sad +dir | 5.41 |
@@ -213,10 +213,9 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 2836f2003d655237 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.00 |
 | 28c5b667ccd1cb92 | mission.5-199b6a1e | char.delphine_moore | bright | wasm en-us+f4 p66 s172 ~cheerful | 4.71 |
 | 2991ec48d8285545 | mission.1-fb4ae8d7 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.57 |
-| 29fec0e7d8175a38 | misc.1-c5c2f91b | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.91 |
+| 29fec0e7d8175a38 | misc.1-2e80ebb1 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.91 |
 | 2a3ce66e5242b69b | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 2f38b3f1b3bff4c6 | tails.2-ee45628e | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.52 |
-| 2fb84f814e4c2e10 | misc.1-c5c2f91b | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.50 |
 | 30a983e8b7c7b329 | mission.3-d1891fef | char.delphine_moore | low | wasm en-us+f4 p66 s172 | 6.08 |
 | 31046d928fc1b74f | mission.9-f2fbed50 | char.delphine_moore | steady | wasm en-us+f4 p66 s172 ~dry | 4.94 |
 | 31899ebd39238b30 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.93 |
@@ -232,10 +231,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 485028b63d2b560d | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.69 |
 | 4889023323cbddf6 | mission.3-d1891fef | char.delphine_moore | noticing | wasm en-us+f4 p66 s172 ~dry | 4.23 |
 | 48913d868cfb89eb | misc.0-a3eb058d | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 3.03 |
-| 48f9bc85aab3f994 | misc.2-23f794d8 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 2.08 |
+| 48f9bc85aab3f994 | misc.2-e1a364fa | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 2.08 |
 | 4a01bdaa3bfb5d0b | tails.2-ee45628e | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.02 |
-| 4a742f7ca7034bd5 | misc.1-c5c2f91b | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.96 |
-| 4b0bf44c990fd087 | misc.2-23f794d8 | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 1.80 |
+| 4a742f7ca7034bd5 | misc.1-2e80ebb1 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.96 |
+| 4b0bf44c990fd087 | misc.2-e1a364fa | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 1.80 |
 | 4c4be2a7d8213dc6 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.79 |
 | 4cb8f136d823c575 | mission.2-3959e5b7 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 3.85 |
 | 4e0a1980fd06f8f9 | barks.16-8e537dad | char.delphine_moore | tired | wasm en-us+f4 p66 s172 +dir | 4.44 |
@@ -243,19 +242,19 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 4fcedbdf866d4bba | scenes.6-31ee33c3 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.20 |
 | 5019465d66e6e264 | mission.10-e0b1163f | char.delphine_moore | steady | wasm en-us+f4 p66 s172 ~dry | 4.67 |
 | 519cebf9941153c8 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.00 |
-| 51a766de3b7d9141 | misc.2-23f794d8 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.61 |
+| 51a766de3b7d9141 | misc.2-e1a364fa | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.61 |
 | 51f4988a43e670f9 | mission.8-a00d1398 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.97 |
 | 520abdcd57e16a6a | scenes.0-8b2c0794 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.15 |
 | 52451bc588c474fe | scenes.0-8b2c0794 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 2.26 |
 | 532bc85a95ab3695 | route.0-b96b6c70 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 0.80 |
 | 540d6d9db387f9d4 | mission.3-d1891fef | char.delphine_moore | careful | wasm en-us+f4 p66 s172 ~soft | 4.68 |
-| 54987ad9de4d1fe4 | misc.1-c5c2f91b | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.28 |
+| 54987ad9de4d1fe4 | misc.1-2e80ebb1 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.28 |
 | 54a9e9a2637d2299 | mission.7-2c7feb91 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.71 |
 | 5502b34733249904 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.00 |
-| 567c7332ad76e969 | misc.2-23f794d8 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 1.90 |
+| 567c7332ad76e969 | misc.2-e1a364fa | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 1.90 |
 | 568801c49748e217 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
-| 573603883945fef9 | misc.2-23f794d8 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.98 |
-| 576e90547e8485d5 | misc.2-23f794d8 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.39 |
+| 573603883945fef9 | misc.2-e1a364fa | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.98 |
+| 576e90547e8485d5 | misc.2-e1a364fa | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.39 |
 | 59fdc8600604beb1 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.69 |
 | 5ae6c469f62bbc58 | tails.2-ee45628e | char.delphine_moore | tired | wasm en-us+f4 p66 s172 | 3.65 |
 | 5b1f69bd77902436 | mission.3-d1891fef | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.94 |
@@ -266,7 +265,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 5f6457116b7a06e0 | mission.8-a00d1398 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.83 |
 | 5f6d891eaaa3e8f1 | mission.9-f2fbed50 | char.delphine_moore | steady | wasm en-us+f4 p66 s172 ~dry | 4.83 |
 | 5fd1bba9d35e1f2c | mission.5-199b6a1e | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.38 |
-| 6219adb23c6c630d | misc.2-23f794d8 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.40 |
+| 6219adb23c6c630d | misc.2-e1a364fa | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.40 |
 | 623f7c8f6942da9e | mission.9-f2fbed50 | char.delphine_moore | honest | wasm en-us+f4 p66 s172 ~serious | 5.28 |
 | 6240a2ca0be7d92d | mission.3-d1891fef | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.63 |
 | 62428b202230847f | mission.9-f2fbed50 | char.delphine_moore | steady | wasm en-us+f4 p66 s172 ~dry | 5.26 |
@@ -277,10 +276,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 6a53d302528f7a39 | mission.9-f2fbed50 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.56 |
 | 6a8a0e58d86e8b53 | tails.2-ee45628e | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.37 |
 | 6c0ecbfd703ec616 | mission.1-fb4ae8d7 | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 4.17 |
-| 6c4692e68d3bf3cb | misc.1-c5c2f91b | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.15 |
+| 6c4692e68d3bf3cb | misc.1-2e80ebb1 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.15 |
 | 6e2b41af64f8e014 | scenes.0-8b2c0794 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.78 |
 | 6ed9892682bc8a55 | mission.10-e0b1163f | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 5.92 |
-| 70676891a249113a | misc.2-23f794d8 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.93 |
+| 70676891a249113a | misc.2-e1a364fa | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.93 |
 | 712d83b622bed7e5 | mission.3-d1891fef | char.delphine_moore | tired | wasm en-us+f4 p66 s172 | 5.18 |
 | 7185d8c698c4fbd9 | mission.3-d1891fef | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.90 |
 | 7318b4a3de75b18c | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.50 |
@@ -289,37 +288,36 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 741d35a76f938882 | scenes.0-8b2c0794 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.23 |
 | 744e3af608366967 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.69 |
 | 75b04999058766f8 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
-| 766c9fa487b0603b | misc.1-c5c2f91b | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 2.42 |
 | 7747f40ac4df365d | mission.9-f2fbed50 | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 4.53 |
 | 77e21aa6b2167375 | mission.2-3959e5b7 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.76 |
 | 790dcfba69ba6961 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 7a09ce94461597c1 | mission.3-d1891fef | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 5.02 |
 | 7ccfdc54b9291f77 | mission.4-ceda71b2 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.30 |
 | 7cf1595a91a4f927 | mission.1-fb4ae8d7 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.53 |
-| 7ea67eab1b36cf34 | misc.1-c5c2f91b | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.17 |
+| 7ea67eab1b36cf34 | misc.1-2e80ebb1 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.17 |
 | 7ee78e7debbdc5a0 | barks.3-4b7ebef1 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 +dir | 4.02 |
 | 7f95ac145a246b6f | misc.0-a3eb058d | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.00 |
-| 8040a9c064902eeb | misc.2-23f794d8 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 2.38 |
+| 8040a9c064902eeb | misc.2-e1a364fa | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 2.38 |
 | 80c9eda7bd504b94 | mission.4-ceda71b2 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.65 |
 | 8149a9d76c172788 | mission.7-2c7feb91 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.44 |
 | 8191b7110abfdfc0 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.50 |
-| 827403cddf4b49c8 | misc.1-c5c2f91b | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 4.01 |
+| 827403cddf4b49c8 | misc.1-2e80ebb1 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 4.01 |
 | 82f23eec3629f5b5 | mission.5-199b6a1e | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.38 |
-| 852eccfb0619fb30 | misc.2-23f794d8 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.05 |
+| 852eccfb0619fb30 | misc.2-e1a364fa | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.05 |
 | 85a4cba6c9fb1ef5 | mission.6-b9149fa5 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 3.45 |
 | 866a81becfb1aadf | mission.10-e0b1163f | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.57 |
-| 869b216c3994b571 | misc.1-c5c2f91b | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.10 |
+| 869b216c3994b571 | misc.1-2e80ebb1 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.10 |
 | 86d1c553d56a03f6 | mission.9-f2fbed50 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 6.48 |
-| 87aee671c54cabd0 | misc.1-c5c2f91b | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 1.70 |
+| 87aee671c54cabd0 | misc.1-2e80ebb1 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 1.70 |
 | 888a5d15de5276a8 | misc.0-a3eb058d | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.35 |
 | 8ae8a10f796c75e8 | mission.2-3959e5b7 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 5.79 |
-| 8cc35e3990a098f4 | misc.1-c5c2f91b | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.78 |
+| 8cc35e3990a098f4 | misc.1-2e80ebb1 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.78 |
 | 8cdd25c080661739 | mission.3-d1891fef | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.64 |
-| 8d7da94e0a6f7a0d | misc.1-c5c2f91b | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.26 |
-| 904aaa46b1082f03 | misc.2-23f794d8 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.83 |
+| 8d7da94e0a6f7a0d | misc.1-2e80ebb1 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 3.26 |
+| 904aaa46b1082f03 | misc.2-e1a364fa | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.83 |
 | 90de554ff2f156dc | mission.10-e0b1163f | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.80 |
 | 920006941e790ad1 | mission.1-fb4ae8d7 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 5.41 |
-| 9203d105c4eab036 | misc.2-23f794d8 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.77 |
+| 9203d105c4eab036 | misc.2-e1a364fa | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.77 |
 | 920bae4006940987 | mission.9-f2fbed50 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.60 |
 | 92b2dc936c01e152 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.10 |
 | 93f5e663ae961fe8 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
@@ -327,11 +325,11 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 94dbb53021697819 | mission.8-a00d1398 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 4.68 |
 | 97879a462af6383d | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | 97af84c3ba49ea58 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
-| 97f00274015f70c3 | misc.2-23f794d8 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 3.03 |
+| 97f00274015f70c3 | misc.2-e1a364fa | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 3.03 |
 | 97f74d566d16c6e3 | mission.9-f2fbed50 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 7.50 |
 | 97ff990c92d761f3 | mission.2-3959e5b7 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.57 |
 | 9d8f14aefca8860b | mission.8-a00d1398 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.47 |
-| 9eb239ece1143827 | misc.1-c5c2f91b | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.35 |
+| 9eb239ece1143827 | misc.1-2e80ebb1 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.35 |
 | 9f10120fef8c6532 | mission.2-3959e5b7 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.96 |
 | a0eff3da53c0577d | scenes.1-e296d99f | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 3.97 |
 | a1c858bd1de87de6 | mission.2-3959e5b7 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.77 |
@@ -345,7 +343,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | a76042c030fe534f | mission.2-3959e5b7 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.97 |
 | a7bd9af6eb567a41 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | a7cc2675b720a2e6 | mission.7-2c7feb91 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.89 |
-| a805468ddcf21328 | misc.1-c5c2f91b | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 4.48 |
+| a805468ddcf21328 | misc.1-2e80ebb1 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 4.48 |
 | a889f6edb85c89f0 | mission.3-d1891fef | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.70 |
 | a98fe0eb5b3d433c | mission.9-f2fbed50 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.15 |
 | ab9b3056d9fb93af | mission.10-e0b1163f | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 5.20 |
@@ -359,24 +357,24 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | b3d2ad16f3983327 | mission.8-a00d1398 | char.delphine_moore | low | wasm en-us+f4 p66 s172 | 6.49 |
 | b3f1c91313355224 | tails.2-ee45628e | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.94 |
 | b4390d05bfb2663c | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
-| b4e087e485f1e71f | misc.1-c5c2f91b | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.76 |
-| b5240cd0b3b90a25 | misc.2-23f794d8 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.44 |
+| b4e087e485f1e71f | misc.1-2e80ebb1 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.76 |
+| b5240cd0b3b90a25 | misc.2-e1a364fa | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.44 |
 | b54c4588f9909f1d | mission.3-d1891fef | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 3.75 |
 | b5afd9097dbeea7c | scenes.1-e296d99f | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 6.29 |
 | b7b01b7f7e8eecb2 | mission.1-fb4ae8d7 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.11 |
-| b8c541ad41fa744a | misc.2-23f794d8 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.55 |
+| b8c541ad41fa744a | misc.2-e1a364fa | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 2.55 |
 | b93b6d62cd1a9869 | mission.2-3959e5b7 | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 2.40 |
 | baf2d7b924cc36b2 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.34 |
 | bba9b5cf5b8da53a | mission.8-a00d1398 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.55 |
 | bcb4847ffee26822 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.17 |
-| be4c6a49c130bd64 | misc.2-23f794d8 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.02 |
+| be4c6a49c130bd64 | misc.2-e1a364fa | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.02 |
 | c0c6c8f06a735fc3 | mission.9-f2fbed50 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 5.17 |
 | c1044fe2068be1d9 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.00 |
-| c107417648557a95 | misc.1-c5c2f91b | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 4.32 |
-| c22d1e15a4099b34 | misc.2-23f794d8 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.20 |
+| c107417648557a95 | misc.1-2e80ebb1 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 4.32 |
+| c22d1e15a4099b34 | misc.2-e1a364fa | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.20 |
 | c2a84478380e094f | mission.9-f2fbed50 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.90 |
-| c3e930dbda17dc9a | misc.1-c5c2f91b | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.66 |
-| c79aa9268995bc81 | misc.2-23f794d8 | char.delphine_moore | furious | wasm en-us+f4 p66 s172 ~angry | 2.25 |
+| c3e930dbda17dc9a | misc.1-2e80ebb1 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.66 |
+| c79aa9268995bc81 | misc.2-e1a364fa | char.delphine_moore | furious | wasm en-us+f4 p66 s172 ~angry | 2.25 |
 | c8546b38784139a1 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | c86ef3ab8ee3b53c | mission.2-3959e5b7 | char.delphine_moore | surprised | wasm en-us+f4 p66 s172 ~startled | 4.20 |
 | c9434e985ecd8311 | mission.5-199b6a1e | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 4.14 |
@@ -386,12 +384,12 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | ca1ea182d4358f73 | mission.1-fb4ae8d7 | char.delphine_moore | noticing | wasm en-us+f4 p66 s172 ~dry | 4.82 |
 | ca59d25bd06ca24e | mission.7-2c7feb91 | char.delphine_moore | tired | wasm en-us+f4 p66 s172 | 5.48 |
 | cac5de059ab77360 | mission.9-f2fbed50 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.42 |
-| cb84f19b208eac9e | misc.2-23f794d8 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.18 |
+| cb84f19b208eac9e | misc.2-e1a364fa | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.18 |
 | ccc311040a346921 | scenes.4-45636150 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.99 |
 | d0c15d199a29e932 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | d26adc1de768aec2 | mission.8-a00d1398 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 6.44 |
 | d68e10a212e3d9c9 | mission.1-fb4ae8d7 | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 2.82 |
-| d88c8f5afa699ae7 | misc.2-23f794d8 | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.16 |
+| d88c8f5afa699ae7 | misc.2-e1a364fa | char.delphine_moore | wry | wasm en-us+f4 p66 s172 | 3.16 |
 | da80ba272d19acfa | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | db099b540bf1f665 | mission.5-199b6a1e | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 3.82 |
 | dbfd0abc1d89e8af | misc.0-a3eb058d | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.00 |
@@ -401,25 +399,25 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | dfc16aa23bd55405 | mission.7-2c7feb91 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 | 6.09 |
 | dfded45f23faf860 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.90 |
 | e111ff86a322d6b1 | scenes.4-45636150 | char.delphine_moore | steady | wasm en-us+f4 p66 s172 ~dry | 4.97 |
-| e6d9acd1d6ad968a | misc.2-23f794d8 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 1.80 |
+| e6d9acd1d6ad968a | misc.2-e1a364fa | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 1.80 |
 | e6e757110989b136 | barks.16-8e537dad | char.delphine_moore | warm | wasm en-us+f4 p66 s172 +dir | 4.65 |
 | e6fbc845ea6217c2 | mission.3-d1891fef | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.13 |
 | e73df1a2c8bf62cf | scenes.1-e296d99f | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 5.66 |
 | e7415fb46f0a747d | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.70 |
 | e839e317b3e148e2 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.53 |
 | e9abba31a6197bc6 | mission.10-e0b1163f | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 2.51 |
-| ea02cf62688120b5 | misc.1-c5c2f91b | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.74 |
+| ea02cf62688120b5 | misc.1-2e80ebb1 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 3.74 |
 | ea1c7d680f4ecb11 | mission.8-a00d1398 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 5.22 |
 | ec733651082ae818 | misc.0-a3eb058d | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 4.33 |
 | ec8912267b217b03 | scenes.5-9cb456a1 | char.delphine_moore | inner | wasm en-us+f4 p66 s172 | 4.59 |
 | ed49175e7b23baaf | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | edeeb9e84de2f43b | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
-| eeb9f7c98e6097c8 | misc.2-23f794d8 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.66 |
+| eeb9f7c98e6097c8 | misc.2-e1a364fa | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.66 |
 | eef5d2987019c4b9 | scenes.1-e296d99f | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.49 |
 | efb468bdaef1ef5e | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.79 |
-| efde5d12f84a0c5d | misc.1-c5c2f91b | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.69 |
-| f0367de5b51448ca | misc.2-23f794d8 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.41 |
-| f07f273ff6316e06 | misc.1-c5c2f91b | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.25 |
+| efde5d12f84a0c5d | misc.1-2e80ebb1 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 3.69 |
+| f0367de5b51448ca | misc.2-e1a364fa | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 2.41 |
+| f07f273ff6316e06 | misc.1-2e80ebb1 | char.delphine_moore | cold | wasm en-us+f4 p66 s172 | 4.25 |
 | f080fe1e4e178b7f | mission.3-d1891fef | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 5.56 |
 | f084337acc8f77fb | mission.6-b9149fa5 | char.delphine_moore | decisive | wasm en-us+f4 p66 s172 ~serious | 4.60 |
 | f19c4663e48603b6 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 1.00 |
@@ -430,13 +428,13 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | f66e1ffb3c830d16 | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | f74b5fe5b99ae31e | route.0-b96b6c70 | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 0.80 |
 | f95e7224f368331b | misc.0-a3eb058d | char.delphine_moore | breathless | wasm en-us+f4 p66 s172 ~urgent | 2.30 |
-| f99722460ed35a35 | misc.1-c5c2f91b | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.42 |
+| f99722460ed35a35 | misc.1-2e80ebb1 | char.delphine_moore | cool | wasm en-us+f4 p66 s172 | 3.42 |
 | f9bff7340c5b519d | mission.9-f2fbed50 | char.delphine_moore | quiet | wasm en-us+f4 p66 s172 beat1,0 | 1.50 |
 | f9e62a84373897f9 | scenes.1-e296d99f | char.delphine_moore | warm | wasm en-us+f4 p66 s172 | 3.61 |
-| fa4a77a67732bae5 | misc.2-23f794d8 | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.05 |
+| fa4a77a67732bae5 | misc.2-e1a364fa | char.delphine_moore | vexed | wasm en-us+f4 p66 s172 | 2.05 |
 | fb2ee6f38d530c22 | mission.2-3959e5b7 | char.delphine_moore | dry | wasm en-us+f4 p66 s172 | 4.22 |
 | fe64e4ceb4f294b5 | mission.5-199b6a1e | char.delphine_moore | brisk | wasm en-us+f4 p66 s172 | 4.25 |
-| ff7767971a739bf4 | misc.2-23f794d8 | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 2.93 |
+| ff7767971a739bf4 | misc.2-e1a364fa | char.delphine_moore | focused | wasm en-us+f4 p66 s172 ~dry | 2.93 |
 | 05ebec6a76de2d99 | route.0-b96b6c70 | char.delroy_tate | easy | wasm en-us+m4 p40 s168 | 0.96 |
 | 08c6f0b703f76e34 | route.0-b96b6c70 | char.delroy_tate | easy | wasm en-us+m4 p40 s168 | 0.84 |
 | 093fe130ac1fcd7d | mission.6-b9149fa5 | char.delroy_tate | wry | wasm en-us+m4 p40 s168 | 5.94 |
@@ -536,7 +534,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 40c5a2af55300f90 | mission.3-d1891fef | char.earl_poole | slow | wasm en-us+klatt3 p28 s149 ~serious | 5.98 |
 | 5d78766d9e012bd2 | mission.3-d1891fef | char.earl_poole | slow | wasm en-us+klatt3 p28 s149 ~serious | 5.15 |
 | 6c5fd4adcaaa9704 | mission.2-3959e5b7 | char.earl_poole | slow | wasm en-us+klatt3 p28 s149 ~serious | 5.75 |
-| 80edeb25ad6e4fe8 | misc.2-23f794d8 | char.earl_poole | calm | wasm en-us+klatt3 p28 s149 ~dry | 3.48 |
+| 80edeb25ad6e4fe8 | misc.2-e1a364fa | char.earl_poole | calm | wasm en-us+klatt3 p28 s149 ~dry | 3.48 |
 | 81961bb93f9552a0 | scenes.5-9cb456a1 | char.earl_poole | slow | wasm en-us+klatt3 p28 s149 ~serious | 3.94 |
 | 97aec5752d6f1306 | mission.3-d1891fef | char.earl_poole | slow | wasm en-us+klatt3 p28 s149 ~serious | 4.44 |
 | 9a0ce8345847a54d | mission.3-d1891fef | char.earl_poole | slow | wasm en-us+klatt3 p28 s149 ~serious | 5.99 |
@@ -557,7 +555,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 65d6a997f2c553f0 | scenes.5-9cb456a1 | char.eleni_varelas | dry | wasm en-us+klatt4 p54 s154 | 5.33 |
 | 6fc9f6ff7a1a9a50 | mission.5-199b6a1e | char.eleni_varelas | dry | wasm en-us+klatt4 p54 s154 | 4.20 |
 | 814531c979601668 | scenes.3-eac4bfb4 | char.eleni_varelas | dry | wasm en-us+klatt4 p54 s154 | 3.64 |
-| 91bb78fc978dc277 | misc.1-c5c2f91b | char.eleni_varelas | low | wasm en-us+klatt4 p54 s154 | 3.92 |
+| 91bb78fc978dc277 | misc.1-2e80ebb1 | char.eleni_varelas | low | wasm en-us+klatt4 p54 s154 | 3.92 |
 | a2d3b869bdf50dd4 | mission.9-f2fbed50 | char.eleni_varelas | dry | wasm en-us+klatt4 p54 s154 | 4.99 |
 | ac458f5af71a0bab | mission.4-ceda71b2 | char.eleni_varelas | cold | wasm en-us+klatt4 p54 s154 | 4.33 |
 | aff43f19fd85a68c | mission.9-f2fbed50 | char.eleni_varelas | softening | wasm en-us+klatt4 p54 s154 ~soft | 3.89 |
@@ -605,23 +603,23 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 49544f882e51e455 | tails.2-ee45628e | char.ida_lorne | dry | wasm en-us+f4 p55 s152 | 5.94 |
 | 6149c53000dec91f | tails.2-ee45628e | char.ida_lorne | softer | wasm en-us+f4 p55 s152 ~soft | 7.03 |
 | f2d95066effeb339 | tails.2-ee45628e | char.ida_lorne | sharp | wasm en-us+f4 p55 s152 ~crisp | 4.82 |
-| 04ce25742cf99115 | misc.2-23f794d8 | char.ignatz_hallisey | offended | wasm en-us+klatt p23 s141 | 2.96 |
+| 04ce25742cf99115 | misc.2-e1a364fa | char.ignatz_hallisey | offended | wasm en-us+klatt p23 s141 | 2.96 |
 | 0948a8c704794d0e | scenes.5-9cb456a1 | char.ignatz_hallisey | moved | wasm en-us+klatt p23 s141 ~sad | 9.39 |
-| 21db715d26c84172 | misc.2-23f794d8 | char.ignatz_hallisey | pained | wasm en-us+klatt p23 s141 ~weary | 2.25 |
+| 21db715d26c84172 | misc.2-e1a364fa | char.ignatz_hallisey | pained | wasm en-us+klatt p23 s141 ~weary | 2.25 |
 | 35a7011197af0318 | scenes.5-9cb456a1 | char.ignatz_hallisey | wistful | wasm en-us+klatt p23 s141 ~sad | 8.09 |
-| 527a8481ab8c99ca | misc.2-23f794d8 | char.ignatz_hallisey | hushed | wasm en-us+klatt p23 s141 | 3.53 |
-| 52a506128451f577 | misc.2-23f794d8 | char.ignatz_hallisey | urgent | wasm en-us+klatt p23 s141 | 3.46 |
+| 527a8481ab8c99ca | misc.2-e1a364fa | char.ignatz_hallisey | hushed | wasm en-us+klatt p23 s141 | 3.53 |
+| 52a506128451f577 | misc.2-e1a364fa | char.ignatz_hallisey | urgent | wasm en-us+klatt p23 s141 | 3.46 |
 | 857b14f577fc10d6 | scenes.4-45636150 | char.ignatz_hallisey | wry | wasm en-us+klatt p23 s141 | 4.68 |
 | 88609623ef57e044 | scenes.4-45636150 | char.ignatz_hallisey | tender | wasm en-us+klatt p23 s141 ~soft | 6.22 |
-| 95716e5f75b4635e | misc.2-23f794d8 | char.ignatz_hallisey | coaching | wasm en-us+klatt p23 s141 | 3.96 |
+| 95716e5f75b4635e | misc.2-e1a364fa | char.ignatz_hallisey | coaching | wasm en-us+klatt p23 s141 | 3.96 |
 | 990a7ec521634e98 | scenes.5-9cb456a1 | char.ignatz_hallisey | triumphant | wasm en-us+klatt p23 s141 ~cheerful | 6.61 |
-| b5c2e44ae80cf92d | misc.2-23f794d8 | char.ignatz_hallisey | urgent | wasm en-us+klatt p23 s141 | 3.57 |
-| bce72cf4c2a9f809 | misc.2-23f794d8 | char.ignatz_hallisey | hopeful | wasm en-us+klatt p23 s141 ~soft | 4.05 |
+| b5c2e44ae80cf92d | misc.1-2e80ebb1 | char.ignatz_hallisey | urgent | wasm en-us+klatt p23 s141 | 3.57 |
+| bce72cf4c2a9f809 | misc.2-e1a364fa | char.ignatz_hallisey | hopeful | wasm en-us+klatt p23 s141 ~soft | 4.05 |
 | bf2b1647d8458bb2 | scenes.5-9cb456a1 | char.ignatz_hallisey | conspiratorial | wasm en-us+klatt p23 s141 ~quiet | 6.27 |
-| c698aa12a16b3dd3 | misc.2-23f794d8 | char.ignatz_hallisey | pained | wasm en-us+klatt p23 s141 ~weary | 3.31 |
+| c698aa12a16b3dd3 | misc.2-e1a364fa | char.ignatz_hallisey | pained | wasm en-us+klatt p23 s141 ~weary | 3.31 |
 | c6bf8f243eaf7f87 | scenes.4-45636150 | char.ignatz_hallisey | warm | wasm en-us+klatt p23 s141 | 7.31 |
 | d7fe5c97528a4e1c | scenes.5-9cb456a1 | char.ignatz_hallisey | warm | wasm en-us+klatt p23 s141 | 4.63 |
-| d87a6bc51bf189be | misc.2-23f794d8 | char.ignatz_hallisey | anguished | wasm en-us+klatt p23 s141 | 2.86 |
+| d87a6bc51bf189be | misc.2-e1a364fa | char.ignatz_hallisey | anguished | wasm en-us+klatt p23 s141 | 2.86 |
 | dc0290e01d256213 | scenes.5-9cb456a1 | char.ignatz_hallisey | proud | wasm en-us+klatt p23 s141 | 7.29 |
 | 53adecd66f5ac7dd | mission.8-a00d1398 | char.inez_rivera | urgent | wasm en-us+klatt4 p60 s164 | 4.09 |
 | 601e215c74b8dd3d | mission.8-a00d1398 | char.inez_rivera | firm | wasm en-us+klatt4 p60 s164 ~serious | 4.23 |
@@ -634,8 +632,8 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 4d1547770048532a | mission.2-3959e5b7 | char.jimmy_brannock | angry | wasm en-us+m1 p35 s163 | 1.72 |
 | 6493813047c80f57 | mission.5-199b6a1e | char.jimmy_brannock | flat | wasm en-us+m1 p35 s163 | 4.82 |
 | 66cffb68bb0006fb | mission.2-3959e5b7 | char.jimmy_brannock | angry | wasm en-us+m1 p35 s163 | 3.00 |
-| 6c55a354437d5fb1 | misc.1-c5c2f91b | char.jimmy_brannock | tired | wasm en-us+m1 p35 s163 | 2.53 |
-| 8680c9a65d3197b7 | misc.1-c5c2f91b | char.jimmy_brannock | flat | wasm en-us+m1 p35 s163 | 2.57 |
+| 6c55a354437d5fb1 | misc.1-2e80ebb1 | char.jimmy_brannock | tired | wasm en-us+m1 p35 s163 | 2.53 |
+| 8680c9a65d3197b7 | misc.1-2e80ebb1 | char.jimmy_brannock | flat | wasm en-us+m1 p35 s163 | 2.57 |
 | 938acce9c7e66614 | mission.8-a00d1398 | char.jimmy_brannock | flat | wasm en-us+m1 p35 s163 | 1.13 |
 | 9480bcbe5fec55af | mission.1-fb4ae8d7 | char.jimmy_brannock | flat | wasm en-us+m1 p35 s163 | 4.00 |
 | 961c6ca50e0c716c | mission.1-fb4ae8d7 | char.jimmy_brannock | amused | wasm en-us+m1 p35 s163 ~friendly | 4.36 |
@@ -644,7 +642,6 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | cb48f44cda7dd787 | mission.1-fb4ae8d7 | char.jimmy_brannock | flat | wasm en-us+m1 p35 s163 | 5.37 |
 | da501f08e6cac965 | misc.0-a3eb058d | char.jimmy_brannock | flat | wasm en-us+m1 p35 s163 | 3.21 |
 | de2773ac251582d1 | mission.2-3959e5b7 | char.jimmy_brannock | angry | wasm en-us+m1 p35 s163 | 3.83 |
-| f1ede940199c156d | misc.1-c5c2f91b | char.jimmy_brannock | flat | wasm en-us+m1 p35 s163 | 2.08 |
 | 05377afa936e92f5 | mission.9-f2fbed50 | char.jung_ho_baek | dry | wasm en-us+m4 p40 s168 | 5.10 |
 | 07a248c245051a79 | scenes.0-8b2c0794 | char.jung_ho_baek | dry | wasm en-us+m4 p40 s168 | 4.31 |
 | 0a10895cca90e4a7 | mission.1-fb4ae8d7 | char.jung_ho_baek | cold | wasm en-us+m4 p40 s168 | 4.94 |
@@ -664,13 +661,13 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | f65c91230cf7b436 | mission.9-f2fbed50 | char.jung_ho_baek | dry | wasm en-us+m4 p40 s168 | 3.09 |
 | 1ffea52f8429672c | mission.9-f2fbed50 | char.lonnie_gage | smug | wasm en-us+klatt3 p45 s175 | 3.83 |
 | 2e91a2a9ec3bae8c | mission.1-fb4ae8d7 | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 4.21 |
-| 47c38e7863582ed7 | misc.1-c5c2f91b | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 3.10 |
+| 47c38e7863582ed7 | misc.1-2e80ebb1 | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 3.10 |
 | 530e405c6f968a8f | misc.0-a3eb058d | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 2.63 |
 | 813967d6d59571f3 | mission.1-fb4ae8d7 | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 4.00 |
 | ad0e41932a65e752 | mission.2-3959e5b7 | char.lonnie_gage | offscreen | wasm en-us+klatt3 p45 s175 ~angry | 3.18 |
-| cb3d346e3b3c2dfb | misc.2-23f794d8 | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 2.55 |
+| cb3d346e3b3c2dfb | misc.2-e1a364fa | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 2.55 |
 | d1cc55db29f86bce | mission.2-3959e5b7 | char.lonnie_gage | alarmed | wasm en-us+klatt3 p45 s175 | 2.06 |
-| d9bb23b195449178 | misc.1-c5c2f91b | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 2.54 |
+| d9bb23b195449178 | misc.1-2e80ebb1 | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 2.54 |
 | e6e1f228f9f1d4b5 | misc.0-a3eb058d | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 2.96 |
 | f1a3411674e3ee03 | mission.2-3959e5b7 | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 2.92 |
 | fa229e7914de102e | mission.3-d1891fef | char.lonnie_gage | smooth | wasm en-us+klatt3 p45 s175 ~charming | 4.11 |
@@ -739,18 +736,18 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 462ae784cca54bb3 | scenes.5-9cb456a1 | char.myrna_pelletier | pleased | wasm en-us+f1 p56 s155 ~warm | 6.58 |
 | 8e670833bb3d88a2 | scenes.5-9cb456a1 | char.myrna_pelletier | dry | wasm en-us+f1 p56 s155 | 5.38 |
 | e3c345881ee6e715 | scenes.5-9cb456a1 | char.myrna_pelletier | indignant | wasm en-us+f1 p56 s155 ~annoyed | 3.32 |
-| 013c322f690476d6 | misc.2-23f794d8 | char.nick_varelas | wry | wasm en-us+m7 p30 s152 | 4.02 |
-| 0304a4a624875d23 | misc.1-c5c2f91b | char.nick_varelas | rattled | wasm en-us+m7 p30 s152 | 4.04 |
+| 013c322f690476d6 | misc.2-e1a364fa | char.nick_varelas | wry | wasm en-us+m7 p30 s152 | 4.02 |
+| 0304a4a624875d23 | misc.1-2e80ebb1 | char.nick_varelas | rattled | wasm en-us+m7 p30 s152 | 4.04 |
 | 031570a086f8822d | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.90 |
 | 031fa5d7deba01d6 | mission.7-2c7feb91 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 5.41 |
 | 050493a3dfafacc2 | mission.8-a00d1398 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 5.82 |
-| 0533e71d95ae0994 | misc.2-23f794d8 | char.nick_varelas | tense | wasm en-us+m7 p30 s152 +respell1 ~worried | 3.96 |
+| 0533e71d95ae0994 | misc.2-e1a364fa | char.nick_varelas | tense | wasm en-us+m7 p30 s152 +respell1 ~worried | 3.96 |
 | 053b5041b7362024 | mission.6-b9149fa5 | char.nick_varelas | smooth | wasm en-us+m7 p30 s152 +respell1 ~charming | 4.33 |
 | 05d420783ecd2d4b | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 2.30 |
 | 065a691c7080b9d5 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.85 |
 | 0807f0520c8aaa39 | scenes.0-8b2c0794 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.90 |
 | 0c5727b4194c90cf | mission.4-ceda71b2 | char.nick_varelas | alarmed | wasm en-us+m7 p30 s152 | 3.37 |
-| 0db086488b3eb179 | misc.2-23f794d8 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 3.03 |
+| 0db086488b3eb179 | misc.2-e1a364fa | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 3.03 |
 | 0e147ac55957e51e | mission.9-f2fbed50 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 6.70 |
 | 0f4c4b5a824e0541 | tails.2-ee45628e | char.nick_varelas | humble | wasm en-us+m7 p30 s152 ~soft | 3.66 |
 | 0f5d0e5ee6068633 | scenes.0-8b2c0794 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 3.05 |
@@ -759,26 +756,26 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 10cb78fd2ee31c4e | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.85 |
 | 118d637d03640794 | mission.7-2c7feb91 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 5.89 |
 | 123fa0e7e0ef3200 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.83 |
-| 12cd95f97fef0c02 | misc.2-23f794d8 | char.nick_varelas | bitter | wasm en-us+m7 p30 s152 ~sad | 3.01 |
+| 12cd95f97fef0c02 | misc.2-e1a364fa | char.nick_varelas | bitter | wasm en-us+m7 p30 s152 ~sad | 3.01 |
 | 135c1d917f562d2c | mission.5-199b6a1e | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 1.06 |
 | 13e7a9a72f577b10 | mission.4-ceda71b2 | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 2.78 |
-| 1603654d7ad87c96 | misc.3-cee64f4f | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 2.47 |
+| 1603654d7ad87c96 | misc.2-e1a364fa | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 2.47 |
 | 175fdeab0968c9fa | mission.5-199b6a1e | char.nick_varelas | honest | wasm en-us+m7 p30 s152 ~serious | 6.32 |
 | 1876c0d7eb60af0e | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.54 |
 | 19ddb442c6636f4d | mission.8-a00d1398 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 6.50 |
 | 1a4b8e455569bad2 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.82 |
 | 1b002afdcd37ca70 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.25 |
-| 1c1ba69c570c99dd | misc.2-23f794d8 | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 2.60 |
+| 1c1ba69c570c99dd | misc.2-e1a364fa | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 2.60 |
 | 1cfa32c03fafa703 | mission.5-199b6a1e | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 5.63 |
 | 1d94914b97c840f6 | scenes.0-8b2c0794 | char.nick_varelas | proud | wasm en-us+m7 p30 s152 | 4.50 |
 | 1dfe2ec9e33f5666 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.84 |
 | 1e014676e0472d47 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.75 |
 | 1eb762e9f6d0cd6a | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.95 |
-| 2012c02c51093779 | misc.1-c5c2f91b | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 4.38 |
+| 2012c02c51093779 | misc.1-2e80ebb1 | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 4.38 |
 | 215cce025585d8c5 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.74 |
 | 22c5ab3b834eebf4 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.86 |
 | 274e5538e7f3f3f3 | mission.4-ceda71b2 | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 5.29 |
-| 27f67561c35c8d04 | misc.2-23f794d8 | char.nick_varelas | focused | wasm en-us+m7 p30 s152 ~dry | 2.03 |
+| 27f67561c35c8d04 | misc.2-e1a364fa | char.nick_varelas | focused | wasm en-us+m7 p30 s152 ~dry | 2.03 |
 | 2b396dc77065919e | mission.4-ceda71b2 | char.nick_varelas | weary | wasm en-us+m7 p30 s152 | 4.42 |
 | 2bd858f85c0010b7 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.83 |
 | 2c481b8936e9c6a4 | mission.5-199b6a1e | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 5.88 |
@@ -792,7 +789,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 3479a1eb31d4b234 | mission.6-b9149fa5 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 6.65 |
 | 34a921b3b4f9b398 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 2.45 |
 | 34ebb98910ae6f7c | mission.8-a00d1398 | char.nick_varelas | honest | wasm en-us+m7 p30 s152 ~serious | 3.86 |
-| 368983abbfdeb056 | misc.1-c5c2f91b | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 4.28 |
+| 368983abbfdeb056 | misc.1-2e80ebb1 | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 4.28 |
 | 37d3e82eb885efad | tails.2-ee45628e | char.nick_varelas | surprised | wasm en-us+m7 p30 s152 ~startled | 2.72 |
 | 390b70f9a3d0c358 | misc.0-a3eb058d | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 3.66 |
 | 396cfd1d584addb6 | scenes.0-8b2c0794 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 6.52 |
@@ -807,7 +804,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 4022dc29dd84cb56 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.84 |
 | 420bf1e4ebf6baa5 | misc.0-a3eb058d | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 4.22 |
 | 4402e6e88fcdda73 | scenes.0-8b2c0794 | char.nick_varelas | awkward | wasm en-us+m7 p30 s152 ~worried | 4.02 |
-| 4491fb1a4d38b9fd | misc.2-23f794d8 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 1.77 |
+| 4491fb1a4d38b9fd | misc.2-e1a364fa | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 1.77 |
 | 44ee01fb3b3c05fa | mission.9-f2fbed50 | char.nick_varelas | wry | wasm en-us+m7 p30 s152 | 4.15 |
 | 462f95088a6a4fd1 | mission.5-199b6a1e | char.nick_varelas | impressed | wasm en-us+m7 p30 s152 ~annoyed | 3.44 |
 | 4754fa2f1039e4d6 | mission.8-a00d1398 | char.nick_varelas | calm | wasm en-us+m7 p30 s152 ~dry | 5.18 |
@@ -817,7 +814,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 48249f6e73f3663b | mission.8-a00d1398 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 4.31 |
 | 4866e77ed6a163d3 | barks.3-4b7ebef1 | char.nick_varelas | panicked | wasm en-us+m7 p30 s152 +dir | 2.55 |
 | 4b69fd083bfdc227 | mission.6-b9149fa5 | char.nick_varelas | unconvincing | wasm en-us+m7 p30 s152 ~dry | 4.66 |
-| 4c1c33d88adbab83 | misc.2-23f794d8 | char.nick_varelas | rattled | wasm en-us+m7 p30 s152 | 4.80 |
+| 4c1c33d88adbab83 | misc.2-e1a364fa | char.nick_varelas | rattled | wasm en-us+m7 p30 s152 | 4.80 |
 | 4d014fbeae6fb97b | tails.2-ee45628e | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 3.87 |
 | 4e0b837484419b1b | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.62 |
 | 4ee8deb9c5979382 | mission.4-ceda71b2 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 2.03 |
@@ -827,7 +824,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 582220b3bce8b3be | mission.4-ceda71b2 | char.nick_varelas | urgent | wasm en-us+m7 p30 s152 | 2.25 |
 | 586cb788eedd5d6b | mission.7-2c7feb91 | char.nick_varelas | proud | wasm en-us+m7 p30 s152 | 4.54 |
 | 589910da0ccf1795 | mission.6-b9149fa5 | char.nick_varelas | sheepish | wasm en-us+m7 p30 s152 ~dry | 3.32 |
-| 5993a8d46748df9b | misc.1-c5c2f91b | char.nick_varelas | rattled | wasm en-us+m7 p30 s152 | 2.13 |
+| 5993a8d46748df9b | misc.1-2e80ebb1 | char.nick_varelas | rattled | wasm en-us+m7 p30 s152 | 2.13 |
 | 59c11635e7965008 | mission.6-b9149fa5 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 6.40 |
 | 5bc5d5bf06605292 | mission.7-2c7feb91 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.22 |
 | 5c5af8e3cd2dab82 | scenes.3-eac4bfb4 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 5.10 |
@@ -843,7 +840,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 6cb7ecbe2a78e361 | scenes.0-8b2c0794 | char.nick_varelas | evasive | wasm en-us+m7 p30 s152 ~quiet | 3.83 |
 | 6cf6b39be91589a6 | scenes.5-9cb456a1 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 1.90 |
 | 6fa7fecab42fd0e3 | scenes.0-8b2c0794 | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 2.87 |
-| 72c4d21965a1ac02 | misc.2-23f794d8 | char.nick_varelas | wry | wasm en-us+m7 p30 s152 | 2.52 |
+| 72c4d21965a1ac02 | misc.2-e1a364fa | char.nick_varelas | wry | wasm en-us+m7 p30 s152 | 2.52 |
 | 730b2f1aae7448c3 | mission.7-2c7feb91 | char.nick_varelas | weary | wasm en-us+m7 p30 s152 | 1.00 |
 | 73fd0249509453f4 | mission.4-ceda71b2 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 4.79 |
 | 76a4192a87e3af01 | mission.9-f2fbed50 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 6.79 |
@@ -851,18 +848,18 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 7948d6832878bbe2 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.12 |
 | 79834381671e06d4 | mission.8-a00d1398 | char.nick_varelas | quiet | wasm en-us+m7 p30 s152 | 5.17 |
 | 7bfae23a940b7bcd | barks.16-8e537dad | char.nick_varelas | miserable | wasm en-us+m7 p30 s152 ~sad +dir | 3.98 |
-| 7cf841aee79c04ad | misc.3-cee64f4f | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 2.07 |
+| 7cf841aee79c04ad | misc.2-e1a364fa | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 2.07 |
 | 7e418e0279364545 | mission.8-a00d1398 | char.nick_varelas | uncertain | wasm en-us+m7 p30 s152 ~worried | 4.07 |
 | 7ffd31bdc9e32bd0 | mission.9-f2fbed50 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.32 |
 | 806c96c68b3a5bed | mission.5-199b6a1e | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 6.59 |
 | 81fbd1d2ebb7c11d | mission.4-ceda71b2 | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 5.65 |
-| 83392e95bcc6c02e | misc.2-23f794d8 | char.nick_varelas | bitter | wasm en-us+m7 p30 s152 ~sad | 2.74 |
+| 83392e95bcc6c02e | misc.2-e1a364fa | char.nick_varelas | bitter | wasm en-us+m7 p30 s152 ~sad | 2.74 |
 | 8557a47e27503d67 | mission.9-f2fbed50 | char.nick_varelas | honest | wasm en-us+m7 p30 s152 ~serious | 5.29 |
 | 860dc2e1d1955aee | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.13 |
 | 88a955eed61474ed | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.09 |
 | 8939eb018e271e02 | mission.8-a00d1398 | char.nick_varelas | ashamed | wasm en-us+m7 p30 s152 ~sad | 2.86 |
 | 8b1c62e6676a2ca5 | barks.16-8e537dad | char.nick_varelas | proud | wasm en-us+m7 p30 s152 +dir | 4.60 |
-| 8be4fa7672a0469f | misc.3-cee64f4f | char.nick_varelas | grim | wasm en-us+m7 p30 s152 ~cold | 2.45 |
+| 8be4fa7672a0469f | misc.2-e1a364fa | char.nick_varelas | grim | wasm en-us+m7 p30 s152 ~cold | 2.45 |
 | 8bfff7d9eaf28cc6 | mission.6-b9149fa5 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 2.03 |
 | 8d345b661333d961 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.93 |
 | 8dd0206a104f8277 | mission.9-f2fbed50 | char.nick_varelas | humble | wasm en-us+m7 p30 s152 ~soft | 4.72 |
@@ -882,10 +879,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | a2519d77556e679c | mission.6-b9149fa5 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 4.19 |
 | a4a33853e4120680 | scenes.0-8b2c0794 | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 5.27 |
 | a5530cb85e87e245 | mission.10-e0b1163f | char.nick_varelas | firm | wasm en-us+m7 p30 s152 ~serious | 4.95 |
-| a66faed69e270f7b | misc.3-cee64f4f | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 4.21 |
+| a66faed69e270f7b | misc.3-23488144 | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 4.21 |
 | a6b95b0dca54c2ea | tails.2-ee45628e | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 3.65 |
 | aa030fd2649d8e67 | mission.4-ceda71b2 | char.nick_varelas | surprised | wasm en-us+m7 p30 s152 ~startled | 3.68 |
-| aabe2c8f704f394e | misc.2-23f794d8 | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 2.98 |
+| aabe2c8f704f394e | misc.2-e1a364fa | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 2.98 |
 | aad10c916a0cd004 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.80 |
 | ade90068a9b4b867 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.74 |
 | b10d3919975addda | mission.4-ceda71b2 | char.nick_varelas | proud | wasm en-us+m7 p30 s152 | 2.74 |
@@ -906,25 +903,25 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | bf150b5cf2c50791 | mission.7-2c7feb91 | char.nick_varelas | proud | wasm en-us+m7 p30 s152 | 1.89 |
 | bf7db7587c0e8467 | scenes.4-45636150 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 7.41 |
 | bfae84f7b34bb4b2 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.18 |
-| c3b14d13292d9748 | misc.3-cee64f4f | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 3.21 |
+| c3b14d13292d9748 | misc.3-23488144 | char.nick_varelas | dry | wasm en-us+m7 p30 s152 | 3.21 |
 | c3bf1f18d9d9c687 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.87 |
-| c420c3b1371010bc | misc.2-23f794d8 | char.nick_varelas | rueful | wasm en-us+m7 p30 s152 +respell1 ~sad | 4.94 |
+| c420c3b1371010bc | misc.2-e1a364fa | char.nick_varelas | rueful | wasm en-us+m7 p30 s152 +respell1 ~sad | 4.94 |
 | c4c85b2db6e79ab4 | mission.5-199b6a1e | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 11.33 |
 | c728e3c08e5582ef | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.93 |
 | c9605aaf7a68fdf8 | mission.4-ceda71b2 | char.nick_varelas | urgent | wasm en-us+m7 p30 s152 | 1.25 |
 | ca77692687579021 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.82 |
-| cb3c62ba942cc91f | misc.2-23f794d8 | char.nick_varelas | rueful | wasm en-us+m7 p30 s152 ~sad | 3.29 |
+| cb3c62ba942cc91f | misc.2-e1a364fa | char.nick_varelas | rueful | wasm en-us+m7 p30 s152 ~sad | 3.29 |
 | cb40049c7ea8f1eb | scenes.4-45636150 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 7.04 |
 | ccdd3a4cb46beec9 | mission.4-ceda71b2 | char.nick_varelas | joking | wasm en-us+m7 p30 s152 ~cheerful | 3.22 |
-| cceb55640df01bb3 | misc.2-23f794d8 | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 2.81 |
+| cceb55640df01bb3 | misc.2-e1a364fa | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 2.81 |
 | ced3362273f04d77 | scenes.5-9cb456a1 | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 4.51 |
 | cef6142b4c225afa | tails.2-ee45628e | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 4.13 |
-| cf90ace1a0d230c2 | misc.2-23f794d8 | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 2.29 |
+| cf90ace1a0d230c2 | misc.2-e1a364fa | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 2.29 |
 | cfd93d5ba1befbce | mission.4-ceda71b2 | char.nick_varelas | startled | wasm en-us+m7 p30 s152 | 3.28 |
 | d2e61575acb5eaf4 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.83 |
-| d32ad701edd41b12 | misc.2-23f794d8 | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 3.17 |
+| d32ad701edd41b12 | misc.2-e1a364fa | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 3.17 |
 | d3b4647bd5bd64ca | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.74 |
-| d3eff88ebb79277d | misc.2-23f794d8 | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 1.97 |
+| d3eff88ebb79277d | misc.2-e1a364fa | char.nick_varelas | tense | wasm en-us+m7 p30 s152 ~worried | 1.97 |
 | d49ad2b020de5c43 | mission.10-e0b1163f | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 5.76 |
 | d4a04456d3e95201 | barks.16-8e537dad | char.nick_varelas | dry | wasm en-us+m7 p30 s152 +dir | 4.11 |
 | d4fc318df39ac872 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.98 |
@@ -933,18 +930,18 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | d6b0b5f026450519 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.77 |
 | d6dff17a425f1fc7 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.81 |
 | d71133f5078d1f9c | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 1.21 |
-| dab20579729d7386 | misc.2-23f794d8 | char.nick_varelas | rueful | wasm en-us+m7 p30 s152 ~sad | 4.28 |
-| ddf27ed6c84d5c9f | misc.1-c5c2f91b | char.nick_varelas | grim | wasm en-us+m7 p30 s152 ~cold | 5.00 |
+| dab20579729d7386 | misc.2-e1a364fa | char.nick_varelas | rueful | wasm en-us+m7 p30 s152 ~sad | 4.28 |
+| ddf27ed6c84d5c9f | misc.1-2e80ebb1 | char.nick_varelas | grim | wasm en-us+m7 p30 s152 ~cold | 5.00 |
 | df7f25d2260c80f3 | mission.6-b9149fa5 | char.nick_varelas | puzzled | wasm en-us+m7 p30 s152 ~worried | 1.64 |
 | e09683b3a3617fd4 | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.77 |
 | e201cf0de64ccb06 | mission.5-199b6a1e | char.nick_varelas | quiet | wasm en-us+m7 p30 s152 | 1.96 |
 | e3f7dd8d217fc7aa | tails.1-bfc33402 | char.nick_varelas | expansive | wasm en-us+m7 p30 s152 ~cheerful | 0.85 |
 | e480d322baae2f71 | mission.4-ceda71b2 | char.nick_varelas | cold | wasm en-us+m7 p30 s152 | 4.63 |
 | e4bd90242052ea65 | scenes.0-8b2c0794 | char.nick_varelas | inner | wasm en-us+m7 p30 s152 | 6.14 |
-| e4e37555dcf2aca6 | misc.2-23f794d8 | char.nick_varelas | grim | wasm en-us+m7 p30 s152 ~cold | 4.41 |
+| e4e37555dcf2aca6 | misc.2-e1a364fa | char.nick_varelas | grim | wasm en-us+m7 p30 s152 ~cold | 4.41 |
 | e584e56bd4c89f32 | mission.5-199b6a1e | char.nick_varelas | tired | wasm en-us+m7 p30 s152 | 1.84 |
 | e6a53c4f39cdd0aa | mission.5-199b6a1e | char.nick_varelas | evasive | wasm en-us+m7 p30 s152 ~quiet | 3.99 |
-| e8e214f028f15bdd | misc.2-23f794d8 | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 2.75 |
+| e8e214f028f15bdd | misc.2-e1a364fa | char.nick_varelas | flat | wasm en-us+m7 p30 s152 | 2.75 |
 | e9556ed94e033af6 | mission.4-ceda71b2 | char.nick_varelas | warm | wasm en-us+m7 p30 s152 | 4.90 |
 | e9d206eaf6bfa5e1 | tails.2-ee45628e | char.nick_varelas | charming | wasm en-us+m7 p30 s152 | 5.33 |
 | ea77079ad44b1443 | mission.7-2c7feb91 | char.nick_varelas | low | wasm en-us+m7 p30 s152 | 6.35 |
@@ -1042,7 +1039,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | a5dbe7704cbf74cb | mission.5-199b6a1e | char.odessa_pruitt | urgent | wasm en-us+f2 p49 s144 | 6.23 |
 | a6998eb790de0938 | mission.6-b9149fa5 | char.odessa_pruitt | quiet | wasm en-us+f2 p49 s144 | 5.43 |
 | a6fc88cc1c5f8f1f | mission.8-a00d1398 | char.odessa_pruitt | steady | wasm en-us+f2 p49 s144 ~dry | 5.34 |
-| aa8a464d1f1d03c4 | misc.3-cee64f4f | char.odessa_pruitt | neutral | wasm en-us+f2 p49 s144 | 4.04 |
+| aa8a464d1f1d03c4 | misc.3-23488144 | char.odessa_pruitt | neutral | wasm en-us+f2 p49 s144 | 4.04 |
 | b0571f2e2ced5af1 | tails.1-bfc33402 | char.odessa_pruitt | steady | wasm en-us+f2 p49 s144 ~dry | 1.10 |
 | b67f9b193f150118 | tails.1-bfc33402 | char.odessa_pruitt | dry | wasm en-us+f2 p49 s144 | 0.90 |
 | b79422db86bf3286 | tails.1-bfc33402 | char.odessa_pruitt | steady | wasm en-us+f2 p49 s144 ~dry | 1.10 |
@@ -1072,7 +1069,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | e49849f621e3854d | tails.1-bfc33402 | char.odessa_pruitt | steady | wasm en-us+f2 p49 s144 ~dry | 0.70 |
 | eef24c37adc251c2 | mission.9-f2fbed50 | char.odessa_pruitt | cold | wasm en-us+f2 p49 s144 | 4.18 |
 | f08b671881accdef | tails.1-bfc33402 | char.odessa_pruitt | steady | wasm en-us+f2 p49 s144 ~dry | 1.00 |
-| f147774804067593 | misc.2-23f794d8 | char.odessa_pruitt | fierce | wasm en-us+f2 p49 s144 | 4.06 |
+| f147774804067593 | misc.2-e1a364fa | char.odessa_pruitt | fierce | wasm en-us+f2 p49 s144 | 4.06 |
 | f1be13844f356fdf | tails.1-bfc33402 | char.odessa_pruitt | steady | wasm en-us+f2 p49 s144 ~dry | 1.08 |
 | f2a5d9c89ab70093 | mission.9-f2fbed50 | char.odessa_pruitt | dry | wasm en-us+f2 p49 s144 | 3.28 |
 | f5883d041082b45b | tails.1-bfc33402 | char.odessa_pruitt | steady | wasm en-us+f2 p49 s144 ~dry | 1.00 |
@@ -1140,8 +1137,8 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 1d7e74f2b9765357 | scenes.5-9cb456a1 | char.rizo_147 | moved | wasm en-us+m3 p39 s168 ~sad | 6.14 |
 | 3487a765d61c62c6 | scenes.5-9cb456a1 | char.rizo_147 | intense | wasm en-us+m3 p39 s168 ~serious | 4.47 |
 | 39eb965f8f9265e6 | scenes.5-9cb456a1 | char.rizo_147 | intense | wasm en-us+m3 p39 s168 ~serious | 4.34 |
-| 6f46e425ae413bba | misc.2-23f794d8 | char.rizo_147 | crushed | wasm en-us+m3 p39 s168 | 2.78 |
-| 708cd4e3cbabc1bc | misc.2-23f794d8 | char.rizo_147 | excited | wasm en-us+m3 p39 s168 ~urgent | 3.31 |
+| 6f46e425ae413bba | misc.2-e1a364fa | char.rizo_147 | crushed | wasm en-us+m3 p39 s168 | 2.78 |
+| 708cd4e3cbabc1bc | misc.2-e1a364fa | char.rizo_147 | excited | wasm en-us+m3 p39 s168 ~urgent | 3.31 |
 | 04bcee79747ee4d8 | mission.7-2c7feb91 | char.ruth_calloway | whisper | wasm en-us+klatt4 p68 s174 ~whisper | 5.30 |
 | 079ae2c23dad5b6d | mission.7-2c7feb91 | char.ruth_calloway | crisp | wasm en-us+klatt4 p68 s174 | 5.02 |
 | 14fabbd906dfbdce | mission.3-d1891fef | char.ruth_calloway | crisp | wasm en-us+klatt4 p68 s174 | 3.76 |
@@ -1184,8 +1181,8 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 03693420d7281e15 | mission.0-3529b18d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.30 |
 | 0481bf494205797a | mission.0-3529b18d | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 3.72 |
 | 04b43e58b8bed215 | mission.10-e0b1163f | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 2.17 |
-| 04f480515c0ea332 | misc.1-c5c2f91b | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.35 |
-| 05770179b72f6b5a | misc.3-cee64f4f | char.teddy_arce | wry | wasm en-us+m2 p44 s168 | 2.10 |
+| 04f480515c0ea332 | misc.1-2e80ebb1 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.35 |
+| 05770179b72f6b5a | misc.3-23488144 | char.teddy_arce | wry | wasm en-us+m2 p44 s168 | 2.10 |
 | 06ead6d05708a1b3 | scenes.0-8b2c0794 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.71 |
 | 08245e4e884e5fa3 | mission.0-3529b18d | char.teddy_arce | gentle | wasm en-us+m2 p44 s168 ~soft | 4.86 |
 | 093ff0d6163a6311 | scenes.5-9cb456a1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.77 |
@@ -1209,67 +1206,67 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 157220c4df4cc31f | mission.0-3529b18d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.94 |
 | 159f09b2ae1e1497 | mission.10-e0b1163f | char.teddy_arce | decided | wasm en-us+m2 p44 s168 ~serious | 4.77 |
 | 15b9ab467405c37b | mission.0-3529b18d | char.teddy_arce | warm | wasm en-us+m2 p44 s168 +es runs | 1.86 |
-| 15d11ce0aaaefe8d | misc.1-c5c2f91b | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 3.38 |
-| 178d9be781110724 | misc.1-c5c2f91b | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 4.23 |
+| 15d11ce0aaaefe8d | misc.1-2e80ebb1 | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 3.38 |
+| 178d9be781110724 | misc.1-2e80ebb1 | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 4.23 |
 | 1817adfe8fc51b9f | mission.6-b9149fa5 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.19 |
 | 197274c8a43c3d33 | mission.10-e0b1163f | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.53 |
 | 1a70d7452d0f1248 | mission.7-2c7feb91 | char.teddy_arce | moved | wasm en-us+m2 p44 s168 ~sad | 1.61 |
 | 1aa32d83cce8c136 | scenes.6-31ee33c3 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.45 |
-| 1c728a0367fee920 | misc.3-cee64f4f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.69 |
+| 1c728a0367fee920 | misc.3-23488144 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.69 |
 | 1cd0a9d876b1aeff | scenes.0-8b2c0794 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 4.39 |
-| 1cf5b3f96ce20200 | misc.3-cee64f4f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.31 |
+| 1cf5b3f96ce20200 | misc.3-23488144 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.31 |
 | 1d4a6aaf24c959e8 | barks.16-8e537dad | char.teddy_arce | miserable | wasm en-us+m2 p44 s168 ~sad +dir | 5.79 |
-| 1ec15b20f3e701a1 | misc.3-cee64f4f | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.00 |
+| 1ec15b20f3e701a1 | misc.3-23488144 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.00 |
 | 1ee449074ff64658 | mission.10-e0b1163f | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.42 |
-| 1ee9410740dd4d8a | misc.3-cee64f4f | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.58 |
+| 1ee9410740dd4d8a | misc.3-23488144 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.58 |
 | 200d687189c26420 | mission.10-e0b1163f | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.00 |
 | 21411719fb1d517a | mission.5-199b6a1e | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.81 |
-| 216ae325d758adf0 | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.50 |
+| 216ae325d758adf0 | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.50 |
 | 227e5a8158e4fe46 | mission.2-3959e5b7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.32 |
-| 2374416b2c793fd0 | misc.2-23f794d8 | char.teddy_arce | firm | wasm en-us+m2 p44 s168 ~serious | 4.06 |
+| 2374416b2c793fd0 | misc.2-e1a364fa | char.teddy_arce | firm | wasm en-us+m2 p44 s168 ~serious | 4.06 |
 | 23bbba933c56f964 | mission.0-3529b18d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.41 |
 | 2537a2683de6da81 | mission.8-a00d1398 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 5.72 |
-| 2658712feedbedbc | misc.2-23f794d8 | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 3.87 |
+| 2658712feedbedbc | misc.2-e1a364fa | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 3.87 |
 | 2705eba3e3ca0fae | mission.0-3529b18d | char.teddy_arce | probing | wasm en-us+m2 p44 s168 ~dry | 2.35 |
 | 276425b41823ba25 | scenes.0-8b2c0794 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.60 |
 | 27bff2e3e40fa830 | mission.6-b9149fa5 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 2.50 |
 | 28e87e7f04cb177c | mission.3-d1891fef | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 0.80 |
-| 29dd6851ba4c4744 | misc.1-c5c2f91b | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 3.63 |
-| 2a2856eba1c87616 | misc.3-cee64f4f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.36 |
+| 29dd6851ba4c4744 | misc.1-2e80ebb1 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 3.63 |
+| 2a2856eba1c87616 | misc.3-23488144 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.36 |
 | 2b87b08aee13f7fd | scenes.4-45636150 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.20 |
 | 2c5d3bbcea5f7611 | scenes.4-45636150 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 2.08 |
 | 2db049f26a8afe0b | mission.9-f2fbed50 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 5.47 |
 | 2dcefedf22eb87ca | mission.8-a00d1398 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.51 |
 | 2e4fa19d217f327c | mission.1-fb4ae8d7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.60 |
 | 2e76ebd9f3b1e976 | mission.6-b9149fa5 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.91 |
-| 2e7cfa7d8a78cb68 | misc.1-c5c2f91b | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 2.67 |
+| 2e7cfa7d8a78cb68 | misc.1-2e80ebb1 | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 2.67 |
 | 2efd4ab57dc0e4e8 | mission.3-d1891fef | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.10 |
 | 30f314b34eef095c | mission.0-3529b18d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.73 |
 | 31a8efe7694c3848 | mission.4-ceda71b2 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.99 |
-| 3337a6ab6817fd08 | misc.1-c5c2f91b | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.14 |
-| 33e8a20f9e2b6d44 | misc.1-c5c2f91b | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.80 |
+| 3337a6ab6817fd08 | misc.1-2e80ebb1 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.14 |
+| 33e8a20f9e2b6d44 | misc.1-2e80ebb1 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.80 |
 | 34ab8deeeb62d2c5 | mission.7-2c7feb91 | char.teddy_arce | decisive | wasm en-us+m2 p44 s168 ~serious | 4.72 |
 | 34cae3d72ff1ab7e | mission.5-199b6a1e | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.42 |
 | 35d85d646c4a0047 | barks.3-4b7ebef1 | char.teddy_arce | hollow | wasm en-us+m2 p44 s168 ~sad +dir | 4.96 |
 | 3653c0d002f99c83 | barks.16-8e537dad | char.teddy_arce | tired | wasm en-us+m2 p44 s168 +dir | 4.65 |
-| 370e79fddd53c27e | misc.3-cee64f4f | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 1.90 |
+| 370e79fddd53c27e | misc.3-23488144 | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 1.90 |
 | 3aa2fbcf902487e8 | mission.0-3529b18d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.07 |
 | 3b3aaf47c9bb943e | mission.6-b9149fa5 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.02 |
 | 3fa0509c9b404db9 | scenes.0-8b2c0794 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.00 |
 | 41691a46cba04dd7 | mission.0-3529b18d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.61 |
-| 418f1dbb84440dba | misc.1-c5c2f91b | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 3.52 |
-| 4194c631517b3ffc | misc.1-c5c2f91b | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 3.80 |
+| 418f1dbb84440dba | misc.1-2e80ebb1 | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 3.52 |
+| 4194c631517b3ffc | misc.1-2e80ebb1 | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 3.80 |
 | 420e95a58cad177c | mission.9-f2fbed50 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.09 |
 | 44ce0e349dd27471 | mission.6-b9149fa5 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.46 |
-| 45b3ab5858c427cb | misc.2-23f794d8 | char.teddy_arce | embarrassed | wasm en-us+m2 p44 s168 | 3.22 |
+| 45b3ab5858c427cb | misc.2-e1a364fa | char.teddy_arce | embarrassed | wasm en-us+m2 p44 s168 | 3.22 |
 | 460243cbdfb00908 | mission.0-3529b18d | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.85 |
 | 466c7238cb94663d | mission.1-fb4ae8d7 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.94 |
 | 471712cb85170276 | mission.1-fb4ae8d7 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.43 |
-| 48054e72464ff5bb | misc.3-cee64f4f | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 3.10 |
-| 4b68cf4839326b41 | misc.1-c5c2f91b | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.53 |
-| 4b9ba1132b125958 | misc.1-c5c2f91b | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 4.26 |
-| 4bf9b074ce177727 | misc.1-c5c2f91b | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 4.09 |
-| 4c3ed1a923a81e9e | misc.3-cee64f4f | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.73 |
+| 48054e72464ff5bb | misc.3-23488144 | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 3.10 |
+| 4b68cf4839326b41 | misc.1-2e80ebb1 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.53 |
+| 4b9ba1132b125958 | misc.1-2e80ebb1 | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 4.26 |
+| 4bf9b074ce177727 | misc.1-2e80ebb1 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 4.09 |
+| 4c3ed1a923a81e9e | misc.3-23488144 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.73 |
 | 4cc3b8bffe315804 | scenes.0-8b2c0794 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.90 |
 | 4d7ddcdde14ef4ca | mission.8-a00d1398 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 +es runs | 6.12 |
 | 4ecc61ccc8ccd4bf | scenes.6-31ee33c3 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 8.55 |
@@ -1281,14 +1278,14 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 5627ae080d51314b | mission.3-d1891fef | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.19 |
 | 5761ee2c023b7bf3 | mission.7-2c7feb91 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.62 |
 | 57961350494ac3e9 | scenes.4-45636150 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.54 |
-| 5886e4b9e965bdc4 | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.11 |
+| 5886e4b9e965bdc4 | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.11 |
 | 59ee58b741df970e | scenes.3-eac4bfb4 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 1.60 |
-| 5b1d1c071be263fe | misc.1-c5c2f91b | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.88 |
+| 5b1d1c071be263fe | misc.1-2e80ebb1 | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.88 |
 | 5b63b187d2dc0c84 | mission.2-3959e5b7 | char.teddy_arce | deadpan | wasm en-us+m2 p44 s168 ~dry | 4.07 |
-| 5bb17a976dad1f42 | misc.3-cee64f4f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.92 |
+| 5bb17a976dad1f42 | misc.3-23488144 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.92 |
 | 5d4f7a5c71e0210f | scenes.4-45636150 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.92 |
 | 5d96003415b48f31 | tails.2-ee45628e | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.80 |
-| 5e03066bb7b07f40 | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.89 |
+| 5e03066bb7b07f40 | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.89 |
 | 5f17ab9e82ba5253 | mission.5-199b6a1e | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.06 |
 | 602d9faa5dbe218f | mission.0-3529b18d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.86 |
 | 6392ec75e4fe1bbe | mission.9-f2fbed50 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.46 |
@@ -1297,45 +1294,45 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 666bd3a9ed8dc4cc | mission.2-3959e5b7 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 2.35 |
 | 66be68e3936f1f44 | mission.0-3529b18d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 0.70 |
 | 670471193d5c4c4e | mission.4-ceda71b2 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.00 |
-| 68271b0f5f8c2b7c | misc.3-cee64f4f | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.69 |
-| 69dbc3489b987e43 | misc.3-cee64f4f | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.52 |
+| 68271b0f5f8c2b7c | misc.3-23488144 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.69 |
+| 69dbc3489b987e43 | misc.3-23488144 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.52 |
 | 69e73bae0eb52689 | barks.3-4b7ebef1 | char.teddy_arce | shaken | wasm en-us+m2 p44 s168 ~worried +dir | 3.19 |
-| 6a586701e0f26bcc | misc.3-cee64f4f | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 4.32 |
+| 6a586701e0f26bcc | misc.3-23488144 | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 4.32 |
 | 6a8fad385857f26f | scenes.5-9cb456a1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.28 |
 | 6b5d732f8039fa92 | mission.0-3529b18d | char.teddy_arce | honest | wasm en-us+m2 p44 s168 ~serious | 3.26 |
-| 6d31f6ae34f0ef09 | misc.2-23f794d8 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.91 |
-| 6de5181da8690c26 | misc.1-c5c2f91b | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 3.82 |
+| 6d31f6ae34f0ef09 | misc.2-e1a364fa | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.91 |
+| 6de5181da8690c26 | misc.1-2e80ebb1 | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 3.82 |
 | 6f021e3501b72b32 | mission.6-b9149fa5 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 5.48 |
 | 703fb9a2dc3d8b71 | scenes.0-8b2c0794 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 5.23 |
 | 70f5e956373bb53d | mission.0-3529b18d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.76 |
 | 7131aaf40fe30c83 | mission.7-2c7feb91 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.40 |
 | 71cbce51f0ba6552 | mission.1-fb4ae8d7 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.56 |
 | 7225f36b01f360c2 | barks.3-4b7ebef1 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 +dir | 2.69 |
-| 7338c2f7647a95fe | misc.3-cee64f4f | char.teddy_arce | neutral | wasm en-us+m2 p44 s168 | 3.31 |
-| 73713581fc842da6 | misc.3-cee64f4f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.85 |
-| 7401ed7dc562cd62 | misc.2-23f794d8 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.27 |
+| 7338c2f7647a95fe | misc.3-23488144 | char.teddy_arce | neutral | wasm en-us+m2 p44 s168 | 3.31 |
+| 73713581fc842da6 | misc.3-23488144 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.85 |
+| 7401ed7dc562cd62 | misc.2-e1a364fa | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.27 |
 | 74b0a7778fb01508 | mission.1-fb4ae8d7 | char.teddy_arce | firm | wasm en-us+m2 p44 s168 ~serious | 4.61 |
 | 757baa11dc6ba430 | mission.4-ceda71b2 | char.teddy_arce | curious | wasm en-us+m2 p44 s168 ~friendly | 1.70 |
 | 758ba55adae55301 | mission.3-d1891fef | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.86 |
 | 7679bb6f4d05e08a | mission.1-fb4ae8d7 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.24 |
 | 767f9bd0e0498e27 | mission.4-ceda71b2 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.24 |
-| 76d13a810c58d976 | misc.1-c5c2f91b | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 3.38 |
-| 7857bfbf5f85cf02 | misc.1-c5c2f91b | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.37 |
-| 78e7592da2c85f38 | misc.3-cee64f4f | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 2.53 |
-| 79d90667e7eae220 | misc.2-23f794d8 | char.teddy_arce | disgusted | wasm en-us+m2 p44 s168 ~cold | 4.33 |
+| 76d13a810c58d976 | misc.1-2e80ebb1 | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 3.38 |
+| 7857bfbf5f85cf02 | misc.1-2e80ebb1 | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.37 |
+| 78e7592da2c85f38 | misc.3-23488144 | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 2.53 |
+| 79d90667e7eae220 | misc.2-e1a364fa | char.teddy_arce | disgusted | wasm en-us+m2 p44 s168 ~cold | 4.33 |
 | 7abd3ff1d472f786 | mission.9-f2fbed50 | char.teddy_arce | low | wasm en-us+m2 p44 s168 | 3.94 |
 | 7ae66202d9b4f4a5 | mission.4-ceda71b2 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.68 |
 | 7b65c025ef73138a | mission.9-f2fbed50 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 4.79 |
 | 7bf910ed48ce1f76 | mission.2-3959e5b7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.36 |
 | 7c6fa66f660c2ffc | mission.6-b9149fa5 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.60 |
-| 7da0d5d36c7a28e8 | misc.1-c5c2f91b | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.55 |
-| 7e38bbad09daf95a | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.33 |
+| 7da0d5d36c7a28e8 | misc.1-2e80ebb1 | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.55 |
+| 7e38bbad09daf95a | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.33 |
 | 7e9c2d4fccda780a | tails.2-ee45628e | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.61 |
 | 8074f62360248e9c | mission.10-e0b1163f | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.67 |
 | 80902e9f0e115976 | mission.8-a00d1398 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.31 |
 | 809ebb48a8346035 | mission.9-f2fbed50 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 4.10 |
 | 80b6454e3d1827bd | mission.8-a00d1398 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.56 |
-| 8357e0d461639a7b | misc.3-cee64f4f | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 2.48 |
+| 8357e0d461639a7b | misc.3-23488144 | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 2.48 |
 | 838692b04207be1f | mission.1-fb4ae8d7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.50 |
 | 83d84b9938722ada | mission.1-fb4ae8d7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.47 |
 | 83e1ab8ca19e0177 | mission.1-fb4ae8d7 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.06 |
@@ -1343,9 +1340,9 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 86614640d195884b | mission.3-d1891fef | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 4.33 |
 | 881f9053f32c8f04 | mission.9-f2fbed50 | char.teddy_arce | low | wasm en-us+m2 p44 s168 | 5.02 |
 | 8b572ab67e8fea4d | scenes.0-8b2c0794 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.98 |
-| 8c37b6fdcf4b4b80 | misc.3-cee64f4f | char.teddy_arce | neutral | wasm en-us+m2 p44 s168 | 4.06 |
-| 8e6b1092c66683a3 | misc.3-cee64f4f | char.teddy_arce | wry | wasm en-us+m2 p44 s168 | 3.63 |
-| 8feac01336edfa74 | misc.3-cee64f4f | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 3.18 |
+| 8c37b6fdcf4b4b80 | misc.3-23488144 | char.teddy_arce | neutral | wasm en-us+m2 p44 s168 | 4.06 |
+| 8e6b1092c66683a3 | misc.3-23488144 | char.teddy_arce | wry | wasm en-us+m2 p44 s168 | 3.63 |
+| 8feac01336edfa74 | misc.3-23488144 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 3.18 |
 | 92fe8cf318c656da | mission.2-3959e5b7 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 1.70 |
 | 93838ce9e587a9c8 | mission.1-fb4ae8d7 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.65 |
 | 9528a407d2fca31e | mission.0-3529b18d | char.teddy_arce | breathless | wasm en-us+m2 p44 s168 ~urgent | 2.56 |
@@ -1358,8 +1355,8 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 9af871117c342270 | mission.9-f2fbed50 | char.teddy_arce | low | wasm en-us+m2 p44 s168 | 5.03 |
 | 9f2828fad69bf015 | mission.2-3959e5b7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.19 |
 | 9fa4b87e4de2b693 | mission.2-3959e5b7 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.89 |
-| a20438d368b0daa8 | misc.3-cee64f4f | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.58 |
-| a37210010ef60812 | misc.1-c5c2f91b | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.81 |
+| a20438d368b0daa8 | misc.3-23488144 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.58 |
+| a37210010ef60812 | misc.1-2e80ebb1 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.81 |
 | a4e2f019f73c78ca | mission.4-ceda71b2 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.70 |
 | a5950bc21f776b49 | mission.0-3529b18d | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 3.11 |
 | a6c12cc1642e9aaa | mission.4-ceda71b2 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 5.43 |
@@ -1367,15 +1364,15 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | a6dfed33b273d28c | mission.9-f2fbed50 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.47 |
 | aa66b512f3aa177f | mission.3-d1891fef | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.40 |
 | aaca95a9d8f838ea | mission.6-b9149fa5 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.08 |
-| ac130e86c5673d1d | misc.3-cee64f4f | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.50 |
-| ac7e1235e361c03a | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 2.30 |
+| ac130e86c5673d1d | misc.3-23488144 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.50 |
+| ac7e1235e361c03a | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 2.30 |
 | add47dbbb45544b6 | mission.6-b9149fa5 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.82 |
 | ae112d9396ae3128 | mission.2-3959e5b7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.66 |
-| ae4853dca5bd8c0d | misc.3-cee64f4f | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 2.70 |
+| ae4853dca5bd8c0d | misc.3-23488144 | char.teddy_arce | rueful | wasm en-us+m2 p44 s168 ~sad | 2.70 |
 | aeaeb9c182113682 | mission.3-d1891fef | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.61 |
 | aeaf9607913d004e | mission.0-3529b18d | char.teddy_arce | evasive | wasm en-us+m2 p44 s168 ~quiet | 2.73 |
 | aecef2531b3816b8 | scenes.4-45636150 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 6.02 |
-| aeed49498ba48576 | misc.3-cee64f4f | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.90 |
+| aeed49498ba48576 | misc.3-23488144 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.90 |
 | afd231c8bf44b1ab | scenes.0-8b2c0794 | char.teddy_arce | earnest | wasm en-us+m2 p44 s168 ~serious | 4.21 |
 | b089cb84baa0f3a5 | mission.0-3529b18d | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 3.05 |
 | b1153ef40e421075 | mission.1-fb4ae8d7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.94 |
@@ -1383,27 +1380,27 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | b29eb8fa5cb185bf | misc.0-a3eb058d | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.00 |
 | b390da984ec44c3b | mission.3-d1891fef | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.55 |
 | b491242bfa273004 | mission.2-3959e5b7 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.83 |
-| b686b40ebff6a0b5 | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.42 |
+| b686b40ebff6a0b5 | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.42 |
 | b75b2dc6707ae60f | mission.1-fb4ae8d7 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.60 |
-| b83a53da8a490777 | misc.3-cee64f4f | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.57 |
+| b83a53da8a490777 | misc.3-23488144 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.57 |
 | b8b85a2848975491 | barks.3-4b7ebef1 | char.teddy_arce | relieved | wasm en-us+m2 p44 s168 ~warm +dir | 4.62 |
-| b948edbbffa2bdae | misc.3-cee64f4f | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.11 |
+| b948edbbffa2bdae | misc.3-23488144 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.11 |
 | bdbb028c90f2c4eb | barks.16-8e537dad | char.teddy_arce | dry | wasm en-us+m2 p44 s168 +dir | 3.15 |
 | be961623e4d252f4 | tails.2-ee45628e | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 1.67 |
-| bf3c394e7aed510b | misc.3-cee64f4f | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 2.52 |
+| bf3c394e7aed510b | misc.3-23488144 | char.teddy_arce | focused | wasm en-us+m2 p44 s168 ~dry | 2.52 |
 | bf7f05dce91feca5 | tails.2-ee45628e | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 1.79 |
-| c088ea86db4691a3 | misc.1-c5c2f91b | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.60 |
+| c088ea86db4691a3 | misc.1-2e80ebb1 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 2.60 |
 | c118319432155e27 | mission.5-199b6a1e | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.00 |
 | c2ad6c27857eed74 | mission.2-3959e5b7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.93 |
 | c3dbd8a756269e00 | scenes.0-8b2c0794 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.21 |
 | c472e43b4b277806 | mission.6-b9149fa5 | char.teddy_arce | grateful | wasm en-us+m2 p44 s168 ~soft | 1.62 |
 | c4e151efadec0dce | mission.0-3529b18d | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.46 |
-| c53538235316ce54 | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.75 |
+| c53538235316ce54 | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.75 |
 | c5ff4387a9de2528 | mission.8-a00d1398 | char.teddy_arce | decided | wasm en-us+m2 p44 s168 ~serious | 4.31 |
 | c664feb2b06b0cbd | mission.1-fb4ae8d7 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.80 |
 | c6a17136ff8115c1 | barks.16-8e537dad | char.teddy_arce | groggy | wasm en-us+m2 p44 s168 ~weary +dir | 5.03 |
 | c751c1e0792777dd | mission.0-3529b18d | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.90 |
-| c8fa08b6f95cfa65 | misc.3-cee64f4f | char.teddy_arce | wry | wasm en-us+m2 p44 s168 | 2.81 |
+| c8fa08b6f95cfa65 | misc.3-23488144 | char.teddy_arce | wry | wasm en-us+m2 p44 s168 | 2.81 |
 | ca294d6df427cbb4 | mission.5-199b6a1e | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 1.72 |
 | cb970c303c49125d | mission.2-3959e5b7 | char.teddy_arce | startled | wasm en-us+m2 p44 s168 | 2.52 |
 | cced454769c09184 | mission.1-fb4ae8d7 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 4.02 |
@@ -1412,10 +1409,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | d04f049eb4050363 | mission.9-f2fbed50 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.21 |
 | d052ac628bf50383 | mission.2-3959e5b7 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 4.14 |
 | d09ab24a53a7d121 | tails.2-ee45628e | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.95 |
-| d2f435e3bf4e898a | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.82 |
+| d2f435e3bf4e898a | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.82 |
 | d32e63d90f4bd72c | scenes.3-eac4bfb4 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.90 |
-| d37456fd4c1aee86 | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.32 |
-| d5fa87889bedb7eb | misc.1-c5c2f91b | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.74 |
+| d37456fd4c1aee86 | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.32 |
+| d5fa87889bedb7eb | misc.1-2e80ebb1 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 4.74 |
 | d6b04af876a8fcb1 | mission.8-a00d1398 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 5.40 |
 | d8ef582b89ade00a | mission.8-a00d1398 | char.teddy_arce | decided | wasm en-us+m2 p44 s168 ~serious | 3.95 |
 | d8ffea0e71dccc0f | mission.2-3959e5b7 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 1.79 |
@@ -1424,23 +1421,23 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | dc03ff6f12f35254 | mission.6-b9149fa5 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 7.29 |
 | dd1dd843b1dc0bf2 | mission.2-3959e5b7 | char.teddy_arce | breathless | wasm en-us+m2 p44 s168 ~urgent | 2.49 |
 | ddf61733d4e9e88e | scenes.0-8b2c0794 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.16 |
-| de16a9fbb75aeef2 | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.30 |
-| df0f7ade472085e1 | misc.1-c5c2f91b | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.65 |
-| e0ad25d04d404f5f | misc.2-23f794d8 | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 3.03 |
-| e13a7a9362b09988 | misc.1-c5c2f91b | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 5.07 |
+| de16a9fbb75aeef2 | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.30 |
+| df0f7ade472085e1 | misc.1-2e80ebb1 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 3.65 |
+| e0ad25d04d404f5f | misc.2-e1a364fa | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 3.03 |
+| e13a7a9362b09988 | misc.1-2e80ebb1 | char.teddy_arce | dry | wasm en-us+m2 p44 s168 | 5.07 |
 | e20a03dc227f4333 | mission.7-2c7feb91 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.95 |
 | e3e9184c3367557d | mission.3-d1891fef | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.28 |
 | e41583fedb43f09f | mission.6-b9149fa5 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 5.48 |
-| e44c1da7fbfe6fe0 | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 2.20 |
+| e44c1da7fbfe6fe0 | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 2.20 |
 | e491dc5552785e8e | scenes.0-8b2c0794 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.56 |
 | e849a880f5a71011 | mission.7-2c7feb91 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.66 |
-| e86e88cfe111e56a | misc.1-c5c2f91b | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.49 |
-| e8ea500bf8d12d12 | misc.3-cee64f4f | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 4.24 |
+| e86e88cfe111e56a | misc.1-2e80ebb1 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 3.49 |
+| e8ea500bf8d12d12 | misc.3-23488144 | char.teddy_arce | grim | wasm en-us+m2 p44 s168 ~cold | 4.24 |
 | e904314e701587e5 | mission.2-3959e5b7 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 1.10 |
 | e998041a120f2585 | mission.5-199b6a1e | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.98 |
 | ea3fe014602412c1 | mission.2-3959e5b7 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 2.25 |
 | ea946d6bdb75b868 | mission.7-2c7feb91 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.46 |
-| ecdbc88faaf82da6 | misc.1-c5c2f91b | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.10 |
+| ecdbc88faaf82da6 | misc.1-2e80ebb1 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 3.10 |
 | ecf5bbf9c8717168 | mission.7-2c7feb91 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 5.42 |
 | eee8feec82d9f7bb | mission.5-199b6a1e | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.97 |
 | ef4518b1dbca4fbe | mission.6-b9149fa5 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 0.60 |
@@ -1449,10 +1446,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | f0f074c54249cf3a | mission.6-b9149fa5 | char.teddy_arce | warm | wasm en-us+m2 p44 s168 | 1.60 |
 | f1a36c62d8a8b58d | mission.7-2c7feb91 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.09 |
 | f1ac7144e8111099 | scenes.0-8b2c0794 | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 3.03 |
-| f24ee17bfe95e052 | misc.1-c5c2f91b | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.30 |
+| f24ee17bfe95e052 | misc.1-2e80ebb1 | char.teddy_arce | winded | wasm en-us+m2 p44 s168 ~urgent | 2.30 |
 | f32d31f97a669e50 | mission.10-e0b1163f | char.teddy_arce | quiet | wasm en-us+m2 p44 s168 | 4.11 |
 | f4457b0068772f69 | mission.8-a00d1398 | char.teddy_arce | flat | wasm en-us+m2 p44 s168 | 2.77 |
-| f6a6b44ba20c325c | misc.1-c5c2f91b | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 3.82 |
+| f6a6b44ba20c325c | misc.1-2e80ebb1 | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 3.82 |
 | f728189ba676cf76 | scenes.0-8b2c0794 | char.teddy_arce | inner | wasm en-us+m2 p44 s168 | 4.25 |
 | f7b2ad45063b7e9a | mission.3-d1891fef | char.teddy_arce | tired | wasm en-us+m2 p44 s168 | 6.01 |
 | f84a3536dd8bdeb7 | mission.9-f2fbed50 | char.teddy_arce | cold | wasm en-us+m2 p44 s168 | 4.92 |
@@ -1510,35 +1507,35 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | abe81f28b22add11 | tails.2-ee45628e | char.walter_feeney | whisper | wasm en-us+klatt3 p27 s147 ~whisper | 5.12 |
 | c8974c5b4c4147d2 | scenes.6-31ee33c3 | char.walter_feeney | precise | wasm en-us+klatt3 p27 s147 ~crisp | 4.87 |
 | f30ac34d4c82b4c0 | tails.2-ee45628e | char.walter_feeney | whisper | wasm en-us+klatt3 p27 s147 ~whisper | 4.45 |
-| 073923e43e617c11 | tails.0-242d344f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.28 |
+| 073923e43e617c11 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.28 |
 | 0db11daec06cfb25 | mission.2-3959e5b7 | char.walter_hollis | angry | wasm en-us+m3 p33 s154 | 4.76 |
-| 11306d3e603cdc81 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.19 |
+| 11306d3e603cdc81 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.19 |
 | 14a68cc5156a3062 | mission.0-3529b18d | char.walter_hollis | serious | wasm en-us+m3 p33 s154 | 3.35 |
 | 1502b3ca3b52e211 | scenes.0-8b2c0794 | char.walter_hollis | cheerful | wasm en-us+m3 p33 s154 | 4.49 |
-| 1a04d2c968770a68 | tails.0-242d344f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 7.17 |
-| 1a6fdf3cc43891cf | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.91 |
+| 1a04d2c968770a68 | tails.0-0b8d03e1 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 7.17 |
+| 1a6fdf3cc43891cf | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.91 |
 | 3af45297e8883152 | mission.0-3529b18d | char.walter_hollis | cheerful | wasm en-us+m3 p33 s154 | 3.60 |
-| 3bc33d4251078eb7 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.58 |
-| 3bd135b915c523f4 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.14 |
+| 3bc33d4251078eb7 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.58 |
+| 3bd135b915c523f4 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.14 |
 | 3ca746dd5e7c503a | mission.0-3529b18d | char.walter_hollis | cheerful | wasm en-us+m3 p33 s154 | 4.28 |
 | 51227f0c22db22b1 | mission.0-3529b18d | char.walter_hollis | cheerful | wasm en-us+m3 p33 s154 | 3.72 |
 | 5a884542794b2ad7 | mission.0-3529b18d | char.walter_hollis | puzzled | wasm en-us+m3 p33 s154 ~worried | 3.69 |
-| 5dd7866ca0cce317 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.27 |
+| 5dd7866ca0cce317 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.27 |
 | 611a0a5aeac2e4ff | mission.0-3529b18d | char.walter_hollis | cheerful | wasm en-us+m3 p33 s154 | 3.36 |
-| 6d964d3bbb751290 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.06 |
-| 712424df473d3624 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.22 |
-| 75d1e68bf7d06dac | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 7.01 |
+| 6d964d3bbb751290 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.06 |
+| 712424df473d3624 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.22 |
+| 75d1e68bf7d06dac | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 7.01 |
 | 91d6bfc26c267ca5 | mission.0-3529b18d | char.walter_hollis | cheerful | wasm en-us+m3 p33 s154 | 3.23 |
-| 94cb83a197381382 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.52 |
-| 9b8371d1fb5fd750 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 4.93 |
-| a100ec9278289b25 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.61 |
-| abaddeaf3018ee60 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.19 |
-| b4dfa7d0302ae97d | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.71 |
-| c0eff2a6229a000b | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.49 |
-| d34f14994ca9c530 | tails.0-242d344f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 4.85 |
-| da617d3bcc9df638 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 4.86 |
-| e1fcbcbe868250dd | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.12 |
-| fedce76fdbb83e24 | misc.3-cee64f4f | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.58 |
+| 94cb83a197381382 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.52 |
+| 9b8371d1fb5fd750 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 4.93 |
+| a100ec9278289b25 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.61 |
+| abaddeaf3018ee60 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.19 |
+| b4dfa7d0302ae97d | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.71 |
+| c0eff2a6229a000b | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.49 |
+| d34f14994ca9c530 | tails.0-0b8d03e1 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 4.85 |
+| da617d3bcc9df638 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 4.86 |
+| e1fcbcbe868250dd | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 5.12 |
+| fedce76fdbb83e24 | misc.3-23488144 | char.walter_hollis | warm | wasm en-us+m3 p33 s154 | 6.58 |
 | 00c21b7e23ccfe1d | mission.3-d1891fef | char.yiannis_doukas | blunt | wasm en-us+m3 p40 s168 ~crisp | 2.42 |
 | 0bb6d38047ff4387 | mission.4-ceda71b2 | char.yiannis_doukas | blunt | wasm en-us+m3 p40 s168 ~crisp | 3.98 |
 | 1de4ce116bd4be1c | mission.5-199b6a1e | char.yiannis_doukas | blunt | wasm en-us+m3 p40 s168 ~crisp | 2.68 |
@@ -5288,75 +5285,75 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | ffce92425fc7d2c3 | dispatch.central.1-518426e1 | dispatch.central | flat | wasm en-us+f2 p50 s172 | 0.50 |
 | ffd019c86ecf484d | dispatch.central.3-3ffd7c98 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.40 |
 | ffe2cdf9efb1caf0 | tails.1-bfc33402 | dispatch.central | urgent | wasm en-us+f2 p50 s172 | 0.80 |
-| 06ac7f87578612a6 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.23 |
-| 2a2956d2045416cf | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.49 |
-| 43243768fd89ee43 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.41 |
-| 471246c8831f0151 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.44 |
-| 4d8479fd1c9c6740 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.45 |
-| 627022fd2f273320 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.65 |
-| 6edde697a904c99e | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.39 |
-| 6fdde82a2318ff27 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.38 |
-| 71007bffced0b552 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.44 |
-| 71254cd8122c7255 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.41 |
-| 74ddf009857e0ad4 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.41 |
-| 75ddf19cff92405d | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.32 |
-| 76e6ed8b751c1c12 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.45 |
-| 7ad3ea9c3a48a7a3 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.32 |
-| 82bc925c50559013 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.41 |
-| 836cccbabcefdc57 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.63 |
-| 8a23360dd3a6ca94 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.49 |
-| 9f20855609db2955 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.33 |
-| a359b29bcdfd98c2 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.70 |
-| a55fcfe4299e15dd | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.06 |
-| b3823cc0587893e3 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.59 |
-| bc995ced4a491552 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.50 |
-| cb5588c3e0be3730 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.39 |
-| cc02bdeecd0b62c7 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.53 |
-| ce2a5a59092f3ff6 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.47 |
-| dac916a84f448c8f | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.35 |
-| db6561542a5ecc03 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.32 |
-| e302d256d03a823d | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.91 |
-| e35dfd5050fd9d27 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.39 |
-| e90ecac8ad465de7 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.52 |
-| f033173e7a164ebf | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.71 |
-| f59c38d17a7ab662 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.78 |
-| f70671f079dcd005 | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.77 |
-| fc2b5cbea54c431b | tails.0-242d344f | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.69 |
-| 0f9897ff013a8f10 | tails.0-242d344f | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 +es runs | 3.85 |
-| 37a5584e01cba2f7 | tails.0-242d344f | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.01 |
-| 4f856d71925d60c6 | tails.0-242d344f | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.39 |
-| 554a82534b90d22c | tails.0-242d344f | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 +es runs | 3.88 |
-| 7294380fd412ae64 | tails.0-242d344f | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 +es runs | 4.95 |
-| 97de499e8ffc3c11 | tails.0-242d344f | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.13 |
-| a1769b9f37bf63fe | tails.0-242d344f | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 +es runs | 4.04 |
-| 6348ce7e17ecbd23 | tails.0-242d344f | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.73 |
-| 853f76f75147e844 | tails.0-242d344f | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.22 |
-| 8b33d80342085cbc | tails.0-242d344f | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.78 |
-| 98fe41aa61923dbb | tails.0-242d344f | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.86 |
-| ea6fb6c062fc996b | tails.0-242d344f | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.47 |
-| 0448b47ca184c43b | tails.0-242d344f | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.81 |
-| 611fa46a9aeb3b97 | tails.0-242d344f | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.70 |
-| 787feca50f552604 | tails.0-242d344f | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.04 |
-| b42d78dd6c615950 | tails.0-242d344f | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.74 |
-| cb1ec7e934dbd75a | tails.0-242d344f | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.46 |
-| cc16aec5be5616e6 | tails.0-242d344f | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.57 |
-| f0e34218a8089bab | tails.0-242d344f | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.14 |
-| 33371a9eb6f23837 | tails.0-242d344f | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.45 |
-| 4aa65cb8d406bd25 | tails.0-242d344f | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.18 |
-| 4e491147f24c4ac0 | tails.0-242d344f | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.21 |
-| 88eff56df0ee9a38 | tails.0-242d344f | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.89 |
-| aca57a0c5a2aac8d | tails.0-242d344f | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.07 |
-| b5e2bd6fb529b56c | tails.0-242d344f | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 2.45 |
-| dba02268360a8bff | tails.0-242d344f | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.59 |
-| fc842a4ebb06c8a7 | tails.0-242d344f | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 3.83 |
-| 292ef0d3bd0f44bc | misc.3-cee64f4f | Mr. Fink, who owns the building | neutral | wasm en-us+m6 p42 s171 | 4.27 |
-| 61019ff7fb901f5e | misc.3-cee64f4f | Mr. Fink, who owns the building | neutral | wasm en-us+m6 p42 s171 | 4.33 |
-| 757631881a9a40a5 | misc.3-cee64f4f | Mr. Fink, who owns the building | neutral | wasm en-us+m6 p42 s171 | 3.85 |
-| ad097e85301d1694 | misc.3-cee64f4f | Mr. Fink, who owns the building | neutral | wasm en-us+m6 p42 s171 | 4.07 |
-| 10de681bb0efe396 | misc.3-cee64f4f | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.09 |
-| 33c0c24099854159 | misc.3-cee64f4f | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.06 |
-| 3b02967d1d5685d4 | misc.3-cee64f4f | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.16 |
-| 7b1eec36009f4545 | misc.3-cee64f4f | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.26 |
+| 06ac7f87578612a6 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.23 |
+| 2a2956d2045416cf | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.49 |
+| 43243768fd89ee43 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.41 |
+| 471246c8831f0151 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.44 |
+| 4d8479fd1c9c6740 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.45 |
+| 627022fd2f273320 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.65 |
+| 6edde697a904c99e | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.39 |
+| 6fdde82a2318ff27 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.38 |
+| 71007bffced0b552 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.44 |
+| 71254cd8122c7255 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.41 |
+| 74ddf009857e0ad4 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.41 |
+| 75ddf19cff92405d | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.32 |
+| 76e6ed8b751c1c12 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.45 |
+| 7ad3ea9c3a48a7a3 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.32 |
+| 82bc925c50559013 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.41 |
+| 836cccbabcefdc57 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.63 |
+| 8a23360dd3a6ca94 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.49 |
+| 9f20855609db2955 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.33 |
+| a359b29bcdfd98c2 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.70 |
+| a55fcfe4299e15dd | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.06 |
+| b3823cc0587893e3 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.59 |
+| bc995ced4a491552 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.50 |
+| cb5588c3e0be3730 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.39 |
+| cc02bdeecd0b62c7 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.53 |
+| ce2a5a59092f3ff6 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.47 |
+| dac916a84f448c8f | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.35 |
+| db6561542a5ecc03 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 1.32 |
+| e302d256d03a823d | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.91 |
+| e35dfd5050fd9d27 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.39 |
+| e90ecac8ad465de7 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.52 |
+| f033173e7a164ebf | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.71 |
+| f59c38d17a7ab662 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.78 |
+| f70671f079dcd005 | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.77 |
+| fc2b5cbea54c431b | tails.0-0b8d03e1 | dispatch.sergeant | flat | wasm en-us+m1 p26 s140 | 0.69 |
+| 0f9897ff013a8f10 | tails.0-0b8d03e1 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 +es runs | 3.85 |
+| 37a5584e01cba2f7 | tails.0-0b8d03e1 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.01 |
+| 4f856d71925d60c6 | tails.0-0b8d03e1 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.39 |
+| 554a82534b90d22c | tails.0-0b8d03e1 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 +es runs | 3.88 |
+| 7294380fd412ae64 | tails.0-0b8d03e1 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 +es runs | 4.95 |
+| 97de499e8ffc3c11 | tails.0-0b8d03e1 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 | 4.13 |
+| a1769b9f37bf63fe | tails.0-0b8d03e1 | dj.radio.caribe | radio | wasm en-us+m3 p48 s178 +es runs | 4.04 |
+| 6348ce7e17ecbd23 | tails.0-0b8d03e1 | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.73 |
+| 853f76f75147e844 | tails.0-0b8d03e1 | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.22 |
+| 8b33d80342085cbc | tails.0-0b8d03e1 | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.78 |
+| 98fe41aa61923dbb | tails.0-0b8d03e1 | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.86 |
+| ea6fb6c062fc996b | tails.0-0b8d03e1 | dj.radio.easy | radio | wasm en-us+m7 p57 s178 | 3.47 |
+| 0448b47ca184c43b | tails.0-0b8d03e1 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.81 |
+| 611fa46a9aeb3b97 | tails.0-0b8d03e1 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.70 |
+| 787feca50f552604 | tails.0-0b8d03e1 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.04 |
+| b42d78dd6c615950 | tails.0-0b8d03e1 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.74 |
+| cb1ec7e934dbd75a | tails.0-0b8d03e1 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.46 |
+| cc16aec5be5616e6 | tails.0-0b8d03e1 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.57 |
+| f0e34218a8089bab | tails.0-0b8d03e1 | dj.radio.hourly | radio | wasm en-us+f2 p53 s178 | 4.14 |
+| 33371a9eb6f23837 | tails.0-0b8d03e1 | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.45 |
+| 4aa65cb8d406bd25 | tails.0-0b8d03e1 | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.18 |
+| 4e491147f24c4ac0 | tails.0-0b8d03e1 | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.21 |
+| 88eff56df0ee9a38 | tails.0-0b8d03e1 | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.89 |
+| aca57a0c5a2aac8d | tails.0-0b8d03e1 | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.07 |
+| b5e2bd6fb529b56c | tails.0-0b8d03e1 | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 2.45 |
+| dba02268360a8bff | tails.0-0b8d03e1 | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 4.59 |
+| fc842a4ebb06c8a7 | tails.0-0b8d03e1 | dj.radio.night_owl | radio | wasm en-us+klatt3 p51 s178 | 3.83 |
+| 292ef0d3bd0f44bc | misc.3-23488144 | Mr. Fink, who owns the building | neutral | wasm en-us+m6 p42 s171 | 4.27 |
+| 61019ff7fb901f5e | misc.3-23488144 | Mr. Fink, who owns the building | neutral | wasm en-us+m6 p42 s171 | 4.33 |
+| 757631881a9a40a5 | misc.3-23488144 | Mr. Fink, who owns the building | neutral | wasm en-us+m6 p42 s171 | 3.85 |
+| ad097e85301d1694 | misc.3-23488144 | Mr. Fink, who owns the building | neutral | wasm en-us+m6 p42 s171 | 4.07 |
+| 10de681bb0efe396 | misc.3-23488144 | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.09 |
+| 33c0c24099854159 | misc.3-23488144 | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.06 |
+| 3b02967d1d5685d4 | misc.3-23488144 | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.16 |
+| 7b1eec36009f4545 | misc.3-23488144 | Mrs. Oberholt, the landlady | neutral | wasm en-us+klatt4 p63 s166 | 4.26 |
 | 02f2f68c39d637e3 | barks.0-d1e85fa6 | npc.ambulance | weary | wasm en-us+f4 p59 s170 | 4.56 |
 | 217fcf07d8035334 | barks.0-d1e85fa6 | npc.ambulance | calm | wasm en-us+f4 p59 s170 ~dry | 3.03 |
 | 3dd2ba3fa4b36ea0 | barks.0-d1e85fa6 | npc.ambulance | urgent | wasm en-us+f4 p59 s170 | 1.82 |
@@ -5375,7 +5372,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | d7b992198009e388 | scenes.1-e296d99f | npc.arcade_patron | curious | wasm en-us+m3 p44 s175 ~friendly | 0.61 |
 | e43f950abe66ac39 | scenes.1-e296d99f | npc.arcade_patron | tired | wasm en-us+klatt3 p44 s175 | 1.71 |
 | 17f007daaed9996d | scenes.3-eac4bfb4 | npc.atlas_thief | rueful | wasm en-us+m3 p22 s139 ~sad | 5.68 |
-| 503ca5692f570fc0 | misc.2-23f794d8 | npc.atlas_thief | winded | wasm en-us+m3 p22 s139 ~urgent | 2.51 |
+| 503ca5692f570fc0 | misc.2-e1a364fa | npc.atlas_thief | winded | wasm en-us+m3 p22 s139 ~urgent | 2.51 |
 | 8fa5aa1fd88ded02 | scenes.3-eac4bfb4 | npc.atlas_thief | grateful | wasm en-us+m3 p22 s139 ~soft | 5.31 |
 | a210e8e41ee4a7c5 | scenes.3-eac4bfb4 | npc.atlas_thief | quiet | wasm en-us+m3 p22 s139 | 6.27 |
 | 59c3c8dc442fc7ad | scenes.4-45636150 | npc.bank_teller | flat | wasm en-us+f1 p66 s170 | 2.57 |
@@ -5419,15 +5416,15 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 01fb61bbbab963a6 | barks.0-d1e85fa6 | npc.beat_cop | gruff | wasm en-us+f4 p57 s159 | 2.13 |
 | 04a4fd25a3451fd2 | barks.0-d1e85fa6 | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 1.68 |
 | 050cf860f93b2153 | barks.0-d1e85fa6 | npc.beat_cop | dry | wasm en-us+f4 p57 s159 | 3.33 |
-| 0a49706228f36301 | misc.3-cee64f4f | npc.beat_cop | amused | wasm en-us+f4 p57 s159 ~friendly | 3.10 |
+| 0a49706228f36301 | misc.3-23488144 | npc.beat_cop | amused | wasm en-us+f4 p57 s159 ~friendly | 3.10 |
 | 0efce63524d63dac | barks.0-d1e85fa6 | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 3.53 |
 | 1631527443baf081 | scenes.4-45636150 | npc.beat_cop | relenting | wasm en-us+klatt3 p33 s159 ~soft | 5.79 |
 | 19b704b9abd0ab50 | barks.0-d1e85fa6 | npc.beat_cop | softening | wasm en-us+m7 p34 s159 ~soft | 4.01 |
 | 1a6cd2930ecd1dd6 | barks.0-d1e85fa6 | npc.beat_cop | stern | wasm en-us+f4 p57 s159 ~cold | 4.91 |
-| 1ad2af2161b2dd8e | misc.3-cee64f4f | npc.beat_cop | dry | wasm en-us+m7 p34 s159 | 3.31 |
+| 1ad2af2161b2dd8e | misc.3-23488144 | npc.beat_cop | dry | wasm en-us+m7 p34 s159 | 3.31 |
 | 1bd2ddc242422c43 | barks.0-d1e85fa6 | npc.beat_cop | annoyed | wasm en-us+m7 p34 s159 | 2.31 |
 | 2002e790932de7f5 | barks.0-d1e85fa6 | npc.beat_cop | respectful | wasm en-us+f1 p57 s159 | 4.18 |
-| 212c14bdb0735e46 | misc.2-23f794d8 | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 3.67 |
+| 212c14bdb0735e46 | misc.2-e1a364fa | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 3.67 |
 | 2e1eaccfff8e7846 | barks.0-d1e85fa6 | npc.beat_cop | flat | wasm en-us+m2 p33 s159 | 3.63 |
 | 2f5860f3d310e060 | barks.0-d1e85fa6 | npc.beat_cop | tense | wasm en-us+m7 p34 s159 ~worried | 3.46 |
 | 2f978024a67492bb | barks.0-d1e85fa6 | npc.beat_cop | weary | wasm en-us+klatt3 p33 s159 | 3.86 |
@@ -5438,7 +5435,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 3b37ed372847bcd4 | barks.0-d1e85fa6 | npc.beat_cop | dry | wasm en-us+m2 p33 s159 | 5.43 |
 | 3b3b2c0557299578 | barks.0-d1e85fa6 | npc.beat_cop | nervous | wasm en-us+f4 p57 s159 ~worried | 2.86 |
 | 3e8f55eb8b198ade | barks.0-d1e85fa6 | npc.beat_cop | stern | wasm en-us+f4 p57 s159 ~cold | 3.78 |
-| 3fa479fb1a31b70a | misc.3-cee64f4f | npc.beat_cop | flat | wasm en-us+klatt3 p33 s159 | 3.05 |
+| 3fa479fb1a31b70a | misc.3-23488144 | npc.beat_cop | flat | wasm en-us+klatt3 p33 s159 | 3.05 |
 | 40e84d4bf32a622e | barks.0-d1e85fa6 | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 4.06 |
 | 40f8edb7c7fb40f4 | barks.0-d1e85fa6 | npc.beat_cop | warm | wasm en-us+m2 p33 s159 | 4.44 |
 | 45693b823313723b | barks.0-d1e85fa6 | npc.beat_cop | provoking | wasm en-us+f4 p57 s159 ~angry | 2.99 |
@@ -5449,7 +5446,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 51b2a4ab202f88a4 | barks.0-d1e85fa6 | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 3.60 |
 | 54a5f1c41c4e4ef9 | barks.0-d1e85fa6 | npc.beat_cop | flat | wasm en-us+f5 p57 s159 | 2.33 |
 | 5a98c2e94670bfa4 | barks.0-d1e85fa6 | npc.beat_cop | warning | wasm en-us+f1 p57 s159 ~urgent | 3.13 |
-| 63189c7970610648 | misc.3-cee64f4f | npc.beat_cop | dry | wasm en-us+m2 p33 s159 | 3.47 |
+| 63189c7970610648 | misc.3-23488144 | npc.beat_cop | dry | wasm en-us+m2 p33 s159 | 3.47 |
 | 6344f33b1b4e06d0 | barks.0-d1e85fa6 | npc.beat_cop | weary | wasm en-us+f4 p57 s159 | 5.22 |
 | 68c831df86979dec | barks.0-d1e85fa6 | npc.beat_cop | sour | wasm en-us+m7 p34 s159 ~annoyed | 2.97 |
 | 6d3b34814b4dace4 | barks.0-d1e85fa6 | npc.beat_cop | gruff | wasm en-us+f4 p57 s159 | 3.61 |
@@ -5459,7 +5456,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 7deb275ccef9cb67 | barks.0-d1e85fa6 | npc.beat_cop | alert | wasm en-us+klatt3 p33 s159 | 3.88 |
 | 80e721d336435a24 | barks.0-d1e85fa6 | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 2.73 |
 | 8b6fcec75e28c456 | barks.0-d1e85fa6 | npc.beat_cop | wry | wasm en-us+f4 p57 s159 | 4.17 |
-| 8d75d45b145911fa | misc.3-cee64f4f | npc.beat_cop | bored | wasm en-us+f4 p57 s159 ~weary | 3.51 |
+| 8d75d45b145911fa | misc.3-23488144 | npc.beat_cop | bored | wasm en-us+f4 p57 s159 ~weary | 3.51 |
 | 91c866f7f7b750c0 | barks.0-d1e85fa6 | npc.beat_cop | cold | wasm en-us+f4 p57 s159 | 3.72 |
 | 95cf9511e20244c6 | barks.0-d1e85fa6 | npc.beat_cop | low | wasm en-us+f1 p57 s159 | 4.68 |
 | 960922addf30c49e | barks.0-d1e85fa6 | npc.beat_cop | grudging | wasm en-us+m2 p33 s159 ~dry | 2.44 |
@@ -5470,19 +5467,19 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | aa8ff61c37f06f17 | scenes.1-e296d99f | npc.beat_cop | indignant | wasm en-us+m4 p44 s173 ~annoyed | 3.73 |
 | ad2a8ad2082146f3 | barks.0-d1e85fa6 | npc.beat_cop | wry | wasm en-us+m7 p34 s159 | 3.84 |
 | b1841710dc16e585 | barks.0-d1e85fa6 | npc.beat_cop | weary | wasm en-us+m2 p33 s159 | 2.64 |
-| b2062e06d95c471f | tails.0-242d344f | npc.beat_cop | neutral | wasm en-us+f5 p57 s159 | 3.63 |
+| b2062e06d95c471f | tails.0-0b8d03e1 | npc.beat_cop | neutral | wasm en-us+f5 p57 s159 | 3.63 |
 | b3642810487380bd | barks.0-d1e85fa6 | npc.beat_cop | tired | wasm en-us+m7 p34 s159 | 4.36 |
 | b591011b2908074a | barks.0-d1e85fa6 | npc.beat_cop | flat | wasm en-us+klatt3 p33 s159 | 3.45 |
 | bc13fa43e2b53a48 | barks.0-d1e85fa6 | npc.beat_cop | tense | wasm en-us+m7 p34 s159 ~worried | 5.02 |
 | bc38fbe7801b6d28 | barks.0-d1e85fa6 | npc.beat_cop | friendly | wasm en-us+m7 p34 s159 | 2.15 |
-| bdfb3a67033f90a2 | misc.3-cee64f4f | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 2.45 |
+| bdfb3a67033f90a2 | misc.3-23488144 | npc.beat_cop | flat | wasm en-us+m7 p34 s159 | 2.45 |
 | be113c7e51088c49 | barks.0-d1e85fa6 | npc.beat_cop | friendly | wasm en-us+f1 p57 s159 | 3.90 |
 | be58ca4b39cca262 | barks.0-d1e85fa6 | npc.beat_cop | furious | wasm en-us+m7 p34 s159 ~angry | 2.86 |
 | beb29f22ac87df15 | barks.0-d1e85fa6 | npc.beat_cop | flat | wasm en-us+f4 p57 s159 | 2.69 |
 | c35dcc843e038509 | barks.0-d1e85fa6 | npc.beat_cop | flat | wasm en-us+f5 p57 s159 | 2.70 |
 | c40433209d1119c1 | barks.0-d1e85fa6 | npc.beat_cop | dry | wasm en-us+f5 p57 s159 | 3.29 |
 | c458058df70c657c | barks.0-d1e85fa6 | npc.beat_cop | cold | wasm en-us+f4 p57 s159 | 3.81 |
-| c68b939b982a6e02 | misc.3-cee64f4f | npc.beat_cop | bored | wasm en-us+f4 p57 s159 ~weary | 3.38 |
+| c68b939b982a6e02 | misc.3-23488144 | npc.beat_cop | bored | wasm en-us+f4 p57 s159 ~weary | 3.38 |
 | ca8c5b8dbbe02590 | scenes.1-e296d99f | npc.beat_cop | dry | wasm en-us+klatt p44 s173 | 3.10 |
 | cba518ab0b4b5358 | barks.0-d1e85fa6 | npc.beat_cop | suspicious | wasm en-us+m7 p34 s159 ~worried | 1.34 |
 | ce2184fdb4d79906 | barks.0-d1e85fa6 | npc.beat_cop | hard | wasm en-us+klatt3 p33 s159 ~cold | 4.14 |
@@ -5499,14 +5496,14 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | f1ed6ddfacedafb4 | barks.0-d1e85fa6 | npc.beat_cop | gruff | wasm en-us+f4 p57 s159 | 2.97 |
 | f283e7e506ca4358 | barks.0-d1e85fa6 | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 5.02 |
 | f5bd07cc59372115 | barks.0-d1e85fa6 | npc.beat_cop | hard | wasm en-us+f4 p57 s159 ~cold | 5.43 |
-| f7c46d1900e91700 | misc.3-cee64f4f | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 3.92 |
+| f7c46d1900e91700 | misc.3-23488144 | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 3.92 |
 | f9312506743aeb97 | barks.0-d1e85fa6 | npc.beat_cop | stern | wasm en-us+m2 p33 s159 ~cold | 5.18 |
 | f9ab5e0d6f30c302 | scenes.4-45636150 | npc.beat_cop | weary | wasm en-us+f5 p57 s159 | 5.86 |
 | fefbb48e44d511d1 | barks.0-d1e85fa6 | npc.beat_cop | flat | wasm en-us+f5 p57 s159 | 4.51 |
 | ffb46f5f63bcd854 | barks.0-d1e85fa6 | npc.beat_cop | dry | wasm en-us+klatt3 p33 s159 | 2.94 |
-| 300776084b5ab6df | misc.2-23f794d8 | npc.bike_snatcher | cocky | wasm en-us+m3 p40 s165 | 2.48 |
-| 83bfcfed2d78a8b2 | tails.0-242d344f | npc.bike_snatcher | neutral | wasm en-us+m3 p40 s165 | 4.56 |
-| fb92350dedbbf62c | misc.2-23f794d8 | npc.bike_snatcher | giddy | wasm en-us+m3 p40 s165 ~cheerful | 1.91 |
+| 300776084b5ab6df | misc.2-e1a364fa | npc.bike_snatcher | cocky | wasm en-us+m3 p40 s165 | 2.48 |
+| 83bfcfed2d78a8b2 | tails.0-0b8d03e1 | npc.bike_snatcher | neutral | wasm en-us+m3 p40 s165 | 4.56 |
+| fb92350dedbbf62c | misc.2-e1a364fa | npc.bike_snatcher | giddy | wasm en-us+m3 p40 s165 ~cheerful | 1.91 |
 | 1e706e06190e8ddd | misc.0-a3eb058d | npc.block_party | happy | wasm en-us+f4 p45 s162 ~cheerful | 3.42 |
 | 2d0d3830b90e693d | misc.0-a3eb058d | npc.block_party | friendly | wasm en-us+f4 p45 s162 | 4.44 |
 | 51a3ba87019e7406 | misc.0-a3eb058d | npc.block_party | happy | wasm en-us+f4 p45 s162 ~cheerful | 3.55 |
@@ -5526,13 +5523,13 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 040e09966060497f | scenes.3-eac4bfb4 | npc.brownout_crowd | tired | wasm en-us+f5 p64 s168 | 6.14 |
 | 785346cb2c48fd1e | scenes.3-eac4bfb4 | npc.brownout_crowd | wry | wasm en-us+m6 p40 s168 | 4.33 |
 | 870334e002d58599 | scenes.3-eac4bfb4 | npc.brownout_crowd | warm | wasm en-us+m6 p40 s168 | 5.73 |
-| 8982572940ca03da | misc.1-c5c2f91b | npc.brownout_crowd | worried | wasm en-us+m3 p40 s168 | 3.01 |
+| 8982572940ca03da | misc.1-2e80ebb1 | npc.brownout_crowd | worried | wasm en-us+m3 p40 s168 | 3.01 |
 | 25e58857b2e9fcea | misc.0-a3eb058d | npc.brownout_edge | flat | wasm en-us+klatt5 p47 s163 | 4.02 |
 | 8060170338f6d454 | misc.0-a3eb058d | npc.brownout_edge | weary | wasm en-us+klatt5 p47 s163 | 5.01 |
 | cc46a3f3a7cbec9e | misc.0-a3eb058d | npc.brownout_edge | alarmed | wasm en-us+klatt5 p47 s163 | 2.97 |
 | cd450e533421df0a | misc.0-a3eb058d | npc.brownout_edge | wry | wasm en-us+klatt5 p47 s163 | 4.25 |
 | 84998d2de9f9a052 | misc.0-a3eb058d | npc.brownout_looter | giddy | wasm en-us+klatt5 p38 s159 ~cheerful | 2.45 |
-| 87e29870ab3bc34b | misc.1-c5c2f91b | npc.brownout_looter | giddy | wasm en-us+klatt5 p38 s159 ~cheerful | 2.67 |
+| 87e29870ab3bc34b | misc.1-2e80ebb1 | npc.brownout_looter | giddy | wasm en-us+klatt5 p38 s159 ~cheerful | 2.67 |
 | 9d97392024099a51 | misc.0-a3eb058d | npc.brownout_looter | flat | wasm en-us+klatt5 p38 s159 | 2.87 |
 | 0cf3eec55b4575e0 | barks.0-d1e85fa6 | npc.brownout_street | low | wasm en-us+m3 p45 s162 | 3.72 |
 | 141649a923debdd4 | barks.0-d1e85fa6 | npc.brownout_street | worried | wasm en-us+m3 p45 s162 | 2.72 |
@@ -5617,7 +5614,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 76c0a140ebfbed7d | route.0-b96b6c70 | npc.cab_driver | easy | wasm en-us+klatt3 p40 s168 | 0.77 |
 | 777bfddd7d989312 | barks.1-3c046e7f | npc.cab_driver | annoyed | wasm en-us+f5 p64 s168 | 1.87 |
 | 783ebbc67bbc7b65 | barks.1-3c046e7f | npc.cab_driver | dry | wasm en-us+f4 p64 s168 | 3.74 |
-| 793670032deaf864 | tails.0-242d344f | npc.cab_driver | neutral | wasm en-us+klatt3 p40 s168 | 3.77 |
+| 793670032deaf864 | tails.0-0b8d03e1 | npc.cab_driver | neutral | wasm en-us+klatt3 p40 s168 | 3.77 |
 | 79c1573b4afb3d4e | barks.1-3c046e7f | npc.cab_driver | annoyed | wasm en-us+f5 p64 s168 | 3.38 |
 | 7af2b2e374370bd8 | route.0-b96b6c70 | npc.cab_driver | easy | wasm en-us+f4 p64 s168 | 0.99 |
 | 7c0b26531bef9c06 | scenes.1-e296d99f | npc.cab_driver | sour | wasm en-us+m4 p37 s163 ~annoyed | 5.16 |
@@ -5882,7 +5879,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 0ac849c797575e7c | route.0-b96b6c70 | npc.cab_fare_tourist | nervous | wasm en-us+m6 p41 s169 ~worried | 0.71 |
 | 0cbda73379aa9136 | route.0-b96b6c70 | npc.cab_fare_tourist | nervous | wasm en-us+m6 p41 s169 ~worried | 0.70 |
 | 0d50f2dc8a2f53e5 | route.0-b96b6c70 | npc.cab_fare_tourist | nervous | wasm en-us+f3 p65 s169 ~worried | 1.00 |
-| 14450f5c61f6b549 | misc.2-23f794d8 | npc.cab_fare_tourist | cheerful | wasm en-us+klatt4 p65 s169 | 2.76 |
+| 14450f5c61f6b549 | misc.2-e1a364fa | npc.cab_fare_tourist | cheerful | wasm en-us+klatt4 p65 s169 | 2.76 |
 | 144ba3023cc51171 | route.0-b96b6c70 | npc.cab_fare_tourist | nervous | wasm en-us+f3 p65 s169 ~worried | 0.59 |
 | 1ee4fe078f8ec342 | scenes.4-45636150 | npc.cab_fare_tourist | doubtful | wasm en-us+f3 p65 s169 ~worried | 3.10 |
 | 1f64c5f40943533d | route.0-b96b6c70 | npc.cab_fare_tourist | nervous | wasm en-us+klatt2 p65 s169 ~worried | 0.77 |
@@ -5943,7 +5940,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | ecb6f18845ebfa33 | scenes.1-e296d99f | npc.cab_fare_tourist | hopeful | wasm en-us+f4 p54 s151 ~soft | 1.84 |
 | ecc7deb88e997d69 | route.0-b96b6c70 | npc.cab_fare_tourist | nervous | wasm en-us+klatt2 p65 s169 ~worried | 0.72 |
 | ecd28db1db3c23b6 | route.0-b96b6c70 | npc.cab_fare_tourist | nervous | wasm en-us+m3 p41 s169 ~worried | 0.74 |
-| ee08233181b51df8 | misc.2-23f794d8 | npc.cab_fare_tourist | sheepish | wasm en-us+f3 p65 s169 ~dry | 2.65 |
+| ee08233181b51df8 | misc.2-e1a364fa | npc.cab_fare_tourist | sheepish | wasm en-us+f3 p65 s169 ~dry | 2.65 |
 | f0c58c149e3ff61f | route.0-b96b6c70 | npc.cab_fare_tourist | nervous | wasm en-us+klatt4 p65 s169 ~worried | 0.70 |
 | f48dbe894bdefe6c | route.0-b96b6c70 | npc.cab_fare_tourist | nervous | wasm en-us+m3 p41 s169 ~worried | 0.67 |
 | f53749a28fc2cc09 | scenes.4-45636150 | npc.cab_fare_tourist | happy | wasm en-us+klatt4 p65 s169 ~cheerful | 4.16 |
@@ -5976,18 +5973,18 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | ec5969a974972490 | barks.1-3c046e7f | npc.cab_fare | contemptuous | wasm en-us+klatt6 p58 s169 ~cold | 2.09 |
 | ed8a3f3218560b21 | barks.1-3c046e7f | npc.cab_fare | chatty | wasm en-us+klatt6 p58 s169 ~friendly | 4.28 |
 | fe4d850e223bfef3 | barks.1-3c046e7f | npc.cab_fare | warm | wasm en-us+klatt6 p58 s169 | 3.85 |
-| 048a96609c062d69 | tails.0-242d344f | npc.cab_mechanic | neutral | wasm en-us+m4 p32 s156 | 2.73 |
+| 048a96609c062d69 | tails.0-0b8d03e1 | npc.cab_mechanic | neutral | wasm en-us+m4 p32 s156 | 2.73 |
 | af11c808bb105761 | scenes.3-eac4bfb4 | npc.cab_mechanic | sly | wasm en-us+m4 p32 s156 ~quiet | 7.56 |
 | b67005146d741ed3 | scenes.3-eac4bfb4 | npc.cab_mechanic | winded | wasm en-us+m4 p32 s156 ~urgent | 5.30 |
-| 18012286fe046a33 | misc.2-23f794d8 | npc.carrier_muscle | amused | wasm en-us+f4 p47 s163 ~friendly | 3.66 |
-| 33ad28f80244f81b | misc.1-c5c2f91b | npc.carrier_muscle | smug | wasm en-us+f4 p47 s163 | 2.78 |
-| 5549ed1a2b3c8725 | misc.1-c5c2f91b | npc.carrier_muscle | bored | wasm en-us+f4 p47 s163 ~weary | 2.78 |
-| 88b12b4227bc1ead | misc.1-c5c2f91b | npc.carrier_muscle | flat | wasm en-us+f4 p47 s163 | 3.21 |
+| 18012286fe046a33 | misc.2-e1a364fa | npc.carrier_muscle | amused | wasm en-us+f4 p47 s163 ~friendly | 3.66 |
+| 33ad28f80244f81b | misc.1-2e80ebb1 | npc.carrier_muscle | smug | wasm en-us+f4 p47 s163 | 2.78 |
+| 5549ed1a2b3c8725 | misc.1-2e80ebb1 | npc.carrier_muscle | bored | wasm en-us+f4 p47 s163 ~weary | 2.78 |
+| 88b12b4227bc1ead | misc.1-2e80ebb1 | npc.carrier_muscle | flat | wasm en-us+f4 p47 s163 | 3.21 |
 | 8b90bd416b62f60a | misc.0-a3eb058d | npc.carrier_muscle | smug | wasm en-us+f4 p47 s163 | 2.39 |
-| 9be6b486b9d38b0b | misc.1-c5c2f91b | npc.carrier_muscle | flat | wasm en-us+f4 p47 s163 | 1.68 |
-| c45547d323c80796 | misc.2-23f794d8 | npc.carrier_muscle | flat | wasm en-us+f4 p47 s163 | 2.45 |
+| 9be6b486b9d38b0b | misc.1-2e80ebb1 | npc.carrier_muscle | flat | wasm en-us+f4 p47 s163 | 1.68 |
+| c45547d323c80796 | misc.2-e1a364fa | npc.carrier_muscle | flat | wasm en-us+f4 p47 s163 | 2.45 |
 | fdb58378cd3e1dfb | misc.0-a3eb058d | npc.carrier_muscle | flat | wasm en-us+f4 p47 s163 | 3.48 |
-| 00c639fc618adeeb | misc.1-c5c2f91b | npc.cart_vendor | urgent | wasm en-us+f4 p60 s162 | 4.03 |
+| 00c639fc618adeeb | misc.1-2e80ebb1 | npc.cart_vendor | urgent | wasm en-us+f4 p60 s162 | 4.03 |
 | 09ecaac557acfc72 | scenes.1-e296d99f | npc.cart_vendor | cheerful | wasm en-us+f4 p60 s162 | 5.96 |
 | 0e3881481a417613 | scenes.5-9cb456a1 | npc.cart_vendor | triumphant | wasm en-us+m7 p36 s162 ~cheerful | 2.66 |
 | 13ff89d8f858a3e1 | scenes.1-e296d99f | npc.cart_vendor | gruff | wasm en-us+klatt3 p36 s162 | 4.25 |
@@ -5995,10 +5992,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 26c9f117c204b548 | scenes.6-31ee33c3 | npc.cart_vendor | brisk | wasm en-us+m2 p35 s162 | 3.89 |
 | 36f554b0d73503a7 | scenes.3-eac4bfb4 | npc.cart_vendor | low | wasm en-us+m2 p35 s162 | 5.78 |
 | 38dcf317f061ab56 | scenes.5-9cb456a1 | npc.cart_vendor | bitter | wasm en-us+klatt4 p60 s162 ~sad | 7.42 |
-| 4047f89a5b06bb55 | tails.0-242d344f | npc.cart_vendor | neutral | wasm en-us+klatt4 p60 s162 | 3.78 |
+| 4047f89a5b06bb55 | tails.0-0b8d03e1 | npc.cart_vendor | neutral | wasm en-us+klatt4 p60 s162 | 3.78 |
 | 4191c15e3467f76d | scenes.6-31ee33c3 | npc.cart_vendor | wry | wasm en-us+m2 p35 s162 | 4.19 |
 | 53838b0b200194d4 | scenes.5-9cb456a1 | npc.cart_vendor | wry | wasm en-us+f1 p59 s162 | 3.56 |
-| 55870218589506a9 | misc.2-23f794d8 | npc.cart_vendor | scared | wasm en-us+klatt3 p36 s162 ~panicked | 2.22 |
+| 55870218589506a9 | misc.1-2e80ebb1 | npc.cart_vendor | scared | wasm en-us+klatt3 p36 s162 ~panicked | 2.22 |
 | 57155e896037165e | scenes.6-31ee33c3 | npc.cart_vendor | easy | wasm en-us+f4 p60 s162 | 4.69 |
 | 7b982aed269442d0 | scenes.3-eac4bfb4 | npc.cart_vendor | softer | wasm en-us+m7 p36 s162 ~soft | 7.48 |
 | 843c2b875085b32a | scenes.6-31ee33c3 | npc.cart_vendor | easy | wasm en-us+f4 p60 s162 | 4.52 |
@@ -6006,11 +6003,11 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 8961d6458da884f6 | scenes.3-eac4bfb4 | npc.cart_vendor | tired | wasm en-us+f4 p60 s162 | 4.14 |
 | 93933aca528a8acf | scenes.3-eac4bfb4 | npc.cart_vendor | relieved | wasm en-us+m2 p35 s162 ~warm | 6.38 |
 | 9be1135ba1074b6a | scenes.5-9cb456a1 | npc.cart_vendor | disgusted | wasm en-us+f4 p60 s162 ~cold | 2.80 |
-| a2b706ae0755d555 | tails.0-242d344f | npc.cart_vendor | neutral | wasm en-us+klatt4 p60 s162 | 3.91 |
+| a2b706ae0755d555 | tails.0-0b8d03e1 | npc.cart_vendor | neutral | wasm en-us+klatt4 p60 s162 | 3.91 |
 | a5aa770f45676cb2 | scenes.5-9cb456a1 | npc.cart_vendor | gruff | wasm en-us+klatt4 p60 s162 | 6.14 |
 | a87edd05325dd15e | scenes.2-50d3cb50 | npc.cart_vendor | deadpan | wasm en-us+klatt3 p36 s162 ~dry | 2.81 |
 | aa9c634d57694586 | scenes.6-31ee33c3 | npc.cart_vendor | low | wasm en-us+klatt4 p60 s162 | 4.77 |
-| b606c76af1bf1973 | misc.1-c5c2f91b | npc.cart_vendor | disappointed | wasm en-us+m7 p36 s162 | 4.06 |
+| b606c76af1bf1973 | misc.1-2e80ebb1 | npc.cart_vendor | disappointed | wasm en-us+m7 p36 s162 | 4.06 |
 | ba346b817cf6fea0 | scenes.5-9cb456a1 | npc.cart_vendor | furious | wasm en-us+klatt3 p36 s162 ~angry | 3.15 |
 | c7d4335319493c20 | scenes.6-31ee33c3 | npc.cart_vendor | low | wasm en-us+f1 p59 s162 | 5.77 |
 | e5df2e568f10be59 | scenes.5-9cb456a1 | npc.cart_vendor | satisfied | wasm en-us+m7 p36 s162 ~proud | 4.60 |
@@ -6135,10 +6132,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | fee423df2cee0ddc | barks.1-3c046e7f | npc.chelsea | dry | wasm en-us+f5 p39 s159 | 4.23 |
 | 12d0350d7d41e7e8 | scenes.1-e296d99f | npc.chess_hustler | smooth | wasm en-us+klatt p24 s143 ~charming | 3.97 |
 | 6618163af9c9ae29 | scenes.2-50d3cb50 | npc.chess_hustler | indignant | wasm en-us+m3 p27 s147 ~annoyed | 5.85 |
-| 67b1ba4682e954a9 | misc.1-c5c2f91b | npc.chess_hustler | hopeful | wasm en-us+m3 p27 s147 ~soft | 4.12 |
+| 67b1ba4682e954a9 | misc.1-2e80ebb1 | npc.chess_hustler | hopeful | wasm en-us+m3 p27 s147 ~soft | 4.12 |
 | 7654eb24750e895f | scenes.2-50d3cb50 | npc.chess_hustler | triumphant | wasm en-us+m3 p27 s147 ~cheerful | 4.20 |
 | a7c79345ba8ea4be | scenes.2-50d3cb50 | npc.chess_hustler | low | wasm en-us+m3 p27 s147 | 6.46 |
-| ea9f8c69fd3f9934 | misc.1-c5c2f91b | npc.chess_hustler | weary | wasm en-us+m3 p27 s147 | 4.54 |
+| ea9f8c69fd3f9934 | misc.1-2e80ebb1 | npc.chess_hustler | weary | wasm en-us+m3 p27 s147 | 4.54 |
 | fe4af2caa46b788b | scenes.2-50d3cb50 | npc.chess_hustler | warm | wasm en-us+m3 p27 s147 | 4.61 |
 | 4be27ab330d5db3a | scenes.1-e296d99f | npc.chess_shill | loud | wasm en-us+m3 p34 s159 ~angry | 3.99 |
 | f8bece7a8d3a5771 | scenes.2-50d3cb50 | npc.chess_shill | innocent | wasm en-us+f3 p66 s170 ~friendly | 3.83 |
@@ -6442,7 +6439,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | c9411316f9c5af39 | barks.5-ff4ee6f2 | npc.emergency | brisk | wasm en-us+m5 p49 s164 | 1.93 |
 | e8899e5be916fc46 | barks.5-ff4ee6f2 | npc.emergency | alert | wasm en-us+m5 p49 s164 | 2.38 |
 | f88c121ea96662b9 | barks.5-ff4ee6f2 | npc.emergency | annoyed | wasm en-us+m5 p49 s164 | 2.76 |
-| 036f8d72c989f01f | tails.0-242d344f | npc.evening_commuter | neutral | wasm en-us+f5 p66 s171 | 3.29 |
+| 036f8d72c989f01f | tails.0-0b8d03e1 | npc.evening_commuter | neutral | wasm en-us+f5 p66 s171 | 3.29 |
 | 17f45cb700f599f2 | scenes.1-e296d99f | npc.evening_commuter | sour | wasm en-us+m2 p43 s172 ~annoyed | 3.64 |
 | 3e04fa3d7af05798 | scenes.1-e296d99f | npc.evening_commuter | wry | wasm en-us+m3 p64 s172 | 0.68 |
 | 4bc96f3117455cb0 | scenes.2-50d3cb50 | npc.evening_commuter | dry | wasm en-us+m2 p43 s172 | 2.40 |
@@ -6454,7 +6451,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | bd2311d9d558df54 | scenes.2-50d3cb50 | npc.evening_commuter | curious | wasm en-us+m1 p43 s171 ~friendly | 1.23 |
 | e181b2be3bcf43bb | scenes.2-50d3cb50 | npc.evening_commuter | sour | wasm en-us+m2 p43 s172 ~annoyed | 3.58 |
 | e77c213d9801eb4a | scenes.2-50d3cb50 | npc.evening_commuter | wry | wasm en-us+m1 p43 s171 | 3.03 |
-| eda61c33a5ede59c | tails.0-242d344f | npc.evening_commuter | neutral | wasm en-us+m2 p42 s171 | 3.23 |
+| eda61c33a5ede59c | tails.0-0b8d03e1 | npc.evening_commuter | neutral | wasm en-us+m2 p42 s171 | 3.23 |
 | f03eb2c06925b01d | scenes.1-e296d99f | npc.evening_commuter | dry | wasm en-us+m1 p43 s171 | 3.23 |
 | faac124a47526181 | scenes.2-50d3cb50 | npc.evening_commuter | wry | wasm en-us+m1 p43 s171 | 3.09 |
 | e3914115655ec92c | mission.1-fb4ae8d7 | npc.fare_runner | panicked | wasm en-us+m2 p43 s172 | 3.49 |
@@ -6524,7 +6521,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | d9f7114cb56caf1b | scenes.3-eac4bfb4 | npc.fit_model | panicked | wasm en-us+f3 p60 s165 | 3.81 |
 | 7ddf604cbff49dbb | scenes.1-e296d99f | npc.florist_wholesaler | wry | wasm en-us+m4 p34 s159 | 2.86 |
 | 9ee5ca6974ed57ca | scenes.1-e296d99f | npc.florist_wholesaler | brisk | wasm en-us+klatt p34 s159 | 4.25 |
-| 7a56449045e42569 | misc.1-c5c2f91b | npc.flower_truck_driver | smug | wasm en-us+m3 p63 s172 | 2.16 |
+| 7a56449045e42569 | misc.1-2e80ebb1 | npc.flower_truck_driver | smug | wasm en-us+m3 p63 s172 | 2.16 |
 | 888d24da4930ba77 | scenes.2-50d3cb50 | npc.flower_truck_driver | alarmed | wasm en-us+m1 p36 s162 | 3.30 |
 | c082a445575d7b7c | scenes.2-50d3cb50 | npc.flower_truck_driver | dry | wasm en-us+m2 p36 s163 | 3.28 |
 | 0bfbd63d55c35382 | barks.5-ff4ee6f2 | npc.foreshadow | overheard | wasm en-us+m3 p42 s160 | 3.69 |
@@ -6564,10 +6561,10 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 6beb37d4ba90c131 | scenes.1-e296d99f | npc.garment_cutter | proud | wasm en-us+klatt2 p55 s152 | 5.50 |
 | 70af4c97ffaa90c6 | scenes.1-e296d99f | npc.garment_cutter | bitter | wasm en-us+f4 p63 s167 +respell1 ~sad | 6.26 |
 | d132348b746667d0 | scenes.2-50d3cb50 | npc.garment_cutter | weary | wasm en-us+m4 p31 s152 | 4.73 |
-| 04170292933445e5 | misc.2-23f794d8 | npc.garment_pushboy | shouting | wasm en-us+f2 p58 s160 ~angry | 2.97 |
-| 1e0330452d15a810 | misc.2-23f794d8 | npc.garment_pushboy | horrified | wasm en-us+f4 p58 s161 | 3.60 |
-| 40ec826ee03f89cf | misc.2-23f794d8 | npc.garment_pushboy | cocky | wasm en-us+f4 p58 s161 | 3.46 |
-| 41c4f8c3e636f25e | tails.0-242d344f | npc.garment_pushboy | neutral | wasm en-us+m4 p34 s160 | 3.70 |
+| 04170292933445e5 | misc.2-e1a364fa | npc.garment_pushboy | shouting | wasm en-us+f2 p58 s160 ~angry | 2.97 |
+| 1e0330452d15a810 | misc.2-e1a364fa | npc.garment_pushboy | horrified | wasm en-us+f4 p58 s161 | 3.60 |
+| 40ec826ee03f89cf | misc.2-e1a364fa | npc.garment_pushboy | cocky | wasm en-us+f4 p58 s161 | 3.46 |
+| 41c4f8c3e636f25e | tails.0-0b8d03e1 | npc.garment_pushboy | neutral | wasm en-us+m4 p34 s160 | 3.70 |
 | 7791ede61726fc57 | scenes.2-50d3cb50 | npc.garment_pushboy | worried | wasm en-us+m7 p45 s176 | 2.98 |
 | d2ebb90d56d507a6 | scenes.1-e296d99f | npc.garment_pushboy | annoyed | wasm en-us+m7 p45 s176 | 2.95 |
 | e6d8bfbca8067929 | scenes.1-e296d99f | npc.garment_pushboy | dry | wasm en-us+m6 p41 s169 | 2.80 |
@@ -6765,14 +6762,14 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | fb87c3d504b4a994 | barks.6-29c4e93b | npc.hells_kitchen | gruff | wasm en-us+klatt6 p39 s159 | 3.25 |
 | fdd4be396c150e06 | barks.7-3799f95b | npc.hells_kitchen | alarmed | wasm en-us+klatt6 p39 s159 | 2.87 |
 | fff5299bdaa52368 | barks.7-3799f95b | npc.hells_kitchen | sly | wasm en-us+klatt6 p39 s159 ~quiet | 6.14 |
-| 1f618c8c1930ad57 | misc.1-c5c2f91b | npc.hired_firebug | flat | wasm en-us+klatt6 p59 s170 | 2.55 |
-| 5da692063a683bd7 | misc.1-c5c2f91b | npc.hired_firebug | winded | wasm en-us+klatt6 p59 s170 ~urgent | 1.40 |
+| 1f618c8c1930ad57 | misc.1-2e80ebb1 | npc.hired_firebug | flat | wasm en-us+klatt6 p59 s170 | 2.55 |
+| 5da692063a683bd7 | misc.1-2e80ebb1 | npc.hired_firebug | winded | wasm en-us+klatt6 p59 s170 ~urgent | 1.40 |
 | 893fea8c9e33138b | scenes.2-50d3cb50 | npc.hk_market | dry | wasm en-us+klatt2 p56 s153 | 3.60 |
 | c318728276370a21 | scenes.1-e296d99f | npc.hk_market | firm | wasm en-us+klatt2 p56 s153 ~serious | 3.07 |
 | 69f2be16d4aadb77 | scenes.2-50d3cb50 | npc.hk_tenant | angry | wasm en-us+m1 p33 s158 | 4.21 |
-| 2570f079f8f38b1c | misc.2-23f794d8 | npc.holiday_stroller | triumphant | wasm en-us+m3 p42 s171 ~cheerful | 2.10 |
+| 2570f079f8f38b1c | misc.2-e1a364fa | npc.holiday_stroller | triumphant | wasm en-us+m3 p42 s171 ~cheerful | 2.10 |
 | 42301fbd115e6fa6 | scenes.4-45636150 | npc.holiday_stroller | drunk | wasm en-us+m3 p42 s171 ~weary | 3.56 |
-| c77322ba77634bcd | tails.0-242d344f | npc.holiday_stroller | neutral | wasm en-us+klatt p42 s170 | 3.61 |
+| c77322ba77634bcd | tails.0-0b8d03e1 | npc.holiday_stroller | neutral | wasm en-us+klatt p42 s170 | 3.61 |
 | cd18169e8e2c5a77 | scenes.4-45636150 | npc.holiday_stroller | drunk | wasm en-us+f5 p66 s171 ~weary | 5.74 |
 | 00e1f1203523dc65 | scenes.5-9cb456a1 | npc.hotel_bar_regular | rueful | wasm en-us+f4 p62 s166 ~sad | 3.67 |
 | 0d59dfa534e88324 | scenes.6-31ee33c3 | npc.hotel_bar_regular | cagey | wasm en-us+m4 p38 s166 ~quiet | 6.56 |
@@ -6780,11 +6777,11 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 43eb5faed427b2a3 | scenes.5-9cb456a1 | npc.hotel_bar_regular | chatty | wasm en-us+f3 p63 s166 ~friendly | 5.64 |
 | 48c9db07a0097e2a | scenes.2-50d3cb50 | npc.hotel_bar_regular | dry | wasm en-us+m1 p31 s152 | 3.43 |
 | 6b2c4513dfee0178 | scenes.6-31ee33c3 | npc.hotel_bar_regular | outraged | wasm en-us+m2 p39 s166 ~angry | 4.80 |
-| 7d59762c146d0a97 | misc.2-23f794d8 | npc.hotel_bar_regular | outraged | wasm en-us+f3 p63 s166 ~angry | 3.62 |
+| 7d59762c146d0a97 | misc.2-e1a364fa | npc.hotel_bar_regular | outraged | wasm en-us+f3 p63 s166 ~angry | 3.62 |
 | 823445c93875e624 | scenes.5-9cb456a1 | npc.hotel_bar_regular | low | wasm en-us+f4 p62 s166 | 6.82 |
 | b5d2470fb3377380 | scenes.6-31ee33c3 | npc.hotel_bar_regular | delighted | wasm en-us+f4 p62 s166 ~cheerful | 5.58 |
 | e2613f6af3d5a129 | scenes.2-50d3cb50 | npc.hotel_bar_regular | wry | wasm en-us+m2 p31 s152 | 5.96 |
-| 4732bb402fd1c34b | misc.1-c5c2f91b | npc.hotel_bellhop | smug | wasm en-us+m4 p43 s172 | 3.09 |
+| 4732bb402fd1c34b | misc.1-2e80ebb1 | npc.hotel_bellhop | smug | wasm en-us+m4 p43 s172 | 3.09 |
 | 672549ec6405b909 | scenes.6-31ee33c3 | npc.hotel_bellhop | frantic | wasm en-us+m4 p43 s172 ~panicked | 4.30 |
 | d97b00bfce2e1e96 | scenes.3-eac4bfb4 | npc.hotel_bellhop | caught | wasm en-us+m4 p43 s172 ~worried | 5.59 |
 | 1714fd06aa1d234d | scenes.3-eac4bfb4 | npc.importer | relieved | wasm en-us+f1 p64 s165 ~warm | 6.29 |
@@ -6792,7 +6789,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 52ab9aac9840ce4d | scenes.3-eac4bfb4 | npc.importer | frantic | wasm en-us+f1 p64 s165 ~panicked | 3.96 |
 | bd6c2e5f4a8ba9bc | scenes.0-8b2c0794 | npc.kafeneio_widow | proud | wasm en-us+f5 p64 s168 | 4.88 |
 | d83f762a6e6c74e1 | scenes.0-8b2c0794 | npc.kafeneio_widow | dry | wasm en-us+f5 p64 s168 +respell1 | 3.45 |
-| 4696d94cb4e1c14b | misc.1-c5c2f91b | npc.kallis_driver | flat | wasm en-us+klatt6 p68 s174 | 2.59 |
+| 4696d94cb4e1c14b | misc.1-2e80ebb1 | npc.kallis_driver | flat | wasm en-us+klatt6 p68 s174 | 2.59 |
 | 05e63fddaeb52ce8 | scenes.3-eac4bfb4 | npc.laundry_customer | pleading | wasm en-us+m1 p34 s160 ~worried | 4.95 |
 | 224c91278923de7e | scenes.3-eac4bfb4 | npc.laundry_customer | aggrieved | wasm en-us+m1 p34 s160 ~annoyed | 4.63 |
 | a3b3aaff64655a0c | scenes.2-50d3cb50 | npc.laundry_customer | annoyed | wasm en-us+f2 p64 s169 | 3.54 |
@@ -6802,19 +6799,19 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 363649e1477830ca | scenes.3-eac4bfb4 | npc.librarian | pleading | wasm en-us+klatt4 p64 s167 ~worried | 4.01 |
 | 739c1996f4044657 | scenes.3-eac4bfb4 | npc.librarian | relieved | wasm en-us+klatt4 p64 s167 ~warm | 5.10 |
 | 97975319968e8868 | scenes.3-eac4bfb4 | npc.librarian | aghast | wasm en-us+klatt4 p64 s167 ~worried | 5.48 |
-| a7fc4bfbd93dabe4 | misc.2-23f794d8 | npc.librarian | mortified | wasm en-us+klatt4 p64 s167 | 3.29 |
-| 6707898c5362f293 | misc.1-c5c2f91b | npc.lisle_driver | flat | wasm en-us+m6 p42 s170 | 3.63 |
-| 8cf494cc66a40207 | misc.1-c5c2f91b | npc.lisle_driver | cold | wasm en-us+m6 p42 s170 | 2.52 |
+| a7fc4bfbd93dabe4 | misc.2-e1a364fa | npc.librarian | mortified | wasm en-us+klatt4 p64 s167 | 3.29 |
+| 6707898c5362f293 | misc.1-2e80ebb1 | npc.lisle_driver | flat | wasm en-us+m6 p42 s170 | 3.63 |
+| 8cf494cc66a40207 | misc.1-2e80ebb1 | npc.lisle_driver | cold | wasm en-us+m6 p42 s170 | 2.52 |
 | 8fa7b167b860b308 | misc.0-a3eb058d | npc.lisle_driver | cold | wasm en-us+m6 p42 s170 | 2.88 |
-| d744a31dd6e82efa | misc.2-23f794d8 | npc.lisle_driver | cold | wasm en-us+m6 p42 s170 | 1.84 |
+| d744a31dd6e82efa | misc.2-e1a364fa | npc.lisle_driver | cold | wasm en-us+m6 p42 s170 | 1.84 |
 | 017ccdef45f83cd6 | mission.9-f2fbed50 | npc.lonnie_crew | nervous | wasm en-us+m5 p63 s172 ~worried | 3.49 |
-| 0ebe35bc413b513f | misc.1-c5c2f91b | npc.lonnie_crew | flat | wasm en-us+m5 p63 s172 | 1.40 |
-| 5d816a65c56a6234 | misc.2-23f794d8 | npc.lonnie_crew | bored | wasm en-us+m5 p63 s172 ~weary | 2.70 |
-| 8055287614b2b6f1 | misc.2-23f794d8 | npc.lonnie_crew | amused | wasm en-us+m5 p63 s172 ~friendly | 2.07 |
-| 98022b262dc19b0d | misc.2-23f794d8 | npc.lonnie_crew | smug | wasm en-us+m5 p63 s172 | 3.03 |
-| 9bd72ebd3fca207a | misc.1-c5c2f91b | npc.lonnie_crew | amused | wasm en-us+m5 p63 s172 ~friendly | 2.89 |
-| ba7a56449c0b3929 | misc.1-c5c2f91b | npc.lonnie_crew | winded | wasm en-us+m5 p63 s172 ~urgent | 1.85 |
-| ec732cbb79971302 | misc.2-23f794d8 | npc.lonnie_crew | amused | wasm en-us+m5 p63 s172 ~friendly | 1.95 |
+| 0ebe35bc413b513f | misc.1-2e80ebb1 | npc.lonnie_crew | flat | wasm en-us+m5 p63 s172 | 1.40 |
+| 5d816a65c56a6234 | misc.2-e1a364fa | npc.lonnie_crew | bored | wasm en-us+m5 p63 s172 ~weary | 2.70 |
+| 8055287614b2b6f1 | misc.2-e1a364fa | npc.lonnie_crew | amused | wasm en-us+m5 p63 s172 ~friendly | 2.07 |
+| 98022b262dc19b0d | misc.2-e1a364fa | npc.lonnie_crew | smug | wasm en-us+m5 p63 s172 | 3.03 |
+| 9bd72ebd3fca207a | misc.1-2e80ebb1 | npc.lonnie_crew | amused | wasm en-us+m5 p63 s172 ~friendly | 2.89 |
+| ba7a56449c0b3929 | misc.1-2e80ebb1 | npc.lonnie_crew | winded | wasm en-us+m5 p63 s172 ~urgent | 1.85 |
+| ec732cbb79971302 | misc.2-e1a364fa | npc.lonnie_crew | amused | wasm en-us+m5 p63 s172 ~friendly | 1.95 |
 | 3bab4a51f62ae1d6 | scenes.1-e296d99f | npc.lunch_counter_regular | dry | wasm en-us+klatt3 p32 s153 | 2.78 |
 | fcd0922425ce244f | scenes.1-e296d99f | npc.lunch_counter_regular | grumbling | wasm en-us+m3 p32 s153 ~annoyed | 5.12 |
 | 013bf2d29c76ba87 | barks.7-3799f95b | npc.marcher | friendly | wasm en-us+m3 p38 s165 | 2.87 |
@@ -6844,12 +6841,12 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 89825374d0f9620f | scenes.2-50d3cb50 | npc.milliner | relieved | wasm en-us+f5 p54 s151 ~warm | 6.17 |
 | 8c0b2bc09fe9672b | scenes.2-50d3cb50 | npc.milliner | shrieking | wasm en-us+f5 p54 s151 ~panicked | 4.37 |
 | 04486c3bc6717640 | scenes.3-eac4bfb4 | npc.mug_victim | shaken | wasm en-us+klatt p42 s171 ~worried | 3.20 |
-| 0d768195a2b150a0 | misc.2-23f794d8 | npc.mug_victim | pleading | wasm en-us+klatt p42 s171 ~worried | 2.89 |
+| 0d768195a2b150a0 | misc.2-e1a364fa | npc.mug_victim | pleading | wasm en-us+klatt p42 s171 ~worried | 2.89 |
 | 550c2a423ec11799 | scenes.3-eac4bfb4 | npc.mug_victim | shaken | wasm en-us+klatt p42 s171 ~worried | 5.19 |
-| 5703c3d73e1f2696 | tails.0-242d344f | npc.mug_victim | neutral | wasm en-us+klatt p42 s171 | 2.87 |
-| b6b21dbc8e2c2f2d | tails.0-242d344f | npc.mug_victim | neutral | wasm en-us+klatt p42 s171 | 2.85 |
-| 06ff6a94d09d0bcb | misc.2-23f794d8 | npc.mugger | flat | wasm en-us+f2 p46 s168 | 1.95 |
-| 2011a7835d8d8f28 | tails.0-242d344f | npc.mugger | neutral | wasm en-us+f2 p46 s168 | 3.91 |
+| 5703c3d73e1f2696 | tails.0-0b8d03e1 | npc.mug_victim | neutral | wasm en-us+klatt p42 s171 | 2.87 |
+| b6b21dbc8e2c2f2d | tails.0-0b8d03e1 | npc.mug_victim | neutral | wasm en-us+klatt p42 s171 | 2.85 |
+| 06ff6a94d09d0bcb | misc.2-e1a364fa | npc.mugger | flat | wasm en-us+f2 p46 s168 | 1.95 |
+| 2011a7835d8d8f28 | tails.0-0b8d03e1 | npc.mugger | neutral | wasm en-us+f2 p46 s168 | 3.91 |
 | 001f24e46a15c735 | barks.8-f4122a38 | npc.neighbor | wry | wasm en-us+f2 p65 s170 | 3.68 |
 | 0a8c6a62f2a280c1 | barks.8-f4122a38 | npc.neighbor | nervous | wasm en-us+m3 p47 s163 ~worried | 2.68 |
 | 0c55c5329ec85993 | barks.8-f4122a38 | npc.neighbor | scared | wasm en-us+m3 p47 s163 ~panicked | 3.54 |
@@ -6914,7 +6911,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 3c2e602a6c5db72b | scenes.1-e296d99f | npc.night_reader | quiet | wasm en-us+m1 p40 s168 | 3.56 |
 | 6b420face5c56767 | scenes.3-eac4bfb4 | npc.night_reader | dry | wasm en-us+m6 p40 s169 | 5.03 |
 | 78b8dbabce8df176 | scenes.1-e296d99f | npc.night_reader | quiet | wasm en-us+m5 p62 s171 | 0.85 |
-| 969b46d0813e0a09 | misc.1-c5c2f91b | npc.night_reader | dry | wasm en-us+m6 p40 s169 | 2.32 |
+| 969b46d0813e0a09 | misc.1-2e80ebb1 | npc.night_reader | dry | wasm en-us+m6 p40 s169 | 2.32 |
 | 26c1716385940eae | misc.0-a3eb058d | npc.night_watchman | apologetic | wasm en-us+m3 p58 s169 ~worried | 2.88 |
 | 500c08265a38e069 | scenes.2-50d3cb50 | npc.night_watchman | calm | wasm en-us+m2 p30 s151 ~dry | 3.74 |
 | 9231c917ffb44854 | scenes.1-e296d99f | npc.night_watchman | dry | wasm en-us+m2 p30 s151 | 1.64 |
@@ -7162,8 +7159,8 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 2564e6813bfe7a32 | scenes.2-50d3cb50 | npc.office_cleaner | teasing | wasm en-us+f2 p57 s159 ~friendly | 3.93 |
 | 3a2ca6fe8cd1f363 | scenes.6-31ee33c3 | npc.office_cleaner | whisper | wasm en-us+klatt3 p37 s164 ~whisper +dir | 6.24 |
 | 53cfc700e0a4589f | scenes.1-e296d99f | npc.office_cleaner | weary | wasm en-us+f2 p57 s159 | 5.74 |
-| 71f4904d99171c5a | misc.2-23f794d8 | npc.office_cleaner | whispering | wasm en-us+f4 p61 s163 +dir | 3.38 |
-| 75a1a63438d27541 | misc.2-23f794d8 | npc.office_cleaner | whispering | wasm en-us+m2 p37 s163 +dir | 3.07 |
+| 71f4904d99171c5a | misc.2-e1a364fa | npc.office_cleaner | whispering | wasm en-us+f4 p61 s163 +dir | 3.38 |
+| 75a1a63438d27541 | misc.2-e1a364fa | npc.office_cleaner | whispering | wasm en-us+m2 p37 s163 +dir | 3.07 |
 | 9a9d16040ac10707 | scenes.6-31ee33c3 | npc.office_cleaner | tired | wasm en-us+m2 p37 s163 +dir | 2.38 |
 | a5c3abee232245e3 | scenes.1-e296d99f | npc.office_cleaner | dry | wasm en-us+klatt4 p57 s159 | 2.54 |
 | bf9f83407fed95cb | scenes.6-31ee33c3 | npc.office_cleaner | whisper | wasm en-us+m2 p37 s163 ~whisper +dir | 6.18 |
@@ -7296,9 +7293,9 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | ff3f1a843b8310ff | barks.9-4985d965 | npc.office | furious | wasm en-us+klatt5 p51 s165 ~angry | 2.40 |
 | 68d03de09f860709 | scenes.0-8b2c0794 | npc.parish_priest | hopeful | wasm en-us+klatt3 p37 s164 ~soft | 5.67 |
 | d25e0910ad1e1fab | scenes.0-8b2c0794 | npc.parish_priest | dry | wasm en-us+klatt3 p37 s164 | 4.61 |
-| 2132376ded2c7f74 | misc.2-23f794d8 | npc.park_dealer | winded | wasm en-us+klatt4 p66 s171 ~urgent | 2.52 |
+| 2132376ded2c7f74 | misc.2-e1a364fa | npc.park_dealer | winded | wasm en-us+klatt4 p66 s171 ~urgent | 2.52 |
 | 65e94d110ef09d3c | scenes.6-31ee33c3 | npc.park_dealer | wounded | wasm en-us+m1 p42 s170 | 1.49 |
-| 406283ed8eb8aef2 | misc.1-c5c2f91b | npc.park_sleeper | proud | wasm en-us+klatt2 p67 s172 | 2.18 |
+| 406283ed8eb8aef2 | misc.1-2e80ebb1 | npc.park_sleeper | proud | wasm en-us+klatt2 p67 s172 | 2.18 |
 | 437cdbf1734a8424 | scenes.6-31ee33c3 | npc.park_sleeper | serene | wasm en-us+klatt4 p67 s171 ~soft | 6.22 |
 | a7681a75d38783dc | scenes.6-31ee33c3 | npc.park_sleeper | serene | wasm en-us+klatt4 p67 s171 ~soft | 6.57 |
 | aa5e36bcfcf70ddf | scenes.3-eac4bfb4 | npc.park_sleeper | angry | wasm en-us+klatt2 p67 s172 | 2.18 |
@@ -7397,17 +7394,17 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | f16cbffc94f89c27 | barks.10-67d795db | npc.park | startled | wasm en-us+klatt5 p39 s159 | 2.24 |
 | f17a2d69a17755e4 | barks.10-67d795db | npc.park | shaken | wasm en-us+klatt5 p39 s159 ~worried | 1.94 |
 | f70caca0dbe97679 | barks.10-67d795db | npc.park | scared | wasm en-us+klatt5 p39 s159 ~panicked | 2.60 |
-| 464a287934aa6ed4 | misc.3-cee64f4f | npc.passerby_witness | dry | wasm en-us+klatt6 p49 s164 | 2.90 |
-| 4ea3bc45175f46ae | misc.3-cee64f4f | npc.passerby_witness | weary | wasm en-us+klatt6 p49 s164 | 2.59 |
-| 76d13f7652bde4bd | misc.3-cee64f4f | npc.passerby_witness | alarmed | wasm en-us+klatt6 p49 s164 | 1.20 |
-| 7d68c27be66fcab4 | tails.0-242d344f | npc.passerby_witness | neutral | wasm en-us+klatt6 p49 s164 | 3.57 |
-| 923d9e66b45b6fb7 | misc.3-cee64f4f | npc.passerby_witness | helpful | wasm en-us+klatt6 p49 s164 ~friendly | 4.11 |
+| 464a287934aa6ed4 | misc.3-23488144 | npc.passerby_witness | dry | wasm en-us+klatt6 p49 s164 | 2.90 |
+| 4ea3bc45175f46ae | misc.3-23488144 | npc.passerby_witness | weary | wasm en-us+klatt6 p49 s164 | 2.59 |
+| 76d13f7652bde4bd | misc.3-23488144 | npc.passerby_witness | alarmed | wasm en-us+klatt6 p49 s164 | 1.20 |
+| 7d68c27be66fcab4 | tails.0-0b8d03e1 | npc.passerby_witness | neutral | wasm en-us+klatt6 p49 s164 | 3.57 |
+| 923d9e66b45b6fb7 | misc.3-23488144 | npc.passerby_witness | helpful | wasm en-us+klatt6 p49 s164 ~friendly | 4.11 |
 | 9e661f5f6b94e0d2 | scenes.2-50d3cb50 | npc.passerby_witness | curious | wasm en-us+m1 p40 s168 ~friendly | 0.59 |
-| 9eeb076366faccd0 | misc.3-cee64f4f | npc.passerby_witness | scared | wasm en-us+klatt6 p49 s164 ~panicked | 2.33 |
+| 9eeb076366faccd0 | misc.3-23488144 | npc.passerby_witness | scared | wasm en-us+klatt6 p49 s164 ~panicked | 2.33 |
 | a1db885afb24d66f | scenes.2-50d3cb50 | npc.passerby_witness | curious | wasm en-us+m2 p41 s168 ~friendly | 2.90 |
-| e9a18721cbc858bc | misc.3-cee64f4f | npc.passerby_witness | flat | wasm en-us+klatt6 p49 s164 | 2.15 |
-| f44d37390dca3be2 | misc.3-cee64f4f | npc.passerby_witness | worried | wasm en-us+klatt6 p49 s164 | 2.87 |
-| fd98b600fe068a85 | misc.3-cee64f4f | npc.passerby_witness | concerned | wasm en-us+klatt6 p49 s164 | 3.04 |
+| e9a18721cbc858bc | misc.3-23488144 | npc.passerby_witness | flat | wasm en-us+klatt6 p49 s164 | 2.15 |
+| f44d37390dca3be2 | misc.3-23488144 | npc.passerby_witness | worried | wasm en-us+klatt6 p49 s164 | 2.87 |
+| fd98b600fe068a85 | misc.3-23488144 | npc.passerby_witness | concerned | wasm en-us+klatt6 p49 s164 | 3.04 |
 | 05091b34b95351f1 | barks.10-67d795db | npc.passerby | neutral | wasm en-us+klatt6 p53 s167 | 0.48 |
 | 0c4e548023ce347f | barks.10-67d795db | npc.passerby | contemptuous | wasm en-us+klatt6 p53 s167 ~cold | 1.86 |
 | 10fbc30e43a610ff | barks.10-67d795db | npc.passerby | tense | wasm en-us+klatt6 p53 s167 ~worried | 2.53 |
@@ -7474,23 +7471,23 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 33c44d8543dd4712 | scenes.3-eac4bfb4 | npc.photo_assistant | grinning | wasm en-us+f1 p68 s175 ~warm | 4.73 |
 | 9ef12ab477724003 | scenes.3-eac4bfb4 | npc.photo_assistant | desperate | wasm en-us+f1 p68 s175 ~panicked | 4.16 |
 | a810d774322d0d99 | scenes.2-50d3cb50 | npc.photo_assistant | dry | wasm en-us+f5 p61 s165 | 2.02 |
-| 4c13db4051de3145 | misc.2-23f794d8 | npc.pickpocket_partner | giddy | wasm en-us+f4 p48 s167 ~cheerful | 2.26 |
-| 86d6abdc27878257 | misc.2-23f794d8 | npc.pickpocket_partner | alarmed | wasm en-us+f4 p48 s167 | 3.09 |
-| ecf0e4c2fbebc431 | tails.0-242d344f | npc.pickpocket_partner | neutral | wasm en-us+f4 p48 s167 | 4.05 |
-| 8e011a5eee84a6fd | misc.2-23f794d8 | npc.pickpocket | smooth | wasm en-us+f2 p64 s170 ~charming | 2.90 |
-| d9c9ace9254518b2 | misc.2-23f794d8 | npc.pickpocket | amused | wasm en-us+f2 p64 s170 ~friendly | 2.70 |
-| e5c89ff12b0aa1e2 | tails.0-242d344f | npc.pickpocket | neutral | wasm en-us+f2 p64 s170 | 3.79 |
-| 03eaf015ce44f656 | misc.2-23f794d8 | npc.plainclothes | bored | wasm en-us+m7 p40 s159 ~weary | 3.41 |
+| 4c13db4051de3145 | misc.2-e1a364fa | npc.pickpocket_partner | giddy | wasm en-us+f4 p48 s167 ~cheerful | 2.26 |
+| 86d6abdc27878257 | misc.2-e1a364fa | npc.pickpocket_partner | alarmed | wasm en-us+f4 p48 s167 | 3.09 |
+| ecf0e4c2fbebc431 | tails.0-0b8d03e1 | npc.pickpocket_partner | neutral | wasm en-us+f4 p48 s167 | 4.05 |
+| 8e011a5eee84a6fd | misc.2-e1a364fa | npc.pickpocket | smooth | wasm en-us+f2 p64 s170 ~charming | 2.90 |
+| d9c9ace9254518b2 | misc.2-e1a364fa | npc.pickpocket | amused | wasm en-us+f2 p64 s170 ~friendly | 2.70 |
+| e5c89ff12b0aa1e2 | tails.0-0b8d03e1 | npc.pickpocket | neutral | wasm en-us+f2 p64 s170 | 3.79 |
+| 03eaf015ce44f656 | misc.2-e1a364fa | npc.plainclothes | bored | wasm en-us+m7 p40 s159 ~weary | 3.41 |
 | 06c60088219bf2b1 | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.72 |
 | 0768b0b94f479262 | barks.11-f58516d2 | npc.plainclothes | annoyed | wasm en-us+m7 p40 s159 | 3.20 |
-| 0c50fd8a0af60ab3 | misc.1-c5c2f91b | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.94 |
+| 0c50fd8a0af60ab3 | misc.1-2e80ebb1 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.94 |
 | 114d30a1ec76338e | barks.11-f58516d2 | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 2.33 |
 | 15bf92e53405f458 | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.21 |
 | 16f41eb1d07df32e | barks.11-f58516d2 | npc.plainclothes | low | wasm en-us+m7 p40 s159 | 4.23 |
 | 17f8fdbc9e2c97e7 | barks.11-f58516d2 | npc.plainclothes | tired | wasm en-us+m7 p40 s159 | 5.33 |
 | 1a3ab23794281d98 | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.13 |
 | 1ab904a23a812c53 | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.23 |
-| 1e793ad83fc79e27 | misc.2-23f794d8 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.20 |
+| 1e793ad83fc79e27 | misc.2-e1a364fa | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.20 |
 | 29bcdab7264d31cc | barks.11-f58516d2 | npc.plainclothes | smooth | wasm en-us+m7 p40 s159 ~charming | 3.23 |
 | 2df29153bb9d9fa6 | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 2.49 |
 | 32805ae6b6743845 | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.73 |
@@ -7507,24 +7504,24 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 5c2846c211c8ae23 | barks.11-f58516d2 | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.12 |
 | 5e75d02c750d5cd5 | barks.11-f58516d2 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.40 |
 | 603202ac158ebb29 | barks.11-f58516d2 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.08 |
-| 60e6a7b15dc0207a | misc.1-c5c2f91b | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.15 |
+| 60e6a7b15dc0207a | misc.1-2e80ebb1 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.15 |
 | 65c1e696e6924d6d | barks.11-f58516d2 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.79 |
 | 6808c017843833cc | barks.11-f58516d2 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 1.85 |
 | 694945d01b590713 | barks.11-f58516d2 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.79 |
 | 6ac59f47ea7805e2 | barks.11-f58516d2 | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 3.85 |
 | 6e7056d977df70bc | barks.11-f58516d2 | npc.plainclothes | dry | wasm en-us+m7 p40 s159 | 2.85 |
 | 6fa37226cf22589f | barks.11-f58516d2 | npc.plainclothes | furious | wasm en-us+m7 p40 s159 ~angry | 2.20 |
-| 741e961c21d61b53 | misc.1-c5c2f91b | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.01 |
+| 741e961c21d61b53 | misc.1-2e80ebb1 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 4.01 |
 | 779c8b1ee2f86293 | barks.11-f58516d2 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 2.69 |
 | 7804af98660c38cf | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.78 |
 | 79cb23ad819ca61e | barks.11-f58516d2 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 3.36 |
 | 80896861c125d36e | barks.11-f58516d2 | npc.plainclothes | provoking | wasm en-us+m7 p40 s159 ~angry | 2.73 |
 | 83691fa5423c58e8 | barks.11-f58516d2 | npc.plainclothes | tired | wasm en-us+m7 p40 s159 | 4.29 |
-| 839fe0689aec0a11 | misc.1-c5c2f91b | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.96 |
+| 839fe0689aec0a11 | misc.1-2e80ebb1 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.96 |
 | 8e20555f183289ac | barks.11-f58516d2 | npc.plainclothes | tense | wasm en-us+m7 p40 s159 ~worried | 4.13 |
 | 8f3debdb37e567f6 | barks.11-f58516d2 | npc.plainclothes | tense | wasm en-us+m7 p40 s159 ~worried | 3.30 |
 | 906686ea33b83dc3 | barks.11-f58516d2 | npc.plainclothes | smooth | wasm en-us+m7 p40 s159 ~charming | 2.63 |
-| 95542363affb2832 | misc.1-c5c2f91b | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.12 |
+| 95542363affb2832 | misc.1-2e80ebb1 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.12 |
 | 96284696bfb85861 | barks.11-f58516d2 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.60 |
 | 980629e4b59af479 | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.61 |
 | 98253c7b41b86b24 | barks.11-f58516d2 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 4.50 |
@@ -7537,16 +7534,16 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | a8a5bbd3d87c39c6 | barks.11-f58516d2 | npc.plainclothes | softening | wasm en-us+m7 p40 s159 ~soft | 3.26 |
 | accaf799517aa1be | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.11 |
 | ace8c43f6ffc6dd2 | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.36 |
-| b1277bf594c8d448 | misc.1-c5c2f91b | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.88 |
+| b1277bf594c8d448 | misc.1-2e80ebb1 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.88 |
 | b1ebf818220e7cb5 | barks.11-f58516d2 | npc.plainclothes | smooth | wasm en-us+m7 p40 s159 ~charming | 3.35 |
 | b37e01f322c91972 | barks.11-f58516d2 | npc.plainclothes | annoyed | wasm en-us+m7 p40 s159 | 3.17 |
 | b9fc99d208be85d3 | barks.11-f58516d2 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 3.38 |
-| baf26267e9f6c4ca | misc.1-c5c2f91b | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.14 |
+| baf26267e9f6c4ca | misc.1-2e80ebb1 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.14 |
 | c57f7ef03abeab0f | barks.11-f58516d2 | npc.plainclothes | low | wasm en-us+m7 p40 s159 | 3.98 |
 | ccc709d03e83b2e1 | barks.11-f58516d2 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 3.87 |
 | d00e5a747deb1813 | barks.11-f58516d2 | npc.plainclothes | wry | wasm en-us+m7 p40 s159 | 4.16 |
 | d65daa957e39a7de | barks.11-f58516d2 | npc.plainclothes | smug | wasm en-us+m7 p40 s159 | 3.75 |
-| df2981b56e45e624 | misc.1-c5c2f91b | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 1.79 |
+| df2981b56e45e624 | misc.1-2e80ebb1 | npc.plainclothes | flat | wasm en-us+m7 p40 s159 | 1.79 |
 | e9ea1c993f356ab6 | barks.11-f58516d2 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 2.78 |
 | f0a56fc8ad3b6ef5 | barks.11-f58516d2 | npc.plainclothes | cold | wasm en-us+m7 p40 s159 | 4.53 |
 | f20837b41d59b279 | barks.11-f58516d2 | npc.plainclothes | hard | wasm en-us+m7 p40 s159 ~cold | 3.19 |
@@ -7625,9 +7622,9 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | e6526a92d1082869 | barks.11-f58516d2 | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 1.44 |
 | f720b33e608630cb | barks.11-f58516d2 | npc.police_radio | low | wasm en-us+f4 p60 s170 | 4.80 |
 | fe4220b824f1c94b | barks.12-1611452e | npc.police_radio | flat | wasm en-us+f4 p60 s170 | 3.43 |
-| 60b6df90a4235837 | misc.1-c5c2f91b | npc.prentiss_mover | bored | wasm en-us+m3 p41 s160 ~weary | 2.77 |
-| a3265cf844e8c1a7 | misc.2-23f794d8 | npc.prentiss_mover | smug | wasm en-us+m3 p41 s160 | 3.99 |
-| d32f47c7f0e64d2c | misc.1-c5c2f91b | npc.prentiss_mover | smug | wasm en-us+m3 p41 s160 | 3.16 |
+| 60b6df90a4235837 | misc.1-2e80ebb1 | npc.prentiss_mover | bored | wasm en-us+m3 p41 s160 ~weary | 2.77 |
+| a3265cf844e8c1a7 | misc.2-e1a364fa | npc.prentiss_mover | smug | wasm en-us+m3 p41 s160 | 3.99 |
+| d32f47c7f0e64d2c | misc.1-2e80ebb1 | npc.prentiss_mover | smug | wasm en-us+m3 p41 s160 | 3.16 |
 | 1cca04129d76ee63 | scenes.3-eac4bfb4 | npc.process_server | fed up | wasm en-us+f2 p62 s164 ~annoyed | 4.61 |
 | 6f56185957d43a9c | scenes.3-eac4bfb4 | npc.process_server | brisk | wasm en-us+f2 p62 s164 | 5.26 |
 | 56aaf7a1ef82c178 | scenes.3-eac4bfb4 | npc.proposer | giddy | wasm en-us+klatt p39 s167 ~cheerful | 5.76 |
@@ -7647,9 +7644,9 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | d5937d1344040766 | barks.12-1611452e | npc.radio_crowd | low | wasm en-us+klatt2 p61 s164 | 4.14 |
 | 48c2a12a7e5c827b | scenes.2-50d3cb50 | npc.rail_buff | wistful | wasm en-us+klatt p27 s145 ~sad | 6.09 |
 | 644889f64dd381f9 | scenes.3-eac4bfb4 | npc.rail_buff | moved | wasm en-us+klatt p27 s145 ~sad | 7.68 |
-| 87dc8efd9de8d0b4 | misc.2-23f794d8 | npc.rail_buff | heartbroken | wasm en-us+klatt p27 s145 | 2.69 |
+| 87dc8efd9de8d0b4 | misc.2-e1a364fa | npc.rail_buff | heartbroken | wasm en-us+klatt p27 s145 | 2.69 |
 | a7d75a60b8ec0a99 | scenes.2-50d3cb50 | npc.rail_buff | wistful | wasm en-us+klatt p27 s145 ~sad | 7.40 |
-| f2d16fb7e42d27c0 | misc.2-23f794d8 | npc.rail_buff | excited | wasm en-us+klatt p27 s145 ~urgent | 3.30 |
+| f2d16fb7e42d27c0 | misc.2-e1a364fa | npc.rail_buff | excited | wasm en-us+klatt p27 s145 ~urgent | 3.30 |
 | 5bb4b068deb8d897 | mission.4-ceda71b2 | npc.rental_agent | smooth | wasm en-us+klatt p42 s171 ~charming | 3.72 |
 | 92e727915131ac8c | mission.4-ceda71b2 | npc.rental_agent | smooth | wasm en-us+klatt p42 s171 ~charming | 3.09 |
 | 065edc41ae5c38de | barks.12-1611452e | npc.road_rage.b | mocking | wasm en-us+m6 p58 s182 ~dry | 2.54 |
@@ -7816,14 +7813,14 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 179d9fe3289e0436 | barks.13-283625b0 | npc.shopper | tired | wasm en-us+klatt2 p63 s166 | 4.13 |
 | 18582d82da1134f3 | barks.14-68893bd9 | npc.shopper | excited | wasm en-us+m4 p39 s166 ~urgent | 3.82 |
 | 1a1a5a7893c755a9 | barks.13-283625b0 | npc.shopper | friendly | wasm en-us+f3 p63 s166 | 3.28 |
-| 1a48c757c5d61632 | tails.0-242d344f | npc.shopper | neutral | wasm en-us+m2 p39 s166 | 4.07 |
+| 1a48c757c5d61632 | tails.0-0b8d03e1 | npc.shopper | neutral | wasm en-us+m2 p39 s166 | 4.07 |
 | 1b1a830dd0b4266e | barks.13-283625b0 | npc.shopper | chatty | wasm en-us+m2 p39 s166 ~friendly | 3.37 |
 | 217cba0a3e59505d | barks.14-68893bd9 | npc.shopper | wry | wasm en-us+klatt3 p39 s167 | 3.56 |
 | 289c05d8710ebee5 | barks.13-283625b0 | npc.shopper | weary | wasm en-us+klatt2 p63 s166 | 3.45 |
 | 2acbe792f0b68417 | barks.13-283625b0 | npc.shopper | softening | wasm en-us+klatt2 p63 s166 ~soft | 4.05 |
 | 2bcf8bee9f308acb | barks.13-283625b0 | npc.shopper | startled | wasm en-us+klatt2 p63 s166 | 1.45 |
 | 2fe378bad785c7c9 | barks.13-283625b0 | npc.shopper | wry | wasm en-us+klatt3 p39 s167 | 3.72 |
-| 2ff25fd61192cdff | tails.0-242d344f | npc.shopper | neutral | wasm en-us+klatt2 p63 s166 | 3.92 |
+| 2ff25fd61192cdff | tails.0-0b8d03e1 | npc.shopper | neutral | wasm en-us+klatt2 p63 s166 | 3.92 |
 | 30467e272109763c | barks.14-68893bd9 | npc.shopper | nosy | wasm en-us+klatt3 p39 s167 | 3.93 |
 | 30e7e023d1419abc | barks.14-68893bd9 | npc.shopper | tired | wasm en-us+klatt4 p63 s166 | 3.62 |
 | 3774b9e68333475d | barks.13-283625b0 | npc.shopper | alarmed | wasm en-us+m4 p39 s166 | 3.70 |
@@ -7867,7 +7864,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 8b385903b1d68268 | barks.13-283625b0 | npc.shopper | cold | wasm en-us+klatt2 p63 s166 | 4.16 |
 | 962d15049eb8f40d | barks.14-68893bd9 | npc.shopper | friendly | wasm en-us+klatt4 p63 s166 | 2.57 |
 | 97e3f2dc825ddb6d | barks.13-283625b0 | npc.shopper | tired | wasm en-us+m4 p39 s166 | 5.31 |
-| 9dbb81e340f20e74 | misc.2-23f794d8 | npc.shopper | helpful | wasm en-us+klatt4 p63 s166 ~friendly | 2.48 |
+| 9dbb81e340f20e74 | misc.2-e1a364fa | npc.shopper | helpful | wasm en-us+klatt4 p63 s166 ~friendly | 2.48 |
 | 9f39476d47cdc6a6 | barks.13-283625b0 | npc.shopper | friendly | wasm en-us+klatt3 p39 s167 | 3.52 |
 | a349e4108a93f027 | barks.13-283625b0 | npc.shopper | startled | wasm en-us+klatt2 p63 s166 | 2.01 |
 | a5c69719664d5aae | barks.14-68893bd9 | npc.shopper | alarmed | wasm en-us+klatt4 p63 s166 | 2.82 |
@@ -7875,7 +7872,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | adbff62fa7da1f40 | barks.14-68893bd9 | npc.shopper | worried | wasm en-us+klatt2 p63 s166 | 3.16 |
 | afe367d11cd2e332 | barks.14-68893bd9 | npc.shopper | annoyed | wasm en-us+klatt2 p63 s166 | 1.66 |
 | b1fb8e971deb26fa | barks.14-68893bd9 | npc.shopper | wry | wasm en-us+f3 p63 s166 | 4.00 |
-| b497adc7b73ff072 | misc.2-23f794d8 | npc.shopper | furious | wasm en-us+m2 p39 s166 ~angry | 2.55 |
+| b497adc7b73ff072 | misc.2-e1a364fa | npc.shopper | furious | wasm en-us+m2 p39 s166 ~angry | 2.55 |
 | b8b6d6b84680aaa5 | scenes.1-e296d99f | npc.shopper | dry | wasm en-us+f4 p65 s169 | 1.70 |
 | bbf496202d1e62d5 | barks.14-68893bd9 | npc.shopper | excited | wasm en-us+m2 p39 s166 ~urgent | 2.40 |
 | bc8486c163c0f2e0 | barks.14-68893bd9 | npc.shopper | excited | wasm en-us+f3 p63 s166 ~urgent | 2.53 |
@@ -7883,11 +7880,11 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | bfa9b110be3d2ab1 | scenes.2-50d3cb50 | npc.shopper | dry | wasm en-us+f4 p65 s169 | 3.63 |
 | c409b40b43ab5eec | barks.13-283625b0 | npc.shopper | brisk | wasm en-us+m2 p39 s166 | 3.95 |
 | c66b875a4c5298ab | barks.13-283625b0 | npc.shopper | cold | wasm en-us+m4 p39 s166 | 2.96 |
-| ca6ff9db57b6516a | misc.2-23f794d8 | npc.shopper | irritated | wasm en-us+f3 p63 s166 ~annoyed | 3.53 |
+| ca6ff9db57b6516a | misc.2-e1a364fa | npc.shopper | irritated | wasm en-us+f3 p63 s166 ~annoyed | 3.53 |
 | d10d2fdce339375d | barks.14-68893bd9 | npc.shopper | friendly | wasm en-us+klatt2 p63 s166 | 2.91 |
 | d14d0e2634eaa719 | barks.13-283625b0 | npc.shopper | weary | wasm en-us+klatt3 p39 s167 | 4.30 |
 | d8bc8d55c4ad4adc | barks.14-68893bd9 | npc.shopper | friendly | wasm en-us+m2 p39 s166 | 2.65 |
-| da0b0783b0ec9278 | tails.0-242d344f | npc.shopper | neutral | wasm en-us+m2 p39 s166 | 4.06 |
+| da0b0783b0ec9278 | tails.0-0b8d03e1 | npc.shopper | neutral | wasm en-us+m2 p39 s166 | 4.06 |
 | e164139f3a923d42 | barks.14-68893bd9 | npc.shopper | wry | wasm en-us+klatt4 p63 s166 | 3.44 |
 | e53c93ddf32875a4 | barks.13-283625b0 | npc.shopper | wry | wasm en-us+klatt2 p63 s166 | 3.53 |
 | ec2850a5c2164e4e | barks.14-68893bd9 | npc.shopper | contemptuous | wasm en-us+f3 p63 s166 ~cold | 2.70 |
@@ -7898,13 +7895,13 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | fdb9f5a8df56ce29 | barks.14-68893bd9 | npc.shopper | wistful | wasm en-us+m2 p39 s166 ~sad | 3.40 |
 | fdcede284e5abc21 | barks.13-283625b0 | npc.shopper | angry | wasm en-us+f3 p63 s166 | 3.10 |
 | ff2060124acf6fb5 | barks.13-283625b0 | npc.shopper | tired | wasm en-us+m2 p39 s166 | 5.09 |
-| 0572f47dfb141b0a | tails.0-242d344f | npc.show_groom | neutral | wasm en-us+m3 p29 s152 | 4.15 |
+| 0572f47dfb141b0a | tails.0-0b8d03e1 | npc.show_groom | neutral | wasm en-us+m3 p29 s152 | 4.15 |
 | 0db6eb91415b7bd2 | scenes.4-45636150 | npc.show_groom | panicked | wasm en-us+m3 p29 s152 | 4.00 |
 | 3259a024a9bd17d3 | scenes.4-45636150 | npc.show_groom | wry | wasm en-us+m3 p29 s152 | 5.43 |
-| 418aec2042be8ef7 | tails.0-242d344f | npc.show_groom | neutral | wasm en-us+m3 p29 s152 | 3.51 |
+| 418aec2042be8ef7 | tails.0-0b8d03e1 | npc.show_groom | neutral | wasm en-us+m3 p29 s152 | 3.51 |
 | 425806d740b2560c | scenes.4-45636150 | npc.show_groom | urgent | wasm en-us+m3 p29 s152 | 4.44 |
-| 49f7a7e36483fac6 | tails.0-242d344f | npc.show_groom | neutral | wasm en-us+m3 p29 s152 | 3.85 |
-| 50218b90cf45aea7 | tails.0-242d344f | npc.show_groom | neutral | wasm en-us+m3 p29 s152 | 3.67 |
+| 49f7a7e36483fac6 | tails.0-0b8d03e1 | npc.show_groom | neutral | wasm en-us+m3 p29 s152 | 3.85 |
+| 50218b90cf45aea7 | tails.0-0b8d03e1 | npc.show_groom | neutral | wasm en-us+m3 p29 s152 | 3.67 |
 | 709ec58690cc6229 | scenes.4-45636150 | npc.show_groom | panicked | wasm en-us+m3 p29 s152 | 3.93 |
 | b51033bcc79db873 | scenes.4-45636150 | npc.show_groom | urgent | wasm en-us+m3 p29 s152 | 4.88 |
 | bf5f45c4cd0ef133 | scenes.4-45636150 | npc.show_groom | relieved | wasm en-us+m3 p29 s152 ~warm | 5.44 |
@@ -7927,7 +7924,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | b6008fe427b00861 | barks.16-8e537dad | npc.sleep | friendly | wasm en-us+klatt6 p64 s172 | 4.69 |
 | c6aaca6bc99b665a | barks.16-8e537dad | npc.sleep | suspicious | wasm en-us+klatt6 p64 s172 ~worried | 4.26 |
 | 01119ef2e6b41469 | scenes.2-50d3cb50 | npc.sro_resident | firm | wasm en-us+f2 p52 s148 ~serious | 5.44 |
-| 0b5813ce0faab691 | misc.3-cee64f4f | npc.sro_resident | neutral | wasm en-us+m1 p30 s150 | 4.50 |
+| 0b5813ce0faab691 | misc.3-23488144 | npc.sro_resident | neutral | wasm en-us+m1 p30 s150 | 4.50 |
 | 1fd4194435c6cfff | scenes.2-50d3cb50 | npc.sro_resident | complaining | wasm en-us+f3 p52 s148 ~annoyed | 4.50 |
 | 308519906b9e4199 | scenes.2-50d3cb50 | npc.sro_resident | amused | wasm en-us+f3 p52 s148 ~friendly | 3.80 |
 | 3282001e101d04dd | scenes.1-e296d99f | npc.sro_resident | uneasy | wasm en-us+f3 p52 s148 ~worried | 4.59 |
@@ -7935,7 +7932,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 541f4ab8295ac58f | scenes.2-50d3cb50 | npc.sro_resident | wry | wasm en-us+f2 p52 s148 | 3.87 |
 | 54fb698b108a0a66 | scenes.1-e296d99f | npc.sro_resident | soft | wasm en-us+m1 p28 s148 | 3.57 |
 | 5aa1607d95233d88 | scenes.2-50d3cb50 | npc.sro_resident | curious | wasm en-us+m1 p28 s148 ~friendly | 1.14 |
-| 5bc5f32c424ac6fd | misc.3-cee64f4f | npc.sro_resident | neutral | wasm en-us+m1 p30 s150 | 3.61 |
+| 5bc5f32c424ac6fd | misc.3-23488144 | npc.sro_resident | neutral | wasm en-us+m1 p30 s150 | 3.61 |
 | 5e7d1f3b3947eea2 | scenes.0-8b2c0794 | npc.sro_resident | proud | wasm en-us+m1 p30 s150 | 4.91 |
 | 613a538775640ea6 | scenes.0-8b2c0794 | npc.sro_resident | proud | wasm en-us+m1 p30 s150 | 4.68 |
 | 6c88065aa991f27b | scenes.0-8b2c0794 | npc.sro_resident | worried | wasm en-us+m1 p30 s150 | 4.85 |
@@ -7957,7 +7954,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | eca5e07c407c1cd9 | scenes.5-9cb456a1 | npc.sro_resident | friendly | wasm en-us+m1 p30 s150 | 4.84 |
 | f092c9ccbc66061f | scenes.0-8b2c0794 | npc.sro_resident | angry | wasm en-us+m1 p30 s150 | 4.61 |
 | f8a367e2f9bee97b | scenes.0-8b2c0794 | npc.sro_resident | tired | wasm en-us+m1 p30 s150 | 5.95 |
-| fc604fcd14587550 | misc.3-cee64f4f | npc.sro_resident | neutral | wasm en-us+m1 p30 s150 | 3.94 |
+| fc604fcd14587550 | misc.3-23488144 | npc.sro_resident | neutral | wasm en-us+m1 p30 s150 | 3.94 |
 | fd93cb66cbf72129 | scenes.5-9cb456a1 | npc.sro_resident | angry | wasm en-us+m1 p30 s150 | 3.31 |
 | 03ed0f343c6f634b | barks.17-3777f3ef | npc.sro | contemptuous | wasm en-us+f4 p66 s173 ~cold | 2.69 |
 | 058b9b0529d2a042 | barks.17-3777f3ef | npc.sro | wry | wasm en-us+f4 p66 s173 | 3.74 |
@@ -8057,37 +8054,37 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | fffd57ea3f8c6f7f | barks.17-3777f3ef | npc.sro | tired | wasm en-us+f4 p66 s173 | 4.83 |
 | 0bb913b944b9351a | scenes.6-31ee33c3 | npc.stickup_man | sunburned | wasm en-us+m6 p33 s159 ~friendly | 4.85 |
 | 0c6ed7770734784e | scenes.6-31ee33c3 | npc.stickup_man | awkward | wasm en-us+m6 p33 s159 ~worried | 4.58 |
-| 0e47eb19704516ec | misc.1-c5c2f91b | npc.stickup_man | panicked | wasm en-us+m6 p33 s159 | 2.76 |
-| 146c956c21f6c4a1 | misc.2-23f794d8 | npc.stickup_man | winded | wasm en-us+m6 p33 s159 ~urgent | 2.55 |
-| 19c2a949b197921c | misc.1-c5c2f91b | npc.stickup_man | nervous | wasm en-us+m6 p33 s159 ~worried | 2.82 |
+| 0e47eb19704516ec | misc.1-2e80ebb1 | npc.stickup_man | panicked | wasm en-us+m6 p33 s159 | 2.76 |
+| 146c956c21f6c4a1 | misc.1-2e80ebb1 | npc.stickup_man | winded | wasm en-us+m6 p33 s159 ~urgent | 2.55 |
+| 19c2a949b197921c | misc.1-2e80ebb1 | npc.stickup_man | nervous | wasm en-us+m6 p33 s159 ~worried | 2.82 |
 | 2e649e5bcc4dbeba | scenes.3-eac4bfb4 | npc.stickup_man | desperate | wasm en-us+m6 p33 s159 ~panicked | 4.40 |
 | 3a4c6560a673ded3 | scenes.3-eac4bfb4 | npc.stickup_man | impressed | wasm en-us+m6 p33 s159 ~annoyed | 4.35 |
 | 3be4c58d5425c7ca | scenes.6-31ee33c3 | npc.stickup_man | low | wasm en-us+m6 p33 s159 | 6.70 |
 | 45482f769dbab981 | scenes.6-31ee33c3 | npc.stickup_man | steady | wasm en-us+m6 p33 s159 ~dry | 4.78 |
-| 5e7cad2631da59d3 | misc.1-c5c2f91b | npc.stickup_man | rattled | wasm en-us+m6 p33 s159 | 3.34 |
+| 5e7cad2631da59d3 | misc.1-2e80ebb1 | npc.stickup_man | rattled | wasm en-us+m6 p33 s159 | 3.34 |
 | 72c66b3ac12907cd | scenes.3-eac4bfb4 | npc.stickup_man | flat | wasm en-us+m6 p33 s159 | 5.76 |
 | 8aea2ffac98e48e3 | scenes.3-eac4bfb4 | npc.stickup_man | low | wasm en-us+m6 p33 s159 | 4.59 |
-| 8c9d11134d55ac5e | misc.2-23f794d8 | npc.stickup_man | giddy | wasm en-us+m6 p33 s159 ~cheerful | 1.96 |
+| 8c9d11134d55ac5e | misc.2-e1a364fa | npc.stickup_man | giddy | wasm en-us+m6 p33 s159 ~cheerful | 1.96 |
 | 8f668d689af6c6a3 | scenes.3-eac4bfb4 | npc.stickup_man | low | wasm en-us+m6 p33 s159 | 6.13 |
 | 94465d057b01d57a | scenes.3-eac4bfb4 | npc.stickup_man | broken | wasm en-us+m6 p33 s159 ~sad | 2.84 |
-| 9c072bd862ecebf5 | misc.2-23f794d8 | npc.stickup_man | winded | wasm en-us+m6 p33 s159 ~urgent | 1.62 |
-| a398b5c9ecf866f6 | misc.2-23f794d8 | npc.stickup_man | giddy | wasm en-us+m6 p33 s159 ~cheerful | 1.33 |
+| 9c072bd862ecebf5 | misc.2-e1a364fa | npc.stickup_man | winded | wasm en-us+m6 p33 s159 ~urgent | 1.62 |
+| a398b5c9ecf866f6 | misc.2-e1a364fa | npc.stickup_man | giddy | wasm en-us+m6 p33 s159 ~cheerful | 1.33 |
 | ab2367a68deb4591 | scenes.3-eac4bfb4 | npc.stickup_man | horrified | wasm en-us+m6 p33 s159 | 5.62 |
-| bdae7c08c3427333 | tails.0-242d344f | npc.stickup_man | neutral | wasm en-us+m6 p33 s159 | 3.87 |
+| bdae7c08c3427333 | tails.0-0b8d03e1 | npc.stickup_man | neutral | wasm en-us+m6 p33 s159 | 3.87 |
 | c97136c14e1ecb08 | scenes.3-eac4bfb4 | npc.stickup_man | stunned | wasm en-us+m6 p33 s159 ~startled | 2.74 |
-| cc17444e07173f1d | misc.1-c5c2f91b | npc.stickup_man | jumpy | wasm en-us+m6 p33 s159 | 2.81 |
+| cc17444e07173f1d | misc.1-2e80ebb1 | npc.stickup_man | jumpy | wasm en-us+m6 p33 s159 | 2.81 |
 | d9fc26f4b9701dd7 | misc.0-a3eb058d | npc.stickup_man | nervous | wasm en-us+m6 p33 s159 ~worried | 2.06 |
-| e6c87164f94d84b9 | misc.2-23f794d8 | npc.stickup_man | giddy | wasm en-us+m6 p33 s159 ~cheerful | 1.79 |
+| e6c87164f94d84b9 | misc.2-e1a364fa | npc.stickup_man | giddy | wasm en-us+m6 p33 s159 ~cheerful | 1.79 |
 | ef4b07544a7d4675 | misc.0-a3eb058d | npc.stickup_man | giddy | wasm en-us+m6 p33 s159 ~cheerful | 3.76 |
 | fa5141bc2bfcf9e7 | scenes.3-eac4bfb4 | npc.stickup_man | grudging | wasm en-us+m6 p33 s159 ~dry | 4.61 |
 | fad1e1c94274a35e | scenes.3-eac4bfb4 | npc.stickup_man | wry | wasm en-us+m6 p33 s159 | 3.94 |
 | 8a78f7eaa2abe825 | scenes.3-eac4bfb4 | npc.stoop_husband | exasperated | wasm en-us+m7 p37 s163 ~annoyed | 4.75 |
 | ac0c8dd0ec8e27b9 | scenes.1-e296d99f | npc.stoop_husband | tired | wasm en-us+m1 p43 s172 | 4.12 |
-| bcd9bb1d3faabed6 | tails.0-242d344f | npc.stoop_husband | neutral | wasm en-us+m7 p37 s163 | 3.91 |
+| bcd9bb1d3faabed6 | tails.0-0b8d03e1 | npc.stoop_husband | neutral | wasm en-us+m7 p37 s163 | 3.91 |
 | c74d71f09b809bed | scenes.3-eac4bfb4 | npc.stoop_husband | deflating | wasm en-us+m7 p37 s163 ~sad | 6.30 |
 | dfc8bdbb4a997608 | scenes.1-e296d99f | npc.stoop_husband | tired | wasm en-us+m1 p43 s172 | 4.57 |
 | 12b355671b6f78b4 | scenes.3-eac4bfb4 | npc.stoop_wife | considering | wasm en-us+f5 p57 s158 ~dry | 5.52 |
-| 9672c98d8e6feb72 | tails.0-242d344f | npc.stoop_wife | neutral | wasm en-us+f5 p57 s158 | 4.23 |
+| 9672c98d8e6feb72 | tails.0-0b8d03e1 | npc.stoop_wife | neutral | wasm en-us+f5 p57 s158 | 4.23 |
 | 9838ba1900d35170 | scenes.1-e296d99f | npc.stoop_wife | firm | wasm en-us+klatt2 p64 s168 ~serious | 2.59 |
 | 9c1c5fb39092890a | scenes.1-e296d99f | npc.stoop_wife | angry | wasm en-us+klatt2 p64 s168 | 3.53 |
 | 0ec84d9ad6dbd00b | barks.17-3777f3ef | npc.street_tough | grudging | wasm en-us+f2 p45 s162 ~dry | 4.20 |
@@ -8215,7 +8212,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | 768f08bda09c470e | scenes.2-50d3cb50 | npc.subway_rider | wry | wasm en-us+m1 p41 s171 | 3.38 |
 | cd773a1443b1d7c5 | scenes.4-45636150 | npc.subway_rider | tipsy | wasm en-us+m1 p42 s171 ~friendly | 4.99 |
 | d4d5d7ef637466ba | scenes.5-9cb456a1 | npc.subway_rider | delighted | wasm en-us+m3 p43 s171 ~cheerful | 1.72 |
-| f2aa342f969a1e96 | misc.2-23f794d8 | npc.subway_rider | pointing | wasm en-us+m3 p43 s171 | 3.31 |
+| f2aa342f969a1e96 | misc.2-e1a364fa | npc.subway_rider | pointing | wasm en-us+m3 p43 s171 | 3.31 |
 | fa1647718f01eebc | scenes.4-45636150 | npc.subway_rider | grateful | wasm en-us+klatt p42 s171 ~soft | 6.78 |
 | 14b2fd265c474e0f | barks.18-78104f6f | npc.surrender | bitter | wasm en-us+m3 p41 s160 ~sad | 4.51 |
 | 16e368b07b36269b | barks.18-78104f6f | npc.surrender | flat | wasm en-us+m3 p41 s160 | 2.39 |
@@ -8229,7 +8226,7 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | b1cdb99ae0387cfd | barks.18-78104f6f | npc.surrender | tired | wasm en-us+m3 p41 s160 | 3.53 |
 | b725c2cbf35bb424 | barks.18-78104f6f | npc.surrender | scared | wasm en-us+m3 p41 s160 ~panicked | 1.99 |
 | d8e34923aad38ab2 | barks.18-78104f6f | npc.surrender | tired | wasm en-us+m3 p41 s160 | 4.07 |
-| 48f6a74659e5ba75 | misc.2-23f794d8 | npc.ticker_editor | barking | wasm en-us+m6 p39 s166 | 3.11 |
+| 48f6a74659e5ba75 | misc.2-e1a364fa | npc.ticker_editor | barking | wasm en-us+m6 p39 s166 | 3.11 |
 | 5e5e20b078a0a33d | scenes.6-31ee33c3 | npc.ticker_editor | rapid | wasm en-us+m6 p39 s166 ~urgent | 3.51 |
 | 9c6df8ad75f7f1ec | scenes.6-31ee33c3 | npc.ticker_editor | rapid | wasm en-us+m6 p39 s166 ~urgent | 3.85 |
 | 257dc4b0c4f11627 | scenes.2-50d3cb50 | npc.token_clerk | flat | wasm en-us+klatt4 p65 s169 | 3.19 |
@@ -8440,12 +8437,12 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | f1e4fad6a62bce9f | tails.2-ee45628e | npc.wholesaler | annoyed | wasm en-us+f1 p60 s163 | 2.51 |
 | f506af90122d73bd | scenes.1-e296d99f | npc.wholesaler | weary | wasm en-us+m3 p36 s163 | 3.35 |
 | 100c68c8ac1e3dd7 | scenes.3-eac4bfb4 | npc.window_neighbor | applauding | wasm en-us+f5 p61 s161 ~cheerful | 3.09 |
-| 281a89e3582dea66 | tails.0-242d344f | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 4.50 |
-| 2abce115086f2d38 | tails.0-242d344f | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 4.23 |
+| 281a89e3582dea66 | tails.0-0b8d03e1 | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 4.50 |
+| 2abce115086f2d38 | tails.0-0b8d03e1 | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 4.23 |
 | 4765987e11f736c7 | scenes.3-eac4bfb4 | npc.window_neighbor | loud | wasm en-us+f5 p61 s161 ~angry | 2.00 |
-| 6f8dedf2ddc67bc1 | tails.0-242d344f | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 3.56 |
-| e096e7199c244a76 | misc.2-23f794d8 | npc.window_neighbor | shouting | wasm en-us+f5 p61 s161 ~angry | 3.90 |
-| ff1ef3a357f094bc | tails.0-242d344f | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 4.89 |
+| 6f8dedf2ddc67bc1 | tails.0-0b8d03e1 | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 3.56 |
+| e096e7199c244a76 | misc.2-e1a364fa | npc.window_neighbor | shouting | wasm en-us+f5 p61 s161 ~angry | 3.90 |
+| ff1ef3a357f094bc | tails.0-0b8d03e1 | npc.window_neighbor | neutral | wasm en-us+f5 p61 s161 | 4.89 |
 | 108d5a3a9075054d | barks.9-4985d965 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 3.50 |
 | 1097a66fb98570b2 | barks.9-4985d965 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 3.73 |
 | 1ec9d3260f575331 | barks.9-4985d965 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.00 |
@@ -8460,40 +8457,40 @@ Totals: 8489 lines in 54 banks (`public/audio/voice/<bank>.{webm,m4a}`), 312.6 m
 | d75c2ba57a3f44da | barks.9-4985d965 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 4.30 |
 | e71dc2febb99ffdb | barks.9-4985d965 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 3.94 |
 | ea8a88eff32cce16 | barks.9-4985d965 | pa.grand_central | flat | wasm en-us+f4 p57 s169 | 6.49 |
-| 8f6f163329fff70e | tails.0-242d344f | shop.arden_lobby_bar.keeper | neutral | wasm en-us+f4 p60 s170 | 4.55 |
-| 3787d026c98529ad | tails.0-242d344f | shop.baxter_lowe_menswear.keeper | neutral | wasm en-us+m6 p38 s165 | 3.35 |
-| 901148542bc767a1 | tails.0-242d344f | shop.drugstore_34.keeper | neutral | wasm en-us+klatt p36 s163 | 4.41 |
-| ea4190ca1af933d9 | tails.0-242d344f | shop.eighth_ave_loan.keeper | neutral | wasm en-us+m3 p64 s173 | 3.61 |
-| 20d34994de19ebb3 | tails.0-242d344f | shop.eighth_ave_outlet.keeper | neutral | wasm en-us+klatt6 p61 s171 | 3.73 |
-| 73c11c220aa27a87 | tails.0-242d344f | shop.fifth_ave_luncheonette.keeper | neutral | wasm en-us+klatt2 p67 s171 | 3.70 |
-| 7253c9d14dedac68 | tails.0-242d344f | shop.gun_shop_38.keeper | neutral | wasm en-us+m1 p43 s172 | 3.70 |
-| 9d0a5f18d2e5babd | tails.0-242d344f | shop.krause_hardware.keeper | neutral | wasm en-us+m4 p37 s160 | 5.10 |
-| 5372c70babc1dada | tails.0-242d344f | shop.liquor_9th.keeper | neutral | wasm en-us+f5 p48 s164 | 4.48 |
-| e984275c7d775569 | tails.0-242d344f | shop.newsstand_herald_mezz.keeper | neutral | wasm en-us+f4 p51 s165 | 5.07 |
-| fbae1fb4a592b781 | tails.0-242d344f | shop.newsstand_herald.keeper | neutral | wasm en-us+m5 p60 s170 | 3.52 |
-| 6d14e82ecb01235f | tails.0-242d344f | shop.penn_8th_news.keeper | neutral | wasm en-us+m5 p64 s172 | 3.23 |
-| b29d783c7f45e705 | tails.0-242d344f | shop.penn_coffee.keeper | neutral | wasm en-us+f2 p53 s167 | 4.69 |
-| b01bb68b1fa75d26 | tails.0-242d344f | shop.penn_concourse_news.keeper | neutral | wasm en-us+klatt5 p65 s173 | 3.81 |
-| fc8a8a3266c0998b | tails.0-242d344f | shop.penn_nadine_franks.keeper | neutral | wasm en-us+m3 p67 s174 | 3.60 |
-| 5a502bb6ae0b86e1 | tails.0-242d344f | shop.pennsylvania_cigar.keeper | neutral | wasm en-us+m1 p43 s172 | 3.90 |
-| 6022a3080a14c665 | tails.0-242d344f | shop.penny_lantern.keeper | neutral | wasm en-us+m7 p68 s174 | 4.25 |
-| e53f8bad4bfd9dd4 | tails.0-242d344f | shop.royal_cafeteria.keeper | neutral | wasm en-us+m5 p59 s170 | 4.20 |
-| 3df43e7188cad46a | tails.0-242d344f | shop.token_booth_herald.keeper | neutral | wasm en-us+f4 p53 s166 | 3.62 |
-| a4df835670a8ac39 | tails.0-242d344f | shop.token_booth_penn.keeper | neutral | wasm en-us+f5 p66 s173 | 3.99 |
-| 53b60cf2d627339b | tails.0-242d344f | shop.velvet_moon_concession.keeper | neutral | wasm en-us+klatt5 p67 s174 | 3.02 |
-| 016dfce9b3768786 | misc.3-cee64f4f | the Corwin's night clerk | neutral | wasm en-us+m5 p55 s167 | 3.50 |
-| 7b2af9f5378504f0 | misc.3-cee64f4f | the Corwin's night clerk | neutral | wasm en-us+m5 p55 s167 | 4.22 |
-| cc293ce8bdd555b1 | misc.3-cee64f4f | the Corwin's night clerk | neutral | wasm en-us+m5 p55 s167 | 4.84 |
-| e510634cbbbfab37 | misc.3-cee64f4f | the Corwin's night clerk | neutral | wasm en-us+m5 p55 s167 | 4.18 |
-| 0a97bb907f649dff | misc.3-cee64f4f | the Hotel Chelsea front desk | neutral | wasm en-us+f2 p55 s168 | 4.07 |
-| 29f394ce07d1501f | misc.3-cee64f4f | the Hotel Chelsea front desk | neutral | wasm en-us+f2 p55 s168 | 4.81 |
-| 445b46651d9a08dc | misc.3-cee64f4f | the Hotel Chelsea front desk | neutral | wasm en-us+f2 p55 s168 | 4.83 |
-| 687ad3a1ae3a990c | misc.3-cee64f4f | the Hotel Chelsea front desk | neutral | wasm en-us+f2 p55 s168 | 3.90 |
-| 2508a185f0f9c9e8 | misc.3-cee64f4f | the managing agent, Mr. Thornbury | neutral | wasm en-us+m2 p42 s171 | 4.03 |
-| 3331f07ae2796bdb | misc.3-cee64f4f | the managing agent, Mr. Thornbury | neutral | wasm en-us+m2 p42 s171 | 3.70 |
-| 9cd0bc24cf02f083 | misc.3-cee64f4f | the managing agent, Mr. Thornbury | neutral | wasm en-us+m2 p42 s171 | 4.56 |
-| eec261f5c755fae6 | misc.3-cee64f4f | the managing agent, Mr. Thornbury | neutral | wasm en-us+m2 p42 s171 | 3.99 |
-| 1f72d23e0d6140c7 | misc.3-cee64f4f | the Penn South co-op office | neutral | wasm en-us+f4 p44 s162 | 4.79 |
-| 209ebaf3668f2480 | misc.3-cee64f4f | the Penn South co-op office | neutral | wasm en-us+f4 p44 s162 | 4.52 |
-| 3a378a12d042963b | misc.3-cee64f4f | the Penn South co-op office | neutral | wasm en-us+f4 p44 s162 | 3.94 |
-| ff2585ab3c95a5a2 | misc.3-cee64f4f | the Penn South co-op office | neutral | wasm en-us+f4 p44 s162 | 4.57 |
+| 8f6f163329fff70e | tails.0-0b8d03e1 | shop.arden_lobby_bar.keeper | neutral | wasm en-us+f4 p60 s170 | 4.55 |
+| 3787d026c98529ad | tails.0-0b8d03e1 | shop.baxter_lowe_menswear.keeper | neutral | wasm en-us+m6 p38 s165 | 3.35 |
+| 901148542bc767a1 | tails.0-0b8d03e1 | shop.drugstore_34.keeper | neutral | wasm en-us+klatt p36 s163 | 4.41 |
+| ea4190ca1af933d9 | tails.0-0b8d03e1 | shop.eighth_ave_loan.keeper | neutral | wasm en-us+m3 p64 s173 | 3.61 |
+| 20d34994de19ebb3 | tails.0-0b8d03e1 | shop.eighth_ave_outlet.keeper | neutral | wasm en-us+klatt6 p61 s171 | 3.73 |
+| 73c11c220aa27a87 | tails.0-0b8d03e1 | shop.fifth_ave_luncheonette.keeper | neutral | wasm en-us+klatt2 p67 s171 | 3.70 |
+| 7253c9d14dedac68 | tails.0-0b8d03e1 | shop.gun_shop_38.keeper | neutral | wasm en-us+m1 p43 s172 | 3.70 |
+| 9d0a5f18d2e5babd | tails.0-0b8d03e1 | shop.krause_hardware.keeper | neutral | wasm en-us+m4 p37 s160 | 5.10 |
+| 5372c70babc1dada | tails.0-0b8d03e1 | shop.liquor_9th.keeper | neutral | wasm en-us+f5 p48 s164 | 4.48 |
+| e984275c7d775569 | tails.0-0b8d03e1 | shop.newsstand_herald_mezz.keeper | neutral | wasm en-us+f4 p51 s165 | 5.07 |
+| fbae1fb4a592b781 | tails.0-0b8d03e1 | shop.newsstand_herald.keeper | neutral | wasm en-us+m5 p60 s170 | 3.52 |
+| 6d14e82ecb01235f | tails.0-0b8d03e1 | shop.penn_8th_news.keeper | neutral | wasm en-us+m5 p64 s172 | 3.23 |
+| b29d783c7f45e705 | tails.0-0b8d03e1 | shop.penn_coffee.keeper | neutral | wasm en-us+f2 p53 s167 | 4.69 |
+| b01bb68b1fa75d26 | tails.0-0b8d03e1 | shop.penn_concourse_news.keeper | neutral | wasm en-us+klatt5 p65 s173 | 3.81 |
+| fc8a8a3266c0998b | tails.0-0b8d03e1 | shop.penn_nadine_franks.keeper | neutral | wasm en-us+m3 p67 s174 | 3.60 |
+| 5a502bb6ae0b86e1 | tails.0-0b8d03e1 | shop.pennsylvania_cigar.keeper | neutral | wasm en-us+m1 p43 s172 | 3.90 |
+| 6022a3080a14c665 | tails.0-0b8d03e1 | shop.penny_lantern.keeper | neutral | wasm en-us+m7 p68 s174 | 4.25 |
+| e53f8bad4bfd9dd4 | tails.0-0b8d03e1 | shop.royal_cafeteria.keeper | neutral | wasm en-us+m5 p59 s170 | 4.20 |
+| 3df43e7188cad46a | tails.0-0b8d03e1 | shop.token_booth_herald.keeper | neutral | wasm en-us+f4 p53 s166 | 3.62 |
+| a4df835670a8ac39 | tails.0-0b8d03e1 | shop.token_booth_penn.keeper | neutral | wasm en-us+f5 p66 s173 | 3.99 |
+| 53b60cf2d627339b | tails.0-0b8d03e1 | shop.velvet_moon_concession.keeper | neutral | wasm en-us+klatt5 p67 s174 | 3.02 |
+| 016dfce9b3768786 | misc.3-23488144 | the Corwin's night clerk | neutral | wasm en-us+m5 p55 s167 | 3.50 |
+| 7b2af9f5378504f0 | misc.3-23488144 | the Corwin's night clerk | neutral | wasm en-us+m5 p55 s167 | 4.22 |
+| cc293ce8bdd555b1 | misc.3-23488144 | the Corwin's night clerk | neutral | wasm en-us+m5 p55 s167 | 4.84 |
+| e510634cbbbfab37 | misc.3-23488144 | the Corwin's night clerk | neutral | wasm en-us+m5 p55 s167 | 4.18 |
+| 0a97bb907f649dff | misc.3-23488144 | the Hotel Chelsea front desk | neutral | wasm en-us+f2 p55 s168 | 4.07 |
+| 29f394ce07d1501f | misc.3-23488144 | the Hotel Chelsea front desk | neutral | wasm en-us+f2 p55 s168 | 4.81 |
+| 445b46651d9a08dc | misc.3-23488144 | the Hotel Chelsea front desk | neutral | wasm en-us+f2 p55 s168 | 4.83 |
+| 687ad3a1ae3a990c | misc.3-23488144 | the Hotel Chelsea front desk | neutral | wasm en-us+f2 p55 s168 | 3.90 |
+| 2508a185f0f9c9e8 | misc.3-23488144 | the managing agent, Mr. Thornbury | neutral | wasm en-us+m2 p42 s171 | 4.03 |
+| 3331f07ae2796bdb | misc.3-23488144 | the managing agent, Mr. Thornbury | neutral | wasm en-us+m2 p42 s171 | 3.70 |
+| 9cd0bc24cf02f083 | misc.3-23488144 | the managing agent, Mr. Thornbury | neutral | wasm en-us+m2 p42 s171 | 4.56 |
+| eec261f5c755fae6 | misc.3-23488144 | the managing agent, Mr. Thornbury | neutral | wasm en-us+m2 p42 s171 | 3.99 |
+| 1f72d23e0d6140c7 | misc.3-23488144 | the Penn South co-op office | neutral | wasm en-us+f4 p44 s162 | 4.79 |
+| 209ebaf3668f2480 | misc.3-23488144 | the Penn South co-op office | neutral | wasm en-us+f4 p44 s162 | 4.52 |
+| 3a378a12d042963b | misc.3-23488144 | the Penn South co-op office | neutral | wasm en-us+f4 p44 s162 | 3.94 |
+| ff2585ab3c95a5a2 | misc.3-23488144 | the Penn South co-op office | neutral | wasm en-us+f4 p44 s162 | 4.57 |
