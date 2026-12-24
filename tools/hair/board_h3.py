@@ -7,7 +7,7 @@ C = [('nick_varelas', 'Nick', 'irongrey_studio', 655, 50), ('delphine_moore', 'D
 R = [('sun0', 'GAME, sun in the face'), ('sun35', 'GAME, turned 35°'), ('noon0', 'GAME, sun overhead behind'), (None, 'PHOTOGRAPH')]
 W, H, HD = 720, 520, 110; o = Image.new('RGB', (W * 4, HD + (H + 6) * 3), '#15130f'); d = ImageDraw.Draw(o)
 d.text((14, 8), 'H3  The front edge at 0.5 m', font=F(38, '-Bold'), fill='#e8e0cc')
-d.text((14, 60), 'The real game, High, WebGL2, look=hdr, nothing retouched, 1:1 pixels. Skin, eyes and brows: the faces chat. Photographs: NASA portraits, public domain (docs/refs/hair.md), scaled to the same head width.', font=F(20), fill='#cfc7b4')
+d.text((14, 60), 'The real game, High, WebGL2, look=hdr&gi=1 (a trial merge with the integration light), nothing retouched, 1:1 pixels. Skin, eyes and brows: the faces chat. Photographs: NASA portraits, public domain (docs/refs/hair.md), scaled to the same head width.', font=F(20), fill='#cfc7b4')
 for r, (c, n, ref, hw, top) in enumerate(C):
     y = HD + r * (H + 6)
     for k, (f, t) in enumerate(R):
