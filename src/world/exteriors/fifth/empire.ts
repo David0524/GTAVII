@@ -62,9 +62,19 @@ const under = (x: number, z: number) => [BASE, ...STEPS].reduce((h, r) => (insid
 /** the wall's ends, left to right for someone looking at it */
 const ends = (r: { x0: number; x1: number; z0: number; z1: number }, s: Side): [P2, P2] => s === 'E' ? [[r.x1, r.z1], [r.x1, r.z0]] : s === 'W' ? [[r.x0, r.z0], [r.x0, r.z1]] : s === 'N' ? [[r.x1, r.z0], [r.x0, r.z0]] : [[r.x0, r.z1], [r.x1, r.z1]];
 
-/** one pane; offices late in the evening: about one in eight still lit, whole suites together */
-function pane(a: number, b: number, y0: number, y1: number, d: number, lit: boolean, seed: number) {
-  const m = (a + b) / 2, h = y1 - y0; K.rgb = T.glassRGB(lit, seed, (b - a) / 2, rnd() < 0.5 ? h * (0.3 + rnd() * 0.6) : 99, h); K.uvMap = (s, y) => [s - m, y - y0]; K.wall('glass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null;
+/** a room's seed: the glass shader reads its blind's color, its lamp and how bright it is from it (nodes.ts 'window'). Offices of 1974: cream and white
+ *  blinds, few of them green or brown; tubes in most lit rooms, a desk lamp in some, no television; `full`: every tube on, for the cleaners */
+const fr1 = (v: number) => v - Math.floor(v);
+function room(lit: boolean, full: boolean) {
+  const tubes = rnd() < 0.7, odd = rnd() < 0.14; let q = rnd();
+  for (let i = 0; i < 40; i++, q = rnd()) { const b = fr1(q * 3.1), kind = fr1(q * 37.13), bright = fr1(q * 91.7); if (!odd && b > 0.4 && b < 0.65) continue; if (lit && (kind > 0.86 || (kind > 0.64) !== (tubes || full) || (full && bright < 0.7))) continue; break; }
+  return q;
+}
+/** the floors the cleaners are on tonight, a side of the tower at a time (storey numbers in FLOORS) */
+const CLEAN: Record<Side, number[]> = { E: [9, 38, 61], W: [22, 47], N: [14, 30, 55], S: [7, 41, 42, 66] }; let SIDE: Side = 'E';
+function pane(a: number, b: number, y0: number, y1: number, d: number, lit: boolean, seed: number, full = false) {
+  const m = (a + b) / 2, h = y1 - y0, q = rnd(), blind = full || q > 0.68 ? 99 : q < 0.1 ? 0.12 : h * (0.25 + rnd() * 0.65); // two in three have a blind down somewhere, one in ten all the way
+  void seed; K.rgb = T.glassRGB(lit, room(lit, full), (b - a) / 2, blind, h); K.uvMap = (s, y) => [s - m, y - y0]; K.wall('glass', a, b, y0, y1, d); K.rgb = null; K.uvMap = null;
 }
 function streak(a: number, b: number, y: number, len: number, str: number) { K.rgb = [str, b - a, rnd()]; K.uvMap = (s, v) => [(s - a) / (b - a), (y - v) / len]; K.wall('streak', a, b, y - len, y, 0.012); K.rgb = null; K.uvMap = null; }
 
@@ -74,33 +84,37 @@ function strip(c: number, n: number, from: number, top: number, crown: boolean):
   if (!fl.length) return [from, from];
   if (W) { // from afar: one quad a level, the shader draws its floors
     const end = fl[fl.length - 1].y + fl[fl.length - 1].h; K.col = SPANDREL; K.grime = 1;
-    for (const [l0, l1, n1] of LEVELS) { const y0 = Math.max(from, l0), y1 = Math.min(end, l1); if (y1 - y0 > 1) W.windows(a, b, y0, y1, Math.max(1, Math.round((n1 * (y1 - y0)) / (l1 - l0)))); }
+    for (const [l0, l1, n1] of LEVELS) { const y0 = Math.max(from, l0), y1 = Math.min(end, l1); if (y1 - y0 <= 1) continue; const h = (l1 - l0) / n1, rows = (v: number, w: number) => { if (w - v > h * 0.4) W!.windows(a, b, v, w, Math.max(1, Math.round((w - v) / h))); }; let y = y0;
+      for (const c of CLEAN[SIDE]) { const f = FLOORS[c]; if (f.y < y - 0.1 || f.y + f.h > y1 + 0.1 || rnd() < 0.2) continue; rows(y, f.y); const u = f.y + f.h * 0.24, v = f.y + f.h * 0.76, g = 0.3 + rnd() * 0.2; K.col = SPANDREL; K.wall('paint', a, b, f.y, u); K.wall('paint', a, b, v, f.y + f.h); K.col = [g * 0.92, g, g * 0.97]; K.wall('globe', a, b, u, v); K.col = SPANDREL; y = f.y + f.h; }
+      rows(y, y1); }
     return [from, end];
   }
   const capH = crown ? 3.4 : 1.05, last = fl[fl.length - 1], yEnd = last.y + last.h - (crown ? 0 : 0.5); let y = from, run = 0;
   for (const f of fl) {
+    const clean = CLEAN[SIDE].includes(FLOORS.indexOf(f)) && rnd() < 0.8;
     const s0 = Math.max(from, f.y) + 0.82, s1 = f.y + f.h - 0.78; if (run <= 0) run = rnd() < 0.045 ? 1 + Math.floor(rnd() * 3) : 0; const suite = run-- > 0;
     if (fine) { paint(SPANDREL, 0.85 + rnd() * 0.25); K.wall('paint', a, b, y, s0, d); } y = s1;
-    if (!fine) pane(a, b, s0, s1, d, suite || rnd() < 0.08 * n, rnd());
-    else for (let i = 0; i < n; i++) pane(a + (w * i) / n, a + (w * (i + 1)) / n, s0, s1, d, suite || rnd() < 0.08, rnd());
+    if (!fine) pane(a, b, s0, s1, d, clean || suite || rnd() < 0.09 * n, 0, clean);
+    else for (let i = 0; i < n; i++) pane(a + (w * i) / n, a + (w * (i + 1)) / n, s0, s1, d, clean || suite || rnd() < 0.09, 0, clean);
   }
   if (fine) { paint(SPANDREL); K.wall('paint', a, b, y, yEnd, d); }
-  paint(STEEL, 0.95);
+  paint(METAL, 1);
   if (!fine) { // steel edges in the wall's own plane, a plain cap; high up, or far off, that is all the eye gets
-    const y1 = yEnd + capH * 0.6; K.wall('paint', a - e, b + e, yEnd, y1, 0); K.wall('paint', a - e, a, from, yEnd, 0); K.wall('paint', b, b + e, from, yEnd, 0);
-    if (L < 2 && n > 1) for (let i = 1; i < n; i++) { const x = c - w / 2 + (w * i) / n; K.wall('paint', x - MULL / 2, x + MULL / 2, from, yEnd, 0.1); }
+    const y1 = yEnd + capH * 0.6; K.wall('rail', a - e, b + e, yEnd, y1, 0); K.wall('rail', a - e, a, from, yEnd, 0); K.wall('rail', b, b + e, from, yEnd, 0);
+    if (L < 2 && n > 1) for (let i = 1; i < n; i++) { const x = c - w / 2 + (w * i) / n; K.wall('rail', x - MULL / 2, x + MULL / 2, from, yEnd, 0.1); }
     return [from, y1];
   }
   // close by: steel up both sides and between the panes, standing 12 cm proud of the stone
-  for (const x of [a, b]) K.box('paint', x - 0.09, x + 0.09, from, yEnd, 0, 0.13, ['back', 'top', 'bottom']);
-  for (let i = 1; i < n; i++) { const x = a + (w * i) / n; K.box('paint', x - MULL / 2, x + MULL / 2, from, yEnd, d, 0.13, ['back', 'top', 'bottom']); }
+  for (const x of [a, b]) K.box('rail', x - 0.09, x + 0.09, from, yEnd, 0, 0.13, ['back', 'top', 'bottom']);
+  for (let i = 1; i < n; i++) { const x = a + (w * i) / n; K.box('rail', x - MULL / 2, x + MULL / 2, from, yEnd, d, 0.13, ['back', 'top', 'bottom']); }
   // the cap: fans of metal, the middle one tallest
-  const m = n * 2 + 1; for (let i = 0; i < m; i++) { const u = Math.abs(i - (m - 1) / 2) / ((m - 1) / 2), x0 = a - 0.09 + ((w + 0.18) * i) / m; paint(STEEL, i % 2 ? 0.7 : 1); K.box('paint', x0, x0 + (w + 0.18) / m, yEnd, yEnd + capH * (1 - 0.45 * u), 0, 0.13 + (i % 2 ? 0 : 0.05), ['back', 'bottom']); }
+  const m = n * 2 + 1; for (let i = 0; i < m; i++) { const u = Math.abs(i - (m - 1) / 2) / ((m - 1) / 2), x0 = a - 0.09 + ((w + 0.18) * i) / m; paint(METAL, i % 2 ? 0.75 : 1); K.box('rail', x0, x0 + (w + 0.18) / m, yEnd, yEnd + capH * (1 - 0.45 * u), 0, 0.13 + (i % 2 ? 0 : 0.05), ['back', 'bottom']); }
   return [from, yEnd];
 }
 
 /** one side of a step: the stone between and above the strips, never behind them */
 function side(st: Step, s: Side, oy: number) {
+  SIDE = s;
   const [a, b] = ends(st, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr;
   const N = Math.max(1, Math.round(len / 0.6)), at = (q: number) => under(fr.ox + fr.tx * q + fr.nx * 0.45, fr.oz + fr.tz * q + fr.nz * 0.45);
   const cuts: { s: number; h: number }[] = [];
@@ -189,7 +203,7 @@ function tall(h: Hole, depth: number, n: number, floors: number) {
   const fh = (h.y1 - h.y0) / floors;
   for (let f = 0; f < floors; f++) { const y0 = h.y0 + f * fh, y1 = y0 + fh, p0 = floors === 1 ? y0 : y0 + fh * 0.3; if (p0 > y0) { paint(SPANDREL, 0.95); K.wall('paint', h.s0, h.s1, y0, p0, D); if (L === 0) for (let i = 0; i < 3; i++) { paint(STEEL, 0.7); K.box('paint', h.s0, h.s1, y0 + 0.2 + i * 0.28, y0 + 0.28 + i * 0.28, D, D + 0.05, ['back', 'left', 'right']); } }
     const m = L === 2 ? 1 : n; for (let i = 0; i < m; i++) pane(h.s0 + (w * i) / m, h.s0 + (w * (i + 1)) / m, p0, y1, D, rnd() < 0.14, rnd()); }
-  if (L < 2) { paint(STEEL, 0.9); for (const x of [h.s0 + 0.06, h.s1 - 0.06]) K.box('paint', x - 0.06, x + 0.06, h.y0, h.y1, D, D + 0.12, ['back', 'top', 'bottom']); for (let i = 1; i < n; i++) { const x = h.s0 + (w * i) / n; K.box('paint', x - 0.07, x + 0.07, h.y0, h.y1, D, D + 0.14, ['back', 'top', 'bottom']); } }
+  if (L < 2) { paint(METAL, 1); for (const x of [h.s0 + 0.06, h.s1 - 0.06]) K.box('rail', x - 0.06, x + 0.06, h.y0, h.y1, D, D + 0.12, ['back', 'top', 'bottom']); for (let i = 1; i < n; i++) { const x = h.s0 + (w * i) / n; K.box('rail', x - 0.07, x + 0.07, h.y0, h.y1, D, D + 0.14, ['back', 'top', 'bottom']); } }
   K.col = null; K.grime = g;
 }
 /** a stone pier with two raised flutes and a stepped top in place of a capital */

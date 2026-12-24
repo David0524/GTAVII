@@ -28,11 +28,14 @@ try {
   if (PROBE) await p.addInitScript({ path: PROBE });
   await p.goto(`http://localhost:${PORT}/?${PROBE ? 'webgpu=1' : 'webgl=1'}&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time}&weather=clear&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0]).join(',')}${extra ? '&' + extra : ''}`);
   await p.waitForFunction('window.__T74'); await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' });
-  for (const n of vs) {
+  // STORY=<flag>: every view twice, the second time after the story sets that flag in the same running game (needs a build whose debug object has narrative())
+  const STORY = process.env.STORY, turns = vs.flatMap((n) => (STORY ? [[n, ''], [n, '_story']] : [[n, '']]));
+  for (const [n, turn] of turns) {
+    if (turn) { await p.evaluate(`window.__T74.narrative().flags['${STORY}'] = true`); } else if (STORY) await p.evaluate(`delete window.__T74.narrative().flags['${STORY}']`);
     const t0 = Date.now(); await p.evaluate(`window.__T74.setCamera(${pose(n).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(4000);
     await p.waitForFunction(`(() => { const h = window.__T74.world.heroes; if (!h) return true; const n = h.heroIds.size + '/' + !!h.nextBuild, w = window.__hw ??= { n: '', t: 0 }; if (n !== w.n) { w.n = n; w.t = performance.now(); } return !h.nextBuild && !h.next && [...h.heroes.values()].every((q) => q.group && q.pending === undefined) && performance.now() - w.t > 6000; })()`);
     const f0 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${f0 + 4}`);
-    const file = `${out}/${n}_${time.replace(':', '')}${PROBE ? '_webgpu' : ''}.jpg`;
+    const file = `${out}/${n}_${time.replace(':', '')}${turn}${PROBE ? '_webgpu' : ''}.jpg`;
     if (!PROBE) await p.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 300_000 });
     else {
       const url = (await p.evaluate(`(async () => { const W = window.__wgpu, t = W.canvasTex, d = W.dev, w = t.width, h = t.height, row = Math.ceil((w * 4) / 256) * 256, b = d.createBuffer({ size: row * h, usage: 9 }), e = d.createCommandEncoder();
@@ -42,6 +45,6 @@ try {
       fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64')); console.log(await p.evaluate(`JSON.stringify({ errors: window.__wgpu.errorCount, first: window.__wgpu.errors[0], lost: window.__wgpu.lost, failed: window.__wgpu.failed.map((f) => f.label) })`));
     }
     const load = await p.evaluate(`(() => { const t = window.__T74, i = t.renderer.info.render; const n = { facade: 0, casters: 0, road: 0 }; let draws = 0; t.scene.traverse((o) => { if (!o.isMesh || !o.geometry.index) return; let q = o, v = true, r = ''; while (q) { v = v && q.visible; if (/^exteriors_/.test(q.name || '')) r = q.name; q = q.parent; } if (!v || !r) return; const c = Math.min(o.geometry.index.count, o.geometry.drawRange.count) / 3; if (o.name === 'ext_caster') n.casters += c; else if (r === 'exteriors_road') n.road += c; else { n.facade += c; if (c) draws++; } }); for (const k in n) n[k] = Math.round(n[k]); return JSON.stringify({ calls: i.drawCalls ?? i.calls, tris: i.triangles, ...n, facadeDraws: draws }); })()`);
-    console.log(n, time, tier, pose(n).join(','), load, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    console.log(n + turn, time, tier, pose(n).join(','), load, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
 } finally { await b.close(); if (srv) process.kill(-srv.pid!); }
