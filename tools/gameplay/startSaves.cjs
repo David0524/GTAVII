@@ -4,7 +4,8 @@
  * NOT PLAYED: one New Game, then every main mission before N is closed by the game's own code (MissionRuntime.apply for what its steps and
  * the chosen answers bring, then finish(): pay into each lead's wallet, things, flags, feelings, the act, what it opens). So the pockets, the flags
  * and the act are those a player has who did every job and took the answers below; the time he would have spent in the street is not in it
- * (no side work, no heat, no wounds, the clothes of the first day). He stands in the street where the last job ended, at the hour it would have.
+ * (no side work, no heat, no wounds, the clothes of the first day). He stands in the street where the last job ended, on the day and
+ * at the hour of the next one: 'Go there now' on the card that follows a job (main.ts skipToStory; the card itself is not offered after Continue).
  * Answers: M4 steps in, M7 the photograph, M9 gives the fifty back, M10 lets it slide, M12 as asked for, M16 sells to the Baeks ("wire") or not
  * ("burned"). On "burned" the other answers are the opposite ones as well, so the two saves cover both sides of each.
  * Each file is the game's own save data, written by its own SaveManager. storyRun.cjs takes one with BOT_SAVE=<file> and presses Continue.
@@ -50,7 +51,7 @@ const PICK = { 'dlg.m04_baek_envelope': 'flag.teddy_stepped_in_baek', 'dlg.m07_y
     console.log(`M${n}`, JSON.stringify(got)); for (let i = 0; i < 6 && (await p.evaluate(() => window.__T74.screen)) !== 'play'; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(500); }
     if (n + 1 < Number(FROM)) continue;
     // written by the game itself, as it does when the page is left; then read back out of the browser's store
-    await p.waitForTimeout(1500); await p.evaluate(() => { const m = window.__T74.missions, st = m.host.state().missions; if (m.active) m.abandon(); for (const k in st) if (st[k] === 'active') st[k] = 'available'; }); await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await p.waitForTimeout(1500);
+    await p.waitForTimeout(1500); await p.evaluate(() => { const m = window.__T74.missions, st = m.host.state().missions; if (m.active) m.abandon(); for (const k in st) if (st[k] === 'active') st[k] = 'available'; const T = window.__T74, g = m.storyGap(); if (g) { T.worldClock.date = g.date; T.worldClock.minutes = g.minutes; } }); await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await p.waitForTimeout(1500);
     const save = await p.evaluate(() => new Promise((res, rej) => { const o = indexedDB.open('t74-saves'); o.onerror = () => rej(o.error); o.onsuccess = () => { const t = o.result.transaction(['pointers', 'blobs']); const q = t.objectStore('pointers').getAll(); q.onsuccess = () => { const l = q.result.sort((a, b) => b.meta.savedAt.localeCompare(a.meta.savedAt))[0], r = t.objectStore('blobs').get(l.blob); r.onsuccess = () => res(JSON.parse(r.result.json)); }; }; }));
     const f = path.join(OUT, `before_M${n + 1}_${BRANCH}.json`); fs.writeFileSync(f, JSON.stringify(save)); const N = save.narrative;
     console.log(`  → ${f} ${fs.statSync(f).size} B; ${save.label}; act ${N.act}; flags ${Object.keys(N.flags).join(' ')}; money ${JSON.stringify(Object.fromEntries(Object.entries(save.party.characters).map(([k, v]) => [k.slice(5), v.money])))}; gameplay wallets ${JSON.stringify(save.sections.gameplay?.data?.leads ? Object.fromEntries(Object.entries(save.sections.gameplay.data.leads).map(([k, v]) => [k.slice(5), v.money])) : Object.keys(save.sections))}`);
