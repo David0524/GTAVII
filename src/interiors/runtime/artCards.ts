@@ -48,6 +48,7 @@ export function slatCardTexture(art: string, text: string, aspect: number, image
   if (isPosterArt(art)) return posterCardTexture(text, aspect, /_faded/.test(art));
   if (/\.paper_/.test(art)) return sheetTexture(art, text, aspect);
   if (/\.brass_plate/.test(art)) return plateTexture(text, aspect);
+  if (/\.lunette/.test(art)) return lunetteTexture(+text || 0, aspect);
   if (/\.clock(_|$)/.test(art)) return clockCardTexture(text);
   if (isPaperArt(art) && !image) return paperCardTexture(art, text, aspect);
   const key = `slat:${art}:${text}:${aspect.toFixed(2)}:${image ? 1 : 0}:${H}`; const hit = cache.get(key); if (hit) return hit;
@@ -521,3 +522,28 @@ function drawFacings(g: CanvasRenderingContext2D, W: number, H: number, seed: nu
 
 /** Paint the shared goods picture now (the title card), so the first shop window met in play does not pay for it (50 ms). */
 export function warmGoods() { const c = goodsAtlasCanvas(); c?.getContext('2d')?.getImageData(0, 0, 1, 1); }
+
+/** A painted lunette of 1912 under sixty years of varnish and smoke: one draped figure in a jewel's color on a gold ground, a garland, a
+ *  low parapet. Our own drawing (the hotel's are known only from a sentence: "jewels as female figures"). */
+function lunetteTexture(n: number, aspect: number): THREE.Texture {
+  const key = `lunette:${n}`; const hit = cache.get(key); if (hit) return hit;
+  const H = 384, W = Math.round(H * aspect), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!, rnd = mkRnd(`lunette${n}`);
+  const [robe, deep, light] = [['#7a2028', '#3e0f16', '#b0545a'], ['#22566a', '#0f2c3a', '#5c97a6'], ['#3a6a44', '#183420', '#7aa27a'], ['#7a5a96', '#34244a', '#aa90c0'], ['#a8782a', '#5a3a10', '#d8b468'], ['#8a5a54', '#48282a', '#c89a90'], ['#48688a', '#1e3048', '#90aac4'], ['#6a6a5a', '#30302a', '#a8a690']][n % 8];
+  const bg = g.createRadialGradient(W / 2, H * 0.75, H * 0.1, W / 2, H * 0.75, W * 0.6); bg.addColorStop(0, '#b8924e'); bg.addColorStop(0.6, '#8a6832'); bg.addColorStop(1, '#4a3418'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${rnd() < 0.5 ? '255,220,140' : '40,24,8'},${0.03 + rnd() * 0.06})`; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, 8 + rnd() * 46, 3 + rnd() * 12, rnd() * 3, 0, 7); g.fill(); }
+  g.fillStyle = '#6a5a40'; g.fillRect(0, H * 0.86, W, H * 0.14); g.fillStyle = '#8c7a58'; g.fillRect(0, H * 0.85, W, H * 0.025); g.fillStyle = '#3e3220'; for (let x = 6; x < W; x += H * 0.12) g.fillRect(x, H * 0.91, H * 0.07, H * 0.06);
+  // garlands swung to the corners
+  for (const e of [-1, 1]) for (let i = 0; i < 46; i++) { const t = i / 45, x = W / 2 + e * (H * 0.34 + t * W * 0.33), y = H * (0.44 + 0.3 * Math.sin(t * Math.PI) * 0.7 + t * 0.2); g.fillStyle = ['#3a4a24', '#55642e', '#7a3a2c', '#a88a3a'][Math.floor(rnd() * 4)]; g.beginPath(); g.ellipse(x + (rnd() - 0.5) * 12, y + (rnd() - 0.5) * 16, 5 + rnd() * 6, 3 + rnd() * 4, rnd() * 3, 0, 7); g.fill(); }
+  // the figure: seated on the parapet, the drapery running out along it
+  const s = n % 2 ? -1 : 1; g.save(); g.translate(W / 2, 0); g.scale(s, 1); const u = H / 100;
+  const cloth = g.createLinearGradient(-30 * u, 0, 48 * u, 0); cloth.addColorStop(0, deep); cloth.addColorStop(0.35, robe); cloth.addColorStop(0.55, light); cloth.addColorStop(0.7, robe); cloth.addColorStop(1, deep);
+  g.fillStyle = cloth; g.beginPath(); g.moveTo(-10 * u, 42 * u); g.bezierCurveTo(-17 * u, 58 * u, -22 * u, 76 * u, -26 * u, 87 * u); g.lineTo(62 * u, 88 * u); g.bezierCurveTo(48 * u, 80 * u, 36 * u, 76 * u, 28 * u, 68 * u); g.bezierCurveTo(20 * u, 60 * u, 12 * u, 56 * u, 9 * u, 42 * u); g.closePath(); g.fill();
+  g.lineCap = 'round'; for (let i = 0; i < 26; i++) { const t = i / 25, x0 = (-8 + t * 15) * u, x1 = (-24 + t * 80) * u; g.strokeStyle = i % 3 ? deep : light; g.globalAlpha = 0.3 + rnd() * 0.25; g.lineWidth = (0.5 + rnd() * 1.1) * u; g.beginPath(); g.moveTo(x0, (44 + rnd() * 5) * u); g.bezierCurveTo(x0 + (x1 - x0) * 0.15, 62 * u, x0 + (x1 - x0) * 0.55, (70 + rnd() * 6) * u, x1, 87 * u); g.stroke(); } g.globalAlpha = 1;
+  const skin = '#b88a62', shade = '#7a5236'; g.strokeStyle = shade; g.lineWidth = 5.4 * u; g.beginPath(); g.moveTo(8 * u, 36 * u); g.quadraticCurveTo(20 * u, 44 * u, 25 * u, 33 * u); g.stroke(); g.strokeStyle = skin; g.lineWidth = 4.2 * u; g.stroke(); g.strokeStyle = skin; g.lineWidth = 4.6 * u; g.beginPath(); g.moveTo(-9 * u, 37 * u); g.quadraticCurveTo(-16 * u, 50 * u, -8 * u, 60 * u); g.stroke();
+  g.fillStyle = cloth; g.beginPath(); g.ellipse(0, 41 * u, 10 * u, 11 * u, 0, 0, 7); g.fill(); g.fillStyle = skin; g.fillRect(-2.2 * u, 25 * u, 4.4 * u, 8 * u); g.beginPath(); g.ellipse(0.6 * u, 21 * u, 4.6 * u, 6 * u, 0.12, 0, 7); g.fill(); g.fillStyle = 'rgba(90,54,30,.5)'; g.beginPath(); g.ellipse(-1.6 * u, 22 * u, 2.6 * u, 5 * u, 0.1, 0, 7); g.fill();
+  g.fillStyle = '#3a2416'; g.beginPath(); g.ellipse(-1.2 * u, 17.6 * u, 6.2 * u, 5 * u, -0.3, 0, 7); g.fill(); g.beginPath(); g.ellipse(-5.6 * u, 21 * u, 2.6 * u, 3.4 * u, 0, 0, 7); g.fill(); g.fillStyle = light; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc((-4 + i * 2.2) * u, (14.6 + Math.abs(i - 2) * 0.5) * u, 0.9 * u, 0, 7); g.fill(); } const gl = g.createRadialGradient(26 * u, 28 * u, 0, 26 * u, 28 * u, 7 * u); gl.addColorStop(0, '#fff0c8'); gl.addColorStop(0.35, light); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gl; g.beginPath(); g.arc(26 * u, 28 * u, 7 * u, 0, 7); g.fill(); g.restore();
+  // the years: brown varnish, drips from a leak, a net of cracks
+  g.fillStyle = 'rgba(44,28,10,.55)'; g.fillRect(0, 0, W, H); for (let i = 0; i < 5; i++) { const x = rnd() * W, l = H * (0.2 + rnd() * 0.6), d = g.createLinearGradient(0, 0, 0, l); d.addColorStop(0, 'rgba(210,190,150,.16)'); d.addColorStop(1, 'rgba(210,190,150,0)'); g.fillStyle = d; g.fillRect(x, 0, 4 + rnd() * 14, l); }
+  g.strokeStyle = 'rgba(20,12,4,.35)'; g.lineWidth = 0.8; for (let i = 0; i < 60; i++) { let x = rnd() * W, y = rnd() * H; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 4; q++) { x += (rnd() - 0.5) * 34; y += (rnd() - 0.5) * 26; g.lineTo(x, y); } g.stroke(); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+}
