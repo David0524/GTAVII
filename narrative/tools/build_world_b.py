@@ -135,7 +135,7 @@ dress = {"_note": "Dressing and ambient text for enterable interiors, per act. '
  "acts": {
   "1": [
    {"interior": "interior.corwin_lobby", "props": ["bulletproof glass desk", "room-key board with brass tags", "18 mailboxes", "lobby chairs (Odessa's by the radiator)", "a dead rubber plant", "pay phone"],
-    "text": ["NO VISITORS AFTER 11 P.M. — MGMT", "RENT DUE FRIDAYS", "NOTICE — CORWIN RESIDENTIAL ASSOCIATES (from M2)"],
+    "text": ["NO VISITORS AFTER 11 P.M. — MGMT", "RENT DUE MONDAYS", "NOTICE — CORWIN RESIDENTIAL ASSOCIATES (from M2)"],
     "people": ["char.odessa_pruitt", "char.walter_hollis", "char.bernard_ostrow", "npc.sro_resident"], "sound": "Fan ticking, radio shipping news, the elevator's cable groan"},
    {"interior": "interior.royal_cafeteria", "props": ["tray rails", "steam table", "pie case with a turning light", "mirror wall", "coat hooks"],
     "text": ["PIE 30¢ · COFFEE 20¢", "NO LOITERING (ignored)", "MANAGEMENT NOT RESPONSIBLE FOR HATS"], "people": ["npc.strip_worker", "npc.bus_terminal_crowd", "npc.club_waitress"],

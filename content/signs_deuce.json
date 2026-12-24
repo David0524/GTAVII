@@ -1,0 +1,397 @@
+{
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. Never put PIER SEVENTEEN on the Velvet Moon before side_screening.",
+  "films": [
+    {
+      "id": "film.the_widow_of_weehawken",
+      "title": "THE WIDOW OF WEEHAWKEN",
+      "posterLine": "She buried three husbands. The fourth is digging.",
+      "genre": "horror",
+      "theater": "biz.cormorant"
+    },
+    {
+      "id": "film.seven_fists_over_hoboken",
+      "title": "SEVEN FISTS OVER HOBOKEN",
+      "posterLine": "One ferry. Seven fists. No refunds.",
+      "genre": "kung fu",
+      "theater": "biz.cormorant"
+    },
+    {
+      "id": "film.the_thing_in_the_gowanus",
+      "title": "THE THING IN THE GOWANUS",
+      "posterLine": "They dumped it there in '38. It remembers.",
+      "genre": "monster",
+      "theater": "biz.cormorant"
+    },
+    {
+      "id": "film.the_one_lung_boxer_of_nyack",
+      "title": "THE ONE-LUNG BOXER OF NYACK",
+      "posterLine": "He can't breathe. Neither will they.",
+      "genre": "kung fu",
+      "theater": "biz.velvet_moon"
+    },
+    {
+      "id": "film.the_thirty_seventh_bucket",
+      "title": "THE THIRTY-SEVENTH BUCKET",
+      "posterLine": "Thirty-six buckets made him strong. This one's personal.",
+      "genre": "kung fu",
+      "theater": "biz.velvet_moon"
+    },
+    {
+      "id": "film.dragon_meets_the_dentist",
+      "title": "DRAGON MEETS THE DENTIST",
+      "posterLine": "Open wide. Fight dirty.",
+      "genre": "kung fu",
+      "theater": "biz.velvet_moon"
+    },
+    {
+      "id": "film.the_crawling_laundry",
+      "title": "THE CRAWLING LAUNDRY",
+      "posterLine": "You left it too long.",
+      "genre": "monster",
+      "theater": "biz.velvet_moon"
+    },
+    {
+      "id": "film.death_takes_the_local",
+      "title": "DEATH TAKES THE LOCAL",
+      "posterLine": "Next stop: nobody.",
+      "genre": "thriller",
+      "theater": "biz.gilded_lyre"
+    },
+    {
+      "id": "film.big_leon_pays_the_rent",
+      "title": "BIG LEON PAYS THE RENT",
+      "posterLine": "They wanted it on the first. He brought it on the roof.",
+      "genre": "action",
+      "theater": "biz.gilded_lyre"
+    },
+    {
+      "id": "film.cop_with_two_badges",
+      "title": "COP WITH TWO BADGES",
+      "posterLine": "One was real. Neither was clean.",
+      "genre": "crime",
+      "theater": "biz.gilded_lyre"
+    },
+    {
+      "id": "film.turnpike_nuns",
+      "title": "TURNPIKE NUNS",
+      "posterLine": "Exact change. No mercy.",
+      "genre": "biker",
+      "theater": "biz.gilded_lyre"
+    },
+    {
+      "id": "film.hell_has_no_hubcaps",
+      "title": "HELL HAS NO HUBCAPS",
+      "posterLine": "He went to Newark for parts. He came back in them.",
+      "genre": "car chase",
+      "theater": "biz.pharaoh"
+    },
+    {
+      "id": "film.renaldo_collects",
+      "title": "RENALDO COLLECTS",
+      "posterLine": "God forgives. Renaldo has a list.",
+      "genre": "western",
+      "theater": "biz.pharaoh"
+    },
+    {
+      "id": "film.a_coffin_full_of_lira",
+      "title": "A COFFIN FULL OF LIRA",
+      "posterLine": "Everybody digs for something.",
+      "genre": "western",
+      "theater": "biz.pharaoh"
+    },
+    {
+      "id": "film.the_toll_collector_wants_blood",
+      "title": "THE TOLL COLLECTOR WANTS BLOOD",
+      "posterLine": "Fifty cents. Or else.",
+      "genre": "thriller",
+      "theater": "biz.pharaoh"
+    },
+    {
+      "id": "film.swedish_filing_clerks",
+      "title": "SWEDISH FILING CLERKS",
+      "posterLine": "They put everything in order. Slowly.",
+      "genre": "foreign",
+      "theater": "biz.pharaoh"
+    },
+    {
+      "id": "film.stockholm_night_school_for_adults",
+      "title": "STOCKHOLM NIGHT SCHOOL FOR ADULTS",
+      "posterLine": "The class nobody cuts.",
+      "genre": "foreign",
+      "theater": "biz.pharaoh"
+    },
+    {
+      "id": "film.the_mummys_landlord",
+      "title": "THE MUMMY'S LANDLORD",
+      "posterLine": "Three thousand years behind on the rent.",
+      "genre": "horror",
+      "theater": "biz.comet"
+    },
+    {
+      "id": "film.the_brain_that_wouldnt_move_out",
+      "title": "THE BRAIN THAT WOULDN'T MOVE OUT",
+      "posterLine": "It pays nothing. It wants everything.",
+      "genre": "horror",
+      "theater": "biz.comet"
+    },
+    {
+      "id": "film.gravediggers_local_12",
+      "title": "GRAVEDIGGERS LOCAL 12",
+      "posterLine": "On strike. And now so are the dead.",
+      "genre": "horror",
+      "theater": "biz.comet"
+    },
+    {
+      "id": "film.vampires_of_atlantic_city",
+      "title": "VAMPIRES OF ATLANTIC CITY",
+      "posterLine": "The house always drinks.",
+      "genre": "horror",
+      "theater": "biz.comet"
+    },
+    {
+      "id": "film.the_giant_clam_of_sheepshead_bay",
+      "title": "THE GIANT CLAM OF SHEEPSHEAD BAY",
+      "posterLine": "It opened. Brooklyn closed.",
+      "genre": "monster",
+      "theater": "biz.comet"
+    },
+    {
+      "id": "film.mantis_knee_cobra_elbow",
+      "title": "MANTIS KNEE, COBRA ELBOW",
+      "posterLine": "Two masters. Four joints. One bus station.",
+      "genre": "kung fu",
+      "theater": "biz.cormorant"
+    },
+    {
+      "id": "film.the_accountant_with_one_fist",
+      "title": "THE ACCOUNTANT WITH ONE FIST",
+      "posterLine": "He was good with figures. He broke most of them.",
+      "genre": "kung fu",
+      "theater": "biz.cormorant"
+    },
+    {
+      "id": "film.motorcycle_widows_of_yonkers",
+      "title": "MOTORCYCLE WIDOWS OF YONKERS",
+      "posterLine": "They got the insurance. They bought the bikes.",
+      "genre": "biker",
+      "theater": "biz.gilded_lyre"
+    }
+  ],
+  "marquees": [
+    {
+      "theater": "biz.velvet_moon",
+      "face": [
+        "THE THIRTY-SEVENTH BUCKET",
+        "DRAGON MEETS THE DENTIST",
+        "THE CRAWLING LAUNDRY"
+      ],
+      "board": "3 FEATURES · CONTINUOUS · $1"
+    },
+    {
+      "theater": "biz.cormorant",
+      "face": [
+        "SEVEN FISTS OVER HOBOKEN",
+        "THE THING IN THE GOWANUS",
+        "MANTIS KNEE, COBRA ELBOW"
+      ],
+      "board": "KUNG FU · HORROR · CONTINUOUS"
+    },
+    {
+      "theater": "biz.gilded_lyre",
+      "face": [
+        "BIG LEON PAYS THE RENT",
+        "DEATH TAKES THE LOCAL"
+      ],
+      "board": "2 HITS · AIR COOLED"
+    },
+    {
+      "theater": "biz.pharaoh",
+      "face": [
+        "HELL HAS NO HUBCAPS",
+        "SWEDISH FILING CLERKS"
+      ],
+      "board": "24 HRS · 99¢ · NO ONE UNDER 18"
+    },
+    {
+      "theater": "biz.comet",
+      "face": [
+        "THE MUMMY'S LANDLORD",
+        "VAMPIRES OF ATLANTIC CITY",
+        "GRAVEDIGGERS LOCAL 12"
+      ],
+      "board": "LATE SHOW · 3 FEATURES"
+    }
+  ],
+  "storefronts": [
+    {
+      "id": "shopsign.tilt_city",
+      "name": "Tilt City",
+      "kind": "arcade",
+      "sign": "TILT CITY · PINBALL · 24 HRS",
+      "window": [
+        "3 PLAYS 25¢",
+        "KICK THE MACHINE, MEET EDDIE"
+      ]
+    },
+    {
+      "id": "shopsign.silver_flipper",
+      "name": "The Silver Flipper",
+      "kind": "arcade",
+      "sign": "SILVER FLIPPER · AMUSEMENTS",
+      "window": [
+        "NO ONE UNDER 18",
+        "NO ONE OVER IT EITHER"
+      ]
+    },
+    {
+      "id": "shopsign.sharpshooters",
+      "name": "Dead-Eye Gallery",
+      "kind": "arcade",
+      "sign": "DEAD-EYE · SHOOTING GALLERY",
+      "window": [
+        "10 SHOTS 25¢",
+        "RIFLES PULL LEFT. SO DO WE"
+      ]
+    },
+    {
+      "id": "shopsign.playtorium",
+      "name": "The Playtorium",
+      "kind": "arcade",
+      "sign": "PLAYTORIUM · SKILL GAMES",
+      "window": [
+        "CHANGE MADE",
+        "NOT ADVICE"
+      ]
+    },
+    {
+      "id": "shopsign.photo_booth_row",
+      "name": "Four for a Quarter",
+      "kind": "arcade",
+      "sign": "FOUR FOR A QUARTER · PHOTOS",
+      "window": [
+        "ONE FOR HIM, ONE FOR HER",
+        "TWO FOR THE LAWYERS"
+      ]
+    },
+    {
+      "id": "shopsign.empire_skeeball",
+      "name": "Lucky Alley",
+      "kind": "arcade",
+      "sign": "LUCKY ALLEY · ROLL A BALL",
+      "window": [
+        "WIN A LAMP",
+        "EVERYBODY GETS THE LAMP"
+      ]
+    },
+    {
+      "id": "shopsign.grandee_cafeteria",
+      "name": "The Grandee Cafeteria",
+      "kind": "cafeteria",
+      "sign": "GRANDEE CAFETERIA · ALL NIGHT",
+      "window": [
+        "FRANKS & BEANS 85¢",
+        "ONE HOUR PER COFFEE"
+      ]
+    },
+    {
+      "id": "shopsign.steam_table",
+      "name": "Steam Table Sam's",
+      "kind": "cafeteria",
+      "sign": "STEAM TABLE SAM'S · HOT MEALS",
+      "window": [
+        "ROAST BEEF $1.65",
+        "IT WAS WARM AT NOON"
+      ]
+    },
+    {
+      "id": "shopsign.deuce_donut",
+      "name": "Dunkmore Donuts",
+      "kind": "cafeteria",
+      "sign": "DUNKMORE DONUTS · COFFEE",
+      "window": [
+        "COFFEE 20¢",
+        "HOLES FREE WITH ATTITUDE"
+      ]
+    },
+    {
+      "id": "shopsign.papaya_pete",
+      "name": "Papaya Pete's",
+      "kind": "cafeteria",
+      "sign": "PAPAYA PETE'S · FRANKS 35¢",
+      "window": [
+        "GOOD FOR THE STOMACH",
+        "WHOSE, WE DON'T SAY"
+      ]
+    },
+    {
+      "id": "shopsign.slice_heaven",
+      "name": "Slice of Naples",
+      "kind": "cafeteria",
+      "sign": "SLICE OF NAPLES · PIZZA",
+      "window": [
+        "SLICE 35¢",
+        "FOLD IT LIKE AN ADULT"
+      ]
+    },
+    {
+      "id": "shopsign.chop_suey_loft",
+      "name": "Golden Ladle",
+      "kind": "cafeteria",
+      "sign": "GOLDEN LADLE · CHOW MEIN · 2ND FL.",
+      "window": [
+        "LUNCH $1.35",
+        "STAIRS ARE THE APPETIZER"
+      ]
+    },
+    {
+      "id": "shopsign.wax_drawer",
+      "name": "The Wax Drawer",
+      "kind": "record shop",
+      "sign": "THE WAX DRAWER · 45s · LPs",
+      "window": [
+        "45s 79¢",
+        "NO, WE WON'T HUM IT"
+      ]
+    },
+    {
+      "id": "shopsign.soul_shelf",
+      "name": "Soul Shelf",
+      "kind": "record shop",
+      "sign": "SOUL SHELF · R&B · GOSPEL",
+      "window": [
+        "SPEAKER'S OUTSIDE",
+        "CASH IS INSIDE"
+      ]
+    },
+    {
+      "id": "shopsign.ritmo_discos",
+      "name": "Discos Ritmo Alto",
+      "kind": "record shop",
+      "sign": "DISCOS RITMO ALTO · SALSA",
+      "window": [
+        "LO ÚLTIMO DE LA ISLA",
+        "IF YOU DANCE, YOU BUY"
+      ]
+    },
+    {
+      "id": "shopsign.scratch_n_save",
+      "name": "Scratch 'n' Save",
+      "kind": "record shop",
+      "sign": "SCRATCH 'N' SAVE · USED RECORDS",
+      "window": [
+        "LPs $1.50",
+        "B SIDES ARE NOBODY'S FAULT"
+      ]
+    },
+    {
+      "id": "shopsign.spindle_hole",
+      "name": "The Spindle",
+      "kind": "record shop",
+      "sign": "THE SPINDLE · 8-TRACKS · TAPES",
+      "window": [
+        "8-TRACKS $4.95",
+        "THEY CLICK. THEY ALL CLICK"
+      ]
+    }
+  ]
+}

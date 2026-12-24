@@ -29,7 +29,7 @@ biz("biz.shamrock_rail", "The Shamrock Rail", "Bar and grill (the cops' bar)", "
     "A neighbourhood Irish bar near a station house; a period staple.",
     ["SHAMROCK RAIL (green neon shamrock)", "BAR · GRILL · COLD BEER · SANDWICHES", "TV (hand-lettered)"], CLEARED)
 biz("biz.lisle_associates", "Lisle & Associates", "Law office", "loc.lisle_office",
-    "Gold leaf on the 11th-floor door; a lobby directory board.", ["LISLE & ASSOCIATES · COUNSELORS AT LAW · 1104"], GENERIC)
+    "Gold leaf on the 11th-floor door; a lobby directory board.", ["LISLE & ASSOCIATES · COUNSELORS AT LAW · 1100"], GENERIC)
 biz("biz.fifth_ave_luncheonette", "The Fifth Avenue Luncheonette", "Lunch counter", "loc.lisle_luncheonette",
     "A soda-fountain lunch counter with a fixed menu board.", ["LUNCHEONETTE · FOUNTAIN", "TUNA ON RYE 85¢ · EGG CREAM 35¢ · COFFEE 20¢"], GENERIC)
 biz("biz.saca", "Seventh Avenue Carriers' Association", "Garment trucking combine", "loc.carriers_garage",
