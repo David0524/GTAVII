@@ -245,6 +245,7 @@ export class Animator {
   /** Captured talking and listening (the ambient pack) for this person: 'talk:<mood>', 'listen', 'argue'. 0: not loaded, or a baked body, whose loops are short. */
   private spoken(name: string): number {
     if (this.walk < 0 || !this.p.rest?.shift || !/^(talk:|listen$|argue$)/.test(name)) return 0;
+    if (this.lib.wantAmbient && !this.lib.byName.has('talk_m_neutral_1')) { const w = this.lib.wantAmbient; this.lib.wantAmbient = null; w(); return 0; }
     const S = this.p.sex ?? 'm', mood = name === 'argue' ? 'angry' : MOOD[name.slice(5)] ?? name.slice(5), L = (m: string) => [1, 2, 3].map((k) => this.lib.byName.get(name === 'listen' ? `listen_${S}_${k}` : `talk_${S}_${m}_${k}`) ?? 0).filter((i) => i > 0), have = L(mood), use = have.length ? have : L('neutral');
     return use.length ? use[Math.floor(this.roll() * use.length)] : 0;
   }

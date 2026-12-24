@@ -55,6 +55,8 @@ function clipOf(c: Container, info: ClipInfo, i: number): Clip {
 }
 
 export class AnimLibrary {
+  /** fetches the captured talking and listening; called when somebody near first speaks (until it is there, the keyed gestures) */
+  wantAmbient: (() => void) | null = null;
   readonly clips: Clip[] = [];
   readonly byName = new Map<string, number>();
   restPelvisHeight = 0.92;

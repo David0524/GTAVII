@@ -311,7 +311,7 @@ export class CrowdRenderer {
       }
       this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: false, cards: opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')) });
       // the template bakes need the animation library in the worker too
-      this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin', ambient: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims_ambient.bin' });
+      this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin' });
     } catch { this.worker = null; }
   }
   private plan: { kind: string; archetype?: string }[];
