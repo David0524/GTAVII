@@ -1,7 +1,7 @@
 """Street-signage atlas (1024x1024 RGBA) for the slice: rooftop billboard, painted wall ad, projecting blade signs,
 window paper signs. Brands are the game's parodies (content/brands.json): Marlbrawl, Shuffler Beer. Everything else is
 a generic trade. Fonts: DejaVu (free to embed).
-  rows (256 px): 0 billboard | 1 painted wall ad (faded, alpha) | 2 blade signs x4 | 3 paper signs x4
+  rows (256 px): 0 billboard | 1 painted wall ad (faded, alpha) | 2 blade signs x8 | 3 paper signs x4
   python3 -I tools/exteriors/signs2.py -> public/textures/exteriors/signs/signs2.png"""
 import os, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -31,14 +31,15 @@ for _ in range(60000):  # weathering: knock the paint back in flecks
     x, y = rnd.randrange(1024), rnd.randrange(256); r, g, bb, a = px[x, y]
     if a: px[x, y] = (r, g, bb, int(a * rnd.uniform(0.15, 0.7)))
 img.paste(w.filter(ImageFilter.GaussianBlur(0.8)), (0, 256))
-# row 2: blade signs, text stacked vertically (each 256x256 tile = one face of a 0.6 x 2.4 m blade, drawn 64 wide)
-blades = [('BAR', (150, 20, 20), (250, 235, 200)), ('HOTEL', (20, 40, 90), (240, 230, 200)), ('LOANS', (190, 150, 30), (20, 20, 20)), ('SHOES', (20, 90, 50), (240, 240, 230))]
+# row 2: blade signs, text stacked vertically (each 128x256 tile = one face of a 0.6 x 2.4 m blade); src/world/exteriors/facade.ts BLADE_BY_KIND
+blades = [('BAR', (150, 20, 20), (250, 235, 200)), ('HOTEL', (20, 40, 90), (240, 230, 200)), ('LOANS', (190, 150, 30), (20, 20, 20)), ('SHOES', (20, 90, 50), (240, 240, 230)),
+          ('DRUGS', (232, 226, 208), (176, 26, 24)), ('LUNCH', (176, 60, 24), (248, 236, 200)), ('CLEANERS', (36, 84, 120), (238, 238, 228)), ('DELI', (30, 30, 32), (236, 190, 60))]
 for i, (t, bg, fg) in enumerate(blades):
-    x0 = i * 256; d = ImageDraw.Draw(img)
-    d.rectangle([x0, 512, x0 + 255, 767], fill=bg + (255,)); d.rectangle([x0 + 6, 518, x0 + 249, 761], outline=fg + (255,), width=6)
-    n = len(t); fs = min(60, int(230 / n)); f = font('DejaVuSans-Bold.ttf', fs)
+    x0 = i * 128; d = ImageDraw.Draw(img)
+    d.rectangle([x0, 512, x0 + 127, 767], fill=bg + (255,)); d.rectangle([x0 + 5, 517, x0 + 122, 762], outline=fg + (255,), width=4)
+    n = len(t); fs = min(62, int(250 / n)); f = font('DejaVuSans-Bold.ttf', fs)
     for j, ch in enumerate(t):
-        cw = d.textbbox((0, 0), ch, font=f)[2]; d.text((x0 + 128 - cw // 2, 524 + j * (236 // n)), ch, font=f, fill=fg + (255,))
+        cw = d.textbbox((0, 0), ch, font=f)[2]; d.text((x0 + 64 - cw // 2, 522 + j * (236 // n) + (236 // n - fs) // 2 - fs // 8), ch, font=f, fill=fg + (255,))
 # row 3: window paper signs
 papers = [('FOR RENT', 'INQUIRE SUPT.'), ('OFFICE SPACE', 'AVAILABLE'), ('STORE FOR RENT', 'SEE AGENT'), ('186', '')]
 for i, (a, b2) in enumerate(papers):
