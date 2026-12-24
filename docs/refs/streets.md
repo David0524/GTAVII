@@ -201,3 +201,9 @@ More on wet surfaces:
 - **NARA catalog:** pages came back empty without a browser. The DOCUMERICA row comes from NARA's own Flickr account.
 - **NYC Municipal Archives:** not searched. Its 1980s tax photos would be a good next step for curbs, lamps and trash.
 - **NYC Parks:** its pages on bench types and on the Madison Square Park work refused to open (405 and 401). Try them for bench models.
+
+## 1411 Broadway's plazas (W 39th to W 40th)
+- Site plan and profile, Privately Owned Public Space (APOPS), https://apops.mas.org/pops/m050063/ : plaza of 1968, 14,851 sq ft on both avenues, flush with the side-street walls; the planters
+  and seating are of 1998, "The Garment Worker" of 1984, the kiosk later still. LOOKED AT 24 December 2026.
+- Photograph on the same page (Kayden et al., about 1990): large dark slabs in a square grid with pale joints, at an angle to Broadway. It also shows a stepped concrete platform with trees;
+  whether that stood in 1974 is NOT KNOWN, so it is not built. For content only, no color taken.

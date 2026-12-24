@@ -175,6 +175,15 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   const bb = data.buildings.map((b) => { const r = b.rings[0]; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = 0; k < r.length; k += 2) { x0 = Math.min(x0, r[k]); x1 = Math.max(x1, r[k]); z0 = Math.min(z0, r[k + 1]); z1 = Math.max(z1, r[k + 1]); } return [x0, x1, z0, z1]; });
   const built = (x: number, z: number) => data.buildings.some((b, k) => x >= bb[k][0] && x <= bb[k][1] && z >= bb[k][2] && z <= bb[k][3] && inRing(x, z, b.rings[0]));
 
+  // ---- private plazas in slabs of their own, under everything else that lies there. A row ends where the lot does; the border course covers the slant
+  const roadBase = D.base; D.base = WALK;
+  for (const q of PLACES) { if (q.kind !== 'slabs') continue; const P = q.ring, m = P.length / 2, zs = P.filter((_, i) => i % 2), z0 = Math.min(...zs), z1 = Math.max(...zs); if (z1 < oz - half || z0 > oz + half || Math.max(...P.filter((_, i) => !(i % 2))) < ox - half || Math.min(...P.filter((_, i) => !(i % 2))) > ox + half) continue;
+    const R = seq(strHash(`slabs|${P[0]}|${P[1]}`)), rows = Math.round((z1 - z0) / q.step), dz = (z1 - z0) / rows, open = (x: number, z: number) => onWalk(x, z) && !built(x, z), v0 = q.tone / 0.3, lay = (x: number, z: number, ux: number, uz: number, w: number, d: number, v: number, y: number) => D.rect(x, z, ux, uz, [[-w / 2, 0.22], [w / 2, 0.78]], [[-d / 2, 0.22 + R() * 0.1], [d / 2, 0.7 + R() * 0.08]], y, [v, v * 1.005, v * 1.02], LAYER.patchSawn, 0, 0.35);
+    for (let r = 0; r < rows; r++) { const z = z0 + (r + 0.5) * dz, X: number[] = []; for (let i = 0; i < m; i++) { const ax = P[2 * i], az = P[2 * i + 1], bx = P[(2 * i + 2) % P.length], bz = P[(2 * i + 3) % P.length]; if (az > z !== bz > z) X.push(ax + ((bx - ax) * (z - az)) / (bz - az)); } if (X.length < 2) continue; const a = Math.min(...X), b = Math.max(...X), k0 = Math.floor(a / q.step), k1 = Math.ceil(b / q.step);
+      for (let k = k0; k < k1; k++) { const l = Math.max(a, k * q.step), e = Math.min(b, (k + 1) * q.step), v = v0 * (0.86 + R() * 0.28), x = (l + e) / 2 - ox, zz = z - oz; R(); if (e - l < 0.12 || !mine(x, zz) || !open(x, zz) || !open(l + 0.06 - ox, zz) || !open(e - 0.06 - ox, zz)) continue; lay(x, zz, 1, 0, e - l - 0.016, dz - 0.016, v, LIFT * 0.18); counts.slab = (counts.slab ?? 0) + 1; } }
+    const [ax, az, bx, bz] = q.border, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, n = Math.round(L / 1.2); for (let k = 0; k < n; k++) { const t = ((k + 0.5) * L) / n, x = ax + ux * t - ox, z = az + uz * t - oz; if (mine(x, z) && open(x, z)) lay(x, z, ux, uz, L / n - 0.014, 0.5, v0 * (0.5 + R() * 0.12), LIFT * 0.22); } }
+  D.base = roadBase;
+
   // ---- the roadway. Under 23rd Street's steam the covers are vented, where weather's plumes come up
   for (const v of o.vents ?? []) { const x = v.x - ox, z = v.z - oz; if (mine(x, z)) { D.stamp(x, z, 1, 0, 0.84, 0.84, LIFT + 0.004, IRON, LAYER.vented, 0.55); put('manhole', x, z, 0.6); } }
   for (const s of segs) {
@@ -287,7 +296,7 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   }
   // ---- where crowds wait (streets/places.ts)
   D.base = WALK;
-  for (const p of PLACES) {
+  for (const p of PLACES) { if (p.kind === 'slabs') continue;
     const R = seq(strHash(`${p.kind}${'ax' in p ? p.ax + p.az : 'x0' in p ? p.x0 + p.z0 : p.x + p.z}`)), ok = (x: number, z: number) => mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.25) && !KEEP.some(([x0, x1, z0, z1]) => x + ox > x0 && x + ox < x1 && z + oz > z0 && z + oz < z1);
     const bit = (x: number, z: number, lift: number) => { const g = R(), k = g < 0.14 ? 1 : g < 0.42 ? 0 : g < 0.72 ? 2 : 3, t = R() * 6.28, w = 0.1375 * (0.9 + R() * 0.3), c = PAPER[Math.floor(R() * PAPER.length)], v = 0.85 + R() * 0.25, a = R() < 0.5, b = R() < 0.5; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, (k + +a) / 4], [w, (k + +!a) / 4]], [[-w * 2, +b], [w * 2, +!b]], lift, [c[0] * v, c[1] * v, c[2] * v], LAYER.scraps); counts.places = (counts.places ?? 0) + 1; };
     const leaf = (x: number, z: number) => { let q = R() * 100, i = 0; while (i < LEAVES.length - 1 && (q -= LEAVES[i][5]) > 0) i++; const [u0, v0, u1, v1, tints] = LEAVES[i], t = R() * 6.28, w = (u1 - u0) * 0.6, h = (v1 - v0) * 0.6, c = tints[Math.floor(R() * tints.length)], v = 0.7 + R() * 0.35; if (!ok(x, z)) return; D.rect(x, z, Math.cos(t), Math.sin(t), [[-w, u0], [w, u1]], [[-h, 1 - v0], [h, 1 - v1]] /* the picture's top row is v 1 */, LIFT * 1.2, [c[0] * v, c[1] * v, c[2] * v], LAYER.handbills); counts.places = (counts.places ?? 0) + 1; };

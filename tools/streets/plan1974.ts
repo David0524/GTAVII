@@ -65,6 +65,8 @@ export const PATCHES: Record<string, Patch> = {
     ],
     dashes: [[[-321.6, -873], [-314.6, -852], [-308.5, -839]]], lines: [-837.1, -834.1].map((z) => ({ w: 0.3, at: [[-318, z], [-305.8 + (z + 837.1) * 0.4, z]] as P[] })),
   },
+  // 1411 Broadway's plaza, W 39th to W 40th: bare paving from 1968 on; the beds on today's map are later
+  garment1411: { flat: [box(-530, -1377, -500, -1314.5)], streets: [] },
   // Times Square's east side, 44th to 45th: today's center line runs Broadway into the houses. East curb traced from the aerial of 1996 (cars stand along it);
   // GUESSED: that it was the same in 1974. The strip between it and the house line is sidewalk, about 8 m.
   timessq: {
