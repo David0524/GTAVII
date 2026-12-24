@@ -10,7 +10,7 @@
 
 | Name | Trade | Where | Sign text | Era note | Collision check |
 |---|---|---|---|---|---|
-| **Hotel Corwin** | SRO hotel, 14 storeys | loc.corwin_hotel | HOTEL CORWIN (vertical neon, three letters dead: 'HOT  CO WIN') / ROOMS · DAY · WEEK · MONTH / NO VISITORS AFTER 11 P.M. — MGMT | A 1900s commercial hotel turned single-room-occupancy, typical of Broadway in the 30s by the 1970s [S6][S7].  | cleared: exact-name search, no real business found |
+| **Hotel Corwin** | SRO hotel, 11 stories | loc.corwin_hotel | HOTEL CORWIN (vertical neon, three letters dead: 'HOT  CO WIN') / ROOMS · DAY · WEEK · MONTH / NO VISITORS AFTER 11 P.M. — MGMT | A 1900s commercial hotel turned single-room-occupancy, typical of Broadway in the 30s by the 1970s [S6][S7].  | cleared: exact-name search, no real business found |
 | **Hotel Arden** | SRO hotel with a lobby bar | loc.arden_hotel | HOTEL ARDEN / ARDEN BAR · COCKTAILS · OPEN 4 P.M. / TRANSIENT · PERMANENT | One of the cheap Eighth Avenue hotels near the bus terminal [S8].  | cleared: exact-name search, no real business found |
 | **The Shamrock Rail** | Bar and grill (the cops' bar) | loc.cop_bar | SHAMROCK RAIL (green neon shamrock) / BAR · GRILL · COLD BEER · SANDWICHES / TV (hand-lettered) | A neighbourhood Irish bar near a station house; a period staple.  | cleared: exact-name search, no real business found |
 | **Lisle & Associates** | Law office | loc.lisle_office | LISLE & ASSOCIATES · COUNSELORS AT LAW · 1100 | Gold leaf on the 11th-floor door; a lobby directory board.  | descriptive or generic pattern; low risk; not searched |

@@ -41,3 +41,15 @@ Building, Hotel Chelsea, Hotel Pennsylvania, Madison Square Garden, Grand Centra
 - Engine and interiors signage: `signage[].text`.
 - Audio: say "the Megapolitan tower" and "the New Yawk Life building". No line may say "Met Life" or "New York Life".
 - Code comments may name the real building for reference; strings may not.
+
+## R2. Old hotels and offices on Broadway, 29th to 33rd (24 Dec 2026)
+
+| Real building | In game | Why |
+|---|---|---|
+| Hotel Breslin, 29th & Broadway | **Hotel Breslin** | A place name; the hotel no longer trades under it |
+| Hotel Martinique, 32nd to 33rd | **Hotel Martingale** | The name is in use by a working chain hotel, and the building was a run-down hotel in the 1970s |
+| Grand Hotel, 31st & Broadway | **The Grand** ("TRANSIENT · WEEKLY") | Descriptive; no search found a hotel trading there now |
+| Gilsey House, 29th & Broadway | no hotel sign; trade signs in the shopfronts | Closed as a hotel in 1911 |
+| 1250 Broadway | **1250**, the number only | An address, not a name |
+
+The Corwin has 11 stories, matching the built hotel. Its sign reads HOTEL CORWIN with E, L and R dead: "HOT  CO WIN".
