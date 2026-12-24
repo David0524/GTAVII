@@ -99,6 +99,11 @@ export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
   [1896, 'n', 'ZUCKERBRAUN ZIPPERS', 3], [1896, 'n', "MODEL'S OWN SAMPLES", 5], [1489, 'n', 'DORFMAN DYE WORKS', 1], [294, 'n', 'LABELLE LABELS · WOVEN', 0], [2693, 'n', 'NEXT DOOR BUTTONS', 4],
   [1896, 'e', 'POLYESTER PAVILION', 2], [1190, 'e', 'SILVER LINING CO.', 1], [2764, 'w', "CUTTERS' COUNTER", 3], [2185, 'w', 'HAPPILY EVER BRIDAL', 5], [2264, 'w', 'DAZZELMAN SEQUINS', 0], [2264, 'w', 'BAAKER WOOLENS', 1], [2264, 'n', 'BLINTZ BROTHERS · DAIRY', 4], [2359, 'w', 'REMNANT RABINOFF · FABRIC', 3], [309, 'w', 'BUTTONHOLE BENNY', 2],
   [3817, 'w', 'EIGHTH AVENUE LOAN OFFICE', 0], [3817, 'w', 'REGALETTE GOWNS', 5], [3817, 'w', 'BOBBIN & SONS · MACHINES', 1], [1829, 'w', 'PRESSING MATTERS', 3], [1822, 'e', 'BROADSHOULDER PADS', 4], [634, 'e', 'THE THIN MODEL · SALADS', 1],
+  // the side streets toward Ninth: trucking, garages, lunch; and W 40th's grill
+  [659, 's', 'LIFT & LAMENT TRUCKING', 0], [659, 's', 'RACK & VAN · RENTALS', 5], [3469, 's', "PUSHBOYS' LUNCH · NO RACKS INSIDE", 2], [3833, 's', 'TOMORROW FREIGHT', 4], [2612, 's', 'PARK & PRAY · $2 A DAY', 3], [1778, 's', 'ACHSELROD TRUCK REPAIR', 1], [1016, 'n', 'THE EXPENSE ACCOUNT · GRILL', 0],
+  // Ninth Avenue's food shops, each on narrative's block
+  [3182, 'w', 'WASH & WRING LAUNDRY', 4], [2292, 'w', 'HEEL & FAREWELL · SHOE REPAIR', 5], [3871, 'e', 'NUTZBAUM HARDWARE · KEYS', 5], [1424, 'w', 'THE EIGHTH HOUR · BAR', 2], [4079, 'e', 'SCARAMELLA PRIME MEATS', 2], [863, 'w', 'CHICKARELLI POULTRY', 3],
+  [3442, 'e', 'BACCALARO FISH', 4], [3443, 'e', 'CROSTARELLA BAKERY', 1], [2799, 'w', 'TOMATO TOMMASINO · PRODUCE', 1], [763, 'e', 'PROVOLINI CHEESE', 0], [157, 'e', 'ZITELLA MACARONI', 5], [1072, 'w', 'PAPRIKAS & DAUGHTERS · SPICES', 2],
 ];
 function shopNames(id: number, parts: BuildingSpec[]): FloorSign[] {
   const out: FloorSign[] = [];
