@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_shot_hands",
+  "context": "Two bystanders, a little after: shot.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "shaken",
+      "text": "Look at my hands. Look at that.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "gentle",
+      "text": "Put them in your pockets. That's what I did.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

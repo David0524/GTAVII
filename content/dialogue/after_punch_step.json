@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_punch_step",
+  "context": "Two bystanders, a little after: punch.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "annoyed",
+      "text": "And nobody stepped in. All of us, standing there.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "ashamed",
+      "text": "I was going to. I was finding a place for my coffee.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

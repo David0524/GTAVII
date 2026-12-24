@@ -566,6 +566,51 @@
       "context": "bad_driving",
       "emotion": "alarmed",
       "text": "Mind the steam pipe! Mind the pushcart! Mind EVERYTHING!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That was no steam pipe! Down! Get down!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Under the cutting table! Under! Mind the shears!"
+    },
+    {
+      "context": "shot",
+      "emotion": "whispering",
+      "text": "One shot. I'm counting. I hope I'm done counting."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Not the face! Somebody here models with a face like that!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "That's a left hook. We make a jacket that would've stopped it."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Fight! Move the rack! Move the RACK!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Somebody's down! Get a coat under that head! A cheap one!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hey. Hey, pal. You breathing? Tap the curb if you're breathing."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Is there a doctor? Not a doctor of philosophy, Morty! A doctor!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_shot_count",
+  "context": "Two bystanders, a little after: shot.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "shaken",
+      "text": "How many was that? I heard two.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "certain",
+      "text": "Three. The third one was me dropping my lunch.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

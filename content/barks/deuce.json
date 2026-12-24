@@ -755,6 +755,51 @@
       "context": "bad_driving",
       "emotion": "alarmed",
       "text": "Jump! Into the box office! Jump!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That one was real! The movie ones are louder!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Shots! Everybody in the lobby! No tickets, just go!"
+    },
+    {
+      "context": "shot",
+      "emotion": "dry",
+      "text": "Fourth one this month. Still go down on my knees."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Ooh! In the picture they fall slower!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Five dollars on the short one! Which one's the short one?"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "Continuous performance. No waiting. No refunds."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "That's not sleeping. I know sleeping. That's not it."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hey. You can't be there, friend. Hey. You hear me?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Leave the shoes! I see you! You leave those shoes on!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
