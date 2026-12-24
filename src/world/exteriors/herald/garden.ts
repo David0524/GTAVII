@@ -13,17 +13,17 @@ import { strokes, strokeWidth } from './strokes';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 export const DRUM = { x: -788.8, z: -744.4, r: 64.4, rim: 46, roof: 40.5 };
-/** precast panels, light buff: 42% clean, 35 to 40% with six years of soot and rust */
-const CONC: MatKey = 'roofkit', TAN: V3 = [0.475, 0.42, 0.335], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
-/** one cast panel: its own tone, a little warmer or greyer than the next (each came out of the mould on another day) */
-const cast = (g = 1): V3 => { const q = rnd(), v = (0.8 + rnd() * 0.24 + (q > 0.86 ? 0.14 : q < 0.14 ? -0.13 : 0)) * g, w = (rnd() - 0.5) * 0.12; // (now and then a replaced one, paler or darker)
-  return [TAN[0] * v * (1 + w), TAN[1] * v, TAN[2] * v * (1 - w)]; };
+/** The drum from a photograph of it (docs/refs/exteriors.md): thirty bays of brown exposed-aggregate concrete, each three units wide with fine pale
+ *  ribs, standing proud of paler recessed strips; a dark gap under the pale ring. The blocks round it are pale gray concrete in flat frames */
+const CONC: MatKey = 'roofkit', TAN: V3 = [0.38, 0.345, 0.295], BROWN: V3 = [0.235, 0.165, 0.105], RIB: V3 = [0.4, 0.335, 0.245], CAPST: V3 = [0.52, 0.5, 0.46], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
+/** one cast unit: nearly the same as its neighbors, as poured from one mold */
+const cast = (c: V3, g = 1): V3 => { const v = (0.95 + rnd() * 0.1) * g, w = (rnd() - 0.5) * 0.04; return [c[0] * v * (1 + w), c[1] * v, c[2] * v * (1 - w)]; };
 /** panels side by side and one over another, their joints, and the ribs on them */
 function panels(k: Kit, L: number, y0: number, y1: number, tiers: number[], wide: number, lod: 0 | 1 | 2) {
   const n = Math.max(1, Math.round(L / wide)), ys = [y0, ...tiers.filter((y) => y > y0 + 0.8 && y < y1 - 0.8), y1];
-  for (let r = 0; r + 1 < ys.length; r++) for (let q = 0; q < (lod === 2 ? 1 : n); q++) { const m = lod === 2 ? 1 : n; paint(cast(), 1); k.wall(CONC, (q * L) / m, ((q + 1) * L) / m, ys[r], ys[r + 1], 0, r ? [0.82, 0.82, 1, 1] : [0.52, 0.52, 0.94, 0.94]); }
+  for (let r = 0; r + 1 < ys.length; r++) for (let q = 0; q < (lod === 2 ? 1 : n); q++) { const m = lod === 2 ? 1 : n; paint(cast(TAN), 1); k.wall(CONC, (q * L) / m, ((q + 1) * L) / m, ys[r], ys[r + 1], 0, r ? [0.82, 0.82, 1, 1] : [0.52, 0.52, 0.94, 0.94]); }
   if (lod === 2) return;
-  for (const y of ys.slice(1, -1)) for (let q = 0; q < n; q++) if (rnd() < 0.6) { const a = (q * L) / n + 0.1, w = L / n - 0.2, h = 1.2 + rnd() * 3.4; k.rgb = [0.35 + rnd() * 0.6, w, rnd()]; k.uvMap = (s, v) => [(s - a) / w, (y - v) / h]; k.wall('streak', a, a + w, Math.max(y0, y - h), y, 0.01); k.rgb = null; k.uvMap = null; } // rust and soot out of the joints
+  for (const y of ys.slice(1, -1)) for (let q = 0; q < n; q++) if (rnd() < 0.3) { const a = (q * L) / n + 0.1, w = L / n - 0.2, h = 1.2 + rnd() * 3.4; k.rgb = [0.2 + rnd() * 0.35, w, rnd()]; k.uvMap = (s, v) => [(s - a) / w, (y - v) / h]; k.wall('streak', a, a + w, Math.max(y0, y - h), y, 0.01); k.rgb = null; k.uvMap = null; } // rust and soot out of the joints
   paint(JOINT, 1); for (const y of ys.slice(1, -1)) k.wall(CONC, 0, L, y - 0.05, y + 0.05, 0.014); for (let q = 0; q < n; q++) k.wall(CONC, (q * L) / n - 0.035, (q * L) / n + 0.035, y0, y1, 0.006);
 }
 /** rain-washed soot down a wall from a ledge */
@@ -35,13 +35,13 @@ const inDrum = (x: number, z: number) => Math.hypot(x - DRUM.x, z - DRUM.z) < DR
 export const over = (x: number, z: number, but?: P2[]) => Math.max(inDrum(x, z) ? DRUM.rim : 0, ...GARDEN_BLOCKS.map(([h, r]) => (r !== but && inRing(r, x, z) ? h : 0)));
 
 function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
-  begin(k, lod, t, 4187); const N = lod === 2 ? 36 : 72, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
-  const ribs = lod === 2 ? 1 : 3, TIERS = [18.4, 26.4, 34.4], GLAZED: [number, number] = [6.4, 10.2];
+  begin(k, lod, t, 4187); const per = lod === 2 ? 1 : 2, N = 30 * per, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
+  const GAP = 1.3, DEEP = -1.1, Y0 = 6.4, Y1 = 41.2, UNDER = 43, ROW = (Y1 - Y0) / 9; // the recess is 2.6 m wide
   for (let i = 0; i < N; i++) {
     const { fr, L } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; const low = Math.min(...[0.3, 0.7].map((q) => { const p = k.w(L * q, 0, 0.6); return over(p[0], p[2]); })), foot = low > 0 ? low - 0.3 : FOOT;
     if (!low) { // the street floor: dark glass between piers, set back under the first ring
       const c = L / 2; paint(SHADE, 0.55); k.wall(CONC, 0, L, FOOT, 0.6, lod === 2 ? 0 : -0.7); k.rgb = t.shopRGB(rnd() < 0.7, rnd(), c, 13, 4.6); k.uvMap = (s, y) => [s - c, y - 0.6]; k.wall('shopglass', -0.03, L + 0.03, 0.6, 5.26, lod === 2 ? 0 : -0.7); k.rgb = null; k.uvMap = null;
-      if (lod < 2) { paint(SHADE, 0.45); k.poly(CONC, [[-0.03, 5.195, -0.74], [L + 0.03, 5.195, -0.74], [L + 0.03, 5.195, 0.05], [-0.03, 5.195, 0.05]].reverse() as V3[], [0, -1, 0]); if (i % 2 === 0) { paint(TAN, 0.7); k.box(CONC, -0.45, 0.45, FOOT, 5.3, -0.75, 0.1, ['back', 'top', 'bottom'], 0.9, 0.5); } }
+      if (lod < 2) { paint(SHADE, 0.45); k.poly(CONC, [[-0.03, 5.195, -0.74], [L + 0.03, 5.195, -0.74], [L + 0.03, 5.195, 0.05], [-0.03, 5.195, 0.05]].reverse() as V3[], [0, -1, 0]); if (i % per === 0) { paint(TAN, 0.7); k.box(CONC, -0.45, 0.45, FOOT, 5.3, -0.75, 0.1, ['back', 'top', 'bottom'], 0.9, 0.5); } }
       paint(SHADE, 0.9); k.box(CONC, -0.025, L + 0.025, 5.2, 6.4, 0, 0.35, ['back', 'left', 'right'], 1, 0.6);
     }
     if (!low) { // after dusk the lobby lights the plaza: one unbroken pool right round, each piece widening as it goes out
@@ -50,18 +50,24 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
       for (let j = 0; j + 1 < ds.length; j++) { const d0 = ds[j], d1 = ds[j + 1], q = k.w(L / 2, 0, (d0 + d1) / 2); if (over(q[0], q[2])) break; const A: [number, number][] = [[-d0 * T2, d0], [-d1 * T2, d1], [L + d1 * T2, d1], [L + d0 * T2, d0]]; k.poly('pavespill', A.map(([s, d]): V3 => [s, y(s, d), d]), [0, 1, 0]); }
       k.rgb = null; k.uvMap = null;
     }
-    if (!low) { // the concourse over it: a band of glass right round, a bronze mullion at every rib, lit from inside on event nights
-      const [g0, g1] = GLAZED, c = L / 2; k.rgb = t.glassRGB(rnd() < 0.75, rnd(), c, 99); k.uvMap = (s, y) => [s - c, y - g0]; k.wall('glass', 0, L, g0, g1, lod === 2 ? 0 : -0.35); k.rgb = null; k.uvMap = null;
-      if (lod < 2) { paint([0.09, 0.07, 0.05], 0.9); for (let q = 0; q < ribs; q++) { const s = ((q + 0.5) * L) / ribs; k.box(CONC, s - 0.05, s + 0.05, g0, g1, -0.35, -0.2, ['back', 'top', 'bottom']); } paint(SHADE, 0.5); k.poly(CONC, [[0, g1, 0.02], [0, g1, -0.35], [L, g1, -0.35], [L, g1, 0.02]], [0, -1, 0]); paint(TAN, 0.8); k.poly(CONC, [[0, g0, -0.35], [0, g0, 0.02], [L, g0, 0.02], [L, g0, -0.35]], [0, 1, 0]); }
-      paint(TAN, 0.95); k.box(CONC, -0.03, L + 0.03, g1, g1 + 0.5, 0, 0.45, ['back', 'left', 'right'], 1, 0.5);
+    const y0 = low ? foot : Y0, M = L * per, b0 = (i % per) * L, first = b0 === 0, last = i % per === per - 1, s0 = first ? GAP : 0, s1 = last ? L - GAP : L; if (y0 < Y1) {
+      // the bay: units in rows, a thin dark joint at each, soot from the top
+      const ys = [y0, ...Array.from({ length: 8 }, (_, q) => Y0 + (q + 1) * ROW).filter((y) => y > y0 + 0.5), Y1];
+      if (lod === 2) { paint(BROWN, 1.12); k.wall(CONC, s0, s1, y0, Y1, 0); } else for (let q = 0; q + 1 < ys.length; q++) { paint(cast(BROWN), 1); k.wall(CONC, s0, s1, ys[q], ys[q + 1], 0, q ? [1, 1, 1, 1] : [0.8, 0.8, 1, 1]); }
+      if (lod < 2) {
+        paint(JOINT, 0.8); for (const y of ys.slice(1, -1)) k.wall(CONC, s0, s1, y - 0.025, y + 0.025, 0.008);
+        const unit = (M - 2 * GAP) / 9; for (let q = 0; q <= 9; q++) { const s = GAP + q * unit - b0; if (s < -0.02 || s > L + 0.02 || (s > L - 0.02 && !last)) continue; const wide = q % 3 === 0, w = wide ? 0.17 : 0.05, e = q === 0 ? w : q === 9 ? -w : 0; paint(RIB, wide ? 1 : 0.9); k.box(CONC, s - w + e, s + w + e, y0, Y1, 0, wide ? 0.14 : 0.09, ['back', 'top', 'bottom'], 1, 0.75); }
+        wash(k, L, Y1 - 5 - rnd() * 6, Y1, 0.22 + rnd() * 0.2);
+      }
+      paint(RIB, 0.7); if (first) k.poly(CONC, [[GAP, y0, DEEP], [GAP, y0, 0], [GAP, Y1, 0], [GAP, Y1, DEEP]], [-1, 0, 0]); if (last) k.poly(CONC, [[L - GAP, y0, DEEP], [L - GAP, y0, 0], [L - GAP, Y1, 0], [L - GAP, Y1, DEEP]].reverse() as V3[], [1, 0, 0]);
+      k.poly(CONC, [[s0, Y1, DEEP], [s0, Y1, 0], [s1, Y1, 0], [s1, Y1, DEEP]], [0, 1, 0]);
+      // the recessed strips either side, paler, jointed every two meters
+      for (const [a, b] of [...(first ? [[-0.1, GAP]] : []), ...(last ? [[L - GAP, L + 0.1]] : [])]) { paint(TAN, 0.88); k.wall(CONC, a, b, y0, Y1, DEEP, [0.75, 0.75, 0.9, 0.9]); if (lod < 2) { paint(JOINT, 1); for (let y = Y0 + 2; y < Y1; y += 2) if (y > y0) k.wall(CONC, a, b, y - 0.02, y + 0.02, DEEP + 0.008); k.rgb = [0.55, b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), (Y1 - y) / 16]; k.wall('streak', a, b, Math.max(y0, Y1 - 16), Y1, DEEP + 0.012); k.rgb = null; k.uvMap = null; } }
     }
-    const y0 = low ? foot : GLAZED[1] + 0.45; if (y0 < 42.4) {
-      panels(k, L, y0, 42.4, TIERS, 2.9, lod);
-      for (let q = 0; q < ribs; q++) { const c = ((q + 0.5) * L) / ribs, w = lod === 2 ? 0.7 : 0.2; paint(cast(1.05), 1); if (lod === 2) k.wall(CONC, c - w, c + w, y0, 42.4, 0.05); else k.box(CONC, c - w, c + w, y0, 42.4, 0, 0.42, ['back', 'top', 'bottom'], 1, 0.75); }
-      if (lod < 2) wash(k, L, Math.max(y0, 42.4 - 9 - rnd() * 14), 42.4, 0.5 + rnd() * 0.45);
-    }
+    // the dark gap under the ring
+    paint(SHADE, 0.45); k.wall(CONC, -0.1, L + 0.1, Math.max(Y1, y0), UNDER, DEEP);
     // the ring at the top, and the roof hung below it on cables
-    paint(TAN, 0.98); k.box(CONC, -0.045, L + 0.045, 42.4, DRUM.rim, -0.6, 0.75, ['back', 'left', 'right'], 1, 0.55);
+    paint(CAPST, 0.98); k.box(CONC, -0.045, L + 0.045, UNDER, DRUM.rim, DEEP, 0.75, ['back', 'left', 'right'], 1, 0.55);
     const p = at(i, DRUM.r - 0.6), q = at(i + 1, DRUM.r - 0.6), g = t.frameFor(q, p, oy); k.f = g.fr; paint(SHADE, 0.8); k.wall(CONC, 0, g.L, DRUM.roof, DRUM.rim, 0);
     k.grime = 0.32; k.worldPoly(CONC, [[DRUM.x, oy + DRUM.roof - 3, DRUM.z], [p[0], oy + DRUM.roof, p[1]], [q[0], oy + DRUM.roof, q[1]]], [0, 1, 0]);
   }
@@ -69,8 +75,8 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   for (const [h, r] of GARDEN_BLOCKS) {
     r.forEach((a, i) => {
       const b = r[(i + 1) % r.length], { fr, L } = t.frameFor(a, b, oy); if (L < 0.05) return; k.f = fr; const p = k.w(L / 2, 0, 0.35), low = over(p[0], p[2], r); if (low >= h - 0.1) return;
-      const foot = low > 0 ? low - 0.3 : FOOT; panels(k, L, foot, h, [4.6, 12.4, 20.4, 28.4], 3.8, lod); if (lod < 2 && L > 1) wash(k, L, Math.max(foot, h - 1.6 - 6 - rnd() * 8), h - 1.6, 0.45 + rnd() * 0.45);
-      if (lod < 2) { const n = Math.floor(L / 1.9); for (let q = 0; q < n; q++) { const c = ((q + 0.5) * L) / n; paint(TAN, 1.06); k.box(CONC, c - 0.2, c + 0.2, Math.max(foot, low ? foot : 4.6), h - 1.6, 0, 0.3, ['back', 'top', 'bottom'], 1, 0.75); } }
+      const foot = low > 0 ? low - 0.3 : FOOT; panels(k, L, foot, h, [4.6, 12.4, 20.4, 28.4], 7.4, lod); if (lod < 2 && L > 1) wash(k, L, Math.max(foot, h - 1.6 - 6 - rnd() * 8), h - 1.6, 0.45 + rnd() * 0.45);
+      if (lod < 2) { const n = Math.max(1, Math.round(L / 7.4)); for (let q = 0; q < (L < 6 ? 1 : n + 1); q++) { const c = Math.min(L - 0.32, Math.max(0.32, (q * L) / n)); if (L < 1.5) break; paint(TAN, 1.08); k.box(CONC, c - 0.3, c + 0.3, Math.max(foot, low ? foot : 4.6), h - 1.6, 0, 0.3, ['back', 'top', 'bottom'], 1, 0.75); } }
       paint(TAN, 0.98); k.box(CONC, 0, L, h - 1.6, h + 0.5, -0.3, 0.42, ['back', 'left', 'right'], 1, 0.55);
     });
     k.grime = 0.3; for (const tr of earclip(r)) k.worldPoly(CONC, tr.map((i) => r[i]).map(([x, z]) => [x, oy + h, z] as V3), [0, 1, 0]);
@@ -109,7 +115,7 @@ function marquee(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, mid: number
     }
     // fight cards in cases on the piers either side
     BILLS.forEach(([x, z, col], i) => {
-      const w = mid - (i < 2 ? i - 2 : i - 1) * (Math.PI / 18), q = 1 / DRUM.r, f = t.frameFor(e(w + q), e(w - q), oy); k.f = f.fr; const s = f.L / 2, r = 0.7, at = k.w(s, 0, 0.6), gr = t.groundAt(at[0], at[2]), y = (gr === null ? 0 : gr + 0.15 - oy) + 0.95, d = 0.2; // on the pier's face
+      const w = mid - [-30, -18, 18, 30][i] * (Math.PI / 180), q = 1 / DRUM.r, f = t.frameFor(e(w + q), e(w - q), oy); k.f = f.fr; const s = f.L / 2, r = 0.7, at = k.w(s, 0, 0.6), gr = t.groundAt(at[0], at[2]), y = (gr === null ? 0 : gr + 0.15 - oy) + 0.95, d = 0.2; // on the pier's face
       paint(BRZ, 1); k.box(CONC, s - r - 0.08, s + r + 0.08, y - 0.08, y + 2.18, d - 0.2, d, ['back']); paint([0.62, 0.58, 0.48], 1); k.wall('globe', s - r, s + r, y, y + 2.1, d + 0.01); paint(col, 1); k.wall('globe', s - r, s + r, y + 1.55, y + 2.1, d + 0.015);
       const fit = (tx: string, hh: number) => Math.min(hh, (hh * (2 * r - 0.16)) / strokeWidth(tx, hh)); line('BOXING', s, y + 1.67, fit('BOXING', 0.3), d + 0.03, [0.7, 0.66, 0.56]); line(x, s, y + 1.1, fit(x, 0.3), d + 0.03, INK); line('VS', s, y + 0.8, 0.16, d + 0.03, col); line(z, s, y + 0.4, fit(z, 0.3), d + 0.03, INK); line('FRIDAYS 8 PM', s, y + 0.12, 0.13, d + 0.03, INK);
     });
@@ -118,7 +124,7 @@ function marquee(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, mid: number
 /** shadow stand-in: a plain drum half a metre inside the lit one, its ring, the blocks as prisms */
 function gardenShadow(k: Kit, oy: number, t: FacadeTools) {
   const N = 24, at = (i: number, r: number): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
-  for (let i = 0; i < N; i++) { const f = t.frameFor(at(i, DRUM.r - 0.8), at(i + 1, DRUM.r - 0.8), oy); k.f = f.fr; k.wall('shadow', 0, f.L, FOOT, DRUM.rim - 0.1); const p = at(i, DRUM.r - 0.8), q = at(i + 1, DRUM.r - 0.8); k.worldPoly('shadow', [[DRUM.x, oy + DRUM.roof - 3.1, DRUM.z], [p[0], oy + DRUM.roof - 0.1, p[1]], [q[0], oy + DRUM.roof - 0.1, q[1]]], [0, 1, 0]); }
+  for (let i = 0; i < N; i++) { const f = t.frameFor(at(i, DRUM.r - 1.4), at(i + 1, DRUM.r - 1.4), oy); k.f = f.fr; k.wall('shadow', 0, f.L, FOOT, DRUM.rim - 0.1); const p = at(i, DRUM.r - 1.4), q = at(i + 1, DRUM.r - 1.4); k.worldPoly('shadow', [[DRUM.x, oy + DRUM.roof - 3.1, DRUM.z], [p[0], oy + DRUM.roof - 0.1, p[1]], [q[0], oy + DRUM.roof - 0.1, q[1]]], [0, 1, 0]); }
   for (const [h, r] of GARDEN_BLOCKS) { r.forEach((a, i) => { const f = t.frameFor(a, r[(i + 1) % r.length], oy); if (f.L < 0.05) return; k.f = f.fr; const p = k.w(f.L / 2, 0, 0.35); if (over(p[0], p[2], r) >= h - 0.1) return; k.wall('shadow', 0, f.L, FOOT, h + 0.4, -0.12); }); for (const tr of earclip(r)) k.worldPoly('shadow', tr.map((i) => r[i]).map(([x, z]) => [x, oy + h - 0.06, z] as V3), [0, 1, 0]); }
 }
 const all: P2[] = [...GARDEN_BLOCKS.flatMap(([, r]) => r), [DRUM.x - DRUM.r, DRUM.z], [DRUM.x + DRUM.r, DRUM.z], [DRUM.x, DRUM.z - DRUM.r], [DRUM.x, DRUM.z + DRUM.r]];
