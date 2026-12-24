@@ -75,3 +75,12 @@ On KIT 1.3. High 154k to 228k exteriors triangles, casters 16k to 19k (limit 18k
 
 **Still wrong:** the first 300 meters need fuller shop windows, handwritten signs, dirt at the wall's foot and raised doors with real steps. Rain and Ultra have only been seen in
 WebGL2. Not in `claude/integration-74` yet, so the game's own pictures of Broadway still show the old blocks.
+
+## Board 5, ground floors (Dec 24): `shots/exteriors/tenderloin/board5_shops.jpg`
+
+`shops.ts` dresses every shop by its bay: ten shop paints, six pier paints or bare stone and brick, four kinds of awning, shut and half-shut gates, whitewashed windows; `eyeLevel.ts`
+draws wholesalers' boards of plain trades over ghosts of older ones, bells, mail slots and pasted bills. Windows follow the board. Views 149k to 258k triangles, casters 14k to 23k:
+W 28th from Sixth (`w28b`) is over the 18k limit, cause not looked into yet.
+
+**Still wrong:** goods are interiors' existing sets, so wigs, buttons and bolts of cloth show the nearest kind; no raised doors with steps; no dirt at the wall's foot beyond the kit's.
+

@@ -9,6 +9,7 @@ import { TENDERLOIN_FRONTS } from './fronts';
 import type { RowFront } from '../rowFronts';
 import { GRAND, GRAND_GROUPS } from './grand';
 import { eyeLevelPart } from './eyeLevel';
+import { dressShops } from './shops';
 import { NAMES } from './names';
 import { TENDERLOIN_ROWS } from './rows';
 import { RETURNS } from './returns';
@@ -81,7 +82,7 @@ for (const id of INNER) {
   const f = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(f).spec, xs = f.lots.flatMap((q) => [q[0], q[2]]), zs = f.lots.flatMap((q) => [q[1], q[3]]);
   AREA_BUILDINGS[`tl${id}_walls`] = { ...r, id: `tl${id}_walls`, faces: [], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, piers: undefined, seat: f.lots.map((q) => [q[0], q[1]]), roof: f.lots.map((q) => [q[0], q[1]]), cut: { ring: f.lots.flatMap((q) => [q[0], q[1]]), h: f.h }, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }; AREA_GROUPS[`t_in${id}`] = [`tl${id}_walls`];
 }
-const whole = new Map<number, BuildingSpec>();
+const whole = new Map<number, BuildingSpec>(), SHOP_BOARDS = new Map<string, ReturnType<typeof dressShops>>();
 for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];
   for (const [id, i] of list) {
@@ -91,6 +92,7 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
     const f = spec.faces[i], pid = `tl${id}_${i}`;
     // the lofts of the side streets took their goods in at a steel door of their own: one end bay that has neither a street door nor a room of interiors' behind it
     if (/^t_w(27|28|29|30)/.test(run) && (/^t_w28[ns]_67/.test(run) /* the flower market: every house that has a free bay */ || (/\(loft\)/.test(spec.name) && id % 4 !== 1)) && !f.freight?.length) { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), e = shopEdges(f, L), n = e.length - 1, kinds = BAY_KINDS[`${pid}:0`] ?? [], open = [n - 1, 0, ...Array.from({ length: Math.max(0, n - 2) }, (_, b) => b + 1)].find((b) => n > 2 && !kinds[b] && !(f.doors ?? []).some((d) => d.s > e[b] - 0.3 && d.s < e[b + 1] + 0.3)); if (open !== undefined) f.freight = [open]; } ids.push(pid); built.push({ id, spec, i });
+    const boards = dressShops(spec, f, `${pid}:0`, i); if (boards.length) SHOP_BOARDS.set(pid, boards);
     AREA_BUILDINGS[pid] = { ...spec, id: pid, faces: [f], lots: i ? [] : spec.lots, seat: [...spec.faces, ...(id === 3853 ? spec.lots ?? [] : [])].flatMap((q) => [q.a, q.b]) /* (3853 runs through a sloping block: its street ends alone sit 21 cm high) */, bbox: [Math.min(f.a[0], f.b[0]), Math.max(f.a[0], f.b[0]), Math.min(f.a[1], f.b[1]), Math.max(f.a[1], f.b[1])] };
   }
   if (!ids.length) continue;
@@ -98,7 +100,7 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   // here as street faces of a part that draws nothing (the filler itself is the front's)
   for (const { id, spec, i } of built) { const fill = i ? [] : (spec.lots ?? []).filter((w) => w.fill); if (!fill.length) continue; const xs = fill.flatMap((w) => [w.a[0], w.b[0]]), zs = fill.flatMap((w) => [w.a[1], w.b[1]]), pid = `tl${id}_filler`;
     AREA_BUILDINGS[pid] = { id: pid, name: 'filler walls', address: '', gameId: id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: spec.roofH, reveal: 0, ownSigns: true, seat: AREA_BUILDINGS[`tl${id}_${i}`].seat, faces: fill.map((w) => ({ a: w.a, b: w.b, kind: 'street' as const })), ownFar: true, build: () => {}, proxy: () => {} }; ids.push(pid); }
-  for (const { id, spec, i } of built) { const p = eyeLevelPart(`tl${id}_${i}_eye`, spec, spec.faces[i], i ? [] : (spec.lots ?? []).filter((w) => w.fill)); if (p) { p.seat = AREA_BUILDINGS[`tl${id}_${i}`].seat; AREA_BUILDINGS[p.id] = p; ids.push(p.id); } }
+  for (const { id, spec, i } of built) { const p = eyeLevelPart(`tl${id}_${i}_eye`, spec, spec.faces[i], i ? [] : (spec.lots ?? []).filter((w) => w.fill), SHOP_BOARDS.get(`tl${id}_${i}`) ?? []); if (p) { p.seat = AREA_BUILDINGS[`tl${id}_${i}`].seat; AREA_BUILDINGS[p.id] = p; ids.push(p.id); } }
   const hung = boardsFor(run, built), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   const ad = ADS[run]; if (ad) { const p = signPart(`${run}_ad`, whole.get(ad.gameId)!.faces.flatMap((q) => [q.a, q.b]), ad.gameId, ad.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   AREA_GROUPS[run] = ids;
