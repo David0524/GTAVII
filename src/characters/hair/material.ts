@@ -60,7 +60,7 @@ let mat: GroomMaterial | null = null, atlas: THREE.Texture | null = null, atlasP
 const holder = () => { if (!atlas) { atlas = new THREE.DataTexture(new Uint8Array([128, 200, 128, 255]), 1, 1); atlas.needsUpdate = true; } return atlas; };
 /** the atlas, once; heads of hair built before it lands show it as soon as it does */
 export function loadHairAtlas(base: string): Promise<THREE.Texture> {
-  return (atlasP ??= new THREE.TextureLoader().loadAsync(`${base}hair/atlas.webp`).then((t) => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.name = 'hair:atlas'; atlas = t; if (mapNode) mapNode.value = t; return t; }));
+  return (atlasP ??= new THREE.TextureLoader().loadAsync(`${base}hair_atlas.webp`).then((t) => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.name = 'hair:atlas'; atlas = t; if (mapNode) mapNode.value = t; return t; }));
 }
 let mapNode: N = null;
 

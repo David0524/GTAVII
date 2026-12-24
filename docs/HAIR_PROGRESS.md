@@ -21,12 +21,12 @@ belong to the faces chat (`docs/FACES_PROGRESS.md`), hats and clothes to the fir
 - `material.ts`: one material, one 1024 atlas (`tools/hair/atlas.py`, our own). Colour, grey, shine and curl are per head.
 - Three distances of one haircut, switched by how much of the head a pixel covers; tips trail the head on a spring.
 - `rocketbox.ts` `bareScalp`: the painted crop goes back to skin, only on heads with grown hair.
-- `?oldhair` draws the hair as it was; `?hairlod=0|1|2` holds one distance.
+- `?oldhair` leaves the grown hair out (the faces chat's cut, or the old hair where there is none); `?hairlod=0|1|2` holds one distance.
 
 ## Cost (triangles; one draw at a time)
 | | close-up | about 3 m | about 10 m |
 |---|---|---|---|
-| Mi-sook, perm | 18,412 | 1,872 | 380 |
+| Mi-sook, perm | 18,704 | 1,874 | about 380 |
 | Delphine, crop | 14,898 | 2,294 | 498 |
 | Nick, combed back | 18,848 | 1,852 | 366 |
 | Ostrow, fringe | about 7,400 | about 820 | about 180 |
@@ -38,6 +38,7 @@ Building all three takes about 0.05-0.12 s a head here, in slices. The atlas is 
 - The boards come from the real game: `tools/faces/rig.ts`.
 
 ## Not done
-- Only the four pilots have grown hair; everyone else is as before, Ruth's spikes included.
+- Only the four pilots have grown hair. The other generated heads wear the faces chat's first cuts (`src/characters/face/cuts.ts`) until
+  theirs is grown; then those scalp cuts and the `cutOn` block in `Character.ts` go. Brows and beards there stay.
 - Hats: hair is pressed under them by the old `pressUnderHat`; not yet checked on a hatted pilot.
 - Ultra's hashed alpha is wired (`setHairHashed`) but not looked at. Movement has not been filmed yet.

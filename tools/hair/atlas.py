@@ -1,5 +1,5 @@
 """The hair atlas every groom shares (our own procedural work, no source images).
-    python3 -I tools/hair/atlas.py public/characters/hair/atlas.webp [preview.png]
+    python3 -I tools/hair/atlas.py public/characters/hair_atlas.webp [preview.png]
 1024 x 1024, 8 columns x 2 rows of 128 x 512 tiles, root at the top, tip at the bottom:
   row 0  0-1 dense straight, 2-3 medium, 4 sparse, 5 fine short wisps, 6-7 locks that gather to a point
   row 1  0-1 dense tight coils, 2-3 open coil tufts, 4-5 loose curl, 6-7 cropped hair (short strands all over)
