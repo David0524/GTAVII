@@ -1691,7 +1691,8 @@ async function main() {
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
       missionVehicle: (role) => driving?.roleState(role) ?? null,
       // a scene's own parked car (M25): not to be taken, nor of the sim's; people of the scene in its seats; the player beside the driver, no controls
-      sceneCar: (c) => driving?.sceneCar(c.id, c.vclass ?? 'sedan', c.x, c.z, { model: c.model && MODEL_BY_ID.has(c.model) ? c.model : undefined, yaw: c.yaw }) ?? null,
+      sceneCar: (c) => driving?.sceneCar(c.id, c.vclass ?? 'sedan', c.x, c.z, { model: c.model && MODEL_BY_ID.has(c.model) ? c.model : undefined, yaw: c.yaw, paint: c.paint }) ?? null,
+      watchSpot: (x, z, m) => castStage.watchSpot(x, z, m),
       sceneCarGone: (id) => { for (const [w, q] of carSeats) if (q.car === id) carSeats.delete(w); if (driving?.riding(id)) { driving.getOut(); orbit.snap(player.pos, player.heading); } driving?.sceneCarGone(id); },
       seatInCar: (who, car, seat) => { if (car) carSeats.set(who, { car, seat: seat ?? 'driver' }); else carSeats.delete(who); },
       ride: (car) => { if (car) return driving?.ride(car) ?? false; const out = driving?.getOut(); if (out) orbit.snap(player.pos, player.heading); return !!out; },
@@ -1717,7 +1718,7 @@ async function main() {
         const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
         try {
           if (cut !== 'hard') await wait(550);
-          const ok = changeLead(lead, to);
+          const ok = changeLead(lead, to); if (ok) castStage.sweep();
           for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
           // the story has him in a room: at his own place there, once it is built (Nick was shown out on 30th Street a second after he had sat at his desk)
           if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 8000; t += 100) await wait(100);

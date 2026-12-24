@@ -227,6 +227,18 @@ export function createCastStage(d: CastStageDeps) {
       const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], q = slots.find((s) => s.role.split('_')[0] === first) ?? slots.find((s) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(s.role)); if (!q) return null;
       const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; return by ? { ...by, yaw: q.yaw } : null;
     },
+    /** whoever belongs to a scene that is over goes at once: the picture is black (Yiannis stood on behind Delphine, his back to her, minutes after he had
+     *  talked with Teddy and in another lead's scene) */
+    sweep() { for (const a of [...actors]) if (a.ending) leave(a); },
+    /** a sidewalk place about `m` metres from (x, z), in the open, from which a man standing there is seen */
+    watchSpot(x: number, z: number, m: number): V3 | null {
+      const c = sidewalkNear(d, x, z); if (!c) return null; let best: V3 | null = null, bc = 1e9;
+      for (const r of [m, m - 2, m + 2, m - 4, m + 4]) for (let k = 0; k < 32; k++) {
+        const px = c.x + Math.sin(k * Math.PI / 16) * r, pz = c.z + Math.cos(k * Math.PI / 16) * r, road = d.road(px, pz), y = d.ground(px, pz, road + 40); if (y === null || y - road < KERB[0] || y - road > KERB[1]) continue;
+        const q = { x: px, y, z: pz }; if (d.street?.taken(q) || !d.clear(q, c)) continue; const cost = Math.abs(r - m) + Math.abs(y - c.y) * 5; if (cost < bc) { bc = cost; best = q; }
+      }
+      return best;
+    },
     /** where one of them stands; null: not in the world (yet) */
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && !a.ending) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
     holdUpSpot: (room: string, seen: ((q: V3) => boolean) | null = null) => (d.inside(room) ? holdUpSpot(d, seen, d.player(), d.streetDoors(room)[0] ?? null, d.slots(room)) : null),
