@@ -355,6 +355,8 @@ async function main() {
   const companionLog: { id: string; asked: number; shown?: number; error?: string }[] = [];
   let missions: MissionRuntime | null = null;
   let savedMission: SavedMission | null = null;
+  /** the height a loaded save stood at, until there is a floor there again (null: nothing to wait for) */
+  let landY: number | null = null, landT = 0;
   let keepClearT = 0, keepClearKey = '';
   let randomEvents: ReturnType<typeof bindRandomEvents> | null = null;
   let randomT = 0;
@@ -668,6 +670,7 @@ async function main() {
       savedMission = null; missions?.loaded(null); // the 'mission' section, restored after this, says where it was
       const a = party.active.at;
       player.teleport(a.x, a.y, a.z, a.heading); player.active = false; // re-activates once colliders exist there
+      landY = a.y; landT = 0;
       orbit.snap(a, a.heading);
     },
   });
@@ -889,7 +892,10 @@ async function main() {
       type Spot = { x: number; z: number; heading?: number; name?: string };
       const respawnAt = (p: Spot, hours: number) => {
         if (driving?.driving) { if (driving.car) driving.tryExit(true); else driving.getOut(); } // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
-        player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
+        // a place's point may lie in the roadway (both hospitals: a car hit him as he woke) or past the city's edge (the
+        // Gramercy infirmary and station house): stand him on the nearest sidewalk (playtest)
+        const at = sim?.sidewalkSpot(p.x, p.z) ?? sim?.sidewalkSpot(p.x, p.z, 400) ?? p;
+        player.teleport(at.x, heightAt(at.x, at.z) + SIDEWALK_H, at.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
         if (hours > 0) advanceClock(hours * 60);
       };
       x.g.on('wasted', (e: { lead: string; hospital: Spot & { id?: string }; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; lostCash?: number; ammoLost?: { id: string; qty: number }[]; checkpoint?: boolean; debtTotal?: number }) => {
@@ -2069,8 +2075,11 @@ async function main() {
       // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
       if (ui.state === 'play' && !driving?.driving) streetWait += dt;
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
-      if (ready || lost) {
-        player.active = true;
+      // a save made indoors stands on the room's floor, which comes after the street's: released early he fell through to the ground below
+      // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
+      const landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (ready && (landT += dt) > 4);
+      if ((ready && landed) || lost) {
+        player.active = true; landY = null;
         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
       }

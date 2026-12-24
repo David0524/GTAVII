@@ -11,7 +11,7 @@ import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/ter
 import { edgeDistance } from '../shared/bounds';
 import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
-import { JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
+import { WalkKind, JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, GQ, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
@@ -790,6 +790,15 @@ export class Simulation {
   moveReleasedPed(pedId: number, x: number, z: number, yaw: number, speed = 0): boolean {
     const p = this.core.pedById.get(pedId); if (!p || p.state !== 'external') return false;
     p.px = p.x; p.pz = p.z; p.x = x; p.z = z; p.yaw = yaw; p.v = speed; return true;
+  }
+  /** The nearest place to stand on a sidewalk (null: none within r, or the lanes are not loaded yet). */
+  sidewalkSpot(x: number, z: number, r = 60): { x: number; z: number } | null {
+    if (!this.net) return null;
+    let be = -1, bd = r, bs = 0;
+    for (const e of this.net.sidewalksNear(x, z, r, new Set())) { const E = this.net.g.walkEdges[e]; if (E.kind !== WalkKind.Sidewalk) continue; const pr = projectOnPoly(E.pts, x, z); if (pr.d < bd) { bd = pr.d; be = e; bs = pr.s; } }
+    if (be < 0) return null;
+    sampleAt(this.net.g.walkEdges[be].pts, this.net.walkCum[be], bs, tmp4);
+    return { x: tmp4[0], z: tmp4[1] };
   }
   /** Hand it back: it walks to the nearest sidewalk and carries on (a vendor goes back to the stall). */
   reclaimPed(pedId: number): boolean {
