@@ -14,6 +14,8 @@ const CAST: Record<string, HairSheet> = {
   'char.nick_varelas': { style: 'back', color: '#3b3734', grey: 0.72, greyColor: '#a9a6a1' },
   'char.bernard_ostrow': { style: 'fringe', color: '#8f8b84', grey: 0.85, greyColor: '#dedad2' },
 };
+/** a film rendered slower than it plays sets __filmTime (s), so the hair moves at the film's speed (tools/hair/film.ts) */
+const clock = () => (globalThis as { __filmTime?: number }).__filmTime ?? performance.now() / 1000;
 const OLD = typeof location !== 'undefined' && /[?&]oldhair/.test(location.search);
 export function hairSheet(hero: string | undefined): HairSheet | null { return OLD || !hero ? null : CAST[hero] ?? CAST[`char.${hero}`] ?? (hero === 'delphine' ? CAST['char.delphine_moore'] : hero === 'nick' ? CAST['char.nick_varelas'] : null); }
 
@@ -27,9 +29,16 @@ function mesh(g: Groom, sc: Scalp, look: HairLook, o: HairOpts): THREE.SkinnedMe
   const n = g.vertexCount, sj = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   // the head carries it; under the ears it eases onto the neck
   for (let v = 0; v < n; v++) { const k = Math.min(0.45, Math.max(0, (sc.eyeY - 0.055 - g.position[v * 3 + 1]) / 0.12)); sj[v * 4] = o.headJ; sj[v * 4 + 1] = o.neckJ; sw[v * 4] = 1 - k; sw[v * 4 + 1] = k; }
-  const tan = new Float32Array(n * 4); for (let v = 0; v < n; v++) { for (let c = 0; c < 3; c++) tan[v * 4 + c] = g.tangent[v * 3 + c]; tan[v * 4 + 3] = 1; }
-  const geo = new THREE.BufferGeometry(), at = (k: string, a: Float32Array | Uint16Array, s: number) => geo.setAttribute(k, new THREE.BufferAttribute(a, s));
-  at('position', g.position, 3); at('normal', g.normal, 3); at('uv', g.uv, 2); at('tangent', tan, 4); at('hA', g.hA, 4); at('skinIndex', sj, 4); at('skinWeight', sw, 4);
+  // 40 bytes a vertex: only the position is kept as floats
+  const nrm = new Int8Array(n * 4), tan = new Int8Array(n * 4), uv = new Uint16Array(n * 2), hA = new Uint8Array(n * 4), wt = new Uint8Array(n * 4), q = (x: number, k: number) => Math.round(Math.min(1, Math.max(0, x)) * k);
+  for (let v = 0; v < n; v++) {
+    for (let c = 0; c < 3; c++) { nrm[v * 4 + c] = Math.round(g.normal[v * 3 + c] * 127); tan[v * 4 + c] = Math.round(g.tangent[v * 3 + c] * 127); } tan[v * 4 + 3] = 127;
+    for (let c = 0; c < 2; c++) uv[v * 2 + c] = q(g.uv[v * 2 + c], 65535);
+    for (let c = 0; c < 4; c++) hA[v * 4 + c] = q(g.hA[v * 4 + c], 255);
+    wt[v * 4 + 1] = q(sw[v * 4 + 1], 255); wt[v * 4] = 255 - wt[v * 4 + 1];
+  }
+  const geo = new THREE.BufferGeometry(), at = (k: string, a: THREE.TypedArray, s: number, norm = false) => geo.setAttribute(k, new THREE.BufferAttribute(a, s, norm));
+  at('position', g.position, 3); at('normal', nrm, 4, true); at('uv', uv, 2, true); at('tangent', tan, 4, true); at('hA', hA, 4, true); at('skinIndex', sj, 4); at('skinWeight', wt, 4, true);
   geo.setIndex(new THREE.BufferAttribute(n < 65536 ? Uint16Array.from(g.index) : g.index, 1)); geo.computeBoundingSphere();
   const m = new THREE.SkinnedMesh(geo, groomMaterial()); m.bind(o.skeleton, o.bindMatrix); m.name = 'hairGroom'; m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.hair = look;
   return m;
@@ -47,7 +56,7 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
   const bone = o.skeleton.bones[o.headJ], now = new THREE.Vector3(), lag = new THREE.Vector3(), vel = new THREE.Vector3(), f = new THREE.Vector3(), inv = new THREE.Matrix4(), max = (st.sway ?? 0) / 1000; let t0 = -1;
   const view = (renderer: unknown, camera: THREE.Camera) => {
     const cam = camera as THREE.PerspectiveCamera; if (!cam.isPerspectiveCamera) return; // (shadow cameras)
-    const t = performance.now() / 1000, dt = Math.min(0.05, t - t0); if (dt < 0.002) return;
+    const t = clock(), dt = Math.min(0.05, t - t0); if (dt < 0.002) return;
     now.setFromMatrixPosition(bone.matrixWorld);
     const h = (renderer as { domElement?: HTMLCanvasElement }).domElement?.height || 1080, mpp = (now.distanceTo(f.setFromMatrixPosition(cam.matrixWorld)) * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / (h * (cam.zoom || 1));
     if (!only) { const want = mpp < SWITCH[0] ? 0 : mpp < SWITCH[1] ? 1 : 2, edge = SWITCH[Math.min(level, want)]; if (want !== level && Math.abs(mpp - edge) > edge * 0.08) { level = want; meshes.forEach((m, i) => { m.visible = i === level; }); } }

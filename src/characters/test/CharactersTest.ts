@@ -93,7 +93,7 @@ export async function runCharactersTest() {
   if (qp.get('dbg') === 'nobump') characterMaterial().normalNode = null;
   // dbg=slot: skin grey, top red, bottom blue, outer green, shoes yellow, accessories magenta (which piece is showing where)
   if (qp.get('dbg') === 'slot') { const mm = characterMaterial(); const sl = attribute('slot', 'float'); mm.colorNode = sl.lessThan(0.5).select(vec3(0.5), sl.lessThan(1.5).select(vec3(0.9, 0.1, 0.1), sl.lessThan(2.5).select(vec3(0.1, 0.2, 0.9), sl.lessThan(3.5).select(vec3(0.1, 0.8, 0.1), sl.lessThan(4.5).select(vec3(0.9, 0.9, 0.1), vec3(0.9, 0.1, 0.9)))))); mm.normalNode = null; }
-  factory.setClimate({ heat: 0.7 });
+  factory.setClimate({ heat: 0.7, wetness: num('wet', 0) });
   const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
   if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants' || scene === 'warmup') tick = await lineup(world, camera, factory, scene, report);

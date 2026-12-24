@@ -13,8 +13,10 @@
 import * as THREE from 'three/webgpu';
 import {
   attribute, texture, uv, uniform, float, vec2, vec3, vec4, mix, smoothstep, exp, sqrt, asin, cos, abs, max, pow, fwidth, log2, fract, sin, dot, normalize, select,
-  normalView, normalViewGeometry, positionViewDirection, positionGeometry, positionLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float,
+  normalView, normalViewGeometry, positionViewDirection, positionGeometry, positionLocal, normalLocal, diffuseColor, modelViewMatrix, tangentLocal, screenCoordinate, mx_noise_float,
 } from 'three/tsl';
+
+import { charUniforms } from '../render/materials';
 
 type N = any;
 const Q2PI = Math.sqrt(2 * Math.PI);
@@ -71,11 +73,13 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   const A = attribute('hA', 'vec4') as N, along = A.x, dep = A.y, rnd = A.z, cap = A.w.greaterThan(0.5), P = positionGeometry;
   // the tips trail the head a little as it moves (index.ts): most at the tip and on the top layer, none at the root
   const uS = uniform(new THREE.Vector3()).onObjectUpdate(({ object }: any) => of(object).sway) as N;
-  m.positionNode = (positionLocal as N).add(uS.mul(select(cap, float(0), along.mul(along).mul(dep))));
+  // rain (0..1, shared with skin and cloth): hair darkens, shines, parts into strands and sinks toward the head
+  const wet = charUniforms.wetness as N;
+  m.positionNode = (positionLocal as N).add(uS.mul(select(cap, float(0), along.mul(along).mul(dep)))).sub((normalLocal as N).mul(select(cap, float(0), wet.mul(dep).mul(smoothstep(0, 0.5, along)).mul(0.002))));
   mapNode = texture(holder(), uv()); const t: N = mapNode, mip = max(float(0), log2(max(fwidth(uv().x), fwidth(uv().y)).mul(1024)));
   const tone = t.r, under = t.g;
   // ---- cover. Strands thinner than a pixel average out in the mips: the cut-off falls with them so far hair keeps its mass
-  const raw = t.a.mul(mip.mul(0.1).add(1)), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1));
+  const raw = t.a.mul(mip.mul(0.1).add(1)), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1)).add(wet.mul(0.1));
   const sharp = raw.sub(cut).div(max(fwidth(raw).mul(1.4), 0.3)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.15).clamp(0, 1), mip.sub(0.6).mul(0.5).clamp(0, 0.6)).mul(smoothstep(1.0, 0.8, along)).mul(smoothstep(-0.02, 0.1, along));
   const fuzz = mx_noise_float(P.mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), scalp = smoothstep(0.0, 1.0, along.mul(1.55).sub(fuzz.mul(0.55)));
   // the hairline's single hairs are thinner than a pixel: their share of it, never a cut-out chip
@@ -91,16 +95,16 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   // light hair carries light from strand to strand and fills its own shadows: the paler, the less any of this shows
   const pale: N = (mix(uC, uG, uL.x) as N).dot(vec3(0.3, 0.6, 0.1)).mul(2.6).clamp(0, 0.8), toneP = mix(tone, float(0.6), pale.mul(0.45)), underP = mix(under, float(0.95), pale.mul(0.72)), lock = fract(sin(rnd.mul(91.7)).mul(437.5)).sub(0.5).mul(mix(0.26, 0.04, pale.mul(1.25))).add(1), rooty = mix(pale.mul(0.45).add(0.62), float(1), smoothstep(0, 0.35, along));
   const deepen = mix(mix(float(0.42), float(1.08), dep), float(1.06), pale.mul(0.85));
-  m.colorNode = body.mul(select(cap, float(0.55).add(pale.mul(0.5)), toneP.add(0.45).mul(underP.mul(0.75).add(0.42)).mul(lock).mul(rooty).mul(deepen)) as N);
+  m.colorNode = body.mul(wet.mul(-0.45).add(1)).mul(select(cap, float(0.55).add(pale.mul(0.5)), toneP.add(0.45).mul(underP.mul(0.75).add(0.42)).mul(lock).mul(rooty).mul(deepen)) as N);
   m.roughness = 0.75; m.metalness = 0; m.specularIntensity = 0.15;
   (m as any).aoNode = select(cap, pale.mul(0.45).add(0.5), mix(pale.mul(0.45).add(0.4), float(1), dep).mul(underP.mul(0.6).add(0.4)));
   // ---- the light's inputs
   const Tv = normalize(modelViewMatrix.mul(vec4(tangentLocal as N, 0)).xyz), side = normalize((normalView as N).cross(Tv));
-  m.coilNode = uL.z; m.shineNode = uL.y;
+  m.coilNode = uL.z; m.shineNode = uL.y.add(wet.mul(1.1));
   // each strand's highlight sits a little off its neighbour's; coils point every way at once
   m.strandNode = normalize(Tv.add(side.mul(id.sub(0.5).mul(mix(0.22, 1.5, uL.z)))).add((normalView as N).mul(tone.sub(0.5).mul(mix(0.1, 0.9, uL.z)))));
   m.shiftNode = id.sub(0.5).mul(0.16);
-  m.widthNode = mix(mix(float(0.19), float(0.125), uL.y), float(0.42), uL.z).add(g.mul(0.03));
+  m.widthNode = mix(mix(float(0.19), float(0.125), uL.y), float(0.42), uL.z).add(g.mul(0.03)).mul(wet.mul(-0.4).add(1));
   m.depthNode2 = select(cap, pale.mul(0.7).add(0.05), dep.mul(0.75).add(along.mul(0.2)).add(under.mul(0.12)).clamp(0, 1));
   m.fibreNode = select(cap, float(0.12), under.mul(1.1).add(tone.sub(0.5).mul(0.6)).clamp(0.05, 1.3)); void pow;
   return (mat = m);

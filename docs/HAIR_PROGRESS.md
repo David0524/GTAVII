@@ -36,8 +36,11 @@ belong to the faces chat (`docs/FACES_PROGRESS.md`), hats and clothes to the fir
 | Ostrow, fringe | 7,320 | 842 | 158 |
 
 Building all three takes about 0.05-0.12 s a head here, in slices. The atlas is one WebP download, not yet KTX2.
+Memory, vertex and index data per head, close-up / 3 m / 10 m (KB): Mi-sook 882 / 91 / 16, Delphine 833 / 124 / 24, Nick 900 / 87 / 15,
+Ostrow 455 / 56 / 11 (40 bytes a vertex; about twice that before packing). All three are held at once.
 
 ## Tools
+- `tools/hair/film.ts`: a 10 s film at play speed, drawn frame by frame on a film clock (`__filmTime`).
 - `tools/hair/lab.ts`: the characters test page, many views a minute (`--webgpu`, `--atmo night`, `--fov 40 --dist 3`).
 - The boards come from the real game: `tools/faces/rig.ts`.
 
