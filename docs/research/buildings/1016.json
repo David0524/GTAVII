@@ -1,0 +1,280 @@
+[
+ {
+  "lot": {
+   "1974": "1-1016-5",
+   "today": "1-1016-5"
+  },
+  "gameId": 923,
+  "address": "245-257 West 44th Street",
+  "name": "Majestic Theatre",
+  "built": "1927",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "stage house 6; auditorium front not countable",
+  "footprint": null,
+  "use": "Theater",
+  "front": {
+   "west44th": "Gold-tan Roman brick with terracotta and stone over a rusticated terracotta ground floor. Wider west part with the entrance, two iron fire galleries, blank wall above with a large arched window near the corner; narrower, taller stage house to the east with five windows a floor on floors 3 to 6."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The marquee signs in the photo advertise a later show.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01016/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1016 lot 5",
+    "date": "1983-88",
+    "shows": "At an angle along 44th Street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Majestic Theatre (Broadway)",
+    "link": "https://en.wikipedia.org/wiki/Majestic_Theatre_(Broadway)",
+    "page": null
+   },
+   {
+    "what": "Landmark number LP-1355, from Wikipedia; report not opened",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1355.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "What played in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.6 m here, without a front of its own yet. Real: tan brick theater front with arched window and fire galleries.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1016-11",
+   "today": "1-1016-11"
+  },
+  "gameId": 3340,
+  "address": "235-243 West 44th Street",
+  "name": "Broadhurst Theatre",
+  "built": "1917-18",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "stage house 5 (Wikipedia); front reads as 4 to 5 levels",
+  "footprint": null,
+  "use": "Theater",
+  "front": {
+   "west44th": "Buff brick in Flemish bond with a diamond pattern and terracotta, granite foot; three levels of iron fire-escape balconies across the auditorium front; stage house with five arched windows a floor; marquee and a large poster board."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01016/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1016 lot 11",
+    "date": "1983-88",
+    "shows": "At an angle along 44th Street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Broadhurst Theatre",
+    "link": "https://en.wikipedia.org/wiki/Broadhurst_Theatre",
+    "page": null
+   },
+   {
+    "what": "Landmark number LP-1323, from Wikipedia; report not opened",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1323.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "What played in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.8 m here, without a front of its own yet. Real: buff brick with iron balconies.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1016-15",
+   "today": "1-1016-15"
+  },
+  "gameId": 2836,
+  "address": "223-233 West 44th Street",
+  "name": "Shubert Theatre",
+  "built": "1913",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 4 to 5 levels",
+  "footprint": null,
+  "use": "Theater",
+  "front": {
+   "west44th": "White brick and terracotta in Italian Renaissance style: banded stone corners, a very large flat panel of gray on purple-gray scratched-plaster ornament above the entrance, a row of small windows under a heavy cornice with a dark roof above; arched openings and marquee."
+  },
+  "sides": null,
+  "shops1974": [
+   "1974: Over Here!, with the Andrews Sisters (Wikipedia; months not given there)"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01016/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1016 lot 15",
+    "date": "1983-88",
+    "shows": "Front at an angle, clear",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Shubert Theatre (Broadway)",
+    "link": "https://en.wikipedia.org/wiki/Shubert_Theatre_(Broadway)",
+    "page": null
+   },
+   {
+    "what": "Landmark number LP-1378, from Wikipedia; report not opened",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1378.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.9 m here, without a front of its own yet. Real: pale front with a large ornamented panel.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1016-15",
+   "today": "1-1016-15"
+  },
+  "gameId": 2836,
+  "address": "222 West 45th Street",
+  "name": "Booth Theatre",
+  "built": "1913",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 4 to 5 levels; not seen",
+  "footprint": null,
+  "use": "Theater",
+  "front": {
+   "west45th": "White brick in English cross bond with terracotta, scratched-plaster ornament on the upper part, cornice on brackets shaped as theater masks. Stands with the Shubert along Shubert Alley."
+  },
+  "sides": null,
+  "shops1974": [
+   "1974: Bad Habits (Wikipedia; months not given there)"
+  ],
+  "changes": null,
+  "photos": [],
+  "records": [
+   {
+    "what": "Wikipedia, Booth Theatre",
+    "link": "https://en.wikipedia.org/wiki/Booth_Theatre",
+    "page": null
+   },
+   {
+    "what": "Landmark number LP-1321, from Wikipedia; report not opened",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1321.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.9 m here, without a front of its own yet. Booth and Shubert are one map building; no picture compared.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1016-36",
+   "today": "1-1016-36"
+  },
+  "gameId": 4256,
+  "address": "1515 Broadway, West 44th to 45th",
+  "name": "One Astor Plaza (Minskoff Theatre inside)",
+  "built": "1970-72 (city tax record says 1970)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "54",
+  "footprint": null,
+  "use": "Offices, theater, cinema",
+  "front": {
+   "broadway": "New dark-glass and concrete office tower set back above a blank concrete podium with a glazed theater lobby."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01016/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1016 lot 36",
+    "date": "1983-88",
+    "shows": "The base from Broadway",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Base of the building as it was in 1974 (the glazed pavilion may differ)",
+   "Sign boards on the Broadway base in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has astor1515, about 216 m, with a front that is one block of 205 m. The building was new in 1974 and belongs.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1016-7501",
+   "today": "1-1016-7501"
+  },
+  "gameId": 4808,
+  "address": "700 Eighth Avenue, West 44th to 45th",
+  "name": "Royal Manhattan Hotel (built as the Lincoln)",
+  "built": "1928",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "27",
+  "footprint": null,
+  "use": "Hotel; closed 7 December 1974",
+  "front": {
+   "all": "Big hotel tower: rusticated terracotta ground floor, gold-tan Roman brick above."
+  },
+  "sides": null,
+  "shops1974": [
+   "1974: Royal Manhattan Hotel, open until December (Wikipedia)"
+  ],
+  "changes": "Later the Milford Plaza, today Row NYC.",
+  "photos": [],
+  "records": [
+   {
+    "what": "Wikipedia, Row NYC Hotel (Lincoln, Royal Manhattan)",
+    "link": "https://en.wikipedia.org/wiki/Row_NYC_Hotel",
+    "page": null
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photo used; the city tax year 1961 is wrong for the building"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has buildings of about 89 m (4808) and 84 m (4809) here, without fronts of their own: the height fits 27 stories. Check the tan brick.",
+  "grade": null,
+  "visibility": null
+ }
+]

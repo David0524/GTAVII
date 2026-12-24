@@ -11,6 +11,24 @@
    "certainty": "assumed"
   },
   {
+   "building": 1970,
+   "address": "about 210-212 West 43rd Street",
+   "block": "1014",
+   "now": 8.2,
+   "storeys": 5,
+   "top": 18.5,
+   "certainty": "assumed"
+  },
+  {
+   "building": 3845,
+   "address": "678 Eighth Avenue, at West 43rd Street",
+   "block": "1014",
+   "now": 15.2,
+   "storeys": "about 11 for the tall part (rough count in a dark photo), over a lower base of about 3",
+   "top": 39.5,
+   "certainty": "assumed"
+  },
+  {
    "building": 4121,
    "address": "341 West 25 Street",
    "block": "749",

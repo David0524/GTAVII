@@ -1,0 +1,421 @@
+[
+ {
+  "lot": {
+   "1974": "1-1015-1",
+   "today": "1-1015-1"
+  },
+  "gameId": 1939,
+  "address": "680-686 Eighth Avenue (255 West 43rd Street), corner",
+  "name": "Times Square Hotel (Times Square Motor Hotel)",
+  "built": "1922 (Wikipedia; city tax record says 1920)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 15,
+  "footprint": null,
+  "use": "Low-priced hotel, shops",
+  "front": {
+   "all": "Large hotel block: two-story limestone base with shops, a brick third story, tan brick shaft with many small single windows in even rows, terracotta belt courses, a top with tall arched windows and a brick parapet. Three light courts divide the 43rd Street side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01015/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1015 lot 1",
+    "date": "1983-88",
+    "shows": "Whole corner from the west",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Times Square Hotel",
+    "link": "https://en.wikipedia.org/wiki/Times_Square_Hotel",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "Game 1939 reaches 55 m, right for 15 stories, but its drawn street front is only a three floor base in smooth limestone and the dump gives no material for the body above. Real: tan brick above two limestone floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1015-4",
+   "today": "1-1015-4"
+  },
+  "gameId": 3004,
+  "address": "688 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Restaurant, apartments or rooms",
+  "front": {
+   "eighthAvenue": "White painted brick, five stories, three windows a floor, black fire escape down the middle-left, flat dark cornice; large window over a restaurant front."
+  },
+  "sides": "North neighbor (690 or 692) in the same photo: a dark brick house of about 5 stories.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01015/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1015 lot 4",
+    "date": "1983-88",
+    "shows": "Front, clear",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Lots 2 and 3 (690-692) had no record in today's lot list and no photo of their own was fetched"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.9 m here, without a front of its own yet. Real: 5 stories, white painted, fire escape, which the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1015-10",
+   "today": "1-1015-10"
+  },
+  "gameId": 2204,
+  "address": "249-257 West 43rd Street",
+  "name": null,
+  "built": "1949 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Garage",
+  "front": {
+   "west43rd": "Pale modern garage block of five stories with long ribbon openings."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Altered 1989 (city tax record): the look in 1974 may differ.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01015/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1015 lot 10",
+    "date": "1983-88",
+    "shows": "View along 43rd Street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.9 m here, without a front of its own yet. Real: a pale five story garage with ribbon openings.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1015-29",
+   "today": "1-1015-29 and 7502"
+  },
+  "gameId": 4888,
+  "address": "1493-1501 Broadway, West 43rd to 44th",
+  "name": "Paramount Building",
+  "built": "1926-27",
+  "demolished": null,
+  "heightM": 119,
+  "storeys": "33",
+  "footprint": null,
+  "use": "Offices; the Paramount theater removed by 1967",
+  "front": {
+   "broadway": "Limestone lower five stories with rusticated piers, brick above, stepping back again and again to a central tower with four clock faces and a globe on top. The great entrance arch on Broadway had been removed in the late 1960s, leaving blank stone panels.",
+   "roof": "The globe was painted black during the Second World War and was not restored until 1996-97."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [
+   {
+    "what": "Wikipedia, 1501 Broadway",
+    "link": "https://en.wikipedia.org/wiki/1501_Broadway",
+    "page": null
+   },
+   {
+    "what": "Landmarks Commission designation LP-1566 (1988), number as given by Wikipedia; report not opened",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1566.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "Shop fronts and signs on Broadway in 1974",
+   "Lower roof heights not checked against a picture"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has the stepped base and a tower to about 108-119 m, against a real 119 m roof. Check the dark globe, the clock faces and that no old theater arch is drawn.",
+  "grade": 3,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1015-7501",
+   "today": "1-1015-7501"
+  },
+  "gameId": 3857,
+  "address": "217-247 West 43rd Street (229)",
+  "name": "The New York Times Building",
+  "built": "1912-13, enlarged 1922-24, 1931-32, 1944-47",
+  "demolished": null,
+  "heightM": 81,
+  "storeys": "18 at the highest (11 at the street front, then set-back attic and tower)",
+  "footprint": null,
+  "use": "Newspaper offices and printing plant",
+  "front": {
+   "west43rd": "Long pale front of limestone, brick and terracotta, 11 stories to the main cornice, then a set-back attic of several floors with a steep French roof and a central tower. East wing four stories.",
+   "signs": "Neon letters THE NEW YORK TIMES on the tower until the 1970s (Wikipedia; whether lit in 1974 is not known). Delivery trucks at the loading docks."
+  },
+  "sides": null,
+  "shops1974": [
+   "1970s: The New York Times headquarters and plant; WQXR studios (Wikipedia)"
+  ],
+  "changes": null,
+  "photos": [],
+  "records": [
+   {
+    "what": "Wikipedia, 229 West 43rd Street",
+    "link": "https://en.wikipedia.org/wiki/229_West_43rd_Street",
+    "page": null
+   },
+   {
+    "what": "Landmarks Commission designation LP-2091 (2001), number as given by Wikipedia; report not opened",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2091.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photo used"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 95.1 m here, without a front of its own yet. Wikipedia gives a roof of 81 m (and about 122 m to a flagpole tip): check the massing.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1015-49",
+   "today": "1-1015-49"
+  },
+  "gameId": 2932,
+  "address": "234-236 West 44th Street",
+  "name": "Sardi's building",
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "11 (city tax record; roughly agrees with the photo)",
+  "footprint": null,
+  "use": "Sardi's restaurant, offices",
+  "front": {
+   "west44th": "Tall narrow office block of pale brick or stone over a two-story base with tall openings; regular windows in rows. Dark upright sign SARDI'S and awnings (1980s)."
+  },
+  "sides": null,
+  "shops1974": [
+   "Sardi's restaurant was long at 234 West 44th; no 1974 document opened"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01015/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1015 lot 49",
+    "date": "1983-88",
+    "shows": "At an angle, dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01015/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1015 lot 61",
+    "date": "1983-88",
+    "shows": "Lower floors with the SARDI'S sign",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Bay count"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 41.1 m here, without a front of its own yet. Real: about 11 stories, which the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1015-51",
+   "today": "1-1015-51"
+  },
+  "gameId": 3360,
+  "address": "240 West 44th Street",
+  "name": "Little Theatre (today Hayes Theater)",
+  "built": "1912",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Theater (bought by Westinghouse in May 1974; in use for plays that year)",
+  "front": {
+   "west44th": "Small Georgian house front: red brick in Flemish bond with stone trim, six sash windows with white shutters on each of the two upper floors, small curved iron balconies on the second floor, cornice; white columned doorway.",
+   "marquee": "Flat canopy with sign boards (the lettering in the photo is later: the name Helen Hayes dates from 1983)."
+  },
+  "sides": null,
+  "shops1974": [
+   "1974: Little Theatre; My Sister, My Sister opened (Wikipedia)"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01015/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1015 lot 61",
+    "date": "1983-88",
+    "shows": "Whole front, clear; the city photo is filed as lot 61, 694-96 Eighth Avenue, but shows 44th Street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Hayes Theater",
+    "link": "https://en.wikipedia.org/wiki/Hayes_Theater",
+    "page": null
+   },
+   {
+    "what": "Landmark number LP-1346, from Wikipedia; report not opened",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1346.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Date of the marquee"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.7 m here, without a front of its own yet. Real: a three story brick house front with shutters, six bays.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1015-54",
+   "today": "1-1015-54"
+  },
+  "gameId": 1821,
+  "address": "246-256 West 44th Street",
+  "name": "St. James Theatre",
+  "built": "1927",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not countable: no photo (ground floor, a two-story loggia and an attic per Wikipedia)",
+  "footprint": null,
+  "use": "Theater",
+  "front": {
+   "west44th": "Stucco front with a cast stone ground floor and stone corner blocks; in the middle a two-story iron loggia of three arches on Ionic columns; attic with five rectangular windows between two round ones."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [
+   {
+    "what": "Wikipedia, St. James Theatre",
+    "link": "https://en.wikipedia.org/wiki/St._James_Theatre",
+    "page": null
+   },
+   {
+    "what": "Landmark number LP-1374, from Wikipedia; report not opened",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/1374.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "What played in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.6 m here, without a front of its own yet. No picture compared.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1015-59",
+   "today": "1-1015-59"
+  },
+  "gameId": 883,
+  "address": "260-262 West 44th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "6 (city tax record; no photo)",
+  "footprint": null,
+  "use": "Offices",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "Everything about the front"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.3 m here, without a front of its own yet. No photo found.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1015-61",
+   "today": "1-1015-61"
+  },
+  "gameId": 1435,
+  "address": "694-696 Eighth Avenue, corner of West 44th",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5 (city tax record; no usable photo)",
+  "footprint": null,
+  "use": "Not established",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "Everything about the front"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. The city photo filed under this lot shows the 44th Street theaters instead.",
+  "grade": null,
+  "visibility": null
+ }
+]

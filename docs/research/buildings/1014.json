@@ -1,0 +1,1538 @@
+[
+ {
+  "lot": {
+   "1974": "1-1014-28",
+   "today": "1-1014-7501"
+  },
+  "gameId": 1971,
+  "address": "1481 Broadway with 201-205 West 42nd Street, corner of Seventh",
+  "name": "Rialto Building, Rialto Theatre",
+  "built": "1935 (Wikipedia)",
+  "demolished": "1998 (42nd Street notes)",
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Theater (adult films), shops, offices",
+  "front": {
+   "west42nd": "Pale stone front of three stories with a rounded corner: a row of shops; a low second floor; then one tall floor of about nine dark windows, each a tall grid, between fluted flat pilasters, with a small boxed sill under each; a plain cornice.",
+   "corner": "Curved. In 1973 a very large red and white sign wrapped it: THE STREET ... TIMES SQUARE BOWLING LANES ... 24 HOURS. By 1975 and in 1977 a yellow ORANGE JULIUS sign (3 DELICIOUS FLAVORS).",
+   "marquee": "On the 42nd Street side west of the shops, white letter board edged with bulbs, RIALTO in small orange letters on top (1977).",
+   "roof": "Large billboards standing on the roof."
+  },
+  "sides": null,
+  "shops1974": [
+   "1973: Optimo, Kodak Film, the bowling sign",
+   "1977: Orange Julius, Optimo Cigars, Kodak Films, Pop's, a men's wear shop"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/433674",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 433674",
+    "date": "August 1977 (site caption)",
+    "shows": "The corner building at Seventh, 42nd Street side",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 28",
+    "date": "1983-88",
+    "shows": "Corner from Broadway, small",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/552/photos/481188",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 481188",
+    "date": "1973 (site caption)",
+    "shows": "Color, the corner with the bowling sign",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Rialto Theatre (New York City)",
+    "link": "https://en.wikipedia.org/wiki/Rialto_Theatre_(New_York_City)",
+    "page": null
+   },
+   {
+    "what": "Notes on 42nd Street with every source: 42nd_street_notes.md beside 1013.json",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "Game front 1971 is a curved corner 18.7 m high, 4 straight bays on 42nd. Real: three stories, about nine tall windows on 42nd, plus roof billboards. The details of the drawn front cannot be read from the dump.",
+  "grade": null,
+  "visibility": 0.099
+ },
+ {
+  "lot": {
+   "1974": "1-1014-25",
+   "today": "1-1014-25"
+  },
+  "gameId": 782,
+  "address": "207-211 West 42nd Street",
+  "name": "Victory Theatre",
+  "built": "1900",
+  "demolished": null,
+  "heightM": 21,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Cinema (adult films since 1970, mixed with others)",
+  "front": {
+   "west42nd": "Broad plain brick and brownstone front, the stoop gone. High up on each side of a big sign board: small round windows and a few small windows with pointed stone pediments.",
+   "signs": "Tall yellow board above the marquee: 42 ST. THE WORLD'S GREATEST MOVIE CENTER (1971, August 1973). Beside it east of the next house a stacked board FIRST RUN ... / TONIGHT ...",
+   "marquee": "Deep, three sided, white letter boards edged with bulbs, VICTORY in white letters standing on top. August 1973: FOR ADULTS ONLY / NAKED ARE THE CHEATERS / ALSO / A TASTE OF HOT LEAD."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Restored 1995 as the New Victory, with the stoop rebuilt (Wikipedia).",
+  "photos": [
+   {
+    "link": "https://commons.wikimedia.org/wiki/File%3A42nd_Street%2C_just_west_of_Seventh_Avenue%2C_New_York._-_NARA_-_554297.jpg",
+    "archive": "US National Archives, DOCUMERICA, via Wikimedia Commons",
+    "callNumber": "NAID 554297",
+    "date": "August 1973",
+    "shows": "Marquee, the Movie Center board and part of the front",
+    "rights": "public domain"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/1034/photos/301157",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 301157",
+    "date": "July 1971 (site caption)",
+    "shows": "Victory, Times Square and Apollo from the south sidewalk",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 25",
+    "date": "1983-88",
+    "shows": "A wide wall with a row of small arched windows at the top, a tall blank upright sign and a marquee; caption ends '1 West 42'",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, New Victory Theater",
+    "link": "https://en.wikipedia.org/wiki/New_Victory_Theater",
+    "page": null
+   },
+   {
+    "what": "Notes on 42nd Street with every source: 42nd_street_notes.md beside 1013.json",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Story count is judged, the wall is mostly behind signs",
+   "The tax photo of lot 25 shows an arched top row that the 1971 picture does not clearly show; the 42nd Street notes took that photo for the Lyric"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Game front 782 is a brownstone front 21.1 m long and high with 5 bays: size agrees with the theater (Wikipedia: facade about 70 ft high). The drawn front itself cannot be read from the dump; check for the sign board and marquee.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1014-39",
+   "today": "1-1014-39"
+  },
+  "gameId": 2293,
+  "address": "213 West 42nd Street, running through to 214-226 West 43rd Street",
+  "name": "Lyric Theatre",
+  "built": "1903",
+  "demolished": "inside 1996; both fronts kept (Wikipedia)",
+  "heightM": null,
+  "storeys": "3 on 43rd Street; 42nd Street front not countable in the photos used",
+  "footprint": null,
+  "use": "Cinema (Brandt: action and genre double bills)",
+  "front": {
+   "west42nd": "Narrow entrance front in brownstone with busts on the second floor (Wikipedia and 42nd Street notes; not seen clearly by me). Upright sign LYRIC and a marquee.",
+   "west43rd": "Wide theater front, banded stone or brick below, a row of arched openings and columns above, round windows over them, a heavy cornice with a green edge."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Became part of the new theater of 1998 (today Lyric Theatre).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 39",
+    "date": "1983-88",
+    "shows": "West 43rd Street front, clear",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/1034/photos/423254",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 423254",
+    "date": "about 1970 (not dated on the page)",
+    "shows": "Night: upright LYRIC sign and marquee in the row",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File%3AIN_THE_HEART_OF_MIDTOWN_MANHATTAN-42ND_STREET_BETWEEN_7TH_AND_8TH_AVENUES_-_NARA_-_549872.jpg",
+    "archive": "US National Archives, DOCUMERICA, via Wikimedia Commons",
+    "callNumber": "NAID 549872",
+    "date": "April 1973",
+    "shows": "Marquee taken to be the Lyric's, April 1973",
+    "rights": "public domain"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Lyric Theatre (New York City, 1903)",
+    "link": "https://en.wikipedia.org/wiki/Lyric_Theatre_(New_York_City,_1903)",
+    "page": null
+   },
+   {
+    "what": "Notes on 42nd Street with every source: 42nd_street_notes.md beside 1013.json",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which April and August 1973 marquee texts are the Lyric's is my reading of the order"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Game front 2293 is 6.4 m wide and 23.6 m high on 42nd, the body running to 43rd: agrees with a narrow entrance through the block. The drawn front cannot be read from the dump.",
+  "grade": null,
+  "visibility": 0.028
+ },
+ {
+  "lot": {
+   "1974": "1-1014-20",
+   "today": "1-1014-20"
+  },
+  "gameId": 1356,
+  "address": "215-217 West 42nd Street",
+  "name": "Times Square Theatre",
+  "built": "1920 (Wikipedia)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 levels (entrance floor and a two-floor colonnade)",
+  "footprint": null,
+  "use": "Cinema",
+  "front": {
+   "west42nd": "Gray limestone front shared with the Apollo: six tall columns in the middle above the marquee with the wall set back behind them, an outer bay at each end with an arched window, a cornice along the whole top.",
+   "signs": "Scaffold frames of painted signs in front of the west part.",
+   "marquee": "Large, three sided, white letter boards edged with bulbs, TIMES SQUARE on top. April 1973 (taken): Steve McQueen CINCINNATI KID / Robert Mitchum ... STUD."
+  },
+  "sides": null,
+  "shops1974": [
+   "1973: Times Square theater, action films (Brandt)"
+  ],
+  "changes": "Gutted in the 1990s; the Apollo was razed behind the front (42nd Street notes).",
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/1034/photos/331215",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 331215",
+    "date": "about 1981 (the film shown is of 1981)",
+    "shows": "Colonnade and Times Square marquee close",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 20",
+    "date": "1983-88",
+    "shows": "Both theaters, straight on",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/1034/photos/301157",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 301157",
+    "date": "July 1971 (site caption)",
+    "shows": "Colonnade from the east, 1971",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File%3A42nd_Street%2C_just_west_of_Seventh_Avenue%2C_New_York._-_NARA_-_554297.jpg",
+    "archive": "US National Archives, DOCUMERICA, via Wikimedia Commons",
+    "callNumber": "NAID 554297",
+    "date": "August 1973",
+    "shows": "Colonnade and marquees, August 1973",
+    "rights": "public domain"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Times Square Theater",
+    "link": "https://en.wikipedia.org/wiki/Times_Square_Theater",
+    "page": null
+   },
+   {
+    "what": "Notes on 42nd Street with every source: 42nd_street_notes.md beside 1013.json",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Wikipedia: built 1920; 1970s action house."
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game front 1356 is one limestone front 31.9 m long, 18.3 m high, 8 bays, for both theaters: agrees with six columns and two end bays. Check the colonnade, the two marquees and the sign scaffold.",
+  "grade": 3,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1014-20",
+   "today": "1-1014-20"
+  },
+  "gameId": 1356,
+  "address": "219-223 West 42nd Street",
+  "name": "Apollo Theatre",
+  "built": "1920 (Wikipedia; another source says the Apollo was built 1910)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 levels (entrance floor and two above)",
+  "footprint": null,
+  "use": "Cinema",
+  "front": {
+   "west42nd": "Entrance in the west end bay of the same limestone front.",
+   "signs": "Upright sign APOLLO; in 1971 a large lit APOLLO board on the roof frame above a painted board ... INTERNATIONAL FILMS.",
+   "marquee": "Rounded, bulbs, brandt's Apollo above. April 1973: Barbra Streisand UP THE SANDBOX / WEEK OF SUSPENSE ... Faye Dunaway DEADLY TRAP."
+  },
+  "sides": null,
+  "shops1974": [
+   "1973: brandt's Apollo"
+  ],
+  "changes": "Gutted in the 1990s; the Apollo was razed behind the front (42nd Street notes).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 20",
+    "date": "1983-88",
+    "shows": "Both theaters; upright APOLLO sign",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/1034/photos/301157",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 301157",
+    "date": "July 1971 (site caption)",
+    "shows": "APOLLO roof sign, 1971",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File%3AIN_THE_HEART_OF_MIDTOWN_MANHATTAN-42ND_STREET_BETWEEN_7TH_AND_8TH_AVENUES_-_NARA_-_549872.jpg",
+    "archive": "US National Archives, DOCUMERICA, via Wikimedia Commons",
+    "callNumber": "NAID 549872",
+    "date": "April 1973",
+    "shows": "Apollo marquee close, April 1973",
+    "rights": "public domain"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Times Square Theater",
+    "link": "https://en.wikipedia.org/wiki/Times_Square_Theater",
+    "page": null
+   },
+   {
+    "what": "Notes on 42nd Street with every source: 42nd_street_notes.md beside 1013.json",
+    "link": "42nd_street_notes.md",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Sources disagree on 1970s programs (X rated or mixed)."
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game front 1356 covers both theaters. Check for the Apollo's own marquee and upright sign at its west end.",
+  "grade": 3,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1014-17",
+   "today": "1-1014-17"
+  },
+  "gameId": 3839,
+  "address": "229 West 42nd Street",
+  "name": "Selwyn Building (entrance to the Selwyn Theatre)",
+  "built": "1918",
+  "demolished": "office building collapsed 30 December 1997 (Wikipedia)",
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Offices over the theater lobby; cinema",
+  "front": {
+   "west42nd": "White terracotta over brick, richly framed. Above the marquee a wide band of second-floor windows; floors 3 to 5 have five windows each, the middle one set off by piers, with carved panels between floors; over them the lettering SELWYN BUILDING and a small pediment; the sixth floor has two wide windows with a panel between; cornice and stone balustrade.",
+   "marquee": "Deep, white letter boards, a sign 'Selwyn' in script on a green panel above it (1980s); about 1970 'brandt's Selwyn' sign and bulb marquee."
+  },
+  "sides": null,
+  "shops1974": [
+   "about 1970: Selwyn theater, double bill"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 17",
+    "date": "1983-88",
+    "shows": "Whole front, color, clear",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/1034/photos/423254",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 423254",
+    "date": "about 1970 (not dated on the page)",
+    "shows": "Marquee about 1970",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Todd Haimes (Selwyn) Theatre: six stories, brick with terracotta, five bays",
+    "link": "https://en.wikipedia.org/wiki/Todd_Haimes_Theatre",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "What makes up the 54.6 m in the map"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map still has 54.6 m; exteriors 4's own list already cuts it to 26 m, which fits six stories. Real: five windows a floor, white terracotta, the name SELWYN BUILDING over the fifth floor.",
+  "grade": null,
+  "visibility": 0.074
+ },
+ {
+  "lot": {
+   "1974": "1-1014-15",
+   "today": "1-1014-1"
+  },
+  "gameId": 281,
+  "address": "233-239 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "about 1996-97 for the 42nd Street redevelopment (Cinema Treasures, photo and comment pages); not checked lot by lot",
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building, shops",
+  "front": {
+   "west42nd": "Wide plain loft front of gray-brown brick or stone: six stories, about six even bays of wide windows, flat spandrel bands, a flat top with a slightly raised middle.",
+   "signs": "Shop sign boards over the whole ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 15",
+    "date": "1983-88",
+    "shows": "Whole front, at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/193642",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 193642",
+    "date": "1978 (site caption)",
+    "shows": "The big loft left of the Selwyn end, 1978",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Exact width; gameId 281 rests on the order west from the Selwyn"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: six stories and about six wide bays. Game front 281 is a 4 floor sooty brick house, 15.2 m long and high, with fire escape, and the map is empty for 15 m between it and the Selwyn.",
+  "grade": 2,
+  "visibility": 0.033
+ },
+ {
+  "lot": {
+   "1974": "1-1014-13",
+   "today": "1-1014-1"
+  },
+  "gameId": "278, 279, 280",
+  "address": "241 West 42nd Street",
+  "name": "Hotel Dixie, 42nd Street entrance",
+  "built": null,
+  "demolished": "the wing was taken down later (Wikipedia; year not given)",
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Hotel entrance and passage to the lobby on 43rd Street",
+  "front": {
+   "west42nd": "Low two-story wing with a flat canopy; the hotel tower rises behind it. A small sign at right angles: HOTEL CARTER in 1978 (HOTEL DIXIE before October 1976)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 13",
+    "date": "1983-88",
+    "shows": "The hotel tower and its upright HOTEL CARTER sign over dark low fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/193642",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 193642",
+    "date": "1978 (site caption)",
+    "shows": "HOTEL CARTER sign over the sidewalk",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File%3A42nd_Street%2C_just_west_of_Seventh_Avenue%2C_New_York._-_NARA_-_554297.jpg",
+    "archive": "US National Archives, DOCUMERICA, via Wikimedia Commons",
+    "callNumber": "NAID 554297",
+    "date": "August 1973",
+    "shows": "A red hotel sign, August 1973",
+    "rights": "public domain"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Hotel Carter",
+    "link": "https://en.wikipedia.org/wiki/Hotel_Carter",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Wording of the sign in summer 1974 (Dixie)",
+   "The ground floor front itself is not clear in any picture"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has three invented blocks from 241 to the corner of Eighth: 36.2 m, 15.2 m and 46.7 m high. Real: a two-story entrance wing with the hotel tower set far back.",
+  "grade": 1,
+  "visibility": 0.113
+ },
+ {
+  "lot": {
+   "1974": "1-1014-12",
+   "today": "1-1014-1"
+  },
+  "gameId": "278, 279, 280",
+  "address": "243 West 42nd Street",
+  "name": "Modell's",
+  "built": null,
+  "demolished": "about 1996-97 for the 42nd Street redevelopment (Cinema Treasures, photo and comment pages); not checked lot by lot",
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Sporting goods store",
+  "front": {
+   "west42nd": "Narrow cream front with banded masonry: above the shop a sign band with Modell's in red script, then one tall arched window two floors high, and a plain banded top.",
+   "signs": "Tall upright sign MODELL'S, with 243 at its foot, reaching well above the neighbors."
+  },
+  "sides": null,
+  "shops1974": [
+   "1975: Modell's (upright sign)",
+   "August 1973: upright sign read in part"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 12",
+    "date": "1983-88",
+    "shows": "Front, straight on",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/193642",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 193642",
+    "date": "1978 (site caption)",
+    "shows": "Upright sign, 1978",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/289129",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 289129",
+    "date": "12 October 1975 (site caption)",
+    "shows": "Upright sign, 1975",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [
+   "Story count: the tall window may cover two floors or more"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has three invented blocks from 241 to the corner of Eighth: 36.2 m, 15.2 m and 46.7 m high. Real: a narrow 4 story front with one tall arched window and a tall upright sign.",
+  "grade": 1,
+  "visibility": 0.113
+ },
+ {
+  "lot": {
+   "1974": "1-1014-11",
+   "today": "1-1014-1"
+  },
+  "gameId": "278, 279, 280",
+  "address": "about 245-247 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "about 1996-97 for the 42nd Street redevelopment (Cinema Treasures, photo and comment pages); not checked lot by lot",
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Loft building with shops",
+  "front": {
+   "west42nd": "Pale limestone-like loft front, three bays (narrow, wide, narrow), four floors of windows over the shop, and a raised carved parapet at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 11",
+    "date": "1983-88",
+    "shows": "Front, straight on",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/193642",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 193642",
+    "date": "1978 (site caption)",
+    "shows": "Tall pale front beside the Harem, 1978",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "House number is inferred from 243 (Modell's) and 249 (Harem)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has three invented blocks from 241 to the corner of Eighth: 36.2 m, 15.2 m and 46.7 m high. Real: a pale 5 story, 3 bay front with a shaped parapet.",
+  "grade": 1,
+  "visibility": 0.113
+ },
+ {
+  "lot": {
+   "1974": "1-1014-10",
+   "today": "1-1014-1"
+  },
+  "gameId": "278, 279, 280",
+  "address": "249 West 42nd Street",
+  "name": "Harem Theatre",
+  "built": null,
+  "demolished": "about 1996-97 for the 42nd Street redevelopment (Cinema Treasures, photo and comment pages); not checked lot by lot",
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Small adult cinema (opened 18 November 1970), shop",
+  "front": {
+   "west42nd": "Narrow front of one bay: two large arched windows one above the other with a band of chevron ornament between them, dark cornice.",
+   "marquee": "Broad three sided marquee with HAREM in white on a black band over white letter boards edged with bulbs. 1975: FARM GAMES ...; 1978: INTO TEENAGE ... / NOW-THERAPY.",
+   "signs": "An upright PEPSI / FLAME STEAK sign at its west edge."
+  },
+  "sides": null,
+  "shops1974": [
+   "1971 to 1975: Harem theater"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 10",
+    "date": "1983-88",
+    "shows": "Front with the marquee",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/466625",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 466625",
+    "date": "1971 (site caption)",
+    "shows": "Marquee, 1971",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/289129",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 289129",
+    "date": "12 October 1975 (site caption)",
+    "shows": "Marquee, 1975",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/193642",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 193642",
+    "date": "1978 (site caption)",
+    "shows": "Marquee and upper windows, 1978",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures, Harem Theatre",
+    "link": "https://cinematreasures.org/theaters/17459",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has three invented blocks from 241 to the corner of Eighth: 36.2 m, 15.2 m and 46.7 m high. Real: a 4 story front with arched windows and the Harem marquee.",
+  "grade": 1,
+  "visibility": 0.113
+ },
+ {
+  "lot": {
+   "1974": "1-1014-? (no tax photo found; between lots 6 and 10)",
+   "today": "1-1014-1"
+  },
+  "gameId": "278, 279, 280",
+  "address": "about 251-253 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "about 1996-97 for the 42nd Street redevelopment (Cinema Treasures, photo and comment pages); not checked lot by lot",
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Loft building, shops",
+  "front": {
+   "west42nd": "Big brown brick loft, the tallest house near Eighth: seven stories, broad bays of large many-paned factory windows between piers with pale stone caps at the top.",
+   "signs": "At the foot FLAME STEAK; upright and flat signs for books, cameras and travel; a black banner higher up."
+  },
+  "sides": null,
+  "shops1974": [
+   "1975: Superjet (travel), cameras and electronics (which sign belongs to which house is judged)",
+   "1978: E&A Books, Flame Steak"
+  ],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/193642",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 193642",
+    "date": "1978 (site caption)",
+    "shows": "Left of the picture: the front with E&A BOOKS, 1978",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhDSIpr7j7xfBbRWfFbbMDnfY-fIX4J6dcAkj2j2ykIuuEXyjl8dcPf46kPk-m7PuPrQbm-SXA9nnDwzxdEkRXYYo70SEAAGYFa_-RkMC0izy3iJmI7tAXfueGN1eM2KuNSRTohCLHQ9Ysb/s1600/New+York+City+in+the+1970s+(19).jpg",
+    "archive": "Tony Smull, on a picture blog",
+    "callNumber": null,
+    "date": "1978",
+    "shows": "Upper floors from the southwest",
+    "rights": "copyright Tony Smull; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/289129",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 289129",
+    "date": "12 October 1975 (site caption)",
+    "shows": "Signs along its foot, 1975",
+    "rights": "photographer's or site's copyright; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [
+   "Tax lot number and house number",
+   "Number of bays (about five)",
+   "That the 1978 and Smull pictures show the same house is my reading"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has three invented blocks from 241 to the corner of Eighth: 36.2 m, 15.2 m and 46.7 m high. Real: a brown brick loft of seven stories with wide factory windows.",
+  "grade": 1,
+  "visibility": 0.113
+ },
+ {
+  "lot": {
+   "1974": "1-1014-6",
+   "today": "1-1014-1"
+  },
+  "gameId": "278, 279, 280",
+  "address": "about 255-257 West 42nd Street",
+  "name": "West Shanghai restaurant",
+  "built": null,
+  "demolished": "after 1988 (for the redevelopment)",
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Chinese American restaurant and bar, upper floors",
+  "front": {
+   "west42nd": "Narrow dark-painted brick house of five stories and three bays: two rows of three small windows at the top with a dark cornice; below, a white two-story frame shaped as a porch with columns and a pediment (seen clearly in the 1980s).",
+   "westWall": "Blank dark side wall above the low neighbor with a large white board: WEST SHANGHAI RESTAURANT COCKTAILS and a red arrow down (1978).",
+   "signs": "Large neon hanging sign WEST SHANGHAI CHINESE AMERICAN RESTAURANT and an upright CHINESE RESTAURANT BAR board (1975)."
+  },
+  "sides": null,
+  "shops1974": [
+   "1971 and 1975: West Shanghai restaurant and bar"
+  ],
+  "changes": "In the 1980s the Show Center, an adult show house, with a new sign over the porch front.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 6",
+    "date": "1983-88",
+    "shows": "Whole front, color, clear",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 5",
+    "date": "1983-88",
+    "shows": "The same house with the low house to its west",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/289129",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 289129",
+    "date": "12 October 1975 (site caption)",
+    "shows": "North sidewalk from near Eighth looking east, signs close up",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhDSIpr7j7xfBbRWfFbbMDnfY-fIX4J6dcAkj2j2ykIuuEXyjl8dcPf46kPk-m7PuPrQbm-SXA9nnDwzxdEkRXYYo70SEAAGYFa_-RkMC0izy3iJmI7tAXfueGN1eM2KuNSRTohCLHQ9Ysb/s1600/New+York+City+in+the+1970s+(19).jpg",
+    "archive": "Tony Smull, on a picture blog",
+    "callNumber": null,
+    "date": "1978",
+    "shows": "Side wall with the painted board and the canopy",
+    "rights": "copyright Tony Smull; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [
+   "House number",
+   "Whether the white porch front looked the same in 1974 (the 1978 picture shows a pale canopy and lettering there)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has three invented blocks from 241 to the corner of Eighth: 36.2 m, 15.2 m and 46.7 m high. Real: a dark five story, three bay house with a restaurant.",
+  "grade": 1,
+  "visibility": 0.113
+ },
+ {
+  "lot": {
+   "1974": "1-1014-5",
+   "today": "1-1014-1"
+  },
+  "gameId": "278, 279, 280",
+  "address": "about 259 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "about 1996-97 for the 42nd Street redevelopment (Cinema Treasures, photo and comment pages); not checked lot by lot",
+  "heightM": null,
+  "storeys": "2 or 3",
+  "footprint": null,
+  "use": "Shops",
+  "front": {
+   "west42nd": "Low dark front with a band of tall arched glazing above the shop; a billboard on its roof in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 5",
+    "date": "1983-88",
+    "shows": "West of the temple-porch house, partly",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhDSIpr7j7xfBbRWfFbbMDnfY-fIX4J6dcAkj2j2ykIuuEXyjl8dcPf46kPk-m7PuPrQbm-SXA9nnDwzxdEkRXYYo70SEAAGYFa_-RkMC0izy3iJmI7tAXfueGN1eM2KuNSRTohCLHQ9Ysb/s1600/New+York+City+in+the+1970s+(19).jpg",
+    "archive": "Tony Smull, on a picture blog",
+    "callNumber": null,
+    "date": "1978",
+    "shows": "Dark arched glazing beside the restaurant",
+    "rights": "copyright Tony Smull; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which tax lot this low front is: the lot 5 photo is centered on the house next to it"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has three invented blocks from 241 to the corner of Eighth: 36.2 m, 15.2 m and 46.7 m high. Real: a low dark front of two or three stories.",
+  "grade": 1,
+  "visibility": 0.113,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-1",
+   "today": "1-1014-1"
+  },
+  "gameId": null,
+  "address": "660-666 Eighth Avenue with the corner of West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Low taxpayer: shops, subway entrance",
+  "front": {
+   "eighthAvenue": "Long low white front of two stories with a flat roof and shop signs (Brew Burger, cameras, 1978). A large billboard stands on the roof.",
+   "west42nd": "Same low front: a lunch counter at the corner (sign ...EDICKS, taken as Nedick's), a barber pole, a yellow PORT AUTHORITY BUS TERMINAL / ENTRANCE TO SUBWAY sign, Whelan drug store with a PEPSI sign."
+  },
+  "sides": null,
+  "shops1974": [
+   "1971: Nedick's, Whelan drug store, barber, Port Authority and subway signs",
+   "1975: jewelry and souvenirs, Whelan",
+   "1978: Brew Burger, cameras, Whelan discount center"
+  ],
+  "changes": "By the 1980s a tiled mansard on the corner and a fried chicken shop.",
+  "photos": [
+   {
+    "link": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhDSIpr7j7xfBbRWfFbbMDnfY-fIX4J6dcAkj2j2ykIuuEXyjl8dcPf46kPk-m7PuPrQbm-SXA9nnDwzxdEkRXYYo70SEAAGYFa_-RkMC0izy3iJmI7tAXfueGN1eM2KuNSRTohCLHQ9Ysb/s1600/New+York+City+in+the+1970s+(19).jpg",
+    "archive": "Tony Smull, on a picture blog",
+    "callNumber": null,
+    "date": "1978",
+    "shows": "Eighth Avenue front from across the avenue",
+    "rights": "copyright Tony Smull; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/466625",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 466625",
+    "date": "1971 (site caption)",
+    "shows": "Color, from near Eighth looking east along the north sidewalk",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://cinematreasures.org/theaters/17459/photos/289129",
+    "archive": "Cinema Treasures",
+    "callNumber": "photo 289129",
+    "date": "12 October 1975 (site caption)",
+    "shows": "North sidewalk from near Eighth looking east, signs close up",
+    "rights": "photographer's or site's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 1",
+    "date": "1983-88",
+    "shows": "Corner with later signs and a tiled roof edge",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "A",
+  "openQuestions": [
+   "How far the low front ran along 42nd Street"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at the northeast corner of Eighth and 42nd (x -868 to -844). Real: a two story taxpayer with shops, signs and a roof billboard.",
+  "grade": 1,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1014-33",
+   "today": "1-1014-7501"
+  },
+  "gameId": null,
+  "address": "1485 Broadway",
+  "name": null,
+  "built": null,
+  "demolished": "for 3 Times Square (about 1998)",
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shops and offices",
+  "front": {
+   "broadway": "Three story front: above the shop two floors of very wide glazing, and at the north edge a narrow stone bay with a round window; cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 33",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "game_at finds no building between z -1588 and -1603 at x -640, between the Rialto (1971) and 1970. Real: a three story front.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-35",
+   "today": "1-1014-7501"
+  },
+  "gameId": 1970,
+  "address": "1489 Broadway",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not countable: covered by signs",
+  "footprint": null,
+  "use": "Shops under large billboards",
+  "front": {
+   "broadway": "Low building hidden behind a very large sign wall over the shop fronts (a film maker's sign in the 1980s)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 35",
+    "date": "1983-88",
+    "shows": "Billboard wall close up",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What the signs showed in 1974",
+   "Height of the building behind the signs"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has row1970 here, 8.2 m, with signs above. Real in the 1980s: low shops under a tall billboard wall. The 1974 signs are not known.",
+  "grade": null,
+  "visibility": 0.027,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-36",
+   "today": "1-1014-7501"
+  },
+  "gameId": 1970,
+  "address": "1491 Broadway, corner of West 43rd",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not countable: covered by signs",
+  "footprint": null,
+  "use": "Shops under large billboards",
+  "front": {
+   "broadway": "Low building hidden behind a very large sign wall over the shop fronts (a film maker's sign in the 1980s)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 36",
+    "date": "1983-88",
+    "shows": "Corner from across the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What the signs showed in 1974",
+   "Height of the building behind the signs"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has row1970 here, 8.2 m, with signs above. Real in the 1980s: low shops under a tall billboard wall. The 1974 signs are not known.",
+  "grade": null,
+  "visibility": 0.027,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-37",
+   "today": "1-1014-7501"
+  },
+  "gameId": 1970,
+  "address": "about 208 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not countable (dark photo)",
+  "footprint": null,
+  "use": "Not established",
+  "front": {
+   "west43rd": "Dark low front; the photo is mostly taken up by the Hotel Carter behind."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 37",
+    "date": "1983-88",
+    "shows": "Very dark, view west along 43rd",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height and look of this house"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has row1970 here, 8.2 m. The photo does not let the house be judged.",
+  "grade": null,
+  "visibility": 0.027,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-38",
+   "today": "1-1014-7501"
+  },
+  "gameId": 1970,
+  "address": "about 210-212 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": "for 3 Times Square",
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "House with a delicatessen",
+  "front": {
+   "west43rd": "Narrow pale painted house, five stories, two windows a floor, flat top; a white DELICATESSEN sign over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 38",
+    "date": "1983-88",
+    "shows": "Front, clear",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map covers this spot with row1970, 8.2 m. Real: a narrow five story house.",
+  "grade": 2,
+  "visibility": 0.027,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-41",
+   "today": "1-1014-41"
+  },
+  "gameId": 208,
+  "address": "about 218-228 West 43rd Street",
+  "name": "Probably the Selwyn Theatre auditorium",
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not seen",
+  "footprint": null,
+  "use": "Theater auditorium (assumed)",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "records": [
+   {
+    "what": "Wikipedia: the Selwyn auditorium stands behind the office building, toward 43rd Street",
+    "link": "https://en.wikipedia.org/wiki/Todd_Haimes_Theatre",
+    "page": null
+   }
+  ],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood on lot 41 and how it looked"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 27.7 m here, without a front of its own yet. No photo of this lot was found.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1014-55",
+   "today": "1-1014-55"
+  },
+  "gameId": 2980,
+  "address": "250-262 West 43rd Street",
+  "name": "Hotel Dixie (Carter from October 1976)",
+  "built": "1929 (city tax record)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "25 (Wikipedia); a stepped tower of tan brick",
+  "footprint": null,
+  "use": "Hotel; bus station in the basement earlier",
+  "front": {
+   "all": "Tall tan brick tower with many small single windows, stepping back in several tiers near the top. On top a lit sign Dixie HOTEL; on the west side of the shaft a white painted board HOTEL DIXIE (1978). Arched top-floor windows and a balustrade on a lower wing."
+  },
+  "sides": null,
+  "shops1974": [
+   "1978: Hotel Dixie signs"
+  ],
+  "changes": "Renamed Hotel Carter in October 1976.",
+  "photos": [
+   {
+    "link": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhDSIpr7j7xfBbRWfFbbMDnfY-fIX4J6dcAkj2j2ykIuuEXyjl8dcPf46kPk-m7PuPrQbm-SXA9nnDwzxdEkRXYYo70SEAAGYFa_-RkMC0izy3iJmI7tAXfueGN1eM2KuNSRTohCLHQ9Ysb/s1600/New+York+City+in+the+1970s+(19).jpg",
+    "archive": "Tony Smull, on a picture blog",
+    "callNumber": null,
+    "date": "1978",
+    "shows": "The tower from the southwest, with both Dixie signs",
+    "rights": "copyright Tony Smull; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 13",
+    "date": "1983-88",
+    "shows": "Tower from 42nd Street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, Hotel Carter",
+    "link": "https://en.wikipedia.org/wiki/Hotel_Carter",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Story count not counted by me (hidden parts)"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game 2980 reaches 70.9 m and is 44 m wide: agrees in mass with a 25 story tower. Check tan brick, the setbacks and the Dixie signs.",
+  "grade": 3,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-1014-58",
+   "today": "1-1014-58"
+  },
+  "gameId": null,
+  "address": "about 264-268 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "2 or 3",
+  "footprint": null,
+  "use": "Low front, shops or garage",
+  "front": {
+   "west43rd": "Low brown front with a deep flat band over a dark ground floor; taller buildings behind."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 58",
+    "date": "1983-88",
+    "shows": "Lower floors only",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height and position"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has buildings of different heights along this part of 43rd (3846 18.7 m, 3847 43.2 m); which stands on this lot is not certain.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-59",
+   "today": "1-1014-58"
+  },
+  "gameId": null,
+  "address": "about 270 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "low; not countable",
+  "footprint": null,
+  "use": "Bar and restaurant",
+  "front": {
+   "west43rd": "Low streamlined bar front: ribbed metal, curved glass, script sign ... Cocktail Lounge, an upright sign above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 59",
+    "date": "1983-88",
+    "shows": "Ground floor close up",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height; exact number"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 3845 and 3846 near here (15.2 and 18.7 m); which covers this low front is not certain.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-60",
+   "today": "1-1014-58"
+  },
+  "gameId": null,
+  "address": "about 274 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "low; not countable",
+  "footprint": null,
+  "use": "Bar and restaurant",
+  "front": {
+   "west43rd": "Low glass front with a big upright neon sign FOOD and a cross sign BAR."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 60",
+    "date": "1983-88",
+    "shows": "Ground floor at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height; exact number"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has 3845 and 3846 near here (15.2 and 18.7 m); which covers this low front is not certain.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-61",
+   "today": "1-1014-1"
+  },
+  "gameId": 3845,
+  "address": "678 Eighth Avenue, at West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 11 for the tall part (rough count in a dark photo), over a lower base of about 3",
+  "footprint": null,
+  "use": "Shops below",
+  "front": {
+   "all": "Dark brick slab with regular small windows and water tanks on the roof, above a lower corner front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 61",
+    "date": "1983-88",
+    "shows": "From across the avenue, dark",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the tall slab is on this lot or behind it on 43rd Street"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game 3845 is 15.2 m on the avenue. The photo shows much more height at this corner, though the tall part may stand back on 43rd Street (the map has 43 m at x -829).",
+  "grade": 2,
+  "visibility": 0.072,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-62",
+   "today": "1-1014-1"
+  },
+  "gameId": 3845,
+  "address": "676 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shops and offices",
+  "front": {
+   "eighthAvenue": "Red-brown brick house: two floors of windows with stone lintels (about four a floor), below them a brown band and one floor of large glass, then the shop with sign boards."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 62",
+    "date": "1983-88",
+    "shows": "Front, at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game 3845 has a shop floor and 2 floors, 15.2 m. Real: 4 stories with a glazed second floor.",
+  "grade": 2,
+  "visibility": 0.072,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-63",
+   "today": "1-1014-1"
+  },
+  "gameId": 3845,
+  "address": "672 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 4 high; windows hidden",
+  "footprint": null,
+  "use": "Theater and shops in the 1980s",
+  "front": {
+   "eighthAvenue": "Blank upper wall of fine metal ribbing over a deep theater marquee with chasing lights (1980s)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 63",
+    "date": "1983-88",
+    "shows": "Front, at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering and marquee were there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game 3845 is a brick front with rows of paired windows. Real in the 1980s: a blank covered upper front with no windows.",
+  "grade": 2,
+  "visibility": 0.072,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-1014-64",
+   "today": "1-1014-1"
+  },
+  "gameId": 3845,
+  "address": "670 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 4 high; windowless",
+  "footprint": null,
+  "use": "Theater and shops in the 1980s",
+  "front": {
+   "eighthAvenue": "Plain tan box with no windows above the shops and the end of the marquee (1980s)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01014/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1014 lot 64",
+    "date": "1983-88",
+    "shows": "Front, at an angle",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the covering and marquee were there in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game 3845 is a brick front with rows of paired windows. Real in the 1980s: a blank covered upper front with no windows.",
+  "grade": 2,
+  "visibility": 0.072,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ }
+]
