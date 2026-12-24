@@ -41,10 +41,10 @@ type R = {
   _bindings?: { get(ro: object): { initialized?: boolean }; delete(ro: object): unknown; deleteForRender(ro: object): void };
   _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown; getCacheKey?(scene: unknown, lights: unknown): unknown };
 };
-export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
+export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** meshes someone waits for (engine/nearStreet.ts): was each drawn with every program linked in the last picture it was in? */ track?: Map<object, { frame: number; ok: boolean }> | null; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** live switches for measuring (?budgetfast, ?buildbudget): skip what is complete; check draws at all */ fast: boolean; checks: boolean; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
 
 export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, view?: THREE.Camera, fast = true): BuildBudget {
-  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 }, shown: () => true };
+  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 }, fast, checks: true, shown: () => true };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
   // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
   // builds the shader to find out which, then counts down the uniform group every object in the pass shares, and at zero
@@ -94,6 +94,9 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     });
     return all;
   };
+  const linkedNow = P ? P.isReady.bind(P) : () => true;
+  /** one material of a tracked mesh, met in the picture */
+  const note = (o: object, ok: boolean) => { const s = api.track?.get(o); if (!s) return; s.ok = ok && (s.frame !== frameNo || s.ok); s.frame = frameNo; };
   if (P) {
     const isReady = P.isReady;
     P.isReady = function (ro) {
@@ -114,7 +117,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   let envFrame = -1, envScene: unknown = null, envLights: unknown = null, envKey: unknown = 0;
   /** the lights, fog and environment a shader is built for: the same for a whole render, so asked once */
   const envOf = (scene: unknown, lights: unknown) => { if (envFrame !== frameNo || envScene !== scene || envLights !== lights) { envFrame = frameNo; envScene = scene; envLights = lights; envKey = r._nodes.getCacheKey!(scene, lights); } return envKey; };
-  const quick = fast && typeof r._nodes.getCacheKey === 'function';
+  const quick = typeof r._nodes.getCacheKey === 'function';
   const direct = r._renderObjectDirect;
   const noAfter = THREE_Object3D.prototype.onAfterRender, whole = new WeakSet<object>();
   /** every attribute on the GPU, not only those this pass reads (AttributeType VERTEX 1, INDEX 2) */
@@ -127,10 +130,17 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     if (sent.length) g.addEventListener('dispose', () => { for (const a of sent) if (A.has(a)) A.delete(a); }); // never built: three has no listener of its own yet
   };
   r._renderObjectDirect = function (...a) {
+    if (!api.checks) return direct.apply(r, a);
+    if (!api.track?.has(a[0] as object) || !active || (view && a[3] !== view)) return one(a);
+    // built during this call or before it, and its program linked by the end of it (three draws a linked one at once)
+    const ro = () => r._objects.get(a[0], a[1], a[2], a[3], a[4], r._currentRenderContext, a[6], a[7]) as Drawn, before = r._nodes.get(ro()).nodeBuilderState !== undefined;
+    one(a); note(a[0] as object, before && linkedNow(ro()));
+  };
+  const one = (a: unknown[]) => {
     const o = a[0] as Hooked; args = a;
     if (o.geometry && o.onAfterRender !== noAfter) uploadWhole(o.geometry);
     if (!active) return direct.apply(r, a);
-    const mine = quick ? settled.get(o) : undefined, src = r._currentSourceMaterial ?? null, shadow = !!view && a[3] !== view;
+    const mine = quick && api.fast ? settled.get(o) : undefined, src = r._currentSourceMaterial ?? null, shadow = !!view && a[3] !== view;
     if (mine) for (const q of mine) {
       if (q.ctx !== r._currentRenderContext || q.material !== a[1] || q.source !== src || q.pass !== a[7]) continue;
       if (q.version === (a[1] as THREE.Material).version && q.geometry === o.geometry && (src === null || q.sourceVersion === src.version) && q.receive === o.receiveShadow && q.env === envOf(a[2], a[4]) && !a[6]) { if (shadow && waiting.size > 0 && waiting.has(q.key)) return; return direct.apply(r, a); }
