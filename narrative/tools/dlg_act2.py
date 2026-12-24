@@ -91,14 +91,15 @@ S("dlg.m11_rounds", "M11 o1. Rita's bar, afternoon. Delphine sets out her day.",
   (D, "brisk", "Then we move it today, while he watches the wrong door. Every dollar, counted twice."),
   (RIT, "dry", "Where to? Under the bed? Under my bed?"),
   (D, "brisk", "Boiler room. Marcus's boiler room. Nobody steals from a boiler."),
-  (RIT, "warm", "Collect the Royal first. Tina's always late. Today, be early."))
+  (RIT, "warm", "It's under my bar. Take it. And collect the Royal first. Tina's always late."))
 S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.",
   (TIN, "funny", "Del! Rule twelve: there is no rule twelve. I'm tired of rules."),
   (D, "quiet", "Two weeks behind, Tina. That isn't like you. Look at me."),
   (TIN, "deflecting", "Family stuff. My cousin. Lawyers cost money. I'll catch up."),
   (D, "noticing", "Lonnie's at the window, Tina. Waving like somebody in here owes him."),
   (LON, "smooth", "Del, baby. A bank needs a guard. I'm offering to be the guard."),
-  (D, "cold", "Rule seven: nobody guards my money but me. Excuse me."))
+  (D, "cold", "Rule seven: nobody guards my money but me. Excuse me."),
+  (D, "inner", "Lose him in the crowd at Seventh, then double back. Ray Bauer has an arcade."))
 S("dlg.m11_bauer", "M11 o5. Bauer's office above the arcade. Fluorescent hum. Bauer sweats.",
   (BAU, "nervous", "Del! Ha! Running from Lonnie? Everybody runs from Lonnie. Sit, sit."),
   (BAU, "nervous", "I sell quarters. What people watch for a quarter is between them and God."),
@@ -114,6 +115,8 @@ S("dlg.m11_marcus", "M11 o7. The Arden's boiler room. Marcus holds a lamp while 
   ("char.marcus_teague", "gentle", "That's everybody you trust."),
   (D, "quiet", "Lonnie knew what day we'd move it, Marcus. He heard it from somebody I trust."))
 # ---------------- M12 Lunch Counter
+S("dlg.m12_note", "M12 o0. The Corwin, morning. A note was slid under Teddy's door. His inner voice.",
+  (T, "inner", "'Mercy's lunch counter. Twelve-thirty. Come alone. R.C.' I don't know any R.C."))
 S("dlg.m12_calloway", "M12 o2. Herald Square lunch counter. Calloway two stools from the end, accordion file at her elbow. **Branch A.**",
   (CAL, "crisp", "Mr. Arce. I've watched you walk past my car four times. Tuna or egg salad?"),
   (T, "flat", "You're the woman in the parked car on Fifth."),

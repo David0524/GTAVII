@@ -33,6 +33,7 @@ ROWS = """
 5 o5 | loc.lisle_luncheonette | -
 5 o5d | W 34th St & 6th Ave | -
 5 o7b | loc.hotel_pennsylvania | -
+5 o9 | loc.herald_sq_store | -
 6 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; tina_mercado: slot:tina_table, sit
 6 o3 | loc.hotel_pennsylvania | claudette_bijou: at the staff entrance on W 33rd, stand
 6 o5 | 8th Ave & W 38th St | jimmy_brannock: beside his car at the curb, stand; lonnie_gage: against the car, lean
@@ -60,6 +61,7 @@ ROWS = """
 11 o3 | interior.royal_cafeteria | tina_mercado: slot:tina_mercado, sit; lonnie_gage: at the window, then the table, stand
 11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand
 11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
+12 o0 | loc.corwin_hotel | -
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
 12 o3b | interior.herald_lunch_counter | -
 12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand
@@ -170,7 +172,8 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 
 
 # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
-EXTRA = {(18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}}}
+EXTRA = {(18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
+         (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
 
 
 def placed(people, lines, w, errs):

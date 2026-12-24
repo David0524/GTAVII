@@ -12,10 +12,10 @@ ev_stoop_opera: stoop_wife stoop_husband stoop_wife all all
 m02_notice: teddy all all bernard odessa bernard teddy
 m02_prentiss: all vic teddy all vic odessa vic vic teddy
 m04_baek_envelope: jung hector hector hector teddy hector teddy
-m04_brawl_after: teddy teddy jung teddy
+m04_brawl_after: teddy teddy jung teddy teddy
 m04_feld: teddy sam teddy teddy teddy dwayne teddy
 m06_payout_table: delphine all all delphine tina delphine tina
-m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine
+m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine delphine
 m07_dinner_sideways: teddy teddy carmen all teddy carmen all
 m07_notices: teddy teddy teddy vic teddy
 m08_rita: delphine rita rita jimmy delphine jimmy delphine delphine
@@ -23,7 +23,7 @@ m08_spotted: delphine jimmy self delphine
 m09_ambush: self self all teddy delphine
 m09_earl: teddy teddy earl teddy teddy teddy
 m10_baek: teddy teddy teddy jung teddy teddy
-m11_tina: delphine tina delphine tina delphine lonnie
+m11_tina: delphine tina delphine tina delphine lonnie self
 m16_baeks: nick nick jung nick jung jung jung nick jung
 m16_lisle: nick nick howard nick nick self
 m18_count: nick nick nick yiannis nick

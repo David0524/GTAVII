@@ -1,0 +1,12 @@
+{
+  "id": "dlg.m05_close",
+  "context": "M5 o9. Herald Square, the driver shaken off. Teddy's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "The Dispatch gets Lisle. Carl's picture stays in my pocket. For now."
+    }
+  ]
+}
