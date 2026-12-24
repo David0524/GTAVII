@@ -59,6 +59,11 @@ Object.assign(SPOTS, {
   eve_lit_1910: { label: 'the Flatiron from Fifth Ave, its sunlit side, 19:10', at: [-31, 1.65, -92], to: [2, 26, 0], time: '19:10', weather: 'clear' },
   eve_lit_1945: { label: 'the Flatiron from Fifth Ave, its sunlit side, 19:45', at: [-31, 1.65, -92], to: [2, 26, 0], time: '19:45', weather: 'clear' },
   eve_lit_2015: { label: 'the Flatiron from Fifth Ave, its sunlit side, 20:15', at: [-31, 1.65, -92], to: [2, 26, 0], time: '20:15', weather: 'clear' },
+  // one clear afternoon in three places: what makes it look dusty
+  dust_mcalpin: { label: 'Hotel McAlpin across Herald Square, 17:00', at: [-346, 1.65, -884], to: [-287, 34, -848], time: '17:00', weather: 'clear' },
+  dust_mcalpin2: { label: 'Hotel McAlpin from W 34th St, 17:00', at: [-334, 1.65, -900], to: [-285, 34, -850], time: '17:00', weather: 'clear' },
+  dust_flatiron: { label: 'the Flatiron from Fifth Ave, 17:00', at: [-31, 1.65, -92], to: [2, 26, 0], time: '17:00', weather: 'clear' },
+  dust_23rd: { label: 'W 23rd St, looking west, 17:00', at: [-29, 1.65, -42], to: [-75, 4, -31], time: '17:00', weather: 'clear' },
   eve_west: { label: 'W 23rd St into the low sun, 19:10', at: [-29, 1.65, -42.4], to: [-75, 3.4, -33], time: '19:10', weather: 'clear' },
   eve_east: { label: 'W 23rd St, away from the low sun, 19:10', at: [-75, 1.65, -42.4], to: [-20, 5, -36], time: '19:10', weather: 'clear' },
   dusk_fifth: { label: 'Fifth Ave, looking south, 20:28', at: [-29, 1.65, -100], to: [-20, 1, -60], time: '20:28', weather: 'clear' },
@@ -75,7 +80,7 @@ Object.assign(SPOTS, {
   best_dusk: { label: 'Fifth and 23rd at dusk, wet', at: [28, 1.65, -60], to: [6, 13, 0], time: '20:45', weather: 'rain' },
   best_shops_night: { label: 'neon on W 23rd St', at: [-88, 1.65, -41.8], to: [-108, 2.6, -45], time: '22:00', weather: 'clear' },
 });
-const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', 'dusk_fifth', 'dusk_23rd', 'skin_shade', 'skin_sun', ...Object.keys(SPOTS).filter((n) => /^(best|eve)_/.test(n))]);
+const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', 'dusk_fifth', 'dusk_23rd', 'skin_shade', 'skin_sun', ...Object.keys(SPOTS).filter((n) => /^(best|eve|dust)_/.test(n))]);
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu, [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
 const [pk, pn] = (opt.part ?? '1/1').split('/').map(Number);
@@ -157,6 +162,12 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
   fs.writeFileSync(f.replace('.png', '.json'), JSON.stringify({ name: n, label: SPOTS[n].label, tier: TIER, backend: GPU ? 'webgpu' : 'webgl2', settled: ok && ok2, at, ...info, gpu, log: bad.slice(0, 12) }, null, 1));
   say(`${n}${tag}${ok && ok2 ? '' : ' NOT SETTLED'} ${((Date.now() - t) / 1000).toFixed(0)} s, ${info.draws} draws, ${(info.tris / 1e6).toFixed(2)}M tris${gpu ? ` gpu ${JSON.stringify(gpu)}` : ''}${bad.length ? ` | ${bad[0].slice(0, 160)}` : ''}`);
 } catch (e) { failed = 1; say(`${n} FAILED ${(e as Error).message.slice(0, 300)}`); } };
+/** one frozen view, several settings: place and settle once, then a picture after each switch (name -> script to run) */
+const snap = async (n: string, tags: Record<string, string>) => {
+  await place(n); await frames(8); await settle(150_000); await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(3); await settle(60_000);
+  for (const [tag, js] of Object.entries(tags)) { await page.evaluate(js); await frames(3); await page.screenshot({ path: path.join(OUT, `${n}.${tag}.png`) }); say(`${n}.${tag}`); }
+  await page.setViewportSize(SMALL);
+};
 try {
   const s = SPOTS[names[0]], q = new URLSearchParams({ quality: TIER, look: 'hdr', gi: '1', clouds: 'clear' /* a cloud's shadow drifts with real time */, fresh: '1', title: '0', hud: '0', minimap: '0', sound: '0', seed: '1974', autoq: '0', adaptive: '0', warm: '0', timescale: '0', time: s.time, weather: s.weather, cam: `${s.at[0]},2,${s.at[2]},0,0`, ...(GPU ? {} : { webgl: '1' }), ...(TIER === 'ultra' && !GPU ? { ultrapost: '1' } : {}), ...Object.fromEntries(new URLSearchParams(opt.q ?? '')) });
   await page.goto(`http://localhost:${(srv.address() as { port: number }).port}/?${q}`);
@@ -170,7 +181,7 @@ try {
     const jobs = fs.existsSync(opt.live) ? fs.readFileSync(opt.live, 'utf8').split('\n').filter(Boolean) : [];
     if (done >= jobs.length) { await new Promise((r) => setTimeout(r, 300)); continue; }
     const j = JSON.parse(jobs[done++]); if (j.quit) break;
-    try { if (j.eval) say(`eval: ${JSON.stringify(await page.evaluate(j.eval))}`); if (j.only) await shoot(j.only, j.tag ?? ''); } catch (e) { say(`job failed: ${String(e).slice(0, 300)}`); }
+    try { if (j.eval) say(`eval: ${JSON.stringify(await page.evaluate(j.eval))}`); if (j.only) await shoot(j.only, j.tag ?? ''); if (j.snap) await snap(j.snap, j.tags); } catch (e) { say(`job failed: ${String(e).slice(0, 300)}`); }
     say(`job ${done} done`);
   }
 } catch (e) { failed = 1; say(`FAILED ${(e as Error).message.slice(0, 600)}`); for (const l of log.slice(0, 10)) say(`  ${l}`); }
