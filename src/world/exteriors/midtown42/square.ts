@@ -47,6 +47,7 @@ function picture(k: Kit, pic: Pic, x: number, y: number, u: number, d: number, l
   else if (pic === 'cap') { F(Array.from({ length: 42 }, (_, i): P2 => { const h = (i / 42) * 2 * Math.PI, r = i % 2 ? 0.86 : 0.98; return [r * Math.cos(h), r * Math.sin(h)]; }), RED); F(oval(0, 0, 0.72, 0.72, n), CREAM, 0.01); F([[-0.7, -0.12], [-0.25, 0.12], [0.25, -0.1], [0.7, 0.12], [0.62, -0.32], [0.2, -0.45], [-0.25, -0.22], [-0.62, -0.36]], RED, 0.02); }
   else { F([[-0.42, -1], [0.42, -1], [0.44, 0.15], [0.16, 0.45], [0.14, 0.95], [-0.14, 0.95], [-0.16, 0.45], [-0.44, 0.15]], [0.3, 0.12, 0.02]); F(box(0, -0.42, 0.38, 0.34), CREAM, 0.01); F(box(0, -0.42, 0.28, 0.07), RED, 0.02); }
 }
+const dim = (j: number) => 0.42 + 0.58 * (j / 3) ** 1.5;
 /** a small line that would have to be squeezed goes on two or three lines, as even as its words allow */
 function broken(l: string, room: number): string[] {
   const n = Math.min(3, Math.ceil(strokeWidth(l, 0.95) / (room * 1.15))); if (n < 2) return [l]; const o: string[] = [], q = l.split(' '), size = l.length / n; let c = '';
@@ -54,7 +55,7 @@ function broken(l: string, room: number): string[] {
 }
 /** a board of painted sheet metal on the wall: the picture at one end, the lines beside it, lamps on arms over the top */
 function poster(k: Kit, I: Extract<Item, { t: 'board' }>, lod: Lod) {
-  const [a, e] = I.s, [y0, y1] = I.y, d = I.d ?? 0.55, H = y1 - y0, L = e - a; paint(IRON, 1); k.box(R, a - 0.12, e + 0.12, y0 - 0.12, y1 + 0.12, 0.02, d, [], 1, 0.7); k.uvMap = () => [0, 0]; paint(I.field, 1); k.wall(G, a, e, y0, y1, d + 0.02);
+  const [a, e] = I.s, [y0, y1] = I.y, d = I.d ?? 0.55, H = y1 - y0, L = e - a; paint(IRON, 1); k.box(R, a - 0.12, e + 0.12, y0 - 0.12, y1 + 0.12, 0.02, d, [], 1, 0.7); k.uvMap = () => [0, 0]; paint(I.field, 1); for (let j = 0; j < 3; j++) k.wall(G, a, e, y0 + (j * H) / 3, y0 + ((j + 1) * H) / 3, d + 0.02, [dim(j), dim(j), dim(j + 1), dim(j + 1)]); // (lamps over the top: the foot of the board stays dim)
   const tall = H > L * 0.95, side = I.pic ? (tall ? 0 : Math.min(H * 0.96, L * 0.44)) : 0, pics = I.pic ? (tall ? H * 0.52 : 0) : 0, left = Math.round(a * 7) % 2 === 0; if (I.pic) picture(k, I.pic, tall ? (a + e) / 2 : left ? a + side / 2 + 0.15 : e - side / 2 - 0.15, tall ? y0 + pics / 2 + 0.2 : (y0 + y1) / 2, tall ? Math.min(pics, L) * 0.46 : side * 0.46, d + 0.03, lod);
   const x0 = a + (left ? side : 0) + 0.3, x1 = e - (left ? 0 : side) - 0.3, lines = I.lines.flatMap((l, i) => (i ? broken(l, x1 - x0) : [l])), yb = y0 + pics + 0.25, room = y1 - 0.25 - yb, w = lines.map((_, i) => (i ? 0.62 : 1)), sum = w.reduce((n, q) => n + q, 0); let y = y1 - 0.25;
   lines.forEach((l, i) => { const h = (room * w[i]) / sum, lh = Math.min(h * 0.74, i ? 1.3 : 3.4); y -= h; if (lod === 2 && lh < 0.7) { paint(i ? I.ink2 ?? I.ink : I.ink, 0.8); k.wall(G, x0 + 0.3, x1 - 0.3, y + h * 0.4, y + h * 0.6, d + 0.04); return; } words(k, l, (x0 + x1) / 2, y + (h - lh) / 2, lh, x1 - x0, i ? I.ink2 ?? I.ink : I.ink, i ? 0.15 : 0.2, d + 0.04); }); k.uvMap = null;
