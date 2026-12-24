@@ -82,7 +82,7 @@ Object.assign(SPOTS, {
 });
 const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', 'dusk_fifth', 'dusk_23rd', 'skin_shade', 'skin_sun', ...Object.keys(SPOTS).filter((n) => /^(best|eve|dust)_/.test(n))]);
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
-const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu, [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
+const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu; let [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
 const [pk, pn] = (opt.part ?? '1/1').split('/').map(Number);
 // spots of one hour and weather together: the sky and the light change least often
 const stateOf = (n: string) => `${SPOTS[n].time} ${SPOTS[n].weather}`;
@@ -180,7 +180,7 @@ try {
   if (opt.live) for (let done = 0; ;) {
     const jobs = fs.existsSync(opt.live) ? fs.readFileSync(opt.live, 'utf8').split('\n').filter(Boolean) : [];
     if (done >= jobs.length) { await new Promise((r) => setTimeout(r, 300)); continue; }
-    const j = JSON.parse(jobs[done++]); if (j.quit) break;
+    const j = JSON.parse(jobs[done++]); if (j.quit) break; if (j.size) [W, H] = j.size.split('x').map(Number); if (j.spots) Object.assign(SPOTS, j.spots);
     try { if (j.eval) say(`eval: ${JSON.stringify(await page.evaluate(j.eval))}`); if (j.only) await shoot(j.only, j.tag ?? ''); if (j.snap) await snap(j.snap, j.tags); } catch (e) { say(`job failed: ${String(e).slice(0, 300)}`); }
     say(`job ${done} done`);
   }
