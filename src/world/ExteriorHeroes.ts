@@ -94,7 +94,7 @@ const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchPar
   /** past this even the simple fire escapes cast nothing: a rail's shadow at that distance is less than a texel of the shadow map (99 houses' escapes were half of all casters) */
   IRON_END = 110, IRON_BACK = 100;
 /** a caster whose parts (houses) come and go with the distance: index runs [start, count, x0, x1, z0, z1] */
-interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, or the others */ want: 'near' | 'far' }
+interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, the others, or (split layers) every part within reach */ want: 'near' | 'far' | 'reach' }
 
 const AWAY = typeof location === 'undefined' || new URLSearchParams(location.search).get('heroaway') !== '0'; // (?heroaway=0: A/B)
 const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(location.search).get('herobehind') === '1';
@@ -468,7 +468,8 @@ export class ExteriorHeroes {
       const m = this.caster(a, k === 'near' ? [NEAR_LAYER] : k === 'iron' ? [FAR_LAYER] : [NEAR_LAYER, FAR_LAYER]); group.add(m);
       // (with one layer for every cascade a house casts either its real ironwork or the simple one. The stand-in always casts: without it the sun came
       // through every window of the houses within 26 m)
-      if (a.parts && (k === 'near' || (k === 'iron' && NEAR_LAYER === undefined))) byPart.push(this.byPart(m, a, k === 'near' ? 'near' : 'far'));
+      // (with engine's split layers the simple ironwork also stays while its house is near, for the farther cascades; past IRON_END it goes all the same)
+      if (a.parts && k !== 'stand') byPart.push(this.byPart(m, a, k === 'near' ? 'near' : NEAR_LAYER === undefined ? 'far' : 'reach'));
     }
     return { group, byPart };
   }
@@ -481,7 +482,7 @@ export class ExteriorHeroes {
     }
     if (!moved) return;
     const ix = c.mesh.geometry.index!, out = ix.array as Uint32Array; let k = 0;
-    for (let i = 0; i < n; i++) if (c.on[i] === (c.want === 'near' ? 1 : 0)) { out.set(c.full.subarray(P[i * 6], P[i * 6] + P[i * 6 + 1]), k); k += P[i * 6 + 1]; }
+    for (let i = 0; i < n; i++) if (c.want === 'reach' ? c.on[i] !== 2 : c.on[i] === (c.want === 'near' ? 1 : 0)) { out.set(c.full.subarray(P[i * 6], P[i * 6] + P[i * 6 + 1]), k); k += P[i * 6 + 1]; }
     ix.needsUpdate = true; c.mesh.geometry.setDrawRange(0, k); c.mesh.visible = k > 0;
   }
 
