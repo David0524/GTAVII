@@ -11,7 +11,7 @@ import { letters, lettersWidth } from '../props';
 import { archRing, begin, paint, storey, type Group } from './mercys';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
-interface C { k: Kit; L: number; H: number; lod: Lod; t: FacadeTools; i: number; rnd: () => number }
+export interface C { k: Kit; L: number; H: number; lod: Lod; t: FacadeTools; i: number; rnd: () => number }
 export interface Real {
   /** reflectance seen from far away; the far version's window rows and columns (none: a blank wall) */
   far: (i: number) => { c: V3; rows?: number; cols?: number; y0?: number; y1?: number };
@@ -27,16 +27,22 @@ export interface Real {
   tint?: BuildingSpec['tint'];
   /** a second house on the same lot of the map, with its own height over the shops */
   also?: Real; h?: number; lots?: BuildingSpec['lots'];
+  /** the building is lower than the map has it: its own sides and back, from the ground, and the map's shell cut away */
+  box?: { x0: number; x1: number; z0: number; z1: number; street: 'n' | 's' | 'w' }; cut?: BuildingSpec['cut'];
 }
 const PLAIN = { h: 0.3, proj: 0.1, frieze: 'brick_paint', corbel: 'brick_paint', cap: 'paint' } as BuildingSpec['cornice'];
 /** true reflectances on the shared sets */
 const over = (b: V3) => (r: number, g: number, l: number): V3 => [r / b[0], g / b[1], l / b[2]];
-const onPaint = over([0.095, 0.105, 0.08]), onStone = over([0.53, 0.49, 0.42]), onBuff = over([0.58, 0.54, 0.457]);
-const METAL: V3 = [0.5, 0.49, 0.46];
+export const onPaint = over([0.095, 0.105, 0.08]), onStone = over([0.53, 0.49, 0.42]), onBuff = over([0.58, 0.54, 0.457]);
+export const METAL: V3 = [0.5, 0.49, 0.46];
 
+/** the three walls of a plain block that no street sees */
+export function sides({ x0, x1, z0, z1, street }: NonNullable<Real['box']>): NonNullable<BuildingSpec['lots']> {
+  const w: Record<string, [P2, P2]> = { s: [[x0, z1], [x1, z1]], e: [[x1, z1], [x1, z0]], n: [[x1, z0], [x0, z0]], w: [[x0, z0], [x0, z1]] }; return Object.entries(w).filter(([q]) => q !== street).map(([, [a, b]]) => ({ a, b, from: 0 }));
+}
 /** a row front as two parts: its shop floor as it was (interiors' rooms stand behind it), and everything over it from the photograph */
 export function split(s: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[] {
-  const ground = s.floors[0].kind === 'shop', lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = s.lots ?? [];
+  const ground = s.floors[0].kind === 'shop', lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? sides(d.box) : s.lots ?? [];
   const upFaces = d.faces ?? s.faces.filter((f) => f.kind === 'street').map((f) => ({ a: f.a, b: f.b }));
   const up: BuildingSpec = { ...s, id: ground ? s.id + suffix : s.id, lift: lift0 + sh, floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, piers: undefined, roof: undefined, blades: [], tint: { ...s.tint, ...d.tint },
     lots: d.lots ?? lots.filter((w) => !w.fill).map((w) => ({ ...w, from: Math.max(0, w.from - sh) })), faces: upFaces.map((f) => ({ a: f.a, b: f.b, kind: 'street' as const })), ownFar: true,
@@ -52,33 +58,34 @@ export function split(s: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[] 
     proxy: (k, oy, t) => { upFaces.forEach((f) => { const { fr, L } = t.frameFor(f.a, f.b, oy), h = H; k.f = fr; k.wall('shadow', 0, L, -0.4, h, -0.3); if (d.out) k.box('shadow', 0, L, h - 0.7, h - 0.1, -0.35, d.out - 0.06, ['back']); }); for (const r of d.roofs ?? []) k.worldPoly('shadow', r.r.map(([x, z]) => [x, oy + r.h - 0.4, z] as V3), [0, 1, 0]); } };
   if (!ground) return [up]; if (suffix !== '_up') return [up];
   const base: BuildingSpec = { ...s, floors: [s.floors[0]], cornice: PLAIN, crown: 'corbel', roofH: sh, piers: undefined, roof: undefined, lots: lots.filter((w) => w.fill || w.from < sh - 0.7), faces: [...s.faces.map((f) => ({ ...f, fireEscape: undefined })), ...(d.shops ?? [])] };
+  if (d.cut) base.cut = d.cut;
   return [base, up, ...(d.also ? split(s, d.also, '_low') : [])];
 }
 
 // ---------------------------------------------------------------- what the fronts share
-const at = (L: number, n: number, m = 0.4) => Array.from({ length: n }, (_, i) => m + ((i + 0.5) * (L - 2 * m)) / n);
+export const at = (L: number, n: number, m = 0.4) => Array.from({ length: n }, (_, i) => m + ((i + 0.5) * (L - 2 * m)) / n);
 /** the wall's top: a coping, turned down behind */
-const coping = ({ k, L, H }: C, c: V3 = [0.5, 0.48, 0.45]) => { paint(c, 1); k.box('stone', 0, L, H - 0.02, H + 0.2, -0.4, 0.06, ['bottom'], 1, 0.7); };
+export const coping = ({ k, L, H }: C, c: V3 = [0.5, 0.48, 0.45]) => { paint(c, 1); k.box('stone', 0, L, H - 0.02, H + 0.2, -0.4, 0.06, ['bottom'], 1, 0.7); };
 /** a pressed-metal cornice on brackets, its underside in deep soot */
-function bracketed(c: C, h: number, proj: number, col: V3, step = 0.95) {
+export function bracketed(c: C, h: number, proj: number, col: V3, step = 0.95) {
   const { k, L, H, lod } = c, y = H - h; paint(col, 1); k.wall('paint', 0, L, y, H, 0.02); k.box('paint', 0, L, y, y + 0.14, 0, 0.12, ['back'], 1, 0.6);
   if (lod < 2) { const n = Math.max(2, Math.round(L / step)); for (let i = 0; i <= n; i++) { const s = 0.12 + (i * (L - 0.24)) / n; k.box('paint', s - 0.09, s + 0.09, y + 0.16, H - 0.28, 0.02, proj * 0.8, ['back', 'top'], 0.9, 0.4); } }
   k.box('paint', 0, L, H - 0.28, H - 0.02, 0, proj, ['back'], 1, 0.3); k.box('paint', 0, L, H - 0.02, H + 0.12, -0.4, proj + 0.08, ['bottom'], 1, 0.6);
 }
 /** a segmental window head standing out of the wall */
-function segment({ k, lod }: C, m: MatKey, g: Group, th: number, proj: number) {
+export function segment({ k, lod }: C, m: MatKey, g: Group, th: number, proj: number) {
   if (lod === 2) return; const N = lod ? 4 : 7, r = 0.17, w = g.w / 2 + 0.12, a: V3[] = [], b: V3[] = [], u: V3[] = [];
   for (let i = 0; i <= N; i++) { const q = -1 + (2 * i) / N, y = g.y1 + 0.02 + r * (1 - q * q); a.push([g.c + q * w, y - (Math.abs(q) > 0.98 ? 0.16 : 0), proj]); b.push([g.c + q * w, y + th, proj]); u.push([g.c + q * w, y + th, 0]); }
   k.strip(m, a, b); k.strip(m, u, b, true); k.wall(m, g.c - w, g.c + w, g.y1, g.y1 + 0.06, 0.012);
 }
 /** glass from pier to pier, `n` lights with thin bars, in front of the wall's own line (nothing to cut) */
-function lights({ k, t, lod, rnd }: C, s0: number, s1: number, y0: number, y1: number, n: number, d: number, bar: V3, lit = 0.22, transom = 0) {
+export function lights({ k, t, lod, rnd }: C, s0: number, s1: number, y0: number, y1: number, n: number, d: number, bar: V3, lit = 0.22, transom = 0) {
   const w = (s1 - s0) / n; for (let i = 0; i < n; i++) { const a = s0 + i * w, m = a + w / 2; k.rgb = t.glassRGB(rnd() < lit, rnd(), w / 2, rnd() < 0.4 ? (y1 - y0) * (0.3 + rnd() * 0.6) : 99, y1 - y0); k.uvMap = (s, y) => [s - m, y - y0]; k.wall('glass', a, a + w, y0, y1, d); k.rgb = null; k.uvMap = null; }
   if (lod === 2) return; paint(bar, 0.9); for (let i = 0; i <= n; i++) k.box('paint', Math.max(s0, s0 + i * w - 0.045), Math.min(s1, s0 + i * w + 0.045), y0, y1, d, d + 0.06, ['back', 'top', 'bottom']); if (transom) k.box('paint', s0, s1, transom - 0.04, transom + 0.04, d, d + 0.06, ['back', 'left', 'right']);
 }
 /** plain square windows in a painted wall */
-const sq = (cs: number[], w: number, y0: number, y1: number): Group[] => cs.map((c) => ({ c, w, n: 1, y0, y1 }));
-const streaks = ({ k, L, lod, rnd }: C, top: number, len: number, d: number) => { if (lod === 2) return; for (let s = 0; s < L - 0.5; s += 2.2) { const b = Math.min(L, s + 2.2), a = s; k.rgb = [0.25 + rnd() * 0.4, b - a, rnd()]; k.uvMap = (q, y) => [(q - a) / (b - a), (top - y) / len]; k.wall('streak', a, b, top - len, top, d); k.rgb = null; k.uvMap = null; } };
+export const sq = (cs: number[], w: number, y0: number, y1: number): Group[] => cs.map((c) => ({ c, w, n: 1, y0, y1 }));
+export const streaks = ({ k, L, lod, rnd }: C, top: number, len: number, d: number) => { if (lod === 2) return; for (let s = 0; s < L - 0.5; s += 2.2) { const b = Math.min(L, s + 2.2), a = s; k.rgb = [0.25 + rnd() * 0.4, b - a, rnd()]; k.uvMap = (q, y) => [(q - a) / (b - a), (top - y) / len]; k.wall('streak', a, b, top - len, top, d); k.rgb = null; k.uvMap = null; } };
 
 // ---------------------------------------------------------------- the fronts
 /** No. 128 (lot 61, and the ghost letters still there today): a shoe shop's windowless Art Deco front, pale square panels, tall thin capitals, three studs */

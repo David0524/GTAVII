@@ -4,6 +4,8 @@ import type { BuildingSpec, FaceSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { massWalls, type Mass } from '../mass';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
+import { NORTH34 } from './north34';
+import { split } from './real34';
 import { BACK_112, NELSON, NEW_YORKER, TERMINAL, W33_130, type TowerPart } from './towerParts';
 import { STEPS } from './w34';
 import { WEST_FRONTS } from './westFronts';
@@ -46,5 +48,5 @@ const towers = [
   tower({ id: 'terminal', name: 'Pennsylvania Terminal Building', address: '393 Seventh Avenue', parts: TERMINAL, gameId: 5163, storey: 3.85, bay: 3.05, wall: 'terracotta_buff', tint: [0.66, 0.62, 0.55], seed: 393, fronts: [
     [-544.1, -734.84, -584.72, -734.81, [[13.76, 1.6, 13], [37.19, 0.95, 4], [27.84, 0.95, 16], [23.48, 0.95, 1], [4.2, 0.95, 10]]], [-584.72, -734.81, -584.49, -678.76, [[28, 1.6, 13]]], [-584.49, -678.76, -544.1, -678.93, []]] }),
 ];
-export const WEST: Record<string, BuildingSpec> = Object.fromEntries([...rows, ...towers.flat()].map((s) => [s.id, s]));
-export const WEST_GROUPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.map((id) => `row${id}`).filter((id) => WEST[id])])), ...Object.fromEntries(towers.map(([a, b]) => [a.id, [a.id, b.id]])) };
+export const WEST: Record<string, BuildingSpec> = Object.fromEntries([...rows.flatMap((r) => (NORTH34[r.gameId!] ? split(r, NORTH34[r.gameId!]) : [r])), ...towers.flat()].map((s) => [s.id, s]));
+export const WEST_GROUPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(ROW).map(([k, ids]) => [k, ids.flatMap((id) => [`row${id}`, `row${id}_up`, `row${id}_low`]).filter((id) => WEST[id])])), ...Object.fromEntries(towers.map(([a, b]) => [a.id, [a.id, b.id]])) };

@@ -1,0 +1,124 @@
+/**
+ * W 34th St's north side from Seventh to Eighth, after the city's tax photographs of block 784 (1983 to 1988; docs/refs/exteriors.md) and building research 2's
+ * records. Five of the map's buildings here are tall boxes invented for lots that are empty today: they come down to the low houses that stood there.
+ * As in real34.ts: shape, storeys, bays and wall from the picture, no shop names; GUESS marks what no picture settles for 1974.
+ */
+import type { MatKey } from '../kit';
+import { GLYPHS_SLAB } from '../glyphsSlab';
+import { letters, lettersWidth } from '../props';
+import { archRing, paint, storey, type Group } from './mercys';
+import { at, bracketed, coping, lights, METAL, onPaint, onStone, segment, sq, streaks, type Real } from './real34';
+
+type P2 = [number, number]; type V3 = [number, number, number];
+const BP: MatKey = 'brick_paint', LS: MatKey = 'limestone_smooth';
+const rect = (x0: number, x1: number, z0: number, z1: number): P2[] => [[x0, z1], [x1, z1], [x1, z0], [x0, z0]];
+const ring = (x0: number, x1: number, z0: number, z1: number) => rect(x0, x1, z0, z1).flat();
+
+/** Nos. 261-263 (lot 8) and 265 (lot 7): two-storey stores, the upper floor a blank panel. The panels may be later than 1974: GUESS; the letters are trade words */
+const panel = (col: V3, word: string, ink: V3, box: NonNullable<Real['box']>, h: number, cutH: number, faces: Real['faces'], own: P2[]): Real => ({ h, faces, box, cut: { h: cutH, ring: own.flat() }, roofs: [{ r: own, h }], far: () => ({ c: col }), draw: (c) => {
+  const { k, L, H, lod } = c; paint(col, 0.96); k.wall('paint', 0, L, 0, H, 0, [0.88, 0.88, 1, 1]);
+  if (lod < 2) { paint([col[0] * 0.55, col[1] * 0.55, col[2] * 0.55], 1); const n = Math.max(3, Math.round(L / 1.2)); for (let i = 1; i < n; i++) k.wall('paint', (i * L) / n - 0.01, (i * L) / n + 0.01, 1.1, H - 0.1, 0.004); streaks(c, H - 0.1, 2.2, 0.008); }
+  paint([0.08, 0.08, 0.08], 1); k.box('paint', 0, L, H - 0.14, H + 0.1, -0.3, 0.12, ['bottom'], 1, 0.6); for (const s of [0, L - 0.1]) k.box('paint', s, s + 0.1, 0, H - 0.14, 0, 0.1, ['back', 'top'], 1, 0.7);
+  if (L < 5) return; const h = Math.min(1.15, (1.15 * (L - 1.6)) / lettersWidth(word, 1.15, 0.12, GLYPHS_SLAB)); paint(ink, 1); letters(k, 'roofkit', word, L / 2, 1.35, 0.03, h, 0.16, lod ? 2 : 0, 0.12, GLYPHS_SLAB);
+} });
+
+/** Nos. 255-257 (lot 12): two old lofts: a white one of six storeys, one long window group a floor; a tan one of four, three windows a floor over a glazed second floor */
+const HW = 17.3, HT = 11.0, MID = -797.0;
+const tan257: Real = { h: HT, faces: [{ a: [MID, -922.07], b: [-784.87, -922.07] }], lots: [{ a: [-784.87, -922.07], b: [-784.87, -952.16], from: 0 }, { a: [-784.87, -952.16], b: [MID, -952.16], from: 0 }], roofs: [{ r: rect(MID, -784.87, -952.16, -922.07), h: HT }],
+  far: () => ({ c: [0.4, 0.34, 0.23], rows: 2, cols: 3, y0: 3.4, y1: 9.4 }), draw: (c) => {
+    const { k, L, H, lod } = c, W = onPaint(0.42, 0.355, 0.24), cs = at(L, 3, 1.1); paint(W, 0.95); storey(BP, L, 0, 3.4, [{ c: L / 2, w: L - 1.0, n: 5, y0: 1.05, y1: 2.95 }], 0.2, { lit: 0.4, mull: 'paint' });
+    for (const f of [0, 1]) { const y = 3.4 + f * 3.1; storey(BP, L, y, f ? H : y + 3.1, sq(cs, 1.35, y + 0.6, y + 2.55), 0.2, { lit: 0.25, blinds: 0.6, sill: 'stone' }); paint(W, 0.95); }
+    if (lod < 2) { paint(W, 1); k.box(BP, 0, L, H - 1.15, H - 0.95, 0, 0.12, ['back'], 1, 0.4); k.box(BP, 0, L, 3.2, 3.4, 0, 0.1, ['back'], 1, 0.4); } streaks(c, H - 0.1, 1.5, 0.012); coping(c, W);
+  } };
+const white255: Real = { h: HW, also: tan257, faces: [{ a: [-809.2, -922.07], b: [MID, -922.07] }], box: { x0: -809.2, x1: MID, z0: -952.16, z1: -922.07, street: 's' }, cut: { h: 41, ring: ring(-809.2, -784.87, -952.16, -922.07) }, roofs: [{ r: rect(-809.2, MID, -952.16, -922.07), h: HW }],
+  far: () => ({ c: [0.5, 0.49, 0.45], rows: 5, cols: 4, y1: 16.3 }), draw: (c) => {
+    const { k, L, H, lod } = c, W = onPaint(0.53, 0.515, 0.47), h = (H - 0.9) / 5; for (let f = 0; f < 5; f++) { const y = f * h; paint(W, 0.96); storey(BP, L, y, f === 4 ? H : y + h, [{ c: L / 2, w: f ? 7.2 : 8.6, n: f ? 6 : 4, y0: y + (f ? 0.95 : 1.15), y1: y + h - 0.45 }], 0.2, { lit: 0.3, blinds: 0.35, mull: 'paint', sill: 'stone' }); }
+    if (lod < 2) { paint(W, 1); k.box(BP, 0, L, H - 0.6, H - 0.45, 0, 0.09, ['back'], 1, 0.5); } streaks(c, H, 2, 0.012); coping(c, W);
+  } };
+
+/** No. 249 (lot 15): a gray seven-storey loft, three broad window groups a floor between slim piers, a plain top under a small cornice */
+const loft249: Real = { out: 0.4, far: () => ({ c: [0.3, 0.3, 0.27], rows: 6, cols: 3, y1: 19 }), draw: (c) => {
+  const { k, L, H, lod } = c, W = onPaint(0.31, 0.305, 0.27), top = H - 1.0, h = top / 6, n = 3, e = 0.35, b = (L - 2 * e) / n;
+  for (let f = 0; f < 6; f++) { const y = f * h; paint(W, 0.93); storey(BP, L, y, y + h, Array.from({ length: n }, (_, i): Group => ({ c: e + (i + 0.5) * b, w: b - 0.24, n: 2, y0: y + (f ? 0.85 : 1.1), y1: y + h - 0.35 })), 0.22, { lit: 0.3, blinds: 0.4, mull: 'paint' }); if (lod < 2) { paint(W, 1); k.box(BP, e, L - e, y + 0.66, y + 0.85, 0, 0.14, ['back'], 1, 0.4); } }
+  if (lod < 2) for (let i = 0; i <= n; i++) { const s = i === 0 ? 0.175 : i === n ? L - 0.175 : e + i * b, w = i % n ? 0.09 : 0.17; paint(W, 1); k.box(BP, s - w, s + w, 0, top, 0, 0.17, ['back', 'top', 'bottom'], 1, 0.8); } bracketed(c, 1.0, 0.4, [0.26, 0.255, 0.23], 0.7);
+} };
+
+/** Nos. 245-247 (lot 17): three storeys: on the left a flat tan front with a dark strip of windows, on the right a stone-colored one with a stepped gable */
+const low245: Real = { h: 7.6, faces: [{ a: [-777.53, -922.11], b: [-763.62, -922.11] }], box: { x0: -777.53, x1: -763.62, z0: -952.21, z1: -922.11, street: 's' }, cut: { h: 34, ring: ring(-777.53, -763.6, -952.21, -922.11).map((v, i) => (i % 2 ? v : v > -764 ? -763.7 : v)) }, roofs: [{ r: rect(-777.53, -763.62, -952.21, -922.11), h: 7.6 }],
+  far: () => ({ c: [0.35, 0.31, 0.23], rows: 2, cols: 4, y1: 6.6 }), draw: (c) => {
+    const { k, L, H, lod } = c, m = L * 0.52, W = onPaint(0.38, 0.32, 0.22), G = onStone(0.36, 0.33, 0.26);
+    paint(W, 0.95); storey(BP, m, 0, H, [{ c: m / 2, w: m - 1.2, n: 4, y0: 4.35, y1: 6.2 }], 0.15, { lit: 0.35, mull: 'paint' }); if (lod < 2) { paint(onPaint(0.3, 0.26, 0.19), 1); k.box(BP, 0.6, m - 0.6, 1.4, 3.6, 0, 0.06, ['back'], 1, 0.8); }
+    paint(G, 0.95); storey(LS, L, 0, 3.7, [{ c: (m + L) / 2, w: 3.9, n: 2, y0: 1.2, y1: 3.0 }], 0.18, { lit: 0.35, mull: 'paint', sill: 'stone' }, 0, m); storey(LS, L, 3.7, H, [{ c: (m + L) / 2, w: 4.6, n: 3, y0: 4.4, y1: 6.2 }], 0.18, { lit: 0.35, mull: 'paint', sill: 'stone' }, 0, m);
+    // the gable: three steps up to a flat peak
+    paint(G, 1); for (const [q, y0, y1] of [[0, H - 0.02, H + 0.45], [0.18, H + 0.45, H + 0.85], [0.33, H + 0.85, H + 1.15]] as const) { const w = L - m; k.box(LS, m + w * q, L - w * q, y0, y1, -0.35, 0.05, ['bottom'], 1, 0.8); }
+    paint(onStone(0.5, 0.47, 0.4), 1); k.box('stone', 0, m, H - 0.02, H + 0.18, -0.4, 0.06, ['bottom'], 1, 0.7); streaks(c, H, 1.8, 0.02);
+  } };
+
+/** No. 223 (lot 28): a narrow white front, one grid of steel windows a floor. The dark house to its left, cut off in the picture: GUESS */
+const white223: Real = { far: () => ({ c: [0.36, 0.35, 0.33], rows: 3, cols: 7, y1: 12.4 }), draw: (c) => {
+  const { k, L, H, lod } = c, m = L - 7.6, D = onPaint(0.2, 0.19, 0.17), W = onPaint(0.56, 0.55, 0.52), h = (H - 1.1) / 3;
+  for (let f = 0; f < 3; f++) { const y = f * h, y1 = f === 2 ? H : y + h; paint(D, 0.94); storey(BP, m, y, y1, at(m, 5, 0.6).map((s): Group => ({ c: s, w: 1.7, n: 2, y0: y + (f ? 0.8 : 1.15), y1: y + h - 0.5 })), 0.2, { lit: 0.25, blinds: 0.5, sill: 'stone' });
+    paint(W, 0.96); const g: Group = { c: (m + L) / 2, w: 4.7, n: 4, y0: y + (f ? 0.75 : 1.15), y1: y + h - 0.45 }; storey(BP, L, y, y1, [g], 0.16, { lit: 0.35, blinds: 0.25, mull: 'paint' }, 0, m); if (lod < 2) { paint([0.42, 0.42, 0.4], 1); k.box('paint', g.c - 2.35, g.c + 2.35, (g.y0 + g.y1) / 2 - 0.04, (g.y0 + g.y1) / 2 + 0.04, -0.15, -0.07, ['back', 'left', 'right']); } }
+  if (lod < 2) { paint(D, 1); k.box(BP, 0, m, H - 0.95, H - 0.7, 0, 0.18, ['back'], 1, 0.4); } streaks(c, H, 1.8, 0.02); coping(c, METAL);
+} };
+
+/** The old house beside it, painted white (same picture): six storeys, round heads on the fifth floor, a band under the sixth, a slot of a bathroom window by each room */
+const white221: Real = { far: () => ({ c: [0.5, 0.49, 0.46], rows: 5, cols: 3, y1: 16.4 }), draw: (c) => {
+  const { k, L, H, lod } = c, W = onPaint(0.53, 0.52, 0.485), h = (H - 1.4) / 5, a = L * 0.24, b = L * 0.72;
+  for (let f = 0; f < 5; f++) { const y = f * h, y0 = y + (f ? 0.7 : 1.1), y1 = y + h - 0.5, gs: Group[] = f ? [{ c: a, w: 1.15, n: 1, y0, y1, arch: f === 3 }, { c: L * 0.45, w: 0.5, n: 1, y0: y0 + 0.5, y1: y1 - 0.15 }, { c: b, w: 1.15, n: 1, y0, y1, arch: f === 3 }] : [{ c: a, w: 2.3, n: 1, y0, y1 }, { c: b, w: 2.3, n: 1, y0, y1 }];
+    paint(W, 0.95); storey(BP, L, y, f === 4 ? H : y + h, gs, 0.18, { lit: 0.25, blinds: 0.6, sill: 'stone' }); if (f === 3) { paint(W, 1); for (const g of gs) if (g.arch) archRing(g, BP, 0.14, 0.06); } }
+  if (lod < 2) { paint(W, 1); k.box(BP, 0, L, 4 * h - 0.05, 4 * h + 0.2, 0, 0.22, ['back'], 1, 0.4); k.box(BP, 0, L, H - 1.2, H - 1.0, 0, 0.16, ['back'], 1, 0.4); } streaks(c, H, 2.6, 0.02); coping(c, W);
+} };
+
+/** 442-444 Seventh Avenue, the corner (lot 39): four storeys of smooth pale stone, wide paired windows between flat piers, a thin band at each floor */
+const stone442: Real = { out: 0.2, far: (i) => ({ c: [0.45, 0.42, 0.36], rows: 3, cols: i ? 6 : 10, y1: 14.4 }), draw: (c) => {
+  const { k, L, H, lod } = c, W = onStone(0.47, 0.44, 0.375), n = L < 14 ? 2 : 4, e = 0.75, b = (L - 2 * e) / n, h = (H - 1.0) / 3;
+  for (let f = 0; f < 3; f++) { const y = f * h; paint(W, 0.97); storey(LS, L, y, f === 2 ? H : y + h, Array.from({ length: n }, (_, i): Group => ({ c: e + (i + 0.5) * b, w: Math.min(3.9, b - 0.7), n: 2, y0: y + (f ? 0.95 : 1.2), y1: y + h - 0.55 })), 0.3, { lit: 0.4, blinds: 0.25 }); if (lod < 2) { paint(W, 1); k.box(LS, 0, L, y + h - 0.12, y + h + 0.1, 0, 0.1, ['back'], 1, 0.5); } }
+  paint(W, 1); k.box(LS, 0, L, H - 0.35, H + 0.12, -0.35, 0.2, [], 1, 0.4); streaks(c, H - 0.36, 2, 0.02);
+} };
+
+/** Nos. 225-241, the Pennsylvania Building (lot 19, 1925): a carved pale stone base with one great arched entrance, then very dark brown brick with small paired windows */
+const penn225: Real = { out: 0.6, far: (i) => ({ c: [0.13, 0.1, 0.082], rows: 21, cols: i ? 14 : 26, y0: 9 }), draw: (c) => {
+  const { k, L, H, lod, i } = c, S = onStone(0.42, 0.385, 0.32), W: V3 = [0.36, 0.47, 0.6], M: MatKey = 'brick', n = Math.round(L / 3.55), e = 0.6, b = (L - 2 * e) / n, y1 = 9.2, top = H - 2.0, m = Math.round((top - y1) / 3.62), h = (top - y1) / m;
+  const cs = Array.from({ length: n }, (_, q) => e + (q + 0.5) * b), mid = L / 2, great = i === 0 ? 2.6 : 0, clear = cs.filter((s) => Math.abs(s - mid) > great + 1.7 || !great);
+  const wing = (a: number, z: number) => { for (const [ya, yb, w0, w1] of [[0, 4.5, 1.1, 4.0], [4.5, y1, 5.0, 7.6]]) { paint(S, 0.96); storey(LS, z, ya, yb, clear.filter((s) => s > a && s < z).map((s): Group => ({ c: s, w: 2.3, n: 2, y0: w0, y1: w1 })), 0.34, { lit: 0.35, mull: LS }, 0, a); } };
+  if (great) { wing(0, mid - 3.1); wing(mid + 3.1, L); paint(S, 0.96); storey(LS, mid + 3.1, 0, y1, [{ c: mid, w: 4.6, n: 3, y0: 0.6, y1: 7.4, arch: true }], 0.34, { lit: 0.6, mull: LS }, 0, mid - 3.1); } else wing(0, L);
+  if (great) { paint(S, 1); archRing({ c: mid, w: 4.6, n: 1, y0: 0.6, y1: 7.4, arch: true }, LS, 0.55, 0.16); }
+  if (lod < 2) { paint(S, 1); k.box(LS, 0, L, y1 - 0.9, y1 - 0.65, 0, 0.18, ['back'], 1, 0.4); k.box(LS, 0, L, y1 - 0.2, y1 + 0.12, 0, 0.42, ['back'], 1, 0.35); k.box(LS, 0, L, 0.35, 0.6, 0, 0.14, ['back'], 1, 0.4); for (let q = 0; q <= n; q++) { const s = Math.min(L - 0.3, Math.max(0.3, e + q * b)); if (great && Math.abs(s - mid) < 3.1) continue; k.box(LS, s - 0.3, s + 0.3, 0.6, y1 - 0.9, 0, 0.13, ['back', 'top', 'bottom'], 1, 0.8); k.box(LS, s - 0.17, s + 0.17, y1 + 0.12, y1 + 1.0, 0, 0.3, ['back', 'bottom'], 1, 0.8); } }
+  for (let f = 0; f < m; f++) { const y = y1 + f * h, loggia = f === m - 3; paint(W, 0.95); storey(M, L, y, y + h, cs.map((s): Group => ({ c: s, w: 2.05, n: 2, y0: y + 0.85, y1: y + h - 0.65 })), 0.22, { lit: 0.25, blinds: 0.5, sill: f < 5 && lod === 0 ? 'stone' : null });
+    if (lod < 2 && (loggia || f === m - 5)) { paint(S, 1); k.box(LS, 0, L, y - 0.12, y + 0.22, 0, 0.35, ['back'], 1, 0.35); } if (lod < 2 && loggia) for (const s of cs) archRing({ c: s, w: 2.3, n: 1, y0: y, y1: y + h - 0.2, arch: true }, LS, 0.2, 0.08); }
+  paint(W, 0.95); k.wall(M, 0, L, top, H); if (lod < 2) { paint(S, 1); k.box(LS, 0, L, top, top + 0.25, 0, 0.3, ['back'], 1, 0.35); for (let q = 0; q <= n * 2; q++) { const s = 0.2 + (q * (L - 0.4)) / (n * 2); paint(W, 0.9); k.box(M, s - 0.14, s + 0.14, top + 0.6, H - 0.5, 0, 0.35, ['back', 'top'], 0.9, 0.4); } } paint(W, 1); k.box(M, 0, L, H - 0.5, H + 0.15, -0.4, 0.6, [], 1, 0.35); streaks(c, top, 7, 0.02);
+} };
+
+/** 494-496 Eighth Avenue, the corner (lot 77, 1928): a slim tower of dark brick, windows in upright strips, stone at the lowest floors */
+const dark494: Real = { out: 0.2, far: (i) => ({ c: [0.15, 0.115, 0.095], rows: 23, cols: i ? 5 : 10, y0: 4 }), draw: (c) => {
+  const { k, L, H, lod } = c, S = onStone(0.36, 0.33, 0.275), W: V3 = [0.42, 0.56, 0.74], P: V3 = [0.33, 0.43, 0.55], M: MatKey = 'brick', n = Math.max(3, Math.round(L / 3.0)), e = 0.7, b = (L - 2 * e) / n, top = H - 2.4, y1 = 7.9, m = Math.round((top - y1) / 3.7), h = (top - y1) / m, cs = Array.from({ length: n }, (_, q) => e + (q + 0.5) * b);
+  for (const f of [0, 1]) { paint(S, 0.95); storey(LS, L, f * 3.95, (f + 1) * 3.95, cs.map((s): Group => ({ c: s, w: b - 0.85, n: 2, y0: f * 3.95 + (f ? 0.75 : 1.1), y1: f * 3.95 + 3.4 })), 0.28, { lit: 0.35, mull: LS }); }
+  for (let f = 0; f < m; f++) { const y = y1 + f * h; paint(P, 0.92); storey(M, L, y, y + h, cs.map((s): Group => ({ c: s, w: b - 0.9, n: 2, y0: y + 0.95, y1: y + h - 0.45 })), 0.24, { lit: 0.25, blinds: 0.45, mull: 'paint' }); }
+  if (lod < 2) { paint(W, 1); for (let q = 0; q <= n; q++) { const s = Math.min(L - 0.36, Math.max(0.36, e + q * b)); k.box(M, s - 0.36, s + 0.36, y1, H - 0.2, 0, 0.26, ['back', 'bottom'], 1, 0.85); } paint(S, 1); k.box(LS, 0, L, y1 - 0.25, y1 + 0.05, 0, 0.32, ['back'], 1, 0.4); }
+  paint(P, 0.95); k.wall(M, 0, L, top, H); streaks(c, H, 6, 0.02); coping(c, S);
+} };
+
+/** 490-492 Eighth Avenue (lot 80): one storey, a bar and restaurant behind black glass, under a tall blank stucco wall (picture of 1946; its shop was one storey again in the 1980s) */
+const bar490: Real = { h: 3.4, box: { x0: -864.95, x1: -834.75, z0: -968.95, z1: -954.47, street: 'w' }, faces: [{ a: [-864.95, -968.95], b: [-864.89, -954.46] }], cut: { h: 52, ring: ring(-864.95, -834.75, -968.95, -954.47) }, roofs: [{ r: rect(-864.95, -834.75, -968.95, -954.47), h: 3.4 }], far: () => ({ c: [0.36, 0.34, 0.3] }), draw: (c) => {
+  const { k, L, H, lod } = c, W = onPaint(0.37, 0.35, 0.305), B: V3 = [0.02, 0.02, 0.022]; paint(B, 1); k.box('sash', 0, L, 0, 1.15, 0, 0.1, ['back'], 1, 0.7); paint(METAL, 1); if (lod < 2) for (const y of [0.05, 1.1]) k.box('paint', 0, L, y, y + 0.06, 0, 0.14, ['back'], 1, 0.6); paint(W, 0.95); k.wall(BP, 0, L, 0, H); streaks(c, H, 2, 0.012); coping(c, W);
+} };
+/** 480-484 Eighth Avenue, its north part (lot 1): about three storeys of older stores. No picture of the house itself: GUESS */
+const store484: Real = { h: 6.6, box: { x0: -864.96, x1: -846.67, z0: -946.2, z1: -940.21, street: 'w' }, faces: [{ a: [-864.96, -946.2], b: [-864.96, -940.21] }], cut: { h: 48, ring: ring(-864.96, -846.67, -946.2, -940.21) }, roofs: [{ r: rect(-864.96, -846.67, -946.2, -940.21), h: 6.6 }], out: 0.4, far: () => ({ c: [0.2, 0.12, 0.09], rows: 2, cols: 3, y1: 5.8 }), draw: (c) => {
+  const { k, L, H, lod } = c, W: V3 = [0.62, 0.62, 0.7], h = (H - 0.8) / 2; void k; for (let f = 0; f < 2; f++) { const y = f * h, gs = sq(at(L, 3, 0.4), 1.0, y + (f ? 0.6 : 0.95), y + h - 0.45); paint(W, 0.95); storey('brick', L, y, y + h, gs, 0.18, { lit: 0.3, blinds: 0.6, sill: 'stone' }); if (lod < 2) for (const g of gs) { paint(W, 1); segment(c, 'brick', g, 0.18, 0.05); } } bracketed(c, 0.8, 0.4, [0.16, 0.15, 0.13], 0.7);
+} };
+
+/** The south-west corner of Seventh and W 34th (420 Seventh, 204 W 34th; block 783 lot 48, 1969): one modern low block, a gray fascia as tall as a floor over the
+ *  shops, a strip of glass under it on the street side */
+const GRAY: V3 = onStone(0.27, 0.27, 0.265);
+const fascia: Real = { out: 0.3, far: () => ({ c: [0.27, 0.27, 0.265] }), draw: (c) => { const { k, L, H, lod } = c; paint(GRAY, 1); k.box(LS, 0, L, 0, H, 0, 0.3, ['back'], 1, 0.5); if (lod < 2) { paint([0.1, 0.1, 0.1], 1); for (let s = 3; s < L - 0.5; s += 3) k.wall('paint', s - 0.012, s + 0.012, 0.02, H, 0.304); streaks(c, H, 1.6, 0.31); } } };
+const block204: Real = { ...fascia, h: 4.4, box: { x0: -650.37, x1: -639.52, z0: -892.89, z1: -877.95, street: 'n' }, faces: [{ a: [-639.52, -892.89], b: [-650.37, -892.87] }], cut: { h: 20, ring: [-639.52, -892.89, -639.45, -877.95, -651.2, -877.93, -651.25, -889.75, -650.35, -889.75, -650.37, -892.87] }, roofs: [{ r: [[-639.52, -892.89], [-650.37, -892.87], [-651.22, -877.93], [-639.45, -877.95]], h: 4.4 }], draw: (c) => {
+  const { k, L, H, lod } = c; paint(GRAY, 0.9); k.wall(LS, 0, L, 0, 0.35); lights(c, 0.3, L - 0.3, 0.35, 1.7, 8, 0, [0.09, 0.09, 0.09], 0.4); paint(GRAY, 1); for (const s of [0, L - 0.3]) k.box(LS, s, s + 0.3, 0.35, 1.7, 0, 0.3, ['back', 'top'], 1, 0.7); k.box(LS, 0, L, 1.7, H, 0, 0.3, ['back'], 1, 0.45); if (lod < 2) { paint([0.2, 0.045, 0.035], 1); k.box('roofkit', L * 0.22, L * 0.78, 2.1, 3.6, 0.3, 0.38, ['back'], 1, 0.7); streaks(c, H, 1.5, 0.31); }
+} };
+
+export const NORTH34: Record<number, Real> = {
+  2134: stone442, 454: white223, 455: white221, 1689: penn225, 4129: low245, 2350: loft249, 4126: white255, 2237: dark494, 61: bar490, 4128: store484, 155: fascia, 479: block204,
+  2626: panel([0.47, 0.42, 0.31], 'BARGAINS', [0.4, 0.05, 0.035], { x0: -834.1, x1: -821.63, z0: -953.45, z1: -922.45, street: 's' }, 4.7, 17, [{ a: [-834.07, -922.45], b: [-821.62, -922.46] }], [[-834.07, -922.44], [-830.58, -922.47], [-821.62, -922.46], [-821.65, -953.49], [-835.13, -953.41], [-835.11, -947.47], [-834.17, -947.48]]),
+  4127: panel([0.17, 0.3, 0.33], 'DRESSES', [0.55, 0.53, 0.48], { x0: -839.86, x1: -834.1, z0: -945.53, z1: -921.76, street: 's' }, 4.1, 20, [{ a: [-839.86, -921.76], b: [-833.26, -921.76] }], [[-839.86, -921.76], [-833.26, -921.76], [-833.26, -922.45], [-834.07, -922.44], [-834.16, -945.53], [-839.86, -945.53]]),
+};
+
