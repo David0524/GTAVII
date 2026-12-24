@@ -54,7 +54,7 @@
     {
       "id": "o1",
       "type": "enter_vehicle",
-      "text": "Get in your car, 37th & Seventh",
+      "text": "Get in your car, 30th & Seventh",
       "vehicle": "vehicle_role.nick_sedan",
       "place": "W 37th St & 7th Ave"
     },
@@ -183,7 +183,7 @@
     "vehicle_role.unmarked_sedan"
   ],
   "locations": [
-    "W 37th St & 7th Ave",
+    "W 30th St & 7th Ave",
     "W 23rd St & 7th Ave",
     "loc.penn_station_lockers",
     "Broadway & W 25th St",

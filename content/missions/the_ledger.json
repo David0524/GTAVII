@@ -80,8 +80,8 @@
     {
       "id": "o3a",
       "type": "goto",
-      "text": "Calloway's car, Fifth & 36th",
-      "to": "5th Ave & W 36th St",
+      "text": "Calloway's car, Fifth & 33rd",
+      "to": "loc.calloway_car",
       "radius": 20,
       "if": "flag.ledger_to_prosecutor"
     },

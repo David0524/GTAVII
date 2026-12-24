@@ -26,29 +26,57 @@ TIER_LIMITS = {"lead": (3, 3), "principal": (8, 14), "secondary": (20, 40)}
 MIN_AGE = 25   # everyone with a role (oversight, 23 Dec)
 
 
-def too_young():
-    """Any age under MIN_AGE in the content: an `age` field, or "(24)", "24-year-old", "teenager" in a description of a person."""
+YOUNG = re.compile(r"\((1[0-9]|2[0-4])(, adult)?\)|\b(1[0-9]|2[0-4])[- ]years?[- ]old|\bteen(s|ager?s?)?\b|\bschool(boy|girl)s?\b"
+                   r"|\bchildren\b|\bstudents?\b|\b(stock|bus|shoeshine|delivery|news) ?boys?\b|\bin college\b|\byoung(er)? (man|men|woman|women|mothers?|waiter|person)\b"
+                   r"|\b(eighteen|nineteen|twenty|twenty-(one|two|three|four)) years old\b", re.I)
+# "children" in a rule that forbids them, a rule's own wording, and a way of talking, are not people under 25
+YOUNG_OK = re.compile(r"\bno (readable faces|child|children)|adults only|content rule|calls (young )?people|children's (shoes|clothes)", re.I)
+
+
+def ages_in(docs):
+    """Any age under MIN_AGE in (name, json) pairs: an `age` field, a birth year, an ageRange, or a description that makes a person young."""
     out = []
-    root = Path(__file__).resolve().parents[2]
 
     def walk(x, who, f):
         if isinstance(x, dict):
             who = x.get("id") or x.get("name") or who
             if isinstance(x.get("age"), int) and x["age"] < MIN_AGE:
                 out.append(f"{f} {who}: age {x['age']} is under {MIN_AGE}")
+            if isinstance(x.get("born"), int) and x["born"] > STORY_YEAR - MIN_AGE:
+                out.append(f"{f} {who}: born {x['born']} is under {MIN_AGE} in {STORY_YEAR}")
+            r = x.get("ageRange")
+            if isinstance(r, list) and r and isinstance(r[0], (int, float)) and r[0] < MIN_AGE:
+                out.append(f"{f} {who}: ageRange {r} starts under {MIN_AGE}")
             for k, v in x.items():
-                if isinstance(v, str) and k != "text":   # spoken lines may say "kid"; descriptions may not make anyone young
-                    m = re.search(r"\((1[0-9]|2[0-4])(, adult)?\)|\b(1[0-9]|2[0-4])[- ]years?[- ]old|\bteen(s|ager?s?)?\b|\bschool(boy|girl)s?\b", v, re.I)
-                    if m:
+                if isinstance(v, str):   # spoken lines may say "kid"; no text may make a person young
+                    m = YOUNG.search(v)
+                    if m and not YOUNG_OK.search(v) and not (k == "text" and re.search(r"young (man|lady)", v, re.I)):
                         out.append(f"{f} {who}.{k}: {m[0]!r} makes someone under {MIN_AGE}")
                 walk(v, who, f)
         elif isinstance(x, list):
             for v in x:
-                walk(v, who, f)
+                if isinstance(v, str):
+                    walk({"id": who, "text": v}, who, f)
+                else:
+                    walk(v, who, f)
 
-    for f in [*sorted((root / "content").glob("cast*/*.json")), *sorted((root / "content").glob("cast_*.json")), *sorted((root / "content" / "npc_archetypes").glob("*.json"))]:
-        walk(json.loads(f.read_text()), "", f.name)
-    return out
+    for f, d in docs:
+        walk(d, "", f)
+    return sorted(set(out))
+
+
+def too_young():
+    """The whole of content/, not only the cast."""
+    root = Path(__file__).resolve().parents[2]
+    return ages_in((str(f.relative_to(root)), json.loads(f.read_text())) for f in sorted((root / "content").rglob("*.json")))
+
+
+def too_young_at(ref):
+    """The same on another branch: every cast or archetype json there, copies in src/ and public/ included."""
+    import subprocess
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
+    names = [n for n in git("ls-tree", "-r", "--name-only", ref).splitlines() if n.endswith(".json") and re.search(r"cast|archetype", n)]
+    return ages_in((n, json.loads(git("show", f"{ref}:{n}"))) for n in names)
 
 
 REQUIRED = ["id", "tier", "name", "age", "born", "origin", "occupation", "want", "need", "secret",
@@ -272,6 +300,12 @@ def render(chars, places):
 
 
 def main():
+    if "--ages" in sys.argv:   # --ages <ref>...: only the age rule, on other branches
+        bad = 0
+        for ref in sys.argv[sys.argv.index("--ages") + 1:]:
+            e = too_young_at(ref); bad += len(e)
+            print(f"{ref}: {len(e)} under {MIN_AGE}"); [print("  ", x) for x in e]
+        sys.exit(bad > 0)
     chars, places = load()
     errs, warns = validate(chars, places)
     service = json.loads((ROOT / "content/cast_service.json").read_text())

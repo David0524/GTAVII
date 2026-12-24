@@ -171,7 +171,7 @@ piece(45, "pigeon_bands", "Leg Bands", "collectible", [ANY], [1, 2, 3], "Pigeons
 piece(46, "wanted_1971", "The Posters of '71", "collectible", [T], [2, 3], "Station-house corridors, post office walls", "Old wanted posters from 1971 are still pinned up.",
       "Collect 8. Together they show who was on the street the night of Mayhew's meet, adding lore to M25.", ["interiors", "Teddy's past"], "Lore; a hidden line in M25", "Tap to read.")
 piece(47, "marquee_letters", "Marquee Letters", "collectible", [ANY], [1, 2, 3], "Around the Deuce", "Someone stole the Velvet Moon's marquee letters.",
-      "Find 20 letters; the owner spells a message on the marquee chosen by you (from a list), visible for the rest of the game.", ["street text", "the Deuce"], "A marquee message of your choice", "Letters glint.")
+      "Find 20 letters; the owner spells a message on the marquee chosen by you (from marqueeMessages in content/signs_deuce.json), visible for the rest of the game.", ["street text", "the Deuce"], "A marquee message of your choice", "Letters glint.")
 piece(48, "club_ious", "The Club's Last IOUs", "collectible", [D], [3], "Bus terminal lockers, a church, a train station", "Women who left the city left IOUs with the club.",
       "Find their last addresses and send their savings home by money order. Bittersweet, and it changes the club's vote.", ["items", "post office"], "Club trust; epilogue postcards", "Short walks.")
 piece(49, "fire_escape_gardens", "Fire-Escape Gardens", "collectible", [ANY], [1, 2], "Fire escapes across the core", "Tomato plants on fire escapes all over the West Side.",
@@ -214,11 +214,11 @@ DLG = {
  "dlg.side_pigeon_1": [("char.ignatz_hallisey", "conspiratorial", "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."),
                        ("char.ignatz_hallisey", "proud", "That's Admiral Nelson. Blue bar, white band. Follow him. Don't lose him at the tanks.")],
  "dlg.side_pigeon_2": [("char.ignatz_hallisey", "triumphant", "The roof with the green door! I knew it. That's Murphy's coop. He's been at it since '61."),
-                       ("char.ignatz_hallisey", "warm", "Twenty dollars and a bird named after you. Don't argue.")],
- "dlg.side_stunt_1": [("npc.film_ad", "bullhorn", "You! You drive? Our stunt man quit. Hundred-dollar day, fifty a take."),
+                       ("char.ignatz_hallisey", "warm", "Two hundred dollars and a bird named after you. Don't argue.")],
+ "dlg.side_stunt_1": [("npc.film_ad", "bullhorn", "You! You drive? Our stunt man quit. Twelve hundred, cash, for the night."),
                       ("npc.film_ad", "bullhorn", "Hit the mark, skid on cue, miss the camera car. That's the whole job. Picture's up!")],
  "dlg.side_stunt_2": [("npc.film_ad", "bullhorn", "Cut! Print it! Who are you? Never mind. Same time tomorrow!")],
- "dlg.side_ticker_1": [("npc.ticker_editor", "rapid", "Ten bucks a print. Seventy-five if you beat the press car. Never the dead. I mean it."),
+ "dlg.side_ticker_1": [("npc.ticker_editor", "rapid", "Six hundred a night if you beat the press car. Never the dead. I mean it."),
                        ("npc.ticker_editor", "rapid", "Radio's on. Listen to the cops. They'll tell you where the news is.")],
  "dlg.side_hack_fare": [("npc.cab_fare_businessman", "brisk", "Left on Thirty-Fourth. Down Eighth. Here. No. Wait. This is my old address."),
   ("npc.cab_fare_businessman", "quiet", "I moved out Tuesday. She kept the place. Forty years, I just say it."),
