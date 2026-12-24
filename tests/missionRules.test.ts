@@ -138,3 +138,15 @@ test('an evade indoors: they come in at the gate once he is on his way, the far 
     if (ok) assert.equal(r.cur(), 'end'); else assert.deepEqual(r.ends.map((e) => e.result), ['failed']);
   }
 });
+
+test("a talk in a car: it stands there from the step before with him at the wheel, the lead rides while they talk, and it goes once he has walked off; a film brings its own", async () => {
+  for (const film of [false, true]) {
+    const log: string[] = []; let loaded = false;
+    const r = rig([{ id: 'a', type: 'goto', to: HERE, radius: 5 }, { id: 'b', type: 'dialogue', script: 'dlg.t', car: { id: 'c1', x: at.x, z: at.z, driver: 'char.d', since: 'a' } }, END], {}, {
+      loadDialogue: async () => ({ id: 'dlg.t', lines: [{ id: '1', speaker: 'char.d', text: 'Get in.' }] }) as never, say: async () => { log.push('line'); }, scene: async () => film,
+      sceneCar: (c) => { if (!loaded) return null; log.push(`car ${c.id}`); return c.id; }, sceneCarGone: (id) => log.push(`gone ${id}`), seatInCar: (w, c, s) => log.push(`${w} ${s} ${c}`), ride: (c) => { log.push(c ? 'in' : 'out'); return true; } });
+    r.p.x += 100; r.rt.begin(r.def); r.run(3); assert.deepEqual(log, [], 'its street is not there yet'); loaded = true; r.run(3); assert.deepEqual(log, ['car c1', 'char.d driver c1']);
+    r.p.x -= 100; for (let i = 0; i < 40 && r.cur() !== 'end'; i++) { r.run(1); await new Promise((f) => setImmediate(f)); } assert.equal(r.cur(), 'end');
+    assert.deepEqual(log.slice(2), film ? [] : ['in', 'line', 'out']); r.run(3); assert.ok(!log.includes('gone c1'), 'he still stands beside it'); r.p.x += 90; r.run(3); assert.equal(log.at(-1), 'gone c1');
+  }
+});

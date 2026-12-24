@@ -78,7 +78,9 @@ export interface Objective { /** where it happens when no marker, to or at says 
   /** chase, follow, evade: mission/chase.ts */
   from?: string | string[]; vehicleAllowed?: boolean; invert?: boolean; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown };
   /** an evade inside a building: the men of `from` come in at `gate` once the player is that far in from it (m), and it is over at the slot `far`, from where he comes out at `to` */
-  indoors?: { room: string; gate: string; far: string; startM?: number; to?: { room: string; slot: string } } }
+  indoors?: { room: string; gate: string; far: string; startM?: number; to?: { room: string; slot: string } };
+  /** dialogue in a car: the scene's own, parked there from the step `since` (else from this one) with `driver` at the wheel; the lead sits beside him while they talk */
+  car?: { id: string; vclass?: string; model?: string; x: number; z: number; yaw?: number; driver?: string; since?: string } }
 export interface DialogueLine { /** seconds of silence after it, where no voice was heard (a clip carries its own) */ pause?: number; id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
   requires?: Requires; ifRelationship?: Record<string, string>; ifGrade?: string; repeatOnly?: boolean; setFlags?: string[]; setRelationships?: Record<string, number>;
   choices?: DialoguePick[] }
@@ -525,7 +527,7 @@ export class MissionRuntime {
     const cur = this.current(); if (cur && (cur.type === 'sneak' || cur.type === 'disguise')) this.host.stealthEnd?.();
     if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
     this.endSystem(cur);
-    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
+    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver(); this.carAway();
     this.host.state().missions[a.def.id] = 'available';
     this.host.clearCheckpoint?.();
     this.host.objective(null);
@@ -1065,7 +1067,7 @@ export class MissionRuntime {
     const a = this.active!, o = this.current(); if (!o) return;
     if (a.def.kind === 'side' && (this.checkT -= dt) <= 0) { this.checkT = 0.5; if (this.storyCalls(a, o, p)) { this.host.notify(`${a.def.title}: later`); this.abandon(); return; } }
     const lost = this.lostCar(a, dt); if (lost) { this.fail(lost); return; }
-    a.total += dt;
+    a.total += dt; this.tendCar(a, p, dt);
     if (a.busy) return;
     if (a.held) {
       if (this.notYet(a, o, p, dt)) return;
@@ -1216,10 +1218,21 @@ export class MissionRuntime {
 
   /** A dialogue objective: its cutscene if the host has one, then the same walk through the lines without a word spoken, so
    *  every flag and feeling they bring still counts; otherwise the lines spoken in the world. */
+  /** the car of a scene that is played in one (M25), while it is out there */
+  private car: string | null = null; private carT = 0;
+  private carAway() { if (this.car) { this.host.sceneCarGone?.(this.car); this.car = null; } this.carT = 0; }
+  /** the car stands there before the player comes round the corner, and is gone once he has walked away from it */
+  private tendCar(a: NonNullable<MissionRuntime['active']>, p: { x: number; z: number }, dt: number) {
+    if (!this.host.sceneCar || (this.carT -= dt) > 0) return; this.carT = 1; const O = a.def.objectives;
+    const i = O.findIndex((o, k) => !!o.car && k >= a.idx && (k === a.idx || (o.car.since !== undefined && O.findIndex((q) => q.id === o.car!.since) <= a.idx && O.findIndex((q) => q.id === o.car!.since) >= 0))), c = i < 0 ? null : O[i].car!;
+    if (c) { if (this.car === c.id) return; this.carAway(); this.carT = 1; if (this.host.sceneCar(c) !== null) { this.car = c.id; if (c.driver) this.host.seatInCar?.(c.driver, c.id, 'driver'); } return; } // null: its street is not loaded yet; asked again
+    if (this.car) { const old = O.find((o) => o.car?.id === this.car)?.car; if (!old || Math.hypot(old.x - p.x, old.z - p.z) > 60) this.carAway(); }
+  }
   private async playScene(script: string, run: NonNullable<MissionRuntime['active']>, objective: string) {
     this.scenePicks.clear();
     const shown = !!(await this.host.scene?.(run.def.id, objective, script)); if (this.active !== run) return;
-    await this.runDialogue(script, run, shown); this.scenePicks.clear();
+    const car = shown ? undefined : run.def.objectives[run.idx]?.car, in1 = !!car && this.car === car.id && !!this.host.ride?.(car.id); // a film has a car of its own
+    try { await this.runDialogue(script, run, shown); } finally { if (in1) this.host.ride!(null); } this.scenePicks.clear();
   }
   /** `run`: the mission run that started this dialogue; once it ends (fail, retry, another mission) the rest is dropped */
   private async runDialogue(script: string, run: MissionRuntime['active'] = this.active, silent = false) {
@@ -1271,7 +1284,7 @@ export class MissionRuntime {
     if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
     this.endSystem(cur);
     // the escort lets go of the lead: the giver goes back to his start mark (UI board 16: Mayhew walked on after the fail card)
-    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
+    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver(); this.carAway();
     const at = `${a.def.id}#${a.idx}`; this.failsAt = this.failsAt?.at === at ? { at, n: this.failsAt.n + 1 } : { at, n: 1 };
     this.skipTo = this.failsAt.n >= SKIP_AFTER ? a.idx + 1 : null;
     const cps = a.def.checkpoints ?? [], reached = a.def.objectives.slice(0, a.idx + 1).map((o) => o.id).filter((id) => cps.includes(id));
@@ -1386,7 +1399,7 @@ export class MissionRuntime {
   }
 
   private finish(passed: boolean) {
-    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
+    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver(); this.carAway();
     const a = this.active!, r = a.def.rewards ?? {}, st = this.host.state();
     st.missions[a.def.id] = a.def.repeatable ? `done@${this.host.clock().date}` : 'done';
     if (a.def.activity) (st.jobsAt ??= {})[a.def.id] = this.absMinute();
