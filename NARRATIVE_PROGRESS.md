@@ -1,6 +1,7 @@
 # NARRATIVE_PROGRESS: Tenderloin '74 narrative team
 
 ## District life, stranger's reading, daily change (24 Dec)
+- `content/window_cards.json` (`narrative/tools/window_cards.py`): 272 hand-lettered shop window cards in 50 trades, no two alike, for exteriors' window sheet; prices of things the game does not sell are estimates.
 - `content/district_life.json` (`narrative/tools/district_life.py`): who is on the street in six districts at 7, 12, 18, 22 and 2, on a weekday, a Saturday and a Sunday. Sources carry single facts only; **every number is an estimate**. Since 24 Dec also `rooms`: the 11 kinds of indoor places the crowd left empty (barber shop, Penn Station, Grand Central, the Fifth Avenue tower, the Pennsylvania), 14 rows.
 - 60 overheard talks, ten per district (`narrative/tools/build_district_talks.py`). New key `days` in a trigger's `when`; a build that does not read it plays the talk any day.
 - `content/barks/daily_change.json` (`narrative/tools/build_daily_change.py`): 27 kinds of shop and vendor, two lines each for morning, sold out, rain, blackout. No code reads it yet, no voices yet.
