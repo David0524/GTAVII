@@ -20,7 +20,7 @@ Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Sof
 - "Press E to talk." and "E Take cover" show while driving. UI, gameplay.
 - Mayhew follows the stolen car on foot during Mission 1 and does not get in. `img/P_drive_companion_on_foot.jpg`. Gameplay.
 - A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
-- The evening sky gets brighter after sunset: 36/33/43 at 8:30 PM, 112/102/130 at 8:40 PM and 144/125/153 at 9:03 PM (dark by about 9:30), same camera, standing still (it had been darkening from 8:15 to 8:20). `img/P_sky_830_840.jpg`. Weather, engine.
+- The evening sky gets brighter after sunset: 36/33/43 at 8:30 PM, 112/102/130 at 8:40 PM and 144/125/153 at 9:03 PM (dark by about 9:30), same camera, standing still (it had been darkening from 8:15 to 8:20). `img/P_sky_815_903.jpg`. Weather, engine.
 - Mayhew stands behind the cigar store's window while Teddy is on the sidewalk 2 m away: he may walk through glass and walls when he follows. `img/P_mayhew_behind_glass.jpg`. Gameplay, sim.
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
 
