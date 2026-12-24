@@ -133,4 +133,6 @@ test('the closed stand-in casts at any distance; real ironwork takes over from t
   const g = t.parent.children.find((o) => o.name === `exteriors_${A}`)!, casts = () => (g.children as THREE.Mesh[]).map((m) => m.visible && m.geometry.drawRange.count > 0);
   t.step({ x: b[0], z: b[2] }); assert.deepEqual(casts(), [true, split, true], 'close: stand-in and real ironwork (with engine\'s split layers the simple one stays too: only the farther cascades see it)');
   t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'farther off: stand-in and simple ironwork');
+  t.step({ x: b[0] - 130, z: b[2] }); assert.deepEqual(casts(), [true, false, false], 'past 110 m: the stand-in alone');
+  t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'and back');
 });
