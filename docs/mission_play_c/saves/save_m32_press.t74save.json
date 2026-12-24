@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "8d2f4a1e1d87e0df8db545d7868fc39eec8f216245f90114b6db876283bac377",
+ "sha256": "a06b609d1f71e844b3f0d522b1e9ec57c2340fee1d2b8142c066fb3bf7e56106",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:01:37.126Z",
+  "savedAt": "2026-12-24T02:11:06.217Z",
   "build": "production",
-  "playtimeSec": 6,
+  "playtimeSec": 7,
   "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
   "world": {
    "date": "1974-09-02",
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503812677919085,
-      "y": 0.18072275169148613,
-      "z": -19.400126785431205,
-      "heading": -0.04120000000000007
+      "x": -2.1503527926079413,
+      "y": 0.17996164798065709,
+      "z": -19.400117426780717,
+      "heading": 0.2588
      }
     },
     "char.delphine_moore": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -282.1390135504086,
-      "y": 0.5102249506453518,
-      "z": -673.58733177671,
+      "x": -258.00001153381913,
+      "y": 0.7279719173384365,
+      "z": -673.9999296803053,
       "heading": 0
      }
     }
@@ -230,18 +230,13 @@
        "via": "sight",
        "seen": true
       },
-      "ui.subway.8.6": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.8.8": {
+      "loc.herald_sq_store": {
        "at": 0,
        "via": "sight",
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|rvxsBVwRVBFUEVQRWAu0EBVMHUgdSB1IHUwVWAZYSBFQGUgdSB1IHUgdTBaEC",
+     "explored": "1|-1292|-1755|89|93|20|ryh0CVgRVBFYDlAQFVAZSB1IHUwZTBVYBlRIEVAZSB1IHUgdSB1MFoQI=",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -258,7 +253,8 @@
      "stateLead": "char.nick_varelas",
      "teach": {
       "shown": [
-       "alt_talk"
+       "alt_talk",
+       "witness"
       ],
       "done": []
      },
@@ -608,15 +604,7 @@
        "id": "vendor:2647",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 21,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
-       "id": "vendor:2908",
-       "kind": "newsstand",
-       "till": 2100,
-       "tillAt": 21,
+       "tillAt": 21.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -647,7 +635,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.000059065324069005956,
+       "distanceOnFoot": 0.0000809450025950943,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -678,7 +666,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.0000037942800898769615,
+       "distanceOnFoot": 0.000008853197913848914,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -709,7 +697,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00014288713869714244,
+       "distanceOnFoot": 0.00008778331367847588,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

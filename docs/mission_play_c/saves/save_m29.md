@@ -1,7 +1,7 @@
 Saved game before M29 (mission.the_ledger), made by storySave.cjs: 28 main jobs done, no side jobs.
 
 - Clock: 1974-08-28 18:00 (as the card "Go there now" sets it), act 3
-- Lead char.teddy_arce at -309.5,1.6,-830.3 (Broadway & W 34th St, where he or she last was)
+- Lead char.teddy_arce at -320.2,1.5,-831.3 (W 33rd St & 6th Ave, NE corner: the nearest corner to where the lead last was, 11 m, that is clear of side jobs' starts)
 - Money: {"char.teddy_arce":19990,"char.delphine_moore":22375,"char.nick_varelas":44800}
 - Flags: flag.corwin_sold, flag.teddy_stepped_in_baek, flag.saw_surcharge, flag.saw_lisle_mayhew, flag.tax_raised, flag.vacate_notices, flag.teddy_collector, flag.photo_file_started, flag.teddy_returned_tax, flag.act2_started, flag.branch_a_wire, flag.photo_file_3, flag.baek_bought_building, flag.vault_claim_paid, flag.corwin_power_cut, flag.corwin_power_restored, flag.hollis_dead, flag.feld_left, flag.have_marjorie_carbons, flag.act3_started, flag.delphine_forgave_tina, flag.nick_flipped, flag.teddy_spared_mayhew, flag.have_kearney_list, flag.arson_stopped, flag.bauer_burned, flag.editor_neutralised, flag.tina_stays, flag.have_wurtz_locker
 - Choices:

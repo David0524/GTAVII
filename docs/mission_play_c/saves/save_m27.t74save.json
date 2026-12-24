@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "089b44f1008a2c3bee32dc548dbb241c4f278778c7bab15613a9b3cf8ba7584e",
+ "sha256": "dae0697b8a8f358dadc5d9cc92cf83240686917a04f8d775779295ed115ed809",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:00:41.148Z",
+  "savedAt": "2026-12-24T02:10:16.522Z",
   "build": "production",
-  "playtimeSec": 7,
+  "playtimeSec": 6,
   "label": "W 31st St & 6th Ave — Thu Aug 22, 8:02 PM",
   "world": {
    "date": "1974-08-22",
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503812677919085,
-      "y": 0.18072275169148613,
-      "z": -19.400126785431205,
-      "heading": -0.04120000000000007
+      "x": -2.1503527926079413,
+      "y": 0.17996164798065709,
+      "z": -19.400117426780717,
+      "heading": 0.2588
      }
     },
     "char.delphine_moore": {
@@ -32,9 +32,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -337.7002741440003,
-      "y": 0.27848804714449216,
-      "z": -658.2000180429052,
+      "x": -337.7002795790307,
+      "y": 0.2786019587510964,
+      "z": -658.2000181116503,
       "heading": 0
      }
     },
@@ -210,13 +210,28 @@
        "via": "sight",
        "seen": true
       },
+      "ui.subway.8.11": {
+       "at": 0,
+       "via": "sight",
+       "seen": true
+      },
+      "ui.subway.8.10": {
+       "at": 0,
+       "via": "sight",
+       "seen": true
+      },
+      "ui.subway.8.14": {
+       "at": 0,
+       "via": "sight",
+       "seen": true
+      },
       "ui.subway.11.0": {
        "at": 0,
        "via": "sight",
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|r6iMCVQVTB1IHUgdTBlMFVQO/EQRUBlIHUgdSB1IHUwWhAg==",
+     "explored": "1|-1292|-1755|89|93|20|r3yEGUwZTB1IGUQVTB1IHUgdTBlMFVQO/EQRUBlIHUgdSB1IHUwWhAg==",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -606,7 +621,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00015459927791635448,
+       "distanceOnFoot": 0.00008227498191183676,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -637,7 +652,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.0003115812394940342,
+       "distanceOnFoot": 0.00028265229932214844,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -668,7 +683,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000006244276108693742,
+       "distanceOnFoot": 0.000007797830462858317,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

@@ -1,13 +1,13 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "56d77982ecaa56207f9025ed7fc5065ee9bca478848262297c17fe15f2fdd139",
+ "sha256": "b19b4e9435cfb549b3c2c6bef55dfedcf4f9d6fb715cebb8501d2162d7db91d9",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:00:47.766Z",
+  "savedAt": "2026-12-24T02:10:22.117Z",
   "build": "production",
   "playtimeSec": 6,
-  "label": "E 31st St & 5th Ave — Fri Aug 23, 10:02 AM",
+  "label": "W 31st St & 5th Ave — Fri Aug 23, 10:02 AM",
   "world": {
    "date": "1974-08-23",
    "minutes": 602,
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -18.999700565846297,
-      "y": 0.2812902450095862,
-      "z": -665.4000148014268,
+      "x": -26.999782215502933,
+      "y": 0.37848920944088604,
+      "z": -673.400002228037,
       "heading": 0
      }
     },
@@ -228,7 +228,7 @@
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|r6iMCDQNFBQsGQgcJB0IHCQdCBwkHQwYKBkMFDANGA78RBFQGUgdSB1IHUgdTBaEC",
+     "explored": "1|-1292|-1755|89|93|20|r+CMFUwZTB1IHRAMLBkUDDAVFAw4BRwO/EQRUBlIHUgdSB1IHUwWhAg==",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -618,7 +618,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00040795073481574587,
+       "distanceOnFoot": 0.0003135817661904272,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -649,7 +649,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000024368060872736425,
+       "distanceOnFoot": 0.000035021252371994344,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -680,7 +680,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000003836802281264607,
+       "distanceOnFoot": 0.0000025292691774152435,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

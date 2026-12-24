@@ -1,13 +1,13 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "d77e4324f8a9537fc5eb155f2ef372482343ae94b20ab124aea23f79cf24c35d",
+ "sha256": "2b43c4b2c6a5122a9cbc9d28cdd77eab00cae729f4a06e73e2962ac392fb193a",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:00:20.316Z",
+  "savedAt": "2026-12-24T02:09:59.966Z",
   "build": "production",
   "playtimeSec": 6,
-  "label": "W 33rd St & 7th Ave — Wed Aug 14, 11:02 AM",
+  "label": "W 31st St & 7th Ave — Wed Aug 14, 11:02 AM",
   "world": {
    "date": "1974-08-14",
    "minutes": 662,
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503812677919085,
-      "y": 0.18072275169148613,
-      "z": -19.400126785431205,
-      "heading": -0.04120000000000007
+      "x": -2.1503527926079413,
+      "y": 0.17996164798065709,
+      "z": -19.400117426780717,
+      "heading": 0.2588
      }
     },
     "char.delphine_moore": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -605.3000024884252,
-      "y": -0.24989996518706903,
-      "z": -824.4999954530273,
+      "x": -612.8999308707741,
+      "y": -0.9567533279332565,
+      "z": -674.4996082075154,
       "heading": 0
      }
     }
@@ -187,40 +187,45 @@
       "loc.flatiron_prow": {
        "at": 0,
        "via": "mission",
-       "seen": true
+       "seen": false
       },
       "ui.subway.14.1": {
        "at": 0,
        "via": "sight",
-       "seen": true
+       "seen": false
       },
       "ui.subway.14.3": {
        "at": 0,
        "via": "sight",
-       "seen": true
+       "seen": false
       },
-      "ui.subway.5.2": {
+      "ui.subway.0.6": {
        "at": 0,
        "via": "sight",
        "seen": false
       },
-      "loc.hotel_pennsylvania": {
+      "ui.subway.0.7": {
        "at": 0,
        "via": "sight",
        "seen": false
       },
-      "ui.subway.5.6": {
+      "loc.eighth_ave_cafeteria": {
        "at": 0,
        "via": "sight",
        "seen": false
       },
-      "ui.subway.5.9": {
+      "ui.subway.0.4": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
+      },
+      "ui.subway.0.5": {
        "at": 0,
        "via": "sight",
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|rlB4DVAZTB1IHUgdSB1ME7RcEVAZSB1IHUgdSB1MFoQI=",
+     "explored": "1|-1292|-1755|89|93|20|rogsFUwZTB1IGVAXQFQRUBlIHUgdTBlMF/hIEVAZSB1IHUgdSB1MFoQI=",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -237,8 +242,7 @@
      "stateLead": "char.nick_varelas",
      "teach": {
       "shown": [
-       "alt_talk",
-       "cover"
+       "alt_talk"
       ],
       "done": []
      },
@@ -585,58 +589,18 @@
        "robbedCount": 0
       },
       {
-       "id": "vendor:2576",
-       "kind": "hot_dog",
-       "till": 1080,
-       "tillAt": 11,
+       "id": "vendor:1211",
+       "kind": "flower_stand",
+       "till": 1320,
+       "tillAt": 11.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
       {
-       "id": "vendor:2577",
-       "kind": "hot_dog",
-       "till": 1080,
-       "tillAt": 11,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
-       "id": "vendor:2578",
-       "kind": "pretzel_knish",
-       "till": 720,
-       "tillAt": 11,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
-       "id": "vendor:2712",
-       "kind": "pretzel_knish",
-       "till": 720,
-       "tillAt": 11,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
-       "id": "vendor:2862",
-       "kind": "pretzel_knish",
-       "till": 720,
-       "tillAt": 11,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
-       "id": "vendor:2883",
-       "kind": "newsstand",
-       "till": 2100,
-       "tillAt": 11,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
-       "id": "vendor:2884",
-       "kind": "pretzel_knish",
-       "till": 720,
-       "tillAt": 11,
+       "id": "vendor:1212",
+       "kind": "flower_stand",
+       "till": 1320,
+       "tillAt": 11.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -667,7 +631,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00004135882139319412,
+       "distanceOnFoot": 0.00007209232159387805,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -698,7 +662,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000013912894518025635,
+       "distanceOnFoot": 0.000013912805290451533,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -729,7 +693,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00002397672676985543,
+       "distanceOnFoot": 0.0004254392747495459,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

@@ -1,13 +1,13 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "785bb302bbd0a09cf9fa23398b73fe770bff92a3e6ac0594ef2224d4c9b56a50",
+ "sha256": "fd7c4669ffa068fe5d7ede86b6b28c44c3fe462617b9b72f636110d233869339",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:00:53.261Z",
+  "savedAt": "2026-12-24T02:10:26.591Z",
   "build": "production",
-  "playtimeSec": 6,
-  "label": "W 33rd St & Broadway — Wed Aug 28, 6:02 PM",
+  "playtimeSec": 5,
+  "label": "W 33rd St & 6th Ave — Wed Aug 28, 6:02 PM",
   "world": {
    "date": "1974-08-28",
    "minutes": 1082,
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -309.50018788699253,
-      "y": 1.612380567319633,
-      "z": -830.2998732759108,
+      "x": -320.20025830836306,
+      "y": 1.4918805751258333,
+      "z": -831.299892612245,
       "heading": 0
      }
     },
@@ -225,7 +225,7 @@
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|roh4EVAZTB1IHUgZTBlUC8AICVgRVBFYC4hIEVAZSB1IHUgdSB1MFoQI=",
+     "explored": "1|-1292|-1755|89|93|20|roR4FVAZSB1IHUgdTBVUD8AICVgRVBFYC4hIEVAZSB1IHUgdSB1MFoQI=",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -250,7 +250,7 @@
      "randomEvents": {
       "last": {
        "trigger.enc_platform_dip": 1080,
-       "trigger.enc_purse_snatch": 1080,
+       "trigger.enc_purse_snatch": 1081,
        "trigger.enc_ev_cart_fire": 1081
       },
       "groups": {
@@ -604,15 +604,7 @@
        "id": "vendor:69",
        "kind": "monte",
        "till": 4800,
-       "tillAt": 18,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
-       "id": "vendor:85",
-       "kind": "peddler",
-       "till": 2400,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -620,15 +612,7 @@
        "id": "vendor:904",
        "kind": "monte",
        "till": 4800,
-       "tillAt": 18,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
-       "id": "vendor:1408",
-       "kind": "peddler",
-       "till": 2400,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -636,7 +620,7 @@
        "id": "vendor:2573",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -644,7 +628,7 @@
        "id": "vendor:2574",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -652,7 +636,7 @@
        "id": "vendor:2903",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -660,7 +644,7 @@
        "id": "vendor:2904",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -668,7 +652,7 @@
        "id": "vendor:2905",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -676,7 +660,7 @@
        "id": "vendor:2907",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -684,7 +668,7 @@
        "id": "vendor:2908",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -692,7 +676,7 @@
        "id": "vendor:2915",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 18,
+       "tillAt": 18.016666666666666,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -723,7 +707,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00030291363828084775,
+       "distanceOnFoot": 0.0003404905186915927,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -754,7 +738,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000005086116636773035,
+       "distanceOnFoot": 0,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -785,7 +769,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.0000012648504826561087,
+       "distanceOnFoot": 0,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

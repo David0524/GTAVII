@@ -1,10 +1,10 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "1ab26f2bd713e45e91384ffcc3a15351a4a46da04216b53b55e77585d170f575",
+ "sha256": "ec4c52a3cd536d58aae3162c78ec1117b0c6f6bad8ff4718d34fb9f7e4a5badf",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:01:42.363Z",
+  "savedAt": "2026-12-24T02:11:11.639Z",
   "build": "production",
   "playtimeSec": 6,
   "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503812677919085,
-      "y": 0.18072275169148613,
-      "z": -19.400126785431205,
-      "heading": -0.04120000000000007
+      "x": -2.1503527926079413,
+      "y": 0.17996164798065709,
+      "z": -19.400117426780717,
+      "heading": 0.2588
      }
     },
     "char.delphine_moore": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -282.1389931681573,
-      "y": 0.8487163456738926,
-      "z": -673.587227415687,
+      "x": -258.00001240729443,
+      "y": 0.7279719431389822,
+      "z": -673.9999316271358,
       "heading": 0
      }
     }
@@ -231,7 +231,7 @@
        "seen": true
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|r6yMFUwdSB1IHUgdTBVYBlhIEVAZSB1IHUgdSB1MFoQI=",
+     "explored": "1|-1292|-1755|89|93|20|r7CMFVAZSB1IHUwZTBVYBlRIEVAZSB1IHUgdSB1MFoQI=",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -248,8 +248,7 @@
      "stateLead": "char.nick_varelas",
      "teach": {
       "shown": [
-       "alt_talk",
-       "witness"
+       "alt_talk"
       ],
       "done": []
      },
@@ -602,14 +601,6 @@
        "tillAt": 21,
        "overturnedUntil": -1,
        "robbedCount": 0
-      },
-      {
-       "id": "vendor:2908",
-       "kind": "newsstand",
-       "till": 2100,
-       "tillAt": 21,
-       "overturnedUntil": -1,
-       "robbedCount": 0
       }
      ],
      "vendorVisits": {},
@@ -638,7 +629,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00004253155463907748,
+       "distanceOnFoot": 0.0001084211570531702,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -669,7 +660,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.00000648670028541406,
+       "distanceOnFoot": 0.000031824728339961495,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -700,7 +691,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00008410808870112354,
+       "distanceOnFoot": 0.00007876823941669986,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -936,8 +927,8 @@
       }
      },
      "health": {
-      "char.delphine_moore": {
-       "hp": 90,
+      "char.teddy_arce": {
+       "hp": 100,
        "armor": 0,
        "wear": {
         "head": 0,
@@ -951,8 +942,8 @@
        "penalty": 0,
        "penaltyT": 0
       },
-      "char.teddy_arce": {
-       "hp": 100,
+      "char.delphine_moore": {
+       "hp": 90,
        "armor": 0,
        "wear": {
         "head": 0,

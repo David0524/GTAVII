@@ -1,13 +1,13 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "1646034ff1b48e882e11d86c036c291db767b1e333e1212863db456aa64ac902",
+ "sha256": "5771c9b2278786d446fe7a36651ed40c36f8d03cfe7a21892862ed1a794e1dfe",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:01:05.871Z",
+  "savedAt": "2026-12-24T02:10:38.404Z",
   "build": "production",
   "playtimeSec": 7,
-  "label": "W 34th St & 7th Ave — Sat Aug 31, 2:02 PM",
+  "label": "W 35th St & 7th Ave — Sat Aug 31, 2:02 PM",
   "world": {
    "date": "1974-08-31",
    "minutes": 842,
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503812677919085,
-      "y": 0.18072275169148613,
-      "z": -19.400126785431205,
-      "heading": -0.04120000000000007
+      "x": -2.1503527926079413,
+      "y": 0.17996164798065709,
+      "z": -19.400117426780717,
+      "heading": 0.2588
      }
     },
     "char.delphine_moore": {
@@ -32,9 +32,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -597.6000012416025,
-      "y": -0.8471630015831488,
-      "z": -901.3000004138675,
+      "x": -597.5003207364592,
+      "y": 0.26430384191917256,
+      "z": -984.0999769587186,
       "heading": 0
      }
     },
@@ -226,43 +226,18 @@
        "via": "sight",
        "seen": true
       },
-      "ui.subway.8.6": {
+      "loc.herald_sq_store": {
        "at": 0,
        "via": "sight",
        "seen": false
       },
-      "ui.subway.8.8": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.5.1": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.5.4": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.5.8": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.5.7": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.bar.1": {
+      "ui.payphone.23": {
        "at": 0,
        "via": "sight",
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|rsBsDDAFHBgoERQcJBEUHCQRFBwkERgYKAkgE0BoEVAZSB1IHUgdSB1MFoQI=",
+     "explored": "1|-1292|-1755|89|93|20|rzBgDVQZSB1IHUgdTBlQEZAJWBFUEVgPCGgRUBlIHUgdSB1IHUwWhAg==",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -629,7 +604,7 @@
        "id": "vendor:2576",
        "kind": "hot_dog",
        "till": 1080,
-       "tillAt": 14.016666666666667,
+       "tillAt": 14,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -637,15 +612,15 @@
        "id": "vendor:2577",
        "kind": "hot_dog",
        "till": 1080,
-       "tillAt": 14.016666666666667,
+       "tillAt": 14,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
       {
-       "id": "vendor:2578",
-       "kind": "pretzel_knish",
-       "till": 720,
-       "tillAt": 14.016666666666667,
+       "id": "vendor:2611",
+       "kind": "newsstand",
+       "till": 2100,
+       "tillAt": 14,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -653,7 +628,7 @@
        "id": "vendor:2712",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 14.016666666666667,
+       "tillAt": 14,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -661,7 +636,7 @@
        "id": "vendor:2822",
        "kind": "nut_roaster",
        "till": 540,
-       "tillAt": 14.016666666666667,
+       "tillAt": 14,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -669,7 +644,7 @@
        "id": "vendor:2862",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 14.016666666666667,
+       "tillAt": 14,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -700,7 +675,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00003882919973988254,
+       "distanceOnFoot": 0.00007082758319437076,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -731,7 +706,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0,
+       "distanceOnFoot": 0.0003615360859601166,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -762,7 +737,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000021530582993876633,
+       "distanceOnFoot": 0.00003288501642851383,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

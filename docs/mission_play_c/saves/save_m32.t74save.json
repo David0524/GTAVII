@@ -1,10 +1,10 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "d78bb1aba60ec34306cf013d7503cba873fb9501f3a78f939c8d744191bca818",
+ "sha256": "95d1af3e6fa764f72cf378d17b339bb83efe578a57732fe5a2bf3aab16551a86",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:01:12.767Z",
+  "savedAt": "2026-12-24T02:10:44.984Z",
   "build": "production",
   "playtimeSec": 7,
   "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503812677919085,
-      "y": 0.18072275169148613,
-      "z": -19.400126785431205,
-      "heading": -0.04120000000000007
+      "x": -2.1503527926079413,
+      "y": 0.17996164798065709,
+      "z": -19.400117426780717,
+      "heading": 0.2588
      }
     },
     "char.delphine_moore": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -282.1389817228463,
-      "y": 0.8487138597047306,
-      "z": -673.581786919001,
+      "x": -258.000012473752,
+      "y": 0.7279719453363214,
+      "z": -673.9999312026919,
       "heading": 0
      }
     }
@@ -230,33 +230,13 @@
        "via": "sight",
        "seen": true
       },
-      "ui.subway.5.1": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.5.4": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.5.8": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.5.7": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.bar.1": {
+      "ui.payphone.23": {
        "at": 0,
        "via": "sight",
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|rhxwGUwZTB1IHUwX6BAVTB1IHUgdSB1MFVgGWEgRUBlIHUgdSB1IHUwWhAg==",
+     "explored": "1|-1292|-1755|89|93|20|r/hkDVgRVBFYC4AcFVAZSB1IHUwZTBVYBlRIEVAZSB1IHUgdSB1MFoQI=",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -273,8 +253,7 @@
      "stateLead": "char.nick_varelas",
      "teach": {
       "shown": [
-       "alt_talk",
-       "witness"
+       "alt_talk"
       ],
       "done": []
      },
@@ -627,14 +606,6 @@
        "tillAt": 21,
        "overturnedUntil": -1,
        "robbedCount": 0
-      },
-      {
-       "id": "vendor:2908",
-       "kind": "newsstand",
-       "till": 2100,
-       "tillAt": 21,
-       "overturnedUntil": -1,
-       "robbedCount": 0
       }
      ],
      "vendorVisits": {},
@@ -663,7 +634,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00004894733841507296,
+       "distanceOnFoot": 0.00010244778603402017,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -694,7 +665,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000013794578619111546,
+       "distanceOnFoot": 0.000031620206048340295,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -725,7 +696,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.005470101524199856,
+       "distanceOnFoot": 0.00007145394313425598,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

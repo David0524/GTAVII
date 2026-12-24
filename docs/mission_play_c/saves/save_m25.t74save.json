@@ -1,13 +1,13 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "67d3c8c969f3be732c3edd4046061bacb230b742063379f1935ee018e8a17433",
+ "sha256": "15278903d3af9a058df7a68f5c0842c5f0baed70c186fd8fd8c82eef65501c7d",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:00:27.379Z",
+  "savedAt": "2026-12-24T02:10:06.417Z",
   "build": "production",
   "playtimeSec": 7,
-  "label": "W 31st St & 8th Ave — Fri Aug 16, 10:02 PM",
+  "label": "W 30th St & 8th Ave — Fri Aug 16, 10:02 PM",
   "world": {
    "date": "1974-08-16",
    "minutes": 1322,
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -855.4223090127454,
-      "y": -0.19496099651951226,
-      "z": -658.4847069405005,
+      "x": -870.3999358711902,
+      "y": -3.293788438586489,
+      "z": -595.299910159172,
       "heading": 0
      }
     },
@@ -203,28 +203,13 @@
        "via": "sight",
        "seen": true
       },
-      "ui.subway.5.2": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "loc.hotel_pennsylvania": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.5.6": {
-       "at": 0,
-       "via": "sight",
-       "seen": false
-      },
-      "ui.subway.5.9": {
+      "ui.food.7": {
        "at": 0,
        "via": "sight",
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|r7B4EVAdSB1IHVgP6AQJVBVQGUgdSB1MGVASxEgRUBlIHUgdSB1IHUwWhAg==",
+     "explored": "1|-1292|-1755|89|93|20|rsiYFUwZTB1IHUgZUBaYQBFQGUgdSB1IHUgdTBaEC",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -241,16 +226,21 @@
      "stateLead": "char.teddy_arce",
      "teach": {
       "shown": [
-       "alt_talk"
+       "alt_talk",
+       "witness"
       ],
       "done": []
      },
      "collected": [],
      "randomEvents": {
-      "last": {},
+      "last": {
+       "trigger.street_beat_coffee": 1321
+      },
       "groups": {},
       "spent": [],
-      "realLeft": {}
+      "realLeft": {
+       "trigger.street_beat_coffee": 1197
+      }
      },
      "storyDone": 0,
      "phone": {
@@ -614,7 +604,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.013266626864592571,
+       "distanceOnFoot": 0.00019841429494904636,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -645,7 +635,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000015176904887747839,
+       "distanceOnFoot": 0.000012647426963862983,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -676,7 +666,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000030353780813913508,
+       "distanceOnFoot": 0.000012647419820606618,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

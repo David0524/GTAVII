@@ -1,13 +1,13 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "7b4b66aeaf0321ef2520c59b9c5fad2e899e526ecd73efc4dbd89e14c76f8a85",
+ "sha256": "4143f1b4f5ef59edf2a1089f5255ad6db1b131c7ada17af64817a89b38ea945e",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:01:31.642Z",
+  "savedAt": "2026-12-24T02:13:29.168Z",
   "build": "production",
-  "playtimeSec": 7,
-  "label": "W 34th St & 6th Ave — Fri Aug 30, 10:02 AM",
+  "playtimeSec": 6,
+  "label": "W 33rd St & Broadway — Fri Aug 30, 10:02 AM",
   "world": {
    "date": "1974-08-30",
    "minutes": 602,
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503812677919085,
-      "y": 0.18072275169148613,
-      "z": -19.400126785431205,
-      "heading": -0.04120000000000007
+      "x": -2.150338392489766,
+      "y": 0.17876174400268044,
+      "z": -19.40011263039053,
+      "heading": 0.2588
      }
     },
     "char.delphine_moore": {
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -308.7979643602922,
-      "y": 2.1422307917427967,
-      "z": -909.3022281171756,
+      "x": -301.49998853575585,
+      "y": 4.7638967723294625,
+      "z": -838.2999901504753,
       "heading": 0
      }
     }
@@ -222,18 +222,13 @@
        "via": "sight",
        "seen": true
       },
-      "ui.subway.8.6": {
-       "at": 0,
-       "via": "sight",
-       "seen": true
-      },
-      "ui.subway.8.8": {
+      "loc.herald_sq_store": {
        "at": 0,
        "via": "sight",
        "seen": true
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|rvhsEVAZTB1IHUgZTBlUDwhoEVAZSB1IHUgdSB1MFoQI=",
+     "explored": "1|-1292|-1755|89|93|20|ryh0DVQVTB1IHUgdSB1MFthgEVAZSB1IHUgdSB1MFoQI=",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -257,15 +252,12 @@
      "collected": [],
      "randomEvents": {
       "last": {
-       "trigger.street_herald_shoppers": 600,
        "trigger.enc_platform_dip": 601,
        "trigger.enc_purse_snatch": 601
       },
       "groups": {},
       "spent": [],
-      "realLeft": {
-       "trigger.street_herald_shoppers": 1196
-      }
+      "realLeft": {}
      },
      "storyDone": 0,
      "phone": {
@@ -603,18 +595,10 @@
        "robbedCount": 0
       },
       {
-       "id": "vendor:870",
-       "kind": "shoeshine",
-       "till": 360,
-       "tillAt": 10,
-       "overturnedUntil": -1,
-       "robbedCount": 0
-      },
-      {
        "id": "vendor:1408",
        "kind": "peddler",
        "till": 2400,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -622,7 +606,7 @@
        "id": "vendor:2573",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -630,7 +614,7 @@
        "id": "vendor:2574",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -638,7 +622,7 @@
        "id": "vendor:2903",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -646,7 +630,7 @@
        "id": "vendor:2904",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -654,7 +638,7 @@
        "id": "vendor:2905",
        "kind": "pretzel_knish",
        "till": 720,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -662,7 +646,23 @@
        "id": "vendor:2907",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 10,
+       "tillAt": 10.016666666666667,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2908",
+       "kind": "newsstand",
+       "till": 2100,
+       "tillAt": 10.016666666666667,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2915",
+       "kind": "pretzel_knish",
+       "till": 720,
+       "tillAt": 10.016666666666667,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -693,7 +693,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00005021243275936492,
+       "distanceOnFoot": 0.00005938059657279951,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -724,7 +724,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000008853623005058902,
+       "distanceOnFoot": 0.000006321045049276195,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -755,7 +755,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.003546859758680069,
+       "distanceOnFoot": 0.000025187604326499468,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -991,8 +991,8 @@
       }
      },
      "health": {
-      "char.teddy_arce": {
-       "hp": 100,
+      "char.delphine_moore": {
+       "hp": 90,
        "armor": 0,
        "wear": {
         "head": 0,
@@ -1006,8 +1006,8 @@
        "penalty": 0,
        "penaltyT": 0
       },
-      "char.delphine_moore": {
-       "hp": 90,
+      "char.teddy_arce": {
+       "hp": 100,
        "armor": 0,
        "wear": {
         "head": 0,

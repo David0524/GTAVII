@@ -1,13 +1,13 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "53ecbfa071703e329692c0daaaf0eefb6bd78e927f61e212b26039cb50e8a060",
+ "sha256": "48255c154f77311c2cdb49a8d4af4918ca9970e414a3f75aeac1a1a3fdb49eca",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:00:33.930Z",
+  "savedAt": "2026-12-24T02:10:10.804Z",
   "build": "production",
-  "playtimeSec": 7,
-  "label": "W 31st St & Broadway — Tue Aug 20, 11:02 PM",
+  "playtimeSec": 5,
+  "label": "W 32nd St & Broadway — Tue Aug 20, 11:02 PM",
   "world": {
    "date": "1974-08-20",
    "minutes": 1382,
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -289.82748514070613,
-      "y": 0.8348111577524833,
-      "z": -675.1162228087567,
+      "x": -288.9000334358799,
+      "y": 1.2061973200252396,
+      "z": -737.5000024398787,
       "heading": 0
      }
     },
@@ -206,9 +206,29 @@
        "at": 0,
        "via": "sight",
        "seen": true
+      },
+      "ui.food.7": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
+      },
+      "ui.subway.8.11": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
+      },
+      "ui.subway.8.10": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
+      },
+      "ui.subway.8.14": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|r6yMFUwZTB1IHUgZUBe0SBFQGUgdSB1IHUgdTBaEC",
+     "explored": "1|-1292|-1755|89|93|20|riCECVQZTBlMHUgdSBlQExAIDVQRVBFYCqBAEVAZSB1IHUgdSB1MFoQI=",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -225,16 +245,21 @@
      "stateLead": "char.teddy_arce",
      "teach": {
       "shown": [
+       "cover",
        "alt_talk"
       ],
       "done": []
      },
      "collected": [],
      "randomEvents": {
-      "last": {},
+      "last": {
+       "trigger.street_late_fan": 1381
+      },
       "groups": {},
       "spent": [],
-      "realLeft": {}
+      "realLeft": {
+       "trigger.street_late_fan": 1197
+      }
      },
      "storyDone": 0,
      "phone": {
@@ -288,10 +313,11 @@
        "addresses": [
         {
          "id": "loc.corwin_hotel",
-         "name": "Teddy's place",
-         "x": -200,
-         "z": -680,
-         "note": "home",
+         "name": "Hotel Corwin",
+         "x": -289.82741537851194,
+         "z": -675.0999716630039,
+         "note": "W 31st St, Broadway to 6th Ave",
+         "place": "loc.corwin_hotel",
          "written": 0
         },
         {
@@ -308,16 +334,7 @@
       "char.delphine_moore": {
        "contacts": [],
        "jobs": [],
-       "addresses": [
-        {
-         "id": "loc.arden_hotel",
-         "name": "Delphine's place",
-         "x": -860,
-         "z": -1180,
-         "note": "home",
-         "written": 0
-        }
-       ]
+       "addresses": []
       },
       "char.nick_varelas": {
        "contacts": [],
@@ -589,7 +606,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.01629395887599445,
+       "distanceOnFoot": 0.00009450508690520103,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -883,21 +900,6 @@
       }
      },
      "health": {
-      "char.delphine_moore": {
-       "hp": 90,
-       "armor": 0,
-       "wear": {
-        "head": 0,
-        "torso": 0,
-        "arm_l": 0,
-        "arm_r": 0,
-        "leg_l": 0,
-        "leg_r": 0
-       },
-       "bleeds": [],
-       "penalty": 0,
-       "penaltyT": 0
-      },
       "char.teddy_arce": {
        "hp": 100,
        "armor": 0,

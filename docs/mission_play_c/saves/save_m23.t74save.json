@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "e5617193aa261eb898fd8ebebaa57c08d417cfe2adfe4f4b1f0715653897c914",
+ "sha256": "23f1d3aa7d4c58d0191c86dc6ec97db8b816e5ff69cc214ef03d33f563004dbb",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:00:13.726Z",
+  "savedAt": "2026-12-24T02:09:53.771Z",
   "build": "production",
-  "playtimeSec": 9,
-  "label": "W 39th St & 8th Ave — Mon Aug 12, 9:01 PM",
+  "playtimeSec": 7,
+  "label": "W 40th St & 8th Ave — Mon Aug 12, 9:02 PM",
   "world": {
    "date": "1974-08-12",
-   "minutes": 1261,
+   "minutes": 1262,
    "weather": "clear"
   },
   "party": {
@@ -21,10 +21,10 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503812677919085,
-      "y": 0.18072275169148613,
-      "z": -19.400126785431205,
-      "heading": -0.04120000000000007
+      "x": -2.1503527926079413,
+      "y": 0.17996164798065709,
+      "z": -19.400117426780717,
+      "heading": 0.2588
      }
     },
     "char.delphine_moore": {
@@ -32,9 +32,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -881.2001891125342,
-      "y": -1.1574464432997047,
-      "z": -1306.3998319029974,
+      "x": -873.6002836236836,
+      "y": -0.9968162138247862,
+      "z": -1376.9999707015065,
       "heading": 0
      }
     },
@@ -184,20 +184,45 @@
       "loc.flatiron_prow": {
        "at": 0,
        "via": "mission",
-       "seen": true
+       "seen": false
       },
       "ui.subway.14.1": {
        "at": 0,
        "via": "sight",
-       "seen": true
+       "seen": false
       },
       "ui.subway.14.3": {
        "at": 0,
        "via": "sight",
-       "seen": true
+       "seen": false
+      },
+      "ui.subway.0.6": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
+      },
+      "ui.subway.0.7": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
+      },
+      "loc.eighth_ave_cafeteria": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
+      },
+      "ui.subway.0.4": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
+      },
+      "ui.subway.0.5": {
+       "at": 0,
+       "via": "sight",
+       "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|rrg0DVQVTB1IHUgdTBVUD0ygEVAZSB1IHUgdSB1MFoQI=",
+     "explored": "1|-1292|-1755|89|93|20|rywoCVQVTB1IHUgdTBlQEtisEVAZSB1IHUgdSB1MFoQI=",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -213,18 +238,13 @@
     "data": {
      "stateLead": "char.delphine_moore",
      "teach": {
-      "shown": [
-       "alt_talk",
-       "witness"
-      ],
+      "shown": [],
       "done": []
      },
      "collected": [],
      "randomEvents": {
       "last": {
-       "trigger.street_tax_car": 1260,
-       "trigger.enc_ev_mugging": 1260,
-       "trigger.enc_purse_snatch": 1261
+       "trigger.enc_ev_mugging": 1260
       },
       "groups": {
        "random_event": {
@@ -236,9 +256,7 @@
        }
       },
       "spent": [],
-      "realLeft": {
-       "trigger.street_tax_car": 1197
-      }
+      "realLeft": {}
      },
      "storyDone": 0,
      "phone": {
@@ -610,7 +628,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0003606009730876846,
+       "distanceOnFoot": 0.00026120737216883883,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -641,7 +659,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.0003013539849991547,
+       "distanceOnFoot": 0.0003230957793314426,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -672,7 +690,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00004009543027740963,
+       "distanceOnFoot": 0.000031541248868135364,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
