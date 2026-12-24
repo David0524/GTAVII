@@ -9,6 +9,8 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B09 | **The first scene of the game is broken to look at.** The camera flies down into a park tree and the screen is all leaves; the medal close-up shows Teddy's belt; Mayhew's first line is over a headless back with his face hidden | 5/5 runs for the tree (Low and High), close-ups 4/4; also on 9.4. The torn shirt is Low only | cinematics, vegetation, characters | open |
 | B10 | **Die or get arrested and wake in the road, or outside the city.** Both hospitals and the Gramercy station house are bad points; the hospital nearest to the start is 87 m outside the playable area | car hit 3/4 loads at the west hospital; the east one from map data | engine, gameplay | patched `7577a1cb`, test; not yet died in the patched build |
 | B11 | **Continue indoors puts you inside the floor or through it** | 4/5 loads wrong (1 fell through) | engine | patched `7577a1cb`, right 4/4 |
+| B13 | **Get arrested in a mission and there is no Retry.** The mission fails; the way out offers only "Carry on". Mission 1 then starts again only the next evening at 8:15 PM, about 43 real minutes away, and nothing says so | 1/1, and certain from the code | UI | patched, being tried in play |
+| B14 | **11 of the 21 working shops have their door in the middle of a crossing**, 9 to 10 m from the kerb; 8 have no counter indoors either; no shop serves during a mission | from the running game's door list and the street map; stood at one | engine, interiors | reported |
 | B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
 | B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
@@ -25,7 +27,6 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - Mayhew follows the stolen car on foot during Mission 1 and does not get in. `img/P_drive_companion_on_foot.jpg`. Gameplay.
 - A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
 - Inside the cigar store in the Flatiron the camera stays out on the sidewalk and looks at him through the window (2 games). `img/P_camera_outside_shop.jpg`. Engine (camera). (An earlier note here said Mayhew walked through the glass; that was wrong, both men were inside.)
-- A beat cop punched 3 times from 1.2 m loses no health and nobody reacts; the player was packed into a crowd at a crossing, so it may be a miss. Being tested. Gameplay.
 - Running into people on foot goes out on the radio as "a reckless driver", with the player's description. Gameplay.
 - The cigar store in the Flatiron has a clerk and a counter but nothing to buy; the nearest of the 21 working shops is about 730 m from the start. Interiors, gameplay.
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
@@ -40,6 +41,8 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - A phoned cab stops 56 m away round the corner and nothing says where it is. Gameplay, UI, sim.
 
 ## Steps
+- **B13** `Outcomes.ts`: the hospital card gets a Retry, the release card was passed `null`. `img/B13_custody_no_retry.jpg`, `img/B13_after_arrest_map.jpg`.
+- **B14** In the road: royal_cafeteria, penny_lantern, baxter_lowe_menswear, eighth_ave_outlet, eighth_ave_loan, krause_hardware, newsstand_herald, drugstore_34, liquor_9th, gun_shop_38, pennsylvania_cigar. The address resolves to the intersection (`doorsOfShops` in `main.ts`, `ShopDoors.ts`).
 - **B09** New game, touch nothing. Shot numbers are from `content/cutscenes/m01_opening.json`. s1 at 6.5 to 8.5 s: in the tree. s4 (scripted: his hand on the medal through the shirt): his belt, with the shirt cutting through the trousers. s5 (scripted: over his shoulder, Mayhew's grin): Teddy's back from belt to neck, Mayhew hidden from the chest up. `img/B09_opening_low.jpg`.
 - **B10** `src/gameplay/outcomes.ts` HOSPITALS, `src/gameplay/data/defaults.ts` stations. Fix in `src/main.ts` respawnAt and `sidewalkSpot` in `src/sim/index.ts`; test `tests/respawnSpots.test.ts`.
 - **B11** `main.ts` gave control back once the street's colliders were ready; the room's floor comes later. Repeat with `tools/playtest/continueTrace.cjs`.
