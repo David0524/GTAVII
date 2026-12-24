@@ -18,7 +18,7 @@ export const RHYTHM = {
 } as const;
 
 export function chart(bpm: number = RHYTHM.bpm): Note[] {
-  const beat = 60 / bpm, P = RHYTHM.phaseSeconds, out: Note[] = [];
+  const beat = 60 / (bpm >= 20 && bpm <= 400 ? bpm : RHYTHM.bpm), P = RHYTHM.phaseSeconds, out: Note[] = [];
   let i = 0;
   for (let t = beat; t < P - 0.2; t += beat) out.push({ i: i++, t, kind: 'tap', phase: 'cut', judged: null });
   for (let t = P + beat; t + 2 * beat < 2 * P - 0.2; t += 3 * beat) out.push({ i: i++, t, kind: 'hold', end: t + 2 * beat, phase: 'wash', judged: null });
