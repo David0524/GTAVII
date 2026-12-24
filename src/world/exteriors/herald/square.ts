@@ -166,7 +166,7 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   for (const sd of [1, -1]) { // the blade's two sides: a frame turned to run out from the wall
     const o: P2 = [fr.ox + fr.tx * (s + sd * 0.28) + fr.nx * (sd > 0 ? out : 0.5), fr.oz + fr.tz * (s + sd * 0.28) + fr.nz * (sd > 0 ? out : 0.5)];
     k.f = { ox: o[0], oy: fr.oy, oz: o[1], tx: -sd * fr.nx, tz: -sd * fr.nz, nx: sd * fr.tx, nz: sd * fr.tz };
-    const w = out - 0.5, RED: V3 = [0.4, 0.028, 0.02]; paint([0.6, 0.53, 0.39], 1); k.wall('globe', 0.12, w - 0.12, y0 + 0.12, y1 - 0.12, 0); // cream, lit from inside, dark letters: the pale sign of LOC ppmsca 70777
+    const w = out - 0.5, RED: V3 = [0.4, 0.028, 0.02]; paint([0.56, 0.46, 0.29], 1); k.wall('globe', 0.12, w - 0.12, y0 + 0.12, y1 - 0.12, 0); // cream, lit from inside, dark letters: the pale sign of LOC ppmsca 70777
     paint(RED, 1); for (const [a, b, c, d] of [[0, w, y1 - 0.22, y1], [0, w, y0, y0 + 0.22], [0, 0.16, y0, y1], [w - 0.16, w, y0, y1], [0.4, w - 0.4, y1 - 2.0, y1 - 1.88]]) k.wall('roofkit', a, b, c, d, 0.02);
     letters(k, 'roofkit', 'HOTEL', w / 2, y1 - 1.4, 0.02, 0.68, 0.05, 2, 0.12);
     let y = y1 - 2.5; [...'MCALPIN'].forEach((c, i) => { const h = i === 1 ? 2.0 : 2.95; paint(RED, 1); letters(k, 'roofkit', c, w / 2, y - h, 0.02, h, 0.06, 2); y -= h + 0.5; });
