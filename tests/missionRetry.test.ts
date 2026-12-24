@@ -77,3 +77,11 @@ test('a small job is on and he talks to somebody of the story: the story begins,
   const g = (rt as unknown as { givers: Map<string, object> }).givers; for (const k of ['a', 's']) g.set(k, { x: k === 'a' ? 1 : 0.5, z: 0, who: k, remove() {} });
   assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 's'); rt.begin(side); assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 'a', 'the story may interrupt, another small one not'); rt.talk('a'); assert.equal(rt.nearestTalkable(0, 0, 2), null, 'in a story job nobody offers one'); assert.equal(rt.active?.def.id, 'a'); assert.deepEqual(said, ['s: later']); assert.equal(st.missions.s, 'available'); rt.talk('b'); assert.equal(rt.active?.def.id, 'a');
 });
+
+test('an office on the eleventh floor is not entered in the street lobby: up first, and the words say so', async () => {
+  const p = { x: 0, y: 8, z: 0, lead: 'a', inCar: false, interior: 'interior.o', where: { ids: ['interior.o', 'interior.o', 'lobby'] } }, hud: string[] = [], flags: Record<string, boolean> = { wire: true };
+  const def = { id: 'm', title: 'M', number: 21, start: { type: 'talk' }, objectives: [{ id: 'a', type: 'enter_interior', marker: 'interior.o', text: 'in' }, { id: 'b', type: 'wait', seconds: 90, place: 'interior.o', room: 'corridor', if: 'burned', text: 'b' }, { id: 'c', type: 'wait', seconds: 90, place: 'interior.o', room: 'corridor', if: 'wire', text: 'c' }] } as unknown as MissionDef;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-08-06' }), state: () => ({ act: 2, flags, missions: {}, relationships: {} }), objective: (o: { text: string } | null) => { if (o) hud.push(o.text); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, cellSpot: () => ({ x: 0, y: 60, z: 0 }) } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [{ id: 'interior.o', name: 'Law office' }] as never, new Map()); rt.begin(def); for (let t = 0; t < 6; t++) rt.update(0.5);
+  assert.equal(rt.active?.idx, 0, 'the lobby is not the office'); assert.match(hud.at(-1)!, /^Go up to/); p.y = 60; rt.update(0.5); rt.update(0.5); assert.ok((rt.active?.idx ?? 9) > 0, 'upstairs it is done');
+});

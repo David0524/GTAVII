@@ -364,3 +364,9 @@ test('men with marked places start there (M2\'s movers by the armchair); on top 
   assert.deepEqual(at([[4, 0, 6], [5.5, 0, 6]]), [[4, 6], [5.5, 6]]);
   for (const bad of [[[0.5, 0, 0], [5.5, 0, 6]], [[4, 9, 6], [5.5, 9, 6]], [[4, 0, 6]]] as [number, number, number][][]) { const q = at(bad); assert.equal(q.length, 2); assert.notDeepEqual(q[1], [5.5, 6]); }
 });
+
+test('the crew\'s stray shots do not kill the scene\'s own man; the player\'s do', () => {
+  const r = rig(), hp = () => r.g.healthSys.state('char.y')?.hp ?? 0; r.g.bindCast('char.y', { pos: () => [1, 0, 1], yaw: () => 0 }); const full = hp();
+  r.g.beginCombatObjective({ id: 'v', mode: 'firefight', targets: [{ archetype: 'npc.stickup_man', count: 2 }] } as never, [6, 0, 0]); const foe = [...r.g.ai.agents.keys()][0], hit = (source: string) => (r.g as unknown as { applyDamage(i: string, d: object): unknown }).applyDamage('char.y', { amount: 20, type: 'bullet', region: 'torso', source });
+  hit(foe); assert.equal(hp(), full); hit('player'); assert.ok(hp() < full); const now = hp(); r.g.endCombatObjective(); hit(foe); assert.ok(hp() < now, 'only while the fight is on');
+});
