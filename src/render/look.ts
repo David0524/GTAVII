@@ -19,7 +19,7 @@ import { postUniforms, type PostFX } from './PostFX';
 
 const P = postUniforms;
 const FILM = { grade: P.gradeAmount.value, bloom: P.bloomStrength.value, vignette: P.vignette.value, halation: P.halation.value, grain: P.grain.value };
-const NEUTRAL = { grade: 0, bloom: P.bloomStrength.value * 0.6, vignette: 0, halation: 0, grain: 0 };
+const NEUTRAL = { grade: 0, bloom: 0.05 /* what the eye itself scatters round neon and lamps: more lays a veil over the whole front (look critic, 24 Dec) */, vignette: 0, halation: 0, grain: 0 };
 const MERCURY_FILM = MERCURY_RGB.clone();
 const MERCURY_TRUE = new THREE.Color(0.73, 0.87, 0.83); // coated mercury vapour, same luminance as the pre-cooled one (0.66, 0.9, 0.84 painted faces green)
 const LOOKS = {
