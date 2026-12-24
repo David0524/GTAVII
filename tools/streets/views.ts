@@ -12,6 +12,8 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   w31_road: { at: [-404, 1.25, -666.4], to: [-440, 0, -666.4] },
   her_road: { at: [-331, 1.25, -800], to: [-329, 0, -850] },
   her_walk: { at: [-317.5, 1.7, -836], to: [-317.5, 0, -850] },
+  shops_23: { at: [-90, 1.7, -36], to: [-104, 1.7, -45.6] },      // integration's rain board, W 23rd
+  shops_foot: { at: [-92, 1.7, -41.5], to: [-101, 0, -43.5] },   // the same sidewalk, looking down
   bry_walk: { at: [-262, 1.7, -1498.4], to: [-228, 0.6, -1498] },  // Bryant Park, the north promenade
   bry_south: { at: [-206, 1.7, -1434.4], to: [-240, 0.6, -1434.4] },
   w42_road: { at: [-420, 1.25, -1549.5], to: [-470, 0, -1549.5] },
