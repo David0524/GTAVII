@@ -39,7 +39,9 @@ export function along(k: Kit, P: P2, Q: P2, fn: (len: number) => void) {
 }
 /** a line of stroke letters centred on s; `jit` hangs each line a little off true */
 export function say(k: Kit, m: MatKey, text: string, s: number, y: number, d: number, h: number, pen: number, squeeze = 1) {
+  if (m === 'globe') k.uvMap = () => [0, 2001]; // a neon tube (nodes.ts): grey glass while the street lights are off
   const x0 = s - (strokeWidth(text, h) * squeeze) / 2; strokes(text, h, pen, (q) => k.poly(m, q.map(([u, v]) => [x0 + u * squeeze, y + v, d] as V3), [0, 0, 1]));
+  if (m === 'globe') k.uvMap = null;
 }
 const hex = (c: number, y: number, r: number): P2[] => [0, 1, 2, 3, 4, 5].map((j) => [c + r * Math.cos((j * Math.PI) / 3), y + r * Math.sin((j * Math.PI) / 3)]);
 /** marquee letters: cast shapes hung one by one on a rail, thick, a little crooked; now and then one is missing, borrowed from another set or
@@ -164,7 +166,7 @@ export function sheet(k: Kit, s0: number, s1: number, y0: number, y1: number, d:
   else if (kind === 3) { F([[-0.4, 0.05], [0.4, 0.05], [0.38, 0.16], [-0.4, 0.15]]); F([[-0.24, 0.15], [0.22, 0.15], [0.12, 0.25], [-0.16, 0.25]]); disc(k, m, c - w * 0.24, ym + h * 0.055, w * 0.085, e + 0.003, 8); disc(k, m, c + w * 0.25, ym + h * 0.055, w * 0.085, e + 0.003, 8); } // a car
   else { for (const q of [-0.2, 0.2]) F([[q - 0.15, 0.24], [q, 0.18], [q + 0.15, 0.24], [q, 0.3]]); F([[-0.44, 0], [0.44, 0], [0.3, 0.12], [-0.3, 0.12]]); } // eyes over a shadow
   col(p[2]); const words = title.split(' '), rows: string[] = []; for (const q of words) { const l = rows[rows.length - 1]; if (l && (l + ' ' + q).length <= 13) rows[rows.length - 1] = `${l} ${q}`; else rows.push(q); }
-  const H = Math.min(0.1 * h, (0.22 * h) / Math.max(1, rows.length)); rows.forEach((r, i) => { const z = Math.min(1, (w * 0.84) / strokeWidth(r, H * 0.8)); say(k, m, r, c, ym - (i + 1) * H - 0.01 * h, d + 0.004, H * 0.8, H * 0.13, z); });
+  const H = Math.min(0.1 * h, (0.22 * h) / Math.max(1, rows.length)); rows.forEach((r, i) => { const z = Math.min(1, (w * 0.84) / strokeWidth(r, H * 0.8)); say(k, m === 'globe' ? 'roofkit' : m, r, c, ym - (i + 1) * H - 0.01 * h, d + 0.004, H * 0.8, H * 0.13, z); });
   if (lod === 0) for (let i = 0; i < 2; i++) k.wall(m, a + w * 0.08 * (i + 1), b - w * 0.08 * (i + 1), y0 + h * (0.035 - i * 0.017), y0 + h * (0.044 - i * 0.017), d + 0.004);
 }
 /** a glazed poster case on a wall: metal frame, the sheet inside, a crack or two of dirt */
@@ -216,6 +218,6 @@ export function shopSign(k: Kit, a: number, b: number, top: number, text: readon
   glow(k, [c, (y0 + y1) / 2, d + 0.03], [(b - a) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], look === 'opal' ? OPAL : col, look === 'opal' ? 0.6 : 0.35);
   const m: MatKey = look === 'neon' ? 'globe' : 'roofkit'; paint(col, 1); if (lod === 2) { k.wall(m, c - w * 0.4, c + w * 0.4, y0 + 0.42, y0 + 0.66, d + 0.02); return; }
   const h = 0.4; say(k, m, text[0], c, y0 + 0.4, d + 0.025, h, look === 'neon' ? 0.05 : 0.085, Math.min(1, w / strokeWidth(text[0], h))); if (text[1]) say(k, m, text[1], c, y0 + 0.14, d + 0.025, 0.17, look === 'neon' ? 0.025 : 0.035, Math.min(1, w / strokeWidth(text[1], 0.17)));
-  if (look === 'neon') for (const y of [y0 + 0.07, y1 - 0.09]) k.wall('globe', a + 0.08, b - 0.08, y, y + 0.03, d + 0.02);
+  if (look === 'neon') for (const y of [y0 + 0.07, y1 - 0.09]) { k.uvMap = () => [0, 2001]; k.wall('globe', a + 0.08, b - 0.08, y, y + 0.03, d + 0.02); k.uvMap = null; }
   paint(null, 1);
 }
