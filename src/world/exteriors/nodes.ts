@@ -658,11 +658,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const uvT: N = uv().div(K(def.tile));
     let alb: N = texture(maps.albedo, uvT).rgb.mul(K3(def.tint ?? [1, 1, 1]));
     // from across a square the set's own light and dark places show as a grid at every repeat: there its average takes over, the weathering stays
-    const plainFar = /brick_(red|sooty)|limestone/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null, avg = (m: N): N => texture(m, uvT).level(float(9));
+    const plainFar = /brick_(red|sooty)|limestone/.test(def.set ?? '') ? smoothstep(22, 60, positionWorld.sub(cameraPosition).length()).toVar() : null, avg = (m: N): N => texture(m, uvT).level(float(12)); // (12: past the last, one pixel, in every size of the set; level 9 of the big ones still has 2 to 4 pixels a tile, the grid again)
     if (plainFar) alb = mix(alb, avg(maps.albedo).rgb.mul(K3(def.tint ?? [1, 1, 1])), plainFar);
     // overburnt bricks are as warm as the rest, only darker: on a wall toned toward gray their near-black came out blue
     if (/brick_(red|sooty)/.test(def.set ?? '')) alb = mix(alb, vec3(alb.r, min(alb.g, alb.r.mul(0.62)), min(alb.b, alb.r.mul(0.42))), smoothstep(0.2, 0.09, dot(alb, vec3(0.3, 0.59, 0.11))));
-    const orm: N = texture(maps.orm, uvT);
+    const orm0: N = texture(maps.orm, uvT), orm: N = plainFar ? mix(orm0, avg(maps.orm), plainFar) : orm0;
     let rough: N = clamp(orm.g.mul(K(def.roughness !== undefined ? 0 : def.roughMul ?? 1)).add(K(def.roughness ?? 0)), K(def.enamel ? 0.4 : 0.05), 1); // a fixed roughness = the map times 0, plus it
     if (def.kind === 'rustic') {
       // rusticated ashlar: deep horizontal channels every 0.55 m, vertical joints every 1.2 m (staggered), shaded dark
