@@ -16,7 +16,7 @@ import {
   positionWorld, smoothstep, abs, uniformArray, int,
 } from 'three/tsl';
 import type { TreeKit } from './TreeKit';
-import { vegUniforms, treeHue, SKY_THRU } from './TreeKit';
+import { leafSpeck, vegUniforms, treeHue, SKY_THRU } from './TreeKit';
 import { LEAF_OLD } from './foliage';
 import { whereBaked } from './gi';
 import type { QualityName } from '../render/textureTiers';
@@ -193,7 +193,9 @@ export class Impostors {
     const mip = log2(max(dUV, 1)).max(0);
     const ta = texture(this.albedoRT.texture, auv).level(mip), tn = texture(this.normalRT.texture, auv).level(mip);
     // keep holes in far crowns: weaker mip boost and a higher cut than the 0.5 alpha test (sky shows through the silhouette)
-    mat.opacityNode = ta.a.mul(float(1).add(mip.mul(0.12))).sub(0.08);
+    // leaf-sized specks, as on the near cards (16 cm cells)
+    const speck = leafSpeck(u.mul(varying(is.x, 'v_impSize').div(0.16)), yaw);
+    mat.opacityNode = ta.a.mul(float(1).add(mip.mul(0.12))).sub(0.08).add(speck.x.mul(0.6).mul(smoothstep(0.98, 0.7, ta.a)));
     mat.maskShadowNode = ta.a.greaterThan(0.5);
     const hue = treeHue(tint);
     // tone match to LOD1 at the switch distance (vegUniforms.impTone, fitted with tools/vegetation/deltae.py)
@@ -203,7 +205,7 @@ export class Impostors {
     const leafAlb = mix(vec3(lum), raw, U.impTone.x).mul(U.impTone.y).mul(LEAF_OLD ? 1 : TIER_GAIN[this.quality]);
     // the leaf tone, tint and glow are for leaves: bark (red as strong as green) keeps its own colour
     const isLeaf = LEAF_OLD ? float(1) : smoothstep(1.06, 1.25, ta.g.div(ta.r.max(0.004)));
-    const albedo = mix(ta.rgb.mul(soak(0.62)), leafAlb.mul(soak(0.8)), isLeaf);
+    const albedo = mix(ta.rgb.mul(soak(0.62)), leafAlb.mul(speck.y).mul(soak(0.8)), isLeaf);
     mat.colorNode = albedo;
     // tree-space normal -> world (yaw about Y) -> view
     const nl = tn.xyz.mul(2).sub(1);

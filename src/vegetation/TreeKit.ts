@@ -58,6 +58,17 @@ const qp = (k: string, d: number) => (typeof location !== 'undefined' && new URL
 const PINOAK_LOD1_SAT = qp('posat', 0.7);
 const PINOAK_LOD1_GAIN = qp('pogain', 1.25); // measured with tools/vegetation/lodtone.py (?posat / ?pogain to tune)
 
+/** leaves across one atlas tile */
+const LEAVES = 9;
+/** leaf-sized cells of a card (q in leaves), for where the texture's own leaves have shrunk to a few pixels: x opens or closes a
+ *  cell (add to alpha), y is its shade. Fades out up close, and again under ~1 px, where it would only shimmer */
+export const leafSpeck = (q: THREE.Node, seed: THREE.Node | number) => {
+  const Q = q as ReturnType<typeof vec2>, px = float(1).div(max(length(dFdx(Q)), length(dFdy(Q))).max(1e-5)); // pixels per leaf
+  const c = Q.floor().add(float(seed as number).mul(7).floor()), h = sin(dot(c, vec2(12.9898, 78.233))).mul(43758.547).fract(), g = sin(dot(c, vec2(39.346, 11.135))).mul(24634.634).fract();
+  const w = smoothstep(13, 5, px).mul(smoothstep(0.9, 2, px));
+  return vec2(h.sub(0.58).mul(w), g.sub(0.5).mul(w).mul(0.7).add(1));
+};
+
 export type LodName = 'lod0' | 'lod1';
 export const LOD_OPTS: Record<LodName, LodOpts> = { lod0: LOD0, lod1: LOD1 };
 
@@ -99,7 +110,7 @@ function planeBark(scan: THREE.Node, pos: THREE.Node, sc: THREE.Node | number, p
   const hgt = p.y.mul(scale), high = smoothstep(2.5, 9, hgt.add(region.mul(6)));
   const old = smoothstep(-0.1, 0.12, a1.sub(high.mul(0.42)).add(region).sub(0.02)).toVar(), fresh = smoothstep(-0.08, 0.1, a2.add(high.mul(0.4)).sub(region).sub(0.14)).toVar();
   const rim = smoothstep(0.05, 0.0, abs(a1.sub(high.mul(0.42)).add(region).add(0.09))).mul(0.12); // the lifted edge's shade
-  const olive = vec3(0.232, 0.217, 0.158), cream = mix(vec3(0.35, 0.326, 0.24), vec3(0.47, 0.445, 0.34), high), grey = mix(vec3(0.182, 0.162, 0.127), vec3(0.24, 0.222, 0.18), high);
+  const olive = vec3(0.232, 0.217, 0.158), cream = mix(vec3(0.335, 0.31, 0.225), vec3(0.385, 0.355, 0.255), high), grey = mix(vec3(0.182, 0.162, 0.127), vec3(0.215, 0.195, 0.15), high);
   const rel = dot(scan as ReturnType<typeof vec3>, vec3(0.2126, 0.7152, 0.0722)).div(0.244);
   const sheets = mix(mix(olive, cream, fresh), grey, old).mul(pow(rel, float(0.9))).mul(rim.oneMinus());
   // the foot: small upright plates with dark gaps, ending raggedly 1-2.5 m up
@@ -258,8 +269,11 @@ export class TreeKit {
     const edge = smoothstep(0.08, 0.3, abs(dot(faceN, normalize(positionView))));
     // mid-distance breakup (oversight: "cotton-ball" crowns at 20-60 m): a gentle boost only, so sky gaps survive the mips
     const alpha = tx.a.mul(float(1).add(mip.mul(0.14))).mul(edge);
-    leaf.opacityNode = alpha;
     leaf.maskShadowNode = alpha.greaterThan(0.5);
+    // from ~12 m the mips melt a sprig's leaves into one blob with one outline: a crown of half-metre paper leaves (oversight
+    // 2026-12-24). Leaf-sized cells of the card are opened or closed and shaded apart again while they are a few pixels across
+    const speck = leafSpeck(uv().mul(LEAVES * 2), ph);
+    leaf.opacityNode = tx.a.mul(float(1).add(mip.mul(0.2))).add(speck.x.mul(1.35)).mul(edge);
     // crown-depth occlusion: leaves deep inside the crown (near the trunk axis, low in the crown) are darker
     const cx = float(0), cy = uH.mul(0.62);
     const rel = vec2(length(vec2(p.x.sub(cx), p.z)).div(uW), p.y.sub(cy).div(uH.mul(0.4)));
@@ -267,7 +281,7 @@ export class TreeKit {
     const ao = mix(0.42, 1.0, outer).mul(mix(0.8, 1.0, smoothstep(-1.0, 0.6, rel.y)));
     const hue = treeHue(tint);
     const leafRgb = naturalBy(tx.rgb, spLeaf.xyz);
-    const albedo = leafRgb.mul(hue).mul(U.leafTint).mul(ao).mul(soak(0.78));
+    const albedo = leafRgb.mul(speck.y).mul(hue).mul(U.leafTint).mul(ao).mul(soak(0.78));
     leaf.colorNode = albedo;
     // two-sided with bent normals: both faces use the crown-outward normal (no back-face flip, which would turn
     // half the cards inward and black); the leaf normal map is not used on cards (it needs a flip-aware basis)
