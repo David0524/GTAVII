@@ -15,10 +15,11 @@ import { execFileSync } from 'node:child_process';
 import ffmpegPath from 'ffmpeg-static';
 import { read, write, type KTX2Container } from 'ktx-parse';
 
-/** px of the first file by folder; the first match wins. Faces and garments are seen close up in the opening: not split. */
+/** px of the first file by folder; the first match wins. Faces and garments are seen close up in the opening: not split, but for the
+ *  two largest maps, whose first files are still 1024 and 512 (characters, 12-24). */
 export const FIRST: [string, number][] = [
   ['textures/exteriors/signs/', 512], // lettering
-  ['textures/exteriors/', 256], ['textures/materials/', 256], ['textures/streets/', 256], ['vegetation/tex/', 256], ['vehicles/ktx2/', 256], ['characters/rbh/', 512],
+  ['textures/exteriors/', 256], ['textures/materials/', 256], ['textures/streets/', 256], ['vegetation/tex/', 256], ['vehicles/ktx2/', 256], ['characters/rbh/', 512], ['characters/rbg/mh_teddy_khaki_n', 1024], ['characters/rbg/mh_h_shirt_tie_n', 512],
 ];
 
 /** Low shows these at 256 px, taken from the 512 file (main.ts setTextureCap): <base>.low.ktx2 is that file's own levels of 256 and

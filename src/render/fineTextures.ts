@@ -19,6 +19,7 @@ export interface FineJob { url: string; /** lower first; startDistance(url) unle
  */
 export const NEAR_M = 15;
 const START_M: [string, number][] = [
+  ['characters/rbg/mh_teddy_khaki_n', 2], ['characters/rbg/mh_h_shirt_tie_n', 2.5], // on screen in the opening's close-ups
   ['textures/streets/cover_', 3], ['textures/streets/', 1],
   ['materials/asphalt_road', 1], ['textures/exteriors/asphalt_patched/', 3.7], ['textures/exteriors/limestone_ashlar/', 3.9], ['textures/exteriors/brick_painted/', 5], ['textures/exteriors/stone_trim/', 5.6],
   ['textures/materials/cast_iron_painted/', 5.7], ['textures/exteriors/signs/winsigns', 5.8], ['textures/exteriors/signs/fascia', 6.5], ['textures/exteriors/iron_black/', 6.6], ['textures/exteriors/signs/upperletters', 9.8],
