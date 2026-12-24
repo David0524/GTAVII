@@ -68,12 +68,16 @@ test('standing about in a lobby: on the bare floor, not in a chair, clear of the
 
 test('a hold-up is at the desk: open floor in his sight, a few steps off, as near the clerk as there is', () => {
   const pl = { x: 0, y: 0, z: 0 }, d = { ground: (x: number) => (x > 7 ? 1.1 : 0), clear: () => true }, desk = { role: 'staff_desk_clerk', x: 8, y: 0, z: 0, yaw: 0 };
-  const q = holdUpSpot(d, pl, { x: -2, y: 0, z: 0 }, [desk])!; assert.ok(Math.hypot(q.x, q.z) >= 3 && Math.hypot(q.x - 8, q.z) < 2.2, JSON.stringify(q)); assert.equal(holdUpSpot(d, pl, null, [{ ...desk, role: 'resident_lobby' }]), null, 'no desk: as before');
+  const q = holdUpSpot(d, null, pl, { x: -2, y: 0, z: 0 }, [desk])!; assert.ok(Math.hypot(q.x, q.z) >= 3 && Math.hypot(q.x - 8, q.z) < 2.2, JSON.stringify(q)); assert.equal(holdUpSpot(d, null, pl, null, [{ ...desk, role: 'resident_lobby' }]), null, 'no desk: as before');
 });
 test('a hold-up where there is little room: he comes nearer, or stands by the door, before he gets no place', () => {
   // a lobby 4 m by 4 m with the player in the middle of it and the desk far off across a pillar
   const pl = { x: 0, y: 0, z: 0 }, desk = { role: 'desk_clerk', x: 6, y: 0, z: 0, yaw: 0 }, d = { ground: () => 0, clear: (_a: unknown, b: { x: number; z: number }) => Math.abs(b.x) < 2 && Math.abs(b.z) < 2 };
-  for (const door of [{ x: 0, y: 0, z: -2 }, { x: 0.5, y: 0, z: 0 }]) { const q = holdUpSpot(d, pl, door, [desk])!; assert.ok(q, 'a place'); const r = Math.hypot(q.x, q.z); assert.ok(r >= 1.8 && r < 3.4, `${r}`); assert.ok(d.clear(pl, q)); }
+  for (const door of [{ x: 0, y: 0, z: -2 }, { x: 0.5, y: 0, z: 0 }]) { const q = holdUpSpot(d, null, pl, door, [desk])!; assert.ok(q, 'a place'); const r = Math.hypot(q.x, q.z); assert.ok(r >= 1.8 && r < 3.4, `${r}`); assert.ok(d.clear(pl, q)); }
+});
+test('a hold-up: a place where he is seen comes before one nearer the desk; with none in sight, the old one', () => {
+  const pl = { x: 0, y: 0, z: 0 }, d = { ground: (x: number) => (x > 7 ? 1.1 : 0), clear: () => true }, desk = { role: 'staff_desk_clerk', x: 8, y: 0, z: 0, yaw: 0 }, door = { x: -2, y: 0, z: 0 };
+  const near = holdUpSpot(d, null, pl, door, [desk])!, q = holdUpSpot(d, (p) => p.z > 2, pl, door, [desk])!; assert.ok(q.z > 2, JSON.stringify(q)); assert.deepEqual(holdUpSpot(d, () => false, pl, door, [desk]), near);
 });
 test('who the scene seats takes the place from whoever the room had there', async () => {
   const r = rig([{ role: 'odessa_pruitt', x: 52, y: 1, z: 3, yaw: 0, pose: 'sit', seat: 0.4 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
