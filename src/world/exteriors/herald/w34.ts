@@ -26,6 +26,8 @@ const slab = STEPS.map(([gameId, x0, x1, z0, z1, from, to]): BuildingSpec => {
   const faces = F.map(([a, b], i): FaceSpec => ({ a, b, kind: 'street', bay: i ? Math.abs(b[1] - a[1]) : bay, margin: i ? 0.4 : 0.3, shopBay: i ? 3 : 4.4, hipA: true, hipB: true }));
   return { id: `slab112_${gameId}`, name: '112 West 34th Street', address: '112 WEST 34 STREET', gameId, bbox: [x0, x1, z0, z1], collapse: 'faces', ...(ground ? {} : { lift: from }), floors,
     cornice: { h: 0.7, proj: 0.08, frieze: PALE, corbel: PALE, cap: 'paint' }, crown: 'corbel', heads: 'lintel', roofH: to - from, reveal: 0.12, faces, blades: [], phase: gameId % 6, roof: [[x0, z1], [x1, z1], [x1, z0], [x0, z0]],
+    // the steps behind stand on this one's height: their west side, bare brick over the low houses next door, runs down to those roofs
+    ...(gameId === 5337 ? { lots: [{ a: [-431.87, -889.45] as P2, b: [-431.8, -881.5] as P2, from: 12 }] } : {}),
     seat: [[-431.87, -892.1], [-394.4, -892.1], [-394.35, -881.5], [-431.8, -881.5]], tint: { brick_paint: [4.4, 3.9, 4.7] /* the set averages 0.095 0.105 0.08: this makes 42% pale brick */, paint: [0.34, 0.35, 0.36], shopfront: [2.2, 1.3, 1.4], limestone_smooth: [0.7, 0.7, 0.7] } };
 });
 
