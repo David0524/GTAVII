@@ -7,7 +7,12 @@ Light and materials are judged against modern photographs and measured values; p
 (`tools/look/spots.ts`), sky pinned cloudless. WebGPU High was compared at one spot so far (W 23rd St, noon): same light and
 materials, no GPU errors. **Not judged yet:** Ultra, the other WebGPU spots, anything in motion.
 
-The two rain spots were taken at whatever wetness the street had reached, so rain pictures from different runs can't be compared yet;
+**Rain by day with the patch** (left the build, right the trial, same rain and wetness): the light is right and the street stays wet.
+The dotted reflections in the road (fault 13) are still there.
+
+![rain before and after](trial_rain_before_after.jpg)
+
+In the first set, the two rain spots were taken at whatever wetness the street had reached, so those pictures can't be compared with later ones;
 the script now sets rain and wetness directly.
 
 Two of my own spots were wrong in this set and don't count as evidence: `herald_noon` stood inside a building, and the
