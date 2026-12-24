@@ -339,3 +339,9 @@ The probe now also takes the picture without the crowd and lists whoever shows w
 ## More people without more template bodies (2026-12-24, built, not yet seen in the game)
 
 `?crowdpeople=90` asks for that many baked people in all. The ones beyond the tier's templates never get a generated template body: the worker bakes only their walks, and they join once walks, mesh and picture are in. The default is unchanged (High 44, Ultra 53, Medium 30). The repository holds 53 people; the test build gets all 167.
+
+## People with a job (2026-12-24, built, not yet seen in the game)
+
+21 baked people who look like their work and are used for that archetype only (`job` in pool.json): a shoeshine man of 68 in waistcoat and rolled sleeves, two news vendors, two cart vendors, flower seller, grocer, peddler, card dealer, two shills, a lookout, five beat cops, four handcart porters. Other archetypes of a family wear its usual job (police: beat cop, workers: handcart porter, vendors: cart vendor). They have no template body either; the generated bodies of those families go from 16 to 6 on High. 85 candidates baked, all looked at. Left out: jackets with ragged hems, a miniskirt, traffic agents (the bake gives them street clothes, no uniform).
+
+**For characters:** the police shirts poke through the belt in small points (all nine); cart vendors wear white peaked caps, the text says paper caps.

@@ -36,7 +36,7 @@ import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
-import { BakedPool, CROWD_BAKE, onSkirtBones, type BakedMesh, type PictureLoader } from './bakedPool';
+import { BakedPool, CROWD_BAKE, JOBS_MAX, onSkirtBones, type BakedMesh, type PictureLoader } from './bakedPool';
 import { CrowdBatch, peopleTexture, EMPTY_HANDS } from './crowdBatch';
 import { pickNear, TurnGate, DWELL_MS, type NearCand } from './nearPick';
 // the far LOD's decimation (meshoptimizer, MIT): ready a moment after load; templates finished before that keep LOD3
@@ -201,6 +201,7 @@ const MORE_PEOPLE = { low: 0, medium: 0, high: 0, ultra: 0 } as const, PEOPLE = 
 const COPY_R = 60;
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
+const FAMILY_JOB: Record<string, string> = { police: 'npc.beat_cop', worker: 'npc.worker_handcart', vendor: 'npc.cart_vendor' };
 const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter|delivery/.test(arch) && !/night_worker|strip_worker/.test(arch) ? 'worker' : 'general'); // (a cab fare's night worker and a strip worker are not garment workers: sim)
 
 export class CrowdRenderer {
@@ -282,8 +283,9 @@ export class CrowdRenderer {
     // atlas columns of 1024 frames sized to the tier's template pool (~720 frames per template with CORE_CLIPS + a share of
     // the actions, 800 with headroom); 23 bones × 3 texels × 8 B per frame: low ~9.6 MB … ultra ~33 MB of half-float texture
     const occN = Object.keys(OCCUPANT_CLASS_ROLE).length * (opts.quality === 'low' ? 1 : 2);
-    const base = Math.round(this.q.templates * FAMILIES[3].share), more = !CROWD_BAKE || opts.quality === 'low' || typeof Worker === 'undefined' ? 0 : PEOPLE ? Math.max(0, PEOPLE - base) : MORE_PEOPLE[opts.quality];
-    const cols = Math.ceil(((this.q.templates + occN + more) * 800) / ATLAS_ROWS) + 1;
+    const base = Math.round(this.q.templates * FAMILIES[3].share), pool = CROWD_BAKE && opts.quality !== 'low' && typeof Worker !== 'undefined', more = !pool ? 0 : PEOPLE ? Math.max(0, PEOPLE - base) : MORE_PEOPLE[opts.quality];
+    this.poolWant = base + more;
+    const cols = Math.ceil(((this.q.templates + occN + (pool ? more + JOBS_MAX : 0)) * 800) / ATLAS_ROWS) + 1;
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
@@ -308,7 +310,9 @@ export class CrowdRenderer {
     }
     // template plan: families by share, varied sex/age, adults only
     let n = 0;
-    const byFam: number[][] = FAMILIES.map((f) => Array.from({ length: Math.max(1, Math.round(this.q.templates * f.share)) }, () => n++));
+    // (with baked people for the street jobs, two generated bodies a job do: for the far ring, and until the baked ones are in)
+    const count = (f: (typeof FAMILIES)[number]) => Math.min(pool && f.kind !== 'general' ? 2 : 99, Math.max(1, Math.round(this.q.templates * f.share)));
+    const byFam: number[][] = FAMILIES.map((f) => Array.from({ length: count(f) }, () => n++));
     // build order round-robin by share (general first): templates arrive from the worker over seconds, and every ped
     // borrows a ready one meanwhile — built family by family, the opening street was all police
     const order: number[] = [];
@@ -317,11 +321,10 @@ export class CrowdRenderer {
     const firsts = byFam.map((ids) => ids[0]).filter((x) => x !== undefined);
     this.toBuild.push(...firsts, ...order.filter((i) => !firsts.includes(i)));
     this.plan = [];
-    for (const f of FAMILIES) for (let i = 0; i < Math.max(1, Math.round(this.q.templates * f.share)); i++) this.plan.push(f);
+    for (const f of FAMILIES) for (let i = 0; i < count(f); i++) this.plan.push(f);
     // interior occupants (sim occupancy, npc.occupant.<role>): their work dress per class (nurses' whites, tellers' office
     // dress, ushers' jackets...), planned up front (the atlas's CPU copy goes once the pool is complete) and built last
     for (const [, role] of Object.entries(OCCUPANT_CLASS_ROLE)) for (let k = 0; k < (opts.quality === 'low' ? 1 : 2); k++) { this.toBuild.push(this.plan.length); this.plan.push({ kind: 'general', archetype: `npc.occupant.${role}` }); }
-    for (let k = 0; k < more; k++) { this.toBuild.push(this.plan.length); this.plan.push({ kind: 'general', bare: true }); }
     // hand carts for garment workers (one instanced draw)
     this.carts = new THREE.InstancedMesh(cartGeometry(), new THREE.MeshStandardNodeMaterial({ color: 0x5a4a3a, roughness: 0.8 }), Math.max(8, Math.ceil(opts.max * 0.15)));
     this.carts.count = 0; this.carts.frustumCulled = false;
@@ -347,11 +350,8 @@ export class CrowdRenderer {
   private plan: { kind: string; archetype?: string; bare?: boolean }[];
   /** bare people whose walks are in, until their baked body joins */
   private waiting = new Map<number, Template>();
-  /** slots nobody came for (a shorter pool, or none) go; the bare ones are the plan's last */
-  private trimPlan(people: number) {
-    const own = this.plan.filter((p) => p.kind === 'general' && !p.archetype), spare = own.length - Math.max(people, own.filter((p) => !p.bare).length); if (spare <= 0) return;
-    const keep = this.plan.length - spare; this.plan.length = keep; this.toBuild = this.toBuild.filter((i) => i < keep); this.planArch = []; this.planCache.clear();
-  }
+  /** how many general people the pool may bring: one per general template and the ones beyond (MORE_PEOPLE) */
+  private poolWant = 0;
   private registry: ArchetypeRegistry | null;
   private nearLod: number;
   private kits = false;
@@ -370,7 +370,9 @@ export class CrowdRenderer {
       for (let i = 0; i < this.plan.length; i++) this.planArch[i] ??= this.templateSpec(i).arch;
       const byA = this.plan.map((_, i) => i).filter((i) => this.planArch[i] === a.archetype || this.planArch[i] === `npc.${a.archetype}`);
       const fam = familyOf(a.archetype);
-      ids = byA.length ? byA : templatesOf(this.plan, fam);
+      // baked people with this very job; else those with the family's usual one (a mounted officer looks like a beat cop, not a template)
+      const jobs = (job?: string) => (job ? this.plan.map((_, i) => i).filter((i) => this.personOf(i)?.job === job) : []), own = jobs(a.archetype.startsWith('npc.') ? a.archetype : `npc.${a.archetype}`), usual = own.length ? own : jobs(FAMILY_JOB[fam]);
+      ids = usual.length ? usual : byA.length ? byA : templatesOf(this.plan, fam);
       if (!ids.length) ids = templatesOf(this.plan, 'general');
       this.planCache.set(a.archetype, ids);
     }
@@ -395,9 +397,12 @@ export class CrowdRenderer {
     this.poolWait = true;
     try {
       const loader = await pictures; if (!loader) throw new Error('no compressed textures here');
-      const gen = this.plan.map((p, i) => (p.kind === 'general' && !p.archetype ? i : -1)).filter((i) => i >= 0), pool = await new BakedPool(base, loader).list(gen.length);
+      const gen = this.plan.map((p, i) => (p.kind === 'general' && !p.archetype ? i : -1)).filter((i) => i >= 0), pool = await new BakedPool(base, loader).list(this.poolWant);
+      // people beyond the general templates, and those with a job: a slot of their own each, no template body (nothing is built before poolWait goes)
+      const spare = gen.length - pool.people.filter((p) => !p.job).length; if (spare > 0) gen.length -= spare;
+      pool.people.forEach((p, k) => { if (k < gen.length && !p.job) return; gen[k] = this.plan.length; this.toBuild.push(this.plan.length); this.plan.push({ kind: p.job ? familyOf(p.job) : 'general', archetype: p.job, bare: true }); });
       pool.people.forEach((_, k) => { this.poolIdx.set(gen[k], k); this.poolTpl[k] = gen[k]; }); this.pool = pool;
-      this.planArch = []; this.planCache.clear(); this.trimPlan(pool.people.length);
+      this.planArch = []; this.planCache.clear();
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! });
       if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); this.batch = new CrowdBatch(this.max, 3 + sum('verts'), 3 + sum('tris') * 3, crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); this.object.add(this.batch); shadowWarm(this.batch); }
@@ -407,7 +412,7 @@ export class CrowdRenderer {
         b.name = 'crowdShadows'; b.receiveShadow = false; b.warm(); this.shadowShapes = S.map((s) => b.addShape(s.mesh, 0)); b.visible = false; b.layers.set(SHADOW_ONLY_LAYER); this.object.add(b); shadowWarm(b); this.batch.castShadow = false;
       }
       this.poolOpen = true;
-    } catch (e) { console.warn('characters: baked crowd pool', e); if (this.poolWait) this.trimPlan(0); }
+    } catch (e) { console.warn('characters: baked crowd pool', e); }
     this.poolWait = false;
   }
   /** false: the drawn bodies cast their own shadows (boards) */

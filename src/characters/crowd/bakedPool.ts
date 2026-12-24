@@ -9,9 +9,11 @@ import { CROWD, CROWD_DIRS } from '../build/skirtRig';
 import { skirtCoord } from '../build/garmentFit';
 import { CROWD_INDEX } from './bake';
 
-export interface BakedPerson { i: number; seed: number; archetype: string; headId: string | null; verts: number; tris: number; sex: number; age: number; /** which of the shared shadow bodies stands for them, and their height (tools/crowd/bake/shadow.ts) */ sh?: number; H?: number }
+export interface BakedPerson { i: number; seed: number; archetype: string; headId: string | null; verts: number; tris: number; sex: number; age: number; /** which of the shared shadow bodies stands for them, and their height (tools/crowd/bake/shadow.ts) */ sh?: number; H?: number; /** someone with a job on the street (npc.shoeshine, npc.beat_cop): only that archetype looks like them */ job?: string }
 export interface ShadowBody { verts: number; tris: number; H: number }
 export interface BakedMesh { pos: Float32Array; nrm: Float32Array; uv: Float32Array; ji: Float32Array; jw: Float32Array; cut: Float32Array; /** 1: something in the hands */ held?: Uint8Array; idx: Uint16Array }
+/** room kept in the walk atlas for people with a job */
+export const JOBS_MAX = 24;
 /** on for every tier but Low; ?crowdbake=0: the old bodies */
 export const CROWD_BAKE = !(typeof location !== 'undefined' && /[?&]crowdbake=0/.test(location.search));
 
@@ -71,7 +73,7 @@ export class BakedPool {
   }
   async list(count: number): Promise<this> {
     const r = await fetch(this.base + 'pool.json'); if (!r.ok || /text\/html/.test(r.headers.get('content-type') ?? '')) throw new Error(`pool.json: ${r.status}`);
-    const j = (await r.json()) as { people: BakedPerson[]; shadows?: ShadowBody[] }; this.people = j.people.slice(0, count); this.shadowList = j.shadows ?? []; this.meshes = this.people.map(() => null); return this;
+    const j = (await r.json()) as { people: BakedPerson[]; shadows?: ShadowBody[] }; this.people = [...j.people.filter((p) => !p.job).slice(0, count), ...j.people.filter((p) => p.job).slice(0, JOBS_MAX)]; this.shadowList = j.shadows ?? []; this.meshes = this.people.map(() => null); return this;
   }
   async open(): Promise<this> {
     this.shadows = await Promise.all(this.shadowList.map(async (body, k) => { const r = await fetch(`${this.base}sh${k}.bin`); if (!r.ok) throw new Error(`sh${k}.bin: ${r.status}`); return { body, mesh: unpackMesh(await r.arrayBuffer(), body.verts) }; }));
