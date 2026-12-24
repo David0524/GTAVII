@@ -72,7 +72,7 @@ Heights before later additions (GREW.md; owners' figures from filings, good to a
 | Building | Then | In the game | To do |
 |---|---|---|---|
 | 1107 Broadway (4354, 4355) | 16 storeys, 66.4 m; light, nearly white; flat top, **no projecting cornice**; wide show windows on floors 2 and 3 (C) | 67.8 and 71.5 m, a deep cornice, an arcaded top | rebuild the front; it is in the final pictures |
-| Footbridge over W 24th St, 1107 to 200 Fifth | closed, high up; in the 1980s photograph, year not found | nothing | build once its year or a comparable is found, or mark it as a guess |
+| Footbridge over W 24th St, 1107 to 200 Fifth | enclosed, built 1968, at the ninth storey; width and exact height not in the records | nothing | build with 1107's new front; its width is a guess and marked so |
 | 20 E 23rd (851/59) | about 15 m (12.2 m by the filing, but five window levels) | lofts | with the row above |
 | 1115 Broadway (2560) | 14 storeys, 43.9 m | 50.3 m | lower |
 | 25 E 22nd (2837) | 4 storeys, 17.1 m | 26.1 m, plain map house | lower |
@@ -81,3 +81,12 @@ Heights before later additions (GREW.md; owners' figures from filings, good to a
 | 168 Fifth (3109) | 5 storeys, 12.2 m | 21.4 m | lower |
 
 After lowering any of them: `tools/exteriors/sides.ts` (a taller neighbor may stand open on that side).
+
+The Met Life block (research 21dcb9fa):
+
+- **1 Madison's glass tower of the 2020s** (map houses 4653, 4654, 4655, 4656, 4658, 119 to 142 m): my front `metsouth` cuts all five near by, but the map's far version, collision and everything
+  else made from the city data still have them. Engine has to take them out. Not looked at yet: whether they show on the skyline from Herald Square or lower Fifth.
+- **The south block in 1974:** 14 storeys, 45.7 m, plain light limestone over a gray granite base, stepped back at the 10th, 11th and 13th storeys. In the game: one mass of 52 m without steps.
+- **The clock tower after 1960-64:** smooth limestone, sills only every second storey, almost no old ornament but round the clocks; dials about 27 ft wide in white and turquoise mosaic; gold aluminum dome and
+  lantern. To compare with metlife.ts.
+- **41 Madison:** 59 storeys in the map, 43 in the tax record; not proven finished by summer 1974. In the game: 170 and 176 m.
