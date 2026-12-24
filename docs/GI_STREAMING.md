@@ -10,8 +10,8 @@ Status 2026-12-23: step 1 is built. Steps 2 to 4 are a design, no code yet.
 ## Files
 | file | holds | size |
 |---|---|---|
-| `<block>.bin` | street 1 m, walls 4 m | Madison 4.77 MB (measured) |
-| `<block>.low.bin` | the same, averaged to 4 m / 8 m | Madison 0.34 MB (measured) |
+| `<block>.bin` | street 1 m, walls 4 m | Madison 3.61 MB (measured) |
+| `<block>.low.bin` | the same, averaged to 4 m / 8 m | Madison 0.25 MB (measured) |
 | `city.bin` | the whole map, coarse | not baked yet; size unknown |
 
 ## One moving window, not one texture per block
@@ -38,6 +38,21 @@ still, the trap that kept the far skyline on noon light; and it needs twice the 
 - Window size: 256 x 256 m on the street is about 10 MB, one texture. To be checked: 128 m of detail around the player must
   be enough.
 - Blocks load when their box is within ~150 m, and are dropped beyond ~300 m.
+
+## Three nested boxes
+A 256 m box alone would put everything beyond 128 m back on the old analytic light, inside Madison too: worse than today.
+| box | cell | size | filled from | GPU |
+|---|---|---|---|---|
+| street, near | 1 m | 256 x 256 m | `<block>.bin` | ~10 MB |
+| street, far | 4 m (2 m up) | 512 x 512 m | `<block>.low.bin` of every block in range | ~1.5 MB |
+| walls | 4 m | 384 x 384 m | `<block>.bin`, else the low file | ~2.5 MB |
+
+All in the one wrapped texture, about 14 MB in all (Madison today: 21.7 MB). A pixel reads the near street box OR the far one
+(3 reads), both only in the band where they cross. The sizes are arithmetic, not measurements. The far box needs only the
+small files, so a block shows its own light long before its big file is needed.
+
+A light change still remixes everything in one go. A move does too: what stays inside comes out identical (same probe, same
+place, same dither), so the existing slice upload serves and no strip code is needed; only the trusted box has to wait.
 
 ## Memory, the open problem
 Unpacked, a probe is 4 B of sky plus 6 B for each of 9 layers: 58 B. Madison's 1.68 million probes take about 97 MB of
