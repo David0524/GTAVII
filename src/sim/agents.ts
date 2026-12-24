@@ -31,6 +31,8 @@ import { vehDensity } from './state';
 import { chaseCanTurn, chaseFollow, chaseTurn, endChase, startChase, type ChaseLevel } from './chasedrive';
 import { fleeConnector, freeLaneSpot, nearestLane, ownLaneConnector, routeConnectorTo } from './police';
 
+/** a pursuer on foot: this long he makes for them without having seen them (s); and how he tires (after s, over s, to this much less) */
+const FIND_S = 25, TIRES = { from: 14, over: 10, by: 0.16 } as const;
 export type AgentRole = 'quarry' | 'tail' | 'pursuer' | 'driver';
 export interface AgentSpec {
   /** the caller's handle; starting the same id again replaces it */
@@ -82,6 +84,7 @@ interface Agent {
   tx: number; tz: number; tvx: number; tvz: number; hasT: boolean;
   lastX: number; lastZ: number; seeT: number; planT: number; wind: number; stuckT: number; leg: number;
   /** crossings he's given up on for now: edge -> seconds left */
+  /** pursuer on foot: seconds after them; has had them in sight */ after?: number; sighted?: boolean;
   banned: Map<number, number>; /** whoever is after him is in a car */ tcar: boolean; sight: boolean | null; glanceT: number; glance: number; jam: number; run: number; salt: number; held: boolean; /** seconds more of shouldering past whoever's in the way; seconds he's looked straight at them; tackled */ shove: number; jukeT: number; /** where along his block he was last getting on */ atE: number; atS: number; lookT: number; down: boolean; dest: number;
 }
 
@@ -318,8 +321,12 @@ export class MissionAgents {
   }
 
   private chaseFoot(a: Agent, p: Ped, h: number) {
-    const S = this.S, w = a.view, d = w.distance, top = a.spec.speed ?? 5.4;
+    const S = this.S, w = a.view, d = w.distance;
     if (w.state === 'lost') return;
+    // he comes because he knows where they are: until he has had them in sight once he does not lose them (standing still round the corner won M11's escape)
+    a.after = (a.after ?? 0) + h; if (w.visible) a.sighted = true; else if (!a.sighted && a.after < FIND_S) { a.lastX = a.tx; a.lastZ = a.tz; w.unseenS = 0; }
+    // nobody runs flat out for four blocks: past `TIRES.from` seconds it tells, or whoever has wind for nine seconds is had in any long escape (M11)
+    const top = (a.spec.speed ?? 5.4) * (1 - TIRES.by * Math.max(0, Math.min(1, (a.after - TIRES.from) / TIRES.over)));
     if (w.unseenS > (a.spec.loseS ?? 12)) { w.state = 'lost'; this.release(p); setPedGoal(S, p, null); this.say(a, 'lost'); return; }
     w.state = w.unseenS < 2.5 ? 'chase' : 'search';
     if (w.visible && d < 16) { // in reach: straight at them, off the sidewalk if need be
