@@ -115,3 +115,11 @@ test('every car a job can put on the street has a name the sim knows (M10: the r
   for (const [role, r] of Object.entries(read('content/vehicle_roles.json').roles as Record<string, { class: string }>)) { const c = simClass(r.class); assert.ok((VEHICLE_CLASSES as readonly string[]).includes(c), role); assert.ok(c !== 'sedan' || r.class === 'sedan', `${role}: ${r.class} became a sedan`); }
   const asked: { vclass?: string }[] = []; createMissionAgents({ startAgent: (s: object) => { asked.push(s); return 0; } } as never, () => 'boxtruck')!.begin({ who: 'npc.flower_truck_driver', role: 'driver', body: 'car', x: 0, z: 0 }); assert.equal(asked[0].vclass, 'box_truck');
 });
+
+test('a thought on a long tail: once, when she has come half way, and the walk goes on (M12 o5)', () => {
+  const def = read('content/missions/lunch_counter.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o5'), a = at('W 34th St & Broadway')!, z = at('loc.calloway_car')!, asked: string[] = [];
+  const way = (f: number) => st({ x: a.x + (z.x - a.x) * f, z: a.z + (z.z - a.z) * f, distance: 15 }), r = rig(def, () => way(0));
+  (r.rt as unknown as { host: MissionHost }).host.loadDialogue = (s: string) => { asked.push(s); return new Promise(() => {}); };
+  Object.assign(r.p, a, { inCar: false }); r.rt.begin(def, k); asked.length = 0; const heard = () => asked.filter((s) => s === 'dlg.m12_follow').length;
+  r.run(3); assert.equal(heard(), 0, 'not at the start'); r.set(way(0.4)); r.run(2); assert.equal(heard(), 0); r.set(way(0.6)); r.run(2); assert.equal(heard(), 1); r.set(way(0.8)); r.run(5); assert.equal(heard(), 1, 'once'); assert.equal(r.cur(), 'o5');
+});
