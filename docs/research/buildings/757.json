@@ -1,0 +1,362 @@
+[
+ {
+  "lot": {
+   "1974": "1-757-1",
+   "today": "1-757-1"
+  },
+  "gameId": 74,
+  "address": "408-430 Ninth Avenue, W 33rd to W 34th",
+  "name": null,
+  "built": "1929 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "2 (counted in the photo; the tax record says 4)",
+  "footprint": null,
+  "use": "Shops, offices above",
+  "front": {
+   "both": "Long two-story building of orange-tan brick with a pale line under the roof, very wide dark windows upstairs in groups, shops below the full length."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00757/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 757 lot 1",
+    "date": "1983-88",
+    "shows": "Corner of W 33rd and most of the avenue side",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Shops in 1974",
+   "Whether the W 34th end is higher"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 4 stories of brick with 18 bays. The photo shows two stories with wide window groups.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-757-17",
+   "today": "demolished; tower of 2013"
+  },
+  "gameId": 429,
+  "address": "325-329 West 33rd Street",
+  "name": "Glad Tidings Tabernacle",
+  "built": "1854-59",
+  "demolished": "before 2013",
+  "heightM": null,
+  "storeys": "3, two towers",
+  "footprint": null,
+  "use": "Church",
+  "front": {
+   "west33rd": "Red brick church with stone trim. Two square corner towers with tall narrow arched windows, a round window above and pointed curved caps; between them a gabled front with one very large arched window and three arched doors. A neon cross hangs at the east tower (seen in 2004; its age is not known)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00757/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 757 lot 17",
+    "date": "1983-88",
+    "shows": "Left half and middle of the front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712058f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "712058f-a",
+    "date": "1927-10-22",
+    "shows": "The church by its caption; not opened",
+    "rights": "rights as stated by the library, not checked; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Hudson Yards rezoning review (2004), chapter 9, architectural resources",
+    "link": "https://www.nyc.gov/assets/planning/download/pdf/plans/hudson-yards/hy_chap9_t_fgeis_final.pdf",
+    "page": "9-45 to 9-46"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Neon cross in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a 7-story limestone loft here. A red brick church stood on the lot from the 1850s until this century.",
+  "grade": 1,
+  "visibility": 0.012,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-757-20",
+   "today": "empty"
+  },
+  "gameId": 4113,
+  "address": "321-323 West 33rd Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Flats or rooms",
+  "front": {
+   "west33rd": "Five stories of plain tan brick, flat top, five windows a floor, low arches at the street, no fire escape on the front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00757/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 757 lot 20",
+    "date": "1983-88",
+    "shows": "Whole front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Building year"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Five stories in both. The game is half as wide (4 bays) and has a fire escape.",
+  "grade": 2,
+  "visibility": 0.007,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-757-22",
+   "today": "tower of 2000"
+  },
+  "gameId": "2003, 2004, 2005, 2006",
+  "address": "315-319 West 33rd Street, through to W 34th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot in the 1980s",
+  "front": {
+   "west33rd": "In the 1980s photo an open car park right through the block. Behind it the arched front of the Manhattan Center across W 34th, a low group of dark old houses at its right edge, and a high bare red brick side wall."
+  },
+  "sides": "The bare brick wall at the right belongs to a neighbor about 6 stories high.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00757/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 757 lot 22",
+    "date": "1983-88",
+    "shows": "The car park, looking north through the block",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was already cleared in summer 1974: the photo is from the 1980s",
+   "The dark old houses and the neighbor at the right: which lots"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The game fills the lot with four invented buildings of 2 to 10 stories. The 1980s photo shows an open car park.",
+  "grade": 1,
+  "visibility": 0.087,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-757-31",
+   "today": "1-757-31"
+  },
+  "gameId": 2723,
+  "address": "461 Eighth Avenue, W 33rd to W 34th",
+  "name": "Printing Crafts Building",
+  "built": "1915-17",
+  "demolished": null,
+  "heightM": 104.4,
+  "storeys": "24 (city tax record; not counted)",
+  "footprint": null,
+  "use": "Printing trades and offices",
+  "front": {
+   "eighthAvenue": "Tall block with a flat roof line: a stone base with large windows, a plain shaft of grouped windows, a richer top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#710146f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "710146f-a",
+    "date": "1936",
+    "shows": "The whole tower from the south, behind the post office",
+    "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710156f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "710156f-a",
+    "date": "1916",
+    "shows": "By its caption the building at W 34th; not opened",
+    "rights": "rights as stated by the library, not checked"
+   }
+  ],
+  "records": [
+   {
+    "what": "Hudson Yards rezoning review (2004), chapter 9, architectural resources",
+    "link": "https://www.nyc.gov/assets/planning/download/pdf/plans/hudson-yards/hy_chap9_t_fgeis_final.pdf",
+    "page": "figure 9-39 and its text"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s or present-day photo: the 1980s series has none for this lot"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Height and flat top agree with the 1936 photo. Check the wall color.",
+  "grade": 3,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-757-54",
+   "today": "1-757-54"
+  },
+  "gameId": "1069, 2514",
+  "address": "330 West 34th Street, through to W 33rd",
+  "name": "former J.C. Penney headquarters",
+  "built": "1925-26",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 18,
+  "footprint": null,
+  "use": "Offices",
+  "front": {
+   "west34th": "Dark brown brick block with corner stones; a three-story base of pale cut stone with two large arches; at the 12th floor a deep stone cornice with small arched windows between its brackets; a stone balustrade and a pale stone attic at the top.",
+   "west33rd": "The same without the bracketed cornice, stepping back from the seventh floor.",
+   "wing": "A lower wing of pale banded stone with a balustrade stands beside it on W 34th."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00757/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 757 lot 54",
+    "date": "1983-88",
+    "shows": "The tower from the west, in shade",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=56",
+    "archive": "Penn Station area environmental review, 2022",
+    "callNumber": "Figure 8-25",
+    "date": "about 2020 to 2022",
+    "shows": "Color view from W 34th",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-31 to 8-32"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Tenants in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has 22 stories of limestone. Real: 18 stories of dark brown brick between a pale stone base and a pale top.",
+  "today": {
+   "wall": "dark brown brick",
+   "trim": "pale gray stone base, cornice and attic",
+   "note": null,
+   "seenIn": "Figure 8-25",
+   "light": "one picture"
+  },
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-757-66",
+   "today": "1-757-66"
+  },
+  "gameId": 957,
+  "address": "354-368 West 34th Street",
+  "name": "William Sloane House (YMCA)",
+  "built": "1929-30",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 14,
+  "footprint": null,
+  "use": "YMCA hostel, in use in 1974",
+  "front": {
+   "west34th": "Dark red brick with pale stone corner blocks and bands. Two wings with small pediments on top frame a deep court. Ground floor of stone with two doors under broken curved pediments; over it a row of tall round-arched windows, then a balustrade.",
+   "west33rd": "The same without setbacks.",
+   "sign": "In the 1980s a tall black upright sign with white letters hung at the west end."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00757/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 757 lot 66",
+    "date": "1983-88",
+    "shows": "From the east on W 34th, with the upright sign",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=56",
+    "archive": "Penn Station area environmental review, 2022",
+    "callNumber": "Figure 8-25",
+    "date": "about 2020 to 2022",
+    "shows": "Color view straight on",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-31"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Upright sign in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height fits. The game draws a limestone loft in five plain pieces. Real: red brick with stone corners, arched windows and a deep court.",
+  "today": {
+   "wall": "mid to dark red brick",
+   "trim": "cream stone bands, corner blocks and pediments",
+   "note": null,
+   "seenIn": "Figure 8-25",
+   "light": "one picture"
+  },
+  "grade": 2,
+  "visibility": null
+ }
+]

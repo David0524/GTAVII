@@ -9,7 +9,8 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [736](736.md) | Ninth to Tenth Avenue, W 38th to W 39th: two houses on W 39th | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | [737](737.md) | Ninth to Tenth Avenue, W 39th to W 40th: Ninth Avenue front, W 39th and W 40th near it | 16 | 0 | 8 | 7 | 1 | 0 | 12 | 0 |
 | [755](755.md) | Eighth to Ninth Avenue, W 31st to W 33rd: whole block | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| [758](758.md) | Eighth to Ninth Avenue, W 34th to W 35th: Eighth, Ninth and part of W 34th | 5 | 0 | 2 | 3 | 0 | 0 | 5 | 0 |
+| [757](757.md) | Eighth to Ninth Avenue, W 33rd to W 34th: whole block | 7 | 0 | 2 | 5 | 0 | 0 | 6 | 0 |
+| [758](758.md) | Eighth to Ninth Avenue, W 34th to W 35th: the avenues and W 34th | 9 | 0 | 4 | 5 | 0 | 0 | 8 | 0 |
 | [759](759.md) | Ninth to Eighth Avenue, W 35th to W 36th: whole block | 34 | 0 | 6 | 25 | 3 | 0 | 26 | 0 |
 | [760](760.md) | Ninth to Eighth Avenue, W 36th to W 37th: whole block | 29 | 0 | 6 | 23 | 0 | 0 | 19 | 0 |
 | [761](761.md) | Ninth to Eighth Avenue, W 37th to W 38th: Ninth Avenue front | 7 | 0 | 6 | 1 | 0 | 0 | 6 | 0 |
@@ -26,7 +27,7 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: Seventh Avenue side | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [811](811.md) | Broadway to Seventh Avenue, W 35th to W 36th: whole block west of Broadway | 13 | 0 | 2 | 11 | 0 | 0 | 7 | 0 |
 | [812](812.md) | Broadway to Seventh Avenue, W 36th to W 37th: whole block west of Broadway | 15 | 0 | 3 | 9 | 2 | 1 | 7 | 0 |
-| **All** | | **243** | 5 | 56 | 174 | 6 | 2 | 157 | 0 |
+| **All** | | **254** | 5 | 60 | 181 | 6 | 2 | 166 | 0 |
 
 ## Checked by the lead
 

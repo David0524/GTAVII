@@ -79,7 +79,7 @@
    "trim": "slightly lighter tan stone base and parapets",
    "note": "cleaned: darker in 1974",
    "seenIn": "Figure 8-9",
-   "light": "sun and shade, one picture"
+   "light": "one picture"
   },
   "grade": 2,
   "visibility": null
@@ -228,7 +228,7 @@
    "trim": "light gray stone base and window frames",
    "note": null,
    "seenIn": "Figure 8-11",
-   "light": "sun and shade, one picture"
+   "light": "one picture"
   },
   "grade": 2,
   "visibility": null
@@ -269,6 +269,193 @@
   "verdict": "wrong front",
   "verdictWhy": "19 stories and even bays in the game; wall should be tan brick above the base, not limestone.",
   "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-758-14",
+   "today": "1-758-14"
+  },
+  "gameId": 906,
+  "address": "347-349 West 34th Street",
+  "name": "West Side Jewish Center",
+  "built": "1924 (city tax record)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 4, tall",
+  "footprint": null,
+  "use": "Synagogue",
+  "front": {
+   "west34th": "Smooth pale stone front like an Italian church: two arched doors, one very tall round-arched window, a row of small arches near the top, a low gable. Bare side wall on the west."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 14",
+    "date": "1983-88",
+    "shows": "Whole front and west wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=29",
+    "archive": "Penn Station area environmental review, 2022",
+    "callNumber": "Figure 8-10",
+    "date": "about 2020 to 2022",
+    "shows": "Color view",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-20"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The game has a five-story painted brick house with a fire escape. Real: a stone synagogue front with one great arched window.",
+  "today": {
+   "wall": "smooth cream-gray stone",
+   "trim": "the same stone",
+   "note": null,
+   "seenIn": "Figure 8-10",
+   "light": "one picture"
+  },
+  "grade": 1,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-758-16",
+   "today": "1-758-7501"
+  },
+  "gameId": 311,
+  "address": "333 West 34th Street",
+  "name": null,
+  "built": "1954 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 10",
+  "footprint": null,
+  "use": "Offices",
+  "front": {
+   "west34th": "White building with long unbroken window bands on every floor, a dark ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 16",
+    "date": "1983-88",
+    "shows": "From the west, steep",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf#page=29",
+    "archive": "Penn Station area environmental review, 2022",
+    "callNumber": "Figure 8-10",
+    "date": "about 2020 to 2022",
+    "shows": "Its west side behind the synagogue",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 13 stories of limestone with 12 separate bays. Real: about 10 stories of white bands and strip windows.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-758-5",
+   "today": "1-758-5"
+  },
+  "gameId": 1498,
+  "address": "365-367 West 34th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Restaurant, floors above",
+  "front": {
+   "west34th": "Narrow dark old front of four stories with wide windows and a cornice; a red awning. The bare yellow brick side wall faces a car park and carried painted signs in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 5",
+    "date": "1983-88",
+    "shows": "Front and east wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact width"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 3 stories, 12.8 m wide. Real: 4 stories, narrower.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-758-7",
+   "today": "1-758-7"
+  },
+  "gameId": null,
+  "address": "355-363 West 34th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open car park in the 1980s",
+  "front": {
+   "west34th": "Paved car park running deep into the block between bare brick walls."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 7",
+    "date": "1983-88",
+    "shows": "The whole lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": null,
+  "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }

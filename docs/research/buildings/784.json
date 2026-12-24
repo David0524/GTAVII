@@ -10,7 +10,7 @@
   "built": "1930 (city tax record, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": 4,
+  "storeys": "4 (counted in the present-day photo)",
   "footprint": null,
   "use": "Store",
   "front": {
@@ -43,7 +43,14 @@
   "verdict": "wrong front",
   "verdictWhy": "The game draws 5 stories of red brick with small single windows (6 bays) and a fire escape. Real: a pale stone store front with wide windows. The 1977 photo shows the same low corner.",
   "grade": 2,
-  "visibility": null
+  "visibility": null,
+  "today": {
+   "wall": "cream-gray limestone",
+   "trim": "dark window frames",
+   "note": null,
+   "seenIn": "Figure 8-10",
+   "light": "one picture"
+  }
  },
  {
   "lot": {
