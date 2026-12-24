@@ -78,3 +78,10 @@ test('the man to follow is one man: he walks ahead (the sim\'s agent) and not at
   assert.deepEqual(run(true), { live: [], begun: ['char.dwayne_little'] });
   assert.deepEqual(run(false).live, ['char.dwayne_little'], 'a build without agents: he walks with the player, as before');
 });
+
+test('a giver is talked to on his own floor: not from the diner under his loft, nor from upstairs to the sidewalk', () => {
+  let y = 0; const host = { player: () => ({ x: 0, y, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 600, date: '1974-06-26' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), streetY: () => 0 } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, places, new Map(), interiors, placeRecs), g = (rt as unknown as { givers: Map<string, object> }).givers;
+  g.set('up', { x: 1, z: 0, who: 'char.sam_feld', remove() {}, at: () => ({ x: 1, y: 30.6, z: 0 }) }); assert.equal(rt.nearestTalkable(0, 0, 2), null); y = 30.6; assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 'up');
+  g.clear(); g.set('street', { x: 1, z: 0, who: 'char.x', remove() {} }); assert.equal(rt.nearestTalkable(0, 0, 2), null); y = 0.15; assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 'street');
+});

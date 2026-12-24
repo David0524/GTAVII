@@ -22,6 +22,26 @@ export function inFull(ray: Ray, p: P, at: P): boolean {
   if (!sees(p.x, p.z)) return false; const g = frameSide(ray, p, at, Math.atan2(-dx, -dz)); if (g.arm < 1.5) return false;
   const y = Math.atan2(-dx, -dz) + g.k, r = Math.min(g.arm, 2.8) - 0.2; return sees(p.x + Math.sin(y) * r, p.z + Math.cos(y) * r);
 }
+/** Somebody on a telephone at `at`: the camera stands beside him, on the side of the hand that holds the receiver (his right), with him and the
+ *  set in the picture; the other side only when that one has no room. Metres free are up to 2.2. */
+export function phoneSide(ray: Ray, p: P, at: P): { k: number; arm: number } {
+  const to = Math.atan2(-(at.x - p.x), -(at.z - p.z)); let best = { k: 1.3, arm: 0 }, top = -1;
+  for (const k of [1.3, 1, 1.6, 0.75, -1.3, -1, -1.6, -0.75]) {
+    const y = to + k, arm = ray(p.x, p.y + 1.45, p.z, Math.sin(y), 0.05, Math.cos(y), 2.2) ?? 2.2, score = arm - (k < 0 ? 0.6 : 0) - Math.abs(Math.abs(k) - 1.3) * 0.3;
+    if (score > top + 0.05) { top = score; best = { k, arm }; }
+  }
+  return best;
+}
+/** Where the camera looks when he has been set down somewhere (out of an elevator: a wall or the car's doors at his back): the way he faces, or as
+ *  little off it as gives the lens room to have him in the picture. */
+export function arrivalYaw(ray: Ray, p: P, heading: number): number {
+  let best = heading, top = -1;
+  for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.57, -1.57, 2, -2, 2.6, -2.6]) {
+    const y = heading + k, arm = Math.min(...[-0.12, 0, 0.12].map((o) => ray(p.x, p.y + 1.45, p.z, Math.sin(y + o), 0.05, Math.cos(y + o), 3) ?? 3)), score = arm - Math.abs(k) * 0.35;
+    if (score > top + 0.05) { top = score; best = y; }
+  }
+  return best;
+}
 /** `yaw`: where the camera is now (the nearer side wins a draw); `bad`: sides already tried and jammed */
 export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly number[] = []): Side {
   const dx = at.x - p.x, dz = at.z - p.z, to = Math.atan2(-dx, -dz), want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / (Math.hypot(dx, dz) || 1)))), s = Math.atan2(Math.sin(to - yaw), Math.cos(to - yaw)) > 0 ? -1 : 1;
