@@ -287,6 +287,8 @@ export class Gameplay {
   /** who swung at the player before he had touched him, and whom he struck first (game time): hitting back is no crime of his */
   private readonly swung = new Map<string, number>(); private readonly hitFirst = new Map<string, number>();
   /** he began it: a man of a story fight does, and so does whoever swung first */
+  /** somebody fired near him last (game time) */
+  private shotAt = -Infinity; private bledT = 0;
   begunBy(id: string): boolean {
     const a = this.ai.agents.get(id); if (!a || a.faction === 'police') return false; if (this.combatObj && !this.combatObj.done && this.combatObj.ids.includes(id)) return true;
     const t = this.swung.get(id); return t !== undefined && this.time - t < Gameplay.BRAWL.seconds;
@@ -610,7 +612,8 @@ export class Gameplay {
     else if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0, onPlayer: onPlayer && o.mode !== 'takedown' };
     this.ai.freshFight(FAIR_START_S); this.fairUntil = this.time + FAIR_START_S; this.spawnWave();
-    this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
+    const drawn = this.reg.weapon(this.pc.weapon).class !== 'melee'; // (aiming is taught to who has a gun in his hand)
+    this.teach.need(drawn && (o.mode === 'firefight' || o.mode === 'survive') ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
   }
   /** the gun's chamber full and at least three more loads of its rounds in his pockets; what he has beyond that stays */
@@ -1173,7 +1176,9 @@ export class Gameplay {
       const q = this.port.ped(w.ped); if (q && Math.hypot(q.x - pos[0], q.z - pos[2]) <= Gameplay.WITNESS_REACH) { this.witnessCaught.add(w.ped); this.witnessBark(w.ped, 'caught'); }
     }
     const c = this.contextActionFrame();
-    if (c?.kind === 'cover') T.need('cover');
+    if (c?.kind === 'cover' && !this.pc.vehicle && this.time - this.shotAt < 6) T.need('cover'); // (when it is of use to him, not at every wall he passes)
+    { const h = this.healthSys.state(p.id), bleeds = !!h?.bleeds.length; if (bleeds) this.bledT += 0.25; else { if (this.bledT > 0) T.did('wound'); this.bledT = 0; }
+      if (bleeds && !this.fightOn(pos)) T.need('wound'); const g = this.currentGun(); if (g && !g.loaded && !g.reloading && this.inv.reserve(p.lead, g.def.id) > 0) T.need('reload'); }
     if ((c as { alt?: unknown } | null)?.alt) T.need('alt_talk');
   }
   /**
@@ -1364,7 +1369,7 @@ export class Gameplay {
   setAiming(on: boolean) { if (on && !this.canMove('aim').ok) return; this.pc.aiming = on; if (on && this.reg.weapon(this.pc.weapon).class !== 'melee') for (const a of this.ai.agents.values()) a.holdUp = false; if (!on && this.pc.device !== 'touch') this.aimer.release(); if (on && this.pc.cover) this.pc.peek = true; if (!on) this.pc.peek = false; }
   setFiring(on: boolean) { this.pc.firing = on && this.canMove('fire').ok; }
   /** Reload, or with a jammed gun, rack it clear (the one button a touch player has for both). */
-  reload() { if (this.gunState()?.jammed) { this.clearJam(); return; } const g = this.currentGun(); if (g && this.player) g.startReload(this.inv.reserve(this.player.lead, g.def.id), this.mods()); }
+  reload() { if (this.gunState()?.jammed) { this.clearJam(); return; } const g = this.currentGun(); if (g && this.player && this.inv.reserve(this.player.lead, g.def.id) > 0) this.teach.did('reload'); if (g && this.player) g.startReload(this.inv.reserve(this.player.lead, g.def.id), this.mods()); }
   /** Touch lock-on. */
   /** Touch lock-on: needs no precise aim. Searches a wide cone around where the camera faces (pitch
    *  ignored), then falls back to the best visible threat anywhere in range. */
@@ -2945,6 +2950,7 @@ export class Gameplay {
     this.melee.on('slam', (e) => { if (this.props.get(e.surface)) this.damageProp(e.surface, e.damage * 2, 'melee', e.attacker); this.emit('melee', { kind: 'slam', ...e }); });
     this.melee.on('weaponBroken', (e) => { if (e.id === this.player?.id) { const item = this.reg.itemForWeapon(e.weapon); if (item) this.inv.take(this.player.lead, item.id); this.equip('weapon.fists'); } this.emit('melee', { kind: 'weaponBroken', ...e }); });
     this.ai.on('fire', (e) => {
+      { const me = this.player?.position(); if (me && Math.hypot(e.origin[0] - me[0], e.origin[2] - me[2]) < 45) this.shotAt = this.time; }
       const rays = e.gun.fire({ origin: e.origin, dir: e.dir, aiming: true, moveFrac: 0, mods: NEUTRAL_MODS, rng: this.rng });
       for (const r of rays) this.pendingShots.push({ shooter: e.id, ray: r });
       this.emit('shot', { shooter: e.id, weapon: e.gun.def.id, origin: e.origin, dir: e.dir, player: false });
