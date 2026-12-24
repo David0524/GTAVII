@@ -257,8 +257,320 @@
    "source": "own cut and drape (tools/characters/drape), shirt front and tie toigo_male_suit_3",
    "kind": "mh",
    "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
-   "bytes": 445468,
+   "bytes": 445484,
    "tris": 11320,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_polo",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 234660,
+   "tris": 5538,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_tee",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 223312,
+   "tris": 5181,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_shirt_out",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 243168,
+   "tris": 5759,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_shirt_tie",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 264944,
+   "tris": 6341,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_bowtie",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 283872,
+   "tris": 6805,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_longshirt",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 276304,
+   "tris": 6637,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_longshirt_tie",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 283788,
+   "tris": 6834,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_rolled",
+   "source": "own cut and drape (tools/characters/drape), trousers too",
+   "kind": "mh",
+   "licence": "own work of this project; no outside asset",
+   "bytes": 306656,
+   "tris": 7501,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_sportcoat",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
+   "bytes": 339784,
+   "tris": 7861,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_blouson",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
+   "bytes": 323724,
+   "tris": 7739,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_cardigan",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
+   "bytes": 300308,
+   "tris": 7172,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_smock",
+   "source": "own cut and drape (tools/characters/drape), shirt front and tie toigo_male_suit_3",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
+   "bytes": 409580,
+   "tris": 10229,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_overcoat",
+   "source": "own cut and drape (tools/characters/drape), shirt front and tie toigo_male_suit_3",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
+   "bytes": 426720,
+   "tris": 10610,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_shirtwaist",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 216272,
+   "tris": 4935,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_shift",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 155424,
+   "tris": 3411,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_blouse_skirt",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 243476,
+   "tris": 5843,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_blouse_slacks",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 257392,
+   "tris": 6062,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_wcoat",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_shirtwaist",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 243040,
+   "tris": 5458,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_wcoat_slacks",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_slacks",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 286672,
+   "tris": 6502,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_cardigan_skirt",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_skirt",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 268192,
+   "tris": 6169,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_cardigan_dress",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_shirtwaist",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 266948,
+   "tris": 6081,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_wsuit",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_skirt",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 270272,
+   "tris": 6068,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_wsmock",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_shirtwaist",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 266588,
+   "tris": 5975,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_wsmock_slacks",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_slacks",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 283720,
+   "tris": 6401,
    "ktx2": [
     "c",
     "n",

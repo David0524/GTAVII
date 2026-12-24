@@ -1,7 +1,7 @@
 # Clothes cut flat, sewn and hung
 
 1. `export.ts --who <lead | char.id | seed> [--set act1] [--kit id] --out DIR`: body, old kit, weights and poses of the wearer.
-2. `shirt.py DIR out.npz 6` / `jacket.py DIR out.npz 7`: flat pieces, sewn with the arms raised (`cloth.py`), arms let down, hung in the idle pose. About a minute. Try 12 mm first.
+2. `shirt.py DIR out.npz 6 [style]` (tie, long, longtie, rolled, polo, tee, out; `shirt_kit.py ... [triangles] [bow]`) / `jacket.py DIR out.npz 7`: flat pieces, sewn with the arms raised (`cloth.py`), arms let down, hung in the idle pose. About a minute. Try 12 mm first.
 3. `look.py DIR out.npz pic.png [angles] [all]`: a flat-shaded look at it.
 4. `shirt_kit.py` / `jacket_kit.py DIR out.npz <kit id>`: collar, buttons, belt, reduced mesh, weights, folds in the normal map, hide list; writes `public/characters/rbg/<kit id>.*` (`KITTEX=1024` for shared kits).
 5. `../ktx2-garments.ts <kit id> --force`.

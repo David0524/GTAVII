@@ -1,0 +1,1492 @@
+[
+ {
+  "n": 1,
+  "id": "int.corwin_lobby_picture",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "(no text)",
+  "path": "art/interiors/corwin_lobby_picture.jpg",
+  "aspect": null
+ },
+ {
+  "n": 2,
+  "id": "int.corwin_notice_bath",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "BATH IS FOR ALL ON THIS FLOOR / 20 MIN. — KNOCK FIRST / CLEAN THE TUB AFTER YOU / HOT WATER 6 TO 9 A.M. / WHAT HOT WATER?",
+  "path": "art/interiors/corwin_notice_bath.jpg",
+  "aspect": null
+ },
+ {
+  "n": 3,
+  "id": "int.corwin_notice_elevator",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "ELEVATOR / OUT OF / ORDER / — / USE STAIRS",
+  "path": "art/interiors/corwin_notice_elevator.jpg",
+  "aspect": null
+ },
+ {
+  "n": 4,
+  "id": "int.corwin_notice_no_visitors",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "NO VISITORS / AFTER 11 P.M. — / MGMT.",
+  "path": "art/interiors/corwin_notice_no_visitors.jpg",
+  "aspect": null
+ },
+ {
+  "n": 5,
+  "id": "int.corwin_notice_rent",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "typewriter text small but legible",
+  "read": "RENT DUE MONDAYS IN ADVANCE. / NO COOKING IN ROOMS.",
+  "path": "art/interiors/corwin_notice_rent.jpg",
+  "aspect": null
+ },
+ {
+  "n": 6,
+  "id": "int.corwin_notice_rules",
+  "owner": "interiors",
+  "verdict": "WARN",
+  "issues": "Text correct. Glass crack crosses the final L of HOTEL (soft legibility). Black frame visible (as prompted) so card does not fully fill frame.",
+  "read": "CORWIN HOTEL / HOUSE RULES / NO COOKING IN ROOMS / NO HOT PLATES / NO VISITORS AFTER 11 P.M. / RADIOS OFF BY 10 P.M. / NOTHING ON THE WINDOW LEDGES / RENT DUE MONDAY BY NOON / — THE MANAGEMENT",
+  "path": "art/interiors/corwin_notice_rules.jpg",
+  "aspect": null
+ },
+ {
+  "n": 7,
+  "id": "int.pennington_triage_notice",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "ALL PATIENTS MUST REGISTER / AT THE WINDOW",
+  "path": "art/interiors/pennington_triage_notice.jpg",
+  "aspect": null
+ },
+ {
+  "n": 8,
+  "id": "lm.mercys_banner",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MERCY'S · A WHOLE CITY BLOCK OF EVERYTHING",
+  "path": "art/landmarks/mercys_banner.jpg",
+  "aspect": "aspect 3.00:1 vs slot 8.00:1 (-62%); shipped 1536×512"
+ },
+ {
+  "n": 9,
+  "id": "lm.mercys_canopy",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MERCY'S · HERALD SQUARE",
+  "path": "art/landmarks/mercys_canopy.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 10,
+  "id": "lm.mercys_emblem",
+  "owner": "narrative",
+  "verdict": "FAIL",
+  "issues": "reads as a star (the real Macy's mark); accept says no star shapes; re-prompted as a price ticket",
+  "read": "(no text)",
+  "path": "art/landmarks/mercys_emblem.jpg",
+  "aspect": null
+ },
+ {
+  "n": 11,
+  "id": "sign.earls_shine.window",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "Text correct; also contains a shoe illustration and sign-board shape (not text). Background shows black in the review jpg (presumably transparent).",
+  "read": "EARL'S / SHINE",
+  "path": "art/signs/earls_shine_window.png",
+  "aspect": null
+ },
+ {
+  "n": 12,
+  "id": "sign.fifth_ave_luncheonette.window",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "Background black in review jpg (presumably transparent); slight red fringe artifacts.",
+  "read": "LUNCHEONETTE",
+  "path": "art/signs/fifth_ave_luncheonette_window.png",
+  "aspect": null
+ },
+ {
+  "n": 13,
+  "id": "sign.hotel_arden.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "HOTEL ARDEN",
+  "path": "art/signs/hotel_arden_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 14,
+  "id": "sign.hotel_corwin.blade",
+  "owner": "narrative",
+  "verdict": "WARN",
+  "issues": "Text correct; letters E, L, R are unlit grey and much dimmer than the red neon letters, slightly reducing legibility.",
+  "read": "H O T E L C O R W I N (stacked vertically, one letter per line)",
+  "path": "art/signs/hotel_corwin_blade.jpg",
+  "aspect": null
+ },
+ {
+  "n": 15,
+  "id": "sign.krause.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "KRAUSE HARDWARE",
+  "path": "art/signs/krause_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 16,
+  "id": "sign.lucky_quarter.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "LUCKY QUARTER",
+  "path": "art/signs/lucky_quarter_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 17,
+  "id": "sign.moretti.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MORETTI & SONS",
+  "path": "art/signs/moretti_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 18,
+  "id": "sign.royal_cafeteria.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "ROYAL CAFETERIA",
+  "path": "art/signs/royal_cafeteria_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 19,
+  "id": "sign.shamrock_rail.blade",
+  "owner": "narrative",
+  "verdict": "WARN",
+  "issues": "Text correct; the O in SHAMROCK is unlit/dim grey, a soft legibility issue.",
+  "read": "SHAMROCK / RAIL",
+  "path": "art/signs/shamrock_rail_blade.jpg",
+  "aspect": "aspect 0.32:1 vs slot 0.25:1 (+27%); shipped 486×1536"
+ },
+ {
+  "n": 20,
+  "id": "sign.velvet_moon.marquee",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "(no text)",
+  "path": "art/signs/velvet_moon_marquee.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1536×512"
+ },
+ {
+  "n": 21,
+  "id": "int.ashgrove_trust_sign",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "ASHGROVE TRUST COMPANY",
+  "path": "art/interiors/ashgrove_trust_sign.jpg",
+  "aspect": "aspect 3.00:1 vs slot 7.00:1 (-57%); shipped 2100×700"
+ },
+ {
+  "n": 22,
+  "id": "int.ashgrove_whitlock_nameplate",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "G. R. WHITLOCK / BRANCH MANAGER",
+  "path": "art/interiors/ashgrove_whitlock_nameplate.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1600×533"
+ },
+ {
+  "n": 23,
+  "id": "int.bank_fdic",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "F.D.I.C. / EACH DEPOSITOR INSURED / TO $20,000",
+  "path": "art/interiors/bank_fdic.jpg",
+  "aspect": null
+ },
+ {
+  "n": 24,
+  "id": "int.bank_hours",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "BANKING HOURS / MON - THU 9 A.M. - 3 P.M. / FRIDAY 9 A.M. - 6 P.M. / CLOSED SATURDAY",
+  "path": "art/interiors/bank_hours.jpg",
+  "aspect": null
+ },
+ {
+  "n": 25,
+  "id": "int.bank_next_window",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "NEXT WINDOW / PLEASE",
+  "path": "art/interiors/bank_next_window.jpg",
+  "aspect": null
+ },
+ {
+  "n": 26,
+  "id": "int.bank_notice_id",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "NO CHECKS CASHED / WITHOUT PROPER I.D. / THE MANAGEMENT",
+  "path": "art/interiors/bank_notice_id.jpg",
+  "aspect": null
+ },
+ {
+  "n": 27,
+  "id": "int.bank_rates",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "INTEREST RATES / REGULAR SAVINGS . . . . . . 5% / 90-DAY NOTICE . . . . . . . 5 1/2% / 1-YEAR CERTIFICATE . . . . 6% / 4-YEAR CERTIFICATE . . . . 7 1/4% / CHRISTMAS CLUB . . . ASK INSIDE",
+  "path": "art/interiors/bank_rates.jpg",
+  "aspect": null
+ },
+ {
+  "n": 28,
+  "id": "int.bank_wait_here",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "PLEASE WAIT HERE / FOR THE NEXT / AVAILABLE TELLER",
+  "path": "art/interiors/bank_wait_here.jpg",
+  "aspect": null
+ },
+ {
+  "n": 29,
+  "id": "int.bank_xmas_club",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "CHRISTMAS CLUB / $2 A WEEK / OPEN YOURS TODAY / ASK ANY TELLER",
+  "path": "art/interiors/bank_xmas_club.jpg",
+  "aspect": null
+ },
+ {
+  "n": 30,
+  "id": "int.carmen_calendar",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "JUNE 1974 / ST. JUDE OF THE PIERS / SUN 23 — RUMMAGE SALE / AFTER THE 10:30 / FRI 28 — NOVENA 7 P.M.",
+  "path": "art/interiors/carmen_calendar.jpg",
+  "aspect": null
+ },
+ {
+  "n": 31,
+  "id": "int.carmen_fridge",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TEDDY — / LLAMA A TU MADRE. / — MAMÁ",
+  "path": "art/interiors/carmen_fridge.jpg",
+  "aspect": null
+ },
+ {
+  "n": 32,
+  "id": "int.carmen_mail",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "CONFUSED EDISON / FINAL NOTICE",
+  "path": "art/interiors/carmen_mail.jpg",
+  "aspect": null
+ },
+ {
+  "n": 33,
+  "id": "int.carmen_tv",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TV GLUED / JUNE 22-28 / 25¢",
+  "path": "art/interiors/carmen_tv.jpg",
+  "aspect": null
+ },
+ {
+  "n": 34,
+  "id": "int.corwin_floor_closed_notice",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "FLOOR CLOSED / BY ORDER OF THE / BUILDING DEPT.",
+  "path": "art/interiors/corwin_floor_closed_notice.jpg",
+  "aspect": null
+ },
+ {
+  "n": 35,
+  "id": "int.corwin_main_power_sign",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MAIN POWER / DANGER 600 V",
+  "path": "art/interiors/corwin_main_power_sign.jpg",
+  "aspect": null
+ },
+ {
+  "n": 36,
+  "id": "int.delphine_calendar",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "JUNE 1974 / COMPLIMENTS OF HANYANG HOUSE / THURS 27 — MONEY ORDER HOME / SAT 29 — CALL WILMINGTON / SUN 30 — R.",
+  "path": "art/interiors/delphine_calendar.jpg",
+  "aspect": null
+ },
+ {
+  "n": 37,
+  "id": "int.delphine_fridge",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TO GET / 1. MONEY ORDERS (3) / 2. STOCKINGS / 3. RICE, BEANS / 4. STAMPS",
+  "path": "art/interiors/delphine_fridge.jpg",
+  "aspect": null
+ },
+ {
+  "n": 38,
+  "id": "int.delphine_mail",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MUTUAL REDEVELOPMENT HOUSES / / WATER OFF THURS 9-12",
+  "path": "art/interiors/delphine_mail.jpg",
+  "aspect": null
+ },
+ {
+  "n": 39,
+  "id": "int.er_clinic",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "OUTPATIENT CLINIC / 2ND FLOOR — ELEVATOR B / MON-FRI 9 A.M. - 5 P.M. / BRING YOUR CLINIC CARD",
+  "path": "art/interiors/er_clinic.jpg",
+  "aspect": null
+ },
+ {
+  "n": 40,
+  "id": "int.er_doors",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TREATMENT AREA / / PATIENTS AND STAFF ONLY",
+  "path": "art/interiors/er_doors.jpg",
+  "aspect": null
+ },
+ {
+  "n": 41,
+  "id": "int.er_memo_1",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "CASHIER / CLOSES 9 P.M. / PAYMENT DUE / AT DISCHARGE",
+  "path": "art/interiors/er_memo_1.jpg",
+  "aspect": null
+ },
+ {
+  "n": 42,
+  "id": "int.er_memo_2",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "WE ACCEPT / MEDICAID / MEDICARE / MOST INSURANCE / PLANS",
+  "path": "art/interiors/er_memo_2.jpg",
+  "aspect": null
+ },
+ {
+  "n": 43,
+  "id": "int.er_memo_3",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "VISITING HOURS / 2-4 P.M. / 7-8 P.M.",
+  "path": "art/interiors/er_memo_3.jpg",
+  "aspect": null
+ },
+ {
+  "n": 44,
+  "id": "int.er_memo_4",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "NO SMOKING / NEAR OXYGEN",
+  "path": "art/interiors/er_memo_4.jpg",
+  "aspect": null
+ },
+ {
+  "n": 45,
+  "id": "int.er_memo_5",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "LOST PROPERTY / AT SECURITY / GROUND FLOOR",
+  "path": "art/interiors/er_memo_5.jpg",
+  "aspect": null
+ },
+ {
+  "n": 46,
+  "id": "int.er_nursing_schedule",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "NURSING SCHEDULE — JUNE 1974 / 7-3 . . . . RN O'HARA / RN BAPTISTE / 3-11 . . . RN KOWALSKI / LPN ADEYEMI / 11-7 . . . RN FERRER / CHARGE: MRS. LINDQVIST",
+  "path": "art/interiors/er_nursing_schedule.jpg",
+  "aspect": null
+ },
+ {
+  "n": 47,
+  "id": "int.er_oxygen",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "OXYGEN IN USE / NO SMOKING / NO OPEN FLAMES",
+  "path": "art/interiors/er_oxygen.jpg",
+  "aspect": null
+ },
+ {
+  "n": 48,
+  "id": "int.er_poster_bp",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "HIGH BLOOD / PRESSURE / THE SILENT KILLER / FREE SCREENING / TUESDAYS — CLINIC B",
+  "path": "art/interiors/er_poster_bp.jpg",
+  "aspect": null
+ },
+ {
+  "n": 49,
+  "id": "int.er_poster_vd",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "V.D. IS / NO JOKE / FREE, CONFIDENTIAL / CLINIC MON-FRI 9-5 / ASK AT THE DESK",
+  "path": "art/interiors/er_poster_vd.jpg",
+  "aspect": null
+ },
+ {
+  "n": 50,
+  "id": "int.er_take_number",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TAKE A NUMBER / WAIT TO BE CALLED",
+  "path": "art/interiors/er_take_number.jpg",
+  "aspect": null
+ },
+ {
+  "n": 51,
+  "id": "int.er_triage_sign",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "REGISTER HERE / EMERGENCIES SEEN FIRST — PLEASE BE SEATED",
+  "path": "art/interiors/er_triage_sign.jpg",
+  "aspect": null
+ },
+ {
+  "n": 52,
+  "id": "int.fs_caption_before",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "NEXT WEEK",
+  "path": "art/interiors/fs_caption_before.jpg",
+  "aspect": null
+ },
+ {
+  "n": 53,
+  "id": "int.fs_lost_shoe_before",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "FREIGHT ONLY / GATE STICKS · LIFT HARD",
+  "path": "art/interiors/fs_lost_shoe_before.jpg",
+  "aspect": null
+ },
+ {
+  "n": 54,
+  "id": "int.fs_pigeon_commodore_after",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "CHAMPIONS ALL HOME. / THANK YOU, FRIEND.",
+  "path": "art/interiors/fs_pigeon_commodore_after.jpg",
+  "aspect": null
+ },
+ {
+  "n": 55,
+  "id": "int.fs_pigeon_commodore_before",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "IF FOUND, RETURN TO / THE COMMODORE. / REWARD.",
+  "path": "art/interiors/fs_pigeon_commodore_before.jpg",
+  "aspect": null
+ },
+ {
+  "n": 56,
+  "id": "int.gc.booth_fascia",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "INFORMATION · TIMETABLES",
+  "path": "art/interiors/gc/booth_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.67:1 (-55%); shipped 2000×667"
+ },
+ {
+  "n": 57,
+  "id": "int.gc.clock_dial",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "1 2 3 4 5 6 7 8 9 10 11 12",
+  "path": "art/interiors/gc/clock_dial.jpg",
+  "aspect": null
+ },
+ {
+  "n": 58,
+  "id": "int.gc.gate_plate_blank",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/interiors/gc/gate_plate_blank.jpg",
+  "aspect": null
+ },
+ {
+  "n": 59,
+  "id": "int.gc.locker_plate",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "INSERT 25¢ · TURN KEY · 24 HOURS",
+  "path": "art/interiors/gc/locker_plate.jpg",
+  "aspect": null
+ },
+ {
+  "n": 60,
+  "id": "int.gc.oyster_closed",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "CLOSED · REOPENING / THIS FALL UNDER / NEW MANAGEMENT",
+  "path": "art/interiors/gc/oyster_closed.jpg",
+  "aspect": null
+ },
+ {
+  "n": 61,
+  "id": "int.gc.phone_door",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TELEPHONE",
+  "path": "art/interiors/gc/phone_door.jpg",
+  "aspect": null
+ },
+ {
+  "n": 62,
+  "id": "int.gc.sign_atlas_wire",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "WESTERN REUNION · TELEGRAMS",
+  "path": "art/interiors/gc/sign_atlas_wire.jpg",
+  "aspect": "aspect 3.04:1 vs slot 5.20:1 (-41%); shipped 2188×719"
+ },
+ {
+  "n": 63,
+  "id": "int.gc.sign_commuter_counter",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "THE COMMUTER'S COUNTER",
+  "path": "art/interiors/gc/sign_commuter_counter.jpg",
+  "aspect": "aspect 2.98:1 vs slot 5.45:1 (-45%); shipped 2166×726"
+ },
+ {
+  "n": 64,
+  "id": "int.gc.sign_eastbound_cigar",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "EASTBOUND CIGAR & PIPE",
+  "path": "art/interiors/gc/sign_eastbound_cigar.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.44:1 (-33%); shipped 2000×667"
+ },
+ {
+  "n": 65,
+  "id": "int.gc.sign_gate_shine",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "GATE 30 SHINE",
+  "path": "art/interiors/gc/sign_gate_shine.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1600×533"
+ },
+ {
+  "n": 66,
+  "id": "int.gc.sign_last_train_liquor",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "LAST TRAIN LIQUORS",
+  "path": "art/interiors/gc/sign_last_train_liquor.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.40:1 (-32%); shipped 2172×724"
+ },
+ {
+  "n": 67,
+  "id": "int.gc.sign_oyster_room",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "THE CONCOURSE / OYSTER ROOM",
+  "path": "art/interiors/gc/sign_oyster_room.jpg",
+  "aspect": "aspect 3.00:1 vs slot 5.33:1 (-44%); shipped 2172×724"
+ },
+ {
+  "n": 68,
+  "id": "int.gc.sign_platform_flowers",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "PLATFORM FLOWERS",
+  "path": "art/interiors/gc/sign_platform_flowers.jpg",
+  "aspect": null
+ },
+ {
+  "n": 69,
+  "id": "int.gc.sign_trackside_news",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TRACKSIDE NEWS",
+  "path": "art/interiors/gc/sign_trackside_news.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.80:1 (-38%); shipped 2172×724"
+ },
+ {
+  "n": 70,
+  "id": "int.gc.slat_blank",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/interiors/gc/slat_blank.jpg",
+  "aspect": "aspect 4.51:1 vs slot 10.00:1 (-55%); shipped 2172×482"
+ },
+ {
+  "n": 71,
+  "id": "int.gc.slat_time_blank",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/interiors/gc/slat_time_blank.jpg",
+  "aspect": null
+ },
+ {
+  "n": 72,
+  "id": "int.gc.slat_track_blank",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/interiors/gc/slat_track_blank.jpg",
+  "aspect": null
+ },
+ {
+  "n": 73,
+  "id": "int.gc.window_closed",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "CLOSED",
+  "path": "art/interiors/gc/window_closed.jpg",
+  "aspect": null
+ },
+ {
+  "n": 74,
+  "id": "int.gc.window_commutation",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "COMMUTATION / TICKETS",
+  "path": "art/interiors/gc/window_commutation.jpg",
+  "aspect": null
+ },
+ {
+  "n": 75,
+  "id": "int.gc.window_fare_notice_1",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "NOTICE: / COMMUTATION FARES / REVISED JULY 1, 1974",
+  "path": "art/interiors/gc/window_fare_notice_1.jpg",
+  "aspect": null
+ },
+ {
+  "n": 76,
+  "id": "int.gc.window_fare_notice_2",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "AFTER 9 P.M. / TICKETS AT WINDOWS / 1 TO 6 ONLY",
+  "path": "art/interiors/gc/window_fare_notice_2.jpg",
+  "aspect": null
+ },
+ {
+  "n": 77,
+  "id": "int.gc.window_information",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "INFORMATION",
+  "path": "art/interiors/gc/window_information.jpg",
+  "aspect": null
+ },
+ {
+  "n": 78,
+  "id": "int.gc.window_next_window",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "NEXT WINDOW / PLEASE",
+  "path": "art/interiors/gc/window_next_window.jpg",
+  "aspect": null
+ },
+ {
+  "n": 79,
+  "id": "int.hoarder_hart_calendar_old",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "HOARDER & HART AUTOMAT / W 34TH ST NEAR 7TH AVE · NEW YORK / DECEMBER 1973 / SUN MON TUE WED THU FRI SAT / 1-31 (Dec 1 on SAT, 30 and 31 on Mon/Tue row start)",
+  "path": "art/interiors/hoarder_hart_calendar_old.jpg",
+  "aspect": null
+ },
+ {
+  "n": 80,
+  "id": "int.lisle_door_goldleaf",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "LISLE & ASSOCIATES / ATTORNEYS AT LAW",
+  "path": "art/interiors/lisle_door_goldleaf.png",
+  "aspect": null
+ },
+ {
+  "n": 82,
+  "id": "int.lisle_nameplate",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "HOWARD LISLE",
+  "path": "art/interiors/lisle_nameplate.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1600×533"
+ },
+ {
+  "n": 83,
+  "id": "int.lisle_photo_ribboncut",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/interiors/lisle_photo_ribboncut.jpg",
+  "aspect": null
+ },
+ {
+  "n": 84,
+  "id": "int.penn_7th_ave_exit",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "7 AV · 32 ST · STREET (with up arrow)",
+  "path": "art/interiors/penn_7th_ave_exit.jpg",
+  "aspect": "aspect 2.94:1 vs slot 4.40:1 (-33%); shipped 2149×732"
+ },
+ {
+  "n": 85,
+  "id": "int.penn_amtrak_tickets",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "INTERCITY TICKETS",
+  "path": "art/interiors/penn_amtrak_tickets.jpg",
+  "aspect": "aspect 5.26:1 vs slot 11.00:1 (-52%); shipped 1316×250"
+ },
+ {
+  "n": 86,
+  "id": "int.penn_departures_board",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "6 15 PM PHILADELPHIA 13 / 6 30 PM WASHINGTON 15 / 6 42 PM BOSTON 17 / 7 05 PM MONTAUK 18",
+  "path": "art/interiors/penn_departures_board.jpg",
+  "aspect": "aspect 3.00:1 vs slot 8.90:1 (-66%); shipped 2173×724"
+ },
+ {
+  "n": 87,
+  "id": "int.penn_ind_tablet",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "34 ST–PENN STATION",
+  "path": "art/interiors/penn_ind_tablet.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.80:1 (-38%); shipped 2172×724"
+ },
+ {
+  "n": 88,
+  "id": "int.penn_information",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "INFORMATION",
+  "path": "art/interiors/penn_information.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 2000×667"
+ },
+ {
+  "n": 89,
+  "id": "int.penn_lirr_tickets",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "LONG ISLAND TICKETS",
+  "path": "art/interiors/penn_lirr_tickets.jpg",
+  "aspect": "aspect 6.64:1 vs slot 11.00:1 (-40%); shipped 1315×198"
+ },
+ {
+  "n": 90,
+  "id": "int.penn_police_post",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TRANSIT POLICE",
+  "path": "art/interiors/penn_police_post.jpg",
+  "aspect": "aspect 3.01:1 vs slot 5.50:1 (-45%); shipped 2173×723"
+ },
+ {
+  "n": 91,
+  "id": "int.penn_station_sign",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "PENNSYLVANIA STATION",
+  "path": "art/interiors/penn_station_sign.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 2172×724"
+ },
+ {
+  "n": 92,
+  "id": "int.penn_track_0",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TRACKS 13 · 14",
+  "path": "art/interiors/penn_track_0.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 2172×724"
+ },
+ {
+  "n": 93,
+  "id": "int.penn_track_1",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TRACKS 15 · 16",
+  "path": "art/interiors/penn_track_1.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 2172×724"
+ },
+ {
+  "n": 94,
+  "id": "int.penn_track_2",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TRACKS 17 · 18",
+  "path": "art/interiors/penn_track_2.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 2172×724"
+ },
+ {
+  "n": 95,
+  "id": "int.penn_wayfinding",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "TRAINS ← · → 8 AV SUBWAY · 7 AV",
+  "path": "art/interiors/penn_wayfinding.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.40:1 (-32%); shipped 2172×724"
+ },
+ {
+  "n": 96,
+  "id": "int.pennington_ambulance_sign",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "EMERGENCY · AMBULANCE ENTRANCE",
+  "path": "art/interiors/pennington_ambulance_sign.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1400×467"
+ },
+ {
+  "n": 97,
+  "id": "int.pennsylvanian_bandstand_logo",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "LD / LEW DARROW ORCHESTRA",
+  "path": "art/interiors/pennsylvanian_bandstand_logo.jpg",
+  "aspect": null
+ },
+ {
+  "n": 98,
+  "id": "int.pennsylvanian_cafe_rouge",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "The Carmine Room",
+  "path": "art/interiors/pennsylvanian_cafe_rouge.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 2172×724"
+ },
+ {
+  "n": 99,
+  "id": "int.pennsylvanian_desk_sign",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "FRONT DESK · CASHIER",
+  "path": "art/interiors/pennsylvanian_desk_sign.jpg",
+  "aspect": "aspect 3.00:1 vs slot 7.00:1 (-57%); shipped 2100×700"
+ },
+ {
+  "n": 101,
+  "id": "int.precinct_desk_officer",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "DESK OFFICER",
+  "path": "art/interiors/precinct_desk_officer.jpg",
+  "aspect": "aspect 3.00:1 vs slot 5.50:1 (-45%); shipped 2172×724"
+ },
+ {
+  "n": 102,
+  "id": "int.precinct_duty_roster",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MIDTOWN CENTRAL — DUTY ROSTER / WEEK OF JUNE 17, 1974 / DAY TOUR 0800-1600 . . SGT. KEARNEY (DESK) / SECTOR A . . PTL. OSTROWSKI / PTL. NAVARRO / SECTOR B . . PTL. HALLORAN / PTL. WEBB / 4 TO 12 . . . . . LT. MARCHETTI / MIDNIGHTS . . . . SGT. RUIZ / NO SWAPS WITHOUT C.O. APPROVAL",
+  "path": "art/interiors/precinct_duty_roster.jpg",
+  "aspect": null
+ },
+ {
+  "n": 103,
+  "id": "int.precinct_memo_1",
+  "owner": "interiors",
+  "verdict": "WARN",
+  "issues": "first letter of BLACK and the A of AND are smudged/partly dropped; B reads like a clipped glyph",
+  "read": "LOST AND FOUND / BLACK UMBRELLA, BROWN SATCHEL / SEE PROPERTY CLERK",
+  "path": "art/interiors/precinct_memo_1.jpg",
+  "aspect": null
+ },
+ {
+  "n": 104,
+  "id": "int.precinct_memo_2",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "SOFTBALL / MIDTOWN CENTRAL vs. MADISON SQ. / SAT 10 A.M. / RANDALL'S ISLAND",
+  "path": "art/interiors/precinct_memo_2.jpg",
+  "aspect": null
+ },
+ {
+  "n": 105,
+  "id": "int.precinct_memo_3",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "RETIREMENT RACKET / SGT. F. DOLAN — 22 YEARS / FRI. AFTER THE 4 TO 12 / $5 A HEAD",
+  "path": "art/interiors/precinct_memo_3.jpg",
+  "aspect": null
+ },
+ {
+  "n": 106,
+  "id": "int.precinct_memo_4",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "REMINDER / MEMO BOOKS SIGNED BY THE / DESK OFFICER EVERY TOUR",
+  "path": "art/interiors/precinct_memo_4.jpg",
+  "aspect": null
+ },
+ {
+  "n": 107,
+  "id": "int.precinct_memo_5",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "CAR 1104 / BRAKES PULL LEFT / DO NOT ASSIGN / — MOTOR POOL",
+  "path": "art/interiors/precinct_memo_5.jpg",
+  "aspect": null
+ },
+ {
+  "n": 108,
+  "id": "int.precinct_memo_6",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "BLOOD DRIVE / JUNE 26 / BASEMENT GYM / GIVE ONE PINT",
+  "path": "art/interiors/precinct_memo_6.jpg",
+  "aspect": null
+ },
+ {
+  "n": 109,
+  "id": "int.precinct_memo_7",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "PLAINCLOTHES DETAIL / REPORTS TO LT. WURTZ ONLY / NO QUESTIONS AT THE DESK",
+  "path": "art/interiors/precinct_memo_7.jpg",
+  "aspect": null
+ },
+ {
+  "n": 110,
+  "id": "int.precinct_memo_8",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "FOR SALE / '68 OSTRANDER, / 41,000 MI. / $900 OR BEST / SEE PTL. WEBB",
+  "path": "art/interiors/precinct_memo_8.jpg",
+  "aspect": null
+ },
+ {
+  "n": 111,
+  "id": "int.precinct_notice_booking",
+  "owner": "interiors",
+  "verdict": "WARN",
+  "issues": "typewriter glyphs smudged: Y in EMPTY reads close to I, N in ONE heavy; text correct but soft",
+  "read": "PRISONERS / EMPTY ALL POCKETS / BELTS AND LACES TO THE DESK / ONE PHONE CALL",
+  "path": "art/interiors/precinct_notice_booking.jpg",
+  "aspect": null
+ },
+ {
+  "n": 112,
+  "id": "int.precinct_notice_desk",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "ALL COMPLAINTS TO THE DESK OFFICER / STATE YOUR BUSINESS / WAIT BEHIND THE RAIL",
+  "path": "art/interiors/precinct_notice_desk.jpg",
+  "aspect": null
+ },
+ {
+  "n": 113,
+  "id": "int.precinct_notice_loiter",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "NO LOITERING / IN THE PUBLIC ROOM / BY ORDER OF THE / COMMANDING OFFICER",
+  "path": "art/interiors/precinct_notice_loiter.jpg",
+  "aspect": null
+ },
+ {
+  "n": 114,
+  "id": "int.precinct_notice_property",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "PROPERTY CLERK / CLAIMS 9 A.M. - 4 P.M. / MONDAY - FRIDAY / BRING YOUR VOUCHER AND I.D.",
+  "path": "art/interiors/precinct_notice_property.jpg",
+  "aspect": null
+ },
+ {
+  "n": 115,
+  "id": "int.precinct_pba_flyer",
+  "owner": "interiors",
+  "verdict": "WARN",
+  "issues": "Text matches spec. The small hall line is smeared (SHAMROCK RAIL blotchy) but still readable; check at 512 px.",
+  "read": "P.B.A. MEETING / THURSDAY 7 P.M. / CONTRACT TALK — ALL TOURS / HALL OVER THE SHAMROCK RAIL, W 31 ST / COFFEE AND DONUTS",
+  "path": "art/interiors/precinct_pba_flyer.jpg",
+  "aspect": null
+ },
+ {
+  "n": 116,
+  "id": "int.precinct_pin_map",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MIDTOWN CENTRAL — SECTORS / W 34 / W 31 / W 28 / 8 AV / 7 AV / 6 AV",
+  "path": "art/interiors/precinct_pin_map.jpg",
+  "aspect": null
+ },
+ {
+  "n": 117,
+  "id": "int.precinct_plaque",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MIDTOWN CENTRAL PRECINCT",
+  "path": "art/interiors/precinct_plaque.jpg",
+  "aspect": "aspect 3.00:1 vs slot 5.30:1 (-43%); shipped 2120×707"
+ },
+ {
+  "n": 118,
+  "id": "int.precinct_wanted_1",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "WANTED / ARMED ROBBERY / RAYMOND \"RAY\" COLTON / M/W 34 5'10\" 170 LBS / CALL MIDTOWN CENTRAL",
+  "path": "art/interiors/precinct_wanted_1.jpg",
+  "aspect": null
+ },
+ {
+  "n": 119,
+  "id": "int.precinct_wanted_2",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MISSING / DENISE WALCOTT, 24 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100",
+  "path": "art/interiors/precinct_wanted_2.jpg",
+  "aspect": null
+ },
+ {
+  "n": 120,
+  "id": "int.precinct_wanted_3",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "WANTED / FOR QUESTIONING / HOMICIDE — W 29 ST / M/B 25-30, THIN, MUSTACHE / DO NOT APPROACH",
+  "path": "art/interiors/precinct_wanted_3.jpg",
+  "aspect": null
+ },
+ {
+  "n": 121,
+  "id": "int.teddy_academy_photo",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/interiors/teddy_academy_photo.jpg",
+  "aspect": null
+ },
+ {
+  "n": 122,
+  "id": "int.teddy_calendar",
+  "owner": "interiors",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "KRAUSE HARDWARE · JULY 1974",
+  "path": "art/interiors/teddy_calendar.jpg",
+  "aspect": null
+ },
+ {
+  "n": 123,
+  "id": "lm.airline_emblem",
+  "owner": "narrative",
+  "verdict": "FAIL",
+  "issues": "blue sphere with white curved lines reads as the Pan Am globe; re-prompted as a teal ring and wing",
+  "read": "",
+  "path": "art/landmarks/airline_emblem.jpg",
+  "aspect": null
+ },
+ {
+  "n": 124,
+  "id": "lm.hotel_chelsea_blade",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "HOTEL CHELSEA (stacked vertically H/O/T/E/L/C/H/E/L/S/E/A, crescent at top)",
+  "path": "art/landmarks/hotel_chelsea_blade.jpg",
+  "aspect": null
+ },
+ {
+  "n": 125,
+  "id": "lm.hotel_chelsea_blade.night",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "HOTEL CHELSEA (stacked vertically H/O/T/E/L/C/H/E/L/S/E/A, crescent at top)",
+  "path": "art/landmarks/hotel_chelsea_blade_night.jpg",
+  "aspect": null
+ },
+ {
+  "n": 126,
+  "id": "lm.kodiak_sign",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "KOMODO COLOR · CAPTURE THE CITY",
+  "path": "art/landmarks/kodiak_sign.jpg",
+  "aspect": "aspect 3.00:1 vs slot 8.00:1 (-62%); shipped 1536×512"
+ },
+ {
+  "n": 127,
+  "id": "lm.kodiak_window",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "faces too small to read",
+  "read": "",
+  "path": "art/landmarks/kodiak_window.jpg",
+  "aspect": null
+ },
+ {
+  "n": 128,
+  "id": "lm.psg_marquee",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MADISON SQUARE GARDEN",
+  "path": "art/landmarks/psg_marquee.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1536×512"
+ },
+ {
+  "n": 129,
+  "id": "lm.psg_marquee.night",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MADISON SQUARE GARDEN",
+  "path": "art/landmarks/psg_marquee_night.jpg",
+  "aspect": "aspect 3.17:1 vs slot 4.00:1 (-21%); shipped 1536×484"
+ },
+ {
+  "n": 130,
+  "id": "sign.ashgrove_trust.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "ASHGROVE TRUST COMPANY",
+  "path": "art/signs/ashgrove_trust_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 131,
+  "id": "sign.comet.marquee",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/signs/comet_marquee.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1536×512"
+ },
+ {
+  "n": 132,
+  "id": "sign.cormorant.marquee",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/signs/cormorant_marquee.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1536×512"
+ },
+ {
+  "n": 133,
+  "id": "sign.feld_frocks.window",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "letters perfect; the gold smear is only in fully transparent pixels",
+  "read": "FELD FROCKS INC.",
+  "path": "art/signs/feld_frocks_window.png",
+  "aspect": null
+ },
+ {
+  "n": 134,
+  "id": "sign.gilded_lyre.marquee",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/signs/gilded_lyre_marquee.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1536×512"
+ },
+ {
+  "n": 135,
+  "id": "sign.hanyang_house.window",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "clean over glass grey",
+  "read": "",
+  "path": "art/signs/hanyang_house_window.png",
+  "aspect": null
+ },
+ {
+  "n": 136,
+  "id": "sign.iron_gate.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "THE IRON GATE",
+  "path": "art/signs/iron_gate_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 137,
+  "id": "sign.kafeneio_kastoria.awning",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/signs/kafeneio_kastoria_awning.jpg",
+  "aspect": "aspect 3.23:1 vs slot 4.80:1 (-33%); shipped 1536×476"
+ },
+ {
+  "n": 138,
+  "id": "sign.kallis_furs.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "KALLIS",
+  "path": "art/signs/kallis_furs_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 139,
+  "id": "sign.pharaoh.marquee",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/signs/pharaoh_marquee.jpg",
+  "aspect": "aspect 3.00:1 vs slot 4.00:1 (-25%); shipped 1536×512"
+ },
+ {
+  "n": 140,
+  "id": "sign.seoul_star.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "a ★ between SEOUL and STAR; decoration that fits the name, letters exact",
+  "read": "SEOUL ★ STAR IMPORTS",
+  "path": "art/signs/seoul_star_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 141,
+  "id": "sign.wmhc.fascia",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "WEST MIDTOWN HOUSING COUNCIL",
+  "path": "art/signs/wmhc_fascia.jpg",
+  "aspect": "aspect 3.00:1 vs slot 6.00:1 (-50%); shipped 1536×512"
+ },
+ {
+  "n": 142,
+  "id": "vendor.big_cyrus.cart",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "BIG CYRUS FRANKS · HOT · KRAUT · ONIONS",
+  "path": "art/vendors/vendor_big_cyrus_cart.jpg",
+  "aspect": null
+ },
+ {
+  "n": 143,
+  "id": "vendor.big_cyrus.umbrella",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "BIG CYRUS",
+  "path": "art/vendors/vendor_big_cyrus_umbrella.jpg",
+  "aspect": null
+ },
+ {
+  "n": 144,
+  "id": "vendor.dominick_red_hots.cart",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "DOMINICK'S RED HOTS · SINCE 1951",
+  "path": "art/vendors/vendor_dominick_red_hots_cart.jpg",
+  "aspect": null
+ },
+ {
+  "n": 145,
+  "id": "vendor.dominick_red_hots.umbrella",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "DOMINICK'S",
+  "path": "art/vendors/vendor_dominick_red_hots_umbrella.jpg",
+  "aspect": null
+ },
+ {
+  "n": 146,
+  "id": "vendor.hot_nuts_harry.cart",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "HONEY ROASTED · CASHEWS · / PEANUTS · ALMONDS",
+  "path": "art/vendors/vendor_hot_nuts_harry_cart.jpg",
+  "aspect": null
+ },
+ {
+  "n": 147,
+  "id": "vendor.mama_lucchese.cart",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "LEMON · CHERRY · RAINBOW · PAPER CUPS",
+  "path": "art/vendors/vendor_mama_lucchese_cart.jpg",
+  "aspect": null
+ },
+ {
+  "n": 148,
+  "id": "vendor.mama_lucchese.umbrella",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "MAMA LUCCHESE",
+  "path": "art/vendors/vendor_mama_lucchese_umbrella.jpg",
+  "aspect": null
+ },
+ {
+  "n": 149,
+  "id": "vendor.peppys.cart",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "PEPPY'S · SALT OR NO SALT",
+  "path": "art/vendors/vendor_peppys_cart.jpg",
+  "aspect": null
+ },
+ {
+  "n": 150,
+  "id": "vendor.peppys.umbrella",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "PEPPY'S",
+  "path": "art/vendors/vendor_peppys_umbrella.jpg",
+  "aspect": null
+ },
+ {
+  "n": 151,
+  "id": "vendor.price_board",
+  "owner": "narrative",
+  "verdict": "PASS",
+  "issues": "",
+  "read": "",
+  "path": "art/vendors/price_board.jpg",
+  "aspect": null
+ }
+]

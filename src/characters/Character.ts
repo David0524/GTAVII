@@ -8,6 +8,7 @@ import { dutyBelt } from './build/dutyBelt';
 import { shellCardsSteps } from './build/shellCards';
 import { stageTag, tag } from './slice';
 import * as THREE from 'three/webgpu';
+import { criticalSpring } from '../shared/spring';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, dutyFit, type Appearance } from './body/appearance';
@@ -15,7 +16,7 @@ import { dropProp, stepDropped, type DroppedProp } from './props/dropped';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
-import { outfitSlotColour, outfitSlotPattern, uniformKit } from './wardrobe/kits';
+import { outfitSlotColour, outfitSlotPattern, uniformKit, kitFor } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { acquireKit, ensureKits, kitStats, fitGarmentSteps, garmentMeshSteps, readyGarment, releaseKit, requestKit, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
@@ -121,6 +122,8 @@ const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.include
  *  level top (board 148: at 22 mm, now that the top is no longer cut low in steps, our neck stood out of the head's
  *  narrower neck under the chin as a flat slab; ?oldnecktop restores 22 with the stepped cut) */
 const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : typeof location !== 'undefined' && location.search.includes('oldnecktop') ? 22 : 10) / 1000;
+/** the lowest point of a garment */
+const hemOf = (P: Float32Array) => { let y = Infinity; for (let i = 1; i < P.length; i += 3) if (P[i] < y) y = P[i]; return y; };
 export class Character {
   readonly object = new THREE.Group();
   desc: CharacterDesc;
@@ -183,6 +186,8 @@ export class Character {
     if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR HAIRDBG', desc.archetype, JSON.stringify(this.appearance.hair));
     // generated uniforms close up (LOD 0-1) wear their modelled kit where one exists and is loaded (not on Low): wardrobe/kits.ts
     if (!opts.build?.outfit && this.outfit.uniform && this.outfit.modelled === undefined && this.lod <= 1) { const k = uniformKit(this.outfit, this.appearance.sex); this.uniformWant = k && !requestKit(k.id) ? k : null; if (k && readyGarment(k.id)) this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } }; }
+    // street people from a seed wear their kit too (the crowd's own builds say so in the outfit they pass)
+    if (!opts.build?.outfit && !(opts as { outfit?: Outfit }).outfit && !this.outfit.uniform && this.outfit.modelled === undefined && this.lod <= 1 && desc.overrides?.rbGarment === undefined) { const k = kitFor(this.outfit, this.appearance.sex, desc.seed); if (k) this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } }; }
     // evaluation: a substituted Rocketbox head sets the body's skin tone to match its texture
     const toneOv = desc.overrides?.skinTone as string | undefined;
     if (toneOv) { const t = toneOv; const l = ['1', '3', '5'].map((i) => parseInt(t.slice(+i, +i + 2), 16) / 255); const lum = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; this.appearance = { ...this.appearance, skin: { ...this.appearance.skin, tone: t, melanin: Math.min(1, Math.max(0, 1 - lum * 1.6)) } }; }
@@ -257,7 +262,7 @@ export class Character {
   assembleRequest() {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const gar = this.garmentAsset();
-    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, openNeck: gar.meta.hang !== undefined, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
     const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
     return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, ...(!rb && this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands },
@@ -316,7 +321,8 @@ export class Character {
   private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
     this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), sex: this.appearance.sex > 0.5 ? 'm' : 'f', carry: carries(this.outfit.props), skirt: this.outfit.dress || this.outfit.bottom.kind === 'skirt', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
-    { const w = LEAD_WALK[this.desc.hero ?? '']; if (w) this.animator.setWalk(w); }
+    // the leads' own walks, and the cast's from their sheets' words (cast.ts); the two with a cane wait for the cane
+    { const g = (this.appearance.gait as { walk?: string }).walk, w = LEAD_WALK[this.desc.hero ?? ''] ?? (g === 'walk_cane_r' ? 'walk_limp_r' : g); if (w) this.animator.setWalk(w); }
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -344,10 +350,10 @@ export class Character {
       // flared back out to the shoulders. Rocketbox heads keep the body-side conform.
       const ict = !!(rb && stitched(rb.meta));
       const gar = this.garmentAsset();
-      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, openNeck: gar.meta.hang !== undefined, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
-      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, ...(this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands });
-      this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
+      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND, neckPull: { ringR: this.rbFit.ringR, axis: this.rbFit.neckAxis } } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, ...(this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands });
+      this.rbNeck = ict && this.rbFit ? neckProfile(this.asm.fitBody?.pos ?? shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
     yield; // (assemble done)
     for (const m of this.meshes) releaseMesh(m);
@@ -363,7 +369,7 @@ export class Character {
     const merge = !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     // a skirt drawn in the body's own mesh (the near ring's kits and our pieces): on skirt bones of its own (build/skirtRig.ts)
     this.skirt?.skeleton.dispose(); this.skirt = null;
-    const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near') : null;
+    const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near', this.asm.hang) : null;
     if (rig) { const pj = JI.pelvis * 3, J = this.asm.joints, pv = rig.skin.pivot; this.skirt = new SkirtBones(bones, skeleton, [pv[0] - J[pj], pv[1] - J[pj + 1], pv[2] - J[pj + 2]], rig.skin, 0, rig.slots, rig.low); }
     const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
     this.skirtSeat = rig ? { rig, geo: main.geometry, sit: false, hung: { j: new Uint16Array(rig.seated.j.length), w: new Float32Array(rig.seated.w.length) } } : null;
@@ -523,12 +529,12 @@ export class Character {
       tag('kit fit');
       const fb = this.asm.fitBody, fit = yield* fitGarmentSteps(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
       this.skirt?.skeleton.dispose(); this.skirt = null;
-      if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift); }
+      if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift, undefined, undefined, fit.skin.hung); }
       // skin under the kit's cloth: a mesh of its own here, so assemble could not look (the cast in tees and jeans: skin came through
       // both at every bend). ?oldskinhide
       if (!OLD_SKIN_HIDE) {
         tag('kit skin hide'); const tris0 = this.asm.main.triangleCount, J = this.asm.joints;
-        const h = yield* hideSkinUnderSteps(this.asm.main, J, { pos: fit.pos, nrm: fit.nrm, idx: ga.idx, lift: this.asm.lift, ...(fit.skin ? {} : { sj: fit.follow?.sj ?? ga.sj, sw: fit.follow?.sw ?? Float32Array.from(ga.sw, (x) => x / 255) }), minY: fit.skin || this.outfit.dress || this.outfit.bottom.kind === 'skirt' ? (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2 : undefined });
+        const h = yield* hideSkinUnderSteps(this.asm.main, J, { pos: fit.pos, nrm: fit.nrm, idx: ga.idx, lift: this.asm.lift, openNeck: ga.meta.hang !== undefined, ...(fit.skin ? {} : { sj: fit.follow?.sj ?? ga.sj, sw: fit.follow?.sw ?? Float32Array.from(ga.sw, (x) => x / 255) }), minY: ga.meta.hang && !/slacks/.test(ga.meta.id) ? hemOf(fit.pos) + this.asm.lift + 0.12 : fit.skin || this.outfit.dress || this.outfit.bottom.kind === 'skirt' ? (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2 : undefined }); // (under a draped skirt the thighs go too, down to 12 cm above its hem, as in build/skirtRig.ts: patches of them came through its front)
         if (h.dropped) { const m = this.asm.main; main.geometry.setIndex(new THREE.BufferAttribute(m.vertexCount < 65536 ? Uint16Array.from(m.index) : m.index, 1)); this.asm.stats.tris -= tris0 - m.triangleCount; }
       }
       let uniformTrims: THREE.SkinnedMesh | null = null;
@@ -1077,9 +1083,9 @@ export class Character {
       }
     }
     this.lastRootY = rootY;
-    const w = 14;
-    this.stepVel += (-w * w * this.stepOff - 2 * w * this.stepVel) * dt;
-    this.stepOff += this.stepVel * dt;
+    // exact critically damped step (stable at any dt): the explicit form diverged once w*dt > 1, i.e.
+    // on any 70+ ms frame (load hitches, software rendering), flinging the skinned body ~1e11 m up
+    [this.stepOff, this.stepVel] = criticalSpring(this.stepOff, this.stepVel, 14, dt);
     this.stairT = Math.max(0, this.stairT - dt / 0.9);
     this.animator.stair = this.stairT * this.stairSign;
     this.reloadStep(dt); this.guardStep(dt);

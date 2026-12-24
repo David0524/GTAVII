@@ -1,0 +1,66 @@
+{
+  "id": "mission.side_cardiac_fare",
+  "kind": "side",
+  "title": "Pennington, Fast",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "enter_vehicle",
+      "text": "Into the cab",
+      "vehicle": "vehicle_role.cab"
+    },
+    {
+      "id": "o2",
+      "type": "dialogue",
+      "text": "The woman flags you down",
+      "script": "dlg.side_cardiac_fare_1"
+    },
+    {
+      "id": "o3",
+      "type": "goto",
+      "text": "Hospital run, her calling turns",
+      "to": "loc.hospital",
+      "radius": 25
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Thank-you for the paper",
+      "script": "dlg.side_cardiac_fare_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o1"
+  ],
+  "rewards": {
+    "text": "A thank-you you word yourself in the epilogue paper's personal column",
+    "money": 0,
+    "payNote": "Kindness: no pay. The reward is the thank-you in the epilogue paper."
+  },
+  "where": "Anywhere; ends at Pennington General",
+  "systems": [
+    "driving",
+    "one-ways",
+    "hospital"
+  ],
+  "mobile": "Soft timer, never fails.",
+  "rank": 26,
+  "slice": false,
+  "durationMin": 8,
+  "heat": 1,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "system",
+    "by": "activity.cab_fares"
+  }
+}

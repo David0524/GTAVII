@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_rain_umbrella",
+  "context": "Two shoppers under a department-store awning.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "sour",
+      "text": "Two dollars for an umbrella from that man. It'll last to the corner.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "dry",
+      "text": "Then walk to the corner and buy another. That's his business.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

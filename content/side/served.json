@@ -1,0 +1,78 @@
+{
+  "id": "mission.side_served",
+  "kind": "side",
+  "title": "You've Been Served",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The process server's problem",
+      "script": "dlg.enc_served_1"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "The barbershop, E 28th & Madison",
+      "to": "E 28th St & Madison Ave",
+      "radius": 8
+    },
+    {
+      "id": "o3",
+      "type": "deliver",
+      "text": "Hand Lasko the envelope",
+      "item": "item.summons",
+      "to": "E 28th St & Madison Ave",
+      "radius": 5
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "He takes it badly",
+      "script": "dlg.enc_served_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$15 (half her fee)",
+    "money": 15,
+    "payNote": "Small stranger (density pass): $15 (half her fee)"
+  },
+  "where": "Courthouse steps, E 27th St; barbershop, E 28th St",
+  "systems": [
+    "interiors (barbershop)",
+    "dialogue"
+  ],
+  "mobile": "Walk-and-talk; no timer.",
+  "rank": 71,
+  "slice": false,
+  "durationMin": 3,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.process_server",
+    "npc.served_man"
+  ],
+  "density": {
+    "fills": "Madison Ave 26th–29th",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "E 27th St & Madison Ave"
+  }
+}

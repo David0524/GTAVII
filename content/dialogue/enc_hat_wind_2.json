@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_hat_wind_2",
+  "context": "The showroom door. Mrs. Dombrowski turns the hat in the light.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.milliner",
+      "emotion": "relieved",
+      "text": "Not a crease. You've got a milliner's hands. Ten dollars, and come back for a hat."
+    }
+  ]
+}

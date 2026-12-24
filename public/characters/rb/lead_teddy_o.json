@@ -1,1 +1,1 @@
-{"kind":"color","tiers":[1024],"bytes":{"1024":124282},"gpuBytes":{"1024":699051},"src":"public/characters/rb/lead_teddy_o.webp","size":[1024,1024]}
+{"kind":"color","tiers":[512,1024],"bytes":{"512":46241,"1024":124282},"gpuBytes":{"512":174763,"1024":699051},"src":"public/characters/rb/lead_teddy_o.webp","size":[1024,1024]}

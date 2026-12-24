@@ -1,0 +1,30 @@
+{
+  "id": "dlg.side_garden_runaway_1",
+  "context": "The Garden's stable ramp, W 31st St. A snapped lead rope on the cobbles.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.show_groom",
+      "emotion": "panicked",
+      "text": "She's gone! Duchess! Snapped her rope on the ramp and went up Seventh!"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.show_groom",
+      "emotion": "panicked",
+      "text": "Don't chase her. Chase a horse and she runs to Albany. Get ahead of her."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.show_groom",
+      "emotion": "urgent",
+      "text": "If she bolts, stand still. She'll stop and look. She's nosy, like my wife."
+    },
+    {
+      "id": "l4",
+      "speaker": "npc.show_groom",
+      "emotion": "urgent",
+      "text": "Sugar settles her. My tin's empty. The counter at Thirty-Fifth keeps a bowl."
+    }
+  ]
+}

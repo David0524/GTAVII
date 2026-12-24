@@ -7,7 +7,9 @@
  *   rendered black, cine-omaps.ts); on Rocketbox heads the card opacity map, colour-encoded.
  * Normal and data maps stop at 1024 except on the leads (hero surfaces, the encoder's policy).
  * Writes index.json `tiers: [maps]` per head (the runtime reads it to pick the KTX2 path).
- *   npx tsx tools/characters/head-ktx2.ts [id,id,...]
+ *   npx tsx tools/characters/head-ktx2.ts [id,id,...] [--min 1024 --tiers 512,1024]
+ * --min: also heads whose masters are this small (lead_teddy's Rocketbox maps are 1024: they uploaded as RGBA8 WebP on Low,
+ * 9.4 Low texture gate); --tiers: the tiers to encode (default 512,1024,2048).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +19,9 @@ import { readContainer, formatReady } from '../../src/characters/format.ts';
 const ROOT = path.resolve(import.meta.dirname, '../..'), RB = path.join(ROOT, 'public/characters/rb');
 const TMP = path.join(ROOT, 'tools/textures/scratch'); fs.mkdirSync(TMP, { recursive: true });
 await formatReady();
-const only = process.argv[2]?.split(',');
+const argv = process.argv.slice(2), opt = (k: string) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : undefined);
+const only = argv[0] && !argv[0].startsWith('--') ? argv[0].split(',') : undefined;
+const MIN = Number(opt('--min') ?? 2048), TIERS = opt('--tiers') ?? '512,1024,2048';
 const ixPath = path.join(RB, 'index.json'), ix = JSON.parse(fs.readFileSync(ixPath, 'utf8')) as { heads: { id: string; tex?: string; lead?: string | null; tiers?: string[] }[] };
 const size = (f: string) => Number(execFileSync('python3', ['-I', '-c', 'import sys\nfrom PIL import Image\nprint(Image.open(sys.argv[1]).size[0])', f]).toString().trim());
 const list: { src: string; out: string; kind: string; hero: boolean }[] = [];
@@ -25,7 +29,7 @@ const done: Record<string, string[]> = {};
 for (const h of ix.heads) {
   if (h.tex || (only && !only.includes(h.id))) continue;
   const c = path.join(RB, `${h.id}_c.webp`);
-  if (!fs.existsSync(c) || size(c) < 2048) continue;
+  if (!fs.existsSync(c) || size(c) < MIN) continue;
   const buf = fs.readFileSync(path.join(RB, `${h.id}.bin`));
   const meta = readContainer(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length)).meta as { packed?: boolean };
   const hero = !!h.lead && !h.id.startsWith('lead_cast_'); // the leads' own heads (Delphine, the ICT Teddy/Nick variants)
@@ -61,7 +65,7 @@ Image.merge('RGBA', (r, g, b, Image.composite(a, Image.new('L', (W, H), 255), ma
 }
 const lf = path.join(TMP, 'head_ktx2_list.json'); fs.writeFileSync(lf, JSON.stringify(list));
 console.log(`${Object.keys(done).length} heads, ${list.length} maps`);
-execFileSync('npx', ['tsx', path.join(ROOT, 'tools/textures/ktx2.ts'), lf, '--tiers', '512,1024,2048', '--force'], { stdio: ['ignore', 'ignore', 'inherit'] });
+execFileSync('npx', ['tsx', path.join(ROOT, 'tools/textures/ktx2.ts'), lf, '--tiers', TIERS, '--force'], { stdio: ['ignore', 'ignore', 'inherit'] });
 for (const h of ix.heads) if (done[h.id]) h.tiers = done[h.id];
 fs.writeFileSync(ixPath, JSON.stringify(ix, null, 1));
 console.log('index.json: tiers written');

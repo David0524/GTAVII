@@ -1,0 +1,341 @@
+{
+  "id": "barks.sro",
+  "core": true,
+  "note": "Residents of SRO hotels (the Corwin and others): elderly, seamen, pensioners, welfare-placed families.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "Evening. You working the desk tonight?"
+    },
+    {
+      "context": "greet",
+      "emotion": "formal",
+      "text": "Good morning. Lovely day to stay indoors."
+    },
+    {
+      "context": "greet",
+      "emotion": "cheerful",
+      "text": "There he is! Any mail for eleven-twelve?"
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Fifty years in this city. My room's eight by ten. I measured."
+    },
+    {
+      "context": "idle",
+      "emotion": "sad",
+      "text": "My neighbor moved out. Took the five hundred. Took his radio."
+    },
+    {
+      "context": "idle",
+      "emotion": "proud",
+      "text": "I was a welder on the Liberty ships. Now I'm a professional sitter."
+    },
+    {
+      "context": "idle",
+      "emotion": "worried",
+      "text": "They put another paper under the door. I didn't read it."
+    },
+    {
+      "context": "complain",
+      "emotion": "angry",
+      "text": "Elevator's out again. Eleven floors. I'm seventy-three."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Hot water comes Tuesdays. Today is not Tuesday."
+    },
+    {
+      "context": "complain",
+      "emotion": "angry",
+      "text": "New management. Old roaches. Same as always."
+    },
+    {
+      "context": "complain",
+      "emotion": "worried",
+      "text": "They say 'relocation.' I say, relocate where?"
+    },
+    {
+      "context": "rain",
+      "emotion": "cheerful",
+      "text": "Rain! Good. Cools the bricks."
+    },
+    {
+      "context": "rain",
+      "emotion": "weary",
+      "text": "Roof leaks on nine when it rains. Bring a pot."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Window's painted shut. I'm cooking like a chop."
+    },
+    {
+      "context": "heat",
+      "emotion": "worried",
+      "text": "Too hot to sleep, too hot to sit. I just exist."
+    },
+    {
+      "context": "horn",
+      "emotion": "annoyed",
+      "text": "Horns all night. Who are they honking at? God?"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Oh! Easy, now. These bones are original."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Careful. I've got eggs in this bag."
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "Is there a fire? Is it us?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running. I remember running. Nineteen-forty, roughly."
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "alarmed",
+      "text": "Get that car off the curb! Old people live here!"
+    },
+    {
+      "context": "brownout",
+      "emotion": "worried",
+      "text": "Power's out. Somebody check on Mr. Hollis."
+    },
+    {
+      "context": "brownout",
+      "emotion": "wry",
+      "text": "Dark again. At least the roaches can't see us."
+    },
+    {
+      "context": "night",
+      "emotion": "lonely",
+      "text": "Can't sleep. Nobody can sleep. We all sit in the lobby."
+    },
+    {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Night desk keeps the lights on. Thank God for the night desk."
+    },
+    {
+      "context": "idle",
+      "emotion": "proud",
+      "text": "Mrs. Pruitt's calling a meeting. Bring a chair."
+    },
+    {
+      "context": "idle",
+      "emotion": "sad",
+      "text": "Checks come the third. Third's a long way off."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "You want a cookie? They're stale. Like me."
+    },
+    {
+      "context": "complain",
+      "emotion": "angry",
+      "text": "Prentiss came by again. With doughnuts. Doughnuts!"
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "I've lived here longer than the paint."
+    },
+    {
+      "context": "rain",
+      "emotion": "sad",
+      "text": "My late wife loved summer rain. She loved everything, really."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Somebody's buying hotels. Nobody's buying soap."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Evening. Desk clerk's asleep. Don't tell him I told you."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Hot plate's working again. Smell that? That's soup, I think."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Hall phone rings all night for somebody named Lou. Nobody's named Lou."
+    },
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Bathroom's free. Bathroom's never free. Go now."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running in this heat? I'll call the ambulance now, save time."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Nothing in this hotel's worth running to."
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "There goes somebody's rent money."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run, run. The landlord's slower than he looks."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Easy on the stairs! The stairs here don't forgive!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running from the desk clerk? Smart. He's got a ledger."
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "My cane! I'm fine. The cane's upset."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Watch it! That's my laundry for the month!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Easy, easy. These knees were around for Coolidge."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "My radio! The ball game's on that thing!"
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Hall light's out again. I count the doors to mine. Eleven."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Radio next door plays the ball game till two. We lose every night."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Fire escape's my bedroom in August. Very exclusive. Pigeons included."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ice from the corner. One block home. Half a block of ice."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "Evening, neighbor. Elevator's out again. Course it is."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "grateful",
+      "text": "You brought my pills up from the drugstore. God bless you.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Lock your door. That one's back. You know which one.",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "grumbling",
+      "text": "Quiet in the hall! Some of us sleep days!"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "bitter",
+      "text": "You brought guns into this building. Where we live. Shame on you.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Please, not the hallway. My door don't even lock right.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "I got nothing. Check. Nothing. Look, it's a hot plate."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Alright. We all got our troubles."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry. Like I ain't heard sorry before."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You. The one who cursed at me in the hall. Hello.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Say it again, louder. The whole floor wants to hear.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "We're neighbors. Neighbors forgive. Mostly.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "Every night in this hallway! I've had it!",
+      "grudge": 3,
+      "recall": "insulted"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

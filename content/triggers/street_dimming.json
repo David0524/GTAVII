@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_dimming",
+  "volume": {
+    "at": "W 46th St & 9th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [
+      "flag.act2_started"
+    ],
+    "time": [
+      "20:00",
+      "03:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_dimming",
+      "at": "W 46th St & 9th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_ghost_sign_2",
+  "context": "The wall is bright again: THOM'S SHOE POLISH · A SHINE FOR EVERY MAN.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sign_painter",
+      "emotion": "satisfied",
+      "text": "There. Thom's is back. Nobody's sold that polish since Hoover. Doesn't matter."
+    }
+  ]
+}

@@ -66,15 +66,18 @@ self.onmessage = async (e: MessageEvent) => {
     const shape = model.evaluate({ ...m.appearance.body, stature: m.appearance.stature });
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
     const ict = !!m.head?.packed;
-    const asm = assemble(model, shape, m.appearance, m.outfit, m.lod, false, fit ? { headCutY: fit.cutY, headRing: fit.ringY, ...(ict ? { headBand: m.ictBand } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), keepHair: !!m.keepHair, headFace: headFaceExtents({ meta: m.head }, fit), ...(ict && m.keepHair ? { keepShape: true } : {}), ...m.mg } : m.mg);
-    const head = fit ? { joints: Float32Array.from(shape.joints), neck: ict ? neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) : null } : null;
+    const asm = assemble(model, shape, m.appearance, m.outfit, m.lod, false, fit ? { headCutY: fit.cutY, headRing: fit.ringY, ...(ict ? { headBand: m.ictBand, neckPull: { ringR: fit.ringR, axis: fit.neckAxis } } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), keepHair: !!m.keepHair, headFace: headFaceExtents({ meta: m.head }, fit), ...(ict && m.keepHair ? { keepShape: true } : {}), ...m.mg } : m.mg);
+    const head = fit ? { joints: Float32Array.from(shape.joints), neck: ict ? neckProfileData(asm.fitBody?.pos ?? shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) : null } : null;
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair, asm.hairNear]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     (self as unknown as Worker).postMessage({ type: 'assembled', id: m.id, asm, head }, transfer);
     } catch (err) { (self as unknown as Worker).postMessage({ type: 'assembleFailed', id: m.id, error: String((err as Error)?.stack ?? err).slice(0, 500) }); }
     return;
   }
-  if (m.type === 'build' && model) {
+  if (m.type === 'build') {
+    // every request gets an answer: a throw here was a person stuck at mid detail with nothing logged
+    try {
+    for (let k = 0; !model; k++) { if (initError || k > 1500) throw new Error(initError ?? 'body model not loaded in 30 s'); await new Promise((r) => setTimeout(r, 20)); }
     const app0 = generateAppearance(m.seed);
     const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, archetype: m.archetype }), appearance = dutyFit(app0, outfit.uniform);
     const shape = model.evaluate({ ...appearance.body, stature: appearance.stature });
@@ -85,14 +88,20 @@ self.onmessage = async (e: MessageEvent) => {
       const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? outfit.tie : null;
       return f ? lin(f.color) : null;
     } } } : {};
+    // a kit near the camera is a mesh of its own with its folds and weave (the Character fits it, as it does the leads'); merged into the body's
+    // mesh it kept only its shape: clay (the look critic, integration's review). m.cloth: the tier draws them so
+    const own = !!(kc && kg && m.cloth && m.lod <= 1);
+    if (own) outfit.modelled = { id: kc!.id, keep: kc!.keep, style: kc!.style } as never;
+    const worn = own ? { mhHide: kg!.hide, hung: !!kg!.hung, openNeck: kg!.meta.hang !== undefined, keepSlots: kc!.keep, keepShape: true } : kit;
     // (near-ring peds: card hair only, no strand LOD: perf, High heap). A generated head whose style has an authored hair the
     // main thread has loaded (m.mhHairs): ours keeps facial hair, brows and lashes, the Character adds the authored scalp
     const hid = mhHairFor(appearance.hair.style, appearance.sex < 0.5, !!outfit.glasses), mh = !fit && m.lod <= 1 && !!hid && (m.mhHairs ?? []).includes(hid);
     const mho = mh ? { noScalpHair: true, keepShape: true } : {};
-    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.01 /* as Character's ICT_BAND */ } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, ...mho, noStrands: true });
+    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...worn, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.01 /* as Character's ICT_BAND */, neckPull: { ringR: fit.ringR, axis: fit.neckAxis } } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...worn, ...mho, noStrands: true });
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
-    const head = fit ? { joints: Float32Array.from(shape.joints), neck: neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) } : null;
+    const head = fit ? { joints: Float32Array.from(shape.joints), neck: neckProfileData(asm.fitBody?.pos ?? shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) } : null;
     (self as unknown as Worker).postMessage({ type: 'built', id: m.id, asm, appearance, outfit, head }, transfer);
+    } catch (err) { (self as unknown as Worker).postMessage({ type: 'buildFailed', id: m.id, seed: m.seed, error: String((err as Error)?.stack ?? err).slice(0, 600) }); }
   }
 };

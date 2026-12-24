@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_strobe_kit_2",
+  "context": "The loft roof. A model (adult) in a summer coat against the water tanks.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fashion_photographer",
+      "emotion": "imperious",
+      "text": "Higher. Higher! Stop. You, whoever you are. You hold light like a priest."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.photo_assistant",
+      "emotion": "grinning",
+      "text": "He means thank you. Twenty dollars. Look for us in the September issue."
+    }
+  ]
+}

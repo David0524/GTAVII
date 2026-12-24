@@ -1,0 +1,36 @@
+{
+  "id": "npc.arcade_patron",
+  "behaviour": "loiterer",
+  "palette": [
+    "#2F2F2F",
+    "#FF8C00"
+  ],
+  "wardrobe": "Young men in T-shirts and jackets; old men in fedoras.",
+  "props": [
+    "roll of quarters"
+  ],
+  "schedule": [
+    {
+      "from": "12:00",
+      "to": "03:00",
+      "area": "42nd Street",
+      "activity": "loiter",
+      "where": "Arcades on 42nd St and 8th Ave"
+    },
+    {
+      "from": "12:00",
+      "to": "03:00",
+      "area": "Eighth Avenue Strip",
+      "activity": "loiter",
+      "where": "Arcades on 42nd St and 8th Ave"
+    }
+  ],
+  "density": {
+    "day": 0.3,
+    "night": 0.4
+  },
+  "barks": "barks.deuce",
+  "scripted": false,
+  "note": "",
+  "pronouns": "mixed"
+}

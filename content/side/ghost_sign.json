@@ -1,0 +1,82 @@
+{
+  "id": "mission.side_ghost_sign",
+  "kind": "side",
+  "title": "Ghost Sign",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The painter on the rope stage",
+      "script": "dlg.enc_ghost_sign_1"
+    },
+    {
+      "id": "o2",
+      "type": "wait",
+      "text": "Keep watch while Augie paints",
+      "seconds": 45,
+      "watch": {
+        "event": "a radio car turns onto 25th",
+        "prompt": "whistle (context button)",
+        "at": [
+          15,
+          35
+        ],
+        "onMissed": "Augie freezes on the rope; the car's spotlight sweeps past him. Comic, never a fail."
+      }
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "The wall, done",
+      "script": "dlg.enc_ghost_sign_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$10, and the wall stays repainted for the rest of the game",
+    "money": 10,
+    "payNote": "Small stranger (density pass): $10, and the wall stays repainted for the rest of the game"
+  },
+  "where": "A brick party wall over a 6th Ave parking lot, W 25th St",
+  "systems": [
+    "police (avoid)",
+    "world change"
+  ],
+  "mobile": "Two whistle prompts with long windows.",
+  "rank": 75,
+  "slice": false,
+  "durationMin": 3,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.sign_painter"
+  ],
+  "density": {
+    "fills": "6th Ave 24th–27th",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "after": {
+    "what": "The wall ad over the W 25th St lot is bright: THOM'S SHOE POLISH · A SHINE FOR EVERY MAN.",
+    "owner": "engine"
+  },
+  "note": "Thom's Shoe Polish is invented.",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 25th St & 6th Ave"
+  }
+}

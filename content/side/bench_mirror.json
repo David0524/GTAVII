@@ -1,0 +1,71 @@
+{
+  "id": "mission.side_bench_mirror",
+  "kind": "side",
+  "title": "Mirror on the Next Bench",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The old man at the chess table",
+      "script": "dlg.enc_bench_mirror_1"
+    },
+    {
+      "id": "o2",
+      "type": "photo",
+      "text": "Catch the mirror in her compact",
+      "subject": "npc.chess_shill",
+      "minScreenFraction": 0.08,
+      "note": "She flashes the board to the hustler every few moves; the compact glints. Auto-framing."
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Show Sol the picture",
+      "script": "dlg.enc_bench_mirror_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$10 from Sol; a chess game at the park table any afternoon",
+    "money": 10,
+    "payNote": "Small stranger (density pass): $10 from Sol; a chess game at the park table any afternoon"
+  },
+  "where": "Madison Square Park chess tables (E 24th St side)",
+  "systems": [
+    "photo mode",
+    "parks"
+  ],
+  "mobile": "Photo with auto-framing; no timer.",
+  "rank": 70,
+  "slice": false,
+  "durationMin": 4,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.chess_hustler",
+    "npc.chess_shill"
+  ],
+  "density": {
+    "fills": "Madison Square Park, Madison Ave 22nd–27th",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "E 24th St & Madison Ave"
+  }
+}

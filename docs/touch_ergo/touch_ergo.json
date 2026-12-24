@@ -1,0 +1,2050 @@
+{
+ "device": {
+  "name": "iPhone 17 Pro, landscape",
+  "pt": [
+   874,
+   402
+  ],
+  "safe": {
+   "l": 62,
+   "r": 62,
+   "t": 0,
+   "b": 21
+  },
+  "mmPerPt": 0.1657
+ },
+ "grip": {
+  "PIVOT_IN_MM": 6,
+  "PIVOT_UP_MM": 22,
+  "COMFORT_MM": 50,
+  "STRETCH_MM": 65
+ },
+ "states": [
+  {
+   "state": "foot",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 5,
+   "overBudget": false,
+   "controls": [
+    {
+     "id": "jump",
+     "w": 80,
+     "h": 80,
+     "sizeMm": 13.3,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [],
+   "tightestGaps": [
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "jump",
+     "b": "fullscreen",
+     "gapPt": 145
+    },
+    {
+     "a": "jump",
+     "b": "menu",
+     "gapPt": 183
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 617.609375,
+     "y": 6,
+     "w": 116.390625,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "foot_armed_ctx",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 5,
+   "overBudget": false,
+   "controls": [
+    {
+     "id": "jump",
+     "w": 80,
+     "h": 80,
+     "sizeMm": 13.3,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [],
+   "tightestGaps": [
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "jump",
+     "b": "fullscreen",
+     "gapPt": 145
+    },
+    {
+     "a": "jump",
+     "b": "menu",
+     "gapPt": 183
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 617.609375,
+     "y": 6,
+     "w": 116.390625,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "combat",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 7,
+   "overBudget": true,
+   "controls": [
+    {
+     "id": "fire",
+     "w": 96,
+     "h": 96,
+     "sizeMm": 15.9,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "cover",
+     "w": 66,
+     "h": 66,
+     "sizeMm": 10.9,
+     "reachMm": 49,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "reload",
+     "w": 58,
+     "h": 58,
+     "sizeMm": 9.6,
+     "reachMm": 50.4,
+     "zone": "stretch",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [
+    {
+     "control": "fire",
+     "hud": "t74-reveal",
+     "px2": 76,
+     "hudOpacity": 1
+    },
+    {
+     "control": "reload",
+     "hud": "t74-reveal",
+     "px2": 2391,
+     "hudOpacity": 1
+    }
+   ],
+   "tightestGaps": [
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "fire",
+     "b": "cover",
+     "gapPt": 29
+    },
+    {
+     "a": "fire",
+     "b": "reload",
+     "gapPt": 34.2
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 617.609375,
+     "y": 6,
+     "w": 116.390625,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "combat_ctx",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 7,
+   "overBudget": true,
+   "controls": [
+    {
+     "id": "fire",
+     "w": 96,
+     "h": 96,
+     "sizeMm": 15.9,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "cover",
+     "w": 66,
+     "h": 66,
+     "sizeMm": 10.9,
+     "reachMm": 49,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "reload",
+     "w": 58,
+     "h": 58,
+     "sizeMm": 9.6,
+     "reachMm": 50.4,
+     "zone": "stretch",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [
+    {
+     "control": "fire",
+     "hud": "t74-reveal",
+     "px2": 76,
+     "hudOpacity": 1
+    },
+    {
+     "control": "reload",
+     "hud": "t74-reveal",
+     "px2": 2391,
+     "hudOpacity": 1
+    }
+   ],
+   "tightestGaps": [
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "fire",
+     "b": "cover",
+     "gapPt": 29
+    },
+    {
+     "a": "fire",
+     "b": "reload",
+     "gapPt": 34.2
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 617.609375,
+     "y": 6,
+     "w": 116.390625,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "drive",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 8,
+   "overBudget": true,
+   "controls": [
+    {
+     "id": "gas",
+     "w": 82,
+     "h": 174,
+     "sizeMm": 13.6,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "ctx",
+     "w": 76,
+     "h": 76,
+     "sizeMm": 12.6,
+     "reachMm": 36.4,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "brake",
+     "w": 74,
+     "h": 130,
+     "sizeMm": 12.3,
+     "reachMm": 49,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "handbrake",
+     "w": 58,
+     "h": 58,
+     "sizeMm": 9.6,
+     "reachMm": 50.4,
+     "zone": "stretch",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [
+    {
+     "control": "gas",
+     "hud": "t74-reveal",
+     "px2": 1271,
+     "hudOpacity": 1
+    },
+    {
+     "control": "ctx",
+     "hud": "t74-reveal",
+     "px2": 230,
+     "hudOpacity": 1
+    },
+    {
+     "control": "handbrake",
+     "hud": "t74-reveal",
+     "px2": 2391,
+     "hudOpacity": 1
+    }
+   ],
+   "tightestGaps": [
+    {
+     "a": "gas",
+     "b": "ctx",
+     "gapPt": 3
+    },
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "brake",
+     "b": "handbrake",
+     "gapPt": 12
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 617.609375,
+     "y": 6,
+     "w": 116.390625,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "drive_armed",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 8,
+   "overBudget": true,
+   "controls": [
+    {
+     "id": "gas",
+     "w": 82,
+     "h": 174,
+     "sizeMm": 13.6,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "ctx",
+     "w": 76,
+     "h": 76,
+     "sizeMm": 12.6,
+     "reachMm": 36.4,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "brake",
+     "w": 74,
+     "h": 130,
+     "sizeMm": 12.3,
+     "reachMm": 49,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "handbrake",
+     "w": 58,
+     "h": 58,
+     "sizeMm": 9.6,
+     "reachMm": 50.4,
+     "zone": "stretch",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [
+    {
+     "control": "gas",
+     "hud": "t74-reveal",
+     "px2": 1271,
+     "hudOpacity": 1
+    },
+    {
+     "control": "ctx",
+     "hud": "t74-reveal",
+     "px2": 230,
+     "hudOpacity": 1
+    },
+    {
+     "control": "handbrake",
+     "hud": "t74-reveal",
+     "px2": 2391,
+     "hudOpacity": 1
+    }
+   ],
+   "tightestGaps": [
+    {
+     "a": "gas",
+     "b": "ctx",
+     "gapPt": 3
+    },
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "brake",
+     "b": "handbrake",
+     "gapPt": 12
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 617.609375,
+     "y": 6,
+     "w": 116.390625,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "foot+fix",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 5,
+   "overBudget": false,
+   "controls": [
+    {
+     "id": "jump",
+     "w": 80,
+     "h": 80,
+     "sizeMm": 13.3,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [],
+   "tightestGaps": [
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "jump",
+     "b": "fullscreen",
+     "gapPt": 145
+    },
+    {
+     "a": "jump",
+     "b": "menu",
+     "gapPt": 183
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 622.21875,
+     "y": 6,
+     "w": 111.78125,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "foot_armed_ctx+fix",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 7,
+   "overBudget": true,
+   "controls": [
+    {
+     "id": "jump",
+     "w": 80,
+     "h": 80,
+     "sizeMm": 13.3,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "ctx",
+     "w": 76,
+     "h": 76,
+     "sizeMm": 12.6,
+     "reachMm": 36.4,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "weapon",
+     "w": 62,
+     "h": 62,
+     "sizeMm": 10.3,
+     "reachMm": 49,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [
+    {
+     "control": "ctx",
+     "hud": "t74-reveal",
+     "px2": 230,
+     "hudOpacity": 1
+    }
+   ],
+   "tightestGaps": [
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "ctx",
+     "b": "fullscreen",
+     "gapPt": 19
+    },
+    {
+     "a": "jump",
+     "b": "weapon",
+     "gapPt": 39
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 622.21875,
+     "y": 6,
+     "w": 111.78125,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "combat+fix",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 7,
+   "overBudget": true,
+   "controls": [
+    {
+     "id": "fire",
+     "w": 96,
+     "h": 96,
+     "sizeMm": 15.9,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "cover",
+     "w": 66,
+     "h": 66,
+     "sizeMm": 10.9,
+     "reachMm": 49,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "reload",
+     "w": 58,
+     "h": 58,
+     "sizeMm": 9.6,
+     "reachMm": 50.4,
+     "zone": "stretch",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [
+    {
+     "control": "fire",
+     "hud": "t74-reveal",
+     "px2": 76,
+     "hudOpacity": 1
+    },
+    {
+     "control": "reload",
+     "hud": "t74-reveal",
+     "px2": 2391,
+     "hudOpacity": 1
+    }
+   ],
+   "tightestGaps": [
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "fire",
+     "b": "cover",
+     "gapPt": 29
+    },
+    {
+     "a": "fire",
+     "b": "reload",
+     "gapPt": 34.2
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 622.21875,
+     "y": 6,
+     "w": 111.78125,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "combat_ctx+fix",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 8,
+   "overBudget": true,
+   "controls": [
+    {
+     "id": "fire",
+     "w": 96,
+     "h": 96,
+     "sizeMm": 15.9,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "ctx",
+     "w": 76,
+     "h": 76,
+     "sizeMm": 12.6,
+     "reachMm": 36.4,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "cover",
+     "w": 66,
+     "h": 66,
+     "sizeMm": 10.9,
+     "reachMm": 49,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "reload",
+     "w": 58,
+     "h": 58,
+     "sizeMm": 9.6,
+     "reachMm": 50.4,
+     "zone": "stretch",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [
+    {
+     "control": "fire",
+     "hud": "t74-reveal",
+     "px2": 76,
+     "hudOpacity": 1
+    },
+    {
+     "control": "ctx",
+     "hud": "t74-reveal",
+     "px2": 230,
+     "hudOpacity": 1
+    },
+    {
+     "control": "reload",
+     "hud": "t74-reveal",
+     "px2": 2391,
+     "hudOpacity": 1
+    }
+   ],
+   "tightestGaps": [
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "ctx",
+     "b": "fullscreen",
+     "gapPt": 19
+    },
+    {
+     "a": "fire",
+     "b": "cover",
+     "gapPt": 29
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 622.21875,
+     "y": 6,
+     "w": 111.78125,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "drive+fix",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 8,
+   "overBudget": true,
+   "controls": [
+    {
+     "id": "gas",
+     "w": 82,
+     "h": 174,
+     "sizeMm": 13.6,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "ctx",
+     "w": 76,
+     "h": 76,
+     "sizeMm": 12.6,
+     "reachMm": 36.4,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "brake",
+     "w": 74,
+     "h": 130,
+     "sizeMm": 12.3,
+     "reachMm": 49,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "handbrake",
+     "w": 58,
+     "h": 58,
+     "sizeMm": 9.6,
+     "reachMm": 50.4,
+     "zone": "stretch",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [
+    {
+     "control": "gas",
+     "hud": "t74-reveal",
+     "px2": 1271,
+     "hudOpacity": 1
+    },
+    {
+     "control": "ctx",
+     "hud": "t74-reveal",
+     "px2": 230,
+     "hudOpacity": 1
+    },
+    {
+     "control": "handbrake",
+     "hud": "t74-reveal",
+     "px2": 2391,
+     "hudOpacity": 1
+    }
+   ],
+   "tightestGaps": [
+    {
+     "a": "gas",
+     "b": "ctx",
+     "gapPt": 3
+    },
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "brake",
+     "b": "handbrake",
+     "gapPt": 12
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 622.21875,
+     "y": 6,
+     "w": 111.78125,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "state": "drive_armed+fix",
+   "reveal": {
+    "x": 500,
+    "y": 178.78125,
+    "w": 216,
+    "h": 52.21875,
+    "shown": true
+   },
+   "visibleElements": 9,
+   "overBudget": true,
+   "controls": [
+    {
+     "id": "gas",
+     "w": 82,
+     "h": 174,
+     "sizeMm": 13.6,
+     "reachMm": 30.5,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "ctx",
+     "w": 76,
+     "h": 76,
+     "sizeMm": 12.6,
+     "reachMm": 36.4,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "brake",
+     "w": 74,
+     "h": 130,
+     "sizeMm": 12.3,
+     "reachMm": 49,
+     "zone": "comfort",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "handbrake",
+     "w": 58,
+     "h": 58,
+     "sizeMm": 9.6,
+     "reachMm": 50.4,
+     "zone": "stretch",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "driveby",
+     "w": 56,
+     "h": 56,
+     "sizeMm": 9.3,
+     "reachMm": 55.8,
+     "zone": "stretch",
+     "safe": true,
+     "under48": false
+    },
+    {
+     "id": "menu",
+     "w": 44,
+     "h": 44,
+     "sizeMm": 7.3,
+     "reachMm": 45,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    },
+    {
+     "id": "fullscreen",
+     "w": 36,
+     "h": 30,
+     "sizeMm": 5,
+     "reachMm": 38.6,
+     "zone": "comfort",
+     "safe": true,
+     "under48": true
+    }
+   ],
+   "overlaps": [],
+   "hudHits": [
+    {
+     "control": "gas",
+     "hud": "t74-reveal",
+     "px2": 1271,
+     "hudOpacity": 1
+    },
+    {
+     "control": "ctx",
+     "hud": "t74-reveal",
+     "px2": 230,
+     "hudOpacity": 1
+    },
+    {
+     "control": "handbrake",
+     "hud": "t74-reveal",
+     "px2": 2391,
+     "hudOpacity": 1
+    }
+   ],
+   "tightestGaps": [
+    {
+     "a": "gas",
+     "b": "ctx",
+     "gapPt": 3
+    },
+    {
+     "a": "menu",
+     "b": "fullscreen",
+     "gapPt": 8
+    },
+    {
+     "a": "brake",
+     "b": "handbrake",
+     "gapPt": 12
+    }
+   ],
+   "hud": [
+    {
+     "id": "u-objective",
+     "x": 236.875,
+     "y": 14,
+     "w": 85.9375,
+     "h": 20,
+     "opacity": 0
+    },
+    {
+     "id": "t74-clock",
+     "x": 622.21875,
+     "y": 6,
+     "w": 111.78125,
+     "h": 57,
+     "opacity": 1
+    },
+    {
+     "id": "u-cash",
+     "x": 677.359375,
+     "y": 64,
+     "w": 46.640625,
+     "h": 24,
+     "opacity": 0
+    },
+    {
+     "id": "u-conceal",
+     "x": 768,
+     "y": 124,
+     "w": 14,
+     "h": 8,
+     "opacity": 1
+    },
+    {
+     "id": "u-radio",
+     "x": 365.5546875,
+     "y": 62,
+     "w": 142.890625,
+     "h": 38,
+     "opacity": 0
+    },
+    {
+     "id": "t74-reveal",
+     "x": 500,
+     "y": 178.78125,
+     "w": 216,
+     "h": 52.21875,
+     "opacity": 1
+    },
+    {
+     "id": "u-turn",
+     "x": 76,
+     "y": 172,
+     "w": 19,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "u-trav",
+     "x": 0,
+     "y": 0,
+     "w": 14,
+     "h": 8,
+     "opacity": 0
+    },
+    {
+     "id": "t74-minimap",
+     "x": 78,
+     "y": 12,
+     "w": 140.875,
+     "h": 105.65625,
+     "opacity": 1
+    }
+   ]
+  }
+ ],
+ "unstable": []
+}

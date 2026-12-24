@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_ring_grate_2",
+  "context": "The ring, gummy, in his palm.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.proposer",
+      "emotion": "giddy",
+      "text": "You're a genius. A sticky genius. Wish me luck. No, don't come up. Yes, come up."
+    }
+  ]
+}

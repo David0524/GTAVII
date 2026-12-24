@@ -1,0 +1,78 @@
+{
+  "id": "mission.side_hat_wind",
+  "kind": "side",
+  "title": "Hat in the Wind",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "A milliner's shriek",
+      "script": "dlg.enc_hat_wind_1"
+    },
+    {
+      "id": "o2",
+      "type": "follow",
+      "text": "Chase the hat down 39th",
+      "target": "prop.sample_hat",
+      "keepWithinM": 25,
+      "note": "Gusts carry it 3–8 m every few seconds: a cab roof, an awning, a pushcart. It never leaves the block."
+    },
+    {
+      "id": "o3",
+      "type": "deliver",
+      "text": "The hat back to the showroom",
+      "item": "item.sample_hat",
+      "to": "W 39th St & 6th Ave",
+      "radius": 8
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Not a crease",
+      "script": "dlg.enc_hat_wind_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$10",
+    "money": 10,
+    "payNote": "Small stranger (density pass): $10"
+  },
+  "where": "Millinery showrooms, W 38th–39th St",
+  "systems": [
+    "wind",
+    "traffic"
+  ],
+  "mobile": "The hat waits on each landing spot for 4 s; grab is a context button.",
+  "rank": 76,
+  "slice": false,
+  "durationMin": 2,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.milliner"
+  ],
+  "density": {
+    "fills": "6th Ave 37th–40th, the west side of Bryant Park",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 39th St & 6th Ave"
+  }
+}

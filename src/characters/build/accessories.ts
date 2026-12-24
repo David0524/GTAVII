@@ -7,7 +7,7 @@ import type { HatDesc } from '../wardrobe/outfit';
 import { JOINT_INDEX as JI } from '../rig';
 import { PART } from './fields';
 import type { FaceFrame } from './face';
-import { fabricMat, lin, torsoRadius, type GarmentCtx } from './garments';
+import { fabricMat, lin, torsoRadius, torsoSkin, type GarmentCtx } from './garments';
 import { KIND, MeshBuilder, type MatData } from './MeshBuilder';
 
 export interface AccCtx extends GarmentCtx { face: FaceFrame; app: Appearance; /** a substituted head's face (Rocketbox/ICT): glasses sit on it */ subHead?: { browZ: number; hx: number; hz: number; cz: number; eyeL?: [number, number, number]; eyeR?: [number, number, number] } }
@@ -400,35 +400,33 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
       box(mb, at(g, f.along, 0.035 + 0.15), f.across, f.along, f.palm, 0.21, 0.15, 0.05, leather('#3a2418'), f.joint);
       break;
     }
-    case 'shoulderBag': { // over the left shoulder: strap down the side of the chest, the bag against the left hip
-      const h = jp('thigh_l'), cl = jp('clavicle_l'), ua = jp('upperarm_l');
+    case 'shoulderBag': { // across the body: over the right shoulder, the bag on the front of the left hip, clear of the hanging arm
+      // (it hung at the side of the hip with half a strap: once the arms hung close, the forearm went through the bag)
+      const h = jp('thigh_l'), cl = jp('clavicle_r'), ua = jp('upperarm_r');
       const col = leather(ctx.outfit.bagColor ?? (ctx.app.seed % 3 === 0 ? '#6a3a22' : ctx.app.seed % 3 === 1 ? '#1e1a18' : '#c8b494'));
-      const bag: V3 = [h[0] + 0.115, h[1] + 0.07, h[2] + 0.015];
-      // modelled (a flap bag against the hip, its front facing out to the side); it was a beige box
-      bagModel(mb, bag, [0, 0, 1], [0, 1, 0], [1, 0, 0], 0.1, 0.075, 0.03, col, JI.pelvis, { flap: col, lod: ctx.lod });
-      // strap: bag top -> down the side of the chest -> over the top of the shoulder. Every point is
-      // seated on the clothed torso (its radius at that height and azimuth + the clothes + a hair of
-      // press), so the strap lies on the cloth instead of floating off the chest
-      // the clothed surface: the drape (garments hang from the bust/chest apex) when there is one
       const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
-      const ctl: V3[] = [[bag[0] - 0.01, bag[1] + 0.085, bag[2] + 0.03], [ua[0] - 0.035, (ua[1] + bag[1]) / 2 + 0.06, ua[2] + 0.09], [(cl[0] + ua[0]) / 2, ua[1] + 0.06, ua[2] + 0.07], [(cl[0] + ua[0]) / 2, ua[1] + 0.085, ua[2] - 0.02]];
-      const clothOff = 0.014 + (ctx.outfit.outer ? 0.01 : 0);
-      const N = ctx.lod === 0 ? 24 : 10;
+      const clothOff = 0.017 + (ctx.outfit.outer ? 0.014 : 0), AZ = 0.5, by = h[1] + 0.05, bag = tr.at(by, AZ, clothOff + 0.034);
+      bagModel(mb, bag, [Math.cos(AZ), 0, -Math.sin(AZ)], [0, 1, 0], [Math.sin(AZ), 0, Math.cos(AZ)], 0.1, 0.075, 0.03, col, JI.pelvis, { flap: col, lod: ctx.lod });
+      // the strap: a loop from the bag up across the chest, over the shoulder and down the back, drawn taut and kept outside the clothed torso
+      const top: V3 = [(cl[0] + ua[0]) / 2, ua[1] + 0.096, ua[2] - 0.015], N = ctx.lod === 0 ? 48 : 20, M = N >> 1, ty = by + 0.075;
+      const end = (d: number): V3 => [bag[0] + Math.cos(AZ) * d, ty, bag[2] - Math.sin(AZ) * d];
       const path: V3[] = [];
       for (let i = 0; i <= N; i++) {
-        const f = (i / N) * (ctl.length - 1), i0 = Math.min(ctl.length - 2, Math.floor(f)), u = f - i0;
-        const p: V3 = [0, 1, 2].map((k) => ctl[i0][k] + (ctl[i0 + 1][k] - ctl[i0][k]) * u) as V3;
-        const az = Math.atan2(p[0] - tr.center[0], p[2] - tr.center[1]);
-        const q = tr.at(p[1], az, clothOff);
-        // on the torso band the surface wins; the bag end eases into the bag top
-        // ...and the shoulder end is left on its own path (the torso map there runs into the neck)
-        const w = Math.min(1, i / 3) * Math.min(1, Math.max(0, (ua[1] + 0.02 - p[1]) / 0.05));
-        path.push([p[0] + (q[0] - p[0]) * w, p[1], p[2] + (q[2] - p[2]) * w]);
+        const u = i <= M ? i / M : (N - i) / (N - M), az = i <= M ? AZ + (-0.8 - AZ) * u : 1.5 + (4.0 - 1.5) * u;
+        path.push(i === 0 ? end(-0.085) : i === N ? end(0.085) : i === M ? top : tr.at(ty + (ua[1] + 0.03 - ty) * u, az, clothOff));
+      }
+      for (let k = 0; k < 240; k++) for (let i = 1; i < N; i++) {
+        if (i === M) continue; const p = path[i], q = path[i - 1], r = path[i + 1];
+        for (let c = 0; c < 3; c++) p[c] = (q[c] + r[c]) / 2;
+        { const u = (N - i) / (N - M); if (i > M && u > 0.25) p[2] = Math.min(p[2], tr.center[1] - 0.03); } // (its back half stays behind her: drawn taut it slipped round to the front)
+        if (p[1] > ua[1] + 0.03) continue; // (up there the torso's map runs into the neck)
+        const dx = p[0] - tr.center[0], dz = p[2] - tr.center[1], s = tr.at(p[1], Math.atan2(dx, dz), clothOff), R = Math.hypot(s[0] - tr.center[0], s[2] - tr.center[1]), d = Math.hypot(dx, dz);
+        if (d < R) { p[0] = s[0]; p[2] = s[2]; }
       }
       // worn strap leather: matte (0.64, not the bag's 0.45 semi-gloss), a little chalky and grimy (it read as flat plastic,
       // oversight on board 158). ?oldstrap
       const strapLeather: MatData = typeof location !== 'undefined' && location.search.includes('oldstrap') ? leather('#2a1e16') : { ...leather('#2a1e16'), m0: [0, 0, 0.64, 0.3], m1: [KIND.leather, 0.16, 0.45, 0] };
-      const base = mb.count, i0b = mb.indexCount, half = 0.016;
+      const base = mb.count, i0b = mb.indexCount, half = 0.011;
       for (let i = 0; i <= N; i++) {
         const p = path[i], a = path[Math.max(0, i - 1)], b = path[Math.min(N, i + 1)];
         // the strap's face normal: radial on the chest, turning upward where it crosses the top of the shoulder
@@ -436,8 +434,8 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
         const rad = nrm([p[0] - tr.center[0], 0, p[2] - tr.center[1]]);
         const tg = nrm(sub(b, a)), out = nrm([rad[0] * (1 - up01), up01, rad[2] * (1 - up01)]);
         const across = nrm(cross(tg, out)), up = nrm(cross(across, tg));
-        const j = p[1] < ctx.F.y.waist ? JI.pelvis : JI.spine_03;
-        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, [j, 0, 0, 0], [1, 0, 0, 0], strapLeather);
+        const j: number[] = [], w: number[] = []; if (i === 0 || i === N) { j.push(JI.pelvis, 0, 0, 0); w.push(1, 0, 0, 0); } else torsoSkin(ctx, p[1], j, w);
+        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, j, w, strapLeather);
       }
       for (let i = 0; i < N; i++) {
         const a = base + i * 4, b = a + 4; // 0 -s inner, 1 -s outer, 2 +s inner, 3 +s outer

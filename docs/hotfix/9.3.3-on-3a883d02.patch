@@ -1,0 +1,323 @@
+From ca0227e68a02177ba0a4a5596e56c21d5e177039 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 05:23:45 +0000
+Subject: [PATCH] 9.3.3 hotfix (on 3a883d02): New Game card - pipeline links
+ off the main thread; warm passes get 12 s of card
+
+Live 3a883d02 froze on the "8:15 P.M." card: the arrival warm pass linked programs synchronously under the card
+(PERF: 164-221 s of links on SwiftShader Medium/High, frames of 80-104 s) and the card waited for it until UI's
+300 s ceiling.
+
+- src/render/asyncLinks.ts: in the main loop's render a new pipeline takes three's compileAsync path (WebGL:
+  KHR_parallel_shader_compile, COMPLETION_STATUS_KHR polled on animation frames; WebGPU: createRenderPipelineAsync);
+  the object draws once linked. One-shot renders keep synchronous links. ?asynclink=hidden|0.
+- castReady: once the lead is drawn and the cast is in, the warm passes get 12 s of card (?warmcard=), then the card
+  lifts (load mark castReady:warm-capped); progress moves through the warm instead of sitting at 0.9999.
+- tools/tests/newgame.ts (npm run test:newgame; NG_EMU=1 stands in the extension SwiftShader lacks).
+
+SwiftShader WebGL High, real New Game path (no ?time, the 8:15 PM card), stand-in extension: card lifted 26 s after
+the lead was drawn (was: UI ceiling at 300 s); longest task 71 s -> 17.6 s.
+
+Same change as 0ded4a8a + eb95f5dc (castReady part) on claude/tenderloin-74-engine-qi54lt.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ5agLRKP5qS2okvyAK
+---
+ package.json             |   1 +
+ src/main.ts              |  29 +++++++++---
+ src/render/asyncLinks.ts | 100 +++++++++++++++++++++++++++++++++++++++
+ tools/tests/newgame.ts   |  74 +++++++++++++++++++++++++++++
+ 4 files changed, 197 insertions(+), 7 deletions(-)
+ create mode 100644 src/render/asyncLinks.ts
+ create mode 100644 tools/tests/newgame.ts
+
+diff --git a/package.json b/package.json
+index f7376bfa..777c5699 100644
+--- a/package.json
++++ b/package.json
+@@ -24,6 +24,7 @@
+     "test:viewport": "vite build && tsx tools/tests/viewport.ts",
+     "test:load": "vite build && tsx tools/tests/loadtime.ts",
+     "test:windows": "vite build && tsx tools/tests/windows.ts",
++    "test:newgame": "vite build && tsx tools/tests/newgame.ts",
+     "test:gameplay": "tsx --test src/gameplay/tests/*.test.ts",
+     "typecheck": "tsc --noEmit",
+     "//sim": "---- ambient sim workstream (keep this block last) ----",
+diff --git a/src/main.ts b/src/main.ts
+index 123daa55..d5a77903 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -6,6 +6,7 @@ import type { UiHost, StreetRec } from './shared/uiHost';
+ import { Emitter, type UiEvents } from './shared/uiEvents';
+ import { installVertexBufferGuard } from './render/vertexBuffers';
+ import { createRenderer } from './engine/renderer';
++import { installAsyncLinks } from './render/asyncLinks';
+ import { PRESETS } from './engine/quality';
+ import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
+ import { World } from './world/World';
+@@ -116,6 +117,11 @@ async function main() {
+   const quality = { ...PRESETS[tier.name] };
+   const app = document.getElementById('app')!;
+   const { renderer, backend } = await createRenderer(app, quality.pixelRatio, { timestamps: tier.bench });
++  // P0 2026-12-17 (9.3.3): in the main loop's render a new pipeline links without blocking (its object draws once linked,
++  // a frame or a few later) instead of freezing the frame. One-shot renders elsewhere keep three's synchronous links.
++  // ?asynclink=hidden: only behind the title/veil/card and on warm slices; ?asynclink=0: off
++  const linkMode = params.get('asynclink') ?? 'loop';
++  const links = installAsyncLinks(renderer, linkMode === '0' ? 'off' : 'scoped');
+   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
+   const ultraLadder = quality.name === 'ultra' && (backend === 'webgpu' || params.get('ultrapost') === '1');
+   const autoqKey = () => `${quality.name}|${backend}|${screen.width}x${screen.height}${ultraLadder ? '|u1' : ''}`;
+@@ -375,7 +381,8 @@ async function main() {
+   // oversight 2026-12-10 (346 s new game → play on 403194aa): the card waits for the LEAD truly drawn and the opening's
+   // cast sheets, never the street crowd (it fades in after the opening starts). Each condition's first-true time is a
+   // load mark (castReady:*), and while the card is held a line every 5 s names what is still false.
+-  let castPollT0 = 0, castLogT = 0;
++  let castPollT0 = 0, castLogT = 0, castWarmT0 = 0;
++  const ARRIVAL_WARM_CARD_MS = Number(params.get('warmcard') ?? 12) * 1000;
+   const castSeen = new Set<string>();
+   const castMark = (k: string, v: boolean) => { if (v && !castSeen.has(k)) { castSeen.add(k); loadReport.mark(`castReady:${k}`); } };
+   const castReady = () => {
+@@ -391,16 +398,22 @@ async function main() {
+     // ...and any late provider pass (vehicles registers after its factory) finishes under the card too (PERF f0202f49:
+     // late vehicle passes of 0.4-1.4 s on visible opening frames)
+     const warmIdle = !warm && !warmPending && !lateWarmProviders.size;
+-    const ready = lead && castHeads && arrivalWarmed && warmIdle;
+     const now = performance.now();
++    // P0 2026-12-17: the warm is an optimisation, never a gate: once the lead is drawn and the cast is in, the passes get
++    // ARRIVAL_WARM_CARD_MS of card; past that the card lifts and the rest goes on behind the next veil or links on first use
++    if (lead && castHeads && warmedArrival && !castWarmT0) castWarmT0 = now;
++    const warmCapped = !!castWarmT0 && now - castWarmT0 > ARRIVAL_WARM_CARD_MS && !(arrivalWarmed && warmIdle);
++    if (warmCapped) castMark(`warm-capped at ${ARRIVAL_WARM_CARD_MS / 1000} s (${warm ? `${warm.tag} ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes` : 'pass starting'})`, true);
++    const ready = lead && castHeads && ((arrivalWarmed && warmIdle) || warmCapped);
+     if (!castPollT0) castPollT0 = now;
+-    if (ready) castMark('ready', true);
++    if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold gets its own budget
+     else if (now - castLogT > 5000) {
+       castLogT = now;
+       console.info(`[castReady] held ${((now - castPollT0) / 1000).toFixed(1)} s: factory ${!!chars} lead-built ${built} lead-drawn ${lead} cast-heads ${castHeads} arrival-warm ${arrivalWarmed} crowd ${cr ? JSON.stringify(cr) : 'n/a'}`);
+     }
+     const marks = new Set(loadReport.marks.map(([n]) => n));
+-    const progress = ready ? 1 : (marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (built ? 0.1 : 0) + (lead ? 0.1 : 0) + (castHeads ? 0.1 : 0);
++    const warmFrac = arrivalWarmed && warmIdle ? 1 : !castWarmT0 ? 0 : Math.max(warm && warm.tag === 'arrival' ? Math.min(1, warm.next / Math.max(1, warm.set.count)) : 0, Math.min(1, (now - castWarmT0) / ARRIVAL_WARM_CARD_MS));
++    const progress = ready ? 1 : 0.8 * ((marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (built ? 0.1 : 0) + (lead ? 0.1 : 0) + (castHeads ? 0.1 : 0)) + 0.2 * warmFrac;
+     return { ready, progress: Math.min(1, progress) };
+   };
+   let standInSeen = false;
+@@ -918,7 +931,7 @@ async function main() {
+   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
+   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
+   const debug = {
+-    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
++    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, links, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+     get mode() { return mode; }, setMode, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
+     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
+     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
+@@ -1761,7 +1774,8 @@ async function main() {
+         // every class drawn in idle slices: finish here (the closing all-classes frame is only drawn behind a veil)
+         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
+       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
+-      try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
++      const draw = () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); };
++      try { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); }
+       finally {
+         if (w) {
+           w.set.restore(); w.group.visible = false;
+@@ -1770,7 +1784,8 @@ async function main() {
+             // SwiftShader renders take ~1 s, which held every slice at one class, ~200 slices on Low after vehicles 9adfd983)
+             const ms = performance.now() - r0 - renderBaseMs; w.next += w.n; w.slices++;
+             w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n;
+-          } else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices`); w.done(); warm = null; }
++          } else if (links.pending() > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
++          else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices (${links.stats.started} links off the main thread)`); w.done(); warm = null; }
+         } else { const ms = performance.now() - r0; renderBaseMs = renderBaseMs ? renderBaseMs * 0.9 + ms * 0.1 : ms; }
+       }
+     }); lastRenderT = t; }
+diff --git a/src/render/asyncLinks.ts b/src/render/asyncLinks.ts
+new file mode 100644
+index 00000000..5b243682
+--- /dev/null
++++ b/src/render/asyncLinks.ts
+@@ -0,0 +1,100 @@
++import type * as THREE from 'three/webgpu';
++
++/**
++ * Pipeline links that never block the main thread for long (P0 2026-12-17, the live "frozen on the 8:15 PM card").
++ *
++ * three links a new render pipeline synchronously on its first draw: WebGL waits on getProgramParameter(LINK_STATUS),
++ * WebGPU on device.createRenderPipeline. PERF's trace of the New Game card: 86-121 s of links on SwiftShader Medium/
++ * High, single frames of 40-100 s, all inside the arrival warm pass and the cutscene. On hardware: a multi-second frozen
++ * card and starved audio.
++ *
++ * Inside `run()` (the main loop's render) the backend's createRenderPipeline is wrapped:
++ *  - the pipeline is not created on the spot but queued; the renderer skips the object's draw until its pipeline is
++ *    ready (Renderer._renderObjectDirect checks Pipelines.isReady), so the object appears a frame or a few later;
++ *  - each run() first issues queued pipelines within a per-frame budget:
++ *      non-blocking backends (WebGL with KHR_parallel_shader_compile, WebGPU): up to PARALLEL_PER_FRAME issued a frame
++ *      through three's compileAsync path (WebGL polls COMPLETION_STATUS_KHR on animation frames and reads LINK_STATUS
++ *      only once complete; WebGPU awaits createRenderPipelineAsync);
++ *      WebGL without the extension (SwiftShader, some old drivers): synchronous links until SYNC_BUDGET_MS has been
++ *      spent, at least one a frame, so a frame carries one link's cost, not a pass's.
++ * Renders outside run() (one-shot thumbnails, environment captures) keep three's synchronous links: they need a complete
++ * image at once. ?asynclink=0 turns the whole thing off.
++ */
++export interface AsyncLinks {
++  /** run `f` (a render) with queued, budgeted links */
++  run<T>(f: () => T): T;
++  /** links queued or in flight (warm passes wait for 0 before they count as drawn) */
++  pending(): number;
++  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all' };
++}
++
++type Backend = {
++  createRenderPipeline(ro: unknown, promises: Promise<unknown>[] | null): void;
++  parallel?: unknown; isWebGPUBackend?: boolean;
++  _completeCompile?(ro: unknown, pl: unknown): void; get?(o: unknown): { programGPU?: unknown };
++};
++
++const PARALLEL_PER_FRAME = 12;
++const SYNC_BUDGET_MS = 6;
++const STALE_MS = 15_000;
++
++export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
++  const backend = (renderer as unknown as { backend: Backend }).backend;
++  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, parallel: null, mode };
++  const inFlight = new Map<Promise<unknown>, number>();
++  const queue: unknown[] = [];
++  let depth = mode === 'all' ? 1 : 0, draining = false;
++  const count = () => (stats.pending = inFlight.size + queue.length);
++  const links: AsyncLinks = {
++    run<T>(f: () => T): T { depth++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
++    pending: () => {
++      const now = performance.now();
++      for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); stats.stale++; }
++      return count();
++    },
++    stats,
++  };
++  if (mode === 'off' || !backend || typeof backend.createRenderPipeline !== 'function') { stats.mode = 'off'; return links; }
++  const orig = backend.createRenderPipeline;
++  const parallel = () => (stats.parallel ??= backend.isWebGPUBackend ? true : !!backend.parallel);
++
++  // a pipeline destroyed while its link was queued or in flight (its material disposed): three's poll would complete
++  // on a record with no program and throw in an animation frame. Nothing waits on it any more: skip it
++  if (typeof backend._completeCompile === 'function' && typeof backend.get === 'function') {
++    const cc = backend._completeCompile;
++    backend._completeCompile = function (ro, pl) { if (!backend.get!(pl)?.programGPU) { stats.stale++; return; } return cc.call(this, ro, pl); };
++  }
++
++  const issue = (ro: unknown) => {
++    if (parallel()) {
++      const ps: Promise<unknown>[] = [];
++      try { orig.call(backend, ro, ps); } catch { stats.stale++; return; }
++      for (const p of ps) {
++        stats.started++; inFlight.set(p, performance.now());
++        p.then(() => undefined, () => undefined).then(() => { stats.done++; inFlight.delete(p); count(); });
++      }
++    } else {
++      const t0 = performance.now();
++      try { orig.call(backend, ro, null); } catch { stats.stale++; return; }
++      const ms = performance.now() - t0;
++      stats.started++; stats.done++; stats.syncLinks++; stats.syncMsMax = Math.max(stats.syncMsMax, ms);
++    }
++  };
++  function drain() {
++    if (draining || !queue.length) return;
++    draining = true;
++    try {
++      const t0 = performance.now();
++      for (let n = 0; queue.length; n++) {
++        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= SYNC_BUDGET_MS) break;
++        issue(queue.shift());
++      }
++    } finally { draining = false; count(); }
++  }
++
++  backend.createRenderPipeline = function (ro, promises) {
++    if (promises !== null || depth === 0 || draining) return orig.call(this, ro, promises);
++    queue.push(ro); stats.queued++; count();
++  };
++  return links;
++}
+diff --git a/tools/tests/newgame.ts b/tools/tests/newgame.ts
+new file mode 100644
+index 00000000..e280a1c9
+--- /dev/null
++++ b/tools/tests/newgame.ts
+@@ -0,0 +1,74 @@
++/**
++ * The real New Game route as a player takes it: title menu → "New game" → the period card ("8:15 P.M.") → the opening.
++ * P0 2026-12-17: the live build froze on that card (warm passes held it past UI's 300 s ceiling on a slow GPU); this bot
++ * clicks the real button (no ?title=0, no ?cam) and fails if the card is still up past the budget, if castReady never
++ * says ready, if the page throws, or if WebGL reports an invalid upload.
++ *
++ *   npm run test:newgame                       (vite build first; WebGL fallback through SwiftShader)
++ *   NG_GPU=1 npm run test:newgame              (WebGPU; SwiftShader's WebGPU loses the device here, a real GPU does not)
++ *   NG_Q=low NG_BUDGET_S=600 npm run test:newgame
++ *   NG_EMU=1 npm run test:newgame             (stand-in parallel-compile extension: the non-blocking link path)
++ * Prints the castReady load marks (what the card waited on, and when) whatever the outcome.
++ */
++import { chromium } from 'playwright';
++import { spawn } from 'node:child_process';
++
++const PORT = Number(process.env.NG_PORT ?? 4821), GPU = process.env.NG_GPU === '1', Q = process.env.NG_Q ?? '';
++/** seconds from the click to the opening (cutscene or play); SwiftShader needs ~260 s on High, a desktop GPU a few */
++const BUDGET = Number(process.env.NG_BUDGET_S ?? 330) * 1000;
++
++const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
++const fail: string[] = [];
++const args = GPU
++  ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan,WebGPU', '--use-angle=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist']
++  : ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
++const browser = await (async () => {
++  for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 500)); }
++  return chromium.launch({ args });
++})();
++try {
++  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
++  page.on('pageerror', (e) => fail.push(`page error: ${String(e).slice(0, 300)}`));
++  page.on('console', (m) => {
++    const t = m.text();
++    if (/GL_INVALID|WebGPU Device Lost|castReady did not resolve/.test(t)) fail.push(`console: ${t.slice(0, 200)}`);
++  });
++  // NG_EMU=1: a stand-in KHR_parallel_shader_compile (SwiftShader has none, every hardware Chrome does) so the bot runs
++  // the non-blocking link path (src/render/asyncLinks.ts); COMPLETION_STATUS reads true 3 frames after the link
++  if (process.env.NG_EMU === '1') await page.addInitScript({ content: `(() => {
++    const P = WebGL2RenderingContext.prototype, gx = P.getExtension, gp = P.getProgramParameter, lp = P.linkProgram;
++    const t = new WeakMap(); let frame = 0; const tick = () => { frame++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
++    P.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91B1, MAX_SHADER_COMPILER_THREADS_KHR: 0x91B0, maxShaderCompilerThreadsKHR() {} } : gx.call(this, n); };
++    P.linkProgram = function (pr) { t.set(pr, frame); return lp.call(this, pr); };
++    P.getProgramParameter = function (pr, q) { if (q === 0x91B1) return frame - (t.get(pr) ?? 0) >= 3; return gp.call(this, pr, q); };
++  })()` });
++  await page.goto(`http://localhost:${PORT}/?seed=1974${Q ? `&quality=${Q}` : ''}${GPU ? '' : '&webgl=1'}`);
++  await page.waitForFunction('window.__T74 && window.__T74.whenIdle', null, { timeout: 900_000, polling: 1000 });
++  // the menu's own button, as soon as the title offers it (the title warm can keep the main thread busy: click from inside)
++  await page.getByText(/^new game$/i).first().waitFor({ timeout: 600_000 });
++  await page.evaluate(`[...document.querySelectorAll('button')].find((b) => /^new game$/i.test(b.textContent.trim())).click()`);
++  const t0 = Date.now();
++  console.log('clicked New game');
++  let opened = false;
++  while (Date.now() - t0 < BUDGET) {
++    await page.waitForTimeout(5000);
++    // a main thread blocked for 20 s is reported, not fatal (SwiftShader links a pipeline in seconds)
++    const s = await Promise.race([
++      page.evaluate(`(() => { const m = window.__T74.load.marks.map((x) => x[0]); return { ready: m.includes('castReady:ready'), opening: m.includes('cutscene') || m.includes('ui:play') || m.includes('playable') }; })()`),
++      new Promise((r) => setTimeout(() => r(null), 20_000)),
++    ]) as { ready: boolean; opening: boolean } | null;
++    if (!s) { console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s: main thread busy`); continue; }
++    if (s.ready && s.opening) { opened = true; break; }
++  }
++  const secs = ((Date.now() - t0) / 1000).toFixed(1);
++  const marks = await Promise.race([page.evaluate(`window.__T74.load.marks.filter((x) => /castReady|warm-arrival|new-game|cutscene|ui:|playable/.test(x[0])).map((x) => x[0] + ' @' + (x[1] / 1000).toFixed(1) + 's')`), new Promise((r) => setTimeout(() => r(['(marks unavailable: main thread busy)']), 60_000))]) as string[];
++  console.log(marks.join('\n'));
++  console.log('links', JSON.stringify(await Promise.race([page.evaluate('window.__T74.links?.stats'), new Promise((r) => setTimeout(() => r(null), 30_000))])));
++  if (!opened) fail.push(`the card was still up ${secs} s after New game (budget ${BUDGET / 1000} s)`);
++  else console.log(`opening reached ${secs} s after New game`);
++} finally {
++  await browser.close();
++  try { process.kill(-server.pid!); } catch { /* gone */ }
++}
++if (fail.length) { console.error('FAIL\n' + fail.join('\n')); process.exit(1); }
++console.log('PASS');
+-- 
+2.43.0
+

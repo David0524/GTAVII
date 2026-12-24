@@ -1,0 +1,391 @@
+# ENGINE_REQUESTS: from the gameplay team
+
+Headings follow the engine protocol (`## From gameplay: N. Title`). Answers go in `ENGINE_RESPONSES.md`
+on the engine branch. Each request gives what, why, and the fallback gameplay uses until it ships.
+Gameplay lives in `src/gameplay/` on `claude/gameplay-74`; the integration contract is the one in
+`docs/briefs/GAMEPLAY_BRIEF.md`, plus the additions listed in request 1.
+
+**Answers to other streams' requests addressed to gameplay**
+- **Narrative 11 (lead combat stats): ACCEPTED (provisional)**, with the mapping and the Payroll
+  change sent to narrative on 2026-11-26. It will be recorded in `src/gameplay/data/leads` when
+  narrative's content is merged.
+- **Narrative 13 (systems content):** accepted as the source. Gameplay converts dollar prices to
+  cents on load and adopts the `precinct.*` ids. Still needed: precinct area polygons.
+
+## From gameplay: 1. Wire `Gameplay` into the main game (integration milestone)
+- **What:** construct `new Gameplay({ quality, content })` in `main.ts` and call `update(dt)` once
+  per frame after physics. Bind it with:
+  - `bindPlayer` (the active lead's controller);
+  - `bindWorld(new RapierWorldQuery(physics))` (in `src/gameplay/scene/`; it excludes
+    gameplay-owned colliders);
+  - `bindSim(sim)` and `bindVehicles(vehicles)`.
+- **Contract additions beyond the brief:**
+  - methods: `bindWorld`, `setFlags`, `heatClear()`, `setEssential(id)`, `moveMul()`,
+    `canSprint()`, `hud()`, the input commands (request 3), `serialize`/`deserialize`;
+  - events: `copKilled`, `essentialKilled`, `cleared`, `radio`, `witness`, `police`, `bark`,
+    `impact`, `geyser`, `tyreShot`, `notice`, `money`, `wear`, `ring`, `call`.
+- **Units:** money is integer **cents** everywhere in gameplay; `police.bribe(copId, cents)`.
+- **Fallback:** the `?gameplay=1` test scene is the integration reference.
+
+## From gameplay: 2. A gameplay section in the versioned save
+- **Update:** engine E9 ships `registerSection`/`provideSection`/`snapshotSections`. Gameplay registers one section, `gameplay`, with `serialize`/`deserialize` (v4), and mission checkpoints use `snapshotSections`.
+- **What:** store `gameplay: unknown` (the result of `serialize()`) and pass it back to
+  `deserialize()`. Gameplay owns the shape and its migrations (`src/gameplay/save.ts`, currently
+  v3). Your draft per-character shape (N5: money in dollars, `inventory: string[]`, `wardrobe`)
+  is accepted as **v1** and migrated (fixture: `src/gameplay/tests/fixtures/save_v1.json`).
+- **Suggest:** move per-lead money, inventory and wardrobe out of the engine's `Party` into
+  gameplay's section, so there's one owner.
+- **Fallback:** headless round-trip tests.
+
+## From gameplay: 3. Combat input actions and a combat touch context
+- **What:** new `ButtonAction`s: `aim`, `fire`, `reload`, `cover`, `blindFire`, `melee` (tap
+  light, hold heavy), `guard` (tap dodge, hold block), `grab`, `weaponNext`, `lockPrev`,
+  `lockNext`, `limb`, `intimidate`.
+  - **Pad, Standard preset:** LT aim/block, RT fire/attack, RB cover, X reload, B dodge,
+    LB weapon, D-pad left/right lock cycle, Y interact.
+  - **Mouse:** RMB aim/block, LMB fire/attack (hold = heavy).
+  - **Keys:** R reload, C cover, X blind fire, Z dodge, G grab, Tab lock cycle, T limb,
+    B intimidate, E interact, 1–7 weapons.
+  - **Touch combat context:** AIM (lock-on), FIRE, ◀ ▶, HEAD/BODY/LEGS (shown while locked),
+    COVER, RELOAD, GUARD, GRAB, WPN, BLIND, THREAT, USE.
+  - **Settings keys:** `aimAssist` (off|low|standard|strong) and `unlimitedSprint`
+    (accessibility).
+- **Why:** the brief's touch rule (lock-on, no precise aim), and the settings roadmap reserved
+  the combat keys.
+- **Fallback:** the test scene reads raw keys and pad buttons itself and adds its own touch
+  layer.
+
+## From gameplay: 4. Minimap overlay layer
+- **What:** `minimap.addLayer((ctx, toMap: (x, z) => [u, v], scale) => void)` drawn after the
+  streets.
+- **Why:** the diegetic police UI is sight cones and search circles on the minimap.
+- **Fallback:** a radar canvas in the test scene (`Overlays.drawRadar`) shows exactly what the
+  layer would draw.
+
+## From gameplay: 5. Surface materials on city colliders
+- **What:** a material tag per collider triangle range or per building: `brick`, `concrete`,
+  `glass` (storefront band), `wood`, `metal_thin` (roll-down gates), `plaster` (interior
+  partitions). Expose it through `castRayAndGetNormal`, via `collider.userData` or a
+  handle → material map.
+- **Why:** bullet penetration (thin walls, storefront glass), impact FX and audio.
+- **Fallback:** walls read as brick and ground as asphalt (`RapierWorldQuery`).
+
+## From gameplay: 6. Street furniture as data: call boxes, payphones, hydrants, meters, mailboxes, newsstands, trash cans
+- **What:** POIs per chunk with position and heading, using the 1974 placement rules:
+  - red police call boxes at most avenue corners and about every second side-street corner;
+  - booth payphones near subway entrances and corners;
+  - hydrants about every 75 m, mailboxes at corners;
+  - meters along commercial curbs, newsstands at avenue corners.
+
+  Gameplay instantiates the breakable props and their colliders from them.
+- **Why:** witnesses need real call boxes to run to everywhere, not just on the test block.
+- **Fallback:** gameplay can generate them deterministically from `streets.json`
+  intersections. This is a stopgap I'll write if this isn't scheduled.
+
+## From gameplay: 7. Reel-change presentations: hospital, booking, bail
+- **What:** the N5 reel-change cut, reused for three things:
+  - hospital discharge: a title card with the hospital name and the bill;
+  - booking: a mugshot flash plus the property clerk;
+  - a bail-out character switch.
+
+  Gameplay emits `wasted` and `arrested` with everything to show (`hospital`, `bill`, `paid`,
+  `debt`, `confiscated`, `fine`, `hoursLost`) and expects `advance_time(hoursLost)` from the
+  engine clock.
+- **Fallback:** the HUD title card in the test scene.
+
+## From gameplay: 8. To sim (relay): behaviour control and police agents
+- **Update 2026-11-26: SHIPPED by sim.** Gameplay builds against it in `src/gameplay/integration/simAdapter.ts`: `simAgentPort` (setGoal/kill), `PoliceMirror` (sim police agents driven by gameplay decisions), `stealSimCar` (takeVehicle). `child` is not needed: the sim has no child agents by rule.
+The sim's `setGoal`/`perceive`/`gunfire` hooks (sim message, 2026-11-26) cover most of this.
+Gameplay's `AgentPort` maps onto them:
+- `goto` → `setGoal(id, {kind:'goto', x, z, speed})`;
+- `flee` → `setGoal(id, {kind:'flee', x, z})`;
+- flag down a car → `flagDownCar`;
+- `release` → `setGoal(id, null)`.
+
+Still needed:
+1. An **action goal** `{kind:'act', name: 'use_callbox' | 'use_payphone' | 'cower' | 'hands_up' | 'die', duration?}`
+   (the agent holds still and the crowd renderer plays it).
+2. A per-ped `nerve` 0..1 from the archetype (bravery: who reports, who freezes).
+3. `kill(pedId)` so the sim stops simulating a dead ped and leaves the body for N seconds.
+4. **Police agents** (sim's queue), in these shapes:
+   - `spawnPolice({kind:'foot'|'car', x, z, precinct}) → id`
+   - `setPoliceGoal(id, {kind:'patrol'|'goto'|'search'|'pursue'|'boxIn'|'roadblock', x?, z?, target?})`
+   - events `arrived`, `lostSight`, `tired {id, stamina}`
+
+   Gameplay keeps the decisions (reports, recognition, bribes, arrest); the sim does the
+   locomotion and driving.
+5. Children never become witnesses or combat targets: gameplay already skips `child: true`
+   peds. Please expose that flag on `PedView`.
+
+## From gameplay: 9. To characters (relay): the combat animation set
+Wanted actions for `Character.play`:
+- **Guns:** `aim_pistol`, `aim_long`, `fire_*`, `reload_revolver_loader`,
+  `reload_revolver_single`, `reload_pump_shell`, `reload_pistol_mag`, `jam_clear`.
+- **Cover:** `cover_low_idle`/`peek`/`blindfire`, `cover_high_idle`/`peek_l`/`peek_r`.
+- **Melee:** `melee_jab`, `melee_hook`, `melee_kick`, `melee_swing_light`/`heavy` (bat, pipe,
+  nightstick), `melee_stab`, `block`, `parry`, `dodge_l`/`r`/`b`, `grab`, `grabbed_struggle`,
+  `knee`, `shove`, `throw`, `stagger`, `knockdown`, `getup`.
+- **Reactions:** `hit_head`/`torso`/`arm_l`/`arm_r`/`leg_l`/`leg_r`, `death_*`, `limp`
+  locomotion (a 0..1 blend from `Gameplay.healthSys.effects`), `wounded_crawl`.
+- **People:** `hands_up`, `surrender_kneel`, `cuffed`, `cower`, `use_callbox`, `use_payphone`,
+  `flag_down`, `point`.
+
+Melee windups are gameplay-timed (NPCs: windup × 1.2 + 0.22 s), so clips should scale to the
+`duration` gameplay passes. Ragdoll: blend on death and knockdown when you have it.
+
+## From gameplay: 10. To vehicles (relay): impact event shape, tyres, trunks, plates
+- **Update 2026-11-26:** vehicles shipped `applyHit(hit)` (per-pane glass, tyres, radiator, engine, fuel tank, bullet holes) and ram attribution on `impact`. Gameplay's `tyreShot` and `impact` events (with `material: 'metal_thin'`, `id` = vehicle id) map onto `applyHit` in the integration glue. Car theft and ownership use vehicles' `serialize`/`restore` for owned cars.
+- **`impact` event shape:** `{ vehicleId, speed (m/s), dv (m/s, this vehicle's velocity change), ped?, occupant?, driver?, prop? }`.
+  Gameplay turns this into pedestrian, occupant and prop damage, plus hit-and-run crimes.
+- **Tyres:** `damageTyre(wheel)`, because gameplay resolves tyre hits from its batched shots.
+- **Also wanted:** `trunk` storage ids, and `plate` as a visible, swappable part (string from
+  `src/gameplay/appearance.ts plateFor`, 1974 NY "ABC-123").
+
+## From gameplay: 11. To audio (relay): gameplay event list
+All of these carry a position:
+- `shot {weapon}` and `impact {material, penetrated}`; noise radii are in
+  `src/gameplay/data/defaults.ts`;
+- `bark {bark}`;
+- `radio {text}`: dispatch chatter, the main heat cue;
+- `melee {kind}`;
+- `geyser {on}`: water bed;
+- `propBroken {type}`: glass, the papers, a period alarm bell on storefront glass;
+- `ring` (payphone);
+- `police {kind: 'pursuit' | 'stop' | ...}`: whistle, "Hold it!".
+
+Every one of these has a subtitle or visual equivalent in the HUD.
+
+## From gameplay: 12. A package script for the headless suite
+- **What:** in `package.json`, `"test:gameplay": "tsx --test src/gameplay/tests/*.test.ts"` and
+  `"bench:gameplay": "tsx tools/gameplay/bench.ts"`.
+- **Why:** it's a shared file I can't edit.
+- **Fallback:** run them with `npx`.
+
+## From gameplay: 13. To interiors (relay): what gameplay reads from `inside()` and `markers()`
+- **Each frame, while the player is inside:**
+  `setContext({ indoors: true, indoorsPublic: kind ∈ {diner, shop, bar, lobby, cinema}, hiding: <player at a 'hiding' marker> })`.
+  - Searching cops work their way into public interiors after `INDOOR_CHECK` (8 s) nearby.
+  - Private interiors and hiding spots keep the player out of sight.
+  - Reports cool ×2 while the player is indoors.
+- **Markers gameplay will consume:**
+  - `shopCounter` → `shops` (an interior's `shopId`);
+  - `register` and `safe` → economy robbery;
+  - `payphone` → `addReportPoint({kind:'payphone'})`;
+  - `wardrobe` → `atHome` for changing;
+  - `stash` → `inv.toStash`/`fromStash`;
+  - `bed` → `sleep()`;
+  - `hiding` → `hiding: true`;
+  - `door` pairs → pursuit through buildings (Delphine's Disappear: a two-door building breaks line of sight).
+- **Fallback:** the test scene sets these flags by hand.
+
+## From gameplay: 14. To the UI chat (relay): the gameplay calls behind each screen
+| Screen | Calls |
+|---|---|
+| HUD | `hud()`: hp, armor, injuries, bleeding, weapon, rounds, reload, spread, lock and limb, cover, money, outfit, running witnesses, encounter. `stamina()`, `intox()`, `concealment()`. |
+| Pockets / weapon selector | `inv.of(lead)`, `concealment()` (hidden / visible / bagged per weapon), `equip`, `holster`, `use` |
+| Shops | `shops.listing(shop)`, `buy`, `sell`, `sellPrice`, `buyOutfit`; diners `eatAt` |
+| Wardrobe / closet | `wardrobe.owned`, `wearing`, `changeOutfit(id)` (only at home or straight out of a store) |
+| Encounter | `police.bribe(copId, cents)` → accepted/refused/insulted; `surrender(true)` |
+| Custody (after `arrested`) | `outcomes.custody.options`: desk / lawyer / bail / night; `release(how, byLead?)` |
+| Cars | `ownership.lot`/`classifieds`, `inspect`, `offer` (sold/counter/walk/broke), `sell`, `rentGarage`, `payTickets`, `release` (pound) |
+| Payphone | `phones.place(lead, phone, 'service' \| contact)`, `answer` |
+| Sleep / wait | `canSleep()` → reason; `sleep(hour)`; `wait(hours)` |
+| Stats / completion | `stats.of(lead)`, `stats.totals()`, `stats.accuracy()`, `stats.checklist()` |
+| Fast travel | `cabTo(x, z)`, `enterSubway(jump?)`, `rideSubwayTo(x, z)` |
+
+## From gameplay: 15. `nearestTalkable` and door wiring for the one context button (TOUCH_CONTROLS.md)
+Gameplay's single context button (`contextAction()` / `doContextAction()`) resolves talk and door through two bindings. Please wire them when the scene boots:
+- `gameplay.bindTalk({ nearestTalkable(x, z, radius) → { id, name, x, z } | null, talk(id) })` comes from the **Phase 7 mission and trigger runtime**: named characters, mission givers and side givers. Narrative is content-only, so this belongs to the engine. Until it is bound, any sim ped within 2 m gets "Say something", which turns them to face the player and fires `bark {who, line: 'greet'}`.
+- `gameplay.bindDoors({ doorsForChunk, chunkSize?: 200, open?(id) })` passes Interiors' `doorsForChunk` straight through. Gameplay searches the 3×3 chunks around the player.
+  - An unlocked door gives "Go in" and calls `open(id)`.
+  - A locked door inside its `hours` gives "Knock"; outside them it gives "Locked". Neither calls `open`.
+  - Every press emits `notice {kind: 'door', id, locked}`.
+
+Priority order is in docs/GAMEPLAY_PROGRESS.md, "UI contract for TOUCH_CONTROLS.md".
+
+## From gameplay: 16. One wallet: mission pay must reach the gameplay inventory (found in the economy depth pass)
+- **What's wrong:** `MissionRuntime.finish` pays `rewards.money` through `host.addMoney`, which `main.ts:476` applies as
+  `party.active.money += cents / 100`. That's a dollar ledger the gameplay layer never sees. Everything gameplay sells
+  (shops, cars, businesses, bribes, the hospital, lawyers, the collector) spends from `g.inv.ensure(lead).money`
+  (integer cents). Story pay is about 80% of a player's income in the first 10 hours (`docs/gameplay_economy_depth.json`),
+  so as wired, the money the player earns can't be spent on anything gameplay sells, and the HUD shows a number the
+  shops don't take.
+- **Ask:** make the gameplay inventory the single wallet.
+  - `addMoney: (cents) => gp?.g.inv.addMoney(party.activeId, cents, 'mission')`, and the same for any other `money +=`.
+  - Make `party.leads.get(id).money` a read-through of `g.inv.ensure(id).money / 100`, or drop it.
+  - Save/load already round-trips `g.serialize().inventory`.
+- **Fallback until then:** none that's safe. Gameplay can't see `party`, and syncing two ledgers both ways invites double pay.
+
+## From gameplay: 17. The free-roam economy calls (for the UI's job, fence, business and numbers screens)
+The free-roam economy is wired to the gameplay wallet and the crime system, but no screen calls it yet
+(`buyBusiness` is answered by MockHost). All calls are on `g.economy`; lead = `g.player.lead`.
+
+| Screen | Calls |
+|---|---|
+| Work / jobs / crimes | `economy.gate(lead, id)` → reason or null; `availability(lead, id)` (0..1); `attempt(lead, id)` → `{ok, cents, minutes, reason}`. Crimes report themselves. Ids are in `economy/activities.ts`, including the new scores `crime.payroll`, `crime.card_game`, `crime.warehouse`. |
+| Fence | `economy.loot.get(lead)`, `sellLot(lead, lot, fence?)`, `sellAll(lead)`, `fences.quote(fence, lot, economy.nowH())` |
+| Business | `economy.property.defs`, `buyBusiness(lead, id)`, `buyUpgrade(lead, id, upgrade)`, `attempt(lead, 'property.collect')`, `property.owned` |
+| Numbers runner | `economy.placeNumber(lead, pick 0–999, cents ≤ $5 a day)`; it settles at midnight |
+| Loans (Nick) | `lend(lender, borrower, cents)`, `repay(borrower, cents)` |
+| Body shop | `g.respray(carId, colour, 'quick' $60 \| 'quality' $180)` |
+| Hospital cashier | `g.payHospital(cents?)` |
+
+## From gameplay: 18. To the UI chat (relay): clothing store, gun dealer and garage screens
+| Screen | Calls |
+|---|---|
+| Clothing store | `clothingView(shop)` → pieces by slot `{id, name, slot, tier, price, days, fits, colours:[{colour, owned}]}`; `previewLook([{piece, colour}])` → witness words (the mirror); `buyPiece(shop, piece, colour)` → `'owned' \| 'ordered' \| reason`; `wearLook(choice, {inShop: true})`; `collectTailoring(shop)` |
+| Wardrobe at home | `wearLook(choice, {atHome: true})` from owned pieces; whole outfits as before (`changeOutfit`) |
+| Gun dealer | `shops.buy(lead, shop, item)` → reason `'no_permit'` without one; `applyForPermit()`; `permitStatus()` → `{status: none \| pending \| held \| refused, day?}` |
+| Garage | `carModsView(car)` → jobs with `installed`; `installMod(car, mod)`; `carEffects(car)` (engine: apply to the vehicle model); body shop `respray(car, colour, tier)` |
+
+## From gameplay: 19. Pass narrative's luxury.json and brands.json through to the adapter
+`adaptNarrative(files)` now takes `luxury` (content/luxury.json) and `brands` (content/brands.json) alongside ammo, weapons and shops. The `Gameplay` constructor loads both: the luxury goods, the home ladder and landlord lines, and the brand parodies for shop, item and seller names and receipts. Please add the two files to the narrative content loader that feeds `GameplayGlue`. Until then, the game shows gameplay's placeholder names and has no luxury catalogue.
+
+## From gameplay: 20. Mid-objective checkpoints and skip-on-retry (the mission audit; gameplay owns the logic)
+Gameplay has the logic (`missions/runtime.ts` RetryState, tested); the runtime only calls it. Four calls:
+- **Each tick of an objective:** `g.midCheckpoint(objective, elapsedSec, { player: {x, z, yaw, vehicle}, target: {id, x, z, yaw, speed} | null, heat, hpFrac, targetDist })`.
+  It saves every 90 s of a follow, chase, escort, evade or getaway deliver, only when safe (target within 80% of `keepWithinM`, hp ≥ 30%), together with gameplay's whole state.
+- **On a fail:** `const m = g.retryFromMid()`. If `m` is non-null, gameplay's state is already restored; put the player and target at `m.player` and `m.target` and set the objective timer to `m.elapsed`. If it's null, use `g.retryCheckpoint()` (the scripted checkpoint) as now.
+- **Dialogue:** call `g.dialogueHeard(id)` when a line plays. On a retry, `g.skipDialogue(id)` says it can be skipped.
+- **Mission start:** `g.checkpoint()`. On pass or abandon, `g.clearCheckpoint()` (also clears the mid-checkpoints and the heard lines).
+
+Measured (`tools/gameplay/missionAudit.ts`): missions replaying more than 2 min after a fail drop from 17/32 to 9/32, and Act 2's mean worst replay from 4.0 to 1.7 min. The 9 left are drives followed by a fight and need a scripted checkpoint before the fight (content: narrative has the list).
+- **Narrative's new keys (42f6f41):**
+  - **midCheckpoint:** pass `progress` (0..1) as the 4th argument of `g.midCheckpoint`. Narrative's scripted mid-checkpoint then saves once at `atProgress` and wins over the 90 s clock; `m.place` is its restore place.
+  - **Chases:** `chaseOutcome(objective, {dist, visible, closeFor})` from `missions/runtime.ts` returns 'caught_him' | 'lost_him' (fail target_lost) | 'shook_them' (inverted: success) | 'caught' (inverted: fail) | null. It reads loseDistanceM, catchDistanceM, breakDistanceM and caughtDistanceM.
+  - **Stealth:** `onSpotted.graceSpots` goes through `stealthFromObjective` → `beginStealth`. A grace spot emits `spotted {resolution: 'warned'}` (the meters reset); after it comes the real spot.
+  - **Yours:** `race.onLose.setFlags` and `passenger` on a getaway goto belong to the mission runtime; the race and getaway systems already report the outcome.
+
+## From gameplay: 21. Car work: vehicles' mods through gameplay's garage
+- **Garage screen:** `g.carModsView(car)` lists vehicles' 13 ids with price and installed state; `g.installMod(car, id)` takes the money.
+- **After a garage visit (and at spawn for owned cars):**
+  - for each id in `g.installedMods(car)`, call `vehicle.installMod(id)`, then `factory.restore(...)` for the roof and wheels;
+  - call `g.setVehicleDescription(car, vehicle.description())` so witnesses describe what's really there.
+- **CB:** `g.hearsPoliceBand()` is true while you drive a car with a CB; show the `radio` events then.
+
+## From gameplay: 22. Vehicle combat wiring
+- **Seat:** `setContext({ vehicle: { id, vclass, colour, seat: 'driver' | 'passenger' }, vehicleYaw })`. Drive-by arcs depend on the seat (left-hand drive).
+- **Story chases:** `g.setGunner({ id, weapon, skill })` while a companion rides with you, and `g.gunnerTarget(carOrActorId)`. Clear both with `setGunner(null)`.
+- **Vehicles' damage model:** listen for `tyreShot` and `notice {kind: 'engineHit'}`.
+- **Car-on-car contacts:** call `g.carCollision({ attacker, target, contact: 'rear_quarter' | 'rear' | 'side' | 'front', closing, angleDeg, targetSpeed })`. It returns the takedown (pit, tbone or shunt, with stall seconds) for the AI to play.
+
+## From gameplay: 23. Live-build smoke (engine 2eed931d): what is dead in the real game
+Measured by `tools/gameplay/liveSmoke.cjs` against `npm run build:fast` of engine 2eed931d at `?title=0`. Report: `docs/gameplay_live_smoke.md`. Each item names the place to fix and the gameplay call that already exists.
+
+**Fixed on gameplay's side, no engine change:** the police were dead city-wide. Nothing gave gameplay any call boxes or payphones, so witnesses had nowhere to report: 11 witnesses, 0 reports in 90 s. Gameplay's content loader now reads `data/furniture.json` itself, and `GameplayGlue` already passes the loader's output into `new Gameplay`. Live result: 410 report points; witness → call box → report in about 15 s; two units dispatched.
+
+Still dead, highest impact first:
+
+1. **Death and arrest outside a mission do nothing.**
+   - Where: `main.ts:333`, which only does `M.fail(...)`. In free roam the player stays where they fell, and custody never ends: `custodyView()` stays non-null for good.
+   - On `wasted`: teleport the player to `e.hospital` (it carries name and x/z). Advance the engine clock by `e.hoursLost`. Play the reel card from request 7 with `bill`, `paid`, `debt` and `writtenOff`. When `e.checkpoint` is true, offer **Retry** → `g.retryCheckpoint()`.
+   - On `arrested`: open a custody screen from `g.custodyView()`; each option is `{how, cents, ok}`, and choosing one calls `g.release(how)`.
+   - On `released`: teleport the player to `e.at` (the precinct desk) and advance the clock by `e.hoursLost`.
+2. **No shop can open.**
+   - Where: `host.shop` is `() => null` (`main.ts:504`). The UI's shop route opens the clothing store only if `host.shop(id)?.kind === 'clothes'` (`ui/index.ts:132`), so the clothing store is dead too, even though `host.clothing` is wired.
+   - Fix: map `g.reg.shops.get(id)`, which has `name` (already the brand name), `kind` and `stock`. Prices come from `g.shops.price(shop, item)` (cents).
+   - Buying: `g.shops.buy(lead, shop, item, qty)`, or `g.eatAt(shop, item)` at a diner counter. Live, `g.shops.buy` takes the money (20¢ coffee) and emits the receipt.
+3. **Receipts are never shown.** Every purchase emits `notice {kind: 'receipt', receipt}`, with the shop's brand name, lines, total, day and time. Nothing listens. Forward it to a UI receipt card (UI request).
+4. **Two cash figures disagree.**
+   - `host.party()` uses `l.money` (`main.ts:481`). Live it showed $40 while the wallet and the HUD showed $239.80. Use `cashOf(l.id, l.money)` there, as `inventory()` already does.
+   - Gameplay's `money` events (`{lead, delta, reason}`) aren't forwarded to `uiEvents.emit('money')`, so the HUD's cash-delta flash never plays.
+5. **Pockets are empty.** `inventory().items` is `[]` and the outfit is a placeholder. Map `g.inv.of(lead).items` (`[{id, qty}]`; names via `g.displayName(id, g.reg.items.get(id).name)`), and take the outfit from `g.closet` (worn look, and `hides` from its concealment).
+6. **Street furniture shows no damage.** Gameplay now owns breakable call boxes, payphones, hydrants and other props near the player. `propBroken {id, type}` and `geyser {id, on}` should hide or swap the matching `StreetFurniture` instance; the id is `furn.<type>.<index in furniture.json items>`.
+7. **The tuning panel never mounts in the real game.** `?gameplay=1` routes to the test scene (`main.ts:68`), so `&tune=1` never reaches the live build. Fix: `if (params.get('tune') === '1') import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(gp.g, say))` once `gp` binds. `say` is any toast function.
+8. **Combat input is one verb deep.**
+   - `combat()` only ever calls `meleeAttack('light')`. A hold or second button should call `meleeAttack('heavy')`; the finisher slam needs it.
+   - Cover is enter and leave only. While in cover, stick left/right → `g.coverSlide(-1 | 1)`; the aim button pointed at another piece → `g.coverSwapTarget(move)`, then `g.takeCoverAt(pointId)`.
+9. **Cars are known to gameplay only once you take one.** `Driving.ts:128` registers a car on entry. Parked and traffic cars aren't cover and can't be shot (tyres, engine block), and there are no gunner targets. Register them as they stream in with `g.addCar(id, x, y, z, yaw, size)` (cover and ballistics) plus `g.cars.add({id, vclass, colour, …})`, as `Driving.ts` already does. This is the rest of request 22.
+
+Wired and working live: the wallet in the HUD and pockets; `g.shops.buy`; the clothing catalogue (28 pieces at Baxter & Lowe), with brands applied to shop names; the luxury goods and homes; the carjack, which picks its method through gameplay's theft rules; the stealth objectives, through `stealthFromObjective` / `interiorWatcher` (read in the code but not played: M15 and M20 can't be reached headless); and the garage and the permit desk host.
+
+## 2026-12-03: chase feel (fb6acc88)
+- **Roadblock props:** spawn 2 radio cars and the sawhorses at `searchView().roadblocks[].cruisers` / `.sawhorses` when the `roadblock` police event fires, and remove them when the unit leaves. `roadblockLayout(x, z, yaw, width)` takes your street width.
+- **Alley volumes:** call `g.setContext({ alley: true | false })` as the player enters or leaves one. It halves police sight on him and cools heat ×1.5.
+- **UI:** the minimap reads `searchView()` for the ghost, the search circle, the cones and the cooling time. This was sent to the UI session.
+
+## 2026-12-03: world slow-motion (UI's weapon wheel)
+- `g.setTimeScale(scale, reason)` / `g.clearTimeScale(reason)`, stackable by reason (the slowest wins). `g.timeScale()` gives the effective rate. A `notice {kind:'timeScale', scale, reasons}` fires on every change.
+- Gameplay already runs its own update on the scaled clock. **Engine:** multiply the sim, physics and animation dt by `gp.g.timeScale()`, and keep UI, input and UI audio on real time. Audio may pitch-duck the world bus from the notice.
+
+## 2026-12-09: 24. Skipped time must reach the world clock (found by first-hour bot pass 8)
+After M1 ends (about 23:40 on 21 June), M2 `night_desk` is locked until its window, 21:00–23:30 from 22 June. A player can only get there by playing about 43 real minutes, because nothing in the live build skips time:
+- **Sleep and wait:** nothing in the engine calls `g.sleep(hour)` or `g.wait(hours)`. Bed markers and lobby or bench waits have no route to them. A bed or wait button should call these: `canSleep()` gives the refusal reason for the UI.
+- **The clock goes one way only:** gameplay's `sleep`/`wait`/custody/hospital skips advance gameplay's own clock (`passTime` → `TimeKeeper.advance`), but the engine's `worldClock` never hears of it.
+  - The next `setClock` feed then sends the old engine time, and gameplay stays a day ahead of the world.
+  - Missions read the engine clock, so their windows never open.
+- **Fix, one listener:** `gp.g.clock.on('timeAdvanced', (e) => { if (e.how !== 'live' && e.how !== 'hospital' && e.how !== 'custody') advanceClock(e.hours * 60); })`.
+  - Hospital and custody already advance the engine clock through `respawnAt`. Keep one owner for each, so leave those two out or drop them from `respawnAt`.
+  - Everything else (`sleep`, `wait`, `mission`) has no other path.
+- **Test:** after M1, sleep in bed to 19:00. `missions.status('mission.night_desk')` should read `available` at 21:00 on 22 June.
+
+## 2026-12-09: 25. Run narrative's trigger files (content/triggers: 24 encounters, 8 overheard conversations)
+Nothing in the live build reads `content/triggers/*.json`, so no random encounter and no overheard street talk ever fires. Gameplay now runs them as written:
+- **Load:** `g.loadContentTriggers(list, resolve)`. `list` is the parsed files. `resolve(ref)` returns world `[x, z]` for a place ref (`MissionRuntime.resolve` / `places.resolve`).
+- **Conditions:** `g.bindTriggerState({ flag: (f) => missionState.flags[f], weather: () => worldClock.weather })` for `when.flags` and `when.weather`.
+- **Firing:** each firing raises `notice {kind:'randomEvent', id, spec, spot, do}`.
+  - For `do[i].type === 'encounter'`, start it (as for `enc_ev`), then call `g.randomEventEnded(id)` when it's done.
+  - For `'overhear'`, call `audio.dialogue.overhear({ script, at: spot, radius, falloff })`, then `g.randomEventEnded(id)` when the line ends.
+- **Cooldowns:** gameplay enforces `cooldownMin` in game minutes, plus a real-time floor for repeatable overhears: 20 minutes of unpaused play, or `cooldownRealMinMin` on the trigger.
+  - It counts real time from the `update()` calls, so pauses don't count.
+  - The floor survives save and load.
+
+## 2026-12-09: 26. "Carry on" after a failed mission must leave the job (UI board 15, oversight batch 9)
+After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.update` then auto-begins it within about 0.5 s, because `start.type === 'auto' && d < 40` and the player is still standing there. GTA's convention: the marker comes back, and the player has to walk back into it.
+- **Fix in `MissionRuntime`** (engine-owned):
+  - `fail()` records `this.declined = { id, x, z, minutes }` from the player's position and the clock.
+  - In `update()`, an `auto` or `enter_interior` start for that id is skipped until the player has been more than 30 m from the fail spot, or 120 game minutes have passed.
+  - Re-entering the start radius after that begins it as usual.
+  - "Retry" (`retry()`) clears `declined` and restarts at once, as today.
+- **Talk starts** aren't affected: the giver stays, and the player has to talk again.
+- **Test:** fail M1, choose Carry on, stand still: no restart within 10 s. Walk 35 m away and back: it begins.
+
+## 2026-12-10: 27. One seed per run, and an optional fixed logic step (oversight: every bug report carries its seed)
+
+- **Today:**
+  - Sim spawns use `seed: 1974`, hard-coded in `main.ts`.
+  - Gameplay's shared `Rng(0x1974)` is fixed.
+  - The numbers-game seed comes from `Math.random`.
+  - Logic steps on the real frame time, so two runs with the same seed still diverge (2 fps headless vs 60 fps).
+- **Ask (main.ts, three lines; approved by oversight 2026-12-10, low priority behind the Mayhew reset and the Kokoro run):**
+  - `const seed = Number(params.get('seed') ?? 1974) >>> 0;`
+  - Pass it to `sim.start({ seed, … })` and `new Gameplay({ seed, … })`, which seeds its Rng and the economy.
+  - Expose `window.__T74.seed = seed`.
+- **Optional, `?fixedStep=1` (bot and test runs only; real play stays on frame time, per oversight):**
+  - Logic (sim, gameplay, missions) steps at a fixed 1/30 s, accumulated from frame time. Rendering stays per-frame.
+  - Expose `__T74.fixedStep = true`.
+  - Without it, a seed reproduces spawns and rolls but not timing.
+- **Bot:**
+  - `firstHourBot.cjs` already passes `?seed=` (BOT_SEED, default 1974).
+  - It writes `seed=N build=sha step=fixed|real seedHonoured=yes|no` as the first line of steps.md.
+- **Cosmetic `Math.random`** (particles, shards, paint, animator jitter, UI card words) can stay. It doesn't touch logic.
+
+## 2026-12-10: 28. Dialogue branches play every option (narrative pass13, P1)
+
+- `MissionRuntime.runDialogue` ignores line-level `goto`: 188 uses in 39 scripts.
+- It also reads `if` as a bare flag key, so narrative's `"!flag.x"` is always skipped.
+- The patch, plus a tested pure helper, is in `docs/patches/28_dialogue_goto.md` and `src/gameplay/meta/dialogueWalk.ts`.
+
+## 2026-12-10: 29. Witness chases resolve to one outcome (M1 o7b, Mr. Lefkowitz; narrative pass13 item 2)
+
+- **Today:** `MissionRuntime` treats a `chase` with no live target as done after 3 s. Neither `onStopped` nor `onCalled` is ever set, so the stick-up aftermath loses its lines.
+- **Gameplay now provides two calls:**
+  - `g.missionWitness(key, { ped, to, catchDistanceM, timeoutS })` sends the scripted ped to the named call box as a real witness.
+  - `g.missionWitnessOutcome(key)` returns `'pending' | 'stopped' | 'called'`. A catch within range, intimidation, a payoff or his death count as stopped. A filed report or a timeout (default 40 s) counts as called, and he still files.
+  - Tested in `mission_witness.test.ts`.
+- **Ask (engine, in the objective tick):**
+  - When a `chase` with `o.witness` begins, spawn `o.target` at `o.witness.from` and call `missionWitness(\`${mission}.${o.id}\`, { ped, to: <the call box's report-point id>, catchDistanceM: o.catchDistanceM })`.
+  - Each tick, read the outcome. On `stopped`, set `o.witness.onStopped.setFlags`; on `called`, set `onCalled.setFlags`. Either way the objective is done.
+  - Heat and the report come from the filing itself, so don't apply `onCalled.heat` a second time.
+
+## 2026-12-10: 30. The bed always says why (oversight: never a silent no)
+
+- `g.restRefusal()` returns `{ why, line, untilS } | null`:
+  - **Police near:** "Cops downstairs asking about you. Not tonight."
+  - **Police elsewhere:** "They're still out looking for you. Lie low a while."
+  - **Pursuit:** "Not with the law on your tail."
+  - **Job:** "Not now. There's work to finish."
+  - **Not home:** "This isn't your bed."
+  - `untilS` estimates how long a police search still blocks: a unit's remaining search time, or a stake-out's watch.
+- **Ask (engine, Rest action):** when `canSleep()` refuses, show `restRefusal().line` as the bed's toast instead of the generic CANT_REST text. Add "(give it a few minutes)" when `untilS` is set.
+- **Searches end on their own:** units stand down after SPEC.search (45–240 s) once he's out of sight, and a stake-out's watch ends. Staying at the scene can still get him found first, which then reads as a pursuit. Tested in `rest_refusal.test.ts`.

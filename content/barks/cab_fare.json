@@ -1,0 +1,154 @@
+{
+  "id": "barks.cab_fare",
+  "core": false,
+  "note": "Passengers in the Hack activity. Some lines hint at the next story beat.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "brisk",
+      "text": "Twenty-Third and Eighth. And hurry, I'm late for my own birthday."
+    },
+    {
+      "context": "greet",
+      "emotion": "tourist",
+      "text": "Herald Square, please! Is that far? Is everything far?"
+    },
+    {
+      "context": "idle",
+      "emotion": "chatty",
+      "text": "My brother-in-law says somebody's buying all the hotels on Broadway."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Heard the fur vaults on Thirtieth lose power when it's hot. Imagine the bill."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Driver, you know the Deuce? Course you do. Everybody knows the Deuce."
+    },
+    {
+      "context": "idle",
+      "emotion": "chatty",
+      "text": "I'm a nurse at Bellevue. Twelve hours. Don't talk, just drive. Please."
+    },
+    {
+      "context": "complain",
+      "emotion": "angry",
+      "text": "Wrong way! Seventh goes down, everybody knows that!"
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "You going around the block to run the meter? I'm from here!"
+    },
+    {
+      "context": "idle",
+      "emotion": "grateful",
+      "text": "Good driver. You took Sixth. Smart. Here's a quarter extra."
+    },
+    {
+      "context": "idle",
+      "emotion": "chatty",
+      "text": "There's a lawyer eats at the same counter every day at twelve-forty. Like a clock."
+    },
+    {
+      "context": "rain",
+      "emotion": "relieved",
+      "text": "Oh thank God, a cab. In the rain! A miracle!"
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "City's broke, they say. My cab fare's not broke."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Brownout last night. My building looked like a tomb."
+    },
+    {
+      "context": "idle",
+      "emotion": "chatty",
+      "text": "My cousin works the Pennsylvania. Says there's a convention of morticians."
+    },
+    {
+      "context": "idle",
+      "emotion": "friendly",
+      "text": "Keep the change. Buy yourself an air-conditioner."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "brisk",
+      "text": "Oh, it's you. You drove me last week. You took the long way."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "You got me to the hospital on time. My sister says God bless.",
+      "recall": "helped"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "annoyed",
+      "text": "I'm not paying for the scenic route. Left. Left!"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Let me out here. Right here. Keep the change. Keep all of it.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Is that a gun? Driver, please, I have a family in Queens."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Fine. Just let me get my cab."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Save it. I'm calling a policeman."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You again. I haven't forgotten what you said.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Some nerve, showing your face after that mouth.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Fine. Water under the bridge. The Fifty-Ninth Street one.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "I've had it with you. Absolutely had it.",
+      "grudge": 3,
+      "recall": "insulted"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}
