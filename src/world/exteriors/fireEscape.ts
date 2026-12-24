@@ -59,3 +59,20 @@ export function fireEscape(k: Kit, cx: number, width: number, levels: number[], 
   }
   k.grime = 1;
 }
+
+/** The same escape as a far shadow sees it, about forty triangles a level: the platform as four slats, the rails and a few balusters, the stair as
+ *  its stringers and every third tread. Two-sided quads (the casters are). */
+export function fireEscapeShadow(k: Kit, cx: number, width: number, levels: number[]) {
+  const D = 1.05, s0 = cx - width / 2, s1 = cx + width / 2, H = 0.92;
+  const flat = (a: number, b: number, y: number, d0: number, d1: number) => k.poly('shadowiron', [[a, y, d1], [b, y, d1], [b, y, d0], [a, y, d0]], [0, 1, 0]);
+  levels.forEach((y0, i) => {
+    const y = y0 + 0.08; for (let j = 0; j < 4; j++) flat(s0, s1, y, 0.06 + j * 0.26, 0.06 + j * 0.26 + 0.13);
+    k.wall('shadowiron', s0, s1, y + H - 0.03, y + H + 0.03, D); k.wall('shadowiron', s0, s1, y - 0.07, y + 0.03, D);
+    for (let j = 0; j <= 5; j++) { const s = s0 + ((s1 - s0 - 0.04) * j) / 5; k.wall('shadowiron', s, s + 0.04, y, y + H, D); }
+    for (const s of [s0, s1]) k.poly('shadowiron', [[s, y + H - 0.03, 0], [s, y + H - 0.03, D], [s, y + H + 0.03, D], [s, y + H + 0.03, 0]], [1, 0, 0]);
+    const next = levels[i + 1]; if (next === undefined) return;
+    const dir = i % 2 === 0 ? 1 : -1, yB = next + 0.08, sA = dir > 0 ? s0 + 0.35 : s1 - 0.35, sB = dir > 0 ? s1 - 0.7 : s0 + 0.7;
+    for (const d of [0.18, 0.62]) k.poly('shadowiron', [[sA, y - 0.05, d], [sB, yB - 0.05, d], [sB, yB + 0.05, d], [sA, y + 0.05, d]], [0, 0, 1]);
+    for (let j = 1; j < 6; j++) { const u = j / 6, s = sA + (sB - sA) * u; flat(s - 0.13, s + 0.13, y + (yB - y) * u, 0.18, 0.62); }
+  });
+}

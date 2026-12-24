@@ -12,6 +12,7 @@
  * Printed matter is an atlas (tools/exteriors/papers.py, the game's parody mastheads and headlines).
  */
 import { Kit, frame, type MatKey } from './kit';
+import { AREA_CLUTTER } from './areaClutter';
 import { SLICE_CLUTTER } from './curbClutter';
 import { GLYPHS } from './glyphs';
 import { pavePool } from './facade';
@@ -650,6 +651,26 @@ export function buildPlacedProps(items: PropPlacement[], lod: 0 | 1 | 2, k = new
   return k;
 }
 
+/** What curb trash casts: each piece's outline in eight directions at three heights, two to three dozen triangles instead of a can's handle and lid
+ *  (a hundredth of a bundle's strings is under a shadow texel). */
+export function placedShadow(items: PropPlacement[]): { position: Float32Array; index: Uint32Array } {
+  const P: number[] = [], I: number[] = [], N = 8;
+  for (const it of items) {
+    const a = Object.values(buildPlacedProps([it], 2).finish()).flatMap((m) => (m ? [m.position] : [])), v: [number, number, number][] = [];
+    for (const p of a) for (let i = 0; i < p.length; i += 3) v.push([p[i], p[i + 1], p[i + 2]]);
+    if (!v.length) continue;
+    const y0 = Math.min(...v.map((q) => q[1])), y1 = Math.max(...v.map((q) => q[1])), xs = v.map((q) => q[0]), zs = v.map((q) => q[2]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2, base = P.length / 3;
+    for (const [y, lo, hi] of [[y0 - 0.02, -1, 0.5], [(y0 + y1) / 2, 0.2, 0.8], [y1, 0.7, 2]]) for (let k = 0; k < N; k++) { // (the widest point each way of that height's slice)
+      const t = it.yaw + ((k + 0.5) / N) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); let r = 0.02;
+      for (const q of v) { const f = (q[1] - y0) / Math.max(0.01, y1 - y0); if (f >= lo && f <= hi) r = Math.max(r, (q[0] - cx) * c + (q[2] - cz) * s); }
+      P.push(cx + c * r, y, cz + s * r);
+    }
+    for (let j = 0; j < 2; j++) for (let k = 0; k < N; k++) { const p = base + j * N + k, q = base + j * N + ((k + 1) % N); I.push(p, p + N, q, q, p + N, q + N); }
+    for (let k = 1; k + 1 < N; k++) I.push(base + 2 * N, base + 2 * N + k + 1, base + 2 * N + k);
+  }
+  return { position: new Float32Array(P), index: new Uint32Array(I) };
+}
+
 /** ---- Rooftop kit (oversight: the far boards read 1974 roofs as flat brown slabs). Everything is vertex-coloured
  *  'roofkit', so a whole roof (or a chunk of them) is ONE buffer / one draw when engine merges or instances it.
  *  Local: y = 0 is the roof deck, +z is the roof's street side. */
@@ -823,7 +844,7 @@ export const PLACED_FRONTS: PropPlacement[] = [{ id: 'pennentrance', x: -863.07,
  *  the terrain (the kerb is added here). */
 export function placedGroups(ground: (x: number, z: number) => number): { id: string; key: string; far: number; items: PropPlacement[] }[] {
   const cell = (x: number, z: number, m: number) => `${Math.floor(x / m)}_${Math.floor(z / m)}`, by = new Map<string, PropPlacement[]>();
-  SLICE_CLUTTER.forEach(([id, x, z, yaw], i) => { const q = cell(x, z, 100), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
+  [...SLICE_CLUTTER, ...AREA_CLUTTER].forEach(([id, x, z, yaw], i) => { const q = cell(x, z, 100), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
   return [...PLACED_FRONTS.map((f) => ({ id: f.id as string, key: cell(f.x, f.z, 200), far: 400, items: [f] })), ...[...by].map(([q, items]) => ({ id: `clutter_${q}`, key: cell(items[0].x, items[0].z, 200), far: 80, items }))];
 }
 
