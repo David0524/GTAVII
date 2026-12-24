@@ -58,6 +58,17 @@ export function weaponKindOf(id: string | null): WeaponKind | null {
 
 /** disarm(): the held wrist at the start, the gun grip's offset from it, the disarmer's right */
 interface DisarmPath { wrist: THREE.Vector3; gunOff: THREE.Vector3; right: THREE.Vector3 }
+/** Some borrowed heads have a bun or ponytail modelled into the scalp itself (Tina's, Carmen's): whatever stands more than a centimetre out
+ *  behind a skull's own curve is drawn in to it, under the grown hair. Until those people have heads of their own. */
+function flattenBun(geo: THREE.BufferGeometry, eye: number, cx: number) {
+  const P = geo.attributes.position as THREE.BufferAttribute; let top = -Infinity, front = -Infinity; for (let v = 0; v < P.count; v++) { const y = P.getY(v), z = P.getZ(v); if (Math.abs(P.getX(v) - cx) < 0.012) { if (y > top) top = y; if (y > eye + 0.04 && y < eye + 0.06) front = Math.max(front, z); } }
+  const s = Math.min(1.25, (top - eye) / 0.106), cz = front - 0.095 * s, cy = eye + 0.015 * s; if (!Number.isFinite(s) || !Number.isFinite(cz)) return;
+  for (let v = 0; v < P.count; v++) {
+    const dx = (P.getX(v) - cx) / (0.086 * s), dy = (P.getY(v) - cy) / s, dz = P.getZ(v) - cz; if (dz > 0) continue;
+    const back = dy > -0.06 ? 0.1 * Math.sqrt(Math.max(0, 1 - Math.min(1, dx * dx) - (dy / 0.128) ** 2)) : 0.088 + Math.max(-0.1, dy + 0.06) * 0.3; if (-dz > (back + 0.01) * s) P.setZ(v, cz - back * s);
+  }
+  P.needsUpdate = true;
+}
 export interface CharacterDesc { seed: number; archetype?: string; hero?: string; act?: number; overrides?: Record<string, unknown>; /** a cutscene's cast in shot: hero detail on every tier (factory.preloadCine first; on Low the full body, 1024 heads, kits, card hair) */ cine?: boolean }
 export type GroundFn = (x: number, z: number) => { y: number; surface?: string } | null;
 export interface FootstepEvent { type: 'footstep'; foot: 'l' | 'r'; position: THREE.Vector3; surface: string; speed: number; character: Character }
@@ -443,7 +454,7 @@ export class Character {
       }
       P.needsUpdate = true;
     }
-    const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, bareScalp: !!grown, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
+    const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair || (!!grown && !packedRB), bareScalp: !!grown, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
     else if (rb && this.rbFit) {
@@ -463,6 +474,7 @@ export class Character {
       if (grown) {
         tag('grown hair');
         const F = this.rbFit, up = this.asm.lift, L = rb.meta.landmarks, eye = (F.map(L.LEye[0], L.LEye[1], L.LEye[2])[1] + F.map(L.REye[0], L.REye[1], L.REye[2])[1]) / 2 + up, hc = F.map(L.Head[0], L.Head[1], L.Head[2]);
+        if (!packedRB) flattenBun(hm.geometry, eye, hc[0]);
         const gh = yield* hairMeshSteps({ pos: hm.geometry.attributes.position.array, idx: rb.idx, skinIdx: rb.meta.skinIdx, kind: rb.kind, hairW: rb.hair, eyeY: eye, centre: [hc[0], hc[1] + up, hc[2]] }, grown,
           { seed: this.desc.seed, skeleton, bindMatrix: main.bindMatrix, headJ: JI.Head, neckJ: JI.neck_01, press: this.outfit.hat ? (p) => { pressUnderHat(p, this.asm.main, JI.Head, KIND.cloth); } : undefined });
         this.meshes.push(...gh.meshes); this.asm.hairNear = null;

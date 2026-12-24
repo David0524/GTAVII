@@ -90,11 +90,13 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   // ---- cover. Strands thinner than a pixel average out in the mips: the cut-off falls with them so far hair keeps its mass
   // a lock near the edge doesn't start as a block: over its first half only its strongest strands show, then the rest join them
   const loose = smoothstep(0, 0.1, A.w).mul(smoothstep(0.14, 0.12, A.w)).mul(smoothstep(mix(0.26, 1.5, uL.z), 0.03, along));
-  const raw = t.a.mul(mip.mul(0.1).add(1)).add(streak.mul(0.14).mul(smoothstep(0.02, 0.25, t.a))), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1)).add(wet.mul(0.1)).add(loose.mul(0.5));
+  // toward its end a lock thins out strand by strand, each at its own length: no feather's point
+  const fine_ = () => smoothstep(0.13, 0.17, A.w) as N;
+  const raw = t.a.mul(mip.mul(0.1).add(1)).add(streak.mul(0.14).mul(smoothstep(0.02, 0.25, t.a))), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1)).add(wet.mul(0.1)).add(loose.mul(0.5)).add(smoothstep(0.45, 1, along).mul(fine_().oneMinus()).mul(uL.z.oneMinus()).mul(0.3));
   const sharp = raw.sub(cut).div(max(fwidth(raw).mul(1.4), 0.3)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.15).clamp(0, 1), mip.sub(0.6).mul(0.5).clamp(0, 0.6)).mul(smoothstep(1.0, 0.8, along)).mul(smoothstep(-0.02, 0.05, along));
   const fuzz = mx_noise_float(P.mul(POS_SCALE).mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), 
     // a parting: a soft pale valley a centimetre wide, half scalp in its middle, never a line (uv: signed distance from it, and how far it runs)
-    parting = mix(float(1), smoothstep(0, 1, uv().x.sub(0.5).mul(100).add(fuzz.sub(0.5).mul(5)).abs().div(8)).mul(0.2).add(0.8), uv().y),
+    parting = mix(float(1), smoothstep(0, 1, uv().x.sub(0.5).mul(100).add(fuzz.sub(0.5).mul(5)).abs().div(5)).mul(0.16).add(0.84), uv().y),
     scalp = along.mul(1.1).sub(fuzz.mul(0.1)).clamp(0, 1).mul(parting);
   // the hairline's single hairs are thinner than a pixel: their share of it, never a cut-out chip
   const fine = smoothstep(0.13, 0.17, A.w), across = fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus(), thin = raw.mul(float(0.4).sub(A.w).div(0.2).clamp(0, 1).mul(2.1)).clamp(0, 0.95).mul(smoothstep(0.05, 0.6, across)).mul(smoothstep(1.0, 0.55, along)).mul(smoothstep(-0.02, 0.15, along));

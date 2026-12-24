@@ -22,6 +22,8 @@ export interface Layer {
   /** a curl round the card's own path: radius and pitch, mm */ ring?: { r: [number, number]; pitch: [number, number] };
   /** a side-to-side wave: amplitude and wavelength, mm, neighbours in step */ wave?: { a: number; l: number };
   /** 0 deep in the hair .. 1 its surface: shading */ depth?: [number, number]; /** tips drop toward the head, 0..1 */ tuck?: number; /** lies over the ear */ over?: boolean;
+  /** roots sit this far off the scalp, mm (times `vol`): the inside of a big round shape is filled layer by layer */ base?: [number, number];
+  /** below this height over the eyes (mm) it hangs free, straight down, clear of the neck */ hang?: number;
   /** roots spread this far (mm) outside the hairline */ edge?: number;
   /** kept however far away the detail drops */ core?: boolean;
   /** fine single hairs (the hairline): part cover instead of a cut-out edge */ soft?: boolean; /** half as strong: the haze */ faint?: boolean; /** thins toward the edge: lighter hairs nearer the skin */ rim?: boolean;
@@ -32,6 +34,7 @@ export interface Style {
   /** where the haircut's own edge is, mm inside it, if not the hairline (a bald crown's rim) */ bound?: (s: Spot) => number;
   /** height multiplier over the head */ vol?: (s: Spot) => number; /** length multiplier */ len?: (s: Spot) => number;
   /** scalp tone's cover, 0..1 */ cap: (s: Spot) => number; capH?: number; /** the tone starts and is full this far inside the edge, mm */ tone?: [number, number];
+  /** pulled together at a tie: a knot (radius `r`, mm) or a tail (`len`, mm); comb the layers toward it (styles.ts `toTie`) */ gather?: { d: V3; kind: 'bun' | 'tail'; r: number; len?: number };
   part?: Part; layers: Layer[]; /** 0 dry .. 1 pomade */ shine: number; /** 0 straight .. 1 tight coil: the highlight breaks up */ coil: number; /** how far the tips may trail the head, mm */ sway?: number;
 }
 export interface Groom {
@@ -70,6 +73,31 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
     }
     for (let e = 0; e < E; e++) for (let a = 0; a < R; a++) { const w = R + 1, q = [e * w + a, (e + 1) * w + a, (e + 1) * w + a + 1, e * w + a + 1], v = q.map((k) => id[k]); if (v.some((k) => k < 0) || q.every((k) => !(cov[k] > 0.01))) continue; if (e) I.push(v[0], v[1], v[3]); I.push(v[1], v[2], v[3]); }
   }
+  // one card along a path: `w` its width (m), `d0` where it is rooted
+  const emit = (L: Layer, pts: V3[], nor: V3[], d0: V3, len: number, w: number, tile: number, dep: number, cr: number, mark: number, lit = sc.c) => {
+    nor.push(nor[nor.length - 1]);
+    const stand = L.stand ?? 0, M = pts.length, base = P.length / 3, roll = (rnd() - 0.5) * 0.7, col = tile % 8, row = tile >> 3, flip = rnd() < 0.5;
+    // the cropped tiles are short strands all over: a short card takes a piece in proportion, not the whole length squeezed
+    const span = tile >= 14 ? clamp(len * mm / w / 4, 0.05, 1) : 1, v0 = (1 - span) * rnd();
+    const R0 = L.ring ? rg(L.ring.r) * mm : 0, turns = L.ring ? len / rg(L.ring.pitch) : 0, ph0 = L.ring ? rnd() * 6.283 : 0, hand = rnd() < 0.5 ? -1 : 1;
+    const wph = L.wave ? field(d0, 5, 23) * 3 : 0, cs: V3[] = [], ns: V3[] = [];
+    for (let i = 0; i < M; i++) {
+      const t = i / (M - 1), F = norm(sub(pts[Math.min(M - 1, i + 1)], pts[Math.max(0, i - 1)])), N0 = norm(mad(nor[i], F, -dot(nor[i], F))), S0 = cross(F, N0); let c = pts[i], N = N0;
+      if (R0) { const a = ph0 + hand * turns * 6.283 * t, g = R0 * smooth(0, 0.22, t); N = norm([N0[0] * Math.sin(a) + S0[0] * Math.cos(a), N0[1] * Math.sin(a) + S0[1] * Math.cos(a), N0[2] * Math.sin(a) + S0[2] * Math.cos(a)]); c = mad(mad(c, N, g), N0, g * 0.8); }
+      else if (L.wave) c = mad(c, S0, L.wave.a * mm * Math.sin(wph + t * len / L.wave.l * 6.283) * smooth(0, 0.2, t));
+      cs.push(c); ns.push(N);
+    }
+    for (let i = 0; i < M; i++) {
+      const t = i / (M - 1), F = norm(sub(cs[Math.min(M - 1, i + 1)], cs[Math.max(0, i - 1)])); let N = norm(mad(ns[i], F, -dot(ns[i], F))), S = cross(F, N);
+      if (stand > 0.3) { const a = cr * 6.283; S = norm(mad([S[0] * Math.cos(a), S[1] * Math.cos(a), S[2] * Math.cos(a)], N, Math.sin(a))); }
+      else { const c = Math.cos(roll), q = Math.sin(roll); S = norm(mad([S[0] * c, S[1] * c, S[2] * c], N, q)); }
+      const hw = w * 0.5 * (0.72 + 0.28 * smooth(0, 0.2, t)) * (1 - 0.45 * t * t), V0 = norm(sub(cs[i], lit));
+      // lit as part of a rounded lock on a rounded head, not as a flat card
+      N = norm(mad(N, V0, stand > 0.3 ? 2.2 : R0 ? 0.55 : 2));
+      for (const e of [-1, 1]) { P.push(...mad(cs[i], S, hw * e)); Nn.push(...norm(mad(N, S, (R0 ? 0.42 : 0.2) * e))); T.push(...F); const u = (flip ? -e : e) * 0.47 + 0.5; UV.push((col + u) / 8, 1 - (row + clamp(v0 + span * t, 0.004, 0.992)) / 2); A.push(t, dep, cr, mark); }
+      if (i) { const b = base + i * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); }
+    }
+  };
   // ---- strand cards
   let card = 0;
   for (const L of speck ? [] : st.layers) {
@@ -86,16 +114,22 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
         // locks grow narrower toward the edge: no block of hair starts there
         w = rg(L.w) * wide * mm * (L.soft ? 1 : 0.42 + 0.58 * smooth(6, 26, edge0)), tile = L.tiles[Math.floor(rnd() * L.tiles.length)], cr = rnd(), dep = rg(L.depth ?? [0.5, 1]);
       // the comb direction, turned a little for this card (a slow drift neighbours share, and its own)
-      const drift = (L.jit ?? 0.12) * (1.1 * field(d0, 7, 11) + 0.9 * (rnd() - 0.5) * 2), past = L.past ?? 4, stand = L.stand ?? 0, lie = L.soft ? (st.capH ?? 0.9) + 0.25 : 0.3; // (single hairs lie over the scalp's tone, root and all)
+      const drift = (L.jit ?? 0.12) * (1.1 * field(d0, 7, 11) + 0.9 * (rnd() - 0.5) * 2), past = (L.past ?? 4) * (L.soft ? 1 : 0.25 + 1.1 * rnd()), stand = L.stand ?? 0, lie = (L.soft ? (st.capH ?? 0.9) + 0.25 : 0.3) + (L.base ? rg(L.base) * (st.vol?.(s) ?? 1) : 0); // (single hairs lie over the scalp's tone, root and all)
       let p = sc.point(d0, lie * mm, L.over), sN = segs, step = (len / segs) * mm; const pts: V3[] = [p], nor: V3[] = [], tan: V3[] = []; let dir: V3 | null = null;
       for (let i = 0; i < sN; i++) {
         const d = sc.dir(p), rHere = sc.r(d, L.over), q = spot(d), N = sc.normal(d, L.over); let f = st.flow(q, sc); f = norm(mad(f, N, -dot(f, N)));
         const c = Math.cos(drift), sn = Math.sin(drift), x = cross(N, f); f = norm([f[0] * c + x[0] * sn, f[1] * c + x[1] * sn, f[2] * c + x[2] * sn]);
         if (dir) f = norm(mad(f, dir, 0.6)); dir = f; const t1 = (i + 1) / sN;
         nor.push(N); tan.push(f);
+        if (L.hang !== undefined && q.up < L.hang) {
+          // free fall: a little inward at the end, never into the head, the jaw or the neck
+          const fall = norm([f[0] * 0.25, -1, f[2] * 0.25]); dir = fall; p = mad(p, fall, step); const e = sc.dir(p), rr = Math.hypot(p[0] - sc.c[0], p[1] - sc.c[1], p[2] - sc.c[2]), min = sc.r(e, true) + (H * 0.8 + 1) * mm; if (rr < min) p = mad(sc.c, e, min);
+          nor[nor.length - 1] = norm([N[0], N[1] * 0.2, N[2]]); pts.push(p); continue;
+        }
         if (stand > 0) { const up = stand * (1 - 0.35 * t1); p = mad(p, norm([f[0] * (1 - up) + N[0] * up, f[1] * (1 - up) + N[1] * up, f[2] * (1 - up) + N[2] * up]), step); }
         else {
-          const m = mad(p, f, step), dm = sc.dir(m), hh = H * smooth(0, 0.32, t1) * (1 - (L.tuck ?? 0.35) * t1 * t1) + lie + 0.1;
+          const m = mad(p, f, step), dm = sc.dir(m); if (st.gather && dot(dm, st.gather.d) > 0.993 && i >= 1) { sN = i; break; }
+          const hh = H * smooth(0, 0.32, t1) * (1 - (L.tuck ?? 0.35) * t1 * t1) + lie + 0.1;
           // it ends where the haircut does
           if (sc.inside(dm) < -past && i >= 1) { sN = i; break; }
           // over the rim of an ear it bridges the step, as hair does, instead of folding down it
@@ -105,34 +139,37 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       }
       if (pts.length < 3) continue;
       // hair bends in curves: the steps of the path are rounded off (locks that cross the ear and drop off its lobe twice more)
-      if (stand <= 0) for (let it = L.over ? 3 : 1; it > 0; it--) { let a = pts[0]; for (let i = 1; i < pts.length; i++) { const b = pts[i], c = i + 1 < pts.length ? pts[i + 1] : ([2 * b[0] - a[0], 2 * b[1] - a[1], 2 * b[2] - a[2]] as V3); pts[i] = [(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4, (a[2] + 2 * b[2] + c[2]) / 4]; a = b; } }
-      nor.push(nor[nor.length - 1]); tan.push(tan[tan.length - 1]);
-      const M = pts.length, base = P.length / 3, roll = (rnd() - 0.5) * 0.7, col = tile % 8, row = tile >> 3, flip = rnd() < 0.5;
-      // the cropped tiles are short strands all over: a short card takes a piece in proportion, not the whole length squeezed
-      const span = tile >= 14 ? clamp(len * mm / w / 4, 0.05, 1) : 1, v0 = (1 - span) * rnd();
+      if (stand <= 0) for (let it = L.over || L.hang !== undefined ? 3 : 1; it > 0; it--) { let a = pts[0]; for (let i = 1; i < pts.length; i++) { const b = pts[i], c = i + 1 < pts.length ? pts[i + 1] : ([2 * b[0] - a[0], 2 * b[1] - a[1], 2 * b[2] - a[2]] as V3); pts[i] = [(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4, (a[2] + 2 * b[2] + c[2]) / 4]; a = b; } }
       // how a card meets the skin. Single hairs: 0.2 (strong) .. 0.4 (faint), weaker the nearer the edge. Locks: 0 .. 0.1, how far their roots
       // break up into single hairs (near the edge or a parting no lock starts whole)
       const ed = edge0, pt = st.part && d0[1] > 0 ? toPart(d0, st.part) : null, pm = pt ? lerp(99, Math.abs(pt.mm), pt.along) : 99;
       const mark = L.soft ? 0.4 - 0.2 * (L.faint ? 0.45 : L.rim ? 0.35 + 0.65 * smooth(-3, 15, Math.min(ed, pm + 9)) : 1) : 0.1 * Math.max(smooth(30, 12, ed), smooth(14, 3, pm));
-      const R0 = L.ring ? rg(L.ring.r) * mm : 0, turns = L.ring ? len / rg(L.ring.pitch) : 0, ph0 = L.ring ? rnd() * 6.283 : 0, hand = rnd() < 0.5 ? -1 : 1;
-      const wph = L.wave ? field(d0, 5, 23) * 3 : 0, cs: V3[] = [], ns: V3[] = [];
-      for (let i = 0; i < M; i++) {
-        const t = i / (M - 1), F = norm(sub(pts[Math.min(M - 1, i + 1)], pts[Math.max(0, i - 1)])), N0 = norm(mad(nor[i], F, -dot(nor[i], F))), S0 = cross(F, N0); let c = pts[i], N = N0;
-        if (R0) { const a = ph0 + hand * turns * 6.283 * t, g = R0 * smooth(0, 0.22, t); N = norm([N0[0] * Math.sin(a) + S0[0] * Math.cos(a), N0[1] * Math.sin(a) + S0[1] * Math.cos(a), N0[2] * Math.sin(a) + S0[2] * Math.cos(a)]); c = mad(mad(c, N, g), N0, g * 0.8); }
-        else if (L.wave) c = mad(c, S0, L.wave.a * mm * Math.sin(wph + t * len / L.wave.l * 6.283) * smooth(0, 0.2, t));
-        cs.push(c); ns.push(N);
-      }
-      for (let i = 0; i < M; i++) {
-        const t = i / (M - 1), F = norm(sub(cs[Math.min(M - 1, i + 1)], cs[Math.max(0, i - 1)])); let N = norm(mad(ns[i], F, -dot(ns[i], F))), S = cross(F, N);
-        if (stand > 0.3) { const a = cr * 6.283; S = norm(mad([S[0] * Math.cos(a), S[1] * Math.cos(a), S[2] * Math.cos(a)], N, Math.sin(a))); }
-        else { const c = Math.cos(roll), q = Math.sin(roll); S = norm(mad([S[0] * c, S[1] * c, S[2] * c], N, q)); }
-        const hw = w * 0.5 * (0.72 + 0.28 * smooth(0, 0.2, t)) * (1 - 0.45 * t * t), V0 = sc.dir(cs[i]);
-        // lit as part of a rounded lock on a rounded head, not as a flat card
-        N = norm(mad(N, V0, stand > 0.3 ? 2.2 : R0 ? 0.55 : 2));
-        for (const e of [-1, 1]) { P.push(...mad(cs[i], S, hw * e)); Nn.push(...norm(mad(N, S, (R0 ? 0.42 : 0.2) * e))); T.push(...F); const u = (flip ? -e : e) * 0.47 + 0.5; UV.push((col + u) / 8, 1 - (row + clamp(v0 + span * t, 0.004, 0.992)) / 2); A.push(t, dep, cr, mark); }
-        if (i) { const b = base + i * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); }
-      }
+      emit(L, pts, nor, d0, len, w, tile, dep, cr, mark);
       card++;
+    }
+  }
+  // ---- hair gathered at the tie: a coiled knot, or a tail that hangs from it, clear of the head and the neck
+  if (st.gather && !speck) {
+    const G = st.gather, N = sc.normal(G.d), side = norm(cross([0, 1, 0], N)), upv = cross(N, side), keep = detail > 0.5 ? 1 : detail > 0.1 ? 0.3 : 0.1, wide = Math.min(2.6, 1 / Math.sqrt(keep));
+    if (G.kind === 'bun') {
+      const R = G.r * mm, F = R * 0.72, c = sc.point(G.d, F * 0.12), n = Math.round(150 * keep), sg = detail > 0.5 ? 7 : 4, L: Layer = { n, tiles: [0, 1, 2], len: [0, 0], w: [0, 0], h: [0, 0] };
+      for (let k = 0; k < n; k++) {
+        // hair wound round the knot: arcs of circles about its axis, tilted a little, from its rim to its middle, in two layers
+        const layer = k < n * 0.4 ? 0.88 : 0.97 + 0.07 * rnd(), lat = lerp(-0.35, 1.45, Math.sqrt(rnd())), a0 = rnd() * 6.283, arc = lerp(1.1, 2.1, rnd()) * (lat > 1 ? 1.4 : 1), climb = (rnd() - 0.35) * 0.45, pts: V3[] = [], nor: V3[] = [];
+        for (let i = 0; i <= sg; i++) { const t = i / sg, a = a0 + arc * t, l = Math.min(1.5, lat + climb * t), q = Math.cos(l) * R * layer, u = Math.cos(a) * q, v = Math.sin(a) * q, z = Math.sin(l) * F * layer; pts.push([c[0] + side[0] * u + upv[0] * v + N[0] * z, c[1] + side[1] * u + upv[1] * v + N[1] * z, c[2] + side[2] * u + upv[2] * v + N[2] * z]); nor.push(norm(sub(pts[i], c))); }
+        emit(L, pts, nor.slice(0, -1), G.d, arc * R / mm, lerp(7, 12, rnd()) * wide * mm, L.tiles[k % 3], layer < 0.9 ? 0.25 : lerp(0.6, 1, rnd()), rnd(), 0, c);
+      }
+    } else {
+      const n = Math.round(190 * keep), sg = detail > 0.5 ? 9 : 5, len = G.len ?? 240, root = sc.point(G.d, 6 * mm), L: Layer = { n, tiles: [0, 1, 2, 3], len: [0, 0], w: [0, 0], h: [0, 0], wave: { a: 4, l: 110 } };
+      for (let k = 0; k < n; k++) {
+        const a = rnd() * 6.283, rr = Math.sqrt(rnd()), l = len * lerp(0.62, 1, Math.sqrt(rnd())), step = (l / sg) * mm; let p = mad(mad(root, side, Math.cos(a) * rr * 9 * mm), upv, Math.sin(a) * rr * 9 * mm), v = norm(mad(mad(N, side, Math.cos(a) * rr * 0.16), upv, 0.12 + Math.sin(a) * rr * 0.2)); const pts: V3[] = [p], nor: V3[] = [];
+        for (let i = 0; i < sg; i++) {
+          // it leaves the tie the way it was pulled and falls under its own weight, never inside the head or the nape behind it
+          v = norm([v[0] * 0.55, v[1] * 0.55 - 0.62, v[2] * 0.55]); p = mad(p, v, step); const d = sc.dir(p), r = Math.hypot(p[0] - sc.c[0], p[1] - sc.c[1], p[2] - sc.c[2]), min = sc.r(d) + (5 + 9 * rr) * mm; if (sc.up(d) > -70 && r < min) p = mad(sc.c, d, min);
+          p[0] = lerp(p[0], root[0] + Math.cos(a) * rr * (16 - 9 * (i / sg)) * mm, 0.35); const out = norm(mad(mad(N, side, Math.cos(a) * 1.2), upv, 0.2)); pts.push([...p] as V3); nor.push(out);
+        }
+        emit(L, pts, nor, G.d, l, lerp(8, 13, rnd()) * wide * mm, L.tiles[Math.floor(rnd() * 4)], lerp(0.35, 1, rr), rnd(), 0, [root[0], pts[sg >> 1][1], root[2]]);
+      }
     }
   }
   return { position: Float32Array.from(P), normal: Float32Array.from(Nn), tangent: Float32Array.from(T), uv: Float32Array.from(UV), hA: Float32Array.from(A), index: Uint32Array.from(I), vertexCount: P.length / 3 };
