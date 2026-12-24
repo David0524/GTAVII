@@ -1,0 +1,675 @@
+{
+ "intro": "Sixth Avenue to Broadway and Fifth Avenue, W 26th to W 27th St: 40 entries. **The whole Sixth Avenue end stood in the 1980s where the game has invented buildings**, and the old 3-storey corner house at 1155 Broadway is missing from the records; the filing for 51 West 26th (3 storeys, demolished 1994) has no photograph and no entry.",
+ "checkedBy": "helper",
+ "worst": [
+  53,
+  1,
+  7,
+  5,
+  8,
+  4,
+  25,
+  9
+ ],
+ "seen": {
+  "1": {
+   "address": "776-782 Sixth Avenue, NE corner of W 26th St",
+   "storeys": 5,
+   "use": "loft or apartment block, shops below",
+   "front": "Large dark red-brown brick corner block with stone trim: on Sixth Ave 5 bays divided by piers, segmental-headed windows and big round-arched windows on the top floor under a deep bracketed cornice; long W 26th St side with a fire escape.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    556,
+    555
+   ],
+   "outline": [
+    [
+     -293.8,
+     -305
+    ],
+    [
+     -293.9,
+     -300
+    ],
+    [
+     -293,
+     -299.2
+    ],
+    [
+     -290.2,
+     -299.3
+    ],
+    [
+     -288.9,
+     -300.5
+    ],
+    [
+     -288.7,
+     -304.1
+    ],
+    [
+     -287.4,
+     -305.3
+    ],
+    [
+     -287.4,
+     -305.3
+    ],
+    [
+     -283.7,
+     -305.2
+    ],
+    [
+     -283.6,
+     -280.5
+    ],
+    [
+     -316.3,
+     -280.5
+    ],
+    [
+     -316.5,
+     -305.4
+    ],
+    [
+     -314.9,
+     -305.4
+    ],
+    [
+     -299.3,
+     -305.1
+    ],
+    [
+     -293.8,
+     -305
+    ],
+    [
+     -293.8,
+     -305
+    ]
+   ],
+   "outlineFrom": "city footprint record (lot 0, gone 2000)",
+   "why": "The game has an invented 12-storey loft of 43.2 m and a 1-storey shop here. The photograph shows a 5-storey dark brick corner block with arched top windows.",
+   "open": [
+    "Counted 4 window floors above a ground floor hidden by the photograph's caption.",
+    "A 2000 demolition filing for \"776 6th Ave\" says 3 storeys, 30 ft: it does not fit this photograph.",
+    "The footprint record files this ground under lot 0 (gone 2000); matched by position."
+   ]
+  },
+  "4": {
+   "address": "784 Sixth Avenue",
+   "storeys": 4,
+   "use": "shop below, floors above",
+   "front": "Narrow dark red brick front, 3 bays of double-hung windows on three upper floors, dark cornice; shop front with signs.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    554
+   ],
+   "why": "The game has one invented 5-storey tenement over this and the neighbouring lots. Here stood a narrow 4-storey brick house.",
+   "open": [
+    "No footprint record; position taken from the order of the fronts in the photographs.",
+    "1980s signs over the shop, not legible."
+   ]
+  },
+  "8": {
+   "address": "786 Sixth Avenue",
+   "storeys": 4,
+   "use": "flower shop below, floors above",
+   "front": "White painted front, 3 bays of double-hung windows with dark lintels on three upper floors, black fire escape over the two left bays, dark bracketed cornice; awning and sign over the shop.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00828/0080.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 828 lot 80",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "gameIds": [
+    554
+   ],
+   "why": "The game has an invented 5-storey tenement of 18.7 m. The photograph shows a white 4-storey house with a fire escape and flower shop.",
+   "open": [
+    "1980s sign: 'People's Flowers'.",
+    "The record outline (lot 8, gone 1996) is matched to 786 by the 1996 demolition filing for this address."
+   ]
+  },
+  "5#1": {
+   "address": "45 West 26th Street",
+   "storeys": "3 tall levels counted; 4 in the 2000 demolition filing",
+   "use": "industrial or institutional building",
+   "front": "Massive front with a two-level base of light gray rusticated stone holding a large tall doorway and wide windows, a heavy bracketed stone course, then a floor of dark brick with grouped windows under a dark cornice.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "heightM": 15.2,
+   "why": "The game has an invented 4-storey tenement. The photograph shows a heavy stone-based building with a large central doorway.",
+   "open": [
+    "Game building 464 (4 floors, 15.2 m) is invented; height agrees roughly with the filing's 50 ft."
+   ]
+  },
+  "5#2": {
+   "address": "44 West 27th Street",
+   "storeys": 7,
+   "use": "building",
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "photos1980s": false,
+   "noRecord": true,
+   "bins": [
+    "none"
+   ],
+   "gameIds": [
+    464
+   ],
+   "heightM": 22.9,
+   "outline": [
+    [
+     -273.8,
+     -315.5
+    ],
+    [
+     -273.9,
+     -342.8
+    ],
+    [
+     -260.2,
+     -342.9
+    ],
+    [
+     -260.1,
+     -316.1
+    ],
+    [
+     -260,
+     -313.7
+    ],
+    [
+     -267.3,
+     -313.5
+    ],
+    [
+     -268.5,
+     -313.5
+    ],
+    [
+     -268.5,
+     -314.3
+    ],
+    [
+     -273.8,
+     -314.3
+    ],
+    [
+     -273.8,
+     -315.5
+    ]
+   ],
+   "outlineFrom": "city footprint record (lot 0, gone 2000)",
+   "why": "The game has an invented 4-storey tenement of 15.2 m over part of this ground. The demolition filing gives 7 storeys, 75 ft.",
+   "open": [
+    "No photograph of its own; 7 storeys and 75 ft come from the 2000 demolition filing. Only an edge may show left of No. 48 in the photograph of lot 74.",
+    "The footprint record files this outline under lot 0 (gone 2000)."
+   ]
+  },
+  "7": {
+   "address": "48 West 27th Street",
+   "storeys": 7,
+   "use": "loft building",
+   "front": "Narrow dark-framed light masonry front with one wide bay of grouped windows per floor, a wider second-floor window, small top windows under a bracketed cornice.",
+   "confidence": "C",
+   "verdict": "missing",
+   "heightM": 21.3,
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00828/0074.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 828 lot 74",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has nothing here. A narrow 7-storey loft stood until 2000.",
+   "open": [
+    "Matched to the lot 7 outline by position and by the 2000 filing (48 W 27th: 7 storeys, 70 ft)."
+   ]
+  },
+  "9": {
+   "address": "37-43 West 26th Street",
+   "storeys": "12 (records); about 12 levels read in the photograph",
+   "use": "loft building",
+   "front": "Tall Beaux-Arts loft: banded stone base of about three floors, brick shaft with stacked windows between piers, light top floors and cornice; dark brick side wall.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1908-1909",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The game has 15 floors at 56 m against 12 storeys: check the height.",
+    "Exact count not possible at this angle."
+   ]
+  },
+  "13": {
+   "address": "35 West 26th Street",
+   "storeys": 5,
+   "use": "shop below, lofts",
+   "front": "Cream banded masonry front with one wide bay: three upper floors of dark steel ribbon windows, a tall framed second-floor opening, shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "mid-19th century, refronted 1919"
+  },
+  "14": {
+   "address": "33 West 26th Street",
+   "storeys": 5,
+   "use": "shop below, lofts",
+   "front": "Cream banded masonry front, twin of No. 35: one wide ribbon window on each of four upper floors, flat parapet, shop front with signs.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "mid-19th century, refronted 1919-1920"
+  },
+  "15": {
+   "address": "31 West 26th Street",
+   "storeys": 6,
+   "use": "shop below, floors above",
+   "front": "Light brick front with 3 full-height piers framing 2 bays of double-hung windows, small paired top windows under a bracketed cornice; dark second floor and shop with a long sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "mid-19th century, altered 1903",
+   "open": [
+    "1980s sign: a computer supplies firm."
+   ]
+  },
+  "16": {
+   "address": "29 West 26th Street",
+   "storeys": "7 (records)",
+   "use": "lofts, shops below",
+   "front": "Dark brick and stone Renaissance Revival front with a tall central group of windows between slim columns, small top-floor windows, heavy cornice; banded base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "name": "Von Hoffman",
+   "built": "1893-1894",
+   "open": [
+    "Very dark photograph: storeys and bays not countable.",
+    "The game has 8 floors at 26.7 m."
+   ]
+  },
+  "17": {
+   "address": "25-27 West 26th Street",
+   "storeys": 7,
+   "use": "lofts, shops below",
+   "front": "Red brick front with light stone trim, about 7 bays: a row of small windows under a deep cornice, a floor of round-arched windows with stone hoods, further floors between sill courses; dark base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1886-1887, altered 1909",
+   "open": [
+    "Bay count from the upper floors only; the lower floors are very dark."
+   ]
+  },
+  "19": {
+   "address": "23 West 26th Street",
+   "storeys": 3,
+   "use": "house",
+   "front": "Red brick house, 3 bays of double-hung windows on two upper floors, a plain light-edged cornice; ground floor with a wide multi-pane window and an arched doorway with fanlight, up a short stoop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1880-1881, altered 1922",
+   "open": [
+    "The game and tax record differ on levels: game 4 floors at 17 m, photograph 3 storeys."
+   ]
+  },
+  "20": {
+   "address": "21 West 26th Street",
+   "storeys": "3 (records)",
+   "use": "house",
+   "front": "Queen Anne front of red brick with light stone trim around the windows, a corbelled cornice with a small central gable; lower floors hidden by a street tree.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1880-1881",
+   "open": [
+    "Storeys, bays and ground floor hidden by the tree. The game has 4 floors at 16.4 m."
+   ]
+  },
+  "21": {
+   "address": "19 West 26th Street",
+   "storeys": 5,
+   "use": "shop below, floors above",
+   "front": "Dark brick and stone front, 3 bays: arched top windows under a light striped parapet with a small round ornament, two floors of double-hung windows, a wide second-floor window; shutters and signs at street level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "mid-19th century, altered 1886"
+  },
+  "22": {
+   "address": "15-17 West 26th Street",
+   "storeys": "12 (records)",
+   "use": "loft building",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "photos1980s": false,
+   "built": "1910-1911",
+   "open": [
+    "No photograph on disk (the file for lot 22 is marked as none). Landmark record: neo-Medieval, steel frame and brick, Buchman & Fox."
+   ]
+  },
+  "24": {
+   "address": "11 1/2 West 26th Street",
+   "storeys": 5,
+   "use": "shop below, floors above",
+   "front": "Red brick house front, 2 bays of double-hung windows on three upper floors, one wide industrial window on the second floor; sign and shop window below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "about 1850, altered about 1900",
+   "open": [
+    "1980s sign: 'Lloyd Trading Ltd'."
+   ]
+  },
+  "25": {
+   "address": "1141-1143 Broadway, NW corner of W 26th St",
+   "storeys": 9,
+   "use": "offices or hotel",
+   "front": "Tall narrow Art Deco brick corner block seen only as a dark silhouette, with a column of windows on the narrow end and a serrated parapet.",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "builtSource": "landmark building database (LPC)",
+   "heightM": 37.5,
+   "why": "The game has 11 floors at 41.1 m, the height after a 2009 alteration. In 1974 it was 9 storeys, 123 ft.",
+   "built": "1926-1927",
+   "open": [
+    "Storeys not countable in the photograph. A 2009 filing (signed off) raised 9 storeys, 123 ft, to 11, 135 ft; the tax record and game show the raised state.",
+    "The silhouette could not confirm the lower height: needs another photograph."
+   ]
+  },
+  "27": {
+   "address": "1145 Broadway",
+   "storeys": 5,
+   "use": "shops below, floors above",
+   "front": "Gray painted brick house, 3 bays of double-hung windows with hoods on three upper floors, the top ones small, under a dark cornice; second floor and ground floor covered in signs and shop windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1854, altered about 1900"
+  },
+  "28": {
+   "address": "1147 Broadway",
+   "storeys": 5,
+   "use": "shops below, floors above",
+   "front": "Gray painted brick house like No. 1145, 3 bays on three upper floors, plain cornice; a large white sign covers the second floor; shop below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1854, altered about 1900",
+   "open": [
+    "1980s sign: 'Pan-Lon International Inc., import-export'."
+   ]
+  },
+  "29": {
+   "address": "1149 Broadway",
+   "storeys": 4,
+   "use": "electronics shop below, floors above",
+   "front": "Rock-faced light stone Romanesque Revival front, 3 bays of windows on three upper floors, the middle floor under a broad flat arch; signs and roll-down shutter below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "mid-19th century, refronted 1886",
+   "open": [
+    "1980s sign: an electronics firm."
+   ]
+  },
+  "33": {
+   "address": "1140-1146 Broadway, NE corner of W 26th St",
+   "storeys": "16 (records)",
+   "use": "offices, showrooms",
+   "front": "Tall light terracotta Neoclassical block: three-storey base with large windows under a strong cornice, a shaft of closely spaced piers with paired windows, a decorated top and cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "name": "Lowell Building",
+   "built": "1914-1916"
+  },
+  "35": {
+   "address": "218-220 Fifth Avenue, NW corner of W 26th St",
+   "storeys": "21 (records)",
+   "use": "offices",
+   "front": "Very tall neo-Gothic tower with continuous close-set piers, seen as a dark mass against the sky.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "name": "Croisic Building",
+   "built": "1910-1912, altered 1925",
+   "open": [
+    "Photograph dark: color, windows, base and storeys not readable."
+   ]
+  },
+  "38": {
+   "address": "222 Fifth Avenue",
+   "storeys": "6 (records); 4 window levels read above the sign band",
+   "use": "import shops and showrooms",
+   "front": "Narrow Beaux-Arts front with light stone side piers, a tall dark iron bay with a curved window over three floors, a row of small attic windows and a bracketed cornice; large shop signs below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "about 1912",
+   "open": [
+    "1980s signs: 'Trans Atlanta Imports', 'Imperial' (crystal and china).",
+    "The ground floor is cut off, so the storey count is not certain."
+   ]
+  },
+  "39": {
+   "address": "224 Fifth Avenue",
+   "storeys": 6,
+   "use": "shop below, offices",
+   "front": "Flat light stone front with one wide ribbon window on each of four upper floors over a dark two-level base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "mid-19th century",
+   "open": [
+    "Was this flat modern front there in 1974? The record dates an alteration of 1882 only; the tax record says altered 1982."
+   ]
+  },
+  "40": {
+   "address": "226 Fifth Avenue",
+   "storeys": "6 (records); 5 read, top cut off",
+   "use": "shops and showrooms",
+   "front": "White painted stucco front, 2 bays of segmental-headed windows on the upper floors over a dark two-level showroom front with an eagle ornament; large sign over the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1852-1853, altered 1871",
+   "open": [
+    "1980s signs: a lamp firm and a number sign '226'."
+   ]
+  },
+  "41": {
+   "address": "228-232 Fifth Avenue, SW corner of W 27th St",
+   "storeys": "20 (records)",
+   "use": "offices, showrooms",
+   "front": "Tall light gray wedge-shaped tower: stone base of about two floors, a long shaft of paired windows between piers, ornamented top floors and cornice; narrow end on Fifth Avenue.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "name": "Victoria Building",
+   "built": "1912-1915"
+  },
+  "51#1": {
+   "address": "1151 Broadway",
+   "storeys": 4,
+   "use": "import shops",
+   "front": "Narrow light front with one wide dark window band on each of three upper floors, shop signs between them and a stepped parapet; open shop below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "bins": [
+    "1015655"
+   ],
+   "built": "mid-19th century, refronted 1924",
+   "open": [
+    "1980s signs: several import and electronics firms."
+   ]
+  },
+  "51#2": {
+   "address": "1153 Broadway",
+   "storeys": 4,
+   "use": "shop below, floors above",
+   "front": "Narrow worn brick house with double-hung windows on two upper floors and a dark cornice; second floor covered by a dark panel; roll-down shutter below. Partly cut off at the right of the photograph of No. 1151.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "bins": [
+    "1015656"
+   ],
+   "built": "about 1849-1851, altered 1916",
+   "shows": "partial front beside No. 1151",
+   "open": [
+    "Window bays not countable."
+   ]
+  },
+  "53": {
+   "address": "1155-1157 Broadway, SW corner of W 27th St",
+   "storeys": 3,
+   "use": "restaurant and shops, floors above",
+   "front": "Light painted brick corner house, 3 bays of tall segmental-arched windows on each street front on two upper floors, ornamented brick frieze under a flat white parapet; iron balconies and fire escape on one side; restaurant signs and shop front below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    3452
+   ],
+   "why": "The game has an invented 13-storey loft of 46.7 m. The photograph shows a 3-storey corner house with a restaurant.",
+   "open": [
+    "Not in the records: they list only the 1991 building on this lot. No outline for the old house.",
+    "1980s signs: a restaurant and a shop 'Fantasy'."
+   ]
+  },
+  "56": {
+   "address": "12-16 West 27th Street",
+   "storeys": 18,
+   "use": "loft and office building",
+   "front": "Tall neo-Gothic block: large two-storey base opening, a shaft of closely set windows between slim piers, decorated top floors and cornice; plain light side wall.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1912-1913",
+   "open": [
+    "Count taken from the records; the photograph agrees roughly."
+   ]
+  },
+  "59": {
+   "address": "18 West 27th Street",
+   "storeys": "12 (records); about 12 read",
+   "use": "loft building",
+   "front": "Narrow dark Beaux-Arts loft with one bay of grouped windows per floor, a cornice below the top floor and another at the roof.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1908"
+  },
+  "60": {
+   "address": "20 West 27th Street",
+   "storeys": 6,
+   "use": "loft building",
+   "front": "Narrow front with a dark metal bay of 3-light windows over the upper floors between light stone piers, a small iron railing on the top floor and a deep dark cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1910-1911"
+  },
+  "61": {
+   "address": "22-24 West 27th Street",
+   "storeys": "12 (records)",
+   "use": "loft building",
+   "front": "Tall dark Beaux-Arts loft seen at a steep angle: banded stone base, rows of windows between piers, bracketed cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1909",
+   "open": [
+    "Very dark: storeys and bays not countable."
+   ]
+  },
+  "63": {
+   "address": "26 West 27th Street",
+   "storeys": 7,
+   "use": "apartments or lofts",
+   "front": "Light stone and brick front, 2 bays of double-hung windows, a black fire escape with a balcony on every upper floor, dark cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1900-1901"
+  },
+  "64": {
+   "address": "28-32 West 27th Street",
+   "storeys": "12 (records)",
+   "use": "loft building",
+   "front": "Tall loft with a base of large arched openings, red-brown brick piers and wide window groups above, top cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1908-1909",
+   "open": [
+    "Dark: storeys not countable."
+   ]
+  },
+  "67": {
+   "address": "34-38 West 27th Street",
+   "storeys": "12 (records)",
+   "use": "loft building",
+   "front": "Tall loft with continuous light piers and grouped windows over a banded base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1911-1912",
+   "open": [
+    "Very dark: storeys and bays not countable."
+   ]
+  },
+  "70": {
+   "address": "40-42 West 27th Street",
+   "storeys": "12 (records)",
+   "use": "loft building",
+   "front": "Light gray stone loft: two-storey base under a strong cornice, rows of small regular windows with thin courses every few floors, an ornamented top and cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "builtSource": "landmark building database (LPC)",
+   "built": "1909-1910"
+  },
+  "75": {
+   "address": "50 West 27th Street",
+   "storeys": 4,
+   "use": "shop below, lofts",
+   "front": "Light painted front with one very wide dark window on each of three upper floors, plain stepped parapet; dark shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "76": {
+   "address": "52 West 27th Street",
+   "storeys": 4,
+   "use": "shop below, lofts",
+   "front": "Tan brick front with one very wide window on each of three upper floors, stepped parapet; shop front with a sign and red band; brick side wall.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign in East Asian lettering, not legible."
+   ]
+  }
+ }
+}

@@ -1,0 +1,1680 @@
+[
+ {
+  "lot": "1-00840-0001",
+  "lotToday": null,
+  "bin": [
+   "1015987"
+  ],
+  "gameId": [
+   1257
+  ],
+  "address": "1020-1022 Sixth Avenue, NE corner of W 38th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20,
+  "storeys": "5 (records; the dark photograph agrees)",
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Dark masonry corner building: regular windows with arched heads at the top, heavy projecting cornice; shop fronts below. A taller setback block shows behind.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "In deep shadow; bays cannot be counted."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0003",
+  "lotToday": null,
+  "bin": [
+   "1015988"
+  ],
+  "gameId": [
+   2565
+  ],
+  "address": "1024 Sixth Avenue",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "electronics shop, floors above",
+  "front": "White painted masonry, 3 bays: three upper floors of double-hung windows with slightly arched heads under a stepped parapet; the lower floors covered by large black, red and yellow signboards.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 3",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: ELECTRONICS CITY, AUDIO VIDEO TV."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0004",
+  "lotToday": null,
+  "bin": [
+   "1080738",
+   "1080737",
+   "1080741"
+  ],
+  "gameId": [
+   16,
+   937,
+   2608
+  ],
+  "address": "1026-1030 Sixth Avenue",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.5,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Gray-green painted front of a loft building, about 5-6 windows per floor between slim piers, a band course under the top floor and above the lower floors, flat heavy cornice; yellow and white shop signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 4",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Three footprints on the lot; only the Sixth Avenue front is seen, and it may cover two of them."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0006",
+  "lotToday": null,
+  "bin": [
+   "1015989"
+  ],
+  "gameId": [
+   671
+  ],
+  "address": "57-63 West 38th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46,
+  "storeys": "12 (13 after a 2009-2012 alteration)",
+  "footprint": "as in the game",
+  "use": "hotel or offices",
+  "front": "Tall dark brick block with a narrow front full of small windows, plain brown side wall with a few windows, stepped top; a lower light stone front of about five storeys with large windows in front of it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 6",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record height (46 m) matches the height before the filing (156 ft), so the game height is taken as right; the game has 13 floors.",
+   "Which part of the dark photograph is the 38th Street front is not certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0012",
+  "lotToday": null,
+  "bin": [
+   "1015991"
+  ],
+  "gameId": [
+   96
+  ],
+  "address": "55 West 38th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow white painted front, 2 bays: two upper floors of windows with segmental heads, a cornice, a wide metal-framed window on the second floor; shop with a large red and white sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 12",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: MIDORI."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0013",
+  "lotToday": null,
+  "bin": [
+   "1015992"
+  ],
+  "gameId": [
+   1915
+  ],
+  "address": "49-53 West 38th Street",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 66.2,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Tall tan masonry front with a regular grid of paired windows between piers, two-storey base with wide windows and a striped awning; dark blank side wall to the west.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 13",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Upper floors are washed out; bays not counted."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0016",
+  "lotToday": null,
+  "bin": [
+   "1015993"
+  ],
+  "gameId": [],
+  "address": "45-47 West 38th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2011,
+  "heightM": 22,
+  "storeys": 6,
+  "footprint": [
+   {
+    "bin": "1015993",
+    "areaM2": 294,
+    "outline": [
+     [
+      -235.4,
+      -1265
+     ],
+     [
+      -224.4,
+      -1264.9
+     ],
+     [
+      -224.3,
+      -1238.2
+     ],
+     [
+      -235.3,
+      -1238.2
+     ],
+     [
+      -235.4,
+      -1264.9
+     ],
+     [
+      -235.4,
+      -1265
+     ]
+    ]
+   }
+  ],
+  "use": "loft building, shop below",
+  "front": "Loft front of light gray masonry, 3 bays: five upper floors of wide metal windows between slim continuous piers with plain spandrels, flat parapet; ground floor shop under a broad plain stone band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The footprint record gives 32.6 m, the demolition filing 55 ft (16.8 m) for 6 storeys; neither fits well. 22 m is an estimate from the 6 storeys in the photograph."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing on this lot. A 6-storey loft building stood here (demolition filing: 6 storeys)."
+ },
+ {
+  "lot": "1-00840-0018",
+  "lotToday": null,
+  "bin": [
+   "1015994"
+  ],
+  "gameId": [],
+  "address": "43 West 38th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2011,
+  "heightM": 18.3,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1015994",
+    "areaM2": 199,
+    "outline": [
+     [
+      -216.9,
+      -1264.9
+     ],
+     [
+      -216.8,
+      -1238.2
+     ],
+     [
+      -221.6,
+      -1238.2
+     ],
+     [
+      -224.3,
+      -1238.2
+     ],
+     [
+      -224.3,
+      -1244.2
+     ],
+     [
+      -224.4,
+      -1264.9
+     ],
+     [
+      -216.9,
+      -1264.9
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Narrow dark brick front, 1 broad bay: one wide window in a light frame on each of three upper floors, a glazed second floor, shop with clothing on display.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 18",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "why": "The game has nothing on this lot. A 5-storey commercial building of about 15-18 m stood here (demolition filing: 5 storeys, 50 ft)."
+ },
+ {
+  "lot": "1-00840-0019",
+  "lotToday": null,
+  "bin": [
+   "1015995"
+  ],
+  "gameId": [
+   3194
+  ],
+  "address": "39-41 West 38th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Light masonry front with continuous slim piers, about 3 bays of paired windows with dark spandrels, a band over the two-storey base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 19",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0021",
+  "lotToday": null,
+  "bin": [
+   "1015996"
+  ],
+  "gameId": [
+   1219
+  ],
+  "address": "35-37 West 38th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.5,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "offices and showrooms, shops below",
+  "front": "White modern-looking front: four upper floors of full-width ribbon windows between plain white bands; glazed shop front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 21",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was the ribbon-window front there in 1974?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0023",
+  "lotToday": null,
+  "bin": [
+   "1015997"
+  ],
+  "gameId": [
+   2913
+  ],
+  "address": "29-33 West 38th Street",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 65,
+  "storeys": "16 (records; the photograph agrees roughly)",
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Tall tower: front with a close grid of windows between piers, a base of a few storeys with wider windows, small top cornice; dark side wall to the west.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give alterations in 1989 and 2012; the top cannot be compared."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0026",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1015998"
+  ],
+  "gameId": [
+   3942
+  ],
+  "address": "27 West 38th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 19.2,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1015998",
+    "areaM2": 113,
+    "outline": [
+     [
+      -166.4,
+      -1255.7
+     ],
+     [
+      -166.3,
+      -1239.2
+     ],
+     [
+      -173.1,
+      -1239.2
+     ],
+     [
+      -173.2,
+      -1255.7
+     ],
+     [
+      -166.4,
+      -1255.7
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Light cream masonry front, 3 bays: three upper floors of double-hung windows with plain lintels and sills; a dark signboard storey and dark shop fronts below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has one invented 5-storey tenement over Nos. 25-27 and the lot beside them. This was a 5-storey commercial house, about 17-19 m (demolition filing: 5 storeys, 55 ft)."
+ },
+ {
+  "lot": "1-00840-0027",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1015999"
+  ],
+  "gameId": [
+   3942
+  ],
+  "address": "25 West 38th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2016,
+  "heightM": 29.9,
+  "storeys": 8,
+  "footprint": [
+   {
+    "bin": "1015999",
+    "areaM2": 147,
+    "outline": [
+     [
+      -160.1,
+      -1261.5
+     ],
+     [
+      -160.1,
+      -1255.1
+     ],
+     [
+      -160,
+      -1238.2
+     ],
+     [
+      -166.3,
+      -1238.2
+     ],
+     [
+      -166.3,
+      -1239.2
+     ],
+     [
+      -166.4,
+      -1255.7
+     ],
+     [
+      -166.4,
+      -1258.6
+     ],
+     [
+      -166.4,
+      -1261.5
+     ],
+     [
+      -160.1,
+      -1261.5
+     ]
+    ]
+   }
+  ],
+  "use": "lofts, shops below",
+  "front": "Narrow dark loft front, 1 broad bay: a wide window group on each floor between dark spandrels, a cornice over the second floor; dark shop front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign on a van only; shop names not legible."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 5-storey tenement of 19 m here. A narrow 8-storey dark loft of about 30 m stood here (demolition filing: 8 storeys, 100 ft)."
+ },
+ {
+  "lot": "1-00840-0028",
+  "lotToday": null,
+  "bin": [
+   "1016000"
+  ],
+  "gameId": [
+   35
+  ],
+  "address": "21 West 38th Street",
+  "name": null,
+  "built": 1917,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 66.4,
+  "storeys": "17 (records; the photograph agrees roughly)",
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Tall narrow tower: masonry front with a tight grid of small windows and a small cornice at the top; plain side wall to the west rising above the lower neighbors.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0030",
+  "lotToday": null,
+  "bin": [
+   "1016001"
+  ],
+  "gameId": [],
+  "address": "19 West 38th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2018,
+  "heightM": 15.5,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016001",
+    "areaM2": 207,
+    "outline": [
+     [
+      -139.5,
+      -1265.2
+     ],
+     [
+      -139.4,
+      -1238.2
+     ],
+     [
+      -147,
+      -1238.2
+     ],
+     [
+      -147.1,
+      -1265.2
+     ],
+     [
+      -139.5,
+      -1265.2
+     ]
+    ]
+   }
+  ],
+  "use": "showroom and shop, floors above",
+  "front": "Loft front, 1 broad bay between two ribbed light piers: three upper floors of wide metal windows with ornamented dark spandrels under a cornice; a red-framed second-floor window; white sign band over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 30",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: FRED FRANKEL & SONS."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing on this lot. A 5-storey loft building of about 16-20 m stood here (demolition filing: 5 storeys, 65 ft)."
+ },
+ {
+  "lot": "1-00840-0031",
+  "lotToday": null,
+  "bin": [
+   "1016002"
+  ],
+  "gameId": [
+   1662
+  ],
+  "address": "15-17 West 38th Street (Barbey Building)",
+  "name": "Barbey Building",
+  "built": "1908-1909",
+  "builtSource": "landmark building database (LPC), Delano & Aldrich",
+  "demolished": null,
+  "heightM": 48.5,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Red-brown brick and red terra cotta Renaissance Revival front, a grid of windows in a long shaft, two-storey base with large windows, top floors and cornice washed out; side wall to the west.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 31",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Top of the building is overexposed."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0034",
+  "lotToday": null,
+  "bin": [
+   "1016003"
+  ],
+  "gameId": [
+   143
+  ],
+  "address": "13 West 38th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.5,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "trimmings shop, floors above",
+  "front": "Very narrow front, 1 bay: a white painted frame with a small gable top around a dark metal and glass strip of three upper floors; large signboards over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: TRIMMING EMPORIUM, and a travel or club sign."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0042",
+  "lotToday": null,
+  "bin": [
+   "1016004"
+  ],
+  "gameId": [
+   1850
+  ],
+  "address": "424-434 Fifth Avenue, between W 38th and W 39th Sts (Lord & Taylor Building)",
+  "name": "Lord & Taylor Building",
+  "built": "1913-1914",
+  "builtSource": "landmark building database (LPC), Starrett & Van Vleck",
+  "demolished": null,
+  "heightM": 50.6,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "department store",
+  "front": "Gray brick and terra cotta Italian Renaissance Revival block: light stone two-storey base with wide show windows, a band cornice, a shaft of paired windows, a tall arched top stage and a very deep projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The filing may never have been built, and the footprint height of 61.4 m may include roof structures: check before lowering.",
+   "The photograph allows about 11-12 storeys; a dark object hides the lower left."
+  ],
+  "verdict": "wrong front",
+  "why": "A 2019 filing raised the building from 12 storeys (166 ft) to 13 (197 ft); the game's 61.4 m and 14 floors are at or above the later height. In 1974 it was about 50.6 m."
+ },
+ {
+  "lot": "1-00840-0058",
+  "lotToday": null,
+  "bin": [
+   "1016006"
+  ],
+  "gameId": [
+   1139
+  ],
+  "address": "16 West 39th Street",
+  "name": null,
+  "built": 1916,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 46.3,
+  "storeys": "12 (records; the photograph agrees roughly)",
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Tall dark brown masonry front with a regular grid of windows, cornice bands near the base and at the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "In shadow; bays not countable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0060",
+  "lotToday": null,
+  "bin": [
+   "1016007"
+  ],
+  "gameId": [
+   1073
+  ],
+  "address": "20 West 39th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 10.8,
+  "storeys": "3 (records; two levels show)",
+  "footprint": "as in the game",
+  "use": "club or theatre, to judge by the front",
+  "front": "Low cream-white front: a tall upper storey with 4 very tall narrow windows, thin cornice and flat top; dark ground floor entrance; a flag.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 60",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use is not confirmed by the records."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0062",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1016008"
+  ],
+  "gameId": [
+   4058
+  ],
+  "address": "24 West 39th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2017,
+  "heightM": 16.8,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016008",
+    "areaM2": 206,
+    "outline": [
+     [
+      -143.6,
+      -1298.2
+     ],
+     [
+      -143.6,
+      -1292.5
+     ],
+     [
+      -143.5,
+      -1268.2
+     ],
+     [
+      -150.4,
+      -1268.2
+     ],
+     [
+      -150.5,
+      -1298.2
+     ],
+     [
+      -145.5,
+      -1298.2
+     ],
+     [
+      -143.6,
+      -1298.2
+     ]
+    ]
+   }
+  ],
+  "use": "shop, lofts above",
+  "front": "Narrow dark loft front, 1 broad bay between two piers, four upper floors of wide dark windows under a flat cornice; white sign over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented 11-storey loft of 40 m over Nos. 24-30. Here stood a 5-storey loft of about 17 m (demolition filing: 5 storeys, 60 ft)."
+ },
+ {
+  "lot": "1-00840-0063",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1080743",
+   "1080742"
+  ],
+  "gameId": [
+   4058
+  ],
+  "address": "26-28 West 39th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2017,
+  "heightM": 16.8,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1080743",
+    "areaM2": 210,
+    "outline": [
+     [
+      -157,
+      -1298.2
+     ],
+     [
+      -156.9,
+      -1268.2
+     ],
+     [
+      -163.9,
+      -1268.2
+     ],
+     [
+      -164,
+      -1298.1
+     ],
+     [
+      -157,
+      -1298.2
+     ]
+    ]
+   },
+   {
+    "bin": "1080742",
+    "areaM2": 194,
+    "outline": [
+     [
+      -150.5,
+      -1298.2
+     ],
+     [
+      -150.4,
+      -1268.2
+     ],
+     [
+      -156.9,
+      -1268.2
+     ],
+     [
+      -157,
+      -1298.2
+     ],
+     [
+      -150.5,
+      -1298.2
+     ]
+    ]
+   }
+  ],
+  "use": "lofts, coffee shop below",
+  "front": "Dark loft front with 2 wide bays framed by light piers, four upper floors of large windows with dark spandrels, light band courses; coffee shop sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: CONTINENTAL COFFEE SHOP.",
+   "The two footprints: only one 2-bay front is clearly seen."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 11-storey loft of 40 m. Two 5-storey lofts of about 17 m stood on this lot (demolition filings: 5 storeys, 55 and 60 ft)."
+ },
+ {
+  "lot": "1-00840-0065",
+  "lotToday": [
+   7504
+  ],
+  "bin": [
+   "1016009"
+  ],
+  "gameId": [
+   4058
+  ],
+  "address": "30 West 39th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2017,
+  "heightM": 17.1,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016009",
+    "areaM2": 189,
+    "outline": [
+     [
+      -164,
+      -1298.1
+     ],
+     [
+      -163.9,
+      -1268.2
+     ],
+     [
+      -169.9,
+      -1268.2
+     ],
+     [
+      -170.2,
+      -1268.2
+     ],
+     [
+      -170.2,
+      -1269.3
+     ],
+     [
+      -170.3,
+      -1272.1
+     ],
+     [
+      -170.3,
+      -1298.1
+     ],
+     [
+      -164,
+      -1298.1
+     ]
+    ]
+   }
+  ],
+  "use": "shops, lofts above",
+  "front": "Light gray stone front, 1 broad bay: a three-part window on each upper floor over projecting sill ledges, a bracketed cornice; shop below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 65",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented 11-storey loft of 40 m. A 5-storey loft of about 17 m stood here (demolition filing: 5 storeys, 50 ft)."
+ },
+ {
+  "lot": "1-00840-0068",
+  "lotToday": null,
+  "bin": [
+   "1016011"
+  ],
+  "gameId": [],
+  "address": "34-36 West 39th Street (lot 68)",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2018,
+  "heightM": 17.4,
+  "storeys": "4 (photograph; no floor count in the records)",
+  "footprint": [
+   {
+    "bin": "1016011",
+    "areaM2": 208,
+    "outline": [
+     [
+      -186.6,
+      -1298.1
+     ],
+     [
+      -186.5,
+      -1272.1
+     ],
+     [
+      -186.5,
+      -1268.6
+     ],
+     [
+      -193.5,
+      -1268.6
+     ],
+     [
+      -193.6,
+      -1298.1
+     ],
+     [
+      -186.6,
+      -1298.1
+     ]
+    ]
+   }
+  ],
+  "use": "lofts, shops below",
+  "front": "Light masonry loft front: two light piers, three upper floors of very wide windows with dark spandrels, heavy light band courses under the top floor and over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 68",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city records give the same BIN (1016011) to this lot and to lot 7503: check.",
+   "Was there a fifth floor above the frame? The parapet seems to close the front."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing on this lot. A loft building of 4 storeys and about 17 m stood here."
+ },
+ {
+  "lot": "1-00840-0069",
+  "lotToday": null,
+  "bin": [
+   "1016012"
+  ],
+  "gameId": [
+   2537
+  ],
+  "address": "38 West 39th Street",
+  "name": null,
+  "built": 1950,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.2,
+  "storeys": "5 (records; three upper floors over a tall dark base show)",
+  "footprint": "as in the game",
+  "use": "offices and showrooms",
+  "front": "White front with three upper floors of full-width ribbon windows between white bands and end piers; tall dark recessed ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give alterations in 1985 and 2017; was this front there in 1974?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0070",
+  "lotToday": null,
+  "bin": [
+   "1016013"
+  ],
+  "gameId": [
+   2522
+  ],
+  "address": "40 West 39th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "offices and showrooms, shop below",
+  "front": "Gray-tan front with end piers and four upper floors of wide ribbon windows between plain bands; shop with a red awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 70",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0071",
+  "lotToday": null,
+  "bin": [
+   "1016014"
+  ],
+  "gameId": [
+   2145
+  ],
+  "address": "42-50 West 39th Street",
+  "name": null,
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 76.4,
+  "storeys": 19,
+  "footprint": "as in the game",
+  "use": "offices and lofts, parking sign beside it",
+  "front": "Very tall dark brick block with setbacks near the top, a dense grid of small windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 71",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Seen at a steep angle and mostly in shadow; storeys not countable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0076",
+  "lotToday": null,
+  "bin": [
+   "1016015"
+  ],
+  "gameId": [
+   3044
+  ],
+  "address": "52 West 39th Street",
+  "name": null,
+  "built": 1939,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.1,
+  "storeys": "3 (tax record) to 4 (photograph); 18 m high",
+  "footprint": "as in the game",
+  "use": "drugstore, floors above",
+  "front": "Narrow dark brick front, 1 bay: two upper floors of three-part windows, flat top, a blank white panel over a red drugstore sign and glazed shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 76",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The tax record says 3 floors, the game 5 at 18.1 m.",
+   "1980s sign: ... Drugs."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0078",
+  "lotToday": null,
+  "bin": [
+   "1016016"
+  ],
+  "gameId": [
+   2162
+  ],
+  "address": "54 West 39th Street",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 62.2,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Tall narrow tower of tan and gray masonry with continuous piers and dark windows with spandrels, setbacks at the top; dark side wall.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 78",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give alterations in 1987 and 2012.",
+   "Rows counted roughly; 16 is the record's number."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0080",
+  "lotToday": null,
+  "bin": [
+   "1016017"
+  ],
+  "gameId": [
+   1057
+  ],
+  "address": "56 West 39th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.8,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "lofts, shop below",
+  "front": "Loft front, 1 broad bay between two light masonry piers: four upper floors of wide multi-pane windows with patterned spandrels; white sign over the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0080.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 80",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-0081",
+  "lotToday": null,
+  "bin": [
+   "1016018"
+  ],
+  "gameId": [
+   4101
+  ],
+  "address": "58 West 39th Street",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2020,
+  "heightM": 18,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1016018",
+    "areaM2": 323,
+    "outline": [
+     [
+      -260.9,
+      -1298.1
+     ],
+     [
+      -260.8,
+      -1271.5
+     ],
+     [
+      -270.1,
+      -1271.5
+     ],
+     [
+      -272.9,
+      -1271.5
+     ],
+     [
+      -272.9,
+      -1276.5
+     ],
+     [
+      -273,
+      -1298.1
+     ],
+     [
+      -260.9,
+      -1298.1
+     ]
+    ]
+   }
+  ],
+  "use": "lofts, shops below",
+  "front": "Gray-green loft front with 2 wide bays between slim piers, four upper floors of large windows and a flat cornice; white and red shop signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0081.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 81",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "why": "The game has an invented 5-storey tenement. The height agrees, but this was a 5-storey loft building with wide windows between piers."
+ },
+ {
+  "lot": "1-00840-0087",
+  "lotToday": null,
+  "bin": [
+   "1016019"
+  ],
+  "gameId": [
+   3203
+  ],
+  "address": "1032-1034 Sixth Avenue, SE corner of W 39th St",
+  "name": null,
+  "built": 1914,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.5,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Dark brick and metal corner building: three upper floors of large multi-pane windows with strong band cornices between them, flat top; shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0087.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 87",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 6 floors at 20.5 m; the photograph and the tax record give 4."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-7501",
+  "lotToday": null,
+  "bin": [
+   "1016020"
+  ],
+  "gameId": [
+   265
+  ],
+  "address": "57 West 38th Street",
+  "name": null,
+  "built": 1915,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.7,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "lofts, later flats",
+  "front": "Light white masonry front with large windows, seen only in part at the left edge of the neighbor's photograph.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 12 (neighbor)",
+    "date": "c. 1982-1987",
+    "shows": "part of the lower front at the left edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own (condominium lot)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00840-7503",
+  "lotToday": null,
+  "bin": [
+   "1016011"
+  ],
+  "gameId": [
+   2679
+  ],
+  "address": "32 West 39th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 50.5,
+  "storeys": "14 (records)",
+  "footprint": "as in the game",
+  "use": "offices and lofts",
+  "front": "Tall light masonry loft block with a grid of windows, seen in part beside the neighbor's front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00840/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 840 lot 65 (neighbor)",
+    "date": "c. 1982-1987",
+    "shows": "part of the front at the right side",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own (condominium lot).",
+   "Seen only in part; the city records give it the same BIN as lot 68."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

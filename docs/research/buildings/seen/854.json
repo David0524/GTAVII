@@ -1,0 +1,32 @@
+{
+ "intro": "Metropolitan Life North Building, Madison to Park Avenue South, E 24th to E 25th St: 1 record. Mass agrees with the record.",
+ "checkedBy": "the research lead",
+ "worst": [],
+ "seen": {
+  "7501": {
+   "address": "11-25 Madison Avenue, whole block from E 24th to E 25th St",
+   "name": "Metropolitan Life North Building",
+   "storeys": "30 (tax record)",
+   "use": "offices",
+   "front": "Smooth light gray stone, no classical ornament: a large round-arched open entrance hall several storeys high cut into the corner of E 25th St, wall above in tall flat piers with recessed window strips, many setbacks, plain blocky top.",
+   "built": "1932 (tax record)",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00854/0001.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 854 lot 1",
+     "date": "c. 1982-1987",
+     "shows": "one corner from Madison Avenue, half hidden by trees, courthouse at the left",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "Rebuilt inside and changed in the 1990s (records: 1994): compare present-day pictures with care.",
+    "Only one corner seen; the other three corners and the top still need a picture."
+   ]
+  }
+ }
+}

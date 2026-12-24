@@ -1,0 +1,970 @@
+[
+ {
+  "lot": "1-00864-0025",
+  "lotToday": null,
+  "bin": [
+   "1017098"
+  ],
+  "gameId": [
+   2894
+  ],
+  "address": "185 Madison Avenue, NE corner of E 34th St",
+  "name": null,
+  "built": 1911,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 64.2,
+  "storeys": "16 (tax record; the floors cannot be counted in the dark photograph)",
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Tall narrow slab of dark masonry; the narrow face has three window bays near the top under a thin flat cornice. The lower floors are in shadow.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storey count, base and shop front cannot be read; the photograph is very dark.",
+   "Which face (Madison Avenue or E 34th St) is the narrow one in the picture is not certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00864-0027",
+  "lotToday": null,
+  "bin": [
+   "1017099"
+  ],
+  "gameId": [
+   1400
+  ],
+  "address": "45 East 34th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19,
+  "storeys": "5 (tax record; 4 can be counted above a truck)",
+  "footprint": "as in the game",
+  "use": "offices or showrooms, shop below",
+  "front": "Narrow dark front, mostly glass: floors divided by thin light horizontal lines, the top floor under a curved (segmental) parapet; shop sign band below. The ground floor is hidden by a truck.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Ground floor hidden.",
+   "The dark glazed front may be a later refacing: was it there in 1974?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00864-0028",
+  "lotToday": [
+   28
+  ],
+  "bin": [
+   "1017100"
+  ],
+  "gameId": [
+   3856
+  ],
+  "address": "47 East 34th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2006,
+  "heightM": 9.1,
+  "storeys": "3",
+  "footprint": [
+   {
+    "bin": "1017100",
+    "areaM2": 187,
+    "outline": [
+     [
+      190.3,
+      -948
+     ],
+     [
+      197.9,
+      -948
+     ],
+     [
+      197.9,
+      -923.6
+     ],
+     [
+      190.2,
+      -923.6
+     ],
+     [
+      190.3,
+      -948
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Low dark building: shop front with a white sign, a dim floor above, and a plain flat gray upper wall without clear windows. A truck hides the left part.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The storeys are hard to read; the count rests partly on the demolition filing.",
+   "1980s sign: partly readable, \"...UNT / GIFT ...\"."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has one invented 6-storey tenement of 22 m over lots 28 and 29. Here stood a low building of 3 storeys (demolition filing: 3 storeys, 30 feet) with a blank gray upper wall."
+ },
+ {
+  "lot": "1-00864-0029",
+  "lotToday": [
+   28
+  ],
+  "bin": [
+   "1017101"
+  ],
+  "gameId": [
+   3856
+  ],
+  "address": "49 East 34th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2006,
+  "heightM": 18.0,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1017101",
+    "areaM2": 210,
+    "outline": [
+     [
+      197.9,
+      -948
+     ],
+     [
+      197.9,
+      -950.9
+     ],
+     [
+      205.5,
+      -950.9
+     ],
+     [
+      205.7,
+      -923.6
+     ],
+     [
+      197.9,
+      -923.6
+     ],
+     [
+      197.9,
+      -948
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Cream masonry, 3 bays: three upper floors of rectangular windows with small round or swag ornaments under the top-floor sills, a plain flat cornice; below a tall dark two-storey base with three windows on the second floor and the shop under them.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The footprint record gives 9.1 m for this lot (gone 2006), but the 1980s photograph captioned lot 29 shows 5 storeys, a little taller than No. 51 (17.4 m). 18 m here is scaled from the photograph.",
+   "The filing for the demolition of 49 East 34th Street gives no storeys or height."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has one invented 6-storey tenement of 22 m over lots 28 and 29. The photograph shows a 5-storey cream building with 3 bays over a dark two-storey shop base."
+ },
+ {
+  "lot": "1-00864-0030",
+  "lotToday": null,
+  "bin": [
+   "1017102"
+  ],
+  "gameId": [
+   1516
+  ],
+  "address": "51 East 34th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Gray-tan masonry, 3 bays of single double-hung windows on three upper floors between flat vertical piers, two small vents in the plain parapet; a band above the second floor; shop front below, partly behind a tree, with a white dome-shaped awning at the right.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 30",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Second floor and shop front are mostly behind the tree."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00864-0031",
+  "lotToday": null,
+  "bin": [
+   "1017103"
+  ],
+  "gameId": [
+   1705
+  ],
+  "address": "53 East 34th Street",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.4,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Gray masonry or render: three upper floors each with a group of 3 windows separated by broad short piers, a sill course under each row, flat parapet without cornice; second floor a dark band of glass, shop front and doorway below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 31",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00864-0032",
+  "lotToday": null,
+  "bin": [
+   "1017104"
+  ],
+  "gameId": [
+   3079
+  ],
+  "address": "55 East 34th Street",
+  "name": null,
+  "built": 1951,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 29.8,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Mid-century office block: five upper floors of continuous ribbon windows with thin light mullions, alternating with plain light spandrel bands, under a dark flat fascia; dark ground floor with a canopy band over the shops.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The footprint record gives 29.8 m and the game 10 storeys, against 6 in the photograph and tax record. A roof bulkhead at the left does not explain the difference.",
+   "Altered 1989 by the tax record: the photograph is assumed to be earlier."
+  ],
+  "verdict": "wrong front",
+  "why": "The photograph shows 6 storeys (the tax record also says 6); the game has a 10-storey, 29.8 m building. The front is ribbon windows and light bands."
+ },
+ {
+  "lot": "1-00864-0035",
+  "lotToday": null,
+  "bin": [
+   "1017105"
+  ],
+  "gameId": [
+   2072
+  ],
+  "address": "10 Park Avenue, NW corner of E 34th St",
+  "name": null,
+  "built": 1932,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 92.6,
+  "storeys": "26 (record; about that many in the photograph, the setbacks hide an exact count)",
+  "footprint": "as in the game",
+  "use": "apartments, shops below",
+  "front": "Tan brick Art Deco tower with piers running up the whole shaft, wide multi-pane casement windows alternating with narrow single ones, a light stone base of about 3 storeys with stepped pier tops, and many small setbacks at the top with planting on the roofs; white canopies at the Park Avenue entrance.",
+  "sides": "E 34th St front in shadow, same brick and windows.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: pharmacy in the E 34th St front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00864-0041",
+  "lotToday": null,
+  "bin": [
+   "1017106"
+  ],
+  "gameId": [
+   904
+  ],
+  "address": "16 Park Avenue, SW corner of E 35th St",
+  "name": null,
+  "built": 1924,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.6,
+  "storeys": "16 (tax record; 15 or 16 counted)",
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "Brown brick shaft with single and paired windows in about 5 columns on Park Avenue, a white stone base of two storeys under a floor of framed windows, and a shaped gable parapet over a top group of 3 windows with a small ledge below.",
+  "sides": "E 35th St face in shadow, brick with regular windows.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 41",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 12 floors in the same 49.6 m: the photograph shows about 16."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00864-0047",
+  "lotToday": [
+   47
+  ],
+  "bin": [
+   "1017107"
+  ],
+  "gameId": [
+   4092,
+   4093
+  ],
+  "address": "40 East 35th Street",
+  "name": null,
+  "built": 1947,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2025,
+  "heightM": 15.8,
+  "storeys": null,
+  "footprint": [
+   {
+    "bin": "1017107",
+    "areaM2": 642,
+    "outline": [
+     [
+      249.2,
+      -984
+     ],
+     [
+      249.3,
+      -975.3
+     ],
+     [
+      249.3,
+      -971.6
+     ],
+     [
+      249.4,
+      -961.7
+     ],
+     [
+      244.1,
+      -961.7
+     ],
+     [
+      244.1,
+      -956.7
+     ],
+     [
+      239.9,
+      -956.7
+     ],
+     [
+      221.3,
+      -956.7
+     ],
+     [
+      221.3,
+      -963
+     ],
+     [
+      221.3,
+      -968.1
+     ],
+     [
+      221.2,
+      -982.3
+     ],
+     [
+      227.7,
+      -982.3
+     ],
+     [
+      227.7,
+      -977.2
+     ],
+     [
+      239.2,
+      -977.2
+     ],
+     [
+      240.1,
+      -977.2
+     ],
+     [
+      240.1,
+      -983.9
+     ],
+     [
+      240.1,
+      -983.9
+     ],
+     [
+      241,
+      -983.9
+     ],
+     [
+      249.2,
+      -984
+     ]
+    ]
+   }
+  ],
+  "use": "not known (institution or apartments)",
+  "front": "Long, low dark red brick building: a row of tall windows high up, mostly plain wall below, a light set-back structure on the roof; trees along the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 47",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys cannot be counted behind the trees.",
+   "The caption is cut off (\"...0 East 35\"); it is taken to show this building, the largest on the old lot.",
+   "Demolished 2025."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 13-storey loft of 47 m. Here stood a low dark red brick building, 15.8 m by the city record."
+ },
+ {
+  "lot": "1-00864-0047",
+  "lotToday": [
+   47
+  ],
+  "bin": [
+   "1017111"
+  ],
+  "gameId": [
+   4090
+  ],
+  "address": "East 35th Street, south side, westmost of four narrow houses (number not in the records)",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2025,
+  "heightM": 16.8,
+  "storeys": null,
+  "footprint": [
+   {
+    "bin": "1017111",
+    "areaM2": 129,
+    "outline": [
+     [
+      200.6,
+      -981.2
+     ],
+     [
+      200.6,
+      -974.1
+     ],
+     [
+      200.7,
+      -963
+     ],
+     [
+      200.7,
+      -961.1
+     ],
+     [
+      194.2,
+      -961.1
+     ],
+     [
+      194.2,
+      -974.4
+     ],
+     [
+      194.1,
+      -981.2
+     ],
+     [
+      200.6,
+      -981.2
+     ]
+    ]
+   }
+  ],
+  "use": "house",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No readable photograph: the lot 47 picture shows these houses at most as a dark mass at its right edge.",
+   "Storeys not known. Demolished 2025."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings here (tenements of 4 and 5 storeys, or a 13-storey loft). The record shows a narrow house of about 17 m; its front is not seen."
+ },
+ {
+  "lot": "1-00864-0047",
+  "lotToday": [
+   47
+  ],
+  "bin": [
+   "1017110"
+  ],
+  "gameId": [
+   4090
+  ],
+  "address": "East 35th Street, south side, second narrow house from the west (number not in the records)",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2025,
+  "heightM": 16.8,
+  "storeys": null,
+  "footprint": [
+   {
+    "bin": "1017110",
+    "areaM2": 116,
+    "outline": [
+     [
+      206.9,
+      -981.2
+     ],
+     [
+      207,
+      -973.2
+     ],
+     [
+      207,
+      -963
+     ],
+     [
+      200.7,
+      -963
+     ],
+     [
+      200.6,
+      -974.1
+     ],
+     [
+      200.6,
+      -981.2
+     ],
+     [
+      206.9,
+      -981.2
+     ]
+    ]
+   }
+  ],
+  "use": "house",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No readable photograph: the lot 47 picture shows these houses at most as a dark mass at its right edge.",
+   "Storeys not known. Demolished 2025."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings here (tenements of 4 and 5 storeys, or a 13-storey loft). The record shows a narrow house of about 17 m; its front is not seen."
+ },
+ {
+  "lot": "1-00864-0047",
+  "lotToday": [
+   47
+  ],
+  "bin": [
+   "1017109"
+  ],
+  "gameId": [
+   4091,
+   4090
+  ],
+  "address": "East 35th Street, south side, third narrow house from the west (number not in the records)",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2025,
+  "heightM": 16.8,
+  "storeys": null,
+  "footprint": [
+   {
+    "bin": "1017109",
+    "areaM2": 116,
+    "outline": [
+     [
+      213.3,
+      -981.2
+     ],
+     [
+      213.3,
+      -972.3
+     ],
+     [
+      213.4,
+      -963
+     ],
+     [
+      207,
+      -963
+     ],
+     [
+      207,
+      -973.2
+     ],
+     [
+      206.9,
+      -981.2
+     ],
+     [
+      213.3,
+      -981.2
+     ]
+    ]
+   }
+  ],
+  "use": "house",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No readable photograph: the lot 47 picture shows these houses at most as a dark mass at its right edge.",
+   "Storeys not known. Demolished 2025."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings here (tenements of 4 and 5 storeys, or a 13-storey loft). The record shows a narrow house of about 17 m; its front is not seen."
+ },
+ {
+  "lot": "1-00864-0047",
+  "lotToday": [
+   47
+  ],
+  "bin": [
+   "1017108"
+  ],
+  "gameId": [
+   4092,
+   4091
+  ],
+  "address": "East 35th Street, south side, eastmost of four narrow houses (number not in the records)",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2025,
+  "heightM": 17.7,
+  "storeys": null,
+  "footprint": [
+   {
+    "bin": "1017108",
+    "areaM2": 153,
+    "outline": [
+     [
+      221.2,
+      -982.3
+     ],
+     [
+      221.3,
+      -968.1
+     ],
+     [
+      221.3,
+      -963
+     ],
+     [
+      213.4,
+      -963
+     ],
+     [
+      213.3,
+      -972.3
+     ],
+     [
+      213.3,
+      -981.2
+     ],
+     [
+      213.3,
+      -982.3
+     ],
+     [
+      221.2,
+      -982.3
+     ]
+    ]
+   }
+  ],
+  "use": "house",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No readable photograph: the lot 47 picture shows these houses at most as a dark mass at its right edge.",
+   "Storeys not known. Demolished 2025."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented buildings here (tenements of 4 and 5 storeys, or a 13-storey loft). The record shows a narrow house of about 17 m; its front is not seen."
+ },
+ {
+  "lot": "1-00864-0052",
+  "lotToday": null,
+  "bin": [
+   "1017112"
+  ],
+  "gameId": [
+   2592
+  ],
+  "address": "24 East 35th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.6,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "row house",
+  "front": "Gray painted stone row house, 2 bays: tall arched-headed parlor windows, two floors of windows with segmental hoods above, dark bracketed cornice; rusticated ground floor with a window at left and the door at right.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 52",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "4 storeys in the photograph and in the tax record; the game has 5 in the same 17.6 m."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00864-0053",
+  "lotToday": null,
+  "bin": [
+   "1017113"
+  ],
+  "gameId": [
+   3756
+  ],
+  "address": "22 East 35th Street",
+  "name": "Collectors Club Building (former Thomas B. Clarke house)",
+  "built": "1901-1902",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 19.8,
+  "storeys": "4 seen (tax record 5)",
+  "footprint": "as in the game",
+  "use": "club house",
+  "front": "Red and gray brick neo-Georgian house: two stacked white wooden bow windows with small panes on the second and third floors, a floor of windows above them behind a small balustrade, cornice; white columns at the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00864/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 864 lot 53",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "A basement or half floor may be hidden behind the parked vehicles: 4 levels are seen, the record says 5."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00864-7501",
+  "lotToday": null,
+  "bin": [
+   "1017114"
+  ],
+  "gameId": [
+   1825
+  ],
+  "address": "20 East 35th Street, SE corner of E 35th St and Madison Avenue",
+  "name": null,
+  "built": 1938,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 56.4,
+  "storeys": "15 (tax record)",
+  "footprint": "as in the game",
+  "use": "apartments (condominium today)",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph: condominium lot, and no old lot number is known."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00864-7502",
+  "lotToday": null,
+  "bin": [
+   "1087934",
+   "1017097",
+   "1088121"
+  ],
+  "gameId": [
+   3455,
+   4369,
+   4374,
+   4373
+  ],
+  "address": "355-371 Fifth Avenue (Fifth to Madison Avenue, E 34th to E 35th St)",
+  "name": "B. Altman & Co. Department Store",
+  "built": "1905-1913",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 68.3,
+  "storeys": "13 (record)",
+  "footprint": "as in the game",
+  "use": "department store",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s photograph. Landmark record: Italian Renaissance palazzo in limestone and cast stone, by Trowbridge & Livingston; compare with other photographs."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

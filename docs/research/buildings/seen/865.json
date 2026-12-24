@@ -1,0 +1,208 @@
+{
+ "intro": "Fifth Avenue to Park Avenue, E 35th to E 36th St: 18 records of what stood there in 1974, all seen in 1980s photographs, so nothing is better than C. **One is a wrong building in the game** (1-3 East 35th St); the game also has an invented house (id 47) where 7 East 35th St (1979) stands now, and what stood there in 1974 is not in the records.",
+ "checkedBy": "helper",
+ "worst": [
+  0
+ ],
+ "seen": {
+  "0": {
+   "address": "1-3 East 35th Street",
+   "storeys": 5,
+   "use": "loft or commercial building, ground floor behind a tree",
+   "front": "Gray masonry frame front: broad piers and flat spandrel bands around wide, deep dark window openings, under a plain projecting cornice.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00865/0005.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 865 lot 5",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has an invented 14-storey loft of 50 m. Here stood a building of 5 storeys (demolition filing: 5 storeys, 55 feet) with a gray masonry front of wide openings.",
+   "heightM": 16.8,
+   "open": [
+    "The records list it as lot 0 (BIN 1017120) and give no height; 16.8 m is the 55 feet of the demolition filing for lot 5. The photograph is captioned lot 5.",
+    "The record BIN is shared with the 2005 tower at 1 East 35th Street.",
+    "The lower floors are partly behind a tree; the number of bays cannot be counted for certain."
+   ]
+  },
+  "1": {
+   "address": "373 Fifth Avenue, NE corner of E 35th St",
+   "storeys": 8,
+   "use": "offices, shop below",
+   "front": "Light masonry and dark glass: the narrow Fifth Avenue face is one wide dark window strip between two light piers, the long E 35th St face has rows of windows; a top storey under a deep dark cornice, and a two-storey base with shops.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The record gives 8 storeys; a 9th was added by a 2005 filing, after the photograph.",
+    "1980s signs on the shop fronts are not readable."
+   ]
+  },
+  "2": {
+   "address": "375 Fifth Avenue",
+   "storeys": 6,
+   "use": "offices or showrooms, shops below",
+   "front": "One wide bay of dark metal-framed windows and dark spandrels between narrow light piers, a top floor of a row of small windows under a dark cornice; shop signs over the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: partly readable, \"...EX\"."
+   ]
+  },
+  "3": {
+   "address": "377 Fifth Avenue",
+   "storeys": 6,
+   "use": "offices or showrooms, shops below",
+   "front": "Cream masonry, 3 bays (narrow, wide, narrow) with many-pane metal windows on five upper floors, a small pediment over the top middle window and two small finials on the parapet; shop fronts and signs below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign over the shop: not readable."
+   ]
+  },
+  "4": {
+   "address": "379 Fifth Avenue",
+   "storeys": "5 (3 floors of windows over a two-level base; tax record 4)",
+   "use": "shop, floors above",
+   "front": "Cream masonry front of 2 wide bays: three upper floors of wide metal windows with plain light spandrel panels; over the shop a large open steel gable frame of crisscross members with a small dark pitched roof under it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The level behind the steel gable frame shows no windows, so the count of 5 rests on the floor heights.",
+    "Was the gable frame there in 1974?"
+   ]
+  },
+  "14": {
+   "address": "200 Madison Avenue, west side, E 35th to E 36th St",
+   "storeys": "26 (record; the floors of the tower cannot all be counted)",
+   "use": "offices, shops below",
+   "front": "Red brick lower wing with single windows in regular rows, stone trim and a cornice band near its top, over a dark shop base with a long sign band; behind and above it a tan brick tower with setbacks.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s shop sign in the base: not readable.",
+    "The other street fronts are not seen."
+   ]
+  },
+  "18": {
+   "address": "209 Madison Avenue",
+   "storeys": 5,
+   "use": "church rectory",
+   "front": "Dark red brick neo-Jacobean house with light stone quoins and window surrounds: wide mullioned windows, a stone cornice and parapet, one steep gabled dormer with a finial in the middle; entrance at the bottom.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Church of the Incarnation Rectory",
+   "built": "1905-1906",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "19": {
+   "address": "205-207 Madison Avenue, NE corner of E 35th St",
+   "storeys": "1 tall storey (church), with a tower",
+   "use": "church",
+   "front": "Dark brownstone Gothic Revival church: a steep gable with a large pointed window toward Madison Avenue, a square tower at the corner with a spire cut off by the picture, and a long side wall on E 35th St with a row of windows under a sloping roof; low planting behind a fence.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Church of the Incarnation",
+   "built": "1864, altered 1882",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The top of the spire is outside the photograph."
+   ]
+  },
+  "24": {
+   "address": "35 East 35th Street",
+   "storeys": "13 (record; the floors cannot be counted for certain)",
+   "use": "apartments",
+   "front": "Dark brick postwar apartment block with regular rows of windows, rows of small projecting balconies and several setbacks toward the top; base behind a street tree.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "32": {
+   "address": "20 Park Avenue, NW corner of E 35th St",
+   "storeys": "20 (record; about that many in the photograph)",
+   "use": "apartments",
+   "front": "Cream-tan brick tower with many small windows in regular rows, horizontal band courses above the lower floors, a ledge near the top and a narrow setback crown; side face in shadow.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "40": {
+   "address": "30 Park Avenue, SW corner of E 36th St",
+   "storeys": "20 (record; about that many in the photograph)",
+   "use": "apartments",
+   "front": "Light tan brick postwar apartment block: continuous rows of windows, some grouped wide at the corner, with stepped setbacks at the top; low base with a canopy at the entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "42": {
+   "address": "28 East 36th Street",
+   "storeys": "12 (record; about 11 or 12 seen)",
+   "use": "apartments",
+   "front": "Dark brick postwar apartment block with rows of windows, corner windows and setbacks at the top; a low light wall and planting at the sidewalk.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "53": {
+   "address": "213 Madison Avenue, SE corner of E 36th St",
+   "storeys": "10",
+   "use": "apartments",
+   "front": "Plain dark brick block with regular rows of single and grouped windows, flat roofline, over a light stone ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The pale tower behind with balconies is the 1985 building next door."
+   ]
+  },
+  "67": {
+   "address": "8 East 36th Street",
+   "storeys": 5,
+   "use": "offices or showrooms, shop below",
+   "front": "White masonry, 3 bays (narrow, wide, narrow) on three upper floors, a plain parapet with a small carved ornament; below a two-storey dark glazed front in a metal frame with the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: partly readable, ends \"...ANCE\"."
+   ]
+  },
+  "68": {
+   "address": "6 East 36th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Painted light row house, 3 bays on three upper floors with dark projecting window hoods, under a deep dark cornice; a white two-storey shop front with its own cornice and wide second-floor windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "69": {
+   "address": "4 East 36th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Tan-painted brick row house, 3 bays on three upper floors with plain window frames, under a deep dark cornice; a light two-storey base with a blue canopy over the entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "71": {
+   "address": "385 Fifth Avenue, SE corner of E 36th St",
+   "storeys": "15 (record; about that many seen)",
+   "use": "offices, shops below",
+   "front": "Gray-tan brick loft tower with a regular grid of windows on both faces, a stone base of about three storeys under a ledge, a cornice line high up and a stepped-back top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "73": {
+   "address": "381-383 Fifth Avenue",
+   "storeys": 6,
+   "use": "offices or showrooms, shops below",
+   "front": "Cream stone Beaux-Arts front: two tall arches, each holding three floors of bowed dark metal windows, between banded piers; above them a floor of small windows in two groups under a dark cornice; a dark two-storey shop base with signs.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The record has two buildings (BIN 1080793 and 1080792) on this lot; the photograph shows one front with two equal bays.",
+    "1980s sign: partly readable, \"CHARLES ...\"."
+   ]
+  }
+ }
+}

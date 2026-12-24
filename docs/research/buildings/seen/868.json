@@ -1,0 +1,267 @@
+{
+ "intro": "Fifth Avenue to Park Avenue, E 38th to E 39th St: 24 records of what stood there in 1974, 22 of them seen in 1980s photographs. **One building is missing from the game (the corner of Fifth and E 38th) and one is a wrong building (14 East 39th)**; nothing is better than C.",
+ "checkedBy": "helper",
+ "worst": [
+  0,
+  65,
+  51
+ ],
+ "seen": {
+  "0": {
+   "address": "425-429 Fifth Avenue, NE corner of E 38th St",
+   "storeys": 3,
+   "use": "shops and offices",
+   "front": "Low white corner building: on Fifth Avenue thin vertical white fins run up past two upper floors of 7 windows each to a flat plain parapet; the E 38th St side is a plain white wall with rows of small windows; a continuous band of shop signs and awnings at the street.",
+   "confidence": "C",
+   "verdict": "missing",
+   "heightM": 10.7,
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00868/0001.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 868 lot 1",
+     "date": "c. 1982-1987",
+     "shows": "corner view, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has nothing here. A white 3-storey corner building with shops stood here (demolition filing of 2000: 3 storeys, 35 feet).",
+   "open": [
+    "The records list it as lot 0 (BIN 1085975) without a height; 10.7 m is the 35 feet of the demolition filing for lot 1. The BIN is shared with the 2003 tower.",
+    "1980s signs: several small shops, one reads \"Afshin\" or similar."
+   ]
+  },
+  "5": {
+   "address": "431 Fifth Avenue",
+   "storeys": 6,
+   "use": "offices or showrooms, shop below",
+   "front": "Narrow front in a light stone frame: one wide bay of dark metal-framed bowed windows with dark spandrels on five floors, under a dark bracketed cornice; shop at the street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "8": {
+   "address": "5 East 38th Street",
+   "storeys": "12 (record; about 12 seen)",
+   "use": "offices, shops below",
+   "front": "Light masonry loft building: a base of large windows, a shaft of closely spaced paired windows with thin piers, horizontal cornice bands; shop signs at the street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "10": {
+   "address": "7 East 38th Street",
+   "storeys": "12 (record; about 12 seen)",
+   "use": "offices, shops below",
+   "front": "Light masonry loft building: a tall base of large windows between piers over the shop front, a band floor above it, then a shaft of small windows in vertical rows running to a flat top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "12": {
+   "address": "9 East 38th Street",
+   "storeys": "12 (record; about 12 seen)",
+   "use": "offices",
+   "front": "Light masonry loft building: a two-storey base of wide windows, a ledge, then vertical rows of small windows between continuous piers to the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Which of the buildings in the photograph is lot 12 is judged from the centre of the picture.",
+    "Altered 1986 and 2015 by the tax record; demolished 2016."
+   ]
+  },
+  "16": {
+   "address": "260 Madison Avenue, west side, E 38th to E 39th St",
+   "storeys": "22 (record; about that many in the photograph)",
+   "use": "offices, shops below",
+   "front": "Postwar office block: one face a dark glass curtain wall with thin light mullions, the other white with ribbon windows; a setback top; shop fronts at the street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Altered 2015: the 1980s front may not be the present one.",
+    "Which face is on Madison Avenue is not certain."
+   ]
+  },
+  "25": {
+   "address": "261 Madison Avenue, east side, E 38th to E 39th St",
+   "storeys": "27 (record; the floors of the tower cannot all be counted)",
+   "use": "offices, shops below",
+   "front": "Postwar office building of light brick bands and ribbon windows, stepped back in several setbacks, with a tall slab tower of closely spaced windows rising from it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Altered 2013 by the tax record."
+   ]
+  },
+  "27": {
+   "address": "25 East 38th Street",
+   "storeys": 4,
+   "use": "house or offices",
+   "front": "White painted house front, 3 bays: a ground floor of three tall windows and two or three upper floors of double-hung windows (4 levels in all), plain flat parapet; shrubs and a low fence in front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 5 storeys in the same 17.5 m."
+   ]
+  },
+  "28": {
+   "address": "27-29 East 38th Street",
+   "storeys": 5,
+   "use": "apartments, shop or restaurant below",
+   "front": "Tan-gray brick, 4 bays of double-hung windows on four upper floors with a band course above the second floor, flat parapet; white awnings over the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "30": {
+   "address": "31 East 38th Street",
+   "storeys": "5 (tax record 4)",
+   "use": "house",
+   "front": "Light stone and brick Second Empire row house, 3 bays: a mansard with three dormers over a deep bracketed cornice, windows with pediments, a high stoop to a columned doorway and a bay window beside it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Counted: basement, parlor floor, two floors above and the mansard."
+   ]
+  },
+  "31": {
+   "address": "33 East 38th Street",
+   "storeys": "5 (tax record 4)",
+   "use": "apartments",
+   "front": "Narrow brown brick front with light horizontal stripes, 2 bays of casement windows, a small balcony railing on one floor, flat top; door and windows at the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 6 storeys in the same 18.9 m; the photograph shows 5 levels."
+   ]
+  },
+  "36": {
+   "address": "70 Park Avenue, NW corner of E 38th St",
+   "storeys": "15 (record; about that many seen)",
+   "use": "hotel",
+   "front": "White-gray corner building: a rusticated stone base of about three storeys under a ledge, a plain brick shaft of regular single windows, a decorated top floor and cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "47": {
+   "address": "34 East 39th Street",
+   "storeys": 5,
+   "use": "offices or club",
+   "front": "Plain tan-gray brick house, 2 bays of double-hung windows on three upper floors under a small dark cornice, a tall wide second-floor window; dark ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "48": {
+   "address": "32 East 39th Street",
+   "storeys": 5,
+   "use": "house or offices",
+   "front": "Red brick front with light stone quoins and keystones, 2 bays: round-headed windows on the third level, square ones above, a top floor of plain brown brick; a columned doorway with pediment and an iron balcony.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "49": {
+   "address": "30 East 39th Street",
+   "storeys": "6 (tax record)",
+   "use": "apartments",
+   "front": "Plain brown brick, 2 bays of wide multi-pane windows with air conditioners under them, six levels, flat parapet.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 5 storeys in the same 19 m."
+   ]
+  },
+  "50": {
+   "address": "28 East 39th Street",
+   "storeys": "4 above a basement (tax record 4)",
+   "use": "house",
+   "front": "Gray painted brick row house, 3 bays of double-hung windows on three upper floors, two tall windows and an arched doorway at the parlor floor, reached by a high stoop; plain flat top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "51": {
+   "address": "24-26 East 39th Street",
+   "storeys": "4 seen above parked vehicles (record 6)",
+   "use": "club house",
+   "front": "Two joined row houses: the left of red brick, the right darker, each with rows of 3 windows, a bracketed cornice along the top, an iron balcony over the tall second-floor windows, an arched doorway.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Williams College Alumni Club (name in the records)",
+   "open": [
+    "The record gives 25 m and the game 6 storeys; the photograph shows 4 floors and perhaps a hidden basement."
+   ]
+  },
+  "65": {
+   "address": "14 East 39th Street",
+   "storeys": 3,
+   "use": "shops, floors above",
+   "front": "Narrow light stone front, 3 storeys: three windows on the top floor under a heavy cornice with a parapet, small panels below them, one wide metal show window on the second floor, a shop with a sign band at the street.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "gameIds": [
+    2623
+   ],
+   "why": "The game has an invented 7-storey loft of 26 m over this lot and the one beside it. Here stood a 3-storey front (demolition filing of 2016: 3 storeys, 33 feet).",
+   "open": [
+    "The city record gives 13.1 m, the demolition filing 33 feet (10 m).",
+    "What stood in 1974 on the rest of the invented building (today 16 East 39th Street, lot 64) is not in the records.",
+    "1980s sign: a vertical sign on the neighbor at the left, not readable for certain."
+   ]
+  },
+  "70": {
+   "address": "4 East 39th Street",
+   "storeys": 5,
+   "use": "offices, garage or entrance below",
+   "front": "White front: three floors of 4 closely set windows each under an ornate top frieze, over a tall base with a wide pointed-arch opening, a canopy and a dark entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "72": {
+   "address": "437 Fifth Avenue, SE corner of E 39th St",
+   "storeys": 11,
+   "use": "offices, shops below",
+   "front": "Corner loft building: a two-storey rusticated light stone base with striped awnings over arched shop windows, a dark brick shaft with paired windows in the middle of the Fifth Avenue face and single ones at the sides, an ornate top with cornices.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "74": {
+   "address": "435 Fifth Avenue",
+   "storeys": 7,
+   "use": "offices or showrooms, shop below",
+   "front": "Narrow white stone front: one wide bay of four stacked bowed windows in dark metal, a dark mansard with an arched dormer on top, a dark red awning over the shop.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "75": {
+   "address": "433 Fifth Avenue",
+   "storeys": 6,
+   "use": "offices or showrooms, shop below",
+   "front": "Cream stone front, 3 bays: three tall round-arched windows over the shop base, two floors of square windows with a small middle balcony, a carved band, a top floor of 3 small windows under a cornice and a low set-back attic.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign over the shop: script lettering, not readable."
+   ]
+  },
+  "7501": {
+   "address": "35 East 38th Street",
+   "storeys": "13 (record)",
+   "use": "apartments (condominium today)",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph: condominium lot."
+   ]
+  },
+  "7502": {
+   "address": "80 Park Avenue, SW corner of E 39th St",
+   "storeys": "20 (record)",
+   "use": "apartments (condominium today)",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph: condominium lot."
+   ]
+  }
+ }
+}

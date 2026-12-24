@@ -1,0 +1,735 @@
+[
+ {
+  "lot": "1-00866-0001",
+  "lotToday": null,
+  "bin": [
+   "1017175"
+  ],
+  "gameId": [
+   2101
+  ],
+  "address": "389 Fifth Avenue, NE corner of E 36th St",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 53.2,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Loft tower on a corner: a light stone base of three storeys under two ledges, a dark brown brick shaft with a regular grid of windows on both faces, a lighter top with a cornice and a small stepped crown at the corner; shops at the street.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0003",
+  "lotToday": null,
+  "bin": [
+   "1017176"
+  ],
+  "gameId": [
+   71
+  ],
+  "address": "391 Fifth Avenue",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 43.2,
+  "storeys": "7 counted (tax record 8)",
+  "footprint": "as in the game",
+  "use": "offices or showrooms, shop below",
+  "front": "Cream stone front of 3 bays: a top floor of small windows under a fine toothed cornice, three floors of tall windows standing on an iron balcony, a floor with two small niches, and a dark two-storey shop base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 3",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 11 floors in 43.2 m; the photograph shows about 7 tall floors. Check the height against another picture."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0009",
+  "lotToday": null,
+  "bin": [
+   "1017177"
+  ],
+  "gameId": [
+   1566
+  ],
+  "address": "9 East 36th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.8,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "not known",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "The photograph captioned lot 9 looks up the street at tall buildings; the 5-storey building cannot be picked out with certainty.",
+   "5 storeys is from the tax record."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0013",
+  "lotToday": null,
+  "bin": [
+   "1017179"
+  ],
+  "gameId": [
+   2692
+  ],
+  "address": "13-17 East 36th Street",
+  "name": null,
+  "built": 1940,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 24.1,
+  "storeys": 1,
+  "footprint": "as in the game",
+  "use": "restaurant and perfume shop",
+  "front": "One-storey front: a restaurant with a red and white fascia, a dark name band, a small striped canopy over the door and a window each side; to its right a narrow shop with a red sign and striped awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 13",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The caption contradicts the records: they give 8 storeys and 24.1 m (built 1940, altered 1987). Perhaps the upper floors were added in 1987, after the photograph, or stand set back out of the picture.",
+   "1980s signs: \"BIENVENUE\" restaurant; \"DISCOUNT PERFUME / SCENTIQUE\"."
+  ],
+  "verdict": "wrong front",
+  "why": "The 1980s photograph shows a one-storey restaurant and shop on the street; the game has 6 floors, 24 m, here."
+ },
+ {
+  "lot": "1-00866-0016",
+  "lotToday": null,
+  "bin": [
+   "1017180"
+  ],
+  "gameId": [],
+  "address": "218 Madison Avenue, NW corner of E 36th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2025,
+  "heightM": 20.1,
+  "storeys": 4,
+  "footprint": [
+   {
+    "bin": "1017180",
+    "areaM2": 317,
+    "outline": [
+     [
+      95.5,
+      -1092
+     ],
+     [
+      120.2,
+      -1092.1
+     ],
+     [
+      120.3,
+      -1081
+     ],
+     [
+      120.3,
+      -1080.7
+     ],
+     [
+      104.2,
+      -1080.7
+     ],
+     [
+      93.6,
+      -1080.7
+     ],
+     [
+      92.3,
+      -1080.7
+     ],
+     [
+      92.3,
+      -1083.4
+     ],
+     [
+      92.3,
+      -1092
+     ],
+     [
+      95.5,
+      -1092
+     ]
+    ]
+   }
+  ],
+  "use": "house with shops in the ground storey",
+  "front": "Light gray painted brick house with a dark bracketed cornice: three upper floors of double-hung windows with stone sills, 4 bays on the Madison Avenue face and a longer side face on E 36th St; a tall ground storey with shop windows framed in dark red-brown.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"Valeche\".",
+   "Which face is on Madison Avenue is judged from the buildings behind."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing on this lot. A 4-storey gray house with shops stood here (demolished 2025)."
+ },
+ {
+  "lot": "1-00866-0025",
+  "lotToday": null,
+  "bin": [
+   "1017181"
+  ],
+  "gameId": [
+   1160
+  ],
+  "address": "219-27 Madison Avenue, NE corner of E 36th St",
+  "name": "Pierpont Morgan Library and Annex",
+  "built": "1903-1906, annex 1927-1928",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 14.1,
+  "storeys": null,
+  "footprint": "as in the game",
+  "use": "library and museum",
+  "front": "Pale marble or limestone building of two tall storeys: mostly blank walls with shallow panels and two rows of small plain windows, a strong cornice and low parapet; a canopy at an entrance, trees and an iron fence along the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The 1906 library to the east is not in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0025",
+  "lotToday": null,
+  "bin": [
+   "1088659"
+  ],
+  "gameId": [
+   1796
+  ],
+  "address": "225 Madison Avenue (small structure of the Morgan Library)",
+  "name": "Pierpont Morgan Library",
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 3.7,
+  "storeys": 1,
+  "footprint": "as in the game",
+  "use": "library",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "A 22 m2 structure 3.7 m high in the records; not identified in the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0035",
+  "lotToday": null,
+  "bin": [
+   "1017182"
+  ],
+  "gameId": [
+   3121
+  ],
+  "address": "40 Park Avenue, NW corner of E 36th St",
+  "name": null,
+  "built": 1950,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 55.2,
+  "storeys": "19 (record; about that many in the photograph)",
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "Cream brick postwar apartment tower with long projecting balconies in stacked rows and small windows between them, stepped setbacks to a narrow top; low base with an entrance on Park Avenue.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0039",
+  "lotToday": null,
+  "bin": [
+   "1017183"
+  ],
+  "gameId": [
+   1985
+  ],
+  "address": "46 Park Avenue",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 16.1,
+  "storeys": "4 seen above the sidewalk (tax record 5)",
+  "footprint": "as in the game",
+  "use": "house or offices",
+  "front": "Narrow white stone front, 3 bays: a ground floor with door and two windows, a tall second floor with three framed windows, two floors of small windows above with carved bands between, and a flat cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 39",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "A basement may be hidden behind the parked cars."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0042",
+  "lotToday": null,
+  "bin": [
+   "1017184"
+  ],
+  "gameId": [
+   2719
+  ],
+  "address": "38 East 37th Street (48 Park Avenue), SW corner of E 37th St",
+  "name": "Union League Club",
+  "built": "1929-1931",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 52.3,
+  "storeys": "12 (record; about 9 rows of windows, some very tall)",
+  "footprint": "as in the game",
+  "use": "club house",
+  "front": "Red brick with light stone trim: a rusticated stone ground floor, round-headed and very tall windows in the middle floors, several stone cornice bands, a loggia-like floor of windows between stone piers near the top, stone corner strips.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0058",
+  "lotToday": null,
+  "bin": [
+   "1017186"
+  ],
+  "gameId": [
+   3362
+  ],
+  "address": "229-31 Madison Avenue, SE corner of E 37th St",
+  "name": "Phelps Stokes - J.P. Morgan Jr. House",
+  "built": "1852-1853, altered 1888",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 23.6,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "house, later church offices or museum",
+  "front": "Large freestanding brownstone house, seen only as a dark mass: a roofline with curved pediments or dormers, a few windows; trees in front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is too dark to count storeys or bays; 5 is from the record."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0064",
+  "lotToday": null,
+  "bin": [
+   "1017187"
+  ],
+  "gameId": [
+   2099
+  ],
+  "address": "220-30 Madison Avenue, SW corner of E 37th St",
+  "name": null,
+  "built": 1941,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.9,
+  "storeys": "15 (record; about 14 or 15 seen)",
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "Red-brown brick apartment block with a dense grid of white-framed windows and many air conditioners, a light stone two-storey base under a band, further light band courses high up, small setbacks at the top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 64",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0067",
+  "lotToday": null,
+  "bin": [
+   "1017188"
+  ],
+  "gameId": [
+   2256
+  ],
+  "address": "12-14 East 37th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 19.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "not known",
+  "front": "Gray brick building with a black fire escape: three upper floors of windows, 5 or 6 bays, plain parapet stepped once; below, a white painted storey with a row of 4 square windows; the ground floor is hidden by a truck.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 67",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "It is not certain that the white lower storey belongs to the same building."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-0071",
+  "lotToday": null,
+  "bin": [
+   "1017189"
+  ],
+  "gameId": [
+   4102
+  ],
+  "address": "6-8 East 37th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 19.8,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1017189",
+    "areaM2": 478,
+    "outline": [
+     [
+      55,
+      -1139.6
+     ],
+     [
+      55,
+      -1124.8
+     ],
+     [
+      55.1,
+      -1110.8
+     ],
+     [
+      54.4,
+      -1110.8
+     ],
+     [
+      54.5,
+      -1106.4
+     ],
+     [
+      44.7,
+      -1106.4
+     ],
+     [
+      44.7,
+      -1110.8
+     ],
+     [
+      44.7,
+      -1113.5
+     ],
+     [
+      39.5,
+      -1113.5
+     ],
+     [
+      39.5,
+      -1123.6
+     ],
+     [
+      39.4,
+      -1139.6
+     ],
+     [
+      55,
+      -1139.6
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Plain cream painted front with four upper floors of evenly spaced double-hung windows, at least 6 to a floor, flat parapet; shop windows and awnings on the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 71",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Demolished 2008."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 14-storey loft of 50 m. Here stood a plain cream building of 5 storeys (demolition filing: 5 storeys, 50 feet) with shops."
+ },
+ {
+  "lot": "1-00866-0076",
+  "lotToday": null,
+  "bin": [
+   "1017190"
+  ],
+  "gameId": [
+   2223
+  ],
+  "address": "397-409 Fifth Avenue, SE corner of E 37th St",
+  "name": "Former Tiffany & Company Building",
+  "built": "1903-1906",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 42.7,
+  "storeys": "8.5 (tax record); three two-storey tiers of columns are seen",
+  "footprint": "as in the game",
+  "use": "offices and shops",
+  "front": "White marble palazzo, darkened: three stacked tiers of paired columns and pilasters, each two floors high, the upper two tiers with tall round-headed windows, a heavy cornice over each tier and a deep main cornice; 5 arched bays on one face and about 7 on the other.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00866/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 866 lot 76",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 11 floors in 42.7 m; the photograph shows fewer, very tall ones.",
+   "The photograph cuts off the ground floor."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-7501",
+  "lotToday": null,
+  "bin": [
+   "1017178"
+  ],
+  "gameId": [
+   2113
+  ],
+  "address": "11 East 36th Street",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.4,
+  "storeys": "12 (tax record)",
+  "footprint": "as in the game",
+  "use": "apartments (condominium today)",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of its own (condominium lot).",
+   "Altered 2006 by the tax record."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00866-7502",
+  "lotToday": null,
+  "bin": [
+   "1017185"
+  ],
+  "gameId": [
+   1960
+  ],
+  "address": "30 East 37th Street",
+  "name": null,
+  "built": 1952,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 37.2,
+  "storeys": "12 (tax record)",
+  "footprint": "as in the game",
+  "use": "apartments (condominium today)",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph: condominium lot, old lot number not known."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

@@ -1,0 +1,315 @@
+{
+ "intro": "Sixth Avenue to Broadway and Fifth Avenue, W 25th to W 26th St: 22 entries, 21 for the buildings the records have standing (or possibly standing) in 1974 and one for the parking lot on the Sixth Avenue front. In the 1980s the Sixth Avenue front (lot 1) and Nos. 25-39 West 25th (lots 14-20) were open parking; only lot 1 has invented buildings in the game.",
+ "checkedBy": "helper",
+ "worst": [
+  1,
+  42
+ ],
+ "seen": {
+  "1": {
+   "address": "Sixth Avenue from W 25th to W 26th St (55 West 25th Street today)",
+   "storeys": 0,
+   "use": "parking lot",
+   "front": "Open parking lot along the avenue, full of cars, with a small tree; behind it the backs and blank side walls of the tall lofts to the east.",
+   "confidence": "C",
+   "verdict": "should not exist",
+   "noRecord": true,
+   "gameIds": [
+    3818,
+    3819,
+    3820
+   ],
+   "why": "The game has invented low buildings and a 4-storey tenement (up to 15.2 m) on this ground. The photograph shows an open parking lot.",
+   "open": [
+    "Open parking in the 1980s photograph. Whether it was already open in the summer of 1974 is not proven; no record of what stood here."
+   ]
+  },
+  "8": {
+   "address": "45-51 West 25th Street",
+   "storeys": "11 (records)",
+   "use": "loft building",
+   "front": "Seen mainly from the side: tall blank brick side wall with a few narrow windows, its lower half rough and patched where a neighbour once stood; the street front is in shadow at a steep angle, with a projecting cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Street front not readable: bays, windows and base unknown.",
+    "Caption reads '51 West 25'."
+   ]
+  },
+  "12": {
+   "address": "41-43 West 25th Street",
+   "storeys": "11 (records)",
+   "use": "loft building",
+   "front": "Dark masonry front with continuous piers, groups of windows and a projecting cornice; blank light brick east side wall with a few small windows, stepped where a lower neighbour stood.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys and bays cannot be counted for certain in the dark front."
+   ]
+  },
+  "17": {
+   "address": "29-33 West 25th Street (parking lot)",
+   "storeys": 1,
+   "use": "parking attendant's booth",
+   "front": "Open parking lot with marked bays; a small light booth with a flat roof stands near the street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "shows": "parking lot with booth",
+   "open": [
+    "The booth is visible in the photograph of lot 16; that it is the 18 m2 structure of the record is not certain, nor that it stood in 1974.",
+    "Lots 14, 16, 17 and 20 (25-39 West 25th) were all open parking in the 1980s photographs, and the game has no buildings there apart from this one."
+   ]
+  },
+  "22#1": {
+   "address": "13-23 West 25th Street",
+   "storeys": "3 (records); one tall nave",
+   "use": "church",
+   "front": "Gothic Revival church of dark brownstone, gable end to the street with a large round rose window above a deep pointed doorway; long west side with a row of buttresses, pointed windows and a side porch; steep pale slate roof, slim pinnacles at the corners.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080695"
+   ],
+   "name": "Trinity Chapel (Serbian Orthodox Cathedral of St. Sava)",
+   "built": "1850-1855",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "Game height 26.9 m: check the gable and roof shape.",
+    "1974 name of the church to confirm: the landmark record calls it Serbian Orthodox Cathedral of St. Sava, formerly Trinity Chapel."
+   ]
+  },
+  "22#2": {
+   "address": "13-23 West 25th Street, east of the church",
+   "storeys": "3 (records); looks like 1 tall storey under a roof",
+   "use": "parish house",
+   "front": "Small polygonal wing of light brown stone and brick with tall round-headed windows, a dark cornice and a steep pale slate roof, set back beside the church; in the photograph of No. 11 a dark Gothic gable with a small bell turret.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1080694"
+   ],
+   "name": "Parish house, Trinity Chapel complex",
+   "built": "1860",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "Which part of the parish buildings this record outline is cannot be told for certain."
+   ]
+  },
+  "27": {
+   "address": "11 West 25th Street",
+   "storeys": "12 (records)",
+   "use": "offices, lofts",
+   "front": "Very narrow tall front of white terracotta with one wide bay of grouped windows per floor, Gothic-style detail and a large arched opening at the base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1912-1913",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "1980s sign at street level, not legible."
+   ]
+  },
+  "28": {
+   "address": "1121-1127 Broadway, NW corner of W 25th St",
+   "storeys": "12 (records)",
+   "use": "offices",
+   "front": "Light limestone Classical Revival block: banded rusticated base of about two storeys with a heavy cornice, a shaft of regular windows between piers, further cornice bands and a top cornice; long side on W 25th St.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Townsend Building",
+   "built": "1896-1897",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "Storeys and window bays cannot be counted for certain at this angle.",
+    "Broadway front not photographed."
+   ]
+  },
+  "39#1": {
+   "address": "202 Fifth Avenue, NW corner of W 25th St",
+   "storeys": "6 and a set-back roof storey (counted); 7 (records)",
+   "use": "offices, shop below",
+   "front": "Light masonry corner building: narrow Fifth Ave end with 3 windows per floor on five floors, long W 25th St side with wide dark window bands between light spandrels; heavy projecting cornice and a set-back roof storey; white hoarding around the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1015619"
+   ],
+   "built": "1918-1919",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "Was the ground floor front different in 1974? The hoarding hides it."
+   ]
+  },
+  "39#2": {
+   "address": "204 Fifth Avenue",
+   "storeys": "6 (records); the part visible reads as about 4 tall levels",
+   "use": "offices",
+   "front": "Narrow light limestone front with a very large arched opening in the lower storeys and small windows above it; seen only at the edge of the photographs of No. 202 and No. 206.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1015620"
+   ],
+   "built": "1913",
+   "builtSource": "landmark building database (LPC)",
+   "shows": "edge of the neighbour's photograph",
+   "open": [
+    "No photograph of its own (old lot 40): storeys and top not readable. It looks lower than No. 206 although the record gives 19.1 m against 20.9 m."
+   ]
+  },
+  "41": {
+   "address": "206 Fifth Avenue",
+   "storeys": 5,
+   "use": "shop below, floors above",
+   "front": "Narrow light stone front, 3 bays (narrow, wide, narrow) of double-hung windows on three upper floors, a wide second-floor window over a dark shop front; bracketed cornice with a triangular pediment.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1856-1857, altered 1892",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "42": {
+   "address": "208 Fifth Avenue",
+   "storeys": 7,
+   "use": "shop below, lofts",
+   "front": "Narrow front with banded light brick side piers, a wide window on four floors with dark red spandrels, a top floor of 3 small windows under a deep dark cornice; large framed second-floor window, shop front below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1893-1894",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The record gives 8 storeys (30 m); the photograph shows 7, as does a 2011 filing."
+   ]
+  },
+  "43": {
+   "address": "210 Fifth Avenue",
+   "storeys": "11 (records); at least 9 visible, top cut off",
+   "use": "offices, lofts, shop below",
+   "front": "Very narrow Beaux-Arts tower front of light stone and terracotta with one central curved bay of dark metal windows running up the upper floors between ornamented piers; dark cornice and balcony bands below; large second-floor window and shop sign.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1901-1902",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "1980s shop sign, not legible."
+   ]
+  },
+  "49#1": {
+   "address": "1129 Broadway",
+   "storeys": "2 (records)",
+   "use": "small building, probably shop",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1086728"
+   ],
+   "built": "mid-19th century",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "Not identifiable in the photograph of lot 49. Records: mid-19th century, altered 1908, aluminum and wood front."
+   ]
+  },
+  "49#2": {
+   "address": "1131-1137 Broadway, SW corner of W 26th St",
+   "storeys": "16 (records)",
+   "use": "offices",
+   "front": "Tall Renaissance Revival block: dark stone shaft with a banded rounded-looking corner and rows of paired windows, a cornice, and a richly ornamented light top section with arched and pedimented windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1015625"
+   ],
+   "name": "St. James Building",
+   "built": "1896-1897",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "Photograph very dark: storeys, bays and base not readable."
+   ]
+  },
+  "59": {
+   "address": "20 West 26th Street",
+   "storeys": 5,
+   "use": "floors above a ground floor",
+   "front": "Narrow old front of dark stone and brick, 3 bays of arched windows on each upper floor, dark projecting cornice; plain red brick side wall with a few windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "60": {
+   "address": "22 West 26th Street",
+   "storeys": 12,
+   "use": "loft building",
+   "front": "Light gray rusticated stone front: single windows at each side and a central dark metal bay of 4 windows with small iron railings over seven floors, arched top floors and a projecting cornice; two-storey dark base framed in stone, then a floor of 5 windows over a cornice; brown brick side wall.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "63": {
+   "address": "28 West 26th Street",
+   "storeys": "7 (records)",
+   "use": "loft or apartments",
+   "front": "Lower building in deep shadow with a flat roof line and cornice; no detail of the front can be made out.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Photograph unreadable for the front: find another."
+   ]
+  },
+  "64": {
+   "address": "30 West 26th Street",
+   "storeys": "12 (records)",
+   "use": "loft building",
+   "front": "Tall tan brick front with many regular windows, a banded stone base of about three storeys, lighter top floors and a cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storeys and bays cannot be counted for certain at this angle."
+   ]
+  },
+  "67": {
+   "address": "36 West 26th Street",
+   "storeys": 5,
+   "use": "food shop below, floors above",
+   "front": "Narrow dark front with one wide window on each of four upper floors, dark spandrels between; lit sign and red awning over the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: a food shop and a red awning.",
+    "The tax lot gives a 2018 building today: the photograph shows the older 5-storey house that stood here."
+   ]
+  },
+  "68": {
+   "address": "38-44 West 26th Street",
+   "storeys": "12 (records)",
+   "use": "loft building",
+   "front": "Dark masonry front with strong piers and grouped windows, a stone base with a cornice and a cornice at the top; dark brick side wall with a column of small windows.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Photograph dark: storeys and bays not countable."
+   ]
+  },
+  "7501": {
+   "address": "212-216 Fifth Avenue, SW corner of W 26th St",
+   "storeys": "24 (records)",
+   "use": "offices, lofts",
+   "front": "Only a part is visible beside No. 210: light terracotta lower floors with paired windows and a lighter brick shaft with regular windows above.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "built": "1912-1913",
+   "builtSource": "landmark building database (LPC)",
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/00827/0043.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 827 lot 43",
+     "date": "c. 1982-1987",
+     "shows": "part of the front beside No. 210",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own (old lot 44). Storeys, top and base not seen."
+   ]
+  }
+ }
+}

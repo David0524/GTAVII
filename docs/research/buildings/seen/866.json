@@ -1,0 +1,217 @@
+{
+ "intro": "Fifth Avenue to Park Avenue, E 36th to E 37th St: 17 records of what stood there in 1974, 13 of them seen in 1980s photographs. **One is missing from the game (218 Madison), one is a wrong building (6-8 East 37th) and one shows only one storey where the game has six**; nothing is better than C.",
+ "checkedBy": "helper",
+ "worst": [
+  71,
+  16,
+  13,
+  3
+ ],
+ "seen": {
+  "1": {
+   "address": "389 Fifth Avenue, NE corner of E 36th St",
+   "storeys": 12,
+   "use": "offices, shops below",
+   "front": "Loft tower on a corner: a light stone base of three storeys under two ledges, a dark brown brick shaft with a regular grid of windows on both faces, a lighter top with a cornice and a small stepped crown at the corner; shops at the street.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "3": {
+   "address": "391 Fifth Avenue",
+   "storeys": "7 counted (tax record 8)",
+   "use": "offices or showrooms, shop below",
+   "front": "Cream stone front of 3 bays: a top floor of small windows under a fine toothed cornice, three floors of tall windows standing on an iron balcony, a floor with two small niches, and a dark two-storey shop base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 11 floors in 43.2 m; the photograph shows about 7 tall floors. Check the height against another picture."
+   ]
+  },
+  "9": {
+   "address": "9 East 36th Street",
+   "storeys": 5,
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph captioned lot 9 looks up the street at tall buildings; the 5-storey building cannot be picked out with certainty.",
+    "5 storeys is from the tax record."
+   ]
+  },
+  "13": {
+   "address": "13-17 East 36th Street",
+   "storeys": 1,
+   "use": "restaurant and perfume shop",
+   "front": "One-storey front: a restaurant with a red and white fascia, a dark name band, a small striped canopy over the door and a window each side; to its right a narrow shop with a red sign and striped awning.",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "why": "The 1980s photograph shows a one-storey restaurant and shop on the street; the game has 6 floors, 24 m, here.",
+   "open": [
+    "The caption contradicts the records: they give 8 storeys and 24.1 m (built 1940, altered 1987). Perhaps the upper floors were added in 1987, after the photograph, or stand set back out of the picture.",
+    "1980s signs: \"BIENVENUE\" restaurant; \"DISCOUNT PERFUME / SCENTIQUE\"."
+   ]
+  },
+  "16": {
+   "address": "218 Madison Avenue, NW corner of E 36th St",
+   "storeys": 4,
+   "use": "house with shops in the ground storey",
+   "front": "Light gray painted brick house with a dark bracketed cornice: three upper floors of double-hung windows with stone sills, 4 bays on the Madison Avenue face and a longer side face on E 36th St; a tall ground storey with shop windows framed in dark red-brown.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing on this lot. A 4-storey gray house with shops stood here (demolished 2025).",
+   "open": [
+    "1980s sign: \"Valeche\".",
+    "Which face is on Madison Avenue is judged from the buildings behind."
+   ]
+  },
+  "25#1": {
+   "address": "219-27 Madison Avenue, NE corner of E 36th St",
+   "storeys": null,
+   "use": "library and museum",
+   "front": "Pale marble or limestone building of two tall storeys: mostly blank walls with shallow panels and two rows of small plain windows, a strong cornice and low parapet; a canopy at an entrance, trees and an iron fence along the sidewalk.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "bins": [
+    "1017181"
+   ],
+   "name": "Pierpont Morgan Library and Annex",
+   "built": "1903-1906, annex 1927-1928",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The 1906 library to the east is not in the photograph."
+   ]
+  },
+  "25#2": {
+   "address": "225 Madison Avenue (small structure of the Morgan Library)",
+   "storeys": 1,
+   "use": "library",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "bins": [
+    "1088659"
+   ],
+   "name": "Pierpont Morgan Library",
+   "open": [
+    "A 22 m2 structure 3.7 m high in the records; not identified in the photograph."
+   ]
+  },
+  "35": {
+   "address": "40 Park Avenue, NW corner of E 36th St",
+   "storeys": "19 (record; about that many in the photograph)",
+   "use": "apartments",
+   "front": "Cream brick postwar apartment tower with long projecting balconies in stacked rows and small windows between them, stepped setbacks to a narrow top; low base with an entrance on Park Avenue.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "39": {
+   "address": "46 Park Avenue",
+   "storeys": "4 seen above the sidewalk (tax record 5)",
+   "use": "house or offices",
+   "front": "Narrow white stone front, 3 bays: a ground floor with door and two windows, a tall second floor with three framed windows, two floors of small windows above with carved bands between, and a flat cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "A basement may be hidden behind the parked cars."
+   ]
+  },
+  "42": {
+   "address": "38 East 37th Street (48 Park Avenue), SW corner of E 37th St",
+   "storeys": "12 (record; about 9 rows of windows, some very tall)",
+   "use": "club house",
+   "front": "Red brick with light stone trim: a rusticated stone ground floor, round-headed and very tall windows in the middle floors, several stone cornice bands, a loggia-like floor of windows between stone piers near the top, stone corner strips.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Union League Club",
+   "built": "1929-1931",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "58": {
+   "address": "229-31 Madison Avenue, SE corner of E 37th St",
+   "storeys": 5,
+   "use": "house, later church offices or museum",
+   "front": "Large freestanding brownstone house, seen only as a dark mass: a roofline with curved pediments or dormers, a few windows; trees in front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Phelps Stokes - J.P. Morgan Jr. House",
+   "built": "1852-1853, altered 1888",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The photograph is too dark to count storeys or bays; 5 is from the record."
+   ]
+  },
+  "64": {
+   "address": "220-30 Madison Avenue, SW corner of E 37th St",
+   "storeys": "15 (record; about 14 or 15 seen)",
+   "use": "apartments",
+   "front": "Red-brown brick apartment block with a dense grid of white-framed windows and many air conditioners, a light stone two-storey base under a band, further light band courses high up, small setbacks at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "67": {
+   "address": "12-14 East 37th Street",
+   "storeys": 5,
+   "use": "not known",
+   "front": "Gray brick building with a black fire escape: three upper floors of windows, 5 or 6 bays, plain parapet stepped once; below, a white painted storey with a row of 4 square windows; the ground floor is hidden by a truck.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "It is not certain that the white lower storey belongs to the same building."
+   ]
+  },
+  "71": {
+   "address": "6-8 East 37th Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Plain cream painted front with four upper floors of evenly spaced double-hung windows, at least 6 to a floor, flat parapet; shop windows and awnings on the ground floor.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 14-storey loft of 50 m. Here stood a plain cream building of 5 storeys (demolition filing: 5 storeys, 50 feet) with shops.",
+   "open": [
+    "Demolished 2008."
+   ]
+  },
+  "76": {
+   "address": "397-409 Fifth Avenue, SE corner of E 37th St",
+   "storeys": "8.5 (tax record); three two-storey tiers of columns are seen",
+   "use": "offices and shops",
+   "front": "White marble palazzo, darkened: three stacked tiers of paired columns and pilasters, each two floors high, the upper two tiers with tall round-headed windows, a heavy cornice over each tier and a deep main cornice; 5 arched bays on one face and about 7 on the other.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Former Tiffany & Company Building",
+   "built": "1903-1906",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The game has 11 floors in 42.7 m; the photograph shows fewer, very tall ones.",
+    "The photograph cuts off the ground floor."
+   ]
+  },
+  "7501": {
+   "address": "11 East 36th Street",
+   "storeys": "12 (tax record)",
+   "use": "apartments (condominium today)",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph of its own (condominium lot).",
+    "Altered 2006 by the tax record."
+   ]
+  },
+  "7502": {
+   "address": "30 East 37th Street",
+   "storeys": "12 (tax record)",
+   "use": "apartments (condominium today)",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph: condominium lot, old lot number not known."
+   ]
+  }
+ }
+}

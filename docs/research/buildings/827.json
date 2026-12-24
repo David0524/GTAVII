@@ -1,0 +1,852 @@
+[
+ {
+  "lot": "1-00827-0001",
+  "lotToday": [
+   1
+  ],
+  "bin": [],
+  "gameId": [
+   3818,
+   3819,
+   3820
+  ],
+  "address": "Sixth Avenue from W 25th to W 26th St (55 West 25th Street today)",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": "not known",
+  "use": "parking lot",
+  "front": "Open parking lot along the avenue, full of cars, with a small tree; behind it the backs and blank side walls of the tall lofts to the east.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Open parking in the 1980s photograph. Whether it was already open in the summer of 1974 is not proven; no record of what stood here."
+  ],
+  "verdict": "should not exist",
+  "why": "The game has invented low buildings and a 4-storey tenement (up to 15.2 m) on this ground. The photograph shows an open parking lot."
+ },
+ {
+  "lot": "1-00827-0008",
+  "lotToday": null,
+  "bin": [
+   "1015611"
+  ],
+  "gameId": [
+   2111
+  ],
+  "address": "45-51 West 25th Street",
+  "name": null,
+  "built": 1909,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 43.1,
+  "storeys": "11 (records)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Seen mainly from the side: tall blank brick side wall with a few narrow windows, its lower half rough and patched where a neighbour once stood; the street front is in shadow at a steep angle, with a projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 8",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Street front not readable: bays, windows and base unknown.",
+   "Caption reads '51 West 25'."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0012",
+  "lotToday": null,
+  "bin": [
+   "1015612"
+  ],
+  "gameId": [
+   1009
+  ],
+  "address": "41-43 West 25th Street",
+  "name": null,
+  "built": 1907,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 43.5,
+  "storeys": "11 (records)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Dark masonry front with continuous piers, groups of windows and a projecting cornice; blank light brick east side wall with a few small windows, stepped where a lower neighbour stood.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 12",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys and bays cannot be counted for certain in the dark front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0017",
+  "lotToday": null,
+  "bin": [
+   "1015615"
+  ],
+  "gameId": [
+   330
+  ],
+  "address": "29-33 West 25th Street (parking lot)",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 2.7,
+  "storeys": 1,
+  "footprint": "as in the game",
+  "use": "parking attendant's booth",
+  "front": "Open parking lot with marked bays; a small light booth with a flat roof stands near the street.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 17",
+    "date": "c. 1982-1987",
+    "shows": "parking lot with booth",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The booth is visible in the photograph of lot 16; that it is the 18 m2 structure of the record is not certain, nor that it stood in 1974.",
+   "Lots 14, 16, 17 and 20 (25-39 West 25th) were all open parking in the 1980s photographs, and the game has no buildings there apart from this one."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0022",
+  "lotToday": null,
+  "bin": [
+   "1080695"
+  ],
+  "gameId": [
+   3043
+  ],
+  "address": "13-23 West 25th Street",
+  "name": "Trinity Chapel (Serbian Orthodox Cathedral of St. Sava)",
+  "built": "1850-1855",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 26.9,
+  "storeys": "3 (records); one tall nave",
+  "footprint": "as in the game",
+  "use": "church",
+  "front": "Gothic Revival church of dark brownstone, gable end to the street with a large round rose window above a deep pointed doorway; long west side with a row of buttresses, pointed windows and a side porch; steep pale slate roof, slim pinnacles at the corners.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Game height 26.9 m: check the gable and roof shape.",
+   "1974 name of the church to confirm: the landmark record calls it Serbian Orthodox Cathedral of St. Sava, formerly Trinity Chapel."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0022",
+  "lotToday": null,
+  "bin": [
+   "1080694"
+  ],
+  "gameId": [
+   1473
+  ],
+  "address": "13-23 West 25th Street, east of the church",
+  "name": "Parish house, Trinity Chapel complex",
+  "built": "1860",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 20,
+  "storeys": "3 (records); looks like 1 tall storey under a roof",
+  "footprint": "as in the game",
+  "use": "parish house",
+  "front": "Small polygonal wing of light brown stone and brick with tall round-headed windows, a dark cornice and a steep pale slate roof, set back beside the church; in the photograph of No. 11 a dark Gothic gable with a small bell turret.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Which part of the parish buildings this record outline is cannot be told for certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0027",
+  "lotToday": null,
+  "bin": [
+   "1015617"
+  ],
+  "gameId": [
+   1007
+  ],
+  "address": "11 West 25th Street",
+  "name": null,
+  "built": "1912-1913",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 45.6,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "offices, lofts",
+  "front": "Very narrow tall front of white terracotta with one wide bay of grouped windows per floor, Gothic-style detail and a large arched opening at the base.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 27",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign at street level, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0028",
+  "lotToday": null,
+  "bin": [
+   "1015618"
+  ],
+  "gameId": [
+   3304
+  ],
+  "address": "1121-1127 Broadway, NW corner of W 25th St",
+  "name": "Townsend Building",
+  "built": "1896-1897",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 52,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Light limestone Classical Revival block: banded rusticated base of about two storeys with a heavy cornice, a shaft of regular windows between piers, further cornice bands and a top cornice; long side on W 25th St.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 28",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys and window bays cannot be counted for certain at this angle.",
+   "Broadway front not photographed."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0039",
+  "lotToday": null,
+  "bin": [
+   "1015619"
+  ],
+  "gameId": [
+   2034
+  ],
+  "address": "202 Fifth Avenue, NW corner of W 25th St",
+  "name": null,
+  "built": "1918-1919",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 24.3,
+  "storeys": "6 and a set-back roof storey (counted); 7 (records)",
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Light masonry corner building: narrow Fifth Ave end with 3 windows per floor on five floors, long W 25th St side with wide dark window bands between light spandrels; heavy projecting cornice and a set-back roof storey; white hoarding around the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 39",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was the ground floor front different in 1974? The hoarding hides it."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0039",
+  "lotToday": null,
+  "bin": [
+   "1015620"
+  ],
+  "gameId": [
+   354
+  ],
+  "address": "204 Fifth Avenue",
+  "name": null,
+  "built": "1913",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 19.1,
+  "storeys": "6 (records); the part visible reads as about 4 tall levels",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Narrow light limestone front with a very large arched opening in the lower storeys and small windows above it; seen only at the edge of the photographs of No. 202 and No. 206.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 39",
+    "date": "c. 1982-1987",
+    "shows": "edge of the neighbour's photograph",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own (old lot 40): storeys and top not readable. It looks lower than No. 206 although the record gives 19.1 m against 20.9 m."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0041",
+  "lotToday": null,
+  "bin": [
+   "1015621"
+  ],
+  "gameId": [
+   693
+  ],
+  "address": "206 Fifth Avenue",
+  "name": null,
+  "built": "1856-1857, altered 1892",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 20.9,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop below, floors above",
+  "front": "Narrow light stone front, 3 bays (narrow, wide, narrow) of double-hung windows on three upper floors, a wide second-floor window over a dark shop front; bracketed cornice with a triangular pediment.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 41",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0042",
+  "lotToday": null,
+  "bin": [
+   "1015622"
+  ],
+  "gameId": [
+   3427
+  ],
+  "address": "208 Fifth Avenue",
+  "name": null,
+  "built": "1893-1894",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 30,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "shop below, lofts",
+  "front": "Narrow front with banded light brick side piers, a wide window on four floors with dark red spandrels, a top floor of 3 small windows under a deep dark cornice; large framed second-floor window, shop front below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record gives 8 storeys (30 m); the photograph shows 7, as does a 2011 filing."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0043",
+  "lotToday": null,
+  "bin": [
+   "1015623"
+  ],
+  "gameId": [
+   1659
+  ],
+  "address": "210 Fifth Avenue",
+  "name": null,
+  "built": "1901-1902",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 49.5,
+  "storeys": "11 (records); at least 9 visible, top cut off",
+  "footprint": "as in the game",
+  "use": "offices, lofts, shop below",
+  "front": "Very narrow Beaux-Arts tower front of light stone and terracotta with one central curved bay of dark metal windows running up the upper floors between ornamented piers; dark cornice and balcony bands below; large second-floor window and shop sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 43",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s shop sign, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0049",
+  "lotToday": null,
+  "bin": [
+   "1086728"
+  ],
+  "gameId": [
+   1109
+  ],
+  "address": "1129 Broadway",
+  "name": null,
+  "built": "mid-19th century",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 7.8,
+  "storeys": "2 (records)",
+  "footprint": "as in the game",
+  "use": "small building, probably shop",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Not identifiable in the photograph of lot 49. Records: mid-19th century, altered 1908, aluminum and wood front."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0049",
+  "lotToday": null,
+  "bin": [
+   "1015625"
+  ],
+  "gameId": [
+   926
+  ],
+  "address": "1131-1137 Broadway, SW corner of W 26th St",
+  "name": "St. James Building",
+  "built": "1896-1897",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 68.1,
+  "storeys": "16 (records)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Tall Renaissance Revival block: dark stone shaft with a banded rounded-looking corner and rows of paired windows, a cornice, and a richly ornamented light top section with arched and pedimented windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Photograph very dark: storeys, bays and base not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0059",
+  "lotToday": null,
+  "bin": [
+   "1015626"
+  ],
+  "gameId": [
+   1458
+  ],
+  "address": "20 West 26th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.8,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "floors above a ground floor",
+  "front": "Narrow old front of dark stone and brick, 3 bays of arched windows on each upper floor, dark projecting cornice; plain red brick side wall with a few windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 59",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0060",
+  "lotToday": null,
+  "bin": [
+   "1015627"
+  ],
+  "gameId": [
+   848
+  ],
+  "address": "22 West 26th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.7,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Light gray rusticated stone front: single windows at each side and a central dark metal bay of 4 windows with small iron railings over seven floors, arched top floors and a projecting cornice; two-storey dark base framed in stone, then a floor of 5 windows over a cornice; brown brick side wall.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 60",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0063",
+  "lotToday": null,
+  "bin": [
+   "1015628"
+  ],
+  "gameId": [
+   773
+  ],
+  "address": "28 West 26th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.9,
+  "storeys": "7 (records)",
+  "footprint": "as in the game",
+  "use": "loft or apartments",
+  "front": "Lower building in deep shadow with a flat roof line and cornice; no detail of the front can be made out.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Photograph unreadable for the front: find another."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0064",
+  "lotToday": null,
+  "bin": [
+   "1015629"
+  ],
+  "gameId": [
+   2738
+  ],
+  "address": "30 West 26th Street",
+  "name": null,
+  "built": 1909,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.1,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Tall tan brick front with many regular windows, a banded stone base of about three storeys, lighter top floors and a cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 64",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Storeys and bays cannot be counted for certain at this angle."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0067",
+  "lotToday": null,
+  "bin": [
+   "1015630"
+  ],
+  "gameId": [
+   333
+  ],
+  "address": "36 West 26th Street",
+  "name": null,
+  "built": 2018,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "food shop below, floors above",
+  "front": "Narrow dark front with one wide window on each of four upper floors, dark spandrels between; lit sign and red awning over the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 67",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: a food shop and a red awning.",
+   "The tax lot gives a 2018 building today: the photograph shows the older 5-storey house that stood here."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-0068",
+  "lotToday": null,
+  "bin": [
+   "1015631"
+  ],
+  "gameId": [
+   1308
+  ],
+  "address": "38-44 West 26th Street",
+  "name": null,
+  "built": 1909,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "loft building",
+  "front": "Dark masonry front with strong piers and grouped windows, a stone base with a cornice and a cornice at the top; dark brick side wall with a column of small windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 68",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Photograph dark: storeys and bays not countable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00827-7501",
+  "lotToday": null,
+  "bin": [
+   "1015624"
+  ],
+  "gameId": [
+   3468
+  ],
+  "address": "212-216 Fifth Avenue, SW corner of W 26th St",
+  "name": null,
+  "built": "1912-1913",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 90.7,
+  "storeys": "24 (records)",
+  "footprint": "as in the game",
+  "use": "offices, lofts",
+  "front": "Only a part is visible beside No. 210: light terracotta lower floors with paired windows and a lighter brick shaft with regular windows above.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00827/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 827 lot 43",
+    "date": "c. 1982-1987",
+    "shows": "part of the front beside No. 210",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own (old lot 44). Storeys, top and base not seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

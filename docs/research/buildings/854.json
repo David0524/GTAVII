@@ -1,0 +1,40 @@
+[
+ {
+  "lot": "1-00854-7501",
+  "lotToday": null,
+  "bin": [
+   "1088910"
+  ],
+  "gameId": [],
+  "address": "11-25 Madison Avenue, whole block from E 24th to E 25th St",
+  "name": "Metropolitan Life North Building",
+  "built": "1932 (tax record)",
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 134.7,
+  "storeys": "30 (tax record)",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Smooth light gray stone, no classical ornament: a large round-arched open entrance hall several storeys high cut into the corner of E 25th St, wall above in tall flat piers with recessed window strips, many setbacks, plain blocky top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00854/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 854 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "one corner from Madison Avenue, half hidden by trees, courthouse at the left",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Rebuilt inside and changed in the 1990s (records: 1994): compare present-day pictures with care.",
+   "Only one corner seen; the other three corners and the top still need a picture."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

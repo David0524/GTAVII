@@ -1,0 +1,835 @@
+[
+ {
+  "lot": "1-00836-0007",
+  "lotToday": null,
+  "bin": [
+   "1015868"
+  ],
+  "gameId": [
+   2447
+  ],
+  "address": "43-45 West 34th Street",
+  "name": null,
+  "built": 1907,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.6,
+  "storeys": 12,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Cream-white stone or terracotta tower, windows single in the end bays and grouped in the middle; plain base with a wide window group on the second floor under a low pediment-shaped shop sign; band courses above the base and near the top, a balcony-like projecting band below the upper floors, small cornice with a row of little ornaments.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 7",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: BUTLERS."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0009",
+  "lotToday": null,
+  "bin": [
+   "1015869"
+  ],
+  "gameId": [
+   2716
+  ],
+  "address": "41 West 34th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 30.5,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow front: a cream frame around a tall dark glass and metal panel with three window bands; below it a dark blank two-storey-high facing and a shop front with a gray awning.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 9",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give a 1982 alteration: was the dark and cream front there in 1974?",
+   "The game building has 8 floors at the same height; the records give 6."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0010",
+  "lotToday": null,
+  "bin": [
+   "1083639",
+   "1083638",
+   "1083640"
+  ],
+  "gameId": [
+   2871,
+   1528,
+   1618
+  ],
+  "address": "31 West 34th Street",
+  "name": null,
+  "built": 1912,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 45.2,
+  "storeys": "11 (records; the dark photograph allows about 10-11)",
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": "Wide dark masonry front: broad piers dividing bays of three windows each, at least three such bays; spandrel bands between floors; deep projecting cornice on brackets over a richly treated top floor; two-storey base with large gray sign panels and shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 10",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record has three footprints on this lot (two of 45 m, one of 26 m); only the 34th Street front is seen. A narrower, lower part at the east end may be the 26 m one.",
+   "The 35th Street part was not photographed."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0015",
+  "lotToday": [
+   15
+  ],
+  "bin": [],
+  "gameId": [
+   626
+  ],
+  "address": "29 West 34th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 45.7,
+  "storeys": 12,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -204.5,
+      -951.4
+     ],
+     [
+      -204.3,
+      -924.1
+     ],
+     [
+      -204.3,
+      -923.8
+     ],
+     [
+      -211.2,
+      -923.8
+     ],
+     [
+      -211.2,
+      -927.5
+     ],
+     [
+      -211.4,
+      -951.4
+     ],
+     [
+      -204.5,
+      -951.4
+     ]
+    ],
+    "from": "city footprint record BIN 1015870"
+   }
+  ],
+  "use": "offices or lofts, shop below",
+  "front": "Very narrow, tall light masonry front, 3 windows per floor on eight floors between a two-floor dark top with a projecting cornice and two dark lower floors with signs and shop front; long plain light side wall showing above the lower neighbor to the east.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 15",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "lot.ts marks this footprint '1974: no, built 2009', but it was demolished 2008 and the 1980s photograph shows the 12-storey building: the record's year looks wrong.",
+   "Year built: not known."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 8-storey loft of 29 m over this and the next lot. A narrow tower of 12 storeys, about 44-46 m, stood here (demolition filing: 12 storeys, 144 ft)."
+ },
+ {
+  "lot": "1-00836-0016",
+  "lotToday": [
+   15,
+   18
+  ],
+  "bin": [
+   "1015871"
+  ],
+  "gameId": [
+   626,
+   112
+  ],
+  "address": "25-27 West 34th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 19.8,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1015871",
+    "areaM2": 453,
+    "outline": [
+     [
+      -189,
+      -953.1
+     ],
+     [
+      -188.8,
+      -923.9
+     ],
+     [
+      -203.3,
+      -923.8
+     ],
+     [
+      -204.3,
+      -923.8
+     ],
+     [
+      -204.3,
+      -924.1
+     ],
+     [
+      -204.5,
+      -951.4
+     ],
+     [
+      -204.5,
+      -953.1
+     ],
+     [
+      -189,
+      -953.1
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Light gray-tan masonry, 6 bays: three upper floors of windows between slim piers with paneled spandrels under a plain attic wall with a low shaped parapet; the second floor faced over with sign panels around a wide window; shop fronts with a rounded canopy.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: COCO.",
+   "Were the sign panels on the second floor there in 1974?"
+  ],
+  "verdict": "wrong building",
+  "why": "The game has two invented buildings on this ground (8 storeys, 29 m, and 5 storeys, 19 m). One 5-storey commercial front of about 20 m, 16 m wide, stood here (demolition filing: 5 storeys, 60 ft)."
+ },
+ {
+  "lot": "1-00836-0018",
+  "lotToday": [
+   18
+  ],
+  "bin": [],
+  "gameId": [
+   112
+  ],
+  "address": "21-23 West 34th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 18.9,
+  "storeys": 5,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -179.9,
+      -953.1
+     ],
+     [
+      -179.9,
+      -951.8
+     ],
+     [
+      -179.9,
+      -948
+     ],
+     [
+      -177,
+      -948
+     ],
+     [
+      -173.4,
+      -948
+     ],
+     [
+      -173.4,
+      -944.4
+     ],
+     [
+      -173.3,
+      -923.9
+     ],
+     [
+      -188.8,
+      -923.9
+     ],
+     [
+      -189,
+      -953.1
+     ],
+     [
+      -181,
+      -953.1
+     ],
+     [
+      -179.9,
+      -953.1
+     ]
+    ],
+    "from": "city footprint record BIN 1015872"
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Dark, soot-black front of 3 bays between strong vertical piers, two or three upper floors and a heavy cornice; the second floor wholly covered by large red and white advertising signs; shop fronts below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 18",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "lot.ts marks this footprint '1974: no, built 2009', but it was demolished 2008 and the 1980s photograph shows an old building: the record's year looks wrong.",
+   "The top floors are too dark to count with certainty."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented tenement of 5 storeys here. The real building was also about 5 storeys (demolition filing: 52 ft, record 18.9 m), but a dark three-bay commercial front with big signs."
+ },
+ {
+  "lot": "1-00836-0020",
+  "lotToday": null,
+  "bin": [
+   "1015873"
+  ],
+  "gameId": [
+   977
+  ],
+  "address": "17-19 West 34th Street",
+  "name": null,
+  "built": 1907,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 55.8,
+  "storeys": "14 (records; haze hides the upper floors)",
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Tall light gray masonry block with a regular grid of single and paired windows, a band course above the lower floors, flat top; base with a wide shop front and a large script sign; long side wall with a few windows to the west.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 20",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Glare and a street tree hide much of the front; bays not counted.",
+   "1980s sign: script lettering, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0025",
+  "lotToday": null,
+  "bin": [
+   "1015875"
+  ],
+  "gameId": [
+   2241
+  ],
+  "address": "11 West 34th Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 22.8,
+  "storeys": "6 (records; the front agrees)",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow light stone front, 1 broad bay: ground-floor shop with a white sign; a wide glazed second floor under a small balustrade; above it a tall arched blank stone panel with one tall narrow dark window strip; top floor of 3 small square windows under a projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Were the stone panel and dark strip there in 1974, or is it a later refacing?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0026",
+  "lotToday": null,
+  "bin": [
+   "1082920"
+  ],
+  "gameId": [
+   1130
+  ],
+  "address": "7 West 34th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.2,
+  "storeys": "12 (records; the photograph agrees roughly)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Very wide dark masonry front with a close grid of windows, a thin band course at each floor and a deep projecting cornice; the lowest two to three storeys covered by a long blank gray-brown panel facing over the shop fronts.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 26",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The front is in deep shadow; bays and top-floor ornament cannot be read.",
+   "Was the blank base facing there in 1974?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0033",
+  "lotToday": null,
+  "bin": [
+   "1015876"
+  ],
+  "gameId": [
+   616
+  ],
+  "address": "1 West 34th Street",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.3,
+  "storeys": "12 (records; about 11-12 in the photograph)",
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Glass and metal curtain front with many thin, close vertical mullions over dark windows and narrow spandrels, flat top without cornice; dark shop front with a wide sign band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records give a 1989 alteration, but the curtain front is already in the 1980s photograph; was it there in 1974?",
+   "1980s sign: ends in ...OVERS."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0035",
+  "lotToday": null,
+  "bin": [
+   "1015877"
+  ],
+  "gameId": [
+   514
+  ],
+  "address": "358-362 Fifth Avenue, NW corner of W 34th St",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 58.2,
+  "storeys": "13 (records and photograph agree)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Cream-gray stone and brick corner block: about 6 windows per floor on Fifth, more on 34th Street; three-storey base of paired windows, band course, plain shaft of single windows, tall two-storey arched or narrow windows at the top under a deep dark cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The ground floor is in shadow."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0043",
+  "lotToday": null,
+  "bin": [
+   "1015878"
+  ],
+  "gameId": [
+   3102
+  ],
+  "address": "366-370 Fifth Avenue, SW corner of W 35th St",
+  "name": null,
+  "built": 1908,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 49.7,
+  "storeys": "12 (records; the photograph agrees)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Light stone corner building: Fifth Avenue face of 4 bays, with tall arched openings at the base, paired windows on the middle floors and a top of big arched windows over triple small ones under a cornice; the longer 35th Street face has a row of giant engaged columns or round piers through several floors.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 43",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0062",
+  "lotToday": null,
+  "bin": [
+   "1015879"
+  ],
+  "gameId": [
+   1321
+  ],
+  "address": "34 West 35th Street",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 13.1,
+  "storeys": 4,
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Narrow dark-painted front, 3 bays: two upper floors with a black fire escape, a dark cornice with round ornaments; second floor covered by a large sign, shop below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: RAINBOW."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0064",
+  "lotToday": null,
+  "bin": [
+   "1015880"
+  ],
+  "gameId": [
+   1885
+  ],
+  "address": "36-38 West 35th Street",
+  "name": null,
+  "built": 1930,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 25.7,
+  "storeys": 7,
+  "footprint": "as in the game",
+  "use": "offices and showrooms, shop below",
+  "front": "5 bays: two lowest floors of tan banded (rusticated) stone under a cornice; two floors of tall arches between slim pilasters in white-gray stone, a cornice, a floor of square windows, a floor of small arched windows, a top floor under a projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 64",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The counting of the two top floors: one arched floor and one square-headed floor under the roof cornice.",
+   "1980s sign in Korean characters over the shop."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0065",
+  "lotToday": null,
+  "bin": [
+   "1015881"
+  ],
+  "gameId": [
+   624
+  ],
+  "address": "40-44 West 35th Street",
+  "name": null,
+  "built": 1904,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 50,
+  "storeys": "13 (records; too many rows to count exactly)",
+  "footprint": "as in the game",
+  "use": "hotel or offices, shop below",
+  "front": "Tall white-cream front with vertical stacks of shallow curved projecting bay windows, about four stacks, running up the shaft; banded stone base; small cornice at the top; long pale side wall.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 65",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: a projecting flag or banner sign, not legible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-0083",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [
+   457
+  ],
+  "address": "1330 Broadway, corner building (believed at W 35th St)",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": "not known",
+  "use": "shops, floors above",
+  "front": "Low corner building of white-gray painted masonry: ground-floor shops, a second floor of round-arched windows, three upper floors of small square windows, dark cornice and above it an open parapet with light piers; fire escape on the longer face. A tall blank wall rises behind.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0083.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 83",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Which corner it stood on and its exact outline: not in the footprint records.",
+   "The records give 1920, altered 1989.",
+   "1980s signs: a name beginning La, and PIZZA-like lettering, not certain."
+  ],
+  "verdict": "wrong front",
+  "why": "The building records have no footprint for this lot and the game's 54 m building there appears to cover it. A separate 5-storey corner building stands in the 1980s photograph, as the tax record (5 floors) says."
+ },
+ {
+  "lot": "1-00836-7501",
+  "lotToday": null,
+  "bin": [
+   "1015874"
+  ],
+  "gameId": [
+   285
+  ],
+  "address": "15 West 34th Street",
+  "name": null,
+  "built": 1907,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 33.2,
+  "storeys": "8 (records)",
+  "footprint": "as in the game",
+  "use": "offices or lofts, shop below",
+  "front": "Light masonry front seen only in part at the left edge of the next lot's photograph: wide windows of several narrow lights, one group per floor, between plain piers.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00836/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 836 lot 25 (neighbor)",
+    "date": "c. 1982-1987",
+    "shows": "part of the front at the left edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own (condominium lot); only a strip is visible."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00836-7502",
+  "lotToday": null,
+  "bin": [
+   "1015867"
+  ],
+  "gameId": [
+   457
+  ],
+  "address": "1328 Broadway, W 34th to W 35th St, Marbridge Building",
+  "name": "Marbridge Building",
+  "built": 1909,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 53.8,
+  "storeys": "11 (records)",
+  "footprint": "as in the game",
+  "use": "offices and lofts, shops below",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph (condominium lot). Only a dark blank wall, probably its own, shows behind lot 83."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

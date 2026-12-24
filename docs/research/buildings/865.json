@@ -1,0 +1,730 @@
+[
+ {
+  "lot": "1-00865-0000",
+  "lotToday": [
+   7502
+  ],
+  "bin": [
+   "1017120"
+  ],
+  "gameId": [
+   190
+  ],
+  "address": "1-3 East 35th Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2004,
+  "heightM": 16.8,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1017120",
+    "areaM2": 321,
+    "outline": [
+     [
+      39.5,
+      -1002.5
+     ],
+     [
+      24.2,
+      -1002.5
+     ],
+     [
+      24.2,
+      -1023.5
+     ],
+     [
+      39.5,
+      -1023.5
+     ],
+     [
+      39.5,
+      -1008.3
+     ],
+     [
+      39.5,
+      -1002.5
+     ]
+    ]
+   }
+  ],
+  "use": "loft or commercial building, ground floor behind a tree",
+  "front": "Gray masonry frame front: broad piers and flat spandrel bands around wide, deep dark window openings, under a plain projecting cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 5",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The records list it as lot 0 (BIN 1017120) and give no height; 16.8 m is the 55 feet of the demolition filing for lot 5. The photograph is captioned lot 5.",
+   "The record BIN is shared with the 2005 tower at 1 East 35th Street.",
+   "The lower floors are partly behind a tree; the number of bays cannot be counted for certain."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented 14-storey loft of 50 m. Here stood a building of 5 storeys (demolition filing: 5 storeys, 55 feet) with a gray masonry front of wide openings."
+ },
+ {
+  "lot": "1-00865-0001",
+  "lotToday": null,
+  "bin": [
+   "1017116"
+  ],
+  "gameId": [
+   3137
+  ],
+  "address": "373 Fifth Avenue, NE corner of E 35th St",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 32.1,
+  "storeys": 8,
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Light masonry and dark glass: the narrow Fifth Avenue face is one wide dark window strip between two light piers, the long E 35th St face has rows of windows; a top storey under a deep dark cornice, and a two-storey base with shops.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record gives 8 storeys; a 9th was added by a 2005 filing, after the photograph.",
+   "1980s signs on the shop fronts are not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0002",
+  "lotToday": null,
+  "bin": [
+   "1017117"
+  ],
+  "gameId": [
+   1556
+  ],
+  "address": "375 Fifth Avenue",
+  "name": null,
+  "built": 1906,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.7,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "offices or showrooms, shops below",
+  "front": "One wide bay of dark metal-framed windows and dark spandrels between narrow light piers, a top floor of a row of small windows under a dark cornice; shop signs over the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 2",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: partly readable, \"...EX\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0003",
+  "lotToday": null,
+  "bin": [
+   "1017118"
+  ],
+  "gameId": [
+   1925
+  ],
+  "address": "377 Fifth Avenue",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.4,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "offices or showrooms, shops below",
+  "front": "Cream masonry, 3 bays (narrow, wide, narrow) with many-pane metal windows on five upper floors, a small pediment over the top middle window and two small finials on the parapet; shop fronts and signs below.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 3",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign over the shop: not readable."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0004",
+  "lotToday": null,
+  "bin": [
+   "1017119"
+  ],
+  "gameId": [
+   662
+  ],
+  "address": "379 Fifth Avenue",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18,
+  "storeys": "5 (3 floors of windows over a two-level base; tax record 4)",
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Cream masonry front of 2 wide bays: three upper floors of wide metal windows with plain light spandrel panels; over the shop a large open steel gable frame of crisscross members with a small dark pitched roof under it.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 4",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The level behind the steel gable frame shows no windows, so the count of 5 rests on the floor heights.",
+   "Was the gable frame there in 1974?"
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0014",
+  "lotToday": null,
+  "bin": [
+   "1017122"
+  ],
+  "gameId": [
+   4210,
+   4209
+  ],
+  "address": "200 Madison Avenue, west side, E 35th to E 36th St",
+  "name": null,
+  "built": 1926,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 113.9,
+  "storeys": "26 (record; the floors of the tower cannot all be counted)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Red brick lower wing with single windows in regular rows, stone trim and a cornice band near its top, over a dark shop base with a long sign band; behind and above it a tan brick tower with setbacks.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 14",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s shop sign in the base: not readable.",
+   "The other street fronts are not seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0018",
+  "lotToday": null,
+  "bin": [
+   "1017123"
+  ],
+  "gameId": [
+   3580
+  ],
+  "address": "209 Madison Avenue",
+  "name": "Church of the Incarnation Rectory",
+  "built": "1905-1906",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 15.6,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "church rectory",
+  "front": "Dark red brick neo-Jacobean house with light stone quoins and window surrounds: wide mullioned windows, a stone cornice and parapet, one steep gabled dormer with a finial in the middle; entrance at the bottom.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 18",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0019",
+  "lotToday": null,
+  "bin": [
+   "1017124"
+  ],
+  "gameId": [
+   1243
+  ],
+  "address": "205-207 Madison Avenue, NE corner of E 35th St",
+  "name": "Church of the Incarnation",
+  "built": "1864, altered 1882",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 18.3,
+  "storeys": "1 tall storey (church), with a tower",
+  "footprint": "as in the game",
+  "use": "church",
+  "front": "Dark brownstone Gothic Revival church: a steep gable with a large pointed window toward Madison Avenue, a square tower at the corner with a spire cut off by the picture, and a long side wall on E 35th St with a row of windows under a sloping roof; low planting behind a fence.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 19",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The top of the spire is outside the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0024",
+  "lotToday": null,
+  "bin": [
+   "1017125"
+  ],
+  "gameId": [
+   2518
+  ],
+  "address": "35 East 35th Street",
+  "name": null,
+  "built": 1955,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 42.1,
+  "storeys": "13 (record; the floors cannot be counted for certain)",
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "Dark brick postwar apartment block with regular rows of windows, rows of small projecting balconies and several setbacks toward the top; base behind a street tree.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0032",
+  "lotToday": null,
+  "bin": [
+   "1017126"
+  ],
+  "gameId": [
+   1173
+  ],
+  "address": "20 Park Avenue, NW corner of E 35th St",
+  "name": null,
+  "built": 1939,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 72.3,
+  "storeys": "20 (record; about that many in the photograph)",
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "Cream-tan brick tower with many small windows in regular rows, horizontal band courses above the lower floors, a ledge near the top and a narrow setback crown; side face in shadow.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 32",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0040",
+  "lotToday": null,
+  "bin": [
+   "1017127"
+  ],
+  "gameId": [
+   2845
+  ],
+  "address": "30 Park Avenue, SW corner of E 36th St",
+  "name": null,
+  "built": 1955,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 64.7,
+  "storeys": "20 (record; about that many in the photograph)",
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "Light tan brick postwar apartment block: continuous rows of windows, some grouped wide at the corner, with stepped setbacks at the top; low base with a canopy at the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 40",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0042",
+  "lotToday": null,
+  "bin": [
+   "1017128"
+  ],
+  "gameId": [
+   3008
+  ],
+  "address": "28 East 36th Street",
+  "name": null,
+  "built": 1949,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 43.2,
+  "storeys": "12 (record; about 11 or 12 seen)",
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "Dark brick postwar apartment block with rows of windows, corner windows and setbacks at the top; a low light wall and planting at the sidewalk.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0053",
+  "lotToday": null,
+  "bin": [
+   "1017129"
+  ],
+  "gameId": [
+   657
+  ],
+  "address": "213 Madison Avenue, SE corner of E 36th St",
+  "name": null,
+  "built": 1927,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 33.2,
+  "storeys": "10",
+  "footprint": "as in the game",
+  "use": "apartments",
+  "front": "Plain dark brick block with regular rows of single and grouped windows, flat roofline, over a light stone ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 53",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The pale tower behind with balconies is the 1985 building next door."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0067",
+  "lotToday": null,
+  "bin": [
+   "1017131"
+  ],
+  "gameId": [
+   805
+  ],
+  "address": "8 East 36th Street",
+  "name": null,
+  "built": 1925,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.9,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "offices or showrooms, shop below",
+  "front": "White masonry, 3 bays (narrow, wide, narrow) on three upper floors, a plain parapet with a small carved ornament; below a two-storey dark glazed front in a metal frame with the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 67",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: partly readable, ends \"...ANCE\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0068",
+  "lotToday": null,
+  "bin": [
+   "1017132"
+  ],
+  "gameId": [
+   1645
+  ],
+  "address": "6 East 36th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.8,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Painted light row house, 3 bays on three upper floors with dark projecting window hoods, under a deep dark cornice; a white two-storey shop front with its own cornice and wide second-floor windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 68",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0069",
+  "lotToday": null,
+  "bin": [
+   "1017133"
+  ],
+  "gameId": [
+   2063
+  ],
+  "address": "4 East 36th Street",
+  "name": null,
+  "built": 1910,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.8,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Tan-painted brick row house, 3 bays on three upper floors with plain window frames, under a deep dark cornice; a light two-storey base with a blue canopy over the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0071",
+  "lotToday": null,
+  "bin": [
+   "1017134"
+  ],
+  "gameId": [
+   1364
+  ],
+  "address": "385 Fifth Avenue, SE corner of E 36th St",
+  "name": null,
+  "built": 1929,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 64.9,
+  "storeys": "15 (record; about that many seen)",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Gray-tan brick loft tower with a regular grid of windows on both faces, a stone base of about three storeys under a ledge, a cornice line high up and a stepped-back top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 71",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00865-0073",
+  "lotToday": null,
+  "bin": [
+   "1080793",
+   "1080792"
+  ],
+  "gameId": [
+   1623,
+   1036
+  ],
+  "address": "381-383 Fifth Avenue",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 23.8,
+  "storeys": 6,
+  "footprint": "as in the game",
+  "use": "offices or showrooms, shops below",
+  "front": "Cream stone Beaux-Arts front: two tall arches, each holding three floors of bowed dark metal windows, between banded piers; above them a floor of small windows in two groups under a dark cornice; a dark two-storey shop base with signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00865/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 865 lot 73",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The record has two buildings (BIN 1080793 and 1080792) on this lot; the photograph shows one front with two equal bays.",
+   "1980s sign: partly readable, \"CHARLES ...\"."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

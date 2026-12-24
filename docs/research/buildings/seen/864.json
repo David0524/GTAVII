@@ -1,0 +1,277 @@
+{
+ "intro": "Fifth Avenue to Park Avenue, E 34th to E 35th St: 18 records of what stood there in 1974, 12 of them seen in 1980s photographs. **Seven are wrong buildings in the game (invented ones on real ground) and one front differs in height**; all photographs are from the 1980s, so nothing is better than C.",
+ "checkedBy": "helper",
+ "worst": [
+  47,
+  32,
+  29,
+  28
+ ],
+ "seen": {
+  "25": {
+   "address": "185 Madison Avenue, NE corner of E 34th St",
+   "storeys": "16 (tax record; the floors cannot be counted in the dark photograph)",
+   "use": "offices, shop below",
+   "front": "Tall narrow slab of dark masonry; the narrow face has three window bays near the top under a thin flat cornice. The lower floors are in shadow.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Storey count, base and shop front cannot be read; the photograph is very dark.",
+    "Which face (Madison Avenue or E 34th St) is the narrow one in the picture is not certain."
+   ]
+  },
+  "27": {
+   "address": "45 East 34th Street",
+   "storeys": "5 (tax record; 4 can be counted above a truck)",
+   "use": "offices or showrooms, shop below",
+   "front": "Narrow dark front, mostly glass: floors divided by thin light horizontal lines, the top floor under a curved (segmental) parapet; shop sign band below. The ground floor is hidden by a truck.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Ground floor hidden.",
+    "The dark glazed front may be a later refacing: was it there in 1974?"
+   ]
+  },
+  "28": {
+   "address": "47 East 34th Street",
+   "storeys": "3",
+   "use": "shops, floors above",
+   "front": "Low dark building: shop front with a white sign, a dim floor above, and a plain flat gray upper wall without clear windows. A truck hides the left part.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1017100"
+   ],
+   "why": "The game has one invented 6-storey tenement of 22 m over lots 28 and 29. Here stood a low building of 3 storeys (demolition filing: 3 storeys, 30 feet) with a blank gray upper wall.",
+   "open": [
+    "The storeys are hard to read; the count rests partly on the demolition filing.",
+    "1980s sign: partly readable, \"...UNT / GIFT ...\"."
+   ]
+  },
+  "29": {
+   "address": "49 East 34th Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Cream masonry, 3 bays: three upper floors of rectangular windows with small round or swag ornaments under the top-floor sills, a plain flat cornice; below a tall dark two-storey base with three windows on the second floor and the shop under them.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "heightM": 18.0,
+   "why": "The game has one invented 6-storey tenement of 22 m over lots 28 and 29. The photograph shows a 5-storey cream building with 3 bays over a dark two-storey shop base.",
+   "open": [
+    "The footprint record gives 9.1 m for this lot (gone 2006), but the 1980s photograph captioned lot 29 shows 5 storeys, a little taller than No. 51 (17.4 m). 18 m here is scaled from the photograph.",
+    "The filing for the demolition of 49 East 34th Street gives no storeys or height."
+   ]
+  },
+  "30": {
+   "address": "51 East 34th Street",
+   "storeys": 5,
+   "use": "shops, floors above",
+   "front": "Gray-tan masonry, 3 bays of single double-hung windows on three upper floors between flat vertical piers, two small vents in the plain parapet; a band above the second floor; shop front below, partly behind a tree, with a white dome-shaped awning at the right.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Second floor and shop front are mostly behind the tree."
+   ]
+  },
+  "31": {
+   "address": "53 East 34th Street",
+   "storeys": 5,
+   "use": "offices, shop below",
+   "front": "Gray masonry or render: three upper floors each with a group of 3 windows separated by broad short piers, a sill course under each row, flat parapet without cornice; second floor a dark band of glass, shop front and doorway below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "32": {
+   "address": "55 East 34th Street",
+   "storeys": 6,
+   "use": "offices, shops below",
+   "front": "Mid-century office block: five upper floors of continuous ribbon windows with thin light mullions, alternating with plain light spandrel bands, under a dark flat fascia; dark ground floor with a canopy band over the shops.",
+   "confidence": "C",
+   "verdict": "wrong front",
+   "why": "The photograph shows 6 storeys (the tax record also says 6); the game has a 10-storey, 29.8 m building. The front is ribbon windows and light bands.",
+   "open": [
+    "The footprint record gives 29.8 m and the game 10 storeys, against 6 in the photograph and tax record. A roof bulkhead at the left does not explain the difference.",
+    "Altered 1989 by the tax record: the photograph is assumed to be earlier."
+   ]
+  },
+  "35": {
+   "address": "10 Park Avenue, NW corner of E 34th St",
+   "storeys": "26 (record; about that many in the photograph, the setbacks hide an exact count)",
+   "use": "apartments, shops below",
+   "front": "Tan brick Art Deco tower with piers running up the whole shaft, wide multi-pane casement windows alternating with narrow single ones, a light stone base of about 3 storeys with stepped pier tops, and many small setbacks at the top with planting on the roofs; white canopies at the Park Avenue entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "sides": "E 34th St front in shadow, same brick and windows.",
+   "open": [
+    "1980s sign: pharmacy in the E 34th St front."
+   ]
+  },
+  "41": {
+   "address": "16 Park Avenue, SW corner of E 35th St",
+   "storeys": "16 (tax record; 15 or 16 counted)",
+   "use": "apartments",
+   "front": "Brown brick shaft with single and paired windows in about 5 columns on Park Avenue, a white stone base of two storeys under a floor of framed windows, and a shaped gable parapet over a top group of 3 windows with a small ledge below.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "sides": "E 35th St face in shadow, brick with regular windows.",
+   "open": [
+    "The game has 12 floors in the same 49.6 m: the photograph shows about 16."
+   ]
+  },
+  "47#1": {
+   "address": "40 East 35th Street",
+   "storeys": null,
+   "use": "not known (institution or apartments)",
+   "front": "Long, low dark red brick building: a row of tall windows high up, mostly plain wall below, a light set-back structure on the roof; trees along the sidewalk.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1017107"
+   ],
+   "gameIds": [
+    4092,
+    4093
+   ],
+   "why": "The game has an invented 13-storey loft of 47 m. Here stood a low dark red brick building, 15.8 m by the city record.",
+   "open": [
+    "Storeys cannot be counted behind the trees.",
+    "The caption is cut off (\"...0 East 35\"); it is taken to show this building, the largest on the old lot.",
+    "Demolished 2025."
+   ]
+  },
+  "47#2": {
+   "address": "East 35th Street, south side, westmost of four narrow houses (number not in the records)",
+   "storeys": null,
+   "use": "house",
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "photos1980s": false,
+   "bins": [
+    "1017111"
+   ],
+   "gameIds": [
+    4090
+   ],
+   "why": "The game has invented buildings here (tenements of 4 and 5 storeys, or a 13-storey loft). The record shows a narrow house of about 17 m; its front is not seen.",
+   "open": [
+    "No readable photograph: the lot 47 picture shows these houses at most as a dark mass at its right edge.",
+    "Storeys not known. Demolished 2025."
+   ]
+  },
+  "47#3": {
+   "address": "East 35th Street, south side, second narrow house from the west (number not in the records)",
+   "storeys": null,
+   "use": "house",
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "photos1980s": false,
+   "bins": [
+    "1017110"
+   ],
+   "gameIds": [
+    4090
+   ],
+   "why": "The game has invented buildings here (tenements of 4 and 5 storeys, or a 13-storey loft). The record shows a narrow house of about 17 m; its front is not seen.",
+   "open": [
+    "No readable photograph: the lot 47 picture shows these houses at most as a dark mass at its right edge.",
+    "Storeys not known. Demolished 2025."
+   ]
+  },
+  "47#4": {
+   "address": "East 35th Street, south side, third narrow house from the west (number not in the records)",
+   "storeys": null,
+   "use": "house",
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "photos1980s": false,
+   "bins": [
+    "1017109"
+   ],
+   "gameIds": [
+    4091,
+    4090
+   ],
+   "why": "The game has invented buildings here (tenements of 4 and 5 storeys, or a 13-storey loft). The record shows a narrow house of about 17 m; its front is not seen.",
+   "open": [
+    "No readable photograph: the lot 47 picture shows these houses at most as a dark mass at its right edge.",
+    "Storeys not known. Demolished 2025."
+   ]
+  },
+  "47#5": {
+   "address": "East 35th Street, south side, eastmost of four narrow houses (number not in the records)",
+   "storeys": null,
+   "use": "house",
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "photos1980s": false,
+   "bins": [
+    "1017108"
+   ],
+   "gameIds": [
+    4092,
+    4091
+   ],
+   "why": "The game has invented buildings here (tenements of 4 and 5 storeys, or a 13-storey loft). The record shows a narrow house of about 17 m; its front is not seen.",
+   "open": [
+    "No readable photograph: the lot 47 picture shows these houses at most as a dark mass at its right edge.",
+    "Storeys not known. Demolished 2025."
+   ]
+  },
+  "52": {
+   "address": "24 East 35th Street",
+   "storeys": 4,
+   "use": "row house",
+   "front": "Gray painted stone row house, 2 bays: tall arched-headed parlor windows, two floors of windows with segmental hoods above, dark bracketed cornice; rusticated ground floor with a window at left and the door at right.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "4 storeys in the photograph and in the tax record; the game has 5 in the same 17.6 m."
+   ]
+  },
+  "53": {
+   "address": "22 East 35th Street",
+   "storeys": "4 seen (tax record 5)",
+   "use": "club house",
+   "front": "Red and gray brick neo-Georgian house: two stacked white wooden bow windows with small panes on the second and third floors, a floor of windows above them behind a small balustrade, cornice; white columns at the entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Collectors Club Building (former Thomas B. Clarke house)",
+   "built": "1901-1902",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "A basement or half floor may be hidden behind the parked vehicles: 4 levels are seen, the record says 5."
+   ]
+  },
+  "7501": {
+   "address": "20 East 35th Street, SE corner of E 35th St and Madison Avenue",
+   "storeys": "15 (tax record)",
+   "use": "apartments (condominium today)",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph: condominium lot, and no old lot number is known."
+   ]
+  },
+  "7502": {
+   "address": "355-371 Fifth Avenue (Fifth to Madison Avenue, E 34th to E 35th St)",
+   "storeys": "13 (record)",
+   "use": "department store",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "name": "B. Altman & Co. Department Store",
+   "built": "1905-1913",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "No 1980s photograph. Landmark record: Italian Renaissance palazzo in limestone and cast stone, by Trowbridge & Livingston; compare with other photographs."
+   ]
+  }
+ }
+}
