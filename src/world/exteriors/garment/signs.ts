@@ -8,7 +8,7 @@ type P2 = [number, number]; type V3 = [number, number, number];
 const set = (t: string) => t.toUpperCase().replace(/,/g, '').replace(/-/g, ' ').replace(/[^A-Z&'· ]/g, '');
 const width = (t: string) => [...t].reduce((n, c) => n + (c === ' ' ? 330 : GLYPHS[c]?.[0] ?? 0) + 60, -60) / 1000;
 /** one line centred on s, its feet at y, squeezed to fit `max` */
-function line(k: Kit, text: string, s: number, y: number, d: number, h: number, max: number) {
+export function line(k: Kit, text: string, s: number, y: number, d: number, h: number, max: number) {
   const T = set(text), w = width(T) * h, q = Math.min(1, max / w) * h / 1000; let x = s - Math.min(w, max) / 2;
   for (const c of T) { const g = GLYPHS[c]; if (g) for (let i = 0; i < g[2].length; i += 3) k.poly('roofkit', [0, 1, 2].map((j): V3 => { const v = g[2][i + j] * 2; return [x + g[1][v] * q, y + (g[1][v + 1] * h) / 1000, d]; }), [0, 0, 1]); x += ((c === ' ' ? 330 : g?.[0] ?? 0) + 60) * q; }
 }
