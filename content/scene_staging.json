@@ -980,6 +980,12 @@
           "spot": "two stools from the end",
           "pose": "sit",
           "faces": "player"
+        },
+        {
+          "who": "npc.counterwoman",
+          "spot": "behind the counter",
+          "pose": "stand",
+          "faces": "player"
         }
       ],
       "cutscene": "cut.m12_lunch_counter"
@@ -2216,6 +2222,12 @@
         {
           "who": "npc.firefighter",
           "spot": "at the hotel door",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.bernard_ostrow",
+          "spot": "on the sidewalk barefoot with a typewriter",
           "pose": "stand",
           "faces": "player"
         }

@@ -215,10 +215,10 @@
         {
           "slot": "blade",
           "text": "HOTEL CHELSEA",
-          "note": "Vertical red neon on a black can, letters stacked, with a small neon crescent at the top. Over the W 23rd St entrance.",
+          "note": "Vertical red neon on a black can, HOTEL stacked in pale letters and CHELSEA across the foot in red (exteriors 7, from photographs of 2022 and 2025; the sign dates from 1949). Over the W 23rd St entrance.",
           "animate": {
             "night": "lit",
-            "effect": "steady neon; crescent pulses slowly"
+            "effect": "steady neon"
           }
         },
         {

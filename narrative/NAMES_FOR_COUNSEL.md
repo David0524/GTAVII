@@ -4,7 +4,7 @@
 
 **Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the 14 rows marked ▲, then the real places at the end.
 
-## 1. Parodies of real companies (43)
+## 1. Parodies of real companies (44)
 
 Why these should be safe: each jokes on the real name in different words, does not contain it whole, and has its own artwork.
 
@@ -38,6 +38,7 @@ Why these should be safe: each jokes on the real name in different words, does n
 | Knell Telephone | New York Telephone / the Bell System | telephone company / building | |
 | Kodger Color | Kodak (the Grand Central Colorama) | film and cameras | |
 | Krumpette's | Korvettes (E. J. Korvette) | discount department store | |
+| La Quijada | El Quijote | Spanish restaurant | |
 | Long Isle Railway | Long Island Rail Road (LIRR) | commuter railroad | |
 | Metroflyer | Metroliner (Penn Central/Amtrak high-speed service) | train service name | |
 | Moribund Oil | Mobil | gasoline | |

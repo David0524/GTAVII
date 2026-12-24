@@ -204,6 +204,7 @@ S("dlg.m07_kearney", "M7 o5. Midtown Central front desk. Sgt. Kearney behind the
   (KEA, "quiet", "Whatever he's selling you, son, check the bottom of the box."))
 S("dlg.m07_yes", "M7 o7. The Shamrock Rail, end of the bar. Mayhew alone with a beer and a racing form.",
   (MAY, "warm", "Kid. Sit. Knew you'd come. Nobody says no in July."),
+  {"id": "l1b", "speaker": MAY, "emotion": "warm", "text": "Hear that knock? Every third one's on the house. That's church, kid."},
   (T, "flat", "The Corwin. They're giving old men thirty days."),
   (MAY, "serious", "So say yes, and I make a call, and the Corwin stays open through Labor Day."),
   C(ch("Yes. The Corwin stays open.", "l_yes"),
@@ -224,6 +225,7 @@ S("dlg.m08_spotted", "M8 o3. 8th & W 38th. The flash goes off. Brannock turns.",
   (BRA, "angry", "Stop right there! Police!"))
 S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing hard. Brannock bursts in a beat later.",
   (RIT, "calm", "Sugar, you've been on that stool an hour. Haven't you?"),
+  {"id": "l1b", "speaker": RIT, "emotion": "calm", "text": "Your ashtray's full and your egg's half gone. Look at the mess you made."},
   (D, "breathless", "Hour and a half. Gin and tonic, no gin."),
   (BRA, "angry", "Rita. A woman came in here. Tall. Red dress. Bag."),
   (RIT, "dry", "Officer, every woman in here is tall in the right light. You drinking or leaving?"),
@@ -291,10 +293,10 @@ S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 
   (T, "breathless", "They said they were moving your furniture, Mr. Hollis."),
   (HOL, "cheerful", "My furniture is a chair and a radio. I'm keeping both."))
 S("dlg.m03_fare", "M3 o6. The last fare, in the back of Delroy's cab, going up Eighth. It plays while Teddy drives.",
-  ("npc.fare_runner", "friendly", "Nice cab. Yours?"),
-  (T, "dry", "A friend's. I'm keeping it warm for him."),
-  ("npc.fare_runner", "sly", "That his cash box up front? Smart. Right where he can see it."),
-  (T, "flat", "That's the idea."))
+  ("npc.fare_runner", "friendly", "Eighth? At this hour? Tenth. The lights are timed."),
+  (T, "dry", "You drive one of these?"),
+  ("npc.fare_runner", "sly", "Two years. We kept the cash box under the seat. Yours is right out front."),
+  (T, "flat", "It's my friend's box. He likes to see it."))
 S("dlg.m03_runner_caught", "M3 o6c. The fare who ran with Delroy's cash box, caught on W 41st St.",
   ("npc.fare_runner", "panicked", "Okay! Okay! It's all there! I got laid off Tuesday, man!"),
   (T, "tired", "So did half the city. Give me the box. Go home."),

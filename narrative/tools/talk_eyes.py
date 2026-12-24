@@ -11,6 +11,7 @@ act_desk_letter: teddy walter teddy odessa
 ev_stoop_opera: stoop_wife stoop_husband stoop_wife all all
 m02_notice: teddy all all bernard odessa bernard teddy
 m02_prentiss: all vic teddy all vic odessa vic vic teddy
+m12_calloway: teddy ruth teddy ruth teddy teddy teddy teddy ruth teddy teddy ruth teddy ruth teddy teddy
 m04_baek_envelope: jung hector hector hector teddy hector teddy
 m04_brawl_after: teddy teddy jung teddy teddy
 m04_feld: teddy sam teddy teddy teddy dwayne teddy
@@ -18,7 +19,7 @@ m06_payout_table: delphine all all delphine tina delphine tina
 m06_the_tax: delphine delphine delphine jimmy jimmy delphine delphine delphine
 m07_dinner_sideways: teddy teddy carmen all teddy carmen all
 m07_notices: teddy teddy teddy vic teddy
-m08_rita: delphine rita rita jimmy delphine jimmy delphine delphine
+m08_rita: delphine delphine rita rita jimmy delphine jimmy delphine delphine
 m08_spotted: delphine jimmy self delphine
 m09_ambush: self self all teddy delphine
 m09_earl: teddy teddy earl teddy teddy teddy
@@ -46,8 +47,8 @@ m22_crowd: delphine rita phone rita delphine
 m22_lobby_deals: nick nick nick nick nora self
 m22_lobby_radio: all all teddy teddy teddy
 m23_token_booth: token delphine self delphine self
-m24_augie: nick augie nick nick nick augie nick hector nick augie
-m26_false_alarm: all firefighter all teddy teddy phone delphine
+m24_augie: nick augie nick nick nick nick augie nick hector nick augie
+m26_false_alarm: all firefighter all odessa self teddy teddy phone delphine
 m26_rumour: teddy teddy teddy manny all manny
 m27_wurtz_club: delphine delphine dennis delphine dennis delphine dennis delphine rita
 m28_lobby: teddy teddy teddy teddy all

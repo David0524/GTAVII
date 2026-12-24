@@ -21,6 +21,12 @@
       "text": "Ruth Calloway. Special Prosecutor's office. Don't look around. Eat."
     },
     {
+      "id": "l3b",
+      "speaker": "npc.counterwoman",
+      "emotion": "brisk",
+      "text": "He can't eat, hon, he hasn't ordered. Tuna down, hold the lecture!"
+    },
+    {
       "id": "l4",
       "speaker": "char.ruth_calloway",
       "emotion": "crisp",
@@ -31,6 +37,12 @@
       "speaker": "char.ruth_calloway",
       "emotion": "crisp",
       "text": "I'm not asking you to be brave, Mr. Arce. I'm asking you to be audible."
+    },
+    {
+      "id": "l5b",
+      "speaker": "npc.counterwoman",
+      "emotion": "warm",
+      "text": "Coffee? Don't get up. You weren't going to."
     },
     {
       "id": "l6",
@@ -49,6 +61,12 @@
       "speaker": "char.ruth_calloway",
       "emotion": "evasive",
       "text": "As long as it takes."
+    },
+    {
+      "id": "l8b",
+      "speaker": "npc.counterwoman",
+      "emotion": "dry",
+      "text": "That's what they told me about this job. Pickle?"
     },
     {
       "id": "c1",
