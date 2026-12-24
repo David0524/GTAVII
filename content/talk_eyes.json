@@ -3786,6 +3786,34 @@
     "l1": "player"
    }
   },
+  "dlg.side_eleven_minutes_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_eleven_minutes_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_eleven_minutes_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_eleven_minutes_4": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
   "dlg.side_fence_wants_1": {
    "to": {
     "l1": "player",
@@ -4312,6 +4340,32 @@
     "l1": "player",
     "l2": "player",
     "l3": "player"
+   }
+  },
+  "dlg.side_red_rice_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_red_rice_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_red_rice_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l_ode": "player",
+    "l_ear": "player",
+    "l_more": "player",
+    "l_end": "char.odessa_pruitt",
+    "l_end2": "char.earl_poole",
+    "l_end3": "char.odessa_pruitt"
    }
   },
   "dlg.side_rent_day_1": {

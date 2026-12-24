@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Food (oversight, 24 Dec; plan in narrative/FOOD.md): six side stories, the dish worth crossing town for in each district, the
+"""Food (oversight, 24 Dec; plan in narrative/FOOD.md): eight side stories, the dish worth crossing town for in each district, the
 people who send the player there, the place to sit, regulars, daily specials and short reviews.
 Writes content/food.json, content/side/<story>.json and content/dialogue/{side_<story>_N,food_tip_*,food_talk_*}.json.
   build_food.py          build        build_food.py --check  nothing out of date, every line and place in bounds
@@ -12,6 +12,8 @@ ART, PEL, NOH, TAK, DUN = "char.artie_quill", "char.franklin_pell", "char.noh_bo
 MIS, JUN, CAR, ODE, INE = (f"char.{x}" for x in ("mi_sook_baek", "jung_ho_baek", "carmen_arce", "odessa_pruitt", "inez_rivera"))
 ABE, TAC, FEL = "char.abe_melnick", "char.royce_tackett", "char.sam_feld"
 FER, RAM, IRM, MAN = "char.fermin_lau", "char.ramon_achon", "char.irma_voss", "char.manny_soto"
+DWA, EAR = "char.dwayne_little", "char.earl_poole"
+CUT, HAT = "npc.garment_cutter", "npc.milliner"
 CAB, GRO = "npc.cab_driver", "npc.hk_market"
 FILES = {}
 
@@ -234,6 +236,69 @@ side("two_sides", "Two Sides to the Menu", ["any"], [1, 2, 3],
      {"type": "talk", "at": LP, "who": MAN}, "La Perla de Cantón, W 25th St & 8th Ave", "A stool at La Perla. The fried rice is always on the house.", 0, 12, 61,
      "The verdict never matters. The printer misspells it as 'fired rice', and the two are friends again because somebody insulted their rice.",
      "No timers; carrying never drops the menus.", ["dialogue choice", "carrying"], {"timeWindow": ["15:30", "18:00"]}, ["o2"])
+
+# ---------------- 7. Eleven Minutes (the Garment District's lunch)
+DW, CU, HT = "W 37th St & 7th Ave", "W 36th St & 8th Ave", "W 38th St & 8th Ave"
+talk("side_eleven_minutes_1", "The curb on Seventh Avenue, noon. Dwayne Little beside a dress rack hung with paper bags instead of dresses.",
+     (DWA, "fast", "Fourteen lunches. The machines stop at noon, and eleven minutes later they start."),
+     (DWA, "calculating", "Eleven minutes, three lofts. I can make two. Then somebody sews hungry."),
+     (DWA, "grinning", "Cutters on Thirty-Sixth, hats on Thirty-Eighth. Go by the grease, not the names."))
+talk("side_eleven_minutes_2", "The freight door of a hat loft, W 38th St. A milliner with pins in her collar and an open bag.",
+     (HAT, "puzzled", "This isn't my rice. This is boiled chicken. Somebody's wife loves him."),
+     (HAT, "blissful", "It tastes like nothing at all. After my sister's peppers, it's a week at the beach."),
+     (HAT, "practical", "Go see who's got mine. If he's crying, that's the one."))
+talk("side_eleven_minutes_3", "The cutters' stairs, W 36th St. A cutter with chalk on his vest, eating fast, eyes streaming.",
+     (CUT, "weeping", "Rice, little green peas, and a pepper that hates me. Look at me. I'm crying."),
+     (CUT, "happy", "Thirty years, boiled chicken. Don't tell my wife."),
+     (CUT, "urgent", "Tell the lady: tomorrow, same mistake."))
+talk("side_eleven_minutes_4", "Seventh Avenue, ten past twelve. Dwayne on the empty rack, sketching. Above him the machines start, floor by floor.",
+     (DWA, "offended", "Switched? I don't switch lunches."),
+     (DWA, "thoughtful", "They both want it again? So tomorrow I switch them on purpose. Dime extra."),
+     (DWA, "content", "Hear that? All three lofts. Nobody's sewing hungry."))
+side("eleven_minutes", "Eleven Minutes", ["any"], [1, 2],
+     [dl("o1", "Talk to Dwayne at the curb, 37th & 7th", 1, "eleven_minutes", DW),
+      {"id": "o2", "type": "deliver", "text": "Lunches to the cutters, 36th & 8th", "item": "item.lunch_bags", "to": CU, "radius": 12, "softTimerS": 240},
+      {"id": "o3", "type": "deliver", "text": "Lunches to the hat loft, 38th & 8th", "item": "item.lunch_bags", "to": HT, "radius": 12, "softTimerS": 240},
+      dl("o4", "Ask the hat maker what's wrong", 2, "eleven_minutes", HT),
+      go("o5", "Find the switched lunch, 36th & 8th", CU),
+      dl("o6", "Talk to the crying cutter", 3, "eleven_minutes", CU),
+      go("o7", "Back to Dwayne, 37th & 7th", DW),
+      dl("o8", "Tell Dwayne about the mix-up", 4, "eleven_minutes", DW)],
+     {"type": "talk", "at": DW, "who": DWA}, "Seventh Avenue, the Garment District", "Fifteen dollars and whatever's left on the rack.", 15, 10, 62,
+     "Two lunches are switched and both people want the mistake again tomorrow.",
+     "The clock is soft: late lunches cost nothing but a remark. Carrying never drops the bags.", ["carrying", "dialogue"],
+     {"notFlags": ["flag.feld_left"], "timeWindow": ["11:30", "12:30"]}, ["o3"])
+
+# ---------------- 8. Red Rice (the Corwin; no right answer)
+CO, PO = "interior.corwin_lobby", "loc.poole_shine"
+talk("side_red_rice_1", "The Corwin lobby, evening. Mrs. Pruitt in her chair, a covered pot on the desk where the register should be.",
+     (ODE, "proud", "Red rice. Bacon, onion, tomato, and then you leave it alone. That's Savannah."),
+     (ODE, "offended", "Mr. Poole on Forty-Second says we put sugar in it. Sugar!"),
+     (ODE, "decided", "Go and get him. And his pot. He'll know what for."))
+talk("side_red_rice_2", "Earl's shoeshine stand, 42nd & Seventh. Earl Poole folding his cloths for the night, a pot in a towel on the chair.",
+     (EAR, "amused", "She wants to settle it? That woman never settled a thing. She wins."),
+     (EAR, "lofty", "Charleston rice stands up by itself. Savannah rice lies down."),
+     (EAR, "sly", "How'd I have it ready? I've been bringing it every night since Sunday. You carry."))
+talk("side_red_rice_3", "The Corwin lobby. Two pots, two spoons. The radio is off. Even the elevator is quiet.",
+     (ODE, "formal", "Two spoons. No names on the pots. We'll know."),
+     (EAR, "mild", "Take your time. It's only my mother."),
+     {"id": "c1", "choices": [{"text": "Mrs. Pruitt's.", "goto": "l_ode"}, {"text": "Mr. Poole's.", "goto": "l_ear"}, {"text": "I'd need another plate of each.", "goto": "l_more"}]},
+     {"id": "l_ode", "speaker": EAR, "emotion": "wounded", "text": "I'll remember that. Every shoe I shine for you, I'll remember that.", "goto": "l_end"},
+     {"id": "l_ear", "speaker": ODE, "emotion": "icy", "text": "Well. Some people were raised on wet rice, and it isn't their fault.", "goto": "l_end"},
+     {"id": "l_more", "speaker": ODE, "emotion": "warm", "text": "That's not a verdict. That's an appetite. Sit down.", "goto": "l_end"},
+     {"id": "l_end", "speaker": EAR, "emotion": "tasting", "text": "Odessa. There's sugar in this."},
+     {"id": "l_end2", "speaker": ODE, "emotion": "caught", "text": "A pinch. My mother did it. …Is there sugar in yours?"},
+     {"id": "l_end3", "speaker": EAR, "emotion": "low", "text": "A pinch. Don't you tell a soul on Forty-Second."})
+side("red_rice", "Red Rice", ["any"], [1, 2, 3],
+     [dl("o1", "Talk to Mrs. Pruitt in the Corwin lobby", 1, "red_rice", CO),
+      go("o2", "Earl Poole's stand, 42nd & Seventh", PO, 12),
+      dl("o3", "Talk to Earl Poole at his stand", 2, "red_rice", PO),
+      {"id": "o4", "type": "deliver", "text": "Carry Earl's pot to the Corwin, W 31st", "item": "item.red_rice", "to": CO, "radius": 8},
+      dl("o5", "Judge the rice in the Corwin lobby", 3, "red_rice", CO)],
+     {"type": "talk", "at": CO, "who": ODE}, "The Corwin, W 31st St, and 42nd & Seventh", "Supper at the Corwin, two kinds. No money.", 0, 12, 63,
+     "Savannah and Charleston each accuse the other of sugar. Both use a pinch, and both are ashamed of it.",
+     "No timers; carrying never drops the pot.", ["dialogue choice", "carrying"],
+     {"missionsDone": ["mission.dusk_on_broadway"], "timeWindow": ["18:00", "22:00"]}, ["o3"])
 
 # ---------------- worth crossing town for: one proud dish per district (id, district, dish, place, where, price, hours, why; tip lines)
 ANY = ["00:00", "24:00"]

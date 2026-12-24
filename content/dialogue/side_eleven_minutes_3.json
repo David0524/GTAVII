@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_eleven_minutes_3",
+  "context": "The cutters' stairs, W 36th St. A cutter with chalk on his vest, eating fast, eyes streaming.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "weeping",
+      "text": "Rice, little green peas, and a pepper that hates me. Look at me. I'm crying."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "happy",
+      "text": "Thirty years, boiled chicken. Don't tell my wife."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.garment_cutter",
+      "emotion": "urgent",
+      "text": "Tell the lady: tomorrow, same mistake."
+    }
+  ]
+}

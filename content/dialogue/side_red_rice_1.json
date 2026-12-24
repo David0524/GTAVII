@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_red_rice_1",
+  "context": "The Corwin lobby, evening. Mrs. Pruitt in her chair, a covered pot on the desk where the register should be.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "proud",
+      "text": "Red rice. Bacon, onion, tomato, and then you leave it alone. That's Savannah."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "offended",
+      "text": "Mr. Poole on Forty-Second says we put sugar in it. Sugar!"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "decided",
+      "text": "Go and get him. And his pot. He'll know what for."
+    }
+  ]
+}

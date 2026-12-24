@@ -67,6 +67,22 @@
       "what": "La Perla's old menu in the window, the fried rice crossed out on both sides"
     },
     {
+      "quest": "mission.side_eleven_minutes",
+      "state": "before",
+      "kind": "prop",
+      "where": "W 37th St & 7th Ave",
+      "owner": "engine",
+      "what": "A dress rack at the curb hung with paper lunch bags, names in grease pencil"
+    },
+    {
+      "quest": "mission.side_red_rice",
+      "state": "before",
+      "kind": "prop",
+      "where": "The Corwin lobby",
+      "owner": "interiors",
+      "what": "A covered pot on the front desk, a folded note under the lid: NOT FOR THE HOUSE"
+    },
+    {
       "quest": "mission.side_night_owl_special",
       "state": "before",
       "kind": "prop",
@@ -640,7 +656,7 @@
       "quest": "mission.side_strobe_kit",
       "state": "before",
       "kind": "sign",
-      "where": "Loft door, W 23rd St & 6th Ave",
+      "where": "Loft door, W 22nd St & 6th Ave",
       "owner": "engine",
       "what": "A card taped over a buzzer: 'LAZLO STUDIO · 5TH FL · NO DELIVERIES DURING SHOOTS'"
     },
