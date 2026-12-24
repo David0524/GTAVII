@@ -83,7 +83,7 @@ const look = async (tag: string) => {
       if (target) rt += mb; else if (now) used += mb; else held += mb; const e = (by[who] = by[who] || [0, 0]); e[0]++; e[1] += mb;
       list.push([i, +mb.toFixed(2), who, String(src).slice(0, 80), `${t.image?.width ?? '?'}x${t.image?.height ?? '?'}${t.image?.depth > 1 ? 'x' + t.image.depth : ''}`, t.format, Math.round(x.t / 1000)]); }
     const m = T.renderer.info.memory, P = g.__perf; if (P) for (const k of Object.keys(P)) if (Array.isArray(P[k]) && !['phases', 'phaseAt'].includes(k)) P[k].length = 0;
-    return { totalMB: +(used + held + rt).toFixed(1), threeMB: +(m.texturesSize / MB).toFixed(1), roomsMB: +list.filter((x) => x[4] === '1024x1024x21').reduce((q, x) => q + x[1], 0).toFixed(1), wgpuMB: g.__wgpu?.totalsNow ? Math.round(g.__wgpu.totalsNow().texMB) : null, textures: m.textures, used: +used.toFixed(1), held: +held.toFixed(1), targets: +rt.toFixed(1), lost: +lost.toFixed(1), made: L.made, gone: L.gone, by: Object.fromEntries(Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).map(([k, v]) => [k, [v[0], +v[1].toFixed(1)]])), list };
+    return { totalMB: +(used + held + rt).toFixed(1), threeMB: +(m.texturesSize / MB).toFixed(1), roomsMB: +list.filter((x) => /^1024x1024x\d\d/.test(x[4])).reduce((q, x) => q + x[1], 0).toFixed(1), wgpuMB: g.__wgpu?.totalsNow ? Math.round(g.__wgpu.totalsNow().texMB) : null, textures: m.textures, used: +used.toFixed(1), held: +held.toFixed(1), targets: +rt.toFixed(1), lost: +lost.toFixed(1), made: L.made, gone: L.gone, by: Object.fromEntries(Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).map(([k, v]) => [k, [v[0], +v[1].toFixed(1)]])), list };
   }, undefined, 240, 'look') as any;
   const { list, ...o } = r, row = { tag, t: Math.round((Date.now() - t00) / 1000), page: maps('renderer')?.rss, gpu: maps('gpu-process')?.rss, ...o }; rows.push(row); meta.last = list; if (!meta.first) meta.first = list; (meta.lists = (meta.lists as any) ?? {} as any)[tag] = list;
   console.log(JSON.stringify({ ...row, by: Object.fromEntries(Object.entries(o.by).slice(0, 14)) })); return row; };
@@ -101,7 +101,10 @@ try {
     B.updateForRender = function (ro: any) { if (!seen.has(ro)) { seen.add(ro); try { for (const bg of ro.getBindings()) for (const b of bg.bindings) { const t = b.texture; if (!t?.isTexture) continue; let l = own.get(t); if (!l) own.set(t, (l = [])); if (l.length < 12) l.push({ ref: new WeakRef(ro.object), who: `${name(ro.object)} [${(ro.material?.name || ro.material?.type || '?').replace(/\d+/g, '#')}]` }); } } catch { /* a render object still being built */ } } return up.call(this, ro); }; });
   if (arg('route', '') === '15x') {
     const P = [[-1.7, 1.75, -16.5], [-22, 1.7, -33], [-150, 1.7, -300], [-430, 1.75, -930], [-300, 25, -600], [120, 1.7, -500], [30, 60, 40]];
-    await ev((P: number[][]) => (window as any).__T74.setCamera(P[0][0], P[0][1], P[0][2], 0, -2), P); await page.waitForTimeout(15_000); await look('p1 start');
+    await ev((P: number[][]) => (window as any).__T74.setCamera(P[0][0], P[0][1], P[0][2], 0, -2), P); await page.waitForTimeout(15_000);
+    // the loading patch brings full textures after the menu: the first visit counts once they have all arrived
+    { let w = 0; for (; w < 60; w++) { const f = await ev(() => { const f = (window as any).__T74.fineTextures; return f ? [f.done, f.queued] : null; }) as number[] | null; if (!f || f[0] >= f[1]) { console.log(`fine textures ${f ? f.join(' of ') : 'not in this build'}, waited ${w * 5} s`); break; } await page.waitForTimeout(5000); } if (w === 60) console.log('fine textures still arriving after 300 s'); }
+    await look('p1 start');
     await ev((P: number[][]) => { const g = window as any, T = g.__T74, t0 = performance.now(); let clock = 0; g.__roam = setInterval(() => {
       const t = (performance.now() - t0) / 1000, leg = Math.floor(t / 24) % P.length, a = P[leg], b = P[(leg + 1) % P.length], k = Math.max(0, (t % 24 - 12) / 12);
       T.setCamera(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, (t * 25) % 360, -2);
