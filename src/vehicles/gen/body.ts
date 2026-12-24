@@ -7,7 +7,7 @@ import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'offDuty' | 'destSign' | 'route' | 'riders' | 'busCab' | 'rollDoor' | 'fleet' | 'boxSide' | 'vanSide' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge' | 'hack';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'offLamp' | 'dutyLamp' | 'destSign' | 'route' | 'riders' | 'busCab' | 'rollDoor' | 'fleet' | 'boxSide' | 'vanSide' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge' | 'hack';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -619,15 +619,15 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   for (const e of m.extras) {
     if (e === 'taxiLight') {
       const bx = (sl: Slot, y: number, w: number, h: number, d: number, r: number) => (ph ? b.rbox(sl, 0, y, roofMidZ - 0.1, w, h, d, r) : b.box(sl, 0, y, roofMidZ - 0.1, w, h, d));
-      bx('trim', roofTop + 0.02, 0.82, 0.04, 0.24, 0.014);
-      // housing in the body colour with a chrome cap; the lit faces are the two sign decals
-      bx('paint', roofTop + 0.13, 0.76, 0.18, 0.2, 0.012);
-      bx('chrome', roofTop + 0.226, 0.77, 0.012, 0.21, 0.005);
-      // the medallion number between two OFF DUTY lamps, each lit on its own (Vehicle.setLights roofLight / offDuty)
+      // after the cabs in references/ 549869, 549873, 554293, 554331: a small dark box under a bright metal lid that
+      // overhangs both faces; TAXI or the medallion number in the middle, OFF and DUTY on lamps of their own either side
+      bx('trim', roofTop + 0.012, 0.5, 0.024, 0.15, 0.006);
+      bx('trim', roofTop + 0.082, 0.48, 0.124, 0.13, 0.008);
+      bx('chrome', roofTop + 0.15, 0.53, 0.01, 0.22, 0.004);
       for (const f of [-1, 1]) {
-        const y = roofTop + 0.13, z = roofMidZ - 0.1 + f * 0.102;
-        decals.push({ kind: 'taxiSign', pos: [0, y, z], normal: [0, 0, f], w: 0.35, h: 0.16 });
-        for (const sx of [-1, 1]) decals.push({ kind: 'offDuty', pos: [sx * 0.275, y, z], normal: [0, 0, f], w: 0.19, h: 0.16 });
+        const y = roofTop + 0.084, z = roofMidZ - 0.1 + f * 0.067;
+        decals.push({ kind: 'taxiSign', pos: [0, y, z], normal: [0, 0, f], w: 0.22, h: 0.11 });
+        for (const sx of [-1, 1]) decals.push({ kind: sx * f < 0 ? 'offLamp' : 'dutyLamp', pos: [sx * 0.17, y, z], normal: [0, 0, f], w: 0.118, h: 0.11 });
       }
     } else if (e === 'bubble') {
       const segs = lod === 0 ? 14 : 8;

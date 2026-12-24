@@ -190,7 +190,7 @@ export class TrafficRenderer {
     reverse: new THREE.Color(0xffffff).multiplyScalar(1.6), amber: new THREE.Color(0xff9a20).multiplyScalar(2),
     headOn: new THREE.Color(0xfff0cc).multiplyScalar(2), headOff: new THREE.Color(0x8a8780),
     signOn: new THREE.Color(0xfff2d0).multiplyScalar(1.8), signOff: new THREE.Color(0xc8c4b8),
-    offDuty: new THREE.Color().setRGB(1.8, 1.6, -1.2), // (blue below zero: the outer lamps are lit, not the number)
+    offDuty: new THREE.Color().setRGB(8, 8, -8), // (blue below zero: the outer lamps are lit, not the number)
     destDay: new THREE.Color(0xffc870).multiplyScalar(0.9), destNight: new THREE.Color(0xffc870).multiplyScalar(1.6), // a coach's roll sign band
     beacon: new THREE.Color(0xff2010).multiplyScalar(3), beaconOff: new THREE.Color(0x5a0a08),
   };
@@ -964,7 +964,7 @@ function withCabDecals(fixed: THREE.BufferGeometry, decals: { kind: string; pos:
   const P: number[] = [], N: number[] = [], L: number[] = [], S = 16;
   for (const d of decals) {
     if (d.kind === 'taxiSign') {
-      const f = Math.sign(d.normal[2]), v = (i: number, j: number) => { P.push(d.pos[0] + f * (i - 0.5) * 0.74, d.pos[1] + (0.5 - j) * d.h, d.pos[2] + f * 0.006); N.push(0, 0, f); L.push((CAB_SIGN.x + 1 + i * (CAB_SIGN.w - 2)) / 1024, 1 - (CAB_SIGN.y + 1 + j * (CAB_SIGN.h - 2)) / 256); };
+      const f = Math.sign(d.normal[2]), v = (i: number, j: number) => { P.push(d.pos[0] + f * (i - 0.5) * 0.458, d.pos[1] + (0.5 - j) * d.h, d.pos[2] + f * 0.006); N.push(0, 0, f); L.push((CAB_SIGN.x + 1 + i * (CAB_SIGN.w - 2)) / 1024, 1 - (CAB_SIGN.y + 1 + j * (CAB_SIGN.h - 2)) / 256); };
       v(0, 1); v(1, 1); v(1, 0); v(0, 1); v(1, 0); v(0, 0);
     }
     if (d.kind !== 'knight') continue;
