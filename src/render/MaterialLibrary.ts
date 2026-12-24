@@ -16,6 +16,7 @@ import { texture, uniform, select } from 'three/tsl';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Node = any;
 import { loadTexture, type QualityName } from './Textures';
+import { bands, canBand, reserve, sendBands, type Mip } from './bandUpload';
 import { queueFine, mipBytes } from './fineTextures';
 
 export interface MaterialSetInfo { id: string; tile: number; source: string; use: string; /** mean linear albedo (for detail-ratio shading) */ mean?: [number, number, number] }
@@ -51,11 +52,12 @@ export function assembleArray(layers: THREE.Texture[]): THREE.Texture {
   return arr;
 }
 
-/** An array sized for `layers` (their format, size and mips) with nothing in it yet: putLayer fills it one by one. */
-export function emptyArray(layers: THREE.Texture[]): THREE.CompressedArrayTexture {
+/** An array sized for `layers` (their format, size and mips) with nothing in it yet: putLayer fills it one by one
+ *  (pageCopy), or bandUpload.ts straight on the card. */
+export function emptyArray(layers: THREE.Texture[], pageCopy = true): THREE.CompressedArrayTexture {
   const ts = layers as THREE.CompressedTexture[], f = ts[0];
   for (const t of ts) if (t.format !== f.format || t.mipmaps.length !== f.mipmaps.length || t.mipmaps[0].width !== f.mipmaps[0].width) throw new Error('emptyArray: layers differ in format, size or mip count');
-  const mips = f.mipmaps.map((m) => ({ data: new Uint8Array((m.data as unknown as Uint8Array).byteLength * ts.length), width: m.width, height: m.height }));
+  const mips = f.mipmaps.map((m) => ({ data: new Uint8Array(pageCopy ? (m.data as unknown as Uint8Array).byteLength * ts.length : 0), width: m.width, height: m.height }));
   const arr = new THREE.CompressedArrayTexture(mips as never, mips[0].width, mips[0].height, ts.length, f.format, f.type);
   arr.colorSpace = f.colorSpace; arr.wrapS = arr.wrapT = THREE.RepeatWrapping; arr.anisotropy = f.anisotropy;
   arr.minFilter = THREE.LinearMipmapLinearFilter; arr.magFilter = THREE.LinearFilter; arr.generateMipmaps = false;
@@ -127,7 +129,7 @@ function create(renderer: THREE.Renderer, quality: QualityName) {
     return { albedo, normal, orm, tile: info.tile, mean: info.mean ?? [0.5, 0.5, 0.5] };
   };
   const upload = (t: THREE.Texture) => (renderer as unknown as { initTexture(t: THREE.Texture): void }).initTexture(t);
-  return { index, set, array, fresh, upload, quality };
+  return { index, set, array, fresh, upload, quality, renderer };
 }
 
 /** 1×1×n placeholder array: lets a material compile before the real array arrives. */
@@ -178,7 +180,12 @@ export function pbrArrayLayer(ids: string[]) {
         // the street's two sets together, the walls' five one after the other
         const all: MaterialSet[] = ids.length <= 2 ? await Promise.all(ids.map((id) => lib.fresh(id))) : []; if (!all.length) for (const id of ids) all.push(await lib.fresh(id));
         const maps: Map3[] = ['albedo', 'normal', 'orm'], b = {} as Record<Map3, THREE.CompressedArrayTexture>;
-        const steps = maps.flatMap((m) => ids.map((_, k) => () => {
+        const mipsOf = (m: Map3, k: number) => (all[k][m] as THREE.CompressedTexture).mipmaps as unknown as Mip[];
+        const steps = maps.every((m) => ids.every((_, k) => canBand(lib.renderer, mipsOf(m, k)))) ? maps.flatMap((m) => ids.flatMap((_, k) => bands(mipsOf(m, k), k).map((step, i, of) => () => {
+          if (!b[m]) { b[m] = emptyArray(all.map((s) => s[m]), false); b[m].name = `matlib:${m}[${n}]`; reserve(lib.renderer, b[m]); }
+          const sent = sendBands(lib.renderer, b[m], step); if (i === of.length - 1) { (all[k][m] as THREE.CompressedTexture).mipmaps = [] as never; all[k][m].dispose(); }
+          return sent;
+        }))) : maps.flatMap((m) => ids.map((_, k) => () => {
           const grow = b[m] ??= emptyArray(all.map((s) => s[m])); if (!k) grow.name = `matlib:${m}[${n}]`;
           putLayer(grow, all[k][m], k); lib.upload(grow); return mipBytes(grow, n);
         }));

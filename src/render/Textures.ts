@@ -12,6 +12,7 @@
 import * as THREE from 'three/webgpu';
 
 import { tierOrder, type QualityName, type TextureKind } from './textureTiers';
+import { bands, canBand, reserve, sendBands, trade, type Mip } from './bandUpload';
 import { queueFine, mipBytes } from './fineTextures';
 export { startFineTextures, fineSettled, fineStats, onNearFine, setFineBusy } from './fineTextures';
 export { TIER_FOR_QUALITY, pickTier, tierOrder, gpuBytes, type QualityName, type TextureKind } from './textureTiers';
@@ -99,6 +100,18 @@ function fineLater(renderer: THREE.Renderer, l: KTX2LoaderT, t: THREE.Texture, u
   queueFine({ url: base, load: async () => {
     if (gone) return [];
     const full = await fetchKtx2Late(l, url);
+    if (canBand(renderer, full.mipmaps as never)) {
+      // filled out of sight, band by band (bandUpload.ts), with the look of the one it stands in for
+      full.colorSpace = t.colorSpace; full.wrapS = t.wrapS; full.wrapT = t.wrapT; full.anisotropy = t.anisotropy; full.minFilter = t.minFilter; full.magFilter = t.magFilter; full.name = t.name;
+      const steps = bands(full.mipmaps as unknown as Mip[]);
+      return steps.map((step, k) => () => {
+        if (gone) { if (k) full.dispose(); return 0; }
+        if (!k) reserve(renderer, full);
+        const n = sendBands(renderer, full, step);
+        if (k === steps.length - 1) { t.removeEventListener('dispose', onGone); trade(renderer, t as THREE.CompressedTexture, full); }
+        return n;
+      });
+    }
     return [() => {
       t.removeEventListener('dispose', onGone);
       if (gone) return 0; // its owner let it go meanwhile

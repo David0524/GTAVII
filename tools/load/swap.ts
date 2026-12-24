@@ -11,7 +11,7 @@ const GPU = arg('backend', 'webgl') === 'webgpu', SH = arg('shots', '');
 const srv = await startServer(path.resolve(arg('dist', 'dist')), { mbit: +arg('mbit', '0'), rttMs: 0 });
 const b = await chromium.launch({ args: [`--ignore-certificate-errors-spki-list=${srv.spki}`, ...(GPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])] });
 const page = await b.newPage({ viewport: { width: SH ? 640 : 256, height: SH ? 360 : 144 } }); page.setDefaultTimeout(280_000);
-await page.addInitScript('globalThis.__name = (f) => f;'); if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
+await page.addInitScript('globalThis.__name = (f) => f; globalThis.__bandKeep = [];'); if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
 await page.addInitScript({ path: path.join(import.meta.dirname, 'texCount.js') });
 const errs: string[] = []; page.on('console', (m) => { if (m.type() === 'error' || /GL_INVALID|WebGL:|wgpu/.test(m.text())) errs.push(m.text().slice(0, 200)); }); page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
 const T0 = Date.now(), say = (m: string) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)} s] ${m}`);
@@ -50,4 +50,11 @@ if (steps?.length) { const ms = steps.map((x) => x[3]).sort((a, b) => a - b), MB
   console.log(`steps ${steps.length}, ${MB.toFixed(0)} MB, median ${ms[ms.length >> 1]} ms, longest ${ms.at(-1)} ms, over 2 ms: ${ms.filter((x) => x > 2).length}, ${(sum / MB).toFixed(2)} ms per MB`);
   console.log([...steps].sort((a, b) => b[3] - a[3]).slice(0, 8).map((x) => `  ${x[3]} ms ${(x[2] / 1e6).toFixed(1)} MB ${x[0]} #${x[1]}`).join('\n')); if (arg('steps', '')) fs.writeFileSync(arg('steps', ''), steps.map((x) => x.join('\t')).join('\n')); }
 console.log('biggest', (await page.evaluate(() => (window as any).__tex.big(12))).join(' | '));
+// WebGPU can read compressed textures back: the first few that traded places must hold exactly their file's top level
+if (GPU) console.log('read back', JSON.stringify(await page.evaluate(async () => {
+  const W = window as any, dev = W.__T74.renderer.backend.device, out: unknown[] = [];
+  for (const k of W.__bandKeep) { const w = k.top.width, h = k.top.height, row = k.top.data.byteLength / Math.ceil(h / 4), pad = Math.ceil(row / 256) * 256, rows = Math.ceil(h / 4);
+    const buf = dev.createBuffer({ size: pad * rows, usage: 1 | 8 }), e = dev.createCommandEncoder(); e.copyTextureToBuffer({ texture: k.gpu }, { buffer: buf, bytesPerRow: pad, rowsPerImage: rows }, { width: w, height: h }); dev.queue.submit([e.finish()]); await buf.mapAsync(1);
+    const got = new Uint8Array(buf.getMappedRange()); let bad = 0; for (let y = 0; y < rows; y++) for (let x = 0; x < row; x++) if (got[y * pad + x] !== k.top.data[y * row + x]) bad++; out.push(`${k.name} ${w}x${h}: ${bad} of ${k.top.data.byteLength} bytes differ`); }
+  return out; }), null, 1));
 console.log('errors', errs.length, errs.slice(0, 4)); await b.close(); srv.stop(); process.exit(0);
