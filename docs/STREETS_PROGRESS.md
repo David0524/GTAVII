@@ -83,6 +83,13 @@ Broadway W 27th to W 32nd (`tools/streets/shopWork.ts`), 18 lamps on Madison Squ
 where sim saw people stuck. References: `docs/refs/streets.md`; most photos there have not been looked at yet.
 Not measured: GPU time, main-thread time, load time. Shop goods stop people and cars; bags, cans and cartons at the curb do not.
 
+## Dirt, goods and the cost on Low (board 06, builds 6b5bfa265 to 7e2555b64)
+
+Gum, spills and grime on the sidewalks, lighter oil lanes, shop goods, all seen in the game; WebGPU three views without errors, Ultra three views.
+Low, no people or cars, before and after: Madison 1,611,000 to 764,000 triangles, 216 to 222 draws, 240 to 228 ms a frame; W 31st 1,378,000 to 626,000, 160 to 174,
+194 to 192 ms (software GPU, `tools/streets/frameTime.ts`; says nothing about a real one).
+For sound: `roadSurfaceAt()` (streets/surface.ts, agrees with the shader at 97.6% of 5,588 points) and `coversNear()` (streets/covers.ts).
+
 ## Tools
 
 `tools/streets/shots.ts` real game pictures (WebGL2, `--gpu` WebGPU) · `lab-shot.ts` a look at the ground in seconds, not a game picture · `albedo.ts`
