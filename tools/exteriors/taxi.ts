@@ -10,10 +10,10 @@ try {
   await p.goto(`http://localhost:${PORT}/?webgl=1&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time}&weather=${weather}&seed=1974&autoq=0&look=hdr&cam=${cx},4,${cz - 12},180,0&${extra}`);
   await p.waitForFunction('window.__T74 && window.__T74.drawnFrames > 3'); await p.evaluate(`window.__T74.renderer.domElement.id = 'taxicv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#taxicv{visibility:visible!important}' }); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(15000);
   for (let shot = 1; shot <= 2; shot++) {
-    let cab: { id: number; x: number; z: number; y: number; yaw: number; state: string } | null = null;
-    for (let k = 0; k < 60 && !cab; k++) cab = await p.evaluate(`(() => { const T = window.__T74, s = T.sim; T.freeze(true); const f = { x: ${cx}, z: ${cz} }; for (let i = 0; i < 900; i++) { s.update(1 / 30, f); if (i % 5) continue; const c = s.vehicles.find((v) => v.vclass === 'cab' && (v.state === 'pickup' || v.state === 'dropoff') && v.speed < 0.05 && v.x > ${box[0]} && v.x < ${box[1]} && v.z > ${box[2]} && v.z < ${box[3]}); if (c) { for (let j = 0; j < 45; j++) s.update(1 / 30, f); return { id: c.id, x: c.x, y: c.y, z: c.z, yaw: c.yaw, state: c.state }; } } return null; })()`) as typeof cab;
+    type Cab = { id: number; x: number; z: number; y: number; yaw: number; state: string }; let cab = null as Cab | null;
+    for (let k = 0; k < 60 && !cab; k++) cab = await p.evaluate(`(() => { const T = window.__T74, s = T.sim; T.freeze(true); const f = { x: ${cx}, z: ${cz} }; for (let i = 0; i < 900; i++) { s.update(1 / 30, f); if (i % 5) continue; const c = s.vehicles.find((v) => v.vclass === 'taxi' && (v.state === 'pickup' || v.state === 'dropoff') && v.speed < 0.05 && v.x > ${box[0]} && v.x < ${box[1]} && v.z > ${box[2]} && v.z < ${box[3]}); if (c) { for (let j = 0; j < 45; j++) s.update(1 / 30, f); return { id: c.id, x: c.x, y: c.y, z: c.z, yaw: c.yaw, state: c.state }; } } return null; })()`) as Cab | null;
     if (!cab) { console.log('no cab stopped here in 30 sim minutes'); break; }
-    console.log('cab', JSON.stringify(cab)); const side = cab.z > cz ? 1 : cab.z < cz ? -1 : 1; void side;
+    console.log('cab', JSON.stringify(cab));
     // from the roadway side at a pedestrian's height, front quarter; and from the sidewalk behind it
     const poses: [number, number, number, number, number, number][] = [[cab.x - 6.2, 1.55, cab.z - 5.2, cab.x + 0.6, 1.2, cab.z], [cab.x + 6.4, 1.6, cab.z - 4.6, cab.x - 1, 1.3, cab.z + 0.4], [cab.x + 6.5, 1.65, cab.z + 3.4, cab.x - 1.5, 1.0, cab.z]];
     for (let q = 0; q < poses.length; q++) {

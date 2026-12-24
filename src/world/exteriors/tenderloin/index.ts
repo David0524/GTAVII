@@ -1,4 +1,4 @@
-/** The Tenderloin, W 27th to W 33rd between Fifth and Seventh: this area's fronts, merged into the shared lists by ../buildings.ts. The named
+/** The Tenderloin, W 27th to W 33rd between Fifth and Seventh: this area's fronts, merged into the shared lists by ../areas.ts. The named
  *  buildings are their own files; the rest is the row kit over fronts.ts (tools/exteriors/rowdata.ts), one hero group a run of street front
  *  (rows.ts), so a corner house's two fronts change detail by their own street. */
 import type { BuildingSpec } from '../facade';
@@ -29,8 +29,8 @@ const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
 };
 /** built so far, by run; the rest stays engine's shell until its board is judged */
 const READY = /^t_(w31._b6.?|bway._3[01]|sixthe_3[01])$/;
-export const TENDERLOIN: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND].map((s) => [s.id, s]));
-export const TENDERLOIN_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS };
 const whole = new Map<number, BuildingSpec>();
 for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined; const ids: string[] = [];
@@ -38,8 +38,8 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
     let spec = whole.get(id);
     if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? [])]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; whole.set(id, (spec = r.spec)); }
     const f = spec.faces[i], pid = `tl${id}_${i}`; ids.push(pid);
-    TENDERLOIN[pid] = { ...spec, id: pid, faces: [f], lots: i ? [] : spec.lots, seat: spec.faces.flatMap((q) => [q.a, q.b]), bbox: [Math.min(f.a[0], f.b[0]), Math.max(f.a[0], f.b[0]), Math.min(f.a[1], f.b[1]), Math.max(f.a[1], f.b[1])] };
+    AREA_BUILDINGS[pid] = { ...spec, id: pid, faces: [f], lots: i ? [] : spec.lots, seat: spec.faces.flatMap((q) => [q.a, q.b]), bbox: [Math.min(f.a[0], f.b[0]), Math.max(f.a[0], f.b[0]), Math.min(f.a[1], f.b[1]), Math.max(f.a[1], f.b[1])] };
   }
-  const g = SIGNS[run]; if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); TENDERLOIN[p.id] = p; ids.push(p.id); }
-  TENDERLOIN_GROUPS[run] = ids;
+  const g = SIGNS[run]; if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
+  AREA_GROUPS[run] = ids;
 }

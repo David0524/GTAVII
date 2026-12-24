@@ -10,8 +10,7 @@ def get(p):
         except Exception as e: err=e
     raise err
 m=json.loads(get('ept.json')); b=m['bounds']; print('srs',m['srs'].get('horizontal'),'span',m['span'],'points',m['points'],'type',m['dataType'])
-import os
-X0,X1,Z0,Z1=map(int,os.environ.get("BOX","-960,-200,-1010,-590").split(",")) # BOX=x0,x1,z0,z1 for another area
+X0,X1,Z0,Z1=-960,-200,-1010,-590
 import subprocess
 cor=json.loads(subprocess.check_output(['npx','tsx','-e',f"import {{unproject}} from './src/shared/geo';console.log(JSON.stringify([[{X0},{Z0}],[{X1},{Z0}],[{X1},{Z1}],[{X0},{Z1}]].map(p=>unproject(p[0],p[1]))))"]).decode())
 T=Transformer.from_crs(4326,3857,always_xy=True); c=np.array([T.transform(*p) for p in cor]); src=np.array([[X0,Z0],[X1,Z0],[X1,Z1],[X0,Z1]],float)
