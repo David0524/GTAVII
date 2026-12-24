@@ -2,10 +2,10 @@
 
 Branch claude/loading-74, with engine's 9.4.2 (60d39b9a) merged in.
 
-**What the player gets.** About 25 MB waited for before first control instead of 118 (one run each on this version: Ultra WebGPU 25.2, High WebGL2 24.5; Low 19.9
-on the merge just before it, instead of 31). The menu after 2 to 3 s instead of 7.7 at 100 Mbit, and 0.9 MB when they come back after an update that changed only
+**What the player gets.** About 25 MB waited for before first control instead of 118 (Ultra WebGPU 24.9, two runs; High WebGL2 24.5, one run just before the
+last car change; Low 19.9 on the merge before that, instead of 31). The menu after 2 to 3 s instead of 7.7 at 100 Mbit, and 0.9 MB when they come back after an update that changed only
 code (measured on an earlier version). The full textures follow behind the menu, the nearest first and roofs last: the total stays about the same.
-**Ultra is 0.2 MB over its goal of 25.** Movement's change (anims_ambient.bin no longer at the start) takes 0.9 off.
+Ultra has 0.1 MB left to its goal of 25. Movement's change (anims_ambient.bin no longer at the start) takes 0.9 off.
 
 **What it changes**
 1. *Build step* `tools/load/first.ts` (in `build` and `build:fast`): cuts a small first file out of each large texture, bit for bit the file's own
@@ -29,7 +29,8 @@ code (measured on an earlier version). The full textures follow behind the menu,
    there is drawn, by the same rule. After 0.7 s UI's card with hour, corner and moving rule. `?jumpcover=0` turns it off.
    The console says how it went: `[near street] at the card: 108 of 108 meshes within 60 m drawn, waited 1.2 s, 70 frames; ...`.
    *render/MaterialLibrary.ts* `loadLayers`: any texture array from small first files, the full ones later; for streets' ground, not called yet.
-   *vehicles/gen/materials.ts*: only the map asked for is fetched. Asking for the rust fetched all seven JPEGs, 4.7 MB on Ultra a second time beside the packs.
+   *vehicles/gen/materials.ts*: only the map asked for is fetched. Asking for the rust fetched all seven JPEGs, 4.7 MB on Ultra a second time beside the packs. The lines are vehicles' own (f4e327674), with
+   the rust at 512 on every tier.
 9. *main.ts*: a few lines for 3, 5 and 8, debug fields, imports.
 
 **What was checked** on this version: 682 of 684 tests pass, 0 fail (2 known open neck items); the sizes above; on the merge just before it the jump on High and

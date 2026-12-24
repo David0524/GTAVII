@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ALL_FRAMES, MAX_MS, Rehearsal, STOP_FRAMES } from '../src/cinematics/rehearse';
+
+/** draws picture after picture; `missing(at, n)`: what the n-th picture at that stop lacks */
+const run = (missing: (at: number, n: number) => string[], ms = 16, seconds = 9) => {
+  let f = 100, t = 0, at = 0, n = 0; const seen: number[] = [], r = new Rehearsal(seconds, { frames: () => f, now: () => t, missing: () => missing(at, n) });
+  for (;;) { const s = r.next(); if (s === null) return { r, seen, pictures: f - 100, ms: t }; if (s !== at || !seen.length) { at = s; n = 0; seen.push(s); } f++; n++; t += ms; }
+};
+test('goes through the seconds and back to the first picture, two pictures a stop when all is there', () => {
+  const { r, seen, pictures } = run(() => []); assert.deepEqual(seen, [0, 1.5, 3, 4.5, 6, 7.5, 8.95, 0]); assert.equal(pictures, 16); assert.deepEqual(r.left, []);
+});
+test('waits where something is missing, and only there', () => {
+  const { r, pictures } = run((at, n) => (at === 3 && n < 40 ? ['lm.flatiron'] : [])); assert.equal(pictures, 14 + 40); assert.deepEqual(r.left, []);
+});
+test('something that never comes holds one stop for its pictures at most, and is named', () => {
+  const { r, pictures } = run((at) => (at === 1.5 ? ['w23s'] : [])); assert.equal(pictures, 14 + STOP_FRAMES); assert.deepEqual(r.left, [{ at: 1.5, missing: ['w23s'] }]);
+  const all = run(() => ['all']); assert.equal(all.pictures, ALL_FRAMES);
+});
+test('a machine that draws a picture in 15 s is let go after the seconds, not after minutes', () => {
+  const { ms, r } = run(() => ['fronts'], 15_000); assert.ok(ms >= MAX_MS && ms <= MAX_MS + 15_000); assert.equal(r.left.length, 1);
+});
+test('asked several times a picture it counts the picture once', () => {
+  let f = 0; const r = new Rehearsal(9, { frames: () => f, now: () => 0, missing: () => [] }); for (let k = 0; k < 20; k++) assert.equal(r.next(), 0); f = 2; assert.equal(r.next(), 1.5); assert.equal(r.next(), 1.5);
+});
