@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_body_crowd",
+  "context": "Two bystanders, a little after: body.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "annoyed",
+      "text": "Look at them all. Nobody helps, but everybody's got a view.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "You're holding my elbow. We're two of them.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

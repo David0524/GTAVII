@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_gun_quiet",
+  "context": "Two bystanders, a little after: gun.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "low",
+      "text": "You notice how quiet it got? On this street?",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "First time since the blackout of '65.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

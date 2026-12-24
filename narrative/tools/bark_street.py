@@ -4,13 +4,17 @@
   bark_street.py --check  every line present, within 90 characters, unique, and each crowd pool at its minimum
 Bump lines are drawn by mood (audio's crowdReactions.ts: angry | annoyed | startled), so each mood has its own minimum.
 New contexts: `gun` (the player has one out; fall back to fear) and `collision_night` (22:00-05:00; fall back to collision).
+Later the same day: `shot` (a shot was heard; fall back to gun, then fear), `punch` (somebody was hit) and `body` (somebody lies on
+the ground, asleep, hurt or worse; no line says which). The shooter, the fighters and the one on the ground can be anybody, so no
+line says he or she about them. What bystanders say to each other afterwards: after_talk.py.
 The lead may be Teddy, Delphine or Nick: no line says sir, lady, mister or she/he about the player."""
 import json, re, sys
 from pathlib import Path
 B = Path(__file__).resolve().parents[2] / "content" / "barks"
 CODE = {"a": ("collision", "angry"), "n": ("collision", "annoyed"), "f": ("collision", "startled"), "k": ("collision_night", "annoyed"),
-        "r": ("rain", "wry"), "g": ("gun", "scared"), "d": ("bad_driving", "alarmed")}
-MIN = {"rain": 7, "gun": 5, "bad_driving": 7, "collision_night": 3}
+        "r": ("rain", "wry"), "g": ("gun", "scared"), "d": ("bad_driving", "alarmed"),
+        "s": ("shot", "scared"), "p": ("punch", "startled"), "b": ("body", "worried")}
+MIN = {"rain": 7, "gun": 5, "bad_driving": 7, "collision_night": 3, "shot": 3, "punch": 3, "body": 3}
 MOOD_MIN = 3
 MOODS = {"angry": {"angry"}, "annoyed": {"annoyed", "brisk"}, "frightened": {"startled", "hurt", "worried", "scared"}}
 LINES = """
@@ -299,6 +303,148 @@ g: Register's open! It's open! It sticks, give it a kick!
 g whispering: Smile. Keep pouring. Somebody go out the back.
 g: I make a dollar ten an hour! I'm not dying for a dollar ten!
 g: Not the good glasses! Oh, God. Not me, either!
+[garment]
+s: That was no steam pipe! Down! Get down!
+s: Under the cutting table! Under! Mind the shears!
+s whispering: One shot. I'm counting. I hope I'm done counting.
+p: Not the face! Somebody here models with a face like that!
+p dry: That's a left hook. We make a jacket that would've stopped it.
+p: Fight! Move the rack! Move the RACK!
+b: Somebody's down! Get a coat under that head! A cheap one!
+b: Hey. Hey, pal. You breathing? Tap the curb if you're breathing.
+b: Is there a doctor? Not a doctor of philosophy, Morty! A doctor!
+[office]
+s: Was that a car? Tell me that was a car.
+s: Away from the windows! Bring the coffee!
+s whispering: I'm under the desk. Tell them I'm in a meeting.
+p: Oh! Oh, that's a dentist. That's two dentists.
+p dry: And I thought our budget meeting was rough.
+p: They're hitting each other! With their hands!
+b: Somebody call somebody! Dial nine first, for an outside line!
+b: I took a first aid course. We only got as far as fainting.
+b: Don't step over! What is wrong with people? Don't step over!
+[shopper]
+s: That was a gun! In the middle of the sale!
+s: Into the store! Any store! Not that one, it's overpriced!
+s: Drop the bags! No. Hold the bags! Run!
+p: Oh, my Lord! Right in front of the window display!
+p: Stop that! Stop it! People are trying to shop!
+p dry: Well. I haven't seen that since the white sale.
+b: There's somebody on the ground. There's somebody on the GROUND!
+b: Here, put my scarf under. It's on sale, it's fine, put it under!
+b: Give some air! Everybody back! Back to Housewares!
+[commuter]
+s: That's a shot! I'm taking the next one! The next anything!
+s: Down the stairs! Go, go, down the stairs!
+s: Nobody shoots before the five-forty. There's a schedule!
+p: Hey, hey! There's a line for the bus and you're IN it!
+p dry: Two grown people. And I'm the one who'll be late.
+p: Ooh. I felt that from here.
+b: Are you all right? Can you hear me? Which train were you on?
+b: Somebody's down on the sidewalk! Get the cop from the corner!
+b: The train can go without me. I'll stay. Go on, get help!
+[deuce]
+s: That one was real! The movie ones are louder!
+s: Shots! Everybody in the lobby! No tickets, just go!
+s dry: Fourth one this month. Still go down on my knees.
+p: Ooh! In the picture they fall slower!
+p: Five dollars on the short one! Which one's the short one?
+p dry: Continuous performance. No waiting. No refunds.
+b: That's not sleeping. I know sleeping. That's not it.
+b: Hey. You can't be there, friend. Hey. You hear me?
+b: Leave the shoes! I see you! You leave those shoes on!
+[hells_kitchen]
+s: Away from the window! Pop! Away from the WINDOW!
+s: That came from the avenue! Everybody off the stoop!
+s dry: Not a firecracker. The Fourth's when we get firecrackers.
+p: Take it to the lot! Ma's got the window open!
+p dry: I had that same fight. Same corner. Same tooth.
+p: Hey! Hey! Somebody hold somebody's coat!
+b: Who is it? Is it one of ours? Turn the head, gentle. Who is it?
+b: Get a blanket. Get Mrs. Doyle, she was a nurse. Go!
+b: Hold on, friend. Help's coming. Slow, but it's coming.
+[chelsea]
+s: Off the steps! In! Everybody in!
+s: That was right on our block! On OUR block!
+s whispering: Lights off. Off. Now nobody breathe.
+p: Hey! There's flower beds there! I just put in the flower beds!
+p dry: That's what comes of a hot night and no fan.
+p: Break it up! I'll get the hose! I've used it before!
+b: Oh, no. Oh, no. Get a wet cloth. Get two.
+b: Don't move. You're all right. You're on Twenty-Second Street.
+b: Has anybody called? Has anybody actually CALLED?
+[sro]
+s: That's a shot. I know a shot. Get off the landing!
+s: Lock the door! Which one? All of them!
+s dry: Third floor or the street? Street. Good. Stay up here.
+p: Ding ding! That's the round! Go home!
+p dry: I used to do that for a living. It wasn't one.
+p: Easy, easy! The bones don't grow back at our age!
+b: Somebody's down. Don't walk by. I been down. Don't walk by.
+b: Get water. Not from the hall tap. Water you'd drink.
+b: Hey, buddy. What's your name? Say your name for me.
+[strip]
+s: Shots! Everybody in the back! Go, go!
+s: Heels off and run! Off! Run!
+s whispering: Get in the doorway. Get small.
+p: Oh, honey, no. You lead with the elbow.
+p: Take it off the avenue! We're working!
+p dry: Prizefight hour. Every night, same time.
+b: Somebody get Marcus! Somebody's hurt out here!
+b: I got you, baby. Look at me. Look at my earrings.
+b: Don't you take that wallet. I see your hand. Put it back.
+[park]
+s: That's not a car! There's no cars in here! Down!
+s: Behind the tree! That's a small tree! Behind me!
+s: Every pigeon in the park just left. I'm with them!
+p: Hey! Hey! There's a chess game going on!
+p dry: Two moves early. Never lead with the right.
+p: Not on the grass! Not on anybody! Stop it!
+b: Is that somebody asleep? That's a funny way to sleep.
+b: Hello? Friend? I'm just going to touch your shoulder. All right?
+b: Get the park man! Get anybody with a hat!
+[neighbor]
+s: Did you hear that? I heard that. Get inside!
+s: Close the shutters! Close them! Forget the wash!
+s whispering: Turn the radio down. No. Turn it up.
+p: Shame on you! Both of you! I know both your mothers!
+p: Stop it! There's people eating!
+p dry: They'll be friends by Sunday. They always are.
+b: God help us, somebody's hurt! Bring a pillow!
+b: Stay with me, dear. The siren's two blocks off. I know my sirens.
+b: Who's got ice? Everybody's got ice! Bring ice!
+[wholesaler]
+s: Gate down! Gate down! Leave the boxes!
+s: That's a shot! Behind the crates! Not the glass ones!
+s dry: Bang. Just like that. Thirty years here. I still jump.
+p: Not in front of the customers! Go around the back like people!
+p: Hey! You break it, you bought it! That goes for noses!
+p dry: Retail. That's how they settle things in retail.
+b: Somebody's on the ground by the truck! Stop the truck!
+b: Get a hand cart! No! Get an ambulance! What am I saying?
+b: Give me that carton. Flatten it. Put it under. Careful.
+[service]
+s: Down! Behind the counter! Mind the fryer!
+s: That's a gun! Table six, under table six!
+s whispering: Turn the sign around. We're closed. We're so closed.
+p: Outside! We just got those chairs back!
+p dry: And neither one of them's paid.
+p: Whoa! Watch the pie! Watch the PIE!
+b: Bring me a wet towel and a glass of water! No charge!
+b: Hey. Hey, hon. Stay awake. What'll you have? Tell me anything.
+b: Somebody fell! Somebody's down out front!
+[passerby]
+s: That's a gunshot. That's a GUNSHOT!
+s: Get down! Down! Behind the mailbox!
+s: Which way? Which way did it come from?
+s dry: Please be a truck. Please be a truck.
+p: Oh! Did you see that? Right on the jaw!
+p: Hey! Cut it out! Hey!
+p dry: Somebody needed a fan and a cold beer.
+b: Somebody's lying there. Shouldn't we do something?
+b: Is anybody a doctor? A nurse? A dentist?
+b: Get a cop. There's never a... get a cop!
+b: Hey. Are you okay? Can you hear me?
 """
 
 def rows():
@@ -306,7 +452,7 @@ def rows():
     for ln in LINES.strip().split("\n"):
         m = re.match(r"\[(\w+)\]$", ln)
         if m: pool = m.group(1); continue
-        m = re.match(r"([anfkrgd])(?: (\w+))?: (.+)$", ln)
+        m = re.match(r"([anfkrgdspb])(?: (\w+))?: (.+)$", ln)
         if not m: sys.exit(f"bad row: {ln}")
         c, e = CODE[m.group(1)]; out.append((pool, c, m.group(2) or e, m.group(3)))
     return out
@@ -331,7 +477,7 @@ def main():
         if not check: f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
         n = lambda k: [l for l in d["lines"] if l["context"] == k]
         for k, m in MIN.items():
-            if p == "passerby" and k not in ("gun", "bad_driving"): continue
+            if p == "passerby" and k not in ("gun", "bad_driving", "shot", "punch", "body"): continue
             if p == "service" and k == "bad_driving": continue  # sim uses the passerby pool for these
             if len(n(k)) < m: err.append(f"{p}: {k} has {len(n(k))}, wants {m}")
         for k, s in MOODS.items() if p != "passerby" else ():

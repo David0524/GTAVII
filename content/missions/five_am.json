@@ -115,7 +115,8 @@
       "type": "goto",
       "text": "The Baeks' shop, W 29th St",
       "to": "loc.baek_wholesale",
-      "radius": 15
+      "radius": 15,
+      "vehicleOptional": true
     },
     {
       "id": "o4",

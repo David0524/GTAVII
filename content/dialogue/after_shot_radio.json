@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_shot_radio",
+  "context": "Two bystanders, a little after: shot.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "low",
+      "text": "It'll be on the news tonight. They'll say the wrong street.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "They always say the wrong street.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

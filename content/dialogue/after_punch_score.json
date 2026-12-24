@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_punch_score",
+  "context": "Two bystanders, a little after: punch.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "pleased",
+      "text": "That was a proper right hand. You don't see that anymore.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "I'd like to not see it some more.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

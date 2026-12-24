@@ -548,6 +548,51 @@
       "context": "bad_driving",
       "emotion": "alarmed",
       "text": "The window! Not the window! They just did the window!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That was a gun! In the middle of the sale!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Into the store! Any store! Not that one, it's overpriced!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Drop the bags! No. Hold the bags! Run!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Oh, my Lord! Right in front of the window display!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Stop that! Stop it! People are trying to shop!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "Well. I haven't seen that since the white sale."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "There's somebody on the ground. There's somebody on the GROUND!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Here, put my scarf under. It's on sale, it's fine, put it under!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Give some air! Everybody back! Back to Housewares!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
