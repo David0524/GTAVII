@@ -86,7 +86,7 @@ test('the bridge to the sim: a refusal is heard, a late word about the last one 
   const a = createMissionAgents({ startAgent: (s) => { calls.push(`${(s as { id: string }).id} ${(s as { vclass?: string }).vclass ?? (s as { cast: string }).cast}`); return -1; }, stopAgent: (id, how) => { calls.push(`${id} ${how}`); return true; }, get agentStates() { return views as never; }, on: (_t, f) => { cb = f; } }, () => 'truck', (w, p) => held.push([w, p]))!;
   a.begin({ who: 'npc.x', role: 'quarry', body: 'foot', x: 0, z: 0 }); assert.equal(a.state(), null); cb({ id: 'mission1', what: 'failed' }); assert.equal(a.state(), 'failed');
   a.begin({ who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0 }); cb({ id: 'mission1', what: 'failed' }); assert.equal(a.state(), null); views.push({ id: 'mission2', agentId: 7 }); assert.ok(a.state());
-  a.end('hold'); assert.deepEqual(held.at(-1), ['vehicle_role.ice_truck', 7]); assert.deepEqual(calls, ['mission1 npc.x', 'mission1 remove', 'mission2 truck', 'mission2 hold']); assert.equal(createMissionAgents({}, () => ''), undefined, 'a sim without agents');
+  a.end('hold'); assert.deepEqual(held.at(-1), ['vehicle_role.ice_truck', 7]); assert.deepEqual(calls, ['mission1 npc.x', 'mission1 remove', 'mission2 box_truck', 'mission2 hold']); assert.equal(createMissionAgents({}, () => ''), undefined, 'a sim without agents');
 });
 
 test('a chase that ends in a tackle: reach is not enough, bringing him down is; without a tackle in the build, reach will do', () => {

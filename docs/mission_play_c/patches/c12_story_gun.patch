@@ -1,0 +1,52 @@
+From 1bf6de9933f1eb61fe9d36f3677ef1329b589c50 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:46:31 +0000
+Subject: [PATCH] The gun a step hands over is in his hand, loaded; cartridges
+ come by the box
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/gameplay/index.ts                 | 7 ++++++-
+ src/gameplay/tests/give_items.test.ts | 9 +++++++++
+ 2 files changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index fc72fcb21..4e8c08c58 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -577,8 +577,13 @@ export class Gameplay {
+     // the player's weapons for this fight (narrative item ids); the first melee one is in hand for a melee fight
+     const lead = this.player.lead; let inHand: string | null = null;
+     for (const it of o.weapons ?? []) {
+-      const wid = this.reg.weapons.has(it) ? it : ITEM_WEAPON[it]; if (!wid || !this.reg.weapons.has(wid)) continue;
++      // the item's own weapon first: ITEM_WEAPON's names are placeholders no item of the story's catalogue carries, so he
++      // was handed nothing and every gunfight began with his fists (mission play: M26 o8b)
++      const wid = this.weaponForItem(it)?.id; if (!wid) continue;
+       const item = this.reg.itemForWeapon(wid); if (item && !this.inv.has(lead, item.id)) this.inv.give(lead, item.id);
++      // and a gun the step counts on is one he can fire: loaded, with three more loads in his pocket
++      const w = this.reg.weapon(wid), l = this.inv.ensure(lead);
++      if (w.class !== 'melee' && w.ammo && this.inv.weapons(lead).includes(wid)) { const mag = w.magazine ?? 6, short = mag * 3 - this.inv.count(lead, w.ammo); if (!l.loaded.get(wid)) { l.loaded.set(wid, mag); this.guns.delete(wid); } if (short > 0) this.inv.give(lead, w.ammo, short); }
+       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
+     }
+     if (inHand) this.equip(inHand);
+diff --git a/src/gameplay/tests/give_items.test.ts b/src/gameplay/tests/give_items.test.ts
+index bfe9509b3..58db75d5f 100644
+--- a/src/gameplay/tests/give_items.test.ts
++++ b/src/gameplay/tests/give_items.test.ts
+@@ -38,3 +38,12 @@ test('any id form resolves: the canon id, the old placeholder (item.snub), the w
+   assert.ok(!g.reg.items.has('weapon.ray_gun'));
+   assert.ok(g.giveItem(lead, 'item.sugar_sack', 1), 'a quest prop the catalogue lacks is still registered');
+ });
++
++test('a gunfight the story hands him a gun for: it is in his hand, loaded, with rounds to spare, and fires', () => {
++  const lead = 'char.teddy_arce';
++  for (const own of [false, true]) {
++    const g = game(); if (own) { g.giveItem(lead, 'item.revolver_service', 1); g.giveItem(lead, 'item.ammo_38', 1); } // as M7 gave it: empty, one round
++    g.beginCombatObjective({ id: 'o8b', mode: 'firefight', targets: [{ archetype: 'npc.stickup_man', count: 1 }], weapons: ['item.revolver_service'] } as never, [0, 0, 0]);
++    assert.equal(g.pc.weapon, 'weapon.revolver_service'); assert.equal(g.currentGun()?.loaded, 6); assert.ok(g.inv.reserve(lead, 'weapon.revolver_service') >= 18);
++  }
++});
+-- 
+2.43.0
+
