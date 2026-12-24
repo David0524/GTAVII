@@ -2,7 +2,8 @@
  *    npx tsx tools/exteriors/north_massing.ts <data dir, e.g. dist/data/chunks>   (changes the listed buildings' height field and drops engine's placeholder bulb bands on this block, whose houses have marquees of their own now; run it
  *  on a local copy) */
 import fs from 'node:fs'; import path from 'node:path';
-const dir = process.argv[2], M = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../docs/exteriors/north_massing.json'), 'utf8')) as { buildings: { building: number; top?: number }[] };
+const dir = process.argv[2], M = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../docs/exteriors/north_massing.json'), 'utf8')) as { buildings: { building: number; top?: number; remove?: boolean }[] };
+for (const b of M.buildings) if (b.remove) b.top = 0.05; // (pictures only: a removed building is pressed flat, engine takes it out for good)
 const HOUSES = new Set([3839, 1356, 2293, 782, 796, 795, 813, 1971, 84, 2876, 416, 3963, 794, 280, 279]), tag = (t: string) => [...t].reduce((n, c, i) => n | (c.charCodeAt(0) << (8 * i)), 0) >>> 0, BLDG = tag('BLDG'), DOOR = tag('DOOR');
 for (const f of fs.readdirSync(dir).filter((q) => /^-?\d+_-?\d+\.bin$/.test(q))) {
   const u = fs.readFileSync(path.join(dir, f)); let o = 12, n = 0;
