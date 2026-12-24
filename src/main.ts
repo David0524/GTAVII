@@ -35,7 +35,7 @@ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './en
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
-import { arrivalYaw, carTalk, frameSide, inFull, phoneSide } from './engine/sceneFrame';
+import { arrivalYaw, carTalk, firstPole, frameSide, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
@@ -1564,11 +1564,14 @@ async function main() {
         const base = gameplayTouch(gp.g as never, (x, y, z) => host.project!(x, y, z));
         // gameplay's own context, kept before Object.assign below replaces base.context with the engine-first one (calling
         // base.context() from inside the override recursed: no touch context button at all, board 17)
-        const gpContextOf = base.context.bind(base);
+        // while people of the story talk with him: no "Say hello / Mouth off" to a passer-by over their words, no "Go in"; only what cannot wait
+        const inScene = () => !!missions?.active?.busy, URGENT = new Set(['surrender', 'payOff', 'holdOn']);
+        const gpContextOf = (): ReturnType<typeof base.context> => { const c = base.context(); return c && inScene() && !URGENT.has((c as { kind: string }).kind) ? null : c; };
         touchHost = Object.assign(base, {
           photoReady: () => !!gp?.g.photoReady(), takePhoto: () => { gp?.g.takePhoto(); },
           // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
           doContext: ((d: unknown) => {
+            if (inScene() && !gpContextOf()) return;
             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
             // a car nearby used to win the one touch button over gameplay's verb (a payphone by a parked car opened the
             // car door, board 17); gameplay's context ranks its own verbs (enterVehicle included) and goes first
@@ -1577,7 +1580,7 @@ async function main() {
             gameplayDoContext(d);
           }) as typeof base.doContext,
           // the touch context button and its label: the engine's use-slot prompt first (shop door, elevator, bed), else gameplay's
-          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot && elevPrompt !== 'Shop' ? 'Go in' : elevPrompt } : gpContextOf())) as typeof base.context,
+          context: (() => (elevPrompt && !driving?.driving && !inScene() ? { kind: 'use', label: shopSpot && elevPrompt !== 'Shop' ? 'Go in' : elevPrompt } : gpContextOf())) as typeof base.context,
           stealthy: () => !!g.stealth?.active || player.crouched,
           crouch: () => { player.crouched = !player.crouched; },
           crouched: () => player.crouched,
@@ -1726,7 +1729,8 @@ async function main() {
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
       missionVehicle: (role) => driving?.roleState(role) ?? null,
       // a scene's own parked car (M25): not to be taken, nor of the sim's; people of the scene in its seats; the player beside the driver, no controls
-      sceneCar: (c) => driving?.sceneCar(c.id, c.vclass ?? 'sedan', c.x, c.z, { model: c.model && MODEL_BY_ID.has(c.model) ? c.model : undefined, yaw: c.yaw }) ?? null,
+      sceneCar: (c) => driving?.sceneCar(c.id, c.vclass ?? 'sedan', c.x, c.z, { model: c.model && MODEL_BY_ID.has(c.model) ? c.model : undefined, yaw: c.yaw, paint: c.paint }) ?? null,
+      watchSpot: (x, z, m) => castStage.watchSpot(x, z, m),
       sceneCarGone: (id) => { for (const [w, q] of carSeats) if (q.car === id) carSeats.delete(w); if (driving?.riding(id)) { driving.getOut(); orbit.snap(player.pos, player.heading); } driving?.sceneCarGone(id); },
       seatInCar: (who, car, seat) => { if (car) carSeats.set(who, { car, seat: seat ?? 'driver' }); else carSeats.delete(who); },
       ride: (car) => { if (car) return driving?.ride(car) ?? false; const out = driving?.getOut(); if (out) orbit.snap(player.pos, player.heading); return !!out; },
@@ -1752,7 +1756,7 @@ async function main() {
         const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
         try {
           if (cut !== 'hard') await wait(550);
-          const ok = changeLead(lead, to);
+          const ok = changeLead(lead, to); if (ok) castStage.sweep();
           for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
           // the story has him in a room: at his own place there, once it is built (Nick was shown out on 30th Street a second after he had sat at his desk)
           if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 8000; t += 100) await wait(100);
@@ -1814,7 +1818,10 @@ async function main() {
         const ac = new AbortController(); let ch: Spawned | null = null, tick = 0, cast: CastHandle | null = null;
         castBody(castId, 7, ac.signal).then((c) => {
           if (ac.signal.aborted) { c.object.removeFromParent(); c.dispose(); return; }
-          ch = c; c.object.position.set(x, y, z); cast = castBodies.add(castId, c); tick = window.setInterval(() => c.update(0.1), 100);
+          ch = c; c.object.position.set(x, y, z); cast = castBodies.add(castId, c);
+          // he turns to the player who comes up to him (a body stands the way its heading says, 0 until told: Mayhew looked down the street)
+          const toHim = () => Math.atan2(player.pos.x - x, player.pos.z - z); c.teleport(x, y, z, toHim()); let yaw = toHim();
+          tick = window.setInterval(() => { if (Math.hypot(player.pos.x - x, player.pos.z - z) < 12) yaw = toHim(); c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' }); c.update(0.1); }, 100);
         }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });
         return () => { ac.abort(); clearInterval(tick); cast?.release(); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
       },
@@ -1852,7 +1859,12 @@ async function main() {
     const key = `${a!.def.id}#${a!.idx}`; if (desk.key !== key) { desk.key = key; desk.at = castStage.deskAt(room); }
     return desk.at && Math.hypot(desk.at.x - player.pos.x, desk.at.z - player.pos.z) < 4 ? desk.at : null;
   };
-  const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider);
+  const nearPoles = { x: 1e9, z: 1e9, list: [] as { x: number; z: number; r: number }[] };
+  /** poles count too, though the lens may pass them: Tina stood behind the signal post for her whole scene (M17) */
+  const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => {
+    if (Math.hypot(player.pos.x - nearPoles.x, player.pos.z - nearPoles.z) > 2) Object.assign(nearPoles, { x: player.pos.x, z: player.pos.z, list: thingsOnSidewalk().filter((q) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 14) });
+    return firstPole(nearPoles.list, x, z, ax, az, physics.ray(x, y, z, ax, ay, az, len, player.collider), len);
+  };
   /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
   type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
   const call = { key: '', at: null as { x: number; y: number; z: number } | null, t: 0, who: null as Caller | null };
@@ -1896,9 +1908,15 @@ async function main() {
     if (carTalked.who !== who) { carTalked.who = who; carTalked.from = carTalk((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len), v.object.position, at); }
     driving.talk = carTalked.from ? { from: carTalked.from, to: { x: at.x, y: at.y, z: at.z } } : null;
   };
+  /** whom he is to photograph, close enough for it: the camera steps aside, or the picture is of the lead's own back (M13: Brannock at Earl's stand, Ricky
+   *  with Wurtz; both pictures counted as good and showed neither) */
+  const toPhotograph = (): { x: number; y: number; z: number } | null => {
+    const g = gp?.g as unknown as { photoReady?(): boolean } | undefined, a = missions?.active, o = a?.def.objectives[a.idx]; if (o?.type !== 'photo' || !g?.photoReady?.() || !/^(char|npc)\./.test(o.subject ?? '')) return null;
+    const p = whereIs(o.subject!), q = o.with ? whereIs(o.with) : null; if (!p) return null; const at = q ? { x: (p.x + q.x) / 2, y: p.y, z: (p.z + q.z) / 2 } : p; return Math.hypot(at.x - player.pos.x, at.z - player.pos.z) < 22 ? at : null;
+  };
   const frameSpeaker = (dt: number) => {
     onCall(dt); frameFromCar();
-    const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
+    const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk() ?? toPhotograph(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? whereIs(who!); if (!at) return;
     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };

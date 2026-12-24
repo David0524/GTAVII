@@ -91,7 +91,7 @@ async function check(m: { id: string; number?: number; start: { type: string; wh
     ready: () => true, player: () => pl, inside: () => here, road: () => -1e3, ground: (x: number, z: number, y0: number) => floor(x, z, y0),
     slots: (_r: string, cell?: string) => R.slots.filter((s) => (cell ? cellAt(R, { ...s, y: s.y + 0.1 })?.name === cell : inRoom(s))), cellSpot: (_r: string, cell: string) => { const c = R.cells.find((q) => !q.variant && q.name === cell); return c ? mid(c) : null; }, streetDoors: () => R.doors.filter(inRoom),
     clear: (a: V, b: V) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1; return R.ray(a.x, a.y + 0.9, a.z, dx / L, 0, dz / L, L + 0.35) === null && R.ray(b.x, b.y + 1, b.z, 0, -1, 0, 1.4) !== null; },
-    spawn: async (who: string) => { const b = { object: new THREE.Object3D(), seat: false }; bodies.set(who, b); return { object: b.object, setDowned() {}, update() {}, dispose() {}, act() {}, lookAt() {}, setSeat: (q: unknown) => { b.seat = !!q; } }; }, bind: () => ({ down: false, release() {} }),
+    spawn: async (who: string) => { const b = { object: new THREE.Object3D(), seat: false }; bodies.set(who, b); return { object: b.object, setDowned() {}, setLocomotion() {}, teleport() {}, update() {}, dispose() {}, act() {}, lookAt() {}, setSeat: (q: unknown) => { b.seat = !!q; } }; }, bind: () => ({ down: false, release() {} }),
   });
   const tick = async () => { for (let k = 0; k < 4; k++) { stage.update(0.1); await new Promise((r) => setImmediate(r)); } };
   if (atDesk) { here = true; const q = stage.deskSpot(place) as V | null; if (!q) bad('apart', 'no open floor in front of a desk'); else say(`${m.id} ${o.id}: at the desk ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`); return done(); }

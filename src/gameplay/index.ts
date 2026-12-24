@@ -584,6 +584,9 @@ export class Gameplay {
       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
     }
     if (inHand) this.equip(inHand);
+    // a firefight the story sends him into: the gun it puts in his hand is loaded, with two cylinders to spare. (Teddy's revolver comes back to him
+    // empty in M7 with one loose round, and he stood before three and four armed men in M14 and M18 with a gun that clicked)
+    if (inHand && (o.mode === 'firefight' || o.mode === 'survive')) this.roundsFor(inHand);
     // no place of its own (the engine anchors it on the player, at street ground height): the fight starts in front of him,
     // at his own floor height (a lobby is not the street's level), short of any wall (first-hour bot: M1's stick-up man
     // spawned 3 m due 'north' of the desk, behind the lobby wall, and could never be reached)
@@ -595,6 +598,12 @@ export class Gameplay {
     this.spawnWave();
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
+  }
+  /** the gun's chamber full and at least two more loads of its rounds in his pockets; what he has beyond that stays */
+  private roundsFor(weapon: string) {
+    const w = this.reg.weapon(weapon), lead = this.player!.lead, full = w.magazine ?? 0; if (!full || !w.ammo) return;
+    this.inv.ensure(lead).loaded.set(weapon, full); const g = this.guns.get(weapon); if (g) g.loaded = full;
+    const short = full * 2 - this.inv.reserve(lead, weapon); if (short > 0) this.inv.give(lead, w.ammo, short);
   }
   /**
    * Spawn spots for a fight with no place of its own (anchored on the player), each with a clear line from him:

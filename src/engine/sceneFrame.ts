@@ -76,3 +76,13 @@ export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly numb
   }
   return best ?? look(ray, p, at, to, s * want(s));
 }
+
+/** a ray (flat, from x, z along ax, az; `hit`: what the walls gave) against thin upright things: metres to the first, else `hit` */
+export function firstPole(poles: readonly { x: number; z: number; r: number }[], x: number, z: number, ax: number, az: number, hit: number | null, len: number): number | null {
+  const L = Math.hypot(ax, az); if (L < 1e-6) return hit; let best = hit;
+  for (const q of poles) {
+    const dx = q.x - x, dz = q.z - z, t = (dx * ax + dz * az) / (L * L), off = Math.abs(dx * az - dz * ax) / L; if (t <= 0 || t > (best ?? len) || off > q.r) continue;
+    best = t;
+  }
+  return best;
+}

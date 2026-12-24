@@ -219,7 +219,7 @@ export class Driving {
    * A car that belongs to a scene (gameplay, M25 "Get in the car"): parked at the free kerb place nearest (x, z), or exactly there with `yaw`. It is
    * nobody's to take and stays till `sceneCarGone`. Who sits in it: `scenePose`; the player: `ride` and `getOut`.
    */
-  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number } = {}): string | null { return this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); }
+  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
   sceneCarGone(id: string) { if (this.riding(id)) this.getOut(); this.releaseRole(SCENE + id); }
   private isScene(o: Owned) { return !!this.roleOf.get(o)?.startsWith(SCENE); }
   /** a seat of a scene car, in the world (Character.setSeat with the hip point); null: no such car */
