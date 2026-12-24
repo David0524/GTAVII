@@ -1807,6 +1807,7 @@ async function main() {
     if (cents >= 0) gp.g.inv.addMoney(lead, cents, why); else gp.g.inv.spend(lead, Math.min(-cents, gp.g.inv.ensure(lead).money), why);
   };
   void afterTitle.then(() => {
+    if (params.get('story') === '0') return; // pictures: no mission starts (at 20:20 the first one's opening scene took the camera)
     missions = createMissions({
       streets, heroes: world.manifest.heroes, ui: uiEvents,
       player: () => ({ x: player.pos.x, z: player.pos.z, y: player.pos.y, lead: party.activeId, inCar: !!driving?.driving, vehicleId: driving?.drivingId ?? null, interior: insideKind, where: insideWhere }),
