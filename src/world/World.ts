@@ -322,12 +322,12 @@ export class World {
     let plugs: ChunkState['plugs'];
     if (m.plugs.index.length) {
       const pg = toGeometry(m.plugs);
-      const hide = new THREE.BufferAttribute(new Float32Array(m.plugs.position.length / 3), 1); hide.setUsage(THREE.DynamicDrawUsage);
+      const hide = new THREE.BufferAttribute(new Float32Array(m.plugs.position.length / 3), 1); // not DynamicDrawUsage: three then re-sends it at every draw (318 KB a frame); applyPlug sets needsUpdate
       pg.setAttribute('plugHide', hide);
       const pm = new THREE.Mesh(pg, this.plugMat); pm.name = 'plugs'; pm.receiveShadow = true;
       const units = new Map<string, number[]>();
       for (const u of m.plugUnits) { (units.get(u.id) ?? units.set(u.id, []).get(u.id)!).push(u.v0); this.unitChunk.set(u.id, m.key); }
-      const pos = pg.getAttribute('position') as THREE.BufferAttribute; pos.setUsage(THREE.DynamicDrawUsage);
+      const pos = pg.getAttribute('position') as THREE.BufferAttribute;
       plugs = { hide, pos, orig: (pos.array as Float32Array).slice(), units };
       for (const id of units.keys()) if (this.liveUnits.has(id)) this.applyPlug(plugs, id, true);
       lights.push(pm);
