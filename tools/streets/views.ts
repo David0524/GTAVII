@@ -27,6 +27,7 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   stand_bway: { at: [-236.2, 1.7, -655], to: [-232.6, 1.1, -646.5] },  // the newsstand on Broadway below W 31st
   pershing: { at: [270.5, 1.7, -1458], to: [277.5, 3.5, -1530] },         // Park Avenue's west side road beside the viaduct, from E 41st to Grand Central
   vanderbilt: { at: [213.2, 1.7, -1551], to: [220.6, 2.5, -1610] },      // Vanderbilt Avenue from E 42nd
+  stand_open: { at: [-230.5, 1.65, -648.9], to: [-232.6, 1.3, -646.6] }, // its open side, from the shop fronts
   worth_south: { at: [-31, 1.7, -153], to: [-6, 6, -40] },           // from Worth Square south over the crossing to the Flatiron
   park_west: { at: [6, 1.7, -119], to: [-22, 4, -60] },              // the same from the park's west walk
   msg_north: { at: [-806, 1.7, -827.5], to: [-788, 1.2, -809] },      // Madison Square Garden's plaza, before the 33rd Street marquee

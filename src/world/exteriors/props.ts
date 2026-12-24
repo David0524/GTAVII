@@ -32,7 +32,7 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   k.col = G; k.grime = 0.75; k.box('paint', x0 - 0.03, x1 + 0.03, CT, CT + 0.05, z0, z1 + 0.28, []); // counter top out over the sidewalk
   if (lod < 2) { // panel seams: standing strips on the back and sides, a rail under the counter lip
     for (let x = x0 + 0.65; x < x1 - 0.1; x += 0.65) k.box('paint', x - 0.015, x + 0.015, 0.18, H, z0 - 0.015, z0, ['back']);
-    for (const sx of [x0, x1]) for (let z = z0 + 0.5; z < z1; z += 0.5) k.box('paint', sx - (sx < 0 ? 0.015 : -0.035), sx + (sx < 0 ? 0 : 0.05), 0.18, H, z - 0.015, z + 0.015, []);
+    for (const sx of [x0, x1]) for (let z = z0 + 0.5; z < z1; z += 0.5) k.box('paint', sx - (sx < 0 ? 0.015 : 0), sx + (sx < 0 ? 0 : 0.015), 0.18, H, z - 0.015, z + 0.015, []);
     k.col = Gd; k.box('paint', x0, x1, 0.55, 0.6, z1, z1 + 0.02, ['back']);
   }
   // roof: a shallow pitch to the back, overhanging; the fascia carries NEWS and the trade bands
@@ -57,9 +57,10 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   const stacks = lod === 2 ? 3 : 7;
   for (let i = 0; i < stacks; i++) {
     const sw = (W - 0.2) / stacks, sx = x0 + 0.1 + i * sw + 0.03, ex = sx + sw - 0.06, h = 0.05 + ((i * 37) % 5) * 0.022;
-    const [u0, v0] = tile(i % 8);
-    k.col = [0.85, 0.83, 0.78]; k.grime = 0.9; k.box('paint', sx, ex, CT + 0.05, CT + 0.05 + h, z1 - 0.12, z1 + 0.24, ['back', 'bottom', 'top']);
-    k.col = null; k.rgb = [1, 1, 1]; k.uvMap = (s2, _y, d) => [u0 + ((s2 - sx) / (ex - sx)) * 0.25, v0 + ((d - (z1 - 0.12)) / 0.36) * 0.25];
+    const [u0, v0] = tile(i % 4);
+    k.col = [0.62, 0.59, 0.51]; k.grime = 0.9; k.box('roofkit', sx, ex, CT + 0.05, CT + 0.05 + h, z1 - 0.12, z1 + 0.24, ['back', 'bottom', 'top']);
+    if (lod === 0) { k.col = [0.4, 0.38, 0.33]; for (let y = 0.012; y < h; y += 0.016) k.box('roofkit', sx - 0.0015, ex + 0.0015, CT + 0.05 + y, CT + 0.054 + y, z1 - 0.12, z1 + 0.2415, ['back', 'bottom', 'top']); } // copy on copy
+    k.col = null; k.rgb = [1, 1, 1]; k.uvMap = (s2, _y, d) => [u0 + ((s2 - sx) / (ex - sx)) * 0.25, v0 + ((z1 + 0.24 - d) / 0.36) * 0.25];
     k.poly('papers', [[sx, CT + 0.05 + h, z1 + 0.24], [ex, CT + 0.05 + h, z1 + 0.24], [ex, CT + 0.05 + h, z1 - 0.12], [sx, CT + 0.05 + h, z1 - 0.12]], [0, 1, 0]);
     k.rgb = null; k.uvMap = null;
     if (lod === 0) { k.col = PAINT.steel; k.grime = 0.5; k.bar('paint', [sx + 0.02, CT + 0.07 + h, z1 + 0.06], [ex - 0.02, CT + 0.07 + h, z1 + 0.06], 0.025); }
@@ -83,7 +84,7 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
         const f0 = 0.04 + c * 0.25, f1 = f0 + 0.22, yy = y0 + 0.08 + r * 0.38;
         const P = (f: number, y: number): [number, number, number] => [hx + (ex - hx) * f + sx * 0.0, y, z1 + (ez - z1) * f + 0.012];
         const [u0, v0] = tile(8 + ((t++) % 8)); k.rgb = [1, 1, 1];
-        k.uvMap = (s2, y) => [u0 + ((sx > 0 ? (s2 - P(f0, 0)[0]) : (P(f0, 0)[0] - s2)) / Math.abs(P(f1, 0)[0] - P(f0, 0)[0])) * 0.25, v0 + ((y - yy) / 0.34) * 0.25];
+        k.uvMap = (s2, y) => [u0 + ((sx > 0 ? (s2 - P(f0, 0)[0]) : (s2 - P(f1, 0)[0])) / Math.abs(P(f1, 0)[0] - P(f0, 0)[0])) * 0.25, v0 + ((y - yy) / 0.34) * 0.25];
         const q = sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.34), P(f0, yy + 0.34)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.34), P(f1, yy + 0.34)];
         k.poly('papers', q, [0, 0, 1]); k.rgb = null; k.uvMap = null;
       }
@@ -92,7 +93,13 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
     k.col = PAINT.steel; k.grime = 0.5; k.bar('paint', [x0 + 0.05, H - 0.2, z1 - 0.02], [x1 - 0.05, H - 0.2, z1 - 0.02], 0.008);
     for (let c = 0; c < 8; c++) { const mx = x0 + 0.12 + c * 0.3; mag(mx, H - 0.56, z1 - 0.01, 0, t++, 0.24, 0.32); if (lod === 0) { k.col = [0.6, 0.5, 0.35]; k.box('paint', mx + 0.1, mx + 0.14, H - 0.25, H - 0.17, z1 - 0.03, z1 + 0.005, []); } }
     // tin signs on the outside: back and both sides
-    plate(k, 9, x0 + 0.5, 0.5, 1.0, 1.5, z0 - 0.002, -1); plate(k, 11, x1 - 0.5, 0.5, 1.0, 1.5, z0 - 0.002, -1); plate(k, 12, 0, 0.45, 1.05, 1.5, z0 - 0.002, -1);
+    plate(k, 9, x0 + 0.5, 0.5, 1.0, 1.5, z0 - 0.03, -1);
+    // bills pasted over one another on the back and both sides, the last ones torn; the city's permit plate riveted by the back's edge
+    pasted(k, (s, y, o) => [-s, y, z0 - 0.016 - o], [0, 0, -1], W, lod === 0 ? 13 : 9, 1); pasted(k, (s, y, o) => [x1 + 0.016 + o, y, -s], [1, 0, 0], D, lod === 0 ? 7 : 5, 2); pasted(k, (s, y, o) => [x0 - 0.016 - o, y, s], [-1, 0, 0], D, lod === 0 ? 7 : 5, 3);
+    print(k, [[-0.93, 1.9, z0 - 0.02], [-1.19, 1.9, z0 - 0.02], [-1.19, 2.03, z0 - 0.02], [-0.93, 2.03, z0 - 0.02]], [0, 0, -1], [864, 272, 1024, 352], 0.8);
+    // the seller's lamp: a bulb in a tin shade on its cord from the awning. What prints at full white here hangs in its light (nodes.ts, standLamp)
+    k.col = [0.03, 0.03, 0.03]; k.bar('paint', [0.15, H - 0.05, z1 + 0.18], [0.15, H - 0.24, z1 + 0.18], 0.008); k.col = [0.05, 0.13, 0.08]; k.lathe('paint', [0.15, H - 0.33, z1 + 0.18], UP, [[0.13, 0], [0.11, 0.03], [0.04, 0.09], [0.025, 0.11]], lod === 0 ? 16 : 9, [false, true]);
+    for (const a of [0, Math.PI / 2]) { const c = Math.cos(a) * 0.032, s = Math.sin(a) * 0.032, q: [number, number, number][] = [[0.15 - c, H - 0.37, z1 + 0.18 - s], [0.15 + c, H - 0.37, z1 + 0.18 + s], [0.15 + c, H - 0.3, z1 + 0.18 + s], [0.15 - c, H - 0.3, z1 + 0.18 - s]]; print(k, q, [s, 0, c], [968, 456, 1016, 504], 1); print(k, [q[1], q[0], q[3], q[2]], [-s, 0, -c], [968, 456, 1016, 504], 1); }
     k.f = { ...k.f }; // side tins: a plate on each side wall facing out (local ±x): built in a turned frame
     const F = k.f;
     for (const [sx, t2] of [[-1, 10], [1, 13]] as const) {
@@ -121,7 +128,12 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
     }
   }
   // a milk-crate stool and a tied bundle of tomorrow's papers on the sidewalk
-  if (lod === 0) { k.col = [0.55, 0.12, 0.06]; k.grime = 0.6; k.box('paint', x1 + 0.25, x1 + 0.6, 0, 0.32, z1 - 0.2, z1 + 0.15, ['bottom']); k.col = [0.8, 0.78, 0.72]; k.box('paint', x0 - 0.65, x0 - 0.2, 0, 0.2, z1 - 0.1, z1 + 0.22, ['bottom']); }
+  if (lod < 2) {
+    const c = [x1 + 0.25, x1 + 0.58, z1 - 0.2, z1 + 0.13], cx = (c[0] + c[1]) / 2, cz = (c[2] + c[3]) / 2; k.col = [0.36, 0.1, 0.06]; k.grime = 0.6; k.box('paint', c[0], c[1], 0, 0.28, c[2], c[3], ['bottom']);
+    if (lod === 0) { k.col = [0.035, 0.02, 0.018]; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const a = -0.145 + i * 0.076, y = 0.035 + j * 0.08; k.box('paint', cx + a, cx + a + 0.06, y, y + 0.06, c[2] - 0.001, c[3] + 0.001, ['bottom', 'top']); k.box('paint', c[0] - 0.001, c[1] + 0.001, y, y + 0.06, cz + a, cz + a + 0.06, ['bottom', 'top']); } }
+    k.col = [0.26, 0.17, 0.09]; k.box('roofkit', c[0] + 0.02, c[1] - 0.03, 0.28, 0.29, c[2] + 0.03, c[3] - 0.01, ['bottom']); // a flap of carton to sit on
+    const F0 = k.f, bx = x0 - 0.42; k.f = { ...F0, ox: F0.ox + F0.tx * bx + F0.nx * (z1 + 0.05), oz: F0.oz + F0.tz * bx + F0.nz * (z1 + 0.05) }; bundles(k, lod, 0); k.f = F0;
+  }
   k.col = null; k.grime = 1;
 }
 
@@ -139,6 +151,19 @@ const PAINT = {
   black: [0.03, 0.03, 0.03] as [number, number, number],
 };
 const UP: [number, number, number] = [0, 1, 0];
+/** a piece of the papers atlas, given by its pixels [left, top, right, bottom], on a quad (left foot, right foot, right head, left head) or on the
+ *  same quad with its right head torn off */
+function print(k: Kit, q: [number, number, number][], n: [number, number, number], px: [number, number, number, number], tone: number, torn = 0) {
+  const [a, b, c, d] = q, mid = (p: number[], r: number[], t: number) => p.map((v, i) => v + (r[i] - v) * t) as [number, number, number], U = (x: number, y: number) => [(px[0] + (px[2] - px[0]) * x) / 1024, 1 - (px[3] + (px[1] - px[3]) * y) / 1024] as [number, number];
+  const pts = torn ? [a, b, mid(b, c, 1 - torn), mid(d, c, 1 - torn * 0.8), d] : q, uv = torn ? [U(0, 0), U(1, 0), U(1, 1 - torn), U(1 - torn * 0.8, 1), U(0, 1)] : [U(0, 0), U(1, 0), U(1, 1), U(0, 1)]; let i = 0;
+  k.rgb = [tone, tone, tone * 0.97]; k.uvMap = () => uv[i++ % uv.length]; k.poly('papers', pts, n); k.rgb = null; k.uvMap = null;
+}
+/** wall bills on a side `wide` across; at(s, y, off) with s to the right as one reads it */
+function pasted(k: Kit, at: (s: number, y: number, off: number) => [number, number, number], n: [number, number, number], wide: number, count: number, seed: number) {
+  const r = (i: number) => { const v = Math.sin(seed * 91.7 + i * 47.3) * 43758.5; return v - Math.floor(v); }, w = 0.31, h = 0.48, across = Math.max(3, Math.floor((wide - 0.1) / 0.36));
+  for (let i = 0; i < count; i++) { const col = i % across, row = Math.floor(i / across), s = Math.max(-wide / 2 + w / 2 + 0.05, Math.min(wide / 2 - w / 2 - 0.05, -wide / 2 + (wide * (col + 0.5)) / across + (r(i) - 0.5) * 0.14)), y = (row % 2 ? 0.46 : 1.13) + r(i + 30) * 0.12, t = (r(i + 60) - 0.5) * 0.1, /* clear of the counter's edge at 1.0 to 1.05 */ c = Math.cos(t), z = Math.sin(t), P = (a: number, b: number) => at(s + a * c - b * z, y + (row % 2 ? 0.93 : 1) * h / 2 + a * z + b * c, 0.001 + i * 0.0009), k0 = (i * 5 + seed * 2 + Math.floor(r(i + 90) * 2)) % 6;
+    print(k, [P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2)], n, [k0 * 144 + 1, 273, k0 * 144 + 143, 495], 0.62 + r(i + 120) * 0.25, r(i + 150) < 0.45 ? 0.16 + r(i + 180) * 0.4 : 0); }
+}
 /** an atlas plate (propsigns.png tile k, 4×4) facing local +z (dir 1) or −z (dir −1), centred at s, from y0 to y1, at depth d */
 function plate(k: Kit, t: number, s: number, w: number, y0: number, y1: number, d: number, dir: 1 | -1 = 1, band: [number, number] = [0, 1]) {
   const u0 = (t % 4) / 4, a = s - w / 2, b = s + w / 2, vb = 1 - (Math.floor(t / 4) + 1) / 4, v0 = vb + band[0] * 0.25, vs = (band[1] - band[0]) * 0.25;
@@ -539,7 +564,7 @@ export function bundles(k: Kit, lod: 0 | 1 | 2, seed = 0) {
     const cx = i === 2 ? 0.02 : (i - (Math.min(n, 2) - 1) / 2) * 0.42, y0 = i === 2 ? 0.2 : 0, t = 0.17 + ((seed + i * 5) % 4) * 0.02, w = 0.17, d = 0.125;
     k.col = [0.5, 0.47, 0.39]; k.grime = 0.95; k.box('roofkit', cx - w, cx + w, y0, y0 + t, -d, d, ['top', 'bottom'], 1, 0.7);
     if (lod === 0) { k.col = [0.33, 0.31, 0.26]; for (let q = 1; q < 6; q++) k.box('roofkit', cx - w - 0.001, cx + w + 0.001, y0 + (t * q) / 6, y0 + (t * q) / 6 + 0.003, -d - 0.001, d + 0.001, ['top', 'bottom']); }
-    const [u0, v0] = tile((seed + i * 3) % 8); k.col = null; k.rgb = [0.8, 0.78, 0.72]; k.uvMap = (s, _y, dd) => [u0 + ((s - cx + w) / (2 * w)) * 0.25, v0 + ((d - dd) / (2 * d)) * 0.25];
+    const [u0, v0] = tile((seed + i * 3) % 4); k.col = null; k.rgb = [0.8, 0.78, 0.72]; k.uvMap = (s, _y, dd) => [u0 + ((s - cx + w) / (2 * w)) * 0.25, v0 + ((d - dd) / (2 * d)) * 0.25];
     k.poly('papers', [[cx - w, y0 + t, d], [cx + w, y0 + t, d], [cx + w, y0 + t, -d], [cx - w, y0 + t, -d]], [0, 1, 0]); k.rgb = null; k.uvMap = null;
     if (lod < 2) { k.col = [0.55, 0.48, 0.34]; k.box('roofkit', cx - 0.006, cx + 0.006, y0, y0 + t + 0.005, -d - 0.005, d + 0.005, ['bottom']); k.box('roofkit', cx - w - 0.005, cx + w + 0.005, y0, y0 + t + 0.005, -0.006, 0.006, ['bottom']); }
   }

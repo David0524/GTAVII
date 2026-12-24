@@ -1,1 +1,1 @@
-{"kind":"color","codec":"etc1s","tiers":[512,1024],"bytes":{"512":33472,"1024":64789},"gpuBytes":{"512":349525,"1024":1398101},"src":"public/textures/exteriors/signs/papers.png","size":[1024,1024]}
+{"kind":"color","codec":"etc1s","tiers":[512,1024],"bytes":{"512":86060,"1024":217415},"gpuBytes":{"512":349525,"1024":1398101},"src":"public/textures/exteriors/signs/papers.png","size":[1024,1024]}
