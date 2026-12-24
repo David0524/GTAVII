@@ -158,7 +158,7 @@ week(1, "1974-06-21", "1974-06-27", TK, "LONGEST DAY, SHORTEST FUSE", "Heat, a b
      ["City borrows again to meet payroll, comptroller warns", "SRO row: three Broadway hotels sold in a month", "Subway graffiti arrests top last year's pace"],
      real=["short-term borrowing [S3]", "graffiti arrests [S17]"])
 week(2, "1974-06-28", "1974-07-04", DS, "A QUIET FOURTH IN A NERVOUS CITY", "Fireworks on the rivers; empty streets in midtown",
-     ["Confused Edison asks customers to 'conserve, conserve, conserve'", "Garment makers eye the South: 'New York costs too much'", "Vacate notices at a W 31st St hotel; tenants vow to stay"],
+     ["Confused Edison asks customers to 'conserve, conserve, conserve'", "Garment makers eye the South: 'New York costs too much'", "Vacate notices at a W 31st St hotel; tenants vow to stay", "Empire State's floodlights back on after eight dark months; 'We missed her,' says man looking up"],
      real=["utility conservation appeals [S15]", "runaway shops [S20]"])
 week(3, "1974-07-05", "1974-07-11", TK, "FLOWER TRUCKS SLASHED ON 28TH", "Wholesalers blame 'trucking politics'; police shrug",
      ["Confused Edison: August reserves 'negative'", "Heat sends 14 to hospital in midtown", "Special Prosecutor's office: 'investigations continue'"],

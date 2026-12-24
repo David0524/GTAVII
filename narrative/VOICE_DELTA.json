@@ -825,6 +825,24 @@
    "priority": 5
   },
   {
+   "file": "content/dialogue/amb_street_tower_watchman.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "wry",
+   "speaker": "npc.night_watchman",
+   "text": "First night they lit it, the pigeons on seventy-two filed a complaint.",
+   "priority": 5
+  },
+  {
+   "file": "content/dialogue/amb_street_tower_watchman.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "dry",
+   "speaker": "npc.office_cleaner",
+   "text": "I do seventy-two. They were sleeping fine before.",
+   "priority": 5
+  },
+  {
    "file": "content/dialogue/enc_served_2.json",
    "id": "l2",
    "at": "lines[1]",
