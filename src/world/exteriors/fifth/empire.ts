@@ -7,6 +7,9 @@
  * The floodlights were off from November 1973 to July 1974 (fuel shortage): by night the tower is its own windows, the two observatories
  * and the red aircraft lamps.
  *
+ * Color and contrast: Carol M. Highsmith's photographs of the tower in sun, Library of Congress 2011630650 and 2011635091 (no known restrictions): pale stone,
+ * strips six to eight times darker, a dark metal mast with bright wings.
+ *
  * Every step is a rectangle with a height. A wall stands where the ground outside it is lower; its window strips start on the roof below and
  * run up to the step's own top. Three weights: the street's (real openings at the foot), the far one (one pane and one spandrel a floor, no
  * two faces in one plane, so nothing flickers) and `distant`, some 3,000 triangles, which stays in the picture at any distance.
@@ -49,7 +52,7 @@ const FLOORS: { y: number; h: number }[] = LEVELS.flatMap(([a, b, n]) => Array.f
 
 const LIME: MatKey = 'limestone_smooth';
 /** linear reflectance: aluminium spandrels gone dull, the chrome-nickel strips beside the windows, polished black granite, the metal of the mast */
-const SPANDREL: V3 = [0.15, 0.152, 0.155], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.95, 0.95, 0.92], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.36, 0.365, 0.37], ANTENNA: V3 = [0.13, 0.12, 0.115];
+const SPANDREL: V3 = [0.105, 0.107, 0.11], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.95, 0.95, 0.92], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.22, 0.225, 0.23], ANTENNA: V3 = [0.13, 0.12, 0.115];
 /** strip widths by the number of windows side by side */
 const WIDTH = [0, 1.5, 3.04, 4.66], MULL = 0.2;
 
@@ -174,7 +177,7 @@ function mast(oy: number) {
   // the wings: three plates one behind the other at each corner, the inmost reaching halfway up
   for (let c = 0; c < 4; c++) {
     const a = Math.PI / 4 + (c * Math.PI) / 2; K.f = frame(CX, oy, CZ, Math.sin(a), -Math.cos(a), Math.cos(a), Math.sin(a));
-    for (const [w, d, y] of FAR ? [[1.6, 7.2, 351]] : [[2.3, 6.2, 357], [1.7, 7.4, 351.5], [1.1, 8.7, 345]] as V3[]) { paint(ALU, 1.05); K.box('paint', -w / 2, w / 2, 333, y, 3.4, d, ['back', 'bottom'], 1, 0.8); }
+    for (const [w, d, y] of FAR ? [[1.6, 7.2, 351]] : [[2.3, 6.2, 357], [1.7, 7.4, 351.5], [1.1, 8.7, 345]] as V3[]) { paint(FAR ? [0.5, 0.5, 0.5] : METAL, 1); K.box('rail', -w / 2, w / 2, 333, y, 3.4, d, ['back', 'bottom'], 1, 0.8); }
   }
   // the antenna: a lattice in four steps, crossed dipoles, a pole; red lamps after dark
   K.f = frame(CX, oy, CZ, 1, 0, 0, 1);
@@ -332,9 +335,9 @@ function annex(oy: number) {
 function build(k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') {
   const distant = part === 'distant';
   K = k; T = t; L = distant ? 2 : lod; FAR = distant; n0 = 1931; k.resetState();
-  k.tint = { limestone_smooth: [0.86, 0.85, 0.83], brick_soot: [1.1, 1.1, 1.1] }; // soot of twelve years since the washing of 1962
+  k.tint = { limestone_smooth: [0.95, 0.94, 0.92], brick_soot: [1.1, 1.1, 1.1] }; // soot of twelve years since the washing of 1962
   if (part === 'flood') { flood(oy); return; }
-  W = distant ? farOnly(k, [0.43, 0.395, 0.325]) : null;
+  W = distant ? farOnly(k, [0.475, 0.44, 0.365]) : null;
   for (const s of ['E', 'N', 'S', 'W'] as const) (distant ? baseFar : base)(s, oy);
   roof(BASE, oy, 1.0); annex(oy);
   for (const st of STEPS) { for (const s of ['E', 'N', 'W', 'S'] as const) { k.resetState(); side(st, s, oy); } if (!distant || st.h > 100 || st.h < 93) roof(st, oy, 1.1); }

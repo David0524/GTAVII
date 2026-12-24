@@ -15,7 +15,11 @@ One list for all exteriors chats, by street. Study only unless a license is give
 | CityPass, https://www.citypass.com/articles/new-york/empire-state-building-worlds-famous-office-building | web | study only | Floodlights relit July 3, 1974 (secondary; as reported by a search, page not opened) |
 | Baruch College, https://www.baruch.cuny.edu/nycdata/uniquely_nyc/esb-lighting.htm | web | study only | Floodlights and their colors over the years (search result; page not opened) |
 
-**Missing:** a modern, high-quality photograph of the base and shop fronts in daylight, to judge stone, steel and glass against. Commons refused this address for too many requests.
+| Carol M. Highsmith, "Empire State Building looms above Manhattan", https://www.loc.gov/pictures/item/2011630650/ | 1980 or later | Highsmith Archive, no known restrictions (confirm on the item page before shipping anything) | Pale sunlit stone, dark strips, dark mast with bright wings |
+| Carol M. Highsmith, aerial view with a focus on the tower, https://www.loc.gov/pictures/item/2011635091/ | 1980 or later | the same | The same; sun against shade on two faces |
+
+**Missing:** a modern, high-quality daylight photograph of the base and shop fronts from the street. Wikimedia Commons and Openverse both refused this address for too many
+requests on 2026-12-24, and I did not work around that.
 
 ### Department store, 355 to 371 Fifth (B. Altman in life)
 | Source | Date | License | What was taken |
