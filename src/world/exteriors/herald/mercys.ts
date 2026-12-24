@@ -155,7 +155,7 @@ export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<n
     const e = entrances.get(i), g = ground((a0 + b0) / 2), pier = 0.45, a = a0 + pier, b = b0 - pier, mid = (a + b) / 2; solid(s0, a); s0 = b;
     if (e) {
       const w = Math.min(b - a, 4.6), top = g + (e === 'arch' ? 3.3 : 3.2); solid(a, mid - w / 2); solid(mid + w / 2, b); paint(tone(), 0.92); K.wall(m, mid - w / 2, mid + w / 2, top, m === POLISH ? C0 : S.top);
-      doors(mid, w, g, top, clad, m, -1.1, LUNCH_OPEN && S === OURS && e === 'plain' && Math.abs(len - 54.25) < 0.1 && i === 4); canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, S.canopy); return;
+      { const lunch = S === OURS && e === 'plain' && Math.abs(len - 54.25) < 0.1 && i === 4; doors(mid, w, g, top, clad, m, lunch ? -1.6 : -1.1, lunch && LUNCH_OPEN); } canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, S.canopy); return;
     }
     const y0 = g + 0.55, y1 = g + 3.5, d = -0.16;
     paint(tone(), 0.95); K.wall(m, a, b, y1, m === POLISH ? C0 : S.top); paint(dirty, 1); K.wall(m, a, b, FOOT, y0, 0, [0.55, 0.55, 1, 1]);
