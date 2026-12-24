@@ -978,6 +978,13 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   if (packed && !(typeof location !== 'undefined' && location.search.includes('openmouth'))) {
     const row = step(0.25, uv().y).mul(step(uv().y, 0.5)), gum = row.mul(step(0.5, uv().x)).mul(step(uv().x, 0.75)), tooth = row.mul(step(0.25, uv().x)).mul(step(uv().x, 0.5));
     m.colorNode = (m.colorNode as any).mul(mix(vec3(1), vec3(0.2, 0.17, 0.17), gum)).mul(mix(float(1), float(0.72), tooth));
+    // where the lips meet they shade each other: that line stood lit from end to end, a bright thread across every closed mouth (the face
+    // cell's v 0.464 above, 0.397 below at the middle, together at the corners: ict_tex.py). ?litlips
+    if (!(typeof location !== 'undefined' && location.search.includes('litlips'))) {
+      const f = uv().mul(2).sub(vec2(0, 1)), xa = f.x.sub(0.5).abs(), cU = float(0.464).sub(smoothstep(0.02, 0.08, xa).mul(0.0085)), cL = float(0.3965).add(smoothstep(0.03, 0.092, xa).mul(0.06));
+      const meet = smoothstep(cU.add(0.009), cU.sub(0.001), f.y).mul(smoothstep(cL.sub(0.009), cL.add(0.001), f.y)).mul(smoothstep(0.1, 0.086, xa)).mul(step(uv().x, 0.5)).mul(step(0.5, uv().y));
+      m.colorNode = (m.colorNode as any).mul(mix(vec3(1), vec3(0.3, 0.2, 0.2), meet));
+    }
   }
   if (packed) { const c0 = m.colorNode as any, lum = dot(c0, vec3(0.2126, 0.7152, 0.0722)); m.colorNode = mix(c0, c0.mul(float(SCLERA_MAX).div(lum.max(SCLERA_MAX))), eyeP); }
   // packed heads' bottom edge: a screen-space dithered dissolve (hash threshold), so it works without MSAA (alpha-to-
