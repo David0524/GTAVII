@@ -39,6 +39,8 @@ export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSp
   if (rig && lod3) rigSkirt(lod3.main, lod3.joints, 'crowd');
   const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, s.kind, { index: s.i, extra: s.actions }, rig);
   return { appearance, outfit, kit: !!(kc && kg),
+    /** where the right fist closes, at rest (umbrella.ts) */
+    grip: [0, 1, 2].map((c) => lod2.joints[JI.hand_r * 3 + c] * 0.35 + lod2.joints[JI.middle_01_r * 3 + c] * 0.65) as [number, number, number],
     /** the walk atlas's skirt bones are in use (rigSkirt): hip height and waist centre, for the baked body's own skirt */
     skirt: rig ? { hipY: (lod2.joints[JI.thigh_l * 3 + 1] + lod2.joints[JI.thigh_r * 3 + 1]) / 2, x: lod2.joints[JI.pelvis * 3], z: lod2.joints[JI.pelvis * 3 + 2] } : null, lods: lod3 ? [{ main: lod2.main, hair: lod2.hair }, { main: lod3.main, hair: lod3.hair }] : [], baked };
 }

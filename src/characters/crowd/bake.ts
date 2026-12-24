@@ -18,8 +18,8 @@ export interface BakeClip { name: string; frames: number; fps: number; loop: boo
 /** The crowd animation set. speed = ground speed the cycle was baked at (m/s); cycle = seconds per loop. */
 /** only: bake for these template kinds only (vendor work clips stay out of everyone else's atlas). overlay: an upper-body action layered on a move cycle. */
 export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?: number; action?: string; seconds?: number; fps?: number; only?: string[]; overlay?: string; /** plays from its first frame to its last and stays there */ once?: boolean }[] = [
-  { name: 'idle', kind: 'idle', seconds: 6, fps: 12 },
-  { name: 'idle_heat', kind: 'action', action: 'idle_heat', seconds: 5, fps: 12 },
+  { name: 'idle', kind: 'idle', seconds: 6, fps: 11 },
+  { name: 'idle_heat', kind: 'action', action: 'idle_heat', seconds: 5, fps: 11 },
   { name: 'walk_slow', kind: 'move', speed: 0.8, fps: 24 },
   { name: 'walk', kind: 'move', speed: 1.3, fps: 24 },
   { name: 'walk_brisk', kind: 'move', speed: 1.75, fps: 24 },
@@ -41,6 +41,9 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'watch', kind: 'action', action: 'watch', seconds: 4, fps: 10 },
   { name: 'walk_eat', kind: 'move', speed: 1.2, fps: 20, overlay: 'eat_walk' },
   { name: 'walk_sip', kind: 'move', speed: 1.2, fps: 20, overlay: 'sip_walk' },
+  // under an open umbrella (umbrella.ts)
+  { name: 'walk_umb', kind: 'move', speed: 1.3, fps: 14, overlay: 'umbrella' },
+  { name: 'idle_umb', kind: 'action', action: 'umbrella', seconds: 4, fps: 1 },
   // bumps (sim MOVEMENT): stumble, knocked down, lying, getting up, angry
   { name: 'stumble', kind: 'action', action: 'stumble', seconds: 1.1, fps: 15, once: true },
   { name: 'fall', kind: 'action', action: 'fall_down', seconds: 0.9, fps: 15, once: true },
@@ -83,7 +86,7 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
 /** Baked for every template: idles, locomotion, talk, cower and the knock-down chain. The other actions are spread over
  * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
  * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
-export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up', 'fall_run', 'down_prone', 'get_up_prone', 'lie_bed', 'sit']); // (sit: templates without it drew seated people standing in their chairs, half the Hotel Corwin's lobby: gameplay)
+export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up', 'fall_run', 'down_prone', 'get_up_prone', 'lie_bed', 'sit', 'walk_umb', 'idle_umb']); // (sit: templates without it drew seated people standing in their chairs, half the Hotel Corwin's lobby: gameplay)
 export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }, skirt: SkirtRig | null = null): Baked {
   const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
   const keep = (name: string) => {

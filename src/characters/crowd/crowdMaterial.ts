@@ -8,6 +8,7 @@ import { uniformArray, int as tint_int, attribute, Fn, float, vec3, vec4, ivec2,
 import { surfaceNodes } from '../render/materials';
 import { NB } from './bake';
 import { EMPTY_HANDS, PEOPLE_ROW } from './crowdBatch';
+import { TINTS } from './umbrella';
 
 export const ATLAS_ROWS = 1024;
 /** Clothing colours of 1974 Manhattan (sRGB; three converts): muted earth tones, navy, denim, greys; the last four are
@@ -64,7 +65,9 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
     // as the bake's own preview (tools/crowd/bake/page.ts), which is matched to the full-detail person: the hull exists where
     // the hair mask says so, and hair has next to no sheen (the default 4% outshines near-black hair)
     const cl = attribute('cl', 'vec4') as any, cut = opts.people ? cl.x : (attribute('cut', 'float') as any), layer = opts.people ? cl.y.mul(255) : (attribute('layer', 'float') as any), px = texture(opts.baked, uv()).depth(int(layer.add(0.5)));
-    m.colorNode = px.rgb; m.opacityNode = mix(float(1), px.a, cut); m.alphaTest = 0.45;
+    // (an umbrella has no picture: a plain colour, in the same material)
+    const tint = opts.people ? cl.w.mul(255) : null, plain = tint ? (uniformArray(TINTS.map((c) => new THREE.Color(c)), 'color') as any).element(int(tint.add(0.5).max(1)).sub(1)) : null;
+    m.colorNode = tint ? tint.greaterThan(0.5).select(plain, px.rgb) : px.rgb; m.opacityNode = mix(float(1), px.a, cut); m.alphaTest = 0.45;
     m.roughnessNode = mix(float(0.8), float(1), cut); (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
     return m;
   }

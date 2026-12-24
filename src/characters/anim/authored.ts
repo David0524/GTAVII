@@ -121,6 +121,14 @@ export const MASKS = { upper: UPPER, armR: ARM_R, armL: ARM_L, head: ['neck_01',
 export function authoredClips(): ClipDef[] {
   const R = RELAXED;
   const defs: ClipDef[] = [];
+  // right-arm poses solved for where the fist goes (tools/characters/armpose.ts), whole angles: they replace the relaxed arm, they are not added to it.
+  // (the clips below were written on an older relaxed arm: after that changed, smokers, eaters and drinkers held their hand at the left shoulder)
+  type Arm = { upperarm_r: Euler; lowerarm_r: Euler; hand_r: Euler };
+  const CUP: Arm = { upperarm_r: [17, 27, 16], lowerarm_r: [-49, 6, 33], hand_r: [-25, 20, -35] }, CUP_MOUTH: Arm = { upperarm_r: [-18, 50, 12], lowerarm_r: [-64, 57, -12], hand_r: [-14, -34, -6] };
+  const CIG: Arm = { upperarm_r: [16, 15, 18], lowerarm_r: [-26, 8, 26], hand_r: [-35, 29, -10] }, CIG_MOUTH: Arm = { upperarm_r: [-17, 45, 13], lowerarm_r: [-64, 61, -15], hand_r: [-13, -27, 33] };
+  const UMBRELLA: Arm = { upperarm_r: [39, 38, 9], lowerarm_r: [-54, 44, -31], hand_r: [-25, -35, 5] };
+  /** keys are added to a clip's base: the way from one arm pose to the other */
+  const way = (from: Arm, to: Arm): Record<string, Euler> => Object.fromEntries((Object.keys(from) as (keyof Arm)[]).map((k) => [k, [0, 1, 2].map((c) => to[k][c] - from[k][c]) as unknown as Euler]));
   // --- idles: weight shifts, breathing, fidgets ----------------------------------------------
   defs.push({
     name: 'idle_relaxed', duration: 6, loop: true, base: R,
@@ -148,14 +156,14 @@ export function authoredClips(): ClipDef[] {
   });
   // --- ambient actions (loiter spots) ----------------------------------------------------------
   defs.push({
-    name: 'smoke', duration: 7, loop: true, mask: MASKS.upper, base: R,
+    name: 'smoke', duration: 7, loop: true, mask: MASKS.upper, base: { ...R, ...CIG },
     events: [{ t: 1.7, type: 'contact', data: { hand: 'r', what: 'mouth' } }],
     keys: [
-      { t: 0, j: { upperarm_r: [-8, 0, 30], lowerarm_r: [0, 70, 0], hand_r: [0, 0, 20] } },
-      { t: 1.2, j: { upperarm_r: [-40, -10, 10], lowerarm_r: [0, 125, 0], hand_r: [10, 0, 30], neck_01: [-3, 0, 0] } },
-      { t: 2.6, j: { upperarm_r: [-40, -10, 10], lowerarm_r: [0, 125, 0], hand_r: [10, 0, 30], neck_01: [-6, 0, 0], spine_03: [-1, 0, 0] } },
-      { t: 3.6, j: { upperarm_r: [-8, 0, 30], lowerarm_r: [0, 70, 0], hand_r: [0, 0, 20], neck_01: [-8, 10, 0] } },
-      { t: 6, j: { upperarm_r: [-5, 0, 32], lowerarm_r: [0, 65, 0], hand_r: [0, 0, 18], neck_01: [0, 4, 0] } },
+      { t: 0, j: {} },
+      { t: 1.2, j: { ...way(CIG, CIG_MOUTH), neck_01: [-1, 0, 0] } },
+      { t: 2.6, j: { ...way(CIG, CIG_MOUTH), neck_01: [-3, 0, 0], spine_03: [-1, 0, 0] } },
+      { t: 3.6, j: { neck_01: [-8, 10, 0] } },
+      { t: 6, j: { neck_01: [0, 4, 0] } },
     ],
   });
   defs.push({
@@ -555,24 +563,29 @@ export function authoredClips(): ClipDef[] {
   });
   defs.push({ // eating on the go (PedView.carry frank/pretzel): bite every few steps, layered on the walk
     name: 'eat_walk', duration: 4, loop: true, mask: [...MASKS.armR, ...MASKS.head], // arm + head only: an upper mask's relaxed spine folds a walker to ~49°
-    base: merge(R, { upperarm_r: [-12, 0, 22], lowerarm_r: [0, 85, 0], hand_r: [0, 0, 15], ...fingers('r', 55) }),
+    base: { ...merge(R, fingers('r', 55)), ...CUP },
     events: [{ t: 1.4, type: 'contact', data: { hand: 'r', what: 'mouth' } }],
     keys: [
       { t: 0, j: {} },
-      { t: 1.0, j: { upperarm_r: [-38, -10, 12], lowerarm_r: [0, 125, 0], hand_r: [10, 0, 25], neck_01: [6, 0, 0] } },
-      { t: 1.6, j: { upperarm_r: [-38, -10, 12], lowerarm_r: [0, 125, 0], hand_r: [10, 0, 25], neck_01: [8, 0, 0], jaw: [6, 0, 0] } },
+      { t: 1.0, j: { ...way(CUP, CUP_MOUTH), neck_01: [4, 0, 0] } },
+      { t: 1.6, j: { ...way(CUP, CUP_MOUTH), neck_01: [6, 0, 0], jaw: [6, 0, 0] } },
       { t: 2.2, j: {} },
     ],
   });
   defs.push({ // drinking on the go (coffee): cup held up at chest height, a sip
     name: 'sip_walk', duration: 5, loop: true, mask: [...MASKS.armR, ...MASKS.head],
-    base: merge(R, { upperarm_r: [-20, 0, 18], lowerarm_r: [0, 95, 0], hand_r: [0, 0, 0], ...fingers('r', 50) }),
+    base: { ...merge(R, fingers('r', 50)), ...CUP },
     keys: [
       { t: 0, j: {} },
-      { t: 1.4, j: { upperarm_r: [-40, -12, 10], lowerarm_r: [0, 128, 0], hand_r: [-15, 0, 10], neck_01: [-8, 0, 0] } },
-      { t: 2.2, j: { upperarm_r: [-40, -12, 10], lowerarm_r: [0, 128, 0], hand_r: [-20, 0, 10], neck_01: [-10, 0, 0] } },
+      { t: 1.4, j: { ...way(CUP, CUP_MOUTH), neck_01: [-3, 0, 0] } },
+      { t: 2.2, j: { ...way(CUP, CUP_MOUTH), neck_01: [-5, 0, 0] } },
       { t: 3.0, j: {} },
     ],
+  });
+  defs.push({ // an open umbrella: the fist in front of the right shoulder, the shaft upright (crowd/umbrella.ts stands it there)
+    name: 'umbrella', duration: 4, loop: true, mask: MASKS.armR,
+    base: { ...merge(R, fingers('r', 80)), ...UMBRELLA },
+    keys: [{ t: 0, j: {} }, { t: 2, j: { upperarm_r: [1, 0, 0] } }],
   });
   // --- bumps (sim MOVEMENT: stumble / down / getUp / angry, pedBumped) -----------------------------
   // lying = the whole body pitched back 90° about the pelvis (legs forward along the ground), pelvis

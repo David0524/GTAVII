@@ -36,6 +36,8 @@ import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
+import { CLOTHS, umbrellaMesh } from './umbrella';
+import { JOINT_INDEX as JI } from '../rig';
 import { BakedPool, CROWD_BAKE, JOBS_MAX, onSkirtBones, type BakedMesh, type PictureLoader } from './bakedPool';
 import { CrowdBatch, peopleTexture, EMPTY_HANDS } from './crowdBatch';
 import { pickNear, TurnGate, DWELL_MS, type NearCand } from './nearPick';
@@ -70,6 +72,8 @@ export interface AgentView {
   pose?: string;
   /** sim PedView: the spot they look at (NaN: nothing in particular) */
   lookX?: number; lookZ?: number;
+  /** sim PedView: an umbrella up */
+  umbrella?: boolean;
 }
 
 const GAZE = new THREE.Vector3(), NO_GEO = new THREE.InstancedBufferGeometry(), FULL_SHADOWS = typeof location !== 'undefined' && location.search.includes('crowdshadow=full'), KEEP_OLD = typeof location !== 'undefined' && location.search.includes('crowdkeep=1');
@@ -131,6 +135,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
     if (ACT[act]) return ACT[act];
   }
   if (s === 'hail' && !moving) return { crowd: 'hail', near: 'hail_cab' };
+  if (a.umbrella && a.speed < 2.4) return { crowd: moving ? 'walk_umb' : 'idle_umb', near: 'umbrella' };
   if (s === 'drunk' && moving) return { crowd: 'walk_drunk', near: '' };
   if (/^watch/.test(s) || /monte/.test(s)) return { crowd: 'watch', near: 'watch' };
   if (moving && a.speed < 2.0 && a.carry) {
@@ -385,6 +390,13 @@ export class CrowdRenderer {
   private poolWait = false;
   private poolIdx = new Map<number, number>();
   private materialBaked: THREE.MeshStandardNodeMaterial | null = null;
+  /** open umbrellas in the batch, by cloth; where each template's fist is in each frame of its umbrella clips; the atlas's one frame at rest */
+  private umbrellas: number[] = []; private grips = new Map<number, { f0: number; xyz: Float32Array }>(); private restFrame = -1;
+  private umbrellaAt(id: number, x: number, y: number, z: number) { const s = this.umbrellas; if (s.length) this.batch!.push(s[hash2(id, 0x0b) % s.length], x, y, z, (hash2(id, 7) % 628) / 100, this.restFrame, this.restFrame, 0, 1); }
+  private umbrellaOf(a: AgentView, T: Template, f0: number, f1: number, t: number) {
+    const g = this.grips.get(T.index); if (!g) return; const at = (f: number, c: number) => g.xyz[(T.frameBase + f - g.f0) * 3 + c], m = (c: number) => at(f0, c) + (at(f1, c) - at(f0, c)) * t, w = a.yaw + this.yawOff, s = Math.sin(w), k = Math.cos(w), x = m(0), z = m(2);
+    this.umbrellaAt(a.id, a.x + x * k + z * s, a.y + m(1), a.z + z * k - x * s);
+  }
   /** draw the baked mid bodies (off: the old ones, same people and places: boards) */
   bakedOn = true;
   /** holds every walk cycle where it is (boards: the same frame twice) */
@@ -405,7 +417,7 @@ export class CrowdRenderer {
       this.planArch = []; this.planCache.clear();
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! });
-      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); this.batch = new CrowdBatch(this.max, 3 + sum('verts'), 3 + sum('tris') * 3, crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); this.object.add(this.batch); shadowWarm(this.batch); }
+      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); const U = [1, 2, 3, 4].map(umbrellaMesh); this.batch = new CrowdBatch(this.max, 3 + sum('verts') + U.reduce((t, u) => t + u.pos.length / 3, 0), 3 + sum('tris') * 3 + U.reduce((t, u) => t + u.idx.length, 0), crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); const ids = U.map((u) => this.batch!.addShape(u, 0)); this.umbrellas = CLOTHS.map((c) => ids[c - 1]); this.restFrame = this.atlasFrames++; { const e = new Float32Array(NB * 12); for (let j = 0; j < NB; j++) e[j * 12] = e[j * 12 + 5] = e[j * 12 + 10] = 1; this.writeAtlas(e, this.restFrame, 1); } this.object.add(this.batch); shadowWarm(this.batch); }
       // everyone's shadow comes from a few simple bodies on the engine's shadow-only layer: a sixth of the triangles, six draws a pass
       if (this.batch && pool.shadows.length && !FULL_SHADOWS) {
         const people = peopleTexture(this.max), S = pool.shadows, b = (this.shadowBatch = new CrowdBatch(this.max, 3 + S.reduce((t, s) => t + s.body.verts, 0), 3 + S.reduce((t, s) => t + s.body.tris * 3, 0), crowdMaterial(this.atlas, { people, shadow: true }), people));
@@ -534,6 +546,11 @@ export class CrowdRenderer {
     // a 9-30 px figure's shadow isn't worth a cascade pass. ?farshadow keeps them
     for (let k = 1; k < lods.length; k++) lods[k].mesh.castShadow = typeof location !== 'undefined' && location.search.includes('farshadow');
     if (!sp.bare) for (const l of lods) { this.object.add(l.mesh); shadowWarm(l.mesh); }
+    if (this.batch || this.poolIdx.size) {
+      // the fist in the umbrella clips, frame by frame (character space)
+      let o = 0, f0 = -1, n = 0; for (const c of r.baked.clips) { if (/_umb$/.test(c.name)) { if (f0 < 0) f0 = o; n = o + c.frames - f0; } o += c.frames; }
+      if (f0 >= 0) { const xyz = new Float32Array(n * 3), D = r.baked.data, h = CROWD_INDEX[JI.hand_r] * 12, [gx, gy, gz] = r.grip; for (let k = 0; k < n; k++) for (let c = 0; c < 3; c++) { const q = (f0 + k) * NB * 12 + h + c * 4; xyz[k * 3 + c] = D[q] * gx + D[q + 1] * gy + D[q + 2] * gz + D[q + 3]; } this.grips.set(sp.i, { f0: frameBase + f0, xyz }); }
+    }
     const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
     const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
     const T: Template = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
@@ -915,7 +932,7 @@ export class CrowdRenderer {
           // the head turns to whoever the sim says (not lying down, falling or getting up)
           const facing = a.yaw + this.yawOff, g0 = st.gaze ?? 0, g1 = (st.gaze = gazeStep(g0, (st.oneShot && this.clock < st.oneShot.until) || /^down|get_?up|dead/i.test(a.state) || a.pose === 'lie' ? null : gazeAngle(a.x, a.z, facing, a.lookX, a.lookZ), dt));
           if (g1) st.near.lookAt(GAZE.set(a.x + Math.sin(facing + g1) * 4, a.y + T.height * 0.93, a.z + Math.cos(facing + g1) * 4)); else if (g0) st.near.lookAt(null);
-          if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; }
+          if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; if (a.umbrella && st.nearAction === 'umbrella' && this.batch) { const h = st.near.jointWorld('hand_r'), m = st.near.jointWorld('middle_01_r'); this.umbrellaAt(a.id, h.x * 0.35 + m.x * 0.65, h.y * 0.35 + m.y * 0.65, h.z * 0.35 + m.z * 0.65); } }
           st.near.object.visible = visible;
           near++; if (visible) shown++;
           continue;
@@ -938,7 +955,7 @@ export class CrowdRenderer {
       const off = TD.clipOff[cD];
       const fp = cc.loop ? st.phase * cc.frames : Math.min(st.phase, 1) * (cc.frames - 1), f0 = Math.floor(fp) % cc.frames, f1 = cc.loop ? (f0 + 1) % cc.frames : Math.min(f0 + 1, cc.frames - 1);
       if (inBatch) {
-        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped ? 1 + EMPTY_HANDS : 1)) { mid++; if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
+        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped ? 1 + EMPTY_HANDS : 1)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
         continue;
       }
       let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];

@@ -345,3 +345,8 @@ The probe now also takes the picture without the crowd and lists whoever shows w
 21 baked people who look like their work and are used for that archetype only (`job` in pool.json): a shoeshine man of 68 in waistcoat and rolled sleeves, two news vendors, two cart vendors, flower seller, grocer, peddler, card dealer, two shills, a lookout, five beat cops, four handcart porters. Other archetypes of a family wear its usual job (police: beat cop, workers: handcart porter, vendors: cart vendor). They have no template body either; the generated bodies of those families go from 16 to 6 on High. 85 candidates baked, all looked at. Left out: jackets with ragged hems, a miniskirt, traffic agents (the bake gives them street clothes, no uniform).
 
 **For characters:** the police shirts poke through the belt in small points (all nine); cart vendors wear white peaked caps, the text says paper caps.
+
+## Umbrellas, and hands that reach the mouth (2026-12-24, built, not yet seen in the game)
+
+- **Umbrellas** (`umbrella.ts`, sim `PedView.umbrella`): one shape of about 130 triangles in four cloths in the crowd's batch, stood upright at the holder's fist, mid ring and near ring. No new objects or material; at most four more draw commands on WebGPU. Two short clips for everyone (`walk_umb`, `idle_umb`). Probe: `--umbrellas`.
+- **Fault found on the way:** smoking, eating and drinking never reached the mouth. The relaxed arm changed on 26 November and these clips add their angles to it: the right hand stood at the left shoulder, or behind the back. Now whole poses solved for where the fist goes (`tools/characters/armpose.ts`), with a test (`tests/crowd-hands.test.ts`). Clips not checked: `light_up`, `fan_heat`, phone, vendor work.
