@@ -24,7 +24,7 @@ export function frame(k: Kit, L: number, roof: number, y0: number, y1: number, f
 }
 const fit = (t: string, h: number, room: number) => Math.min(1, room / strokeWidth(t, h));
 /** a word: painted metal letters with the tube along their middle */
-export function word(k: Kit, t: string, s: number, y: number, h: number, room: number, body: V3, tube: V3, pen: number, lod: Lod) { const z = fit(t, h, room); paint(body, 1); say(k, R, t, s, y, 0.03, h, h * pen, z); paint(tube, 1); say(k, 'globe', t, s, y, 0.09, h, h * pen * (lod === 2 ? 0.75 : 0.42), z); }
+export function word(k: Kit, t: string, s: number, y: number, h: number, room: number, body: V3, tube: V3, pen: number, lod: Lod, mark?: P2) { const z = fit(t, h, room); paint(body, 1); say(k, R, t, s, y, 0.03, h, h * pen, z); paint(tube, 1); say(k, 'globe', t, s, y, 0.09, h, h * pen * (lod === 2 ? 0.75 : 0.42), z, mark); }
 
 function nerves(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   begin(k, lod, t, 1932); const { fr, L } = t.frameFor(...NERVES, oy); k.f = fr; const y0 = 11.2, y1 = 25.5, c = 5.1; frame(k, L, 8.2, y0, y1, [0.055, 0.03, 0.022], lod);
