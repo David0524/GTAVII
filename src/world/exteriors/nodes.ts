@@ -435,7 +435,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // instancing multiplies a per-instance `flash` (the alarm box during a call) into the glow; 1 when absent
     const g = new THREE.MeshStandardNodeMaterial({ side });
     const flash: N = ctx.flash ?? float(1);
-    g.colorNode = vc.mul(0.6); g.roughnessNode = K(def.roughness ?? 0.15); g.metalnessNode = float(0);
+    g.colorNode = vc.mul(0.6); g.metalnessNode = float(0);
+    g.roughnessNode = mix(K(def.roughness ?? 0.15), float(0.9), step(normalWorld.y, -0.7)); // a lit panel facing down (a marquee's underside) is dusty painted metal: as glass it mirrored a white glare at noon
     // sign bulbs that chase: uv.y over 1000 marks a bulb, uv.x is its place in the row; every fourth is bright and the wave steps along
     // (the rest of the globes keep uv in metres, far below the mark, and burn steadily)
     const step4: N = fract(floor(uv().x.add(0.5)).mul(0.25).sub(floor(T.time.mul(5)).mul(0.25))), chase: N = mix(float(1), mix(float(0.5), float(1.35), step(0.7, step4)), step(1000, uv().y).mul(step(uv().y, 2000)));

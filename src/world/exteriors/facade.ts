@@ -47,6 +47,10 @@ export interface FaceSpec {
   quiet?: [number, number];
   /** shop storey: one tenant along the whole face (a SHOP_KIND_ID): every bay shows its rooms, not a street of small shops */
   trade?: number;
+  /** shop storey: one store holds the whole front; every window without a door of its own shows this kind (SHOP_KIND_ID) */
+  shopKind?: number;
+  /** shop storey: these bays (by index) are freight entrances, level with the sidewalk: steel doors, no glass, no shop sign or awning */
+  freight?: number[];
   /** mansard hips at the start / end corner (street corner) */
   hipA?: boolean; hipB?: boolean;
   /** party walls: exposed from this height (the neighbour's roof) */
@@ -107,7 +111,10 @@ export interface BuildingSpec {
   mass?: MassSpec;
   /** a landmark front the grammar can't say: its own builder draws everything, with the kit's walls, openings and glass (FacadeTools).
    *  `faces` still lists the street walls: the shell's cut and its distance box come from them */
-  build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => void;
+  build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, distant?: boolean) => void;
+  /** a landmark seen across the city: `build` also has a very light version (its last argument) that stands at any distance, wherever the building
+   *  itself is not drawn; the plain far shell inside its outline is cut */
+  distant?: boolean;
   /** its stand-in for the far shadow cascades ('shadow' buffer, with opts.shadowProxy): behind the deepest lit surface, closed at the corners,
    *  the true outline at the cornices. The roof and the back are the shell's, which goes on casting */
   proxy?: (k: Kit, oy: number, t: FacadeTools) => void;
@@ -469,6 +476,25 @@ const CARDS_BY_KIND: Record<number, number[]> = { 1: [8, 0], 2: [5, 0], 3: [4, 5
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
 let ENAMELS: [number, number, number][] | null = null; // the building's `enamels`, likewise
 let QUIET: [number, number] | null = null; // the face's `quiet` stretch, while its shop storey is built
+let FREIGHT: number[] = []; // the face's `freight` bays, while its shop storey is built
+/** a freight entrance from pier to pier: a roll-down door or a pair of steel leaves 22 cm deep, iron guards on the corners the trucks and racks
+ *  scrape, a worn steel sill level with the sidewalk */
+function freightBay(k: Kit, a: number, b: number, h: number, i: number, pierMat: MatKey) {
+  const D = -0.22, top = h - 1.0, roll = i % 2 === 0, m0 = (a + b) / 2;
+  // the front stands on its building's mean ground; a rack needs the door on the pavement in front of it, up or down the slope
+  const y0 = terrainLoaded() ? Math.max(-1.6, Math.min(1.2, heightAt(k.f.ox + k.f.tx * m0 + k.f.nx * 0.4, k.f.oz + k.f.tz * m0 + k.f.nz * 0.4) + 0.15 - k.f.oy)) : 0, F = Math.min(-0.5, y0 - 0.5);
+  if (LOD === 2) { k.col = [2.4, 2.4, 2.3]; k.grime = 0.8; k.wall('iron', a, b, F, top, 0.02); k.col = null; return; } // (Low and the far version never load the gate's slats)
+  k.poly(pierMat, [[a, F, 0], [a, F, D], [a, top, D], [a, top, 0]], [1, 0, 0], 0.5); k.poly(pierMat, [[b, F, D], [b, F, 0], [b, top, 0], [b, top, D]], [-1, 0, 0], 0.5); k.poly(pierMat, [[a, top, 0], [a, top, D], [b, top, D], [b, top, 0]], [0, -1, 0], 0.35);
+  k.grime = 0.55; k.box('iron', a, b, F, y0 + 0.012, D - 0.02, 0.03, ['back', 'bottom', 'left', 'right']);
+  if (roll) { k.grime = 0.8; k.wall('gate', a, b, y0, top, D); k.grime = 0.6; k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.box('iron', a, b, y0 + 0.012, y0 + 0.13, D, D + 0.05, ['back']); for (const [p, q] of [[a, a + 0.07], [b - 0.07, b]]) k.box('iron', p, q, y0, top - 0.34, D, D + 0.08, ['back']); }
+  else { // two steel leaves, dented panels, strap hinges and a kick plate
+    const C: [number, number, number][] = [[0.075, 0.095, 0.085], [0.12, 0.045, 0.035], [0.13, 0.135, 0.14]], m = (a + b) / 2, lh = Math.min(top - 0.3, y0 + 3.0); k.col = C[(i + Math.round(h * 10)) % 3]; k.grime = 0.85; k.wall('paint', a, b, y0, top, D, [0.6, 0.6, 0.95, 0.95]);
+    for (const [p, q] of [[a + 0.06, m - 0.015], [m + 0.015, b - 0.06]]) { k.grime = 0.9; k.box('paint', p, q, y0 + 0.05, lh, D, D + 0.05, ['back'], 1, 0.6); k.box('paint', p + 0.14, q - 0.14, y0 + (lh - y0) * 0.55, lh - 0.16, D + 0.05, D + 0.07, ['back'], 0.9, 0.75); }
+    k.col = null; k.grime = 0.6; k.box('iron', a + 0.06, b - 0.06, y0 + 0.05, y0 + 0.36, D + 0.05, D + 0.06, ['back']); k.box('iron', a, b, lh, lh + 0.1, D, D + 0.09, ['back']); k.bar('iron', [m - 0.09, y0 + 1.0, D + 0.11], [m - 0.09, y0 + 1.35, D + 0.11], 0.03); k.bar('iron', [m + 0.09, y0 + 1.0, D + 0.11], [m + 0.09, y0 + 1.35, D + 0.11], 0.03);
+  }
+  k.grime = 0.7; for (const [p, q] of [[a - 0.12, a + 0.012], [b - 0.012, b + 0.12]]) k.box('iron', p, q, y0, y0 + 1.25, 0.1, 0.135, ['back', 'bottom']); // corner guards
+  k.grime = 0.6;
+}
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0, floors: (number | null)[] | null = null) {
   const pier = 0.55, glassD = -0.35;
   const edges = bays, tint0 = k.tint, shop = (i: number) => { if (ENAMELS) k.tint = { ...tint0, shopfront: ENAMELS[Math.floor((i + phase) / 2) % ENAMELS.length] }; };
@@ -478,6 +504,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.grime = 0.7; k.box(pierMat, s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.92, 0.68); // painted-over piers, dirtiest at kick height
     if (i + 1 >= edges.length) break;
     const a = s + pier / 2, b = edges[i + 1] - pier / 2;
+    if (FREIGHT.includes(i)) { freightBay(k, a, b, h, i, pierMat); continue; }
     // a painted fascia board over most bays (sign-writer's enamel: fascia atlas, 8 boards; every tier, it reads far)
     const fk = entries?.[i]?.kindId ?? 0, fRows = fk ? FASCIA_BY_KIND[fk] ?? [] : [0, 2, 3, 4, 5, 6, 7]; // (row 1, Chock Full o' Nerves, hangs once on the block: CHAIN)
     const board = entries?.[i]?.board;
@@ -682,6 +709,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   clearGlass?: boolean;
   /** also emit the 'shadow' proxy buffer (opt-in: draw it shadow-only, and stop the detailed meshes casting) */
   shadowProxy?: boolean;
+  /** the landmark's version for any distance (BuildingSpec.distant) */
+  distant?: boolean;
   /** also emit 'relief': the wall planes round every opening, as a caster for the nearest fronts */
   relief?: boolean;
 } = {}): BuildResult {
@@ -691,7 +720,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); if (opts.shadowProxy) massShadow(k, spec, oy); return { kit: k, holes: 0 }; }
-  if (spec.build) { spec.build(k, oy, LOD, TOOLS); k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
+  if (spec.build) { spec.build(k, oy, LOD, TOOLS, opts.distant); k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);
@@ -793,11 +822,11 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           // a door from the spec (the interiors index's street door), clear of the piers
           const D = ents0?.[b] ? null : face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1]), dl = edgesS[b] + 0.32 + (D?.w ?? 0) / 2, dr = edgesS[b + 1] - 0.32 - (D?.w ?? 0) / 2;
           const door = D && dl <= dr ? { s: Math.min(dr, Math.max(dl, D.s)), w: D.w, h: 2.25 } : null;
-          const known = ents0?.[b]?.kindId ?? face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1])?.kindId ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
+          const known = ents0?.[b]?.kindId ?? face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1])?.kindId ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
           const kindId = face.trade ?? (known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind)); prevKind = kindId;
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
-        QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null;
+        QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? [];
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.275, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.275, L, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]);
@@ -817,7 +846,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       }
       topHoles = hs;
       LOD = faceLod === 1 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > FLUSH_Y ? 2 : faceLod;
-      const WM: MatKey = f.mat ?? 'brick'; WALL = WM; HIGH = LOD < 2 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > HIGH_Y;
+      const WM: MatKey = f.mat ?? 'brick'; WALL = WM; HIGH = LOD < 2 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > HIGH_Y; RELIEF = !!opts.relief && (spec.base ?? 0) + (spec.lift ?? 0) + y0 < 16; // (higher up a reveal's own shadow is under a pixel or two from the street)
       const dress = (): WinDress => ({ lit: rand() < (spec.lit?.[fi] ?? 0.21), seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.26, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0, floor: fi });
       // oriel bays: their openings move out onto the oriel's front; the main wall behind is solid
       const orielBays = f.oriel ? (face.oriels ?? []).filter((b) => b < n) : [];
@@ -1050,7 +1079,7 @@ export function heroSignSlots(spec: BuildingSpec, oy: number) {
     const { fr, L } = frameFor(face, oy), e = shopEdges(face, L);
     for (let i = 0; i + 1 < e.length; i++) {
       const s = (e[i] + e[i + 1]) / 2, bw = e[i + 1] - e[i], d = 0.17;
-      if (bw < 2) continue; // a stair door, not a shop
+      if (bw < 2 || face.freight?.includes(i)) continue; // a stair or freight door, not a shop
       out.push({ x: fr.ox + fr.tx * s + fr.nx * d, y: oy + shop.h - 0.54, z: fr.oz + fr.tz * s + fr.nz * d, yaw: Math.atan2(fr.nx, fr.nz), width: bw - 0.55 - 0.1, height: 0.8, face: fi });
     }
   });

@@ -152,7 +152,7 @@ export function campanileTop(k: Kit, ring: P2[], y: number, oy: number, lod: 0 |
 
 /** a clock four storeys tall, plain-faced (content/brands.json: "the clock faces plain"). The hands tell the game's time: every vertex sits on
  *  the pivot, uv = its offset from there at twelve o'clock (across, along), red = 1 for the hour hand (nodes.ts 'clockhand') */
-function clock(k: Kit, s: number, y: number, r: number, lod: 0 | 1 | 2) {
+export function clock(k: Kit, s: number, y: number, r: number, lod: 0 | 1 | 2) {
   const n = lod === 2 ? 20 : 40, ring = (q: number, d: number): [number, number, number][] => Array.from({ length: n + 1 }, (_, i) => [s + Math.cos((i / n) * Math.PI * 2) * q, y + Math.sin((i / n) * Math.PI * 2) * q, d]);
   k.grime = 0.8; k.strip('stone', ring(r + 0.55, 0.5), ring(r, 0.6)); k.strip('stone', ring(r + 0.55, 0.0), ring(r + 0.55, 0.5));
   k.rgb = [0, 1, 0]; k.uvMap = () => [0, 0]; k.strip('clockhand', ring(r, 0.5), ring(0.05, 0.5)); k.rgb = null; k.uvMap = null; k.col = [0.03, 0.03, 0.032]; k.grime = 1;
