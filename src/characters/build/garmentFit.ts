@@ -258,7 +258,7 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
   } }
   if (g.hung) {
     // the kits are cut with straight trousers; a wider leg opens from the knee to the hem (the reach of LEG and the cut above)
-    const open = ((style.flare ?? 0.003) - 0.003) * 0.68;
+    const open = ((style.flare ?? 0.003) - 0.003 + (style.legEase ?? 0)) * 0.68;
     if (open > 1e-4 && !style.skirt) for (const [calf, foot] of [[JI.calf_l, JI.foot_l], [JI.calf_r, JI.foot_r]]) {
       const J = body.joints, k = [J[calf * 3], J[calf * 3 + 1], J[calf * 3 + 2]], ax = norm([J[foot * 3] - k[0], J[foot * 3 + 1] - k[1], J[foot * 3 + 2] - k[2]]), len = Math.hypot(J[foot * 3] - k[0], J[foot * 3 + 1] - k[1], J[foot * 3 + 2] - k[2]);
       for (let v = 0; v < n; v++) {

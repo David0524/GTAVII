@@ -125,6 +125,14 @@ function carryWeight(locals: Record<string, number>, weight: number, male: boole
   add('stomach/stomach-tone-incr', male ? -0.7 : -0.4); add('measure/measure-waist-circ-incr', male ? 0.3 : 0.15); add('torso/torso-scale-depth-incr', male ? 0.25 : 0.1);
   if (male) { add('measure/measure-hips-circ-incr', -0.35); add('buttocks/buttocks-volume-incr', -0.3); }
 }
+const OLD_SIZES = typeof location !== 'undefined' && location.search.includes('oldsizes');
+/** what brings the average person to the survey's (a little on its slim side: it measured soldiers): [target, men, women] */
+const TO_SURVEY: [string, number, number][] = [
+  ['measure/measure-neck-circ-incr', 0.4, 0.5], ['neck/neck-scale-horiz-incr', 0.5, 0.45], ['neck/neck-scale-depth-incr', 0.5, 0.45], ['measure/measure-shoulder-dist-incr', 0.6, 0.7],
+  ['armslegs/lr-upperarm-shoulder-muscle-incr', 0.45, 0.5], ['torso/torso-scale-depth-incr', 0.3, 0.25], ['armslegs/lr-foot-scale-incr', 0.1, 0.42], ['armslegs/lr-hand-scale-incr', 0, 0.3],
+];
+/** the generated head against the body (the cast's and the pool's heads are sized where they are fitted) */
+const HEAD_TO_SURVEY: [number, number] = [1.04, 1.08];
 /** seeds that still read young after the limits: never built, wherever a seed comes from (oversight, the adults gallery) */
 /** nobody is built shorter (oversight on board 177: a small figure in a big coat can read as young from afar) */
 export const MIN_STATURE = 1.52;
@@ -195,6 +203,9 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
     locals['torso/torso-muscle-pectoral-incr'] = -Math.max(0, 0.4 - muscle * 0.3);
   }
   if (opts.sex === undefined) adultHead(macro, locals);
+  // MakeHuman's people against a body survey (ANSUR II, 6,068 adults; tools/characters/proportions.ts): on average the neck was 1.8 (men) and 2.6 (women)
+  // standard deviations too thin, the shoulders 1.6 and 2.1 too narrow, women's feet 3 too short, heads 4 and 7 % too small. ?oldsizes
+  if (!OLD_SIZES) for (const [k, m, w] of TO_SURVEY) locals[k] = Math.max(-1, Math.min(1, (locals[k] ?? 0) + (male ? m : w)));
   // street people only (the cast's bodies are approved as they are: they pass a sex)
   if (opts.sex === undefined && !OLD_HEAVY) carryWeight(locals, weight, male);
   if (clampAge > 55) { locals['head/head-age-incr'] = (clampAge - 55) / 35 * 0.8; locals['neck/neck-double-incr'] = weight > 0.55 ? r.body.range(0, 0.5) : 0; }
@@ -251,7 +262,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
     facialHair = r.hair.weighted<FacialHair>([['none', 40], ['moustache', 18 * p], ['moustacheSideburns', 12 * p], ['sideburns', 18 * p], ['horseshoe', 4 * p], ['beard', 5 * p], ['goatee', 2 * p], ['stubble', 10]]);
   }
   const out: Appearance = {
-    seed, sex, age: clampAge, body: { macro, locals }, stature, skin, hair, facialHair,
+    seed, sex, age: clampAge, body: { macro, locals, ...(opts.sex === undefined && !OLD_SIZES ? { headOwn: HEAD_TO_SURVEY[male ? 0 : 1] } : {}) }, stature, skin, hair, facialHair,
     facialHairColor: mix(hair.color, '#2a1e16', 0.15), eyeColor: r.face.weighted(bg.eyes),
     slump: Math.min(1, Math.max(0, (clampAge - 50) / 40 + r.body.normal(0, 0.12))),
     gait: { stride: r.body.normal(1, 0.06, 0.85, 1.15) * (clampAge > 65 ? 0.85 : 1), swing: r.body.normal(1, 0.2, 0.5, 1.5), bounce: r.body.normal(1, 0.2, 0.6, 1.4), speed: r.body.normal(1, 0.08, 0.75, 1.2) * (clampAge > 65 ? 0.8 : 1) },

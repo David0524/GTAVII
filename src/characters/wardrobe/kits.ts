@@ -64,7 +64,7 @@ export function hungKit(o: Outfit, sex: number): KitChoice | null {
 }
 /** knits and tops cut close stay on their own kits; blouses, day dresses and plain dresses are draped (tools/characters/drape/women.py) */
 function hungWomen(o: Outfit): KitChoice | null {
-  const kit = (id: string, skirt = 1): KitChoice => ({ id, keep: [], style: skirt ? { skirt } : { flare: Math.max(0.012, o.bottom.flare) } }); // (slacks open to the hem as the outfit says, and clear the instep)
+  const kit = (id: string, skirt = 1): KitChoice => ({ id, keep: [], style: skirt ? { skirt } : { flare: o.bottom.flare, legEase: 0.009 } }); // (slacks open to the hem as the outfit says, and a finger more: they clear the instep)
   // ?hungw=<kit>: every woman in it (fit on many builds)
   const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hungw') : null; if (want) return kit(want, /slacks/.test(want) ? 0 : 1);
   const outer = o.outer?.kind, legs = o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans', skirted = o.dress || o.bottom.kind === 'skirt';
