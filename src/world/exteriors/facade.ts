@@ -508,10 +508,21 @@ function freightBay(k: Kit, a: number, b: number, h: number, i: number, pierMat:
   k.poly(pierMat, [[a, F, 0], [a, F, D], [a, top, D], [a, top, 0]], [1, 0, 0], 0.5); k.poly(pierMat, [[b, F, D], [b, F, 0], [b, top, 0], [b, top, D]], [-1, 0, 0], 0.5); k.poly(pierMat, [[a, top, 0], [a, top, D], [b, top, D], [b, top, 0]], [0, -1, 0], 0.35);
   k.grime = 0.55; k.col = [0.13, 0.12, 0.11]; k.box('roofkit', a, b, F, y0 + 0.012, D - 0.02, 0.03, ['back', 'bottom', 'left', 'right']); k.col = null; // (plain: the iron set's flakes stretched into bright slivers along the sill)
   if (OPEN.includes(i)) { // open for the racks: a bare hall 2 m deep, whitewash gone gray, a concrete floor, the freight elevator's gate shut at the back; a tube light, unlit by day's measure
-    const B = -2.05, E = D + 0.012; k.col = [0.42, 0.42, 0.4]; k.poly('roofkit', [[a, y0, E], [a, y0, B], [a, top, B], [a, top, E]], [1, 0, 0], [0.5, 0.16, 0.12, 0.36]); k.poly('roofkit', [[b, y0, B], [b, y0, E], [b, top, E], [b, top, B]], [-1, 0, 0], [0.16, 0.5, 0.36, 0.12]);
-    k.poly('roofkit', [[a, top, E], [a, top, B], [b, top, B], [b, top, E]], [0, -1, 0], [0.22, 0.08, 0.08, 0.22]); k.col = null; const lie = (q: number) => (terrainLoaded() ? Math.max(y0 - 0.12, Math.min(y0 + 0.12, heightAt(k.f.ox + k.f.tx * q + k.f.nx * 0.2, k.f.oz + k.f.tz * q + k.f.nz * 0.2) + 0.15 - k.f.oy)) : y0) + 0.014, ya = lie(a), yb = lie(b);
-    k.poly('stone', [[a, ya, B], [a, ya, E + 0.24], [b, yb, E + 0.24], [b, yb, B]], [0, 1, 0], [0.18, 0.55, 0.55, 0.18]); // the floor lies with the sidewalk across the door, or its uphill end comes in as a wedge
-    k.col = [0.2, 0.2, 0.19]; k.wall('roofkit', a - 0.02, b + 0.02, y0 - 0.02, top + 0.02, B + 0.01, [0.2, 0.2, 0.12, 0.12]); k.col = [0.12, 0.12, 0.12]; const c = m0, q = Math.min(0.95, (b - a) / 2 - 0.2); k.wall('roofkit', c - q, c + q, y0, y0 + 2.4, B + 0.02, [0.35, 0.35, 0.3, 0.3]); k.col = [0.9, 0.95, 0.9]; k.box('roofkit', c - 0.6, c + 0.6, top - 0.2, top - 0.14, -1.3, -1.22, [], 0.9, 0.9); k.col = null; k.grime = 0.6;
+    const B = -2.05, E = D + 0.012, W0: [number, number, number] = [0.5, 0.49, 0.45]; k.col = W0; k.poly('roofkit', [[a, y0, E], [a, y0, B], [a, top, B], [a, top, E]], [1, 0, 0], [0.8, 0.5, 0.42, 0.72]); k.poly('roofkit', [[b, y0, B], [b, y0, E], [b, top, E], [b, top, B]], [-1, 0, 0], [0.5, 0.8, 0.72, 0.42]);
+    k.poly('roofkit', [[a, top, E], [a, top, B], [b, top, B], [b, top, E]], [0, -1, 0], [0.6, 0.4, 0.4, 0.6]); k.col = null; const lie = (q: number) => (terrainLoaded() ? Math.max(y0 - 0.12, Math.min(y0 + 0.12, heightAt(k.f.ox + k.f.tx * q + k.f.nx * 0.2, k.f.oz + k.f.tz * q + k.f.nz * 0.2) + 0.15 - k.f.oy)) : y0) + 0.014, ya = lie(a), yb = lie(b);
+    k.poly('stone', [[a, ya, B], [a, ya, E + 0.24], [b, yb, E + 0.24], [b, yb, B]], [0, 1, 0], [0.5, 0.85, 0.85, 0.5]); // the floor lies with the sidewalk across the door, or its uphill end comes in as a wedge
+    // dado of battleship gray, scraped by racks; the back wall round the elevator
+    k.col = [0.16, 0.17, 0.165]; for (const [x, nx] of [[a + 0.004, 1], [b - 0.004, -1]]) { const P: [number, number, number][] = [[x, y0, E], [x, y0, B], [x, y0 + 1.15, B], [x, y0 + 1.15, E]]; k.poly('roofkit', nx > 0 ? P : P.reverse(), [nx, 0, 0], 0.7); }
+    k.col = W0; k.wall('roofkit', a - 0.02, b + 0.02, y0 - 0.12, top + 0.02, B + 0.01, [0.5, 0.5, 0.4, 0.4]);
+    // the freight elevator: a dark shaft behind a gate of upright wooden slats in a steel frame, halved for lifting
+    const c = m0 - 0.12, q = Math.min(0.95, (b - a) / 2 - 0.35), g1 = y0 + 2.35, zg = B + 0.05; k.col = [0.035, 0.035, 0.038]; k.wall('roofkit', c - q, c + q, y0, g1, B + 0.02);
+    k.col = [0.27, 0.19, 0.11]; const sl = LOD === 0 ? 11 : 8; for (let i2 = 0; i2 < sl; i2++) { const x = c - q + 0.08 + ((2 * q - 0.16) * (i2 + 0.5)) / sl, w = (q / sl) * 0.62; k.wall('roofkit', x - w, x + w, y0 + 0.08, g1 - 0.06, zg, [0.6, 0.6, 0.5, 0.5]); }
+    k.col = [0.11, 0.11, 0.105]; for (const yy of [y0 + 0.05, y0 + 1.12, y0 + 1.22, g1 - 0.08]) k.box('roofkit', c - q, c + q, yy, yy + 0.07, zg, zg + 0.03, ['back'], 0.7, 0.5); for (const x of [c - q, c + q - 0.06]) k.box('roofkit', x, x + 0.06, y0, g1, zg, zg + 0.035, ['back', 'top', 'bottom'], 0.6, 0.6);
+    // a tube under the ceiling and the elevator's bare bulb over the gate
+    k.col = [0.95, 1, 0.94]; k.box('roofkit', m0 - 0.6, m0 + 0.6, top - 0.2, top - 0.14, -1.1, -1.02, [], 1, 1); k.col = [1.5, 1.2, 0.75]; k.box('roofkit', c - 0.045, c + 0.045, g1 + 0.12, g1 + 0.23, zg, zg + 0.09, ['back'], 1, 1);
+    // the platform scale by the other wall: deck, post, round dial
+    { const x = a + 0.42, z = -0.95; k.col = [0.12, 0.15, 0.13]; k.box('roofkit', x - 0.28, x + 0.28, ya, ya + 0.11, z - 0.34, z + 0.34, ['bottom'], 0.8, 0.6); k.box('roofkit', x - 0.05, x + 0.05, ya + 0.11, ya + 1.12, z - 0.34, z - 0.25, ['bottom'], 0.8, 0.7); const R = 0.17, dial = (r: number, d: number) => k.poly('roofkit', Array.from({ length: LOD ? 8 : 14 }, (_, n2): [number, number, number] => { const t = (n2 / (LOD ? 8 : 14)) * Math.PI * 2; return [x + Math.cos(t) * r, ya + 1.26 + Math.sin(t) * r, d]; }), [0, 0, 1], 0.85); dial(R, z - 0.24); k.col = [0.55, 0.54, 0.48]; dial(R * 0.82, z - 0.236); k.col = [0.06, 0.05, 0.05]; k.wall('roofkit', x - 0.008, x + 0.008, ya + 1.25, ya + 1.38, z - 0.232); }
+    k.col = null; k.grime = 0.6;
     // cartons along one wall, waiting for the elevator: out of the way of the racks
     for (const [z0, z1, h0, h1] of [[-1.95, -1.5, 0, 0.42], [-1.45, -1.02, 0, 0.36], [-1.9, -1.52, 0.42, 0.74]]) { const w = 0.46 + h0 * 0.1; k.col = h0 ? [0.31, 0.21, 0.12] : [0.36, 0.25, 0.14]; k.box('roofkit', b - 0.05 - w, b - 0.05, y0 + h0, y0 + h1, z0, z1, ['back', 'right', 'bottom'], 0.7, 0.5); k.col = [0.46, 0.33, 0.17]; k.box('roofkit', b - 0.08 - w * 0.55, b - 0.08 - w * 0.42, y0 + h1 - 0.1, y0 + h1 + 0.003, z0, z1 + 0.003, ['back', 'left', 'right', 'bottom'], 0.7, 0.7); } k.col = null;
     if (roll) { k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.grime = 0.8; k.wall('gate', a, b, top - 0.52, top - 0.33, D + 0.02); for (const [p, r] of [[a, a + 0.07], [b - 0.07, b]]) { k.grime = 0.6; k.box('iron', p, r, y0, top - 0.34, D, D + 0.08, ['back']); } }
@@ -912,11 +923,14 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       for (const h of mainHoles) {
         k.grime = 0.9; opening(k, wide ? { ...h, part: 'pane' } : h, spec.reveal, WM, dress(), y0);
         if (wide) { holes++; continue; }
-        if (f.surround !== false) surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
+        // (high up a pair shares one sill and one lintel: from the street the 40 cm between them can't be told)
+        const twin = HIGH && f.kind === 'paired' && !orielBays.length ? mainHoles.indexOf(h) : -1; if (twin % 2 === 1) { holes++; continue; }
+        const dressed = twin >= 0 && mainHoles[twin + 1] ? { ...h, s1: mainHoles[twin + 1].s1 } : h;
+        if (f.surround !== false) surround(k, dressed, { lintel: 0.28, band: 0.14, proj: 0.035 });
         else if (LOD < 2) {
           // terracotta shafts: no applied surround, but every window keeps a projecting sill (a light top catching the sky
           // over a dark drip shadow) so the window reads as a hole at 100 m+, not a flat stripe
-          k.box(f.trim ?? WM, h.s0 - 0.06, h.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, HIGH ? ['back', 'top', 'left', 'right'] : ['back'], 1.0, 0.35);
+          k.box(f.trim ?? WM, dressed.s0 - 0.06, dressed.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, HIGH ? ['back', 'top', 'left', 'right'] : ['back'], 1.0, 0.35);
         }
         holes++;
       }
@@ -1071,7 +1085,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     k.grime = 1; k.wall('shadow', e, L - e, open.length ? hS : foot, top, d);
     if (open.length) { let s = e; for (const [o0, o1] of open) { k.wall('shadow', s, o0, foot, hS, d); s = o1; } k.wall('shadow', s, L - e, foot, hS, d); }
     if (party) continue;
-    k.box('shadow', 0, L, floorsTop + spec.cornice.h * 0.5, yc, D, spec.cornice.proj, ['left', 'right', 'back']);
+    if (spec.cornice.proj >= 0.25) k.box('shadow', 0, L, floorsTop + spec.cornice.h * 0.5, yc, D, spec.cornice.proj, ['left', 'right', 'back']); // (a coping a hand deep throws no shadow one sees; it was three quarters of a loft's casters)
     if (spec.mansard) k.strip('shadow', [[0, yc, 0], [L, yc, 0]], [[face.hipA ? spec.mansard.inset : 0, yc + spec.mansard.h, -spec.mansard.inset], [face.hipB ? L - spec.mansard.inset : L, yc + spec.mansard.h, -spec.mansard.inset]]);
     if (face.fireEscape) {
       const margin = face.margin ?? 0.8, span = L - margin - (face.marginB ?? margin), n = Math.max(1, Math.round(span / (face.bay ?? 3.7))), bw = span / n, levels: number[] = []; let yy = 0;

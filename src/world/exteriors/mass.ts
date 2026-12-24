@@ -13,9 +13,10 @@ import { letters } from './props';
 type P2 = [number, number];
 export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
-export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** 'deco' walls with relief: the panes lie back between full piers and a band at every floor */ deep?: boolean; /** a cornice this far out (m) in place of the plain parapet */ crown?: number; /** walls that aren't on `fronts` are bare lot-line walls of this brick, with a few windows */ blank?: MatKey; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** the share of lit windows after dark (absent: 0.13, offices 0.2) */ lit?: number; /** blocks another front draws: they only hide the walls against them */ others?: Mass[] }
-
+export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** 'deco' walls with relief: the panes lie back between full piers and a band at every floor */ deep?: boolean; /** a cornice this far out (m) in place of the plain parapet */ crown?: number; /** walls that aren't on `fronts` are bare lot-line walls of this brick, with a few windows */ blank?: MatKey; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** blocks another front draws: they only hide the walls against them */ others?: Mass[]; /** share of lit windows after dark (0.13 if not given; 0.2 for curtain walls); near 0 for a closed building */ lit?: number }
+/** the building in hand's own share of lit windows */
 let LATE: number | undefined;
+
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const area = (r: P2[]) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
 
@@ -172,6 +173,15 @@ export function clock(k: Kit, s: number, y: number, r: number, lod: 0 | 1 | 2) {
   k.lathe('paint', [s, y, 0.5], [0, 0, 1], [[0.3, 0], [0.3, 0.2], [0.05, 0.24]], 10, [false, true]); k.col = null; // the hub
 }
 
+/** does this wall stand on one of the street fronts? */
+const onFront = (S: MassSpec, w: Wall): boolean => { const c: P2 = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; return (S.fronts ?? []).some(([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), s = ((c[0] - p[0]) * (q[0] - p[0]) + (c[1] - p[1]) * (q[1] - p[1])) / l, d = Math.abs((c[0] - p[0]) * (q[1] - p[1]) - (c[1] - p[1]) * (q[0] - p[0])) / l; return d < 0.6 && s > -0.3 && s < l + 0.3; }); };
+/** a bare side wall over the neighbours: brick, a column of windows here and there, soot under the coping, patches of newer brick */
+function blankWall(k: Kit, L: number, from: number, top: number, S: MassSpec, n: number) {
+  const m = S.blank!, h = (q: number) => fract(Math.sin(S.seed * 5.71 + n * 7.7 + q * 3.913) * 43758.5); k.resetState(); k.grime = 0.8; k.wall(m, 0, L, from < 1 ? -3 : from - 0.3, top); k.grime = 0.9; k.box('stone', -0.03, L + 0.03, top, top + 0.5, -0.3, 0.1, ['bottom'], 1, 0.7);
+  if (LOD === 2 || L < 5) return; const cols = Math.floor(L / 9), st = S.storey, y0 = Math.max(from + 1, st * 2);
+  for (let c = 0; c < cols; c++) { if (h(c) < 0.3) continue; const s = ((c + 0.3 + h(c + 20) * 0.4) * L) / cols; for (let i = Math.ceil(y0 / st); (i + 1) * st < top - 1; i++) { const q = h(c * 31 + i), y = i * st + 0.9; if (q < 0.12) { k.grime = 0.6 + q * 3; k.wall(m, s - 0.55, s + 0.55, y, y + 1.7, 0.012); continue; } /* bricked up */ k.rgb = glassRGB(q > 0.86, fract(q * 91), 0.5, q < 0.5 ? 0.8 : 99, 1.7); k.uvMap = (a, b) => [a - s, b - y]; k.wall('glass', s - 0.5, s + 0.5, y, y + 1.7, 0.012); k.rgb = null; k.uvMap = null; k.grime = 0.8; k.box('stone', s - 0.62, s + 0.62, y - 0.14, y, 0, 0.1, ['back', 'bottom'], 1, 0.6); } }
+  for (let i = 0; i < L / 6; i++) { const a = h(50 + i) * (L - 3), b = a + 1.5 + h(70 + i) * 3, len = Math.min(top - from, 4 + h(90 + i) * 12); k.rgb = [0.5 + h(110 + i) * 0.5, b - a, h(i)]; k.uvMap = (s, y) => [(s - a) / (b - a), (top - y) / len]; k.wall('streak', a, Math.min(L, b), top - len, top, 0.02); k.rgb = null; k.uvMap = null; }
+}
 /** on every side of the tower: the clock over the 25th to 27th floors, the arcaded loggia under the shaft's cornice */
 export function loggiaAndClock(k: Kit, L: number, top: number, lod: 0 | 1 | 2) {
   clock(k, L / 2, 104, 4.05, lod);
@@ -182,15 +192,6 @@ export function loggiaAndClock(k: Kit, L: number, top: number, lod: 0 | 1 | 2) {
   k.grime = 0.85; k.box(LIME, -1, L + 1, top - 0.6, top + 0.7, 0, 1.3, ['back'], 1, 0.5);
 }
 
-/** does this wall stand on one of the street fronts? */
-const onFront = (S: MassSpec, w: Wall): boolean => { const c: P2 = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; return (S.fronts ?? []).some(([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), s = ((c[0] - p[0]) * (q[0] - p[0]) + (c[1] - p[1]) * (q[1] - p[1])) / l, d = Math.abs((c[0] - p[0]) * (q[1] - p[1]) - (c[1] - p[1]) * (q[0] - p[0])) / l; return d < 0.6 && s > -0.3 && s < l + 0.3; }); };
-/** a bare side wall over the neighbours: brick, a column of windows here and there, soot under the coping, patches of newer brick */
-function blankWall(k: Kit, L: number, from: number, top: number, S: MassSpec, n: number) {
-  const m = S.blank!, h = (q: number) => fract(Math.sin(S.seed * 5.71 + n * 7.7 + q * 3.913) * 43758.5); k.resetState(); k.grime = 0.8; k.wall(m, 0, L, from < 1 ? -3 : from - 0.3, top); k.grime = 0.9; k.box('stone', -0.03, L + 0.03, top, top + 0.5, -0.3, 0.1, ['bottom'], 1, 0.7);
-  if (LOD === 2 || L < 5) return; const cols = Math.floor(L / 9), st = S.storey, y0 = Math.max(from + 1, st * 2);
-  for (let c = 0; c < cols; c++) { if (h(c) < 0.3) continue; const s = ((c + 0.3 + h(c + 20) * 0.4) * L) / cols; for (let i = Math.ceil(y0 / st); (i + 1) * st < top - 1; i++) { const q = h(c * 31 + i), y = i * st + 0.9; if (q < 0.12) { k.grime = 0.6 + q * 3; k.wall(m, s - 0.55, s + 0.55, y, y + 1.7, 0.012); continue; } /* bricked up */ k.rgb = glassRGB(q > 0.86, fract(q * 91), 0.5, q < 0.5 ? 0.8 : 99, 1.7); k.uvMap = (a, b) => [a - s, b - y]; k.wall('glass', s - 0.5, s + 0.5, y, y + 1.7, 0.012); k.rgb = null; k.uvMap = null; k.grime = 0.8; k.box('stone', s - 0.62, s + 0.62, y - 0.14, y, 0, 0.1, ['back', 'bottom'], 1, 0.6); } }
-  for (let i = 0; i < L / 6; i++) { const a = h(50 + i) * (L - 3), b = a + 1.5 + h(70 + i) * 3, len = Math.min(top - from, 4 + h(90 + i) * 12); k.rgb = [0.5 + h(110 + i) * 0.5, b - a, h(i)]; k.uvMap = (s, y) => [(s - a) / (b - a), (top - y) / len]; k.wall('streak', a, Math.min(L, b), top - len, top, 0.02); k.rgb = null; k.uvMap = null; }
-}
 export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
   const S = spec.mass!; let n = 0; LATE = S.lit;
   k.heightGrime = (y) => (y < 2.4 ? 0.7 + 0.125 * Math.max(0, y) : 1); // the street's splash and hands
