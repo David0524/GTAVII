@@ -8,3 +8,11 @@ test('the stronger source of the hour leads: window by day, lamp at night', () =
 test('no power, no window: dark, and nothing is NaN', () => { const o = lightInVolume(vol(0.5, 0.5, [127, 0, 0, 0, 127, 0]), 9, -9, 0.5, look(0, 0), personLight()); for (const q of [...o.fillUp, ...o.fillDown, ...o.key, ...o.dir]) assert.ok(Number.isFinite(q)); near(o.fillUp[0] + o.key[0], 0); });
 test('light is never made or lost: fill + key / 4 = the probe', () => { const o = lightInVolume(vol(0.4, 0.3, [60, 30, 0, 0, -40, 80, 50, -30]), 0.5, 0.5, 0.5, look(1, 1), personLight()); near((o.fillUp[0] + o.fillDown[0]) / 2 + o.key[0] / 4, 0.7); });
 test('light from the ceiling: tops brighter than undersides', () => { const o = lightInVolume(vol(0.5, 0, [0, 0, 0, 0, 0, 0, 64, 0]), 0.5, 0.5, 0.5, look(1, 1), personLight()); near(o.fillUp[0], 0.75); near(o.fillDown[0], 0.25); });
+test('Low builds a coarse volume for every room, so people there take its light too', async () => {
+  const fs = await import('node:fs'), { decodeIndex } = await import('../src/interiors/indexFormat'), { buildInterior } = await import('../src/interiors/build');
+  const idx = decodeIndex(JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')), () => undefined), b = idx.buildings.find((q) => q.units.some((u) => u.id === 'interior.corwin_lobby'))!, u = b.units.find((q) => q.id === 'interior.corwin_lobby')!;
+  const out = buildInterior({ unit: u, building: b, quality: 'low', ring: null, street: '' }), rooms = out.cells.filter((c) => !c.variant); let bytes = 0;
+  for (const c of rooms) { assert.ok(c.irradiance, c.name); assert.ok(c.irradiance.data.every(Number.isFinite), c.name); bytes += c.irradiance.data.byteLength; }
+  assert.ok(bytes < 100_000, `${bytes} bytes`);
+  const o = lightInVolume(rooms[0].irradiance!, 2.7, 1.6, 6, look(1, 0), personLight()); assert.ok(o.fillUp[0] > 0.02, `lobby at night ${o.fillUp[0]}`);
+});

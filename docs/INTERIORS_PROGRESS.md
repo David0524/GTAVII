@@ -1428,11 +1428,17 @@ lists the room in `src/interiors/roomLight.json`. High and Ultra load it in the 
 - **Bake again after any change to geometry, colors or lamps.** A moved piece changes the hash; the game then warns in the console and
   uses the quick bake. A change of color or lamp alone does not change the hash.
 - Lamp colors are balanced for the room (`balanced()`): half of the bulb's own orange.
+- Rooms are judged in neutral light (`?look=hdr`); nothing corrects for the old film grade any more.
+- Daylight (`runtime/daylight.ts`, one function for the game and the test page): 12 at noon against lamp-lit walls of about 0.4, neutral.
+  Only rooms with traced light get it; the others keep the level their windows were tuned to. `k.fillOf(cell, fill, win)` strengthens one
+  cell's windows, `k.lampDayOf(cell, share)` turns its lamps down by day. Test page: `&noon=` tries another strength.
+- People: `Interiors.lightAt(x, y, z, out)` gives fill from above and below plus a key light with its direction (`runtime/peopleLight.ts`).
+- The shut doors of a floor (three or more) draw as one mesh; a door on the move draws by itself.
 - The whole Corwin takes about 3 minutes on 3 threads. While working: `--draft --only corwin_lobby,floor11_corridor` takes about 45 s and
   leaves every other cell dark, so never commit a draft.
 
 **Plaster.** `Pat.Plain` variant 1 (every `M.plaster*` and the ceiling) and the two-tone `Dado` get trowel waves, hairline cracks, filled
-patches and paint chips at true scale. High and Ultra only, and only in rooms with an atlas for the relief part.
+patches and, up under the ceiling where it is damp, paint chips at true scale. High and Ultra only, and only in rooms with an atlas for the relief part.
 
 **Kit.** `kit/seventies.ts`: cushions, rolled arms, shaded lamps, a rotary pay phone, frames, brass numbers, narrative's papers
 (`paper(k, 'corwin.notice_mail', ...)`). `P.sofa`, `P.armchair`, `wallPayphone` and `Kit.door` use it on Medium and up in every room, with
