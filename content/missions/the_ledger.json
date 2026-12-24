@@ -55,6 +55,10 @@
       "id": "o2b",
       "type": "combat",
       "mode": "firefight",
+      "waves": [
+        2,
+        2
+      ],
       "targets": [
         {
           "archetype": "npc.plainclothes",
