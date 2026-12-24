@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Food (oversight, 24 Dec; plan in narrative/FOOD.md): four side stories, the dish worth crossing town for in each district, the
+people who send the player there, the place to sit, regulars, daily specials and short reviews.
+Writes content/food.json, content/side/<story>.json and content/dialogue/{side_<story>_N,food_tip_*,food_talk_*}.json.
+  build_food.py          build        build_food.py --check  nothing out of date, every line and place in bounds
+The player never has to eat. Prices are estimates unless a source is named."""
+import json, sys
+from pathlib import Path
+C = Path(__file__).resolve().parents[2] / "content"
+T = "char.teddy_arce"
+ART, PEL, NOH, TAK, DUN = "char.artie_quill", "char.franklin_pell", "char.noh_bok_soon", "char.takis_lekas", "char.walter_dunphy"
+MIS, JUN, CAR, ODE, INE = (f"char.{x}" for x in ("mi_sook_baek", "jung_ho_baek", "carmen_arce", "odessa_pruitt", "inez_rivera"))
+CAB, GRO = "npc.cab_driver", "npc.hk_market"
+FILES = {}
+
+
+def talk(sid, ctx, *rows, **extra):
+    lines, n = [], 0
+    for r in rows:
+        if isinstance(r, dict): lines.append(r); continue
+        if len(r) == 4: i, s, e, t = r
+        else: n += 1; i = f"l{n}"; s, e, t = r
+        x = {"id": i, "speaker": s, "emotion": e, "text": t}
+        lines.append(x)
+    FILES[C / "dialogue" / f"{sid}.json"] = {"id": f"dlg.{sid}", "context": ctx, **extra, "lines": lines}
+
+
+def dl(i, text, n, story, place): return {"id": i, "type": "dialogue", "text": text, "script": f"dlg.side_{story}_{n}", "place": place}
+def go(i, text, to, radius=20): return {"id": i, "type": "goto", "text": text, "to": to, "radius": radius}
+
+
+def side(key, title, leads, acts, objectives, start, where, reward, money, mins, rank, twist, mobile, systems, requires=None, checkpoints=()):
+    d = {"id": f"mission.side_{key}", "kind": "side", "title": title, "number": None, "leads": leads, "acts": acts}
+    if leads != ["any"]: d["playAs"] = leads[0]
+    if requires: d["requires"] = requires
+    d.update(objectives=objectives, fail=[], checkpoints=list(checkpoints), rewards={"text": reward, "money": money, "payNote": reward}, where=where,
+             systems=systems, mobile=mobile, rank=rank, slice=False, twist=twist, durationMin=mins, heat=0, discoveryNotify="toast", start=start)
+    FILES[C / "side" / f"{key}.json"] = d
+
+
+# ---------------- 1. The Last Pan Roast (Oyster Room; the real room shut on 31 July 1974 at 4 p.m., "with little notice")
+OY = "interior.grand_central_lower"
+talk("side_last_pan_roast_1", "The Concourse Oyster Room, end of July. Artie Quill wipes an empty counter under a fresh paper sign.",
+     (ART, "flat", "They hung the sign this week. The thirty-first, four o'clock, and that's that."),
+     (ART, "warm", "Thirty-one years. One man, every Wednesday. Pan roast, end stool. Mr. Pell."),
+     (ART, "worried", "He quit coming in March. Didn't say why. I hear he sits in Bryant Park now."),
+     (ART, "low", "Tell him it's the last one. Tell him the stool's still his."))
+talk("side_last_pan_roast_2", "Bryant Park. Franklin Pell on a bench, a tie, polished shoes, a folded newspaper.",
+     (PEL, "wry", "Artie sent you. He would."),
+     (PEL, "plain", "I punched tickets for the railroad for forty years. Then the railroad went broke."),
+     (PEL, "quiet", "I can't pay for a pan roast now. And a man doesn't sit there and order water."),
+     (PEL, "softening", "The last one? …Is my tie straight?"))
+talk("side_last_pan_roast_3", "The Oyster Room. Mr. Pell on the end stool. Artie lights the last burner.",
+     (PEL, "formal", "Artie. What do I owe you?"),
+     (ART, "careful", "What did you pay the first time?"),
+     (PEL, "remembering", "Ninety cents. Nineteen forty-three."),
+     (ART, "firm", "Then it's ninety cents."),
+     (PEL, "quiet", "It's good, Artie."),
+     (ART, "quiet", "It was always good. Eat. Nobody gets up till four."))
+side("last_pan_roast", "The Last Pan Roast", ["any"], [1, 2],
+     [dl("o1", "Talk to Artie, the Oyster Room counter", 1, "last_pan_roast", OY),
+      go("o2", "Find Mr. Pell in Bryant Park", "loc.bryant_park", 25),
+      dl("o3", "Talk to Mr. Pell on his bench", 2, "last_pan_roast", "loc.bryant_park"),
+      go("o4", "Back to the Oyster Room, Grand Central", OY, 12),
+      dl("o5", "See Mr. Pell to his stool", 3, "last_pan_roast", OY)],
+     {"type": "talk", "at": OY, "who": ART}, "The Oyster Room, Grand Central lower level", "A seat at the counter until it closes. No money.", 0, 12, 58,
+     "Mr. Pell didn't stop liking the food. He stopped being able to pay, and was too proud to say so. Artie charges him the 1943 price.",
+     "Walk or drive; nothing to aim at. The date is the only clock.", ["calendar", "dialogue"],
+     {"dateRange": ["1974-07-24", "1974-07-31"], "timeWindow": ["11:00", "16:00"]}, ["o2"])
+
+# ---------------- 2. Buckwheat (Hanyang House; the one that hurts)
+HY = "interior.hanyang_house"
+talk("side_buckwheat_1", "Hanyang House, the kitchen door. Mrs. Noh, flour to the elbows, a pot of broth cooling in ice.",
+     (NOH, "brisk", "You. You walk all over this city. Where is there buckwheat?"),
+     (NOH, "scornful", "Cold noodles need buckwheat. Here they sell me spaghetti."),
+     (NOH, "plain", "My mother made them, in Pyongyang. I left in December, 1950. I said, back in spring."),
+     (NOH, "brisk", "Dark flour. If it's white, it's a lie."))
+talk("side_buckwheat_2", "W 39th St & 9th Ave. A grocer among barrels and sacks.",
+     (GRO, "amused", "Buckwheat? That's kasha. My mother raised six of us on kasha."),
+     (GRO, "doubtful", "For noodles? Cold? In soup? …In this heat, that's not crazy."),
+     (GRO, "warm", "Two pounds, dark. No charge. Tell her my mother came from Minsk. She'll understand."))
+talk("side_buckwheat_3", "Hanyang House. Three bowls with ice in the broth. Mi-sook Baek at the table, Mrs. Noh standing.",
+     (NOH, "firm", "Sit. A little vinegar. Not like that. Like this."),
+     (MIS, "low", "She's been three years in this kitchen. I've never seen her taste her own food."),
+     (NOH, "still", "Yes."),
+     (NOH, "quiet", "No. It was colder there. We ate it in winter, on the warm floor, with the door open."),
+     (MIS, "gentle", "Sit with us, Mrs. Noh."),
+     (NOH, "quiet", "Later. There are four more tables."))
+side("buckwheat", "Buckwheat", ["any"], [1, 2, 3],
+     [dl("o1", "Talk to Mrs. Noh, Hanyang House", 1, "buckwheat", HY),
+      go("o2", "Try the grocer, 39th & Ninth", "W 39th St & 9th Ave"),
+      dl("o3", "Ask the grocer for buckwheat", 2, "buckwheat", "W 39th St & 9th Ave"),
+      {"id": "o4", "type": "deliver", "text": "Flour to Hanyang House, W 32nd St", "item": "item.buckwheat_flour", "to": HY, "radius": 8},
+      dl("o5", "Taste it with Mrs. Noh", 3, "buckwheat", HY)],
+     {"type": "talk", "at": HY, "who": NOH}, "Hanyang House, W 32nd St", "Cold noodles at Hanyang House from now on. No money.", 0, 12, 56,
+     "The noodles come out right and it doesn't help. She was going home in the spring of 1951. Nobody says so.",
+     "No timers; carrying never drops the bag.", ["carrying", "dialogue"], {"timeWindow": ["11:00", "22:00"]}, ["o2"])
+
+# ---------------- 4. The Pot (after the wake in M19)
+talk("side_the_pot_1", "Carmen's kitchen, Penn South. An empty place on the stove.",
+     (CAR, "accusing", "Mijo. My caldero. I took it to the wake and it never came home."),
+     (T, "patient", "It's a pot, Ma."),
+     (CAR, "firm", "It came from Mayagüez on my lap. In an airplane. Find it."))
+talk("side_the_pot_2", "The Corwin lobby. Mrs. Pruitt in her chair, Inez Rivera on the stairs with a bag of piecework.",
+     (ODE, "helpful", "The rice pot? I scrubbed it and gave it to Inez, for her mother's soup."),
+     (T, "alarmed", "You scrubbed it?"),
+     (ODE, "alarmed", "With steel wool, Mr. Arce. Why? What did I do?"),
+     (INE, "wincing", "Mama cried. Then she cooked in it for four days. The whole fourth floor ate."),
+     (INE, "sheepish", "Then Mrs. Baek brought me sewing, and saw it. She asked so nicely."))
+talk("side_the_pot_3", "Seoul Star Imports, the shop door. Behind them a hot plate among the wig stands, and the pot.",
+     (JUN, "amused", "She heard your voice and hid it under a wig."),
+     (MIS, "dignified", "It makes the best crust. Bottom of the rice, hot water on it. That's for family."),
+     (T, "surprised", "My mother calls it pegao. We used to fight over it."),
+     (MIS, "stern", "Fight? You share it."),
+     (JUN, "dry", "We also fight."),
+     (MIS, "sincere", "Take it to her. Tell her I know what I'm giving back."))
+talk("side_the_pot_4", "Carmen's kitchen. The pot back on its burner. She runs a thumb around the inside.",
+     (CAR, "suspicious", "Somebody scrubbed it. And somebody fixed it after. Who?"),
+     (T, "warm", "A lady on Twenty-Ninth. She says the crust is for family. And you share it."),
+     (CAR, "interested", "She said that? Bring her Sunday. With her own spoon."))
+side("the_pot", "The Pot", [T], [2, 3],
+     [dl("o1", "Talk to Ma in her kitchen, Penn South", 1, "the_pot", "interior.carmen_apartment"),
+      go("o1b", "The pot was last at the Corwin, W 31st", "interior.corwin_lobby", 12),
+      dl("o2", "Ask Mrs. Pruitt about the pot", 2, "the_pot", "interior.corwin_lobby"),
+      go("o2b", "The Baeks' shop, W 29th St", "loc.baek_wholesale", 15),
+      dl("o3", "Ask Mrs. Baek about the pot", 3, "the_pot", "loc.baek_wholesale"),
+      {"id": "o4", "type": "deliver", "text": "Take the pot home to Ma, Penn South", "item": "item.rice_pot", "to": "interior.carmen_apartment", "radius": 8},
+      dl("o5", "Give Ma her pot back", 4, "the_pot", "interior.carmen_apartment")],
+     {"type": "talk", "at": "interior.carmen_apartment", "who": CAR}, "Penn South, the Corwin and W 29th St", "A place at Ma's table. No money.", 0, 15, 57,
+     "Three kitchens each did something to the pot. Carmen and Mrs. Baek have never met and prize the same burnt spoonful.",
+     "No timers; carrying never drops the pot.", ["carrying", "dialogue"],
+     {"missionsDone": ["mission.rewiring"], "timeWindow": ["09:00", "19:00"]}, ["o2"])
+
+# ---------------- 6. Night Owl Special (Penny Lantern; the terrible one)
+PL, UP = "W 23rd St & 9th Ave", "W 26th St & 9th Ave"
+talk("side_night_owl_special_1", "The Penny Lantern, past midnight. Takis Lekas at the grill. A cab driver over a gray plate.",
+     (TAK, "weary", "Night owl special, till four. Don't ask what's in it. I stopped asking."),
+     (TAK, "low", "A man comes from the Health Department. Fifty a week, or I go on the list."),
+     (CAB, "dry", "There's a list? I thought this was the list."),
+     (TAK, "tense", "He's always on time. That's him."))
+talk("side_night_owl_special_2", "The Penny Lantern. Walter Dunphy, a clipboard, a hat a size too big.",
+     (DUN, "official", "Evening. What's that color? Is that a color?"),
+     (DUN, "official", "Fifty dollars, and on paper it's the cleanest kitchen in the city."),
+     {"id": "c1", "choices": [{"text": "Ask to see his badge.", "goto": "l_badge"}, {"text": "Offer him the special.", "goto": "l_eat"}]},
+     {"id": "l_badge", "speaker": DUN, "emotion": "caught", "text": "My badge? It's being cleaned. I'll come back.", "goto": "l_end"},
+     {"id": "l_eat", "speaker": DUN, "emotion": "afraid", "text": "You want me to eat that? …I'll come back.", "goto": "l_end"},
+     {"id": "l_end", "speaker": CAB, "emotion": "dry", "text": "What kind of inspector goes home on foot?"})
+talk("side_night_owl_special_3", "W 26th St & 9th Ave. Dunphy under a street light, the hat in his hands.",
+     (DUN, "deflated", "All right. I sold aprons. They let me go in May."),
+     (DUN, "ashamed", "He fed me a whole month on credit. That's how I know about the kitchen."),
+     (DUN, "quiet", "Here's his money. Tell him the eggs are all right. The eggs were always all right."))
+talk("side_night_owl_special_4", "The Penny Lantern. The envelope on the counter.",
+     (TAK, "outraged", "Aprons? I painted the kitchen for that man!"),
+     (CAB, "fond", "It was gray. Now it's a newer gray."),
+     (TAK, "resolved", "Tomorrow I clean the grill."),
+     (CAB, "alarmed", "Don't touch that grill. That's where the flavor is."))
+side("night_owl_special", "Night Owl Special", ["any"], [1, 2, 3],
+     [dl("o1", "Talk to Takis, the Penny Lantern", 1, "night_owl_special", PL),
+      dl("o2", "Meet the inspector, the Penny Lantern", 2, "night_owl_special", PL),
+      {"id": "o3", "type": "follow", "text": "Follow the inspector up Ninth Avenue", "target": DUN, "keepWithinM": 60, "to": UP},
+      dl("o4", "Talk to the inspector, 26th & Ninth", 3, "night_owl_special", UP),
+      go("o5", "Back to the Penny Lantern, 23rd & 9th", PL),
+      dl("o6", "Give Takis his money back", 4, "night_owl_special", PL)],
+     {"type": "talk", "at": PL, "who": TAK}, "The Penny Lantern, W 23rd St & 9th Ave", "Free eggs at the Penny Lantern. The special is also free.", 20, 12, 59,
+     "The inspector is a fake and the food really is that bad. He knows the kitchen because Takis fed him when he was broke.",
+     "A slow follow on foot; losing him only starts it again.", ["follow", "dialogue choice"], {"timeWindow": ["00:00", "05:00"]}, ["o3"])
+
+# ---------------- worth crossing town for: one proud dish per district (id, district, dish, place, where, price, hours, why; tip lines)
+ANY = ["00:00", "24:00"]
+WORTH = [
+ ("perla", "Chelsea", "Ropa vieja with fried rice", "La Perla de Cantón", "W 25th St & 8th Ave", "$1.95", ["11:00", "23:00"],
+  "Havana on the left of the menu, Canton on the right. He cooks both in one pan and won't discuss it.",
+  "npc.garment_cutter", "W 37th St & 7th Ave", "Twenty-Fifth and Eighth. Ropa vieja and fried rice, one plate.", "Is it Cuban or Chinese?", "It's two o'clock and I'm still thinking about it. That's what it is."),
+ ("pretzel", "Madison Square", "The first pretzel of the morning", "Peppy's cart", "W 23rd St & Broadway", "25¢", ["09:00", "10:30"],
+  "Before ten they are still soft. After that they are for the pigeons.",
+  "npc.office_lunch_crowd", "W 34th St & 6th Ave", "You want a pretzel, you go to Madison Square at nine.", "They've got pretzels here.", "Those are doorstops."),
+ ("spinach_pie", "The Fur District", "Spinach pie, Thursdays only", "Kafeneio Kastoria", "W 29th St & 8th Ave", "60¢", ["10:00", "14:00"],
+  "Somebody's mother makes one tray. When it's gone, the men go back to playing cards.",
+  "npc.fur_worker", "W 30th St & 7th Ave", "Thursday. The spinach pie. Be there by noon.", "And Friday?", "Friday you hear about it from the people who came Thursday."),
+ ("cold_noodles", "W 32nd Street", "Cold noodles in iced broth", "Hanyang House", "W 32nd St & Broadway", "$2.25", ["11:30", "22:00"],
+  "Mrs. Noh makes twenty bowls a day in the heat. She counts them.",
+  "npc.importer", "W 29th St & Broadway", "In this heat? Hanyang House. Noodles with ice in the soup.", "Ice. In soup.", "Go once. Then come and apologize to me."),
+ ("pastrami", "The Garment District", "Pastrami on rye, cut by hand", "Zelnick's", "W 38th St & 7th Ave", "$1.85", ["10:00", "20:00"],
+  "No mayonnaise. There is a sign. The sign is polite; the waiter isn't.",
+  "npc.gc_commuter", "E 42nd St & Vanderbilt Ave", "Zelnick's, on Thirty-Eighth. The pastrami. Don't ask for it lean.", "Why, what happens?", "Nothing happens. He just looks at you."),
+ ("coconut_cake", "Herald Square", "Coconut cake at the lunch counter", "Mercy's", "W 34th St & Broadway", "55¢", ["11:00", "17:30"],
+  "Five layers. Shoppers come in for gloves and leave with cake on their gloves.",
+  "npc.penn_south_neighbor", "W 26th St & 8th Ave", "Mercy's has a coconut cake. Right there at the lunch counter.", "I thought you went for shoes.", "I came home with cake. I regret the shoes."),
+ ("sausage", "Ninth Avenue", "Sausage and peppers on a roll", "The pork store", "W 40th St & 9th Ave", "90¢", ["11:00", "16:00"],
+  "He makes the sausage in the back and the argument in the front. Fennel, he says. Always fennel.",
+  "npc.truck_driver", "W 38th St & 9th Ave", "Pork store on Fortieth. Sausage and peppers. Stand up, lean forward.", "Why lean forward?", "You'll know by the second bite."),
+ ("papaya", "The Deuce", "Two franks and a papaya drink", "Mr. Lucky's Lunch", "W 41st St & 8th Ave", "95¢", ANY,
+  "The franks snap. The drink is orange, and nobody has ever asked further.",
+  "npc.arcade_patron", "W 42nd St & 7th Ave", "Two franks and a papaya at Mr. Lucky's. Under a dollar.", "What's papaya?", "It's what you have with the franks."),
+ ("pan_roast", "Grand Central", "Oyster pan roast", "The Concourse Oyster Room", "E 42nd St & Vanderbilt Ave", "$3.50", ["11:00", "16:00"],
+  "Butter, cream, a little chili, toast underneath. Gone after 31 July.",
+  "npc.gc_commuter", "E 42nd St & Vanderbilt Ave", "Downstairs, the end counter. Get the pan roast while there's a downstairs.", "They're closing?", "Everything I like is closing. Eat first."),
+]
+for k, *_x in WORTH:
+    who, at, a, b, c = _x[7:]
+    talk(f"food_tip_{k}", f"{at}. Two people talk about lunch; the player can hear where it is.", (who, "certain", a), (who, "doubtful", b), (who, "certain", c), channel="ambient", priority="ambient")
+TALK = [
+ ("frank", "W 34th St & 7th Ave", "npc.shopper", "outraged", "Forty cents for a frank with kraut. My first apartment had less in it.", "dry", "It was cheaper, too."),
+ ("soup", "W 23rd St & 9th Ave", "npc.chelsea_resident", "hopeful", "How's the soup there?", "careful", "Hot."),
+ ("empty", "W 42nd St & 8th Ave", "npc.arcade_patron", "firm", "Never eat in a place that's empty.", "dry", "It's four in the morning."),
+ ("pan", "W 28th St & 9th Ave", "npc.chelsea_stoop", "low", "She left him. Took the good pan.", "grave", "Then she really left him."),
+ ("fork", "W 32nd St & Broadway", "npc.importer", "amused", "Somebody came in and ate a pretzel with a knife and fork.", "certain", "Connecticut."),
+ ("diet", "W 38th St & 7th Ave", "npc.garment_cutter", "proud", "I'm on a diet. Just the half sandwich.", "dry", "That's my half."),
+]
+for k, at, who, e1, a, e2, b in TALK:
+    talk(f"food_talk_{k}", f"{at}. Two people pass, talking about food.", (who, e1, a), (who, e2, b), channel="ambient", priority="ambient")
+
+# ---------------- the place to sit
+SIT = {
+ "id": "food.perla_stool", "place": "La Perla de Cantón", "biz": "biz.perla_canton", "at": "W 25th St & 8th Ave", "hours": ["11:00", "23:00"],
+ "what": "Five stools at an open counter window, facing Eighth Avenue. Ropa vieja, fried rice, a small coffee. The city goes by.",
+ "how": ["The player takes a stool. The plate comes; the camera settles low, over the counter, toward the avenue.",
+         "Nothing starts: no goal, no call, no toast, no police interest. The clock and the traffic run on.",
+         "Leaving is any movement. Staying has no limit.",
+         "The plate empties by itself, slowly. Nothing is asked and nothing is pressed.",
+         "It gives what a good meal gives (health), and nothing on top. No score, no collectible, no line about it."],
+ "sound": "A pan, a radio in Spanish through the kitchen hatch, traffic. The cook hums and doesn't finish the tune.",
+ "lines": ["Sit, sit. The avenue's free.", "No rush. The rice isn't going anywhere.", "Rain's coming. You've got the good stool."],
+ "linesNote": "At most one line per sitting, the first minute only; often none. The rain line only before rain. Speaker: the cook.",
+ "by": {"rain": "The awning drips; people run past and nobody at the counter moves.", "night": "The sign lights the plate red, then green.", "heat": "A fan turns on the counter; the coffee comes over ice."},
+}
+# ---------------- regulars (needs visits per place from Gameplay)
+REG = [
+ ("biz.royal_cafeteria", "The usual? Tray's already out.", "I gave you the end piece. Don't tell the line.", "We thought you moved."),
+ ("biz.penny_lantern", "Eggs. I know. Everybody who comes back has the eggs.", "That's the clean fork.", "You were sick? Not from here."),
+ ("biz.fifth_ave_luncheonette", "Same stool, same thing. I like that in a person.", "Extra pickle. Don't make a speech.", "I gave your stool to nobody."),
+ ("biz.shamrock_rail", "What you had?", "That one's on the house. It happens twice a year.", "Look who's not dead."),
+ ("biz.hanyang_house", "You again. Good. Sit there.", "This isn't on the menu. This is what we eat.", "You got thin."),
+]
+DAYS = {"mon": ("Meat loaf", "Saturday was hamburger. You can work it out."), "tue": ("Chicken à la king", "It was chicken on Sunday."), "wed": ("Beef stew", "The stew's honest. It's been on since six."),
+        "thu": ("Corned beef and cabbage", "Get it. It's the one day he tries."), "fri": ("Fried fish", "Fish came this morning. I saw it."), "sat": ("Eggs any way, all day", "Any way but poached."), "sun": ("Pot roast", "His mother's recipe. She'd say it's dry.")}
+WEATHER = {"heat": ("Cold plate and iced coffee", "It's too hot to cook, so he didn't."), "rain": ("Soup, whatever it is", "It's hot. That's the special."), "brownout": ("Everything in the icebox, half price", "Eat fast. So is the ice cream.")}
+HONEST = ["Not the fish. It's Monday.", "Cook's off today. That's his brother-in-law.", "I'd have the toast.", "It's fresh. I didn't say from when.", "You're brave. I'll bring water."]
+REVIEWS = [
+ ("oyster_room", ["1974-06-21", "1974-07-31"], "THE CONCOURSE OYSTER ROOM", "Half the tables are empty and the pan roast is as good as ever. Go this month."),
+ ("oyster_recipe", ["1974-08-01", "1974-08-14"], "HOW TO MAKE A PAN ROAST", "The Oyster Room is dark. Its cook has let this paper print the recipe. It will not taste the same."),
+ ("hanyang", ["1974-07-08", "1974-09-02"], "HANYANG HOUSE", "Order the noodles in iced broth and forgive the city. The small dishes are free and keep coming."),
+ ("penny_lantern", ["1974-06-28", "1974-09-02"], "THE PENNY LANTERN", "The special was brown on Tuesday and brown on Thursday. Open all night, which is no small thing."),
+ ("iron_gate", ["1974-06-21", "1974-09-02"], "THE IRON GATE", "The steak is excellent. So is everyone's memory of who paid for it."),
+ ("perla", ["1974-07-15", "1974-09-02"], "LA PERLA DE CANTÓN", "Five stools and no door. This critic stayed two hours and wrote nothing down until now."),
+]
+FILES[C / "food.json"] = {
+ "_note": "Built by narrative/tools/build_food.py; edit there. Plan: narrative/FOOD.md. The player never has to eat. All prices are 1974 estimates. Nothing here is announced or marked on the map; `tip` talk is how the player hears of a place.",
+ "worthCrossingTownFor": [{"id": f"food.{k}", "district": d, "dish": dish, "place": pl, "at": at, "price": pr, "hours": h, **({"days": ["thu"]} if k == "spinach_pie" else {}), **({"until": "1974-07-31"} if k == "pan_roast" else {}),
+                           "why": why, "tip": {"script": f"dlg.food_tip_{k}", "at": ta}} for k, d, dish, pl, at, pr, h, why, _w, ta, *_ in WORTH],
+ "overheard": [{"script": f"dlg.food_talk_{k}", "at": at} for k, at, *_ in TALK],
+ "sit": SIT,
+ "regulars": {"how": "Counted per place in visits (a new day or 6 hours apart). `third` from the 3rd visit, `tenth` once at the 10th, `away` once after 10 days without one. Otherwise the shop's own greeting.",
+              "places": [{"biz": b, "third": a, "tenth": t, "away": w} for b, a, t, w in REG]},
+ "specials": {"how": "One special a day at the diners and lunch counters. Weather beats the weekday. `say` is what the counter answers when it's looked at.",
+              "byDay": {k: {"dish": a, "say": b} for k, (a, b) in DAYS.items()}, "byWeather": {k: {"dish": a, "say": b} for k, (a, b) in WEATHER.items()}, "whenBad": HONEST},
+ "reviews": [{"id": f"review.{k}", "dateRange": r, "masthead": "biz.evening_dispatch", "head": h, "text": t} for k, r, h, t in REVIEWS]}
+
+
+def main():
+    check, err = "--check" in sys.argv, []
+    texts = [t for _, a, t, w in REG for t in (a, t, w)] + [x for v in (*DAYS.values(), *WEATHER.values()) for x in v] + HONEST + SIT["lines"]
+    for f, d in FILES.items():
+        for l in d.get("lines", []) if isinstance(d.get("lines"), list) else []:
+            texts += [l["text"]] if "text" in l else []
+            err += [f"{d['id']}: choice over 40: {c['text']}" for c in l.get("choices", []) if len(c["text"]) > 40]
+        for o in d.get("objectives", []):
+            if len(o["text"]) > 40: err.append(f"{d['id']} {o['id']}: {len(o['text'])} characters")
+    err += [f"{len(t)} characters: {t}" for t in texts if len(t) > 90]
+    err += [f"said twice: {t}" for t in sorted(set(texts)) if texts.count(t) > 1]
+    biz = {b["id"] for b in json.loads((C / "businesses.json").read_text())["businesses"]}
+    err += [f"unknown {b}" for b in [SIT["biz"], *(r[0] for r in REG)] if b not in biz]
+    if not check and not err:
+        for f, d in FILES.items(): f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    if check:   # later passes add places and staging to the stories, so those are compared by their own fields
+        for f, d in FILES.items():
+            have = json.loads(f.read_text()) if f.exists() else {}
+            if f.parent.name == "side": ok = have.get("title") == d["title"] and [o["text"] for o in have["objectives"]] == [o["text"] for o in d["objectives"]]
+            elif f.parent.name == "dialogue": ok = [(l.get("speaker"), l.get("text")) for l in have.get("lines", [])] == [(l.get("speaker"), l.get("text")) for l in d["lines"]]
+            else: ok = have == d
+            if not ok: err.append(f"{f.name}: out of date")
+    print(*err, sep="\n"); print(f"food: {len(WORTH)} dishes, {len(FILES)} files, {len(texts)} lines; {len(err)} errors"); sys.exit(bool(err))
+
+
+if __name__ == "__main__": main()

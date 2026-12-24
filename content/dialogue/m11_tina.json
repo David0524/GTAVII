@@ -9,6 +9,12 @@
       "text": "Del! Rule twelve: there is no rule twelve. I'm tired of rules."
     },
     {
+      "id": "l1p",
+      "speaker": "char.delphine_moore",
+      "emotion": "noticing",
+      "text": "You haven't touched your pie. Most nights you finish mine."
+    },
+    {
       "id": "l2",
       "speaker": "char.delphine_moore",
       "emotion": "quiet",

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.food_tip_spinach_pie",
+  "context": "W 30th St & 7th Ave. Two people talk about lunch; the player can hear where it is.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fur_worker",
+      "emotion": "certain",
+      "text": "Thursday. The spinach pie. Be there by noon."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.fur_worker",
+      "emotion": "doubtful",
+      "text": "And Friday?"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.fur_worker",
+      "emotion": "certain",
+      "text": "Friday you hear about it from the people who came Thursday."
+    }
+  ]
+}

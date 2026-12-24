@@ -146,7 +146,9 @@ ROWS = """
 31 o1 | interior.arden_lobby | tina_mercado: slot:tina_table, sit; claudette_bijou: at the back table, sit; rita_haines: slot:bartender_rita, stand
 31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage
 31 o3 | loc.beauty_shop | rita_haines: on a folding chair in the front row with a pencil, sit, faces the player
-31 o4 | interior.hanyang_house | mi_sook_baek: across the back-room table, sit
+31 o4 | interior.hanyang_house | mi_sook_baek: slot:mi_sook_baek, sit
+31 o5 | interior.hanyang_house | mi_sook_baek: slot:mi_sook_baek, sit
+31 o3s | loc.beauty_shop | mi_sook_baek: in the shop doorway with a covered pot, stand
 32 o0 | interior.varelas_office | eleni_varelas: slot:eleni_desk, stand
 32 o8 | loc.flatiron_prow | delphine_moore: at the prow railing, lean, faces Broadway; nick_varelas: beside delphine_moore, stand, faces Broadway
 """
@@ -160,6 +162,8 @@ the_lost_husband o7 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_
 four_pianos o5 | interior.arden_back_stairs | janos_tibor: slot:back_stairs_a, stand
 platform_dip o4 | interior.penn_ind_platform | npc.subway_rider: slot:platform_one, stand
 rizo_147 o5 | interior.penn_ind_platform | rizo_147: slot:platform_one, stand
+the_pot o2 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; inez_rivera: beside odessa_pruitt with a bag of sewing, stand
+the_pot o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: just inside the door with the pot, stand
 october_reunion o1 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; cornelius_ames: by the desk near the radio, stand; axel_lindgren: beside cornelius_ames, stand
 october_reunion o1s | loc.corwin_hotel | odessa_pruitt: in her chair beside the hotel door, sit; cornelius_ames: by the radio on a box, stand; axel_lindgren: beside cornelius_ames, stand
 october_envelope o1 | interior.beauty_shop | rita_haines: between the two old chairs, stand; claudette_bijou: beside rita_haines with an envelope, stand

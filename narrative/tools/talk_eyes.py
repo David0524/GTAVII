@@ -23,14 +23,19 @@ m08_spotted: delphine jimmy self delphine
 m09_ambush: self self all teddy delphine
 m09_earl: teddy teddy earl teddy teddy teddy
 m10_baek: teddy teddy teddy jung teddy teddy
-m11_tina: delphine tina delphine tina delphine lonnie self
-m16_baeks: nick nick jung nick jung jung jung nick jung
+m11_tina: delphine tina tina delphine tina delphine lonnie self
+m16_baeks: nick mi nick nick jung nick jung jung jung nick jung
 m16_lisle: nick nick howard nick nick self
 m18_count: nick nick nick yiannis nick
 m18_delphine: self self self
 m18_plan: all yiannis nick yiannis nick
+side_the_pot_2: teddy odessa teddy teddy teddy
+side_the_pot_3: teddy teddy mi teddy teddy teddy
+side_night_owl_special_1: player player takis player
+side_night_owl_special_2: player player player player player
+side_buckwheat_3: player player self mi noh mi
 m19_heat: teddy teddy teddy teddy
-m19_wake: teddy teddy teddy all vic all
+m19_wake: teddy teddy teddy all all all vic all
 m20_meeting: all howard all howard howard dennis nick
 m21_bernard: teddy teddy bernard bernard
 m22_crowd: delphine rita phone rita delphine
@@ -45,7 +50,7 @@ m28_lobby: teddy teddy teddy teddy all
 m28_operators: self delphine delphine carmen delphine
 m28_owner: odessa nick odessa nick odessa nick odessa nick all
 m28_walk_b: all teddy teddy teddy teddy odessa
-m29_handover: teddy ruth teddy teddy odessa nora odessa all teddy howard teddy gus teddy
+m29_handover: teddy ruth teddy teddy odessa nora odessa all teddy howard teddy other gus teddy
 m30_baeks: nick nick jung nick nick
 m31_count: delphine claudette claudette claudette claudette delphine rita
 m31_twenty: delphine lonnie_gage lonnie_gage claudette

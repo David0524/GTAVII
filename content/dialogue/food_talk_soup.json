@@ -1,0 +1,20 @@
+{
+  "id": "dlg.food_talk_soup",
+  "context": "W 23rd St & 9th Ave. Two people pass, talking about food.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "hopeful",
+      "text": "How's the soup there?"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "careful",
+      "text": "Hot."
+    }
+  ]
+}

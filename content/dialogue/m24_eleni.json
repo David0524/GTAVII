@@ -43,6 +43,18 @@
         ]
       },
       "if": "!flag.nick_flipped"
+    },
+    {
+      "id": "l5",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "The fast ends tonight. Tomorrow we eat, Nikos. Both of us. At one table."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.nick_varelas",
+      "emotion": "quiet",
+      "text": "I'll be there. Write it down."
     }
   ]
 }

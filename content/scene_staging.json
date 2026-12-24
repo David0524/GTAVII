@@ -2649,6 +2649,24 @@
     {
       "mission": "mission.lease",
       "number": 31,
+      "objective": "o3s",
+      "script": "dlg.m31_rice_shop",
+      "lead": "char.delphine_moore",
+      "place": "loc.beauty_shop",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.mi_sook_baek",
+          "spot": "in the shop doorway with a covered pot",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.lease",
+      "number": 31,
       "objective": "o4",
       "script": "dlg.m31_kye",
       "lead": "char.delphine_moore",
@@ -2657,7 +2675,25 @@
       "people": [
         {
           "who": "char.mi_sook_baek",
-          "spot": "across the back-room table",
+          "slot": "mi_sook_baek",
+          "pose": "sit",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.lease",
+      "number": 31,
+      "objective": "o5",
+      "script": "dlg.m31_rice",
+      "lead": "char.delphine_moore",
+      "place": "interior.hanyang_house",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.mi_sook_baek",
+          "slot": "mi_sook_baek",
           "pose": "sit",
           "faces": "player"
         }
@@ -2847,6 +2883,48 @@
         {
           "who": "char.rizo_147",
           "slot": "platform_one",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_the_pot",
+      "objective": "o2",
+      "script": "dlg.side_the_pot_2",
+      "place": "interior.corwin_lobby",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "slot": "resident_lobby",
+          "pose": "sit",
+          "faces": "player"
+        },
+        {
+          "who": "char.inez_rivera",
+          "spot": "beside odessa_pruitt with a bag of sewing",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_the_pot",
+      "objective": "o3",
+      "script": "dlg.side_the_pot_3",
+      "place": "loc.baek_wholesale",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.jung_ho_baek",
+          "spot": "in his shop doorway",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.mi_sook_baek",
+          "spot": "just inside the door with the pot",
           "pose": "stand",
           "faces": "player"
         }

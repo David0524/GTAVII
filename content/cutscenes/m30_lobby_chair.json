@@ -36,18 +36,20 @@
       "lensMm": 40,
       "move": "static",
       "framing": "Nick and Odessa side by side, facing the street, not each other",
-      "blocking": "",
+      "blocking": "Odessa holds out a plate of red rice; he takes it on his knees",
       "beats": [
         "l1–l2",
         "l2l",
-        "l2w"
+        "l2w",
+        "l2r"
       ],
-      "durationSec": 11.8,
+      "durationSec": 17.0,
       "dialogue": [
         "dlg.m30_odessa#l1",
         "dlg.m30_odessa#l2",
         "dlg.m30_odessa#l2w",
-        "dlg.m30_odessa#l2l"
+        "dlg.m30_odessa#l2l",
+        "dlg.m30_odessa#l2r"
       ],
       "cutOn": "lineEnd",
       "performance": [

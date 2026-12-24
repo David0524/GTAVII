@@ -136,6 +136,18 @@
       "if": "flag.ledger_kept"
     },
     {
+      "id": "l4c",
+      "speaker": "char.howard_lisle",
+      "emotion": "satisfied",
+      "text": "Waiter. The cheesecake, please. I believe I'll have dessert.",
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.ledger_kept"
+    },
+    {
       "id": "l1d",
       "speaker": "char.teddy_arce",
       "emotion": "inner",

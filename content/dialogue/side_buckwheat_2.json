@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_buckwheat_2",
+  "context": "W 39th St & 9th Ave. A grocer among barrels and sacks.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hk_market",
+      "emotion": "amused",
+      "text": "Buckwheat? That's kasha. My mother raised six of us on kasha."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hk_market",
+      "emotion": "doubtful",
+      "text": "For noodles? Cold? In soup? …In this heat, that's not crazy."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.hk_market",
+      "emotion": "warm",
+      "text": "Two pounds, dark. No charge. Tell her my mother came from Minsk. She'll understand."
+    }
+  ]
+}

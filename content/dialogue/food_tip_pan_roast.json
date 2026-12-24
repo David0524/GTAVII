@@ -1,0 +1,26 @@
+{
+  "id": "dlg.food_tip_pan_roast",
+  "context": "E 42nd St & Vanderbilt Ave. Two people talk about lunch; the player can hear where it is.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.gc_commuter",
+      "emotion": "certain",
+      "text": "Downstairs, the end counter. Get the pan roast while there's a downstairs."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.gc_commuter",
+      "emotion": "doubtful",
+      "text": "They're closing?"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.gc_commuter",
+      "emotion": "certain",
+      "text": "Everything I like is closing. Eat first."
+    }
+  ]
+}
