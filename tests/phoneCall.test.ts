@@ -37,3 +37,13 @@ test('out of the elevator into a corridor: the lens looks along it, not from ins
   const arm = doors(0, 0, 0, Math.sin(y), 0, Math.cos(y), 3) ?? 3; assert.ok(arm > 1.7, `arm ${arm} at ${y.toFixed(2)}`); assert.ok(Math.abs(y) < 2.1);
   assert.equal(arrivalYaw(rays([]), O, 0.7), 0.7, 'in the open: the way he faces');
 });
+
+test('somebody speaks to him in his car: the camera has the speaker in clear sight, near enough to know him, and the car is not in between', async () => {
+  const { carTalk } = await import('../src/engine/sceneFrame');
+  const car: B = [-1, -2.6, 1, 2.6], c = { x: 0, y: 0.5, z: 0 }; // pointing along z
+  for (const [name, at] of [['ahead, as Navarro', { x: 0.4, y: 0.15, z: -10.3 }], ['on the sidewalk beside it', { x: 4, y: 0.15, z: 0.5 }], ['behind it, as Delroy', { x: -3, y: 0.15, z: 7.7 }]] as const) {
+    const q = carTalk(rays([car]), c, at)!; assert.ok(q, name); const d = Math.hypot(q.x - at.x, q.z - at.z); assert.ok(d > 2 && d < 6.5, `${name}: ${d.toFixed(1)} m`);
+    const inCar = q.x > -1.2 && q.x < 1.2 && q.z > -2.8 && q.z < 2.8; assert.ok(!inCar, `${name}: the lens is in the car`);
+  }
+  assert.equal(carTalk(rays([[-20, -6, 20, -5.8], [-20, -20, 20, -11], [-20, -20, -1, 20], [1.6, -20, 20, 20]]), c, { x: 0, y: 0, z: -10 }), null, 'boxed in: it stays behind the car');
+});

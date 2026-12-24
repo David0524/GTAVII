@@ -32,6 +32,19 @@ export function phoneSide(ray: Ray, p: P, at: P): { k: number; arm: number } {
   }
   return best;
 }
+/** Somebody speaks to the player in his car (`c`, standing): the camera leaves its place behind the car, whose roof hid Navarro, and comes to
+ *  within `NEAR_SPEAKER` m of the one who speaks, a little to the side the car does not fill. Null: no clear place (it stays behind the car). */
+export function carTalk(ray: Ray, c: P, at: P): P | null {
+  const dx = at.x - c.x, dz = at.z - c.z, D = Math.hypot(dx, dz); if (D < 1) return null; const ux = dx / D, uz = dz / D, back = Math.min(NEAR_SPEAKER, D + 1.5);
+  // from right beside the car it has to clear the bonnet: 2.6 m from its middle, else a step to the side is enough
+  const aside = D - back < 2.6 ? 2.9 : 1.4; let best: P | null = null, top = 0;
+  for (const s of [1, -1]) for (const k of [1, 0.7, 1.4]) {
+    const q = { x: at.x - ux * back - uz * aside * s * k, y: Math.max(c.y, at.y) + 1.75, z: at.z - uz * back + ux * aside * s * k }, vx = at.x - q.x, vz = at.z - q.z, V = Math.hypot(vx, vz), vy = at.y + 1.45 - q.y;
+    const L = Math.hypot(V, vy), free = ray(at.x, at.y + 1.45, at.z, -vx / L, -vy / L, -vz / L, L) ?? L, score = free / L - (k === 1 ? 0 : 0.05); if (score > top + 0.02) { top = score; best = q; }
+  }
+  return top > 0.9 ? best : null;
+}
+const NEAR_SPEAKER = 4.6;
 /** Where the camera looks when he has been set down somewhere (out of an elevator: a wall or the car's doors at his back): the way he faces, or as
  *  little off it as gives the lens room to have him in the picture. */
 export function arrivalYaw(ray: Ray, p: P, heading: number): number {
