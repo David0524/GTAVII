@@ -96,8 +96,22 @@ Sunlit road at noon, 0 to 255: Broadway 120, Fifth 162 (oversight's range 110 to
 Curb line: 95 square steps from joined map data laid as 4 m tapers (`straighten.ts`; 63 at the roadway, 32 at park beds), 7 left.
 Cartons: crushed, open, tied, wet, printed (`streets/cartonKit.ts`). W 28th's flower market, 4:00 to 9:30 (`streets/flowerKit.ts`, `flowerArt.py`).
 Madison Square Garden's plaza (`streets/places.ts`). Bus stop signs at 67 of the sim's 72 stops, four had one, one has no room (`busSigns.ts`).
-Street furniture has its own metal (`streets/ironPaint.ts`): rust that bleeds, galvanized cans and pails that hardly rust; not yet seen in the game.
+Street furniture has its own metal (`streets/ironPaint.ts`): rust that bleeds, galvanized cans and pails that hardly rust.
 Per km of curb every district has hydrants (2.6 to 8.2), meters, boxes and 24 to 81 pieces of trash and goods; none is bare.
+
+## The street plan of 1974, the market, fewer draws (board 08, 24 December)
+
+`docs/streets/STREETS_1974.md`: where the map still shows today's streets, with sources; `tools/streets/plan1974.ts` lays them back, `plan.ts` draws the map.
+Flowers: loose bunches in pails, one kind each, newspaper cones, gladioli; a line at the wall and one at the curb (`flowerKit.ts`, `flowerArt.py`). Bales are soft.
+Street lamps: 188 of 2,108 stood in another street's roadway; 167 moved along their curb, 21 are gone. 124 meters and hydrants stand clear of a lamp.
+Furniture draws (`streets/propPool.ts`): one pooled draw a material within 70 m, two for everything beyond, one shadow caster. At four crowded places at most 13 meshes in the
+picture and 4 in the shadow (`tests/propPool.test.ts`), sign poles and blades besides. Main-thread time not measured here.
+Dirt by kind of block (`dirtOf` in `streets/dressing.ts`): 42nd and Eighth worst, Fifth to Park thin. The Garden's paving: repoured squares, gum, truck tracks. Seen in the game: 42nd at noon and at night, Eighth at noon.
+
+Ash cans (`streets/canKit.ts`): six states by seed, dented and out of round, brown at the foot, four with a house number daubed on, two lidded, three overfull, one half empty.
+Cartons (`cartonKit.ts`): stencils drawn as strokes on the board as it is folded (USE NO HOOKS, THIS SIDE UP; no maker), tape over the top and down the ends, knocked-in corners.
+A newsstand on Broadway below W 31st.
+High drew the middle model of every piece of furniture even at arm's length; it now draws the full one within 12 m (`KIT_CLOSE`), Ultra within 24 m as before, Low never.
 
 ## Tools
 

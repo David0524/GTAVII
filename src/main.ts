@@ -309,11 +309,8 @@ async function main() {
     void furniture.useKits({ lod: xh.lod, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
       if (!r) return;
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
-      // their programs (instanced, per material) in the shared warm passes: one instance of each kit mesh
-      registerWarmup('propkits', (g) => {
-        const ms = furniture.kitMeshes().map((m) => { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; c.layers.mask = m.layers.mask; g.add(c); return c; });
-        return () => { for (const c of ms) { c.removeFromParent(); c.dispose(); } };
-      });
+      // their programs (instanced, per material) in the shared warm passes: one piece in each draw
+      registerWarmup('propkits', (g) => furniture.warm(g));
     }).catch((e) => console.warn('[furniture] prop kits', e));
   }
   // storefront signs from the interiors index (facade pass); ?signs=0 hides them for A/B. Off the critical path.

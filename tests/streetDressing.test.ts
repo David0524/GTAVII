@@ -17,17 +17,17 @@ const furn = json('public/data/furniture.json').items as [string, number, number
 const all = (world.chunks as { key: string; i: number; j: number }[]).map((c) => { const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S, data = readChunk(bytes(`public/data/chunks/${c.key}.bin`)); const hf = (x: number, z: number) => heightAt(ox + x, oz + z), ground = groundMesh(data, S, hf, unitFloorsIn(ox - S / 2, oz - S / 2, ox + S / 2, oz + S / 2), ox, oz); return { c, ox, oz, data, ground, d: buildDressing(data, S, (x, z) => heightAt(ox + x, oz + z), ox, oz, { streets, avoid, ground, vents: STEAM_VENTS.filter((v) => v.kind === 'manhole'), openings: edgeOpenings }) }; });
 
 test('dressing: finite, facing up, on the ground, within budget', () => {
-  const by: Record<string, number> = {}; let sunk = 0, high = 0, quads = 0, curb = 0, decals = 0, worst = 0;
+  const by: Record<string, number> = {}; let sunk = 0, high = 0, quads = 0, curb = 0, decals = 0, worst = 0, where = '';
   for (const { d, c, ground } of all) {
     const surf = groundSurface(ground);
     for (const a of [d.curb.position, d.curb.normal, d.curb.facade!, d.decals.position, d.decals.uv, d.decals.color]) assert.ok(a.every(Number.isFinite), c.key);
-    const p = d.decals.position, ix = d.decals.index; curb += d.curb.index.length / 3; decals += ix.length / 3; worst = Math.max(worst, (ix.length + d.curb.index.length) / 3);
+    const p = d.decals.position, ix = d.decals.index; curb += d.curb.index.length / 3; decals += ix.length / 3; { const n = (ix.length + d.curb.index.length) / 3; if (n > worst) { worst = n; where = c.key; } }
     for (let k = 0; k < ix.length; k += 3) { const [a, b, e] = [ix[k] * 3, ix[k + 1] * 3, ix[k + 2] * 3], up = (p[b + 2] - p[a + 2]) * (p[e] - p[a]) - (p[b] - p[a]) * (p[e + 2] - p[a + 2]); assert.ok(up > 0, `${c.key}: a decal faces down`); }
     // the middle of every piece against the drawn ground: neither buried nor floating
     for (let k = 0; k < p.length; k += 12) { const [x, y, z] = [0, 1, 2].map((q) => (p[k + q] + p[k + 3 + q] + p[k + 6 + q] + p[k + 9 + q]) / 4), hs = [surf(x, z, false), surf(x, z, true)].filter((h) => h !== undefined).map((h) => y - h!); if (!hs.length) continue; const h = hs.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)); quads++; const l = COVER_LAYERS[d.decals.decal[(k / 3) * 4]]; if (h < -0.003) { sunk++; by[l] = (by[l] ?? 0) + 1; } if (h > 0.02) { high++; by[l + ' high'] = (by[l + ' high'] ?? 0) + 1; } }
   }
   console.log(`${quads} pieces: ${sunk} 3 mm or more below the ground in the middle, ${high} over 2 cm above it`, by); assert.ok(sunk < quads * 0.01 && high < quads * 0.002);
-  console.log(`city: ${curb} curb and ${decals} decal triangles, at most ${worst} in one chunk`); assert.ok(worst < 26000, `${worst} triangles in one chunk`);
+  console.log(`city: ${curb} curb and ${decals} decal triangles, at most ${worst} in one chunk, ${where}`); assert.ok(worst < 26000, `${worst} triangles in chunk ${where}`);
 });
 
 test('dressing: every curb face looks out of its slab', () => {
