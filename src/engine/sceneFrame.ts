@@ -16,6 +16,12 @@ export function look(ray: Ray, p: P, at: P, to: number, k: number): Side {
   // a short arm turned far round looks past him (room 1112: Mr. Hollis at arm's length and the picture full of wallpaper)
   const off = Math.atan2(-vx, -vz) - y; return { k, arm, clear: Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < IN_FRAME && ray(lx, p.y + 1.6, lz, vx / V, -0.25 / V, vz / V, Math.max(0.1, V - 0.5)) === null };
 }
+/** all of him to be seen at the place `at`, not a shoulder past a pillar: from the lead's own eyes, and from a camera that has room behind the lead */
+export function inFull(ray: Ray, p: P, at: P): boolean {
+  const dx = at.x - p.x, dz = at.z - p.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, sees = (x: number, z: number) => [-0.3, 0, 0.3].every((o) => { const vx = at.x - uz * o - x, vz = at.z + ux * o - z, V = Math.hypot(vx, vz) || 1; return ray(x, p.y + 1.3, z, vx / V, 0, vz / V, V) === null; });
+  if (!sees(p.x, p.z)) return false; const g = frameSide(ray, p, at, Math.atan2(-dx, -dz)); if (g.arm < 1.5) return false;
+  const y = Math.atan2(-dx, -dz) + g.k, r = Math.min(g.arm, 2.8) - 0.2; return sees(p.x + Math.sin(y) * r, p.z + Math.cos(y) * r);
+}
 /** `yaw`: where the camera is now (the nearer side wins a draw); `bad`: sides already tried and jammed */
 export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly number[] = []): Side {
   const dx = at.x - p.x, dz = at.z - p.z, to = Math.atan2(-dx, -dz), want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / (Math.hypot(dx, dz) || 1)))), s = Math.atan2(Math.sin(to - yaw), Math.cos(to - yaw)) > 0 ? -1 : 1;
