@@ -97,7 +97,7 @@ export class Ladders {
     // still walking up to it: the hands are already reaching, nobody climbs yet
     if (this.settle >= 0.6 || this.down || c.phase === 'jump') c.update(dt, way, pace);
     const P = c.at(), r = P.root, k = 1 - (1 - this.settle) ** 2;
-    if (this.settle < 1) { r.set(this.from.x + (r.x - this.from.x) * k, this.from.y + (r.y - this.from.y) * k, this.from.z + (r.z - this.from.z) * k); const w = Math.atan2(Math.sin(P.yaw - this.from.yaw), Math.cos(P.yaw - this.from.yaw)); P.yaw = this.from.yaw + w * k; for (const q of ['l', 'r'] as const) { P.hands[q].w *= k * k; P.feet[q].w *= k; } }
+    if (this.settle < 1) { r.set(this.from.x + (r.x - this.from.x) * k, this.from.y + (r.y - this.from.y) * k, this.from.z + (r.z - this.from.z) * k); const w = Math.atan2(Math.sin(P.yaw - this.from.yaw), Math.cos(P.yaw - this.from.yaw)); P.yaw = this.from.yaw + w * k; for (const q of ['l', 'r'] as const) { P.hands[q].w *= Math.max(0, this.settle * 2 - 1) ** 2; P.feet[q].w *= k; } }
     this.low = Math.min(this.low, r.y); this.high = Math.max(this.high, r.y); this.last = { x: r.x, y: r.y, z: r.z };
     const heading = Math.atan2(Math.sin(P.yaw + Math.PI), Math.cos(P.yaw + Math.PI)); this.d.place(r.x, r.y, r.z, heading);
     if (c.phase === 'done') { if (this.fell > 0) this.d.landed?.(Math.max(0, this.fell - r.y)); this.off(); return null; }

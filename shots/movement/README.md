@@ -19,3 +19,7 @@ References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.o
 - `posture_side.mp4` (6 s) and `posture_side_sheet.jpg`: six people from the side, each beside the captured performer's own skeleton at the same moment of the same stride. Drawn from the game's own bodies and animation code by `tools/characters/side-film.ts` and `.py`, not by the game's renderer: gray, no textures.
 - The numbers: `npx tsx tools/characters/posture.ts`; the test: `tests/posture.test.ts`.
 - `walks_before_after.mp4` shows the walks BEFORE this fix (their posture was wrong) and is kept only until the street is filmed again.
+
+## Nick's walk (24 December, night)
+
+- `nick_walk.mp4` (3 s) and `nick_walk_steps.jpg`: Nick from the side in the running game, High, from 02c51a50b with `?heavywalk`. Off in the game until oversight releases it.
