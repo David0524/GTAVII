@@ -69,7 +69,7 @@ export interface MissionGlueDeps {
   placeMissionVehicle?: (role: string, x: number, z: number) => string | null;
   releaseMissionVehicle?: (role: string) => void;
   missionVehicle?: MissionHost['missionVehicle'];
-  sceneCar?: MissionHost['sceneCar']; sceneCarGone?: MissionHost['sceneCarGone']; seatInCar?: MissionHost['seatInCar']; ride?: MissionHost['ride'];
+  sceneCar?: MissionHost['sceneCar']; watchSpot?: MissionHost['watchSpot']; sceneCarGone?: MissionHost['sceneCarGone']; seatInCar?: MissionHost['seatInCar']; ride?: MissionHost['ride'];
 }
 
 interface PhotoApi { beginPhoto?(o: unknown): boolean; photoState?(): 'pending' | 'taken' | 'spotted' | null; endPhoto?(): void }
@@ -143,10 +143,10 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
     witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
-    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle, sceneCar: d.sceneCar, sceneCarGone: d.sceneCarGone, seatInCar: d.seatInCar, ride: d.ride,
+    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle, sceneCar: d.sceneCar, watchSpot: d.watchSpot, sceneCarGone: d.sceneCarGone, seatInCar: d.seatInCar, ride: d.ride,
     // a named giver on the street is the engine's cast; one in a room, or somebody without a name, is staged like a scene's people
-    placeGiver: d.spawnCast ? (castId, x, z, room) => {
-      if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+    placeGiver: d.spawnCast ? (castId, x, z, room, as) => {
+      if (d.stage && d.staged && (room || as || castId.startsWith('npc.'))) return Object.assign(d.stage([as ?? { who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
     } : undefined,
     stagedAt: d.staged, inDoorway: d.inDoorway, inPicture: d.inPicture, putBack: d.putBack, cellSpot: d.cellSpot, deskSpot: d.deskSpot, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fightSpots: d.fightSpots, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,

@@ -37,10 +37,28 @@ On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes ar
 
 | Mission | State |
 |---|---|
-| M13 Contact Prints | Played to the end in one run without a jump (q13b), NOT passed: see below |
-| M14 Cold Room | Played to the end with 3 jumps (q14h), NOT passed: the vault could not be entered on foot |
-| M17 The Lease | Played to the end in one run without a jump (q17a), a lost fight and Retry in it; NOT passed: speakers behind the lead, Nick put on the sidewalk |
-| M15, M16, M18 to M22 | not played yet |
+| M13 Contact Prints | Last run q13j, one jump (o7), NOT passed |
+| M14 Cold Room | Last run q14j, its start jumped, NOT passed |
+| M17 The Lease | Last run q17c, stopped by the bot's time limit, NOT passed |
+| M18 Cold Storage | First run q18a, two steps skipped, NOT passed |
+| M15, M16, M19 to M22 | not played yet |
+
+### Runs q13j, q14j, q17c, q18a (24 Dec), boards beside their story.md
+
+M13 (docs/bot_runs/q13j_m13). Right: Ricky lit at his bench, Wurtz comes to him, the fight. Wrong: Earl in the dark without a stand (asked of sim); Delphine covers the men in
+the framed picture (the bot aims straight past her: changed); o7, the bot was 385 m short of the Arden after 933 s with the police after her, and jumped; o8, Rita's back.
+M14 (q14j_m14). Right: the vault opens, the three scenes in it, Mayhew at the kafeneio. Wrong: a side job kept Mayhew away at the start (changed since, not seen); o2, Kallis' back.
+M17 (q17c_m17). Right: the rental agent beside Delphine, Nick in his office after the change of lead, Eleni upstairs, the film. Wrong: Tina half behind a signal pole; Delphine bled
+to death on the way to o3; Retry gave her back healthy at o2b, and two men had her down again within four game seconds while the bot stood for a picture.
+M18 (q18a_m18). Right: the plan upstairs, the truck, the photograph, the film. Wrong: no blackout in the street (asked of engine); o2, 28 m short of the truck, jumped; o6, Teddy
+down twice within four game seconds, in a firefight with an empty gun; o7b, nobody and no sedan to watch.
+
+Found and changed since, NOT seen in play yet:
+- nobody in a scene ever turned to the player: a body writes its own heading over `object.rotation`, which is all CastStage set. Rita, Kallis, a giver on the street;
+- a firefight of the story begins with a loaded gun and two loads to spare;
+- M18 o7b: Nick and Wurtz by a green sedan, Delphine 16 m off (`watch` and `car` in the scene's staging);
+- the bot shoots when it has a gun, takes its picture once the fight is on, sees a fail card on its way in, and knows a change of lead that has already happened.
+Asked of gameplay: a player who does nothing is down 1.8 s after the first blow of two men with their fists (`npx tsx tools/gameplay/idleFight.ts`).
 
 ### M17, run q17a (docs/bot_runs/q17a_m17, Low)
 

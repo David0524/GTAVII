@@ -351,8 +351,22 @@ test("a fight of the first act can be won with bare fists and lost by standing t
   assert.ok(!idle.won && idle.t > 12 && idle.t < 45, `he lasts ${idle.t.toFixed(1)} s with his hands in his pockets`); assert.ok(idleHard.t < idle.t * 0.7); assert.ok(easy.won && easy.low > 40, 'fists win'); assert.ok(!hard.won || hard.low < easy.low);
 });
 
+test('a firefight of the story is not begun with an empty gun: loaded, two loads to spare, and what he has more of stays', () => {
+  const r = rig('char.teddy_arce', { armed: false }), inv = () => r.g.inv.ensure('char.teddy_arce'), hud = () => r.g.hud()!;
+  r.g.beginCombatObjective({ id: 'a', mode: 'firefight', weapons: ['weapon.service'], targets: [{ archetype: 'npc.stickup_man', count: 1 }] } as never, [6, 0, 0]);
+  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 12);
+  inv().loaded.set('weapon.service', 1); r.g.inv.give('char.teddy_arce', 'item.ammo_38', 20); r.g.beginCombatObjective({ id: 'b', mode: 'firefight', weapons: ['weapon.service'], targets: [{ archetype: 'npc.stickup_man', count: 1 }] } as never, [6, 0, 0]);
+  assert.equal(hud().loaded, 6); assert.equal(hud().reserve, 32);
+});
+
 test('men with marked places start there (M2\'s movers by the armchair); on top of the player, or on another floor, they do not', () => {
   const at = (spots: [number, number, number][]) => { const r = rig(); r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }], spots }, [0, 0, 0], 0); return [...r.g.ai.agents.values()].map((a) => [a.pos[0], a.pos[2]]); };
   assert.deepEqual(at([[4, 0, 6], [5.5, 0, 6]]), [[4, 6], [5.5, 6]]);
   for (const bad of [[[0.5, 0, 0], [5.5, 0, 6]], [[4, 9, 6], [5.5, 9, 6]], [[4, 0, 6]]] as [number, number, number][][]) { const q = at(bad); assert.equal(q.length, 2); assert.notDeepEqual(q[1], [5.5, 6]); }
+});
+
+test('the crew\'s stray shots do not kill the scene\'s own man; the player\'s do', () => {
+  const r = rig(), hp = () => r.g.healthSys.state('char.y')?.hp ?? 0; r.g.bindCast('char.y', { pos: () => [1, 0, 1], yaw: () => 0 }); const full = hp();
+  r.g.beginCombatObjective({ id: 'v', mode: 'firefight', targets: [{ archetype: 'npc.stickup_man', count: 2 }] } as never, [6, 0, 0]); const foe = [...r.g.ai.agents.keys()][0], hit = (source: string) => (r.g as unknown as { applyDamage(i: string, d: object): unknown }).applyDamage('char.y', { amount: 20, type: 'bullet', region: 'torso', source });
+  hit(foe); assert.equal(hp(), full); hit('player'); assert.ok(hp() < full); const now = hp(); r.g.endCombatObjective(); hit(foe); assert.ok(hp() < now, 'only while the fight is on');
 });

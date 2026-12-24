@@ -584,6 +584,9 @@ export class Gameplay {
       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
     }
     if (inHand) this.equip(inHand);
+    // a firefight the story sends him into: the gun it puts in his hand is loaded, with two cylinders to spare. (Teddy's revolver comes back to him
+    // empty in M7 with one loose round, and he stood before three and four armed men in M14 and M18 with a gun that clicked)
+    if (inHand && (o.mode === 'firefight' || o.mode === 'survive')) this.roundsFor(inHand);
     // no place of its own (the engine anchors it on the player, at street ground height): the fight starts in front of him,
     // at his own floor height (a lobby is not the street's level), short of any wall (first-hour bot: M1's stick-up man
     // spawned 3 m due 'north' of the desk, behind the lobby wall, and could never be reached)
@@ -595,6 +598,12 @@ export class Gameplay {
     this.spawnWave();
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
+  }
+  /** the gun's chamber full and at least two more loads of its rounds in his pockets; what he has beyond that stays */
+  private roundsFor(weapon: string) {
+    const w = this.reg.weapon(weapon), lead = this.player!.lead, full = w.magazine ?? 0; if (!full || !w.ammo) return;
+    this.inv.ensure(lead).loaded.set(weapon, full); const g = this.guns.get(weapon); if (g) g.loaded = full;
+    const short = full * 2 - this.inv.reserve(lead, weapon); if (short > 0) this.inv.give(lead, w.ammo, short);
   }
   /**
    * Spawn spots for a fight with no place of its own (anchored on the player), each with a clear line from him:
@@ -1250,9 +1259,11 @@ export class Gameplay {
     };
   }
   // ------------------------------------------------------------------ photo objectives (missions/photo.ts)
-  private photo: { o: PhotoObjective & { spottedM?: number }; state: 'pending' | 'taken' | 'spotted'; seenT: number } | null = null;
+  private photo: { o: PhotoObjective & { spottedM?: number }; state: 'pending' | 'taken' | 'spotted'; seenT: number; /** seconds since it began, and whether he has been out of the man's reach since */ t?: number; off?: boolean } | null = null;
   /** seconds a subject has to look at the photographer from too close before he knows */
   static PHOTO_SPOT_S = 1.2;
+  /** beside the place the man comes to: this long to get out of his reach (s) */
+  static PHOTO_LEAVE_S = 20;
   /** A photo objective begins: true once its people are in the world (bindCast). `spottedM`: closer than this, face to face, he notices. */
   beginPhoto(o: PhotoObjective & { spottedM?: number }): boolean {
     if (!o.place && [o.subject, o.with].some((id) => id && !this.photoFind(id))) return false;
@@ -1284,7 +1295,9 @@ export class Gameplay {
     const s = this.cast.get(P.o.subject), p = this.player.position(); if (!s) return;
     const q = s.pos(), dx = p[0] - q[0], dz = p[2] - q[2], d = Math.hypot(dx, dz), y = s.yaw();
     const sees = d < P.o.spottedM && (-Math.sin(y) * dx - Math.cos(y) * dz) / (d || 1) > 0.3 && this.photoClear([q[0], q[1] + 1.6, q[2]], [p[0], p[1] + 1.5, p[2]]);
-    P.seenT = sees ? P.seenT + dt : 0; if (P.seenT >= Gameplay.PHOTO_SPOT_S) P.state = 'spotted';
+    // he comes to where the player stands talking (Wurtz to Ricky's bench, M13): time to step away before it counts
+    P.t = (P.t ?? 0) + dt; if (d > P.o.spottedM) P.off = true;
+    P.seenT = sees && (P.off || P.t > Gameplay.PHOTO_LEAVE_S) ? P.seenT + dt : 0; if (P.seenT >= Gameplay.PHOTO_SPOT_S) P.state = 'spotted';
   }
   private pedPruneT = 1;
   /**
@@ -2767,6 +2780,9 @@ export class Gameplay {
   private applyDamage(id: string, d: { amount: number; region?: string; source?: string; type: DamageType; bleed?: number; power?: number; /** bare hands: he is out cold, not dead */ fists?: boolean }) {
     { const ag = this.ai.agents.get(id); if (ag && ag.holdUp) ag.holdUp = false; }
     if (this.childPeds.has(id)) return null;
+    // a story fight, and somebody of the scene stands in it (Yiannis between his coats, M14): the other side's stray shots do not kill him, before the
+    // player has even turned round. The player's own do
+    if (this.cast.has(id) && this.combatObj && !this.combatObj.done && this.combatObj.o.mode !== 'defend' && d.source && this.combatObj.ids.includes(d.source)) return null;
     const before = this.healthSys.state(id);
     if (!before || before.dead) return null;
     if (id === this.ringOpponent && before.hp - d.amount * 1.5 <= 0) d = { ...d, amount: Math.max(0, (before.hp - 5) / 1.5) }; // never lethal in the ring

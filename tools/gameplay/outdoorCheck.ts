@@ -76,7 +76,7 @@ async function check(m: Def, o: Obj, i: number, st: { place?: string; mode?: str
   const SIDES = 4; for (let side = 0; side < SIDES; side++) {
     bad.clear(); const a0 = (side + 0.5) * Math.PI / 2, px = at.x + Math.sin(a0) * 40, pz = at.z + Math.cos(a0) * 40, pl: V = { x: px, y: heightAt(px, pz) + 0.15, z: pz };
     const turned = new Map<string, THREE.Object3D>(), acts = new Map<string, string>(), stage = createCastStage({ ready: () => true, player: () => pl, inside: () => false, road: (x: number, z: number) => heightAt(x, z), ground, slots: () => [], cellSpot: () => null, streetDoors: () => [], clear: () => true,
-      spawn: async (who: string) => ({ object: turned.set(who, new THREE.Object3D()).get(who)!, setDowned() {}, update() {}, dispose() {}, act(name: string) { acts.set(who, name); }, lookAt() {}, setSeat() {} }), bind: () => ({ down: false, release() {} }),
+      spawn: async (who: string) => ({ object: turned.set(who, new THREE.Object3D()).get(who)!, setDowned() {}, setLocomotion() {}, teleport() {}, update() {}, dispose() {}, act(name: string) { acts.set(who, name); }, lookAt() {}, setSeat() {} }), bind: () => ({ down: false, release() {} }),
       ...(spots ? { street: spots } : {}), benches: () => benches, lamps: () => lamps, crossing: (x: number, z: number) => !!sim.nearestIntersections(x, z, 6, 1).length } as never);
     stage.stage(people, at, null); for (let k = 0; k < 3; k++) { stage.update(0.1); await new Promise((r) => setImmediate(r)); }
     const all = people.map((p) => ({ p, q: stage.where(p.who) as V | null })); for (const a of all) if (!a.q) bad.add(`nobody|${n(a.p.who)} gets no place`);

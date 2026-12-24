@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import { judgeChase, planChase, refuge, type AgentSpec, type AgentState } from '../src/mission/chase';
 import { Places, type PlaceRec } from '../src/mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
-import { createMissionAgents } from '../src/engine/MissionAgents';
+import { createMissionAgents, simClass } from '../src/engine/MissionAgents';
+import { VEHICLE_CLASSES } from '../src/shared/traffic';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const recs = new Map((read('content/places.json').places as PlaceRec[]).map((p) => [p.id, p]));
@@ -108,4 +109,9 @@ test('it is on the street and he is still upstairs: it sets off when he comes ou
 test('an escape on foot leaves time to read what is asked: a pursuer at 5.4 m/s is not upon a player who starts running after four seconds', () => {
   const s = plan({ type: 'evade', from: ['char.gage'], safeZones: ['E'] }, { x: 100, z: 0 }), d = Math.hypot(s.spec.x, s.spec.z);
   assert.ok(d - 4 * 5.4 > 2.5, `${d.toFixed(0)} m off at the start`); assert.ok(d < 60, 'and not shaken off before it begins');
+});
+
+test('every car a job can put on the street has a name the sim knows (M10: the race asked for a truck and never began)', () => {
+  for (const [role, r] of Object.entries(read('content/vehicle_roles.json').roles as Record<string, { class: string }>)) { const c = simClass(r.class); assert.ok((VEHICLE_CLASSES as readonly string[]).includes(c), role); assert.ok(c !== 'sedan' || r.class === 'sedan', `${role}: ${r.class} became a sedan`); }
+  const asked: { vclass?: string }[] = []; createMissionAgents({ startAgent: (s: object) => { asked.push(s); return 0; } } as never, () => 'boxtruck')!.begin({ who: 'npc.flower_truck_driver', role: 'driver', body: 'car', x: 0, z: 0 }); assert.equal(asked[0].vclass, 'box_truck');
 });
