@@ -182,6 +182,8 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   }
   const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); paint([0.09, 0.066, 0.04], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
   if (lod < 2) canopyDress(k, c, lod);
+  k.resetState(); k.rgb = [1.35, 3.9, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + Math.abs(d - 2.2) * 0.55]; /* no mullion, brightest under the lamps */ t.pavePool(k, c - 6, c + 6, 0.02, 5.2); k.rgb = null; k.uvMap = null; // the canopy's lamps on the sidewalk
+ 
   paint([0.42, 0.31, 0.13], 1); letters(k, 'roofkit', 'HOTEL MCALPIN', c, 3.98, 3.405, 0.34, 0.03, lod ? 2 : 0, 0.12); paint(null, 1);
 }
 
