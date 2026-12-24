@@ -32,7 +32,7 @@ const TENANTS: Record<number, string[]> = {
 };
 /** walls over the low roofs, seen down the avenue: [building, lot wall that starts near here, from what height, sign] */
 const WALLS: { id: number; near: [number, number]; y: number; w: number; h: number; at: number; lines: string[]; ground: [number, number, number]; ink: [number, number, number]; faded?: boolean }[] = [
-  { id: 2185, near: [-531, -1189], y: 27, w: 26, h: 17, at: 0.74, lines: ['GRAND ILLUSION', 'GIRDLES · FOUNDATIONS', 'ENGINEERS ON STAFF'], ground: [0.42, 0.38, 0.29], ink: [0.05, 0.05, 0.075], faded: true },
+  { id: 2185, near: [-531, -1189], y: 33, w: 25, h: 16, at: 0.8, lines: ['GRAND ILLUSION', 'GIRDLES · FOUNDATIONS', 'ENGINEERS ON STAFF'], ground: [0.42, 0.38, 0.29], ink: [0.05, 0.05, 0.075], faded: true },
   { id: 2112, near: [-622, -1040], y: 31, w: 13.5, h: 13, at: 0.5, lines: ['LUSTGARDEN', 'COATS', 'MADE IN JULY. THINK ABOUT IT'], ground: [0.05, 0.06, 0.12], ink: [0.55, 0.51, 0.41], faded: true },
   { id: 2840, near: [-623, -1347], y: 37, w: 19, h: 14, at: 0.36, lines: ['DUCHESS OF CANARSIE', 'ROBES · HOUSECOATS'], ground: [0.16, 0.04, 0.035], ink: [0.56, 0.52, 0.42], faded: true },
 ];
@@ -40,11 +40,12 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
   const boards: FloorSign[] = [], walls: TradeWall[] = [], names = TENANTS[id] ?? [], ground = parts.find((p) => p.faces.some((f) => (f.minLod ?? 0) < 2) && !p.lift);
   if (ground && names.length) {
     const av = ground.faces.filter((f) => Math.abs(f.b[0] - f.a[0]) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 11), side = ground.faces.filter((f) => !av.includes(f) && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 20), at = [...av, ...av, ...side];
+    const onTan = ground.floors.some((f) => f.mat === 'terracotta_buff');
     names.forEach((text, i) => {
       const f = at[i % at.length], L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), k = Math.min(ground.floors.length - 2, 1 + ((i * 2 + (id % 2)) % 7)), y = ground.floors.slice(0, k + 1).reduce((n, q) => n + q.h, 0), under = ground.floors[k], room = under.h - (under.head ?? under.h - 0.7) + (ground.floors[k + 1].sill ?? 0.75);
       // on the wall between one storey's window heads and the next one's sills, whole bays wide
       const h = Math.min(0.95, room - 0.3), m = f.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * m) / (f.bay ?? 3.7))), bw = (L - 2 * m) / n, take = Math.min(n, Math.max(2, Math.round((text.length * 0.55) / bw))), first = Math.min(n - take, Math.floor(((i * 0.37 + (id % 5) * 0.13) % 1) * (n - take + 1)));
-      boards.push({ a: f.a, b: f.b, s: m + (first + take / 2) * bw, y: y - (under.h - (under.head ?? under.h - 0.7)) + (room - h) / 2, w: take * bw - 0.5, h, text, look: id + i * 5 });
+      boards.push({ a: f.a, b: f.b, s: m + (first + take / 2) * bw, y: y - (under.h - (under.head ?? under.h - 0.7)) + (room - h) / 2, w: take * bw - 0.5, h, text, look: onTan ? [0, 1, 2, 4][(id + i * 3) % 4] : id + i * 5 }); // (a cream board is lost on tan brick)
     });
   }
   for (const g of WALLS.filter((q) => q.id === id)) for (const p of parts) for (const w of p.lots ?? []) if (Math.hypot(w.a[0] - g.near[0], w.a[1] - g.near[1]) < 2.5 && p.roofH > g.y + g.h) { w.plain = true; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); walls.push({ ...g, a: w.a, b: w.b, s: Math.max(g.w / 2 + 0.6, Math.min(L - g.w / 2 - 0.6, L * g.at)) }); }
