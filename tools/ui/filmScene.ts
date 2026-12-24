@@ -9,8 +9,10 @@ const a = process.argv.slice(2), arg = (k: string, d: string) => { const i = a.i
 const script = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, `../../content/cutscenes/${id}.json`), 'utf8')) as { time?: string }, fresh = a.includes('--newgame'); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const CLOCK = `(() => { const real = performance.now.bind(performance), raf = requestAnimationFrame.bind(window); let base = null, from = 0;
   const now = () => (base === null ? real() : base + Math.min(20, (real() - from) * 0.004)); performance.now = now;
-  window.requestAnimationFrame = (f) => raf(() => f(now()));
-  window.__film = { hold() { const n = now(); base = n; from = real(); }, step(ms) { base += ms; from = real(); }, real };
+  // once the film runs, the page draws only when it is asked to: it would redraw the city two or three times while each picture is saved
+  let gate = null; const go = () => { const q = gate; gate = []; raf(() => { for (const f of q) f(now()); }); };
+  window.requestAnimationFrame = (f) => (gate ? gate.push(f) : raf(() => f(now())));
+  window.__film = { hold() { const n = now(); base = n; from = real(); gate = []; }, step(ms) { base += ms; from = real(); go(); }, go, real };
   Element.prototype.requestPointerLock = async function () {}; })()`;
 await withServer(async (base) => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: W, height: H } }); p.setDefaultTimeout(900_000); await p.addInitScript(CLOCK);
@@ -26,11 +28,11 @@ await withServer(async (base) => {
   await p.evaluate(async () => { const T = (window as any).__T74, c = T.ui.cinema, t0 = (window as any).__film.real(); let ok = 0; while (ok < 6 && (window as any).__film.real() - t0 < 240_000) { c.seek(0); await new Promise((r) => setTimeout(r, 400)); ok = T.world?.idle && !(T.links?.pending?.() > 0) ? ok + 1 : 0; } c.warmUntil = 0; c.seek(0); (window as any).__film.hold(); }); log('first shot ready');
   const rows: unknown[] = []; let n = 0, tail = Math.round(+arg('after', '1.5') * FPS);
   for (;; n++) {
-    const r = await p.evaluate(async (ms) => { const W2 = window as any, T = W2.__T74, c = T.ui.cinema, f = T.drawnFrames; W2.__film.step(ms); const t0 = W2.__film.real(); while (T.drawnFrames < f + 1 && W2.__film.real() - t0 < 60_000) await new Promise((q) => setTimeout(q, 4));
+    const r = await p.evaluate(async (ms) => { const W2 = window as any, T = W2.__T74, c = T.ui.cinema, f = T.drawnFrames; W2.__film.step(ms); const t0 = W2.__film.real(); let asked = W2.__film.real(); while (T.drawnFrames < f + 1 && W2.__film.real() - t0 < 120_000) { await new Promise((q) => setTimeout(q, 4)); if (W2.__film.real() - asked > 1500) { asked = W2.__film.real(); W2.__film.go(); } }
       return { t: c.playing ? +c.t.toFixed(3) : -1, dur: c.tl?.duration, shot: c.playing ? c.tl.shots[c.tl.shotIndexAt(c.t)].id : '', pend: T.links?.pending?.() ?? 0 }; }, 1000 / FPS);
     await p.screenshot({ path: path.join(OUT, `f${String(n).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 92 }); rows.push(r);
     if (fresh && r.t > (r.dur ?? 0) - 1.5) await p.keyboard.up('KeyW');
-    if (n % (FPS * 2) === 0) log(`${n}: ${JSON.stringify(r)}`); if (r.t < 0 && tail-- <= 0) break; if (n > FPS * 240) break;
+    if (n % FPS === 0) log(`${n}: ${JSON.stringify(r)}`); if (r.t < 0 && tail-- <= 0) break; if (n > FPS * 240) break;
   }
   log(`end; the player at ${await at()}`); const spawn = await p.evaluate(() => (window as any).__T74.world.manifest.spawn); log(`his mark: ${spawn.x}, ${spawn.z}`); fs.writeFileSync(path.join(OUT, 'film.json'), JSON.stringify(rows)); await b.close();
 });
