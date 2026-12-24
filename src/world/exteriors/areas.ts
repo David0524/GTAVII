@@ -15,6 +15,9 @@ import type { BuildingSpec } from './facade';
 // ---- 42nd St, Bryant Park, Fifth above 35th (exteriors 4)
 // import * as midtown42 from './midtown42';
 
+// ---- The Garment District, W 35th to W 40th St, Sixth to Ninth (exteriors 5)
+import * as garment from './garment';
+
 interface Area { AREA_BUILDINGS: Record<string, BuildingSpec>; AREA_GROUPS: Record<string, string[]> }
 const AREAS: Area[] = [
   // ---- Herald Square, W 34th St, Penn (exteriors 2)
@@ -25,6 +28,9 @@ const AREAS: Area[] = [
 
   // ---- 42nd St, Bryant Park, Fifth above 35th (exteriors 4)
   // midtown42,
+
+  // ---- The Garment District, W 35th to W 40th St, Sixth to Ninth (exteriors 5)
+  garment,
 
 ];
 

@@ -107,6 +107,9 @@ export interface BuildingSpec {
   proxy?: (k: Kit, oy: number, t: FacadeTools) => void;
   /** the whole front belongs to one store that letters itself: the game's planned shop signs on it are dropped */
   ownSigns?: boolean;
+  /** the first part of a group that replaces the whole shell inside an outline of any shape, not a box: the outline (x, z, x, z …) and the
+   *  shell's height, so that a taller neighbor's wall on the same lot line stays (heroCut.ts) */
+  cut?: { ring: number[]; h: number };
   /** points (world x, z) whose mean ground height seats this part, when it is one of several fronts of a building on a slope */
   seat?: [number, number][];
   /** shifts which shop bays are lit and which gated (rows: not every house alike) */
