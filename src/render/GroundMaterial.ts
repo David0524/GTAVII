@@ -16,6 +16,7 @@ import { FILM_MASK } from './WetReflections';
 import { WET_N, WET_SPAN, decodeKerb, groundWater, skySheen, wetMap, wetU } from './wetness';
 import { lampGlint, lampUniforms } from './lampLight';
 import { unlessBaked } from './gi/BakedLight';
+import { frameUniform } from './frameUniform';
 
 /** Call `material.detail.load(renderer, quality)` once; until then the ground is drawn with its slow variation only. `relief` is for the wet street. */
 export type GroundMaterial = THREE.MeshStandardNodeMaterial & { detail: ReturnType<typeof groundDetail>; relief: { low: unknown; porosity: unknown; block: unknown } };
@@ -27,7 +28,7 @@ export type GroundMaterial = THREE.MeshStandardNodeMaterial & { detail: ReturnTy
  * floor read as pale blue-white asphalt with the lamp pools lost in it (oversight, rear_open_street 3cbf742f). main
  * sets it from Atmosphere each frame. The lamp field (emissive) and the real lamp spots are direct light: untouched.
  */
-export const groundSkyView = uniform(1);
+export const groundSkyView = frameUniform(1);
 
 export function createGroundMaterial(lite = false): GroundMaterial {
   { const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('groundlite') : null; if (q !== null) lite = q !== '0'; }

@@ -25,8 +25,9 @@ import { buildLampPole, HEAD_OUT, HEAD_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 import { FIELDS } from './streets/roadFields';
 import { islandDistance } from './streets/islands';
+import { frameUniform } from '../render/frameUniform';
 
-export const streetLightUniforms = { lightsOn: uniform(0) };
+export const streetLightUniforms = { lightsOn: frameUniform(0) };
 
 const AVENUE = /Avenue|Broadway|^(East|West) (14|23|34|42)(st|nd|rd|th) Street/;
 /** share of the avenues already converted to sodium by 1974 (whole avenues, by name) */

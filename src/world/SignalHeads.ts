@@ -20,7 +20,8 @@ import { buildPedSignal, buildVehicleSignal, LENS_R, LENS_Y, LENS_Z, PANEL_H, PA
 import { PoleSet, poleMatrices } from './streets/poleSet';
 import { pedWordMask } from './streets/pedWords';
 
-export const signalUniforms = { time: uniform(0) };
+export const signalUniforms = { time: frameUniform(0) };
+import { frameUniform } from '../render/frameUniform';
 
 type FNode = THREE.Node<'float'>;
 /** the same value on every vertex */
