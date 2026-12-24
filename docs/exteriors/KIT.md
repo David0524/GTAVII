@@ -6,13 +6,13 @@ Owner: exteriors (Madison Square), branch `claude/exteriors-madison-sq`. Build o
 
 | Chat | Branch | Area | Folder |
 |---|---|---|---|
-| exteriors | claude/exteriors-madison-sq | Madison Square, up to the W 27th St roadway (z -351), west to the Sixth Avenue roadway (centerline x -328.5), its east side included | `src/world/exteriors/` |
+| exteriors | claude/exteriors-madison-sq | Madison Square, up to the W 27th St roadway (z -351), west up to the houses that front on Sixth Avenue | `src/world/exteriors/` |
 | exteriors 2 | claude/exteriors-herald-74 | Herald Square, W 34th St, Penn | `herald/` |
 | exteriors 3 | claude/exteriors-tenderloin-74 | W 27th to W 33rd St | `tenderloin/` |
 | exteriors 4 | claude/exteriors-42nd-74 | 42nd St, Bryant Park, Fifth above 35th | `midtown42/` |
 | exteriors 5 | claude/exteriors-garment-74 | Garment District, W 35th to W 40th, Sixth to Ninth | `garment/` |
 | exteriors 6 | claude/exteriors-fifth-74 | Fifth 27th to 35th, Empire State, Madison Ave | `fifth/` |
-| exteriors 7 | claude/exteriors-chelsea-74 | W 21st to W 27th St, from the west side of Sixth Avenue on | its own folder |
+| exteriors 7 | claude/exteriors-chelsea-74 | Sixth Avenue, both sides, W 21st to W 27th, corner houses with their side street fronts, and everything west of it | `chelsea/` |
 
 Ground, street furniture, trash and roof water tanks belong to the streets chat (claude/streets-74).
 
@@ -22,6 +22,8 @@ Ground, street furniture, trash and roof water tanks belong to the streets chat 
 2. In `areas.ts` uncomment the two lines under your heading. Touch no other line there. Two fronts with one id throw at load.
 3. Row fronts: `npx tsx tools/exteriors/rowdata.ts <ids> <out file> <export name>`, then `rowSpec(front, previous)` in street order.
 4. Landmarks: `mass` (stacked footprints, `mass.ts`) or `build` (your own builder, with `FacadeTools`).
+
+At a seam between two areas the party wall or gap belongs to whoever builds the taller house.
 
 No new hand-made front on a lot that docs/research/buildings/SUSPECTS.md (claude/building-research-74) lists, until the lot has its record.
 
