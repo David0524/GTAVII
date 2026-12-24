@@ -50,6 +50,8 @@ type ChunkState = {
   full?: boolean;
   /** a ready shell chunk re-requested from the worker to become full */
   upgrading?: boolean;
+  /** stands as its plain shell although close, because a hero of its is not installed yet */
+  heroWait?: boolean;
   /** exteriors heroes cut out of this chunk's lod0: it draws its (uncut) lod1 shell until they are installed */
   heroCut?: string[];
 };
@@ -228,7 +230,7 @@ export class World {
         // a chunk whose lod0 has heroes cut out keeps its lod1 shell (the building whole) until they are installed: no hole
         // while a hero's textures load (25-60 s at boot on the flatiron board), none at all if one fails
         const heroWait = target === 0 && !!c.heroCut?.length && !!this.heroes && c.heroCut.some((id) => !this.heroes!.heroIds.has(id));
-        this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
+        c.heroWait = heroWait; this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
         if (c.props) c.props.visible = d <= this.quality.propsRadius;
         if (c.street) for (const m of c.street) m.visible = d <= STREET_R && !this.debugHide.has(m.name);
         if (c.detail) for (let q = 0; q < 4; q++) { // quadrant boxes: 100 m, centred +-50 m from the chunk centre
@@ -282,6 +284,18 @@ export class World {
       total++; if (c.status === 'ready') ready++;
     }
     return { ready, total };
+  }
+
+  /** What within r of (x,z) still shows a plain shell in place of what is wanted: 'a block' whose full version is on its way, and heroes by id that
+   *  are being built or wait for their programs. A shell counts as drawn, so a gate that asks only about drawn meshes lets it through. */
+  shellsNear(x: number, z: number, r: number): string[] {
+    const S = this.manifest.chunkSize, out = new Set<string>();
+    for (const c of this.chunks.values()) {
+      if (c.status !== 'ready' || Math.hypot(Math.max(Math.abs(x - c.cx) - S / 2, 0), Math.max(Math.abs(z - c.cz) - S / 2, 0)) > r) continue;
+      if (c.upgrading && !c.full) out.add('a block');
+      if (c.heroWait && c.full && this.heroes) for (const id of c.heroCut ?? []) if (!this.heroes.heroIds.has(id)) out.add(id);
+    }
+    return [...out];
   }
 
   private pump() {
