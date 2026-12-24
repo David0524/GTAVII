@@ -45,3 +45,17 @@ What else it shows: hardly anyone walks in step or side by side in a row; most a
 ## Still to find
 
 Madison Square itself; night and rain; winter is out of scope; at least two pieces of footage of people walking; counts from three more places (Fifth Avenue at lunch, the garment district, 42nd Street in the evening).
+
+## Sitting (src/characters/anim/seated.ts)
+
+The six poses were keyed first and held against these photographs afterwards (24 Dec). For posture only: the clothes are twenty years too early. Not in the game, no face used.
+
+| photograph | taken | rights | what it shows |
+|---|---|---|---|
+| [People sitting on park bench](https://www.loc.gov/item/2020635933/) | 1953, A. Rizzuto (Library of Congress) | no known restrictions | one leg over the other; feet apart, both hands up; bent right over a newspaper held between the knees |
+| [People sitting on park benches in New York City](https://www.loc.gov/item/2020636286/) | 1956, the same | no known restrictions | two couples turned to each other, legs or ankles crossed; a woman alone, ankles crossed, hands in her lap |
+| [People sitting on a park bench in New York City](https://www.loc.gov/item/2020636606/) | 1958, the same | no known restrictions | elbows on the knees, hands clasped; turned aside, chin on the hand, legs stretched out; upright with an open newspaper |
+| [In Battery Park](https://commons.wikimedia.org/wiki/File:IN_BATTERY_PARK,_LOWER_MANHATTAN_-_NARA_-_549909.jpg) | May 1973 | public domain | steps: elbows on the knees, hands together; chin in the hand |
+| [Subway passengers, Lexington Avenue line](https://commons.wikimedia.org/wiki/File:SUBWAY_PASSENGERS_ABOARD_A_NEW_YORK_CITY_TRANSIT_AUTHORITY_CAR_ON_THE_LEXINGTON_AVENUE_LINE_ARE_OBLIVIOUS_TO_THE..._-_NARA_-_556813.jpg) | 1973 | public domain | seated passengers bent over papers and books |
+
+Taken from them: no two people on a bench sit alike; women in skirts cross the legs or the ankles; people who know each other turn their knees and heads to one another; those alone look down or away. **Still missing in the game:** reading a newspaper (two or three of about eleven people on the benches), chin on the hand, couples turned toward each other. No footage of people sitting down or getting up yet.
