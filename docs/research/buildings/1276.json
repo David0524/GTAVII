@@ -1,0 +1,671 @@
+[
+ {
+  "lot": "1-01276-0001",
+  "lotToday": null,
+  "bin": [
+   "1035330"
+  ],
+  "gameId": [
+   5071,
+   5073,
+   5072
+  ],
+  "address": "479-485 Fifth Avenue, NE corner of E 41st St",
+  "name": null,
+  "built": 1914,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 62.5,
+  "storeys": "14 (records); 9 window levels can be counted at the corner",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Chamfered corner block: shaft of very dark brick with a light sill band at every floor and paired double-hung windows, under a dark top cornice; below it a white base of two floors with tall windows, a cornice between them, and an orange sign band over the shop glazing. The left edge is cut off, so the bays cannot be counted.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph gives 9 window levels from the shop glazing to the top; the records and the game have 14 (62.5 m): check the height against another picture."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0004",
+  "lotToday": null,
+  "bin": [
+   "1076266"
+  ],
+  "gameId": [
+   4267,
+   4270
+  ],
+  "address": "487 Fifth Avenue",
+  "name": null,
+  "built": 1971,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 129.7,
+  "storeys": "33 (records); only the lowest levels are in the photograph",
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Street base only: shop front at sidewalk level, above it about two floors of dark glass mostly behind a large blue banner, then a deep blank white band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 4",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: David's ... & Cookies (banner and shop sign).",
+   "The tower of the records (built 1971) does not show in this narrow view: height, cladding and windows are not seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0022",
+  "lotToday": null,
+  "bin": [
+   "1035331"
+  ],
+  "gameId": [
+   2272
+  ],
+  "address": "301 Madison Avenue",
+  "name": null,
+  "built": 1939,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 20.2,
+  "storeys": "6 (photograph, counting the braced band); records 5",
+  "footprint": "as in the game",
+  "use": "shops, offices above",
+  "front": "Very narrow front of one bay in a light stone frame: awning and shop at the street, a black band with diagonal bracing above it, then a tall framed opening with three floors of dark glazing and dark spandrels, a small cornice and one more window floor on top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 22",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Is the black braced band part of a two-storey shop front? The records give 5 floors."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0023",
+  "lotToday": null,
+  "bin": [
+   "1035332"
+  ],
+  "gameId": [
+   1205
+  ],
+  "address": "299 Madison Avenue, NE corner of E 41st St",
+  "name": null,
+  "built": 1913,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 56.7,
+  "storeys": "14 (records); about that in the photograph, floors blur",
+  "footprint": "as in the game",
+  "use": "offices, shop below",
+  "front": "Narrow, deep tower: the Madison Avenue end is a light grid of thin piers and wide glass, the long side on E 41st St is dark brown brick with regular small windows; ornamented top, and a carved light stone band low on the side street.",
+  "sides": "Long E 41st St side: dark brown brick, punched windows.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 23",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0024",
+  "lotToday": null,
+  "bin": [
+   "1035333"
+  ],
+  "gameId": [
+   2858
+  ],
+  "address": "41 East 41st Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 18.6,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "restaurant below, floors above",
+  "front": "White painted front of 3 bays: two floors of double-hung windows, a cornice, and above it an attic floor with 3 small windows; below, a dark glazed second floor over a shop front with a red and yellow sign.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 24",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: restaurant (red sign, name not legible)."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0042",
+  "lotToday": null,
+  "bin": [
+   "1035335"
+  ],
+  "gameId": [
+   4177
+  ],
+  "address": "60 East 42nd Street (Lincoln Building)",
+  "name": "Lincoln Building",
+  "built": 1929,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 204,
+  "storeys": "55 (records); the top is far out of frame",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Light stone base with tall dark shop openings and two rows of small square windows above them; over it the tower, set back with deep recessed courts, in brick with continuous light piers and many small windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0051",
+  "lotToday": null,
+  "bin": [
+   "1035336"
+  ],
+  "gameId": [
+   4225
+  ],
+  "address": "50 East 42nd Street, SE corner of Madison Avenue",
+  "name": null,
+  "built": 1917,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 96.4,
+  "storeys": "27 (records); the upper part blurs",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Chamfered corner: light stone base of about five levels (shop floor, cornice, tall two-level windows, a row of small square windows, heavy cornice with a balustrade-like parapet); above it a set-back brick tower with a close grid of single windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 51",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0058",
+  "lotToday": [
+   58
+  ],
+  "bin": [],
+  "gameId": [
+   115,
+   116,
+   114
+  ],
+  "address": "East 42nd Street, just east of No. 26 (number not known), toward Madison Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "at least 3; the top is out of frame",
+  "footprint": "not known",
+  "use": "not known; street entrance",
+  "front": "Light stone building: round-arched entrance in a darker stone surround at the street, one window floor above it, a projecting cornice band, then a further floor of paired windows between flat pilasters.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The city records do not list this building (lost by 2001, when the tower on lot 58 was begun). Its address, width, height and date are not known; it is under lot 58 in the photograph caption.",
+   "Demolition filings of 2000-2001 under lot 58 also name 300 (2 storeys), 308 (3) and 310 (4) Madison Avenue and 9, 13 and 17 East 41st Street (4 each). No footprint record or photograph of them."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented one-storey and 5-storey buildings here. A light stone building of more than 3 storeys with an arched entrance stood east of the narrow 42nd Street fronts.",
+  "noMass": "only the photograph records this building: no outline, and its height is not visible"
+ },
+ {
+  "lot": "1-01276-0062",
+  "lotToday": [
+   58
+  ],
+  "bin": [
+   "1000000"
+  ],
+  "gameId": [
+   115
+  ],
+  "address": "26 East 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 18.3,
+  "storeys": "6 (demolition filing); ground, second floor, three dark floors and a cornice are visible",
+  "footprint": [
+   {
+    "bin": "1000000",
+    "areaM2": 186,
+    "outline": [
+     [
+      69.2,
+      -1507.5
+     ],
+     [
+      69,
+      -1534.3
+     ],
+     [
+      76,
+      -1534.4
+     ],
+     [
+      76.1,
+      -1507.5
+     ],
+     [
+      69.2,
+      -1507.5
+     ]
+    ]
+   }
+  ],
+  "use": "restaurant below, floors above",
+  "front": "Narrow dark front of wide metal windows and dark spandrels with a cornice hood at the top; the two lowest floors are covered by a white modern restaurant front with a wide second-floor window.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 62",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: Arby's.",
+   "Was the white front there in 1974?"
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented one-storey building. A narrow 6-storey (60 ft) dark front with a white two-storey restaurant front stood here."
+ },
+ {
+  "lot": "1-01276-0063",
+  "lotToday": null,
+  "bin": [
+   "1000000"
+  ],
+  "gameId": [],
+  "address": "24 East 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 20.7,
+  "storeys": "6 (demolition filing); agrees with the photograph",
+  "footprint": [
+   {
+    "bin": "1000000",
+    "areaM2": 178,
+    "outline": [
+     [
+      62.4,
+      -1534.3
+     ],
+     [
+      69,
+      -1534.3
+     ],
+     [
+      69.2,
+      -1507.5
+     ],
+     [
+      62.6,
+      -1507.4
+     ],
+     [
+      62.4,
+      -1534.3
+     ]
+    ]
+   }
+  ],
+  "use": "shop below, floors above",
+  "front": "Narrow brown-gray front with wide windows and a dark balcony or fire-escape rail at each upper floor; a large plain blue sign board covers the two floors above the shop.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 63",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: \"42\" on the blue board; the small lettering is not legible.",
+   "Whether the rails are a fire escape cannot be told for certain."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A narrow 6-storey (68 ft) building with a blue sign board over its lower floors stood here."
+ },
+ {
+  "lot": "1-01276-0064",
+  "lotToday": null,
+  "bin": [
+   "1000000"
+  ],
+  "gameId": [],
+  "address": "22 East 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2008,
+  "heightM": 20.7,
+  "storeys": "6 (demolition filing); 6 levels visible, possibly a further one cut off at the top",
+  "footprint": [
+   {
+    "bin": "1000000",
+    "areaM2": 173,
+    "outline": [
+     [
+      55.9,
+      -1534.3
+     ],
+     [
+      62.4,
+      -1534.3
+     ],
+     [
+      62.6,
+      -1507.4
+     ],
+     [
+      59.1,
+      -1507.3
+     ],
+     [
+      56.2,
+      -1507.3
+     ],
+     [
+      55.9,
+      -1534.3
+     ]
+    ]
+   }
+  ],
+  "use": "restaurant below, floors above",
+  "front": "White front of 3 bays: an iron balcony rail at the upper floor, a floor of three windows below it, then a floor with one wide dark window; the lower floors are a dark gray restaurant front with a tall black glazed panel and two upright signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 64",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: McDonald's.",
+   "Was the dark restaurant front there in 1974?"
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A narrow white 6-storey (68 ft) building with a dark two- or three-floor restaurant front stood here."
+ },
+ {
+  "lot": "1-01276-0065",
+  "lotToday": null,
+  "bin": [
+   "1035340",
+   "1035340"
+  ],
+  "gameId": [
+   4005
+  ],
+  "address": "20 East 42nd Street",
+  "name": null,
+  "built": 1939,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2008,
+  "heightM": 25.3,
+  "storeys": "6 (records); five levels and the edge of a sixth visible",
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Light painted front of 3 bays with square double-hung windows on every upper floor, a sign band above the second floor and a dark canopied shop front.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 65",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs: Fingernail ...; shop sign not legible.",
+   "The game has 8 floors in 25.3 m; the records and photograph point to 6."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0066",
+  "lotToday": null,
+  "bin": [
+   "1035341",
+   "1035341"
+  ],
+  "gameId": [
+   300
+  ],
+  "address": "18 East 42nd Street",
+  "name": null,
+  "built": 1939,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": 2008,
+  "heightM": 24.1,
+  "storeys": "6 (records); five levels and the edge of a sixth visible",
+  "footprint": "as in the game",
+  "use": "shops, floors above",
+  "front": "Light front of one wide bay: a multi-pane window group across the whole width on each upper floor with plain light spandrels; the second floor sits in a smooth white panel front above the shop door.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 66",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s sign: Tangy (large sign over the shop).",
+   "The game has 8 floors in 24.1 m; the records and photograph point to 6."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0069",
+  "lotToday": null,
+  "bin": [
+   "1035342"
+  ],
+  "gameId": [
+   3193
+  ],
+  "address": "501 Fifth Avenue, SE corner of E 42nd St",
+  "name": null,
+  "built": 1917,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 85.3,
+  "storeys": "21 (records); about 20 can be counted, upper floors blur",
+  "footprint": "as in the game",
+  "use": "offices, bank-like base",
+  "front": "Slender white tower with punched windows, several grouped under small arches low on the shaft; tall base of white stone with high round-arched windows (4 visible on the left face, 3 on the right), small pedimented doors or windows at the corner, and a heavy cornice above.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01276/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1276 lot 69",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The use of the arched base cannot be read from the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01276-0999",
+  "lotToday": null,
+  "bin": [
+   "1085730"
+  ],
+  "gameId": [
+   207
+  ],
+  "address": "Park Avenue Viaduct, Pershing Square (E 40th to E 42nd St)",
+  "name": "Park Avenue Viaduct",
+  "built": "1917-1919, Warren & Wetmore",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 3.7,
+  "storeys": "1 (records)",
+  "footprint": "as in the game",
+  "use": "road viaduct",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph. The record is 1 floor, 3.7 m; what the viaduct and any front under it looked like is not seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null,
+  "noMass": "a road viaduct, not a building block"
+ }
+]

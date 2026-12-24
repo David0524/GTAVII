@@ -1,0 +1,721 @@
+[
+ {
+  "lot": "1-01259-0001",
+  "lotToday": null,
+  "bin": [
+   "1034202"
+  ],
+  "gameId": [
+   4462,
+   4467,
+   4466
+  ],
+  "address": "1120 Avenue of the Americas, W 43rd to W 44th St",
+  "name": null,
+  "built": 1962,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 83.5,
+  "storeys": "21 (records); about that in the photograph",
+  "footprint": "as in the game",
+  "use": "offices, shops below",
+  "front": "Modern slab in two parts: a lower block of about 9 floors with close dark vertical window strips between light piers, over a two-storey base with a light band; behind it a taller tower with continuous window bands.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0011",
+  "lotToday": null,
+  "bin": [
+   "1034203"
+  ],
+  "gameId": [
+   1383
+  ],
+  "address": "47-49 West 43rd Street",
+  "name": "Royalton Hotel (name in the records)",
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 41.4,
+  "storeys": "13 (records); about 12 can be counted, very dark",
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": "Tall narrow dark masonry front with fire escapes down its face; the neighboring wall part on the upper left is painted light; a blue sidewalk shed hides the two lowest floors. Bays cannot be counted.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 11",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Color and ornament of the front are lost in shadow.",
+   "The blue shed suggests works at the time of the photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0014",
+  "lotToday": null,
+  "bin": [
+   "1034204"
+  ],
+  "gameId": [
+   3436
+  ],
+  "address": "42 West 44th Street",
+  "name": "Association of the Bar of the City of New York",
+  "built": "1895-1896, Cyrus L. W. Eidlitz",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 30.3,
+  "storeys": "4 (records); ground floor and one very tall floor under a heavy cornice can be seen",
+  "footprint": "as in the game",
+  "use": "bar association house",
+  "front": "Gray-beige limestone classical front: central three tall windows between flat pilasters, a plain end bay with a small panel on each side, then a heavy cornice; a blue shed or awning covers most of the ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 14",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 7 floors in 30.3 m: the photograph reads as far fewer floors. Check height and floor lines against another picture."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0018",
+  "lotToday": null,
+  "bin": [
+   "1076256"
+  ],
+  "gameId": [
+   3247
+  ],
+  "address": "33 West 43rd Street",
+  "name": "Fire Engine Company No. 65",
+  "built": "1897-1898, Hoppin & Koen",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 14.2,
+  "storeys": "4 (records); agrees with the photograph, top level dark",
+  "footprint": "as in the game",
+  "use": "firehouse",
+  "front": "Narrow ornate firehouse in light stone and brick: large red vehicle door with a small door on each side, a deep balcony on heavy brackets above it, a wide many-light window on the second floor, a row of windows above, and a cornice with a dark top level.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 18",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0019",
+  "lotToday": null,
+  "bin": [
+   "1034206"
+  ],
+  "gameId": [
+   5364,
+   5379
+  ],
+  "address": "23 West 43rd Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 78.6,
+  "storeys": "20 (records); about that in the photograph",
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Tan brick shaft with a regular grid of small windows over a white stone base of about four floors with small windows; plain light side wall toward the east; the top is stepped.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 19",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0025",
+  "lotToday": null,
+  "bin": [
+   "1034207"
+  ],
+  "gameId": [
+   5387,
+   5386,
+   5390,
+   5389
+  ],
+  "address": "15 West 43rd Street",
+  "name": "Princeton Club of New York",
+  "built": 1962,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 47.6,
+  "storeys": "about 11 (photograph); tax record 9, game 12",
+  "footprint": "as in the game",
+  "use": "club house",
+  "front": "Light masonry front with small square windows in a plain grid and a stepped zigzag roof line; base of larger windows under a thin string course, with flags and two projecting poles over the entrance.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 25",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Floor count differs: about 11 levels in the photograph, 9 in the tax record, 47.6 m in the footprint record."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0029",
+  "lotToday": null,
+  "bin": [
+   "1034208"
+  ],
+  "gameId": [
+   5384,
+   5381,
+   5383
+  ],
+  "address": "7 West 43rd Street",
+  "name": "Century Association Clubhouse",
+  "built": "1889-1891, McKim, Mead & White",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 25.5,
+  "storeys": "3 visible levels (records 5)",
+  "footprint": "as in the game",
+  "use": "club house",
+  "front": "Italian Renaissance palazzo: rusticated light stone ground floor with an arched central door and square windows; a very tall upper floor of tan brick with pilasters, a balcony, framed windows and round windows above them; heavy cornice and roof balustrade. Flags over the door.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 29",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The east part is in deep shadow: the number of bays cannot be counted."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0035",
+  "lotToday": null,
+  "bin": [
+   "1034209"
+  ],
+  "gameId": [],
+  "address": "516 Fifth Avenue, NW corner of W 43rd St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2014,
+  "heightM": 50.6,
+  "storeys": "14 (demolition filing); too dark to count",
+  "footprint": [
+   {
+    "bin": "1034209",
+    "areaM2": 317,
+    "outline": [
+     [
+      -39,
+      -1653.1
+     ],
+     [
+      -39,
+      -1651.4
+     ],
+     [
+      -39,
+      -1644.7
+     ],
+     [
+      -77,
+      -1644.6
+     ],
+     [
+      -77,
+      -1653
+     ],
+     [
+      -49.5,
+      -1653
+     ],
+     [
+      -39,
+      -1653.1
+     ]
+    ]
+   }
+  ],
+  "use": "offices, shops below",
+  "front": "Corner building of gray-brown masonry with rows of windows and a projecting green cornice near the top; the long W 43rd St side is in black shadow in its own photograph.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "corner, W 43rd St side in deep shadow",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "part of the Fifth Avenue front at the left edge",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Front detail, bays and shop fronts cannot be read.",
+   "Photograph lot number is 33; the records file the footprint under lot 35."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A 14-storey (165 ft) masonry building stood on the corner."
+ },
+ {
+  "lot": "1-01259-0035",
+  "lotToday": null,
+  "bin": [
+   "1034210"
+  ],
+  "gameId": [],
+  "address": "518 Fifth Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2014,
+  "heightM": 36.6,
+  "storeys": 8,
+  "footprint": [
+   {
+    "bin": "1034210",
+    "areaM2": 307,
+    "outline": [
+     [
+      -39.1,
+      -1661.2
+     ],
+     [
+      -39,
+      -1653.1
+     ],
+     [
+      -49.5,
+      -1653
+     ],
+     [
+      -77,
+      -1653
+     ],
+     [
+      -77,
+      -1656.5
+     ],
+     [
+      -77.1,
+      -1661.1
+     ],
+     [
+      -39.1,
+      -1661.2
+     ]
+    ]
+   }
+  ],
+  "use": "shops below, offices above",
+  "front": "Narrow white masonry front of 4 bays: six floors of double-hung windows, a thin iron balcony rail at the lowest of them, a dark projecting cornice at the top, and a tall dark shop base of about two storeys.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 34",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s signs on the shop fronts not legible.",
+   "Photograph lot number is 34; the records file the footprint under lot 35."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A white 8-storey building, 36.6 m, stood between the corner and No. 520."
+ },
+ {
+  "lot": "1-01259-0035",
+  "lotToday": null,
+  "bin": [
+   "1034211"
+  ],
+  "gameId": [],
+  "address": "520 Fifth Avenue",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2014,
+  "heightM": 24.1,
+  "storeys": "5 visible (demolition filing 6)",
+  "footprint": [
+   {
+    "bin": "1034211",
+    "areaM2": 365,
+    "outline": [
+     [
+      -39.1,
+      -1670.8
+     ],
+     [
+      -39.1,
+      -1669.8
+     ],
+     [
+      -39.1,
+      -1661.2
+     ],
+     [
+      -77.1,
+      -1661.1
+     ],
+     [
+      -77.1,
+      -1670.7
+     ],
+     [
+      -42,
+      -1670.8
+     ],
+     [
+      -39.1,
+      -1670.8
+     ]
+    ]
+   }
+  ],
+  "use": "shops, floors above",
+  "front": "Narrow light front of one wide bay: three upper floors each with a three-part window in a thin frame, a dark projecting cornice above, a second floor with one wide shop window and the shop front below, with sign bands.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "1980s shop signs not legible.",
+   "Five levels are visible; the 2012 filing says 6 storeys and 90 ft."
+  ],
+  "verdict": "missing",
+  "why": "The game has nothing here. A light 5- to 6-storey shop building, 24.1 m, stood here."
+ },
+ {
+  "lot": "1-01259-0047",
+  "lotToday": null,
+  "bin": [
+   "1034213"
+  ],
+  "gameId": [
+   3349
+  ],
+  "address": "12 West 44th Street",
+  "name": "Hotel Mansfield",
+  "built": "1901-1902, Renwick, Aspinwall & Owen",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 43.1,
+  "storeys": "12 (records)",
+  "footprint": "as in the game",
+  "use": "hotel",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "The 1980s photograph of this lot is only a 30-pixel-wide sliver and shows nothing usable. The landmark record names red brick and rusticated limestone, Beaux-Arts."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0048",
+  "lotToday": null,
+  "bin": [
+   "1034214"
+  ],
+  "gameId": [
+   3223
+  ],
+  "address": "20-24 West 44th Street",
+  "name": "General Society of Mechanics and Tradesmen",
+  "built": "1890, Lamb & Rich; altered 1903-1905",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 30,
+  "storeys": "7 (records); the photograph is too dark to count",
+  "footprint": "as in the game",
+  "use": "institute building",
+  "front": "Beaux-Arts stone front with tall columns running through the middle floors, a large arched window, projecting cornices and a deep top cornice; dark ground floor. A fire escape shows at the right edge.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 48",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photograph is very dark: colors, bays and storeys are not certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0054",
+  "lotToday": null,
+  "bin": [
+   "1034215"
+  ],
+  "gameId": [
+   1881
+  ],
+  "address": "30-32 West 44th Street",
+  "name": "Yale Club of New York City (now Penn Club)",
+  "built": "1900-1901, Tracy & Swartwout",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 56.4,
+  "storeys": "14 (records); about 11 window levels can be made out",
+  "footprint": "as in the game",
+  "use": "club house",
+  "front": "Tall narrow Beaux-Arts front of 3 bays: rusticated limestone base of two storeys with a tall central window over the door, a small-windowed level under a cornice with a central balcony, a red-brown brick shaft with paired small windows and round medallions near the top, and a heavy bracketed cornice.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 54",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-0117",
+  "lotToday": null,
+  "bin": [
+   "1034216"
+  ],
+  "gameId": [
+   3012
+  ],
+  "address": "35 West 43rd Street",
+  "name": null,
+  "built": 1920,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 13.9,
+  "storeys": "4 (records); about 3 can be counted",
+  "footprint": "as in the game",
+  "use": "shop below, floors above",
+  "front": "Narrow white front with rows of small windows and a flat top, next to the firehouse on its west; a yellow sign at street level. Seen only at the left edge of the neighbor's photograph.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 18",
+    "date": "c. 1982-1987",
+    "shows": "at the left edge, partly cut off",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own. Storeys and bays are not certain."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-7501",
+  "lotToday": null,
+  "bin": [
+   "1034205"
+  ],
+  "gameId": [
+   3527
+  ],
+  "address": "36 West 44th Street",
+  "name": null,
+  "built": 1922,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 53.3,
+  "storeys": "14 (records)",
+  "footprint": "as in the game",
+  "use": "not seen",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-01259-7502",
+  "lotToday": null,
+  "bin": [
+   "1034212"
+  ],
+  "gameId": [
+   4545,
+   4546,
+   4547
+  ],
+  "address": "522 Fifth Avenue, SW corner of W 44th St",
+  "name": "Morgan Guaranty Trust Co.",
+  "built": 1919,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 98,
+  "storeys": "23 (records); only the lower floors are in view",
+  "footprint": "as in the game",
+  "use": "offices, bank or shop base",
+  "front": "Light stone front: a tall ground-floor opening about two storeys high, a plain white band, then rows of framed windows going up out of the picture. Seen only at the right edge of the photograph of No. 520.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01259/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 1259 lot 35",
+    "date": "c. 1982-1987",
+    "shows": "at the right edge, lower floors only",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photograph of its own: corner, W 44th St side, setbacks and top are not seen."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]

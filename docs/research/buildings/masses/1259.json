@@ -1,0 +1,153 @@
+{
+ "note": "Block 1259: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground.",
+ "source": "docs/research/buildings/1259.json",
+ "buildings": [
+  {
+   "building": 900056,
+   "new": true,
+   "replaces": [],
+   "lot": "1259/35",
+   "name": null,
+   "address": "516 Fifth Avenue, NW corner of W 43rd St",
+   "built": null,
+   "storeys": "14 (demolition filing); too dark to count",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 50.6,
+     "ring": [
+      [
+       -39,
+       -1653.1
+      ],
+      [
+       -39,
+       -1651.4
+      ],
+      [
+       -39,
+       -1644.7
+      ],
+      [
+       -77,
+       -1644.6
+      ],
+      [
+       -77,
+       -1653
+      ],
+      [
+       -49.5,
+       -1653
+      ],
+      [
+       -39,
+       -1653.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900057,
+   "new": true,
+   "replaces": [],
+   "lot": "1259/35",
+   "name": null,
+   "address": "518 Fifth Avenue",
+   "built": null,
+   "storeys": 8,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 36.6,
+     "ring": [
+      [
+       -39.1,
+       -1661.2
+      ],
+      [
+       -39,
+       -1653.1
+      ],
+      [
+       -49.5,
+       -1653
+      ],
+      [
+       -77,
+       -1653
+      ],
+      [
+       -77,
+       -1656.5
+      ],
+      [
+       -77.1,
+       -1661.1
+      ],
+      [
+       -39.1,
+       -1661.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900058,
+   "new": true,
+   "replaces": [],
+   "lot": "1259/35",
+   "name": null,
+   "address": "520 Fifth Avenue",
+   "built": null,
+   "storeys": "5 visible (demolition filing 6)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 24.1,
+     "ring": [
+      [
+       -39.1,
+       -1670.8
+      ],
+      [
+       -39.1,
+       -1669.8
+      ],
+      [
+       -39.1,
+       -1661.2
+      ],
+      [
+       -77.1,
+       -1661.1
+      ],
+      [
+       -77.1,
+       -1670.7
+      ],
+      [
+       -42,
+       -1670.8
+      ],
+      [
+       -39.1,
+       -1670.8
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -77,6 +77,6 @@ for r in recs:
     m = re.search(r'\b([NS])([EW]) corner of ([EW]) ', r['address'] or ''); p = middle(r)
     if m and p and (m[1] == 'S') != (p[1] < cz): print(f"  CHECK corner: {r['address']} (lot {r['lot'][-4:]}): {'north' if p[1] < cz else 'south'} side of the block, so it is the {'S' if p[1] < cz else 'N'}? corner")
     if m and ('Fifth' in r['address'] or 'Madison' in r['address'] or 'Park Avenue' in r['address']):
-        no = re.search(r'\d+', r['address']); even = int(no[0]) % 2 == 0; west = even  # Fifth, Madison and Park South: even numbers on the west side
+        no = re.match(r'\d+', r['address']); west = int(no[0]) % 2 == 0 if no else m[2] == 'W'; even = west  # Fifth, Madison and Park South: even numbers on the west side
         if (m[2] == 'W') != west: print(f"  CHECK corner: {r['address']} (lot {r['lot'][-4:]}): {'even' if even else 'odd'} number, so it is the ?{'W' if west else 'E'} corner")
 print(f'{len(recs)} records, {len(bad)} wrong' + (f'; NOT COVERED: lots {left}' if left else ''))

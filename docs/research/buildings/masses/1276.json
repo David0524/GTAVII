@@ -1,0 +1,135 @@
+{
+ "note": "Block 1276: what stood there in 1974 instead of the invented buildings. Metres above the sidewalk, rings in world x, z. \"replaces\" lists every game building on the same ground.",
+ "source": "docs/research/buildings/1276.json",
+ "buildings": [
+  {
+   "building": 115,
+   "new": false,
+   "replaces": [
+    115
+   ],
+   "lot": "1276/62",
+   "name": null,
+   "address": "26 East 42nd Street",
+   "built": null,
+   "storeys": "6 (demolition filing); ground, second floor, three dark floors and a cornice are visible",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.3,
+     "ring": [
+      [
+       69.2,
+       -1507.5
+      ],
+      [
+       69,
+       -1534.3
+      ],
+      [
+       76,
+       -1534.4
+      ],
+      [
+       76.1,
+       -1507.5
+      ],
+      [
+       69.2,
+       -1507.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900054,
+   "new": true,
+   "replaces": [],
+   "lot": "1276/63",
+   "name": null,
+   "address": "24 East 42nd Street",
+   "built": null,
+   "storeys": "6 (demolition filing); agrees with the photograph",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 20.7,
+     "ring": [
+      [
+       62.4,
+       -1534.3
+      ],
+      [
+       69,
+       -1534.3
+      ],
+      [
+       69.2,
+       -1507.5
+      ],
+      [
+       62.6,
+       -1507.4
+      ],
+      [
+       62.4,
+       -1534.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 900055,
+   "new": true,
+   "replaces": [],
+   "lot": "1276/64",
+   "name": null,
+   "address": "22 East 42nd Street",
+   "built": null,
+   "storeys": "6 (demolition filing); 6 levels visible, possibly a further one cut off at the top",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "record",
+   "parts": [
+    {
+     "id": "body",
+     "top": 20.7,
+     "ring": [
+      [
+       55.9,
+       -1534.3
+      ],
+      [
+       62.4,
+       -1534.3
+      ],
+      [
+       62.6,
+       -1507.4
+      ],
+      [
+       59.1,
+       -1507.3
+      ],
+      [
+       56.2,
+       -1507.3
+      ],
+      [
+       55.9,
+       -1534.3
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

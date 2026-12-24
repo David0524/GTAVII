@@ -1,0 +1,280 @@
+{
+ "intro": "W 43rd to W 44th St, Sixth to Fifth Avenue: 16 records of what stood there in 1974, 14 seen in the 1980s photographs and two without (36 West 44th Street and the Mansfield Hotel). The three buildings at 516-520 Fifth Avenue, demolished in 2012, are missing from the game.",
+ "checkedBy": "helper",
+ "worst": [
+  35,
+  14,
+  25
+ ],
+ "seen": {
+  "1": {
+   "address": "1120 Avenue of the Americas, W 43rd to W 44th St",
+   "storeys": "21 (records); about that in the photograph",
+   "use": "offices, shops below",
+   "front": "Modern slab in two parts: a lower block of about 9 floors with close dark vertical window strips between light piers, over a two-storey base with a light band; behind it a taller tower with continuous window bands.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "11": {
+   "address": "47-49 West 43rd Street",
+   "storeys": "13 (records); about 12 can be counted, very dark",
+   "use": "hotel",
+   "front": "Tall narrow dark masonry front with fire escapes down its face; the neighboring wall part on the upper left is painted light; a blue sidewalk shed hides the two lowest floors. Bays cannot be counted.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Royalton Hotel (name in the records)",
+   "open": [
+    "Color and ornament of the front are lost in shadow.",
+    "The blue shed suggests works at the time of the photograph."
+   ]
+  },
+  "14": {
+   "address": "42 West 44th Street",
+   "storeys": "4 (records); ground floor and one very tall floor under a heavy cornice can be seen",
+   "use": "bar association house",
+   "front": "Gray-beige limestone classical front: central three tall windows between flat pilasters, a plain end bay with a small panel on each side, then a heavy cornice; a blue shed or awning covers most of the ground floor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Association of the Bar of the City of New York",
+   "built": "1895-1896, Cyrus L. W. Eidlitz",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The game has 7 floors in 30.3 m: the photograph reads as far fewer floors. Check height and floor lines against another picture."
+   ]
+  },
+  "18": {
+   "address": "33 West 43rd Street",
+   "storeys": "4 (records); agrees with the photograph, top level dark",
+   "use": "firehouse",
+   "front": "Narrow ornate firehouse in light stone and brick: large red vehicle door with a small door on each side, a deep balcony on heavy brackets above it, a wide many-light window on the second floor, a row of windows above, and a cornice with a dark top level.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Fire Engine Company No. 65",
+   "built": "1897-1898, Hoppin & Koen",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "19": {
+   "address": "23 West 43rd Street",
+   "storeys": "20 (records); about that in the photograph",
+   "use": "offices",
+   "front": "Tan brick shaft with a regular grid of small windows over a white stone base of about four floors with small windows; plain light side wall toward the east; the top is stepped.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared"
+  },
+  "25": {
+   "address": "15 West 43rd Street",
+   "storeys": "about 11 (photograph); tax record 9, game 12",
+   "use": "club house",
+   "front": "Light masonry front with small square windows in a plain grid and a stepped zigzag roof line; base of larger windows under a thin string course, with flags and two projecting poles over the entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Princeton Club of New York",
+   "open": [
+    "Floor count differs: about 11 levels in the photograph, 9 in the tax record, 47.6 m in the footprint record."
+   ]
+  },
+  "29": {
+   "address": "7 West 43rd Street",
+   "storeys": "3 visible levels (records 5)",
+   "use": "club house",
+   "front": "Italian Renaissance palazzo: rusticated light stone ground floor with an arched central door and square windows; a very tall upper floor of tan brick with pilasters, a balcony, framed windows and round windows above them; heavy cornice and roof balustrade. Flags over the door.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Century Association Clubhouse",
+   "built": "1889-1891, McKim, Mead & White",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The east part is in deep shadow: the number of bays cannot be counted."
+   ]
+  },
+  "35#1": {
+   "address": "516 Fifth Avenue, NW corner of W 43rd St",
+   "storeys": "14 (demolition filing); too dark to count",
+   "use": "offices, shops below",
+   "front": "Corner building of gray-brown masonry with rows of windows and a projecting green cornice near the top; the long W 43rd St side is in black shadow in its own photograph.",
+   "confidence": "C",
+   "verdict": "missing",
+   "bins": [
+    "1034209"
+   ],
+   "heightM": 50.6,
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01259/0033.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1259 lot 33",
+     "date": "c. 1982-1987",
+     "shows": "corner, W 43rd St side in deep shadow",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01259/0034.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1259 lot 34",
+     "date": "c. 1982-1987",
+     "shows": "part of the Fifth Avenue front at the left edge",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has nothing here. A 14-storey (165 ft) masonry building stood on the corner.",
+   "open": [
+    "Front detail, bays and shop fronts cannot be read.",
+    "Photograph lot number is 33; the records file the footprint under lot 35."
+   ]
+  },
+  "35#2": {
+   "address": "518 Fifth Avenue",
+   "storeys": 8,
+   "use": "shops below, offices above",
+   "front": "Narrow white masonry front of 4 bays: six floors of double-hung windows, a thin iron balcony rail at the lowest of them, a dark projecting cornice at the top, and a tall dark shop base of about two storeys.",
+   "confidence": "C",
+   "verdict": "missing",
+   "bins": [
+    "1034210"
+   ],
+   "heightM": 36.6,
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01259/0034.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1259 lot 34",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has nothing here. A white 8-storey building, 36.6 m, stood between the corner and No. 520.",
+   "open": [
+    "1980s signs on the shop fronts not legible.",
+    "Photograph lot number is 34; the records file the footprint under lot 35."
+   ]
+  },
+  "35#3": {
+   "address": "520 Fifth Avenue",
+   "storeys": "5 visible (demolition filing 6)",
+   "use": "shops, floors above",
+   "front": "Narrow light front of one wide bay: three upper floors each with a three-part window in a thin frame, a dark projecting cornice above, a second floor with one wide shop window and the shop front below, with sign bands.",
+   "confidence": "C",
+   "verdict": "missing",
+   "bins": [
+    "1034211"
+   ],
+   "heightM": 24.1,
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01259/0035.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1259 lot 35",
+     "date": "c. 1982-1987",
+     "shows": "street front, color",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "why": "The game has nothing here. A light 5- to 6-storey shop building, 24.1 m, stood here.",
+   "open": [
+    "1980s shop signs not legible.",
+    "Five levels are visible; the 2012 filing says 6 storeys and 90 ft."
+   ]
+  },
+  "47": {
+   "address": "12 West 44th Street",
+   "storeys": "12 (records)",
+   "use": "hotel",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "name": "Hotel Mansfield",
+   "built": "1901-1902, Renwick, Aspinwall & Owen",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The 1980s photograph of this lot is only a 30-pixel-wide sliver and shows nothing usable. The landmark record names red brick and rusticated limestone, Beaux-Arts."
+   ]
+  },
+  "48": {
+   "address": "20-24 West 44th Street",
+   "storeys": "7 (records); the photograph is too dark to count",
+   "use": "institute building",
+   "front": "Beaux-Arts stone front with tall columns running through the middle floors, a large arched window, projecting cornices and a deep top cornice; dark ground floor. A fire escape shows at the right edge.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "General Society of Mechanics and Tradesmen",
+   "built": "1890, Lamb & Rich; altered 1903-1905",
+   "builtSource": "landmark building database (LPC)",
+   "open": [
+    "The photograph is very dark: colors, bays and storeys are not certain."
+   ]
+  },
+  "54": {
+   "address": "30-32 West 44th Street",
+   "storeys": "14 (records); about 11 window levels can be made out",
+   "use": "club house",
+   "front": "Tall narrow Beaux-Arts front of 3 bays: rusticated limestone base of two storeys with a tall central window over the door, a small-windowed level under a cornice with a central balcony, a red-brown brick shaft with paired small windows and round medallions near the top, and a heavy bracketed cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Yale Club of New York City (now Penn Club)",
+   "built": "1900-1901, Tracy & Swartwout",
+   "builtSource": "landmark building database (LPC)"
+  },
+  "117": {
+   "address": "35 West 43rd Street",
+   "storeys": "4 (records); about 3 can be counted",
+   "use": "shop below, floors above",
+   "front": "Narrow white front with rows of small windows and a flat top, next to the firehouse on its west; a yellow sign at street level. Seen only at the left edge of the neighbor's photograph.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01259/0018.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1259 lot 18",
+     "date": "c. 1982-1987",
+     "shows": "at the left edge, partly cut off",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own. Storeys and bays are not certain."
+   ]
+  },
+  "7501": {
+   "address": "36 West 44th Street",
+   "storeys": "14 (records)",
+   "use": "not seen",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph."
+   ]
+  },
+  "7502": {
+   "address": "522 Fifth Avenue, SW corner of W 44th St",
+   "storeys": "23 (records); only the lower floors are in view",
+   "use": "offices, bank or shop base",
+   "front": "Light stone front: a tall ground-floor opening about two storeys high, a plain white band, then rows of framed windows going up out of the picture. Seen only at the right edge of the photograph of No. 520.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Morgan Guaranty Trust Co.",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01259/0035.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1259 lot 35",
+     "date": "c. 1982-1987",
+     "shows": "at the right edge, lower floors only",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of its own: corner, W 44th St side, setbacks and top are not seen."
+   ]
+  }
+ }
+}
