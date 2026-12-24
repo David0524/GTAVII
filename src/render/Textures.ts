@@ -46,6 +46,9 @@ let listP: Promise<Record<string, Listed> | null> | null = null;
 const list = () => listP ??= typeof location !== 'undefined' && /[?&]firsttex=0/.test(location.search) ? Promise.resolve(null)
   : fetch(`${import.meta.env.BASE_URL}textures/first.json`).then((r) => (r.ok && /json/.test(r.headers.get('content-type') ?? '') ? r.json() : null)).catch(() => null);
 
+/** does this texture (path from BASE_URL) have a small first file? Not in dev without the build step, nor with ?firsttex=0 */
+export const hasFirst = async (base: string) => !!(await list())?.[base]?.f;
+
 const metaCache = new Map<string, Promise<{ kind: TextureKind; tiers: number[] } | null>>();
 const meta = (base: string) => metaCache.get(base) ?? metaCache.set(base, fetch(`${base}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)).get(base)!;
 
