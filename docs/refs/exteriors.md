@@ -189,15 +189,15 @@ Other leads and notes (not counted):
 **Missing:** a modern, high-quality daylight photograph of the base and shop fronts from the street. Wikimedia Commons and Openverse both refused this address for too many
 requests on 2026-12-24, and I did not work around that.
 
-### 277, 279 and 281 Fifth Avenue, southeast corner of E 30th St
+### 271 to 281 Fifth Avenue, southeast corner of E 30th St (block 859, lots 3, 4, 85 to 88)
 | Source | Date | License | What was taken |
 |---|---|---|---|
-| City "Building Historic" footprints, https://data.cityofnewyork.us/resource/ipkp-snf6 (block 859, lots 85, 86, 87) | surveyed before demolition in 2016 | city open data | Outlines; heights 41, 62 and 76 ft; build years 1949, 1915, 1910 |
-| City demolition filings, https://data.cityofnewyork.us/resource/ic3t-wcy2 (same lots) | 2014 and 2015 | city open data | 3, 5 and 6 storeys |
-| 1980s tax photographs, Municipal Archives, via https://80s.nyc (1/00859/0085 to 0088) | 1980s | study only | All three standing: 281's pale wall, ribbon windows round the corner, delicatessen and awnings; how far 279 and 277 stand out |
-| 1940s tax photographs, Municipal Archives, via https://1940s.nyc (nynyma_rec0040_1_00859_0086 and _0087) | about 1940 | study only | 279's metal front and cornice, 277's terracotta frame, bay, columns and modillions; the corner lot empty behind a fence |
+| City "Building Historic" footprints, https://data.cityofnewyork.us/resource/ipkp-snf6 (lots 4, 85, 86, 87) | surveyed before demolition in 2016 and 2017 | city open data | Outlines; heights 60, 41, 62 and 76 ft; build years 1949 (281), 1915 (279), 1910 (277) |
+| City filings, https://data.cityofnewyork.us/resource/ic3t-wcy2 (same block) | 1991 to 2020 | city open data | Storeys: 281 three, 279 five, 277 six, 275 five, 273 four; heights |
+| 1980s color tax photographs, Municipal Archives, https://80snyc.bdon.org/photos/1/00859/ 0003, 0004, 0085, 0086, 0087, 0088 (.jpg) | 1980s | study only | Every front: materials, colors, bays, windows, and floor lines (perspective fitted to evenly spaced sills) |
 
-**Not known:** the shops of 1974 (plain trades are used, not the names in the photographs), and any photograph from 1974 itself.
+**Confidence C** (one side of 1974 only). **Guessed, not in the photographs:** the head of 279, the middle of 281's E 30th St ground floor, all backs and roofs, the shops of 1974 (plain trades are used, not the names in the pictures).
+**For the owner to look up by hand** (the 1940s tax photographs; the site that shows them bars Claude in its robots file): block 859 lot 86 (No. 279: cornice), lot 87 (No. 277: was there a cornice, and when did it go), lots 3, 4 and 88 (the old shop fronts). Two of them, lots 86 and 87, were opened on 2026-12-24 before that file was read; the copies are deleted and nothing here rests on them.
 
 ### Department store, 355 to 371 Fifth (B. Altman in life)
 | Source | Date | License | What was taken |
