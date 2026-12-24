@@ -32,6 +32,8 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   fifth: { at: [-16, 1.25, 12], to: [-18.5, 0.6, -40] },
   bway: { at: [-123.6, 1.7, -361.5], to: [-130, 0.6, -383] },
   // streets: W 33rd beside the Garden, a street again as in 1974, and the flower market on W 28th (4:00 to 9:30)
+  bway29: { at: [-159, 1.7, -480], to: [-170, 6, -517] },
+  w31: { at: [-228, 1.7, -664], to: [-262, 8, -678] },
   w33: { at: [-770, 1.7, -831.3], to: [-800, 2.2, -815] },
   w33drive: { at: [-640, 1.5, -826], to: [-700, 1.6, -824] },
   market: { at: [-556, 1.65, -436.2], to: [-546, 0.6, -439.6] },
