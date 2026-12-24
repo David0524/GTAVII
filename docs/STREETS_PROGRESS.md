@@ -83,6 +83,31 @@ Broadway W 27th to W 32nd (`tools/streets/shopWork.ts`), 18 lamps on Madison Squ
 where sim saw people stuck. References: `docs/refs/streets.md`; most photos there have not been looked at yet.
 Not measured: GPU time, main-thread time, load time. Shop goods stop people and cars; bags, cans and cartons at the curb do not.
 
+## Dirt, goods and the cost on Low (board 06, builds 6b5bfa265 to 7e2555b64)
+
+Gum, spills and grime on the sidewalks, lighter oil lanes, shop goods, all seen in the game; WebGPU three views without errors, Ultra three views.
+Low, no people or cars, before and after: Madison 1,611,000 to 764,000 triangles, 216 to 222 draws, 240 to 228 ms a frame; W 31st 1,378,000 to 626,000, 160 to 174,
+194 to 192 ms (software GPU, `tools/streets/frameTime.ts`; says nothing about a real one).
+For sound: `roadSurfaceAt()` (streets/surface.ts, agrees with the shader at 97.6% of 5,588 points) and `coversNear()` (streets/covers.ts).
+
+## On integration's build with the new light (board 07: 867c1bf6a + streets 3904eb979)
+
+Sunlit road at noon, 0 to 255: Broadway 120, Fifth 162 (oversight's range 110 to 140); same asphalt, so Fifth's exposure is about 1.9 times too open (with baked light).
+Curb line: 95 square steps from joined map data laid as 4 m tapers (`straighten.ts`; 63 at the roadway, 32 at park beds), 7 left.
+Cartons: crushed, open, tied, wet, printed (`streets/cartonKit.ts`). W 28th's flower market, 4:00 to 9:30 (`streets/flowerKit.ts`, `flowerArt.py`).
+Madison Square Garden's plaza (`streets/places.ts`). Bus stop signs at 67 of the sim's 72 stops, four had one, one has no room (`busSigns.ts`).
+Street furniture has its own metal (`streets/ironPaint.ts`): rust that bleeds, galvanized cans and pails that hardly rust.
+Per km of curb every district has hydrants (2.6 to 8.2), meters, boxes and 24 to 81 pieces of trash and goods; none is bare.
+
+## The street plan of 1974, the market, fewer draws (board 08, 24 December)
+
+`docs/streets/STREETS_1974.md`: where the map still shows today's streets, with sources; `tools/streets/plan1974.ts` lays them back, `plan.ts` draws the map.
+Flowers: loose bunches in pails, one kind each, newspaper cones, gladioli; a line at the wall and one at the curb (`flowerKit.ts`, `flowerArt.py`). Bales are soft.
+Street lamps: 188 of 2,108 stood in another street's roadway; 167 moved along their curb, 21 are gone. 124 meters and hydrants stand clear of a lamp.
+Furniture draws (`streets/propPool.ts`): one pooled draw a material within 70 m, two for everything beyond, one shadow caster. At four crowded places at most 13 meshes in the
+picture and 4 in the shadow (`tests/propPool.test.ts`), sign poles and blades besides. Main-thread time not measured here.
+Dirt by kind of block (`dirtOf` in `streets/dressing.ts`): 42nd and Eighth worst, Fifth to Park thin. The Garden's paving: repoured squares, gum, truck tracks. Neither seen in the game yet.
+
 ## Tools
 
 `tools/streets/shots.ts` real game pictures (WebGL2, `--gpu` WebGPU) · `lab-shot.ts` a look at the ground in seconds, not a game picture · `albedo.ts`

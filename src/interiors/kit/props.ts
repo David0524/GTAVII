@@ -445,7 +445,7 @@ export function consoleTV(k: Kit, f: Frame, on: boolean) {
   k.loft([ringAt(1, -0.263), ringAt(0.85, -0.278), ringAt(0.5, -0.288), ringAt(0.22, -0.291), ringAt(0.01, -0.292)], on ? M.tvGlow : tint(M.glass, '#2a3230'), { capEnd: true, flip: true });
   B(0.2, 0.3, -0.262, 0.46, 0.68, -0.25, tint(M.fabricBrown, '#6a5a40'), 0.01);                // speaker cloth
   for (const ky of [0.62, 0.52]) { const [ax, az] = toWorld(f, 0.33, -0.25), [bx, bz] = toWorld(f, 0.33, -0.285); k.tube([ax, ky, az], [bx, ky, bz], 0.022, M.chrome, 8); }
-  if (on) { const [wx, wz] = toWorld(f, -0.05, -0.9); k.light(wx, 0.5, wz, [0.6, 0.75, 1.0], 0.35, 'neon', 2); }
+  if (on) { const [sx, sz] = toWorld(f, -0.1, -0.3), [ox, oz] = toWorld(f, -0.1, -1.3); k.tv = [sx, 0.49 + k.oy, sz, ox - sx, oz - sz]; const [wx, wz] = toWorld(f, -0.05, -0.9); k.light(wx, 0.5, wz, [0.6, 0.75, 1.0], 0.35, 'neon', 2); }
 }
 export function bed(k: Kit, f: Frame, w = 1.35, len = 1.95, spread: Mat = M.fabricRust) {
   recordFrame(k, 'bed', f, -w / 2, 0, w / 2, len, 0, 0.65);

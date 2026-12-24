@@ -3,7 +3,7 @@
  *  Rules kept from exteriors and sim: 0.55 m in from the curb, clear of furniture, poles, trees and stairs, nothing within 9 m of a crossing
  *  street, at least 1.5 m left to walk, nothing before a door. What lies there follows the house behind it: food shops and lofts throw out
  *  cartons and crates, tenements cans and bags. Run after furniture.ts. */
-import fs from 'node:fs'; import { GroundKind, readChunk, Style } from '../../src/shared/chunkFormat'; import { placeStreetLights } from '../../src/world/StreetLights'; import { SLICE_CLUTTER } from '../../src/world/exteriors/curbClutter'; import { stairClearance } from '../../src/world/exteriors/props';
+import fs from 'node:fs'; import { onWalk } from './onWalk'; import { GroundKind, readChunk, Style } from '../../src/shared/chunkFormat'; import { placeStreetLights } from '../../src/world/StreetLights'; import { SLICE_CLUTTER } from '../../src/world/exteriors/curbClutter'; import { stairClearance } from '../../src/world/exteriors/props';
 const J = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}`, 'utf8')), world = J('world.json'), S = world.chunkSize as number, streets = (J('streets.json') as { n?: string; w: number; p: number[]; g?: number }[]).filter((s) => !s.g), furn = J('furniture.json'), parks = J('parks.json');
 const G = 8, grid = new Map<string, { x: number; z: number; r: number }[]>(), put = (x: number, z: number, r: number) => { const k = `${Math.floor(x / G)},${Math.floor(z / G)}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push({ x, z, r }); };
 const free = (x: number, z: number, r: number) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of grid.get(`${Math.floor(x / G) + i},${Math.floor(z / G) + j}`) ?? []) if (Math.hypot(o.x - x, o.z - z) < o.r + r) return false; return true; };
@@ -40,7 +40,7 @@ for (const c of world.chunks as { key: string; i: number; j: number }[]) {
   }
 }
 // where sim saw people stuck behind it (24 Dec)
-const AWAY = [[-276.99, -715.81], [-277.22, -716.74], [-277.72, -717.68], [-267.69, -694.36]], clear = out.filter((q) => !AWAY.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 0.3));
+const AWAY = [[-276.99, -715.81], [-277.22, -716.74], [-277.72, -717.68], [-267.69, -694.36]], clear = out.filter((q) => onWalk(q[1], q[2]) && !AWAY.some(([x, z]) => Math.hypot(q[1] - x, q[2] - z) < 0.3));
 // two walls can share a stretch of curb: keep the first
 const seen = new Map<string, [number, number, number][]>(), keep = clear.filter(([t, x, z]) => { const f = FOOT[t], a = Math.floor(x / 2), b = Math.floor(z / 2); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [p, q, g] of seen.get(`${a + i},${b + j}`) ?? []) if (Math.hypot(p - x, q - z) < f + g) return false; const k = `${a},${b}`; (seen.get(k) ?? seen.set(k, []).get(k)!).push([x, z, f]); return true; });
 fs.writeFileSync('public/data/curbtrash.json', JSON.stringify(keep));

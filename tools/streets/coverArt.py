@@ -114,6 +114,23 @@ def gutter_trash():
     for _ in range(12): lay(r_(0.05, 2.15), down(), r_(0, 3), r_(0.03, 0.065), r_(0.02, 0.04), r_(0.26, 0.5), 0.5 + 0.4 * np.clip(crush, 0, 2), 0.004, 0, lambda a, b: 0.65 + 0.35 * np.clip(crush, 0, 1.6))
     for _ in range(4): lay(r_(0.05, 2.15), down(), r_(-0.3, 0.3), r_(0.08, 0.13), 0.0035, 0.33, 0.4, 0.0005) # ice cream sticks
     save('20_drift', H * (A > 0.9), np.clip(L, 0.03, 0.6), A * 0.97 * st(0, 0.05, np.minimum(X, 1 - X)) * st(1, 0.95, Y), 2.2, 0.004, 0.7)
+    # 21: the garment trade's sweepings, four groups side by side like 17: snippets of cloth with pinked edges, tangled thread, pattern paper with its dashed line, a broken hanger
+    W_ = 1.1; U = X * W_; H, L, A = np.zeros((M, M)), np.full((M, M), 0.3), np.zeros((M, M)); weave = 0.93 + 0.07 * np.sign(np.sin(U * 5200) * np.sin(V * 5200)); drape = np.clip(np.abs(noise(9, 1.5, 70)), 0, 2)
+    pink = lambda a, b: np.ones_like(a)
+    def snip(x, y, w, d, tone, kind): # cloth lies in soft folds; its cut edge is a fine zigzag
+        t = r_(0, 3.1); a, b = (U - x) * np.cos(t) + (V - y) * np.sin(t), -(U - x) * np.sin(t) + (V - y) * np.cos(t); sk = r_(-0.6, 0.6); e = np.minimum(w / 2 - np.abs(a + sk * b), d / 2 - np.abs(b)) + 0.0012 * np.sign(np.sin((a + b) * 900)) + 0.006 * edge; m = e > 0
+        pat = 1.0 if kind == 0 else np.where(np.abs((a / 0.012) % 1 - 0.5) < 0.22, 0.55, 1.0) if kind == 1 else np.where((np.abs((a / 0.02) % 1 - 0.5) < 0.2) ^ (np.abs((b / 0.02) % 1 - 0.5) < 0.2), 0.6, 1.0)
+        L[m] = (tone * weave * (0.7 + 0.22 * drape) * pat)[m]; H[m] = (0.3 + 0.3 * drape)[m]; A[m] = 1
+    for q in range(4):
+        cx_ = 0.1375 + 0.275 * q
+        for _ in range((5, 3, 7, 4)[q]): snip(cx_ + r_(-0.085, 0.085), r_(0.10, 0.44), r_(0.025, 0.11), r_(0.018, 0.055), r_(0.24, 0.5), int(g.integers(3)))
+        for _ in range((2, 1, 3, 2)[q]): # a hank of thread: a loose walk, a millimeter thick
+            px, py, th_ = cx_ + r_(-0.06, 0.06), r_(0.15, 0.40), r_(0, 6.28); tone = r_(0.25, 0.55)
+            for _ in range(130):
+                th_ += g.normal() * 0.55; px = np.clip(px + np.cos(th_) * 0.0035, cx_ - 0.115, cx_ + 0.115); py = np.clip(py + np.sin(th_) * 0.0035, 0.04, 0.51); I0, J0 = int(py / D_ * M), int(px / W_ * M); A[I0 - 2:I0 + 2, J0 - 1:J0 + 2] = 1; L[I0 - 2:I0 + 2, J0 - 1:J0 + 2] = tone; H[I0 - 2:I0 + 2, J0 - 1:J0 + 2] = 0.8
+    lay(0.4125, 0.29, 0.5, 0.19, 0.15, 0.4, 0.2 + 0.25 * np.clip(fold, 0, 2), 0.006, 0.5, lambda a, b: (0.86 + 0.14 * (fold < 0.75)) * np.where((np.abs(np.hypot(a + 0.16, b) - 0.17) < 0.0012) & ((np.arctan2(b, a + 0.16) * 24) % 1 < 0.6), 0.35, 1.0)) # tissue pattern: one dashed curve
+    for a_, b_, t_, l_ in ((0.90, 0.30, 0.42, 0.16), (0.985, 0.36, 2.45, 0.13)): lay(a_, b_, t_, l_, 0.012, 0.3, 0.9, 0.0008) # a wooden hanger in two pieces, its hook gone
+    q_ = (X * 4) % 1; fade = st(0, 0.05, np.minimum(q_, 1 - q_)) * st(0, 0.03, np.minimum(Y, 1 - Y)); save('21_cloth', H * (A > 0.9), np.clip(L, 0.03, 0.62), A * 0.97 * fade, 1.1, 0.005, 0.6)
 # 17 trodden paper, matchbooks and butts   18 leaves gone flat and brown
 def scraps(n, w, h_, tones):
     a_, l_ = np.zeros((M, M)), np.full((M, M), 0.3)

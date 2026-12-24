@@ -18,7 +18,7 @@ import { exactMinutes } from '../../world/Clock';
 import { lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
 import { heightAt } from '../../shared/terrain';
-import { A_MIN, A_STOPS, BACK, type GiLight } from './relight';
+import { A_MIN, A_STOPS, BACK, LEAN, type GiLight } from './relight';
 import { BOXES, eyeStops, FADE_W, footprint, Lead, nightStops, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
 import { GROUND_MIN, GROUND_RANGE } from './format';
 
@@ -168,8 +168,12 @@ export class BakedLight {
   /** light at P (its y from the ground) in one box, for normal n; w: from direction r */
   private sample(b: BoxName, P: N, n: N, r?: N): N {
     const B = BOXES[b], c2: N = this.wrap(B, P), y: N = clamp(P.y.sub(B.y).div(B.cell[1]), 0, B.dims[1] - 1).add(0.5), q: N = vec3(c2.x, y, c2.y).add(vec3(...B.base)).toVar();
-    const ch = (c: number): N => { const s: N = (texture3D(this.tex, q.add(vec3(...(B.step.map((v) => v * c) as [number, number, number]))).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0); const a: N = exp2(s.x.mul(A_STOPS).add(A_MIN)), b: N = s.yzw.sub(127 / 255).mul(255 / 127), e = (d: N): N => a.mul(max((float(1) as N).add(dot(b, d)), BACK)); if (r) back.addAssign(e(r).mul(LUM[c])); return e(n); };
-    const back: N = float(0).toVar(), rgb: N = vec3(ch(0), ch(1), ch(2)).toVar();
+    // relight.ts pack(): three texels hold each colour's level and vertical lean, the sideways lean, how red's differs from blue's, c and d
+    const tx = (c: number): N => (texture3D(this.tex, q.add(vec3(...(B.step.map((v) => v * c) as [number, number, number]))).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0).toVar();
+    const R: N = tx(0), G: N = tx(1), U: N = tx(2), a: N = exp2(vec3(R.x, G.x, U.x).mul(A_STOPS).add(A_MIN)).toVar(), lean = (v: N): N => v.sub(127 / 255).mul(LEAN);
+    const byc: N = lean(vec4(R.z, G.z, U.z, G.y)).toVar(), side: N = lean(vec4(R.y, R.w, U.y, U.w)).toVar(), long: N = lean(G.w);
+    const e = (d: N): N => a.mul(max(byc.xyz.mul(d.y).add(dot(side.xy, d.xz)).add(vec3(1, 0, -1).mul(dot(side.zw, d.xz))).add(byc.w.mul(d.y.mul(d.y).sub(1 / 3))).add(long.mul(d.x.mul(d.x).sub(d.z.mul(d.z)))).add(1), BACK));
+    const rgb: N = e(n).toVar(), back: N = r ? dot(e(r), vec3(...LUM)) : float(0);
     return vec4(rgb, back);
   }
   /** the light node's irradiance (added like the hemisphere light's); given a reflected direction, w is how much of a

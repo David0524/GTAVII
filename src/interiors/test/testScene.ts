@@ -30,7 +30,7 @@ import { OrbitCamera } from '../../camera/OrbitCamera';
 import { FlyCamera } from '../../camera/FlyCamera';
 import { Input } from '../../input/Input';
 import { FrameStats } from '../../engine/debug/DebugHud';
-import { createInteriors } from '../index';
+import { createInteriors, useLightBlocks } from '../index';
 import { daylight, isTraced, windowLight } from '../runtime/daylight';
 import { placeModels, cellLights, setDayLights } from '../runtime/models';
 import { buildShell, type ShellArrays, type WindowArrays } from './testShell';
@@ -70,6 +70,7 @@ export async function runInteriorsTest() {
   const base = import.meta.env.BASE_URL + 'data/';
   await loadTerrain();
 
+  useLightBlocks(renderer);
   const interiors = createInteriors({ quality: quality.name, content: { interiors: null, places: null }, propModels: !params.has('noModels') });
   await interiors.ready;
   if (params.get('power')) interiors.setPower('all', params.get('power') as 'dim' | 'off');
@@ -148,6 +149,7 @@ export async function runInteriorsTest() {
       if (look.lampPower === 0.35 && built.cells[0]?.lampShut) look.lampPower = built.cells[0].lampShut;   // as the runtime: lamps left on in a shut shop
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
+      if (built.tv) { look.tv = new THREE.Vector4(built.tv[0], built.tv[1], built.tv[2], 1); look.tvDir = new THREE.Vector3(built.tv[3], 0, built.tv[4]).normalize(); }
       if (isTraced(built.cells)) windowLight(look.window, day, true);
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;

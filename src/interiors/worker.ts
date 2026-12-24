@@ -6,7 +6,9 @@
 import { readChunk } from '../shared/chunkFormat';
 import { buildInterior, buildInteriorDeferred, transferables, type BuildRequest, type LightmapJob } from './build';
 import type { Lightmap } from './bake';
+import { LM_RANGE } from './bake';
 import { applyRoomLight, hasRoomLight } from './roomLight';
+import { toBlocks } from './lightBlocks';
 
 export interface WorkerReq { seq: number; req: Omit<BuildRequest, 'ring'>; chunkUrl: string | null }
 export type WorkerRes = { seq: number; ok: true; built: ReturnType<typeof buildInterior>; ms: number } | { seq: number; ok: false; error: string }
@@ -41,20 +43,21 @@ self.onmessage = async (ev: MessageEvent<WorkerReq>) => {
     if (chunkUrl) { const m = /(-?\d+)_(-?\d+)\.bin/.exec(chunkUrl)!; ring = (await footprints(chunkUrl, +m[1], +m[2])).get(req.building.id) ?? null; }
     if (chunkUrl && hasRoomLight(req.unit.id, req.quality)) {
       const file = await roomLight(chunkUrl, req.unit.id), built = file ? buildInterior({ ...req, ring, noBake: true, charts: true }) : null;
-      if (built && applyRoomLight(built, file!)) { for (const c of built.cells) delete c.opaque.charts; (self as unknown as Worker).postMessage({ seq, ok: true, built, ms: performance.now() - t0 } satisfies WorkerRes, transferables(built) as Transferable[]); return; }
+      if (built && applyRoomLight(built, file!)) { for (const c of built.cells) delete c.opaque.charts; if (req.lightBlocks) toBlocks(built.lightmap!, LM_RANGE); (self as unknown as Worker).postMessage({ seq, ok: true, built, ms: performance.now() - t0 } satisfies WorkerRes, transferables(built) as Transferable[]); return; }
       console.warn('interior light failed: stale or missing file for', req.unit.id);
     }
     const { built, job } = req.deferLightmap ? buildInteriorDeferred({ ...req, ring }) : { built: buildInterior({ ...req, ring }), job: null };
+    if (req.lightBlocks && built.lightmap) toBlocks(built.lightmap, LM_RANGE);
     const msg: WorkerRes = { seq, ok: true, built, ms: performance.now() - t0 };
     (self as unknown as Worker).postMessage(msg, transferables(built) as Transferable[]);
-    if (job) runJob(seq, req.unit.id, job);
+    if (job) runJob(seq, req.unit.id, job, !!req.lightBlocks);
   } catch (e) {
     (self as unknown as Worker).postMessage({ seq, ok: false, error: String((e as Error)?.stack ?? e) } satisfies WorkerRes);
   }
 };
 
 /** Bake a deferred lightmap in ~10 ms slices: build requests that arrive meanwhile run between slices (they go first). */
-function runJob(seq: number, id: string, job: LightmapJob) {
+function runJob(seq: number, id: string, job: LightmapJob, blocks: boolean) {
   let work = 0;
   const step = () => {
     const t = performance.now();
@@ -63,7 +66,7 @@ function runJob(seq: number, id: string, job: LightmapJob) {
         const r = job.next();
         if (r.done) {
           work += performance.now() - t;
-          if (r.value) { const v = r.value; (self as unknown as Worker).postMessage({ seq, ok: true, lightmapFor: id, lightmap: v.lightmap, uv2: v.uv2, ms: work } satisfies WorkerRes, [v.lightmap.rgbm.buffer, v.lightmap.win.buffer, ...v.uv2.filter((u): u is Float32Array => !!u).map((u) => u.buffer)] as Transferable[]); }
+          if (r.value) { const v = r.value; if (blocks) toBlocks(v.lightmap, LM_RANGE); (self as unknown as Worker).postMessage({ seq, ok: true, lightmapFor: id, lightmap: v.lightmap, uv2: v.uv2, ms: work } satisfies WorkerRes, [v.lightmap.rgbm.buffer, v.lightmap.win.buffer, ...v.uv2.filter((u): u is Float32Array => !!u).map((u) => u.buffer)] as Transferable[]); }
           return;
         }
         if (performance.now() - t > 10) break;

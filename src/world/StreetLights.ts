@@ -35,9 +35,14 @@ function jitterOf(i: number) { let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); x 
 
 export interface StreetLightPole { x: number; y: number; z: number; yaw: number; sodium: boolean }
 
-/** pole positions along the centrelines (pure; also the lamp field's source) */
+const placed = new WeakMap<StreetRec[], StreetLightPole[]>();
+/** pole positions along the centrelines (pure; also the lamp field's source). One that would stand in a crossing street slides along its own curb past the corner */
 export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
+  const had = placed.get(streets); if (had) return had;
   const pts: StreetLightPole[] = [];
+  const segs = streets.filter((s) => !(s as StreetRec & { g?: number }).g).flatMap((s) => Array.from({ length: s.p.length / 2 - 1 }, (_, i) => ({ ax: s.p[2 * i], az: s.p[2 * i + 1], dx: s.p[2 * i + 2] - s.p[2 * i], dz: s.p[2 * i + 3] - s.p[2 * i + 1], h: s.w / 2 })));
+  /** meters to the nearest roadway's edge, below 0 on it; anything past 5 m is 5 */
+  const curb = (x: number, z: number) => { let d = 5; for (const q of segs) { const R = q.h + 5; if (x < Math.min(q.ax, q.ax + q.dx) - R || x > Math.max(q.ax, q.ax + q.dx) + R || z < Math.min(q.az, q.az + q.dz) - R || z > Math.max(q.az, q.az + q.dz) + R) continue; const t = Math.min(1, Math.max(0, ((x - q.ax) * q.dx + (z - q.az) * q.dz) / (q.dx * q.dx + q.dz * q.dz || 1))); d = Math.min(d, Math.hypot(x - q.ax - q.dx * t, z - q.az - q.dz * t) - q.h); } return d; };
   for (const s of streets) {
     if (!s.n || (s as StreetRec & { g?: number }).g) continue; // no lamps on the viaduct or in tunnels (Park Ave bug)
     const avenue = AVENUE.test(s.n);
@@ -49,8 +54,14 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
       const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 1) continue;
       const ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
       for (let t = carry; t < L; t += spacing) {
-        const x = ax + ux * t + nx * off * side, z = az + uz * t + nz * off * side;
+        let x = ax + ux * t + nx * off * side, z = az + uz * t + nz * off * side;
         if (!inModelled(x, z)) { side = -side; continue; }
+        if (curb(x, z) < 0.25) {
+          // out of the crossing and 2.6 m on, past the corner's own signal and sign; free along those meters means it is back at its curb
+          const free = (m: number) => curb(x + ux * m, z + uz * m) > 0.45, to = [1, -1].flatMap((g) => { for (let m = 1; m < 24; m += 0.5) if (free(m * g)) return free((m + 2.6) * g) ? [(m + 2.6) * g] : []; return []; }).sort((a, b) => Math.abs(a) - Math.abs(b)).find((m) => pts.every((q) => Math.hypot(q.x - x - ux * m, q.z - z - uz * m) > 4));
+          if (to === undefined) { side = -side; carry = t + spacing - L; continue; } // a street that lies wholly in a wider one's roadway
+          x += ux * to; z += uz * to;
+        }
         // arm points back over the roadway
         pts.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw: Math.atan2(nx * side, nz * side), sodium });
         side = -side;
@@ -59,7 +70,7 @@ export function placeStreetLights(streets: StreetRec[]): StreetLightPole[] {
       if (carry < 0) carry = spacing / 2;
     }
   }
-  return pts;
+  placed.set(streets, pts); return pts;
 }
 
 /** the lamp field's lamps: head positions, arm direction, kind, switch-on jitter (index-aligned with the poles) */
