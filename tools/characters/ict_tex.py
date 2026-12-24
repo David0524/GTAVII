@@ -317,7 +317,8 @@ if len(k):
         span = np.maximum(1e-4, (np.max(pts[:, 0]) - np.min(pts[:, 0])) / 2); cx = (np.max(pts[:, 0]) + np.min(pts[:, 0])) / 2
         sh *= 1 - 0.35 * ss(0.7, 1.0, np.abs(x - cx) / span)
         shade[np.nonzero(sel)[0]] = np.clip(sh, 0.25, 1)
-    col[k] *= shade[:, None]
+    # (both eyes share this cell, so a lid's shadow painted here lies wrong on the other one: headMesh lays it on the eyeball itself)
+    if not SK_: col[k] *= shade[:, None]
 
 # --- height field -> normals -----------------------------------------------------------------
 H = np.zeros(N); RELIEF = float(job.get('relief', 0.85))
@@ -327,7 +328,7 @@ H -= poreDen * (np.where(isF, 0.35, 1.0) if SK_ else 1.0) * (0.9 * np.maximum(0,
 H += 0.06 * (fbm(p + 2.2, 700, 2) - 0.5) * skinMask
 lipLines = np.sin(2 * np.pi * (u - 0.5) / 0.0022 + 3 * vnoise(p * 600)) * lipM * (0.6 + 0.4 * ss(0.002, 0.015, np.maximum(dv, 0)))
 H += 0.12 * lipLines
-H += 0.05 * np.sin(2 * np.pi * v / 0.011 + 2 * vnoise(p * 150)) * ss(0.8, 0.83, v) * (1 - ss(0.87, 0.9, v)) * isF
+if not SK_: H += 0.05 * np.sin(2 * np.pi * v / 0.011 + 2 * vnoise(p * 150)) * ss(0.8, 0.83, v) * (1 - ss(0.87, 0.9, v)) * isF
 H += 0.15 * (stip - 0.5) * hairM
 H += 0.9 * H_detail  # the photo detail's pores also as relief
 H -= 1.1 * scarM
@@ -398,11 +399,12 @@ i = np.floor(ph)
 def h1(a): x = np.sin(a * 91.7 + band * 13.1) * 43758.5; return x - np.floor(x)
 jit = h1(i) - 0.5
 d = np.abs(ph - i - 0.5 - 0.35 * jit)
-length = np.where(upper, 0.55, 0.35) + np.where(upper, 0.45, 0.4) * h1(i + 0.37)
+man = float(job.get('lipSat', 1.0)) < 0.6   # (a man's lashes: shorter, sparser)
+length = (np.where(upper, 0.55, 0.35) + np.where(upper, 0.45, 0.4) * h1(i + 0.37)) * (0.68 if man else 0.85)
 length *= 0.45 + 0.55 * np.sin(np.pi * np.clip(fu, 0, 1)) ** 0.5   # shorter at the corners
 width = 0.22 * (0.25 + 0.75 * t)
 a = (1 - ss(width * 0.6, width, d)) * ss(1 - length - 0.05, 1 - length + 0.05, t) * inC
-a *= (h1(i + 0.71) > np.where(upper, 0.08, 0.35))                 # gaps, more on the lower lid
+a *= (h1(i + 0.71) > np.where(upper, 0.28 if man else 0.12, 0.6 if man else 0.4))                 # gaps, more on the lower lid
 oimg[..., :3] = np.where(inC[..., None], lin(job['brow'])[None, None] * 0.6, pk)
 oimg[..., 3] = np.clip(a * 1.15, 0, 1)
 srgbO = np.where(oimg[..., :3] <= 0.0031308, 12.92 * oimg[..., :3], 1.055 * oimg[..., :3] ** (1 / 2.4) - 0.055)
