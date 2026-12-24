@@ -8,6 +8,7 @@ import { facesFromRing } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { archRing, band, begin, inset, paint, rnd, showWindows, spread, storey, type Front, type Group } from './mercys';
+import { earclip } from '../mass';
 import { farFlat } from './farFlat';
 import { canopyDress, hotelEntrance } from './lobby';
 
@@ -160,6 +161,29 @@ function mcalpinShaft(): BuildingSpec {
   return { id: 'mcalpin_shaft', name: 'Hotel McAlpin, shaft', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(MC_SHAFT), collapse: 'faces', seat: MC_BASE, lift: 14.2, floors: [{ kind: 'single', h: H_SHAFT }],
     cornice: { h: 0, proj: 0 }, roofH: H_SHAFT, reveal: 0.22, tint: MC_TINT, faces: mcFaces(), blades: [], ownFar: true, build: mcalpinShaftBuild, proxy: mcalpinShaftShadow };
 }
+/** what stands on the roof behind the main cornice, from the game's own survey outlines: the top three storeys set back 2.5 m on the same E plan (with
+ *  them the hotel has its 25), a lower block on the south wing, three elevator and tank houses. Brick, single windows, a terracotta coping */
+const MC_ROOF: { id: number; h: number; from: number; ring: P2[] }[] = [
+  { id: 5657, h: 99.2, from: 86.6, ring: [[-277.8, -845.9], [-278, -856.7], [-306.2, -856.7], [-310.5, -867.7], [-278.1, -867.5], [-278.2, -877.7], [-314.2, -877.4], [-314.3, -889.8], [-263.9, -889.8], [-263.8, -880.1], [-270.3, -880.1], [-270.4, -867.3], [-270.4, -861.8], [-270.4, -847], [-270.4, -846]] },
+  { id: 5661, h: 92.0, from: 86.6, ring: [[-270.2, -833.5], [-299.1, -833.5], [-303.7, -845.7], [-277.8, -845.9], [-270.4, -846]] },
+  { id: 5658, h: 105.0, from: 86.6, ring: [[-263, -861.8], [-270.4, -861.8], [-270.4, -867.3], [-263.1, -867.4]] },
+  { id: 5659, h: 105.0, from: 86.6, ring: [[-255, -860.2], [-255, -851.8], [-261.8, -851.7], [-261.9, -852.4], [-262.1, -858.9], [-259.4, -859], [-259.4, -861.8], [-255, -861.9]] },
+  { id: 5660, h: 105.0, from: 86.6, ring: [[-254.8, -833.6], [-270.2, -833.5], [-270.4, -846], [-270.4, -847], [-264.7, -847.1], [-254.9, -847.1]] },
+];
+function mcalpinRoof(o: (typeof MC_ROOF)[number]): BuildingSpec {
+  const ring = outward(o.ring), H = o.h - o.from, house = o.h > 100, faces = facesFromRing(ring, { minStreet: 1.2, bay: 4.1, margin: 0.7 });
+  const build: BuildingSpec['build'] = (k, oy, lod, t, part) => {
+    for (const [i, f] of faces.entries()) {
+      begin(k, lod ? 2 : 0, t, o.id + i * 7); const { fr, L: len } = t.frameFor(f.a, f.b, oy); k.f = fr; if (len < 0.05) continue; const n = house ? 0 : Math.max(0, Math.round((len - 1.2) / 3.4)), rows = Math.max(1, Math.round((H - 0.9) / 3.7)), fh = (H - 0.9) / rows;
+      if (part === 'distant') { k.col = FAR_BRICK; k.uvMap = n ? (s, y) => [64 * (i + 3) + (s / len) * n, 400 + (y / H) * rows] : () => [0, -5]; k.wall('farwall', 0, len, 0, H); k.uvMap = null; k.col = null; continue; }
+      for (let q = 0; q < rows; q++) { const y0 = q * fh, gs: Group[] = Array.from({ length: n }, (_, e) => ({ c: 0.6 + ((e + 0.5) * (len - 1.2)) / n, w: 1.1, n: 1, y0: y0 + 0.95, y1: y0 + Math.min(fh - 0.5, 3.0) })); paint(null, 0.92); storey('brick', len, y0, y0 + fh, gs, 0.2, { lit: 0.5, blinds: 0.42, seed: hotelSeed }); for (const g of gs) { k.grime = 0.95; k.box('stone', g.c - 0.65, g.c + 0.65, g.y0 - 0.13, g.y0, 0, 0.09, ['back', 'top', 'left', 'right'], 0.95, 0.5); } }
+      paint(null, 0.95); k.wall('brick', 0, len, H - 0.9, H - 0.35); k.box(TERRA, -0.12, len + 0.12, H - 0.35, H, -0.4, 0.14, [], 1, 0.6); if (!house) k.box(TERRA, -0.06, len + 0.06, H - 1.15, H - 0.9, 0, 0.09, ['back'], 1, 0.5);
+    }
+    k.resetState(); if (part === 'distant') farFlat(k, ring, oy + H); else for (const tr of earclip(ring)) k.worldPoly('roof', tr.map((i): V3 => [ring[i][0], oy + H - 0.2, ring[i][1]]), [0, 1, 0]);
+  };
+  return { id: `mcalpin_roof_${o.id}`, name: 'Hotel McAlpin, roof', address: '50 West 34th Street', gameId: o.id, bbox: bboxOf(ring), collapse: 'faces', seat: MC_BASE, lift: o.from, floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, reveal: 0.2, tint: MC_TINT, faces, blades: [], ownFar: true,
+    cut: { ring: o.ring.flat(), h: o.h }, build, proxy: (k, oy, t) => { for (const f of faces) { const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; k.wall('shadow', 0, L, -0.5, H - 0.1, -0.35); } } };
+}
 /** the vertical sign at the Broadway corner and the bronze canopy */
 function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   begin(k, lod, t, 34); const { fr } = t.frameFor(MC_BASE[1], MC_BASE[2], oy), out = 3.7, s = 3.2, y0 = 16.5, y1 = 43.6; 
@@ -201,5 +225,5 @@ function marbridge(): BuildingSpec {
 const kr = KP.slice(0, -1).map((a, i): BuildingSpec => ({ id: `krumpettes_${i}`, name: "Krumpette's", address: '1311 Broadway', gameId: 4380, bbox: bboxOf([a, KP[i + 1]]), collapse: 'faces', floors: [{ kind: 'single', h: 41 }], cornice: { h: 0, proj: 0 }, roofH: 42, reveal: 0.3, tint: { limestone_smooth: [0.9, 0.92, 0.96] }, seat: KP, ownSigns: true, faces: [{ a, b: KP[i + 1], kind: 'street' }], build: krumpettes(i), proxy: krumpettesShadow(i) }));
 const mcSigns: BuildingSpec = { id: 'mcalpin_signs', name: 'Hotel McAlpin, signs', address: '', gameId: 5652, bbox: bboxOf([MC_BASE[1], MC_BASE[2]]), collapse: 'faces', floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: 17, reveal: 0, seat: MC_BASE, faces: [], build: mcalpinSigns,
   proxy: (k, oy, t) => { k.f = t.frameFor(MC_BASE[1], MC_BASE[2], oy).fr; k.box('shadow', 2.95, 3.45, 16.55, 43.55, 0.55, 3.65, []); k.f = t.frameFor(MC_BASE[0], MC_BASE[1], oy).fr; k.box('shadow', ENTC - 3.85, ENTC + 3.85, 3.9, 4.4, 0, 3.35, []); } };
-export const SQUARE: Record<string, BuildingSpec> = Object.fromEntries([...kr, mcalpinBase(), mcalpinMid(), mcalpinShaft(), mcSigns, marbridge()].map((s) => [s.id, s]));
-export const SQUARE_GROUPS: Record<string, string[]> = { krumpettes_s: ['krumpettes_0', 'krumpettes_1'], krumpettes_e: ['krumpettes_2', 'krumpettes_3'], krumpettes_n: ['krumpettes_4', 'krumpettes_5', 'krumpettes_6'], mcalpin: ['mcalpin_base', 'mcalpin_mid', 'mcalpin_signs'], mcalpin_shaft: ['mcalpin_shaft'], marbridge: ['marbridge'] };
+export const SQUARE: Record<string, BuildingSpec> = Object.fromEntries([...kr, mcalpinBase(), mcalpinMid(), mcalpinShaft(), ...MC_ROOF.map(mcalpinRoof), mcSigns, marbridge()].map((s) => [s.id, s]));
+export const SQUARE_GROUPS: Record<string, string[]> = { krumpettes_s: ['krumpettes_0', 'krumpettes_1'], krumpettes_e: ['krumpettes_2', 'krumpettes_3'], krumpettes_n: ['krumpettes_4', 'krumpettes_5', 'krumpettes_6'], mcalpin: ['mcalpin_base', 'mcalpin_mid', 'mcalpin_signs'], mcalpin_shaft: ['mcalpin_shaft', ...MC_ROOF.map((o) => `mcalpin_roof_${o.id}`)], marbridge: ['marbridge'] };
