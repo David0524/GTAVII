@@ -153,3 +153,11 @@ test('a stakeout: he watches from down the sidewalk, not from beside them; and w
   const r = rig(); const q = r.s.watchSpot(8, 0, 16)!; assert.ok(q && Math.abs(Math.hypot(q.x - 8, q.z) - 16) < 1 && q.x > 6 && q.x < 10, JSON.stringify(q));
   r.player.z = 10; const go = r.s.stage([{ who: 'char.a' }], { x: 0, z: 0 }, null); await r.tick(); r.s.sweep(); assert.deepEqual(r.s.present, ['char.a'], 'his scene is on'); go(); r.s.sweep(); assert.deepEqual(r.s.present, []);
 });
+
+test("'at his stand' is in the light of the nearest lamp, a step off its post; who is photographed with him there comes to him", async () => {
+  const bodies = new Map<string, THREE.Object3D>(), s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 30 }), road: () => 0, ground: (x) => ground(x), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, lamps: () => [{ x: 6.5, z: 12 }, { x: 6.5, z: -40 }], bind: () => ({ down: false, release: () => {} }),
+    spawn: async (who) => { const o = new THREE.Object3D(); bodies.set(who, o); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  const tick = async () => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  const go = s.stage([{ who: 'char.e', spot: 'at his stand' }], { x: 8, z: 0 }, null); await tick(); const e = bodies.get('char.e')!.position; assert.ok(Math.hypot(e.x - 6.5, e.z - 12) < 3.6 && Math.hypot(e.x - 6.5, e.z - 12) > 0.5, `${e.x}, ${e.z}`);
+  go(); s.stage([{ who: 'char.b', faces: 'away' }], { x: 8, z: 0 }, null); await tick(); const b = bodies.get('char.b')!.position, D = Math.hypot(b.x - e.x, b.z - e.z); assert.ok(D > 0.7 && D < 4.5, `${D} m`);
+});

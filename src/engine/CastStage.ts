@@ -59,6 +59,12 @@ export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: numbe
   return null;
 }
 
+const LIT = /\bhis stand\b|\b(street)?(lamp|light)\b/i;
+/** the street lamp nearest to the place, within `r` m */
+export function lampNear(lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 22): { x: number; z: number } | null {
+  let best: { x: number; z: number } | null = null, bd = r; for (const l of lamps) { const d = Math.hypot(l.x - at.x, l.z - at.z); if (d < bd) { bd = d; best = l; } } return best;
+}
+
 /** the bench a scene is told to be at ('beside a west terrace bench'): one near the place and, first of all, near a lamp, so that he is seen at night */
 export function benchNear(benches: readonly { x: number; z: number }[], lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 36): { x: number; z: number; lamp: { x: number; z: number } | null } | null {
   let best: { x: number; z: number; lamp: { x: number; z: number } | null } | null = null, bc = 1e9;
@@ -155,10 +161,13 @@ export function createCastStage(d: CastStageDeps) {
     // beside it, on the lamp's side: clear of the seat (a bench is 2 m long and has no collider of its own)
     const L = atBench?.lamp ? Math.hypot(atBench.lamp.x - atBench.x, atBench.lamp.z - atBench.z) || 1 : 1, beside = atBench && { x: atBench.x + (atBench.lamp ? (atBench.lamp.x - atBench.x) / L * 1.6 : 1.6), z: atBench.z + (atBench.lamp ? (atBench.lamp.z - atBench.z) / L * 1.6 : 0) };
     // somebody of them is here since the scene before: the others come to him (Wurtz stood at the corner of 6th Avenue, to be photographed with Ricky at his bench)
-    const stays = s.actors.find((a) => a.ch && a.at && !a.at.car)?.at;
-    const c = stays ? { x: stays.x, y: stays.y, z: stays.z } : (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
+    // (nor only one of these: Brannock is photographed at Earl's stand, and Earl belongs to the scene before)
+    const stays = (s.actors.find((a) => a.ch && a.at && !a.at.car) ?? [...actors].find((a) => a.ch && a.at && !a.at.car && !a.scene.room && !s.actors.includes(a) && Math.hypot(a.scene.at.x - s.at.x, a.scene.at.z - s.at.z) < 5))?.at;
     const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; };
-    const had = s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
+    // 'at his stand', 'under the streetlight': in the light of the nearest lamp, a step off its post (Earl Poole was a voice out of the dark behind a mailbox)
+    const post = !atBench && s.actors.some((a) => LIT.test(a.person.spot ?? '')) ? lampNear(d.lamps?.() ?? [], s.at) : null, lit = post && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => on(post.x + Math.sin(k * Math.PI / 4) * 1.5, post.z + Math.cos(k * Math.PI / 4) * 1.5)).filter((q): q is V3 => !!q && !d.street?.taken(q)).sort((u, v) => Math.hypot(u.x - s.at.x, u.z - s.at.z) - Math.hypot(v.x - s.at.x, v.z - s.at.z))[0];
+    const c = stays ? { x: stays.x, y: stays.y, z: stays.z } : lit ? { ...lit } : (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
+    const had = [...actors].filter((a) => a.at && a.ch && !a.scene.room).map((a) => a.at!), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
     halfCircle(c, pl, s.actors.length).forEach((q, i) => {
       const a = s.actors[i]; if (a.at && (a.ch || a.at.car)) return; // here since the scene before
       const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }

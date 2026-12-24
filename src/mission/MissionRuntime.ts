@@ -552,7 +552,8 @@ export class MissionRuntime {
   nearestTalkable(x: number, z: number, r: number) {
     let best: { id: string; name: string; x: number; z: number } | null = null, bd = r; const y = this.host.player().y, street = this.host.streetY?.();
     for (const [id, g] of this.givers) {
-      if (g.down) continue;
+      // only whom talk() would answer for: in a story job nobody offers another, and his useless "Talk" took the key from the door he stood by (M14, the vault)
+      if (g.down || (this.active && (this.active.def.kind !== 'side' || this.missions.get(id)?.kind === 'side'))) continue;
       if (g.at) { const w = g.at(); if (!w) continue; g.x = w.x; g.z = w.z; if (y !== undefined && w.y !== undefined && Math.abs(w.y - y) > 2.5) continue; } // in a room: where he really stands, and on that floor (Mr. Feld on the ninth was talked to from the diner below)
       else if (y !== undefined && street !== undefined && y > street + 2.5) continue; // somebody on the sidewalk, and he is upstairs
       const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; best = { id, name: this.missions.get(id)?.title ?? id, x: g.x, z: g.z }; }
