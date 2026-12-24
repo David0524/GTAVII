@@ -15,7 +15,7 @@ import { generateAppearance, dutyFit, type Appearance } from './body/appearance'
 import { dropProp, stepDropped, type DroppedProp } from './props/dropped';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
-import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
+import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId, type ClubKind } from './props/castProps';
 import { outfitSlotColour, outfitSlotPattern, uniformKit } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { acquireKit, ensureKits, kitStats, fitGarmentSteps, garmentMeshSteps, readyGarment, releaseKit, requestKit, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
@@ -726,6 +726,11 @@ export class Character {
     this.castProps.set(b, { id, offset, rot, obj });
     return obj;
   }
+  /** A club or a blade in the right fist, or null: open again. What he carried (a briefcase, a paper) is gone from his hands while he fights. */
+  holdClub(kind: ClubKind | null) {
+    if (kind === this.club) return; this.club = kind; if (kind) { this.setCarried(false); this.attachProp(kind, 'hand_r'); this.animator.setHands('relaxed', 'grip'); } else { this.attachProp(null, 'hand_r'); this.animator.setHands('relaxed', 'relaxed'); }
+  }
+  private club: ClubKind | null = null;
   holdProp(kind: HandPropKind | null) {
     if ((this.prop?.kind ?? null) === kind) return;
     this.prop?.mesh.removeFromParent(); this.prop = null;

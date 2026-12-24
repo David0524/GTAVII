@@ -350,3 +350,9 @@ test("a fight of the first act can be won with bare fists and lost by standing t
   const idle = brawl('easy', 0), idleHard = brawl('hard', 0), easy = brawl('easy', 0.6), hard = brawl('hard', 0.6);
   assert.ok(!idle.won && idle.t > 12 && idle.t < 45, `he lasts ${idle.t.toFixed(1)} s with his hands in his pockets`); assert.ok(idleHard.t < idle.t * 0.7); assert.ok(easy.won && easy.low > 40, 'fists win'); assert.ok(!hard.won || hard.low < easy.low);
 });
+
+test('men with marked places start there (M2\'s movers by the armchair); on top of the player, or on another floor, they do not', () => {
+  const at = (spots: [number, number, number][]) => { const r = rig(); r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }], spots }, [0, 0, 0], 0); return [...r.g.ai.agents.values()].map((a) => [a.pos[0], a.pos[2]]); };
+  assert.deepEqual(at([[4, 0, 6], [5.5, 0, 6]]), [[4, 6], [5.5, 6]]);
+  for (const bad of [[[0.5, 0, 0], [5.5, 0, 6]], [[4, 9, 6], [5.5, 9, 6]], [[4, 0, 6]]] as [number, number, number][][]) { const q = at(bad); assert.equal(q.length, 2); assert.notDeepEqual(q[1], [5.5, 6]); }
+});

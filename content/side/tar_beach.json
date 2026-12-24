@@ -81,7 +81,8 @@
       "type": "dialogue",
       "text": "Return the radio",
       "script": "dlg.side_tar_beach_2",
-      "place": "interior.arden_back_stairs"
+      "place": "interior.arden_back_stairs",
+      "room": "arden_trunk_room"
     }
   ],
   "fail": [],

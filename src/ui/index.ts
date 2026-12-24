@@ -194,7 +194,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     ], () => {}, { speaker: 'Carl Mayhew', line: 'You were on the desk Tuesday. You saw who went up to nine.', prompt: 'He doesn\'t touch the coffee.' })],
   ]);
 
-  let title: TitleScreen | null = null;
+  let title: TitleScreen | null = null, openingAsked = false;
   const cinema = new CinematicPlayer(host);
   cinema.askChoice = (cs, resolve) => choices.ask(cs, resolve);
   const elevator = new ElevatorDial();
@@ -235,7 +235,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       if (root.state === 'play') root.state = 'paused';
     },
     titleProgress: (p) => title?.progress(p),
-    titleReady: (l) => title?.setReady(l),
+    // the opening's own cast loads while the title is up, so New game does not wait for it
+    titleReady: (l) => { title?.setReady(l); if (!openingAsked && hasCutscene('m01_opening')) { openingAsked = true; void cinema.prepare('m01_opening'); } },
     update(dt) {
       if (tool) { tool.update(dt); hud.setVisible(false); return; }
       if (root.state !== 'play') touch?.setVisible(false);
@@ -319,7 +320,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       if (starting) return; starting = true;
       try {
       await veil.cover();
-      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ }
+      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ host.actors?.release?.(); /* the opening's cast, loaded for a New game */ }
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
       const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 15_000))]) : undefined;
       // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
@@ -332,7 +333,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
       if (c.kind === 'new' && hasCutscene('m01_opening')) {
         let over = false; void root.playCutscene('m01_opening').then(() => { over = true; });
-        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 90_000 && !over) /* the scene waits up to a minute for its own cast */ await new Promise((r) => setTimeout(r, 100));
+        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 40_000 && !over) /* the scene waits up to 15 s for its own cast */ await new Promise((r) => setTimeout(r, 100));
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       veil.lift();

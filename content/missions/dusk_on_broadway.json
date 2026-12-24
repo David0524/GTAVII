@@ -198,7 +198,7 @@
       "id": "o8",
       "type": "dialogue",
       "script": "dlg.m01_stickup_after",
-      "text": "Talk to Mrs. Pruitt by the desk",
+      "text": "Check on Mrs. Pruitt in the lobby",
       "requireNoHeat": true,
       "place": "interior.corwin_lobby"
     }

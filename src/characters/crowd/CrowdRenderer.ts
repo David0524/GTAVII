@@ -757,6 +757,8 @@ export class CrowdRenderer {
   }
   /** somebody has just been pushed over from behind (gameplay's tackle): he goes down on his front, however slowly he walked */
   pushedForward(id: number) { this.pushed.set(id, this.clock); }
+  /** this one pushes a rack while he walks (engine/Burden.ts draws it): a man of the story who is no garment worker of the sim's own */
+  pusher: number | null = null;
   private readonly pushed = new Map<number, number>();
   /** Off their feet: forward from a run (onto the front), else as before. What they hold falls: near, onto the ground; further off it is just gone */
   private knockDown(id: number, st: AgentState) {
@@ -886,7 +888,7 @@ export class CrowdRenderer {
           // continuous vendor/customer states (one-shots are started by trigger())
           // falling: the fall plays out before the lying pose takes over
           // (it hands over to lying a moment before it ends: a clip fades back to standing over its last 0.2 s)
-          const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until - 0.25 ? st.nearAction ?? '' : onTheirFront(st.hold ?? stateAction(T.kind, a)?.near ?? '', st.prone);
+          const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until - 0.25 ? st.nearAction ?? '' : onTheirFront(st.hold ?? (a.id === this.pusher && a.speed > 0.15 && !/^down|get_?up|stumble/i.test(a.state) ? 'push_rack' : stateAction(T.kind, a)?.near) ?? '', st.prone);
           if (want !== (st.nearAction ?? '')) {
             if (st.nearAction) st.near.animator.stop();
             if (want) void st.near.animator.play(want, { loop: !want.startsWith('get_up'), blendIn: want === 'get_up_prone' ? 0.2 : 0.3 }).catch(() => {});
@@ -988,7 +990,7 @@ export class CrowdRenderer {
       const i = idx(st.prone && st.oneShot.action === 'fall_down' ? 'fall_run' : VENDOR_ONE_SHOTS[st.oneShot.action].crowd);
       if (i >= 0) { if (i !== st.clip) st.clip = i; st.phase = Math.min(0.999, (this.clock - st.oneShot.start) / T.clips[i].cycle); return i; }
     } else if (st.oneShot) st.oneShot = null;
-    const va = st.hold ? { crowd: HOLD_CROWD[st.hold], near: st.hold } : stateAction(T.kind, a);
+    const va = st.hold ? { crowd: HOLD_CROWD[st.hold], near: st.hold } : stateAction(T.kind, a);  // (this.pusher walks: the baked 'push' bends a man double, as if at a stalled car)
     if (va?.crowd && idx(va.crowd) >= 0) name = onTheirFront(va.crowd, st.prone);
     else if (a.speed > 0.15 && !/sit|lean|cower/.test(s)) {
       name = a.speed < 1.05 ? 'walk_slow' : a.speed < 1.55 ? 'walk' : a.speed < 2.4 ? 'walk_brisk' : a.speed < 4.8 ? 'run' : 'sprint';

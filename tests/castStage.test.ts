@@ -129,3 +129,28 @@ test('a scene at a bench takes the lit one, not the nearest in the dark', () => 
   const benches = [{ x: 10, z: 0 }, { x: 24, z: 0 }, { x: 60, z: 0 }], lamps = [{ x: 27, z: 0 }, { x: 61, z: 0 }];
   assert.equal(benchNear(benches, lamps, { x: 0, z: 0 })?.x, 24); assert.equal(benchNear(benches, [], { x: 0, z: 0 })?.x, 10); assert.equal(benchNear(benches, lamps, { x: 200, z: 0 }), null);
 });
+
+test('who joins somebody still standing there from the scene before comes to him, and the two face each other', async () => {
+  const r = rig(); Object.assign(r.player, { x: 0, z: 20 }); r.s.stage([{ who: 'char.a', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(); const a = r.bodies.get('char.a')!.o.position;
+  r.s.stage([{ who: 'char.b', faces: 'char.a' }, { who: 'char.a', faces: 'char.b' }], { x: 0, z: 3 }, null); await r.tick(40); const b = r.bodies.get('char.b')!.o.position; assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 4, `${Math.hypot(a.x - b.x, a.z - b.z)} m`);
+  const o = r.bodies.get('char.a')!.o, w = Math.atan2(b.x - a.x, b.z - a.z) - o.rotation.y; assert.ok(Math.abs(Math.atan2(Math.sin(w), Math.cos(w))) < 0.6, `a faces b, off by ${w}`);
+});
+
+test('somebody given a car seat waits in it, also when he was standing by; out of it he stands on the ground again', async () => {
+  const seats = new Map<string, THREE.Matrix4>(), sat: (THREE.Matrix4 | null)[] = [], o = new THREE.Object3D(), player = { x: 8, y: 0, z: 20 };
+  const s = createCastStage({ ready: () => true, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, bind: () => ({ down: false, release: () => {} }), seat: (w) => { const at = seats.get(w); return at ? { at, clip: 'drive' } : null; },
+    spawn: async () => ({ object: o, setDowned: () => {}, update: () => {}, dispose: () => {}, act: () => {}, lookAt: () => {}, setSeat: (m: THREE.Matrix4 | null) => { sat.push(m); } }) } as never);
+  const tick = async () => { for (let i = 0; i < 3; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  seats.set('char.m', new THREE.Matrix4().makeRotationY(1).setPosition(4.5, 0.6, 1)); s.stage([{ who: 'char.m', pose: 'sit' }], { x: 7, z: 0 }, null); await tick();
+  assert.ok(sat.at(-1), 'in the seat'); assert.ok(Math.abs(s.where('char.m')!.x - 4.5) < 1e-6); seats.set('char.m', new THREE.Matrix4().makeRotationY(1).setPosition(4.5, 0.4, 1)); await tick(); assert.equal(sat.at(-1)!.elements[13], 0.4, 'the car settles on its springs, and he with it');
+  seats.clear(); await tick(); assert.equal(sat.at(-1), null); assert.ok(Math.abs(s.where('char.m')!.y - 0.15) < 1e-6 && s.where('char.m')!.x >= 6, 'on the sidewalk');
+});
+
+test('the next scene at the same spot: who stays takes his new pose, who is not in it walks away and is gone (M4, Mr. Baek and the driver)', async () => {
+  const r = rig(); Object.assign(r.player, { x: 0, z: 14 }); const let1 = r.s.stage([{ who: 'char.a', pose: 'stand', faces: 'char.b' }, { who: 'char.b', faces: 'char.a' }], { x: 0, z: 0 }, null); await r.tick(4); const b = r.bodies.get('char.b')!.o.position, was = b.clone(), a = r.bodies.get('char.a')! as unknown as { acts?: string[] };
+  let1(); r.s.stage([{ who: 'char.a', pose: 'crouch', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(8); assert.ok(b.distanceTo(was) > 0.5, `he went ${b.distanceTo(was).toFixed(1)} m`); if (a.acts) assert.ok(a.acts.includes('cower'));
+  await r.tick(260); assert.deepEqual(r.s.present, ['char.a']);
+});
+test('on a corner: a few steps down the block, on the player\'s side, not in the middle of those who wait for the light', () => {
+  const d = { road: () => 0, ground: () => 0.15 }, p = sidewalkNear(d, 0, 0, 22, { x: 0, z: 90 })!; assert.ok(Math.abs(Math.hypot(p.x, p.z) - 22) < 0.01 && p.z > 21); assert.equal(sidewalkNear(d, 0, 0)!.x, 0);
+});

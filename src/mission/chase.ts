@@ -15,7 +15,7 @@ export interface ChaseObjective {
   /** how it ends: 'tackle' (he must be brought down); else getting within reach is enough */ finish?: string;
   safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown }; race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
 }
-export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
+export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
 
 /** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
 const START = { catch: 12, tail: 18, shake: 18, shakeCar: 45, race: 12 } as const;
@@ -42,6 +42,10 @@ export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt
     spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
 }
 
+/** a safe place this near at the start is shut to him, until he has got this far from it */
+const SHUT_M = 35, REOPEN_M = 60;
+/** the refuge to mark: the first that is open to him */
+export const refuge = (c: Chase): Pt | undefined => c.safe.find((p) => !c.shut?.includes(p)) ?? c.safe[0];
 export type ChaseEnd = 'done' | 'lost' | 'caught' | 'spotted' | 'rivalFirst' | null;
 /** How it stands. `t`: seconds since he appeared. rivalFirst: the race is lost, not the job. */
 export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: Pt, t: number, minds: boolean): ChaseEnd {
@@ -49,7 +53,9 @@ export function judgeChase(c: Chase, o: ChaseObjective, s: AgentState, player: P
   if (c.kind === 'race') return c.dest && near(c.dest, o.radius ?? 20) ? 'done' : s.state === 'arrived' ? 'rivalFirst' : null;
   if (c.kind === 'catch') { const r = chaseOutcome({ ...o, type: 'chase', invert: false, catchDistanceM: o.catchDistanceM ?? 3 } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS }); const down = o.finish === 'tackle' && s.tackled !== undefined ? s.tackled : r === 'caught_him'; return down || s.tackled ? 'done' : r === 'lost_him' ? 'lost' : null; }
   if (c.kind === 'shake') {
-    if (s.state === 'lost' || (o.seconds && t >= o.seconds) || (c.safe.some((p) => near(p, 14)) && s.distance > GRABBED_M)) return 'done';
+    // where he already stood when it began is no refuge until he has been away from it: M5's escape was won the second it began, at the hotel's own door
+    c.shut ??= c.safe.filter((p) => near(p, SHUT_M)); c.shut = c.shut.filter((p) => near(p, REOPEN_M));
+    if (s.state === 'lost' || (o.seconds && t >= o.seconds) || (c.safe.some((p) => near(p, 14) && !c.shut!.includes(p)) && s.distance > GRABBED_M)) return 'done';
     const r = chaseOutcome({ ...o, type: 'chase', invert: true, caughtDistanceM: o.caughtDistanceM ?? GRABBED_M } as never, { dist: s.distance, visible: s.visible, closeFor: s.closeS });
     return r === 'shook_them' ? 'done' : r === 'caught' ? 'caught' : null;
   }

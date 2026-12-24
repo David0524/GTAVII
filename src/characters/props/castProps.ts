@@ -13,12 +13,14 @@ import { handAxes } from '../weaponRig';
 
 export type CastPropId =
   | 'bills' | 'potted_palm' | 'hose_nozzle' | 'wristwatch' | 'notice' | 'bank_envelope' | 'magnifier'
-  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string';
-export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string'];
+  | 'spectacles' | 'ledger_open' | 'ledger_closed' | 'phone_handset' | 'newspaper' | 'key_on_string' | 'sample_bag' | ClubKind;
+/** what a fighter has in his fist: gripped across the palm, the long end past the thumb */
+export type ClubKind = 'tire_iron' | 'pipe' | 'bat' | 'nightstick' | 'knife' | 'bottle';
+export const CAST_PROPS: CastPropId[] = ['bills', 'potted_palm', 'hose_nozzle', 'wristwatch', 'notice', 'bank_envelope', 'magnifier', 'spectacles', 'ledger_open', 'ledger_closed', 'phone_handset', 'newspaper', 'key_on_string', 'sample_bag', 'tire_iron', 'pipe', 'bat', 'nightstick', 'knife', 'bottle'];
 /** where each prop goes when the caller names no bone */
 export const PROP_DEFAULT_BONE: Record<CastPropId, string> = {
   bills: 'hand_r', potted_palm: 'spine_03', hose_nozzle: 'hand_r', wristwatch: 'hand_l', notice: 'spine_03', bank_envelope: 'hand_r', magnifier: 'hand_r',
-  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r',
+  spectacles: 'Head', ledger_open: 'hand_l', ledger_closed: 'hand_l', phone_handset: 'hand_l', newspaper: 'hand_r', key_on_string: 'hand_r', sample_bag: 'hand_r', tire_iron: 'hand_r', pipe: 'hand_r', bat: 'hand_r', nightstick: 'hand_r', knife: 'hand_r', bottle: 'hand_r',
 };
 
 const MATS = new Map<string, THREE.Material>();
@@ -29,6 +31,8 @@ const GEO = new Map<string, THREE.BufferGeometry>();
 const geo = (k: string, make: () => THREE.BufferGeometry) => { let g = GEO.get(k); if (!g) { g = make(); GEO.set(k, g); } return g; };
 const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; };
 
+type Add = (k: string, make: () => THREE.BufferGeometry, m: THREE.Material) => THREE.Mesh;
+const rod = (add: Add, k: string, x0: number, x1: number, r0: number, r1: number, m: THREE.Material) => add(k, () => { const c = new THREE.CylinderGeometry(r0, r1, Math.abs(x1 - x0), 12); c.rotateZ(-Math.PI / 2); c.translate((x0 + x1) / 2, 0.022, 0); return c; }, m);
 /** The prop's meshes in its own frame (see the header for the frames). */
 function build(id: CastPropId): THREE.Group {
   const g = new THREE.Group();
@@ -112,6 +116,21 @@ function build(id: CastPropId): THREE.Group {
       add('keybow', () => { const t = new THREE.TorusGeometry(0.011, 0.003, 6, 14); t.translate(0, -0.11, 0); return t; }, mat('keybrass', 0xb89a52, 0.35, 0.9));
       add('keyblade', () => box(0.006, 0.042, 0.0025, 0, -0.142, 0), mat('keybrass', 0xb89a52, 0.35, 0.9));
       break;
+    // in the right fist the thumb is at -x: from the heel of the hand (+x) out past the thumb. A rod: from, to, radius there and there
+    case 'tire_iron': rod(add, 'ti', 0.07, -0.42, 0.0095, 0.0095, mat('iron', 0x4a4744, 0.55, 0.8)); add('tisocket', () => { const c = new THREE.CylinderGeometry(0.016, 0.016, 0.05, 6); c.rotateX(Math.PI / 2); c.translate(-0.42, 0.022, 0.018); return c; }, mat('iron', 0x4a4744, 0.55, 0.8)); break;
+    case 'pipe': rod(add, 'pi', 0.08, -0.52, 0.017, 0.017, mat('pipeSteel', 0x6d6a66, 0.6, 0.7)); rod(add, 'picap', -0.49, -0.535, 0.023, 0.023, mat('pipeRust', 0x6b3f28, 0.9, 0.2)); break;
+    case 'bat': rod(add, 'ba', 0.1, -0.28, 0.0135, 0.017, mat('ash', 0xb98a55, 0.5)); rod(add, 'bb', -0.28, -0.7, 0.017, 0.031, mat('ash', 0xb98a55, 0.5)); rod(add, 'bk', 0.12, 0.1, 0.022, 0.022, mat('ash', 0xb98a55, 0.5)); break;
+    case 'nightstick': rod(add, 'ns', 0.1, -0.44, 0.0155, 0.0165, mat('cocobolo', 0x2a1510, 0.35)); break;
+    case 'knife': rod(add, 'kh', 0.05, -0.06, 0.0095, 0.0095, mat('kniHandle', 0x2b1d14, 0.5)); add('kblade', () => box(0.09, 0.0022, 0.017, -0.105, 0.022, 0), mat('blade', 0xc8ccd0, 0.22, 1)); break;
+    case 'bottle': rod(add, 'bn', 0.05, -0.06, 0.0125, 0.0155, mat('beerGlass', 0x3a2410, 0.12)); rod(add, 'bs', -0.06, -0.1, 0.0155, 0.031, mat('beerGlass', 0x3a2410, 0.12)); rod(add, 'bo', -0.1, -0.22, 0.031, 0.031, mat('beerGlass', 0x3a2410, 0.12)); break;
+    case 'sample_bag': { // a garment house's sample case: canvas over board, leather corners, a strap handle in the fist; hangs along the fingers (+z)
+      const canvas = mat('bagCanvas', 0x6b6248, 0.95), leather = mat('bagLeather', 0x3b2417, 0.6);
+      add('sbbody', () => box(0.44, 0.15, 0.33, 0, 0.02, 0.27), canvas);
+      add('sblid', () => box(0.45, 0.16, 0.035, 0, 0.02, 0.115), leather);
+      for (const s of [-1, 1]) { add(`sbcorner${s}`, () => box(0.05, 0.158, 0.05, s * 0.2, 0.02, 0.412), leather); add(`sbstrap${s}`, () => box(0.03, 0.155, 0.332, s * 0.12, 0.02, 0.271), leather); add(`sbear${s}`, () => box(0.02, 0.022, 0.075, s * 0.07, 0.02, 0.065), leather); }
+      add('sbhandle', () => box(0.16, 0.024, 0.02, 0, 0.02, 0.022), leather);
+      break;
+    }
   }
   return g;
 }

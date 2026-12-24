@@ -654,7 +654,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       shots: {
         // down the bar from the street end: Rita behind it, the women at the back table
         s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-913.55, r2(Y + 1.6), -1296.4], look: [-914.1, r2(Y + 1.05), -1291.4], lensMm: 28, focusM: 5, fStop: 4 }, { t: 6, pos: [-913.55, r2(Y + 1.55), -1295.2], look: [-913.6, r2(Y + 1.02), -1291.2], lensMm: 28, focusM: 4, fStop: 4, ease: 'inOut' }] },
-          actors: all(), cards: [{ t: 1.2, text: 'Hotel Arden · Sunday, 6:20 PM', style: 'lower', seconds: 2.8 }] },
+          actors: all(), cards: [{ t: 1.2, text: 'Hotel Arden · Sunday evening', style: 'lower', seconds: 2.8 }] },
         s2: { camera: { keys: fixCam([-913.45, r2(Y + 1.5), -1291.25], [rita.at[0], r2(Y + 1.4), rita.at[1]], 40, 3.6) }, actors: { ...all(), rita: R({ expr: [{ t: 0, name: 'smile', w: 0.4, blend: 0 }] }) } },
         s3: { cross: true, camera: { keys: fixCam([-913.2, r2(Y + 1.28), -1291.95], [del.at[0], r2(Y + 1.2), del.at[1]], 85, 10.3, [0.05, 0, 0.09]) }, actors: all({ look: [{ t: 0, at: stack, blend: 0 }, { t: 8.4, at: { actor: 'claudette' }, blend: 0.6 }], expr: [{ t: 8.4, name: 'smile', w: 0.35, blend: 0.6 }] }) },
         // across the table: she looks up on the line about the powder; Tina's cheek goes away from her
