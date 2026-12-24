@@ -5,6 +5,7 @@ import { bootUi } from './ui';
 import type { UiHost, StreetRec } from './shared/uiHost';
 import { Emitter, type UiEvents } from './shared/uiEvents';
 import { installVertexBufferGuard } from './render/vertexBuffers';
+import { viewRect } from './engine/viewRect';
 import { createRenderer, webglForced } from './engine/renderer';
 import { frameStateGuard } from './render/frameState';
 import { installBuildBudget } from './render/buildBudget';
@@ -1000,7 +1001,9 @@ async function main() {
     graphicsLost(`webgpu device lost (${i.reason})`);
   });
   let lastW = 0, lastH = 0, lastDpr = 0, lastFov = -1;
+  const viewBox = viewRect(view); // where the view is on screen (host.project)
   const onResize = (force = false) => {
+    viewBox.invalidate();
     const w = view.clientWidth || window.innerWidth, h = view.clientHeight || window.innerHeight;
     const dpr = window.devicePixelRatio || 1, fov = settings.get('fov');
     if (!force && w === lastW && h === lastH && dpr === lastDpr && fov === lastFov) return;
@@ -1536,7 +1539,7 @@ async function main() {
     get actors() { return chars ? (cineActors ??= charactersActors(chars as never, scene, { ground: cineGround })) : undefined; },
     project: (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) return null;
-      const r = view.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+      const r = viewBox.get(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },
     // touch combat (UI TouchLayout reads it each frame): gameplay's verbs through UI's adapter once gameplay is up
     // + crouch (UI 3e4291cd): the Crouch button shows in a stealth context or while crouched; photo waits for a photo objective
