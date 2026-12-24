@@ -19,7 +19,7 @@ function narrow(k: Kit, mat: MatKey, text: string, s: number, y: number, d: numb
 // ---------------------------------------------------------------- Krumpette's
 const NAVY: V3 = [0.022, 0.035, 0.11], CREAMY: V3 = [0.66, 0.6, 0.45], VEIN: V3 = [1.08, 1.12, 1.24], SMOKE: V3 = [0.075, 0.07, 0.066], ORANGE: V3 = [0.62, 0.2, 0.03];
 const KP: P2[] = [[-391.94, -832.09], [-349.58, -832.1], [-346.09, -834.58], [-346.21, -861.96], [-348.17, -872.22], [-354.31, -888.33], [-359.87, -892.57], [-380.21, -892.17]];
-const KFRONT: Front = { top: 4.3, band: 4.4, name: null, letter: NAVY, h: 0.5, canopy: "KRUMPETTE'S" };
+const KFRONT: Front = { top: 4.3, band: 4.4, name: null, letter: NAVY, h: 0.5, canopy: "KRUMPETTE'S", store: 'krumpettes' };
 const K_TOP = 41.6;
 function krumpettes(i: number) {
   return (k: Kit, oy: number, lod: Lod, t: FacadeTools) => {
@@ -55,7 +55,7 @@ const MC_BASE: P2[] = [[-255.63, -893.1], [-316.52, -893.01], [-315.55, -870.86]
 /** the shaft's outline with its two light courts open to Broadway, reversed so that its walls face out */
 const MC_SHAFT: P2[] = ([[-255.11, -889.76], [-255.05, -877.64], [-263.16, -877.56], [-263.01, -861.8], [-254.97, -861.88], [-254.95, -851.8], [-264.85, -852.39], [-264.71, -847.08], [-254.89, -847.14], [-254.83, -832.3], [-300.34, -832.23], [-306.29, -847.66], [-278.06, -847.43], [-278.27, -854.37], [-308.74, -853.98], [-314.9, -869.94], [-278.36, -870.08], [-278.49, -876.37], [-315.91, -876.25], [-315.97, -892.27], [-255.12, -892.42]] as P2[]);
 const outward = (r: P2[]): P2[] => { let a = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a > 0 ? [...r].reverse() : r; };
-const MC_TINT: BuildingSpec['tint'] = { brick: [0.62, 0.52, 0.52], limestone: [0.84, 0.82, 0.78], limestone_smooth: [0.82, 0.8, 0.76], stone: [0.95, 1.05, 1.2], shopfront: [0.7, 0.6, 0.5] };
+const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: [0.62, 0.52, 0.52], limestone: [0.84, 0.82, 0.78], limestone_smooth: [0.82, 0.8, 0.76], stone: [0.95, 1.05, 1.2], shopfront: [0.7, 0.6, 0.5] };
 const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 9 }, { s: 12.9, w: 0.95, kindId: 11 }, { s: 27.56, w: 1.6, kindId: 13 }, { s: 41.3, w: 0.95, kindId: 4 }, { s: 45.5, w: 0.95, kindId: 6 }, { s: 54.2, w: 0.95, kindId: 11 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
 function mcalpinBase(): BuildingSpec {
   const r = MC_BASE, faces: FaceSpec[] = r.slice(0, -1).map((a, i) => ({ a, b: r[i + 1], kind: 'street', bay: 4.6, margin: 0.907, shopBay: 4.2, hipA: true, hipB: true, doors: mcDoors[i] ?? [] }));
