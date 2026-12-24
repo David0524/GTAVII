@@ -3,8 +3,8 @@
 For research 1 and 2 (docs/briefs/BUILDING_RESEARCH.md). 140 buildings with a front of mine. **None has a record in the brief's sense, and none has been put beside a photograph of about 1974 from the same angle.**
 
 - 2 compared with a recent photo of the building itself: Grand Central (2025) and the Library (2021). Neither shows 1974.
-- 46 named buildings drawn from written sources and memory, no photo of them opened. Their outlines are the map's.
-- 88 from the row or loft kit: shape and address from the map and the city's tax lots, the front itself a guess.
+- 44 named buildings drawn from written sources and memory, no photo of them opened. Their outlines are the map's.
+- 90 from the row or loft kit: shape and address from the map and the city's tax lots, the front itself a guess.
 - 4 invented.
 - Two pictures of the 1970s were opened for the street as a whole: NARA 554297 (42nd Street just west of Seventh) and 554298 (Times Square). They gave the kind and number of signs; which sign hangs on which house is ours.
 
@@ -106,12 +106,12 @@ Links, dates and what was taken from each: docs/refs/exteriors.md, section "42nd
 | 1979 | corner (taxpayer) | -579, -1862 | row kit: guess |
 | 1121 | 561 7 AVENUE | -584, -1404 | loft kit: guess |
 | 4152 | 1475 Broadway | -584, -1573 | written sources and memory; no photo of it opened |
-| 3910 | Zephyrtone sign | -585, -1575 | written sources and memory; no photo of it opened |
+| 3910 | Zephyrtone sign | -585, -1575 | row kit: guess |
 | 4153 | 1475 Broadway | -586, -1594 | written sources and memory; no photo of it opened |
 | 2831 | corner (loft) | -591, -1830 | row kit: guess |
 | 3966 | Nosebleed Tickets | -592, -1618 | invented ticket booth |
 | 3954 | corner (tenement) | -627, -1406 | row kit: guess |
-| 1970 | Chock Full o' Nerves sign | -635, -1575 | written sources and memory; no photo of it opened |
+| 1970 | Chock Full o' Nerves sign | -635, -1575 | row kit: guess |
 | 3454 | 200 WEST 41 STREET | -639, -1444 | loft kit: guess |
 | 417 | corner (loft) | -643, -1488 | row kit: guess |
 | 1971 | 1481 Broadway | -644, -1576 | written sources and memory; no photo of it opened |
