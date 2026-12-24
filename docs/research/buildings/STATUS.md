@@ -13,9 +13,9 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [758](758.md) | Eighth to Ninth Avenue, W 34th to W 35th: the avenues and W 34th | 9 | 0 | 4 | 5 | 0 | 0 | 8 | 0 |
 | [759](759.md) | Ninth to Eighth Avenue, W 35th to W 36th: whole block | 34 | 0 | 6 | 25 | 3 | 0 | 26 | 0 |
 | [760](760.md) | Ninth to Eighth Avenue, W 36th to W 37th: whole block | 29 | 0 | 6 | 23 | 0 | 0 | 19 | 0 |
-| [761](761.md) | Ninth to Eighth Avenue, W 37th to W 38th: Ninth Avenue front | 7 | 0 | 6 | 1 | 0 | 0 | 6 | 0 |
-| [762](762.md) | Ninth to Eighth Avenue, W 38th to W 39th: Ninth Avenue front | 10 | 0 | 6 | 4 | 0 | 0 | 10 | 0 |
-| [763](763.md) | Ninth to Eighth Avenue, W 39th to W 40th: Ninth Avenue front | 9 | 0 | 5 | 4 | 0 | 0 | 8 | 0 |
+| [761](761.md) | Ninth to Eighth Avenue, W 37th to W 38th: whole block | 25 | 0 | 6 | 19 | 0 | 0 | 16 | 0 |
+| [762](762.md) | Ninth to Eighth Avenue, W 38th to W 39th: whole block | 28 | 0 | 6 | 20 | 0 | 2 | 20 | 0 |
+| [763](763.md) | Ninth to Eighth Avenue, W 39th to W 40th: whole block | 35 | 0 | 5 | 28 | 0 | 2 | 26 | 0 |
 | [781](781.md) | Seventh to Eighth Avenue, W 31st to W 33rd: whole block | 2 | 0 | 1 | 1 | 0 | 0 | 2 | 0 |
 | [783](783.md) | Seventh to Eighth Avenue, W 33rd to W 34th: whole block, one corner in part | 3 | 0 | 0 | 3 | 0 | 0 | 2 | 0 |
 | [784](784.md) | Seventh to Eighth Avenue, W 34th to W 35th: whole block, a few lots open | 23 | 2 | 2 | 18 | 0 | 1 | 16 | 0 |
@@ -27,12 +27,15 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: Seventh Avenue side | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [811](811.md) | Broadway to Seventh Avenue, W 35th to W 36th: whole block west of Broadway | 13 | 0 | 2 | 11 | 0 | 0 | 7 | 0 |
 | [812](812.md) | Broadway to Seventh Avenue, W 36th to W 37th: whole block west of Broadway | 15 | 0 | 3 | 9 | 2 | 1 | 7 | 0 |
-| **All** | | **254** | 5 | 60 | 181 | 6 | 2 | 166 | 0 |
+| [813](813.md) | Seventh Avenue to Broadway, W 37th to W 38th: the avenues | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
+| [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: whole block | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: whole block | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| **All** | | **323** | 7 | 62 | 242 | 6 | 6 | 207 | 0 |
 
 ## Checked by the lead
 
 Blocks 755, 758, 761, 781, 783, 784, 808, 809 and 810: written by the lead from the pictures.
-Blocks 736, 737, 759, 760, 762, 763, 785, 786, 787, 811 and 812: collected by helpers; the lead compared 68 of 179 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
+Blocks 736, 737, 759, 760, 762, 763, 785, 786, 787, 811, 812, 813, 814 and 815: collected by helpers; the lead compared 104 of 245 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
 Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.
 
 Cross-check: building research 2 compared ten random records of building research 1 (342 with a photo) on 2026-12-24. All ten fronts held; two story counts were not provable from the photo. The other way round is still to come.

@@ -1,0 +1,181 @@
+[
+ {
+  "lot": {
+   "1974": "1-813-1",
+   "today": "1-813-1"
+  },
+  "gameId": 2185,
+  "address": "501-511 Seventh Avenue, corner of W 37th",
+  "name": null,
+  "built": "1923 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "17 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts and offices over shops",
+  "front": {
+   "seventhAvenue": "Base of about four stories in pale carved terracotta or stone: round arches at the ground floor, an arcade of small arched windows above, a cornice. Over it a tall dark brick shaft with continuous piers and dark spandrels; setbacks high up.",
+   "west37th": "Same design, longer."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 1989. A large panel on the upper wall in the 1980s photo is not dated.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 1",
+    "date": "1983-88",
+    "shows": "Corner tower, dark; a large blank sign panel on the upper face",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558073",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "1558073",
+    "date": "1930s (catalogued 1930 and 1939)",
+    "shows": "Base and lower shaft at the corner, with shop and tenant signs",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the arched ground floor was still exposed in 1974"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Brick setback tower on a pale base, as the game draws (18 floors). The game's base is plainer and lower than the arched one.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-813-16",
+   "today": "1-813-16"
+  },
+  "gameId": 5224,
+  "address": "1375-1383 Broadway, W 37th to W 38th",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "27 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Offices and showrooms over shops",
+  "front": {
+   "broadway": "Tall loft-office block with setbacks: a base of about four to five stories with very tall uprights framing big glazed openings, dense small windows above. The photo is in deep shadow, colour not readable."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Colour and base detail",
+   "Exact story count"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Too dark to judge the front. Game: 23 floors with setbacks, buff terracotta; city record 27.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-813-55",
+   "today": "1-813-55"
+  },
+  "gameId": 1783,
+  "address": "1385-1391 Broadway, corner of W 38th",
+  "name": "Bricken Broadway Building (1930 caption: Bricken-B'way Building)",
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "23 (as stated in the 1930 photo caption; city record 23; not counted)",
+  "footprint": null,
+  "use": "Offices and showrooms over shops",
+  "front": {
+   "broadway": "Three-story pale base of very wide windows in a regular white frame, a cornice; above, medium-dark brick with many small windows grouped in bays between piers, several setbacks near the top with ornamented parapets and small gables.",
+   "west38th": "Same design, longer."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 55",
+    "date": "1983-88",
+    "shows": "Corner with the white three-story base",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#717430f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "717430f-a",
+    "date": "1930",
+    "shows": "The whole building from high up at the SW corner of Broadway and 38th",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Brick setback building of 23 floors on a pale base, as the game draws. The game's base has 1 shop floor and 2 pale floors and matches in height; its brick tone is lighter than the photos.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-813-64",
+   "today": "1-813-64"
+  },
+  "gameId": 2264,
+  "address": "515 Seventh Avenue, corner of W 38th",
+  "name": null,
+  "built": "1951 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "2 (counted in the photo, with a tall parapet band above; city record 4)",
+  "footprint": null,
+  "use": "Bank and shops",
+  "front": {
+   "seventhAvenue": "Low black metal and glass commercial block: tall glazed ground floor with slim pale posts, a second floor of windows in a ribbon, a deep dark parapet over it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The 1980s signs are a bank (National Westminster); not evidence for the 1974 tenant.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00813/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 813 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the 1951 building already had this black front in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: a low modern black and glass block of two main floors. The game draws 3 floors of brick with punched windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

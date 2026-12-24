@@ -605,5 +605,1029 @@
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-8",
+   "today": "1-763-8"
+  },
+  "gameId": 2314,
+  "address": "353 West 39th Street",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "14 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tall brick loft with wide windows and setbacks, a low shop front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 8",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game 13 stories, 6 bays; close.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-12",
+   "today": "1-763-12"
+  },
+  "gameId": null,
+  "address": "343-345 West 39th Street",
+  "name": null,
+  "built": "1885-90 (2004 environmental study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Small old factory or warehouse (spring water firm's painted sign)",
+  "front": {
+   "all": "Small dark red brick building: a large loading door, an arched window and an arched doorway below, three arched windows above with brick eyebrows, fire escape, a faded painted sign high on the side wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The present 36 story building is from 2006.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 12",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-48"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The study's faded sign reads something like Natural Spring Water"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The game dump has nothing between row2314 and row1828. Real: a 2 story brick building that was still there in 2004.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-13",
+   "today": "1-763-13"
+  },
+  "gameId": 1828,
+  "address": "341 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "0 (open parking lot, judged from the neighbor's photo)",
+  "footprint": null,
+  "use": "Open parking lot",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 14",
+    "date": "1983-88",
+    "shows": "Parking lot (photo of the neighboring lot)",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Read from the photo of lot 14",
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "No photo of this lot. The photo of lot 14 shows one wide parking lot here; the game draws a 5 story building (row1828).",
+  "grade": 1,
+  "visibility": 0.026,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-14",
+   "today": "1-763-14"
+  },
+  "gameId": 1717,
+  "address": "337 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 14",
+    "date": "1983-88",
+    "shows": "Parking lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was already a parking lot in 1974",
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The 1980s photo shows an open parking lot with party walls around it. The game draws an 8 story building (row1717).",
+  "grade": 1,
+  "visibility": 0.023,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-17",
+   "today": "1-763-17"
+  },
+  "gameId": null,
+  "address": "335 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5 (counted roughly; the photo is dark)",
+  "footprint": null,
+  "use": "Narrow old building",
+  "front": {
+   "all": "Narrow dark brick building with an iron fire escape filling the middle of the front and a bracketed or painted brick top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 17",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "No game building found here. The lot is vacant today.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-18",
+   "today": "1-763-18"
+  },
+  "gameId": 2,
+  "address": "333 West 39th Street",
+  "name": null,
+  "built": "1929 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "14 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Big tan brick loft with many windows between piers, a two story pale base with large openings, setbacks above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 18",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game 14 stories, 6 bays; agrees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-21 (tax lot in the 1980s photo)",
+   "today": "1-763-7502"
+  },
+  "gameId": null,
+  "address": "325-327 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 or more (not countable; dark photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tall dark loft with setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 21",
+    "date": "1983-88",
+    "shows": "Tall loft from the street",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Old lot 21 is matched to today's condominium lot by address and position"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The game has a gap between row2 and sb1778 where this loft stood.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-24",
+   "today": "1-763-24"
+  },
+  "gameId": 1778,
+  "address": "315-321 West 39th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tall tan brick loft with setbacks; a low side wall with a large parking sign at its right."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 24",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass of about 17 stories; agrees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-28",
+   "today": "1-763-28"
+  },
+  "gameId": 163,
+  "address": "309-311 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 28",
+    "date": "1983-88",
+    "shows": "Parking lot, with the bus terminal ramps behind",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was already a parking lot in 1974",
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The 1980s photo shows an open parking lot right through toward W 40th. The game draws a 7 story building (row163).",
+  "grade": 1,
+  "visibility": 0.032,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-31",
+   "today": "1-763-31"
+  },
+  "gameId": 1449,
+  "address": "307 West 39th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "6 or 7 (not countable exactly; very dark photo)",
+  "footprint": null,
+  "use": "Old tenement",
+  "front": {
+   "all": "Narrow dark brick tenement with a curved raised parapet and a plain side wall standing free beside the parking lot."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 31",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count and front details are not readable"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game 5 stories, 3 bays with fire escape. Real looks taller, with a curved parapet and an exposed side wall.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-34",
+   "today": "1-763-34"
+  },
+  "gameId": null,
+  "address": "601-607 Eighth Avenue, corner of W 39th",
+  "name": null,
+  "built": "1935 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Commercial building of shops with a second floor",
+  "front": {
+   "eighthAvenue": "Long low dark building: shops with red signs, one continuous band of white framed windows above, flat roof."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: a doughnut shop on the corner.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 34",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Check the game at this spot before adding"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "No building found in the game dump on this stretch of Eighth Avenue between W 39th and W 40th. Real: a 2 story corner building of shops.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-38",
+   "today": "1-763-38"
+  },
+  "gameId": null,
+  "address": "611 Eighth Avenue",
+  "name": null,
+  "built": "1940 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "1 (with a tall sign wall above)",
+  "footprint": null,
+  "use": "One story clothing and drug store",
+  "front": {
+   "eighthAvenue": "Open shop front under a huge white sign board with floodlights on top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Robbins, men's and boys' wear, health and beauty aids.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 38",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which shop was there in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "No building found in the game dump on this stretch of Eighth Avenue between W 39th and W 40th. Real: a low one story store.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-42",
+   "today": "1-763-42"
+  },
+  "gameId": null,
+  "address": "613-617 Eighth Avenue, corner of W 40th",
+  "name": null,
+  "built": "1952 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Two story commercial corner building",
+  "front": {
+   "eighthAvenue": "Pale front with dark window bands on the second floor between thin piers, shops below, sign boards on the roof edge."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: Burger King.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 42",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which shops were there in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "No building found in the game dump on this stretch of Eighth Avenue between W 39th and W 40th. Real: a 2 story corner building.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-43",
+   "today": "1-763-43"
+  },
+  "gameId": 2234,
+  "address": "302 West 40th Street",
+  "name": null,
+  "built": "1915 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old tenement over a shop",
+  "front": {
+   "all": "Tan brick, four windows across on three upper floors, a deep dark bracketed cornice, shop with signboard and awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 43",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 4 stories, 4 windows across, heavy cornice. Game: 3 stories, 2 bays, plain parapet.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-44",
+   "today": "1-763-44"
+  },
+  "gameId": 2151,
+  "address": "304 West 40th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old house with a shop",
+  "front": {
+   "all": "White painted brick, three windows across, fire escape on the left, simple raised parapet, shop with awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 44",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 4 stories, white, fire escape. Game: 3 stories of brick, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-45",
+   "today": "1-763-45"
+  },
+  "gameId": 2382,
+  "address": "306 West 40th Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Small commercial building with a restaurant",
+  "front": {
+   "all": "Cream brick with two floors of long dark ribbon windows and a top floor of four small windows, restaurant front with Korean lettering."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The 1980s restaurant sign is later than or unknown for 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 45",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 4 stories with ribbon windows. Game: 3 stories, 2 bays.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-46",
+   "today": "1-763-46"
+  },
+  "gameId": 4109,
+  "address": "308 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Old house with a fire escape",
+  "front": {
+   "all": "Pale stone or painted front with a rounded bay or balconied fire escape, arched ground floor openings and an awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Lot is vacant today.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 46",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game 5 stories, 3 bays, fire escape, bracket cornice; agrees in height.",
+  "grade": null,
+  "visibility": 0.023,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-47",
+   "today": "1-763-47"
+  },
+  "gameId": null,
+  "address": "310 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 47",
+    "date": "1983-88",
+    "shows": "Parking lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was already a parking lot in 1974",
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Parking lot in the 1980s photo; the game draws nothing on this front.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-49",
+   "today": "1-763-49"
+  },
+  "gameId": null,
+  "address": "314-324 West 40th Street",
+  "name": null,
+  "built": "1947 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Loft or garage building with public parking",
+  "front": {
+   "all": "Wide dark brick building with bands of factory windows on four upper floors; its blank side wall carries a billboard and PARK SAFE signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: PARK SAFE public parking signs and a billboard.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 49",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "No game building found on this W 40th front. Real: a 5 story brick building about 45 m wide.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-54",
+   "today": "1-763-54"
+  },
+  "gameId": 2092,
+  "address": "326 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "0 (open parking lot, judged from the neighbors' photos)",
+  "footprint": null,
+  "use": "Open parking lot",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 56",
+    "date": "1983-88",
+    "shows": "Parking lot (photo of the neighboring lot)",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Read from the neighbors' photos",
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "No photo under this number; the photos of 49 and 56 show open parking here. The game draws a 10 story building (row2092).",
+  "grade": 1,
+  "visibility": 0.02,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-56",
+   "today": "1-763-56"
+  },
+  "gameId": null,
+  "address": "330-332 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 56",
+    "date": "1983-88",
+    "shows": "Parking lot with the billboard wall",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was already a parking lot in 1974",
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Parking lot in the 1980s photo; the game draws nothing on this lot.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-60",
+   "today": "1-763-60"
+  },
+  "gameId": 3927,
+  "address": "334-340 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Auto service building",
+  "front": {
+   "all": "Low yellow brick building: six small windows on the second floor, a ground floor with doors and a long sign, white painted side wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: an auto service center.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 60",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Name of the business in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "Game: an 8 story limestone building, 5 bays. Real: a 2 story auto service building.",
+  "grade": 1,
+  "visibility": 0.035,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-65",
+   "today": "1-763-65"
+  },
+  "gameId": null,
+  "address": "342-344 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Plain brick loft with wide steel windows, two groups to a floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 65",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "No game building found at this spot (row1431 and row1430 lie to the west). Real: a 6 story loft.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-763-67",
+   "today": "1-763-67"
+  },
+  "gameId": "1431, 1430",
+  "address": "346-354 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "7 (counted roughly; dark photo)",
+  "footprint": null,
+  "use": "Loft and parking garage",
+  "front": {
+   "all": "Pale piers and wide dark windows, PARK SAFE signs over several floors and a garage entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: PARK SAFE garage signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00763/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 763 lot 67",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count; one building or two"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "One wide front of about 7 stories (dark photo) with garage signs. The game draws two buildings of 6.",
+  "grade": 2,
+  "visibility": 0.014,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "unknown",
+   "today": "1-763-7503"
+  },
+  "gameId": 3929,
+  "address": "305 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known (no photo)",
+  "footprint": null,
+  "use": "Not identified",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in 1974; the old lot number is unknown"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No photo found for this narrow lot. The game draws a 10 story, 1 bay sliver (row3929).",
+  "grade": null,
+  "visibility": 0.027
+ },
+ {
+  "lot": {
+   "1974": "unknown",
+   "today": "1-763-7504"
+  },
+  "gameId": null,
+  "address": "355 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known (no photo)",
+  "footprint": null,
+  "use": "Not identified",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No 1980s photo of this lot was identified.",
+  "grade": null,
+  "visibility": null
  }
 ]

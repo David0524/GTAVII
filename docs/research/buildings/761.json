@@ -522,5 +522,741 @@
    "seenIn": "Image 6, page 72",
    "light": "overcast day"
   }
+ },
+ {
+  "lot": {
+   "1974": "1-761-5",
+   "today": "1-761-5"
+  },
+  "gameId": null,
+  "address": "West 37th Street between Ninth and Dyer (lot without a number)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot with an attendant's booth",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 5",
+    "date": "1983-88",
+    "shows": "Parking lot with the buildings behind",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Parking lot in the 1980s photo; the game draws no building here.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-7",
+   "today": "1-761-7"
+  },
+  "gameId": 2736,
+  "address": "349-351 West 37th Street",
+  "name": null,
+  "built": "1919 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Factory or loft building",
+  "front": {
+   "all": "Dark red-brown brick, wide factory windows, an iron fire escape zigzagging up the left side, a whitewashed ground floor with loading doors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 7",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has 7 stories, the photo 6.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-9",
+   "today": "1-761-9"
+  },
+  "gameId": 2174,
+  "address": "347 West 37th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5 (counted in the photo, ground floor included; city tax record says 6)",
+  "footprint": null,
+  "use": "Old tenement, ground floor boarded up in the 1980s",
+  "front": {
+   "all": "Tenement with rusticated stone piers at the ground floor and quoined window surrounds in pale stone on dark brick, heavy lintels, iron fire escape on the left bays; many dark or boarded windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Ground floor sealed in the 1980s photo; state in 1974 unknown.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 9",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: photo suggests 5, record says 6"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: tenement with stone quoins and a fire escape, 4 window bays. Game: 6 stories of plain brick, 3 bays, parapet.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-10",
+   "today": "1-761-10"
+  },
+  "gameId": null,
+  "address": "345 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft or factory building over a shop",
+  "front": {
+   "all": "Red brick front of about six windows across, stone sills and lintels, a pale cornice band above the storefront."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 10",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which present lot this became (number 10 is not in today's list)",
+   "Exact position in the game; check before adding"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "No building found in the game dump at this spot (between 347 and the stand-ins to the east). Real: a 6 story red brick loft.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-13",
+   "today": "1-761-13"
+  },
+  "gameId": "3921, 3922",
+  "address": "331-339 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot (PARK SAFE), with a low garage front at its west side",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 13",
+    "date": "1983-88",
+    "shows": "Parking lot with party walls behind",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact edges of the lot against the game rows; 3923 and 3924 may also stand on it",
+   "Whether it was already a parking lot in 1974",
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The 1980s photo shows a wide open parking lot here. The game draws stand-in buildings of 9 and 4 stories (rows 3921, 3922).",
+  "grade": 1,
+  "visibility": 0.021,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-20",
+   "today": "1-761-20"
+  },
+  "gameId": 1147,
+  "address": "325 West 37th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tall dark brick loft with setbacks. In front of its west side stands a low neighbor with shops and a band of upper windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 20",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The photo is dominated by the low neighbor; the tall building behind it is taken to be this lot, which still has its 12 story building today"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Height fits. The wall is dark brick, the game draws buff.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-22",
+   "today": "1-761-22"
+  },
+  "gameId": 2657,
+  "address": "313-321 West 37th Street",
+  "name": null,
+  "built": "1922 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "9 (city tax record; about that many in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Wide dark brick loft with large factory windows in a regular grid."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 22",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game 9 stories, 7 bays, brick; agrees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-28",
+   "today": "1-761-28"
+  },
+  "gameId": 521,
+  "address": "301-311 West 37th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "6 or more (not countable in the photo; city tax record gives the 2012 building)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tan brick building of middle height with narrow piers and a row of small pointed or arched heads, seen at a sharp angle next to the white corner building on Eighth Avenue."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 28",
+    "date": "1983-88",
+    "shows": "Oblique view along W 37th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Lot limits and story count; the view is very oblique"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 10 story terra cotta loft, 6 bays. The 1980s photo shows a much lower tan brick building here; the 27 story building now on the lot is new (2012).",
+  "grade": 2,
+  "visibility": 0.026,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-31",
+   "today": "1-761-31"
+  },
+  "gameId": 2492,
+  "address": "539-541 Eighth Avenue, corner of W 37th",
+  "name": null,
+  "built": "1915 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building with shops",
+  "front": {
+   "eighthAvenue": "Ornate white corner building, three bays on the avenue and a long side on W 37th: shops, a second floor of angled bay windows, then floors alternating square windows and groups of three round arches, a deep dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: a fruit shop on the corner.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 31",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 6 stories, white, arched windows, heavy cornice. Game: 5 stories of limestone and brick with a corbel cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-32",
+   "today": "1-761-32"
+  },
+  "gameId": null,
+  "address": "543 Eighth Avenue",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Small commercial building",
+  "front": {
+   "eighthAvenue": "Narrow front of dark glass or metal bands over three upper floors with signs, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 32",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Check the game at this spot"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Real: a 4 story narrow building between the corner loft and the tower at 545. The game's setback mass for 545 (sb2351) appears to run over this lot, so no own building was matched.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-33",
+   "today": "1-761-33"
+  },
+  "gameId": 2351,
+  "address": "545-551 Eighth Avenue",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "23 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft and office building",
+  "front": {
+   "eighthAvenue": "Tall dark brown brick tower with many narrow windows and setbacks over a white painted or pale stone lower section of two showroom floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 33",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass of about 25 stories in brick; close.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-37",
+   "today": "1-761-37"
+  },
+  "gameId": 1822,
+  "address": "553-555 Eighth Avenue and 304 West 38th Street",
+  "name": "Shampan Eighth Avenue Building",
+  "built": "1926-27 (Shampan and Shampan, per the 2004 environmental study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "23 (2004 environmental study; not countable in the photo)",
+  "footprint": null,
+  "use": "Garment loft building, L shaped, around the small corner building",
+  "front": {
+   "eighthAvenue": "Renaissance Revival loft: three story base with a rusticated stone ground floor and two floors of large showroom windows between fluted Ionic pilasters, brick shaft of alternating piers and windows rising flush for 18 stories before setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 37",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-23"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass of about 22 stories, limestone and sooty brick; agrees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-39",
+   "today": "1-761-39"
+  },
+  "gameId": 1443,
+  "address": "557 Eighth Avenue / 300 West 38th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Small corner commercial building with a restaurant",
+  "front": {
+   "eighthAvenue": "Tan brick corner building with a chamfered corner and dark projecting metal oriel, stone trimmed windows on two upper floors under a deep dark overhanging cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: Pete's Pizza Restaurant, a coffee shop. The building still stood in 2004.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 39",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-23 area (NYCL-eligible, three stories)"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 3 stories, tan brick, oriel and big cornice, chamfered corner. Game: 3 stories of painted brick with a parapet and 9 bays.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-41",
+   "today": "1-761-41"
+  },
+  "gameId": 14,
+  "address": "306 West 38th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tall plain brown brick loft with small evenly spaced windows and setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 41",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass of about 16 stories; agrees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-43",
+   "today": "1-761-43"
+  },
+  "gameId": null,
+  "address": "310-328 West 38th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Garage and gas station",
+  "front": {
+   "all": "Long low dark brick garage, about two stories, with a painted white section, a Gulf sign over the entrance and a HOTEL sign at the far left."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 43",
+    "date": "1983-88",
+    "shows": "Low garage along W 38th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which game rows fall inside the lot",
+   "Whether the Gulf station was there in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The 1980s photo shows a long low Gulf garage. The game has no garage here: it draws stand-in buildings of 2 to 10 stories (rows 3924, 3925 and neighbors). The 24 story building is new (2007).",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-53",
+   "today": "1-761-53"
+  },
+  "gameId": 512,
+  "address": "330-342 West 38th Street",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Big tan brick loft with wide windows, a two story pale stone base with large showroom windows, setbacks."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 53",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass of about 16 stories, 13 bays; agrees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-59",
+   "today": "1-761-59"
+  },
+  "gameId": 1918,
+  "address": "344-348 West 38th Street",
+  "name": null,
+  "built": "1914-15 (Edward L. Larkin, per the 2004 environmental study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "13 (2004 environmental study)",
+  "footprint": null,
+  "use": "Loft building built for the printing trades",
+  "front": {
+   "all": "Two story base of tan brick with large windows and a stone cornice, orange brick above in five bays of double windows, stone cornices over the 10th and 12th floors, terra cotta pilasters on the top two floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 59",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-34"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game 14 stories, 4 bays; close (real 13 stories, 5 bays).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-761-62",
+   "today": "1-761-62"
+  },
+  "gameId": 2235,
+  "address": "350 West 38th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Factory or loft building with a meat business at street level",
+  "front": {
+   "all": "Gray brick or stone factory front with wide groups of windows filling each floor, plain spandrels and a flat cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: a meat company sign and a meat truck in front.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00761/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 761 lot 62",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Six stories in both. Real: window groups fill each floor from pier to pier, no fire escape; the game has single windows and a fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

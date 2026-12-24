@@ -1,0 +1,72 @@
+[
+ {
+  "lot": {
+   "1974": "1-815-1",
+   "today": "1-815-1"
+  },
+  "gameId": 4220,
+  "address": "1411 Broadway, Broadway to Seventh Avenue, W 39th to W 40th",
+  "name": "World Apparel Center (later name; 1411 Broadway)",
+  "built": "1967-69 (1970 caption; architect Irwin S. Chanin), on the site of the Metropolitan Opera House",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "41 (1970 magazine caption; city record 42; not countable in the photo)",
+  "footprint": null,
+  "use": "Offices and garment showrooms; shops and lobby at the base",
+  "front": {
+   "tower": "Flat-topped rectangular slab, long side east-west. Close pale vertical fins run unbroken from the base to the roof, with dark glass and black metal spandrels between them; wide plain pale piers at the corners. About 20 window bays on the Broadway end (counted in the 1970 photo), many more on the long sides. The top is a taller dark band behind the fins.",
+   "wings": "Two lower flat-roofed wings, on W 39th and W 40th, about a third of the tower height. The same fins on the avenue faces; the long street wall of the W 39th wing is one plain pale surface (seen in the 1970 photo).",
+   "base": "Dark two-story base with large windows; on Broadway a recessed arcade on dark square columns. Open paved plazas with planters on both avenues (plan from the city's public space record)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Plaza altered 2014 (public space record); glazing and a projecting storefront added on Seventh Avenue in 2015 (Wikimapia).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00815/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 815 lot 1",
+    "date": "1983-88",
+    "shows": "Tower and south wing from the south-east",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.tumblr.com/vintagemanhattanskyline/182461305608/",
+    "archive": "Progressive Architecture, December 1970, reproduced by Vintage Manhattan Skyline",
+    "callNumber": "",
+    "date": "summer 1970",
+    "shows": "Whole building from high up, looking west-northwest: tower, both low wings, Broadway plaza. Black and white",
+    "rights": "not stated; study only"
+   },
+   {
+    "link": "https://apops.mas.org/pops/m050063/",
+    "archive": "Advocates for Privately Owned Public Space",
+    "callNumber": "m050063",
+    "date": "photo year not given",
+    "shows": "Summer street view of the plaza, fins and dark base",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Privately owned public space record with site plan: plazas on both avenues, arcade on Broadway, completed 1968",
+    "link": "https://apops.mas.org/pops/m050063/",
+    "page": "web"
+   },
+   {
+    "what": "Wikimapia description and recent photos (user-written; used only as a cross-check)",
+    "link": "http://wikimapia.org/21907347/World-Apparel-Center",
+    "page": "web"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Exact wing height",
+   "Completion year: 1968 in the public space record, 1969 in the magazine caption"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The shape is right (tower, two wings, 42 floors), the walls are not: the game paints them near black. In the 1970 photo pale close-set fins run from the plaza to the roof over dark glass, with one broad pale pier at the corner; the end wall of the W 39th wing is one plain pale surface.",
+  "grade": 2,
+  "visibility": null
+ }
+]

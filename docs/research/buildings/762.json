@@ -57,7 +57,8 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "Whether the lot was already an open nursery yard in summer 1974 (likely: nursery documented 1977, not proven for 1974)"
+   "Whether the lot was already an open nursery yard in summer 1974 (likely: nursery documented 1977, not proven for 1974)",
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
   ],
   "verdict": "should not exist",
   "verdictWhy": "Game: a 10-story building of 2008 type on the corner. Real in the 1980s and by 1977 evidence: an open plant yard with a low shed.",
@@ -682,6 +683,706 @@
   "verdictWhy": "Game: 2 stories, 2 bays, painted brick. Real: 2 stories, 3 bays, red brick.",
   "grade": 2,
   "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-6",
+   "today": "1-762-6"
+  },
+  "gameId": 3393,
+  "address": "351-353 West 38th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Windowless-looking service or industrial building (use not identified)",
+  "front": {
+   "all": "Flat buff-gray concrete or block front with two tall vehicle doors, louvered openings, one long strip window and two small square windows high up; flat roof, no cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 6",
+    "date": "1983-88",
+    "shows": "Front and side",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "It looks post-war; whether it stood in 1974 is not known. The 25 story building on the lot is from 2017"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "Game: 5 story brick building with a corbel cornice. 1980s photo: a low modern blank building of about 2 stories.",
+  "grade": 1,
+  "visibility": 0.055,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-762-11",
+   "today": "1-762-11"
+  },
+  "gameId": 147,
+  "address": "341 West 38th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Dark brick loft with wide windows and setbacks; a low white building stands next to it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 11",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "About one story too low, and the wall is dark brick, not buff.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-14",
+   "today": "1-762-14"
+  },
+  "gameId": 2612,
+  "address": "335 West 38th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Dark brown brick loft with broad windows in even bays and setbacks; low shop front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 14",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game 11 stories, 4 bays; close.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-16",
+   "today": "1-762-16"
+  },
+  "gameId": 390,
+  "address": "333 West 38th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Old building used as a business school in the 1980s",
+  "front": {
+   "all": "Red brick with segmental arched window heads, four windows across, dark cornice; wide sign boards over the ground floor and a flag."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: a trade school, business office education.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 16",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Who was there in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 stories, red brick, 4 windows across, arched heads. Game: 8 stories, 2 bays.",
+  "grade": 2,
+  "visibility": 0.011,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-17",
+   "today": "1-762-17"
+  },
+  "gameId": 534,
+  "address": "331 West 38th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Tan and brown brick tenement with arched and hooded windows, iron fire escape on the left bays, dark cornice; two shop fronts."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: a pizza shop.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 17",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 stories, fire escape, cornice, about 4 bays. Game: 4 stories, 2 bays, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-19",
+   "today": "1-762-19"
+  },
+  "gameId": 2926,
+  "address": "325 West 38th Street",
+  "name": null,
+  "built": "1929 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Big tan and brown brick loft with large windows in a regular grid and setbacks above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 19",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass of about 17 stories; agrees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-33",
+   "today": "1-762-33"
+  },
+  "gameId": 2180,
+  "address": "571-581 Eighth Avenue",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "23 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft and office building",
+  "front": {
+   "eighthAvenue": "Tall tan brick loft on the corner of W 38th, showroom base with large windows, grid of paired windows, setbacks to a crown."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 33",
+    "date": "1983-88",
+    "shows": "Corner view",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass of about 26 stories; close.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-38",
+   "today": "1-762-38"
+  },
+  "gameId": null,
+  "address": "585-587 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Low commercial building of shops and showrooms",
+  "front": {
+   "eighthAvenue": "Pale front of two upper floors with wide windows between flat piers over shops with a long red sign, flat roof; the tall loft at 589 rises beside and behind."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: an odd lot discount store.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 38",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Build date"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The game has no front on Eighth Avenue between the towers here. The 1980s photo shows a 3 story shop building. The 35 story hotel now on the lot is new (2013).",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-42",
+   "today": "1-762-42"
+  },
+  "gameId": 2730,
+  "address": "589-591 Eighth Avenue, corner of W 39th",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "23 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft and office building",
+  "front": {
+   "eighthAvenue": "Tall brown brick tower with a pale two to three story showroom base, strong vertical piers and setbacks to a narrow top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 42",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass of about 25 stories in brick; agrees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-46",
+   "today": "1-762-46"
+  },
+  "gameId": 1583,
+  "address": "310-312 West 39th Street",
+  "name": null,
+  "built": "1940 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building with a parking garage entrance",
+  "front": {
+   "all": "Orange-red brick, groups of windows between piers, pale ground floor with garage doors and PARK signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: parking entrance signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 46",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "City year 1940 looks late for the front"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game 6 stories, 4 bays, brick; agrees.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-48",
+   "today": "1-762-48"
+  },
+  "gameId": 2654,
+  "address": "314 West 39th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "all": "Dark red brick, four windows across with arched lintels, iron fire escape in the middle, dark bracketed cornice; shop with roll-down gates."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 48",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 stories, 4 bays, arched lintels, bracketed cornice. Game: 4 stories of painted brick, 3 bays.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-49",
+   "today": "1-762-49"
+  },
+  "gameId": 1427,
+  "address": "316 West 39th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement, twin of 314",
+  "front": {
+   "all": "Red-brown brick with arched stone lintels, fire escape, bracketed cornice, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 49",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 stories, 4 bays. Game: 4 stories, 3 bays, fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-50",
+   "today": "1-762-50"
+  },
+  "gameId": 711,
+  "address": "316-326 West 39th Street",
+  "name": "Finck Building",
+  "built": "about 1915 (city tax record); replaced the Finck brewery",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (2004 environmental study)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Three story limestone base with simple stone cornices, dark brick shaft with a dense grid of windows; FINCK BUILDING carved over the east entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 50",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-33"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has about 15 stories, the 2004 study 12, over a three-story limestone base.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-60",
+   "today": "1-762-60"
+  },
+  "gameId": "346, 345",
+  "address": "330-336 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Garage, with open parking beside it",
+  "front": {
+   "all": "One story red brick garage with a very wide vehicle door, boarded windows and a corbelled brick parapet; open parking to its east against a high wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 60",
+    "date": "1983-88",
+    "shows": "Garage and the parking beside it",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which of the two game rows stands on the garage and which on the parking"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "Game: stand-in buildings of 5 and 7 stories (rows 346, 345). 1980s photo: a one story brick garage and parked cars.",
+  "grade": 1,
+  "visibility": 0.021,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-61",
+   "today": "1-762-61"
+  },
+  "gameId": 2665,
+  "address": "338 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known (no photo; the record's 25 stories is the 2017 building)",
+  "footprint": null,
+  "use": "Not identified",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No photo of this lot was found. The game draws a 12 story stand-in; the present building is new (2017).",
+  "grade": null,
+  "visibility": 0.024
+ },
+ {
+  "lot": {
+   "1974": "1-762-67",
+   "today": "1-762-67"
+  },
+  "gameId": "139, 140",
+  "address": "346-356 West 39th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known (no photo)",
+  "footprint": null,
+  "use": "Not identified",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No photo found. The game draws stand-ins of 4 and 7 stories (rows 139, 140); the present building is new (2017).",
+  "grade": null,
+  "visibility": 0.037
+ },
+ {
+  "lot": {
+   "1974": "1-762-25 (tax lot in the 1980s photos)",
+   "today": "1-762-7503"
+  },
+  "gameId": 1296,
+  "address": "307-317 West 38th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "20 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building through the block",
+  "front": {
+   "all": "Very tall brown brick loft with narrow window columns between piers, a pale two story base with showroom windows and setbacks above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 25",
+    "date": "1983-88",
+    "shows": "Tower from the west with low houses in front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback masses (sb1296) of about 17 to 18 stories in brick; agrees in kind, perhaps a little low.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-762-25 (tax lot in the 1980s photos)",
+   "today": "1-762-7504"
+  },
+  "gameId": 3822,
+  "address": "321 West 38th Street and neighbors",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Old houses with a shop at street level",
+  "front": {
+   "all": "West of the tall loft at 307-317: a white painted house with three upper floors of three or four windows, a fire escape and a dark cornice, over a shop awning; a brown brick house beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00762/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 762 lot 25",
+    "date": "1983-88",
+    "shows": "Low houses left of the tower",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The white house is read from the neighbor's photo; its exact house number is not certain"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game row 3822: 7 stories, 2 bays of terra cotta. 1980s photo: low old houses of about 4 to 5 stories next to the tower.",
+  "grade": 2,
+  "visibility": 0.027,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]

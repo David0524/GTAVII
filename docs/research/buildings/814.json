@@ -1,0 +1,97 @@
+[
+ {
+  "lot": {
+   "1974": "1-814-1",
+   "today": "1-814-1"
+  },
+  "gameId": 2359,
+  "address": "521-535 Seventh Avenue, W 38th to W 39th",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "22 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts and showrooms over shops",
+  "front": {
+   "seventhAvenue": "Tall sheer front of pale tan brick with many small windows in regular upright rows, setbacks and ornament at the top; darker shop base with signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00814/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 814 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count",
+   "Base design"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "A tan setback tower in both (game 25 floors, city record 22).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-814-15",
+   "today": "1-814-15"
+  },
+  "gameId": 4610,
+  "address": "1407 Broadway, W 38th to W 39th",
+  "name": null,
+  "built": "1950 (Historic Districts Council; architects Kahn and Jacobs)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "42 (Historic Districts Council; city record 43; not countable in the photos)",
+  "footprint": null,
+  "use": "Offices and garment showrooms over shops",
+  "front": {
+   "all": "Postwar setback tower: continuous horizontal bands of windows alternating with continuous bands of serpentine-green brick. Steel windows divided three over three, painted dark green with vermilion frames. Terraced, stepped setbacks with many corners. Streamlined storefronts.",
+   "westAndNorth": "The 1970 photo shows the banded wall with its paired double-hung style windows along W 39th."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The original steel windows were being replaced in 2007 (Historic Districts Council); not a change before 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00814/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 814 lot 15",
+    "date": "1983-88",
+    "shows": "Setbacks and banding from below",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.tumblr.com/vintagemanhattanskyline/182461305608/",
+    "archive": "Progressive Architecture, December 1970, reproduced by Vintage Manhattan Skyline",
+    "callNumber": "",
+    "date": "summer 1970",
+    "shows": "At the left edge, the banded upper floors of 1407 across W 39th",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Historic Districts Council, Ely Jacques Kahn Skyscraper Throwing Out Its Windows, 18 June 2007",
+    "link": "https://hdc.org/ely-jacques-kahn-skyscraper-throwing-out-its-windows",
+    "page": "web"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Height, setbacks and the green and red colours agree. The game draws separate single windows; the real walls are unbroken horizontal bands of windows and green brick.",
+  "grade": 2,
+  "visibility": null
+ }
+]
