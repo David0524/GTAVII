@@ -800,6 +800,7 @@ async function main() {
         else if (onPlayer) (body as unknown as { hit?(r: string, o: { from?: THREE.Vector3; heavy?: boolean }): void }).hit?.(e.region, { from: e.dir ? new THREE.Vector3(...e.dir) : undefined, heavy: e.heavy });
         uiEvents.emit('hit', { target: e.target, region: e.region, damage: e.damage, killed: e.killed, downed: e.downed, byPlayer: e.shooter === 'player', onPlayer, from: !onPlayer ? undefined : e.from ? { x: e.from[0], z: e.from[2] } : e.shooter ? actorPos(e.shooter) : undefined }); // gameplay fd2c0dc carries from
       });
+      x.g.on('melee', (e: { kind: string; id?: string; dir?: [number, number] }) => { if (e.kind === 'dodge' && e.id === 'player' && e.dir && !driving?.driving) player.lunge(Math.atan2(-e.dir[0], -e.dir[1]), Math.hypot(e.dir[0], e.dir[1]), 0.32, false); });
       x.g.on('notice', (e: { kind: string; target?: string; distance?: number; yaw?: number }) => {
         if (e.kind === 'lunge' && e.distance && e.yaw !== undefined && !driving?.driving) player.lunge(e.yaw, e.distance, 0.2); // melee lock-on step (gameplay adc969d5)
         if (e.kind === 'photoTaken' || e.kind === 'photoMissed') (audioGlue?.audio as unknown as { camera?(kind: 'slr' | 'instant'): void } | undefined)?.camera?.('slr'); // audio 26: a missed picture clicks too
@@ -2180,7 +2181,8 @@ async function main() {
     // no data credit during play (user request): it lives on the title footer, the map screen and Credits › Data sources
     if (playing && input.pressed('perf')) { hud.toggle(); report.show(hud.visible); } // F9 (dev); the 'hud' key belongs to UI (hold to show the HUD)
     if (playing && devTools && input.pressed('photo')) setMode(mode === 'onfoot' ? 'photo' : 'onfoot');
-    if (playing && input.pressed('jump')) jumpLatch = true;
+    // in a fist fight the jump key is a step out of the blow's way, not a hop (GameplayGlue dodgeDir)
+    const jumped = playing && input.pressed('jump'); if (jumped && !(mode === 'onfoot' && !driving?.driving && gp?.g.inFight && !clubGun((gp.g.pc as { weapon?: string }).weapon ?? null))) jumpLatch = true;
     if (playing && mode === 'onfoot' && player.active) saves.tick(dt);
     if (frozen || elevFrozen) jumpLatch = false;
     if (playing) tickClock(dt); // the clock pauses in menus, the title and cutscenes
@@ -2262,7 +2264,7 @@ async function main() {
         if (input.isHeld('melee') || fistFire) { meleeHeld += dt; if (meleeHeld >= 0.35 && !meleeHeavyDone) { melee = 'heavy'; meleeHeavyDone = true; } }
         else { if (meleeHeld > 0 && !meleeHeavyDone) melee = true; meleeHeld = 0; meleeHeavyDone = false; }
         if (input.pressed('crouch')) player.crouched = !player.crouched;
-        aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire') && !fistFire, reload: input.pressed('reload'), melee, cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y], dt });
+        aimingNow = gp.combat({ aim: input.isHeld('aim'), fire: input.isHeld('fire') && !fistFire, reload: input.pressed('reload'), melee, cover: input.pressed('cover'), lock: input.pressed('lock'), move: [input.move.x, input.move.y], dt, camYaw: orbit.yaw, dodge: jumped && (unarmed || !clubGun(curW)) && gp.g.inFight });
         // cover-to-cover dash: run along the ground to the target at sprint pace; a wall in the way cancels it
         const D = gp.dash;
         if (D) {

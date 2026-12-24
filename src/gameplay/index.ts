@@ -1043,7 +1043,7 @@ export class Gameplay {
   }
   /** first-need teaching (meta/teach.ts): `teach {verb}` at the first need, `taught {verb}` at the first use */
   readonly teach = new Teach((t, e) => this.emit(t, e));
-  private teachT = 0; private heatSeen = false; private playerHits = 0;
+  private teachT = 0; private heatSeen = false; private playerHits = 0; private blowsTaken = 0;
   /** a fight of the story has just begun: he cannot be hurt yet */
   private fairUntil = 0; private unseen = false;
   /** seconds he is left alone when the picture comes back */
@@ -2960,6 +2960,8 @@ export class Gameplay {
         dir: meleeDir(h.push, this.actors.get(h.attacker)?.pos(), this.actors.get(h.target)?.pos()), heavy: h.kind === 'heavy' || h.kind === 'kick' || h.counter });
       this.emit('melee', { ...h, attack: h.kind, kind: 'hit' });
       { const ag = this.ai.agents.get(h.target); if (ag) { ag.holdUp = false; if (h.attacker === this.player?.id && !h.blocked && ag.alive && ag.gun && (h.kind === 'heavy' || h.counter) && this.disarm(ag, h.push)) this.teach.did('disarm'); } }
+      // blows he takes with his hands down: the guard is asked for after the second
+      if (h.target === this.player?.id && !this.gunState()) { if (h.blocked) this.teach.did('guard'); else if (++this.blowsTaken >= 2) this.teach.need('guard'); }
       // the player's blows: the first landed is melee learnt; the second asks for a heavy; a heavy is heavy learnt
       if (h.attacker === this.player?.id && !h.blocked) { this.teach.did('melee'); if (h.kind === 'heavy') this.teach.did('heavy'); else if (++this.playerHits >= 2) this.teach.need('heavy'); }
       // he shoved first (sim's last straw): hitting back inside the window is the brawl he asked for, not an assault

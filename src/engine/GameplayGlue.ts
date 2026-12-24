@@ -35,7 +35,7 @@ export interface GameplayGlue {
   context(): string | null;
   doContext(): void;
   /** combat input on foot (contract §3); returns whether the player is aiming (camera + facing) */
-  combat(i: { aim: boolean; fire: boolean; reload: boolean; melee: boolean | 'heavy'; cover: boolean; lock: boolean; move: [number, number]; dt?: number }): boolean;
+  combat(i: { aim: boolean; fire: boolean; reload: boolean; melee: boolean | 'heavy'; cover: boolean; lock: boolean; move: [number, number]; dt?: number; /** the jump key in a fight without a gun */ dodge?: boolean; camYaw?: number }): boolean;
   /** cover-to-cover dash in progress (gameplay coverSwapTarget): main.ts moves the player there, then calls arrived() */
   dash: { x: number; z: number; id: string } | null;
   /**
@@ -58,6 +58,12 @@ export function aimOrGuard(g: { pc: { weapon: string }; reg: { weapon(id: string
   if (held !== was && (gun || !held)) g.setAiming(held);
   if (held && !gun) g.block(true); else if (was || held) g.block(false); // each frame: a blow of his own opens the guard, and it comes up again after it
   return held;
+}
+
+/** The step out of a blow's way: the jump key in a fist fight, or the cover key where there is no cover. `stick`: the move input (x right, y ahead); none is a
+ *  step back. In the world: the way the camera looks is (-sin, -cos) of its yaw. */
+export function dodgeDir(stick: readonly [number, number], camYaw: number): [number, number] {
+  const [x, y] = Math.hypot(stick[0], stick[1]) > 0.3 ? stick : [0, -1], s = Math.sin(camYaw), c = Math.cos(camYaw); return [-s * y + c * x, -c * y - s * x];
 }
 
 /**
@@ -135,7 +141,8 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
       if (i.melee) g.meleeAttack(i.melee === 'heavy' ? 'heavy' : 'light');
       const gx = g as unknown as { pc: { cover?: unknown }; coverSlide?(s: -1 | 1): unknown; coverSwapTarget?(d: [number, number]): { id: string; x: number; z: number } | null };
       const inCover = !!gx.pc?.cover, moving = Math.hypot(i.move[0], i.move[1]) > 0.5;
-      if (i.cover) {
+      if (i.dodge || (i.cover && !inCover && g.inFight && g.coverLabel() === 'Roll')) g.dodge(dodgeDir(i.move, i.camYaw ?? 0));
+      else if (i.cover) {
         // in cover with a direction: dash to the next piece that shields you (gameplay request 23.8); else enter/leave
         const t = inCover && moving && !glue.dash ? gx.coverSwapTarget?.(i.move) ?? null : null;
         if (t) glue.dash = { x: t.x, z: t.z, id: t.id }; else g.toggleCover(i.move);

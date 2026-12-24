@@ -93,11 +93,12 @@ export class PlayerController {
 
   /** Step `dist` metres along gameplay's yaw (facing (-sin, -cos), as heading) over `dur` s, through the character
    *  controller so walls and bodies still stop it; turns to face that way. Melee lock-on: gameplay adc969d5. */
-  lunge(yaw: number, dist: number, dur = 0.2) {
+  /** `turn` false: a step to the side or back, his face still to the other (the dodge) */
+  lunge(yaw: number, dist: number, dur = 0.2, turn = true) {
     if (!(dist > 0) || this.climb) return;
-    const v = Math.min(dist, 1) / dur;
+    const v = Math.min(dist, turn ? 1 : 2.2) / dur;
     this.step = { vx: -Math.sin(yaw) * v, vz: -Math.cos(yaw) * v, t: dur };
-    this.heading = yaw; this.stats.lunges++;
+    if (turn) this.heading = yaw; this.stats.lunges++;
   }
 
   /** a tackle under way: at `v` to the man's back for `tIn` s, then what is left of it (`out` m/s) runs out over `tOut` s; the stick has no say */
