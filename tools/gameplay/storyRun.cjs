@@ -12,6 +12,7 @@
  * BOT_PICK=2: at every choice the second open answer (or the last there is), for the other branches.
  * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
  * BOT_SAVE=file.t74save.json (storySave.cjs): imported into a slot, the page loaded again, and Continue pressed on the title.
+ * BOT_QUIT=o7: at that step the page is loaded again in the middle of the job, Continue pressed, and the job finished from there.
  * BOT_PICKS=picks.json: {"dlg.x": index} the choice to take in that dialogue, else the first open one.
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
@@ -149,12 +150,11 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
   };
   const face = (x, z) => ev(([X, Z]) => { const T = window.__T74, P = T.player.pos, o = T.orbit; if (!o) return false; o.yaw = Math.atan2(-(X - P.x), -(Z - P.z)); o.pitch = -0.02; return true; }, [x, z]);
 
-  try {
-    await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}`, { timeout: 180000 });
-    if (process.env.BOT_SAVE) { await p.waitForFunction(() => window.__T74?.host?.saves, null, { timeout: 600000, polling: 500 }); await p.evaluate((t) => window.__T74.host.saves.importToSlot(t, 'slot-1'), fs.readFileSync(process.env.BOT_SAVE, 'utf8')); await p.reload({ timeout: 180000 }); }
+  /** from the title into play by one of its buttons, and what the bot needs in the page */
+  const intoPlay = async (word) => {
     await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 1000 });
-    const word = process.env.BOT_SAVE ? 'continue' : 'new game'; await p.getByText(new RegExp(`^${word}`, 'i')).first().waitFor({ timeout: 600000 }).catch(() => {});
-    if (process.env.BOT_SAVE) await shot('title with Continue');
+    await p.getByText(new RegExp(`^${word}`, 'i')).first().waitFor({ timeout: 600000 }).catch(() => {});
+    if (word === 'continue') await shot('title with Continue');
     await ev((w) => { [...document.querySelectorAll('button')].find((x) => new RegExp(`^${w}`, 'i').test(x.textContent.trim()))?.click(); }, word);
     await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {});
     for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals();
@@ -170,6 +170,20 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     // on the way one frame in 1.5 s is drawn all the same: with none for minutes the page's memory grew to 6 GB and it stood still (perf is testing it)
     await ev((n) => { window.__drawEvery = n; }, Number(process.env.BOT_DRAW_MS ?? 1500));
     if (process.env.BOT_PICK) await ev((n) => { window.__pick = n; }, Number(process.env.BOT_PICK));
+  };
+  /** BOT_QUIT: the tab is closed in the middle of the job (the game saves itself as the page goes), opened again, Continue */
+  let quitted = false;
+  const quit = async (name, id) => {
+    quitted = true; const b = await state(), at = (q) => ({ mission: q.mission, step: q.id, lead: q.lead, car: q.inCar, x: Math.round(q.x), z: Math.round(q.z) }); await shot(`${name} before quitting`);
+    const more = () => ev(() => { const T = window.__T74, c = T.worldClock, g = T.gameplay?.g; return { clock: `${c.date} ${Math.floor(c.minutes / 60)}:${String(Math.floor(c.minutes % 60)).padStart(2, '0')}`, weather: c.weather, cash: Math.round((g?.inv.ensure(T.party.activeId).money ?? 0) / 100), hud: document.querySelector('.u-objective .txt')?.textContent ?? '' }; }), m0 = await more();
+    await p.reload({ timeout: 180000 }); heard = Date.now(); await intoPlay('continue'); for (let i = 0; i < 40 && (await state())?.mission !== id; i++) await sleep(1500); await sleep(4000);
+    const a = await state(), m1 = await more(), ok = a.mission === id && a.id === b.id && a.lead === b.lead; await step(`${name.split(' ')[0]} quit and Continue`, ok, `before ${JSON.stringify({ ...at(b), ...m0 })}; after ${JSON.stringify({ ...at(a), ...m1 })}`); return ok;
+  };
+
+  try {
+    await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}`, { timeout: 180000 });
+    if (process.env.BOT_SAVE) { await p.waitForFunction(() => window.__T74?.host?.saves, null, { timeout: 600000, polling: 500 }); await p.evaluate((t) => window.__T74.host.saves.importToSlot(t, 'slot-1'), fs.readFileSync(process.env.BOT_SAVE, 'utf8')); await p.reload({ timeout: 180000 }); }
+    await intoPlay(process.env.BOT_SAVE ? 'continue' : 'new game');
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
     await step(process.env.BOT_SAVE ? `Continue from ${path.basename(process.env.BOT_SAVE)}` : 'New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
 
@@ -206,6 +220,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
       const tries = {}; let end = null;
       while (Date.now() < deadline) {
         s = await state(); if (s.mission !== id) { end = await ev((mid) => ({ status: window.__T74.missions.host.state().missions[mid], act: window.__T74.missions.host.state().act }), id); break; }
+        if (process.env.BOT_QUIT === s.id && !quitted) { if (!(await quit(`M${num}.${s.id}`, id)) && (await state()).mission !== id) break; s = await state(); }
         const key = `${s.idx}.${s.leg}`, name = `M${num}.${s.id} ${s.type}: ${s.text}`; tries[key] = (tries[key] ?? 0) + 1;
         if (tries[key] > 2) { await step(name, false, 'twice without getting on; moved past it by the bot (missions.next)'); await ev(() => window.__T74.missions.next()); continue; }
         const room0 = (await target())?.room; if (room0 && s.inCar) { for (let i = 0; i < 4 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(4000); } s = await state(); }
