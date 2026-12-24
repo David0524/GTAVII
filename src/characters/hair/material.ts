@@ -89,7 +89,7 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   const sharp = raw.sub(cut).div(max(fwidth(raw).mul(1.4), 0.3)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.15).clamp(0, 1), mip.sub(0.6).mul(0.5).clamp(0, 0.6)).mul(smoothstep(1.0, 0.8, along)).mul(smoothstep(-0.02, 0.1, along));
   const fuzz = mx_noise_float(P.mul(POS_SCALE).mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), 
     // a parting: a thread of scalp, a millimetre or two, never a clean stripe (uv: signed distance from it, and how far it runs)
-    parting = mix(float(1), smoothstep(0.1, 1.5, uv().x.sub(0.5).mul(100).add(fuzz.sub(0.5).mul(2.6)).abs()), uv().y.mul(0.7)),
+    parting = mix(float(1), smoothstep(0.1, 1.5, uv().x.sub(0.5).mul(100).add(fuzz.sub(0.5).mul(2.6)).abs()), uv().y.mul(0.55)),
     scalp = smoothstep(0.0, 1.0, along.mul(1.55).sub(fuzz.mul(0.55))).mul(parting);
   // the hairline's single hairs are thinner than a pixel: their share of it, never a cut-out chip
   const fine = smoothstep(0.1, 0.2, A.w), across = fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus(), thin = raw.mul(mix(1.25, 0.6, smoothstep(0.28, 0.32, A.w))).clamp(0, 0.9).mul(smoothstep(0.05, 0.6, across)).mul(smoothstep(1.0, 0.55, along)).mul(smoothstep(-0.02, 0.15, along));

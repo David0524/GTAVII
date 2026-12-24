@@ -11,9 +11,9 @@ export interface HairSheet { style: StyleId; color: string; /** share of grey st
 /** the pilots; ?oldhair draws the hair as it was */
 const CAST: Record<string, HairSheet> = {
   'char.mi_sook_baek': { style: 'perm', color: '#211713', grey: 0.03 },
-  'char.delphine_moore': { style: 'crop', color: '#352218' },
+  'char.delphine_moore': { style: 'crop', color: '#2c1c14' },
   // (measured on a portrait: iron grey is a fifth as bright as the skin beside it, its dark hairs a twentieth, its light ones over half)
-  'char.nick_varelas': { style: 'back', color: '#24201e', grey: 0.47, temples: 0.25, greyColor: '#8f8a85' },
+  'char.nick_varelas': { style: 'back', color: '#26221f', grey: 0.53, temples: 0.25, greyColor: '#8f8a85' },
   // the lead's: an early-seventies cut, thick and dark with a wave, parted on his left, the tops of the ears covered
   'char.teddy_arce': { style: 'parted', color: '#1c1613', grey: 0.02, temples: 0.07, greyColor: '#8f8a84' },
   'char.carl_mayhew': { style: 'combover', color: '#8d7450', grey: 0.42, greyColor: '#b3aba0' },
