@@ -21,6 +21,7 @@ Doubled houses between Garment and 42nd: row64, row1344, row2631, row2653. The m
 | part | branch | newest | in the build | what blocks it |
 |---|---|---|---|---|
 | rooms, Tenderloin and story rooms | interiors-tenderloin | 554d70591 | up to fbde65d8c | one joint sha with interiors 2's room light |
+| rooms, light and story rooms (interiors 2) | interiors-look-74 | 5bd2ab804 | up to 682f65fac in the present stack | goes into the same joint sha; 13 clashes if taken alone |
 | rooms, Herald | interiors-herald | 4ac5efe5f | no | the same joint sha; goes in with the Herald fronts |
 | sound, Tenderloin | audio-tenderloin-74 | b70241ca4 | no | refresh by its owner on the next pushed stack |
 
