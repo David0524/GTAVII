@@ -74,7 +74,8 @@ for name in names:
     c = S_(im); n_ = S_(nr[..., :2]); g = S_(sp[..., None])[..., 0]
     # skin only
     oval = poly([None if q is None else np.array([q[0], 1 - q[1]]) for q in I], OVAL); cheek = np.zeros((N, N), bool); oval = binary_dilation(oval, iterations=8)
-    for u0 in (.31, .69): cheek |= ((Uq - u0) / .06) ** 2 + ((Vq - .55) / .06) ** 2 < 1
+    CV, CR = (.625, .028) if name in ('Male_Adult_04', 'Male_Adult_05') else (.55, .06)   # (above a full beard)
+    for u0 in (.31, .69): cheek |= ((Uq - u0) / CR) ** 2 + ((Vq - CV) / CR) ** 2 < 1
     L_ = np.log(lum(c) + 2e-3); med = np.median(L_[cheek]); chroma = np.log(c + 2e-3) - L_[..., None]; cm = np.median(chroma[cheek], 0)
     ls = G(L_, 5); deep = np.exp(med) < .09
     bad = (ls < med - np.where(Vq > .47, .75, 1.5)) | (ls > med + (1.0 if deep else .6)) | (np.abs(G(chroma[..., 2], 5) - cm[2]) > (1.2 if deep else .75))
@@ -96,14 +97,16 @@ for name in names:
     hiL, loL = split(lips, 9); hiL = np.repeat(np.clip(lum(hiL), -.25, .15)[..., None], 3, -1) * (1 - G(inside.astype(float), 2)[..., None])
     lw = G(lips.astype(float), 3)[..., None]; hi = hi * (1 - lw) + hiL * lw
     # wide part: the redness and the yellow kept; of the shade only a third (it is mostly the photograph's light)
-    w = ok * ~lips; m0 = (lo * w[..., None]).sum((0, 1)) / w.sum(); d = lo - m0; dl = lum(d); wide = (d - dl[..., None]) * 0.9 + np.clip(dl, -.35, .25)[..., None] * 0.3
+    w = ok * ~lips; m0 = (lo * w[..., None]).sum((0, 1)) / w.sum(); d = lo - m0; dl = lum(d); wide = (d - dl[..., None]) * 0.6 + np.clip(dl, -.35, .25)[..., None] * 0.3
     reach = np.clip(G(w, 26) * 2.2 - .3, 0, 1) * np.clip(1.5 - np.maximum(np.abs(Uq - .5) / .36, 0) ** 6, 0, 1) * (1 - lw[..., 0]); wide *= reach[..., None]
     # holes: the same person's cheek, repeated mirrored
     n_ = n_ - blurM(n_, ok, 8); g0 = np.log(g + .01); gm = np.median(g0[cheek]); g1 = g0 - gm; gl = blurM(g1[..., None], ok, 20)[..., 0]; gh = g1 - gl
-    cx, cy, h = int(.31 * N), int((1 - .55) * N), 46; ty = np.abs((yy % (4 * h - 4)) - (2 * h - 2)); tx = np.abs((xx % (4 * h - 4)) - (2 * h - 2)); ty, tx = np.minimum(ty, 2 * h - 1), np.minimum(tx, 2 * h - 1)
+    cx, cy, h = int(.31 * N), int((1 - CV) * N), int(CR * 767); ty = np.abs((yy % (4 * h - 4)) - (2 * h - 2)); tx = np.abs((xx % (4 * h - 4)) - (2 * h - 2)); ty, tx = np.minimum(ty, 2 * h - 1), np.minimum(tx, 2 * h - 1)
     tile = lambda a: a[cy - h:cy + h, cx - h:cx + h][ty, tx]
     o = G(ok, 2.5)[..., None]; o = np.clip(o * 1.6 - .6, 0, 1)
     hi = np.clip(hi, -.8, .6) * o + np.clip(tile(fl), -.4, .4) * (1 - o); n_ = n_ * o + tile(n_) * (1 - o); gl = np.where(G(ok, 20) > .2, gl, 0); gh = gh * o[..., 0] + tile(gh) * (1 - o[..., 0])
+    # the fine colour noise of the compressed photo: the marks keep their hue, the speckle does not
+    hl = lum(hi)[..., None]; hc = hi - hl; hs = np.stack([G(hc[..., k], 1.6) for k in range(3)], -1); hi = hl + hs * .85 + (hc - hs) * .3
     np.savez_compressed(f'{OUT}/{name}.npz', hi=hi.astype(np.float16), wide=wide.astype(np.float16), nrm=n_.astype(np.float16), gloss=np.clip(gl + gh, -1.5, 1.8).astype(np.float16), ok=(ok * 255).astype(np.uint8), tone=np.exp(m0))
     v = np.exp(np.log(np.array([.42, .23, .15])) + hi + wide); v = np.where(v <= .0031308, 12.92 * v, 1.055 * np.clip(v, 0, 1) ** (1 / 2.4) - .055)
     Image.fromarray(np.hstack([np.clip(v * 255, 0, 255), np.clip(np.stack([n_[..., 0] * 200 + 128, n_[..., 1] * 200 + 128, np.exp(gl + gh) * 80], -1), 0, 255)]).astype(np.uint8)).save(f'{OUT}/{name}.jpg', quality=88)

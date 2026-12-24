@@ -166,6 +166,8 @@ bl = float(base @ np.array([0.3, 0.6, 0.1])); fair = ss(0.06, 0.3, np.array([bl]
 lipOuter = base * (np.array([0.74, 0.62, 0.68]) * (1 - fair) + np.array([0.86, 0.55, 0.57]) * fair)
 if job.get('lip'): lipOuter = 0.35 * lipOuter + 0.65 * lin(job['lip'])
 lipIn = base * (np.array([1.0, 0.6, 0.62]) * (1 - fair) + np.array([0.64, 0.31, 0.33]) * fair)
+# (real lips are only a little redder than the skin round them, a man's less than a woman's; docs/refs/faces.md 1.1)
+lk_ = float(job.get('lipSat', 1.0)); lipOuter = base * (lipOuter / base) ** lk_ * (1 - .04 * (1 - lk_)); lipIn = base * (lipIn / base) ** (0.5 + 0.5 * lk_)
 lipC = lipOuter[None] * (1 - lipInner[:, None]) + lipIn[None] * lipInner[:, None]
 lipC *= (1 + 0.12 * (fbm(p + 1.7, 900, 2) - 0.5))[:, None]
 # a drier, lighter rim and fine upright lines
@@ -194,8 +196,8 @@ col = col * (1 - BK * bd[:, None]) + lin(job['brow'])[None] * BK * bd[:, None]
 # stubble (job 'stubble' 0..1): a shadow over the beard area of the face tile (upper lip, chin,
 # jaw, up to the sideburns at the sides; the lips left clear) with a fine stipple of hair tips
 if job.get('stubble'):
-    top = 0.535 + 0.13 * ss(0.17, 0.33, au)
-    bm = isF * ss(top + 0.012, top - 0.02, v) * ss(0.13, 0.2, v) * ss(0.43, 0.36, au) * (1 - lipM) * (1 - earM)
+    top = 0.535 + 0.13 * ss(0.17, 0.33, au) + 0.03 * (fbm(p + 8.8, 45, 2) - 0.5)
+    bm = isF * ss(top + 0.03, top - 0.075, v) * ss(0.09, 0.24, v) * ss(0.47, 0.30, au + 0.03 * (fbm(p + 3.3, 40, 2) - 0.5)) * (1 - lipM) * (1 - earM)
     bm *= 0.75 + 0.25 * fbm(p + 4.2, 60, 2)
     tips = np.clip((vnoise(p * 2600) - 0.45) * 2.2, 0, 1)
     k = float(job['stubble'])
