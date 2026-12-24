@@ -15,9 +15,19 @@
 - City years such as 1900, 1910, 1920 and 1925 are often estimates.
 - The 1980s photographs are filed under the lot numbers of that time. A tower's lot (75xx) has none: use the old lots
   (they show up as demolished buildings and in the demolition filings).
-- **1940s.nyc shuts out AI agents, Claude by name, in its robots.txt.** Do not fetch from it, under any name. The city's
-  own archive site (nycrecords.access.preservica.com) answered 403. For about 1940 use other archives, or leave the
-  link for a person to open.
+- **Which archives let us in** (checked 2026-12-24 from the chat's machine; a refusal is final, do not try another way in):
+
+| Archive | Access |
+|---|---|
+| 80s.nyc (1980s tax photographs) | open; one at a time, half a second apart |
+| City open data; landmark reports as PDF (`s-media.nyc.gov/agencies/lpc/lp/<number>.pdf`) | open. Ladies' Mile is 1609, Madison Square North 2094: every building described |
+| Library of Congress (loc.gov) | open; robots.txt asks for 5 seconds between requests. Little of our area after 1950 so far |
+| 1940s.nyc (1940s tax photographs) | shuts out AI agents, Claude by name: never fetch, under any name. A plain link for a person is fine |
+| Museum of the City of New York (collections.mcny.org) | shuts out AI agents, Claude by name. It holds Edmund Gillon's street photographs of about 1975 to 1979: for a person to look at |
+| New York Public Library digital collections | bot block. It holds Fifth Avenue 1911, block by block: for a person to look at |
+| National Archives catalog | robots.txt closes the whole site |
+| City archive site (Preservica), building information site (BIS) | answer 403 |
+
 - The city's building information site (BIS) also refuses us (403); its filings since about 1989 are in the tool.
 
 ## Making a block's record
