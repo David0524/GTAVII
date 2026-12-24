@@ -18,7 +18,7 @@ import { CanyonAnalyzer, interiorReverb, lerpReverb, OUTDOOR_KINDS } from './aco
 import { RoomTone } from './world/roomTone';
 import { AssetBank, GROUPS, RESIDENT_GROUPS } from './assets/bank';
 import { EngineGrains } from './vehicles/engineGrains';
-import { ROUTE_DEFAULT_SPEAKER, matchCall, slotEmotion, speakersFor, splitCall, type CallLine } from './dialogue/routeCalls';
+import { ROUTE_DEFAULT_SPEAKER, matchCall, slotEmotion, slotName, speakersFor, splitCall, type CallLine } from './dialogue/routeCalls';
 import { makeNoise, noiseBytes, bufferSource, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio } from './world/ambience';
@@ -42,6 +42,7 @@ import { REGION } from '../shared/geo';
 import { loadTerrain, heightAt } from '../shared/terrain';
 import type { Env, OneShotOpts, Power, Weather } from './env';
 import { hyp, hyp3 } from './core/hyp';
+import { AUDIO_PERF } from './core/perf';
 
 export type { Vec3, BusId, QualityName };
 export type { VendorHandle, VendorType } from "./world/vendors";
@@ -102,11 +103,11 @@ export class AudioSystem {
   dialogue!: { play(scriptId: string, lineId: string, at?: Vec3, opts?: { filter?: 'phone' | 'radio' }): Promise<void>; on(type: 'subtitle' | 'subtitleEnd', cb: (e: any) => void): void; overhear: DialogueSystem['overhear']; registerScript(s: Script): void; bark: DialogueSystem['bark']; readonly system: DialogueSystem };
   readonly timing = { updateMs: 0, updateMaxMs: 0, frames: 0, sumMs: 0, samples: [] as number[], parts: {} as Record<string, number>, partsMax: {} as Record<string, number> };
 
-  constructor(opts: { quality: QualityName; baseUrl?: string; context?: BaseAudioContext; stations?: StationDef[]; content?: boolean; /** Radio stations (paused by the user): default false. */ radio?: boolean; /** Speech voice set: 'espeak' (default) or 'kokoro' (Kokoro-82M, preview; also ?voice=kokoro in the URL). */ voiceSet?: 'espeak' | 'kokoro' }) {
+  constructor(opts: { quality: QualityName; /** Render block size (128 = the browser default, the kill switch for bigger blocks). */ renderSize?: 128 | 256 | 512; baseUrl?: string; context?: BaseAudioContext; stations?: StationDef[]; content?: boolean; /** Radio stations (paused by the user): default false. */ radio?: boolean; /** Speech voice set: 'espeak' (default) or 'kokoro' (Kokoro-82M, preview; also ?voice=kokoro in the URL). */ voiceSet?: 'espeak' | 'kokoro' }) {
     this.voiceSet = opts.voiceSet ?? (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('voice') === 'kokoro' ? 'kokoro' : 'espeak'; } catch { return 'espeak'; } })();
     this.quality = AUDIO_PRESETS[opts.quality] ?? AUDIO_PRESETS.high;
     this.baseUrl = opts.baseUrl ?? (import.meta.env?.BASE_URL ?? '/');
-    this.runtime = new AudioRuntime({ context: opts.context as AudioContext | OfflineAudioContext | undefined, latencyHint: this.quality.latencyHint });
+    this.runtime = new AudioRuntime({ context: opts.context as AudioContext | OfflineAudioContext | undefined, latencyHint: this.quality.latencyHint, renderSize: opts.renderSize ?? this.quality.renderSize });
     this.customStations = !!opts.stations?.length || opts.content === false;
     this.useContent = opts.content !== false;
     this.ready = this.runtime.ready.then(() => { this.build(opts.stations); this.radio.system.enabled = opts.radio === true; });
@@ -115,6 +116,7 @@ export class AudioSystem {
   private build(stations?: StationDef[]) {
     const ctx = this.runtime.ctx; const q = this.quality;
     this.mixer = new Mixer(ctx, q);
+    this.runtime.gate = (open) => this.mixer.setOpen(open);
     this.vm = new VoiceManager(ctx, this.mixer, this.geo, q);
     this.canyon = new CanyonAnalyzer(this.geo, q.canyonRays);
     this.noise = makeNoise(ctx);
@@ -224,7 +226,7 @@ export class AudioSystem {
     // Nothing schedules while the context is not running (backgrounded, interrupted, locked).
     env.live = this.runtime.running;
     if (!env.live) return;
-    dt = Math.min(dt, 0.1);
+    dt = Math.min(dt, 0.1); this.mixer.heartbeat();
     runAudioTimers(this.runtime.ctx); runAudioSleepers(this.runtime.ctx);
     this.vm.listener = listener;
     // Weather smoothing: rain ramps over ~15 s; roads stay wet ~15 min after.
@@ -367,6 +369,8 @@ export class AudioSystem {
     const speaker = passenger && speakersFor(voice, table).includes(passenger) ? passenger : ROUTE_DEFAULT_SPEAKER[voice] ?? 'npc.cab_fare_businessman';
     const want: { speaker: string; emotion?: string; text: string }[] = [];
     for (const l of lines) if (l.context === voice) { const sp = splitCall(l.text); if (sp) { for (const p of sp.parts) if (p) want.push({ speaker, emotion: l.emotion, text: p }); } else want.push({ speaker, emotion: l.emotion, text: l.text }); }
+    // The street and avenue names the calls are filled with, in the voice's slot delivery (they sit in their own bank).
+    const se = slotEmotion(voice, lines); for (const n of new Set(this.streetList.map((x) => slotName(x.n)))) want.push({ speaker, emotion: se, text: n });
     await this.preloadLines(want);
   }
   private routePool: Promise<{ lines: CallLine[]; voiceByPassenger: Record<string, string> } | null> | null = null;
@@ -593,6 +597,10 @@ export class AudioSystem {
   /** Schedule a callback in audio time (pauses with the context). */
   after(seconds: number, fn: () => void) { setTimeoutAudio(this.env, seconds, fn); }
 
+  /** Fade to silence when the game stops updating for over 1 s (a freeze), and back when it returns (default on). */
+  setStallGuard(on: boolean) { this.mixer.setStallGuard(on); }
+  /** Unhook sub-chains that sit at level 0 (default on). false: the always-on graph, for an A/B or if a culling fault shows. */
+  setCulling(on: boolean) { AUDIO_PERF.cull = on; }
   suspend(): void { this.runtime.suspend(); }
   resume(): void { this.runtime.resume(); }
 

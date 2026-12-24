@@ -18,7 +18,7 @@ export interface ExtMat {
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
+  kind?: 'clockhand' | 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
   /** a plain RGBA image (atlas) instead of a KTX2 set: the master, and loadTexture's last fallback */
   png?: string;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
@@ -71,6 +71,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   walkgrime: { set: null, tile: 1, color: [0.03, 0.028, 0.026], kind: 'walkgrime' },
   vault: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.3, 1.25, 1.2], roughMul: 0.7, metalness: 0.5, kind: 'gate' },
   signs: { set: null, tile: 1, png: 'textures/exteriors/signs/signs2.png', roughness: 0.6 },
+  clockhand: { set: null, tile: 1, color: [0.03, 0.03, 0.032], roughness: 0.45, kind: 'clockhand' }, // a tower clock's hands, turned in the vertex shader by the game's clock
   ghostad: { set: null, tile: 1, png: 'textures/exteriors/signs/wallads.png', roughness: 0.9, kind: 'lettering' },
   /** shadow proxy: never drawn in colour; casts in the shadow cascades in place of the detailed hero meshes */
   shadow: { set: null, tile: 1, color: [0, 0, 0] },
@@ -96,11 +97,11 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };
 
-/** keys no tier draws today: superseded by 'paint' or 'propsigns', the shadow proxy, and the rooftop kit until engine places it */
-const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow', 'roofkit'];
+/** keys no tier draws today: superseded by 'paint' or 'propsigns', and the shadow proxy (tests/drawnKeys.test.ts checks this list) */
+const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow'];
 const NOT_AT: Record<0 | 1 | 2, readonly MatKey[]> = {
   0: ['spill'], 1: ['spikes', 'spill'],
-  2: ['sash', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
+  2: ['sash', 'roofkit', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
 };
 /** The materials a tier really draws (heroes, street and park props, road dressing), for warming only those: Ultra 48,
  *  High and Medium 47, Low 33. Listed from the builders' output (2026-12-23); a new part must be checked against it. */

@@ -76,7 +76,7 @@ export class Atmosphere {
     const zenith = vec3(0.05, 0.1, 0.32), horizon = vec3(0.22, 0.2, 0.38);
     const sunward = max(dot(vec3(d.x, 0, d.z).normalize(), vec3(sunDir.x, 0, sunDir.z).normalize()), 0).pow(3).mul(float(1).sub(smoothstep(0.0, 0.35, up)));
     m.colorNode = mix(horizon, zenith, smoothstep(0.0, 0.6, up)).add(vec3(0.35, 0.16, 0.08).mul(sunward)).mul(amount);
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), m);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), m); mesh.name = 'Background sun';
     mesh.scale.setScalar(20000); mesh.renderOrder = -1; mesh.frustumCulled = false;
     return { mesh, amount, sunDir };
   })();
