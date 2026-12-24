@@ -196,7 +196,7 @@ export function genFeldLoft(c: GenCtx) {
   k.wall(L.x0, zl, a, zl, y0, y0 + H, WALL, 1, [], { collide: true });
   k.portalRect(stairs[f], loft, L.x0 + 0.2, zl, L.x0 + 1.1, zl, y0, y0 + 2.1);
   for (const [s, e] of wins) {
-    k.portalRect(loft, -1, s, WALL_T, e, WALL_T, sill, head); k.light((s + e) / 2, (sill + head) / 2, WALL_T + 0.5, [0.86, 0.93, 1.0], 2.4, 'window'); k.box(s, sill, WALL_T - 0.02, e, head, WALL_T - 0.01, M.glass, { glass: true, occlude: false });
+    k.portalRect(loft, -1, s, WALL_T, e, WALL_T, sill, head); k.light((s + e) / 2, (sill + head) / 2, WALL_T + 0.5, [0.86, 0.93, 1.0], 2.4, 'window'); k.box(s, sill, WALL_T - 0.02, e, head, WALL_T - 0.01, M.pane, { glass: true, occlude: false });
     k.box(s - 0.06, sill - 0.05, WALL_T, e + 0.06, sill, WALL_T + 0.14, tint(M.wood, '#7a725c'), { occlude: false });
     const m = (sill + head) / 2; k.box(s, m - 0.025, WALL_T - 0.04, e, m + 0.025, WALL_T + 0.01, PAINT_D, { occlude: false }); k.box((s + e) / 2 - 0.02, sill, WALL_T - 0.04, (s + e) / 2 + 0.02, head, WALL_T + 0.01, PAINT_D, { occlude: false });
     k.at(y0, () => P.radiator(k, { x: (s + e) / 2, z: WALL_T + 0.14, yaw: Math.PI }, Math.min(1.1, e - s - 0.1)));

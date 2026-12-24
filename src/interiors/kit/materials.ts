@@ -9,7 +9,7 @@ export const enum Pat {
   Plain = 0, Checker = 1, HexTile = 2, Planks = 3, Linoleum = 4, Terrazzo = 5, Wallpaper = 6, SubwayTile = 7,
   Dado = 8, TinCeiling = 9, Brick = 10, Paneling = 11, AcousticTile = 12, Chrome = 13, Vinyl = 14, Formica = 15,
   Emissive = 16, Mirror = 17, Baize = 18, Tar = 19, GlassBlock = 20, Lettering = 21, Carpet = 22, Concrete = 23,
-  Fabric = 24, Paper = 25, Wood = 26, Film = 27, Beam = 28, Glint = 29, Wear = 30, Puddle = 31, Smoke = 32, Plastic = 33, SunPatch = 34, Peel = 35, NeonWash = 36, Halo = 37, /** a filled glass bottle in the opaque pass: dark in the middle, light through its edges, tall highlights */ Bottle = 38,
+  Fabric = 24, Paper = 25, Wood = 26, Film = 27, Beam = 28, Glint = 29, Wear = 30, Puddle = 31, Smoke = 32, Plastic = 33, SunPatch = 34, Peel = 35, NeonWash = 36, Halo = 37, /** a filled glass bottle in the opaque pass: dark in the middle, light through its edges, tall highlights */ Bottle = 38, /** a window's pane, sooty: from a room by day the light in the dirt washes the street out */ Pane = 39,
 }
 export type RGB = [number, number, number];
 export interface Mat { c: RGB; pat: Pat; p?: number; wear?: number; e?: number }
@@ -89,6 +89,7 @@ export const M = {
   sign: m('#efe3c4', Pat.Lettering, 0, 0.35),
   mirror: m('#8f9490', Pat.Mirror, 0, 0.3),
   glass: m('#9fb0aa', Pat.Plain, 0, 0.2),
+  pane: m('#9fb0aa', Pat.Pane, 0, 0.2),
   porcelain: m('#e2ddd0', Pat.Plain, 0, 0.3),
   // emissives (e = strength, colour = light colour)
   bulb: m('#ffd9a0', Pat.Emissive, 0, 0, 2.5),
