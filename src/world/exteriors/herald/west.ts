@@ -9,8 +9,8 @@ import { WEST_FRONTS } from './westFronts';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 const ROW: Record<string, number[]> = {
-  w34_ne: [2134, 1518, 456, 455, 454], w34_nm: [1689, 3404, 4129, 2350], w34_nw: [4126, 2626, 4127, 4128, 61, 2237], w34_s: [155, 479, 3838, 3913, 1784], sev_35: [806, 3196, 680],
-  sev_31: [425, 474, 3853], sev_se: [2525, 1744, 2070, 577], w31: [476, 2353, 1562, 2380, 1452, 1454, 3523, 1735], eighth_w: [2723, 1523, 2278, 2650, 414, 834, 979],
+  w34_ne: [2134, 1518, 456, 455, 454], w34_225: [1689], w34_nm: [3404, 4129, 2350], w34_nw: [4126, 2626, 4127, 4128], eighth_ne: [61, 2237], w34_s: [155, 479, 3838, 3913, 1784], sev_35: [806, 3196, 680],
+  sev_392: [425, 474], sev_370: [3853], sev_371: [2525], sev_se: [1744, 2070], sev_363: [577], w31: [476, 2353, 1562, 2380], eighth_e: [1452, 1454, 3523, 1735], eighth_461: [2723], eighth_w: [1523, 2278, 2650, 414, 834, 979],
 };
 const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = WEST_FRONTS.find((q) => q.id === id); if (!f || !f.faces.length) continue; const r = rowSpec(f, prev); prev = r; rows.push(r.spec); } }
 
