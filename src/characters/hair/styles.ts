@@ -15,13 +15,15 @@ export type StyleId = 'perm' | 'crop' | 'back' | 'fringe';
 export const STYLES: Record<StyleId, () => Style> = {
   // a short permanent, brushed off the face: curls set all over, fullest at the crown and sides
   perm: () => ({
-    sway: 5, line: HAIRLINES.woman, shine: 0.3, coil: 0.35, cap: () => 0.97,
+    sway: 5, line: HAIRLINES.woman, shine: 0.4, coil: 0.35, front: -5, cap: () => 0.97,
     flow: (s) => mix(away(s.d, [norm([0, 0.42, 1])]), DOWN, 0.15 + 0.55 * smooth(70, 130, s.az) * smooth(60, 0, s.up)),
-    vol: (s) => (0.5 + 0.5 * smooth(0, 16, s.inside)) * (0.55 + 0.45 * smooth(-60, 50, s.up)), len: (s) => 0.7 + 0.3 * smooth(-40, 50, s.up),
+    vol: (s) => (0.6 + 0.4 * smooth(0, 16, s.inside)) * (0.72 + 0.5 * smooth(-60, 60, s.up)), len: (s) => 0.7 + 0.3 * smooth(-40, 50, s.up),
     layers: [
       { n: 520, tiles: [0, 1, 12], len: [34, 52], w: [13, 18], h: [3, 7], segs: 5, jit: 0.35, depth: [0.05, 0.35], core: true },
       { n: 520, tiles: [12, 2, 3, 12], len: [42, 60], w: [7, 11], h: [6, 13], segs: 11, jit: 0.5, ring: { r: [4, 7], pitch: [24, 34] }, depth: [0.45, 1], past: 7, over: true, core: true },
       { n: 220, tiles: [13, 3], len: [36, 54], w: [5, 9], h: [10, 16], segs: 10, jit: 0.8, ring: { r: [5, 8], pitch: [26, 38] }, depth: [0.8, 1], past: 9, over: true },
+      // curls that fall forward onto the forehead and in front of the ears
+      { n: 900, tiles: [13, 3, 5], len: [22, 34], w: [5, 8], h: [4, 9], segs: 8, jit: 1.5, ring: { r: [3.5, 5.5], pitch: [22, 30] }, depth: [0.7, 1], past: 16, edge: 1, over: true, where: (s) => 0.6 * smooth(12, 2, s.inside) * smooth(104, 84, s.az) },
       wisps(500), edge(1500), flyaways(60, [12, 20], [40, 60]),
     ],
   }),
