@@ -11,7 +11,7 @@ import { LOFTS as ALL } from './towerParts';
 import type { V3 } from './theater';
 
 /** drawn by the neighbors' areas: the Garment District (Sixth to Ninth, 35th to 40th) and Fifth Avenue's first block */
-export const THEIRS = new Set([992, 3800, 586, 1568, 64, 1344, 2631, 2653]);
+export const THEIRS = new Set([992, 3800, 586, 1568]);
 const LOFTS = ALL.filter((p) => !THEIRS.has(p[0]));
 const LS: MatKey = 'limestone_smooth', TC: MatKey = 'terracotta_buff';
 /** wall, its tint, the base's stone: eight houses, no two neighbors alike */
