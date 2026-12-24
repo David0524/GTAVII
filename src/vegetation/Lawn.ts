@@ -322,12 +322,16 @@ export class Lawns {
     const LOW = this.quality === 'low';
     const scale1 = LOW ? dryN : mx_noise_float(vec3(w.x.mul(0.33), 21.3, w.y.mul(0.33))), scale2 = LOW ? clumpB.sub(0.35).mul(1.6) : mx_noise_float(vec3(w.x.mul(1.35), 4.7, w.y.mul(1.35)));
     const press = float(1).sub(smoothstep(0.55, 1.0, m.g)); // 1 at the path, 0 about 3 m in
-    const wearN = press.mul(1.05).add(scale1.mul(0.75)).add(scale2.mul(0.3)).add(clumpA.sub(0.35).mul(-0.9));
-    const bald = smoothstep(0.5, 0.72, wearN), thatch = smoothstep(0.12, 0.6, wearN).max(smoothstep(0.22, 0.62, dryN).mul(0.8)); // straw round the bald ground and in sun-dried patches
+    const wearN = press.mul(0.92).add(scale1.mul(0.7)).add(scale2.mul(0.28));
+    // grass gives way blade clump by blade clump: the more worn, the fewer clumps still stand, over 1-2 m, never at a line. About a
+    // third of the lawn is bare in all (?vegdbg=bald shows it; oversight 2026-12-24: it was two thirds, with a hard edge)
+    const stand = clumpA.sub(0.35).mul(0.9).add(clumpB.sub(0.35).mul(1.1)).add(0.5), worn01 = smoothstep(0.36, 1.18, wearN);
+    const bald = smoothstep(-0.2, 0.2, worn01.sub(stand)), thatch = smoothstep(0.1, 0.75, wearN).max(smoothstep(0.22, 0.62, dryN).mul(0.8)); // straw round the bare ground and in sun-dried patches
     const grain = clamp(dot(worn, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.55, 1.5);
     const earth = mix(vec3(0.125, 0.098, 0.07), vec3(0.088, 0.066, 0.046), scale2.mul(0.5).add(0.5)).mul(grain);
     const straw = vec3(0.15, 0.132, 0.075).mul(relLum(l1, 'lawn').mul(0.7).add(0.3));
     mat.colorNode = WORN ? mix(mix(base, straw, thatch.mul(0.55)), earth, bald.mul(0.93)) : base;
+    if (typeof location !== 'undefined' && location.search.includes('vegdbg=bald')) mat.colorNode = mix(vec3(0, 1, 0), vec3(1, 0, 0), bald);
     // broken outline: soil and clumps spill 0.1-0.5 m over the paving instead of ending on the mask's smooth curve
     const ragged = (LOW ? clumpA.sub(0.35).mul(0.9) : mx_noise_float(vec3(w.x.mul(2.3), 31.7, w.y.mul(2.3))).mul(0.34).add(mx_noise_float(vec3(w.x.mul(8.5), 12.1, w.y.mul(8.5))).mul(0.2))).add(clumpB.sub(0.35).mul(0.35)).add(0.1).max(0); // outward only: pulled back, the engine's plain ground showed through
     mat.opacityNode = WORN ? m.r.add(ragged.mul(smoothstep(0.02, 0.3, m.r))) : m.r;
@@ -412,8 +416,8 @@ export class Lawns {
       const iT = attribute('iTuft', 'vec4') as unknown as ReturnType<typeof vec4>;
       const tuv = vec2(u.x.add(floor(iT.w)).div(4), u.y);
       // the same wear field as the ground under it: on bare soil only the kept clumps stand, trodden short, splayed and straw-yellow
-      const tw = iT.y.mul(1.05).add(mx_noise_float(vec3(iT.x.mul(0.33), 21.3, iT.z.mul(0.33))).mul(0.75)).add(mx_noise_float(vec3(iT.x.mul(1.35), 4.7, iT.z.mul(1.35))).mul(0.3));
-      const trod = WORN_OLD ? float(0) : varying(smoothstep(0.3, 0.62, tw)), kept = fract(iT.w).greaterThan(0.25).select(float(1), float(0));
+      const tw = iT.y.mul(0.92).add(mx_noise_float(vec3(iT.x.mul(0.33), 21.3, iT.z.mul(0.33))).mul(0.7)).add(mx_noise_float(vec3(iT.x.mul(1.35), 4.7, iT.z.mul(1.35))).mul(0.28));
+      const trod = WORN_OLD ? float(0) : varying(smoothstep(0.5, 0.95, tw)), kept = fract(iT.w).greaterThan(0.25).select(float(1), float(0));
       const tx = texture(tex.tuft, tuv);
       // per-tuft colour: some yellowed and dry, some darker and lush (noise in world space)
       const tv = mx_noise_float(vec3(positionWorld.x.mul(0.4), 5.5, positionWorld.z.mul(0.4)));
