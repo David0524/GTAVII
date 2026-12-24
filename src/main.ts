@@ -305,7 +305,7 @@ async function main() {
     const xh = world.heroes;
     // the flower market's drawn heads and leaves are streets' own material; everything else is exteriors'
     let flora: Promise<THREE.Material> | null = null, iron: Promise<THREE.Material> | null = null; // painted and galvanized metal too: its rust is streets' own
-    void furniture.useKits({ lod: xh.lod, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
+    void furniture.useKits({ lod: xh.lod, close: params.has('nearprops') ? Number(params.get('nearprops')) || 0 : undefined /* ?nearprops=<m>: how close High draws the full model of street furniture; 0 as before 24 December */, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
       if (!r) return;
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
       // their programs (instanced, per material) in the shared warm passes: one piece in each draw
