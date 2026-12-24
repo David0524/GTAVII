@@ -39,6 +39,7 @@ export function uniformKit(o: Outfit, sex: number): KitChoice | null {
 export function hungKit(o: Outfit, sex: number): KitChoice | null {
   if (typeof location !== 'undefined' && location.search.includes('olddrape')) return null;
   if (sex >= 0.5 && !o.uniform && !o.outer && o.top.kind === 'dressShirt' && o.top.sleeve < 1) return { id: 'mh_teddy_khaki', keep: [], style: {} };
+  if (sex >= 0.5 && !o.uniform && o.outer?.kind === 'suitJacket') return { id: 'mh_nick_navy', keep: [], style: { skirt: 1 } };
   return null;
 }
 
