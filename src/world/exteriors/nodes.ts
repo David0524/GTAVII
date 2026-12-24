@@ -655,7 +655,16 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const vj: N = step(fract(uv().x.div(1.2).add(fract(course.mul(0.5)))), 0.02);
       alb = alb.mul(float(1).sub(max(hj.mul(0.7), vj.mul(0.35))));
     }
-    if (def.kind === 'gate') {
+    if (def.kind === 'gate' && def.enamel) {
+      // a roll-down gate: galvanized steel gone dull. (The set's chipped black iron, lifted eight times to gray, showed as blue blotches.) Convex slats of 7.5 cm, lit
+      // from above, that fade out before they alias; rain runs, a tone that differs from gate to gate, dirt and rust at the foot (uv in metres from the sidewalk)
+      const wn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)); const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
+      const hz: N = positionWorld.x.add(positionWorld.z.mul(0.83)), v: N = uv().y, sl: N = fract(v.div(0.075)), near: N = smoothstep(26, 9, positionWorld.sub(cameraPosition).length());
+      const slat: N = mix(float(0.93), mix(float(0.74), float(1.1), smoothstep(0.08, 0.85, sl)).mul(smoothstep(0, 0.09, sl).mul(0.55).add(0.45)), near);
+      const runs: N = wn(vec2(hz.mul(3.1), v.mul(0.16))).mul(0.65).add(wn(vec2(hz.mul(11), v.mul(0.5))).mul(0.35)), tone: N = wn(vec2(hz.mul(0.17), 3.7));
+      const foot: N = smoothstep(0.85, 0.05, v.add(wn(vec2(hz.mul(5), 1.3)).mul(0.5))), rust: N = foot.mul(smoothstep(0.45, 0.8, wn(vec2(hz.mul(7), v.mul(9)))));
+      alb = mix(mix(vec3(0.2, 0.198, 0.19), vec3(0.15, 0.15, 0.148), tone).mul(runs.mul(0.4).add(0.8)).mul(foot.mul(-0.35).add(1)), vec3(0.12, 0.06, 0.032), rust.mul(0.7)).mul(slat); rough = float(0.62).add(runs.mul(0.12));
+    } else if (def.kind === 'gate') {
       const rib: N = smoothstep(0.0, 0.25, fract(uv().y.div(0.075))).mul(smoothstep(1.0, 0.75, fract(uv().y.div(0.075))));
       alb = alb.mul(rib.mul(0.35).add(0.65)); rough = rough.mul(rib.mul(0.3).add(0.7));
     }

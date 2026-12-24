@@ -52,7 +52,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   shopglass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.06, metalness: 0.0, litEmissive: [1.0, 0.8, 0.55], kind: 'shop', room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } },
   acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.86, 0.82, 0.72], roughMul: 1.0, enamel: true } /* lighter beige enamel: must read against the brick at 40 m */,
   awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
-  gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [8, 8, 8.3], roughMul: 0.8, enamel: true, kind: 'gate' }, // galvanized slats gone dull (the set is black iron: at 0.5 a shut gate was a black hole)
+  gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [1, 1, 1], normalScale: 0.12, enamel: true, kind: 'gate' }, // galvanized slats gone dull: color, slats and dirt are drawn in nodes.ts (the set is black iron)
   brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [2.73, 3.38, 3.48], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
   brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.293, 0.389, 0.555], roughMul: 0.95, weather: 0.6 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
