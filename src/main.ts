@@ -101,7 +101,7 @@ import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
-import { applyLook, isLook, type LookName } from './render/look';
+import { applyLook, DEFAULT_LOOK, isLook, type LookName } from './render/look';
 import { warmLead } from './engine/warmLead';
 import { HOLD_MS, NearStreet } from './engine/nearStreet';
 import { Simulation, type ArchetypeDef } from './sim';
@@ -1038,9 +1038,9 @@ async function main() {
   // HDR audit A/B (oversight 2026-12-17): ?lookgrade=0 turns the always-on period grade off (split-tone, rose mids, warm
   // lifted black, the p98~0.9 roll-off), leaving ACES + sRGB. The default is unchanged until the user decides
   if (params.get('lookgrade') === '0') postUniforms.gradeAmount.value = 0;
-  // ?look=hdr (agx tone curve) | hdr-neutral: the whole period look off (render/look.ts); switchable live: __T74.setLook
+  // the look (render/look.ts): neutral and HDR by default, ?look=film for the 1974 stock; switchable live: __T74.setLook
   const setLook = (n: LookName) => { if (postfx) applyLook(n, postfx, atmosphere); };
-  if (isLook(params.get('look'))) setLook(params.get('look') as LookName);
+  setLook(isLook(params.get('look')) ? params.get('look') as LookName : DEFAULT_LOOK);
   // ?bench=1: on-device A/B of each cost suspect (see engine/debug/Bench.ts); results go into the perf report
   const benchFlags = { noPost: false, noDom: false, noResolve: false };
   let lastGpuMs: number | null = null;

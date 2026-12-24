@@ -190,12 +190,14 @@ export class PostFX {
       return vec4(c, c0.a);
     });
 
-    let out: any = q.grade ? grade(ldr) : vec4(vec4(ldr).rgb.mul(P.filmTint as any), 1);
+    // a look without the film stock (HDR, the default) doesn't compute it either: only a cutscene's own tint and contrast stay
+    const film = this.base.grade > 0;
+    let out: any = q.grade && film ? grade(ldr) : vec4(vec4(ldr).rgb.mul(P.filmTint as any).sub(0.45).mul(P.filmContrast).add(0.45).max(0), 1);
     // vignette
     const d = length(sub(screenUV, vec2(0.5))).mul(1.3);
-    out = vec4(out.rgb.mul(float(1).sub(smoothstep(0.45, 1.0, d).mul(P.vignette))), out.a);
+    if (this.base.vignette > 0) out = vec4(out.rgb.mul(float(1).sub(smoothstep(0.45, 1.0, d).mul(P.vignette))), out.a);
     // grain: luminance-weighted (strongest in mids), new pattern every frame
-    if (q.grain) {
+    if (q.grain && this.base.grain > 0) {
       const px = screenUV.mul(screenSize).floor();
       const n = hash(px.x.add(px.y.mul(1931.7)).add(P.frame.mul(7919.0))).sub(0.5); // both axes (a vec2 hash collapses to x -> stripes)
       const lm = luminance(out.rgb);
@@ -222,7 +224,7 @@ export class PostFX {
   }
 
   // ---- film controls (UI PostHost.set every cutscene frame; reset at the end) -------------------------------------
-  private base = { bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
+  private base = { grade: 1, bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
   private film = { ev: 0, evShown: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' as FilmGrade };
   private lastT = 0;
   private glowDay = 1;
