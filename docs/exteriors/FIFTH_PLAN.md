@@ -67,6 +67,8 @@ Shadow casters: the tower has a stand-in of 200-odd triangles, but the engine do
 | Department store, main block | 44 m | 47 to 49 m |
 | Corner of 33rd and Fifth (4130) | 15 m | 22 m today; age to be checked |
 
+**Update, December 24, evening:** the triangle numbers above are from before KIT 1.1. On KIT 1.3, High, whole view: 89k to 193k facade triangles, 10k to 18k shadow casters, 29 to 32 facade draws. Border with chat 3: 738, 1508 and the W 30th St side of 2740 are theirs; its Fifth Avenue front, 3704 and 1568 (372 Fifth, agreed with chat 4) are mine.
+
 Heights: 130 highest-ranked compared with the USGS laser survey, which is recent, not 1974. 16 had no data (north of 35th). About 30 disagree, several because a new
 tower stands there now. Dates: a second source confirms the Empire State, the department store and the Textile Building. **All others rest on city tax records.**
 
