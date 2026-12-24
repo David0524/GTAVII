@@ -1,0 +1,67 @@
+{
+ "note": "Block 774: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/774.json",
+ "buildings": [
+  {
+   "building": 920054,
+   "new": true,
+   "replaces": [],
+   "lot": "774/1",
+   "name": null,
+   "address": "280-284 Eighth Avenue, corner of W 24th",
+   "built": "1963 (city tax record, not checked)",
+   "storeys": 1,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 4.6,
+     "ring": [
+      [
+       -825.4,
+       -150.1
+      ],
+      [
+       -825.3,
+       -125.3
+      ],
+      [
+       -825.9,
+       -125.3
+      ],
+      [
+       -862,
+       -125.3
+      ],
+      [
+       -862.1,
+       -147.8
+      ],
+      [
+       -847.3,
+       -147.8
+      ],
+      [
+       -831.7,
+       -147.9
+      ],
+      [
+       -831.7,
+       -150.1
+      ],
+      [
+       -825.4,
+       -150.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": []
+}

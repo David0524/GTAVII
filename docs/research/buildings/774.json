@@ -1,0 +1,1095 @@
+[
+ {
+  "lot": {
+   "1974": "1-774-1",
+   "today": "1-774-1"
+  },
+  "gameId": null,
+  "address": "280-284 Eighth Avenue, corner of W 24th",
+  "name": null,
+  "built": "1963 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Bank branch",
+  "front": {
+   "eighthAvenue": "One-story pale modern bank with a glass front.",
+   "west24th": "Plain pale wall with a high window band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Bank sign in the 1980s photo: Chase Manhattan Bank.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 1",
+    "date": "1983-88",
+    "shows": "Corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the bank was open here in summer 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building on this corner; the 1980s photo shows a one-story bank.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-4",
+   "today": "1-774-4"
+  },
+  "gameId": 2265,
+  "address": "286 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Hardware store, rooms above",
+  "front": {
+   "eighthAvenue": "Dark red brick, three bays, three floors over the shop, deep dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Hardware sign in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-a",
+    "date": "1928 or 1938 (archive gives 1910; 1928; 1938)",
+    "shows": "284 to 294 Eighth Avenue between W 24th and W 25th",
+    "rights": "study only; rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-b",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-b",
+    "date": "1928 or 1938",
+    "shows": "The same row",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. Height not clearly off.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen."
+ },
+ {
+  "lot": {
+   "1974": "1-774-86",
+   "today": "1-774-86"
+  },
+  "gameId": 1933,
+  "address": "288 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Restaurant, rooms above",
+  "front": {
+   "eighthAvenue": "Pale painted brick, four bays, three floors over the shop, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Restaurant sign in the 1980s photo: China House.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0086.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 86",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-a",
+    "date": "1928 or 1938 (archive gives 1910; 1928; 1938)",
+    "shows": "284 to 294 Eighth Avenue between W 24th and W 25th",
+    "rights": "study only; rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-b",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-b",
+    "date": "1928 or 1938",
+    "shows": "The same row",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.3 m here, without a front of its own yet. Height not clearly off.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen."
+ },
+ {
+  "lot": {
+   "1974": "1-774-85",
+   "today": "1-774-85"
+  },
+  "gameId": 3116,
+  "address": "290 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3, with a deep frieze that has small attic openings",
+  "footprint": null,
+  "use": "Shop, rooms above",
+  "front": {
+   "eighthAvenue": "Buff-brown brick, three bays, two floors of white sash and a small attic row in a bracketed frieze, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop shuttered in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0085.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 85",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-a",
+    "date": "1928 or 1938 (archive gives 1910; 1928; 1938)",
+    "shows": "284 to 294 Eighth Avenue between W 24th and W 25th",
+    "rights": "study only; rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-b",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-b",
+    "date": "1928 or 1938",
+    "shows": "The same row",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.5 m here, without a front of its own yet. Height not clearly off.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen."
+ },
+ {
+  "lot": {
+   "1974": "1-774-84",
+   "today": "1-774-84"
+  },
+  "gameId": 1894,
+  "address": "292 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Cleaners, rooms above",
+  "front": {
+   "eighthAvenue": "Brick, fire escape, three floors over the shop, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Cleaners' sign in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0084.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 84",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-a",
+    "date": "1928 or 1938 (archive gives 1910; 1928; 1938)",
+    "shows": "284 to 294 Eighth Avenue between W 24th and W 25th",
+    "rights": "study only; rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-b",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-b",
+    "date": "1928 or 1938",
+    "shows": "The same row",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. Height not clearly off.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen."
+ },
+ {
+  "lot": {
+   "1974": "1-774-83",
+   "today": "1-774-83"
+  },
+  "gameId": 936,
+  "address": "294 Eighth Avenue, corner of W 25th",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Ground floor hall or shop with arched openings, two floors above",
+  "front": {
+   "eighthAvenue": "Brick painted white above a tall dark ground floor with arched openings; two upper floors, fire escape on the 25th Street side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0083.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 83",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-a",
+    "date": "1928 or 1938 (archive gives 1910; 1928; 1938)",
+    "shows": "284 to 294 Eighth Avenue between W 24th and W 25th",
+    "rights": "study only; rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710126f-b",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710126f-b",
+    "date": "1928 or 1938",
+    "shows": "The same row",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether 16 m in the map is too tall for this three-story house"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.0 m here, without a front of its own yet. Three stories with a tall ground floor; the map may be a few meters high.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen."
+ },
+ {
+  "lot": {
+   "1974": "1-774-8",
+   "today": "1-774-8"
+  },
+  "gameId": 761,
+  "address": "253 West 24th Street",
+  "name": "Jeanne d'Arc Home (name from 1931)",
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Home for women (Jeanne d'Arc Home in the 1931 caption)",
+  "front": {
+   "west24th": "Six stories of dark brick over a stone base, long regular window rows, deep cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711770f-a",
+    "archive": "New York Public Library, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711770f-a",
+    "date": "1931",
+    "shows": "239-263 West 24th Street seen from above",
+    "rights": "study only; rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Use and name in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 26.6 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Old and 1980s photos agree on the shape; shop fronts, signs and paint of 1974 are not seen."
+ },
+ {
+  "lot": {
+   "1974": "1-774-12",
+   "today": "1-774-12"
+  },
+  "gameId": 1066,
+  "address": "247 West 24th Street",
+  "name": null,
+  "built": "1880 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "3 (city tax record; not clearly countable)",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Rowhouse with stoop, stone front, hidden by trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.2 m here, without a front of its own yet. Height not clearly off.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-13",
+   "today": "1-774-13"
+  },
+  "gameId": 2302,
+  "address": "245 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 (city tax record; partly hidden)",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Pale painted rowhouse, stoop, door with a classical frame, trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.3 m here, without a front of its own yet. Height not clearly off.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-14",
+   "today": "1-774-14"
+  },
+  "gameId": 2618,
+  "address": "243 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Brick rowhouse covered in ivy, fire escape, bracketed cornice, red stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 14",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-15",
+   "today": "1-774-15"
+  },
+  "gameId": 1792,
+  "address": "241 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west24th": "Pale-fronted house under ivy, three bays, stoop, raised basement."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.0 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-19",
+   "today": "1-774-19"
+  },
+  "gameId": 5251,
+  "address": "233 West 24th Street",
+  "name": null,
+  "built": "1938 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 11,
+  "footprint": null,
+  "use": "Large institutional or apartment building",
+  "front": {
+   "west24th": "Tall stepped brick building with rounded balcony tiers in the set-backs, narrow window piers."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 19",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 48.0 m here, without a front of its own yet. The photo shows 11 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-24",
+   "today": "1-774-24"
+  },
+  "gameId": 2694,
+  "address": "219 West 24th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Not known",
+  "front": {
+   "west24th": "Long white-painted front with tall windows between flat piers, dark cornice; trees hide the ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 24",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.3 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-55",
+   "today": "1-774-55"
+  },
+  "gameId": 3177,
+  "address": "226 West 25th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west25th": "Dark brick tenement with pale stone ground floor, fire escape, stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.5 m here, without a front of its own yet. The photo shows 5 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-56",
+   "today": "1-774-56"
+  },
+  "gameId": 2706,
+  "address": "228 West 25th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west25th": "Twin of 226: dark brick, pale ground floor, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 56",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.1 m here, without a front of its own yet. The photo shows 5 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-69",
+   "today": "1-774-69"
+  },
+  "gameId": 607,
+  "address": "254 West 25th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west25th": "Brick tenement with rusticated pale base, arched ground windows, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.0 m here, without a front of its own yet. The photo shows 6 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-72",
+   "today": "1-774-72"
+  },
+  "gameId": 1713,
+  "address": "260 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "Narrow red brick house, two bays, stoop, tree in front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 72",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.0 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-73",
+   "today": "1-774-73"
+  },
+  "gameId": 1392,
+  "address": "262 West 25th Street",
+  "name": null,
+  "built": "1866 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "Narrow brick house, two bays with white lintels, bracketed cornice, stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 73",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.3 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-74",
+   "today": "1-774-74"
+  },
+  "gameId": 1702,
+  "address": "264 West 25th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west25th": "Brown stone tenement, fire escape, arched ground windows, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 74",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.4 m here, without a front of its own yet. The photo shows 5 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-75",
+   "today": "1-774-75"
+  },
+  "gameId": 1872,
+  "address": "266 West 25th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west25th": "Twin of 264: brown stone, fire escape, arched ground windows, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. The photo shows 5 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-76",
+   "today": "1-774-76"
+  },
+  "gameId": 1288,
+  "address": "270 West 25th Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "west25th": "Plain modern front with continuous balconies on three upper floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 76",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.6 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-79",
+   "today": "1-774-79"
+  },
+  "gameId": 1315,
+  "address": "276 West 25th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Lumber yard building",
+  "front": {
+   "west25th": "Red brick, arched upper windows, wide vehicle door, painted name across the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Painted sign in the 1980s photo: Midtown Lumber Mart.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0079.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 79",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 8.6 m here, without a front of its own yet. The photo shows 2 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-80",
+   "today": "1-774-80"
+  },
+  "gameId": 2581,
+  "address": "278 West 25th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "Red brick, three bays, stone lintels, three floors over a raised basement, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0080.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 80",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 11.0 m here, without a front of its own yet. The photo shows four levels, level with its twin at 280 (15.1 m in the map).",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-81",
+   "today": "1-774-81"
+  },
+  "gameId": 70,
+  "address": "280 West 25th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west25th": "Twin of 278: red brick, three floors over a raised basement, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00774/0081.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 774 lot 81",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.1 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-774-7501",
+   "today": "1-774-7501"
+  },
+  "gameId": "5662, 5664, 5665, 5668, 5669, 5675, 5679",
+  "address": "252 Seventh Avenue, W 24th to W 25th",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "19 (city tax record; not countable, no photo)",
+  "footprint": null,
+  "use": "Large loft building",
+  "front": {
+   "all": "Not seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s photo found under the lot numbers tried; check the whole front from another source"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 4 to 74 m here, without a front of its own yet. No photo to check it against.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "No photo of this building was found."
+ },
+ {
+  "lot": {
+   "1974": "1-774-173",
+   "today": "1-774-173"
+  },
+  "gameId": null,
+  "address": "West 25th Street, small lot without a house number",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "not known",
+  "footprint": null,
+  "use": "Not known",
+  "front": {
+   "all": "Not seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "No photo and no record beyond the tax lot.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "No photo of this building was found."
+ }
+]

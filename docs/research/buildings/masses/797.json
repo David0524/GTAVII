@@ -1,0 +1,254 @@
+{
+ "note": "Block 797: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/797.json",
+ "buildings": [
+  {
+   "building": 920061,
+   "new": true,
+   "replaces": [],
+   "lot": "797/80",
+   "name": null,
+   "address": "201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 1 of 4",
+   "built": 1910,
+   "storeys": 4,
+   "confidence": "B",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14.9,
+     "ring": [
+      [
+       -571.9,
+       62.7
+      ],
+      [
+       -571.9,
+       68.2
+      ],
+      [
+       -574.7,
+       68.2
+      ],
+      [
+       -577.4,
+       68.2
+      ],
+      [
+       -586.9,
+       68.1
+      ],
+      [
+       -586.9,
+       62.9
+      ],
+      [
+       -586.9,
+       62.7
+      ],
+      [
+       -583,
+       62.7
+      ],
+      [
+       -575.6,
+       62.7
+      ],
+      [
+       -571.9,
+       62.7
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920062,
+   "new": true,
+   "replaces": [],
+   "lot": "797/80",
+   "name": null,
+   "address": "201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 2 of 4",
+   "built": 1910,
+   "storeys": 4,
+   "confidence": "B",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14.9,
+     "ring": [
+      [
+       -574.7,
+       73.8
+      ],
+      [
+       -574.7,
+       79.4
+      ],
+      [
+       -581.1,
+       79.4
+      ],
+      [
+       -586.8,
+       79.4
+      ],
+      [
+       -586.8,
+       73.8
+      ],
+      [
+       -578.8,
+       73.8
+      ],
+      [
+       -574.7,
+       73.8
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920063,
+   "new": true,
+   "replaces": [],
+   "lot": "797/80",
+   "name": null,
+   "address": "201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 3 of 4",
+   "built": 1910,
+   "storeys": 4,
+   "confidence": "B",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14.9,
+     "ring": [
+      [
+       -574.7,
+       68.2
+      ],
+      [
+       -574.7,
+       73.8
+      ],
+      [
+       -578.8,
+       73.8
+      ],
+      [
+       -586.8,
+       73.8
+      ],
+      [
+       -586.9,
+       68.1
+      ],
+      [
+       -577.4,
+       68.2
+      ],
+      [
+       -574.7,
+       68.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920064,
+   "new": true,
+   "replaces": [],
+   "lot": "797/80",
+   "name": null,
+   "address": "201-209 Seventh Avenue, corner of W 22nd (tax address 207), house 4 of 4",
+   "built": 1910,
+   "storeys": 4,
+   "confidence": "B",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.8,
+     "ring": [
+      [
+       -574.7,
+       79.4
+      ],
+      [
+       -571.8,
+       79.4
+      ],
+      [
+       -571.8,
+       85.2
+      ],
+      [
+       -585.5,
+       85.2
+      ],
+      [
+       -586.8,
+       85.2
+      ],
+      [
+       -586.8,
+       79.4
+      ],
+      [
+       -581.1,
+       79.4
+      ],
+      [
+       -574.7,
+       79.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "building": 323,
+   "address": "163 West 21st Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 993,
+   "address": "155 West 21st Street (now part of 153)",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "146-148 West 22nd Street",
+   "building": [
+    187
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 3919,
+   "address": "160 West 22nd Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

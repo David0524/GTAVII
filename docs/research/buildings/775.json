@@ -1,0 +1,797 @@
+[
+ {
+  "lot": {
+   "1974": "1-775-1",
+   "today": "1-775-1"
+  },
+  "gameId": 2069,
+  "address": "300 Eighth Avenue, corner of W 25th",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "eighthAvenue": "Grey painted brick corner house, two floors of tall windows over a shop with a striped awning; fire escape on the side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs and awnings as seen in the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.6 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-2",
+   "today": "1-775-2"
+  },
+  "gameId": 870,
+  "address": "302 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "eighthAvenue": "Pale painted brick, fire escape, three floors over shops."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs and awnings as seen in the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 2",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-3",
+   "today": "1-775-3"
+  },
+  "gameId": 2578,
+  "address": "304 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "eighthAvenue": "Red brick, fire escape, three floors over a pizza shop, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop signs and awnings as seen in the 1980s.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 3",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.8 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-4",
+   "today": "1-775-7502"
+  },
+  "gameId": null,
+  "address": "306 Eighth Avenue (now part of the new 306)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Drug store",
+  "front": {
+   "eighthAvenue": "Two-story front covered in pale panels, one wide upper window, shaped parapet, open shop front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Sign in the 1980s photo: New Chelsea Drugs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building here; the photo shows a two-story drug store.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-80",
+   "today": "1-775-7502"
+  },
+  "gameId": null,
+  "address": "318 Eighth Avenue (now part of 306)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Pharmacy, offices above",
+  "front": {
+   "eighthAvenue": "Three stories, wide grouped windows, fire balcony; painted parking and pharmacy signs on the bare south wall, open lot beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Signs in the 1980s photo: Chelsea Pharmacy, Park.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0080.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 80",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures: Chelsea Theatre, 312 Eighth Avenue, demolished September 1959 (user-contributed)",
+    "link": "https://cinematreasures.org/theaters/10760"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Lots 308-316 south of it: the Chelsea Theatre was reportedly demolished in 1959 and the ground seems to be open parking in the 1980s; no lot photo found"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building on this front; the photo shows a three-story building.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-79",
+   "today": "1-775-7502"
+  },
+  "gameId": null,
+  "address": "320 Eighth Avenue, corner of W 26th (now part of 306)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Bar or restaurant, rooms above",
+  "front": {
+   "eighthAvenue": "Dark painted brick above, shop front with a signboard.",
+   "west26th": "Long side: dark painted upper floors over a tan brick ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Sign board in the 1980s photo, not readable.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0079.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 79",
+    "date": "1983-88",
+    "shows": "Corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building on this corner; the photo shows a three-story corner building.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-77",
+   "today": "1-775-7502"
+  },
+  "gameId": 301,
+  "address": "West 26th Street near Eighth Avenue, old lot 77 (now part of 306 Eighth Avenue)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 (dark photo)",
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west26th": "Dark brick house, three bays, plain cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0077.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 77",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number: the caption is cut off"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet. That is today's building; the old lot had a house of about four stories.",
+  "grade": 1,
+  "visibility": 0.049,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-78",
+   "today": "1-775-7502"
+  },
+  "gameId": 301,
+  "address": "West 26th Street near Eighth Avenue, old lot 78 (now part of 306 Eighth Avenue)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Rowhouse",
+  "front": {
+   "west26th": "Pale painted brick house, three bays, white cornice, stoop, raised basement."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 78",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number: the caption is cut off"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet. That is today's building; the old lot had a house of about four stories.",
+  "grade": 1,
+  "visibility": 0.049,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-5",
+   "today": "1-775-7503"
+  },
+  "gameId": 228,
+  "address": "West 25th Street near Eighth Avenue, old lot 5 (now part of 261)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Not known",
+  "front": {
+   "west25th": "Red brick with arched upper windows and a pointed gable, pale stone ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number: the caption is cut off"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 8.2 m here, without a front of its own yet. That is today's building; the old building here was much taller.",
+  "grade": 1,
+  "visibility": 0.022,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-6",
+   "today": "1-775-7503"
+  },
+  "gameId": 228,
+  "address": "West 25th Street near Eighth Avenue, old lot 6 (now part of 261)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5 or 6 (not clearly countable)",
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west25th": "Stone and brick tenement with fire escapes and pedimented cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number: the caption is cut off"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 8.2 m here, without a front of its own yet. That is today's building; the old building here was much taller.",
+  "grade": 1,
+  "visibility": 0.022,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-8",
+   "today": "1-775-7503"
+  },
+  "gameId": 228,
+  "address": "West 25th Street near Eighth Avenue, old lot 8 (now part of 261)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "6 (mostly hidden by a tree)",
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "west25th": "Pale tenement over a stone ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number: the caption is cut off"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 8.2 m here, without a front of its own yet. That is today's building; the old building here was much taller.",
+  "grade": 1,
+  "visibility": 0.022,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-9",
+   "today": "1-775-9"
+  },
+  "gameId": 2209,
+  "address": "245 West 25th Street",
+  "name": null,
+  "built": "1938 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "west25th": "Long brick apartment block with fire escapes, set behind trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.5 m here, without a front of its own yet. The photo shows 6 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-17",
+   "today": "1-775-17"
+  },
+  "gameId": 3176,
+  "address": "231 West 25th Street",
+  "name": null,
+  "built": "1961 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "7 (city tax record; photo shows 6 or 7)",
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "west25th": "Long dark brick apartment block, fire escapes, pale base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.6 m here, without a front of its own yet. Height not clearly off.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-22",
+   "today": "1-775-22"
+  },
+  "gameId": 583,
+  "address": "219-229 West 25th Street",
+  "name": null,
+  "built": "1939 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartments",
+  "front": {
+   "west25th": "Long dark brick apartment block in stepped wings with fire escapes."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.6 m here, without a front of its own yet. The photo shows 6 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-44",
+   "today": "1-775-44"
+  },
+  "gameId": 2409,
+  "address": "276-278 Seventh Avenue, corner of W 26th (tax address 200 W 26th)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Gas station and parking",
+  "front": {
+   "seventhAvenue": "Open forecourt with pumps, low one-story sheds with parking signs, billboard on the next wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 44",
+    "date": "1983-88",
+    "shows": "Corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 39.7 m here, without a front of its own yet. The photo shows a gas station with low sheds.",
+  "grade": 1,
+  "visibility": 0.091,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-46",
+   "today": "1-775-46"
+  },
+  "gameId": 595,
+  "address": "220 West 26th Street",
+  "name": null,
+  "built": "no building",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Open parking lot (Edison Park Fast)",
+  "front": {
+   "all": "Parking lot."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 46",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet. The photo shows an open parking lot.",
+  "grade": 1,
+  "visibility": 0.011,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-58",
+   "today": "1-775-58"
+  },
+  "gameId": 2787,
+  "address": "224-234 West 26th Street",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "10 (city tax record; top not visible in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west26th": "Pale front with wide office windows and a stone band."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 58",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 42.7 m here, without a front of its own yet. The photo shows 10 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-60",
+   "today": "1-775-60"
+  },
+  "gameId": 2856,
+  "address": "236-242 West 26th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 12,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "west26th": "Tall brick loft with stepped set-backs at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 42.2 m here, without a front of its own yet. The photo shows 12 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-64",
+   "today": "1-775-64"
+  },
+  "gameId": 1418,
+  "address": "244-250 West 26th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Council or union building",
+  "front": {
+   "west26th": "Buff brick, arched ground floor, three floors of paired windows, small corbelled cornice; parking lot beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Name over the ground floor in the 1980s not readable.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00775/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 775 lot 64",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.1 m here, without a front of its own yet. The photo shows 4 stories; the height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-775-7501",
+   "today": "1-775-7501"
+  },
+  "gameId": 3430,
+  "address": "217 West 25th Street",
+  "name": null,
+  "built": "1912 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable, no photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Not seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No 1980s photo found"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 52.7 m here, without a front of its own yet. No photo to check it against.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "No photo of this building was found."
+ }
+]

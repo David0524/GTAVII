@@ -89,33 +89,49 @@
    "built": "not found",
    "storeys": 2,
    "confidence": "C",
-   "outlineFrom": "city footprint record, squared off",
-   "heightFrom": "two stories, by eye",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
    "heightCertain": false,
-   "outlineCertain": false,
+   "outlineCertain": true,
    "parts": [
     {
      "id": "body",
-     "top": 9,
+     "top": 8.0,
      "ring": [
       [
-       -404.3,
+       -388,
        -578.7
       ],
       [
-       -346,
-       -578.7
+       -346.1,
+       -578.6
       ],
       [
        -346,
        -518.7
       ],
       [
-       -404.3,
-       -518.7
+       -403.9,
+       -518.8
       ],
       [
        -404.3,
+       -538.3
+      ],
+      [
+       -404,
+       -544.6
+      ],
+      [
+       -388,
+       -548.8
+      ],
+      [
+       -388,
+       -551.8
+      ],
+      [
+       -388,
        -578.7
       ]
      ]

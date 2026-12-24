@@ -1,0 +1,163 @@
+{
+ "note": "Block 800: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/800.json",
+ "buildings": [
+  {
+   "building": 920059,
+   "new": true,
+   "replaces": [
+    1630
+   ],
+   "lot": "800/46",
+   "name": null,
+   "address": "Sixth Avenue, corner of W 25th (now part of 101 West 24th Street)",
+   "built": "not known",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -375.1,
+       -179.2
+      ],
+      [
+       -375,
+       -185.9
+      ],
+      [
+       -343.9,
+       -185.8
+      ],
+      [
+       -343.9,
+       -179.4
+      ],
+      [
+       -375.1,
+       -179.2
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 1630: about 279 of 465 m2"
+  },
+  {
+   "building": 920060,
+   "new": true,
+   "replaces": [
+    3395,
+    3451
+   ],
+   "lot": "800/49",
+   "name": null,
+   "address": "112-118 West 25th Street",
+   "built": "not known",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.1,
+     "ring": [
+      [
+       -386.8,
+       -185.4
+      ],
+      [
+       -386.8,
+       -185.2
+      ],
+      [
+       -386.7,
+       -165.4
+      ],
+      [
+       -386.7,
+       -162.9
+      ],
+      [
+       -386.7,
+       -156.9
+      ],
+      [
+       -389.9,
+       -156.9
+      ],
+      [
+       -389.7,
+       -126.7
+      ],
+      [
+       -389.7,
+       -125.4
+      ],
+      [
+       -390.4,
+       -125.4
+      ],
+      [
+       -412.9,
+       -125.4
+      ],
+      [
+       -412.9,
+       -141.8
+      ],
+      [
+       -413,
+       -157.3
+      ],
+      [
+       -413,
+       -160.6
+      ],
+      [
+       -413,
+       -173.4
+      ],
+      [
+       -413.1,
+       -185.4
+      ],
+      [
+       -386.8,
+       -185.4
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "building": 1631,
+   "address": "735-751 Sixth Avenue (now part of 101 West 24th Street)",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 1633,
+   "address": "735-751 Sixth Avenue (now part of 101 West 24th Street)",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "158-162 West 25th Street",
+   "building": [
+    2056
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

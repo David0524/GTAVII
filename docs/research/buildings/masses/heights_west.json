@@ -198,6 +198,15 @@
    "storeys": 3,
    "top": 11.0,
    "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 2225,
+   "address": "234 Eighth Avenue, corner of W 22nd",
+   "block": "771",
+   "now": 28.8,
+   "storeys": 4,
+   "top": 15.0,
+   "certainty": "four stories in the 1980s photo; raised later"
   }
  ]
 }
