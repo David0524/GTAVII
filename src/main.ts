@@ -69,6 +69,7 @@ import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
 import { createAudio } from './engine/AudioGlue';
 import { createInteriors, type Interiors } from './interiors';
+import { useCompressedRooms } from './interiors/runtime/roomTextures';
 import { Driving, parkedId } from './engine/Driving';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
@@ -100,7 +101,7 @@ import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, isLook, type LookName } from './render/look';
 import { warmLead } from './engine/warmLead';
-import { HOLD_MS, NearStreet } from './engine/nearStreet';
+import { HOLD_MS, NearStreet, streetLine } from './engine/nearStreet';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
@@ -521,7 +522,7 @@ async function main() {
   const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, holdMs: params.has('nearhold') ? Number(params.get('nearhold')) * 1000 : HOLD_MS,
     people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
-  const nearMark = (why: string) => { const n = nearStreet.last; loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
+  const nearMark = (why: string) => { const n = nearStreet.last; console.info(streetLine(why, n, fineStats)); loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
   const castReady = () => {
     const built = !!chars && !(body instanceof StandInBody), lead = built && leadCompiled;
     castMark('factory', !!chars); castMark('lead-built', built); castMark('lead-drawn', lead); castMark('cast-heads', castHeads);
@@ -696,6 +697,7 @@ async function main() {
   let insideWhere: { ids: string[]; units: string[] } | undefined;
   const unitsByBuild = new Map<string, string[]>();
   if (world.interiorCuts) void afterTitle.then(async () => {
+    if (quality.name !== 'ultra') useCompressedRooms(renderer); // Ultra keeps the plain arrays until its sheen has been compared
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null },
       // engine request 9: glTF props lit by the cell's irradiance volume (interiors dcf6edee)
       lightProps: (cellMesh, vol) => lightPropsByVolume(cellMesh, vol),

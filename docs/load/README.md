@@ -2,6 +2,8 @@
 
 ## Result on engine 9.4 (2dc7a0e1), 2026-12-24
 
+The newest figures (24 MB) are in [HANDOVER.md](HANDOVER.md); this table is the first version's.
+
 Waited for before first control: **118.2 MB -> 28 to 30 MB**. Quick runs (sizes only), one each, on the final version unless marked.
 
 | | MB waited for | menu after |

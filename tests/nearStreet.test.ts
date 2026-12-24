@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { HOLD_MS, NearStreet, type Track } from '../src/engine/nearStreet';
+import { HOLD_MS, NearStreet, streetLine, type Track } from '../src/engine/nearStreet';
 import { installBuildBudget } from '../src/render/buildBudget';
 
 const rig = (holdMs?: number) => {
@@ -17,11 +17,11 @@ test('the street within 60 m holds; far, hidden, empty and other things do not',
   assert.equal(r.near.done(), false); assert.deepEqual(r.near.missing().sort(), ['buildings', 'ext_brick', 'ground']);
   assert.ok([road, front, wide].every((m) => !m.frustumCulled)); assert.ok([far, cat].every((m) => m.frustumCulled));
   r.draw(road, front); assert.equal(r.near.done(), false); r.draw(wide); assert.equal(r.near.done(), true);
-  assert.ok([road, front, wide].every((m) => m.frustumCulled)); assert.equal(r.budget.track, null); assert.equal(r.near.last.capped, false); assert.equal(r.near.last.meshes, 3);
+  assert.ok([road, front, wide].every((m) => m.frustumCulled)); assert.equal(r.budget.track, null); assert.equal(r.near.last.capped, false); assert.equal(r.near.last.meshes, 3); assert.equal(r.near.last.drawn, 3);
 });
 test('the hold ends after 5 s at most and names what was missing; the time counts from when the other gates open', () => {
   const r = rig(), road = r.mesh('ground', 0); r.mesh('ext_iron', 3); r.near.begin(); r.wait(20_000); assert.equal(r.near.done(), false); r.draw(road);
-  r.wait(HOLD_MS - 1); assert.equal(r.near.done(), false); r.wait(1); assert.equal(r.near.done(), true); assert.deepEqual(r.near.last.missing, ['ext_iron']); assert.equal(r.near.last.capped, true); assert.equal(r.near.last.heldMs, HOLD_MS);
+  r.wait(HOLD_MS - 1); assert.equal(r.near.done(), false); r.wait(1); assert.equal(r.near.done(), true); assert.deepEqual(r.near.last.missing, ['ext_iron']); assert.equal(r.near.last.capped, true); assert.ok(r.near.last.drawn < r.near.last.meshes); assert.match(streetLine('at the card', r.near.last, { nearLeft: 2, queued: 98, done: 5 }), /^\[near street\] at the card: \d+ of \d+ meshes .*missing ext_iron.*2 of the nearest still to come, 5 of 98/); assert.equal(r.near.last.heldMs, HOLD_MS);
   assert.equal(r.near.done(), false, 'the next trip gets its own 5 s');
 });
 test('what arrives meanwhile is waited for too', () => {

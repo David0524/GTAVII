@@ -31,6 +31,7 @@ import { FlyCamera } from '../../camera/FlyCamera';
 import { Input } from '../../input/Input';
 import { FrameStats } from '../../engine/debug/DebugHud';
 import { createInteriors } from '../index';
+import { useCompressedRooms } from '../runtime/roomTextures';
 import { placeModels, cellLights, setDayLights } from '../runtime/models';
 import { buildShell, type ShellArrays, type WindowArrays } from './testShell';
 import { createWindowRoomMaterial } from '../windowRooms';
@@ -64,6 +65,7 @@ export async function runInteriorsTest() {
   const base = import.meta.env.BASE_URL + 'data/';
   await loadTerrain();
 
+  if (quality.name !== 'ultra') useCompressedRooms(renderer);
   const interiors = createInteriors({ quality: quality.name, content: { interiors: null, places: null }, propModels: !params.has('noModels') });
   await interiors.ready;
   if (params.get('power')) interiors.setPower('all', params.get('power') as 'dim' | 'off');

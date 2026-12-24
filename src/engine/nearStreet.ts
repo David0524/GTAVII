@@ -22,9 +22,14 @@ export interface NearHost {
 }
 type Mesh = THREE.Mesh & { count?: number };
 
+/** one console line for a player's own machine (oversight 2026-12-24: is HOLD_MS enough on a real card?); fine: files of the nearest 15 m still coming, all, done */
+export function streetLine(why: string, n: NearStreet['last'], fine: { nearLeft: number; queued: number; done: number }): string {
+  return `[near street] ${why}: ${n.drawn} of ${n.meshes} meshes within ${NEAR_M} m drawn, waited ${(n.heldMs / 1000).toFixed(1)} s${n.capped ? ` (gave up; missing ${n.missing.join(', ')})` : ''}; full textures: ${fine.nearLeft} of the nearest still to come, ${fine.done} of ${fine.queued} in place`;
+}
+
 export class NearStreet {
   /** the last hold: ms past the other gates, meshes asked for, and what was missing when it ended */
-  last = { heldMs: 0, meshes: 0, missing: [] as string[], capped: false };
+  last = { heldMs: 0, meshes: 0, /** of them drawn with every program linked */ drawn: 0, missing: [] as string[], capped: false };
   private track: Track | null = null; private culled: Mesh[] = []; private shown: THREE.Object3D[] = []; private since = 0; private listed = 0; private near: Mesh[] = [];
   constructor(private h: NearHost) {}
   private now() { return this.h.now?.() ?? performance.now(); }
@@ -65,7 +70,7 @@ export class NearStreet {
     const missing = this.missing(), heldMs = Math.round(t - this.since), capped = missing.length > 0 && heldMs >= (this.h.holdMs ?? HOLD_MS);
     // nothing listed at all: the world has not arrived, which is the other gates' business, not a reason to wait here
     if (missing.length && !capped) return false;
-    this.last = { heldMs, meshes: this.near.length, missing, capped }; this.end(); return true;
+    this.last = { heldMs, meshes: this.near.length, drawn: this.near.filter((m) => this.track!.get(m)?.ok || !this.drawable(m)).length, missing, capped }; this.end(); return true;
   }
   /** culling and hidden people as they were; `keep` says which people are still nobody's (a taken one is on stage) */
   end(keep: (o: THREE.Object3D) => boolean = this.stillHidden) {

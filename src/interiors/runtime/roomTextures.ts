@@ -2,9 +2,8 @@
  * The rooms' surface maps as the shader reads them, compressed where the card can (desktop: BC7 colour, BC5 normal, BC5 AO and
  * roughness, a third of the memory of the RGBA8 pair), else the RGBA8 pair of surfaceTextures.ts. material.ts asks for
  * roomColour() and roomDetail() and never sees which.
- * NOT IN USE until interiors 2 has seen the side-by-side. To switch on, both of these, or the rooms stay grey:
- *   - material.ts: texture(albedoArray, uv).depth(l).rgb -> roomColour(albedoArray, uv, l); texture(detailArray, uv).depth(l) -> roomDetail(detailArray, uv, l)
- *   - useCompressedRooms(renderer) before the material is built (main.ts before createInteriors, test/testScene.ts)
+ * On when useCompressedRooms(renderer) ran before the material was built (main.ts and test/testScene.ts, before createInteriors). Ultra
+ * stays on the RGBA8 pair until its sheen (marble, brass, chrome) has been compared. Off everywhere: ?roombc=0
  */
 import * as THREE from 'three/webgpu';
 import { texture, vec4 } from 'three/tsl';
@@ -61,7 +60,7 @@ export function roomSet(size: number) {
   };
 }
 const read = (map: RoomMap, uv: N, layer: N): N => {
-if (!stand[map]) { const g = new Uint8Array(64).fill(128), t = stand[map] = blockArray(4, layers, map); for (let k = 0; k < layers; k++) for (const m of t.mipmaps) (m.data as unknown as Uint8Array).set(map === 'albedo' ? encodeBC7(g, 4, 4) : encodeBC5(g, 4, 4), k * 16); t.needsUpdate = true; }
+  if (!stand[map]) { const g = new Uint8Array(64).fill(128), t = stand[map] = blockArray(4, layers, map); for (let k = 0; k < layers; k++) for (const m of t.mipmaps) (m.data as unknown as Uint8Array).set(map === 'albedo' ? encodeBC7(g, 4, 4) : encodeBC5(g, 4, 4), k * 16); t.needsUpdate = true; }
   const node = texture((shown ?? stand)[map], uv).depth(layer); made.push({ map, node: node as unknown as { value: THREE.Texture } }); return node;
 };
 /** colour (linear rgb) of a slot; `plain`: the RGBA8 array */
