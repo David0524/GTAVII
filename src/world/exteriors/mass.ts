@@ -125,7 +125,7 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
 }
 
 /** Met Life's tower above its shaft: the arcaded loggia, a set-back drum of storeys, the pyramid with its dormers, the gold cupola. */
-function campanileTop(k: Kit, ring: P2[], y: number, oy: number) {
+export function campanileTop(k: Kit, ring: P2[], y: number, oy: number, lod: 0 | 1 | 2) {
   const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2, hx = (Math.max(...xs) - Math.min(...xs)) / 2, hz = (Math.max(...zs) - Math.min(...zs)) / 2;
   const sq = (i: number): { a: P2; b: P2 }[] => { const X = hx - i, Z = hz - i; return ([[[cx + X, cz + Z], [cx - X, cz + Z]], [[cx - X, cz + Z], [cx - X, cz - Z]], [[cx - X, cz - Z], [cx + X, cz - Z]], [[cx + X, cz - Z], [cx + X, cz + Z]]] as [P2, P2][]).map(([b, a]) => ({ a, b })); };
   const side = (f: { a: P2; b: P2 }) => { const q = frameFor({ ...f, kind: 'party' }, oy); k.resetState(); k.f = q.fr; return q.L; };
@@ -133,18 +133,18 @@ function campanileTop(k: Kit, ring: P2[], y: number, oy: number) {
   for (const f of sq(i1)) { // the drum: tall paired windows between pilasters
     const L = side(f); k.grime = 0.95; k.wall(LIME, 0, L, y - 0.3, y1); const n = 5, bw = L / n;
     for (let c = 0; c < n; c++) for (let j = 0; j < 4; j++) { const s = (c + 0.5) * bw, yy = y + 0.9 + j * 3.75; k.rgb = glassRGB(fract(c * 0.37 + j * 0.61) < 0.12, fract(c * 0.71 + j * 0.23), 0.6, 99, 2.2); k.uvMap = (s2, v) => [s2 - s, v - yy]; k.wall('glass', s - 0.6, s + 0.6, yy, yy + 2.2, 0.012); k.rgb = null; k.uvMap = null; }
-    if (LOD < 2) for (let c = 0; c <= n; c++) { const s = Math.min(L - 0.4, Math.max(0.4, c * bw)); k.box(LIME, s - 0.4, s + 0.4, y, y1 - 0.8, 0, 0.35, ['back', 'bottom']); }
+    if (lod < 2) for (let c = 0; c <= n; c++) { const s = Math.min(L - 0.4, Math.max(0.4, c * bw)); k.box(LIME, s - 0.4, s + 0.4, y, y1 - 0.8, 0, 0.35, ['back', 'bottom']); }
     k.grime = 0.85; k.box(LIME, -0.7, L + 0.7, y1 - 0.8, y1 + 0.5, 0, 0.8, ['back'], 1, 0.6);
   }
   sq(i1).forEach((f, e) => { // the pyramid, three rows of small dormers
     const g = sq(i2)[e], q = frameFor({ ...f, kind: 'party' }, oy), L = q.L, r = i2 - i1, M = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]); k.resetState(); k.f = q.fr; k.grime = 0.85;
     k.strip(LIME, [[0, y1 + 0.5, 0], [L, y1 + 0.5, 0]], [[(L - M) / 2, y2, -r], [(L + M) / 2, y2, -r]]);
-    if (LOD < 2) for (let row = 0; row < 4; row++) { const v = 0.08 + row * 0.2, yy = y1 + 0.5 + (y2 - y1) * v, d = -r * v, n = 4 - row; for (let c = 0; c < n; c++) { const s = L / 2 + (c - (n - 1) / 2) * 3.1; k.grime = 0.75; k.box(LIME, s - 0.6, s + 0.6, yy, yy + 2.1, d - 1.3, d + 0.35, ['back', 'bottom']); k.rgb = glassRGB(false, fract(c * 0.31 + row * 0.17), 0.4, 99, 1.4); k.uvMap = (s2, u) => [s2 - s, u - yy - 0.3]; k.wall('glass', s - 0.4, s + 0.4, yy + 0.3, yy + 1.7, d + 0.362); k.rgb = null; k.uvMap = null; } }
+    if (lod < 2) for (let row = 0; row < 4; row++) { const v = 0.08 + row * 0.2, yy = y1 + 0.5 + (y2 - y1) * v, d = -r * v, n = 4 - row; for (let c = 0; c < n; c++) { const s = L / 2 + (c - (n - 1) / 2) * 3.1; k.grime = 0.75; k.box(LIME, s - 0.6, s + 0.6, yy, yy + 2.1, d - 1.3, d + 0.35, ['back', 'bottom']); k.rgb = glassRGB(false, fract(c * 0.31 + row * 0.17), 0.4, 99, 1.4); k.uvMap = (s2, u) => [s2 - s, u - yy - 0.3]; k.wall('glass', s - 0.4, s + 0.4, yy + 0.3, yy + 1.7, d + 0.362); k.rgb = null; k.uvMap = null; } }
   });
   // the cupola: an octagonal colonnade, a gilded dome and lantern, lit after dusk
   k.resetState(); k.f = frameFor({ a: [cx, cz], b: [cx + 1, cz], kind: 'party' }, oy).fr;
-  const seg = LOD === 2 ? 8 : 16; k.grime = 0.9; k.cyl(LIME, 0, 0, y2 - 0.2, y2 + 1.2, 3.9, 3.9, 8); k.cyl(LIME, 0, 0, y2 + 1.2, y2 + 7.2, 1.9, 1.9, 8);
-  if (LOD < 2) for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; k.cyl(LIME, Math.cos(a) * 3.1, Math.sin(a) * 3.1, y2 + 1.2, y2 + 7.2, 0.36, 0.3, 6); }
+  const seg = lod === 2 ? 8 : 16; k.grime = 0.9; k.cyl(LIME, 0, 0, y2 - 0.2, y2 + 1.2, 3.9, 3.9, 8); k.cyl(LIME, 0, 0, y2 + 1.2, y2 + 7.2, 1.9, 1.9, 8);
+  if (lod < 2) for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; k.cyl(LIME, Math.cos(a) * 3.1, Math.sin(a) * 3.1, y2 + 1.2, y2 + 7.2, 0.36, 0.3, 6); }
   k.cyl(LIME, 0, 0, y2 + 7.2, y2 + 8.1, 3.8, 3.8, 8);
   k.col = [0.72, 0.47, 0.13]; k.lathe('paint', [0, y2 + 8.1, 0], [0, 1, 0], [[3.3, 0], [3.1, 1.3], [2.5, 2.7], [1.5, 3.8], [0.9, 4.3], [0.9, 6.2], [1.1, 6.4], [0.5, 7.6], [0.08, 9.6]], seg, [false, true]); k.col = null;
   k.col = [1, 0.82, 0.5]; k.cyl('globe', 0, 0, y2 + 12.5, y2 + 14.2, 0.94, 0.94, 8); k.col = null; // the lantern
@@ -152,8 +152,8 @@ function campanileTop(k: Kit, ring: P2[], y: number, oy: number) {
 
 /** a clock four storeys tall, plain-faced (content/brands.json: "the clock faces plain"). The hands tell the game's time: every vertex sits on
  *  the pivot, uv = its offset from there at twelve o'clock (across, along), red = 1 for the hour hand (nodes.ts 'clockhand') */
-function clock(k: Kit, s: number, y: number, r: number) {
-  const n = LOD === 2 ? 20 : 40, ring = (q: number, d: number): [number, number, number][] => Array.from({ length: n + 1 }, (_, i) => [s + Math.cos((i / n) * Math.PI * 2) * q, y + Math.sin((i / n) * Math.PI * 2) * q, d]);
+function clock(k: Kit, s: number, y: number, r: number, lod: 0 | 1 | 2) {
+  const n = lod === 2 ? 20 : 40, ring = (q: number, d: number): [number, number, number][] => Array.from({ length: n + 1 }, (_, i) => [s + Math.cos((i / n) * Math.PI * 2) * q, y + Math.sin((i / n) * Math.PI * 2) * q, d]);
   k.grime = 0.8; k.strip('stone', ring(r + 0.55, 0.5), ring(r, 0.6)); k.strip('stone', ring(r + 0.55, 0.0), ring(r + 0.55, 0.5));
   k.rgb = [0, 1, 0]; k.uvMap = () => [0, 0]; k.strip('clockhand', ring(r, 0.5), ring(0.05, 0.5)); k.rgb = null; k.uvMap = null; k.col = [0.03, 0.03, 0.032]; k.grime = 1;
   const bar = (a: number, r0: number, r1: number, w: number, d: number) => { const c = Math.sin(a), e = Math.cos(a); k.poly('paint', [[s + c * r0 - e * w, y + e * r0 + c * w, d], [s + c * r0 + e * w, y + e * r0 - c * w, d], [s + c * r1 + e * w, y + e * r1 - c * w, d], [s + c * r1 - e * w, y + e * r1 + c * w, d]], [0, 0, 1]); };
@@ -166,6 +166,16 @@ function clock(k: Kit, s: number, y: number, r: number) {
   k.lathe('paint', [s, y, 0.5], [0, 0, 1], [[0.3, 0], [0.3, 0.2], [0.05, 0.24]], 10, [false, true]); k.col = null; // the hub
 }
 
+/** on every side of the tower: the clock over the 25th to 27th floors, the arcaded loggia under the shaft's cornice */
+export function loggiaAndClock(k: Kit, L: number, top: number, lod: 0 | 1 | 2) {
+  clock(k, L / 2, 104, 4.05, lod);
+  const y = top - 13; k.grime = 0.8; k.box(LIME, -0.6, L + 0.6, y - 1.1, y, 0, 1.1, ['back'], 1, 0.5); // the balcony it stands on
+  k.grime = 0.55; k.wall(LIME, 0.4, L - 0.4, y, y + 9, 0.34); const c = 5, bw = (L - 2) / c;
+  for (let i = 0; i < c; i++) { const s0 = 1 + i * bw + 0.55, s1 = 1 + (i + 1) * bw - 0.55, r = (s1 - s0) / 2, sm = (s0 + s1) / 2; k.col = [0.2, 0.22, 0.28]; k.grime = 1; k.wall('sash', s0, s1, y, y + 6.2, 0.42); const N = 8; k.strip('sash', Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2, 0.42] as [number, number, number]), Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2 + r * Math.sin((j / N) * Math.PI), 0.42] as [number, number, number])); k.col = null; }
+  if (lod < 2) for (let i = 0; i <= c; i++) { const s = 1 + i * bw; k.grime = 0.95; k.box(LIME, s - 0.5, s + 0.5, y, y + 9, 0.34, 0.75, ['back', 'bottom']); }
+  k.grime = 0.85; k.box(LIME, -1, L + 1, top - 0.6, top + 0.7, 0, 1.3, ['back'], 1, 0.5);
+}
+
 export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
   const S = spec.mass!; let n = 0;
   k.heightGrime = (y) => (y < 2.4 ? 0.7 + 0.125 * Math.max(0, y) : 1); // the street's splash and hands
@@ -173,18 +183,12 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
     for (const w of massWalls(S.masses, m)) {
       k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; massWall(k, w, m.h, m.kind, { ...S, storey: m.storey ?? S.storey, bay: m.bay ?? S.bay }, n++);
       if (m.kind === 'campanile') { // the clocks stand on every side's middle, over the 25th to 27th floors; the loggia under the shaft's cornice
-        const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (L < 15) continue;
-        k.resetState(); clock(k, L / 2, 104, 4.05);
-        const y = m.h - 13; k.grime = 0.8; k.box(LIME, -0.6, L + 0.6, y - 1.1, y, 0, 1.1, ['back'], 1, 0.5); // the balcony it stands on
-        k.grime = 0.55; k.wall(LIME, 0.4, L - 0.4, y, y + 9, 0.34); const c = 5, bw = (L - 2) / c;
-        for (let i = 0; i < c; i++) { const s0 = 1 + i * bw + 0.55, s1 = 1 + (i + 1) * bw - 0.55, r = (s1 - s0) / 2, sm = (s0 + s1) / 2; k.col = [0.2, 0.22, 0.28]; k.grime = 1; k.wall('sash', s0, s1, y, y + 6.2, 0.42); const N = 8; k.strip('sash', Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2, 0.42] as [number, number, number]), Array.from({ length: N + 1 }, (_, j) => [sm - r * Math.cos((j / N) * Math.PI), y + 6.2 + r * Math.sin((j / N) * Math.PI), 0.42] as [number, number, number])); k.col = null; }
-        if (LOD < 2) for (let i = 0; i <= c; i++) { const s = 1 + i * bw; k.grime = 0.95; k.box(LIME, s - 0.5, s + 0.5, y, y + 9, 0.34, 0.75, ['back', 'bottom']); }
-        k.grime = 0.85; k.box(LIME, -1, L + 1, m.h - 0.6, m.h + 0.7, 0, 1.3, ['back'], 1, 0.5);
+        const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (L >= 15) { k.resetState(); loggiaAndClock(k, L, m.h, LOD); }
       }
     }
     k.resetState(); k.grime = 0.8;
     for (const t of earclip(m.ring)) { const q = t.map((i) => [m.ring[i][0], oy + m.h, m.ring[i][1]] as [number, number, number]); const up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; k.worldPoly('roof', up ? q : [q[0], q[2], q[1]], [0, 1, 0]); }
-    if (m.kind === 'campanile') campanileTop(k, m.ring, m.h, oy);
+    if (m.kind === 'campanile') campanileTop(k, m.ring, m.h, oy, LOD);
   }
   k.heightGrime = null;
 }
