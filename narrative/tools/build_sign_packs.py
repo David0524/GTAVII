@@ -520,6 +520,56 @@ revival_bill|THE BUTLER'S OTHER WIFE/A PLAY IN THREE ACTS/STAY FOR TWO|two-color
 wrestling_bill|WRESTLING/THE DENTIST VS. BIG MERCY/NO TEETH PULLED|red and yellow block print|in rows of four
 audition_bill|DANCERS WANTED, 25 AND UP/BRING SHOES/WE HAVE NO SHOES|typed, tacked|by the loft stairs
 '''
+# Plain neighborhood shops for the Garment District that may stand more than once (exteriors 5, 24 Dec), in place of stock signs.
+# name | trade | storefront (24 characters at most) | wall sign lines | style | window cards' trade
+PLAIN = '''
+side streets 6th-9th
+Cuppa & Crust|coffee, sandwiches|CUPPA & CRUST|CUPPA & CRUST/COFFEE · SANDWICHES/SIT IF YOU MUST|awning|coffee_shop
+Nine Stools Lunch|coffee, sandwiches|NINE STOOLS LUNCH|NINE STOOLS/LUNCH COUNTER/THE TENTH MAN STANDS|awning|diner
+Margin Stationers|stationery|MARGIN STATIONERS|MARGIN/PENS · PADS · LEDGERS/WE RULE PAPER|wall|any
+Inseam Tailor|tailor|INSEAM TAILOR|INSEAM/ALTERATIONS/IN BY 9, OUT AN INCH|wall|tailor
+Zip It Again|zipper repair|ZIP IT AGAIN · REPAIRS|ZIP IT AGAIN/ZIPPERS FIXED/BRING THE PANTS|wall|notions
+Sprocketman Parts|machine parts|SPROCKETMAN PARTS|SPROCKETMAN/SEWING MACHINE PARTS/IT'S NEVER THE BELT|ghost|any
+Eye of the Needle|thread, needles|EYE OF THE NEEDLE|EYE OF THE NEEDLE/THREAD · NEEDLES/CAMELS ASK INSIDE|wall|notions
+Plain Goods|dry goods|PLAIN GOODS · DRY GOODS|PLAIN GOODS/SHEETS · TOWELS · TICKING/NOTHING FANCY|ghost|fabric
+Double Time Messengers|messenger service|DOUBLE TIME MESSENGERS|DOUBLE TIME/MESSENGERS/HE JUST LEFT|wall|any
+Smudge & Co. Printers|printer|SMUDGE & CO. PRINTERS|SMUDGE & CO./FORMS · CARDS · TAGS/LET IT DRY|ghost|printer
+Second Key Locksmith|locksmith|SECOND KEY LOCKSMITH|SECOND KEY/LOCKS · KEYS/YOUR WIFE HAS THE FIRST|wall|hardware
+Last & Tongue|shoe repair|LAST & TONGUE · SHOES|LAST & TONGUE/HEELS WHILE YOU WAIT/SOLES BY FRIDAY|awning|shoe_repair
+The Crooked Hem|bar|THE CROOKED HEM · BAR|THE CROOKED HEM/BEER · WHISKEY/NOBODY'S MEASURING|neon|bar
+Mulhoolihan's|bar|MULHOOLIHAN'S BAR|MULHOOLIHAN'S/BAR · STEAM BEEF/DARK BY DESIGN|neon|bar
+Hotel Overnight|hotel, transients|HOTEL OVERNIGHT · ROOMS|HOTEL OVERNIGHT/TRANSIENTS WELCOME/SO ARE GOODBYES|ghost|hotel
+8th Ave
+Bottom Shelf Liquors|liquor|BOTTOM SHELF LIQUORS|BOTTOM SHELF/WINES · LIQUORS/THE TOP SHELF IS LOCKED|neon|liquor
+Nevermind Pawnbroker|pawnshop|NEVERMIND PAWNBROKER|NEVERMIND/MONEY LOANED/WE DON'T ASK EITHER|neon|pawn
+Two Slice Sal's|pizza|TWO SLICE SAL'S PIZZA|TWO SLICE SAL'S/PIZZA/NOBODY HAS ONE|awning|pizza
+Surplus of Surplus|army and navy goods|SURPLUS OF SURPLUS|SURPLUS OF SURPLUS/ARMY & NAVY GOODS/WE WON TOO MUCH|wall|clothing
+Strapped Luggage|luggage|STRAPPED LUGGAGE|STRAPPED/TRUNKS · CASES/THE BUSES ARE THAT WAY|wall|luggage
+Lobby Card Larry|movie posters|LOBBY CARD LARRY|LOBBY CARD LARRY/MOVIE POSTERS · STILLS/HE'S SEEN THEM ALL|wall|souvenirs
+The Refill|coffee shop|THE REFILL · COFFEE SHOP|THE REFILL/COFFEE SHOP/THE FIRST CUP IS PRACTICE|neon|coffee_shop
+The Long Pour|bar|THE LONG POUR · BAR|THE LONG POUR/COCKTAILS/SHORT CONVERSATION|neon|bar
+7th Ave / Broadway
+Thriftwood Savings|savings and loan|THRIFTWOOD SAVINGS|THRIFTWOOD/SAVINGS & LOAN/WE KEEP IT. YOU VISIT IT|wall|any
+Lapel & Nephew|men's shop|LAPEL & NEPHEW · MEN'S|LAPEL & NEPHEW/SUITS · SHIRTS · TIES/WIDER EVERY YEAR|wall|clothing
+Tipped Brim Millinery|millinery|TIPPED BRIM MILLINERY|TIPPED BRIM/LADIES' HATS/FOR THOSE WHO STILL DO|awning|hats
+Run Stopper Hosiery|hosiery|RUN STOPPER HOSIERY|RUN STOPPER/STOCKINGS · TIGHTS/NAIL POLISH IN BACK|awning|clothing
+The Steam Table|cafeteria|THE STEAM TABLE|THE STEAM TABLE/CAFETERIA/POINT AND PAY|neon|diner
+Page Missing Books|bookstall|PAGE MISSING BOOKS|PAGE MISSING/USED BOOKS · MAPS/ENDINGS EXTRA|awning|books
+Elsewhere Travel|travel agent|ELSEWHERE TRAVEL|ELSEWHERE/AIR · STEAMSHIP · BUS/ANYWHERE BUT HERE|wall|travel
+Second Look Opticians|optician|SECOND LOOK OPTICIANS|SECOND LOOK/EYES EXAMINED/READ THIS LINE|neon|optician
+6th Ave
+Fern & Frond|flowers, plants|FERN & FROND · PLANTS|FERN & FROND/CUT FLOWERS · PLANTS/TALK TO THEM OUTSIDE|awning|florist
+Frill Seeker Trimmings|trimmings|FRILL SEEKER TRIMMINGS|FRILL SEEKER/LACE · RIBBON · BRAID/BY THE YARD|wall|notions
+Steady Work Agency|employment agency|STEADY WORK AGENCY|STEADY WORK/EMPLOYMENT/THIS WEEK ONLY|wall|any
+Joy Buzzard Novelties|novelties|JOY BUZZARD NOVELTIES|JOY BUZZARD/JOKES · MASKS · TRICKS/NO REFUNDS. HA|wall|novelty
+Eggs Any Way|luncheonette|EGGS ANY WAY · LUNCH|EGGS ANY WAY/LUNCHEONETTE/EXCEPT POACHED|awning|diner
+9th Ave
+Spin & Sit|laundromat|SPIN & SIT LAUNDROMAT|SPIN & SIT/COIN LAUNDRY/ONE SOCK COMES HOME|wall|laundromat
+La Buena Hora|bodega|LA BUENA HORA GROCERY|LA BUENA HORA/BODEGA · CERVEZA FRIA/THE CAT IS STAFF|awning|bodega
+Bent Nail Hardware|hardware|BENT NAIL HARDWARE|BENT NAIL/PAINT · PIPE · KEYS/WE SELL STRAIGHT ONES TOO|wall|hardware
+Who's Next Barbers|barber|WHO'S NEXT BARBERS|WHO'S NEXT/HAIRCUTS · SHAVES/HE IS. SIT DOWN|wall|barber
+San Olvido Social Club|social club|SAN OLVIDO SOCIAL CLUB|SAN OLVIDO/SOCIAL CLUB/MEMBERS AND THEIR COUSINS|wall|any
+'''
 def rows(s, n):
     out = []
     for l in s.strip().splitlines():
@@ -537,6 +587,11 @@ for out, r in [(shops, r) for r in rows(SHOPS, 7)] + [(garment, r) for r in rows
     # the painted name is the display name; keep them the same
     out.append(dict(id='shopsign.' + re.sub(r'[^a-z0-9]+', '_', name.lower()).strip('_'), name=name, trade=trade, street=street, block=block,
                       storefront=front, wallSign=wall.split('/'), style=style))
+for r in rows(PLAIN, 6):
+    if isinstance(r, str): street = r; continue
+    name, trade, front, wall, style, cards = r
+    garment.append(dict(id='shopsign.' + re.sub(r'[^a-z0-9]+', '_', name.lower().replace("'", '')).strip('_'), name=name, trade=trade, street=street, block='',
+                        storefront=front, wallSign=wall.split('/'), style=style, repeat=True, windowCards=cards))
 OLD = {'velvet_moon', 'cormorant', 'gilded_lyre', 'pharaoh', 'comet'}
 theater = lambda t: None if t == 'spare' else ('biz.' if t in OLD else 'house.') + t
 POSTER_ONLY = {'HOT ASPHALT', 'SWITCHYARD', 'THE BRASS FIST', 'BLOOD MOON OVER BAYONNE'}  # finished one-sheets exist
@@ -570,7 +625,7 @@ OUT = {
  'signs_times_square.json': dict(_note=NOTE + 'Broadway and Seventh Ave round Times Square, sidewalk to roof; add to signs_deuce.json and the three giant signs in times_square.json. Sorted by `kind`; `height` is where on a front that kind belongs. `text`: sign lines, first largest. `small`: the marquee board, poster line, window card or, for roof signs, walls and posters, the size or the age and make. Which building carries which sign is the exteriors team\'s choice. A film goes on one marquee only.', signs=square),
  'signs_fifth.json': dict(_note=NOTE + 'Fifth and Madison Aves and E 31st St. `sign` is the name over the shop, 16 characters or fewer; `window` is a small card in the window. The department store from Fifth to Madison, 34th to 35th, is B. Alderman & Co. (brands.json).', shops=fifth),
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
- 'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small.', shops=garment),
+ 'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small. `repeat`: a plain neighborhood shop that may stand more than once, at least three blocks from its twin; `block` is empty, `street` is an area, and the exteriors of other districts may use it too. `windowCards`: its trade in window_cards.json.', shops=garment),
  'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, blockSign=BLOCK, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
  'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the other story rooms: notices, racing forms and newspaper inside pages. A front page belongs to newspapers.json; the inside pages here fit any issue. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
 }
@@ -589,6 +644,13 @@ for s in shops + garment:
     err += [f'wall line long: {l}' for l in s['wallSign'] if len(l) > 30]
     key = re.sub(r"[^A-Z]", '', s['name'].upper())[:5]
     if key not in re.sub(r'[^A-Z]', '', s['storefront'].upper()): err.append(f"name not on storefront: {s['name']} / {s['storefront']}")
+cardTrades = {t.get('trade') or t.get('id') for t in load('content/window_cards.json')['trades']}
+fronts = [s['storefront'] for s in shops + garment]
+for s in garment:
+    if s.get('repeat'):
+        if len(s['storefront']) > 24: err.append(f"plain storefront long: {s['storefront']}")
+        if s['windowCards'] not in cardTrades: err.append(f"no window cards for: {s['windowCards']}")
+        if fronts.count(s['storefront']) > 1: err.append(f"storefront used twice: {s['storefront']}")
 for m in marq:
     for f in m['face']:
         if f not in {x['title'] for x in films} | POSTER_ONLY: err.append(f'marquee title unknown: {f}')
