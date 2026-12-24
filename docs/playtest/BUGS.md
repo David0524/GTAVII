@@ -6,9 +6,11 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | # | What a player meets | Seen | Owner | State |
 |---|---|---|---|---|
 | B00 | **Quit during Mission 1, press Continue, and the story is over.** No objective, no Mayhew, no marker; nothing brings it back | 2/2: engine `654e2fa9` + UI patches, and integration `639c6cc7` | engine + gameplay | patched; the broken save itself was opened in the patched build and the mission came back |
-| B17 | **On keyboard, mouse or pad nobody can ever hold a gun**, and no bandage can be used on any device. The wheel shows the gun as "Drawn"; he keeps bare hands | gun 2/2; bandage: Pockets has no button for it | engine, UI | patched, being tried in play |
+| B17 | **On keyboard, mouse or pad nobody can ever hold a gun**, and no bandage can be used on any device. The wheel shows the gun as "Drawn"; he keeps bare hands | gun 2/2; bandage: Pockets has no button for it | engine, UI, gameplay | patched `e52cb57a`; shots fired in play on keyboard and mouse (WebGL2 and WebGPU) and on a simulated pad (WebGL2); gauze used |
+| B19 | **Mission 2's fight starts while the screen is black.** The elevator put him upstairs at the start of the ride; the two movers beat a frozen man in the dark. 60 health, 17 left when the picture came back, dead 11 seconds later | 2/2 | engine | patched `7497cce3`; seen fixed 1/1: all 60 health with the picture back, first blow about 2 s later |
+| B18 | **Lose a street fight near a hospital and you wake beside the same man, still swinging.** He was knocked out at the hospital door again and again, billed each time; Retry leads back to him | 1 game, 4 deaths in a row there | gameplay | patched `e66db185`; seen fixed 1/1 (gone the moment he goes down), test |
 | B09 | **The first scene of the game is broken to look at.** The camera flies down into a park tree and the screen is all leaves; the medal close-up shows Teddy's belt; Mayhew's first line is over a headless back with his face hidden | 5/5 runs for the tree (Low and High), close-ups 4/4; also on 9.4. The torn shirt is Low only | cinematics, vegetation, characters | open |
-| B10 | **Die or get arrested and wake in the road, or outside the city.** Both hospitals and the Gramercy station house are bad points; the hospital nearest to the start is 87 m outside the playable area | car hit 3/4 loads at the west hospital; the east one from map data | engine, gameplay | patched `7577a1cb`, test; not yet died in the patched build |
+| B10 | **Die or get arrested and wake in the road, or outside the city.** Both hospitals and the Gramercy station house are bad points; the hospital nearest to the start is 87 m outside the playable area | car hit 3/4 loads at the west hospital; the east one from map data | engine, gameplay | patched `7577a1cb`, test; seen fixed: he woke on the sidewalk after every death since |
 | B11 | **Continue indoors puts you inside the floor or through it** | 4/5 loads wrong (1 fell through) | engine | patched `7577a1cb`, right 4/4 |
 | B13 | **Get arrested in a mission and there is no Retry.** The mission fails; the way out offers only "Carry on". Mission 1 then starts again only the next evening at 8:15 PM, about 43 real minutes away, and nothing says so | 1/1, and certain from the code | UI | patched `291e5abb`, seen fixed: arrest, bail, Retry, back on the walk with Mayhew |
 | B14 | **11 of the 21 working shops have their door in the middle of a crossing**, 9 to 10 m from the kerb; 8 have no counter indoors either; no shop serves during a mission | door list and street map; stood at two: Krause Hardware and the Penny Lantern, no prompt at either (a mission or a side job was on) | engine, interiors | reported |
@@ -47,7 +49,30 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - He can walk about while the opening cutscene plays: with W held he moved 3.6 m and began play in the road. Engine.
 - A phoned cab stops 56 m away round the corner and nothing says where it is. Gameplay, UI, sim.
 
+- Waking at the hospital, the first picture is from under the street (feet seen from below), and the mover on the eleventh floor finishes his line ("Stairs are that way, pal") outside the hospital. Engine, audio.
+- With the gun up there is no crosshair or dot on any device. UI.
+- Three shots in the Corwin lobby and nobody there reacts; two of the guests stand on the sofa. Sim, interiors. `img/B17_pad_and_webgpu.jpg`
+- Gauze used at full health is gone for nothing. Gameplay.
+
+## Says it, does it
+Every item he carries in Mission 1, every button pressed with the mouse (build: `0e6d662a`, WebGL2 Low). The wheel with keys, mouse and pad.
+
+| Where | Item | It says | It does |
+|---|---|---|---|
+| Wheel | Hands, Boone .22 | puts it in his hand | yes, keyboard and mouse, and pad (patched) |
+| Wheel | arrow keys, number keys | nothing promised | nothing (2 tried once) |
+| Pockets | Gauze and tape | Use it | yes (patched): 93 to 100 health, one gone |
+| Pockets | Boone .22 | Take in hand / Put away | yes (patched); Put away pressed, Take in hand only through the wheel |
+| Pockets | Gauze, .22, cartridges | **Drop it** | **no: "Not in the game yet"**, 3/3 |
+| Pockets | .22 cartridges | "(box of 50) x6" | it is 6 rounds, not 6 boxes |
+| Pockets | Corwin pass key, master key ring | no button | right |
+| Pockets | the line at the bottom | "Tap an item for details" | touch wording on a keyboard |
+
+From the data, not tried in play: cruller, ham on a roll, candy bar, chewing gum, cigar, wine and rye are sold but are plain objects that cannot be eaten or drunk. Aspirin ("steadies aim"), cigarettes, ice and the newspaper are used up for no effect by gameplay's `use()`; the patch gives them no "Use it" button.
+
 ## Steps
+- **B19** Continue in Mission 2 at "Go into Hotel Corwin, 11th floor", stand at the elevator, E, 11, touch nothing. `Elevators.ts` moved him when the ride began; now 0.4 s before it ends. Test in `tests/elevators.test.ts`.
+- **B18** Outside Tenth Avenue Hospital hold E at one man until he swings, do not fight back, Carry on. A brawl ends at 25 m, and the hospital was nearer. `img/B18_hospital_again.jpg`.
 - **B17** `main.ts` host `act` had no `equip` and answered "Not in the game yet"; `use` did not exist. Gameplay's `equip()` and `use()` were ready.
 - **B16** The wheel lets go of the mouse itself; the browser reports it a moment later, and if the wheel is closed by then `src/ui/index.ts` takes it for the player's Esc and pauses to the map. Nothing took the mouse back. Fix: `Modal.ts`, `ui/index.ts`, `Input.capture()`.
 - **B13** `Outcomes.ts`: the hospital card gets a Retry, the release card was passed `null`. `img/B13_custody_no_retry.jpg`, `img/B13_after_arrest_map.jpg`.
