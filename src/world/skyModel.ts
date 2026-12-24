@@ -82,7 +82,7 @@ export function clearSkyFill(el: number): { rgb: [number, number, number]; level
     // the light as it was (colour x intensity), and the colour as it should be
     const was = lum(mix(base, [0.22, 0.3, 0.55], late * 0.85)) * (1.5 * day + 0.9 * night + 0.2 + 1.1 * late + 1.4 * golden * day), c = mix(base, [0.22, 0.3, 0.55], hue * 0.85); return { c, y: lum(c), was };
   };
-  const o = old(el), top = 7, end = -8; let E = o.was;
-  if (el < top && el > end) { const t = (top - el) / (top - end); E = Math.exp(Math.log(old(top).was) * (1 - t) + Math.log(old(end).was) * t); } // an even fall in stops from late sun to the end of blue hour
+  const o = old(el), top = 7, end = -11; let E = o.was;
+  if (el < top && el > end) { const t = (top - el) / (top - end); E = Math.exp(Math.log(old(top).was) * (1 - t) + Math.log(old(end).was) * t); } // an even fall in stops from late sun to full night: ending it at blue hour's level (-8) kept walls as bright at 21:00 as at 20:28, the exposure opening as fast (weather, 2026-12-24)
   return { rgb: o.c as [number, number, number], level: E / o.y };
 }

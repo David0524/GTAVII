@@ -106,7 +106,7 @@ export class BakedLight {
   /** how much of the night sky fill goes everywhere (0.55 until the lamps came down from 520 to 170: brick fell to 4/255) */
   nightDim = 0;
   /** how much of the night sky fill is gone by 60 m up: the glow over the city comes from its streets (oversight, m3a/m3b) */
-  nightFade = 0.5; // (0.9 left a tenth of the city's sky glow: the park's lawns were at 0)  only once the sky itself is dark, sun 6 to 11 deg down: with the lamps' switch-on it blacked out tower tops under a bright 20:40 sky
+  nightFade = 0.5; // (0.9 left a tenth of the city's sky glow: the park's lawns were at 0)  only as the sky itself goes dark, sun 2 to 11 deg down: with the lamps' switch-on it blacked out tower tops under a bright 20:40 sky
 
   /** share of the direct sun a passing cloud takes from the block, 0..1 (weather's blockShade). The baked light dims by the sun's average share
    *  of it, one uniform: a cloud never starts a remix (oversight 2026-12-24) */
@@ -213,7 +213,7 @@ export class BakedLight {
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
-    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-6 - A.state.sunElevation) / 5), shops: this.shopGain * A.state.lightsOn };
+    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-2 - A.state.sunElevation) / 9), shops: this.shopGain * A.state.lightsOn };
   }
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
