@@ -31,6 +31,10 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   // streets' two places for the same worn asphalt in sun: up Fifth from the driver's seat (inside the baked block), Broadway above W 27th (outside it)
   fifth: { at: [-16, 1.25, 12], to: [-18.5, 0.6, -40] },
   bway: { at: [-123.6, 1.7, -361.5], to: [-130, 0.6, -383] },
+  // streets: W 33rd beside the Garden, a street again as in 1974, and the flower market on W 28th (4:00 to 9:30)
+  w33: { at: [-770, 1.7, -831.3], to: [-800, 2.2, -815] },
+  w33drive: { at: [-640, 1.5, -826], to: [-700, 1.6, -824] },
+  market: { at: [-556, 1.65, -436.2], to: [-546, 0.6, -439.6] },
   // story rooms (interiors 2): the whole camera as given, x, y, z, yaw, pitch; the player stands there too, or the rooms stay empty
   corwin: { at: [0, 0, 0], to: [0, 0, 1], cam: [-280.24, 2.47, -676.59, 4, -5] },
   loft: { at: [0, 0, 0], to: [0, 0, 1], cam: [-764.58, 30.97, -1138.71, 180, -8] },
@@ -40,7 +44,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
 };
-const STATES: Record<string, [string, string]> = { noon: ['13:00', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
+const STATES: Record<string, [string, string]> = { morning: ['08:00', 'clear'], noon: ['13:00', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
 const [W, H] = (opt.size ?? '960x540').split('x').map(Number);
