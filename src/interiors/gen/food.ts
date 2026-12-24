@@ -27,6 +27,31 @@ export function wallFrame(s: ShopShell, side: Side, along: number, depth: number
 }
 
 /** Counter run along a side wall: back bar against the wall, staff aisle, counter, stools. */
+/** The back counter is a row of cooler and cupboard doors, not a slab: panels with a gasket line, hinges and latches, louvers over the
+ *  compressor, and on a diner's top the stacks a lunch rush uses. Placed by position alone, so no later roll of the room changes. */
+function backDoors(c: GenCtx, f: Frame, len: number, kind: 'diner' | 'bar' | 'deli') {
+  const { k } = c, bar = kind === 'bar', n = Math.max(1, Math.round((len - 0.1) / (bar ? 0.62 : 0.7))), w = (len - 0.1) / n, h1 = 0.84, h = (a: number) => { const v = Math.sin(a * 127.1 + f.x * 17.3 + f.z * 7.7) * 43758.5453; return v - Math.floor(v); };
+  const PAN = bar ? tint(M.woodDark, '#4a2e1c') : tint(M.steel, '#a2a39c'), GAP = tint(M.black, '#141312'), LATCH = bar ? tint(M.chrome, '#a8864a') : tint(M.chrome, '#b4b0a6');
+  for (let q = 0; q < n; q++) {
+    const x0 = 0.05 + q * w, x1 = x0 + w, m = (x0 + x1) / 2, v = h(q);
+    P.pbox(k, f, x0 + 0.004, 0.14, -0.003, x1 - 0.004, h1 + 0.012, 0, GAP, { occlude: false });
+    if (v < 0.16) { P.pbox(k, f, x0 + 0.012, 0.15, -0.016, x1 - 0.012, h1, -0.003, PAN, { occlude: false }); for (let u = 0; u < 9; u++) P.pbox(k, f, x0 + 0.07, 0.24 + u * 0.05, -0.022, x1 - 0.07, 0.262 + u * 0.05, -0.016, GAP, { occlude: false }); continue; }   // the compressor behind louvers
+    if (v > 0.8 && !bar) { for (let u = 0; u < 3; u++) { const y0 = 0.15 + u * 0.233; P.pbox(k, f, x0 + 0.012, y0, -0.018, x1 - 0.012, y0 + 0.222, -0.003, PAN, { occlude: false }); P.pbox(k, f, m - 0.07, y0 + 0.15, -0.04, m + 0.07, y0 + 0.166, -0.018, LATCH, { occlude: false }); } continue; }   // drawers
+    P.pbox(k, f, x0 + 0.012, 0.15, -0.02, x1 - 0.012, h1, -0.003, PAN, { occlude: false });
+    if (bar) { const e = 0.07; for (const [a, b, y0, y1] of [[x0 + 0.012, x1 - 0.012, 0.15, 0.15 + e], [x0 + 0.012, x1 - 0.012, h1 - e, h1], [x0 + 0.012, x0 + 0.012 + e, 0.15 + e, h1 - e], [x1 - 0.012 - e, x1 - 0.012, 0.15 + e, h1 - e]]) P.pbox(k, f, a, y0, -0.03, b, y1, -0.02, PAN, { occlude: false }); }   // a framed wooden cooler door
+    const hx = q % 2 ? x0 + 0.05 : x1 - 0.05, gx = q % 2 ? x1 - 0.03 : x0 + 0.03;
+    P.pbox(k, f, hx - 0.014, 0.56, -0.052, hx + 0.014, 0.7, -0.03, LATCH, { occlude: false }); P.pbox(k, f, hx - 0.02, 0.6, -0.034, hx + 0.02, 0.66, -0.02, LATCH, { occlude: false });
+    for (const y of [0.24, 0.72]) P.pbox(k, f, gx - 0.02, y, -0.034, gx + 0.02, y + 0.05, -0.02, LATCH, { occlude: false });
+  }
+  if (kind !== 'diner') return;
+  // on the front edge of the top, clear of the machines behind: plates in stacks, bowls, glasses upside down on a towel
+  for (let x = 0.4, q = 0; x < len - 0.4; x += 0.55 + h(q + 40) * 0.5, q++) {
+    const [wx, wz] = P.toWorld(f, x, 0.045), v = h(q + 70), PL = tint(M.porcelain, q % 3 ? '#e6e0d0' : '#d8dcd2');
+    if (v < 0.4) { const N = 5 + Math.floor(v * 25); for (let u = 0; u < N; u++) k.cyl(wx, 0.92 + u * 0.011, wz, 0.062, 0.006, PL, 14, { r1: 0.082 }); }
+    else if (v < 0.7) for (let u = 0; u < 4; u++) { const [gx, gz] = P.toWorld(f, x + (u % 4) * 0.075, 0.04); k.cyl(gx, 0.922, gz, 0.033, 0.11, tint(M.glass, '#dfe8e4'), 10, { glass: true, r1: 0.027 }); }
+    else if (v < 0.85) for (let u = 0; u < 4; u++) k.cyl(wx, 0.92 + u * 0.024, wz, 0.036, 0.045, PL, 14, { r1: 0.062, top: false });
+  }
+}
 function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, zEnd: number, o: { seat: typeof M.vinylRed; top: typeof M.formicaCream; front: typeof M.formicaRed; backBar: 'diner' | 'bar' | 'deli'; aisle?: number }) {
   const { k, r } = c;
   { const wx = side === 'x1' ? s.x1 : s.x0, reach = (o.backBar === 'bar' ? 0.5 : 0.62) + (o.aisle ?? 0.85) + 0.62 + 0.25; if (inDoorPath(s, wx, wx + (side === 'x1' ? -reach : reach))) zStart = Math.max(zStart, doorPath(s).z); }   // the run starts behind the door's path
@@ -36,6 +61,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   // back bar / back counter against the wall
   const bf = wallFrame(s, side, along0, backD);
   P.counter(k, bf, len, { h: 0.92, d: backD, top: o.backBar === 'bar' ? M.woodDark : M.steel, front: o.backBar === 'bar' ? M.woodDark : M.steel, kick: M.black, overhang: 0.02 });
+  if (!k.low) backDoors(c, bf, len, o.backBar);
   // the customer counter: front faces the room (frame z into the wall => front at frame z = 0 faces room)
   const cf = wallFrame(s, side, along0, backD + aisle + 0.62);
   const isBar = o.backBar === 'bar';
@@ -201,7 +227,7 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   // cups and saucers, a plate with a fork, ashtrays: at about half the stools, set back from the edge
   for (let z = zStart + 0.45, i = 0; z < zEnd - 0.3; z += 0.6, i++) {
     const q = h(i, 2), px = cfx - sx * 0.12;
-    if (q < 0.45) { k.cyl(px, topY, z, 0.075, 0.008, CUP, 12); k.cyl(px, topY + 0.008, z, 0.042, 0.075, CUP, 10, { r1: 0.036, top: false }); k.cyl(px, topY + 0.07, z, 0.036, 0.004, tint(M.paper, '#3a2214'), 10); }   // coffee
+    if (q < 0.45) { k.cyl(px, topY, z, 0.075, 0.008, CUP, 20); k.cyl(px, topY + 0.008, z, 0.042, 0.075, CUP, 18, { r1: 0.036, top: false }); k.cyl(px, topY + 0.066, z, 0.0345, 0.004, tint(M.paper, "#3a2214"), 16); }   // coffee
     else if (q < 0.6 && !k.low) { k.cyl(px - sx * 0.05, topY, z, 0.11, 0.012, CUP, 14); k.box(px - sx * 0.08 - 0.008, topY + 0.012, z - 0.09, px - sx * 0.08 + 0.008, topY + 0.016, z + 0.06, CHROME, { occlude: false }); }   // a plate, a fork
     else if (q < 0.72) k.cyl(px, topY, z, 0.055, 0.02, tint(M.glass, '#5a4a3a'), 10, { glass: true });   // glass ashtray
   }
