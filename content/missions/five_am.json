@@ -88,7 +88,8 @@
         "at": "W 32nd St & 6th Ave"
       },
       "hint": "28th runs east, Sixth runs uptown.",
-      "place": "here"
+      "to": "W 38th St & 6th Ave",
+      "radius": 20
     },
     {
       "id": "o2d",
@@ -107,7 +108,7 @@
       "enemyWeapons": [
         "item.tire_iron"
       ],
-      "place": "here"
+      "place": "W 38th St & 6th Ave"
     },
     {
       "id": "o3",
