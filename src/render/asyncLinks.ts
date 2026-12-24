@@ -27,7 +27,7 @@ export interface AsyncLinks {
   pending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
-  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
+  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
 type Pl = { usedTimes?: number };
@@ -43,9 +43,9 @@ const STALE_MS = 15_000;
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0 };
+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
   const inFlight = new Map<Promise<unknown>, number>();
-  type Entry = { ro: unknown; pl: Pl | undefined };
+  type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
   const queue: Entry[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
   const count = () => (stats.pending = inFlight.size + queue.length);
@@ -79,6 +79,20 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     if (stats.errors.length < 10) stats.errors.push(rec);
     if (stats.errors.length <= 5) console.warn('[asyncLinks] link threw', rec, e);
   };
+  // WebGPU refuses an invalid pipeline without throwing. three then never submits it (it checks the error flag, or finds no
+  // pipeline), so the object is left out of the frame; name it here, or it is simply missing (oversight 23 Dec)
+  const refused = (ro: unknown, pl: Pl | undefined) => {
+    if (pl && (backend.get?.(pl) as { error?: boolean } | undefined)?.error) fail(ro, new Error('the graphics device refused the pipeline; the object is not drawn'));
+  };
+  // The bind group layouts are kept from when the link was queued. If the object that queued it is disposed meanwhile
+  // three drops them with its bindings, but another object can share the pipeline and waits on this link: bloom and
+  // halation build the same blur shaders, and after a rebuild of the post graph the link threw "layoutGPU" on the dead
+  // one and neither drew. Layouts are cached by three and never destroyed, so putting them back is safe
+  const layoutsOf = (ro: unknown): [object, unknown][] => {
+    if (!backend.isWebGPUBackend || !backend.get) return [];
+    const bgs = (ro as { getBindings?(): object[] }).getBindings?.() ?? [];
+    return bgs.map((bg): [object, unknown] => [bg, (backend.get!(bg) as { layout?: unknown }).layout]).filter((l) => l[1]);
+  };
   // the pipeline is captured when queued and that one is linked (WS9 2026-12-17 repro: 42 links threw "attachShader:
   // parameter 2 is not of type 'WebGLShader'"). Between queueing and issue the render object can move to another
   // pipeline (material or node change) or be disposed: three then releases the old pipeline and, once unused, deletes
@@ -97,15 +111,18 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     }
     const cur = r.pipeline;
     if (pl && cur !== pl) r.pipeline = pl;
+    for (const [bg, layout] of e.layouts) { const d = backend.get!(bg) as { layout?: unknown }; if (!d.layout) d.layout = layout; }
     try { link(ro); } finally { if (pl && cur !== pl) r.pipeline = cur; }
   };
   const link = (ro: unknown) => {
+    const nm = ro as { material?: THREE.Material; object?: THREE.Object3D };
+    stats.recent.push([Math.round(performance.now()), `${nm.material ? nm.material.name || nm.material.type : '?'} @ ${nm.object?.name || nm.object?.parent?.name || '?'}`]); if (stats.recent.length > 32) stats.recent.shift();
     if (parallel()) {
-      const ps: Promise<unknown>[] = [];
+      const ps: Promise<unknown>[] = [], pl = (ro as { pipeline?: Pl }).pipeline;
       try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }
       for (const p of ps) {
         stats.started++; inFlight.set(p, performance.now());
-        p.then(() => undefined, () => undefined).then(() => { stats.done++; inFlight.delete(p); count(); });
+        p.then(() => undefined, () => undefined).then(() => { refused(ro, pl); stats.done++; inFlight.delete(p); count(); });
       }
     } else {
       const t0 = performance.now();
@@ -133,6 +150,8 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   const rank = (ro: unknown) => {
     const o = (ro as { object?: THREE.Object3D & { geometry?: THREE.BufferGeometry } }).object;
     if (!o) return 1e12;
+    // the full-screen passes before everything: without the last of them there is no picture at all (black for 50 frames behind 77 other links)
+    if ((o as { isQuadMesh?: boolean }).isQuadMesh) return -1e12;
     const pr = priority(o);
     if (pr > 0) return -1e6 * pr;
     if (o.frustumCulled === false) return -1;
@@ -164,8 +183,12 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   }
 
   backend.createRenderPipeline = function (ro, promises) {
-    if (promises !== null || depth === 0 || draining) return orig.call(this, ro, promises);
-    queue.push({ ro, pl: (ro as { pipeline?: Pl }).pipeline }); stats.queued++; count();
+    if (promises !== null || depth === 0 || draining) {
+      const r = orig.call(this, ro, promises), pl = (ro as { pipeline?: Pl }).pipeline;
+      if (promises === null && backend.isWebGPUBackend) setTimeout(() => refused(ro, pl), 3000); // the verdict comes later
+      return r;
+    }
+    queue.push({ ro, pl: (ro as { pipeline?: Pl }).pipeline, layouts: layoutsOf(ro) }); stats.queued++; count();
     // per-material tally of queued links (PERF: which classes reach the queue, to trim the warm list)
     const m = (ro as { material?: THREE.Material }).material, k = m ? m.name || m.type : '?'; stats.byMaterial[k] = (stats.byMaterial[k] ?? 0) + 1;
     if (priority((ro as { object?: THREE.Object3D }).object ?? null) > 0) stats.prioritised++;

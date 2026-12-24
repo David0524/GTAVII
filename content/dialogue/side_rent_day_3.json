@@ -1,0 +1,75 @@
+{
+  "id": "dlg.side_rent_day_3",
+  "context": "Across the sidewalk from the Corwin (Nick). A resident on a folding chair.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.nick_varelas",
+      "emotion": "inner",
+      "text": "The Corwin. Eleven floors. It pays me every month, and I've never been inside.",
+      "requires": {
+        "none": [
+          "flag.corwin_sold_on",
+          "flag.corwin_kept",
+          "flag.corwin_to_council"
+        ]
+      },
+      "if": "!flag.corwin_sold_on && !flag.corwin_kept && !flag.corwin_to_council"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "friendly",
+      "text": "You lost, mister? You look like a man who needs a room.",
+      "requires": {
+        "none": [
+          "flag.corwin_sold_on",
+          "flag.corwin_kept",
+          "flag.corwin_to_council"
+        ]
+      },
+      "if": "!flag.corwin_sold_on && !flag.corwin_kept && !flag.corwin_to_council"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.nick_varelas",
+      "emotion": "low",
+      "text": "No. Only looking.",
+      "requires": {
+        "none": [
+          "flag.corwin_sold_on",
+          "flag.corwin_kept",
+          "flag.corwin_to_council"
+        ]
+      },
+      "if": "!flag.corwin_sold_on && !flag.corwin_kept && !flag.corwin_to_council"
+    },
+    {
+      "id": "l4",
+      "speaker": "npc.sro_resident",
+      "emotion": "friendly",
+      "text": "Don't take one here. The landlord's a bum. Nobody's ever met him.",
+      "requires": {
+        "none": [
+          "flag.corwin_sold_on",
+          "flag.corwin_kept",
+          "flag.corwin_to_council"
+        ]
+      },
+      "if": "!flag.corwin_sold_on && !flag.corwin_kept && !flag.corwin_to_council"
+    },
+    {
+      "id": "l5",
+      "speaker": "npc.sro_resident",
+      "emotion": "dry",
+      "text": "You again. Go on in. Just don't sit in Mrs. Pruitt's chair.",
+      "requires": {
+        "any": [
+          "flag.corwin_sold_on",
+          "flag.corwin_kept",
+          "flag.corwin_to_council"
+        ]
+      }
+    }
+  ]
+}

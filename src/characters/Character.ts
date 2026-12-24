@@ -16,7 +16,7 @@ import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 import { outfitSlotColour, outfitSlotPattern, uniformKit } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
-import { fitGarmentSteps, garmentMeshSteps, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
+import { acquireKit, ensureKits, fitGarmentSteps, garmentMeshSteps, readyGarment, releaseKit, requestKit, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './heads/scalpHair';
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
@@ -27,7 +27,7 @@ import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
-import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
+import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
@@ -82,6 +82,7 @@ export const FOOT_IK_MAX_STEP = 0.45;
 const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.includes('hairout=') ? +new URLSearchParams(location.search).get('hairout')! : 3) / 1000;
 /** our neck's reach above a baked (ICT) head's seam ring, tucked under its neck (m; ?ictband= mm) */
 const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : 22) / 1000;
+const OLD_MARKS = typeof location !== 'undefined' && location.search.includes('oldmarks');
 export class Character {
   readonly object = new THREE.Group();
   readonly desc: CharacterDesc;
@@ -134,7 +135,7 @@ export class Character {
     if (typeof location !== 'undefined' && location.search.includes('nohat')) this.outfit = { ...this.outfit, hat: null }; // (debug: hair under hats)
     if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR HAIRDBG', desc.archetype, JSON.stringify(this.appearance.hair));
     // generated uniforms close up (LOD 0-1) wear their modelled kit where one exists and is loaded (not on Low): wardrobe/kits.ts
-    if (!opts.build?.outfit && this.outfit.uniform && this.outfit.modelled === undefined && this.lod <= 1) { const k = uniformKit(this.outfit, this.appearance.sex); if (k && readyGarment(k.id)) this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } }; }
+    if (!opts.build?.outfit && this.outfit.uniform && this.outfit.modelled === undefined && this.lod <= 1) { const k = uniformKit(this.outfit, this.appearance.sex); this.uniformWant = k && !requestKit(k.id) ? k : null; if (k && readyGarment(k.id)) this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } }; }
     // evaluation: a substituted Rocketbox head sets the body's skin tone to match its texture
     const toneOv = desc.overrides?.skinTone as string | undefined;
     if (toneOv) { const t = toneOv; const l = ['1', '3', '5'].map((i) => parseInt(t.slice(+i, +i + 2), 16) / 255); const lum = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; this.appearance = { ...this.appearance, skin: { ...this.appearance.skin, tone: t, melanin: Math.min(1, Math.max(0, 1 - lum * 1.6)) } }; }
@@ -155,6 +156,34 @@ export class Character {
   }
 
   private deferred: Generator<void> | null = null;
+  /** kits load on demand (build/rbGarment.ts requestKit): a uniform kit asked for but not loaded yet, the kit this build
+   *  draws (held against the pool's eviction) and the one a build went without (rebuilt with it once it lands) */
+  private uniformWant: ReturnType<typeof uniformKit> | null = null;
+  private kitHeld: string | null = null;
+  private kitWait: string | null = null;
+  private disposed = false;
+  private staging = false;
+  /** the kits this character's outfit wants (spawnAsync loads them before the build) */
+  wantedKits(): string[] { return [this.outfit.modelled?.id, this.uniformWant?.id].filter((x): x is string => !!x); }
+  /** takes up a uniform kit that has loaded since the constructor; true if the outfit changed */
+  adoptKits(): boolean {
+    const k = this.uniformWant;
+    if (!k || !readyGarment(k.id) || this.outfit.modelled !== undefined) return false;
+    this.uniformWant = null; this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } };
+    return true;
+  }
+  /** a build drew our pieces for want of a kit: rebuild with it when it lands (if this outfit still wants it) */
+  private waitForKit(id: string) {
+    if (this.kitWait === id) return;
+    this.kitWait = id;
+    void ensureKits([id]).then(() => {
+      if (this.disposed || this.kitWait !== id || this.deferredPending || this.staging) { if (this.kitWait === id) this.kitWait = null; return; }
+      this.kitWait = null;
+      const adopted = this.adoptKits();
+      if (!readyGarment(id) || (!adopted && this.outfit.modelled?.id !== id)) return;
+      this.build(); this.applyHands();
+    });
+  }
   private deferredPending = false;
   private deferredPrebuilt: Assembled | undefined;
   /** What the build worker needs to assemble this body exactly as build() would (final appearance and outfit after the
@@ -208,6 +237,8 @@ export class Character {
     // a MessageChannel post resumes ahead of timers and doesn't take the 4 ms nested-timer clamp.
     const SLICE_MS = 6, t0 = performance.now();
     let slice = t0, warned = false;
+    this.staging = true;
+    try {
     for (let t = performance.now(), r = step(); !r.done; t = performance.now(), r = step()) {
       stages.push(+(performance.now() - t).toFixed(1)); last = stageTag || last; tags.push(last);
       const now = performance.now();
@@ -216,6 +247,7 @@ export class Character {
       await yieldTask(); slice = performance.now();
       if (signal?.aborted) { this.dispose(); return false; }
     }
+    } finally { this.staging = false; }
     const ta = performance.now(); this.afterBuild(); stages.push(+(performance.now() - ta).toFixed(1));
     (this.stats as { stagesMs?: number[]; stagesTag?: string[] }).stagesMs = stages;
     (this.stats as { stagesTag?: string[] }).stagesTag = [...tags, 'afterBuild'];
@@ -389,6 +421,13 @@ export class Character {
     tag('garments');
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
     const ga = this.garmentAsset();
+    {
+      // hold the kit this build draws (the pool evicts only kits no build holds); a kit still loading: rebuilt when it lands
+      const own = ga && !this.desc.overrides?.rbGarment ? ga.meta.id : null;
+      if (own !== this.kitHeld) { if (own) acquireKit(own); if (this.kitHeld) releaseKit(this.kitHeld); this.kitHeld = own; }
+      const want = this.desc.overrides?.rbGarment === undefined ? this.outfit.modelled?.id ?? this.uniformWant?.id : undefined;
+      if (want && !ga) this.waitForKit(want);
+    }
     if (ga && this.asm.fitBody) {
       tag('kit fit');
       const fb = this.asm.fitBody, fit = yield* fitGarmentSteps(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
@@ -438,6 +477,21 @@ export class Character {
 
   /** Engine controller input. heading: yaw about +Y (radians); the rest pose faces +Z. */
   setLocomotion(s: LocoInput) { this.loco = s; }
+  private markV: [number, number, number] = [0, 0, 0]; private markP: THREE.Vector3 | null = null;
+  /** An actor carried along marks (cutscenes: the root is placed each frame, velocity 0, a walk clip looping) walks at the
+   * speed it really moves: its steps cover the ground, start and stop with it, and it has the gameplay walk. Played as a
+   * clip the feet skated and it kept marching in place on its last mark. ?oldmarks */
+  private markVelocity(dt: number): [number, number, number] {
+    const l = this.loco.velocity, full = this.animator.playing('full'), p = this.object.position;
+    if (OLD_MARKS || !full || !GAIT_CLIP.test(full) || l[0] || l[1] || l[2]) { this.animator.marks = false; this.markP = null; return l; }
+    if (!this.markP) { this.markP = p.clone(); this.markV[0] = this.markV[2] = 0; return this.markV; }
+    const dx = p.x - this.markP.x, dz = p.z - this.markP.z; this.markP.copy(p);
+    if (dt <= 0) return this.markV;
+    const v = Math.sqrt(dx * dx + dz * dz) / dt, cut = v > 9; // faster than a sprint: a cut to another mark
+    this.markV[0] = cut ? 0 : dx / dt; this.markV[2] = cut ? 0 : dz / dt;
+    if (!cut && v > 0.05) this.animator.marks = true; // (a walk clip on a root that never moved, a viewer's treadmill, plays as is)
+    return this.markV;
+  }
 
   // --- firearms (weaponRig.ts) ------------------------------------------------------------------
   private wrig: WeaponRig | null = null;
@@ -715,7 +769,7 @@ export class Character {
     const o = this.desc.overrides?.rbGarment;
     if (o === false) return undefined;
     if (o) return o as GarmentAsset;
-    return this.outfit.modelled ? readyGarment(this.outfit.modelled.id) : undefined;
+    return this.outfit.modelled ? requestKit(this.outfit.modelled.id) : undefined;
   }
 
   /** desc.overrides: shallow per-slot outfit overrides; they survive wardrobe changes */
@@ -750,7 +804,7 @@ export class Character {
 
   update(dt: number) {
     const t0 = performance.now();
-    dt = Math.min(dt, 0.1);
+    const rawDt = dt; dt = Math.min(dt, 0.1);
     if (this.ride) {
       this.animator.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: this.yaw, mode: 'walk' }, dt);
     } else if (this.seat) {
@@ -770,7 +824,7 @@ export class Character {
       this.object.rotation.set(0, this.yaw, 0);
       // low cover: crouched behind it until aiming (then up over it)
       const mode = this.wrig?.wantsCrouch() ? 'crouch' as const : this.wrig?.cover?.height === 'low' && this.loco.mode === 'crouch' && this.wrig.state === 'drawn' && this.animator.gun.aim ? 'walk' as const : this.loco.mode;
-      this.animator.setLocomotion({ ...this.loco, mode, heading: this.yaw }, dt);
+      this.animator.setLocomotion({ ...this.loco, velocity: this.markVelocity(rawDt), mode, heading: this.yaw }, dt);
     }
     // steps (kerbs, stoops, stairs): the controller snaps the capsule up or down up to 0.4 m in
     // one frame. Keep the body where it was and let a critically damped spring (about 0.25 s)
@@ -919,6 +973,8 @@ export class Character {
   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }
 
   dispose() {
+    this.disposed = true;
+    if (this.kitHeld) { releaseKit(this.kitHeld); this.kitHeld = null; }
     releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
     for (const m of this.meshes) releaseMesh(m);

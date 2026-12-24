@@ -188,7 +188,7 @@ export function genFeldLoft(c: GenCtx) {
   // ---------------------------------------------------------------- the ninth floor
   const y0 = f * L.fh, H = L.fh - 0.25;
   const rc = fitRect(c.ring, [x0, WALL_T, X1, zl], [x0 - 8.8, WALL_T, X1, zl], [], 0.3), a = Math.min(x0, rc[0] < X1 ? rc[0] : x0), W = X1 - a;
-  const loft = k.cell('feld_loft', [a, y0, WALL_T, X1, y0 + H, zl], f); k.unitOf(loft, 'interior.feld_loft'); k.fillOf(loft, 0.55); k.use(loft);
+  const loft = k.cell('feld_loft', [a, y0, WALL_T, X1, y0 + H, zl], f); k.unitOf(loft, 'interior.feld_loft'); k.fillOf(loft, 0.55, 3).lampDayOf(loft, 0.8); k.use(loft);
   const [wy0, wy1] = floorWindowY(c, f), sill = Math.max(y0 + 0.75, wy0), head = Math.min(y0 + H - 0.25, wy1);
   const wins = bayWindowSpans(c, a, X1), wo: Opening[] = wins.map(([s, e]) => ({ s0: s - a, s1: e - a, y0: sill, y1: head, depth: 0.3 }));
   k.box(a, y0 - 0.25, WALL_T, X1, y0, zl, M.concrete, { collide: true, faces: 0b000100 });
@@ -232,7 +232,7 @@ export function genFeldLoft(c: GenCtx) {
     D.steamPress(k, { x: a + 4.6, z: zl - 1.15, yaw: 0 }); D.steamPress(k, { x: a + 6.3, z: zl - 1.15, yaw: 0 });
     P.shelves(k, { x: a + 7.4, z: zl - 0.32, yaw: 0 }, 2.4, { h: 1.9, d: 0.55, levels: 3, goods: 'folded' }); D.fabricBolts(k, { x: a + 7.4, z: zl - 0.4, yaw: 0 }, 2.3, 1.95);
     racks(k, a + 10.2, zl - 1.0, 0, 2); D.boltCart(k, { x: a + 5.7, z: zl - 3.0, yaw: 0.2 });
-    D.timeClock(k, { x: X1 - 0.02, z: zl - 1.1, yaw: Math.PI / 2 }); D.timeCardRack(k, { x: X1 - 0.02, z: zl - 1.8, yaw: Math.PI / 2 }); D.fireBuckets(k, { x: X1 - 0.02, z: zl - 3.6, yaw: Math.PI / 2 }, 3);
+    D.timeClock(k, { x: X1 - 0.02, z: zl - 1.1, yaw: Math.PI / 2 }, false); D.timeCardRack(k, { x: X1 - 0.02, z: zl - 1.8, yaw: Math.PI / 2 }); D.fireBuckets(k, { x: X1 - 0.02, z: zl - 3.6, yaw: Math.PI / 2 }, 3);
     G.wallPayphone(k, { x: X1 - 0.02, z: zl - 2.8, yaw: Math.PI / 2 }, 'the loft payphone');
     for (const [x, z, y] of [[a + 5.75, WALL_T + 1.0, 0.6], [X1 - 0.6, WALL_T + 0.7, -0.5]]) { k.cyl(x, 0, z, 0.2, 0.03, IRON, 12); k.tube([x, 0.03, z], [x, 1.35, z], 0.014, M.chrome, 6); G.bb(k, { x, z, yaw: y }, -0.06, 1.3, -0.02, 0.06, 1.44, 0.16, IRON, 0.03); k.tube([x + Math.sin(y) * -0.02, 1.37, z + 0.0], [x + Math.sin(y) * -0.1, 1.37, z - Math.cos(y) * -0.1], 0.22, tint(M.steel, '#5c605c'), k.low ? 8 : 16); }   // pedestal fans
   });

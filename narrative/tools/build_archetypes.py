@@ -27,7 +27,7 @@ a("npc.strip_worker", "loiterer", ["#8B0000", "#F5DEB3", "#000000", "#FF69B4"], 
   note="Adults only. Background mix must vary (N2 critique). Camera rule: never leering.")
 a("npc.club_waitress", "commuter", ["#FFFFFF", "#4682B4", "#000000"], "Diner waitress uniform under a light coat after shift.", ["handbag"],
   s(("06:00", "15:00", "8th Ave diners", "work")), 0.1, 0.05, "barks.service", note="A club member (Walk Her Home); not a sex worker.")
-a("npc.club_newcomer", "walker", ["#FFE4E1", "#696969"], "A young woman (adult) in a cheap summer dress, one suitcase.", ["suitcase"],
+a("npc.club_newcomer", "walker", ["#FFE4E1", "#696969"], "A woman in her late twenties in a cheap summer dress, one suitcase.", ["suitcase"],
   s(("18:00", "02:00", "8th Ave & W 41st St (bus terminal)", "loiter")), 0.0, 0.02, "barks.strip", scripted=True,
   note="New arrival the club looks after (Walk Her Home). Adult; written as protected, not prey.")
 a("npc.beat_cop", "beat_cop", ["#1C2541", "#FFFFFF", "#000000"], "NYPD-style summer patrol uniform, short sleeves, eight-point cap, nightstick, whistle (generic insignia, no real patches).",
@@ -49,7 +49,7 @@ a("npc.arcade_patron", "loiterer", ["#2F2F2F", "#FF8C00"], "Young men in T-shirt
   s(("12:00", "03:00", "Arcades on 42nd St and 8th Ave", "loiter")), 0.3, 0.4, "barks.deuce")
 a("npc.hotel_bar_regular", "loiterer", ["#800000", "#F5F5DC"], "Business shirts gone limp; a few women in going-out dresses.", ["highball glass"],
   s(("17:00", "02:00", "Hotel bars (the Arden, the Pennsylvania)", "drink")), 0.1, 0.3, "barks.deuce")
-a("npc.bus_terminal_crowd", "commuter", ["#696969", "#F5DEB3", "#1E90FF"], "Travellers with suitcases, soldiers, families from out of town.", ["suitcase", "duffel"],
+a("npc.bus_terminal_crowd", "commuter", ["#696969", "#F5DEB3", "#1E90FF"], "Travellers with suitcases, soldiers, couples from out of town.", ["suitcase", "duffel"],
   s(("00:00", "24:00", "8th Ave & W 40th–42nd St", "commute")), 0.5, 0.3, "barks.commuter")
 a("npc.evening_commuter", "commuter", ["#2F4F4F", "#C0C0C0"], "Office clothes, jacket over the shoulder, folded paper.", ["newspaper", "briefcase"],
   s(("16:30", "20:00", "Broadway, 7th Ave, Penn Station approaches", "commute")), 0.5, 0.2, "barks.commuter")
@@ -160,7 +160,7 @@ a("npc.hk_tenant", "loiterer", ["#556B2F", "#F5F5DC", "#4682B4"], "Hell's Kitche
   ["folding chair", "beer in a paper bag", "transistor radio"], [{"from": "08:00", "to": "23:30", "area": k, "activity": "socialize", "where": "Hell's Kitchen stoops, W 35th–44th west of 8th Ave"} for k in HK], 0.6, 0.35, "barks.hells_kitchen")
 a("npc.hk_market", "walker", ["#FFFFFF", "#8B0000", "#DAA520"], "Ninth Avenue market people: butchers in bloody whites, Italian and Greek grocers in aprons, women with string bags and a list, a pushcart man with a scale.",
   ["string bag", "butcher-paper parcel", "hand scale"], [{"from": "07:00", "to": "19:00", "area": k, "activity": "shop", "where": "9th Ave food shops, W 37th–42nd"} for k in HK], 0.6, 0.05, "barks.hells_kitchen")
-a("npc.chelsea_resident", "walker", ["#8B4513", "#F5F5DC", "#2F4F4F"], "Chelsea adults on the side streets: retired merchant seamen, a schoolteacher with a stack of papers, Puerto Rican families from the Ninth Ave projects, a painter with turpentine on his cuffs.",
+a("npc.chelsea_resident", "walker", ["#8B4513", "#F5F5DC", "#2F4F4F"], "Chelsea adults on the side streets: retired merchant seamen, a schoolteacher with a stack of papers, Puerto Rican neighbors from the Ninth Ave projects, a painter with turpentine on his cuffs.",
   ["grocery bag", "folded newspaper", "canvas tote"], s(("08:00", "22:30", "Chelsea", "errand")), 0.5, 0.2, "barks.chelsea", note="where: W 22nd–29th, 7th–9th Aves (brownstones, London Terrace, the projects)")
 a("npc.chelsea_stoop", "loiterer", ["#696969", "#FFF8DC", "#800000"], "Chelsea stoop and window regulars: an old woman on a cushion at the sill, two retired printers on a stoop with a checkerboard, a man waxing a '61 sedan at the curb.",
   ["cushion", "checkerboard", "chamois"], s(("09:00", "21:00", "Chelsea", "socialize")), 0.3, 0.15, "barks.chelsea", note="where: Chelsea side streets west of 8th Ave")

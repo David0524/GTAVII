@@ -1,0 +1,125 @@
+{
+ "target": [
+  -329,
+  -909.4
+ ],
+ "d0": 931.530907274096,
+ "trace": [
+  {
+   "g": 1,
+   "x": -602,
+   "z": -18,
+   "d": 932,
+   "sp": 0.8,
+   "spW": 0,
+   "body": 0.03,
+   "aim": [
+    -602,
+    -3
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 5,
+   "x": -600,
+   "z": 18,
+   "d": 967,
+   "sp": 14.1,
+   "spW": 14.1,
+   "body": 0.04,
+   "aim": [
+    -602,
+    33
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 9,
+   "x": -600,
+   "z": 56,
+   "d": 1003,
+   "sp": 6.8,
+   "spW": 6.8,
+   "body": 0.03,
+   "aim": [
+    -589,
+    54
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 14,
+   "x": -585,
+   "z": 81,
+   "d": 1023,
+   "sp": 7.8,
+   "spW": 7.8,
+   "body": 1.06,
+   "aim": [
+    -589,
+    64
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0,
+    "stage": "intact",
+    "eng": 1,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  }
+ ],
+ "impacts": [
+  {
+   "t": 1415.026700000001,
+   "dv": 2.95,
+   "dmg": 0.051,
+   "sev": 1,
+   "zone": "front",
+   "x": -581.12,
+   "z": 83.13,
+   "head": 1.07,
+   "px": -579.34,
+   "py": -2.62,
+   "pz": 85.23,
+   "nx": 0,
+   "nz": 1,
+   "otherShape": 6,
+   "otherName": null,
+   "otherCar": false
+  }
+ ]
+}

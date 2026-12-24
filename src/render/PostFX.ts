@@ -73,15 +73,18 @@ export class PostFX {
   private aoCtx: any = null;
   /** Ultra passes that are on (the bench turns them off one at a time to price them). */
   readonly ultraOn = { ao: true, traa: true };
-  constructor(renderer: THREE.WebGPURenderer, scene: THREE.Scene, private camera: THREE.Camera, q: QualitySettings, forceUltra = false) {
+  constructor(private renderer: THREE.WebGPURenderer, scene: THREE.Scene, private camera: THREE.Camera, q: QualitySettings, forceUltra = false) {
     this.post = new THREE.PostProcessing(renderer);
-    this.scenePass = pass(scene, camera);
     this.q = q;
     // Ultra is WebGPU-first (docs/plans/ultra_tier.md section 2); forceUltra (?ultrapost=1) builds it on WebGL2 for testing only
     this.ultra = q.name === 'ultra' && (forceUltra || !!(renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend?.isWebGPUBackend);
+    // Ultra's temporal AA replaces MSAA. It keeps last frame's depth by copying it, and WebGPU can't copy a 4-sample depth
+    // into its single-sample history: the copy failed every frame and the history test read nothing (oversight 23 Dec)
+    const ss = this.ultra ? { samples: 0 } : {};
+    this.scenePass = pass(scene, camera, ss);
     if (this.ultra) {
       // pre-pass: view normals + depth for GTAO (half resolution, temporally filtered under TRAA)
-      const pre = pass(scene, camera); pre.setMRT(mrt({ output: normalView }));
+      const pre = pass(scene, camera, ss); pre.setMRT(mrt({ output: normalView }));
       this.aoNode = ao(pre.getTextureNode('depth'), pre.getTextureNode(), camera);
       this.aoNode.resolutionScale = 0.5; this.aoNode.useTemporalFiltering = true;
       this.aoNode.radius.value = 0.6; this.aoNode.distanceExponent.value = 1.2; this.aoNode.thickness.value = 1.5; this.aoNode.samples.value = 12;
@@ -144,7 +147,8 @@ export class PostFX {
     if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
     if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
-    const ldr = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
+    let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
+    if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
 
     const grade = Fn(([c0]: any[]) => {
       let c: any = c0.rgb;
@@ -199,11 +203,21 @@ export class PostFX {
   private base = { bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
   private film = { ev: 0, evShown: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' as FilmGrade };
   private lastT = 0;
+  /** contrast (a power on the display value) and saturation after the tone curve: AgX alone reads flat */
+  private punch: { pow: number; sat: number } | null = null;
+  /** the time-of-day bases the film multipliers scale, and the tone curve (render/look.ts). Rebuilds the graph. */
+  setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null) {
+    this.punch = punch;
+    postUniforms.gradeAmount.value = b.grade; Object.assign(this.base, b); this.applyFilm();
+    this.renderer.toneMapping = tone;
+    this.build(this.glow.bloom, this.glow.halation);
+  }
   /** Cutscene film look. Multipliers scale the time-of-day defaults (1 = unchanged); exposureEV is eased over ~0.3 s.
    *  Not yet: DoF (dofFocusM, fStop, focalMm) and flare; weave and letterbox stay with UI (CSS). */
-  setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade }) {
+  setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade; /** the picture just cut: no easing, or every cut pumps */ cut?: boolean }) {
     const f = this.film;
     if (p.exposureEV !== undefined) f.ev = p.exposureEV;
+    if (p.cut) f.evShown = f.ev;
     if (p.bloom !== undefined) f.bloom = p.bloom;
     if (p.vignette !== undefined) f.vignette = p.vignette;
     if (p.halation !== undefined) f.halation = p.halation;

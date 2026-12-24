@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rig } from './harness';
+import { CALLBOX_USE_M } from '../index';
 
 /** Teddy fires on an empty street with one witness and one call box (as police.test.ts). */
 function shooting() {
@@ -18,7 +19,7 @@ test("witness marks for UI: the man heading for the box, and the box he's headin
   assert.ok(r.until(() => r.has('witness', 'heading'), 10) >= 0);
   const m = r.g.witnessMarks();
   assert.equal(m.length, 1);
-  assert.equal(m[0].state, 'heading'); assert.deepEqual([m[0].to!.kind, m[0].to!.x, m[0].to!.z], ['callbox', 40, -10]);
+  assert.equal(m[0].state, 'heading'); assert.deepEqual([m[0].to!.kind, m[0].to!.x, m[0].to!.z], ['callbox', 40, -10 + CALLBOX_USE_M], "the box's door, where he stands to call (exteriors' pedestal faces +z at yaw 0)");
   assert.ok(Number.isFinite(m[0].x) && Number.isFinite(m[0].z));
 });
 

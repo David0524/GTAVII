@@ -889,9 +889,9 @@ export class Kit {
    * Hinged door leaf. Hinge at (hx, y, hz); closed leaf runs along local direction `yaw` (0 = +x).
    * swing +1 opens toward the left of the leaf direction.
    */
-  door(id: string, hx: number, y: number, hz: number, w: number, h: number, yaw: number, swing: 1 | -1, o: { locked?: boolean; cellA?: number; cellB?: number; street?: boolean; glazed?: boolean; mat?: Mat; key?: string; hw?: { kick?: Mat; peep?: boolean; locks?: number } } = {}) {
+  door(id: string, hx: number, y: number, hz: number, w: number, h: number, yaw: number, swing: 1 | -1, o: { locked?: boolean; cellA?: number; cellB?: number; street?: boolean; glazed?: boolean; /** glazed nearly full height in a narrow metal frame: a kick plate at the foot, a push bar at 1 m, no knob (theaters, stations) */ push?: boolean; mat?: Mat; key?: string; hw?: { kick?: Mat; peep?: boolean; locks?: number } } = {}) {
     const mb = new MeshB(), mat = o.mat ?? M.woodDark, t = 0.045;
-    const glazed = o.glazed ?? false;
+    const glazed = o.glazed ?? false, gy = o.push ? 0.25 : h * 0.42, gs = o.push ? 0.065 : 0.1, gt = o.push ? 0.075 : 0.12;
     this.record('door', hx, y - this.oy, hz, hx + Math.cos(yaw) * w, y - this.oy + h, hz - Math.sin(yaw) * w);
     const panel = (x0: number, x1: number, y0: number, y1: number) => {
       // both faces + edges, leaf frame: x along leaf, y up, z thickness
@@ -899,7 +899,12 @@ export class Kit {
       mb.quad([x1, y0, -t], [x0 - x1, 0, 0], [0, y1 - y0, 0], [0, 0, -1], mat, 99, [x0, y0]);
     };
     if (glazed) {
-      panel(0, w, 0, h * 0.42); panel(0, w, h - 0.12, h); panel(0, 0.1, h * 0.42, h - 0.12); panel(w - 0.1, w, h * 0.42, h - 0.12);
+      panel(0, w, 0, gy); panel(0, w, h - gt, h); panel(0, gs, gy, h - gt); panel(w - gs, w, gy, h - gt);
+      if (o.push) for (const zs of [1, -1]) {   // the bar on its two brackets
+        const z = zs * (t + 0.05), n = this.low ? 5 : 8, Y = 1.0, R = 0.014, P = (a: number) => [Math.cos(a) * R, Math.sin(a) * R];
+        for (let q = 0; q < n; q++) { const [a0, b0] = P((q / n) * Math.PI * 2), [a1, b1] = P(((q + 1) / n) * Math.PI * 2), am = ((q + 0.5) / n) * Math.PI * 2; mb.quad([gs * 0.5, Y + a0, z + b0], [w - gs, 0, 0], [0, a1 - a0, b1 - b0], [0, Math.cos(am), Math.sin(am)], mat, 99); }
+        for (const x of [gs * 0.5 - 0.012, w - gs * 0.5 - 0.012]) mb.quad([zs > 0 ? x : x + 0.024, Y - 0.03, zs * (t + 0.052)], [zs * 0.024, 0, 0], [0, 0.06, 0], [0, 0, zs], mat, 99);
+      }
     } else {
       panel(0, w, 0, h);
       // raised panels: thin boxes on both faces
@@ -918,7 +923,7 @@ export class Kit {
     mb.quad([0, 0, -t], [0, 0, 2 * t], [0, h, 0], [-1, 0, 0], mat, 99); mb.quad([w, 0, t], [0, 0, -2 * t], [0, h, 0], [1, 0, 0], mat, 99);
     mb.quad([0, h, -t], [w, 0, 0], [0, 0, 2 * t], [0, 1, 0], mat, 99);
     // knob both sides
-    for (const zs of [1, -1]) { if (this.low) mb.quad([w - 0.12, 0.98, zs * (t + 0.04)], [0.05, 0, 0], [0, 0.05, 0], [0, 0, zs], M.chrome, 99); else { const br = tint(M.chrome, '#a08450'); mb.quad([w - 0.12, 0.86, zs * (t + 0.004)], [0.05, 0, 0], [0, 0.22, 0], [0, 0, zs], tint(br, '#7c6640'), 99); mb.lathe([w - 0.095, 1.005, zs * t], zs, [[0.017, 0.004], [0.011, 0.02], [0.013, 0.034], [0.026, 0.042], [0.029, 0.054], [0.022, 0.066], [0.002, 0.07]], br); } }
+    if (!o.push) for (const zs of [1, -1]) { if (this.low) mb.quad([w - 0.12, 0.98, zs * (t + 0.04)], [0.05, 0, 0], [0, 0.05, 0], [0, 0, zs], M.chrome, 99); else { const br = tint(M.chrome, '#a08450'); mb.quad([w - 0.12, 0.86, zs * (t + 0.004)], [0.05, 0, 0], [0, 0.22, 0], [0, 0, zs], tint(br, '#7c6640'), 99); mb.lathe([w - 0.095, 1.005, zs * t], zs, [[0.017, 0.004], [0.011, 0.02], [0.013, 0.034], [0.026, 0.042], [0.029, 0.054], [0.022, 0.066], [0.002, 0.07]], br); } }
     // apartment hardware (walk-up halls): a scuffed kick plate, a peephole, extra lock cylinders above the knob, both faces
     if (o.hw) for (const zs of [1, -1]) {
       if (o.hw.kick) mb.quad([zs > 0 ? 0.04 : w - 0.04, 0.02, zs * (t + 0.004)], [zs * (w - 0.08), 0, 0], [0, 0.24, 0], [0, 0, zs], o.hw.kick, 99);
@@ -928,7 +933,7 @@ export class Kit {
     const out = mb.finish();
     if (glazed) {
       const gb = new MeshB();
-      gb.quad([0.1, h * 0.42, 0], [w - 0.2, 0, 0], [0, h * 0.58 - 0.12, 0], [0, 0, 1], M.glass, 99);
+      gb.quad([gs, gy, 0], [w - 2 * gs, 0, 0], [0, h - gt - gy, 0], [0, 0, 1], M.glass, 99);
       // one pane only: the glass material is double-sided (a back-facing twin at the same depth speckled)
       // merge glass into door mesh with emissive=-1 tag (runtime renders door glass with the glass material)
       const g = gb.finish(); for (let k = 0; k < g.pat.length; k += 4) g.pat[k] = -1;

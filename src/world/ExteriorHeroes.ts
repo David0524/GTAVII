@@ -16,6 +16,8 @@ import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
 import { EXT_MATS, extAtlas } from './exteriors/materials';
 import { buildExtMaterial } from './exteriors/nodes';
 import type { Arrays, MatKey } from './exteriors/kit';
+import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
+import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
 import type { HeroJob, HeroResult } from './heroWorker';
 import { loadReport } from '../engine/debug/LoadReport';
@@ -32,7 +34,14 @@ export interface HeroHost {
   lampAt?: (normal: any) => any;
   parent: THREE.Object3D;
   base: string; // data/ url base
+  /** has everything in this group (userData.whole) been drawn together? (render/buildBudget) */
+  shown?: (group: THREE.Object3D) => boolean;
 }
+
+/** hero parts that cast nothing (exteriors 2026-12-23): see-through glass and lettering (the opaque window panes do cast,
+ *  or the sun shines in one front and out of the other: window-shaped patches in the Flatiron's shadow, PERF 23 Dec); printed faces flush on a wall or on a solid
+ *  box that casts (fascia, signs, papers); 12 mm louvres and comb wires under a shadow texel (wire, spikes) */
+const NO_CAST = new Set<string>(['clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
 
 /** The slice's road-dressing box (exteriors' board rig), world x0, x1, z0, z1. */
 export const ROAD_BBOX: [number, number, number, number] = [-130, 175, -135, 75];
@@ -51,7 +60,7 @@ export function heroCuts(): HeroCut[] {
   return out;
 }
 
-interface Installed { id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+interface Installed { /** frames spent waiting for its programs; undefined once installed */ pending?: number; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
 
 export class ExteriorHeroes {
   readonly heroIds = new Set<string>();
@@ -84,8 +93,13 @@ export class ExteriorHeroes {
       const g = new THREE.PlaneGeometry(1, 1);
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.5), 3));
       const mesh = new THREE.Mesh(g, m); mesh.position.x = meshes.length * 1.2; mesh.receiveShadow = true;
-      mesh.castShadow = !['glass', 'shopglass', 'clearglass', 'streak', 'lettering', 'roadgrime', 'roadpatch', 'manhole'].includes(key);
+      mesh.castShadow = !m.transparent && !solidCaster(m) && !NO_CAST.has(key) && !['roadgrime', 'roadpatch', 'manhole'].includes(key);
       group.add(mesh); meshes.push(mesh);
+    }
+    // the merged casters' shadow programs (render/shadowCaster)
+    for (const side of [THREE.FrontSide, THREE.DoubleSide] as const) {
+      const q = new THREE.PlaneGeometry(1, 1), c = new THREE.Mesh(mergePositions([q]), casterMaterial(side)); q.dispose();
+      c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER); group.add(c); meshes.push(c);
     }
     return () => { for (const m of meshes) { m.removeFromParent(); m.geometry.dispose(); } };
   }
@@ -114,7 +128,15 @@ export class ExteriorHeroes {
 
   /** Per frame: a hero shows while one of its chunks draws lod0. */
   update(lod0: (key: string) => boolean) {
-    for (const h of this.heroes.values()) if (h.group) h.group.visible = [...h.chunks].some(lod0);
+    for (const h of this.heroes.values()) {
+      if (!h.group) continue;
+      if (h.pending === undefined) { h.group.visible = [...h.chunks].some(lod0); continue; }
+      // in the scene, but held back by the build budget until every part's program has linked; its chunks keep the plain
+      // shell until then. 600: a hero in a hidden scene is never drawn, and must not hold its chunks for good
+      if (!this.host.shown!(h.group) && ++h.pending < 600) continue;
+      h.pending = undefined; h.group.traverse((o) => { o.frustumCulled = true; }); h.group.visible = [...h.chunks].some(lod0);
+      this.heroIds.add(h.id); this.changed();
+    }
   }
 
   private remove(h: Installed) {
@@ -171,11 +193,13 @@ export class ExteriorHeroes {
       mesh.receiveShadow = true;
       if (road) mesh.renderOrder = 2;
       else {
-        mesh.castShadow = !['glass', 'shopglass', 'clearglass', 'streak', 'lettering'].includes(key);
+        // (transparent parts, neon glow and halos among them, cast nothing)
+        mesh.castShadow = !(mesh.material as THREE.Material).transparent && !NO_CAST.has(key);
         if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3;
       }
       group.add(mesh);
     }
+    if (!road) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m), true)) { c.name = 'ext_caster'; group.add(c); }
     return group;
   }
 
@@ -192,11 +216,13 @@ export class ExteriorHeroes {
     if (h.gone) { this.heroes.delete(r.id); return; } // its chunks left while it was building
     const group = await this.meshes(`exteriors_${r.id}`, r.arrays, false);
     if (h.gone || this.heroes.get(r.id) !== h) { group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); return; }
-    group.visible = false; // update() shows it with its chunks' lod0
+    group.visible = !!this.host.shown; // update() shows it with its chunks' lod0
+    if (this.host.shown) { h.pending = 0; group.traverse((o) => { o.frustumCulled = false; }); }
     h.group = group; this.host.parent.add(group);
     this.stats.built++; this.stats.tris += r.stats.tris;
     group.userData = { hero: r.id, tris: r.stats.tris, lod: this.host.lod, oy: r.stats.oy };
     loadReport.mark(`exteriors hero ${r.id}: LOD${this.host.lod}, ${r.stats.tris} tris, ${group.children.length} draws, ${r.stats.ms} ms in the worker`);
-    this.heroIds.add(r.id); this.changed();
+    group.userData.whole = true;
+    if (!this.host.shown) { this.heroIds.add(r.id); this.changed(); }
   }
 }

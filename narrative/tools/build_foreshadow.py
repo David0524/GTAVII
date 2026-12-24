@@ -33,7 +33,7 @@ F = {
  "fight_door": [("sign", "Madison Square Garden one-sheets", "Fight-card posters on the boarded walls of W 33rd St", "engine", None)],
  "numbers_runner": [("bark", "Earl's shine stand", None, "audio", "Three-four-seven. Track handle. Paper says it, so it's true.")],
  "hill_races": [("bark", "Cab stands near Murray Hill", None, "audio", "Twenty says no sedan beats a hack up Park. Twenty says it twice.")],
- "corner_pocket": [("sign", "Pool hall door, W 41st St", "'BILLIARDS · 50¢ HR · NO HUSTLING (HA)'", "engine", None)],
+ "corner_pocket": [("sign", "Pool hall door, W 40th St", "'BILLIARDS · 50¢ HR · NO HUSTLING (HA)'", "engine", None)],
  "otb_tips": [("bark", "Cab fares and bar regulars", None, "audio", "Sixth race, Aqueduct. A horse called Second Thoughts. Remember I told you.")],
  "fence_wants": [("prop", "Pawnshop window, 8th Ave", "A handwritten card in the corner: 'BUYING: RADIOS, CAMERAS, FURS. ASK MARTY.'", "interiors", None)],
  "own_business": [("sign", "Several shops", "'BUSINESS FOR SALE · INQUIRE WITHIN' cards in windows", "engine", None)],

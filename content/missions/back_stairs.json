@@ -28,6 +28,9 @@
     "dateRange": [
       "1974-07-02",
       "1974-07-03"
+    ],
+    "missionsDone": [
+      "mission.yes"
     ]
   },
   "start": {
@@ -36,6 +39,13 @@
     "cut": "transition"
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Talk to Tina outside the Arden",
+      "script": "dlg.m08_tina",
+      "place": "loc.arden_hotel"
+    },
     {
       "id": "o1",
       "type": "goto",
@@ -49,13 +59,15 @@
       "subject": "char.jimmy_brannock",
       "with": "char.lonnie_gage",
       "minScreenFraction": 0.06,
-      "text": "Photograph the handoff"
+      "text": "Photograph the handoff",
+      "at": "8th Ave & W 38th St, SE corner"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m08_spotted",
-      "text": "Brannock saw the flash"
+      "text": "Talk your way past Brannock",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o3b",
@@ -67,11 +79,12 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie blocks the stairwell",
+      "text": "Fight past Lonnie, Eighth & 38th",
       "weapons": [
         "item.straight_razor"
       ],
-      "note": "Lonnie is essential here (he has an Act 3 arc); the mission fails if he dies. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Lonnie is essential here (he has an Act 3 arc); the mission fails if he dies. Cops among the targets are ordinary killable police (heat only).",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o4",
@@ -128,7 +141,8 @@
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
-      "checkpointAfterMarker": "tv.arden_fe_stairs"
+      "checkpointAfterMarker": "tv.arden_fe_stairs",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o5",
@@ -141,8 +155,9 @@
       "id": "o6",
       "type": "dialogue",
       "script": "dlg.m08_rita",
-      "text": "Let Rita cover for you",
-      "requireNoHeat": true
+      "text": "Talk to Rita at her bar",
+      "requireNoHeat": true,
+      "place": "interior.arden_lobby"
     }
   ],
   "fail": [
@@ -182,7 +197,7 @@
     "moneyByLead": {
       "char.delphine_moore": 600
     },
-    "payNote": "Delphine sells a print of Brannock collecting to a scandal sheet, with no name attached."
+    "payNote": "The girls pass a hat for film."
   },
   "npcs": [
     "char.jimmy_brannock",

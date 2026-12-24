@@ -27,6 +27,9 @@
     "dateRange": [
       "1974-08-08",
       "1974-08-08"
+    ],
+    "missionsDone": [
+      "mission.carbon_copy"
     ]
   },
   "start": {
@@ -38,8 +41,9 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Every radio in the lobby is on",
-      "script": "dlg.m22_lobby_radio"
+      "text": "Listen to the radio at the lobby desk",
+      "script": "dlg.m22_lobby_radio",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
@@ -50,15 +54,17 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Mayhew knows. He's sweating.",
-      "script": "dlg.m22_mayhew"
+      "text": "Talk to Mayhew at the bar",
+      "script": "dlg.m22_mayhew",
+      "place": "interior.shamrock_rail"
     },
     {
       "id": "o4",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "W 40th St & 7th Ave, NE corner"
     },
     {
       "id": "o5",
@@ -70,8 +76,9 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "42nd Street listens to a cab radio",
-      "script": "dlg.m22_crowd"
+      "text": "Listen to the cab radio with Rita",
+      "script": "dlg.m22_crowd",
+      "place": "W 42nd St & 7th Ave"
     },
     {
       "id": "o6b",
@@ -80,7 +87,7 @@
       "radius": 20,
       "passenger": "char.tina_mercado",
       "vehicle": "vehicle_role.cab",
-      "text": "Getaway: Tina out in Delroy's cab",
+      "text": "Getaway: drive Tina to 39th & Eighth",
       "getaway": {
         "startHeat": 1,
         "pursuers": "Lonnie's crew, on foot then in a car",
@@ -90,16 +97,21 @@
     {
       "id": "o7",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.varelas_office"
     },
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "Lisle on the phone, very calm",
+      "text": "Take Lisle's call in the office",
       "script": "dlg.m22_lisle_call",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "offstage": [
+        "char.howard_lisle"
+      ],
+      "place": "interior.varelas_office"
     },
     {
       "id": "o9",
@@ -111,8 +123,9 @@
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Everyone's selling everyone",
-      "script": "dlg.m22_lobby_deals"
+      "text": "Talk to Augie under the hotel marquee",
+      "script": "dlg.m22_lobby_deals",
+      "place": "loc.hotel_pennsylvania"
     }
   ],
   "fail": [
@@ -149,7 +162,7 @@
       "char.delphine_moore": 1500,
       "char.nick_varelas": 3000
     },
-    "payNote": "Resignation night panic: Mayhew's grab bag, the club's emergency fee, Nick's liquidated furs."
+    "payNote": "Resignation night panic: Mayhew's hush money, the club's rainy-day jar for getting Tina away, Bauer buying a fur for cash."
   },
   "npcs": [
     "char.odessa_pruitt",

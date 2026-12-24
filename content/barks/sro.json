@@ -1,7 +1,7 @@
 {
   "id": "barks.sro",
   "core": true,
-  "note": "Residents of SRO hotels (the Corwin and others): elderly, seamen, pensioners, welfare-placed families.",
+  "note": "Residents of SRO hotels (the Corwin and others): elderly, seamen, pensioners, welfare-placed tenants.",
   "lines": [
     {
       "context": "greet",
@@ -335,6 +335,171 @@
       "text": "Every night in this hallway! I've had it!",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "brownout",
+      "emotion": "calm",
+      "text": "Blackout. I've done three years of them. You get candles, you wait."
+    },
+    {
+      "context": "brownout",
+      "emotion": "dry",
+      "text": "No fan, no light, same rent."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Whatever you're late for, I was late for it first."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "There goes the most exercise this stoop's seen all year."
+    },
+    {
+      "context": "fear",
+      "emotion": "steady",
+      "text": "Easy. I'm old and I'm in nobody's way."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Inside. Everybody inside. Leave the chairs."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "I've been robbed by professionals. Be quick about it."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Don't start with me. I bruise if you look at me."
+    },
+    {
+      "context": "fear",
+      "emotion": "steady",
+      "text": "Walk on by, now. Nobody here saw a thing."
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Come in off the street. We got a back stairs and bad memories."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "They're not here for me. I'm almost insulted."
+    },
+    {
+      "context": "wanted",
+      "emotion": "calm",
+      "text": "Stand next to me. Nobody ever looks at me."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Kid stuff. In Murmansk I lost a tooth to a soup can."
+    },
+    {
+      "context": "bruised",
+      "emotion": "kind",
+      "text": "Room nine's got iodine. Room nine's got everything."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "You look like I feel. That's no compliment to either of us."
+    },
+    {
+      "context": "sharp",
+      "emotion": "suspicious",
+      "text": "You from the buyers? You dress like the buyers."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wistful",
+      "text": "I had a jacket like that. I had a ship to wear it on, too."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Dressed up like that, the elevator might even stop for you."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "I survived two torpedoes for this?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "gruff",
+      "text": "Watch the canes! There's four of us and one curb!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Whoever taught you to drive should be made to walk."
+    },
+    {
+      "context": "wanted",
+      "emotion": "hushed",
+      "text": "Take the stairs by the ice machine. The machine's gone. The stairs aren't."
+    },
+    {
+      "context": "wanted",
+      "emotion": "wry",
+      "text": "Sirens. In my day they sent one fella with a stick."
+    },
+    {
+      "context": "wanted",
+      "emotion": "steady",
+      "text": "Slow down. A running man they remember. A slow one, never."
+    },
+    {
+      "context": "bruised",
+      "emotion": "concerned",
+      "text": "Sit a minute. The stoop's free. It's the only thing here that is."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "I shipped with a cook who hit harder than that. Over the eggs."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Keep the hat low. Or get a hat."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Careful on our side of the street. Things fall off the building."
+    },
+    {
+      "context": "sharp",
+      "emotion": "impressed",
+      "text": "Now that's a shore-leave outfit."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "You're either lost or you own the place. Neither one's good news."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "I crossed the North Atlantic in winter and never saw steering like that!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Harbor pilot I knew drove like that. Harbor pilot I used to know."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Off the walk! Some of us don't jump anymore!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-22",
       "1974-08-22"
+    ],
+    "missionsDone": [
+      "mission.fire_watch"
     ]
   },
   "start": {
@@ -37,34 +40,46 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Wurtz wants the whole club now",
-      "script": "dlg.m27_wurtz_club"
+      "text": "Talk to Wurtz at Rita's bar",
+      "script": "dlg.m27_wurtz_club",
+      "marker": "interior.arden_lobby"
     },
     {
       "id": "o2",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.varelas_office"
     },
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Wurtz at the showroom, smiling",
-      "script": "dlg.m27_wurtz_showroom"
+      "text": "Talk to Wurtz by the mink rack",
+      "script": "dlg.m27_wurtz_showroom",
+      "marker": "interior.varelas_office"
+    },
+    {
+      "id": "o3b",
+      "type": "goto",
+      "text": "Down to the loading dock",
+      "to": "loc.varelas_loft",
+      "radius": 15
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "Buy a locker key from Brannock",
-      "script": "dlg.m27_brannock_key"
+      "script": "dlg.m27_brannock_key",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o5",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o6",
@@ -77,7 +92,11 @@
       "id": "o7",
       "type": "dialogue",
       "text": "Open Wurtz's locker",
-      "script": "dlg.m27_locker"
+      "script": "dlg.m27_locker",
+      "offstage": [
+        "char.claudette_bijou"
+      ],
+      "place": "loc.penn_station_lockers"
     },
     {
       "id": "o7b",
@@ -90,17 +109,18 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Wurtz's unit corners you at the lockers",
+      "text": "Fight off Wurtz's unit at the lockers",
       "durationSec": 75,
       "note": "Survive until Nick's hired muscle arrives (Payroll); then the Disappear exit through the concourse. Cops among the targets are ordinary killable police (heat only).",
       "weapons": [
         "item.mercer_38_pocketbook"
-      ]
+      ],
+      "place": "loc.penn_station_lockers"
     },
     {
       "id": "o8",
       "type": "photo",
-      "text": "Photograph Lisle's dinner guest",
+      "text": "Photograph Lisle's guest at the hotel",
       "subject": "npc.editor_brother_in_law",
       "with": "char.howard_lisle",
       "minScreenFraction": 0.06,
@@ -112,7 +132,8 @@
         "items": [
           "item.print_editor_lisle"
         ]
-      }
+      },
+      "at": "loc.hotel_pennsylvania"
     },
     {
       "id": "o9",
@@ -124,9 +145,10 @@
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Tina's choice",
+      "text": "Talk to Tina at the bar",
       "script": "dlg.m27_tina",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "interior.arden_lobby"
     }
   ],
   "fail": [
@@ -166,7 +188,7 @@
       "char.delphine_moore": 6500,
       "char.nick_varelas": 3000
     },
-    "payNote": "Wurtz's locker cash. Delphine found it, so she takes the larger share."
+    "payNote": "Wurtz's locker cash. Delphine found it, so she takes the larger share; Nick bought the key."
   },
   "npcs": [
     "char.dennis_wurtz",

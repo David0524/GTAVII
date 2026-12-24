@@ -8,7 +8,7 @@ import { type Kit, type Opening, Rng } from '../kit/Kit';
 import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import type { UnitRec } from '../indexFormat';
-import { sliceUnit } from '../slice';
+import { fullShop, sliceUnit } from '../slice';
 import { KINDS, type InteriorKind } from '../catalog';
 import { facadeOpenings, groundCeiling, unitEra } from '../facade';
 import { shipLadder } from './vertical';
@@ -74,7 +74,7 @@ export function goodsStrips(k: Kit, f: { x: number; z: number; yaw: number }, le
     const nSeg = Math.max(1, Math.ceil((len - 0.04) / (o.from !== undefined ? 1.25 : 2.5))), segW = (len - 0.04) / nSeg;
     for (let sg = 0; sg < nSeg; sg++) {
       const [cx, cz] = P.toWorld(f, 0.02 + segW * (sg + 0.5), o.d * 0.82); const far = o.from !== undefined && cz < o.from;   // real goods stand here when the player is near: the card is their distance level
-      k.artSlot('packaging', cx, y + ch / 2, cz, segW - 0.01, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = /^b\d+s\d+/.test(o.seed) ? `v${(l * 5 + sg * 3) % 7}` : `${o.seed}:${l}:${sg}`; if (a && far) a.when = { lod: 'far' }; }   // slice shops share seven paintings a row (atlas space)
+      k.artSlot('packaging', cx, y + ch / 2, cz, segW - 0.01, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = /^b\d+[su]?\d*/.test(o.seed) ? `v${(l * 5 + sg * 3) % 7}` : `${o.seed}:${l}:${sg}`; if (a && far) a.when = { lod: 'far' }; }   // slice shops share seven paintings a row (atlas space)
     }
     for (let x = 0.15; x < len - 0.1; x += 0.36) {
       const [tx, tz] = P.toWorld(f, x, -0.004), hv = Math.sin(x * 31.7 + l * 7.3 + f.x) * 43758.5; const v = hv - Math.floor(hv);
@@ -134,10 +134,10 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // adapts to the room, so contrast has to come from albedo: walls a good shade darker, floors a little, as decades of smoke
   // and mopping leave them (the lamps then pool and the corners fall away)
   let ceilS = ceil;
-  if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'pawn') wall = tint(M.plasterGreen, '#b0ab88', { wear: 0.9 });   // the old block pattern read as a game texture
-  if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'beauty') wall = tint(M.plasterCream, '#dcc3a4', { wear: 0.75 });
-  if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'bodega') wall = tint(M.plasterCream, '#cfc09a', { wear: 0.9 });   // painted plaster, decades of grime (the room's reference finish)
-  if (/^b\d+s\d+$/.test(c.unit.id)) {
+  if (fullShop(c.unit) && kind === 'pawn') wall = tint(M.plasterGreen, '#b0ab88', { wear: 0.9 });   // the old block pattern read as a game texture
+  if (fullShop(c.unit) && kind === 'beauty') wall = tint(M.plasterCream, '#dcc3a4', { wear: 0.75 });
+  if (fullShop(c.unit) && kind === 'bodega') wall = tint(M.plasterCream, '#cfc09a', { wear: 0.9 });   // painted plaster, decades of grime (the room's reference finish)
+  if (fullShop(c.unit)) {
     // hero slice shops (oversight, live boards: "flat untextured colour; scuffed lino, pressed tin"): a period floor per kind and
     // a pressed-tin ceiling, the walls and floors a shade down as before
     if (!o.floor) floor = kind === 'beauty' || kind === 'barber' ? M.checkerBW : kind === 'pawn' ? M.planksWorn : kind === 'bodega' || kind === 'deli' ? tint(M.lino, '#a3907a', { wear: 0.8 }) : floor;
@@ -170,8 +170,10 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     k.portalRect(main, -1, s0, 0.06, s1, 0.06, sill, winTop);
     // display bed (raised platform behind the glass), with a low back screen on older fronts
     const bedD = r.range(0.8, 1.2);
-    k.box(s0, 0, WALL_T, s1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
-    k.box(s0, sill, WALL_T + bedD - 0.03, s1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
+    // the bed keeps out of the way in: a show window beside a flush door in the same bay ran up to its frame
+    const e0 = recess > 0 || s0 > dt ? Math.max(s0, recess > 0 ? s0 : dt + dw / 2 + 0.36) : s0, e1 = recess > 0 || s1 < dt ? Math.min(s1, recess > 0 ? s1 : dt - dw / 2 - 0.36) : s1;
+    if (e1 - e0 > 0.2) k.box(e0, 0, WALL_T, e1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
+    k.box(e0, sill, WALL_T + bedD - 0.03, e1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
     if (theirs) continue;
     // transom bars and a mullion every ~1.5 m
     const nm = Math.floor((s1 - s0) / 1.6);

@@ -11,12 +11,14 @@
  *    bus-stop poles: simple period forms, vertex-coloured, no brands.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, float, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
+import { attribute, float, mix, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
 import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
 import { instancedBufferAttribute } from 'three/tsl';
+import { twoColourMask } from './twoColourMask';
+import { mergeCasters } from '../render/shadowCaster';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
 export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
@@ -49,7 +51,7 @@ export function subwayStairBoxes(): StaticBox[] {
 export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<THREE.Material>; materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> }
 /** One instanced draw: a kit's material slice for (type, lod, seed). `pts` is the type's item list; an instance draws
  *  when its seed and its distance band match. */
-interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute }
+interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
 const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3] };
 /** Beyond this the next coarser kit LOD draws (High/Ultra 0 → 1, Medium 1 → 2; Low draws 2 only). */
@@ -154,7 +156,7 @@ export class StreetFurniture {
             if (type === 'callbox' && key === 'globe') { flash = new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1); flash.setUsage(THREE.DynamicDrawUsage); mat = await mats.materialWith(key, instancedBufferAttribute(flash)); }
             else mat = await mats.material(key);
             const mesh = new THREE.InstancedMesh(g, mat, n); mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
-            mesh.castShadow = !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
+            mesh.castShadow = !mat.transparent && !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
             mesh.name = `${type}.${lod}.${seed}.${key}`;
             if (lod === base && seed === (SEEDS[type]?.[0] ?? 0)) tris += a.index.length / 3;
             draws.push({ type, lod, seed, mesh, flash });
@@ -162,6 +164,15 @@ export class StreetFurniture {
         }
       } catch (e) { console.warn(`[furniture] kit ${type}`, e); for (const d of draws) d.mesh.geometry.dispose(); continue; }
       const old = this.meshes.get(type); if (old) { old.mesh.removeFromParent(); old.mesh.geometry.dispose(); this.meshes.delete(type); }
+      // one shadow caster per (LOD, seed) in place of one per material (render/shadowCaster); it shares the draws' matrices
+      for (const lod of lods) for (const seed of SEEDS[type] ?? [0]) {
+        const set = draws.filter((d) => d.lod === lod && d.seed === seed); if (!set.length) continue;
+        set[0].casters = mergeCasters(set.map((d) => d.mesh), (g, m) => {
+          const c = new THREE.InstancedMesh(g, m, pts.length); c.instanceMatrix = set[0].mesh.instanceMatrix;
+          c.count = 0; c.visible = false; c.frustumCulled = false; c.name = `${type}.${lod}.${seed}.caster`; return c;
+        });
+        this.root.add(...set[0].casters);
+      }
       for (const d of draws) this.root.add(d.mesh);
       this.kitDraws.push(...draws); this.kitTypes.add(type);
       this.kitPts.set(type, pts);
@@ -171,7 +182,7 @@ export class StreetFurniture {
   }
   private kitPts = new Map<string, [number, number, number, number][]>();
   /** Every kit mesh, for the warm pass (one instance each draws its program). */
-  kitMeshes(): THREE.InstancedMesh[] { return this.kitDraws.map((d) => d.mesh); }
+  kitMeshes(): THREE.InstancedMesh[] { return this.kitDraws.flatMap((d) => [d.mesh, ...(d.casters ?? [])]); }
   /** Gameplay witness {kind:'calling', via:'callbox', id:'furn.callbox.<i>', duration}: the box's globe flashes. */
   callboxCall(id: string, seconds: number) {
     const m = /^furn\.callbox\.(\d+)$/.exec(id); if (!m) return false;
@@ -186,9 +197,9 @@ export class StreetFurniture {
     return true;
   }
 
-  /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own. */
-  obstacles(includeSignals = true): { x: number; z: number; r: number }[] {
-    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15 };
+  /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own (asked for by who else needs them). */
+  obstacles(includeSignals = true, includeHydrants = false): { x: number; z: number; r: number }[] {
+    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...(includeHydrants ? { hydrant: 0.22 } : {}) };
     const out: { x: number; z: number; r: number }[] = [];
     for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
@@ -246,7 +257,11 @@ export class StreetFurniture {
       while (g.measureText(nm).width > cw - 40 && size > 30) { size -= 4; g.font = `700 ${size}px "T74 Heros", Helvetica, Arial, sans-serif`; }
       g.fillText(nm, cx + cw / 2, cy + ch / 2 + 2);
     });
-    const tex = new THREE.CanvasTexture(cv); tex.name = 'streetSigns:names'; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    // two colours only, so one channel holds how yellow a texel is, in linear light (a quarter of RGBA's 22 MB; mips and
+    // filtering average light as the sRGB atlas did). Rows are flipped bottom-up to match a flipped canvas.
+    const W = cv.width, H = cv.height, r8 = twoColourMask(g.getImageData(0, 0, W, H).data, W, H, 0x11, 0xe3);
+    const tex = new THREE.DataTexture(r8, W, H, THREE.RedFormat, THREE.UnsignedByteType); tex.name = 'streetSigns:names'; tex.anisotropy = 4;
+    tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
     const index = new Map(names.map((n, i) => [n, i]));
     // pole
     const poleGeo = merge([[cyl(0.04, 0.05, 3.3, 0, 1.65, 0, 6), POLE_GREEN]]);
@@ -260,7 +275,8 @@ export class StreetFurniture {
     // the back face of a double-sided quad samples u mirrored: flip it there so a blade reads right from both sides
     // (oversight, Herald board: "TS ɛ W")
     const bu = vec2(select(frontFacing, uv().x, float(1).sub(uv().x)), uv().y);
-    bm.colorNode = texture(tex, bu.div(vec2(cols, Math.max(1, rows))).add(cell)).rgb;
+    const ink = new THREE.Color('#111'), sheet = new THREE.Color('#e3b72a');
+    bm.colorNode = mix(vec3(ink.r, ink.g, ink.b), vec3(sheet.r, sheet.g, sheet.b), texture(tex, bu.div(vec2(cols, Math.max(1, rows))).add(cell)).r);
     const blades = new THREE.InstancedMesh(blade, bm, n2);
     S.forEach(([x, z, yaw, a, b], i) => {
       const y = heightAt(x, z) + CURB_HEIGHT;
@@ -308,6 +324,7 @@ export class StreetFurniture {
         n++;
       }
       mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.needsUpdate = true;
+      for (const c of d.casters ?? []) { c.count = n; c.visible = n > 0; }
       if (d.flash) d.flash.needsUpdate = true;
     }
   }

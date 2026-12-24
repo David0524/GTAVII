@@ -20,6 +20,7 @@ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { inModelled } from '../shared/geo';
 import type { Lamp } from './lampField';
 import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from '../render/lampLight';
+import { SHADOW_ONLY_LAYER } from '../render/warmup';
 
 export const streetLightUniforms = { lightsOn: uniform(0) };
 
@@ -88,7 +89,7 @@ function fixtureGeometry() {
   return mergeGeometries(parts.map(strip));
 }
 
-const POLE_CELL = 200;
+const POLE_CELL = 200, POLE_DRAW_CELL = 1200;
 /** cells within this distance of the camera cast pole shadows (?poleshadow=<m>, 0 = none) */
 export let POLE_SHADOW_R = 200;
 export function setPoleShadowRadius(r: number) { POLE_SHADOW_R = r; }
@@ -115,11 +116,19 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const poleGeo = fixtureGeometry();
   const cellPts = new Map<string, number[]>();
   pts.forEach((pt, i) => { const k = `${Math.floor(pt.x / POLE_CELL)},${Math.floor(pt.z / POLE_CELL)}`; let a = cellPts.get(k); if (!a) cellPts.set(k, a = []); a.push(i); });
-  const poleCells: THREE.InstancedMesh[] = [];
+  const poleCells: THREE.InstancedMesh[] = [], poleDraws: THREE.InstancedMesh[] = [];
   for (const idx of cellPts.values()) {
     const c = new THREE.InstancedMesh(poleGeo, poleMat, idx.length);
-    c.name = 'streetLights:poles'; c.userData.idx = idx; c.castShadow = true;
+    c.name = 'streetLights:pole-shadows'; c.userData.idx = idx; c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER);
     poleCells.push(c);
+  }
+  // the picture draws them in far bigger cells: drawn per shadow cell they were 81 main-pass draws up the avenue (PERF 5c1504a4)
+  const drawPts = new Map<string, number[]>();
+  pts.forEach((pt, i) => { const k = `${Math.floor(pt.x / POLE_DRAW_CELL)},${Math.floor(pt.z / POLE_DRAW_CELL)}`; let a = drawPts.get(k); if (!a) drawPts.set(k, a = []); a.push(i); });
+  for (const idx of drawPts.values()) {
+    const c = new THREE.InstancedMesh(poleGeo, poleMat, idx.length);
+    c.name = 'streetLights:poles'; c.userData.idx = idx; c.castShadow = false;
+    poleDraws.push(c);
   }
 
   // the refractor bowl: a prismatic glass dome hanging under the housing, glowing when lit (bright enough to bloom)
@@ -160,12 +169,12 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   }
   glare.geometry.setAttribute('glarePos', new THREE.InstancedBufferAttribute(gp, 3));
   for (const mesh of [bowls, glare]) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.frustumCulled = false; }
-  for (const c of poleCells) {
+  for (const c of [...poleCells, ...poleDraws]) {
     (c.userData.idx as number[]).forEach((i, j) => { const pt = pts[i]; q.setFromAxisAngle(up, pt.yaw); p.set(pt.x, pt.y, pt.z); c.setMatrixAt(j, m.compose(p, q, one)); });
     c.instanceMatrix.needsUpdate = true; c.computeBoundingSphere(); c.computeBoundingBox();
   }
   glare.renderOrder = 3;
-  g.add(...poleCells, bowls, glare);
+  g.add(...poleCells, ...poleDraws, bowls, glare);
   g.userData.count = n;
   g.userData.poleCells = poleCells;
   g.userData.lamps = lamps;

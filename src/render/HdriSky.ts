@@ -33,6 +33,10 @@ export class HdriSky {
   private readonly offB = uniform(0);
   private readonly t = uniform(0);
   readonly saturation = uniform(1.3);
+  /** horizon haze: the sky sinks into the fog colour over the last few degrees, so the far ground (all fog) meets it
+   *  without an edge (oversight 12-23: a bright strip under the night sky). 0 in the film look, 1 in the HDR look */
+  readonly hazeK = uniform(0);
+  readonly haze = uniform(new THREE.Color(0.5, 0.5, 0.5));
   /** ceiling on `amount` (Atmosphere lowers it at twilight and night, where the analytic sky's colour shows through) */
   maxAmount = 1;
   readonly sunDir = uniform(new THREE.Vector3(0, 1, 0));
@@ -72,14 +76,16 @@ export class HdriSky {
     const skyCol = mix(vec3(dot(mixed, vec3(0.2126, 0.7152, 0.0722))), mixed, this.saturation);
     // below the horizon: the horizon colour fading to a warm street bounce over ~6 deg (only the IBL capture sees it)
     const below = smoothstep(0.0, -0.1, d.y);
-    const col = mix(skyCol, vec3(this.ground as any), below);
+    // fogged towers reach ~5 deg at the fog's far end; e-fold 3.4 deg. Below the horizon it is all haze
+    const band: any = max(d.y, 0.0).div(-0.06).exp().mul(this.hazeK as any);
+    const col = mix(mix(skyCol, vec3(this.ground as any), below), vec3(this.haze as any), band);
     // our sun disc (0.27 deg radius, soft 0.05 deg edge) and a tight glow for bloom to pick up
     const cosT = dot(d, normalize(vec3(this.sunDir)));
     const disc = smoothstep(0.99998, 0.999992, cosT);
     const glow = pow(max(cosT, 0.0), 2000.0).mul(0.04);
     m.colorNode = col.add(vec3(this.sunDisc as any).mul(disc.add(glow)));
-    m.opacityNode = this.amount; // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);
+    m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Background sky'; // 'Background…': buildBudget never puts it off
     this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
     this.mesh.visible = false;
     void fetch(`${base}index.json`).then((r) => r.json()).then((j: Index) => { this.index = j; }).catch((e) => console.warn('[sky] index', e));

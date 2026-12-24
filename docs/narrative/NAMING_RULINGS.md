@@ -17,7 +17,7 @@ worried about brands"). Narrative decides; oversight reviews. Display names come
 | New York Life Building | New York Life (active insurer, registered marks) | **New Yawk Life Building** / New Yawk Life Bldg |
 | Chrysler Building | Chrysler (carmaker) | **Chrysalis Building** / Chrysalis Bldg |
 | Pan Am Building | Pan Am (airline; the mark still trades) | **Pan Amity Building** / Pan Amity Bldg |
-| Allied Chemical Tower (One Times Square) | Allied Chemical | **Amalgamated Chemical Tower** / Amalgamated Tower |
+| Allied Chemical Tower (One Times Square) | Allied Chemical | **Appalled Chemical Tower** / Appalled Tower |
 | Macy's Herald Square | Macy's | **Mercy's** / Mercy's |
 
 Real names stay for places named after a place, a person or the building itself: Empire State Building, Flatiron

@@ -77,7 +77,7 @@ enc("served", "You've Been Served", "E 27th St & Madison Ave", ["09:00", "17:00"
     O("o1", "dialogue", "The process server's problem", script="dlg.enc_served_1"),
     O("o2", "goto", "The barbershop, E 28th & Madison", to="E 28th St & Madison Ave", radius=8),
     O("o3", "deliver", "Hand Lasko the envelope", item="item.summons", to="E 28th St & Madison Ave", radius=5),
-    O("o4", "dialogue", "He takes it badly", script="dlg.enc_served_2")],
+    O("o4", "dialogue", "Hear Lasko out", script="dlg.enc_served_2")],
     money=15, minutes=3, reward="$15 (half her fee)", archetypes=[GLO, LAS], where="Courthouse steps, E 27th St; barbershop, E 28th St",
     systems=["interiors (barbershop)", "dialogue"], fills="Madison Ave 26th–29th", mobile="Walk-and-talk; no timer.")
 
@@ -94,7 +94,7 @@ enc("tin_birds", "Tin Birds on Thirty-First", "E 31st St & Madison Ave", ["11:00
       collect={"item": "item.tin_bird", "count": 5, "radiusM": 35,
                "note": "Each bird hops about 1 m/s toward the curb; a car wheel flattens one (no fail, she just says so)."}),
     O("o3", "deliver", "Back in Mrs. Kwon's carton", item="item.tin_bird", to="E 31st St & Madison Ave", radius=6),
-    O("o4", "dialogue", "She counts them", script="dlg.enc_tin_birds_2")],
+    O("o4", "dialogue", "Let the importer count them", script="dlg.enc_tin_birds_2")],
     money=8, minutes=3, reward="$8 and a tin bird for a lead's home", archetypes=[KWN],
     where="Importers' storefronts, E 31st St (novelty wholesale, the early Korean shops on 32nd)",
     systems=["pickups (proposed `collect`)", "traffic"], fills="Madison Ave 29th–33rd",
@@ -116,7 +116,7 @@ enc("overdue", "Overdue Since 1898", "E 41st St & Madison Ave", ["10:00", "18:00
     O("o1", "dialogue", "The librarian on the back steps", script="dlg.enc_overdue_1"),
     O("o2", "chase", "Catch the man with the atlas", target=ATL, catchDistanceM=3, finish="talk", lawful=True,
       note="He shuffles; the chase is a walk through lunch crowds. No tackle: closing in starts o3."),
-    O("o3", "dialogue", "Page forty", script="dlg.enc_overdue_2")],
+    O("o3", "dialogue", "Hear the thief out, with the librarian", script="dlg.enc_overdue_2")],
     money=0, minutes=3, reward="A reader's card: marks 3 of Hollis's postcards on the map", archetypes=[LIB, ATL],
     where="Behind the main library, E 41st St to Madison Ave", systems=["chase (walking)", "choice"],
     fills="Madison Ave 39th–43rd, 5th Ave at the library", mobile="A walking chase; no timer, no tackle.")
@@ -148,10 +148,10 @@ L("dlg.enc_ghost_sign_2", "The wall is bright again: THOM'S SHOE POLISH · A SHI
   (AUG, "satisfied", "There. Thom's is back. Nobody's sold that polish since Hoover. Doesn't matter."))
 enc("ghost_sign", "Ghost Sign", "W 25th St & 6th Ave", ["21:00", "03:00"], [
     O("o1", "dialogue", "The painter on the rope stage", script="dlg.enc_ghost_sign_1"),
-    O("o2", "wait", "Keep watch while Augie paints", seconds=45,
-      watch={"event": "a radio car turns onto 25th", "prompt": "whistle (context button)", "at": [15, 35],
+    O("o2", "wait", "Keep watch while Augie paints", seconds=20,
+      watch={"event": "a radio car turns onto 25th", "prompt": "whistle (context button)", "at": [6, 13],
              "onMissed": "Augie freezes on the rope; the car's spotlight sweeps past him. Comic, never a fail."}),
-    O("o3", "dialogue", "The wall, done", script="dlg.enc_ghost_sign_2")],
+    O("o3", "dialogue", "Talk to the painter about the wall", script="dlg.enc_ghost_sign_2")],
     money=10, minutes=3, reward="$10, and the wall stays repainted for the rest of the game", archetypes=[AUG],
     where="A brick party wall over a 6th Ave parking lot, W 25th St", systems=["police (avoid)", "world change"],
     fills="6th Ave 24th–27th", mobile="Two whistle prompts with long windows.",
@@ -160,19 +160,23 @@ enc("ghost_sign", "Ghost Sign", "W 25th St & 6th Ave", ["21:00", "03:00"], [
 
 # ---------------------------------------------------------------- 7. Millinery blocks
 DOM = "npc.milliner"
-L("dlg.enc_hat_wind_1", "W 39th St, the millinery blocks. A gust lifts a sample hat off a milliner's hand.",
-  (DOM, "shrieking", "My sample! The Chicago buyer sees it at four! Catch it, catch it!"))
+L("dlg.enc_hat_wind_1", "W 39th St, the millinery blocks. A gust has just taken a sample hat off a milliner's hand.",
+  (DOM, "shrieking", "My sample! Down Sixth, over a cab! The Chicago buyer sees it at four!"))
 L("dlg.enc_hat_wind_2", "The showroom door. Mrs. Dombrowski turns the hat in the light.",
   (DOM, "relieved", "Not a crease. You've got a milliner's hands. Ten dollars, and come back for a hat."))
+L("dlg.enc_hat_wind_3", "W 38th & 6th Ave, a food cart. The hat sits on the bread rolls.",
+  ("npc.cart_vendor", "deadpan", "Lady's hat? Came in like a pigeon. Landed on the rolls."),
+  ("npc.cart_vendor", "deadpan", "Take it. I was about to put mustard on it."))
 enc("hat_wind", "Hat in the Wind", "W 39th St & 6th Ave", ["10:00", "18:00"], [
     O("o1", "dialogue", "A milliner's shriek", script="dlg.enc_hat_wind_1"),
-    O("o2", "follow", "Chase the hat down 39th", target="prop.sample_hat", keepWithinM=25,
-      note="Gusts carry it 3–8 m every few seconds: a cab roof, an awning, a pushcart. It never leaves the block."),
+    O("o2", "goto", "It blew south. Try the cart on 38th", to="W 38th St & 6th Ave, NW corner", radius=8,
+      note="The hat is never seen flying (nothing draws that): it came down on a food cart a block south."),
+    O("o2b", "dialogue", "The man at the cart", script="dlg.enc_hat_wind_3", onComplete={"items": ["item.sample_hat"]}),
     O("o3", "deliver", "The hat back to the showroom", item="item.sample_hat", to="W 39th St & 6th Ave", radius=8),
-    O("o4", "dialogue", "Not a crease", script="dlg.enc_hat_wind_2")],
-    money=10, minutes=2, reward="$10", archetypes=[DOM], where="Millinery showrooms, W 38th–39th St",
-    systems=["wind", "traffic"], fills="6th Ave 37th–40th, the west side of Bryant Park",
-    mobile="The hat waits on each landing spot for 4 s; grab is a context button.")
+    O("o4", "dialogue", "Give the milliner her hat", script="dlg.enc_hat_wind_2")],
+    money=10, minutes=2, reward="$10", archetypes=[DOM, "npc.cart_vendor"], where="Millinery showrooms, W 38th–39th St",
+    systems=["street vendors"], fills="6th Ave 37th–40th, the west side of Bryant Park",
+    mobile="One short walk and back; no timer.")
 
 # ---------------------------------------------------------------- 8. Garment showroom
 CAR = "npc.fit_model"
@@ -225,7 +229,7 @@ enc("side_of_beef", "Side of Beef", "W 43rd St & 9th Ave", ["06:00", "11:00"], [
     O("o1", "dialogue", "The butcher's truck", script="dlg.enc_side_of_beef_1"),
     O("o2", "deliver", "Carry the side of beef to the cooler", item="item.side_of_beef", to="W 43rd St & 9th Ave", radius=6,
       softTimerS=90, note="Carry is walk-only, a slow sway. Late: the meter maid tickets the truck and he laughs it off."),
-    O("o3", "dialogue", "Into the cooler", script="dlg.enc_side_of_beef_2")],
+    O("o3", "dialogue", "Talk to the butcher in the cooler", script="dlg.enc_side_of_beef_2")],
     money=5, minutes=2, reward="$5 and a steak (heals fully)", archetypes=[BUT], where="Ninth Ave butchers and grocers, W 43rd St",
     systems=["carrying", "traffic police"], fills="9th Ave 41st–44th, the north-west corner",
     mobile="Soft timer; carrying never drops the load.")
@@ -260,7 +264,7 @@ enc("runaway_cab", "Nobody at the Wheel", "W 33rd St & 10th Ave", ["18:00", "05:
       barks=[[BEN, "Stop that cab! There's nobody in it!"]],
       note="An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 10th Ave traffic."),
     O("o2", "deliver", "Drive it back into the garage", to="W 33rd St & 10th Ave", radius=8),
-    O("o3", "dialogue", "The night mechanic", script="dlg.enc_runaway_cab_1")],
+    O("o3", "dialogue", "Talk to the night mechanic", script="dlg.enc_runaway_cab_1")],
     money=10, minutes=2, reward="$10", archetypes=[BEN], where="A fleet cab garage, W 33rd St near 10th Ave",
     systems=["vehicles", "traffic"], fills="10th Ave 31st–34th (west edge)",
     mobile="The cab rolls slower than a sprint and stops itself at the curb if you miss it.")
@@ -280,9 +284,9 @@ L("dlg.enc_doorman_2", "A man in coveralls, no toolbox, heading for the lobby.",
   {"id": "l_end", "speaker": CLA, "emotion": "resigned", "text": "Here's two bucks anyway. Don't tell the super."})
 enc("doorman", "Mind the Door", "W 24th St & 9th Ave", ["17:00", "23:00"], [
     O("o1", "dialogue", "The doorman's racing form", script="dlg.enc_doorman_1"),
-    O("o2", "wait", "Mind the door", seconds=60,
-      note="Tenants come and go (barks.service); hold the door with the context button for a tip. At 40 s the 'plumber' walks up."),
-    O("o3", "dialogue", "The plumber with no toolbox", script="dlg.enc_doorman_2")],
+    O("o2", "wait", "Mind the door", seconds=40,
+      note="Tenants come and go (barks.service); hold the door with the context button for a tip. The 'plumber' walks up as the wait ends."),
+    O("o3", "dialogue", "Question the plumber with no toolbox", script="dlg.enc_doorman_2")],
     money=2, minutes=3, reward="$2 and the tenants' tips", archetypes=[CLA, VIS], where="A big Chelsea apartment block, W 24th St & 9th Ave",
     systems=["choice", "tips"], fills="9th Ave 23rd–26th", mobile="No timer; a single choice.")
 
@@ -315,7 +319,7 @@ enc("ring_grate", "Ring Down the Grate", "E 33rd St & Madison Ave", ["11:00", "2
     O("o2", "goto", "Gum from the newsstand, 34th & 5th", to="W 34th St & 5th Ave", radius=10, pickup="item.chewing_gum"),
     O("o3", "wait", "Fish out the ring", seconds=15,
       note="Hold steady over the grate; a passing train shakes the string (the count pauses, never resets)."),
-    O("o4", "dialogue", "He runs for the elevator", script="dlg.enc_ring_grate_2")],
+    O("o4", "dialogue", "Give the man his ring", script="dlg.enc_ring_grate_2")],
     money=10, minutes=3, reward="$10, and a wedding invitation in the mail later (Act 3 postcard)", archetypes=[DES],
     where="E 33rd St & Madison Ave, a block from the Empire State", systems=["subway grates", "fine control (forgiving)"],
     fills="Madison Ave 32nd–35th", mobile="The fishing hold pauses, never resets.")
@@ -333,7 +337,7 @@ ARCH = [
  (LAZ, "Lazlo, fashion photographer (50s): silk scarf, a 35mm camera, contempt for clouds."),
  (AUG, "Augie, sign painter (70s): paint-spattered overalls, a mahl stick, a rope stage."),
  (DOM, "Mrs. Dombrowski, milliner (60s): pins in her lapel, a measuring tape round her neck."),
- (CAR, "Carla, fit model (24): a sample dress, one shoe, a garment-district pace."),
+ (CAR, "Carla, fit model (27): a sample dress, one shoe, a garment-district pace."),
  (FEL, "Felix, magazine cartoonist (50s): ink on his cuffs, a sketch pad, a rye on the bar."),
  (BUT, "Butcher (50s): white coat stained pink, a paper hat, forearms like hams."),
  (PRY, "Mr. Pryce, retired freight conductor (70s): railroad cap, bad knees, a box camera."),

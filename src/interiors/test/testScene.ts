@@ -31,6 +31,7 @@ import { FlyCamera } from '../../camera/FlyCamera';
 import { Input } from '../../input/Input';
 import { FrameStats } from '../../engine/debug/DebugHud';
 import { createInteriors } from '../index';
+import { daylight, isTraced, windowLight } from '../runtime/daylight';
 import { placeModels, cellLights, setDayLights } from '../runtime/models';
 import { buildShell, type ShellArrays, type WindowArrays } from './testShell';
 import { createWindowRoomMaterial } from '../windowRooms';
@@ -106,7 +107,8 @@ export async function runInteriorsTest() {
   if (params.get('house') === 'up') houseLights.level = HOUSE_UP;       // house lights up
   if (galleryKind) {
     const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra', lightmap: quality.name === 'high' || quality.name === 'ultra' }), glass = createGlassMaterial({ low: quality.name === 'low' });
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.84, 0.89, 0.98).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
+    if (params.has('noon')) daylight.traced = +params.get('noon')!;   // try another daylight strength
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: windowLight(new THREE.Color(), day, false), ambient: 0.01, flicker: 0, haze: 0, day };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     if (params.has('amb')) look.ambient = +params.get('amb')!;   // debug fill for review shots of torch-lit spaces (the M19 shaft)
     const holder = new THREE.Group(); scene.add(holder);
@@ -146,6 +148,7 @@ export async function runInteriorsTest() {
       if (look.lampPower === 0.35 && built.cells[0]?.lampShut) look.lampPower = built.cells[0].lampShut;   // as the runtime: lamps left on in a shut shop
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
+      if (isTraced(built.cells)) windowLight(look.window, day, true);
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;
       let tris = 0;
@@ -223,7 +226,7 @@ export async function runInteriorsTest() {
         const ln = lights(pts);
         holder.traverse((o) => { if (!o.name.startsWith('props_')) return; o.traverse((q) => { const me = q as THREE.Mesh; if (me.isMesh) for (const m of (Array.isArray(me.material) ? me.material : [me.material]) as THREE.MeshStandardNodeMaterial[]) { m.lightsNode = ln; m.needsUpdate = true; } }); });
       }
-      for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || (Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh, lmMat), matI); me.userData.lmLayer = -1; me.userData.interior = look; g.add(me); holder.add(g); }
+      for (const d of built.doors) { if (!params.has('streetDoors') && (d.street || Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh, lmMat), matI); me.userData.lmLayer = -1; me.userData.interior = look; g.add(me); holder.add(g); }
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       const nearCards = useAtlas && params.has('near') ? (() => { if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);

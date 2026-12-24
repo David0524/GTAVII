@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-10",
       "1974-07-10"
+    ],
+    "missionsDone": [
+      "mission.five_am"
     ]
   },
   "start": {
@@ -37,8 +40,9 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Club business at Rita's bar",
-      "script": "dlg.m11_rounds"
+      "text": "Talk to Rita at her bar",
+      "script": "dlg.m11_rounds",
+      "marker": "interior.arden_lobby"
     },
     {
       "id": "o2",
@@ -49,8 +53,9 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Tina's late with her dues",
-      "script": "dlg.m11_tina"
+      "text": "Talk to Tina at her cafeteria table",
+      "script": "dlg.m11_tina",
+      "place": "interior.royal_cafeteria"
     },
     {
       "id": "o4",
@@ -67,14 +72,16 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "W 42nd St & 8th Ave"
-      }
+      },
+      "place": "interior.royal_cafeteria"
     },
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Bauer's nervous about something",
+      "text": "Talk to Bauer at the arcade door",
       "script": "dlg.m11_bauer",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "at": "loc.bauer_arcade"
     },
     {
       "id": "o6",
@@ -91,6 +98,14 @@
         "pursuers": "Lonnie's crew in a two-tone Valmonde",
         "note": "Act 2 variety (audit): the arcade brawl is traded for a getaway with the club's money. Lose them, then the boiler room."
       }
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Hide it with Marcus",
+      "script": "dlg.m11_marcus",
+      "requireNoHeat": true,
+      "marker": "interior.arden_back_stairs"
     }
   ],
   "fail": [

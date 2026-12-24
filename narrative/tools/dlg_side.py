@@ -19,9 +19,9 @@ CAST = [
  svc("char.obadiah_vane", "Obadiah Vane", 59, "Street weather prophet with a barometer, Herald Square", "Herald Square, by the newsstand",
      ["The glass is falling, friend. The glass never lies. People lie.", "Brownout Thursday, west of Sixth. Write it down.", "Science, my friend. Science and a good nose."],
      "Sandwich board ('THE WEATHER, 10¢'), a brass barometer on a strap, a bowler hat"),
- svc("char.rizo_147", "Ramón “RIZO 147” Ortiz", 20, "Graffiti writer (adult); wants his best piece photographed before it's buffed", "W 147th St (off map); paints in midtown yards and the passage",
+ svc("char.rizo_147", "Ramón “RIZO 147” Ortiz", 25, "Graffiti writer (adult); wants his best piece photographed before it's buffed", "W 147th St (off map); paints in midtown yards and the passage",
      ["It's not vandalism. It's a gallery that moves.", "My piece runs on the downtown local till they buff it. Two days, maybe.", "Shoot it from the platform. Whole car. Nobody does whole cars."],
-     "Paint-flecked sneakers, a canvas bag of cans, a sketchbook he guards", note="Adult (20). Art, not glamour; no instructions for anything."),
+     "Paint-flecked sneakers, a canvas bag of cans, a sketchbook he guards", note="Adult (25). Art, not glamour; no instructions for anything."),
  svc("char.marty_fence", "Marty Glass", 55, "Fence with a weekly want list", "Back room behind a radio-repair shop, W 39th St & 9th Ave",
      ["This week I want a radio, a camera, and a fur. Don't ask about the fur.", "Thirty percent. Forty if it's clean. Nothing's clean.", "I don't buy from cops, drunks, or people who cry."],
      "Cardigan, jeweller's loupe on a cord, a radio always half-assembled on the counter"),
@@ -134,6 +134,47 @@ s("dlg.side_insomnia_drives_2", "Nick finds the place (Nick).", (N, "inner", "St
 s("dlg.side_last_train_1", "A tipsy office worker on the platform at 1 a.m.", ("npc.subway_rider", "tipsy", "Is this the last train? To Twenty-Third? I can't miss it. My cat has opinions."))
 s("dlg.side_last_train_2", "Her stop.", ("npc.subway_rider", "grateful", "Twenty-Third! Thank you. Here's my card. I'm a secretary. I know everybody's secrets."))
 s("dlg.side_locksmith_1", "Krause Hardware (Teddy).", (OTT, "gentle", "Lady on Thirty-Fourth locked out. Dead husband's place. Be gentle."), (T, "quiet", "I'm always gentle with doors."))
+def L_(sp, em, tx, i, rq): return {"id": i, "speaker": sp, "emotion": em, "text": tx, "requires": rq}
+MET_FLAGS = ["flag.corwin_sold_on", "flag.corwin_kept", "flag.corwin_to_council"]   # Nick has been inside (M30)
+NO_ = {"none": MET_FLAGS}
+MET_ = {"any": MET_FLAGS}
+# ---- the ten weakest pieces get an ending (23 Dec): each closes on its turn
+s("dlg.side_chop_list_2", "Back at the Dukes' garage. The man at the chalkboard sees which car it is.",
+  ("npc.stickup_man", "horrified", "That's Duke's car. That's Duke's own car. He's on the phone right now, reporting it."),
+  ("npc.stickup_man", "low", "He put it on the list himself. Insurance. He forgot to tell us where he parks."),
+  ("npc.stickup_man", "impressed", "Six thousand for the night. And he says bring back the hat that was on the seat."))
+s("dlg.side_coop_thief_1", "Hallisey's roof. He looks into the box the thief dropped.",
+  ("char.ignatz_hallisey", "tender", "You ran four roofs for the Admiral? He flew home an hour ago. He's asleep."),
+  ("char.ignatz_hallisey", "wry", "This one's a street pigeon. The man stole a pigeon nobody owns."),
+  ("char.ignatz_hallisey", "warm", "Seventy-five, for your knees. And Sunday, bet on the Admiral. He's had his exercise."))
+s("dlg.side_locksmith_3", "Back at Krause Hardware (Teddy).",
+  ("char.otto_krause", "quiet", "She opened the box. Forty letters, all to her. He never mailed one."),
+  ("char.otto_krause", "gentle", "Married thirty-one years, and shy. Three locks, he was so shy."),
+  ("char.otto_krause", "gentle", "She paid double. She says, put the locks back."))
+s("dlg.side_old_beat_3", "Kearney at the station-house desk, a complaint form in his hand (Teddy).",
+  ("char.pat_kearney", "gruff", "Got a complaint about Eddie. From a cabbie. He wants to know when he's coming back."),
+  ("char.pat_kearney", "wry", "Two hours, and Eighth Avenue never moved so good. We'll have to stop him again."))
+s("dlg.side_platform_dip_1", "The commuter, wallet in hand, looking at the one you brought back.",
+  ("npc.subway_rider", "puzzled", "That's not mine. Mine's right here. I was buying a token."),
+  ("npc.subway_rider", "delighted", "Look inside. Isn't that you?"),
+  ("npc.subway_rider", "delighted", "Here's forty. I never saw anybody chase a thief for their own wallet."))
+s("dlg.side_purse_snatch_1", "The owner of the purse, W 34th & 7th. She isn't worried.",
+  ("npc.shopper", "kind", "Oh, you're sweet. That's the decoy, honey. The real one's in my girdle."),
+  ("npc.shopper", "matter-of-fact", "There's nothing in it but a sandwich. He looked thin. They all look thin."),
+  ("npc.shopper", "brisk", "Fifty for your trouble. If you see him again, tell him it's egg salad."))
+s("dlg.side_rent_day_3", "Across the sidewalk from the Corwin (Nick). A resident on a folding chair.",
+  L_(N, "inner", "The Corwin. Eleven floors. It pays me every month, and I've never been inside.", "l1", NO_),
+  L_("npc.sro_resident", "friendly", "You lost, mister? You look like a man who needs a room.", "l2", NO_),
+  L_(N, "low", "No. Only looking.", "l3", NO_),
+  L_("npc.sro_resident", "friendly", "Don't take one here. The landlord's a bum. Nobody's ever met him.", "l4", NO_),
+  L_("npc.sro_resident", "dry", "You again. Go on in. Just don't sit in Mrs. Pruitt's chair.", "l5", MET_))
+s("dlg.side_skip_board_3", "Abend's office. Vinnie in cuffs on the bench.",
+  ("char.bondsman_rizzo", "gruff", "Vinnie! Your mother called. She says happy birthday, and don't run with your asthma."),
+  ("npc.park_dealer", "wounded", "She told you where I was."),
+  ("char.bondsman_rizzo", "dry", "She wanted the ten percent. I said, lady, there's a line. Seventy-five hundred, yours."))
+s("dlg.side_three_am_phone_2", "A payphone on the corner of W 36th & 9th rings while the camera's still warm.",
+  ("npc.office_cleaner", "whisper", "(Payphone) You took the picture. Good. He counts the paper clips. He never counts me."),
+  ("npc.office_cleaner", "tired", "(Payphone) Go to bed. One of us should."))
 s("dlg.side_locksmith_2", "Inside the flat (Teddy).", (T, "inner", "Three locks inside the bedroom door. Not to keep people out. To keep something in."), (T, "inner", "A box of letters. Not mine to read. Hers."))
 s("dlg.side_lost_tourists_1", "A couple from Ohio with a folded map, Herald Square.", ("npc.cab_fare_tourist", "lost", "Excuse me! The Empire State Building? The map says it's here. Here is very big."),
   ch(("Two blocks up, east side of Fifth.", "l_r"), ("Look up.", "l_u"), ("Take the subway. Any one.", "l_w")),
@@ -152,8 +193,8 @@ s("dlg.side_monte_1", "A cardboard box on 42nd St. A crowd. A dealer with fast h
   {"id": "l_e", "speaker": "npc.deuce_crowd", "emotion": "fast", "text": "Cops! Box up, box up, see you on Forty-First!"})
 s("dlg.side_monte_2", "Aftermath.", ("npc.deuce_crowd", "wry", "Monte's never about the cards, pal. It's about who's standing next to you."))
 s("dlg.side_numbers_runner_1", "Earl's stand at 9 a.m.", ("char.earl_poole", "slow", "Slips from the barber, the newsstand, the candy store. Back by noon. Walk, don't run."), ("char.earl_poole", "slow", "Running looks like news. Walking looks like a Tuesday."))
-s("dlg.side_old_beat_1", "Kearney at the station-house desk (Teddy).", ("char.pat_kearney", "low", "Son. Old Mrs. Duffy's boy got picked up. He's simple. Wrong place, wrong week."), ("char.pat_kearney", "low", "I can't walk him out in uniform. You can walk him home."))
-s("dlg.side_old_beat_2", "The favour's story (Teddy).", ("char.pat_kearney", "quiet", "His father walked a beat with me in '49. Never took a dime. Died poor. That's the story."))
+s("dlg.side_old_beat_1", "Kearney at the station-house desk (Teddy).", ("char.pat_kearney", "low", "Eddie Duffy's in the back. Forty, and somebody took him in for directing traffic."), ("char.pat_kearney", "low", "I can't walk him out in uniform. You can walk him home. Go past his old man's corner."))
+s("dlg.side_old_beat_2", "The favour's story (Teddy).", ("char.pat_kearney", "quiet", "His father had this corner in '49. Never took a dime. Died poor. Eddie kept the cap."))
 s("dlg.side_otb_tips_1", "A fare whispers a tip.", ("npc.cab_fare_businessman", "low", "Fourth race at Belmar. Brass Token. Don't ask how I know. Don't tell your mother."))
 s("dlg.side_otb_tips_2", "The Teletrack window.", ("npc.bank_teller", "flat", "Brass Token, fourth race, win. Ten dollars. Good luck. Nobody here has had any."))
 s("dlg.side_otb_tips_3", "Where the tip came from.", ("npc.hotel_bar_regular", "low", "Brass Token was fixed, friend. The lieutenant needs a boat motor. Everybody knew but you."))
@@ -164,7 +205,7 @@ s("dlg.side_passage_shops_2", "A dead shoeshine stand behind the gate (Teddy).",
 s("dlg.side_practice_chair_1", "Moss Barbers after eight (Delphine).", (ZEK, "kind", "Chair's yours after eight. Don't cut anybody I like."), ("char.tina_mercado", "excited", "Del! A real chair! With a pump! Sit. Trust me. Don't look."))
 s("dlg.side_practice_chair_2", "The regulars talk while Tina works (Delphine).", ("npc.hotel_bar_regular", "chatty", "Forty years I've come here. Never once a lady barber. I like it. Don't tell my wife."), (ZEK, "dry", "Hair's patient, young lady. People ain't. You'll do fine."))
 s("dlg.side_projectionist_1", "The Velvet Moon booth.", (LOU, "wistful", "Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them."), (LOU, "wistful", "Bring me a reel, I'll show you a city that's gone."))
-s("dlg.side_rent_day_1", "Nick's rent list (Nick).", ("char.eleni_varelas", "dry", "Twenty-Ninth: a burst pipe. Thirty-Seventh: a cop wants 'inspection money'. Pick one."), (N, "tired", "The pipe. The pipe doesn't lie about what it wants."))
+s("dlg.side_rent_day_1", "Nick's rent list (Nick).", ("char.eleni_varelas", "dry", "Twenty-Ninth has a burst pipe. The Corwin paid on time. Be ashamed of both."), (N, "tired", "The pipe first. A pipe doesn't lie about what it wants."))
 s("dlg.side_rent_day_2", "The burst pipe (Nick).", ("npc.sro_resident", "angry", "Water in my bedroom, Mr. Owner! My bed is a boat!"), (N, "humble", "Then tonight you sleep at my expense, at the Pennsylvania. Tomorrow, a plumber."))
 s("dlg.side_rizo_147_1", "RIZO on a platform bench (Delphine).", (RIZ, "intense", "My piece runs on the downtown local till they buff it. Two days, maybe."), (RIZ, "intense", "Shoot it from the platform. Whole car. Nobody does whole cars."))
 s("dlg.side_rizo_147_2", "Showing RIZO the print (Delphine).", (RIZ, "moved", "That's it. That's the whole thing. It's not vandalism. It's a gallery that moves."), (D, "warm", "Rule twenty-three: if nobody photographs it, it didn't happen."))
@@ -182,19 +223,20 @@ s("dlg.side_the_lost_husband_2", "The projectionist's booth.", (LOU, "gentle", "
 # Lou's lost picture and Harold's film are one and the same: 'Pier Seventeen' (Harrowgate Pictures, 1949). Film lines play
 # from the screen (period mono, light hiss); Mrs. Cho says Harold's last line with him (l8 overlaps l7).
 s("dlg.side_screening", "The Velvet Moon at midnight. The house is empty but for the lead and, if her story is done, Mrs. Cho.",
-  (LOU, "warm", "Midnight, Mrs. Cho. Four hundred and fifty seats, and every one of them's yours."),
-  (CHO, "soft", "Harold sat on the aisle. In case he had to leave early. He never left early."),
-  (LOU, "wry", "I spliced the opening onto reel seven. Purists can sue me. Lights."),
-  (DET, "hard", "Seen this man?"),
-  (HAROLD, "bright", "Mister, on Ninth Avenue everybody's seen everybody."),
-  (DET, "hard", "Coffee."),
-  (HAROLD, "bright", "That I can do."),
-  (CHO, "whisper", "That I can do."),
-  (CHO, "fond", "He came home and did that line at supper for a month. Every night. I let him."),
-  (LOU, "gentle", "Same time next year, Mrs. Cho?"),
-  (CHO, "steady", "Save the aisle seat, Mr. Ferraro."),
-  {"id": "l_solo1", "speaker": LOU, "emotion": "wistful", "text": "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run."},
-  {"id": "l_solo2", "speaker": LOU, "emotion": "gentle", "text": "That waiter. Cho. Nice fella. Two lines. Good lines. His widow still comes in."})
+  {"id": "l1", "speaker": "char.lou_ferraro", "emotion": "warm", "text": "Midnight, Mrs. Cho. Four hundred and fifty seats, and every one of them's yours.", "if": "flag.harold_on_screen"},
+  {"id": "l2", "speaker": "char.albertine_cho", "emotion": "soft", "text": "Harold sat on the aisle. In case he had to leave early. He never left early.", "if": "flag.harold_on_screen"},
+  {"id": "l_solo0", "speaker": "char.lou_ferraro", "emotion": "warm", "text": "Coffee. It's from Tuesday. Sit anywhere, they're all bad.", "if": "!flag.harold_on_screen"},
+  {"id": "l3", "speaker": "char.lou_ferraro", "emotion": "wry", "text": "I spliced the opening onto reel seven. Purists can sue me. Lights."},
+  {"id": "l4", "speaker": "char.pier17_detective", "emotion": "hard", "text": "Seen this man?"},
+  {"id": "l5", "speaker": "char.harold_cho", "emotion": "bright", "text": "Mister, on Ninth Avenue everybody's seen everybody."},
+  {"id": "l6", "speaker": "char.pier17_detective", "emotion": "hard", "text": "Coffee."},
+  {"id": "l7", "speaker": "char.harold_cho", "emotion": "bright", "text": "That I can do."},
+  {"id": "l8", "speaker": "char.albertine_cho", "emotion": "whisper", "text": "That I can do.", "if": "flag.harold_on_screen"},
+  {"id": "l9", "speaker": "char.albertine_cho", "emotion": "fond", "text": "He came home and did that line at supper for a month. Every night. I let him.", "if": "flag.harold_on_screen"},
+  {"id": "l10", "speaker": "char.lou_ferraro", "emotion": "gentle", "text": "Same time next year, Mrs. Cho?", "if": "flag.harold_on_screen"},
+  {"id": "l11", "speaker": "char.albertine_cho", "emotion": "steady", "text": "Save the aisle seat, Mr. Ferraro.", "if": "flag.harold_on_screen"},
+  {"id": "l_solo1", "speaker": "char.lou_ferraro", "emotion": "wistful", "text": "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run.", "if": "!flag.harold_on_screen"},
+  {"id": "l_solo2", "speaker": "char.lou_ferraro", "emotion": "gentle", "text": "That waiter. Cho. Nice fella. Two lines. Good lines. His widow still comes in.", "if": "!flag.harold_on_screen"})
 s("dlg.side_three_am_phone_1", "The payphone at W 33rd & 8th rings at 3 a.m.", ("npc.office_cleaner", "whisper", "(Payphone) Thirty-Sixth and Ninth. A gray truck. Look at the dashboard. Don't call back."))
 s("dlg.side_wanted_1971_1", "A faded poster in a station-house corridor (Teddy).", (T, "inner", "Nineteen seventy-one. I remember these faces. I remember the week they went up."))
 s("dlg.side_wanted_1971_2", "The first poster (Teddy).", (T, "inner", "'Wanted: assault, W 35th St, October.' The trucker. The case Lisle made go away."))
