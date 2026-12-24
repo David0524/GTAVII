@@ -19,12 +19,12 @@ import { windowSet } from './windowSets';
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 /** heights (m) over the seat, the mean ground of the whole footprint (the survey's zero) */
 const Y = { shop: 6.3, second: 6.9, third: 11.5, cornice1: 16.0, brick: 16.9, b5: 21.9, b6: 26.7, b7: 31.5, cornice2: 36.0, arcade: 37.2, entab: 44.5, balustrade: 46.2, rail: 47.3, attic: 51.0 };
-/** the polished stone is drawn with the 'bag' set: a gloss that wanders over a mottled dark color, which is what grimy polished granite does */
-const POLISH: MatKey = 'bag';
+/** the polished stone is drawn with the smooth 'sash' set (varnish, half gloss); its life comes from the slabs, each cut from another part of the block */
+const POLISH: MatKey = 'sash';
 const FOOT = -1.4, SET_BACK = -1.55; // walls run down past the lowest sidewalk (the block falls 2 m from Broadway to Seventh)
 const RING: P2[] = [[-572.99, -983.54], [-540.1, -983.46], [-506, -983.36], [-457.65, -983.24], [-420.74, -983.14], [-397.67, -984], [-391.92, -983.66], [-381.14, -955.9], [-372.27, -933.09], [-385.01, -929.07], [-384.77, -923.15], [-409.69, -923.22], [-483.65, -923.41], [-531.23, -923.54], [-588.88, -923.69], [-590.7, -926.18], [-590.73, -977.13]];
 /** reflectance multipliers on the shared sets (materials.ts): red marble, soot-grey stone, cream stone of the arcade, bronze, landlord's grey paint */
-const MARBLE: V3 = [0.15, 0.058, 0.05], GREY: V3 = [0.8, 0.8, 0.81], CREAM: V3 = [0.86, 0.84, 0.8], BRONZE: V3 = [0.09, 0.066, 0.04], GILT: V3 = [0.42, 0.31, 0.13], WORN: V3 = [0.185, 0.135, 0.085], JOINT: V3 = [0.055, 0.04, 0.036], GREEN: V3 = [0.055, 0.075, 0.06], RED: V3 = [0.42, 0.025, 0.02];
+const MARBLE: V3 = [0.72, 0.36, 0.42], GREY: V3 = [0.8, 0.8, 0.81], CREAM: V3 = [0.86, 0.84, 0.8], BRONZE: V3 = [0.09, 0.066, 0.04], GILT: V3 = [0.42, 0.31, 0.13], WORN: V3 = [0.185, 0.135, 0.085], JOINT: V3 = [0.055, 0.04, 0.036], GREEN: V3 = [0.055, 0.075, 0.06], RED: V3 = [0.42, 0.025, 0.02];
 const TINT: BuildingSpec['tint'] = { limestone: GREY, limestone_smooth: CREAM, brick: [0.9, 0.86, 0.86], brick_paint: [2.6, 2.4, 3.1], stone: [1.05, 1.1, 1.2] };
 
 let T: FacadeTools, K: Kit, L: Lod, seedN = 0;
@@ -129,17 +129,19 @@ function doors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey
 /** the red marble ground storey: plate-glass show windows in bronze, blank marble over them (the mezzanine was closed up), entrances */
 function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 'arch' | 'plain'>, clad: V3, m: MatKey = 'limestone_smooth') {
   const ground = (s: number) => { const p = K.w(s, 0, 0.5), q = T.groundAt(p[0], p[2]); return q === null ? 0 : q + 0.15 - fr.oy; }; let s0 = 0;
+  // the slab courses over the windows: they start clear of the highest window head on this street
+  const C0 = Math.min(Y.shop - 1.2, Math.max(...bays.map((q) => ground(mid(q)))) + 3.68), C1 = (C0 + Y.shop) / 2, tone = (): V3 => { if (m !== POLISH) return clad; const v = 0.84 + rnd() * 0.32, w = 0.94 + rnd() * 0.12; return [clad[0] * v, clad[1] * v * w, clad[2] * v * w]; };
   // street dirt: splashed grey-brown for the first half meter over the sidewalk
-  const dirty: V3 = m === POLISH ? [clad[0] * 0.45 + 0.05, clad[1] * 0.45 + 0.045, clad[2] * 0.45 + 0.04] : [clad[0] * 0.55, clad[1] * 0.53, clad[2] * 0.5];
-  const solid = (a: number, b: number) => { if (b - a < 0.02) return; const g = ground((a + b) / 2), h = g + 0.5; paint(dirty, 1); K.wall(m, a, b, FOOT, h, 0, [0.6, 0.6, 1, 1]); paint(clad, 0.95); K.wall(m, a, b, h, Y.shop, 0, [0.85, 0.85, 1, 1]); };
+  const dirty: V3 = m === POLISH ? [clad[0] * 0.45 + 0.22, clad[1] * 0.45 + 0.25, clad[2] * 0.45 + 0.3] : [clad[0] * 0.55, clad[1] * 0.53, clad[2] * 0.5];
+  const solid = (a: number, b: number) => { if (b - a < 0.02) return; const g = ground((a + b) / 2), h = g + 0.5; paint(dirty, 1); K.wall(m, a, b, FOOT, h, 0, [0.6, 0.6, 1, 1]); paint(tone(), 0.95); K.wall(m, a, b, h, m === POLISH ? C0 : Y.shop, 0, [0.85, 0.85, 1.05, 1.05]); };
   bays.forEach(([a0, b0], i) => {
     const e = entrances.get(i), g = ground((a0 + b0) / 2), pier = 0.45, a = a0 + pier, b = b0 - pier, mid = (a + b) / 2; solid(s0, a); s0 = b;
     if (e) {
-      const w = Math.min(b - a, 4.6), top = g + (e === 'arch' ? 3.3 : 3.2); solid(a, mid - w / 2); solid(mid + w / 2, b); paint(clad, 0.92); K.wall(m, mid - w / 2, mid + w / 2, top, Y.shop);
+      const w = Math.min(b - a, 4.6), top = g + (e === 'arch' ? 3.3 : 3.2); solid(a, mid - w / 2); solid(mid + w / 2, b); paint(tone(), 0.92); K.wall(m, mid - w / 2, mid + w / 2, top, m === POLISH ? C0 : Y.shop);
       doors(mid, w, g, top, clad, m); canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, "MERCY'S · HERALD SQUARE"); return;
     }
     const y0 = g + 0.55, y1 = g + 3.5, d = -0.16;
-    paint(clad, 0.95); K.wall(m, a, b, y1, Y.shop); paint(dirty, 1); K.wall(m, a, b, FOOT, y0, 0, [0.55, 0.55, 1, 1]);
+    paint(tone(), 0.95); K.wall(m, a, b, y1, m === POLISH ? C0 : Y.shop); paint(dirty, 1); K.wall(m, a, b, FOOT, y0, 0, [0.55, 0.55, 1, 1]);
     if (L < 2) {
       paint(BRONZE, 0.7); K.poly('roofkit', [[a, y0, d], [a, y0, 0], [b, y0, 0], [b, y0, d]], [0, 1, 0]); K.poly('roofkit', [[a, y1, 0], [a, y1, d], [b, y1, d], [b, y1, 0]], [0, -1, 0]); K.poly('roofkit', [[a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0]], [1, 0, 0]); K.poly('roofkit', [[b, y0, d], [b, y0, 0], [b, y1, 0], [b, y1, d]], [-1, 0, 0]);
       paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: SET_BACK, lod: L, pick: (i * 7 + Math.round(len)) % 15 }); paint(null, 1);
@@ -155,9 +157,10 @@ function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 
     K.rgb = [1, (b - a) / 2, i % 5 === 1 ? 0.8 : 0]; K.uvMap = (s, _y, q) => [s - mid, q]; T.pavePool(K, a - 1.6, b + 1.6, 0.02, 3.6); K.rgb = null; K.uvMap = null;
   });
   solid(s0, len);
-  if (L < 2 && m === POLISH) { // slabs: open joints, a course over the windows and one between it and the cornice
-    paint(JOINT, 1); const J = 0.011, z = 0.005, top: number[] = [4.05, 5.2]; for (const y of top) K.wall('roofkit', 0, len, y - J, y + J, z);
-    bays.forEach(([a0, b0], i) => { const q = (b0 - a0) / 4; for (let n = 0; n < 4; n++) { const x = a0 + n * q + (n % 2 ? 0 : 0.001); if (x > 0.1) K.wall('roofkit', x - J, x + J, n % 2 ? top[1] : top[0], Y.shop, z); } if (!entrances.has(i) && a0 > 0.1) K.wall('roofkit', a0 - J, a0 + J, FOOT, top[0], z); });
+  if (m === POLISH) { // two courses of slabs, joints staggered, every slab its own tone and a little paler toward the sky
+    const J = 0.011, z = 0.005, cuts = (odd: boolean) => [0, ...bays.flatMap(([a0, b0]) => { const q = (b0 - a0) / 4; return odd ? [a0 + q, a0 + 3 * q] : [a0, a0 + 2 * q]; }), len].filter((x, i, a) => i === 0 || x - a[i - 1] > 0.05);
+    for (const [ya, yb, odd] of [[C0, C1, false], [C1, Y.shop, true]] as const) { const c = cuts(odd); for (let i = 0; i + 1 < c.length; i++) { paint(tone(), 1); K.wall(m, c[i], c[i + 1], ya, yb, 0, [0.9, 0.9, 1.08, 1.08]); if (L < 2 && i) { paint(JOINT, 1); K.wall('roofkit', c[i] - J, c[i] + J, ya, yb, z); } } }
+    if (L < 2) { paint(JOINT, 1); for (const y of [C0, C1]) K.wall('roofkit', 0, len, y - J, y + J, z); bays.forEach(([a0], i) => { if (!entrances.has(i) && a0 > 0.1) K.wall('roofkit', a0 - J, a0 + J, FOOT, C0, z); }); }
   }
   paint(clad, 0.95); band(m, len, Y.shop, Y.second, 0.32, { dent: 0.5 }); paint(null, 1);
 }
@@ -391,7 +394,7 @@ function cornerSign(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     // weather: soot washed down the boards
     if (lod < 2) for (let i = 0; i < 5; i++) { const c = a + ((i + 0.5) * w) / 5; k.rgb = [0.25 + (i % 3) * 0.12, w / 5, (i * 0.37) % 1]; k.uvMap = (x, y) => [(x - c + w / 10) / (w / 5), (y1 - 0.25 - y) / 5]; k.wall('streak', c - w / 10, c + w / 10, y1 - 5.25, y1 - 0.25, D + 0.075); k.rgb = null; k.uvMap = null; }
     // lamps on goosenecks along the foot, thrown up the boards
-    if (lod < 2) for (let i = 0; i < Math.round(w / 2.4); i++) { const c = a + ((i + 0.5) * w) / Math.round(w / 2.4); { const hw = w / Math.round(w / 2.4) / 2; k.rgb = [0.5, hw, 0]; k.uvMap = (x, y) => [x - c, (y - y0) * 0.5]; k.wall('pavespill', c - hw * 1.9, c + hw * 1.9, y0 + 0.26, y1 - 0.3, D + 0.004); k.rgb = null; k.uvMap = null; } paint(null, 0.7); k.bar('iron', [c, y0 + 0.1, D], [c, y0 - 0.25, D + 1.1], 0.05); paint([1, 0.86, 0.6], 1); k.lathe('globe', [c, y0 - 0.15, D + 1.1], [0, 1, 0], [[0, -0.1], [0.12, 0], [0.05, 0.1], [0, 0.1]], 8, [false, false]); }
+    if (lod < 2) for (let i = 0; i < Math.round(w / 2.4); i++) { const c = a + ((i + 0.5) * w) / Math.round(w / 2.4); { const hw = w / Math.round(w / 2.4) / 2; k.rgb = [0.3, hw, 0]; k.uvMap = (x, y) => [x - c, (y - y0) * 0.5]; k.wall('pavespill', c - hw * 1.9, c + hw * 1.9, y0 + 0.26, y1 - 0.3, D + 0.004); k.rgb = null; k.uvMap = null; } paint(null, 0.7); k.bar('iron', [c, y0 + 0.1, D], [c, y0 - 0.25, D + 1.1], 0.05); paint([1, 0.86, 0.6], 1); k.lathe('globe', [c, y0 - 0.15, D + 1.1], [0, 1, 0], [[0, -0.1], [0.12, 0], [0.05, 0.1], [0, 0.1]], 8, [false, false]); }
   }
   paint(null, 1);
 }

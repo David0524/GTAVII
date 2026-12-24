@@ -89,7 +89,7 @@ const SETS: { name: string; back: V3; floor: V3; cast: [number, number, number, 
   { name: "MEN'S LEISURE SUITS", back: [0.12, 0.17, 0.2], floor: [0.24, 0.17, 0.11], cast: [[0.33, 0.5, 0.3, 'leisure', 9, 9], [0.68, 0.56, -0.3, 'sportshirt', 1, 0]], prop: 'panel' },
   { name: 'GOING AWAY', back: [0.2, 0.33, 0.42], floor: [0.42, 0.34, 0.22], cast: [[0.26, 0.52, 0.3, 'flares', 6, 7], [0.55, 0.6, 0, 'sportshirt', 3, 5]], prop: 'trunks' },
   { name: 'EVENING', back: [0.17, 0.05, 0.09], floor: [0.1, 0.09, 0.09], cast: [[0.3, 0.55, 0.25, 'maxi', 6, 3], [0.66, 0.5, -0.3, 'leisure', 7, 7]], prop: 'arch' },
-  { name: 'SPORTSWEAR', back: [0.42, 0.41, 0.37], floor: [0.2, 0.25, 0.11], cast: [[0.22, 0.48, 0.4, 'flares', 1, 6], [0.5, 0.62, 0.05, 'sportshirt', 4, 6], [0.78, 0.5, -0.35, 'flares', 3, 5]], prop: 'screen' },
+  { name: 'SPORTSWEAR', back: [0.27, 0.26, 0.23], floor: [0.2, 0.25, 0.11], cast: [[0.22, 0.48, 0.4, 'flares', 1, 6], [0.5, 0.62, 0.05, 'sportshirt', 4, 6], [0.78, 0.5, -0.35, 'flares', 3, 5]], prop: 'screen' },
 ];
 
 /** dress one window. The glass is the caller's */
