@@ -5,6 +5,7 @@
  */
 import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
+import { earclip } from '../mass';
 import { letters } from '../props';
 import { GARDEN_BLOCKS } from './gardenBlocks';
 import { begin, paint, rnd } from './mercys';
@@ -14,15 +15,6 @@ export const DRUM = { x: -788.8, z: -744.4, r: 64.4, rim: 46, roof: 40.5 };
 /** precast panels, tan-grey: 27% clean, less with six years of soot and rust */
 const CONC: MatKey = 'roofkit', TAN: V3 = [0.31, 0.275, 0.225], SHADE: V3 = [0.2, 0.175, 0.145], JOINT: V3 = [0.075, 0.066, 0.056], FOOT = -4.2;
 
-/** triangles of a plain polygon that may bend inward (kit's roof polygons are fans: right only for convex ones) */
-export function earcut(r: P2[]): [P2, P2, P2][] {
-  const p = [...r], out: [P2, P2, P2][] = [], cr = (a: P2, b: P2, c: P2) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), sg = Math.sign(r.reduce((s, a, i) => { const b = r[(i + 1) % r.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0));
-  for (let guard = 0; p.length > 3 && guard < 4000; guard++) {
-    const i = guard % p.length, a = p[(i + p.length - 1) % p.length], b = p[i], c = p[(i + 1) % p.length], q = cr(a, b, c) * sg; if (q < 1e-9) { if (Math.abs(q) < 1e-9) p.splice(i, 1); continue; }
-    if (p.some((v) => v !== a && v !== b && v !== c && cr(a, b, v) * sg >= 0 && cr(b, c, v) * sg >= 0 && cr(c, a, v) * sg >= 0)) continue; out.push([a, b, c]); p.splice(i, 1);
-  }
-  if (p.length === 3) out.push([p[0], p[1], p[2]]); return out;
-}
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, zi] = r[i], [xj, zj] = r[j]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
 const inDrum = (x: number, z: number) => Math.hypot(x - DRUM.x, z - DRUM.z) < DRUM.r;
 /** the highest neighbouring roof at a point (0: open ground) */
@@ -56,7 +48,7 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
       if (lod < 2) { const n = Math.floor(L / 1.9); for (let q = 0; q < n; q++) { const c = ((q + 0.5) * L) / n; paint(TAN, 1.06); k.box(CONC, c - 0.2, c + 0.2, Math.max(foot, low ? foot : 4.6), h - 1.6, 0, 0.3, ['back', 'top', 'bottom'], 1, 0.75); } if (L > 1.2) { paint(JOINT, 1); for (let y = 4.6; y < h - 2; y += 9.2) if (y > foot + 0.3) k.wall(CONC, 0, L, y - 0.035, y + 0.035, 0.006); } }
       paint(TAN, 0.98); k.box(CONC, 0, L, h - 1.6, h + 0.5, -0.3, 0.42, ['back', 'left', 'right'], 1, 0.55);
     });
-    k.grime = 0.3; for (const tr of earcut(r)) k.worldPoly(CONC, tr.map(([x, z]) => [x, oy + h, z] as V3), [0, 1, 0]);
+    k.grime = 0.3; for (const tr of earclip(r)) k.worldPoly(CONC, tr.map((i) => r[i]).map(([x, z]) => [x, oy + h, z] as V3), [0, 1, 0]);
   }
   // the name, bent round the ring over 33rd and 31st Streets
   const text = 'MADISON SQUARE GARDEN CENTER', step = 1.95 / DRUM.r;
@@ -67,7 +59,7 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
 function gardenShadow(k: Kit, oy: number, t: FacadeTools) {
   const N = 24, at = (i: number, r: number): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
   for (let i = 0; i < N; i++) { const f = t.frameFor(at(i, DRUM.r - 0.8), at(i + 1, DRUM.r - 0.8), oy); k.f = f.fr; k.wall('shadow', 0, f.L, FOOT, DRUM.rim - 0.1); const p = at(i, DRUM.r - 0.8), q = at(i + 1, DRUM.r - 0.8); k.worldPoly('shadow', [[DRUM.x, oy + DRUM.roof - 3.1, DRUM.z], [p[0], oy + DRUM.roof - 0.1, p[1]], [q[0], oy + DRUM.roof - 0.1, q[1]]], [0, 1, 0]); }
-  for (const [h, r] of GARDEN_BLOCKS) { r.forEach((a, i) => { const f = t.frameFor(a, r[(i + 1) % r.length], oy); if (f.L < 0.05) return; k.f = f.fr; const p = k.w(f.L / 2, 0, 0.35); if (over(p[0], p[2], r) >= h - 0.1) return; k.wall('shadow', 0, f.L, FOOT, h + 0.4, -0.12); }); for (const tr of earcut(r)) k.worldPoly('shadow', tr.map(([x, z]) => [x, oy + h - 0.06, z] as V3), [0, 1, 0]); }
+  for (const [h, r] of GARDEN_BLOCKS) { r.forEach((a, i) => { const f = t.frameFor(a, r[(i + 1) % r.length], oy); if (f.L < 0.05) return; k.f = f.fr; const p = k.w(f.L / 2, 0, 0.35); if (over(p[0], p[2], r) >= h - 0.1) return; k.wall('shadow', 0, f.L, FOOT, h + 0.4, -0.12); }); for (const tr of earclip(r)) k.worldPoly('shadow', tr.map((i) => r[i]).map(([x, z]) => [x, oy + h - 0.06, z] as V3), [0, 1, 0]); }
 }
 const all: P2[] = [...GARDEN_BLOCKS.flatMap(([, r]) => r), [DRUM.x - DRUM.r, DRUM.z], [DRUM.x + DRUM.r, DRUM.z], [DRUM.x, DRUM.z - DRUM.r], [DRUM.x, DRUM.z + DRUM.r]];
 export const GARDEN: BuildingSpec = {

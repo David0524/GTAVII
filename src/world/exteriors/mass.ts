@@ -13,7 +13,7 @@ import { letters } from './props';
 type P2 = [number, number];
 export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
-export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number }
+export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][] }
 
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const area = (r: P2[]) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
@@ -63,7 +63,7 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
   const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), ground = w.from < 1, y0 = ground ? -3 : w.from - 0.3;
   const h = (q: number) => fract(Math.sin(S.seed * 3.17 + n * 11.3 + q * 5.731) * 43758.5), st = S.storey;
   k.resetState();
-  const wall: MatKey = kind === 'curtain' ? 'paint' : LIME, margin = Math.min(1.1, L * 0.08), nb = Math.max(1, Math.round((L - 2 * margin) / S.bay)), bw = (L - 2 * margin) / nb;
+  const wall: MatKey = kind === 'curtain' ? 'paint' : S.wall ?? LIME, margin = Math.min(1.1, L * 0.08), nb = Math.max(1, Math.round((L - 2 * margin) / S.bay)), bw = (L - 2 * margin) / nb;
   const ww = kind === 'curtain' ? bw - 0.12 : kind === 'deco' ? Math.min(1.45, bw * 0.5) : kind === 'campanile' ? Math.min(1.15, bw * 0.62) : Math.min(2.1, bw * 0.6), sill = kind === 'curtain' ? 0.75 : 0.85, wh = kind === 'curtain' ? st - 0.85 : kind === 'office' ? 2.2 : 1.95;
   const first = Math.ceil((w.from + 0.2) / st), last = Math.floor((top - 0.9) / st) - 1; // whole storeys between the roofs
   const small = L < 1.8, glass = (i: number, c: number, y: number, d: number) => { // one pane, its room packed as everywhere
@@ -170,8 +170,15 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
   const S = spec.mass!; let n = 0;
   k.heightGrime = (y) => (y < 2.4 ? 0.7 + 0.125 * Math.max(0, y) : 1); // the street's splash and hands
   for (const m of S.masses) {
-    for (const w of massWalls(S.masses, m)) {
-      k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; massWall(k, w, m.h, m.kind, { ...S, storey: m.storey ?? S.storey, bay: m.bay ?? S.bay }, n++);
+    for (const w0 of massWalls(S.masses, m)) {
+      let w = w0; k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr;
+      if (S.above && w.from < S.above) {
+        const c: P2 = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); w = { ...w, from: S.above };
+        const shop = (S.fronts ?? []).some(([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), s = ((c[0] - p[0]) * (q[0] - p[0]) + (c[1] - p[1]) * (q[1] - p[1])) / l, d = Math.abs((c[0] - p[0]) * (q[1] - p[1]) - (c[1] - p[1]) * (q[0] - p[0])) / l; return d < 0.6 && s > -0.3 && s < l + 0.3; });
+        if (!shop) { k.resetState(); k.grime = 0.85; k.wall(S.wall ?? LIME, 0, L, w0.from < 1 ? -3 : w0.from - 0.3, S.above - 0.25); }
+        if (m.h - S.above < 1) continue;
+      }
+ massWall(k, w, m.h, m.kind, { ...S, storey: m.storey ?? S.storey, bay: m.bay ?? S.bay }, n++);
       if (m.kind === 'campanile') { // the clocks stand on every side's middle, over the 25th to 27th floors; the loggia under the shaft's cornice
         const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (L < 15) continue;
         k.resetState(); clock(k, L / 2, 104, 4.05);
