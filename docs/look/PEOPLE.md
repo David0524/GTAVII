@@ -1,7 +1,7 @@
 # People, with a tape measure
 
 Judged on 24 December 2026 from the makers' own newest boards and film, not from an integration build:
-board 190 (`claude/characters-74`, c00050470), board F5 (`claude/characters-74-faces`, 02886f238), walking film (`claude/movement-74`, 928787297).
+board 190 (`claude/characters-74`, c00050470), board F5 (`claude/characters-74-faces`, 02886f238), posture film (`claude/movement-74`, 73dea156e).
 
 ## Standing, from the side (board 190)
 
@@ -39,11 +39,17 @@ is too clean and even, one light only. Long hair still turns into a gray, transp
 
 - **Nick: direction passes.** Best face so far; skin, age and brows work in all four lights.
 - **Teddy: direction passes now.** Calmer eyes and real skin; he no longer loses clearly to his old head. His lids hang too low, so he looks sleepy.
-- **Delphine: back.** In shade her features sink into brown, and the hair stands like a hedgehog.
+- **Delphine: on hold for shade.** Her features sink into brown there, but the look itself takes a third of the blue and 18% of the green out of deep skin in
+  shade; that is being fixed. Her hair stands like a hedgehog.
 - All three share the same heavy lids and pulled-down mouth.
 
-## Movement (walking film): direction passes, from stills only
+## Movement: direction passes for posture and stride; the rest not judged
 
-I saw frames 2.5 s apart and one strip of 1.3 s, not the film at play speed. The old walk was one wide scissor step for all; the new ones differ in stride,
-arm swing and posture, and the people stopping at the curb stand differently. The woman in the dotted dress sways her hips oddly while she waits.
-Weight, foot contact and smoothness are **not judged**.
+- The walking film `walks_before_after.mp4` (928787297) is **out of date**: its maker redid the walks the same day. My first verdict on it is withdrawn.
+- Judged instead: `posture_side.mp4` (animation of 9017d76ed, drawn by a small tool, not by the game), 12 frames over 1.2 s, six people beside the
+  performers they were captured from.
+- **Good:** heads are back over the shoulders, backs upright, and trunk, arms and stride follow the performer in every frame. This answers the
+  forward heads measured above; board 190 was made before it.
+- **Open:** as one leg passes the other, the leg that carries the weight stays more bent than the performer's (Teddy, passer-by 29). Fingers are still
+  spread and stiff.
+- **Not judged:** weight, foot contact and smoothness in the running game. Films are being made.
