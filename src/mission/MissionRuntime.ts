@@ -406,9 +406,14 @@ export class MissionRuntime {
   }
 
   /** The date the calendar may not pass (worldClock.nextPinnedDate): the earliest last day of a story job still to do. */
-  pinnedDate(): string | null {
+  pinnedDate(night = true): string | null {
     const st = this.host.state(); let d: string | null = null;
-    for (const m of this.missions.values()) { const end = isMain(m) ? m.requires?.dateRange?.[1] : undefined; if (end && !isDone(st.missions[m.id]) && (!d || end < d)) d = end; }
+    for (const m of this.missions.values()) {
+      // a night job (22:00-03:00) is still the same night after midnight: held on its own date the calendar went from 23:59 back to the 0:00 of that day, which
+      // is the night before, and the job was shut until ten the next evening (M13 at 0:42). `night` false: the day the story names, for the player to read
+      const r = isMain(m) ? m.requires : undefined, last = r?.dateRange?.[1], w = r?.timeWindow, end = last && night && w && hm(w[0]) > hm(w[1]) ? new Date(Date.parse(last + 'T12:00:00Z') + 86_400_000).toISOString().slice(0, 10) : last;
+      if (end && !isDone(st.missions[m.id]) && (!d || end < d)) d = end;
+    }
     return d;
   }
   /** Saves from before `rewards.act` was read finished Act 1's last job and stayed in Act 1: the act follows what is done. */
