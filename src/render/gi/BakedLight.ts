@@ -12,13 +12,13 @@
  * ?gi=0, or no bake file: none of this is made and the old lights stay in the scene.
  */
 import * as THREE from 'three/webgpu';
-import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
+import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, smoothstep, texture3D, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import { lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
 import { A_MIN, A_STOPS, adaptStops, type GiAtlas, type GiLight } from './relight';
-import type { GiHeader } from './format';
+import { groundAt, GROUND_MIN, GROUND_RANGE, type GiHeader } from './format';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 /** metres over which the baked light hands over to the analytic fill at the block's edge */
@@ -29,7 +29,7 @@ const STEPS = 6;
 const OFFSET = [0.55, 1.6];
 /** a car's street panorama has its walls painted in: this share of the open fill already shows it at full strength */
 const PANORAMA = 0.5;
-/** the two levels cross over between these heights (world y) */
+/** the two levels cross over between these heights above the ground */
 const BLEND: [number, number] = [6.6, 7.9];
 
 class GiLightSource extends THREE.Light { constructor(readonly gi: BakedLight) { super(0xffffff, 1); this.name = 'baked-light'; } }
@@ -62,6 +62,7 @@ export const unlessBaked = (v: N): N => (weightFn ? mix(v, float(1), weightFn())
 const viewWorld = (): N => (cameraWorldMatrix as N).mul(vec4(positionView, 1)).xyz;
 /** the lamp intensity (render/lampLight.ts) the bake was made with: its bounce follows when that changes */
 const LAMP_BAKED = 520;
+const smooth01 = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const LUM: [number, number, number] = [0.2126, 0.7152, 0.0722];
 /** Shared per-frame uniforms, like three's own lights: three does not refresh a plain material's own uniforms while its mesh
  *  stands still, and the far skyline kept the noon light all night. */
@@ -70,7 +71,7 @@ const perFrame = (v: unknown): N => (uniform as N)(v).setGroup(renderGroup);
 export class BakedLight {
   readonly light: GiLightSource;
   readonly stats = { downloadMB: 0, gpuMB: 0, unpackMs: 0, relights: 0, relightMs: 0, slices: 0, uploadMs: 0, ready: false };
-  private on: N = perFrame(0);
+  private on: N = perFrame(0); private dim: N = perFrame(1); private sunShare = 0;
   private sky: N = perFrame(new THREE.Color()); private ground: N = perFrame(new THREE.Color()); private bounce: N = perFrame(new THREE.Color()); private bounceDir: N = perFrame(new THREE.Vector3());
   private tex!: THREE.Data3DTexture; private worker!: Worker;
   private spare: ArrayBuffer | null = null; private pending: Uint8Array | null = null; private z = 0;
@@ -89,15 +90,16 @@ export class BakedLight {
   /** how much of the night sky fill goes everywhere (0.55 until the lamps came down from 520 to 170: brick fell to 4/255) */
   nightDim = 0;
   /** how much of the night sky fill is gone by 60 m up: the glow over the city comes from its streets (oversight, m3a/m3b) */
-  nightFade = 0.9;
+  nightFade = 0.9; // only once the sky itself is dark, sun 6 to 11 deg down: with the lamps' switch-on it blacked out tower tops under a bright 20:40 sky
 
-  /** share of the direct sun a passing cloud takes from the block, 0..1, slowly averaged (weather's blockShade): the bounce dims with it */
+  /** share of the direct sun a passing cloud takes from the block, 0..1 (weather's blockShade). The baked light dims by the sun's average share
+   *  of it, one uniform: a cloud never starts a remix (oversight 2026-12-24) */
   sunShade = 0;
 
   /** radiance of a lit shop window at night (scene units): about 1.2 on the pavement a metre out, half a lamp's pool */
   shopGain = 2;
 
-  private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas, private masks: Uint8Array[]) {
+  private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas, private masks: Uint8Array[], private groundMap: Uint8Array) {
     this.light = new GiLightSource(this);
     weightFn = () => this.weight();
   }
@@ -115,7 +117,7 @@ export class BakedLight {
         worker.onmessage = (e: MessageEvent<GiReply>) => (e.data.kind === 'ready' ? res(e.data) : rej(new Error(e.data.kind === 'error' ? e.data.error : 'unexpected reply')));
         worker.onerror = (e) => rej(new Error(e.message)); worker.postMessage({ kind: 'load', file } satisfies GiRequest, [file]);
       });
-      const gi = new BakedLight(atmosphere, ready.header, ready.atlas, ready.masks), a = ready.atlas, n = a.width * a.height * a.depth * 4;
+      const gi = new BakedLight(atmosphere, ready.header, ready.atlas, ready.masks, ready.ground), a = ready.atlas, n = a.width * a.height * a.depth * 4;
       gi.worker = worker; worker.onmessage = (e: MessageEvent<GiReply>) => gi.reply(e.data);
       const t = gi.tex = new THREE.Data3DTexture(new Uint8Array(n), a.width, a.height, a.depth);
       t.name = 'gi:volume'; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 4; t.needsUpdate = true; if (ready.header.fine) gi.mix = 0;
@@ -129,6 +131,11 @@ export class BakedLight {
     const { x0, x1, z0, z1 } = this.box(), F: (v: number) => N = float;
     const d: N = min(min(P.x.sub(x0), F(x1).sub(P.x)) as N, min(P.z.sub(z0), F(z1).sub(P.z)) as N);
     return (smoothstep as N)(F(0), F(EDGE), d).mul(this.on);
+  }
+  /** height of the ground under P (the grids count from it): one read of the volume's spare row */
+  private groundUnder(P: N): N {
+    const g = this.header.grids[0], at = this.atlas, c: N = clamp(P.xz.sub(vec2(g.origin[0], g.origin[2])).div(vec2(g.cell[0], g.cell[2])), vec2(0), vec2(g.dims[0] - 1, g.dims[2] - 1)).add(0.5);
+    return (texture3D(this.tex, vec3(c.x, at.ground + 0.5, c.y).div(vec3(at.width, at.height, at.depth))) as N).level(0).x.mul(GROUND_RANGE).add(GROUND_MIN);
   }
   private sample(level: number, P: N, n: N, r?: N): N {
     const g = this.header.grids[level], at = this.atlas, S = vec3(at.width, at.height, at.depth), D = g.dims, tex = this.tex;
@@ -147,13 +154,13 @@ export class BakedLight {
       const P: N = viewWorld().toVar();
       const n: N = normalWorld, w: N = this.weight(P).toVar(), E: N = vec4(0).toVar();
       If(w.greaterThan(0.001), () => {
-        const ng: N = (normalViewGeometry as N).transformNormalByInverseViewMatrix(cameraViewMatrix).normalize(), k: N = smoothstep(BLEND[0], BLEND[1], P.y).toVar(), a: N = vec4(0).toVar(), b: N = vec4(0).toVar();
-        If(k.lessThan(0.999), () => { a.assign(this.sample(0, P.add(ng.mul(OFFSET[0])), n, r)); });
-        If(k.greaterThan(0.001), () => { b.assign(this.sample(1, P.add(ng.mul(OFFSET[1])), n, r)); });
+        const ng: N = (normalViewGeometry as N).transformNormalByInverseViewMatrix(cameraViewMatrix).normalize(), Q: N = vec3(P.x, P.y.sub(this.groundUnder(P)), P.z).toVar(), k: N = smoothstep(BLEND[0], BLEND[1], Q.y).toVar(), a: N = vec4(0).toVar(), b: N = vec4(0).toVar();
+        If(k.lessThan(0.999), () => { a.assign(this.sample(0, Q.add(ng.mul(OFFSET[0])), n, r)); });
+        If(k.greaterThan(0.001), () => { b.assign(this.sample(1, Q.add(ng.mul(OFFSET[1])), n, r)); });
         E.assign(mix(a, b, k));
       });
       const fill = (d: N): N => mix(this.ground, this.sky, d.y.mul(0.5).add(0.5)).add(vec3(this.bounce as N).mul(max(dot(d, this.bounceDir), 0)));
-      const lit: N = mix(fill(n), E.xyz, w);
+      const lit: N = mix(fill(n), E.xyz.mul(this.dim), w);
       return r ? vec4(lit, mix(float(1), clamp(E.w.div(max(dot(fill(r), vec3(...LUM)), 1e-4).mul(PANORAMA)), 0, 1), w)) : lit;
     })();
   }
@@ -169,22 +176,22 @@ export class BakedLight {
     } catch (e) { console.warn('[gi] fine light volume missing, the coarse one stays:', e); }
   }
   private now(): GiLight {
-    const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity * (1 - Math.min(1, Math.max(0, this.sunShade))) : 0, c = A.sun.color; // the moon's bounce is nothing
+    const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
-    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * A.state.lightsOn, shops: this.shopGain * A.state.lightsOn };
+    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-6 - A.state.sunElevation) / 5), shops: this.shopGain * A.state.lightsOn };
   }
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
-    return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
+    return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1, Math.abs((a.skyFade ?? 0) - (b.skyFade ?? 0)) * b.sky[1]) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
   }
   /** mix again now, whatever has changed (after a gain or a new bake: tools/gi) */
   refresh() { this.last = null; }
   private request(L: GiLight) { this.last = L; this.busy = true; const buffer = this.spare ?? undefined; this.spare = null; this.worker.postMessage({ kind: 'light', light: L, buffer, mix: this.mix } satisfies GiRequest, buffer ? [buffer] : []); }
   private reply(m: GiReply) {
     if (m.kind === 'error') { console.warn('[gi]', m.error); this.busy = false; return; }
-    if (m.kind === 'ready') { this.masks = m.masks; this.fineReady = true; this.stats.unpackMs = m.ms; return; }
+    if (m.kind === 'ready') { this.masks = m.masks; this.groundMap = m.ground; this.fineReady = true; this.stats.unpackMs = m.ms; return; }
     if (m.kind !== 'lit') return;
-    this.stats.relights++; this.stats.relightMs = m.ms;
+    this.sunShare = m.sunShare; this.stats.relights++; this.stats.relightMs = m.ms;
     const d = new Uint8Array(m.buffer);
     if (!this.stats.ready) { this.stats.ready = true; this.tex.image.data = d; this.tex.needsUpdate = true; this.on.value = 1; this.busy = false; return; } // the first one goes up whole, before play
     this.pending = d; this.z = 0;
@@ -195,6 +202,7 @@ export class BakedLight {
     const A = this.atmosphere, h = A.hemi, b = A.bounce;
     this.sky.value.copy(h.color).multiplyScalar(h.intensity); this.ground.value.copy(h.groundColor).multiplyScalar(h.intensity);
     this.bounce.value.copy(b.color).multiplyScalar(b.intensity); this.bounceDir.value.copy(b.position).normalize();
+    this.dim.value = 1 - Math.min(1, Math.max(0, this.sunShade)) * this.sunShare;
     if (this.pending) this.upload(renderer);
     if (!this.busy && this.stats.ready && this.fineReady && this.mix < 1) { this.mix = Math.min(1, this.mix + 1 / STEPS); this.request(this.now()); }
     if (!this.busy) { const L = this.now(); if (!this.last || this.moved(this.last, L)) this.request(L); }
@@ -209,7 +217,7 @@ export class BakedLight {
       this.evT = 0.2; const b = this.box(), e = cam.matrixWorld.elements, p = cam.position, L = this.last;
       const inside = Math.min(p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z) > EDGE;
       // where one stands, and up to 12 m along the view
-      const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, Math.max(1.2, p.y - e[9] * d), p.z - e[10] * d]);
+      const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]).map(([x, y, z]) => [x, Math.max(1.2, y - groundAt(this.header.grids[0], this.groundMap, x, z)), z]);
       this.evWant = on && inside && L && this.stats.ready ? adaptStops(this.header, this.atlas, this.tex.image.data as Uint8Array, this.masks, pts, L, 1 + 0.6 * this.atmosphere.overcast * (1 - this.atmosphere.state.lightsOn)) * (1 - this.atmosphere.state.lightsOn) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));

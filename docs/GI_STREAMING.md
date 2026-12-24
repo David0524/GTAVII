@@ -4,7 +4,7 @@ Status 2026-12-23: step 1 is built. Steps 2 to 4 are a design, no code yet.
 
 ## What players must get
 - Nothing waits for a big file before play. No visible jump when detail arrives, at a block's edge, or in a fast car.
-- The same cost per pixel as today: 3 reads of one 3D texture (6 in the band where street and wall grids cross).
+- Nearly the same cost per pixel as today: 4 reads of one 3D texture instead of 3 (7 in the band where street and wall grids cross).
 - A missing or failed block falls back to coarser light, never to black.
 
 ## Files
@@ -54,6 +54,16 @@ small files, so a block shows its own light long before its big file is needed.
 A light change still remixes everything in one go. A move does too: what stays inside comes out identical (same probe, same
 place, same dither), so the existing slice upload serves and no strip code is needed; only the trusted box has to wait.
 
+## The ground is not flat
+Street level runs from -11 m to +12 m over the map, by up to 10 m inside one 200 m chunk (measured from terrain.bin).
+Madison's fixed range, -4 to 9 m, fits only because Madison is flat.
+- Probes stand at a height above the GROUND: column (x, z) starts at the terrain's height there, rounded to 1/8 m. Neighbouring
+  columns shear against each other and the lookup shears the same way, so filtering stays right.
+- The shader needs that height. It goes into a spare row of the same 3D texture, 8 bits over 32 m: one more read (4 instead
+  of 3), no new texture slot (garments and car paint are near the limit).
+- The street / wall crossover (6.6 to 7.9 m) then also counts from the ground.
+- This changes where the bake puts its probes, so it must be in BEFORE the final Madison bake.
+
 ## Memory, the open problem
 Unpacked, a probe is 4 B of sky plus 6 B for each of 9 layers: 58 B. Madison's 1.68 million probes take about 97 MB of
 worker memory; four such blocks would not fit on a small machine. Options, to be measured:
@@ -63,7 +73,8 @@ worker memory; four such blocks would not fit on a small machine. Options, to be
 
 ## Steps
 1. Boot from the coarse file, blend to the fine one. **Built** (`BakedLight.loadFine`, `?gifine=0` shows the coarse light).
-2. Movable window over one block: wrapped addressing, strips, the trusted box as a uniform. Test: walk and drive across Madison, compare
+2. a. Probes above the ground, in the bake tool and the shader; then the final Madison bake.
+   b. Movable window over one block: wrapped addressing, strips, the trusted box as a uniform. Test: walk and drive across Madison, compare
    pictures before and after a step; they must not differ.
 3. Several blocks: a list of blocks with their boxes, load and drop by distance. Then Hotel Corwin.
 4. `city.bin`, and the fade to it in place of the analytic fill.

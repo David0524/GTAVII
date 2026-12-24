@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeChannel, encodeChannel } from '../src/render/gi/codec';
-import { fromDiff, toDiff, encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
-import { adaptStops, atlasOf, relight, sampleAtlas, spread, type GiLight, type GiRecords } from '../src/render/gi/relight';
+import { groundAt, groundCode, groundOf, packGround, unpackGround, fromDiff, toDiff, encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
+import { adaptStops, atlasOf, relight, sampleAtlas, spread, writeGround, type GiLight, type GiRecords } from '../src/render/gi/relight';
 import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 
-const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI2', block: 't', seed: 1, date: '1974-06-21', sunKeys: keys, grids: [{ origin: [0, 0, 0], cell: [1, 1, 1], dims: [5, 3, 6] }, { origin: [0, 3, 0], cell: [4, 4, 4], dims: [2, 2, 2] }], layers: [{ name: 'skyB', peak: 0.2 }, { name: 'sun0', peak: 0.4 }, { name: 'sun1', peak: 0.4 }, { name: 'lamps', peak: 1 }] });
+const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI3', block: 't', seed: 1, date: '1974-06-21', sunKeys: keys, grids: [{ origin: [0, 0, 0], cell: [1, 1, 1], dims: [5, 3, 6] }, { origin: [0, 3, 0], cell: [4, 4, 4], dims: [2, 2, 2] }], layers: [{ name: 'skyB', peak: 0.2 }, { name: 'sun0', peak: 0.4 }, { name: 'sun1', peak: 0.4 }, { name: 'lamps', peak: 1 }] });
 /** every probe the same: open sky from above (a = b.y = 0.5), sun0 bounce from below, sun1 from +x */
 function flat(h: GiHeader, seen = 1): GiRecords {
   return h.grids.map((g) => {
@@ -91,4 +91,16 @@ test('the coarse boot light spreads over the fine texture: same level, shut-in p
 test('red and blue stored against green come back exactly, for any lamp colour; rounding green keeps the hue', () => {
   const u = new Uint8Array([255, 190, 114, 1, 2, 3, 20, 24, 22, 4, 5, 6]), v = fromDiff(toDiff(u.slice())); assert.deepEqual([...v], [...u]);
   const d = toDiff(u.slice()); d[7] += 2; const w = fromDiff(d); assert.deepEqual([w[6] - w[7], w[8] - w[7]], [-4, -2]);
+});
+test('grids stand on the ground: heights survive the file to 1/16 m, the texture row matches the CPU lookup, slopes included', () => {
+  const g = H().grids[0], at = atlasOf(H().grids), code = new Uint8Array(g.dims[0] * g.dims[2]).map((_, i) => groundCode(-10.9 + (i % 5) * 0.7 + Math.floor(i / 5) * 3));
+  assert.deepEqual(unpackGround(packGround(code)), code); near(groundOf(groundCode(11.97)), 11.97, 0.0626); near(groundOf(groundCode(-10.9)), -10.9, 0.0626);
+  near(groundAt(g, code, 2.5, 3), (groundOf(code[17]) + groundOf(code[18])) / 2, 1e-6);
+  const t = new Uint8Array(at.width * at.height * at.depth * 4); writeGround(g, at, code, t);
+  for (const [i, k] of [[0, 0], [4, 5], [2, 3]]) assert.equal(t[((k * at.height + at.ground) * at.width + i) * 4], code[k * 5 + i]);
+  assert.ok(at.ground >= 3 * g.dims[1], 'the row is clear of the light');
+});
+test('relight reports the sun share a cloud can take: none at night, all of it with the sky off, in between by day', () => {
+  const h = H(), at = atlasOf(h.grids), go = (o: Partial<GiLight>) => relight(h, flat(h), at, L(o), new Uint8Array(at.width * at.height * at.depth * 4));
+  assert.equal(go({}), 0); near(go({ sky: [0, 0, 0], sun: [3, 3, 3] }), 1, 1e-6); near(go({ sun: [3, 3, 3] }), 0.3 / (0.6 + 0.3), 0.02);
 });

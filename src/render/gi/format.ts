@@ -16,9 +16,11 @@
  * Bounce layers keep a per channel (sqrt coded against the layer's own peak) and one b direction for the luminance, coded
  * as b/a: 6 bytes a probe unpacked. In the file every channel is transform coded (codec.ts), then the lot is deflated.
  */
-export const GI_MAGIC = 'T74GI2';
+export const GI_MAGIC = 'T74GI3';
+/** the format before: the same without the ground heights, its grids counting from y = 0 (read as flat ground there) */
+export const GI_FLAT = 'T74GI2';
 export interface GiGrid {
-  /** world position of probe (0,0,0), metres */
+  /** probe (0,0,0): world x and z; y counts from the GROUND under each column (streets run from -11 to +12 m over the map) */
   origin: [number, number, number];
   cell: [number, number, number];
   dims: [number, number, number];
@@ -46,6 +48,18 @@ export const quantOf = (l: { peak: number }) => { const k = Math.min(6, Math.max
  */
 export const toDiff = (u: Uint8Array) => { for (let o = 0; o < u.length; o += LAYER_BYTES) for (const c of [0, 2]) u[o + c] = Math.min(255, Math.max(0, u[o + c] - u[o + 1] + 128)); return u; };
 export const fromDiff = (u: Uint8Array) => { for (let o = 0; o < u.length; o += LAYER_BYTES) for (const c of [0, 2]) u[o + c] = Math.min(255, Math.max(0, u[o + c] + u[o + 1] - 128)); return u; };
+/** the ground height under each street column, a byte: 1/8 m steps from GROUND_MIN. It shapes the grid (bake) and undoes it (shader) */
+export const GROUND_MIN = -14, GROUND_RANGE = 255 / 8;
+export const groundCode = (h: number) => Math.min(255, Math.max(0, Math.round((h - GROUND_MIN) * 8)));
+export const groundOf = (code: number) => GROUND_MIN + code / 8;
+/** height of the ground at world (x, z) from the columns of street grid g, as the texture filter gives it */
+export function groundAt(g: GiGrid, ground: Uint8Array, x: number, z: number): number {
+  const [nx, , nz] = g.dims, fx = Math.min(nx - 1, Math.max(0, (x - g.origin[0]) / g.cell[0])), fz = Math.min(nz - 1, Math.max(0, (z - g.origin[2]) / g.cell[2])), i = Math.min(nx - 2, Math.floor(fx)), k = Math.min(nz - 2, Math.floor(fz)), u = fx - i, v = fz - k, h = (a: number, b: number) => ground[b * nx + a];
+  return groundOf((h(i, k) * (1 - u) + h(i + 1, k) * u) * (1 - v) + (h(i, k + 1) * (1 - u) + h(i + 1, k + 1) * u) * v);
+}
+/** neighbour differences: a few KB once deflated */
+export const packGround = (g: Uint8Array) => g.map((v, i) => (v - (i ? g[i - 1] : 0)) & 255);
+export const unpackGround = (d: Uint8Array) => { const o = new Uint8Array(d.length); let v = 0; d.forEach((x, i) => { o[i] = v = (v + x) & 255; }); return o; };
 /** a bit per probe, in probe order */
 export const packBits = (m: Uint8Array) => { const o = new Uint8Array(Math.ceil(m.length / 8)); m.forEach((v, i) => { if (v) o[i >> 3] |= 1 << (i & 7); }); return o; };
 export const probeCount = (g: GiGrid) => g.dims[0] * g.dims[1] * g.dims[2];
@@ -63,7 +77,7 @@ export function encodeLayer(rgb: ArrayLike<number>, i: number, b: ArrayLike<numb
 }
 export const lum = (r: number, g: number, b: number) => r * 0.2126 + g * 0.7152 + b * 0.0722;
 
-/** File = u32 header length, header JSON, then one deflate-raw body: per grid, a bit per probe (1: some lookup
+/** File = u32 header length, header JSON, then one deflate-raw body: the ground under the street columns (of the fine grid, in a boot file too), then per grid, a bit per probe (1: some lookup
  *  from the street can reach it), the sky's 4 channels then each
  *  layer's 6, every channel coded by codec.ts with the step QUANT gives it. */
 export function packFile(h: GiHeader, body: Uint8Array): Uint8Array {
@@ -73,7 +87,7 @@ export function packFile(h: GiHeader, body: Uint8Array): Uint8Array {
 export function readHeader(buf: ArrayBuffer): { header: GiHeader; body: Uint8Array } {
   const n = new DataView(buf).getUint32(0, true); if (n > 1 << 16) throw new Error('not a light volume');
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as GiHeader;
-  if (header.magic !== GI_MAGIC) throw new Error(`light volume ${header.magic}, expected ${GI_MAGIC}`);
+  if (header.magic !== GI_MAGIC && header.magic !== GI_FLAT) throw new Error(`light volume ${header.magic}, expected ${GI_MAGIC}`);
   return { header, body: new Uint8Array(buf, 4 + n) };
 }
 

@@ -26,22 +26,28 @@ export interface GiLight {
 }
 /** world heights between which `skyFade` sets in */
 export const FADE = [8, 60];
-export interface GiAtlas { width: number; height: number; depth: number; /** per level: texel of probe (0,0,0) of channel c = base + c × step */ base: [number, number, number][]; step: [number, number, number][] }
+export interface GiAtlas { width: number; height: number; depth: number; /** the row (y) that holds the ground's height code under each street column */ ground: number; /** per level: texel of probe (0,0,0) of channel c = base + c × step */ base: [number, number, number][]; step: [number, number, number][] }
 export function atlasOf(grids: GiGrid[]): GiAtlas {
   const [a, b] = grids, w = Math.max(a.dims[0], b ? b.dims[0] * 3 : 0), h = Math.max(a.dims[1] * 3, b ? b.dims[1] : 0);
-  return { width: w, height: h, depth: a.dims[2] + (b ? b.dims[2] : 0), base: [[0, 0, 0], [0, 0, a.dims[2]]], step: [[0, a.dims[1], 0], [b ? b.dims[0] : 0, 0, 0]] };
+  return { width: w, height: h + 1, ground: h, depth: a.dims[2] + (b ? b.dims[2] : 0), base: [[0, 0, 0], [0, 0, a.dims[2]]], step: [[0, a.dims[1], 0], [b ? b.dims[0] : 0, 0, 0]] };
 }
 /** the records of one bake: per grid, the reachable-probe bits, sky (4 B) then each layer (6 B), interleaved per probe */
 export type GiRecords = { mask: Uint8Array; sky: Uint8Array; layers: Uint8Array[] }[];
 
+/** the ground row, into a mixed volume (every buffer needs it once) */
+export function writeGround(g: GiGrid, at: GiAtlas, ground: Uint8Array, out: Uint8Array): void {
+  for (let k = 0; k < g.dims[2]; k++) for (let i = 0; i < g.dims[0]; i++) out[((k * at.height + at.ground) * at.width + i) * 4] = ground[k * g.dims[0] + i];
+}
 const jitter = (p: number) => { let h = Math.imul(p ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, out: Uint8Array): void {
+/** Returns the sun's share of the light in the volume (street probes the light reaches, luminance): what a cloud over the block takes away. */
+export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, out: Uint8Array): number {
   const li = (n: string) => h.layers.findIndex((l) => l.name === n), bl = sunBlend(h.sunKeys, L.minutes);
   // [layer, r, g, b]: what each bounce layer is multiplied by now
   const use: [number, number, number, number][] = [[li('skyB'), ...L.sky]];
   if (L.sun[1] > 1e-5) { use.push([li(`sun${bl.i}`), L.sun[0] * (1 - bl.t), L.sun[1] * (1 - bl.t), L.sun[2] * (1 - bl.t)]); if (bl.t > 0) use.push([li(`sun${bl.j}`), L.sun[0] * bl.t, L.sun[1] * bl.t, L.sun[2] * bl.t]); }
   if (L.lamps > 0) use.push([li('lamps'), L.lamps, L.lamps, L.lamps]);
   if (L.shops) use.push([li('shops'), L.shops, L.shops, L.shops]);
+  const suns = new Set(use.slice(1).filter(([i]) => h.layers[i]?.name.startsWith('sun')).map(([i]) => i)); let sunY = 0, allY = 0;
   const on = use.filter(([i]) => i >= 0), a = [0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0, 0, 0], S = [0, 0, 0], fade = L.skyFade ?? 0, lg = 255 / A_STOPS;
   h.grids.forEach((g, gi) => {
     const { mask, sky, layers } = rec[gi], [nx, ny] = g.dims, n = probeCount(g), base = at.base[gi], st = at.step[gi];
@@ -57,8 +63,10 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
       for (let c = 0; c < 3; c++) { a[c] = v * S[c]; b[c * 3] = vx * S[c]; b[c * 3 + 1] = vy * S[c]; b[c * 3 + 2] = vz * S[c]; }
       for (let k = 0; k < on.length; k++) {
         const u = on[k], q = layers[u[0]], o = p * LAYER_BYTES, pk = h.layers[u[0]].peak / 65025, dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]);
+        if (gi === 0 && suns.has(u[0])) sunY += q[o + 1] * q[o + 1] * pk * u[2];
         for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * pk * u[1 + c]; a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; }
       }
+      if (gi === 0) allY += a[1];
       }
       const i = p % nx, r = (p - i) / nx, j = r % ny, k = (r - j) / ny, t = ((k * at.height + j) * at.width + i) * 4, jt = jitter(p);
       for (let c = 0; c < 3; c++) {
@@ -68,6 +76,7 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
       }
     }
   });
+  return allY > 0 ? sunY / allY : 0;
 }
 /**
  * A coarse bake's light spread over the fine one's texture, so the picture starts from a few hundred KB and the shader never knows.
@@ -94,7 +103,7 @@ export function spread(from: GiGrid[], atC: GiAtlas, tex: Uint8Array, masks: Uin
     return open;
   });
 }
-/** CPU twin of the shader's lookup, without the edge fade (tests, and per-object light if anyone wants it) */
+/** CPU twin of the shader's lookup (p's y counts from the ground: groundAt), without the edge fade (tests, and per-object light if anyone wants it) */
 export function sampleAtlas(h: GiHeader, at: GiAtlas, tex: Uint8Array, level: number, p: number[], n: number[]): [number, number, number] {
   const g = h.grids[level], f = [0, 1, 2].map((e) => Math.min(g.dims[e] - 1, Math.max(0, (p[e] - g.origin[e]) / g.cell[e]))), i0 = f.map(Math.floor), out: [number, number, number] = [0, 0, 0];
   for (let c = 0; c < 3; c++) {
@@ -110,7 +119,7 @@ export function sampleAtlas(h: GiHeader, at: GiAtlas, tex: Uint8Array, level: nu
 
 /**
  * Eye adaptation from the bake (stops, 0..max): how far the light round (x, y, z), averaged over all directions, lies under an
- * open square's. The street floor in the middle of an avenue gets next to nothing; deep shade under tall fronts up to `max` (a stop).
+ * open square's (points' y from the ground). The street floor in the middle of an avenue gets next to nothing; deep shade under tall fronts up to `max` (a stop).
  */
 export function adaptStops(h: GiHeader, at: GiAtlas, tex: Uint8Array, masks: Uint8Array[], points: number[][], L: GiLight, max = 1): number {
   const Y = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, open = Y(L.sky) / 2 + Y(L.sun) * 0.03;
