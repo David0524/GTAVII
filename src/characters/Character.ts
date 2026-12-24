@@ -122,6 +122,7 @@ const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.include
  *  level top (board 148: at 22 mm, now that the top is no longer cut low in steps, our neck stood out of the head's
  *  narrower neck under the chin as a flat slab; ?oldnecktop restores 22 with the stepped cut) */
 const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : typeof location !== 'undefined' && location.search.includes('oldnecktop') ? 22 : 10) / 1000;
+const NECK_SHADE = typeof location !== 'undefined' && location.search.includes('neckshade=') ? +new URLSearchParams(location.search).get('neckshade')! : 0.025;
 /** the lowest point of a garment */
 const hemOf = (P: Float32Array) => { let y = Infinity; for (let i = 1; i < P.length; i += 3) if (P[i] < y) y = P[i]; return y; };
 export class Character {
@@ -342,7 +343,7 @@ export class Character {
       }
     }
     else {
-      const shape = this.model.evaluate({ ...this.appearance.body, stature: this.appearance.stature });
+      const shape = this.model.evaluate({ ...this.appearance.body, ...(this.desc.overrides?.rbHead ? { headOwn: 1 } : {}), stature: this.appearance.stature });
       const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
       this.rbFit = rb ? fitHead(rb, shape.joints) : null;
       // ICT heads (packed): our body keeps its own neck and the head's neck is stitched onto it.
@@ -387,8 +388,8 @@ export class Character {
       if (A && B && M1 && nl.every(Number.isFinite)) for (let v = 0; v < P.count; v++) {
         if (M1.getX(v) !== 0) continue; // skin only
         const y = P.getY(v); if (y < y0) continue;
-        const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w);
-        A.setXYZ(v, A.getX(v) + (nl[0] - A.getX(v)) * ws, A.getY(v) + (nl[1] - A.getY(v)) * ws, A.getZ(v) + (nl[2] - A.getZ(v)) * ws);
+        const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w), jaw = 1 - NECK_SHADE * Math.max(0, Math.min(1, (y - y1 + 0.045) / 0.045)); // (jaw: the head's own neck lies in the shade its jaw is baked with; ours eases out of it)
+        A.setXYZ(v, (A.getX(v) + (nl[0] - A.getX(v)) * ws) * jaw, (A.getY(v) + (nl[1] - A.getY(v)) * ws) * jaw, (A.getZ(v) + (nl[2] - A.getZ(v)) * ws) * jaw);
         B.setX(v, B.getX(v) * (1 - ws)); M1.setW(v, M1.getW(v) * (1 - 0.7 * ws));
         if (band && M0 && M0.getW(v) <= 0) M0.setW(v, -ws);
       }

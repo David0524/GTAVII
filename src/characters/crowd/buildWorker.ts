@@ -63,7 +63,7 @@ self.onmessage = async (e: MessageEvent) => {
     // the main thread's no-reply timeout runs from here, not from the post: requests queue behind each other on this one
     // worker (a beat cop timed out waiting behind two cast assemblies, then built on the main thread)
     (self as unknown as Worker).postMessage({ type: 'started', id: m.id });
-    const shape = model.evaluate({ ...m.appearance.body, stature: m.appearance.stature });
+    const shape = model.evaluate({ ...m.appearance.body, ...(m.head ? { headOwn: 1 } : {}), stature: m.appearance.stature });
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
     const ict = !!m.head?.packed;
     const asm = assemble(model, shape, m.appearance, m.outfit, m.lod, false, fit ? { headCutY: fit.cutY, headRing: fit.ringY, ...(ict ? { headBand: m.ictBand, neckPull: { ringR: fit.ringR, axis: fit.neckAxis } } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), keepHair: !!m.keepHair, headFace: headFaceExtents({ meta: m.head }, fit), ...(ict && m.keepHair ? { keepShape: true } : {}), ...m.mg } : m.mg);
@@ -80,7 +80,7 @@ self.onmessage = async (e: MessageEvent) => {
     for (let k = 0; !model; k++) { if (initError || k > 1500) throw new Error(initError ?? 'body model not loaded in 30 s'); await new Promise((r) => setTimeout(r, 20)); }
     const app0 = generateAppearance(m.seed);
     const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, archetype: m.archetype }), appearance = dutyFit(app0, outfit.uniform);
-    const shape = model.evaluate({ ...appearance.body, stature: appearance.stature });
+    const shape = model.evaluate({ ...appearance.body, ...(m.head ? { headOwn: 1 } : {}), stature: appearance.stature });
     // a Rocketbox or ICT head (near ring, Medium+; ICT: packed, our neck kept, see Character.build): assemble headless and return what the main thread needs to fit it
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
     const kc = kits.size ? kitFor(outfit, appearance.sex, m.seed) : null, kg = kc ? kits.get(kc.id) : undefined;
