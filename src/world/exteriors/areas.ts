@@ -15,8 +15,11 @@ import type { BuildingSpec } from './facade';
 // ---- 42nd St, Bryant Park, Fifth above 35th (exteriors 4)
 // import * as midtown42 from './midtown42';
 
-// ---- The Garment District, W 35th to W 40th St, Sixth to Ninth (exteriors 5)
+// ---- Garment District, W 35th to W 40th (exteriors 5)
 import * as garment from './garment';
+
+// ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
+// import * as fifth from './fifth';
 
 interface Area { AREA_BUILDINGS: Record<string, BuildingSpec>; AREA_GROUPS: Record<string, string[]> }
 const AREAS: Area[] = [
@@ -29,8 +32,11 @@ const AREAS: Area[] = [
   // ---- 42nd St, Bryant Park, Fifth above 35th (exteriors 4)
   // midtown42,
 
-  // ---- The Garment District, W 35th to W 40th St, Sixth to Ninth (exteriors 5)
+  // ---- Garment District, W 35th to W 40th (exteriors 5)
   garment,
+
+  // ---- Fifth Ave W 27th to 35th, Empire State, Madison Ave (exteriors 6)
+  // fifth,
 
 ];
 

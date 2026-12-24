@@ -44,6 +44,11 @@ export function roofThings(of: BuildingSpec): BuildingSpec {
         if (lod < 2) for (let i = 1; i < 6; i++) k.cyl('paint', cs, cd, top + (T.h * i) / 6, top + (T.h * i) / 6 + 0.05, T.r + 0.02, T.r + 0.02, seg, [false, false]); k.col = null;
       }
       k.resetState();
+    },
+    proxy: (k, oy, t) => { // plain shadow casters: the bulkhead, the platform and the tank as boxes and a drum
+      const y = LOW_ROOF; k.f = t.frameFor([B.x[1], B.z[0]], [B.x[0], B.z[0]], oy).fr; k.box('shadow', 0, B.x[1] - B.x[0], y, y + B.h, -(B.z[1] - B.z[0]), 0, ['bottom']);
+      const w = P.x[1] - P.x[0], l = P.z[1] - P.z[0], top = y + P.h; k.f = t.frameFor([P.x[1], P.z[0]], [P.x[0], P.z[0]], oy).fr; k.box('shadow', 0, w, top - 0.16, top, -l, 0, []); k.cyl('shadow', P.x[1] - T.x, -(T.z - P.z[0]), top, top + T.h + 0.5, T.r, T.r * 0.8, 8);
+      for (const s of [0.12, w - 0.12]) for (const d of [-0.12, -l + 0.12]) k.bar('shadow', [s, y, d], [s, top, d], 0.16);
     } };
 }
 export const ARDEN = wing();
