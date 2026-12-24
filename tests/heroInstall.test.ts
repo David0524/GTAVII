@@ -169,3 +169,14 @@ test('a set without anybody new gives way at once, also while part of it is in v
   const last = t.sets().find((s) => s !== old)!; assert.equal(t.sets().length, 2); assert.equal(runs(last), 6, 'the waiting set is now the one with A in it'); assert.ok(t.sets().includes(old));
   t.whole.add(last); await frame(2); assert.deepEqual([...t.h.heroIds].sort(), [A, B].sort()); assert.equal(t.sets().length, 1);
 });
+
+test('fullIn: a front in the given view is drawn whole at any distance, the others as before, and null gives it back', async () => {
+  const t = setup(false), far = (id: string) => ({ ...result(id), far: { brick: { ...tri(), index: new Uint32Array([0, 1, 2, 0, 1, 2]) } } });
+  t.h.chunkFull('c', [A]); reply(far(A)); t.h.chunkFull('d', [B]); reply(far(B)); await soon();
+  const box = (id: string) => (t.h as unknown as { boxOf(id: string): number[] }).boxOf(id), a = box(A), cam = { x: a[1] + 150, z: (a[2] + a[3]) / 2 }, st = (id: string) => (t.h as unknown as { heroes: Map<string, { farShown?: boolean }> }).heroes.get(id)!.farShown;
+  t.step(cam); assert.equal(st(A), true, '150 m off: the far version');
+  const eye = new THREE.PerspectiveCamera(10, 1, 1, 1000), look = (x: number) => { eye.position.set(cam.x, 10, cam.z); eye.lookAt(x, 10, cam.z); eye.updateMatrixWorld(); return new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)); };
+  t.h.fullIn(look(a[0])); t.step(cam); assert.equal(st(A), false, 'in the view: whole');
+  t.h.fullIn(look(cam.x + 50)); t.step(cam); assert.equal(st(A), true, 'out of the view: as before');
+  t.h.fullIn(look(a[0])); t.step(cam); t.h.fullIn(null); t.step(cam); assert.equal(st(A), true, 'given back');
+});

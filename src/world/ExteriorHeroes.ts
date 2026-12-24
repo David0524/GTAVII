@@ -83,6 +83,7 @@ export function heroCuts(): HeroCut[] {
 const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.search).get('heromerge')?.startsWith('0');
 
 /** m from the camera to a hero's footprint box: Ultra's LOD0 shows under ON, goes back to LOD1 over OFF, is freed over DROP */
+const VIEWBOX = new THREE.Box3(), LO = new THREE.Vector3(), HI = new THREE.Vector3();
 /** toward the sun, for the shadow in the windows' reveals */
 const SUN = THREE.TSL.uniform(new THREE.Vector3(0, 1, 0));
 const NEAR_ON = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('heronear') ?? 0)) || 26, NEAR_OFF = NEAR_ON + 6, NEAR_DROP = 90; // (?heronear=35 to compare)
@@ -250,20 +251,28 @@ export class ExteriorHeroes {
     }
   }
   /** which heroes draw their LOD2 and, on Ultra, their LOD0 */
+  private full: THREE.Frustum | null = null;
+  /** Until it is given null, every front standing in this view is drawn in its tier's full version at any distance, not its far or mile one: for a shot that looks
+   *  at the square from a roof, where the far version is a flat slab. All versions are in the drawn set already, so it holds from the next frame and costs
+   *  triangles only (the opening: 1.98 to 2.41 million). Change it at a cut, never during a shot, and not on Medium or Low: the caller sees to that. */
+  fullIn(view: THREE.Frustum | null) { this.full = view ? view.clone() : null; }
+  private tallOf(h: Installed): number {
+    return (h.tall ??= Math.max(...(HERO_GROUPS[h.id] ?? [h.id]).map((q) => { const s = HERO_BUILDINGS[q]; return (s.base ?? 0) + (s.lift ?? 0) + Math.max(s.roofH, ...(s.mass?.masses.map((m) => m.h) ?? [0])); })));
+  }
   private updateNear(cam: { x: number; z: number }) {
     if (!MERGE) return;
     if (this.host.lod === 0) this.settleClose();
     for (const h of this.heroes.values()) {
       if (!h.group || !h.arrays) continue;
       const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
-      h.mileShown = !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
+      const whole = this.full !== null && this.full.intersectsBox(VIEWBOX.set(LO.set(b[0], -20, b[2]), HI.set(b[1], this.tallOf(h) + 30, b[3])));
+      h.mileShown = !whole && !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
       // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m
       const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
-      h.farShown = !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
+      h.farShown = !whole && !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
       if (LIGHT_CAST) {
         // a shadow reaches about four times the building's height with the sun 14 degrees up; a front farther off than that casts nothing one can see
-        h.tall ??= Math.max(...(HERO_GROUPS[h.id] ?? [h.id]).map((q) => { const s = HERO_BUILDINGS[q]; return (s.base ?? 0) + (s.lift ?? 0) + Math.max(s.roofH, ...(s.mass?.masses.map((m) => m.h) ?? [0])); }));
-        const reach = 120 + 4 * h.tall; h.casts = d < (h.casts === false ? reach : reach + 25);
+        const reach = 120 + 4 * this.tallOf(h); h.casts = d < (h.casts === false ? reach : reach + 25);
         for (const o of h.group.children) if (o.userData.whole) o.visible = h.casts;
         for (const c of h.byPart ?? []) { this.writeParts(c, cam, CAST_NEAR, CAST_FAR); if (!h.casts) c.mesh.visible = false; else c.mesh.visible = c.mesh.geometry.drawRange.count > 0; }
       }

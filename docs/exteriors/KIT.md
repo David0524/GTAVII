@@ -49,6 +49,9 @@ streets' (cff5b0ace or later must be in the build).
 `?heromile=0` turns the last one off, `?heromerge=0` all merging. Fronts behind the camera are left out (`?herobehind=1` draws them), and a front that
 turns every street face away draws its LOD2 from 25 m (`?heroaway=0`).
 
+For a staged shot from afar: `heroes.fullIn(frustum)` draws every front in that view whole at any distance, `fullIn(null)` gives the distances back. Only at a cut,
+only on High and Ultra (the opening: +0.43 million triangles, no more draws).
+
 ## Shop storeys
 
 `enamels` (each shop its own paint), `quiet`, `trade` (every bay one kind), `shopKind` (the same, but doors keep theirs), `freight` (steel doors; `freightOpen`: open on a hall), `named` (the bay has its own painted name), `lots[].plain`, `lit` (lit
