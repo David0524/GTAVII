@@ -9,7 +9,7 @@
 import type { BuildingSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { corniceJoint } from './roofs';
+import { corniceJoint, shadowOf, withFar } from './roofs';
 import { drawSign, line } from './signs';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
@@ -106,7 +106,7 @@ function corwinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   if (lod < 2) for (let y = y0 + 1; y < y1; y += 4.56) { k.grime = 0.75; k.bar('iron', [S, y, 0], [S, y, di], 0.09); for (const e of [-1.1, 1.1]) k.bar('iron', [S + e, y + 0.9, 0], [S, y, dq * 0.7], 0.03); }
   k.resetState();
 }
-const signs: BuildingSpec = { id: 'tl_corwin_signs', name: 'Hotel Corwin, signs', address: '1255 Broadway', gameId: 1385, bbox: main.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: SIGN.y1, reveal: 0, seat: SEAT, faces: [], build: corwinSigns };
+const signs: BuildingSpec = { id: 'tl_corwin_signs', name: 'Hotel Corwin, signs', address: '1255 Broadway', gameId: 1385, bbox: main.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: SIGN.y1, reveal: 0, seat: SEAT, faces: [], build: withFar(corwinSigns, 0.3), ownFar: true, proxy: shadowOf(corwinSigns, 0.8) };
 
 export const CORWIN: BuildingSpec[] = [main, corner, signs, sixth];
 export const CORWIN_GROUPS: Record<string, string[]> = { tl_corwin: ['tl_corwin', 'tl_corwin_corner', 'tl_corwin_signs'], tl_corwin_6: ['tl_corwin_6'] };

@@ -29,5 +29,8 @@ export function drawSign(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, g: 
 /** the signs of one run as a part of its hero group */
 export function signPart(id: string, seat: P2[], gameId: number, list: WallSign[]): BuildingSpec {
   const xs = list.flatMap((g) => [g.a[0], g.b[0]]), zs = list.flatMap((g) => [g.a[1], g.b[1]]);
-  return { id, name: 'painted signs', address: '', gameId, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], seat, ownFar: true, build: withFar((k, oy, lod, t) => { for (const g of list) drawSign(k, oy, lod, t, g); }, 0.25) };
+  return { id, name: 'painted signs', address: '', gameId, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], seat, ownFar: true,
+    // one quad a sign casts (a stand-in that is empty falls back to the far version, and then every letter casts)
+    proxy: (k, oy, t) => { for (const g of list) { k.f = t.frameFor(g.a, g.b, oy).fr; k.wall('shadow', g.s - g.w / 2, g.s + g.w / 2, g.y, g.y + g.h, (g.out ?? (g.style === 'board' ? 0.16 : 0.066)) - 0.02); } },
+    build: withFar((k, oy, lod, t) => { for (const g of list) drawSign(k, oy, lod, t, g); }, 0.25) };
 }
