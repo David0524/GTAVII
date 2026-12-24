@@ -300,10 +300,11 @@
       ],
       "lensMm": 60,
       "focusM": 2.95,
-      "fStop": 2.8
+      "fStop": 4,
+      "ease": "linear"
      },
      {
-      "t": 8.6,
+      "t": 5.5,
       "pos": [
        -1.55,
        1.76,
@@ -316,11 +317,28 @@
       ],
       "lensMm": 60,
       "focusM": 2.75,
-      "fStop": 2.8,
+      "fStop": 4,
       "ease": "linear"
      },
      {
-      "t": 10.2,
+      "t": 5.58,
+      "pos": [
+       -1.55,
+       1.76,
+       -22.1
+      ],
+      "look": [
+       -2.15,
+       1.72,
+       -19.4
+      ],
+      "lensMm": 60,
+      "focusM": 2.75,
+      "fStop": 4,
+      "ease": "linear"
+     },
+     {
+      "t": 5.6,
       "pos": [
        -2.5,
        1.75,
@@ -334,10 +352,10 @@
       "lensMm": 38,
       "focusM": 6.2,
       "fStop": 4,
-      "ease": "inOut"
+      "ease": "hold"
      },
      {
-      "t": 15,
+      "t": 10.6,
       "pos": [
        -2.5,
        1.75,
@@ -522,6 +540,149 @@
        "blend": 0
       }
      ]
+    }
+   }
+  },
+  "s4t": {
+   "cross": true,
+   "camera": {
+    "free": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.62,
+       1.75,
+       -21.6
+      ],
+      "look": [
+       -2.15,
+       1.75,
+       -19.4
+      ],
+      "lensMm": 65,
+      "focusM": 2.3,
+      "fStop": 4
+     },
+     {
+      "t": 10,
+      "pos": [
+       -1.66,
+       1.75,
+       -21.42
+      ],
+      "look": [
+       -2.15,
+       1.75,
+       -19.4
+      ],
+      "lensMm": 65,
+      "focusM": 2.1,
+      "fStop": 4,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "teddy": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -2.15,
+       "z": -19.4,
+       "heading": 1.09
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto",
+     "look": [
+      {
+       "t": 0,
+       "at": {
+        "actor": "nick"
+       },
+       "blend": 0
+      },
+      {
+       "t": 0.5,
+       "at": [
+        -3.2,
+        1.25,
+        -22.4
+       ],
+       "blend": 0.6
+      },
+      {
+       "t": 1.6,
+       "at": {
+        "actor": "nick"
+       },
+       "blend": 0.6
+      },
+      {
+       "t": 6.5,
+       "at": {
+        "actor": "delphine"
+       },
+       "blend": 0.6
+      }
+     ],
+     "expr": [
+      {
+       "t": 0.3,
+       "name": "lip_press",
+       "w": 0.35,
+       "blend": 0.4
+      },
+      {
+       "t": 1.4,
+       "name": "lip_press",
+       "w": 0,
+       "blend": 0.4
+      }
+     ]
+    },
+    "nick": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -5.6,
+       "z": -21.2,
+       "heading": -2.05
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto"
+    },
+    "delphine": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -4.4,
+       "z": -22.6,
+       "heading": 2.43
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto"
     }
    }
   },

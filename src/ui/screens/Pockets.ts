@@ -21,11 +21,12 @@ const ZONE: Record<Conceal, { label: string; where: string }> = {
 };
 const STATE = { hidden: 'Hidden', printing: 'Printing', visible: 'In plain sight' };
 const KIND_ICON: Record<ItemView['kind'], IconName> = { weapon: 'weapon', ammo: 'ammo', food: 'food', tool: 'garage', key: 'key', evidence: 'ticket', paper: 'paper', valuable: 'collectible', clothing: 'clothes' };
+const iconOf = (it: ItemView): IconName => (/gauze|bandage|aspirin|iodine/i.test(it.id + it.name) ? 'health' : KIND_ICON[it.kind]);
 
 export class Pockets implements Tab {
   id = 'pockets'; label = 'POCKETS';
   el = document.createElement('div');
-  hint = 'Tap an item for details';
+  hint = 'Pick a thing to look at it';
   private sel: string | null = null;
   private setNav: (i: NavItem[], keep?: boolean) => void = () => {};
   onToast?: (t: string) => void;
@@ -55,7 +56,7 @@ export class Pockets implements Tab {
       for (const it of its) {
         const b = document.createElement('button');
         b.className = `pk-item ${it.state}${it.id === this.sel ? ' sel' : ''}`;
-        b.innerHTML = `${icon(KIND_ICON[it.kind], 20)}<span class="n">${esc(itemName(it.name))}${it.qty > 1 ? ` <i>×${it.qty}</i>` : ''}</span>
+        b.innerHTML = `${icon(iconOf(it), 20)}<span class="n">${esc(itemName(it.name))}${it.qty > 1 ? ` <i>×${it.qty}</i>` : ''}</span>
           <span class="tags">${it.equipped ? '<i class="eq">In hand</i>' : ''}${it.hot ? '<i class="hot">Hot</i>' : ''}</span>`;
         zones.appendChild(b);
         items.push({ el: b, activate: () => { this.sel = it.id; this.render(true); } });
@@ -66,7 +67,7 @@ export class Pockets implements Tab {
     const d = this.el.querySelector('.pk-detail') as HTMLElement;
     const fact = (k: string, v: string, cls = '') => `<div class="t74-row btn"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`;
     if (it) {
-      d.innerHTML = `<div class="pk-hero">${icon(KIND_ICON[it.kind], 56, 'pk-big')}<div><span class="a-label">${ZONE[it.size].label} · ${ZONE[it.size].where}</span><h3 class="a-voice">${esc(itemName(it.name))}</h3></div></div>
+      d.innerHTML = `<div class="pk-hero">${icon(iconOf(it), 56, 'pk-big')}<div><span class="a-label">${ZONE[it.size].label} · ${ZONE[it.size].where}</span><h3 class="a-voice">${esc(itemName(it.name))}</h3></div></div>
         <div class="t74-rows">
           ${fact('Witnesses see', STATE[it.state], it.state)}
           ${it.condition !== undefined ? fact('Condition', `${it.condition > 0.8 ? 'Good' : it.condition > 0.5 ? 'Worn' : 'Dirty: may jam'}<i class="bar"><i style="width:${(it.condition * 100).toFixed(0)}%"></i></i>`) : ''}
@@ -79,7 +80,6 @@ export class Pockets implements Tab {
       const btn = (l: string, fn: () => void, primary = false) => { const b = document.createElement('button'); b.className = `u-btn${primary ? ' primary' : ''}`; b.textContent = l; acts.appendChild(b); items.push({ el: b, activate: fn }); };
       if (it.kind === 'weapon') btn(it.equipped ? 'Put away' : 'Take in hand', () => { this.host.act({ kind: 'equip', item: it.equipped ? null : it.id }); }, true);
       if (it.usable) btn('Use it', () => { const r = this.host.act({ kind: 'use', item: it.id }); if (r.text) this.onToast?.(r.text); if (it.qty <= 1) this.sel = null; this.render(true); }, true);
-      if (it.kind !== 'key' && it.kind !== 'evidence') btn('Drop it', () => { const r = this.host.act({ kind: 'drop', item: it.id }); this.sel = null; if (r.text) this.onToast?.(r.text); this.render(true); });
       btn('Back', () => { this.sel = null; this.render(true); });
     } else {
       d.innerHTML = `<div class="pk-money"><span class="a-label">Cash on hand</span><b class="a-num">${money(inv.cash)}</b><small>Lost if you're robbed, arrested or hurt</small></div>

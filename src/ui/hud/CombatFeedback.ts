@@ -26,7 +26,7 @@ export class CombatFeedback {
 
   constructor(private host: UiHost) {
     this.el.className = 'u-combat';
-    this.el.innerHTML = `<div class="cf-ticks"><i></i><i></i><i></i><i></i></div><div class="cf-arcs"></div>
+    this.el.innerHTML = `<i class="cf-dot"></i><div class="cf-ticks"><i></i><i></i><i></i><i></i></div><div class="cf-arcs"></div>
       <div class="cf-stealth"><svg viewBox="-60 -60 120 120"><path class="track" d=""/><path class="fill" d=""/></svg><span class="a-label"></span></div>`;
     this.ticks = this.el.querySelector('.cf-ticks')!; this.arcs = this.el.querySelector('.cf-arcs')!;
     this.meterWrap = this.el.querySelector('.cf-stealth')!; this.meter = this.el.querySelector('.cf-stealth .fill')!; this.meterLbl = this.el.querySelector('.cf-stealth .a-label')!;
@@ -53,7 +53,9 @@ export class CombatFeedback {
     if (this.hurt.length > 4) this.hurt.shift()!.el.remove();
   }
 
+  private dot = false;
   update(dt: number) {
+    const aim = !!this.host.aiming?.(); if (aim !== this.dot) { this.dot = aim; this.el.querySelector('.cf-dot')!.classList.toggle('on', aim); }
     if (this.tickDur) { this.tickT += dt; if (this.tickT > this.tickDur) { this.ticks.className = 'cf-ticks'; this.tickDur = 0; } }
     if (this.hurt.length) {
       const p = this.host.player();

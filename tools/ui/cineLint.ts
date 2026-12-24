@@ -44,6 +44,8 @@ export function lensPath(scene: Cutscene): LintIssue[] {
     for (let t = 0; t <= s.durationSec - 0.05; t += 0.1) {
       const c = tl.camera(tl.shotStart[i] + t), b = inCrown(c.pos, TREES, heightAt); if (b) say(s.id, `the lens is in the tree at ${b[0]}, ${b[1]} from ${t.toFixed(1)} s`);
       const f = c.look.map((v, k) => v - c.pos[k]), L = Math.hypot(...f), F = f.map((v) => v / L), rl = Math.hypot(F[0], F[2]) || 1, R = [-F[2] / rl, 0, F[0] / rl], U = [-R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1]], ty = Math.tan((c.fov * Math.PI) / 360), tx = ty * (16 / 9);
+      // a wide of the city with a wall in its face: nothing solid within 25 m over more than one fifth of the frame
+      if (/wide|establ/i.test(s.type ?? '') && Math.round(t * 10) % 10 === 0) { let wall = 0; for (const u of [-0.8, -0.4, 0, 0.4, 0.8]) for (let r = 2; r <= 25; r += 1.5) { const at = [0, 1, 2].map((k) => c.pos[k] + (F[k] + R[k] * u * tx) * r); if (at[1] < ground(at[0], at[2])) break; if (buildingAt(at[0], at[2], at[1] - ground(at[0], at[2]))) { wall++; break; } } if (wall > 1) say(s.id, `a wall fills ${wall * 20}% of the view at ${t.toFixed(1)} s`); }
       for (const q of s.camera.sees ?? []) {
         if (t < (q.from ?? 0) || t > (q.until ?? 1e9) || ('actor' in q && q.joint) /* a hand is where the body puts it: cineCheck asks the game */) continue; let at: V3, name: string;
         if ('at' in q) { at = q.at; name = q.name; } else { const a = tl.actor(q.actor, tl.shotStart[i] + t); if (!a) { say(s.id, `${q.actor} is not on the set`); continue; } at = [a.x, (a.y ?? ground(a.x, a.z)) + 1.5, a.z]; name = q.actor; }
