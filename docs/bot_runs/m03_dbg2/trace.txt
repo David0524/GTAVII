@@ -1,0 +1,78 @@
+[134s] PASS New Game to play | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true}
+  trace [-405,0.2,-739,"to",200,"path",2,"side",1,"piece",0,"","aim",[-410,-752],"route",[-404,-738,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-424,0.2,-751,"to",181,"path",26,"side",1,"piece",0,"","aim",[-430,-751],"route",[-422,-751,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-453,-0.2,-752,"to",152,"path",55,"side",1,"piece",0,"","aim",[-459,-752],"route",[-451,-752,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-479,-0.3,-753,"to",126,"path",82,"side",1,"piece",0,"","aim",[-485,-753],"route",[-478,-753,-431,-745,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-499,-0.3,-753,"to",107,"path",101,"side",1,"piece",0,"","aim",[-505,-754],"route",[-495,-753,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-520,-0.3,-754,"to",85,"path",123,"side",1,"piece",0,"","aim",[-526,-754],"route",[-520,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-540,-0.3,-754,"to",66,"path",142,"side",1,"piece",0,"","aim",[-546,-754],"route",[-537,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-543,-0.3,-754,"to",63,"path",146,"side",1,"piece",0,"","aim",[-549,-754],"route",[-541,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-546,-0.3,-754,"to",60,"path",149,"side",1,"piece",0,"","aim",[-552,-754],"route",[-544,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-549,-0.3,-754,"to",57,"path",152,"side",1,"piece",0,"","aim",[-555,-754],"route",[-548,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-552,-0.3,-754,"to",54,"path",155,"side",1,"piece",0,"","aim",[-558,-754],"route",[-552,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-555,-0.3,-754,"to",51,"path",158,"side",1,"piece",0,"","aim",[-561,-754],"route",[-552,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-558,-0.3,-754,"to",48,"path",161,"side",1,"piece",0,"","aim",[-564,-754],"route",[-555,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-562,-0.3,-754,"to",45,"path",164,"side",1,"piece",0,"","aim",[-568,-754],"route",[-559,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-567,-0.3,-754,"to",40,"path",170,"side",1,"piece",0,"","aim",[-573,-754],"route",[-566,-754,-546,-744,-593,-744,-605,-744,-605,-744]]
+  trace [-588,-0.1,-753,"to",20,"path",190,"side",1,"piece",0,"way","aim",[-588,-752],"route",[-586,-754,-593,-744,-605,-744,-605,-744]]
+  trace [-607,-0.1,-742,"to",2,"path",2,"side",0,"piece","-","way","aim",[-607,-743],"route",[]]
+[339s] PASS M3 hack begins | CLOCK set by the bot, 1974-06-21 20:16 to 1974-06-24 19:05; JUMPED to -404,-737 (BOT_NEAR); waypoint on the map; to its start: WALKED 208 m in 42 game s; delroy_tate stands 3.9 m off; WALKED up to him, 4 m; context talk; available, act 1, 1974-06-24; NOT played before it: 1,2
+[412s] PASS M3.o1 cutscene: m03_the_rules | watched to the end, 8 of 8 shots photographed, 45 s long
+[415s] PASS M3.o1 dialogue: Talk to Delroy, Penn Station cab line | played as a cutscene
+  trace [-607,-0.1,-740,"to",18,"path",3,"side",0,"piece","-","way","aim",[-607,-740],"route",[]]
+[460s] PASS M3.o2 enter_vehicle: Get in Delroy's cab | WALKED to it, 19 m; in the mission car with F [14 game s]
+[618s] PASS M3.o3 goto: Fare: down Seventh to 23rd St | to W 23rd St & 7th Ave: AI-DRIVEN 596 m in 140 game s; HUD "Beat a rival cab to Herald Square" [146 game s]
+  trace race {"gs":233,"me":[-633,-30,"drive"],"left":930,"rival":[-597,-29,"drive"],"rivalLeft":920}
+  trace race {"gs":242,"me":[-621,-30,"drive"],"left":927,"rival":[-536,-30,"drive"],"rivalLeft":903}
+  trace race {"gs":251,"me":[-621,-30,"drive"],"left":927,"rival":[-483,-30,"drive"],"rivalLeft":892}
+  trace race {"gs":260,"me":[-621,-30,"drive"],"left":927,"rival":[-438,-31,"drive"],"rivalLeft":886}
+  trace race {"gs":269,"me":[-569,-30,"drive"],"left":912,"rival":[-396,-31,"drive"],"rivalLeft":881}
+  trace race {"gs":277,"me":[-490,-30,"drive"],"left":894,"rival":[-357,-32,"drive"],"rivalLeft":878}
+  trace race {"gs":286,"me":[-412,-30,"drive"],"left":883,"rival":[-335,-58,"drive"],"rivalLeft":852}
+  trace race {"gs":294,"me":[-348,-31,"drive"],"left":879,"rival":[-335,-94,"drive"],"rivalLeft":816}
+  trace race {"gs":301,"me":[-334,-72,"drive"],"left":837,"rival":[-335,-104,"drive"],"rivalLeft":806}
+  trace race {"gs":305,"me":[-334,-93,"drive"],"left":817,"rival":[-335,-104,"drive"],"rivalLeft":805}
+  trace race {"gs":312,"me":[-334,-102,"drive"],"left":808,"rival":[-335,-156,"drive"],"rivalLeft":754}
+  trace race {"gs":320,"me":[-334,-102,"drive"],"left":808,"rival":[-335,-177,"drive"],"rivalLeft":733}
+  trace race {"gs":326,"me":[-335,-121,"drive"],"left":789,"rival":[-335,-188,"drive"],"rivalLeft":722}
+  trace race {"gs":334,"me":[-335,-175,"drive"],"left":734,"rival":[-332,-241,"drive"],"rivalLeft":669}
+  trace race {"gs":341,"me":[-335,-197,"drive"],"left":712,"rival":[-332,-282,"drive"],"rivalLeft":627}
+  trace race {"gs":348,"me":[-335,-275,"drive"],"left":635,"rival":[-333,-329,"drive"],"rivalLeft":580}
+  trace race {"gs":355,"me":[-335,-362,"drive"],"left":548,"rival":[-332,-382,"drive"],"rivalLeft":527}
+  trace race {"gs":363,"me":[-336,-443,"drive"],"left":467,"rival":[-328,-445,"drive"],"rivalLeft":464}
+  trace race {"gs":368,"me":[-336,-491,"drive"],"left":418,"rival":[-330,-495,"drive"],"rivalLeft":414}
+  trace race {"gs":374,"me":[-336,-539,"drive"],"left":371,"rival":[-330,-543,"drive"],"rivalLeft":366}
+  trace race {"gs":380,"me":[-336,-588,"drive"],"left":322,"rival":[-330,-588,"drive"],"rivalLeft":321}
+  trace race {"gs":385,"me":[-336,-643,"drive"],"left":266,"rival":[-329,-637,"drive"],"rivalLeft":272}
+  trace race {"gs":390,"me":[-336,-691,"drive"],"left":218,"rival":[-330,-685,"drive"],"rivalLeft":225}
+  trace race {"gs":391,"me":[-336,-699,"drive"],"left":211,"rival":[-330,-692,"drive"],"rivalLeft":217}
+[885s] SILENT for 14 s, browser 6182 MB
+[887s] FROZEN in r@:6:576071
+[890s] SILENT for 19 s, browser 6287 MB
+[895s] SILENT for 24 s, browser 6082 MB
+[900s] SILENT for 29 s, browser 5738 MB
+[902s] FROZEN in r@:6:576071
+[905s] SILENT for 34 s, browser 5610 MB
+[910s] SILENT for 39 s, browser 5253 MB
+[912s] FROZEN in r@:6:576071
+[915s] SILENT for 44 s, browser 5166 MB
+[919s] FROZEN in r@:6:576071
+[920s] SILENT for 49 s, browser 4517 MB
+[922s] FROZEN in r@:6:576071
+  trace race {"gs":391,"me":[-336,-704,"drive"],"left":206,"rival":[-330,-697,"drive"],"rivalLeft":213}
+  trace race {"gs":392,"me":[-335,-716,"drive"],"left":193,"rival":[-329,-710,"drive"],"rivalLeft":200}
+  trace race {"gs":393,"me":[-335,-720,"drive"],"left":189,"rival":[-329,-713,"drive"],"rivalLeft":196}
+  trace race {"gs":393,"me":[-335,-725,"drive"],"left":185,"rival":[-329,-717,"drive"],"rivalLeft":193}
+  trace race {"gs":394,"me":[-335,-729,"drive"],"left":180,"rival":[-329,-721,"drive"],"rivalLeft":188}
+  trace race {"gs":403,"me":[-334,-825,"drive"],"left":85,"rival":[-329,-800,"drive"],"rivalLeft":110}
+  trace race {"gs":404,"me":[-334,-843,"drive"],"left":66,"rival":[-330,-821,"drive"],"rivalLeft":88}
+  trace race {"gs":405,"me":[-333,-848,"drive"],"left":61,"rival":[-330,-827,"drive"],"rivalLeft":82}
+  trace race {"gs":405,"me":[-332,-853,"drive"],"left":57,"rival":[-330,-832,"drive"],"rivalLeft":77}
+  trace race {"gs":406,"me":[-332,-857,"drive"],"left":52,"rival":[-329,-838,"drive"],"rivalLeft":72}
+  trace race {"gs":406,"me":[-331,-862,"drive"],"left":47,"rival":[-329,-843,"drive"],"rivalLeft":66}
+  trace race {"gs":407,"me":[-331,-876,"drive"],"left":34,"rival":[-328,-859,"drive"],"rivalLeft":50}
+[1108s] PASS M3.o4 chase: Beat a rival cab to Herald Square | race: he is there, 16 m; up to 17 m off after 2 game s; AI-DRIVEN by the sim's debug driver: 1159 m in 176 game s (arrived); the rival was not there first; finished without a jump;  [181 game s]
+[1220s] PASS M3.o5 dialogue: Pull over for the cop, 34th & Sixth | the scene waited; walked up from 28 m; JUMPED the car up to them; char.luis_navarro 6 m;  [36 game s]
+[1936s] PASS M3.o6 goto: Fare: up Eighth to 42nd St | to W 42nd St & 8th Ave: AI-DRIVEN 1143 m in 249 game s; HUD "Run down the fare who took the cash box" [256 game s]
+[2020s] FAIL ended by the watchdog: silent 0 s, browser 9542 MB
+[2020s] done: 9/9 pass; errors in 0 rows

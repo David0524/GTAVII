@@ -1,6 +1,6 @@
-# Mission play: M3, M5 and on, then the side missions
+# Mission play: M3 and M5 to M12
 
-Branch `claude/mission-play-74`. Gameplay keeps M1, M2, M4 and the shared mission code (proposed 23 Dec).
+Branch `claude/mission-play-74`. Split (oversight, 24 Dec): gameplay has M1, M2, M4 and the shared mission code; this chat M3 and M5 to M12; `claude/mission-play-74-b` M13 to M22; `claude/mission-play-74-c` M23 to the end and the side missions.
 "Passed" means one single run with no skipped step, no jump, and every picture looked at and right.
 
 ## The set that is played
@@ -21,15 +21,17 @@ Merged in this order onto the engine. Conflicts, and what was kept:
 - `PlayerController.teleport`: both sides' resets.
 - `src/main.ts`, mission host: UI's `scene:` line and the newest patch's `stage:` line.
 
-## Checks of the set (23 Dec)
+Game code of the set: a368d8d9. Do not use crowd 58416a8b7 (withdrawn).
+
+## Checks of the set
 
 | Check | Result |
 |---|---|
 | `tsc --noEmit` | clean |
 | Scene check, all | 124 of 124 indoor scenes clean |
 | Street scene check, all | 133 of 135 street scenes clean. M25 o4: Mayhew is to sit in his car and stands. M26 o7: Gus Wilkie out of the picture from one side of four |
-| `src/gameplay/tests` (before patches 72 to 74) | 389 of 389 |
-| `tests/` (before patches 72 to 74) | 567 of 570. Fails: `tailLive` (M26 o8, the hired firebug never arrives; sim's commit is open). One known TODO: Mei-Lin's neck seam |
+| `src/gameplay/tests` (before patches 81 and 82) | 398 of 398 |
+| `tests/` (before patches 81 and 82) | 578 of 580, no failures; the other two are listed TODOs |
 
 ## The bot
 
@@ -45,4 +47,4 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 | Mission | State |
 |---|---|
-| M3 Hack | not played yet |
+| M3 Hack | no verdict. First full run crashed on the way to Delroy (memory). Debug run 2 (`docs/bot_runs/m03_dbg2`, board `shots/missions/m03_dbg2_board.jpg`): steps o1 to o5 seen, race won without a jump, one jump at o5. Full run 2 is on |
