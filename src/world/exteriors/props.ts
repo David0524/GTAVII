@@ -22,7 +22,7 @@ const tile = (k: number): [number, number] => [(k % 4) / 4, 1 - (Math.floor(k / 
 
 export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   const W = 2.6, D = 1.5, H = 2.25, x0 = -W / 2, x1 = W / 2, z0 = -D / 2, z1 = D / 2, CT = 1.0;
-  const G: [number, number, number] = [0.06, 0.15, 0.085], Gd: [number, number, number] = [0.035, 0.08, 0.05];
+  const G: [number, number, number] = [0.11, 0.175, 0.13], Gd: [number, number, number] = [0.062, 0.1, 0.075]; // sun-dulled park green
   k.col = G;
   // the shell: sheet steel on a frame, open at the front above the counter
   k.grime = 0.8; k.box('paint', x0, x1, 0.06, H, z0, z0 + 0.05, [], 0.85, 0.55);
