@@ -19,7 +19,7 @@ import { farOnly } from './farKit';
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 type Side = 'E' | 'W' | 'N' | 'S';
 /** one step: outline, roof height, and how many windows each strip of each side holds, from the wall's left end as you look at it */
-interface Step { x0: number; x1: number; z0: number; z1: number; h: number; bays?: Partial<Record<Side, string>>; /** big metal caps on these strips */ crown?: boolean }
+interface Step { x0: number; x1: number; z0: number; z1: number; h: number; bays?: Partial<Record<Side, string>>; /** big metal caps on these strips */ crown?: boolean; /** the strips stop two storeys short of the top */ small?: boolean }
 
 const CX = -101.45, CZ = -860.3;
 /** the lot on three streets (the map's own outline) */
@@ -39,8 +39,8 @@ const STEPS: Step[] = [
   { x0: REC1, x1: -75.8, z0: -879, z1: -841.7, h: 297, bays: { E: '122221', N: '232', S: '232' } },
   { x0: -127.5, x1: REC0, z0: -879, z1: -841.7, h: 297, bays: { W: '122221', N: '232', S: '232' } },
   { x0: REC0, x1: REC1, z0: -874.7, z1: -845.9, h: 313, bays: { N: '222', S: '222' }, crown: true },
-  { x0: REC1, x1: -78.8, z0: -874.7, z1: -845.9, h: 313, bays: { E: '12221', N: '22', S: '22' } },
-  { x0: -124, x1: REC0, z0: -874.7, z1: -845.9, h: 313, bays: { W: '12221', N: '22', S: '22' } },
+  { x0: REC1, x1: -78.8, z0: -874.7, z1: -845.9, h: 313, bays: { E: '12221', N: '22', S: '22' } , small: true },
+  { x0: -124, x1: REC0, z0: -874.7, z1: -845.9, h: 313, bays: { W: '12221', N: '22', S: '22' } , small: true },
   { x0: -122.9, x1: -79.8, z0: -873.6, z1: -847, h: 320 },
 ];
 /** the floors: [from, to, storeys] (the 6th floor stands on the base) */
@@ -110,7 +110,8 @@ function side(st: Step, s: Side, oy: number) {
   const top = st.h + 1.1, bays = st.bays?.[s] ?? '', bw = (len - 1.2) / Math.max(1, bays.length), strips: { a: number; b: number; y: P2 }[] = [];
   [...bays].forEach((ch, i) => {
     const c = 0.6 + (i + 0.5) * bw, n = +ch, w = WIDTH[n] / 2 + 0.2, from = Math.max(at(c - w), at(c), at(c + w)); if (from >= st.h - 3 || c - w < 0.1 || c + w > len - 0.1) return;
-    strips.push({ a: c - WIDTH[n] / 2, b: c + WIDTH[n] / 2, y: strip(c, n, from, st.h, !!st.crown) });
+    const y = strip(c, n, from, st.small ? st.h - 8 : st.h, !!st.crown); strips.push({ a: c - WIDTH[n] / 2, b: c + WIDTH[n] / 2, y });
+    if (st.small && !W) for (const q of [-0.8, 0.8]) pane(c + q - 0.45, c + q + 0.45, st.h - 4.6, st.h - 2.9, 0.12, rnd() < 0.2, rnd()); // (stone over the strips, a row of small windows in it)
   });
   // high up and far off the spandrels are one sheet of metal a hand behind the panes, showing between them (a quad a wall, not one a floor)
   if (!FAR && strips.length) cuts.forEach((q, i) => { if (q.h < st.h - 0.8 && (L === 2 || q.h >= 60)) { paint(SPANDREL, 0.95); K.wall('paint', q.s + 0.02, (cuts[i + 1]?.s ?? len) - 0.02, q.h - 0.3, st.h + 0.5, L === 2 ? -0.16 : -0.12); } });

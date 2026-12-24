@@ -5,7 +5,7 @@
  * Source, for content only: the Landmarks Preservation Commission's report LP-1274 (1985). An Italian palazzo in limestone, eight storeys, begun in 1906:
  * two storeys behind a giant order of columns with an arch in every bay, a plain third storey with square panels, three storeys of wide windows, a frieze,
  * two storeys under tall arches, a heavy cornice. Nine bays on Fifth with a portico of three; seventeen on 34th St, a portico at the sixth to eighth;
- * curved canopies of iron and glass over the doors. The Madison Avenue end (1913) stands five storeys higher, those in brick. Heights from the laser
+ * half-dome awnings over the doors. The Madison Avenue end (1913) stands five storeys higher, those in brick. Heights from the laser
  * survey. Not in the report, so assumed: 35th St as a plainer 34th St without a portico.
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, Hole } from '../facade';
@@ -41,19 +41,19 @@ function wall(m: MatKey, a: number, b: number, y0: number, y1: number, hs: Hole[
   if (!hs.length) { K.wall(m, a, b, y0, y1); return; } K.wall(m, a, b, y0, hs[0].y0); K.wall(m, a, b, hs[0].y1, y1); let x = a; for (const h of hs) { K.wall(m, x, h.s0, h.y0, h.y1); x = h.s1; } K.wall(m, x, b, hs[0].y0, hs[0].y1);
 }
 /** a giant half column, or a pilaster, on its pedestal */
-function order(s: number, round: boolean, proj: number) {
+function order(s: number, round: boolean, proj: number, fluted = false) {
   const m = LIME, y1 = Y.arch - 0.75; if (L === 2) { K.grime = 0.95; K.wall(m, s - 0.55, s + 0.55, 0, Y.arch, 0.3 + proj); return; }
   K.grime = 0.9; K.box('stone', s - 0.95, s + 0.95, -1.4, Y.ped, 0, 0.95 + proj, ['back', 'bottom'], 0.95, 0.65); K.grime = 0.95; K.box(m, s - 0.88, s + 0.88, Y.ped, Y.ped + 0.3, 0, 0.88 + proj, ['back', 'bottom']);
-  if (round) { const n = L ? 8 : 14, ring = (r: number, y: number): V3[] => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * (i / n); return [s + Math.cos(t) * r, y, 0.1 + proj + Math.sin(t) * r]; }); K.strip(m, ring(0.68, Y.ped + 0.3), ring(0.58, y1), true); if (proj) K.box(m, s - 0.6, s + 0.6, Y.ped + 0.3, y1, 0, 0.12 + proj, ['back', 'front', 'top', 'bottom']); }
+  if (round) { const n = L ? 8 : 14, ring = (r: number, y: number): V3[] => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * (i / n); return [s + Math.cos(t) * r, y, 0.1 + proj + Math.sin(t) * r]; }); K.strip(m, ring(0.68, Y.ped + 0.3), ring(0.58, y1), true); if (fluted) for (let q = 1; q < 12; q++) { const t = (Math.PI * q) / 12, u = Math.cos(t), v = Math.sin(t), rr = 0.665; K.grime = 0.62; K.poly(m, [[s + u * rr - v * 0.045, Y.ped + 0.9, 0.12 + proj + v * rr + u * 0.045], [s + u * rr + v * 0.045, Y.ped + 0.9, 0.12 + proj + v * rr - u * 0.045], [s + u * rr * 0.9 + v * 0.045, y1 - 0.3, 0.12 + proj + v * rr * 0.9 - u * 0.045], [s + u * rr * 0.9 - v * 0.045, y1 - 0.3, 0.12 + proj + v * rr * 0.9 + u * 0.045]], [u, 0, v]); K.grime = 0.95; } if (proj) K.box(m, s - 0.6, s + 0.6, Y.ped + 0.3, y1, 0, 0.12 + proj, ['back', 'front', 'top', 'bottom']); }
   else K.box(m, s - 0.6, s + 0.6, Y.ped + 0.3, y1, 0, 0.3 + proj, ['back', 'top', 'bottom'], 1, 0.85);
   K.box(m, s - 0.72, s + 0.72, y1, y1 + 0.32, 0, 0.72 + proj, ['back'], 1, 0.7); K.box(m, s - 0.85, s + 0.85, y1 + 0.32, Y.arch, 0, 0.85 + proj, ['back', 'top'], 1, 0.6);
 }
-/** the canopy over a door: iron ribs in a curve, wired glass between them */
+/** the awning over a door: a quarter dome of dark canvas on hoops, a scalloped edge (Landmarks photograph of the Fifth Avenue doors) */
 function canopy(c: number, w: number, d0: number) {
-  const n = L === 2 ? 2 : 6, out = 2.6, at = (i: number, s: number): V3 => { const t = i / n; return [s, 5.35 - 1.1 * t * t, d0 + out * Math.sin((t * Math.PI) / 2)]; };
-  paint([0.3, 0.33, 0.3], 0.9); const A = Array.from({ length: n + 1 }, (_, i) => at(i, c - w / 2)), B = Array.from({ length: n + 1 }, (_, i) => at(i, c + w / 2)); K.strip(L === 2 ? 'paint' : 'awning', A, B, true); paint(IRON, 1);
-  if (L < 2) { for (let j = 0; j <= 6; j++) { const s = c - w / 2 + (w * j) / 6; for (let i = 0; i < n; i++) K.bar('roofkit', at(i, s), at(i + 1, s), 0.05); } for (const q of [-1, 1]) { K.bar('roofkit', [c + q * w * 0.48, 3.6, d0], [c + q * w * 0.48, 4.6, d0 + 1.7], 0.07); K.bar('roofkit', [c + q * w * 0.48, 4.35, d0], [c + q * w * 0.48, 4.95, d0 + 0.9], 0.05); } }
-  K.box('roofkit', c - w / 2 - 0.05, c + w / 2 + 0.05, 4.1, 4.42, d0 + out - 0.03, d0 + out + 0.05, []); K.col = null;
+  const n = L === 2 ? 4 : L ? 8 : 12, m = L === 2 ? 2 : 4, r = w / 2, y0 = 3.55, h = 2.0, out = 2.3, M: MatKey = L === 2 ? 'paint' : 'awning', at = (i: number, j: number): V3 => { const u = Math.PI * (1 - i / n), v = (j / m) * (Math.PI / 2); return [c + r * Math.cos(u) * Math.cos(v), y0 + h * Math.sin(v), d0 + out * Math.sin(u) * Math.cos(v)]; };
+  K.rgb = [0.022, 0.06, 0.033]; K.uvMap = (q) => [q * 0.02, 0];
+  for (let j = 0; j < m; j++) { const A = Array.from({ length: n + 1 }, (_, i) => at(i, j)), B = Array.from({ length: n + 1 }, (_, i) => at(i, j + 1)); K.strip(M, A, B); if (L < 2) K.strip(M, B, A); }
+  const e = Array.from({ length: n + 1 }, (_, i) => at(i, 0)); K.strip(M, e.map((q, i) => [q[0], q[1] - (i % 2 ? 0.3 : 0.2), q[2]] as V3), e); if (L < 2) K.strip(M, e, e.map((q, i) => [q[0], q[1] - (i % 2 ? 0.3 : 0.2), q[2]] as V3)); K.rgb = null; K.uvMap = null;
 }
 
 interface Side { a: P2; b: P2; bays: number; /** projecting entrance bays */ portico: [number, number] | null; doors: number[]; /** bays with show windows (the rest: windows behind a grille over a stone panel) */ show: (i: number) => boolean; round: boolean; /** tower over these bays */ tower: [number, number] | null; brick?: boolean }
@@ -70,16 +70,17 @@ function run(S: Side, i0: number, i1: number, oy: number) {
     // the blind panel and the architrave between the storeys, then the arched window in six lights
     paint(BRONZE, show && !door ? 0.7 : 1); K.wall('roofkit', h.s0, h.s1, Y.shop1 - (L < 2 ? 0.2 : 0), 5.7, d + (L < 2 ? 0.05 : 0)); K.resetState(0.9); if (L < 2) K.box(LIME, h.s0, h.s1, 5.7, Y.up, d, d + 0.3, ['back', 'left', 'right'], 1, 0.5); else K.wall(LIME, h.s0, h.s1, 5.7, Y.up);
     triple(h, D, Y.up, Y.spring); lunette(c, Y.spring, hw, d); if (L < 2) { paint(SASH, 1); K.box('sash', h.s0, h.s1, Y.spring - 0.09, Y.spring + 0.09, d, d + 0.13, ['back', 'left', 'right']); for (const q of [-0.23, 0.23]) K.box('sash', c + q * 2 * hw - 0.08, c + q * 2 * hw + 0.08, Y.spring, Y.spring + hw * 0.86, d, d + 0.1, ['back', 'top', 'bottom']); K.col = null; K.grime = 0.95; K.box(LIME, c - 0.25, c + 0.25, Y.spring + hw - 0.1, Y.arch, 0, 0.22, ['back'], 1, 0.7); }
-    if (door) canopy(c, bw - 0.9, proj(i) + 0.15);
+    if (door) canopy(c, bw - 1.1, proj(i) + 0.3);
     else if (show) { // the awning, let down over the window
       const w = hw + 0.1, y = 5.75, out = 1.45, drop = 1.35; const M: MatKey = L === 2 ? 'paint' : 'awning'; K.rgb = [0.02, 0.055, 0.03]; K.uvMap = (q) => [q * 0.02, 0]; K.strip(M, [[c - w, y, 0.05], [c + w, y, 0.05]], [[c - w, y - drop, out], [c + w, y - drop, out]], true); if (L < 2) K.strip(M, [[c - w, y - drop, out], [c + w, y - drop, out]], [[c - w, y - drop, 0.05], [c + w, y - drop, 0.05]], true); K.wall(M, c - w, c + w, y - drop - 0.24, y - drop, out); K.rgb = null; K.uvMap = null; }
     K.rgb = [0.9, hw, 0]; K.uvMap = (s, _y, dd) => [s - c, dd]; if (show) T.pavePool(K, c - hw - 1.6, c + hw + 1.6, 0.02, 3.4); K.rgb = null; K.uvMap = null;
   });
   if (L < 2 && S.doors.length) for (const i of S.round ? [S.doors[0], S.doors[2] + 1] : [S.doors[0]]) if (i >= i0 && i <= i1) { paint([0.23, 0.155, 0.07], 1); const x = i * bw, d = 1.02 + 0.7 * (S.portico ? 1 : 0); letters(K, 'roofkit', 'B ALDERMAN', x, 1.02, d, 0.13, 0.015, 2, 0.12); letters(K, 'roofkit', '& CO', x, 0.8, d, 0.13, 0.015, 2, 0.12); K.col = null; } // small capitals on the pedestals beside the doors
   // the order, one at every bay line; the architrave it carries steps out with the portico
-  for (let i = i0; i <= i1; i++) { if (i === i1 && i < S.bays) continue; const s = i * bw, p = Math.max(i < S.bays ? proj(i) : 0, i > 0 ? proj(i - 1) : 0), x = i === 0 ? 0.98 : i === S.bays ? len - 0.98 : s; order(x, S.round || p > 0, p); }
+  for (let i = i0; i <= i1; i++) { if (i === i1 && i < S.bays) continue; const s = i * bw, p = Math.max(i < S.bays ? proj(i) : 0, i > 0 ? proj(i - 1) : 0), x = i === 0 ? 0.98 : i === S.bays ? len - 0.98 : s; order(x, S.round || p > 0 || (!!S.brick && i > 1 && i < S.bays - 1), p, p > 0); }
   const steps: [number, number, number][] = []; for (let i = i0; i < i1; i++) { const p = proj(i), q = steps[steps.length - 1]; if (q && q[2] === p) q[1] = (i + 1) * bw; else steps.push([i * bw, (i + 1) * bw, p]); }
   for (const [a, b, p] of steps) { const e = p ? 0.9 : 0; K.resetState(0.92); K.box(LIME, a - e, b + e, Y.arch, Y.base - 0.35, 0, 0.72 + p, ['back', ...(p || a === 0 || b >= len - 0.01 ? [] : ['left', 'right'])], 1, 0.55); K.box(LIME, a - e - 0.02, b + e + 0.02, Y.base - 0.35, Y.base, 0, 1.0 + p, ['back', ...(p || a === 0 || b >= len - 0.01 ? [] : ['left', 'right'])], 1, 0.4); }
+  if (S.round && L < 2) for (const i of [2, 3, 4, 5, 6]) { const x = (i + 0.5) * bw, p = proj(i) + 0.3; paint([0.55, 0.53, 0.48], 0.9); K.bar('roofkit', [x, Y.base + 0.5, p], [x, Y.base + 4.6, p + 3.4], 0.1); K.col = null; } // flagpoles leaning out over the portico
   // third to sixth storeys: square panels, then three equal rows; brick between the ends on Madison
   const W: MatKey = S.brick ? 'terracotta_buff' : LIME, rows: [number, number, number][] = [[Y.base, Y.third, 3.3], ...[0, 1, 2].map((q) => [Y.third + q * 5, Y.third + (q + 1) * 5, 3.15] as [number, number, number])];
   rows.forEach(([y0, y1, h], r) => { const m = r && S.brick ? W : LIME, hs = cs.map((c) => ({ s0: c - up, s1: c + up, y0: y0 + 1.05, y1: y0 + 1.05 + h, arch: false })); K.resetState(0.95); if (m === LIME) wall(m, x0, x1, y0, y1, hs); else { const n = hs.length; wall(LIME, x0, x0 + bw, y0, y1, hs.slice(0, 1)); wall(m, x0 + bw, x1 - bw, y0, y1, hs.slice(1, n - 1)); wall(LIME, x1 - bw, x1, y0, y1, hs.slice(n - 1)); } // (the end bays are stone all the way up)
@@ -90,9 +91,13 @@ function run(S: Side, i0: number, i1: number, oy: number) {
   K.resetState(0.93); K.wall(LIME, x0, x1, Y.sixth, Y.frieze + 0.01); K.box(LIME, x0, x1, Y.frieze - 0.4, Y.frieze, 0, 0.45, ['back', 'left', 'right'], 1, 0.45); if (L < 2) for (let s = x0 + 0.6; s < x1 - 0.4; s += 1.45) K.box(LIME, s - 0.28, s + 0.28, Y.sixth + 0.35, Y.frieze - 0.4, 0, 0.1, ['back', 'top', 'bottom'], 1, 0.8);
   const hi = cs.map((c) => ({ s0: c - up, s1: c + up, y0: Y.hi, y1: Y.hiSpring - 0.4, arch: true })); wall(LIME, x0, x1, Y.frieze, Y.cornice, hi);
   hi.forEach((o, j) => { const c = cs[j], d = L === 2 ? 0 : -0.48; K.resetState(0.95); reveal(o, 0.5, LIME); triple(o, 0.5, o.y0, 38.4); paint(null, 0.85); if (L < 2) K.box(LIME, o.s0, o.s1, 38.4, 39.0, d, d + 0.25, ['back', 'left', 'right'], 1, 0.6); else K.wall(LIME, o.s0, o.s1, 38.4, 39.0); triple(o, 0.5, 39.0, o.y1); lunette(c, o.y1, up, d); if (L < 2) { K.resetState(0.95); K.box(LIME, c - 0.24, c + 0.24, o.y1 + up - 0.05, o.y1 + up + 0.55, 0, 0.26, ['back'], 1, 0.6); } });
-  K.resetState(0.6); K.wall(LIME, x0, x1, Y.cornice, Y.top); K.resetState(0.93); K.box(LIME, x0 - (i0 ? 0 : 0.35), x1 + (i1 < S.bays ? 0 : 0.35), Y.cornice, Y.cornice + 0.9, 0, 0.35, ['back', 'left', 'right', 'top'], 0.95, 0.6); const ends = [...(i0 ? ['left'] : []), ...(i1 < S.bays ? ['right'] : [])];
-  if (L < 2) for (let s = x0 + 0.45; s < x1 - 0.2; s += 0.95) K.box(LIME, s - 0.2, s + 0.2, Y.cornice + 0.9, Y.cornice + 1.35, 0.3, 1.25, ['back', 'top'], 0.85, 0.5);
-  K.box(LIME, x0 - (i0 ? 0 : 1.5), x1 + (i1 < S.bays ? 0 : 1.5), Y.cornice + 1.35, Y.top, 0, 1.5, ['back', ...ends], 1, 0.35); K.box(LIME, x0 - (i0 ? 0 : 0.35), x1 + (i1 < S.bays ? 0 : 0.35), Y.cornice + 0.9, Y.cornice + 1.35, 0, 0.3, ['back', 'left', 'right', 'top', 'bottom'], 0.7, 0.6);
+  K.resetState(0.6); K.wall(LIME, x0, x1, Y.cornice, Y.top); K.resetState(0.93); const t = S.tower ? [S.tower[0] * bw, S.tower[1] * bw] : null, c0 = t && t[0] < 0.1 ? t[1] : x0, c1 = t && t[0] >= 0.1 ? t[0] : x1, e0 = c0 < 0.1 ? 1 : 0, e1 = c1 > len - 0.1 ? 1 : 0, ends = [...(c0 < 0.1 || t ? [] : ['left']), ...(c1 > len - 0.1 || t ? [] : ['right'])];
+  if (t) { K.wall(LIME, t[0], t[1], Y.cornice, Y.top); K.box(LIME, t[0] - (t[0] < 0.1 ? 0.35 : 0), t[1] + (t[1] > len - 0.1 ? 0.35 : 0), Y.cornice + 0.2, Y.cornice + 0.75, 0, 0.35, ['back'], 1, 0.5); }
+  if (c1 - c0 > 1) {
+    K.box(LIME, c0 - e0 * 0.35, c1 + e1 * 0.35, Y.cornice, Y.cornice + 0.9, 0, 0.35, ['back', 'left', 'right', 'top'], 0.95, 0.6);
+    if (L < 2) for (let s = c0 + 0.45; s < c1 - 0.2; s += 0.95) K.box(LIME, s - 0.2, s + 0.2, Y.cornice + 0.9, Y.cornice + 1.35, 0.3, 1.6, ['back', 'top'], 0.85, 0.5);
+    K.box(LIME, c0 - e0 * 1.9, c1 + e1 * 1.9, Y.cornice + 1.35, Y.top, 0, 1.9, ['back', ...ends], 1, 0.35); K.box(LIME, c0 - e0 * 0.35, c1 + e1 * 0.35, Y.cornice + 0.9, Y.cornice + 1.35, 0, 0.3, ['back', 'left', 'right', 'top', 'bottom'], 0.7, 0.6);
+  }
   for (const c of cs) if (!inT(i0)) streak(c - bw * 0.45, c + bw * 0.45, Y.cornice - 0.02, 1.6 + rnd(), 0.35 + rnd() * 0.3);
   // the five storeys over the Madison end: buff brick, pairs of windows, the middle two storeys joined by a slim column
   const ti = cs.map((c, j) => [c, i0 + j] as P2).filter(([, i]) => inT(i)); if (!ti.length) return; const t0 = Math.max(x0, S.tower![0] * bw), t1 = Math.min(x1, S.tower![1] * bw), fh = (Y.tower - 1.4 - Y.top) / 5; const M: MatKey = 'terracotta_buff';
@@ -113,12 +118,12 @@ const RUNS: [string, string, number, number, BuildingSpec['lots']?][] = [['store
 export const STORE: BuildingSpec[] = RUNS.map(([id, side, i0, i1, lots]) => {
   const S = SIDES[side], at = (q: number): P2 => [S.a[0] + (S.b[0] - S.a[0]) * q, S.a[1] + (S.b[1] - S.a[1]) * q], a = at(i0 / S.bays), b = at(i1 / S.bays), face: FaceSpec = { a, b, kind: 'street' };
   return { id, name: 'Department store', address: '355 Fifth Avenue', gameId: 4369, bbox: [Math.min(a[0], b[0]) - 0.02, Math.max(a[0], b[0]) + 0.02, Math.min(a[1], b[1]) - 0.02, Math.max(a[1], b[1]) + 0.02], collapse: 'faces' as const, floors: [{ kind: 'single' as const, h: Y.top }], cornice: { h: 0, proj: 0 }, roofH: Y.tower, reveal: 0.4,
-    ownSigns: true, seat: [NW, NE, SE, SW], faces: [face], ...(lots ? { lots } : {}), tint: { limestone_smooth: [0.8, 0.79, 0.76], terracotta_buff: [0.62, 0.58, 0.47], brick: [0.95, 1.0, 1.0], stone: [1.2, 1.25, 1.3] } as BuildingSpec['tint'],
+    ownSigns: true, seat: [NW, NE, SE, SW], faces: [face], ...(lots ? { lots } : {}), tint: { limestone_smooth: [0.8, 0.79, 0.76], terracotta_buff: [0.74, 0.72, 0.62], brick: [0.95, 1.0, 1.0], stone: [1.2, 1.25, 1.3] } as BuildingSpec['tint'],
     ownFar: true, build: (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') => {
       if (part) { // past 260 m: the arcade, the plain storeys, the high arches, and the Madison end over them
         const W = farOnly(k, [0.4, 0.37, 0.3]), { fr, L: len } = t.frameFor(a, b, oy), y = [0.4, Y.base, Y.frieze, Y.cornice]; k.resetState(); k.f = fr; const STONE: V3 = [0.4, 0.37, 0.3], BUFF: V3 = [0.34, 0.3, 0.21];
         k.wall('paint', 0, len, -1.4, y[0]); for (const [y0, y1, r, c] of [[y[0], y[1], 2, STONE], [y[1], y[2], 4, S.brick ? BUFF : STONE], [y[2], y[3], 2, STONE]] as [number, number, number, V3][]) { k.col = c; W.windows(0, len, y0, y1, r, S.bays, false); } k.col = null;
-        k.box('paint', -0.8, len + 0.8, Y.cornice, Y.top, 0, 1.2, ['back'], 1, 0.6); if (!S.tower) return; const s0 = (S.tower[0] / S.bays) * len, s1 = (S.tower[1] / S.bays) * len; k.col = BUFF; W.windows(s0, s1, Y.top, Y.tower, 5, S.tower[1] - S.tower[0], false); if (S.tower[0] > 0) { k.f = t.frameFor([91.5, NW[1]], [91.5, SW[1]], oy).fr; k.col = [0.2, 0.13, 0.09]; k.wall('paint', 0, SW[1] - NW[1], Y.cornice, Y.tower); } k.col = null; return;
+        { const q = S.tower ? [S.tower[0] > 0 ? 0 : (S.tower[1] / S.bays) * len, S.tower[0] > 0 ? (S.tower[0] / S.bays) * len : len] : [-0.8, len + 0.8]; k.wall('paint', 0, len, Y.cornice, Y.top); if (q[1] - q[0] > 1) k.box('paint', q[0], q[1], Y.cornice + 0.6, Y.top, 0, 1.5, ['back'], 1, 0.6); } if (!S.tower) return; const s0 = (S.tower[0] / S.bays) * len, s1 = (S.tower[1] / S.bays) * len; k.col = BUFF; W.windows(s0, s1, Y.top, Y.tower, 5, S.tower[1] - S.tower[0], false); if (S.tower[0] > 0) { k.f = t.frameFor([91.5, NW[1]], [91.5, SW[1]], oy).fr; k.col = [0.2, 0.13, 0.09]; k.wall('paint', 0, SW[1] - NW[1], Y.cornice, Y.tower); } k.col = null; return;
       }
        K = k; T = t; L = lod; n0 = 1906 + i0 * 7 + side.length; run(S, i0, i1, oy); K.resetState(); },
     proxy: (k: Kit, oy: number, t: FacadeTools) => { const { fr, L: len } = t.frameFor(a, b, oy), O = 'shadow' as const; k.resetState(); k.f = fr; k.box(O, 0, len, -1, Y.top - 0.1, -1.3, -0.6, ['bottom']); k.box(O, -1.4, len + 1.4, Y.cornice + 1.35, Y.top, -0.7, 1.45, []); k.box(O, 0, len, Y.arch, Y.base, -0.7, 0.9, []);
