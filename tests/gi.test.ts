@@ -5,6 +5,11 @@ import { groundAt, groundCode, groundOf, packGround, unpackGround, fromDiff, toD
 import { BACK, atlasOf, pack, relight, unpackE, sampleAtlas, spread, writeGround, type GiLight, type GiRecords } from '../src/render/gi/relight';
 import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
+import { splice, unbake } from '../tools/gi/patch.mts';
+import { encodeFile } from '../tools/gi/encode.mts';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI4', block: 't', seed: 1, date: '1974-06-21', sunKeys: keys, grids: [{ origin: [0, 0, 0], cell: [1, 1, 1], dims: [5, 3, 6] }, { origin: [0, 3, 0], cell: [4, 4, 4], dims: [2, 2, 2] }], layers: [{ name: 'skyB', peak: 0.2 }, { name: 'sun0', peak: 0.4 }, { name: 'sun1', peak: 0.4 }, { name: 'lamps', peak: 1 }] });
 /** every probe the same: open sky from above (a = b.y = 0.5), sun0 bounce from below, sun1 from +x */
@@ -100,4 +105,14 @@ test('one curvature for three colours: the dim underside keeps its colour, the b
   for (let e = 0; e < 3; e++) { b[e * 3 + 1] = (up[e] - down[e]) / 2; C[e] = ((up[e] + down[e]) / 2 - a[e]) * 1.5; }
   pack(a, b, C, 0, 0.5, t); const q = t.map((v) => Math.floor(v) / 255), U = unpackE(q, [0, 1, 0]), D = unpackE(q, [0, -1, 0]);
   near(D[0] / D[2], 1, 0.12); near(U[0] / U[2], 0.7 / 0.95, 0.08);
+});
+test('a shipped light file taken apart and written again is the same light; a patch changes only its own ground', () => {
+  const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; }, src = path.join(import.meta.dirname, '../public/data/gi/madison.low.bin'), tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gi-')), 'x.bin');
+  const A = unbake(rd(src)), log = console.log; console.log = () => undefined; try { encodeFile({ ...A.h, sections: undefined }, A.r, tmp, () => undefined); } finally { console.log = log; }
+  const B = unbake(rd(tmp)); let e = 0, t = 0; A.r.a.forEach((v, i) => { e += Math.abs(v - B.r.a[i]); t += v; }); assert.ok(e / t < 0.02, `off by ${((e / t) * 100).toFixed(1)}%`); assert.deepEqual(A.r.seen, B.r.seen);
+  // a part of the block, its light doubled: outside nothing moves, in its middle all does, between them it fades
+  const cut = (g: (typeof A.h.grids)[0], v: number) => { const x = v ? 4 : 8, w = v ? 4 : 8; return { ...g, origin: [g.origin[0] + x * g.cell[0], g.origin[1], g.origin[2] + x * g.cell[2]], dims: [w, g.dims[1], w] } as typeof g; }, nh = { ...A.h, grids: A.h.grids.map(cut) };
+  const Z = A.h.layers.length * 3, M = (A.h.layers.length + 1) * 2, N = nh.grids.reduce((s, g) => s + probeCount(g), 0), n = { sky: new Float32Array(N * 4).fill(9), a: new Float32Array(N * Z).fill(9), b: new Float32Array(N * Z), c: new Float32Array(N * M), seen: new Uint8Array(N).fill(1), ground: new Uint8Array(64) };
+  const O = unbake(rd(src)).r; splice(A.h, O, nh, n, 8); const g = A.h.grids[0], at = (i: number, k: number) => ((k * g.dims[1] + 2) * g.dims[0] + i) * 4;
+  assert.equal(O.sky[at(7, 12)], A.r.sky[at(7, 12)]); assert.equal(O.sky[at(12, 12)], 9); if (A.r.seen[at(8, 12) / 4]) assert.ok(O.sky[at(8, 12)] < 9 && O.sky[at(8, 12)] > A.r.sky[at(8, 12)]);
 });
