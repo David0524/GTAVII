@@ -53,6 +53,8 @@ const FLOORS: { y: number; h: number }[] = LEVELS.flatMap(([a, b, n]) => Array.f
 const LIME: MatKey = 'limestone_smooth';
 /** linear reflectance: aluminium spandrels gone dull, the chrome-nickel strips beside the windows, polished black granite, the metal of the mast */
 const SPANDREL: V3 = [0.105, 0.107, 0.11], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.95, 0.95, 0.92], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.22, 0.225, 0.23], ANTENNA: V3 = [0.13, 0.12, 0.115];
+/** the aluminum spandrels: 'paint' chips to rust at close range, which aluminum does not */
+const SHEET = (): MatKey => (L === 2 ? 'paint' : 'roofkit');
 /** strip widths by the number of windows side by side */
 const WIDTH = [0, 1.5, 3.04, 4.66], MULL = 0.2;
 
@@ -88,7 +90,7 @@ function strip(c: number, n: number, from: number, top: number, crown: boolean):
   if (W) { // from afar: one quad a level, the shader draws its floors
     const end = fl[fl.length - 1].y + fl[fl.length - 1].h; K.col = SPANDREL; K.grime = 1;
     for (const [l0, l1, n1] of LEVELS) { const y0 = Math.max(from, l0), y1 = Math.min(end, l1); if (y1 - y0 <= 1) continue; const h = (l1 - l0) / n1, rows = (v: number, w: number) => { if (w - v > h * 0.4) W!.windows(a, b, v, w, Math.max(1, Math.round((w - v) / h))); }; let y = y0;
-      for (const c of CLEAN[SIDE]) { const f = FLOORS[c]; if (f.y < y - 0.1 || f.y + f.h > y1 + 0.1 || rnd() < 0.2) continue; rows(y, f.y); const u = f.y + f.h * 0.24, v = f.y + f.h * 0.76, g = 0.3 + rnd() * 0.2; K.col = SPANDREL; K.wall('paint', a, b, f.y, u); K.wall('paint', a, b, v, f.y + f.h); K.col = [g * 0.92, g, g * 0.97]; K.wall('globe', a, b, u, v); K.col = SPANDREL; y = f.y + f.h; }
+      for (const c of CLEAN[SIDE]) { const f = FLOORS[c]; if (f.y < y - 0.1 || f.y + f.h > y1 + 0.1 || rnd() < 0.2) continue; rows(y, f.y); const u = f.y + f.h * 0.24, v = f.y + f.h * 0.76, g = 0.3 + rnd() * 0.2; K.col = SPANDREL; K.wall(SHEET(), a, b, f.y, u); K.wall('paint', a, b, v, f.y + f.h); K.col = [g * 0.92, g, g * 0.97]; K.wall('globe', a, b, u, v); K.col = SPANDREL; y = f.y + f.h; }
       rows(y, y1); }
     return [from, end];
   }
@@ -96,11 +98,11 @@ function strip(c: number, n: number, from: number, top: number, crown: boolean):
   for (const f of fl) {
     const clean = CLEAN[SIDE].includes(FLOORS.indexOf(f)) && rnd() < 0.8;
     const s0 = Math.max(from, f.y) + 0.82, s1 = f.y + f.h - 0.78; if (run <= 0) run = rnd() < 0.045 ? 1 + Math.floor(rnd() * 3) : 0; const suite = run-- > 0;
-    if (fine) { paint(SPANDREL, 0.85 + rnd() * 0.25); K.wall('paint', a, b, y, s0, d); } y = s1;
+    if (fine) { paint(SPANDREL, 0.85 + rnd() * 0.25); K.wall(SHEET(), a, b, y, s0, d); } y = s1;
     if (!fine) pane(a, b, s0, s1, d, clean || suite || rnd() < 0.09 * n, 0, clean);
     else for (let i = 0; i < n; i++) pane(a + (w * i) / n, a + (w * (i + 1)) / n, s0, s1, d, clean || suite || rnd() < 0.09, 0, clean);
   }
-  if (fine) { paint(SPANDREL); K.wall('paint', a, b, y, yEnd, d); }
+  if (fine) { paint(SPANDREL); K.wall(SHEET(), a, b, y, yEnd, d); }
   paint(METAL, 1);
   if (!fine) { // steel edges in the wall's own plane, a plain cap; high up, or far off, that is all the eye gets
     const y1 = yEnd + capH * 0.6; K.wall('rail', a - e, b + e, yEnd, y1, 0); K.wall('rail', a - e, a, from, yEnd, 0); K.wall('rail', b, b + e, from, yEnd, 0);
@@ -204,7 +206,7 @@ function tall(h: Hole, depth: number, n: number, floors: number) {
   if (L < 2) { K.col = null; K.poly(LIME, [[h.s0, h.y0, 0], [h.s0, h.y0, D - 0.02], [h.s0, h.y1, D - 0.02], [h.s0, h.y1, 0]], [1, 0, 0], [0.75, 0.45, 0.45, 0.75]); K.poly(LIME, [[h.s1, h.y0, D - 0.02], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, D - 0.02]], [-1, 0, 0], [0.45, 0.75, 0.75, 0.45]);
     K.poly(LIME, [[h.s0, h.y0, D - 0.02], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, D - 0.02]], [0, 1, 0], 0.7); K.poly(LIME, [[h.s0, h.y1, 0], [h.s0, h.y1, D - 0.02], [h.s1, h.y1, D - 0.02], [h.s1, h.y1, 0]], [0, -1, 0], 0.4); }
   const fh = (h.y1 - h.y0) / floors;
-  for (let f = 0; f < floors; f++) { const y0 = h.y0 + f * fh, y1 = y0 + fh, p0 = floors === 1 ? y0 : y0 + fh * 0.3; if (p0 > y0) { paint(SPANDREL, 0.95); K.wall('paint', h.s0, h.s1, y0, p0, D); if (L === 0) for (let i = 0; i < 3; i++) { paint(STEEL, 0.7); K.box('paint', h.s0, h.s1, y0 + 0.2 + i * 0.28, y0 + 0.28 + i * 0.28, D, D + 0.05, ['back', 'left', 'right']); } }
+  for (let f = 0; f < floors; f++) { const y0 = h.y0 + f * fh, y1 = y0 + fh, p0 = floors === 1 ? y0 : y0 + fh * 0.3; if (p0 > y0) { paint(SPANDREL, 0.95); K.wall(SHEET(), h.s0, h.s1, y0, p0, D); if (L === 0) for (let i = 0; i < 3; i++) { paint(STEEL, 0.7); K.box('paint', h.s0, h.s1, y0 + 0.2 + i * 0.28, y0 + 0.28 + i * 0.28, D, D + 0.05, ['back', 'left', 'right']); } }
     const m = L === 2 ? 1 : n; for (let i = 0; i < m; i++) pane(h.s0 + (w * i) / m, h.s0 + (w * (i + 1)) / m, p0, y1, D, rnd() < 0.14, rnd()); }
   if (L < 2) { paint(METAL, 1); for (const x of [h.s0 + 0.06, h.s1 - 0.06]) K.box('rail', x - 0.06, x + 0.06, h.y0, h.y1, D, D + 0.12, ['back', 'top', 'bottom']); for (let i = 1; i < n; i++) { const x = h.s0 + (w * i) / n; K.box('rail', x - 0.07, x + 0.07, h.y0, h.y1, D, D + 0.14, ['back', 'top', 'bottom']); } }
   K.col = null; K.grime = g;
