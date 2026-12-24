@@ -47,24 +47,24 @@ function artificial(P: number[], n: number[], own: boolean): number[] {
   return E;
 }
 /** [sky, sun's bounce] arriving on a face, without direct sun; at night [windows seen directly, all that is reflected] */
-function truth(P0: number[], n0: number[]): [number, number] {
-  let a = 0, b = 0;
+function truth(P0: number[], n0: number[]): [number, number, number] {
+  let a = 0, b = 0; const C = [0, 0, 0], add = (v: number[]) => { for (let k = 0; k < 3; k++) C[k] += v[k] / N; return Y(v) / N; }; // C: the colour
   for (let q = 0; q < N; q++) {
-    if (night) a += Y(artificial(P0, n0, true)) / N;
+    if (night) a += add(artificial(P0, n0, true));
     let P = P0, n = n0; const T = [1, 1, 1];
     for (let d = 0; d < 8; d++) {
       const u = rnd(), ph = rnd() * 6.283185307, r = Math.sqrt(u), h = Math.sqrt(1 - u), sg = n[2] >= 0 ? 1 : -1, k = -1 / (sg + n[2]), m = n[0] * n[1] * k, X = r * Math.cos(ph), Z = r * Math.sin(ph);
       const e = [X * (1 + sg * n[0] * n[0] * k) + Z * m + h * n[0], X * sg * m + Z * (sg + n[1] * n[1] * k) + h * n[1], -X * sg * n[0] - Z * n[1] + h * n[2]], f = tr.closest(P[0], P[1], P[2], e[0], e[1], e[2]);
-      if (f < 0) { if (e[1] > 0 && !night) a += Y(T.map((t, c) => t * skyE[c])) / N; break; } if (tr.back && !(soup.flags[f] & TWO_SIDED)) break;
-      const n1 = normal(f, e), P1 = P.map((p, c) => p + e[c] * tr.t + n1[c] * 0.01); for (let c = 0; c < 3; c++) T[c] *= soup.albedo[f * 3 + c]; if (night) b += Y(artificial(P1, n1, false).map((v, c) => v * T[c])) / N; const w = night ? 0 : lit(P1, n1); if (w) b += Y(T.map((t, c) => t * w * sunE[c])) / N; P = P1; n = n1;
+      if (f < 0) { if (e[1] > 0 && !night) a += add(T.map((t, c) => t * skyE[c])); break; } if (tr.back && !(soup.flags[f] & TWO_SIDED)) break;
+      const n1 = normal(f, e), P1 = P.map((p, c) => p + e[c] * tr.t + n1[c] * 0.01); for (let c = 0; c < 3; c++) T[c] *= soup.albedo[f * 3 + c]; if (night) b += add(artificial(P1, n1, false).map((v, c) => v * T[c])); const w = night ? 0 : lit(P1, n1); if (w) b += add(T.map((t, c) => t * w * sunE[c])); P = P1; n = n1;
     }
   }
-  return [a, b];
+  return [a, b, C[0] / Math.max(1e-6, C[2])];
 }
 const D: [string, number[]][] = [['up', [0, 1, 0]], ['down', [0, -1, 0]], ['+x', [1, 0, 0]], ['-x', [-1, 0, 0]], ['+z', [0, 0, 1]], ['-z', [0, 0, -1]]];
 for (const [x, y, z] of at) {
   fillBoxes(src, placeAt(x, z), { sky: night ? [0, 0, 0] : skyE, fill: [0, 0, 0], ground: [0, 0, 0], sun: night ? [0, 0, 0] : sunE, minutes: min, lamps: night ? 170 / 520 : 0, shops: night ? 2 : 0 } as never, tex); const P = [x, heightAt(x, z) + y, z];
   console.log(`\n${arg('time', '12:00')}, ${x}, ${y} m up, ${z}: ${lit(P, [0, 1, 0]) ? 'IN THE SUN (direct sun not counted)' : 'in shade'}; level ground in full sun gets ${(Y(sunE) * L[1]).toFixed(2)}`);
-  let A = 0, B = 0; for (const [n, d] of D) { const [a, b] = truth(P, d), v = Y(sampleBox(tex, BOXES.near, x, y, z, d)); A += a + b; B += v; console.log(`  ${n.padEnd(5)} truth ${(a + b).toFixed(3)} (${night ? 'windows' : 'sky'} ${a.toFixed(3)}, ${night ? 'reflected' : "sun's bounce"} ${b.toFixed(3)})   volume ${v.toFixed(3)}   ${((v / (a + b) - 1) * 100).toFixed(0)}%`); }
+  let A = 0, B = 0; for (const [n, d] of D) { const [a, b, hue] = truth(P, d), q = sampleBox(tex, BOXES.near, x, y, z, d), v = Y(q); A += a + b; B += v; console.log(`  ${n.padEnd(5)} truth ${(a + b).toFixed(3)} (${night ? 'windows' : 'sky'} ${a.toFixed(3)}, ${night ? 'reflected' : "sun's bounce"} ${b.toFixed(3)})   volume ${v.toFixed(3)}   ${((v / (a + b) - 1) * 100).toFixed(0)}%   red/blue ${hue.toFixed(2)} / ${(q[0] / q[2]).toFixed(2)}`); }
   console.log(`  mean  truth ${(A / 6).toFixed(3)}   volume ${(B / 6).toFixed(3)}   ${((B / A - 1) * 100).toFixed(0)}%`);
 }
