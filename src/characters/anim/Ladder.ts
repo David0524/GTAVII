@@ -34,6 +34,8 @@ export interface ClimbPose {
   lean: number; twist: number; tip: number;
   /** 0 on the ladder .. 1 standing on the floor (the ordinary body again) */
   free: number;
+  /** the hands begin to let go: what they return to is the standing body's arms, not the raised ones */
+  loose: boolean;
 }
 /** seconds a rung: calm, in a hurry, hurt; hand over hand with the feet hanging */
 export const PACE = { calm: 0.62, hurry: 0.42, hurt: 1.05, hang: 0.95 };
@@ -50,7 +52,7 @@ export class LadderClimb {
   s: number; phase: ClimbPhase = 'on'; /** seconds into getting off or on at the top, the jump or the drop */ t = 0;
   /** where it ended: 'top' or 'foot' (null while climbing) */
   ended: 'top' | 'foot' | null = null;
-  private pose: ClimbPose = { root: new THREE.Vector3(), yaw: 0, feet: { l: { p: new THREE.Vector3(), w: 1 }, r: { p: new THREE.Vector3(), w: 1 } }, hands: { l: { p: new THREE.Vector3(), w: 1 }, r: { p: new THREE.Vector3(), w: 1 } }, lean: 0, twist: 0, tip: 0, free: 0 };
+  private pose: ClimbPose = { root: new THREE.Vector3(), yaw: 0, feet: { l: { p: new THREE.Vector3(), w: 1 }, r: { p: new THREE.Vector3(), w: 1 } }, hands: { l: { p: new THREE.Vector3(), w: 1 }, r: { p: new THREE.Vector3(), w: 1 } }, lean: 0, twist: 0, tip: 0, free: 0, loose: false };
 
   /** shoulder: how high this body's shoulders are over its soles (m) */
   constructor(readonly spec: LadderSpec, from: 'foot' | 'top', private shoulder = 1.42) {
@@ -104,7 +106,7 @@ export class LadderClimb {
 
   /** Where everything is now. The same object every time. */
   at(): ClimbPose {
-    const P = this.pose, s = this.s, i = Math.floor(s + 1e-9), u = s - i; P.yaw = Math.atan2(-this.out.x, -this.out.z); P.free = 0;
+    const P = this.pose, s = this.s, i = Math.floor(s + 1e-9), u = s - i; P.yaw = Math.atan2(-this.out.x, -this.out.z); P.free = 0; P.loose = this.phase === 'away' || this.phase === 'done' || this.phase === 'drop' || (this.phase === 'off' && this.t > this.offT * 0.3);
     // the foot that moves in the step from i to i+1 leaves rung i-1 for i+1: the left takes the odd rungs, the right the even; the opposite hand goes with it
     const odd = mod(i + 1, 2) === 1;
     for (const q of ['l', 'r'] as const) {
@@ -151,7 +153,7 @@ export class LadderClimb {
     P.yaw = yaw0 + round * ease(0.3, 0.9, T); P.root.lerpVectors(root0, E, ease(0.2, 0.92, T)); P.root.y = y0 + (land - y0) * ease(0.05, 0.75, T); P.lean = 0.13 + 0.12 * Math.sin(Math.PI * T); P.twist = P.tip = 0; P.free = ease(0.72, 1, T);
     for (const q of ['l', 'r'] as const) {
       const [a, b] = q === near ? [0.05, 0.5] : [0.45, 0.92], k = ease(a, b, T), f = P.feet[q], goal = E.clone().addScaledVector(L, q === 'l' ? 0.1 : -0.1).addScaledVector(D, q === near ? 0.08 : 0); f.p.lerp(goal, k); f.p.y += 0.12 * Math.sin(Math.PI * Math.min(1, Math.max(0, (T - a) / (b - a)))); f.w = 1;
-      const h = P.hands[q]; h.w = 1 - (q === near ? ease(0.35, 0.8, T) : ease(0.5, 0.95, T));
+      const h = P.hands[q]; h.w = 1 - (q === near ? ease(0.35, 0.85, T) : ease(0.45, 0.97, T));
     }
   }
 }

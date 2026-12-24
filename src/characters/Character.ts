@@ -842,8 +842,8 @@ export class Character {
    */
   setClimb(p: ClimbPose | null) {
     if (p && !this.climb) { this.resetFootLocks(); void this.play('ladder_hold', { loop: true, hold: true, blendIn: 0.25 }).catch(() => {}); this.climbing = true; }
-    if (this.climbing && (!p || p.free > 0.05)) { this.climbing = false; this.animator.stop('full'); }
-    else if (p && !this.climbing && p.free <= 0.05) { this.climbing = true; void this.play('ladder_hold', { loop: true, hold: true, blendIn: 0.25 }).catch(() => {}); }
+    if (this.climbing && (!p || p.loose)) { this.climbing = false; this.animator.stop('full'); }
+    else if (p && !this.climbing && !p.loose) { this.climbing = true; void this.play('ladder_hold', { loop: true, hold: true, blendIn: 0.25 }).catch(() => {}); }
     if (!p && this.climb) { this.resetFootLocks(); this.loco = { ...this.loco, heading: this.climb.yaw }; }
     this.climb = p;
   }
