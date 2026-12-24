@@ -58,8 +58,8 @@ export interface SimLike {
   reclaimPed?(pedId: number): void;
   /** A short act on a ped (e.g. 'shove'); false for dead or released peds. */
   pedAct?(pedId: number, act: string, duration?: number): boolean;
-  /** the sim's people react by themselves to `punch`, `gun`, `gunfire`, `personDown` (emit): no flight and no memory of a blow from here */
-  reacts?: boolean;
+  /** there (sim b2e3cbbe0): the people react by themselves to `punch`, `gun`, `gunfire`, `personDown` (emit), so no flight and no memory of a blow comes from here */
+  street?: unknown;
   /** Real lane-graph junctions (2+ named streets), nearest first; armYaw = each approach road's yaw pointing away. */
   nearestIntersections?(x: number, z: number, radius: number, max?: number): { id: string; x: number; z: number; dist: number; signal: boolean; streets: string[]; armYaw: number[] }[];
   /** Parking (sim): the rule at a kerb now, and registering a parked car for enforcement (ticketIssued / towDispatched / vehicleTowed). */
