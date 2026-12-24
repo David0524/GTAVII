@@ -3024,6 +3024,17 @@ export class Gameplay {
   sanctioned = false;
   /** the ring: an amateur bout ends in a knockout, never a death */
   private ringOpponent: string | null = null;
+  /** The men of a fight who are on their feet near the player: the engine does not let him walk through them. Not those down, crawling or held. */
+  inTheWay(): { x: number; z: number }[] {
+    const out: { x: number; z: number }[] = []; if (!this.player) return out; const p = this.actors.get(this.player.id)?.pos(); if (!p) return out;
+    for (const a of this.ai.agents.values()) {
+      if (!a.alive || a.knockedOut || a.wounded || a.faction === 'muscle' || Math.abs(a.pos[0] - p[0]) > 3 || Math.abs(a.pos[2] - p[2]) > 3 || Math.abs(a.pos[1] - p[1]) > 1.2) continue;
+      const s = this.melee.fighters.get(a.id)?.state; if (s === 'down' || s === 'grappled') continue;
+      out.push({ x: a.pos[0], z: a.pos[2] });
+    }
+    return out;
+  }
+
   /** Takedown from behind on an unaware enemy within 1.4 m: a blade kills, anything else knocks out. */
   takedown(): { id: string; lethal: boolean } | null {
     if (!this.player) return null;
