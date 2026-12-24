@@ -273,6 +273,11 @@ S("dlg.m09_concourse", "M9 o10. Penn Station concourse, under the Garden. Firewo
   {"id": "l_end2", "speaker": T, "emotion": "warm", "text": "Teddy. Happy Fourth, Delphine."})
 
 # ---------------- COMBAT REWORK additions (26 Nov 2026)
+S("dlg.m01_stray", "M1 o2. The player has left the walk. One line at a time, each a while after the one before; with the last he goes on alone.",
+  {"id": "l1", "speaker": "char.carl_mayhew", "emotion": "dry", "text": "Take your time. It's only my evening."},
+  {"id": "l2", "speaker": "char.carl_mayhew", "emotion": "gruff", "text": "Broadway's this way, kid. It hasn't moved."},
+  {"id": "l3", "speaker": "char.carl_mayhew", "emotion": "irritated", "text": "I'm sixty feet from a bar and I'm waiting for you."},
+  {"id": "l4", "speaker": "char.carl_mayhew", "emotion": "flat", "text": "Fine. Thirty-First and Broadway. I'll be the one who got there."})
 S("dlg.m01_stickup_after", "M1 o8. After the stick-up and the witness run (o7b). Branches on whether Lefkowitz reached the call box.",
   {"id": "l1", "speaker": ODE, "emotion": "shaken", "text": "Mr. Lefkowitz made the call box. In his slippers. He's proud of himself.", "if": "!flag.m01_witness_stopped"},
   {"id": "l2", "speaker": T, "emotion": "inner", "text": "Call box means a description. Description means a report. With my name in it.", "if": "!flag.m01_witness_stopped"},

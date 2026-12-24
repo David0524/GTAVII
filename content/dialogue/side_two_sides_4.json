@@ -1,0 +1,42 @@
+{
+  "id": "dlg.side_two_sides_4",
+  "context": "La Perla's counter. The two cooks bend over one menu, heads together.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.fermin_lau",
+      "emotion": "reading",
+      "text": "It says fired rice."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.ramon_achon",
+      "emotion": "outraged",
+      "text": "Fired? Who fired it? It's the best thing we make!"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.fermin_lau",
+      "emotion": "quiet",
+      "text": "The best thing, you said."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.ramon_achon",
+      "emotion": "caught",
+      "text": "…I said it to the menu."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.manny_soto",
+      "emotion": "relieved",
+      "text": "Two hundred of them. And not one of you looks which side it's on."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.fermin_lau",
+      "emotion": "warm",
+      "text": "Sit. Fired rice. On the house."
+    }
+  ]
+}

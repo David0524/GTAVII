@@ -2698,7 +2698,8 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "lead_slot": "kye_guest"
     },
     {
       "mission": "mission.labor_day",

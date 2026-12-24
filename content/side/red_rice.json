@@ -1,0 +1,87 @@
+{
+  "id": "mission.side_red_rice",
+  "kind": "side",
+  "title": "Red Rice",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "requires": {
+    "missionsDone": [
+      "mission.dusk_on_broadway"
+    ],
+    "timeWindow": [
+      "18:00",
+      "22:00"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Talk to Mrs. Pruitt in the Corwin lobby",
+      "script": "dlg.side_red_rice_1",
+      "place": "interior.corwin_lobby"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Earl Poole's stand, 42nd & Seventh",
+      "to": "loc.poole_shine",
+      "radius": 12
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Talk to Earl Poole at his stand",
+      "script": "dlg.side_red_rice_2",
+      "place": "loc.poole_shine"
+    },
+    {
+      "id": "o4",
+      "type": "deliver",
+      "text": "Carry Earl's pot to the Corwin, W 31st",
+      "item": "item.red_rice",
+      "to": "interior.corwin_lobby",
+      "radius": 8
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Judge the rice in the Corwin lobby",
+      "script": "dlg.side_red_rice_3",
+      "place": "interior.corwin_lobby"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o3"
+  ],
+  "rewards": {
+    "text": "Supper at the Corwin, two kinds. No money.",
+    "money": 0,
+    "payNote": "Supper at the Corwin, two kinds. No money."
+  },
+  "where": "The Corwin, W 31st St, and 42nd & Seventh",
+  "systems": [
+    "dialogue choice",
+    "carrying"
+  ],
+  "mobile": "No timers; carrying never drops the pot.",
+  "rank": 63,
+  "slice": false,
+  "twist": "Savannah and Charleston each accuse the other of sugar. Both use a pinch, and both are ashamed of it.",
+  "durationMin": 12,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "interior.corwin_lobby",
+    "who": "char.odessa_pruitt"
+  }
+}

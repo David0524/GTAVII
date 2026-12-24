@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_red_rice_2",
+  "context": "Earl's shoeshine stand, 42nd & Seventh. Earl Poole folding his cloths for the night, a pot in a towel on the chair.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.earl_poole",
+      "emotion": "amused",
+      "text": "She wants to settle it? That woman never settled a thing. She wins."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.earl_poole",
+      "emotion": "lofty",
+      "text": "Charleston rice stands up by itself. Savannah rice lies down."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.earl_poole",
+      "emotion": "sly",
+      "text": "How'd I have it ready? I've been bringing it every night since Sunday. You carry."
+    }
+  ]
+}

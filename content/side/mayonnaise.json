@@ -1,0 +1,79 @@
+{
+  "id": "mission.side_mayonnaise",
+  "kind": "side",
+  "title": "Mayonnaise",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2
+  ],
+  "requires": {
+    "notFlags": [
+      "flag.feld_left"
+    ],
+    "timeWindow": [
+      "12:00",
+      "15:00"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Talk to Sam Feld outside Zelnick's",
+      "script": "dlg.side_mayonnaise_1",
+      "place": "W 38th St & 7th Ave"
+    },
+    {
+      "id": "o2",
+      "type": "dialogue",
+      "text": "Settle it at the table, Zelnick's",
+      "script": "dlg.side_mayonnaise_2",
+      "place": "W 38th St & 7th Ave"
+    },
+    {
+      "id": "o3",
+      "type": "deliver",
+      "text": "Take the order up to Feld, W 37th St",
+      "item": "item.dress_order",
+      "to": "interior.feld_loft",
+      "radius": 8
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Give Feld his order",
+      "script": "dlg.side_mayonnaise_3",
+      "place": "interior.feld_loft"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "Forty dollars from Feld, and a sandwich if you never say the word.",
+    "money": 40,
+    "payNote": "Forty dollars from Feld, and a sandwich if you never say the word."
+  },
+  "where": "Zelnick's, W 38th St & 7th Ave",
+  "systems": [
+    "dialogue choice",
+    "carrying"
+  ],
+  "mobile": "No timers; carrying never drops the paper.",
+  "rank": 60,
+  "slice": false,
+  "twist": "The Texan never gets his mayonnaise and never mentions it again. Feld's order now includes twelve pounds of pastrami a month.",
+  "durationMin": 10,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "W 38th St & 7th Ave",
+    "who": "char.sam_feld"
+  }
+}
