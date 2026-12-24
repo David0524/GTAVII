@@ -23,7 +23,7 @@ import ffmpegPath from 'ffmpeg-static';
 import EspeakModule from '@echogarden/espeak-ng-emscripten';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { voiceKey, castVoice, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
+import { voiceKey, castVoice, roleSpeaker, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
 import { measure, truePeak } from './loudness';
 import { dispatchVocab, templateFragments } from '../../src/audio/dialogue/dispatchText';
 
@@ -159,7 +159,7 @@ for (const f of readdirSync(join(CONTENT, 'barks')).filter((x) => x.endsWith('.j
   const poolSpk = typeof d.speaker === 'string' && d.speaker ? d.speaker : `npc.${pool}`;
   // The shop pool is spoken by whoever sim put there: context "<role>.<event>", speaker npc.occupant.<role>. A line a lead
   // says in a shared pool is marked "(Teddy)": his voice, and the mark isn't spoken. (dialogue.ts barkFrom does the same.)
-  for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(LEAD_MARK[/^\((\w+)\)/.exec(l.text ?? '')?.[1] ?? ''] ?? (pool === 'shops' ? `npc.occupant.${String(l.context).split('.')[0]}` : poolSpk), l.emotion, l.text, `barks.${pool}:${l.context}`, l.voice === 'man' || l.voice === 'woman' ? l.voice : undefined);
+  for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(LEAD_MARK[/^\((\w+)\)/.exec(l.text ?? '')?.[1] ?? ''] ?? (pool === 'shops' || pool === 'daily_change' ? roleSpeaker(String(l.context)) : poolSpk), l.emotion, l.text, `barks.${pool}:${l.context}`, l.voice === 'man' || l.voice === 'woman' ? l.voice : undefined);
   // Pools where two people trade lines (an argument between drivers) also get a second voice, `npc.<pool>.b`.
   if (TWO_VOICE.has(pool)) for (const l of d.lines ?? []) if (!/[{}]/.test(l.text ?? '')) add(`npc.${pool}.b`, l.emotion, l.text, `barks.${pool}:${l.context}`);
 }

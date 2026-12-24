@@ -14,6 +14,7 @@ import type { Vec3 } from '../config';
 import type { Footsteps } from './footsteps';
 import { setTimeoutAudio } from './ambience';
 import { hyp } from '../core/hyp';
+import { dayPart } from './dayPart';
 
 type BarkFn = (pool: string, context: string, at: () => Vec3, emotions?: readonly string[]) => Promise<boolean>;
 const BY_RESPONSE: Record<string, readonly string[]> = { angry: ['angry'], annoyed: ['annoyed', 'brisk'], frightened: ['startled', 'hurt', 'worried', 'scared'] };
@@ -25,7 +26,7 @@ export class CrowdReactions {
   private lastLine = -1e9; private lastAmbient = -1e9;
   contentEnabled = true;
   ground: (x: number, z: number) => number = () => 0;
-  stats = { bumps: 0, lines: 0, gotUp: 0, litter: 0, scatters: 0, greets: 0, ambient: 0 };
+  stats = { bumps: 0, lines: 0, gotUp: 0, litter: 0, scatters: 0, greets: 0, ambient: 0, daily: 0 };
 
   constructor(private env: Env, private steps: () => Footsteps | null, private bark: BarkFn, private baseUrl: string) {}
 
@@ -64,7 +65,9 @@ export class CrowdReactions {
     void this.poolFor(e.archetype).then(async (pool) => {
       if (!pool) return;
       // Prefer a line that matches the response; any collision line from their pool beats silence.
-      const ok = (await this.bark(pool, 'collision', () => head, emotions)) || (await this.bark(pool, 'collision', () => head));
+      // Late at night a bump is another matter (narrative 6f210d808): that line first, whatever the mood.
+      const h = this.env.clock.hour, night = h >= 22 || h < 5;
+      const ok = (night && await this.bark(pool, 'collision_night', () => head)) || (await this.bark(pool, 'collision', () => head, emotions)) || (await this.bark(pool, 'collision', () => head));
       if (ok) this.stats.lines++;
     });
   }
@@ -80,8 +83,11 @@ export class CrowdReactions {
     const now = this.env.ctx.currentTime;
     if (e.ambient) { if (now - this.lastAmbient < 20) return; this.lastAmbient = now; } else { if (now - this.lastLine < 4) return; this.lastLine = now; }
     const pool = e.pool.replace(/^barks\./, ''), head: Vec3 = [e.x, this.ground(e.x, e.z) + 1.6, e.z];
-    const FALLBACK: Record<string, string> = { greet_known: 'greet', antagonize: 'complain', rain: 'idle', heat: 'idle', brownout: 'idle', night: 'idle' };
+    const FALLBACK: Record<string, string> = { greet_known: 'greet', antagonize: 'complain', gun: 'fear', rain: 'idle', heat: 'idle', brownout: 'idle', night: 'idle' };
     void (async () => {
+      // Shop people on the day (barks.daily_change): the lights out or the rain, about every other time.
+      const [role, ev] = e.context!.split('.'), part = pool === 'shops' && (ev === 'idle' || ev === 'greet') ? dayPart({ power: this.env.power(e.x, e.z), rain: this.env.weather.rain, minutes: this.env.clock.minutes, openedAt: 8 * 60 }) : null;
+      if (part && this.env.rng.next() < (part === 'blackout' ? 0.9 : 0.5) && await this.bark('daily_change', `${role}.${part}`, () => head)) { this.stats.greets++; this.stats.daily++; return; }
       const ok = (await this.bark(pool, e.context!, () => head)) || (FALLBACK[e.context!] ? await this.bark(pool, FALLBACK[e.context!], () => head) : false);
       if (ok) { this.stats.greets++; if (e.ambient) this.stats.ambient++; }
     })();

@@ -32,3 +32,8 @@ export function castVoice(speaker: string, info?: { age?: number; pron: 'he' | '
   if (info?.pron === 'she') return { variant: SHE[x % SHE.length], pitch: Math.round(66 - old * 14 + (r - 0.5) * 12), speed, gap };
   return { variant: ANY[x % ANY.length], pitch: Math.round(38 + r * 30), speed, gap };
 }
+
+/** Street vendors (content/vendors.json): their daily lines are said in the same voices as their calls. */
+const VENDOR_KINDS = new Set(['hot_dog', 'pretzel_knish', 'italian_ice', 'nut_roaster', 'coffee_cart', 'fruit_stand', 'flower_stand', 'newsstand', 'shoeshine', 'peddler', 'monte']);
+/** Who says a line of barks.shops or barks.daily_change: the role its context starts with. Same answer at build time (tools/audio/voices.ts) and in play. */
+export const roleSpeaker = (context: string): string => { const role = context.split('.')[0]; return VENDOR_KINDS.has(role) ? 'npc.vendor_calls' : `npc.occupant.${role}`; };
