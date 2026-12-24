@@ -815,10 +815,13 @@ export class MissionRuntime {
    * it plays where he is. False: go ahead.
    */
   private apart(a: NonNullable<MissionRuntime['active']>, p: { x: number; z: number; inCar: boolean }, dt: number): boolean {
-    const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : []; if (!who.length || !this.host.stagedAt || this.host.player().interior) return false;
+    const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : []; if (!who.length || !this.host.stagedAt) return false;
     const here = who.map((w) => ({ w, at: this.host.stagedAt!(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
     if (here && here.d <= Math.max(p.inCar ? TALK_M.car : TALK_M.foot, (this.host.staging?.(a.def.id, a.def.objectives[a.idx].id)?.watch ?? 0) * 1.4)) return false;
-    if (!here || here.d < 45) a.heldT = (a.heldT ?? 0) + dt;
+    // indoors with them it goes ahead; but he may only have stepped into some lobby on his way to them (M26: Prentiss' last scene, ninety metres from Prentiss)
+    const st = this.host.staging?.(a.def.id, a.def.objectives[a.idx].id), spot = here ? null : this.where(a.def.objectives[a.idx].place ?? st?.place), off = here?.d ?? (spot ? Math.hypot(spot.x - p.x, spot.z - p.z) : 0);
+    if (this.host.player().interior && off < 30) return false;
+    if (off < 45) a.heldT = (a.heldT ?? 0) + dt;
     if ((a.heldT ?? 0) > (here ? 60 : 12)) return false;
     if (here && a.said !== here.w) { a.said = here.w; this.host.objective({ text: a.def.objectives[a.idx].text ?? '', target: { x: here.at.x, z: here.at.z, label: this.host.nameOf?.(here.w) }, mission: a.def.id }); }
     return true;
