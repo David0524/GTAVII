@@ -33,6 +33,10 @@ Light and material only. None ships in the game; the CC BY one on our board is c
 | American elm | [298527083](https://www.inaturalist.org/observations/298527083) | 2025-07-16 | CC BY, Ricardo Jaimes-López | elm leaves in shade |
 | American elm | [152069762](https://www.inaturalist.org/observations/152069762) | 2023-03-21 | CC BY, Tom Norton | elm form: vase of limbs |
 
+## Paving
+
+Hexagonal asphalt blocks are documented for Central Park's edge, laid in the 1930s and 1940s ([Central Park Conservancy](https://www.centralparknyc.org/restoration/park-perimeter)). No source found yet for Madison Square's own paths, or for the blocks' color: ours are a neutral gray at about 13% reflectance.
+
 ## Missing
 - Modern photographs of honey locust and pin oak, and of plane and elm crowns at 15 m and 50 m, backlit and wet.
 - A source for pin oak and honey locust leaf size (ours are set from general knowledge: about 14 cm, and 20 cm compound leaves).

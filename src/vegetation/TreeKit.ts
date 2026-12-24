@@ -120,6 +120,11 @@ function planeBark(scan: THREE.Node, pos: THREE.Node, sc: THREE.Node | number, p
   const gap = smoothstep(0.1, 0.0, abs(mx_noise_float(q.mul(vec3(13, 3.6, 13)).add(warp.mul(0.5))))).mul(0.42);
   return mix(sheets, vec3(0.178, 0.143, 0.108).mul(pow(rel, float(1.2))).mul(gap.oneMinus()), foot) as never as ReturnType<typeof vec3>;
 }
+/** limbs lie in the crown's own shade: 1 on the trunk, down to 0.5 inside the leaves, lighter again toward the outside */
+const limbShade = (p: THREE.Node, H: THREE.Node, W: THREE.Node, base: THREE.Node) => {
+  const q = p as ReturnType<typeof vec3>, h = float(H as never), out = length(vec2(length(q.xz).div(float(W as never)), q.y.sub(h.mul(0.62)).div(h.mul(0.4))));
+  return mix(float(1), mix(float(0.48), float(0.85), smoothstep(0.35, 1.05, out)), smoothstep(0.6, 1.05, q.y.div(float(base as never))));
+};
 /** American elm: the scan is a pale mauve grey; the living bark is a darker grey-brown */
 const ELM_BARK = [0.72, 0.64, 0.5] as const;
 
@@ -252,7 +257,7 @@ export class TreeKit {
     bark.colorNode = Fn(() => {
       const c = scan.mul(mix(0.85, 1.1, tint)).mul(spBark.xyz).toVar();
       If(sp.equal(0), () => { c.assign(planeBark(scan, p, iXf.y, ph).mul(mix(0.88, 1.1, tint))); });
-      return c.mul(mix(float(1), float(0.5), wetB));
+      return c.mul(mix(float(1), float(0.5), wetB)).mul(limbShade(p, uH, uW, uBase));
     })();
     bark.normalNode = normalMap(layer(this.tex.get('bark_normal')!), vec2(form.w, form.w));
     // per-tree girth: widen the trunk (and the limb bases with it) about the axis, fading out up into the crown
@@ -299,7 +304,7 @@ export class TreeKit {
     const Fv = faceN.mul(sign(dot(faceN, toEye)));
     const thru = max(dot(Fv, Lv).negate(), 0);
     const lobe = pow(max(dot(V, L), 0), 3.0);
-    const back = TRANS_OLD ? lobe.mul(0.55).add(0.06) : thru.mul(0.5).add(lobe.mul(0.27)).add(0.03);
+    const back = TRANS_OLD ? lobe.mul(0.55).add(0.06) : thru.mul(0.85).add(lobe.mul(0.42)).add(0.03); // a leaf lets through nearly as much green as it reflects
     // transmitted light is yellower than reflected: a leaf passes little blue (chlorophyll and carotenoids absorb it twice)
     // a leaf passes about half as much red as green (0.78 on this albedo): more, and a low red sun turned June crowns yellow (2026-12-23)
     const glow = albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.78, 1.15, 0.42)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
@@ -360,7 +365,7 @@ export class TreeKit {
     return {
       // pin oak: its impostor read darker than its LOD1 at the switch (dE 3.1); brighter in the bake for that species only
       leafAlbedo: mk(naturalBy(tx.rgb, gain).mul(ao).mul(uniform(sp.key === 'pinoak' ? qp('poimp', 1.12) : 1)), true), leafNormal: mk(enc, true),
-      barkAlbedo: mk(sp.key === 'plane' ? planeBark(scan, attribute('position', 'vec3'), 1, 0) : scan.mul(uniform(sp.key === 'elm' ? new THREE.Vector3(...ELM_BARK) : new THREE.Vector3(1, 1, 1))), false), barkNormal: mk(enc, false),
+      barkAlbedo: mk((sp.key === 'plane' ? planeBark(scan, attribute('position', 'vec3'), 1, 0) : scan.mul(uniform(sp.key === 'elm' ? new THREE.Vector3(...ELM_BARK) : new THREE.Vector3(1, 1, 1)))).mul(limbShade(attribute('position', 'vec3'), uH, uW, uniform(sp.crownBase * sp.H * 1.2))), false), barkNormal: mk(enc, false),
     };
   }
 
