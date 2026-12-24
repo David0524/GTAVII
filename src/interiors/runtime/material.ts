@@ -358,6 +358,11 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const sheet = mix(c.mul(fbm(mod(wq2, float(41)).mul(2.2)).mul(0.22).add(0.86)), c.mul(1.7).add(0.05), crack.mul(smoothstep(0.5, 0.9, normalWorld.y).mul(0.4).add(0.1))).add(vec3(0.32, 0.3, 0.27).mul(shine).mul(float(1).sub(crack)));
       col.assign(select(variant.greaterThan(1.5), sheet, select(variant.greaterThan(0.5), c.mul(float(1).add(rub).add(sheen.mul(1.6))), c.mul(tuft).mul(float(1).sub(seam)).mul(float(1).add(rub).add(sheen.mul(1.6))))));
     });
+    // 40 glazed china: plates, cups, bowls. The glaze shows the lamps above as a soft light where it curves up to them, and the room at its edges
+    If(id.equal(40), () => {
+      const cw = normalize(positionWorld.sub(cameraPosition)), cn = normalize(normalWorld), cr = reflect(cw, cn), cf = float(1).sub(abs(dot(cw, cn)));
+      col.assign(c.mul(noise2(uvv.mul(14)).mul(0.05).add(0.96)).add(vec3(0.5, 0.48, 0.44).mul(smoothstep(0.62, 0.98, cr.y).pow(2).mul(0.8).add(cf.pow(4).mul(0.35)))));
+    });
     // 15 formica (variant 0 boomerang-dots, 1 linen, 2 speckle)
     If(id.equal(15), () => {
       // v5 (oversight 10 Dec: "flat blank white, no material"): the three period patterns at real scale
