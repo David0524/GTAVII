@@ -164,8 +164,9 @@ export function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: num
   let s = s0;
   if ((HIGH || m === 'relief') && hs.length > 1 && hs.every((h) => !h.arch && h.y0 === hs[0].y0 && h.y1 === hs[0].y1)) {
     k.wall(m, s0, s1, y0, hs[0].y0, d); k.wall(m, s0, s1, hs[0].y1, y1, d);
-    for (const h of hs) { k.wall(m, s, h.s0, h.y0, h.y1, d); s = h.s1; }
-    k.wall(m, s, s1, hs[0].y0, hs[0].y1, d); return;
+    const lap = m === 'relief' ? 0 : 0.01; // the piers run 1 cm into the strips: edges that only meet leave hairline sparks a kilometre from the origin
+    for (const h of hs) { k.wall(m, s, h.s0, h.y0 - lap, h.y1 + lap, d); s = h.s1; }
+    k.wall(m, s, s1, hs[0].y0 - lap, hs[0].y1 + lap, d); return;
   }
   for (const h of hs) {
     k.wall(m, s, h.s0, y0, y1, d);
@@ -483,7 +484,7 @@ function freightBay(k: Kit, a: number, b: number, h: number, i: number, pierMat:
   const D = -0.22, top = h - 1.0, roll = i % 2 === 0, m0 = (a + b) / 2;
   // the front stands on its building's mean ground; a rack needs the door on the pavement in front of it, up or down the slope
   const y0 = terrainLoaded() ? Math.max(-1.6, Math.min(1.2, heightAt(k.f.ox + k.f.tx * m0 + k.f.nx * 0.4, k.f.oz + k.f.tz * m0 + k.f.nz * 0.4) + 0.15 - k.f.oy)) : 0, F = Math.min(-0.5, y0 - 0.5);
-  if (LOD === 2) { k.col = [2.4, 2.4, 2.3]; k.grime = 0.8; k.wall('iron', a, b, F, top, 0.02); k.col = null; return; } // (Low and the far version never load the gate's slats)
+  if (LOD === 2) { k.col = [2.4, 2.4, 2.3]; k.grime = 0.8; k.wall('iron', a - 0.01, b + 0.01, F, top + 0.01, 0.02); k.col = null; return; } // (Low and the far version never load the gate's slats)
   k.poly(pierMat, [[a, F, 0], [a, F, D], [a, top, D], [a, top, 0]], [1, 0, 0], 0.5); k.poly(pierMat, [[b, F, D], [b, F, 0], [b, top, 0], [b, top, D]], [-1, 0, 0], 0.5); k.poly(pierMat, [[a, top, 0], [a, top, D], [b, top, D], [b, top, 0]], [0, -1, 0], 0.35);
   k.grime = 0.55; k.box('iron', a, b, F, y0 + 0.012, D - 0.02, 0.03, ['back', 'bottom', 'left', 'right']);
   if (roll) { k.grime = 0.8; k.wall('gate', a, b, y0, top, D); k.grime = 0.6; k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.box('iron', a, b, y0 + 0.012, y0 + 0.13, D, D + 0.05, ['back']); for (const [p, q] of [[a, a + 0.07], [b - 0.07, b]]) k.box('iron', p, q, y0, top - 0.34, D, D + 0.08, ['back']); }
@@ -518,7 +519,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       const lit2 = quiet || ((i + phase) * 7) % 3 !== 1; // as the higher tiers: two bays in three open
       k.rgb = shopRGB(lit2, (i * 0.618 + salt) % 1, (b - a) / 2, entries?.[i]?.kindId ?? 0, h - 1.05 - 0.55); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55]; // (the glass's real top: with the default the room's ceiling cut across it, white and black)
       // 2 cm proud of the wall line: interiors' unit fronts sit on d = 0 and z-fought this glass into white noise
-      k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null;
+      k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a - 0.01, b + 0.01, 0.0, h - 0.99, 0.02); k.rgb = null; k.uvMap = null;
       if (lit2 || entries?.[i]?.unit) { // the pavement light pool on Low too (2 tris)
         const m2 = (a + b) / 2; k.rgb = [0.7 + ((i * 0.618) % 1) * 0.5, (b - a) / 2 - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - m2, d2 - 0.02];
         pavePool(k, a - 2.2, b + 2.2, 0.02, 3.4); k.rgb = null; k.uvMap = null;
@@ -829,7 +830,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? [];
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
-        k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.275, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.275, L, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]);
+        k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.265, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.265, L, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]);
         continue;
       }
       const hs: Hole[] = [];
