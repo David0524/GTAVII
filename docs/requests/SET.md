@@ -3,6 +3,24 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 4, 24 December: engine's new base and everybody's fixes
+
+| Part | From |
+|---|---|
+| engine 619a1846 (9.4.1, the story step 7c758713: a scene's own car, people face forward in cars). Where both had changed a file, engine's version of the world files stands and characters' newer files stand | engine |
+| sim 3b0688aa (people get past each other, fewer patrolmen, a chased car no longer freezes) | sim |
+| narrative 3a9f45735, interiors 3e5f54694, UI a0920be72 (M31's film set again, the subway and cab screen) | their owners |
+| the hotel in M5, "Lose him" no longer over as it begins | mission play 1, c59787ebf |
+| the new lead no longer sinks into the pavement; jobs open past midnight; Retry not lost to a street encounter; small jobs step back for the story; the furrier's vault; the camera keeps two speakers apart | mission play 2, 29d3cd897 |
+| the Arden's back stairs, the dark base open over stairs, Retry beside a street job | mission play 3, 9185a3080 |
+| a walk with corners goes on at its corner after Continue; he wakes on a sidewalk after a hospital or an arrest, and a save made indoors waits for the floor | playtest, 0f0af53a and 7577a1cb |
+| street talks begin within 3.2 m; no prompts while somebody speaks; one man beaten is one assault; racks pushed and sample bags carried in M4; a blow and a reload on the body last as long as the rules say, opponents reload too; M2's movers start at their marked places | gameplay |
+
+Changed on the way: the stair down in the 7th Avenue sidewalk at Penn Station is open now (engine's version cuts every opening interiors publish).
+
+Checked: 1077 of 1077 tests (interiorsReach and neck-seam not run), tsc clean, indoor scenes 125 of 125, street 136 of 138 (M25 o4: his car is there to use now, the mission does not use it yet; M26 o7: Gus Wilkie).
+**Not seen in the browser yet:** all of it together. M4 is being played on it now, M1 and M2 on High come after.
+
 ## Set 3b, 24 December: a repair, take it over sets 2 and 3
 
 - **gameplay's own fault in sets 2 and 3:** a comment written into the middle of a line had switched off the line that turns Teddy to the person he talks to. Put back.
