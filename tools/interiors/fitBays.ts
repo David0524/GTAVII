@@ -10,12 +10,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { GONE, isCoreKind, type WireIndex } from '../../src/interiors/indexFormat';
-import type { SliceHero } from '../../src/interiors/slice';
+import { SLICE_OWN, type SliceHero } from '../../src/interiors/slice';
 import { SHOP_KIND_ID } from '../../src/interiors/windowRooms';
 import { readChunk } from '../../src/shared/chunkFormat';
 import { decodeTerrain } from '../../src/shared/terrain';
 const ROOT = path.resolve(import.meta.dirname, '../..'), DATA = path.join(ROOT, 'public/data'), FILE = path.join(DATA, 'interiors/index.json'), OUT = path.join(ROOT, 'src/interiors/liveBays.json');
-type Front = { id: string; building: number; glass: { head: number }; faces: { a: [number, number]; b: [number, number]; length: number; pierCentres: number[]; doors: { s: number; w: number; h: number; kindId: number }[] }[] };
+type Front = { id: string; building: number; glass: { head: number }; faces: { a: [number, number]; b: [number, number]; length: number; pierCentres: number[]; doors: { s: number; w: number; h: number; kindId: number; /** a steel freight door: nothing behind it */ freight?: boolean }[] }[] };
 type U = (number | string)[]; type V = [number, number];
 const raw = fs.readFileSync(FILE, 'utf8'), I = JSON.parse(raw) as WireIndex, byId = new Map(I.b.map((b) => [(b as unknown[])[0] as number, b as unknown[]])), r2 = (v: number, p = 100) => Math.round(v * p) / p;
 const KIND = new Map(Object.entries(SHOP_KIND_ID).map(([k, v]) => [v, k])), kindIx = (k: string) => { let i = I.kinds.indexOf(k); if (i < 0) { i = I.kinds.length; I.kinds.push(k); } return i; };
@@ -33,7 +33,8 @@ const DEEP: Record<string, number> = { diner: 18, bar: 18, laundromat: 18, offic
 /** doors where the shop on the sign does not fit behind them (building:meters along the face) */
 const ODD = new Set(['2006:9', '2005:4', '1438:15']);
 const live: Record<string, SliceHero> = {}; let made = 0, halls = 0, off = 0, none = 0, tight = 0, nostreet = 0, away = 0; const lost: string[] = [];
-for (const list of process.argv.slice(2)) for (const f of (JSON.parse(fs.readFileSync(list, 'utf8')) as { fronts: Front[] }).fronts) {
+for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[] } | Front[]) => (Array.isArray(q) ? q : q.fronts))(JSON.parse(fs.readFileSync(list, 'utf8')))) {
+  if (SLICE_OWN.has(f.id)) continue;   // Madison Square's first fronts are laid out by hand in slice.ts
   const b = byId.get(f.building); if (!b || live[f.id]) { if (!b) lost.push(`${f.id} (${f.building})`); continue; }
   const units = b[14] as U[], old = units.filter((u) => u[0] !== kindIx('hero') && !((u[11] as number) & GONE)), heroes = units.filter((u) => u[13] && !((u[11] as number) & GONE)), rg = ring(b);
   const core = old.find((u) => isCoreKind(I.kinds[u[0] as number])), coreKind = core ? I.kinds[core[0] as number] : (b[6] as number) <= 6 ? 'tenement' : 'office_lobby', taken: Rect[] = heroes.map((u) => ({ o: [u[1], u[2]] as V, u: [Math.cos(u[3] as number), Math.sin(u[3] as number)] as V, w: u[4] as number, d: u[5] as number }));
@@ -44,7 +45,8 @@ for (const list of process.argv.slice(2)) for (const f of (JSON.parse(fs.readFil
     const own: (number | null)[] = Array(nb).fill(null), door: { i: number; s: number; w: number; h: number; kind: string }[] = [];
     // bays a story room looks out of are its own
     for (const u of heroes) { const dx = (u[1] as number) - face.a[0], dz = (u[2] as number) - face.a[1], o = Math.abs(dx * tz - dz * tx), s1 = dx * tx + dz * tz; if (o > 2.2 || Math.abs(Math.cos(u[3] as number) * tx + Math.sin(u[3] as number) * tz) < 0.9) continue; const s0 = s1 - (u[4] as number); for (let i = 0; i < nb; i++) if (Math.min(P[i + 1], s1) - Math.max(P[i], s0) > 0.4) own[i] = -1; }
-    for (const d of [...face.doors].sort((p, q) => (q.kindId ? 1 : 0) - (p.kindId ? 1 : 0))) { const i = bayOf(d.s); if (own[i] !== null) continue; const bw = P[i + 1] - P[i], narrow = bw < 2.75; let kind = KIND.get(d.kindId) ?? ''; if (kind.startsWith('interior.')) kind = '';
+    for (const d of face.doors) if (d.freight) own[bayOf(d.s)] ??= -1;
+    for (const d of [...face.doors].filter((q) => !q.freight).sort((p, q) => (q.kindId ? 1 : 0) - (p.kindId ? 1 : 0))) { const i = bayOf(d.s); if (own[i] !== null) continue; const bw = P[i + 1] - P[i], narrow = bw < 2.75; let kind = KIND.get(d.kindId) ?? ''; if (kind.startsWith('interior.')) kind = '';
       if (kind === 'office_lobby' || (!kind && narrow)) { if (hall) { if (kind) continue; } else { kind = coreKind; hall = true; } if (!kind) kind = 'newsstand'; } if (!kind) { const near = old.map((u) => ({ u, d: Math.hypot((u[1] as number) + Math.cos(u[3] as number) * (u[6] as number) - face.a[0] - tx * d.s, (u[2] as number) + Math.sin(u[3] as number) * (u[6] as number) - face.a[1] - tz * d.s) })).filter((q) => !isCoreKind(I.kinds[q.u[0] as number]) && q.d < 6).sort((p, q) => p.d - q.d)[0]; kind = near ? I.kinds[near.u[0] as number] : ANY[(f.building * 7 + Math.round(d.s * 3)) % ANY.length]; if (['pool_hall', 'gym'].includes(kind) && !narrow) kind = ANY[(f.building + i) % ANY.length]; }
       if (kind === 'pool_hall' || kind === 'gym') kind = ANY[(f.building + i) % ANY.length];   // an upstairs hall's stair is laid out for its own door
       if (ODD.has(`${f.building}:${Math.round(d.s)}`)) kind = 'tailor';

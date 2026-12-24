@@ -173,6 +173,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     // the bed keeps out of the way in: a show window beside a flush door in the same bay ran up to its frame
     const e0 = recess > 0 || s0 > dt ? Math.max(s0, recess > 0 ? s0 : dt + dw / 2 + 0.36) : s0, e1 = recess > 0 || s1 < dt ? Math.min(s1, recess > 0 ? s1 : dt - dw / 2 - 0.36) : s1;
     if (e1 - e0 > 0.2) k.box(e0, 0, WALL_T, e1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
+    if (!boarded) k.beds.push({ x0: e0 + 0.02, x1: e1 - 0.02, y: sill + 0.002, z0: WALL_T, z1: WALL_T + bedD - 0.03, top: winTop });
     k.box(e0, sill, WALL_T + bedD - 0.03, e1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
     if (theirs) continue;
     // transom bars and a mullion every ~1.5 m
@@ -180,7 +181,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     for (let m = 1; m <= nm; m++) { const x = s0 + ((s1 - s0) * m) / (nm + 1); k.box(x - 0.025, sill, 0.04, x + 0.025, winTop, 0.09, frame, { occlude: false }); }
     if (winTop < H - 0.6 && c.era !== 'modern') k.box(s0, winTop - 0.55, 0.04, s1, winTop - 0.5, 0.09, frame, { occlude: false });
   }
-  if (recess === 0 && winTop - doorH > 0.4) {
+  if (!theirs && recess === 0 && winTop - doorH > 0.4) {   // (over exteriors' doors the light and its bar are theirs too)
     k.box(a0, doorH + 0.08, 0.06, a1, winTop, 0.075, M.glass, { glass: true, occlude: false });
     k.box(a0, doorH, 0.04, a1, doorH + 0.08, WALL_T, frame, { occlude: false });
   }

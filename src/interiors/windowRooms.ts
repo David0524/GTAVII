@@ -154,6 +154,9 @@ const KIND_FLUO = [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0
 const KIND_HUE: [number, number, number][] = [[0.6, 0.5, 0.4], [0.5, 0.3, 0.15], [0.7, 0.7, 0.72], [0.8, 0.6, 0.7], [0.85, 0.55, 0.25], [0.35, 0.4, 0.55], [0.55, 0.4, 0.3], [0.8, 0.7, 0.5], [0.7, 0.3, 0.25],
   [0.3, 0.6, 0.3], [0.85, 0.85, 0.85], [0.6, 0.45, 0.2], [0.85, 0.8, 0.65], [0.7, 0.65, 0.55], [0.75, 0.65, 0.3], [0.25, 0.4, 0.3], [0.45, 0.3, 0.2], [0.45, 0.4, 0.45], [0.55, 0.45, 0.3], [0.8, 0.3, 0.25], [0.55, 0.35, 0.2],
   [0.5, 0.5, 0.45], [0.8, 0.7, 0.4], [0.7, 0.75, 0.8]];
+// what the walls carry (oversight: "bars on Broadway show grocery shelves"): 0 packaged goods, 1 bar (back bar and bottles on one side, paneling),
+// 2 food counter (tile, a menu board), 3 barber and beauty (mirrors), 4 clothes on rails, 5 bottles, 6 magazines, 7 washers, 8 a hall for pool, 9 shoes
+const KIND_WALL = [0, 1, 3, 3, 0, 4, 2, 0, 2, 2, 7, 5, 6, 2, 0, 8, 9, 4, 2, 0, 6, 0, 0, 0];
 const KIND_COUNTER = [2.4, 2.8, 0, 0, 2.2, 3.2, 2.0, 2.4, 2.6, 2.2, 0, 2.4, 1.4, 0, 2.6, 0, 2.0, 2.8, 6.2, 0, 2.4, 2.6, 2.4, 3.0];
 
 /**
@@ -178,6 +181,8 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     let fk: N = float(FALL[0]); for (let i = 1; i < FALL.length; i++) fk = select(fi.equal(i), float(FALL[i]), fk);
     const k = select(k0.equal(0), fk, k0);
     const pick = <T,>(arr: T[], f: (v: T) => N): N => { let r: N = f(arr[0]); for (let i = 1; i < arr.length; i++) r = select(k.equal(i), f(arr[i]), r); return r; };
+    // 13 office_lobby, a building's entrance hall (oversight: "store shelves behind hotel and lobby doors"): no stock, no counter
+    const hall = step(abs(k.sub(13)), 0.5), shop = float(1).sub(hall);
     const fluo = pick(KIND_FLUO, (v) => float(v)), hue = pick(KIND_HUE, (v) => vec3(v[0], v[1], v[2])), cz = pick(KIND_COUNTER, (v) => float(v));
     const sill = o.sill ?? float(0), gTop = o.top ?? float(2.4);
     const D = float(6).add(h1(seed.add(2)).mul(2)), HW = halfW.add(0.6), Y0 = sill.sub(0.55), Y1 = max(sill.add(2.55), gTop.add(0.15));
@@ -209,15 +214,44 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const floorC = mix(mix(vec3(0.3, 0.22, 0.15), vec3(0.35, 0.3, 0.26), fluo), vec3(0.55, 0.52, 0.48), checks.mul(fluo).mul(0.5)).mul(isFloor);
     const ceilC = vec3(0.6, 0.57, 0.5).mul(isCeil);
     let col: N = wall.add(floorC).add(ceilC);
-    // shelving: on side and back walls below 2.2 m above the floor (y < 1.65), shelves every 0.4 m with hashed stock
-    const shelfY = p.y.sub(Y0), onShelfWall = isSide.add(isBack).mul(step(shelfY, 2.2)).mul(step(0.15, shelfY)).mul(step(0.5, float(1).sub(isBack.mul(step(abs(p.x), 0.5)))));   // the back wall's middle is a doorway to the stockroom
-    const along = select(isSide.greaterThan(0.5), p.z, p.x), row = floor(shelfY.div(0.4)), cell = floor(along.div(0.18));
-    const h = h1(cell.add(row.mul(17.3)).add(seed.mul(91))), stockH = fract(shelfY.div(0.4));
-    const stock = step(stockH, mix(0.45, 0.85, h)).mul(step(0.15, h));
-    const stockCol = hue.mul(mix(0.55, 1.25, h1(cell.mul(3.1).add(row)))).add(vec3(h1(cell.add(1.7)), h1(cell.add(2.3)), h1(cell.add(3.9))).mul(0.18));
-    const plank = step(0.9, stockH);
-    col = mix(col, mix(stockCol, vec3(0.32, 0.22, 0.14), plank), onShelfWall.mul(stock.add(plank).clamp(0, 1)));
-    col = mix(col, vec3(0.05, 0.04, 0.035), isBack.mul(step(abs(p.x), 0.5)).mul(step(shelfY, 2.1)));   // the stockroom doorway
+    // the walls, by trade. One row of things in cells along the wall: cell width, shelf pitch, how high the things stand, how much of the
+    // cell they fill; the trades differ in those numbers, in the colors and in which walls carry them
+    const wc = pick(KIND_WALL, (v) => float(v)), is = (n: number) => step(abs(wc.sub(n)), 0.5), W = (v: number[], d: number) => { let q: N = float(d); for (let n = 0; n < v.length; n++) if (v[n] !== d) q = select(wc.sub(n).abs().lessThan(0.5), float(v[n]), q); return q; };
+    const along = select(isSide.greaterThan(0.5), p.z, p.x), shelfY = p.y.sub(Y0), wallHit = isSide.add(isBack), barSide = select(h1(seed.add(43)).greaterThan(0.5), float(1), float(-1)), onBarSide = isSide.mul(step(0, p.x.mul(barSide)));
+    const cw = W([0.18, 0.1, 0.18, 0.18, 0.075, 0.1, 0.24, 0.72, 0.18, 0.32], 0.18), pitch = W([0.4, 0.4, 0.4, 0.4, 1.25, 0.37, 0.33, 1.0, 0.4, 0.27], 0.4);
+    const y0 = W([0, 1.0, 0, 0, 0.5, 0, 0, 0, 0, 0], 0), top = W([2.2, 2.0, 0, 0, 1.75, 2.2, 1.9, 1.0, 0, 1.9], 2.2), bottleish = is(1).add(is(5)).clamp(0, 1);
+    const sy = shelfY.sub(y0), row = floor(sy.div(pitch)), cell = floor(along.div(cw)), h = h1(cell.add(row.mul(17.3)).add(seed.mul(91))), h2 = h1(cell.mul(3.1).add(row)), run = h1(floor(cell.div(4)).mul(5.7).add(row.mul(3.3)).add(seed.mul(13))), stockH = fract(sy.div(pitch)), cx = fract(along.div(cw)).sub(0.5).abs();
+    const doorway = isBack.mul(step(abs(p.x), 0.5));   // the back wall's middle is a doorway to the stockroom
+    const carries = select(is(1).greaterThan(0.5), onBarSide.mul(step(0.6, p.z)), wallHit.mul(float(1).sub(doorway))).mul(shop).mul(step(0, sy)).mul(step(shelfY, top)).mul(step(0.12, shelfY.add(is(7))));
+    const high = select(bottleish.greaterThan(0.5), mix(0.68, 0.82, run), select(is(4).greaterThan(0.5), float(1), select(is(9).greaterThan(0.5), mix(0.34, 0.5, h), select(is(6).greaterThan(0.5), float(0.86), select(is(7).greaterThan(0.5), float(0.95), mix(0.45, 0.85, h))))));
+    const halfFill = select(bottleish.greaterThan(0.5), mix(float(0.36), float(0.13), step(0.56, stockH.div(high))), select(is(4).greaterThan(0.5), float(0.46), float(0.485)));   // a bottle narrows to its neck
+    const hem = select(is(4).greaterThan(0.5), step(h.mul(0.42), stockH), step(stockH, high)), stock = hem.mul(step(cx, halfFill)).mul(step(is(0).mul(0.15).add(0.06), h));
+    const goods = hue.mul(mix(0.55, 1.25, h2)).add(vec3(h1(cell.add(1.7)), h1(cell.add(2.3)), h1(cell.add(3.9))).mul(0.18));
+    const glassC = mix(mix(vec3(0.05, 0.1, 0.04), vec3(0.24, 0.11, 0.03), step(0.35, run)), vec3(0.42, 0.42, 0.38), step(0.82, run)), label = step(0.16, stockH).mul(step(stockH, 0.4)), bottleC = mix(glassC, mix(vec3(0.62, 0.56, 0.42), vec3(0.4, 0.09, 0.06), step(0.72, h1(run.mul(77)))), label);
+    const cloth4 = mix(vec3(0.09, 0.09, 0.11), mix(vec3(0.3, 0.24, 0.17), vec3(0.34, 0.33, 0.32), step(0.5, h2)), h).mul(float(1).sub(cx.mul(1.1)));
+    const mag = mix(mix(vec3(0.55, 0.1, 0.08), vec3(0.1, 0.17, 0.36), step(0.4, h)), vec3(0.66, 0.6, 0.44), step(0.7, h)).mul(mix(float(1), float(1.5), step(0.66, stockH).mul(step(stockH, 0.78)))), shoe = mix(vec3(0.06, 0.045, 0.04), vec3(0.24, 0.12, 0.06), step(0.45, h2));
+    const drum = vec2(fract(along.div(cw)).sub(0.5).mul(0.72), shelfY.sub(0.5)).length(), washer = mix(vec3(0.62, 0.62, 0.58), mix(vec3(0.5, 0.52, 0.54), vec3(0.06, 0.07, 0.08), step(drum, 0.17)), step(drum, 0.21)).mul(mix(float(0.7), float(1), step(shelfY, 0.84)));
+    const stockCol = select(bottleish.greaterThan(0.5), bottleC, select(is(4).greaterThan(0.5), cloth4, select(is(6).greaterThan(0.5), mag, select(is(9).greaterThan(0.5), shoe, select(is(7).greaterThan(0.5), washer, goods)))));
+    const plank = step(0.92, stockH).mul(float(1).sub(is(7))).mul(mix(float(1), step(0.97, stockH), is(4)));
+    // what stands behind the things: paneling in a bar and a pool hall with a mirror over the back bar, tile to 1.4 m where food is served, plaster elsewhere
+    const board = step(0.03, fract(along.div(0.42))).mul(0.35).add(0.65), panel = vec3(0.17, 0.085, 0.045).mul(board).mul(mix(float(1), float(0.6), step(1.18, shelfY).mul(step(shelfY, 1.24)))), low = step(shelfY, 1.4);
+    const tileJ = step(0.05, fract(along.div(0.108))).mul(step(0.05, fract(shelfY.div(0.108)))).mul(0.18).add(0.82), dado = mix(vec3(0.6, 0.57, 0.48), vec3(0.28, 0.42, 0.38), step(0.6, h1(seed.add(51)))).mul(tileJ);
+    col = mix(col, panel, wallHit.mul(shop).mul(is(1).add(is(8))).mul(step(shelfY, 2.3))); col = mix(col, dado, wallHit.mul(shop).mul(is(2).add(is(3))).mul(low));
+    col = mix(col, vec3(0.2, 0.19, 0.17), carries.mul(is(1)));   // the back bar's mirror, dim
+    // mirrors over the chairs; a price board on the back wall of a counter place or a shop for hair
+    const mir = isSide.mul(shop).mul(is(3)).mul(step(1.0, shelfY)).mul(step(shelfY, 1.95)), mf = fract(along.div(1.4)); col = mix(col, mix(vec3(0.2, 0.13, 0.08), vec3(0.5, 0.53, 0.52), step(0.08, mf).mul(step(mf, 0.92)).mul(step(1.05, shelfY)).mul(step(shelfY, 1.9))), mir);
+    const bx = p.x.sub(1.2), brd = isBack.mul(shop).mul(is(2).add(is(3))).mul(step(abs(bx), 0.6)).mul(step(1.65, shelfY)).mul(step(shelfY, 2.35)), line = step(0.5, fract(shelfY.div(0.11))).mul(step(abs(bx), h1(row.add(floor(shelfY.div(0.11)))).mul(0.2).add(0.32))); col = mix(col, mix(vec3(0.035, 0.035, 0.03), vec3(0.55, 0.52, 0.42), line.mul(0.8)), brd);
+    col = mix(col, mix(stockCol, vec3(0.3, 0.2, 0.13), plank), carries.mul(stock.add(plank).clamp(0, 1)));
+    col = mix(col, vec3(0.05, 0.04, 0.035), isBack.mul(shop).mul(step(abs(p.x), 0.5)).mul(step(shelfY, 2.1)));   // the stockroom doorway
+    // the hall: marble slabs to 2.1 m with thin joints and a dark base and cap, painted plaster over them, a terrazzo floor in
+    // brass-edged squares, and on the back wall a pair of bronze elevator doors in a dark frame with the call light between them
+    const slab = floor(along.div(1.1)), vein = h1(slab.add(seed.mul(37))).mul(0.12).add(sin(along.mul(5.3).add(shelfY.mul(3.1)).add(slab.mul(9))).mul(0.03)).add(0.9);
+    const jointW = step(0.012, fract(along.div(1.1))).mul(0.35).add(0.65), marble = mix(vec3(0.5, 0.45, 0.37), vec3(0.4, 0.36, 0.33), step(0.5, h1(seed.add(29)))).mul(vein).mul(jointW);
+    const trim = step(shelfY, 0.16).add(step(2.03, shelfY).mul(step(shelfY, 2.12))).clamp(0, 1), onWall = isSide.add(isBack).mul(hall);
+    col = mix(col, mix(mix(marble, vec3(0.14, 0.11, 0.09), trim), vec3(0.5, 0.45, 0.35), step(2.12, shelfY)), onWall);
+    const ex = abs(p.x).sub(0.85), leaf = abs(ex).sub(0.42), eF = onWall.mul(isBack).mul(step(abs(ex), 0.52)).mul(step(shelfY, 2.2)), eD = eF.mul(step(leaf, 0)).mul(step(shelfY, 2.08));
+    col = mix(col, vec3(0.12, 0.09, 0.06), eF); col = mix(col, vec3(0.42, 0.29, 0.14).mul(step(0.012, abs(ex)).mul(0.6).add(0.4)).mul(mix(0.8, 1.1, step(0.5, fract(shelfY.mul(0.72))))), eD);
+    const tileE = step(0.02, fract(p.x.div(0.9))).mul(step(0.02, fract(p.z.div(0.9)))); col = mix(col, mix(vec3(0.3, 0.22, 0.1), vec3(0.42, 0.38, 0.32), tileE), isFloor.mul(hall));
     // the counter: dark wood front with a lighter top band, a register or goods on top
     const cFront = mix(vec3(0.24, 0.15, 0.09), vec3(0.4, 0.3, 0.22), step(Y0.add(0.93), pC.y)).mul(mix(0.9, 1.05, step(0.5, fract(pC.x.mul(1.4)))));
     col = mix(col, cFront, onCounter);
@@ -285,7 +319,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       { const t = float(1.15).div(dir.z), q = org.add(dir.mul(t)), hu = q.x.sub(heroX.mul(m)).div(heroW).add(0.5);
         const vIn = q.y.sub(bedY).div(heroH).clamp(0, 1), cy = float(RH - PAD).sub(vIn.mul(RH - 2 * PAD));
         const tg = texture(atlas, vec2(cat.add(hu.clamp(0.02, 0.98)).div(HERO_CELLS), float(1).sub(cy.div(AH)))).level(lodAt(t, 100 * goodsAtlasScale()));
-        const occ: N = smoothstep(0.35, 0.65, tg.a).mul(step(0, hu)).mul(step(hu, 1)).mul(step(bedY, q.y)).mul(step(q.y, bedY.add(heroH))).mul(has).mul(step(t, tCur));
+        const occ: N = smoothstep(0.35, 0.65, tg.a).mul(step(0, hu)).mul(step(hu, 1)).mul(step(bedY, q.y)).mul(step(q.y, bedY.add(heroH))).mul(has).mul(step(t, tCur)).mul(step(0.5, abs(cat.sub(2)))).mul(step(0.5, abs(cat.sub(6))));   // (not the stacks of colored boxes: grocers and newsstands stood behind the same one)
         room = mix(room, tg.rgb.mul(frontLit).mul(1.05), occ); tCur = select(occ.greaterThan(0.5), t, tCur); }
       row(0.62, seed.mul(0.91).add(0.63), 0.34, 0, true);   // a few things at the front, clear of the hero
       // price cards by the front goods (white, a red figure line) and one sign card leaning on the bed, mirrored with the layout
@@ -299,6 +333,12 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       const cardC = mix(vec3(0.94, 0.9, 0.78), vec3(0.95, 0.82, 0.3), step(0.5, h1(seed.add(23)))), inkC = mix(vec3(0.62, 0.08, 0.06), vec3(0.08, 0.1, 0.3), step(0.6, h1(seed.add(24))));
       room = mix(room, mix(cardC, inkC, ink.clamp(0, 1)).mul(frontLit.mul(1.25)), sign);
     }
+    // bars, coffee shops and barbers hang a half curtain on a brass rail just inside the glass, from the sill to chest height
+    { const hasQ = is(1).add(is(2)).add(is(3).mul(step(0.5, h1(seed.add(71))))).mul(shop).clamp(0, 1), tQ = float(0.12).div(dir.z), q = org.add(dir.mul(tQ)), yq = q.y.sub(sill), fold = sin(q.x.mul(58).add(sin(q.x.mul(13)).mul(2))).mul(0.22).add(0.78);
+      const cH = h1(seed.add(8.7)), qc = select(is(1).greaterThan(0.5), mix(vec3(0.2, 0.05, 0.045), vec3(0.07, 0.1, 0.06), step(0.6, cH)), mix(vec3(0.5, 0.46, 0.37), vec3(0.42, 0.13, 0.09), step(0.65, cH)));
+      const cl = step(select(is(1).greaterThan(0.5), float(0.02), float(0.32)), yq).mul(step(yq, 0.86)).mul(step(abs(q.x), HW.sub(0.62))), rail = step(0.86, yq).mul(step(yq, 0.878)).mul(step(abs(q.x), HW.sub(0.6)));
+      // by day the street lights its face; by night the room glows through it
+      const qLit = daylight.mul(0.42).add(open.mul(0.16)).add(0.01); room = mix(room, qc.mul(fold).mul(qLit), cl.mul(hasQ)); room = mix(room, vec3(0.5, 0.36, 0.15).mul(qLit), rail.mul(hasQ)); }
     // ---- the glass (v5, oversight: "stop drawing the reflected facade per pixel; sample a pre-filtered, mipmapped
     // source"): the far side of the avenue (~30 m) from the pre-blurred street strip (goodsAtlas.streetStrip), trilinear
     // with a positive LOD bias (soft glass, no aliasing on WebGL2/SwiftShader or WebGPU); a hair of tilt per pane so the

@@ -235,11 +235,11 @@ export function stoolsAlong(k: Kit, x0: number, z: number, x1: number, step = 0.
 
 // ---------------------------------------------------------------- shelving & goods
 /** Wall shelving unit with procedural goods (cans, boxes, bottles) across `len`, depth d, facing -z of frame. */
-export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; levels?: number; goods?: 'cans' | 'bottles' | 'boxes' | 'mixed' | 'shoes' | 'folded' | 'hardware' | 'jars'; mat?: Mat; fill?: number } = {}) {
+export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; levels?: number; goods?: 'files' | 'cans' | 'bottles' | 'boxes' | 'mixed' | 'shoes' | 'folded' | 'hardware' | 'jars'; mat?: Mat; fill?: number } = {}) {
   const h = o.h ?? 2.1, d = o.d ?? 0.4, lv = o.levels ?? 5, mat = o.mat ?? M.woodDark, goods = o.goods ?? 'mixed', fill = o.fill ?? 0.85;
   pbox(k, f, 0, 0, 0, len, h, 0.03 + d, mat, { faces: F.PZ | F.PY | F.NX | F.PX, collide: true, occlude: true });
   const r = k.rng;
-  if (goods !== 'folded' && goods !== 'shoes' && len > 0.8 && h > 1.4) {                // one branded packet facing at eye level (brands.json)
+  if (goods !== 'folded' && goods !== 'shoes' && goods !== 'files' && len > 0.8 && h > 1.4) {                // one branded packet facing at eye level (brands.json)
     const [ax, az] = toWorld(f, len * r.range(0.2, 0.8), d * 0.1 - 0.012), nx = -Math.sin(f.yaw), nz = -Math.cos(f.yaw);
     k.artSlot('packaging', ax, 1.45, az, 0.3, 0.2, nx, nz, undefined, r.pick(['brand.cola_coma', 'brand.pep_up', 'brand.marlbrawl', 'brand.ghoul', 'brand.chock_nerves', 'brand.shafter', 'brand.rhinegilt']));
   }
@@ -249,6 +249,15 @@ export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
     let x = 0.04;
     while (x < len - 0.1) {
       if (r.next() > fill) { x += r.range(0.1, 0.4); continue; }
+      if (goods === 'files') {   // an office's dead files: transfer cases in kraft and gray, a typed label and a pull on each, binders between, one lid askew
+        const step = (h - 0.25) / lv, t = r.next(), g = r.next();
+        if (t < 0.2) { const n = r.int(3, 7), hh = Math.min(0.29, step - 0.05), c2 = tint(M.vinylBrown, ['#2f3a34', '#4a2a22', '#26282c', '#3a3f52'][Math.floor(g * 4)]); for (let q = 0; q < n && x < len - 0.07; q++, x += 0.056) { pbox(k, f, x, y, d * 0.12, x + 0.052, y + hh, d * 0.85, c2, { occlude: false }); if (!k.low) pbox(k, f, x + 0.008, y + hh * 0.5, d * 0.12 - 0.002, x + 0.044, y + hh * 0.8, d * 0.12, tint(M.paper, '#ddd2b4'), { occlude: false }); } x += 0.03; }
+        else { const ww = 0.31, hh = Math.min(0.26, step - 0.06), c2 = tint(M.paper, ['#a5875a', '#9a7c50', '#8c8a80', '#b0946a'][Math.floor(g * 4)], { wear: 0.5 }), j = r.range(0, 0.02); if (x + ww > len - 0.03) { x += ww; continue; }
+          pbox(k, f, x, y, d * 0.06 + j, x + ww, y + hh * 0.78, d * 0.94, c2, { occlude: false }); pbox(k, f, x - 0.004, y + hh * 0.74, d * 0.06 + j - 0.006, x + ww + 0.004, y + hh, d * 0.96, c2, { occlude: false });
+          if (!k.low) { pbox(k, f, x + 0.08, y + hh * 0.3, d * 0.06 + j - 0.003, x + 0.23, y + hh * 0.6, d * 0.06 + j, tint(M.paper, '#e6dcc2'), { occlude: false }); for (const ly of [0.38, 0.46, 0.54]) pbox(k, f, x + 0.095, y + hh * ly, d * 0.06 + j - 0.004, x + 0.17 + (ly * 100) % 5 * 0.01, y + hh * ly + 0.006, d * 0.06 + j - 0.003, M.black, { occlude: false }); const [wx, wz] = toWorld(f, x + ww / 2, d * 0.06 + j - 0.004); k.obox(wx, y + hh * 0.17, wz, 0.018, 0.012, 0.003, f.yaw, M.black, { occlude: false }); }
+          x += ww + 0.02; }
+        continue;
+      }
       const kind = goods === 'mixed' ? r.pick(['cans', 'boxes', 'bottles', 'jars'] as const) : goods;
       const col = goodsColour(r.next(), kind);
       if (k.low && (kind === 'cans' || kind === 'jars' || kind === 'bottles')) {
@@ -376,8 +385,24 @@ export function ceilingFan(k: Kit, x: number, z: number, ceil: number) {
   for (let b = 0; b < 4; b++) k.obox(x + Math.cos(b * Math.PI / 2 + 0.3) * 0.42, ceil - 0.44, z + Math.sin(b * Math.PI / 2 + 0.3) * 0.42, 0.36, 0.008, 0.07, -(b * Math.PI / 2 + 0.3), M.wood);
 }
 /** Neon sign facing the street, inside the display window: emissive tubes + light baked into the room. */
-export function neonSign(k: Kit, x: number, y: number, z: number, w: number, mat: Mat = M.neonRed, facing: 1 | -1 = -1) {
+/** single-stroke letters for bent glass tube, on a 1 x 1 cell */
+const TUBE: Record<string, [number, number][][]> = {
+  A: [[[0, 0], [0.5, 1], [1, 0]], [[0.2, 0.38], [0.8, 0.38]]], B: [[[0, 0], [0, 1], [0.7, 0.95], [0.8, 0.75], [0.65, 0.53], [0, 0.52]], [[0.65, 0.53], [0.95, 0.35], [0.9, 0.1], [0.65, 0], [0, 0]]], C: [[[0.95, 0.85], [0.7, 1], [0.3, 1], [0.03, 0.75], [0, 0.3], [0.25, 0], [0.7, 0], [0.95, 0.15]]],
+  E: [[[0.9, 1], [0, 1], [0, 0], [0.9, 0]], [[0, 0.52], [0.7, 0.52]]], F: [[[0.9, 1], [0, 1], [0, 0]], [[0, 0.52], [0.7, 0.52]]], H: [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, 0.52], [1, 0.52]]], K: [[[0, 0], [0, 1]], [[0.95, 1], [0.05, 0.45], [1, 0]]], L: [[[0, 1], [0, 0], [0.85, 0]]],
+  N: [[[0, 0], [0, 1], [1, 0], [1, 1]]], O: [[[0.3, 0], [0.03, 0.25], [0.03, 0.75], [0.3, 1], [0.7, 1], [0.97, 0.75], [0.97, 0.25], [0.7, 0], [0.3, 0]]], P: [[[0, 0], [0, 1], [0.7, 1], [0.95, 0.78], [0.7, 0.5], [0, 0.48]]], R: [[[0, 0], [0, 1], [0.7, 1], [0.95, 0.78], [0.7, 0.5], [0, 0.48]], [[0.5, 0.48], [1, 0]]],
+  S: [[[0.93, 0.87], [0.65, 1], [0.3, 1], [0.05, 0.78], [0.25, 0.56], [0.75, 0.45], [0.95, 0.22], [0.7, 0], [0.3, 0], [0.04, 0.13]]], T: [[[0, 1], [1, 1]], [[0.5, 1], [0.5, 0]]], U: [[[0, 1], [0, 0.25], [0.25, 0], [0.75, 0], [1, 0.25], [1, 1]]],
+};
+/** `text`: the word bent in tube, read from the `facing` side; `rx` is +1 where +x runs to the reader's right */
+export function neonSign(k: Kit, x: number, y: number, z: number, w: number, mat: Mat = M.neonRed, facing: 1 | -1 = -1, text = '', rx: 1 | -1 = 1) {
   const r = k.rng, t = 0.012;
+  if (text) {
+    for (let px = x - w / 2 + 0.05; px < x + w / 2 - 0.08;) { px += r.range(0.04, 0.12); r.range(0, 0.25); }   // the rolls of the old scribble: nothing after it moves
+    const n = text.length, cw = Math.min(0.2, w / (n * 1.35)), h = cw * 1.5, W = cw * 1.35 * n - cw * 0.35, zf = z + 0.03 * facing, at = (i: number, p: [number, number]): [number, number, number] => [x + rx * (-W / 2 + i * cw * 1.35 + p[0] * cw), y + 0.03 + p[1] * h, zf];
+    for (let i = 0; i < n; i++) for (const line of TUBE[text[i]] ?? []) for (let q = 1; q < line.length; q++) k.tube(at(i, line[q - 1]), at(i, line[q]), 0.0065, mat, k.low ? 3 : 5);
+    for (const e of [-0.35, 0.35]) { k.tube([x + e * W, y - 0.02, z], [x + e * W, y + h + 0.06, z], 0.004, M.black, 3); if (!k.low) k.tube([x + e * W, y + h + 0.06, z], [x + e * W, y + h + 0.5, z], 0.0015, M.steel, 3); }
+    k.box(x - W * 0.3, y - 0.05, z - 0.02, x + W * 0.3, y - 0.01, z + 0.03, M.black, { occlude: false });   // the transformer
+    k.light(x, y + 0.15, z + 0.3, [mat.c[0], mat.c[1], mat.c[2]], 0.9, 'neon'); return;
+  }
   // backing frame and a script-like zigzag of tube segments
   k.box(x - w / 2, y - 0.02, z, x + w / 2, y + 0.02, z + 0.02, M.black, { occlude: false });
   let px = x - w / 2 + 0.05, py = y + 0.15;
