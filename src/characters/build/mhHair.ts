@@ -37,7 +37,7 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
   const mean = OLD_MH ? 0.12 : TEX_MEAN[g.meta.id] ?? 0.12;
   // this hair's numbers go in as uniforms: written into the source, every style x colour x grey was a program of its own, and
   // near peds linked them (and their shadow's) in play (PERF 9.4 gate: 5 links)
-  const uC = uniform(new THREE.Vector3(...c)), uMean = uniform(mean), uLo = uniform(grey > 0.5 ? 0.6 : 0.3), uHi = uniform(grey > 0.5 ? 1.5 : 2.0);
+  const uC = uniform(new THREE.Vector3(...c)), uMean = uniform(mean), uLo = uniform(grey > 0.5 ? 0.6 : OLD_MH ? 0.3 : 0.55), uHi = uniform(grey > 0.5 ? 1.5 : 2.0);
   const lum = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722)), rel = lum.div(uMean).clamp(uLo, uHi);
   // strand breakup: fine luminance noise along the strands (the texture alone read as a moulded shell at 1200 px) and
   // darker roots toward the scalp (v near the card root)
@@ -77,7 +77,7 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
     const id = mx_noise_float(vec3(uv().x.mul(520), uv().y.mul(6), 11)).mul(0.5).add(0.5) as any, coil = g.meta.id === 'afro01' ? 1 : 0.1;
     pm.strandNode = normalize((bitangentView as any).add((normalView as any).cross(bitangentView as any).mul(id.sub(0.5).mul(0.3 + coil))));
     pm.coilNode = uniform(coil); pm.shineNode = uniform(0.2); pm.widthNode = uniform(coil > 0.5 ? 0.42 : 0.19); pm.shiftNode = id.sub(0.5).mul(0.16);
-    pm.depthNode2 = mix(float(0.55), float(1), dep); pm.fibreNode = rel.mul(0.5).add(id.sub(0.5).mul(0.5)).clamp(0.05, 1.2);
+    pm.depthNode2 = mix(float(0.55), float(1), dep); pm.fibreNode = rel.mul(0.12).add(0.3).add(id.sub(0.5).mul(0.35)).clamp(0.05, 0.8);
   }
   void cross; void abs; void mix; void uniform;
   mats.set(key, pm);
