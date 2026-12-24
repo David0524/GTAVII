@@ -124,7 +124,7 @@ index 000000000..a1eaed542
 +  }
 +}
 diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
-index 2649fdd29..d785a5fd1 100644
+index 2649fdd29..85c2234e9 100644
 --- a/src/engine/Driving.ts
 +++ b/src/engine/Driving.ts
 @@ -21,6 +21,7 @@ import type { Gameplay } from '../gameplay';
@@ -228,14 +228,14 @@ index 2649fdd29..d785a5fd1 100644
        if (method === 'smash') owned.v.breakWindow('left');
      }
 -    if (!this.hotwiring) owned.v.ignition(true, { key: true });
-+    const start = () => { if (!this.hotwiring) owned.v.ignition(true, { key: true }); };
++    const start = () => { owned.v.setParked(false); if (!this.hotwiring) owned.v.ignition(true, { key: true }); };
      owned.v.isPlayer = true; (owned.v as unknown as { driverId?: string }).driverId = 'player';
-     owned.v.setParked(false);
+-    owned.v.setParked(false);
 -    this.car = owned; this.camInit = false;
 +    this.car = owned; this.camInit = false; this.camEase = 0; this.onSeated = null;
 +    // the way is looked at before the lead's own collider goes: rays start clear of it
 +    if (show && this.canShow(owned.v) && this.door.begin(owned.v, this.d.body!(), this.d.hurry?.() ?? false)) {
-+      this.onSeated = start; owned.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
++      this.onSeated = start; owned.v.setParked(true); // (a brake held at a standstill is reverse: the car crept away from him)
 +      this.camPos.copy(this.d.camera.position); this.d.camera.getWorldDirection(this.camLook).multiplyScalar(6).add(this.camPos); this.camInit = true; this.camEase = 1.2; // from the shoulder to the chase view, not a cut
 +    } else start();
      this.d.player.collider.setEnabled(false); this.d.player.active = false;
@@ -293,7 +293,8 @@ index 2649fdd29..d785a5fd1 100644
      const i = this.d.input;
      for (const o of this.cars) {
 -      if (o === this.car) {
-+      if (o === this.car && !this.door.entering) {
++      if (o === this.car && this.door.entering) o.v.setInput({ throttle: 0, brake: 0, steer: 0, handbrake: true });
++      else if (o === this.car) {
          const raw = { throttle: i.gas, brake: i.brake, steer: i.move.x, handbrake: i.isHeld('jump') };
          o.v.setInput(i.activeDevice === 'kbm' ? raw : this.assist.apply(raw, o.v, h));
        } else o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true });
