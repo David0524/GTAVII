@@ -3,7 +3,7 @@ import sys, os; from PIL import Image
 SHEETS = {'grill': [('porterhouse', 0, 0, 1024), ('plate_porterhouse', 1024, 0, 512), ('setting', 1536, 0, 512)],
     'hanyang': [('kimchi', 0, 0, 1024), ('beef', 0, 1024, 1024), ('rice', 1024, 0, 512), ('sides', 1536, 0, 512), ('china', 1024, 1024, 512), ('plate_beef', 1536, 1024, 512)],
     'cart': [('roll', 0, 0, 1024), ('frank', 1024, 0, 512), ('kraut', 1536, 0, 512), ('boat', 0, 1024, 1024)],
-    'counter': [('reuben', 0, 0, 1024), ('plate_reuben', 1024, 0, 512), ('setting', 1536, 0, 512), ('plate_eggs', 1024, 512, 512), ('eggs', 0, 1024, 512), ('rye', 512, 1024, 512), ('homefries', 0, 1536, 512), ('plate_eggs_half', 512, 1536, 256), ('plate_eggs_end', 768, 1536, 256), ('onion', 512, 1792, 256), ('coffee', 1536, 512, 512)]}
+    'counter': [('reuben', 0, 0, 1024), ('plate_reuben', 1024, 0, 512), ('setting', 1536, 0, 512), ('plate_eggs', 1024, 512, 512), ('eggs', 0, 1024, 512), ('rye', 512, 1024, 512), ('homefries', 0, 1536, 512), ('plate_eggs_half', 512, 1536, 256), ('plate_eggs_end', 768, 1536, 256), ('onion', 512, 1792, 256), ('rye_soft', 1024, 1024, 512), ('tuna_mix', 1536, 1024, 512), ('plate_tuna', 1024, 1536, 256), ('plate_tuna_half', 1280, 1536, 256), ('plate_tuna_end', 1024, 1792, 256), ('coffee', 1536, 512, 512)]}
 src, out = sys.argv[1:3]
 for name, tiles in SHEETS.items():
     s = Image.new('RGB', (2048, 2048), (128, 110, 90))

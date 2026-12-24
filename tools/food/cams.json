@@ -12,5 +12,8 @@
   {"unit": "interior.hanyang_house", "name": "table_low", "at": [5.95, 0.98, 3.19], "look": [6.42, 0.77, 2.89], "fov": 45},
   {"unit": "interior.herald_lunch_counter", "name": "breakfast", "at": [2.44, 1.36, 5.08], "look": [1.93, 1.0, 5.07], "fov": 50},
   {"unit": "interior.herald_lunch_counter", "name": "stool", "at": [2.62, 1.3, 5.3], "look": [1.6, 1.05, 5.2], "fov": 65},
-  {"unit": "interior.herald_lunch_counter", "name": "left", "at": [2.36, 1.26, 6.55], "look": [1.98, 1.01, 6.7], "fov": 45}
+  {"unit": "interior.herald_lunch_counter", "name": "left", "at": [2.36, 1.26, 6.55], "look": [1.98, 1.01, 6.7], "fov": 45},
+  {"unit": "interior.herald_lunch_counter", "name": "tuna", "at": [2.36, 1.24, 3.65], "look": [1.98, 1.02, 3.75], "fov": 42},
+  {"unit": "interior.herald_lunch_counter", "name": "tuna2", "at": [2.36, 1.24, 8.25], "look": [1.98, 1.02, 8.35], "fov": 42},
+  {"unit": "interior.herald_lunch_counter", "name": "tuna3", "at": [2.36, 1.24, 9.0], "look": [1.98, 1.02, 9.1], "fov": 42}
 ]

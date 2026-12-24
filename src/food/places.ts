@@ -6,6 +6,7 @@ export const FOOD_PLACES: Record<string, Placed[]> = {
   'interior.herald_lunch_counter': [
     { dish: 'eggs', x: 2.0, y: 1.0, z: 5.1, yaw: E }, { dish: 'setting', x: 2.03, y: 1.0, z: 5.1, yaw: E }, { dish: 'coffee', x: 1.86, y: 1.0, z: 4.88, yaw: E + 0.5 }, { dish: 'ketchup', x: 1.8, y: 1.0, z: 5.27, yaw: E + 0.95 },
     { dish: 'reuben', x: 1.99, y: 1.0, z: 5.66, yaw: E + 0.2 }, { dish: 'eggs_end', x: 1.98, y: 1.0, z: 6.7, yaw: E - 0.3 },
+    { dish: 'tuna', x: 2.0, y: 1.0, z: 3.75, yaw: E }, { dish: 'tuna_half', x: 1.98, y: 1.0, z: 8.35, yaw: E + 0.2 }, { dish: 'tuna_end', x: 1.98, y: 1.0, z: 9.1, yaw: E - 0.2 },
   ],
   'interior.iron_gate': [{ dish: 'porterhouse', x: 5.6, y: 0.75, z: 2.47, yaw: 0 }, { dish: 'setting_wide', x: 5.6, y: 0.75, z: 2.52, yaw: 0 }],
   'interior.hanyang_house': [{ dish: 'hanyang', x: 6.42, y: 0.75, z: 2.92, yaw: 0 }],
