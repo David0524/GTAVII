@@ -1,0 +1,59 @@
+/**
+ * Start saves for the mission play runs: the game as it is just after mission N-1, for every N asked for.
+ *   node tools/gameplay/startSaves.cjs <built checkout> <out dir> <wire|burned> [from=13] [to=22]
+ * NOT PLAYED: one New Game, then every main mission before N is closed by the game's own code (MissionRuntime.apply for what its steps and
+ * the chosen answers bring, then finish(): pay into each lead's wallet, things, flags, feelings, the act, what it opens). So the pockets, the flags
+ * and the act are those a player has who did every job and took the answers below; the time he would have spent in the street is not in it
+ * (no side work, no heat, no wounds, the clothes of the first day). He stands in the street where the last job ended, at the hour it would have.
+ * Answers: M4 steps in, M7 the photograph, M9 gives the fifty back, M10 lets it slide, M12 as asked for, M16 sells to the Baeks ("wire") or not
+ * ("burned"). On "burned" the other answers are the opposite ones as well, so the two saves cover both sides of each.
+ * Each file is the game's own save data, written by its own SaveManager. storyRun.cjs takes one with BOT_SAVE=<file> and presses Continue.
+ */
+const { chromium } = require('playwright'), { spawn } = require('child_process'), fs = require('fs'), path = require('path');
+const [W, OUT, BRANCH = 'wire', FROM = '13', TO = '22'] = process.argv.slice(2);
+if (!W || !OUT || !['wire', 'burned'].includes(BRANCH)) { console.error('usage: startSaves.cjs <built checkout> <out dir> <wire|burned> [from] [to]'); process.exit(2); }
+fs.mkdirSync(OUT, { recursive: true }); const wire = BRANCH === 'wire';
+const PICK = { 'dlg.m04_baek_envelope': 'flag.teddy_stepped_in_baek', 'dlg.m07_yes': 'flag.mayhew_saw_photo', 'dlg.m09_concourse': 'flag.teddy_returned_tax', 'dlg.m10_moretti': 'flag.moretti_let_slide', 'dlg.m16_baeks': 'flag.baek_bought_building' };
+(async () => {
+  const PORT = 4900 + Math.floor(Math.random() * 90), srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true }), kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
+  for (let i = 0; i < 180; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } });
+  p.on('pageerror', (e) => console.log('page error', e.message.slice(0, 200))); p.on('console', (m) => { if (/^\[mission\]/.test(m.text())) console.log(m.text().slice(0, 200)); });
+  await p.goto(`http://localhost:${PORT}/?webgl=1&quality=low&dpr=0.5&seed=1974`, { timeout: 120000 });
+  await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 300000, polling: 1000 });
+  await p.getByText(/^new game$/i).first().waitFor({ timeout: 300000 }); await p.evaluate(() => { [...document.querySelectorAll('button')].find((x) => /^new game$/i.test(x.textContent.trim()))?.click(); });
+  await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 300000, polling: 1000 });
+  for (let i = 0; i < 40 && (await p.evaluate(() => window.__T74.screen)) !== 'play'; i++) { await p.keyboard.down('Enter'); await p.waitForTimeout(1500); await p.keyboard.up('Enter'); await p.waitForTimeout(400); }
+  await p.waitForFunction(() => window.__T74.missions && window.__T74.gameplay?.g, null, { timeout: 120000 });
+  // nothing is drawn from here on: only the state matters
+  await p.evaluate(() => { const f = window.__T74.postfx; if (f) f.render = () => undefined; });
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(W, f), 'utf8'));
+  for (let n = 1; n < Number(TO); n++) {
+    const got = await p.evaluate(async ([n, wire, PICK]) => {
+      const T = window.__T74, m = T.missions, d = [...m.missions.values()].find((x) => x.number === n && x.kind !== 'side'), st = m.host.state(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      if (m.active) m.abandon();
+      // the hour it ends: the opening of its window and its length
+      const [h, mi] = (d.requires.timeWindow?.[0] ?? '09:00').split(':').map(Number), end = h * 60 + mi + (d.durationMin ?? 15) * 3; T.worldClock.date = d.requires.dateRange?.[0] ?? d.date; T.worldClock.minutes = end % 1440;
+      if (end >= 1440) T.worldClock.date = new Date(Date.parse(T.worldClock.date + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
+      m.active = { def: d, idx: 0, t: 0, busy: true, skipped: 0, total: 0, said: undefined }; const log = [];
+      for (const [i, o] of d.objectives.entries()) {
+        if (o.if && !st.flags[o.if]) continue; m.active.idx = i;
+        const s = o.script && (await m.host.loadDialogue(o.script)); for (const [k, l] of (s?.lines ?? []).entries()) {
+          if (l.setFlags || l.setRelationships || l.items) m.apply(`${o.script}#${l.id ?? k}`, l);
+          if (l.choices) { const flag = o.script === 'dlg.m12_calloway' ? (wire ? 'flag.branch_a_wire' : 'flag.branch_a_burned') : wire ? PICK[o.script] : null; const c = (flag && l.choices.find((q) => q.setFlags?.includes(flag))) ?? l.choices.find((q) => !q.setFlags?.length && !q.if) ?? l.choices[0]; m.apply(`${o.script}#${l.id ?? k}`, c); log.push(c.text); } }
+        if (o.onComplete) m.apply(`${o.id} done`, o.onComplete); }
+      const leads = d.objectives.filter((o) => o.type === 'switch_to').map((o) => o.character ?? o.target), lead = leads.at(-1) ?? d.playAs; if (T.party.activeId !== lead) await m.host.switchLead(lead, null, 'hard');
+      const last = [...d.objectives].reverse().map((o) => m.where(o.place ?? o.to ?? o.at ?? o.marker ?? '')).find(Boolean); if (last) { T.player.teleport(last.x, T.player.pos.y + 1.5, last.z, 0); T.player.active = false; }
+      m.active.idx = d.objectives.length; m.finish(true); for (let i = 0; i < 200 && !T.player.active; i++) await wait(100);
+      return { id: d.id, lead, log, at: last && [Math.round(last.x), Math.round(last.z)], stands: T.player.active };
+    }, [n, wire, PICK]);
+    console.log(`M${n}`, JSON.stringify(got)); for (let i = 0; i < 6 && (await p.evaluate(() => window.__T74.screen)) !== 'play'; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(500); }
+    if (n + 1 < Number(FROM)) continue;
+    // written by the game itself, as it does when the page is left; then read back out of the browser's store
+    await p.waitForTimeout(1500); await p.evaluate(() => { const m = window.__T74.missions, st = m.host.state().missions; if (m.active) m.abandon(); for (const k in st) if (st[k] === 'active') st[k] = 'available'; }); await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await p.waitForTimeout(1500);
+    const save = await p.evaluate(() => new Promise((res, rej) => { const o = indexedDB.open('t74-saves'); o.onerror = () => rej(o.error); o.onsuccess = () => { const t = o.result.transaction(['pointers', 'blobs']); const q = t.objectStore('pointers').getAll(); q.onsuccess = () => { const l = q.result.sort((a, b) => b.meta.savedAt.localeCompare(a.meta.savedAt))[0], r = t.objectStore('blobs').get(l.blob); r.onsuccess = () => res(JSON.parse(r.result.json)); }; }; }));
+    const f = path.join(OUT, `before_M${n + 1}_${BRANCH}.json`); fs.writeFileSync(f, JSON.stringify(save)); const N = save.narrative;
+    console.log(`  → ${f} ${fs.statSync(f).size} B; ${save.label}; act ${N.act}; flags ${Object.keys(N.flags).join(' ')}; money ${JSON.stringify(Object.fromEntries(Object.entries(save.party.characters).map(([k, v]) => [k.slice(5), v.money])))}; gameplay wallets ${JSON.stringify(save.sections.gameplay?.data?.leads ? Object.fromEntries(Object.entries(save.sections.gameplay.data.leads).map(([k, v]) => [k.slice(5), v.money])) : Object.keys(save.sections))}`);
+  }
+  await b.close(); kill(); process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });

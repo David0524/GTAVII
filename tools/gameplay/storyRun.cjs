@@ -10,6 +10,10 @@
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
  * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
  * BOT_NEAR=x,z: set down there before the walk to a mission's start (for finding a fault; written as JUMPED).
+ * BOT_SAVE=file: a save written by startSaves.cjs is put in the browser's store and the title's Continue is pressed; the way to the first mission
+ *   is then the game's own card, as after any job.
+ * BOT_PICK="part of an answer|part of another": the answers to give where they are offered (else the first open one).
+ * BOT_IDLE=o6b: at that step he does nothing the first time, so that it fails; the card's Retry is then pressed, and what came back is written down.
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
 const { chromium } = require('playwright');
@@ -80,7 +84,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
     await draw(false);
     while (Date.now() - w0 < 1500000) {
       v = await see(); if (!v || v.__err) break; last = v; id = v.id ?? id;
-      { const open = await ev(() => { const c = document.querySelector('.u-choices'); return !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; }); if (open >= 0) { spoken({ film: v.id, choice: await picked(open) }); await tap(String(open + 1)); await sleep(500); await tap(String(open + 1)); await sleep(700); continue; } }
+      { const open = await ev(() => { const c = document.querySelector('.u-choices'); return !!c && getComputedStyle(c).display !== 'none' ? window.__pick([...c.querySelectorAll('.ch-btn')]) : -1; }); if (open >= 0) { spoken({ film: v.id, choice: await picked(open) }); await tap(String(open + 1)); await sleep(500); await tap(String(open + 1)); await sleep(700); continue; } }
       if (v.line && v.line !== said) { said = v.line; spoken({ film: v.id, shot: v.sid, text: v.line }); }
       if (v.id && v.i >= 0 && !got.has(v.sid) && v.t > v.from + Math.min(2.2, (v.to - v.from) * 0.45)) { got.add(v.sid); await ev(() => { window.__T74.ui.cinema.paused = true; }); await shot(`M${missionNum(st0.mission)} ${st0.id ?? ''} scene ${v.id} ${v.sid}`); await ev(() => { window.__T74.ui.cinema.paused = false; }); await draw(false); }
       await sleep(150);
@@ -90,7 +94,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   const missionNum = (id) => { for (const f of fs.readdirSync(path.join(W, 'content/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(W, 'content/missions', f), 'utf8')); if (m.id === id) return m.number; } return 1; };
   let opening = Number(FROM) > 1; // M1's film before a run that does not play M1: held Enter, as a player who has seen it
   const modals = async () => { for (let i = 0; i < 8; i++) {
-    const s = await ev(() => { const c = document.querySelector('.u-choices'), open = !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; return { screen: window.__T74.screen, open, card: !!document.querySelector('.u-mcard.on') }; });
+    const s = await ev(() => { const c = document.querySelector('.u-choices'), open = !!c && getComputedStyle(c).display !== 'none' ? window.__pick([...c.querySelectorAll('.ch-btn')]) : -1; return { screen: window.__T74.screen, open, card: !!document.querySelector('.u-mcard.on') }; });
     if (s?.open >= 0) { await lines(); spoken({ choice: await picked(s.open) }); await tap(String(s.open + 1)); await sleep(500); await tap(String(s.open + 1)); await sleep(900); continue; }
     if (s?.screen === 'cutscene' && PLAY && !opening) { await watch(); continue; }
     if (s?.screen === 'cutscene') { await p.keyboard.down('Enter'); await sleep(2500); await p.keyboard.up('Enter'); await sleep(500); continue; }
@@ -142,10 +146,18 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   const face = (x, z) => ev(([X, Z]) => { const T = window.__T74, P = T.player.pos, o = T.orbit; if (!o) return false; o.yaw = Math.atan2(-(X - P.x), -(Z - P.z)); o.pitch = -0.02; return true; }, [x, z]);
 
   try {
+    const SAVE = process.env.BOT_SAVE ? JSON.parse(fs.readFileSync(process.env.BOT_SAVE, 'utf8')) : null;
+    if (SAVE) { // the player's own browser store, as the game writes it (IdbSaveStore)
+      await p.route('**/blank.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>.</title>' })); await p.goto(`${BASE}blank.html`);
+      await p.evaluate((d) => new Promise((res, rej) => { const o = indexedDB.open('t74-saves', 1); o.onupgradeneeded = () => { o.result.createObjectStore('profiles', { keyPath: 'id' }); o.result.createObjectStore('blobs', { keyPath: 'key' }); o.result.createObjectStore('pointers', { keyPath: 'key' }); }; o.onerror = () => rej(o.error);
+        o.onsuccess = () => { const t = o.result.transaction(['profiles', 'blobs', 'pointers'], 'readwrite'), json = JSON.stringify(d); t.objectStore('profiles').put({ id: 'p1', name: 'Player 1', createdAt: d.savedAt, lastPlayedAt: d.savedAt }); t.objectStore('blobs').put({ key: 'p1/auto-1/g1', json }); t.objectStore('pointers').put({ key: 'p1/auto-1', blob: 'p1/auto-1/g1', meta: { slot: 'auto-1', label: d.label, savedAt: d.savedAt, playtimeSec: d.playtimeSec, version: d.version, bytes: json.length } }); t.oncomplete = () => { o.result.close(); res(true); }; t.onerror = () => rej(t.error); }; }), SAVE);
+    }
     await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}`, { timeout: 180000 });
     await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 2000 });
-    await p.getByText(/^new game$/i).first().waitFor({ timeout: 600000 }).catch(() => {});
-    await ev(() => { [...document.querySelectorAll('button')].find((x) => /^new game$/i.test(x.textContent.trim()))?.click(); });
+    await p.evaluate((w) => { window.__pick = (B) => { const open = (b) => b.getAttribute('aria-disabled') !== 'true', k = B.findIndex((b) => open(b) && w.some((q) => b.textContent.toLowerCase().includes(q))); return k >= 0 ? k : B.findIndex(open); }; }, (process.env.BOT_PICK ?? '').toLowerCase().split('|').filter(Boolean));
+    const START = SAVE ? 'continue' : 'new game';
+    await p.waitForFunction((t) => [...document.querySelectorAll('button')].some((x) => x.textContent.trim().toLowerCase().startsWith(t)), START, { timeout: 600000, polling: 1000 }).catch(() => {});
+    await ev((t) => { [...document.querySelectorAll('button')].find((x) => x.textContent.trim().toLowerCase().startsWith(t))?.click(); }, START);
     await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {});
     for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals();
     opening = false;
@@ -158,7 +170,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         v.setPose({ x, y: y0 + 1, z, yaw }); requestAnimationFrame(f); }; f(); }; });
     await p.mouse.click(640, 360); await sleep(1500);
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
-    await step('New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
+    await step(SAVE ? 'Continue to play' : 'New Game to play', (await state())?.screen === 'play', `${SAVE ? `save "${SAVE.label}" (${path.basename(process.env.BOT_SAVE)}); ` : ''}debug handles ${JSON.stringify(has)}`);
 
     for (let num = Number(FROM); num <= Number(TO) && Date.now() < deadline; num++) {
       const id = await ev((k) => [...window.__T74.missions.missions.values()].find((m) => m.number === k && m.kind !== 'side')?.id ?? null, num); if (!id) break;
@@ -168,7 +180,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         // clock to the opening of its window on its first day, everything before it done; then to its start, by jump
         for (let i = 0; i < 4 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(4000); } // the last job's car stays where it is
         // the game's own way to the next job: the card "The next job is on Saturday", and its button. The bot turned the clock behind it before
-        let card = ''; if (PLAY && num > Number(FROM)) { const up = () => ev(() => { const m = document.querySelector('.u-gap'), b = m && getComputedStyle(m).display !== 'none' ? [...m.querySelectorAll('.ts-btns button')][0] : null, q = b?.getBoundingClientRect(); return q && q.width ? { x: q.x + q.width / 2, y: q.y + q.height / 2, text: m.textContent.replace(/\s+/g, ' ').trim().slice(0, 140) } : null; });
+        let card = ''; if (PLAY && (num > Number(FROM) || SAVE)) { const up = () => ev(() => { const m = document.querySelector('.u-gap'), b = m && getComputedStyle(m).display !== 'none' ? [...m.querySelectorAll('.ts-btns button')][0] : null, q = b?.getBoundingClientRect(); return q && q.width ? { x: q.x + q.width / 2, y: q.y + q.height / 2, text: m.textContent.replace(/\s+/g, ' ').trim().slice(0, 140) } : null; });
           await draw(true); let c = null; for (let i = 0; i < 40 && !c; i++) { await sleep(1000); c = await up(); if (c?.__err) c = null; } if (c) { await shot(`M${num} the way to it`); const d0 = await ev(() => window.__T74.worldClock.date); await draw(true); await p.mouse.click(c.x, c.y); for (let i = 0; i < 30 && (await ev(() => window.__T74.worldClock.date)) === d0; i++) await sleep(500); await sleep(5000); card = (await ev(() => window.__T74.worldClock.date)) !== d0 ? `by the card "${c.text}", Go there now; ` : 'the card did not take him there; '; } else card = 'no card led him to it; '; await draw(false); }
         const r = await ev((mid) => { const T = window.__T74, m = T.missions, d = m.missions.get(mid), q = d.requires ?? {}, st = m.host.state(), t0 = `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`; const earlier = [...m.missions.values()].filter((x) => x.kind !== 'side' && x.number < d.number && !String(st.missions[x.id] ?? '').startsWith('done')).map((x) => x.number); for (const x of m.missions.values()) if (x.kind !== 'side' && x.number < d.number) st.missions[x.id] ??= 'done', st.missions[x.id] = 'done';
           if (m.status(mid) !== 'available' && m.active?.def.id !== mid) { if (q.dateRange && T.worldClock.date < q.dateRange[0]) T.worldClock.date = q.dateRange[0]; if (q.timeWindow) { const [h, mm] = q.timeWindow[0].split(':').map(Number); T.worldClock.minutes = h * 60 + mm + 5; } }
@@ -190,7 +202,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
       }
       // BOT_AT=o4: begin at that step (for finding a fault; such a run proves nothing about the steps before it and is marked)
       if (process.env.BOT_AT) { const w = await ev(([mid, at]) => { const m = window.__T74.missions, d = m.active.def, i = d.objectives.findIndex((o) => o.id === at), prev = d.objectives[i - 1]; m.begin(d, i); const q = prev && m.where(prev.route?.at(-1) ?? prev.to ?? prev.at ?? prev.marker ?? prev.place ?? ''); return q ? [q.x, q.z] : null; }, [id, process.env.BOT_AT]); if (Array.isArray(w)) await jump(w); await sleep(4000); await step(`M${num}.${process.env.BOT_AT} started here`, true, 'JUMPED: BOT_AT, not a played mission'); s = await state(); }
-      const tries = {}; let end = null;
+      const tries = {}; let end = null, idled = false;
       while (Date.now() < deadline) {
         s = await state(); if (s.mission !== id) { end = await ev((mid) => ({ status: window.__T74.missions.host.state().missions[mid], act: window.__T74.missions.host.state().act }), id); break; }
         const key = `${s.idx}.${s.leg}`, name = `M${num}.${s.id} ${s.type}: ${s.text}`; tries[key] = (tries[key] ?? 0) + 1;
@@ -299,6 +311,14 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
             if (!(await left())) { notes += 'then JUMPED '; if (kind === 'catch' && (await state()).inCar) { await tap('KeyF'); await sleep(5000); notes += (await state()).inCar ? '(still in the car) ' : '(out of the car) '; } for (let i = 0, g2 = await gameT(); (i < 30 || (kind === 'tail' && (await gameT()) - g2 < 420 && i < 500)) && !(await left()); i++) { await ev((k) => { const T = window.__T74, m = T.missions, c = m.active?.chase, v = m.host.agentState?.(); if (!c || !v || v === 'failed') return; const P = T.player, go = (x, z) => { if (T.driving?.driving) { if (!window.__carHeld) window.__carTo(x, z); } else P.teleport(x, P.pos.y + 0.2, z, 0); };
                 if (k === 'catch') go(v.x + 1.5, v.z); else if (k === 'tail') { if (v.distance > 25) { const L = Math.hypot(P.pos.x - v.x, P.pos.z - v.z) || 1; go(v.x + (P.pos.x - v.x) / L * 17, v.z + (P.pos.z - v.z) / L * 17); } } else if (k === 'race' && c.dest) go(c.dest.x, c.dest.z); else if (k === 'shake') { const q = c.safe[0]; if (q) go(q.x, q.z); else go(P.pos.x + 160, P.pos.z + 90); } }, kind); await sleep(2500); } notes += kind === 'catch' ? 'to him' : kind === 'tail' ? 'along behind him' : kind === 'race' ? 'to the finish' : 'to safety'; } }
           if (!(await left())) { ok = false; notes += '; not over'; }
+        } else if (process.env.BOT_IDLE === s.id && !idled) { // he stands there, so that the step fails and Retry can be seen
+          idled = true; const snap = () => ev(() => { const T = window.__T74, P = T.player.pos, g = T.gameplay.g, v = g.inv.of(T.party.activeId), n = (x) => +x.toFixed(1); return { at: [n(P.x), n(P.y), n(P.z)], clock: `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`, lead: T.party.activeId, money: v.money, step: T.missions.active?.def.objectives[T.missions.active.idx]?.id ?? null, hp: g.hud?.()?.health ?? null }; });
+          const b4 = await snap(), g0 = await gameT(), w0 = Date.now(); await draw(false); if (PLAY && s.type === 'combat' && (await L.where()).car) await tap('KeyF');
+          while (!(await left()) && (await gameT()) - g0 < 240 && Date.now() - w0 < 900000) await sleep(1000);
+          const f = await ev(() => window.__T74.missions.lastFailed ?? null); if (f !== id) { await step(`M${num}.${s.id} left alone on purpose`, false, `it did not fail in ${((await gameT()) - g0).toFixed(0)} game s of doing nothing`); continue; }
+          await step(`M${num}.${s.id} left alone on purpose`, true, `failed after ${((await gameT()) - g0).toFixed(0)} game s, as meant`); for (let i = 0; i < 6 && (await state()).mission !== id; i++) { await draw(true); await tap('Enter'); await sleep(3500); }
+          await sleep(2500); const now = await snap(), off = Math.hypot(now.at[0] - b4.at[0], now.at[2] - b4.at[2]), same = now.step === b4.step && now.lead === b4.lead && off < 4 && Math.abs(now.at[1] - b4.at[1]) < 1.5 && now.money === b4.money;
+          await step(`Retry of M${num}.${s.id}`, same, `before ${JSON.stringify(b4)}, after Retry ${JSON.stringify(now)}, ${off.toFixed(1)} m apart`); if ((await state()).mission !== id) break; continue;
         } else if (s.type === 'combat') {
           if (PLAY && T?.room && (await ev(() => window.__T74.missions.host.inDoorway?.() === true)) === true) { const c = await L.roomPoint(T.room); if (c) await L.walkTo({ x: c.x, z: c.z }, { radius: 1.5, budget: 30, run: false, route: false, stop: left }); }
           let e = null; for (let i = 0; i < 25 && !e && !(await left()); i++) { await sleep(1500); e = await ev(() => { const c = window.__T74.gameplay.g.combatObjectiveState?.(); return c && c.alive ? c : null; }); } notes = e ? `${e.alive} of them, ${e.mode}; ` : 'NOBODY came; '; ok = !!e || await left();
