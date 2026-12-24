@@ -1296,7 +1296,7 @@ const BUILD_DEADLINE_MS = (() => { const v = typeof location !== 'undefined' ? N
 function clampUnderHead(body: THREE.BufferGeometry, head: THREE.BufferGeometry, neckS: (x: number, y: number, z: number) => unknown, lift: number, ring: (x: number, z: number) => number) {
   const HP = head.attributes.position, HK = head.attributes.hkind, P = body.attributes.position, M1 = body.attributes.m1;
   if (!HP || !P || !M1) return;
-  const NA = 64, DH = 0.002, IN = 0.001;
+  const NA = 64, DH = 0.002, IN = 0.001, DEEP = 0.004, UP = 0.012; // (1 mm at the edge, 4 mm from 12 mm above it: turned to the side, the two necks twist a little differently and 1 mm let ours through)
   const ang = (dx: number, dz: number) => ((Math.round(((Math.atan2(dz, dx) + Math.PI) / (2 * Math.PI)) * NA) % NA) + NA) % NA;
   const axis = (x: number, y: number, z: number) => neckS(x, y, z) as { cx: number; cz: number };
   let y0 = Infinity, y1 = -Infinity;
@@ -1320,8 +1320,8 @@ function clampUnderHead(body: THREE.BufferGeometry, head: THREE.BufferGeometry, 
     const w = Math.min(1, Math.max(0, (y - e - IN) / DH)); if (!(w > 0)) continue;
     const h = Math.floor((y - y0) / DH); let rh = Infinity;
     for (const hh of [h - 1, h, h + 1]) if (hh >= 0 && hh < NH) rh = Math.min(rh, rmin[hh * NA + a]);
-    if (!Number.isFinite(rh) || d <= rh - IN) continue;
-    const nd = d + (rh - IN - d) * w; P.setX(v, c.cx + (dx / d) * nd); P.setZ(v, c.cz + (dz / d) * nd); moved++;
+    const inn = IN + (DEEP - IN) * Math.min(1, Math.max(0, (y - e - 0.002) / UP)); if (!Number.isFinite(rh) || d <= rh - inn) continue;
+    const nd = d + (rh - inn - d) * w; P.setX(v, c.cx + (dx / d) * nd); P.setZ(v, c.cz + (dz / d) * nd); moved++;
   }
   if (moved) P.needsUpdate = true;
   if (typeof location !== 'undefined' && location.search.includes('underheaddbg')) console.log(`CHAR underhead moved ${moved}`);

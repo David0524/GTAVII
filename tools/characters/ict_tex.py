@@ -178,14 +178,14 @@ fl = float(job.get('flush', 0.35)); sideK = 1 + 0.25 * (fbm(p * np.array([1, 0, 
 bloodM = np.clip(0.9 * np.maximum(blob(u, v, 0.31, 0.6, 0.09, 0.075), blob(u, v, 0.69, 0.6, 0.09, 0.075)) + 0.95 * blob(u, v, 0.5, 0.59, 0.05, 0.045) + 0.45 * blob(u, v, 0.5, 0.3, 0.07, 0.04) + (1.0 if SK_ else 0.55) * ss(0.15, 0.06, np.minimum(u, 1 - u)) * ss(0.42, 0.5, v) * ss(0.73, 0.65, v) + (0.5 * noseM if SK_ else 0) + 0.3 * eyeM, 0, 1.4)
 bloodM *= (0.55 + 0.9 * fbm(p + 5.5, 90, 3)) * sideK * (isF)
 kb = (0.35 + fl) * (0.45 + 0.55 * fair) * (0.6 if SK_ else 1)
-col *= 1 - (bloodM * kb * (.35 + .65 * fair if SK_ else 1))[:, None] * np.array([0.06, 0.40, 0.36])[None]
+col *= 1 - (bloodM * kb * (.12 + .88 * fair if SK_ else 1))[:, None] * np.array([0.06, 0.40, 0.36])[None]
 # the forehead a little yellower, the beard's area a little cooler on men; freckles and moles where asked
 col *= 1 - (blob(u, v, 0.5, 0.86, 0.22, 0.07) * isF)[:, None] * np.array([0, 0.015, 0.06])[None]
 if job.get('freckles'):
     fk = ss(0.72, 0.84, vnoise(p * 420 + 3)) * (0.4 + 0.6 * vnoise(p * 60)) * np.clip(bloodM * 1.6, 0, 1); col *= 1 - (float(job['freckles']) * fk)[:, None] * np.array([0.25, 0.42, 0.5])[None]
 if SK_:
     # deep skin: redness shows less, light and dark marks as much
-    wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.2 + 0.8 * fair); hv_ = SK_['hi']; hl2 = (hv_ @ np.array([.3, .6, .1]))[:, None]; hv_ = hl2 + (hv_ - hl2) * (.35 + .65 * fair)   # (a fair skin's red and violet flecks do not show through a deep one)
+    wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.07 + 0.93 * fair); hv_ = SK_['hi']; hl2 = (hv_ @ np.array([.3, .6, .1]))[:, None]; hv_ = hl2 + (hv_ - hl2) * (.12 + .88 * fair)   # (a fair skin's red and violet flecks do not show through a deep one)
     col = col * np.exp(np.clip(wd, -.5, .4) + np.clip(hv_, -.9, .6) * (1 - 0.0 * lipM[:, None]) * (1 - .5 * hairM[:, None]))
     lipC = lipC * np.exp(np.clip(SK_['hi'], -.5, .4))
 col = col * (1 - lipM[:, None]) + lipC * lipM[:, None]
