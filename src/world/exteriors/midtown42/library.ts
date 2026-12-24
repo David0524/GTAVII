@@ -20,18 +20,26 @@ const SIDES: Side[] = [
   { a: [-62.5, -1480.1], b: [-69, -1480.2], kind: 'cheek' }, { a: [-69, -1480.2], b: [-69.1, -1524.2], kind: 'wing' }, { a: [-69.1, -1524.2], b: [-148.5, -1524.1], kind: 'street' },
   { a: [-148.5, -1524.1], b: [-148.6, -1513.7], kind: 'step' }, { a: [-148.6, -1513.7], b: [-148.3, -1416.5], kind: 'park' }, { a: [-148.3, -1416.5], b: [-148.4, -1410.9], kind: 'step' }, { a: [-148.4, -1410.9], b: [-68.6, -1410.9], kind: 'street' }];
 
-/** a marble lion lying on its plinth, looking along the frame's normal; about 3.4 m long, carved in rounded lofts */
+/** a rounded body through elliptical rings along the frame's normal [d, y, half width, half height, s], evened out with a spline and shaded smooth;
+ *  nothing goes below `floor` */
+function loft(k: Kit, p: number[][], n: number, sub: number, floor: number) {
+  const R0: number[][] = []; for (let i = 0; i + 1 < p.length; i++) for (let q = 0; q < sub; q++) { const t = q / sub, a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(p.length - 1, i + 2)]; R0.push(b.map((_, x) => { const v = 0.5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - e[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + e[x]) * t ** 3); return x === 2 || x === 3 ? Math.max(0.01, v) : v; })); }
+  R0.push(p[p.length - 1]); const B = k.buf(R), v0 = B.vc, g = k.grime, col = k.col ?? [1, 1, 1];
+  R0.forEach(([d, y, rx, ry, s], i) => { const P = R0[Math.max(0, i - 1)], Q = R0[Math.min(R0.length - 1, i + 1)], dd = Math.max(1e-3, Q[0] - P[0]); for (let j = 0; j <= n; j++) { const h = (j / n) * Math.PI * 2, c = Math.cos(h), q = Math.sin(h), yy = Math.max(floor, y + ry * q);
+    let N: V3 = [c * ry, q * rx, -(((Q[2] - P[2]) * c * c * ry + (Q[3] - P[3]) * q * q * rx + (Q[1] - P[1]) * q * rx + (Q[4] - P[4]) * c * ry) / dd)]; const l = Math.hypot(...N) || 1; N = [N[0] / l, N[1] / l, N[2] / l]; const soot = g * (0.62 + 0.38 * Math.max(0, N[1])); // the undersides stay dirty, the rain cleans the backs
+    B.p.push(...k.w(s + rx * c, yy, d)); B.n.push(...k.wd(...N)); B.uv.push(h, d); B.c.push(col[0] * soot, col[1] * soot, col[2] * soot); } });
+  for (let i = 0; i + 1 < R0.length; i++) for (let j = 0; j < n; j++) { const a = v0 + i * (n + 1) + j, b = a + n + 1; B.idx.push(a, a + 1, b + 1, a, b + 1, b); }
+}
+/** a marble lion lying on its plinth, looking along the frame's normal; about 3.6 m long. A box from far off */
 function lion(k: Kit, s: number, d: number, lod: Lod) {
-  paint(CARVED, 1); k.box(M, s - 1.15, s + 1.15, -0.4, 1.7, d - 2.3, d + 2.1, ['bottom'], 0.95, 0.7); if (lod === 2) { k.box(R, s - 0.6, s + 0.6, 1.7, 3.6, d - 1.7, d + 1.5, ['bottom']); return; }
-  k.box(M, s - 1.28, s + 1.28, 1.52, 1.72, d - 2.43, d + 2.23, [], 1, 0.6); const n = lod ? 8 : 14, y = 1.7;
-  const loft = (p: [number, number, number, number, number][]) => { // rings across the body: d, center y, half width, half height, s offset
-    const ring = ([z, cy, rx, ry, o]: number[]) => Array.from({ length: n + 1 }, (_, i) => { const h = (i / n) * Math.PI * 2; return [s + o + rx * Math.cos(h), Math.max(y, y + cy + ry * Math.sin(h)), d + z] as V3; });
-    for (let i = 0; i + 1 < p.length; i++) k.strip(R, ring(p[i]), ring(p[i + 1])); };
-  paint(CARVED, 0.95); loft([[-1.75, 0.5, 0.1, 0.15, 0], [-1.6, 0.55, 0.5, 0.55, 0], [-1.1, 0.6, 0.62, 0.62, 0], [-0.3, 0.65, 0.5, 0.58, 0], [0.4, 0.9, 0.55, 0.85, 0], [0.75, 1.1, 0.5, 0.85, 0], [0.95, 1.2, 0.3, 0.5, 0]]); // haunch, flank, chest
-  paint(CARVED, 0.8); loft([[0.35, 1.5, 0.2, 0.3, 0], [0.55, 1.55, 0.58, 0.68, 0], [0.85, 1.6, 0.6, 0.7, 0], [1.05, 1.62, 0.42, 0.5, 0]]); // the mane
-  paint(CARVED, 1); loft([[1.0, 1.66, 0.34, 0.38, 0], [1.25, 1.62, 0.29, 0.31, 0], [1.45, 1.5, 0.19, 0.19, 0], [1.55, 1.48, 0.05, 0.08, 0]]); // face and muzzle
-  for (const q of [-1, 1]) { loft([[0.5, 0.2, 0.05, 0.1, q * 0.42], [0.6, 0.25, 0.19, 0.25, q * 0.42], [1.7, 0.18, 0.16, 0.19, q * 0.42], [1.92, 0.14, 0.17, 0.16, q * 0.42], [2.0, 0.12, 0.05, 0.08, q * 0.42]]); k.box(R, s + q * 0.3 - 0.07, s + q * 0.3 + 0.07, y + 2.08, y + 2.28, d + 0.92, d + 1.0, ['bottom']); } // forelegs, ears
-  if (!lod) { paint([0.09, 0.085, 0.08], 1); for (const q of [-1, 1]) k.box(R, s + q * 0.13 - 0.035, s + q * 0.13 + 0.035, y + 1.68, y + 1.73, d + 1.24, d + 1.33, ['back']); }
+  paint(null, 0.95); k.box(M, s - 1.25, s + 1.25, -0.6, 1.6, d - 2.6, d + 2.6, ['bottom'], 0.95, 0.7); if (lod === 2) { paint(CARVED, 1); k.box(R, s - 0.7, s + 0.7, 1.6, 3.7, d - 2, d + 1.7, ['bottom']); return; }
+  k.box(M, s - 1.4, s + 1.4, 1.42, 1.62, d - 2.75, d + 2.75, [], 1, 0.6); k.box(M, s - 1.38, s + 1.38, -0.6, 0.25, d - 2.73, d + 2.73, ['bottom'], 0.9, 0.6);
+  const y = 1.62, z = 1.14, L = (p: number[][], q = lod ? 10 : 16, sub = lod ? 2 : 3) => loft(k, p.map(([a, b, c, e, o]) => [d + a * z, y + b * z, c * z, e * z, s + o * z]), q, sub, y);
+  paint(CARVED, 0.95); L([[-1.8, 0.45, 0.08, 0.12, 0], [-1.68, 0.5, 0.42, 0.42, 0], [-1.25, 0.58, 0.64, 0.6, 0], [-0.6, 0.62, 0.52, 0.56, 0], [0, 0.75, 0.48, 0.66, 0], [0.5, 0.95, 0.52, 0.86, 0], [0.85, 1.0, 0.46, 0.84, 0], [1.05, 1.0, 0.2, 0.5, 0]]); // haunch, flank, chest
+  paint(CARVED, 0.82); L([[0.2, 1.45, 0.12, 0.2, 0], [0.38, 1.5, 0.5, 0.6, 0], [0.68, 1.58, 0.62, 0.72, 0], [0.98, 1.62, 0.52, 0.62, 0], [1.1, 1.64, 0.36, 0.42, 0]]); // the mane
+  paint(CARVED, 1); L([[1.0, 1.72, 0.33, 0.36, 0], [1.22, 1.7, 0.29, 0.31, 0], [1.42, 1.56, 0.2, 0.19, 0], [1.56, 1.52, 0.15, 0.15, 0], [1.62, 1.5, 0.02, 0.03, 0]]); // face and muzzle
+  for (const q of [-1, 1]) { paint(CARVED, 0.95); L([[0.35, 0.3, 0.05, 0.1, q * 0.44], [0.55, 0.3, 0.2, 0.3, q * 0.44], [1.1, 0.2, 0.15, 0.2, q * 0.42], [1.75, 0.16, 0.14, 0.16, q * 0.42], [1.95, 0.15, 0.18, 0.15, q * 0.42], [2.1, 0.1, 0.05, 0.08, q * 0.42]]); L([[-1.45, 0.4, 0.08, 0.15, q * 0.55], [-1.15, 0.45, 0.24, 0.45, q * 0.56], [-0.7, 0.3, 0.2, 0.3, q * 0.6], [-0.35, 0.12, 0.13, 0.13, q * 0.62], [-0.1, 0.1, 0.04, 0.06, q * 0.62]]); // forelegs, thighs
+    L([[0.86, 2.08, 0.04, 0.06, q * 0.33], [0.93, 2.12, 0.11, 0.13, q * 0.33], [1.0, 2.1, 0.03, 0.05, q * 0.33]], 6, 1); if (!lod) { paint([0.09, 0.085, 0.08], 1); k.box(R, s + z * (q * 0.13 - 0.04), s + z * (q * 0.13 + 0.04), y + 1.78 * z, y + 1.83 * z, d + 1.22 * z, d + 1.32 * z, ['back']); } }
 }
 /** a bay's window: tall, arched, in a carved ring with a keystone */
 const ring = (k: Kit, g: Group, w: number, d: number, lod: Lod) => {
