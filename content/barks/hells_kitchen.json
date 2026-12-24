@@ -367,6 +367,11 @@
       "recall": "insulted"
     },
     {
+      "context": "brownout",
+      "emotion": "dry",
+      "text": "Get the ice cream out of the icebox. Everybody eats. No arguing."
+    },
+    {
       "context": "wanted",
       "emotion": "flat",
       "text": "I saw nothing. I've been seeing nothing since 1951."

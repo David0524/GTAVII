@@ -402,7 +402,7 @@
         },
         {
           "who": "char.tina_mercado",
-          "spot": "at the back table",
+          "slot": "tina_table",
           "pose": "sit",
           "faces": "player"
         }

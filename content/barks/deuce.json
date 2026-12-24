@@ -452,6 +452,11 @@
       "recall": "insulted"
     },
     {
+      "context": "brownout",
+      "emotion": "dry",
+      "text": "Three features, no ending. I want a third of my dollar back."
+    },
+    {
       "context": "wanted",
       "emotion": "amused",
       "text": "Ooh, somebody's got fans."

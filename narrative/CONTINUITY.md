@@ -3,7 +3,7 @@
 Year claims per speaker (number, line). Ages come from the cast sheets and archetype descriptions.
 
 - `barks.commuter` · years commuting: 30 (barks.commuter[29])
-- `barks.deuce` · years i been watching car: 10 (barks.deuce[97])
+- `barks.deuce` · years i been watching car: 10 (barks.deuce[98])
 - `barks.foreshadow` · years dead: 10 (barks.foreshadow[2])
 - `barks.grand_central` · years on these floors: 40 (barks.grand_central[8])
 - `barks.shops` · years by  door: 40 (barks.shops[102])
@@ -11,6 +11,7 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `barks.shops` · years i've looked at feet: 40 (barks.shops[67])
 - `barks.shops` · years of dues: 22 (barks.shops[202])
 - `barks.sro` · years in  city: 50 (barks.sro[3])
+- `barks.sro` · years of them: 3 (barks.sro[63])
 - `barks.wholesaler` · years on broadway: 40 (barks.wholesaler[4])
 - `char.augie_lomax` · years i fought  old: 40 (dlg.m24_augie:l4)
 - `char.bernard_ostrow` · years i typed what people: 40 (dlg.call_bernard:l3)
