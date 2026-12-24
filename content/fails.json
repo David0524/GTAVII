@@ -1,0 +1,2532 @@
+{
+ "id": "fails",
+ "note": "What is said when the player fails and tries again. Built by narrative/tools/build_fails.py.",
+ "how": {
+  "own": "own['<mission id>#<objective id>'].fail: play line 1 on the first fail, line 2 on the second, then the pool. .retry works the same way when the player starts again.",
+  "pools": "pools[<lead>].fail.<lost|spotted|photo|late> and .retry.<combat|any>; one shuffle bag each, no line twice until the bag is empty.",
+  "silent": "wasted or arrested outside a fight: street.down or street.arrested. In a fight, own.fail is somebody else's line, so it plays over the fall.",
+  "speaker": "A speaker who isn't there is heard as a shout from the direction he left in; '(Payphone)' lines play on the phone filter."
+ },
+ "reasons": {
+  "lost": "You lost them.",
+  "timeout": "You ran out of time.",
+  "Spotted": "You were spotted.",
+  "They never showed": "They never showed. Try again.",
+  "Failed": "The job went bad.",
+  "wasted": "You went down.",
+  "arrested": "You were arrested.",
+  "{who} died": "{who} is dead.",
+  "{who} went down": "{who} went down."
+ },
+ "own": {
+  "mission.dusk_on_broadway#o7": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.stickup_man",
+     "emotion": "nervous",
+     "text": "Stay down, night man! I got rent too!"
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.stickup_man",
+     "emotion": "panicked",
+     "text": "I told you, don't be a hero! It's sixty dollars!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "flat",
+     "text": "Sixty dollars in that drawer. I've been hit for less."
+    }
+   ]
+  },
+  "mission.dusk_on_broadway#o7b": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "rueful",
+     "text": "Outrun by a man in slippers. That stays between us."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "tired",
+     "text": "He made the call. In his bathrobe. Good citizen."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "dry",
+     "text": "Mr. Lefkowitz. Seventy-one. Bad hip. Let's try this again."
+    }
+   ]
+  },
+  "mission.night_desk#o4b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.prentiss_mover",
+     "emotion": "smug",
+     "text": "Stairs are that way, pal. You found 'em."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.prentiss_mover",
+     "emotion": "bored",
+     "text": "Write him down as furniture. Damaged."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "cold",
+     "text": "Eleven floors down. One of us is taking the long way."
+    }
+   ]
+  },
+  "mission.hack#o4": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "dry",
+     "text": "Beat to Herald Square by a man eating a sandwich."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "rueful",
+     "text": "He's got my fare, my corner and my parking spot."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "focused",
+     "text": "Seventh comes down. Thirty-Fourth's two-way. I know this town."
+    }
+   ]
+  },
+  "mission.hack#o6b": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "winded",
+     "text": "Delroy's cash box just did a four-minute mile."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "tired",
+     "text": "Gone. Half of Delroy's week, and I'd have paid it to sit down."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "flat",
+     "text": "He's younger. But I know where Forty-First goes."
+    }
+   ]
+  },
+  "mission.surcharge#o2": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.garment_pushboy",
+     "emotion": "cocky",
+     "text": "Used-to-be! You lost a rack with sixty dresses on it?"
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "embarrassed",
+     "text": "Lost him. He's six feet of rack with a hat on."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "dry",
+     "text": "Follow the noise and the bad words. That's Dwayne."
+    }
+   ]
+  },
+  "mission.surcharge#o5b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.carrier_muscle",
+     "emotion": "flat",
+     "text": "That's the surcharge. Keep the receipt."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.carrier_muscle",
+     "emotion": "amused",
+     "text": "Feld's sending ex-cops now? Feld should send two."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "cold",
+     "text": "You collected from me once. Come try the second envelope."
+    }
+   ]
+  },
+  "mission.contact_sheet#o3": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "Gray suit, gray hat, Fifth Avenue at noon. I lost one gray suit in six hundred."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "Eight years a cop. Lost a lawyer to a crosswalk."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "Twelve-forty. He'll walk out like a man who owns the sidewalk."
+    }
+   ]
+  },
+  "mission.contact_sheet#o4": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "He looked right at the lens. Now he's got a picture of me."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "Beautiful shot of a napkin holder."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "Bernard's brother shot weddings. How hard can one lawyer be?"
+    }
+   ]
+  },
+  "mission.contact_sheet#o6": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "One revolving door and he's a rumor."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "Too close, or too slow. Pick one, Arce."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "He's walking south with a full stomach. Give him half a block."
+    }
+   ]
+  },
+  "mission.contact_sheet#o7": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "Two men shook hands and all I got is a potted palm."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "Without the other fella's face it's just a lawyer in a lobby."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "inner",
+     "text": "Two faces, one frame. That's all Bernard needs."
+    }
+   ]
+  },
+  "mission.contact_sheet#o8": {
+   "kind": "evade",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.lisle_driver",
+     "emotion": "flat",
+     "text": "The film, sir. Mr. Lisle doesn't care for candids."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "winded",
+     "text": "Beaten by a chauffeur. In the good shoes, too."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "focused",
+     "text": "He's a driver. So go where a car can't."
+    }
+   ]
+  },
+  "mission.the_club#o5b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.lonnie_crew",
+     "emotion": "smug",
+     "text": "Club's closed, sweetheart. New treasurer."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.lonnie_crew",
+     "emotion": "amused",
+     "text": "Tell Rita the shoebox says thanks."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cold",
+     "text": "Twenty women trusted me with that. Hands off, sugar."
+    }
+   ]
+  },
+  "mission.back_stairs#o2": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "dry",
+     "text": "Lovely picture of a mailbox. Nobody ever got indicted by a mailbox."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "Missed it. He hid that envelope faster than he hides his ring."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "Same car, same curb, same greedy hand. He'll do it again."
+    }
+   ]
+  },
+  "mission.back_stairs#o3b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.lonnie_gage",
+     "emotion": "smooth",
+     "text": "Del, baby. You should've stayed on the avenue."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.lonnie_gage",
+     "emotion": "smooth",
+     "text": "Shame. I always said you had a head for business."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cold",
+     "text": "Move, Lonnie. I climb these stairs for a living."
+    }
+   ]
+  },
+  "mission.back_stairs#o4": {
+   "kind": "evade",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.jimmy_brannock",
+     "emotion": "flat",
+     "text": "End of the roof, sweetheart. Let's see the camera."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "breathless",
+     "text": "Marcus showed me every door but the one I needed."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "Up, over, down. These are my roofs. He's a tourist."
+    }
+   ]
+  },
+  "mission.independence_day#o6": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "wry",
+     "text": "He carried my fifty right around a corner and out of my life."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "Lost him. Big man, bad shirt. How do you lose that shirt?"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "That envelope's mine till I see who eats it."
+    }
+   ]
+  },
+  "mission.independence_day#o8b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.lonnie_crew",
+     "emotion": "flat",
+     "text": "Happy Fourth, bagman."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.lonnie_crew",
+     "emotion": "amused",
+     "text": "Hear that? Everybody figured it was firecrackers."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "grim",
+     "text": "That's not fireworks. Get behind something with an engine in it."
+    }
+   ]
+  },
+  "mission.independence_day#o9": {
+   "kind": "evade",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.lonnie_crew",
+     "emotion": "winded",
+     "text": "Penn Station's closed to you, pal."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "winded",
+     "text": "Four blocks. I had four blocks to run and I ran three."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "focused",
+     "text": "Down Eighth, down the stairs, down the hall. Down's my best direction."
+    }
+   ]
+  },
+  "mission.five_am#o2c": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.flower_truck_driver",
+     "emotion": "smug",
+     "text": "Early bird gets the envelope, pal!"
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "tired",
+     "text": "Beat to the flowers by a truck. At five in the morning."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "dry",
+     "text": "Five a.m. Empty avenue. No excuses but the coffee."
+    }
+   ]
+  },
+  "mission.five_am#o2d": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.carrier_muscle",
+     "emotion": "flat",
+     "text": "Moretti pays us now. You can keep the carnation."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.carrier_muscle",
+     "emotion": "bored",
+     "text": "He bled on the peonies. That's extra."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "cold",
+     "text": "That's Mrs. Moretti's cash box. Put it down and mind the fronds."
+    }
+   ]
+  },
+  "mission.tax_day#o4": {
+   "kind": "evade",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.lonnie_gage",
+     "emotion": "smooth",
+     "text": "An arcade, Del? You play pinball now?"
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "He was on me like cheap perfume."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "Mirrors, noise and a back door. Thank you, Mr. Bauer."
+    }
+   ]
+  },
+  "mission.lunch_counter#o4": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "dry",
+     "text": "Got the pie. Got the coffee. Didn't get the woman."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "They saw the camera. Now I'm the lunch special."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cool",
+     "text": "Teddy talks with his hands. Wait for the hands."
+    }
+   ]
+  },
+  "mission.lunch_counter#o5": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "wry",
+     "text": "She walks like she knows she's followed. She'd be right."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "A woman who checks her mirror twice. I know the type. I am the type."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "Sensible shoes, fast feet. Stay a window behind her."
+    }
+   ]
+  },
+  "mission.lunch_counter#o5b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.plainclothes",
+     "emotion": "flat",
+     "text": "Police business, lady. You didn't see it."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.plainclothes",
+     "emotion": "cold",
+     "text": "Now there's two of 'em to write up."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cold",
+     "text": "Two on one. I never liked that arithmetic."
+    }
+   ]
+  },
+  "mission.contact_prints#o3": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "dry",
+     "text": "I got Earl's elbow and the wrong shoe."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "Blocked by a bus. City finally runs one on time."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cool",
+     "text": "A man getting his shoes shined can't go anywhere. Take your time."
+    }
+   ]
+  },
+  "mission.contact_prints#o6": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "dry",
+     "text": "A lieutenant's hat. No lieutenant under it."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "He turned. They always turn when it counts."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "I need Wurtz and I need Ricky, and I need them breathing the same air."
+    }
+   ]
+  },
+  "mission.contact_prints#o6b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.plainclothes",
+     "emotion": "smug",
+     "text": "Nice camera. Evidence now."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.plainclothes",
+     "emotion": "flat",
+     "text": "No pictures, miss. City ordinance. I just wrote it."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cold",
+     "text": "That's a hundred-and-ten-dollar camera and a priceless roll. Let go."
+    }
+   ]
+  },
+  "mission.cold_room#o4b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.stickup_man",
+     "emotion": "giddy",
+     "text": "Minks! Look at 'em all! It's like a zoo that gave up!"
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.stickup_man",
+     "emotion": "nervous",
+     "text": "Leave him in the cold. He'll keep."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "flat",
+     "text": "Thirty-eight degrees in here and they're the ones shaking."
+    }
+   ]
+  },
+  "mission.brownout#o6b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.brownout_looter",
+     "emotion": "giddy",
+     "text": "Free ice! Everybody! Free ice!"
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.brownout_looter",
+     "emotion": "flat",
+     "text": "Lights go out, prices go down, mister."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.nick_varelas",
+     "emotion": "cold",
+     "text": "That ice is keeping my family's name from spoiling. Back up."
+    }
+   ]
+  },
+  "mission.brownout#o7": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.nick_varelas",
+     "emotion": "tense",
+     "text": "I lost the truck. It's the size of a bank, and I lost it."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.nick_varelas",
+     "emotion": "bitter",
+     "text": "Every block it sits, something melts. Add it to the bill."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.nick_varelas",
+     "emotion": "focused",
+     "text": "No signals till Thirtieth. I go, he goes. Slowly."
+    }
+   ]
+  },
+  "mission.margin_call#o4b": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.kallis_driver",
+     "emotion": "flat",
+     "text": "Mr. Kallis says you forgot to say good night."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.nick_varelas",
+     "emotion": "rattled",
+     "text": "Boxed in like last year's coats."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.nick_varelas",
+     "emotion": "tense",
+     "text": "Two headlights, a block back. Kallis never did trust a handshake."
+    }
+   ]
+  },
+  "mission.the_lease#o2b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.lonnie_crew",
+     "emotion": "amused",
+     "text": "Going out of business sale, sweetheart."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.lonnie_crew",
+     "emotion": "bored",
+     "text": "Break the mirror. No, the other mirror."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "furious",
+     "text": "I signed for that glass. Every pane."
+    }
+   ]
+  },
+  "mission.cold_storage#o6": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.carrier_muscle",
+     "emotion": "smug",
+     "text": "Tell Varelas his furs are on vacation."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.carrier_muscle",
+     "emotion": "flat",
+     "text": "Hector sends his regards. And takes the truck."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "grim",
+     "text": "Four of them, one truck. I've had worse Thursdays."
+    }
+   ]
+  },
+  "mission.cold_storage#o8": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "dry",
+     "text": "I got the envelope. I got the hand. Could be anybody's hand."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "Too dark. A crook who picks his own lighting."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cool",
+     "text": "Wait for him to count it. They all count it."
+    }
+   ]
+  },
+  "mission.partners_meeting#o5b": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.plainclothes",
+     "emotion": "flat",
+     "text": "Pull over, Mr. Varelas. The lieutenant's not done talking."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.nick_varelas",
+     "emotion": "rattled",
+     "text": "Green sedan on every side. I didn't know they made so many."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.nick_varelas",
+     "emotion": "tense",
+     "text": "Green sedan. I deliver on these blocks. He only patrols them."
+    }
+   ]
+  },
+  "mission.carbon_copy#o9": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.night_watchman",
+     "emotion": "apologetic",
+     "text": "Sorry, pal. It's this or the unemployment line."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.lisle_driver",
+     "emotion": "cold",
+     "text": "Mr. Lisle keeps copies too. Of people."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "dry",
+     "text": "Freight stairs. Why's it always freight stairs?"
+    }
+   ]
+  },
+  "mission.shoebox#o6": {
+   "kind": "evade",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "breathless",
+     "text": "Dark as a landlord's heart, and I still got seen."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.jimmy_brannock",
+     "emotion": "flat",
+     "text": "I can hear your heels, sweetheart."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "Shoes off. Hand on the wall. Count the doors."
+    }
+   ]
+  },
+  "mission.shoebox#o7": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.jimmy_brannock",
+     "emotion": "flat",
+     "text": "All those fifties. That's what you were worth."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.jimmy_brannock",
+     "emotion": "tired",
+     "text": "Should've paid the fifty, sweetheart."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cold",
+     "text": "You wanted to count, Jimmy? Let's count."
+    }
+   ]
+  },
+  "mission.flip#o5b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.carrier_muscle",
+     "emotion": "flat",
+     "text": "Ride's over, furrier."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.carrier_muscle",
+     "emotion": "smug",
+     "text": "Six of us, and he brought a cashmere coat."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.nick_varelas",
+     "emotion": "grim",
+     "text": "Six drivers. I lived through a civil war. I can live through Hector."
+    }
+   ]
+  },
+  "mission.fire_watch#o5": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "Smoke, no fire, no face. That's no good to anybody."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "dry",
+     "text": "The cans came out fine. The man holding them's a smudge."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "Two gas cans and no car. Get his face, Del."
+    }
+   ]
+  },
+  "mission.fire_watch#o8": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "grim",
+     "text": "Lost him. I was right behind the smell of gasoline."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.teddy_arce",
+     "emotion": "tired",
+     "text": "He walked off like a man going for milk."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "cold",
+     "text": "Somebody paid him. He'll walk me right to the wallet."
+    }
+   ]
+  },
+  "mission.fire_watch#o8b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.hired_firebug",
+     "emotion": "flat",
+     "text": "Shouldn't stand so close to a fire, mister."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.stickup_man",
+     "emotion": "jumpy",
+     "text": "He's down! Did we get paid for this one?"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "cold",
+     "text": "There's old people asleep in that building. Get up, Arce."
+    }
+   ]
+  },
+  "mission.fire_watch#o8c": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "winded",
+     "text": "Over the wall and gone. He's done this roof before."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.hired_firebug",
+     "emotion": "winded",
+     "text": "You run like a building inspector!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "focused",
+     "text": "Tar roofs, August heat. He'll slip before I quit."
+    }
+   ]
+  },
+  "mission.exposure#o7b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.plainclothes",
+     "emotion": "cold",
+     "text": "Locker's empty, miss. So's your luck."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.plainclothes",
+     "emotion": "flat",
+     "text": "Tell the lieutenant it's handled."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cold",
+     "text": "Five of them for one roll of film. It must be a good likeness."
+    }
+   ]
+  },
+  "mission.exposure#o8": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.delphine_moore",
+     "emotion": "dry",
+     "text": "A lovely portrait of the maître d'."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.delphine_moore",
+     "emotion": "vexed",
+     "text": "The waiter leaned in. The waiter always leans in."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cool",
+     "text": "Dinner runs three courses. I only need one."
+    }
+   ]
+  },
+  "mission.the_march#o2b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.prentiss_mover",
+     "emotion": "smug",
+     "text": "Parade's canceled, folks. Go home, if you got one."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.odessa_pruitt",
+     "emotion": "fierce",
+     "text": "You get your hands off that man! Teddy? Teddy!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "firm",
+     "text": "They came to break up a walk. On Broadway. With Odessa in it."
+    }
+   ]
+  },
+  "mission.the_ledger#o2b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.plainclothes",
+     "emotion": "flat",
+     "text": "Heavy book. Shame about the owner."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.lisle_driver",
+     "emotion": "cold",
+     "text": "Mr. Lisle will be so relieved."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "grim",
+     "text": "Every name in this city's in that book. It's not leaving with them."
+    }
+   ]
+  },
+  "mission.lease#o2b": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.lonnie_gage",
+     "emotion": "smooth",
+     "text": "Everybody works for somebody, Del. Even now."
+    },
+    {
+     "id": "f2",
+     "speaker": "char.lonnie_gage",
+     "emotion": "smooth",
+     "text": "You could've had a partner, Del. Look at you."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "cold",
+     "text": "That's going to be my door, Lonnie. You're blocking it."
+    }
+   ]
+  },
+  "mission.labor_day#o4": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.plainclothes",
+     "emotion": "flat",
+     "text": "Holiday weekend. Nobody'll miss you till Tuesday."
+    },
+    {
+     "id": "f2",
+     "speaker": "npc.lisle_driver",
+     "emotion": "cold",
+     "text": "The bag, please. No hurry now."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.delphine_moore",
+     "emotion": "focused",
+     "text": "I've crossed this concourse a thousand nights. Once more."
+    }
+   ]
+  },
+  "mission.side_bench_mirror#o2": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.chess_hustler",
+     "emotion": "weary",
+     "text": "You got the lady's hat. The mirror, friend. The mirror."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.chess_hustler",
+     "emotion": "hopeful",
+     "text": "I'll put my rook out there again. She can't resist a rook."
+    }
+   ]
+  },
+  "mission.side_brownout_relief#o4": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.brownout_looter",
+     "emotion": "giddy",
+     "text": "Candles! Who steals candles? Me!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.brownout_crowd",
+     "emotion": "worried",
+     "text": "They're back at the truck! Mrs. Ortiz needs that ice!"
+    }
+   ]
+  },
+  "mission.side_bryant_brawl#o2": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.park_sleeper",
+     "emotion": "proud",
+     "text": "And stay off my bench! Both of you!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.night_reader",
+     "emotion": "dry",
+     "text": "Round two. I've lost my page anyway."
+    }
+   ]
+  },
+  "mission.side_buyers_banquet#o5": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.hotel_bellhop",
+     "emotion": "smug",
+     "text": "Mr. Kallis sends his compliments to the chef."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.eleni_varelas",
+     "emotion": "low",
+     "text": "Quietly, Nick. Between the fish and the speeches."
+    }
+   ]
+  },
+  "mission.side_cart_racket#o3": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.cart_vendor",
+     "emotion": "disappointed",
+     "text": "You lost him? He stops at every cart! He's collecting!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.cart_vendor",
+     "emotion": "urgent",
+     "text": "Short sleeves. Big arms. Working down Eighth. Go, go."
+    }
+   ]
+  },
+  "mission.side_cart_racket#o4": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.stickup_man",
+     "emotion": "rattled",
+     "text": "I said don't get up! Why does everybody get up?"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.cart_vendor",
+     "emotion": "scared",
+     "text": "He's got a friend this time. Watch the friend."
+    }
+   ]
+  },
+  "mission.side_coop_thief#o2": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.stickup_man",
+     "emotion": "winded",
+     "text": "Go home! It's a pigeon! It's one pigeon!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.ignatz_hallisey",
+     "emotion": "urgent",
+     "text": "He's got my birds in a laundry sack! The roofs! Again!"
+    }
+   ]
+  },
+  "mission.side_ev_bike_snatch#o1": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.bike_snatcher",
+     "emotion": "giddy",
+     "text": "Ten speeds! You only got two!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.bike_snatcher",
+     "emotion": "cocky",
+     "text": "You again? Get a bike! Not this one!"
+    }
+   ]
+  },
+  "mission.side_ev_light_fingers#o1": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.pickpocket",
+     "emotion": "smooth",
+     "text": "Excuse me, pardon me, thank you very much."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.shopper",
+     "emotion": "irritated",
+     "text": "Somebody just bumped me. Politely. That's how you know."
+    }
+   ]
+  },
+  "mission.side_ev_light_fingers#o2": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.pickpocket",
+     "emotion": "amused",
+     "text": "You're following me? I'm flattered. Bye now."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.shopper",
+     "emotion": "helpful",
+     "text": "Him. The one apologizing to everybody."
+    }
+   ]
+  },
+  "mission.side_ev_light_fingers#o3": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.pickpocket_partner",
+     "emotion": "giddy",
+     "text": "Nine wallets! And one's yours!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.pickpocket_partner",
+     "emotion": "alarmed",
+     "text": "Him again? Split up! Oh. You already did."
+    }
+   ]
+  },
+  "mission.side_ev_mugging#o2": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.mugger",
+     "emotion": "flat",
+     "text": "See? Now it's two watches."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.mug_victim",
+     "emotion": "pleading",
+     "text": "Please! Somebody! Anybody! You'll do!"
+    }
+   ]
+  },
+  "mission.side_ev_no_radio#o2": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.stickup_man",
+     "emotion": "giddy",
+     "text": "AM and FM, sucker!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.window_neighbor",
+     "emotion": "shouting",
+     "text": "He's back! Third radio this week! It's my brother-in-law's car!"
+    }
+   ]
+  },
+  "mission.side_fight_door#o4": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.holiday_stroller",
+     "emotion": "triumphant",
+     "text": "Champion of the world! Where's my belt?"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.augustus_kitt",
+     "emotion": "dry",
+     "text": "Ease him out. He's had eleven beers and one idea."
+    }
+   ]
+  },
+  "mission.side_fire_escape_gardens#o3": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.anna_moretti",
+     "emotion": "stern",
+     "text": "That's laundry. I asked for tomatoes, you bring me socks."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.anna_moretti",
+     "emotion": "brisk",
+     "text": "Again. Closer. You should smell the basil."
+    }
+   ]
+  },
+  "mission.side_fire_escape_gardens#o4": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.anna_moretti",
+     "emotion": "unimpressed",
+     "text": "This one's a geranium. A geranium is not a garden."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.anna_moretti",
+     "emotion": "brisk",
+     "text": "Look up. Everybody in this city forgets to look up."
+    }
+   ]
+  },
+  "mission.side_high_line#o3": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.rail_buff",
+     "emotion": "heartbroken",
+     "text": "That was the caboose. Only the caboose."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.rail_buff",
+     "emotion": "excited",
+     "text": "Listen. Feel it in the rail. She's coming round again."
+    }
+   ]
+  },
+  "mission.side_lost_tourists#o3": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.cab_fare_tourist",
+     "emotion": "cheerful",
+     "text": "We found it! No, dear, that's New Jersey."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.cab_fare_tourist",
+     "emotion": "sheepish",
+     "text": "Us again. We turned at the wrong hot dog."
+    }
+   ]
+  },
+  "mission.side_numbers_runner#o4": {
+   "kind": "evade",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.plainclothes",
+     "emotion": "bored",
+     "text": "Slips from the barber. How's my number looking?"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.earl_poole",
+     "emotion": "calm",
+     "text": "Walk, don't run. You're a person with a newspaper."
+    }
+   ]
+  },
+  "mission.side_overdue#o2": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.atlas_thief",
+     "emotion": "winded",
+     "text": "Eighty years old! Shame on both of us!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.librarian",
+     "emotion": "mortified",
+     "text": "He's resting by the hydrant. Please hurry. Gently."
+    }
+   ]
+  },
+  "mission.side_passage_shops#o3": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.teddy_arce",
+     "emotion": "disgusted",
+     "text": "Beaten by rats. I'm not telling Ma. I'm not telling anybody."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.teddy_arce",
+     "emotion": "grim",
+     "text": "Same rats. I think that one remembers me."
+    }
+   ]
+  },
+  "mission.side_photo_night_desk#o3": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.beat_cop",
+     "emotion": "flat",
+     "text": "Tape's up, lady. Show's over. Buy a paper."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.ticker_editor",
+     "emotion": "barking",
+     "text": "The other paper's car is on Seventh! Beat 'em!"
+    }
+   ]
+  },
+  "mission.side_pigeon_bands#o3": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.ignatz_hallisey",
+     "emotion": "offended",
+     "text": "That's a sea gull. You brought me a sea gull."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.ignatz_hallisey",
+     "emotion": "coaching",
+     "text": "Left leg! The band's on the left leg! Slowly!"
+    }
+   ]
+  },
+  "mission.side_pigeon_bands#o4": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.ignatz_hallisey",
+     "emotion": "pained",
+     "text": "A tail. She has a face, you know."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.ignatz_hallisey",
+     "emotion": "hopeful",
+     "text": "Peanuts. Unsalted. She has blood pressure."
+    }
+   ]
+  },
+  "mission.side_pigeon_commodore#o3": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.ignatz_hallisey",
+     "emotion": "anguished",
+     "text": "You lost an admiral! In broad daylight!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.ignatz_hallisey",
+     "emotion": "urgent",
+     "text": "Blue bar, white band. He's circling. Eyes up!"
+    }
+   ]
+  },
+  "mission.side_pigeon_commodore#o4": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.ignatz_hallisey",
+     "emotion": "pained",
+     "text": "The band, not the droppings."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.ignatz_hallisey",
+     "emotion": "hushed",
+     "text": "He's landed. Nobody breathe. You're breathing."
+    }
+   ]
+  },
+  "mission.side_platform_dip#o2": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.stickup_man",
+     "emotion": "giddy",
+     "text": "Watch the closing doors, chump!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.subway_rider",
+     "emotion": "pointing",
+     "text": "He's waiting for the express! He's a thief, not a genius!"
+    }
+   ]
+  },
+  "mission.side_purse_snatch#o2": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.stickup_man",
+     "emotion": "winded",
+     "text": "Lady carries bricks in this thing!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.shopper",
+     "emotion": "furious",
+     "text": "My purse! My keys! My whole July!"
+    }
+   ]
+  },
+  "mission.side_rizo_147#o4": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.rizo_147",
+     "emotion": "crushed",
+     "text": "You shot the R. It's got four more letters, man."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.rizo_147",
+     "emotion": "excited",
+     "text": "She's coming back downtown. Whole car. Stand where the light is."
+    }
+   ]
+  },
+  "mission.side_runaway_rack#o2": {
+   "kind": "follow",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.garment_pushboy",
+     "emotion": "horrified",
+     "text": "It's in the river! No, wait. It's in a bus!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.garment_pushboy",
+     "emotion": "shouting",
+     "text": "Forty dresses, no brakes! Get in front of it!"
+    }
+   ]
+  },
+  "mission.side_skip_board#o5": {
+   "kind": "combat",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.park_dealer",
+     "emotion": "winded",
+     "text": "Tell Abend I said Tuesday! I'm good for Tuesday!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.bondsman_rizzo",
+     "emotion": "weary",
+     "text": "Breathing, I said. Him and you both. Go again."
+    }
+   ]
+  },
+  "mission.side_tar_beach#o3": {
+   "kind": "chase",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.stickup_man",
+     "emotion": "giddy",
+     "text": "Got it tuned to the ballgame already!"
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.hotel_bar_regular",
+     "emotion": "outraged",
+     "text": "I can still hear it! He's got it on! Follow the seventh inning!"
+    }
+   ]
+  },
+  "mission.side_three_am_phone#o5": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "npc.office_cleaner",
+     "emotion": "whispering",
+     "text": "(Payphone) No good. I need the dashboard. The dashboard."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "npc.office_cleaner",
+     "emotion": "whispering",
+     "text": "(Payphone) Truck's still there. So is he. Be quick."
+    }
+   ]
+  }
+ },
+ "pools": {
+  "char.teddy_arce": {
+   "fail": {
+    "lost": [
+     {
+      "id": "lost1",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "And that's why they gave the good cases to somebody else."
+     },
+     {
+      "id": "lost2",
+      "speaker": "char.teddy_arce",
+      "emotion": "tired",
+      "text": "Gone. I'd put out a bulletin, but nobody'd answer it."
+     },
+     {
+      "id": "lost3",
+      "speaker": "char.teddy_arce",
+      "emotion": "rueful",
+      "text": "Eight years on the job and I'm chasing taillights."
+     },
+     {
+      "id": "lost4",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "For the record, I had him. Then I didn't."
+     },
+     {
+      "id": "lost5",
+      "speaker": "char.teddy_arce",
+      "emotion": "winded",
+      "text": "Hold on. Knee. Hold on."
+     },
+     {
+      "id": "lost6",
+      "speaker": "char.teddy_arce",
+      "emotion": "wry",
+      "text": "He's in Queens by now. God help him."
+     }
+    ],
+    "spotted": [
+     {
+      "id": "spotted1",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "He made me. I might as well wear the badge."
+     },
+     {
+      "id": "spotted2",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "Subtle, Arce. Like a marching band."
+     },
+     {
+      "id": "spotted3",
+      "speaker": "char.teddy_arce",
+      "emotion": "rueful",
+      "text": "I stood too close. Ma says that's my trouble with everybody."
+     },
+     {
+      "id": "spotted4",
+      "speaker": "char.teddy_arce",
+      "emotion": "wry",
+      "text": "He waved. That's never good."
+     }
+    ],
+    "photo": [
+     {
+      "id": "photo1",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "That's my thumb. That's a nice clear thumb."
+     },
+     {
+      "id": "photo2",
+      "speaker": "char.teddy_arce",
+      "emotion": "rueful",
+      "text": "Bernard's brother is spinning in his darkroom."
+     },
+     {
+      "id": "photo3",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "Lens cap. We'll never speak of it."
+     },
+     {
+      "id": "photo4",
+      "speaker": "char.teddy_arce",
+      "emotion": "tired",
+      "text": "Too late. The picture went home."
+     }
+    ],
+    "late": [
+     {
+      "id": "late1",
+      "speaker": "char.teddy_arce",
+      "emotion": "tired",
+      "text": "Out of time. Story of my thirties."
+     },
+     {
+      "id": "late2",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "Late again. The Department put that in my file, too."
+     },
+     {
+      "id": "late3",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "Clock ran out. It didn't even have to hurry."
+     }
+    ]
+   },
+   "retry": {
+    "any": [
+     {
+      "id": "any1",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "All right. Once more, with the brain on."
+     },
+     {
+      "id": "any2",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "Again. Nobody saw that."
+     },
+     {
+      "id": "any3",
+      "speaker": "char.teddy_arce",
+      "emotion": "wry",
+      "text": "Ma says the third time's the charm. She's never met me."
+     },
+     {
+      "id": "any4",
+      "speaker": "char.teddy_arce",
+      "emotion": "focused",
+      "text": "Okay. Same street, better idea."
+     },
+     {
+      "id": "any5",
+      "speaker": "char.teddy_arce",
+      "emotion": "tired",
+      "text": "I've had worse nights. I've had worse tonight."
+     },
+     {
+      "id": "any6",
+      "speaker": "char.teddy_arce",
+      "emotion": "grim",
+      "text": "Get up, Arce. It's only pride."
+     }
+    ],
+    "combat": [
+     {
+      "id": "combat1",
+      "speaker": "char.teddy_arce",
+      "emotion": "grim",
+      "text": "Hands up. Chin down. Like the Academy, but for real."
+     },
+     {
+      "id": "combat2",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "Same fellas. They'll be tired. I'm always tired."
+     },
+     {
+      "id": "combat3",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "This time I hit first and apologize later."
+     },
+     {
+      "id": "combat4",
+      "speaker": "char.teddy_arce",
+      "emotion": "focused",
+      "text": "Get your back to a wall and make them line up."
+     }
+    ]
+   }
+  },
+  "char.delphine_moore": {
+   "fail": {
+    "lost": [
+     {
+      "id": "lost1",
+      "speaker": "char.delphine_moore",
+      "emotion": "wry",
+      "text": "And there goes my rent, around the corner."
+     },
+     {
+      "id": "lost2",
+      "speaker": "char.delphine_moore",
+      "emotion": "vexed",
+      "text": "Rule thirty-one: never blink. I blinked."
+     },
+     {
+      "id": "lost3",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "Gone. Men are always leaving when I need them."
+     },
+     {
+      "id": "lost4",
+      "speaker": "char.delphine_moore",
+      "emotion": "breathless",
+      "text": "These shoes were made for standing still."
+     },
+     {
+      "id": "lost5",
+      "speaker": "char.delphine_moore",
+      "emotion": "cool",
+      "text": "Fine. I count that as one. I don't count to two."
+     },
+     {
+      "id": "lost6",
+      "speaker": "char.delphine_moore",
+      "emotion": "vexed",
+      "text": "Lost in the crowd. Usually that's my trick."
+     }
+    ],
+    "spotted": [
+     {
+      "id": "spotted1",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "He saw me. Well. People do."
+     },
+     {
+      "id": "spotted2",
+      "speaker": "char.delphine_moore",
+      "emotion": "vexed",
+      "text": "Too close, honey. You know better."
+     },
+     {
+      "id": "spotted3",
+      "speaker": "char.delphine_moore",
+      "emotion": "wry",
+      "text": "Rule three, broken in one step."
+     },
+     {
+      "id": "spotted4",
+      "speaker": "char.delphine_moore",
+      "emotion": "cool",
+      "text": "Smile, turn, walk away. Like that was the plan."
+     }
+    ],
+    "photo": [
+     {
+      "id": "photo1",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "That's a very nice picture of the sidewalk."
+     },
+     {
+      "id": "photo2",
+      "speaker": "char.delphine_moore",
+      "emotion": "vexed",
+      "text": "Out of focus. So was I."
+     },
+     {
+      "id": "photo3",
+      "speaker": "char.delphine_moore",
+      "emotion": "wry",
+      "text": "Eighty-nine cents a roll, and I just shot a lamp post."
+     },
+     {
+      "id": "photo4",
+      "speaker": "char.delphine_moore",
+      "emotion": "cool",
+      "text": "Missed it. The next one costs him double."
+     }
+    ],
+    "late": [
+     {
+      "id": "late1",
+      "speaker": "char.delphine_moore",
+      "emotion": "vexed",
+      "text": "Too late. I hate too late."
+     },
+     {
+      "id": "late2",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "The clock's a man, too. Never waits."
+     },
+     {
+      "id": "late3",
+      "speaker": "char.delphine_moore",
+      "emotion": "cool",
+      "text": "Out of time. Not out of ideas."
+     }
+    ]
+   },
+   "retry": {
+    "any": [
+     {
+      "id": "any1",
+      "speaker": "char.delphine_moore",
+      "emotion": "brisk",
+      "text": "Again. I count everything, including tries."
+     },
+     {
+      "id": "any2",
+      "speaker": "char.delphine_moore",
+      "emotion": "cool",
+      "text": "All right. This time, my way."
+     },
+     {
+      "id": "any3",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "I've had worse dates. Go again."
+     },
+     {
+      "id": "any4",
+      "speaker": "char.delphine_moore",
+      "emotion": "focused",
+      "text": "Slow is smooth. Smooth is gone before they notice."
+     },
+     {
+      "id": "any5",
+      "speaker": "char.delphine_moore",
+      "emotion": "wry",
+      "text": "Rule thirty-two: you're allowed one. That was it."
+     },
+     {
+      "id": "any6",
+      "speaker": "char.delphine_moore",
+      "emotion": "brisk",
+      "text": "Breathe, fix your face, walk back in."
+     }
+    ],
+    "combat": [
+     {
+      "id": "combat1",
+      "speaker": "char.delphine_moore",
+      "emotion": "cold",
+      "text": "Fine. Now I'm not being polite."
+     },
+     {
+      "id": "combat2",
+      "speaker": "char.delphine_moore",
+      "emotion": "focused",
+      "text": "Knees, wrists, noses. In any order."
+     },
+     {
+      "id": "combat3",
+      "speaker": "char.delphine_moore",
+      "emotion": "brisk",
+      "text": "They hit like they tip. Badly."
+     },
+     {
+      "id": "combat4",
+      "speaker": "char.delphine_moore",
+      "emotion": "cold",
+      "text": "I've put bigger men out of a cab."
+     }
+    ]
+   }
+  },
+  "char.nick_varelas": {
+   "fail": {
+    "lost": [
+     {
+      "id": "lost1",
+      "speaker": "char.nick_varelas",
+      "emotion": "bitter",
+      "text": "Gone. Like a check in the mail."
+     },
+     {
+      "id": "lost2",
+      "speaker": "char.nick_varelas",
+      "emotion": "tense",
+      "text": "I sell coats. What am I doing out here?"
+     },
+     {
+      "id": "lost3",
+      "speaker": "char.nick_varelas",
+      "emotion": "rueful",
+      "text": "In Kastoria we say, the fox laughs last. I hear him."
+     },
+     {
+      "id": "lost4",
+      "speaker": "char.nick_varelas",
+      "emotion": "flat",
+      "text": "Write it off. Everything's a write-off this summer."
+     },
+     {
+      "id": "lost5",
+      "speaker": "char.nick_varelas",
+      "emotion": "wry",
+      "text": "I couldn't catch a cold in my own vault."
+     },
+     {
+      "id": "lost6",
+      "speaker": "char.nick_varelas",
+      "emotion": "rattled",
+      "text": "Lost. Think. Where would a sensible person go? Not here."
+     }
+    ],
+    "spotted": [
+     {
+      "id": "spotted1",
+      "speaker": "char.nick_varelas",
+      "emotion": "rueful",
+      "text": "He saw me. It's the coat. It's always the coat."
+     },
+     {
+      "id": "spotted2",
+      "speaker": "char.nick_varelas",
+      "emotion": "tense",
+      "text": "I waved. Why did I wave?"
+     },
+     {
+      "id": "spotted3",
+      "speaker": "char.nick_varelas",
+      "emotion": "flat",
+      "text": "Seen. So much for the quiet partner."
+     }
+    ],
+    "photo": [
+     {
+      "id": "photo1",
+      "speaker": "char.nick_varelas",
+      "emotion": "rueful",
+      "text": "I know furs. I don't know f-stops."
+     },
+     {
+      "id": "photo2",
+      "speaker": "char.nick_varelas",
+      "emotion": "flat",
+      "text": "Blurry. Like the books this year."
+     },
+     {
+      "id": "photo3",
+      "speaker": "char.nick_varelas",
+      "emotion": "dry",
+      "text": "A fine study of my own shoe."
+     }
+    ],
+    "late": [
+     {
+      "id": "late1",
+      "speaker": "char.nick_varelas",
+      "emotion": "bitter",
+      "text": "Late. The bank's words exactly."
+     },
+     {
+      "id": "late2",
+      "speaker": "char.nick_varelas",
+      "emotion": "tense",
+      "text": "Time's up. In Kastoria we say, time was up yesterday."
+     },
+     {
+      "id": "late3",
+      "speaker": "char.nick_varelas",
+      "emotion": "flat",
+      "text": "Too slow. The whole trade's too slow."
+     }
+    ]
+   },
+   "retry": {
+    "any": [
+     {
+      "id": "any1",
+      "speaker": "char.nick_varelas",
+      "emotion": "dry",
+      "text": "Again. In this business you eat the first loss."
+     },
+     {
+      "id": "any2",
+      "speaker": "char.nick_varelas",
+      "emotion": "focused",
+      "text": "Measure twice. Then go."
+     },
+     {
+      "id": "any3",
+      "speaker": "char.nick_varelas",
+      "emotion": "tense",
+      "text": "All right. Nobody tells Eleni about that one."
+     },
+     {
+      "id": "any4",
+      "speaker": "char.nick_varelas",
+      "emotion": "grim",
+      "text": "Twenty-six years in this district. I'm not losing it at a corner."
+     },
+     {
+      "id": "any5",
+      "speaker": "char.nick_varelas",
+      "emotion": "wry",
+      "text": "Second fitting. Everything fits better the second time."
+     },
+     {
+      "id": "any6",
+      "speaker": "char.nick_varelas",
+      "emotion": "flat",
+      "text": "Once more. I already paid for it."
+     }
+    ],
+    "combat": [
+     {
+      "id": "combat1",
+      "speaker": "char.nick_varelas",
+      "emotion": "grim",
+      "text": "I've carried bales heavier than these men."
+     },
+     {
+      "id": "combat2",
+      "speaker": "char.nick_varelas",
+      "emotion": "cold",
+      "text": "You're in my district, gentlemen."
+     },
+     {
+      "id": "combat3",
+      "speaker": "char.nick_varelas",
+      "emotion": "tense",
+      "text": "Hands. Use the hands. They cut fur, they can make a fist."
+     },
+     {
+      "id": "combat4",
+      "speaker": "char.nick_varelas",
+      "emotion": "dry",
+      "text": "This suit was pressed this morning. That's on you."
+     }
+    ]
+   }
+  }
+ },
+ "street": {
+  "down": [
+   {
+    "id": "down1",
+    "speaker": "npc.passerby_witness",
+    "emotion": "alarmed",
+    "text": "Somebody call somebody!"
+   },
+   {
+    "id": "down2",
+    "speaker": "npc.passerby_witness",
+    "emotion": "flat",
+    "text": "Still breathing. I'm late for work."
+   },
+   {
+    "id": "down3",
+    "speaker": "npc.passerby_witness",
+    "emotion": "worried",
+    "text": "Give 'em air! Well, give 'em what we got!"
+   },
+   {
+    "id": "down4",
+    "speaker": "npc.passerby_witness",
+    "emotion": "dry",
+    "text": "Don't touch anything. Especially not the wallet."
+   },
+   {
+    "id": "down5",
+    "speaker": "npc.passerby_witness",
+    "emotion": "scared",
+    "text": "I didn't see anything. I didn't see any of it."
+   },
+   {
+    "id": "down6",
+    "speaker": "npc.passerby_witness",
+    "emotion": "helpful",
+    "text": "Hospital's on First Avenue. Everything's always on the other side of town."
+   },
+   {
+    "id": "down7",
+    "speaker": "npc.passerby_witness",
+    "emotion": "weary",
+    "text": "Second one on this block since lunch."
+   },
+   {
+    "id": "down8",
+    "speaker": "npc.passerby_witness",
+    "emotion": "concerned",
+    "text": "Honey? Can you hear me? What's your insurance?"
+   }
+  ],
+  "arrested": [
+   {
+    "id": "arrested1",
+    "speaker": "npc.beat_cop",
+    "emotion": "bored",
+    "text": "Watch your head. Everybody forgets the head."
+   },
+   {
+    "id": "arrested2",
+    "speaker": "npc.beat_cop",
+    "emotion": "flat",
+    "text": "You have the right to remain silent. I'd love that."
+   },
+   {
+    "id": "arrested3",
+    "speaker": "npc.beat_cop",
+    "emotion": "dry",
+    "text": "Congratulations. You got the last bed in the place."
+   },
+   {
+    "id": "arrested4",
+    "speaker": "npc.beat_cop",
+    "emotion": "weary",
+    "text": "You run, I run, we both end up at the same desk."
+   },
+   {
+    "id": "arrested5",
+    "speaker": "npc.beat_cop",
+    "emotion": "amused",
+    "text": "Smile for the sergeant. He never gets company."
+   },
+   {
+    "id": "arrested6",
+    "speaker": "npc.beat_cop",
+    "emotion": "flat",
+    "text": "Hands behind you. Other behind."
+   },
+   {
+    "id": "arrested7",
+    "speaker": "npc.beat_cop",
+    "emotion": "bored",
+    "text": "Tell it to the desk. The desk loves a story."
+   },
+   {
+    "id": "arrested8",
+    "speaker": "npc.beat_cop",
+    "emotion": "dry",
+    "text": "Forty minutes till my shift ends. You couldn't wait?"
+   }
+  ]
+ }
+}

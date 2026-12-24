@@ -22,7 +22,8 @@
       "lawful": true,
       "traversalMobile": "One context button (climb/vault/tackle), auto-aligned. No precise timing. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.chase_bystander",
-      "note": "He rides a stolen delivery bicycle on the sidewalk; cutting across a corner or a stoop gains ground. A tackle spills him and the bag."
+      "note": "He rides a stolen delivery bicycle on the sidewalk; cutting across a corner or a stoop gains ground. A tackle spills him and the bag.",
+      "place": "here"
     },
     {
       "id": "o2",

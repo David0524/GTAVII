@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-29",
       "1974-07-29"
+    ],
+    "missionsDone": [
+      "mission.cold_storage"
     ]
   },
   "start": {
@@ -36,13 +39,14 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Power's off upstairs. Lobby's an oven.",
+      "text": "Talk to Mrs. Pruitt in the dark lobby",
       "script": "dlg.m19_heat",
       "onComplete": {
         "setFlags": [
           "flag.corwin_power_cut"
         ]
-      }
+      },
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
@@ -52,10 +56,17 @@
       "requireNoHeat": true
     },
     {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Make Gus turn the power back on",
+      "script": "dlg.m19_gus",
+      "marker": "interior.corwin_basement"
+    },
+    {
       "id": "o2b",
       "type": "enter_interior",
       "marker": "interior.corwin_elevator_shaft",
-      "text": "Climb the Corwin's dead elevator shaft",
+      "text": "Climb the shaft to the machine room",
       "traversal": [
         {
           "move": "ladder",
@@ -88,23 +99,19 @@
       "requireNoHeat": true
     },
     {
-      "id": "o3",
-      "type": "dialogue",
-      "text": "Who told Gus to throw the switch?",
-      "script": "dlg.m19_gus"
-    },
-    {
       "id": "o4",
       "type": "enter_interior",
-      "text": "Up to eleven. Mr. Hollis.",
+      "text": "Check on Mr. Hollis, 11th floor",
       "marker": "interior.corwin_floor11",
       "requireNoHeat": true
     },
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Room 1112",
-      "script": "dlg.m19_hollis"
+      "text": "Open the door of room 1112",
+      "script": "dlg.m19_hollis",
+      "place": "interior.corwin_floor11",
+      "room": "room_1112"
     },
     {
       "id": "o6",
@@ -116,8 +123,9 @@
     {
       "id": "o7",
       "type": "dialogue",
-      "text": "The lobby holds a wake",
-      "script": "dlg.m19_wake"
+      "text": "Join the wake in the lobby",
+      "script": "dlg.m19_wake",
+      "place": "interior.corwin_lobby"
     }
   ],
   "fail": [
