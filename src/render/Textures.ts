@@ -13,7 +13,7 @@ import * as THREE from 'three/webgpu';
 
 import { tierOrder, type QualityName, type TextureKind } from './textureTiers';
 import { queueFine } from './fineTextures';
-export { startFineTextures, fineSettled, fineStats, onNearFine } from './fineTextures';
+export { startFineTextures, fineSettled, fineStats, onNearFine, setFineHidden } from './fineTextures';
 export { TIER_FOR_QUALITY, pickTier, tierOrder, gpuBytes, type QualityName, type TextureKind } from './textureTiers';
 
 type KTX2LoaderT = import('three/examples/jsm/loaders/KTX2Loader.js').KTX2Loader;

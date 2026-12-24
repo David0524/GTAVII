@@ -1,7 +1,7 @@
 /**
  * The second half of a texture's download (tools/load/first.ts cuts the first): Textures.ts shows a texture from its small
  * first file and hands it over here; the full file is fetched later, at low network priority, and takes
- * its place in the same texture object, one upload step a frame. The first file is the full file's own small mip levels, so a
+ * its place in the same texture object, one upload step a frame (more behind the card). The first file is the full file's own small mip levels, so a
  * surface far enough away to sample those does not change at all when the full one arrives.
  * Nothing is fetched before startFineTextures() (the menu is up: from then on the network is free).
  * A file that fails (a dropped connection) is asked for again, quietly: after 2 s, doubling to a minute, or at once when the
@@ -34,15 +34,18 @@ let nextFrame: (cb: () => void) => void = (cb) => (typeof requestAnimationFrame 
 let retryMs = 2000;
 /** upload steps leave here one a frame, a job's in a row */
 const ready: { steps: (() => void)[]; next: number; url: string; near: boolean }[] = []; let ticking = false;
+/** while this says so (the card covers the picture) up to HIDDEN_STEPS go up a frame */
+let hidden: () => boolean = () => false; const HIDDEN_STEPS = 6;
+export function setFineHidden(f: () => boolean) { hidden = f; }
 const tick = () => {
-  const j = ready[0];
-  if (j) {
-    const t = performance.now();
-    try { j.steps[j.next++]?.(); if (j.next >= j.steps.length) { ready.shift(); fineStats.done++; } } catch (e) { ready.shift(); fineStats.broken++; console.warn(`[textures] ${j.url}`, e); }
-    if (ready[0] !== j && j.near && !--fineStats.nearLeft) nearDone.splice(0).forEach((f) => f());
-    const ms = performance.now() - t; if (ms > fineStats.stepMs) { fineStats.stepMs = ms; fineStats.slowest = `${j.url} #${j.next}`; }
-  }
+  for (let n = hidden() ? HIDDEN_STEPS : 1; n > 0 && ready.length; n--) step();
   if (ready.length) nextFrame(tick); else { ticking = false; settle(); }
+};
+const step = () => {
+  const j = ready[0], t = performance.now();
+  try { j.steps[j.next++]?.(); if (j.next >= j.steps.length) { ready.shift(); fineStats.done++; } } catch (e) { ready.shift(); fineStats.broken++; console.warn(`[textures] ${j.url}`, e); }
+  if (ready[0] !== j && j.near && !--fineStats.nearLeft) nearDone.splice(0).forEach((f) => f());
+  const ms = performance.now() - t; if (ms > fineStats.stepMs) { fineStats.stepMs = ms; fineStats.slowest = `${j.url} #${j.next}`; }
 };
 const nearDone: (() => void)[] = [];
 /** called once, when everything near the start has its full size */
@@ -70,4 +73,4 @@ export function startFineTextures() { if (typeof location !== 'undefined' && /[?
 /** Every full texture asked for so far is in place (screenshots, tests). */
 export function fineSettled(): Promise<void> { return new Promise((r) => { waiting.push(r); settle(); }); }
 /** tests */
-export function resetFine(frame?: typeof nextFrame, retry = 2000) { if (timer) clearTimeout(timer); timer = null; queue = []; active = 0; started = false; waiting = []; ready.length = 0; ticking = false; retryMs = retry; Object.assign(fineStats, { queued: 0, nearLeft: 0, done: 0, retried: 0, broken: 0, stepMs: 0, slowest: '' }); if (frame) nextFrame = frame; }
+export function resetFine(frame?: typeof nextFrame, retry = 2000) { if (timer) clearTimeout(timer); timer = null; queue = []; active = 0; started = false; waiting = []; ready.length = 0; ticking = false; hidden = () => false; retryMs = retry; Object.assign(fineStats, { queued: 0, nearLeft: 0, done: 0, retried: 0, broken: 0, stepMs: 0, slowest: '' }); if (frame) nextFrame = frame; }

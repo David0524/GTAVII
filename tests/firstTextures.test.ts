@@ -8,7 +8,7 @@ import { read, write } from 'ktx-parse';
 import { firstLevels } from '../tools/load/first';
 import * as THREE from 'three/webgpu';
 import { assembleArray, emptyArray, putLayer } from '../src/render/MaterialLibrary';
-import { queueFine, startFineTextures, fineSettled, resetFine, fineStats, onNearFine } from '../src/render/fineTextures';
+import { queueFine, startFineTextures, fineSettled, resetFine, fineStats, onNearFine, setFineHidden } from '../src/render/fineTextures';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), dir = path.join(ROOT, 'public/basis');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -81,4 +81,9 @@ test('full files come nearest first, and the near ones say when they are all in'
 test('near files come six at a time', async () => {
   const { r, job } = rig(); for (let k = 0; k < 9; k++) job(`near${k}`, 5); job('far', 40); startFineTextures(); await fineSettled();
   assert.equal(r.mostLoading, 6); assert.equal(r.order.at(-1), 'far'); assert.equal(r.up.length, 10);
+});
+test('behind the card several steps go up a frame, in view one again', async () => {
+  const { r, job } = rig(); let card = true; setFineHidden(() => card); onNearFine(() => { card = false; });
+  job('near', 5, { steps: 12 }); startFineTextures(); await fineSettled(); assert.equal(r.most, 6); assert.ok(r.frames <= 4);
+  r.most = 0; job('far', 40, { steps: 5 }); await fineSettled(); assert.equal(r.most, 1);
 });

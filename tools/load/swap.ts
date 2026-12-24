@@ -1,14 +1,14 @@
 /**
  * What the full textures' arrival costs and where they are seen, at the new game's start: pipelines, programs and texture memory
  * before and after, the longest upload step, and each building material's nearest distance to the player.
- *   npx tsx tools/load/swap.ts --dist=dist [--backend=webgl|webgpu] [--quality=high] [--shots=dir]
+ *   npx tsx tools/load/swap.ts --dist=dist [--backend=webgl|webgpu] [--quality=high] [--shots=dir] [--drop --mbit=25]
  */
 import { chromium } from 'playwright';
 import path from 'node:path'; import fs from 'node:fs';
 import { startServer } from './server';
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const GPU = arg('backend', 'webgl') === 'webgpu', SH = arg('shots', '');
-const srv = await startServer(path.resolve(arg('dist', 'dist')), { mbit: 0, rttMs: 0 });
+const srv = await startServer(path.resolve(arg('dist', 'dist')), { mbit: +arg('mbit', '0'), rttMs: 0 });
 const b = await chromium.launch({ args: [`--ignore-certificate-errors-spki-list=${srv.spki}`, ...(GPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])] });
 const page = await b.newPage({ viewport: { width: SH ? 640 : 256, height: SH ? 360 : 144 } }); page.setDefaultTimeout(280_000);
 await page.addInitScript('globalThis.__name = (f) => f;'); if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
@@ -35,6 +35,9 @@ const dist = await page.evaluate(() => { const T = (window as any).__T74, out: R
 console.log('nearest m', JSON.stringify(dist)); say('stream opened'); open();
 // the uploads go one a frame, and a software frame of the street takes 5 to 10 s: look at the sky meanwhile
 const look = (pitch: number) => page.evaluate((p) => (window as any).__T74.fly.set(-1.7, 1.75, -16.5, (-5 * Math.PI) / 180, p), pitch); await look(1.5);
+if (process.argv.includes('--drop')) { // the connection is lost for 10 s in the middle of the stream
+  await page.waitForTimeout(1500); srv.setDown(true); const cut = srv.hits.filter((h) => !h.done).length; await page.waitForTimeout(10_000); srv.setDown(false); say(`connection back; ${cut} files were cut off`);
+}
 for (let k = 0, last = -1, still = 0; still < 20; k++) {
   const f = await page.evaluate(() => (window as any).__T74.fineTextures); if (f.queued > 0 && f.done + f.broken >= f.queued) break;
   if (/finetex=0/.test(arg('qs', '')) && k > 10) break; // the control: same waits and looks, no full textures

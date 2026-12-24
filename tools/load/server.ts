@@ -17,7 +17,7 @@ const TYPES: Record<string, string> = { html: 'text/html', js: 'application/java
 const COMPRESS = /^(text\/|application\/(json|javascript|manifest\+json|wasm|octet-stream)|image\/svg|model\/)/;
 
 export async function startServer(dist0: string, o: { mbit: number; rttMs: number }) {
-  let dist = dist0;
+  let dist = dist0, down = false; const sessions = new Set<http2.ServerHttp2Session>();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loadcert-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', `${tmp}/k`, '-out', `${tmp}/c`, '-days', '2', '-subj', '/CN=localhost'], { stdio: 'ignore' });
   const cacheDir = path.join(os.tmpdir(), 'loadbr'); fs.mkdirSync(cacheDir, { recursive: true });
@@ -41,7 +41,7 @@ export async function startServer(dist0: string, o: { mbit: number; rttMs: numbe
     timer = setTimeout(pump, Math.max(1, linkFree - now));
   };
   const srv = http2.createSecureServer({ key: fs.readFileSync(`${tmp}/k`), cert: fs.readFileSync(`${tmp}/c`), settings: { initialWindowSize: 6 << 20, maxConcurrentStreams: 100 } });
-  srv.on('session', (s) => { try { s.setLocalWindowSize(16 << 20); } catch { /* */ } });
+  srv.on('session', (s) => { if (down) { s.destroy(); return; } sessions.add(s); s.on('close', () => sessions.delete(s)); s.on('error', () => undefined); try { s.setLocalWindowSize(16 << 20); } catch { /* */ } });
   srv.on('stream', (st: http2.ServerHttp2Stream, h: http2.IncomingHttpHeaders) => {
     st.on('error', () => undefined);
     const p = decodeURIComponent(String(h[':path']).split('?')[0]), rel = p === '/' ? '/index.html' : p, file = path.join(dist, path.normalize(rel));
@@ -71,5 +71,5 @@ export async function startServer(dist0: string, o: { mbit: number; rttMs: numbe
   // the browser trusts exactly this key: with a blanket --ignore-certificate-errors Chromium keeps nothing in its HTTP cache,
   // and files fetched twice would be counted twice
   const spki = crypto.createHash('sha256').update(new crypto.X509Certificate(fs.readFileSync(`${tmp}/c`)).publicKey.export({ type: 'spki', format: 'der' })).digest('base64');
-  return { hits, /** a new build goes live at the same address */ setDist: (d: string) => { dist = d; }, spki, url: `https://localhost:${port}/`, stop: () => { srv.close(); fs.rmSync(tmp, { recursive: true, force: true }); } };
+  return { hits, /** the connection drops (every open one, and new ones) until called with false */ setDown: (v: boolean) => { down = v; if (v) for (const x of sessions) x.destroy(); }, /** a new build goes live at the same address */ setDist: (d: string) => { dist = d; }, spki, url: `https://localhost:${port}/`, stop: () => { srv.close(); fs.rmSync(tmp, { recursive: true, force: true }); } };
 }
