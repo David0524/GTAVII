@@ -134,7 +134,7 @@ export function validateCutscene(c: Cutscene): string[] {
       keysOf(ks).forEach((k, j) => { if (![k.t, k.x, k.z, k.heading].every(Number.isFinite)) errs.push(`${p}.actors.${a}[${j}]`); });
       if (isTrack(ks)) {
         const q = `${p}.actors.${a}`;
-        for (const k of Object.keys(ks)) if (k !== 'keys' && k !== 'blinks' && !(TRACKS as readonly string[]).includes(k)) errs.push(`${q}.${k}: unknown track`);
+        for (const k of Object.keys(ks)) if (k !== 'keys' && k !== 'blinks' && k !== 'stare' && !(TRACKS as readonly string[]).includes(k)) errs.push(`${q}.${k}: unknown track`);
         const inShot = (k: { t: number }, lane: string, j: number) => { if (!(k.t >= 0 && k.t <= s.durationSec + 1e-6)) errs.push(`${q}.${lane}[${j}].t outside the shot`); };
         const target = (at: unknown, lane: string, j: number) => {
           if (at && typeof at === 'object' && !Array.isArray(at) && 'actor' in at) { const o = (at as { actor: string }).actor; if (c.cast && !(o in c.cast)) errs.push(`${q}.${lane}[${j}] targets ${o}, not in cast`); if (o === a) errs.push(`${q}.${lane}[${j}] targets itself`); }

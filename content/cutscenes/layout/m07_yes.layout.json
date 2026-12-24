@@ -154,7 +154,8 @@
        ],
        "blend": 0
       }
-     ]
+     ],
+     "stare": true
     },
     "teddy": {
      "keys": [
@@ -278,7 +279,8 @@
        "w": 0.35,
        "blend": 0
       }
-     ]
+     ],
+     "stare": true
     },
     "teddy": {
      "keys": [
@@ -378,7 +380,8 @@
        ],
        "blend": 0
       }
-     ]
+     ],
+     "stare": true
     },
     "teddy": {
      "keys": [
@@ -479,7 +482,8 @@
        ],
        "blend": 0
       }
-     ]
+     ],
+     "stare": true
     },
     "teddy": {
      "keys": [
@@ -739,7 +743,8 @@
        "at": null,
        "blend": 0.5
       }
-     ]
+     ],
+     "stare": true
     }
    }
   },
@@ -810,7 +815,8 @@
        ],
        "blend": 0
       }
-     ]
+     ],
+     "stare": true
     },
     "teddy": {
      "keys": [
@@ -917,7 +923,8 @@
        },
        "blend": 0.4
       }
-     ]
+     ],
+     "stare": true
     },
     "teddy": {
      "keys": [
@@ -1021,7 +1028,8 @@
        ],
        "blend": 0
       }
-     ]
+     ],
+     "stare": true
     },
     "teddy": {
      "keys": [

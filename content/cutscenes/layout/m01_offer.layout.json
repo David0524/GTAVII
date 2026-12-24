@@ -145,7 +145,8 @@
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "stare": true
     }
    },
    "cards": [
@@ -268,7 +269,8 @@
        "w": 0.3,
        "blend": 0.6
       }
-     ]
+     ],
+     "stare": true
     }
    }
   },
@@ -372,7 +374,8 @@
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "stare": true
     }
    }
   },
@@ -467,7 +470,8 @@
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "stare": true
     }
    }
   },
@@ -570,7 +574,8 @@
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "stare": true
     }
    }
   },
@@ -681,7 +686,8 @@
        "w": 0.3,
        "blend": 0.4
       }
-     ]
+     ],
+     "stare": true
     }
    }
   },
@@ -790,7 +796,8 @@
        "w": 0.4,
        "blend": 0.3
       }
-     ]
+     ],
+     "stare": true
     }
    }
   },
@@ -915,7 +922,8 @@
        "at": null,
        "blend": 0.4
       }
-     ]
+     ],
+     "stare": true
     }
    }
   },
@@ -1057,7 +1065,8 @@
        "blend": 0.4
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "stare": true
     }
    }
   }

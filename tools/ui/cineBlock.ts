@@ -1055,6 +1055,8 @@ if (!id || !SCENES[id]) { console.error(`usage: cineBlock.ts <${Object.keys(SCEN
  * Rooms that interiors moved whole after the scene was blocked: the blocking keeps the old numbers and the finished layout is
  * turned with the room. `from` a point of the old room, `to` the same point now, `turn` the room's turn (x' = c x - s z).
  */
+/** Who holds the other's eye without a break (src/cinematics/gaze.ts): a man leaning on somebody. Everyone else looks away now and then. */
+const STARES: Record<string, string[]> = { m01_opening: ['mayhew'], m01_offer: ['mayhew'], m07_yes: ['mayhew'] };
 const MOVED: Record<string, { from: V3; to: V3; turn: number }> = {
   m07_yes: { from: [-856.45, 0, -648.0], to: [-856.39, 0.02, -648.17], turn: 0 }, // the Shamrock Rail's new bar: his stool is the slot carl_mayhew
   m31_the_vote: { from: [-842.55, 0, -1135.05], to: [-708.75, 1.88, -1165.04], turn: Math.PI }, // the beauty shop, to 221 W 37th (north side)
@@ -1082,6 +1084,7 @@ const body = MOVED[id] ? moveScene(SCENES[id](), MOVED[id]) : SCENES[id]();
   for (const [sid, sh] of Object.entries((body as { shots: Record<string, { durationSec?: number; actors?: Record<string, { keys?: Key[] }> }> }).shots)) {
     const dur = sh.durationSec ?? script.shots.find((q) => q.id === sid)?.durationSec ?? 5;
     for (const a of Object.values(sh.actors ?? {})) if (a.keys) a.keys = faceThePath(a.keys, dur);
+    for (const who of STARES[id] ?? []) { const a = sh.actors?.[who] as { stare?: boolean } | undefined; if (a) a.stare = true; }
   }
   // a hand let go of at the cut, unless the next shot keys it itself; held on for a touch the wide still shows
   type IK = { t: number; chain: string; at: unknown; blend?: number };

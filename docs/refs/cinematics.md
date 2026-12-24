@@ -46,7 +46,7 @@ Still missing: freely licensed modern footage of two people talking at a table, 
 - 6.1 s average shot, 5 s median: inside the 1970s range. M2's crullers scene (4.3 s) and M17 (4.4 s) are the quick ones; both are arguments. M32's average is high because it opens on the long crane.
 - **Lenses are too long.** 46 of 159 shots are on 85 mm, against 32 on 40 mm. Our closes flatten the room and read as portraits. *Change:* closes to 50 to 65 mm from nearer, except one per scene.
 - **Focus is too shallow.** 123 of 159 shots are at f/2.8. The engine draws no focus blur yet, so nobody sees it today, but it would on the day it does. *Change:* f/4 as the default.
-- **Everyone stares.** Looks are locked on the other person from the first frame to the last. *Change:* rules 1 and 2 above.
+- **Everyone stares.** Looks are locked on the other person from the first frame to the last. *Done:* rules 1 and 2 above, src/cinematics/gaze.ts; Mayhew alone still stares (M1, M7).
 - **Hands are still** in most lines. *Change:* section 4.
 
 ## 4. Gestures the scenes need first (for the movement stream)
