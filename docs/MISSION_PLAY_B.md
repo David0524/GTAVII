@@ -42,6 +42,6 @@ On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes ar
 3. o6: in the framed picture Ricky is behind Delphine.
 4. Police radio: "Central, we lost contact. a male, on foot." about Delphine (src/ui/hud/radio.ts:22 says it whenever there is no description).
 5. The labels of the witnesses' payphones lie over each other, and a red square stays at the picture's lower edge all through the talks.
-6. o2 to o3: "Brannock comes at eleven", and he was there at once, soon after ten. Settled in the words by narrative (02c58ec5e), and so is Rita's count of the photos.
+6. o2 to o3: "Brannock comes at eleven", and he was there at once, soon after ten. Now the step o2w waits for eleven and Earl says "never before eleven" (narrative d2e3b536c); not yet seen in play.
 The search itself was the bot's doing: it ran into people on the way (reckless, then assault).
 Branches of a choice: none in M13. A failure with Retry: not done yet.
