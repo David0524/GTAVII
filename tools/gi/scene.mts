@@ -15,7 +15,7 @@ import { buildHeroBuilding, type BayEntry } from '../../src/world/exteriors/faca
 import { heroBaseY } from '../../src/world/heroBase';
 import { sliceBays } from '../../src/interiors/slice';
 import { EXT_MATS } from '../../src/world/exteriors/materials';
-import { PROP_BUILDERS, SLICE_SUBWAYS, setSubwayCut } from '../../src/world/exteriors/props';
+import { PROP_BUILDERS, SLICE_SUBWAYS, setSubwayCut, stairClearance } from '../../src/world/exteriors/props';
 import { speciesByKind } from '../../src/vegetation/gen/species';
 import { Lawns } from '../../src/vegetation/Lawn';
 import { hedgePlan } from '../../src/vegetation/Shrubs';
@@ -173,7 +173,7 @@ export async function buildScene(region: [number, number, number, number], conte
   const lawnAt = (x: number, z: number) => lawns.some((l) => { const i = Math.floor(x - l.minX), j = Math.floor(z - l.minZ); return i >= 0 && j >= 0 && i < l.w && j < l.h && l.mask[j * l.w + i] > 127; });
   let bushes = 0;
   for (const h of hedgePlan((parks as unknown as { rails: number[][] }).rails, lawnAt, trees.map(([x, z]) => [x, z]))) {
-    if (h.v !== 3) continue; bushes++;
+    if (h.v !== 3 || stairClearance(h.x, h.z) < 2) continue; bushes++; // (one stood at the top of the 23rd St subway stairs)
     const c = Math.cos(h.yaw), s = Math.sin(h.yaw), hx = h.sx * 0.42, hz = h.sz * 0.42, H = h.sy * 0.9, V = [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => [0, H].map((y) => [h.x + a * hx * c + b * hz * s, h.y + y, h.z - a * hx * s + b * hz * c])), Q = [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6], [6, 7, 1, 0], [1, 7, 5, 3]];
     acc.add(new Float32Array(V.flat()), new Uint32Array(Q.flatMap(([a, b, d, e]) => [a, b, d, a, d, e])), 0, 0, 0, () => [0.06, 0.09, 0.035], TWO_SIDED);
   }
