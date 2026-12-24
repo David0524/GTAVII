@@ -87,7 +87,7 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
   const b = cutMesh(c.m, rects); b.removed.push(...c.removed);
   mesh.buildings = b.m;
   const outlines = mine.flatMap((q) => (q.polys ?? []).map((p) => p.ring.map((v, i) => v - (i % 2 ? oz : ox))));
-  mesh.props = cutNear(cutMesh(mesh.props, detailRects).m, outlines, 1.2); // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
+  mesh.props = cutNear(cutMesh(mesh.props, detailRects).m, outlines, 1.6); // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
   mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched
   mesh.spill = cutMesh(mesh.spill, rects).m;
   mesh.marquee = cutMesh(mesh.marquee, rects).m;
