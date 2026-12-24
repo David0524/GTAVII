@@ -37,7 +37,7 @@ Every camera stands on a sidewalk, a crossing, a path or a roof with a way up, i
 
 | View | Where (x, z), time | Waits for |
 |---|---|---|
-| Flatiron prow at golden hour | -28.8, -60, 18:45 to 19:30 (`gold1845`, `gold1910`, `gold1930`): the evening sun is on its Fifth Avenue side. From 8, -62 at 19:20 it is all shade. At 18:20 the sunlit stone was still pale: sun color is with the look critic | 1, 7 |
+| Flatiron prow at golden hour | -31, -92, 17:45 (`goldfar`): the whole building, sun almost down to the shops, Fifth's west sidewalk with people: survey/madison_flatiron_1745.jpg. Closer and later (`gold1845`) it is half shade and half sky | oversight's look; 7 |
 | 23rd St shops at night with neon | -90, -41.8, 21:50 | 5 (the pawnshop is the nearest window) |
 | Wet street after rain | -22, -33, 18:00 rain | the wet street is in integration's build; not judged by exteriors yet |
 | Under the plane trees at noon | 62, -92, 12:00 | 1; the lawn and bark are new in integration's build, not judged yet |
