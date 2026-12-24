@@ -53,7 +53,7 @@ export function talkShot(ray: Ray, s: Talker, l: Talker, side: 1 | -1, crowd: re
 }
 
 /** seconds a shot stands before the next cut; how long the camera is the player's own after he has moved it */
-export const HOLD = 1.2, OWN = 3;
+export const HOLD = 0.6, OWN = 3;
 /**
  * The cutting of a talk, line by line: a shot for each change of speaker, held at least HOLD, on the same side of the two all along. It gives the camera back
  * when the player looks round or walks off, and when a face can't be shown. `with`: whom the last shot was over, so that the sides stay.
