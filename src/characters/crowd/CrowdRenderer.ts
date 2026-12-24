@@ -364,7 +364,7 @@ export class CrowdRenderer {
     return this.pool && ids.some((i) => this.poolIdx.has(i)) ? this.farthestCopy(a, ids, k0) : ids[k0];
   }
 
-  /** ?crowdbake=1: the baked people, one per general template; null until pool.json is in */
+  /** the baked people (?crowdbake=0: none), one per general template; null until pool.json is in */
   private pool: BakedPool | null = null;
   private poolWait = false;
   private poolIdx = new Map<number, number>();

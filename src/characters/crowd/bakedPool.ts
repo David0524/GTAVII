@@ -12,8 +12,8 @@ import { CROWD_INDEX } from './bake';
 export interface BakedPerson { i: number; seed: number; archetype: string; headId: string | null; verts: number; tris: number; sex: number; age: number; /** which of the shared shadow bodies stands for them, and their height (tools/crowd/bake/shadow.ts) */ sh?: number; H?: number }
 export interface ShadowBody { verts: number; tris: number; H: number }
 export interface BakedMesh { pos: Float32Array; nrm: Float32Array; uv: Float32Array; ji: Float32Array; jw: Float32Array; cut: Float32Array; /** 1: something in the hands */ held?: Uint8Array; idx: Uint16Array }
-/** ?crowdbake=1 until the last checks are through */
-export const CROWD_BAKE = typeof location !== 'undefined' && /[?&]crowdbake=1/.test(location.search);
+/** on for every tier but Low; ?crowdbake=0: the old bodies */
+export const CROWD_BAKE = !(typeof location !== 'undefined' && /[?&]crowdbake=0/.test(location.search));
 
 /** <i>.bin: position f32x3, normal i8x4 (w: 1 hair hull, 2 held in the hands), uv u16x2, bones u8x4, weights u8x4, then u16 indices */
 export function packMesh(m: { pos: Float32Array; nrm: Float32Array; uv: Float32Array; ji: ArrayLike<number>; jw: Float32Array; cut: Float32Array; held?: ArrayLike<number>; idx: ArrayLike<number> }): Uint8Array {

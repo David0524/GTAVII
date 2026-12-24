@@ -305,3 +305,20 @@ The single frames of 821 to 873 draws are not the crowd: the old shadows show th
 ## Third bake: straight trousers (2026-12-23, characters 792250e2e)
 
 329 baked, **175 kept** (73 women, 64 people of 50 or older; the first 44: 22 women, 20 of 50 or older). Hem width median 0.175 m, widest 0.226 (were 0.245 and 0.30). New ones left out: six women who could be taken for girls from behind, one bald fringe, one face of another colour than the arms. `public/characters/crowd/` holds the first 53 (what Ultra uses; High 44, Medium 30) and the six shadow bodies: 6.4 MB. The rest waits for the bake with the closer tops, so the repository does not carry them twice.
+
+## Switched on (2026-12-24)
+
+The baked people are the default on every tier but Low; `?crowdbake=0` gives the old bodies. Checked with 3cd80cd5e plus the switch, same frozen moment, camera 1 / 2:
+
+| | scene draws | scene triangles (M) | mid-body triangles (k) |
+|---|---|---|---|
+| Ultra 14:00 | 719 / 560 -> 698 / 540 | 5.63 / 4.42 -> 5.23 / 4.26 | 416 / 187 -> 358 / 161 |
+| High 22:00 | 626 / 503 -> 604 / 481 | 4.13 / 3.30 -> 3.85 / 3.16 | 283 / 141 -> 243 / 122 |
+
+WebGPU held to 16 inter-stage values: 0 errors, 0 failed pipelines, both cameras drawn. The doubled triangle count of the first Ultra run was the periodic frame (1377 draws, 11.3 M, one in seven, with the OLD bodies).
+
+Simple shadow bodies against full ones at 17:15: no visible difference, 3.86 / 3.01 -> 3.65 / 2.91 M triangles. Both cameras stood in building shade at that hour, so this says little about people in direct sun; to be repeated at midday.
+
+Found in the scene, missed on the sheets: a woman (108) whose blouse and skirt cut through each other, in the full-detail model too. All 175 measured for it: 108, 343 and 432 are out (172 left), 220 took her place in the game's files. For characters: blouse over skirt, seeds 4065002811, 2722071171, 3946070243.
+
+Not checked yet: Medium and Low with the switch on, a real graphics card, hitches on real hardware.
