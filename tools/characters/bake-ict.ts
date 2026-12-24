@@ -54,7 +54,7 @@ const P = Float32Array.from(neutral);
 //   fold: skin drawn over the inner corner (epicanthic fold)
 //   bridge: the nasal bridge and radix set back; midface: nose and the centre of the face flatter; cheek: zygomas wider
 if (spec.sculpt) {
-  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number; neck?: number };
+  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number; neck?: number; old?: number };
   const ctr = (a: number, b: number) => { const c = [0, 0, 0]; for (let k = a; k < b; k++) for (let i = 0; i < 3; i++) c[i] += P[k * 3 + i] / (b - a); return c; };
   const EL = ctr(parts.eyeL[0], parts.irisL[0]), ER = ctr(parts.eyeR[0], parts.irisR[0]);
   const mx = (EL[0] + ER[0]) / 2, ey = (EL[1] + ER[1]) / 2, ez = (EL[2] + ER[2]) / 2;
@@ -102,6 +102,21 @@ if (spec.sculpt) {
         dz -= 0.0016 * sc.naso * g(dl, 0.0025) * fr; dz += 0.001 * sc.naso * g(dl - 0.005, 0.004) * (side > 0 ? 1 : 0) * fr;
       }
       if (sc.undereye) { const lat2 = Math.abs(x - mx) - Math.abs(EL[0] - mx); dz -= 0.0009 * sc.undereye * g(lat2, 0.009) * g(y - (ey - 0.014), 0.004) * (z > ez ? 1 : 0); }
+      // years (0 at 30, 1 at about 65): what sinks, what hangs. Bags under the eyes over a hollow, the outer lid hanging,
+      // temples and cheeks hollow, a fold from the mouth corner down, jowls either side of the chin, thinner lips, neck bands
+      if (sc.old) {
+        const o = sc.old, fr = z > ez ? 1 : 0, eL = m - Math.abs(EL[0] - mx), Y = y - ey, S1 = Math.sign(x - mx);
+        dz += o * fr * (0.0013 * g(eL + 0.002, 0.011) * g(Y + 0.0125, 0.0035) - 0.0013 * g(eL + 0.004, 0.014) * g(Y + 0.0195, 0.0035));
+        dyy -= o * 0.0022 * g(eL - 0.013, 0.009) * g(Y - 0.011, 0.007) * fr; dz += o * 0.0009 * g(eL - 0.013, 0.008) * g(Y - 0.007, 0.004) * fr;
+        dx -= o * 0.0026 * S1 * g(m - 0.066, 0.016) * g(Y - 0.018, 0.018); dx -= o * 0.0028 * S1 * g(m - 0.052, 0.014) * g(Y + 0.058, 0.016); dz -= o * 0.0012 * g(m - 0.046, 0.013) * g(Y + 0.056, 0.015) * fr;
+        const t3 = Math.min(1, Math.max(0, (-0.076 - Y) / 0.024)), d3 = m - (0.027 + 0.004 * t3), in3 = g(Math.max(0, Y + 0.076) + Math.max(0, -0.1 - Y), 0.004);
+        dz -= o * 0.0014 * g(d3, 0.0024) * in3 * fr; dz += o * 0.0009 * g(d3 - 0.006, 0.0045) * in3 * fr;
+        const j = g(m - 0.041, 0.012) * g(Y + 0.098, 0.011) * (z > ez - 0.05 ? 1 : 0); dyy -= o * 0.0036 * j; dx += o * 0.0016 * S1 * j; dz += o * 0.0008 * j;
+        const pj = g(m - 0.024, 0.006) * g(Y + 0.107, 0.009) * fr; dz -= o * 0.001 * pj; dyy += o * 0.001 * pj;
+        const lip = g(m, 0.02) * fr; dz -= o * 0.0016 * lip * g(Y + 0.071, 0.009); dyy += o * 0.0011 * lip * (g(Y + 0.076, 0.0045) - g(Y + 0.0665, 0.0045));
+        dyy -= o * 0.0018 * g(m, 0.012) * g(Y + 0.046, 0.009) * fr;
+        if (Y < -0.112) dz += o * 0.0022 * g(m - 0.015, 0.0045) * Math.min(1, (-0.112 - Y) / 0.012) * (z > ez - 0.075 ? 1 : 0);
+      }
       if (sc.jaw) { const m2 = Math.abs(x - mx); const wj = g(y - (ey - 0.095), 0.01) * g(m2 - 0.045, 0.02) * (z > ez - 0.04 ? 1 : 0); dx += 0.002 * sc.jaw * wj * Math.sign(x - mx); dyy -= 0.0015 * sc.jaw * wj; }
     }
     if (dx || dyy || dz) { P[k * 3] += dx; P[k * 3 + 1] += dyy; P[k * 3 + 2] += dz; moved++; maxD = Math.max(maxD, Math.hypot(dx, dyy, dz)); }
@@ -388,7 +403,7 @@ const job = {
   pattern: spec.pattern ?? null, flush: spec.flush, freckles: spec.freckles, scars: spec.scars, moles: spec.moles, lipFull: spec.lipFull, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
   uv: vUV, orig: vOrig, region: vRegion, pos: Array.from(pos), tris,
   eyes: { L: LEye, R: REye }, lids, eyeY, mouthY,
-  cavity: path.resolve(import.meta.dirname, '../faces/cavity.webp'), browK: spec.browK, skin: spec.skin, lipSat: spec.lipSat, skins: process.env.SKINS ?? path.resolve(import.meta.dirname, '../../data/raw_skins'), relief: spec.relief,
+  cavity: path.resolve(import.meta.dirname, '../faces/cavity.webp'), browK: spec.browK, skin: spec.skin, lipSat: spec.lipSat, skins: process.env.SKINS ?? path.resolve(import.meta.dirname, '../../data/raw_skins'), relief: spec.relief, old: (spec.sculpt as { old?: number } | undefined)?.old ?? 0,
   // CC0 MakeHuman skin for photographic micro-detail (data/raw, gitignored; licence in the .mhmat)
   detail: spec.detail && fs.existsSync(path.resolve(import.meta.dirname, '../..', spec.detail.png)) ? { ...spec.detail, png: path.resolve(import.meta.dirname, '../..', spec.detail.png) } : null,
 };

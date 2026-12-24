@@ -183,6 +183,27 @@ col *= 1 - (bloodM * kb * (.12 + .88 * fair if SK_ else 1))[:, None] * np.array(
 col *= 1 - (blob(u, v, 0.5, 0.86, 0.22, 0.07) * isF)[:, None] * np.array([0, 0.015, 0.06])[None]
 if job.get('freckles'):
     fk = ss(0.72, 0.84, vnoise(p * 420 + 3)) * (0.4 + 0.6 * vnoise(p * 60)) * np.clip(bloodM * 1.6, 0, 1); col *= 1 - (float(job['freckles']) * fk)[:, None] * np.array([0.25, 0.42, 0.5])[None]
+# lines that come with the years (job 'old', 0 at 30, 1 at about 65), in head space: the forehead, between the brows, beside the
+# eyes, under them, round the mouth. None straight, none even, each side its own; the furrow's floor a little darker
+oldL = None; old = float(job.get('old') or 0)
+if old > .05:
+    eL_, eR_ = np.array(job['eyes']['L'][:3]), np.array(job['eyes']['R'][:3]); mx_ = (eL_[0] + eR_[0]) / 2; ey_ = (eL_[1] + eR_[1]) / 2; X_ = p[:, 0] - mx_; Y_ = p[:, 1] - ey_; m_ = np.abs(X_); half = abs(eL_[0] - eR_[0]) / 2
+    ro = np.random.default_rng(int(rng_seed) * 17 + 3); G = lambda d, w: np.exp(-(d / w) ** 2); wob = (fbm(p + 21, 45, 2) - .5); L_ = np.zeros(N); brk = lambda f, o: np.clip(1.9 * vnoise(p * f + o) - .25, 0, 1); front = ss(0, .012, p[:, 2] - eL_[2])
+    for i_ in range(4):
+        y0_ = .034 + .0095 * i_ + ro.uniform(-.0016, .0016); wv2 = .0045 * np.cos(X_ / .021 + ro.uniform(-.5, .5)) * (.5 + .5 * ro.random()) + .007 * wob
+        L_ += ro.uniform(.45, 1) * G(Y_ - y0_ - wv2, .0009) * ss(.05, .026, m_ + .012 * wob) * brk(38, i_ * 9)
+    for s_ in (-1, 1): L_ += ro.uniform(.4, .95) * G(X_ - s_ * (.0085 + .05 * np.clip(Y_ - .012, 0, 1)) - .003 * wob, .0009) * ss(.008, .013, Y_) * ss(.034, .024, Y_)
+    lat_ = m_ - half; r_ = np.hypot(lat_ - .009, Y_ + .001); an = np.arctan2(Y_ + .001 + .003 * wob, lat_ - .009); side_ = np.where(X_ > 0, 0, 5.)
+    for i_ in range(4):
+        a0 = -.72 + .42 * i_ + .1 * np.sin(side_ + i_ * 2.1); L_ += (.55 + .4 * np.sin(side_ + i_ * 1.7) ** 2) * G(r_ * (an - a0 + .12 * np.sin(r_ * 260 + i_)), .0008) * ss(.007, .011, r_) * ss(.034 - .003 * i_, .016, r_) * (lat_ > .004)
+    for i_, (d_, k_) in enumerate(((.0125, .55), (.0165, .7), (.0205, .35))): L_ += k_ * G(Y_ + d_ + .0022 * np.cos(lat_ / .011) - .0025 * wob, .0007) * ss(-.017, -.009, lat_) * ss(.017, .008, lat_) * brk(70, 40 + i_)
+    q_ = np.clip((-.044 - Y_) / .03, 0, 1.2); L_ += .6 * G(m_ - (.0175 + .0105 * q_ ** 1.2) - .004 * wob, .0017) * ss(-.04, -.047, Y_) * ss(-.08, -.062, Y_)
+    L_ += .4 * G(m_ - (.027 + .003 * np.clip((-.077 - Y_) / .02, 0, 1)) - .004 * wob, .0017) * ss(-.075, -.08, Y_) * ss(-.1, -.084, Y_)
+    L_ += .35 * np.clip(np.sin(X_ / .0042 * 2 * np.pi * .5 + 3 * wob) * 3 - 2, 0, 1) * ss(-.056, -.06, Y_) * ss(-.0695, -.066, Y_) * ss(.02, .012, m_) * brk(120, 3)
+    crep = np.clip(1 - np.abs(vnoise(p * np.array([420, 900, 420]) + 7) - .5) * 9, 0, 1) * (G(lat_, .02) * G(Y_ + .018, .012) + .6 * ss(-.05, -.07, Y_) * ss(.02, .045, m_)); L_ += .25 * crep
+    oldL = np.clip(L_ * front, 0, 1.2) * isF * (1 - lipM) * (1 - hairM) * min(old, 1.3) ** .8
+    col *= 1 - np.clip(oldL, 0, 1)[:, None] * np.array([.2, .27, .27])
+    spots = ss(.8, .87, vnoise(p * 210 + 31)) * ss(.45, .7, vnoise(p * 40 + 2)) * max(0, old - .7) * isF * (1 - lipM); col *= 1 - (spots * (.4 + .6 * fair))[:, None] * np.array([.3, .4, .46])
 if SK_:
     # deep skin: redness shows less, light and dark marks as much
     wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.07 + 0.93 * fair); hv_ = SK_['hi']; hl2 = (hv_ @ np.array([.3, .6, .1]))[:, None]; hv_ = hl2 + (hv_ - hl2) * (.12 + .88 * fair)   # (a fair skin's red and violet flecks do not show through a deep one)
@@ -350,6 +371,7 @@ if not SK_: H += 0.05 * np.sin(2 * np.pi * v / 0.011 + 2 * vnoise(p * 150)) * ss
 H += 0.15 * (stip - 0.5) * hairM
 H += 0.9 * H_detail  # the photo detail's pores also as relief
 H -= 1.1 * scarM
+if oldL is not None: H -= 1.7 * oldL * (W / 2048) ** .35
 Himg = np.zeros((W, W)); Himg[ii] = H
 # gradients only between filled texels (cells never see each other)
 gx = np.zeros((W, W)); gy = np.zeros((W, W))
