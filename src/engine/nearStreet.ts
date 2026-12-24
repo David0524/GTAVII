@@ -19,13 +19,13 @@ export interface NearHost {
   /** where the player stands (or will) */ at(): { x: number; z: number };
   /** the lead and the scene's people; hidden ones are shown while this holds */ people(): THREE.Object3D[];
   /** are the blocks within NEAR_M here at all? What has not arrived is on no list */ arrived?(): boolean;
-  now?(): number; /** the cap; 0: never holds */ holdMs?: number | (() => number);
+  now?(): number; holdMs?: number;
 }
 type Mesh = THREE.Mesh & { count?: number };
 
 /** one console line for a player's own machine (oversight 2026-12-24: is HOLD_MS enough on a real card?); fine: files of the nearest 15 m still coming, all, done */
-export function streetLine(why: string, n: NearStreet['last'], fine: { nearLeft: number; queued: number; done: number }): string {
-  return `[near street] ${why}: ${n.drawn} of ${n.meshes} meshes within ${NEAR_M} m drawn, waited ${(n.heldMs / 1000).toFixed(1)} s${n.capped ? ` (gave up; missing ${n.missing.join(', ')})` : ''}; full textures: ${fine.nearLeft} of the nearest still to come, ${fine.done} of ${fine.queued} in place`;
+export function streetLine(why: string, n: NearStreet['last'], fine?: { nearLeft: number; queued: number; done: number }): string {
+  return `[near street] ${why}: ${n.drawn} of ${n.meshes} meshes within ${NEAR_M} m drawn, waited ${(n.heldMs / 1000).toFixed(1)} s${n.capped ? ` (gave up; missing ${n.missing.join(', ')})` : ''}${fine ? `; full textures: ${fine.nearLeft} of the nearest still to come, ${fine.done} of ${fine.queued} in place` : ''}`;
 }
 
 export class NearStreet {
@@ -35,7 +35,7 @@ export class NearStreet {
   constructor(private h: NearHost) {}
   private now() { return this.h.now?.() ?? performance.now(); }
   get holding() { return !!this.track; }
-  private get cap() { const h = this.h.holdMs ?? HOLD_MS; return typeof h === 'function' ? h() : h; }
+  private get cap() { return this.h.holdMs ?? HOLD_MS; }
 
   /** from here on the near street is drawn whole (behind a card, or while the player waits) */
   begin() { if (this.cap <= 0) return; if (this.track) { if (this.now() - this.listed > 250) this.list(); return; } this.track = this.h.budget.track = new Map(); this.since = 0; this.list(); }
@@ -66,6 +66,8 @@ export class NearStreet {
     if (this.h.arrived && !this.h.arrived()) out.add('blocks still loading');
     return [...out];
   }
+  /** how much of the near street is drawn, 0..1 */
+  progress() { return this.track && this.near.length ? this.near.filter((m) => this.track!.get(m)?.ok).length / this.near.length : 0; }
   /** the other gates are open: is the street? True at the latest after holdMs. */
   done(): boolean {
     if (this.cap <= 0) return true;

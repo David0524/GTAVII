@@ -36,10 +36,10 @@ type R = {
   _bindings?: { get(ro: object): { initialized?: boolean }; delete(ro: object): unknown; deleteForRender(ro: object): void };
   _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown };
 };
-export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** meshes someone waits for (engine/nearStreet.ts): was each drawn with every program linked in the last picture it was in? */ track?: Map<object, { frame: number; ok: boolean }> | null; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
+export interface BuildBudget { /** programs a tracked mesh still waits for: asyncLinks.ts takes them first */ wanted: WeakSet<object>; frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** meshes someone waits for (engine/nearStreet.ts): was each drawn with every program linked in the last picture it was in? */ track?: Map<object, { frame: number; ok: boolean }> | null; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
 
 export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, view?: THREE.Camera): BuildBudget {
-  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 }, shown: () => true };
+  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, wanted: new WeakSet(), stats: { builds: 0, deferred: 0 }, shown: () => true };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
   // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
   // builds the shader to find out which, then counts down the uniform group every object in the pass shares, and at zero
@@ -120,7 +120,8 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     if (!api.track?.has(a[0] as object) || !active || (view && a[3] !== view)) return one(a);
     // built during this call or before it, and its program linked by the end of it (three draws a linked one at once)
     const ro = () => r._objects.get(a[0], a[1], a[2], a[3], a[4], r._currentRenderContext, a[6], a[7]) as Drawn, before = r._nodes.get(ro()).nodeBuilderState !== undefined;
-    one(a); note(a[0] as object, before && linkedNow(ro()));
+    one(a); const now = ro(), ok = linkedNow(now), pl = (now as { pipeline?: object }).pipeline; note(a[0] as object, before && ok);
+    if (!ok && pl) api.wanted.add(pl); // by program, not by mesh: the queue may know it under another block's name
   };
   const one = (a: unknown[]) => {
     const o = a[0] as Hooked; args = a;

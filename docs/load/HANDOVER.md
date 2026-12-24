@@ -24,7 +24,7 @@ the menu, the nearest first and roofs last: the total stays about the same.
 8. *engine/nearStreet.ts* (new), *render/buildBudget.ts*, *characters/prebuild.ts*: nobody gets control before what stands within 60 m has been drawn, for at
    most 5 s. The console says how it went: `[near street] at the card: 108 of 108 meshes within 60 m drawn, waited 1.2 s; ...`.
    A jump in play (a save, a retry, the hospital, the precinct, the subway; `engine/jumpCover.ts`) goes black on its first frame, through UI's veil, until
-   the blocks there have arrived and what stands within 60 m is drawn, for at most 20 s. `?jumpcover=0` turns it off.
+   the blocks there have arrived and what stands within 60 m is drawn, for at most 5 s once the ground stands. After 0.7 s UI's card with the moving rule shows. `?jumpcover=0` turns it off.
    *render/MaterialLibrary.ts* `loadLayers`: any texture array from small first files, the full ones later; for streets' ground, not called yet.
 9. *main.ts*: a few lines for 3, 5 and 8, debug fields, imports.
 

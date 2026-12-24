@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { JumpCover } from '../src/engine/jumpCover';
 
 const rig = (enabled = true) => {
-  const c = new Set<string>(), v = { classList: { add: (k: string) => void c.add(k), remove: (k: string) => void c.delete(k), contains: (k: string) => c.has(k) }, style: { transition: '' } };
-  return { v, up: () => c.has('on'), ui: (on: boolean) => { if (on) c.add('on'); else c.delete('on'); }, cover: new JumpCover(() => v, enabled) };
+  const c = new Set<string>(), v = { classList: { add: (k: string) => void c.add(k), remove: (k: string) => void c.delete(k), contains: (k: string) => c.has(k) }, style: { transition: '' }, innerHTML: '' };
+  return { v, up: () => c.has('on'), ui: (on: boolean) => { if (on) c.add('on'); else c.delete('on'); }, cover: new JumpCover(() => v, enabled, () => ({ hour: '8:15 P.M.', place: 'Bway <& 33rd' })) };
 };
 test('walking and driving never go black; a jump does at once, until it is lifted', () => {
   const { v, up, cover } = rig(); for (let x = 0; x < 300; x += 3) assert.equal(cover.frame({ x, z: 0 }, 'play'), false);
-  assert.equal(cover.frame({ x: 900, z: 40 }, 'play'), true); assert.ok(up() && cover.on); assert.equal(v.style.transition, 'none');
-  assert.equal(cover.frame({ x: 900, z: 40 }, 'play'), false, 'once a jump'); cover.lift(); assert.ok(!up() && !cover.on); assert.equal(v.style.transition, '');
+  assert.equal(cover.frame({ x: 900, z: 40 }, 'play'), true); assert.ok(up() && cover.on); assert.equal(v.style.transition, 'none'); assert.match(v.innerHTML, /8:15 P\.M\..*Bway &#60;&#38; 33rd.*vl-rule/); assert.ok(v.classList.contains('card'), 'a sign of life');
+  assert.equal(cover.frame({ x: 900, z: 40 }, 'play'), false, 'once a jump'); cover.lift(); assert.ok(!up() && !cover.on && !v.classList.contains('card')); assert.equal(v.style.transition, '');
 });
 test('a save loaded from the pause menu is judged when play goes on', () => {
   const { up, cover } = rig(); cover.frame({ x: 0, z: 0 }, 'play'); cover.frame({ x: 0, z: 0 }, 'paused'); assert.equal(cover.frame({ x: 700, z: 0 }, 'paused'), false); assert.equal(up(), false);
