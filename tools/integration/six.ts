@@ -56,6 +56,7 @@ page.on('pageerror', (e) => log.push(`PAGEERROR ${e.message.slice(0, 500)}`));
 await page.addInitScript('globalThis.__name = (f) => f;');
 if (GPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
 let failed = 0;
+const cdp = await page.context().newCDPSession(page);
 try {
   const [t0, w0] = STATES[states[0]];
   await page.goto(`${base}/?${GPU ? '' : 'webgl=1&'}quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=${t0}&weather=${w0}&cam=${pose(spots[0]).join(',')}${TIER === 'ultra' && !GPU ? '&ultrapost=1' : ''}${opt.q ? '&' + opt.q : ''}`);
@@ -84,6 +85,8 @@ try {
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
       await frames(4); const b = await settle(90_000); await frames(2);
+      await cdp.send('HeapProfiler.collectGarbage'); // else the heap figure counts garbage: one build read 468 or 391 MB
+      const heapMB = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
       const info = await page.evaluate(async () => {
         const T = (window as any).__T74, be = T.renderer.backend, oBegin = be.beginRender, oDraw = be.draw;
         let passes = 0; const by: Record<string, [number, number]> = {};
@@ -102,8 +105,9 @@ try {
         for (const e of Object.values(by)) { e[0] = +(e[0] / drawn).toFixed(1); e[1] = +(e[1] / drawn).toFixed(1); }
         const c = T.camera?.position ?? { x: 0, z: 0 }, near = (l: any) => { let k = 0, all = 0; for (const e of l ?? []) { all++; if (Math.hypot(e.x - c.x, e.z - c.z) < 40) k++; } return [k, all]; };
         const r = T.renderer.info;
-        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, heapMB: Math.round(((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576), softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by };
+        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by };
       });
+      Object.assign(info, { heapMB });
       if (GPU) {
         fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64'));
         (info as any).gpu = await page.evaluate('({errors: __wgpu.errorCount, first: __wgpu.errors.slice(0, 6), refused: __wgpu.failed.map((f) => f.label + ": " + f.message).slice(0, 8), lost: __wgpu.lost, totals: __wgpu.totalsNow()})');
@@ -114,7 +118,7 @@ try {
       await page.setViewportSize({ width: 192, height: 108 });
       const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
       fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ name, tier: TIER, backend: GPU ? 'webgpu' : 'webgl2', pose: pose(sp), size: `${W}x${H}`, settled: a && b, ...info, log: bad.slice(0, 40) }, null, 1));
-      say(`${name}${a && b ? '' : ' NOT SETTLED'} clock ${(info.clock / 60).toFixed(2)} h sun ${info.sun} ${info.weather} sky ${info.sky} draws ${info.draws} tris ${(info.tris / 1e6).toFixed(2)}M passes ${info.passes} heap ${info.heapMB} MB peds ${info.simPeds40mAll} cars ${info.simCars40mAll}${GPU ? ` gpuErrors ${(info as any).gpu.errors} refused ${(info as any).gpu.refused.length} lost ${(info as any).gpu.lost.length}` : ` glError ${(info as any).glError}`}${bad.length ? ` | ${bad.length} messages: ${bad[0].slice(0, 200)}` : ''}`);
+      say(`${name}${a && b ? '' : ' NOT SETTLED'} clock ${(info.clock / 60).toFixed(2)} h sun ${info.sun} ${info.weather} sky ${info.sky} draws ${info.draws} tris ${(info.tris / 1e6).toFixed(2)}M passes ${info.passes} heap ${heapMB} MB peds ${info.simPeds40mAll} cars ${info.simCars40mAll}${GPU ? ` gpuErrors ${(info as any).gpu.errors} refused ${(info as any).gpu.refused.length} lost ${(info as any).gpu.lost.length}` : ` glError ${(info as any).glError}`}${bad.length ? ` | ${bad.length} messages: ${bad[0].slice(0, 200)}` : ''}`);
     }
   }
 } catch (e) { failed = 1; say(`FAILED ${(e as Error).message.slice(0, 800)}`); for (const l of log.slice(0, 10)) say(`  ${l}`); }
