@@ -154,7 +154,7 @@ S("dlg.m06_claudette", "M6 o3. Hotel Pennsylvania staff entrance, W 33rd St. Cla
 S("dlg.m06_the_tax", "M6 o5. 8th Ave & W 38th St. Brannock's car at the curb, Lonnie leaning on it.",
   (LON, "smooth", "Del, baby. Sunday best. Jimmy wants a word about the new rates."),
   (BRA, "flat", "Tax is due, sweetheart. City's broke, didn't you hear?"),
-  (BRA, "flat", "Fifty a week, each girl. Not twenty-five. Inflation. Read the papers."),
+  (BRA, "flat", "Fifty a week, each of you. Not twenty-five. Inflation. Read the papers."),
   C(ch("Pay the fifty.", "l_pay"),
     ch("Pay. And read his badge.", "l_read")),
   {"id": "l_pay", "speaker": D, "emotion": "cold", "text": "Here. Count it. I know you can count to fifty.", "goto": "l_end"},
@@ -225,7 +225,7 @@ S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing ha
   (BRA, "flat", "I'll find the camera, Delphine. I'll find the film."),
   (D, "cold", "Film? Honey, I can't work a toaster."),
   (RIT, "low", "Ten years behind this bar, sugar. I don't see a thing till you show me."),
-  (RIT, "warm", "The girls passed a hat. Six hundred, for film. Don't stop at one picture."))
+  (RIT, "warm", "The club passed a hat. Six hundred, for film. Don't stop at one picture."))
 # ------------------------------------------------------------------ M9 Independence Day
 S("dlg.m09_earl", "M9 o2. 42nd & Seventh, July 4th night, the street nearly empty. Earl closes up his shine stand.",
   (EAR, "slow", "Shine's a dollar. Advice is free. The number today is seven-four-one."),

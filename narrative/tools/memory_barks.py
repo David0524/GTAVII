@@ -118,7 +118,7 @@ M = {
   ("fear", "violence", "scared", "Whoa, whoa! No piece, no piece! We was just talking!")],
  "strip": [
   ("greet_known", None, "dry", "You again, sugar. Looking or just looking?"),
-  ("greet_known", "helped", "warm", "You ran off that creep who hit Tina. Every girl on Eighth knows."),
+  ("greet_known", "helped", "warm", "You ran off that creep who hit Tina. Every woman on Eighth knows."),
   ("greet_known", "robbed", "cold", "You took from one of us. Eighth Avenue don't forget a face."),
   ("antagonize", None, "cold", "Walk on, mister. Nothing here for you tonight."),
   ("antagonize", "violence", "bitter", "Guns on our corner. Like we didn't have enough trouble."),

@@ -502,7 +502,7 @@ Total: 18 lines.
 - `player_running` [wry] Running past the peep shows? First person who ever did that fast.
 - `player_running` [excited] Go! Go! I got two bucks says you make the light!
 - `player_running` [dry] Whoever's chasing you, tell 'em the Deuce says hi.
-- `player_running` [wry] Slow down, you'll miss the sign that says 'Live Girls.' It's lying anyway.
+- `player_running` [wry] Slow down, you'll miss the sign that says 'Live Show.' It's lying anyway.
 - `player_running` [alarmed] Mind the line for the triple feature! Those people are committed!
 - `player_running` [wry] Running on Forty-Second at this hour? Respect. Or a warrant.
 - `greet` [sly] Need a room? Need a ride? Need a friend? Two out of three, cheap.

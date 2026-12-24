@@ -239,7 +239,7 @@ pool("barks.strip", True, "Women working the Eighth Ave strip and hotel bars. Co
  ("player_running", "wry", "Run, baby, run. Nobody runs on Eighth for good news."),
  ("player_vehicle", "angry", "Get off the curb, you maniac!"),
  ("brownout", "worried", "Lights out. Everybody stay where Marcus can see you."),
- ("brownout", "dry", "Dark street, dark business. Go home, girls."),
+ ("brownout", "dry", "Dark street, dark business. Go home, ladies."),
  ("night", "tired", "Four a.m. Pie at the Royal. Best part of the night."),
  ("night", "warm", "Walk me to the bus? No? Okay. Next time."),
  ("idle", "proud", "I got a mother in a nursing home. Every dollar, the home."),

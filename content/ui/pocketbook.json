@@ -452,7 +452,7 @@
       "character": "char.jimmy_brannock",
       "name": "Det. Jimmy Brannock",
       "where": "Plainclothes car, 8th Ave & W 38th",
-      "note": "Brannock. Collector. Raised the tax to $25 a girl. Rule: count his visits.",
+      "note": "Brannock. Collector. Raised the tax to $25 a head. Rule: count his visits.",
       "when": {
         "missionOpen": "mission.the_club"
       }
@@ -497,7 +497,7 @@
       "character": "char.tina_mercado",
       "name": "Tina Mercado",
       "where": "Arden side of the strip",
-      "note": "Tina. My girl. Wants a beauty shop. Saving $11 a week, I checked.",
+      "note": "Tina. My friend. Wants a beauty shop. Saving $11 a week, I checked.",
       "when": {
         "missionOpen": "mission.the_club"
       },
@@ -506,7 +506,7 @@
         "when": {
           "missionDone": "mission.shoebox"
         },
-        "note": "She told me everything at Hanyang House. Still my girl. Rule: forgive once."
+        "note": "She told me everything at Hanyang House. Still my friend. Rule: forgive once."
       }
     },
     {

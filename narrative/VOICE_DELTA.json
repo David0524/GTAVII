@@ -11,6 +11,24 @@
  ],
  "voice": [
   {
+   "file": "content/dialogue/m06_the_tax.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "flat",
+   "speaker": "char.jimmy_brannock",
+   "text": "Fifty a week, each of you. Not twenty-five. Inflation. Read the papers.",
+   "priority": 1
+  },
+  {
+   "file": "content/dialogue/m08_rita.json",
+   "id": "l8",
+   "at": "lines[7]",
+   "emotion": "warm",
+   "speaker": "char.rita_haines",
+   "text": "The club passed a hat. Six hundred, for film. Don't stop at one picture.",
+   "priority": 1
+  },
+  {
    "file": "content/dialogue/m13_earl.json",
    "id": "l5",
    "at": "lines[4]",
@@ -39,6 +57,25 @@
    "text": "Three faces. Three men who'd lose everything if I mailed these anywhere.",
    "priority": 4,
    "pace": 0.93
+  },
+  {
+   "file": "content/dialogue/m22_crowd.json",
+   "id": "l5",
+   "at": "lines[4]",
+   "emotion": "grave",
+   "speaker": "char.rita_haines",
+   "text": "Fifteen hundred, from the club's rainy-day jar. Get her off this corner, sugar. Now.",
+   "priority": 4,
+   "pace": 0.88
+  },
+  {
+   "file": "content/dialogue/side_practice_chair_2.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "dry",
+   "speaker": "char.ezekiel_barber",
+   "text": "Hair's patient, miss. People ain't. You'll do fine.",
+   "priority": 5
   },
   {
    "file": "content/barks/beat_cop.json",
@@ -315,6 +352,15 @@
    "emotion": "shaken",
    "speaker": "npc.commuter",
    "text": "I'll walk to Jersey. People have walked to Jersey.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[66]",
+   "context": "player_running",
+   "emotion": "wry",
+   "speaker": "npc.deuce",
+   "text": "Slow down, you'll miss the sign that says 'Live Show.' It's lying anyway.",
    "priority": 7
   },
   {
@@ -1751,6 +1797,24 @@
   },
   {
    "file": "content/barks/strip.json",
+   "id": "lines[24]",
+   "context": "brownout",
+   "emotion": "dry",
+   "speaker": "npc.strip",
+   "text": "Dark street, dark business. Go home, ladies.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/strip.json",
+   "id": "lines[51]",
+   "context": "greet_known",
+   "emotion": "warm",
+   "speaker": "npc.strip",
+   "text": "You ran off that creep who hit Tina. Every woman on Eighth knows.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/strip.json",
    "id": "lines[63]",
    "context": "fear",
    "emotion": "hushed",
@@ -1790,6 +1854,12 @@
  ],
  "drop": [
   {
+   "file": "content/barks/deuce.json",
+   "id": "lines[66]",
+   "speaker": "npc.deuce",
+   "text": "Slow down, you'll miss the sign that says 'Live Girls.' It's lying anyway."
+  },
+  {
    "file": "content/barks/park.json",
    "id": "lines[12]",
    "speaker": "npc.park",
@@ -1814,6 +1884,30 @@
    "text": "Under the library arch. Me and six strangers and one opinion: rain stinks."
   },
   {
+   "file": "content/barks/strip.json",
+   "id": "lines[24]",
+   "speaker": "npc.strip",
+   "text": "Dark street, dark business. Go home, girls."
+  },
+  {
+   "file": "content/barks/strip.json",
+   "id": "lines[51]",
+   "speaker": "npc.strip",
+   "text": "You ran off that creep who hit Tina. Every girl on Eighth knows."
+  },
+  {
+   "file": "content/dialogue/m06_the_tax.json",
+   "id": "l3",
+   "speaker": "char.jimmy_brannock",
+   "text": "Fifty a week, each girl. Not twenty-five. Inflation. Read the papers."
+  },
+  {
+   "file": "content/dialogue/m08_rita.json",
+   "id": "l8",
+   "speaker": "char.rita_haines",
+   "text": "The girls passed a hat. Six hundred, for film. Don't stop at one picture."
+  },
+  {
    "file": "content/dialogue/m13_earl.json",
    "id": "l5",
    "speaker": "char.earl_poole",
@@ -1830,6 +1924,18 @@
    "id": "l2",
    "speaker": "char.delphine_moore",
    "text": "Three pictures. Three men who'd lose everything if I mailed them anywhere."
+  },
+  {
+   "file": "content/dialogue/m22_crowd.json",
+   "id": "l5",
+   "speaker": "char.rita_haines",
+   "text": "Fifteen hundred, from the girls' rainy-day jar. Get her off this corner, sugar. Now."
+  },
+  {
+   "file": "content/dialogue/side_practice_chair_2.json",
+   "id": "l2",
+   "speaker": "char.ezekiel_barber",
+   "text": "Hair's patient, young lady. People ain't. You'll do fine."
   }
  ]
 }

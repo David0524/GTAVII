@@ -72,11 +72,11 @@ P = {
  ("rita_haines", "t"): ("Arden lobby bar", "Pours for Bauer, holds Delphine's club together. Don't lie to her."),
  # --- Delphine ----------------------------------------------------------------------------------------------------
  ("claudette_bijou", "d"): ("Hotel Pennsylvania, housekeeping", "Club member. Chambermaid. Sends $40 home every Friday. Her turn this month."),
- ("jimmy_brannock", "d"): ("Plainclothes car, 8th Ave & W 38th", "Brannock. Collector. Raised the tax to $25 a girl. Rule: count his visits."),
+ ("jimmy_brannock", "d"): ("Plainclothes car, 8th Ave & W 38th", "Brannock. Collector. Raised the tax to $25 a head. Rule: count his visits."),
  ("lonnie_gage", "d"): ("Eighth Ave, outside the Arden", "Lonnie. Pimp. Stands where we stand. Rule: never alone with him."),
  ("marcus_teague", "d"): ("Arden night porter's desk", "Marcus. Holds the back door for us. Tip him, every time."),
  ("rita_haines", "d"): ("Arden lobby bar", "Rita. Taught me the book. Keeps the club box under the register."),
- ("tina_mercado", "d"): ("Arden side of the strip", "Tina. My girl. Wants a beauty shop. Saving $11 a week, I checked."),
+ ("tina_mercado", "d"): ("Arden side of the strip", "Tina. My friend. Wants a beauty shop. Saving $11 a week, I checked."),
  ("dennis_wurtz", "d"): ("Midtown Central, plainclothes unit", "Wurtz. Brannock's boss. Saw him in the car. Rule: he never gets out."),
  ("ray_bauer", "d"): ("Lucky Quarter arcade, 42nd & 8th", "Bauer. Three arcades, the Arden bar. Let me hide in his back room."),
  ("earl_poole", "d"): ("Shoeshine stand, 42nd & 7th", "Earl. Banks the numbers. Old friend. His book is cleaner than mine."),
@@ -111,7 +111,7 @@ UPDATES = {
  ("walter_hollis", "t"): ("mission.rewiring", "Room 1112 is empty. Chess board still on the sill. Hasta luego, viejo."),
  ("carl_mayhew", "t"): ("mission.the_car", "W 35th St. Same spot as '71. I know now. For the record."),
  ("howard_lisle", "n"): ("mission.partners_meeting", "His ledger has my name on every page. Never sign his paper again."),
- ("tina_mercado", "d"): ("mission.shoebox", "She told me everything at Hanyang House. Still my girl. Rule: forgive once."),
+ ("tina_mercado", "d"): ("mission.shoebox", "She told me everything at Hanyang House. Still my friend. Rule: forgive once."),
  ("ruth_calloway", "t"): ("mission.lunch_counter", "Made my choice at the counter. Can't take it back."),
  ("vic_prentiss", "t"): ("mission.fire_watch", "Kerosene, the back stairs, 3 a.m. We were awake. He wasn't ready."),
 }

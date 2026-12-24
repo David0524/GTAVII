@@ -44,7 +44,7 @@ CAST = [
      ["Fight night. I need a door man who knows a fake ticket and a real drunk.", "Mallory's a bum. Okoro's a poet. Bet the poet.", "Ten bucks and a ringside folding chair. Don't sit on it."],
      "Camel coat over a sweat-stained shirt, a cigar the size of a candle"),
  svc("char.ezekiel_barber", "Ezekiel “Zeke” Moss", 72, "Barber on W 38th St; lets Tina practise after hours", "Moss Barbers, W 38th St & 8th Ave",
-     ["Chair's yours after eight. Don't cut anybody I like.", "Forty years of heads. Every one tells you something.", "Hair's patient, young lady. People ain't."],
+     ["Chair's yours after eight. Don't cut anybody I like.", "Forty years of heads. Every one tells you something.", "Hair's patient, miss. People ain't."],
      "White smock, half-glasses, scissors in his breast pocket like a pen"),
  svc("char.otto_krause", "Otto Krause", 64, "Hardware store owner; sends Teddy on lock call-outs", "Krause Hardware, 6th Ave & W 31st St",
      ["Lady on Thirty-Fourth locked out. Dead husband's place. Be gentle.", "You want a key made or a door opened? Opening's extra.", "Fans in stock. Sold out by noon. Every day."],
@@ -203,7 +203,7 @@ s("dlg.side_own_business_2", "Signing.", ("char.jung_ho_baek", "dry", "Partners.
 s("dlg.side_passage_shops_1", "The shuttered gate in the old passage (Teddy).", (T, "inner", "Corwin master key. Doesn't fit. The old station key from the footlocker. …It fits."))
 s("dlg.side_passage_shops_2", "A dead shoeshine stand behind the gate (Teddy).", (T, "inner", "A customer list from forty-eight. Names, shoe sizes, tips. A whole city, polished."))
 s("dlg.side_practice_chair_1", "Moss Barbers after eight (Delphine).", (ZEK, "kind", "Chair's yours after eight. Don't cut anybody I like."), ("char.tina_mercado", "excited", "Del! A real chair! With a pump! Sit. Trust me. Don't look."))
-s("dlg.side_practice_chair_2", "The regulars talk while Tina works (Delphine).", ("npc.hotel_bar_regular", "chatty", "Forty years I've come here. Never once a lady barber. I like it. Don't tell my wife."), (ZEK, "dry", "Hair's patient, young lady. People ain't. You'll do fine."))
+s("dlg.side_practice_chair_2", "The regulars talk while Tina works (Delphine).", ("npc.hotel_bar_regular", "chatty", "Forty years I've come here. Never once a lady barber. I like it. Don't tell my wife."), (ZEK, "dry", "Hair's patient, miss. People ain't. You'll do fine."))
 s("dlg.side_projectionist_1", "The Velvet Moon booth.", (LOU, "wistful", "Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them."), (LOU, "wistful", "Bring me a reel, I'll show you a city that's gone."))
 s("dlg.side_rent_day_1", "Nick's rent list (Nick).", ("char.eleni_varelas", "dry", "Twenty-Ninth has a burst pipe. The Corwin paid on time. Be ashamed of both."), (N, "tired", "The pipe first. A pipe doesn't lie about what it wants."))
 s("dlg.side_rent_day_2", "The burst pipe (Nick).", ("npc.sro_resident", "angry", "Water in my bedroom, Mr. Owner! My bed is a boat!"), (N, "humble", "Then tonight you sleep at my expense, at the Pennsylvania. Tomorrow, a plumber."))

@@ -18,7 +18,7 @@ PAY = {
  "mission.the_club": ({D: 450}, [], "Delphine's own week, after Brannock's fifty. The club's pot isn't hers and is never counted as income."),
  "mission.yes": ({T: 500}, [{"flag": "flag.mayhew_saw_photo", "lead": T, "money": 500, "why": "Mayhew pays more to make the photograph go away"}],
                  "Half of Mayhew's first $1,000 week, in advance."),
- "mission.back_stairs": ({D: 600}, [], "The girls pass a hat for film."),
+ "mission.back_stairs": ({D: 600}, [], "The club passes a hat for film."),
  "mission.independence_day": ({T: 2000, D: 600}, [], "Mayhew's holiday rate; Delphine keeps the roll one of Lonnie's boys dropped."),
  "mission.five_am": ({T: 1500}, [], "What Mayhew pays Teddy for the dawn round."),
  "mission.tax_day": ({D: 1000}, [], "Bauer's fee for keeping his name out of it."),

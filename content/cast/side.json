@@ -962,11 +962,11 @@
     "need": "Close the shop before his hands give out.",
     "secret": "His hands shake in the mornings; he books no shaves before noon.",
     "speech": {
-      "pattern": "Slow Georgia drawl, proverbs, calls young people 'young lady' or 'young man'.",
+      "pattern": "Slow Georgia drawl, proverbs, calls people 'miss' or 'son'.",
       "samples": [
         "Chair's yours after eight. Don't cut anybody I like.",
         "Forty years of heads. Every one tells you something.",
-        "Hair's patient, young lady. People ain't."
+        "Hair's patient, miss. People ain't."
       ]
     },
     "home": "W 38th St & 8th Ave",

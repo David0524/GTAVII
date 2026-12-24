@@ -73,7 +73,7 @@ S("dlg.m22_crowd", "M22 o6. (Delphine.) W 42nd & Seventh. A crowd around a cab w
   (D, "noticing", "Tina's on the payphone, back to us. Nine years, Tina never once showed me her back."),
   (TIN, "low", "…I told you, Lonnie, Sunday nights. Leave me alone now. Please."),
   (D, "inner", "Sunday nights. The club. Oh, Tina."),
-  (RIT, "grave", "Fifteen hundred, from the girls' rainy-day jar. Get her off this corner, sugar. Now."))
+  (RIT, "grave", "Fifteen hundred, from the club's rainy-day jar. Get her off this corner, sugar. Now."))
 S("dlg.m22_lisle_call", "M22 o8. (Nick.) Varelas office, lights low. The phone. Lisle's voice, perfectly calm.",
   (LIS, "soft", "Nicholas. Historic night. People will make rash decisions. Don't."),
   (LIS, "soft", "Come to the Pennsylvania. We'll reassure our partners. Together."),
