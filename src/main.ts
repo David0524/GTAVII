@@ -1376,6 +1376,8 @@ async function main() {
     // a scene's first picture (the opening looks down from a roof): also what was left out of the last frame, and every front in the camera's
     // detailed ring that still shows its plain shell. Each of those weighs more than the few programs the player's cinema lets pass
     sceneReady: () => world.idle && links.pending() === 0 && builds.skipped === 0 && frameCount > 3 && !world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
+    viewMissing: () => { const p = links.pending(); return [...(world.idle ? [] : ['blocks still loading']), ...world.shellsNear(camera.position.x, camera.position.z, Infinity), ...(p ? [`${p} programs`] : []), ...(builds.skipped ? [`${builds.skipped} things left out`] : [])]; },
+    drawnFrames: () => drawnFrames,
     pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
