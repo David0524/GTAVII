@@ -96,7 +96,9 @@ try {
   if (!(await settle(GPU ? 1_500_000 : 300_000))) say('WARNING: the city never settled at the first spot');
   await page.waitForTimeout(8000); // people and cars are built after the city
   for (const st of states) {
-    await page.evaluate(([t, w]) => { const T = (window as any).__T74; const [h, m] = t.split(':').map(Number); T.worldClock.weather = w; if (T.setTime) T.setTime(t); else T.worldClock.minutes = h * 60 + m; }, STATES[st]);
+    await page.evaluate(([t, w]) => { const T = (window as any).__T74; const [h, m] = t.split(':').map(Number); T.worldClock.weather = w; if (T.setTime) T.setTime(t); else T.worldClock.minutes = h * 60 + m;
+      // rain eases in and streets soak for 90 s of real time: go straight to where this weather ends up (look critic's fix), or two builds differ
+      if (T.weather) { T.weather.rain = w === 'rain' ? T.weather.intensity : 0; T.weather.wet = w === 'rain' ? Math.min(1, T.weather.rain * 2.5) : 0; } }, STATES[st]);
     for (const sp of spots) {
       const name = `${sp}-${st}`;
       const ps = pose(sp), S = SPOTS[sp];
@@ -131,7 +133,7 @@ try {
         // every texture a drawn material holds, by name, with its size: who added the new ones
         const tex: Record<string, string> = {}; T.scene.traverse((o: any) => { for (const m of [o.material].flat()) if (m) for (const [k, v] of Object.entries(m) as [string, any][]) if (v?.isTexture) { const i = v.image; tex[v.uuid] = `${v.name || v.source?.data?.src?.split('/').pop() || k} ${i?.width ?? '?'}x${i?.height ?? '?'}${i?.depth > 1 ? 'x' + i.depth : ''} | ${o.name || m.name || o.type}`; } });
         const r = T.renderer.info;
-        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, gi: T.gi ? { mix: T.gi.mix, settled: T.gi.settled ?? null } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by, texList: Object.values(tex).sort() };
+        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, rain: T.weather?.rain ?? null, wet: T.weather?.wet ?? null, gi: T.gi ? { mix: T.gi.mix, settled: T.gi.settled ?? null } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by, texList: Object.values(tex).sort() };
       });
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
