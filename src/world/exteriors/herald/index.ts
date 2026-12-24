@@ -3,6 +3,7 @@ import type { BuildingSpec } from '../facade';
 import { MERCYS, MERCYS_GROUPS } from './mercys';
 import { MASSES, MASS_GROUPS } from './masses';
 import { SQUARE, SQUARE_GROUPS } from './square';
+import { W34, W34_GROUPS } from './w34';
 
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...MERCYS, ...MASSES, ...SQUARE };
-export const AREA_GROUPS: Record<string, string[]> = { ...MERCYS_GROUPS, ...MASS_GROUPS, ...SQUARE_GROUPS };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { ...MERCYS, ...MASSES, ...SQUARE, ...W34 };
+export const AREA_GROUPS: Record<string, string[]> = { ...MERCYS_GROUPS, ...MASS_GROUPS, ...SQUARE_GROUPS, ...W34_GROUPS };
