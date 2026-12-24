@@ -8,7 +8,7 @@ import { installVertexBufferGuard } from './render/vertexBuffers';
 import { viewRect } from './engine/viewRect';
 import { createRenderer, webglForced } from './engine/renderer';
 import { frameStateGuard } from './render/frameState';
-import { installBuildBudget } from './render/buildBudget';
+import { installBuildBudget, staged } from './render/buildBudget';
 import { keepShaders } from './render/keepShaders';
 import { applyLoss, type LossPhase } from './engine/graphicsLoss';
 import { pictureOut } from './ui/screens/PictureOut';
@@ -394,15 +394,18 @@ async function main() {
     // ?parkedlod0=1|0 forces it either way.
     const be = (renderer as unknown as { backend: { isWebGPUBackend?: boolean; parallel?: unknown } }).backend;
     const parkedLod0 = params.get('parkedlod0') === '1' || (params.get('parkedlod0') !== '0' && (!!be.isWebGPUBackend || !!be.parallel));
+    // the detailed double of a car coming near takes over once all of it has been drawn (staged)
+    (traffic as unknown as { precompile?: (o: THREE.Object3D) => Promise<void> }).precompile = (o) => staged(o, builds, (f) => requestAnimationFrame(f));
     const pr = vf.createTrafficRenderer(quality.name === 'low' ? 160 : 400, { parked: parkedLod0 });
     scene.add(pr.object); parked = pr;
     // vehicles 23(b): a promoted parked car's programs compile in the frame's own render context (sliced by compileAsync)
     // before the promotion shows it; without post-processing the plain compile is the frame's context
-    (pr as unknown as { precompile?: (o: THREE.Object3D) => Promise<void> }).precompile = (o) => { let fx: PostFX | null = null; try { fx = postfx; } catch { /* declared further down main() */ }
+    (pr as unknown as { precompile?: (o: THREE.Object3D) => Promise<void> }).precompile = async (o) => { let fx: PostFX | null = null; try { fx = postfx; } catch { /* declared further down main() */ }
       queueShadowWarm(o); // and its shadow-pass variants, a few meshes a frame (PERF 9.4: 33 Shadow Map setups on car-enter)
-      return fx
+      await (fx
       ? fx.compileForFrame(renderer, o, camera, scene)
-      : (() => { const v = o.visible; o.visible = true; try { return (renderer as unknown as { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> }).compileAsync(o, camera, scene).catch(() => undefined); } finally { o.visible = v; } })(); };
+      : (() => { const v = o.visible; o.visible = true; try { return (renderer as unknown as { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> }).compileAsync(o, camera, scene).catch(() => undefined); } finally { o.visible = v; } })());
+      await staged(o, builds, (f) => requestAnimationFrame(f)); };
     // vehicles 3a32c64a (request 15): cars reflect their own street-canyon panorama, on every tier
     try { setVehicleEnvironment(vehicleEnvironmentTexture(renderer)); } catch (e) { console.warn('[vehicles] reflection env', e); }
     // vehicles e2f369a4 (PERF request 1): one of each car program; registered late, so the next warm pass runs it alone
