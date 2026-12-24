@@ -3,7 +3,7 @@
  * store are dressed in full (`fine`): deeper, with folds in the cloth, props in front of props and light in fine steps. The rest use the
  * same scenes, figures and lights with fewer pieces.
  */
-import { Stagecraft, mannequin, mul, FINISH, type Figure, type Outfit, type Pose, type Post, type V3 } from './stage';
+import { Stagecraft, mannequin, mul, FINISH, type Figure, type Outfit, type Pose, type Post, type V3 } from '../stage';
 
 export type Scene = 'roof' | 'suit' | 'trip' | 'evening' | 'tennis';
 /** cloth: cream, tomato, avocado, harvest gold, sky, chocolate, white, navy, coral, sand */

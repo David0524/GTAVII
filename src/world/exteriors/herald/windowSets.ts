@@ -8,7 +8,7 @@
  */
 import type { Kit } from '../kit';
 import { mercysWindow, CLOTH, type Scene } from './mercysWindows';
-import { FINISH, Stagecraft, mannequin, type Pose } from './stage';
+import { FINISH, Stagecraft, mannequin, type Pose } from '../stage';
 import { strokes, strokeWidth } from './strokes';
 
 type V3 = [number, number, number];
