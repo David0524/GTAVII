@@ -86,3 +86,8 @@ export function firstPole(poles: readonly { x: number; z: number; r: number }[],
   }
   return best;
 }
+
+/** the two see each other's faces: some camera seeing him is not enough (M17: Nick talked with Eleni through the wall between their offices) */
+export function eyeToEye(ray: Ray, p: P, at: P): boolean {
+  const dx = at.x - p.x, dz = at.z - p.z, L = Math.hypot(dx, dz); return L < 0.6 || ray(p.x, p.y + 1.55, p.z, dx / L, 0, dz / L, L - 0.4) === null;
+}
