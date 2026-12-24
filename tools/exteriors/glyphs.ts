@@ -13,5 +13,7 @@ for (const [ch, g] of Object.entries(src)) {
   }
   tris += idx.length / 3; out.push(`  ${JSON.stringify(ch)}: [${g.w}, [${pts.map((p) => `${p.x},${p.y}`).join(',')}], [${idx.join(',')}], [${loops.join(',')}]],`);
 }
-fs.writeFileSync('src/world/exteriors/glyphs.ts', `/** Capitals as triangles (tools/exteriors/glyphs.py + glyphs.ts; Liberation Sans Bold, SIL OFL 1.1): cap height 1000.\n *  [advance, points x,y…, triangle indices, contour lengths (outer counter-clockwise, holes clockwise)] */\nexport const GLYPHS: Record<string, [number, number[], number[], number[]]> = {\n${out.join('\n')}\n};\n`);
+const [outA, nameA, credit] = process.argv.slice(2);
+if (outA) fs.writeFileSync(outA, `/** Letters as triangles (tools/exteriors/glyphs.py + glyphs.ts; ${credit}), laid out as in glyphs.ts. */\nimport type { GLYPHS } from './glyphs';\nexport const ${nameA}: typeof GLYPHS = {\n${out.join('\n')}\n};\n`);
+else fs.writeFileSync('src/world/exteriors/glyphs.ts', `/** Capitals as triangles (tools/exteriors/glyphs.py + glyphs.ts; Liberation Sans Bold, SIL OFL 1.1): cap height 1000.\n *  [advance, points x,y…, triangle indices, contour lengths (outer counter-clockwise, holes clockwise)] */\nexport const GLYPHS: Record<string, [number, number[], number[], number[]]> = {\n${out.join('\n')}\n};\n`);
 console.log('glyphs', out.length, 'front tris', tris);

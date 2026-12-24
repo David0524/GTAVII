@@ -755,11 +755,11 @@ export function roofset(k: Kit, lod: 0 | 1 | 2, seed: number, w: number, d: numb
 }
 
 /** Standing sign letters: solid capitals `h` tall, centred on s, their feet at y, the back at depth d (LOD 2: faces only). */
-export function letters(k: Kit, mat: MatKey, text: string, s: number, y: number, d: number, h: number, thick: number, lod: 0 | 1 | 2, track = 0.06) {
-  const q = h / 1000, adv = (ch: string) => (ch === ' ' ? 330 : GLYPHS[ch]?.[0] ?? 0) * q + track * h;
+export function letters(k: Kit, mat: MatKey, text: string, s: number, y: number, d: number, h: number, thick: number, lod: 0 | 1 | 2, track = 0.06, G: typeof GLYPHS = GLYPHS) {
+  const q = h / 1000, adv = (ch: string) => (ch === ' ' ? 330 : G[ch]?.[0] ?? 0) * q + track * h;
   let x = s - ([...text].reduce((n, ch) => n + adv(ch), 0) - track * h) / 2;
   for (const ch of text) {
-    const g = GLYPHS[ch]; if (!g) { x += adv(ch); continue; }
+    const g = G[ch]; if (!g) { x += adv(ch); continue; }
     const [, p, t, loops] = g, at = (i: number, dd: number): [number, number, number] => [x + p[i * 2] * q, y + p[i * 2 + 1] * q, dd];
     for (let i = 0; i < t.length; i += 3) k.poly(mat, [at(t[i], d + thick), at(t[i + 1], d + thick), at(t[i + 2], d + thick)], [0, 0, 1]);
     if (lod < 2) {
