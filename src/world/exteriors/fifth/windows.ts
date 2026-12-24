@@ -20,8 +20,8 @@ const CAST: Record<Theme, Cast[]> = {
   gifts: [[0.3, 0.45, 0.35, 'sundress', SKY, WHITE, 'lean', 2]],
 };
 const PAINT: Record<Theme, [V3, V3]> = { garden: [[0.32, 0.42, 0.33], [0.3, 0.29, 0.25]], shore: [[0.36, 0.46, 0.52], [0.5, 0.4, 0.26]], gentlemen: [[0.2, 0.1, 0.045], [0.07, 0.13, 0.08]], evening: [[0.05, 0.07, 0.14], [0.05, 0.05, 0.055]], gifts: [[0.5, 0.46, 0.37], [0.24, 0.22, 0.19]] };
-/** the goods named are the goods worn or shown; prices are period estimates */
-const CARDS: Record<Theme, [string, string]> = { garden: ['COTTON SUNDRESS', '$32'], shore: ['HALTER TOP', '$14'], gentlemen: ['SUMMER SUIT', '$95'], evening: ['LONG DRESS', '$110'], gifts: ['GIFTS', 'THIRD FLOOR'] };
+/** narrative's words (content/window_displays.json, brand.b_alderman); prices are period estimates */
+const CARDS: Record<Theme, [string, string]> = { garden: ['COTTON SUNDRESS', '$32'], shore: ['HALTER TOP', '$14'], gentlemen: ['SUMMER SUIT', '$95'], evening: ['LONG DRESS', 'INQUIRE'], gifts: ['GIFTS', 'THIRD FLOOR'] };
 
 /** pen strokes for prices (the kit's cut letters have no numerals): x 0..1, y 0..1.6 */
 const PEN: Record<string, [number, number][][]> = {
