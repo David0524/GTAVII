@@ -4,6 +4,8 @@
  * --max=30 (or auto: Low 22, the others 30): exit 1 when more than that many MB are waited for before first control (the check for a merge).
  * --then=<dist>: afterwards the same player comes back, to that build (the same one, or a newer one), as far as the menu.
  * --late: also <out>-late.json, what the near street still waited for, and every shader build with its time (lateProbe.js).
+ * --tex=<x,z;x,z>: texture memory (all that is alive on the card, compressed sizes) at first control and after a stay at each place;
+ * --texmax=700: exit 1 when it is over that many MB anywhere.
  * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
  *   npx tsx tools/load/measure.ts --quality=high --backend=webgl|webgpu --mbit=100 [--dist=dist] [--out=file.json] [--qs=]
  */
@@ -21,6 +23,8 @@ const gpu = ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu
 // a fresh profile on disk, as a first-time player has: Playwright's default context caches in memory only, with a small limit
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'loadprofile-'));
 const browser = await chromium.launchPersistentContext(profile, { viewport: BYTES ? { width: 256, height: 144 } : { width: 640, height: 360 }, args: [`--ignore-certificate-errors-spki-list=${srv.spki}`, '--autoplay-policy=no-user-gesture-required', ...(BACK === 'webgpu' ? gpu : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])] });
+/** --tex=x,z;x,z: texture memory at first control and after standing at each of these places, against --texmax (MB) */
+const TEX = process.argv.some((x) => x.startsWith('--tex=')) ? arg('tex', '') : null;
 const errors: string[] = [], t00 = Date.now(), say = (m: string) => console.error(`[${((Date.now() - t00) / 1000).toFixed(0)} s] ${m}`);
 let code = 0;
 try {
@@ -31,6 +35,7 @@ try {
   await page.addInitScript(() => { const W = window as any; let n = 0, seen = ''; W.__phases = []; const f = () => { n++; const T = W.__T74, x = T?.fineTextures, s = T?.screen ?? T?.load?.marks?.at?.(-1)?.[0]; const has = (k: string) => T?.load?.marks?.some(([m]: [string]) => m === k);
     const now = ['title-ready', 'new-game', 'castReady:lead-drawn', 'cutscene', 'playable'].filter(has).at(-1) ?? ''; void s; if (now !== seen) { seen = now; W.__phases.push({ at: now, s: +(performance.now() / 1000).toFixed(1), frames: n, steps: x?.steps?.length, files: x?.done, nearLeft: x?.nearLeft, held: x?.heldFrames, builds: T?.builds?.stats?.builds }); } requestAnimationFrame(f); }; requestAnimationFrame(f); });
   if (BACK === 'webgpu') await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
+  if (TEX) await page.addInitScript({ path: path.join(import.meta.dirname, 'texCount.js') });
   if (process.argv.includes('--late')) await page.addInitScript({ path: path.join(import.meta.dirname, 'lateProbe.js') });
   page.on('pageerror', (e) => errors.push('page: ' + String(e).slice(0, 300)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); if (/^\[near street\]|warm-up hold hit/.test(m.text())) console.log(m.text().slice(0, 500)); });
@@ -66,6 +71,18 @@ try {
       const mine = rows.filter((r) => r.phase !== 'after' && !r.behind), by: Record<string, number> = {}; for (const r of mine) { const d = r.path.split('/').slice(1, -1), k = /^(textures|characters|data|models)$/.test(d[0]) ? d.slice(0, 2).join('/') : d[0] || 'page'; by[k] = (by[k] ?? 0) + r.wire; }
       console.log('MB by folder: ' + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / 1e6).toFixed(2)}`).join(', ')); console.log('largest files:'); for (const r of [...mine].sort((a, b) => b.wire - a.wire).slice(0, 10)) console.log(`  ${(r.wire / 1e6).toFixed(2)} ${r.path}`);
     } }
+  if (TEX !== null) {
+    const limit = +arg('texmax', '700'), read = (where: string) => page.evaluate((where) => { const x = (window as any).__tex, l = (window as any).__T74.ui?.host?.location?.() ?? {}; return { where: l.crossing || where, MB: Math.round(x.mb()), big: x.big(6) as string[] }; }, where);
+    const seen = [await read('first control')];
+    for (const p of TEX.split(';').filter(Boolean)) {
+      // there at once, then until nothing more is on its way (chunks, programs, full textures), three minutes at most
+      await page.evaluate(([x, z]) => { const T = (window as any).__T74; T.player.teleport(x, 40, z, 0); }, p.split(',').map(Number)); const t = Date.now(); let quiet = 0;
+      while (Date.now() - t < 180_000 && quiet < 3) { await page.waitForTimeout(2000); quiet = await page.evaluate(() => { const T = (window as any).__T74, f = T.fineTextures; return T.player.active && T.world.idle && T.links.pending() === 0 && (!f || f.done + f.broken >= f.queued); }) ? quiet + 1 : 0; }
+      seen.push({ ...(await read(p)), ...(quiet < 3 ? { still: 'loading' } : {}) });
+    }
+    const peak = Math.max(...seen.map((x) => x.MB)); for (const x of seen) console.log('texture memory', JSON.stringify(x).slice(0, 420));
+    if (peak > limit) code = 1; console.log(`${peak > limit ? 'FAIL' : 'PASS'} texture memory at most ${peak} MB (limit ${limit})`);
+  }
   const then = arg('then', '');
   if (then) {
     await page.waitForFunction(() => { const f = (window as any).__T74?.fineTextures; return !f || (f.queued > 0 && f.done + f.broken >= f.queued); }).catch(() => undefined);
