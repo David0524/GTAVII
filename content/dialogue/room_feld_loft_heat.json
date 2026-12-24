@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_feld_loft_heat",
+  "context": "Windows open, fans on, everybody counting.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "low",
+      "text": "He's paying somebody again. You can tell. He goes round shutting off lights.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "low",
+      "text": "Sew. Lights we can do without.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

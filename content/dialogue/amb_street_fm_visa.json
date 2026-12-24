@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_fm_visa",
+  "context": "Two visitors looking up at the tall building.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_fare_tourist",
+      "emotion": "awed",
+      "text": "A hundred and two floors. And downtown they've gone and built two taller.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_fare_tourist",
+      "emotion": "loyal",
+      "text": "Nobody ever climbed those in a movie.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

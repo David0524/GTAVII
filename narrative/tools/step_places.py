@@ -18,10 +18,10 @@ MOVES = {"chase", "evade", "follow", "escort", "herd", "enter_vehicle"}   # thes
 H = "here"
 M = {   # main missions; M29's hand-over plays in whichever room the branch step before it entered
     "the_ledger": {"o4": H},
-    "brownout": {"o2": "7th Ave & W 33rd St"}, "cold_storage": {"o2": "loc.varelas_loft"}, "labor_day": {"o1": "W 37th St & 7th Ave"},
-    "margin_call": {"o4b": "loc.kallis_furs"}, "partners_meeting": {"o5b": "loc.steakhouse"}, "shoebox": {"o7": "interior.penn_ind_platform"},
+    "brownout": {"o2": "7th Ave & W 33rd St"}, "cold_storage": {"o2": "loc.varelas_loft"}, "labor_day": {"o1": "W 30th St & 7th Ave"},
+    "margin_call": {"o4b": "loc.kallis_furs"}, "partners_meeting": {"o5b": "loc.steakhouse"}, "shoebox": {"o6": "interior.passage_33rd", "o7": "interior.herald_sq_station"},
 }
-S = {   # side pieces: the room behind the door, not the corner outside it
+S = {"tar_beach": {"o5": "W 35th St & 9th Ave"},    # side pieces: the room behind the door, not the corner outside it
     "brownout_relief": {"o1": H}, "bulldog_scoop": {"o1": "W 34th St & 7th Ave", "o2": "W 34th St & 7th Ave", "o6": "interior.ticker_bureau"},
     "buyers_banquet": dict.fromkeys(("o3", "o4", "o5"), "interior.pennsylvania_ballroom"), "caption": {"o4": "W 43rd St & 6th Ave"},
     "cardiac_fare": {"o4": "interior.pennington_er"}, "chop_list": dict.fromkeys(("o2", "o6"), "interior.dukes_garage"),
@@ -34,6 +34,9 @@ S = {   # side pieces: the room behind the door, not the corner outside it
     "practice_chair": dict.fromkeys(("o3", "o3b", "o4"), "interior.moss_barbers"), "projectionist": {"o5": "interior.velvet_moon_auditorium"},
     "skip_board": {"o2": "interior.abend_bail", "o4": "interior.corner_pocket", "o5": "W 41st St & 8th Ave"}, "stuck_elevator": dict.fromkeys(("o2", "o4", "o5"), "interior.fifth_ave_tower"),
     "the_lost_husband": dict.fromkeys(("o4", "o6"), "interior.velvet_moon_auditorium"),
+    "october_reunion": {"o1": "interior.corwin_lobby", "o1s": "loc.corwin_hotel", "o2": "here", "o3": "here"},
+    "october_envelope": {"o1": "interior.beauty_shop", "o1n": "interior.arden_lobby", "o3": "here"},
+    "october_desk": {"o1": "interior.varelas_office", "o1s": "interior.varelas_office", "o3": "interior.corwin_lobby", "o3s": "loc.corwin_hotel", "o4s": "here"},
     "wanted_1971": dict.fromkeys(("o1", "o3"), "interior.station_house_desk"),
 }
 OVER = {(f"mission.{k}", o): p for k, v in M.items() for o, p in v.items()}
@@ -42,10 +45,9 @@ OVER["activity.postcards", "o1"] = "{landmark}"
 # the part of a building a step is in: interiors' own cell names
 ROOM = {("mission.night_desk", "o4"): "room_1112", ("mission.night_desk", "o4b"): "floor11_corridor", ("mission.night_desk", "o4c"): "floor11_corridor",
         ("mission.rewiring", "o5"): "room_1112", ("mission.partners_meeting", "o3"): "interior.lisle_conference",
-        ("mission.partners_meeting", "o4"): "lisle_reception", ("mission.carbon_copy", "o8"): "lisle_corridor",
+        ("mission.partners_meeting", "o4"): "lisle_reception", ("mission.carbon_copy", "o8"): "interior.lisle_records",
         ("mission.carbon_copy", "o8b"): "lisle_private_office",
-        ("mission.tax_day", "o7"): "arden_trunk_room", ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.side_four_pianos", "o5"): "arden_trunk_room",
-        ("mission.side_tar_beach", "o5"): "arden_trunk_room"}
+        ("mission.tax_day", "o7"): "arden_trunk_room", ("mission.margin_call", "o8"): "lisle_private_office", ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.shoebox", "o7"): "subway_platform", ("mission.side_four_pianos", "o5"): "arden_trunk_room"}
 
 
 def own(o):

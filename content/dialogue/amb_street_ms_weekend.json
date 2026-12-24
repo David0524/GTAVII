@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_ms_weekend",
+  "context": "Two people with folding chairs and nowhere to be.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "content",
+      "text": "We were going to the beach. Then we saw the traffic, and here's the grass.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_resident",
+      "emotion": "agreeable",
+      "text": "Same sun. Less sand. Nobody's radio but mine.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

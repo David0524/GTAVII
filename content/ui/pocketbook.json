@@ -1722,7 +1722,7 @@
       ],
       "mission": "mission.side_club_ious",
       "title": "The Club's Last IOUs",
-      "note": "Bus terminal lockers, a church, a train station",
+      "note": "Penn Station lockers, a church, a mailbox",
       "side": true,
       "when": {
         "sideFound": "mission.side_club_ious"

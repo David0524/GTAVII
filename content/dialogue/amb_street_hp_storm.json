@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_hp_storm",
+  "context": "People bunched under the station's edge, watching the rain.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.rain_pedestrian",
+      "emotion": "resigned",
+      "text": "They tore down a palace. You'd think they'd have kept the roof.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.rain_pedestrian",
+      "emotion": "wistful",
+      "text": "I got married out of that waiting room. Track nine, to Trenton.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

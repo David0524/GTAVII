@@ -19,13 +19,6 @@
       "place": "interior.station_house_desk"
     },
     {
-      "id": "o2",
-      "type": "goto",
-      "text": "Station-house corridor",
-      "to": "loc.station_house",
-      "radius": 20
-    },
-    {
       "id": "o3",
       "type": "dialogue",
       "text": "Read the first poster",
@@ -38,11 +31,18 @@
       "text": "The post office wall, W 33rd & 8th",
       "to": "W 33rd St & 8th Ave",
       "radius": 20
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Look at the painted-over wall",
+      "script": "dlg.side_wanted_1971_3",
+      "place": "W 33rd St & 8th Ave"
     }
   ],
   "fail": [],
   "checkpoints": [
-    "o2"
+    "o3"
   ],
   "rewards": {
     "text": "Lore; a hidden line in M25",

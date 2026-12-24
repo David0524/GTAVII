@@ -254,19 +254,19 @@
       "people": [
         {
           "who": "char.sam_feld",
-          "spot": "by the cutting table",
+          "slot": "sam_feld",
           "pose": "stand",
           "faces": "player"
         },
         {
           "who": "char.carmen_arce",
-          "spot": "at a machine in row three",
+          "slot": "carmen_machine",
           "pose": "sit",
           "faces": "player"
         },
         {
           "who": "char.dwayne_little",
-          "spot": "by the freight door",
+          "slot": "presser",
           "pose": "stand",
           "faces": "player"
         }
@@ -377,10 +377,32 @@
     {
       "mission": "mission.contact_sheet",
       "number": 5,
+      "objective": "o5d",
+      "script": "dlg.m05_herald",
+      "lead": "char.teddy_arce",
+      "place": "W 34th St & 6th Ave",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.contact_sheet",
+      "number": 5,
       "objective": "o7b",
       "script": "dlg.m05_mayhew",
       "lead": "char.teddy_arce",
       "place": "loc.hotel_pennsylvania",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.contact_sheet",
+      "number": 5,
+      "objective": "o9",
+      "script": "dlg.m05_close",
+      "lead": "char.teddy_arce",
+      "place": "loc.herald_sq_store",
       "mode": "voice",
       "people": [],
       "placeNotEntered": true
@@ -450,7 +472,12 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "car": {
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#1c222c"
+      }
     },
     {
       "mission": "mission.the_club",
@@ -723,7 +750,7 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "at a window table with coffee and pie",
+          "slot": "delphine_moore",
           "pose": "sit",
           "faces": "player"
         }
@@ -879,7 +906,7 @@
       "people": [
         {
           "who": "char.tina_mercado",
-          "spot": "at a table",
+          "slot": "tina_mercado",
           "pose": "sit",
           "faces": "player"
         },
@@ -948,6 +975,16 @@
     {
       "mission": "mission.lunch_counter",
       "number": 12,
+      "objective": "o3b",
+      "script": "dlg.m12_watching",
+      "lead": "char.delphine_moore",
+      "place": "interior.herald_lunch_counter",
+      "mode": "voice",
+      "people": []
+    },
+    {
+      "mission": "mission.lunch_counter",
+      "number": 12,
       "objective": "o6",
       "script": "dlg.m12_delphine_calloway",
       "lead": "char.delphine_moore",
@@ -974,7 +1011,7 @@
       "people": [
         {
           "who": "char.earl_poole",
-          "spot": "under the awning",
+          "spot": "at his stand under the street lamp",
           "pose": "stand",
           "faces": "player"
         }
@@ -1424,9 +1461,28 @@
       "script": "dlg.m18_delphine",
       "lead": "char.delphine_moore",
       "place": "loc.varelas_loft",
-      "mode": "voice",
-      "people": [],
-      "placeNotEntered": true
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.nick_varelas",
+          "spot": "by the green sedan with an envelope",
+          "pose": "stand",
+          "faces": "char.dennis_wurtz"
+        },
+        {
+          "who": "char.dennis_wurtz",
+          "spot": "at the curb by his green sedan",
+          "pose": "stand",
+          "faces": "char.nick_varelas"
+        }
+      ],
+      "placeNotEntered": true,
+      "watch": 16,
+      "car": {
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#2f4a35"
+      }
     },
     {
       "mission": "mission.cold_storage",
@@ -1464,7 +1520,7 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "by the dock door with her bag",
+          "spot": "in the dock door with her bag",
           "pose": "lean",
           "faces": "player"
         }
@@ -1646,7 +1702,7 @@
       "people": [
         {
           "who": "npc.chop_house_waiter",
-          "spot": "beside Nick's table with the empty plate",
+          "slot": "nick_guest",
           "pose": "stand",
           "faces": "player"
         }
@@ -1677,7 +1733,7 @@
       "people": [
         {
           "who": "char.bernard_ostrow",
-          "spot": "at the lobby table",
+          "slot": "resident_tenant",
           "pose": "sit",
           "faces": "player"
         }
@@ -1769,7 +1825,7 @@
       "people": [
         {
           "who": "char.bernard_ostrow",
-          "spot": "at the lobby table with a magnifying glass",
+          "slot": "resident_lobby",
           "pose": "sit",
           "faces": "player"
         },
@@ -2198,7 +2254,7 @@
         },
         {
           "who": "char.dennis_wurtz",
-          "spot": "on a bar stool",
+          "slot": "public_bar",
           "pose": "sit",
           "faces": "player"
         }
@@ -2216,7 +2272,7 @@
       "people": [
         {
           "who": "char.dennis_wurtz",
-          "spot": "by a rack of minks",
+          "slot": "cutter",
           "pose": "stand",
           "faces": "player"
         }
@@ -2329,6 +2385,17 @@
     {
       "mission": "mission.the_march",
       "number": 28,
+      "objective": "o5b",
+      "script": "dlg.m28_sign",
+      "lead": "char.nick_varelas",
+      "place": "W 32nd St & 6th Ave",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.the_march",
+      "number": 28,
       "objective": "o7",
       "script": "dlg.m28_owner",
       "lead": "char.nick_varelas",
@@ -2361,7 +2428,7 @@
       "people": [
         {
           "who": "char.bernard_ostrow",
-          "spot": "at the lobby table",
+          "slot": "resident_tenant",
           "pose": "sit",
           "faces": "player"
         }
@@ -2379,7 +2446,7 @@
       "people": [
         {
           "who": "char.bernard_ostrow",
-          "spot": "at the lobby table",
+          "slot": "resident_tenant",
           "pose": "sit",
           "faces": "player"
         }
@@ -2398,7 +2465,7 @@
       "people": [
         {
           "who": "char.ruth_calloway",
-          "spot": "driver's seat of her car at Fifth & 36th",
+          "spot": "driver's seat of her car at Fifth & 33rd",
           "pose": "sit",
           "faces": "player"
         },
@@ -2503,6 +2570,13 @@
       "mode": "live",
       "people": [
         {
+          "who": "char.tina_mercado",
+          "slot": "tina_table",
+          "pose": "sit",
+          "faces": "player",
+          "if": "flag.tina_stays && !flag.club_count_settled"
+        },
+        {
           "who": "char.claudette_bijou",
           "spot": "at the back table",
           "pose": "sit",
@@ -2513,13 +2587,6 @@
           "slot": "bartender_rita",
           "pose": "stand",
           "faces": "player"
-        },
-        {
-          "who": "char.tina_mercado",
-          "spot": "at the back table",
-          "pose": "sit",
-          "faces": "player",
-          "if": "flag.tina_stays && !flag.club_count_settled"
         }
       ],
       "placeNotEntered": true
@@ -2561,8 +2628,15 @@
       "script": "dlg.m31_lease",
       "lead": "char.delphine_moore",
       "place": "loc.beauty_shop",
-      "mode": "voice",
-      "people": [],
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.rita_haines",
+          "spot": "on a folding chair in the front row with a pencil",
+          "pose": "sit",
+          "faces": "the player"
+        }
+      ],
       "placeNotEntered": true,
       "cutscene": "cut.m31_the_vote"
     },
@@ -2728,21 +2802,6 @@
       ]
     },
     {
-      "mission": "mission.side_tar_beach",
-      "objective": "o5",
-      "script": "dlg.side_tar_beach_2",
-      "place": "interior.arden_back_stairs",
-      "mode": "live",
-      "people": [
-        {
-          "who": "npc.hotel_bar_regular",
-          "slot": "back_stairs_a",
-          "pose": "stand",
-          "faces": "player"
-        }
-      ]
-    },
-    {
       "mission": "mission.side_platform_dip",
       "objective": "o4",
       "script": "dlg.side_platform_dip_1",
@@ -2768,6 +2827,147 @@
           "who": "char.rizo_147",
           "slot": "platform_one",
           "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_reunion",
+      "objective": "o1",
+      "script": "dlg.side_october_reunion",
+      "place": "interior.corwin_lobby",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "slot": "resident_lobby",
+          "pose": "sit",
+          "faces": "player"
+        },
+        {
+          "who": "char.cornelius_ames",
+          "spot": "by the desk near the radio",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.axel_lindgren",
+          "spot": "beside cornelius_ames",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_reunion",
+      "objective": "o1s",
+      "script": "dlg.side_october_reunion",
+      "place": "loc.corwin_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "spot": "in her chair beside the hotel door",
+          "pose": "sit",
+          "faces": "player"
+        },
+        {
+          "who": "char.cornelius_ames",
+          "spot": "by the radio on a box",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.axel_lindgren",
+          "spot": "beside cornelius_ames",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_envelope",
+      "objective": "o1",
+      "script": "dlg.side_october_envelope",
+      "place": "interior.beauty_shop",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.rita_haines",
+          "spot": "between the two old chairs",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.claudette_bijou",
+          "spot": "beside rita_haines with an envelope",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_envelope",
+      "objective": "o1n",
+      "script": "dlg.side_october_envelope",
+      "place": "interior.arden_lobby",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.rita_haines",
+          "slot": "bartender_rita",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.claudette_bijou",
+          "spot": "at the back table with an envelope",
+          "pose": "sit",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_desk",
+      "objective": "o1",
+      "script": "dlg.side_october_desk",
+      "place": "interior.varelas_office",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.eleni_varelas",
+          "slot": "eleni_desk",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_desk",
+      "objective": "o3",
+      "script": "dlg.side_october_corwin_open",
+      "place": "interior.corwin_lobby",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "slot": "resident_lobby",
+          "pose": "sit",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.side_october_desk",
+      "objective": "o3s",
+      "script": "dlg.side_october_corwin_sold",
+      "place": "loc.corwin_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.odessa_pruitt",
+          "spot": "in her chair beside the hotel door",
+          "pose": "sit",
           "faces": "player"
         }
       ]

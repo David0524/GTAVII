@@ -48,7 +48,7 @@
     {
       "id": "o1",
       "type": "goto",
-      "text": "Drive to Lisle's, Fifth & 36th",
+      "text": "Get to Lisle's, Fifth & 36th",
       "to": "loc.lisle_office",
       "radius": 20
     },

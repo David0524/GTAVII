@@ -535,6 +535,91 @@
       "context": "fear",
       "emotion": "shaken",
       "text": "I'll walk to Jersey. People have walked to Jersey."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "That's my train knee! I need that knee!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "You want my seat too? Take my seat too!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Oh! I thought you were the five-eighteen!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "My hat! No, it's on my head. Never mind. My hat!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Last train's in nine minutes. Get in line."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "weary",
+      "text": "I've been bumped since New Jersey. Go ahead."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Watch it. I'm asleep. I just happen to be walking."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "They'll blame the rain. Yesterday they blamed the sun."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Wet wool and sixty strangers. See you on the platform."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "The timetable says nothing about this. The timetable says nothing."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! Lower level! Everybody take the lower level!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "I'm behind my newspaper. Nobody's ever been shot through the real estate."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Don't shoot, I'm only here twice a day!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Is this about the fare? I paid the fare!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I'll take the next train. I'll take any next train."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Cars on the sidewalk. That's what I get for not taking the bus."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "That's a curb! It's the only thing we have!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

@@ -13,13 +13,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Big Cyrus's cart, 34th & Seventh",
-      "to": "W 34th St & 7th Ave",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "Buy a frank. Ask what he's seen.",

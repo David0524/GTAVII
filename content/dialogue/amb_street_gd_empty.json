@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_gd_empty",
+  "context": "A watchman and a cabbie on a street with nobody in it.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.night_watchman",
+      "emotion": "peaceful",
+      "text": "Hear that? Saturday. You can hear the traffic light change.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_driver",
+      "emotion": "sour",
+      "text": "I can hear my meter not running.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

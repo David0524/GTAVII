@@ -63,10 +63,18 @@
       "at": "interior.herald_lunch_counter"
     },
     {
+      "id": "o3b",
+      "type": "dialogue",
+      "text": "Watch Teddy from two stools down",
+      "script": "dlg.m12_watching",
+      "place": "interior.herald_lunch_counter"
+    },
+    {
       "id": "o4",
       "type": "photo",
       "text": "Photograph who Teddy's talking to",
       "subject": "char.ruth_calloway",
+      "with": "char.teddy_arce",
       "minScreenFraction": 0.06,
       "at": "interior.herald_lunch_counter"
     },
@@ -85,7 +93,7 @@
     {
       "id": "o5b",
       "type": "combat",
-      "mode": "defend",
+      "mode": "melee",
       "targets": [
         {
           "archetype": "npc.plainclothes",
@@ -95,7 +103,7 @@
       "nonLethalAllowed": true,
       "text": "Get the two men off Calloway",
       "protect": "char.ruth_calloway",
-      "note": "Plainclothes cops: ordinary killable police (heat only). Calloway is essential. Cops among the targets are ordinary killable police (heat only).",
+      "note": "Delphine has no gun here, so nobody draws one: nightsticks and fists. `protect` still counts. Plainclothes cops: ordinary killable police (heat only). Calloway is essential. Cops among the targets are ordinary killable police (heat only).",
       "place": "loc.calloway_car"
     },
     {

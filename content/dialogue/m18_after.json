@@ -3,6 +3,12 @@
   "context": "M18 o6b. The Varelas dock after the hijack. Yiannis comes out with the lantern.",
   "lines": [
     {
+      "id": "l0",
+      "speaker": "char.yiannis_doukas",
+      "emotion": "blunt",
+      "text": "Villalba's men. He runs the truckers' radio. Nights, he robs their trucks."
+    },
+    {
       "id": "l1",
       "speaker": "char.yiannis_doukas",
       "emotion": "blunt",

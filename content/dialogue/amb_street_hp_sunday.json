@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_hp_sunday",
+  "context": "Two visitors in front of dark store windows.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_fare_tourist",
+      "emotion": "disappointed",
+      "text": "We came from Ohio. The biggest store there is, and it's shut.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_fare_tourist",
+      "emotion": "content",
+      "text": "I've been to it, then. And it cost me nothing.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

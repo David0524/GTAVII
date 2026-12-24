@@ -275,7 +275,7 @@ COMBAT = {
     {"id": "o5c", "type": "dialogue", "script": "dlg.m04_brawl_after", "text": "Help Mr. Baek up", "if": "flag.teddy_stepped_in_baek"}]},
    "duration": 17, "checkpoints": ["o2", "o3", "o5", "o5b", "o6"]},
  "mission.contact_sheet": {"after": {"o7": [
-    {"id": "o8", "type": "evade", "from": ["npc.lisle_driver"], "breakDistanceM": 80, "safeZones": ["loc.hotel_pennsylvania", "loc.herald_sq_store"],
+    {"id": "o8", "type": "evade", "from": ["npc.lisle_driver"], "breakDistanceM": 80, "safeZones": ["loc.herald_sq_store"],
      "text": "Lisle's driver saw the camera. Lose him.", "fallback": "goto with timeLimitSec 120"}]},
    "duration": 15, "checkpoints": ["o3", "o5", "o6", "o8"]},
  "mission.the_club": {"after": {"o5": [

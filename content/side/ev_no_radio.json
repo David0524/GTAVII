@@ -13,14 +13,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "The man at the parked car",
-      "to": "W 25th St & 10th Ave",
-      "radius": 25,
-      "note": "A thief has a car door jimmied and is prying out the dashboard radio. A hand-lettered NO RADIO sign sits in the next car's window."
-    },
-    {
       "id": "o2",
       "type": "chase",
       "text": "Catch the radio thief",
@@ -45,7 +37,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o1"
+    "o2"
   ],
   "rewards": {
     "text": "$10 from the owner, or $15 at a fence (+1 heat if seen)",

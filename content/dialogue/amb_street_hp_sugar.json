@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_hp_sugar",
+  "context": "Two shoppers with grocery bags at the curb.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "outraged",
+      "text": "Five pounds of sugar, and I counted my change twice.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "dry",
+      "text": "Drink it black. That's what I told my wife. She's still not talking to me.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

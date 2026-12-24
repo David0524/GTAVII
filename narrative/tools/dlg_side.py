@@ -25,6 +25,12 @@ CAST = [
  svc("char.marty_fence", "Marty Glass", 55, "Fence with a weekly want list", "Back room behind a radio-repair shop, W 39th St & 9th Ave",
      ["This week I want a radio, a camera, and a fur. Don't ask about the fur.", "Thirty percent. Forty if it's clean. Nothing's clean.", "I don't buy from cops, drunks, or people who cry."],
      "Cardigan, jeweller's loupe on a cord, a radio always half-assembled on the counter"),
+ dict(svc("char.cornelius_ames", "Cornelius Ames", 76, "Retired bosun; sailed with Walter Hollis and wrote him letters", "The Corwin, October only",
+     ["Bosun, thirty-one years. I still count heads.", "Walt cooked. We complained. That's a ship.", "It was his turn to pick the place."],
+     "Navy blazer with one button replaced, a cap he takes off indoors, a cane he denies needing", note="He writes the letter in dlg.act_desk_letter. The Reunion (October)."), pronouns="he"),
+ dict(svc("char.axel_lindgren", "Axel Lindgren", 73, "Retired deckhand; the bosun's friend and the other half of the reunion", "The Corwin, October only",
+     ["Nine of us in 'sixty-eight.", "He's the bosun. I just carry the sandwiches.", "We always lose this one."],
+     "Tall, stooped, a good brown jacket too wide for him now, hands scarred by rope", note="The Reunion (October)."), pronouns="he"),
  svc("char.lou_ferraro", "Lou Ferraro", 66, "Projectionist on the Deuce; lost the reels of 'Pier Seventeen' (1949)", "The Velvet Moon projection booth",
      ["Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them.", "Every grindhouse on the Deuce has had one. Some still do.", "Bring me a reel, I'll show you a city that's gone."],
      "Thick glasses, a cardigan with burn holes, smells of acetate"),
@@ -70,7 +76,7 @@ def ch(*opts):
         out.append(d)
     return {"id": "c1", "choices": out}
 
-CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective"))
+CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective", "char.cornelius_ames", "char.axel_lindgren"))
 HAROLD, DET = "char.harold_cho", "char.pier17_detective"
 s("dlg.side_cardiac_fare_1", "Encounter: a woman flags the cab; her husband Artie (adult, a print-shop foreman) is having a heart attack.",
   ("npc.cab_fare_night_worker", "strained", "Pennington General. Now. Not in a minute. Now. It's his heart."),
@@ -335,6 +341,30 @@ s("dlg.side_practice_chair_grade", "After the rhythm piece (gameplay f34b8b8: rh
   {"id": "l_c", "speaker": ZEK, "emotion": "kind", "text": "Hair grows back. That's the beauty of this trade. Sit again Thursday.", "ifGrade": "C"},
   {"id": "l_c2", "speaker": "npc.hotel_bar_regular", "emotion": "rueful", "text": "My wife's gonna ask what happened. I'll say the war.", "ifGrade": "C"},
   {"id": "l_end", "speaker": "char.delphine_moore", "emotion": "inner", "text": "Rule twenty: a skill is a door. Tina just found the handle."})
+
+# ---------------- endings (24 Dec): jobs that used to stop without a word (narrative/STRANGER_READ_M15_M32.md)
+s("dlg.side_numbers_runner_2", "Earl's stand; the slips are in.",
+  ("char.earl_poole", "slow", "All here, and no news. That's a perfect day. Sit. One shoe's worse than the other."))
+s("dlg.side_ticker_2", "The Ticker's midtown bureau, the prints on the desk (Delphine).",
+  ("npc.ticker_editor", "rapid", "You beat the press car! Page four. How do you spell your name?"),
+  ("char.delphine_moore", "dry", "I don't. Print it without."))
+s("dlg.side_telegrams_2", "The telegraph office, the round finished.",
+  ("npc.bank_teller", "brisk", "All delivered, and nobody hit you. The horse-race man tipped? Then he hasn't read it yet."))
+s("dlg.side_own_business_3", "Hanyang House, the ledger closed after the first week.",
+  ("char.mi_sook_baek", "sharp", "First week. The books balance. I checked them after you did. Twice. Now eat something."))
+s("dlg.side_club_ious_2", "The mailbox at W 33rd & 8th (Delphine). It stays open on purpose.",
+  ("char.delphine_moore", "inner", "That's five gone home. The sixth never left an address. Only her handwriting."),
+  ("char.delphine_moore", "inner", "So the count isn't finished. I'll leave her line open."))
+s("dlg.side_club_crisis_3", "The club table, afterwards.",
+  ("char.rita_haines", "warm", "I heard already, sugar. Everybody heard. Her mama sent a cake. The cake did the stairs."))
+s("dlg.side_wanted_1971_3", "The post office wall, W 33rd & 8th (Teddy).",
+  ("char.teddy_arce", "inner", "They painted the wall over. You can still see where the faces were."))
+s("dlg.enc_wrong_bag_3", "The laundromat, the right bag back.",
+  ("npc.laundry_customer", "touched", "My shirts! And they're folded. Nobody's ever folded them."),
+  ("npc.laundry_customer", "proud", "Here, take one. It says 'Murray.' Tonight you're Murray."))
+s("dlg.side_buyers_banquet_4", "The ballroom, Kallis's man gone (Nick).",
+  ("char.eleni_varelas", "dry", "Nobody noticed. That's the best thing anybody can say about a party."),
+  ("char.nick_varelas", "dry", "Ohio noticed. Ohio liked the salt."))
 
 for sid, d in S.items():
     (C / "dialogue" / f"{sid.split('.', 1)[1]}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")

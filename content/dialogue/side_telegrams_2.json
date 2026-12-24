@@ -1,0 +1,12 @@
+{
+  "id": "dlg.side_telegrams_2",
+  "context": "The telegraph office, the round finished.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.bank_teller",
+      "emotion": "brisk",
+      "text": "All delivered, and nobody hit you. The horse-race man tipped? Then he hasn't read it yet."
+    }
+  ]
+}

@@ -83,48 +83,15 @@
     },
     {
       "id": "o6",
-      "type": "evade",
-      "text": "Lose them in the dark passage",
-      "from": [
-        "char.jimmy_brannock",
-        "npc.plainclothes"
-      ],
-      "breakDistanceM": 90,
-      "safeZones": [
-        "interior.penn_ind_platform"
-      ],
+      "type": "wait",
+      "text": "Keep still in the dark. Let them pass.",
+      "seconds": 20,
       "hazards": [
         "rats (swarm, startle)",
-        "flooded section",
         "dead lights"
       ],
-      "fallback": "goto interior.penn_ind_platform with timeLimitSec 150",
-      "traversal": [
-        {
-          "move": "vault",
-          "at": "a fallen 'PASSAGE CLOSED' sawhorse at the 33rd St gate",
-          "marker": "tv.passage_gate"
-        },
-        {
-          "move": "climb",
-          "at": "over a heap of dumped display fixtures from the shuttered shops",
-          "marker": "tv.passage_fixtures"
-        },
-        {
-          "move": "crowd_push",
-          "at": "through a sleeping-bag row by the dead lights (walk; don't run anyone over)",
-          "marker": "tv.passage_sleepers",
-          "note": "Running here is a choice with a reputation cost."
-        },
-        {
-          "move": "cellar_doors",
-          "at": "a service hatch into the Penn IND mezzanine",
-          "marker": "tv.passage_hatch"
-        }
-      ],
-      "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
-      "checkpointAfterMarker": "tv.passage_fixtures",
+      "note": "The passage is a dead end (interiors: 40 m, shut shutters at the far end), so she hides in it. Brannock finds her all the same: o7 begins where she stands.",
       "place": "interior.passage_33rd"
     },
     {
@@ -137,22 +104,23 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Fight Brannock on the platform",
+      "text": "Fight Brannock in the station",
       "hazards": [
         "platform edge",
         "an arriving train (timed, telegraphed)"
       ],
-      "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only).",
+      "note": "`room`: best on this station's own platform, down the stairs; a build that cannot send her there has the fight where she stands. Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only).",
       "enemyWeapons": [
         "item.nightstick"
       ],
-      "place": "interior.penn_ind_platform"
+      "place": "interior.herald_sq_station",
+      "room": "subway_platform"
     },
     {
       "id": "o8",
       "type": "goto",
       "text": "Take the downtown local to 23rd St",
-      "to": "W 23rd St & 8th Ave",
+      "to": "W 23rd St & 6th Ave",
       "radius": 20,
       "note": "Ride one stop; the train is a moving set (sway, flickering lights, graffiti cars)."
     },
@@ -245,12 +213,11 @@
   "locations": [
     "loc.arden_hotel",
     "W 34th St & 6th Ave",
-    "8th Ave & W 33rd St",
-    "W 23rd St & 8th Ave",
+    "W 23rd St & 6th Ave",
     "loc.korean_restaurant"
   ],
-  "mobile": "The underground is navigated by lit signs and the passage's single track of bulbs; route knowledge (the passage links Herald Square to Penn Station) is the solution. Rats are a startle, not damage. The train arrival is telegraphed 6+ seconds ahead. Melee on soft lock.",
-  "design": "**The subway story mission** (user: 'Maybe a mission in the subways'). Uses what only the subway has: a token booth and turnstiles, a half-abandoned pedestrian passage from Herald Square toward Penn Station (real; sources differ on when it closed, 1970s or c.1990), rats, a platform fight with a train coming, and a one-stop ride on a graffiti-covered local. Content rule: the third rail is a visible hazard with no instructional detail. Then the kye hand-off and Tina's confession, as before.",
+  "mobile": "The underground is navigated by lit signs and the passage's single track of bulbs; the old passage is a place to hide, not a way out. Rats are a startle, not damage. The train arrival is telegraphed 6+ seconds ahead. Melee on soft lock.",
+  "design": "**The subway story mission** (user: 'Maybe a mission in the subways'). Uses what only the subway has: a token booth and turnstiles, a half-abandoned pedestrian passage from Herald Square toward Penn Station (real; sources differ on when it closed, 1970s or c.1990; shut at the far end here, so she hides in it), rats, a platform fight with a train coming, and a one-stop ride on a graffiti-covered local. Content rule: the third rail is a visible hazard with no instructional detail. Then the kye hand-off and Tina's confession, as before.",
   "timeOfDay": "night",
   "essential": [
     {

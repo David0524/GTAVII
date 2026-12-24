@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_brownout",
+  "context": "The day after 'Brownout'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "plain",
+      "text": "They were climbing the truck. For ice!",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_husband",
+      "emotion": "plain",
+      "text": "It was ninety-six and dark. I'd have climbed it.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

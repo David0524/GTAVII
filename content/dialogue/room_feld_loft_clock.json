@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_feld_loft_clock",
+  "context": "The time clock has been wrong since spring.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "suspicious",
+      "text": "That clock says ten to twelve.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "dry",
+      "text": "It says that until Feld's had his lunch.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

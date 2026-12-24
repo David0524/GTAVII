@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_ms_rain",
+  "context": "Two people sharing one newspaper as a roof.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.rain_pedestrian",
+      "emotion": "gallant",
+      "text": "Take the sports section. It's thicker. It was a doubleheader.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.rain_pedestrian",
+      "emotion": "dry",
+      "text": "And we lost both. I can feel it coming through.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

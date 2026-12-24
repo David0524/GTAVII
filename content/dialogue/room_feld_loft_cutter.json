@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_feld_loft_cutter",
+  "context": "The cutting table. Forty layers of rayon under one blade.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "proud",
+      "text": "Forty layers. One mistake, that's forty mistakes.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_pushboy",
+      "emotion": "cheerful",
+      "text": "So make one good one.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

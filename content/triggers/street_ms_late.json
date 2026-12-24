@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_ms_late",
+  "volume": {
+    "at": "E 23rd St & Madison Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "22:00",
+      "03:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_ms_late",
+      "at": "E 23rd St & Madison Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}
