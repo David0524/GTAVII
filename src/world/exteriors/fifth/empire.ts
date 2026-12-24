@@ -17,7 +17,7 @@
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import { frame, type Kit, type MatKey } from '../kit';
 import { letters } from '../props';
-import { farOnly } from '../farKit';
+import { farOnly } from '../farKit'; import { lobby } from './windows';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 type Side = 'E' | 'W' | 'N' | 'S';
@@ -200,6 +200,11 @@ function layout(s: Side, len: number): Bay[] {
     : [['end', 1.7], ...Array.from({ length: 6 }, () => ['bay', 5.7] as [Bay['k'], number]), ['door', 8.6], ...Array.from({ length: 7 }, () => ['bay', 5.7] as [Bay['k'], number]), ['door', 8.6], ...Array.from({ length: 6 }, () => ['bay', 5.7] as [Bay['k'], number]), ['end', 1.7]];
   const f = len / seq.reduce((n, q) => n + q[1], 0); let x = 0; return seq.map(([k, w]) => { const a = x; x += w * f; return { k, a, b: x }; });
 }
+/** the shop fronts' footprints, [wall start, wall end, how far out], for people to walk round (./standOut) */
+export const SHOP_FOOT = (['E', 'N', 'S'] as const).flatMap((s): [P2, P2, number][] => {
+  const [a, b] = ends(BASE, s), len = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (q: number): P2 => [a[0] + ((b[0] - a[0]) * q) / len, a[1] + ((b[1] - a[1]) * q) / len], out: [P2, P2, number][] = []; let from: number | null = null, to = 0;
+  for (const q of layout(s, len)) { if (q.k === 'door') { if (from !== null) out.push([at(from), at(to), OUT + 0.12]); from = null; } else { from ??= q.a; to = q.b; } } if (from !== null) out.push([at(from), at(to), OUT + 0.12]); return out;
+});
 /** a tall opening of three storeys: stone jambs, panes, spandrels, steel edges */
 function tall(h: Hole, depth: number, n: number, floors: number) {
   const D = L === 2 ? 0 : -depth, w = h.s1 - h.s0, g = K.grime;
@@ -264,8 +269,8 @@ function entrance(a: number, b: number, main: boolean) {
   }
   if (main && L < 2) { paint([0.33, 0.25, 0.12], 1); letters(K, 'roofkit', 'EMPIRE STATE', c, 21.15, 0, 0.92, 0.07, L, 0.22); }
   // the doors, set back: two in the middle, a revolving door each side, light behind them
-  const D = L === 2 ? 0 : -1.5, room = (s0: number, s1: number, u: number, v: number, d: number) => { K.rgb = T.shopRGB(true, main ? 0.42 : 0.17, hw, 13, dy); K.uvMap = (s, y) => [s - c, y]; K.wall('shopglass', s0, s1, u, v, d); K.rgb = null; K.uvMap = null; };
-  room(c - hw, c + hw, 0.04, dy, D);
+  const D = L === 2 ? 0 : -1.5, room = (s0: number, s1: number, u: number, v: number, d: number) => { K.rgb = T.shopRGB(true, main ? 0.42 : 0.17, hw, 13, dy); K.uvMap = (s, y) => [s - c, y]; K.wall(main && L < 2 ? 'clearglass' : 'shopglass', s0, s1, u, v, d); K.rgb = null; K.uvMap = null; };
+  room(c - hw, c + hw, 0.04, dy, D); if (main && L < 2) { lobby(K, c, hw, dy, D - 0.03, L); K.resetState(0.93); }
   if (L === 2) { paint(GRANITE); K.wall('roofkit', c - hw, c + hw, -1.2, 0.04, 0); }
   else {
     const MARB: V3 = main ? [0.3, 0.17, 0.13] : [0.24, 0.24, 0.24]; paint(MARB, 0.8);

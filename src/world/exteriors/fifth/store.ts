@@ -11,7 +11,7 @@
 import type { BuildingSpec, FaceSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { farOnly } from '../farKit';
+import { farOnly } from '../farKit'; import { showWindow } from './windows';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const LIME: MatKey = 'limestone_smooth', IRON: V3 = [0.05, 0.05, 0.045], BRONZE: V3 = [0.1, 0.075, 0.045], SASH: V3 = [0.1, 0.1, 0.085], GRANITE: V3 = [0.2, 0.195, 0.185];
@@ -40,6 +40,8 @@ function wall(m: MatKey, a: number, b: number, y0: number, y1: number, hs: Hole[
   if (L < 2 || hs.some((h) => h.arch)) { T.wallWithHoles(K, m, a, b, y0, y1, hs); return; }
   if (!hs.length) { K.wall(m, a, b, y0, y1); return; } K.wall(m, a, b, y0, hs[0].y0); K.wall(m, a, b, hs[0].y1, y1); let x = a; for (const h of hs) { K.wall(m, x, h.s0, h.y0, h.y1); x = h.s1; } K.wall(m, x, b, hs[0].y0, hs[0].y1);
 }
+/** the same wall without the fine caster round its windows: past 35 m up nobody on the street can tell their edge shadows, and the arches cost most */
+function highWall(...q: Parameters<typeof wall>) { const r = K.buf('relief'), n = r.idx.length, v = r.vc; wall(...q); r.idx.length = n; r.p.length = v * 3; r.n.length = v * 3; r.uv.length = v * 2; r.c.length = v * 3; }
 /** a giant half column, or a pilaster, on its pedestal */
 function order(s: number, round: boolean, proj: number, fluted = false) {
   const m = LIME, y1 = Y.arch - 0.75; if (L === 2) { K.grime = 0.95; K.wall(m, s - 0.55, s + 0.55, 0, Y.arch, 0.3 + proj); return; }
@@ -57,6 +59,8 @@ function canopy(c: number, w: number, d0: number) {
 }
 
 interface Side { a: P2; b: P2; bays: number; /** projecting entrance bays */ portico: [number, number] | null; doors: number[]; /** bays with show windows (the rest: windows behind a grille over a stone panel) */ show: (i: number) => boolean; round: boolean; /** tower over these bays */ tower: [number, number] | null; brick?: boolean }
+/** windows with a set of their own (./windows): all six on Fifth, and the first two round the corner on 34th; the others show the store's floor */
+const DRESSED = (S: Side, i: number) => S.round || (S.doors[0] === 6 && i < 2);
 /** one run of bays of a side, from bay i0 to i1 */
 function run(S: Side, i0: number, i1: number, oy: number) {
   const { fr, L: len } = T.frameFor(S.a, S.b, oy); K.f = fr; const bw = len / S.bays, D = 0.55, x0 = i0 * bw, x1 = i1 * bw, proj = (i: number) => (S.portico && i >= S.portico[0] && i < S.portico[1] ? 0.7 : 0);
@@ -65,7 +69,7 @@ function run(S: Side, i0: number, i1: number, oy: number) {
   cs.forEach((c, j) => { const i = i0 + j, h: Hole = { s0: c - hw, s1: c + hw, y0: Y.shop0, y1: Y.spring, arch: true }, d = L === 2 ? 0 : -D + 0.02, door = S.doors.includes(i), show = S.show(i); K.resetState(0.95); reveal(h, D, LIME);
     const goods = (s0: number, s1: number, y0: number, y1: number) => { K.rgb = T.shopRGB(true, (i * 0.618) % 1, hw, door ? 13 : 5, Y.shop1 - Y.shop0); K.uvMap = (s, y) => [s - c, y - Y.shop0]; K.wall('shopglass', s0, s1, y0, y1, d); K.rgb = null; K.uvMap = null; };
     if (door) { goods(h.s0, h.s1, Y.shop0, Y.shop1); paint(BRONZE, 1); K.wall('roofkit', h.s0, h.s1, Y.shop0 - 0.01, Y.shop0 + 0.3, d + 0.02); if (L < 2) { for (let q = 0; q <= 6; q++) { const x = h.s0 + (q * (h.s1 - h.s0)) / 6; K.box('roofkit', x - 0.06, x + 0.06, Y.shop0, 3.4, d, d + 0.1, ['back', 'bottom']); } K.box('roofkit', h.s0, h.s1, 2.75, 2.95, d, d + 0.12, ['back']); K.box('roofkit', h.s0, h.s1, 3.4, 3.75, d, d + 0.14, ['back']); paint(GRANITE, 0.85); for (let q = 0; q < 3; q++) K.box('stone', c - hw - 0.3, c + hw + 0.3, -1.4, Y.shop0 - 0.18 * q, 0, 0.45 + 0.3 * q, ['back', 'bottom']); } }
-    else if (show) { goods(h.s0, h.s1, Y.shop0, Y.shop1); if (L < 2) { paint(BRONZE, 1); K.box('roofkit', h.s0, h.s1, Y.shop0, Y.shop0 + 0.16, d, d + 0.1, ['back']); for (const x of [h.s0 + 0.05, h.s1 - 0.05]) K.box('roofkit', x - 0.05, x + 0.05, Y.shop0, Y.shop1, d, d + 0.1, ['back']); } }
+    else if (show) { const set = L < 2 && DRESSED(S, i); if (set) { K.rgb = T.shopRGB(true, (i * 0.618) % 1, hw, 5, Y.shop1 - Y.shop0); K.uvMap = (s, y) => [s - c, y - Y.shop0]; K.wall('clearglass', h.s0, h.s1, Y.shop0, Y.shop1, d); K.rgb = null; K.uvMap = null; showWindow({ k: K, s0: h.s0, s1: h.s1, y0: Y.shop0, y1: Y.shop1, d0: d - 0.03, d1: d - 1.95, lod: L, pick: i < 3 ? i : i - 3 }); K.resetState(0.95); } else goods(h.s0, h.s1, Y.shop0, Y.shop1); if (L < 2) { paint(BRONZE, 1); K.box('roofkit', h.s0, h.s1, Y.shop0, Y.shop0 + 0.16, d, d + 0.1, ['back']); for (const x of [h.s0 + 0.05, h.s1 - 0.05]) K.box('roofkit', x - 0.05, x + 0.05, Y.shop0, Y.shop1, d, d + 0.1, ['back']); } }
     else { K.wall(LIME, h.s0, h.s1, Y.shop0, 2.7, L < 2 ? d + 0.1 : 0); if (L < 2) K.poly(LIME, [[h.s0, 2.7, d + 0.1], [h.s1, 2.7, d + 0.1], [h.s1, 2.7, d], [h.s0, 2.7, d]], [0, 1, 0]); triple({ ...h }, D, 2.7, Y.shop1); if (L < 2) { paint(IRON, 1); for (let q = 1; q < 14; q++) { const x = h.s0 + (q * (h.s1 - h.s0)) / 14; K.wall('roofkit', x - 0.02, x + 0.02, 2.7, Y.shop1, d + 0.16); } } }
     // the blind panel and the architrave between the storeys, then the arched window in six lights
     paint(BRONZE, show && !door ? 0.7 : 1); K.wall('roofkit', h.s0, h.s1, Y.shop1 - (L < 2 ? 0.2 : 0), 5.7, d + (L < 2 ? 0.05 : 0)); K.resetState(0.9); if (L < 2) K.box(LIME, h.s0, h.s1, 5.7, Y.up, d, d + 0.3, ['back', 'left', 'right'], 1, 0.5); else K.wall(LIME, h.s0, h.s1, 5.7, Y.up);
@@ -89,7 +93,7 @@ function run(S: Side, i0: number, i1: number, oy: number) {
     if (!r) { K.resetState(0.92); K.box(LIME, x0, x1, y1 - 0.3, y1, 0, 0.32, L === 2 ? ['back', 'left', 'right', 'bottom'] : ['back', 'left', 'right'], 1, 0.45); } });
   // the frieze, the arcade of the seventh and eighth, the cornice
   K.resetState(0.93); K.wall(LIME, x0, x1, Y.sixth, Y.frieze + 0.01); K.box(LIME, x0, x1, Y.frieze - 0.4, Y.frieze, 0, 0.45, ['back', 'left', 'right'], 1, 0.45); if (L < 2) for (let s = x0 + 0.6; s < x1 - 0.4; s += 1.45) K.box(LIME, s - 0.28, s + 0.28, Y.sixth + 0.35, Y.frieze - 0.4, 0, 0.1, ['back', 'top', 'bottom'], 1, 0.8);
-  const hi = cs.map((c) => ({ s0: c - up, s1: c + up, y0: Y.hi, y1: Y.hiSpring - 0.4, arch: true })); wall(LIME, x0, x1, Y.frieze, Y.cornice, hi);
+  const hi = cs.map((c) => ({ s0: c - up, s1: c + up, y0: Y.hi, y1: Y.hiSpring - 0.4, arch: true })); highWall(LIME, x0, x1, Y.frieze, Y.cornice, hi);
   hi.forEach((o, j) => { const c = cs[j], d = L === 2 ? 0 : -0.48; K.resetState(0.95); reveal(o, 0.5, LIME); triple(o, 0.5, o.y0, 38.4); paint(null, 0.85); if (L < 2) K.box(LIME, o.s0, o.s1, 38.4, 39.0, d, d + 0.25, ['back', 'left', 'right'], 1, 0.6); else K.wall(LIME, o.s0, o.s1, 38.4, 39.0); triple(o, 0.5, 39.0, o.y1); lunette(c, o.y1, up, d); if (L < 2) { K.resetState(0.95); K.box(LIME, c - 0.24, c + 0.24, o.y1 + up - 0.05, o.y1 + up + 0.55, 0, 0.26, ['back'], 1, 0.6); } });
   K.resetState(0.6); K.wall(LIME, x0, x1, Y.cornice, Y.top); K.resetState(0.93); const t = S.tower ? [S.tower[0] * bw, S.tower[1] * bw] : null, c0 = t && t[0] < 0.1 ? t[1] : x0, c1 = t && t[0] >= 0.1 ? t[0] : x1, e0 = c0 < 0.1 ? 1 : 0, e1 = c1 > len - 0.1 ? 1 : 0, ends = [...(c0 < 0.1 || t ? [] : ['left']), ...(c1 > len - 0.1 || t ? [] : ['right'])];
   if (t) { K.wall(LIME, t[0], t[1], Y.cornice, Y.top); K.box(LIME, t[0] - (t[0] < 0.1 ? 0.35 : 0), t[1] + (t[1] > len - 0.1 ? 0.35 : 0), Y.cornice + 0.2, Y.cornice + 0.75, 0, 0.35, ['back'], 1, 0.5); }
@@ -101,7 +105,7 @@ function run(S: Side, i0: number, i1: number, oy: number) {
   for (const c of cs) if (!inT(i0)) streak(c - bw * 0.45, c + bw * 0.45, Y.cornice - 0.02, 1.6 + rnd(), 0.35 + rnd() * 0.3);
   // the five storeys over the Madison end: buff brick, pairs of windows, the middle two storeys joined by a slim column
   const ti = cs.map((c, j) => [c, i0 + j] as P2).filter(([, i]) => inT(i)); if (!ti.length) return; const t0 = Math.max(x0, S.tower![0] * bw), t1 = Math.min(x1, S.tower![1] * bw), fh = (Y.tower - 1.4 - Y.top) / 5; const M: MatKey = 'terracotta_buff';
-  for (let f = 0; f < 5; f++) { const y0 = Y.top + f * fh, hs = ti.map(([c]) => ({ s0: c - up * 0.82, s1: c + up * 0.82, y0: y0 + 0.75, y1: y0 + fh - 0.75, arch: false })); K.resetState(0.92); wall(M, t0, t1, y0, y0 + fh, hs); for (const h of hs) { K.resetState(0.92); reveal(h, 0.3, M); triple(h, 0.3, h.y0, h.y1, [0.5]); if (L < 2) K.box(LIME, h.s0 - 0.15, h.s1 + 0.15, h.y0 - 0.18, h.y0, 0, 0.14, ['back'], 1, 0.5); } if (f === 0 || f === 2 || f === 3) { K.resetState(0.9); K.box(LIME, t0, t1, y0 + fh - 0.28, y0 + fh, 0, 0.24, ['back', 'left', 'right'], 1, 0.5); } }
+  for (let f = 0; f < 5; f++) { const y0 = Y.top + f * fh, hs = ti.map(([c]) => ({ s0: c - up * 0.82, s1: c + up * 0.82, y0: y0 + 0.75, y1: y0 + fh - 0.75, arch: false })); K.resetState(0.92); highWall(M, t0, t1, y0, y0 + fh, hs); for (const h of hs) { K.resetState(0.92); reveal(h, 0.3, M); triple(h, 0.3, h.y0, h.y1, [0.5]); if (L < 2) K.box(LIME, h.s0 - 0.15, h.s1 + 0.15, h.y0 - 0.18, h.y0, 0, 0.14, ['back'], 1, 0.5); } if (f === 0 || f === 2 || f === 3) { K.resetState(0.9); K.box(LIME, t0, t1, y0 + fh - 0.28, y0 + fh, 0, 0.24, ['back', 'left', 'right'], 1, 0.5); } }
   K.resetState(0.92); const y = Y.tower - 1.4; K.wall(M, t0, t1, y, Y.tower); K.box(LIME, t0 - (t0 < 0.1 ? 0.8 : 0), t1 + (t1 > len - 0.1 ? 0.8 : 0), Y.tower - 0.7, Y.tower + 0.25, 0, 0.8, ['back', ...(t0 < 0.1 ? [] : ['left']), ...(t1 > len - 0.1 ? [] : ['right'])], 1, 0.45);
 }
 
@@ -129,3 +133,5 @@ export const STORE: BuildingSpec[] = RUNS.map(([id, side, i0, i1, lots]) => {
     proxy: (k: Kit, oy: number, t: FacadeTools) => { const { fr, L: len } = t.frameFor(a, b, oy), O = 'shadow' as const; k.resetState(); k.f = fr; k.box(O, 0, len, -1, Y.top - 0.1, -1.3, -0.6, ['bottom']); k.box(O, -1.4, len + 1.4, Y.cornice + 1.35, Y.top, -0.7, 1.45, []); k.box(O, 0, len, Y.arch, Y.base, -0.7, 0.9, []);
       for (let i = 0; i <= S.bays; i++) { const x = Math.min(len - 0.98, Math.max(0.98, (i * len) / S.bays)); k.box(O, x - 0.55, x + 0.55, -1, Y.arch, -0.6, 0.6, ['bottom']); } if (S.tower) k.box(O, (S.tower[0] / S.bays) * len, (S.tower[1] / S.bays) * len, Y.top - 0.5, Y.tower, -1.3, -0.4, []); } };
 });
+/** the pedestals of the order, [wall start, wall end, how far out], for people to walk round (./standOut) */
+export const PEDESTAL_FOOT = Object.values(SIDES).flatMap((S) => { const len = Math.hypot(S.b[0] - S.a[0], S.b[1] - S.a[1]), at = (q: number): P2 => [S.a[0] + ((S.b[0] - S.a[0]) * q) / len, S.a[1] + ((S.b[1] - S.a[1]) * q) / len], P = S.portico; return Array.from({ length: S.bays + 1 }, (_, i): [P2, P2, number] => { const x = i === 0 ? 0.98 : i === S.bays ? len - 0.98 : (i * len) / S.bays; return [at(x - 0.95), at(x + 0.95), 0.95 + (P && i >= P[0] && i <= P[1] ? 0.7 : 0)]; }); });
