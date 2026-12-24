@@ -55,7 +55,7 @@ for (const [id, parts] of Object.entries(HERO_GROUPS)) for (const part of parts.
   const pts: [number, number][] = spec.roof ? [...spec.roof] : spec.faces.flatMap((f) => [f.a, f.b]);
   const oy = pts.reduce((a, p) => a + heightAt(p[0], p[1]), 0) / pts.length + 0.15;
   const board = g + rec!.height - SHELL_HEIGHT[part] + 0.15;
-  const tol = parts.length > 1 && !spec.roof && spec.collapse === 'faces' ? 0.5 : 0.15; // a row front stands on the pavement along its own face; a deep lot on a slope has another mean
+  const tol = spec.mass ? 0.6 : parts.length > 1 && !spec.roof && spec.collapse === 'faces' ? 0.5 : 0.15; // a row front stands on the pavement along its own face; a deep lot on a slope has another mean; a landmark's block-wide outline likewise
   assert.ok(Math.abs(oy - (g + 0.15)) < tol, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
   console.log(`# ${id}: cut ${tris(r.shell!)} shell tris; base ${oy.toFixed(2)} m, shell ground + kerb ${(g + 0.15).toFixed(2)}, board rule ${board.toFixed(2)} (rec height ${rec!.height.toFixed(1)}, LiDAR ${SHELL_HEIGHT[part]})`);
 });

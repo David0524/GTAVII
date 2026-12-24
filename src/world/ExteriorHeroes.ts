@@ -89,9 +89,8 @@ export class ExteriorHeroes {
   /** exteriors' placed groups: one-off fronts outside the slice (Penn Station's 8th Ave doors) and the curb's trash, each shown with its
    *  chunk's lod0 */
   private fronts: { group: THREE.Group; key: string; box: THREE.Box3; far: number }[] = [];
-  private merged: { group: THREE.Group; m: MergedHeroes; shown: string } | null = null;
-  private mergeRun = 0;
-  private rebuilding: Promise<void> = Promise.resolve();
+  private merged: { group: THREE.Group; parts: Map<MatKey, MergedHeroes>; shown: string } | null = null;
+  private building: Promise<void> = Promise.resolve(); private nextBuild: Promise<void> | null = null; private frame = 0;
   stats = { built: 0, tris: 0, failed: 0 };
 
   constructor(private host: HeroHost) {
@@ -160,6 +159,7 @@ export class ExteriorHeroes {
 
   /** Per frame: a hero shows while one of its chunks draws lod0. */
   update(lod0: (key: string) => boolean, cam?: { x: number; z: number }) {
+    this.frame++;
     for (const h of this.heroes.values()) if (h.group) h.group.visible = [...h.chunks].some(lod0);
     for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
     if (cam) this.updateNear(cam);
@@ -199,24 +199,43 @@ export class ExteriorHeroes {
     const ids = new Set<string>(); for (const h of this.heroes.values()) if (h.group?.visible && h.arrays && !h.nearShown) ids.add(h.farShown ? `${h.id}~far` : h.id);
     const key = [...ids].sort().join(); if (key === M.shown) return;
     M.shown = key;
-    const idx = M.m.indexFor(ids);
+    const done = new Map<MergedHeroes, Partial<Record<MatKey, Uint32Array>>>();
     for (const o of M.group.children as THREE.Mesh[]) {
-      const run = idx[o.userData.key as MatKey]!, a = o.geometry.index!;
+      const k = o.userData.key as MatKey, m = M.parts.get(k)!; let idx = done.get(m); if (!idx) done.set(m, (idx = m.indexFor(ids)));
+      const run = idx[k]!, a = o.geometry.index!;
       (a.array as Uint32Array).set(run); a.needsUpdate = true; o.geometry.setDrawRange(0, run.length); o.visible = run.length > 0;
     }
   }
-  /** builds the merged meshes from every installed hero (at an install or a removal) */
-  private rebuild(): Promise<void> { return (this.rebuilding = this.buildMerged()); }
+  /** Builds the merged meshes from every installed hero (at an install or a removal). One build at a time; calls made while it runs share
+   *  the next one, so a row of fronts streaming in costs a build or two, not one each. */
+  private rebuild(): Promise<void> {
+    return (this.nextBuild ??= this.building.then(() => { this.nextBuild = null; return (this.building = this.buildMerged()); }));
+  }
+  /** until the next drawn frame (a hidden tab draws none: 100 ms) */
+  private nextFrame(): Promise<void> {
+    const f = this.frame; return new Promise((res) => { const t0 = performance.now(), look = () => (this.frame !== f || performance.now() - t0 > 100 ? res() : void setTimeout(look, 4)); look(); });
+  }
+  /** About 6 ms or 4 MB of materials a frame (all at once for the first set, behind the loading screen or a bare street): merging all of them took 50-70 ms in one go, and the buffers went up to the GPU together. Each new mesh waits
+   *  beside the old set, drawing nothing (its buffers go up), and the sets change over in one frame at the end. */
   private async buildMerged(): Promise<void> {
-    const run = ++this.mergeRun, src = new Map<string, Partial<Record<MatKey, Arrays>>>();
+    const src = new Map<string, Partial<Record<MatKey, Arrays>>>();
     for (const h of this.heroes.values()) if (h.group && h.arrays) { src.set(h.id, h.arrays); if (h.far) src.set(`${h.id}~far`, h.far); }
-    const m = mergeHeroes(src, this.standLod);
-    // (the meshes own the index they rewrite; indexFor reads the full one)
-    const own = Object.fromEntries(Object.entries(m.arrays).map(([k, a]) => [k, { ...a, index: a!.index.slice() }])) as Partial<Record<MatKey, Arrays>>;
-    const group = await this.meshes('exteriors_merged', own, false, false);
-    if (run !== this.mergeRun) { for (const o of group.children as THREE.Mesh[]) o.geometry.dispose(); return this.rebuilding; } // a newer build has this hero too
-    const old = this.merged; this.merged = { group, m, shown: '\0' };
-    this.showMerged(); this.host.parent.add(group);
+    const lod = this.standLod, group = new THREE.Group(), parts = new Map<MatKey, MergedHeroes>(); group.name = 'exteriors_merged'; this.host.parent.add(group);
+    // (Low folds small trims into other materials, so its set, a tenth of the size, is merged whole)
+    const steps = lod === 2 ? [src] : [...new Set([...src.values()].flatMap((a) => Object.keys(a) as MatKey[]))].map((k) => new Map([...src].flatMap(([id, a]) => (a[k] ? [[id, { [k]: a[k] }] as [string, Partial<Record<MatKey, Arrays>>]] : []))));
+    const pace = !!this.merged; let t0 = performance.now(), bytes = 0;
+    for (const step of steps) {
+      const m = mergeHeroes(step, lod);
+      for (const a of Object.values(m.arrays)) bytes += a!.position.byteLength * 2 + a!.uv.byteLength + a!.color.byteLength + a!.index.byteLength;
+      // (the meshes own the index they rewrite; indexFor reads the full one)
+      const own = Object.fromEntries(Object.entries(m.arrays).map(([k, a]) => [k, { ...a, index: a!.index.slice() }])) as Partial<Record<MatKey, Arrays>>;
+      const g = await this.meshes('step', own, false, false);
+      for (const o of [...g.children] as THREE.Mesh[]) { parts.set(o.userData.key as MatKey, m); o.geometry.setDrawRange(0, 0); o.frustumCulled = false; group.add(o); }
+      if (pace && (performance.now() - t0 > 6 || bytes > 4e6)) { await this.nextFrame(); t0 = performance.now(); bytes = 0; }
+    }
+    for (const o of group.children as THREE.Mesh[]) o.frustumCulled = true;
+    const old = this.merged; this.merged = { group, parts, shown: '\0' };
+    this.showMerged();
     if (old) { this.host.parent.remove(old.group); this.free(old.group); }
   }
   private free(g: THREE.Group) {
