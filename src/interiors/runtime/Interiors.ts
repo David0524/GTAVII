@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { doorSides } from './doorSides';
 import { isTraced, windowLight } from './daylight';
 import { HERO_CHILDREN } from '../heroChildren';
 import * as THREE from 'three/webgpu';
@@ -42,7 +43,7 @@ const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
 const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
 
-interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; near?: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
+interface LiveDoor { out: DoorOut; /** the rooms it can be seen from */ sides: number[]; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; near?: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
 interface Live {
   id: string; unit: UnitRec; b: BuildingIdx; built: BuiltInterior;
   group: THREE.Group; matrix: THREE.Matrix4; inv: THREE.Matrix4;
@@ -564,7 +565,7 @@ export class Interiors {
       const dm = tagLm(new THREE.Mesh(geomU(solid), mat)) as THREE.Mesh; dm.userData.interior = look; obj.add(dm);
       if (glazing) { const gm = new THREE.Mesh(geom(glazing), this.glass); gm.userData.interior = look; gm.renderOrder = 2; obj.add(gm); }
       group.add(obj);
-      return { out: d, obj, open: 0, target: 0, collider: null, locked: d.locked };
+      return { out: d, sides: doorSides(d, built.cells), obj, open: 0, target: 0, collider: null, locked: d.locked };
     });
     // a corridor's closed doors draw as one mesh; a door on the move draws by itself (updateShutDoors)
     { const floors = new Map<number, LiveDoor[]>(); for (const d of doors) { const f = Math.round(d.out.hinge[1] * 2); floors.set(f, [...(floors.get(f) ?? []), d]); }
@@ -831,8 +832,7 @@ export class Interiors {
       }
       for (const o of L.group.children) if (o.userData.when) o.visible = this.variantOn(o.userData.when as VariantWhen);   // dated cards
       const anyVis = visible.size > 0;
-      const roomOf = (i: number) => L.built.cells[i]?.variant?.of ?? i;   // a door built in a story variant belongs to the room it stands in
-      const doorSeen = (d: LiveDoor) => d.out.street || d.out.cellA < 0 || d.out.cellB < 0 || visible.has(roomOf(d.out.cellA)) || visible.has(roomOf(d.out.cellB));
+      const doorSeen = (d: LiveDoor) => d.out.street || !d.sides.length || d.sides.some((i) => visible.has(i) || !!L.built.cells[i]?.outdoor);   // a door shows with any room beside it (doorSides.ts)
       for (const d of L.doors) { d.obj.visible = anyVis && doorSeen(d); d.obj.children[0].visible = true; if (d.obj.visible) draws += d.obj.children.length; }
       for (const s of (L.group.userData.shutDoors as ShutDoors[] | undefined) ?? []) draws -= updateShutDoors(s);
     }
