@@ -2,7 +2,7 @@
 
 Compared with local 9.3.4 (ea523d31). WebGL2, SwiftShader, New Game, dialogue + walk, no profiler, no per-draw logging. Runs interleaved, one machine, 12-23 and 12-24. Tool: `tools/perf/gate.py`. Frame times here are software drawing and only compare builds with each other.
 
-**Status: no verdict yet.** Open: the main-thread cost without GPU work (below), Medium, Ultra, Low, late objects, the 30-minute memory run. Whatever they show, **2dc7a0e1 can't ship without the sprint-freeze fix** (`learn()`, p0-sprint-freeze.md).
+**Status: High does not pass.** The main thread takes 51-81% longer than 9.3.4 when GPU work is left out (limit +10%); see "Main thread without GPU work". The loop CPU rows in the first table hide it: 9.3.4 spent 25-30 ms a frame there in GL calls, against 7 ms on 9.4. Still open: WebGPU, Medium, Ultra, Low, late objects, texture memory, the 30-minute run. **2dc7a0e1 also can't ship without the sprint-freeze fix** (`learn()`, p0-sprint-freeze.md).
 
 ## High: three runs per build
 
@@ -45,16 +45,25 @@ Compared with local 9.3.4 (ea523d31). WebGL2, SwiftShader, New Game, dialogue + 
 - **Dialogue:** three's own work 21-24 ms on both builds, GL calls 25 / 30 -> 7 ms.
 - `render:buildBudget.ts` in the tool's output is three's normal render time under a new name (engine wraps the call), not a new cost.
 
-### Open: main thread without GPU work
-`budget.ts --draws` drops the GPU work and times only the main thread. One run per build, not interleaved:
+### Main thread without GPU work: 51-81% slower (fails)
+`budget.ts --draws` drops the GPU work and times only the main thread. WebGL2, High, three runs per build, the last two pairs interleaved (old, new, new, old). Loop medians, ms:
 
-| | 9.3.4 | 2dc7a0e1 |
-|---|---|---|
-| start 14:00, loop ms | 20.6 | 41.2 |
-| start 22:00, loop ms | 17.9 | 41.5 |
-| Herald Sq 14:00, loop ms | 12.5 | 30.6 |
+| | 9.3.4 | 2dc7a0e1 | means |
+|---|---|---|---|
+| start 14:00 | 20.6 / 28.4 / 28.9 | 41.2 / 55.4 / 44.4 | 26.0 -> 47.0, +81% |
+| start 22:00 | 17.9 / 28.8 / 32.4 | 41.5 / 34.9 / 49.8 | 26.4 -> 42.1, +59% |
+| Herald Sq 14:00 | 12.5 / 24.8 / 26.9 | 30.6 / 25.6 / 40.8 | 21.4 -> 32.3, +51% |
 
-That is about twice 9.3.4, and it contradicts the table at the top. It may be the machine during that one run. Two more interleaved pairs on WebGL2 and two on WebGPU are running. No verdict before them.
+Every 2dc7a0e1 run is slower than every 9.3.4 run except at Herald Square, where one (25.6) falls inside the 9.3.4 range.
+
+**Causes found so far, from the cost of each draw:**
+1. **Traffic cars send their whole position tables with every draw.** The binding step for cars takes 38-44 us a draw against 4-6. About 2.2 MB of tables a frame go up at 22:00: room for 400 cars, about 36 in use. vehicles already fixed this in ae5183510 (measured on 6037f1df: 2-5 ms a frame less, on both backends). **That commit is not in 2dc7a0e1.**
+2. **One nearby car in full detail costs 5-10 ms.** `homestead` at the start (all three runs at 22:00), `tiverton` or `walkin` at Herald Square (two of three runs): 58-93 draws plus 49-88 shadow draws for one car. No 9.3.4 run had one in these views. It explains why Herald Square varies so much between runs.
+3. Street furniture 0.5 -> 2.3 ms (19 -> 43 draws) and crowd about +1 to +3 ms.
+
+"Parks + trees" looks 5-11 ms dearer in the raw output, but isn't: the shadow pass is charged to whichever object is drawn first, and on 9.3.4 that was the city or the street furniture.
+
+**Not explained yet:** at 14:00 there is no full-detail car, and cars account for only about 4 of the 21 ms. CPU profiles without timing hooks (`budget.ts --prof`, two per build) are queued. The build budget's check on every draw is one candidate; the per-draw timing bypasses it, so its cost would not show there.
 
 ### Texture memory over a long roam (gate added by oversight, 12-24)
 15X reported 437 -> 1,104 MB over a 30-minute roam through seven places; not checked here yet. Test: `tools/perf/texroam.ts`, seven places and back to the first, 30 minutes, every live texture listed once a minute with the scene branch that uses it, or as "held" when nothing in the scene does. Pass: after coming back, no more than 10% above the first visit, and never above 700 MB on High.
