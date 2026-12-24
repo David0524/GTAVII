@@ -5,7 +5,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Fn, attribute, float, fract, instanceIndex, mix, mx_noise_float, positionLocal, sin, smoothstep, step, texture, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { Fn, attribute, float, fract, instanceIndex, mix, mx_noise_float, positionGeometry, sin, smoothstep, step, texture, uniform, uv, vec3 } from 'three/tsl';
 import { heightAt } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 import type { PlannedSign } from './storefrontText';
@@ -25,7 +25,7 @@ function usFlag(): THREE.CanvasTexture {
 export class Windblown {
   readonly object = new THREE.Group();
   readonly papers: Paper[] = [];
-  private paperMesh: THREE.InstancedMesh; private flagMesh: THREE.InstancedMesh; private poles: THREE.InstancedMesh; private t = 0; private flagT = 0; private segs: number[] = [];
+  private paperMesh: THREE.InstancedMesh; private flagMesh: THREE.Mesh; private iPos = new THREE.InstancedBufferAttribute(new Float32Array(FLAGS * 3), 3); private iOut = new THREE.InstancedBufferAttribute(new Float32Array(FLAGS * 2), 2); private poles: THREE.InstancedMesh; private t = 0; private flagT = 0; private segs: number[] = [];
   private lift = uniform(0); private time = uniform(0); private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private at = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1);
   constructor(streets: readonly Street[], count: number, private signs: () => readonly PlannedSign[]) {
     for (const s of streets) if (s.w >= 7) for (let i = 0; i + 3 < s.p.length; i += 2) if (Math.hypot(s.p[i + 2] - s.p[i], s.p[i + 3] - s.p[i + 1]) > 20) this.segs.push(s.p[i], s.p[i + 1], s.p[i + 2], s.p[i + 3], s.w);
@@ -42,21 +42,24 @@ export class Windblown {
     for (let i = 0; i < count; i++) this.papers.push({ x: 1e6, y: 0, z: 1e6, dx: 1, dz: 0, v: 0, vy: 0, side: 0, roll: 0, yaw: 0, seed: (i * 0.618) % 1 });
 
     // flag space: x out from the wall, y up, z along the wall. The hoist runs down the outer end of a pole at 45 degrees
-    const fg = new THREE.PlaneGeometry(1, 1, 18, 8).translate(0.5, -0.5, 0), fm = new THREE.MeshStandardNodeMaterial({ roughness: 0.85, metalness: 0, side: THREE.DoubleSide, flatShading: true });
+    // (its own instance attributes: a positionNode replaces the place three's InstancedMesh gives a vertex)
+    const plane = new THREE.PlaneGeometry(1, 1, 18, 8).translate(0.5, -0.5, 0), fg = new THREE.InstancedBufferGeometry(); fg.index = plane.index; for (const k of ['position', 'normal', 'uv']) fg.setAttribute(k, plane.attributes[k]);
+    fg.setAttribute('iPos', this.iPos); fg.setAttribute('iOut', this.iOut); fg.instanceCount = 0; const fm = new THREE.MeshStandardNodeMaterial({ roughness: 0.85, metalness: 0, side: THREE.DoubleSide, flatShading: true });
     const tex = usFlag(), cloth: any = (texture as any)(tex, uv()).rgb.mul(0.8); fm.colorNode = cloth; applyLampLight(fm, cloth);
     fm.positionNode = Fn(() => {
-      const p: any = positionLocal, u: any = p.x, v: any = p.y.negate(), phase: any = float(instanceIndex as any).mul(1.7), L: any = this.lift, t: any = this.time;
+      const p: any = positionGeometry, at: any = attribute('iPos', 'vec3'), out: any = attribute('iOut', 'vec2'), u: any = p.x, v: any = p.y.negate(), phase: any = float(instanceIndex as any).mul(1.7), L: any = this.lift, t: any = this.time;
       const dir = 0.7071, hoist: any = vec3(float(POLE - 0.05).sub(v.mul(HOIST)).mul(dir), float(POLE - 0.05).sub(v.mul(HOIST)).mul(dir), 0);
       // limp it hangs in folds off the pole; a gust lifts it along the wall
       const air: any = L.mul(sin(t.mul(0.7).add(phase)).mul(0.18).add(0.9)).clamp(0, 1).toVar(), run: any = u.mul(FLY), a: any = mix(float(1.42), float(0.12), air);
       const w: any = sin(u.mul(7.5).sub(t.mul(mix(float(1.2), float(8), air))).add(phase).add(v.mul(1.3))).mul(u).mul(mix(float(0.035), float(0.13), air)), fold: any = sin(v.mul(9).add(phase).add(u.mul(3))).mul(0.07).mul(air.oneMinus()).mul(smoothstep(0, 0.4, u));
-      return hoist.add(vec3(w.add(fold), a.sin().mul(run).negate().add(w.mul(0.3)), a.cos().mul(run).add(fold)));
+      const q: any = hoist.add(vec3(w.add(fold), a.sin().mul(run).negate().add(w.mul(0.3)), a.cos().mul(run).add(fold))).toVar();
+      return at.add(vec3(out.x.mul(q.x).sub(out.y.mul(q.z)), q.y, out.y.mul(q.x).add(out.x.mul(q.z))));
     })();
-    this.flagMesh = new THREE.InstancedMesh(fg, fm, FLAGS); this.flagMesh.name = 'wind:flags'; this.flagMesh.frustumCulled = false; this.flagMesh.count = 0; this.flagMesh.castShadow = false;
+    this.flagMesh = new THREE.Mesh(fg, fm); this.flagMesh.name = 'wind:flags'; this.flagMesh.frustumCulled = false; 
     const pole = mergeGeometries([new THREE.CylinderGeometry(0.02, 0.028, POLE, 8).translate(0, POLE / 2, 0), new THREE.SphereGeometry(0.05, 8, 6).translate(0, POLE, 0), new THREE.CylinderGeometry(0.07, 0.07, 0.12, 8)])!.rotateZ(-Math.PI / 4);
     const sm = new THREE.MeshStandardNodeMaterial({ color: 0x8a7a55, roughness: 0.45, metalness: 0.5 }); applyLampLight(sm, vec3(0.25, 0.2, 0.11));
     this.poles = new THREE.InstancedMesh(pole, sm, FLAGS); this.poles.name = 'wind:poles'; this.poles.frustumCulled = false; this.poles.count = 0;
-    this.object.add(this.paperMesh, this.flagMesh, this.poles); this.object.name = 'windblown'; void attribute; void vec2;
+    this.object.add(this.paperMesh, this.flagMesh, this.poles); this.object.name = 'windblown';
   }
   private place(p: Paper, eye: THREE.Vector3, r: () => number, anywhere: boolean) {
     const S = this.segs; for (let tries = 0; tries < 30; tries++) {
@@ -87,8 +90,8 @@ export class Windblown {
       if (n >= FLAGS) break; if (Math.abs(s.x - eye.x) > FLAG_REACH || Math.abs(s.z - eye.z) > FLAG_REACH) continue;
       const h = Math.abs(Math.sin(s.x * 12.9898 + s.z * 78.233) * 43758.5453) % 1, avenue = Math.abs(s.ox) > 0.8; if (h > (avenue ? 0.09 : 0.03)) continue;
       X.set(s.ox, 0, s.oz).normalize(); Z.crossVectors(X, UPV); this.m.makeBasis(X, UPV, Z).setPosition(s.x + s.ox * 0.02, s.y + 1.9 + (h * 100 % 1) * 0.6, s.z + s.oz * 0.02);
-      this.flagMesh.setMatrixAt(n, this.m); this.poles.setMatrixAt(n++, this.m);
+      this.iPos.setXYZ(n, this.m.elements[12], this.m.elements[13], this.m.elements[14]); this.iOut.setXY(n, X.x, X.z); this.poles.setMatrixAt(n++, this.m);
     }
-    this.flagMesh.count = this.poles.count = n; this.flagMesh.instanceMatrix.needsUpdate = this.poles.instanceMatrix.needsUpdate = true;
+    (this.flagMesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.poles.count = n; this.flagMesh.visible = n > 0; this.iPos.needsUpdate = this.iOut.needsUpdate = this.poles.instanceMatrix.needsUpdate = true;
   }
 }

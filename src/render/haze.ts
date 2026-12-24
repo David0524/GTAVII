@@ -34,7 +34,8 @@ export function attachHaze(scene: THREE.Scene): void {
       If(t1.greaterThan(t0), () => {
         const at = (t: any): any => max(E.y.add(D.y.mul(t)).sub(floor as any), 0).div(-1.7).exp();
         const drift: any = (mx_noise_float as any)(vec3(E.x.add(D.x.mul(t1)).div(26), E.z.add(D.z.mul(t1)).div(26), (time as any).mul(0.03))).mul(0.45).add(0.85);
-        thru.assign(t1.sub(t0).mul(at(t0).add(at(t0.add(t1).mul(0.5)).mul(4)).add(at(t1))).div(6).mul(parkK as any).mul(drift).mul(-0.021).exp());
+        const tm: any = t0.add(t1).mul(0.5), mx: any = E.x.add(D.x.mul(tm)), mz: any = E.z.add(D.z.mul(tm)), rim: any = min(min(mx.sub(B.x), B.z.sub(mx)), min(mz.sub(B.y), B.w.sub(mz))); // it thins out over the last metres, or from a roof the bank is a box
+        thru.assign(t1.sub(t0).mul(at(t0).add(at(t0.add(t1).mul(0.5)).mul(4)).add(at(t1))).div(6).mul(parkK as any).mul(drift).mul(smoothstep(-1, 16, rim)).mul(-0.021).exp());
       });
     });
     return thru;

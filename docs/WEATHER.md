@@ -81,6 +81,17 @@ no pass, no texture, everything the sun lights gets them. They do not match the 
 | `?cloudshade=0` | no cloud shadows |
 | `?lampint=` | another street lamp strength (170 is agreed, engine sets it) |
 
+## Storms, heat, dawn fog, wind
+| what | when | where |
+|---|---|---|
+| **Thunderstorm** | rain on about two dates in five; `weather.intensity` goes to 1 | schedule `src/world/storm.ts`, picture `src/render/Lightning.ts`. A strike lights the street through the sun or moon light (real shadows), glows in the clouds, draws a bolt. At most three flashes a second; the "reduce flashing" setting makes each one slow dim glow without a bolt. Sound: `storm.listeners` gets every strike as it flashes; thunder is due `distance / 340` s later |
+| **Hot day** | about three dates in ten in July and August | `src/render/Shimmer.ts`, in the post graph: the far road boils and mirrors the sky at very flat angles; the air is milkier |
+| **Dawn fog** | about two mornings in five, gone by eight | in `src/render/haze.ts`, a layer in the nearest park of `FOG_PARKS` (`src/world/air.ts`) |
+| **Wind** | each date has its own, more with rain | `src/world/gusts.ts` (`gustAt`), papers and flags in `src/world/Windblown.ts`: three draws. Wet paper sticks |
+
+`?storm=1` (with rain), `?hot=0..1`, `?fog=0..1`, `?wind=0..1` pin them; `?wind=0` also takes papers and flags away. Tools: `strike.ts` holds a
+strike, `wind.ts` finds the nearest flag and paper.
+
 ## Boards
 
     npx vite build --outDir <dist>
