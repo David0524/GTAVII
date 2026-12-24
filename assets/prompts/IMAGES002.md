@@ -1,14 +1,14 @@
-# Images002: 11 pictures
+# Images002: 25 pictures
 
 > Built by `narrative/tools/build_images002.py`. Don't edit by hand. The same list for programs: `assets/prompts/images002.json`.
 
 ## What to do (for Claude in Chrome, working in ChatGPT)
 
-You are making 11 flat pictures for a computer game set in New York in 1974, one after another, and then putting them in one GitHub release. This page is all you need.
+You are making 25 flat pictures for a computer game set in New York in 1974, one after another, and then putting them in one GitHub release. This page is all you need.
 
 **Before you start.** Two sites must be signed in: https://chatgpt.com with image generation, and https://github.com with the right to make releases in the repository this page is in. If one isn't, stop and ask the person at the computer. Never type a password.
 
-**For each entry, from 1 to 11:**
+**For each entry, from 1 to 25:**
 
 1. Paste the entry's **prompt** into ChatGPT as the whole message. Don't change or combine prompts. One prompt per message. Start a new chat every 10 entries.
 2. Look at the picture at full size and check it against **accept**. Compare the lettering with **text** letter by letter; the slashes there only mark new lines.
@@ -127,7 +127,189 @@ Create the artwork of a painted wall advertisement, as a sign painter's finished
 Create the artwork of a painted wall advertisement, as a sign painter's finished design: huge, simple lettering readable from far away. Black block letters on white. The background is one single flat color that appears nowhere in the lettering or the picture. No bricks and no wall. EXACT TEXT, one line for each part between the slashes, without the slashes: "LOFTS TO LET / STEAM HEAT · FREIGHT ELEVATOR / INQUIRE ON PREMISES". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1536 by 768 pixels (wide).
 ```
 
-### 9. gore.sunrise
+### 9. cover.manhattan_now
+- **file:** `cover_manhattan_now.png`
+- **size:** 1024 × 1365
+- **seen:** newsstands and waiting rooms
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, covers slot 1
+- **text:** `MANHATTAN NOW / IS YOUR BLOCK NEXT? / JULY 1974 · 50¢`
+- **accept:** every letter, number and accent matches the text; nothing added; masthead first and largest; illustration, not a photograph; no bar code; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A row of water towers on orange evening sky, one wearing a FOR SALE tag with no lettering on it. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: "MANHATTAN NOW / IS YOUR BLOCK NEXT? / JULY 1974 · 50¢". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).
+```
+
+### 10. cover.prize_fight
+- **file:** `cover_prize_fight.png`
+- **size:** 1024 × 1365
+- **seen:** newsstands, bars, barber shops
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, covers slot 3
+- **text:** `PRIZE FIGHT / WHO CAN STOP THE BELL? / JULY 1974 · 50¢`
+- **accept:** every letter, number and accent matches the text; nothing added; masthead first and largest; illustration, not a photograph; no bar code; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. Two red boxing gloves on a hook against bright yellow. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: "PRIZE FIGHT / WHO CAN STOP THE BELL? / JULY 1974 · 50¢". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).
+```
+
+### 11. cover.tele_week
+- **file:** `cover_tele_week.png`
+- **size:** 1024 × 1365
+- **seen:** newsstands, living rooms
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, covers slot 6
+- **text:** `TELE-WEEK / SUMMER RERUNS: HOW TO SURVIVE / 20¢`
+- **accept:** every letter, number and accent matches the text; nothing added; masthead first and largest; illustration, not a photograph; no bar code; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A television with a sweating fan on top, turquoise background. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: "TELE-WEEK / SUMMER RERUNS: HOW TO SURVIVE / 20¢". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).
+```
+
+### 12. cover.speed_spark
+- **file:** `cover_speed_spark.png`
+- **size:** 1024 × 1365
+- **seen:** newsstands, garages
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, covers slot 5
+- **text:** `SPEED & SPARK / STUCK AT 55 / JULY 1974 · 60¢`
+- **accept:** every letter, number and accent matches the text; nothing added; masthead first and largest; illustration, not a photograph; no bar code; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. An invented low green coupe behind a slow snail, both drawn. No badge on the car. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: "SPEED & SPARK / STUCK AT 55 / JULY 1974 · 60¢". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).
+```
+
+### 13. cover.casebook_detective
+- **file:** `cover_casebook_detective.png`
+- **size:** 1024 × 1365
+- **seen:** newsstands
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, covers slot 7
+- **text:** `CASEBOOK DETECTIVE / THE BODY KEPT OFFICE HOURS / JULY 1974 · 50¢`
+- **accept:** every letter, number and accent matches the text; nothing added; masthead first and largest; illustration, not a photograph; no bar code; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A painted desk lamp, an empty chair and one shoe, red and black. No blood. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: "CASEBOOK DETECTIVE / THE BODY KEPT OFFICE HOURS / JULY 1974 · 50¢". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).
+```
+
+### 14. cover.good_hearth
+- **file:** `cover_good_hearth.png`
+- **size:** 1024 × 1365
+- **seen:** newsstands, kitchens
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, covers slot 4
+- **text:** `GOOD HEARTH / 40 THINGS TO DO WITH ONE CHICKEN / JULY 1974 · 60¢`
+- **accept:** every letter, number and accent matches the text; nothing added; masthead first and largest; illustration, not a photograph; no bar code; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A golden roast chicken on a checked cloth, painted. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: "GOOD HEARTH / 40 THINGS TO DO WITH ONE CHICKEN / JULY 1974 · 60¢". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).
+```
+
+### 15. cover.screen_whispers
+- **file:** `cover_screen_whispers.png`
+- **size:** 1024 × 1365
+- **seen:** newsstands, beauty shops
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, covers slot 2
+- **text:** `SCREEN WHISPERS / SHE SAID. HE DENIED IT. SO DID THE DOG / JULY 1974 · 50¢`
+- **accept:** every letter, number and accent matches the text; nothing added; masthead first and largest; illustration, not a photograph; no bar code; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. A pink theater curtain with two shadows behind it and a small dog in front. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: "SCREEN WHISPERS / SHE SAID. HE DENIED IT. SO DID THE DOG / JULY 1974 · 50¢". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).
+```
+
+### 16. cover.gloss
+- **file:** `cover_gloss.png`
+- **size:** 1024 × 1365
+- **seen:** newsstands, beauty shops, showrooms
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, covers slot 8
+- **text:** `GLOSS / THE LONG COAT IS BACK. SO IS THE BILL / JULY 1974 · $1.00`
+- **accept:** every letter, number and accent matches the text; nothing added; masthead first and largest; illustration, not a photograph; no bar code; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture. An elegant long camel coat and gloves with nobody in them, on bright red. The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code. EXACT TEXT, one line for each part between the slashes, without the slashes: "GLOSS / THE LONG COAT IS BACK. SO IS THE BILL / JULY 1974 · $1.00". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).
+```
+
+### 17. poster.wrestling
+- **file:** `poster_wrestling.png`
+- **size:** 1024 × 1536
+- **seen:** pasted near the Garden and on 7th and 8th Aves
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, bills slot 1
+- **text:** `WRASSLING! TUESDAY NIGHT / THE TAX ASSESSOR vs. BARON VON HERNIA / LOSER BUYS A NEW CHAIR / MADISON SQUARE GARDEN`
+- **accept:** every letter, number and accent matches the text; nothing added; drawn or printed look, not a photograph; any people are clearly adults; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create a printed street poster. Two huge drawn men in trunks, black ink on yellow stock. Any people are drawn or painted adults with invented faces. Large title, thick simple lines; it must stay readable when shrunk to 200 pixels wide. EXACT TEXT, one line for each part between the slashes, without the slashes: "WRASSLING! TUESDAY NIGHT / THE TAX ASSESSOR vs. BARON VON HERNIA / LOSER BUYS A NEW CHAIR / MADISON SQUARE GARDEN". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1536 pixels (upright).
+```
+
+### 18. poster.roller
+- **file:** `poster_roller.png`
+- **size:** 1024 × 1536
+- **seen:** pasted near the Garden and on 7th and 8th Aves
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, bills slot 4
+- **text:** `ROLLER MAYHEM / QUEENS CRUSHERS vs. JERSEY TOLLS / ELBOWS INCLUDED WITH TICKET / MADISON SQUARE GARDEN`
+- **accept:** every letter, number and accent matches the text; nothing added; drawn or printed look, not a photograph; any people are clearly adults; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create a printed street poster. Drawn adult skaters in helmets, mid-shove. Orange and brown. Any people are drawn or painted adults with invented faces. Large title, thick simple lines; it must stay readable when shrunk to 200 pixels wide. EXACT TEXT, one line for each part between the slashes, without the slashes: "ROLLER MAYHEM / QUEENS CRUSHERS vs. JERSEY TOLLS / ELBOWS INCLUDED WITH TICKET / MADISON SQUARE GARDEN". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1536 pixels (upright).
+```
+
+### 19. poster.tenants_meeting
+- **file:** `poster_tenants_meeting.png`
+- **size:** 1024 × 1536
+- **seen:** Broadway hotels' doors and lampposts
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, bills slot 3
+- **text:** `TENANTS' MEETING / CORWIN LOBBY / SUNDAY 7 P.M. / BRING A CHAIR`
+- **accept:** every letter, number and accent matches the text; nothing added; drawn or printed look, not a photograph; any people are clearly adults; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create a printed street poster. One-color union-shop printing, black on orange stock, a folding chair. Any people are drawn or painted adults with invented faces. Large title, thick simple lines; it must stay readable when shrunk to 200 pixels wide. EXACT TEXT, one line for each part between the slashes, without the slashes: "TENANTS' MEETING / CORWIN LOBBY / SUNDAY 7 P.M. / BRING A CHAIR". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1536 pixels (upright).
+```
+
+### 20. poster.moving_man
+- **file:** `poster_moving_man.png`
+- **size:** 1024 × 1536
+- **seen:** lampposts and hoardings
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, bills slot 5
+- **text:** `MOVING? / STRONG BACK · FAIR PRICE / NO PIANOS ABOVE THREE / KLondike 5-0163`
+- **accept:** every letter, number and accent matches the text; nothing added; drawn or printed look, not a photograph; any people are clearly adults; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create a printed street poster. Black on lime stock, a drawn adult man carrying a sofa alone. Any people are drawn or painted adults with invented faces. Large title, thick simple lines; it must stay readable when shrunk to 200 pixels wide. EXACT TEXT, one line for each part between the slashes, without the slashes: "MOVING? / STRONG BACK · FAIR PRICE / NO PIANOS ABOVE THREE / KLondike 5-0163". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1536 pixels (upright).
+```
+
+### 21. poster.dance_hall
+- **file:** `poster_dance_hall.png`
+- **size:** 1024 × 1536
+- **seen:** 8th Ave hoardings
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, bills slot 2
+- **text:** `THE PALMETTO BALLROOM / LADIES HALF PRICE TO NINE / TWO BANDS · ONE BATHROOM`
+- **accept:** every letter, number and accent matches the text; nothing added; drawn or printed look, not a photograph; any people are clearly adults; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create a printed street poster. Pink and black, a dancing adult couple in silhouette. Any people are drawn or painted adults with invented faces. Large title, thick simple lines; it must stay readable when shrunk to 200 pixels wide. EXACT TEXT, one line for each part between the slashes, without the slashes: "THE PALMETTO BALLROOM / LADIES HALF PRICE TO NINE / TWO BANDS · ONE BATHROOM". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1536 pixels (upright).
+```
+
+### 22. poster.lost_cat
+- **file:** `poster_lost_cat.png`
+- **size:** 1024 × 1365
+- **seen:** Penn South lampposts
+- **used by:** tools/exteriors/papers.py -> signs/papers.png, bills slot 6
+- **text:** `LOST / ORANGE CAT / COMMISSIONER / ANSWERS TO NOTHING / REWARD`
+- **accept:** every letter, number and accent matches the text; nothing added; drawn or printed look, not a photograph; any people are clearly adults; flat, straight on, fills the frame; clean and new, strong color; no real brand, no real person, no child
+- **prompt:**
+
+```text
+Create a printed street poster. A photocopied notice with a simple pen drawing of a scowling cat, black on white. Any people are drawn or painted adults with invented faces. Large title, thick simple lines; it must stay readable when shrunk to 200 pixels wide. EXACT TEXT, one line for each part between the slashes, without the slashes: "LOST / ORANGE CAT / COMMISSIONER / ANSWERS TO NOTHING / REWARD". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 1024 by 1365 pixels (upright).
+```
+
+### 23. gore.sunrise
 - **file:** `gore_sunrise.png`
 - **size:** 768 × 1024
 - **seen:** the Sunrise coffee cart's umbrella
@@ -140,7 +322,7 @@ Create the artwork of a painted wall advertisement, as a sign painter's finished
 Create one triangular panel of a street cart's umbrella, laid flat: a tall narrow triangle with its point at the top center and its wide edge along the bottom of the frame. Orange and white stripes from the point down to the edge. The area outside the triangle is plain black. The lettering sits in the lower third, inside the triangle. EXACT TEXT, one line for each part between the slashes, without the slashes: "SUNRISE". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 768 by 1024 pixels (upright).
 ```
 
-### 10. gore.brothers
+### 24. gore.brothers
 - **file:** `gore_brothers.png`
 - **size:** 768 × 1024
 - **seen:** the brothers' shared cart, after their side story
@@ -153,7 +335,7 @@ Create one triangular panel of a street cart's umbrella, laid flat: a tall narro
 Create one triangular panel of a street cart's umbrella, laid flat: a tall narrow triangle with its point at the top center and its wide edge along the bottom of the frame. The left half yellow and red stripes, the right half blue and white, sewn together down the middle. The area outside the triangle is plain black. The lettering sits in the lower third, inside the triangle. EXACT TEXT, one line for each part between the slashes, without the slashes: "DOMINICK & CYRUS". Spell it exactly and add no other words, letters or numbers anywhere. Flat printed artwork only, seen straight on, filling the whole frame edge to edge. Even, neutral, bright light. Printed as new: clean, crisp, full-strength color, with no wear, stains, creases, yellowing or fading. Not a photograph of an object: no mockup, table, wall, hands, shadows or perspective. American commercial design of the early 1970s. Everything in it is invented: no real brand, logo, person or work. Image size 768 by 1024 pixels (upright).
 ```
 
-### 11. cart.sunrise
+### 25. cart.sunrise
 - **file:** `cart_sunrise.png`
 - **size:** 1536 × 512
 - **seen:** the Sunrise coffee cart's side

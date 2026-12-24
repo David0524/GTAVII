@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_eleven_minutes_1",
+  "context": "The curb on Seventh Avenue, noon. Dwayne Little beside a dress rack hung with paper bags instead of dresses.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.dwayne_little",
+      "emotion": "fast",
+      "text": "Fourteen lunches. The machines stop at noon, and eleven minutes later they start."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.dwayne_little",
+      "emotion": "calculating",
+      "text": "Eleven minutes, three lofts. I can make two. Then somebody sews hungry."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.dwayne_little",
+      "emotion": "grinning",
+      "text": "Cutters on Thirty-Sixth, hats on Thirty-Eighth. Go by the grease, not the names."
+    }
+  ]
+}

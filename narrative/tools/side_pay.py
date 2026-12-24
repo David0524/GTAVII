@@ -48,6 +48,8 @@ P = {
  "the_pot": (0, 15, 0, "A place at Ma's table. No money."),
  "mayonnaise": (40, 10, 0, "Forty dollars from Feld, and a sandwich if you never say the word."),
  "two_sides": (0, 12, 0, "A stool at La Perla. The fried rice is always on the house."),
+ "eleven_minutes": (15, 10, 0, "Fifteen dollars and whatever's left on the rack."),
+ "red_rice": (0, 12, 0, "Supper at the Corwin, two kinds. No money."),
  "night_owl_special": (20, 12, 0, "Free eggs at the Penny Lantern. The special is also free."),
  "pigeon_bands": (300, 25, 0, "The final race's purse."),
  "pigeon_commodore": (200, 20, 0, "$20 a race; completion purse."),

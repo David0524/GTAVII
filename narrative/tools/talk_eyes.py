@@ -34,6 +34,7 @@ side_the_pot_3: teddy teddy mi teddy teddy teddy
 side_mayonnaise_2: player abe royce player player player player royce player
 side_two_sides_2: player player player player player
 side_two_sides_4: ramon fermin ramon fermin fermin player
+side_red_rice_3: player player player player player odessa earl odessa
 side_night_owl_special_1: player player takis player
 side_night_owl_special_2: player player player player player
 side_buckwheat_3: player player self mi noh mi
