@@ -60,3 +60,14 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
   on top. Patch c7, with a test over every opening. Seen in the game: she walks down to the mezzanine (`img/herald_sq_mezzanine_open.jpg`).
   Left shut: Penn Station's stair in the open 7th Ave sidewalk, which has no railing yet.
 - M23 o3 and M24's start, o0 and o1 were walked without a jump in these runs (940 m, 225 m and 1749 m).
+
+## On gameplay's set 2 (dbc30bdab), 24 Dec morning
+Runs are played on a checkout of set 2 with the patches below on top, not with this branch's newer narrative text.
+- **M23 o2: hardly anybody gets to Marcus.** Two pinches in the Arden's service corridor for a player 0.64 m wide: 8 cm of play between the back stairs' rail and the wall by
+  the trunk room, 10 cm between their foot and the service door's wall. Measured in the game's physics. Patch c8, with a test; seen: she walks to him.
+  (Corrects the entry above that called the way clear: that measurement had left out the sloped stair and its rail.)
+- **M23 o4: the station stairs lie under a black sheet**, Delphine in it up to her hair (`img/m23_station_stairs_under_base_run9.jpg`): the dark base under the city, 0.35 m
+  down, drawn but not solid. Patch c9, with a test; not yet seen.
+- M23 o5: the way is walkable, down the stairs, over the turnstiles, over the passage gate and into the passage (`img/m23_passage_walkable.jpg`). But the gate carries a padlock and a steel grille up to
+  the ceiling: it looks shut, no door's `key` is read by any code, and she jumps through the grille. With interiors.
+- M23 run 9 (set 1): o6 failed ("They caught up with you") because the bot had been set down in the street. Retry then said step o1, clock 4:40. To be tried again on set 2.
