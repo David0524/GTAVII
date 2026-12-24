@@ -86,7 +86,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M18 o6b | loc.varelas_loft | yiannis_doukas: at the dock with a lantern, stand |  |
 | M18 o7b | loc.varelas_loft | nick_varelas: by the green sedan with an envelope, stand, faces char.dennis_wurtz; dennis_wurtz: at the curb by his green sedan, stand, faces char.nick_varelas |  |
 | M18 o10 | interior.varelas_vault † | yiannis_doukas: slot `vault_racks`, stand; eleni_varelas: slot `vault_door`, stand | cut.m18_the_count |
-| M18 o10b | loc.varelas_loft | delphine_moore: by the dock door with her bag, lean |  |
+| M18 o10b | loc.varelas_loft | delphine_moore: in the dock door with her bag, lean |  |
 | M19 o1 | interior.corwin_lobby † | odessa_pruitt: slot `resident_lobby`, sit; inez_rivera: slot `resident_lobby`, sit; manny_soto: slot `staff_desk_clerk`, stand |  |
 | M19 o3 | interior.corwin_basement | gus_wilkie: beside the main panel, stand |  |
 | M19 o5 | interior.corwin_floor11 | odessa_pruitt: behind the player at the door of 1112, stand, faces the room |  |

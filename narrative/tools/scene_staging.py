@@ -94,7 +94,7 @@ ROWS = """
 19 o3 | interior.corwin_basement | gus_wilkie: beside the main panel, stand
 19 o5 | interior.corwin_floor11 | odessa_pruitt: behind the player at the door of 1112, stand, faces the room
 19 o7 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; carmen_arce: by the desk with a covered dish, stand; mei_lin_chow: beside carmen_arce, stand; vic_prentiss: inside the street door with flowers, stand, faces odessa_pruitt
-18 o10b | loc.varelas_loft | delphine_moore: by the dock door with her bag, lean
+18 o10b | loc.varelas_loft | delphine_moore: in the dock door with her bag, lean
 20 o0 | loc.varelas_loft | eleni_varelas: by the street door with a note, stand
 20 o3 | interior.lisle_office | howard_lisle: slot:conference_lisle, sit; augie_lomax: slot:conference_lomax, sit, faces howard_lisle; dennis_wurtz: slot:conference_wurtz, sit, faces howard_lisle
 20 o4 | interior.lisle_office | marjorie_kell: slot:marjorie, sit

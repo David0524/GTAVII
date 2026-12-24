@@ -185,6 +185,7 @@ S("dlg.m14_after", "M14 o4c. The cold room after the stick-up. Garment bags on t
   (YIA, "low", "The way you stood in front of my door? That isn't 'used to be.' Take the envelope."))
 S("dlg.m14_mayhew", "M14 o6. Kafeneio Kastoria, W 29th & 8th. Backgammon clacks. Mayhew sweats over Greek coffee.",
   (MAY, "warm", "Furs paid? Good. Kallis is a gentleman. Varelas is a gentleman with a bank problem."),
+  L("l1b", T, "flat", "One door. One compressor. Four hundred coats. Tell your lieutenant."),
   (T, "flat", "Carl. What was in H. Lisle's briefcase?"),
   (MAY, "shaken", "What brief— He's a lawyer. Lawyers have briefcases.", {"setRelationships": r((T, MAY, -1))}),
   L("l3b", MAY, "cold", "You showed me his picture once already, kid. Don't make it a habit.", **{"if": "flag.mayhew_saw_photo"}),
@@ -296,11 +297,13 @@ S("dlg.m18_plan", "M18 o1. Nick's dark office, second brownout. Eleni, Yiannis a
   (N, "low", "Everybody gets paid, Yiannis. Tonight, everybody gets paid twice."),
   (YIA, "blunt", "No. That's theft with a payroll. I'll load the truck. Don't ask me to count."))
 S("dlg.m18_teddy", "M18 o5. (Teddy.) W 30th St in the dark. A box truck at the Varelas dock. Plainclothes on the corner.",
+  L("l0", T, "inner", "Mayhew's note said Thirtieth Street, midnight. It didn't say why."),
   (T, "inner", "Nobody loads furs at midnight in a blackout. Unless the furs aren't the point."),
   (T, "inner", "Wurtz's green sedan on the corner. Brannock smoking. Watching the dock, not the street."),
   (BRA, "flat", "Collector. Envelope's at the car tonight. Lieutenant's collecting personal."),
   (T, "inner", "Wurtz never collects personal. Unless it's big."))
 S("dlg.m18_after", "M18 o6b. The Varelas dock after the hijack. Yiannis comes out with the lantern.",
+  L("l0", YIA, "blunt", "Villalba's men. He runs the truckers' radio. Nights, he robs their trucks."),
   (YIA, "blunt", "You saved a truck that was never here."),
   (T, "winded", "I noticed. What was never in it?"),
   (YIA, "low", "Five thousand dollars. That's what he'll pay you not to ask me twice."),
@@ -347,7 +350,7 @@ S("dlg.m19_wake", "M19 o7. Lobby, evening. Folding chairs. Hollis's radio on the
   (ODE, "cold", "Take your flowers outside, Mr. Prentiss. This room is full."),
   (T, "quiet", "Hollis's radio stays on the desk. Nobody turns it off."))
 # ---------------- M20 Partners' Meeting
-S("dlg.m18_negatives", "M18 o10b. (Nick.) The Varelas dock before dawn. Delphine is waiting by the door with her bag.",
+S("dlg.m18_negatives", "M18 o10b. (Nick.) The Varelas dock before dawn. Delphine already leans in the dock door with her bag as he comes down.",
   (D, "cool", "You pay your cops in the street, Mr. Varelas. The light's bad, but I manage."),
   (N, "tired", "How much for the negatives?"),
   (D, "cool", "Thirty-five hundred. You're buying film. You're not buying me."),
