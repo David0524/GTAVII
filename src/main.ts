@@ -1689,6 +1689,19 @@ async function main() {
         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
         hit: () => tackling.hit,
       }),
+      roomSlot: (room, slot) => { const q = (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).find((s) => s.role === slot); return q ? { x: q.x, y: q.y, z: q.z } : null; },
+      takeTo: async (room, slot) => {
+        const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 0.5s';
+        document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
+        const wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), hero = HERO_CHILDREN[room] ?? room;
+        try {
+          await wait(550); if (!interiors) return false; await interiors.ensure(hero);
+          const q = interiors.slots(hero).find((s) => s.role === slot); if (!q) return false;
+          player.teleport(q.x, q.y + 0.05, q.z, q.yaw + Math.PI); placeAt(); floorWait = { y: q.y, t: 0 };
+          for (let t = 0; !player.active && t < 25_000; t += 100) await wait(100); // black until the floor under him is there
+          return player.active;
+        } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
+      },
       switchLead: async (lead, to, cut) => {
         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';

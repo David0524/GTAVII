@@ -126,3 +126,15 @@ test('the people of the next scene are on their way before the player is, stay t
   const w = places.resolve('W 23rd St & 7th Ave')!; Object.assign(r.p, { x: w.x, z: w.z }); await flush(); assert.equal(r.cur(), 'end'); assert.deepEqual(log, ['+char.a'], 'one body, not two');
   r.rt.fail('x'); assert.deepEqual(log, ['+char.a', '-char.a']);
 });
+
+test('an evade indoors: they come in at the gate once he is on his way, the far door ends it and takes him to the other room; knocked down or shut out it fails', async () => {
+  for (const ok of [true, false]) {
+    const gate = { x: at.x, y: 0, z: at.z }, far = { x: at.x + 38, y: 0, z: at.z }, begun: { o: Objective; w: unknown }[] = [], went: string[] = []; let over = 0;
+    const r = rig([{ id: 'e', type: 'evade', from: ['char.b', 'npc.plainclothes'], text: 'Run', indoors: { room: 'R', gate: 'g', far: 'f', startM: 10, to: { room: 'S', slot: 't' } } }, END], {}, {
+      roomSlot: (_r, s) => (s === 'g' ? gate : far), combatBegin: (o, w) => { begun.push({ o, w }); return true; }, combatEnd: () => { over++; }, combatState: () => ({ done: false, failed: null }), takeTo: async (room, slot) => { went.push(`${room}/${slot}`); return ok; } });
+    r.rt.begin(r.def); r.run(5); assert.equal(begun.length, 0, 'he has only just come in'); r.p.x += 12; r.run(5); assert.equal(begun.length, 1); assert.deepEqual(begun[0].w, gate);
+    assert.deepEqual((begun[0].o as { targets?: unknown }).targets, [{ character: 'char.b' }, { archetype: 'npc.plainclothes', count: 1 }]); assert.equal(r.cur(), 'e');
+    r.p.x = far.x - 1; r.run(1); assert.equal(over, 1); assert.deepEqual(went, ['S/t']); await new Promise((f) => setImmediate(f));
+    if (ok) assert.equal(r.cur(), 'end'); else assert.deepEqual(r.ends.map((e) => e.result), ['failed']);
+  }
+});

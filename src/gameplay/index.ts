@@ -644,6 +644,13 @@ export class Gameplay {
    * Whoever starts within 8 m of the player starts on floor he can walk to, clear of walls, furniture, him and each other. A place that is not
    * is changed for the nearest that is (tools/gameplay/fightCheck.ts: in M2's corridor two starts in three had a mover in the wall).
    */
+  /** a ring round a spot in a passage three meters wide puts men in its walls: such a one is drawn in toward the spot until he fits (none fits: as it was) */
+  private nearAnchor(spots: V3[], c: V3): V3[] {
+    const out: V3[] = []; if (Math.abs(this.player!.position()[1] - c[1]) > 3 || this.bodyRoom(c[0], c[1], c[2]) === null) return spots;
+    const fits = (x: number, z: number) => { const d = Math.hypot(x - c[0], z - c[2]), y = this.bodyRoom(x, c[1], z); return y !== null && out.every((o) => Math.hypot(o[0] - x, o[2] - z) >= 0.8) && (d < 0.1 || ![0.5, 1.2].some((h) => this.world.ray([c[0], c[1] + h, c[2]], [(x - c[0]) / d, 0, (z - c[2]) / d], d, this.player!.id))) ? y : null; };
+    for (const s of spots) { let at = s; for (const k of [1, 0.8, 0.6, 0.45, 0.3, 0.15, 0]) { const x = c[0] + (s[0] - c[0]) * k, z = c[2] + (s[2] - c[2]) * k, y = fits(x, z); if (y !== null) { at = [x, y, z]; break; } } out.push(at); }
+    return out;
+  }
   private onOpenFloor(spots: V3[]): V3[] {
     const p = this.player!.position(), out: V3[] = []; let floor: ReturnType<Gameplay['floorRound']> | null = null;
     for (const s of spots) {
@@ -1011,7 +1018,7 @@ export class Gameplay {
   private spawnWave(force = false) {
     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
     C.waveIds = 0; C.waveAt = this.time;
-    const spots = this.onOpenFloor(C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave));
+    const spots = this.onOpenFloor(C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : this.nearAnchor(spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave), C.anchor));
     w.forEach((t, i) => {
       const base = withNarrative(fighterFor(t, C.o.mode), t.archetype ? this.archetypeCombat.get(t.archetype) : undefined, (it) => this.weaponForItem(it));
       // the objective's enemyWeapons win over the archetype's (in turn across the fighters)

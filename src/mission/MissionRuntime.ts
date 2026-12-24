@@ -76,7 +76,9 @@ export interface Objective { /** where it happens when no marker, to or at says 
   /** a chase that is a race to a place (gameplay race.ts) */
   race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
   /** chase, follow, evade: mission/chase.ts */
-  from?: string | string[]; vehicleAllowed?: boolean; invert?: boolean; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown } }
+  from?: string | string[]; vehicleAllowed?: boolean; invert?: boolean; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown };
+  /** an evade inside a building: the men of `from` come in at `gate` once the player is that far from it (m), and it is over at the slot `far`, from where he comes out at `to` */
+  indoors?: { room: string; gate: string; far: string; startM?: number; to?: { room: string; slot: string } } }
 export interface DialogueLine { /** seconds of silence after it, where no voice was heard (a clip carries its own) */ pause?: number; id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
   requires?: Requires; ifRelationship?: Record<string, string>; ifGrade?: string; repeatOnly?: boolean; setFlags?: string[]; setRelationships?: Record<string, number>;
   choices?: DialoguePick[] }
@@ -253,6 +255,10 @@ export interface MissionHost {
   pickup?(item: string): void;
   /** a retry: the player back at a spot he stood on, on its floor, however high */
   putBack?(at: { x: number; y: number; z: number }): void;
+  /** where a slot of a room is, by its role; null: the room is not built, or has none */
+  roomSlot?(room: string, slot: string): { x: number; y: number; z: number } | null;
+  /** through a way the city does not have between two buildings: black, and he stands at that slot of the other room. False: it could not be built */
+  takeTo?(room: string, slot: string): Promise<boolean>;
   /** gameplay retry (request 20): a checkpoint at mission start, cleared on pass; mid-objective saves gameplay throttles */
   checkpoint?(): void;
   clearCheckpoint?(): void;
@@ -868,6 +874,20 @@ export class MissionRuntime {
     } else if (end) this.fail(end === 'spotted' ? 'Spotted' : end);
     return true;
   }
+  /** M23's passage: a dead end under the street, where no one of the sim's can walk. The men after him are fighters of gameplay's, and the far end is the way out */
+  private shakeIndoors(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number; y?: number }) {
+    const I = o.indoors!, far = this.host.roomSlot!(I.room, I.far), gate = this.host.roomSlot!(I.room, I.gate); if (!far || !gate) return;
+    const off = (q: { x: number; y: number; z: number }) => (p.y !== undefined && Math.abs(p.y - q.y) > 2.5 ? Infinity : Math.hypot(q.x - p.x, q.z - p.z));
+    if ((a.hudT = (a.hudT ?? 0) - 1) <= 0) { a.hudT = 60; this.host.objective({ text: o.text ?? '', target: { x: far.x, z: far.z }, mission: a.def.id, hint: o.hint, teach: o.teach }); }
+    if (!this.combatLive && off(gate) >= (I.startM ?? 10) && off(gate) < 200 && (a.spawnT === undefined || this.retryDue(a))) {
+      a.spawnT ??= a.t + SPAWN_RETRY_S; const from = Array.isArray(o.from) ? o.from : o.from ? [o.from] : ['npc.plainclothes'];
+      this.combatLive = !!this.host.combatBegin?.({ id: o.id, type: 'combat', mode: 'melee', targets: from.map((w) => (w.startsWith('char.') ? { character: w } : { archetype: w, count: 1 })), enemyWeapons: ['item.nightstick'], level: this.levelOf(a.def) } as never, gate);
+    }
+    if (off(far) > 1.6) return;
+    if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
+    if (!I.to || !this.host.takeTo) { this.next(); return; }
+    a.busy = true; void this.host.takeTo(I.to.room, I.to.slot).catch((e) => { console.error('[mission] way through', e); return false; }).then((ok) => { if (this.active !== a) return; a.busy = false; if (ok) this.next(); else this.fail('The way out was blocked'); });
+  }
   /** where the job goes after objective `i`, up to three steps on */
   private placeAfter(m: MissionDef, i: number) {
     for (let k = i + 1; k <= Math.min(i + 3, m.objectives.length - 1); k++) { const q = m.objectives[k]; if (q.type === 'switch_to') return null; const w = this.where(q.at) ?? this.where(q.marker) ?? this.where(q.to); if (w) return w; }
@@ -1043,6 +1063,7 @@ export class MissionRuntime {
       if (done) this.next();
       return;
     }
+    if (o.type === 'evade' && o.indoors && this.host.roomSlot) { this.shakeIndoors(a, o, p); return; }
     if ((o.type === 'chase' || o.type === 'follow' || o.type === 'evade') && this.pursue(a, o, p, dt)) return;
     if (o.type === 'photo' && this.host.photoBegin && o.subject) { this.photograph(a, o, p); return; }
     if (!this.inLegCar(a, o, p)) return;
