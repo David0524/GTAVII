@@ -424,6 +424,8 @@ export class Gameplay {
       for (const r of this.policeSys.reports) if (r.perp === a) r.perp = b;
       for (const f of this.policeSys.onFile) if (f.perp === a) f.perp = b;
       for (const w of this.witnesses.list.values()) if (w.perp === a) w.perp = b;
+      for (const d of this.bodies.list.values()) if (d.killer === a) d.killer = b; // found an hour later, it was still his (M17: Nick was hunted for Delphine's razor)
+      for (const d of this.pendingDiscoveries) if (d.perp === a) d.perp = b;
     }
   }
   bindSim(sim: SimBinding) {
@@ -1374,7 +1376,7 @@ export class Gameplay {
     if (p.child) { this.childPeds.add(p.id); return; }
     this.healthSys.register(p.id, { maxHp: 70 });
     const port = this.port;
-    this.actors.set(p.id, { id: p.id, kind: 'ped', team: 'civilian', pos: () => { const q = port.ped(p.id); return q ? [q.x, q.y, q.z] : [p.x, p.y, p.z]; }, yaw: () => port.ped(p.id)?.yaw ?? 0, stance: () => 'stand' });
+    this.actors.set(p.id, { id: p.id, kind: 'ped', team: 'civilian', pos: () => { const q = port.at ? port.at(p.id) : port.ped(p.id); return q ? [q.x, q.y, q.z] : [p.x, p.y, p.z]; }, yaw: () => (port.at ? port.at(p.id) : port.ped(p.id))?.yaw ?? 0, stance: () => 'stand' });
     this.melee.add(p.id, { pos: [p.x, p.y, p.z], yaw: p.yaw, weapon: this.reg.weapon('weapon.fists'), profile: { damage: 0.6, speed: 0.8, parryWindow: 0, dodgeIframes: 0, npc: true }, team: 'civilian' });
   }
 
@@ -3276,10 +3278,15 @@ export class Gameplay {
     if (this.time - this.crowdCache.at >= 0.25 || this.crowdCache.at < 0) { this.crowdCache.v = this.crowdAt(this.player.position()); this.crowdCache.at = this.time; }
     return this.crowdCache.v;
   }
+  /** Living peds closer than r metres. */
+  private pedsWithin(x: number, z: number, r: number) {
+    if (this.port.countNear) return this.port.countNear(x, z, r);
+    let n = 0; for (const q of this.port.peds()) if (q.alive && Math.hypot(q.x - x, q.z - z) < r) n++;
+    return n;
+  }
   crowdAt(pos: V3) {
     if (!this.player) return 0;
-    let n = 0; for (const q of this.port.peds()) if (q.alive && Math.hypot(q.x - pos[0], q.z - pos[2]) < 6) n++;
-    return Math.min(1, n / 4) * (this.reg.lead(this.player.lead).crowdCover ?? 0.3);
+    return Math.min(1, this.pedsWithin(pos[0], pos[2], 6) / 4) * (this.reg.lead(this.player.lead).crowdCover ?? 0.3);
   }
   /** the car a shooter sits in (his rounds leave through it): the player's and his passenger gunner's */
   private vehicleOfShooter(s: string): string | null {
@@ -3950,8 +3957,11 @@ export class Gameplay {
     const p = this.player.position(), peds = (this.simLike ?? (this.sim as unknown as SimLike | undefined))?.peds ?? [];
     let best: (typeof peds)[number] | null = null, bd = r;
     for (const q of peds) {
-      if (this.childPeds.has(`ped:${q.id}`) || this.brawls.has(`brawl:${q.id}`) || ['dead', 'flee', 'down', 'cower', 'angry', 'fight'].includes(q.state)) continue;
-      const d = Math.hypot(q.x - p[0], q.z - p[2]); if (d < bd) { bd = d; best = q; }
+      // distance first: the street is a few hundred peds and this runs every frame; the id strings are built only for the few in reach
+      const d = Math.hypot(q.x - p[0], q.z - p[2]); if (!(d < bd)) continue;
+      const s = q.state;
+      if (s === 'dead' || s === 'flee' || s === 'down' || s === 'cower' || s === 'angry' || s === 'fight' || this.childPeds.has(`ped:${q.id}`) || this.brawls.has(`brawl:${q.id}`)) continue;
+      bd = d; best = q;
     }
     return best;
   }
@@ -4227,11 +4237,12 @@ export class Gameplay {
     let best: { id: string; dist: number; quarry: boolean } | null = null;
     for (const a of this.actors.values()) {
       if (a.id === this.player.id || a.kind === 'player') continue;
-      const h = this.healthSys.state(a.id); if (!h || h.dead) continue;
-      if (this.ai.agents.get(a.id)?.knockedOut || this.restrained.has(a.id)) continue;
+      // distance first: nearly every actor is out of reach, so the health and restraint lookups run for the few that aren't
       const q = a.pos(), dx = q[0] - p[0], dz = q[2] - p[2], d = Math.hypot(dx, dz);
       const ct = this.chaseTargets.get(a.id);
       if (d > (ct ? Math.max(reach, ct.catchDistanceM) : reach)) continue;
+      const h = this.healthSys.state(a.id); if (!h || h.dead) continue;
+      if (this.ai.agents.get(a.id)?.knockedOut || this.restrained.has(a.id)) continue;
       // facing: forward is (-sin yaw, -cos yaw)
       const ang = Math.acos(Math.max(-1, Math.min(1, (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / Math.max(1e-6, d))));
       if (ang > cone && d > 0.8) continue;
@@ -4364,8 +4375,7 @@ export class Gameplay {
   // ------------------------------------------------------------------ bodies
   /** How long until passers-by find a body here (crowd within 25 m, light, indoors). */
   private bodyDelay(x: number, z: number, indoors = false) {
-    let n = 0; for (const q of this.port.peds()) if (q.alive && Math.hypot(q.x - x, q.z - z) < 25) n++;
-    return discoveryDelay(Math.min(1, n / 8), this.light(x, z), indoors);
+    return discoveryDelay(Math.min(1, this.pedsWithin(x, z, 25) / 8), this.light(x, z), indoors);
   }
   private updateBodies() {
     const carried = this.bodies.carried();

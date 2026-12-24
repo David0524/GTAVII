@@ -203,7 +203,7 @@ test('"at a payphone": at it, turned to it and with the receiver, not in the hal
   }
 });
 
-test('whoever stands in a scene is in the way of the lead; who sits, or is on another floor, is not', async () => {
+test('whoever stands in a scene is in the way of the lead, who sits as well; who is on another floor is not', async () => {
   const r = rig(); r.player.z = 20; r.s.stage([{ who: 'char.a' }], { x: 0, z: 0 }, null); await r.tick(); const p = r.bodies.get('char.a')!.o.position;
   assert.equal(r.s.standing({ x: p.x + 1, y: p.y, z: p.z }, 4).length, 1); assert.equal(r.s.standing({ x: p.x + 1, y: p.y + 4, z: p.z }, 4).length, 0); assert.equal(r.s.standing({ x: p.x + 9, y: p.y, z: p.z }, 4).length, 0);
 });

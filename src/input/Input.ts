@@ -228,6 +228,8 @@ export class Input {
     this.brake = clamp01(Math.max(this.pad.lt, this.touchPedals.brake, k.has('KeyS') || k.has('ArrowDown') ? 1 : 0));
   }
   isHeld(a: ButtonAction) { return this.held.has(a); }
+  /** pressed this frame, only looked at: `pressed` takes the press away, and whoever asks after it gets nothing */
+  sees(a: ButtonAction) { return this.edges.has(a); }
   pressed(a: ButtonAction) { const p = this.edges.has(a); this.edges.delete(a); return p; }
   consumeLook() { const l = { ...this.look }; this.look.yaw = this.look.pitch = 0; return l; }
   consumeWheel() { const w = this.wheel; this.wheel = 0; return w; }

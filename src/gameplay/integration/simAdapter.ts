@@ -110,6 +110,9 @@ export function simAgentPort(sim: SimLike): AgentPort {
     // an id → ped map, rebuilt when the sim's array changes or every 50 ms: actor pos() calls this per ped per frame,
     // and a linear find made aim targets and melee O(actors × peds)
     ped: (id) => { const n = pedId(id); const p = byId().get(n); return p ? snap(p) : undefined; },
+    // position-only reads (actor pos()/yaw() run per ped per frame): the live view itself, no snapshot or id string
+    at: (id) => byId().get(pedId(id)),
+    countNear: (x, z, r) => { let n = 0; for (const p of sim.peds) if (p.state !== 'dead' && Math.hypot(p.x - x, p.z - z) < r) n++; return n; },
     command: (id, c: AgentCommand) => {
       const n = pedId(id);
       switch (c.type) {
