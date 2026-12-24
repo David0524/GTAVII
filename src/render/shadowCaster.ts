@@ -39,13 +39,15 @@ export function mergePositions(parts: THREE.BufferGeometry[]): THREE.BufferGeome
 }
 
 /** Turns off casting on the solid meshes among `meshes` and returns their merged casters, one per material side
- *  (`make` builds the mesh, e.g. an InstancedMesh). The caller adds them beside the originals. */
-export function mergeCasters<T extends THREE.Mesh>(meshes: THREE.Mesh[], make: (g: THREE.BufferGeometry, m: THREE.Material) => T): T[] {
+ *  (`make` builds the mesh, e.g. an InstancedMesh). The caller adds them beside the originals.
+ *  `both`: one caster, seen from both sides. For buildings: their walls are single sheets, and with only the far side of
+ *  each drawn into the map, thin sun patches in the shape of the windows were left on the shaded street. */
+export function mergeCasters<T extends THREE.Mesh>(meshes: THREE.Mesh[], make: (g: THREE.BufferGeometry, m: THREE.Material) => T, both = false): T[] {
   const bySide = new Map<THREE.Side, THREE.Mesh[]>();
   for (const m of meshes) {
     const mat = m.material as THREE.Material;
     if (!m.castShadow || !solidCaster(mat)) continue;
-    const side = mat.shadowSide ?? mat.side; let a = bySide.get(side); if (!a) bySide.set(side, a = []); a.push(m);
+    const side = both ? THREE.DoubleSide : mat.shadowSide ?? mat.side; let a = bySide.get(side); if (!a) bySide.set(side, a = []); a.push(m);
   }
   const out: T[] = [];
   for (const [side, ms] of bySide) {

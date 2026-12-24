@@ -6,7 +6,7 @@ import { preetham, hemisphereMean } from './skyModel';
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
-import { SHADOW_ONLY_LAYER } from '../render/warmup';
+import { sunShadowLayers } from '../render/warmup';
 
 /** World-space direction for a true-compass azimuth (deg, clockwise from north) and elevation (deg). */
 export function compassToWorld(azimuthDeg: number, elevationDeg: number, out = new THREE.Vector3()) {
@@ -66,7 +66,7 @@ export class Atmosphere {
     const zenith = vec3(0.05, 0.1, 0.32), horizon = vec3(0.22, 0.2, 0.38);
     const sunward = max(dot(vec3(d.x, 0, d.z).normalize(), vec3(sunDir.x, 0, sunDir.z).normalize()), 0).pow(3).mul(float(1).sub(smoothstep(0.0, 0.35, up)));
     m.colorNode = mix(horizon, zenith, smoothstep(0.0, 0.6, up)).add(vec3(0.35, 0.16, 0.08).mul(sunward)).mul(amount);
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), m);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), m); mesh.name = 'Background sun';
     mesh.scale.setScalar(20000); mesh.renderOrder = -1; mesh.frustumCulled = false;
     return { mesh, amount, sunDir };
   })();
@@ -129,7 +129,7 @@ export class Atmosphere {
     const cam = sh.camera as THREE.OrthographicCamera;
     cam.left = -80; cam.right = 80; cam.top = 80; cam.bottom = -80; cam.near = 10; cam.far = 1200;
     sh.bias = -0.0004; sh.normalBias = 0.6;
-    cam.layers.enable(0); cam.layers.enable(SHADOW_ONLY_LAYER); // the single map sees shadow-only casters too
+    sunShadowLayers(cam.layers, true); // the single map sees shadow-only casters too
     if (cascades > 1) {
       const csm = new CachedCSM(this.sun, { cascades, maxFar, mode: 'practical', lightMargin: 250 });
       csm.fade = true;
