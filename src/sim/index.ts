@@ -9,7 +9,7 @@ import { Rng, sampleAt, projectOnPoly, hyp, empty } from './geom';
 import type { TrafficVehicleView } from '../shared/traffic';
 import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/terrain';
 import { edgeDistance } from '../shared/bounds';
-import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
+import { buildSignalHeads, SignalWriter, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
 import { WalkKind, JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
 import { AgentGrid, GQ, Network, Sig } from './network';
@@ -669,6 +669,7 @@ export class Simulation {
 
   // ---------------------------------------------------------------- traffic-signal heads (engine props)
   private heads: SignalHead[] | null = null;
+  private signalWriter: SignalWriter | null = null;
   /**
    * Static list of signal heads to place (call after load): one vehicle head per signalised approach and a
    * pedestrian WALK/DON'T WALK head at each crosswalk end. Use this, not the OSM POIs: it includes the
@@ -678,7 +679,8 @@ export class Simulation {
   /** Per-frame states, one byte per head (SignalState: 0 dark, 1 red, 2 yellow, 3 green, 4 DON'T WALK, 5 flashing, 6 WALK). */
   signalStates(out?: Uint8Array): Uint8Array {
     const h = this.signalHeads(); const o = out && out.length >= h.length ? out : new Uint8Array(h.length);
-    writeSignalStates(this.core.net, h as SignalHead[], this.core.t, o); return o;
+    if (this.signalWriter?.net !== this.core.net) this.signalWriter = new SignalWriter(this.core.net, h);
+    this.signalWriter.write(this.core.t, o); return o;
   }
 
   // ---------------------------------------------------------------- street graph queries
