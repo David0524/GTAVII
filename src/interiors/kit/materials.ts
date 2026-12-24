@@ -41,6 +41,7 @@ export const M = {
   wallpaper: m('#a8906a', Pat.Wallpaper, 0, 0.5),
   wallpaperGreen: m('#7f8a62', Pat.Wallpaper, 1, 0.5),
   subway: m('#e0d9c8', Pat.SubwayTile, 0, 0.45),
+  guastavino: m('#b7a582', Pat.SubwayTile, 1, 0.5),   // glazed 6 x 12 in vault tile in diagonal herringbone (Grand Central's whispering gallery)
   brick: m('#7a3b2c', Pat.Brick, 0, 0.5),
   brickPainted: m('#b9ab8c', Pat.Brick, 1, 0.5),
   ashlar: m('#b8a688', Pat.Brick, 2, 0.4),   // dressed stone blocks 1.2 x 0.6 m (Grand Central's cast Caen stone)

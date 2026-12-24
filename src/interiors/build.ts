@@ -19,6 +19,8 @@ export interface BuildRequest {
   /** footprint outer ring, world x/z interleaved */
   ring: number[] | null;
   street: string;
+  /** tools that only read the plan (reachRooms.ts): no light is baked, which is most of a build */
+  noBake?: boolean;
   /** collectibles resolved to this unit (public/data/interiors/collectibles.json, buildIndex): a marker each */
   collectibles?: { id: string; hint: string; near?: string }[];
   /** story-state tells resolved to this unit (foreshadow.ts UNIT_TELLS keys with the quest key), buildIndex */
@@ -77,7 +79,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const box: [number, number, number, number, number, number] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (const c of cells) for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], c.box[a]); box[a + 3] = Math.max(box[a + 3], c.box[a + 3]); }
   const defer = req.quality === 'ultra' && !!req.deferLightmap;
-  const bst = bake(cells, k.lights, k.portals, { quality: defer ? 'high' : req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts.concat(k.modelBoxes) });
+  const bst = req.noBake ? bake(cells, [], k.portals, { quality: 'low', occluders: k.occluders, bounds: box, contacts: [], meshes: false }) : bake(cells, k.lights, k.portals, { quality: defer ? 'high' : req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts.concat(k.modelBoxes) });
   // Ultra: the lightmap atlas replaces the vertex bake on every planar quad (cylinders and corners keep their vertex light)
   const lightmap = req.quality === 'ultra' && !defer ? bakeLightmap(cells, bst) : null;
   if (defer) {

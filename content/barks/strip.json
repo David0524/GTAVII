@@ -335,6 +335,76 @@
       "text": "Last time I warn you. Next time I don't talk.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Doorway. Now. Don't run, just be in the doorway."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm nobody's witness. Ask anybody. No, don't ask."
+    },
+    {
+      "context": "wanted",
+      "emotion": "cool",
+      "text": "Turn your collar down, honey. Walk like you're bored."
+    },
+    {
+      "context": "wanted",
+      "emotion": "sharp",
+      "text": "Heat's on the corner. Go around by the florist."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "They'll run out of breath before they run out of block."
+    },
+    {
+      "context": "bruised",
+      "emotion": "warm",
+      "text": "Baby, who did that? Sit a minute."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Cold spoon, ten minutes. Trust me, I wrote the book."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "I've got a powder that'll cover that. Not the attitude, just that."
+    },
+    {
+      "context": "sharp",
+      "emotion": "amused",
+      "text": "Look at you. Somebody's rent is walking around."
+    },
+    {
+      "context": "sharp",
+      "emotion": "warm",
+      "text": "Now that's how you wear a street."
+    },
+    {
+      "context": "sharp",
+      "emotion": "sly",
+      "text": "Dressed like that, honey, I should be paying attention."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "sharp",
+      "text": "These are my good shoes! They were ON my feet!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "He stops for me. She stops for me. You stop for a lamp post."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "amused",
+      "text": "Who taught you, honey? A bumper car?"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

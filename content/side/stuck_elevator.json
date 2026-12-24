@@ -21,7 +21,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "The doorman's plea",
-      "script": "dlg.side_stuck_elevator_1"
+      "script": "dlg.side_stuck_elevator_1",
+      "place": "interior.fifth_ave_tower"
     },
     {
       "id": "o3",
@@ -34,13 +35,15 @@
       "id": "o4",
       "type": "wait",
       "text": "Crank the car down, timing",
-      "seconds": 20
+      "seconds": 20,
+      "place": "interior.fifth_ave_tower"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "text": "Meet who was inside",
-      "script": "dlg.side_stuck_elevator_2"
+      "script": "dlg.side_stuck_elevator_2",
+      "place": "interior.fifth_ave_tower"
     }
   ],
   "fail": [],

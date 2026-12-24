@@ -30,6 +30,9 @@
     ],
     "weekday": [
       "sun"
+    ],
+    "missionsDone": [
+      "mission.contact_sheet"
     ]
   },
   "start": {
@@ -43,7 +46,8 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m06_payout_table",
-      "text": "Run the club meeting, Rita's bar"
+      "text": "Run the club meeting, Rita's bar",
+      "marker": "interior.arden_lobby"
     },
     {
       "id": "o2",
@@ -62,7 +66,8 @@
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m06_claudette",
-      "text": "Hand Claudette her month"
+      "text": "Hand Claudette her turn",
+      "place": "loc.hotel_pennsylvania"
     },
     {
       "id": "o4",
@@ -75,7 +80,8 @@
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m06_the_tax",
-      "text": "Brannock's waiting at 38th St"
+      "text": "Talk to Brannock at his car, 38th St",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o5b",
@@ -88,19 +94,21 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's boys want the payout",
+      "text": "Fight off Lonnie's boys",
       "weapons": [
         "item.straight_razor"
       ],
       "tutorial": "Delphine: fast strikes, dodges, the razor; break away into the crowd",
-      "note": "Cops among the targets are ordinary killable police (heat only)."
+      "note": "Cops among the targets are ordinary killable police (heat only).",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o5c",
       "type": "dialogue",
       "script": "dlg.m06_after_fight",
-      "text": "Count the money. Still all there.",
-      "requireNoHeat": true
+      "text": "Count the money with Tina",
+      "requireNoHeat": true,
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o6",
@@ -113,7 +121,8 @@
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m06_marcus_stairs",
-      "text": "Marcus has something to show you"
+      "text": "Talk to Marcus at the service door",
+      "place": "interior.arden_lobby"
     }
   ],
   "fail": [
@@ -151,7 +160,7 @@
     "moneyByLead": {
       "char.delphine_moore": 450
     },
-    "payNote": "Delphine's own week. The club's pot isn't hers and is never counted as income."
+    "payNote": "Delphine's own week, after Brannock's fifty. The club's pot isn't hers and is never counted as income."
   },
   "npcs": [
     "char.rita_haines",

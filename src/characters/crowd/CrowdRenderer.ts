@@ -570,7 +570,7 @@ export class CrowdRenderer {
     const overrides = head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined;
     const ch = new Character(this.body, this.lib, { seed: m.appearance.seed, overrides }, { lod: st.nearLod ?? this.nearLod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
     ch.setGround(this.getGround());
-    st.near = ch;
+    st.near = ch; st.nearAction = undefined; // (a new body has been told nothing: one built a second time stood in the sofa it should sit in)
     this.object.add(ch.object); shadowWarm(ch.object);
     this.stats.nearBuilds++;
   }

@@ -24,9 +24,9 @@ CUTS = [
   "shots": [
    shot("s1", "wide", 24, "static", "The 1968 concourse: low ceiling, fluorescent strips, a shuttered newsstand", "Teddy and Delphine burst through the Eighth Ave doors and slow to a walk", ["Fireworks thud far above, through concrete"], 5,
         audio=["distant fireworks", "a train announcement, muffled"], light="cold fluorescent; one tube flickering", film=["grain", "slight overexposure on the tubes"]),
-   shot("s2", "two-shot", 35, "handheld, settling", "Both against a tiled pillar, breathing", "Teddy pats his jacket for the envelopes", ["l1–l2"], 8, dlg=["dlg.m09_concourse#l1", "dlg.m09_concourse#l2"]),
+   shot("s2", "two-shot", 35, "handheld, settling", "Both against a tiled pillar, breathing", "Teddy pats his jacket for the envelopes", ["l1–l2"], 8, dlg=["dlg.m09_concourse#l1", "dlg.m09_concourse#l2", "dlg.m09_concourse#l2b"]),
    shot("s3", "close", 85, "static", "Delphine, half-smile, eyes on the stairs behind him", "", ["l3: she followed him"], 4, dlg=["dlg.m09_concourse#l3"]),
-   shot("s4", "close", 85, "static", "Teddy, a laugh that doesn't make it out", "", ["l4"], 4, dlg=["dlg.m09_concourse#l4"]),
+   shot("s4", "close", 85, "static", "Teddy, a laugh that doesn't make it out", "", ["l4"], 4, dlg=["dlg.m09_concourse#l4", "dlg.m09_concourse#l4b"]),
    shot("s5", "choice hold", 85, "static", "Teddy frame-right, the envelope low in frame in his hand; room frame-left for the choice list", "", ["The choice c1 is untimed"], 0, dlg=["dlg.m09_concourse#c1"]),
    dict(shot("s5a", "two-shot", 40, "static", "Teddy holds the envelope out; Delphine looks at it before she takes it", "She counts it without opening it, by thickness", ["Branch: give"], 7, dlg=["dlg.m09_concourse#l_give", "dlg.m09_concourse#l_give2"]), showIf=br("dlg.m09_concourse#c1", 0)),
    dict(shot("s5b", "two-shot", 40, "static", "Teddy puts the envelope back inside his jacket; Delphine watches it go", "", ["Branch: keep"], 7, dlg=["dlg.m09_concourse#l_keep", "dlg.m09_concourse#l_keep2"]), showIf=br("dlg.m09_concourse#c1", 1)),
@@ -68,16 +68,18 @@ CUTS = [
    shot("s4", "close", 85, "slow push", "Mayhew breaking", "", ["l5"], 5, dlg=["dlg.m25_the_car#l5"]),
    shot("s5", "close", 85, "static", "Teddy", "", ["l6"], 4, dlg=["dlg.m25_the_car#l6"]),
    shot("s6", "two-shot", 35, "static", "Both men, wipers suddenly on", "The choice c1 (untimed)", ["c1"], 0, dlg=["dlg.m25_the_car#c1"]),
+   dict(shot("s6a", "two-shot", 40, "static, interior", "Both faces in the windshield's reflection; Mayhew's hand comes off the wheel", "", ["Branch: get out of the city"], 8, dlg=["dlg.m25_the_car#l_go", "dlg.m25_the_car#l_go2"]), showIf=br("dlg.m25_the_car#c1", 0)),
+   dict(shot("s6b", "insert", 85, "static", "Mayhew's hand on the ignition key; it turns", "Teddy looks straight ahead", ["Branch: driving to Calloway"], 8, dlg=["dlg.m25_the_car#l_cal", "dlg.m25_the_car#l_cal2", "dlg.m25_the_car#l_cal3"]), showIf=br("dlg.m25_the_car#c1", 1)),
    shot("s7", "wide", 32, "crane up", "The car on the empty street", "", ["l_end (inner)"], 5, dlg=["dlg.m25_the_car#l_end"], film=["rain streaks", "halation"])]},
  {"id": "cut.m32_prow", "mission": "mission.labor_day", "before": "o8", "time": "20:30", "date": "1974-09-02", "skippable": False,
   "logline": "Dusk on Broadway again. Three people at the Flatiron's prow, and whoever is facing which way.",
   "shots": [
    shot("s1", "establishing aerial (crane down)", 35, "the same crane as cut.m01_opening s1, mirrored", "Madison Sq Park at Labor Day dusk; the lights coming on", "", ["Visual rhyme with the opening"], 8, audio=["holiday quiet", "a single cab horn"]),
-   shot("s2", "wide", 28, "static", "The prow; Nick's sedan parked on the sidewalk; Delphine arriving on foot", "", ["l1–l2"], 7, dlg=["dlg.m32_prow#l1", "dlg.m32_prow#l2"]),
+   shot("s2", "wide", 28, "static", "The prow; Nick's sedan parked on the sidewalk; Delphine arriving on foot", "", ["l1–l2"], 7, dlg=["dlg.m32_prow#l1", "dlg.m32_prow#l2", "dlg.m32_prow#l2b", "dlg.m32_prow#l2c"]),
    shot("s3", "close", 85, "static", "Teddy, where he stood in the first shot of the game", "", ["l3a/l3b/l3c/l3d by ending"], 5,
-        dlg=["dlg.m32_prow#l3a", "dlg.m32_prow#l3b", "dlg.m32_prow#l3c", "dlg.m32_prow#l3d"]),
+        dlg=["dlg.m32_prow#l3a", "dlg.m32_prow#l3b", "dlg.m32_prow#l3c", "dlg.m32_prow#l3d", "dlg.m32_prow#l3e", "dlg.m32_prow#l3f", "dlg.m32_prow#l3g", "dlg.m32_prow#l3h", "dlg.m32_prow#l3i"]),
    shot("s4", "two-shot", 50, "static", "Delphine and Nick", "", ["l4a/l4b/l4c and l5a/l5b/l5c by resolution"], 8,
-        dlg=["dlg.m32_prow#l4a", "dlg.m32_prow#l4b", "dlg.m32_prow#l4c", "dlg.m32_prow#l5a", "dlg.m32_prow#l5b", "dlg.m32_prow#l5c"]),
+        dlg=["dlg.m32_prow#l4a", "dlg.m32_prow#l4b", "dlg.m32_prow#l4c", "dlg.m32_prow#l4d", "dlg.m32_prow#l5a", "dlg.m32_prow#l5b", "dlg.m32_prow#l5c", "dlg.m32_prow#l6a", "dlg.m32_prow#l6b"]),
    shot("s5", "medium", 40, "slow push", "Teddy, the line from the opening", "", ["l3: 'the dogs know me by name' (echoes M1 l1)"], 4, dlg=["dlg.m32_prow#l3"]),
    dict(shot("s6a", "final", 28, "static", "Testimony: the camera stays at the prow as Teddy and Delphine walk downtown, away from it", "Per N3 §4", ["l7a", "FADE OUT; credits over the dusk"], 10,
         dlg=["dlg.m32_prow#l7a"], film=["grain", "end-of-reel flare"]), showIf={"flag": "flag.ledger_to_prosecutor", "value": True}),
@@ -143,7 +145,7 @@ CUTS += [
    shot("s4", "medium close", 50, "static", "Lisle", "", ["l3"], 4, dlg=["dlg.m20_meeting#l3"]),
    shot("s5", "close", 85, "slow push", "Nick", "", ["l4"], 2, dlg=["dlg.m20_meeting#l4"]),
    shot("s6", "medium", 40, "static", "Wurtz, tie loosened, enjoying himself", "", ["l5"], 4, dlg=["dlg.m20_meeting#l5"]),
-   shot("s7", "two-shot", 50, "static", "Lisle and, behind him, Marjorie looking straight at Nick", "", ["l6; Marjorie's look sets up o4"], 4, dlg=["dlg.m20_meeting#l6"])]},
+   shot("s7", "two-shot", 50, "static", "Lisle and, behind him, Marjorie looking straight at Nick", "", ["l6; Marjorie's look sets up o4"], 4, dlg=["dlg.m20_meeting#l6", "dlg.m20_meeting#l7"])]},
  {"id": "cut.m29_the_choice", "mission": "mission.the_ledger", "before": "o2", "time": "20:15", "date": "1974-08-28", "skippable": False,
   "logline": "Branch B. The Corwin boiler room. One ledger, four hands that want it, and a man who has to choose whose.",
   "shots": [
@@ -159,7 +161,7 @@ CUTS += [
   "logline": "The owner finally comes inside. Nick sits in the chair beside Odessa's and decides what the Corwin is for.",
   "shots": [
    shot("s1", "wide", 24, "slow push in", "The Corwin lobby at midday: residents on the stairs, the radio on the desk, two armchairs by the window", "Nick in a good suit, crossing the lobby to the empty chair", ["Residents watching from the stairs: the jury"], 6, audio=["the radio, low", "a fan", "street noise"], light="hot white daylight from the street"),
-   shot("s2", "two-shot", 40, "static", "Nick and Odessa side by side, facing the street, not each other", "", ["l1–l2"], 7, dlg=["dlg.m30_odessa#l1", "dlg.m30_odessa#l2"]),
+   shot("s2", "two-shot", 40, "static", "Nick and Odessa side by side, facing the street, not each other", "", ["l1–l2"], 7, dlg=["dlg.m30_odessa#l1", "dlg.m30_odessa#l2", "dlg.m30_odessa#l2w", "dlg.m30_odessa#l2l"]),
    shot("s3", "close", 85, "static", "Nick", "", ["l3"], 5, dlg=["dlg.m30_odessa#l3"]),
    shot("s4", "close", 85, "static", "Odessa turns her head toward him for the first time", "", ["l4"], 3, dlg=["dlg.m30_odessa#l4"]),
    shot("s5", "medium", 50, "static", "Nick's hands on his knees", "", ["c1 (untimed)"], 0, dlg=["dlg.m30_odessa#c1"]),
@@ -186,14 +188,14 @@ CUTS += [
  {"id": "cut.m02_shipmate", "mission": "mission.night_desk", "before": "o4", "time": "22:30", "date": "1974-06-22", "skippable": True,
   "logline": "Room 1112: an old sailor in an undershirt, a jammed window and a radio, asking who bought the boat.",
   "shots": [
-   shot("s1", "wide", 24, "static", "Room 1112 from the doorway: bed, a seaman's chest, postcards pinned round the mirror, the jammed window", "Hollis in his armchair, radio on his knee", ["The heat is visible: a damp shirt on the chair, the curtain dead still"], 4, audio=["radio ballgame, low", "a fly"], light="one lamp; street glow through the stuck window"),
+   shot("s1", "wide", 24, "static", "Room 1112 from the doorway: bed, a seaman's chest, postcards pinned to the wall, the jammed window, no armchair", "Hollis on the edge of his bed, radio on his knee. His armchair is out in the corridor by his door, for the breeze", ["The heat is visible: a damp shirt on the bed rail, the curtain dead still"], 4, audio=["radio ballgame, low", "a fly"], light="one lamp; street glow through the stuck window"),
    shot("s2", "medium", 40, "static", "Hollis waving Teddy in", "", ["l1"], 3, dlg=["dlg.m02_hollis#l1"]),
    shot("s3", "two-shot", 35, "static", "Teddy at the window, trying the sash; Hollis watching", "The sash doesn't move", ["l2-l3"], 6, dlg=["dlg.m02_hollis#l2", "dlg.m02_hollis#l3"]),
-   shot("s4", "insert", 100, "static", "The postcards round the mirror: ports, years", "", ["Foreshadow: Hollis's Postcards side arc"], 2.5),
+   shot("s4", "insert", 100, "static", "The postcards on the wall: ports, years; Hollis gets up and stands by them", "", ["Foreshadow: Hollis's Postcards side arc"], 2.5),
    shot("s5", "close", 85, "slow push", "Hollis, the joke gone out of his face", "", ["l4"], 3, dlg=["dlg.m02_hollis#l4"]),
    shot("s6", "close", 85, "static", "Teddy", "", ["l5"], 3, dlg=["dlg.m02_hollis#l5"]),
    shot("s7", "medium close", 50, "static", "Hollis, chin up", "", ["l6"], 4, dlg=["dlg.m02_hollis#l6"]),
-   shot("s8", "two-shot", 35, "static, long hold", "Both men, the radio between them", "Teddy at the door", ["l7", "Breath shot: Hollis turns the radio up a notch"], 5, dlg=["dlg.m02_hollis#l7"], film=["hold 1.0 s after l7"])]},
+   shot("s8", "two-shot", 35, "static, long hold", "Both men, the radio between them; through the open door, two men lift the armchair in the corridor", "Teddy at the door, opening it to go; Hollis by the radio", ["l7", "Breath shot: Hollis turns the radio up a notch, looks past Teddy into the corridor", "l8"], 9, dlg=["dlg.m02_hollis#l7", "dlg.m02_hollis#l8"], film=["hold 1.0 s after l7"])]},
  {"id": "cut.m03_the_rules", "mission": "mission.hack", "before": "o1", "time": "19:05", "date": "1974-06-24", "skippable": True,
   "logline": "The Penn Station hack line. Delroy hands Teddy the keys and the whole city's traffic in five sentences.",
   "shots": [
@@ -220,7 +222,7 @@ CUTS += [
    shot("s6", "choice hold", 85, "static", "Teddy frame-right, the palms behind him; room frame-left for the choice list", "", ["c1 (untimed)"], 0, dlg=["dlg.m10_moretti#c1"]),
    dict(shot("s7a", "two-shot", 40, "static", "Teddy holds out his hand; Moretti slaps the bills into it", "She turns the hose back on, at his shoes", ["Branch: press"], 6, dlg=["dlg.m10_moretti#l_press", "dlg.m10_moretti#l_press2"]), showIf=br("dlg.m10_moretti#c1", 0)),
    dict(shot("s7b", "two-shot", 40, "static", "Moretti pushes a potted palm into Teddy's arms", "He holds it like a parcel he didn't sign for", ["Branch: slide"], 6, dlg=["dlg.m10_moretti#l_slide", "dlg.m10_moretti#l_slide2"]), showIf=br("dlg.m10_moretti#c1", 1)),
-   shot("s8", "close", 85, "static", "Moretti, low, eyes up the street toward Ninth Ave", "", ["l_end: seeds the Carriers and Villalba", "Out: toGameplay behind Teddy, facing west"], 4, dlg=["dlg.m10_moretti#l_end"], film=["hold 1.0 s after the line"])]},
+   shot("s8", "close", 85, "static", "Moretti, low, eyes up the street toward Ninth Ave", "", ["l_end: seeds the Carriers and Villalba", "Out: toGameplay behind Teddy, facing west"], 4, dlg=["dlg.m10_moretti#l_end", "dlg.m10_moretti#l_end2"], film=["hold 1.0 s after the line"])]},
  {"id": "cut.m21_page_nine", "mission": "mission.carbon_copy", "before": "o10", "time": "00:10", "date": "1974-08-07", "skippable": True,
   "logline": "Act 2 closes in the Corwin lobby at midnight. A retired court stenographer reads Lisle's ledger with a magnifying glass, and the first page is Teddy's.",
   "shots": [
@@ -235,9 +237,9 @@ CUTS += [
   "logline": "An empty shop on W 37th St, twenty women and a key on a string. Delphine asks for the vote, and doesn't decide for them.",
   "shots": [
    shot("s1", "wide", 28, "static", "The closed beauty shop: two salon chairs and a dryer hood under dust sheets, a shampoo sink, FOR LEASE soaped on the window; the club's women on folding chairs and standing along the walls", "Delphine at the front by the sink, a fresh cut on her cheekbone from Lonnie's last try", ["Breath shot: afternoon light through the soaped letters, falling backwards across the floor"], 6,
-        audio=["street noise through the glass", "folding chairs creaking", "someone shushing someone"], light="late-afternoon sun through soaped glass; dust in the air", film=["grain", "warm"]),
+        audio=["street noise through the glass", "folding chairs creaking", "someone shushing someone"], light="late-afternoon sun through soaped glass; dust in the air", film=["grain", "warm"], dlg=["dlg.m31_lease#l0"]),
    shot("s2", "insert", 100, "static", "The key on its string in Delphine's palm", "", ["No line: the key is the question"], 2.5),
-   shot("s3", "medium", 45, "slow push", "Delphine faces the room, holds up the key, then the club ledger", "She asks for the vote without a word", ["Claudette and Tina in the front row; Mi-sook Baek at the back with her own ledger"], 4),
+   shot("s3", "medium", 45, "slow push", "Delphine faces the room, holds up the key, then the club ledger", "She asks for the vote without a word", ["Claudette in the front row, Tina beside her if she stayed; Mi-sook Baek at the back with her own ledger"], 4),
    shot("s4", "choice hold", 85, "static", "Delphine frame-right, counting hands the camera doesn't show; room frame-left for the choice list", "", ["c1 (untimed): the choice is how the count comes out; locked options greyed with reasons"], 0, dlg=["dlg.m31_lease#c1"]),
    dict(shot("s5a", "medium", 45, "static", "Hands up across the room; Delphine pulls the dust sheet off one chair", "", ["Branch: the shop"], 9, dlg=["dlg.m31_lease#l_shop", "dlg.m31_lease#l_shop2"]), showIf=br("dlg.m31_lease#c1", 0)),
    dict(shot("s5b", "medium", 45, "static", "Most hands stay down; Delphine closes her fist on the key and puts it in her pocket", "", ["Branch: the club carries on"], 5, dlg=["dlg.m31_lease#l_club"]), showIf=br("dlg.m31_lease#c1", 1)),
@@ -247,12 +249,11 @@ CUTS += [
 # The midnight screening (UI request, 3 Dec 2026): reward cutscene for The Projectionist's Reels and Mrs. Cho's Late Husband.
 # Shots marked screen=True are the film within the film: 'Pier Seventeen' (Harrowgate Pictures, 1949, invented), shot on these
 # streets. UI renders them black and white, 1.37:1, with gate weave and flicker, on the auditorium screen texture.
-CHO_DONE = {"sideComplete": "mission.side_the_lost_husband", "value": True}
-CHO_NOT = {"sideComplete": "mission.side_the_lost_husband", "value": False}
+# Mrs. Cho's shots and Lou's solo ones follow their lines' own `if` (flag.harold_on_screen): a shot left with no lines is cut.
 SCREEN = ["black and white", "1.37:1 inside the 2.39 frame", "gate weave", "flicker", "scratches", "period mono with hiss"]
 CUTS += [
  {"id": "cut.side_screening", "mission": "mission.side_projectionist", "alsoFor": ["mission.side_the_lost_husband"],
-  "trigger": "reward (whichever of the two completes second plays the full version; the first plays the solo version)",
+  "trigger": "last step of both side pieces: with Mrs. Cho once flag.harold_on_screen is set, else Lou and the lead alone",
   "at": "interior.velvet_moon_auditorium", "time": "00:00", "skippable": True,
   "logline": "Midnight at the Velvet Moon. An empty grindhouse, a recovered reel, and a widow who knows the waiter's lines by heart.",
   "shots": [
@@ -260,10 +261,10 @@ CUTS += [
         "Mrs. Cho sits center bank, row F, one seat in from the aisle, leaving the aisle seat empty. The lead sits on her other side. Lou's face at the booth port, high at the back",
         ["l1 from the booth, voice from above and behind"], 6, dlg=["dlg.side_screening#l1"], audio=["projector fan", "the building settling", "a subway train under the floor"],
         light="half house lights, warm; the beam cuts the dark"),
-   dict(shot("s2", "medium", 50, "static", "Mrs. Cho in profile, her hat in her lap, one gloved hand resting on the empty aisle seat's armrest", "", ["l2"], 5,
-        dlg=["dlg.side_screening#l2"]), showIf=CHO_DONE),
-   dict(shot("s2b", "medium", 40, "static", "The lead alone, center bank; Lou comes down the aisle with two coffees in paper cups and sits a row behind",
-        "He hands one cup forward over the seat back", ["No line; Lou sits"], 4), showIf=CHO_NOT),
+   shot("s2", "medium", 50, "static", "Mrs. Cho in profile, her hat in her lap, one gloved hand resting on the empty aisle seat's armrest", "", ["l2"], 5,
+        dlg=["dlg.side_screening#l2"]),
+   shot("s2b", "medium", 40, "static", "The lead alone, center bank; Lou comes down the aisle with two coffees in paper cups and sits a row behind",
+        "He hands one cup forward over the seat back", ["l_solo0; Lou sits"], 5, dlg=["dlg.side_screening#l_solo0"]),
    shot("s3", "insert", 85, "static", "The booth: Lou's hands thread the splice through the gate; the carbon arc strikes", "", ["l3; house lights go down on 'Lights'"], 5,
         dlg=["dlg.side_screening#l3"], audio=["arc strike", "projector clatter up to speed"]),
    dict(shot("s4", "screen", 28, "the film's own slow aerial", "[FILM] Main title over the Hudson piers in 1949: freighters, tugboat smoke, the West Side Highway on its steel legs",
@@ -274,16 +275,16 @@ CUTS += [
    dict(shot("s6", "screen", 40, "the film's static two-shot", "[FILM] A Ninth Avenue diner counter. Mulvaney shows a photograph; behind the counter, a waiter in a white jacket with a pencil behind his ear: Harold Cho",
         "Harold glances at the photo, then right into the lens for half a second, as if he can't help it", ["l4–l7: Harold's two lines"], 9,
         dlg=["dlg.side_screening#l4", "dlg.side_screening#l5", "dlg.side_screening#l6", "dlg.side_screening#l7"], film=SCREEN), screen=True),
-   dict(shot("s7", "close", 85, "static", "Mrs. Cho in the screen's flicker, lips moving with Harold's line", "", ["l8 over l7, a whisper a beat behind him"], 3,
-        dlg=["dlg.side_screening#l8"], light="only the screen's flicker on her face"), showIf=CHO_DONE),
+   shot("s7", "close", 85, "static", "Mrs. Cho in the screen's flicker, lips moving with Harold's line", "", ["l8 over l7, a whisper a beat behind him"], 3,
+        dlg=["dlg.side_screening#l8"], light="only the screen's flicker on her face"),
    dict(shot("s8", "screen", 28, "the film's crane up", "[FILM] A fog-bound pier at night: Mulvaney alone at the end of the pier, a ship's horn, the city behind him",
         "Card: THE END", ["Score swells, then the runout flutter"], 6, film=SCREEN + ["end-of-reel flare"]), screen=True, cards=["THE END"]),
-   dict(shot("s9", "two-shot", 35, "static", "House lights up slowly. Mrs. Cho and the lead; the aisle seat still empty", "She folds her gloves, doesn't get up yet",
+   shot("s9", "two-shot", 35, "static", "House lights up slowly. Mrs. Cho and the lead; the aisle seat still empty", "She folds her gloves, doesn't get up yet",
         ["l9; then Lou from the port, l10; l11 without turning round"], 10,
-        dlg=["dlg.side_screening#l9", "dlg.side_screening#l10", "dlg.side_screening#l11"], audio=["projector winding down", "the runout ticking"]), showIf=CHO_DONE),
-   dict(shot("s9b", "two-shot", 40, "static", "House lights up. Lou and the lead, coffees gone cold", "Lou nods at the dark screen",
+        dlg=["dlg.side_screening#l9", "dlg.side_screening#l10", "dlg.side_screening#l11"], audio=["projector winding down", "the runout ticking"]),
+   shot("s9b", "two-shot", 40, "static", "House lights up. Lou and the lead, coffees gone cold", "Lou nods at the dark screen",
         ["l_solo1–l_solo2: plants Mrs. Cho's story if the player hasn't met her"], 9,
-        dlg=["dlg.side_screening#l_solo1", "dlg.side_screening#l_solo2"]), showIf=CHO_NOT),
+        dlg=["dlg.side_screening#l_solo1", "dlg.side_screening#l_solo2"]),
    shot("s10", "wide", 24, "static", "The empty house from the screen's side, the beam off; one seat on the aisle, empty", "", ["Hold; cut to black"], 4,
         film=["slow fade out"])]},
 ]

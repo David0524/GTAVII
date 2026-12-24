@@ -94,7 +94,7 @@ export interface BoxOpts { collide?: boolean | 'cover'; occlude?: boolean; glass
 /** face bits for box(): skip faces nobody can see */
 export const F = { NX: 1, PX: 2, NY: 4, PY: 8, NZ: 16, PZ: 32, ALL: 63, NO_BOTTOM: 59 } as const;
 
-interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number; lampDay?: number; winTint?: [number, number, number]; dayAmb?: number }
+interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; darkWhen?: CellOut['darkWhen']; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number; lampDay?: number; winTint?: [number, number, number]; dayAmb?: number }
 
 export class Kit {
   readonly rng: Rng;
@@ -293,6 +293,30 @@ export class Kit {
   quad(p: V3, a: V3, b: V3, n: V3, mat: Mat, opts?: { glass?: boolean; tess?: number; uv0?: [number, number]; shade?: number }) {
     if (this.oy) p = [p[0], p[1] + this.oy, p[2]];
     (opts?.glass ? this.g : this.m).quad(p, a, b, n, mat, opts?.tess ?? this.tess, opts?.uv0, opts?.shade);
+  }
+  /** a gridded surface: at(i, j) -> position; smooth normals turned toward `toward`; uv = distance along each direction from
+   *  the middle row and column, so tiles keep their size as the surface curves */
+  surface(nu: number, nv: number, at: (i: number, j: number) => V3, toward: V3, mat: Mat, shade?: (i: number, j: number) => number) {
+    this.countProp(); if (this.oy) toward = [toward[0], toward[1] + this.oy, toward[2]];
+    const p: V3[][] = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, j) => { const q = at(i, j); return this.oy ? [q[0], q[1] + this.oy, q[2]] as V3 : q; }));
+    const d = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), mu = nu >> 1, mv = nv >> 1;
+    const U = p.map((r) => r.map(() => 0)), W = p.map((r) => r.map(() => 0));
+    for (let j = 0; j <= nv; j++) { for (let i = mu + 1; i <= nu; i++) U[i][j] = U[i - 1][j] + d(p[i][j], p[i - 1][j]); for (let i = mu - 1; i >= 0; i--) U[i][j] = U[i + 1][j] - d(p[i][j], p[i + 1][j]); }
+    for (let i = 0; i <= nu; i++) { for (let j = mv + 1; j <= nv; j++) W[i][j] = W[i][j - 1] + d(p[i][j], p[i][j - 1]); for (let j = mv - 1; j >= 0; j--) W[i][j] = W[i][j + 1] - d(p[i][j], p[i][j + 1]); }
+    const base = this.m.vcount, nrm = (i: number, j: number): V3 => {
+      const a = p[Math.min(nu, i + 1)][j], b = p[Math.max(0, i - 1)][j], c = p[i][Math.min(nv, j + 1)], e = p[i][Math.max(0, j - 1)];
+      let n: V3 = [(a[1] - b[1]) * (c[2] - e[2]) - (a[2] - b[2]) * (c[1] - e[1]), (a[2] - b[2]) * (c[0] - e[0]) - (a[0] - b[0]) * (c[2] - e[2]), (a[0] - b[0]) * (c[1] - e[1]) - (a[1] - b[1]) * (c[0] - e[0])];
+      const q = p[i][j], to: V3 = [toward[0] - q[0], toward[1] - q[1], toward[2] - q[2]], l = Math.hypot(...n);
+      if (l < 1e-9) { n = to; } else if (n[0] * to[0] + n[1] * to[1] + n[2] * to[2] < 0) n = [-n[0], -n[1], -n[2]];
+      const m = Math.hypot(...n) || 1; return [n[0] / m, n[1] / m, n[2] / m];
+    };
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const q = p[i][j], n = nrm(i, j); this.m.v(q[0], q[1], q[2], n[0], n[1], n[2], U[i][j], W[i][j], mat, shade ? shade(i, j) : 1); }
+    const vid = (i: number, j: number) => base + i * (nv + 1) + j;
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const a = p[i][j], b = p[i + 1][j], c = p[i][j + 1], n = nrm(i, j), f: V3 = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])];
+      if (f[0] * n[0] + f[1] * n[1] + f[2] * n[2] >= 0) { this.m.tri(vid(i, j), vid(i + 1, j), vid(i, j + 1)); this.m.tri(vid(i + 1, j), vid(i + 1, j + 1), vid(i, j + 1)); }
+      else { this.m.tri(vid(i, j), vid(i, j + 1), vid(i + 1, j)); this.m.tri(vid(i + 1, j), vid(i, j + 1), vid(i + 1, j + 1)); }
+    }
   }
   floor(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
     this.glassContacts.push([Math.min(x0, x1), y - 0.02, Math.min(z0, z1), Math.max(x0, x1), y, Math.max(z0, z1)]);   // a slab props stand on (validator)
@@ -794,9 +818,9 @@ export class Kit {
   collider(c: ColliderOut) { this.addCol(this.oy ? { ...c, c: [c.c[0], c.c[1] + this.oy, c.c[2]] } : c); }
   private addCol(c: ColliderOut) { if (!this.noCollide) this.colliders.push(c); }
 
-  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number, priority?: number) {
+  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number, priority?: number, /** no dying roll: adds a light without moving the shared random stream (later props stay put) */ stable = false) {
     const g = GRADE[this.grade]; y += this.oy;
-    const dying = kind !== 'neon' && kind !== 'window' && this.wr.chance(g.dying);
+    const dying = kind !== 'neon' && kind !== 'window' && !stable && this.wr.chance(g.dying);
     this.lights.push({ x, y, z, color, intensity: intensity * g.lamp * (dying ? 0.35 : 1), kind, cell: this.cur, flicker: dying ? 1 : flicker, ...(priority !== undefined ? { priority } : {}) });
   }
   artSlot(use: ArtSlotOut['use'], x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, mover?: string, brand?: string, art?: string, flat?: { yaw: number }) {
@@ -891,7 +915,7 @@ export class Kit {
   }
 
   finishCells(): CellOut[] {
-    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.lampDay !== undefined ? { lampDay: c.lampDay } : {}), ...(c.winTint ? { winTint: c.winTint } : {}), ...(c.dayAmb !== undefined ? { dayAmb: c.dayAmb } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
+    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.darkWhen ? { darkWhen: c.darkWhen } : {}), ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.lampDay !== undefined ? { lampDay: c.lampDay } : {}), ...(c.winTint ? { winTint: c.winTint } : {}), ...(c.dayAmb !== undefined ? { dayAmb: c.dayAmb } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
   }
 }
 

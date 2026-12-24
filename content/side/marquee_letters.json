@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The Velvet Moon owner's loss",
-      "script": "dlg.side_marquee_letters_1"
+      "script": "dlg.side_marquee_letters_1",
+      "place": "interior.velvet_moon_lobby"
     },
     {
       "id": "o2",
@@ -35,7 +36,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Hand over the first letters",
-      "script": "dlg.side_marquee_letters_2"
+      "script": "dlg.side_marquee_letters_2",
+      "place": "interior.velvet_moon_lobby"
     }
   ],
   "fail": [],

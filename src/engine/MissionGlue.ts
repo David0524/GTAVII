@@ -8,17 +8,23 @@
 import * as THREE from 'three/webgpu';
 import { Places, type PlaceRec, type StreetRec } from '../mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState, type DialogueLine } from '../mission/MissionRuntime';
+import type { MissionAgents } from './MissionAgents';
+import type { SceneStaging } from '../mission/staging';
 import { speakerName } from '../cinematics/content';
 import { readingTime } from '../cinematics/Timeline';
 import { settleLine, type LineEnd } from './settleLine';
 import type { Emitter, UiEvents } from '../shared/uiEvents';
 import { heightAt } from '../shared/terrain';
+import type { ActivityDef } from '../mission/activities';
+import type { FailsFile } from '../mission/failLines';
 import { stealthFromObjective, interiorWatcher, type WatcherSpec } from '../gameplay/stealth/stealth';
 
 const missionFiles = import.meta.glob('/content/missions/*.json', { eager: true, import: 'default' }) as Record<string, MissionDef>;
 // side pieces (content/side): mission-shaped with a `start` block (narrative 58feb7ca); `start.type: 'system'` pieces
 // are begun by gameplay's activities, not here; side_content.json is an index
 const sideFiles = import.meta.glob(['/content/side/*.json', '!/content/side/side_content.json'], { eager: true, import: 'default' }) as Record<string, MissionDef>;
+const activitiesFile = import.meta.glob('/content/activities.json', { eager: true, import: 'default' }) as Record<string, { activities: ActivityDef[] }>;
+const failsFile = import.meta.glob('/content/fails.json', { eager: true, import: 'default' }) as Record<string, FailsFile>;
 const placesFile = import.meta.glob('/content/places.json', { eager: true, import: 'default' }) as Record<string, { places: PlaceRec[] }>;
 const interiorsFile = import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }) as Record<string, { interiors: { id: string; address: string; kind?: string }[] }>;
 const dialogueFiles = import.meta.glob('/content/dialogue/*.json', { import: 'default' }) as Record<string, () => Promise<{ lines: DialogueLine[] }>>;
@@ -29,10 +35,14 @@ export interface MissionGlueDeps {
   player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
   /** ground height at a world point (combat-objective anchors) */
   groundY?: (x: number, z: number) => number;
-  clock: () => { minutes: number; date: string };
+  clock: () => { minutes: number; date: string; weather?: string }; setClock?: MissionHost['setClock'];
   state: () => NarrativeState;
   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
   addMoney: (cents: number) => void;
+  money?: () => number;
+  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+  /** play the cutscene that stands in for a dialogue objective (UI) */
+  scene?: MissionHost['scene'];
   waitTo: (hhmm: string) => void;
   audioPlay?: (script: string, lineId: string) => Promise<void> | undefined;
   /** rendered clip length (audio voiceDuration), caps the wait on a voice that never settles */
@@ -58,7 +68,14 @@ export interface MissionGlueDeps {
   /** mission cars (vehicle_role.*): Driving.placeRole / releaseRole */
   placeMissionVehicle?: (role: string, x: number, z: number) => string | null;
   releaseMissionVehicle?: (role: string) => void;
+  missionVehicle?: MissionHost['missionVehicle'];
+  sceneCar?: MissionHost['sceneCar']; sceneCarGone?: MissionHost['sceneCarGone']; seatInCar?: MissionHost['seatInCar']; ride?: MissionHost['ride'];
 }
+
+interface PhotoApi { beginPhoto?(o: unknown): boolean; photoState?(): 'pending' | 'taken' | 'spotted' | null; endPhoto?(): void }
+/** who stands where in each dialogue (narrative): "mission#objective" */
+const stagingFile = Object.values(import.meta.glob('/content/scene_staging.json', { eager: true, import: 'default' }))[0] as { scenes?: SceneStaging[] } | undefined;
+const staging = new Map((stagingFile?.scenes ?? []).map((s) => [`${s.mission}#${s.objective}`, s]));
 
 interface HorseApi {
   bindHorse?(at: [number, number] | { id: number }): number | null;
@@ -87,9 +104,10 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
   const placeRecs = new Map(places.map((p) => [p.id, p]));
   const P = new Places(d.streets, placeRecs, new Map(d.heroes.map((h) => [h.id, h])));
   const missions = new Map([...Object.values(missionFiles), ...Object.values(sideFiles).filter((m) => m?.id && Array.isArray(m.objectives) && m.start && (m.start.type as string) !== 'system')].map((m) => [m.id, m]));
+  const pieces = Object.values(sideFiles).filter((m) => m?.id && Array.isArray(m.objectives) && m.start?.type === 'system');
   const interiors = Object.values(interiorsFile)[0]?.interiors ?? [];
   const host: MissionHost = {
-    player: d.player, clock: d.clock, state: d.state,
+    player: d.player, clock: d.clock, setClock: d.setClock, state: d.state,
     loadDialogue: async (id) => { const k = `/content/dialogue/${id.replace(/^dlg\./, '')}.json`; return dialogueFiles[k] ? await dialogueFiles[k]() : null; },
     say: async (line, script) => {
       const secs = readingTime(line.text ?? '');
@@ -98,6 +116,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       try { voiced = d.audioPlay?.(script, line.id); } catch { voiced = undefined; }
       const clip = line.speaker && line.text ? d.voiceDuration?.(line.speaker, line.text) : undefined;
       const how = await settleLine(voiced, secs, clip); // never blocks on audio (P0: M1's first line froze)
+      if (line.pause && (clip === undefined || how === 'reading' || how === 'error')) await new Promise((r) => setTimeout(r, line.pause! * 1000)); // before whatever comes next: another line, the end of the job, its card
       d.lineSettled?.({ script, line: line.id, how, readingSecs: secs, clipSecs: clip });
     },
     choose: (prompt, choices, last) => new Promise((resolve) => d.ui.emit('choices', { prompt, choices, resolve, speaker: last?.speaker ? speakerName(last.speaker) : undefined, line: last?.line, seconds: last?.line ? readingTime(last.line) : undefined })),
@@ -107,7 +126,11 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', { ...e, cash: e.cash === undefined ? undefined : e.cash / 100 }); }, // the runtime counts cents, the card dollars ("Your cut $38,000" for M3's $380)
-    addMoney: d.addMoney, waitTo: d.waitTo,
+    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how),
+    stage: d.stage, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
+    photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
+    wanted: d.wanted, switchLead: d.switchLead,
+    sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo,
     missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
     missionLines: () => d.gameplay()?.missionLines() ?? [],
     // request 29 (M1 o7b): the witness walks to the nearest call box (gameplay routes when no box id is given);
@@ -120,8 +143,14 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
     witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
-    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle,
-    placeGiver: d.spawnCast ? (castId, x, z) => d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {}) : undefined,
+    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle, sceneCar: d.sceneCar, sceneCarGone: d.sceneCarGone, seatInCar: d.seatInCar, ride: d.ride,
+    // a named giver on the street is the engine's cast; one in a room, or somebody without a name, is staged like a scene's people
+    placeGiver: d.spawnCast ? (castId, x, z, room) => {
+      if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+      return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
+    } : undefined,
+    stagedAt: d.staged, inDoorway: d.inDoorway, inPicture: d.inPicture, putBack: d.putBack, cellSpot: d.cellSpot, deskSpot: d.deskSpot, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
+    hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),
     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
     stealthBegin: (o, zone) => {
@@ -133,11 +162,11 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     stealthEnd: () => d.gameplay()?.endStealth?.(),
     // combat objectives (gameplay d005b28a): anchor = the objective's place, else the player; heading toward the player
     combatBegin: (o, at) => {
-      const g = d.gameplay() as unknown as { beginCombatObjective?(o: unknown, a: [number, number, number], yaw?: number): string | null } | null;
+      const g = d.gameplay() as unknown as { beginCombatObjective?(o: unknown, a: [number, number, number], yaw?: number, exact?: boolean): string | null } | null;
       if (!g?.beginCombatObjective) return false;
       const p = d.player(), ax = at?.x ?? p.x, az = at?.z ?? p.z;
       const yaw = at ? Math.atan2(-(p.x - ax), -(p.z - az)) : 0; // engine heading: forward = (-sin h, -cos h)
-      return g.beginCombatObjective(o, [ax, d.groundY?.(ax, az) ?? 0, az], yaw) !== null;
+      return g.beginCombatObjective(o, [ax, at?.y ?? d.groundY?.(ax, az) ?? 0, az], yaw, at?.y !== undefined) !== null;
     },
     combatState: () => (d.gameplay() as unknown as { combatObjectiveState?(): { done: boolean; failed: string | null } | null } | null)?.combatObjectiveState?.() ?? null,
     combatEnd: () => { (d.gameplay() as unknown as { endCombatObjective?(): void } | null)?.endCombatObjective?.(); },
@@ -169,6 +198,8 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     // retry (gameplay request 20): gameplay owns when a save is safe; the runtime just reports
     checkpoint: () => (d.gameplay() as unknown as { checkpoint?(): void } | null)?.checkpoint?.(),
     clearCheckpoint: () => (d.gameplay() as unknown as { clearCheckpoint?(): void } | null)?.clearCheckpoint?.(),
+    stepCheckpoint: (k) => (d.gameplay() as unknown as { stepCheckpoint?(k: string): void } | null)?.stepCheckpoint?.(k),
+    retryStep: (k) => (d.gameplay() as unknown as { retryStep?(k: string): boolean } | null)?.retryStep?.(k) ?? false,
     midCheckpoint: (o, t) => {
       const g = d.gameplay() as unknown as { midCheckpoint?(o: unknown, t: number, pose: unknown): void; heat?(): { level?: number }; hud?(): { hp: number; maxHp: number } | null } | null;
       if (!g?.midCheckpoint) return;
@@ -179,6 +210,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     skip: (k) => !!(d.gameplay() as unknown as { skipDialogue?(k: string): boolean } | null)?.skipDialogue?.(k),
   };
   const rt = new MissionRuntime(host, P, missions, interiors, placeRecs);
+  rt.addActivities(Object.values(activitiesFile)[0]?.activities ?? [], pieces);
   if (P.misses.length) console.warn('[missions] unresolved places', P.misses);
   void THREE;
   return rt;

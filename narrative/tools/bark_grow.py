@@ -178,11 +178,11 @@ GROW = {
   ("collision", "annoyed", "Careful! That domino table's older than this building!"),
   ("collision", "wry", "Easy! The chair! My chair has a name. It's Carlos.")],
  "barks.park": [
-  ("greet", "wry", "Evening. Bench is taken. All the benches are taken. By me, mostly."),
+  ("greet", "wry", "Bench is taken. All the benches are taken. By me, mostly."),
   ("greet", "low", "Spare a quarter? No? A dime? A spare word, then?"),
-  ("greet", "friendly", "Nice night. The library lions are watching. They don't miss much."),
+  ("greet", "friendly", "Nice out. The statue's watching. He doesn't miss much."),
   ("player_running", "annoyed", "Whoa! Some of us are sleeping here!"),
-  ("player_running", "dry", "Running through the park at night? Brave. Or dumb. Mostly dumb."),
+  ("player_running", "dry", "Running through the park? Brave. Or dumb. Mostly dumb."),
   ("player_running", "wry", "Go on, scare the pigeons. They had it coming."),
   ("collision", "annoyed", "You kicked my book! I was on the good part!"),
   ("collision", "hurt", "Ow! I live here, you know. This is my living room.")],
@@ -277,7 +277,7 @@ AMBIENT = {
   ("heat", "wry", "Fountain's dry. Pigeons are filing a complaint."),
   ("heat", "low", "Library's air-conditioned. Library closes at six. Then it's me and the heat."),
   ("rain", "wry", "Rain. The newspapers I sleep under are getting a second edition."),
-  ("rain", "tired", "Under the library arch. Me and six strangers and one opinion: rain stinks."),
+  ("rain", "tired", "Under the big tree. Me and six strangers and one opinion: rain stinks."),
   ],
  "barks.wholesaler": [
   ("night", "tired", "Pull the gates. Count the drawer. Count it again. Never matches."),
@@ -401,7 +401,7 @@ HELLS_KITCHEN = ("barks.hells_kitchen", "Hell's Kitchen west of 8th Ave, W 34thâ
   ("player_vehicle", "angry", "Slow down! This street's got old ladies and long memories!")])
 
 CHELSEA = ("barks.chelsea", "Chelsea, W 22ndâ€“29th between 7th and 9th: brownstones and ivy, London Terrace, the hotel "
- "on 23rd, the seminary, retired seamen, Puerto Rican families from the Ninth Ave projects, painters. Genteel and nosy.", [
+ "on 23rd, the seminary, retired seamen, Puerto Rican neighbors from the Ninth Ave projects, painters. Genteel and nosy.", [
   ("greet", "warm", "Afternoon. Lovely stoop weather. Every weather is stoop weather."),
   ("greet", "friendly", "Mind the ivy. The ivy's in charge on this block."),
   ("greet", "wry", "The hotel on Twenty-Third had a poet throw a typewriter out again."),
