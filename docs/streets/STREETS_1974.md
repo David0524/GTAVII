@@ -93,7 +93,7 @@ through it by the bot, and the missions that pass there.
 `tools/streets/plan1974.ts <name>` lays a street back into the finished chunks (ground, center line, paint, crosswalks); without `--write` it only reports.
 
 - **W 33rd** ([drawing](plan/w33_74.png)): **laid** (2401b7de8), 2,642 m2 of roadway, no building touched; the sim rebuilds its lanes on top.
-- **Madison Square** ([drawing](plan/mad74.png)): plan, not laid. Its curbs are traced from the city's aerial photo of 1996, put over the map by its coordinates
+- **Madison Square** ([drawing](plan/mad74.png)): laid 24 December, lanes by sim to follow. Its curbs are traced from the city's aerial photo of 1996, put over the map by its coordinates
   (Worth Square's lawn falls on the map's to 1 m; photo tiles: `Ortho_1996_Mosaic`, tiles.arcgis.com, city of New York; looked at, not used in the game).
 
   | Seen | Where, when |
