@@ -27,7 +27,7 @@ export class ShopCounter extends Modal {
   private mode: 'buy' | 'sell' = 'buy';
   private msg = '';
   constructor(input: Input, private host: UiHost) { super(input, 'dimbg u-shop'); host.on('money', () => { if (this.open) this.render(); }); }
-  openShop(id: string) { this.shop = this.host.shop(id); if (!this.shop) return; this.mode = 'buy'; this.msg = this.shop.greeting; this.show(); this.render(); }
+  openShop(id: string) { this.shop = this.host.shop(id); if (!this.shop) return; this.mode = 'buy'; this.msg = this.shop.greeting; this.nav.index = 0; /* a new visit starts at the goods, not on Leave where the last one ended */ this.show(); this.render(); }
 
   private render() {
     const s = this.shop!, inv = this.host.inventory(), items: NavItem[] = [];
