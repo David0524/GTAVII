@@ -44,7 +44,7 @@ class Acc {
 }
 
 /** GroundMaterial's mid tones by facade.x kind */
-export const GROUND: Record<number, [number, number, number]> = { 0: [0.0865, 0.083, 0.0793], 1: [0.31, 0.297, 0.276], 2: [0.09, 0.085, 0.05], 3: [0.035, 0.03, 0.027], 4: [0.31, 0.297, 0.276], 10: [0.16, 0.15, 0.14], 20: [0.3, 0.285, 0.26], 21: [0.3, 0.22, 0.07] };
+export const GROUND: Record<number, [number, number, number]> = { 0: [0.1065, 0.105, 0.1025], 1: [0.31, 0.297, 0.276], 2: [0.09, 0.085, 0.05], 3: [0.035, 0.03, 0.027], 4: [0.31, 0.297, 0.276], 10: [0.16, 0.15, 0.14], 20: [0.3, 0.285, 0.26], 21: [0.3, 0.22, 0.07] };
 /** FacadeMaterial by style: window coverage winFrac × (head − sill) × 0.85, glass and shades average ~0.12 */
 const COVER: Record<number, number> = { 1: 0.23, 2: 0.44, 3: 0.44, 6: 0.38, 9: 0.19, 10: 0.27 };
 function facadeAlbedo(m: MeshArrays, v: number): [number, number, number] {
