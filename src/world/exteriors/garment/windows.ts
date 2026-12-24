@@ -33,7 +33,7 @@ export function tradeWindows(id: string, of: BuildingSpec, firms: string[]): Bui
           wins(of, f, L, fl).forEach((w, i) => {
             const W = w.s1 - w.s0, H = w.y1 - w.y0, c = (w.s0 + w.s1) / 2, q = rnd(fl * 40 + i, 3); if (W < 0.7) return; k.resetState();
             const quad = (a: number, b: number, y0: number, y1: number, col: V3, d = D) => { k.col = d > D + 0.0035 ? col : behind(col); k.wall('roofkit', Math.max(w.s0 + 0.05, a), Math.min(w.s1 - 0.05, b), y0, y1, d); };
-            if (tubes) for (const dy of W > 1.6 ? [0.2, 0.34] : [0.24]) { const x = rnd(i, fl + 9) * 0.1; quad(w.s0 + 0.12 + x, w.s1 - 0.12, w.y1 - dy - 0.035, w.y1 - dy, [1.25, 1.35, 1.3]); // (a tube is bright even by day) }
+            if (tubes) for (const dy of W > 1.6 ? [0.2, 0.34] : [0.24]) { const x = rnd(i, fl + 9) * 0.1; quad(w.s0 + 0.12 + x, w.s1 - 0.12, w.y1 - dy - 0.035, w.y1 - dy, [1.25, 1.35, 1.3]); /* (a tube is bright even by day) */ }
             if (q < 0.1 && firms.length && named < 6 && W > 0.85) { // the firm on the glass, gold leaf edged in black
               const [a, ...rest] = firms[(fl + fi + named) % firms.length].split(/ (?=\S+$)/), y = w.y0 + H * 0.3, h = Math.min(0.2, W * 0.13); k.col = [0.03, 0.028, 0.025]; line(k, a, c + 0.008, y - 0.008, D, h, W - 0.24); k.col = GOLD; line(k, a, c, y, D + 0.003, h, W - 0.24); if (rest.length) line(k, rest.join(' '), c, y - h * 1.15, D + 0.003, h * 0.62, W - 0.3); named++; return;
             }
