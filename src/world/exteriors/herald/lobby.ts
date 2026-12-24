@@ -24,7 +24,7 @@ export function hotelEntrance(k: Kit, a: number, b: number, top: number, lod: 0 
   // marble piers and lintel round the opening
   k.box(M, a - 0.02, o0, -0.8, top, D, 0.1, ['back', 'bottom']); k.box(M, o1, b + 0.02, -0.8, top, D, 0.1, ['back', 'bottom']); k.box(M, o0, o1, H, top, D, 0.1, ['back', 'left', 'right'], 1, 0.5);
   k.wall(M, o0, o1, -0.8, y0, 0.0); k.poly(M, [[o0, y0, D - 0.2], [o0, y0, 0], [o1, y0, 0], [o1, y0, D - 0.2]], [0, 1, 0], 0.8);
-  if (LOBBY_LIVE) { const g0 = D + 0.02, n = 5, pw = w / n, TR = y0 + 2.45; k.resetState(); k.col = BRONZE; for (let i = 0; i <= n; i++) k.wall('roofkit', Math.max(o0, o0 + i * pw - 0.04), Math.min(o1, o0 + i * pw + 0.04), y0, H, g0 + 0.008); k.wall('roofkit', o0, o1, TR + 0.02, TR + 0.12, g0 + 0.008);
+  if (LOBBY_LIVE) { const g0 = D + 0.02, TR = y0 + 2.45; k.resetState(); k.col = BRONZE; for (const q of [0, 0.1, 0.368, 0.634, 0.902, 1]) k.wall('roofkit', Math.max(o0, o0 + q * w - 0.04), Math.min(o1, o0 + q * w + 0.04), y0, H, g0 + 0.008); /* where their posts stand */ k.wall('roofkit', o0, o1, TR + 0.02, TR + 0.12, g0 + 0.008);
     k.col = null; k.rgb = t.shopRGB(true, 0.37, w / 2, 13, H - y0); k.uvMap = (s, v) => [s - c, v - y0]; k.wall(low ? 'shopglass' : 'clearglass', o0, o1, y0, H, g0); k.resetState(); return; }
   // the lobby
   const B = -9.4, L0 = o0 - 1.6, L1 = o1 + 1.6, top2 = H + 0.35, F = D - 0.06, W = L1 - L0, st = new Stagecraft(k, { s0: L0, s1: L1, y0, y1: top2, d0: F, d1: B });

@@ -3,10 +3,11 @@
  * and the Marbridge building. Source for content: Library of Congress ppmsca 70777 (the square from above, 1949-67), press accounts of the 1967
  * refacing (vertical marble strips, glass between). Names: content/brands.json and landmarks.json.
  */
-import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
+import type { BuildingSpec, FaceSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { begin, inset, paint, rnd, showWindows, spread, type Front } from './mercys';
+import { MARBRIDGE_H, marbridgeShadow, marbridgeUpper } from './marbridge';
 import { letterBand, PODIUM, podiumBuild, podiumShadow, roofSpec, SHAFT_H, shaftBuild, shaftFaces, shaftShadow } from './mcalpin';
 import { canopyDress, hotelEntrance } from './lobby';
 
@@ -117,17 +118,18 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
 
 // ---------------------------------------------------------------- the Marbridge building
 const MB: P2[] = [[-270.4, -983.87], [-294.61, -983.79], [-317.3, -983.72], [-316.94, -925.69], [-314.41, -923.19], [-270.86, -923.33]];
+const MB_TINT: BuildingSpec['tint'] = { limestone_smooth: [0.95, 0.94, 0.9], limestone: [0.95, 0.94, 0.9], brick_paint: [1.9, 1.6, 1.7], shopfront: [0.8, 0.9, 1.1] };
+/** the shops; the eleven storeys over them are marbridge.ts */
 function marbridge(): BuildingSpec {
   const D: Record<number, [number, number][]> = { 0: [[4, 12], [12.1, 17], [23.3, 4]], 1: [[4.2, 5], [8.8, 10]], 2: [[6.9, 2], [18.6, 12], [25.8, 8], [33, 5], [40.1, 12], [47.3, 7], [54.5, 8]], 4: [[7.9, 17], [12.1, 7], [22.93, 13], [34.9, 12]] };
-  const U: MatKey = 'limestone_smooth', h = (53.8 - 5.2 - 1.9) / 10, up = (i: number): FloorSpec => ({ kind: 'paired', h, mat: U, trim: U, w: 1.15, sill: 0.8, head: h - 0.75, surround: false, ...(i === 1 || i === 7 ? { courseAbove: 0.45 } : {}) });
-  return { id: 'marbridge', name: 'Marbridge building', address: '1328 Broadway', gameId: 457, bbox: bboxOf(MB), collapse: 'faces', floors: [{ kind: 'shop', h: 5.2, mat: 'brick_paint', courseAbove: 0.3, trim: U }, ...Array.from({ length: 10 }, (_, i) => up(i))],
-    cornice: { h: 1.9, proj: 1.15, frieze: U, corbel: U, cap: U }, roofH: 53.8, reveal: 0.28, tint: { limestone_smooth: [0.95, 0.94, 0.9], brick_paint: [1.9, 1.6, 1.7], shopfront: [0.8, 0.9, 1.1] }, piers: { fromFloor: 8, toFloor: 10, mat: U, w: 0.7, proj: 0.28 },
-    faces: MB.slice(0, -1).map((a, i) => ({ a, b: MB[i + 1], kind: 'street' as const, bay: 3.9, margin: i === 3 ? 0.3 : 0.6, shopBay: i === 4 ? 4.2 : 3.8, hipA: true, hipB: true, doors: (D[i] ?? []).map(([s, kindId]) => ({ s, w: kindId === 13 ? 1.6 : 0.95, kindId })) })),
-    lots: [{ a: [-270.87, -923.6], b: [-271.03, -949.11], from: 49.6 }, { a: [-270.18, -949.11], b: [-270.4, -983.87], from: 49.6 }], blades: [5], phase: 1 };
+  return { id: 'marbridge', name: 'Marbridge building', address: '1328 Broadway', gameId: 457, bbox: bboxOf(MB), collapse: 'faces', seat: MB, floors: [{ kind: 'shop', h: 4.9, mat: 'brick_paint', trim: 'limestone_smooth' }], cornice: mcCorn, roofH: 5.2, reveal: 0.28, tint: MB_TINT,
+    faces: MB.slice(0, -1).map((a, i) => ({ a, b: MB[i + 1], kind: 'street' as const, bay: 3.9, margin: i === 3 ? 0.3 : 0.6, shopBay: i === 4 ? 4.2 : 3.8, hipA: true, hipB: true, doors: (D[i] ?? []).map(([s, kindId]) => ({ s, w: kindId === 13 ? 1.6 : 0.95, kindId })) })), blades: [5], phase: 1 };
 }
+const mbUp: BuildingSpec = { id: 'marbridge_up', name: 'Marbridge building, over the shops', address: '1328 Broadway', gameId: 457, bbox: bboxOf(MB), collapse: 'faces', seat: MB, lift: 5.2, floors: [{ kind: 'single', h: MARBRIDGE_H }], cornice: { h: 0, proj: 0 }, roofH: MARBRIDGE_H, reveal: 0.28, tint: MB_TINT, faces: MB.slice(0, -1).map((a, i) => ({ a, b: MB[i + 1], kind: 'street' as const })), blades: [],
+  lots: [{ a: [-270.87, -923.6], b: [-271.03, -949.11], from: 44.4 }, { a: [-270.18, -949.11], b: [-270.4, -983.87], from: 44.4 }], ownFar: true, build: marbridgeUpper(MB), proxy: marbridgeShadow(MB) };
 
 const kr = KP.slice(0, -1).map((a, i): BuildingSpec => ({ id: `krumpettes_${i}`, name: "Krumpette's", address: '1311 Broadway', gameId: 4380, bbox: bboxOf([a, KP[i + 1]]), collapse: 'faces', floors: [{ kind: 'single', h: 41 }], cornice: { h: 0, proj: 0 }, roofH: 42, reveal: 0.3, tint: { limestone_smooth: [0.9, 0.92, 0.96] }, seat: KP, ownSigns: true, faces: [{ a, b: KP[i + 1], kind: 'street' }], build: krumpettes(i), proxy: krumpettesShadow(i) }));
 const mcSigns: BuildingSpec = { id: 'mcalpin_signs', name: 'Hotel McAlpin, signs', address: '', gameId: 5652, bbox: bboxOf([MC_BASE[1], MC_BASE[2]]), collapse: 'faces', floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: 17, reveal: 0, seat: MC_BASE, faces: [], build: mcalpinSigns,
   proxy: (k, oy, t) => { k.f = t.frameFor(MC_BASE[1], MC_BASE[2], oy).fr; k.box('shadow', 2.95, 3.45, 18.65, 45.65, 0.55, 3.65, []); k.f = t.frameFor(MC_BASE[0], MC_BASE[1], oy).fr; k.box('shadow', ENTC - 3.85, ENTC + 3.85, 3.9, 4.4, 0, 3.35, []); } };
-export const SQUARE: Record<string, BuildingSpec> = Object.fromEntries([...kr, mcalpinBase(), mcalpinPodium(), mcalpinShaft(), ...MC_ROOF.map((o) => roofSpec(o, MC_TINT, MC_BASE)), mcSigns, marbridge()].map((s) => [s.id, s]));
-export const SQUARE_GROUPS: Record<string, string[]> = { krumpettes_s: ['krumpettes_0', 'krumpettes_1'], krumpettes_e: ['krumpettes_2', 'krumpettes_3'], krumpettes_n: ['krumpettes_4', 'krumpettes_5', 'krumpettes_6'], mcalpin: ['mcalpin_base', 'mcalpin_mid', 'mcalpin_signs'], mcalpin_shaft: ['mcalpin_shaft', ...MC_ROOF.map((o) => `mcalpin_roof_${o.id}`)], marbridge: ['marbridge'] };
+export const SQUARE: Record<string, BuildingSpec> = Object.fromEntries([...kr, mcalpinBase(), mcalpinPodium(), mcalpinShaft(), ...MC_ROOF.map((o) => roofSpec(o, MC_TINT, MC_BASE)), mcSigns, marbridge(), mbUp].map((s) => [s.id, s]));
+export const SQUARE_GROUPS: Record<string, string[]> = { krumpettes_s: ['krumpettes_0', 'krumpettes_1'], krumpettes_e: ['krumpettes_2', 'krumpettes_3'], krumpettes_n: ['krumpettes_4', 'krumpettes_5', 'krumpettes_6'], mcalpin: ['mcalpin_base', 'mcalpin_mid', 'mcalpin_signs'], mcalpin_shaft: ['mcalpin_shaft', ...MC_ROOF.map((o) => `mcalpin_roof_${o.id}`)], marbridge: ['marbridge', 'marbridge_up'] };

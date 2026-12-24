@@ -33,7 +33,8 @@ Everything below has to land in one merge. Any part alone leaves holes, double w
 `tools/exteriors/gardenGlow.ts`), take that ring out in the same merge, or the plaza is lit twice.
 6. **Hotel McAlpin's lobby:** interiors' walk-in lobby and Mercy's lunch counter come on claude/interiors-herald (b1edfdfee), with an index in which
    both, and the Hotel Pennsylvania's room at x -586.70, stand at the right walls. In the same merge set `LOBBY_LIVE = true` (`herald/lobby.ts`) and
-   `LUNCH_OPEN = true` (`herald/mercys.ts`), then run `python3 tools/exteriors/heraldgone.py`. Without that index leave both false.
+   `LUNCH_OPEN = true` (`herald/mercys.ts`). That index has retired the old generic shops and holds rooms fitted to our bays: flag nothing more in it.
+   Without that index leave both false.
 7. **The lunch counter** (`interior.herald_lunch_counter`) belongs in Mercy's (oversight, 24 December). The current index still has it in building 5652
    at x -279.2 to -287.2; until it moves, that bay of the hotel keeps a plain luncheonette front around its door.
 8. **Clear glass over built rooms:** a pane whose vertex red is raised by 2 never fades to the stocked shop room (`nodes.ts`, 9e3067b8). Mercy's
