@@ -22,6 +22,11 @@ export interface SignLight { x: number; y: number; z: number; u: V3; v: V3; n: V
 let lights: SignLight[] | null = null;
 /** the signs' light while `fn` builds them, so the list can't drift from what is drawn */
 export function collectLights(fn: () => void): SignLight[] { const o: SignLight[] = []; lights = o; try { fn(); } finally { lights = null; } return o; }
+/** where a house's marquee, doors and ticket booth stand (world x, z), for the people outside it */
+export interface HousePlan { name: string; marquee: { a: P2; b: P2; out: number } | null; doors: { at: P2; width: number }[]; booth: P2 | null; porch: { a: P2; b: P2 } }
+let plans: HousePlan[] | null = null;
+export function collectPlans(fn: () => void): HousePlan[] { const o: HousePlan[] = []; plans = o; try { fn(); } finally { plans = null; } return o; }
+const flat = (k: Kit, s: number, d: number): P2 => { const p = k.w(s, 0, d); return [p[0], p[2]]; };
 /** note a rectangle given in the present frame (s, y, d); it is moved 3 cm out along its normal, clear of its own bulbs and letters */
 function glow(k: Kit, c: V3, u: V3, v: V3, n: V3, col: V3, strength: number) {
   if (!lights) return; const w = k.w(c[0] + n[0] * 0.03, c[1] + n[1] * 0.03, c[2] + n[2] * 0.03), m = Math.max(...col); lights.push({ x: w[0], y: w[1], z: w[2], u: k.wd(...u), v: k.wd(...v), n: k.wd(...n), rgb: col.map((q) => (q / m) * strength) as V3 });
@@ -70,6 +75,7 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   const c = (M.s0 + M.s1) / 2, y0 = M.y, yb = y0 + 0.34, yt = yb + M.board, y1 = yt + 0.3, plan: P2[] = [[M.s0, 0], [c - M.nose / 2, M.out], [c + M.nose / 2, M.out], [M.s1, 0]];
   if (Math.abs(M.nose - (M.s1 - M.s0)) < 0.2) { plan[1][0] = M.s0; plan[2][0] = M.s1; }
   glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], M.bright ?? 1.5);
+  { const p = plans?.find((q) => !q.marquee); if (p) { p.name = M.name; p.marquee = { a: flat(k, M.s0, 0), b: flat(k, M.s1, 0), out: M.out }; } } // (a front draws its entrances first, then its marquees, in the same order)
   // underside: a pressed-metal ceiling full of bulbs, the metal round them lit by them
   const at = (q: number, e: number): P2 => { const l = [plan[0][0] + (plan[1][0] - plan[0][0]) * e, M.out * e], r = [plan[3][0] + (plan[2][0] - plan[3][0]) * e, M.out * e]; return [l[0] + (r[0] - l[0]) * q, l[1]]; };
   paint([0.34, 0.25, 0.135], 1); k.poly('globe', [...plan].reverse().map(([s, d]) => [s, y0 + 0.05, d] as V3), [0, -1, 0]);
@@ -172,6 +178,7 @@ export interface Entrance { s0: number; s1: number; top: number; /** pairs of do
 /** glazed doors between poster cases, in a porch clad with polished slabs, all under the marquee's light */
 export function entrance(k: Kit, E: Entrance, lod: Lod, t: FacadeTools) {
   const D = lod === 2 ? 0.01 : -E.back, dw = 1.75, mull = 0.22, doorsW = E.pairs * dw + (E.pairs - 1) * mull, d0 = (E.s0 + E.s1) / 2 - doorsW / 2, d1 = d0 + doorsW, hd = 2.35, POL: MatKey = 'sash', deep = E.back > 1;
+  plans?.push({ name: '', marquee: null, doors: Array.from({ length: E.pairs }, (_, i) => ({ at: flat(k, d0 + i * (dw + mull) + dw / 2, D), width: dw })), booth: E.boxOffice ? flat(k, (E.s0 + E.s1) / 2, Math.min(-0.1, D + 1.1)) : null, porch: { a: flat(k, E.s0, 0), b: flat(k, E.s1, 0) } });
   if (lod < 2) {
     // the porch: sides, ceiling, terrazzo
     paint(E.clad, 0.9); k.poly(POL, [[E.s0, -0.9, 0], [E.s0, -0.9, D - 0.02], [E.s0, E.top + 0.03, D - 0.02], [E.s0, E.top + 0.03, 0]], [1, 0, 0], [0.8, 0.5, 0.5, 0.8]); k.poly(POL, [[E.s1, -0.9, D - 0.02], [E.s1, -0.9, 0], [E.s1, E.top + 0.03, 0], [E.s1, E.top + 0.03, D - 0.02]], [-1, 0, 0], [0.5, 0.8, 0.8, 0.5]);
