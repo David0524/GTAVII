@@ -34,6 +34,9 @@ export class Kit {
   uvMap: ((s: number, y: number, d: number) => [number, number]) | null = null;
   /** a paint colour multiplied by the grime factor (the 'paint' material: one draw for every painted prop colour) */
   col: [number, number, number] | null = null;
+  /** per-building colour multipliers by material (painted brick, shopfront enamel, trim): vertex colour, so no new material,
+   *  program or texture */
+  tint: Partial<Record<MatKey, [number, number, number]>> | null = null;
   /** building-scale soot: a factor by local height multiplied into the grime of every non-rgb vertex (reads at 20–30 m) */
   heightGrime: ((y: number) => number) | null = null;
   f: Frame = frame(0, 0, 0, 1, 0, 0, 1);
@@ -54,7 +57,7 @@ export class Kit {
       const p = this.w(s, y, d); b.p.push(...p); b.n.push(...nw);
       // uv in metres: walls facing out (s, y); side faces (d, y); top/bottom (s, d)
       if (this.uvMap) b.uv.push(...this.uvMap(s, y, d)); else if (ay > 0.7) b.uv.push(s, d); else if (as > 0.7) b.uv.push(d, y); else b.uv.push(s, y);
-      if (this.rgb) b.c.push(...this.rgb); else { const g = (typeof grime === 'number' ? grime : grime[k]) * (this.heightGrime ? this.heightGrime(y) : 1); const c = this.col ?? [1, 1, 1]; b.c.push(c[0] * g, c[1] * g, c[2] * g); }
+      if (this.rgb) b.c.push(...this.rgb); else { const g = (typeof grime === 'number' ? grime : grime[k]) * (this.heightGrime ? this.heightGrime(y) : 1); const c = this.col ?? this.tint?.[m] ?? [1, 1, 1]; b.c.push(c[0] * g, c[1] * g, c[2] * g); }
     });
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
   }
@@ -100,6 +103,10 @@ export class Kit {
       const q: V3[] = flip ? [a[k], b[k], b[k + 1], a[k + 1]] : [a[k], a[k + 1], b[k + 1], b[k]];
       const e1: V3 = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], e2: V3 = [q[3][0] - q[0][0], q[3][1] - q[0][1], q[3][2] - q[0][2]];
       let n: V3 = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      if (Math.hypot(...n) < 1e-9) { // the quad's first corner is pinched (an arc meeting its springing line): take the normal at the far side
+        const f1: V3 = [q[2][0] - q[1][0], q[2][1] - q[1][1], q[2][2] - q[1][2]], f2: V3 = [q[3][0] - q[1][0], q[3][1] - q[1][1], q[3][2] - q[1][2]];
+        n = [f1[1] * f2[2] - f1[2] * f2[1], f1[2] * f2[0] - f1[0] * f2[2], f1[0] * f2[1] - f1[1] * f2[0]];
+      }
       const l = Math.hypot(...n); if (l < 1e-9) continue; n = [n[0] / l, n[1] / l, n[2] / l];
       this.poly(m, q, n);
     }
@@ -124,7 +131,7 @@ export class Kit {
     const at = (r: number, t: number, a: number): V3 => { const c = Math.cos(a) * r, s = Math.sin(a) * r; return [o[0] + ax[0] * t + p[0] * c + q[0] * s, o[1] + ax[1] * t + p[1] * c + q[1] * s, o[2] + ax[2] * t + p[2] * c + q[2] * s]; };
     const push = (lp3: V3, ln: V3, u: number, v: number, y: number) => {
       b.p.push(...this.w(lp3[0], lp3[1], lp3[2])); const nw = this.wd(ln[0], ln[1], ln[2]); b.n.push(...nw); b.uv.push(u, v);
-      if (this.rgb) b.c.push(...this.rgb); else { const g = this.grime * (this.heightGrime ? this.heightGrime(y) : 1), c = this.col ?? [1, 1, 1]; b.c.push(c[0] * g, c[1] * g, c[2] * g); }
+      if (this.rgb) b.c.push(...this.rgb); else { const g = this.grime * (this.heightGrime ? this.heightGrime(y) : 1), c = this.col ?? this.tint?.[m] ?? [1, 1, 1]; b.c.push(c[0] * g, c[1] * g, c[2] * g); }
     };
     for (let k = 0; k + 1 < prof.length; k++) {
       const [r0, t0] = prof[k], [r1, t1] = prof[k + 1];

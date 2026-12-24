@@ -26,6 +26,8 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   ventpark: { at: [297, 1.7, -925], to: [297, 3, -955] },
   avenue: { at: [-20, 1.7, -70], to: [-14, 13, -230] },       // up Fifth
   sunset: { at: [-16, 1.7, -31], to: [-90, 12, -31] },        // west down 23rd
+  // the Flatiron from the traffic island north of it, off everyone's path
+  flatiron: { at: [3.5, 1.7, -78], to: [6, 26, 0] },
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
@@ -57,6 +59,7 @@ const run = async (states: string[]) => {
   await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`);
   let idle = false; void p.evaluate('window.__T74.whenIdle()').then(() => { idle = true; }, () => undefined);
   while (!idle) { await p.waitForTimeout(5000); if (opt.v) console.log(at(), await p.evaluate(`(() => { const T = window.__T74; return JSON.stringify({ frames: T.drawnFrames, ...T.world.stats, idle: T.world.idle, mode: T.mode }) })()`)); if (Date.now() - T0 > 400_000) throw new Error('the city never settled'); }
+  await p.waitForFunction('!window.__T74.gi || window.__T74.gi.mix === 1'); // baked light loads a small bake first
   console.log(at(), 'city in');
   await p.waitForTimeout(+(opt.settle ?? 8000)); // the crowd and the cars are built after the city
   // the waits (streaming, the sky easing over) run on a tiny picture, or a software GPU spends them on pixels nobody sees

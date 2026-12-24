@@ -54,8 +54,9 @@ export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<T
 interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
 const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3] };
-/** Beyond this the next coarser kit LOD draws (High/Ultra 0 → 1, Medium 1 → 2; Low draws 2 only). */
-const KIT_NEAR = 35;
+/** Where each kit LOD ends (m): the tier's own up close, the next to KIT_MID, the coarsest beyond (Low draws 2 only). A meter or hydrant
+ *  past KIT_MID is a few pixels wide and hundreds stand in range. */
+const KIT_NEAR = 24, KIT_MID = 70;
 const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[((i * 2654435761) >>> 0) % s.length] : 0; };
 
 interface FurnitureData { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] }
@@ -134,7 +135,7 @@ export class StreetFurniture {
    */
   async useKits(mats: KitMaterials) {
     if (!this.data) return;
-    const base = mats.lod, lods = base === 2 ? [2] : [base, base + 1] as number[];
+    const base = mats.lod, lods = base === 2 ? [2] : base === 1 ? [1, 2] : [0, 1, 2];
     setSubwayCut(true); // the pipeline cut the wells out of the ground (exteriors 7(b)): no stand-in plate over them
     SLICE_SUBWAYS.forEach(([x, z, yaw]) => this.data.items.push(['subway', x, z, yaw]));
     const byType = new Map<string, [number, number, number, number][]>();
@@ -310,14 +311,15 @@ export class StreetFurniture {
       mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
     }
     for (const d of this.kitDraws) {
-      const pts = this.kitPts.get(d.type)!, mesh = d.mesh, near = d.lod === this.kitLod0(), only = this.kitLod0() === 2;
+      const pts = this.kitPts.get(d.type)!, mesh = d.mesh, base = this.kitLod0(), only = base === 2;
       let n = 0;
       for (const [x, z, yaw, i] of pts) {
         if (this.broken.has(i)) continue;
         const dx = x - cam.x, dz = z - cam.z;
         if (Math.abs(dx) > R || Math.abs(dz) > R) continue;
         if (seedOf(d.type, i) !== d.seed) continue;
-        if (!only && (dx * dx + dz * dz < KIT_NEAR * KIT_NEAR) !== near) continue;
+        const d2 = dx * dx + dz * dz; // the band this instance is in, as a kit LOD
+        if (!only && (d2 < KIT_NEAR * KIT_NEAR ? base : base === 0 && d2 < KIT_MID * KIT_MID ? 1 : 2) !== d.lod) continue;
         this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, heightAt(x, z) + CURB_HEIGHT, z); this.m.compose(this.p, this.q, this.one); mesh.setMatrixAt(n, this.m);
         if (d.flash) d.flash.setX(n, 1);
         this.kitSlot.set(d, this.kitSlot.get(d) ?? []); (this.kitSlot.get(d)!)[n] = i;

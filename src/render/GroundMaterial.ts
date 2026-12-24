@@ -1,7 +1,7 @@
 /**
  * Street-level ground material (TSL): world-space so patterns run seamlessly across chunk borders.
  * facade.x = surface kind: 0 road, 1 sidewalk, 2 park, 3 lot, 4 plaza, 10 curb face.
- *   road     warm patched asphalt (STYLE_GUIDE asphalt.dry #3a2f2c), large repair patches, aggregate speckle
+ *   road     warm patched asphalt (near neutral), large repair patches, aggregate speckle
  *   sidewalk concrete slabs on 1.5 m grid-aligned joints, stains and gum spots, darker by the curb
  *   lot      darker asphalt with oil stains     park  olive grass/dirt     curb  granite
  * Fine detail fades out by pixel footprint (no shimmer at distance).
@@ -13,6 +13,7 @@ import { pbrArrayLayer } from './MaterialLibrary';
 import { FILM_MASK } from './WetReflections';
 import { groundWater, skySheen, wetU } from './wetness';
 import { lampGlint, lampUniforms } from './lampLight';
+import { unlessBaked } from './gi/BakedLight';
 
 /** Material-library layers the ground samples (PBR step 2): 0 road asphalt, 1 sidewalk concrete. */
 export const GROUND_SETS = ['asphalt_road', 'sidewalk'];
@@ -50,8 +51,8 @@ export function createGroundMaterial(): GroundMaterial {
 
   // road: warm asphalt, repair patches (darker newer tar vs grey older), grit
   const patch = smoothstep(0.55, 0.62, n1);
-  // worn 1974 asphalt: oxidised grey-mauve (refs: the roadway reads mid-tone in sun), darker fresh tar patches
-  const asphalt = mix(vec3(0.115, 0.098, 0.092), vec3(0.055, 0.046, 0.043), patch)
+  // worn 1974 asphalt: oxidised grey, a touch warm (red/blue 1.09; same luminance as before), darker fresh tar patches
+  const asphalt = mix(vec3(0.104, 0.1, 0.0955), vec3(0.05, 0.0475, 0.046), patch)
     .mul(float(0.9).add(n2.mul(0.18))).mul(float(1).add(n3.sub(0.5).mul(0.25).mul(fine)));
 
   // sidewalk: slabs on a 1.5 m world grid (streets are grid-aligned), joint lines, stains
@@ -60,9 +61,10 @@ export function createGroundMaterial(): GroundMaterial {
   const slabTone = mx_noise_float(vec3(x.div(1.5).floor(), z.div(1.5).floor(), 5.5)).mul(0.06);
   // stains: soft and low-contrast (hard 3 m blotches read as camouflage from above)
   const n4 = mx_noise_float(vec3(x.mul(0.9), z.mul(0.9), 2.2)).mul(0.5).add(0.5);
-  const stain = smoothstep(0.58, 0.95, n2).mul(0.1).add(smoothstep(0.7, 0.95, n4).mul(0.08));
+  const stain = smoothstep(0.58, 0.95, n2).mul(0.22).add(smoothstep(0.7, 0.95, n4).mul(0.16));
   const gum = smoothstep(0.93, 0.97, n3).mul(fine).mul(0.35);
-  const concrete = vec3(0.2, 0.178, 0.155).mul(float(1).add(slabTone)).mul(float(1).sub(joint.mul(0.45))).mul(float(1).sub(stain)).mul(float(1).sub(gum));
+  // clean city concrete reflects 25-40%, near neutral; the dirt is in the stains, joints and gum, not in the base (2026-12-23)
+  const concrete = vec3(0.33, 0.316, 0.294).mul(float(1).add(slabTone)).mul(float(1).sub(joint.mul(0.45))).mul(float(1).sub(stain)).mul(float(1).sub(gum));
 
   const lot = vec3(0.04, 0.034, 0.03).mul(float(1).sub(smoothstep(0.5, 0.75, n2).mul(0.5))).mul(float(0.9).add(n3.mul(0.15).mul(fine)));
   const park = mix(vec3(0.05, 0.065, 0.022), vec3(0.08, 0.065, 0.04), smoothstep(0.4, 0.7, n1)); // olive grass / worn dirt
@@ -118,7 +120,7 @@ export function createGroundMaterial(): GroundMaterial {
     for (const p of [specularColor, specularColorBlended, specularF90] as any[]) p.assign(p.mul(direct));
   };
   m.metalnessNode = float(0);
-  m.aoNode = mix(float(1), orm.r, w).mul(groundSkyView);
+  m.aoNode = mix(float(1), orm.r, w).mul(unlessBaked(groundSkyView));
   // tangent space on a horizontal plane: T = +X (u), B = -Z (v runs with -z), N = +Y
   const nt = pbr.sample('normal', tuv, layer).xyz.mul(2).sub(1);
   const ns = w.mul(select(onRoad, float(0.7), float(0.9))).mul(float(1).sub(water.x.mul(0.45))).mul(float(1).sub(water.y));
