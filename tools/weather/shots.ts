@@ -61,7 +61,7 @@ const run = async (states: string[]) => {
     await p.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf((t) => { const d = (globalThis as never as { __wgpu?: { dev?: { queue: { onSubmittedWorkDone(): Promise<void> } } } }).__wgpu?.dev; if (d) void d.queue.onSubmittedWorkDone().then(() => cb(t), () => cb(t)); else cb(t); }); });
   }
   const [, time0, weather0, wet0] = states[0].split('@');
-  await p.goto(`${base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time0}&weather=${weather0}${wet0 ? `&wetness=${wet0}` : ''}&seed=1974&autoq=0&warm=0&look=hdr&gi=1&clearhold=0&cam=${poseOf(viewOf(states[0]))}${opt.q ? '&' + opt.q : ''}`);
+  await p.goto(`${base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time0}&weather=${weather0 === 'storm' ? 'rain' : weather0}${wet0 ? `&wetness=${wet0}` : ''}&seed=1974&autoq=0&warm=0&look=hdr&gi=1&clearhold=0&cam=${poseOf(viewOf(states[0]))}${opt.q ? '&' + opt.q : ''}`);
   await p.waitForFunction('window.__T74'); console.log(at(), 'game up');
   await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
   await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`);
@@ -77,8 +77,8 @@ const run = async (states: string[]) => {
     const [name, time, weather, wet] = state.split('@');
     const have = await p.evaluate(({ time, weather, wet, first }) => {
       const T = (window as never as { __T74: Dbg }).__T74; if (!T.weather) return false;
-      if (!first) { T.setTime(time); T.worldClock.weather = weather; }
-      T.weather.pinRain = weather === 'rain' ? 0.7 : 0; T.weather.pinWet = wet ? +wet : weather === 'rain' ? 1 : 0; return true;
+      if (!first) { T.setTime(time); T.worldClock.weather = weather === 'storm' ? 'rain' : weather; }
+      T.weather.pinRain = weather === 'storm' ? 1 : weather === 'rain' ? 0.7 : 0; T.weather.pinWet = wet ? +wet : weather === 'rain' || weather === 'storm' ? 1 : 0; return true;
     }, { time, weather, wet, first: i === 0 });
     if (i && have) await p.evaluate(`window.__T74.setCamera(${poseOf(viewOf(state))})`);
     if (opt.slide) await p.evaluate(`window.__T74.cloudSlide.set(${+opt.slide.split(',')[i] || 0}, 0)`); // cloud shadows: metres of drift, one per state
