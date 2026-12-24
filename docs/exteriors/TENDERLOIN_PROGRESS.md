@@ -5,7 +5,7 @@
 Shot in the running game on High, in a local build: engine 654e2fa9, `exteriors_heroes.patch`, this branch's exteriors, and one line in `slice.ts` that
 opens the lobby bay (interiors has been asked for it). The sim runs; only the HUD is hidden.
 
-**Built:** Hotel Corwin (after 1261 Broadway, which really stands there), 1250 Broadway, the old Grand Hotel and the loft beside it, 23 more
+**Built:** Hotel Corwin (after 1261 Broadway, which really stands there), 1250 Broadway, the old Grand Hotel and the loft beside it, 24 more
 row-kit fronts on W 31st, Broadway and Sixth, painted signs with narrative's names.
 
 **Checked:** no gaps at any detail level in the named buildings, one of 6 cm² in a row front (954, Ultra only). The kit's closed test passes. Hero tests
