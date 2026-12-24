@@ -78,8 +78,9 @@ function clearDoors(id: number, parts: BuildingSpec[]) {
   }
 }
 /** the story houses' own names: a board over the door interiors built, and for the hotel a blade on the avenue corner */
-const NAMES: Record<number, { door: [number, number]; text: string; look: number; blade?: { text: string; h: number; y: number } }> = {
+const NAMES: Record<number, { door: [number, number]; text: string; look: number; blade?: { text: string; h: number; y: number }; /** a second board outside the floor the firm rents (1 = the first over the shops) */ upper?: { text: string; floor: number } }> = {
   1896: { door: [-671.9, -1080.74], text: 'THE IRON GATE CHOP HOUSE', look: 0 },
+  294: { door: [-760.58, -1140.92], text: 'FELD FROCKS · NINTH FLOOR', look: 1, upper: { text: 'FELD FROCKS', floor: 8 } }, // (the ninth floor is the eighth over the shops)
   2730: { door: [-912.04, -1297.78], text: 'HOTEL ARDEN', look: 2, blade: { text: 'HOTEL ARDEN', h: 11, y: 7.2 } },
 };
 function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
@@ -101,6 +102,7 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
     if (own.blade && Math.abs(t[1]) > 0.9) blades.push({ a: f.a, b: f.b, s: Math.abs(f.a[1] - own.door[1]) < Math.abs(f.b[1] - own.door[1]) ? 1.1 : L - 1.1, y: own.blade.y, h: own.blade.h, text: own.blade.text, ground: [0.12, 0.028, 0.026], ink: [0.6, 0.55, 0.42] }); // at the door's corner
     if (off > 0.8 || s < 0 || s > L) continue; const e = shopEdges(f, L), i = e.findIndex((v, n) => s >= v && s < (e[n + 1] ?? 0)); if (i < 0) continue;
     f.quiet = [e[i], e[i + 1]]; boards.push({ a: f.a, b: f.b, s: (e[i] + e[i + 1]) / 2, y: p.floors[0].h - 0.95, w: e[i + 1] - e[i] - 0.15, h: 0.84, text: own.text, look: own.look });
+    if (own.upper) { const k = own.upper.floor, y = p.floors.slice(0, k).reduce((n, q) => n + q.h, 0), m = f.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * m) / (f.bay ?? 3.7))), bw = (L - 2 * m) / n, under = p.floors[k - 1], gap = under.h - (under.head ?? under.h - 0.7), room = gap + (p.floors[k].sill ?? 0.75), h = Math.min(0.95, room - 0.3); boards.push({ a: f.a, b: f.b, s: m + bw * Math.min(n / 2, 1.5), y: y - gap + (room - h) / 2, w: Math.min(n, 3) * bw - 0.5, h, text: own.upper.text, look: own.look }); }
   }
   return boards.length + walls.length + blades.length ? signs(`gs${id}`, ground ?? parts[0], boards, walls, blades) : null;
 }
