@@ -197,6 +197,9 @@ export class Driving {
     this.roleCars.set(role, owned); this.roleOf.set(owned, role); this.roleSlot.set(owned, spot.taken);
     const g = this.d.gameplay();
     if (g && !g.cars.cars.get(v.id)) g.cars.add({ id: v.id, vclass, colour: `#${((v as unknown as { paint?: number }).paint ?? 0x777777).toString(16).padStart(6, '0')}`, driver: null, x: pose.x, z: pose.z, locked: false });
+    // his to drive: the job sends him to it (Delroy lends his cab, Nick's sedan is Nick's). Without an owner getting in was a theft, and M3 went on
+    // with the police after him from the first fare (mission play, 24 Dec)
+    const rec = g?.cars.cars.get(v.id); if (rec) { rec.owner = this.d.lead(); rec.keysIn = true; }
     return v.id;
   }
   /** push a pose sideways off a kerb face (rays left and right at wheel height) to `clear` from its centre */
@@ -278,6 +281,7 @@ export class Driving {
     const slot = this.roleSlot.get(o); this.roleSlot.delete(o);
     // a wreck lets the player out beside it (a retry moves them to the checkpoint; the car would drag them back)
     if (this.car === o) { if (carState(o.v) !== 'ok') this.tryExit(true); return; }
+    const rec = this.d.gameplay?.()?.cars.cars.get(o.v.id); if (rec && !rec.stolenBy) { rec.owner = 'npc'; rec.keysIn = false; } // the job is over: nobody's car to keep, or to save
     const k = this.cars.indexOf(o);
     // never driven away: the parked car that stood in that spot comes back
     if (k >= 0) { o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1); for (const id of slot ?? []) this.takenParked.delete(id); }
@@ -318,6 +322,8 @@ export class Driving {
       const vm = owned.v as unknown as { installMod?(id: string): unknown; description?(): unknown };
       for (const m of gm.installedMods?.(id) ?? []) vm.installMod?.(m);
       if (vm.description) gm.setVehicleDescription?.(id, vm.description());
+      // the job's car goes with the job: whoever leads by now has the keys (it was parked for the one who led when the job began)
+      { const rec = this.roleOf.has(owned) ? g.cars.cars.get(id) : null; if (rec && !rec.stolenBy) { rec.owner = lead; rec.keysIn = true; } }
       const methods = g.cars.methods(id, lead);
       const method = methods.includes('keys') ? 'keys' : methods.includes('carjack') ? 'carjack' : methods.includes('unlocked') ? 'unlocked' : 'smash';
       const res = g.enterCar(id, method as never);
