@@ -59,7 +59,7 @@ for (const [name, h] of Object.entries(SLICE)) test(`slice building ${name} is p
 });
 
 test("Penn Station's 7th Ave stair comes up beside 7th Avenue", () => {
-  const cuts = fs.readdirSync('public/data/interiors/below').flatMap((f) => (JSON.parse(fs.readFileSync(`public/data/interiors/below/${f}`, 'utf8')) as { cutouts: { interior: string; poly: [number, number][] }[] }).cutouts).filter((c) => c.interior === 'interior.penn_station_concourse');
+  const cuts = (JSON.parse(fs.readFileSync('public/data/interiors/below.json', 'utf8')) as { cutouts: { interior: string; kind: string; poly: [number, number][] }[] }).cutouts.filter((c) => c.interior === 'interior.penn_station_concourse' && c.kind === 'subway_stair');
   assert.equal(cuts.length, 1);
   for (const [x, z] of cuts[0].poly) { const s = near('7th Avenue', x, z); assert.ok(s.d > 9 && s.d < 16 && x < s.x, `(${x}, ${z}) is ${s.d.toFixed(1)} m from 7th Avenue`); }
 });
@@ -79,4 +79,13 @@ test("every hero room's street door is cut through its building's wall", () => {
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (const s of edgeOpenings(b.id, r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1])) if (s.kind === 'door') cut.set(s.unit, Math.max(cut.get(s.unit) ?? 0, s.s1 - s.s0)); }
     for (const u of heroes) assert.ok((cut.get(u.id) ?? 0) > u.door.w - 0.1, `${u.id}: the wall of building ${b.id} has no opening at its door (${(cut.get(u.id) ?? 0).toFixed(2)} m of ${u.door.w})`);
   }
+});
+
+test('every unit runs into its own building, not out into the street', async () => {
+  const { decodeIndex } = await import('../src/interiors/indexFormat'), { readChunk } = await import('../src/shared/chunkFormat'), fsm = await import('node:fs'), D = new URL('../public/data/', import.meta.url).pathname;
+  const idx = decodeIndex(JSON.parse(fsm.readFileSync(D + 'interiors/index.json', 'utf8')), () => undefined), rings = new Map<number, number[]>();
+  for (const f of fsm.readdirSync(D + 'chunks')) { const m = f.match(/^(-?\d+)_(-?\d+)\.bin$/); if (!m) continue; const b = fsm.readFileSync(D + 'chunks/' + f); for (const q of readChunk(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer).buildings) rings.set(q.id, Array.from(q.rings[0], (v, k) => v + ((k % 2 ? +m[2] : +m[1]) + 0.5) * 200)); }
+  const inside = (r: number[], x: number, z: number) => { let c = false; const n = r.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) if ((r[2 * i + 1] > z) !== (r[2 * j + 1] > z) && x < ((r[2 * j] - r[2 * i]) * (z - r[2 * i + 1])) / (r[2 * j + 1] - r[2 * i + 1]) + r[2 * i]) c = !c; return c; };
+  const out: string[] = []; for (const b of idx.buildings) { const r = rings.get(b.id); if (r) for (const u of b.units) { const at = (t: number) => inside(r, u.ox + u.ux * u.w / 2 + u.nx * t, u.oz + u.uz * u.w / 2 + u.nz * t); if (!at(0.6) && at(-0.6)) out.push(u.id); } }
+  assert.deepEqual(out, []);
 });

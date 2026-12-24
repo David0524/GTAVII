@@ -31,6 +31,9 @@ export interface CellOut {
   /** lit by a projection screen (Velvet Moon auditorium): its screen spill is baked into the window channel (light.w) and
    *  the runtime drives that channel with the screen's colour times the projector state (Interiors.screen().setPlaying) */
   screenLit?: boolean;
+  /** a scene that turns this cell's lamps out while its flags hold (M18: the vault at 3 AM). The cell is also screenLit: the
+   *  lights marked `screen` are the ones left burning, baked apart, and `spill` is their color. Variants in it follow. */
+  darkWhen?: { when: VariantWhen; spill: [number, number, number] };
   /** bake: scale on the cell's bounce fill and warm floor (below 1: darker between practicals, stronger pools) */
   fill?: number;
   /** bake: scale on the window (daylight / street) channel; below 1 lets the cell's practicals dominate at dusk */
@@ -185,7 +188,7 @@ export interface BuiltInterior {
   movers: MoverOut[];
   art: ArtSlotOut[];
   traversal: TraversalMark[];
-  /** below-grade openings in the street ground (ENGINE_REQUESTS 12), local x/z; buildIndex bakes them to public/data/interiors/below/<i>_<j>.json */
+  /** below-grade openings in the street ground (ENGINE_REQUESTS 12), local x/z; buildIndex bakes them to public/data/interiors/below.json */
   below?: BelowOut[];
   /** volumetric sun shafts through windows (engine render/lightShaft.ts lightShaft(), sunGated): local frame like every point
    *  here. from = the window's centre, normal = into the room, box = the window's [width, height], dir = a default slant

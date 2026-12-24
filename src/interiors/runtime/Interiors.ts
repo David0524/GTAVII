@@ -17,7 +17,7 @@ import { compassToWorld } from '../../world/Atmosphere';
 import { acquireCardTexture, releaseCardTexture, isLitSign } from './artCards';
 import { atlasCard, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize } from './cardAtlas';
 import { goodsTexCap } from '../goodsAtlas';
-import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP, viewAdapt } from './material';
+import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, darkLook, houseLights, HOUSE_UP, viewAdapt } from './material';
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
@@ -496,7 +496,8 @@ export class Interiors {
     const tagLm = (o: THREE.Object3D) => { o.userData.lmLayer = lmLayer; return o; };
     const glassByLook = new Map<InteriorLook, CellOut[]>();
     const cells = built.cells.map((c) => {
-      const cl = c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay, c) : c.screenLit ? scrLook : look;
+      const dw = c.darkWhen ?? (c.variant ? built.cells[c.variant.of]?.darkWhen : undefined);
+      const cl = dw ? darkLook(look, () => this.variantOn(dw.when), dw.spill) : c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay, c) : c.screenLit ? scrLook : look;
       const opaque = tagLm(new THREE.Mesh(geomU(c.opaque), mat)) as THREE.Mesh; opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
       releaseOnDraw(opaque, c as unknown as { [k: string]: unknown }, 'opaque', hold);
       group.add(opaque);

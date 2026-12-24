@@ -14,6 +14,7 @@ import { type GenCtx, WALL_T, PARTY, fitRect, coarse, bayWindowSpans, floorWindo
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
 import { grime } from '../grime';
+import { wornLane } from './pennDress';
 
 const WALL = tint(M.plasterCream, '#cdc3a6', { wear: 0.9 }), DADO = tint(M.plasterGreen, '#76816a', { wear: 0.9 }), PAINT = tint(M.paintGrey, '#8a907c'), PAINT_D = tint(M.paintGrey, '#5f6a57'), STEEL = tint(M.steel, '#6a6a62'), BENCH = tint(M.wood, '#8a6a44', { wear: 0.8 });
 const IRON = tint(M.enamelWhite, '#46524a'), BLACK = tint(M.black, '#191a1a'), CORD = tint(M.black, '#26231f');
@@ -24,35 +25,133 @@ const FLOOR = 8;   // the 9th floor
 /** cheap position hash: the dressing never touches the shared random stream */
 const h2 = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 
-/** One operator's place on a shared bench. (x, z) is the bench edge at the operator, yaw as for furniture: local -z toward the bench. */
-function station(k: Kit, x: number, z: number, yaw: number, cloth: Mat, seed: number) {
-  const f = { x, z, yaw }, R = (n: number) => h2(seed, n), T = 0.77;
-  // the head: bed plate, column on the right, arm, nose, needle bar, balance wheel
-  P.pbox(k, f, -0.24, T, -0.36, 0.24, T + 0.012, -0.17, tint(M.chrome, '#9a9c98'), { occlude: false });
-  G.bb(k, f, 0.13, T + 0.01, -0.33, 0.23, T + 0.27, -0.2, IRON, 0.02); G.bb(k, f, -0.2, T + 0.18, -0.315, 0.16, T + 0.28, -0.215, IRON, 0.025); G.bb(k, f, -0.23, T + 0.1, -0.32, -0.14, T + 0.29, -0.21, IRON, 0.02);
-  if (!k.low) {
-    const W = (lx: number, y: number, lz: number): [number, number, number] => { const c = Math.cos(yaw), s = Math.sin(yaw); return [x + lx * c + lz * s, y, z - lx * s + lz * c]; };
-    k.tube(W(-0.185, T + 0.015, -0.265), W(-0.185, T + 0.11, -0.265), 0.006, M.chrome, 5); k.tube(W(0.23, T + 0.22, -0.265), W(0.27, T + 0.22, -0.265), 0.065, tint(M.chrome, '#7d7f7a'), 12);
-    // two cones on the thread stand, a gooseneck lamp on every other place
-    k.tube(W(0.3, T, -0.42), W(0.3, T + 0.42, -0.42), 0.006, M.chrome, 4);
-    for (const [q, y] of [[0, 0.02], [1, 0.2]]) P.pcyl(k, f, 0.3 + (q ? 0.03 : -0.03), T + y, -0.42, 0.034, 0.13, tint(M.paper, ['#e8e0cc', '#a8483c', '#3f6673', '#c2963e'][Math.floor(R(q + 1) * 4)]), 8, { r1: 0.018, occlude: false });
-    if (seed % 2) { k.tube(W(0.38, T, -0.3), W(0.36, T + 0.36, -0.34), 0.007, STEEL, 5); k.tube(W(0.36, T + 0.36, -0.34), W(-0.06, T + 0.4, -0.27), 0.007, STEEL, 5); P.pcyl(k, f, -0.08, T + 0.31, -0.27, 0.055, 0.08, STEEL, 9, { r1: 0.03, occlude: false }); }
-  }
-  // under the bench: motor and treadle
-  P.pbox(k, f, 0.08, 0.54, -0.4, 0.28, 0.722, -0.2, BLACK, { occlude: false }); P.pbox(k, f, -0.18, 0, -0.36, 0.18, 0.05, -0.08, STEEL, { occlude: false });
-  // the work: a dress panel under the needle falling over the edge, a bundle waiting on the left, finished pieces in a bin
-  const sl = -0.28 - R(3) * 0.12; G.bb(k, f, sl, T + 0.012, -0.34, -0.05, T + 0.03, 0.015, cloth, 0.008); G.bb(k, f, sl + 0.02, T - 0.22 - R(4) * 0.18, 0.002, -0.08, T + 0.022, 0.02, cloth, 0.008);
-  { const n = 2 + Math.floor(R(5) * 4); for (let q = 0; q < n; q++) P.pbox(k, f, -0.52 + R(q + 6) * 0.03, T + q * 0.022, -0.4, -0.33, T + 0.02 + q * 0.022, -0.12, q % 3 === 2 ? tint(M.paper, '#e4dcc6') : cloth, { occlude: false }); }
+type V3 = [number, number, number];
+const at3 = (x: number, z: number, yaw: number) => { const c = Math.cos(yaw), s = Math.sin(yaw); return (lx: number, y: number, lz: number): V3 => [x + lx * c + lz * s, y, z - lx * s + lz * c]; };
+/** cut pieces tied in a bundle: plies a little out of line, a strip of selvage round them, the ticket on top; or, `heap`, a mound of finished work */
+function bundle(k: Kit, x: number, y: number, z: number, yaw: number, w: number, d: number, h: number, m: Mat, seed: number, heap = false) {
+  const W = at3(x, z, yaw), N = k.low ? 6 : 9, R = (n: number) => h2(seed + 0.7, n);
+  const ring = (yy: number, s: number, q: number): V3[] => Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, r = 1 / Math.pow(Math.pow(Math.abs(Math.cos(a)), 5) + Math.pow(Math.abs(Math.sin(a)), 5), 0.2), j = 1 - 0.13 * R(i * 3 + q); return W(Math.cos(a) * r * w / 2 * s * j, yy + (heap ? (R(i + q * 7) - 0.5) * h * 0.25 : 0), -Math.sin(a) * r * d / 2 * s * j); });
+  if (heap) { k.loft([ring(y, 0.97, 0), ring(y + h * 0.5, 1.0, 1), ring(y + h * 0.85, 0.7, 2), ring(y + h, 0.3, 3), ring(y + h, 0.02, 3)], m); return; }
+  const n = k.low ? 1 : 3, st = h / n; for (let q = 0; q < n; q++) { const t = 0.9 + R(q + 40) * 0.2, mm = tint(m, m.c.map((v) => v * t) as V3); k.loft([ring(y + q * st, 1, q), ring(y + (q + 0.92) * st, 0.985, q), ring(y + (q + 0.92) * st + 0.0005, 0.02, q)], mm); }
+  if (k.low) return; const e = 0.0025, tie = tint(M.fabricCamel, '#d8cdb0');
+  const strip = (lx: number, y0: number, y1: number, lz0: number, lz1: number) => { const p = W(lx - 0.012, y0, lz0), q = W(lx + 0.012, y0, lz0), r = W(lx - 0.012, y1, lz1), nn = W(lx, 0, lz0 - 1), o = W(lx, 0, lz0); k.quad(p, [q[0] - p[0], 0, q[2] - p[2]], [r[0] - p[0], r[1] - p[1], r[2] - p[2]], y0 === y1 ? [0, 1, 0] : [nn[0] - o[0], 0, nn[2] - o[2]], tie, { tess: 99 }); };
+  strip(-w * 0.1, y + h + e, y + h + e, -d * 0.48, d * 0.48); strip(-w * 0.1, y, y + h, -d / 2 - e, -d / 2 - e);
+  { const p = W(w * 0.12, y + h + e, -d * 0.12), q = W(w * 0.3, y + h + e, -d * 0.1), r = W(w * 0.12, y + h + e, d * 0.16); k.quad(p, [q[0] - p[0], 0, q[2] - p[2]], [r[0] - p[0], 0, r[2] - p[2]], [0, 1, 0], tint(M.paper, '#e8dcb8'), { tess: 99 }); }
+}
+/** a shop chair: a dished round-cornered seat on splayed turned legs with stretchers, two bent rails between the back posts */
+function shopChair(k: Kit, x: number, z: number, yaw: number, m: Mat, o: { cushion?: Mat; coat?: Mat; seed: number }) {
+  const W = at3(x, z, yaw), N = k.low ? 6 : 10, S = k.low ? 3 : 4;
+  k.record('chair', x - 0.21, 0, z - 0.21, x + 0.21, 0.9, z + 0.21); k.collider({ c: [x, 0.25, z], h: [0.22, 0.25, 0.22], yaw, breakable: 'chair' });
+  const ring = (y: number, s: number, w = 0.2, d = 0.195, cz = 0): V3[] => Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, r = 1 / Math.pow(Math.pow(Math.abs(Math.cos(a)), 3) + Math.pow(Math.abs(Math.sin(a)), 3), 1 / 3); return W(Math.cos(a) * r * w * s, y, cz - Math.sin(a) * r * d * s); });
+  k.loft([ring(0.442, 0.93), ring(0.456, 1.02), ring(0.474, 1.0), ring(0.468, 0.72), ring(0.466, 0.1)], m, { capStart: false });
+  for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.tube(W(lx * 0.215, 0, lz * 0.205), W(lx * 0.15, 0.45, lz * 0.145), 0.0165, m, S);
+  if (!k.low) { for (const lx of [-1, 1]) k.tube(W(lx * 0.192, 0.17, -0.185), W(lx * 0.192, 0.17, 0.185), 0.01, m, 3); k.tube(W(-0.18, 0.22, -0.175), W(0.18, 0.22, -0.175), 0.01, m, 3); }
+  for (const lx of [-1, 1]) k.tube(W(lx * 0.165, 0.45, 0.165), W(lx * 0.178, 0.885, 0.235), 0.0155, m, S);
+  const rail = (y0: number, y1: number, zz: number, bow: number, t: number, mm: Mat, w = 0.185) => { const n = k.low ? 2 : 4; k.loft(Array.from({ length: n + 1 }, (_, i) => { const u = i / n * 2 - 1, zb = zz + bow * (1 - u * u); return [W(u * w, y0, zb - t), W(u * w, y1, zb - t + 0.012), W(u * w, y1, zb + t + 0.012), W(u * w, y0, zb + t)]; }), mm, { capStart: true, capEnd: true }); };
+  rail(0.765, 0.885, 0.217, 0.034, 0.009, m); if (!k.low) rail(0.6, 0.655, 0.19, 0.03, 0.008, m, 0.172);
+  if (o.cushion) k.loft([ring(0.47, 0.86), ring(0.492, 0.99), ring(0.515, 0.93), ring(0.527, 0.62), ring(0.522, 0.08)], o.cushion);
+  if (o.coat) { const c = o.coat, n = k.low ? 3 : 6, R = (q: number) => h2(o.seed, q + 60);   // a cardigan thrown over the back, hanging in folds front and behind
+    for (const s of [-1, 1]) k.surface(n, 3, (i, j) => { const u = i / n * 2 - 1, v = j / 3, zc = 0.232 + 0.034 * (1 - u * u) + 0.01; const slump = (R(1) - 0.5) * 0.16; return W(u * (0.165 - 0.03 * v + 0.05 * Math.abs(u) * v) + (R(i) - 0.5) * 0.03 + slump * (0.4 + v * 0.3), 0.905 - v * (s < 0 ? 0.15 + R(i + 5) * 0.05 : 0.33 + R(i + 9) * 0.13 + Math.abs(u) * 0.07), zc + s * (0.006 + 0.022 * Math.min(1, v * 2) + Math.sin(i * 2.3 + o.seed) * 0.021 * v)); }, W(0, 0.7, s * 3), c); }
 }
 
+/** One operator's place on a shared bench. (x, z) is the bench edge at the operator, yaw as for furniture: local -z toward the bench.
+ *  The head is one casting: a flared foot, the column, an arm that swells and drops to the nose, as on every shop's lockstitch machine. */
+function station(k: Kit, x: number, z: number, yaw: number, cloth: Mat, seed: number) {
+  const f = { x, z, yaw }, W = at3(x, z, yaw), R = (n: number) => h2(seed, n), T = 0.77, Z = -0.265;
+  P.pbox(k, f, -0.24, T, -0.36, 0.24, T + 0.008, -0.17, tint(M.chrome, '#8f918c'), { occlude: false });
+  // lx, y over the bench, half thickness in the arm's plane, half depth, direction of travel (0 up, 1 toward the needle, 2 down)
+  const PATH: [number, number, number, number, number][] = [[0.175, 0.008, 0.072, 0.058, 0], [0.178, 0.035, 0.05, 0.046, 0], [0.178, 0.12, 0.041, 0.041, 0], [0.168, 0.2, 0.046, 0.042, 0.4], [0.115, 0.243, 0.04, 0.038, 0.85], [-0.02, 0.249, 0.031, 0.033, 1], [-0.12, 0.247, 0.035, 0.035, 1.1], [-0.178, 0.212, 0.036, 0.037, 1.7], [-0.187, 0.155, 0.03, 0.035, 2], [-0.187, 0.098, 0.024, 0.029, 2]];
+  const N = k.low ? 5 : 9, use = k.low ? PATH.filter((_, i) => [0, 2, 3, 4, 6, 7, 9].includes(i)) : PATH;
+  k.loft(use.map(([cx, cy, b, a, t]) => { const g = t * Math.PI / 2, ux = Math.cos(g), uy = Math.sin(g); return Array.from({ length: N }, (_, i) => { const q = i / N * Math.PI * 2, r = 1 / Math.pow(Math.pow(Math.abs(Math.cos(q)), 3.2) + Math.pow(Math.abs(Math.sin(q)), 3.2), 1 / 3.2); return W(cx + ux * b * r * Math.cos(q), T + cy + uy * b * r * Math.cos(q), Z + a * r * Math.sin(q)); }); }), IRON, { capEnd: true, flip: true });
+  const wheel = tint(M.chrome, '#75776f');
+  k.loft([[0.218, 0.05], [0.226, 0.074], [0.246, 0.076], [0.252, 0.06], [0.244, 0.03], [0.262, 0.024], [0.264, 0.002]].filter((_, i) => !k.low || i % 2 === 0).map(([lx, r]) => Array.from({ length: k.low ? 6 : 12 }, (_, i) => { const q = i / (k.low ? 6 : 12) * Math.PI * 2; return W(lx, T + 0.215 + Math.sin(q) * r, Z + Math.cos(q) * r); })), wheel, { flip: false });   // the balance wheel, dished
+  if (!k.low) {
+    k.tube(W(-0.187, T + 0.012, Z), W(-0.187, T + 0.1, Z), 0.0045, M.chrome, 4); k.tube(W(-0.17, T + 0.014, Z), W(-0.17, T + 0.1, Z), 0.006, M.chrome, 4); P.pbox(k, f, -0.2, T + 0.01, Z - 0.012, -0.165, T + 0.018, Z + 0.03, M.chrome, { occlude: false });   // needle bar, presser bar, the foot
+    { const p = W(-0.2235, T + 0.115, Z - 0.022), q = W(-0.2235, T + 0.115, Z + 0.022); k.quad(p, [q[0] - p[0], 0, q[2] - p[2]], [0, 0.1, 0], [-(W(1, 0, 0)[0] - x), 0, -(W(1, 0, 0)[2] - z)], M.chrome, { tess: 99 }); }   // the face plate
+    for (const [y, h] of [[0.2425, 0.004], [0.2535, 0.002]]) { const p = W(0.07, T + y, Z + 0.0375), q = W(-0.09, T + y, Z + 0.0375), n = W(0, 0, 1); k.quad(p, [q[0] - p[0], 0, q[2] - p[2]], [0, h, 0], [n[0] - x, 0, n[2] - z], tint(M.chrome, '#c8a24a'), { tess: 99 }); }   // what is left of the gilt lining
+    k.tube(W(0.232, T + 0.15, Z), W(0.225, T - 0.12, Z - 0.02), 0.006, CORD, 3);                        // the belt
+    k.tube(W(0.3, T, -0.42), W(0.3, T + 0.42, -0.42), 0.006, M.chrome, 3); k.tube(W(0.24, T + 0.41, -0.42), W(0.33, T + 0.41, -0.42), 0.004, M.chrome, 3);   // two cones on the thread stand, thread to the head
+    for (const [q, y] of [[0, 0.01], [1, 0.19]]) P.pcyl(k, f, 0.3 + (q ? 0.034 : -0.034), T + y, -0.42, 0.036, 0.135, tint(M.fabricCamel, ['#e8e0cc', '#a8483c', '#3f6673', '#c2963e'][Math.floor(R(q + 1) * 4)]), 8, { r1: 0.017, occlude: false });
+    k.tube(W(0.27, T + 0.41, -0.42), W(-0.1, T + 0.287, Z), 0.0011, tint(M.paper, '#e8e0cc'), 3);
+    if (seed % 2) { k.tube(W(0.38, T, -0.3), W(0.36, T + 0.36, -0.34), 0.007, STEEL, 4); k.tube(W(0.36, T + 0.36, -0.34), W(-0.06, T + 0.41, -0.27), 0.007, STEEL, 4); P.pcyl(k, f, -0.08, T + 0.33, -0.27, 0.055, 0.08, STEEL, 9, { r1: 0.03, occlude: false }); }
+    P.pcyl(k, f, -0.29, T, -0.4, 0.045, 0.012, tint(M.chrome, '#8a8a84'), 8, { occlude: false }); P.pbox(k, f, 0.33, T, -0.13, 0.36, T + 0.006, -0.02, M.chrome, { occlude: false });   // a pin dish, the snips
+  }
+  // under the bench: the clutch motor on its bracket, the treadle and its rod
+  if (k.low) P.pbox(k, f, 0.08, 0.54, -0.4, 0.28, 0.722, -0.2, BLACK, { occlude: false }); else { k.tube(W(0.04, 0.61, -0.3), W(0.2, 0.61, -0.3), 0.085, BLACK, 9); k.tube(W(0.2, 0.61, -0.3), W(0.24, 0.61, -0.3), 0.055, STEEL, 9); P.pbox(k, f, 0.06, 0.66, -0.36, 0.18, 0.722, -0.24, BLACK, { occlude: false }); k.tube(W(0.12, 0.05, -0.2), W(0.14, 0.56, -0.26), 0.006, STEEL, 3); }
+  P.pbox(k, f, -0.18, 0.03, -0.36, 0.18, 0.055, -0.08, STEEL, { occlude: false }); if (!k.low) P.pbox(k, f, -0.2, 0, -0.24, 0.2, 0.03, -0.2, BLACK, { occlude: false }); else P.pbox(k, f, -0.18, 0, -0.24, 0.18, 0.03, -0.2, BLACK, { occlude: false });
+  // the work: a dress panel running from under the needle across the bench and over the edge in folds
+  const sl = -0.3 - R(3) * 0.1, wd = 0.27 + R(4) * 0.1, dr = 0.2 + R(5) * 0.2, nu = k.low ? 3 : 7, prof: [number, number][] = [[-0.36, 0.013], [-0.26, 0.014], [-0.1, 0.017], [-0.008, 0.018], [0.018, 0.0], [0.026, -dr * 0.5], [0.022, -dr]];
+  k.surface(nu, prof.length - 1, (i, j) => { const u = i / nu, [lz, dy] = prof[j], fold = Math.sin(i * 2.1 + seed) * (j > 3 ? 0.013 : 0.0), ruck = j > 0 && j < 4 ? Math.max(0, Math.sin(i * 2.7 + j * 1.9 + seed)) * 0.017 : 0; return W(sl + wd * u + (j > 3 ? (u - 0.5) * 0.03 * (j - 3) : 0) + (R(j + 20) - 0.5) * 0.03, T + dy + ruck - (j === 6 ? R(i + 30) * 0.05 : 0), lz + fold + (j > 3 ? 0.008 : 0)); }, W(0, 4, 3), cloth);
+  if (R(6) < 0.82) bundle(k, ...(W(-0.44, T, -0.27 + R(8) * 0.04) as V3), yaw + (R(7) - 0.5) * 0.35, 0.21, 0.3, 0.035 + R(5) * 0.07, R(9) < 0.8 ? cloth : tint(M.paper, '#d8cfb4'), seed);
+}
+
+/** a carton with its flaps up, or a canvas basket on a wire frame, heaped with sewn pieces */
+function workBin(k: Kit, x: number, z: number, yaw: number, cloth: Mat, seed: number) {
+  const W = at3(x, z, yaw), box = seed % 2 === 0, m = box ? tint(M.paper, '#9c7c4c') : tint(M.fabricCamel, '#8f8468'), h = box ? 0.4 : 0.5, a = 0.2, b = 0.25;
+  k.collider({ c: [x, h / 2, z], h: [a, h / 2, b], yaw, cover: true });
+  const rect = (s: number, y: number): V3[] => [W(-a * s, y, -b * s), W(-a * s, y, b * s), W(a * s, y, b * s), W(a * s, y, -b * s)];
+  k.loft([rect(box ? 1 : 0.86, box || k.low ? 0 : 0.08), rect(1, h)], m, { flip: false });
+  if (box) for (const [p, q, ox, oz] of [[0, 1, -1, 0], [2, 3, 1, 0], [1, 2, 0, 1], [3, 0, 0, -1]]) { const c = rect(1, h), P0 = c[p], P1 = c[q], out = W(ox * 0.11, h + 0.05 - (seed % 3) * 0.05, oz * 0.11), o = W(0, h, 0), d: V3 = [out[0] - o[0], out[1] - o[1], out[2] - o[2]]; for (const s of [1, -1]) k.quad(P0, [P1[0] - P0[0], 0, P1[2] - P0[2]], d, [-d[0] * 0.4 * s, s, -d[2] * 0.4 * s], tint(M.paper, '#b0905c'), { tess: 99 }); }
+  else if (!k.low) { const c = rect(1.02, h), g = rect(0.9, 0.06); for (let q = 0; q < 4; q++) { k.tube(c[q], c[(q + 1) % 4], 0.008, STEEL, 3); k.tube(g[q], c[q], 0.007, STEEL, 3); const w = g[q]; k.cyl(w[0], 0, w[2], 0.025, 0.05, BLACK, 6); } }
+  bundle(k, x, h - 0.1, z, yaw, a * 1.88, b * 1.88, 0.2, cloth, seed + 3, true);
+}
 function racks(k: Kit, x: number, z: number, yaw: number, n: number) { k.asArch(() => { for (let q = 0; q < n; q++) P.rollingRack(k, { x: x + Math.cos(yaw) * q * 1.75, z: z - Math.sin(yaw) * q * 1.75, yaw: yaw + (h2(q, x) - 0.5) * 0.12 }, 1.5, 0.9); }); }
+
+/** A cutting table along z: a maple top on trestles, the lay (forty plies spread in two colors, ends uneven) under a brown-paper marker traced
+ *  with the pattern pieces, the straight knife standing in it, a second lay half cut into blocks, bolts on the spreading rack at the end. */
+function cutTable(k: Kit, x: number, z: number, len: number, t: number) {
+  const T = 0.92, w = 0.74, TOP = tint(M.wood, '#a47e4c', { wear: 0.8 }), LEG = tint(M.wood, '#6a4e30'), PAPER = tint(M.paper, '#b89a68'), INK = tint(M.paper, '#4a3a5a'), R = (n: number) => h2(t * 9.1 + 2, n), e = 0.0012;
+  k.box(x - w, T - 0.055, z, x + w, T, z + len, TOP, { collide: 'cover' }); k.box(x - w + 0.05, T - 0.16, z + 0.1, x - w + 0.08, T - 0.055, z + len - 0.1, LEG, { occlude: false }); k.box(x + w - 0.08, T - 0.16, z + 0.1, x + w - 0.05, T - 0.055, z + len - 0.1, LEG, { occlude: false });
+  for (let q = 0, n = Math.max(3, Math.round(len / 1.7)); q < n; q++) { const lz = z + 0.25 + q * (len - 0.5) / (n - 1); for (const s of [-1, 1]) k.tube([x + s * (w - 0.04), 0, lz], [x + s * (w - 0.17), T - 0.06, lz], 0.036, LEG, 4); k.box(x - w + 0.14, 0.3, lz - 0.03, x + w - 0.14, 0.38, lz + 0.03, LEG, { occlude: false }); }
+  k.box(x - w + 0.12, 0.38, z + 0.3, x + w - 0.12, 0.4, z + len - 0.3, LEG, { occlude: false }); for (let q = 0; q < (k.low ? 3 : 7); q++) bundle(k, x - 0.25 + R(q + 50) * 0.5, 0.4, z + 0.7 + q * (len - 1.4) / 7, R(q + 60) * 0.6, 0.4, 0.34, 0.1 + R(q + 70) * 0.14, CLOTH[q % 3], q + 90 + t);   // the shelf under it, stacked with cut work
+  // a lay: bands of plies, each band's edges wandering a little
+  const lay = (z0: number, z1: number, hw: number, h: number, cols: Mat[], seed: number) => { const n = k.low ? 2 : 5, st = h / n, m = k.low ? 3 : 7; for (let q = 0; q < n; q++) { const ed = (i: number, s: number): V3 => [x + s * (hw + (h2(seed + q, i * 2 + s) - 0.5) * 0.022), T + q * st, z0 + (z1 - z0) * i / m + (i === 0 || i === m ? (h2(seed + q, i + s * 3) - 0.5) * 0.05 : 0)], loop: V3[] = []; for (let i = 0; i <= m; i++) loop.push(ed(i, 1)); for (let i = m; i >= 0; i--) loop.push(ed(i, -1)); loop.reverse();
+      const up = (y: number, s: number) => loop.map((p) => [x + (p[0] - x) * s, y, (z0 + z1) / 2 + (p[2] - (z0 + z1) / 2) * s] as V3), c = cols[q % cols.length], mm = tint(c, c.c.map((v) => v * (0.86 + h2(seed, q) * 0.28)) as V3); k.loft([up(T + q * st, 1), up(T + (q + 0.94) * st, 1)], mm); }
+    k.box(x - hw + 0.006, T + h - 0.002, z0 + 0.02, x + hw - 0.006, T + h, z1 - 0.02, cols[0], { occlude: false }); };
+  const flat = (cx: number, y: number, cz: number, pts: [number, number][], m: Mat, yaw = 0) => { const c = Math.cos(yaw), s = Math.sin(yaw), g: number[] = []; for (const [a, b] of pts) g.push(cx + a * c + b * s, cz - a * s + b * c); k.polyFloor(g, y, m); };
+  const PIECES: [number, number][][] = [[[-0.14, -0.3], [0.14, -0.3], [0.2, 0.3], [-0.2, 0.3]], [[-0.1, -0.2], [0.02, -0.24], [0.13, -0.12], [0.12, 0.2], [-0.12, 0.2]], [[-0.13, -0.1], [0, -0.17], [0.13, -0.1], [0.09, 0.19], [-0.09, 0.19]], [[-0.16, -0.04], [0.16, -0.05], [0.16, 0.05], [-0.16, 0.04]]];
+  const l0 = z + 0.35, l1 = z + len * 0.56, h = 0.085; lay(l0, l1, 0.6, h, [CLOTH[t ? 1 : 0], CLOTH[2], CLOTH[t ? 1 : 0]], 3 + t);
+  k.box(x - 0.585, T + h, l0 + 0.06, x + 0.585, T + h + e, l1 - 0.05, PAPER, { occlude: false }); k.tube([x - 0.58, T + h + 0.03, l1 - 0.06], [x + 0.58, T + h + 0.03, l1 - 0.03], 0.03, PAPER, 9);   // the marker, its end still rolled
+  if (!k.low) for (let q = 0, zz = l0 + 0.42; zz < l1 - 0.45; q++, zz += 0.62) for (const s of [-1, 0, 1]) { const p = PIECES[(q * 3 + s + 4) % 4], cx = x + s * 0.38, yw = (R(q * 3 + s + 80) - 0.5) * 0.3 + (q % 2 ? Math.PI : 0); flat(cx, T + h + e * 2, zz, p, INK, yw); flat(cx, T + h + e * 3, zz, p.map(([a, b]) => [a * 0.955, b * 0.97] as [number, number]), tint(M.paper, '#bc9e6c'), yw); }   // traced pattern pieces
+  // the straight knife: base plate on rollers, blade, standard, motor, handle
+  { const kx = x + 0.2, kz = l1 - 0.52, y = T + h; k.box(kx - 0.05, y, kz - 0.09, kx + 0.05, y + 0.008, kz + 0.09, tint(M.chrome, '#9a9c98'), { occlude: false }); k.box(kx - 0.012, y, kz - 0.02, kx + 0.012, y + 0.2, kz + 0.02, tint(M.chrome, '#8a8c88'), { occlude: false }); k.box(kx - 0.002, y + 0.002, kz - 0.045, kx + 0.002, y + 0.2, kz - 0.02, M.chrome, { occlude: false }); k.tube([kx - 0.07, y + 0.26, kz], [kx + 0.07, y + 0.26, kz], 0.062, IRON, 12); k.cyl(kx, y + 0.31, kz, 0.018, 0.09, BLACK, 8); k.tube([kx, y + 0.27, kz + 0.05], [kx, y + 0.24, kz + 0.17], 0.013, BLACK, 6); k.tube([kx, y + 0.33, kz], [x + 0.45, 1.75, kz + 0.2], 0.006, CORD, 3); k.tube([x + 0.45, 1.75, kz + 0.2], [x + 0.45, 2.7, kz + 0.2], 0.006, CORD, 3); }
+  // past it: blocks already cut, squared into piles, then the open table with shears, chalk, weights, and the bolts waiting on a rod
+  for (let q = 0; q < (k.low ? 3 : 7); q++) bundle(k, x - 0.42 + (q % 3) * 0.4 + (R(q) - 0.5) * 0.08, T, l1 + 0.42 + Math.floor(q / 3) * 0.5, (R(q + 9) - 0.5) * 0.5, 0.3, 0.38, 0.05 + R(q + 20) * 0.07, CLOTH[(q + t) % 3], q + 20 * t);
+  if (!k.low) { const sz = Math.min(z + len - 0.75, l1 + 1.75); for (const s of [-1, 1]) { k.tube([x + s * 0.012, T + 0.012, sz], [x - s * 0.03, T + 0.012, sz + 0.17], 0.006, M.chrome, 4); k.tube([x + s * 0.012, T + 0.012, sz], [x + s * 0.03, T + 0.014, sz - 0.12], 0.009, BLACK, 5); } for (const [a, b] of [[0.3, 0.1], [-0.32, -0.02], [0.42, -0.2]]) k.cyl(x + a, T, sz + b, 0.04, 0.035, tint(M.steel, '#4a4c4a'), 10); flat(x - 0.2, T + 0.004, sz - 0.2, [[-0.03, -0.02], [0.03, -0.02], [0.03, 0.02], [-0.03, 0.02]], M.enamelWhite, 0.4); }
+  { const bz = z + len - 0.3; for (const s of [-1, 1]) k.tube([x + s * 0.7, T, bz], [x + s * 0.7, T + 0.42, bz], 0.014, STEEL, 5); k.tube([x - 0.72, T + 0.36, bz], [x + 0.72, T + 0.36, bz], 0.011, STEEL, 6); k.tube([x - 0.6, T + 0.36, bz], [x + 0.6, T + 0.36, bz], 0.12, CLOTH[t ? 0 : 1], k.low ? 8 : 16); for (const s of [-1, 1]) k.tube([x + s * 0.6, T + 0.36, bz], [x + s * 0.635, T + 0.36, bz], 0.045, tint(M.paper, '#9c7c4c'), 8);
+    k.surface(6, 4, (i, j) => [x - 0.58 + i * 0.193, T + 0.36 - j * 0.085 - (j === 4 ? 0.015 : 0), bz - 0.121 - j * 0.004 - Math.sin(i * 2.2 + j) * 0.006 * j - (j > 3 ? 0.12 : 0)], [x, 1.5, bz - 3], CLOTH[t ? 0 : 1]); }
+}
+
+/** The street hall of a loft building at work: beams on two iron columns, the directory and mailboxes, the week's goods waiting for
+ *  the freight car on trucks, racks and pallets, the starter's desk with his bell board, the scale, notices, a worn track to the car. */
+function hallDress(k: Kit, x0: number, X1: number, zl: number, door: number, ex: number, sx: number, H: number) {
+  const D0 = zl - WALL_T, bz = [WALL_T + D0 * 0.36, WALL_T + D0 * 0.7], cxs = [x0 + (X1 - x0) * 0.24, X1 - (X1 - x0) * 0.24], BEAM = tint(M.ceilingPlaster, '#b6ae98', { wear: 0.8 }), OAK = tint(M.wood, '#76552f', { wear: 0.8 });
+  for (const z of bz) { k.box(x0, H - 0.3, z - 0.15, X1, H, z + 0.15, BEAM, { occlude: false }); for (const x of cxs) { k.cyl(x, 0, z, 0.13, H - 0.3, PAINT, 14, { collide: true }); k.cyl(x, 0, z, 0.136, 1.3, PAINT_D, 14, { occlude: false, top: false }); k.cyl(x, 0, z, 0.19, 0.09, PAINT_D, 14, { occlude: false }); k.cyl(x, H - 0.52, z, 0.14, 0.22, PAINT, 14, { r1: 0.26, occlude: false }); for (const y of [0.35, 0.62]) k.cyl(x, y, z, 0.1385, 0.1, tint(M.paintGrey, '#b08a2e'), 14, { occlude: false, top: false }); } }   // hand-truck height: painted yellow, knocked about
+  // right wall: the directory in its glazed frame, a bank of mailboxes, the fire hose, a radiator by the door
+  const wx = X1, card = (y: number, z: number, w: number, h: number, art: string, text: string) => { k.artSlot('notice', wx - 0.02, y, z, w, h, -1, 0, undefined, undefined, art); k.art[k.art.length - 1].text = text; };
+  { const z = WALL_T + 1.5; k.box(wx - 0.05, 0.98, z - 0.5, wx, 2.12, z + 0.5, OAK, { occlude: false }); k.box(wx - 0.052, 1.03, z - 0.45, wx - 0.05, 2.07, z + 0.45, BLACK, { occlude: false }); k.artSlot('sign', wx - 0.056, 1.55, z, 0.86, 1.0, -1, 0, undefined, undefined, 'int.feld.directory'); k.art[k.art.length - 1].text = '3 REGAL BUTTON|5 M & S TRIM|7 KAY-LOU SPORT|9 FELD FROCKS|12 ACE PLEATING'; k.box(wx - 0.12, 2.16, z - 0.4, wx, 2.22, z + 0.4, STEEL, { occlude: false }); k.light(wx - 0.3, 2.05, z, P.TUNGSTEN, 0.7, 'bulb', undefined, undefined, true);
+    P.mailboxes(k, { x: wx - 0.02, z: z + 1.7, yaw: Math.PI / 2 }, 6, 3); P.radiator(k, { x: x0 + 1.4, z: WALL_T + 0.14, yaw: Math.PI }, 1.1); card(1.65, z + 2.95, 0.5, 0.62, 'int.feld.shop_board', 'FREIGHT CAR|8 TO 12  1 TO 5:30|NO PASSENGERS|WITH GOODS'); card(1.7, z + 3.65, 0.42, 0.32, 'int.feld.shop_board', 'SALESMEN|USE STAIR'); card(2.35, z + 3.6, 0.9, 0.3, 'int.feld.shop_board', 'NO LOITERING|IN HALLWAY'); }
+  k.box(wx - 0.16, 1.0, bz[1] - 0.32, wx, 1.75, bz[1] + 0.32, tint(M.paintRed, '#93281c'), { occlude: false }); k.box(wx - 0.165, 1.08, bz[1] - 0.24, wx - 0.16, 1.67, bz[1] + 0.24, tint(M.glass, '#3a3a36'), { occlude: false });
+  // the starter's desk by the car, his chair, the annunciator, a lamp, the time sheets
+  { const dx = Math.max(x0 + 0.75, ex - 2.6), dz = zl - 1.05; P.desk(k, { x: dx, z: dz, yaw: Math.PI }, 1.15, 0.6, OAK, false); shopChair(k, dx + 0.1, zl - 0.45, 0.2, tint(M.wood, '#6e4a2c'), { seed: 5, cushion: tint(M.fabricCamel, '#7a4a3a') });
+    k.box(dx - 0.42, 1.35, zl - 0.07, dx + 0.42, 2.0, zl, OAK, { occlude: false }); for (let q = 0; q < 12; q++) { const px = dx - 0.3 + (q % 4) * 0.2, py = 1.86 - Math.floor(q / 4) * 0.18; k.box(px - 0.06, py - 0.055, zl - 0.075, px + 0.06, py + 0.055, zl - 0.07, tint(M.paper, q === 8 ? '#d8a848' : '#ded4b8'), { occlude: false }); k.box(px - 0.012, py - 0.03, zl - 0.08, px + 0.012, py + 0.02, zl - 0.075, BLACK, { occlude: false }); }
+    k.cyl(dx - 0.4, 0.75, dz + 0.05, 0.07, 0.02, BLACK, 10); k.tube([dx - 0.4, 0.77, dz + 0.05], [dx - 0.36, 1.1, dz], 0.008, STEEL, 4); k.cyl(dx - 0.32, 1.06, dz - 0.03, 0.09, 0.08, tint(M.enamelGreen, '#2f5a40'), 10, { r1: 0.04 }); k.light(dx - 0.3, 1.02, dz - 0.05, P.TUNGSTEN, 0.7, 'shade', undefined, undefined, true); D.paperStacks(k, dx + 0.1, 0.75, dz, 3); k.box(dx + 0.36, 0.75, dz - 0.08, dx + 0.54, 0.85, dz + 0.1, BLACK, { occlude: false }); }
+  // left wall: goods for the car, in the order they came: bolts on a truck, cartons, dresses on racks, a skid of boxed trim, the scale
+  const lx = x0 + 0.05; D.cartonQueue(k, { x: lx, z: bz[1] + 0.9, yaw: -Math.PI / 2 }, Math.min(3.2, bz[1] - WALL_T - 2.0)); D.platformScale(k, { x: x0 + 0.75, z: WALL_T + 2.2, yaw: -Math.PI / 2 });
+  for (const [x, z, y] of [[x0 + 2.15, bz[1] + 1.5, 0.1], [x0 + 1.95, bz[0] + 0.7, 1.45], [X1 - 1.5, bz[1] - 1.2, Math.PI / 2 + 0.12]] as [number, number, number][]) if (Math.abs(x - door) > 1.35) racks(k, x - Math.cos(y) * 0.75, z + Math.sin(y) * 0.75, y, 1);
+  if (Math.abs(x0 + 2.3 - door) > 1.2) D.boltCart(k, { x: x0 + 2.2, z: bz[0] - 1.0, yaw: 1.35 }); D.pallet(k, X1 - 1.0, 0, bz[1] + 1.3, 0.08); D.handTruck(k, { x: X1 - 0.75, z: bz[0] + 1.9, yaw: Math.PI / 2 + 0.2 }); workBin(k, X1 - 0.75, bz[0] - 0.2, 0.2, CLOTH[0], 7); workBin(k, X1 - 1.3, bz[0] + 0.15, -0.3, CLOTH[2], 6);
+  // paper bags and wrapping on a roll, a broom, a sand bucket; the track the trucks have worn to the car
+  k.tube([x0 + 0.2, 1.15, WALL_T + 0.5], [x0 + 0.2, 1.15, WALL_T + 1.15], 0.13, tint(M.paper, '#a98c5e'), 12); for (const z of [WALL_T + 0.45, WALL_T + 1.2]) k.box(x0, 1.08, z - 0.015, x0 + 0.26, 1.22, z + 0.015, STEEL, { occlude: false });
+  wornLane(k, door, WALL_T + 0.2, ex, zl - 0.2, 0.7, 0);
+  grime(k, [x0 + 0.012, 0.95, WALL_T + 0.05], [0, 0, D0 - 0.1], [0, -0.95, 0], [1, 0, 0]); grime(k, [X1 - 0.012, 0.95, WALL_T + 0.05], [0, 0, D0 - 0.1], [0, -0.95, 0], [-1, 0, 0]); grime(k, [x0 + 0.8, 0.004, WALL_T + 0.05], [0, 0, D0 - 0.1], [-0.78, 0, 0], [0, 1, 0]); grime(k, [X1 - 0.8, 0.004, WALL_T + 0.05], [0, 0, D0 - 0.1], [0.78, 0, 0], [0, 1, 0]); void sx;
+}
 
 export function genFeldLoft(c: GenCtx) {
   const { k, unit: u } = c, L = towerLayout(u, c.b), x0 = PARTY, X1 = u.w - PARTY, zl = L.zs - 0.15, H0 = 3.6;
   // ---------------------------------------------------------------- street hall
   const hall = k.cell('feld_hall', [x0, 0, WALL_T, X1, H0, zl], 0);
   coreFacade(c, hall, { ...L, fh: H0 }, WALL, M.steel, STEEL, false);
-  coarse(k, 2.2, () => k.room(x0, WALL_T, X1, zl, 0, H0, { floor: M.concrete, wall: WALL, ceiling: tint(M.concrete, '#8a867c') }, {}, { skip: ['z0', 'z1'] }));
+  coarse(k, 2.2, () => k.room(x0, WALL_T, X1, zl, 0, H0, { floor: tint(M.concrete, '#8d8678', { wear: 0.8 }), wall: WALL, ceiling: tint(M.ceilingPlaster, '#c4bca6', { wear: 0.8 }) }, {}, { skip: ['z0', 'z1'], dado: DADO }));
   k.wall(L.x0, zl, x0, zl, 0, H0, WALL, 1);
   const ex = Math.max(x0 + 1.2, L.x0 - 1.6), f = Math.min(FLOOR, L.floors - 1);
   P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.6, 2.4, STEEL, true);
@@ -60,11 +159,10 @@ export function genFeldLoft(c: GenCtx) {
   const stairs = coarse(k, 2.2, () => stairTower(c, L, hall, [f], WALL));
   k.use(hall);
   k.at(0, () => {
-    racks(k, x0 + 0.9, zl - 1.0, 0, 1); D.cartonQueue(k, { x: x0 + 0.05, z: zl - 2.2, yaw: Math.PI / 2 }, 4.0); D.handTruck(k, { x: X1 - 1.0, z: WALL_T + 2.2, yaw: 0.2 }); D.boltCart(k, { x: x0 + 3.4, z: zl - 3.4, yaw: 0.15 }); D.pallet(k, X1 - 1.2, 0, WALL_T + 4.0, 0.08);
+    hallDress(k, x0, X1, zl, u.door.t, ex, L.x0, H0);
   });
-  k.box(X1 - 0.03, 1.0, WALL_T + 0.9, X1 - 0.01, 2.0, WALL_T + 1.7, M.black, { occlude: false }); k.artSlot('sign', X1 - 0.04, 1.5, WALL_T + 1.3, 0.74, 0.94, -1, 0, undefined, undefined, 'int.feld.directory'); k.art[k.art.length - 1].text = '3 REGAL BUTTON|5 M & S TRIM|7 KAY-LOU SPORT|9 FELD FROCKS|12 ACE PLEATING';
   D.ceilingPipes(k, x0, WALL_T, X1, zl, H0); D.litter(k, x0 + 0.4, WALL_T + 0.4, X1 - 0.4, zl - 0.4, 0, 16);
-  for (let z = WALL_T + 2; z < zl; z += 4) P.fluorescent(k, (x0 + X1) / 2, z, H0, 1.22, 2.6, 0);
+  for (let z = WALL_T + 1.8; z < zl - 0.6; z += 2.9) for (const x of [x0 + (X1 - x0) * 0.27, X1 - (X1 - x0) * 0.27]) P.fluorescent(k, x, z, H0 - 0.05, 1.22, 2.7, 0);
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'the loft building on W 37th St');
   // ---------------------------------------------------------------- the ninth floor
   const y0 = f * L.fh, H = L.fh - 0.25;
@@ -73,7 +171,7 @@ export function genFeldLoft(c: GenCtx) {
   const [wy0, wy1] = floorWindowY(c, f), sill = Math.max(y0 + 0.75, wy0), head = Math.min(y0 + H - 0.25, wy1);
   const wins = bayWindowSpans(c, a, X1), wo: Opening[] = wins.map(([s, e]) => ({ s0: s - a, s1: e - a, y0: sill, y1: head, depth: 0.3 }));
   k.box(a, y0 - 0.25, WALL_T, X1, y0, zl, M.concrete, { collide: true, faces: 0b000100 });
-  k.room(a, WALL_T, X1, zl, y0, y0 + H, { floor: tint(M.planksWorn, '#b39a76', { wear: 0.95 }), wall: WALL, ceiling: tint(M.tin, '#b9b09a', { wear: 0.9 }) }, { z0: wo }, { skip: ['z1'], dado: DADO });
+  k.room(a, WALL_T, X1, zl, y0, y0 + H, { floor: tint(M.planksWorn, '#6a5238', { wear: 0.95, p: 1.057 }), wall: WALL, ceiling: tint(M.tin, '#b9b09a', { wear: 0.9 }) }, { z0: wo }, { skip: ['z1'], dado: DADO });
   k.wall(L.x0, zl, a, zl, y0, y0 + H, WALL, 1, [], { collide: true });
   k.portalRect(stairs[f], loft, L.x0 + 0.2, zl, L.x0 + 1.1, zl, y0, y0 + 2.1);
   for (const [s, e] of wins) {
@@ -86,8 +184,7 @@ export function genFeldLoft(c: GenCtx) {
   k.at(y0, () => {
     // ---- the cutting tables: a lay of cloth under brown-paper markers, the straight knife, shears, chalk, weights
     for (const [t, x] of [cut0, cut1].entries()) {
-      const z = WALL_T + 1.1; P.cuttingTable(k, { x, z, yaw: -Math.PI / 2 }, cutL); D.cuttingTableTop(k, { x, z, yaw: -Math.PI / 2 }, cutL, 0.92);
-    void t; }
+      cutTable(k, x, WALL_T + 1.1, cutL, t); }
     for (let q = 0; q < 3; q++) D.scrapBin(k, a + 2.72, WALL_T + 2.2 + q * 2.4);
     D.scraps(k, a + 0.4, WALL_T + 0.8, a + 5.6, WALL_T + cutL + 1.4, 0, k.low ? 20 : 70);
     // the patterns: brown card on hooks down the left wall
@@ -102,9 +199,8 @@ export function genFeldLoft(c: GenCtx) {
       for (let q = 0; q < N; q++) for (const s of [-1, 1]) {
         const x = sx0 + 0.65 + q * 1.3, seed = row * 40 + q * 2 + (s > 0 ? 1 : 0), yaw = s > 0 ? 0 : Math.PI, zc = z + s * 1.0 + (h2(seed, 9) - 0.5) * 0.08, cy = yaw + (h2(seed, 8) - 0.5) * 0.3;
         station(k, x, z + s * 0.62, yaw, cl, seed);
-        P.chair(k, { x, z: zc, yaw: cy }, tint(M.wood, ['#6e4a2c', '#8a6a44', '#5c4636'][seed % 3])); if (h2(seed, 11) < 0.6) G.bb(k, { x, z: zc, yaw: cy }, -0.2, 0.49, -0.2, 0.2, 0.53, 0.18, tint(M.fabricCamel, ['#8a4a44', '#5a6a78', '#a08a5a', '#6a7a5a'][seed % 4]), 0.018);   // the operator's own cushion
-        if (h2(seed, 12) < 0.35) G.bb(k, { x, z: zc, yaw: cy }, -0.21, 0.55, 0.2, 0.21, 0.9, 0.245, tint(M.fabricCamel, ['#b8a07a', '#6a7a8a', '#8a5a6a'][seed % 3]), 0.015);   // a cardigan on the back
-        if (q < N - 1 && seed % 3 === 0) { const bx = x + 0.65, bz = z + s * 1.05; k.box(bx - 0.2, 0, bz - 0.25, bx + 0.2, 0.42, bz + 0.25, tint(M.paper, '#a88a5a'), { collide: 'cover' }); G.bb(k, { x: bx, z: bz, yaw: h2(seed, 13) }, -0.18, 0.4, -0.2, 0.16, 0.5, 0.2, cl, 0.04); }
+        shopChair(k, x, zc, cy, tint(M.wood, ['#6e4a2c', '#8a6a44', '#5c4636', '#7a7f70'][seed % 4]), { seed, cushion: h2(seed, 11) < 0.6 ? tint(M.fabricCamel, ['#8a4a44', '#5a6a78', '#a08a5a', '#6a7a5a'][seed % 4]) : undefined, coat: h2(seed, 12) < 0.35 ? tint(M.fabricCamel, ['#b8a07a', '#6a7a8a', '#8a5a6a'][seed % 3]) : undefined });
+        if (q < N - 1 && seed % 3 === 0) { const bx = x + 0.65, bz = z + s * 1.05; workBin(k, bx, bz, h2(seed, 13) * 0.5 - 0.25, cl, seed); }
       }
       D.scraps(k, sx0 - 0.3, z - 1.3, sx1 + 0.3, z + 1.3, 0, k.low ? 10 : 34);
     }
@@ -134,7 +230,7 @@ export function genFeldLoft(c: GenCtx) {
   for (let x = a + 5.2; x < X1 - 1; x += 3.6) P.pendant(k, x, zl - 1.6, y0 + H, 0.8, 1.7);
   D.ceilingPipes(k, a, WALL_T, X1, zl, y0 + H);
   const card = (x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, art: string, text: string) => { k.artSlot('notice', x, y0 + y, z, w, h, nx, nz, undefined, undefined, art); k.art[k.art.length - 1].text = text; };
-  card(X1 - 0.025, 2.05, zl - 1.45, 0.62, 0.3, -1, 0, 'int.feld.clock', 'PUNCH YOUR OWN CARD ONLY'); card(X1 - 0.025, 1.65, zl - 4.5, 0.5, 0.36, -1, 0, 'int.feld.smoke', 'NO SMOKING|NO FUMAR|EXIT AISLES CLEAR'); card(a + 9.9, 1.9, zl - 0.02, 0.6, 0.4, 0, -1, 'int.feld.union', 'UNION SHOP|MEETING THURS 5:30');
+  card(X1 - 0.025, 2.05, zl - 1.45, 0.62, 0.3, -1, 0, 'int.feld.shop_board', 'PUNCH YOUR|OWN CARD ONLY'); card(X1 - 0.025, 1.65, zl - 4.5, 0.5, 0.36, -1, 0, 'int.feld.shop_board', 'NO SMOKING|NO FUMAR|EXIT AISLES CLEAR'); card(a + 9.9, 1.9, zl - 0.02, 0.6, 0.4, 0, -1, 'int.feld.shop_board', 'UNION SHOP|MEETING THURS 5:30');
   for (const [z, at, up] of [[WALL_T + 0.01, WALL_T, 1], [zl - 0.01, zl, -1]] as [number, number, number][]) { void at; grime(k, [a + 0.05, y0 + 0.7, z], [W - 0.1 - (up < 0 ? X1 - L.x0 : 0), 0, 0], [0, -0.7, 0], [0, 0, up]); }
   for (const [x, n] of [[a + 0.012, 1], [X1 - 0.012, -1]]) { grime(k, [x, y0 + 0.8, WALL_T + 0.05], [0, 0, zl - WALL_T - 0.1], [0, -0.8, 0], [n, 0, 0]); grime(k, [x + n * 0.8, y0 + 0.004, WALL_T + 0.05], [0, 0, zl - WALL_T - 0.1], [-n * 0.78, 0, 0], [0, 1, 0]); }
   // ---------------------------------------------------------------- people (M4 o1, content/scene_staging.json) and the day shift

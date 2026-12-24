@@ -8,6 +8,7 @@ import { type Kit, type Opening, Rng } from '../kit/Kit';
 import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import type { UnitRec } from '../indexFormat';
+import { sliceUnit } from '../slice';
 import { KINDS, type InteriorKind } from '../catalog';
 import { facadeOpenings, groundCeiling, unitEra } from '../facade';
 import { shipLadder } from './vertical';
@@ -123,7 +124,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // facade inner wall, at z = WALL_T, visible from inside (side=1 for +x travel faces +z)
   k.wall(0, WALL_T, W, WALL_T, 0, H, wall, 1, ops.map((q) => ({ ...q, depth: 0 })));
   // reveals: through-wall jambs between z=0 and z=WALL_T (visible from the street and inside)
-  for (const q of ops) revealBox(k, q.s0, q.s1, q.y0, q.y1, frame, q.y0 > 0.01);
+  if (!sliceUnit(u)) for (const q of ops) revealBox(k, q.s0, q.s1, q.y0, q.y1, frame, q.y0 > 0.01);   // (exteriors' fronts bring their own reveals)
   // above-ceiling spandrel cap so you can't see into the wall from the street
   // glass + street portals
   const boarded = k.grade === 0 && k.wr.chance(0.55); // derelict storefronts: plywood over the display glass (DOCUMERICA street refs)
@@ -181,7 +182,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // (baseboards now come from room()'s architecture layer)
   let backCell: number | null = null, backDoorX: number | null = null;
   if (backDepth > 0) {
-    const bdx = r.chance(0.5) ? x0 + 0.5 : x1 - 1.4; backDoorX = bdx + 0.45;
+    const bdx = r.chance(0.5) || c.unit.roofAccess ? x0 + 0.5 : x1 - 1.4;   /* the roof stair has the right corner */ backDoorX = bdx + 0.45;
     const bop: Opening = { s0: x1 - (bdx + 0.9), s1: x1 - bdx, y0: 0, y1: 2.1, depth: 0.12 };
     // partition, visible both sides
     k.wall(x1, zb, x0, zb, 0, H, wall, 1, [bop]);
@@ -227,11 +228,26 @@ export function shopLights(c: GenCtx, s: ShopShell, o: { intensity?: number; kin
   }
 }
 
+/**
+ * A fitting `len` long along the back wall (from s.x0 + along) moved or cut so that it never stands across the back-room door;
+ * null when less than `min` is left. The shelves, coolers, benches and counters there covered one back door in five.
+ */
+export function backRun(s: ShopShell, along: number, len: number, min = 0.8): [number, number] | null {
+  if (s.backDoorX === null) return [along, len];
+  const a = s.backDoorX - 0.62 - s.x0, b = s.backDoorX + 0.62 - s.x0, W = s.x1 - s.x0;
+  if (along + len <= a || along >= b) return [along, len];
+  const left = a - 0.2, right = W - 0.2 - b, L = Math.min(len, Math.max(left, right)); if (L < min) return null;
+  return right >= left ? [b, L] : [Math.min(along, a - L), L];
+}
+/** How far short of the back wall a counter run along `side` stops, so its end doesn't close the back-room door. */
+export const backGap = (s: ShopShell, side: 'x0' | 'x1') => (s.backDoorX !== null && s.backDoorX > (s.x0 + s.x1) / 2 === (side === 'x1') ? 1.5 : 0);
+
 /** Fill a back room with storage clutter, a desk or a kitchen by kind. Returns nothing. */
 export function backRoom(c: GenCtx, s: ShopShell, style: 'storage' | 'kitchen' | 'office') {
   if (s.backCell === null) return;
   const { k, r } = c; k.use(s.backCell);
-  const b = k.cells[s.backCell].box; const x0 = b[0], x1 = b[3], z0 = b[2], z1 = b[5];
+  const b = k.cells[s.backCell].box; const x0 = b[0], z0 = b[2], z1 = b[5], X1 = b[3];
+  const x1 = c.unit.roofAccess && X1 - x0 > 3.9 ? X1 - 2.0 : X1;   // the ship's stair to the roof has the back right corner to itself (a stove stood on its foot)
   P.bareBulb(k, (x0 + x1) / 2, (z0 + z1) / 2, s.H, 1.4);
   if (style === 'kitchen') {
     P.counter(k, { x: x0 + 0.1, z: z1 - 0.7, yaw: 0 }, Math.min(3, x1 - x0 - 0.3), { top: M.steel, front: M.steel, h: 0.9, overhang: 0.02 });
@@ -249,9 +265,10 @@ export function backRoom(c: GenCtx, s: ShopShell, style: 'storage' | 'kitchen' |
   for (let x = x0 + 0.2; x < x1 - 0.6; x += r.range(0.5, 0.8)) {
     if (r.chance(0.35)) continue;
     let y = 0; const h = r.int(1, 4);
-    for (let q = 0; q < h; q++) { const hh = r.range(0.3, 0.45); k.box(x, y, z0 + 0.15, x + 0.48, y + hh, z0 + 0.6, tint(M.paper, r.pick(['#b8996a', '#a98a5a', '#c4a87a'])), { collide: q === 0 }); y += hh; }
+    const inDoor = s.backDoorX !== null && x + 0.48 > s.backDoorX - 0.8 && x < s.backDoorX + 0.8;   // never across the door it was carried through
+    for (let q = 0; q < h; q++) { const hh = r.range(0.3, 0.45); if (!inDoor) k.box(x, y, z0 + 0.15, x + 0.48, y + hh, z0 + 0.6, tint(M.paper, r.pick(['#b8996a', '#a98a5a', '#c4a87a'])), { collide: q === 0 }); y += hh; }
   }
-  k.marker('hide', (x0 + x1) / 2, 0, (z0 + z1) / 2, 'back room');
+  k.marker('hide', (x0 + X1) / 2, 0, (z0 + z1) / 2, 'back room');
   if (c.unit.roofAccess) shipLadder(c, s.backCell, s.H);
   k.use(s.cell);
 }
@@ -294,6 +311,10 @@ type R4 = [number, number, number, number];
  * Grow a rectangle [x0,z0,x1,z1] from `seed` inside the footprint, one 0.5 m strip at a time per side,
  * up to `max` extents, staying clear of `avoid` rects. With no footprint, the seed grows to `max`.
  */
+/** Calls fn for the (up to four) pieces of a floor left round a stairwell. One slab across the well is a lid nobody can climb through. */
+export function aroundWell(f: R4, w: R4, fn: (x0: number, z0: number, x1: number, z1: number) => void) {
+  for (const [a, b, p, q] of [[f[0], f[1], f[2], w[1]], [f[0], w[3], f[2], f[3]], [f[0], Math.max(f[1], w[1]), w[0], Math.min(f[3], w[3])], [w[2], Math.max(f[1], w[1]), f[2], Math.min(f[3], w[3])]]) if (p - a > 0.02 && q - b > 0.02) fn(a, b, p, q);
+}
 export function fitRect(ring: Float64Array | null, seed: R4, max: R4, avoid: R4[] = [], margin = 0.25): R4 {
   const r: R4 = [...seed];
   const ok = (x0: number, z0: number, x1: number, z1: number) => {

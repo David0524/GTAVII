@@ -186,7 +186,7 @@ export function dressTicker(k: Kit, b: Box) {
     k.box(tx - 0.55, 0.9, tz - 0.35, tx + 0.55, 0.92, tz + 0.35, tint(M.enamelWhite, '#f0f4f0', { e: 0.8 }), { occlude: false });
     for (let q = 0; q < 5; q++) k.box(tx - 0.45 + q * 0.18, 0.921, tz - 0.2, tx - 0.33 + q * 0.18, 0.923, tz + 0.15, tint(M.black, '#3a3020'), { occlude: false });   // negative strips
     k.light(tx, 1.1, tz, [0.9, 0.95, 1.0], 0.5, 'neon');
-    for (let q = 0; q < Math.min(4, Math.floor((W - 1) / 0.5)); q++) P.fileCabinet(k, { x: b[0] + 0.4 + q * 0.5, z: b[5] - 0.35, yaw: Math.PI });
+    for (let q = 0; q < Math.min(4, Math.floor((W - 1) / 0.5)); q++) P.fileCabinet(k, { x: b[0] + 1.85 + q * 0.5, z: b[5] - 0.35, yaw: Math.PI });   // clear of the back-room door
     D.litter(k, b[0] + 0.3, b[2] + 0.5, b[3] - 0.3, b[5] - 0.5, 0, 30);
   });
 }
@@ -259,8 +259,8 @@ export function dressBail(k: Kit, b: Box) {
     k.box(b[0] + W / 2 - 0.2, 1.05, gz - 0.27, b[0] + W / 2 + 0.2, 1.08, gz + 0.27, M.chrome, { occlude: false });
     for (let q = 0; q < lowN(k, 8); q++) { const x = b[0] + 0.012, z = b[2] + 1.2 + (q % 4) * 0.5, y = 1.3 + Math.floor(q / 4) * 0.45; k.box(x, y, z, x + 0.004, y + 0.38, z + 0.28, tint(M.paper, '#e8e0c4'), { occlude: false }); k.box(x + 0.004, y + 0.12, z + 0.06, x + 0.006, y + 0.3, z + 0.22, tint(M.paper, '#8a8478'), { occlude: false }); }
     k.artSlot('poster', b[0] + 0.02, 1.75, b[2] + 2.0, 1.8, 1.0, 1, 0);
-    P.bench(k, { x: b[3] - 0.35, z: b[2] + 1.4, yaw: Math.PI / 2 }, Math.min(2.6, gz - b[2] - 2.0), M.woodDark);
-    k.slot('waiting', b[3] - 0.4, 0.45, b[2] + 2.0, Math.PI / 2);
+    P.bench(k, { x: b[3] - 0.35, z: b[2] + 1.4, yaw: -Math.PI / 2 }, Math.min(2.6, gz - b[2] - 2.0), M.woodDark);
+    k.slot('waiting', b[3] - 0.4, 0, b[2] + 2.0, -Math.PI / 2, { pose: 'sit', seat: 0.47 });
     slips(k, b[0] + 0.4, b[2] + 1.0, b[3] - 0.4, gz - 0.4, 0, 25);
   });
 }

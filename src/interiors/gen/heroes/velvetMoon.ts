@@ -65,7 +65,7 @@ export function genVelvetMoon(c: GenCtx) {
   const ccx = x1 - 1.6, cz0 = WALL_T + 1.9, cz1 = WALL_T + 4.9;
   P.displayCase(k, { x: ccx, z: cz1, yaw: Math.PI / 2 }, cz1 - cz0, { goods: 'candy', d: 0.7 });
   P.fluorescent(k, ccx + 0.35, WALL_T + 3.4, H, 1.22, 1.8, Math.PI / 2);   // v3: the concession's own light
-  k.slot('staff_concession', x1 - 0.55, 0, WALL_T + 3.4, Math.PI / 2, { prio: 2 }); k.marker('shop', ccx - 0.5, 0, WALL_T + 3.4, 'concession', { yaw: Math.PI / 2, shop: 'shop.velvet_moon_concession' });
+  k.slot('staff_concession', x1 - 0.55, 0, WALL_T + 3.4, -Math.PI / 2, { prio: 2 }); k.marker('shop', ccx - 0.5, 0, WALL_T + 3.4, 'concession', { yaw: Math.PI / 2, shop: 'shop.velvet_moon_concession' });
   const SHEETS = ['int.velvet_moon_onesheet_hot_asphalt', 'int.velvet_moon_onesheet_brass_fist', 'int.velvet_moon_onesheet_blood_moon', 'int.velvet_moon_onesheet_switchyard'];
   for (let z = WALL_T + 2.4, q = 0; z < zl - 1.2; z += 1.4, q++) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, tint(M.bulb, '#fff0d4', { e: 0.9 }), { occlude: false }); k.light(x0 + 0.5, 1.9, z + 0.45, [1.0, 0.9, 0.72], 0.55, 'bulb'); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.8, 1.2, 1, 0, undefined, undefined, SHEETS[q % SHEETS.length]); }   // one-sheets 2:3
   FS.fsFilmCan(k, (x0 + x1) / 2 + 0.9, 0, WALL_T + 2.6);
@@ -114,8 +114,8 @@ export function genVelvetMoon(c: GenCtx) {
       k.artSlot('menu', x1 - 0.058, 2.325, (mz0 + mz1) / 2, mz1 - mz0 - 0.12, 0.55, -1, 0); }
     P.wallClock(k, x0 + 0.02, 2.6, WALL_T + 1.2, 1, 0);
     for (const rz of [WALL_T + 2.85, WALL_T + 5.65]) if (rz < zl - 2) P.radiator(k, { x: x0 + 0.12, z: rz, yaw: -Math.PI / 2 }, 0.8);
-    P.payphone(k, { x: x1 - 0.15, z: WALL_T + 1.0, yaw: Math.PI / 2 });
-    P.shelves(k, { x: x1 - 0.2, z: WALL_T + 3.4, yaw: Math.PI / 2 }, 2.8, { h: 1.7, d: 0.3, levels: 5, goods: 'boxes', fill: 0.95 });   // candy stock behind the counter
+    P.payphone(k, { x: x0 + 0.15, z: WALL_T + 1.55, yaw: -Math.PI / 2 });   // (it hung across the booth stair's door)
+    P.shelves(k, { x: x1 - 0.2, z: WALL_T + 4.6, yaw: Math.PI / 2 }, 2.8, { h: 1.7, d: 0.3, levels: 5, goods: 'boxes', fill: 0.95 });   // candy stock behind the counter
     for (let q = 0; q < 12; q++) k.box(ccx + 0.6 - (q % 3) * 0.13, 1.0, cz0 + 0.3 + Math.floor(q / 3) * 0.14, ccx + 0.7 - (q % 3) * 0.13, 1.18, WALL_T + 2.3 + Math.floor(q / 3) * 0.14, tint(M.paper, q % 2 ? '#e8d8b0' : '#c83a2a'), { occlude: false });   // popcorn boxes on the case
   });
 
@@ -129,7 +129,7 @@ export function genVelvetMoon(c: GenCtx) {
   const tessA = k.tess; if (k.low) k.tess = 2.2;   // Low: the big auditorium planes and the rake take a coarser baked-light grid (restored after the rows)
   k.room(ax0, az0, ax1, az1, yS, AH, { floor: CARPET, wall: tint(PAPER_RED, '#7a3428'), ceiling: tint(M.ceilingPlaster, '#8a7258') }, {}, { collide: true, skip: ['z0'] });
   if (ax0 < x0) k.wall(ax0, az0, x0, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
-  if (ax1 > x1) k.wall(x1, az0, ax1, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
+  if (ax1 > x1) { k.wall(x1, az0, ax1, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: false }); const sx = x1 + 1.62; if (ax1 > sx) k.collider({ c: [(sx + ax1) / 2, (yS + AH) / 2, az0 - 0.1], h: [(ax1 - sx) / 2, (AH - yS) / 2, 0.1], yaw: 0 }); }   // solid past the booth stair, which climbs through this line
   // raked rows: a cross aisle at lobby level, then rows stepping down toward the stage; two aisles split three banks
   const stageZ = az1 - 4.0, rows: number[] = [];
   const aisle = [[ax0 + (ax1 - ax0) * 0.3 - 0.6, ax0 + (ax1 - ax0) * 0.3 + 0.6], [ax0 + (ax1 - ax0) * 0.7 - 0.6, ax0 + (ax1 - ax0) * 0.7 + 0.6]] as [number, number][];
@@ -212,6 +212,9 @@ export function genVelvetMoon(c: GenCtx) {
     const xa = (aisle[0][0] + aisle[0][1]) / 2, xb = (aisle[1][0] + aisle[1][1]) / 2;
     const ua = `${u.id}:staff_usher:0`, ub = `${u.id}:staff_usher:1`;
     k.slot('staff_usher', xa, 0, az0 + 1.2, 0, { tag: 'torch', walk: [ub] }); k.slot('staff_usher', xb, 0, az0 + 1.2, 0, { tag: 'torch', walk: [ua] }); }
+  // standing room behind the last row, flat and clear of the ushers' beat: Lou Ferraro (alone in each piece's first scene)
+  // and Albertine Cho; empty unless a scene fills them
+  { const xm = (aisle[0][1] + aisle[1][0]) / 2; for (const [q, [n, dx, dz, yaw]] of ([['house_lou', -0.55, 1.05, 0.5], ['house_albertine', 0.45, 1.25, -0.6]] as [string, number, number, number][]).entries()) { void q; k.slot(n, xm + dx, 0, az0 + dz, yaw); } }
   const rowM = rows[Math.min(rows.length - 1, 12)] + 0.45;
   k.marker('bed', ax0 + (ax1 - ax0) * 0.15, 0, rowM, 'row M, aisle seat (the lost husband)');
   k.marker('hide', ax0 + 0.5, yS, stageZ - 1.0, 'beside the stage, in the dark');
@@ -225,10 +228,8 @@ export function genVelvetMoon(c: GenCtx) {
   k.room(stx0, WALL_T, stx1, az0 + 3.0, 0, by0 + 2.6, { floor: tint(M.planksWorn, '#4a3424'), wall: tint(M.plasterCream, '#8a7a5a'), ceiling: M.ceilingPlaster }, { x0: [{ s0: az0 + 3.0 - stairDoor.z1, s1: az0 + 3.0 - stairDoor.z0, y0: 0, y1: 2.05 }, { s0: 0.25, s1: 1.45, y0: by0, y1: by0 + 2.1 }] }, { collide: true });
   k.stair(stx1 - 0.05, WALL_T + 1.6, 0, 1, stx1 - stx0 - 0.1, 0, by0, tint(M.planksWorn, '#4a3424'), { run: 0.26, rail: 'right', railMat: M.steel });
   P.bareBulb(k, (stx0 + stx1) / 2, WALL_T + 4, by0 + 2.6, 0.8);
-  for (let q = 0; q < 3; q++) D.crate(k, stx0 + 0.45, q * 0.4, WALL_T + 0.45, 0.5);   // spare reel crates at the foot (a crate stands 0.4 m: stacked flush)
+  // (the foot of the stair stays clear: the reel crates, trash can and papers that stood here shut the door to the booth)
   D.fireBuckets(k, { x: stx1 - 0.1, z: WALL_T + 0.9, yaw: Math.PI / 2 }, 2);
-  P.trashCan(k, stx1 - 0.35, WALL_T + 0.3);
-  D.paperStacks(k, stx0 + 0.45, 1.2, WALL_T + 0.45, 2);
   // the booth: a long room over the lobby end of the auditorium at by0, ports onto the screen
   const bx0 = x0 + 1.0, bx1 = stx0, bzz0 = az0, bzz1 = az0 + 3.0;   // the booth ends at the stair's wall; the stair arrives at its top end
   const booth = k.cell('velvet_moon_projection_booth', [bx0, by0, bzz0, bx1, by0 + 2.6, bzz1], 0);
@@ -282,7 +283,7 @@ export function genVelvetMoon(c: GenCtx) {
   // seen from the house: the booth and the stair are boxes in the back corner; give them outward faces (auditorium-owned)
   { const pv = k.cur; k.use(aud);
     const SHELL = tint(PAPER_RED, '#3a1614');
-    k.box(stx0 - 0.06, 0, az0, stx1 + 0.06, by0 + 2.75, az0 + 3.06, SHELL, { collide: true });                     // stair enclosure
+    k.box(stx0 - 0.06, 0, az0, stx1 + 0.06, by0 + 2.75, az0 + 3.06, SHELL);   // stair enclosure (drawn only: the stair's own walls stop people; a solid block here filled the stair)
     k.box(bx0, by0 - 0.25, bzz0, bx1, by0, bzz1, SHELL, { collide: true });                                        // booth floor slab underside
     k.box(bx0, by0 + 2.6, bzz0, bx1, by0 + 2.75, bzz1, SHELL, { occlude: false });                                 // booth roof
     k.wall(bx0, bzz1 + 0.04, bx1, bzz1 + 0.04, by0 - 0.25, by0 + 2.75, SHELL, 1, [1.5, 3.5].map((o) => ({ s0: o, s1: o + 0.4, y0: by0 + 1.3, y1: by0 + 1.6 })), { collide: true });
