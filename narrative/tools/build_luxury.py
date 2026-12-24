@@ -23,7 +23,7 @@ GOODS = [
   "Engraving included: the shop asks what to write. Delphine's choice reads 'Rule one'."),
  ("lux.pinkie_ring", "Gold pinkie ring with an onyx stone", 240, "Eighth Avenue Loan Office (pawned, unredeemed)", "accessory",
   "Somebody else's ring. The pawnbroker tells you whose if you ask (a side tip). Perk: intimidation +1 in collections."),
- ("lux.cufflinks", "Enamel cufflinks, Kastorian blue", 120, "Kallis Fur Salon's jewellery case", "accessory",
+ ("lux.cufflinks", "Enamel cufflinks, Kastorian blue", 120, "Kallis Fur Salon's jewelry case", "accessory",
   "Nick only: Eleni notices them (a warm line in M30)."),
  ("lux.hifi", "Hi-fi console: turntable, receiver, two walnut speakers", 540, "Marlowe Import House (Broadway & W 30th)", "home",
   "Delivered by two men who argue about the stairs. Placed in your home; plays records (when radio returns, the home radio too). Perk: sleeping at home restores mood faster."),

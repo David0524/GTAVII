@@ -1,0 +1,444 @@
+{
+  "_note": "Built by narrative/tools/credits.py; edit there. `sections` has the shape of CREDITS in src/ui/data/credits.ts. `required` names the license that asks for the line: never shorten or drop those. `texts` lists the full license texts the screen must open. `closing` is the page after the last October visit, before the credits roll: one card at a time, the first line whose `if` holds.",
+  "closing": [
+    {
+      "who": "The Corwin",
+      "lines": [
+        {
+          "text": "Still housing. The council meets Thursdays in the lobby. The minutes run to nine pages, mostly about the elevator.",
+          "if": "flag.corwin_to_council"
+        },
+        {
+          "text": "Still open. The wiring was done by Thanksgiving. The hot water took longer.",
+          "if": "flag.corwin_kept"
+        },
+        {
+          "text": "Emptied that October. The new owners ran out of money at the fourth floor.",
+          "if": "flag.corwin_sold_on"
+        }
+      ]
+    },
+    {
+      "who": "Odessa Pruitt",
+      "lines": [
+        {
+          "text": "Moved nine blocks north with her chair. Within a year she was president of that building, too.",
+          "if": "flag.corwin_sold_on"
+        },
+        {
+          "text": "Kept her chair by the door. Raised no one's rent and everyone's standards."
+        }
+      ]
+    },
+    {
+      "who": "Teddy Arce",
+      "lines": [
+        {
+          "text": "Testified for eleven days. Was asked about the car on the first. Answered.",
+          "if": "flag.ledger_to_prosecutor"
+        },
+        {
+          "text": "Still works nights, at a desk. Bought a chair with arms.",
+          "if": "flag.ledger_to_press"
+        },
+        {
+          "text": "Took the stool, then the office, then the back seat. Nobody calls him Teddy now.",
+          "if": "flag.ledger_kept"
+        },
+        {
+          "text": "Drives nights. Knows every address in the ledger by heart. Has never written one down.",
+          "if": "flag.ledger_burned"
+        }
+      ]
+    },
+    {
+      "who": "Delphine Moore",
+      "lines": [
+        {
+          "text": "The shop did well enough to need a third chair. There is a photograph of twenty women by the register.",
+          "if": "flag.delphine_shop"
+        },
+        {
+          "text": "One pot, two ledgers. In four years they disagreed by six cents. They are still looking for it.",
+          "if": "flag.club_merged_kye"
+        },
+        {
+          "text": "The club still meets on Sundays. Nobody has been short since, or nobody has been asked."
+        }
+      ]
+    },
+    {
+      "who": "Nick Varelas",
+      "lines": [
+        {
+          "text": "Kept the firm. Does his own books now. The seven still sticks.",
+          "if": "flag.corwin_sold_on"
+        },
+        {
+          "text": "Sold fewer furs each year and slept better each night. Still visits the Corwin on Tuesdays. The cookies are improving."
+        }
+      ]
+    },
+    {
+      "who": "Howard Lisle",
+      "lines": [
+        {
+          "text": "Indicted that fall. Asked for one more postponement than the judge had.",
+          "if": "flag.ledger_to_prosecutor"
+        },
+        {
+          "text": "Was not indicted. Was not seated, either, in any restaurant where people read.",
+          "if": "flag.ledger_to_press"
+        },
+        {
+          "text": "Gave up his stool at the lunch counter. He says he prefers a table.",
+          "if": "flag.ledger_kept"
+        },
+        {
+          "text": "Still in practice.",
+          "if": "flag.ledger_burned"
+        }
+      ]
+    },
+    {
+      "who": "Lieutenant Wurtz",
+      "lines": [
+        {
+          "text": "Indicted. The boat was sold at auction. It leaked.",
+          "if": "flag.ledger_to_prosecutor"
+        },
+        {
+          "text": "His unit was disbanded. He tells people it was his idea.",
+          "if": "flag.ledger_to_press"
+        },
+        {
+          "text": "Kept his rank. Lost his afternoons.",
+          "if": "flag.ledger_kept"
+        },
+        {
+          "text": "Promoted in the spring.",
+          "if": "flag.ledger_burned"
+        }
+      ]
+    },
+    {
+      "who": "Carl Mayhew",
+      "lines": [
+        {
+          "text": "Lives in Florida. Has not learned to like fish. Calls collect.",
+          "if": "flag.teddy_spared_mayhew"
+        },
+        {
+          "text": "Told it all, twice. They had to send out for more tape. Went home to a quiet phone."
+        }
+      ]
+    },
+    {
+      "who": "Tina Mercado",
+      "lines": [
+        {
+          "text": "Cuts hair. The left side is even.",
+          "if": "flag.tina_stays"
+        },
+        {
+          "text": "Philadelphia. She sends a postcard every month, and never a return address. Then, one month, a return address."
+        }
+      ]
+    },
+    {
+      "who": "The Baeks",
+      "lines": [
+        {
+          "text": "Own the building. Have not raised their own rent.",
+          "if": "flag.baek_bought_building"
+        },
+        {
+          "text": "Still tenants. Still optimistic."
+        }
+      ]
+    },
+    {
+      "who": "Walter Hollis",
+      "lines": [
+        {
+          "text": "The reunion has met every October since. They leave him a chair."
+        }
+      ]
+    },
+    {
+      "who": "The ledger",
+      "lines": [
+        {
+          "text": "In a box, in a courthouse, in Manhattan. Exhibit nine.",
+          "if": "flag.ledger_to_prosecutor"
+        },
+        {
+          "text": "Out of print.",
+          "if": "flag.ledger_to_press"
+        },
+        {
+          "text": "In use.",
+          "if": "flag.ledger_kept"
+        },
+        {
+          "text": "Forty pages. For one night, the boiler ran beautifully.",
+          "if": "flag.ledger_burned"
+        }
+      ]
+    },
+    {
+      "who": "The Tenderloin",
+      "lines": [
+        {
+          "text": "Changed its name, its rents and its mind. If you stand at the point of the Flatiron at dusk, facing uptown, you can still pick out most of it."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "title": "Tenderloin '74",
+      "lines": [
+        {
+          "text": "A story of Manhattan's Tenderloin, summer 1974."
+        },
+        {
+          "text": "The people, businesses, brands, newspapers and car makes in this game are invented. The streets are real. They have been moved a little, and forgiven a lot."
+        }
+      ]
+    },
+    {
+      "title": "Map and city",
+      "lines": [
+        {
+          "role": "Streets, landmarks, subway entrances",
+          "text": "Map data © OpenStreetMap contributors, available under the Open Database License (ODbL 1.0).",
+          "href": "https://www.openstreetmap.org/copyright",
+          "required": "ODbL 1.0"
+        },
+        {
+          "role": "Buildings and shorelines",
+          "text": "Building Footprints, PLUTO and Borough Boundaries: City of New York, NYC Open Data. Changed for this game.",
+          "href": "https://opendata.cityofnewyork.us/"
+        },
+        {
+          "role": "New Jersey shore",
+          "text": "U.S. Census Bureau cartographic boundary files. Public domain."
+        },
+        {
+          "role": "Period photographs",
+          "text": "DOCUMERICA, U.S. Environmental Protection Agency, U.S. National Archives. Public domain. Used for reference.",
+          "href": "https://catalog.archives.gov/"
+        }
+      ]
+    },
+    {
+      "title": "Characters",
+      "lines": [
+        {
+          "role": "Faces, clothes and movement",
+          "text": "Microsoft Rocketbox. Copyright (c) 2020 Microsoft. MIT License.",
+          "href": "https://github.com/microsoft/Microsoft-Rocketbox",
+          "required": "MIT"
+        },
+        {
+          "role": "Faces and expressions",
+          "text": "ICT-FaceKit. Copyright (c) 2020 USC Institute for Creative Technologies. MIT License.",
+          "href": "https://github.com/ICT-VGL/ICT-FaceKit",
+          "required": "MIT"
+        },
+        {
+          "role": "Bodies, clothes and hair",
+          "text": "MakeHuman system and community assets. CC0, except the two works named below.",
+          "href": "http://www.makehumancommunity.org"
+        },
+        {
+          "text": "\"Winter coat\" by punkduck. CC BY 3.0. Modified: refitted and recolored.",
+          "href": "https://creativecommons.org/licenses/by/3.0/",
+          "required": "CC BY 3.0"
+        },
+        {
+          "text": "\"Elvs Male Shirt w/tie tucked1\" by Elvaerwyn, MakeHuman community asset 1799. CC BY. Modified: refitted, recolored and combined into the patrol uniform.",
+          "href": "https://creativecommons.org/licenses/by/4.0/",
+          "required": "CC BY"
+        },
+        {
+          "role": "Cloth",
+          "text": "Poly Haven fabric scans. CC0."
+        },
+        {
+          "text": "The authors of these works do not endorse this game.",
+          "required": "CC BY"
+        }
+      ]
+    },
+    {
+      "title": "Movement",
+      "lines": [
+        {
+          "role": "Captured walks",
+          "text": "The 100STYLE Dataset - Ian Mason. CC BY 4.0. Modified: retargeted and edited.",
+          "href": "https://creativecommons.org/licenses/by/4.0/",
+          "required": "CC BY 4.0"
+        },
+        {
+          "role": "Captured movement",
+          "text": "Open Motion Project by ACCAD/The Ohio State University. CC BY 3.0. Modified: retargeted and edited.",
+          "href": "https://creativecommons.org/licenses/by/3.0/",
+          "required": "CC BY 3.0"
+        },
+        {
+          "role": "Animation",
+          "text": "Quaternius Universal Animation Library. CC0.",
+          "href": "https://quaternius.com"
+        }
+      ]
+    },
+    {
+      "title": "Streets, rooms and cars",
+      "lines": [
+        {
+          "role": "Surfaces, skies, leaves and furniture",
+          "text": "ambientCG and Poly Haven. CC0.",
+          "href": "https://polyhaven.com"
+        }
+      ]
+    },
+    {
+      "title": "Sound",
+      "lines": [
+        {
+          "text": "Most of what you hear is made by code written for this game."
+        },
+        {
+          "role": "Engines, birds, dogs, rain and rooms",
+          "text": "Freesound recordings. CC0.",
+          "href": "https://freesound.org"
+        },
+        {
+          "role": "Voices",
+          "text": "Spoken by the Kokoro-82M speech model (Apache License 2.0) and eSpeak NG, from our own script. No real person's voice was copied."
+        }
+      ]
+    },
+    {
+      "title": "Type",
+      "lines": [
+        {
+          "text": "TeX Gyre Heros, Heros Cn, Schola and Cursor. Copyright 2006, 2009 B. Jackowski and J. M. Nowacki, on behalf of TeX users groups. GUST Font License. Shipped as subsets renamed T74.",
+          "required": "GUST Font License"
+        },
+        {
+          "text": "Libre Franklin. Copyright 2020 The Libre Franklin Project Authors. SIL Open Font License 1.1.",
+          "required": "OFL 1.1"
+        },
+        {
+          "text": "Patrick Hand. Copyright (c) 2010-2012 Patrick Wagesreiter. SIL Open Font License 1.1.",
+          "required": "OFL 1.1"
+        },
+        {
+          "text": "Caveat. Copyright 2014 The Caveat Project Authors. SIL Open Font License 1.1.",
+          "required": "OFL 1.1"
+        },
+        {
+          "text": "Cedarville Cursive. Copyright (c) 2010, Kimberly Geswein. SIL Open Font License 1.1.",
+          "required": "OFL 1.1"
+        },
+        {
+          "role": "Penn Station's sign",
+          "text": "Letter shapes from Liberation Sans Bold. SIL Open Font License 1.1.",
+          "required": "OFL 1.1"
+        }
+      ]
+    },
+    {
+      "title": "Software",
+      "lines": [
+        {
+          "text": "three.js. Copyright © 2010-2026 three.js authors. MIT License.",
+          "href": "https://threejs.org",
+          "required": "MIT"
+        },
+        {
+          "text": "Rapier physics by Dimforge. Apache License 2.0.",
+          "href": "https://rapier.rs",
+          "required": "Apache-2.0"
+        },
+        {
+          "text": "Basis Universal transcoder. Copyright Binomial LLC. Apache License 2.0.",
+          "required": "Apache-2.0"
+        },
+        {
+          "text": "meshoptimizer. MIT License. Earcut, by Mapbox. ISC License.",
+          "required": "MIT, ISC"
+        }
+      ]
+    },
+    {
+      "title": "With thanks",
+      "lines": [
+        {
+          "text": "To the people who measure, scan, record and draw things and then give them away."
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "name": "three",
+      "text": "the npm package's LICENSE"
+    },
+    {
+      "name": "@dimforge/rapier3d-compat",
+      "text": "the npm package's LICENSE"
+    },
+    {
+      "name": "earcut",
+      "text": "the npm package's LICENSE (runs in the game: src/world/meshBuilder.ts)"
+    },
+    {
+      "name": "meshoptimizer",
+      "text": "the npm package's LICENSE, or LICENSE.md in its repository (runs in the game: src/characters/crowd/)"
+    },
+    {
+      "name": "Basis Universal transcoder",
+      "text": "Apache License 2.0, full text"
+    },
+    {
+      "name": "TeX Gyre fonts",
+      "text": "public/fonts/GUST-FONT-LICENSE.txt"
+    },
+    {
+      "name": "Libre Franklin",
+      "text": "public/fonts/OFL-LibreFranklin.txt"
+    },
+    {
+      "name": "Patrick Hand",
+      "text": "public/fonts/OFL-PatrickHand.txt"
+    },
+    {
+      "name": "Caveat",
+      "text": "public/fonts/OFL-Caveat.txt"
+    },
+    {
+      "name": "Cedarville Cursive",
+      "text": "public/fonts/OFL-Cedarville.txt"
+    },
+    {
+      "name": "Liberation Sans",
+      "text": "SIL Open Font License 1.1 with Liberation's own copyright lines (not in the repository yet)"
+    },
+    {
+      "name": "Microsoft Rocketbox",
+      "text": "public/characters/rb/LICENSE-Rocketbox.md"
+    },
+    {
+      "name": "ICT-FaceKit",
+      "text": "public/characters/rb/LICENSE-ICT-FaceKit.md"
+    },
+    {
+      "name": "MakeHuman community works",
+      "text": "public/characters/rbg/CREDITS-MakeHuman.md"
+    }
+  ]
+}

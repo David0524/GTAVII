@@ -1,5 +1,9 @@
 # NARRATIVE_PROGRESS: Tenderloin '74 narrative team
 
+## Credits, closing page, proofread (24 Dec)
+- `content/credits.json` (built by `narrative/tools/credits.py`): the credits, the closing page and the list of license texts the screen must open. `narrative/CREDITS_AUDIT.md`: eleven items to settle, with owners. `credits.py --scan` lists any shipped folder on any fetched branch that no credit covers.
+- Proofread: US spelling now also checked in item, seller, window, sign and lesson-key fields; names and post-1974 words checked by hand-made lists, not by a test.
+
 Source of truth for the narrative team. Read it first at the start of every session and
 update it last. The brief is `NARRATIVE_BRIEF.md`, and engine status is in `PROGRESS.md`.
 
