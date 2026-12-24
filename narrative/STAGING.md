@@ -58,7 +58,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand |  |
 | M11 o7 | interior.arden_back_stairs † | marcus_teague: slot `back_stairs_a`, stand |  |
 | M12 o0 | loc.corwin_hotel | nobody |  |
-| M12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit | cut.m12_lunch_counter |
+| M12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit; counterwoman: behind the counter, stand | cut.m12_lunch_counter |
 | M12 o3b | interior.herald_lunch_counter | nobody |  |
 | M12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand |  |
 | M13 o2 | loc.poole_shine | earl_poole: at his stand under the street lamp, stand |  |
@@ -122,7 +122,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M25 o2 | interior.station_house_desk | pat_kearney: slot `staff_desk_sergeant`, sit |  |
 | M25 o4 | W 35th St & 8th Ave | carl_mayhew: driver's seat of his car, sit, faces the windshield | cut.m25_the_car |
 | M26 o1 | interior.corwin_lobby † | manny_soto: slot `staff_desk_clerk`, stand; inez_rivera: by the desk with laundry, stand |  |
-| M26 o7 | loc.corwin_hotel | odessa_pruitt: on the sidewalk in a robe, stand; gus_wilkie: on the sidewalk, stand; firefighter: at the hotel door, stand | voice only: delphine_moore |
+| M26 o7 | loc.corwin_hotel | odessa_pruitt: on the sidewalk in a robe, stand; gus_wilkie: on the sidewalk, stand; firefighter: at the hotel door, stand; bernard_ostrow: on the sidewalk barefoot with a typewriter, stand | voice only: delphine_moore |
 | M26 o9 | W 31st St & 5th Ave | vic_prentiss: beside a parked car, stand |  |
 | M27 o1 | interior.arden_lobby † | rita_haines: slot `bartender_rita`, stand; dennis_wurtz: slot `public_bar`, sit |  |
 | M27 o3 | interior.varelas_office † | dennis_wurtz: slot `cutter`, stand |  |

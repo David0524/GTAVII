@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_automat",
+  "context": "Two lunchers coming away from the little glass doors.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "fond",
+      "text": "Coins in, the door pops, and there's pie. I'm forty-one. I still look for the hand.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_lunch_crowd",
+      "emotion": "confiding",
+      "text": "I saw it once. Red nail polish. It waved.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

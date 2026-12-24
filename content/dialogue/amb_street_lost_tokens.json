@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_tokens",
+  "context": "Two riders at the top of the stairs.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.subway_rider",
+      "emotion": "practical",
+      "text": "I keep one in my shoe. Whatever happens to me, I'm getting home.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.subway_rider",
+      "emotion": "impressed",
+      "text": "What about the heel?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.subway_rider",
+      "emotion": "practical",
+      "text": "I limp in one direction.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

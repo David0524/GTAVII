@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_rooms",
+  "context": "Two hotel residents on the step.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "at ease",
+      "text": "Bed, sink, window. Twenty-eight a week. I've had wives who took up more room.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "dry",
+      "text": "I've had the window. You're not missing much of a wife.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

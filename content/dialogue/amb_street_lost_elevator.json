@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_elevator",
+  "context": "Two elevator men in uniform, off shift.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.doorman",
+      "emotion": "satisfied",
+      "text": "Every floor to the inch. No button does that. That's wrist.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.doorman",
+      "emotion": "dry",
+      "text": "I was an inch high on nine today. A woman thanked me for the exercise.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,789 @@
+{
+ "_note": "Built by narrative/tools/wonders.py; edit there. Small wonders on ordinary corners: never marked, rewarded or explained.",
+ "rules": [
+  "No marker, reward, lesson card, subtitle hint, map entry or statistic. Nothing in the interface ever admits they exist.",
+  "Nobody in one turns to the player, waits for the player or repeats it on request.",
+  "At most one within sight; at least 20 minutes of play between two. Several in a row make none of them a wonder.",
+  "Everyone is clearly an adult, 25 or over. No real person, song, team or broadcast.",
+  "If the player walks into one, it goes on around them or ends as it would in life: people step aside, look once, carry on.",
+  "It gives way to a mission, a chase, gunfire or a crowd running: then it does not start, and one under way breaks up.",
+  "Hours are the game's, which run thirty times as fast: 20 minutes on the clock are 40 seconds of play. They say when one may START; it then plays to its end at a natural speed, usually 15 to 60 seconds.",
+  "If a part can't be built well, leave the wonder out. Small and good beats large."
+ ],
+ "wonders": [
+  {
+   "id": "wonder.cracked_pot",
+   "n": 1,
+   "where": "W 28th St, 6th-7th Aves",
+   "hours": "05:00-06:00",
+   "weather": "dry",
+   "people": [
+    "florist, 50s"
+   ],
+   "see": "A florist sets a cracked pot, still in bloom, on the hotel step next door. By six it is gone.",
+   "hear": "clay on stone, once",
+   "everyDays": 6,
+   "basis": "invented",
+   "jobs": {
+    "sim": "place the pot at 05:00, remove it at 06:00",
+    "streets": "the pot"
+   }
+  },
+  {
+   "id": "wonder.steam_warm",
+   "n": 2,
+   "where": "7th Ave & W 32nd St",
+   "hours": "04:20-05:10",
+   "weather": "after rain",
+   "people": [
+    "street cleaner, 40s"
+   ],
+   "see": "One striped steam chimney. A street cleaner stands in the warm of it, broom under an arm, and leaves dry.",
+   "hear": "low steam roar, a drip",
+   "everyDays": 5,
+   "basis": "custom",
+   "jobs": {
+    "sim": "one person stands 90 s, then works on",
+    "weather": "thicker plume in cool wet air",
+    "audio": "steam up close"
+   },
+   "first": true
+  },
+  {
+   "id": "wonder.last_chair",
+   "n": 3,
+   "where": "8th Ave & W 34th St",
+   "hours": "05:20-05:40",
+   "weather": "any",
+   "people": [
+    "counterman, 50s",
+    "regular, 60s"
+   ],
+   "see": "Behind the glass chairs come down off tables one by one. The last is set for a man already waiting outside.",
+   "hear": "chair legs, eleven of them",
+   "everyDays": 5,
+   "basis": "invented",
+   "jobs": {
+    "interiors": "the room behind the glass",
+    "sim": "both people",
+    "audio": "muffled chairs"
+   }
+  },
+  {
+   "id": "wonder.eagle_pat",
+   "n": 4,
+   "where": "7th Ave & W 33rd St",
+   "hours": "05:50-06:20",
+   "weather": "any",
+   "people": [
+    "redcap, 50s"
+   ],
+   "see": "A redcap pats a stone eagle on the way in to work and doesn't look at it.",
+   "hear": null,
+   "everyDays": 3,
+   "basis": "documented",
+   "jobs": {
+    "exteriors": "the two eagles",
+    "movement": "a pat in stride",
+    "sim": "the same man every time"
+   }
+  },
+  {
+   "id": "wonder.paper_bundle",
+   "n": 5,
+   "where": "W 34th St & Broadway",
+   "hours": "04:50-05:10",
+   "weather": "any",
+   "people": [
+    "news dealer, 60s",
+    "truck helper, 30s"
+   ],
+   "see": "A bundle drops off a moving truck. The dealer cuts the string with a hook on a ring, one pull.",
+   "hear": "bundle on pavement, string snap",
+   "everyDays": 3,
+   "basis": "custom",
+   "jobs": {
+    "sim": "truck and dealer",
+    "streets": "tied bundle",
+    "audio": "both sounds"
+   }
+  },
+  {
+   "id": "wonder.rack_dance",
+   "n": 6,
+   "where": "W 37th St, 7th-8th Aves",
+   "hours": "07:10-08:30",
+   "weather": "dry",
+   "people": [
+    "two pushers, 30s and 40s"
+   ],
+   "see": "Two dress racks meet head-on. Both go left, both go right, and they turn round each other like a waltz.",
+   "hear": "casters, hangers",
+   "everyDays": 4,
+   "basis": "invented",
+   "jobs": {
+    "sim": "a scripted pass",
+    "movement": "pushing with a side step"
+   }
+  },
+  {
+   "id": "wonder.bakery_song",
+   "n": 7,
+   "where": "9th Ave & W 38th St",
+   "hours": "03:40-04:40",
+   "weather": "any",
+   "people": [
+    "baker, 40s"
+   ],
+   "see": "An open cellar hatch: light, flour, heat. The baker sings, badly, on the only cool step.",
+   "hear": "singing, wordless, flat on the high note",
+   "everyDays": 4,
+   "basis": "invented",
+   "jobs": {
+    "streets": "lit hatch",
+    "audio": "the voice",
+    "sim": "one seated man"
+   }
+  },
+  {
+   "id": "wonder.frayed_cuff",
+   "n": 8,
+   "where": "W 31st St, Broadway-6th Ave",
+   "hours": "07:25-07:45",
+   "weather": "dry",
+   "people": [
+    "hotel resident, 60s"
+   ],
+   "see": "A man in a perfect old suit turns up one frayed cuff on the step, and walks off like an ambassador.",
+   "hear": "good shoes",
+   "everyDays": 5,
+   "basis": "invented",
+   "jobs": {
+    "sim": "one person",
+    "movement": "the cuff"
+   }
+  },
+  {
+   "id": "wonder.falling_silk",
+   "n": 9,
+   "where": "W 38th St, 7th-8th Aves",
+   "hours": "09:50-10:40",
+   "weather": "dry, light wind",
+   "people": [
+    "two shippers, 40s"
+   ],
+   "see": "A bolt comes down on a rope from a fourth-floor window and opens on the way: ten yards of green over the traffic.",
+   "hear": "rope on a sill, cloth in wind, one whistle",
+   "everyDays": 8,
+   "basis": "invented",
+   "jobs": {
+    "exteriors": "the open window and rope",
+    "streets": "the cloth, one strip, well done",
+    "sim": "two men, cars that slow",
+    "audio": "cloth"
+   },
+   "first": true
+  },
+  {
+   "id": "wonder.grinder",
+   "n": 10,
+   "where": "W 38th St & 8th Ave",
+   "hours": "10:50-11:30",
+   "weather": "dry",
+   "people": [
+    "grinder, 60s",
+    "three cutters, 40s-50s"
+   ],
+   "see": "A knife grinder's truck. Cutters come down with shears wrapped in cloth and stand about like men at a barber's.",
+   "hear": "one hand bell, far off first; then the wheel",
+   "everyDays": 7,
+   "basis": "documented, not for 1974",
+   "jobs": {
+    "audio": "bell and wheel",
+    "vehicles": "a small old panel truck with a wheel at the back",
+    "sim": "a queue of three"
+   },
+   "first": true,
+   "soundFirst": true
+  },
+  {
+   "id": "wonder.button_scale",
+   "n": 11,
+   "where": "W 38th St & 6th Ave",
+   "hours": "09:30-17:00",
+   "weather": "any",
+   "people": [],
+   "see": "Heard before the shop is seen.",
+   "hear": "buttons poured from a drawer into a tin scale: a long bright rattle",
+   "everyDays": 2,
+   "basis": "invented",
+   "jobs": {
+    "audio": "one emitter at a trimmings shop door"
+   }
+  },
+  {
+   "id": "wonder.windup_birds",
+   "n": 12,
+   "where": "Broadway & W 27th St",
+   "hours": "10:40-11:20",
+   "weather": "dry",
+   "people": [
+    "importer, 50s"
+   ],
+   "see": "Twenty wind-up birds on the sidewalk. They all walk off in different directions, and so does he.",
+   "hear": "twenty small clockworks, not together",
+   "everyDays": 7,
+   "basis": "invented",
+   "jobs": {
+    "streets": "the birds",
+    "sim": "one man picking up",
+    "audio": "clockwork"
+   }
+  },
+  {
+   "id": "wonder.sewing_hum",
+   "n": 13,
+   "where": "W 35th St, 7th-8th Aves",
+   "hours": "08:00-17:00",
+   "weather": "any",
+   "people": [],
+   "see": "Stand still and the sidewalk hums. At noon it stops all at once.",
+   "hear": "sewing machines through a cellar grate; silence at 12:00, back at 12:45",
+   "everyDays": 1,
+   "basis": "invented",
+   "jobs": {
+    "audio": "one emitter with a noon stop"
+   }
+  },
+  {
+   "id": "wonder.mail_chute",
+   "n": 14,
+   "where": "5th Ave & W 36th St",
+   "hours": "11:50-12:20",
+   "weather": "any",
+   "people": [],
+   "see": "In the lobby a letter drops past behind glass, from very high up.",
+   "hear": "paper in brass",
+   "everyDays": 3,
+   "basis": "custom",
+   "jobs": {
+    "interiors": "chute and letter in Lisle's building",
+    "audio": "the flutter"
+   }
+  },
+  {
+   "id": "wonder.ice_bucket",
+   "n": 15,
+   "where": "W 40th St, 7th-8th Aves",
+   "hours": "12:20-13:00",
+   "weather": "dry, hot",
+   "people": [
+    "three office workers, 25-40"
+   ],
+   "see": "Lunch on a loading dock, shoes off, six feet in one bucket of ice, one pickle going round.",
+   "hear": "ice, laughing",
+   "everyDays": 5,
+   "basis": "invented",
+   "jobs": {
+    "sim": "three seated",
+    "streets": "bucket",
+    "movement": "seated, feet in"
+   }
+  },
+  {
+   "id": "wonder.bronze_smiths",
+   "n": 16,
+   "where": "W 34th St & Broadway",
+   "hours": "on the hour, 08:00-22:00",
+   "weather": "any",
+   "people": [
+    "passerby, 60s"
+   ],
+   "see": "The two bronze smiths swing at the bell. Nobody looks but one man, who checks his watch and is pleased.",
+   "hear": "one deep bell, the hour's count",
+   "everyDays": 1,
+   "basis": "documented, not confirmed for 1974",
+   "jobs": {
+    "exteriors": "the figures' swing",
+    "audio": "the bell",
+    "sim": "one man at noon or six only"
+   },
+   "first": true,
+   "soundFirst": true
+  },
+  {
+   "id": "wonder.window_socks",
+   "n": 17,
+   "where": "5th Ave & W 38th St",
+   "hours": "12:40-13:40",
+   "weather": "any",
+   "people": [
+    "window dresser, 30s",
+    "three passersby"
+   ],
+   "see": "A dresser in socks inside the glass steps back to look. Outside they point: left, left, too far.",
+   "hear": "knocking on glass",
+   "everyDays": 6,
+   "basis": "custom",
+   "jobs": {
+    "exteriors": "a lit window with floor space",
+    "sim": "four people",
+    "movement": "pointing"
+   }
+  },
+  {
+   "id": "wonder.white_fox",
+   "n": 18,
+   "where": "W 30th St, 7th-8th Aves",
+   "hours": "13:40-14:30",
+   "weather": "dry, hot",
+   "people": [
+    "furrier, 50s",
+    "passerby, 30s"
+   ],
+   "see": "A furrier shakes out one white fox in the doorway. A passerby holds out an arm; it lies there a second.",
+   "hear": null,
+   "everyDays": 7,
+   "basis": "invented",
+   "jobs": {
+    "sim": "two people",
+    "movement": "the handing over",
+    "streets": "the fox"
+   }
+  },
+  {
+   "id": "wonder.four_eggs",
+   "n": 19,
+   "where": "7th Ave & W 29th St",
+   "hours": "14:50-15:20",
+   "weather": "any",
+   "people": [
+    "grillman, 40s"
+   ],
+   "see": "An empty counter. The grillman cracks two eggs in each hand, for nobody, and looks at them.",
+   "hear": "four cracks",
+   "everyDays": 5,
+   "basis": "invented",
+   "jobs": {
+    "interiors": "the counter seen from the street",
+    "movement": "two hands"
+   }
+  },
+  {
+   "id": "wonder.pay_phone",
+   "n": 20,
+   "where": "any corner with a pay phone",
+   "hours": "15:00-23:00",
+   "weather": "any",
+   "people": [
+    "passerby, 30s-60s"
+   ],
+   "see": "A pay phone rings. A stranger answers, listens, looks up the block, says a word, hangs up and goes.",
+   "hear": "the ring, eight times; the line",
+   "everyDays": 4,
+   "basis": "invented",
+   "jobs": {
+    "sim": "one passerby, only if the player isn't at the phone",
+    "audio": "ring and line, two or three voices"
+   },
+   "lines": [
+    "Hello? … No. … No, he's not here. … No. He just left."
+   ],
+   "first": true
+  },
+  {
+   "id": "wonder.hydrant_cook",
+   "n": 21,
+   "where": "W 36th St, 8th-9th Aves",
+   "hours": "16:00-18:30",
+   "weather": "dry, hot",
+   "people": [
+    "cook in whites, 40s",
+    "two neighbors"
+   ],
+   "see": "An open hydrant. The cook walks through it slowly, apron and all, and goes back to work.",
+   "hear": "water on asphalt, one shout",
+   "everyDays": 5,
+   "basis": "custom",
+   "jobs": {
+    "streets": "hydrant and wet street",
+    "weather": "water",
+    "sim": "three people",
+    "audio": "water",
+    "movement": "a slow walk, face up"
+   },
+   "first": true
+  },
+  {
+   "id": "wonder.awning_laugh",
+   "n": 22,
+   "where": "any awning",
+   "hours": "first 5 min of a storm",
+   "weather": "storm",
+   "people": [
+    "up to eight, mixed"
+   ],
+   "see": "Strangers under an awning, silent; then one laughs, and it goes down the line.",
+   "hear": "rain on canvas; one laugh, then the rest",
+   "everyDays": 3,
+   "basis": "invented",
+   "jobs": {
+    "sim": "people shelter",
+    "audio": "the laugh passing left to right"
+   }
+  },
+  {
+   "id": "wonder.dry_cat",
+   "n": 23,
+   "where": "W 24th St, 7th-8th Aves",
+   "hours": "09:00-21:00",
+   "weather": "rain just over",
+   "people": [],
+   "see": "A car leaves a dry rectangle on a wet street. A cat comes and sits down in it.",
+   "hear": null,
+   "everyDays": 5,
+   "basis": "invented",
+   "jobs": {
+    "weather": "the dry patch",
+    "streets": "the cat, only if it can be good",
+    "sim": "the car leaves"
+   }
+  },
+  {
+   "id": "wonder.tomatoes",
+   "n": 24,
+   "where": "W 36th St & 9th Ave",
+   "hours": "17:30-18:30",
+   "weather": "dry",
+   "people": [
+    "neighbor, 50s",
+    "man below, 60s"
+   ],
+   "see": "Tomatoes in coffee cans on a fire escape. The water runs through; the man below holds out his cup, then his hat.",
+   "hear": "drips on iron",
+   "everyDays": 4,
+   "basis": "invented",
+   "jobs": {
+    "exteriors": "cans, two landings",
+    "sim": "two people",
+    "audio": "drips"
+   },
+   "late": "From 1974-08-20 the tomatoes are red; the man below has one in his hat."
+  },
+  {
+   "id": "wonder.dominoes",
+   "n": 25,
+   "where": "9th Ave & W 39th St",
+   "hours": "15:30-19:30",
+   "weather": "dry",
+   "people": [
+    "four players, six advisers, 30s-70s"
+   ],
+   "see": "Dominoes on a crate. Four play, six know better.",
+   "hear": "the slap of a tile, heard across the avenue",
+   "everyDays": 2,
+   "basis": "custom",
+   "jobs": {
+    "audio": "the slap",
+    "streets": "crate and tiles",
+    "sim": "ten people",
+    "movement": "the slap"
+   }
+  },
+  {
+   "id": "wonder.dying_fans",
+   "n": 26,
+   "where": "the brownout blocks",
+   "hours": "at the moment power fails",
+   "weather": "any",
+   "people": [],
+   "see": "Shop fans wind down one after another along the street.",
+   "hear": "each fan on its own falling note, then the street without them",
+   "everyDays": 1,
+   "basis": "invented",
+   "jobs": {
+    "audio": "a chain of eight emitters set off by set_power"
+   },
+   "first": true,
+   "soundFirst": true
+  },
+  {
+   "id": "wonder.ice_forehead",
+   "n": 27,
+   "where": "W 37th St & 9th Ave",
+   "hours": "13:00-16:00",
+   "weather": "hot",
+   "people": [
+    "driver, 40s"
+   ],
+   "see": "A driver leans his forehead on a block of ice for as long as it takes a light to change.",
+   "hear": null,
+   "everyDays": 5,
+   "basis": "invented",
+   "jobs": {
+    "sim": "one man",
+    "streets": "ice block",
+    "movement": "the lean"
+   }
+  },
+  {
+   "id": "wonder.fountain_dog",
+   "n": 28,
+   "where": "Madison Square, the fountain",
+   "hours": "17:40-18:20",
+   "weather": "hot",
+   "people": [
+    "dog",
+    "its owner, 40s"
+   ],
+   "see": "The dog is in the fountain. The owner, in office shoes, is thinking about it.",
+   "hear": "one splash, a name called without hope",
+   "everyDays": 5,
+   "basis": "invented",
+   "jobs": {
+    "sim": "owner",
+    "streets": "the dog, only if it can be good",
+    "audio": "splash"
+   }
+  },
+  {
+   "id": "wonder.gold_street",
+   "n": 29,
+   "where": "every numbered street, seen looking west",
+   "hours": "20:05-20:26",
+   "weather": "clear",
+   "dates": [
+    "1974-07-11",
+    "1974-07-15"
+   ],
+   "people": [
+    "passersby"
+   ],
+   "see": "The sun goes down exactly at the end of the street and the block turns gold. A cab stops at a green light.",
+   "hear": "the avenue goes a little quiet",
+   "everyDays": 1,
+   "basis": "computed for 1974",
+   "jobs": {
+    "weather": "a clear west on these evenings",
+    "exteriors": "nothing standing in the gap",
+    "sim": "a few people stop, one cab waits",
+    "audio": "3 dB off the traffic"
+   },
+   "first": true
+  },
+  {
+   "id": "wonder.kitchen_lights",
+   "n": 30,
+   "where": "W 26th St, 8th-9th Aves",
+   "hours": "18:50-20:00",
+   "weather": "any",
+   "people": [],
+   "see": "Kitchen windows light up one at a time; in each a different hand reaches for the same kind of string.",
+   "hear": null,
+   "everyDays": 2,
+   "basis": "invented",
+   "jobs": {
+    "exteriors": "windows lit in turn, a hand in the nearest two"
+   }
+  },
+  {
+   "id": "wonder.pigeon_pole",
+   "n": 31,
+   "where": "9th Ave & W 29th St",
+   "hours": "18:15-19:00",
+   "weather": "dry",
+   "people": [
+    "flyer, 60s",
+    "four neighbors"
+   ],
+   "see": "Pigeons turn together over a man with a long pole. In one doorway every head tips the same way.",
+   "hear": "wings, a whistle",
+   "everyDays": 3,
+   "basis": "documented, not for this avenue",
+   "jobs": {
+    "exteriors": "roof and pole",
+    "streets": "the flock",
+    "sim": "the doorway",
+    "audio": "wings"
+   }
+  },
+  {
+   "id": "wonder.sax_window",
+   "n": 32,
+   "where": "Broadway & W 28th St",
+   "hours": "20:00-20:40",
+   "weather": "dry",
+   "people": [],
+   "see": "A lit third-floor window.",
+   "hear": "a sax: eight bars, invented, wrong in the same place every time",
+   "everyDays": 2,
+   "basis": "invented",
+   "jobs": {
+    "audio": "the eight bars, wrong and right",
+    "exteriors": "one lit window"
+   },
+   "late": "From 1974-08-28 the eight bars are right. Once. After that evening the window is dark.",
+   "first": true,
+   "soundFirst": true
+  },
+  {
+   "id": "wonder.one_earpiece",
+   "n": 33,
+   "where": "W 31st St, Broadway-6th Ave",
+   "hours": "20:20-21:40",
+   "weather": "dry",
+   "people": [
+    "two residents, 70s"
+   ],
+   "see": "Two old men, one pocket radio, one earpiece, heads together. One groans a moment before the other.",
+   "hear": "nothing but the groans",
+   "everyDays": 3,
+   "basis": "invented",
+   "jobs": {
+    "sim": "two seated",
+    "movement": "heads together",
+    "audio": "two groans"
+   }
+  },
+  {
+   "id": "wonder.feathers",
+   "n": 34,
+   "where": "W 43rd St & 8th Ave",
+   "hours": "19:35-19:50",
+   "weather": "dry",
+   "people": [
+    "six dancers, 25-45"
+   ],
+   "see": "Six in full feathers at a stage door, coats over them, arguing about rent.",
+   "hear": "the lines, a bell, the door",
+   "everyDays": 6,
+   "basis": "invented",
+   "jobs": {
+    "sim": "six people",
+    "audio": "three voices"
+   },
+   "lines": [
+    "Three hundred and ten, and the tub's in the kitchen.",
+    "Is it a nice tub?",
+    "It's a nice kitchen."
+   ]
+  },
+  {
+   "id": "wonder.last_bulb",
+   "n": 35,
+   "where": "W 42nd St, 7th-8th Aves",
+   "hours": "20:15-20:45",
+   "weather": "any",
+   "people": [
+    "usher, 40s"
+   ],
+   "see": "A marquee lights row by row. One bulb stays dark; the usher taps the frame with a broom, and it lights.",
+   "hear": "relays; one tap",
+   "everyDays": 4,
+   "basis": "invented",
+   "jobs": {
+    "exteriors": "rows and one bulb",
+    "sim": "the usher",
+    "audio": "relays"
+   }
+  },
+  {
+   "id": "wonder.tower_quarters",
+   "n": 36,
+   "where": "Madison Square, a bench",
+   "hours": "every quarter hour, 21:00-02:00",
+   "weather": "clear",
+   "people": [
+    "bench regular, 60s"
+   ],
+   "see": "The insurance tower plays its few notes over an empty park, and the lantern on top flashes the time. A man counts along with one finger.",
+   "hear": "four bells, a few notes; the hour after",
+   "everyDays": 1,
+   "basis": "documented, not confirmed for 1974",
+   "jobs": {
+    "audio": "four bells, notes of our own",
+    "exteriors": "the lantern: from the quarter on, one flash a second (1 to 4), on the hour a pause of 1.5 s and the hour, one every 1.3 s",
+    "sim": "one seated man",
+    "movement": "one finger"
+   },
+   "first": true,
+   "soundFirst": true
+  },
+  {
+   "id": "wonder.one_page",
+   "n": 37,
+   "where": "5th Ave & W 41st St",
+   "hours": "22:50-23:20",
+   "weather": "dry",
+   "people": [
+    "office cleaner, 50s"
+   ],
+   "see": "On the library steps, shoes beside her, a cleaner reads one page of a thick book, marks it, and goes for the bus.",
+   "hear": "a page",
+   "everyDays": 3,
+   "basis": "invented",
+   "jobs": {
+    "sim": "one seated person, then she leaves",
+    "movement": "marking the page"
+   }
+  },
+  {
+   "id": "wonder.thermos",
+   "n": 38,
+   "where": "7th Ave & W 32nd St",
+   "hours": "01:00-02:30",
+   "weather": "any",
+   "people": [
+    "two cabbies, 40s and 60s"
+   ],
+   "see": "Two cabs nose to tail, driver to driver, sharing a thermos across the open windows.",
+   "hear": "cups, low talk without words",
+   "everyDays": 3,
+   "basis": "invented",
+   "jobs": {
+    "sim": "two cabs parked opposite ways",
+    "movement": "passing a cup"
+   }
+  },
+  {
+   "id": "wonder.platform_dance",
+   "n": 39,
+   "where": "34th St station, 6th Ave, platform",
+   "hours": "23:40-00:40",
+   "weather": "any",
+   "people": [
+    "two strangers, 30s-50s"
+   ],
+   "see": "Two people who have just met dance to somebody else's radio until the train comes. They take different trains.",
+   "hear": "a small radio, music of our own; the train over it",
+   "everyDays": 9,
+   "basis": "invented",
+   "jobs": {
+    "movement": "a plain, slightly shy social dance",
+    "sim": "two people, two trains",
+    "audio": "radio and train"
+   }
+  },
+  {
+   "id": "wonder.dress_form",
+   "n": 40,
+   "where": "W 39th St, 7th-8th Aves",
+   "hours": "01:40-02:40",
+   "weather": "any",
+   "people": [
+    "tailor, 60s"
+   ],
+   "see": "One loft window lit. A tailor dances with a dress form, stops, takes in the waist, and dances on.",
+   "hear": "very faint radio, a foot on a board",
+   "everyDays": 4,
+   "basis": "invented",
+   "jobs": {
+    "movement": "a slow turn holding a form, the stop, the pin",
+    "exteriors": "one lit loft, second floor, seen from across",
+    "audio": "faint"
+   },
+   "late": "On 1974-09-01 the dress is finished: it hangs in the lit window, and nobody dances.",
+   "first": true
+  }
+ ]
+}

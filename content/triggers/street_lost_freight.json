@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_lost_freight",
+  "volume": {
+    "at": "W 30th St & 9th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "16:00",
+      "20:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_lost_freight",
+      "at": "W 30th St & 9th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

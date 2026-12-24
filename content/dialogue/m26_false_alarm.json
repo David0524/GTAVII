@@ -21,6 +21,18 @@
       "text": "Everybody out. Slowly. Mr. Ostrow, your teeth are in your pocket."
     },
     {
+      "id": "l2b",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "dignified",
+      "text": "And my typewriter in my arms, Mrs. Pruitt. The shoes I can replace."
+    },
+    {
+      "id": "l2c",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Nobody took money. A hot plate. A birdcage. One good suit on a hanger."
+    },
+    {
       "id": "l3",
       "speaker": "char.gus_wilkie",
       "emotion": "panicked",
