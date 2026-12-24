@@ -38,7 +38,7 @@ export function genCorwin(c: GenCtx) {
   const L = towerLayout(u, c.b);
   const x0 = PARTY, x1 = u.w - PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('corwin_lobby', [x0, 0, WALL_T, x1, H, zl], 0);
-  k.fillOf(lobby, 0.1); const artStart = k.art.length;   // photoreal pass (ref NARA 552647): dim between the pools, the desk lamp and the bowls carry the room
+  k.fillOf(lobby, 0.1, 3).lampDayOf(lobby, 0.75); const artStart = k.art.length;   // photoreal pass (ref NARA 552647): dim between the pools, the desk lamp and the bowls carry the room
   coreFacade(c, lobby, { ...L, fh: H }, LOBBY_WALL, tint(M.chrome, '#8a7a5a'), M.woodDark, true);
   k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.hexWhite, '#c9bfa6'), wall: LOBBY_WALL, ceiling: tint(M.tin, '#a0957d', { wear: 1.6 }), wallZ1: LOBBY_WALL }, {}, { skip: ['z0', 'z1'] });
   // back wall left of the stair tower (the tower draws its own front)
@@ -173,14 +173,13 @@ export function genCorwin(c: GenCtx) {
   k.marker('register', cx + 0.3, 1.1, cz1 - 0.6, 'cash drawer');
   k.marker('payphone', cx + 0.2, 1.1, cz0 + 0.6, 'desk phone');
   // floor: terrazzo border with a patterned carpet field, worn through on the traffic line
-  k.box(x0 + 0.5, 0.004, WALL_T + 0.6, cx - 0.6, 0.012, zl - 0.5, tint(M.carpetRed, '#6a3a2c', { wear: 0.5 }), { occlude: false });
-  // threadbare path through the pattern: same carpet, faded toward the backing, worn hardest at the door and the desk
-  k.box(u.door.t - 0.55, 0.0125, WALL_T + 0.6, u.door.t + 0.55, 0.0135, zl - 0.5, tint(M.carpetRed, '#9a7a62', { wear: 1 }), { occlude: false });
-  k.box(u.door.t + 0.55, 0.0125, cz0 + 0.6, cx - 0.6, 0.0135, cz1 - 0.6, tint(M.carpetRed, '#8a6a54', { wear: 1 }), { occlude: false });
+  // one surface: the path from the door to the elevators is worn into the pattern (carpet variant 2: u = 0 on the path)
+  k.quad([x0 + 0.5, 0.006, WALL_T + 0.6], [cx - x0 - 1.1, 0, 0], [0, 0, zl - WALL_T - 1.1], [0, 1, 0], { ...tint(M.carpetRed, '#6a3a2c', { wear: 0.5 }), p: 2.5 } as Mat, { uv0: [x0 + 0.5 - u.door.t, 0] });
+  wornLane(k, u.door.t + 0.2, (cz0 + cz1) / 2, cx - 0.5, (cz0 + cz1) / 2, 1.3, 0.0062);
   // the border: two courses of black mosaic, one along the wall, one along the carpet; the carpet's bound edge, trodden dark, with dirt in the joint
   if (!k.low) { const BLK = tint(M.hexWhite, '#2e2a26', { wear: 0.8 }), BIND = tint(M.carpetRed, '#3a1d16', { wear: 0.9 }), X0 = x0 + 0.5, X1 = cx - 0.6, Z0 = WALL_T + 0.6, Z1 = zl - 0.5, up: [number, number, number] = [0, 1, 0], strip = (ax: number, az: number, bx: number, bz: number, y: number, m: Mat) => k.quad([ax, y, az], [bx - ax, 0, 0], [0, 0, bz - az], up, m);
     for (const [ax, az, bx, bz] of [[x0 + 0.1, Z0 - 0.3, x0 + 0.17, Z1 + 0.3], [cx - 0.3, Z0 - 0.3, cx - 0.23, Z1 + 0.3], [x0 + 0.17, Z1 + 0.23, cx - 0.3, Z1 + 0.3], [X0 - 0.11, Z0, X0 - 0.06, Z1], [X1 + 0.06, Z0, X1 + 0.11, Z1]]) strip(ax, az, bx, bz, 0.0016, BLK);
-    for (const [ax, bx] of [[X0 - 0.004, X0 + 0.035], [X1 - 0.035, X1 + 0.004]]) strip(ax, Z0, bx, Z1, 0.0142, BIND); for (const [az, bz] of [[Z0 - 0.004, Z0 + 0.035], [Z1 - 0.035, Z1 + 0.004]]) strip(X0, az, X1, bz, 0.0142, BIND);
+    for (const [ax, bx] of [[X0 - 0.004, X0 + 0.035], [X1 - 0.035, X1 + 0.004]]) strip(ax, Z0, bx, Z1, 0.0075, BIND); for (const [az, bz] of [[Z0 - 0.004, Z0 + 0.035], [Z1 - 0.035, Z1 + 0.004]]) strip(X0, az, X1, bz, 0.0075, BIND);
     wornLane(k, X1 + 0.12, WALL_T + 0.8, X1 + 0.12, zl - 0.7, 0.34, 0.0026); wornLane(k, X0 - 0.1, WALL_T + 1.2, X0 - 0.1, zl - 1.0, 0.24, 0.0026); }
   // skirting and a dado rail all round the lobby (period plasterwork; the reference's wall bands)
   for (const [ax, az, bx, bz, nx, nz] of [[x0, WALL_T, x0, zl, 1, 0], [x0, zl, L.x0 - 0.15, zl, 0, -1], [cx - 0.15, zl, cx - 0.15, WALL_T, -1, 0]] as number[][]) {
@@ -648,7 +647,7 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
   { const up: [number, number, number] = [0, 1, 0], za = z0 + 0.8, zb = z0 + 0.25 + bedL - 0.06, pitch = k.low ? 0.16 : 0.08;
     for (let x = x0 + 0.13; x < x0 + 0.98; x += pitch) { k.quad([x, y0 + 0.5605, za], [0.014, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#fbf2dc'), { tess: 0.6 }); k.quad([x + pitch / 2, y0 + 0.5603, za], [0.01, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#b8ab8c'), { tess: 0.6 }); }
     k.quad([x0 + 0.4, y0 + 0.6515, z0 + 0.36], [0.3, 0, 0], [0, 0, 0.22], up, tint(M.enamelWhite, '#a89c80'), { tess: 99 }); }
-  k.lampDayOf(k.cur, 0.06, { tint: [0.55, 0.78, 1.5], amb: 0.038 }).fillOf(k.cur, 0.55, 7);   // morning: a cool, flat airshaft daylight (oversight: ~60-70% of the night's brightness, no pool)   // his lamps are off by day (the airshaft light only); at night the fringed lamp is the key and the rest falls dark   // the sheet turned back over the army blanket, a pillow
+  k.lampDayOf(k.cur, 0.06, { tint: [0.97, 1, 1.05] }).fillOf(k.cur, 0.55, 7);   // morning: a cool, flat airshaft daylight (oversight: ~60-70% of the night's brightness, no pool)   // his lamps are off by day (the airshaft light only); at night the fringed lamp is the key and the rest falls dark   // the sheet turned back over the army blanket, a pillow
   // army footlocker as a table, with the nightstick inside (act 1)
   const fx = x0 + 1.6, fz = z1 - 0.9;
   k.box(fx - 0.45, y0, fz - 0.25, fx + 0.45, y0 + 0.42, fz + 0.25, tint(M.paintDarkGreen, '#3a4a32'), { collide: 'cover' });

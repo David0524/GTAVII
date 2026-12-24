@@ -3,6 +3,7 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { isTraced, windowLight } from './daylight';
 import { HERO_CHILDREN } from '../heroChildren';
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -54,9 +55,6 @@ interface Live {
   requestedAt: number; readyAt: number;
 }
 
-/** daylight through a window or a street door, neutral, against lamps at 1: outdoors by day is many times brighter than any bulb; what the eye takes
- *  back when it goes in is counted in. It has to reach the wall across a hotel lobby (oversight, 24 Dec) */
-const DAYLIGHT = 6;
 /** 9.5 near card page kill switch: ?intNear=0 */
 const NEAR_ON = typeof location === 'undefined' || new URLSearchParams(location.search).get('intNear') !== '0';
 
@@ -564,6 +562,15 @@ export class Interiors {
       group.add(obj);
       return { out: d, obj, open: 0, target: 0, collider: null, locked: d.locked };
     });
+    // a corridor's closed doors draw as one mesh; a door on the move draws by itself (updateShutDoors)
+    { const floors = new Map<number, LiveDoor[]>(); for (const d of doors) { const f = Math.round(d.out.hinge[1] * 2); floors.set(f, [...(floors.get(f) ?? []), d]); }
+      const shut: ShutDoors[] = [];
+      for (const list of floors.values()) { if (list.length < 3) continue;
+        const parts = list.map((d) => { d.obj.updateMatrix(); return ((d.obj.children[0] as THREE.Mesh).geometry as THREE.BufferGeometry).clone().applyMatrix4(d.obj.matrix); }), g = mergeGeometries(parts); if (!g) continue;
+        const all = (g.index!.array as Uint32Array).slice(), ranges: [number, number][] = []; let at = 0; for (const p of parts) { ranges.push([at, p.index!.count]); at += p.index!.count; }
+        g.computeBoundingSphere(); g.computeBoundingBox(); const me = tagLm(new THREE.Mesh(g, mat)) as THREE.Mesh; me.name = 'doors_shut'; me.userData.interior = look; me.matrixAutoUpdate = false; group.add(me);
+        shut.push({ mesh: me, doors: list, all, ranges, moving: '' }); }
+      group.userData.shutDoors = shut; }
     if (this.opts.propModels && built.models?.length) {
       const meshes = cells.map((c) => c.opaque), lp = this.opts.lightProps;
       // the volume of a variant cell is its parent's (variants are lit as the parent)
@@ -732,8 +739,7 @@ export class Interiors {
     setDayLights(L.group.userData.dayLights, day);
     L.look.day = day; L.look.lampPower = lamp; L.look.flicker = pw === 'dim' ? 1 : 0;
     // window light: daylight (warm, low-key per STYLE_GUIDE) or night street light (sodium)
-    { const nk = pw === 'off' ? 0.35 : 1, a = 1 - day;   // no Color objects per interior per frame (perf churn)
-      L.look.window.setRGB(0.2 * nk * a + DAYLIGHT * day, 0.25 * nk * a + DAYLIGHT * day, 0.26 * nk * a + DAYLIGHT * 1.02 * day); }
+    windowLight(L.look.window, day, L.look.traced ??= isTraced(L.built.cells), pw === 'off' ? 0.35 : 1);
     L.look.ambient = 0.004 + day * 0.02;
     // direct sun for the window sun patches (kit/sun.ts): the game date and clock, into this interior's frame
     { const sp = sunPosition(worldClock.date, m), w = compassToWorld(sp.azimuth, sp.elevation, this.tmpSun).transformDirection(L.inv);
@@ -821,7 +827,10 @@ export class Interiors {
       }
       for (const o of L.group.children) if (o.userData.when) o.visible = this.variantOn(o.userData.when as VariantWhen);   // dated cards
       const anyVis = visible.size > 0;
-      for (const d of L.doors) { d.obj.visible = anyVis; if (anyVis) draws += d.obj.children.length; }
+      const roomOf = (i: number) => L.built.cells[i]?.variant?.of ?? i;   // a door built in a story variant belongs to the room it stands in
+      const doorSeen = (d: LiveDoor) => d.out.street || d.out.cellA < 0 || d.out.cellB < 0 || visible.has(roomOf(d.out.cellA)) || visible.has(roomOf(d.out.cellB));
+      for (const d of L.doors) { d.obj.visible = anyVis && doorSeen(d); d.obj.children[0].visible = true; if (d.obj.visible) draws += d.obj.children.length; }
+      for (const s of (L.group.userData.shutDoors as ShutDoors[] | undefined) ?? []) draws -= updateShutDoors(s);
     }
     this.exteriorHidden = anyInsideHidesExterior;
     this.stats.visibleCells = vis; this.stats.drawCalls = draws;
@@ -889,6 +898,16 @@ function geom(m: MeshArrays, uv2 = false) {
   g.setIndex(new THREE.BufferAttribute(m.index, 1));
   g.computeBoundingSphere(); g.computeBoundingBox();
   return g;
+}
+/** The closed doors of one floor in one mesh: `all` = every door's triangles, `ranges` = each door's share of them */
+interface ShutDoors { mesh: THREE.Mesh; doors: LiveDoor[]; all: Uint32Array | Uint16Array; ranges: [number, number][]; /** which doors were left out last time */ moving: string }
+/** Doors standing shut leave their own mesh hidden and draw in the floor's mesh; returns how many draws that saves. */
+function updateShutDoors(s: ShutDoors): number {
+  let saved = 0, moving = ''; for (const d of s.doors) { if (d.open > 0) { moving += `${s.doors.indexOf(d)},`; continue; } if (d.obj.visible) saved++; d.obj.children[0].visible = false; }
+  if (moving !== s.moving) { s.moving = moving; const ix = s.mesh.geometry.index!; let n = 0;
+    s.doors.forEach((d, i) => { if (d.open > 0) return; const [a, c] = s.ranges[i]; (ix.array as Uint32Array).set(s.all.subarray(a, a + c), n); n += c; });
+    ix.needsUpdate = true; s.mesh.geometry.setDrawRange(0, n); }
+  s.mesh.visible = saved > 0; return Math.max(0, saved - 1);
 }
 /** Door meshes carry glazing tagged pat.x = -1: split into solid + glass. */
 function splitDoor(m: MeshArrays): [MeshArrays, MeshArrays | null] {
