@@ -249,7 +249,7 @@ function shop(a: number, b: number, i: number, first: boolean, last: boolean, le
   // the band: black granite between aluminium mouldings
   paint(GRANITE, 1.1); K.box('roofkit', a, b, SH, BD, 0, OUT + 0.02, ['back', ...(first ? [] : ['left']), ...(last ? [] : ['right'])], 1, 0.8);
   if (L < 2) { paint(METAL, 1); for (const y of [SH + 0.02, BD - 0.26, BD - 0.12]) K.box('rail', a, b, y, y + 0.07, OUT, OUT + 0.07, ['back', 'left', 'right']); }
-  if (L < 2 && (lettered || i % 2 === 0)) { paint(sale ? [0.75, 0.06, 0.04] : [0.62, 0.6, 0.54], 1); const size = 0.42, room = b - a - 0.6, want = name.length * 0.72 * size; letters(K, 'roofkit', name, mid, SH + 0.24, OUT + 0.03, Math.min(size, (size * room) / want), 0.03, 2, 0.16); }
+  if (L < 2 && (lettered || i % 2 === 0)) { paint(sale ? [0.75, 0.06, 0.04] : [0.62, 0.6, 0.54], 1); const size = 0.42, room = b - a - 0.6, want = name.length * 0.95 * size; letters(K, 'roofkit', name, mid, SH + 0.24, OUT + 0.03, Math.min(size, (size * room) / want), 0.03, 2, 0.16); }
   if (open) { K.rgb = [0.75 + seed * 0.4, hw - 0.1, 0]; K.uvMap = (s, _y, d) => [s - mid, d - OUT]; T.pavePool(K, a - 1.8, b + 1.8, OUT + 0.02, 4.1); K.rgb = null; K.uvMap = null; }
   K.f = f0;
 }
