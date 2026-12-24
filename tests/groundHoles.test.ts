@@ -32,3 +32,13 @@ test('nothing lies over any opening inside a building', () => {
 test('the floor inside the station door, the pavement before it and the 7th Ave sidewalk stay', () => {
   assert.equal(over(-291.5, -924.9), 1); assert.ok(over(-291.5, -921.5)! >= 1); const s = below.cutouts.find((c) => c.kind === 'subway_stair')!; assert.ok(over(s.poly.reduce((a, q) => a + q[0], 0) / 4, s.poly.reduce((a, q) => a + q[1], 0) / 4)! >= 1);
 });
+import { cutSheet, indoorHoles } from '../src/world/groundSink';
+test('the dark base under the city is open there too, whole elsewhere, and keeps its heights', () => {
+  const H = (x: number, z: number) => 3 + x * 0.01 - z * 0.02, P: number[] = [], I: number[] = [], n = 40, x0 = -1000, z0 = -1700, st = 40; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) P.push(x0 + i * st, H(x0 + i * st, z0 + j * st), z0 + j * st);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; I.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
+  const holes = indoorHoles(below as never), c = cutSheet(P, I, holes), ar = (p: ArrayLike<number>, ix: ArrayLike<number>) => { let s = 0; for (let t = 0; t < ix.length; t += 3) { const [a, b, d] = [ix[t] * 3, ix[t + 1] * 3, ix[t + 2] * 3]; const q = ((p[b] - p[a]) * (p[d + 2] - p[a + 2]) - (p[d] - p[a]) * (p[b + 2] - p[a + 2])) / 2; assert.ok(q < 1e-3, 'faces up as before'); s -= q; } return s; };
+  const at = (x: number, z: number) => { let k = 0; for (let t = 0; t < c.index.length; t += 3) { const [a, b, d] = [c.index[t] * 3, c.index[t + 1] * 3, c.index[t + 2] * 3], p = c.position, s = (u: number, v: number) => (p[v] - p[u]) * (z - p[u + 2]) - (p[v + 2] - p[u + 2]) * (x - p[u]), q = [s(a, b), s(b, d), s(d, a)]; if (q.every((v) => v > 1e-3) || q.every((v) => v < -1e-3)) k++; } return k; };
+  assert.equal(at(-291.5, -929), 0, 'open over the station stairs'); assert.equal(at(-291.5, -921), 1); assert.equal(at(-507, -1003), 1);
+  const lost = ar(P, I) - ar(c.position, c.index); assert.ok(lost > 100 && lost < 12000, `${lost.toFixed(0)} m2 cut out`);
+  for (let k = 0; k < c.position.length; k += 3) assert.ok(Math.abs(c.position[k + 1] - H(c.position[k], c.position[k + 2])) < 0.01);
+});
