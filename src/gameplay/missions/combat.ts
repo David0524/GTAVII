@@ -28,7 +28,7 @@ export interface CombatObjective {
 }
 export type FightLevel = 'easy' | 'normal' | 'hard';
 /** M2's two movers knocked a man out in under six seconds; the first act leaves openings, the last does not. No level: as anybody fights in the street. */
-export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number; /** seconds the rest of them wait after one has swung: they take turns */ turn: number }> = { easy: { pause: [1.8, 2.9], damage: 0.45, turn: 1.4 }, normal: { pause: [0.8, 1.5], damage: 0.65, turn: 0.9 }, hard: { pause: [0.2, 0.6], damage: 0.8, turn: 0.6 } };
+export const FIGHT: Record<FightLevel, { pause: [number, number]; damage: number; /** seconds the rest of them wait after one has swung: they take turns */ turn: number; /** his gun: what a hit does to the player, the seconds from seeing him to the first shot, and between two shots over the gun's own */ gun: { damage: number; first: [number, number]; every: number } }> = { easy: { pause: [1.8, 2.9], damage: 0.45, turn: 1.4, gun: { damage: 0.35, first: [1.6, 2.6], every: 0.9 } }, normal: { pause: [0.8, 1.5], damage: 0.65, turn: 0.9, gun: { damage: 0.45, first: [1.2, 2.0], every: 0.6 } }, hard: { pause: [0.2, 0.6], damage: 0.8, turn: 0.6, gun: { damage: 0.55, first: [0.9, 1.6], every: 0.4 } } };
 export interface Archetype { faction: Faction; gun: string | null; melee: string; hp: number; ammo?: number }
 
 /** What narrative's archetypes fight with, until narrative's archetype data carries it (asked 2026-12-02). */

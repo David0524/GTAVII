@@ -356,3 +356,11 @@ test('men with marked places start there (M2\'s movers by the armchair); on top 
   assert.deepEqual(at([[4, 0, 6], [5.5, 0, 6]]), [[4, 6], [5.5, 6]]);
   for (const bad of [[[0.5, 0, 0], [5.5, 0, 6]], [[4, 9, 6], [5.5, 9, 6]], [[4, 0, 6]]] as [number, number, number][][]) { const q = at(bad); assert.equal(q.length, 2); assert.notDeepEqual(q[1], [5.5, 6]); }
 });
+
+test("a gunman of the story takes a moment to aim and his shots are softened by the mission's level; one of the street's does not wait", () => {
+  const run = (level: string | undefined) => { const r = rig(); let first = 0, worst = 0; r.g.on('shot', () => { first ||= r.g.now; }); r.g.on('hit', (e: any) => { if (e.target === 'player') worst = Math.max(worst, e.damage); });
+    r.g.beginCombatObjective({ id: 'x', mode: 'firefight', targets: [{ archetype: 'npc.plainclothes', count: 1 }], ...(level ? { level } : {}) } as never, [0, 0, 0]); const t0 = r.g.now; r.step(8); return { first: first - t0, worst }; };
+  const hard = run('hard'), easy = run('easy'), street = run(undefined);
+  assert.ok(hard.first >= 0.9 && easy.first >= 1.6, `first shots after ${hard.first} and ${easy.first} s`); assert.ok(street.first > 0 && street.first < 0.9, `${street.first}`);
+  assert.ok(hard.worst > 0 && hard.worst < street.worst, `${hard.worst} < ${street.worst}`);
+});

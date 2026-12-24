@@ -56,7 +56,7 @@ export interface Agent {
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
   /** the story's level for his fight (missions/combat.ts FIGHT), and seconds until he may swing again */
-  level?: FightLevel; swingIn?: number;
+  level?: FightLevel; swingIn?: number; /** a story's gunman: till his next shot (s) */ shotIn?: number;
   /** where he was, up to 2 s ago, while running away */
   fleeBox?: { t: number; x: number; z: number };
   /** seconds since he gave up */
@@ -340,7 +340,10 @@ export class CombatAI extends Emitter<AiEvents> {
         { const mf = ctx.melee.fighters.get(a.id); if (mf && (mf.state === 'stagger' || mf.state === 'down' || mf.state === 'grappled')) { a.firing = false; break; } }
         const eyeOk = a.state === 'suppress' || this.los(ctx, a.pos, EYE, aimAt);
         if (!eyeOk) break;
+        // in a fight of the story one man at 5 m had fired in 0.4 s and killed in 2: he takes a moment to aim, as the level says, and between his shots
+        if (a.level) { const g = FIGHT[a.level].gun; a.shotIn = (a.shotIn ?? g.first[0] + this.rng.next() * (g.first[1] - g.first[0])) - dt; if (a.shotIn > 0) { a.firing = false; a.track = Math.min(3, a.track + dt); break; } }
         if (a.gun.canFire) {
+          if (a.level) a.shotIn = a.gun.def.interval + FIGHT[a.level].gun.every * (0.7 + this.rng.next() * 0.6);
           a.track = Math.min(3, a.track + dt * 4);
           const dir = this.aimWithError(a, aimAt, tgt, a.state === 'suppress');
           const origin: V3 = [a.pos[0], a.pos[1] + 1.45, a.pos[2]];

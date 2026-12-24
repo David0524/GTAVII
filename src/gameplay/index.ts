@@ -2753,7 +2753,8 @@ export class Gameplay {
     for (const h of r.actorHits) {
       const target = this.actors.get(h.actorId);
       if (byPlayer && this.player) learn(this.inv.ensure(this.player.lead).skills, h.region === 'head' ? 'headshot' : 'shotHit');
-      const res = this.applyDamage(h.actorId, { amount: h.damage, region: h.region, source: r.shooter, type: 'bullet', power: r.shot.power });
+      const lv = h.actorId === this.player?.id ? this.ai.agents.get(r.shooter)?.level : undefined; // the story's level softens a gun as it does a fist
+      const res = this.applyDamage(h.actorId, { amount: h.damage * (lv ? FIGHT[lv].gun.damage : 1), region: h.region, source: r.shooter, type: 'bullet', power: r.shot.power });
       if (h.actorId === this.player?.id) this.lastThreatAt = this.time;
       this.emit('hit', { target: h.actorId, region: h.region, damage: res?.dealt ?? 0, downed: !!res?.downed, point: h.point, shooter: r.shooter, from: shooter?.pos() ?? null, killed: res?.killed, through: h.through,
         // for characters' hit(region, {from: dir, heavy}): the bullet's direction of travel; heavy = a big calibre or a close shotgun
