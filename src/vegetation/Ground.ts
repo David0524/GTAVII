@@ -9,6 +9,7 @@
  * Park vs street tree: the pipeline makes park trees 15 m and taller and street trees 7-11 m (tools/pipeline/build.ts).
  */
 import * as THREE from 'three/webgpu';
+import { isStreetTree, type Pit } from './streetPlan';
 import { perPass, setCounts, type ViewSet } from './view';
 import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute, dot, cameraPosition, abs, sin, max, cos, floor, step, mx_cell_noise_float } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -17,14 +18,13 @@ import { applyLampLight } from '../render/lampLight';
 
 const DECALCLIP = typeof location !== 'undefined' && location.search.includes('novegdecalclip') ? 0 : 1; // ?novegdecalclip: unclipped (A/B)
 const RINGS = typeof location !== 'undefined' && location.search.includes('novegrings') ? 0 : 1; // ?novegrings: no dirt ring / roots
-export const isStreetTree = (h: number) => h < 13;
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 
 export class TreeGround {
   readonly root = new THREE.Group();
   private wear: THREE.InstancedMesh | null = null;
   private mask: THREE.DataTexture | null = null; private maskData: Uint8Array | null = null; private maskCols = 1;
-  constructor(private trees: number[][]) { this.root.name = 'vegetation:ground'; }
+  constructor(private trees: number[][], private pits: Pit[]) { this.root.name = 'vegetation:ground'; }
 
   /** bake each park decal's lawn mask (texel centre -> decal local -> world, through its own instance matrix) */
   clipToLawn(lawnAt: (x: number, z: number) => boolean) {
@@ -48,7 +48,7 @@ export class TreeGround {
   clipped = 0;
 
   build(tex: { wear: THREE.Texture; wearN?: THREE.Texture; dirt: THREE.Texture }, view: ViewSet) {
-    const park = this.trees.filter((t) => !isStreetTree(t[2])), street = this.trees.filter((t) => isStreetTree(t[2]));
+    const park = this.trees.filter((t) => !isStreetTree(t[2])), street = this.pits;
     for (const t of [tex.wear, tex.dirt]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
 
@@ -111,9 +111,14 @@ export class TreeGround {
     // ---- tree pits on the sidewalks
     if (street.length) {
       const W = 1.22, k = 0.1; // 4 ft pit, 10 cm granite edging
-      const dirtGeo = new THREE.PlaneGeometry(W - 2 * k, W - 2 * k).rotateX(-Math.PI / 2).translate(0, 0.006, 0);
+      const dirtGeo = new THREE.PlaneGeometry(W - 2 * k, W - 2 * k, 6, 6).rotateX(-Math.PI / 2).translate(0, 0.006, 0);
+      { // heaped a little round the trunk, scuffed at the sides
+        const P = dirtGeo.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), e = Math.max(Math.abs(x), Math.abs(z)); if (e < 0.5) P.setY(i, 0.012 + 0.045 * Math.exp(-(x * x + z * z) * 9) + (hash1(i, 3) - 0.5) * 0.016); }
+        dirtGeo.computeVertexNormals();
+      }
       const dirtMat = new THREE.MeshLambertNodeMaterial();
-      dirtMat.colorNode = texture(tex.dirt, positionWorld.xz.div(1.3)).rgb.mul(vec3(0.42, 0.38, 0.34)); // damp, darker than the scan
+      // packed city soil, about 8% reflectance: the scan's light and dark only (its own hue is orange clay; 0.208 is its mean)
+      dirtMat.colorNode = vec3(0.098, 0.079, 0.058).mul(dot(texture(tex.dirt, positionWorld.xz.div(1.3)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.208).clamp(0.5, 1.5));
       applyLampLight(dirtMat as never);
       const dirt = new THREE.InstancedMesh(dirtGeo, dirtMat, street.length);
       // granite edging (4 kerb stones) and, on flagged trees, an iron guard (4 posts + top rail, 45 cm)
@@ -127,24 +132,31 @@ export class TreeGround {
       const colorOf = (g: THREE.BufferGeometry, c: [number, number, number]) => { const n = g.attributes.position.count; g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(n).fill(c).flat(), 3)); return g; };
       const edgeMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 });
       // granite: speckle; iron: near black (vertex colour picks)
-      edgeMat.colorNode = mix(vec3(0.3, 0.3, 0.29), vec3(0.42, 0.41, 0.39), mx_noise_float(positionWorld.mul(14)).mul(0.5).add(0.5)).mul(attribute('color', 'vec3'));
-      const stoneC = colorOf(stone, [1, 1, 1]), guardC = colorOf(guard, [0.12, 0.12, 0.11]);
+      edgeMat.colorNode = mix(vec3(0.17, 0.168, 0.16), vec3(0.27, 0.265, 0.25), mx_noise_float(positionWorld.mul(14)).mul(0.5).add(0.5)).mul(attribute('color', 'vec3'));
+      const stoneC = colorOf(stone, [1, 1, 1]), guardC = colorOf(guard, [0.2, 0.19, 0.17]);
       const withGuard = mergeGeometries([stoneC, guardC])!;
-      const plain = street.filter((t) => !t[5]), guarded = street.filter((t) => t[5]);
+      const plain = street.filter((t) => !t.guard), guarded = street.filter((t) => t.guard), young = street.filter((t) => t.state === 'young');
+      // new trees stand between two cedar stakes, tied with wire through a length of hose
+      const stake = (sx: number) => new THREE.BoxGeometry(0.05, 2.3, 0.05).translate(sx * 0.33, 1.05, 0).toNonIndexed(), tie = new THREE.BoxGeometry(0.64, 0.022, 0.022).translate(0, 1.75, 0).toNonIndexed();
+      const stakes = new THREE.InstancedMesh(mergeGeometries([colorOf(mergeGeometries([stake(-1), stake(1)])!, [0.72, 0.62, 0.5]), colorOf(tie, [0.17, 0.17, 0.17])])!, edgeMat, Math.max(1, young.length));
+      stakes.count = young.length; let iy = 0;
       const edgePlain = new THREE.InstancedMesh(stoneC, edgeMat, Math.max(1, plain.length)), edgeGuard = new THREE.InstancedMesh(withGuard, edgeMat, Math.max(1, guarded.length));
       edgePlain.count = plain.length; edgeGuard.count = guarded.length;
       let ip = 0, ig = 0;
-      street.forEach(([x, z, , , , flag], i) => {
+      street.forEach(({ x, z, guard: flag, state }, i) => {
         // pits square to the street: world axes follow the grid (avenues along z, streets along x)
         const yaw = Math.round(hash1(x, z) * 4) * (Math.PI / 2);
         m.compose(p.set(x, heightAt(x, z) + CURB_HEIGHT, z), q.setFromAxisAngle(up, yaw), s.set(1, 1, 1));
         dirt.setMatrixAt(i, m);
+        if (state === 'young') stakes.setMatrixAt(iy++, m);
+        // one guard in four was backed into
+        if (flag && hash1(z, x * 3) < 0.25) m.multiply(new THREE.Matrix4().makeRotationZ((hash1(x * 5, z) - 0.5) * 0.16));
         if (flag) edgeGuard.setMatrixAt(ig++, m); else edgePlain.setMatrixAt(ip++, m);
       });
-      for (const im of [dirt, edgePlain, edgeGuard]) { im.receiveShadow = true; im.castShadow = im === edgeGuard; im.computeBoundingSphere(); } // the 5 cm stone edge casts nothing one could see
-      perPass(edgeGuard, view); setCounts(edgeGuard, guarded.length, guarded.length, 0); // iron hoops: near cascade only
-      dirt.name = 'vegetation:pits'; edgePlain.name = 'vegetation:pit-edges'; edgeGuard.name = 'vegetation:pit-guards';
-      this.root.add(dirt, edgePlain, edgeGuard);
+      for (const im of [dirt, edgePlain, edgeGuard, stakes]) { im.receiveShadow = true; im.castShadow = im === edgeGuard || im === stakes; im.computeBoundingSphere(); } // the 5 cm stone edge casts nothing one could see
+      for (const [im, c] of [[edgeGuard, guarded.length], [stakes, young.length]] as const) { perPass(im, view); setCounts(im, c, c, 0); } // near cascade only
+      dirt.name = 'vegetation:pits'; edgePlain.name = 'vegetation:pit-edges'; edgeGuard.name = 'vegetation:pit-guards'; stakes.name = 'vegetation:pit-stakes';
+      this.root.add(dirt, edgePlain, edgeGuard, stakes);
     }
     void vec2;
   }

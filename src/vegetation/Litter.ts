@@ -41,7 +41,7 @@ export class LitterDrift {
   private t = 0;
   constructor(private quality: QualityName) { this.root.name = 'vegetation:litter'; }
 
-  build(rails: number[][], tex: { albedo: THREE.Texture; nr: THREE.Texture }, lawnAt?: (x: number, z: number) => boolean, roadSides?: Uint8Array, edges: number[][] = []) {
+  build(rails: number[][], tex: { albedo: THREE.Texture; nr: THREE.Texture }, lawnAt?: (x: number, z: number) => boolean, roadSides?: Uint8Array, edges: number[][] = [], pits: { x: number; z: number; state: string }[] = []) {
     const buckets: Record<Kind, number[][]> = { drift: [], debris: [], speck: [], scrap: [], card: [], paper: [] };
     const dens = DENSITY[this.quality];
     rails.forEach(([ax, az, bx, bz], k) => {
@@ -94,6 +94,21 @@ export class LitterDrift {
       put('debris', 0.42, 0.9); // (whole leaf drifts read as puddles on open paving: those stay at the fences)
       if (dens > 0.4) { put('speck', 0.22, 1); put('scrap', 0.07, 0.9); }
       put('card', 0.012, 0.8); put('paper', 0.018, 0.9);
+    }
+
+    // sidewalk tree pits: what the block drops ends up in them, most of all where no tree stands
+    const pr = mul(414);
+    for (const { x, z, state } of pits) {
+      const m = state === 'empty' ? 1.8 : 1;
+      const put = (kind: Kind, n: number, size: number, spread: number) => {
+        let c = n * m * dens; for (; c > 0; c--) {
+          if (c < 1 && pr() > c) break;
+          const px = x + (pr() - 0.5) * spread, pz = z + (pr() - 0.5) * spread;
+          buckets[kind].push([px, heightAt(px, pz) + CURB_HEIGHT + (Math.max(Math.abs(px - x), Math.abs(pz - z)) < 0.5 ? 0.05 : 0.028), pz, size * (0.85 + pr() * 0.3), pr() * Math.PI * 2, pr()]);
+        }
+      };
+      put('debris', 1.6, 0.9, 1.0); put('paper', 0.45, 0.8, 1.5); put('card', 0.3, 0.8, 1.4);
+      if (dens > 0.4) { put('speck', 1.8, 1, 1.6); put('scrap', 0.9, 0.9, 1.3); }
     }
 
     type Buf = { pos: number[]; uvs: number[]; nrm: number[]; tan: number[]; ctr: number[]; idx: number[] };
