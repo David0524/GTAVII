@@ -67,14 +67,14 @@ and the city's landmark reports would not download, so I will check each named b
 
 ## Where it stands, December 24, evening
 
-- Built: every visible building from W 35th to W 40th, both sides of Sixth to both sides of Ninth, the nine towers included. Exteriors 4 has 601, 611, 612 and 613 Eighth Avenue. Board 4: `shots/exteriors/garment/board4.jpg`.
+- Built: every visible building from W 35th to W 40th, both sides of Sixth to both sides of Ninth, the nine towers included. 601, 611, 612 and 613 Eighth Avenue included. Board 4: `shots/exteriors/garment/board4.jpg`.
 - Weight at High on board 4: 76k to 286k front triangles, 14k to 18k shadow casters. By estimate one of 640 eye points is over 300k (306k, W 37th at Seventh).
 - Measured in the game at Ultra, 10:00: Seventh Avenue 313k, W 37th 284k front triangles (limit 325k), 14k to 15k casters. Only these two views were measured.
 - Freight halls are worn (scuffs, tallies, oil, paper, a chair); the chair has no man yet. 41 plain shops carry narrative's names. Board 5: `shots/exteriors/garment/board5.jpg` (High, WebGL2).
-- Shops on a slope stand on their own pavement (`baySeat` in facade.ts; W 37th at 1190 hung 1.1 m in the air). Left: 1772 on W 35th (4 m storey), its uphill shops sink up to 0.75 m.
+- Shops on a slope stand on their own pavement (`baySeat` in facade.ts; W 37th at 1190 hung 1.1 m in the air).
 - `docs/patches/hero_signs_all_fronts.patch`: 279 shop names now dropped find their slot (for the owner of heroSigns.ts).
 - Open: double-parked trucks unloading (sim), racks patch and collision (engine).
-- 1411 Broadway's front is a guess (docs/refs/exteriors.md); its plaza is not built, shops stand there.
+- 1411 Broadway: `garment/broadway1411.ts`, from a photograph of 1970 and the city's plan of its plaza. Engine still has to open the arcade for walking.
 - Street goods: `garment/rackView.ts` draws `sim.racks()`; `docs/patches/garment_racks.patch` holds the lines for main.ts (made against integration f2c46a194).
 - Regenerate after a merge of interiors' index: `npx tsx tools/exteriors/bayfloors.ts`. After a change of fronts: `garment_bays.ts` and `garment_doors.ts` (and tell streets and sim).
 - Towers: `tools/exteriors/garment_towers.py`, then `garment_rows.ts`.

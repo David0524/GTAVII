@@ -9,6 +9,7 @@ import { GARMENT_FRONTS } from './fronts';
 import { GARMENT_SETBACKS } from './setbacks';
 import { GARMENT_ROWS } from './rows';
 import { ARDEN, roofThings } from './arden';
+import { GAME_ID, rebuild } from './broadway1411';
 import { tradeWindows } from './windows';
 import { NEIGHBORS, type Beat } from './neighbors';
 import { BAY_KINDS } from '../bayFloors';
@@ -22,7 +23,7 @@ const STYLE: Record<number, SetbackStyle> = {
   1296: { shopH: 5.4, sto: 3.95 }, // its low roof at exactly 18 m: the player lands on it
   // 1407 Broadway, Kahn & Jacobs 1950: green ribbon windows in vermilion frames between bands of serpentine green brick (Historic Districts Council, 2007)
   4610: { wall: 'brick_soot', manner: 6, baseFloors: 0, shopH: 5.4, tint: { brick_soot: [0.46, 0.74, 0.7], paint: [0.42, 0.085, 0.04] } },
-  // 1411 Broadway, 1969: a slab on a low base; pale piers and dark glass (its front is not confirmed by a picture yet)
+  // 1411 Broadway, 1969: only its outline and shops come from here (broadway1411.ts builds the rest)
   4220: { wall: 'brick', manner: 7, baseFloors: 0, shopH: 5.6, tint: { limestone_smooth: [0.98, 0.96, 0.92], paint: [0.05, 0.05, 0.048] } },
   4586: { wall: 'terracotta_buff', manner: 1 }, 5177: { wall: 'terracotta_buff', manner: 5 }, 5010: { wall: 'brick', manner: 0, brick: 1 }, 4388: { wall: 'terracotta_buff', manner: 2 },
   // neighbors on the avenue, set apart by brick and window rhythm
@@ -224,6 +225,10 @@ export const SLITS: { a: [number, number]; b: [number, number]; top: number; ids
   });
 }
 
+/** low ground floors on a street that climbs along them: the storey is taller by the climb, so that the uphill shops can step up with the sidewalk
+ *  (facade.ts baySeat) and still take a whole door; the floors over it give the height back */
+for (const [id, up] of [['row1772', 0.9], ['row625', 0.6]] as const) { const p = AREA_BUILDINGS[id], n = p.floors.length - 1; p.floors = p.floors.map((f, i) => (i ? { ...f, h: f.h - up / n, head: (f.head ?? f.h - 0.7) - up / n } : { ...f, h: f.h + up })); }
+
 /** narrative's plain shops between the named ones, over goods of their own trade. Runs before the sides are split; bayFloors.ts knows a side by its own id */
 {
   const hung = NEIGHBORS.map((): { x: number; z: number; on: string }[] => []), order = (q: string) => [...q].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
@@ -260,3 +265,5 @@ for (const [group, ids] of Object.entries(AREA_GROUPS)) {
   });
   AREA_GROUPS[group] = keep; for (const [w, l] of Object.entries(more)) AREA_GROUPS[`${group}_${w}`] = l;
 }
+
+for (const [at, q] of rebuild(Object.values(AREA_BUILDINGS).filter((p) => p.gameId === GAME_ID))) { AREA_BUILDINGS[q.id] = q; AREA_GROUPS[Object.keys(AREA_GROUPS).find((g) => AREA_GROUPS[g].includes(at))!].push(q.id); }
