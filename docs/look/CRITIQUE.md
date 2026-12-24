@@ -1,0 +1,152 @@
+# Look critique
+
+Referee's list of what still gives the picture away. The target is the street in 1974 as someone standing there sees it.
+Light and materials are judged against modern photographs and measured values; period pictures only settle what was there.
+
+**Build judged:** `claude/integration-74` at 20190963, 24 December 2026. High, WebGL2, `?look=hdr&gi=1`, 24 fixed spots
+(`tools/look/spots.ts`), sky pinned cloudless. WebGPU High was compared at one spot so far (W 23rd St, noon): same light and
+materials, no GPU errors. **Not judged yet:** Ultra, the other WebGPU spots, anything in motion.
+
+Two of my own spots were wrong in this set and don't count as evidence: `herald_noon` stood inside a building, and the
+people placed for `face_sun` and `face_shade` stood in profile. Both are corrected in the script and need new pictures.
+
+**Seen** is the number of the 24 pictures where I see the fault, counted by eye. Costs are reasoned from the code: this machine has no
+graphics card, so nothing here is a measured frame time.
+
+## The list
+
+| # | Fault | Seen | Owner | Smallest fix | Cost per frame |
+|---|---|---|---|---|---|
+| 1 | Daylight far too dark; open shade near black | 15 | engine, with baked light | switch on the levels the bake was tuned for, plus the shade lift | none, and a few instructions |
+| 2 | People read as dolls: skin-tight cloth, one-piece hair | 10 | characters (faces, hair, clothes) | cloth with its own thickness and drape; hair broken up at the edges | none if baked into maps; hair cards cost overdraw |
+| 3 | Gray veil over near walls | 7 | engine (glow), weather (haze) | keep the sky out of the glow (`daylook`), then re-judge the haze | slightly cheaper |
+| 4 | Shop glass: blurred, strong reflections that hide the shop | 7 | exteriors | lower the head-on reflection to about 8%, sharpen the street strip | none |
+| 5 | Sidewalk like woven cloth, every slab the same | 13 | streets | already rebuilt on `claude/streets-74`; take it in | not judged |
+| 6 | Vehicles: flat paint, opaque dark glass, simple shapes | 10 | vehicles | sharper reflections with a sky-to-street horizon; see-through glass on traffic | none to small |
+| 7 | Rooms made of boxes, empty, oversized brick | 2 of 2 | interiors | right brick size and red; edges on tables; people and clutter | small, inside rooms only |
+| 8 | Bodies in unnatural knots, twins side by side; blocks nearly empty | 4 | crowd, simulation | no two alike within 10 m; spread the waiting group | none |
+| 9 | One rust pattern stamped on every street object | 3 | exteriors | chips at edges and bases only, by object | none |
+| 10 | Park at night is black | 1 | streets (lamps), vegetation | park lamps in the lamp field | none: the field costs the same for any number of lamps |
+
+### 1. Daylight is far too dark, and open shade is nearly black
+
+![open shade](crops/02_open_shade.jpg) ![people in shade](crops/01_shade_faces.jpg)
+
+- Same concrete, same hour: 19.5% of full brightness in sun, 1.0% in open shade. That is 20 to 1 on screen.
+- Median brightness at noon on W 23rd St is 5%. Two sunny New York street photographs measure 19% and 20%.
+- A dark-skinned face in shade has no visible features at all.
+- **Cause:** the bake was tuned with `sun=1.5&daylook=1&adapt=2`, and the baked-light chat's noon board adds `exp=1.6`. The
+  integration build uses none of them. The HDR look's contrast step (`src/render/look.ts`, power 1.2) darkens shade further.
+- **Tried:** those four switches, plus the baked-light chat's shadow lift built as a real shader step
+  ([patch](patches/shade-lift.patch)). Left is the build, right is the trial. Traffic and passers-by differ between runs.
+
+![before and after](trial_light_before_after.jpg)
+
+| | median now | median trial | spread now | spread trial |
+|---|---|---|---|---|
+| W 23rd St, noon | 5.2% | 13.6% | 8.5 stops | 5.5 stops |
+| taxi in open shade | 1.3% | 7.6% | 12.2 | 8.2 |
+| sidewalk in open shade | 0.9% | 7.6% | 11.0 | 6.9 |
+| park under the trees | 3.1% | 11.7% | 8.8 | 5.1 |
+
+Nothing clips. The lift may now be slightly too strong in the park, where shadows lose depth: try 0.6 to 0.8 (`?shadelift=`).
+It fades out at night. Golden hour, rain, rooms, WebGPU and Low have not been checked with it.
+
+### 2. People read as dolls
+
+![person](crops/06_people.jpg)
+
+Shirts follow the body like paint, including the chest and shoulder blades, with no folds, hems or thickness. Hair is a smooth
+shell with a hard edge and one broad shine. This matters most, after light, because people are close and in most pictures.
+**Cause:** garments are fitted to the skin surface; hair is a solid cap with strands painted on. Three chats are on it.
+
+### 3. A gray veil over near walls
+
+![golden hour](crops/03_gray_veil.jpg)
+
+The Flatiron, about 60 m away, turns flat gray at 19:15. **Cause, from the code:** the evening haze takes only about 5% of contrast
+at 100 m (`src/world/air.ts`), which can't do this alone. The bright sky also feeds the glow, which spreads over every wall
+beside it (`src/render/PostFX.ts`; `daylook` turns that off). Shade that is too dark makes any veil look worse. The golden-hour
+trial picture is still to come, so the split between the two is not proven.
+
+### 4. Shop glass hides the shop
+
+![reflection](crops/04_glass_reflection.jpg) ![cut](crops/04b_glass_cut.jpg)
+
+Soft brown blocks with dots for windows, and a jagged line where the reflected roofline cuts through the shop's brick wall.
+Real plate glass reflects about 8% straight on, and what it reflects is sharp. **Cause:** `src/world/exteriors/nodes.ts:134`
+lets a bright reflection cover about a third of the pane straight on and three quarters at an angle, using a pre-blurred strip.
+
+### 5. The sidewalk looks woven
+
+![sidewalk](crops/05_sidewalk.jpg)
+
+**Cause:** the concrete texture is 1.5 m wide and so are the slabs, so every slab is the same picture
+(`public/textures/materials/index.json`, `src/render/GroundMaterial.ts`). The streets chat has replaced this material; I have not
+judged theirs in a build.
+
+### 6. Vehicles look molded
+
+![car](crops/08_car.jpg)
+
+The car's rear window is an opaque gray sheet, the bumper one smooth tube, and the paint has no reflected horizon. A photograph
+of a 1970 sedan shows sharp sky, curb and tree lines along the whole flank. The light blue sedan close up is clearly better than the traffic.
+
+### 7. Rooms are boxes
+
+![bar](crops/07_empty_room.jpg) ![diner](crops/07b_diner.jpg)
+
+The bar's bricks are about three times too large and glow red. Tables are thick slabs, the bottles a row of pale bars. The diner
+is one repeated tile, with one person in it. A real diner by day shows metal trim, menus, plates, coats and people.
+
+### 8. The crowd knots together
+
+![police](crops/06b_twins_police.jpg)
+
+Two or three police in the same pale blue shirt stand in one group at a newsstand, in half-crouched poses, while W 23rd St at 13:00
+shows a handful of people on a whole block.
+
+### 9. One rust pattern on everything
+
+![rust](crops/10_rust_stamp.jpg)
+
+Mailbox, newsstand and trash can carry the same hard-edged chips spread evenly like confetti. Real paint fails at edges, seams
+and feet. **Cause:** one noise threshold for every object (`src/world/exteriors/nodes.ts:597-611`).
+
+### 10. The park at night is black
+
+![park](crops/12_park_night.jpg)
+
+59% of the picture is pure black, and the lawn has no detail at all. Someone standing there would see paths and trunks.
+
+## 11 to 20
+
+| # | Fault | Picture | Owner | Smallest fix | Cost |
+|---|---|---|---|---|---|
+| 11 | Upper walls flat and even; every window the same blank pane | all street spots | exteriors | vary shades, curtains and sash height; sky in the glass | none |
+| 12 | Steam starts as a solid rounded plug in the road | [crop](crops/09_steam.jpg) | weather | thin it at the hole, show the manhole | none |
+| 13 | Wet road mirrors windows as rows of white dots | [crop](crops/11_wet_mirror.jpg) | weather | stretch and blur the reflection with distance | small |
+| 14 | A bright wedge with an edge across the sky | [crop](crops/13_sky_wedge.jpg) | weather | cause not found yet | unknown |
+| 15 | Lamp light on wet asphalt ends in a wavy hard line | [crop](crops/14_lamp_edge.jpg) | streets, weather | soften the edge | none |
+| 16 | Leaves too large and dark; crowns read as cut paper | `park_noon` | vegetation | smaller leaf cards, light through leaves | overdraw |
+| 17 | Pigeons, dogs, cats and rats are simulated but never drawn | code: only `HorseViews.ts` draws animals | simulation, vehicles | draw pigeons first | one instanced draw |
+| 18 | Streets too clean: hardly any litter, no manhole detail, few marks | `street_noon`, `avenue_noon` | streets | litter along curbs | one instanced draw |
+| 19 | Floor reflections in the diner break into gray patches | [crop](crops/07b_diner.jpg) | interiors | smooth the reflection | none |
+| 20 | Truck cabs are plain boxes; headlights flat white squares | `street_noon`, `rain_night` | vehicles | light the lens unevenly, round the cab | none to small |
+
+## Camera effects still in the build
+
+| Effect | State | Switch | Owner |
+|---|---|---|---|
+| Film look as a whole | **still the default**: film color, grain, vignette, red glow | `?look=hdr` | engine, user decides |
+| Grain, vignette, red glow, film color | off in the HDR look | in `src/render/look.ts` | done |
+| Bloom | on at 60% of the film look's; at night it starts at a lower brightness | `postUniforms.bloomStrength` | engine |
+| Glare discs on street lamps | on; a small glare is natural to the eye, the size needs judging | `src/world/StreetLights.ts:143` | streets |
+| Grain, tints and contrast in cutscenes | on, also with the HDR look | `.cine-grain` in `src/ui/cine-a.css`, `GRADES` in `src/render/PostFX.ts` | cinematics |
+| Lens flare, color fringing, motion or background blur | none found in the code | | |
+
+## Yardstick
+
+Photographs and licenses: [refs.json](refs.json). Two are left out for brightness: 10a is visibly processed and 11a has boosted
+color. Not covered yet: faces, open shade, concrete close up, wall bases, parks, dusk. Numbers per spot:
+[measure_20190963_high.json](measure_20190963_high.json).
