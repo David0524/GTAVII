@@ -126,7 +126,7 @@ export interface MissionHost {
 const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + (m || 0); };
 const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b = hm(w[1]); return a <= b ? min >= a && min < b : min >= a || min < b; };
 /** The mission part of a save (section 'mission'). */
-export interface SavedMission { id: string; objective: string; elapsed: number }
+export interface SavedMission { id: string; objective: string; elapsed: number; /** corner of a walked route reached so far */ leg?: number }
 
 /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
 const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && !!o.calm) || (o.type === 'escort' && !!o.target?.startsWith('npc.'));
@@ -542,7 +542,7 @@ export class MissionRuntime {
   resumeAt: { id: string; idx: number } | null = null;
 
   /** The running mission for a save: the objective the player is on (null in free play). */
-  capture(): SavedMission | null { const a = this.active; return a ? { id: a.def.id, objective: this.current()?.id ?? '', elapsed: a.t } : null; }
+  capture(): SavedMission | null { const a = this.active; return a ? { id: a.def.id, objective: this.current()?.id ?? '', elapsed: a.t, leg: a.leg ?? 0 } : null; }
   private saved: SavedMission | null = null;
   /** A save was loaded: let go of whatever was running (the loaded state already says what that mission is) and pick up
    *  the save's own mission on the next scan. */
@@ -560,7 +560,12 @@ export class MissionRuntime {
       if (m.kind === 'side') { st[m.id] = 'available'; continue; }
       const k = s?.id === m.id ? m.objectives.findIndex((o) => o.id === s.objective) : 0;
       this.begin(m, Math.max(0, k));
-      const act = this.active as { t: number } | null; if (act && s?.id === m.id && k >= 0) act.t = s.elapsed;
+      const act = this.active as MissionRuntime['active'], o = act && act.idx === k ? this.current() : null; // begin() may step over a conditional objective
+      if (act && o && s?.id === m.id) {
+        act.t = s.elapsed;
+        const at = s.leg && o.route && s.leg < o.route.length ? this.where(o.route[s.leg]) : null;
+        if (at) { act.leg = s.leg; this.host.objective({ text: o.text ?? '', target: { x: at.x, z: at.z, label: at.name }, mission: m.id, hint: o.hint }); }
+      }
       return true;
     }
     return false;

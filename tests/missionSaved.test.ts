@@ -43,3 +43,18 @@ test('a side piece saved half way is offered again, not resumed', () => {
   const b = make({ [side.id]: 'active' }, 23 * 60, [side]); b.rt.loaded(null); b.rt.update(1);
   assert.equal(b.rt.active, null); assert.notEqual(b.st.missions[side.id], 'active');
 });
+
+test('the walk goes on to the corner it had reached, not back to the first', () => {
+  const a = make({}); a.rt.begin(m1, escort); a.rt.active!.leg = 3;
+  const b = make({ [m1.id]: 'active' }); b.rt.loaded(a.rt.capture()); b.rt.update(1);
+  assert.equal(b.rt.active?.leg, 3);
+});
+
+test('every objective of M1 and M2 comes back as itself', () => {
+  const m2 = fs.readdirSync('content/missions').map((f) => read('content/missions/' + f) as MissionDef).find((m) => m.id === 'mission.night_desk')!;
+  for (const m of [m1, m2]) m.objectives.forEach((o, i) => {
+    const a = make({}, 23 * 60, [m]); a.rt.begin(m, i); const at = a.rt.active!.idx, saved = structuredClone(a.rt.capture());
+    const b = make(structuredClone(a.st.missions), 23 * 60, [m]); b.rt.loaded(saved); b.rt.update(1);
+    assert.equal(b.rt.active?.def.id, m.id, `${m.id} ${o.id}`); assert.equal(b.rt.active?.idx, at, `${m.id} ${o.id}`);
+  });
+});
