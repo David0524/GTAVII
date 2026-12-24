@@ -264,6 +264,38 @@
     "n",
     "r"
    ]
+  },
+  {
+   "id": "mh_h_shirtwaist",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 217184,
+   "tris": 4963
+  },
+  {
+   "id": "mh_h_blouse_slacks",
+   "source": "own cut and drape (tools/characters/drape), slacks toigo_basic_tucked_t-shirt+toigo_wool_pants",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_basic_tucked_t-shirt); CC0 (MRT: toigo_wool_pants), MakeHuman community assets",
+   "bytes": 274752,
+   "tris": 6629
+  },
+  {
+   "id": "mh_h_shift",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 156672,
+   "tris": 3444
+  },
+  {
+   "id": "mh_h_blouse_skirt",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 242300,
+   "tris": 5822
   }
  ]
 }

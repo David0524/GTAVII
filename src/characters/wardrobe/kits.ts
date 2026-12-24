@@ -39,7 +39,19 @@ export function uniformKit(o: Outfit, sex: number): KitChoice | null {
 export function hungKit(o: Outfit, sex: number): KitChoice | null {
   if (typeof location !== 'undefined' && location.search.includes('olddrape')) return null;
   if (sex >= 0.5 && !o.uniform && !o.outer && o.top.kind === 'dressShirt' && o.top.sleeve < 1) return { id: 'mh_teddy_khaki', keep: [], style: {} };
+  if (sex < 0.5 && !o.uniform) return hungWomen(o);
   return null;
+}
+/** knits and tops cut close stay on their own kits; blouses, day dresses and plain dresses are draped (tools/characters/drape/women.py) */
+function hungWomen(o: Outfit): KitChoice | null {
+  const kit = (id: string, skirt = 1): KitChoice => ({ id, keep: [], style: skirt ? { skirt } : {} });
+  // ?hungw=<kit>: every woman in it (fit on many builds)
+  const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hungw') : null; if (want) return kit(want, /slacks/.test(want) ? 0 : 1);
+  if (o.outer) return null;
+  if (o.dress) return o.top.kind === 'dressShirt' || o.top.collar === 'spread' ? kit('mh_h_shirtwaist') : kit('mh_h_shift');
+  if (!['blouse', 'dressShirt', 'printShirt', 'workShirt', 'shell'].includes(o.top.kind)) return null;
+  if (o.bottom.kind === 'skirt') return kit('mh_h_blouse_skirt');
+  return o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans' ? kit('mh_h_blouse_slacks', 0) : null;
 }
 
 export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {

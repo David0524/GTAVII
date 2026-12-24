@@ -74,6 +74,7 @@ class Cloth:
         F = max(1, round(sec * fps)); dt = 1 / fps / sub
         for f in range(F):
             t = (f + 1) / F; P, N, C = body(t); k = cKDTree(P); d, i = k.query(o.x, k=1, workers=-1)
+            if getattr(o, 'shy', None) and o.shy[0].any(): m, a = o.shy; ok = np.where(~a)[0]; i[m] = ok[cKDTree(P[ok]).query(o.x[m], workers=-1)[1]] # (a skirt does not feel the hands beside it)
             if sew: o.sr = o.sr0 * max(0, 1 - t * sew)
             sp = np.zeros((0, 2), int); sd = np.zeros(0)
             if selfc:
