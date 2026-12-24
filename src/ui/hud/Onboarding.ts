@@ -54,6 +54,9 @@ const PAD_COPY: Record<string, string> = {
   crouch: 'Press {crouch} to stay out of sight.',
   photo: 'Free camera to frame him, then hold the shutter.',
 };
+/** narrative's own words (content/ui/lessons.json): they win over the ones above */
+interface Lesson { verb: string; keys?: string; pad?: string; touch?: string; second?: string; off?: string }
+const LESSONS = new Map(((Object.values(import.meta.glob('/content/ui/lessons.json', { eager: true, import: 'default' }))[0] as { lessons?: Lesson[] } | undefined)?.lessons ?? []).map((l) => [l.verb, l]));
 /** Earlier names for the same verbs (UI d96c056f), kept so either spelling works. */
 const ALIAS: Record<string, string> = { mouthOff: 'alt_talk', armed: 'lock_on', lock: 'lock_on' };
 const MAX_TIMES = 3, HOLD_S = 8, /** the same card does not come straight back (GTA: once, then out of the way) */ AGAIN_S = 90;
@@ -67,7 +70,7 @@ function store<T>(key: string, init: T): { get(): T; set(v: T): void } {
 
 export class TeachCards {
   readonly el = document.createElement('div');
-  private cur: { verb: string; t: number; hold: number } | null = null;
+  private cur: { verb: string; t: number; hold: number; step?: boolean } | null = null;
   private queue: UiEvents['teach'][] = [];
   private talkT = 0;
   private last = new Map<string, number>();
@@ -79,6 +82,11 @@ export class TeachCards {
     host.on('choices', () => { this.talkT = Math.max(this.talkT, 4); });
   }
 
+  /** The step has changed: what the last one taught is dropped, not kept (the card about waiting stood there while a man held up the desk) */
+  stepOver(next: readonly string[]) {
+    const old = (e: { verb: string }) => (e as { step?: boolean }).step === true && !next.includes(e.verb);
+    this.queue = this.queue.filter((q) => !old(q)); if (this.cur?.step && !next.includes(this.cur.verb)) this.close();
+  }
   /** Queue a verb (also the objective's `teach` field, through GameHud). */
   push(e: UiEvents['teach']) { this.teach(e); }
   /** A plain line in the help box (the objective's period hint): queued like a verb, never counted. */
@@ -106,13 +114,13 @@ export class TeachCards {
   private open(e: UiEvents['teach']) {
     const touch = this.host.input.activeDevice === 'touch';
     const v = ALIAS[e.verb] ?? e.verb;
-    const aside = TOUCH_COPY[v]?.split('\n')[1];
-    const copy = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
+    const aside = TOUCH_COPY[v]?.split('\n')[1], L = LESSONS.get(v), own = L && (touch ? L.touch : this.host.input.activeDevice === 'kbm' ? L.keys : L.pad);
+    const copy = own ? `${own}${L.second ? `\n${L.second}` : ''}` : e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
     const text = copy && this.named(copy);
     if (!text) return;
     this.last.set(e.verb, performance.now());
     if (!e.verb.startsWith('say:')) { const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s); }
-    this.cur = { verb: e.verb, t: 0, hold: (e as { seconds?: number }).seconds ?? HOLD_S };
+    this.cur = { verb: e.verb, t: 0, hold: (e as { seconds?: number }).seconds ?? HOLD_S, step: (e as { step?: boolean }).step };
     const [l1, l2] = text.split('\n');
     this.el.innerHTML = `<p>${esc(l1)}${l2 ? `<small>${esc(l2)}</small>` : ''}</p>`;
     this.el.classList.add('on');

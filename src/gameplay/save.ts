@@ -29,7 +29,7 @@ export interface SaveV3 {
   /** collectibles picked up (meta/collectibles.ts) */
   collected?: string[];
   /** random events: last-fired times (meta/randomEvents.ts) */
-  randomEvents?: unknown;
+  randomEvents?: unknown; /** what the street will say of his deeds and jobs (meta/cityAnswers.ts) */ city?: unknown;
   /** the pocket notebook: contacts, jobs, addresses (meta/notebook.ts) */
   notebook?: unknown;
   v: 3 | 4;

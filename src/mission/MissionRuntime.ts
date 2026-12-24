@@ -900,6 +900,12 @@ export class MissionRuntime {
   private saying = 0;
   /** a line of the story is being said, in a scene or on a walk: the street and the shops keep quiet */
   get speaking(): boolean { return this.saying > 0 || !!this.active?.busy; }
+  /** The job leaves him a minute for himself (a shop, a counter): not in a talk, a fight, a chase, a tail, on the run, with somebody at his side, or against the
+   *  clock (playtest: a man on a job could buy nothing, not even gauze) */
+  maySpare(): boolean {
+    const a = this.active, o = a?.def.objectives[a.idx] as (Objective & { softTimerSec?: number }) | undefined; if (!a || !o) return true;
+    return !a.busy && !/^(combat|chase|race|follow|escort|evade|protect|herd|stealth|photo)$/.test(o.type) && !o.timeLimitSec && !o.softTimerSec;
+  }
   /** who has the word, or had it last, in the scene that is on (the lead too) */
   get speaker(): string | null { return this.active?.busy ? this.voice : null; }
   /** whom it is said to, in narrative's words; null: not known */
@@ -963,7 +969,9 @@ export class MissionRuntime {
     // so far in toward the far end, not only so far from the gate: she had gone back up to the street, and they came for her there
     if (!this.combatLive && off(far) <= Math.hypot(far.x - gate.x, far.z - gate.z) - (I.startM ?? 10) && (a.spawnT === undefined || this.retryDue(a))) {
       a.spawnT ??= a.t + SPAWN_RETRY_S; const from = Array.isArray(o.from) ? o.from : o.from ? [o.from] : ['npc.plainclothes'];
-      this.combatLive = !!this.host.combatBegin?.({ id: o.id, type: 'combat', mode: 'melee', targets: from.map((w) => (w.startsWith('char.') ? { character: w } : { archetype: w, count: 1 })), enemyWeapons: ['item.nightstick'], level: this.levelOf(a.def) } as never, gate);
+      this.combatLive = !!this.host.combatBegin?.({ id: o.id, type: 'combat', mode: 'melee', targets: from.map((w) => (w.startsWith('char.') ? { character: w } : { archetype: w, count: 1 })), enemyWeapons: ['item.nightstick'], level: this.levelOf(a.def),
+        // side by side in the passage, not one of them on the far side of the gate, where he stood and looked at it (run 14)
+        spots: from.map((_, k) => { const L = Math.hypot(far.x - gate.x, far.z - gate.z) || 1; return [gate.x + (far.x - gate.x) / L * k * 1.1, gate.y, gate.z + (far.z - gate.z) / L * k * 1.1]; }) } as never, gate);
     }
     if (off(far) > 1.6) return;
     if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }

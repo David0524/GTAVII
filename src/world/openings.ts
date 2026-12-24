@@ -51,9 +51,11 @@ export function unitFloorsIn(x0: number, z0: number, x1: number, z1: number): Un
   return out;
 }
 
-/** Openings in the ground that touch a box (world). */
+/** Openings in the ground that touch a box (world), or a ground floor that does: a block builds the whole panel under each of its units, also the part
+ *  over the next block. Grand Central lies across a border, and the block to the south covered its hall's floor, 1.3 m down, with an uncut one. */
 export function groundOpeningsIn(x0: number, z0: number, x1: number, z1: number): GroundOpening[] {
-  return below.filter((o) => { const xs = o.poly.map((p) => p[0]), zs = o.poly.map((p) => p[1]); return Math.max(...xs) > x0 && Math.min(...xs) < x1 && Math.max(...zs) > z0 && Math.min(...zs) < z1; });
+  const boxes = [[x0, z0, x1, z1], ...unitFloorsIn(x0, z0, x1, z1).map((u) => { const xs = [0, u.ux * u.w].flatMap((a) => [u.ox + a, u.ox + a + u.nx * u.d]), zs = [0, u.uz * u.w].flatMap((a) => [u.oz + a, u.oz + a + u.nz * u.d]); return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; })];
+  return below.filter((o) => { const xs = o.poly.map((p) => p[0]), zs = o.poly.map((p) => p[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...zs), d = Math.max(...zs); return boxes.some((q) => b > q[0] && a < q[2] && d > q[1] && c < q[3]); });
 }
 
 export function readGone(w: WireIndex) {

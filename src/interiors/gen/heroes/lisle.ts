@@ -11,6 +11,7 @@
  * patrols['guard'] over 'corridor east' -> 'records door' -> 'elevator bank', zones['interior.lisle_records'] (restricted)
  * and zones['interior.lisle_conference'] (the return point).
  */
+import type { Kit } from '../../kit/Kit';
 import { M, type Mat, tint } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as D from '../../kit/dress';
@@ -221,10 +222,12 @@ export function genLisle(c: GenCtx) {
   // ------------------------------------------------ records room: steel shelving of file boxes, the ledger cabinet (target)
   const qx = (x0 + xr) / 2, qz = WALL_T + (zc - WALL_T) * 0.5;
   k.at(y0, () => {
-    for (let z = WALL_T + 0.6; z < zc - 1.4; z += 1.1) P.shelves(k, { x: x0 + 0.3, z, yaw: -Math.PI / 2 }, Math.min(2.4, xr - x0 - 1.0), { h: 2.2, d: 0.4, levels: 5, goods: 'boxes', mat: tint(M.steel, '#5a6a5a') });
-    for (let q = 0; q < 3; q++) P.fileCabinet(k, { x: xr - 0.4, z: WALL_T + 0.5 + q * 0.5, yaw: Math.PI / 2 });
+    for (let z = WALL_T + 0.6; z < zc - 1.4; z += 1.9) P.shelves(k, { x: x0 + 0.3, z, yaw: -Math.PI / 2 }, Math.min(2.4, xr - x0 - 1.0), { h: 2.2, d: 0.4, levels: 5, goods: 'files', mat: tint(M.steel, '#5a6a5a') });
+    for (let q = 0; q < 3; q++) P.fileCabinet(k, { x: xr - 0.69, z: WALL_T + 0.5 + q * 0.5, yaw: Math.PI / 2 });   // (their backs stood in the conference room)
+    copier(k, { x: xr - 0.62, z: WALL_T + 2.5, yaw: Math.PI / 2 });
   });
-  k.marker('stash', xr - 0.4, y0 + 0.7, WALL_T + 1.0, 'the ledger cabinet (ledger pages to photograph)');
+  k.slot('copier', xr - 1.02, y0, WALL_T + 2.5, Math.PI / 2);   // M21: forty pages, and the machine is slow
+  k.marker('stash', xr - 0.69, y0 + 0.7, WALL_T + 1.0, 'the ledger cabinet (ledger pages to photograph)');
   k.at(y0, () => k.zone('interior.lisle_records', qx, qz, Math.min(1.8, (xr - x0) / 2 + 0.3), true));
   P.fluorescent(k, qx, qz - 2.5, y0 + H, 1.22, 1.6, 0, 0); P.fluorescent(k, qx, qz + 2.5, y0 + H, 1.22, 1.6, 0, 1);
   // general fill: opal globes on the ceiling of every suite room (the shade pendants above are the pools on the desks)
@@ -256,4 +259,18 @@ function plant(k: import('../../kit/Kit').Kit, x: number, z: number) {
   k.cyl(x, 0, z, 0.2, 0.42, tint(M.enamelGreen, '#2a4a3a'), 12, { collide: true, r1: 0.24 });
   k.cyl(x, 0.42, z, 0.012, 0.9, tint(M.woodDark, '#4a3a20'), 5);
   for (let q = 0; q < 9; q++) { const a = q * 0.8, y = 0.6 + q * 0.08, r = 0.18 + (q % 3) * 0.04; k.loft([[0, 0.02], [0.5, 0.06], [1, 0.0]].map(([t, w]) => [[x + Math.cos(a) * r * t - Math.sin(a) * w, y + t * 0.08, z + Math.sin(a) * r * t + Math.cos(a) * w], [x + Math.cos(a) * r * t + Math.sin(a) * w, y + t * 0.08, z + Math.sin(a) * r * t - Math.cos(a) * w]]) as never, tint(M.enamelGreen, '#2a5a2a')); }
+}
+
+/** A desk-size office copier of the early seventies on its steel stand, the operator at local -z: two-tone enamel case, the
+ *  book held open under the rubber cover, dial and lamps, warm copies in the tray, reams and a toner bottle below. */
+function copier(k: Kit, f: { x: number; z: number; yaw: number }) {
+  const b = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat) => P.pbox(k, f, x0, y0, z0, x1, y1, z1, m, { occlude: false }), CASE = tint(M.enamelCream, '#cfc8b4'), DARK = tint(M.paintGrey, '#3f4644'), ST = tint(M.steel, '#6a6e6a'), PAPER = tint(M.paper, '#ece6d6');
+  for (const x of [-0.36, 0.33]) for (const z of [0.03, 0.51]) b(x, 0, z, x + 0.03, 0.68, z + 0.03, ST); b(-0.36, 0.66, 0.02, 0.36, 0.69, 0.55, ST); b(-0.35, 0.2, 0.04, 0.35, 0.215, 0.53, ST);
+  P.pbox(k, f, -0.32, 0.69, 0.03, 0.32, 0.83, 0.55, DARK, { collide: 'cover' }); b(-0.33, 0.83, 0.02, 0.33, 0.985, 0.56, CASE); b(-0.33, 0.985, 0.12, 0.33, 0.995, 0.56, DARK);
+  b(-0.24, 0.995, 0.15, 0.2, 1.0, 0.5, tint(M.glass, '#26302e')); { const [x, z] = P.toWorld(f, -0.02, 0.36); k.obox(x, 1.035, z, 0.16, 0.014, 0.12, f.yaw, tint(M.vinylBrown, '#5a2a1e')); k.obox(x, 1.018, z, 0.155, 0.006, 0.115, f.yaw, PAPER, { occlude: false }); k.obox(x, 1.058, z, 0.2, 0.008, 0.16, f.yaw + 0.03, tint(M.vinylBrown, '#1c1c1c'), { occlude: false }); }   // the ledger, face down, the cover on its back
+  b(-0.3, 0.85, 0.012, 0.3, 0.955, 0.02, tint(M.steel, '#b8b6ac')); for (let q = 0; q < 3; q++) b(-0.26 + q * 0.05, 0.89, 0.004, -0.225 + q * 0.05, 0.915, 0.012, q ? tint(M.enamelCream, '#e4decb') : tint(M.paintRed, '#a02a1c'));
+  { const [x, z] = P.toWorld(f, 0.17, 0.008), [x2, z2] = P.toWorld(f, 0.17, -0.014); k.tube([x, 0.905, z], [x2, 0.905, z2], 0.026, M.black, 12); } b(0.02, 0.895, 0.006, 0.07, 0.912, 0.012, tint(M.bulb, '#ffb050', { e: 0.8 }));
+  b(-0.56, 0.78, 0.12, -0.32, 0.788, 0.46, ST); b(-0.56, 0.788, 0.12, -0.553, 0.82, 0.46, ST); for (let q = 0; q < 4; q++) { const [x, z] = P.toWorld(f, -0.44 + (q % 2) * 0.012, 0.29 + (q % 3) * 0.008); k.obox(x, 0.791 + q * 0.0025, z, 0.105, 0.001, 0.14, f.yaw + (q - 1.5) * 0.05, PAPER, { occlude: false }); }
+  for (let q = 0; q < 3; q++) b(-0.3, 0.215 + q * 0.055, 0.12, -0.08, 0.267 + q * 0.055, 0.41, tint(M.paper, ['#c8d0d4', '#d8cfb8', '#c8d0d4'][q])); { const [x, z] = P.toWorld(f, 0.16, 0.26); k.cyl(x, 0.215, z, 0.045, 0.19, tint(M.porcelain, '#d8d4c8'), 10); k.cyl(x, 0.405, z, 0.02, 0.03, M.black, 8); }
+  { const [x, z] = P.toWorld(f, 0.3, 0.56), [x2, z2] = P.toWorld(f, 0.38, 0.6); k.tube([x, 0.78, z], [x2, 0.02, z2], 0.006, M.black, 4); }
 }
