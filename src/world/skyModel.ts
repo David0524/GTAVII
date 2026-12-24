@@ -63,3 +63,21 @@ export function sunTint(el: number, out: [number, number, number] = [0, 0, 0]): 
   const e = Math.max(0.5, el), m = Math.min(10, 1 / (Math.sin((e * Math.PI) / 180) + 0.50572 * Math.pow(e + 6.07995, -1.6364))) - 1.07;
   out[0] = 1; out[1] = 0.95 * Math.exp(-0.06 * Math.max(0, m)); out[2] = 0.86 * Math.exp(-0.19 * Math.max(0, m)); return out;
 }
+
+const ramp = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/**
+ * HDR look: the clear sky's light on open ground, colour and level, by the sun's height (deg). The hand-made curve it replaces fell to its lowest AT
+ * sunset and rose again into blue hour, twice as bright 45 minutes later, and it turned blue only after sunset: walls stood gray under a blue
+ * sky just when the lamps came on (weather's numbers, 2026-12-24). It falls all the way now, and turns blue as the sky does.
+ */
+export function clearSkyFill(el: number): { rgb: [number, number, number]; level: number } {
+  const old = (e: number) => {
+    const day = ramp(-4, 12, e), golden = 1 - ramp(2, 18, e), night = ramp(3, -7, e), late = ramp(-0.5, -3, e) * (1 - ramp(-7, -11, e)), hue = ramp(4, -3, e) * (1 - ramp(-7, -11, e));
+    const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t), base = mix(mix([0.6, 0.69, 0.84], [0.36, 0.41, 0.56], golden), [0.13, 0.136, 0.15], night), lum = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+    // the light as it was (colour x intensity), and the colour as it should be
+    const was = lum(mix(base, [0.22, 0.3, 0.55], late * 0.85)) * (1.5 * day + 0.9 * night + 0.2 + 1.1 * late + 1.4 * golden * day), c = mix(base, [0.22, 0.3, 0.55], hue * 0.85); return { c, y: lum(c), was };
+  };
+  const o = old(el), top = 7, end = -8; let E = o.was;
+  if (el < top && el > end) { const t = (top - el) / (top - end); E = Math.exp(Math.log(old(top).was) * (1 - t) + Math.log(old(end).was) * t); } // an even fall in stops from late sun to the end of blue hour
+  return { rgb: o.c as [number, number, number], level: E / o.y };
+}

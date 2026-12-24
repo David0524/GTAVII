@@ -62,7 +62,7 @@ const run = async (states: string[]) => {
   await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`);
   let idle = false; void p.evaluate('window.__T74.whenIdle()').then(() => { idle = true; }, () => undefined);
   while (!idle) { await p.waitForTimeout(5000); if (opt.v) console.log(at(), await p.evaluate(`(() => { const T = window.__T74; return JSON.stringify({ frames: T.drawnFrames, ...T.world.stats, idle: T.world.idle, mode: T.mode }) })()`)); if (Date.now() - T0 > 400_000) throw new Error('the city never settled'); }
-  await p.waitForFunction('!window.__T74.gi || ((window.__T74.gi.slices = 9999), window.__T74.gi.mix === 1)'); // baked light blends its full bake in over ~200 frames; here in as few as it takes
+  await p.waitForFunction('!window.__T74.gi || ((window.__T74.gi.slices = 9999), window.__T74.gi.settled ?? window.__T74.gi.mix === 1)'); // baked light blends its full bake in over ~200 frames; here in as few as it takes
   console.log(at(), 'city in');
   await p.waitForTimeout(+(opt.settle ?? 8000)); // the crowd and the cars are built after the city
   // the waits (streaming, the sky easing over) run on a tiny picture, or a software GPU spends them on pixels nobody sees

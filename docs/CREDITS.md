@@ -30,6 +30,7 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Used for | Source | Author | Licence |
 |---|---|---|---|
 | London plane leaves | ambientCG "LeafSet010" (ambientcg.com/a/LeafSet010) | ambientCG (Lennart Demes) | CC0 |
+| streets ground layers (public/textures/streets/0..3) | ambientCG "Asphalt015", "Asphalt031", "PavingStones070" (ambientcg.com); layers 4 and 5 and every cover_* picture are drawn by tools/streets/groundTextures.py and coverArt.py | ambientCG (Lennart Demes) | CC0 |
 | American elm leaves, privet hedges | ambientCG "LeafSet014" | ambientCG | CC0 |
 | Honey locust leaflets | ambientCG "LeafSet002" | ambientCG | CC0 |
 | Pin oak leaves | ambientCG "LeafSet016" | ambientCG | CC0 |

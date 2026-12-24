@@ -7,6 +7,8 @@ import { CHUNK_SIZE } from '../shared/geo';
 import { createFacadeMaterial } from '../render/FacadeMaterial';
 import { createGroundMaterial } from '../render/GroundMaterial';
 import { additiveLight } from '../render/additive';
+import { createStreetDecalMaterial } from '../render/streetDecals';
+import type { Avoid, Dressing, DressStreet, Mark } from './streets/dressing';
 import { loadReport } from '../engine/debug/LoadReport';
 import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
@@ -27,10 +29,13 @@ export interface WorldManifest {
   stats: Record<string, number>;
 }
 
+/** curbstones and street decals draw this far from the camera (m to the chunk's edge): past it a cover is under a pixel tall */
+const STREET_R = 90;
+
 type ChunkState = {
   key: string; cx: number; cz: number; info: WorldManifest['chunks'][number];
   status: 'idle' | 'loading' | 'ready';
-  group?: THREE.Group; lod0?: THREE.Group; lod1?: THREE.Mesh; props?: THREE.Mesh; detail?: THREE.Mesh[];
+  group?: THREE.Group; lod0?: THREE.Group; lod1?: THREE.Mesh; props?: THREE.Mesh; detail?: THREE.Mesh[]; street?: THREE.Mesh[];
   /** residential street windows in world coordinates [x, y, z, yaw, buildingId, floor]* (props.ts) */
   windows?: Float32Array;
   /** storefront plugs and each unit's quads (vertex starts) in them */
@@ -81,6 +86,10 @@ export class World {
   private pendingCount = 0;
   readonly buildingMat = createFacadeMaterial();
   readonly groundMat = createGroundMaterial();
+  /** covers, patches, cellar doors: everything flat that lies on the ground (world/streets/dressing.ts) */
+  readonly streetDecalMat = createStreetDecalMaterial(this.groundMat.detail);
+  /** Curbstones and street decals, from now on for every chunk. Call before the first update. */
+  dressStreets(streets: DressStreet[], avoid: Avoid[], marks: Mark[] = []) { for (const w of this.workers) w.postMessage({ dress: { streets, avoid, marks } }); }
   readonly propMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
   /** Storefront spill on the sidewalk: additive, warm, radial falloff from the door; on with the street lights. */
   readonly spillMat = (() => {
@@ -192,7 +201,8 @@ export class World {
   }
 
   /** Called every frame (cheap): decide desired LOD per chunk, enqueue loads, swap visibility. */
-  update(camPos: THREE.Vector3) {
+  /** `eye`: the camera itself, where camPos is the player's */
+  update(camPos: THREE.Vector3, eye?: THREE.Camera) {
     const { lod0Radius, lod1Radius } = this.quality;
     const S = this.manifest.chunkSize;
     const want: { key: string; d: number }[] = [], upgrade: { key: string; d: number }[] = [];
@@ -214,6 +224,7 @@ export class World {
         const heroWait = target === 0 && !!c.heroCut?.length && !!this.heroes && c.heroCut.some((id) => !this.heroes!.heroIds.has(id));
         this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
         if (c.props) c.props.visible = d <= this.quality.propsRadius;
+        if (c.street) for (const m of c.street) m.visible = d <= STREET_R && !this.debugHide.has(m.name);
         if (c.detail) for (let q = 0; q < 4; q++) { // quadrant boxes: 100 m, centred +-50 m from the chunk centre
           const qx = c.cx + (q & 1 ? 50 : -50), qz = c.cz + (q & 2 ? 50 : -50);
           const qd = Math.hypot(Math.max(Math.abs(camPos.x - qx) - 50, 0), Math.max(Math.abs(camPos.z - qz) - 50, 0));
@@ -224,7 +235,7 @@ export class World {
         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
       }
     }
-    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos);
+    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0, camPos, eye);
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
     upgrade.sort((a, b) => a.d - b.d);
@@ -283,7 +294,7 @@ export class World {
     if (!msg.ok) { console.warn('chunk failed', msg.key, msg.error); this.stats.failed++; const c = this.chunks.get(msg.key); if (c?.upgrading) c.upgrading = false; else if (c) c.status = 'idle'; this.pump(); return; }
     this.stats.parseMsTotal += msg.parseMs;
     const t0 = performance.now();
-    this.install(msg.mesh, msg.heroes, msg.heroShell);
+    this.install(msg.mesh, msg.heroes, msg.heroShell, msg.dressing);
     loadReport.chunkReady(msg.parseMs, performance.now() - t0);
     this.pump();
   }
@@ -303,7 +314,7 @@ export class World {
     return out;
   }
 
-  private install(m: ChunkMeshes, heroes?: string[], heroShell?: { position: Float32Array; index: Uint32Array } | null) {
+  private install(m: ChunkMeshes, heroes?: string[], heroShell?: { position: Float32Array; index: Uint32Array } | null, dressing?: Dressing | null) {
     const c = this.chunks.get(m.key);
     if (!c) return;
     const upgrading = !!c.upgrading && c.status === 'ready';
@@ -326,6 +337,13 @@ export class World {
     const lights: THREE.Mesh[] = [];
     if (m.spill.index.length) { const sm = new THREE.Mesh(toGeometry(m.spill), this.spillMat); sm.name = 'spill'; sm.renderOrder = 2; lights.push(sm); }
     if (m.marquee.index.length) { const mm = new THREE.Mesh(toGeometry(m.marquee), this.marqueeMat); mm.name = 'marquee'; lights.push(mm); }
+    const street: THREE.Mesh[] = [];
+    if (dressing) for (const [name, mat, a] of [['curbs', this.groundMat, { position: dressing.curb.position, normal: dressing.curb.normal, facade: dressing.curb.facade!, index: dressing.curb.index }], ['streetDecals', this.streetDecalMat, dressing.decals]] as [string, THREE.Material, Record<string, Float32Array | Uint32Array>][]) {
+      if (!a.index.length) continue;
+      const sg = new THREE.BufferGeometry(); for (const k of Object.keys(a)) if (k !== 'index') sg.setAttribute(k, new THREE.BufferAttribute(a[k], k === 'uv' ? 2 : k === 'facade' || k === 'decal' ? 4 : 3));
+      sg.setIndex(new THREE.BufferAttribute(a.index, 1)); sg.computeBoundingSphere(); sg.computeBoundingBox();
+      const sm = new THREE.Mesh(sg, mat); sm.name = name; sm.receiveShadow = true; if (name === 'streetDecals') sm.renderOrder = 1; street.push(sm);
+    }
     let plugs: ChunkState['plugs'];
     if (m.plugs.index.length) {
       const pg = toGeometry(m.plugs);
@@ -339,12 +357,12 @@ export class World {
       for (const id of units.keys()) if (this.liveUnits.has(id)) this.applyPlug(plugs, id, true);
       lights.push(pm);
     }
-    lod0.add(b, g, pr, ...detail, ...lights);
+    lod0.add(b, g, pr, ...detail, ...lights, ...street);
     const lod1 = new THREE.Mesh(toGeometry(m.buildingsLod1), this.buildingMat); lod1.name = 'lod1';
     group.add(lod0, lod1);
     lod0.visible = false; lod1.visible = false;
     const win = m.windows; for (let k = 0; k < win.length; k += 6) { win[k] += c.cx; win[k + 2] += c.cz; }
-    Object.assign(c, { group, lod0, lod1, props: pr, detail, plugs, windows: win, status: 'ready', lod: -1, full: true, holdCpu: [b, g, pr, ...detail, ...lights.filter((l) => l.name !== 'plugs'), lod1] });
+    Object.assign(c, { group, lod0, lod1, props: pr, detail, street, plugs, windows: win, status: 'ready', lod: -1, full: true, holdCpu: [b, g, pr, ...detail, ...lights.filter((l) => l.name !== 'plugs'), ...street, lod1] });
     group.userData = { chunk: m.key, stats: m.stats };
     this.root.add(group);
     if (!upgrading) this.stats.ready++;
@@ -419,7 +437,7 @@ export class World {
     const lod1 = new THREE.Mesh(toGeometry(m.buildingsLod1), this.buildingMat); lod1.name = 'lod1';
     group.add(lod0, lod1); lod0.visible = false; lod1.visible = false;
     const win = m.windows; for (let k = 0; k < win.length; k += 6) { win[k] += c.cx; win[k + 2] += c.cz; }
-    Object.assign(c, { group, lod0, lod1, props: undefined, detail: undefined, plugs: undefined, windows: win, status: 'ready', lod: -1, full: false, holdCpu: [lod1] });
+    Object.assign(c, { group, lod0, lod1, props: undefined, detail: undefined, street: undefined, plugs: undefined, windows: win, status: 'ready', lod: -1, full: false, holdCpu: [lod1] });
     group.userData = { chunk: m.key, stats: m.stats };
     this.root.add(group);
     this.stats.ready++;
@@ -431,7 +449,7 @@ export class World {
     c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     c.lod0.clear();
     for (const [id, k] of this.unitChunk) if (k === c.key) this.unitChunk.delete(id);
-    Object.assign(c, { props: undefined, detail: undefined, plugs: undefined, full: false, lod: -1, heroCut: undefined });
+    Object.assign(c, { props: undefined, detail: undefined, street: undefined, plugs: undefined, full: false, lod: -1, heroCut: undefined });
     if (c.holdCpu) c.holdCpu = c.holdCpu.filter((m) => m === c.lod1);
     this.stats.downgrades++;
     this.heroes?.chunkGone(c.key);
@@ -457,7 +475,7 @@ export class World {
     if (!c.group) return;
     c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     this.root.remove(c.group);
-    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined, heroCut: undefined });
+    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, street: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined, heroCut: undefined });
     this.stats.ready--;
     this.heroes?.chunkGone(c.key);
     for (const cb of this.onChunkUnload) cb(c.key);

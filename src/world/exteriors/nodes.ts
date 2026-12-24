@@ -49,6 +49,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   // per-material numbers go in as uniforms, never as literals: materials of one family then generate the same shader text
   // and share one program (PERF 9.4: Low linked 122 programs for this table)
   const K = (v: number): N => uniform(v), K3 = (v: readonly number[]): N => uniform(new THREE.Vector3(v[0], v[1], v[2]));
+  const N0 = (e: N): N => e ?? vec3(0, 0, 0);
   const side = def.doubleSide ? THREE.DoubleSide : THREE.FrontSide;
 
   if (def.kind === 'clockhand') {
@@ -59,6 +60,20 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.positionNode = T.positionLocal.add(right.mul(y.mul(sn).add(x.mul(c)))).add(vec3(0, 1, 0).mul(y.mul(c).sub(x.mul(sn))));
     // green = 1: the opal dial itself (uv 0, so it stays put), white by day, lit from behind after dusk but dim enough to read the hands
     m.colorNode = mix(K3(def.color ?? [0.03, 0.03, 0.03]), vec3(0.74, 0.71, 0.63), vc.g); m.emissiveNode = vec3(1, 0.86, 0.6).mul(vc.g).mul(ctx.lightsOn).mul(0.3); m.roughnessNode = K(def.roughness ?? 0.45); m.metalnessNode = float(0);
+    return m;
+  }
+
+  if (def.kind === 'farwall') {
+    // far.ts: windows by the cell, faded to their average once a cell is under a couple of pixels, so nothing sparkles
+    const m = new THREE.MeshStandardNodeMaterial({ side: THREE.FrontSide }), u: N = uv(), shop: N = step(900, u.y), on: N = step(0, u.y), cell: N = floor(u), f: N = fract(u);
+    const fw: N = vec2(fwidthSafe(T, u.x), fwidthSafe(T, u.y)).max(1e-4), band = (x: N, a: N, b: N, w: N): N => clamp(x.sub(a).div(w).add(0.5), 0, 1).mul(clamp(b.sub(x).div(w).add(0.5), 0, 1));
+    const lo: N = mix(vec2(0.25, 0.22), vec2(0.05, 0.12), shop), hi: N = mix(vec2(0.75, 0.76), vec2(0.95, 0.72), shop), avg: N = hi.x.sub(lo.x).mul(hi.y.sub(lo.y));
+    const sharp: N = band(f.x, lo.x, hi.x, fw.x).mul(band(f.y, lo.y, hi.y, fw.y)), far: N = smoothstep(0.8, 1.8, max(fw.x, fw.y)), win: N = mix(sharp, avg, far).mul(on);
+    const h: N = hash(cell.x.mul(7.13).add(cell.y.mul(157.7))), blind: N = step(0.62, fract(h.mul(17.3))), lit: N = mix(step(h, float(0.14)), step(h, float(0.66)), shop), litA: N = mix(lit, mix(float(0.14), float(0.66), shop), far);
+    const pane: N = mix(vec3(0.07, 0.075, 0.085), vec3(0.3, 0.29, 0.26), blind.mul(float(1).sub(shop)).mul(float(1).sub(far)).add(far.mul(0.38)));
+    m.colorNode = mix(vc, pane, win); m.roughnessNode = mix(K(def.roughness ?? 0.88), float(0.2), win.mul(float(1).sub(far))); m.metalnessNode = float(0);
+    const warm: N = mix(vec3(1, 0.74, 0.42), vec3(0.85, 0.95, 1), step(0.7, fract(h.mul(5.9))));
+    m.emissiveNode = warm.mul(win).mul(litA).mul(ctx.lightsOn).mul(mix(float(0.42), float(0.8), shop)).add(N0(ctx.lampE).mul(float(1).sub(win)));
     return m;
   }
 
@@ -411,8 +426,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;
     lm.colorNode = t.rgb; lm.opacityNode = t.a; lm.roughnessNode = K(def.roughness ?? 0.35); lm.metalnessNode = K(def.metalness ?? 0.6);
     // gold leaf reads on dark glass: lamp light + a lift from the shop light behind at night + a little sky glint by day
-    lm.emissiveNode = def.png?.includes('signs2') ? t.rgb.mul(ctx.lampE) : t.rgb.mul(ctx.lampE).add(t.rgb.mul(ctx.lightsOn.mul(0.35).add(0.06)));
-    if (def.png?.includes('signs2')) { lm.metalnessNode = float(0); lm.roughnessNode = float(0.9); }
+    const matte = /signs2|wallads/.test(def.png ?? ''); // painted signs, not leaf (the wall ads shone like gold when they moved to their own atlas)
+    lm.emissiveNode = matte ? t.rgb.mul(ctx.lampE) : t.rgb.mul(ctx.lampE).add(t.rgb.mul(ctx.lightsOn.mul(0.35).add(0.06)));
+    if (matte) { lm.metalnessNode = float(0); lm.roughnessNode = float(0.9); }
     return lm;
   }
 
@@ -421,8 +437,14 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // instancing multiplies a per-instance `flash` (the alarm box during a call) into the glow; 1 when absent
     const g = new THREE.MeshStandardNodeMaterial({ side });
     const flash: N = ctx.flash ?? float(1);
-    g.colorNode = vc.mul(0.6); g.roughnessNode = K(def.roughness ?? 0.15); g.metalnessNode = float(0);
-    g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+    g.colorNode = vc.mul(0.6); g.metalnessNode = float(0);
+    g.roughnessNode = mix(K(def.roughness ?? 0.15), float(0.9), step(normalWorld.y, -0.7)); // a lit panel facing down (a marquee's underside) is dusty painted metal: as glass it mirrored a white glare at noon
+    // sign bulbs that chase: uv.y over 1000 marks a bulb, uv.x is its place in the row; every fourth is bright and the wave steps along
+    // (the rest of the globes keep uv in metres, far below the mark, and burn steadily)
+    const step4: N = fract(floor(uv().x.add(0.5)).mul(0.25).sub(floor(T.time.mul(5)).mul(0.25))), chase: N = mix(float(1), mix(float(0.5), float(1.35), step(0.7, step4)), step(1000, uv().y).mul(step(uv().y, 2000)));
+    // uv.y over 2000 marks a neon tube: switched off by day it is grey glass, whatever colour its gas burns
+    const tube: N = step(2000, uv().y); g.colorNode = mix(vc.mul(0.6), vec3(0.3, 0.3, 0.29), tube);
+    g.emissiveNode = vc.mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'nosing') {

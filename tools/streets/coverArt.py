@@ -1,0 +1,106 @@
+"""Drawn (not photographed) art for what lies in the street: iron covers, gratings, cellar plate, vault lights, patches, tar, stains.
+  python3 -I tools/streets/coverArt.py <out dir>
+One 512 px RGBA picture a layer: R square root of brightness, G/B normal x/y from a drawn height, A coverage.
+No lettering: a real cover carries a maker's or a utility's name, and those are other people's."""
+import sys, os
+import numpy as np
+from PIL import Image
+out = sys.argv[1]; os.makedirs(out, exist_ok=True); N = 512; K = 2; M = N * K; rng = np.random.default_rng(74)
+Y, X = np.meshgrid((np.arange(M) + 0.5) / M, (np.arange(M) + 0.5) / M, indexing='ij'); cx, cy = X - 0.5, Y - 0.5; r = np.hypot(cx, cy); th = np.arctan2(cy, cx)
+fy, fx = np.meshgrid(np.fft.fftfreq(M) * M, np.fft.fftfreq(M) * M, indexing='ij'); F = np.hypot(fx, fy)
+def field(lo, slope, hi=300):
+    a = np.fft.ifft2(np.fft.fft2(rng.normal(size=(M, M))) * np.where((F >= lo) & (F < hi), np.maximum(F, 1) ** -slope, 0)).real; return a / a.std()
+def blur(a, s): return np.fft.ifft2(np.fft.fft2(a) * np.exp(-2 * (np.pi * s * K * F / M) ** 2)).real
+st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
+def save(name, h, lum, alpha, size, depth, soft=0.8):
+    """h 0..1 drawn height, `depth` its real range and `size` the picture's width, both in meters"""
+    h = blur(h, soft); g = depth / (size / M); gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 * g; gy = (np.roll(h, 1, 0) - np.roll(h, -1, 0)) / 2 * g; n = np.sqrt(gx * gx + gy * gy + 1)
+    ch = np.stack([np.sqrt(np.clip(lum, 0, 1)), 0.5 - 0.5 * gx / n, 0.5 - 0.5 * gy / n, np.clip(alpha, 0, 1)], -1).reshape(N, K, N, K, 4).mean((1, 3))
+    Image.fromarray((ch * 255 + 0.5).astype(np.uint8), 'RGBA').save(f'{out}/{name}.png')
+wear, rust, grit = field(3, 1.3), field(6, 1.0), field(40, 0.3)
+def iron(h, dirtlow=0.62):  # tops rubbed bright by tires and shoes, dirt packed in the low places
+    return np.clip(0.085 + 0.075 * h * (0.8 + 0.25 * wear) + 0.012 * rust + 0.01 * grit, 0.02, 1) * (dirtlow + (1 - dirtlow) * h)
+ring = lambda a, b, s=0.004: st(a - s, a, r) * (1 - st(b, b + s, r))
+# 0 waffle cover: raised squares inside two rims, a pick hole at each side
+p = 1 / 15; sq = st(0.16, 0.24, np.minimum(1 - np.abs((X / p) % 1 * 2 - 1), 1 - np.abs((Y / p) % 1 * 2 - 1))); inner = 1 - st(0.405, 0.41, r)
+h = sq * inner * 0.8 + ring(0.415, 0.44) * 0.85 + ring(0.458, 0.495) * 1.0
+for s in (-1, 1): h *= st(0.014, 0.02, np.hypot(cx - s * 0.36, cy * 0.6))
+save('0_cover_waffle', h, iron(h), 1 - st(0.494, 0.499, r), 0.84, 0.007)
+# 1 vented cover: rings of round holes between raised rings, spokes
+h = 0.55 * np.ones_like(r)
+for a, b in ((0.05, 0.075), (0.155, 0.175), (0.265, 0.285), (0.375, 0.395)): h = np.maximum(h, ring(a, b))
+h = np.maximum(h, ((np.abs(((th / (2 * np.pi) * 12) % 1) - 0.5) * 2 * np.pi / 12 * r < 0.006) & (r > 0.075) & (r < 0.375)) * 1.0); dark = np.ones_like(r)
+for R, n in ((0.115, 6), (0.22, 12), (0.33, 24)):
+    t = ((th / (2 * np.pi) * n + 0.5) % 1 - 0.5) * 2 * np.pi / n * R; hole = 1 - st(0.018, 0.022, np.hypot(r - R, t)); h *= 1 - hole; dark *= 1 - 0.93 * hole
+h = np.where(r > 0.405, ring(0.42, 0.445) * 0.8 + ring(0.46, 0.495), h); save('1_cover_vented', h, iron(h) * dark, 1 - st(0.494, 0.499, r), 0.84, 0.008)
+# 2 subway grating, repeats every 0.5 m: bearing bars on edge, round ties across; dark below
+bar = 1 - st(0.17, 0.24, np.abs((X * 16) % 1 - 0.5)); tie = 1 - st(0.05, 0.08, np.abs((Y * 5) % 1 - 0.5)); h = np.maximum(bar, tie * 0.75)
+save('2_grating', h, np.clip(0.012 + h * (0.12 + 0.02 * wear + 0.02 * rust), 0, 1), np.ones_like(r), 0.5, 0.012, 0.6)
+# 3 diamond plate, repeats every 0.4 m
+def lug(u, v, s): a, b = u + s * v, v - s * u; return np.clip(1 - (a / 0.62) ** 2 - (b / 0.17) ** 2, 0, 1) ** 0.5
+G = 10; u, v = (X * G) % 1 * 2 - 1, (Y * G) % 1 * 2 - 1; par = ((np.floor(X * G) + np.floor(Y * G)) % 2) * 2 - 1; h = lug(u / 1.42, v / 1.42, par) ; h = np.clip(h, 0, 1)
+save('3_plate', h, np.clip(0.105 + 0.07 * h * (1 + 0.3 * wear) + 0.018 * rust + 0.01 * grit, 0.03, 1), np.ones_like(r), 0.4, 0.0025)
+# 4 vault lights, repeats every 0.6 m: glass discs in an iron-ribbed slab, some gone and filled with cement
+G = 8; ci = (np.floor(X * G) + np.floor(Y * G) * G).astype(int); q = rng.random(G * G)[ci]; d = np.hypot((X * G) % 1 - 0.5, (Y * G) % 1 - 0.5); glass = 1 - st(0.33, 0.36, d); rim = st(0.33, 0.36, d) * (1 - st(0.41, 0.44, d))
+h = 0.55 + 0.3 * rim - 0.15 * glass; tone = np.where(q < 0.16, 0.26, 0.035 + 0.06 * q); save('4_vault_light', h, (0.2 + 0.015 * grit + 0.02 * wear) * (1 - glass) * (1 - 0.45 * rim) + glass * tone, np.ones_like(r), 0.6, 0.005)
+# 5 catch basin: a heavy slotted grate in its frame
+fr = np.maximum(np.abs(cx), np.abs(cy)); slot = st(0.10, 0.16, np.abs((X * 9) % 1 - 0.5) * -1 + 0.34) * st(0.05, 0.09, 0.44 - np.abs(cy)) * (st(0.03, 0.05, np.abs(cy))) * (np.abs(cx) < 0.43)
+h = 1 - slot; h *= 1 - 0.7 * ((fr > 0.452) & (fr < 0.462)); save('5_basin', h, iron(h) * (1 - 0.94 * slot), 1 - st(0.488, 0.498, fr), 0.8, 0.02)
+# 6 small valve cap
+h = ring(0.33, 0.47, 0.02) * 1.0 + (1 - st(0.27, 0.29, r)) * 0.8; h *= 1 - 0.8 * (1 - st(0.03, 0.05, np.hypot(cx, cy * 0.35))); save('6_cap', h, iron(h), 1 - st(0.48, 0.495, r), 0.24, 0.006)
+# 7 patch edge, 8 tar seam (runs along x), 9 pothole, 10 stain, 11 coal chute
+wob = 0.008 * field(3, 1.6, 40) + 0.0012 * field(20, 0.8); e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) + wob; body = st(0.022, 0.034, e); tar = st(0.012, 0.024, e) * (1 - st(0.045, 0.07, e + 0.4 * wob))
+save('7_patch', body * 0.5 + tar * 0.45, np.clip(0.30 + 0.03 * wear + 0.02 * grit - 0.19 * tar, 0.05, 1), np.maximum(body * 0.94, tar), 1.6, 0.012, 1.5)
+wave = lambda lo, hi, sl: (lambda q: q / q.std())(np.fft.ifft(np.fft.fft(rng.normal(size=M)) * np.where((np.abs(np.fft.fftfreq(M) * M) >= lo) & (np.abs(np.fft.fftfreq(M) * M) < hi), np.maximum(np.abs(np.fft.fftfreq(M) * M), 1) ** -sl, 0)).real)[None, :]
+# a thin crack that forks, with tar run into only some of it: broad and glossy where filled, a dark hairline where not
+fill = st(-0.1, 0.5, field(2, 1.7, 14)); a = np.zeros_like(r); lum = np.full_like(r, 0.05)
+def crack_(g, on, w0): # where the smooth field g crosses zero: a line of even width however it turns
+    global a, lum
+    gx, gy = (np.roll(g, -1, 1) - np.roll(g, 1, 1)) * M / 2, (np.roll(g, -1, 0) - np.roll(g, 1, 0)) * M / 2; d = np.abs(g) / np.maximum(np.hypot(gx, gy), 0.35)
+    hair = (1 - st(0.002, 0.0065, d)) * on * 0.85; w = (0.006 + 0.017 * fill * (1 + 0.25 * field(6, 1.0, 40))) * w0; tarred = (1 - st(np.maximum(w - 0.004, 0), w + 0.003, d)) * st(0.15, 0.4, fill) * on
+    a = np.maximum(a, np.maximum(hair, tarred)); lum = np.where(tarred > 0.3, 0.085 + 0.02 * wear, lum)
+bend = cy + 0.05 * field(1, 2.6, 9) + 0.0036 * field(8, 1.4, 44); crack_(bend, np.ones_like(r), 1.0)
+for x0, dr, ln in ((0.2, 1, 0.34), (0.5, -1, 0.3), (0.74, 1, 0.22)): # forks leave it at a slant and die out
+    q = np.clip((X - x0) / ln, 0, 1); crack_(bend - dr * (X - x0) * 0.9 + 0.0036 * field(7, 1.4, 44), ((X > x0) & (q < 1)) * st(1.0, 0.55, q), 0.55)
+a *= np.abs(cy) < 0.47; save('8_tar', a, np.clip(lum, 0.02, 1), a, 0.9, 0.003, 0.8)
+e = 0.33 + 0.05 * field(2, 1.8, 24) + 0.004 * field(20, 0.7) - r; pit = st(0, 0.05, e); stones = field(30, 0.2, 120); save('9_pothole', 1 - pit + 0.10 * stones * pit, np.clip(0.20 - 0.09 * st(0.0, 0.03, e) * (1 - st(0.05, 0.1, e)) + 0.05 * stones * pit, 0.03, 1), st(-0.03, 0.0, e), 0.7, 0.045, 1.2)
+run = field(5, 1.0)
+h = ring(0.42, 0.49, 0.01) + (1 - st(0.40, 0.41, r)) * (0.35 + 0.5 * (st(0.3, 0.5, np.cos(th * 8)) * (r > 0.12) * (r < 0.36)) + 0.5 * (1 - st(0.08, 0.09, r))); save('11_chute', h, iron(h), 1 - st(0.488, 0.497, r), 0.42, 0.006)
+
+# 12 soot at the foot of a wall: repeats every 2 m along x, the wall at the picture's top (v 1), ragged where it thins out
+v1 = 1 - Y; reach = 0.45 + 0.13 * wave(1, 12, 1.0) + 0.06 * field(5, 1.0); save('12_soot', np.zeros_like(r), 0.10 + 0.02 * run, np.clip(st(1 - reach - 0.4, 0.93, v1) * (0.74 + 0.14 * field(4, 0.9)), 0, 0.92) * st(0, 0.06, v1), 2, 0)
+def blobs(n, rad, spread, lo=0.4, power=1.0): # scattered soft-edged spots, denser in the middle
+    o = np.zeros((M, M))
+    for _ in range(n):
+        q = spread * rng.random() ** power; t = rng.random() * 2 * np.pi; px, py = (0.5 + q * np.cos(t)) * M, (0.5 + q * np.sin(t)) * M; R0 = rad * M * (0.55 + 0.9 * rng.random() ** 2); b = int(R0 * 1.8) + 2; xa, xb, ya, yb = int(max(0, px - b)), int(min(M, px + b)), int(max(0, py - b)), int(min(M, py + b)); yy, xx = np.mgrid[ya:yb, xa:xb]
+        th_ = np.arctan2(yy - py, xx - px); R1 = R0 * (1 + 0.16 * np.sin(2 * th_ + t) + 0.1 * np.sin(3 * th_ + 5 * t)); o[ya:yb, xa:xb] = np.maximum(o[ya:yb, xa:xb], np.clip((R1 - np.hypot(xx - px, yy - py)) / (R0 * 0.35 + 1), 0, 1) * (lo + (1 - lo) * rng.random()))
+    return o
+# 13 drips: a dark core of rust and lime under an air conditioner, splashes round it. 14 trodden gum, black, 1.2 m of it
+core = st(0.0, 0.2, 0.16 + 0.04 * field(2, 1.6, 30) - r); dr = np.maximum(blobs(90, 0.013, 0.36, 0.3, 0.8), core * 0.75); halo = st(0.14, 0.17, r + 0.02 * field(3, 1.4, 30)) * (1 - st(0.17, 0.22, r + 0.02 * field(3, 1.4, 30)))
+save('13_drips', np.zeros_like(r), np.where(halo * 0.5 > dr, 0.5, 0.11 + 0.02 * run), np.maximum(dr * 0.8, halo * 0.3), 0.8, 0)
+gm = blobs(46, 0.0125, 0.46, 0.55, 0.75); save('14_gum', gm * 0.4, np.clip(0.075 + 0.05 * rng.random() + 0.01 * run, 0.03, 1), gm * 0.85, 1.2, 0.001)
+# 15 worn patch: no outline, edges feathered into the old road, sagging in the middle. 16 sawn patch: straight edges, a hairline joint, one side lipped with tar
+wob = 0.030 * field(2, 1.7, 30) + 0.006 * field(12, 0.9); e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) + wob - 0.02; body = st(0.0, 0.075, e); save('15_patch_worn', 1 - 0.8 * st(0.0, 0.28, e), np.clip(0.30 + 0.05 * wear + 0.02 * grit + 0.05 * st(0.1, 0.0, e), 0.05, 1), body * (0.80 + 0.08 * field(4, 1.0)), 1.6, 0.014, 3)
+e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) - 0.006 + 0.0012 * field(8, 1.0); joint = st(0, 0.003, e) * (1 - st(0.005, 0.009, e)); side = st(0.012, 0.0, np.abs(0.5 + cx + 0.0 - 0.012 - 0.007 * wave(2, 40, 0.9).T)) ; save('16_patch_sawn', 1 - joint - 0.5 * st(0.0, 0.22, e), np.clip(0.30 + 0.028 * wear + 0.025 * grit - 0.24 * np.maximum(joint, side), 0.04, 1), np.maximum(st(0, 0.004, e) * 0.95, side * 0.9), 1.6, 0.010, 1.0)
+# 17 trodden paper, matchbooks and butts   18 leaves gone flat and brown
+def scraps(n, w, h_, tones):
+    a_, l_ = np.zeros((M, M)), np.full((M, M), 0.3)
+    for _ in range(n):
+        px, py, t, ww, hh, tone = rng.random() * M, (0.5 + 0.4 * (rng.random() - 0.5) * 2) * M, rng.random() * np.pi, w * M * (0.5 + rng.random()), h_ * M * (0.5 + rng.random()), rng.choice(tones); u_, v_ = (X * M - px) * np.cos(t) + (Y * M - py) * np.sin(t), -(X * M - px) * np.sin(t) + (Y * M - py) * np.cos(t)
+        near_ = (np.abs(u_) < ww) & (np.abs(v_) < hh); m_ = near_ & (np.maximum(np.abs(u_) / ww, np.abs(v_) / hh) < 0.86 + 0.09 * tear); a_[m_] = 1; l_[m_] = tone * (0.82 + 0.1 * run[m_] + 0.12 * np.sign(u_[m_] - ww * (rng.random() - 0.5)))
+    return a_, l_
+tear = field(18, 0.6, 160); a1, l1 = scraps(9, 0.045, 0.032, [0.42, 0.34, 0.5, 0.26]); a2, l2 = scraps(34, 0.014, 0.0035, [0.5, 0.36, 0.3]); save('17_scraps', np.maximum(a1, a2), np.clip(np.where(a2 > 0, l2, l1), 0.04, 0.6), np.maximum(a1, a2) * 0.96, 1.4, 0.002)
+a_, l_ = np.zeros((M, M)), np.full((M, M), 0.2)
+for _ in range(34): # an ellipse nipped to a point at both ends, with a midrib
+    px, py, t, L_ = rng.random() * M, (0.5 + 0.38 * (rng.random() - 0.5) * 2) * M, rng.random() * np.pi, M * (0.022 + 0.022 * rng.random()); u_, v_ = ((X * M - px) * np.cos(t) + (Y * M - py) * np.sin(t)) / L_, (-(X * M - px) * np.sin(t) + (Y * M - py) * np.cos(t)) / L_; m_ = (np.abs(u_) < 1) & (np.abs(v_) < 0.55 * (1 - u_ ** 2) * (1 + 0.12 * np.sin(u_ * 9 + t))); a_[m_] = 1; l_[m_] = (0.12 + 0.16 * rng.random()) * np.where(np.abs(v_[m_]) < 0.04, 1.35, 1)
+save('18_leaves', a_, np.clip(l_ * (1 + 0.1 * run), 0.03, 1), a_ * 0.95, 1.2, 0.002)
+
+# 10 spilled and tracked: a few overlapping spills with a hard rim that dried darker, drops thrown outward, a trail
+def spill(px, py, R0, k): # signed distance-like height of one spill, ragged by noise that grows outward
+    th_ = np.arctan2(cy - py, cx - px); d_ = np.hypot(cx - px, cy - py); return R0 * (1 + 0.20 * np.sin(3 * th_ + k) + 0.12 * np.sin(7 * th_ + 2 * k)) + 0.012 * field(6, 1.2, 60) - d_
+al = np.zeros_like(r)
+for px, py, R0, k, w in ((-0.05, 0.03, 0.17, 1.1, 0.62), (0.13, -0.09, 0.10, 2.7, 0.5), (-0.20, -0.14, 0.075, 4.2, 0.55), (0.20, 0.17, 0.06, 0.4, 0.5)):
+    e = spill(px, py, R0, k); al = np.maximum(al, w * (0.55 * st(0, 0.006, e) + 0.45 * st(0, 0.004, e) * (1 - st(0.008, 0.02, e))) * (0.8 + 0.14 * field(30, 0.5)))
+drop_ = blobs(120, 0.008, 0.47, 0.35, 0.7); save('10_stain', np.zeros_like(r), 0.12 + 0.02 * run, np.clip(np.maximum(al, drop_ * 0.7), 0, 0.9) * st(0.5, 0.46, np.maximum(np.abs(cx), np.abs(cy))), 1.2, 0)
+# 19 rubber left by a turning tire: the whole mark along x, ribbed, scuffed, fading at both ends
+rib = 0.6 + 0.4 * st(0.12, 0.3, np.abs((Y * 6) % 1 - 0.5)); al = st(0.02, 0.10, Y) * st(0.98, 0.9, Y) * rib * st(0, 0.3, X) * st(1.0, 0.6, X) * np.clip(0.42 + 0.30 * field(3, 0.8) + 0.2 * field(40, 0.3), 0, 0.85); save('19_tire', np.zeros_like(r), 0.06 + 0.01 * run, al, 1, 0)

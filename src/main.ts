@@ -78,6 +78,7 @@ import { Party } from './player/Party';
 import { SaveManager } from './save/SaveManager';
 import type { SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
+import { poleObstacles } from './world/streets/poleObstacles';
 import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
@@ -156,7 +157,7 @@ async function main() {
   const quality = { ...PRESETS[tier.name] };
   // 9.4 gate (Low textures): exteriors' facade sets, the PBR material sets (2D and MaterialLibrary arrays) and vegetation's
   // maps load their 512 files at 256 on Low; sign lettering stays 512 (set before any load starts)
-  if (quality.name === 'low' && params.get('texcap') !== '0') setTextureCap(256, ['textures/exteriors/', 'textures/materials/', 'vegetation/'], ['textures/exteriors/signs/']);
+  if (quality.name === 'low' && params.get('texcap') !== '0') setTextureCap(256, ['textures/exteriors/', 'textures/materials/', 'textures/streets/cover_', 'vegetation/'], ['textures/exteriors/signs/']);
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio, { timestamps: tier.bench });
   // P0 2026-12-17: in the main loop's render a new pipeline links without blocking (its object draws once linked, a frame
@@ -209,7 +210,7 @@ async function main() {
   if (params.has('bounce')) atmosphere.bounceK = Number(params.get('bounce')) || 0; // ?bounce=0: the street-bounce fill off, for A/B
   // sky IBL: opt-in until verified against the look target; ?env=<intensity> (the raw sky is ~20x brighter than the fill)
   if (params.get('sky') !== 'analytic') { atmosphere.enableHdri(`${import.meta.env.BASE_URL}textures/sky/`, quality.name === 'low' && params.get('texcap') !== '0' ? 'low/' : ''); if (params.has('skyknee')) atmosphere.hdri!.knee = Number(params.get('skyknee')); } // ?sky=analytic: the old sky, for A/B
-  if (params.get('air') !== '0') attachHaze(scene);
+  if (params.get('air') !== '0') attachHaze(scene, quality.name !== 'low');
   if (atmosphere.hdri) { const h = atmosphere.hdri; mirrorSky.at = (d) => ({ rgb: h.radiance(d, false).rgb, amount: h.amount }); }
   atmosphere.envEnabled = params.has('env') && params.get('env') !== '0';
   if (atmosphere.envEnabled) atmosphere.envIntensity = Number(params.get('env')) || 0.05;
@@ -244,7 +245,7 @@ async function main() {
   // PBR step 2: material-library detail on the ground (asphalt, sidewalk) and facades (brick, brownstone, terra cotta, cast iron, tar roofs); streams in behind the title, ?pbr=0 off
   if (params.get('pbr') !== '0') {
     const lib = materialLibrary(renderer, quality.name as never);
-    void world.groundMat.pbr.load(lib).then(() => loadReport.mark('pbr ground')).catch((e) => console.warn('[pbr] ground sets', e));
+    void Promise.all([world.groundMat.detail.load(renderer, quality.name as never), world.streetDecalMat.load(renderer, quality.name as never)]).then(() => loadReport.mark('pbr ground')).catch((e) => console.warn('[pbr] ground sets', e));
     // facades: 6 extra array fetches per wall pixel; off on Low (phones) until benched on the device, ?pbr=1 forces it
     if (quality.name !== 'low' || params.get('pbr') === '1') void world.buildingMat.pbr.load(lib).then(() => loadReport.mark('pbr facades')).catch((e) => console.warn('[pbr] facade sets', e));
   }
@@ -258,7 +259,7 @@ async function main() {
   ]);
   scene.add(skyline);
   const streetLights = buildStreetLights(streets);
-  if (params.has('poleshadow')) setPoleShadowRadius(Number(params.get('poleshadow')) || 0); // ?poleshadow=<m>: pole cells within it cast (default 200, 0 = none, 1e9 = all)
+  if (params.has('poleshadow')) setPoleShadowRadius(Number(params.get('poleshadow')) || 0); // ?poleshadow=<m>: near- and mid-step poles within it cast (default 200, 0 = none)
   // vehicles request 18: the poles are solid (cars took the lamps' line straight through them). Ø 24 cm, 8 m tall, from the kerb top
   physics.addPosts(placeStreetLights(streets).map((p) => ({ x: p.x, y: p.y, z: p.z, r: 0.12, h: 8 })));
   physics.addStatic(subwayStairBoxes()); // exteriors 7(b): the BMT stair flights in the cut wells
@@ -266,7 +267,8 @@ async function main() {
   // the lamp field: world materials sum the four nearest lamps per fragment (streetlight pass; replaces the disc pools)
   // vegetation 3: the parks' acorn globes join the field (kind 2, dim and warm), after the street lamps so lamp ids
   // (lampSpots' exclusion) are unchanged; Parks or vegetation's ParkDressing draws the fixtures themselves
-  const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
+  let parkSpots: { x: number; z: number; r: number }[] = []; // trees, benches and park lamps
+  const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][]; trees?: number[][]; benches?: number[][] }) => { parkSpots = [...(d.trees ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.benches ?? []).map(([x, z]) => ({ x, z, r: 0.9 })), ...(d.lamps ?? []).map(([x, z]) => ({ x, z, r: 0.3 }))]; return d; }).then((d) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
   setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps]));
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
@@ -278,7 +280,7 @@ async function main() {
   { const d = params.get('wetdark')?.split(',').map(Number); if (d && d.length === 2 && d.every((v) => v > 0 && v <= 1)) wetU.dark.value.set(d[0], d[1]); }
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   wetWall(world.buildingMat, { drink: 0.52, gloss: 0.15, runs: false }); // before the lamps: their light on it darkens too
-  for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
+  for (const m of [world.groundMat, world.streetDecalMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
   // exteriors hero-block hook (oversight 9.4): the slice's hero buildings replace their shells on every tier, at the
   // tier's LOD (Ultra 0, High/Medium 1, Low 2), plus the slice's road dressing; ?heroes=0 keeps the plain shells
   // interiors 9.4 (fba7a6f8): the shop-window goods atlas and street strip at 512 on Low / phones. Set here, before the
@@ -295,6 +297,8 @@ async function main() {
   scene.add(parks.root);
   const furniture = new StreetFurniture(quality);
   await furniture.load(base + 'furniture.json').catch((e) => console.warn('furniture', e));
+  // curbstones, covers, patches and cellar doors come with the chunks; they keep clear of whatever stands on the sidewalk
+  if (params.get('dress') !== '0') world.dressStreets(streets, [...furniture.obstacles(true), ...poleObstacles(placeStreetLights(streets), furniture.signPosts()).map((p) => ({ ...p, r: 0.3 })), ...parkSpots], furniture.marks());
   scene.add(furniture.root);
   // exteriors request 7: exteriors' street prop kits replace the primitive furniture (instanced per type, kit LOD and
   // material; the shared exteriors materials), once their materials resolve; ?propkits=0 keeps the primitives
@@ -361,7 +365,7 @@ async function main() {
     if (!sim) return;
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
-    sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles()]);
+    sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts())]);
     (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));
@@ -1834,8 +1838,9 @@ async function main() {
       { const gentle = !!settings.get('reduceFlashing'); updateStorm(weather.enabled ? dt : 0, worldClock.date, wetU.rain.value as number, gentle); lightning.update(camera.position, !insideKind, gentle); }
       rainOutside += ((insideKind ? 0 : 1) - rainOutside) * Math.min(1, dt * 6);
       if (atmosphere.hdri?.mesh.visible) (wetU.sky.value as THREE.Color).copy(atmosphere.hdri.horizon); else (wetU.sky.value as THREE.Color).copy(fog.color);
-      if (storm.flash > 0) { const c = wetU.sky.value as THREE.Color, f = storm.flash * 1.5; c.r += 0.78 * f; c.g += 0.86 * f; c.b += f; } // drops, steam and the street's own sheen catch it
-      if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; wetMap.update(camera.position.x, camera.position.z, frameCount < 2); }
+      if (storm.flash > 0) { const c = wetU.sky.value as THREE.Color, f = storm.flash * 0.8; c.r += 0.78 * f; c.g += 0.86 * f; c.b += f; } // drops, steam and the street's own sheen catch it
+      if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; }
+      wetMap.update(camera.position.x, camera.position.z, frameCount < 2); // the dry ground reads it too
       if (wet > 0 && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));
       if (wet > 0 && wetU.ssr.value > 0) streetGlow.update(dt, camera, storefronts.list, lightsOnLevel, light.lightsOn);
       rain.update(rainOutside, wetU.sky.value as THREE.Color, 0.8);
@@ -1862,7 +1867,7 @@ async function main() {
     storefronts.update(dt, camera.position, lightsOnLevel);
     setStreetLightsOn(light.lightsOn);
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
-    updateStreetLightShadows(streetLights, camera.position);
+    updateStreetLightShadows(streetLights, camera.position, dt);
     const eye = gi && adaptOn() ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
     atmosphere.eye = adaptMode() === '2' ? eye : 1;
     renderer.toneMappingExposure = light.exposure * expMul * eye;
@@ -1993,7 +1998,7 @@ async function main() {
     prof.mark('player+physics+gameplay');
     director.update(dt);
     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
-    world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position);
+    world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position, camera);
     // drop chunk vertex arrays three.js keeps after upload (World.releaseUploaded; ~250 MB at minute 1 on Low)
     if ((releaseT -= dt) <= 0) { releaseT = 1; const A = (renderer as unknown as { _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown } })._attributes;
       // hidden lods and unread attributes: uploaded here (AttributeType VERTEX 1 / INDEX 2), so their CPU copies go too
@@ -2063,7 +2068,7 @@ async function main() {
       const v = leaveV.set(o.x, o.y + 1, o.z).project(camera), inView = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
       if ((far && !inView) || c.t > 30) { c.ch.object.removeFromParent(); c.ch.dispose(); leaving.splice(i, 1); }
     });
-    if (signals && sim) guard.run('signals', () => { sigBuf = sim!.signalStates(sigBuf); signals!.update(dt, sigBuf); });
+    if (signals && sim) guard.run('signals', () => { sigBuf = sim!.signalStates(sigBuf); signals!.update(dt, sigBuf, camera.position); });
     // street cars to gameplay (cover, ballistics, carjack targets): traffic within 45 m, parked within 70 m, 2 Hz
     if (gp && sim && simReady && (carSyncT -= dt) <= 0) {
       carSyncT = 0.5;
