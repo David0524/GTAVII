@@ -588,6 +588,10 @@ export class Character {
     for (const [n, r] of R.entries()) { const d = dropProp(body, r, vel, n); if (d) { this.dropped.push(d); (this.object.parent ?? this.object).add(d.mesh); } }
     this.setCarried(false);
   }
+  /** Where what was dropped lies, once it lies still; null: nothing dropped, or still falling. */
+  droppedAt(): THREE.Vector3 | null { const d = this.dropped; return d.length && d.every((q) => q.rest) ? d[0].bone.position : null; }
+  /** What was dropped is in the hands again. */
+  takeBack() { for (const d of this.dropped) d.end(); this.dropped.length = 0; this.setCarried(true); }
   /** Hands follow the props: handles are gripped, a cigarette is pinched, otherwise relaxed. */
   private applyHands() {
     const p = this.outfit.props;

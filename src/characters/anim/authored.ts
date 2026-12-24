@@ -514,6 +514,15 @@ export function authoredClips(): ClipDef[] {
     ],
     contacts: { l: [[0, 1]], r: [[0, 1]] },
   });
+  defs.push({ // a bag off the pavement, just ahead: down on bent knees, the fist to the ground, up again (sim act:pickUp)
+    name: 'pick_up', duration: 1.6, loop: false, base: R,
+    keys: [
+      { t: 0, j: {}, pelvis: [0, 0, 0] },
+      ...[0.6, 0.85].map((t) => ({ t, j: { thigh_l: [-94, 0, -8], thigh_r: [-88, 0, 8], calf_l: [124, 0, 0], calf_r: [124, 0, 0], foot_l: [-30, 0, 0], foot_r: [-36, 0, 0], spine_01: [26, 0, 0], spine_02: [20, 0, 0], spine_03: [12, 0, 0], neck_01: [-16, 0, 0], upperarm_r: [-76, 0, 0], upperarm_l: [-30, 0, 0] } as Record<string, Euler>, pelvis: [0, -0.49, -0.18] as Euler })),
+      { t: 1.55, j: {}, pelvis: [0, 0, 0] },
+    ],
+    contacts: { l: [[0, 1]], r: [[0, 1]] },
+  });
   defs.push({ // three-card monte: bent over the cardboard box, quick hands moving the three cards about
     name: 'deal_cards', duration: 1.6, loop: true,
     base: merge(R, { thigh_l: [-30, 0, -10], thigh_r: [-30, 0, 10], calf_l: [50, 0, 0], calf_r: [50, 0, 0], spine_01: [14, 0, 0], spine_02: [10, 0, 0], spine_03: [5, 0, 0], neck_01: [18, 0, 0],

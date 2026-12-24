@@ -350,3 +350,7 @@ The probe now also takes the picture without the crowd and lists whoever shows w
 
 - **Umbrellas** (`umbrella.ts`, sim `PedView.umbrella`): one shape of about 130 triangles in four cloths in the crowd's batch, stood upright at the holder's fist, mid ring and near ring. No new objects or material; at most four more draw commands on WebGPU. Two short clips for everyone (`walk_umb`, `idle_umb`). Probe: `--umbrellas`.
 - **Fault found on the way:** smoking, eating and drinking never reached the mouth. The relaxed arm changed on 26 November and these clips add their angles to it: the right hand stood at the left shoulder, or behind the back. Now whole poses solved for where the fist goes (`tools/characters/armpose.ts`), with a test (`tests/crowd-hands.test.ts`). Clips not checked: `light_up`, `fan_heat`, phone, vendor work.
+
+## The dropped bag is fetched (2026-12-24, with sim 42c21ccf0; tested in neither together yet)
+
+`CrowdRenderer.onBag` tells the sim once where what was dropped lies (near: when it lies still; mid ring: 1.3 m ahead, only if that person carries something). While `PedView.dropped` is on the sim walks them back; `act:pickUp` plays the new clip `pick_up` (1.6 s, the fist to 21 cm off the ground), then the bag is in the hand again. If they run off, it stays on the ground.

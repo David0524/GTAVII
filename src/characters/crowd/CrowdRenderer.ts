@@ -74,6 +74,8 @@ export interface AgentView {
   lookX?: number; lookZ?: number;
   /** sim PedView: an umbrella up */
   umbrella?: boolean;
+  /** sim PedView: they still mean to fetch what they dropped (after onBag) */
+  dropped?: boolean;
 }
 
 const GAZE = new THREE.Vector3(), NO_GEO = new THREE.InstancedBufferGeometry(), FULL_SHADOWS = typeof location !== 'undefined' && location.search.includes('crowdshadow=full'), KEEP_OLD = typeof location !== 'undefined' && location.search.includes('crowdkeep=1');
@@ -130,7 +132,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
       stagger: { crowd: 'stumble', near: 'stumble' }, exchangedetails: { crowd: 'details', near: 'exchange_details' },
       sitstoop: { crowd: 'sit', near: 'sit_stoop' }, playcards: { crowd: 'cards', near: 'play_cards' }, watch: { crowd: 'watch', near: 'watch' },
       cooloff: { crowd: 'cooloff', near: 'cooloff' }, slumped: { crowd: 'slumped', near: 'slumped' }, sweep: { crowd: 'sweep', near: 'sweep' },
-      smoke: { crowd: 'smoke', near: 'smoke' }, talk: { crowd: 'talk', near: 'talk:neutral' }, // (readPaper: when there is a paper to hold; lean: sim has no distance to the wall)
+      pickup: { crowd: 'pick_up', near: 'pick_up' }, smoke: { crowd: 'smoke', near: 'smoke' }, talk: { crowd: 'talk', near: 'talk:neutral' }, // (readPaper: when there is a paper to hold; lean: sim has no distance to the wall)
     };
     if (ACT[act]) return ACT[act];
   }
@@ -147,7 +149,7 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
 }
 
 interface Template {
-  /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number; /** its body in the shadow batch, and how much taller or shorter it is */ shadow?: number; shadowScale?: number;
+  /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number; /** the baked body holds something */ holds?: boolean; /** its body in the shadow batch, and how much taller or shorter it is */ shadow?: number; shadowScale?: number;
   archetype?: string;
   index: number; appearance: Appearance; outfit: Outfit; kind: string;
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
@@ -157,7 +159,7 @@ interface AgentState { /** camera distance this frame */ d?: number; /** the fra
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
-  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground */ dropped?: boolean;
+  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground; the sim has been told where; it means them to fetch it */ dropped?: boolean; bagTold?: boolean; fetching?: boolean; picking?: boolean;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
   /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string; /** the sim's state last frame */ simState?: string;
@@ -445,7 +447,7 @@ export class CrowdRenderer {
     if (n >= 0) {
       const k = this.poolHave.splice(n, 1)[0], i = this.poolTpl[k], T = this.templates[i] ?? this.waiting.get(i)!, m = pool.mesh(k), skirt = this.skirts.get(i);
       if (skirt) onSkirtBones(m, skirt); this.skirts.delete(i);
-      if (this.batch) T.shape = this.batch.addShape(m, k);
+      T.holds = !!m.held?.some((h) => h > 0); if (this.batch) T.shape = this.batch.addShape(m, k);
       { const w = pool.people[k], s = pool.shadows[w.sh ?? -1]; if (s) { T.shadow = this.shadowShapes[w.sh!]; T.shadowScale = (w.H ?? s.body.H) / s.body.H; } }
       if (!this.batch || (typeof location !== 'undefined' && location.search.includes('crowdbatch=both'))) { const l = this.bakedLod(m, k); T.lods.push(l); T.baked = l; this.object.add(l.mesh); shadowWarm(l.mesh); }
       if (this.waiting.delete(i)) { this.templates[i] = T; this.stats.templatesReady = this.templates.filter(Boolean).length; }
@@ -796,11 +798,23 @@ export class CrowdRenderer {
   /** Off their feet: forward from a run (onto the front), else as before. What they hold falls: near, onto the ground; further off it is just gone */
   private knockDown(id: number, st: AgentState) {
     st.prone = Math.hypot(st.vx, st.vz) >= RUN_FALL; const ch = st.near;
-    ch?.dropCarried([st.vx, 0, st.vz]); st.dropped = true;
+    ch?.dropCarried([st.vx, 0, st.vz]); st.dropped = true; st.bagTold = st.fetching = st.picking = false;
     if (!ch || !st.prone) { this.trigger(id, 'fall_down'); return; }
     st.oneShot = { action: 'fall_down', until: this.clock + VENDOR_ONE_SHOTS.fall_down.seconds, start: this.clock };
     st.nearAction = 'down_prone'; // (fall_run goes on into it by itself)
     void ch.animator.play('fall_run', { blendIn: 0.08 }).catch(() => {});
+  }
+  /** Someone knocked down let go of what they held, and it lies at x, z (sim.bagDropped): the sim may send them back for it */
+  onBag: ((id: number, x: number, z: number) => void) | null = null;
+  /** the bag's part of a frame: say once where it lies; when the sim no longer means them to fetch it after a pick-up, it is in the hand again (left behind, it stays where it is) */
+  private bag(a: AgentView, st: AgentState, T: Template) {
+    if (!st.bagTold) {
+      const at = st.near ? st.near.droppedAt() : null; if (st.near && !at && !(T.holds && this.clock > (st.oneShot?.until ?? 0) + 2)) return;
+      if (!st.near && !T.holds) { st.bagTold = true; return; }
+      st.bagTold = true; const w = a.yaw + this.yawOff; this.onBag?.(a.id, at ? at.x : a.x + Math.sin(w) * 1.3, at ? at.z : a.z + Math.cos(w) * 1.3); return;
+    }
+    if (a.dropped) { st.fetching = true; if (/^act:pickup/i.test(a.state)) st.picking = true; }
+    else if (st.fetching) { if (st.picking) { st.dropped = false; st.near?.takeBack(); } st.fetching = st.picking = false; }
   }
   /** Continuous work the sim doesn't carry as a state (shoeshine: 'shine_shoes' while a customer waits); null releases it. */
   hold(id: number, action: string | null) {
@@ -866,6 +880,7 @@ export class CrowdRenderer {
       // knocked down (tackled, shot, bumped): the sim only says 'down'; the fall is ours to play, once
       if (knockedDown(st.simState, a.state, a.pose)) this.knockDown(a.id, st);
       else if (st.prone && !/^down|get_?up/i.test(a.state)) st.prone = false;
+      if (st.dropped && this.templates[st.tpl]) this.bag(a, st, this.templates[st.tpl]);
       st.simState = a.state;
       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
       st.lastX = a.x; st.lastZ = a.z; st.y = a.y;
@@ -924,7 +939,7 @@ export class CrowdRenderer {
           const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until - 0.25 ? st.nearAction ?? '' : onTheirFront(st.hold ?? stateAction(T.kind, a)?.near ?? '', st.prone);
           if (want !== (st.nearAction ?? '')) {
             if (st.nearAction) st.near.animator.stop();
-            if (want) void st.near.animator.play(want, { loop: !want.startsWith('get_up'), blendIn: want === 'get_up_prone' ? 0.2 : 0.3 }).catch(() => {});
+            if (want) void st.near.animator.play(want, { loop: !want.startsWith('get_up') && want !== 'pick_up', blendIn: want === 'get_up_prone' ? 0.2 : 0.3 }).catch(() => {});
             st.nearAction = want;
             st.near.holdProp(propFor(want, a.carry));
           }
