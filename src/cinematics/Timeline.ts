@@ -160,13 +160,13 @@ export class Timeline {
     } else if (gameplay && (shot.camera?.fromGameplay || shot.camera?.toGameplay)) {
       const gk = (t: number): CamKey => ({ t, pos: gameplay.pos, look: gameplay.look, lensMm: fovLens(gameplay.fov), focusM: 6, fStop: 5.6 });
       if (shot.camera?.fromGameplay) keys = [gk(0), ...keys.filter((k) => k.t > 0)];
-      if (shot.camera?.toGameplay) {
+      if (shot.camera?.toGameplay && !(shot.film as { fadeOut?: number } | undefined)?.fadeOut) { // a shot that fades to black holds its frame: play takes over in the dark
         // its framing holds to its own last key and past it, and the move into play is the last BLEND s, not the whole shot
         const BLEND = 1.2, at = shot.durationSec - BLEND, own = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]), end = own.find((k) => k.t >= shot.durationSec) ?? own[own.length - 1];
         keys = keys.filter((k) => k.t < shot.durationSec);
         if (end && at > (keys[keys.length - 1]?.t ?? 0) + 0.1) keys.push({ ...end, t: at });
         keys.push({ ...gk(shot.durationSec), ease: 'inOut' });
-      }
+      } else if (shot.camera?.toGameplay) keys = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]);
     }
     void i;
     return keys;

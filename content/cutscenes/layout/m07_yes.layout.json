@@ -74,6 +74,7 @@
  "shots": {
   "s1": {
    "camera": {
+    "free": true,
     "fromGameplay": true,
     "keys": [
      {
