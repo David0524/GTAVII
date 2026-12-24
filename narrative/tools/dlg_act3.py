@@ -192,7 +192,7 @@ S("dlg.m26_false_alarm", "M26 o7. (Teddy.) 02:40. Fire bells. Engines on W 31st.
   L("l3b", GUS, "ashamed", "I left the service door open. Prentiss paid me. I'm sorry. I'm sorry.", ifRelationship={f"{T}/{GUS}": "<=-3"}),
   (D, "radio", "(Payphone) Teddy. Your firebug's walking east on Thirty-First. Two cans. Tan jacket."),
   (T, "decisive", "Got him. Delphine, stay with the tenants. I'll find who's paying."))
-S("dlg.m26_prentiss", "M26 o9. A parked car on W 31st & Fifth. Prentiss counting cash for the firebug. Teddy opens the passenger door.",
+S("dlg.m26_prentiss", "M26 o9. A parked car on W 31st & Fifth. Prentiss stands by it, counting cash for the firebug. Teddy steps between him and the driver's door.",
   (PRE, "startled", "Teddy! Ha! What a night! False alarms. Terrible thing. Nobody's fault."),
   (T, "cold", "Your man's two cans are in my lobby. My friend's photograph is in her camera."),
   (PRE, "sweating", "Teddy, Teddy. I'm in the moving business. Moving's healthy. You can't prove—"),

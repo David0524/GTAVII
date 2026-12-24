@@ -50,7 +50,7 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "The man on the bench used to be the wire",
+      "text": "Talk to the man on the bench",
       "script": "dlg.side_vendor_tipsters_3",
       "place": "W 41st St & 6th Ave"
     }

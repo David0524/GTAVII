@@ -30,7 +30,8 @@
       "id": "l5",
       "speaker": "char.carl_mayhew",
       "emotion": "wry",
-      "text": "That's not the gun, kid."
+      "text": "That's not the gun, kid.",
+      "pause": 1
     }
   ]
 }

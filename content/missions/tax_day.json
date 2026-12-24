@@ -40,7 +40,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Club business at Rita's bar",
+      "text": "Talk to Rita at her bar",
       "script": "dlg.m11_rounds",
       "marker": "interior.arden_lobby"
     },
@@ -53,7 +53,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Tina's late with her dues",
+      "text": "Talk to Tina at her cafeteria table",
       "script": "dlg.m11_tina",
       "place": "interior.royal_cafeteria"
     },
@@ -78,7 +78,7 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Bauer's nervous about something",
+      "text": "Talk to Bauer at the arcade door",
       "script": "dlg.m11_bauer",
       "requireNoHeat": true,
       "at": "loc.bauer_arcade"

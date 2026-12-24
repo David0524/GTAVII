@@ -33,7 +33,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Page forty",
+      "text": "Hear the thief out, with the librarian",
       "script": "dlg.enc_overdue_2",
       "place": "here"
     }

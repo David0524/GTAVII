@@ -43,7 +43,7 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m07_notices",
-      "text": "Prentiss is in the lobby with notices",
+      "text": "Talk to Prentiss by the elevator",
       "marker": "interior.corwin_lobby"
     },
     {
@@ -57,7 +57,7 @@
       "id": "o2b",
       "type": "dialogue",
       "script": "dlg.m07_dinner_sideways",
-      "text": "Ma's dinner, Penn South. Company.",
+      "text": "Go up to Ma's apartment for dinner",
       "note": "Comedy beat: a set-up, a burnt roast, cousins in fur in July. Then the serious talk (o3).",
       "marker": "interior.carmen_apartment"
     },
@@ -98,7 +98,7 @@
       "id": "o8",
       "type": "dialogue",
       "script": "dlg.m07_revolver",
-      "text": "Mayhew kept something of yours",
+      "text": "Talk to Mayhew again at the bar",
       "place": "interior.shamrock_rail"
     }
   ],

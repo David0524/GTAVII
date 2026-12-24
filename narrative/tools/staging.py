@@ -28,6 +28,7 @@ OFFSTAGE = {
     "dlg.m26_false_alarm": ["char.delphine_moore"],          # on a payphone
     "dlg.m27_locker": ["char.claudette_bijou"],              # on a payphone
     "dlg.m32_call": ["char.teddy_arce"],                     # on the telephone
+    "dlg.side_screening": ["char.pier17_detective", "char.harold_cho"],   # on the movie screen: Harold Cho has been dead for years
     "dlg.enc_hat_wind_3": ["npc.cart_vendor"],               # sim's own hot-dog cart and vendor, W 38th & 6th NW, 10:00-22:00
 }
 FOLLOW_TO = {   # where the person being followed is going
@@ -88,34 +89,34 @@ DIALOGUE_MARKER = {
 }
 # Scenes added in the player read-through (23 Dec): (mission, before this objective) -> objective.
 INSERT = {
-    ("contact_sheet", "o1"): {"id": "o0", "type": "dialogue", "text": "Bernard has a plan. And a camera.", "script": "dlg.m05_bernard"},
+    ("contact_sheet", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Bernard outside the Corwin", "script": "dlg.m05_bernard"},
     ("contact_sheet", "o7"): {"id": "o6b", "type": "goto", "text": "He hailed a cab: the Pennsylvania, 33rd", "to": "loc.hotel_pennsylvania", "radius": 30},
     ("contact_sheet", "o8"): {"id": "o7b", "type": "dialogue", "text": "Carl. With Lisle.", "script": "dlg.m05_mayhew"},
-    ("five_am", "o1"): {"id": "o0", "type": "dialogue", "text": "Mayhew brought coffee", "script": "dlg.m10_mayhew"},
-    ("cold_room", "o1"): {"id": "o0", "type": "dialogue", "text": "Mayhew has the fur list", "script": "dlg.m14_mayhew_list"},
+    ("five_am", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Mayhew outside the Corwin", "script": "dlg.m10_mayhew"},
+    ("cold_room", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Mayhew outside the Corwin", "script": "dlg.m14_mayhew_list"},
     ("cold_room", "o5"): {"id": "o4c", "type": "dialogue", "text": "See if Yiannis is all right", "script": "dlg.m14_after", "requireNoHeat": True},
-    ("margin_call", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni has added it up", "script": "dlg.m16_eleni"},
-    ("the_lease", "o1"): {"id": "o0", "type": "dialogue", "text": "Tell Tina where you're going", "script": "dlg.m17_tina"},
-    ("cold_storage", "o7"): {"id": "o6b", "type": "dialogue", "text": "Yiannis has something to say", "script": "dlg.m18_after", "requireNoHeat": True},
+    ("margin_call", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Eleni outside the loft", "script": "dlg.m16_eleni"},
+    ("the_lease", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Tina outside the Arden", "script": "dlg.m17_tina"},
+    ("cold_storage", "o7"): {"id": "o6b", "type": "dialogue", "text": "Talk to Yiannis on the dock", "script": "dlg.m18_after", "requireNoHeat": True},
     ("cold_storage", "o8"): {"id": "o7b", "type": "dialogue", "text": "See who's feeding Wurtz", "script": "dlg.m18_delphine"},
-    ("partners_meeting", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni has a note from Lisle", "script": "dlg.m20_eleni_note"},
-    ("cold_storage", None): {"id": "o10b", "type": "dialogue", "text": "Somebody's waiting on the dock", "script": "dlg.m18_negatives", "requireNoHeat": True},
+    ("partners_meeting", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Eleni outside the loft", "script": "dlg.m20_eleni_note"},
+    ("cold_storage", None): {"id": "o10b", "type": "dialogue", "text": "Talk to Miss Moore by the dock door", "script": "dlg.m18_negatives", "requireNoHeat": True},
     ("cold_storage", "o10b"): {"id": "o10a", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
     ("exposure", "o4"): {"id": "o3b", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
-    ("flip", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni took a message", "script": "dlg.m24_message"},
-    ("flip", None): {"id": "o7", "type": "dialogue", "text": "Eleni's at the street door", "script": "dlg.m24_eleni", "requireNoHeat": True},
-    ("labor_day", "o1"): {"id": "o0", "type": "dialogue", "text": "Answer the phone", "script": "dlg.m32_call", "marker": "interior.varelas_office", "offstage": ["char.teddy_arce"]},
+    ("flip", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Eleni outside the loft", "script": "dlg.m24_message"},
+    ("flip", None): {"id": "o7", "type": "dialogue", "text": "Talk to Eleni at the street door", "script": "dlg.m24_eleni", "requireNoHeat": True},
+    ("labor_day", "o1"): {"id": "o0", "type": "dialogue", "text": "Answer the phone in the office", "script": "dlg.m32_call", "marker": "interior.varelas_office", "offstage": ["char.teddy_arce"]},
     ("tax_day", None): {"id": "o7", "type": "dialogue", "text": "Hide it with Marcus", "script": "dlg.m11_marcus", "requireNoHeat": True, "marker": "interior.arden_back_stairs"},
-    ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Tina wants to tell you something", "script": "dlg.m08_tina"},
+    ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Tina outside the Arden", "script": "dlg.m08_tina"},
 }
 TEXT = {
     ("contact_sheet", "o6"): "Tail Lisle down to Herald Square",
     ("the_club", "o3"): "Hand Claudette her turn",
-    ("the_club", "o5b"): "Lonnie's boys want what's left",
+    ("the_club", "o5b"): "Fight off Lonnie's boys",
     ("five_am", "o2c"): "Beat the Carriers to Sixth Avenue",
     ("five_am", "o2d"): "Take Moretti's cash box back",
-    ("yes", "o1"): "Prentiss is in the lobby with notices",
-    ("yes", "o8"): "Mayhew kept something of yours",
+    ("yes", "o1"): "Talk to Prentiss by the elevator",
+    ("yes", "o8"): "Talk to Mayhew again at the bar",
 }
 # Where the new lead stands after a switch (Gameplay, 23 Dec). A step short of the next `goto`, so the walk still happens.
 SWITCH_AT = {

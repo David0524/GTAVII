@@ -50,7 +50,7 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Krause has heard from the widow",
+      "text": "Talk to Krause at his counter",
       "script": "dlg.side_locksmith_3",
       "marker": "interior.krause_hardware"
     }

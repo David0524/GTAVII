@@ -46,7 +46,7 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Kearney opens his desk drawer",
+      "text": "Talk to Kearney at the front desk",
       "script": "dlg.m25_kearney",
       "place": "interior.station_house_desk"
     },

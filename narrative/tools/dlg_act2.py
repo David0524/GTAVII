@@ -132,7 +132,7 @@ S("dlg.m12_calloway", "M12 o2. Herald Square lunch counter. Calloway two stools 
   L("l_burn", T, "cold", "I waited in a car once and said nothing. I'm good at it. Find another man."),
   L("l_burn2", CAL, "cold", "Then you're a witness I'll subpoena instead of a witness I protect. Your choice.", goto="l_end"),
   L("l_end", CAL, "dry", "I have a budget for coffee and a budget for you. Guess which is bigger."))
-S("dlg.m12_delphine_calloway", "M12 o6. Fifth Ave & W 36th. Delphine knocks on the window of Calloway's parked sedan.",
+S("dlg.m12_delphine_calloway", "M12 o6. Fifth Ave & W 36th. Calloway stands by her parked sedan, straightening her jacket.",
   L("l0", CAL, "shaken", "Those two had badges. I know both their names. Thank you, whoever you are."),
   (D, "cool", "You bought a man lunch. I'd like to know what's on his bill."),
   (CAL, "crisp", "And you are the woman two stools down with a camera in her bag."),

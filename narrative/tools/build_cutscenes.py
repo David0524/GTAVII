@@ -188,14 +188,14 @@ CUTS += [
  {"id": "cut.m02_shipmate", "mission": "mission.night_desk", "before": "o4", "time": "22:30", "date": "1974-06-22", "skippable": True,
   "logline": "Room 1112: an old sailor in an undershirt, a jammed window and a radio, asking who bought the boat.",
   "shots": [
-   shot("s1", "wide", 24, "static", "Room 1112 from the doorway: bed, a seaman's chest, postcards pinned round the mirror, the jammed window", "Hollis in his armchair, radio on his knee", ["The heat is visible: a damp shirt on the chair, the curtain dead still"], 4, audio=["radio ballgame, low", "a fly"], light="one lamp; street glow through the stuck window"),
+   shot("s1", "wide", 24, "static", "Room 1112 from the doorway: bed, a seaman's chest, postcards pinned to the wall, the jammed window, no armchair", "Hollis on the edge of his bed, radio on his knee. His armchair is out in the corridor by his door, for the breeze", ["The heat is visible: a damp shirt on the bed rail, the curtain dead still"], 4, audio=["radio ballgame, low", "a fly"], light="one lamp; street glow through the stuck window"),
    shot("s2", "medium", 40, "static", "Hollis waving Teddy in", "", ["l1"], 3, dlg=["dlg.m02_hollis#l1"]),
    shot("s3", "two-shot", 35, "static", "Teddy at the window, trying the sash; Hollis watching", "The sash doesn't move", ["l2-l3"], 6, dlg=["dlg.m02_hollis#l2", "dlg.m02_hollis#l3"]),
-   shot("s4", "insert", 100, "static", "The postcards round the mirror: ports, years", "", ["Foreshadow: Hollis's Postcards side arc"], 2.5),
+   shot("s4", "insert", 100, "static", "The postcards on the wall: ports, years; Hollis gets up and stands by them", "", ["Foreshadow: Hollis's Postcards side arc"], 2.5),
    shot("s5", "close", 85, "slow push", "Hollis, the joke gone out of his face", "", ["l4"], 3, dlg=["dlg.m02_hollis#l4"]),
    shot("s6", "close", 85, "static", "Teddy", "", ["l5"], 3, dlg=["dlg.m02_hollis#l5"]),
    shot("s7", "medium close", 50, "static", "Hollis, chin up", "", ["l6"], 4, dlg=["dlg.m02_hollis#l6"]),
-   shot("s8", "two-shot", 35, "static, long hold", "Both men, the radio between them", "Teddy at the door", ["l7", "Breath shot: Hollis turns the radio up a notch, looks past Teddy", "l8"], 9, dlg=["dlg.m02_hollis#l7", "dlg.m02_hollis#l8"], film=["hold 1.0 s after l7"])]},
+   shot("s8", "two-shot", 35, "static, long hold", "Both men, the radio between them; through the open door, two men lift the armchair in the corridor", "Teddy at the door, opening it to go; Hollis by the radio", ["l7", "Breath shot: Hollis turns the radio up a notch, looks past Teddy into the corridor", "l8"], 9, dlg=["dlg.m02_hollis#l7", "dlg.m02_hollis#l8"], film=["hold 1.0 s after l7"])]},
  {"id": "cut.m03_the_rules", "mission": "mission.hack", "before": "o1", "time": "19:05", "date": "1974-06-24", "skippable": True,
   "logline": "The Penn Station hack line. Delroy hands Teddy the keys and the whole city's traffic in five sentences.",
   "shots": [

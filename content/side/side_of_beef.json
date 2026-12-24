@@ -32,7 +32,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Into the cooler",
+      "text": "Talk to the butcher in the cooler",
       "script": "dlg.enc_side_of_beef_2",
       "place": "W 43rd St & 9th Ave"
     }

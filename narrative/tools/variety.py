@@ -22,7 +22,7 @@ def apply_one(m):
     mid = m["id"]
     if mid == "mission.yes":
         _drop(m, {"o9"})
-        _insert_after(m, "o2", [{"id": "o2b", "type": "dialogue", "script": "dlg.m07_dinner_sideways", "text": "Ma's dinner, Penn South. Company.",
+        _insert_after(m, "o2", [{"id": "o2b", "type": "dialogue", "script": "dlg.m07_dinner_sideways", "text": "Go up to Ma's apartment for dinner",
                                  "note": "Comedy beat: a set-up, a burnt roast, cousins in fur in July. Then the serious talk (o3)."}])
         m["checkpoints"] = ["o2", "o4", "o6"]; m["durationMin"] = 14
         m["variety"] = "Comedy mission (firefight cut, 2 Dec). The revolver gift stays; its first use moves to M8+ free roam."
