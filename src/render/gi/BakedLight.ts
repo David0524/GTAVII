@@ -17,7 +17,8 @@ import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import { lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
-import { A_MIN, A_STOPS, type GiLight } from './relight';
+import { heightAt } from '../../shared/terrain';
+import { A_MIN, A_STOPS, BACK, type GiLight } from './relight';
 import { BOXES, eyeStops, FADE_W, footprint, Lead, nightStops, placeAt, RADIUS, TEX, type Box, type BoxName, type Place } from './window';
 import { GROUND_MIN, GROUND_RANGE } from './format';
 
@@ -106,7 +107,7 @@ export class BakedLight {
   /** how much of the night sky fill goes everywhere (0.55 until the lamps came down from 520 to 170: brick fell to 4/255) */
   nightDim = 0;
   /** how much of the night sky fill is gone by 60 m up: the glow over the city comes from its streets (oversight, m3a/m3b) */
-  nightFade = 0.5; // (0.9 left a tenth of the city's sky glow: the park's lawns were at 0)  only once the sky itself is dark, sun 6 to 11 deg down: with the lamps' switch-on it blacked out tower tops under a bright 20:40 sky
+  nightFade = 0.5; // (0.9 left a tenth of the city's sky glow: the park's lawns were at 0)  only as the sky itself goes dark, sun 2 to 11 deg down: with the lamps' switch-on it blacked out tower tops under a bright 20:40 sky
 
   /** share of the direct sun a passing cloud takes from the block, 0..1 (weather's blockShade). The baked light dims by the sun's average share
    *  of it, one uniform: a cloud never starts a remix (oversight 2026-12-24) */
@@ -167,7 +168,7 @@ export class BakedLight {
   /** light at P (its y from the ground) in one box, for normal n; w: from direction r */
   private sample(b: BoxName, P: N, n: N, r?: N): N {
     const B = BOXES[b], c2: N = this.wrap(B, P), y: N = clamp(P.y.sub(B.y).div(B.cell[1]), 0, B.dims[1] - 1).add(0.5), q: N = vec3(c2.x, y, c2.y).add(vec3(...B.base)).toVar();
-    const ch = (c: number): N => { const s: N = (texture3D(this.tex, q.add(vec3(...(B.step.map((v) => v * c) as [number, number, number]))).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0); const a: N = exp2(s.x.mul(A_STOPS).add(A_MIN)), b: N = s.yzw.sub(127 / 255).mul(255 / 127), e = (d: N): N => a.mul(max((float(1) as N).add(dot(b, d)), 0)); if (r) back.addAssign(e(r).mul(LUM[c])); return e(n); };
+    const ch = (c: number): N => { const s: N = (texture3D(this.tex, q.add(vec3(...(B.step.map((v) => v * c) as [number, number, number]))).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0); const a: N = exp2(s.x.mul(A_STOPS).add(A_MIN)), b: N = s.yzw.sub(127 / 255).mul(255 / 127), e = (d: N): N => a.mul(max((float(1) as N).add(dot(b, d)), BACK)); if (r) back.addAssign(e(r).mul(LUM[c])); return e(n); };
     const back: N = float(0).toVar(), rgb: N = vec3(ch(0), ch(1), ch(2)).toVar();
     return vec4(rgb, back);
   }
@@ -213,7 +214,7 @@ export class BakedLight {
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
-    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-6 - A.state.sunElevation) / 5), shops: this.shopGain * A.state.lightsOn };
+    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-2 - A.state.sunElevation) / 9), shops: this.shopGain * A.state.lightsOn };
   }
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
@@ -269,9 +270,20 @@ export class BakedLight {
   }
   /** every street and park lamp (main.ts), for the eye at night */
   lamps: { x: number; y: number; z: number; kind: number }[] = [];
+  /** is this point in the sun? (main.ts: a ray against the buildings). The volume holds no direct sun, and an eye in shade that looks at a sunlit street does not
+   *  open: Fifth at 23rd came out twice as bright as Broadway (integration and streets, 2026-12-24) */
+  sunAt: ((x: number, y: number, z: number, dir: THREE.Vector3) => boolean) | null = null;
+  /** the most the eye opens by day: 0.3 stops under a high sun (look critic, docs/look/CRITIQUE.md: more brightens the sunlit street too), a stop at golden hour and under cloud */
+  private sunnyStops(): number { const A = this.atmosphere; return 1 - 0.7 * smooth01((A.state.sunElevation - 12) / 20) * (1 - A.overcast); }
+  /** share of the ground ahead, 5 to 45 m, that lies in the sun */
+  private sunAhead(e: ArrayLike<number>, p: THREE.Vector3): number {
+    const A = this.atmosphere, l = Math.hypot(e[8], e[10]); if (!this.sunAt || A.overcast > 0.5 || A.state.sunElevation < 1 || l < 0.05) return 0;
+    let n = 0; for (const d of [5, 12, 25, 45]) { const x = p.x - (e[8] / l) * d, z = p.z - (e[10] / l) * d; if (this.sunAt(x, heightAt(x, z) + 2.2 /* over the cars */, z, A.sunDir)) n++; }
+    return n / 4;
+  }
   private ev = 0; private evT = 0;
   /**
-   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most a stop over ~3 s): 1 in the open,
+   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most 0.3 stops in high sun, a stop at golden hour and under cloud, over ~3 s): 1 in the open,
    * outside the block and when `on` is false; at night by up to 1.5 stops away from the lamps (nightStops) (indoors, cutscenes). Read from the volume's CPU copy: no pass, no readback.
    */
   adaptation(cam: THREE.Camera, on: boolean, dt: number): number {
@@ -279,7 +291,7 @@ export class BakedLight {
       this.evT = 0.2; const e = cam.matrixWorld.elements, p = cam.position, L = this.last;
       // where one stands, and up to 12 m along the view
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]);
-      this.evWant = on && L && this.openBits && !this.pending ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, 1) * (1 - this.atmosphere.state.lightsOn)
+      this.evWant = on && L && this.openBits && !this.pending ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
