@@ -167,7 +167,7 @@ export function genStationHouse(c: GenCtx) {
   k.tube([xProp0, 2.6, zCage], [x1, 2.6, zCage], 0.02, M.steel, 6);
   k.box(xProp0, 0, zCage - 0.3, x1, 1.05, zCage + 0.05, M.woodDark, { collide: 'cover' });
   k.collider({ c: [(xProp0 + x1) / 2, 1.8, zCage], h: [(x1 - xProp0) / 2, 0.8, 0.02], yaw: 0 });
-  k.at(0, () => { for (let z = zCage + 0.8; z < zEnd - 0.4; z += 1.3) P.shelves(k, { x: xProp0 + 0.2, z, yaw: 0 }, x1 - xProp0 - 0.4, { goods: 'boxes', h: 2.2, levels: k.low ? 3 : 5, fill: k.low ? 0.45 : 0.85 }); });
+  k.at(0, () => { for (let z = zCage + 0.8; z < zEnd - 0.4; z += 1.3) P.shelves(k, { x: xProp0 + 0.2, z, yaw: 0 }, x1 - xProp0 - 0.4, { goods: 'files', h: 2.2, levels: k.low ? 3 : 5, fill: k.low ? 0.45 : 0.85 }); });
   k.marker('deposit_box', (xProp0 + x1) / 2, 1.05, zCage - 0.15, 'property clerk (claim / impound)');
   k.marker('stash', x1 - 0.4, 0, zEnd - 0.3, 'evidence bin, bottom shelf');
   k.slot('staff_property_clerk', (xProp0 + x1) / 2, 0, zCage + 0.5, Math.PI, { tag: 'reading' });

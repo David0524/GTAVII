@@ -173,6 +173,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     // the bed keeps out of the way in: a show window beside a flush door in the same bay ran up to its frame
     const e0 = recess > 0 || s0 > dt ? Math.max(s0, recess > 0 ? s0 : dt + dw / 2 + 0.36) : s0, e1 = recess > 0 || s1 < dt ? Math.min(s1, recess > 0 ? s1 : dt - dw / 2 - 0.36) : s1;
     if (e1 - e0 > 0.2) k.box(e0, 0, WALL_T, e1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
+    if (!boarded) k.beds.push({ x0: e0 + 0.02, x1: e1 - 0.02, y: sill + 0.002, z0: WALL_T, z1: WALL_T + bedD - 0.03, top: winTop });
     k.box(e0, sill, WALL_T + bedD - 0.03, e1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
     if (theirs) continue;
     // transom bars and a mullion every ~1.5 m
