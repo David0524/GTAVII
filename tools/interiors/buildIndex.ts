@@ -570,8 +570,12 @@ for (const h of heroContent) {
   b.units = b.units.filter((q) => { if (q.street !== sIdx) return true; const s0 = (q.ox - ax) * ux + (q.oz - az) * uz, s1 = s0 + q.w * Math.sign(q.ux * ux + q.uz * uz); return Math.max(s0, s1) <= t0 || Math.min(s0, s1) >= t0 + w; });
   // nor may a locked decorative door (the arena's garage) stand in the hero's front
   b.facadeDoors = b.facadeDoors.filter((q) => { const s = (q.x - ax) * ux + (q.z - az) * uz, off = Math.abs((q.x - ax) * -uz + (q.z - az) * ux); return q.style === 'internal' || off > 1 || s + q.w / 2 <= t0 || s - q.w / 2 >= t0 + w; });
-  const hn = (-uz * base.nx + ux * base.nz) >= 0 ? [-uz, ux] : [uz, -ux];
-  const y = heightAt(ox + ux * w / 2 - base.nx, oz + uz * w / 2 - base.nz) + SIDEWALK_H;
+  // which way is in: asked of the outline itself. Taking it from another unit of the building turned two rooms out into the
+  // street (the Royal Cafeteria stood across 8th Avenue until Dec 2026: its neighbor faced another side)
+  const outline = byIdB.get(b.id)?.ring, within = (x: number, z: number) => { let c = false; const r = outline!, n = r.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) if ((r[2 * i + 1] > z) !== (r[2 * j + 1] > z) && x < ((r[2 * j] - r[2 * i]) * (z - r[2 * i + 1])) / (r[2 * j + 1] - r[2 * i + 1]) + r[2 * i]) c = !c; return c; };
+  const mxi = ox + ux * w / 2, mzi = oz + uz * w / 2, left = outline ? within(mxi - uz * 0.6, mzi + ux * 0.6) : false, right = outline ? within(mxi + uz * 0.6, mzi - ux * 0.6) : false;
+  const hn = left !== right ? (left ? [-uz, ux] : [uz, -ux]) : (-uz * base.nx + ux * base.nz) >= 0 ? [-uz, ux] : [uz, -ux];
+  const y = heightAt(ox + ux * w / 2 - hn[0], oz + uz * w / 2 - hn[1]) + SIDEWALK_H;
   b.units.unshift({ id: h.id, kind: 'hero', hero: h.id, ox: +ox.toFixed(3), oz: +oz.toFixed(3), ux, uz, nx: hn[0], nz: hn[1], w: +w.toFixed(2), d: Math.max(base.d, 16), door: { t: +(w / 2).toFixed(2), w: 1.6, recess: 0 }, y: +y.toFixed(3), street: sIdx, avenue: false, hours: h.hours, locked: false, seed: b.id * 7 + 1 });
   b.roof = true;
   heroLog.push(`${h.id} -> building ${b.id} (${b.address ?? 'no address'}, ${b.year}, ${b.floors} fl) w ${w.toFixed(1)}`);

@@ -118,7 +118,7 @@ const DRESS: Record<string, Dress> = {
     k.marker('prop', b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 'numbered-ticket machine (always broken)');
     at(k, b, () => { for (let z = b[2] + 2; z < b[5] - 3; z += 1.2) P.bench(k, { x: b[0] + 1.5, z, yaw: 0 }, Math.min(3, W - 3), M.woodLight); });
     k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.6, 'hack license windows');
-    k.artSlot('poster', b[3] - 0.03, b[1] + 1.6, b[2] + 2.0, 0.7, 1.0, -1, 0, undefined, 'brand.checkmate_cab');
+    k.artSlot('poster', b[3] - 0.03, b[1] + 1.6, b[2] + 2.0, 0.7, 1.0, -1, 0, undefined, undefined, 'int.taxi_bureau.poster_cab'); k.art[k.art.length - 1].text = 'STALEMATE CAB|Nobody\'s moving, Mac|cab';   // (brand.checkmate_cab, renamed)
   },
   // Daily Ticker night bureau: the photo desk, the darkroom (red safelight), police-radio scanner, a pneumatic tube
   'interior.ticker_bureau': (k, b) => {

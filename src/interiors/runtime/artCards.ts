@@ -269,7 +269,7 @@ function signCardTexture(art: string, text: string, aspect: number): THREE.Textu
 }
 
 /** 1974 transit posters with copy (art '*.poster*', text "BRAND|tag line|style"): a flat colour field, the brand in heavy
- *  condensed type, a simple graphic (sun, bottle, cup, plane, frank, price ticket, awning, pie, old man, chevron, by style), the tag line, paper age at the edges. */
+ *  condensed type, a simple graphic (sun, bottle, cup, plane, frank, price ticket, awning, cab, pie, old man, chevron, by style), the tag line, paper age at the edges. */
 export const isPosterArt = (art: string) => /\.poster(_|$)/.test(art);
 function posterCardTexture(text: string, aspect: number, faded = false): THREE.Texture {
   const key = `poster:${text}:${aspect.toFixed(2)}:${faded ? 1 : 0}`; const hit = cache.get(key); if (hit) return hit;
@@ -278,7 +278,7 @@ function posterCardTexture(text: string, aspect: number, faded = false): THREE.T
   const [brand, tag = '', style = 'sun'] = text.split('|'), rnd = mkRnd(text);
   const PAL: [string, string, string][] = [['#c8281e', '#f4ecd8', '#f0c020'], ['#1e3e78', '#f4ecd8', '#f0a020'], ['#f0c020', '#1a1a1a', '#c8281e'], ['#2a5a3a', '#f4ecd8', '#e8d060'], ['#e05a18', '#fff4e0', '#1a1a1a'], ['#f4ecd8', '#1a1a1a', '#c8281e'], ['#3a2a5a', '#f4d8a0', '#e06080']];
   // colors the brand book fixes: Mercy's red, Fumbels blue, Kodger burnt orange and cream, Chock Full o' Nerves black and yellow
-  const [bg, fg, ac] = ({ ticket: ['#f4ecd8', '#b0201c', '#c8281e'], awning: ['#f4ecd8', '#1e3e78', '#1e3e78'], oldman: ['#c8581c', '#f8ecd0', '#f8ecd0'] } as Record<string, [string, string, string]>)[style] ?? (brand.startsWith('CHOCK') ? ['#f0c020', '#1a1a1a', '#1a1a1a'] : PAL[hashStr(brand) % PAL.length]);
+  const [bg, fg, ac] = ({ ticket: ['#f4ecd8', '#b0201c', '#c8281e'], awning: ['#f4ecd8', '#1e3e78', '#1e3e78'], cab: ['#f0b818', '#161412', '#161412'], oldman: ['#c8581c', '#f8ecd0', '#f8ecd0'] } as Record<string, [string, string, string]>)[style] ?? (brand.startsWith('CHOCK') ? ['#f0c020', '#1a1a1a', '#1a1a1a'] : PAL[hashStr(brand) % PAL.length]);
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
   const cx = W / 2, cy = H * 0.5, R = Math.min(W, H) * 0.26; g.fillStyle = ac; g.strokeStyle = ac; g.lineWidth = R * 0.12;
   if (style === 'sun') { g.beginPath(); g.arc(cx, cy, R * 0.7, 0, 6.283); g.fill(); for (let q = 0; q < 12; q++) { const a = q * 0.5236; g.beginPath(); g.moveTo(cx + Math.cos(a) * R * 0.85, cy + Math.sin(a) * R * 0.85); g.lineTo(cx + Math.cos(a) * R * 1.2, cy + Math.sin(a) * R * 1.2); g.stroke(); } }
@@ -289,6 +289,9 @@ function posterCardTexture(text: string, aspect: number, faded = false): THREE.T
   else if (style === 'awning') {   // a striped shop awning with a scalloped edge
     const n = 9, w = (R * 2.4) / n, x0 = cx - R * 1.2; for (let q = 0; q < n; q++) { g.fillStyle = q % 2 ? '#fffaf0' : ac; const a = x0 + q * w, b = a + w, in0 = cx + (a - cx) * 0.8, in1 = cx + (b - cx) * 0.8; g.beginPath(); g.moveTo(in0, cy - R * 0.6); g.lineTo(in1, cy - R * 0.6); g.lineTo(b, cy + R * 0.25); g.arc((a + b) / 2, cy + R * 0.25, w / 2, 0, Math.PI); g.closePath(); g.fill(); }
     g.fillStyle = ac; g.fillRect(cx - R, cy - R * 0.68, R * 2, R * 0.1); }
+  else if (style === 'cab') {   // the door roundel: a black chess knight on taxi yellow
+    g.fillStyle = '#fff4d0'; g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.fill(); g.fillStyle = '#161412'; const X = (x: number) => cx + x * R, Y = (y: number) => cy + y * R;
+    g.beginPath(); g.moveTo(X(-0.42), Y(0.66)); g.lineTo(X(0.46), Y(0.66)); g.quadraticCurveTo(X(0.62), Y(-0.2), X(0.1), Y(-0.56)); g.lineTo(X(0.06), Y(-0.78)); g.lineTo(X(-0.12), Y(-0.56)); g.quadraticCurveTo(X(-0.34), Y(-0.4), X(-0.58), Y(-0.02)); g.lineTo(X(-0.46), Y(0.16)); g.quadraticCurveTo(X(-0.2), Y(0.1), X(-0.02), Y(-0.02)); g.quadraticCurveTo(X(-0.04), Y(0.3), X(-0.42), Y(0.66)); g.closePath(); g.fill(); g.fillStyle = '#fff4d0'; g.beginPath(); g.arc(X(-0.16), Y(-0.28), R * 0.05, 0, 6.283); g.fill(); }
   else if (style === 'pie') {   // a slice behind its little glass door
     g.lineWidth = R * 0.08; g.strokeRect(cx - R * 0.95, cy - R * 0.75, R * 1.9, R * 1.5); g.beginPath(); g.moveTo(cx - R * 0.65, cy + R * 0.3); g.lineTo(cx + R * 0.6, cy + R * 0.3); g.lineTo(cx + R * 0.6, cy - R * 0.1); g.closePath(); g.fill(); g.fillStyle = fg; g.fillRect(cx - R * 0.75, cy + R * 0.36, R * 1.5, R * 0.07); g.beginPath(); g.arc(cx + R * 0.8, cy + R * 0.05, R * 0.06, 0, 6.283); g.fill(); }
   else if (style === 'oldman') {   // a squinting old man's head in a circle
