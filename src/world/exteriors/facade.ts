@@ -43,6 +43,8 @@ export interface FaceSpec {
   doors?: { s: number; w: number; kindId?: number }[];
   /** shop storey: no awnings or painted boards between these two places (m from a): an entrance with its own architecture stands there */
   quiet?: [number, number];
+  /** shop storey: one store holds the whole front; every window without a door of its own shows this kind (SHOP_KIND_ID) */
+  shopKind?: number;
   /** mansard hips at the start / end corner (street corner) */
   hipA?: boolean; hipB?: boolean;
   /** party walls: exposed from this height (the neighbour's roof) */
@@ -501,7 +503,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // a door bay gets a door leaf + transom in place of the bulkhead and lower glass.
     const E = entries?.[i] ?? null, unit = !!E?.unit, door = E?.door ?? null;
     const lit = ((i + phase) * 7) % 3 !== 1, // two bays in three open with the lights up at 20:50; the rest shut, display lit
-      gated = !unit && !door && !lit && (i + phase) % 2 === 1, seed = ((i * 0.618 + salt) % 1); // salted per building and face: bay i of every shop front no longer shares a layout
+      gated = !unit && !door && !lit && (i + phase) % 2 === 1 && !(QUIET && a >= QUIET[0] && b <= QUIET[1]), seed = ((i * 0.618 + salt) % 1); // salted per building and face: bay i of every shop front no longer shares a layout
     const gTop = h - 1.75, mid = (a + b) / 2, hw = (b - a) / 2;
     // shopRoomNode sizes its room to the glass (sill at uv y 0, top passed in vertex blue): the transom included
     const ry = 0.55, gTopUV = h - 1.05 - ry;
@@ -770,7 +772,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           // a door from the spec (the interiors index's street door), clear of the piers
           const D = ents0?.[b] ? null : face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1]), dl = edgesS[b] + 0.32 + (D?.w ?? 0) / 2, dr = edgesS[b + 1] - 0.32 - (D?.w ?? 0) / 2;
           const door = D && dl <= dr ? { s: Math.min(dr, Math.max(dl, D.s)), w: D.w, h: 2.25 } : null;
-          const known = ents0?.[b]?.kindId ?? face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1])?.kindId ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
+          const known = ents0?.[b]?.kindId ?? face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1])?.kindId ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
           const kindId = known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind); prevKind = kindId;
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
