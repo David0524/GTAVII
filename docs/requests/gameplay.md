@@ -739,7 +739,7 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - The probe now starts on his side of the wall.
   - Where the arm from the shoulder is under 1.8 m, the camera glides over his head or to the other shoulder if that is at least 0.4 m longer, and back again in the open. Not while aiming or looking back.
   - The turn away from something at the edge of the frame, in the first second after a placement, no longer turns the lens into a pillar (it leapt 1.67 m in a step).
-- **Measured** with the new `tools/gameplay/cameraCheck.ts`, the real camera in the story's rooms, 1,902 views: jammed (arm under 1.3 m) 14.4% before, 4.1% after. The arm is 4.15 m on average, before 3.69 m.
+- **Measured** with the new `tools/gameplay/cameraCheck.ts`, the real camera in the story's rooms, 1,836 views: jammed (arm under 1.3 m) 15.2% before, 4.2% after. The arm is 4.08 m on average, before 3.56 m. (Corrected 24 Dec: the check first built upper floors with a layout that is not the game's, and gave 14.4% and 4.1%.)
 - **Checked:** 867 tests, 861 pass, 0 fail; tsc clean. **Not seen in the browser yet**: the run now playing has it.
 
 ## 2026-12-23: the bot's unwritten jumps
@@ -753,7 +753,7 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - Whoever starts within 8 m of the player in a story fight starts on floor the player can walk to, clear of walls, furniture, the player and each other. A place that is not is changed for the nearest that is.
   - They face the player and know he is there. M2's movers stood with their backs to him and never came for a player who stood still.
   - The net: an opponent who takes nothing from the player's blows for 20 s, or has been after him with his fists for 20 s without getting anywhere, is set on open floor, out of sight where there is any (notice `fighterFreed`).
-- **Measured** with the new `tools/gameplay/fightCheck.ts` (every indoor fight of the story, from up to 400 spots, looking four ways). Starts with an opponent inside a wall or furniture, before and after: M2 33% and 0.3%, M14 50% and 0, M21 14% and 0, M24 30% and 0, M28 23% and 0, M29 27% and 0, M32 11% and 0.1%. Left: in 4% of M2's starts a mover is where the player cannot walk to. It does not cover fights that begin in the street, or arrests.
+- **Measured** with the new `tools/gameplay/fightCheck.ts` (every indoor fight of the story, from up to 400 spots, looking four ways). Starts with an opponent inside a wall or furniture, before and after: M2 51.8% and 1.4%, M14 50.0% and 0, M21 13.7% and 0, M24 30.1% and 0, M28 24.3% and 1.9%, M29 28.7% and 2.2%, M32 10.1% and at most 0.5%. Left: in 2.5% of M2's starts a mover is where the player cannot walk to. (Corrected 24 Dec: the check first built upper floors with a layout that is not the game's, and showed less left over than there is: M2 0.3%, M28 and M29 0.) It does not cover fights that begin in the street, or arrests.
 - **Checked:** 869 tests, 863 pass, 0 fail; tsc clean. **Not seen in the browser yet**: the run now playing has it.
 
 ## 2026-12-23: 77. Retry goes back to the step
@@ -791,3 +791,19 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 
 - **`80_retry_the_hour.patch`:** Retry and Skip set the clock and the date to when that step began. After the hospital's six hours, M2's "wait for 11 p.m." had begun at four in the morning (run pl15).
 - **Checked:** 876 tests, 870 pass, 0 fail; tsc clean. **Not seen in the browser.**
+
+## 2026-12-24: 81. A job's car is the lead's
+
+- **`81_jobs_car.patch`:** the car placed for a job belongs to whoever leads, with the keys in, and to nobody when the job is over. Getting into Delroy's cab was a theft, and M3 went on with the police after the player. Found and fixed by the mission play session (32816657); one line added here: if the lead has changed by the time he gets in (M22), the keys are the new lead's.
+- **Checked:** 877 tests, 871 pass, 0 fail; tsc clean. The added line is only type-checked: no test covers it, and it has not been seen in the browser.
+
+## 2026-12-24: the checks now build the real floors
+
+- `fightCheck.ts`, `cameraCheck.ts` and the new `shellCheck.ts` built interiors without the building's outline, so upper floors had a layout that does not exist in play (room 1112 stood 20 m off). They now take it from `ringOf.ts`. The figures under 75 and 76 are measured again and corrected. `sceneCheck.ts` was already right.
+- `shellCheck.ts` looks for a building's own walls standing inside the 35 story rooms: 8 rooms without interiors' wall cuts, none with them.
+
+## 2026-12-24: 82. The men of a fight are solid
+
+- **`82_men_are_solid.patch`:** the player cannot walk into a man of a fight who is on his feet. He stops 0.7 m from his middle or slides round him; someone already inside is eased apart. Walls still come first. Men who are down, crawling, held, or on the player's side do not block. Seen in run pl17, picture 026: the robber's back came out of Teddy's shirt.
+- It covers the men of fights only, not passers-by or the people of a scene.
+- **Checked:** 880 tests, 874 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
