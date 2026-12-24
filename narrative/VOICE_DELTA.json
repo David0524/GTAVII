@@ -7226,6 +7226,24 @@
   },
   {
    "file": "content/fails.json",
+   "id": "f1",
+   "speaker": "char.delphine_moore",
+   "text": "Dark as a landlord's heart, and I still got seen."
+  },
+  {
+   "file": "content/fails.json",
+   "id": "f2",
+   "speaker": "char.jimmy_brannock",
+   "text": "I can hear your heels, sweetheart."
+  },
+  {
+   "file": "content/fails.json",
+   "id": "r1",
+   "speaker": "char.delphine_moore",
+   "text": "Shoes off. Hand on the wall. Count the doors."
+  },
+  {
+   "file": "content/fails.json",
    "id": "r1",
    "speaker": "char.teddy_arce",
    "text": "Tar roofs, July heat. He'll slip before I quit."
