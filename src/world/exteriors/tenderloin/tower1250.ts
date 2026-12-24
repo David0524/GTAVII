@@ -19,7 +19,7 @@ const TINT: BuildingSpec['tint'] = { paint: [0.075, 0.075, 0.08], limestone_smoo
 function roofOf(k: Kit, r: P2[], y: number) { k.grime = 0.8; for (const t of earclip(r)) { const q = t.map((i) => [r[i][0], y, r[i][1]] as [number, number, number]), up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; k.worldPoly('roof', up ? q : [q[0], q[2], q[1]], [0, 1, 0]); } }
 const none = { floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[] };
 const street = (a: P2, b: P2, o: Partial<FaceSpec> = {}): FaceSpec => ({ a, b, kind: 'street', bay: 3.2, margin: 0.4, shopBay: 5.2, hipA: true, hipB: true, ...o });
-const FOOT_H = 8.6, WHITE: [number, number, number] = [0.52, 0.52, 0.5], DARK: MatKey = 'paint';
+const FOOT_H = 8.6, WHITE: [number, number, number] = [0.4, 0.4, 0.385], DARK: MatKey = 'paint';
 const base: BuildingSpec = {
   id: 'tl_1250', name: '1250 Broadway, base', address: '1250 Broadway', gameId: 470, bbox: BOX, seat: SEAT, crown: 'parapet', heads: 'lintel', tint: TINT, blades: [], phase: 2,
   floors: [{ kind: 'shop', h: 5.0, mat: 'brick_paint', trim: DARK, courseAbove: 0.25 }, { kind: 'single', h: FOOT_H - 5.0, mat: DARK, trim: DARK, w: 4.3, sill: 0.5, head: FOOT_H - 5.0 - 0.35, surround: false }],
