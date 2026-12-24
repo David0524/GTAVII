@@ -104,10 +104,20 @@ not noise: on the street the sky layer is 0.2% from an independent bake as it is
 A block's light fits the buildings it was baked with, so a block is listed in `public/data/gi/blocks.json` only in a build that has those buildings. Its files can
 lie in the folder before that: what is not listed is never fetched.
 
+(2026-12-24: the format changed to T74GI5, see below; the other blocks' files are being baked again and come back here.)
+
 | block | entry for blocks.json | baked with | full / coarse |
 |---|---|---|---|
-| madison | `{"id":"madison","box":[-136,-284,184,80]}` (listed) | exteriors 454701c6 | 3.69 / 0.26 MB |
-| corwin | `{"id":"corwin","box":[-440,-808,-120,-552]}` | exteriors 3, 677d80e6 | 2.05 / 0.18 MB |
-| times42 | `{"id":"times42","box":[-712,-1676,-424,-1328]}` | exteriors 4, 0a2e70a5 | 2.71 / 0.23 MB |
-| timesnorth | `{"id":"timesnorth","box":[-720,-1868,-488,-1676]}` | exteriors 4, 0a2e70a5 | 1.39 / 0.12 MB |
-| grandcentral | `{"id":"grandcentral","box":[216,-1756,472,-1504]}` | exteriors 4, 0a2e70a5 | 1.59 / 0.14 MB |
+| madison | `{"id":"madison","box":[-136,-284,184,80]}` (listed) | exteriors 454701c6 | 3.19 / 0.25 MB |
+
+## What a probe says (T74GI5, 2026-12-24)
+E(n) = a + b·n + c (n.y² - 1/3) + d (n.x² - n.z²). The first two terms alone left everything that looks up in a street 30 to 34% too dark, pavement, road, shoulders,
+car roofs, and some walls up to twice too bright: a street's sky is a bright strip overhead, open at the ends. c and d fill two free corners of the texture: same reads per
+pixel, same memory. The bake fits the six axes. `tools/gi/ballTruth.mts` compares the shipped file with a path trace that shares nothing with the bake but the scene:
+
+| 12:00, light on a face, volume against path trace | up | down | four sides |
+|---|---|---|---|
+| shade on Broadway (-10, 0) | -3% (was -30%) | -3% | -4 to +2% (was -10 to +78%) |
+| sunny side of 23rd (-40, -20) | +1% (was -33%) | -9% | -0 to +2%, the darkest +26% (was +107%) |
+| Fifth (-30, -80) | -3% (was -34%) | -7% | -9 to +1% |
+| under the park's trees (57, -88) | +21% | +4% | +6 to +34% (the bake and the trace each scatter leaves at random) |

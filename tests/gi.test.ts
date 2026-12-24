@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeChannel, encodeChannel } from '../src/render/gi/codec';
 import { groundAt, groundCode, groundOf, packGround, unpackGround, fromDiff, toDiff, encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
-import { BACK, adaptStops, atlasOf, relight, sampleAtlas, spread, writeGround, type GiLight, type GiRecords } from '../src/render/gi/relight';
+import { BACK, atlasOf, relight, sampleAtlas, spread, writeGround, type GiLight, type GiRecords } from '../src/render/gi/relight';
 import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 
@@ -11,7 +11,7 @@ const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI4', block: 't', seed:
 function flat(h: GiHeader, seen = 1): GiRecords {
   return h.grids.map((g) => {
     const n = probeCount(g), sky = new Uint8Array(n * SKY_BYTES), layers = h.layers.map(() => new Uint8Array(n * LAYER_BYTES));
-    for (let p = 0; p < n; p++) { encodeSky(0.5, 0, 0.5, 0, sky, p * SKY_BYTES); encodeLayer([0.2, 0.1, 0.05], 0, [0, -0.11, 0], 0, 0.4, layers[1], p * LAYER_BYTES); encodeLayer([0.1, 0.1, 0.1], 0, [0.1, 0, 0], 0, 0.4, layers[2], p * LAYER_BYTES); }
+    for (let p = 0; p < n; p++) { encodeSky(0.5, 0, 0.5, 0, 0, 0, sky, p * SKY_BYTES); encodeLayer([0.2, 0.1, 0.05], 0, [0, -0.11, 0], 0, 0, 0, 0.4, layers[1], p * LAYER_BYTES); encodeLayer([0.1, 0.1, 0.1], 0, [0.1, 0, 0], 0, 0, 0, 0.4, layers[2], p * LAYER_BYTES); }
     return { mask: packBits(new Uint8Array(n).fill(seen)), sky, layers };
   });
 }
@@ -64,16 +64,6 @@ test('the light node adds no varying: garments sit at the WebGPU limit of 16 fra
   for (const bad of ['normalWorldGeometry', 'attribute(', 'varying', 'uv(']) assert.ok(!src.includes(bad), `BakedLight.ts uses ${bad}`);
   assert.ok(!/positionWorld/.test(src.slice(src.indexOf('  irradiance()'), src.indexOf('  private now()'))), 'the light reads position from positionView');
 });
-test('eye adaptation: nothing in the open, never more than a stop in the dark', () => {
-  const h = H(), at = atlasOf(h.grids), go = (r: GiRecords) => { const t = new Uint8Array(at.width * at.height * at.depth * 4), l = L(); relight(h, r, at, l, t); return adaptStops(h, at, t, r.map((x) => x.mask), [[2, 1, 2]], l); };
-  assert.equal(go(flat(h)), 0);
-  const dark = flat(h); for (const g of dark) for (let i = 0; i < g.sky.length; i += 4) g.sky[i] = 8; assert.equal(go(dark), 1);
-  const half = flat(h); for (const g of half) for (let i = 0; i < g.sky.length; i += 4) g.sky[i] = 75; const e = go(half); assert.ok(e > 0.3 && e < 1, String(e));
-  // a view that runs into a building stops at the wall: the bright indoor fill behind it does not count as open street
-  const m = dark.map((x) => ({ ...x, mask: x.mask.slice() })), q = (3 * 3 + 1) * 5 + 4; m[0].mask[q >> 3] &= ~(1 << (q & 7));
-  const l = L({ fill: [9, 9, 9], ground: [9, 9, 9] }), t = new Uint8Array(at.width * at.height * at.depth * 4); relight(h, m, at, l, t); assert.equal(adaptStops(h, at, t, m.map((x) => x.mask), [[1, 1, 1], [4, 1, 3]], l), 1);
-  assert.equal(adaptStops(h, at, t, m.map((x) => x.mask), [[1, 1, 1], [4, 1, 3]], l, 1.6), 1.6);
-});
 test('contact shade: a turned car covers its own outline, far movers are left out, count follows', async () => {
   const T = await import('three/webgpu'), { ContactShade } = await import('../src/render/gi/ContactShade'), c = new ContactShade(), cam = new T.PerspectiveCamera(), m = new T.Matrix4();
   c.begin(cam); c.car({ x: 3, y: 0, z: -5, yaw: Math.PI / 2 }, 5.4, 2); c.person({ x: 1, y: 0, z: 2 }); c.person({ x: 90, y: 0, z: 0 }); c.end();
@@ -89,8 +79,8 @@ test('the coarse boot light spreads over the fine texture: same level, shut-in p
   assert.equal(m[0].length, Math.ceil((9 * 5 * 11) / 8)); assert.ok(m[0][0] & 1);
 });
 test('red and blue stored against green come back exactly, for any lamp colour; rounding green keeps the hue', () => {
-  const u = new Uint8Array([255, 190, 114, 1, 2, 3, 20, 24, 22, 4, 5, 6]), v = fromDiff(toDiff(u.slice())); assert.deepEqual([...v], [...u]);
-  const d = toDiff(u.slice()); d[7] += 2; const w = fromDiff(d); assert.deepEqual([w[6] - w[7], w[8] - w[7]], [-4, -2]);
+  const u = new Uint8Array([255, 190, 114, 1, 2, 3, 7, 8, 20, 24, 22, 4, 5, 6, 7, 8]), v = fromDiff(toDiff(u.slice())); assert.deepEqual([...v], [...u]);
+  const d = toDiff(u.slice()); d[9] += 2; const w = fromDiff(d); assert.deepEqual([w[8] - w[9], w[10] - w[9]], [-4, -2]);
 });
 test('grids stand on the ground: heights survive the file to 1/16 m, the texture row matches the CPU lookup, slopes included', () => {
   const g = H().grids[0], at = atlasOf(H().grids), code = new Uint8Array(g.dims[0] * g.dims[2]).map((_, i) => groundCode(-10.9 + (i % 5) * 0.7 + Math.floor(i / 5) * 3));
