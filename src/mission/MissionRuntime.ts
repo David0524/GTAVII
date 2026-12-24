@@ -559,7 +559,7 @@ export class MissionRuntime {
       if (o.type !== 'enter_vehicle' || !o.vehicle?.startsWith('vehicle_role.') || this.roleCars.has(o.vehicle)) continue;
       // a retry past the boarding: the new car waits by the player, not back where the mission began
       if (fromObjective > i && !m.objectives.some((_, k) => k >= fromObjective && legVehicle(m, k) === o.vehicle)) continue;
-      const at = fromObjective > i ? this.host.player() : this.where(o.at ?? m.start.at ?? m.start.marker); if (!at) continue;
+      const at = fromObjective > i ? this.host.player() : [o.at, o.place, m.start.at, m.start.marker].map((r) => this.where(r)).find((w) => !!w) ?? null; if (!at) continue; // (content names it in `place`: Moretti's van stood at the Corwin, 300 m from her shop, M10)
       const id = this.host.placeMissionVehicle(o.vehicle, at.x, at.z); if (id) this.roleCars.set(o.vehicle, id);
     }
   }
