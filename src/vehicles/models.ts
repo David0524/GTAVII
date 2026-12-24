@@ -99,7 +99,7 @@ const bancroftCab: ModelSpec = {
 
 const tiverton: ModelSpec = {
   id: 'tiverton', cls: 'coupe', displayName: 'Chrysalis Tiverton Hardtop Coupe',
-  L: 5.72, W: 2.0, sF: 1.18, wheelbase: 3.1, wheelR: 0.36, tireW: 0.225, track: 1.62,
+  L: 5.72, W: 2.0, sF: 1.18, wheelbase: 3.1, wheelR: 0.36, tireW: 0.225, track: 1.62, trackR: 1.54,
   sillY: 0.32, beltY: 0.83,
   photo: { line: 0.685, seam: 0.79 },
   top: [[0, 0.8], [0.08, 0.845], [2.25, 0.82], [2.36, 0.83], [4.45, 0.83], [4.55, 0.86], [5.55, 0.86], [5.72, 0.8]],
@@ -435,7 +435,7 @@ const vanCoffee: ModelSpec = {
 const promenade: ModelSpec = {
   ...bancroft, id: 'promenade', cls: 'sedan', displayName: 'Valmonde Promenade Formal Sedan',
   photo: { line: 0.735, seam: 0.79 },
-  L: 5.86, W: 2.02, sF: 1.14, wheelbase: 3.25, wheelR: 0.36, tireW: 0.225, track: 1.64,
+  L: 5.86, W: 2.02, sF: 1.14, wheelbase: 3.25, wheelR: 0.36, tireW: 0.225, track: 1.64, trackR: 1.56,
   sillY: 0.31, beltY: 0.88,
   top: [[0, 0.8], [0.07, 0.85], [0.6, 0.865], [2.22, 0.875], [2.32, 0.88], [4.6, 0.88], [4.7, 0.9], [5.7, 0.89], [5.8, 0.86], [5.86, 0.81]],
   crown: 0.02, cornerF: 0.2, cornerR: 0.22, noseRake: -0.01, tailRake: 0.015, crease: 0.58, archGap: 0.05, skirts: true,

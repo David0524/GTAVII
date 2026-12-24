@@ -73,7 +73,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   root.name = `static-car:${modelId}`;
   const car = new THREE.Group();
   root.add(car);
-  const mesh = (geo: THREE.BufferGeometry | null, arr = mats.array) => { if (!geo) return null; const m = new THREE.Mesh(geo, arr); m.castShadow = true; m.receiveShadow = true; car.add(m); return m; };
+  const mesh = (geo: THREE.BufferGeometry | null, arr = mats.array) => { if (!geo) return null; const m = new THREE.Mesh(undamaged(geo), arr); m.castShadow = true; m.receiveShadow = true; car.add(m); return m; };
   const own: { dispose(): void }[] = [];
   if (o.merged && VEH_ONE) { // the detailed cars' own mesh and shaders (oneMesh.ts)
     const f = fixedMeshes(g, mats.joined, spec.tireW + 0.04);
@@ -105,7 +105,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   if (g.hood) {
     const pivot = new THREE.Group();
     pivot.position.set(...g.hoodPivot);
-    const hm = new THREE.Mesh(g.hood, mats.array);
+    const hm = new THREE.Mesh(undamaged(g.hood), mats.array);
     hm.position.set(-g.hoodPivot[0], -g.hoodPivot[1], -g.hoodPivot[2]);
     hm.castShadow = true;
     pivot.add(hm);
@@ -145,6 +145,22 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
     if (w.dual) { const m2 = m.clone(); m2.position.x -= w.side * (spec.tireW + 0.04); car.add(m2); }
   }
   return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+}
+
+const plain = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+/**
+ * The panel without the damage-zone attributes, sharing everything else. The model's own geometry gains and loses them
+ * as physics cars of the same trim come and go: a program built with them and drawn after they left is refused on
+ * WebGPU ("Vertex attribute slot 9 ... not present": the car stood there without windows).
+ */
+function undamaged(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  let p = plain.get(g);
+  if (p && p.getAttribute('position') === g.getAttribute('position')) return p;
+  p = new THREE.BufferGeometry();
+  for (const [n, a] of Object.entries(g.attributes)) if (!n.startsWith('dmg')) p.setAttribute(n, a);
+  p.setIndex(g.index); for (const x of g.groups) p.addGroup(x.start, x.count, x.materialIndex);
+  p.boundingBox = g.boundingBox; p.boundingSphere = g.boundingSphere;
+  plain.set(g, p); return p;
 }
 
 function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[], pivots: THREE.Group[] = []) {

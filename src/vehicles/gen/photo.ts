@@ -13,7 +13,7 @@ export interface PhotoCtx {
   Z(s: number): number; halfW(s: number): number; topY(s: number): number; sideX(s: number, y: number): number;
   /** Windshield / backlight surface: xf -1..1 across, v 0..1 up. */
   screen(end: 'front' | 'back', xf: number, v: number): V3;
-  axles: { s: number }[]; archR: number; doorSeams: number[]; pullAt: (i: number, back: number, y: number) => number;
+  axles: { s: number; skirt?: boolean }[]; archR: number; doorSeams: number[]; pullAt: (i: number, back: number, y: number) => number;
 }
 
 /** Round trim along a smooth path as one swept tube (joints share vertices, unlike GeoBuilder.tubePath's cylinders). */
@@ -26,6 +26,11 @@ export function tube(b: GeoBuilder, slot: Slot, pts: V3[], r: number, radial = 6
 function archLips({ b, m, Z, sideX, axles, archR }: PhotoCtx) {
   const R = m.wheelR, n = 34;
   for (const a of axles) for (const sx of [1, -1]) {
+    if (a.skirt) { // a skirt fills the opening: only its shut line shows
+      const r = archR + 0.012, y0 = R * 0.92 + 0.012, t0 = Math.asin((y0 - R) / r);
+      b.tubePath('grille', Array.from({ length: n + 1 }, (_, k) => { const t = lerp(t0, Math.PI - t0, k / n), s = a.s + Math.cos(t) * r, y = R + Math.sin(t) * r; return [sx * (sideX(s, y) + 0.001), y, Z(s)] as V3; }), 0.0028, 3);
+      continue;
+    }
     const rows: V3[][] = [];
     for (let k = 0; k <= n; k++) {
       const t = lerp(-0.1, Math.PI + 0.1, k / n), c = Math.cos(t), sn = Math.sin(t);

@@ -386,7 +386,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   // bottom faces sat at hub height and covered the top of the tyre up close)
   if (lod === 0) for (const a of axles) {
     const liner: Slot = 'under';
-    const wx = m.W / 2 - 0.05, rr = archR - 0.012, zc = Z(a.s), nA = o.hero ? 20 : 10;
+    // (under a skirt the side tucks in over the wheel: the shell stops short of it, or its edge stood out as a ring)
+    const wx = a.skirt ? Math.min(m.W / 2 - 0.05, ...[-0.95, -0.6, 0, 0.6, 0.95].map((k) => sideX(a.s + archR * k, R + archR * Math.sqrt(1 - k * k)) - 0.03)) : m.W / 2 - 0.05, rr = archR - 0.012, zc = Z(a.s), nA = o.hero ? 20 : 10;
     for (const sx of [1, -1]) {
       const xs = [sx * (wx - 0.34), sx * (wx - 0.015)];
       const arc = (x: number, r: number) => Array.from({ length: nA + 1 }, (_, k) => { const t = Math.PI * (-0.04 + 1.08 * k / nA); return [x, R + Math.sin(t) * r, zc + Math.cos(t) * r] as V3; });
@@ -900,6 +901,25 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       b.grid(doorArch.map(([y, z]) => { const p = at([y - 0.012, z + 0.012], -0.012); return [p, [sx * inX, p[1], p[2]] as V3]; }), 'under', { facing: [0, 0.6, -0.8] });
     }
   }
+  if (lod === 0 && doorSeams.length >= 2 && PASSENGER.has(m.cls)) {
+    // door shut faces: the painted edge of each door with its latch, and on the body the post, striker, hinges and sill plate
+    const inX = halfW((m.gh.sA0 + m.gh.sC0) / 2) - m.gh.beltInset - 0.04, yT = m.beltY - 0.012, y0 = m.sillY + 0.02, nY = 8;
+    const face = (sx: number, s: number, dz: number, f: 1 | -1, yb: number, out: number) => b.grid(Array.from({ length: nY + 1 }, (_, k) => {
+      const y = lerp(yb, yT, k / nY); return [[sx * (sideX(s, y) - out), y, Z(s) + dz], [sx * inX, y, Z(s) + dz]] as V3[];
+    }), 'paint', { facing: [0, 0, f] });
+    for (const sx of [1, -1]) for (let i = 0; i < doorSeams.length - 1; i++) {
+      const s0 = doorSeams[i], s1 = doorSeams[i + 1], over = i === 1 && doorArch.length > 0, yb = over ? Math.max(y0, doorArch[0][0] + 0.01) : y0;
+      face(sx, s0, 0.007, -1, y0, 0.006); face(sx, s1, -0.007, 1, yb, 0.006);
+      const yL = over ? Math.max(yb + 0.05, m.beltY - 0.13) : m.beltY - 0.24, xL = sideX(s1, yL) - 0.045;
+      b.box('trim', sx * xL, yL, Z(s1) - 0.006, 0.05, 0.1, 0.006); b.box('chrome', sx * xL, yL, Z(s1) - 0.0045, 0.022, 0.05, 0.004);   // latch
+      b.box('chrome', sx * xL, yL, Z(s1) + 0.006, 0.03, 0.03, 0.006);                                                                    // striker on the post
+      if (over) b.grid(doorArch.filter(([y]) => y > y0).map(([y, z]) => [[sx * (sideX(z - Z(0), y) - 0.006), y + 0.006, z - 0.006], [sx * inX, y + 0.006, z - 0.006]] as V3[]), 'paint', { facing: [0, -0.6, 0.8] });
+      // the body's side of the gap: the post ahead with its hinges, the sill plate
+      face(sx, s0, -0.007, 1, y0, 0.03); if (!over) face(sx, s1, 0.007, -1, y0, 0.03);
+      for (const y of [m.beltY - 0.16, m.sillY + 0.16]) b.box('trim', sx * (sideX(s0, y) - 0.06), y, Z(s0) - 0.004, 0.05, 0.075, 0.012);
+      const e1 = over ? Math.min(s1, rearS - archR - 0.05) : s1; if (e1 - s0 > 0.2) b.box('chrome', sx * (inX + 0.005), m.sillY + 0.012, Z((s0 + e1) / 2), 0.07, 0.008, e1 - s0 - 0.04);
+    }
+  }
   let body = b.build();
   // ---------------------------------------------------------------- doors: cut out of the body (LOD0 passenger cars)
   const doors: DoorPart[] = [];
@@ -951,7 +971,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const geo = split.parts[i];
       if (!geo.index || geo.index.count < 3) return;
       const hingeZ = Math.min(r.z0, r.z1); // the front seam (the car faces -z): doors open front-hinged
-      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: withInnerSkin(geo, 'interior', truckCabDoors ? 0.02 : 0.03, [-r.side, 0, 0], /* inward; only the outer panel gets a skin, the card, armrest and pull stay where the cabin put them */ { skip: ['glass', 'glassF', 'glassB', 'glassL', 'glassR', 'chrome', 'interior', 'seat', 'trim'], rim: 'shut' }), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
+      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: withInnerSkin(geo, 'interior', truckCabDoors ? 0.02 : 0.03, [-r.side, 0, 0], /* inward; only the outer panel gets a skin, the card, armrest and pull stay where the cabin put them */ { skip: ['glass', 'glassF', 'glassB', 'glassL', 'glassR', 'chrome', 'interior', 'seat', 'trim'], rim: truckCabDoors ? 'shut' : 'paint' }), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
     });
   }
   // ---------------------------------------------------------------- deck (trunk) lid: its own part on notchbacks

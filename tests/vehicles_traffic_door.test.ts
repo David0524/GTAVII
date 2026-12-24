@@ -28,3 +28,11 @@ test('a traffic cab\'s rear door swings about the same hinge as the near car\'s,
   assert.equal(car.door!(1, true, 0.5), true);
   car.dispose();
 });
+
+test('an unmerged static car never draws the damage zones, so a trim gaining or losing them can\'t break its programs', () => {
+  const spec = MODEL_BY_ID.get('bancroft_cab')!, a = getAsset(spec, variantOf(spec, 3));
+  const car = createStaticCar(new THREE.Scene(), 'bancroft_cab', { x: 0, y: 0, z: 0, yaw: 0 }, { onGround: true, variant: 3 });
+  a.lod0.body.setAttribute('dmgP0', a.lod0.body.getAttribute('position'));
+  let n = 0; car.object.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (g) { n++; assert.ok(!g.getAttribute('dmgP0')); } });
+  assert.ok(n > 8); a.lod0.body.deleteAttribute('dmgP0'); car.dispose();
+});
