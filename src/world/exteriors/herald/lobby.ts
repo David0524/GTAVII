@@ -77,6 +77,8 @@ export function canopyDress(k: Kit, c: number, lod: 0 | 1 | 2) {
   for (let i = 0; i < n; i++) for (const [e, d] of [0.9, 2.48].entries()) {
     const s = a + (i + 0.5) * st, h = Math.abs(Math.sin((i * 7 + e * 13 + 3) * 12.9898) * 43758.5453) % 1, half = st / 2 - 0.12;
     k.col = [0.4 - h * 0.12, 0.32 - h * 0.11, 0.21 - h * 0.09]; k.grime = 1; k.poly('roofkit', [[s - half, y - 0.012, d - 0.66], [s + half, y - 0.012, d - 0.66], [s + half, y - 0.012, d + 0.66], [s - half, y - 0.012, d + 0.66]], [0, -1, 0], [0.55, 0.95, 0.8, 0.45 + h * 0.4]);
+    if (!(i === 4 && e === 1)) for (const [r0, r1, g] of [[0.2, 0.34, 0.62], [0.34, 0.5, 0.4]]) { // the lamp's own light on the panel round it: two rings, fading out
+      const R = lod ? 12 : 18, ring = (r: number): V3[] => Array.from({ length: R + 1 }, (_, q) => [s + r * Math.cos((q / R) * Math.PI * 2), y - 0.014, d + r * Math.sin((q / R) * Math.PI * 2)]); k.col = [g, g * 0.74, g * 0.4]; k.strip('globe', ring(r0), ring(r1)); }
     if (h > 0.6) { k.col = [0.2, 0.145, 0.085]; const r = 0.16 + h * 0.16, x = s + (h - 0.8) * 1.4; k.poly('roofkit', Array.from({ length: 9 }, (_, q): V3 => { const g = (q / 9) * Math.PI * 2, R = r * (0.75 + 0.35 * Math.abs(Math.sin(q * 5.1 + i))); return [x + R * Math.cos(g), y - 0.016, d + 0.35 + R * 0.8 * Math.sin(g)]; }), [0, -1, 0], 0.8); }
     const seg = lod ? 14 : 20; k.col = BRASS; k.grime = 0.8; k.lathe('roofkit', [s, y - 0.012, d], [0, -1, 0], [[0.19, 0], [0.18, 0.035], [0.13, 0.045]], seg, [false, false]);
     const out = i === 4 && e === 1; k.col = out ? [0.16, 0.14, 0.11] : [1, 0.86, 0.6]; k.grime = 1; k.lathe(out ? 'roofkit' : 'globe', [s, y - 0.05, d], [0, -1, 0], [[0.13, 0], [0.12, 0.045], [0.075, 0.085], [0, 0.1]], seg, [false, false]);
