@@ -49,7 +49,8 @@ export interface Shot {
   // layout
   camera?: { keys: CamKey[]; /** the authored aim stands: a close that starts on hands is not lifted to the eyes, and nothing pulls the lens in (checked on film) */ free?: boolean; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean;
     /** the frame hangs on this joint, wherever the body puts it (a hand, a face): lens and look move together so that the authored look point falls on it */ on?: { actor: string; joint: string };
-    /** what the shot is of, besides whoever speaks in it: each must be in frame, in front of the lens and in the clear for the whole shot (tools/ui/cineLint.ts and cineCheck.ts hold it to that) */ sees?: ShotSubject[] };
+    /** what the shot is of, besides whoever speaks in it: each must be in frame, in front of the lens and in the clear for the whole shot (tools/ui/cineLint.ts and cineCheck.ts hold it to that) */ sees?: ShotSubject[];
+    /** speakers heard from outside this frame on purpose: the shot is on whoever is listening */ heard?: string[] };
   /** Root keys, or a performance track (docs/CUTSCENE_PERFORMANCE.md). */
   actors?: Record<string, ActorValue>;
   dialogue?: (string | { ref: string; t?: number; seconds?: number; /** start this many seconds after the previous line STARTS, over it

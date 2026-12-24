@@ -5,7 +5,7 @@
  *   npx tsx tools/ui/filmScene.ts m01_opening --newgame --port 5281 --out /tmp/film [--fps 12] [--quality high] [--w 960 --h 540] [--after 1.5]
  */
 import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { withServer } from './shots';
-const a = process.argv.slice(2), arg = (k: string, d: string) => { const i = a.indexOf(`--${k}`); return i >= 0 ? a[i + 1] : d; }, id = a[0], OUT = arg('out', '/tmp/film'), FPS = +arg('fps', '12'), W = +arg('w', '960'), H = +arg('h', '540'), born = Date.now(), log = (m: string) => console.log(`[${((Date.now() - born) / 1000).toFixed(0)} s] ${m}`);
+const a = process.argv.slice(2), arg = (k: string, d: string) => { const i = a.indexOf(`--${k}`); return i >= 0 ? a[i + 1] : d; }, id = a[0], OUT = arg('out', '/tmp/film'), FPS = Math.max(11, +arg('fps', '12')) /* the game takes no more than 0.1 s a frame */, W = +arg('w', '960'), H = +arg('h', '540'), born = Date.now(), log = (m: string) => console.log(`[${((Date.now() - born) / 1000).toFixed(0)} s] ${m}`);
 const script = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, `../../content/cutscenes/${id}.json`), 'utf8')) as { time?: string }, fresh = a.includes('--newgame'); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const CLOCK = `(() => { const real = performance.now.bind(performance), raf = requestAnimationFrame.bind(window); let base = null, from = 0;
   const now = () => (base === null ? real() : base + Math.min(20, (real() - from) * 0.004)); performance.now = now;
@@ -32,6 +32,6 @@ await withServer(async (base) => {
     if (fresh && r.t > (r.dur ?? 0) - 1.5) await p.keyboard.up('KeyW');
     if (n % (FPS * 2) === 0) log(`${n}: ${JSON.stringify(r)}`); if (r.t < 0 && tail-- <= 0) break; if (n > FPS * 240) break;
   }
-  log(`end; the player at ${await at()}`); fs.writeFileSync(path.join(OUT, 'film.json'), JSON.stringify(rows)); await b.close();
+  log(`end; the player at ${await at()}`); const spawn = await p.evaluate(() => (window as any).__T74.world.manifest.spawn); log(`his mark: ${spawn.x}, ${spawn.z}`); fs.writeFileSync(path.join(OUT, 'film.json'), JSON.stringify(rows)); await b.close();
 });
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(OUT, 'f%05d.jpg'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', path.join(OUT, `${id}.mp4`)]); log(`${id}.mp4`); process.exit(0);

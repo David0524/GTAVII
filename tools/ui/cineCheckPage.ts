@@ -71,10 +71,10 @@ export function measure(T: any): Sample {
   }
   const inner = /inner|v\.?o\.?|thought/i.test(line?.emotion ?? '');
   if (line && !inner) {
-    if (!who) m.voice = line.speaker; // on the phone, on the radio
+    if (!who || shot.camera?.heard?.includes(who)) m.voice = line.speaker; // on the phone, on the radio
     else { const s = seen[who]; if (!s) faults.push(`${who} speaks and is not on the set`); else if (!s.inside) { if (!/insert/i.test(shot.type ?? '')) faults.push(`${who} speaks out of frame (x ${s.x}, y ${s.y})`); } else { if (s.covered >= 4) faults.push(`${who} speaks behind ${s.by}`); if (s.face >= 0 && s.size > 0.08 && s.face < 0.07) faults.push(`${who}'s face is dark (${s.face})`); if (s.size > 0.95) faults.push(`${who}'s head overfills the frame`); if (s.y > 0.86) faults.push(`${who}'s head is cut at the top`); } }
   }
-  if (!people.some((p) => (seen[p.id] as any).inside) && !/insert|wide|choice|establ/i.test(shot.type ?? '')) faults.push('nobody in frame');
+  if (!shot.screen && !people.some((p) => (seen[p.id] as any).inside) && !/insert|wide|choice|establ/i.test(shot.type ?? '')) faults.push('nobody in frame');
   return { shot: shot.id, t: +(c.t - tl.shotStart[si]).toFixed(2), type: shot.type, line: line?.text, speaker: who ?? line?.speaker, faults, m };
 }
 /** The crowd near the lens a second apart: those who were walking and did not move. */
