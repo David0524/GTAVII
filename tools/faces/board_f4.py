@@ -10,10 +10,10 @@ for i, (p, t) in enumerate(PL):
     for j, (dr, dist) in enumerate([(B, 1), (A, 1), (B, 3), (A, 3)]):
         q = f'{dr}/{p}_{dist}_{ID}.png'; x, y = X0 + i * (w + g), Y0 + j * (h + g)
         if os.path.exists(q) and os.path.getsize(q) > 20000: W.paste(Image.open(q).convert('RGB').resize((w, h), Image.LANCZOS), (x, y))
-        else: d.text((x + 20, y + 20), 'not shot', fill=(200, 90, 90), font=f(20))
+        else: d.text((x + 20, y + 20), 'no picture', fill=(200, 90, 90), font=f(20))
 for j, t in enumerate(['1 m\nbefore', '1 m\nnow', '3 m\nbefore', '3 m\nnow']): d.multiline_text((16, Y0 + j * (h + g) + 20), t, fill='white', font=f(22, True))
 x = X0 + 4 * (w + g); d.text((x, 66), 'Real portraits (other people)', fill=(200, 200, 205), font=f(20)); y = Y0
-for n, c, box in [('r1.jpg', 'Fishmonger, Maracaibo\nWilfredo Rodriguez, CC0', None), ('r2.jpg', 'Man with pipe, Pixabay\nThuyHaBich, CC0', None), ('r4.jpg', 'Harajuku at night\nDick Thomas Johnson, CC BY 2.0', None)]:
+for n, c, box in [('r1.jpg', 'Fishmonger, Maracaibo\nWilfredo Rodriguez, CC0', None), ('r2.jpg', 'Man with pipe, Pixabay\nThuyHaBich, CC0', None)]:
     q = f'{R}/{n}'
     if not os.path.exists(q): continue
     im = Image.open(q).convert('RGB'); s = max(w / im.width, h / im.height); im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS); l = (im.width - w) // 2; W.paste(im.crop((l, 0, l + w, h)), (x, y)); d.multiline_text((x + 8, y + h - 44), c, fill='white', font=f(15), stroke_width=2, stroke_fill='black'); y += h + g
