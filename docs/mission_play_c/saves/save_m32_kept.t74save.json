@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "ec4c52a3cd536d58aae3162c78ec1117b0c6f6bad8ff4718d34fb9f7e4a5badf",
+ "sha256": "a7b99150e4b03706dcafe4199c3b0245238f3268579ebae66b2ecb5890c6fce6",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:11:11.639Z",
+  "savedAt": "2026-12-24T07:41:56.938Z",
   "build": "production",
-  "playtimeSec": 6,
+  "playtimeSec": 5,
   "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
   "world": {
    "date": "1974-09-02",
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503527926079413,
-      "y": 0.17996164798065709,
-      "z": -19.400117426780717,
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
       "heading": 0.2588
      }
     },
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -258.00001240729443,
-      "y": 0.7279719431389822,
-      "z": -673.9999316271358,
+      "x": -258.0000107719486,
+      "y": 0.7278718938978272,
+      "z": -673.999940937575,
       "heading": 0
      }
     }
@@ -206,6 +206,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -629,7 +633,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0001084211570531702,
+       "distanceOnFoot": 0.000049075930331711666,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -660,7 +664,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000031824728339961495,
+       "distanceOnFoot": 0.0000012648636018297676,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -691,7 +695,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00007876823941669986,
+       "distanceOnFoot": 0.00006400349050731095,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -927,8 +931,8 @@
       }
      },
      "health": {
-      "char.teddy_arce": {
-       "hp": 100,
+      "char.delphine_moore": {
+       "hp": 90,
        "armor": 0,
        "wear": {
         "head": 0,
@@ -942,8 +946,8 @@
        "penalty": 0,
        "penaltyT": 0
       },
-      "char.delphine_moore": {
-       "hp": 90,
+      "char.teddy_arce": {
+       "hp": 100,
        "armor": 0,
        "wear": {
         "head": 0,

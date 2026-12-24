@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "2b43c4b2c6a5122a9cbc9d28cdd77eab00cae729f4a06e73e2962ac392fb193a",
+ "sha256": "f8261bfa7baa61db67b7b38d175c5f991e8993fa84712c67d1a84a8d2c230501",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:09:59.966Z",
+  "savedAt": "2026-12-24T07:40:22.180Z",
   "build": "production",
-  "playtimeSec": 6,
-  "label": "W 31st St & 7th Ave — Wed Aug 14, 11:02 AM",
+  "playtimeSec": 9,
+  "label": "W 31st St & 7th Ave — Wed Aug 14, 11:01 AM",
   "world": {
    "date": "1974-08-14",
-   "minutes": 662,
+   "minutes": 661,
    "weather": "clear"
   },
   "party": {
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503527926079413,
-      "y": 0.17996164798065709,
-      "z": -19.400117426780717,
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
       "heading": 0.2588
      }
     },
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -612.8999308707741,
-      "y": -0.9567533279332565,
-      "z": -674.4996082075154,
+      "x": -612.899943930032,
+      "y": -2.077300010168983,
+      "z": -674.4991946151405,
       "heading": 0
      }
     }
@@ -175,6 +175,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -187,17 +191,17 @@
       "loc.flatiron_prow": {
        "at": 0,
        "via": "mission",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.1": {
        "at": 0,
        "via": "sight",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.3": {
        "at": 0,
        "via": "sight",
-       "seen": false
+       "seen": true
       },
       "ui.subway.0.6": {
        "at": 0,
@@ -592,7 +596,7 @@
        "id": "vendor:1211",
        "kind": "flower_stand",
        "till": 1320,
-       "tillAt": 11.016666666666667,
+       "tillAt": 11,
        "overturnedUntil": -1,
        "robbedCount": 0
       },
@@ -600,7 +604,7 @@
        "id": "vendor:1212",
        "kind": "flower_stand",
        "till": 1320,
-       "tillAt": 11.016666666666667,
+       "tillAt": 11,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -631,7 +635,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00007209232159387805,
+       "distanceOnFoot": 0.00017833561328716962,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -662,7 +666,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000013912805290451533,
+       "distanceOnFoot": 0.00006323919591624942,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -693,7 +697,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.0004254392747495459,
+       "distanceOnFoot": 0.0008520850413010496,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

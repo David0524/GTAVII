@@ -1,10 +1,10 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "966bbe6924b5afc2405d3ad36545f872a82824eabfbf15a1083b396bfa6cb46b",
+ "sha256": "e1a670b7bed2f25ceba5357ee169f4786bdea03cf3c991e57670686224bdc878",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:13:18.952Z",
+  "savedAt": "2026-12-24T07:41:30.371Z",
   "build": "production",
   "playtimeSec": 6,
   "label": "W 33rd St & Broadway — Fri Aug 30, 10:02 AM",
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.150338392489766,
-      "y": 0.17876174400268044,
-      "z": -19.40011263039053,
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
       "heading": 0.2588
      }
     },
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -301.5000974393388,
-      "y": 1.0866245422148495,
-      "z": -838.2999207338421,
+      "x": -301.50007442793014,
+      "y": 1.8678836083580383,
+      "z": -838.2999384877487,
       "heading": 0
      }
     }
@@ -198,6 +198,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -210,17 +214,17 @@
       "loc.flatiron_prow": {
        "at": 0,
        "via": "mission",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.1": {
        "at": 0,
        "via": "sight",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.3": {
        "at": 0,
        "via": "sight",
-       "seen": false
+       "seen": true
       },
       "loc.herald_sq_store": {
        "at": 0,
@@ -252,7 +256,7 @@
      "collected": [],
      "randomEvents": {
       "last": {
-       "trigger.enc_platform_dip": 601,
+       "trigger.enc_platform_dip": 600,
        "trigger.enc_purse_snatch": 601
       },
       "groups": {},
@@ -685,7 +689,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.000055649974426664664,
+       "distanceOnFoot": 0.00008808371242415697,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -716,7 +720,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.00001756323826352476,
+       "distanceOnFoot": 0.00004082920562943557,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -747,7 +751,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00012560871197671145,
+       "distanceOnFoot": 0.0001099333815861633,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -983,8 +987,8 @@
       }
      },
      "health": {
-      "char.teddy_arce": {
-       "hp": 100,
+      "char.delphine_moore": {
+       "hp": 90,
        "armor": 0,
        "wear": {
         "head": 0,
@@ -998,8 +1002,8 @@
        "penalty": 0,
        "penaltyT": 0
       },
-      "char.delphine_moore": {
-       "hp": 90,
+      "char.teddy_arce": {
+       "hp": 100,
        "armor": 0,
        "wear": {
         "head": 0,

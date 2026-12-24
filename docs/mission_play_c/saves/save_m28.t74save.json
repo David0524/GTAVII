@@ -1,10 +1,10 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "b19b4e9435cfb549b3c2c6bef55dfedcf4f9d6fb715cebb8501d2162d7db91d9",
+ "sha256": "178ab03e5496159989cf00f56c1a5cf6ba25e3cebee16db82a2e59ff30377429",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:10:22.117Z",
+  "savedAt": "2026-12-24T07:40:54.591Z",
   "build": "production",
   "playtimeSec": 6,
   "label": "W 31st St & 5th Ave — Fri Aug 23, 10:02 AM",
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -26.999782215502933,
-      "y": 0.37848920944088604,
-      "z": -673.400002228037,
+      "x": -26.999802365409664,
+      "y": 0.37839337815967156,
+      "z": -673.3999983056765,
       "heading": 0
      }
     },
@@ -193,6 +193,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -245,7 +249,8 @@
      "stateLead": "char.teddy_arce",
      "teach": {
       "shown": [
-       "alt_talk"
+       "alt_talk",
+       "cover"
       ],
       "done": []
      },
@@ -618,7 +623,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0003135817661904272,
+       "distanceOnFoot": 0.00026777514754770413,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -649,7 +654,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000035021252371994344,
+       "distanceOnFoot": 0.00002544221868339929,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -680,7 +685,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.0000025292691774152435,
+       "distanceOnFoot": 0.000029274948307174128,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

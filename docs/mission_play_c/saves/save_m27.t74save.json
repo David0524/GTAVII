@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "dae0697b8a8f358dadc5d9cc92cf83240686917a04f8d775779295ed115ed809",
+ "sha256": "dfa043b075ef3c97b6e670a365d32625d857180449c80a4bfadf7e884c5e3622",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:10:16.522Z",
+  "savedAt": "2026-12-24T07:40:47.551Z",
   "build": "production",
   "playtimeSec": 6,
-  "label": "W 31st St & 6th Ave — Thu Aug 22, 8:02 PM",
+  "label": "W 31st St & 6th Ave — Thu Aug 22, 8:01 PM",
   "world": {
    "date": "1974-08-22",
-   "minutes": 1202,
+   "minutes": 1201,
    "weather": "clear"
   },
   "party": {
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503527926079413,
-      "y": 0.17996164798065709,
-      "z": -19.400117426780717,
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
       "heading": 0.2588
      }
     },
@@ -32,9 +32,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -337.7002795790307,
-      "y": 0.2786019587510964,
-      "z": -658.2000181116503,
+      "x": -337.7002247010276,
+      "y": 0.2785951811893028,
+      "z": -658.2000146099865,
       "heading": 0
      }
     },
@@ -186,6 +186,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -621,7 +625,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00008227498191183676,
+       "distanceOnFoot": 0.00007862435894731054,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -652,7 +656,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.00028265229932214844,
+       "distanceOnFoot": 0.0002492450595446104,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -683,7 +687,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000007797830462858317,
+       "distanceOnFoot": 0.000024230609407940398,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

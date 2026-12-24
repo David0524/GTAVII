@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "b3731c82fc5bcf123cfefc99da88fd8c6e820ffc7880d33b7c09182da2512178",
+ "sha256": "5895cd8cc7325bf0ba5fb0bf4170dad93c3b8b4734aca7c23fb616b793cdbaad",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:13:13.134Z",
+  "savedAt": "2026-12-24T07:41:09.330Z",
   "build": "production",
-  "playtimeSec": 8,
+  "playtimeSec": 7,
   "label": "W 33rd St & Broadway — Fri Aug 30, 10:02 AM",
   "world": {
    "date": "1974-08-30",
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.150338392489766,
-      "y": 0.17876174400268044,
-      "z": -19.40011263039053,
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
       "heading": 0.2588
      }
     },
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -301.49998820857815,
-      "y": 4.763996701662836,
-      "z": -838.2999897175343,
+      "x": -301.5000889717373,
+      "y": 1.868098390175852,
+      "z": -838.2999262765851,
       "heading": 0
      }
     }
@@ -198,6 +198,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -210,17 +214,17 @@
       "loc.flatiron_prow": {
        "at": 0,
        "via": "mission",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.1": {
        "at": 0,
        "via": "sight",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.3": {
        "at": 0,
        "via": "sight",
-       "seen": false
+       "seen": true
       },
       "loc.herald_sq_store": {
        "at": 0,
@@ -244,14 +248,16 @@
     "data": {
      "stateLead": "char.nick_varelas",
      "teach": {
-      "shown": [],
+      "shown": [
+       "alt_talk"
+      ],
       "done": []
      },
      "collected": [],
      "randomEvents": {
       "last": {
        "trigger.enc_platform_dip": 600,
-       "trigger.enc_purse_snatch": 601
+       "trigger.enc_purse_snatch": 600
       },
       "groups": {},
       "spent": [],
@@ -593,6 +599,14 @@
        "robbedCount": 0
       },
       {
+       "id": "vendor:1408",
+       "kind": "peddler",
+       "till": 2400,
+       "tillAt": 10,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
        "id": "vendor:2573",
        "kind": "pretzel_knish",
        "till": 720,
@@ -683,7 +697,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0002301478149852603,
+       "distanceOnFoot": 0.0000986552727624205,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -714,7 +728,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000045876015943352784,
+       "distanceOnFoot": 0.00002529617276932601,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -745,7 +759,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00006197439821525772,
+       "distanceOnFoot": 0.00012002634623920929,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

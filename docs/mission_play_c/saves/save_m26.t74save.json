@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "48255c154f77311c2cdb49a8d4af4918ca9970e414a3f75aeac1a1a3fdb49eca",
+ "sha256": "f085e0938d398e8e16fa51f7dcf47cdf35a7c5dfd8d4bb846d01561ac8b776c6",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:10:10.804Z",
+  "savedAt": "2026-12-24T07:40:40.279Z",
   "build": "production",
-  "playtimeSec": 5,
-  "label": "W 32nd St & Broadway — Tue Aug 20, 11:02 PM",
+  "playtimeSec": 7,
+  "label": "W 32nd St & Broadway — Tue Aug 20, 11:01 PM",
   "world": {
    "date": "1974-08-20",
-   "minutes": 1382,
+   "minutes": 1381,
    "weather": "clear"
   },
   "party": {
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -288.9000334358799,
-      "y": 1.2061973200252396,
-      "z": -737.5000024398787,
+      "x": -288.9000310772926,
+      "y": 1.2063003694856889,
+      "z": -737.500002549331,
       "heading": 0
      }
     },
@@ -183,6 +183,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -245,15 +249,15 @@
      "stateLead": "char.teddy_arce",
      "teach": {
       "shown": [
-       "cover",
-       "alt_talk"
+       "alt_talk",
+       "cover"
       ],
       "done": []
      },
      "collected": [],
      "randomEvents": {
       "last": {
-       "trigger.street_late_fan": 1381
+       "trigger.street_late_fan": 1380
       },
       "groups": {},
       "spent": [],
@@ -313,11 +317,10 @@
        "addresses": [
         {
          "id": "loc.corwin_hotel",
-         "name": "Hotel Corwin",
-         "x": -289.82741537851194,
-         "z": -675.0999716630039,
-         "note": "W 31st St, Broadway to 6th Ave",
-         "place": "loc.corwin_hotel",
+         "name": "Teddy's place",
+         "x": -200,
+         "z": -680,
+         "note": "home",
          "written": 0
         },
         {
@@ -334,12 +337,30 @@
       "char.delphine_moore": {
        "contacts": [],
        "jobs": [],
-       "addresses": []
+       "addresses": [
+        {
+         "id": "loc.arden_hotel",
+         "name": "Delphine's place",
+         "x": -860,
+         "z": -1180,
+         "note": "home",
+         "written": 0
+        }
+       ]
       },
       "char.nick_varelas": {
        "contacts": [],
        "jobs": [],
-       "addresses": []
+       "addresses": [
+        {
+         "id": "loc.varelas_loft",
+         "name": "Nick's place",
+         "x": -470,
+         "z": -600,
+         "note": "home",
+         "written": 0
+        }
+       ]
       }
      },
      "v": 4,
@@ -606,7 +627,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00009450508690520103,
+       "distanceOnFoot": 0.00016585409842131477,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -637,7 +658,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0,
+       "distanceOnFoot": 0.00003774509495924018,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -668,7 +689,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0,
+       "distanceOnFoot": 0.000006297316110522832,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -900,6 +921,36 @@
       }
      },
      "health": {
+      "char.delphine_moore": {
+       "hp": 90,
+       "armor": 0,
+       "wear": {
+        "head": 0,
+        "torso": 0,
+        "arm_l": 0,
+        "arm_r": 0,
+        "leg_l": 0,
+        "leg_r": 0
+       },
+       "bleeds": [],
+       "penalty": 0,
+       "penaltyT": 0
+      },
+      "char.nick_varelas": {
+       "hp": 110,
+       "armor": 0,
+       "wear": {
+        "head": 0,
+        "torso": 0,
+        "arm_l": 0,
+        "arm_r": 0,
+        "leg_l": 0,
+        "leg_r": 0
+       },
+       "bleeds": [],
+       "penalty": 0,
+       "penaltyT": 0
+      },
       "char.teddy_arce": {
        "hp": 100,
        "armor": 0,

@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "a06b609d1f71e844b3f0d522b1e9ec57c2340fee1d2b8142c066fb3bf7e56106",
+ "sha256": "67132b85227081a9291cab8435909d14f697d4f1966ed141e6dd6b621e92366a",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:11:06.217Z",
+  "savedAt": "2026-12-24T07:41:50.980Z",
   "build": "production",
-  "playtimeSec": 7,
-  "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
+  "playtimeSec": 6,
+  "label": "W 31st St & Broadway — Mon Sep 2, 9:01 PM",
   "world": {
    "date": "1974-09-02",
-   "minutes": 1262,
+   "minutes": 1261,
    "weather": "clear"
   },
   "party": {
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503527926079413,
-      "y": 0.17996164798065709,
-      "z": -19.400117426780717,
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
       "heading": 0.2588
      }
     },
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -258.00001153381913,
-      "y": 0.7279719173384365,
-      "z": -673.9999296803053,
+      "x": -258.0000093587191,
+      "y": 0.28217487706569955,
+      "z": -673.9999479704815,
       "heading": 0
      }
     }
@@ -206,6 +206,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -253,8 +257,7 @@
      "stateLead": "char.nick_varelas",
      "teach": {
       "shown": [
-       "alt_talk",
-       "witness"
+       "alt_talk"
       ],
       "done": []
      },
@@ -604,7 +607,7 @@
        "id": "vendor:2647",
        "kind": "newsstand",
        "till": 2100,
-       "tillAt": 21.016666666666666,
+       "tillAt": 21,
        "overturnedUntil": -1,
        "robbedCount": 0
       }
@@ -635,7 +638,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0000809450025950943,
+       "distanceOnFoot": 0.00006197566936810398,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -666,7 +669,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000008853197913848914,
+       "distanceOnFoot": 0.00001770720463340906,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -697,7 +700,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00008778331367847588,
+       "distanceOnFoot": 0.00007582688333268638,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

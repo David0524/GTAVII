@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "23f1d3aa7d4c58d0191c86dc6ec97db8b816e5ff69cc214ef03d33f563004dbb",
+ "sha256": "e4092d6178f26dd591438c29128a00b404b0fd5bd7168d5b5065370ffdd87587",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:09:53.771Z",
+  "savedAt": "2026-12-24T07:40:11.738Z",
   "build": "production",
-  "playtimeSec": 7,
-  "label": "W 40th St & 8th Ave — Mon Aug 12, 9:02 PM",
+  "playtimeSec": 11,
+  "label": "W 40th St & 8th Ave — Mon Aug 12, 9:01 PM",
   "world": {
    "date": "1974-08-12",
-   "minutes": 1262,
+   "minutes": 1261,
    "weather": "clear"
   },
   "party": {
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503527926079413,
-      "y": 0.17996164798065709,
-      "z": -19.400117426780717,
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
       "heading": 0.2588
      }
     },
@@ -32,9 +32,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -873.6002836236836,
-      "y": -0.9968162138247862,
-      "z": -1376.9999707015065,
+      "x": -873.6002461706865,
+      "y": -0.3092290764179779,
+      "z": -1376.99997168535,
       "heading": 0
      }
     },
@@ -172,6 +172,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -184,17 +188,17 @@
       "loc.flatiron_prow": {
        "at": 0,
        "via": "mission",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.1": {
        "at": 0,
        "via": "sight",
-       "seen": false
+       "seen": true
       },
       "ui.subway.14.3": {
        "at": 0,
        "via": "sight",
-       "seen": false
+       "seen": true
       },
       "ui.subway.0.6": {
        "at": 0,
@@ -238,7 +242,9 @@
     "data": {
      "stateLead": "char.delphine_moore",
      "teach": {
-      "shown": [],
+      "shown": [
+       "alt_talk"
+      ],
       "done": []
      },
      "collected": [],
@@ -628,7 +634,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00026120737216883883,
+       "distanceOnFoot": 0.0004226661200189558,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -659,7 +665,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.0003230957793314426,
+       "distanceOnFoot": 0.0003681042384735563,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -690,7 +696,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000031541248868135364,
+       "distanceOnFoot": 0.00007434309566542582,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

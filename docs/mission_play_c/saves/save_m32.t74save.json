@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "95d1af3e6fa764f72cf378d17b339bb83efe578a57732fe5a2bf3aab16551a86",
+ "sha256": "0ea73c3b16a9e64cecf6bc407ced68d60622d9a1c07de284162b3788e16fb88f",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:10:44.984Z",
+  "savedAt": "2026-12-24T07:41:22.715Z",
   "build": "production",
-  "playtimeSec": 7,
+  "playtimeSec": 5,
   "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
   "world": {
    "date": "1974-09-02",
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503527926079413,
-      "y": 0.17996164798065709,
-      "z": -19.400117426780717,
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
       "heading": 0.2588
      }
     },
@@ -43,9 +43,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -258.000012473752,
-      "y": 0.7279719453363214,
-      "z": -673.9999312026919,
+      "x": -258.0000087816742,
+      "y": 0.7278718906302821,
+      "z": -673.9999451835215,
       "heading": 0
      }
     }
@@ -206,6 +206,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -634,7 +638,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00010244778603402017,
+       "distanceOnFoot": 0.000037944462183914744,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -665,7 +669,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000031620206048340295,
+       "distanceOnFoot": 0,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -696,7 +700,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00007145394313425598,
+       "distanceOnFoot": 0.000055526571716341034,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "5771c9b2278786d446fe7a36651ed40c36f8d03cfe7a21892862ed1a794e1dfe",
+ "sha256": "7049abee11d3ecce774b152c33916355f1ce0cd71fd0ba97dc1f6d07cc58318a",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:10:38.404Z",
+  "savedAt": "2026-12-24T07:41:16.410Z",
   "build": "production",
-  "playtimeSec": 7,
-  "label": "W 35th St & 7th Ave — Sat Aug 31, 2:02 PM",
+  "playtimeSec": 6,
+  "label": "W 35th St & 7th Ave — Sat Aug 31, 2:01 PM",
   "world": {
    "date": "1974-08-31",
-   "minutes": 842,
+   "minutes": 841,
    "weather": "clear"
   },
   "party": {
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -2.1503527926079413,
-      "y": 0.17996164798065709,
-      "z": -19.400117426780717,
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
       "heading": 0.2588
      }
     },
@@ -32,9 +32,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -597.5003207364592,
-      "y": 0.26430384191917256,
-      "z": -984.0999769587186,
+      "x": -597.5002839734371,
+      "y": 0.2643038630449155,
+      "z": -984.0999796947079,
       "heading": 0
      }
     },
@@ -202,6 +202,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -601,6 +605,22 @@
        "robbedCount": 0
       },
       {
+       "id": "vendor:1276",
+       "kind": "monte",
+       "till": 4800,
+       "tillAt": 14,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:1277",
+       "kind": "peddler",
+       "till": 2400,
+       "tillAt": 14,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
        "id": "vendor:2576",
        "kind": "hot_dog",
        "till": 1080,
@@ -675,7 +695,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00007082758319437076,
+       "distanceOnFoot": 0.00005061884157119882,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -706,7 +726,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.0003615360859601166,
+       "distanceOnFoot": 0.0003005559539211742,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -737,7 +757,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.00003288501642851383,
+       "distanceOnFoot": 0.00003667981581816371,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

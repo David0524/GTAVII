@@ -1,12 +1,12 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "fd7c4669ffa068fe5d7ede86b6b28c44c3fe462617b9b72f636110d233869339",
+ "sha256": "a88efbca777e4231a37465839ed1e81e0073ef3066f35e09f6f60439e136433b",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:10:26.591Z",
+  "savedAt": "2026-12-24T07:41:01.329Z",
   "build": "production",
-  "playtimeSec": 5,
+  "playtimeSec": 6,
   "label": "W 33rd St & 6th Ave — Wed Aug 28, 6:02 PM",
   "world": {
    "date": "1974-08-28",
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -320.20025830836306,
-      "y": 1.4918805751258333,
-      "z": -831.299892612245,
+      "x": -320.20025242936566,
+      "y": 1.4918807966321765,
+      "z": -831.2998963880166,
       "heading": 0
      }
     },
@@ -195,6 +195,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -242,7 +246,8 @@
      "stateLead": "char.teddy_arce",
      "teach": {
       "shown": [
-       "alt_talk"
+       "alt_talk",
+       "cover"
       ],
       "done": []
      },
@@ -707,7 +712,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.0003404905186915927,
+       "distanceOnFoot": 0.00034642368176286654,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -738,7 +743,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0,
+       "distanceOnFoot": 0.000035162723543076175,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -769,7 +774,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0,
+       "distanceOnFoot": 0.00002811409047809648,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,

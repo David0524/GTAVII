@@ -1,7 +1,7 @@
 Saved game before M32 (mission.labor_day), made by storySave.cjs: 31 main jobs done, no side jobs.
 
 - Clock: 1974-09-02 21:00 (as the card "Go there now" sets it), act 3
-- Lead char.nick_varelas at -258,0.7,-674 (Broadway & W 31st St, NW corner: the nearest corner to where the lead last was, 24 m, that is clear of side jobs' starts)
+- Lead char.nick_varelas at -258,0.3,-674 (Broadway & W 31st St, NW corner: the nearest corner to where the lead last was, 24 m, that is clear of side jobs' starts)
 - Money: {"char.teddy_arce":29990,"char.delphine_moore":23375,"char.nick_varelas":84800}
 - Flags: flag.corwin_sold, flag.teddy_stepped_in_baek, flag.saw_surcharge, flag.saw_lisle_mayhew, flag.tax_raised, flag.vacate_notices, flag.teddy_collector, flag.photo_file_started, flag.teddy_returned_tax, flag.act2_started, flag.branch_a_wire, flag.photo_file_3, flag.baek_bought_building, flag.vault_claim_paid, flag.corwin_power_cut, flag.corwin_power_restored, flag.hollis_dead, flag.feld_left, flag.have_marjorie_carbons, flag.act3_started, flag.delphine_forgave_tina, flag.nick_flipped, flag.teddy_spared_mayhew, flag.have_kearney_list, flag.arson_stopped, flag.bauer_burned, flag.editor_neutralised, flag.tina_stays, flag.have_wurtz_locker, flag.ledger_to_press, flag.corwin_sold_on, flag.club_count_settled, flag.delphine_shop
 - Choices:

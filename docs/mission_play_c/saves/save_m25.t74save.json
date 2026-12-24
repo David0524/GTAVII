@@ -1,16 +1,16 @@
 {
  "format": "t74-save",
  "version": 2,
- "sha256": "15278903d3af9a058df7a68f5c0842c5f0baed70c186fd8fd8c82eef65501c7d",
+ "sha256": "0d939cdec88e0807d03fce9bbafa0bae38cdf92eddfbef9a30b418bc31b2953d",
  "data": {
   "version": 2,
-  "savedAt": "2026-12-24T02:10:06.417Z",
+  "savedAt": "2026-12-24T07:40:31.708Z",
   "build": "production",
-  "playtimeSec": 7,
-  "label": "W 30th St & 8th Ave — Fri Aug 16, 10:02 PM",
+  "playtimeSec": 8,
+  "label": "W 30th St & 8th Ave — Fri Aug 16, 10:01 PM",
   "world": {
    "date": "1974-08-16",
-   "minutes": 1322,
+   "minutes": 1321,
    "weather": "clear"
   },
   "party": {
@@ -21,9 +21,9 @@
      "inventory": [],
      "wardrobe": "default",
      "at": {
-      "x": -870.3999358711902,
-      "y": -3.293788438586489,
-      "z": -595.299910159172,
+      "x": -870.3999548358938,
+      "y": -3.293888339867408,
+      "z": -595.2999392313915,
       "heading": 0
      }
     },
@@ -179,6 +179,10 @@
    }
   },
   "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
    "ui": {
     "v": 3,
     "data": {
@@ -209,7 +213,7 @@
        "seen": false
       }
      },
-     "explored": "1|-1292|-1755|89|93|20|rsiYFUwZTB1IHUgZUBaYQBFQGUgdSB1IHUgdTBaEC",
+     "explored": "1|-1292|-1755|89|93|20|r2yMEVAZSB1IHRwUHBkYGBwVHB1IHUgZUBaYQBFQGUgdSB1IHUgdTBaEC",
      "waypoint": null,
      "annotations": [],
      "newsRead": [],
@@ -226,20 +230,19 @@
      "stateLead": "char.teddy_arce",
      "teach": {
       "shown": [
-       "alt_talk",
-       "witness"
+       "alt_talk"
       ],
       "done": []
      },
      "collected": [],
      "randomEvents": {
       "last": {
-       "trigger.street_beat_coffee": 1321
+       "trigger.street_beat_coffee": 1320
       },
       "groups": {},
       "spent": [],
       "realLeft": {
-       "trigger.street_beat_coffee": 1197
+       "trigger.street_beat_coffee": 1198
       }
      },
      "storyDone": 0,
@@ -604,7 +607,7 @@
      "bodies": [],
      "stats": {
       "char.teddy_arce": {
-       "distanceOnFoot": 0.00019841429494904636,
+       "distanceOnFoot": 0.00020653411432911583,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -635,7 +638,7 @@
        "chasesEscaped": 0
       },
       "char.delphine_moore": {
-       "distanceOnFoot": 0.000012647426963862983,
+       "distanceOnFoot": 0.000079682916499876,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
@@ -666,7 +669,7 @@
        "chasesEscaped": 0
       },
       "char.nick_varelas": {
-       "distanceOnFoot": 0.000012647419820606618,
+       "distanceOnFoot": 0.000049327523285663306,
        "distanceDriven": 0,
        "shotsFired": 0,
        "shotsHit": 0,
